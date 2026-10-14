@@ -6,10 +6,21 @@ from racing_pipeline.nar import parse_result as parse_nar_result
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
+from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
 
 
 class RacingSourceTests(unittest.TestCase):
+    def test_nar_person_reads_full_name_and_retirement_outside_heading(self):
+        html='''<ul class="horseinfo"><li><h4 class="odd_title">西　浦　　勝　一</h4></li>
+        <li><h4 class="odd_title mini">（ニシウラ　カツイチ）</h4></li><li>男</li><li><div>引退</div></li></ul>
+        <table class="trainerinfo"><tr><td>所属</td><td>JRA</td></tr>
+        <tr><td>生年月日</td><td>1951/02/07</td></tr><tr><td>初出走日</td><td>1999/02/23</td></tr></table>'''
+        person=parse_nar_person(html,'https://www.keiba.go.jp/KeibaWeb/DataRoom/TrainerMark?k_trainerLicenseNo=40225')
+        self.assertEqual(person['name'],'西浦勝一')
+        self.assertEqual(person['status'],'retired')
+        self.assertEqual(person['fields']['初出走日'],'1999/02/23')
+
     def test_jra_profile_reads_horse_heading_instead_of_section_title(self):
         html='''<h1><span class="txt"><span class="opt">競走馬情報</span>
         ヒットパレル<span class="name_en">Hitto Pareru（JPN）</span></span></h1>

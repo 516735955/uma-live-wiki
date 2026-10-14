@@ -16,8 +16,65 @@ DESTINATION=ROOT/'data/racing/official_profiles.json'
 def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
-def collect(farms_only=False,terms_only=False):
+def collect_nar_people(data):
+    from racing_pipeline.nar import parse_person
+    regional=read_json(ROOT/'data/racing/regional_sources.json',{})
+    catalog=read_json(ROOT/'data/racing/catalog.json',{})
+    linked={source['url'] for person in catalog.get('people',{}).values() for source in person.get('sources',[])}
+    prototypes=set(regional.get('identities',{}))
+    urls=set()
+    for race in regional.get('races',{}).values():
+        for row in race['entrants']:
+            urls.update(url for url in [row.get('jockey',{}).get('url',''),row.get('trainer_url','')]
+                        if re.search(r'/DataRoom/(?:Rider|Trainer)Mark\?',url) and (row.get('nar_id') in prototypes or url in linked))
+    data.setdefault('nar_people',{});data.setdefault('nar_person_failures',{})
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks={pool.submit(lambda url:parse_person(fetch(url),url),url):url for url in urls}
+        for future in as_completed(tasks):
+            url=tasks[future]
+            try:
+                data['nar_people'][url]=future.result();data['nar_person_failures'].pop(url,None)
+            except Exception as error:data['nar_person_failures'][url]=str(error)[:150]
+    print('NAR person profiles',len(data['nar_people']),flush=True)
+
+def collect_replays(data):
+    from racing_pipeline.sources import number
+    index='https://www.jra.go.jp/gallery/3minmeiba/'
+    soup=BeautifulSoup(fetch(index),'html.parser')
+    urls={urljoin(index,anchor['href']) for anchor in soup.select('a[href]')
+          if re.search(r'/gallery/3minmeiba/horse\d+/(?:index.html)?$',urljoin(index,anchor['href']))}
+    urls.update(entry['source'] for entry in data.get('hall',{}).values())
+    data.setdefault('replays',{});data.setdefault('replay_failures',{})
+    def read(url):
+        soup=BeautifulSoup(fetch(url),'html.parser');entries=[]
+        for row in soup.select('table tr'):
+            cells=row.find_all('td',recursive=False)
+            movie=row.select_one('a[href*="youtu.be/"],a[href*="youtube.com/watch"]')
+            if len(cells)<6 or not movie:continue
+            day=re.search(r'(\d{4})年\s*(\d+)月\s*(\d+)日',text(cells[0]))
+            if not day:continue
+            distance=number(text(cells[5]))
+            if not distance:continue
+            entries.append({'date':f'{int(day[1])}-{int(day[2]):02}-{int(day[3]):02}',
+                'name':text(cells[1]),'course':text(cells[2]),'distance':distance,
+                'url':movie['href'],'source':url,'type':'race'})
+        return entries
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks={pool.submit(read,url):url for url in urls}
+        for future in as_completed(tasks):
+            url=tasks[future]
+            try:data['replays'][url]=future.result();data['replay_failures'].pop(url,None)
+            except Exception as error:data['replay_failures'][url]=str(error)[:150]
+    print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
+
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if replays_only:
+        collect_replays(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
+    if nar_people_only:
+        collect_nar_people(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if not farms_only:
         from racing_pipeline.race_terms import read_terms
         url='https://www.jra.go.jp/datafile/tokubetsu/'
@@ -36,6 +93,7 @@ def collect(farms_only=False,terms_only=False):
         print('race name booklets',len(data['race_terms']),flush=True)
     if terms_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
+    if not farms_only:collect_nar_people(data)
     horses=read_window(ROOT/'data/horses_details.js')
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
     from racing_pipeline.facilities import read_farm
@@ -144,26 +202,25 @@ def collect(farms_only=False,terms_only=False):
             if row.get('registered_id') in registered and row.get('trainer_url'):
                 people.setdefault('person-'+norm(row['trainer']),{})['trainer']=row['trainer_url']
     def person_source(entry):
+        from racing_pipeline.jra import parse_jra_person
         key,roles=entry;output={}
         for role,url in roles.items():
             try:
-                soup=BeautifulSoup(fetch(url),'html.parser')
-                fields={text(dl.find('dt')):text(dl.find('dd')) for dl in soup.select('dl') if dl.find('dt') and dl.find('dd')}
-                allowed=['生年月日','初免許年','出身地','所属','所属厩舎','引退年月日']
-                fields={k:v for k,v in fields.items() if k in allowed and v}
-                image=next((img for img in soup.select('img[src]') if re.search(r'(騎手|調教師).*写真',img.get('alt','')) and not re.search(r'no.?image|dummy',img['src'],re.I)),None)
-                if fields: output[role]={'fields':fields,'retrieval_url':url,'source':'https://www.jra.go.jp/datafile/meikan/','image':urljoin(url,image['src']) if image else ''}
+                output[role]=parse_jra_person(fetch(url),url)
             except Exception: continue
         return key,output
     with ThreadPoolExecutor(max_workers=3) as pool:
         for future in as_completed([pool.submit(person_source,entry) for entry in people.items()]):
             key,item=future.result()
             if item: data['people'][key]=item
+    collect_replays(data)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print('official hall',len(data['hall']),'courses',len(data['courses']),'people',len(data['people']),'awarded prototypes',len(data['awards']))
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--farms-only',action='store_true')
     parser.add_argument('--terms-only',action='store_true')
+    parser.add_argument('--nar-people-only',action='store_true')
+    parser.add_argument('--replays-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only)

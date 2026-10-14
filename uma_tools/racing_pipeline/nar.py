@@ -7,6 +7,23 @@ from racing_pipeline.sources import text,number
 
 BASE='https://www.keiba.go.jp'
 
+def parse_person(html,url):
+    soup=BeautifulSoup(html,'html.parser')
+    heading=soup.select_one('h4.odd_title:not(.mini)')
+    table=soup.select_one('table.trainerinfo')
+    if not heading or not table:raise ValueError('NAR person profile missing')
+    name=re.sub(r'\s+','',text(heading))
+    fields={}
+    for row in table.select('tr'):
+        cells=row.find_all(['th','td'],recursive=False)
+        if len(cells)==2 and text(cells[0]) in ['所属','所属厩舎','生年月日','初騎乗日','初出走日','初勝利日']:
+            fields[text(cells[0])]=text(cells[1])
+    if not fields.get('生年月日'):raise ValueError('NAR person birth date missing')
+    reading=text(soup.select_one('h4.odd_title.mini')).strip('（）()')
+    return {'name':name,'reading':reading,'fields':fields,'source':url,
+        'role':'trainer' if '/TrainerMark?' in url else 'jockey',
+        'status':'retired' if '引退' in text(heading.find_parent('ul',class_='horseinfo')) else 'active'}
+
 def identity(url):
     query=parse_qs(urlsplit(url).query)
     date=query.get('k_raceDate',[''])[0].replace('/','')

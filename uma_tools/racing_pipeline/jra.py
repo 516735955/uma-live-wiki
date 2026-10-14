@@ -10,6 +10,19 @@ def action_url(element,url):
     command=re.search(r"'([^']+)',\s*'([^']+)'",action)
     return urljoin(url,command[1])+'?CNAME='+command[2] if command else ''
 
+def parse_jra_person(html,url):
+    soup=BeautifulSoup(html,'html.parser')
+    fields={text(dl.find('dt')):text(dl.find('dd')) for dl in soup.select('dl') if dl.find('dt') and dl.find('dd')}
+    allowed=['生年月日','初免許年','出身地','所属','所属厩舎']
+    fields={key:value for key,value in fields.items() if key in allowed and value}
+    if not fields.get('生年月日'):raise ValueError('JRA person birth date missing')
+    retired=re.search(r'(\d{4}年\s*\d{1,2}月\s*\d{1,2}日)引退',text(soup))
+    if retired:fields['引退年月日']=retired[1]
+    image=next((img for img in soup.select('img[src]') if re.search(r'(騎手|調教師).*写真',img.get('alt','')) and not re.search(r'no.?image|dummy',img['src'],re.I)),None)
+    return {'fields':fields,'retrieval_url':url,'source':'https://www.jra.go.jp/datafile/meikan/',
+        'image':urljoin(url,image['src']) if image else '',
+        'status':'retired' if soup.select_one('.retired') else 'active'}
+
 
 def parse_jra_result(html, url, race_id):
     soup = BeautifulSoup(html, 'html.parser')
