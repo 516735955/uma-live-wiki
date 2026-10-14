@@ -4,10 +4,36 @@ import unicodedata
 
 CLASSICS = ('皐月賞','東京優駿','菊花賞')
 ALIASES = {'日本ダービー':'東京優駿','オークス':'優駿牝馬','ジャパンC':'ジャパンカップ',
-           '天皇賞(春)':'天皇賞（春）','天皇賞(秋)':'天皇賞（秋）','天皇賞':'天皇賞'}
+           '天皇賞(春)':'天皇賞（春）','天皇賞(秋)':'天皇賞（秋）','天皇賞':'天皇賞',
+           'スプリンターズS':'スプリンターズステークス','マイルチャンピオンシップ南部杯':'南部杯',
+           '高松宮杯':'高松宮記念','サンケイ大阪杯':'大阪杯','産経大阪杯':'大阪杯',
+           'サンケイ賞オールカマー':'オールカマー','産経賞オールカマー':'オールカマー',
+           '共同通信杯4歳S':'共同通信杯','共同通信杯4歳ステークス':'共同通信杯',
+           '共同通信杯3歳S':'共同通信杯','共同通信杯3歳ステークス':'共同通信杯',
+           '報知杯弥生賞ディープインパクト記念':'弥生賞','報知杯弥生賞':'弥生賞',
+           'サンスポ賞フローラS':'フローラステークス','フローラS':'フローラステークス',
+           'ローズS':'ローズステークス','ローズステークス':'ローズステークス',
+           '天皇赏(春)':'天皇賞（春）','天皇赏(秋)':'天皇賞（秋）',
+           '皋月赏':'皐月賞','东京优骏':'東京優駿','菊花赏':'菊花賞','樱花赏':'桜花賞',
+           '优骏牝马':'優駿牝馬','秋华赏':'秋華賞','宝冢纪念':'宝塚記念','有马纪念':'有馬記念',
+           '柏纪念':'かしわ記念','帝王赏':'帝王賞','东京大赏典':'東京大賞典'}
+ALIASES.update({'東京優駿(日本ダービー)':'東京優駿','東京優駿競走':'東京優駿',
+    '横濱農林省賞典4歳呼馬':'皐月賞','横浜農林省賞典4歳呼馬':'皐月賞',
+    '横濱農林省賞典四歳呼馬':'皐月賞','横浜農林省賞典四歳呼馬':'皐月賞',
+    '京都農林省賞典四歳呼馬':'菊花賞','京都農林省賞典4歳呼馬':'菊花賞',
+    '関西テレビ放送賞ローズステークス':'ローズステークス',
+    '関西テレビ放送賞ローズS':'ローズステークス'})
 
-def race_name(value):
-    value=str(value or '').strip()
+def race_name(value,course=''):
+    value=unicodedata.normalize('NFKC',str(value or '')).strip()
+    value=re.sub(r'^農林水産大臣賞典\s*','',value)
+    value=re.sub(r'^Road to JBC\s*','',value)
+    if value.startswith('中日新聞杯 ') and '名古屋大賞典' in value:value='名古屋大賞典'
+    value=re.sub(r'[\[(【（(](?:指定交流|国際交流|国際指定交流|トキノミノル記念)[\])】）)]','',value).strip()
+    if value.startswith('JBC2歳優駿('):value='JBC2歳優駿'
+    if value=='金杯':
+        if course in ['中山','東京']:return '中山金杯'
+        if course=='京都':return '京都金杯'
     return ALIASES.get(value,value)
 
 def achievements(records,complete_career=False):
@@ -32,7 +58,10 @@ def achievements(records,complete_career=False):
             add('triple','不败三冠' if undefeated else '经典三冠',
                 '同年赢得皋月赏、东京优骏和菊花赏。'+('截至三冠达成时保持生涯全胜。' if undefeated else ''),year,classics,True)
         elif len(classics)==2:
-            add('double','经典二冠','同年赢得经典三冠中的两场比赛。',year,classics)
+            final=max(r['date'] for r in classics)
+            before=[r for r in records if r['date']<=final]
+            undefeated=complete_career and bool(before) and all(str(r.get('place'))=='1' for r in before)
+            add('double','不败二冠' if undefeated else '经典二冠','同年赢得经典三冠中的两场比赛。'+('截至二冠达成时保持生涯全胜。' if undefeated else ''),year,classics)
         female=('桜花賞','優駿牝馬','エリザベス女王杯' if year<1996 else '秋華賞')
         if all(n in rows for n in female):
             before=[r for r in records if r['date']<=rows[female[-1]]['date']]
@@ -41,6 +70,12 @@ def achievements(records,complete_career=False):
                 '同年赢得樱花赏、优骏牝马和'+('伊丽莎白女王杯。1996 年起第三关改为秋华赏。' if year<1996 else '秋华赏。')+('截至三冠达成时保持生涯全胜。' if undefeated else ''),year,[rows[n] for n in female],True)
         if all(n in rows for n in ['天皇賞（春）','天皇賞（秋）']):
             add('tenno-year','同年春秋天皇赏制霸','在同一年赢得春季与秋季天皇赏。',year,[rows[n] for n in ['天皇賞（春）','天皇賞（秋）']],True)
+        for key,title,names,definition in [
+            ('grandprix-year','春秋大奖赛制霸',('宝塚記念','有馬記念'),'同年赢得宝冢纪念与有马纪念。'),
+            ('mile-year','春秋一哩制霸',('安田記念','マイルチャンピオンシップ'),'同年赢得安田纪念与一哩冠军赛。'),
+            ('sprint-year','春秋短途制霸',('高松宮記念','スプリンターズステークス'),'同年赢得高松宫纪念与短途马锦标。高松宫赛于 1996 年改为短途 GI。')]:
+            if all(n in rows for n in names) and (key!='sprint-year' or year>=1996):
+                add(key,title,definition,year,[rows[n] for n in names],True)
         autumn=('天皇賞（秋）','ジャパンカップ','有馬記念')
         if all(n in rows for n in autumn):
             add('autumn-triple','秋古马三冠','同年赢得秋季天皇赏、日本杯与有马纪念。',year,[rows[n] for n in autumn],True)
@@ -50,7 +85,26 @@ def achievements(records,complete_career=False):
         grand=('天皇賞（春）','宝塚記念','天皇賞（秋）','ジャパンカップ','有馬記念')
         if 1984<=year<2017 and all(n in rows for n in grand):
             add('middle-distance-sweep','古马中长距离 GI 全制霸','同年赢得当时古马中长距离路线的五场 GI：春季天皇赏、宝冢纪念、秋季天皇赏、日本杯与有马纪念。',year,[rows[n] for n in grand],True)
-    for name,label in [('天皇賞（春）','春季天皇赏连霸'),('天皇賞（秋）','秋季天皇赏连霸'),('宝塚記念','宝冢纪念连霸'),('有馬記念','有马纪念连霸')]:
+    grandprix=sorted((2*year+(0 if name=='宝塚記念' else 1),row) for year,rows in by_year.items() for name,row in rows.items() if name in ['宝塚記念','有馬記念'])
+    streak=[]
+    for season,row in grandprix:
+        if streak and season!=streak[-1][0]+1:streak=[]
+        streak.append((season,row))
+        if len(streak)==3:
+            add('grandprix-three','大奖赛三连霸','连续三个春秋大奖赛档期获胜，按每年宝冢纪念、有马纪念的顺序计算。',int(row['date'][:4]),[entry[1] for entry in streak],True)
+            found[-1]['years']=sorted({int(entry[1]['date'][:4]) for entry in streak})
+    tennos=sorted((2*year+(0 if name=='天皇賞（春）' else 1),row) for year,rows in by_year.items() for name,row in rows.items() if name in ['天皇賞（春）','天皇賞（秋）'])
+    groups=[]
+    for season,row in tennos:
+        if groups and season==groups[-1][-1][0]+1:groups[-1].append((season,row))
+        else:groups.append([(season,row)])
+    for group in groups:
+        if len(group)<2 or len(group)==2 and group[0][0]//2==group[1][0]//2:continue
+        add('tenno-consecutive','天皇赏连霸','连续 '+str(len(group))+' 个春秋天皇赏档期获胜，按每年春季、秋季的顺序计算。',int(group[-1][1]['date'][:4]),[entry[1] for entry in group],True)
+        found[-1]['years']=sorted({int(entry[1]['date'][:4]) for entry in group})
+    for name,label in [('天皇賞（春）','春季天皇赏连霸'),('天皇賞（秋）','秋季天皇赏连霸'),('宝塚記念','宝冢纪念连霸'),('有馬記念','有马纪念连霸'),
+                       ('安田記念','安田纪念连霸'),('マイルチャンピオンシップ','一哩冠军赛连霸'),('スプリンターズステークス','短途马锦标连霸'),
+                       ('エリザベス女王杯','伊丽莎白女王杯连霸'),('ジャパンカップ','日本杯连霸'),('東京大賞典','东京大赏典连霸'),('帝王賞','帝王赏连霸'),('かしわ記念','柏纪念连霸')]:
         years=[y for y,rows in sorted(by_year.items()) if name in rows]
         groups=[]
         for year in years:
@@ -65,21 +119,31 @@ def achievements(records,complete_career=False):
 
 def annual_awards(awards,zh):
     grouped={}
+    expanded=[]
     for award in awards:
+        for title in re.split(r'[/／]',str(award.get('title',''))):
+            expanded.append({**award,'title':title})
+    for award in expanded:
         year=str(award.get('year',''))
         if not re.fullmatch(r'\d{4}',year): continue
         original=str(award.get('title',''))
         # The imported profiles normalize Japanese racing ages to the modern
         # system. Restore the original award's age when it predates 2001.
-        if int(year)<=2000:
+        nar='NAR' in unicodedata.normalize('NFKC',original) or award.get('institution')=='NAR 大奖'
+        if int(year)<=2000 and not nar and award.get('age_system')!='original' and not award.get('institution'):
             normalized=unicodedata.normalize('NFKC',original)
             original=re.sub(r'([234])歳',lambda m:str(int(m[1])+1)+'歳',normalized)
+        original=re.sub(r'^NAR\s*','',unicodedata.normalize('NFKC',original)) if nar else original
+        original=re.sub(r'^(?:サラブレッド)?(\d+歳(?:以上)?)最優秀(牡馬|牝馬|馬)$',r'最優秀\1\2',original)
         title=zh(original)
-        institution='优骏奖' if int(year)<1987 else 'JRA 奖'
+        institution=award.get('institution') or ('NAR 大奖' if nar else '启众社奖' if int(year)<=1971 else '优骏奖' if int(year)<1987 else 'JRA 奖')
         key=institution+title
         item=grouped.setdefault(key,{'id':'award-'+str(len(grouped)),'category':'award','title':title,
-            'years':[],'definition':institution+' · '+title+('，采用当年旧制年龄名称。' if int(year)<=2000 else '。'),
-            'races':[],'sources':[{'label':'JRA 历年表彰资料','url':'https://www.jra.go.jp/gallery/jrasho/backnumber.html'}],
+            'years':[],'definition':institution+' · '+title+('，采用当年旧制年龄名称。' if int(year)<=2000 and institution in ['JRA 奖','优骏奖','启众社奖','NAR 大奖'] else '。'),
+            'races':[],'sources':[{'label':'年度表彰资料','url':award.get('source') or 'https://www.jra.go.jp/gallery/jrasho/backnumber.html'}],
             'featured':'年度代表' in title})
-        item['years'].append(int(year))
+        if int(year) not in item['years']:item['years'].append(int(year))
+        source={'label':'年度表彰资料','url':award.get('source') or 'https://www.jra.go.jp/gallery/jrasho/backnumber.html'}
+        if source not in item['sources']:item['sources'].append(source)
+    for award in grouped.values():award['years'].sort()
     return list(grouped.values())

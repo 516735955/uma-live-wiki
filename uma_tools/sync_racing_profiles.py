@@ -2,6 +2,7 @@
 """Collect official hall, course and person profile material for the racing pages."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
+import argparse
 import re
 import unicodedata
 from urllib.parse import urljoin
@@ -15,9 +16,31 @@ DESTINATION=ROOT/'data/racing/official_profiles.json'
 def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
-def collect():
+def collect(farms_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
     horses=read_window(ROOT/'data/horses_details.js')
+    corpus=read_json(ROOT/'data/racing/source_records.json',{})
+    from racing_pipeline.facilities import read_farm
+    farms={}
+    for key,horse in corpus.get('horses',{}).items():
+        if not horses.get(key,{}).get('cids'):continue
+        producer=horse.get('profile_links',{}).get('生産牧場',{})
+        match=re.search(r'/breeder/([^/]+)/',producer.get('url',''))
+        if match and re.search(r'牧場|農場|フ[ァア]ーム|スタ[ッツ]ド|ノースヒルズ',producer['name']):
+            farms['farm-'+match[1]]=producer['name']
+    data.setdefault('farms',{});data.setdefault('farm_failures',{})
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks={pool.submit(read_farm,name):key for key,name in farms.items()}
+        for future in as_completed(tasks):
+            key=tasks[future]
+            try:
+                item=future.result()
+                if item:data['farms'][key]=item
+                data['farm_failures'].pop(key,None)
+            except Exception as error:data['farm_failures'][key]=str(error)[:150]
+    print('farm guide profiles',len(data['farms']),flush=True)
+    if farms_only:
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     by_name={norm(h['ja']):key for key,h in horses.items() if h.get('cids')}
     url='https://www.jra.go.jp/gallery/dendo/'
     soup=BeautifulSoup(fetch(url),'html.parser')
@@ -56,6 +79,22 @@ def collect():
             if not proto or not heading:continue
             for title in text(heading).split('・'):
                 data['awards'].setdefault(proto,[]).append({'year':current_year[1],'title':title,'source':url})
+    url='https://www.keiba.go.jp/about/grandprix_award.html'
+    try:
+        nar=BeautifulSoup(fetch(url),'html.parser');awards={}
+        for table in nar.select('table.award'):
+            if text(table.find_previous('h4'))!='表彰馬':continue
+            year=re.search(r'(\d{4})年',text(table.find_previous('h3')))
+            if not year:continue
+            for row in table.select('tr'):
+                th,td=row.find('th'),row.find('td')
+                if not th or not td:continue
+                for raw_name in td.stripped_strings:
+                    name=re.sub(r'[（(].*','',raw_name).strip()
+                    proto=by_name.get(norm(name))
+                    if proto:awards.setdefault(proto,[]).append({'year':year[1],'title':text(th),'institution':'NAR 大奖','age_system':'original','source':url})
+        if awards:data['nar_awards']=awards
+    except OSError:pass
     courses={'101':'sapporo','102':'hakodate','103':'fukushima','104':'niigata','105':'tokyo','106':'nakayama','107':'chukyo','108':'kyoto','109':'hanshin','110':'kokura'}
     def course_source(entry):
         code,slug=entry;url=f'https://www.jra.go.jp/facilities/race/{slug}/course/'
@@ -105,4 +144,6 @@ def collect():
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print('official hall',len(data['hall']),'courses',len(data['courses']),'people',len(data['people']),'awarded prototypes',len(data['awards']))
 
-if __name__=='__main__': collect()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--farms-only',action='store_true')
+    collect(parser.parse_args().farms_only)

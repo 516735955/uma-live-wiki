@@ -3,7 +3,7 @@ import unittest
 
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
 from racing_pipeline.nar import parse_result as parse_nar_result
-from racing_pipeline.honors import achievements
+from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result
 
@@ -75,6 +75,22 @@ class RacingSourceTests(unittest.TestCase):
         self.assertIn('经典三冠',[h['title'] for h in achievements(races)])
         self.assertNotIn('不败三冠',[h['title'] for h in achievements(races)])
         self.assertIn('不败三冠',[h['title'] for h in achievements(races,complete_career=True)])
+
+    def test_awards_keep_institution_and_source_age_system(self):
+        awards=annual_awards([
+            {'year':'1990','title':'最優秀3歳牡馬','source':'jra'},
+            {'year':'1990','title':'3歳最優秀馬','institution':'NAR 大奖','age_system':'original','source':'nar'},
+            {'year':'2021','title':'最優秀芝牝馬','institution':'日蚀奖','source':'eclipse'},
+        ],lambda value:value)
+        self.assertIn('最優秀4歳牡馬',[award['title'] for award in awards])
+        self.assertIn('最優秀3歳馬',[award['title'] for award in awards])
+        self.assertTrue(any(award['definition'].startswith('NAR 大奖') for award in awards))
+        self.assertTrue(any(award['definition'].startswith('日蚀奖') for award in awards))
+
+    def test_series_identity_keeps_old_classics_and_local_conditions(self):
+        self.assertEqual(race_name('横濱農林省賞典四歳呼馬'),'皐月賞')
+        self.assertEqual(race_name('JBCクラシック【指定交流】'),'JBCクラシック')
+        self.assertNotEqual(race_name('金杯','中山'),race_name('金杯','京都'))
 
     def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
         header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']

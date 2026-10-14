@@ -12,12 +12,13 @@ from racing_pipeline.public_archive import profile,result
 DESTINATION=ROOT/'data/racing/historical_sources.json'
 BASE='https://www.ahonoora.com/'
 
-def norm(value):return re.sub(r'\s+','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
+def norm(value):return re.sub(r'\s+|\((?:JPN|USA|CAN|GB|IRE|FR|NZ|AUS)\)','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
 def collect():
     data=read_json(DESTINATION,{'races':{},'failures':{}})
     originals=read_window(ROOT/'data/horses_details.js')
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
+    established=read_json(ROOT/'data/racing/overrides.json',{}).get('source_identities',{}).get('public_archive',{})
     regional=read_json(ROOT/'data/racing/regional_sources.json',{})
     primary={**data.get('races',{}),**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
     covered=set()
@@ -54,8 +55,18 @@ def collect():
                 display=re.sub(r'\([^)]*\)','',unicodedata.normalize('NFKC',item['name'])).replace('*','').strip()
                 spellings={norm(display)}
                 spellings.update(norm(value) for value in re.findall(r'[A-Za-z][A-Za-z\s\x27.-]*|[\u3040-\u30ff\u3400-\u9fff々]+',display))
-                if not spellings.intersection({norm(horse['ja']),norm(horse.get('en'))}) or not birthday or item['birthday']!=birthday:
+                known_parents=corpus.get('horses',{}).get(key,{}).get('pedigree',[])
+                same_parents=len(known_parents)>=6 and len(item.get('parents',[]))==2 and all(norm(item['parents'][i]['name'])==norm(known_parents[j]['name']) for i,j in [(0,0),(1,3)])
+                accepted=established.get(key,{})
+                if accepted.get('url')==url and accepted.get('born')==horse.get('born') and len(item.get('parents',[]))==2:
+                    same_parents=same_parents or all(norm(item['parents'][i]['name'])==norm(accepted['parents'][i]) for i in range(2))
+                dated=item['birthday']==birthday and bool(birthday)
+                matched_parents=same_parents and item['birthday'][:4]==str(horse.get('born'))
+                if not spellings.intersection({norm(horse['ja']),norm(horse.get('en'))}) or not (dated or matched_parents):
                     raise ValueError('Horse name or full birth date does not match the established identity')
+                if matched_parents and birthday and item['birthday']!=birthday:
+                    data.setdefault('profile_conflicts',{})[key]={'field':'birthdate','primary_value':birthday,'secondary_value':item['birthday'],
+                        'primary_source':horse.get('jbis',''),'secondary_source':url,'identity_basis':'same name, birth year and both parents'}
                 data['careers'][key]=item;data['failures'].pop(url,None)
             except Exception as error:data['failures'][url]=str(error)[:160]
     verified={item['source_url']:key for key,item in data['careers'].items()}

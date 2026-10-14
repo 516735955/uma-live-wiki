@@ -23,6 +23,15 @@ def profile(html,url):
         if len(cells)==2:facts[text(cells[0])]=text(cells[1])
     date=re.search(r'(\d{4})\s*[.]\s*(\d+)\s*[.]\s*(\d+)',facts.get('生年月日',''))
     birthday=f'{int(date[1])}-{int(date[2]):02}-{int(date[3]):02}' if date else ''
+    parents=[]
+    for pedigree in soup.select('table'):
+        cells=pedigree.select('td[rowspan="8"]')
+        if len(cells)!=2:continue
+        for cell in cells:
+            link=cell.find('a',href=True)
+            parents.append({'name':re.split(r'\d{4}',text(cell))[0].strip().lstrip('*'),
+                'url':urljoin(url,link['href']) if link else ''})
+        break
     table,headers=table_with(soup,'年月日')
     records=[];year=None
     for row in table.find_all('tr',recursive=False)[1:]:
@@ -47,7 +56,7 @@ def profile(html,url):
             'surface':{'T':'芝','D':'ダート','J':'障','S':'障'}.get(distance[1],distance[1]) if distance else '',
             'condition':text(fields.get('馬場')),'time':text(fields.get('タイム')),
             'source_url':urljoin(url,link['href']) if link else url,'race_id':''})
-    return {'name':facts.get('馬名',''),'birthday':birthday,'profile':facts,'records':records,'source_url':url}
+    return {'name':facts.get('馬名',''),'birthday':birthday,'parents':parents,'profile':facts,'records':records,'source_url':url}
 
 def result(html,url):
     soup=BeautifulSoup(html,'lxml');table,headers=table_with(soup,'着順')
@@ -62,6 +71,7 @@ def result(html,url):
     grade=re.search(r'\((G[IV]+|Jpn[IV]+)\)',metadata)
     edition=re.search(r'第(\d+)回',metadata)
     distance=re.search(r'(芝|ダート|ダ|障害)\s*(\d+)(?:m|メートル)',metadata)
+    imperial=re.search(r'(芝|ダート|ダ|障害)\s*(\d+)f(?:\s*(\d+)y)?',metadata)
     course_no=next(((course,re.search(re.escape(course)+r'\s*(\d+)R',metadata)) for course in COURSES if re.search(re.escape(course)+r'\s*\d+R',metadata)),None)
     if course_no:
         course,match=course_no;race_no=int(match[1]);race_id=f'jbis-{day.replace("-","")}-{COURSES[course]}-{race_no:02}'
@@ -72,6 +82,9 @@ def result(html,url):
         course=venue[1] if venue else ''
         if not course:
             venue=re.match(r'\s*([^\s]+?)\d+R(?:\s|$)',metadata[date.end():])
+            course=venue[1] if venue else ''
+        if not course:
+            venue=re.match(r'\s*((?:UAE|香港|米|英|仏|独|沙|豪|新|加|愛)・[^\s]+)',metadata[date.end():])
             course=venue[1] if venue else ''
         if not course:raise ValueError('Public result venue missing')
     entrants=[]
@@ -98,6 +111,8 @@ def result(html,url):
     if not entrants:raise ValueError('Public full result missing')
     return {'id':race_id,'name':re.sub(r'\s*\((?:G|Jpn)[IV]+\)\s*$','',name),
         'date':day,'course':course,'number':race_no,'edition':int(edition[1]) if edition else None,
-        'grade':grade[1] if grade else '', 'surface':distance[1] if distance else '',
-        'distance':int(distance[2]) if distance else None,'conditions':'','weather':'','condition':'',
+        'grade':grade[1] if grade else '', 'surface':distance[1] if distance else imperial[1] if imperial else '',
+        'distance':int(distance[2]) if distance else round(int(imperial[2])*201.168+int(imperial[3] or 0)*0.9144,3) if imperial else None,
+        'distance_text':f'{imperial[2]} 弗隆'+(f' {imperial[3]} 码' if imperial[3] else '') if imperial else '',
+        'conditions':'','weather':'','condition':'',
         'source_url':url,'source_language':'ja','entrants':entrants,'age_system':'modern'}

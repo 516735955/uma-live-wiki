@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+from urllib.parse import urljoin
+from bs4 import BeautifulSoup
 
 from racing_pipeline.transport import fetch
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
@@ -27,11 +29,18 @@ def collect(kind, requests, corpus, workers):
     failures = corpus.setdefault('failures', {})
     pending = [(key, url) for key, url in requests.items()
                if key not in corpus.setdefault(kind, {}) or
+               (kind == 'records' and len(corpus[kind][key]) >= 50 and any('/record/all/' not in row['source_url'] for row in corpus[kind][key])) or
                (kind == 'horses' and 'profile_links' not in corpus[kind][key])]
 
     def read(item):
         key, url = item
-        return key, parsers[kind](fetch(url), url)
+        html=fetch(url)
+        if kind=='records':
+            page=BeautifulSoup(html,'html.parser')
+            complete=page.select_one('a[href$="/record/all/"]')
+            if complete:
+                url=urljoin(url,complete['href']);html=fetch(url)
+        return key, parsers[kind](html, url)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         tasks = {pool.submit(read, item): item for item in pending}
@@ -66,7 +75,13 @@ def collect_catalog(args):
         return
     records = {key: url.rstrip('/') + '/record/' for key, url in urls.items()}
     collect('records', records, corpus, min(4, max(1, args.workers)))
+    if args.records_only:return
+    from knowledge_io import read_json
+    regional=read_json(DATA/'regional_sources.json',{})
+    historical=read_json(DATA/'historical_sources.json',{})
+    covered=set(corpus.get('jra_races',{}))|set(regional.get('races',{}))|set(historical.get('races',{}))|set(historical.get('supplemental_races',{}))
     races = {row['race_id']: row['source_url'] for rows in corpus['records'].values() for row in rows if row['race_id']}
+    races={key:url for key,url in races.items() if key not in covered}
     collect('races', races, corpus, min(4, max(1, args.workers)))
     nodes = {horse_identity(row['horse']['url']): row['horse']['url']
              for race in corpus['races'].values() for row in race['entrants']}
@@ -80,6 +95,7 @@ def main():
     parser.add_argument('--workers', type=int, default=3)
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--profiles-only', action='store_true')
+    parser.add_argument('--records-only', action='store_true')
     parser.add_argument('--managed', action='store_true', help='Called by the updater that already owns the shared update lock')
     args = parser.parse_args()
     if args.managed:
