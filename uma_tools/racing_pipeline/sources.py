@@ -24,6 +24,10 @@ def race_identity(url):
 
 
 def horse_identity(url):
+    from urllib.parse import urlparse
+    host=urlparse(url).hostname
+    if host and host not in ['www.jbis.or.jp','jbis.or.jp','www.jbis.jp','jbis.jp']:
+        return ''
     match = re.search(r'/horse/([0-9a-f]+)/', url)
     return match[1] if match else ''
 

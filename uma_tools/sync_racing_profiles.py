@@ -45,6 +45,17 @@ def collect():
             for raw_name in td.stripped_strings:
                 proto=by_name.get(norm(raw_name))
                 if proto: data['awards'].setdefault(proto,[]).append({'year':year[1],'title':text(th),'source':url})
+    url='https://www.jra.go.jp/gallery/jrasho/index.html'
+    current=BeautifulSoup(fetch(url),'html.parser')
+    current_year=re.search(r'(\d{4})年度',text(current.find('title')))
+    if current_year:
+        for block in current.select('.block_unit'):
+            heading=block.select_one('h3.sub_header')
+            horse=block.select_one('h4 a[href*="accessU"]')
+            proto=by_name.get(norm(text(horse))) if horse else None
+            if not proto or not heading:continue
+            for title in text(heading).split('・'):
+                data['awards'].setdefault(proto,[]).append({'year':current_year[1],'title':title,'source':url})
     courses={'101':'sapporo','102':'hakodate','103':'fukushima','104':'niigata','105':'tokyo','106':'nakayama','107':'chukyo','108':'kyoto','109':'hanshin','110':'kokura'}
     def course_source(entry):
         code,slug=entry;url=f'https://www.jra.go.jp/facilities/race/{slug}/course/'
@@ -83,7 +94,8 @@ def collect():
                 fields={text(dl.find('dt')):text(dl.find('dd')) for dl in soup.select('dl') if dl.find('dt') and dl.find('dd')}
                 allowed=['生年月日','初免許年','出身地','所属','所属厩舎','引退年月日']
                 fields={k:v for k,v in fields.items() if k in allowed and v}
-                if fields: output[role]={'fields':fields,'retrieval_url':url,'source':'https://www.jra.go.jp/datafile/meikan/'}
+                image=next((img for img in soup.select('img[src]') if re.search(r'(騎手|調教師).*写真',img.get('alt','')) and not re.search(r'no.?image|dummy',img['src'],re.I)),None)
+                if fields: output[role]={'fields':fields,'retrieval_url':url,'source':'https://www.jra.go.jp/datafile/meikan/','image':urljoin(url,image['src']) if image else ''}
             except Exception: continue
         return key,output
     with ThreadPoolExecutor(max_workers=3) as pool:

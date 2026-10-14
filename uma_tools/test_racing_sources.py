@@ -1,12 +1,18 @@
 """Exercise source structure changes and identity preservation in race ingestion."""
 import unittest
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
 from racing_pipeline.nar import parse_result as parse_nar_result
 from racing_pipeline.honors import achievements
+from racing_pipeline.history import parse_result as parse_historical_result
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result
 
 
 class RacingSourceTests(unittest.TestCase):
+    def test_registered_number_does_not_replace_jbis_identity(self):
+        self.assertEqual(horse_identity('https://www.jbis.or.jp/horse/0000157042/'),'0000157042')
+        self.assertEqual(horse_identity('https://db.netkeiba.com/horse/1983102584/'),'')
+
     def test_nested_profile_and_unlinked_historical_names(self):
         html = '''<main><h1>ナリタトップロード</h1>
           <h2>血統情報</h2><a href="/horse/0000179021/">サツカーボーイ</a>
@@ -69,6 +75,40 @@ class RacingSourceTests(unittest.TestCase):
         self.assertIn('经典三冠',[h['title'] for h in achievements(races)])
         self.assertNotIn('不败三冠',[h['title'] for h in achievements(races)])
         self.assertIn('不败三冠',[h['title'] for h in achievements(races,complete_career=True)])
+
+    def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
+        header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']
+        first=['1','4','9','ミスターシービー','牡','4','吉永正人','3:08.1','','松山康久','1']
+        html='<table><tr><td>1983年5回京都4日( 11月 13日) 10R <b>第44回 菊花賞</b> 3000m 芝・右外 天候：曇 芝：良</td></tr></table><table><tr>'+''.join('<th>'+v+'</th>' for v in header)+'</tr><tr>'+''.join('<td>'+v+'</td>' for v in first)+'</tr><tr><td>取消</td><td>1</td><td>2</td><td>取消馬</td><td>牡</td><td>4</td><td colspan="5"></td></tr></table>'
+        race=parse_historical_result(html,'https://www.jra.go.jp/datafile/seiseki/g1/kikka/result/kikka1983.html')
+        self.assertEqual(race['id'],'jbis-19831113-108-10')
+        self.assertEqual(race['grade'],'')
+        self.assertEqual(len(race['entrants']),2)
+        self.assertEqual(race['field'],1)
+        self.assertEqual(race['entrants'][1]['place'],'取消')
+
+    def test_public_archive_unclosed_cells_and_shortened_dates(self):
+        html='''<table><tr><td>馬名<td>ミスターシービー<tr><td>生年月日<td>1980. 4. 7</table>
+        <table><tr><td>年月日<td>競馬場<td>レース名<td>頭数<td>着順<td>騎手<td>距離
+        <tr><td>1982.11. 6<td>東京<td>新馬<td>11頭<td>1着<td>吉永正人<td>T1600
+        <tr><td>1983. 1. 1<td>京都<td>新春賞<td>12頭<td>取消<td colspan="2">出走取消
+        <tr><td>12. 4<td>中山<td>黒松賞<td>12頭<td>1着<td>吉永正人<td>T1600</table>'''
+        horse=parse_public_profile(html,'https://www.ahonoora.com/mr_cb.html')
+        self.assertEqual(horse['birthday'],'1980-04-07')
+        self.assertEqual([row['date'] for row in horse['records']],['1982-11-06','1983-01-01','1983-12-04'])
+        self.assertEqual(horse['records'][1]['grade'],'')
+
+    def test_public_foreign_result_keeps_modern_age_and_margin(self):
+        html='''<table><tr><td><b><big>フォワ賞<small>シャンティ競馬場 芝2400メートル 2017. 9.10 重</small></big></b></td></tr></table>
+        <table><tr><td>着順<td>馬名<td>性齢<td>騎手<td>タイム（着差）
+        <tr><td>1着<td>Winner<td>牡4<td>Rider<td>2:35.21
+        <tr><td>2着<td>Second<td>牡3<td>Rider<td>クビ</table>'''
+        race=parse_public_result(html,'https://www.ahonoora.com/prixfoy_2017.html')
+        self.assertEqual(race['course'],'シャンティ')
+        self.assertEqual(race['distance'],2400)
+        self.assertEqual(race['age_system'],'modern')
+        self.assertEqual(race['entrants'][1]['time'],'')
+        self.assertEqual(race['entrants'][1]['margin'],'クビ')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Supplement pre-1987 races from linked public JRA historical result pages."""
+from concurrent.futures import ThreadPoolExecutor,as_completed
+import json
+import re
+import unicodedata
+from urllib.parse import urljoin
+from bs4 import BeautifulSoup
+from knowledge_io import ROOT,read_json,read_window,write_text
+from racing_pipeline.transport import fetch
+from racing_pipeline.history import parse_result
+
+DESTINATION=ROOT/'data/racing/historical_sources.json'
+
+def norm(value):return re.sub(r'\s+','',unicodedata.normalize('NFKC',str(value or '')))
+
+def collect():
+    data=read_json(DESTINATION,{'races':{},'failures':{}})
+    horses=read_window(ROOT/'data/horses_details.js')
+    before={row['date'].replace('.','-') for horse in horses.values() if horse.get('cids') for row in horse.get('races',[]) if row.get('date','')[:4].isdigit() and int(row['date'][:4])<1987}
+    years={int(day[:4]) for day in before}
+    root='https://www.jra.go.jp/datafile/seiseki/replay/g1.html'
+    soup=BeautifulSoup(fetch(root),'html.parser')
+    indexes={urljoin(root,a['href']) for a in soup.select('a[href]') if re.search(r'/datafile/seiseki/g1/[^/]+/index.html$',a['href'])}
+    urls=[]
+    for index in sorted(indexes):
+        try:
+            page=BeautifulSoup(fetch(index),'html.parser')
+            for anchor in page.select('a[href]'):
+                match=re.search(r'/?(?:result/)[^/]*?(\d{4})\.html$',anchor['href'])
+                if match and int(match[1]) in years:urls.append(urljoin(index,anchor['href']))
+        except Exception as error:data['failures'][index]=str(error)[:150]
+    existing={race['source_url'] for race in data['races'].values()}
+    def read(url):return parse_result(fetch(url),url)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks={pool.submit(read,url):url for url in set(urls) if url not in existing}
+        for index,future in enumerate(as_completed(tasks),1):
+            url=tasks[future]
+            try:
+                race=future.result()
+                if race['date'] not in before:continue
+                for row in race['entrants']:
+                    age=re.fullmatch(r'(牡|牝|セ)(\d+)',row['sex_age'])
+                    birth=int(race['date'][:4])-int(age[2])+1 if age else None
+                    matches=[(key,h) for key,h in horses.items() if h.get('cids') and norm(h.get('ja'))==norm(row['horse']['name']) and h.get('born')==birth and any(r.get('date','').replace('.','-')==race['date'] and str(r.get('place'))==str(row['place']) for r in h.get('races',[]))]
+                    if len(matches)==1:
+                        key,horse=matches[0];row['prototype_id']=key;row['horse']['url']=horse.get('jbis','')
+                        registered=re.search(r'/horse/(\d{10})/',horse.get('netkeiba',''))
+                        if registered:row['registered_id']=registered[1]
+                if any(row.get('prototype_id') for row in race['entrants']):data['races'][race['id']]=race
+                data['failures'].pop(url,None)
+            except Exception as error:data['failures'][url]=str(error)[:150]
+            if index%20==0:
+                write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+                print('historical sources',index,'/',len(tasks),'relevant races',len(data['races']),flush=True)
+    write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+    print('JRA historical relevant races',len(data['races']),flush=True)
+
+if __name__=='__main__':collect()

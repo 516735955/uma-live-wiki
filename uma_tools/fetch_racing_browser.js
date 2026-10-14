@@ -7,7 +7,8 @@ const {chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..');
 async function main(){
   const requests=JSON.parse(fs.readFileSync(0,'utf8'));
-  const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+  const server=await chromium.launchServer({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+  const browser=await chromium.connect(server.wsEndpoint());
   const directory=path.join(ROOT,'data','horses_cache');fs.mkdirSync(directory,{recursive:true});
   const context=await browser.newContext();let next=0,done=0,failed=0;
   async function worker(){
@@ -26,8 +27,12 @@ async function main(){
       }catch(error){failed++;if(failed<=3)process.stderr.write(JSON.stringify({url,error:error.message.slice(0,160)})+'\n');}
       done++;if(done%20===0||done===requests.length)process.stdout.write('browser source '+done+'/'+requests.length+'\n');
     }
-    await page.close();
+    await Promise.race([page.close().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,2000))]);
   }
-  try{await Promise.all([worker(),worker(),worker()]);process.stdout.write('browser sources saved '+(done-failed)+'; unavailable '+failed+'\n');}finally{await browser.close();}
+  try{await Promise.all([worker(),worker(),worker()]);process.stdout.write('browser sources saved '+(done-failed)+'; unavailable '+failed+'\n');}
+  finally{
+    await Promise.race([browser.close().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,3000))]);
+    await server.kill();
+  }
 }
 main().catch(error=>{console.error(error.message);process.exitCode=1;});

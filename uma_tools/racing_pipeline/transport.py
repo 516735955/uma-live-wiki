@@ -12,7 +12,7 @@ from horses_pipeline.transport import http_get
 from knowledge_io import write_text
 
 
-def fetch(url):
+def fetch(url, *, html_required=True):
     cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + '.txt')
     if cached.exists() and time.time() - cached.stat().st_mtime < 86400:
         saved=cached.read_text(encoding='utf-8')
@@ -48,7 +48,7 @@ def fetch(url):
             html = result.stdout.decode('utf-8')
         except UnicodeDecodeError:
             html = result.stdout.decode('cp932', 'replace')
-        if '<html' not in html.lower():
+        if html_required and '<html' not in html.lower():
             raise ValueError('JBIS source did not return HTML: ' + url)
         if 'パラメータエラー' in html:
             raise ValueError('JRA source parameter error: '+url)

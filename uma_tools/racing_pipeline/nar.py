@@ -1,5 +1,6 @@
 """Read NAR's public horse careers and complete official result tables."""
 import re
+import unicodedata
 from urllib.parse import parse_qs,urljoin,urlsplit
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text,number
@@ -62,14 +63,20 @@ def parse_result(html,url):
             'earnings':None,'sire':{},'dam':{}})
     if not entries:raise ValueError('NAR result contains no entrants')
     heading=soup.select_one('h3');main=text(soup)
-    distance=re.search(r'(ダート|芝)\s*([\d,]+)ｍ',main)
+    distance=re.search(r'(ダート|芝)\s*(?:左|右)?\s*([\d,]+)[ｍm]',main)
     weather=re.search(r'天候[：:]\s*(\S+)',main);going=re.search(r'馬場[：:]\s*(\S+)',main)
-    name=text(heading)
-    grade=re.search(r'(Jpn[ⅠⅡⅢIV]+|G[ⅠⅡⅢIV]+)',name)
+    original_name=text(heading)
+    name=unicodedata.normalize('NFKC',original_name)
+    edition=re.match(r'第(\d+)回\s*',name)
+    if edition:name=name[edition.end():]
+    grade=re.search(r'(Jpn[IV]+|G[IV]+)',name)
+    conditions=name[grade.end():].strip() if grade else ''
+    if grade:name=name[:grade.start()].strip()
     key=identity(url);date=key.split('-')[1]
     return {'id':key,'date':f'{date[:4]}-{date[4:6]}-{date[6:]}','name':name,'grade':grade[0] if grade else '',
         'number':int(key.split('-')[-1]),'source_url':url,'source_language':'ja','heading':text(soup.select_one('h4')),
-        'conditions':'','distance':int(distance[2].replace(',','')) if distance else None,
+        'conditions':conditions,'edition':int(edition[1]) if edition else None,'source_heading':original_name,
+        'distance':int(distance[2].replace(',','')) if distance else None,
         'surface':distance[1] if distance else '', 'weather':weather[1] if weather else '',
         'condition':going[1] if going else '', 'entrants':entries}
 
@@ -77,6 +84,11 @@ def parse_horse(html,url):
     soup=BeautifulSoup(html,'html.parser');table=soup.select_one('.horse_info_table')
     if not table:raise ValueError('NAR horse profile missing')
     fields={}
+    heading=soup.select_one('h4')
+    if heading:
+        summary=text(heading.parent.parent)
+        sex=re.search(r'(?:^|\s)(牡|牝|セン)(?:\s|$)',summary)
+        if sex:fields['性別']=sex[1]
     for row in table.select('tr'):
         cells=row.find_all(['td','th'],recursive=False)
         for i,cell in enumerate(cells[:-1]):
