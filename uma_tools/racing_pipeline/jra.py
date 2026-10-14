@@ -1,0 +1,96 @@
+"""Read the public JRA result archive and its registered horse identities."""
+import re
+from urllib.parse import urljoin
+from bs4 import BeautifulSoup
+from racing_pipeline.sources import text, number
+
+
+def action_url(element,url):
+    action=element.get('onclick','') if element else ''
+    command=re.search(r"'([^']+)',\s*'([^']+)'",action)
+    return urljoin(url,command[1])+'?CNAME='+command[2] if command else ''
+
+
+def parse_jra_result(html, url, race_id):
+    soup = BeautifulSoup(html, 'html.parser')
+    table = soup.select_one('table:has(th.horse)')
+    if not table:
+        raise ValueError('JRA complete result table missing')
+    header = table.select_one('.race_header')
+    entrants = []
+    for row in table.select('tbody > tr'):
+        cells = {cell.get('class', [''])[0]:cell for cell in row.find_all('td', recursive=False)}
+        if 'horse' not in cells:
+            continue
+        anchor = cells['horse'].select_one('a[href]')
+        horse_url = urljoin(url,anchor['href']) if anchor else ''
+        registered = re.search(r'pw01dud(?:00|10)(\d{10})', horse_url)
+        if not registered:
+            raise ValueError('JRA entrant has no registered horse identity')
+        frame = cells.get('waku').select_one('img[alt]') if cells.get('waku') else None
+        entrants.append({'place':text(cells.get('place')),'frame':number(frame['alt']) if frame else None,
+            'number':number(text(cells.get('num'))),'horse':{'name':text(anchor),'url':horse_url},
+            'registered_id':registered[1], 'sex_age':text(cells.get('age')),
+            'jockey':{'name':text(cells.get('jockey')),'url':action_url(cells['jockey'].select_one('a'),url)},'trainer':text(cells.get('trainer')),
+            'trainer_url':action_url(cells['trainer'].select_one('a'),url),
+            'weight':number(text(cells.get('weight'))),'time':text(cells.get('time')),
+            'margin':text(cells.get('margin')),'passing':text(cells.get('corner')),
+            'last_3f':text(cells.get('f_time')),'bodyweight':text(cells.get('h_weight')),
+            'popularity':number(text(cells.get('pop'))),'odds':number(text(cells.get('odds'))),
+            'earnings':None,'sire':{},'dam':{},'affiliation':''})
+    if not entrants:
+        raise ValueError('JRA result contains no entrants')
+    name = text(header.select_one('.race_name'))
+    grade = header.select_one('.grade_icon img')
+    course = text(header.select_one('.course'))
+    surface = '芝' if '芝' in course else 'ダート' if 'ダート' in course else '障害' if '障' in course else ''
+    distance = re.search(r'([\d,]+)\s*メートル',course)
+    start = text(header.select_one('.time strong')).replace('時',':').replace('分','')
+    return {'id':race_id,'name':name,'grade':grade['alt'] if grade else '',
+        'date':race_id.split('-')[1][:4]+'-'+race_id.split('-')[1][4:6]+'-'+race_id.split('-')[1][6:],
+        'number':int(race_id.split('-')[-1]),'heading':text(header.select_one('.date')),
+        'conditions':text(header.select_one('.type')),'distance':int(distance[1].replace(',','')) if distance else None,
+        'surface':surface,'weather':text(header.select_one('.weather .txt')),
+        'condition':text(header.select_one('.turf .txt') or header.select_one('.dirt .txt')),
+        'start_time':start,'source_url':url,'source_language':'ja','entrants':entrants}
+
+
+def parse_jra_horse(html,url,include_records=True):
+    soup=BeautifulSoup(html,'html.parser')
+    registered=re.search(r'pw01dud(?:00|10)(\d{10})',url)
+    table=soup.select_one('table:has(td.date):has(td.race)')
+    if not registered or table is None: raise ValueError('JRA horse career missing')
+    profile={}
+    for dl in soup.select('dl'):
+        dt,dd=dl.find('dt'),dl.find('dd')
+        if dt and dd:
+            for extra in dd.select('.sanku'): extra.decompose()
+            profile[text(dt)]=text(dd)
+    records=[]
+    if not include_records:
+        title=soup.select_one('#horse_detail h2')
+        return {'id':registered[1],'source_url':url,'profile':profile,'name':text(title),'records':[]}
+    for row in table.select('tbody > tr'):
+        cells=row.find_all('td',recursive=False)
+        if len(cells)<14: continue
+        date=re.search(r'(\d{4})年(\d+)月(\d+)日',text(cells[0]))
+        if not date: continue
+        anchor=cells[2].select_one('a[href*="accessS"]')
+        target=urljoin(url,anchor['href']) if anchor else ''
+        identity=re.search(r'pw01sde10(\d{2})(\d{4})(\d{2})(\d{2})(\d{2})(\d{8})',target)
+        race_id=f'jbis-{identity[6]}-{100+int(identity[1])}-{identity[5]}' if identity else ''
+        grade=cells[2].select_one('img[alt]')
+        distance=re.search(r'(芝|ダ|障)(\d+)',text(cells[3]))
+        jockey=cells[8].select_one('a')
+        action=jockey.get('onclick','') if jockey else ''
+        command=re.search(r"'([^']+)',\s*'([^']+)'",action)
+        jockey_url=urljoin(url,command[1])+'?CNAME='+command[2] if command else ''
+        records.append({'race_id':race_id,'source_url':target,'record_source':url,
+            'date':f'{int(date[1])}-{int(date[2]):02}-{int(date[3]):02}',
+            'track':text(cells[1]),'name':text(anchor or cells[2]),'grade':grade['alt'] if grade else '',
+            'surface':distance[1] if distance else '', 'distance':int(distance[2]) if distance else None,
+            'condition':text(cells[4]),'field':number(text(cells[5])),'popularity':number(text(cells[6])),
+            'place':text(cells[7]),'jockey':{'name':text(jockey or cells[8]),'url':jockey_url},
+            'weight':number(text(cells[9])),'bodyweight':text(cells[10]),'time':text(cells[11]),
+            'earnings':None,'earnings_currency':'JPY','earnings_unit':10000})
+    return {'id':registered[1],'source_url':url,'profile':profile,'records':records}

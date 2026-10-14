@@ -12,6 +12,7 @@ import re
 from racing_pipeline.transport import fetch
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
 from knowledge_io import write_text
+from sync_knowledge import update_lock
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data' / 'racing'
@@ -48,12 +49,7 @@ def collect(kind, requests, corpus, workers):
                 print(kind, index, '/', len(tasks), 'stored', len(corpus[kind]), 'failures', len(failures), flush=True)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--workers', type=int, default=3)
-    parser.add_argument('--limit', type=int, default=0)
-    parser.add_argument('--profiles-only', action='store_true')
-    args = parser.parse_args()
+def collect_catalog(args):
     source_path = DATA / 'source_records.json'
     corpus = json.loads(source_path.read_text()) if source_path.exists() else {'horses': {}, 'records': {}, 'races': {}}
     raw = (ROOT / 'data' / 'horses_details.js').read_text()
@@ -74,9 +70,25 @@ def main():
     collect('races', races, corpus, min(4, max(1, args.workers)))
     nodes = {horse_identity(row['horse']['url']): row['horse']['url']
              for race in corpus['races'].values() for row in race['entrants']}
-    for key, horse in corpus['horses'].items():
+    for horse in corpus['horses'].values():
         nodes.pop(horse['id'], None)
     collect('horses', nodes, corpus, min(4, max(1, args.workers)))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--workers', type=int, default=3)
+    parser.add_argument('--limit', type=int, default=0)
+    parser.add_argument('--profiles-only', action='store_true')
+    parser.add_argument('--managed', action='store_true', help='Called by the updater that already owns the shared update lock')
+    args = parser.parse_args()
+    if args.managed:
+        collect_catalog(args)
+    else:
+        with update_lock() as owned:
+            if not owned:
+                raise RuntimeError('A source updater is already running')
+            collect_catalog(args)
 
 
 if __name__ == '__main__':

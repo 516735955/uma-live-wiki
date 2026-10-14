@@ -83,22 +83,24 @@ def parse_result(html, url):
     heading = text(soup.select_one('main h1'))
     main_text = text(soup.select_one('main'))
     position = main_text.find(text(title))
-    conditions = main_text[position + len(text(title)):].split('本賞金')[0].split('レース詳細')[0].strip()
+    english = soup.html and soup.html.get('lang') == 'en'
+    conditions = main_text[position + len(text(title)):].split('Prizes' if english else '本賞金')[0].split('Race Details' if english else 'レース詳細')[0].strip()
     date = re.search(r'/result/(\d{4})(\d{2})(\d{2})/', url)
-    distance = re.search(r'(芝|ダート|ダ|障害|障)\s*(\d+)[Mmｍ]', conditions)
-    weather = re.search(r'天候[：:]\s*(\S+)', conditions)
-    condition = re.search(r'(?:芝|ダート|ダ)[：:]\s*(\S+)', conditions)
+    distance = re.search(r'(芝|ダート|ダ|障害|障|TURF|DIRT|JUMP)[,\s]*(\d+)[Mmｍ]', conditions)
+    weather = re.search(r'(?:天候|Weather)\s*[：:]\s*(\S+)', conditions)
+    condition = re.search(r'(?:芝|ダート|ダ|TURF|DIRT)\s*[：:]\s*(\S+)', conditions)
     rows = []
     for row in table.find_all('div', recursive=False)[1:]:
         cells = row.find_all('div', recursive=False)
-        if len(cells) != 15:
+        if len(cells) != (14 if english else 15):
             continue
         horse = link(cells[3], 'a[href^="/horse/"]')
         if not horse:
             continue
         parents = [link(p, 'a') for p in cells[3].select('.data-6__small p')[:2]]
-        trainer_span = cells[13].select_one('.txt-overflow')
-        trainer = text(trainer_span or cells[13])
+        offset = -1 if english else 0
+        trainer_span = cells[13+offset].select_one('.txt-overflow')
+        trainer = text(trainer_span or cells[13+offset])
         affiliation = re.search(r'\(([^)]+)\)', trainer)
         rows.append({
             'place': text(cells[0]), 'frame': number(text(cells[1])),
@@ -108,7 +110,7 @@ def parse_result(html, url):
             'weight': number(text(cells[5].select_one('.ta-right'))),
             'time': text(cells[6]), 'margin': text(cells[7]),
             'passing': text(cells[8]), 'last_3f': text(cells[9]),
-            'popularity': number(text(cells[11])), 'bodyweight': text(cells[12]),
+            'popularity': number(text(cells[11+offset])), 'bodyweight': text(cells[12+offset]),
             'trainer': re.sub(r'\([^)]*\)', '', trainer).strip(),
             'affiliation': affiliation[1].strip() if affiliation else '',
             'odds': None, 'earnings': None,
@@ -121,7 +123,8 @@ def parse_result(html, url):
             'distance': int(distance[2]) if distance else None,
             'surface': distance[1] if distance else '',
             'weather': weather[1] if weather else '', 'condition': condition[1] if condition else '',
-            'source_url': url, 'entrants': rows}
+            'source_url': url.replace('www.jbis.or.jp','www.jbis.jp') if english else url,
+            'source_language': 'en' if english else 'ja', 'entrants': rows}
 
 
 def parse_horse(html, url):

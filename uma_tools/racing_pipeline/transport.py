@@ -1,8 +1,10 @@
 """Share horse source caches while supporting the public site's HTTP transport."""
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
+import shlex
 import time
 
 from horses_pipeline.common import CACHE_DIR
@@ -13,17 +15,43 @@ from knowledge_io import write_text
 def fetch(url):
     cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + '.txt')
     if cached.exists() and time.time() - cached.stat().st_mtime < 86400:
-        return cached.read_text(encoding='utf-8')
+        saved=cached.read_text(encoding='utf-8')
+        if 'パラメータエラー' not in saved:
+            return saved
     # The same public JBIS page accepts curl while its urllib response is 403.
     # Use the platform's ordinary HTTP client; retain urllib on hosts without it.
     curl = shutil.which('curl')
-    if curl and url.startswith('https://www.jbis.or.jp/'):
-        result = subprocess.run([curl, '--fail', '--location', '--max-time', '30',
-                                 '--silent', '--show-error', url],
-                                capture_output=True, check=True)
-        html = result.stdout.decode('utf-8')
+    if curl:
+        command = [curl, '--fail', '--location', '--max-time', '30', '--silent', '--show-error', url]
+        if url.startswith('https://www.jra.go.jp/JRADB/accessR.html?cname='):
+            base, payload = url.split('?',1)
+            command = [*command[:-1], '--data', payload, base]
+        elif url.startswith(('https://www.jra.go.jp/JRADB/accessK.html?CNAME=', 'https://www.jra.go.jp/JRADB/accessC.html?CNAME=')):
+            base,payload=url.split('?',1)
+            command=[*command[:-1], '--data', 'cname='+payload.split('=',1)[1],base]
+        result = subprocess.run(command, capture_output=True)
+        if result.returncode and url.startswith('https://www.jbis.or.jp/race/result/'):
+            # The linked official English edition exposes the same race IDs.
+            mirror = url.replace('www.jbis.or.jp', 'www.jbis.jp')
+            result = subprocess.run([*command[:-1], mirror], capture_output=True)
+        remote = os.environ.get('UMA_RACING_SOURCE_SSH', '')
+        if result.returncode and remote:
+            ssh = ['ssh', '-o', 'ConnectTimeout=10']
+            control = os.environ.get('UMA_RACING_SSH_CONTROL', '')
+            if control:
+                ssh += ['-S', control]
+            ssh += [remote, ' '.join(shlex.quote(arg) for arg in ['curl', *command[1:]])]
+            result = subprocess.run(ssh, capture_output=True)
+        if result.returncode:
+            raise OSError(result.stderr.decode('utf-8', 'replace').strip()[:200])
+        try:
+            html = result.stdout.decode('utf-8')
+        except UnicodeDecodeError:
+            html = result.stdout.decode('cp932', 'replace')
         if '<html' not in html.lower():
             raise ValueError('JBIS source did not return HTML: ' + url)
+        if 'パラメータエラー' in html:
+            raise ValueError('JRA source parameter error: '+url)
         write_text(cached, html)
         return html
     return http_get(url, timeout=25)
