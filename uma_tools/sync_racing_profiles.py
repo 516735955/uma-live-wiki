@@ -16,8 +16,26 @@ DESTINATION=ROOT/'data/racing/official_profiles.json'
 def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
-def collect(farms_only=False):
+def collect(farms_only=False,terms_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if not farms_only:
+        from racing_pipeline.race_terms import read_terms
+        url='https://www.jra.go.jp/datafile/tokubetsu/'
+        index=BeautifulSoup(fetch(url),'html.parser')
+        links=sorted({urljoin(url,a['href']) for a in index.select('a[href]')
+                      if re.search(r'/datafile/tokubetsu/\d{4}/\d+\.pdf$',urljoin(url,a['href']))})
+        data.setdefault('race_terms',{});data.setdefault('race_term_failures',{})
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            tasks={pool.submit(lambda link:read_terms(fetch(link,binary=True),link),link):link for link in links}
+            for future in as_completed(tasks):
+                link=tasks[future]
+                try:
+                    data['race_terms'][link]=future.result()
+                    data['race_term_failures'].pop(link,None)
+                except Exception as error:data['race_term_failures'][link]=str(error)[:150]
+        print('race name booklets',len(data['race_terms']),flush=True)
+    if terms_only:
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     horses=read_window(ROOT/'data/horses_details.js')
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
     from racing_pipeline.facilities import read_farm
@@ -146,4 +164,6 @@ def collect(farms_only=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--farms-only',action='store_true')
-    collect(parser.parse_args().farms_only)
+    parser.add_argument('--terms-only',action='store_true')
+    options=parser.parse_args()
+    collect(options.farms_only,options.terms_only)
