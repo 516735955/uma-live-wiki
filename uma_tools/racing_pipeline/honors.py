@@ -22,7 +22,34 @@ ALIASES.update({'東京優駿(日本ダービー)':'東京優駿','東京優駿�
     '横濱農林省賞典四歳呼馬':'皐月賞','横浜農林省賞典四歳呼馬':'皐月賞',
     '京都農林省賞典四歳呼馬':'菊花賞','京都農林省賞典4歳呼馬':'菊花賞',
     '関西テレビ放送賞ローズステークス':'ローズステークス',
-    '関西テレビ放送賞ローズS':'ローズステークス'})
+    '関西テレビ放送賞ローズS':'ローズステークス','ガネイ賞':'ガネー賞'})
+ALIASES.update({
+    'スポーツニッポン賞ステイヤーズステークス':'ステイヤーズステークス',
+    'デイリー杯クイーンカップ':'クイーンカップ',
+    'フジテレビ賞スプリングステークス':'スプリングステークス',
+    'ローレル競馬場賞中山牝馬ステークス':'中山牝馬ステークス',
+    '中日スポーツ賞ファルコンステークス':'ファルコンステークス',
+    'サンケイスポーツ杯阪神牝馬ステークス':'阪神牝馬ステークス',
+    '北海道新聞杯クイーンステークス':'クイーンステークス',
+    'KBS京都賞ファンタジーステークス':'ファンタジーステークス',
+    '農林水産省賞典阪神ジュベナイルフィリーズ':'阪神ジュベナイルフィリーズ',
+    '農林水産省賞典鳴尾記念':'鳴尾記念',
+    '朝日杯セントライト記念':'セントライト記念',
+    'ラジオNIKKEI杯京都2歳ステークス':'京都2歳ステークス',
+    '日刊スポーツ賞中山金杯':'中山金杯','スポーツニッポン賞京都金杯':'京都金杯',
+    '東京スポーツ杯3歳ステークス':'東京スポーツ杯2歳ステークス',
+    '京王杯3歳ステークス':'京王杯2歳ステークス',
+    '京成杯3歳ステークス':'京王杯2歳ステークス',
+    '函館3歳ステークス':'函館2歳ステークス',
+    '新潟3歳ステークス':'新潟2歳ステークス',
+    '札幌3歳ステークス':'札幌2歳ステークス',
+    '阪神3歳牝馬ステークス':'阪神ジュベナイルフィリーズ',
+    '阪神3歳ステークス':'阪神ジュベナイルフィリーズ',
+    '朝日杯3歳ステークス':'朝日杯フューチュリティステークス',
+    '朝日盃3歳ステークス':'朝日杯フューチュリティステークス',
+    'アイルランドトロフィー府中牝馬ステークス':'府中牝馬ステークス',
+    'ドバイワールドC':'ドバイワールドカップ','ドバイWC':'ドバイワールドカップ',
+    '鳴尾記念':'鳴尾記念'})
 
 def race_name(value,course=''):
     value=unicodedata.normalize('NFKC',str(value or '')).strip()
@@ -34,7 +61,7 @@ def race_name(value,course=''):
     if value=='金杯':
         if course in ['中山','東京']:return '中山金杯'
         if course=='京都':return '京都金杯'
-    return ALIASES.get(value,value)
+    return ALIASES.get(value,ALIASES.get(re.sub(r'\s+','',value),value))
 
 def achievements(records,complete_career=False):
     wins=[r for r in records if str(r.get('place'))=='1']
@@ -68,6 +95,13 @@ def achievements(records,complete_career=False):
             undefeated=complete_career and bool(before) and all(str(r.get('place'))=='1' for r in before)
             add('female-triple','不败牝马三冠' if undefeated else '牝马三冠',
                 '同年赢得樱花赏、优骏牝马和'+('伊丽莎白女王杯。1996 年起第三关改为秋华赏。' if year<1996 else '秋华赏。')+('截至三冠达成时保持生涯全胜。' if undefeated else ''),year,[rows[n] for n in female],True)
+        elif len([name for name in female if name in rows])==2:
+            pair=[rows[name] for name in female if name in rows]
+            before=[row for row in records if row['date']<=max(entry['date'] for entry in pair)]
+            undefeated=complete_career and bool(before) and all(str(row['place'])=='1' for row in before)
+            add('female-double','不败牝马二冠' if undefeated else '牝马二冠','同年赢得牝马三冠中的两场比赛。'+('截至二冠达成时保持生涯全胜。' if undefeated else ''),year,pair,True)
+        if all(name in rows for name in ['NHKマイルカップ','東京優駿']):
+            add('mile-derby','变则二冠','同年赢得NHK一哩杯与东京优骏（日本德比）。',year,[rows[name] for name in ['NHKマイルカップ','東京優駿']],True)
         if all(n in rows for n in ['天皇賞（春）','天皇賞（秋）']):
             add('tenno-year','同年春秋天皇赏制霸','在同一年赢得春季与秋季天皇赏。',year,[rows[n] for n in ['天皇賞（春）','天皇賞（秋）']],True)
         for key,title,names,definition in [
