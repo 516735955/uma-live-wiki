@@ -1,0 +1,153 @@
+"""Read public JBIS records without conflating a horse record with a race result."""
+from __future__ import annotations
+
+import re
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+BASE = 'https://www.jbis.or.jp'
+
+
+def text(element):
+    return element.get_text(' ', strip=True) if element else ''
+
+
+def number(value):
+    match = re.search(r'-?\d+(?:\.\d+)?', str(value or '').replace(',', ''))
+    return float(match[0]) if match else None
+
+
+def race_identity(url):
+    match = re.search(r'/race/result/(\d{8})/(\d+)/(\d+)/', url)
+    return 'jbis-' + '-'.join(match.groups()) if match else ''
+
+
+def horse_identity(url):
+    match = re.search(r'/horse/([0-9a-f]+)/', url)
+    return match[1] if match else ''
+
+
+def link(element, selector):
+    item = element.select_one(selector) if element else None
+    return {'name': text(item), 'url': urljoin(BASE, item['href']) if item.get('href') else ''} if item else {}
+
+
+def parse_record(html, url):
+    soup = BeautifulSoup(html, 'html.parser')
+    table = soup.select_one('.data-6-5')
+    if table is None:
+        raise ValueError('JBIS record table missing: ' + url)
+    rows = []
+    for row in table.find_all('div', recursive=False)[1:]:
+        cells = row.find_all('div', recursive=False)
+        if len(cells) != 15:
+            continue
+        race = link(cells[2], 'a[href*="/race/result/"]')
+        if not re.fullmatch(r'\d{4}\.\d{2}\.\d{2}', text(cells[0])):
+            continue
+        jockey = link(cells[10], 'a')
+        timing = cells[11].find_all('span', recursive=False)
+        weight = cells[10].select_one('.ta-right')
+        rows.append({
+            'race_id': race_identity(race.get('url', '')),
+            'source_url': race.get('url', ''), 'record_source': url,
+            'date': text(cells[0]).replace('.', '-'), 'track': text(cells[1]),
+            'name': race.get('name', text(cells[2])),
+            'grade': text(cells[2].select_one('[class^="tag-race-"]')),
+            'place': text(cells[3]), 'surface': text(cells[4]),
+            'distance': number(text(cells[5])), 'condition': text(cells[6]),
+            'field': number(text(cells[7])), 'number': number(text(cells[8])),
+            'popularity': number(text(cells[9])), 'jockey': jockey,
+            'weight': number(text(weight)), 'time': text(timing[0]) if timing else '',
+            'time_difference': text(timing[1]) if len(timing) > 1 else '',
+            'winner': link(cells[12], 'a'), 'bodyweight': text(cells[13]),
+            'earnings': number(text(cells[14])), 'earnings_currency': 'JPY',
+            'earnings_unit': 10000,
+        })
+    return rows
+
+
+def parse_result(html, url):
+    soup = BeautifulSoup(html, 'html.parser')
+    table = soup.select_one('.data-6-11')
+    if table is None:
+        raise ValueError('JBIS result table missing: ' + url)
+    title = soup.select_one('main h2')
+    if title is None:
+        raise ValueError('JBIS race title missing: ' + url)
+    grade = text(title.select_one('[class^="tag-race-"]'))
+    name = text(title).removesuffix(grade).strip()
+    race_number = re.match(r'(\d+)R\s*', name)
+    name = re.sub(r'^\d+R\s*', '', name)
+    heading = text(soup.select_one('main h1'))
+    main_text = text(soup.select_one('main'))
+    position = main_text.find(text(title))
+    conditions = main_text[position + len(text(title)):].split('本賞金')[0].split('レース詳細')[0].strip()
+    date = re.search(r'/result/(\d{4})(\d{2})(\d{2})/', url)
+    distance = re.search(r'(芝|ダート|ダ|障害|障)\s*(\d+)[Mmｍ]', conditions)
+    weather = re.search(r'天候[：:]\s*(\S+)', conditions)
+    condition = re.search(r'(?:芝|ダート|ダ)[：:]\s*(\S+)', conditions)
+    rows = []
+    for row in table.find_all('div', recursive=False)[1:]:
+        cells = row.find_all('div', recursive=False)
+        if len(cells) != 15:
+            continue
+        horse = link(cells[3], 'a[href^="/horse/"]')
+        if not horse:
+            continue
+        parents = [link(p, 'a') for p in cells[3].select('.data-6__small p')[:2]]
+        trainer_span = cells[13].select_one('.txt-overflow')
+        trainer = text(trainer_span or cells[13])
+        affiliation = re.search(r'\(([^)]+)\)', trainer)
+        rows.append({
+            'place': text(cells[0]), 'frame': number(text(cells[1])),
+            'number': number(text(cells[2])), 'horse': horse,
+            'sire': parents[0] if parents else {}, 'dam': parents[1] if len(parents) > 1 else {},
+            'sex_age': text(cells[4]), 'jockey': link(cells[5], 'a'),
+            'weight': number(text(cells[5].select_one('.ta-right'))),
+            'time': text(cells[6]), 'margin': text(cells[7]),
+            'passing': text(cells[8]), 'last_3f': text(cells[9]),
+            'popularity': number(text(cells[11])), 'bodyweight': text(cells[12]),
+            'trainer': re.sub(r'\([^)]*\)', '', trainer).strip(),
+            'affiliation': affiliation[1].strip() if affiliation else '',
+            'odds': None, 'earnings': None,
+        })
+    if not rows:
+        raise ValueError('JBIS result contains no entrants: ' + url)
+    return {'id': race_identity(url), 'date': '-'.join(date.groups()) if date else '',
+            'name': name, 'grade': grade, 'number': int(race_number[1]) if race_number else None,
+            'heading': heading, 'conditions': conditions,
+            'distance': int(distance[2]) if distance else None,
+            'surface': distance[1] if distance else '',
+            'weather': weather[1] if weather else '', 'condition': condition[1] if condition else '',
+            'source_url': url, 'entrants': rows}
+
+
+def parse_horse(html, url):
+    soup = BeautifulSoup(html, 'html.parser')
+    title = soup.select_one('main h1')
+    if title is None:
+        raise ValueError('JBIS horse title missing: ' + url)
+    profile = {}
+    for dl in soup.select('main dl.data-4-1'):
+        for dt in dl.find_all('dt'):
+            dd = dt.find_next_sibling('dd')
+            if dd is not None:
+                profile[text(dt)] = text(dd)
+    pedigree = []
+    segment = re.search(r'<h2[^>]*>血統情報.*?</h2>(.*?)<h2[^>]*>プロフィール', html, re.S)
+    if segment:
+        blood = BeautifulSoup(segment[1], 'html.parser')
+        pedigree = [{'name': text(a), 'url': urljoin(BASE, a['href'])}
+                    for a in blood.select('a[href^="/horse/"]')
+                    if re.fullmatch(r'/horse/[0-9a-f]+/', a['href'])]
+    profile_links = {}
+    for dt in soup.select('main dl.data-4-1 dt'):
+        dd = dt.find_next_sibling('dd')
+        if dd and dd.select_one('a[href]'):
+            profile_links[text(dt)] = link(dd, 'a[href]')
+    if not profile:
+        raise ValueError('JBIS horse profile missing: ' + url)
+    return {'id': horse_identity(url), 'name': text(title), 'profile': profile,
+            'pedigree': pedigree, 'profile_links': profile_links, 'source_url': url}
