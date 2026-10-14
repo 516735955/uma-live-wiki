@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Supplement missing careers through observed public archive links."""
 from concurrent.futures import ThreadPoolExecutor,as_completed
+from datetime import date as calendar_date
 import json
 import re
 import unicodedata
@@ -101,8 +102,11 @@ def collect():
                     proto=verified.get(row['horse']['url'])
                     if not proto:continue
                     calendar=data['careers'][proto]['records']
-                    matched=next((entry for entry in calendar if entry['source_url']==url and entry['date']==race['date'] and str(entry['place'])==str(row['place'])),None)
+                    matched=next((entry for entry in calendar if entry['source_url']==url and str(entry['place'])==str(row['place'])
+                        and abs((calendar_date.fromisoformat(entry['date'])-calendar_date.fromisoformat(race['date'])).days)<=1),None)
                     if matched:
+                        if matched['date']!=race['date']:
+                            matched.update(reported_date=matched['date'],date=race['date'],date_source=url)
                         row['prototype_id']=proto
                         row['horse']['url']=originals[proto].get('jbis','')
                         registered=re.search(r'/horse/(\d{10})/',originals[proto].get('netkeiba',''))

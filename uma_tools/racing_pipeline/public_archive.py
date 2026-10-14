@@ -11,6 +11,7 @@ from racing_pipeline.history import COURSES
 def table_with(soup,label):
     for table in soup.select('table'):
         first=table.find('tr')
+        if first and first.find_parent('table') is not table:continue
         cells=[text(cell) for cell in first.find_all(['th','td'],recursive=False)] if first else []
         if label in cells:return table,cells
     raise ValueError('Public archive table missing: '+label)
@@ -30,9 +31,13 @@ def profile(html,url):
     soup=BeautifulSoup(html,'lxml')
     table,headers=table_with(soup,'馬名')
     facts={}
+    silk_url=''
     for row in table.find_all('tr',recursive=False):
         cells=row.find_all(['th','td'],recursive=False)
         if len(cells)==2:facts[text(cells[0])]=text(cells[1])
+        if len(cells)==2 and text(cells[0])=='勝負服':
+            image=cells[1].find('img',src=True)
+            if image:silk_url=urljoin(url,image['src'])
     date=re.search(r'(\d{4})\s*[.]\s*(\d+)\s*[.]\s*(\d+)',facts.get('生年月日',''))
     birthday=f'{int(date[1])}-{int(date[2]):02}-{int(date[3]):02}' if date else ''
     parents=[]
@@ -68,7 +73,7 @@ def profile(html,url):
             'surface':surface,
             'condition':text(fields.get('馬場')),'time':text(fields.get('タイム')),
             'source_url':urljoin(url,link['href']) if link else url,'race_id':''})
-    return {'name':facts.get('馬名',''),'birthday':birthday,'parents':parents,'profile':facts,'records':records,'source_url':url}
+    return {'name':facts.get('馬名',''),'birthday':birthday,'parents':parents,'profile':facts,'records':records,'source_url':url,'silk_url':silk_url}
 
 def result(html,url,expected_field=None):
     soup=BeautifulSoup(html,'html5lib');table,headers=table_with(soup,'着順')
@@ -116,7 +121,7 @@ def result(html,url,expected_field=None):
         timing=text(fields.get('タイム（着差）') or fields.get('タイム'))
         is_time=bool(re.fullmatch(r'R?\d+[:.]\d{2}[.]\d+',timing))
         entrants.append({'place':re.sub(r'着$','',text(fields.get('着順'))),
-            'frame':number(text(fields.get('枠番'))),'number':number(text(fields.get('馬番'))),
+            'frame':number(text(fields.get('枠番') or fields.get('枠順'))),'number':number(text(fields.get('馬番'))),
             'horse':{'name':text(horse),'url':horse_url},
             'source_horse_id':'ahonoora-'+PurePosixPath(urlparse(horse_url).path).stem if horse_url else race_id+'-entrant-'+str(index+1),
             'sex_age':text(fields.get('性齢')),'age_system':'modern',

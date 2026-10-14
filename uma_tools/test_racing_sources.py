@@ -134,6 +134,17 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual([row['date'] for row in horse['records']],['1982-11-06','1983-01-01','1983-12-04'])
         self.assertEqual(horse['records'][1]['grade'],'')
 
+    def test_public_profile_skips_layout_table_around_real_profile(self):
+        html='''<table width="450"><table><tr><td>馬名</td><td>セントライト</td></tr>
+        <tr><td>生年月日</td><td>1938. 4. 2</td></tr>
+        <tr><td>勝負服</td><td><img src="katou_yusaku.gif"></td></tr></table></table>
+        <table><tr><td>年月日</td><td>競馬場</td><td>レース名</td><td>距離</td><td>着順</td></tr>
+        <tr><td>1941. 3.15</td><td>中山</td><td>新呼馬</td><td>T1800</td><td>1着</td></tr></table>'''
+        horse=parse_public_profile(html,'https://www.ahonoora.com/stlite.html')
+        self.assertEqual(horse['name'],'セントライト')
+        self.assertEqual(horse['birthday'],'1938-04-02')
+        self.assertEqual(horse['silk_url'],'https://www.ahonoora.com/katou_yusaku.gif')
+
     def test_public_foreign_result_keeps_modern_age_and_margin(self):
         html='''<table><tr><td><b><big>フォワ賞<small>シャンティ競馬場 芝2400メートル 2017. 9.10 重</small></big></b></td></tr></table>
         <table><tr><td>着順<td>馬名<td>性齢<td>騎手<td>タイム（着差）
