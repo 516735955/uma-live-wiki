@@ -9,10 +9,21 @@ from racing_pipeline.history import COURSES
 
 def table_with(soup,label):
     for table in soup.select('table'):
-        first=table.find('tr',recursive=False)
+        first=table.find('tr')
         cells=[text(cell) for cell in first.find_all(['th','td'],recursive=False)] if first else []
         if label in cells:return table,cells
     raise ValueError('Public archive table missing: '+label)
+
+def distance_value(value):
+    raw=unicodedata.normalize('NFKC',value).strip()
+    match=re.fullmatch(r'([TDAJS芝ダ障])\s*(\d+(?:\.\d+)?)\s*([Ff])?(?:\s*(\d+)\s*[Yy])?',raw)
+    if not match:return '',None,''
+    surface={'T':'芝','D':'ダート','A':'オールウェザー','J':'障','S':'障'}.get(match[1],match[1])
+    if match[3]:
+        distance=round(float(match[2])*201.168+int(match[4] or 0)*0.9144,3)
+        label=match[2]+' 弗隆'+(' '+match[4]+' 码' if match[4] else '')
+    else:distance=float(match[2]);label=''
+    return surface,distance,label
 
 def profile(html,url):
     soup=BeautifulSoup(html,'lxml')
@@ -45,21 +56,21 @@ def profile(html,url):
         year=int(date[1]) if date[1] else year
         if not year:raise ValueError('Public career year missing')
         link=fields['レース名'].find('a',href=True)
-        distance=re.search(r'([TDJS芝ダ障])\s*(\d+)',text(fields['距離']))
+        surface,distance,distance_text=distance_value(text(fields['距離']))
         records.append({'date':f'{year}-{int(date[2]):02}-{int(date[3]):02}',
             'name':text(fields['レース名']),'grade':text(fields.get('格')) if re.fullmatch(r'(?:G|Jpn)[IV]+',text(fields.get('格'))) else '',
             'conditions':text(fields.get('格')),
             'track':text(fields['競馬場']),'place':re.sub(r'着$','',text(fields['着順'])),
             'field':number(text(fields.get('頭数'))),'number':number(text(fields.get('枠順') or fields.get('馬番'))),
             'popularity':number(text(fields.get('人気'))),'jockey':{'name':text(fields.get('騎手')),'url':''},
-            'weight':number(text(fields.get('斤量'))),'distance':int(distance[2]) if distance else None,
-            'surface':{'T':'芝','D':'ダート','J':'障','S':'障'}.get(distance[1],distance[1]) if distance else '',
+            'weight':number(text(fields.get('斤量'))),'distance':distance,'distance_text':distance_text,
+            'surface':surface,
             'condition':text(fields.get('馬場')),'time':text(fields.get('タイム')),
             'source_url':urljoin(url,link['href']) if link else url,'race_id':''})
     return {'name':facts.get('馬名',''),'birthday':birthday,'parents':parents,'profile':facts,'records':records,'source_url':url}
 
-def result(html,url):
-    soup=BeautifulSoup(html,'lxml');table,headers=table_with(soup,'着順')
+def result(html,url,expected_field=None):
+    soup=BeautifulSoup(html,'html5lib');table,headers=table_with(soup,'着順')
     metadata=unicodedata.normalize('NFKC',text(table.find_previous('table')))
     date=re.search(r'(\d{4})\s*[/.]\s*(\d+)\s*[/.]\s*(\d+)',metadata)
     if not date:raise ValueError('Public result date missing')
@@ -70,8 +81,8 @@ def result(html,url):
     if not name or name in ['優駿達の蹄跡']:raise ValueError('Public result name missing')
     grade=re.search(r'\((G[IV]+|Jpn[IV]+)\)',metadata)
     edition=re.search(r'第(\d+)回',metadata)
-    distance=re.search(r'(芝|ダート|ダ|障害)\s*(\d+)(?:m|メートル)',metadata)
-    imperial=re.search(r'(芝|ダート|ダ|障害)\s*(\d+)f(?:\s*(\d+)y)?',metadata)
+    distance=re.search(r'(芝|ダート|ダ|障害|オールウェザー)\s*(\d+)(?:m|メートル)',metadata)
+    imperial=re.search(r'(芝|ダート|ダ|障害|オールウェザー)\s*(\d+(?:\.\d+)?)f(?:\s*(\d+)y)?',metadata)
     course_no=next(((course,re.search(re.escape(course)+r'\s*(\d+)R',metadata)) for course in COURSES if re.search(re.escape(course)+r'\s*\d+R',metadata)),None)
     if course_no:
         course,match=course_no;race_no=int(match[1]);race_id=f'jbis-{day.replace("-","")}-{COURSES[course]}-{race_no:02}'
@@ -88,7 +99,8 @@ def result(html,url):
             course=venue[1] if venue else ''
         if not course:raise ValueError('Public result venue missing')
     entrants=[]
-    for index,row in enumerate(table.find_all('tr',recursive=False)[1:]):
+    rows=[row for row in table.find_all('tr') if row.find_parent('table') is table]
+    for index,row in enumerate(rows[1:]):
         cells=[]
         for cell in row.find_all(['th','td'],recursive=False):
             cells.extend([cell]+[None]*(int(cell.get('colspan',1))-1))
@@ -109,10 +121,27 @@ def result(html,url):
             'popularity':number(text(fields.get('人気'))),'odds':None,'earnings':None,
             'bodyweight':'','passing':'','last_3f':'','sire':{},'dam':{}})
     if not entrants:raise ValueError('Public full result missing')
+    field=re.search(r'\(\s*(\d+)\s*頭\s*\)',unicodedata.normalize('NFKC',text(soup)))
+    started=sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in entrants)
+    if (expected_field or field) and started!=int(expected_field or field[1]):
+        raise ValueError('Public full result does not match the stated field size')
+    prizes={}
+    for rank,amount,currency in re.findall(r'(\d+)着([\d,万億.]+)(USD|EUR|GBP|HKD|AUD|CAD|JPY|円)',metadata):
+        parts=re.fullmatch(r'(?:(\d+(?:\.\d+)?)億)?(?:(\d+(?:\.\d+)?)万)?([\d,.]*)',amount)
+        if not parts:continue
+        value=float(parts[1] or 0)*100000000+float(parts[2] or 0)*10000+float((parts[3] or '0').replace(',',''))
+        prizes[rank]=(value,'JPY' if currency=='円' else currency)
+    currencies={value[1] for value in prizes.values()}
+    for row in entrants:
+        if row['place'] in prizes:
+            row['earnings'],row['earnings_currency']=prizes[row['place']]
+            row['earnings_unit']=1
     return {'id':race_id,'name':re.sub(r'\s*\((?:G|Jpn)[IV]+\)\s*$','',name),
         'date':day,'course':course,'number':race_no,'edition':int(edition[1]) if edition else None,
         'grade':grade[1] if grade else '', 'surface':distance[1] if distance else imperial[1] if imperial else '',
-        'distance':int(distance[2]) if distance else round(int(imperial[2])*201.168+int(imperial[3] or 0)*0.9144,3) if imperial else None,
+        'distance':int(distance[2]) if distance else round(float(imperial[2])*201.168+int(imperial[3] or 0)*0.9144,3) if imperial else None,
         'distance_text':f'{imperial[2]} 弗隆'+(f' {imperial[3]} 码' if imperial[3] else '') if imperial else '',
         'conditions':'','weather':'','condition':'',
-        'source_url':url,'source_language':'ja','entrants':entrants,'age_system':'modern'}
+        'source_url':url,'source_language':'ja','entrants':entrants,'age_system':'modern',
+        'field':started,'stated_field':int(field[1]) if field else None,'earnings_currency':next(iter(currencies)) if len(currencies)==1 else '',
+        'earnings_unit':1}

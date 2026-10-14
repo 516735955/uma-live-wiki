@@ -33,7 +33,7 @@ def collect():
     existing={race['source_url'] for race in data['races'].values()}
     def read(url):return parse_result(fetch(url),url)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks={pool.submit(read,url):url for url in set(urls) if url not in existing}
+        tasks={pool.submit(read,url):url for url in set(urls)|existing}
         for index,future in enumerate(as_completed(tasks),1):
             url=tasks[future]
             try:

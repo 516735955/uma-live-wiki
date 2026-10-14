@@ -18,6 +18,14 @@ def number(value):
     return float(match[0]) if match else None
 
 
+def distance_measure(value):
+    raw=str(value or '').strip()
+    imperial=re.fullmatch(r'([\d.]+)\s*[Ff](?:\s*(\d+)\s*[Yy])?',raw)
+    if imperial:
+        return round(float(imperial[1])*201.168+int(imperial[2] or 0)*0.9144,3),imperial[1]+' 弗隆'+(' '+imperial[2]+' 码' if imperial[2] else '')
+    return number(raw),''
+
+
 def race_identity(url):
     match = re.search(r'/race/result/(\d{8})/(\d+)/(\d+)/', url)
     return 'jbis-' + '-'.join(match.groups()) if match else ''
@@ -53,6 +61,7 @@ def parse_record(html, url):
         jockey = link(cells[10], 'a')
         timing = cells[11].find_all('span', recursive=False)
         weight = cells[10].select_one('.ta-right')
+        distance,distance_text=distance_measure(text(cells[5]))
         rows.append({
             'race_id': race_identity(race.get('url', '')),
             'source_url': race.get('url', ''), 'record_source': url,
@@ -60,7 +69,7 @@ def parse_record(html, url):
             'name': race.get('name', text(cells[2])),
             'grade': text(cells[2].select_one('[class^="tag-race-"]')),
             'place': text(cells[3]), 'surface': text(cells[4]),
-            'distance': number(text(cells[5])), 'condition': text(cells[6]),
+            'distance': distance,'distance_text':distance_text,'condition': text(cells[6]),
             'field': number(text(cells[7])), 'number': number(text(cells[8])),
             'popularity': number(text(cells[9])), 'jockey': jockey,
             'weight': number(text(weight)), 'time': text(timing[0]) if timing else '',

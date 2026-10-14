@@ -1,11 +1,11 @@
 """Exercise source structure changes and identity preservation in race ingestion."""
 import unittest
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure
 from racing_pipeline.nar import parse_result as parse_nar_result
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
-from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
 
 
 class RacingSourceTests(unittest.TestCase):
@@ -125,6 +125,27 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race['age_system'],'modern')
         self.assertEqual(race['entrants'][1]['time'],'')
         self.assertEqual(race['entrants'][1]['margin'],'クビ')
+
+    def test_public_career_converts_imperial_distances(self):
+        self.assertEqual(distance_value('D6F'),('ダート',1207.008,'6 弗隆'))
+        self.assertEqual(distance_value('T8.5F'),('芝',1709.928,'8.5 弗隆'))
+        self.assertEqual(distance_value('T12F110Y'),('芝',2514.6,'12 弗隆 110 码'))
+        self.assertEqual(distance_value('T2400'),('芝',2400.0,''))
+        self.assertEqual(distance_measure('10.0F'),(2011.68,'10.0 弗隆'))
+        self.assertEqual(distance_measure('1600'),(1600.0,''))
+
+    def test_public_result_closes_broken_winner_markup_and_reads_actual_prizes(self):
+        html='''<table><tr><td><big>Dubai Cup (GI) 2008/3/29 UAE・メイダン 芝1777m
+        賞金 1着300万USD/2着3万7,500USD</big></td></tr></table>
+        <table><tr><td>着順<td>馬名<td>性齢<td>タイム（着差）
+        <tr><td>1着<td>Winner<td>牡4<td><b><font color="red">R1:46.20
+        <tr><td>2着<td>Second<td>牝4<td>クビ</table>（2頭）'''
+        race=parse_public_result(html,'https://www.ahonoora.com/example.html')
+        self.assertEqual(len(race['entrants']),2)
+        self.assertEqual(race['entrants'][0]['time'],'R1:46.20')
+        self.assertEqual(race['entrants'][1]['margin'],'クビ')
+        self.assertEqual(race['entrants'][1]['earnings'],37500)
+        self.assertEqual(race['earnings_currency'],'USD')
 
 
 if __name__ == '__main__':

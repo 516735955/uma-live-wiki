@@ -8,6 +8,7 @@ from urllib.parse import urljoin
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
 from racing_pipeline.public_archive import profile,result
+from racing_pipeline.sources import horse_identity
 
 DESTINATION=ROOT/'data/racing/historical_sources.json'
 BASE='https://www.ahonoora.com/'
@@ -21,9 +22,17 @@ def collect():
     established=read_json(ROOT/'data/racing/overrides.json',{}).get('source_identities',{}).get('public_archive',{})
     regional=read_json(ROOT/'data/racing/regional_sources.json',{})
     primary={**data.get('races',{}),**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
+    by_jbis={horse_identity(horse.get('jbis','')):key for key,horse in originals.items() if horse.get('cids') and horse_identity(horse.get('jbis',''))}
+    by_registered={match[1]:key for key,horse in originals.items() if horse.get('cids') and (match:=re.search(r'/horse/(\d{10})/',horse.get('netkeiba','')))}
+    by_nar={lineage:entry['prototype_id'] for lineage,entry in regional.get('identities',{}).items()}
+    performances={}
+    for race_id,race in primary.items():
+        for row in race['entrants']:
+            proto=row.get('prototype_id') or by_jbis.get(horse_identity(row['horse']['url'])) or by_registered.get(row.get('registered_id')) or by_nar.get(row.get('nar_id'))
+            if proto:performances[(proto,race['date'],str(row['place']))]=race_id
     covered=set()
     for key,rows in corpus.get('records',{}).items():
-        covered.update((key,row['date']) for row in rows if row.get('race_id') in primary)
+        covered.update((key,row['date'].replace('.','-')) for row in rows if row.get('race_id') in primary)
     for key,item in corpus.get('jra_horses',{}).items():
         covered.update((key,row['date']) for row in item['records'] if row.get('race_id') in primary)
     for key,rows in regional.get('records',{}).items():
@@ -31,14 +40,15 @@ def collect():
     for race in primary.values():
         covered.update((row['prototype_id'],race['date']) for row in race['entrants'] if row.get('prototype_id'))
     data.setdefault('careers',{});data.setdefault('supplemental_races',{})
-    data['supplemental_races']={key:race for key,race in data['supplemental_races'].items() if key not in primary}
+    data['supplemental_races']={key:race for key,race in data['supplemental_races'].items() if key not in primary and not any(
+        (row.get('prototype_id'),race['date'],str(row['place'])) in performances for row in race['entrants'])}
     links={}
     for index in ['jpn_index.txt','intl_index.txt']:
         raw=fetch(urljoin(BASE,index),html_required=False)
         for path,name,year in re.findall(r'\["([^"]+)","([^"]+)","(\d{4})"',raw):
             links[(norm(name),int(year))]=urljoin(BASE,path)
     pending={key:links.get((norm(horse['ja']),horse.get('born'))) or links.get((norm(horse.get('en')),horse.get('born')))
-        for key,horse in originals.items() if horse.get('cids') and key not in data['careers']}
+        for key,horse in originals.items() if horse.get('cids')}
     pending={key:url for key,url in pending.items() if url}
     with ThreadPoolExecutor(max_workers=3) as pool:
         tasks={pool.submit(lambda url:profile(fetch(url),url),url):(key,url) for key,url in pending.items()}
@@ -71,13 +81,22 @@ def collect():
             except Exception as error:data['failures'][url]=str(error)[:160]
     verified={item['source_url']:key for key,item in data['careers'].items()}
     existing={race['source_url']:race for race in data['supplemental_races'].values()}
-    requests=set(existing) | {row['source_url'] for key,item in data['careers'].items() for row in item['records'] if (key,row['date']) not in covered and row['source_url']!=item['source_url'] and row['source_url'] not in existing}
+    requests=set(existing) | {row['source_url'] for key,item in data['careers'].items() for row in item['records'] if (key,row['date']) not in covered and (key,row['date'],str(row['place'])) not in performances and row['source_url']!=item['source_url'] and row['source_url'] not in existing}
+    fields={}
+    for item in data['careers'].values():
+        for row in item['records']:
+            if row.get('field'):fields.setdefault(row['source_url'],set()).add(row['field'])
+    def read_result(url):
+        expected=fields.get(url,set())
+        return result(fetch(url),url,next(iter(expected)) if len(expected)==1 else None)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks={pool.submit(lambda url:result(fetch(url),url),url):url for url in requests}
+        tasks={pool.submit(read_result,url):url for url in requests}
         for index,future in enumerate(as_completed(tasks),1):
             url=tasks[future]
             try:
                 race=future.result()
+                if race.get('stated_field') and race['stated_field']!=race['field']:
+                    race['field_source']=next(item['source_url'] for item in data['careers'].values() if any(row['source_url']==url for row in item['records']))
                 for row in race['entrants']:
                     proto=verified.get(row['horse']['url'])
                     if not proto:continue
@@ -95,10 +114,10 @@ def collect():
             if index%20==0:
                 write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
                 print('public archive',index,'/',len(tasks),'careers',len(data['careers']),'full results',len(data['supplemental_races']),flush=True)
-    for item in data['careers'].values():
+    for key,item in data['careers'].items():
         for row in item['records']:
             race=existing.get(row['source_url'])
-            if race:row['race_id']=race['id']
+            row['race_id']=performances.get((key,row['date'],str(row['place']))) or (race['id'] if race else '')
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
     print('Public archive careers',len(data['careers']),'full results',len(data['supplemental_races']),flush=True)
 
