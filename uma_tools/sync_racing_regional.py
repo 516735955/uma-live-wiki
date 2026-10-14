@@ -116,7 +116,9 @@ def run(browser):
         except OSError:continue
     sources(entrants.values(),browser)
     for index,(key,url) in enumerate(entrants.items(),1):
-        try:data['horses'][key]=parse_horse(read_source(url,browser),url)
+        try:
+            data['horses'][key]=parse_horse(read_source(url,browser),url)
+            data['failures'].pop('horse:'+key,None)
         except Exception as error:data['failures']['horse:'+key]={'url':url,'error':str(error)[:150]}
         if index%20==0 or index==len(entrants):save(data)
     print('NAR races',len(data['races']),'horse profiles',len(data['horses']),flush=True)

@@ -58,6 +58,9 @@ def parse_jra_result(html, url, race_id):
 def parse_jra_horse(html,url,include_records=True):
     soup=BeautifulSoup(html,'html.parser')
     registered=re.search(r'pw01dud(?:00|10)(\d{10})',url)
+    title=soup.select_one('h1 .txt:has(.name_en)')
+    name=''.join(title.find_all(string=True,recursive=False)).strip() if title else ''
+    english=text(title.select_one('.name_en')) if title else ''
     table=soup.select_one('table:has(td.date):has(td.race)')
     if not registered or include_records and table is None: raise ValueError('JRA horse career missing')
     profile={}
@@ -68,8 +71,7 @@ def parse_jra_horse(html,url,include_records=True):
             profile[text(dt)]=text(dd)
     records=[]
     if not include_records:
-        title=soup.select_one('#horse_detail h2')
-        return {'id':registered[1],'source_url':url,'profile':profile,'name':text(title),'records':[]}
+        return {'id':registered[1],'source_url':url,'profile':profile,'name':name,'en':english,'records':[]}
     for row in table.select('tbody > tr'):
         cells=row.find_all('td',recursive=False)
         if len(cells)<14: continue
@@ -93,4 +95,4 @@ def parse_jra_horse(html,url,include_records=True):
             'place':text(cells[7]),'jockey':{'name':text(jockey or cells[8]),'url':jockey_url},
             'weight':number(text(cells[9])),'bodyweight':text(cells[10]),'time':text(cells[11]),
             'earnings':None,'earnings_currency':'JPY','earnings_unit':10000})
-    return {'id':registered[1],'source_url':url,'profile':profile,'records':records}
+    return {'id':registered[1],'source_url':url,'profile':profile,'name':name,'en':english,'records':records}

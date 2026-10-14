@@ -21,7 +21,7 @@ def collect(requests,parser,target,corpus,workers):
     def read(entry):
         key,url=entry
         return key,parser(fetch(url),url,key)
-    pending=[(key,url) for key,url in requests.items() if target=='jra_horses' or key not in corpus.setdefault(target,{})]
+    pending=[(key,url) for key,url in requests.items() if target=='jra_horses' or key not in corpus.setdefault(target,{}) or target=='jra_entrants' and corpus[target][key].get('name') in ['プロフィール','']]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         tasks={pool.submit(read,entry):entry for entry in pending}
         for index,future in enumerate(as_completed(tasks),1):

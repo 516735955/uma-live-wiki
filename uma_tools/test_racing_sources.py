@@ -5,10 +5,19 @@ from racing_pipeline.sources import parse_horse, parse_record, parse_result, hor
 from racing_pipeline.nar import parse_result as parse_nar_result
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
+from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
 
 
 class RacingSourceTests(unittest.TestCase):
+    def test_jra_profile_reads_horse_heading_instead_of_section_title(self):
+        html='''<h1><span class="txt"><span class="opt">競走馬情報</span>
+        ヒットパレル<span class="name_en">Hitto Pareru（JPN）</span></span></h1>
+        <div id="horse_detail"><h2>プロフィール</h2><dl><dt>生年月日</dt><dd>1985年5月2日</dd></dl></div>'''
+        horse=parse_jra_horse(html,'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud001985100177/AB',include_records=False)
+        self.assertEqual(horse['name'],'ヒットパレル')
+        self.assertEqual(horse['en'],'Hitto Pareru（JPN）')
+
     def test_registered_number_does_not_replace_jbis_identity(self):
         self.assertEqual(horse_identity('https://www.jbis.or.jp/horse/0000157042/'),'0000157042')
         self.assertEqual(horse_identity('https://db.netkeiba.com/horse/1983102584/'),'')
@@ -133,6 +142,7 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(distance_value('T2400'),('芝',2400.0,''))
         self.assertEqual(distance_measure('10.0F'),(2011.68,'10.0 弗隆'))
         self.assertEqual(distance_measure('1600'),(1600.0,''))
+        self.assertEqual(distance_value('AW10F'),('オールウェザー',2011.68,'10 弗隆'))
 
     def test_public_result_closes_broken_winner_markup_and_reads_actual_prizes(self):
         html='''<table><tr><td><big>Dubai Cup (GI) 2008/3/29 UAE・メイダン 芝1777m

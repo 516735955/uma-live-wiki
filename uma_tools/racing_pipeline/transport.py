@@ -11,6 +11,14 @@ from horses_pipeline.common import CACHE_DIR
 from horses_pipeline.transport import http_get
 from knowledge_io import write_text
 
+def cache_pdf(path,payload,url):
+    if not payload.startswith(b'%PDF-'):raise ValueError('Source did not return PDF: '+url)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    temporary=path.with_suffix('.pdf.tmp')
+    temporary.write_bytes(payload)
+    temporary.replace(path)
+    return payload
+
 
 def fetch(url, *, html_required=True, binary=False):
     cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + ('.pdf' if binary else '.txt'))
@@ -22,11 +30,13 @@ def fetch(url, *, html_required=True, binary=False):
             saved=cached.read_text(encoding='utf-8')
             if 'パラメータエラー' not in saved:
                 return saved
-    if url.startswith('https://www.keiba.go.jp/') and not binary:
+    if url.startswith('https://www.keiba.go.jp/'):
         from urllib.request import Request,urlopen
         request=Request(url,headers={'User-Agent':'Mozilla/5.0','Referer':'https://www.keiba.go.jp/'})
         with urlopen(request,timeout=25) as response:
-            html=response.read().decode('utf-8')
+            payload=response.read()
+        if binary:return cache_pdf(cached,payload,url)
+        html=payload.decode('utf-8')
         if '<html' not in html.lower() or 'class="cover_error"' in html:
             raise ValueError('NAR public source unavailable: '+url)
         write_text(cached,html)
@@ -58,12 +68,7 @@ def fetch(url, *, html_required=True, binary=False):
         if result.returncode:
             raise OSError(result.stderr.decode('utf-8', 'replace').strip()[:200])
         if binary:
-            if not result.stdout.startswith(b'%PDF-'):raise ValueError('Source did not return PDF: '+url)
-            cached.parent.mkdir(parents=True,exist_ok=True)
-            temporary=cached.with_suffix('.pdf.tmp')
-            temporary.write_bytes(result.stdout)
-            temporary.replace(cached)
-            return result.stdout
+            return cache_pdf(cached,result.stdout,url)
         try:
             html = result.stdout.decode('utf-8')
         except UnicodeDecodeError:

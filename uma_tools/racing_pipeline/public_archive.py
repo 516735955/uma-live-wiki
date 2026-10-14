@@ -1,6 +1,7 @@
 """Read linked careers and full graded results in the public Ahonoora archive."""
 import re
 import unicodedata
+from copy import copy
 from pathlib import PurePosixPath
 from urllib.parse import urljoin,urlparse
 from bs4 import BeautifulSoup
@@ -16,9 +17,9 @@ def table_with(soup,label):
 
 def distance_value(value):
     raw=unicodedata.normalize('NFKC',value).strip()
-    match=re.fullmatch(r'([TDAJS芝ダ障])\s*(\d+(?:\.\d+)?)\s*([Ff])?(?:\s*(\d+)\s*[Yy])?',raw)
+    match=re.fullmatch(r'(AW|[TDAJS芝ダ障])\s*(\d+(?:\.\d+)?)\s*([Ff])?(?:\s*(\d+)\s*[Yy])?',raw)
     if not match:return '',None,''
-    surface={'T':'芝','D':'ダート','A':'オールウェザー','J':'障','S':'障'}.get(match[1],match[1])
+    surface={'T':'芝','D':'ダート','A':'オールウェザー','AW':'オールウェザー','J':'障','S':'障'}.get(match[1],match[1])
     if match[3]:
         distance=round(float(match[2])*201.168+int(match[4] or 0)*0.9144,3)
         label=match[2]+' 弗隆'+(' '+match[4]+' 码' if match[4] else '')
@@ -76,7 +77,11 @@ def result(html,url,expected_field=None):
     if not date:raise ValueError('Public result date missing')
     day=f'{int(date[1])}-{int(date[2]):02}-{int(date[3]):02}'
     heading=table.find_previous('table').find('big')
-    heading_text=next((unicodedata.normalize('NFKC',value).strip(' ■') for value in heading.stripped_strings if value.strip(' ■')),'') if heading else ''
+    if heading:
+        title=copy(heading)
+        for small in title.select('small'):small.decompose()
+        heading_text=unicodedata.normalize('NFKC',text(title)).strip(' ■')
+    else:heading_text=''
     name=re.sub(r'^第\s*\d+回\s*','',(heading_text or metadata[:date.start()]).strip(' ■')).strip(' ■')
     if not name or name in ['優駿達の蹄跡']:raise ValueError('Public result name missing')
     grade=re.search(r'\((G[IV]+|Jpn[IV]+)\)',metadata)
@@ -141,7 +146,7 @@ def result(html,url,expected_field=None):
         'grade':grade[1] if grade else '', 'surface':distance[1] if distance else imperial[1] if imperial else '',
         'distance':int(distance[2]) if distance else round(float(imperial[2])*201.168+int(imperial[3] or 0)*0.9144,3) if imperial else None,
         'distance_text':f'{imperial[2]} 弗隆'+(f' {imperial[3]} 码' if imperial[3] else '') if imperial else '',
-        'conditions':'','weather':'','condition':'',
+        'conditions':'','weather':'','condition':(found[1] if (found:=re.search(r'\((?:左|右|直線)\)\s*(堅良|稍重|不良|良|重|速)(?:\s|$)',metadata)) else ''),
         'source_url':url,'source_language':'ja','entrants':entrants,'age_system':'modern',
         'field':started,'stated_field':int(field[1]) if field else None,'earnings_currency':next(iter(currencies)) if len(currencies)==1 else '',
         'earnings_unit':1}
