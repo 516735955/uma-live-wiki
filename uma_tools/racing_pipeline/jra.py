@@ -59,7 +59,7 @@ def parse_jra_horse(html,url,include_records=True):
     soup=BeautifulSoup(html,'html.parser')
     registered=re.search(r'pw01dud(?:00|10)(\d{10})',url)
     table=soup.select_one('table:has(td.date):has(td.race)')
-    if not registered or table is None: raise ValueError('JRA horse career missing')
+    if not registered or include_records and table is None: raise ValueError('JRA horse career missing')
     profile={}
     for dl in soup.select('dl'):
         dt,dd=dl.find('dt'),dl.find('dd')

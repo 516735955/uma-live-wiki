@@ -2,6 +2,8 @@
 import unittest
 
 from racing_pipeline.sources import parse_horse, parse_record, parse_result
+from racing_pipeline.nar import parse_result as parse_nar_result
+from racing_pipeline.honors import achievements
 
 
 class RacingSourceTests(unittest.TestCase):
@@ -50,6 +52,23 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(row['margin'], 'クビ')
         self.assertIsNone(row['earnings'])
         self.assertIsNone(row['odds'])
+
+    def test_old_nar_result_has_no_corner_passing_column(self):
+        cells={'a':'1','b':'3','c':'3','d':'<a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30058402034">ハルウララ</a>',
+               'e':'高知','f':'牝8','g':'54','h':'<a>古川文貴</a>','i':'<a>宗石大</a>',
+               'j':'450','k':'1:25.0','l':'クビ','m':'','o':'2','p':'3.5'}
+        html='<h3>一般競走</h3><p>ダート1300ｍ 天候：晴 馬場：良</p><table><tr><th class="d">馬名</th><th class="p">単勝</th></tr><tr>'+''.join('<td class="'+k+'">'+v+'</td>' for k,v in cells.items())+'</tr></table>'
+        result=parse_nar_result(html,'https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=2004%2F07%2F11&k_babaCode=31&k_raceNo=5')
+        self.assertEqual(result['id'],'jbis-20040711-231-05')
+        self.assertEqual(result['entrants'][0]['popularity'],2)
+        self.assertEqual(result['entrants'][0]['odds'],3.5)
+        self.assertEqual(result['entrants'][0]['passing'],'')
+
+    def test_missing_career_cannot_establish_undefeated_triple(self):
+        races=[{'id':str(index),'date':'1984-'+date,'original_name':name,'race':name,'place':'1'} for index,(date,name) in enumerate([('04-15','皐月賞'),('05-27','東京優駿'),('11-11','菊花賞')])]
+        self.assertIn('经典三冠',[h['title'] for h in achievements(races)])
+        self.assertNotIn('不败三冠',[h['title'] for h in achievements(races)])
+        self.assertIn('不败三冠',[h['title'] for h in achievements(races,complete_career=True)])
 
 
 if __name__ == '__main__':
