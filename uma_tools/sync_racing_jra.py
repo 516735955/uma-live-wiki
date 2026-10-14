@@ -21,7 +21,7 @@ def collect(requests,parser,target,corpus,workers):
     def read(entry):
         key,url=entry
         return key,parser(fetch(url),url,key)
-    pending=[(key,url) for key,url in requests.items() if key not in corpus.setdefault(target,{})]
+    pending=[(key,url) for key,url in requests.items() if target=='jra_horses' or key not in corpus.setdefault(target,{})]
     with ThreadPoolExecutor(max_workers=workers) as pool:
         tasks={pool.submit(read,entry):entry for entry in pending}
         for index,future in enumerate(as_completed(tasks),1):
@@ -39,7 +39,10 @@ def run(args):
     profiles={}
     for key,horse in originals.items():
         match=re.search(r'/horse/(\d{10})/',horse.get('netkeiba',''))
-        if not horse.get('cids') or not match or key in corpus.get('jra_horses',{}): continue
+        if not horse.get('cids') or not match: continue
+        known=corpus.get('jra_horses',{}).get(key,{})
+        if known.get('source_url'):
+            profiles[key]=known['source_url'];continue
         try:
             command='pw02uliD10002'+horse['ja']
             search='https://www.jra.go.jp/JRADB/accessR.html?cname='+quote_from_bytes(command.encode('cp932'))

@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import subprocess
 import unicodedata
+import time
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs,urljoin,urlsplit,urlencode
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
@@ -25,15 +27,17 @@ def sources(urls,browser):
     pending=[]
     for url in dict.fromkeys(urls):
         cached=ROOT/'data/horses_cache'/(hashlib.sha1(url.encode()).hexdigest()[:16]+'.txt')
-        if cached.exists():continue
-        if browser:pending.append(url)
-        else:
-            try:fetch(url)
-            except Exception:pending.append(url)
+        if cached.exists() and time.time()-cached.stat().st_mtime<86400:continue
+        pending.append(url)
     if pending and browser:
         command=[os.environ.get('NODE_BIN','node'),str(ROOT/'uma_tools/fetch_racing_browser.js')]
         result=subprocess.run(command,input=json.dumps(pending),text=True,cwd=ROOT)
         if result.returncode:raise RuntimeError('Browser source collection failed')
+    elif pending:
+        def read(url):
+            try:fetch(url)
+            except (OSError,ValueError):pass
+        with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(read,pending))
 
 def save(data):write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
 
@@ -54,6 +58,8 @@ def run(browser):
     searches={key:BASE+'/KeibaWeb/DataRoom/RaceHorseList?'+urlencode({'k_horseName':originals[key]['ja'],'k_horseNameCondition':'start','k_dataKind':'*','k_birthYear':'*','k_activeCode':'1','k_horsebelong':'*'}) for key in keys if key not in data['records']}
     sources(searches.values(),browser)
     candidates={}
+    for lineage,identity in data['identities'].items():
+        candidates.setdefault(identity['prototype_id'],{})[lineage]=identity['profile_url']
     for key,url in searches.items():
         try:
             soup=BeautifulSoup(read_source(url,browser),'html.parser')

@@ -12,12 +12,25 @@ from horses_pipeline.transport import http_get
 from knowledge_io import write_text
 
 
-def fetch(url, *, html_required=True):
-    cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + '.txt')
+def fetch(url, *, html_required=True, binary=False):
+    cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + ('.pdf' if binary else '.txt'))
     if cached.exists() and time.time() - cached.stat().st_mtime < 86400:
-        saved=cached.read_text(encoding='utf-8')
-        if 'パラメータエラー' not in saved:
-            return saved
+        if binary:
+            saved=cached.read_bytes()
+            if saved.startswith(b'%PDF-'):return saved
+        else:
+            saved=cached.read_text(encoding='utf-8')
+            if 'パラメータエラー' not in saved:
+                return saved
+    if url.startswith('https://www.keiba.go.jp/') and not binary:
+        from urllib.request import Request,urlopen
+        request=Request(url,headers={'User-Agent':'Mozilla/5.0','Referer':'https://www.keiba.go.jp/'})
+        with urlopen(request,timeout=25) as response:
+            html=response.read().decode('utf-8')
+        if '<html' not in html.lower() or 'class="cover_error"' in html:
+            raise ValueError('NAR public source unavailable: '+url)
+        write_text(cached,html)
+        return html
     # The same public JBIS page accepts curl while its urllib response is 403.
     # Use the platform's ordinary HTTP client; retain urllib on hosts without it.
     curl = shutil.which('curl')
@@ -44,6 +57,13 @@ def fetch(url, *, html_required=True):
             result = subprocess.run(ssh, capture_output=True)
         if result.returncode:
             raise OSError(result.stderr.decode('utf-8', 'replace').strip()[:200])
+        if binary:
+            if not result.stdout.startswith(b'%PDF-'):raise ValueError('Source did not return PDF: '+url)
+            cached.parent.mkdir(parents=True,exist_ok=True)
+            temporary=cached.with_suffix('.pdf.tmp')
+            temporary.write_bytes(result.stdout)
+            temporary.replace(cached)
+            return result.stdout
         try:
             html = result.stdout.decode('utf-8')
         except UnicodeDecodeError:
@@ -54,4 +74,7 @@ def fetch(url, *, html_required=True):
             raise ValueError('JRA source parameter error: '+url)
         write_text(cached, html)
         return html
+    if binary:
+        from urllib.request import urlopen
+        with urlopen(url,timeout=25) as response:return response.read()
     return http_get(url, timeout=25)

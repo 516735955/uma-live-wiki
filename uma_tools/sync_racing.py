@@ -29,8 +29,8 @@ def collect(kind, requests, corpus, workers):
     failures = corpus.setdefault('failures', {})
     pending = [(key, url) for key, url in requests.items()
                if key not in corpus.setdefault(kind, {}) or
-               (kind == 'records' and len(corpus[kind][key]) >= 50 and any('/record/all/' not in row['source_url'] for row in corpus[kind][key])) or
-               (kind == 'horses' and 'profile_links' not in corpus[kind][key])]
+               kind == 'records' or
+               (kind == 'horses' and (not key.isdigit() or 'profile_links' not in corpus[kind][key]))]
 
     def read(item):
         key, url = item
