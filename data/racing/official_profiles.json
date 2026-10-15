@@ -5444,15 +5444,6 @@
     ]
   },
   "farms": {
-    "farm-0000003258": {
-      "name": "橋本牧場",
-      "source": "https://uma-furusato.com/search_farm/80061.html",
-      "fields": {
-        "所在地": "北海道日高郡新ひだか町静内豊畑",
-        "見学期間": "訪問・見学不可"
-      },
-      "official": ""
-    },
     "farm-0000002543": {
       "name": "千明牧場",
       "source": "https://uma-furusato.com/search_farm/1286.html",
@@ -5480,16 +5471,6 @@
       "fields": {
         "所在地": "北海道浦河郡浦河町野深391-29",
         "見学期間": "※ 当面の間一般見学は中止となっております。"
-      },
-      "official": ""
-    },
-    "farm-0000000382": {
-      "name": "宮村牧場",
-      "source": "https://uma-furusato.com/search_farm/57686.html",
-      "fields": {
-        "所在地": "熊本県阿蘇郡西原村大字布田1813-1",
-        "見学期間": "2～6月の繁殖シーズンを除く",
-        "注意事項": "見学の際は、事前に南九州連絡センターへお問い合わせください。"
       },
       "official": ""
     },
@@ -5560,16 +5541,6 @@
         "見学資格": "訪問・見学不可"
       },
       "official": ""
-    },
-    "farm-0000000266": {
-      "name": "社台ファーム",
-      "source": "https://uma-furusato.com/search_farm/1119.html",
-      "fields": {
-        "所在地": "北海道千歳市東丘1288-140",
-        "見学期間": "訪問・見学不可",
-        "注意事項": "○公式ホームページ https://shadai-jobs.jp"
-      },
-      "official": "https://shadai-jobs.jp"
     },
     "farm-0000001073": {
       "name": "村田牧場",
@@ -5690,15 +5661,37 @@
       },
       "official": "https://oiwakefarm.jp"
     },
-    "farm-0000000932": {
-      "name": "千代田牧場",
-      "source": "https://uma-furusato.com/search_farm/1399.html",
+    "farm-0000000334": {
+      "name": "大北牧場",
+      "source": "https://uma-furusato.com/search_farm/entry-64715.html",
       "fields": {
-        "所在地": "北海道日高郡新ひだか町静内田原621",
-        "見学期間": "訪問・見学不可",
-        "注意事項": "○公式ホームページ http://www.chiyoda-farm.com"
+        "所在地": "北海道浦河郡浦河町野深10",
+        "見学期間": "7月1日～11月30日　見学可",
+        "見学時間": "8:30～11:00",
+        "事前連絡": "事前連絡必要（訪問希望日の2日前の11:30までに日高案内所（0146-43-2121）へ申込が必要） ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体の場合は要相談",
+        "注意事項": "ノースフライト号の墓参のみ可能です。馬の見学はできません。 訪問希望日の2日前の11時30分までに競走馬のふるさと日高案内所へ予約が必要となっております。 訪問時間には牧場さんがお待ちになっておりますので時間厳守でお願いいたします。 ○X @taihokustud"
       },
-      "official": "http://www.chiyoda-farm.com"
+      "official": "https://x.com/taihokustud"
+    },
+    "farm-0000002184": {
+      "name": "社台コーポレーション白老ファーム",
+      "source": "https://uma-furusato.com/search_farm/1493.html",
+      "fields": {
+        "所在地": "北海道白老郡白老町社台",
+        "見学期間": "訪問・見学不可",
+        "注意事項": "○ 公式ホームページ : https://shiraoifarm.com ○ X : @shiraoifarm ○ Ïnstagram : shiraoifarm"
+      },
+      "official": "https://shiraoifarm.com"
+    },
+    "farm-0000003258": {
+      "name": "橋本牧場",
+      "source": "https://uma-furusato.com/search_farm/1201.html",
+      "fields": {
+        "所在地": "北海道勇払郡安平町早来守田",
+        "見学期間": "訪問・見学不可"
+      },
+      "official": ""
     }
   },
   "farm_failures": {},

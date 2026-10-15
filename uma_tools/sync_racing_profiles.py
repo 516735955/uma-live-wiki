@@ -97,16 +97,22 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     horses=read_window(ROOT/'data/horses_details.js')
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
     from racing_pipeline.facilities import read_farm
+    curated=read_json(ROOT/'data/racing/overrides.json',{}).get('farms',{})
     farms={}
     for key,horse in corpus.get('horses',{}).items():
         if not horses.get(key,{}).get('cids'):continue
         producer=horse.get('profile_links',{}).get('生産牧場',{})
         match=re.search(r'/breeder/([^/]+)/',producer.get('url',''))
         if match and re.search(r'牧場|農場|フ[ァア]ーム|スタ[ッツ]ド|ノースヒルズ',producer['name']):
-            farms['farm-'+match[1]]=producer['name']
+            farm_id='farm-'+match[1]
+            entry=curated.get(farm_id,{})
+            guides={source['url'] for source in [*entry.get('sources',[]),*entry.get('visits',[])]
+                    if re.fullmatch(r'https://uma-furusato.com/search_farm/(?:entry-)?\d+\.html',source.get('url',''))}
+            if len(guides)==1:farms[farm_id]=(producer['name'],next(iter(guides)))
     data.setdefault('farms',{});data.setdefault('farm_failures',{})
+    data['farms']={key:value for key,value in data['farms'].items() if key in farms}
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks={pool.submit(read_farm,name):key for key,name in farms.items()}
+        tasks={pool.submit(read_farm,name,url):key for key,(name,url) in farms.items()}
         for future in as_completed(tasks):
             key=tasks[future]
             try:

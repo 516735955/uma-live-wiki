@@ -1628,6 +1628,116 @@
     }
   },
   "farms": {
+    "farm-0000003555": {
+      "zh": "桥本牧场（新冠）",
+      "ja": "ハシモトファーム",
+      "en": "Hashimoto Farm",
+      "aliases": ["桥本牧场", "ハシモトフアーム"],
+      "country": "日本",
+      "description": "1987年创设于北海道新冠町，狂怒乐章的生产牧场。",
+      "facts": [["地区", "北海道新冠郡新冠町"], ["创设", "1987年"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "新冠的桥本牧场于1987年创设，在起伏丰富的放牧地培育幼驹，也承担繁殖牝马寄养。狂怒乐章在这里出生，至一岁春季仍在牧场生活。2011年的生产者采访由桥本浩介绍了它的幼驹时期。"}],
+      "sources": [{"label": "JBBA 牧场创设资料（2016）", "url": "https://uma-furusato.com/topics/tour_rep2016/tour_rep2.html"}, {"label": "JBBA 生产者采访（2011）", "url": "https://uma-furusato.com/winner_info/59144.html"}, {"label": "JBBA 牧场放牧地与经营资料（2012）", "url": "https://uma-furusato.com/winner_info/62752.html"}]
+    },
+    "farm-0000000640": {
+      "zh": "三石川上牧场",
+      "country": "日本",
+      "description": "位于北海道新日高町三石川上，兼营自有马的家族生产牧场。",
+      "facts": [["地区", "北海道日高郡新日高町三石川上"], ["经营形式", "家族经营、自有马生产"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "三石川上牧场沿凫舞川向山间延伸，由上山家族经营。2006年的采访记载，上山浩司夫妇与员工共同照料18匹繁殖牝马。川上公主是牧场生产并持有的赛马，退役后于2009年回到故乡，开始繁殖生活。"}],
+      "sources": [{"label": "JBBA 牧场经营采访（2006）", "url": "https://uma-furusato.com/winner_info/37144.html"}, {"label": "JBBA 川上公主回归牧场（2009）", "url": "https://uma-furusato.com/news/50901.html"}, {"label": "JBBA 川上公主繁殖资料（2012）", "url": "https://uma-furusato.com/news/67308.html"}]
+    },
+    "farm-0000001345": {
+      "zh": "长谷川牧场",
+      "country": "日本",
+      "description": "位于北海道日高町丰乡，以家族经营方式生产纯血马的牧场。",
+      "facts": [["所在地", "北海道沙流郡日高町丰乡"], ["经营形式", "家族经营"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "土地与育马", "text": "长谷川牧场位于北海道日高町丰乡，谋勇兼备在这里出生。牧场重视土壤、牧草与马匹成长的联系，并引入海外育马方法和配合建议。2010年的采访还记载了以牛马交替利用草地的方式改善放牧地。"}],
+      "sources": [{"label": "JBBA 牧场育马采访（2020）", "url": "https://uma-furusato.com/winner_info/102815.html"}, {"label": "JBBA 牧场经营采访（2010）", "url": "https://uma-furusato.com/winner_info/37158.html"}, {"label": "JBBA 生产牧场与育成牧场资料", "url": "https://uma-furusato.com/news/102872.html"}]
+    },
+    "farm-0000001505": {
+      "zh": "清水牧场",
+      "country": "日本",
+      "description": "1967年创设于北海道平取町，以培育健康、强健的纯血马为目标的生产牧场。",
+      "facts": [["所在地", "北海道沙流郡平取町川向32-23"], ["创设", "1967年"], ["法人化", "1970年"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场沿革", "text": "清水牧场位于北海道平取町，1967年开场、1970年法人化，由家族延续经营。大拓太阳神在这里出生，并在1991、1992年连胜一哩冠军赛。牧场以培育健康强健的马匹为目标，日常工作包括繁殖牝马与幼驹照料、梳洗、放牧及厩舍管理。"}],
+      "sources": [{"label": "牧场官方介绍", "url": "https://shimizubokujooo1.my.canva.site/"}, {"label": "JBBA 牧场历史与经营采访（2015）", "url": "https://uma-furusato.com/news/80836.html"}]
+    },
+    "farm-0000001290": {
+      "zh": "出口牧场",
+      "country": "日本",
+      "description": "位于北海道日高町，黄金船的生产牧场。",
+      "facts": [["地区", "北海道沙流郡日高町（原门别町）"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "出口牧场位于北海道日高町，从事纯血马生产与繁殖。黄金船于2009年在这里出生，在牧场的放牧地长大后进入育成阶段；其母亲海角旗帜也在牧场生活。"}],
+      "sources": [{"label": "JBBA 出口牧场采访（2012）", "url": "https://uma-furusato.com/winner_info/69520.html"}, {"label": "JBBA 生产者采访（2015）", "url": "https://uma-furusato.com/news/83744.html"}]
+    },
+    "farm-0000001016": {
+      "zh": "武田牧场",
+      "country": "日本",
+      "description": "位于北海道新冠町，海塞克诞生的历史生产牧场。",
+      "facts": [["地区", "北海道新冠町"], ["纯血马生产开始", "1950年"], ["职能", "赛马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场沿革", "text": "武田牧场早年兼营农业与育马，1950年开始生产纯血马，1960年前后转为专营赛马生产。海塞克于1970年在这里出生；当时牧场约有30公顷土地，饲养约10匹繁殖牝马。"}],
+      "sources": [{"label": "JRA 殿堂马册 · 海塞克", "url": "https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageindices/index2.html"}]
+    },
+    "farm-0000001038": {
+      "zh": "长滨牧场",
+      "country": "日本",
+      "description": "北海道新冠町的家族经营牧场，东海帝王的出生地。",
+      "facts": [["所在地", "北海道新冠郡新冠町朝日"], ["经营形式", "家族经营"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "长滨牧场位于北海道新冠町，是一家家族经营的小型生产牧场。东海帝王的母亲东海自然由马主委托在这里繁殖，1988年生下东海帝王。JRA的历史专题保存了当年牧场的照片。"}],
+      "images": [{"url": "https://jra.jp/special/jra70th/images/tsunagu/story/symboli_teio/symboli_teio_03.jpg", "label": "约1988年的长滨牧场 · H. Imai／JRA", "source": "https://jra.jp/special/jra70th/tsunagu/story/symboli_teio/"}],
+      "sources": [{"label": "JRA 牧场与东海帝王历史资料", "url": "https://jra.jp/special/jra70th/tsunagu/story/symboli_teio/"}, {"label": "北海道市场生产者登记（2023）", "url": "https://w2.hba.or.jp/upload/8c49ed244ef4e853f064b272ba2917ea/d64811156ea9bdcfd3e9b9fafdcd9d49.pdf"}]
+    },
+    "farm-0000000334": {
+      "zh": "大北牧场",
+      "en": "Taihoku Stud",
+      "country": "日本",
+      "description": "北海道浦河町的生产牧场，也是北方飞翔退役后的繁殖生活所在地。",
+      "facts": [["所在地", "北海道浦河郡浦河町野深10"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场与北方飞翔", "text": "大北牧场位于北海道浦河町野深。北方飞翔在这里出生，结束竞赛生涯后也回到牧场，作为繁殖牝马生活。牧场现有面向北方飞翔墓所的预约墓参项目。"}],
+      "visits": [{"name": "北方飞翔墓参", "type": "墓参", "url": "https://uma-furusato.com/search_farm/entry-64715.html", "paragraphs": ["开放范围为北方飞翔墓所，不包含马匹见学。须通过竞走马故乡日高案内所预约，并按约定时间到访。"], "facts": [["开放期间", "7月1日至11月30日"], ["时间", "8:30—11:00"], ["预约", "到访前两天11:30前向日高案内所申请"], ["团体", "事先咨询"], ["核验日期", "2026-10-15"]]}],
+      "sources": [{"label": "竞走马故乡案内所 · 牧场与墓参", "url": "https://uma-furusato.com/search_farm/entry-64715.html"}, {"label": "JBBA 北方飞翔牧场采访（2007）", "url": "https://uma-furusato.com/column/33630.html"}]
+    },
+    "farm-0000001363": {
+      "zh": "日高大洋牧场",
+      "en": "Hidaka Taiyo Farm",
+      "country": "日本",
+      "description": "在北海道日高町经营生产、育成与调教设施的牧场。",
+      "facts": [["所在地", "北海道沙流郡日高町旭町36"], ["创设", "1969年"], ["职能", "纯血马生产、育成与调教"]],
+      "paragraphs": [{"title": "一贯育成", "text": "日高大洋牧场于1969年开设繁殖牧场，1981年增设训练中心，1988年开设面向当岁至两岁马的育成牧场，将生产、成长照料与训练连接起来。特别周在这里出生。"}, {"title": "设施", "text": "官方公司资料记载牧场占地约150公顷，设有厩舍、1000米泥地跑道、800米室内环形运动场和室内运动设施。"}],
+      "sources": [{"label": "官方公司资料", "url": "https://www.hidakataiyo-f.com/info.html"}, {"label": "官方牧场网站", "url": "https://www.hidakataiyo-f.com/"}]
+    },
+    "farm-0000000135": {
+      "zh": "杵臼牧场",
+      "en": "Kineusu Farm",
+      "country": "日本",
+      "description": "北海道浦河町的纯血马生产牧场，好歌剧的出生地。",
+      "facts": [["所在地", "北海道浦河郡浦河町杵臼86"], ["代表者", "镰田信一"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "杵臼牧场位于北海道浦河町杵臼，以让每匹生产马取得胜利为育马目标。好歌剧是这里出生的代表马之一，牧场通过自己的Pacalla页面介绍日常育马工作。"}],
+      "visits": [{"name": "牧场见学", "type": "场内见学", "url": "https://pacalla.com/kineusufarm/about/", "paragraphs": ["牧场公开资料介绍可接受见学，部分时期暂停。具体日期与接待条件通过牧场公布的入口确认。"], "facts": [["开放范围", "按牧场当期安排"], ["核验日期", "2026-10-15"]]}],
+      "sources": [{"label": "牧场发布的基本资料", "url": "https://pacalla.com/kineusufarm/about/"}, {"label": "牧场官方动态", "url": "https://pacalla.com/kineusufarm/"}]
+    },
+    "farm-0000003696": {
+      "zh": "福田牧场",
+      "ja": "フクダファーム",
+      "en": "Fukuda Farm",
+      "country": "日本",
+      "description": "位于北海道新日高町三石清濑，以家族经营方式生产纯血马的牧场。",
+      "facts": [["所在地", "北海道日高郡新日高町三石清濑"], ["经营形式", "家族经营"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "福田牧场位于新日高町三石清濑，沿凫舞川向内陆延伸的地区。牧场由家族共同照料马匹，2015年的采访记载其每年生产约10匹幼驹。奇锐骏在这里出生，并在牧场度过幼驹时期。"}],
+      "images": [{"url": "https://uma-furusato.com/archives/011/202103/copy_4l-d68c540f19d7df9450c347e71d2e1c08cb8347ca53a3f2212777da3bf0094b27.jpg", "label": "三石清濑的福田牧场 · 2014年采访资料", "source": "https://uma-furusato.com/winner_info/77628.html"}, {"url": "https://uma-furusato.com/archives/011/202103/copy_5l-124be04a4a7f9444dc73ffadb5ca2b740f36d4f63b70bf6463179893c4df6437.jpg", "label": "福田牧场的放牧地 · 2014年采访资料", "source": "https://uma-furusato.com/winner_info/77628.html"}],
+      "sources": [{"label": "JBBA 牧场采访（2014）", "url": "https://uma-furusato.com/winner_info/77628.html"}, {"label": "JBBA 牧场采访（2015）", "url": "https://uma-furusato.com/winner_info/81067.html"}, {"label": "JBBA 三石清濑地区与牧场资料", "url": "https://uma-furusato.com/column/62253.html"}]
+    },
+    "farm-0000000701": {
+      "zh": "乡村牧场",
+      "ja": "カントリー牧場",
+      "en": "Country Farm",
+      "country": "日本",
+      "description": "1963年创设、2012年结束经营的历史生产牧场。",
+      "facts": [["地区", "北海道新日高町"], ["创设", "1963年"], ["历史状态", "2012年结束经营"], ["职能", "纯血马生产与育成"]],
+      "paragraphs": [{"title": "牧场沿革", "text": "乡村牧场由谷水家经营，生产与育成设施位于北海道新日高町。谷野美酒、伏特加均在这里出生。2012年2月，代表谷水雄三宣布结束经营，繁殖牧场与育成设施分别转让给冈田种马场、千代田牧场；伏特加及其子代当时仍由谷水保有。"}],
+      "sources": [{"label": "每日体育 · 牧场结束经营记者会（2012）", "url": "https://news.netkeiba.com/?no=61755&pid=news_view"}]
+    },
     "farm-0000003589": {
       "zh": "象征牧场",
       "en": "Symboli Stud",
@@ -1896,34 +2006,13 @@
     },
     "farm-0000003258": {
       "country": "日本",
-      "facts": [
-        [
-          "所在地",
-          "北海道日高郡新日高町静内丰畑"
-        ]
-      ],
-      "sources": [
-        {
-          "label": "竞走马故乡案内所 · 牧场资料",
-          "url": "https://uma-furusato.com/search_farm/80061.html"
-        }
-      ],
-      "visits": [
-        {
-          "name": "见学开放情况",
-          "type": "不开放",
-          "paragraphs": [
-            "不接受一般访问与见学。"
-          ],
-          "facts": [
-            [
-              "核验日期",
-              "2026-10-15"
-            ]
-          ],
-          "url": "https://uma-furusato.com/search_farm/80061.html"
-        }
-      ]
+      "zh": "桥本牧场（早来）",
+      "aliases": ["桥本牧场", "（善）桥本牧场", "マルゼン橋本牧場"],
+      "description": "位于北海道早来，丸善斯基的出生地与种牡马生活所在地。",
+      "facts": [["所在地", "北海道勇拂郡安平町早来守田"], ["历史场主", "桥本善吉"], ["职能", "赛马生产与繁殖"]],
+      "paragraphs": [{"title": "早来的桥本牧场", "text": "桥本牧场位于北海道早来。1974年，已在海外受胎的母马希尔在这里生下丸善斯基。丸善斯基退役后在牧场开始种牡马生活，去世后也安葬于此。"}],
+      "sources": [{"label": "竞走马故乡案内所 · 早来桥本牧场", "url": "https://uma-furusato.com/search_farm/1201.html"}, {"label": "竞走马故乡案内所 · 丸善斯基与牧场", "url": "https://uma-furusato.com/search_horse/0000069360.html"}, {"label": "日刊竞马 · 早来生产登记与历史资料", "url": "https://www.nikkankeiba.com/jra50/27/27.html"}],
+      "visits": [{"name": "丸善斯基墓所", "type": "不开放", "paragraphs": ["墓所不接受一般墓参。"], "facts": [["核验日期", "2026-10-15"]], "url": "https://uma-furusato.com/search_horse/0000069360.html"}]
     },
     "farm-0000002543": {
       "country": "日本",
@@ -2044,6 +2133,8 @@
       ]
     },
     "farm-0000000358": {
+      "description": "1965年创设于北海道浦河町野深，青竹回忆的生产牧场。",
+      "paragraphs": [{"title": "牧场沿革", "text": "青竹牧场由竹田春夫于1965年创设，位于浦河町野深的丘陵地区，从事纯血马生产及自有马经营。青竹回忆在这里出生，结束种牡马生涯后也回到牧场生活。"}],
       "country": "日本",
       "facts": [
         [
@@ -2055,6 +2146,14 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1176.html"
+        },
+        {
+          "label": "JBBA 牧场沿革与青竹回忆采访",
+          "url": "https://uma-furusato.com/column/53336.html"
+        },
+        {
+          "label": "JBBA 牧场创设资料",
+          "url": "https://uma-furusato.com/column/33578.html"
         }
       ],
       "visits": [
@@ -2076,42 +2175,13 @@
     },
     "farm-0000000382": {
       "country": "日本",
-      "facts": [
-        [
-          "所在地",
-          "熊本县阿苏郡西原村布田1813-1"
-        ]
-      ],
-      "sources": [
-        {
-          "label": "竞走马故乡案内所 · 牧场资料",
-          "url": "https://uma-furusato.com/search_farm/57686.html"
-        }
-      ],
-      "visits": [
-        {
-          "name": "牧场见学",
-          "type": "场内见学",
-          "paragraphs": [
-            "接受繁殖季之外的见学，须事先通过南九州联络中心确认。"
-          ],
-          "facts": [
-            [
-              "开放期间",
-              "每年2—6月繁殖季不开放"
-            ],
-            [
-              "预约与开放条件",
-              "事前向南九州联络中心咨询。"
-            ],
-            [
-              "核验日期",
-              "2026-10-15"
-            ]
-          ],
-          "url": "https://uma-furusato.com/search_farm/57686.html"
-        }
-      ]
+      "zh": "宫村牧场（浦河）",
+      "aliases": ["宫村牧场"],
+      "description": "北海道浦河町的纯血马生产牧场，八重无敌的出生地。",
+      "facts": [["地区", "北海道浦河郡浦河町"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "宫村牧场位于北海道浦河町，八重无敌于1985年在这里出生。引退名马档案同时将牧场记为其生产者与母马所有者。"}],
+      "sources": [{"label": "引退名马档案 · 生产者与所在地", "url": "https://www.meiba.jp/horses/view/1985104215/news/8"}],
+      "visits": []
     },
     "farm-0000000270": {
       "country": "日本",
@@ -2235,6 +2305,8 @@
       ]
     },
     "farm-0000001491": {
+      "description": "北海道平取町的纯血马生产牧场，无声铃鹿与待兼诗歌剧的出生地。",
+      "paragraphs": [{"title": "牧场资料", "text": "稻原牧场位于北海道平取町，以在良好的土地上培育优良血统为经营理念。牧场由稻原一美传至稻原美彦，长期承担繁殖牝马寄养和幼驹生产。无声铃鹿、待兼诗歌剧均在这里出生。"}],
       "country": "日本",
       "facts": [
         [
@@ -2246,6 +2318,10 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1194.html"
+        },
+        {
+          "label": "JBBA 牧场经营与传承采访（2007）",
+          "url": "https://uma-furusato.com/winner_info/37064.html"
         }
       ],
       "visits": [
@@ -2387,6 +2463,8 @@
       ]
     },
     "farm-0000003650": {
+      "description": "位于北海道新冠町，设有繁殖与育成设施的自有马生产牧场。",
+      "paragraphs": [{"title": "牧场与设施", "text": "协和牧场以新冠町明和的繁殖设施起家，随后在同町泊津设立训练中心，兼营赛马生产与自有马经营。明和的放牧地靠近山地，圣王光环在这里出生。"}],
       "country": "日本",
       "facts": [
         [
@@ -2398,6 +2476,10 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1259.html"
+        },
+        {
+          "label": "JBBA 繁殖与训练设施采访（2007）",
+          "url": "https://uma-furusato.com/winner_info/36710.html"
         }
       ],
       "visits": [
@@ -2527,6 +2609,8 @@
       ]
     },
     "farm-0000001579": {
+      "description": "位于北海道鹉川町、门别赛马场附近的纯血马生产牧场。",
+      "paragraphs": [{"title": "牧场资料", "text": "上水牧场位于北海道鹉川町，在门别赛马场附近设有宽阔的放牧地，兼营纯血马生产与自有马。信念在这里出生，后来赢得短途马锦标及高松宫纪念。"}],
       "country": "日本",
       "facts": [
         [
@@ -2538,6 +2622,10 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1112.html"
+        },
+        {
+          "label": "JBBA 牧场经营与放牧地采访（2017）",
+          "url": "https://uma-furusato.com/winner_info/89974.html"
         }
       ],
       "visits": [

@@ -1,7 +1,7 @@
 """Read farm identities and published visitor projects from the JBBA guide."""
 import re
 import unicodedata
-from urllib.parse import urlencode,urljoin
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text
 from racing_pipeline.transport import fetch
@@ -13,14 +13,11 @@ def farm_name(value):
     value=re.sub(r'^(?:\(有\)|\(株\)|有限会社|株式会社)\s*','',value)
     return re.sub(r'\s+','',value).replace('フアーム','ファーム').replace('スタツド','スタッド')
 
-def read_farm(name):
+def read_farm(name,url):
     name=farm_name(name)
-    search=BASE+'search_farm/?'+urlencode({'q':name})
-    soup=BeautifulSoup(fetch(search),'html.parser')
-    links={urljoin(search,a['href']) for a in soup.select('a[href]')
-        if re.search(r'/search_farm/\d+\.html$',a['href']) and farm_name(text(a))==name}
-    if len(links)!=1:return None
-    url=next(iter(links));soup=BeautifulSoup(fetch(url),'html.parser')
+    if not re.fullmatch(r'https://uma-furusato.com/search_farm/(?:entry-)?\d+\.html',url):
+        raise ValueError('Farm guide URL must identify a specific facility')
+    soup=BeautifulSoup(fetch(url),'html.parser')
     fields={}
     for row in soup.select('tr'):
         th=row.find('th',recursive=False);td=row.find('td',recursive=False)
