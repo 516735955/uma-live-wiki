@@ -137,7 +137,7 @@ def result(html,url,expected_field=None):
         raise ValueError('Public full result does not match the stated field size')
     prizes={}
     for rank,amount,currency in re.findall(r'(\d+)着([\d,万億.]+)(USD|EUR|GBP|HKD|AUD|CAD|JPY|円)',metadata):
-        parts=re.fullmatch(r'(?:(\d+(?:\.\d+)?)億)?(?:(\d+(?:\.\d+)?)万)?([\d,.]*)',amount)
+        parts=re.fullmatch(r'(?:(\d+(?:\.\d+)?)億)?(?:(\d+(?:\.\d+)?)万)?([\d.]*)',amount.replace(',',''))
         if not parts:continue
         value=float(parts[1] or 0)*100000000+float(parts[2] or 0)*10000+float((parts[3] or '0').replace(',',''))
         currency='JPY' if currency=='円' else currency

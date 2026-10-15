@@ -194,13 +194,13 @@ class RacingSourceTests(unittest.TestCase):
     def test_public_result_adds_bonus_to_main_prize(self):
         html='''<table><tr><td><big>第9回 アメリカジョッキークラブカップ</big>
         1968/1/21 中山11R 芝2500m
-        本賞金 1着800万円/2着320万円 付加賞 1着8万1,200円/2着2万3,200円</td></tr></table>
+        本賞金 1着2,300万円/2着920万円 付加賞 1着11万6,200円/2着3万3,200円</td></tr></table>
         <table><tr><td>着順<td>馬名<td>性齢<td>タイム（着差）
         <tr><td>1着<td>Winner<td>牡4<td>2:39.0
         <tr><td>2着<td>Second<td>牡5<td>ハナ</table>（2頭）'''
         race=parse_public_result(html,'https://www.ahonoora.com/ajcc_1968.html')
-        self.assertEqual(race['entrants'][0]['earnings'],8081200)
-        self.assertEqual(race['entrants'][1]['earnings'],3223200)
+        self.assertEqual(race['entrants'][0]['earnings'],23116200)
+        self.assertEqual(race['entrants'][1]['earnings'],9233200)
         self.assertEqual(race['earnings_currency'],'JPY')
 
 
