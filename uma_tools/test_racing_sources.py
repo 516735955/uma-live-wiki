@@ -132,6 +132,8 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race_name('横濱農林省賞典四歳呼馬'),'皐月賞')
         self.assertEqual(race_name('JBCクラシック【指定交流】'),'JBCクラシック')
         self.assertNotEqual(race_name('金杯','中山'),race_name('金杯','京都'))
+        self.assertEqual(race_name('キングジョージⅥ世＆クイーンエリザベス ダイヤモンドステークス'),
+                         race_name('キングジョージVI世&クイーンエリザベスステークス'))
 
     def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
         header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']
@@ -186,6 +188,16 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(distance_measure('10.0F'),(2011.68,'10.0 弗隆'))
         self.assertEqual(distance_measure('1600'),(1600.0,''))
         self.assertEqual(distance_value('AW10F'),('オールウェザー',2011.68,'10 弗隆'))
+
+    def test_public_result_recovers_swapped_headers_from_explicit_units(self):
+        html='''<table><tr><td><big>King George (GI)</big>1985/7/27 英・アスコット 芝12f</td></tr></table>
+        <table><tr><td>枠順<td>着順<td>馬名<td>性齢<td>タイム（着差）
+        <tr><td>1着<td>10番<td>Petoski<td>牡3<td>2:27.61
+        <tr><td>2着<td>6番<td>Oh So Sharp<td>牝3<td>クビ</table>（2頭）'''
+        race=parse_public_result(html,'https://www.ahonoora.com/kg_1985.html',2)
+        self.assertEqual([row['place'] for row in race['entrants']],['1','2'])
+        self.assertEqual([row['frame'] for row in race['entrants']],[10,6])
+        self.assertTrue(all(row['number'] is None for row in race['entrants']))
 
     def test_public_result_closes_broken_winner_markup_and_reads_actual_prizes(self):
         html='''<table><tr><td><big>Dubai Cup (GI) 2008/3/29 UAE・メイダン 芝1777m

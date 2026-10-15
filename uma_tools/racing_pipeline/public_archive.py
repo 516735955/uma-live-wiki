@@ -110,6 +110,12 @@ def result(html,url,expected_field=None):
         if not course:raise ValueError('Public result venue missing')
     entrants=[]
     rows=[row for row in table.find_all('tr') if row.find_parent('table') is table]
+    if '着順' in headers and '枠順' in headers:
+        places=headers.index('着順');draws=headers.index('枠順')
+        values=[[text(cell) for cell in row.find_all(['th','td'],recursive=False)] for row in rows[1:]]
+        values=[cells for cells in values if len(cells)==len(headers)]
+        if values and all(re.fullmatch(r'\d+番',cells[places]) and re.fullmatch(r'\d+着',cells[draws]) for cells in values):
+            headers=headers.copy();headers[places],headers[draws]=headers[draws],headers[places]
     for index,row in enumerate(rows[1:]):
         cells=[]
         for cell in row.find_all(['th','td'],recursive=False):
