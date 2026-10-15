@@ -33,7 +33,8 @@ def cache_pdf(path,payload,url):
     return payload
 
 
-def fetch(url, *, html_required=True, binary=False, refresh=False):
+def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None):
+    request_timeout = 25 if timeout is None else timeout
     cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + ('.pdf' if binary else '.txt'))
     if not refresh and cached.exists() and time.time() - cached.stat().st_mtime < 86400:
         if binary:
@@ -46,7 +47,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False):
     if url.startswith('https://www.keiba.go.jp/'):
         from urllib.request import Request,urlopen
         request=Request(url,headers={'User-Agent':'Mozilla/5.0','Referer':'https://www.keiba.go.jp/'})
-        with urlopen(request,timeout=25) as response:
+        with urlopen(request,timeout=request_timeout) as response:
             payload=response.read()
         if binary:return cache_pdf(cached,payload,url)
         html=decode_html(payload)
@@ -58,7 +59,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False):
     # Use the platform's ordinary HTTP client; retain urllib on hosts without it.
     curl = shutil.which('curl')
     if curl:
-        command = [curl, '--fail', '--location', '--max-time', '30', '--silent', '--show-error', url]
+        command = [curl, '--fail', '--location', '--max-time', str(30 if timeout is None else timeout), '--silent', '--show-error', url]
         if url.startswith('https://www.jra.go.jp/JRADB/accessR.html?cname='):
             base, payload = url.split('?',1)
             command = [*command[:-1], '--data', payload, base]
@@ -91,5 +92,5 @@ def fetch(url, *, html_required=True, binary=False, refresh=False):
         return html
     if binary:
         from urllib.request import urlopen
-        with urlopen(url,timeout=25) as response:return response.read()
-    return http_get(url, timeout=25)
+        with urlopen(url,timeout=request_timeout) as response:return response.read()
+    return http_get(url, timeout=request_timeout)

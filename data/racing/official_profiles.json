@@ -62051,6 +62051,360 @@
       ],
       "verified_at": "2026-10-16",
       "period": "澳大利亚赛马会 · 2022年版赛道资料"
+    },
+    "course-デラウェアパーク": {
+      "name": "DELAWARE PARK",
+      "track_data": "One mile sandy loam oval with six-furlong and 1 1/4 mile chutes. Distance from last turn to finish, 995 feet; width 100 feet. Turf course: 7-furlongs. Stable accommodations 1,450. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=461",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "终点直道",
+              "995英尺"
+            ],
+            [
+              "表面",
+              "泥地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=461"
+        },
+        {
+          "name": "草地赛道",
+          "facts": [
+            [
+              "周长",
+              "7弗隆"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=461"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "美国赛马会 · 2022年版年鉴"
+    },
+    "course-メドウランズ": {
+      "name": "MEADOWLANDS",
+      "track_data": "Seven furlong oval. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=487",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "7弗隆"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=487"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "美国赛马会 · 2022年版纯血马场地资料"
+    },
+    "course-フィラデルフィアパーク": {
+      "name": "PARX RACINg",
+      "track_data": "One mile dirt oval, with 7-furlong and 1 1/4-mile chutes. Distance from last turn to finish, 974 feet. Width, 80 ft. Turf Course: 7/8 of a mile oval with 1 1/8 mile chute. 1,400 stalls. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=491",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "终点直道",
+              "974英尺"
+            ],
+            [
+              "表面",
+              "泥地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=491"
+        },
+        {
+          "name": "草地赛道",
+          "facts": [
+            [
+              "周长",
+              "7/8英里"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=491"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "美国赛马会 · 2022年版年鉴"
+    },
+    "course-ピムリコ": {
+      "name": "PIMLICO",
+      "track_data": "One-mile oval with 6-furlong and 1 1/4-mile chutes. Distance from last turn to finish, 1,152 feet, 70 feet wide. Turf course: 7 furlongs. Stable accommodations for 665. Seating capacity: 14,852; total capacity 109,748 with infield on Preakness Day. All seats reserved on Preakness Day, mail orders recommended. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=493",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "终点直道",
+              "1,152英尺"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=493"
+        },
+        {
+          "name": "草地赛道",
+          "facts": [
+            [
+              "周长",
+              "7弗隆"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=493"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "改建前布局 · 美国赛马会2022年版年鉴"
+    },
+    "course-モンマスパーク": {
+      "name": "MONMOUTH PARK",
+      "track_data": "One-mile oval, with six-furlong and 1 1/4-mile chutes. Distance from last turn to finish 990 feet; width in stretch 100 feet; backstretch 90 feet. Turf course, 7 furlongs; 90 feet wide, with 5 1/2 furlong and 1 1/8 mile chutes. Steeplechase racing on turf course. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=488",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "终点直道",
+              "990英尺"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=488"
+        },
+        {
+          "name": "草地赛道",
+          "facts": [
+            [
+              "周长",
+              "7弗隆"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=488"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "美国赛马会 · 2022年版年鉴"
+    },
+    "course-ペンナショナル": {
+      "name": "PENN NATIONAL RACE COURSE",
+      "track_data": "One mile, sandy loam with 1/4-mile and 3/4-mile chutes. Distance from last turn to finish, 990 feet. Turf course: 7-furlongs. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=492",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "终点直道",
+              "990英尺"
+            ],
+            [
+              "表面",
+              "泥地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=492"
+        },
+        {
+          "name": "草地赛道",
+          "facts": [
+            [
+              "周长",
+              "7弗隆"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=492"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "美国赛马会 · 2022年版年鉴"
+    },
+    "course-アケダクト": {
+      "name": "AQUEDUCT",
+      "track_data": "Main Course, 1 1/8-mile oval, with one-mile chute. Outer turf course, one mile. Inner turf course, seven furlongs. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=448",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1又1/8英里"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=448"
+        },
+        {
+          "name": "草地外环",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=448"
+        },
+        {
+          "name": "草地内环",
+          "facts": [
+            [
+              "周长",
+              "7弗隆"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=448"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "停用前布局 · 美国赛马会2022年版年鉴"
+    },
+    "course-ルイジアナダウンズ": {
+      "name": "LOUISIANA DOWNS CASINO & RACETRACK",
+      "track_data": "One-mile, sandy loam; seven-furlong and 1 1/4-mile chutes; Distance from last turn to finish, 1,010 feet; Width of stretch and backstretch, 80 feet; Turf course: 7 furlongs and 50 feet, distance from last turn to finish, 940 feet, width 70 feet. Louisiana Downs opened on Oct. 30, 1974, and runs annually from May through September. It is home to the Super Derby, held every September and won by the likes of Sunday Silence, Alysheba and Tiznow. In 2005-2006 Louisiana Downs hosted the Fair Grounds meet due to the effects of Hurricane Katrina. The 2022 meet runs May 7 through Sept. 27. 2 Furs. Boston Cadillac 2 112 :22.08 Jul. 1, 2019",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=485",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "终点直道",
+              "1,010英尺"
+            ],
+            [
+              "表面",
+              "泥地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=485"
+        },
+        {
+          "name": "草地赛道",
+          "facts": [
+            [
+              "周长",
+              "7弗隆又50英尺"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=485"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "美国赛马会 · 2022年版年鉴"
+    },
+    "course-ゴールデンゲートフィールズ": {
+      "name": "gOLDEN gATE FIELDS",
+      "track_data": "One-mile oval, Tapeta surface, with 3/4- and 1 1/4-mile chutes. Distance from last turn to finish 1,000 feet; width of stretch 78 feet, backstretch 75 feet. Turf course: Nine-tenths of a mile. ",
+      "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf",
+      "page_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=474",
+      "tracks": [
+        {
+          "name": "平地赛道",
+          "facts": [
+            [
+              "周长",
+              "1英里"
+            ],
+            [
+              "终点直道",
+              "1,000英尺"
+            ],
+            [
+              "表面",
+              "Tapeta合成表面"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=474"
+        },
+        {
+          "name": "草地赛道",
+          "facts": [
+            [
+              "周长",
+              "0.9英里"
+            ],
+            [
+              "表面",
+              "草地"
+            ]
+          ],
+          "source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf#page=474"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "停用前布局 · 美国赛马会2022年版年鉴"
     }
   },
   "course_failures": {}

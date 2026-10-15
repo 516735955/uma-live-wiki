@@ -29,3 +29,64 @@ def atc_tracks(payload, url, expected_name):
     if not tracks or len({track['name'] for track in tracks}) != len(tracks):
         raise ValueError('ATC racing layouts are missing or duplicated')
     return {'source': url, 'tracks': tracks}
+
+
+def course_name(value):
+    return re.sub(r'[^a-z0-9]', '', value.casefold())
+
+
+def chronicle_directory(payload, url):
+    """Read the bounded racetrack directory rather than results or financial tables."""
+    from pypdf import PdfReader
+    reader = PdfReader(BytesIO(payload))
+    headings = []
+    def walk(entries):
+        for entry in entries:
+            if isinstance(entry, list): walk(entry)
+            else: headings.append((entry.get('/Title', '').strip(), reader.get_destination_page_number(entry)))
+    walk(reader.outline)
+    start = next((page for title, page in headings if title == 'North American Racetracks'), None)
+    if start is None: raise ValueError('Chronicle racetrack directory bookmark is missing')
+    end = min((page for _, page in headings if page > start), default=len(reader.pages))
+    profiles = {}
+    for index in range(start, end):
+        content = reader.pages[index].extract_text() or ''
+        lines = [line.strip() for line in content.splitlines() if line.strip()]
+        if len(lines) < 3 or lines[0].casefold() != 'north american racetracks' or not lines[1].isdigit(): continue
+        name = lines[2]
+        paragraph = re.search(r'Track Data:\s*(.*?)(?=\n(?:Opened|When |In \d{4}|The renovated|Leading|\d[^\n]{0,20}furs?\.)|$)', content, re.S)
+        if not paragraph: continue
+        data = re.sub(r'\s+', ' ', paragraph[1])
+        profiles.setdefault(course_name(name), []).append({'name': name, 'track_data': data, 'source': url,
+                                                          'page_source': url+'#page='+str(index+1)})
+    if not profiles: raise ValueError('Chronicle racetrack directory is empty')
+    return {key: entries[0] for key, entries in profiles.items() if len(entries) == 1}
+
+
+def chronicle_tracks(profile):
+    """Translate explicit dimensions without applying later layouts to earlier races."""
+    data = profile['track_data']; source = profile['page_source']
+    def length(value):
+        value = value.strip().casefold().replace('-', ' ')
+        units = {'one mile': '1英里', '1 1/8 mile': '1又1/8英里', 'seven furlong': '7弗隆',
+                'seven furlongs': '7弗隆', '7 furlongs': '7弗隆', '7 furlong': '7弗隆',
+                '7/8 of a mile': '7/8英里', 'nine tenths of a mile': '0.9英里',
+                '7 furlongs and 50 feet': '7弗隆又50英尺'}
+        for original, translated in sorted(units.items(), key=lambda item: -len(item[0])):
+            if value == original or value.startswith((original+' oval', original+' with')): return translated
+        return ''
+    circle = re.match(r'(?:Main Course,\s*)?(One[ -]mile|1 1/8-mile|Seven furlong)', data, re.I)
+    if not circle or not length(circle[1]): raise ValueError('Chronicle main course circumference is unsupported')
+    main = re.split(r'(?:Outer |Inner )?[Tt]urf [Cc]ourse', data, maxsplit=1)[0]
+    facts = [['周长', length(circle[1])]]
+    straight = re.search(r'Distance from last turn to finish[, ]+([\d,]+) feet', main, re.I)
+    if straight: facts.append(['终点直道', straight[1]+'英尺'])
+    if 'Tapeta surface' in main: facts.append(['表面', 'Tapeta合成表面'])
+    elif re.search(r'sandy loam|dirt oval', main, re.I): facts.append(['表面', '泥地'])
+    tracks = [{'name': '平地赛道', 'facts': facts, 'source': source}]
+    for turf in re.finditer(r'(?:(Outer|Inner) )?[Tt]urf [Cc]ourse\s*[:,]\s*([^.;]+)', data):
+        circle = length(turf[2].split(',')[0])
+        if not circle: continue
+        label = {'Outer': '草地外环', 'Inner': '草地内环'}.get(turf[1], '草地赛道')
+        tracks.append({'name': label, 'facts': [['周长', circle], ['表面', '草地']], 'source': source})
+    return {**profile, 'tracks': tracks}

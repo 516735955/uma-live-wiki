@@ -5183,6 +5183,96 @@
     }
   ],
   "courses": {
+    "course-デラウェアパーク": {
+      "zh": "特拉华园赛马场", "ja": "デラウェアパーク", "en": "Delaware Park", "aliases": ["特拉华园", "Delaware Park Racetrack"],
+      "country": "美国", "region": "特拉华州威尔明顿", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "official_url": "https://delawarepark.com/racing/",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版年鉴",
+      "description": "1937年开设于特拉华州的赛马场，具备泥地主赛道与内侧草地赛道。",
+      "facts": [["所在地", "美国 · 特拉华州威尔明顿"], ["开场", "1937年6月26日"], ["场地", "泥地、草地"]],
+      "paragraphs": [{"title": "场地与赛季", "text": "赛马场于1937年开场，举办特拉华让磅赛与特拉华橡树大赛等赛事。泥地主赛道为一英里环道，草地赛道设在内侧。大男孩在其美国生涯中多次到此参赛。"}, {"title": "当代赛期", "text": "运营方公布的2026年赛季由5月13日开始，计划至10月17日结束，包含泥地与草地比赛。不同赛程通过环道与延伸起跑段组织。"}],
+      "sources": [{"label": "运营方 · 2026年赛季", "url": "https://delawarepark.com/racing-news/delaware-park-announces-75-days-of-live-racing-for-89th-season/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
+    },
+    "course-メドウランズ": {
+      "zh": "梅多兰兹赛马场", "ja": "メドウランズ", "en": "Meadowlands", "aliases": ["梅多兰兹", "The Meadowlands", "Meadowlands Racetrack"],
+      "country": "美国", "region": "新泽西州东卢瑟福", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://playmeadowlands.com/",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版纯血马场地资料",
+      "description": "东卢瑟福的赛马设施，除快步马赛事外，也举办纯血马草地赛期。",
+      "facts": [["所在地", "美国 · 新泽西州东卢瑟福"], ["设施开场", "1976年9月"], ["纯血马赛道", "草地"]],
+      "paragraphs": [{"title": "两类赛马的场地", "text": "梅多兰兹于1976年9月开场，以快步马赛闻名，纯血马赛事另有赛期安排。场内纯血马草地环道周长七弗隆，与快步马比赛所用环道分开。大男孩在1980年代的美国生涯中曾多次到此出赛。"}],
+      "sources": [{"label": "运营方 · 场地历史", "url": "https://playmeadowlands.com/news_post/the-big-m-almost-50-years-of-game-changing-action/"}, {"label": "运营方 · 2026年草地赛期", "url": "https://playmeadowlands.com/racing-dates/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
+    },
+    "course-フィラデルフィアパーク": {
+      "zh": "费城园赛马场", "ja": "フィラデルフィアパーク", "en": "Parx Racing", "aliases": ["费城园", "Philadelphia Park", "Keystone Racetrack", "帕克斯赛马场"],
+      "country": "美国", "region": "宾夕法尼亚州本塞勒姆", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "official_url": "https://www.parxracing.com/information.php",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版年鉴",
+      "description": "1974年以基石赛马场之名开场，1984年改称费城园，现名帕克斯赛马场。",
+      "facts": [["所在地", "美国 · 宾夕法尼亚州本塞勒姆"], ["开场", "1974年11月4日"], ["历史名称", "基石赛马场、费城园"], ["现行名称", "帕克斯赛马场"]],
+      "paragraphs": [{"title": "从基石到费城园", "text": "赛场位于费城市中心以北的本塞勒姆，1974年开设，1984年转手后改称费城园，后来使用帕克斯名称。大男孩的生涯记录使用当年的费城园名称。"}, {"title": "比赛布局", "text": "泥地主赛道为一英里环道，带有七弗隆与一又四分之一英里的起跑延伸段。内侧草地环道周长七弗隆，另设较长赛程的延伸起跑段。宾夕法尼亚德比与科蒂利昂锦标是这里的重要赛事。"}],
+      "sources": [{"label": "运营方 · 场地历史与赛道", "url": "https://www.parxracing.com/information.php"}, {"label": "运营方 · 主要赛事", "url": "https://www.parxracing.com/stakes_schedule.php"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
+    },
+    "course-ピムリコ": {
+      "zh": "皮姆利科赛马场", "ja": "ピムリコ", "en": "Pimlico", "aliases": ["皮姆利科", "必利高", "Pimlico Race Course"],
+      "country": "美国", "region": "马里兰州巴尔的摩", "status": "改建中", "surfaces": ["泥地", "草地"],
+      "official_url": "https://www.pimlico.com/redevelopment/",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "改建前布局 · 美国赛马会2022年版年鉴",
+      "description": "1870年开场的巴尔的摩赛马场，长期举办美国三冠赛事之一的必利时锦标，现处改建阶段。",
+      "facts": [["所在地", "美国 · 马里兰州巴尔的摩"], ["开场", "1870年10月25日"], ["场地状态", "改建中"]],
+      "paragraphs": [{"title": "历史赛场", "text": "赛场于1870年开设，长期举办必利时锦标。改建前以一英里主环道及内侧七弗隆草地赛道组织比赛，大男孩的美国赛历中包含在此出赛的记录。"}, {"title": "重建安排", "text": "马里兰州推动场地重建，将比赛设施与社区活动空间共同更新。2026年必利时锦标转至劳雷尔赛马场，州方公布的计划为2027年返回重建后的皮姆利科。"}],
+      "sources": [{"label": "赛马场 · 重建项目", "url": "https://www.pimlico.com/redevelopment/"}, {"label": "马里兰体育场管理局 · 重建与赛事安排", "url": "https://mdstad.com/press-release/governor-moore-announces-state-acquisition-laurel-park-securing-future-marylands"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
+    },
+    "course-モンマスパーク": {
+      "zh": "蒙茅斯园赛马场", "ja": "モンマスパーク", "en": "Monmouth Park", "aliases": ["蒙茅斯园", "Monmouth Park Racetrack"],
+      "country": "美国", "region": "新泽西州欧申波特", "status": "使用中", "surfaces": ["泥地", "草地", "障碍"],
+      "official_url": "https://www.monmouthpark.com/",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版年鉴",
+      "description": "历史可追溯至1870年的新泽西州赛马场，现址设施于1946年重新开场。",
+      "facts": [["所在地", "美国 · 新泽西州欧申波特"], ["首代场地开场", "1870年7月30日"], ["现址重新开场", "1946年6月19日"]],
+      "paragraphs": [{"title": "三代场地", "text": "蒙茅斯园在1870年首度开场，此后经历关闭、重建与长期停办。现址设施于1946年重新开场，承接新泽西海岸地区的夏季赛马活动。"}, {"title": "泥地与草地比赛", "text": "主环道周长一英里，内侧草地环道周长七弗隆，历史上也在草地赛道安排障碍比赛。2007年曾举办育马者杯。大男孩在美国参赛期间到过这里。"}],
+      "sources": [{"label": "运营方 · 三代场地历史", "url": "https://www.monmouthpark.com/about/history/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
+    },
+    "course-ペンナショナル": {
+      "zh": "宾夕法尼亚国家赛马场", "ja": "ペンナショナル", "en": "Penn National Race Course", "aliases": ["Penn National", "ペンナショナルレースコース"],
+      "country": "美国", "region": "宾夕法尼亚州格兰特维尔", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "official_url": "https://www.pennentertainment.com/hollywood-grantville/racing",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版年鉴",
+      "description": "位于哈里斯堡附近格兰特维尔的纯血马赛场，1972年开始举办比赛。",
+      "facts": [["所在地", "美国 · 宾夕法尼亚州格兰特维尔"], ["首届比赛", "1972年8月30日"], ["场地", "泥地、草地"]],
+      "paragraphs": [{"title": "宾夕法尼亚中部的赛场", "text": "赛马场在1972年8月举行首场比赛，2008年配套娱乐设施开业时更新了赛马场建筑。比赛设施包括一英里泥地主环道及内侧七弗隆草地环道。大男孩的生涯赛历包含在这里参加的比赛。"}],
+      "sources": [{"label": "运营方 · 赛马场入口", "url": "https://www.pennentertainment.com/hollywood-grantville/racing"}, {"label": "宾夕法尼亚赛马协会 · 场地介绍", "url": "https://pennhorseracing.com/pennsylvania-horse-tracks/penn-national-race-course-at-hollywood-casino/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
+    },
+    "course-アケダクト": {
+      "zh": "雅佳特赛马场", "ja": "アケダクト", "en": "Aqueduct", "aliases": ["雅佳特", "Aqueduct Racetrack", "The Big A"],
+      "country": "美国", "region": "纽约州纽约市", "status": "停用", "surfaces": ["泥地", "草地"],
+      "official_url": "https://www.nyra.com/aqueduct/",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "停用前布局 · 美国赛马会2022年版年鉴",
+      "description": "纽约市的历史赛马场，通称“大A”，2026年6月28日结束现场比赛。",
+      "facts": [["所在地", "美国 · 纽约市"], ["重建后重开", "1959年9月14日"], ["最后比赛日", "2026年6月28日"], ["场地状态", "停用"]],
+      "paragraphs": [{"title": "大A的比赛历史", "text": "雅佳特在1959年完成重建后重新开场，长期承接纽约秋季至翌年春季的赛期，曾举办1985年育马者杯。大男孩在1988年的美国赛历中曾到此出赛。"}, {"title": "结束比赛与历史布局", "text": "纽约赛马协会于2026年6月28日结束这里的现场比赛。停用前的场地包括一又八分之一英里主环道、一英里草地外环及七弗隆草地内环。"}],
+      "sources": [{"label": "纽约赛马协会 · 最后赛期与停用公告", "url": "https://www.nyra.com/aqueduct/"}, {"label": "纽约赛马协会 · 告别赛期", "url": "https://prodv2.nyra.com/aqueduct/visit/farewell/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
+    },
+    "course-ルイジアナダウンズ": {
+      "zh": "路易斯安那唐斯赛马场", "ja": "ルイジアナダウンズ", "en": "Louisiana Downs", "directory_name": "Louisiana Downs Casino & Racetrack", "aliases": ["路易斯安那唐斯"],
+      "country": "美国", "region": "路易斯安那州波西尔城", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "official_url": "https://ladowns.com/about/",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版年鉴",
+      "description": "1974年开场于波西尔城的赛马场，以超级德比及泥地、草地比赛闻名。",
+      "facts": [["所在地", "美国 · 路易斯安那州波西尔城"], ["开场", "1974年10月30日"], ["场地", "泥地、草地"]],
+      "paragraphs": [{"title": "超级德比的赛场", "text": "赛马场于1974年开场，1980年举办首届超级德比。泥地主环道周长一英里，内侧草地环道周长七弗隆又五十英尺。管家侍从的美国生涯中包含在此出赛的记录。"}, {"title": "承接异地赛期", "text": "2005至2006年间，因卡特里娜飓风影响，路易斯安那唐斯曾承接新奥尔良公平园的赛期。"}],
+      "sources": [{"label": "运营方 · 场地与超级德比沿革", "url": "https://ladowns.com/about/"}, {"label": "优骏足迹 · 管家侍从赛绩", "url": "https://www.ahonoora.com/pay_the_butler.html"}]
+    },
+    "course-ゴールデンゲートフィールズ": {
+      "zh": "金门赛马场", "ja": "ゴールデンゲートフィールズ", "en": "Golden Gate Fields", "aliases": ["金门赛马场", "金門馬場"],
+      "country": "美国", "region": "加利福尼亚州伯克利", "status": "停用", "surfaces": ["人工赛道", "草地"],
+      "official_url": "https://www.chrb.ca.gov/stewards_minutes_gg.asp",
+      "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "停用前布局 · 美国赛马会2022年版年鉴",
+      "description": "旧金山湾东岸的历史赛马场，1941年开场，2024年结束比赛。",
+      "facts": [["所在地", "美国 · 加利福尼亚州伯克利"], ["开场", "1941年2月1日"], ["最后比赛日", "2024年6月9日"], ["场地状态", "停用"]],
+      "paragraphs": [{"title": "海湾赛场", "text": "金门赛马场位于旧金山湾东岸，1941年开场。2022年版赛马会年鉴记录，主环道使用Tapeta合成表面，内侧另有草地环道。管家侍从曾在其美国生涯中到此参赛。"}, {"title": "最后赛期", "text": "2024年6月9日举行最后一天比赛，加利福尼亚州赛马管理委员会的当周裁判报告以“1941—2024”记录场地比赛历史的结束。"}],
+      "sources": [{"label": "加利福尼亚州赛马管理委员会 · 最后一周裁判报告", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=STEWARDMINUTES&DocumentID=00051639&SubCategory=STEWMINS-GGF"}, {"label": "优骏足迹 · 管家侍从赛绩", "url": "https://www.ahonoora.com/pay_the_butler.html"}]
+    },
     "course-テラパ": {
       "zh": "蒂拉帕赛马场", "ja": "テラパ", "en": "Te Rapa", "aliases": ["蒂拉帕", "蒂拉帕马场"],
       "country": "新西兰", "region": "汉密尔顿", "status": "使用中", "surfaces": ["草地"],

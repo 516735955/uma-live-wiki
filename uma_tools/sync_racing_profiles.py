@@ -332,16 +332,31 @@ def collect_nar_people(data):
 
 def collect_overseas_courses(data):
     from datetime import date
-    from racing_pipeline.courses import atc_tracks
+    from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name
     from pypdf.errors import PdfReadError
     courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
     accepted = data.setdefault('overseas_courses', {})
     failures = data.setdefault('course_failures', {})
+    books = {}
     for key, course in courses.items():
         url = course.get('track_source', '')
-        if not re.fullmatch(r'https://cdn\.australianturfclub\.com\.au/app/uploads/\d{4}/\d{2}/[^/]+\.pdf', url): continue
+        atc = re.fullmatch(r'https://cdn\.australianturfclub\.com\.au/app/uploads/\d{4}/\d{2}/[^/]+\.pdf', url)
+        chronicle = re.fullmatch(r'https://www\.jockeyclub\.com/factbook/Chronicle/\d{4}_Chronicle\.pdf', url)
+        if not atc and not chronicle: continue
+        previous = accepted.get(key, {})
+        # Yearly editions retain their dated facts; added venues and changed editions read the book.
+        if chronicle and previous.get('source') == url and previous.get('period') == course.get('track_period') and course_name(previous.get('name', '')) == course_name(course.get('directory_name') or course['en']):
+            continue
         try:
-            value = atc_tracks(fetch(url, binary=True), url, course['en'])
+            if atc: value = atc_tracks(fetch(url, binary=True), url, course['en'])
+            else:
+                if url not in books:
+                    books[url] = None
+                    books[url] = chronicle_directory(fetch(url, binary=True, timeout=180), url)
+                if books[url] is None: raise ValueError('Official course directory is unavailable; existing records retained')
+                profile = books[url].get(course_name(course.get('directory_name') or course['en']))
+                if not profile: raise ValueError('Course identity is missing from the official directory')
+                value = chronicle_tracks(profile)
             value['verified_at'] = date.today().isoformat()
             value['period'] = course['track_period']
             accepted[key] = value; failures.pop(key, None)

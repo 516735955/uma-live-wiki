@@ -1217,7 +1217,8 @@ def build():
             if kind == 'courses':
                 official_course = official.get('overseas_courses', {}).get(key, {})
                 if official_course and custom.get('track_source') == official_course.get('source'):
-                    item['sources'].append({'label': '运营方 · 赛道参数', 'url': official_course['source']})
+                    item['sources'].append({'label': '赛马会年鉴 · 赛道资料' if official_course.get('page_source') else '运营方 · 赛道参数',
+                                            'url': official_course.get('page_source') or official_course['source']})
                     if not custom.get('tracks'):
                         item['tracks'] = [{**track, 'period': official_course['period']}
                                           for track in official_course.get('tracks', [])]

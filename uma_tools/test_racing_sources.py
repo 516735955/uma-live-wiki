@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse
-from racing_pipeline.courses import atc_tracks
+from racing_pipeline.courses import atc_tracks, chronicle_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -27,6 +27,18 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_chronicle_track_units_and_synthetic_surface_keep_their_published_precision(self):
+        def read(data): return chronicle_tracks({'track_data': data, 'page_source': 'source#page=1'})['tracks']
+        golden = read('One-mile oval, Tapeta surface. Distance from last turn to finish 1,000 feet; Turf course: Nine-tenths of a mile.')
+        self.assertEqual(dict(golden[0]['facts'])['表面'], 'Tapeta合成表面')
+        self.assertEqual(dict(golden[1]['facts'])['周长'], '0.9英里')
+        louisiana = read('One-mile, sandy loam; Distance from last turn to finish, 1,010 feet; Turf course: 7 furlongs and 50 feet, distance from last turn to finish, 940 feet.')
+        self.assertEqual(dict(louisiana[0]['facts'])['终点直道'], '1,010英尺')
+        self.assertEqual(dict(louisiana[1]['facts'])['周长'], '7弗隆又50英尺')
+        parx = read('One mile dirt oval. Turf Course: 7/8 of a mile oval with 1 1/8 mile chute.')
+        self.assertEqual(dict(parx[1]['facts'])['周长'], '7/8英里')
+        with self.assertRaises(ValueError): read('Dimensions unavailable')
+
     def test_atc_booklet_keeps_two_racing_layouts_separate_from_training_and_other_venues(self):
         content = '''TRACK SPECIFICATIONS ROYAL RANDWICK COURSE PROPER Fully Grassed
         Circumference – 2224m Length of straight – 410m Width of straight at winning post – 28m
