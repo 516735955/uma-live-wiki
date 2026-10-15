@@ -60,11 +60,13 @@ def collect_stations(data):
     visits = data.setdefault('station_visits', {})
     guides = [(farm['id'], farm['guide_source']) for farm in read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
               if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', farm.get('guide_source', ''))]
+    programs = [(farm['id'], farm['visit_source']) for farm in read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
+                if farm.get('visit_source')]
     for key, source in [('yushun-stallion', 'https://www.yushun-company.com/field-trip/'),
                         ('arrow-stud', 'https://www.arrowstud.jp/about.html'),
                         ('versailles-resort', 'https://www.versailles-resort.com/visit2'),
                         ('northern-lake', 'https://uma-furusato.com/search_farm/105319.html'),
-                        ('east-stud', 'https://uma-furusato.com/search_farm/1360.html'), *guides]:
+                        ('east-stud', 'https://uma-furusato.com/search_farm/1360.html'), *guides, *programs]:
         try:
             html = fetch(source)
             visits[key] = station_visit(html, source)

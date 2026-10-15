@@ -244,6 +244,15 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(dict(visit['facts'])['公布时间'], '9:00—14:00')
         self.assertEqual(dict(visit['facts'])['预约'], '墓参无需预约')
 
+    def test_matha_experience_keeps_duration_and_lunch_separate(self):
+        html = '<h1>体験メニュー</h1><p>お世話体験　４０分程度　２，０００円　(※要予約)</p>'
+        html += '<p>馬の指定はできません。ビジター騎乗（経験者対象）４０分　５０００円　(※要予約）</p><p>１２時～１４時はお昼休み</p>'
+        url = 'https://www.matha-farm.com/%E4%BD%93%E9%A8%93%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC-1/'
+        facts = dict(station_visit(html, url)['facts'])
+        self.assertEqual(facts['照料体验'], '约40分钟，不能指定马匹')
+        self.assertEqual(facts['午休'], '12:00—14:00')
+        with self.assertRaises(ValueError): station_visit(html.replace('１２時～１４時', ''), url)
+
     def test_declared_utf8_keeps_japanese_names_when_a_legacy_footer_has_invalid_bytes(self):
         payload = '<meta charset="utf-8"><h1>タマモダイオー</h1>'.encode('utf-8') + b'<footer>\xa0</footer>'
         self.assertIn('タマモダイオー', decode_html(payload))

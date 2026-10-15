@@ -6,7 +6,7 @@ from datetime import date
 import shutil
 import subprocess
 from urllib.parse import urljoin
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, unquote
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text
 from racing_pipeline.sources import pedigree_name
@@ -94,6 +94,18 @@ def station_visit(html, url):
     """Read dated visitor schedules from the facilities' own visitor sections."""
     soup = BeautifulSoup(html, 'lxml')
     fields = {text(row.find('th')): text(row.find('td')) for row in soup.select('tr') if row.find('th') and row.find('td')}
+    if urlsplit(url).hostname == 'www.matha-farm.com' and unquote(urlsplit(url).path) == '/体験メニュー-1/':
+        body = unicodedata.normalize('NFKC', text(soup))
+        duration = re.search(r'お世話体験\s*(\d+)分程度', body)
+        lunch = re.search(r'(\d{1,2})時[~～〜—-](\d{1,2})時はお昼休み', body)
+        if not duration or not lunch or '体験メニュー' not in text(soup.find('h1')) or not all(
+                value in body for value in ['要予約', '馬の指定はできません', 'ビジター騎乗', '経験者対象']):
+            raise ValueError('Matha visitor experience duration or participation conditions changed')
+        return {'name': '牧场参观与体验', 'type': '预约参观／骑乘体验',
+                'paragraphs': ['参观日期通过牧场官网的预约入口安排。体验包括刷马、清理马房、牵行散步、喂食和牵马骑乘；照料项目及面向有经验者的骑乘需预约。'],
+                'facts': [['预约', '官网预约入口'], ['照料体验', '约'+duration[1]+'分钟，不能指定马匹'],
+                          ['午休', lunch[1]+':00—'+lunch[2]+':00'], ['核验日期', date.today().isoformat()]],
+                'source_label': '牧场官方体验项目', 'url': url}
     if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', url) and fields.get('見学期間') == '訪問・見学不可':
         return {'name': '见学安排', 'type': '未开放', 'paragraphs': ['牧场不对外开放见学。'],
                 'facts': [], 'source_label': '日本轻种马协会 · 见学资料', 'url': url}
