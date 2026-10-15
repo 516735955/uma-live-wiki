@@ -240,7 +240,7 @@ def build():
     def profile_key(name,profile):
         return profile_identity(name,profile)
     registered_profiles=defaultdict(set)
-    for raw in [*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values()]:
+    for raw in [*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values(),*corpus.get('netkeiba_entrants',{}).values()]:
         identity=profile_key(raw.get('name',''),raw.get('profile',{}))
         if identity:registered_profiles[identity].add(raw['id'])
     nar_registered={}
@@ -709,7 +709,7 @@ def build():
             if field in ['生年月日', '性別', '毛色', '産地'] and value:
                 if not item.setdefault('profile', {}).get(field): item['profile'][field] = value
         if raw.get('en') and not item.get('en'): item['en'] = raw['en']
-        item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url']]))
+        item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url'], *([raw['identity_source']] if raw.get('identity_source') else [])]))
         primary = corpus.get('jra_entrants', {}).get(registered, {}).get('profile', {})
         if any(primary.get(parent['role']) and pedigree_name(primary[parent['role']]) != pedigree_name(parent['name'])
                for parent in raw.get('parents', [])): continue
@@ -1244,6 +1244,8 @@ def build():
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
     catalog['card_aliases']={**entrant_aliases, **{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
+        **{'nar-'+lineage:registered_to_node.get(registered,'registered-'+registered) for lineage,registered in nar_registered.items()
+           if registered_to_node.get(registered,'registered-'+registered) in catalog['cards']},
         **{'registered-'+registered:hid for registered,hid in registered_to_node.items()
         if hid in catalog['cards'] and hid!='registered-'+registered}}
     for old_card, (race_id, number) in former_cards.items():
