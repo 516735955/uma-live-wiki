@@ -227,6 +227,18 @@ def result(html, url, expected):
     field = expected.get('field')
     if not field or started != int(field):
         raise ValueError('netkeiba full result does not match the career field size')
+    corrections = expected.get('placing_corrections', {})
+    correction_sources = {}
+    for row in entrants:
+        correction = corrections.get(row['registered_id'])
+        if not correction:
+            continue
+        if not correction.get('source') or not correction.get('place') or row['place'] not in [correction.get('reported_place'), correction['place']]:
+            raise ValueError('netkeiba placing correction no longer matches the source result')
+        if row['place'] != correction['place']:
+            row['reported_place'] = row['place']
+        row.update(place=correction['place'], place_source=correction['source'], result_note=correction.get('note', ''))
+        correction_sources[correction['source']] = {'label': '历史赛绩名次核对', 'url': correction['source']}
     target = next((row for row in entrants if row['registered_id']==expected['registered_id']),None)
     if not target or expected.get('place') and target['place']!=str(expected['place']):
         raise ValueError('netkeiba prototype finish does not match the established career')
@@ -257,4 +269,5 @@ def result(html, url, expected):
         'weather':weather[1] if weather else '', 'condition':{'稍':'稍重'}.get(condition[1],condition[1]) if condition else '',
         'start_time':start[1] if start else '', 'conditions':expected.get('conditions') or conditions,
         'field':started,'entrants':entrants,'earnings_currency':'JPY' if code else '', 'earnings_unit':10000 if code else 1,
-        'source_url':url,'source_type':'netkeiba','source_label':'netkeiba 完整赛果','source_language':'ja'}
+        'source_url':url,'source_type':'netkeiba','source_label':'netkeiba 完整赛果','source_language':'ja',
+        **({'additional_sources': list(correction_sources.values())} if correction_sources else {})}

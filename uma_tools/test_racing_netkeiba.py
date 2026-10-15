@@ -109,6 +109,19 @@ class NetkeibaSourceTests(unittest.TestCase):
         row=result(html,self.url,{**self.expected,'place':'2'})['entrants'][1]
         self.assertEqual((row['place'],row['reported_place'],row['result_note']),('2','2(降)','降位'))
 
+    def test_dated_placing_correction_preserves_raw_rank_and_full_field_checks(self):
+        correction = {'reported_place': '2', 'place': '失格', 'source': 'https://example.test/career', 'note': '第一位入线后失格。'}
+        expected = {**self.expected, 'place': '失格', 'placing_corrections': {'1980101425': correction}}
+        race = result(self.race_html(), self.url, expected)
+        row = race['entrants'][1]
+        self.assertEqual((row['place'], row['reported_place'], row['place_source']), ('失格', '2', correction['source']))
+        self.assertEqual(race['entrants'][0]['place'], '1')
+        self.assertEqual(race['additional_sources'][0]['url'], correction['source'])
+        for changes in [{'field': 3}, {'registered_id': '1980101426'}, {'placing_corrections': {}},
+                        {'placing_corrections': {'1980101425': {**correction, 'reported_place': '3'}}}]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                result(self.race_html(), self.url, {**expected, **changes})
+
     def test_preview_and_duplicate_entries_are_rejected(self):
         with self.assertRaises(ValueError):
             result(self.race_html()+'続きは無料会員',self.url,self.expected)

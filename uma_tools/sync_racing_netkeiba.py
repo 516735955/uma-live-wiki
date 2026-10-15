@@ -95,6 +95,7 @@ def browser_fetch(urls, refresh=False):
 def collect(args):
     originals = read_window(ROOT/'data/horses_details.js')
     corpus = read_json(DESTINATION,{})
+    placing_corrections = read_json(ROOT/'data/racing/overrides.json', {}).get('netkeiba_placing_corrections', {})
     pending, covered = source_plan(originals,corpus,
         read_json(ROOT/'data/racing/historical_sources.json',{}),
         read_json(ROOT/'data/racing/regional_sources.json',{}),
@@ -139,11 +140,15 @@ def collect(args):
                 if record.get('place') in ['取消','除外'] or not fields_race and (key,covered_day,str(record.get('place'))) in covered:
                     continue
                 established = item['calendar'].get(record['date'],{})
+                corrections = placing_corrections.get(record['source_url'], {})
+                correction = corrections.get(item['registered_id'], {})
                 if established.get('place') and str(established['place']) != str(record['place']):
-                    failures[record['source_url']] = 'Career finish conflicts with the established source'
-                    continue
+                    if not (correction.get('source') and correction.get('reported_place') == str(record['place']) and correction.get('place') == str(established['place'])):
+                        failures[record['source_url']] = 'Career finish conflicts with the established source'
+                        continue
                 expected = {**record,**established,'date':record['date'],
-                            'registered_id':item['registered_id'],'prototype_id':key}
+                            'registered_id':item['registered_id'],'prototype_id':key,
+                            'placing_corrections': corrections}
                 expected['field'] = established.get('field') or record.get('field')
                 if fields_race:
                     expected['field']=sum(row['place'] not in ['取消','除外'] for row in fields_race['entrants'])
@@ -163,6 +168,7 @@ def collect(args):
                 requests.setdefault(race['source_url'],[]).append({'date':race['date'],'field':race['field'],
                     'registered_id':row['registered_id'],'prototype_id':key,'place':row['place'],
                     'track':race['course'],'race_id':race['id'],'conditions':race.get('conditions',''),
+                    'placing_corrections': placing_corrections.get(race['source_url'], {}),
                     'distance':race.get('distance'),'surface':race.get('surface','')})
     if not args.cache_only and not browser_error:
         try:
@@ -184,7 +190,13 @@ def collect(args):
                         row['prototype_id'] = expected['prototype_id']
                 if verified['id'] != race['id']:
                     raise ValueError('Race identity differs between prototype records')
-            corpus.setdefault('netkeiba_races',{})[race['id']] = race
+            existing = corpus.setdefault('netkeiba_races', {}).get(race['id'], {})
+            prototypes = {row['registered_id']: row['prototype_id'] for row in existing.get('entrants', [])
+                          if row.get('registered_id') and row.get('prototype_id')}
+            for row in race['entrants']:
+                if row['registered_id'] in prototypes:
+                    row.setdefault('prototype_id', prototypes[row['registered_id']])
+            corpus['netkeiba_races'][race['id']] = race
             for records in corpus.get('netkeiba_records',{}).values():
                 for record in records:
                     if record['source_race_id'] == race['source_race_id']:
