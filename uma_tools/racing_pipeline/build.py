@@ -35,7 +35,7 @@ def build():
     historical_races={**historical.get('supplemental_races',{}),**historical.get('races',{}),**overrides.get('races',{})}
     for raw in overrides.get('races',{}).values():
         for row in raw['entrants']:
-            for field,default in {'margin':'','time':'','earnings':None,'sex_age':'','jockey':{},'horse':{},'sire':{},'dam':{}}.items():
+            for field,default in {'number':None,'margin':'','time':'','earnings':None,'sex_age':'','jockey':{},'horse':{},'sire':{},'dam':{}}.items():
                 row.setdefault(field,default)
             row['horse'].setdefault('url','');row['jockey'].setdefault('url','')
     official = read_json(DATA / 'racing/official_profiles.json', {})
@@ -398,6 +398,9 @@ def build():
                     row['place']=statuses[0]['place'];row['place_source']=statuses[0]['source_url']
             if hid:
                 nodes.setdefault(hid,{'id':hid,'ja':row['horse']['name'],'zh':row['zh'],'source_url':row['horse']['url'] or raw['source_url'],'profile':{}})
+                if row['horse'].get('born'):nodes[hid].setdefault('born',row['horse']['born'])
+                for field,value in row['horse'].get('profile',{}).items():
+                    if field in ['生年月日','性別','毛色','産地'] and value:nodes[hid].setdefault('profile',{}).setdefault(field,value)
                 if name_source:nodes[hid].update(zh=row['zh'],name_source=name_source)
                 if row.get('sire',{}).get('name') and row.get('dam',{}).get('name'):
                     nodes[hid].setdefault('parent_references',[row['sire']['name'],row['dam']['name']])
@@ -631,7 +634,7 @@ def build():
             'relations':relations,'breeding':[],'sources':[{'label':'JBIS 马匹资料','url':node['source_url']}]}
         if not p.get('生年月日') and node.get('born'):catalog['cards'][hid]['facts'].append(['出生年份',str(node['born'])+' 年'])
         def card_source(url):
-            publisher=next((label for host,label in [('jra.go.jp','JRA'),('keiba.go.jp','NAR'),('netkeiba.com','netkeiba'),('jbis.or.jp','JBIS'),('jbis.jp','JBIS'),('ahonoora.com','优骏足迹'),('canalturf.com','Canalturf'),('wikipedia.org','维基百科')] if host in url),'来源')
+            publisher=next((label for host,label in [('jra.go.jp','JRA'),('keiba.go.jp','NAR'),('netkeiba.com','netkeiba'),('jbis.or.jp','JBIS'),('jbis.jp','JBIS'),('ahonoora.com','优骏足迹'),('canalturf.com','Canalturf'),('racingpost.com','Racing Post'),('thoroughbreddailynews.com','TDN'),('wikipedia.org','维基百科')] if host in url),'来源')
             subject='马匹资料' if re.search(r'/horse/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
             return {'label':publisher+' '+subject,'url':url}
         catalog['cards'][hid]['sources']=[card_source(url) for url in node.get('source_urls',[node['source_url']]) if url]

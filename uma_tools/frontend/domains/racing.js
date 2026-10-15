@@ -125,7 +125,7 @@ export function createRacing(deps) {
   const racingNumber = value => value===null||value===undefined||value===''?'—':Number(value).toLocaleString('zh-CN',{maximumFractionDigits:3});
   function racingMoney(value,currency='JPY',unit=10000) {
     if(value===null||value===undefined||value==='')return '—';
-    const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',CAD:'加元'};
+    const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',CAD:'加元',FRF:'法国法郎'};
     const amount=Number(value)*(unit||1);
     return currency==='JPY' && amount>=10000?racingNumber(amount/10000)+' 万日元':racingNumber(amount)+' '+(labels[currency]||currency||'');
   }

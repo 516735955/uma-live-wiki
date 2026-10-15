@@ -1,5 +1,45 @@
 {
   "names": {
+    "Prix de la Maniguette": "马尼盖特赏",
+    "Prix Isonomy": "艾森诺美赏",
+    "Prix Greffulhe": "格雷菲耶赏",
+    "Prix Lupin": "吕潘赏",
+    "Camikaril": "卡米卡里尔",
+    "Alexandrino": "亚历山德里诺",
+    "Cordy": "科迪",
+    "Loi D'Homme": "人之法",
+    "Fairy House": "仙灵小屋",
+    "April Allegro": "四月快板",
+    "French Native": "法国原生",
+    "Atacama": "阿塔卡马",
+    "Caravage": "卡拉瓦乔",
+    "Gracioso": "格拉西奥索",
+    "Obviously Fun": "显然有趣",
+    "Al Waffi": "瓦菲",
+    "Festival Hall": "节庆大厅",
+    "Spadoun": "斯帕杜恩",
+    "Jaskini": "贾斯基尼",
+    "Sendawar": "森达瓦",
+    "Fils De Viane": "维亚纳之子",
+    "First Magnitude": "一等星",
+    "Max Tyson": "马克斯泰森",
+    "Turtle Island": "龟岛",
+    "Baladinine": "巴拉迪妮",
+    "Le Balafre": "勒巴拉弗尔",
+    "Acegno": "阿塞尼奥",
+    "Tel Quel": "本来面目",
+    "Ceiling": "天花板",
+    "Doyoun": "多运",
+    "April Lee": "四月丽",
+    "Bricassar": "布里卡萨",
+    "Chesneluth": "谢纳吕特",
+    "Saint Andrews I": "圣安德鲁一世",
+    "Bellissima Musica": "美妙音乐",
+    "Don't Sulk": "别生闷气",
+    "Obviously Eric": "显然埃里克",
+    "Sharka": "沙尔卡",
+    "Tolga": "托尔加",
+    "Sendana": "森达娜",
     "Holy Salt": "圣盐",
     "Snow Pine": "雪松",
     "Hermia": "赫米娅",
@@ -838,6 +878,18 @@
     "速": "快"
   },
   "person_names": {
+    "A.ファーブル": "费伯华",
+    "S.ビン・スルール": "苏莱",
+    "Frederic Spanu": "弗雷德里克·斯帕努",
+    "Alain Badel": "阿兰·巴德尔",
+    "X-L Le Stang": "X-L.勒斯唐",
+    "P Demercastel": "P.德梅卡斯泰尔",
+    "Robert Collet": "罗贝尔·科莱",
+    "Jean De Roualle": "让·德鲁阿勒",
+    "Mme N Rossio": "N.罗西奥女士",
+    "F Piedois": "F.皮耶杜瓦",
+    "Mme E Augonnet": "E.奥戈内女士",
+    "F.ヘッド": "弗雷迪·赫德",
     "A.アムラン": "贺铭年",
     "A. Foulon": "A.富隆",
     "A. Fabre": "费伯华",
@@ -7245,6 +7297,62 @@
     "フサイチエアデール": "https://zh.wikipedia.org/wiki/靈犬"
   },
   "races": {
+    "fr-19980918-maniguette": {
+      "id":"fr-19980918-maniguette","name":"Prix de la Maniguette","date":"1998-09-18","course":"仏・シャンティイ","grade":"","surface":"芝","distance":1600,"conditions":"两岁牡马、阉马","condition":"稍重","field":10,
+      "source_language":"en","source_type":"racingpost","source_label":"Racing Post 全场赛果","source_url":"https://www.racingpost.com/results/204/chantilly/1998-09-18/257476/","earnings_currency":"FRF","earnings_unit":1,
+      "additional_sources":[{"label":"JBIS 蒙居登记赛绩","url":"https://www.jbis.or.jp/horse/0000369845/record/"}],
+      "reported_earnings":{"currency":"GBP","basis":"source_conversion","places":{"1":8081,"2":3232,"3":2424,"4":1616}},
+      "entrants":[
+        {"place":"1","number":9,"horse":{"name":"Montjeu","url":"https://www.jbis.or.jp/horse/0000369845/"},"prototype_id":"montjeu_ire","jockey":{"name":"C.アスムッセン"},"trainer":"J.ハモンド","time":"1:42.80","sex_age":"M2","age_system":"modern","weight":120,"weight_unit":"lb"},
+        {"place":"2","number":8,"source_horse_id":"racingpost-503022","horse":{"name":"Camikaril","url":"https://www.racingpost.com/profile/horse/503022/camikaril/","born":1996},"jockey":{"name":"T.ジャルネ"},"trainer":"A.ファーブル","margin":"1½ 马身","sex_age":"2 岁","age_system":"modern","weight":119,"weight_unit":"lb"},
+        {"place":"3","number":1,"source_horse_id":"racingpost-479121","horse":{"name":"Alexandrino","url":"https://www.racingpost.com/profile/horse/479121/alexandrino/","born":1996,"profile":{"性別":"牡","毛色":"鹿毛","産地":"法国"}},"sire":{"name":"Turtle Island"},"dam":{"name":"Baladinine"},"jockey":{"name":"O.ペリエ"},"trainer":"F.ヘッド","margin":"1½ 马身","sex_age":"M2","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"4","number":5,"source_horse_id":"racingpost-503029","horse":{"name":"Cordy","url":"https://www.racingpost.com/profile/horse/503029/cordy/","born":1996,"profile":{"性別":"牡","毛色":"鹿毛","産地":"法国"}},"sire":{"name":"Le Balafre"},"dam":{"name":"Acegno"},"trainer":"X-L Le Stang","margin":"2½ 马身","sex_age":"M2","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"5","number":2,"source_horse_id":"racingpost-501631","horse":{"name":"Loi D'Homme","url":"https://www.racingpost.com/profile/horse/501631/loi-dhomme/","born":1996},"trainer":"P Demercastel","margin":"1 马身","sex_age":"2 岁","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"6","number":4,"source_horse_id":"racingpost-487238","horse":{"name":"Fairy House","url":"https://www.racingpost.com/profile/horse/487238/fairy-house/","born":1996,"profile":{"生年月日":"1996-04-23","毛色":"鹿毛","産地":"法国"}},"sire":{"name":"Tel Quel"},"dam":{"name":"Ceiling"},"trainer":"Robert Collet","margin":"鼻差","sex_age":"2 岁","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"7","number":6,"source_horse_id":"racingpost-503030","horse":{"name":"April Allegro","url":"https://www.racingpost.com/profile/horse/503030/april-allegro/","born":1996,"profile":{"生年月日":"1996-02-29","毛色":"黑鹿毛","産地":"法国"}},"sire":{"name":"Doyoun"},"dam":{"name":"April Lee"},"trainer":"Jean De Roualle","margin":"鼻差","sex_age":"2 岁","age_system":"modern","weight":119,"weight_unit":"lb"},
+        {"place":"8","number":3,"source_horse_id":"racingpost-487878","horse":{"name":"French Native","url":"https://www.racingpost.com/profile/horse/487878/french-native/","born":1996},"trainer":"Mme N Rossio","margin":"8 马身","sex_age":"2 岁","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"9","number":7,"source_horse_id":"racingpost-503033","horse":{"name":"Atacama","url":"https://www.racingpost.com/profile/horse/503033/atacama/","born":1996,"profile":{"毛色":"栗毛","産地":"法国"}},"sire":{"name":"Bricassar"},"dam":{"name":"Chesneluth"},"trainer":"F Piedois","margin":"½ 马身","sex_age":"2 岁","age_system":"modern","weight":119,"weight_unit":"lb"},
+        {"place":"10","number":10,"source_horse_id":"racingpost-503035","horse":{"name":"Caravage","url":"https://www.racingpost.com/profile/horse/503035/caravage/","born":1996,"profile":{"毛色":"栗毛","産地":"法国"}},"sire":{"name":"Saint Andrews I"},"dam":{"name":"Bellissima Musica"},"jockey":{"name":"Alain Badel"},"trainer":"Mme E Augonnet","margin":"1 马身","sex_age":"2 岁","age_system":"modern","weight":119,"weight_unit":"lb"}
+      ]
+    },
+    "fr-19981018-isonomy": {
+      "id":"fr-19981018-isonomy","name":"Prix Isonomy","series_name":"アイソノミー賞","date":"1998-10-18","course":"仏・ロンシャン","grade":"L","surface":"芝","distance":1800,"conditions":"两岁牡马、阉马","condition":"不良","field":3,
+      "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1998/tdn981019.pdf","source_page":8,"earnings_currency":"FRF","earnings_unit":1,
+      "reported_earnings":{"currency":"USD","basis":"source_conversion","places":{"1":25963,"2":8901,"3":6676}},
+      "entrants":[
+        {"place":"1","horse":{"name":"Montjeu","url":"https://www.jbis.or.jp/horse/0000369845/"},"prototype_id":"montjeu_ire","jockey":{"name":"C.アスムッセン"},"trainer":"J.ハモンド","time":"2:01.70","sex_age":"M2","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"2","source_horse_id":"tdn-spadoun-1996","horse":{"name":"Spadoun","born":1996,"profile":{"性別":"牡","産地":"法国"}},"sire":{"name":"Kaldoun"},"dam":{"name":"Tolga"},"margin":"¾ 马身","sex_age":"M2","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"3","source_horse_id":"tdn-jaskini-1996","horse":{"name":"Jaskini","born":1996,"profile":{"性別":"牡","産地":"英国"}},"sire":{"name":"Lion Cavern"},"dam":{"name":"Sharka"},"margin":"6 马身","sex_age":"M2","age_system":"modern","weight":123,"weight_unit":"lb"}
+      ]
+    },
+    "fr-19990425-greffulhe": {
+      "id":"fr-19990425-greffulhe","name":"Prix Greffulhe","series_name":"グレフュール賞","date":"1999-04-25","course":"仏・ロンシャン","grade":"GII","surface":"芝","distance":2100,"conditions":"三岁牡马、牝马","condition":"重","field":7,
+      "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990426.pdf","source_page":3,"earnings_currency":"FRF","earnings_unit":1,
+      "reported_earnings":{"currency":"USD","basis":"source_conversion","places":{"1":48540,"2":19416,"3":9708}},
+      "entrants":[
+        {"place":"1","horse":{"name":"Montjeu","url":"https://www.jbis.or.jp/horse/0000369845/"},"prototype_id":"montjeu_ire","jockey":{"name":"C.アスムッセン"},"trainer":"J.ハモンド","time":"2:20.10","sex_age":"M3","age_system":"modern","weight":128,"weight_unit":"lb","odds":1.4,"odds_format":"to_one"},
+        {"place":"2","source_horse_id":"tdn-sendawar-1996","horse":{"name":"Sendawar","born":1996,"profile":{"性別":"牡","産地":"爱尔兰"}},"sire":{"name":"Priolo"},"dam":{"name":"Sendana"},"margin":"1 马身","sex_age":"M3","age_system":"modern","weight":128,"weight_unit":"lb","odds":1.8,"odds_format":"to_one"},
+        {"place":"3","source_horse_id":"ahonoora-gracioso","horse":{"name":"Gracioso","url":"https://www.ahonoora.com/gracioso.html","born":1996,"profile":{"性別":"牡","産地":"美国"}},"sire":{"name":"Nureyev"},"dam":{"name":"Don't Sulk"},"jockey":{"name":"T.ジャルネ"},"trainer":"A.ファーブル","margin":"4 马身","sex_age":"M3","age_system":"modern","weight":128,"weight_unit":"lb","field_sources":{"jockey":"https://www.ahonoora.com/gracioso.html"}},
+        {"place":"4","source_horse_id":"tdn-fils-de-viane-1996","horse":{"name":"Fils De Viane","born":1996,"profile":{"産地":"法国"}},"margin":"½ 马身","sex_age":"3 岁","age_system":"modern"},
+        {"place":"5","source_horse_id":"tdn-first-magnitude-1996","horse":{"name":"First Magnitude","born":1996,"profile":{"産地":"爱尔兰"}},"sex_age":"3 岁","age_system":"modern"},
+        {"place":"6","source_horse_id":"tdn-spadoun-1996","horse":{"name":"Spadoun","born":1996,"profile":{"性別":"牡","産地":"法国"}},"sire":{"name":"Kaldoun"},"dam":{"name":"Tolga"},"sex_age":"M3","age_system":"modern"},
+        {"place":"7","source_horse_id":"tdn-max-tyson-1996","horse":{"name":"Max Tyson","born":1996,"profile":{"産地":"爱尔兰"}},"sex_age":"3 岁","age_system":"modern"}
+      ]
+    },
+    "fr-19990516-lupin": {
+      "id":"fr-19990516-lupin","name":"Prix Lupin","series_name":"リュパン賞","date":"1999-05-16","course":"仏・ロンシャン","grade":"GI","surface":"芝","distance":2100,"conditions":"三岁牡马、牝马","condition":"良","field":4,
+      "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990517.pdf","source_page":2,"earnings_currency":"FRF","earnings_unit":1,
+      "additional_sources":[{"label":"Racing Post 负重、骑手及马号","url":"https://www.racingpost.com/results/211/longchamp/1999-05-16/267672/"}],
+      "field_conflicts":[{"field":"field","reported_value":5,"reported_source":"https://www.racingpost.com/results/211/longchamp/1999-05-16/267672/","accepted_value":4,"accepted_source":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990517.pdf"}],
+      "reported_earnings":{"currency":"USD","basis":"source_conversion","places":{"1":80890,"2":32360,"3":16180}},
+      "entrants":[
+        {"place":"1","number":1,"frame":3,"source_horse_id":"ahonoora-gracioso","horse":{"name":"Gracioso","url":"https://www.ahonoora.com/gracioso.html","born":1996,"profile":{"性別":"牡","産地":"美国"}},"sire":{"name":"Nureyev"},"dam":{"name":"Don't Sulk"},"jockey":{"name":"O.ペリエ"},"trainer":"A.ファーブル","time":"2:10.90","sex_age":"M3","age_system":"modern","weight":128,"weight_unit":"lb"},
+        {"place":"2","number":4,"frame":4,"horse":{"name":"Montjeu","url":"https://www.jbis.or.jp/horse/0000369845/"},"prototype_id":"montjeu_ire","jockey":{"name":"C.アスムッセン"},"trainer":"J.ハモンド","margin":"1 马身","sex_age":"M3","age_system":"modern","weight":128,"weight_unit":"lb"},
+        {"place":"3","number":5,"frame":2,"source_horse_id":"tdn-obviously-fun-1996","horse":{"name":"Obviously Fun","born":1996,"profile":{"性別":"牡","産地":"爱尔兰"}},"sire":{"name":"Highest Honor"},"dam":{"name":"Obviously Eric"},"jockey":{"name":"Frederic Spanu"},"trainer":"J.ハモンド","margin":"6 马身","sex_age":"M3","age_system":"modern","weight":128,"weight_unit":"lb"},
+        {"place":"4","number":2,"frame":5,"source_horse_id":"tdn-al-waffi-1996","horse":{"name":"Al Waffi","born":1996,"profile":{"産地":"英国"}},"sire":{"name":"Fairy King"},"jockey":{"name":"M.キネーン"},"trainer":"S.ビン・スルール","margin":"2½ 马身","sex_age":"3 岁","age_system":"modern","weight":128,"weight_unit":"lb"},
+        {"place":"取消","source_horse_id":"tdn-festival-hall-1996","horse":{"name":"Festival Hall","born":1996,"profile":{"産地":"爱尔兰"}}}
+      ]
+    },
     "fr-20120922-colombes": {
       "id":"fr-20120922-colombes", "name":"Prix de Colombes", "date":"2012-09-22", "number":2,
       "course":"仏・ロンシャン", "grade":"", "surface":"芝", "distance":1600, "conditions":"两岁未出走牝马", "condition":"稍重", "start_time":"13:00", "field":10,
