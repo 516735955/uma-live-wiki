@@ -1,6 +1,6 @@
 """Exercise source structure changes and identity preservation in race ingestion."""
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse
+from racing_pipeline.courses import atc_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -26,6 +27,24 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_atc_booklet_keeps_two_racing_layouts_separate_from_training_and_other_venues(self):
+        content = '''TRACK SPECIFICATIONS ROYAL RANDWICK COURSE PROPER Fully Grassed
+        Circumference – 2224m Length of straight – 410m Width of straight at winning post – 28m
+        KENSINGTON TRACK Fully Grassed Circumference – 2100m Length of straight – 401m
+        Width of straight at winning post – 18m TRAINING TRACKS Grass – 1501m
+        ROSEHILL GARDENS COURSE PROPER Fully Grassed Circumference – 2048m
+        Length of straight – 408m Width of straight at winning post – 27m TRAINING TRACKS Sand – 1712m'''
+        with patch('pypdf.PdfReader') as reader:
+            page = Mock()
+            reader.return_value.pages = [page]
+            page.extract_text.return_value = content
+            tracks = atc_tracks(b'%PDF-', 'source', 'Royal Randwick')['tracks']
+            self.assertEqual([track['name'] for track in tracks], ['主赛道', '肯辛顿赛道'])
+            self.assertEqual([dict(track['facts'])['周长'] for track in tracks], ['2224米', '2100米'])
+            with self.assertRaises(ValueError): atc_tracks(b'%PDF-', 'source', 'Other Venue')
+            page.extract_text.return_value = content.replace('Width of straight at winning post – 18m', '')
+            with self.assertRaises(ValueError): atc_tracks(b'%PDF-', 'source', 'Royal Randwick')
+
     def test_fictional_display_name_joins_the_registered_real_horse_by_its_own_profile(self):
         originals = {'role': {'ja': 'フジマサマーチ', 'jbis': 'https://www.jbis.or.jp/horse/0000180808/', 'cids': ['role']}}
         raw = {'id': '0000180808', 'name': 'マーチトウシヨウ',

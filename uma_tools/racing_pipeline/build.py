@@ -1214,6 +1214,13 @@ def build():
             sources=[*item.get('sources',[]),*custom.get('sources',[])]
             item.update(custom)
             item['sources']=sources
+            if kind == 'courses':
+                official_course = official.get('overseas_courses', {}).get(key, {})
+                if official_course and custom.get('track_source') == official_course.get('source'):
+                    item['sources'].append({'label': '运营方 · 赛道参数', 'url': official_course['source']})
+                    if not custom.get('tracks'):
+                        item['tracks'] = [{**track, 'period': official_course['period']}
+                                          for track in official_course.get('tracks', [])]
             if kind == 'farms':
                 for relation in custom.get('horse_history', []):
                     horse_id = relation['prototype_id']

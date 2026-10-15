@@ -328,6 +328,25 @@ def collect_nar_people(data):
                 print('NAR person sources',index,'/',len(tasks),'profiles',len(data['nar_people']),flush=True)
     print('NAR person profiles',len(data['nar_people']),flush=True)
 
+def collect_overseas_courses(data):
+    from datetime import date
+    from racing_pipeline.courses import atc_tracks
+    from pypdf.errors import PdfReadError
+    courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
+    accepted = data.setdefault('overseas_courses', {})
+    failures = data.setdefault('course_failures', {})
+    for key, course in courses.items():
+        url = course.get('track_source', '')
+        if not re.fullmatch(r'https://cdn\.australianturfclub\.com\.au/app/uploads/\d{4}/\d{2}/[^/]+\.pdf', url): continue
+        try:
+            value = atc_tracks(fetch(url, binary=True), url, course['en'])
+            value['verified_at'] = date.today().isoformat()
+            value['period'] = course['track_period']
+            accepted[key] = value; failures.pop(key, None)
+        except (OSError, ValueError, PdfReadError) as error: failures[key] = str(error)[:150]
+    print('official overseas course profiles', len(accepted), flush=True)
+
+
 def collect_retrospective_careers(data):
     from racing_pipeline.jra import retrospective_horse
     from racing_pipeline.sources import pedigree_name, profile_identity
@@ -403,10 +422,13 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
     if retrospective_only:
         collect_retrospective_careers(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
+    if courses_only:
+        collect_overseas_courses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if hall_people_only:
         collect_jra_hall_people(data)
@@ -583,6 +605,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             key,item=future.result()
             if item: data['people'][key]=item
     collect_retrospective_careers(data)
+    collect_overseas_courses(data)
     collect_replays(data)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print('official hall',len(data['hall']),'courses',len(data['courses']),'people',len(data['people']),'awarded prototypes',len(data['awards']))
@@ -598,5 +621,6 @@ if __name__=='__main__':
     parser.add_argument('--retired-horses-only',action='store_true')
     parser.add_argument('--hall-people-only',action='store_true')
     parser.add_argument('--retrospective-only',action='store_true')
+    parser.add_argument('--courses-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only)

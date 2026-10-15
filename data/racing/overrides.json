@@ -5140,6 +5140,72 @@
     }
   ],
   "courses": {
+    "course-テラパ": {
+      "zh": "蒂拉帕赛马场", "ja": "テラパ", "en": "Te Rapa", "aliases": ["蒂拉帕", "蒂拉帕马场"],
+      "country": "新西兰", "region": "汉密尔顿", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://waikatoracing.co.nz/",
+      "description": "怀卡托地区的草地赛场，位于汉密尔顿蒂拉帕，1924年开始承接当地赛马活动。",
+      "facts": [["所在地", "新西兰 · 汉密尔顿"], ["地址", "肯·布朗大道"], ["启用", "1924年"], ["运营方", "怀卡托纯血马赛马协会"]],
+      "paragraphs": [
+        {"title": "从克劳德兰兹到蒂拉帕", "text": "当地赛马组织曾使用怀卡托草地俱乐部、南奥克兰赛马俱乐部与汉密尔顿赛马俱乐部等名称，并在不同场地举办比赛。1924年，赛事由克劳德兰兹迁至蒂拉帕。乔治·维尔科参与赛道布局与场地开发，并在经济困难时期支持保留赛场。"},
+        {"title": "比赛与草地维护", "text": "蒂拉帕承接怀卡托地区的纯血马赛事，运营方每年进行草地翻修，以维持比赛所需的表面条件。碎骨机的生涯赛历中包含多次在此出赛的记录。"}
+      ],
+      "sources": [{"label": "运营方 · 场地沿革", "url": "https://waikatoracing.co.nz/about"}, {"label": "运营方 · 草地维护", "url": "https://waikatoracing.co.nz/news/team-behind-te-rapas-world-class-racing-surface"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
+    },
+    "course-ランドウィック": {
+      "zh": "兰域赛马场", "ja": "ランドウィック", "en": "Royal Randwick", "aliases": ["Royal Randwick Racecourse", "Randwick", "兰域", "皇家兰域"],
+      "country": "澳大利亚", "region": "新南威尔士州悉尼", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.australianturfclub.com.au/racecourses/royal-randwick/",
+      "track_source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf",
+      "track_period": "澳大利亚赛马会 · 2022年版赛道资料",
+      "description": "悉尼东部的主要草地赛场，由澳大利亚赛马会运营，场内另设肯辛顿赛道。",
+      "facts": [["所在地", "澳大利亚 · 悉尼兰域"], ["运营方", "澳大利亚赛马会"], ["场地", "草地"]],
+      "paragraphs": [
+        {"title": "悉尼的主要赛场", "text": "兰域举办悉尼秋季锦标赛期与珠穆朗玛峰锦标等重要比赛，设有观众看台、赛前亮相区域及日常训练设施。碎骨机远征澳大利亚时曾在这里赢得澳洲德比。"},
+        {"title": "主赛道与肯辛顿", "text": "主赛道与内侧的肯辛顿赛道分别举办比赛，周长与终点直道长度不同。运营方同时列出草地、合成及沙质训练跑道；比赛布局与训练设施分开记录。"}
+      ],
+      "sources": [{"label": "运营方 · 兰域赛马场", "url": "https://www.australianturfclub.com.au/racecourses/royal-randwick/"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
+    },
+    "course-ローズヒルガーデンズ": {
+      "zh": "玫瑰岗赛马场", "ja": "ローズヒルガーデンズ", "en": "Rosehill Gardens", "aliases": ["Rosehill", "Rosehill Gardens Racecourse", "玫瑰岗", "玫瑰崗"],
+      "country": "澳大利亚", "region": "新南威尔士州悉尼", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.australianturfclub.com.au/racecourses/rosehill-gardens/",
+      "track_source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf",
+      "track_period": "澳大利亚赛马会 · 2022年版赛道资料",
+      "description": "悉尼西部的草地赛场，以金拖鞋锦标及春季赛期闻名。",
+      "facts": [["所在地", "澳大利亚 · 悉尼玫瑰岗"], ["运营方", "澳大利亚赛马会"], ["场地", "草地"]],
+      "paragraphs": [
+        {"title": "春秋两季的赛马活动", "text": "玫瑰岗是澳大利亚赛马会运营的主要赛场之一，秋季举办金拖鞋锦标赛期，春季举办金鹰锦标等赛事。碎骨机在1986年远征期间曾在此赢得唐克雷德锦标。"},
+        {"title": "比赛与训练场地", "text": "草地主赛道的终点直道长408米，终点处宽27米。场内还设有内侧草地、合成及沙质训练跑道，供驻场马匹日常训练使用。"}
+      ],
+      "sources": [{"label": "运营方 · 玫瑰岗赛马场", "url": "https://www.australianturfclub.com.au/racecourses/rosehill-gardens/"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
+    },
+    "course-コーフィールド": {
+      "zh": "考菲尔德赛马场", "ja": "コーフィールド", "en": "Caulfield", "aliases": ["Caulfield Racecourse", "考菲尔德", "考菲爾德"],
+      "country": "澳大利亚", "region": "维多利亚州墨尔本", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://mrc.racing.com/plan-your-visit/caulfield-racecourse",
+      "description": "墨尔本东南部的赛马场，墨尔本赛马俱乐部在此举办考菲尔德杯等重要比赛。",
+      "facts": [["所在地", "澳大利亚 · 墨尔本考菲尔德"], ["运营方", "墨尔本赛马俱乐部"], ["场地", "草地"]],
+      "paragraphs": [
+        {"title": "考菲尔德杯的赛场", "text": "赛马场位于墨尔本市中心东南约8公里处，常被称为“The Heath”。场地布局包含多段直道与弯道，考菲尔德杯使用独立的2400米起跑段。碎骨机曾在此赢得安德伍德锦标与考菲尔德锦标。"},
+        {"title": "改建与赛期", "text": "场内后来增设考菲尔德希思赛道。运营方公布，2026年10月17日考菲尔德杯日后，主赛道与希思赛道进入表层翻修期，计划于2027年1月30日恢复主赛道比赛。"}
+      ],
+      "tracks": [{"name": "主赛道", "period": "2020年官方赛马日手册", "facts": [["周长", "2080米"], ["终点直道", "367米"], ["宽度", "30米"]], "source": "https://publishingservices.racingaustralia.horse/ftp/MRC_Caulfield_19092020_PROOF.pdf"}],
+      "sources": [{"label": "墨尔本赛马俱乐部 · 场地介绍与赛道图（2020）", "url": "https://publishingservices.racingaustralia.horse/ftp/MRC_Caulfield_19092020_PROOF.pdf"}, {"label": "运营方 · 2026—2027年翻修安排", "url": "https://mrc.racing.com/reserveaccess"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
+    },
+    "course-フレミントン": {
+      "zh": "费明顿赛马场", "ja": "フレミントン", "en": "Flemington", "aliases": ["Flemington Racecourse", "费明顿", "弗莱明顿", "費明頓"],
+      "country": "澳大利亚", "region": "维多利亚州墨尔本", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.vrc.com.au/",
+      "description": "墨尔本杯的举办地，1840年举行首届赛期，具有1200米直线草地跑道。",
+      "facts": [["所在地", "澳大利亚 · 墨尔本"], ["首届比赛", "1840年3月3日"], ["运营方", "维多利亚赛马会"], ["国家遗产名录", "2006年11月7日列入"]],
+      "paragraphs": [
+        {"title": "墨尔本杯与场地沿革", "text": "1840年首次在此举办比赛，1861年首届墨尔本杯开赛。维多利亚赛马会于1864年成立并接管场地。赛马场沿马里比农河展开，2006年列入澳大利亚国家遗产名录。"},
+        {"title": "直线赛道与改建", "text": "场内以1200米的直线草地跑道闻名，同时具备较长距离的环形赛程。2007年进行整体赛道重建，并更新终点与马房区域。碎骨机于1987年在这里赢得澳大利亚杯。"}
+      ],
+      "tracks": [{"name": "草地环道与直线段", "period": "澳大利亚国家遗产档案 · 2026年4月更新", "facts": [["环道周长", "2312米"], ["直线赛道", "1200米（六弗隆）"]], "source": "https://www.dcceew.gov.au/parks-heritage/heritage/places/national/flemington"}],
+      "sources": [{"label": "维多利亚赛马会 · 场地与俱乐部沿革", "url": "https://www.vrc.com.au/about-vrc/the-history-of-the-vrc/"}, {"label": "澳大利亚政府 · 国家遗产档案", "url": "https://www.dcceew.gov.au/parks-heritage/heritage/places/national/flemington"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
+    },
     "course-エラズリー": {
       "zh": "艾沙妮赛马场", "ja": "エラズリー", "en": "Ellerslie Racecourse",
       "aliases": ["Ellerslie", "エラースリー", "埃勒斯利", "艾勒斯利"],

@@ -61943,5 +61943,88 @@
       "source": "https://prc.jp/jraracingviewer/contents/yushun/088.html"
     }
   },
-  "retrospective_failures": {}
+  "retrospective_failures": {},
+  "overseas_courses": {
+    "course-ランドウィック": {
+      "source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf",
+      "tracks": [
+        {
+          "name": "主赛道",
+          "facts": [
+            [
+              "表面",
+              "草地"
+            ],
+            [
+              "周长",
+              "2224米"
+            ],
+            [
+              "终点直道",
+              "410米"
+            ],
+            [
+              "终点处宽度",
+              "28米"
+            ]
+          ],
+          "source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf"
+        },
+        {
+          "name": "肯辛顿赛道",
+          "facts": [
+            [
+              "表面",
+              "草地"
+            ],
+            [
+              "周长",
+              "2100米"
+            ],
+            [
+              "终点直道",
+              "401米"
+            ],
+            [
+              "终点处宽度",
+              "18米"
+            ]
+          ],
+          "source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "澳大利亚赛马会 · 2022年版赛道资料"
+    },
+    "course-ローズヒルガーデンズ": {
+      "source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf",
+      "tracks": [
+        {
+          "name": "主赛道",
+          "facts": [
+            [
+              "表面",
+              "草地"
+            ],
+            [
+              "周长",
+              "2048米"
+            ],
+            [
+              "终点直道",
+              "408米"
+            ],
+            [
+              "终点处宽度",
+              "27米"
+            ]
+          ],
+          "source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "澳大利亚赛马会 · 2022年版赛道资料"
+    }
+  },
+  "course_failures": {}
 }
