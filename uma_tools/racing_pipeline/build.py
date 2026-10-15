@@ -393,7 +393,7 @@ def build():
         original_name = raw['name'] if raw.get('source_language')!='en' else first.get('name') or raw['name']
         if re.fullmatch(r'(?:サラ系)?\d+歳(?:以上)?',unicodedata.normalize('NFKC',original_name)) and raw.get('conditions'):
             original_name=raw['conditions']
-        series_name = race_name(raw.get('series_name') or original_name,course_name)
+        series_name = race_name(raw.get('series_name') or original_name,course_name,raw['date'])
         race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':grade(raw.get('grade')),'en':raw['name'] if raw.get('source_language')=='en' else '', 'course_id':course_id,
                 'course_name':course['zh'],'related_horses':{},'sources':[{'label':'JBIS 正式赛果','url':raw['source_url']}],
                 'facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (str(raw['distance'])+' 米' if raw.get('distance') else '')],

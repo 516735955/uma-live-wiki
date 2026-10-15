@@ -306,6 +306,14 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race_name('キングジョージⅥ世＆クイーンエリザベス ダイヤモンドステークス'),
                          race_name('キングジョージVI世&クイーンエリザベスステークス'))
 
+    def test_hopeful_inherits_hanshin_race_without_absorbing_old_nakayama_open(self):
+        old_open=race_name('ホープフルステークス','中山','2011-12-25')
+        modern=race_name('ホープフルステークス','中山','2020-12-26')
+        self.assertNotEqual(old_open,modern)
+        self.assertEqual(race_name('ラジオNIKKEI杯2歳ステークス','阪神','2012-12-22'),modern)
+        self.assertEqual(race_name('ラジオたんぱ杯3歳ステークス','阪神','2000-12-23'),modern)
+        self.assertEqual(race_name('府中3歳ステークス'),race_name('東京スポーツ杯2歳ステークス'))
+
     def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
         header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']
         first=['1','4','9','ミスターシービー','牡','4','吉永正人','3:08.1','','松山康久','1']
