@@ -97,6 +97,27 @@ def station_visit(html, url):
     if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', url) and fields.get('見学期間') == '訪問・見学不可':
         return {'name': '见学安排', 'type': '未开放', 'paragraphs': ['牧场不对外开放见学。'],
                 'facts': [], 'source_label': '日本轻种马协会 · 见学资料', 'url': url}
+    if url == 'https://uma-furusato.com/search_farm/1372.html':
+        hours = unicodedata.normalize('NFKC', fields.get('見学時間', ''))
+        period = unicodedata.normalize('NFKC', fields.get('見学期間', ''))
+        seasons = re.findall(r'(\d{1,2}/\d{1,2})[~～〜—-](\d{1,2}/\d{1,2})\s+(\d{1,2}:\d{2})[~～〜—-](\d{1,2}:\d{2})', hours)
+        closed = re.search(r'休園日\s*(\d{1,2}/\d{1,2})[~～〜—-](\d{1,2}/\d{1,2})', hours)
+        if len(seasons) != 2 or not closed or '観光牧場' not in period:
+            raise ValueError('Northern Horse Park seasonal visitor schedule changed')
+        def month_day(value):
+            month, day = map(int, value.split('/'))
+            return f'{month}月{day}日'
+        facts = [[month_day(start)+'—'+month_day(end), begin+'—'+finish] for start, end, begin, finish in seasons]
+        facts.append(['固定休园期', month_day(closed[1])+'—'+month_day(closed[2])])
+        sale = re.search(r'(\d{1,2})月(\d{1,2})日\([^)]*\)と(\d{1,2})日\([^)]*\)は「[^」]*ミックスセール(\d{4})」[^。]*休園', period)
+        if sale:
+            begin = date(int(sale[4]), int(sale[1]), int(sale[2]))
+            end = date(int(sale[4]), int(sale[1]), int(sale[3]))
+            if end >= date.today(): facts.append(['拍卖临时休园', begin.isoformat()+'—'+end.isoformat()])
+        facts.append(['核验日期', date.today().isoformat()])
+        return {'name': '园区见学与马术体验', 'type': '观光牧场',
+                'paragraphs': ['参观园内的退役马与马主题展示，体验骑乘、马车和小型马表演。拍卖及马拉松活动期间休园。'],
+                'facts': facts, 'source_label': '日本轻种马协会 · 园区见学资料', 'url': url}
     if url == 'https://www.versailles-resort.com/visit2':
         body = text(soup)
         hours = re.search(r'(\d{1,2}:\d{2})[〜～—-](\d{1,2}:\d{2})', body)
@@ -171,8 +192,10 @@ def farm_residents(html, url):
     horses = []
     for section in sections:
         for anchor in section.select('a[href]'):
-            found = re.fullmatch(r'https://uma-furusato.com/search_horse/(\d{10})\.html', urljoin(url, anchor['href']))
-            if found: horses.append({'name': text(anchor), 'jbis_id': found[1]})
+            source = urljoin(url, anchor['href'])
+            found = re.fullmatch(r'https://uma-furusato.com/search_horse/(\d{10}|entry-\d+)\.html', source)
+            if found:
+                horses.append({'name': text(anchor), 'jbis_id': found[1] if found[1].isdigit() else '', 'source': source})
     return {'source': url, 'label': 'JBBA 在籍资料', 'horses': horses}
 
 

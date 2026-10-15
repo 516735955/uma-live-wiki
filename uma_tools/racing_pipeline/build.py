@@ -82,7 +82,7 @@ def lineage_profile_key(node, parents, nodes):
     return english, year, *names
 
 
-def connect_retired_facilities(catalog, profiles, originals, reference):
+def connect_retired_facilities(catalog, profiles, originals, reference, memorial_sites=None):
     """Connect accepted locations and memorials by their registered facility URLs."""
     def relation_labels(previous, relation):
         labels = ['在籍记录' if value == '官网在籍名录' else value for value in previous
@@ -98,6 +98,19 @@ def connect_retired_facilities(catalog, profiles, originals, reference):
         horse = catalog['horses'].get(key)
         if not horse or profile.get('jbis_id') != horse_identity(originals[key].get('jbis', '')): continue
         for location in profile.get('facilities', []):
+            memorial = (memorial_sites or {}).get(location['source'])
+            if memorial and location['type'] == 'memorial':
+                facts = horse.setdefault('facts', [])
+                existing = next((row for row in facts if row[0] == '纪念地点'), None)
+                if existing:
+                    existing[1] = '／'.join(dict.fromkeys([*existing[1].split('／'), memorial]))
+                else:
+                    position = next((index + 1 for index, row in enumerate(facts) if row[0] == '去世'), len(facts))
+                    facts.insert(position, ['纪念地点', memorial])
+                sources = horse.setdefault('sources', [])
+                if not any(row['url'] == location['source'] for row in sources):
+                    sources.append({'label': '纪念地点 · '+memorial, 'url': location['source']})
+                continue
             matches = by_source.get(location['source'], set())
             if len(matches) != 1 or location['type'] not in ['resident', 'memorial']: continue
             farm_id = next(iter(matches)); farm = catalog['farms'][farm_id]
@@ -947,7 +960,8 @@ def build():
     for custom in overrides.get('additional_farms',[]):
         item={**custom,'related_horses':{}}
         if official.get('station_visits', {}).get(custom['id']):
-            item['visits'] = [official['station_visits'][custom['id']]]
+            visit = official['station_visits'][custom['id']]
+            item['visits'] = [visit, *(row for row in custom.get('visits', []) if row['name'] != visit['name'])]
         for key in custom.get('related_prototypes',[]):
             if key in originals: attach(item,key,'官方历史与纪念资料')
         for relation in custom.get('horse_history', []):
@@ -1284,7 +1298,8 @@ def build():
             if item.get('records'):
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
-    connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference)
+    connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference,
+                              overrides.get('source_identities', {}).get('memorial_sites', {}))
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
     catalog['card_aliases']={**entrant_aliases, **{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
         **{'nar-'+lineage:registered_to_node.get(registered,'registered-'+registered) for lineage,registered in nar_registered.items()

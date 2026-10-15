@@ -32911,6 +32911,37 @@
       "facts": [],
       "source_label": "日本轻种马协会 · 见学资料",
       "url": "https://uma-furusato.com/search_farm/1313.html"
+    },
+    "northern-horse-park": {
+      "name": "园区见学与马术体验",
+      "type": "观光牧场",
+      "paragraphs": [
+        "参观园内的退役马与马主题展示，体验骑乘、马车和小型马表演。拍卖及马拉松活动期间休园。"
+      ],
+      "facts": [
+        [
+          "4月15日—11月5日",
+          "9:00—17:00"
+        ],
+        [
+          "11月6日—4月9日",
+          "10:00—16:00"
+        ],
+        [
+          "固定休园期",
+          "4月10日—4月14日"
+        ],
+        [
+          "拍卖临时休园",
+          "2026-10-19—2026-10-20"
+        ],
+        [
+          "核验日期",
+          "2026-10-16"
+        ]
+      ],
+      "source_label": "日本轻种马协会 · 园区见学资料",
+      "url": "https://uma-furusato.com/search_farm/1372.html"
     }
   },
   "retirement_rosters": {
@@ -33186,6 +33217,107 @@
         {
           "name": "ファインモーション(IRE)",
           "jbis_id": "0000704208"
+        }
+      ]
+    },
+    "northern-horse-park": {
+      "source": "https://uma-furusato.com/search_farm/1372.html",
+      "label": "JBBA 在籍资料",
+      "horses": [
+        {
+          "name": "Golden Sixty(AUS)",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-65853.html"
+        },
+        {
+          "name": "アマンテビアンコ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-68416.html"
+        },
+        {
+          "name": "ウインドインハーヘア(IRE)",
+          "jbis_id": "0000430846",
+          "source": "https://uma-furusato.com/search_horse/0000430846.html"
+        },
+        {
+          "name": "オーソリティ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-64770.html"
+        },
+        {
+          "name": "キンシャサノキセキ(AUS)",
+          "jbis_id": "0000901749",
+          "source": "https://uma-furusato.com/search_horse/0000901749.html"
+        },
+        {
+          "name": "グレンツェント",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-61408.html"
+        },
+        {
+          "name": "サクセッション",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-64527.html"
+        },
+        {
+          "name": "シュヴァルグラン",
+          "jbis_id": "0001152403",
+          "source": "https://uma-furusato.com/search_horse/0001152403.html"
+        },
+        {
+          "name": "セダブリランテス",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-59999.html"
+        },
+        {
+          "name": "ハヤヤッコ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-66483.html"
+        },
+        {
+          "name": "ヒンドゥタイムズ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-63893.html"
+        },
+        {
+          "name": "ブラストワンピース",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-59603.html"
+        },
+        {
+          "name": "メドウラーク",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-58859.html"
+        },
+        {
+          "name": "ユーキャンスマイル",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-64264.html"
+        },
+        {
+          "name": "ラーゴム",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-62308.html"
+        },
+        {
+          "name": "レインボーライン",
+          "jbis_id": "0001169928",
+          "source": "https://uma-furusato.com/search_horse/0001169928.html"
+        },
+        {
+          "name": "ロイカバード",
+          "jbis_id": "0001168891",
+          "source": "https://uma-furusato.com/search_horse/0001168891.html"
+        },
+        {
+          "name": "ワンダフルタウン",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-65204.html"
+        },
+        {
+          "name": "ヴェラアズール",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-63046.html"
         }
       ]
     }
@@ -35441,6 +35573,25 @@
       "reported_death": "H12--",
       "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000161740.html"
+    },
+    "blastonepiece": {
+      "name": "ブラストワンピース",
+      "jbis_id": "0001208511",
+      "profile": {
+        "生年月日": "2015年04月02日",
+        "父": "ハービンジャー(GB)",
+        "母": "ツルマルワンピース"
+      },
+      "death": "",
+      "reported_death": "",
+      "facilities": [
+        {
+          "name": "ノーザンホースパーク",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1372.html"
+        }
+      ],
+      "source": "https://uma-furusato.com/search_horse/entry-59603.html"
     }
   },
   "retired_horse_failures": {
@@ -35459,7 +35610,6 @@
     "https://uma-furusato.com/search_horse/0001040154.html": "curl: (22) The requested URL returned error: 404",
     "https://uma-furusato.com/search_horse/0001140030.html": "curl: (22) The requested URL returned error: 404",
     "https://uma-furusato.com/search_horse/0001190850.html": "curl: (22) The requested URL returned error: 404",
-    "https://uma-furusato.com/search_horse/0001208511.html": "curl: (22) The requested URL returned error: 404",
     "https://uma-furusato.com/search_horse/0001221953.html": "curl: (22) The requested URL returned error: 404",
     "https://uma-furusato.com/search_horse/0001216129.html": "curl: (22) The requested URL returned error: 404",
     "https://uma-furusato.com/search_horse/0001220947.html": "curl: (22) The requested URL returned error: 404",

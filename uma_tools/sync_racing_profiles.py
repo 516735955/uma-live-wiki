@@ -106,11 +106,17 @@ def collect_stations(data):
 
 def collect_retired_horses(data):
     from racing_pipeline.facilities import retired_horse
-    from racing_pipeline.sources import horse_identity, profile_identity
+    from racing_pipeline.sources import horse_identity, profile_identity, pedigree_name
     horses = read_window(ROOT/'data/horses_details.js')
     corpus = read_json(ROOT/'data/racing/source_records.json', {})
     accepted = data.setdefault('retired_horses', {})
     failures = data.setdefault('retired_horse_failures', {})
+    roster_urls = {}
+    for roster in data.get('retirement_rosters', {}).values():
+        for entry in roster.get('horses', []):
+            source = entry.get('source', '')
+            if re.fullmatch(r'https://uma-furusato.com/search_horse/entry-\d+\.html', source):
+                roster_urls.setdefault(pedigree_name(entry['name']), set()).add(source)
     requests = {}
     for key, horse in horses.items():
         registered = horse_identity(horse.get('jbis', ''))
@@ -118,7 +124,9 @@ def collect_retired_horses(data):
         raw = corpus.get('horses', {}).get(key, {}); parents = raw.get('pedigree', [])
         profile = dict(raw.get('profile', {}))
         if len(parents) >= 4: profile.update({'父': parents[0]['name'], '母': parents[3]['name']})
-        if profile_identity(horse['ja'], profile): requests[key] = (f'https://uma-furusato.com/search_horse/{registered}.html', profile)
+        candidates = roster_urls.get(pedigree_name(horse['ja']), set())
+        source = next(iter(candidates)) if len(candidates) == 1 else accepted.get(key, {}).get('source') or f'https://uma-furusato.com/search_horse/{registered}.html'
+        if profile_identity(horse['ja'], profile): requests[key] = (source, profile)
     with ThreadPoolExecutor(max_workers=2) as pool:
         tasks = {pool.submit(lambda key, url, profile: retired_horse(fetch(url), url, horses[key], profile), key, url, profile): (key, url)
                  for key, (url, profile) in requests.items()}
@@ -129,6 +137,7 @@ def collect_retired_horses(data):
                 if not profile['death'] and accepted.get(key, {}).get('jbis_id') == profile['jbis_id']:
                     profile['death'] = accepted[key].get('death', '')
                 accepted[key] = profile; failures.pop(url, None)
+                failures.pop(f"https://uma-furusato.com/search_horse/{profile['jbis_id']}.html", None)
             except (OSError, ValueError) as error: failures[url] = str(error)[:150]
             if index % 20 == 0: print('retired horse profiles checked', index, '/', len(tasks), flush=True)
     print('verified retired horse profiles', len(accepted), flush=True)

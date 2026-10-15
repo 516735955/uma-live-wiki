@@ -12,7 +12,7 @@ from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
-from sync_racing_profiles import nar_person_urls,collect_farm_images
+from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses
 from racing_pipeline.prizes import published_prizes
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
 from sync_racing_galopp import name_forms
@@ -106,6 +106,18 @@ class ResultEditionTests(unittest.TestCase):
         for change in [html.replace('R2-4-13', 'R2-2-30'), html.replace('R2-4-13', '1980-4-13'), html.replace('0000231261', '0000000002')]:
             with self.assertRaises(ValueError): retired_horse(change, 'profile', horse, expected)
         with self.assertRaises(ValueError): retired_horse(html, 'profile', horse, {**expected, '母': '別の母馬'})
+        source = 'https://uma-furusato.com/search_horse/entry-12345.html'
+        old = 'https://uma-furusato.com/search_horse/0000231261.html'
+        data = {'retirement_rosters': {'farm': {'horses': [{'name': horse['ja'], 'source': source}]}},
+                'retired_horse_failures': {old: 'Not found'}}
+        with patch('sync_racing_profiles.read_window', return_value={'horse': {**horse, 'cids': ['horse']}}), \
+             patch('sync_racing_profiles.read_json', return_value={'horses': {'horse': {'profile': expected}}}), \
+             patch('sync_racing_profiles.fetch', return_value=html) as fetch_profile, \
+             patch('sync_racing_profiles.collect_retired_facilities'):
+            collect_retired_horses(data)
+        fetch_profile.assert_called_once_with(source)
+        self.assertEqual(data['retired_horses']['horse']['jbis_id'], '0000231261')
+        self.assertEqual(data['retired_horse_failures'], {})
 
     def test_retired_facility_links_keep_memorials_and_existing_periods_separate(self):
         source = 'https://uma-furusato.com/search_farm/1.html'
@@ -130,6 +142,37 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(catalog['farms']['farm']['related_horses'][0]['relation'], '在籍记录')
         self.assertEqual(catalog['farms']['same-name']['related_horses'], [])
         self.assertNotIn('facilities', catalog['horses']['wrong'])
+
+    def test_memorial_parks_become_fields_and_sources_without_farm_pages(self):
+        source = 'https://uma-furusato.com/search_farm/1334.html'
+        originals = {'horse': {'jbis': 'https://www.jbis.or.jp/horse/0000000001/'}}
+        catalog = {'horses': {'horse': {'facts': [['去世', '2022年'], ['生产者', '牧场']], 'sources': []}}, 'farms': {}}
+        profiles = {'horse': {'jbis_id': '0000000001', 'facilities': [{'source': source, 'type': 'resident'}]}}
+        connect = lambda: connect_retired_facilities(catalog, profiles, originals, lambda key: {}, {source: '樱舞马公园'})
+        connect()
+        self.assertNotIn('纪念地点', dict(catalog['horses']['horse']['facts']))
+        profiles['horse']['facilities'][0]['type'] = 'memorial'
+        connect(); connect()
+        self.assertEqual(catalog['horses']['horse']['facts'], [['去世', '2022年'], ['纪念地点', '樱舞马公园'], ['生产者', '牧场']])
+        self.assertEqual(catalog['horses']['horse']['sources'], [{'label': '纪念地点 · 樱舞马公园', 'url': source}])
+        self.assertEqual(catalog['farms'], {})
+        self.assertNotIn('facilities', catalog['horses']['horse'])
+
+    def test_park_seasonal_hours_and_dated_temporary_closure(self):
+        html = '''<table><tr><th>見学期間</th><td>観光牧場です。
+        10月19日(月)と20日(火)は「ノーザンファーム ミックスセール2026」開催に伴い休園</td></tr>
+        <tr><th>見学時間</th><td>4/15～11/5 9:00～17:00<br>11/6～4/9 10:00～16:00<br>休園日4/10～4/14</td></tr></table>'''
+        url = 'https://uma-furusato.com/search_farm/1372.html'
+        with patch('racing_pipeline.facilities.date', wraps=date) as today:
+            today.today.return_value = date(2026, 10, 16)
+            facts = dict(station_visit(html, url)['facts'])
+            self.assertEqual(facts['4月15日—11月5日'], '9:00—17:00')
+            self.assertEqual(facts['11月6日—4月9日'], '10:00—16:00')
+            self.assertEqual(facts['固定休园期'], '4月10日—4月14日')
+            self.assertEqual(facts['拍卖临时休园'], '2026-10-19—2026-10-20')
+            today.today.return_value = date(2026, 10, 21)
+            self.assertNotIn('拍卖临时休园', dict(station_visit(html, url)['facts']))
+        with self.assertRaises(ValueError): station_visit(html.replace('9:00～17:00', ''), url)
 
     def test_declared_utf8_keeps_japanese_names_when_a_legacy_footer_has_invalid_bytes(self):
         payload = '<meta charset="utf-8"><h1>タマモダイオー</h1>'.encode('utf-8') + b'<footer>\xa0</footer>'
@@ -190,9 +233,12 @@ class ResultEditionTests(unittest.TestCase):
         roster = resort_roster(html, 'residents')
         self.assertEqual(roster['horses'], [{'name': 'タニノギムレット', 'en': 'Tanino Gimlet', 'image': 'https://static.wixstatic.com/media/horse.jpg'}])
         guide = '''<div class="farmDetail"><div class="section"><h2>繋養馬情報</h2>
-        <a href="/search_horse/0000310442.html">メイショウドトウ(IRE)</a></div>
+        <a href="/search_horse/0000310442.html">メイショウドトウ(IRE)</a>
+        <a href="/search_horse/entry-12345.html">ブラストワンピース</a></div>
         <div class="section"><h2>お墓</h2><a href="/search_horse/0000760084.html">メイショウサムソン</a></div></div>'''
-        self.assertEqual([row['jbis_id'] for row in farm_residents(guide, 'https://uma-furusato.com/search_farm/1.html')['horses']], ['0000310442'])
+        residents = farm_residents(guide, 'https://uma-furusato.com/search_farm/1.html')['horses']
+        self.assertEqual([row['jbis_id'] for row in residents], ['0000310442', ''])
+        self.assertEqual(residents[1]['source'], 'https://uma-furusato.com/search_horse/entry-12345.html')
         closed = '<table><tr><th>見学期間</th><td>12月までの見学日は予約枠がすべて埋まりました。2027年1月以降は未定</td></tr></table>'
         self.assertEqual(dict(station_visit(closed, 'https://uma-furusato.com/search_farm/105319.html')['facts'])['预约状态'], '暂停受理')
         resort = '見学・来場 について 見学予約不要 営業時間 9:00〜15:00 木曜日が祝日の場合、翌日休場日'

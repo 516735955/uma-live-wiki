@@ -4241,6 +4241,32 @@
     }
   },
   "additional_farms": [
+    {
+      "id": "northern-horse-park",
+      "kind": "farms",
+      "zh": "北方马匹公园",
+      "ja": "ノーザンホースパーク",
+      "en": "Northern Horse Park",
+      "country": "日本",
+      "region": "北海道",
+      "type": "养老设施／观光牧场",
+      "guide_source": "https://uma-furusato.com/search_farm/1372.html",
+      "description": "位于北海道苫小牧市的马主题园区，设有退役马生活区、骑乘与马车体验及纪念场所。",
+      "facts": [["类型", "养老设施／观光牧场"], ["所在地", "日本 · 北海道苫小牧市美泽114-7"]],
+      "paragraphs": [
+        {"title": "园区与退役马", "text": "园区让游客近距离认识退役竞赛马，并提供骑乘、马车及小型马表演等体验。高尚骏逸和防爆装束列入日本轻种马协会公布的在籍名录；贵妇人的墓碑也设在园内。"}
+      ],
+      "sources": [
+        {"label": "园区官网", "url": "https://www.northern-horsepark.jp/"},
+        {"label": "日本轻种马协会 · 园区与见学资料", "url": "https://uma-furusato.com/search_farm/1372.html"}
+      ],
+      "images": [],
+      "visits": [
+        {"name": "纪念区墓参", "type": "墓参", "paragraphs": ["园内设有贵妇人的墓碑，可在园区开放时间前往纪念区墓参。"],
+         "facts": [["开放范围", "园内纪念区"], ["供品", "不接受供品"]],
+         "source_label": "日本轻种马协会 · 墓参资料", "url": "https://uma-furusato.com/search_farm/1372.html"}
+      ]
+    },
       {
         "id": "versailles-resort",
         "kind": "farms",
@@ -12176,6 +12202,10 @@
     }
   },
   "source_identities": {
+    "memorial_sites": {
+      "https://uma-furusato.com/search_farm/54975.html": "优骏纪念公园",
+      "https://uma-furusato.com/search_farm/1334.html": "樱舞马公园"
+    },
     "annual_order_index": "https://www.phalarisproject.com/GR1988.HTM",
     "english_race_names": {
       "バーナードバルークH": "Bernard Baruch H.",
