@@ -1796,6 +1796,46 @@
     }
   },
   "farms": {
+    "farm-0000001178": {
+      "country": "日本",
+      "description": "位于北海道旧门别町、曾实践昼夜放牧的纯血马生产牧场。",
+      "facts": [["地区", "北海道沙流郡日高町（旧门别町）"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "生产与放牧", "text": "柏台牧场位于旧门别町，由相马和胤经营，拥有林木环绕的开阔放牧地。1980年代曾采用当时日本较少见的昼夜放牧方式养育幼驹，并在繁殖中尝试海外引入种牡马的配种组合。超级溪流于1985年在这里出生，由场长长谷川敏参与照料。"}],
+      "sources": [{"label": "优骏 · 牧场主、昼夜放牧与生产环境", "url": "https://www.yushunweb.jp/story/story68/2554/"}, {"label": "优骏 · 柏台牧场场长回忆", "url": "https://www.yushunweb.jp/story/story68/2557/"}]
+    },
+    "farm-0000001544": {
+      "country": "日本",
+      "description": "位于北海道鹉川町、重视顺应马匹节奏与身心养育的家族牧场。",
+      "images": [{"url": "https://uma-furusato.com/archives/011/202103/copy_4l-0cce7b9a9c695f8d45ef4d5ee8523c42c5172ab5ae2ce0e11963ca121ad891a9.jpg", "label": "新井牧场景观 · 2010年", "source": "https://uma-furusato.com/winner_info/54744.html"}, {"url": "https://uma-furusato.com/archives/011/202103/copy_4l-b76737d5c6ce4ff716eaef86b77c07598f6d0f93a31aed656485f6051a646d0f.jpg", "label": "新井牧场手制招牌 · 2010年", "source": "https://uma-furusato.com/winner_info/54744.html"}],
+      "facts": [["地区", "北海道勇拂郡鹉川町"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "家族经营与养育", "text": "新井牧场由新井诚、铃美夫妇经营，兼顾自有与受托繁殖牝马。日常照护重视顺应马匹的节奏，不以固定时间强行结束放牧，并将身心健康作为养育重点。中山庆典在这里出生。2010年的采访记录了夫妇二人照料十三匹繁殖牝马及当岁、一岁幼驹的经营方式。"}],
+      "sources": [{"label": "JBBA 新井夫妇与养育方式采访（2010）", "url": "https://uma-furusato.com/winner_info/54744.html"}, {"label": "JBBA 自有与受托繁殖资料（2009）", "url": "https://uma-furusato.com/winner_info/36430.html"}]
+    },
+    "farm-0000002063": {
+      "country": "日本",
+      "description": "位于北海道新冠町、现已停业的历史生产牧场，曾培育成田白仁、琵琶晨光与美丽周日。",
+      "facts": [["地区", "北海道新冠郡新冠町"], ["职能", "历史纯血马生产牧场"], ["经营状态", "已停业"]],
+      "paragraphs": [{"title": "历史与生产", "text": "早田牧场新冠支场是早田牧场在北海道新冠町的生产据点，曾与Silk俱乐部合作提供竞走马。成田白仁、琵琶晨光与美丽周日均在此出生。牧场停业后，其培育的马匹仍继续参赛，原工作人员与繁殖牝马分别转往其它设施。"}],
+      "sources": [{"label": "JBBA 早田牧场原工作人员采访（2004）", "url": "https://uma-furusato.com/winner_info/36571.html"}, {"label": "JBBA 新冠支场停业与繁殖牝马去向（2006）", "url": "https://uma-furusato.com/winner_info/36957.html"}]
+    },
+    "farm-0000001214": {
+      "country": "日本",
+      "description": "位于北海道旧门别町、由佐佐木家延续经营的纯血马生产牧场。",
+      "facts": [["地区", "北海道沙流郡日高町（旧门别町）"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场与繁殖", "text": "佐佐木牧场位于北海道日高町的旧门别地区，成田路出生时由第三代经营者佐佐木孝主持生产。牧场于1991年引入成田路的母亲花卉魔法，随后在这支牝系基础上持续开展繁殖。成田路于1996年4月在这里出生。"}],
+      "sources": [{"label": "优骏 · 佐佐木牧场与成田路的出生", "url": "https://www.yushunweb.jp/story/story62/2527/"}, {"label": "JBIS 成田路生产登记", "url": "https://www.jbis.or.jp/horse/0000304230/"}]
+    },
+    "farm-0000000285": {
+      "country": "日本",
+      "description": "位于北海道浦河町荻伏地区，由市川家经营的纯血马生产牧场。",
+      "images": [{"url": "https://kurashigoto.hokkaido.jp/assets_c/2018/12/ichikawa01-thumb-900xauto-7182.jpg", "label": "市川牧场的日常照护 · 2018年采访照片", "source": "https://kurashigoto.hokkaido.jp/life/20181214100000.php"}],
+      "facts": [["所在地", "北海道浦河郡浦河町姊茶375（2018年采访）"], ["职能", "纯血马生产与幼驹养育"]],
+      "paragraphs": [
+        {"title": "家族经营", "text": "市川牧场位于浦河町荻伏地区，由市川家经营。第三代经营者市川久与家人、员工共同照料繁殖牝马及幼驹，重视配种组合、饲料管理与日常观察。2018年的采访记录了约十五匹繁殖牝马的饲养规模。"},
+        {"title": "从出生到育成", "text": "幼驹出生后，先在生产场成长，再转往育成牧场接受训练。北港火山于2009年在这里出生，其成长和比赛经历也是牧场家族经营历程的一部分。"}
+      ],
+      "sources": [{"label": "北海道くらしごと · 市川家原始采访（2018）", "url": "https://kurashigoto.hokkaido.jp/life/20181214100000.php"}, {"label": "JBBA 市川牧场生产规模采访（2013）", "url": "https://uma-furusato.com/winner_info/74579.html"}]
+    },
     "farm-0000003555": {
       "zh": "桥本牧场（新冠）",
       "ja": "ハシモトファーム",
@@ -2460,6 +2500,9 @@
     },
     "farm-0000001575": {
       "country": "日本",
+      "description": "拥有北海道与茨城育成基地的牧场，青云天空与西野花的生产者。",
+      "images": [{"url": "https://uma-furusato.com/archives/011/202103/copy_4l-725d31d138e00e7669964efb2da5ae628255cbde5b30351052bb30bd447b30dd.jpg", "label": "西山牧场富川基地1000米跑道 · 2017年", "source": "https://uma-furusato.com/column/88762.html"}, {"url": "https://uma-furusato.com/archives/011/202103/copy_4l-55366452f9e0fd8781904229f365b88ebab2e6e101a1f3028e321824ddb6c284.jpg", "label": "西山牧场育成中心入口 · 2017年", "source": "https://uma-furusato.com/column/88762.html"}],
+      "paragraphs": [{"title": "牧场与育成基地", "text": "西山牧场在北海道日高町与茨城县设有育成基地。日高町富川的育成中心配置1000米室外跑道与坡道，负责幼驹的养育、调教及出道准备。西野花退役后回到牧场，先后作为繁殖牝马与养老马生活；她与青云天空的墓地位于富川基地。"}],
       "facts": [
         [
           "所在地",
@@ -2470,6 +2513,8 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1129.html"
+        },
+        {"label": "JBBA 富川育成中心采访（2017）", "url": "https://uma-furusato.com/column/88762.html"
         }
       ],
       "visits": [
@@ -2711,6 +2756,12 @@
     },
     "farm-0000000294": {
       "country": "日本",
+      "description": "1952年创办于北海道浦河町东荣的纯血马生产牧场。",
+      "images": [{"url": "https://uma-furusato.com/archives/011/202103/29c0c4c1f131d1ca3b41576032034f32d2944812118d74b9d5088016bc9ddb23.jpg", "label": "从放牧地望向大岛牧场 · 2004年", "source": "https://uma-furusato.com/winner_info/36447.html"}],
+      "paragraphs": [
+        {"title": "沿革与名称", "text": "大岛牧场于1952年创办，位于浦河町东荣，由小岛家经营。牧场从小岛牧场分立时，为便于区分而采用“大岛”之名，长期延续自己的繁殖牝马家系。"},
+        {"title": "繁殖与生产", "text": "牧场将繁殖家系传承与家族经营相结合。金镇之光在这里出生，其母系已由牧场培育数代。2019年的采访记录了小岛家与三名员工共同照料约十五匹繁殖牝马的生产规模。"}
+      ],
       "facts": [
         [
           "所在地",
@@ -2721,6 +2772,9 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1229.html"
+        },
+        {"label": "JBBA 大岛牧场沿革与命名采访（2004）", "url": "https://uma-furusato.com/winner_info/36619.html"},
+        {"label": "JBBA 大岛牧场生产与后继者采访（2019）", "url": "https://uma-furusato.com/winner_info/100321.html"
         }
       ],
       "visits": [
@@ -2899,6 +2953,12 @@
     },
     "farm-0000003616": {
       "country": "日本",
+      "description": "1969年创办于北海道旧门别地区、兼营生产与育成的牧场。",
+      "images": [{"url": "https://uma-furusato.com/archives/011/202103/e1ce33f815e011b1845f8de44835a5868fe8be6b4d77b1a6b9127d8db82c8160.jpg", "label": "几千世牧场厩舍 · 2009年", "source": "https://uma-furusato.com/winner_info/36782.html"}, {"url": "https://uma-furusato.com/archives/011/202103/756de32797c80753ee9a0aad74648e10e5f0ca9da57257ed65505d6eba748f5d.jpg", "label": "几千世牧场入口 · 2009年", "source": "https://uma-furusato.com/winner_info/36782.html"}],
+      "paragraphs": [
+        {"title": "沿革与名称", "text": "几千世牧场于1969年创办，名称取自所在地“几千世”。当地原属门别町，2006年町村合并后成为日高町的一部分。希望之城于2005年在这里出生。"},
+        {"title": "生产与育成", "text": "牧场兼营繁殖、幼驹生产与育成，配有300米和500米训练跑道及1400米坡道，并与附近的梦幻俱乐部育成设施合作。2009年的采访记录了约七十公顷场地及约二十五匹繁殖牝马的经营规模。"}
+      ],
       "facts": [
         [
           "所在地",
@@ -2909,6 +2969,8 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1242.html"
+        },
+        {"label": "JBBA 几千世牧场沿革与设施采访（2009）", "url": "https://uma-furusato.com/winner_info/36782.html"
         }
       ],
       "visits": [
