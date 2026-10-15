@@ -1,9 +1,52 @@
 """Read the public JRA result archive and its registered horse identities."""
 import re
+import unicodedata
+from datetime import date
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text, number
 from racing_pipeline.prizes import published_prizes
+
+
+def retrospective_horse(html, url, horse, expected_profile):
+    """Read a horse's own career from the Racing Viewer memorial collection."""
+    from racing_pipeline.sources import profile_identity, pedigree_name
+    soup = BeautifulSoup(html, 'lxml')
+    heading = soup.find('h2')
+    name = heading.get_text('\n', strip=True).splitlines()[-1] if heading else ''
+    if pedigree_name(name) != pedigree_name(horse['ja']):
+        raise ValueError('Racing Viewer horse heading conflicts with the prototype')
+    summary = next((p for p in soup.select('p') if re.search(r'\d{4}年.*生', text(p)) and re.search(r'母\s', text(p))), None)
+    lines = [unicodedata.normalize('NFKC', line) for line in summary.stripped_strings] if summary else []
+    body = '\n'.join(lines)
+    birthday = re.search(r'(\d{4})年\s*(\d+)月\s*(\d+)日?生', body)
+    father = re.search(r'^父\s+(.+)$', body, re.M)
+    mother = re.search(r'^母\s+(.+?)(?:\(父|$)', body, re.M)
+    if not birthday or not father or not mother: raise ValueError('Racing Viewer horse identity is incomplete')
+    profile = {'生年月日': date(*map(int, birthday.groups())).isoformat(), '父': father[1], '母': mother[1].strip()}
+    identity = profile_identity(name, profile)
+    if not identity or identity != profile_identity(horse['ja'], expected_profile):
+        raise ValueError('Racing Viewer birthday or parent pair conflicts with the prototype')
+    table = soup.select_one('table.table_race')
+    labels = [text(th) for th in table.select('th')] if table else []
+    expected = ['映像', '日付', '開催', 'R', 'レース名', '距離', '芝・ダート', '馬場状態', '頭数', '馬番', '人気', '着順', 'タイム', '騎手', '上り3F', '1(2)着馬']
+    if labels != expected: raise ValueError('Racing Viewer career columns changed')
+    records = []
+    for row in table.select('tr'):
+        cells = row.find_all('td', recursive=False)
+        if not cells: continue
+        if len(cells) != len(expected): raise ValueError('Racing Viewer career row is incomplete')
+        values = [unicodedata.normalize('NFKC', text(cell)) for cell in cells]
+        day = re.fullmatch(r'(\d{4})\.(\d+)\.(\d+)', re.sub(r'\s+', '', values[1]))
+        if not day or not values[4] or not number(values[5]): raise ValueError('Racing Viewer race identity is incomplete')
+        records.append({'date': date(*map(int, day.groups())).isoformat(), 'track': values[2], 'race_number': number(values[3]),
+                        'name': values[4], 'distance': number(values[5]), 'surface': values[6], 'condition': values[7],
+                        'field': number(values[8]), 'number': number(values[9]), 'popularity': number(values[10]),
+                        'place': values[11], 'time': values[12], 'jockey': {'name': values[13], 'url': ''},
+                        'last_3f': values[14], 'source_url': url})
+    if not records or len({row['date'] for row in records}) != len(records):
+        raise ValueError('Racing Viewer career is empty or contains duplicate dates')
+    return {'name': name, 'profile': profile, 'records': records, 'source': url}
 
 
 def action_url(element,url):

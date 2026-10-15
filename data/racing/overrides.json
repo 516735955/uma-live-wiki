@@ -4242,6 +4242,24 @@
   },
   "additional_farms": [
     {
+      "id": "meiwa-farm", "kind": "farms", "zh": "明和牧场", "ja": "明和牧場", "en": "Meiwa Farm",
+      "country": "日本", "region": "北海道", "type": "繁育／养老设施",
+      "guide_source": "https://uma-furusato.com/search_farm/1127.html",
+      "description": "位于新冠町明和，与海塞克的种牡马生涯及草上飞的晚年养老相联系的牧场。",
+      "facts": [["所在地", "日本 · 北海道新冠町明和138-10"], ["类型", "繁育／养老设施"]],
+      "paragraphs": [{"title": "名马与牧场", "text": "海塞克于1975年迁入明和牧场，开始种牡马生涯。草上飞在2020年结束繁育工作后到此养老，2025年去世。两匹马的墓碑均设在牧场内，墓参按故乡案内所公布的安排开放。"}],
+      "horse_history": [
+        {"prototype_id": "haiseiko", "relation": "历代种牡马", "period": "1975年开始繁育"},
+        {"prototype_id": "grasswonder", "relation": "历史养老", "period": "2020—2025年"}
+      ],
+      "sources": [
+        {"label": "日本轻种马协会 · 牧场与墓参资料", "url": "https://uma-furusato.com/search_farm/1127.html"},
+        {"label": "JRA · 海塞克殿堂纪念册", "url": "https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageindices/index39.html"},
+        {"label": "JRA · 草上飞讣告", "url": "https://jra.jp/news/202508/081904.html"}
+      ],
+      "images": [], "visits": []
+    },
+    {
       "id": "northern-horse-park",
       "kind": "farms",
       "zh": "北方马匹公园",
@@ -5122,6 +5140,49 @@
     }
   ],
   "courses": {
+    "course-エラズリー": {
+      "zh": "艾沙妮赛马场", "ja": "エラズリー", "en": "Ellerslie Racecourse",
+      "aliases": ["Ellerslie", "エラースリー", "埃勒斯利", "艾勒斯利"],
+      "country": "新西兰", "region": "奥克兰", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.aucklandracing.co.nz/ellerslie/",
+      "description": "奥克兰的主要纯血马赛场，也是碎骨机取得多场重要胜利及安葬的地方。",
+      "facts": [["所在地", "新西兰 · 奥克兰雷穆埃拉"], ["运营方", "奥克兰纯血马赛马协会"], ["场地", "草地"]],
+      "paragraphs": [
+        {"title": "奥克兰的赛马场", "text": "艾沙妮由奥克兰纯血马赛马协会运营，举办冠军日、圣诞赛期和卡拉卡百万赛等活动。赛场经过约22个月的草地改建工程，于2024年初重新开放，采用StrathAyr草地系统。"},
+        {"title": "碎骨机的纪念场所", "text": "碎骨机在此取得出道首胜、首场分级赛胜利与多场新西兰一级赛冠军。2015年去世后安葬于赛场，奔跑姿态的铜像朝向赛前亮相圈，保留了它肩部伤疤与伸舌的特征。"}
+      ],
+      "tracks": [{"name": "改建后草地赛道", "period": "2024年重新开放以来", "facts": [["表层系统", "StrathAyr草地系统"]], "source": "https://www.aucklandracing.co.nz/ellerslie/"}],
+      "sources": [
+        {"label": "运营方 · 场地与改建介绍", "url": "https://www.aucklandracing.co.nz/ellerslie/"},
+        {"label": "运营方 · 碎骨机纪念档案", "url": "https://www.aucklandracing.co.nz/remembering-bonecrusher-the-great-bonecrusher-stakes-day/"}
+      ]
+    },
+    "course-カパネッレ": {
+      "zh": "卡帕内莱赛马场", "ja": "カパネッレ", "en": "Capannelle Racecourse", "aliases": ["Capannelle", "罗马赛马场"],
+      "country": "意大利", "region": "罗马", "status": "使用中", "surfaces": ["草地", "泥地", "障碍"],
+      "official_url": "https://www.capannelleippodromo.it/",
+      "description": "罗马阿皮亚大道沿线的赛马场，设有平地草地、沙地及障碍赛道。",
+      "facts": [["所在地", "意大利 · 罗马"], ["地址", "阿皮亚新大道1255号"], ["场地", "草地、沙地、障碍"]],
+      "paragraphs": [
+        {"title": "罗马的赛马设施", "text": "场地位于罗马市中心东南约12公里处，总面积约160万平方米，包含比赛、训练、厩舍与观众区域。意大利农业部档案记载，场内设有平地草地、沙地及障碍赛道，训练设施另行配置。"},
+        {"title": "草地布局", "text": "草地赛道有大圈、小圈与德比赛程所用的路线。东来兵在意大利训练期间多次到此出赛，并在这里赢得共和国大统领赏。"}
+      ],
+      "tracks": [{"name": "平地草地赛道", "period": "意大利农业部场地档案", "facts": [["大圈周长", "2654.61米"], ["小圈路线", "2150.75米"], ["德比路线", "2441.36米"]], "source": "https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/7319"}],
+      "sources": [{"label": "意大利农业部 · 场地档案", "url": "https://www.masaf.gov.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/7319"}, {"label": "赛马场官网", "url": "https://www.capannelleippodromo.it/"}, {"label": "优骏足迹 · 东来兵赛绩", "url": "https://www.ahonoora.com/tony_bin.html"}]
+    },
+    "course-サンシーロ": {
+      "zh": "圣西罗赛马场", "ja": "サンシーロ", "en": "San Siro Racecourse", "aliases": ["San Siro", "Ippodromo Snai San Siro"],
+      "country": "意大利", "region": "米兰", "status": "使用中", "surfaces": ["草地", "泥地", "障碍"],
+      "official_url": "https://www.ippodromisnai.it/",
+      "description": "1920年开设于米兰的赛马设施，东来兵曾在这里赢得米兰大赏与赛马会大赏。",
+      "facts": [["所在地", "意大利 · 米兰"], ["开场", "1920年"], ["运营方", "Snaitech"]],
+      "paragraphs": [
+        {"title": "百年赛场", "text": "圣西罗赛马场于1920年启用，场内结合赛马、建筑、艺术与公共活动空间。东来兵是运营方记载的代表参赛马之一，曾在这里取得米兰大赏等重要胜利。"},
+        {"title": "赛道与扩建", "text": "设施设有多条平地与障碍赛道，平地比赛覆盖1000至3000米，障碍赛程可达5000米。2024年新增快步马赛道，2025年12月又启用翻修后的平地沙质环形赛道。"}
+      ],
+      "tracks": [{"name": "平地与障碍布局", "period": "运营方场地介绍", "facts": [["平地赛道", "4条"], ["平地赛程", "1000—3000米"], ["障碍赛程", "最长5000米"]], "source": "https://www.ippodromisnai.it/chi-siamo/"}],
+      "sources": [{"label": "运营方 · 场地与沿革", "url": "https://www.ippodromisnai.it/chi-siamo/"}, {"label": "运营方 · 2025年沙地赛道启用", "url": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/"}, {"label": "优骏足迹 · 东来兵赛绩", "url": "https://www.ahonoora.com/tony_bin.html"}]
+    },
     "course-サラトガ": {
       "zh": "萨拉托加赛马场", "en": "Saratoga Race Course", "country": "美国", "region": "纽约州萨拉托加斯普林斯", "surfaces": ["泥地", "草地"],
       "description": "纽约州的历史赛马场，以夏季赛期与特拉弗斯锦标闻名。",
@@ -5250,6 +5311,7 @@
       "sources": [{"label": "英国赛马会 德比与橡树大赛起源", "url": "https://www.thejockeyclub.co.uk/epsom-derby/about-the-event/history/the-beginning/"}, {"label": "英国赛马会 叶森赛道与骑手访谈（2023）", "url": "https://www.thejockeyclub.co.uk/epsom/media/news/2023/05/oisin-murphy-excited-about-classic-chances-on-running-lion-and-the-foxes/"}, {"label": "英国赛马会 塔特纳姆弯道", "url": "https://www.thejockeyclub.co.uk/epsom-derby/plan-your-day/enclosures/upper-tattenham/"}]
     },
     "course-ローレル": {
+      "aliases": ["ローレルパーク", "Laurel Park", "劳雷尔园"],
       "en": "Laurel Park", "country": "美国", "region": "马里兰州劳雷尔", "status": "使用中", "surfaces": ["泥地", "草地"],
       "official_url": "https://laurelpark.com/", "description": "马里兰州的泥地与草地赛场，1911年举行首场赛期。",
       "facts": [["所在地", "美国 · 马里兰州劳雷尔"], ["开场", "1911年10月2日"], ["场地", "泥地、草地"]],
@@ -8540,6 +8602,11 @@
       ]
     },
     "speedsymboli": {
+      "fact_overrides": {"去世": "1989年"},
+      "sources": [
+        {"label": "JRA · 速度象征殿堂档案", "url": "https://www.jra.go.jp/gallery/dendo/horse17/"},
+        {"label": "IK血统研究所 · 繁育记录", "url": "https://www.ik-x.com/100meiba/speedsymboli/"}
+      ],
       "description": "速度象征于 1963 年 5 月 3 日出生，是日本竞走马与种牡马，主战骑手为野平祐二。它赢得春季天皇赏、宝冢纪念及两届有马纪念。",
       "paragraphs": [
         {
@@ -8549,10 +8616,15 @@
         {
           "title": "竞赛生涯",
           "text": "1967 年与 1970 年获得年度代表马表彰。曾赴欧洲长期远征，是首匹参加英皇锦标与凯旋门赏的日本马；晚年仍保持竞争力，因而有“老雄”的称呼。"
-        }
+        },
+        {"title": "退役与繁育", "text": "1971年开始种牡马生涯，女儿甜露娜后来成为鲁道夫象征的母亲，通过母系延续了它的血统。1989年去世，翌年入选JRA赛马殿堂。"}
       ]
     },
     "haiseiko": {
+      "sources": [
+        {"label": "JRA · 海塞克殿堂纪念册", "url": "https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageindices/index39.html"},
+        {"label": "JBIS · 繁育世代", "url": "https://www.jbis.or.jp/horse/0000036106/sire/generation/thorough_s/"}
+      ],
       "description": "海塞克于 1970 年出生，2000 年去世，是从大井地方赛马转入中央的竞走马。它在 1970 年代拥有广泛人气，是日本第一次赛马热潮的代表马之一。",
       "paragraphs": [
         {
@@ -8561,8 +8633,9 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "出生于北海道新冠町武田牧场，在地方赛场出道，转入中央后赢得皋月赏等重要比赛。1984 年入选日本中央赛马殿堂。"
-        }
+          "text": "1972年在大井出道，六战全胜并赢得青云赏。翌年转入中央，连赢弥生赏、春季锦标、皋月赏与NHK杯，东京优骏获第三名，菊花赏获第二名。1974年赢得中山纪念、宝冢纪念与高松宫杯，最后在有马纪念获得第二名，生涯二十二战十三胜。"
+        },
+        {"title": "退役与繁育", "text": "1975年1月6日在东京赛马场举行退役仪式，翌日启程前往新冠町明和牧场，开始种牡马生活。首年与72匹牝马交配，首批子代中即有后来赢得东京优骏和春季天皇赏的马匹。2000年5月4日去世。"}
       ]
     },
     "northern_taste": {
@@ -9016,6 +9089,7 @@
       ]
     },
     "twinturbo": {
+      "sources": [{"label": "JBIS · 繁育世代", "url": "https://www.jbis.or.jp/horse/0000212930/sire/generation/thorough_s/"}],
       "description": "以大逃战术闻名，赢得短波电台赏、七夕赏与产经赏。",
       "paragraphs": [
         {
@@ -9025,7 +9099,8 @@
         {
           "title": "竞赛生涯",
           "text": "1991 年 3 月赢得新马赛，随后取得木兰赏和短波电台赏冠军，并在圣烈特纪念、福岛纪念获得第二名。1993 年先后赢得七夕赏与产经赏。后期转赴地方赛场，在大井、上山及盛冈出赛，1995 年于上山赢得文月特别赛，最后出赛为 1996 年群星杯。"
-        }
+        },
+        {"title": "退役与繁育", "text": "退役后成为种牡马，1997年与7匹牝马交配，留下5匹登记子代。1998年1月15日去世，墓碑设于宫城县大崎市的斋藤牧场。"}
       ]
     },
     "tokaiteio": {
@@ -11477,10 +11552,13 @@
         {
           "title": "竞赛生涯",
           "text": "1984 年在新西兰出道并取得首胜，1985 年赢得新西兰德比。1986 年远征澳大利亚，赢得唐克雷德锦标、澳洲德比、安德伍德锦标、考菲尔德锦标及觉士盾。1987 年再赢澳大利亚杯，1988 年赴日本参加日本杯，最后出赛为 1989 年国王盘，生涯四十四战十八胜。"
-        }
+        },
+        {"title": "退役与纪念", "text": "退役后仍数次公开亮相，2015年去世，享年32岁。安葬于艾沙妮赛马场，场内立有其奔跑姿态的铜像。铜像保留了肩部伤疤与伸舌特征，朝向赛前亮相圈。"}
       ],
       "fact_overrides": {
         "产地": "新西兰",
+        "去世": "2015年",
+        "纪念地点": "艾沙妮赛马场",
         "总赏金": "67 万 4225 新西兰元；167 万 9495 澳元"
       },
       "career_updates": {
@@ -11571,7 +11649,8 @@
         {
           "title": "竞赛生涯",
           "text": "1986 年在法国出道，1987 年赢得斯特拉斯堡大赏，1988 年再赢普莱桑斯赏。转赴美国后赢得雷德史密斯让磅赛，秋季再赴日本赢得日本杯。此后继续在美国出赛，1990 年在好莱坞园取得生涯第五胜，最后出赛亦在同一赛马场。"
-        }
+        },
+        {"title": "退役与繁育", "text": "退役后来到日本，1991年开始种牡马工作。当年与58匹牝马交配，留下43匹登记子代，仅有一个繁育世代。1991年7月1日去世，享年7岁。"}
       ],
       "fact_overrides": {
         "总赏金": "30 万 9000 法国法郎；61 万 4348 美元；1 亿 2119 万 2400 日元"
@@ -11580,7 +11659,8 @@
         {
           "label": "公开生涯与各币种赏金资料",
           "url": "https://www.ahonoora.com/pay_the_butler.html"
-        }
+        },
+        {"label": "JBIS · 繁育世代", "url": "https://www.jbis.or.jp/horse/0000171988/sire/generation/thorough_s/"}
       ]
     },
     "サッカーボーイ": {

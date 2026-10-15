@@ -2,12 +2,12 @@
 import unittest
 from unittest.mock import patch
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
 from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
-from racing_pipeline.jra import parse_jra_horse
+from racing_pipeline.jra import parse_jra_horse, retrospective_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -18,7 +18,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations
 from racing_pipeline.transport import decode_html
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
@@ -26,6 +26,48 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_fictional_display_name_joins_the_registered_real_horse_by_its_own_profile(self):
+        originals = {'role': {'ja': 'フジマサマーチ', 'jbis': 'https://www.jbis.or.jp/horse/0000180808/', 'cids': ['role']}}
+        raw = {'id': '0000180808', 'name': 'マーチトウシヨウ',
+               'profile': {'生年月日': '1985.04.05', '父': 'プレストウコウ', '母': 'マーチフアスト'}}
+        registered = {profile_identity('マーチトウショウ', raw['profile']): {'1985105325'}}
+        self.assertEqual(prototype_registrations(originals, {'role': raw}, registered), {'1985105325': 'role'})
+        self.assertEqual(prototype_registrations(originals, {'role': {**raw, 'id': '0000000001'}}, registered), {})
+        duplicate = {next(iter(registered)): {'1985105325', '1985105326'}}
+        self.assertEqual(prototype_registrations(originals, {'role': raw}, duplicate), {})
+
+    def test_racing_viewer_career_matches_birthday_and_both_parents(self):
+        headings = ['映像', '日付', '開催', 'R', 'レース名', '距離', '芝・ダート', '馬場状態', '頭数', '馬番', '人気', '着順', 'タイム', '騎手', '上り3F', '1(2)着馬']
+        values = ['', '1982.12.25', '中山', '9', 'ひいらぎ賞', '1800', '芝', '良', '10', '3', '1', '2', '1.50.4', '吉永正人', '', 'ウメノシンオー']
+        html = '<h2>三冠馬<br>ミスターシービー</h2><p>1980年４月７日生<br>父　トウショウボーイ<br>母　シービークイン(父　トピオ)</p>'
+        html += '<table class="table_race"><tr>'+''.join('<th>'+x+'</th>' for x in headings)+'</tr>'
+        html += '<tr>'+''.join('<td>'+x+'</td>' for x in values)+'</tr></table>'
+        horse = {'ja': 'ミスターシービー'}
+        profile = {'生年月日': '1980-04-07', '父': 'トウショウボーイ', '母': 'シービークイン'}
+        result = retrospective_horse(html, 'source', horse, profile)
+        self.assertEqual(result['records'][0]['field'], 10)
+        self.assertEqual((result['records'][0]['race_number'], result['records'][0]['number']), (9, 3))
+        self.assertEqual(result['records'][0]['date'], '1982-12-25')
+        self.assertEqual(result['records'][0]['jockey']['name'], '吉永正人')
+        self.assertNotIn('entrants', result)
+        spaced = html.replace('1982.12.25', '1982.12 .25').replace('７日生', '７生')
+        self.assertEqual(retrospective_horse(spaced, 'source', horse, profile)['profile']['生年月日'], '1980-04-07')
+        for changed in [html.replace('４月７日', '４月８日'), html.replace('母　シービークイン', '母　別馬'), html.replace('<th>頭数</th>', '<th>別列</th>')]:
+            with self.assertRaises(ValueError): retrospective_horse(changed, 'source', horse, profile)
+
+    def test_career_supplements_do_not_replace_known_values_or_cross_different_starts(self):
+        row = {'date': '1982-12-25', 'place': '2', 'distance': 1800, 'track': '', 'time': '1:50.4', 'field': 9}
+        official = {'date': '1982-12-25', 'place': '2', 'distance': 1800, 'track': '中山', 'time': '1.50.4',
+                    'field': 10, 'jockey': {'name': '吉永正人', 'url': ''}, 'source_url': 'official'}
+        actual = supplement_career_record(row, [official])
+        self.assertEqual((actual['track'], actual['jockey']['name'], actual['supplement_source']), ('中山', '吉永正人', 'official'))
+        self.assertEqual((actual['field'], actual['time']), (9, '1:50.4'))
+        self.assertEqual(supplement_career_record(row, [{**official, 'distance': 1600}]), row)
+        self.assertEqual(supplement_career_record(row, [{**official, 'place': '1'}]), row)
+        country_only = {**row, 'track': '伊'}
+        italian = {**official, 'track': 'カパネッレ'}
+        self.assertEqual(supplement_career_record(country_only, [italian])['track'], 'カパネッレ')
+
     def test_jra_hall_person_keeps_era_dates_and_role_specific_license_years(self):
         url = 'https://www.jra.go.jp/gallery/dendo/index.html'
         directory = jra_directory('<a href="jockey01.html">野平　祐二（平成16年選出）</a>', url)
@@ -173,6 +215,15 @@ class ResultEditionTests(unittest.TestCase):
             today.today.return_value = date(2026, 10, 21)
             self.assertNotIn('拍卖临时休园', dict(station_visit(html, url)['facts']))
         with self.assertRaises(ValueError): station_visit(html.replace('9:00～17:00', ''), url)
+
+    def test_meiwa_grave_visit_does_not_inherit_resident_horse_booking_or_hours(self):
+        html = '''<table><tr><th>見学期間</th><td>年間見学可能</td></tr>
+        <tr><th>見学時間</th><td>繫養馬の見学 [夏季] 9:00～10:00 [冬季] 10:00～11:00 墓参 [夏季・冬季とも] 9:00～14:00</td></tr>
+        <tr><th>事前連絡</th><td>繫養馬の見学の場合は事前連絡必要。墓参のみの場合は直接訪問可能</td></tr></table>'''
+        visit = station_visit(html, 'https://uma-furusato.com/search_farm/1127.html')
+        self.assertEqual(visit['type'], '墓参')
+        self.assertEqual(dict(visit['facts'])['公布时间'], '9:00—14:00')
+        self.assertEqual(dict(visit['facts'])['预约'], '墓参无需预约')
 
     def test_declared_utf8_keeps_japanese_names_when_a_legacy_footer_has_invalid_bytes(self):
         payload = '<meta charset="utf-8"><h1>タマモダイオー</h1>'.encode('utf-8') + b'<footer>\xa0</footer>'

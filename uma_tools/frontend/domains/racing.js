@@ -82,7 +82,7 @@ export function createRacing(deps) {
       if (data.item && !racingTabs.value.some(t=>t.id===racingTab.value)) racingTab.value=racingTabs.value[0].id;
       racingRecordPage.value=Math.min(racingRecordPage.value,racingRecordCount.value);
       const card = url.searchParams.get('card');
-      if (card) await racingLoadCard(card);
+      if (card && await racingLoadCard(card)===false) return;
     } catch (error) { if(current===request) racingError.value='资料暂时无法载入。'; }
     finally { if(current===request) racingLoading.value=false; }
   }
@@ -114,11 +114,17 @@ export function createRacing(deps) {
   async function racingLoadCard(id) {
     const current=++cardRequest;
     const data=await deps.api.request('/api/catalog/racing?'+new URLSearchParams({kind:'cards',id}));
-    if (current===cardRequest) racingCard.value=data.item;
+    if (current!==cardRequest) return false;
+    if(data.prototype_id) {
+      deps.navigateTo(racingHref('horses',data.prototype_id),true);
+      return false;
+    }
+    racingCard.value=data.item;
+    return true;
   }
   async function racingOpenCard(id) {
     racingError.value='';
-    try { returnFocus=document.activeElement; await racingLoadCard(id); deps.pushUrl(); Vue.nextTick(()=>document.querySelector('.racing-sheet .sheet-close')?.focus()); }
+    try { returnFocus=document.activeElement; if(await racingLoadCard(id)===false)return; deps.pushUrl(); Vue.nextTick(()=>document.querySelector('.racing-sheet .sheet-close')?.focus()); }
     catch { racingError.value='马匹资料暂时无法载入。'; }
   }
   let returnFocus=null;

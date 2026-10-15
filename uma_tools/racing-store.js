@@ -33,6 +33,7 @@ class RacingStore {
     }
     const id = params.get('id');
     if (id) {
+      if(kind==='cards' && value.lookup?.[id]?.prototype_id)return {build_id:signature,prototype_id:value.lookup[id].prototype_id};
       if(all[id])return {build_id:signature,item:all[id]};
       if(kind==='cards' && all[value.card_aliases?.[id]])return {build_id:signature,item:all[value.card_aliases[id]]};
       if(kind==='people' && all[value.people_aliases?.[id]])return {build_id:signature,item:all[value.people_aliases[id]]};

@@ -131,6 +131,40 @@ def connect_retired_facilities(catalog, profiles, originals, reference, memorial
             farm['search_names'] = list(dict.fromkeys([*farm.get('search_names', []), horse['zh']]))
 
 
+def supplement_career_record(row, official_rows):
+    """Fill absent career facts from the same dated start without replacing recorded values."""
+    country_only = row.get('track') in ['米', '英', '仏', '仏国', '伊', '独', '豪', '新', '海外']
+    matches = [entry for entry in official_rows if entry['date'] == row.get('date')
+               and entry.get('distance') == row.get('distance') and entry['place'] == str(row.get('place'))
+               and (not row.get('track') or country_only or norm(row['track']) == norm(entry['track']))]
+    if len(matches) != 1: return row
+    entry = matches[0]; enriched = dict(row)
+    if country_only and entry.get('track') and entry['track'] not in ['米', '英', '仏', '仏国', '伊', '独', '豪', '新', '海外']:
+        enriched['track'] = entry['track']
+    for field in ['track', 'surface', 'condition', 'field', 'number', 'horse_number', 'popularity', 'time', 'last_3f']:
+        if enriched.get(field) in (None, '') and entry.get(field) not in (None, ''):
+            enriched[field] = entry[field]
+    jockey = enriched.get('jockey') or {}
+    if not (jockey.get('name') if isinstance(jockey, dict) else jockey) and entry.get('jockey'):
+        enriched['jockey'] = entry['jockey']
+    if enriched != row: enriched['supplement_source'] = entry['source_url']
+    return enriched
+
+
+def prototype_registrations(originals, profiles, registered_profiles):
+    """Join real source names to fictional display identities through a verified JBIS profile."""
+    matches = defaultdict(set)
+    for key, horse in originals.items():
+        raw = profiles.get(key, {})
+        if not horse.get('cids') or raw.get('id') != horse_identity(horse.get('jbis', '')): continue
+        profile = dict(raw.get('profile', {})); parents = raw.get('pedigree', [])
+        if len(parents) >= 4: profile.update({'父': parents[0]['name'], '母': parents[3]['name']})
+        identity = profile_identity(raw.get('name', ''), profile)
+        candidates = registered_profiles.get(identity, set()) if identity else set()
+        if len(candidates) == 1: matches[next(iter(candidates))].add(key)
+    return {registered: next(iter(keys)) for registered, keys in matches.items() if len(keys) == 1}
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -292,6 +326,10 @@ def build():
     for raw in [*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values(),*corpus.get('netkeiba_entrants',{}).values()]:
         identity=profile_key(raw.get('name',''),raw.get('profile',{}))
         if identity:registered_profiles[identity].add(raw['id'])
+    for registered, key in prototype_registrations(originals, corpus.get('horses', {}), registered_profiles).items():
+        if registered in prototype_by_registered and prototype_by_registered[registered] != key: continue
+        prototype_by_registered[registered] = key
+        registered_to_node[registered] = horse_identity(originals[key]['jbis'])
     nar_registered={}
     for lineage,raw in regional.get('horses',{}).items():
         candidates=registered_profiles.get(profile_key(raw.get('name',''),raw.get('profile',{})),set())
@@ -644,6 +682,8 @@ def build():
             source_row = owners.get(proto)
             if source_row:
                 if source_row.get('earnings') is not None:
+                    if row.get('earnings') != source_row['earnings'] and source_row.get('record_source'):
+                        row.setdefault('field_sources', {})['earnings'] = source_row['record_source']
                     row['earnings'] = source_row['earnings']
                     row['earnings_currency']=source_row.get('earnings_currency','JPY')
                     row['earnings_unit']=source_row.get('earnings_unit',10000)
@@ -678,10 +718,10 @@ def build():
                     row['trainer_name']=trainer['zh']
                     if not trainer['sources']:trainer['sources'].append({'label':'管理马匹赛果资料','url':raw['source_url']})
                     attach(trainer,proto,'管理调教师',{**participation,'role':'trainer'});row['trainer_id']=trainer_id
-            pi['records'].append({'race_id':race_id,'date':race['date'],'race':race['zh'],'horse_id':proto,'horse':row['zh'],'place':row['place'],
+            pi['records'].append({'race_id':race_id,'row_id':row['row_id'],'date':race['date'],'race':race['zh'],'horse_id':proto,'horse':row['zh'],'place':row['place'],
                 'grade':race['grade'],'distance':race['distance'],'course':course['zh'],'course_id':course_id,'jockey':row['jockey_name']})
             catalog['horses'][proto]['records'].append({'id':race_id,'date':race['date'],'race':race['zh'],'original_name':series_name,'grade':race['grade'],'place':row['place'],
-                'number':row['number'],
+                'number':row['number'], 'row_id':row['row_id'],
                 'course':course['zh'],'course_id':course_id,'distance':race['distance'],'surface':zh(race['surface']),
                 'jockey':row['jockey_name'],'jockey_id':pid,'earnings':row['earnings'],
                 'earnings_currency':row['earnings_currency'],'earnings_unit':row['earnings_unit']})
@@ -984,7 +1024,9 @@ def build():
             key = matches[0]
             attach(item, key, '在籍记录' if roster.get('label') else '官网在籍名录')
             if resident.get('image'): item.setdefault('images', []).append({'url': resident['image'], 'label': reference(key)['zh']+' · 牧场在籍档案照片', 'source': roster['source']})
-        if roster: item['sources'].append({'label': roster.get('label', '官方在籍马名录'), 'url': roster['source']})
+        if roster:
+            source_label = '日本轻种马协会 · 牧场与见学资料' if roster['source'].startswith('https://uma-furusato.com/search_farm/') else roster.get('label', '官方在籍马名录')
+            item['sources'].append({'label': source_label, 'url': roster['source']})
         for notice in official.get('retirement_notices', {}).values():
             if custom.get('notice_source') != 'aeru' or notice.get('prototype_id') not in catalog['horses']: continue
             key = notice['prototype_id']
@@ -1000,9 +1042,26 @@ def build():
         for key, relation in item['related_horses'].items():
             catalog['horses'][key].setdefault('facilities', []).append({'id': item['id'], 'zh': item['zh'],
                 'relation': '／'.join(relation.get('relations', [relation['relation']])), 'period': relation.get('period', '')})
+    for course_id, custom in overrides.get('courses', {}).items():
+        if course_id not in catalog['courses'] and custom.get('ja') and custom.get('sources'):
+            catalog['courses'][course_id] = {'id': course_id, 'kind': 'courses', 'zh': custom['zh'], 'ja': custom['ja'],
+                'en': custom.get('en', ''), 'country': custom.get('country', ''), 'aliases': custom.get('aliases', []),
+                'facts': [], 'paragraphs': [], 'sources': [], 'images': [], 'records': [], 'related_horses': {}}
+    course_lookup = defaultdict(set)
+    for course_id, course in catalog['courses'].items():
+        custom = overrides.get('courses', {}).get(course_id, {})
+        for value in [course.get('ja'), course.get('zh', '').removesuffix('赛马场'), custom.get('en'), *custom.get('aliases', [])]:
+            if value: course_lookup[norm(value)].add(course_id)
     for key,item in catalog['horses'].items():
         present={row['date'] for row in item['records']}
         present_races={row['id'] for row in item['records'] if row.get('id')}
+        retrospective = official.get('retrospective_horses', {}).get(key, {})
+        raw = corpus.get('horses', {}).get(key, {}); parents = raw.get('pedigree', [])
+        expected_profile = dict(raw.get('profile', {}))
+        if len(parents) >= 4: expected_profile.update({'父': parents[0]['name'], '母': parents[3]['name']})
+        accepted = profile_identity(retrospective.get('name', ''), retrospective.get('profile', {}))
+        retrospective_rows = retrospective.get('records', []) if accepted and accepted == profile_identity(originals[key]['ja'], expected_profile) else []
+        if retrospective_rows: item['sources'].append({'label': 'JRA Racing Viewer · 生涯赛绩', 'url': retrospective['source']})
         source_rows=[*corpus.get('jra_horses',{}).get(key,{}).get('records',[]),*corpus.get('records',{}).get(key,[]),*regional.get('records',{}).get(key,[]),*corpus.get('netkeiba_records',{}).get(key,[])]
         archive_rows=historical.get('careers',{}).get(key,{}).get('records',[])
         totals=re.findall(r'(\d+)[戦戰战场]',originals[key].get('facts',{}).get('record',''))
@@ -1024,6 +1083,9 @@ def build():
             if local:
                 row={**row,'reported_date':row['date'],'date':local['date'],'record_source':row.get('source_url',''),'date_source':local['source_url']}
             date=row.get('date','').replace('.','-')
+            if row.get('track') in ['米', '英', '仏', '仏国', '伊', '独', '豪', '新', '海外']:
+                row = supplement_career_record({**row, 'date': date}, archive_rows)
+            row = supplement_career_record({**row, 'date': date}, retrospective_rows)
             name=norm(row.get('name','')).replace('・','')
             fuller=[entry for entry in archive_rows if entry['date']==date and str(entry['place'])==str(row.get('place'))
                 and entry.get('distance')==row.get('distance') and len(name)>=4
@@ -1052,17 +1114,29 @@ def build():
             prize=re.fullmatch(r'([\d,.]+)万円',row.get('prize',''))
             earnings=row.get('earnings')
             if earnings is None and prize:earnings=float(prize[1].replace(',',''))
+            courses = course_lookup.get(norm(row.get('track')), set())
+            linked_course = next(iter(courses)) if len(courses) == 1 else ''
             item['records'].append({'id':row.get('race_id','') if row.get('race_id') in catalog['races'] else '',
                 'record_id':key+'-'+date,'date':date,'race':race_title(row.get('name') or row.get('race','')),
                 'original_name':race_name(row.get('name') or row.get('race',''),row.get('track','')),'grade':row.get('grade',''),'place':row.get('place',''),
-                'course':zh(row.get('track','')),'distance':row.get('distance'),'surface':zh(row.get('surface','')),
+                'course':catalog['courses'][linked_course]['zh'] if linked_course else zh(row.get('track','')),
+                **({'course_id': linked_course} if linked_course else {}), 'distance':row.get('distance'),'surface':zh(row.get('surface','')),
                 'distance_text':row.get('distance_text',''),
                 'jockey':zh(jockey.get('name','')),'jockey_id':pid,'earnings':earnings,
                 'earnings_currency':row.get('earnings_currency','JPY'),'earnings_unit':row.get('earnings_unit',10000),
                 'source_url':row.get('source_url') or row.get('record_source') or originals[key].get('jbis',''),
+                **({'supplement_source':row['supplement_source']} if row.get('supplement_source') else {}),
                 **({'name_source':row['name_source']} if row.get('name_source') else {}),
                 **({'place_source':row['place_source']} if row.get('place_source') else {}),
                 **({'reported_date':row['reported_date'],'record_source':row['record_source']} if row.get('reported_date') else {})})
+            if linked_course:
+                course = catalog['courses'][linked_course]
+                attach(course, key, '参赛原型马')
+                existing = next((entry for entry in course['records'] if entry['date'] == date
+                                 and norm(entry['race']) == norm(race_title(row.get('name') or row.get('race','')))), None)
+                if not existing:
+                    course['records'].append({**item['records'][-1], 'winner': item['zh'] if str(row.get('place')) == '1' else '—',
+                                              'winner_id': key if str(row.get('place')) == '1' else ''})
             if pid:pi['records'].append({'race_id':'','record_id':key+'-'+date,'date':date,'race':race_title(row.get('name') or row.get('race','')),
                 'horse_id':key,'horse':item['zh'],'place':row.get('place',''),'grade':grade(row.get('grade','')),'distance':row.get('distance'),
                 'course':zh(row.get('track','')),'jockey':zh(jockey.get('name','')),'source_url':row.get('source_url') or row.get('record_source') or originals[key].get('jbis','')})
@@ -1301,6 +1375,8 @@ def build():
     connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference,
                               overrides.get('source_identities', {}).get('memorial_sites', {}))
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
+    catalog['lookup'].update({'registered-'+registered: {'horse_id': hid, 'prototype_id': node_to_prototype[hid]}
+                              for registered, hid in registered_to_node.items() if hid in node_to_prototype})
     catalog['card_aliases']={**entrant_aliases, **{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
         **{'nar-'+lineage:registered_to_node.get(registered,'registered-'+registered) for lineage,registered in nar_registered.items()
            if registered_to_node.get(registered,'registered-'+registered) in catalog['cards']},

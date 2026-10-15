@@ -328,6 +328,51 @@ def collect_nar_people(data):
                 print('NAR person sources',index,'/',len(tasks),'profiles',len(data['nar_people']),flush=True)
     print('NAR person profiles',len(data['nar_people']),flush=True)
 
+def collect_retrospective_careers(data):
+    from racing_pipeline.jra import retrospective_horse
+    from racing_pipeline.sources import pedigree_name, profile_identity
+    index = 'https://prc.jp/jraracingviewer/contents/yushun/index.html'
+    horses = read_window(ROOT/'data/horses_details.js')
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    by_name = {}
+    for key, horse in horses.items():
+        if horse.get('cids'): by_name.setdefault(pedigree_name(horse['ja']), []).append(key)
+    accepted = data.setdefault('retrospective_horses', {})
+    failures = data.setdefault('retrospective_failures', {})
+    try:
+        soup = BeautifulSoup(fetch(index), 'lxml')
+        urls = {urljoin(index, anchor['href']) for anchor in soup.select('a[href]')
+                if re.fullmatch(r'https://prc.jp/jraracingviewer/contents/yushun/\d{3}\.html', urljoin(index, anchor['href']))
+                and any(pedigree_name(value) in by_name for value in [text(anchor), *(img.get('alt', '') for img in anchor.select('img'))])}
+        if not urls: raise ValueError('Racing Viewer memorial directory is missing')
+        failures.pop(index, None)
+    except (OSError, ValueError) as error:
+        failures[index] = str(error)[:150]
+        print('Racing Viewer directory unavailable; existing careers retained', flush=True)
+        return
+    def read(url):
+        html = fetch(url)
+        heading = BeautifulSoup(html, 'lxml').find('h2')
+        name = heading.get_text('\n', strip=True).splitlines()[-1] if heading else ''
+        candidates = by_name.get(pedigree_name(name), [])
+        if len(candidates) != 1: return None
+        key = candidates[0]; raw = corpus.get('horses', {}).get(key, {}); parents = raw.get('pedigree', [])
+        profile = dict(raw.get('profile', {}))
+        if len(parents) >= 4: profile.update({'父': parents[0]['name'], '母': parents[3]['name']})
+        if not profile_identity(horses[key]['ja'], profile): return None
+        return key, retrospective_horse(html, url, horses[key], profile)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {pool.submit(read, url): url for url in sorted(urls)}
+        for future in as_completed(tasks):
+            url = tasks[future]
+            try:
+                item = future.result()
+                if item: accepted[item[0]] = item[1]
+                failures.pop(url, None)
+            except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('verified Racing Viewer careers', len(accepted), flush=True)
+
+
 def collect_replays(data):
     from racing_pipeline.sources import number
     index='https://www.jra.go.jp/gallery/3minmeiba/'
@@ -358,8 +403,11 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if retrospective_only:
+        collect_retrospective_careers(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if hall_people_only:
         collect_jra_hall_people(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -534,6 +582,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         for future in as_completed([pool.submit(person_source,entry) for entry in people.items()]):
             key,item=future.result()
             if item: data['people'][key]=item
+    collect_retrospective_careers(data)
     collect_replays(data)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     print('official hall',len(data['hall']),'courses',len(data['courses']),'people',len(data['people']),'awarded prototypes',len(data['awards']))
@@ -548,5 +597,6 @@ if __name__=='__main__':
     parser.add_argument('--stations-only',action='store_true')
     parser.add_argument('--retired-horses-only',action='store_true')
     parser.add_argument('--hall-people-only',action='store_true')
+    parser.add_argument('--retrospective-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only)

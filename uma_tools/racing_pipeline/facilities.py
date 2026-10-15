@@ -97,6 +97,17 @@ def station_visit(html, url):
     if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', url) and fields.get('見学期間') == '訪問・見学不可':
         return {'name': '见学安排', 'type': '未开放', 'paragraphs': ['牧场不对外开放见学。'],
                 'facts': [], 'source_label': '日本轻种马协会 · 见学资料', 'url': url}
+    if url == 'https://uma-furusato.com/search_farm/1127.html':
+        hours = unicodedata.normalize('NFKC', fields.get('見学時間', ''))
+        memorial = re.search(r'墓参\s*\[夏季・冬季とも\]\s*(\d{1,2}:\d{2})[~～〜—-](\d{1,2}:\d{2})', hours)
+        booking = fields.get('事前連絡', '')
+        if not memorial or fields.get('見学期間') != '年間見学可能' or '墓参のみの場合は直接訪問可能' not in booking:
+            raise ValueError('Meiwa memorial visiting schedule changed')
+        return {'name': '名马墓参', 'type': '墓参',
+                'paragraphs': ['可前往海塞克与草上飞的墓碑致意。墓参者直接前往墓碑区域，牧场建筑与放牧地不开放。'],
+                'facts': [['公布期间', '全年'], ['公布时间', memorial[1]+'—'+memorial[2]], ['预约', '墓参无需预约'],
+                          ['开放范围', '墓碑区域'], ['核验日期', date.today().isoformat()]],
+                'source_label': '日本轻种马协会 · 墓参资料', 'url': url}
     if url == 'https://uma-furusato.com/search_farm/1372.html':
         hours = unicodedata.normalize('NFKC', fields.get('見学時間', ''))
         period = unicodedata.normalize('NFKC', fields.get('見学期間', ''))
