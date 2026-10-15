@@ -869,7 +869,7 @@
     "ファルコンステークス": "猎鹰锦标",
     "阪神牝馬ステークス": "阪神牝马锦标",
     "ファンタジーステークス": "梦幻锦标",
-    "オールウェザー": "全天候",
+    "オールウェザー": "人工赛道",
     "(有) サンデーレーシング": "Sunday Racing 有限公司",
     "(有) 社台レースホース": "社台赛马有限公司",
     "(有) キャロットファーム": "Carrot Farm 有限公司",
@@ -3428,6 +3428,153 @@
     }
   ],
   "courses": {
+    "course-223": {
+      "en": "Kasamatsu Racecourse", "country": "日本", "region": "岐阜县笠松町", "status": "使用中", "surfaces": ["泥地"],
+      "description": "木曾川畔的地方赛场，小栗帽的出道地。",
+      "facts": [["所在地", "日本 · 岐阜县笠松町"], ["方向", "右回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "名马之乡", "text": "笠松赛马场紧邻木曾川，场内设小栗帽铜像，亮相圈位于赛道内侧。一周1100米的紧凑赛道，春季举办小栗帽纪念，秋季举办笠松大奖赛。"}],
+      "tracks": [{"name": "泥地赛道", "period": "NAR 2026年指南", "facts": [["方向", "右回"], ["周长", "1100米"], ["终点前直线", "201米"], ["高低差", "1.92米"]], "source": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=31"}],
+      "sources": [{"label": "NAR 笠松赛马场与赛道（2026）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=31"}]
+    },
+    "course-222": {
+      "en": "Kanazawa Racecourse", "country": "日本", "region": "石川县金泽市", "status": "使用中", "surfaces": ["泥地"],
+      "description": "面向河北潟、可远望白山山脉的北陆赛场。",
+      "facts": [["所在地", "日本 · 石川县金泽市八田町西1"], ["方向", "右回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "北陆的赛马场", "text": "金泽赛马场位于河北潟畔，周围为水田，秋季举办白山大赏典。泥地一周1200米，四个弯道均设起跑引入线，内场保留开阔草坪。"}],
+      "tracks": [{"name": "泥地赛道", "period": "NAR 2026年指南", "facts": [["方向", "右回"], ["周长", "1200米"], ["终点前直线", "236米"], ["高低差", "平坦"]], "source": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=28"}],
+      "sources": [{"label": "NAR 金泽赛马场与赛道（2026）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=28"}]
+    },
+    "course-227": {
+      "en": "Sonoda Racecourse", "country": "日本", "region": "兵库县尼崎市", "status": "使用中", "surfaces": ["泥地"],
+      "description": "尼崎市的紧凑地方赛场，1930年开始举办比赛。",
+      "facts": [["所在地", "日本 · 兵库县尼崎市"], ["首次举办比赛", "1930年12月19日"], ["方向", "右回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "园田的地方赛马", "text": "园田位于尼崎市东北部，1930年首次举办比赛。一周1051米的泥地赛道，对面直道至第三弯道间有缓坡，终点直道较短。"}],
+      "tracks": [{"name": "泥地赛道", "period": "NAR 2026年指南", "facts": [["方向", "右回"], ["周长", "1051米"], ["终点前直线", "213米"], ["高低差", "1.2米"]], "source": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=37"}],
+      "sources": [{"label": "NAR 园田赛道（2026）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=37"}, {"label": "NAR 园田首次举办比赛的报刊考证（2026）", "url": "https://www.keiba.go.jp/furlong/2026/20260810_02/"}]
+    },
+    "course-232": {
+      "en": "Saga Racecourse", "country": "日本", "region": "佐贺县鸟栖市", "status": "使用中", "surfaces": ["泥地"],
+      "description": "鸟栖市的九州赛场，以红砖看台和顺时针亮相圈为特色。",
+      "facts": [["所在地", "日本 · 佐贺县鸟栖市"], ["方向", "右回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "九州的交流赛舞台", "text": "佐贺赛马场设红砖看台，亮相圈采用少见的顺时针行进方式。这里举办佐贺纪念、夏季冠军赛，以及面向九州产马的雾岛赏、蒲公英赏等赛事。"}],
+      "tracks": [{"name": "泥地赛道", "period": "NAR 2026年指南", "facts": [["方向", "右回"], ["周长", "1100米"], ["终点前直线", "200米"], ["高低差", "1米"]], "source": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=46"}],
+      "sources": [{"label": "NAR 佐贺赛马场与赛道（2026）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_3.pdf#page=46"}]
+    },
+    "course-219": {
+      "en": "Funabashi Racecourse", "country": "日本", "region": "千叶县船桥市", "status": "使用中", "surfaces": ["泥地"],
+      "description": "1950年开设的南关东赛场，拥有内外两条左回泥地赛道。",
+      "facts": [["所在地", "日本 · 千叶县船桥市若松1-2-1"], ["开场", "1950年"], ["方向", "左回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "南关东的双圈赛场", "text": "船桥赛马场于1950年开设，是南关东四场之一，2019年起全年举办夜场比赛。外圈一周1400米、内圈1250米，弯道采用内外侧带有高低差的螺旋曲线设计，以减小高速转弯时向外偏移的幅度。"}],
+      "tracks": [{"name": "内外圈泥地赛道", "period": "南关东官方网站展示版本（2026年10月核对）", "facts": [["方向", "左回"], ["外圈周长", "1400米"], ["内圈周长", "1250米"], ["宽度", "外圈25米、内圈20米"]], "image": "https://www.nankankeiba.com/shared/images/course/course_funabashi_hp5.png", "source": "https://www.nankankeiba.com/course_info/19.do"}],
+      "sources": [{"label": "南关东官方 · 船桥赛道", "url": "https://www.nankankeiba.com/course_info/19.do"}, {"label": "NAR 船桥历史与所在地（2023）", "url": "https://www2.keiba.go.jp/pdf/about/sougou/2023/sougou_2_funabashi.pdf"}]
+    },
+    "course-218": {
+      "en": "Urawa Racecourse", "country": "日本", "region": "埼玉县埼玉市", "status": "使用中", "surfaces": ["泥地"],
+      "description": "南关东的左回泥地赛场，赛道与亮相圈贴近观众席。",
+      "facts": [["所在地", "日本 · 埼玉县埼玉市"], ["方向", "左回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "紧凑的南关东赛场", "text": "浦和采用一周1200米的左回泥地赛道，赛道和亮相圈距离观众席较近。第三弯道附近是比赛推进的重要位置，浦和纪念等赛事也让中央与地方的参赛马在这里交锋。"}],
+      "tracks": [{"name": "泥地赛道", "period": "南关东官方网站展示版本（2026年10月核对）", "facts": [["方向", "左回"], ["周长", "1200米"], ["宽度", "16—21.5米"]], "image": "https://www.nankankeiba.com/shared/images/course/course_urawa_hp5.png", "source": "https://www.nankankeiba.com/course_info/18.do"}],
+      "sources": [{"label": "南关东官方 · 浦和赛道", "url": "https://www.nankankeiba.com/course_info/18.do"}]
+    },
+    "course-221": {
+      "en": "Kawasaki Racecourse", "country": "日本", "region": "神奈川县川崎市", "status": "使用中", "surfaces": ["泥地"],
+      "description": "1949年开设的南关东赛场，川崎纪念与全日本两岁优骏的举办地。",
+      "facts": [["所在地", "日本 · 神奈川县川崎市"], ["开场", "1949年"], ["方向", "左回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "城市中的夜场赛马", "text": "川崎赛马场于1949年开设，以一周1200米、弯道紧凑的左回赛道为特色。夜场比赛配合大型屏幕呈现，川崎纪念、全日本两岁优骏及关东橡树大赛等赛事在这里举行。"}],
+      "tracks": [{"name": "泥地赛道", "period": "南关东官方网站展示版本（2026年10月核对）", "facts": [["方向", "左回"], ["周长", "1200米"], ["宽度", "25米"]], "image": "https://www.nankankeiba.com/shared/images/course/course_kawasaki_hp5.png", "source": "https://www.nankankeiba.com/course_info/21.do"}],
+      "sources": [{"label": "南关东官方 · 川崎赛道", "url": "https://www.nankankeiba.com/course_info/21.do"}, {"label": "NAR 川崎赛马场历史与赛事", "url": "https://www.keiba.go.jp/alljapankeiba/race/race_0103_hochi_introduction.html"}]
+    },
+    "course-236": {
+      "en": "Monbetsu Racecourse", "country": "日本", "region": "北海道日高町", "status": "使用中", "surfaces": ["泥地"],
+      "description": "由训练中心改建的北海道赛场，位于日高马产地区。",
+      "facts": [["所在地", "日本 · 北海道沙流郡日高町富川驹丘76-1"], ["开场", "1997年12月"], ["方向", "右回"], ["场地", "泥地"]],
+      "paragraphs": [{"title": "马产地的夜场比赛", "text": "门别赛马场由原训练中心改建，于1997年12月开始举办比赛。北海道竞马的赛季在这里以夜场进行，赛道外圈宽阔、弯道舒缓，内侧另设较短的周回赛道。"}],
+      "tracks": [{"name": "泥地外圈 · 2000米", "period": "NAR 2023年北海优骏介绍", "facts": [["方向", "右回"], ["外圈周长", "1600米"], ["终点前直线", "330米"]], "image": "https://www.keiba.go.jp/raceseries/race/ds2023/0615/img/race_course.png", "source": "https://www.keiba.go.jp/raceseries/race/ds2023/0615/introduction.html"}, {"name": "内外圈赛道参数", "period": "NAR 2024年指南", "facts": [["外圈周长", "1600米"], ["内圈周长", "1376米"], ["终点前直线", "外圈330米、内圈218米"], ["高低差", "1.54米"]], "source": "https://www.keiba.go.jp/pdf/about/sougou/2024/sougou_2.pdf"}],
+      "sources": [{"label": "NAR 门别历史与所在地（2026）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_2_monbetu.pdf"}, {"label": "NAR 门别赛道与北海优骏（2023）", "url": "https://www.keiba.go.jp/raceseries/race/ds2023/0615/introduction.html"}, {"label": "NAR 门别内外圈参数（2024）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2024/sougou_2.pdf"}]
+    },
+    "course-233": {
+      "en": "Arao Racecourse", "country": "日本", "region": "熊本县荒尾市", "status": "已停用", "surfaces": ["泥地"],
+      "description": "熊本县荒尾市的历史地方赛场，2011年结束举办比赛。",
+      "facts": [["所在地", "日本 · 熊本县荒尾市"], ["场地", "泥地"], ["方向", "右回"], ["最后举办比赛", "2011年12月23日"]],
+      "paragraphs": [{"title": "九州的历史赛场", "text": "荒尾赛马场曾承办面向九州产马的雾岛赏、蒲公英赏等中央与地方交流赛，月光玫瑰也曾在这里参赛。2011年12月23日举行最后一次比赛，赛马场关闭后，旧址曾保留场外售票设施，后来逐步拆除看台并整备土地。"}],
+      "sources": [{"label": "NAR 荒尾最后举办日与旧址近况（2024）", "url": "https://www.keiba.go.jp/furlong/2024/20240110_01/"}, {"label": "NAR 荒尾蒲公英赏历史（2011）", "url": "https://www.keiba.go.jp/furlong/2011/highlight_data/12/1201-01.html"}]
+    },
+    "course-ロンシャン": {
+      "zh": "隆尚赛马场", "en": "ParisLongchamp", "aliases": ["巴黎隆尚赛马场", "パリロンシャン"], "country": "法国", "region": "巴黎", "status": "使用中", "surfaces": ["草地"],
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/france/img/course/pic_longchamp01.jpg",
+      "description": "位于巴黎布洛涅森林、凯旋门赏的主要举办地。",
+      "facts": [["所在地", "法国 · 巴黎第十六区"], ["开场", "1857年"], ["方向", "右回、直线赛道"], ["场地", "草地"]],
+      "paragraphs": [
+        {"title": "巴黎的经典赛场", "text": "隆尚赛马场位于巴黎西部的布洛涅森林，1857年开场，凯旋门赏、巴黎大赏及法国一千、二千坚尼等重要赛事均在这里举行。2015年凯旋门赏后展开看台等设施改建，正式场名也改为巴黎隆尚。"},
+        {"title": "起伏与假直道", "text": "草地设大、中、小周回赛道及短途直线赛道。凯旋门赏使用大赛道2400米：途中先上坡再下坡，经过称为“假直道”的直线路段后才进入终点直道。改建后的部分比赛使用开放式内栏，在直道入口为马群增加行进空间。"}
+      ],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/france/img/course/pic_longchamp01.jpg", "label": "巴黎隆尚赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/france/racecourse.html"}],
+      "tracks": [{"name": "草地大赛道 · 2400米", "period": "改建后 · JRA 2025年介绍", "facts": [["方向", "右回"], ["大赛道周长", "2750米"], ["终点前直线", "533米"], ["高低差", "10米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/france/img/course/pic_course_longchamp.png", "source": "https://www.jra.go.jp/keiba/overseas/country/france/racecourse.html"}],
+      "sources": [{"label": "JRA 隆尚历史与赛道（2025）", "url": "https://www.jra.go.jp/keiba/overseas/country/france/racecourse.html"}]
+    },
+    "course-シャンティ": {
+      "zh": "尚蒂伊赛马场", "en": "Chantilly", "aliases": ["シャンティイ"], "country": "法国", "region": "尚蒂伊", "status": "使用中", "surfaces": ["草地", "人工赛道"],
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/france/img/course/pic_chantilly01.jpg",
+      "description": "以尚蒂伊城与大马厩为背景，法国德比和橡树大赛的举办地。",
+      "facts": [["所在地", "法国 · 尚蒂伊"], ["首次举办比赛", "1834年5月15日"], ["周回方向", "右回"], ["场地", "草地、人工赛道"]],
+      "paragraphs": [
+        {"title": "城堡与法国经典赛", "text": "尚蒂伊于1834年首次举办比赛，赛场以尚蒂伊城和大马厩为背景，长期承办法国德比及橡树大赛。附近森林中的调教中心也是法国纯血马训练的重要据点。"},
+        {"title": "凯旋门赏的代替场地", "text": "隆尚改建期间，2016、2017年的凯旋门赏改在尚蒂伊草地外圈2400米举行。赛道第三、第四弯道附近先下后上，进入约600米的终点直道后仍需应对上坡；草地内侧另设人工赛道。"}
+      ],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/france/img/course/pic_chantilly01.jpg", "label": "尚蒂伊赛马场 · JRA 2017年介绍照片", "source": "https://www.jra.go.jp/keiba/overseas/country/france/chantilly.html"}],
+      "tracks": [{"name": "草地外圈 · 2400米", "period": "2016、2017年凯旋门赏使用赛道", "facts": [["方向", "右回"], ["周长", "2400米"], ["终点前直线", "约600米"], ["高低差", "10米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/france/img/course/course_chantilly.png?=vrsion2024", "source": "https://www.jra.go.jp/keiba/overseas/country/france/chantilly.html"}],
+      "sources": [{"label": "JRA 尚蒂伊历史与凯旋门赏赛道（2017）", "url": "https://www.jra.go.jp/keiba/overseas/country/france/chantilly.html"}]
+    },
+    "course-チャーチルダウンズ": {
+      "en": "Churchill Downs", "country": "美国", "region": "肯塔基州路易维尔", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/pic_churchilldowns01.jpg?version=2023",
+      "description": "肯塔基德比的举办地，1875年开场的美国经典赛场。",
+      "facts": [["所在地", "美国 · 肯塔基州路易维尔"], ["开场", "1875年5月17日"], ["方向", "左回"], ["场地", "泥地、草地"]],
+      "paragraphs": [
+        {"title": "肯塔基德比的故乡", "text": "丘吉尔园由梅里韦瑟·刘易斯·克拉克推动建成，名称来自提供土地的丘吉尔兄弟。1875年5月17日开场时，首届肯塔基德比与橡树大赛就在这里举行，此后逐渐成为美国春季赛马的重要舞台。"},
+        {"title": "内外两条赛道", "text": "外侧为一英里泥地赛道，内侧为草地赛道。肯塔基德比从第四弯道附近的引入线起跑，经过看台前直道后再绕场一周。2021年后草地进行全面更新，2024年德比前亦完成亮相圈及看台等设施改造。"}
+      ],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/pic_churchilldowns01.jpg?version=2023", "label": "丘吉尔园赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/america/racecourse.html"}],
+      "tracks": [{"name": "泥地赛道", "period": "JRA 2026年介绍", "facts": [["方向", "左回"], ["周长", "约1609米（一英里）"], ["内侧草地周长", "约1408米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/course_churchilldowns.png", "source": "https://www.jra.go.jp/keiba/overseas/country/america/racecourse.html"}],
+      "sources": [{"label": "JRA 丘吉尔园历史与赛道（2026）", "url": "https://www.jra.go.jp/keiba/overseas/country/america/racecourse.html"}]
+    },
+    "course-サンタアニタパーク": {
+      "en": "Santa Anita Park", "country": "美国", "region": "加利福尼亚州阿卡迪亚", "status": "使用中", "surfaces": ["泥地", "草地", "历史人工赛道"],
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/pic_santaanitapark01.jpg",
+      "description": "圣盖博山麓的加州赛场，拥有内侧草地与山坡短途赛道。",
+      "facts": [["所在地", "美国 · 加利福尼亚州阿卡迪亚"], ["方向", "左回"], ["当前场地", "泥地、草地"]],
+      "paragraphs": [
+        {"title": "加州的赛马据点", "text": "圣安妮塔位于洛杉矶附近的阿卡迪亚、圣盖博山麓。早期赛场于1907年建立，1930年代发展为现址的大型竞赛设施，后来多次承办育马者杯。1995年与东京城市竞马建立友好交流，东京城市杯也成为双方的纪念赛事。"},
+        {"title": "草地、泥地与人工赛道时期", "text": "主赛道位于外圈，草地在内侧，山坡草地引入线会穿越主赛道后接入周回草地。2007年主赛道改为人工材料，2008年育马者杯经典赛也在人工赛道举行；2010年主赛道恢复泥地。"}
+      ],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/pic_santaanitapark01.jpg", "label": "圣安妮塔赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/america/santaanitapark.html"}],
+      "tracks": [{"name": "泥地赛道 · 2000米", "period": "2010年恢复泥地后 · JRA 2023年介绍", "facts": [["方向", "左回"], ["周长", "约一英里"], ["终点前直线", "约300米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/course_santaanitapark_d2000.png", "source": "https://www.jra.go.jp/keiba/overseas/country/america/santaanitapark.html"}, {"name": "主赛道 · 人工材料时期", "period": "2007—2010年", "facts": [["场地", "人工赛道"]], "source": "https://www.jra.go.jp/keiba/overseas/country/america/santaanitapark.html"}],
+      "sources": [{"label": "JRA 圣安妮塔历史、场地变更与赛道（2023）", "url": "https://www.jra.go.jp/keiba/overseas/country/america/santaanitapark.html"}]
+    },
+    "course-デルマー": {
+      "en": "Del Mar", "country": "美国", "region": "加利福尼亚州德尔马", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/pic_delmar01.jpg",
+      "description": "圣迭戈北部的海滨赛场，1937年在郡博览会场地内开设。",
+      "facts": [["所在地", "美国 · 加利福尼亚州德尔马"], ["开场", "1937年"], ["方向", "左回"], ["场地", "泥地、草地"]],
+      "paragraphs": [
+        {"title": "海滨的夏季赛马", "text": "德尔马赛马场于1937年在圣迭戈郡博览会场地内开设，歌手宾·克罗斯比等人参与推动，西班牙殖民风格看台成为其特色。赛场长期以夏季举办为主，好莱坞园关闭后增加了秋季赛程，也开始承办育马者杯。"},
+        {"title": "紧凑的双层周回", "text": "主赛道为一英里泥地，内侧草地约1408米。与日本和欧洲的大型草地赛道相比，内圈转弯紧凑，终点直道较短；不同距离通过看台前或对面直道的起点组织周回。"}
+      ],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/pic_delmar01.jpg", "label": "德尔马赛马场 · JRA 2025年介绍照片", "source": "https://www.jra.go.jp/keiba/overseas/country/america/delmar.html"}],
+      "tracks": [{"name": "泥地赛道 · 2000米", "period": "JRA 2025年介绍", "facts": [["方向", "左回"], ["周长", "约1609米"], ["终点前直线", "约280米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/course_delmar_d2000.png", "source": "https://www.jra.go.jp/keiba/overseas/country/america/delmar.html"}, {"name": "草地赛道 · 1600米", "period": "JRA 2025年介绍", "facts": [["方向", "左回"], ["周长", "约1408米"], ["终点前直线", "约249米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/course_delmar_1600.png", "source": "https://www.jra.go.jp/keiba/overseas/country/america/delmar.html"}],
+      "sources": [{"label": "JRA 德尔马历史与赛道（2025）", "url": "https://www.jra.go.jp/keiba/overseas/country/america/delmar.html"}]
+    },
+    "course-ベルモントパーク": {
+      "en": "Belmont Park", "country": "美国", "region": "纽约州埃尔蒙特", "status": "使用中", "surfaces": ["泥地", "草地", "人工赛道"],
+      "description": "纽约的传统大型赛场，2026年完成重建后恢复举办比赛。",
+      "facts": [["所在地", "美国 · 纽约州"], ["开场", "1905年5月4日"], ["重建后恢复举办", "2026年9月18日"], ["方向", "左回"]],
+      "paragraphs": [
+        {"title": "纽约的传统赛场", "text": "贝蒙园于1905年开场，以一英里半的大型泥地赛道闻名，长期承办美国三冠最后一关贝蒙锦标。花碗锦标、斗士锦标等草地赛事也在这里举行。"},
+        {"title": "2026年的重建", "text": "经过整体重建，贝蒙园于2026年9月18日恢复举办比赛。新设施包括重新铺设的泥地、两条草地赛道及新增的一英里Tapeta人工赛道，使赛场能够在三种场地上举办比赛。"}
+      ],
+      "tracks": [{"name": "改建前泥地赛道", "period": "2026年整体重建前", "facts": [["方向", "左回"], ["周长", "一英里半，约2400米"], ["终点前直线", "约330米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/america/img/course/course_belmont.png?=vrsion2024", "source": "https://www.jra.go.jp/keiba/overseas/country/america/belmontpark.html"}, {"name": "重建后主赛道与人工赛道", "period": "2026年9月恢复举办后", "facts": [["泥地周长", "一英里半"], ["人工赛道周长", "一英里"], ["人工材料", "Tapeta"], ["草地", "两条赛道"]], "source": "https://www.nyra.com/belmont/news/nyra-announces-opening-of-main-track-and-tapeta-at-belmont-park/"}],
+      "sources": [{"label": "NYRA 贝蒙园重建后开放资料", "url": "https://www.nyra.com/belmont/"}, {"label": "NYRA 重建后赛道介绍（2026）", "url": "https://www.nyra.com/belmont/news/nyra-announces-opening-of-main-track-and-tapeta-at-belmont-park/"}, {"label": "JRA 贝蒙园历史与改建前赛道", "url": "https://www.jra.go.jp/keiba/overseas/country/america/belmontpark.html"}]
+    },
     "course-210-old": {
       "zh":"盛冈赛马场（旧址）", "country":"日本", "region":"岩手县盛冈市高松", "status":"已停用", "surfaces":["泥地"],
       "description":"位于盛冈高松地区的旧赛马场，雪之美人曾在此出道。",
