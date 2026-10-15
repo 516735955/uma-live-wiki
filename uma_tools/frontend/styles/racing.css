@@ -1,4 +1,7 @@
 /* Racing pages reuse the archive, entity, horse and anime components. */
+.racing-detail > .entity-hero-text { grid-template-columns:minmax(0,1fr); }
+.racing-detail > .entity-hero-text::before { width:6px; background:var(--ui-cobalt); }
+.racing-detail > .entity-hero-text .entity-meta { width:100%; max-width:none; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .racing-detail .racing-logo-cover { aspect-ratio:16/10; background:#fff; }
 .racing-detail .racing-logo-cover img { object-fit:contain; padding:20px; box-sizing:border-box; }
 .racing-results { min-width:1050px; }
@@ -41,6 +44,7 @@
 .racing-silks img { width:64px; height:80px; object-fit:contain; }
 .racing-silks figcaption { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
 @media(max-width:700px) {
+ .racing-detail > .entity-hero-text .entity-meta { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .racing-sheet .sheet-panel { top:auto; bottom:0; left:0; transform:none; width:100%; max-height:85dvh; border-radius:18px 18px 0 0; }
  .racing-sheet .inspector-card { padding:24px 18px; }
  .racing-pedigree { min-height:650px; }
