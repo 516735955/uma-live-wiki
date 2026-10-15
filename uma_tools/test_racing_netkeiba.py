@@ -1,13 +1,47 @@
 """Exercise membership previews, source identities and incremental missing-work selection."""
 import unittest
 
-from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, overseas_local_reference
-from sync_racing_netkeiba import source_plan, browser_fetch
+from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference
+from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_entrant_profile_uses_direct_parents_instead_of_maternal_grandsire_or_siblings(self):
+        html = '''<section class="ProfileHeader"><h1>ビンゴチムール</h1><div class="Data">
+        <span><a href="https://en.netkeiba.com/db/horse/1982105010/">Bingo Timur</a></span><span>牡</span><span>黒鹿毛</span></div></section>
+        <table><tr><th>父</th><td><a href="/horse/000a00044f/">キングオブダービー</a></td></tr>
+        <tr><th>母</th><td><a href="/horse/1955106791/">ビンゴモレロ</a><p>母父:<a href="/horse/000a000409/">デュール</a></p></td></tr>
+        <tr><th>兄弟馬</th><td><a href="/horse/1991100440/">メイショウユウシ</a></td></tr>
+        <tr><th>生年月日</th><td>1982年</td></tr></table>'''
+        url = 'https://db.sp.netkeiba.com/horse/1982105010/'
+        profile = horse_profile(html, url, 'ビンゴチムール')
+        self.assertEqual([parent['id'] for parent in profile['parents']], ['000a00044f', '1955106791'])
+        self.assertEqual(profile['en'], 'Bingo Timur')
+        self.assertEqual(horse_profile(html, url, 'Bingo Timur')['id'], profile['id'])
+        self.assertEqual(profile['profile']['生年月日'], '1982年')
+        for changed in [html.replace('ProfileHeader', 'Recommendation'), html.replace('1955106791', '1982105010'), html.replace('/horse/1955106791/', '/owner/1955106791/')]:
+            with self.assertRaises(ValueError): horse_profile(changed, url, 'ビンゴチムール')
+
+    def test_entrant_queue_follows_only_three_ancestor_generations_and_retains_known_facts(self):
+        url = lambda key: 'https://db.sp.netkeiba.com/horse/' + key + '/'
+        corpus = {'netkeiba_races': {'race': {'entrants': [{'prototype_id': 'new', 'horse': {'name': 'child', 'url': url('1')}}]}},
+                  'netkeiba_entrants': {str(i): {'parents': [{'id': str(i+1), 'name': str(i+1), 'source_url': url(str(i+1))}]} for i in range(1, 4)}}
+        self.assertEqual(list(entrant_profile_plan(corpus)), ['4'])
+        corpus['netkeiba_entrants']['4'] = {'parents': [{'id': '5', 'name': '5', 'source_url': url('5')}]}
+        self.assertEqual(entrant_profile_plan(corpus), {})
+        self.assertEqual(set(entrant_profile_plan(corpus, refresh=True)), {'1', '2', '3', '4'})
+        self.assertEqual(entrant_profile_plan(corpus, ['other']), {})
+
+    def test_parent_registrations_bind_through_a_shared_child_and_both_ordered_names(self):
+        profiles = {'1': {'parents': [{'id': '2', 'name': 'Sire'}, {'id': '3', 'name': 'Dam'}]}}
+        nodes = {'sire': {'en': 'Sire'}, 'dam': {'ja': 'Dam'}}
+        edges = {'child': ['sire', 'dam']}
+        self.assertEqual(parent_registration_links(profiles, {'1': 'child'}, nodes, edges), {'1': 'child', '2': 'sire', '3': 'dam'})
+        self.assertEqual(parent_registration_links(profiles, {}, nodes, edges), {})
+        self.assertEqual(parent_registration_links(profiles, {'1': 'child', '3': 'other'}, nodes, edges), {'1': 'child', '3': 'other'})
 
     def test_browser_batches_keep_protocol_errors_out_of_output(self):
         import contextlib

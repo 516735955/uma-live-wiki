@@ -8,7 +8,7 @@ import re
 import subprocess
 
 from knowledge_io import ROOT, read_json, read_window, write_text
-from racing_pipeline.netkeiba import career, result, horse_key, finishing_status, overseas_local_reference
+from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, normalized
 from racing_pipeline.sources import horse_identity
 from sync_knowledge import update_lock
 
@@ -92,6 +92,54 @@ def browser_fetch(urls, refresh=False):
             raise RuntimeError('netkeiba browser stopped (' + reason + '); previously cached pages remain available')
 
 
+def entrant_profile_plan(corpus, horse_ids=(), refresh=False):
+    """Follow result links and three parent generations without creating horse pages."""
+    profiles = corpus.get('netkeiba_entrants', {})
+    queue = {}; conflicts = set()
+    for race in corpus.get('netkeiba_races', {}).values():
+        if horse_ids and not any(row.get('prototype_id') in horse_ids for row in race['entrants']):
+            continue
+        for row in race['entrants']:
+            url = row.get('horse', {}).get('url', '')
+            registered = horse_key(url)
+            if not registered: continue
+            primary = corpus.get('jra_entrants', {}).get(registered, {}).get('profile', {})
+            if primary.get('父') and primary.get('母'): continue
+            name = row['horse']['name']
+            if registered in queue and normalized(queue[registered]['name']) != normalized(name):
+                conflicts.add(registered)
+            queue.setdefault(registered, {'name': name, 'url': url, 'depth': 0})
+    for depth in range(3):
+        for registered, item in list(queue.items()):
+            if item['depth'] != depth: continue
+            for parent in profiles.get(registered, {}).get('parents', []):
+                queue.setdefault(parent['id'], {'name': parent['name'], 'url': parent['source_url'], 'depth': depth + 1})
+    return {registered: item for registered, item in queue.items() if registered not in conflicts and (refresh or registered not in profiles)}
+
+
+def collect_entrant_profiles(corpus, args):
+    saved = 0; error = ''
+    # New parent links become eligible on the next incremental run.
+    planned = entrant_profile_plan(corpus, args.horse or (), args.refresh)
+    urls = [item['url'] for item in planned.values() if args.refresh or not cached(item['url'])]
+    if not args.cache_only:
+        try: browser_fetch(urls[:args.limit], args.refresh)
+        except RuntimeError as failure: error = str(failure)
+    failures = corpus.setdefault('netkeiba_failures', {})
+    for registered, item in planned.items():
+        html = cached(item['url'])
+        if not html: continue
+        try:
+            profile = horse_profile(html, item['url'], item['name'])
+            if profile['id'] != registered: raise ValueError('Entrant registration changed')
+            corpus.setdefault('netkeiba_entrants', {})[registered] = profile
+            failures.pop(item['url'], None); saved += 1
+        except ValueError as failure:
+            failures[item['url']] = str(failure)
+    print(f'netkeiba entrant profiles saved {saved}; pending {len(entrant_profile_plan(corpus, args.horse or ()))}', flush=True)
+    return error
+
+
 def collect(args):
     originals = read_window(ROOT/'data/horses_details.js')
     corpus = read_json(DESTINATION,{})
@@ -105,10 +153,16 @@ def collect(args):
     if args.plan:
         print(json.dumps({'horses':len(pending),'missing_known_starts':sum(len(item['missing']) for item in pending.values()),
                           'known_races_needing_fields':len({race['id'] for item in pending.values() for race in item['fields'].values()}),
-                          'pending':{key:len(item['missing']) for key,item in pending.items()}},ensure_ascii=False))
+                          'pending':{key:len(item['missing']) for key,item in pending.items()},
+                          'entrant_profiles_pending':len(entrant_profile_plan(corpus,args.horse or ()))},ensure_ascii=False))
         return
     if not READY.exists() and not args.cache_only:
         print('netkeiba member collection is not configured; public source updates continue')
+        return
+    if args.profiles_only:
+        error = collect_entrant_profiles(corpus, args)
+        write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
+        if error: raise RuntimeError(error)
         return
     # Cached careers do not consume the network batch, so later horses progress too.
     uncached = [item['url'] for item in pending.values() if not cached(item['url'])]
@@ -210,6 +264,8 @@ def collect(args):
             record['race_id'] = race_ids.get(record['source_race_id'],'')
             if record['race_id'] or record.get('place') in ['取消','除外']:
                 failures.pop(record['source_url'],None)
+    if not browser_error:
+        browser_error = collect_entrant_profiles(corpus, args)
     write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
     print(f'netkeiba full results saved {saved}; unresolved sources {len(failures)}',flush=True)
     if browser_error:
@@ -222,6 +278,7 @@ def main():
     parser.add_argument('--login',action='store_true',help='Save a dedicated member browser session after interactive sign-in')
     parser.add_argument('--managed',action='store_true')
     parser.add_argument('--cache-only',action='store_true')
+    parser.add_argument('--profiles-only',action='store_true',help='Incrementally collect result entrants and their linked ancestors')
     parser.add_argument('--fields',action='store_true',help='Also fill missing odds, popularity and actual earnings in established Japanese results')
     parser.add_argument('--refresh',action='store_true')
     parser.add_argument('--limit',type=int,default=12,help='Maximum new career pages and result pages per incremental batch')

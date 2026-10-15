@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name
 from racing_pipeline.honors import achievements, annual_awards, race_name
-from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference
+from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals
 from build_pedigree import source_index, make_canonicalizer
 
@@ -104,7 +104,7 @@ def build():
         if row.get('real_name_en'):names[norm(row['real_name_en'])]=chinese
     for key, value in {**overrides.get('names', {}),**overrides.get('person_names',{})}.items():
         names[norm(key)] = value
-    for raw in corpus.get('jra_entrants',{}).values():
+    for raw in [*corpus.get('jra_entrants',{}).values(), *corpus.get('netkeiba_entrants',{}).values()]:
         accepted=names.get(norm(raw.get('name','')))
         if raw.get('en') and accepted and not re.search(r'[\u3040-\u30ff]',accepted):
             names.setdefault(norm(raw['en']),accepted)
@@ -121,7 +121,7 @@ def build():
     def zh(value):
         value = str(value or '').strip()
         if norm(value) in term_lookup:return term_lookup[norm(value)]
-        fixed = {'牡':'牡马','牝':'牝马','セン':'阉马','芝':'草地','ダ':'泥地','ダート':'泥地','障':'障碍',
+        fixed = {'牡':'牡马','牝':'牝马','セン':'阉马','セ':'阉马','騸':'阉马','芝':'草地','ダ':'泥地','ダート':'泥地','障':'障碍',
                  'TURF':'草地','DIRT':'泥地','JUMP':'障碍','FIRM':'良','GOOD':'稍重','SOFT':'重','HEAVY':'不良',
                  'FINE':'晴','CLOUDY':'阴','RAIN':'雨','クビ':'颈差','アタマ':'头差','ハナ':'鼻差','NK':'颈差','HD':'头差','NS':'鼻差',
                  '栗 東':'栗东','美 浦':'美浦','RITTO':'栗东','MIHO':'美浦','JPN':'日本','USA':'美国','GB':'英国','IRE':'爱尔兰','FR':'法国','CAN':'加拿大','GER':'德国',
@@ -264,6 +264,8 @@ def build():
         parents=row.get('parents',{})
         if parents.get('sire') and parents.get('dam'):
             edges[hid]=[legacy_to_node.get(parents['sire'],''),legacy_to_node.get(parents['dam'],'')]
+
+    registered_to_node = parent_registration_links(corpus.get('netkeiba_entrants', {}), registered_to_node, nodes, edges)
 
     person_refs={};person_alias_ids={}
     def person_label(value):
@@ -657,6 +659,24 @@ def build():
         if race.get('event_id'): catalog['events'][race['event_id']]['anime'].append(entry)
         for proto in race['related_horses']: catalog['horses'][proto]['anime'].append(entry)
 
+    for registered, raw in corpus.get('netkeiba_entrants', {}).items():
+        hid = registered_to_node.get(registered, 'registered-' + registered)
+        item = nodes.setdefault(hid, {'id': hid, 'ja': raw['name'], 'zh': zh(raw['name']),
+                                    'source_url': raw['source_url'], 'profile': {}})
+        for field, value in raw.get('profile', {}).items():
+            if field in ['生年月日', '性別', '毛色', '産地'] and value:
+                item.setdefault('profile', {}).setdefault(field, value)
+        if raw.get('en'): item.setdefault('en', raw['en'])
+        item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url']]))
+        parents = list(edges.get(hid, ['', '']))
+        while len(parents) < 2: parents.append('')
+        for parent in raw.get('parents', []):
+            parent_id = registered_to_node.get(parent['id'], 'registered-' + parent['id'])
+            nodes.setdefault(parent_id, {'id': parent_id, 'ja': parent['name'], 'zh': zh(parent['name']),
+                                        'source_url': parent['source_url'], 'profile': {}})
+            index = 0 if parent['role'] == '父' else 1
+            if not parents[index] and parent_id != hid: parents[index] = parent_id
+        if any(parents): edges[hid] = parents
     for registered,raw in corpus.get('jra_entrants',{}).items():
         hid=registered_to_node.get(registered,'registered-'+registered)
         p=raw.get('profile',{})
@@ -760,7 +780,7 @@ def build():
             name=nodes.get(pid,{}).get('zh','') or (named[index] if index<len(named) else '')
             if name:card_parents.append({'id':pid,'zh':name,'label':label})
         catalog['cards'][hid] = {'id':hid,'zh':node['zh'],'ja':node['ja'],'en':node.get('en',''),
-            'facts':[[label,date_text(p[field]) if label=='生日' else zh(p[field])] for label,field in [('生日','生年月日'),('性别','性別'),('毛色','毛色'),('产地','産地')] if p.get(field)],
+            'facts':[['出生年份' if label=='生日' and re.fullmatch(r'\d{4}年?',p[field]) else label,date_text(p[field]) if label=='生日' else zh(p[field])] for label,field in [('生日','生年月日'),('性别','性別'),('毛色','毛色'),('产地','産地')] if p.get(field)],
             'parents':card_parents,
             'relations':relations,'breeding':[],'sources':[{'label':'JBIS 马匹资料','url':node['source_url']}]}
         if not p.get('生年月日') and node.get('born'):catalog['cards'][hid]['facts'].append(['出生年份',str(node['born'])+' 年'])

@@ -52,6 +52,62 @@ def horse_key(url):
     return found[1] if found else ''
 
 
+def horse_profile(html, url, expected_name):
+    """Read basic facts and directly linked parents from the horse's own profile."""
+    registered = horse_key(url)
+    soup = BeautifulSoup(html, 'lxml')
+    header = soup.select_one('.ProfileHeader')
+    heading = header.find('h1') if header else None
+    english = next((text(a) for a in header.select('a[href]')
+                    if urlsplit(urljoin(url, a['href'])).hostname == 'en.netkeiba.com' and horse_key(urljoin(url, a['href'])) == registered), '') if header else ''
+    if not registered or not heading or not normalized(expected_name) or normalized(expected_name) not in {normalized(text(heading)), normalized(english)}:
+        raise ValueError('netkeiba profile identity does not match the observed horse')
+    profile = {}; parents = []
+    for row in soup.select('table tr'):
+        label = row.find('th', recursive=False); cell = row.find('td', recursive=False)
+        if not label or not cell:
+            continue
+        field = text(label)
+        if field in ['生年月日', '産地']:
+            profile[field] = text(cell)
+        if field in ['父', '母']:
+            anchor = cell.find('a', href=True)
+            link = urljoin(url, anchor['href']) if anchor else ''
+            if not horse_key(link) or horse_key(link) == registered or not text(anchor):
+                raise ValueError('netkeiba parent registration is missing or circular')
+            parents.append({'role': field, 'id': horse_key(link), 'name': text(anchor), 'source_url': link})
+            profile[field] = text(anchor)
+    if {parent['role'] for parent in parents} != {'父', '母'} or len(parents) != 2:
+        raise ValueError('netkeiba profile does not publish both parents')
+    data = header.select_one('.Data')
+    for span in data.find_all('span', recursive=False) if data else []:
+        value = text(span)
+        if value in ['牡', '牝', 'セ', '騸']: profile['性別'] = value
+        if re.fullmatch(r'(?:黒鹿|青鹿|鹿|栗|栃栗|青|芦|白|尾花栗)毛', value): profile['毛色'] = value
+    return {'id': registered, 'name': text(heading), 'en': english, 'source_url': url,
+            'profile': profile, 'parents': sorted(parents, key=lambda parent: parent['role'] != '父')}
+
+
+def parent_registration_links(profiles, registered_to_node, nodes, edges):
+    """Anchor parent registrations through an established child and ordered parent pair."""
+    links = dict(registered_to_node)
+    while True:
+        proposed = {}
+        for registered, raw in profiles.items():
+            child = links.get(registered)
+            parents = edges.get(child, [])
+            incoming = raw.get('parents', [])
+            if len(parents) != 2 or not all(parents) or len(incoming) != 2: continue
+            if not all(normalized(parent['name']) in {normalized(nodes.get(hid, {}).get(field)) for field in ['ja', 'en']}
+                       and links.get(parent['id'], hid) == hid for parent, hid in zip(incoming, parents)):
+                continue
+            for parent, hid in zip(incoming, parents): proposed.setdefault(parent['id'], set()).add(hid)
+        additions = {registered: next(iter(candidates)) for registered, candidates in proposed.items()
+                     if len(candidates) == 1 and registered not in links}
+        if not additions: return links
+        links.update(additions)
+
+
 def finishing_status(value):
     value=unicodedata.normalize('NFKC',value).strip()
     demoted=re.fullmatch(r'(\d+)\s*\(\s*(?:降|降着)\s*\)',value)

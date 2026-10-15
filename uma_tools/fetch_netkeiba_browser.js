@@ -31,8 +31,8 @@ function networkProxy() {
 function sourceUrl(value) {
   const url = new URL(value);
   if (url.origin !== 'https://db.sp.netkeiba.com' ||
-      !/^\/(?:horse\/result\/[\da-z]+|race\/[\da-z]{12})\/$/i.test(url.pathname) || url.search) {
-    throw new Error('Expected an observed netkeiba career or result URL');
+      !/^\/(?:horse\/(?:result\/)?[\da-z]+|race\/[\da-z]{12})\/$/i.test(url.pathname) || url.search) {
+    throw new Error('Expected an observed netkeiba horse or result URL');
   }
   return url.href;
 }
