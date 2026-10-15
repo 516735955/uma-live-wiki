@@ -118,6 +118,9 @@ def collect(args):
                 profile.update(reported_born=profile['born'], born=originals[key]['born'], birth_year_source='registered-search')
             parents = parent_names(key, originals[key], history, pedigree)
             if not matches(profile, originals[key], parents):
+                checked[key] = date.today().isoformat()
+                if any(norm(parent['name']) in ['merenonreferencee', 'perenonreference'] for parent in profile['parents']):
+                    raise ValueError('France Galop does not publish both registered parents; existing identity is retained')
                 raise ValueError('French name, birth year and both parents do not match the registered identity')
             old_rows = {row['source_url']: row for row in profiles.get(key, {}).get('records', [])}
             for row in profile['records']:
