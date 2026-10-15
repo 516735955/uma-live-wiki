@@ -12,6 +12,8 @@ const GENERATED = new Set([
   'appearance_index.json', 'voice_actor_profiles.json', 'catalog_manifest.json',
   'anime_catalog.json', 'anime_relation_index.json', 'pedigree_data.js',
   'character_pedigree_meta.js',
+  'racing/catalog.json',
+  'horses_list.js',
 ]);
 const RUNTIME = new Set(['news_snapshot.json', 'lantis_news.json', 'music/source_status.json']);
 

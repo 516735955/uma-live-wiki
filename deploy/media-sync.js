@@ -1,9 +1,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-
 const { writeJournal } = require('./write-journal');
-const MEDIA = ['album_covers', 'uma_avatars', 'uma_moe', 'uma_official', 'uma_va', 'video_thumbs', 'uma_tools/img', 'data/anime/credit_evidence'];
+const MEDIA = ['album_covers', 'uma_avatars', 'uma_moe', 'uma_official', 'uma_va', 'video_thumbs', 'uma_tools/img', 'data/anime/credit_evidence', 'data/racing/media'];
 
 function images(root) {
   const result = [];
