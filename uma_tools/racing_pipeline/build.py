@@ -13,6 +13,7 @@ from urllib.parse import unquote, urlsplit
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name
 from racing_pipeline.honors import achievements, annual_awards, race_name
+from racing_pipeline.netkeiba import result_field_supplements
 from build_pedigree import source_index, make_canonicalizer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -402,8 +403,16 @@ def build():
                 'hero_facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],['场地',zh(raw.get('surface',''))]],
                 'source_type':raw.get('source_type') or ('jra' if 'jra.go.jp' in raw['source_url'] else 'nar' if 'keiba.go.jp' in raw['source_url'] else 'archive' if 'ahonoora.com' in raw['source_url'] else 'jbis')}
         race['prize_conditions']=[schedule for schedule in raw.get('published_prizes',[]) if country=='日本' or schedule['currency']!='JPY']
+        member=corpus.get('netkeiba_races',{}).get(race_id)
+        field_updates=result_field_supplements(raw,member) if member and member is not raw else {}
+        for row in race['entrants']:
+            fields=field_updates.get(row.get('number'))
+            if fields:
+                row.update(fields)
+                row['field_sources']={key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','result_note']}
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
+        if field_updates:race['sources'].append({'label':'netkeiba 赛果补充','url':member['source_url']})
         race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',condition_label),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in raw['entrants'])))] if value]
         numbers=Counter(row.get('number') for row in race['entrants'] if row.get('number') is not None)
         for entrant_index,row in enumerate(race['entrants'],1):

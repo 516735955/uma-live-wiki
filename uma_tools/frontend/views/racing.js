@@ -33,7 +33,7 @@ export const template = `
      <td><button class="horse-expand-btn" :aria-expanded="racingRow===String(row.row_id)" @click="racingToggleRow(String(row.row_id))">{{ racingRow===String(row.row_id)?'收起':'展开' }}</button></td>
     </tr>
     <tr v-if="racingRow===String(row.row_id)" class="racing-row-detail"><td colspan="9"><dl class="entity-meta">
-     <template v-for="(label,key) in {frame:racingContent.country==='日本'?'框号':'档位',number:'马号',weight:row.weight_unit==='lb'?'负重（磅）':'负重（公斤）',sex_age:'性龄',passing:'通过顺序',last_3f:'末600米（秒）',bodyweight:'马体重（公斤）',trainer_name:'调教师'}" :key="key">
+     <template v-for="(label,key) in {frame:racingContent.country==='日本'?'框号':'档位',number:'马号',weight:row.weight_unit==='lb'?'负重（磅）':'负重（公斤）',sex_age:'性龄',passing:'通过顺序',last_3f:'末600米（秒）',bodyweight:'马体重（公斤）',trainer_name:'调教师',result_note:'结果说明'}" :key="key">
       <div v-if="row[key]!=null && !['','-','—'].includes(row[key])"><dt>{{ label }}</dt><dd><a v-if="key==='trainer_name' && row.trainer_id" class="text-link" :href="racingHref('people',row.trainer_id,{role:'trainer'})" @click="racingLink($event,$event.currentTarget.href)">{{ row[key] }}</a><template v-else>{{ row[key] }}</template></dd></div>
      </template>
     </dl></td></tr>

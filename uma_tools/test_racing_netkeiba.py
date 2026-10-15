@@ -1,13 +1,52 @@
 """Exercise membership previews, source identities and incremental missing-work selection."""
 import unittest
 
-from racing_pipeline.netkeiba import career, result
+from racing_pipeline.netkeiba import career, result, result_field_supplements
 from sync_racing_netkeiba import source_plan
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_result_supplement_fills_gaps_without_replacing_official_values(self):
+        primary={'id':'jbis-19991107-108-11','date':'1999-11-07','distance':3000,
+                 'entrants':[{'number':1,'registered_id':'1996102442','horse':{'name':'ナリタトップロード'},'place':'1','time':'3:07.6','odds':None,'popularity':2,'earnings':None}]}
+        member={**primary,'source_url':'member','entrants':[{**primary['entrants'][0],'odds':4.1,'popularity':3,'earnings':15529.5,'earnings_currency':'JPY','earnings_unit':10000}]}
+        updates=result_field_supplements(primary,member)
+        self.assertEqual(updates[1],{'odds':4.1,'earnings':15529.5,'earnings_currency':'JPY','earnings_unit':10000})
+        for changes in [{'registered_id':'1996102443'},{'place':'2'},{'time':'3:08.0'}]:
+            other={**member,'entrants':[{**member['entrants'][0],**changes}]}
+            self.assertEqual(result_field_supplements(primary,other),{})
+        self.assertEqual(result_field_supplements(primary,{**member,'date':'1999-11-08'}),{})
+        self.assertEqual(result_field_supplements(primary,{**member,'distance':2400}),{})
+        self.assertIsNone(primary['entrants'][0]['odds'])
+
+    def test_result_supplement_uses_unique_numbers_and_full_registered_identity(self):
+        primary={'id':'jbis-19991107-108-11','date':'1999-11-07','entrants':[
+            {'number':1,'horse':{'name':'ナリタトップロード'},'place':'1','odds':None}]}
+        row={**primary['entrants'][0],'odds':4.1}
+        self.assertEqual(result_field_supplements(primary,{**primary,'entrants':[row]})[1]['odds'],4.1)
+        self.assertEqual(result_field_supplements(primary,{**primary,'entrants':[{**row,'horse':{'name':'別の馬'}}]}),{})
+        self.assertEqual(result_field_supplements(primary,{**primary,'entrants':[row,row]}),{})
+
+    def test_existing_central_race_can_be_planned_for_missing_fields(self):
+        horse={'cids':['new-character'],'netkeiba':'https://db.netkeiba.com/horse/1982103448/'}
+        race={'id':'jbis-19840916-106-03','date':'1984-09-16','entrants':[
+            {'prototype_id':'new','number':1,'place':'1','odds':None,'earnings':300,'popularity':2}]}
+        corpus={'races':{race['id']:race},'records':{'new':[{'date':race['date'],'place':'1','race_id':race['id']}]}}
+        planned,_=source_plan({'new':horse},corpus,{},{},{},include_fields=True)
+        self.assertEqual(planned['new']['missing'],[])
+        self.assertEqual(planned['new']['fields'][race['date']]['id'],race['id'])
+
+    def test_non_database_reference_does_not_capture_unrelated_regional_horses(self):
+        originals={'founder':{'jbis':'https://www.tbheritage.com/Portraits/GodolphinArabian.html'},
+            'new':{'cids':['new'],'netkeiba':'https://db.netkeiba.com/horse/2006106794/'}}
+        race={'id':'jbis-20140625-220-12','date':'2014-06-25','entrants':[
+            {'nar_id':'30068409635','horse':{'url':'https://www.keiba.go.jp/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30068409635'},'place':'1','odds':None}]}
+        regional={'identities':{'30068409635':{'prototype_id':'new'}},'races':{race['id']:race}}
+        pending,_=source_plan(originals,{}, {},regional,{},True)
+        self.assertIn(race['date'],pending['new']['fields'])
 
     def race_html(self):
         # Reduced mobile table retains the observed column labels and old-age notation.
@@ -27,6 +66,14 @@ class NetkeibaSourceTests(unittest.TestCase):
         for changed in [{'field':7},{'registered_id':'1980101426'},{'place':'1'},{'date':'1982-11-28'}]:
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 result(self.race_html(),self.url,{**self.expected,**changed})
+
+    def test_relegated_finish_uses_official_rank_and_retains_the_source_annotation(self):
+        html='<h1>アドマイヤベガ</h1><a href="/race/199808060103/"><h2>３歳新馬</h2>1998/11/07 京都3R 芝1600m <span class="ResultRank">4(降)</span></a>'
+        row=career(html,'https://db.sp.netkeiba.com/horse/result/1996107396/','アドマイヤベガ')['records'][0]
+        self.assertEqual((row['place'],row['reported_place'],row['result_note']),('4','4(降)','降位'))
+        html=self.race_html().replace('<td>2</td>','<td>2(降)</td>')
+        row=result(html,self.url,{**self.expected,'place':'2'})['entrants'][1]
+        self.assertEqual((row['place'],row['reported_place'],row['result_note']),('2','2(降)','降位'))
 
     def test_preview_and_duplicate_entries_are_rejected(self):
         with self.assertRaises(ValueError):
@@ -57,6 +104,12 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertEqual(row['reported_earnings']['value'],1400)
         self.assertEqual(row['reported_earnings']['currency'],'JPY')
         self.assertEqual(row['age_system'],'unknown')
+
+    def test_established_regional_identity_preserves_native_yen_earnings(self):
+        expected={**self.expected,'race_id':'jbis-19821127-220-10','track':'大井'}
+        race=result(self.race_html(),'https://db.sp.netkeiba.com/race/198244112710/',expected)
+        self.assertEqual((race['id'],race['course']),('jbis-19821127-220-10','大井'))
+        self.assertEqual((race['entrants'][0]['earnings'],race['entrants'][0]['earnings_currency']),(1400,'JPY'))
 
     def test_full_career_handles_logo_heading_and_compact_mobile_links(self):
         html = '''<h1>netkeiba</h1><h1>シリウスシンボリ</h1><p>1戦1勝</p>

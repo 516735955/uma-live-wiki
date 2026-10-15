@@ -1,6 +1,7 @@
 """Parse member-visible racing facts without treating a preview as a full result."""
 import re
 import unicodedata
+from collections import Counter
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
@@ -26,6 +27,48 @@ def horse_key(url):
     return found[1] if found else ''
 
 
+def finishing_status(value):
+    value=unicodedata.normalize('NFKC',value).strip()
+    demoted=re.fullmatch(r'(\d+)\s*\(\s*(?:降|降着)\s*\)',value)
+    if demoted:return demoted[1],{'reported_place':value,'result_note':'降位'}
+    return {'取':'取消','除':'除外','中':'中止','失':'失格'}.get(value,value),{}
+
+
+def result_field_supplements(primary, member):
+    """Fill Japanese result gaps only after matching the race and individual runner."""
+    if primary.get('id') != member.get('id') or primary.get('date') != member.get('date'):
+        return {}
+    if not re.fullmatch(r'jbis-\d{8}-(?:1(?:0[1-9]|10)|2\d{2})-\d{2}',primary.get('id','')):
+        return {}
+    if primary.get('distance') and member.get('distance') and primary['distance'] != member['distance']:
+        return {}
+    rows=primary['entrants']; other_rows=member['entrants']
+    if sum(row['place'] not in ['取消','除外'] for row in rows) != sum(row['place'] not in ['取消','除外'] for row in other_rows):
+        return {}
+    counts=Counter(row.get('number') for row in other_rows)
+    primary_counts=Counter(row.get('number') for row in rows)
+    by_number={row['number']:row for row in other_rows if row.get('number') is not None and counts[row['number']]==1}
+    updates={}
+    for row in rows:
+        number=row.get('number'); other=by_number.get(number)
+        if not other or primary_counts[number]!=1 or row['place']!=other['place']:
+            continue
+        if row.get('registered_id') and other.get('registered_id'):
+            if row['registered_id']!=other['registered_id']:continue
+        elif normalized(row['horse']['name'])!=normalized(other['horse']['name']):
+            continue
+        if row.get('time') and other.get('time') and row['time']!=other['time']:
+            continue
+        fields={key:other[key] for key in ['odds','popularity','earnings']
+                if row.get(key) in (None,'') and other.get(key) not in (None,'')}
+        if other.get('result_note') and not row.get('result_note'):fields['result_note']=other['result_note']
+        if 'earnings' in fields:
+            if other.get('earnings_currency')!='JPY':fields.pop('earnings')
+            else:fields.update(earnings_currency='JPY',earnings_unit=other.get('earnings_unit',10000))
+        if fields:updates[number]=fields
+    return updates
+
+
 def career(html, url, expected_name, aliases=()):
     soup = BeautifulSoup(html, 'lxml')
     accepted = {normalized(name) for name in [expected_name,*aliases] if name}
@@ -45,12 +88,12 @@ def career(html, url, expected_name, aliases=()):
             continue
         place = re.search(r'(?:m|メートル)\s*(\d+|取消|除外|中止|失格)\s*\(', raw)
         rank = text(anchor.select_one('[class*="ResultRank"]'))
-        rank = {'取':'取消','除':'除外','中':'中止','失':'失格'}.get(rank,rank)
+        rank, status_fields = finishing_status(rank or (place[1] if place else ''))
         distance = re.search(r'(芝|ダート|ダ|障害|障)(\d+)m', raw)
         records[race_key(link)] = {
             'source_race_id':race_key(link), 'source_url':link,
             'date':f'{int(day[1]):04}-{int(day[2]):02}-{int(day[3]):02}',
-            'name':text(anchor.find('h2')) or raw[:day.start()].strip(), 'place':rank or (place[1] if place else ''),
+            'name':text(anchor.find('h2')) or raw[:day.start()].strip(), 'place':rank, **status_fields,
             'distance':int(distance[2]) if distance else None,
             'surface':distance[1] if distance else '',
         }
@@ -76,9 +119,10 @@ def career(html, url, expected_name, aliases=()):
             length = re.search(r'(芝|ダート|ダ|障害|障)(\d+)', text(fields.get('距離')))
             jockey = fields.get('騎手'); jockey_link = jockey.find('a', href=True) if jockey else None
             course = COURSES.get(key[4:6], ('', ''))[0]
+            rank,status_fields=finishing_status(text(fields.get('着順')))
             records[key] = {'source_race_id':key,'source_url':link,
                 'date':f'{year:04}-{int(day[2]):02}-{int(day[3]):02}',
-                'name':text(anchor),'place':text(fields.get('着順')),
+                'name':text(anchor),'place':rank,**status_fields,
                 'field':number(text(fields.get('頭数'))), 'track':course,
                 'distance':int(length[2]) if length else None, 'surface':length[1] if length else '',
                 'grade':text(fields['レース名'].select_one('[class*="Grade"]')),
@@ -136,10 +180,10 @@ def result(html, url, expected):
         jockey = fields.get('騎手'); jockey_link = jockey.find('a',href=True) if jockey else None
         trainer = fields.get('調教師'); trainer_link = trainer.find('a',href=True) if trainer else None
         original_place = text(fields['着順'])
-        place = {'取':'取消','除':'除外','中':'中止','失':'失格'}.get(original_place,original_place)
+        place,status_fields = finishing_status(original_place)
         if not re.fullmatch(r'\d+(?:\([^)]*\))?|取消|除外|中止|失格|降着',place):
             raise ValueError('netkeiba finishing status needs review')
-        entrants.append({'place':place,**({'reported_place':original_place} if original_place!=place else {}),'frame':number(text(fields.get('枠番'))),
+        entrants.append({'place':place,**({'reported_place':original_place} if original_place!=place else {}),**status_fields,'frame':number(text(fields.get('枠番'))),
             'number':number(text(fields.get('馬番'))),'horse':{'name':horse_name,'url':horse_url},
             **({'source_horse_id':'netkeiba-'+source_id+'-entrant-'+str(len(entrants)+1)} if not registered else {}),
             'registered_id':registered,'sex_age':text(fields.get('性齢')),'age_system':'original',
@@ -163,7 +207,10 @@ def result(html, url, expected):
         raise ValueError('netkeiba prototype finish does not match the established career')
     target['prototype_id'] = expected['prototype_id']
     course,code = COURSES.get(source_id[4:6],('',''))
-    if not course:
+    regional=re.fullmatch(r'jbis-'+day.replace('-','')+r'-(2\d{2})-(\d{2})',expected.get('race_id',''))
+    if not code and regional and source_id[-2:]==regional[2]:
+        course,code=expected.get('track',''),regional[1]
+    if not code:
         course = expected.get('track','')
         # This source reports converted yen, not the original foreign currency.
         for row in entrants:

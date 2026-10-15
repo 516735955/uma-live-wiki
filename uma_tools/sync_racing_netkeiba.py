@@ -8,7 +8,7 @@ import re
 import subprocess
 
 from knowledge_io import ROOT, read_json, read_window, write_text
-from racing_pipeline.netkeiba import career, result, horse_key
+from racing_pipeline.netkeiba import career, result, horse_key, finishing_status
 from racing_pipeline.sources import horse_identity
 from sync_knowledge import update_lock
 
@@ -18,20 +18,25 @@ READY = ROOT / 'data/auto_update/netkeiba-browser/.session-ready'
 CACHE = ROOT / 'data/horses_cache/netkeiba'
 
 
-def source_plan(originals, corpus, historical, regional, overrides):
+def source_plan(originals, corpus, historical, regional, overrides, include_fields=False):
     """Use raw, stable identities so newly added horses need no generated catalog."""
-    by_jbis = {horse_identity(h.get('jbis','')):key for key,h in originals.items() if h.get('jbis')}
-    by_registered = {horse_key(h.get('netkeiba','')):key for key,h in originals.items() if h.get('netkeiba')}
+    by_jbis = {horse_identity(h.get('jbis','')):key for key,h in originals.items() if horse_identity(h.get('jbis',''))}
+    by_registered = {horse_key(h.get('netkeiba','')):key for key,h in originals.items() if horse_key(h.get('netkeiba',''))}
     by_nar = {key:item['prototype_id'] for key,item in regional.get('identities',{}).items()}
     races = {**corpus.get('netkeiba_races',{}), **historical.get('supplemental_races',{}),
              **historical.get('races',{}), **corpus.get('races',{}), **corpus.get('jra_races',{}),
              **regional.get('races',{}), **{key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}}
     covered = set()
+    fields_needed = {}
     for race in races.values():
         for row in race['entrants']:
             proto = row.get('prototype_id') or by_registered.get(row.get('registered_id')) or by_jbis.get(horse_identity(row.get('horse',{}).get('url',''))) or by_nar.get(row.get('nar_id'))
             if proto:
                 covered.add((proto,race['date'],str(row['place'])))
+                if include_fields and race.get('id') not in corpus.get('netkeiba_races',{}) and re.fullmatch(r'jbis-\d{8}-(?:1(?:0[1-9]|10)|2\d{2})-\d{2}',race.get('id','')) and any(
+                        entrant.get(field) is None for entrant in race['entrants']
+                        if entrant['place'] not in ['取消','除外'] for field in ['odds','popularity','earnings']):
+                    fields_needed.setdefault(proto,{})[race['date']] = race
     pending = {}
     for key, horse in originals.items():
         registered = horse_key(horse.get('netkeiba',''))
@@ -46,15 +51,19 @@ def source_plan(originals, corpus, historical, regional, overrides):
                 if day:
                     useful = {field:value for field,value in row.items() if value not in (None,'',[],{}) and
                               not (field=='place' and value in ['**','--','-'])}
+                    if useful.get('place'):
+                        useful['place'],status_fields=finishing_status(str(useful['place']))
+                        useful.update(status_fields)
                     calendar[day] = {**calendar.get(day,{}), **useful, 'date':day}
                 if row.get('race_id') in races:
                     covered.add((key,day,str(row.get('place'))))
         missing = [row for row in calendar.values() if row.get('place') not in ['取消','除外'] and
                    (key,row['date'],str(row.get('place'))) not in covered]
         expected = sum(map(int,re.findall(r'(\d+)[戦戰战场]',horse.get('facts',{}).get('record',''))))
-        if missing or not calendar or expected > len(calendar):
+        if missing or not calendar or expected > len(calendar) or fields_needed.get(key):
             pending[key] = {'url':f'https://db.sp.netkeiba.com/horse/result/{registered}/',
-                            'registered_id':registered,'calendar':calendar,'missing':missing,'expected':expected}
+                            'registered_id':registered,'calendar':calendar,'missing':missing,'expected':expected,
+                            'fields':fields_needed.get(key,{})}
     return pending, covered
 
 
@@ -79,11 +88,12 @@ def collect(args):
     pending, covered = source_plan(originals,corpus,
         read_json(ROOT/'data/racing/historical_sources.json',{}),
         read_json(ROOT/'data/racing/regional_sources.json',{}),
-        read_json(ROOT/'data/racing/overrides.json',{}))
+        read_json(ROOT/'data/racing/overrides.json',{}),getattr(args,'fields',False))
     if args.horse:
         pending = {key:item for key,item in pending.items() if key in args.horse}
     if args.plan:
         print(json.dumps({'horses':len(pending),'missing_known_starts':sum(len(item['missing']) for item in pending.values()),
+                          'known_races_needing_fields':len({race['id'] for item in pending.values() for race in item['fields'].values()}),
                           'pending':{key:len(item['missing']) for key,item in pending.items()}},ensure_ascii=False))
         return
     if not READY.exists() and not args.cache_only:
@@ -113,7 +123,8 @@ def collect(args):
                 corpus.setdefault('netkeiba_horses',{})[key] = profile
                 corpus.setdefault('netkeiba_records',{})[key] = profile['records']
             for record in profile['records']:
-                if record.get('place') in ['取消','除外'] or (key,record['date'],str(record.get('place'))) in covered:
+                fields_race=item['fields'].get(record['date'])
+                if record.get('place') in ['取消','除外'] or not fields_race and (key,record['date'],str(record.get('place'))) in covered:
                     continue
                 established = item['calendar'].get(record['date'],{})
                 if established.get('place') and str(established['place']) != str(record['place']):
@@ -122,6 +133,11 @@ def collect(args):
                 expected = {**record,**established,'date':record['date'],
                             'registered_id':item['registered_id'],'prototype_id':key}
                 expected['field'] = established.get('field') or record.get('field')
+                if fields_race:
+                    expected['field']=sum(row['place'] not in ['取消','除外'] for row in fields_race['entrants'])
+                    expected['race_id']=fields_race['id']
+                    expected['conditions']=fields_race.get('conditions','')
+                    expected['needs_fields']=True
                 requests.setdefault(record['source_url'],[]).append(expected)
             failures.pop(item['url'],None)
         except ValueError as error:
@@ -134,10 +150,11 @@ def collect(args):
                     continue
                 requests.setdefault(race['source_url'],[]).append({'date':race['date'],'field':race['field'],
                     'registered_id':row['registered_id'],'prototype_id':key,'place':row['place'],
-                    'track':race['course'],'distance':race.get('distance'),'surface':race.get('surface','')})
+                    'track':race['course'],'race_id':race['id'],'conditions':race.get('conditions',''),
+                    'distance':race.get('distance'),'surface':race.get('surface','')})
     if not args.cache_only and not browser_error:
         try:
-            urls = [url for url in requests if args.refresh or not cached(url)]
+            urls = sorted((url for url in requests if args.refresh or not cached(url)),key=lambda url:all(row.get('needs_fields') for row in requests[url]))
             browser_fetch(urls[:args.limit],args.refresh)
         except RuntimeError as error:
             browser_error = str(error)
@@ -181,6 +198,7 @@ def main():
     parser.add_argument('--login',action='store_true',help='Save a dedicated member browser session after interactive sign-in')
     parser.add_argument('--managed',action='store_true')
     parser.add_argument('--cache-only',action='store_true')
+    parser.add_argument('--fields',action='store_true',help='Also fill missing odds, popularity and actual earnings in established Japanese results')
     parser.add_argument('--refresh',action='store_true')
     parser.add_argument('--limit',type=int,default=12,help='Maximum new career pages and result pages per incremental batch')
     parser.add_argument('--horse',nargs='+',help='Restrict collection to prototype IDs')

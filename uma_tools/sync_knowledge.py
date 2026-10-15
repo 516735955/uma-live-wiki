@@ -37,7 +37,7 @@ STEPS = [
     ('racing-regional', ['sync_racing_regional.py']),
     ('racing-history', ['sync_racing_history.py']),
     ('racing-archive', ['sync_racing_public_archive.py']),
-    ('racing-netkeiba', ['sync_racing_netkeiba.py', '--managed']),
+    ('racing-netkeiba', ['sync_racing_netkeiba.py', '--managed', '--fields']),
     ('racing-profiles', ['sync_racing_profiles.py']),
     ('racing-names', ['sync_racing_names.py', '--managed']),
     ('events', ['crawl_events.py']),
