@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name
+from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals
@@ -665,9 +665,12 @@ def build():
                                     'source_url': raw['source_url'], 'profile': {}})
         for field, value in raw.get('profile', {}).items():
             if field in ['生年月日', '性別', '毛色', '産地'] and value:
-                item.setdefault('profile', {}).setdefault(field, value)
-        if raw.get('en'): item.setdefault('en', raw['en'])
+                if not item.setdefault('profile', {}).get(field): item['profile'][field] = value
+        if raw.get('en') and not item.get('en'): item['en'] = raw['en']
         item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url']]))
+        primary = corpus.get('jra_entrants', {}).get(registered, {}).get('profile', {})
+        if any(primary.get(parent['role']) and pedigree_name(primary[parent['role']]) != pedigree_name(parent['name'])
+               for parent in raw.get('parents', [])): continue
         parents = list(edges.get(hid, ['', '']))
         while len(parents) < 2: parents.append('')
         for parent in raw.get('parents', []):
