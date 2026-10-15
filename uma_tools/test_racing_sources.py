@@ -50,6 +50,8 @@ class PersonCollectionTests(unittest.TestCase):
     def test_affiliation_is_not_part_of_the_rider_name(self):
         self.assertEqual(person_name('酒井学 （ＪＲＡ）'),'酒井学')
         self.assertEqual(person_name('Yutaka Take'),'Yutaka Take')
+        self.assertEqual(person_name('☆ 古川 吉洋'),'古川 吉洋')
+        self.assertEqual(person_name('▲ 酒井学 （ＪＲＡ）'),'酒井学')
 from racing_pipeline.sources import shared_pedigree_ids, maternal_pedigree_edges, profile_identity
 
 

@@ -218,7 +218,7 @@ def build():
             'facts':[[label,organization_text(value) if label in ['马主','生产者'] else zh(value)] for label,value in fields if value],
             'paragraphs':[{'title':label if i==0 else '', 'text':zh(value)} for label,field in [('简介','intro'),('竞赛生涯','career'),('退役与繁育','breeding')] for i,value in enumerate(h.get(field,[])) if not re.search(r'[\u3040-\u30ff]',value)],
             'records':[],'honors':[],'images':[{'url':h['photo'],'label':simplified(prototype_names[key])+' · 资料图片','source':h.get('jbis','')}] if h.get('photo') else [],
-            'sources':h.get('sources',[]),'related_horses':{},'links':{},'anime':[]}
+            'sources':h.get('sources') or ([{'label':source_publisher(h['jbis'])+' 马匹资料','url':h['jbis']}] if h.get('jbis') else []),'related_horses':{},'links':{},'anime':[]}
     for row in pedigree.get('nodes',[]):
         if row.get('alias_of'):continue
         hid=legacy_to_node[row['id']]
@@ -462,6 +462,7 @@ def build():
                 row['jockey']['name']=local_jockeys[int(license[1])];row['jockey_name']=person_label(row['jockey']['name'])
             row['trainer_name'] = person_label(row.get('trainer',''))
             row['margin'] = zh(unicodedata.normalize('NFKC',row['margin']))
+            row['margin'] = re.sub(r'(\d+)位降位',r'第\1名降位',row['margin'])
             row['margin'] = re.sub(r'^(\d+)[・.](\d+/\d+)$',r'\1 \2',row['margin'])
             if row['margin'] in ['---','--']: row['margin']=''
             original_age=unicodedata.normalize('NFKC',row.get('sex_age',''))

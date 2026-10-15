@@ -22,7 +22,8 @@ def number(value):
 
 
 def person_name(value):
-    return re.sub(r'\s*[（(][^()（）]*[）)]\s*$','',unicodedata.normalize('NFKC',str(value or ''))).strip()
+    name=re.sub(r'\s*[（(][^()（）]*[）)]\s*$','',unicodedata.normalize('NFKC',str(value or ''))).strip()
+    return re.sub(r'^[▲△☆◇★◆]\s*','',name)
 
 
 def normalize_result_status(row):
