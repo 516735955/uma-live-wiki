@@ -1,0 +1,83 @@
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const KINDS = new Set(['events','races','people','farms','clubs','courses','cards','horses']);
+const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/骑师/g,'骑手').replace(/竞马场|競馬場/g,'赛马场').replace(/集团/g,'经营集团').trim();
+
+class RacingStore {
+  constructor(directory) { this.file = path.join(directory,'racing','catalog.json'); this.snapshot = null; this.loading = null; }
+  async read() {
+    try {
+      const stat = await fs.promises.stat(this.file), signature = stat.mtimeMs + ':' + stat.size;
+      if (this.snapshot?.signature === signature) return this.snapshot;
+      if(this.loading?.signature===signature)return await this.loading.promise;
+      const pending={signature,promise:null};
+      pending.promise=fs.promises.readFile(this.file,'utf8').then(text=>{
+        const value=JSON.parse(text);
+        if (!value.races || !value.people || !value.horses) throw new Error('Invalid racing catalog');
+        const snapshot={signature,value};
+        if(this.loading===pending || !this.snapshot)this.snapshot=snapshot;
+        return snapshot;
+      });
+      this.loading=pending;
+      try{return await pending.promise;}finally{if(this.loading===pending)this.loading=null;}
+    } catch (error) { if (this.snapshot) return this.snapshot; throw error; }
+  }
+  async query(params) {
+    const kind = params.get('kind') || 'events';
+    if (!KINDS.has(kind)) return null;
+    const {value,signature} = await this.read(), all = value[kind] || {};
+    if(kind==='cards' && params.get('node')) {
+      const node=value.lookup?.[params.get('node')];
+      return node?.prototype_id ? {build_id:signature,prototype_id:node.prototype_id} : node && all[node.horse_id] ? {build_id:signature,item:all[node.horse_id]} : null;
+    }
+    const id = params.get('id');
+    if (id) {
+      if(all[id])return {build_id:signature,item:all[id]};
+      if(kind==='people' && all[value.people_aliases?.[id]])return {build_id:signature,item:all[value.people_aliases[id]]};
+      if(kind==='horses' && value.legacy_cards?.[id])return {build_id:signature,...value.legacy_cards[id]};
+      return null;
+    }
+    if (kind === 'cards' || kind === 'horses') return null;
+    const q = normalize(params.get('q'));
+    const role = params.get('role');
+    const filters = ['country','region','grade','surface','distance','type','status','affiliation'];
+    const fieldValues=(item,key)=>{
+      if(key==='surface' && item.surfaces)return item.surfaces;
+      if(key==='grade' && item.grades)return item.grades;
+      if(key==='status' && item.identities)return Object.entries(item.identities).filter(([identity])=>!role||identity===role)
+        .flatMap(([,profile])=>profile.status?[profile.status]:item.status?[item.status]:[]);
+      if(key==='affiliation')return Object.entries(item.identities||{}).filter(([identity])=>!role||identity===role)
+        .flatMap(([,profile])=>(profile.facts||item.facts||[]).filter(([label])=>label==='所属').map(([,value])=>value));
+      return item[key]?[item[key]]:[];
+    };
+    let rows = Object.values(all).filter(item => (!q || normalize([item.zh,item.ja,item.en,item.type,...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),...(item.aliases||[]),...(item.search_names||[])].join(' ')).includes(q)) &&
+      (!role || (item.roles||[]).includes(role)) && filters.every(key => !params.get(key) || fieldValues(item,key).some(value=>String(value)===params.get(key))));
+    const sort = params.get('sort');
+    if (kind === 'races') rows.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (a.number||0)-(b.number||0));
+    else rows.sort((a,b) => sort === 'name' ? String(a.zh).localeCompare(String(b.zh),'zh-Hans') : (a.order??99999)-(b.order??99999) || String(a.zh).localeCompare(String(b.zh),'zh-Hans'));
+    const total = rows.length, pageSize = Math.min(100,Math.max(1,parseInt(params.get('page_size'),10)||30));
+    const page = Math.min(Math.max(1,Math.ceil(total/pageSize)),Math.max(1,parseInt(params.get('page'),10)||1));
+    const items = rows.slice((page-1)*pageSize,page*pageSize).map(item => {
+      const {records,entrants,honors,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,...summary} = item;
+      return summary;
+    });
+    return {build_id:signature,items,total,page,page_size:pageSize,filters:Object.fromEntries(filters.map(key => [key,[...new Set(Object.values(all).filter(item=>!role||(item.roles||[]).includes(role)).flatMap(item=>fieldValues(item,key)))].sort()]))};
+  }
+  async metadata(pathname) {
+    const url=new URL(pathname,'https://umamusumelivewiki.top');
+    const match=url.pathname.match(/^\/zh-Hans\/database\/(race-series|races|racing-people|farms|clubs|racecourses|horses|jockeys|trainers)\/([^/]+)\/?$/);
+    if(!match)return null;
+    const kinds={'race-series':'events',races:'races','racing-people':'people',farms:'farms',clubs:'clubs',racecourses:'courses',horses:'horses',jockeys:'people',trainers:'people'};
+    const kind=kinds[match[1]], {value}=await this.read(),id=decodeURIComponent(match[2]);
+    const item=value[kind]?.[id] || (kind==='people'?value.people?.[value.people_aliases?.[id]]:null);
+    if(!item)return null;
+    const role=url.searchParams.get('role')||(match[1]==='trainers'?'trainer':match[1]==='jockeys'?'jockey':'');
+    const profile=item.identities?.[role]?{...item,...item.identities[role]}:item;
+    const labels={events:'赛事',races:'比赛',people:role==='trainer'?'调教师':role==='jockey'?'骑手':'人物',farms:'牧场',clubs:'俱乐部',courses:'赛马场',horses:'原型马'};
+    return {title:[kind==='races'?item.date:'',item.zh,labels[kind],'赛马娘演出综合站'].filter(Boolean).join(' · '),
+      description:profile.description || (profile.facts||[]).slice(0,5).map(row=>row.join('：')).join('；'),
+      image:profile.photo || profile.images?.[0]?.url || '',url:url.origin+url.pathname+(role?'?role='+encodeURIComponent(role):'')};
+  }
+}
+module.exports = {RacingStore};

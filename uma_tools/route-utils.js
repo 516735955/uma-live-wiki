@@ -167,6 +167,10 @@
     horses: function (id) { return prefix + '/database/horses' + (id ? '/' + part(id) : ''); },
     venues: function (id) { return prefix + '/database/venues' + (id ? '/' + part(id) : ''); },
     jockeys: function (id) { return prefix + '/database/jockeys' + (id ? '/' + part(id) : ''); },
+    racing: function (kind, id) {
+      const paths = {events:'race-series',races:'races',people:'racing-people',farms:'farms',clubs:'clubs',courses:'racecourses',horses:'horses'};
+      return prefix + '/database/' + (paths[kind] || 'race-series') + (id ? '/' + part(id) : '');
+    },
     relationships: function () { return prefix + '/database/relationships'; },
     videos: function () { return prefix + '/resources/videos'; },
     links: function () { return prefix + '/links'; },

@@ -1,5 +1,6 @@
 export const bindings = ["characterImage","characterColor","openCharDetail","otherSection","setOtherSection","curatedVideos","horseFacts","horseMajorRows","horseMajorExpanded","horseMajorTotal","toggleHorseMajor","horsesListError","horseDetail","horseQuery","horseSex","horseSexOptions","horseSort","horseSortOptions","horsePage","horseFiltered","horsePaged","horsePageCount","horsePageStart","horsePageEnd","horsePageList","setHorsePage","goHorsePage","openHorse","horseSexLabel","horseChars","onHorseImageError","retryHorses","routes","horsesTotal","internalLink"];
 export const template = `
+            <div v-if="otherSection==='relationships'" class="entity-section"><div class="section-toolbar"><span class="credit-role-tag">真实赛马资料</span></div><div class="hero-chip-row"><a v-for="(label,kind) in {events:'赛事',farms:'牧场',people:'骑手',clubs:'俱乐部',courses:'赛马场'}" :key="kind" class="horse-link-chip" :href="racingHref(kind,'',kind==='people'?{role:'jockey'}:{})" @click="racingLink($event,$event.currentTarget.href)">{{ label }} →</a><a class="horse-link-chip" :href="racingHref('people','',{role:'trainer'})" @click="racingLink($event,$event.currentTarget.href)">调教师 →</a></div></div>
             <nav v-if="!['horses','jockeys'].includes(otherSection)" class="entity-tabs" aria-label="其他栏目"><button :class="{active:otherSection==='relationships'}" @click="setOtherSection('relationships')">角色设定相关</button><button v-if="curatedVideos.length" :class="{active:otherSection==='videos'}" @click="setOtherSection('videos')">精选推荐视频</button></nav>
             <section v-if="otherSection==='relationships'" class="entity-section other-section">
                 <div class="section-toolbar"><span class="credit-role-tag">赛马娘设定集</span></div>
@@ -120,3 +121,4 @@ export const template = `
                 <content-state state="uncollected" subject="骑师资料"></content-state>
             </section>
         `;
+bindings.push('racingHref','racingLink');

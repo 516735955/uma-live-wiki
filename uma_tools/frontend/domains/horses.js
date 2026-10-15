@@ -265,20 +265,7 @@ export function createHorses(deps) {
   }
 
   function openHorse(id) {
-    const isCurrent = deps.beginEntityNavigation();
-    const show = function () {
-      if (!isCurrent()) return;
-      if (!window.HORSES_DETAIL || !window.HORSES_DETAIL[id]) return;
-      deps.clearEntityDetails("horse");
-      deps.activeTab.value = "database";
-      deps.dbView.value = "other";
-      otherSection.value = "horses";
-      horseDetail.value = window.HORSES_DETAIL[id];
-      horseQuery.value = "";
-      deps.resetPageScroll();
-      deps.pushUrl();
-    };
-    return Promise.resolve(loadHorsesData(id)).then(show, show);
+    return deps.navigateTo(deps.routes.horses(id));
   }
 
   const horseMajorExpanded = deps.ref(false);

@@ -12,6 +12,7 @@ import { createHorses } from "/uma_tools/frontend/domains/horses.js";
 import { createVenues } from "/uma_tools/frontend/domains/venues.js";
 import { createAnime } from "/uma_tools/frontend/domains/anime.js";
 import { createStaff } from "/uma_tools/frontend/domains/staff.js";
+import { createRacing } from "/uma_tools/frontend/domains/racing.js";
 export function createDomains(env) {
   const domains = {};
   domains.navigation = createNavigation(
@@ -52,6 +53,7 @@ export function createDomains(env) {
         ],
         horses: ["horseDetail", "otherSection", "renderCharBlood"],
         venues: ["venueDetail", "venueLabel", "venueListPath"],
+        racing: ["racingDetail", "racingContent", "racingActive", "racingLabel", "racingKind", "racingTab", "racingRow", "racingCard", "racingHref"],
         news: ["newsDetail", "newsTitle"],
         player: ["playerController"],
         songs: ["songDetail", "songSection"],
@@ -98,6 +100,7 @@ export function createDomains(env) {
       domains,
       {
         environment: ["LANG_PREFIX", "ref", "routes", "watch"],
+        racing: ["racingActive", "racingDetail", "racingPath", "racingIsRoute", "loadRacingRoute", "resetRacing"],
         navigation: [
           "activeTab",
           "dbView",
@@ -450,6 +453,7 @@ export function createDomains(env) {
           "clearEntityDetails",
           "currentUrlPath",
           "navigationRevision",
+          "navigateTo",
           "pushUrl",
           "restoringRoute",
         ],
@@ -544,6 +548,13 @@ export function createDomains(env) {
       },
     ),
   );
+  domains.racing = createRacing(ports(env, domains, {
+    environment: ["ref", "computed", "api", "routes"],
+    horses: ["loadPedigreeData", "pedigreeStatus", "pedigreeError"],
+    characters: ["loadCharacterIndexData"],
+    navigation: ["pagerList"],
+    routing: ["navigateTo", "pushUrl"],
+  }, []));
   Object.values(domains).forEach((domain) => domain.start());
   return domains;
 }

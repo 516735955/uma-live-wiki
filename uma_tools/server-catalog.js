@@ -166,8 +166,15 @@ exports.createService = function (deps) {
         result = await deps.catalogStore.voices(params);
       else if (urlPath === "/api/catalog/horses")
         result = await deps.horseStore.index(params);
-      else if (urlPath === "/api/catalog/horse")
+      else if (urlPath === "/api/catalog/horse") {
         result = await deps.horseStore.detail(params.get("id"));
+        if (result && deps.racingStore) {
+          const racing=await deps.racingStore.query(new URLSearchParams({kind:'horses',id:params.get('id')})).catch(()=>null);
+          if(racing) result={...result,racing:racing.item,card_id:racing.card_id,race_id:racing.race_id,build_id:result.build_id+':'+racing.build_id};
+        }
+      }
+      else if (urlPath === "/api/catalog/racing")
+        result = await deps.racingStore.query(params);
       else if (urlPath === "/api/catalog/appearance") {
         const type = params.get("type");
         if (type !== "character" && type !== "voice_actor") {

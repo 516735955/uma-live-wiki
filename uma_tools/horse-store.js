@@ -34,7 +34,7 @@ class HorseStore {
     const sort = ['oldest','name'].includes(params.get('sort')) ? params.get('sort') : 'newest';
     const all = snapshot.value;
     if (!Array.isArray(all)) throw new Error('Invalid horse index');
-    let rows = all.filter(row => !query || SearchText.includes([row.zh,row.ja,row.en,row.aliases,row.born,row.birthdate], query));
+    let rows = all.filter(row => row.cids?.length && (!query || SearchText.includes([row.zh,row.ja,row.en,row.aliases,row.born,row.birthdate], query)));
     if (sex) rows = rows.filter(row => row.sex === sex);
     const birthValue = row => {
       const raw = String(row.birthdate || row.born || '');

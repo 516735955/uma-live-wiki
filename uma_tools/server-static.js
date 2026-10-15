@@ -62,7 +62,7 @@ exports.createService = function (deps) {
       if (openError) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }); res.end("404 Not Found"); return;
       }
-      deps.fs.fstat(fd, (err2, st2) => {
+      deps.fs.fstat(fd, async (err2, st2) => {
       if (req.aborted || res.destroyed || res.writableEnded) {
         deps.fs.close(fd, () => {});
         return;
@@ -106,6 +106,24 @@ exports.createService = function (deps) {
         "Last-Modified": st2.mtime.toUTCString(),
         "Vary": "Accept-Encoding",
       };
+      const metadata=isHtml && deps.racingStore ? await deps.racingStore.metadata(req.url).catch(()=>null) : null;
+      if(metadata) {
+        try {
+          const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+          let content=await deps.fs.promises.readFile(filePath,'utf8');
+          content=content.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+escape(metadata.title)+'</title>');
+          const tags=[['name','description',metadata.description],['property','og:title',metadata.title],['property','og:description',metadata.description],['property','og:url',metadata.url],['property','og:type','article']];
+          if(metadata.image) tags.push(['property','og:image',new URL(metadata.image,metadata.url).href]);
+          content=content.replace('</head>',tags.map(([attribute,key,value])=>'<meta '+attribute+'="'+key+'" content="'+escape(value)+'">').join('\n')+'\n</head>');
+          let body=Buffer.from(content);
+          delete headers['Last-Modified'];
+          if(requestAcceptsGzip(req)){body=deps.zlib.gzipSync(body);headers['Content-Encoding']='gzip';headers.Vary='Accept-Encoding';}
+          headers['Content-Length']=body.length;
+          res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:body);return;
+        } catch(error) {
+          res.writeHead(500,{'Content-Type':'text/plain; charset=utf-8'});res.end('Page unavailable');return;
+        }
+      }
       const ifModifiedSince = Date.parse(
         req.headers["if-modified-since"] || "",
       );

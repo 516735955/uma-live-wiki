@@ -20,6 +20,7 @@
   var workspace = document.querySelector('.lab-workspace');
   var backLink = document.getElementById('character-back-link');
   var currentModel = null;
+  var nodeCardCache = {};
   var sexLabels = { male: '牡马', female: '牝马', gelding: '阉马' };
   var sexShort = { male: '牡', female: '牝', gelding: '阉' };
   var countryLabels = {
@@ -235,17 +236,25 @@
     function add(label, value) {
       if (value) rows.push(factRow(label, value));
     }
+    var card = item.racingCard && !item.role ? item.racingCard : null;
+    var extra = Object.fromEntries(card ? card.facts || [] : []);
     add('中文名', item.horseZh);
     add('日文名', item.ja);
     add('英文名', item.en);
-    add('出生年份', item.born ? item.born + '年' : '');
-    add('产地', countryLabels[item.country] || item.country);
+    if(extra['生日']) add('生日',extra['生日']);
+    else add('出生年份', item.born ? item.born + '年' : extra['出生年份']);
+    add('产地', extra['产地'] || countryLabels[item.country] || item.country);
+    add('毛色',extra['毛色']);
+    if(!item.sex)add('性别',extra['性别']);
     if (item.parents && item.parents.sire) {
       add('父', nameOf(item.parents.sire, currentModel.root.lookupId));
     }
     if (item.parents && item.parents.dam) {
       add('母', nameOf(item.parents.dam, currentModel.root.lookupId));
     }
+    if(card) (card.parents || []).forEach(function(parent) {
+      if(!item.parents || !(parent.label==='父'?item.parents.sire:item.parents.dam))add(parent.label,parent.zh);
+    });
     if (item.sharedParents && item.sharedParents.length) {
       add('共同亲本', item.sharedParents.map(function (id) {
         return nameOf(id, currentModel.root.lookupId);
@@ -288,12 +297,27 @@
     if (item.sex) html += '<span class="detail-sex ' + escapeHtml(item.sex) + '">' + escapeHtml(sexLabels[item.sex]) + '</span>';
     html += '</div></div>';
     html += '<dl class="horse-details">' + information.html + '</dl>';
+    if (item.racingCard && !item.role) {
+      var card = item.racingCard;
+      if ((card.relations || []).length) {
+        html += '<div class="horse-details"><h3>关联赛马娘</h3>';
+        card.relations.forEach(function (relation) {
+          html += '<details class="racing-node-relation"><summary>' + escapeHtml(relation.zh + ' · ' + relation.relation) + '</summary><p>' + escapeHtml((relation.path || []).join(' → ')) + '</p><a class="prototype-link" href="/zh-Hans/database/horses/' + encodeURIComponent(relation.id) + '"' + (embedded ? ' target="_top"' : '') + '>原型马资料 →</a></details>';
+        });
+        html += '</div>';
+      }
+      if ((card.breeding || []).length) html += '<div class="horse-details"><h3>繁育记录</h3>' + card.breeding.map(function (record) { return '<p>' + escapeHtml(record.text) + '</p>'; }).join('') + '</div>';
+    }
     html += '<div class="inspector-actions">';
     if (item.role && !item.isCurrent) {
       html += '<a class="inspector-link character-link" href="' + characterRoute(item.cid) + '"' +
         (embedded ? ' target="_top"' : '') + '>前往' +
         escapeHtml(item.name) + '角色页</a>';
     }
+    if (item.prototypeId) html += '<a class="inspector-link prototype-link" href="/zh-Hans/database/horses/' + encodeURIComponent(item.prototypeId) + '"' + (embedded ? ' target="_top"' : '') + '>原型马资料 →</a>';
+    if(item.racingCard && !item.role) html += (item.racingCard.sources || []).map(function(source) {
+      return '<a class="inspector-link" href="'+escapeHtml(source.url)+'" target="_blank" rel="noopener">'+escapeHtml(source.label)+' ↗</a>';
+    }).join('');
     html += '</div></div>';
     return html;
   }
@@ -310,8 +334,7 @@
       var close = sheet.querySelector('.sheet-close');
       if (close) close.focus();
     });
-    var charLink = sheetContent.querySelector('.character-link');
-    if (charLink) {
+    sheetContent.querySelectorAll('.character-link,.prototype-link').forEach(function (charLink) {
       charLink.addEventListener('click', function (event) {
         if (!embedded || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         try {
@@ -319,12 +342,12 @@
             event.preventDefault();
             window.parent.postMessage({
               type: 'uma-pedigree-navigate',
-              path: characterRoute(item.cid)
+              path: charLink.getAttribute('href')
             }, '*');
           }
         } catch (e) {}
       });
-    }
+    });
   }
 
   function syncPinnedSelection() {
@@ -345,6 +368,17 @@
     state.returnFocus = trigger || document.activeElement;
     renderDetail(item);
     syncPinnedSelection();
+    if (embedded && window.parent !== window) window.parent.postMessage({type:'uma-pedigree-selection',sample:state.sample,node:item.horseId},'*');
+    var key = item.horseId;
+    if (!nodeCardCache[key]) nodeCardCache[key] = fetch('/api/catalog/racing?kind=cards&node=' + encodeURIComponent(key)).then(function (response) {
+      return response.ok ? response.json() : null;
+    }).catch(function () { return null; });
+    nodeCardCache[key].then(function (data) {
+      if (!data || state.lockedItem !== item) return;
+      item.racingCard = data.item || null;
+      item.prototypeId = data.prototype_id || '';
+      renderDetail(item);
+    });
   }
 
   function closeSheet() {
@@ -363,6 +397,7 @@
     state.returnFocus = null;
     syncPinnedSelection();
     clearHoverPath();
+    if (embedded && window.parent !== window) window.parent.postMessage({type:'uma-pedigree-selection',sample:state.sample,node:''},'*');
   }
 
   function highlightIds(item) {
@@ -1142,6 +1177,11 @@
       return;
     }
     render();
+    var selected=query.get('selected') || (window.frameElement && window.frameElement.dataset.pedigreeSelected);
+    if (selected) {
+      var trigger=Array.from(stage.querySelectorAll('[data-horse-id]')).find(function (element) {return element.dataset.horseId===selected;});
+      if(trigger)trigger.click();
+    }
   }
 
   document.querySelectorAll('[data-sample]').forEach(function (button) {

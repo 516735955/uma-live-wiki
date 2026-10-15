@@ -11,6 +11,7 @@ const pages = {
   staff: "/uma_tools/frontend/views/staff.js",
   horses: "/uma_tools/frontend/views/horses.js",
   venues: "/uma_tools/frontend/views/venues.js",
+  racing: "/uma_tools/frontend/views/racing.js",
   links: "/uma_tools/frontend/views/links.js",
   "contribute-fix": "/uma_tools/frontend/views/contribute-fix.js",
   "contribute-contact": "/uma_tools/frontend/views/contribute-contact.js",
@@ -73,6 +74,7 @@ export function registerPages(app) {
           template: page.template,
           mounted() {
             this.$nextTick(() => window.dispatchEvent(new CustomEvent('uma-page-rendered')));
+            if (name === 'racing') this.$root.racingRestoreLocation();
             if (name === 'characters') {
               window.UmaCharacterUi?.init();
               this.$root.renderCharBlood();

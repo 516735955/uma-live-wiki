@@ -156,11 +156,11 @@
     if (!event.data) return;
     if (event.data.type === 'uma-pedigree-navigate') {
       var targetPath = String(event.data.path || '');
-      var isCharacterPath = /^\/zh-Hans\/database\/characters\/[^/?#]+(?:[?#].*)?$/.test(targetPath);
+      var isCharacterPath = /^\/zh-Hans\/database\/(?:characters|horses)\/[^/?#]+(?:[?#].*)?$/.test(targetPath);
       var fromPedigreeFrame = Array.prototype.some.call(frames, function (frame) {
         return frame.contentWindow === event.source;
       });
-      if (!isCharacterPath || !fromPedigreeFrame || typeof window.umaNavigate !== 'function') return;
+      if (event.origin !== window.location.origin || !isCharacterPath || !fromPedigreeFrame || typeof window.umaNavigate !== 'function') return;
       window.umaNavigate(targetPath);
       return;
     }
@@ -205,7 +205,7 @@
 
   document.addEventListener('uma-campaign-theme', syncPedigreeTheme);
 
-  function renderBloodGraphInDetail(box, root) {
+  function renderBloodGraphInDetail(box, root, options) {
     if (!box) return;
     refreshRelIndex();
 
@@ -233,6 +233,7 @@
     frame.className = 'c-pedigree-lens-frame';
     frame.dataset.pedigreeSample = root;
     var dtPedigreeStyle = '<style id="pedigree-theme">' + pedigreeThemeCss() + '</style>';
+    frame.dataset.pedigreeSelected = options && options.selected || '';
     frame.srcdoc = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<link rel="stylesheet" href="/uma_tools/pedigree-lab.css">' +

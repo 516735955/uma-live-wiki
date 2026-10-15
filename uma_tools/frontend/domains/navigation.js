@@ -217,6 +217,7 @@ export function createNavigation(deps) {
       children: [
         { key: "horses", label: "原型马", path: deps.routes.horses() },
         { key: "venues", label: "会场", path: deps.routes.venues() },
+        { key: "jockeys", label: "骑手", path: deps.routes.jockeys() },
         { key: "other", label: "其他", path: deps.routes.other() },
       ],
     },
@@ -239,6 +240,7 @@ export function createNavigation(deps) {
     { value: "发售/商品", label: "发售 / 商品" },
     { value: "会场", label: "会场" },
     { value: "其他", label: "其他" },
+    ...['原型马','赛事','具体比赛','骑手','调教师','人物','牧场','俱乐部','赛马场'].map(label=>({value:label,label})),
   ];
 
   const contactEmails = ["516735955@qq.com", "alaemiryoung@163.com"];
@@ -253,6 +255,8 @@ export function createNavigation(deps) {
     page: "",
     kind: "",
     title: "",
+    entry: "",
+    field: "",
     body: "",
     src: "",
     contact: "",
@@ -312,6 +316,8 @@ export function createNavigation(deps) {
       kind +
       "\n条目类型：" +
       (fix.title || "未选择") +
+      "\n条目：" + (fix.entry || "（无）") +
+      "\n字段／记录：" + (fix.field || "（无）") +
       "\n正确内容应为：" +
       fix.body +
       "\n来源 / 依据 URL：" +
@@ -392,6 +398,8 @@ export function createNavigation(deps) {
         "页面 URL": fix.page,
         问题类型: kindText,
         条目类型: fix.title || "未选择",
+        条目: fix.entry || "（无）",
+        "字段／记录": fix.field || "（无）",
         正确内容应为: fix.body,
         "来源 / 依据 URL": fix.src || "（无）",
         联系方式: fix.contact || "（无）",
@@ -419,6 +427,12 @@ export function createNavigation(deps) {
   }
 
   function captureFixPage() {
+    if ((!fix.page || fix.page === fixAutoPage) && deps.racingDetail.value) {
+      fix.entry=[deps.racingDetail.value.date,deps.racingDetail.value.zh].filter(Boolean).join(' ');
+      fix.title=deps.racingLabel.value;
+      const row=deps.racingContent.value?.entrants?.find(row=>row.row_id===deps.racingRow.value);
+      fix.field=deps.racingCard.value ? '参赛马资料 · '+deps.racingCard.value.zh : row ? '赛果 · '+row.zh+(row.number!=null?' · 马号 '+row.number:'') : {profile:'资料',records:'比赛记录',pedigree:'血统',images:'图片',anime:'关联动画',visits:'见学',tracks:'赛道',related:'关联赛马娘',results:'赛果'}[deps.racingTab.value];
+    }
     if (isAtomicView() && (!fix.page || fix.page === fixAutoPage)) {
       fix.page = window.location.href;
       fixAutoPage = fix.page;
@@ -518,6 +532,7 @@ export function createNavigation(deps) {
 
   function isAtomicView() {
     return !!(
+      deps.racingDetail.value ||
       deps.newsDetail.value ||
       deps.eventDetail.value ||
       deps.albumDetail.value ||
@@ -560,6 +575,11 @@ export function createNavigation(deps) {
     if (activeTab.value === "legal-privacy" || activeTab.value === "legal-terms")
       return items.concat([{ label: "法律声明" }]);
     if (!isAtomicView()) return [];
+    if (deps.racingDetail.value) return items.concat([
+      {label:"资料库"},
+      {label:deps.racingLabel.value,path:deps.racingHref(deps.racingKind.value)},
+      {label:deps.racingDetail.value.zh},
+    ]);
     if (deps.newsDetail.value)
       return items.concat([
         { label: "新闻", path: deps.routes.news() },
@@ -788,6 +808,7 @@ export function createNavigation(deps) {
     window.umaNavigate = deps.navigateTo;
     deps.watch(
       function () {
+        if(deps.racingActive.value) return [deps.racingDetail.value?.date,deps.racingContent.value?.zh || deps.racingLabel.value,deps.racingDetail.value && ({profile:'资料',records:'比赛记录',results:'赛果',related:'关联赛马娘',images:'图片',anime:'关联动画',visits:'见学',tracks:'赛道',pedigree:'血统'}[deps.racingTab.value]),'赛马娘演出综合站'].filter(Boolean).join(' · ');
         const crumbs = breadcrumbItems.value;
         const entity = crumbs.length ? crumbs[crumbs.length - 1].label : "";
         const section = {

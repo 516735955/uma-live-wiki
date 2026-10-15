@@ -102,6 +102,7 @@ export function createRouting(deps) {
     if (first === "resources") return Promise.resolve();
     if (first !== "database") return Promise.resolve();
     const sub = (seg[1] || "").toLowerCase();
+    if (deps.racingIsRoute(seg)) return deps.loadRacingRoute();
     if (!sub) return deps.loadCharacterIndexData().then(deps.loadCharacterUi);
     if (sub === "voice-actors") {
       return Promise.all([
@@ -166,6 +167,7 @@ export function createRouting(deps) {
   }
 
   function clearEntityDetails(except) {
+    if (except !== "racing") deps.resetRacing();
     if (except !== "news") {
       deps.newsDetail.value = null;
       deps.newsDetailBody.value = "";
@@ -312,9 +314,10 @@ export function createRouting(deps) {
     if (currentUrlPath() !== path) {
       const targetEntity = deps.isAtomicView();
       const previousState = history.state || {};
+      if (deps.racingActive.value) history.replaceState({...previousState,scrollY:window.scrollY},"",currentUrlPath());
       const fromEntity =
         targetEntity &&
-        (pendingEntitySource || (replace && previousState.fromEntity));
+        (pendingEntitySource || ((replace || deps.racingActive.value) && previousState.fromEntity));
       const nextState = Object.assign({}, previousState, {
         umaInternal: true,
         entity: targetEntity,
@@ -643,6 +646,12 @@ export function createRouting(deps) {
           !deps.staffDetail.value
         )
           reject();
+      } else if (
+        deps.racingIsRoute(seg) && seg.length <= 3
+      ) {
+        deps.activeTab.value = "database";
+        deps.dbView.value = "other";
+        deps.otherSection.value = "racing";
       } else if (
         first === "database" &&
         seg[1] === "other" &&
