@@ -77,6 +77,29 @@ def collect_stations(data):
         data.setdefault('retirement_rosters', {})['versailles-resort'] = resort_roster(fetch(source), source)
         failures.pop(source, None)
     except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    from racing_pipeline.facilities import breeder_portrait
+    from racing_pipeline.sources import profile_identity
+    source = 'https://www.northernfarm.jp/with-our-horses/'
+    try:
+        index = BeautifulSoup(fetch(source), 'lxml')
+        links = {urljoin(source, anchor['href']): text(anchor) for anchor in index.select('.with-oh-nav a[href]')}
+        corpus = read_json(ROOT/'data/racing/source_records.json', {})
+        for url, name in links.items():
+            candidates = [key for key, horse in horses.items() if horse.get('cids')
+                          and pedigree_name(name.removesuffix('と そのファミリー').removesuffix('とそのファミリー')) == pedigree_name(horse['ja'])]
+            if len(candidates) != 1: continue
+            key = candidates[0]; raw = corpus.get('horses', {}).get(key, {})
+            profile = dict(raw.get('profile', {})); parents = raw.get('pedigree', [])
+            if len(parents) >= 4: profile.update({'父': parents[0]['name'], '母': parents[3]['name']})
+            if not profile_identity(horses[key]['ja'], profile): continue
+            try:
+                portrait = breeder_portrait(fetch(url), url, horses[key], profile)
+                data.setdefault('breeder_horses', {})[key] = portrait; failures.pop(url, None)
+            except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+        if not links: raise ValueError('Breeder horse story directory is missing')
+        failures.pop(source, None)
+    except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('verified breeder portraits', len(data.get('breeder_horses', {})), flush=True)
 
 
 def collect_retirement_notices(data):

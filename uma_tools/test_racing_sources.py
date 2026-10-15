@@ -21,10 +21,25 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person
-from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents
+from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_breeder_portrait_rejects_the_wrong_dated_parent_pair(self):
+        html = '''<main><h1>DURAMENTE<small>ドゥラメンテ</small></h1>
+        <div class="with-oh-summary_spec"><p>2012年3月22日生 牡 鹿毛<br>
+        父：キングカメハメハ 母：アドマイヤグルーヴ<br>［競走成績］国内8戦5勝</p></div>
+        <figure><img src="/staff.jpg"><figcaption>スタッフ</figcaption></figure>
+        <figure><img src="/with-our-horses/duramente/ph-main.jpg"><figcaption><em>photo/Weekly Gallop</em></figcaption></figure></main>'''
+        horse = {'ja': 'ドゥラメンテ'}
+        expected = {'生年月日': '2012.03.22', '父': 'キングカメハメハ', '母': 'アドマイヤグルーヴ'}
+        source = 'https://www.northernfarm.jp/with-our-horses/duramente/'
+        portrait = breeder_portrait(html, source, horse, expected)
+        self.assertTrue(portrait['image'].endswith('/ph-main.jpg'))
+        self.assertEqual(portrait['credit'], 'Weekly Gallop')
+        for change in [{'生年月日': '2012.03.23'}, {'母': 'エアグルーヴ'}]:
+            with self.assertRaises(ValueError): breeder_portrait(html, source, horse, {**expected, **change})
+
     def test_english_entrant_birth_precision_and_direct_parent_fields(self):
         html = '''<h1>The Filbert (horse)</h1><table class="infobox">
         <tr><th>Foaled</th><td>1980</td></tr><tr><th>Sex</th><td>Gelding</td></tr>

@@ -155,6 +155,12 @@ def build():
         if re.fullmatch(r'[\u3400-\u9fff\s]{2,12}',value):value=re.sub(r'\s+','',value)
         return value
 
+    def origin_text(value):
+        countries = {'米':'美国','英':'英国','愛':'爱尔兰','爱':'爱尔兰','仏':'法国','独':'德国',
+                     '伊':'意大利','豪':'澳大利亚','新':'新西兰','加':'加拿大','亜':'阿根廷',
+                     '伯':'巴西','智':'智利','南阿':'南非','香':'中国香港'}
+        return countries.get(str(value or '').strip(), zh(value)).replace('様似', '样似')
+
     def race_title(value):
         value=unicodedata.normalize('NFKC',str(value or ''))
         value=re.sub(r'\s+(?:G|Jpn)[IV123]+\s*$','',value)
@@ -252,7 +258,7 @@ def build():
         real=pedigree_by_id.get(canonical_pedigree(key),{})
         catalog['horses'][key]={'id':key,'kind':'horses','zh':simplified(prototype_names[key]),'ja':real.get('real_name') or h.get('ja',''),'en':real.get('real_name_en') or h.get('en',''),
             'cid':min(h['cids'],key=lambda cid:character_order.get(cid,99999)),'cids':h['cids'],'photo':h.get('photo',''),
-            'facts':[[label,organization_text(value) if label in ['马主','生产者'] else zh(value)] for label,value in fields if value],
+            'facts':[[label,organization_text(value) if label in ['马主','生产者'] else origin_text(value) if label=='产地' else zh(value)] for label,value in fields if value],
             'paragraphs':[{'title':label if i==0 else '', 'text':zh(value)} for label,field in [('简介','intro'),('竞赛生涯','career'),('退役与繁育','breeding')] for i,value in enumerate(h.get(field,[])) if not re.search(r'[\u3040-\u30ff]',value)],
             'records':[],'honors':[],'images':[{'url':h['photo'],'label':simplified(prototype_names[key])+' · 资料图片','source':h.get('jbis','')}] if h.get('photo') else [],
             'sources':h.get('sources') or ([{'label':source_publisher(h['jbis'])+' 马匹资料','url':h['jbis']}] if h.get('jbis') else []),'related_horses':{},'links':{},'anime':[]}
@@ -351,7 +357,7 @@ def build():
         item = catalog['horses'][proto]
         for label, field in [('生日','生年月日'),('性别','性別'),('毛色','毛色'),('产地','産地'),('马主','馬主'),('生产者','生産牧場'),('总赏金','総賞金')]:
             if p.get(field):
-                item['facts']=[fact for fact in item['facts'] if fact[0]!=label]+[[label,organization_text(p[field]) if label in ['马主','生产者'] else zh(p[field])]]
+                item['facts']=[fact for fact in item['facts'] if fact[0]!=label]+[[label,organization_text(p[field]) if label in ['马主','生产者'] else origin_text(p[field]) if label=='产地' else zh(p[field])]]
         trainer = p.get('調教師',''); trainer_name = re.sub(r'\([^)]*\)','',trainer).strip()
         if trainer_name:
             affiliation = re.search(r'\(([^)]+)\)',trainer)
@@ -796,7 +802,7 @@ def build():
             name=nodes.get(pid,{}).get('zh','') or (named[index] if index<len(named) else '')
             if name:card_parents.append({'id':pid,'zh':name,'label':label})
         catalog['cards'][hid] = {'id':hid,'zh':node['zh'],'ja':node['ja'],'en':node.get('en',''),
-            'facts':[['出生年份' if label=='生日' and re.fullmatch(r'\d{4}年?',p[field]) else label,date_text(p[field]) if label=='生日' else zh(p[field])] for label,field in [('生日','生年月日'),('性别','性別'),('毛色','毛色'),('产地','産地')] if p.get(field)],
+            'facts':[['出生年份' if label=='生日' and re.fullmatch(r'\d{4}年?',p[field]) else label,date_text(p[field]) if label=='生日' else origin_text(p[field]) if label=='产地' else zh(p[field])] for label,field in [('生日','生年月日'),('性别','性別'),('毛色','毛色'),('产地','産地')] if p.get(field)],
             'parents':card_parents,
             'relations':relations,'breeding':[],'sources':[{'label':'JBIS 马匹资料','url':node['source_url']}]}
         if not p.get('生年月日') and node.get('born'):catalog['cards'][hid]['facts'].append(['出生年份',str(node['born'])+' 年'])
@@ -827,6 +833,14 @@ def build():
         if not item: continue
         item['facts'] = [row for row in item['facts'] if row[0] != '去世'] + [['去世', notice['death']]]
         item['sources'].append({'label': '养老设施官方讣告', 'url': notice['source']})
+
+    for key, profile in official.get('breeder_horses', {}).items():
+        item = catalog['horses'].get(key)
+        if not item: continue
+        label = item['zh']+' · 北方牧场官方档案照片'
+        if profile.get('credit'): label += '，摄影：'+profile['credit']
+        item['images'].append({'url': profile['image'], 'label': label, 'source': profile['source']})
+        item['sources'].append({'label': '北方牧场 · 马匹档案', 'url': profile['source']})
 
     for custom in overrides.get('additional_farms',[]):
         item={**custom,'related_horses':{}}

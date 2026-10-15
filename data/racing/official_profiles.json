@@ -33169,5 +33169,51 @@
         }
       ]
     }
+  },
+  "breeder_horses": {
+    "gentildonna": {
+      "name": "ジェンティルドンナ",
+      "profile": {
+        "生年月日": "2009-02-20",
+        "父": "ディープインパクト",
+        "母": "ドナブリーニ(GB)"
+      },
+      "source": "https://www.northernfarm.jp/with-our-horses/gentildonna/",
+      "image": "https://www.northernfarm.jp/cms/wp-content/themes/northernfarm/src/images/with-oh/gentildonna/ph-main.jpg",
+      "credit": "Weekly Gallop"
+    },
+    "airgroove": {
+      "name": "エアグルーヴ",
+      "profile": {
+        "生年月日": "1993-04-06",
+        "父": "トニービン",
+        "母": "ダイナカール"
+      },
+      "source": "https://www.northernfarm.jp/with-our-horses/air-groove/",
+      "image": "https://www.northernfarm.jp/cms/wp-content/themes/northernfarm/src/images/with-oh/air-groove/ph-main.jpg",
+      "credit": "S.Sakaguchi"
+    },
+    "marchelorraine": {
+      "name": "マルシュロレーヌ",
+      "profile": {
+        "生年月日": "2016-02-04",
+        "父": "オルフェーヴル",
+        "母": "ヴィートマルシェ"
+      },
+      "source": "https://www.northernfarm.jp/with-our-horses/marche-lorraine/",
+      "image": "https://www.northernfarm.jp/cms/wp-content/themes/northernfarm/src/images/with-oh/marche-lorraine/ph-main.jpg",
+      "credit": ""
+    },
+    "duramente": {
+      "name": "ドゥラメンテ",
+      "profile": {
+        "生年月日": "2012-03-22",
+        "父": "キングカメハメハ",
+        "母": "アドマイヤグルーヴ"
+      },
+      "source": "https://www.northernfarm.jp/with-our-horses/duramente/",
+      "image": "https://www.northernfarm.jp/cms/wp-content/themes/northernfarm/src/images/with-oh/duramente/ph-main.jpg",
+      "credit": "Weekly Gallop"
+    }
   }
 }

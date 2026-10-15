@@ -15,6 +15,30 @@ from racing_pipeline.transport import fetch
 BASE='https://uma-furusato.com/'
 
 
+def breeder_portrait(html, url, horse, expected_profile):
+    """Match a breeder's own horse portrait using its dated parent pair."""
+    from racing_pipeline.sources import profile_identity
+    soup = BeautifulSoup(html, 'lxml')
+    heading = soup.select_one('main h1')
+    if pedigree_name(horse['ja']) not in pedigree_name(text(heading)):
+        raise ValueError('Breeder portrait heading does not match the horse')
+    summary = soup.select_one('main [class*="summary"][class*="_spec"]')
+    raw = unicodedata.normalize('NFKC', text(summary))
+    birthday = re.search(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日生', raw)
+    parents = re.search(r'父\s*[:：]?\s*(.+?)\s+母\s*[:：]?\s*(.+?)(?=\s+[〈［\[]|$)', raw)
+    if not birthday or not parents: raise ValueError('Breeder portrait identity fields are missing')
+    profile = {'生年月日': date(*map(int, birthday.groups())).isoformat(), '父': parents[1], '母': parents[2]}
+    if not profile_identity(horse['ja'], expected_profile) or profile_identity(horse['ja'], profile) != profile_identity(horse['ja'], expected_profile):
+        raise ValueError('Breeder portrait birthday or parent pair conflicts with the horse')
+    for figure in soup.select('main figure'):
+        image = figure.select_one('img[src]')
+        source = urljoin(url, image['src']) if image else ''
+        if urlsplit(source).hostname != 'www.northernfarm.jp' or not urlsplit(source).path.endswith('/ph-main.jpg'): continue
+        credit = re.sub(r'^photo\s*/\s*', '', text(figure.select_one('em')), flags=re.I)
+        return {'name': horse['ja'], 'profile': profile, 'source': url, 'image': source, 'credit': credit}
+    raise ValueError('Breeder portrait image is missing')
+
+
 def station_visit(html, url):
     """Read dated visitor schedules from the facilities' own visitor sections."""
     soup = BeautifulSoup(html, 'lxml')
