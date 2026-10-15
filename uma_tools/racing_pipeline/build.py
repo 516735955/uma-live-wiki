@@ -1090,6 +1090,15 @@ def build():
             sources=[*item.get('sources',[]),*custom.get('sources',[])]
             item.update(custom)
             item['sources']=sources
+            if kind == 'farms':
+                for relation in custom.get('horse_history', []):
+                    horse_id = relation['prototype_id']
+                    if horse_id not in catalog['horses']: continue
+                    attach(item, horse_id, relation['relation'])
+                    item['related_horses'][horse_id]['relation'] = '／'.join(item['related_horses'][horse_id]['relations'])
+                    item['related_horses'][horse_id]['period'] = relation.get('period', '')
+                    catalog['horses'][horse_id].setdefault('facilities', []).append({
+                        'id': key, 'zh': item['zh'], 'relation': relation['relation'], 'period': relation.get('period', '')})
             for label,value in custom.get('fact_overrides',{}).items():
                 item['facts']=[row for row in item.get('facts',[]) if row[0]!=label]+([[label,value]] if value else [])
             item['sources']=list({source['url']:source for source in item.get('sources',[]) if source.get('url')}.values())
