@@ -1,8 +1,39 @@
 """Read published prize conditions separately from each horse's earnings."""
 import re
 import unicodedata
+from decimal import Decimal, InvalidOperation
 
 from bs4 import BeautifulSoup
+
+
+def native_totals(records, expected_starts):
+    starts = [row for row in records if row.get('place') not in ['取消', '除外', '出走取消', '競走除外']]
+    if not expected_starts or len(starts) != expected_starts:
+        return {}
+    totals = {}
+    for row in starts:
+        currency = row.get('earnings_currency')
+        if not currency or row.get('earnings') is None or row.get('earnings_unit') is None:
+            return {}
+        try:
+            amount = Decimal(str(row['earnings']))
+            unit = Decimal(str(row['earnings_unit']))
+        except InvalidOperation:
+            return {}
+        if not amount.is_finite() or not unit.is_finite() or amount < 0 or unit <= 0:
+            return {}
+        totals[currency] = totals.get(currency, Decimal(0)) + amount * unit
+    return totals
+
+
+def format_native_totals(totals):
+    labels = {'JPY': '日元', 'USD': '美元', 'EUR': '欧元', 'GBP': '英镑', 'HKD': '港元',
+              'AUD': '澳元', 'NZD': '新西兰元', 'CAD': '加元', 'FRF': '法国法郎', 'DEM': '德国马克'}
+    amounts = []
+    for currency, amount in sorted(totals.items()):
+        value = format(amount, ',f')
+        amounts.append((value.rstrip('0').rstrip('.') if '.' in value else value) + ' ' + labels.get(currency, currency))
+    return '；'.join(amounts)
 
 
 def published_prizes(markup, url):

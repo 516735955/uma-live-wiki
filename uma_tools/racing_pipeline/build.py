@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from datetime import date as calendar_date
+from decimal import Decimal
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -14,6 +15,7 @@ from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference
+from racing_pipeline.prizes import native_totals, format_native_totals
 from build_pedigree import source_index, make_canonicalizer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -940,6 +942,28 @@ def build():
                     item['facts'].append(['俱乐部',catalog['clubs'][item['links']['club']]['zh']])
                 item['facts']=[[label,date_text(value) if label in ['生日','去世'] else value] for label,value in item['facts']
                     if not (label=='总赏金' and re.fullmatch(r'0(?:\.0+)?\s*万日元',value))]
+                if '总赏金' not in custom.get('fact_overrides', {}):
+                    summary = next((value for label, value in item['facts'] if label == '生涯成绩'), '')
+                    counts = re.findall(r'(\d+)\s*[场战戰戦]', summary)
+                    expected = sum(map(int, counts))
+                    source_summary = zh(corpus.get('horses', {}).get(key, {}).get('profile', {}).get('戦績') or originals[key].get('facts', {}).get('record', ''))
+                    domestic_count = re.search(r'国内[：:]\s*(\d+)\s*[场战戰戦]', source_summary)
+                    overseas_count = re.search(r'海外[：:]\s*(\d+)\s*[场战戰戦]', source_summary)
+                    published = next((value for label, value in item['facts'] if label == '总赏金'), '')
+                    yen = re.fullmatch(r'([\d,.]+)\s*万日元', published)
+                    domestic = [row for row in item['records'] if catalog['courses'].get(row.get('course_id'), {}).get('country') == '日本']
+                    if domestic_count and overseas_count and int(overseas_count[1]) and yen:
+                        domestic_totals = native_totals(domestic, int(domestic_count[1]))
+                        if domestic_totals.get('JPY') == Decimal(yen[1].replace(',', '')) * 10000:
+                            item['facts'] = [['日本赏金' if label == '总赏金' else label, value] for label, value in item['facts']]
+                            overseas = native_totals([row for row in item['records'] if row not in domestic], int(overseas_count[1]))
+                            if overseas and 'JPY' not in overseas:
+                                position = next(index for index, fact in enumerate(item['facts']) if fact[0] == '日本赏金')
+                                item['facts'].insert(position + 1, ['海外赏金', format_native_totals(overseas)])
+                    elif not published:
+                        totals = native_totals(item['records'], expected)
+                        if totals:
+                            item['facts'].append(['总赏金', format_native_totals(totals)])
                 for section in custom.get('paragraphs',[]):
                     sentence=section.get('text','') if isinstance(section,dict) else section
                     death=re.search(r'(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日去世',sentence)
