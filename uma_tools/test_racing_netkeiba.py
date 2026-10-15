@@ -2,12 +2,30 @@
 import unittest
 
 from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, overseas_local_reference
-from sync_racing_netkeiba import source_plan
+from sync_racing_netkeiba import source_plan, browser_fetch
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_browser_batches_keep_protocol_errors_out_of_output(self):
+        import contextlib
+        import io
+        import json
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        output = io.StringIO()
+        urls = ['https://db.sp.netkeiba.com/race/'+str(198000000000+i)+'/' for i in range(41)]
+        with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=0, stdout='netkeiba cached 1/40\n', stderr='protocol data')) as run, contextlib.redirect_stdout(output):
+            browser_fetch(urls + urls[:1])
+        self.assertEqual([len(json.loads(call.kwargs['input'])) for call in run.call_args_list], [40, 1])
+        self.assertTrue(all(call.kwargs['capture_output'] for call in run.call_args_list))
+        output = io.StringIO()
+        with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=1, stdout='unfiltered protocol data\n', stderr='unfiltered protocol data')), contextlib.redirect_stdout(output):
+            with self.assertRaisesRegex(RuntimeError, 'previously cached'):
+                browser_fetch(urls[:1])
+        self.assertEqual(output.getvalue(), '')
 
     def test_overseas_japan_date_does_not_duplicate_a_known_local_start(self):
         row={'source_race_id':'2010A4a00601','date':'2010-11-07','name':'BCクラシック GI','place':'10','distance':2000}

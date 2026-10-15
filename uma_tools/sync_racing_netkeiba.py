@@ -76,13 +76,20 @@ def cached(url):
 
 
 def browser_fetch(urls, refresh=False):
-    if not urls:
-        return
-    completed = subprocess.run(['node',str(HELPER),*(['--refresh'] if refresh else [])],
-        input=json.dumps(list(dict.fromkeys(urls))), text=True, encoding='utf-8', cwd=ROOT,
-        timeout=max(60,len(urls)*40+30), check=False)
-    if completed.returncode:
-        raise RuntimeError('netkeiba browser stopped; previously cached pages remain available')
+    requests = list(dict.fromkeys(urls))
+    for offset in range(0, len(requests), 40):
+        batch = requests[offset:offset + 40]
+        completed = subprocess.run(['node', str(HELPER), *(['--refresh'] if refresh else [])],
+            input=json.dumps(batch), text=True, encoding='utf-8', cwd=ROOT, capture_output=True,
+            timeout=max(60, len(batch) * 40 + 30), check=False)
+        progress = [line for line in completed.stdout.splitlines()
+                    if re.fullmatch(r'netkeiba cached \d+/\d+|netkeiba source pages saved \d+', line)]
+        if progress:
+            print(progress[-1], flush=True)
+        if completed.returncode:
+            status = re.search(r'netkeiba source unavailable \(HTTP (\d{3})\)', completed.stderr)
+            reason = 'HTTP ' + status[1] if status else 'member page unavailable' if 'netkeiba member page unavailable' in completed.stderr else 'network change' if 'ERR_NETWORK_CHANGED' in completed.stderr else 'browser protocol error' if 'SyntaxError' in completed.stderr and 'JSON' in completed.stderr else 'source session or transport error'
+            raise RuntimeError('netkeiba browser stopped (' + reason + '); previously cached pages remain available')
 
 
 def collect(args):

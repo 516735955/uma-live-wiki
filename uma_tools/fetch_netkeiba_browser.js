@@ -78,36 +78,39 @@ async function main() {
       return;
     }
     fs.mkdirSync(cache, {recursive:true});
-    await page.route('**/*', route => ['image','media','font'].includes(route.request().resourceType()) ? route.abort() : route.continue());
+    await page.route('**/*', route => route.abort());
+    const userAgent = await page.evaluate(() => navigator.userAgent);
     let saved = 0;
     for (const url of requests) {
       const file = path.join(cache, crypto.createHash('sha1').update(url).digest('hex').slice(0,16) + '.txt');
       if (!refresh && fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < 86400000) continue;
-      const response = await page.goto(url, {waitUntil:'domcontentloaded', timeout:30000});
+      const response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
       if (response && response.status() === 404) {
         console.log('netkeiba source not published: ' + url);
         continue;
       }
-      if (!response || response.status() !== 200) throw new Error('netkeiba source unavailable; collection stopped');
-      const body = await page.locator('body').innerText();
-      if (preview.test(body) || !page.url().startsWith('https://db.sp.netkeiba.com/')) {
-        throw new Error('netkeiba member page unavailable; check the session and registered source identity');
-      }
-      if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(body)) {
-        throw new Error('netkeiba access check requires user attention; collection stopped');
-      }
-      const html = await page.evaluate(() => {
-        const copy = document.body.cloneNode(true);
-        copy.querySelectorAll('script,style,header,footer,nav,aside,form,input,iframe').forEach(e => e.remove());
-        for (const element of copy.querySelectorAll('*')) {
+      if (!response || response.status() !== 200) throw new Error('netkeiba source unavailable (HTTP ' + (response?.status() || 'missing') + '); collection stopped');
+      const document = await page.evaluate(raw => {
+        const parsed = new DOMParser().parseFromString(raw, 'text/html');
+        parsed.querySelectorAll('script,style,iframe').forEach(element => element.remove());
+        const bodyText = parsed.body.textContent;
+        parsed.querySelectorAll('header,footer,nav,aside,form,input').forEach(element => element.remove());
+        for (const element of parsed.body.querySelectorAll('*')) {
           for (const attribute of [...element.attributes]) {
             if (!['class','href','colspan','rowspan'].includes(attribute.name)) element.removeAttribute(attribute.name);
           }
         }
-        return '<!doctype html><meta charset="utf-8">' + copy.outerHTML;
-      });
+        return {text:bodyText, html:'<!doctype html><meta charset="utf-8">' + parsed.body.outerHTML};
+      }, await response.text());
+      if (preview.test(document.text) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
+        throw new Error('netkeiba member page unavailable; check the session and registered source identity');
+      }
+      if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {
+        throw new Error('netkeiba access check requires user attention; collection stopped');
+      }
       const temporary = file + '.tmp';
-      fs.writeFileSync(temporary, html); fs.renameSync(temporary, file);
+      fs.writeFileSync(temporary, document.html); fs.renameSync(temporary, file);
+      await response.dispose();
       saved++;
       console.log('netkeiba cached ' + saved + '/' + requests.length);
       await page.waitForTimeout(1200);
