@@ -11,6 +11,29 @@ from racing_pipeline.public_archive import profile as parse_public_profile, resu
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name
 from datetime import date
 from sync_racing_profiles import nar_person_urls
+from racing_pipeline.prizes import published_prizes
+
+
+class PublishedPrizeTests(unittest.TestCase):
+    def test_jra_base_and_additional_prizes_keep_their_units_and_nature(self):
+        html='''<div class="prize_unit"><div class="cell cap">本賞金<span>（万円）</span></div><ol><li><span class="cap">1着</span><span class="num">11,200</span></li></ol></div>
+        <div class="prize_unit"><div class="cell cap">付加賞<span>（万円）</span></div><ol><li><span class="cap">1着</span><span class="num">4,329.5</span></li></ol></div>'''
+        rows=published_prizes(html,'jra')
+        self.assertEqual([(r['kind'],r['unit'],r['amounts'][0]['amount']) for r in rows],[('base',10000,11200),('additional',10000,4329.5)])
+
+    def test_nar_and_jbis_published_amounts_do_not_become_horse_earnings(self):
+        for markup in ['<li>賞金　1着60,000,000円　2着21,000,000円</li>',
+                       '<main><p>本賞金 1着：60,000,000円 2着：21,000,000円</p></main>']:
+            rows=published_prizes(markup,'source')
+            self.assertEqual(rows[0]['currency'],'JPY')
+            self.assertEqual(rows[0]['unit'],1)
+            self.assertEqual(rows[0]['amounts'][1],{'place':2,'amount':21000000})
+            self.assertNotIn('earnings',rows[0])
+
+    def test_currency_is_explicit_and_english_edition_is_supported(self):
+        self.assertEqual(published_prizes('<main><p>Prizes 1st:10,000</p></main>','source'),[])
+        rows=published_prizes('<main><p>Prizes 1st:10,000,000JPY 2nd:4,000,000JPY</p></main>','source')
+        self.assertEqual(rows[0]['amounts'][1]['amount'],4000000)
 
 
 class PersonCollectionTests(unittest.TestCase):

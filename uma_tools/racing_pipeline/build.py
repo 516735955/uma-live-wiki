@@ -401,6 +401,7 @@ def build():
                 'earnings_unit':raw.get('earnings_unit',10000 if country=='日本' else 1),'country':country,
                 'hero_facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],['场地',zh(raw.get('surface',''))]],
                 'source_type':raw.get('source_type') or ('jra' if 'jra.go.jp' in raw['source_url'] else 'nar' if 'keiba.go.jp' in raw['source_url'] else 'archive' if 'ahonoora.com' in raw['source_url'] else 'jbis')}
+        race['prize_conditions']=[schedule for schedule in raw.get('published_prizes',[]) if country=='日本' or schedule['currency']!='JPY']
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
         race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',condition_label),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in raw['entrants'])))] if value]

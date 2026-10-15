@@ -13,6 +13,13 @@ export const template = `
  <nav class="entity-tabs" aria-label="资料栏目"><button v-for="tab in racingTabs" :key="tab.id" :class="{active:racingTab===tab.id}" @click="racingSetTab(tab.id)">{{ tab.label }}</button></nav>
  <section v-if="racingTab==='profile'" class="entity-section"><dl class="entity-meta detail-meta horse-meta"><div v-for="fact in racingContent.facts" :key="fact[0]"><dt>{{ fact[0] }}</dt><dd><a v-if="racingFactHref(fact[0])" class="text-link" :href="racingFactHref(fact[0])" @click="racingLink($event,$event.currentTarget.href)">{{ fact[1] }}</a><template v-else>{{ fact[1] }}</template></dd></div></dl><template v-for="(section,index) in racingContent.paragraphs" :key="index"><div v-if="section.title" class="section-toolbar"><span class="credit-role-tag">{{ section.title }}</span></div><p class="horse-paragraph">{{ section.text || section }}</p></template><template v-if="racingContent.silks?.length"><div class="section-toolbar"><span class="credit-role-tag">胜负服</span></div><div class="racing-silks"><figure v-for="silk in racingContent.silks" :key="silk.url"><img class="image-view-trigger" v-media-src="silk.url" :data-original="silk.url" :data-source="silk.source" :alt="silk.owner+'的胜负服'"><figcaption><span v-if="silk.owner">马主：{{ silk.owner }}</span><a class="text-link" :href="silk.source" target="_blank" rel="noopener">来源 ↗</a></figcaption></figure></div></template><template v-if="racingContent.major_wins?.length"><div class="section-toolbar"><span class="credit-role-tag">主要胜利</span></div><div class="hero-chip-row"><a v-for="win in racingContent.major_wins" :key="win.id" class="horse-link-chip" :href="racingHref('races',win.id)" @click="racingLink($event,$event.currentTarget.href)">{{ win.date.slice(0,4) }} · {{ win.name }}</a></div></template><template v-for="(label,category) in {achievement:'赛事成就',award:'正式年度表彰',hall:'殿堂马'}" :key="category"><template v-if="racingContent.honors?.some(h=>h.category===category)"><div class="section-toolbar"><span class="credit-role-tag">{{ label }}</span></div><details v-for="honor in racingContent.honors.filter(h=>h.category===category)" :key="honor.id" :id="'honor-'+honor.id" class="racing-honor"><summary>{{ honor.title }}<span>{{ honor.years?.join('、') }}</span></summary><p class="horse-paragraph">{{ honor.definition }}</p><div class="hero-chip-row"><a v-for="race in honor.races" :key="race.id" class="horse-link-chip" :href="racingHref('races',race.id)" @click="racingLink($event,$event.currentTarget.href)">{{ race.label }}</a><a v-for="source in honor.sources" :key="source.url" class="text-link" :href="source.url" target="_blank" rel="noopener">{{ source.label }} ↗</a></div></details></template></template></section>
  <section v-if="racingTab==='results'" class="entity-section">
+  <ui-disclosure v-if="racingContent.prize_conditions?.length" :open="racingPrizesOpen" @toggle="racingTogglePrizes">
+   <template #title><b>公布赏金</b></template>
+   <template v-for="schedule in racingContent.prize_conditions" :key="schedule.kind+schedule.currency">
+    <div class="section-toolbar"><span class="credit-role-tag">{{ schedule.title }}</span></div>
+    <dl class="entity-meta"><div v-for="amount in schedule.amounts" :key="amount.place"><dt>第 {{ amount.place }} 名</dt><dd>{{ racingMoney(amount.amount,schedule.currency,schedule.unit) }}</dd></div></dl>
+   </template>
+  </ui-disclosure>
   <div class="horse-table-wrap racing-result-wrap"><table class="horse-table racing-results">
    <thead><tr><th>名次</th><th>马名</th><th>骑手</th><th>时间</th><th>着差</th><th>受欢迎度</th><th>单胜赔率</th><th>赏金</th><th>详情</th></tr></thead>
    <tbody><template v-for="row in racingContent.entrants" :key="row.horse_id || row.number">
@@ -48,4 +55,5 @@ bindings.push('racingCardGroups');
 bindings.push('loadRacingRoute','racingFactHref','characterName');
 
 bindings.push('racingMoney');
+bindings.push('racingPrizesOpen','racingTogglePrizes');
 bindings.push('pedigreeStatus','pedigreeError');

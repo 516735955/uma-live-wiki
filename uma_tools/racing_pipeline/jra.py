@@ -3,6 +3,7 @@ import re
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text, number
+from racing_pipeline.prizes import published_prizes
 
 
 def action_url(element,url):
@@ -65,7 +66,7 @@ def parse_jra_result(html, url, race_id):
         'conditions':text(header.select_one('.type')),'distance':int(distance[1].replace(',','')) if distance else None,
         'surface':surface,'weather':text(header.select_one('.weather .txt')),
         'condition':text(header.select_one('.turf .txt') or header.select_one('.dirt .txt')),
-        'start_time':start,'source_url':url,'source_language':'ja','entrants':entrants}
+        'start_time':start,'source_url':url,'source_language':'ja','published_prizes':published_prizes(soup,url),'entrants':entrants}
 
 
 def parse_jra_horse(html,url,include_records=True):

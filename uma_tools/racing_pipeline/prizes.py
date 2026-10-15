@@ -1,0 +1,39 @@
+"""Read published prize conditions separately from each horse's earnings."""
+import re
+import unicodedata
+
+from bs4 import BeautifulSoup
+
+
+def published_prizes(markup, url):
+    soup=BeautifulSoup(markup,'html.parser') if isinstance(markup,str) else markup
+    schedules=[]
+    labels={'本賞金':('base','本赏金'),'付加賞':('additional','付加赏'),'賞金':('published','公布赏金'),'Prizes':('base','本赏金')}
+    for block in soup.select('.prize_unit'):
+        caption=block.select_one('.cell.cap')
+        heading=unicodedata.normalize('NFKC',caption.get_text(' ',strip=True)) if caption else ''
+        name=next((name for name in ['本賞金','付加賞'] if heading.startswith(name)),None)
+        unit=10000 if '万円' in heading else 1000 if '千円' in heading else 1 if '円' in heading else None
+        if not name or unit is None:continue
+        amounts=[]
+        for row in block.select('li'):
+            rank=row.select_one('.cap');amount=row.select_one('.num')
+            rank=re.fullmatch(r'(\d+)着',unicodedata.normalize('NFKC',rank.get_text(strip=True))) if rank else None
+            amount=unicodedata.normalize('NFKC',amount.get_text(strip=True)).replace(',','') if amount else ''
+            if rank and re.fullmatch(r'\d+(?:\.\d+)?',amount):amounts.append({'place':int(rank[1]),'amount':float(amount)})
+        if amounts:schedules.append({'kind':labels[name][0],'title':labels[name][1],'currency':'JPY','unit':unit,'amounts':amounts,'source_url':url})
+    for block in soup.select('main p, li'):
+        text=unicodedata.normalize('NFKC',block.get_text(' ',strip=True))
+        heading=re.match(r'^(本賞金|賞金|Prizes)\s*',text)
+        if not heading:continue
+        pairs=re.findall(r'(\d+)(?:着|st|nd|rd|th)\s*[:：]?\s*([\d,]+(?:\.\d+)?)\s*(円|JPY|USD|EUR|GBP|HKD|AUD|CAD|FRF)(?![A-Z])',text[heading.end():])
+        currencies={'JPY' if currency=='円' else currency for _,_,currency in pairs}
+        if pairs and len(currencies)==1:
+            kind,title=labels[heading[1]]
+            schedules.append({'kind':kind,'title':title,'currency':next(iter(currencies)),'unit':1,
+                'amounts':[{'place':int(rank),'amount':float(amount.replace(',',''))} for rank,amount,_ in pairs],'source_url':url})
+    unique={}
+    for schedule in schedules:
+        key=(schedule['kind'],schedule['currency'],schedule['unit'],tuple((row['place'],row['amount']) for row in schedule['amounts']))
+        unique.setdefault(key,schedule)
+    return list(unique.values())

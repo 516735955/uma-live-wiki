@@ -4,6 +4,7 @@ import unicodedata
 from urllib.parse import parse_qs,urljoin,urlsplit
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text,number,normalize_result_status,person_name
+from racing_pipeline.prizes import published_prizes
 
 BASE='https://www.keiba.go.jp'
 
@@ -96,7 +97,7 @@ def parse_result(html,url):
         'conditions':conditions,'edition':int(edition[1]) if edition else None,'source_heading':original_name,
         'distance':int(distance[2].replace(',','')) if distance else None,
         'surface':distance[1] if distance else '', 'weather':weather[1] if weather else '',
-        'condition':going[1] if going else '', 'entrants':entries}
+        'condition':going[1] if going else '', 'published_prizes':published_prizes(soup,url), 'entrants':entries}
 
 def parse_horse(html,url):
     soup=BeautifulSoup(html,'html.parser');table=soup.select_one('.horse_info_table')

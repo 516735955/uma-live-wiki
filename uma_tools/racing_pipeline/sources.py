@@ -7,6 +7,7 @@ from datetime import date as calendar_date
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
+from racing_pipeline.prizes import published_prizes
 
 BASE = 'https://www.jbis.or.jp'
 
@@ -258,7 +259,7 @@ def parse_result(html, url):
             'surface': distance[1] if distance else '',
             'weather': weather[1] if weather else '', 'condition': condition[1] if condition else '',
             'source_url': url.replace('www.jbis.or.jp','www.jbis.jp') if english else url,
-            'source_language': 'en' if english else 'ja', 'entrants': rows}
+            'source_language': 'en' if english else 'ja', 'published_prizes':published_prizes(soup,url.replace('www.jbis.or.jp','www.jbis.jp') if english else url), 'entrants': rows}
 
 
 def parse_horse(html, url):

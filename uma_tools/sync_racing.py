@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import json
@@ -13,6 +14,7 @@ from bs4 import BeautifulSoup
 
 from racing_pipeline.transport import fetch
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
+from racing_pipeline.prizes import published_prizes
 from knowledge_io import write_text
 from sync_knowledge import update_lock
 
@@ -58,7 +60,45 @@ def collect(kind, requests, corpus, workers):
                 print(kind, index, '/', len(tasks), 'stored', len(corpus[kind]), 'failures', len(failures), flush=True)
 
 
+def reparse_prizes():
+    from knowledge_io import read_json
+    cache = ROOT / 'data' / 'horses_cache'
+    parsed = {}
+    updated = missing = 0
+    for filename, groups in [
+        ('source_records.json', ['races', 'jra_races']),
+        ('regional_sources.json', ['races']),
+        ('historical_sources.json', ['races', 'supplemental_races']),
+    ]:
+        path = DATA / filename
+        corpus = read_json(path, {})
+        changed = False
+        for group in groups:
+            for race in corpus.get(group, {}).values():
+                url = race.get('source_url', '')
+                if not url:
+                    continue
+                if url not in parsed:
+                    candidates = [url, url.replace('.jbis.jp/', '.jbis.or.jp/')]
+                    snapshot = next((cache / (hashlib.sha1(candidate.encode()).hexdigest()[:16] + '.txt')
+                                     for candidate in candidates
+                                     if (cache / (hashlib.sha1(candidate.encode()).hexdigest()[:16] + '.txt')).exists()), None)
+                    parsed[url] = published_prizes(snapshot.read_text(), url) if snapshot else None
+                schedules = parsed[url]
+                if schedules is None:
+                    missing += 1
+                elif schedules and race.get('published_prizes') != schedules:
+                    race['published_prizes'] = schedules
+                    changed = True
+                    updated += 1
+        if changed:
+            write(path, corpus)
+    print('Published prizes updated', updated, 'cached pages', len(parsed), 'missing snapshots', missing)
+
+
 def collect_catalog(args):
+    if getattr(args, 'reparse_prizes', False):
+        return reparse_prizes()
     source_path = DATA / 'source_records.json'
     corpus = json.loads(source_path.read_text()) if source_path.exists() else {'horses': {}, 'records': {}, 'races': {}}
     raw = (ROOT / 'data' / 'horses_details.js').read_text()
@@ -96,6 +136,7 @@ def main():
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--profiles-only', action='store_true')
     parser.add_argument('--records-only', action='store_true')
+    parser.add_argument('--reparse-prizes', action='store_true', help='Reparse published prize conditions from cached pages without network requests')
     parser.add_argument('--managed', action='store_true', help='Called by the updater that already owns the shared update lock')
     args = parser.parse_args()
     if args.managed:

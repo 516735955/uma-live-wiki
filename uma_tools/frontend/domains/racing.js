@@ -5,6 +5,7 @@ export function createRacing(deps) {
   const racingList = deps.ref([]), racingTotal = deps.ref(0), racingPage = deps.ref(1), racingQuery = deps.ref('');
   const racingTab = deps.ref('profile'), racingRole = deps.ref(''), racingRow = deps.ref(''), racingCard = deps.ref(null);
   const racingNode=deps.ref('');
+  const racingPrizesOpen=deps.ref(false);
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({});
   const racingRecordQuery=deps.ref(''),racingRecordHorse=deps.ref(''),racingRecordYear=deps.ref(''),racingRecordPlace=deps.ref(''),racingRecordPage=deps.ref(1);
   let request = 0, cardRequest = 0;
@@ -53,6 +54,7 @@ export function createRacing(deps) {
     racingFilter.value = Object.fromEntries(['country','region','grade','surface','distance','type','status','affiliation'].map(k=>[k,url.searchParams.get(k)||'']));
     racingTab.value = url.searchParams.get('tab') || (racingKind.value==='races'?'results':'profile');
     racingRow.value = url.searchParams.get('row')||'';
+    racingPrizesOpen.value = url.searchParams.get('prizes')==='1';
     racingNode.value=url.searchParams.get('node')||'';
     racingRecordQuery.value=url.searchParams.get('rq')||'';
     racingRecordHorse.value=url.searchParams.get('horse')||'';
@@ -84,7 +86,7 @@ export function createRacing(deps) {
   const racingPath = deps.computed(() => racingHref(racingKind.value,racingDetail.value?.id,{
     role:racingRole.value,tab:racingDetail.value && racingTab.value!==(racingKind.value==='races'?'results':'profile')?racingTab.value:'',
     q:racingDetail.value?'':racingQuery.value,page:racingDetail.value?'':racingPage.value,
-    ...(!racingDetail.value?racingFilter.value:{}),row:racingRow.value,card:racingCard.value?.id,node:racingNode.value,
+    ...(!racingDetail.value?racingFilter.value:{}),row:racingRow.value,card:racingCard.value?.id,node:racingNode.value,prizes:racingPrizesOpen.value?'1':'',
     ...(racingDetail.value?{rq:racingRecordQuery.value,horse:racingRecordHorse.value,year:racingRecordYear.value,result:racingRecordPlace.value,rp:racingRecordPage.value}:{}),
   }));
   function racingLink(event,href) {
@@ -105,6 +107,7 @@ export function createRacing(deps) {
     deps.pushUrl();
   }
   function racingToggleRow(id) { racingRow.value=racingRow.value===id?'':id; deps.pushUrl(); }
+  function racingTogglePrizes() { racingPrizesOpen.value=!racingPrizesOpen.value; deps.pushUrl(); }
   async function racingLoadCard(id) {
     const current=++cardRequest;
     const data=await deps.api.request('/api/catalog/racing?'+new URLSearchParams({kind:'cards',id}));
@@ -165,7 +168,7 @@ export function createRacing(deps) {
     window.renderBloodGraphInDetail(box,cid,{selected:racingNode.value});
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
-  return {racingActive,racingKind,racingDetail,racingContent,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
+  return {racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingContent,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
     window.addEventListener('keydown',event=>{if(event.key==='Escape' && racingCard.value)racingCloseCard();});
     window.addEventListener('message',event=>{
       const frame=document.querySelector('.racing-pedigree');
