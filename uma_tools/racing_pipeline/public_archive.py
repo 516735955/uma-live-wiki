@@ -89,6 +89,74 @@ def english_result_table(html, url, expected, horse):
             'source_url': url, 'source_language': 'en', 'source_label': '维基百科 · 历史全场名单',
             'additional_sources': [{'label': '生涯赛历', 'url': expected['source_url']}]}
 
+def english_race_key(value):
+    value = unicodedata.normalize('NFKC', str(value or '')).casefold()
+    value = re.sub(r'\bstakes\b', 's', value)
+    value = re.sub(r'\bhandicap\b', 'h', value)
+    return re.sub(r'[^a-z0-9]', '', value)
+
+
+def annual_finishing_orders(html, url):
+    soup = BeautifulSoup(html, 'lxml')
+    heading = re.search(r'All Starters\s*\((\d{4})\)', text(soup.find('h1')))
+    if not heading: raise ValueError('Annual finishing order year is missing')
+    year = int(heading[1]); orders = []
+    for table in soup.select('table'):
+        if [text(cell) for cell in table.select('th')] != ['Finish', 'Name']: continue
+        title = re.fullmatch(r'(\d{4})\s*-\s*(.+)', text(table.find_previous('p')))
+        if not title or int(title[1]) != year: raise ValueError('Annual race heading conflicts with its season')
+        cells = [cell for cell in table.select('td') if cell.find_parent('table') is table]
+        if len(cells) % 2: raise ValueError('Annual finishing order columns are incomplete')
+        rows = []
+        for index in range(0, len(cells), 2):
+            anchor = cells[index+1].find('a', href=True)
+            rows.append({'place': text(cells[index]), 'name': text(cells[index+1]),
+                         'url': urljoin(url, anchor['href']) if anchor else ''})
+        orders.append({'year': year, 'name': title[2], 'rows': rows, 'source': url})
+    if not orders: raise ValueError('Annual finishing order tables are missing')
+    return orders
+
+
+def annual_order_result(order, expected, horse):
+    if calendar_date.fromisoformat(expected['date']).year != order['year'] or not expected.get('distance') or not expected.get('track') or not expected.get('source_url'):
+        raise ValueError('Annual finishing order lacks a matching dated career')
+    if not expected.get('english_name') or english_race_key(expected['english_name']) != english_race_key(order['name']):
+        raise ValueError('Annual race title conflicts with the career edition')
+    normalize = lambda name: re.sub(r'[^a-z0-9]', '', re.sub(r'\s*\([A-Za-z]{2,3}\)$', '', name).casefold())
+    race_id = 'phalaris-'+str(order['year'])+'-'+re.sub(r'[^a-z0-9]+', '-', order['name'].casefold()).strip('-')
+    entrants = []; names = set()
+    statuses = {'DNF': '中止', 'DQ': '失格', 'DSQ': '失格', 'SCR': '取消'}
+    for row in order['rows']:
+        place = row['place']; name = normalize(row['name'])
+        if not (place.isdigit() or place in statuses) or not name or name in names:
+            raise ValueError('Annual finishing order has an ambiguous placing or horse')
+        names.add(name)
+        entrants.append({'place': statuses.get(place, place), 'number': None, 'frame': None,
+            'horse': {'name': row['name'], 'url': row['url']}, 'source_horse_id': race_id+'-horse-'+name,
+            'jockey': {}, 'trainer': '', 'weight': None, 'time': '', 'margin': '', 'sex_age': '',
+            'earnings': None, 'popularity': None, 'odds': None, 'sire': {}, 'dam': {}})
+    starters = [row for row in entrants if row['place'] != '取消']
+    finishes = [int(row['place']) for row in starters if row['place'].isdigit()]
+    if len(starters) != int(expected.get('field') or 0) or sorted(finishes) != list(range(1, len(finishes)+1)):
+        raise ValueError('Annual finishing order does not match the complete career field')
+    own = [row for row in entrants if normalize(row['horse']['name']) == normalize(horse['en'])]
+    if len(own) != 1 or own[0]['place'] != str(expected['place']):
+        raise ValueError('Annual entrant name or placing conflicts with the career')
+    own[0]['prototype_id'] = horse['id']; own[0]['horse']['url'] = horse.get('jbis', '')
+    own[0]['career_source'] = expected['source_url']
+    for field in ['time', 'popularity', 'weight']:
+        if expected.get(field) is not None: own[0][field] = expected[field]
+    jockey = expected.get('jockey')
+    if jockey: own[0]['jockey'] = jockey if isinstance(jockey, dict) else {'name': jockey, 'url': ''}
+    return {'id': race_id, 'date': expected['date'], 'name': expected['name'], 'en': order['name'],
+            'course': expected['track'], 'number': None, 'grade': expected.get('grade', ''), 'surface': expected.get('surface', ''),
+            'distance': expected['distance'], 'distance_text': expected.get('distance_text', ''),
+            'field': len(starters), 'age_system': 'modern', 'entrants': entrants,
+            'condition': expected.get('condition', ''), 'source_url': order['source'], 'source_language': 'en',
+            'source_label': 'Phalaris Project · 历史全场名单',
+            'additional_sources': [{'label': '生涯赛历', 'url': expected['source_url']}]}
+
+
 def distance_value(value):
     raw=unicodedata.normalize('NFKC',value).strip()
     match=re.fullmatch(r'(AW|[TDAJS芝ダ障])\s*(\d+(?:\.\d+)?)\s*([Ff])?(?:\s*(\d+)\s*[Yy])?',raw)

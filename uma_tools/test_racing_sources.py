@@ -9,7 +9,7 @@ from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
-from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images
@@ -26,6 +26,24 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_annual_order_accepts_legacy_cells_and_requires_a_full_matching_edition(self):
+        html = '''<h1>G1 Races - All Starters (1988)</h1><p><b>1988 -Bowling Green H.</b></p>
+        <table><tr><th>Finish</th><th>Name</th></tr><td>1</td><td>Coeur de Lion (FR)</td>
+        <td>2</td><td>Pay the Butler</td><td>DNF</td><td>Other Runner</td></table>'''
+        order = annual_finishing_orders(html, 'https://www.phalarisproject.com/GR1988.HTM')[0]
+        expected = {'date': '1988-06-18', 'name': 'ボーリンググリーンH', 'english_name': 'Bowling Green Handicap',
+                    'track': 'ベルモントパーク', 'distance': 2414.016, 'surface': '芝', 'field': 3, 'place': '2',
+                    'time': '2:25.0', 'weight': 55, 'source_url': 'verified-career'}
+        horse = {'id': 'pay_the_butler', 'en': 'Pay the Butler', 'jbis': 'horse-source'}
+        race = annual_order_result(order, expected, horse)
+        self.assertEqual(race['entrants'][2]['place'], '中止')
+        self.assertEqual(race['entrants'][1]['prototype_id'], 'pay_the_butler')
+        self.assertTrue(all(row['number'] is None for row in race['entrants']))
+        self.assertIsNone(race['entrants'][0]['weight'])
+        self.assertIsNone(race['entrants'][1]['earnings'])
+        for change in [{'field': 4}, {'place': '1'}, {'date': '1989-06-18'}, {'english_name': 'Different Handicap'}]:
+            with self.assertRaises(ValueError): annual_order_result(order, {**expected, **change}, horse)
+
     def test_retired_horse_uses_its_own_registration_and_valid_calendar_date(self):
         html = '''<title>ナリタタイシン | 馬・牧場・施設検索</title><div class="horseDetail">
         <dl><dt>生年月日</dt><dd>1990年06月10日</dd></dl>

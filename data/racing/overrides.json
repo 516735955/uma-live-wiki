@@ -1,5 +1,29 @@
 {
   "names": {
+    "Academic": "学者", "All Hands on Deck": "全员就位", "Alwasmi": "阿尔瓦斯米",
+    "Aristocount": "贵族伯爵", "Baba Karam": "巴巴卡拉姆", "Bally Blue": "巴利蓝",
+    "Blazing Bart": "烈焰巴特", "Coeur de Lion": "狮心", "Dawn o' the Dance": "舞之黎明",
+    "Delegant": "德勒冈", "Dynaformer": "戴纳福默", "El Senor": "先生",
+    "Equalize": "均衡", "Eradicate": "根除", "Explosive Dancer": "爆发舞者",
+    "Fabulous Indian": "非凡印第安", "Forlitano": "福尔利塔诺", "Fuller's Folly": "富勒之愚",
+    "Gaily Gaily": "欢欣雀跃", "Golden Pheasant": "金凤凰", "Great Communicator": "卓越沟通者",
+    "Green Barb": "绿色柏布", "Hamza": "哈姆扎", "Hawkster": "猎鹰客",
+    "Heritance": "传承", "Indalecio": "因达莱西奥", "Inisheer": "伊尼希尔",
+    "Jack of Clubs": "梅花杰克", "Kadial": "卡迪亚尔", "Live the Dream": "梦想成真",
+    "Lively One": "活力一号", "Lord Bud": "巴德勋爵", "Maceo": "马塞奥",
+    "Magna Plus": "玛格纳普拉斯", "Major Beard": "比尔德少校", "Mataji": "玛塔姬",
+    "Mehmetori": "梅赫梅托里", "Mi Selecto": "我的精选", "Milesius": "米莱修斯",
+    "Nasr el Arab": "纳斯尔阿拉伯", "Nediym": "内迪姆", "Pasakos": "帕萨科斯",
+    "Payant": "佩扬", "Peace": "和平", "Pertsemlidis": "佩尔采姆利迪斯",
+    "Pleasant Variety": "愉悦多彩", "Pranke": "普兰克", "Putting": "推杆",
+    "Rambo Dancer": "兰博舞者", "Rial": "里亚尔", "Rio's Lark": "里奥云雀",
+    "Salem Drive": "塞勒姆之路", "San's the Shadow": "桑之影", "Santangelo": "圣安杰洛",
+    "Saratoga Passage": "萨拉托加通道", "Silent Prince II": "沉默王子二世", "Silver Circus": "银色马戏团",
+    "Silver Voice": "银之声", "Skip Out Front": "跃居前列", "Soft Machine": "柔软机器",
+    "Steinlen": "施泰因伦", "Top Guest": "上宾", "Valdali": "瓦尔达利",
+    "Valid Fund": "可靠基金", "Verbatree": "维巴特里", "Wait Till Monday": "等到周一",
+    "Wajd": "瓦吉德", "Waki River": "瓦基河", "Wanderkin": "漫游者",
+    "Warrshan": "瓦尔尚", "World Court": "世界法庭", "Yucca": "丝兰",
     "マキハタサイボーグ": "改造人",
     "ダイワファルコン": "大和猎鹰", "スズカデヴィアス": "铃鹿狄维斯", "ブルーウェンブリー": "蓝色温布利",
     "ダイゴイーグル": "第五雄鹰", "アドバンスムービー": "前进影像", "ホクトローズ": "北斗玫瑰",
@@ -910,6 +934,7 @@
     "東京ホースレーシング": "东京赛马"
   },
   "terms": {
+    "sloppy": "湿滑", "サラトガ": "萨拉托加",
     "伊ダービー": "意大利德比",
     "ダイヤモンドS": "钻石锦标",
     "条件S": "条件赛",
@@ -4957,6 +4982,26 @@
     }
   ],
   "courses": {
+    "course-サラトガ": {
+      "zh": "萨拉托加赛马场", "en": "Saratoga Race Course", "country": "美国", "region": "纽约州萨拉托加斯普林斯", "surfaces": ["泥地", "草地"],
+      "description": "纽约州的历史赛马场，以夏季赛期与特拉弗斯锦标闻名。",
+      "facts": [["所在地", "美国 · 纽约州萨拉托加斯普林斯"], ["首届赛期", "1863年8月"], ["运营方", "纽约赛马协会（NYRA）"]],
+      "paragraphs": [
+        {"title": "赛马场沿革", "text": "萨拉托加的首届有组织纯血马赛期于1863年8月举行，为期四天，举办地是今天的俄克拉何马训练跑道一带。翌年赛场迁至现址。纽约赛马协会于1950年代接手后改造跑道、排水、马房与看台设施，延续了这里的夏季赛马传统。"},
+        {"title": "夏季赛事", "text": "特拉弗斯锦标是萨拉托加夏季赛期的代表赛事。场内同时设有泥地与草地跑道，举办不同距离的平地比赛。1988年，大男孩在这里赢得伯纳德巴鲁克让磅赛，这是其生涯唯一一场一级赛胜利。"}
+      ],
+      "sources": [{"label": "NYRA · 赛马场与协会沿革", "url": "https://www.nyra.com/about/"}, {"label": "NYRA · 萨拉托加1863年首届赛期", "url": "https://www.nyra.com/saratoga/news/nyra-to-honor-racing-legends-at-1863-club-at-saratoga-race-course"}, {"label": "NYRA · 官方历史年鉴", "url": "https://www.nyra.com/uploads/wysiwyg/assets/uploads/2016_MG_History_1.pdf"}]
+    },
+    "course-ガルフストリームパーク": {
+      "zh": "湾流园赛马场", "en": "Gulfstream Park", "country": "美国", "region": "佛罗里达州哈伦代尔海滩", "surfaces": ["泥地", "草地", "合成跑道"],
+      "description": "位于佛罗里达州南部的赛马场，1939年开场，举办佛罗里达德比与泛美锦标等赛事。",
+      "facts": [["所在地", "美国 · 佛罗里达州哈伦代尔海滩"], ["开场", "1939年2月1日"]],
+      "paragraphs": [
+        {"title": "赛马场沿革", "text": "湾流园于1939年2月1日举行首个赛马日，当天首场由坎达尔获胜。场地位于佛罗里达州南部，除赛马设施外，也设有餐饮、购物与娱乐区域。佛罗里达德比是这里的重要三岁马赛事，泛美锦标则属于长距离草地赛事。"},
+        {"title": "历史比赛场地", "text": "1989年泛美让磅赛改在泥地举行，距离为一又四分之一英里。我的精选在湿滑的泥地上领先十一马身获胜，管家侍从获得亚军。1990年泛美让磅赛回到草地，一又二分之一英里的比赛由大男孩夺冠。"}
+      ],
+      "sources": [{"label": "湾流园 · 官方网站", "url": "https://www.gulfstreampark.com/home/"}, {"label": "湾流园 · 官方历史年鉴", "url": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/1lhvHtNdloQ91wkf4OqJVO/127db0aecfa5912fb256622b6aec9ba5/GulfstreamMediaGuide2024_5_SEC1_General_FINAL.pdf"}, {"label": "湾流园 · 泛美锦标历届官方记录", "url": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/3amAKupe2GcsY68Vvw3Hpn/19a8b175e3022a04aea971f0742e896c/GulfstreamMediaGuide_Sec2_p81-156_FINAL.pdf"}]
+    },
     "course-ムーニーバレー": {
       "en": "Moonee Valley · The Valley", "country": "澳大利亚", "region": "维多利亚州墨尔本", "status": "改建中", "surfaces": ["草地"],
       "description": "墨尔本满利谷赛马俱乐部的历史赛场，以觉士盾及夜间赛马闻名。",
@@ -10828,6 +10873,9 @@
       ]
     },
     "pay_the_butler": {
+      "career_updates": {
+        "1989-03-07": {"surface": "ダート", "condition": "sloppy", "source_label": "湾流园 · 官方历届赛果", "source": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/3amAKupe2GcsY68Vvw3Hpn/19a8b175e3022a04aea971f0742e896c/GulfstreamMediaGuide_Sec2_p81-156_FINAL.pdf"}
+      },
       "paragraphs": [
         {
           "title": "简介",
@@ -11486,6 +11534,21 @@
     }
   },
   "source_identities": {
+    "annual_order_index": "https://www.phalarisproject.com/GR1988.HTM",
+    "english_race_names": {
+      "バーナードバルークH": "Bernard Baruch H.",
+      "マンハッタンH": "Manhattan H.",
+      "マンノウォーS": "Man o' War",
+      "ターフクラシック": "Turf Classic",
+      "ソードダンサーH": "Sword Dancer H.",
+      "バドワイザー国際S": "Budweiser International",
+      "ボーリンググリーンH": "Bowling Green H.",
+      "ハリウッドターフCH": "Hollywood Turf Cup",
+      "パンアメリカンH": "Pan American H.",
+      "ジョンヘンリーH": "John Henry H.",
+      "ハリウッドターフH": "Hollywood Turf H.",
+      "オークツリー招待H": "Oak Tree Invitational"
+    },
     "english_result_tables": [
       {"url": "https://en.wikipedia.org/wiki/Race_of_the_Century_(horse_racing)", "prototype_id": "bonecrusher", "date": "1986-10-25", "english_name": "W. S. Cox Plate"}
     ],

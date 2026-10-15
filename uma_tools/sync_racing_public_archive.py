@@ -7,18 +7,105 @@ import argparse
 import re
 import unicodedata
 from urllib.parse import urljoin, urlsplit
+from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
-from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile
+from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile,annual_finishing_orders,annual_order_result,english_race_key
 from racing_pipeline.sources import horse_identity
+from racing_pipeline.honors import race_name
 
 DESTINATION=ROOT/'data/racing/historical_sources.json'
 BASE='https://www.ahonoora.com/'
 
 def norm(value):return re.sub(r'\s+|\((?:JPN|USA|CAN|GB|IRE|FR|NZ|AUS)\)','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
+def collect_annual_orders(data, originals, overrides):
+    from sync_racing_netkeiba import source_plan
+    identities = overrides.get('source_identities', {})
+    index_url = identities.get('annual_order_index')
+    if not index_url: return
+    failures = data.setdefault('failures', {})
+    try:
+        index = BeautifulSoup(fetch(index_url), 'lxml')
+        seasons = {}
+        for anchor in index.select('a[href]'):
+            url = urljoin(index_url, anchor['href'])
+            match = re.fullmatch(r'/GR(\d{4})\.HTM', urlsplit(url).path)
+            if match and urlsplit(url).hostname == 'www.phalarisproject.com': seasons[int(match[1])] = url.replace('http://', 'https://', 1)
+        own_year = re.search(r'/GR(\d{4})\.HTM$', index_url)
+        if own_year: seasons[int(own_year[1])] = index_url
+        if not seasons: raise ValueError('Annual result season index is missing')
+        failures.pop(index_url, None)
+    except (OSError, ValueError) as error:
+        failures[index_url] = str(error)[:160]; return
+    pending, _ = source_plan(originals, read_json(ROOT/'data/racing/source_records.json',{}), data,
+                            read_json(ROOT/'data/racing/regional_sources.json',{}), overrides)
+    aliases = {norm(race_name(name)): value for name, value in identities.get('english_race_names', {}).items()}
+    requests = {}
+    for key, item in pending.items():
+        for row in item['missing']:
+            english = row.get('en') or aliases.get(norm(race_name(row.get('name', ''))))
+            if english and int(row['date'][:4]) in seasons:
+                requests.setdefault((int(row['date'][:4]), english_race_key(english)), []).append((key, {**row, 'english_name': english}))
+    for race in data.get('supplemental_races', {}).values():
+        if race.get('source_label') != 'Phalaris Project · 历史全场名单': continue
+        for row in race['entrants']:
+            key = row.get('prototype_id')
+            if key not in originals: continue
+            records = [entry for entry in data.get('careers', {}).get(key, {}).get('records', [])
+                       if entry['date'] == race['date'] and str(entry['place']) == str(row['place'])
+                       and race_name(entry['name']) == race_name(race['name'])]
+            expected = {**race, **(records[0] if len(records) == 1 else {}),
+                        **{field: row.get(field) for field in ['place','weight','time','popularity','jockey']},
+                        'track': race['course'], 'english_name': race['en'], 'source_url': row.get('career_source') or race['additional_sources'][0]['url']}
+            requests.setdefault((int(race['date'][:4]), english_race_key(race['en'])), []).append((key, expected))
+    for year in sorted({year for year, title in requests}):
+        source = seasons.get(year)
+        if not source: continue
+        try:
+            orders = annual_finishing_orders(fetch(source), source)
+            failures.pop(source, None)
+        except (OSError, ValueError) as error:
+            failures[source] = str(error)[:160]; continue
+        for (season, title), entries in requests.items():
+            if season != year: continue
+            matches = [order for order in orders if english_race_key(order['name']) == title]
+            for key, expected in entries:
+                failure_key = source+' :: '+expected['name']+' :: '+key
+                try:
+                    if len(matches) != 1: raise ValueError('Annual race edition is missing or ambiguous')
+                    career_source = expected['source_url']
+                    update = overrides.get('horses', {}).get(key, {}).get('career_updates', {}).get(expected['date'], {})
+                    if update:
+                        expected = {**expected, **{field: value for field, value in update.items() if field != 'source'},
+                                    'source_url': update['source']}
+                    race = annual_order_result(matches[0], expected, originals[key])
+                    if update: race['additional_sources'][0]['label'] = update.get('source_label') or '赛历订正资料'
+                    if career_source != expected['source_url']:
+                        race['additional_sources'].append({'label': '生涯赛历', 'url': career_source})
+                    previous = data.setdefault('supplemental_races', {}).get(race['id'], {})
+                    if previous.get('date') and previous['date'] != race['date']:
+                        raise ValueError('Annual edition matches conflicting career dates')
+                    protected = {old['source_horse_id'] for old in previous.get('entrants', []) if old.get('prototype_id')}
+                    if not protected.issubset({row['source_horse_id'] for row in race['entrants']}):
+                        raise ValueError('Annual source removes another verified prototype')
+                    for row in race['entrants']:
+                        old = next((old for old in previous.get('entrants', []) if old['source_horse_id'] == row['source_horse_id']), None)
+                        if old and old.get('prototype_id') and old['place'] != row['place']:
+                            raise ValueError('Annual source changes another verified prototype placing')
+                        if old and old.get('prototype_id') and not row.get('prototype_id') and old['place'] == row['place']: row.update(old)
+                    race['additional_sources'] = list({entry['url']: entry for entry in [*previous.get('additional_sources', []), *race['additional_sources']]}.values())
+                    data['supplemental_races'][race['id']] = race
+                    for record in data.get('careers', {}).get(key, {}).get('records', []):
+                        if record['date'] == expected['date'] and str(record['place']) == str(expected['place']): record['race_id'] = race['id']
+                    failures.pop(failure_key, None)
+                except (OSError, ValueError) as error: failures[failure_key] = str(error)[:160]
+    print('Annual complete result tables', sum(race.get('source_label') == 'Phalaris Project · 历史全场名单' for race in data.get('supplemental_races', {}).values()), flush=True)
+
+
 def collect_tables(data, originals):
-    definitions = read_json(ROOT/'data/racing/overrides.json',{}).get('source_identities',{}).get('english_result_tables',[])
+    overrides = read_json(ROOT/'data/racing/overrides.json',{})
+    definitions = overrides.get('source_identities',{}).get('english_result_tables',[])
     for definition in definitions:
         source = definition['url']; key = definition['prototype_id']
         try:
@@ -30,6 +117,7 @@ def collect_tables(data, originals):
             data.setdefault('failures',{}).pop(source,None)
         except (OSError, ValueError) as error: data.setdefault('failures',{})[source] = str(error)[:160]
     print('English complete result tables',sum(race.get('source_label') == '维基百科 · 历史全场名单' for race in data.get('supplemental_races',{}).values()),flush=True)
+    collect_annual_orders(data, originals, overrides)
     requests = {}
     for race in data.get('supplemental_races',{}).values():
         for row in race['entrants']:
@@ -114,7 +202,7 @@ def collect(tables_only=False):
                 data['careers'][key]=item;data['failures'].pop(url,None)
             except Exception as error:data['failures'][url]=str(error)[:160]
     verified={item['source_url']:key for key,item in data['careers'].items()}
-    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') != '维基百科 · 历史全场名单'}
+    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') not in ['维基百科 · 历史全场名单','Phalaris Project · 历史全场名单']}
     requests=set(existing) | {row['source_url'] for key,item in data['careers'].items() for row in item['records'] if (key,row['date']) not in covered and (key,row['date'],str(row['place'])) not in performances and row['source_url']!=item['source_url'] and row['source_url'] not in existing}
     fields={}
     for item in data['careers'].values():
