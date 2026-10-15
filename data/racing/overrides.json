@@ -3428,6 +3428,211 @@
     }
   ],
   "courses": {
+    "course-バーデンバーデン": {
+      "en": "Baden-Baden · Iffezheim", "aliases": ["伊费茨海姆赛马场"], "country": "德国", "region": "巴登-符腾堡州伊费茨海姆", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.badengalopp.de/", "description": "位于伊费茨海姆、举办巴登大赛与大赛马周的德国赛场。",
+      "photo": "https://www.badengalopp.de/wp-content/uploads/2023/10/230903D025IFFEZHEIM-scaled.jpg",
+      "facts": [["所在地", "德国 · 伊费茨海姆"], ["首场比赛", "1858年9月5日"], ["运营方", "Baden Galopp（2021年起）"]],
+      "paragraphs": [
+        {"title": "巴登巴登近郊的赛马传统", "text": "赛场实际位于巴登巴登附近的伊费茨海姆，1858年由经营巴登巴登赌场的爱德华·贝纳泽推动创办，同年9月5日举行首场比赛，首届巴登大赛也在开场赛期举行。1872年成立的国际俱乐部随后长期负责赛事经营。"},
+        {"title": "赛马周、拍卖与运营承继", "text": "1963年，大赛马周首次举办周岁马拍卖，后来发展为毗邻赛场的巴登巴登拍卖公司。春季赛期、夏末大赛马周与秋季拍卖赛马节成为主要赛期。原国际俱乐部破产后，2010至2020年由Baden Racing运营，2021年4月起由Baden Galopp接替。"}
+      ],
+      "tracks": [{"name": "草地赛道与起点", "period": "2026年官方起点图", "facts": [["起点设置", "按比赛距离分别设置"], ["共用起点", "1200米与3200米"]], "image": "https://www.badengalopp.de/wp-content/uploads/2026/04/Bildschirmfoto_20-4-2026_161926_.jpeg", "source": "https://www.badengalopp.de/rennbahnerlebnis/startstellen/"}],
+      "images": [{"url": "https://www.badengalopp.de/wp-content/uploads/2023/10/230903D025IFFEZHEIM-scaled.jpg", "label": "巴登巴登赛马场 · Baden Galopp资料照片", "source": "https://www.badengalopp.de/galopp/geschichte/"}],
+      "sources": [{"label": "伊费茨海姆市镇 赛场历史", "url": "https://www.iffezheim.de/rennbahn"}, {"label": "Baden Galopp 官方沿革", "url": "https://www.badengalopp.de/galopp/geschichte/"}, {"label": "Baden Galopp 赛道与起点", "url": "https://www.badengalopp.de/rennbahnerlebnis/startstellen/"}]
+    },
+    "course-ハリウッドパーク": {
+      "en": "Hollywood Park Racetrack", "country": "美国", "region": "加利福尼亚州英格尔伍德", "status": "已停用", "surfaces": ["草地", "历史泥地", "历史人工赛道"],
+      "description": "洛杉矶地区已关闭的历史赛场，曾采用泥地及Cushion Track人工主赛道。",
+      "facts": [["所在地", "美国 · 加利福尼亚州英格尔伍德"], ["开场", "1938年"], ["最后比赛日", "2013年12月22日"]],
+      "paragraphs": [
+        {"title": "英格尔伍德的历史赛场", "text": "好莱坞园于1938年开场，是洛杉矶地区的重要赛场。2013年12月22日举行最后一天比赛后关闭，原赛期随后分配给圣安妮塔、德尔马与洛斯阿拉米托斯等场地，原址逐步改建为包含SoFi体育场的综合园区。"},
+        {"title": "从泥地到人工主赛道", "text": "主赛道原为泥地，2006年换装Cushion Track，成为加利福尼亚州首个安装人工赛道的赛马场。泥地时期与人工赛道时期的比赛保留各自材质，草地比赛则另用场内草地赛道。"}
+      ],
+      "tracks": [{"name": "主赛道 · Cushion Track时期", "period": "2006年安装后—2013年关闭", "facts": [["场地", "人工赛道"]], "source": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}],
+      "sources": [{"label": "英格尔伍德市 城市历史", "url": "https://new.iaminglewood.org/about/milestones/"}, {"label": "加州赛马管理委员会 关闭与赛期调整", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=COMMITTEEPCKG&DocumentID=3496&SubCategory="}, {"label": "加州赛马管理委员会 人工赛道安装记录（2006）", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}]
+    },
+    "course-ウッドバイン": {
+      "en": "Woodbine Racetrack", "aliases": ["伍德拜恩赛马场"], "country": "加拿大", "region": "安大略省多伦多怡陶碧谷", "status": "使用中", "surfaces": ["草地", "人工赛道", "历史泥地"],
+      "official_url": "https://woodbine.com/", "description": "加拿大国王碟与加拿大国际锦标的举办地，现址于1956年开场。",
+      "facts": [["所在地", "加拿大 · 多伦多怡陶碧谷"], ["现址开场", "1956年"], ["主赛道", "Tapeta人工赛道"]],
+      "paragraphs": [
+        {"title": "从旧活拜到现址", "text": "安大略赛马会于1881年成立，早期使用安大略湖畔的旧活拜赛场。1956年，新活拜在怡陶碧谷开场，成为加拿大国王碟与加拿大国际锦标的举办地，1996年还承办了育马者杯。"},
+        {"title": "人工主赛道与两圈草地", "text": "主赛道原为泥地，2006年改用Polytrack，2016年换为Tapeta。E.P.泰勒外圈草地于1994年开放，2019年6月28日又启用七化郎内圈草地，形成主赛道与两条草地的布局。"}
+      ],
+      "tracks": [
+        {"name": "主赛道 · Tapeta时期", "period": "2016年起", "facts": [["场地", "人工赛道"], ["周长", "一英里"]], "source": "https://www.jockeyscanada.com/racetracks/woodbine/"},
+        {"name": "E.P.泰勒草地", "period": "2019年官方参数", "facts": [["周长", "一英里半"], ["终点前直线", "1440英尺"], ["终点直线宽度", "100英尺"]], "source": "https://woodbine.com/page/91/?attachment_id=&mo=3&yr=2021"},
+        {"name": "内圈草地", "period": "2019年6月28日启用", "facts": [["周长", "七化郎"], ["终点前直线", "978英尺"], ["宽度", "90英尺"]], "source": "https://woodbine.com/page/91/?attachment_id=&mo=3&yr=2021"}
+      ],
+      "sources": [{"label": "Woodbine Entertainment 官方沿革", "url": "https://woodbine.com/corporate/about/"}, {"label": "加拿大骑手协会 场地与材质沿革", "url": "https://www.jockeyscanada.com/racetracks/woodbine/"}, {"label": "活拜 官方内圈草地开场与赛道参数（2019）", "url": "https://woodbine.com/page/91/?attachment_id=&mo=3&yr=2021"}]
+    },
+    "course-エプソム": {
+      "en": "Epsom Downs Racecourse", "country": "英国", "region": "萨里郡叶森", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.thejockeyclub.co.uk/epsom/", "description": "英国德比与橡树大赛的举办地，以高低起伏和塔特纳姆弯道闻名。",
+      "facts": [["所在地", "英国 · 萨里郡叶森"], ["场地", "草地"], ["代表赛事", "英国德比、英国橡树大赛"]],
+      "paragraphs": [
+        {"title": "德比与橡树大赛的发源地", "text": "叶森唐斯位于伦敦西南的萨里郡。首届橡树大赛于1779年5月14日举行，次年5月4日创办德比。德比最初跑一英里，1784年延长至一英里半，后来成为各国同名经典赛事的先驱。"},
+        {"title": "起伏中的经典赛道", "text": "德比路线前段持续上坡，随后转入下坡，经塔特纳姆弯道进入终点直线，临近终点又再度上坡。高低变化与弯道相连，使速度、耐力和转弯时的平衡都成为比赛的重要因素。"}
+      ],
+      "sources": [{"label": "英国赛马会 德比与橡树大赛起源", "url": "https://www.thejockeyclub.co.uk/epsom-derby/about-the-event/history/the-beginning/"}, {"label": "英国赛马会 叶森赛道与骑手访谈（2023）", "url": "https://www.thejockeyclub.co.uk/epsom/media/news/2023/05/oisin-murphy-excited-about-classic-chances-on-running-lion-and-the-foxes/"}, {"label": "英国赛马会 塔特纳姆弯道", "url": "https://www.thejockeyclub.co.uk/epsom-derby/plan-your-day/enclosures/upper-tattenham/"}]
+    },
+    "course-ローレル": {
+      "en": "Laurel Park", "country": "美国", "region": "马里兰州劳雷尔", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "official_url": "https://laurelpark.com/", "description": "马里兰州的泥地与草地赛场，1911年举行首场赛期。",
+      "facts": [["所在地", "美国 · 马里兰州劳雷尔"], ["开场", "1911年10月2日"], ["场地", "泥地、草地"]],
+      "paragraphs": [
+        {"title": "马里兰的百年赛场", "text": "劳雷尔于1911年10月2日举行首场赛期，由劳雷尔四县博览会组织。1914年詹姆斯·巴特勒买下赛场，并任命马特·温担任总经理。此后场地多次改建，形成泥地主赛道与内圈草地的布局。"},
+        {"title": "双终点线的主赛道", "text": "泥地椭圆赛道一周为一英里加600英尺，设有两个终点位置；从最后弯道至第一终点为1089英尺，至第二终点为1419英尺。内圈草地一周为七化郎加254英尺。2026年皮姆利科改建期间，劳雷尔还临时承办了当年的必利时锦标。"}
+      ],
+      "tracks": [
+        {"name": "泥地主赛道", "period": "马里兰赛马会2021年媒体手册", "facts": [["周长", "一英里加600英尺"], ["终点前直线", "1089英尺（第一终点）／1419英尺（第二终点）"], ["宽度", "95英尺"]], "source": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf#page=23"},
+        {"name": "内圈草地", "period": "马里兰赛马会2021年媒体手册", "facts": [["周长", "七化郎加254英尺"], ["终点前直线", "1089英尺"], ["宽度", "142英尺"]], "source": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf#page=23"}
+      ],
+      "sources": [{"label": "马里兰赛马会 历史与赛道（2021）", "url": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf"}, {"label": "必利时锦标 2026年临时举办地", "url": "https://www.preakness.com/frequently-asked-questions"}, {"label": "马里兰赛马会 2026年必利时赛期", "url": "https://laurelpark.com/event/the-preakness-stakes/"}]
+    },
+    "course-アーリントンパーク": {
+      "en": "Arlington International Racecourse", "country": "美国", "region": "伊利诺伊州阿灵顿高地", "status": "已停用", "surfaces": ["草地", "历史泥地", "历史人工赛道"],
+      "description": "芝加哥近郊已关闭的国际赛场，最后比赛日为2021年9月25日。",
+      "facts": [["所在地", "美国 · 伊利诺伊州阿灵顿高地"], ["最后比赛日", "2021年9月25日"], ["土地出售", "2023年2月"]],
+      "paragraphs": [
+        {"title": "芝加哥近郊的国际赛场", "text": "雅灵顿园位于芝加哥近郊的阿灵顿高地，雅灵顿百万金大赛等国际草地赛事曾在此举行。赛场晚期的主赛道采用Polytrack人工材料，草地赛事使用独立的草地赛道。"},
+        {"title": "关闭与原址改建", "text": "最后一天比赛于2021年9月25日举行。芝加哥熊队随后购入原赛场土地，交易于2023年2月完成，原看台等建筑在当年拆除。"}
+      ],
+      "sources": [{"label": "伊利诺伊州历史保护部门 雅灵顿园建筑与历史档案", "url": "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-3.pdf"}, {"label": "美国赛马会 2022年北美赛场年鉴", "url": "https://www.thejockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf"}]
+    },
+    "course-ドンカスター": {
+      "en": "Doncaster Racecourse", "country": "英国", "region": "南约克郡唐卡斯特", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.doncaster-racecourse.co.uk/", "description": "英国圣烈治大赛的举办地，兼办平地与障碍比赛。",
+      "facts": [["所在地", "英国 · 南约克郡唐卡斯特"], ["方向", "左回、直线赛道"], ["场地", "草地"]],
+      "paragraphs": [
+        {"title": "圣烈治大赛与城镇草原", "text": "唐卡斯特兼办平地和障碍比赛，圣烈治大赛马节是其秋季的重要赛期。圣烈治大赛创办于1776年，最初在坎特利公地举行，1778年移至现赛场所在的城镇草原；唐卡斯特杯的历史则可追溯至1766年。"},
+        {"title": "梨形周回与直线赛道", "text": "草地周回赛道呈梨形，左回一周约一英里七化郎半，大部分平坦，玫瑰山一带有小幅起伏。最后弯道之后约有四化郎半的终点直道，另设一英里直线赛道，五至七化郎比赛均使用直线线路。"}
+      ],
+      "tracks": [{"name": "草地周回与直线赛道", "period": "官方赛场手册", "facts": [["方向", "左回"], ["周长", "约一英里七化郎半"], ["终点前直线", "约四化郎半"], ["直线赛道", "一英里"]], "source": "https://www.doncaster-racecourse.co.uk/downloads/68299-st-leger-festival-brochure-doncaster-supplied-pictures-compressed.pdf"}],
+      "sources": [{"label": "唐卡斯特 官方赛道介绍", "url": "https://www.doncaster-racecourse.co.uk/visitor-experience/racecard-and-race-replays"}, {"label": "唐卡斯特 官方赛场手册", "url": "https://www.doncaster-racecourse.co.uk/downloads/68299-st-leger-festival-brochure-doncaster-supplied-pictures-compressed.pdf"}, {"label": "唐卡斯特 圣烈治大赛历史", "url": "https://www.doncaster-racecourse.co.uk/news/festivals/where-does-the-st-leger-stakes-get-its-name-from"}, {"label": "唐卡斯特 圣烈治与唐卡斯特杯", "url": "https://www.doncaster-racecourse.co.uk/doncaster-racecourse/st-leger-history"}]
+    },
+    "course-メイダン": {
+      "en": "Meydan Racecourse", "aliases": ["美丹赛马场"], "country": "阿联酋", "region": "迪拜", "status": "使用中", "surfaces": ["草地", "泥地", "历史人工赛道"],
+      "description": "接替纳德谢巴的迪拜赛场，迪拜世界杯赛马日的举办地。",
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/uae/img/course/pic_meydan01.jpg",
+      "facts": [["所在地", "阿联酋 · 迪拜"], ["开场", "2010年1月28日"], ["方向", "左回"]],
+      "paragraphs": [
+        {"title": "从纳德谢巴到迈丹", "text": "迈丹于2010年开场，在纳德谢巴赛马场的邻近土地上建成，接替旧场承办迪拜世界杯及其配套赛事。看台与酒店相连，外圈草地、内圈主赛道共同承接短途到长途的比赛。"},
+        {"title": "主赛道的材质变更", "text": "开场时主赛道采用Tapeta人工材料，2014年3月的迪拜世界杯仍在人工赛道举行，随后改为泥地。外侧草地周长2400米，终点前直线450米；内侧泥地周长1750米，终点前直线400米。"}
+      ],
+      "tracks": [
+        {"name": "泥地赛道 · 2000米", "period": "2014年改为泥地后", "facts": [["方向", "左回"], ["周长", "1750米"], ["终点前直线", "400米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/uae/img/course/course_meydan_2000.png?version=2023", "source": "https://www.jra.go.jp/keiba/overseas/country/uae/racecourse.html"},
+        {"name": "草地赛道 · 2410米", "period": "JRA现行场地介绍", "facts": [["方向", "左回"], ["周长", "2400米"], ["终点前直线", "450米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/uae/img/course/course_meydan_2410.png?version=2023", "source": "https://www.jra.go.jp/keiba/overseas/country/uae/racecourse.html"},
+        {"name": "主赛道 · Tapeta时期", "period": "2010年开场—2014年3月", "facts": [["场地", "人工赛道"]], "source": "https://www.jra.go.jp/keiba/overseas/country/uae/racecourse.html"}
+      ],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/uae/img/course/pic_meydan01.jpg", "label": "迈丹赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/uae/racecourse.html"}],
+      "sources": [{"label": "JRA 迈丹历史与赛道", "url": "https://www.jra.go.jp/keiba/overseas/country/uae/racecourse.html"}]
+    },
+    "course-沙田": {
+      "en": "Sha Tin Racecourse", "country": "中国香港", "region": "新界沙田", "status": "使用中", "surfaces": ["草地", "泥地"],
+      "description": "香港国际赛事的举办地，拥有外圈草地和内圈全天候泥地跑道。",
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/hongkong/img/course/pic_sha_tin01.jpg",
+      "facts": [["所在地", "中国香港 · 新界沙田"], ["开场", "1978年"], ["方向", "右回"]],
+      "paragraphs": [
+        {"title": "沙田的国际赛场", "text": "沙田赛马场建于新界沙田的填海土地，1978年开场。香港国际赛事的香港短途锦标、香港一哩锦标、香港杯与香港瓶，以及冠军赛马日的主要比赛均在这里举行。"},
+        {"title": "草地与全天候跑道", "text": "外圈草地周长1899米，终点前直线430米，A跑道宽30.5米，比赛会按内栏位置使用不同跑道。内圈为香港赛马会所称的“全天候跑道”，属于泥地，周长1555米，终点前直线365米。草地另设1000米直线赛道。"}
+      ],
+      "tracks": [
+        {"name": "草地赛道 · 2400米", "period": "JRA现行场地介绍", "facts": [["方向", "右回"], ["周长", "1899米"], ["终点前直线", "430米"], ["A跑道宽度", "30.5米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/hongkong/img/course/course_shanti_2400.png?version=2022", "source": "https://www.jra.go.jp/keiba/overseas/country/hongkong/racecourse.html"},
+        {"name": "全天候泥地跑道", "period": "香港赛马会现行跑道资料", "facts": [["方向", "右回"], ["周长", "1555米"], ["终点前直线", "365米"], ["宽度", "22.8米"]], "source": "https://racing.hkjc.com/racing/english/racing-info/racing_course.asp"}
+      ],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/hongkong/img/course/pic_sha_tin01.jpg", "label": "沙田赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/hongkong/racecourse.html"}],
+      "sources": [{"label": "JRA 沙田历史与赛道", "url": "https://www.jra.go.jp/keiba/overseas/country/hongkong/racecourse.html"}, {"label": "香港赛马会 跑道资料", "url": "https://racing.hkjc.com/racing/english/racing-info/racing_course.asp"}, {"label": "香港赛马会 全天候泥地场地状况", "url": "https://www.hkjc.com/chinese/easyform/easyform_guide_chi.htm"}]
+    },
+    "course-キングアブドゥルアジーズ": {
+      "en": "King Abdulaziz Racecourse", "country": "沙特阿拉伯", "region": "利雅得", "status": "使用中", "surfaces": ["泥地", "草地"],
+      "official_url": "https://www.jcsa.sa/en/venues/our-racecourses-riyadh/",
+      "photo": "https://www.jcsa.sa/globalassets/jcsa/images/riyadh-race-night/rs11632_mk2_4438-racing-turf-venue_web.jpg",
+      "description": "利雅得的主要赛场，沙特杯及其配套赛事的举办地。",
+      "facts": [["所在地", "沙特阿拉伯 · 利雅得"], ["开场", "2003年"], ["方向", "左回"]],
+      "paragraphs": [
+        {"title": "利雅得的赛马据点", "text": "阿卜杜勒阿齐兹国王赛马场于2003年开场，由沙特赛马会运营。2020年首届沙特杯在这里举行，泥地主赛道与同年投入使用的内侧草地，承接沙特杯赛马日不同距离的赛事。"},
+        {"title": "外圈泥地、内圈草地", "text": "泥地主赛道周长2000米，终点前直线400米，宽25米；1600至2000米比赛从连接对面直道的引入线起跑。内侧草地周长1800米，宽21米，两条赛道均按左回方向比赛。"}
+      ],
+      "tracks": [
+        {"name": "泥地主赛道 · 沙特杯1800米", "period": "2025年跑道介绍 · 2026年赛道图", "facts": [["方向", "左回"], ["周长", "2000米"], ["终点前直线", "400米"], ["宽度", "25米"]], "image": "https://www.jra.go.jp/keiba/overseas/race/2026saudi/img/pic_course.png", "source": "https://www.jra.go.jp/keiba/overseas/race/2026saudi/basic.html"},
+        {"name": "内侧草地赛道", "period": "2020年启用 · 2025年跑道介绍", "facts": [["方向", "左回"], ["周长", "1800米"], ["宽度", "21米"]], "source": "https://racing.hkjc.com/racing/overseas/english/20250222/S2/6/track-analysis.aspx?para=%2F20250222%2FS2%2F6"}
+      ],
+      "images": [{"url": "https://www.jcsa.sa/globalassets/jcsa/images/riyadh-race-night/rs11632_mk2_4438-racing-turf-venue_web.jpg", "label": "阿卜杜勒阿齐兹国王赛马场 · 沙特赛马会资料照片", "source": "https://www.jcsa.sa/en/venues/our-racecourses-riyadh/"}],
+      "sources": [{"label": "沙特赛马会 场地介绍", "url": "https://www.jcsa.sa/en/venues/our-racecourses-riyadh/"}, {"label": "香港赛马会 沙特杯跑道介绍（2025）", "url": "https://racing.hkjc.com/racing/overseas/english/20250222/S2/6/track-analysis.aspx?para=%2F20250222%2FS2%2F6"}, {"label": "JRA 沙特杯沿革与1800米赛道图（2026）", "url": "https://www.jra.go.jp/keiba/overseas/race/2026saudi/basic.html"}]
+    },
+    "course-ヨーク": {
+      "en": "York Racecourse", "country": "英国", "region": "北约克郡约克", "status": "使用中", "surfaces": ["草地"],
+      "description": "位于约克纳维斯米尔草原、以伊博赛马节闻名的平地赛场。",
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/pic_york01.jpg",
+      "facts": [["所在地", "英国 · 北约克郡约克"], ["现址首场比赛", "1731年"], ["方向", "左回、直线赛道"]],
+      "paragraphs": [
+        {"title": "纳维斯米尔的赛马传统", "text": "约克早期赛马曾在克利夫顿英格斯举行，洪水促使赛场于1730年迁往纳维斯米尔，次年在现址举办首场比赛。夏季伊博赛马节集中举行国际锦标、约克郡橡树大赛等重要赛事。2005年雅士谷改建期间，约克承办了当年的皇家雅士谷赛期。"},
+        {"title": "宽阔的长直道", "text": "草地采用左回方向，终点前直线约900米。原有马蹄形赛道在2005年承办皇家雅士谷时连接为周长约3200米的完整环线，并设多条引入线，1200米以内的比赛可以使用直线赛道。"}
+      ],
+      "tracks": [{"name": "草地赛道 · 国际锦标2050米", "period": "2005年改建后 · JRA 2025年介绍", "facts": [["方向", "左回"], ["周长", "约3200米"], ["终点前直线", "约900米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/course_york_2050.png", "source": "https://www.jra.go.jp/keiba/overseas/country/gbr/york.html"}],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/pic_york01.jpg", "label": "约克赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/gbr/york.html"}],
+      "sources": [{"label": "JRA 约克历史与赛道（2025）", "url": "https://www.jra.go.jp/keiba/overseas/country/gbr/york.html"}]
+    },
+    "course-アスコット": {
+      "en": "Ascot Racecourse", "country": "英国", "region": "伯克郡雅士谷", "status": "使用中", "surfaces": ["草地"],
+      "description": "与英国王室关系深厚，举办皇家雅士谷赛期及英皇锦标的赛场。",
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/pic_ascot01.jpg",
+      "facts": [["所在地", "英国 · 伯克郡"], ["首场比赛", "1711年8月11日"], ["方向", "右回、直线赛道"]],
+      "paragraphs": [
+        {"title": "安妮女王创设的赛场", "text": "安妮女王在温莎城堡附近发现适合赛马的土地，雅士谷于1711年举行首场比赛。这里由英国王室拥有，皇家雅士谷赛期、英皇锦标及英国冠军赛马日构成平地赛季的重要节点，1965年起也举办障碍比赛。"},
+        {"title": "改建后的起伏赛道", "text": "经过18个月的改建，赛场于2006年6月重新开放，新看台落成，直线赛道的位置与地面也作了调整。草地周回赛道近似三角形，右回一周约2800米，高低差约20米，终点前约500米的直道大部分为上坡。"}
+      ],
+      "tracks": [{"name": "草地赛道 · 英皇锦标2390米", "period": "2006年改建后 · JRA 2026年介绍", "facts": [["方向", "右回"], ["周长", "约2800米"], ["终点前直线", "约500米"], ["高低差", "约20米"]], "image": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/course_ascot_2390.png", "source": "https://www.jra.go.jp/keiba/overseas/country/gbr/ascot.html"}],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/pic_ascot01.jpg", "label": "雅士谷赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/gbr/ascot.html"}],
+      "sources": [{"label": "JRA 雅士谷历史与赛道（2026）", "url": "https://www.jra.go.jp/keiba/overseas/country/gbr/ascot.html"}]
+    },
+    "course-ナドアルシバ": {
+      "en": "Nad Al Sheba Racecourse", "country": "阿联酋", "region": "迪拜", "status": "已停用", "surfaces": ["泥地", "草地"],
+      "description": "迪拜世界杯创办时的举办地，2009年关闭后由迈丹接替。",
+      "facts": [["所在地", "阿联酋 · 迪拜"], ["最初用途", "1984年建成训练设施"], ["停止比赛", "2009年3月"]],
+      "paragraphs": [
+        {"title": "从训练设施到世界杯赛场", "text": "纳德谢巴最初是1984年建成的训练设施，1988年增建看台，1991至1992赛季开始正式举办赛马。首届迪拜世界杯于1996年在这里举行，随后发展出国际赛马嘉年华。"},
+        {"title": "由邻近的迈丹接替", "text": "旧场于2009年3月关闭，邻近新建的迈丹在2010年1月开场。迪拜世界杯与国际赛马嘉年华的主要赛事自此迁往迈丹。"}
+      ],
+      "sources": [{"label": "JRA 阿联酋赛马与纳德谢巴沿革", "url": "https://www.jra.go.jp/keiba/overseas/country/uae/"}]
+    },
+    "course-カラ": {
+      "en": "The Curragh Racecourse", "aliases": ["卡拉赛马场"], "country": "爱尔兰", "region": "基尔代尔郡", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.curragh.ie/", "description": "爱尔兰五大经典赛事的举办地，位于基尔代尔郡的草原上。",
+      "facts": [["所在地", "爱尔兰 · 基尔代尔郡"], ["方向", "右回、直线赛道"], ["场地", "草地"]],
+      "paragraphs": [
+        {"title": "爱尔兰经典赛事的中心", "text": "却拉位于基尔代尔郡的卡拉平原，是爱尔兰一千、二千坚尼、德比、橡树大赛与圣烈治大赛五项经典赛事的举办地。周边的训练场与繁育业共同构成当地的赛马传统。"},
+        {"title": "马蹄形草地与上坡终点", "text": "赛道为右回马蹄形，延伸超过两英里，弯道宽缓。终点前直道长三化郎，末段上坡，另有接入直道的引入线。五、六化郎比赛使用直线赛道；长途比赛的起点会随内侧德比赛道或外侧普拉特赛道的使用而变化。"}
+      ],
+      "tracks": [{"name": "草地赛道 · 德比与普拉特线路", "period": "2021年官方赛道图", "facts": [["方向", "右回"], ["终点前直线", "三化郎"], ["终点地势", "上坡"]], "image": "https://www.curragh.ie/wp-content/uploads/2024/02/The_Curragh_Racecourse_Track_Map_2021_1.jpg", "source": "https://www.curragh.ie/track-talk/"}],
+      "sources": [{"label": "却拉赛马场 官方介绍", "url": "https://www.curragh.ie/"}, {"label": "却拉赛马场 跑道介绍与2021年赛道图", "url": "https://www.curragh.ie/track-talk/"}]
+    },
+    "course-サンクルー": {
+      "en": "Saint-Cloud Racecourse", "aliases": ["圣克卢赛马场"], "country": "法国", "region": "圣克卢", "status": "使用中", "surfaces": ["草地"],
+      "official_url": "https://www.france-galop.com/en/hippodromesaintcloud", "description": "巴黎近郊金谷高地上的左回草地赛场，举办圣云大赛。",
+      "facts": [["所在地", "法国 · 圣克卢"], ["开场", "1901年"], ["方向", "左回"]],
+      "paragraphs": [
+        {"title": "金谷高地上的赛场", "text": "圣云赛马场建在巴黎近郊的金谷高地，所在地为圣克卢市。爱德蒙·布朗于1898年购入原富伊厄兹庄园后建设赛场，1901年开场，1950年代重建看台与配套设施，1974年再次易主，现属法国赛马协会。"},
+        {"title": "平坦草地与长直道", "text": "圣云是巴黎地区唯一全部采用左回方向的赛马场，草地布局规整、地势近乎平坦，一周2300米，终点前直线500米。圣云大赛及春季三岁马赛事在这里举行，草地能够支持从早春延续至深秋的比赛。"}
+      ],
+      "tracks": [{"name": "草地赛道", "period": "France Galop现行场地介绍", "facts": [["方向", "左回"], ["周长", "2300米"], ["终点前直线", "500米"], ["地势", "近乎平坦"]], "source": "https://www.france-galop.com/en/hippodromesaintcloud"}],
+      "sources": [{"label": "France Galop 圣云历史与赛道", "url": "https://www.france-galop.com/en/hippodromesaintcloud"}]
+    },
+    "course-サンダウン": {
+      "en": "Sandown Park Racecourse", "country": "英国", "region": "萨里郡伊舍", "status": "使用中", "surfaces": ["草地"],
+      "description": "伦敦西南近郊兼办平地与障碍赛的赛场，日蚀大赛的举办地。",
+      "photo": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/pic_sandown01.jpg",
+      "facts": [["所在地", "英国 · 萨里郡伊舍"], ["开场", "1875年"], ["方向", "右回、直线赛道"]],
+      "paragraphs": [
+        {"title": "围栏内的赛马场", "text": "沙丘园于1875年开场，是早期以围栏围合整个场地并收取一般入场费的英国赛场之一。现由英国赛马会旗下的赛马场公司拥有，同时举办平地与障碍比赛，1886年创办的日蚀大赛是其代表赛事。"},
+        {"title": "连续弯道与上坡直线", "text": "草地周回赛道右回一周约2600米，三、四弯道转向较急，进入不足800米的终点直线后持续上坡。场内另有穿过周回赛道的1000米直线赛道。"}
+      ],
+      "tracks": [{"name": "草地赛道 · 日蚀大赛1990米", "period": "JRA 2020年介绍", "facts": [["方向", "右回"], ["周长", "约2600米"], ["终点前直线", "不足800米，上坡"]], "image": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/course_sandown_1990.png", "source": "https://www.jra.go.jp/keiba/overseas/country/gbr/sandown.html"}],
+      "images": [{"url": "https://www.jra.go.jp/keiba/overseas/country/gbr/img/course/pic_sandown01.jpg", "label": "沙丘园赛马场 · JRA资料照片", "source": "https://www.jra.go.jp/keiba/overseas/country/gbr/sandown.html"}],
+      "sources": [{"label": "JRA 沙丘园历史与赛道（2020）", "url": "https://www.jra.go.jp/keiba/overseas/country/gbr/sandown.html"}]
+    },
     "course-223": {
       "en": "Kasamatsu Racecourse", "country": "日本", "region": "岐阜县笠松町", "status": "使用中", "surfaces": ["泥地"],
       "description": "木曾川畔的地方赛场，小栗帽的出道地。",
