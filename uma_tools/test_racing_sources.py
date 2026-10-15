@@ -9,7 +9,7 @@ from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
-from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images
@@ -18,7 +18,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key
 from racing_pipeline.transport import decode_html
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person
@@ -26,6 +26,25 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_lineage_profile_requires_both_parents_and_the_recorded_birth_year(self):
+        nodes = {'sire': {'en': 'Roberto'}, 'dam': {'en': "Kelley's Day"}}
+        key = lineage_profile_key({'en': "Brian's Time", 'born': 1985}, ['sire', 'dam'], nodes)
+        self.assertEqual(key, lineage_profile_key({'en': "BRIAN'S TIME (USA)", 'profile': {'生年月日': '1985-05-28'},
+                                                 'parent_references': ['Roberto', "Kelley's Day"]}, [], {}))
+        self.assertIsNone(lineage_profile_key({'en': "Brian's Time", 'born': 1985}, ['sire'], nodes))
+        self.assertIsNone(lineage_profile_key({'en': "Brian's Time"}, ['sire', 'dam'], nodes))
+        self.assertNotEqual(key, lineage_profile_key({'en': "Brian's Time", 'born': 1986}, ['sire', 'dam'], nodes))
+
+    def test_annual_horse_profile_uses_the_linked_anchor_and_keeps_year_precision(self):
+        html = '<h3><a name="one">STEINLEN</a> 1983</h3><h3><a name="two">OTHER HORSE</a> 1986</h3>'
+        result = annual_horse_profile(html, 'https://www.phalarisproject.com/GSWS.HTM#one', {'Steinlen (GB)'}, 1988)
+        self.assertEqual(result['profile'], {'生年月日': '1983'})
+        self.assertEqual(result['parents'], [])
+        self.assertEqual(result['born'], 1983)
+        for fragment, names, year in [('two', {'Steinlen'}, 1988), ('one', {'Steinlen'}, 1983), ('missing', {'Steinlen'}, 1988)]:
+            with self.assertRaises(ValueError):
+                annual_horse_profile(html, 'https://www.phalarisproject.com/GSWS.HTM#'+fragment, names, year)
+
     def test_annual_order_accepts_legacy_cells_and_requires_a_full_matching_edition(self):
         html = '''<h1>G1 Races - All Starters (1988)</h1><p><b>1988 -Bowling Green H.</b></p>
         <table><tr><th>Finish</th><th>Name</th></tr><td>1</td><td>Coeur de Lion (FR)</td>

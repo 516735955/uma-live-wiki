@@ -67,6 +67,21 @@ def equivalent_result_rows(archive, primary):
     return clock(winner['time']) is not None and clock(winner['time']) == clock(b[winner['number']].get('time'))
 
 
+def lineage_profile_key(node, parents, nodes):
+    """Identify a named, dated horse through both explicitly recorded parents."""
+    birthday = re.search(r'\d{4}', node.get('profile', {}).get('生年月日', ''))
+    year = int(birthday[0]) if birthday else node.get('born')
+    english = norm(node.get('en', ''))
+    references = node.get('parent_references', [])
+    names = []
+    for index in range(2):
+        parent = nodes.get(parents[index], {}) if index < len(parents) else {}
+        name = parent.get('en') or (references[index] if index < len(references) else '')
+        names.append(norm(name))
+    if not english or not isinstance(year, int) or not all(names) or names[0] == names[1]: return None
+    return english, year, *names
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -159,7 +174,10 @@ def build():
     def origin_text(value):
         countries = {'米':'美国','英':'英国','愛':'爱尔兰','爱':'爱尔兰','仏':'法国','独':'德国',
                      '伊':'意大利','豪':'澳大利亚','新':'新西兰','加':'加拿大','亜':'阿根廷',
-                     '伯':'巴西','智':'智利','南阿':'南非','香':'中国香港'}
+                     '伯':'巴西','智':'智利','南阿':'南非','香':'中国香港',
+                     'アメリカ':'美国','イギリス':'英国','アイルランド':'爱尔兰','フランス':'法国',
+                     'ドイツ':'德国','イタリア':'意大利','オーストラリア':'澳大利亚','ニュージーランド':'新西兰',
+                     'カナダ':'加拿大','アルゼンチン':'阿根廷','ブラジル':'巴西','チリ':'智利','南アフリカ':'南非'}
         return countries.get(str(value or '').strip(), zh(value)).replace('様似', '样似')
 
     def race_title(value):
@@ -184,7 +202,7 @@ def build():
         if approved and re.search(r'[\u3400-\u9fff]',approved) and not re.search(r'[\u3040-\u30ff]',approved):return approved,name_sources.get(norm(value),'')
         entry=next((historical.get('name_aliases',{}).get(key) for key in source_keys if historical.get('name_aliases',{}).get(key)),None)
         if entry:return simplified(entry['zh']),entry['source']
-        return zh(value),''
+        return str(value or '').strip() if re.search(r'[\u3040-\u30ff]', str(value or '')) else simplified(str(value or '').strip()),''
 
     def date_text(value):
         value=str(value or '')
@@ -679,6 +697,7 @@ def build():
                 if not item.setdefault('profile', {}).get(field): item['profile'][field] = value
             if not item.get('born'): item['born'] = profile['born']
             if not item.get('en'): item['en'] = profile['en']
+            item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), profile['source_url'], *profile.get('additional_sources', [])]))
             item.setdefault('parent_references', profile['parents'])
             item.setdefault('parent_names', [zh(parent) for parent in profile['parents']])
 
@@ -734,6 +753,10 @@ def build():
     # This adds a parent edge without merging horse identities.
     named_nodes=defaultdict(set)
     for hid,node in nodes.items():
+        if re.search(r'[\u3040-\u30ff]', node.get('zh', '')):
+            node['zh'] = horse_name(node.get('ja') or node['zh'])[0]
+        if node.get('parent_references'):
+            node['parent_names'] = [horse_name(parent)[0] for parent in node['parent_references']]
         for name in [node.get('ja'),node.get('en')]:
             if name:named_nodes[parent_name(name)].add(hid)
         if not node.get('born') and len(observed_birth_years[hid])==1:node['born']=next(iter(observed_birth_years[hid]))
@@ -755,6 +778,37 @@ def build():
             if not candidate or candidate==hid or not child_year or not parent_year or int(parent_year)>=int(child_year):candidate=''
             parents.append(candidate)
         if any(parents):edges[hid]=parents
+    # Reuse an established card only when name, birth year and both parents
+    # identify one horse; complete birthdays must also agree when available.
+    lineage_candidates = defaultdict(set)
+    for hid, node in nodes.items():
+        if hid.startswith('phalaris-') or hid in node_to_prototype: continue
+        identity = lineage_profile_key(node, edges.get(hid, []), nodes)
+        if identity: lineage_candidates[identity].add(hid)
+    entrant_aliases = {}; profile_cards = {}
+    for hid, node in sorted(list(nodes.items())):
+        if not hid.startswith('phalaris-') or node.get('source_url') not in historical.get('entrant_profiles', {}): continue
+        identity = lineage_profile_key(node, edges.get(hid, []), nodes)
+        candidates = lineage_candidates.get(identity, set())
+        target = next(iter(candidates)) if len(candidates) == 1 else profile_cards.setdefault(node['source_url'], hid)
+        profile_cards[node['source_url']] = target
+        if target == hid: continue
+        known = nodes[target]
+        current_birth = date_text(node.get('profile', {}).get('生年月日', ''))
+        known_birth = date_text(known.get('profile', {}).get('生年月日', ''))
+        if len(current_birth) == len(known_birth) == 10 and current_birth != known_birth: continue
+        for field, value in node.get('profile', {}).items():
+            previous = known.setdefault('profile', {}).get(field, '')
+            if not previous or field == '生年月日' and len(previous) == 4 and len(value) == 10:
+                known['profile'][field] = value
+        known['source_urls'] = list(dict.fromkeys([*known.get('source_urls', [known['source_url']]), *node.get('source_urls', [node['source_url']])]))
+        entrant_aliases[hid] = target
+        del nodes[hid]
+        edges.pop(hid, None)
+    if entrant_aliases:
+        for hid, parents in edges.items(): edges[hid] = [entrant_aliases.get(parent, parent) for parent in parents]
+        for race in catalog['races'].values():
+            for row in race['entrants']: row['horse_id'] = entrant_aliases.get(row['horse_id'], row['horse_id'])
     # Direct parent edges supply ancestor, descendant and sibling relations.
     children = defaultdict(set)
     for child, parents in edges.items():
@@ -1164,7 +1218,7 @@ def build():
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
-    catalog['card_aliases']={**{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
+    catalog['card_aliases']={**entrant_aliases, **{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
         **{'registered-'+registered:hid for registered,hid in registered_to_node.items()
         if hid in catalog['cards'] and hid!='registered-'+registered}}
     for old_card, (race_id, number) in former_cards.items():

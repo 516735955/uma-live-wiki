@@ -4,7 +4,7 @@ import unicodedata
 from copy import copy
 from datetime import date as calendar_date
 from pathlib import PurePosixPath
-from urllib.parse import urljoin,urlparse
+from urllib.parse import urljoin,urlparse,urlsplit
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text,number
 from racing_pipeline.history import COURSES
@@ -115,6 +115,23 @@ def annual_finishing_orders(html, url):
         orders.append({'year': year, 'name': title[2], 'rows': rows, 'source': url})
     if not orders: raise ValueError('Annual finishing order tables are missing')
     return orders
+
+
+def annual_horse_profile(html, url, expected_names, race_year):
+    soup = BeautifulSoup(html, 'lxml')
+    fragment = urlsplit(url).fragment
+    anchor = soup.find('a', attrs={'name': fragment}) if fragment else None
+    heading = anchor.find_parent('h3') if anchor else None
+    normalize = lambda name: re.sub(r'[^a-z0-9]', '', re.sub(r'\s*\([A-Za-z]{2,3}\)$', '', name).casefold())
+    if not heading or normalize(text(anchor)) not in {normalize(name) for name in expected_names}:
+        raise ValueError('Annual horse profile anchor does not identify the entrant')
+    year = re.fullmatch(r'\s*(\d{4})\s*', text(heading).removeprefix(text(anchor)))
+    if not year or int(year[1]) >= race_year:
+        raise ValueError('Annual horse profile birth year conflicts with its race')
+    english = next(name for name in expected_names if normalize(name) == normalize(text(anchor)))
+    english = re.sub(r'\s*\([A-Za-z]{2,3}\)$', '', english)
+    return {'name': text(anchor), 'en': english, 'born': int(year[1]),
+            'profile': {'生年月日': year[1]}, 'parents': [], 'source_url': url}
 
 
 def annual_order_result(order, expected, horse):

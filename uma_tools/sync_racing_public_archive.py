@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
-from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile,annual_finishing_orders,annual_order_result,english_race_key
+from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile,annual_finishing_orders,annual_order_result,annual_horse_profile,english_race_key
 from racing_pipeline.sources import horse_identity
 from racing_pipeline.honors import race_name
 
@@ -122,16 +122,44 @@ def collect_tables(data, originals):
     for race in data.get('supplemental_races',{}).values():
         for row in race['entrants']:
             url = row.get('horse',{}).get('url','')
-            if row.get('prototype_id') or urlsplit(url).hostname != 'en.wikipedia.org' or not urlsplit(url).path.startswith('/wiki/'): continue
+            host = urlsplit(url).hostname
+            if row.get('prototype_id') or not (host == 'en.wikipedia.org' and urlsplit(url).path.startswith('/wiki/')
+                                              or host == 'www.phalarisproject.com' and urlsplit(url).fragment): continue
             item = requests.setdefault(url, {'names': set(), 'year': int(race['date'][:4])})
             item['names'].add(row['horse']['name']); item['year'] = min(item['year'], int(race['date'][:4]))
     profiles = data.setdefault('entrant_profiles', {})
+    archive_index = None
     for url, item in requests.items():
         try:
-            profiles[url] = english_horse_profile(fetch(url), url, item['names'], item['year'])
+            if urlsplit(url).hostname == 'en.wikipedia.org':
+                profiles[url] = english_horse_profile(fetch(url), url, item['names'], item['year'])
+            else:
+                entry = annual_horse_profile(fetch(url.split('#')[0]), url, item['names'], item['year'])
+                if archive_index is None:
+                    archive_index = {}
+                    for path, name, year in re.findall(r'\["([^"]+)","([^"]+)","(\d{4})"', fetch(urljoin(BASE, 'intl_index.txt'), html_required=False)):
+                        archive_index.setdefault((norm(name), int(year)), set()).add(urljoin(BASE, path))
+                candidates = archive_index.get((norm(entry['en']), entry['born']), set())
+                if len(candidates) == 1:
+                    secondary = next(iter(candidates))
+                    try:
+                        raw = profile(fetch(secondary), secondary)
+                        spellings = {norm(value) for value in re.findall(r"[A-Za-z][A-Za-z\s'.-]*", raw['name'])}
+                        if norm(entry['en']) not in spellings or raw['birthday'][:4] != str(entry['born']) or len(raw['parents']) != 2:
+                            raise ValueError('Linked archive profile conflicts with the dated annual identity')
+                        calendar_date.fromisoformat(raw['birthday'])
+                        entry['profile'] = {field: value for field, value in {'生年月日': raw['birthday'], '性別': raw['profile'].get('性別'),
+                                            '毛色': raw['profile'].get('毛色'), '産地': raw['profile'].get('生産地')}.items() if value}
+                        entry['parents'] = [parent['name'] for parent in raw['parents']]
+                        entry['additional_sources'] = [secondary]
+                        data.setdefault('failures', {}).pop(secondary, None)
+                    except (OSError, ValueError) as error: data.setdefault('failures', {})[secondary] = str(error)[:160]
+                if profiles.get(url, {}).get('additional_sources') and not entry.get('additional_sources'):
+                    entry = {**profiles[url], **{key: value for key, value in entry.items() if key not in ['profile', 'parents']}}
+                profiles[url] = entry
             data.setdefault('failures',{}).pop(url,None)
         except (OSError, ValueError) as error: data.setdefault('failures',{})[url] = str(error)[:160]
-    print('English entrant profiles', len(profiles), flush=True)
+    print('Overseas entrant profiles', len(profiles), flush=True)
 
 
 def collect(tables_only=False):
