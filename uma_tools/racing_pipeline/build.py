@@ -42,7 +42,7 @@ def build():
     regional=read_json(DATA/'racing/regional_sources.json',{})
     historical=read_json(DATA/'racing/historical_sources.json',{})
     overrides = read_json(DATA / 'racing/overrides.json', {})
-    historical_races={**historical.get('supplemental_races',{}),**historical.get('races',{}),**overrides.get('races',{})}
+    historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**overrides.get('races',{})}
     for raw in overrides.get('races',{}).values():
         for row in raw['entrants']:
             for field,default in {'number':None,'margin':'','time':'','earnings':None,'sex_age':'','jockey':{},'horse':{},'sire':{},'dam':{}}.items():
@@ -147,19 +147,19 @@ def build():
                          if horse_identity(h.get('jbis', '')) and h.get('cids')}
     registered_to_node = {}
     for key,h in originals.items():
-        registered = re.search(r'/horse/(\d{10})/',h.get('netkeiba',''))
+        registered = re.search(r'/horse/([0-9a-f]{10})/',h.get('netkeiba',''))
         if registered and horse_identity(h.get('jbis','')):
             registered_to_node[registered[1]]=horse_identity(h['jbis'])
     legacy_to_node = {}
     for node in pedigree.get('nodes',[]):
         target=pedigree_by_id[canonical_pedigree(node['id'])]
         hid = horse_identity(target.get('metadata_source_url',''))
-        registered = re.search(r'/horse/(\d{10})/',target.get('profile_url',''))
+        registered = re.search(r'/horse/([0-9a-f]{10})/',target.get('profile_url',''))
         if not hid and registered: hid = registered_to_node.get(registered[1],'registered-'+registered[1])
         legacy_to_node[node['id']] = hid or 'pedigree-'+target['id']
         if registered: registered_to_node[registered[1]]=legacy_to_node[node['id']]
     prototype_by_registered = {match[1]:key for key,h in originals.items()
-        if h.get('cids') and (match:=re.search(r'/horse/(\d{10})/',h.get('netkeiba','')))}
+        if h.get('cids') and (match:=re.search(r'/horse/([0-9a-f]{10})/',h.get('netkeiba','')))}
     prototype_by_nar={lineage:entry['prototype_id'] for lineage,entry in regional.get('identities',{}).items()}
     def parent_name(value):return norm(value).translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
     def profile_key(name,profile):
@@ -444,8 +444,9 @@ def build():
             if english_age:original_age={'Horse':'牡','Mare':'牝','Gelding':'セ'}[english_age[1]]+english_age[2]
             age=re.match(r'(牡|牝|セン|セ|M|F|G)[\s-]*(\d+)',original_age)
             if age:
-                old_age=int(raw['date'][:4])<=2000 and row.get('age_system')!='modern'
-                observed_birth_years[hid].add(int(raw['date'][:4])-int(age[2])+(1 if old_age else 0))
+                old_age=int(raw['date'][:4])<=2000 and row.get('age_system','original') not in ['modern','unknown']
+                if row.get('age_system')!='unknown':
+                    observed_birth_years[hid].add(int(raw['date'][:4])-int(age[2])+(1 if old_age else 0))
                 observed_sexes[hid].add({'牡':'牡','牝':'牝','セ':'セン','セン':'セン','M':'牡','F':'牝','G':'セン'}[age[1]])
                 row['sex_age']={'牡':'牡马','牝':'牝马','セ':'阉马','セン':'阉马','M':'牡马','F':'牝马','G':'阉马'}[age[1]]+' · '+age[2]+' 岁'+('（旧制）' if old_age else '')
             else:row['sex_age']=zh(original_age)
@@ -684,14 +685,16 @@ def build():
         catalog['farms'][item['id']]=item
     for key,item in catalog['horses'].items():
         present={row['date'] for row in item['records']}
-        source_rows=[*corpus.get('jra_horses',{}).get(key,{}).get('records',[]),*corpus.get('records',{}).get(key,[]),*regional.get('records',{}).get(key,[])]
+        source_rows=[*corpus.get('jra_horses',{}).get(key,{}).get('records',[]),*corpus.get('records',{}).get(key,[]),*regional.get('records',{}).get(key,[]),*corpus.get('netkeiba_records',{}).get(key,[])]
         archive_rows=historical.get('careers',{}).get(key,{}).get('records',[])
         totals=re.findall(r'(\d+)[戦戰战场]',originals[key].get('facts',{}).get('record',''))
         expected=sum(map(int,totals))
         calendars=[source_rows,corpus.get('records',{}).get(key,[]),regional.get('records',{}).get(key,[]),archive_rows]
         complete_calendar=expected>0 and any(len(rows)>=expected for rows in calendars)
         legacy=[] if complete_calendar else originals[key].get('races',[])
-        primary_calendar=expected>0 and (len(corpus.get('jra_horses',{}).get(key,{}).get('records',[]))>=expected or len(corpus.get('records',{}).get(key,[]))>=expected)
+        # A domestic-only career total must not hide documented overseas starts.
+        primary_size=max(len(corpus.get('jra_horses',{}).get(key,{}).get('records',[])),len(corpus.get('records',{}).get(key,[])))
+        primary_calendar=expected>0 and primary_size>=max(expected,len(archive_rows))
         for row in [*source_rows,*([] if primary_calendar else archive_rows),*legacy]:
             date=row.get('date','').replace('.','-')
             name=norm(row.get('name','')).replace('・','')

@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Fill missing full results using observed career links and an optional member session."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from knowledge_io import ROOT, read_json, read_window, write_text
+from racing_pipeline.netkeiba import career, result, horse_key
+from racing_pipeline.sources import horse_identity
+from sync_knowledge import update_lock
+
+DESTINATION = ROOT / 'data/racing/source_records.json'
+HELPER = ROOT / 'uma_tools/fetch_netkeiba_browser.js'
+READY = ROOT / 'data/auto_update/netkeiba-browser/.session-ready'
+CACHE = ROOT / 'data/horses_cache/netkeiba'
+
+
+def source_plan(originals, corpus, historical, regional, overrides):
+    """Use raw, stable identities so newly added horses need no generated catalog."""
+    by_jbis = {horse_identity(h.get('jbis','')):key for key,h in originals.items() if h.get('jbis')}
+    by_registered = {horse_key(h.get('netkeiba','')):key for key,h in originals.items() if h.get('netkeiba')}
+    by_nar = {key:item['prototype_id'] for key,item in regional.get('identities',{}).items()}
+    races = {**corpus.get('netkeiba_races',{}), **historical.get('supplemental_races',{}),
+             **historical.get('races',{}), **corpus.get('races',{}), **corpus.get('jra_races',{}),
+             **regional.get('races',{}), **overrides.get('races',{})}
+    covered = set()
+    for race in races.values():
+        for row in race['entrants']:
+            proto = row.get('prototype_id') or by_registered.get(row.get('registered_id')) or by_jbis.get(horse_identity(row.get('horse',{}).get('url',''))) or by_nar.get(row.get('nar_id'))
+            if proto:
+                covered.add((proto,race['date'],str(row['place'])))
+    pending = {}
+    for key, horse in originals.items():
+        registered = horse_key(horse.get('netkeiba',''))
+        if not horse.get('cids') or not registered:
+            continue
+        calendar = {}
+        for rows in [historical.get('careers',{}).get(key,{}).get('records',[]),
+                     corpus.get('netkeiba_records',{}).get(key,[]), corpus.get('records',{}).get(key,[]),
+                     regional.get('records',{}).get(key,[]), corpus.get('jra_horses',{}).get(key,{}).get('records',[])]:
+            for row in rows:
+                day = row.get('date','').replace('.','-')
+                if day:
+                    calendar[day] = {**calendar.get(day,{}), **row, 'date':day}
+                if row.get('race_id') in races:
+                    covered.add((key,day,str(row.get('place'))))
+        missing = [row for row in calendar.values() if row.get('place') not in ['取消','除外'] and
+                   (key,row['date'],str(row.get('place'))) not in covered]
+        expected = sum(map(int,re.findall(r'(\d+)[戦戰战场]',horse.get('facts',{}).get('record',''))))
+        if missing or not calendar or expected > len(calendar):
+            pending[key] = {'url':f'https://db.sp.netkeiba.com/horse/result/{registered}/',
+                            'registered_id':registered,'calendar':calendar,'missing':missing,'expected':expected}
+    return pending, covered
+
+
+def cached(url):
+    path = CACHE / (hashlib.sha1(url.encode()).hexdigest()[:16] + '.txt')
+    return path.read_text(encoding='utf-8') if path.exists() else ''
+
+
+def browser_fetch(urls, refresh=False):
+    if not urls:
+        return
+    completed = subprocess.run(['node',str(HELPER),*(['--refresh'] if refresh else [])],
+        input=json.dumps(list(dict.fromkeys(urls))), text=True, encoding='utf-8', cwd=ROOT,
+        timeout=max(60,len(urls)*40+30), check=False)
+    if completed.returncode:
+        raise RuntimeError('netkeiba browser stopped; previously cached pages remain available')
+
+
+def collect(args):
+    originals = read_window(ROOT/'data/horses_details.js')
+    corpus = read_json(DESTINATION,{})
+    pending, covered = source_plan(originals,corpus,
+        read_json(ROOT/'data/racing/historical_sources.json',{}),
+        read_json(ROOT/'data/racing/regional_sources.json',{}),
+        read_json(ROOT/'data/racing/overrides.json',{}))
+    if args.horse:
+        pending = {key:item for key,item in pending.items() if key in args.horse}
+    if args.plan:
+        print(json.dumps({'horses':len(pending),'missing_known_starts':sum(len(item['missing']) for item in pending.values()),
+                          'pending':{key:len(item['missing']) for key,item in pending.items()}},ensure_ascii=False))
+        return
+    if not READY.exists() and not args.cache_only:
+        print('netkeiba member collection is not configured; public source updates continue')
+        return
+    # Cached careers do not consume the network batch, so later horses progress too.
+    uncached = [item['url'] for item in pending.values() if not cached(item['url'])]
+    browser_error = ''
+    if not args.cache_only:
+        try:
+            urls = [item['url'] for item in pending.values()] if args.refresh else uncached
+            browser_fetch(urls[:args.limit],args.refresh)
+        except RuntimeError as error:
+            browser_error = str(error)
+    failures = corpus.setdefault('netkeiba_failures',{})
+    requests = {}
+    for key, item in pending.items():
+        try:
+            html = cached(item['url'])
+            if not html:
+                continue
+            profile = career(html,item['url'],originals[key]['ja'],[originals[key].get('en','')])
+            if profile['registered_id'] != item['registered_id']:
+                raise ValueError('Career registered identity does not match the established horse')
+            # Partial source calendars may supply useful links, but cannot replace a full career.
+            if len(profile['records']) >= item['expected']:
+                corpus.setdefault('netkeiba_horses',{})[key] = profile
+                corpus.setdefault('netkeiba_records',{})[key] = profile['records']
+            for record in profile['records']:
+                if record.get('place') in ['取消','除外'] or (key,record['date'],str(record.get('place'))) in covered:
+                    continue
+                established = item['calendar'].get(record['date'],{})
+                if established.get('place') and str(established['place']) != str(record['place']):
+                    failures[record['source_url']] = 'Career finish conflicts with the established source'
+                    continue
+                expected = {**record,**established,'date':record['date'],
+                            'registered_id':item['registered_id'],'prototype_id':key}
+                expected['field'] = established.get('field') or record.get('field')
+                requests.setdefault(record['source_url'],[]).append(expected)
+            failures.pop(item['url'],None)
+        except ValueError as error:
+            failures[item['url']] = str(error)
+    if not args.cache_only and not browser_error:
+        try:
+            urls = [url for url in requests if args.refresh or not cached(url)]
+            browser_fetch(urls[:args.limit],args.refresh)
+        except RuntimeError as error:
+            browser_error = str(error)
+    saved = 0
+    for url, expected_records in requests.items():
+        try:
+            html = cached(url)
+            if not html:
+                continue
+            race = result(html,url,expected_records[0])
+            for expected in expected_records[1:]:
+                verified = result(html,url,expected)
+                for row in race['entrants']:
+                    if row['registered_id'] == expected['registered_id']:
+                        row['prototype_id'] = expected['prototype_id']
+                if verified['id'] != race['id']:
+                    raise ValueError('Race identity differs between prototype records')
+            corpus.setdefault('netkeiba_races',{})[race['id']] = race
+            for records in corpus.get('netkeiba_records',{}).values():
+                for record in records:
+                    if record['source_race_id'] == race['source_race_id']:
+                        record['race_id'] = race['id']
+            failures.pop(url,None); saved += 1
+        except ValueError as error:
+            failures[url] = str(error)
+    race_ids = {race['source_race_id']:key for key,race in corpus.get('netkeiba_races',{}).items()}
+    for records in corpus.get('netkeiba_records',{}).values():
+        for record in records:
+            record['race_id'] = race_ids.get(record['source_race_id'],'')
+            if record['race_id'] or record.get('place') in ['取消','除外']:
+                failures.pop(record['source_url'],None)
+    write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
+    print(f'netkeiba full results saved {saved}; unresolved sources {len(failures)}',flush=True)
+    if browser_error:
+        raise RuntimeError(browser_error)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan',action='store_true',help='List missing work without opening a browser or changing data')
+    parser.add_argument('--login',action='store_true',help='Save a dedicated member browser session after interactive sign-in')
+    parser.add_argument('--managed',action='store_true')
+    parser.add_argument('--cache-only',action='store_true')
+    parser.add_argument('--refresh',action='store_true')
+    parser.add_argument('--limit',type=int,default=12,help='Maximum new career pages and result pages per incremental batch')
+    parser.add_argument('--horse',nargs='+',help='Restrict collection to prototype IDs')
+    args = parser.parse_args()
+    if args.limit < 1:
+        parser.error('--limit must be positive')
+    if args.login:
+        with update_lock() as owned:
+            if not owned:
+                raise RuntimeError('A source updater is already running')
+            subprocess.run(['node',str(HELPER),'--login'],cwd=ROOT,check=True)
+    elif args.managed or args.plan:
+        collect(args)
+    else:
+        with update_lock() as owned:
+            if not owned:
+                raise RuntimeError('A source updater is already running')
+            collect(args)
+
+
+if __name__ == '__main__':
+    main()

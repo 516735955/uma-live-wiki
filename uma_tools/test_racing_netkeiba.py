@@ -1,0 +1,92 @@
+"""Exercise membership previews, source identities and incremental missing-work selection."""
+import unittest
+
+from racing_pipeline.netkeiba import career, result
+from sync_racing_netkeiba import source_plan
+
+
+class NetkeibaSourceTests(unittest.TestCase):
+    url = 'https://db.sp.netkeiba.com/race/198208060710/'
+    expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def race_html(self):
+        # Reduced mobile table retains the observed column labels and old-age notation.
+        return '''<h1>netkeiba</h1><h2>３歳ステークス OP</h2>
+        <p>1982/11/27 京都 芝1600m 晴 良 15:00発走</p>
+        <table><tr><th>着<br>順</th><th>馬名</th><th>性齢</th><th>斤量</th><th>賞金(万円)</th></tr>
+        <tr><td>1</td><td><a href="/horse/1980106362/">ニホンピロウイナー</a></td><td>牡3</td><td>56</td><td>1,400.0</td></tr>
+        <tr><td>2</td><td><a href="/horse/1980101425/">カツラギエース</a></td><td>牡3</td><td>55</td><td>560.0</td></tr></table>'''
+
+    def test_member_result_requires_complete_field_and_registered_horse(self):
+        race = result(self.race_html(), self.url, self.expected)
+        self.assertEqual(race['id'],'jbis-19821127-108-10')
+        self.assertEqual(race['entrants'][1]['prototype_id'],'katsuragiace')
+        self.assertEqual(race['entrants'][1]['sex_age'],'牡3')
+        self.assertEqual(race['entrants'][0]['earnings'],1400)
+        self.assertEqual(race['entrants'][0]['earnings_unit'],10000)
+        for changed in [{'field':7},{'registered_id':'1980101426'},{'place':'1'},{'date':'1982-11-28'}]:
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                result(self.race_html(),self.url,{**self.expected,**changed})
+
+    def test_preview_and_duplicate_entries_are_rejected(self):
+        with self.assertRaises(ValueError):
+            result(self.race_html()+'続きは無料会員',self.url,self.expected)
+        with self.assertRaises(ValueError):
+            result(self.race_html().replace('1980106362','1980101425'),self.url,self.expected)
+
+    def test_unlinked_nonprototype_keeps_race_scoped_identity_and_withdrawal(self):
+        html = self.race_html().replace('<a href="/horse/1980106362/">ニホンピロウイナー</a>','ニホンピロウイナー')
+        html = html.replace('</table>','<tr><td>取</td><td>ウエッターホーン</td><td>牡3</td><td>55</td><td></td></tr></table>')
+        race = result(html,self.url,self.expected)
+        self.assertEqual(race['field'],2)
+        self.assertEqual(len(race['entrants']),3)
+        self.assertEqual(race['entrants'][0]['source_horse_id'],'netkeiba-198208060710-entrant-1')
+        self.assertEqual(race['entrants'][2]['place'],'取消')
+        self.assertEqual(race['entrants'][2]['reported_place'],'取')
+
+    def test_foreign_career_accepts_established_english_name(self):
+        html = '<h1>Bonecrusher</h1><a href="/race/198805070810/">日本杯 1988/11/27 東京10R 芝2400m 8(6人気)</a>'
+        item = career(html,'https://db.sp.netkeiba.com/horse/result/1982109005/','ボーンクラッシャー',['Bonecrusher'])
+        self.assertEqual(len(item['records']),1)
+
+    def test_overseas_yen_conversion_is_not_original_currency(self):
+        race = result(self.race_html(),'https://db.sp.netkeiba.com/race/1982A8112700/',self.expected)
+        row = race['entrants'][0]
+        self.assertIsNone(row['earnings'])
+        self.assertEqual(row['earnings_currency'],'')
+        self.assertEqual(row['reported_earnings']['value'],1400)
+        self.assertEqual(row['reported_earnings']['currency'],'JPY')
+        self.assertEqual(row['age_system'],'unknown')
+
+    def test_full_career_handles_logo_heading_and_compact_mobile_links(self):
+        html = '''<h1>netkeiba</h1><h1>シリウスシンボリ</h1><p>1戦1勝</p>
+        <a href="/race/198406040403/"><h2>３歳新馬</h2>
+        <p>1984/09/16 中山3R 芝1600m</p><p>1(2人気) 加藤和宏(53.0)</p></a>'''
+        item = career(html,'https://db.sp.netkeiba.com/horse/result/1982103448/','シリウスシンボリ')
+        self.assertEqual(item['registered_id'],'1982103448')
+        self.assertEqual(item['records'][0]['place'],'1')
+        self.assertEqual(item['records'][0]['distance'],1600)
+        with self.assertRaises(ValueError):
+            career(html.replace('1戦1勝','22戦4勝'),item['source_url'],'シリウスシンボリ')
+
+    def test_table_career_uses_race_id_century_and_stated_field(self):
+        html = '''<h1>シリウスシンボリ</h1><table><tr><th>レース名</th><th>頭<br>数</th><th>着順</th><th>距離</th></tr>
+        <tr><td><div>84/09/16 中山3R</div><a href="/race/198406040403/">３歳新馬</a></td><td>9</td><td>1</td><td>芝1600</td></tr></table>'''
+        row = career(html,'https://db.sp.netkeiba.com/horse/result/1982103448/','シリウスシンボリ')['records'][0]
+        self.assertEqual((row['date'],row['field'],row['track']),('1984-09-16',9,'中山'))
+
+    def test_new_prototype_is_planned_and_known_full_race_is_skipped(self):
+        horse = {'cids':['new-character'],'ja':'シリウスシンボリ','netkeiba':'https://db.netkeiba.com/horse/1982103448/'}
+        planned,_ = source_plan({'new':horse},{},{},{},{})
+        self.assertIn('new',planned)
+        record = {'date':'1984-09-16','place':'1','race_id':'known'}
+        corpus = {'records':{'new':[record]},'races':{'known':{'date':record['date'],'entrants':[]}}}
+        planned,_ = source_plan({'new':horse},corpus,{},{},{})
+        self.assertNotIn('new',planned)
+        planned,_ = source_plan({'new':horse},corpus,{'careers':{'new':{'records':[
+            {'date':'1984-09-29','place':'失格','field':10}]}}},{},{})
+        self.assertEqual(len(planned['new']['missing']),1)
+
+
+if __name__ == '__main__':
+    unittest.main()

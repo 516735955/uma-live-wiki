@@ -1,0 +1,186 @@
+"""Parse member-visible racing facts without treating a preview as a full result."""
+import re
+import unicodedata
+from urllib.parse import urljoin, urlsplit
+
+from bs4 import BeautifulSoup
+from racing_pipeline.sources import number, text
+
+COURSES = {'01':('札幌','101'),'02':('函館','102'),'03':('福島','103'),
+           '04':('新潟','104'),'05':('東京','105'),'06':('中山','106'),
+           '07':('中京','107'),'08':('京都','108'),'09':('阪神','109'),'10':('小倉','110')}
+PREVIEW = re.compile(r'続きは無料会員|無料登録して一覧を見る|アカウントの登録が完了していません')
+
+
+def normalized(value):
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', str(value or ''))).casefold()
+
+
+def race_key(url):
+    found = re.search(r'/race/([\da-zA-Z]{12})/', urlsplit(url).path)
+    return found[1] if found else ''
+
+
+def horse_key(url):
+    found = re.search(r'/horse/(?:result/)?([\da-zA-Z]+)/', urlsplit(url).path)
+    return found[1] if found else ''
+
+
+def career(html, url, expected_name, aliases=()):
+    soup = BeautifulSoup(html, 'lxml')
+    accepted = {normalized(name) for name in [expected_name,*aliases] if name}
+    heading = next((text(h) for h in soup.select('h1') if normalized(text(h)) in accepted), '')
+    if not heading:
+        raise ValueError('netkeiba horse name does not match the registered prototype')
+    if PREVIEW.search(text(soup)):
+        raise ValueError('netkeiba free membership is required for the complete career')
+    records = {}
+    for anchor in soup.select('a[href]'):
+        link = urljoin(url, anchor['href'])
+        if not race_key(link):
+            continue
+        raw = unicodedata.normalize('NFKC', text(anchor))
+        day = re.search(r'(\d{4})/(\d{1,2})/(\d{1,2})', raw)
+        if not day:
+            continue
+        place = re.search(r'(?:m|メートル)\s*(\d+|取消|除外|中止|失格)\s*\(', raw)
+        rank = text(anchor.select_one('[class*="ResultRank"]'))
+        rank = {'取':'取消','除':'除外','中':'中止','失':'失格'}.get(rank,rank)
+        distance = re.search(r'(芝|ダート|ダ|障害|障)(\d+)m', raw)
+        records[race_key(link)] = {
+            'source_race_id':race_key(link), 'source_url':link,
+            'date':f'{int(day[1]):04}-{int(day[2]):02}-{int(day[3]):02}',
+            'name':text(anchor.find('h2')) or raw[:day.start()].strip(), 'place':rank or (place[1] if place else ''),
+            'distance':int(distance[2]) if distance else None,
+            'surface':distance[1] if distance else '',
+        }
+    # Desktop careers expose dates and field sizes as table columns.
+    for table in soup.select('table'):
+        rows = table.select('tr')
+        headers = [normalized(text(c)) for c in rows[0].find_all(['th','td'])] if rows else []
+        if 'レース名' not in headers or '頭数' not in headers:
+            continue
+        for row in rows[1:]:
+            cells = row.find_all('td', recursive=False)
+            if len(cells) != len(headers):
+                continue
+            fields = dict(zip(headers,cells))
+            anchor = fields['レース名'].find('a',href=True)
+            if not anchor:
+                continue
+            link = urljoin(url,anchor['href']); key = race_key(link)
+            day = re.search(r'(\d{2,4})/(\d{1,2})/(\d{1,2})',text(fields.get('日付') or fields['レース名']))
+            if not key or not day:
+                continue
+            year = int(day[1]) if len(day[1]) == 4 else int(key[:2] + day[1])
+            length = re.search(r'(芝|ダート|ダ|障害|障)(\d+)', text(fields.get('距離')))
+            jockey = fields.get('騎手'); jockey_link = jockey.find('a', href=True) if jockey else None
+            course = COURSES.get(key[4:6], ('', ''))[0]
+            records[key] = {'source_race_id':key,'source_url':link,
+                'date':f'{year:04}-{int(day[2]):02}-{int(day[3]):02}',
+                'name':text(anchor),'place':text(fields.get('着順')),
+                'field':number(text(fields.get('頭数'))), 'track':course,
+                'distance':int(length[2]) if length else None, 'surface':length[1] if length else '',
+                'grade':text(fields['レース名'].select_one('[class*="Grade"]')),
+                'jockey':{'name':text(jockey),'url':urljoin(url,jockey_link['href']) if jockey_link else ''},
+                'weight':number(text(fields.get('斤量'))), 'time':text(fields.get('タイム')),
+                'earnings':None, 'record_source':url, 'race_id':''}
+    if not records:
+        raise ValueError('netkeiba complete career list is missing')
+    total = re.search(r'(\d+)戦\d+勝', unicodedata.normalize('NFKC', text(soup)))
+    if total and len(records) < int(total[1]):
+        raise ValueError('netkeiba career list is truncated')
+    return {'registered_id':horse_key(url),'name':heading,'source_url':url,
+            'records':sorted(records.values(),key=lambda row:(row['date'],row['source_race_id']))}
+
+
+def result(html, url, expected):
+    soup = BeautifulSoup(html,'lxml')
+    if PREVIEW.search(text(soup)):
+        raise ValueError('netkeiba free membership is required for the complete result')
+    source_id = race_key(url)
+    if not source_id:
+        raise ValueError('netkeiba race identity is missing')
+    table = None; headers = []
+    for candidate in soup.select('table'):
+        first = candidate.find('tr')
+        labels = [normalized(text(c)) for c in first.find_all(['th','td'])] if first else []
+        if '着順' in labels and '馬名' in labels:
+            table = candidate; headers = labels; break
+    if table is None:
+        raise ValueError('netkeiba result table is missing')
+    visible = unicodedata.normalize('NFKC',text(soup))
+    dates = {f'{int(y):04}-{int(m):02}-{int(d):02}' for y,m,d in re.findall(r'(\d{4})[年/](\d{1,2})[月/](\d{1,2})', visible)}
+    day = expected['date']
+    if day not in dates:
+        raise ValueError('netkeiba result date does not match the career record')
+    title = soup.select_one('.RaceName, .race_title h1, .race_head h1') or soup.find('h2') or soup.find('h1')
+    name = text(title)
+    grade = re.search(r'\b(GI{1,3}|G[123]|JpnI{1,3})\b',unicodedata.normalize('NFKC',name))
+    name = re.sub(r'\s+(?:GI{1,3}|G[123]|JpnI{1,3}|OP)\s*$','',unicodedata.normalize('NFKC',name))
+    if not name:
+        raise ValueError('netkeiba race title is missing')
+    entrants = []
+    for row in table.find_all('tr')[1:]:
+        cells = row.find_all('td',recursive=False)
+        if not cells:
+            continue
+        if len(cells) != len(headers):
+            raise ValueError('netkeiba result column count changed')
+        fields = dict(zip(headers,cells)); horse = fields['馬名'].find('a',href=True)
+        horse_name = text(horse) if horse else text(fields['馬名'])
+        if not horse_name or re.fullmatch(r'[-—–]+',horse_name):
+            raise ValueError('netkeiba entrant name is missing')
+        horse_url = urljoin(url,horse['href']) if horse else ''
+        registered = horse_key(horse_url)
+        jockey = fields.get('騎手'); jockey_link = jockey.find('a',href=True) if jockey else None
+        trainer = fields.get('調教師'); trainer_link = trainer.find('a',href=True) if trainer else None
+        original_place = text(fields['着順'])
+        place = {'取':'取消','除':'除外','中':'中止','失':'失格'}.get(original_place,original_place)
+        if not re.fullmatch(r'\d+(?:\([^)]*\))?|取消|除外|中止|失格|降着',place):
+            raise ValueError('netkeiba finishing status needs review')
+        entrants.append({'place':place,**({'reported_place':original_place} if original_place!=place else {}),'frame':number(text(fields.get('枠番'))),
+            'number':number(text(fields.get('馬番'))),'horse':{'name':horse_name,'url':horse_url},
+            **({'source_horse_id':'netkeiba-'+source_id+'-entrant-'+str(len(entrants)+1)} if not registered else {}),
+            'registered_id':registered,'sex_age':text(fields.get('性齢')),'age_system':'original',
+            'weight':number(text(fields.get('斤量'))),
+            'jockey':{'name':text(jockey),'url':urljoin(url,jockey_link['href']) if jockey_link else ''},
+            'trainer':text(trainer),'trainer_url':urljoin(url,trainer_link['href']) if trainer_link else '',
+            'time':text(fields.get('タイム')),'margin':text(fields.get('着差')),
+            'odds':number(text(fields.get('単勝'))),'popularity':number(text(fields.get('人気'))),
+            'earnings':number(text(fields.get('賞金(万円)'))),'earnings_currency':'JPY','earnings_unit':10000,
+            'bodyweight':text(fields.get('馬体重')),'passing':text(fields.get('通過')),
+            'last_3f':text(fields.get('上り')),'sire':{},'dam':{}})
+    registered_ids = [row['registered_id'] for row in entrants if row['registered_id']]
+    if len(set(registered_ids)) != len(registered_ids):
+        raise ValueError('netkeiba entrant identities are duplicated')
+    started = sum(row['place'] not in ['取消','除外'] for row in entrants)
+    field = expected.get('field')
+    if not field or started != int(field):
+        raise ValueError('netkeiba full result does not match the career field size')
+    target = next((row for row in entrants if row['registered_id']==expected['registered_id']),None)
+    if not target or expected.get('place') and target['place']!=str(expected['place']):
+        raise ValueError('netkeiba prototype finish does not match the established career')
+    target['prototype_id'] = expected['prototype_id']
+    course,code = COURSES.get(source_id[4:6],('',''))
+    if not course:
+        course = expected.get('track','')
+        # This source reports converted yen, not the original foreign currency.
+        for row in entrants:
+            if row['earnings'] is not None:
+                row['reported_earnings'] = {'value':row['earnings'],'currency':'JPY','unit':10000,'source_url':url}
+            row.update(earnings=None, earnings_currency='', earnings_unit=1, age_system='unknown')
+    number_value = int(source_id[-2:]) if source_id[-2:].isdigit() else None
+    identifier = f'jbis-{day.replace("-","")}-{code}-{number_value:02}' if code and number_value else 'netkeiba-'+source_id
+    distance = re.search(r'(芝|ダート|ダ|障害|障)(\d+)m',visible)
+    weather = re.search(r'(?:芝|ダート|ダ|障害|障)\d+m\s+(晴|曇|雨|小雨|小雪|雪)',visible)
+    condition = re.search(r'(?:芝|ダート|ダ|障害|障)\d+m\s+(?:晴|曇|雨|小雨|小雪|雪)\s+(良|稍重|稍|重|不良)',visible)
+    start = re.search(r'(\d{1,2}:\d{2})発走',visible)
+    return {'id':identifier,'source_race_id':source_id,'date':day,'name':name,
+        'course':course,'number':number_value,'grade':grade[1] if grade else '',
+        'surface':distance[1] if distance else expected.get('surface',''),
+        'distance':int(distance[2]) if distance else expected.get('distance'),
+        'weather':weather[1] if weather else '', 'condition':{'稍':'稍重'}.get(condition[1],condition[1]) if condition else '',
+        'start_time':start[1] if start else '', 'conditions':expected.get('conditions',''),
+        'field':started,'entrants':entrants,'earnings_currency':'JPY' if code else '', 'earnings_unit':10000 if code else 1,
+        'source_url':url,'source_type':'netkeiba','source_label':'netkeiba 完整赛果','source_language':'ja'}
