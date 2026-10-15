@@ -1,5 +1,6 @@
 {
   "names": {
+    "マルターズアポジー": "马国之巅", "エタリオウ": "振奋士气",
     "スズパレード": "铃之巡游", "アサカディフィート": "浅香制胜", "トウショウサミット": "东商顶峰",
     "マイネルフロスト": "迈内尔霜华", "ヤマノシラギク": "山野白菊", "ニシノライデン": "西野雷电",
     "マルブツファースト": "丸佛飞快", "ヤグラステラ": "矢仓之星", "ハヤブサオーカン": "隼王冠",
@@ -24,7 +25,7 @@
     "ニシノマナムスメ": "西野爱女", "サンツェッペリン": "太阳齐柏林", "ベッラレイア": "美丽瑞亚",
     "アルコセニョーラ": "彩虹女士", "オースミグラスワン": "大隅绿茵一号", "トーセンキャプテン": "东瀛队长",
     "レッドアゲート": "红玛瑙", "ディアチャンス": "珍贵机遇", "トリップ": "旅程",
-    "ヒストリカル": "史册", "アドマイヤラクティ": "爱慕拉克蒂", "ラブイズブーシェ": "爱是布歇",
+    "ヒストリカル": "史册", "アドマイヤラクティ": "爱发达", "ラブイズブーシェ": "爱是布歇",
     "サイモントルナーレ": "赛门归来", "アドマイヤフライト": "爱慕飞翔", "クリールカイザー": "奔跑皇帝",
     "パッションダンス": "热情之舞", "ヤマニリユウ": "山二龙", "ヒシヤクシン": "菱跃进",
     "イチフジイサミ": "一富士勇", "ブルーダーバン": "蓝色德班", "ウメノシンオー": "梅野新王",
@@ -5229,6 +5230,428 @@
     }
   ],
   "courses": {
+    "course-ケンブラグランジ": {
+      "zh": "金宝地赛马场",
+      "ja": "ケンブラグランジ",
+      "en": "Kembla Grange",
+      "aliases": [
+        "金宝地",
+        "金宝地庄园",
+        "Kembla Grange Racecourse"
+      ],
+      "country": "澳大利亚",
+      "region": "新南威尔士州伍伦贡",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://kemblagrangeracing.com.au/",
+      "description": "伊拉瓦拉地区的草地赛场，现由伊拉瓦拉草地俱乐部运营。",
+      "facts": [
+        [
+          "所在地",
+          "澳大利亚 · 新南威尔士州伍伦贡"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "当地原伊拉瓦拉草地俱乐部早在1834年便曾于如今伍伦贡高尔夫球场所在地举办赛事。金宝地庄园在20世纪初被购入并规划赛道；现伊拉瓦拉草地俱乐部于1976年12月18日举办首个赛期。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "碎骨机于1985年3月18日在这里参加1200米布兰布尔斯经典赛，取得第五名。2026年5月，场内新增的伊拉瓦拉格兰奇跑道开始举行正式比赛，与原有主赛道分开。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 场地介绍",
+          "url": "https://kemblagrangeracing.com.au/about/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        },
+        {
+          "label": "运营方 · 2026年新增跑道",
+          "url": "https://kemblagrangeracing.com.au/news/illawarra-grange-track-given-tick-of-approval-after-first-race-meeting/"
+        }
+      ],
+      "track_source": "https://kemblagrangeracing.com.au/about/",
+      "track_period": "运营方公布的主赛道布局"
+    },
+    "course-キャンベラ": {
+      "zh": "堪培拉赛马场",
+      "ja": "キャンベラ",
+      "en": "Thoroughbred Park",
+      "aliases": [
+        "堪培拉",
+        "Canberra",
+        "Canberra Racecourse"
+      ],
+      "country": "澳大利亚",
+      "region": "澳大利亚首都领地堪培拉",
+      "status": "使用中",
+      "surfaces": [
+        "草地",
+        "合成"
+      ],
+      "official_url": "https://thoroughbredpark.com.au/",
+      "description": "堪培拉赛马俱乐部的比赛场地，设有草地主赛道及Acton合成赛道。",
+      "facts": [
+        [
+          "所在地",
+          "澳大利亚 · 澳大利亚首都领地堪培拉"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "重建后的草地主赛道于2007年10月6日首次举行比赛。Acton合成赛道于2004年完工，2005年10月首次用于正式比赛，2006年5月12日举办首个完整赛期。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "碎骨机于1988年5月8日在这里参加2000米女王伊丽莎白二世锦标，取得第二名。当时的比赛早于2007年草地主赛道重建。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 场地介绍",
+          "url": "https://thoroughbredpark.com.au/track-information/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ],
+      "track_source": "https://thoroughbredpark.com.au/track-information/",
+      "track_period": "运营方赛道资料",
+      "track_periods": {
+        "草地主赛道": "2007年重建后",
+        "Acton合成赛道": "2004年建成，2005年起用于正式比赛"
+      }
+    },
+    "course-ニューベリー": {
+      "zh": "纽百利赛马场",
+      "ja": "ニューベリー",
+      "en": "Newbury Racecourse",
+      "aliases": [
+        "纽百利",
+        "纽伯里",
+        "Newbury"
+      ],
+      "country": "英国",
+      "region": "英格兰伯克郡纽百利",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://newburyracecourse.co.uk/",
+      "description": "1905年在现址开场的赛马场，同时举办平地赛与障碍赛。",
+      "facts": [
+        [
+          "所在地",
+          "英国 · 英格兰伯克郡纽百利"
+        ],
+        [
+          "现址首个赛期",
+          "1905年9月26—27日"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "纽百利地区的赛事记录可追溯至1805年。现赛马场由调教师约翰·波特推动建设，1905年9月26日至27日举办首个赛期，赛马场火车站也于首日开放；1906年开始举办障碍赛。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "月狂曾两次参加这里的杰弗里弗里尔锦标，1987年夺冠，1988年取得第五名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 场地介绍",
+          "url": "https://newburyracecourse.co.uk/about-newbury/history/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/moon_madness.html"
+        }
+      ]
+    },
+    "course-グッドウッド": {
+      "zh": "古活赛马场",
+      "ja": "グッドウッド",
+      "en": "Goodwood Racecourse",
+      "aliases": [
+        "古活",
+        "古德伍德",
+        "Goodwood"
+      ],
+      "country": "英国",
+      "region": "英格兰西萨塞克斯郡奇切斯特",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.goodwood.com/horseracing/",
+      "description": "位于南唐斯丘陵的草地赛场，1802年起举办公开赛事。",
+      "facts": [
+        [
+          "所在地",
+          "英国 · 英格兰西萨塞克斯郡奇切斯特"
+        ],
+        [
+          "首个公开赛期",
+          "1802年"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "第三代里士满公爵于1801年先为当地军官和狩猎团体举办私人赛会，翌年扩为三日公开赛会。此后古活逐渐成为英国夏季赛马的重要场地，古活杯、萨塞克斯锦标等赛事均在这里举行。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "勇舞于1986年9月在这里赢得精选锦标，随后参加凯旋门赏。月狂也曾于1985年在古活参加未胜利赛。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 场地介绍",
+          "url": "https://www.goodwood.com/horseracing/about/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/dancing_brave.html"
+        }
+      ]
+    },
+    "course-ソールズベリー": {
+      "zh": "索尔兹伯里赛马场",
+      "ja": "ソールズベリー",
+      "en": "Salisbury Racecourse",
+      "aliases": [
+        "索尔兹伯里",
+        "梳士巴利",
+        "Salisbury"
+      ],
+      "country": "英国",
+      "region": "英格兰威尔特郡索尔兹伯里",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.salisburyracecourse.co.uk/",
+      "description": "位于奈瑟汉普顿的草地平地赛场，可远眺索尔兹伯里座堂。",
+      "facts": [
+        [
+          "所在地",
+          "英国 · 英格兰威尔特郡索尔兹伯里"
+        ],
+        [
+          "地址",
+          "索尔兹伯里奈瑟汉普顿，SP2 8PN"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "索尔兹伯里是英国历史悠久的赛马场之一，官方保存场地历史介绍及图像资料，并提供覆盖看台、包厢和公共区域的线上全景导览。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "月狂于1986年5月8日在这里赢得约2000米的温坎顿锦标，随后在希铎和艾尔继续取胜。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 场地介绍",
+          "url": "https://www.salisburyracecourse.co.uk/about/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/moon_madness.html"
+        }
+      ]
+    },
+    "course-ヘイドック": {
+      "zh": "希铎公园赛马场",
+      "ja": "ヘイドック",
+      "en": "Haydock Park",
+      "aliases": [
+        "希铎",
+        "海多克",
+        "Haydock",
+        "Haydock Park Racecourse"
+      ],
+      "country": "英国",
+      "region": "英格兰默西塞德郡牛顿勒威洛斯",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.thejockeyclub.co.uk/haydock/",
+      "description": "英国赛马会运营的平地与障碍赛场，位于曼彻斯特与利物浦之间。",
+      "facts": [
+        [
+          "所在地",
+          "英国 · 英格兰默西塞德郡牛顿勒威洛斯"
+        ],
+        [
+          "运营方",
+          "英国赛马会"
+        ],
+        [
+          "地址",
+          "牛顿勒威洛斯，WA12 0HQ"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "希铎的历史与1752年在附近牛顿勒威洛斯开始的赛会相连。旧牛顿杯保留了这一传承，赛场后来承接兰开夏橡树大赛、短途杯及不同赛季的障碍赛事。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "月狂于1986年6月7日在这里赢得斯通最佳苦啤让赛，随后参加苏格兰德比。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 场地介绍",
+          "url": "https://prod.thejockeyclub.co.uk/haydock/about/history/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/moon_madness.html"
+        }
+      ]
+    },
+    "course-エア": {
+      "zh": "艾尔赛马场",
+      "ja": "エア",
+      "en": "Ayr Racecourse",
+      "aliases": [
+        "艾尔",
+        "艾亚",
+        "Ayr"
+      ],
+      "country": "英国",
+      "region": "苏格兰南艾尔郡艾尔",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.ayr-racecourse.co.uk/",
+      "description": "苏格兰的平地与障碍赛场，1907年迁至现址。",
+      "facts": [
+        [
+          "所在地",
+          "英国 · 苏格兰南艾尔郡艾尔"
+        ],
+        [
+          "迁入现址",
+          "1907年"
+        ],
+        [
+          "增设障碍赛道",
+          "1950年"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "艾尔首个有组织的赛会于1771年举行，最初场地位于西菲尔德。因旧场狭小，1907年迁至克雷吉地区；1950年增设障碍赛道，1966年开始承接从博格赛德转来的苏格兰国家大赛。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "月狂于1986年7月19日在这里赢得苏格兰德比，之后在同年圣烈治锦标夺冠。赛场同时以艾尔金杯及苏格兰国家大赛著称。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 场地介绍",
+          "url": "https://www.ayr-racecourse.co.uk/about/history/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/moon_madness.html"
+        }
+      ],
+      "tracks": [
+        {
+          "name": "平地直道",
+          "period": "现址布局 · 运营方历史介绍",
+          "facts": [
+            [
+              "长度",
+              "6弗隆"
+            ]
+          ],
+          "source": "https://www.ayr-racecourse.co.uk/about/history/"
+        }
+      ]
+    },
+    "course-エヴリ": {
+      "zh": "埃夫里旧赛马场",
+      "ja": "エヴリ",
+      "en": "Hippodrome d'Évry",
+      "aliases": [
+        "埃夫里",
+        "埃夫里赛马场",
+        "Évry",
+        "Evry",
+        "Hippodrome d'Évry-Ris-Orangis",
+        "Hippodrome des Arcades"
+      ],
+      "country": "法国",
+      "region": "法兰西岛大区里索朗吉斯",
+      "status": "停用",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.mairie-ris-orangis.fr/ma-ville/decouvrir/son-patrimoine/",
+      "description": "巴黎南部的历史赛马场，1996年停止运营。",
+      "facts": [
+        [
+          "所在地",
+          "法国 · 法兰西岛大区里索朗吉斯"
+        ],
+        [
+          "首场比赛",
+          "1972年6月"
+        ],
+        [
+          "停止运营",
+          "1996年"
+        ],
+        [
+          "看台设计",
+          "雅克·勒尼奥"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "勒唐布雷赛马场1967年关闭后，法国体育协会推动兴建新赛场，1969年购入里索朗吉斯的土地，由建筑师雅克·勒尼奥设计看台。市政档案记载，这里于1972年6月举行首场比赛；France Galop于1996年宣布永久关闭。"
+        },
+        {
+          "title": "原型马的参赛记录",
+          "text": "北方风味于1975年3月31日在这里参加1600米里索朗吉斯赏，取得第三名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "里索朗吉斯市政档案",
+          "url": "https://www.mairie-ris-orangis.fr/ma-ville/decouvrir/son-patrimoine/"
+        },
+        {
+          "label": "优骏足迹 · 原型马赛绩",
+          "url": "https://www.ahonoora.com/northern_taste.html"
+        }
+      ]
+    },
     "course-アヴォンデール": {
       "zh": "雅芳谷赛马场",
       "ja": "アヴォンデール",
@@ -14578,6 +15001,9 @@
     }
   },
   "name_sources": {
+    "マルターズアポジー": "https://racing.hkjc.com/racing/overseas/chinese/20161225/S1/6/entries.aspx?para=%2F20161225%2FS1%2F6",
+    "エタリオウ": "https://racing.hkjc.com/racing/overseas/chinese/20191222/S1/6/entries.aspx?para=%2F20191222%2FS1%2F6",
+    "アドマイヤラクティ": "https://racing.hkjc.com/racing/overseas/chinese/20141104/S1/3/entries.aspx?para=%2F20141104%2FS1%2F3",
     "ブラヴァス": "https://racingnews.hkjc.com/chinese/2021/03/29/大阪盃報名馬匹名單/",
     "ディヴィーナ": "https://racing.hkjc.com/racing/content/PDF/RaceCard/OSE20240324_starter_S1_all.pdf",
     "クロワデュノール": "https://racingnews.hkjc.com/chinese/2025/11/24/日本盃報名馬匹名單/",

@@ -62405,6 +62405,90 @@
       ],
       "verified_at": "2026-10-16",
       "period": "停用前布局 · 美国赛马会2022年版年鉴"
+    },
+    "course-ケンブラグランジ": {
+      "source": "https://kemblagrangeracing.com.au/about/",
+      "tracks": [
+        {
+          "name": "主赛道",
+          "source": "https://kemblagrangeracing.com.au/about/",
+          "facts": [
+            [
+              "表面",
+              "草地"
+            ],
+            [
+              "周长",
+              "2200米"
+            ],
+            [
+              "宽度",
+              "25米"
+            ],
+            [
+              "终点直道",
+              "420米"
+            ]
+          ]
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "运营方公布的主赛道布局"
+    },
+    "course-キャンベラ": {
+      "source": "https://thoroughbredpark.com.au/track-information/",
+      "tracks": [
+        {
+          "name": "草地主赛道",
+          "source": "https://thoroughbredpark.com.au/track-information/",
+          "facts": [
+            [
+              "表面",
+              "草地"
+            ],
+            [
+              "周长",
+              "1815米"
+            ],
+            [
+              "宽度",
+              "25米"
+            ],
+            [
+              "终点直道",
+              "400米"
+            ]
+          ],
+          "image": "https://admin.thoroughbredpark.com.au/sites/default/files/2021-08/track-Turf%20Prorper.jpeg"
+        },
+        {
+          "name": "Acton合成赛道",
+          "source": "https://thoroughbredpark.com.au/track-information/",
+          "facts": [
+            [
+              "表面",
+              "合成"
+            ],
+            [
+              "宽度",
+              "15米"
+            ],
+            [
+              "终点直道",
+              "380米"
+            ]
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://admin.thoroughbredpark.com.au/sites/default/files/2021-09/My%20Post%20%2810%29.jpg",
+          "label": "场地景观",
+          "source": "https://thoroughbredpark.com.au/track-information/"
+        }
+      ],
+      "verified_at": "2026-10-16",
+      "period": "运营方赛道资料"
     }
   },
   "course_failures": {},

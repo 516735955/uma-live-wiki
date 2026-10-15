@@ -36,6 +36,62 @@ def course_name(value):
     return re.sub(r'[^a-z0-9]', '', value.casefold())
 
 
+def australian_operator_tracks(html, url):
+    """Read the operator's own named racing layouts and explicit metre units."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, 'lxml')
+    if url == 'https://kemblagrangeracing.com.au/about/':
+        content = soup.get_text(' ', strip=True)
+        heading = 'Racecourse TRACK DATA'
+        if heading not in content or 'Kembla Grange Racecourse' not in content:
+            raise ValueError('Kembla Grange track data section is missing')
+        body = content.split(heading, 1)[1].split('ANNUAL REPORTS', 1)[0]
+        values = re.search(r'(\d+)m in circumference,\s*(\d+)m in width.*?straight length of (\d+)m', body)
+        if not values: raise ValueError('Kembla Grange track dimensions are incomplete')
+        return {'source': url, 'tracks': [{'name': '主赛道', 'source': url,
+                'facts': [['表面', '草地'], ['周长', values[1]+'米'], ['宽度', values[2]+'米'], ['终点直道', values[3]+'米']]}]}
+    if url != 'https://thoroughbredpark.com.au/track-information/':
+        raise ValueError('Unsupported Australian operator course source')
+    payloads = [script.string.strip() for script in soup.select('script') if script.string and script.string.strip().startswith('window.__INITIAL_STATE__=')]
+    if len(payloads) != 1: raise ValueError('Canberra track information state is missing or duplicated')
+    data, _ = json.JSONDecoder().raw_decode(payloads[0].split('=', 1)[1])
+    page = data.get('data', {}).get('page', {})
+    if page.get('title', '').strip() != 'Track Information': raise ValueError('Canberra course information identity changed')
+    tracks = {}; images = {}; layout = ''
+    for block in page.get('content', []):
+        item = block.get('entity', {})
+        if item.get('title') in ['Turf Course Proper', 'Acton Track Data']:
+            layout = item['title']
+            image = item.get('image', {}).get('entity', {}).get('image', {}).get('url', '')
+            if image.startswith('https://admin.thoroughbredpark.com.au/sites/default/files/'):
+                images[layout] = image
+        if item.get('__typename') != 'Drupal_ParagraphAccordionGroup' or not layout: continue
+        for row in item.get('accordionItem', []):
+            section = row.get('entity', {})
+            if section.get('title', '').strip() != 'Track Statistics': continue
+            body = BeautifulSoup(section.get('description', {}).get('processed', ''), 'lxml').get_text(' ', strip=True)
+            if layout == 'Turf Course Proper':
+                circle = re.search(r'(\d+) metres in circumference', body)
+                width = re.search(r'(\d+) metres wide', body)
+                straight = re.search(r'home straight is (\d+) metres', body, re.I)
+                if not all([circle, width, straight]): raise ValueError('Canberra turf dimensions are incomplete')
+                facts = [['表面', '草地'], ['周长', circle[1]+'米'], ['宽度', width[1]+'米'], ['终点直道', straight[1]+'米']]
+                name = '草地主赛道'
+            else:
+                width = re.search(r'Width (\d+) metres', body)
+                straight = re.search(r'Home straight (\d+) metres', body)
+                if not width or not straight: raise ValueError('Canberra Acton dimensions are incomplete')
+                facts = [['表面', '合成'], ['宽度', width[1]+'米'], ['终点直道', straight[1]+'米']]
+                name = 'Acton合成赛道'
+            if layout in tracks: raise ValueError('Canberra racing layout is duplicated')
+            tracks[layout] = {'name': name, 'source': url, 'facts': facts}
+            if layout == 'Turf Course Proper' and layout in images:
+                tracks[layout]['image'] = images[layout]
+    if len(tracks) != 2: raise ValueError('Canberra turf and Acton layouts are not both present')
+    gallery = [{'url': images['Acton Track Data'], 'label': '场地景观', 'source': url}] if images.get('Acton Track Data') else []
+    return {'source': url, 'tracks': list(tracks.values()), 'images': gallery}
+
+
 def loveracing_courses(html, url, preferred_hosts=None):
     """Read each venue's address independently of its host club's contact address."""
     from bs4 import BeautifulSoup

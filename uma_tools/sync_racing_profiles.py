@@ -332,7 +332,7 @@ def collect_nar_people(data):
 
 def collect_overseas_courses(data):
     from datetime import date
-    from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name, loveracing_courses
+    from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name, loveracing_courses, australian_operator_tracks
     from pypdf.errors import PdfReadError
     courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
     accepted = data.setdefault('overseas_courses', {})
@@ -342,13 +342,15 @@ def collect_overseas_courses(data):
         url = course.get('track_source', '')
         atc = re.fullmatch(r'https://cdn\.australianturfclub\.com\.au/app/uploads/\d{4}/\d{2}/[^/]+\.pdf', url)
         chronicle = re.fullmatch(r'https://www\.jockeyclub\.com/factbook/Chronicle/\d{4}_Chronicle\.pdf', url)
-        if not atc and not chronicle: continue
+        operator = url in ['https://kemblagrangeracing.com.au/about/', 'https://thoroughbredpark.com.au/track-information/']
+        if not atc and not chronicle and not operator: continue
         previous = accepted.get(key, {})
         # Yearly editions retain their dated facts; added venues and changed editions read the book.
         if chronicle and previous.get('source') == url and previous.get('period') == course.get('track_period') and course_name(previous.get('name', '')) == course_name(course.get('directory_name') or course['en']):
             continue
         try:
-            if atc: value = atc_tracks(fetch(url, binary=True), url, course['en'])
+            if operator: value = australian_operator_tracks(fetch(url), url)
+            elif atc: value = atc_tracks(fetch(url, binary=True), url, course['en'])
             else:
                 if url not in books:
                     books[url] = None

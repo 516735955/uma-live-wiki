@@ -134,8 +134,25 @@ def connect_retired_facilities(catalog, profiles, originals, reference, memorial
 def supplement_career_record(row, official_rows):
     """Fill absent career facts from the same dated start without replacing recorded values."""
     country_only = row.get('track') in ['米', '英', '仏', '仏国', '伊', '独', '豪', '新', '海外']
+    def same_distance(entry):
+        if entry.get('distance') == row.get('distance'): return True
+        distance = row.get('distance'); exact = entry.get('distance')
+        if not country_only or not isinstance(distance, (int, float)) or not isinstance(exact, (int, float)):
+            return False
+        if distance % 100 or round(exact, -2) != distance or not re.search(r'弗隆|英里', entry.get('distance_text', '')):
+            return False
+        # JRA rounds some overseas distances; the same horse's other start facts must agree.
+        if any(row.get(field) in (None, '') or row.get(field) != entry.get(field) for field in ['field', 'weight']):
+            return False
+        jockey = lambda value: norm(value.get('name', '') if isinstance(value, dict) else value)
+        if not jockey(row.get('jockey')) or jockey(row.get('jockey')) != jockey(entry.get('jockey')):
+            return False
+        primary_time = re.fullmatch(r'(\d+)[:.](\d{2})\.(\d+)', row.get('time', ''))
+        exact_time = re.fullmatch(r'(\d+)[:.](\d{2})\.(\d+)', entry.get('time', ''))
+        return bool(primary_time and exact_time and primary_time.groups()[:2] == exact_time.groups()[:2]
+                    and exact_time[3].startswith(primary_time[3]))
     matches = [entry for entry in official_rows if entry['date'] == row.get('date')
-               and entry.get('distance') == row.get('distance') and entry['place'] == str(row.get('place'))
+               and same_distance(entry) and entry['place'] == str(row.get('place'))
                and (not row.get('track') or country_only or norm(row['track']) == norm(entry['track']))]
     if len(matches) != 1: return row
     entry = matches[0]; enriched = dict(row)
@@ -1227,8 +1244,15 @@ def build():
                     item['sources'].append({'label': '赛马会年鉴 · 赛道资料' if official_course.get('page_source') else '运营方 · 赛道参数',
                                             'url': official_course.get('page_source') or official_course['source']})
                     if not custom.get('tracks'):
-                        item['tracks'] = [{**track, 'period': official_course['period']}
+                        item['tracks'] = [{**track, 'period': custom.get('track_periods', {}).get(track['name']) or track.get('period') or official_course['period']}
                                           for track in official_course.get('tracks', [])]
+                    for track in item.get('tracks', []):
+                        if track.get('image') and not any(image['url'] == track['image'] for image in item.get('images', [])):
+                            item.setdefault('images', []).append({'url': track['image'], 'label': item['zh']+' · '+track['name'],
+                                                                 'source': track.get('source') or official_course['source']})
+                    for image in official_course.get('images', []):
+                        if not any(existing['url'] == image['url'] for existing in item.get('images', [])):
+                            item.setdefault('images', []).append({**image, 'label': item['zh']+' · '+image['label']})
             if kind == 'farms':
                 for relation in custom.get('horse_history', []):
                     horse_id = relation['prototype_id']

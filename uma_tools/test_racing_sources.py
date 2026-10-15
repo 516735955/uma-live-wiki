@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse
-from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name
+from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -27,6 +27,31 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_canberra_track_statistics_preserve_turf_and_acton_labels(self):
+        import json
+        def heading(title): return {'entity': {'title': title}}
+        def statistics(text): return {'entity': {'__typename': 'Drupal_ParagraphAccordionGroup', 'accordionItem': [
+            {'entity': {'title': 'Track Statistics', 'description': {'processed': text}}}]}}
+        content = [heading('Turf Course Proper'), statistics('1815 metres in circumference, 25 metres wide. The home straight is 400 metres long.'),
+                   heading('Acton Track Data'), statistics('Width 15 metres. Diameter 1620 metres. Home straight 380 metres.')]
+        content[0]['entity']['image'] = {'entity': {'image': {'url': 'https://admin.thoroughbredpark.com.au/sites/default/files/turf.jpeg'}}}
+        content[2]['entity']['image'] = {'entity': {'image': {'url': 'https://admin.thoroughbredpark.com.au/sites/default/files/scenery.jpg'}}}
+        def document():
+            return '<script>window.__INITIAL_STATE__='+json.dumps({'data': {'page': {'title': 'Track Information ', 'content': content}}})+';unrelatedJavaScript();</script>'
+        url = 'https://thoroughbredpark.com.au/track-information/'
+        parsed = australian_operator_tracks(document(), url)
+        tracks = parsed['tracks']
+        self.assertEqual(dict(tracks[0]['facts'])['周长'], '1815米')
+        self.assertEqual(dict(tracks[1]['facts'])['终点直道'], '380米')
+        self.assertNotIn('周长', dict(tracks[1]['facts']))
+        self.assertNotIn('image', tracks[1])
+        self.assertEqual(parsed['images'][0]['label'], '场地景观')
+        content.pop()
+        with self.assertRaises(ValueError): australian_operator_tracks(document(), url)
+        kembla = '<h1>Kembla Grange Racecourse</h1><h2>Racecourse TRACK DATA</h2><p>The course is 2200m in circumference, 25m in width and has a straight length of 420m.</p><h2>ANNUAL REPORTS</h2><p>Different track 1700m</p>'
+        track = australian_operator_tracks(kembla, 'https://kemblagrangeracing.com.au/about/')['tracks'][0]
+        self.assertEqual(dict(track['facts'])['周长'], '2200米')
+
     def test_new_zealand_directory_uses_venue_addresses_and_keeps_synthetic_separate(self):
         import json
         from html import escape
@@ -119,6 +144,19 @@ class ResultEditionTests(unittest.TestCase):
         country_only = {**row, 'track': '伊'}
         italian = {**official, 'track': 'カパネッレ'}
         self.assertEqual(supplement_career_record(country_only, [italian])['track'], 'カパネッレ')
+
+    def test_rounded_overseas_distance_needs_matching_field_jockey_weight_and_time(self):
+        row = {'date': '2008-10-12', 'place': '1', 'distance': 1700, 'track': '米',
+               'field': 7, 'weight': 52.5, 'time': '1:42.1', 'jockey': {'name': 'V.エスピノーザ'}}
+        overseas = {**row, 'distance': 1709.928, 'distance_text': '8.5 弗隆', 'track': 'サンタアニタパーク',
+                    'time': '1:42.14', 'number': 2, 'source_url': 'career'}
+        enriched = supplement_career_record(row, [overseas])
+        self.assertEqual(enriched['track'], 'サンタアニタパーク')
+        self.assertEqual((enriched['distance'], enriched['time'], enriched['number']), (1700, '1:42.1', 2))
+        for changes in [{'field': 8}, {'weight': 53}, {'time': '1:42.24'}, {'distance': 1810.512},
+                        {'jockey': {'name': 'Other'}}, {'distance_text': ''}]:
+            self.assertEqual(supplement_career_record(row, [{**overseas, **changes}]), row)
+        self.assertEqual(supplement_career_record(row, [overseas, overseas]), row)
 
     def test_jra_hall_person_keeps_era_dates_and_role_specific_license_years(self):
         url = 'https://www.jra.go.jp/gallery/dendo/index.html'
