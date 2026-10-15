@@ -15,6 +15,70 @@ from sync_racing_profiles import nar_person_urls
 from racing_pipeline.prizes import published_prizes
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
 from sync_racing_galopp import name_forms
+from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
+from sync_racing_france_galop import matches as french_identity_matches
+
+
+class FrenchArchiveTests(unittest.TestCase):
+    url = 'https://www.france-galop.com/en/racing/detail/1987/P/RkduVGJZSUt4T3hrNVExZm9NWVI4dz09'
+    expected = {'date': '1987-05-13', 'distance': 2000, 'field': 2, 'surface': '芝', 'track': 'ロンシャン', 'name': '一般競走'}
+
+    def result_html(self, status='2'):
+        headers = ['Place', 'Horse', '#', 'Sire/Dam', 'Margin', 'Colors', 'Owner', 'Trainer', 'Training Loc./Ctry',
+                   'Jockey', 'Weight', 'Earnings', "Own'prem", "Breed'premium", 'Suppl.', 'Equipment(s)', 'Breeders']
+        def row(place, name, amount):
+            cells = [place, '<a href="/en/horse/'+name.replace(' ', '')+'">'+name+' USA M.PS. 3 A.</a>', '00',
+                     "Par: VAL DE L'ORNE et PRINCESS MORVI (GRAUSTARK)", 'CTE (Corde:04)', '', '',
+                     'SUC. F. BOUTIN', '60', 'MR ERIC SAINT-MARTIN', '58,5 kg', amount, '', '', '', '', '']
+            return '<tr>'+''.join('<td>'+value+'</td>' for value in cells)+'</tr>'
+        return '<h1>PRIX DE NANTERRE</h1><p>(P/ 286), — 13/05/1987 00h00, PARISLONGCHAMP Flat , 2.000 meters</p><table><tr>'+''.join('<th>'+header+'</th>' for header in headers)+'</tr>'+row('1', 'FIRST HORSE', '10.671')+row(status, 'PAY THE BUTLER', '')+'</table>'
+
+    def test_complete_field_status_draw_and_historical_currency(self):
+        race = french_result(self.result_html('TB'), self.url, self.expected)
+        self.assertEqual(race['name'], 'PRIX DE NANTERRE')
+        row = race['entrants'][1]
+        self.assertEqual((row['place'], row['result_note'], row['number'], row['frame']), ('中止', '摔倒／落马中止', None, 4))
+        self.assertEqual((row['weight'], row['jockey']['name'], row['trainer']), (58.5, 'ERIC SAINT-MARTIN', 'F. BOUTIN'))
+        self.assertIsNone(race['entrants'][0]['earnings'])
+        self.assertEqual(race['entrants'][0]['reported_earnings_basis'], 'source-converted')
+        with self.assertRaisesRegex(ValueError, 'field disagrees'):
+            french_result(self.result_html(), self.url, {**self.expected, 'field': 3})
+        with self.assertRaisesRegex(ValueError, 'ranks'):
+            french_result(self.result_html('3'), self.url, self.expected)
+
+    def test_old_career_shared_placeholder_links_are_not_result_requests(self):
+        def row(day):
+            cells = ['<a href="/en/racing/detail/1975/P/placeholder">'+day+'</a>', 'PARISLONGCHAMP', '7', '1.400', 'P', 'GR.I', '', '62', '', '', '', '', '', '', '', '']
+            return '<tr>'+''.join('<td>'+value+'</td>' for value in cells)+'</tr>'
+        html = '<h1>NORTHERN TASTE CAN</h1><p>Born on 30/11/1970</p><p>By <a href="/en/horse/sire">NORTHERN DANCER</a> out of <a href="/en/horse/dam">LADY VICTORIA</a></p><table id="performances_cheval">'+row('26/10/1975')+row('17/10/1975')+'</table>'
+        profile = french_career(html, 'https://www.france-galop.com/en/horse/northern')
+        self.assertEqual(len(profile['records']), 2)
+        self.assertTrue(all(not entry['result_available'] for entry in profile['records']))
+        self.assertEqual(profile['records'][0]['track'], 'ロンシャン')
+
+    def test_modern_native_earnings_and_withdrawal_do_not_change_runner_count(self):
+        cells = ['NP', '<a href="/en/horse/withdrawn">WITHDRAWN</a>', '04', 'CERTIFICAT VETERINAIRE'] + [''] * 13
+        withdrawal = '<tr>' + ''.join('<td>' + value + '</td>' for value in cells) + '</tr>'
+        html = self.result_html().replace('1987', '2015').replace('2.000 meters',
+            '2.000 meters Terrain BON 50.000 OFFICIAL RESULT : 2 Definite runners. 1 non runner. Time first horse : 2.27.23')
+        html = html.replace('</table>', withdrawal + '</table>')
+        race = french_result(html, self.url.replace('1987', '2015'), {**self.expected, 'date': '2015-05-13'})
+        self.assertEqual((race['field'], len(race['entrants'])), (2, 3))
+        self.assertEqual((race['surface'], race['condition']), ('芝', '良'))
+        self.assertEqual((race['entrants'][0]['earnings'], race['entrants'][0]['earnings_currency']), (10671, 'EUR'))
+        self.assertEqual(race['entrants'][0]['time'], '2:27.23')
+        self.assertEqual(race['entrants'][-1]['result_note'], '凭兽医证明退赛')
+        self.assertNotIn('born', race['entrants'][-1]['horse'])
+        with self.assertRaisesRegex(ValueError, 'official runner count'):
+            french_result(html.replace('2 Definite runners', '3 Definite runners'), self.url, {**self.expected, 'date': '2015-05-13'})
+
+    def test_registration_search_and_both_parents_control_identity(self):
+        html = '<a class="nom-cheval" href="/en/horse/right"><span>Horses - </span>SIRIUS SYMBOLI JPNPS M1982</a><a class="nom-cheval" href="/en/horse/wrong">Horses - SIRIUS SYMBOLI JPNPS M1992</a>'
+        self.assertEqual(french_search(html, 'Sirius Symboli', 1982), ['https://www.france-galop.com/en/horse/right'])
+        profile = {'name': 'SIRIUS SYMBOLI', 'born': 1982, 'parents': [{'name': 'MOGAMI'}, {'name': 'SWEET EPSOM'}]}
+        original = {'en': 'Sirius Symboli', 'born': 1982}
+        self.assertTrue(french_identity_matches(profile, original, ['Mogami', 'Sweet Epsom']))
+        self.assertFalse(french_identity_matches(profile, original, ['Mogami', 'Another Mare']))
 
 
 class GermanArchiveTests(unittest.TestCase):
