@@ -532,6 +532,11 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race_name('ラジオたんぱ杯3歳ステークス','阪神','2000-12-23'),modern)
         self.assertEqual(race_name('府中3歳ステークス'),race_name('東京スポーツ杯2歳ステークス'))
 
+    def test_sponsored_kinko_and_spring_meguro_share_their_series(self):
+        self.assertEqual(race_name('東海テレビ杯金鯱賞'),race_name('金鯱賞'))
+        self.assertEqual(race_name('目黒記念（春）'),race_name('目黒記念'))
+        self.assertNotEqual(race_name('目黒記念（秋）'),race_name('目黒記念'))
+
     def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
         header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']
         first=['1','4','9','ミスターシービー','牡','4','吉永正人','3:08.1','','松山康久','1']
