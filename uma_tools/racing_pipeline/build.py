@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import re
 import unicodedata
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity
@@ -22,6 +22,16 @@ DATA = ROOT / 'data'
 def norm(value):
     return re.sub(r'\((?:JPN|USA|IRE|GB|FR|CAN|AUS|NZ|GER|ARG|CHI|ITY)\)|[\s　]', '',
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
+
+
+def source_publisher(url):
+    host = (urlsplit(url).hostname or '').lower()
+    publishers = [('jra.go.jp', 'JRA'), ('jra.jp', 'JRA'), ('keiba.go.jp', 'NAR'),
+                  ('netkeiba.com', 'netkeiba'), ('jbis.or.jp', 'JBIS'), ('jbis.jp', 'JBIS'),
+                  ('ahonoora.com', '优骏足迹'), ('canalturf.com', 'Canalturf'),
+                  ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
+                  ('wikipedia.org', '维基百科')]
+    return next((label for domain, label in publishers if host == domain or host.endswith('.' + domain)), '来源')
 
 
 def build():
@@ -360,7 +370,7 @@ def build():
         country='日本' if code in ['224-old','210-old'] or code.isdigit() and 101<=int(code)<=299 or 'jra.go.jp' in raw['source_url'] or 'keiba.go.jp' in raw['source_url'] else region_country
         course = catalog['courses'].setdefault(course_id,{'id':course_id,'kind':'courses','zh':zh(course_name)+'赛马场','country':country,
             'ja':course_name,'facts':[['名称',zh(course_name)+'赛马场']], 'paragraphs':[],
-            'sources':[{'label':'JBIS 场地与比赛资料','url':raw['source_url']}], 'images':[], 'records':[], 'related_horses':{}})
+            'sources':[{'label':source_publisher(raw['source_url'])+' 场地与比赛资料','url':raw['source_url']}], 'images':[], 'records':[], 'related_horses':{}})
         original_name = raw['name'] if raw.get('source_language')!='en' else first.get('name') or raw['name']
         series_name = race_name(raw.get('series_name') or original_name,course_name)
         race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':grade(raw.get('grade')),'en':raw['name'] if raw.get('source_language')=='en' else '', 'course_id':course_id,
@@ -636,7 +646,7 @@ def build():
             'relations':relations,'breeding':[],'sources':[{'label':'JBIS 马匹资料','url':node['source_url']}]}
         if not p.get('生年月日') and node.get('born'):catalog['cards'][hid]['facts'].append(['出生年份',str(node['born'])+' 年'])
         def card_source(url):
-            publisher=next((label for host,label in [('jra.go.jp','JRA'),('keiba.go.jp','NAR'),('netkeiba.com','netkeiba'),('jbis.or.jp','JBIS'),('jbis.jp','JBIS'),('ahonoora.com','优骏足迹'),('canalturf.com','Canalturf'),('racingpost.com','Racing Post'),('thoroughbreddailynews.com','TDN'),('wikipedia.org','维基百科')] if host in url),'来源')
+            publisher=source_publisher(url)
             subject='马匹资料' if re.search(r'/horse/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
             return {'label':publisher+' '+subject,'url':url}
         catalog['cards'][hid]['sources']=[card_source(url) for url in node.get('source_urls',[node['source_url']]) if url]
