@@ -2,10 +2,12 @@
 import re
 import unicodedata
 from collections import Counter
+from datetime import date as calendar_date
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import number, text
+from racing_pipeline.honors import race_name
 
 COURSES = {'01':('札幌','101'),'02':('函館','102'),'03':('福島','103'),
            '04':('新潟','104'),'05':('東京','105'),'06':('中山','106'),
@@ -15,6 +17,27 @@ PREVIEW = re.compile(r'続きは無料会員|無料登録して一覧を見る|�
 
 def normalized(value):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', str(value or ''))).casefold()
+
+
+def overseas_local_reference(record, references):
+    """Match a Japan-dated overseas listing to an already sourced full result."""
+    source_id=record.get('source_race_id','')
+    if not re.fullmatch(r'\d{4}[A-Za-z0-9]+',source_id) or not re.search(r'[A-Za-z]',source_id):return None
+    def title(value):
+        value=unicodedata.normalize('NFKC',value)
+        return race_name(re.sub(r'\s+(?:Jpn|G)(?:III|II|I)$','',value))
+    matches=[]
+    for other in references:
+        if not other.get('race_id') or not other.get('source_url'):continue
+        if title(record.get('name',''))!=title(other.get('name','')) or str(record.get('place'))!=str(other.get('place')):continue
+        distance=other.get('distance')
+        same_distance=distance and record.get('distance')==distance
+        rounded_imperial=distance and '弗隆' in other.get('distance_text','') and record.get('distance')==round(distance/100)*100
+        if not (same_distance or rounded_imperial):continue
+        try:offset=(calendar_date.fromisoformat(record['date'])-calendar_date.fromisoformat(other['date'].replace('.','-'))).days
+        except (ValueError,KeyError):continue
+        if offset==1:matches.append(other)
+    return matches[0] if len(matches)==1 else None
 
 
 def race_key(url):

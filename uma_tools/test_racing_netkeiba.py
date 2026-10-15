@@ -1,13 +1,25 @@
 """Exercise membership previews, source identities and incremental missing-work selection."""
 import unittest
 
-from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key
+from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, overseas_local_reference
 from sync_racing_netkeiba import source_plan
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_overseas_japan_date_does_not_duplicate_a_known_local_start(self):
+        row={'source_race_id':'2010A4a00601','date':'2010-11-07','name':'BCクラシック GI','place':'10','distance':2000}
+        reference={'race_id':'archive-bcclassic_2010','source_url':'official-result','date':'2010-11-06',
+                   'name':'ブリーダーズＣクラシック','place':'10','distance':2011.68,'distance_text':'10 弗隆'}
+        self.assertEqual(overseas_local_reference(row,[reference]),reference)
+        for changes in [{'place':'9'},{'distance':1800},{'date':'2010-11-08'},
+                        {'source_race_id':'201008050211'},{'name':'別の競走'}]:
+            self.assertIsNone(overseas_local_reference({**row,**changes},[reference]))
+        self.assertIsNone(overseas_local_reference(row,[{**reference,'race_id':''}]))
+        self.assertIsNone(overseas_local_reference(row,[reference,reference]))
+        self.assertIsNone(overseas_local_reference(row,[{**reference,'distance_text':''}]))
 
     def test_jbis_fallback_link_is_not_a_netkeiba_registered_identity(self):
         self.assertEqual(horse_key('https://www.jbis.or.jp/horse/0000180808/'),'')

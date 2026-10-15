@@ -8,7 +8,7 @@ import re
 import subprocess
 
 from knowledge_io import ROOT, read_json, read_window, write_text
-from racing_pipeline.netkeiba import career, result, horse_key, finishing_status
+from racing_pipeline.netkeiba import career, result, horse_key, finishing_status, overseas_local_reference
 from racing_pipeline.sources import horse_identity
 from sync_knowledge import update_lock
 
@@ -43,10 +43,13 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
         if not horse.get('cids') or not registered:
             continue
         calendar = {}
+        references=[row for row in historical.get('careers',{}).get(key,{}).get('records',[]) if row.get('race_id') in races]
         for rows in [historical.get('careers',{}).get(key,{}).get('records',[]),
                      corpus.get('netkeiba_records',{}).get(key,[]), corpus.get('records',{}).get(key,[]),
                      regional.get('records',{}).get(key,[]), corpus.get('jra_horses',{}).get(key,{}).get('records',[])]:
             for row in rows:
+                local=overseas_local_reference(row,references)
+                if local:row={**row,'reported_date':row['date'],'date':local['date']}
                 day = row.get('date','').replace('.','-')
                 if day:
                     useful = {field:value for field,value in row.items() if value not in (None,'',[],{}) and
@@ -124,7 +127,9 @@ def collect(args):
                 corpus.setdefault('netkeiba_records',{})[key] = profile['records']
             for record in profile['records']:
                 fields_race=item['fields'].get(record['date'])
-                if record.get('place') in ['取消','除外'] or not fields_race and (key,record['date'],str(record.get('place'))) in covered:
+                local=overseas_local_reference(record,item['calendar'].values())
+                covered_day=local['date'] if local else record['date']
+                if record.get('place') in ['取消','除外'] or not fields_race and (key,covered_day,str(record.get('place'))) in covered:
                     continue
                 established = item['calendar'].get(record['date'],{})
                 if established.get('place') and str(established['place']) != str(record['place']):

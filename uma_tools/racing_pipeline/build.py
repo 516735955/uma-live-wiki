@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name
 from racing_pipeline.honors import achievements, annual_awards, race_name
-from racing_pipeline.netkeiba import result_field_supplements, horse_key
+from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference
 from build_pedigree import source_index, make_canonicalizer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +27,9 @@ def norm(value):
 
 def source_publisher(url):
     host = (urlsplit(url).hostname or '').lower()
+    if host=='web.archive.org' and re.search(r'/https?://www\.france-galop\.com/',urlsplit(url).path):return 'France Galop'
     publishers = [('jra.go.jp', 'JRA'), ('jra.jp', 'JRA'), ('keiba.go.jp', 'NAR'),
+                  ('france-galop.com', 'France Galop'),
                   ('netkeiba.com', 'netkeiba'), ('jbis.or.jp', 'JBIS'), ('jbis.jp', 'JBIS'),
                   ('ahonoora.com', '优骏足迹'), ('canalturf.com', 'Canalturf'),
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
@@ -726,6 +728,9 @@ def build():
         primary_size=max(len(corpus.get('jra_horses',{}).get(key,{}).get('records',[])),len(corpus.get('records',{}).get(key,[])))
         primary_calendar=expected>0 and primary_size>=max(expected,len(archive_rows))
         for row in [*source_rows,*([] if primary_calendar else archive_rows),*legacy]:
+            local=overseas_local_reference(row,[entry for entry in archive_rows if entry.get('race_id') in catalog['races']])
+            if local:
+                row={**row,'reported_date':row['date'],'date':local['date'],'record_source':row.get('source_url',''),'date_source':local['source_url']}
             date=row.get('date','').replace('.','-')
             name=norm(row.get('name','')).replace('・','')
             fuller=[entry for entry in archive_rows if entry['date']==date and str(entry['place'])==str(row.get('place'))
