@@ -33,6 +33,16 @@ def cache_pdf(path,payload,url):
     return payload
 
 
+def empty_access_challenge(html):
+    if '_incapsula_resource' not in html.lower():
+        return False
+    body = re.search(r'<body\b[^>]*>(.*?)</body\s*>', html, re.I | re.S)
+    if not body:
+        return False
+    visible = re.sub(r'<(script|style)\b[^>]*>.*?</\1\s*>', '', body[1], flags=re.I | re.S)
+    return not re.sub(r'<[^>]*>|&nbsp;|&#160;', '', visible, flags=re.I).strip()
+
+
 def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None):
     request_timeout = 25 if timeout is None else timeout
     cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + ('.pdf' if binary else '.txt'))
@@ -42,7 +52,9 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
             if saved.startswith(b'%PDF-'):return saved
         else:
             saved=cached.read_text(encoding='utf-8')
-            if 'パラメータエラー' not in saved:
+            if empty_access_challenge(saved):
+                cached.unlink()
+            elif 'パラメータエラー' not in saved:
                 return saved
     if url.startswith('https://www.keiba.go.jp/'):
         from urllib.request import Request,urlopen
@@ -51,6 +63,8 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
             payload=response.read()
         if binary:return cache_pdf(cached,payload,url)
         html=decode_html(payload)
+        if empty_access_challenge(html):
+            raise ValueError('Source returned an empty access verification page: '+url)
         if '<html' not in html.lower() or 'class="cover_error"' in html:
             raise ValueError('NAR public source unavailable: '+url)
         write_text(cached,html)
@@ -84,6 +98,8 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
         if binary:
             return cache_pdf(cached,result.stdout,url)
         html = decode_html(result.stdout)
+        if empty_access_challenge(html):
+            raise ValueError('Source returned an empty access verification page: '+url)
         if html_required and '<html' not in html.lower():
             raise ValueError('JBIS source did not return HTML: ' + url)
         if 'パラメータエラー' in html:
@@ -93,4 +109,8 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
     if binary:
         from urllib.request import urlopen
         with urlopen(url,timeout=request_timeout) as response:return response.read()
-    return http_get(url, timeout=request_timeout)
+    html = http_get(url, timeout=request_timeout)
+    if empty_access_challenge(html):
+        cached.unlink(missing_ok=True)
+        raise ValueError('Source returned an empty access verification page: '+url)
+    return html

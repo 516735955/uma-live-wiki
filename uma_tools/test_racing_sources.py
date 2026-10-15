@@ -20,7 +20,7 @@ from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations
-from racing_pipeline.transport import decode_html
+from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
@@ -272,6 +272,28 @@ class ResultEditionTests(unittest.TestCase):
         for declaration, codec in [('EUC-JP', 'euc_jp'), ('Shift_JIS', 'cp932')]:
             html = '<meta http-equiv="Content-Type" content="text/html; charset='+declaration+'"><h1>ひいらぎ賞</h1>'
             self.assertEqual(decode_html(html.encode(codec)), html)
+
+    def test_empty_access_challenge_is_not_cached_and_normal_source_recovers(self):
+        import hashlib
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        challenge = '<html><head><META NAME="robots" CONTENT="noindex,nofollow"><script src="/_Incapsula_Resource?token=public"></script></head><body></body></html>'
+        normal = '<html><body><script src="/_Incapsula_Resource?token=public"></script><h1>Race results</h1><p>Full field</p></body></html>'
+        url = 'https://archive.example/results'
+        with TemporaryDirectory() as directory, \
+             patch('racing_pipeline.transport.CACHE_DIR', directory), \
+             patch('racing_pipeline.transport.shutil.which', return_value='curl'), \
+             patch('racing_pipeline.transport.subprocess.run') as request:
+            cached = Path(directory) / (hashlib.sha1(url.encode()).hexdigest()[:16] + '.txt')
+            request.return_value = Mock(returncode=0, stdout=challenge.encode())
+            with self.assertRaisesRegex(ValueError, 'empty access verification'):
+                fetch_source(url)
+            self.assertFalse(cached.exists())
+            cached.write_text(challenge, encoding='utf-8')
+            request.return_value = Mock(returncode=0, stdout=normal.encode())
+            self.assertEqual(fetch_source(url), normal)
+            self.assertEqual(cached.read_text(encoding='utf-8'), normal)
+            self.assertEqual(request.call_count, 2)
 
     def test_breeder_portrait_rejects_the_wrong_dated_parent_pair(self):
         html = '''<main><h1>DURAMENTE<small>ドゥラメンテ</small></h1>
