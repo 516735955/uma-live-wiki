@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
@@ -38,6 +39,58 @@ def horse_identity(url):
         return ''
     match = re.search(r'/horse/([0-9a-f]+)/', url)
     return match[1] if match else ''
+
+
+def shared_pedigree_ids(originals, nodes, canonical, profiles):
+    """Connect parent IDs through a verified shared child and ordered parent pairs."""
+    links = {}
+    for key, horse in originals.items():
+        child = canonical(key)
+        identity = horse_identity(horse.get('jbis',''))
+        if child in nodes and identity:
+            links[child] = identity
+    for key, node in nodes.items():
+        identity = horse_identity(node.get('metadata_source_url',''))
+        if identity:
+            links.setdefault(canonical(key),identity)
+
+    def spelling(value):
+        value = unicodedata.normalize('NFKC',str(value or '')).casefold()
+        value = re.sub(r'\((?:jpn|usa|gb|ire|fr|can|aus|nz|ger|arg|chi|ity)\)|\s+','',value)
+        return value.translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
+
+    def bind_pair(child, entries):
+        parents = nodes.get(child,{}).get('parents',{})
+        pair = [canonical(parents.get(role,'')) for role in ['sire','dam']]
+        proposed = {}
+        for parent, entry in zip(pair,entries):
+            node = nodes.get(parent,{})
+            aliases = {spelling(node.get(field)) for field in ['ja','en','real_name','real_name_en'] if node.get(field)}
+            identity = horse_identity(entry.get('url',''))
+            if not identity or spelling(entry.get('name')) not in aliases or links.get(parent,identity) != identity:
+                return False
+            proposed[parent] = identity
+        links.update(proposed)
+        return True
+
+    changed = True
+    while changed:
+        size = len(links)
+        by_source = {}
+        for key, identity in links.items():
+            by_source.setdefault(identity,[]).append(key)
+        for profile in profiles.values():
+            pedigree = profile.get('pedigree',[])
+            if len(pedigree) < 6:
+                continue
+            for child in by_source.get(profile['id'],[]):
+                if not bind_pair(child,[pedigree[0],pedigree[3]]):
+                    continue
+                parents = nodes[child]['parents']
+                bind_pair(canonical(parents['sire']),pedigree[1:3])
+                bind_pair(canonical(parents['dam']),pedigree[4:6])
+        changed = len(links) > size
+    return links
 
 
 def link(element, selector):

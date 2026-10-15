@@ -11,7 +11,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity
+from racing_pipeline.sources import horse_identity, shared_pedigree_ids
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from build_pedigree import source_index, make_canonicalizer
 
@@ -97,7 +97,7 @@ def build():
             if len(original)<2 or original in ['セン','フリー'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
             result=result.replace(original,chinese)
         result=simplified(result)
-        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰')]:
+        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛')]:
             result=result.replace(original,chinese)
         for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户')]:
             result=result.replace(original,chinese)
@@ -152,10 +152,11 @@ def build():
         registered = re.search(r'/horse/([0-9a-f]{10})/',h.get('netkeiba',''))
         if registered and horse_identity(h.get('jbis','')):
             registered_to_node[registered[1]]=horse_identity(h['jbis'])
+    legacy_jbis = shared_pedigree_ids(originals,pedigree_by_id,canonical_pedigree,corpus.get('horses',{}))
     legacy_to_node = {}
     for node in pedigree.get('nodes',[]):
         target=pedigree_by_id[canonical_pedigree(node['id'])]
-        hid = horse_identity(target.get('metadata_source_url',''))
+        hid = legacy_jbis.get(target['id']) or horse_identity(target.get('metadata_source_url',''))
         registered = re.search(r'/horse/([0-9a-f]{10})/',target.get('profile_url',''))
         if not hid and registered: hid = registered_to_node.get(registered[1],'registered-'+registered[1])
         legacy_to_node[node['id']] = hid or 'pedigree-'+target['id']
@@ -887,6 +888,8 @@ def build():
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
+    catalog['card_aliases']={'registered-'+registered:hid for registered,hid in registered_to_node.items()
+        if hid in catalog['cards'] and hid!='registered-'+registered}
     catalog['legacy_cards']={}
     for key,horse in originals.items():
         hid=horse_identity(horse.get('jbis',''))

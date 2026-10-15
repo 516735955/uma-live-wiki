@@ -9,6 +9,47 @@ from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
 from sync_racing_names import birthday as name_source_birthday
+from racing_pipeline.sources import shared_pedigree_ids
+
+
+class PedigreeIdentityTests(unittest.TestCase):
+    def fixture(self):
+        nodes = {
+            'child':{'ja':'マチカネフクキタル','parents':{'sire':'father','dam':'mother'}},
+            'father':{'ja':'クリスタルグリッターズ'},
+            'mother':{'ja':'アテナトウショウ','parents':{'sire':'grandfather','dam':'grandmother'}},
+            'grandfather':{'ja':'トウショウボーイ'},
+            'grandmother':{'ja':'グレイトウショウ'},
+            'unrelated':{'ja':'グレイトウショウ','born':1974},
+        }
+        pedigree = [{'name':name,'url':'https://www.jbis.or.jp/horse/'+key+'/'} for key,name in [
+            ('0002','クリスタルグリツターズ(USA)'),('0010','祖父'),('0011','祖母'),
+            ('0003','アテナトウシヨウ'),('0004','トウシヨウボーイ'),('0005','グレイトウシヨウ')]]
+        return nodes, {'child':{'jbis':'https://www.jbis.or.jp/horse/0001/'}}, {'child':{'id':'0001','pedigree':pedigree}}
+
+    def test_shared_child_and_both_parent_positions_connect_grandmother(self):
+        nodes, originals, profiles = self.fixture()
+        links = shared_pedigree_ids(originals,nodes,lambda key:key,profiles)
+        self.assertEqual(links['mother'],'0003')
+        self.assertEqual(links['grandmother'],'0005')
+        self.assertNotIn('unrelated',links)
+
+    def test_one_mismatching_parent_prevents_the_pair_from_merging(self):
+        nodes, originals, profiles = self.fixture()
+        profiles['child']['pedigree'][0]['name'] = '別の父馬'
+        self.assertEqual(shared_pedigree_ids(originals,nodes,lambda key:key,profiles),{'child':'0001'})
+
+    def test_existing_external_identity_conflict_preserves_the_known_mapping(self):
+        nodes, originals, profiles = self.fixture()
+        nodes['mother']['metadata_source_url'] = 'https://www.jbis.or.jp/horse/0099/'
+        links = shared_pedigree_ids(originals,nodes,lambda key:key,profiles)
+        self.assertEqual(links['mother'],'0099')
+        self.assertNotIn('grandmother',links)
+
+    def test_same_names_without_a_shared_child_identity_are_not_enough(self):
+        nodes, originals, profiles = self.fixture()
+        profiles['child']['id'] = 'another-child'
+        self.assertEqual(shared_pedigree_ids(originals,nodes,lambda key:key,profiles),{'child':'0001'})
 
 
 class RacingSourceTests(unittest.TestCase):
