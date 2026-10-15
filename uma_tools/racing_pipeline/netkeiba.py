@@ -52,7 +52,7 @@ def horse_key(url):
     return found[1] if found else ''
 
 
-def horse_profile(html, url, expected_name):
+def horse_profile(html, url, expected_name, identity_profiles=()):
     """Read basic facts and directly linked parents from the horse's own profile."""
     registered = horse_key(url)
     soup = BeautifulSoup(html, 'lxml')
@@ -60,8 +60,9 @@ def horse_profile(html, url, expected_name):
     heading = header.find('h1') if header else None
     english = next((text(a) for a in header.select('a[href]')
                     if urlsplit(urljoin(url, a['href'])).hostname == 'en.netkeiba.com' and horse_key(urljoin(url, a['href'])) == registered), '') if header else ''
-    if not registered or not heading or not pedigree_name(expected_name) or pedigree_name(expected_name) not in {pedigree_name(text(heading)), pedigree_name(english)}:
+    if not registered or not heading or not pedigree_name(expected_name):
         raise ValueError('netkeiba profile identity does not match the observed horse')
+    direct_name = pedigree_name(expected_name) in {pedigree_name(text(heading)), pedigree_name(english)}
     profile = {}; parents = []
     for row in soup.select('table tr'):
         label = row.find('th', recursive=False); cell = row.find('td', recursive=False)
@@ -79,13 +80,31 @@ def horse_profile(html, url, expected_name):
             profile[field] = text(anchor)
     if {parent['role'] for parent in parents} != {'父', '母'} or len(parents) != 2:
         raise ValueError('netkeiba profile does not publish both parents')
+    identity_source = ''
+    if not direct_name:
+        def birthday(value):
+            match = re.search(r'(\d{4})[年./-]\s*(\d+)[月./-]\s*(\d+)', value)
+            try: return calendar_date(*map(int, match.groups())).isoformat() if match else ''
+            except ValueError: return ''
+        day = birthday(profile.get('生年月日', ''))
+        references = [item for item in identity_profiles
+                      if pedigree_name(item.get('name')) == pedigree_name(expected_name)
+                      and day and birthday(item.get('profile', {}).get('生年月日', '')) == day
+                      and all(pedigree_name(profile[field]) == pedigree_name(item.get('profile', {}).get(field)) for field in ['父', '母'])
+                      and urlsplit(item.get('source_url', '')).hostname in ['www.keiba.go.jp', 'www.jra.go.jp', 'jra.jp']]
+        if not re.search(r'[A-Za-z]', text(heading)) or re.search(r'[\u3040-\u30ff]', text(heading)) or len(references) != 1:
+            raise ValueError('netkeiba profile identity does not match the observed horse')
+        identity_source = references[0]['source_url']
+        english = english or text(heading)
     data = header.select_one('.Data')
     for span in data.find_all('span', recursive=False) if data else []:
         value = text(span)
         if value in ['牡', '牝', 'セ', '騸']: profile['性別'] = value
         if re.fullmatch(r'(?:黒鹿|青鹿|鹿|栗|栃栗|青|芦|白|尾花栗)毛', value): profile['毛色'] = value
-    return {'id': registered, 'name': text(heading), 'en': english, 'source_url': url,
-            'profile': profile, 'parents': sorted(parents, key=lambda parent: parent['role'] != '父')}
+    result = {'id': registered, 'name': expected_name if identity_source else text(heading), 'en': english, 'source_url': url,
+              'profile': profile, 'parents': sorted(parents, key=lambda parent: parent['role'] != '父')}
+    if identity_source: result['identity_source'] = identity_source
+    return result
 
 
 def parent_registration_links(profiles, registered_to_node, nodes, edges):

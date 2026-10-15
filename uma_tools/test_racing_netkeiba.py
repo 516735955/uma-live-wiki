@@ -27,6 +27,25 @@ class NetkeibaSourceTests(unittest.TestCase):
         for changed in [html.replace('ProfileHeader', 'Recommendation'), html.replace('1955106791', '1982105010'), html.replace('/horse/1955106791/', '/owner/1955106791/')]:
             with self.assertRaises(ValueError): horse_profile(changed, url, 'ビンゴチムール')
 
+    def test_english_only_profile_requires_independent_full_birthday_and_both_parents(self):
+        html = '''<section class="ProfileHeader"><h1>Soi Phet</h1></section><table>
+        <tr><th>生年月日</th><td>2008年4月18日</td></tr>
+        <tr><th>父</th><td><a href="/horse/sire/">Tizbud</a></td></tr>
+        <tr><th>母</th><td><a href="/horse/dam/">Summer Jersey</a></td></tr></table>'''
+        url = 'https://db.sp.netkeiba.com/horse/000a0127d6/'
+        reference = {'name': 'ソイフェット', 'source_url': 'https://www.keiba.go.jp/KeibaWeb/DataRoom/RaceHorseInfo?k_lineageLoginCode=20172406855',
+                     'profile': {'生年月日': '2008.04.18生', '父': 'Tizbud', '母': 'Summer Jersey'}}
+        accepted = horse_profile(html, url, 'ソイフェット', [reference])
+        self.assertEqual((accepted['name'], accepted['en']), ('ソイフェット', 'Soi Phet'))
+        self.assertEqual(accepted['identity_source'], reference['source_url'])
+        for changed in [{'生年月日': '2008年'}, {'生年月日': '2008.04.19'}, {'母': 'Different Dam'}]:
+            with self.assertRaises(ValueError):
+                horse_profile(html, url, 'ソイフェット', [{**reference, 'profile': {**reference['profile'], **changed}}])
+        for references in [[], [reference, reference], [{**reference, 'name': '別の馬'}], [{**reference, 'source_url': url}]]:
+            with self.assertRaises(ValueError): horse_profile(html, url, 'ソイフェット', references)
+        with self.assertRaises(ValueError):
+            horse_profile(html.replace('Soi Phet', 'オリンパス'), url, 'ソイフェット', [reference])
+
     def test_entrant_queue_follows_only_three_ancestor_generations_and_retains_known_facts(self):
         url = lambda key: 'https://db.sp.netkeiba.com/horse/' + key + '/'
         corpus = {'netkeiba_races': {'race': {'entrants': [{'prototype_id': 'new', 'horse': {'name': 'child', 'url': url('1')}}]}},

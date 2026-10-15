@@ -128,6 +128,8 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False):
 
 def collect_entrant_profiles(corpus, args):
     saved = 0; error = ''
+    regional = read_json(ROOT/'data/racing/regional_sources.json', {})
+    identity_profiles = [*corpus.get('jra_entrants', {}).values(), *regional.get('horses', {}).values()]
     # New parent links become eligible on the next incremental run.
     planned = entrant_profile_plan(corpus, args.horse or (), args.refresh)
     urls = [item['url'] for item in planned.values() if args.refresh or not cached(item['url'], public=True)]
@@ -151,7 +153,7 @@ def collect_entrant_profiles(corpus, args):
         html = public_pages.get(item['url']) or cached(item['url'], public=True)
         if not html: continue
         try:
-            profile = horse_profile(html, item['url'], item['name'])
+            profile = horse_profile(html, item['url'], item['name'], identity_profiles)
             if profile['id'] != registered: raise ValueError('Entrant registration changed')
             corpus.setdefault('netkeiba_entrants', {})[registered] = profile
             failures.pop(item['url'], None); saved += 1
