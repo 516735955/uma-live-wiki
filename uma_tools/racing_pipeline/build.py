@@ -11,7 +11,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity
+from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from build_pedigree import source_index, make_canonicalizer
 
@@ -98,7 +98,7 @@ def build():
             if len(original)<2 or original in ['セン','フリー'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
             result=result.replace(original,chinese)
         result=simplified(result)
-        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏')]:
+        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏'),('満','满'),('譲','让')]:
             result=result.replace(original,chinese)
         for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户')]:
             result=result.replace(original,chinese)
@@ -114,7 +114,9 @@ def build():
         value=unicodedata.normalize('NFKC',str(value or ''))
         for original,chinese in sorted(overrides.get('owner_names',{}).items(),key=lambda pair:-len(pair[0])):
             value=value.replace(unicodedata.normalize('NFKC',original),chinese)
-        return zh(value)
+        value=zh(value)
+        if re.fullmatch(r'[\u3400-\u9fff\s]{2,12}',value):value=re.sub(r'\s+','',value)
+        return value
 
     def race_title(value):
         value=unicodedata.normalize('NFKC',str(value or ''))
@@ -362,6 +364,7 @@ def build():
     venue_codes={norm(record['track'].replace('競馬場','')):record['race_id'].split('-')[-2] for rows in regional.get('records',{}).values() for record in rows if record.get('track') and record.get('race_id')}
     venue_codes.update({norm(name):str(code) for name,code in {'札幌':101,'函館':102,'福島':103,'新潟':104,'東京':105,'中山':106,'中京':107,'京都':108,'阪神':109,'小倉':110}.items()})
     for race_id, raw in {**historical_races,**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}.items():
+        for row in raw['entrants']:normalize_result_status(row)
         owners = records_by_race.get(race_id,{})
         if not owners:
             continue
@@ -379,6 +382,9 @@ def build():
         course_id = 'course-' + code
         country='日本' if code in ['224-old','210-old'] or code.isdigit() and 101<=int(code)<=299 or 'jra.go.jp' in raw['source_url'] or 'keiba.go.jp' in raw['source_url'] else region_country
         country=country or overrides.get('courses',{}).get(course_id,{}).get('country','')
+        condition_label=zh(raw.get('condition',''))
+        if country=='日本':
+            condition_label={'FAST':'良','MUDDY':'重','SLOPPY':'不良'}.get(str(raw.get('condition','')).upper(),condition_label)
         course = catalog['courses'].setdefault(course_id,{'id':course_id,'kind':'courses','zh':zh(course_name)+'赛马场','country':country,
             'ja':course_name,'facts':[['名称',zh(course_name)+'赛马场']], 'paragraphs':[],
             'sources':[{'label':source_publisher(raw['source_url'])+' 场地与比赛资料','url':raw['source_url']}], 'images':[], 'records':[], 'related_horses':{}})
@@ -389,14 +395,14 @@ def build():
         race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':grade(raw.get('grade')),'en':raw['name'] if raw.get('source_language')=='en' else '', 'course_id':course_id,
                 'course_name':course['zh'],'related_horses':{},'sources':[{'label':'JBIS 正式赛果','url':raw['source_url']}],
                 'facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (str(raw['distance'])+' 米' if raw.get('distance') else '')],
-                         ['场地',zh(raw.get('surface',''))],['天气',zh(raw.get('weather',''))],['场地状况',zh(raw.get('condition',''))]],
+                         ['场地',zh(raw.get('surface',''))],['天气',zh(raw.get('weather',''))],['场地状况',condition_label]],
                 'paragraphs':[], 'images':[], 'anime':[], 'earnings_currency':raw.get('earnings_currency') or ('JPY' if country=='日本' else ''),
                 'earnings_unit':raw.get('earnings_unit',10000 if country=='日本' else 1),'country':country,
                 'hero_facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],['场地',zh(raw.get('surface',''))]],
                 'source_type':raw.get('source_type') or ('jra' if 'jra.go.jp' in raw['source_url'] else 'nar' if 'keiba.go.jp' in raw['source_url'] else 'archive' if 'ahonoora.com' in raw['source_url'] else 'jbis')}
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
-        race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',raw.get('condition')),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(raw.get('field') or first.get('field') or sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in raw['entrants'])))] if value]
+        race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',condition_label),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in raw['entrants'])))] if value]
         numbers=Counter(row.get('number') for row in race['entrants'] if row.get('number') is not None)
         for entrant_index,row in enumerate(race['entrants'],1):
             number=row.get('number')
@@ -815,6 +821,9 @@ def build():
                 item['facts']=[row for row in item.get('facts',[]) if row[0]!=label]+([[label,value]] if value else [])
             item['sources']=list({source['url']:source for source in item.get('sources',[]) if source.get('url')}.values())
             if kind=='horses':
+                trainer=catalog['people'].get(item.get('links',{}).get('trainer'),{})
+                if trainer:
+                    item['facts']=[[label,trainer['zh'] if label=='调教师' and norm(value) in [norm(trainer['ja']),norm(trainer['zh'])] else value] for label,value in item['facts']]
                 if item.get('links',{}).get('club') and not any(row[0]=='俱乐部' for row in item['facts']):
                     item['facts'].append(['俱乐部',catalog['clubs'][item['links']['club']]['zh']])
                 item['facts']=[[label,date_text(value) if label in ['生日','去世'] else value] for label,value in item['facts']
@@ -908,6 +917,12 @@ def build():
                 if pid in catalog['people'] and role in catalog['people'][pid]['roles']:
                     row[field+'_id']=pid;row[field+'_name']=catalog['people'][pid]['zh']
     catalog['people_aliases']=person_alias_ids
+    event_aliases=defaultdict(set)
+    for event in catalog['events'].values():
+        for alias in event['aliases']:
+            event_aliases['event-'+norm(alias)].add(event['id'])
+    catalog['event_aliases']={alias:next(iter(ids)) for alias,ids in event_aliases.items()
+        if len(ids)==1 and alias not in catalog['events']}
     index=[]
     for key,item in catalog['horses'].items():
         base=originals[key]

@@ -36,6 +36,7 @@ class RacingStore {
       if(all[id])return {build_id:signature,item:all[id]};
       if(kind==='cards' && all[value.card_aliases?.[id]])return {build_id:signature,item:all[value.card_aliases[id]]};
       if(kind==='people' && all[value.people_aliases?.[id]])return {build_id:signature,item:all[value.people_aliases[id]]};
+      if(kind==='events' && all[value.event_aliases?.[id]])return {build_id:signature,item:all[value.event_aliases[id]]};
       if(kind==='horses' && value.legacy_cards?.[id])return {build_id:signature,...value.legacy_cards[id]};
       return null;
     }

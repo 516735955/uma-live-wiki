@@ -20,6 +20,20 @@ def number(value):
     return float(match[0]) if match else None
 
 
+def normalize_result_status(row):
+    if str(row.get('place','')) not in ['', '**', '--', '-']:
+        return row
+    reported = row.get('margin','')
+    key = re.sub(r'\s+','',unicodedata.normalize('NFKC',str(reported))).upper()
+    status = {'中止':'中止','競走中止':'中止','取消':'取消','出走取消':'取消',
+        '除外':'除外','競走除外':'除外','失格':'失格','FAILTOFINISH':'中止',
+        'DIDNOTFINISH':'中止','SCRATCHED':'取消','EXCLUDEDBYSTEWARDS':'除外',
+        'DISQUALIFIED':'失格'}.get(key)
+    if status:
+        row.update(reported_place=row.get('place',''),reported_margin=reported,place=status,margin='')
+    return row
+
+
 def distance_measure(value):
     raw=str(value or '').strip()
     imperial=re.fullmatch(r'([\d.]+)\s*[Ff](?:\s*(\d+)\s*[Yy])?',raw)
@@ -230,9 +244,7 @@ def parse_result(html, url):
             'affiliation': affiliation[1].strip() if affiliation else '',
             'odds': None, 'earnings': None,
         })
-        status={'FAIL TO FINISH':'中止','DID NOT FINISH':'中止','SCRATCHED':'取消','DISQUALIFIED':'失格'}.get(rows[-1]['margin'].upper())
-        if rows[-1]['place'] in ['**','--','-',''] and status:
-            rows[-1].update(place=status,reported_place=rows[-1]['place'],reported_margin=rows[-1]['margin'],margin='')
+        normalize_result_status(rows[-1])
     if not rows:
         raise ValueError('JBIS result contains no entrants: ' + url)
     return {'id': race_identity(url), 'date': '-'.join(date.groups()) if date else '',

@@ -3,7 +3,7 @@ import re
 import unicodedata
 from urllib.parse import parse_qs,urljoin,urlsplit
 from bs4 import BeautifulSoup
-from racing_pipeline.sources import text,number
+from racing_pipeline.sources import text,number,normalize_result_status
 
 BASE='https://www.keiba.go.jp'
 
@@ -78,6 +78,7 @@ def parse_result(html,url):
             'bodyweight':text(cells[9]),'time':text(cells[10]),'margin':text(cells[11]),'last_3f':text(cells[12]),
             'passing':text(cells[13]),'popularity':number(text(cells[14])),'odds':number(text(cells[15])),
             'earnings':None,'sire':{},'dam':{}})
+        normalize_result_status(entries[-1])
     if not entries:raise ValueError('NAR result contains no entrants')
     heading=soup.select_one('h3');main=text(soup)
     distance=re.search(r'(ダート|芝)\s*(?:左|右)?\s*([\d,]+)[ｍm]',main)

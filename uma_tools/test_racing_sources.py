@@ -1,7 +1,7 @@
 """Exercise source structure changes and identity preservation in race ingestion."""
 import unittest
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status
 from racing_pipeline.nar import parse_result as parse_nar_result
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
@@ -227,6 +227,21 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race['entrants'][0]['reported_margin'],'FAIL TO FINISH')
         self.assertEqual(race['source_url'],'https://www.jbis.jp/race/result/19960709/212/10/')
 
+    def test_blank_nar_rank_retains_the_status_from_the_margin_column(self):
+        cells={'a':'','b':'1','c':'1','d':'<a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30034401155">オオエライジン</a>',
+               'e':'兵庫','f':'牡6','g':'57','h':'<a>下原理</a>','i':'<a>寺嶋正</a>',
+               'j':'497','k':'','l':'中止','m':'','o':'7','p':''}
+        html='<h3>帝王賞</h3><p>ダート2000ｍ</p><table><tr><th class="d">馬名</th><th class="p">単勝</th></tr><tr>'+''.join('<td class="'+k+'">'+v+'</td>' for k,v in cells.items())+'</tr></table>'
+        result=parse_nar_result(html,'https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=2014%2F06%2F25&k_babaCode=20&k_raceNo=12')
+        self.assertEqual(result['entrants'][0]['place'],'中止')
+        self.assertEqual(result['entrants'][0]['reported_margin'],'中止')
+        self.assertEqual(result['entrants'][0]['margin'],'')
+
+    def test_unknown_rank_is_not_guessed_and_exclusion_is_not_a_nonfinish(self):
+        self.assertEqual(normalize_result_status({'place':'**','margin':'EXCLUDED BY STEWARDS'})['place'],'除外')
+        self.assertEqual(normalize_result_status({'place':'**','margin':'unknown'})['place'],'**')
+        self.assertEqual(normalize_result_status({'place':'2','margin':'1/2'}),{'place':'2','margin':'1/2'})
+
     def test_missing_career_cannot_establish_undefeated_triple(self):
         races=[{'id':str(index),'date':'1984-'+date,'original_name':name,'race':name,'place':'1'} for index,(date,name) in enumerate([('04-15','皐月賞'),('05-27','東京優駿'),('11-11','菊花賞')])]
         self.assertIn('经典三冠',[h['title'] for h in achievements(races)])
@@ -247,6 +262,7 @@ class RacingSourceTests(unittest.TestCase):
     def test_series_identity_keeps_old_classics_and_local_conditions(self):
         self.assertEqual(race_name('横濱農林省賞典四歳呼馬'),'皐月賞')
         self.assertEqual(race_name('JBCクラシック【指定交流】'),'JBCクラシック')
+        self.assertEqual(race_name('産經賞オールカマー'),race_name('産経賞オールカマー'))
         self.assertNotEqual(race_name('金杯','中山'),race_name('金杯','京都'))
         self.assertEqual(race_name('キングジョージⅥ世＆クイーンエリザベス ダイヤモンドステークス'),
                          race_name('キングジョージVI世&クイーンエリザベスステークス'))
