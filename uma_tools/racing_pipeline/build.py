@@ -805,6 +805,7 @@ def build():
                         value=f'{int(death[1])}-{int(death[2]):02}-{int(death[3]):02}'
                         item['facts']=[row for row in item['facts'] if row[0]!='去世']+[['去世',value]]
             item['facts']=[[label,value] for label,value in item.get('facts',[]) if value]
+            if kind=='races':item['surface']=zh(item.get('surface',''))
             if kind=='events':
                 current=next((value for label,value in item['facts'] if label=='现行级别'),'')
                 if current:

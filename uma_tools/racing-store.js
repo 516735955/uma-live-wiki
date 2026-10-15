@@ -42,6 +42,7 @@ class RacingStore {
     const q = normalize(params.get('q'));
     const role = params.get('role');
     const filters = ['country','region','grade','surface','distance','type','status','affiliation'];
+    const surfaceAliases = {'芝':'草地','TURF':'草地','ダ':'泥地','ダート':'泥地','DIRT':'泥地','障':'障碍','オールウェザー':'人工赛道','全天候':'人工赛道'};
     const fieldValues=(item,key)=>{
       if(key==='surface' && item.surfaces)return item.surfaces;
       if(key==='grade' && item.grades)return item.grades;
@@ -52,7 +53,7 @@ class RacingStore {
       return item[key]?[item[key]]:[];
     };
     let rows = Object.values(all).filter(item => (!q || normalize([item.zh,item.ja,item.en,item.type,...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),...(item.aliases||[]),...(item.search_names||[])].join(' ')).includes(q)) &&
-      (!role || (item.roles||[]).includes(role)) && filters.every(key => !params.get(key) || fieldValues(item,key).some(value=>String(value)===params.get(key))));
+      (!role || (item.roles||[]).includes(role)) && filters.every(key => !params.get(key) || fieldValues(item,key).some(value=>String(value)===(key==='surface'?(surfaceAliases[params.get(key)]||params.get(key)):params.get(key)))));
     const sort = params.get('sort');
     if (kind === 'races') rows.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (a.number||0)-(b.number||0));
     else rows.sort((a,b) => sort === 'name' ? String(a.zh).localeCompare(String(b.zh),'zh-Hans') : (a.order??99999)-(b.order??99999) || String(a.zh).localeCompare(String(b.zh),'zh-Hans'));
