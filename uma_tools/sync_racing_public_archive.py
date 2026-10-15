@@ -6,10 +6,10 @@ import json
 import argparse
 import re
 import unicodedata
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
-from racing_pipeline.public_archive import profile,result,english_result_table
+from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile
 from racing_pipeline.sources import horse_identity
 
 DESTINATION=ROOT/'data/racing/historical_sources.json'
@@ -30,6 +30,20 @@ def collect_tables(data, originals):
             data.setdefault('failures',{}).pop(source,None)
         except (OSError, ValueError) as error: data.setdefault('failures',{})[source] = str(error)[:160]
     print('English complete result tables',sum(race.get('source_label') == '维基百科 · 历史全场名单' for race in data.get('supplemental_races',{}).values()),flush=True)
+    requests = {}
+    for race in data.get('supplemental_races',{}).values():
+        for row in race['entrants']:
+            url = row.get('horse',{}).get('url','')
+            if row.get('prototype_id') or urlsplit(url).hostname != 'en.wikipedia.org' or not urlsplit(url).path.startswith('/wiki/'): continue
+            item = requests.setdefault(url, {'names': set(), 'year': int(race['date'][:4])})
+            item['names'].add(row['horse']['name']); item['year'] = min(item['year'], int(race['date'][:4]))
+    profiles = data.setdefault('entrant_profiles', {})
+    for url, item in requests.items():
+        try:
+            profiles[url] = english_horse_profile(fetch(url), url, item['names'], item['year'])
+            data.setdefault('failures',{}).pop(url,None)
+        except (OSError, ValueError) as error: data.setdefault('failures',{})[url] = str(error)[:160]
+    print('English entrant profiles', len(profiles), flush=True)
 
 
 def collect(tables_only=False):

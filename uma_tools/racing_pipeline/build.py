@@ -660,6 +660,18 @@ def build():
         if race.get('event_id'): catalog['events'][race['event_id']]['anime'].append(entry)
         for proto in race['related_horses']: catalog['horses'][proto]['anime'].append(entry)
 
+    for race in historical_races.values():
+        for row in race['entrants']:
+            profile = historical.get('entrant_profiles', {}).get(row.get('horse', {}).get('url'))
+            item = nodes.get(row.get('source_horse_id'))
+            if not profile or not item or row.get('prototype_id'): continue
+            for field, value in profile.get('profile', {}).items():
+                if not item.setdefault('profile', {}).get(field): item['profile'][field] = value
+            if not item.get('born'): item['born'] = profile['born']
+            if not item.get('en'): item['en'] = profile['en']
+            item.setdefault('parent_references', profile['parents'])
+            item.setdefault('parent_names', [zh(parent) for parent in profile['parents']])
+
     for registered, raw in corpus.get('netkeiba_entrants', {}).items():
         hid = registered_to_node.get(registered, 'registered-' + registered)
         item = nodes.setdefault(hid, {'id': hid, 'ja': raw['name'], 'zh': zh(raw['name']),

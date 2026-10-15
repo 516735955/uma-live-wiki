@@ -2,6 +2,7 @@
 import re
 import unicodedata
 from copy import copy
+from datetime import date as calendar_date
 from pathlib import PurePosixPath
 from urllib.parse import urljoin,urlparse
 from bs4 import BeautifulSoup
@@ -15,6 +16,38 @@ def table_with(soup,label):
         cells=[text(cell) for cell in first.find_all(['th','td'],recursive=False)] if first else []
         if label in cells:return table,cells
     raise ValueError('Public archive table missing: '+label)
+
+
+def english_horse_profile(html, url, expected_names, race_year):
+    soup = BeautifulSoup(html, 'lxml')
+    for reference in soup.select('sup.reference'): reference.decompose()
+    name = re.sub(r'\s*\(horse\)$', '', text(soup.find('h1'))).strip()
+    normalize = lambda value: re.sub(r'[^a-z0-9]', '', value.casefold())
+    if not name or normalize(name) not in {normalize(value) for value in expected_names}:
+        raise ValueError('English horse profile name conflicts with its result link')
+    table = soup.select_one('table.infobox')
+    fields = {text(row.find('th')): row.find('td') for row in table.select('tr') if row.find('th') and row.find('td')} if table else {}
+    foaled = fields.get('Foaled')
+    raw_birthday = text(foaled)
+    iso = text(foaled.select_one('.bday')) if foaled else ''
+    named = re.search(r'(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})', raw_birthday)
+    year = re.search(r'\b(\d{4})\b', raw_birthday)
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', iso): birthday = calendar_date.fromisoformat(iso).isoformat()
+    elif named:
+        months = ['January','February','March','April','May','June','July','August','September','October','November','December']
+        birthday = calendar_date(int(named[3]), months.index(named[2])+1, int(named[1])).isoformat()
+    elif year: birthday = year[1]
+    else: raise ValueError('English horse birth year is missing')
+    if int(birthday[:4]) >= race_year: raise ValueError('English horse birth year conflicts with its race')
+    profile = {'生年月日': birthday}
+    sex = {'Gelding':'セン','Stallion':'牡','Horse':'牡','Colt':'牡','Mare':'牝','Filly':'牝'}.get(text(fields.get('Sex')))
+    colour = {'Chestnut':'栗毛','Bay':'鹿毛','Grey':'芦毛','Gray':'芦毛','Black':'黑毛','Brown':'褐毛','Bay or Brown':'鹿毛或褐毛','Dark Bay':'深鹿毛'}.get(text(fields.get('Colour')))
+    country = {'New Zealand':'新西兰','Australia':'澳大利亚','United States':'美国','United Kingdom':'英国','Ireland':'爱尔兰',
+               'France':'法国','Japan':'日本','Germany':'德国','Canada':'加拿大','Argentina':'阿根廷','South Africa':'南非'}.get(text(fields.get('Country')))
+    for field, value in [('性別',sex),('毛色',colour),('産地',country)]:
+        if value: profile[field] = value
+    parents = [re.sub(r'\s*\([A-Za-z]{2,3}\)$', '', text(fields.get(field))).strip() for field in ['Sire','Dam']]
+    return {'name': name, 'en': name, 'born': int(birthday[:4]), 'profile': profile, 'parents': parents, 'source_url': url}
 
 
 def english_result_table(html, url, expected, horse):

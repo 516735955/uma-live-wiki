@@ -9,7 +9,7 @@ from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
-from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images
@@ -25,6 +25,21 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_english_entrant_birth_precision_and_direct_parent_fields(self):
+        html = '''<h1>The Filbert (horse)</h1><table class="infobox">
+        <tr><th>Foaled</th><td>1980</td></tr><tr><th>Sex</th><td>Gelding</td></tr>
+        <tr><th>Country</th><td>New Zealand</td></tr><tr><th>Colour</th><td>Bay or Brown</td></tr>
+        <tr><th>Sire</th><td>Souvran (GB)</td></tr><tr><th>Grandsire</th><td>Sovereign Path</td></tr>
+        <tr><th>Dam</th><td>Fauxzann</td></tr></table>'''
+        profile = english_horse_profile(html, 'horse', ['The Filbert'], 1986)
+        self.assertEqual(profile['profile']['生年月日'], '1980')
+        self.assertEqual(profile['profile']['毛色'], '鹿毛或褐毛')
+        self.assertEqual(profile['parents'], ['Souvran', 'Fauxzann'])
+        dated = html.replace('1980</td>', '16 November 1980</td>')
+        self.assertEqual(english_horse_profile(dated, 'horse', ['The Filbert'], 1986)['profile']['生年月日'], '1980-11-16')
+        with self.assertRaises(ValueError): english_horse_profile(html, 'horse', ['Bonecrusher'], 1986)
+        with self.assertRaises(ValueError): english_horse_profile(html, 'horse', ['The Filbert'], 1979)
+
     def test_english_historical_order_requires_full_field_and_matching_career_runner(self):
         html = '''<p>1986 W. S. Cox Plate</p><table><tr><th>Place</th><th>Horse</th><th>Jockey</th><th>Weight</th><th>Trainer</th></tr>
         <tr><td>1</td><td>Bonecrusher</td><td>Gary Stewart</td><td>57</td><td>Frank Ritchie</td></tr>
