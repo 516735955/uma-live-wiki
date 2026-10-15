@@ -82,6 +82,42 @@ def lineage_profile_key(node, parents, nodes):
     return english, year, *names
 
 
+def connect_retired_facilities(catalog, profiles, originals, reference):
+    """Connect accepted locations and memorials by their registered facility URLs."""
+    def relation_labels(previous, relation):
+        labels = ['在籍记录' if value == '官网在籍名录' else value for value in previous
+                  if value and value != '官方历史与纪念资料']
+        return list(dict.fromkeys([*labels, relation]))
+
+    by_source = defaultdict(set)
+    for key, farm in catalog['farms'].items():
+        for source in [farm.get('guide_source', ''), *(row['url'] for row in farm.get('sources', []))]:
+            if re.fullmatch(r'https://uma-furusato.com/search_farm/(?:entry-)?\d+\.html', source):
+                by_source[source].add(key)
+    for key, profile in profiles.items():
+        horse = catalog['horses'].get(key)
+        if not horse or profile.get('jbis_id') != horse_identity(originals[key].get('jbis', '')): continue
+        for location in profile.get('facilities', []):
+            matches = by_source.get(location['source'], set())
+            if len(matches) != 1 or location['type'] not in ['resident', 'memorial']: continue
+            farm_id = next(iter(matches)); farm = catalog['farms'][farm_id]
+            deceased = any(label == '去世' and value for label, value in horse.get('facts', []))
+            relation = '纪念场所' if location['type'] == 'memorial' else '历史安置' if deceased else '在籍记录'
+            related = next((row for row in farm['related_horses'] if row['id'] == key), None)
+            if related is None:
+                related = {**reference(key), 'relations': [], 'participations': [], 'years': [], 'representative_races': []}
+                farm['related_horses'].append(related)
+            related['relations'] = relation_labels(related.get('relations', [related.get('relation', '')]), relation)
+            related['relation'] = '／'.join(value for value in related['relations'] if value)
+            existing = next((row for row in horse.setdefault('facilities', []) if row['id'] == farm_id), None)
+            if existing:
+                existing['relation'] = '／'.join(relation_labels(existing['relation'].split('／'), relation))
+            else:
+                horse['facilities'].append({'id': farm_id, 'zh': farm['zh'], 'relation': relation, 'period': ''})
+            farm['related_horses'].sort(key=lambda row: row.get('order', 99999))
+            farm['search_names'] = list(dict.fromkeys([*farm.get('search_names', []), horse['zh']]))
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -1248,6 +1284,7 @@ def build():
             if item.get('records'):
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
+    connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference)
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
     catalog['card_aliases']={**entrant_aliases, **{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
         **{'nar-'+lineage:registered_to_node.get(registered,'registered-'+registered) for lineage,registered in nar_registered.items()

@@ -18,7 +18,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities
 from racing_pipeline.transport import decode_html
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
@@ -88,17 +88,48 @@ class ResultEditionTests(unittest.TestCase):
         <dl><dt>父</dt><dd>リヴリア(USA)</dd></dl><dl><dt>母</dt><dd>タイシンリリイ</dd></dl>
         <dl><dt>没年月日</dt><dd>R2-4-13</dd></dl>
         <ul class="btn_img"><li><a href="http://www.jbis.or.jp/horse/0000231261/">JBIS</a></li></ul>
+        <ul><li><em>繋養先：</em><a href="https://uma-furusato.com/search_farm/1.html">牧場</a></li>
+        <li><em>供養先：</em><a href="https://uma-furusato.com/search_farm/2.html">記念公園</a></li>
+        <li><em>関連情報：</em><a href="https://uma-furusato.com/search_farm/3.html">別の牧場</a></li>
+        <li><em>繋養先：</em><a href="https://example.com/search_farm/4.html">外部リンク</a></li></ul>
         <section><a href="https://www.jbis.or.jp/horse/0000000003/">産駒</a></section></div>
         <footer><a href="https://www.jbis.or.jp/horse/0000000001/">別の馬</a></footer>'''
         horse = {'ja': 'ナリタタイシン', 'jbis': 'https://www.jbis.or.jp/horse/0000231261/'}
         expected = {'生年月日': '1990.06.10', '父': 'リヴリア', '母': 'タイシンリリイ'}
         self.assertEqual(retired_horse(html, 'profile', horse, expected)['death'], '2020-04-13')
+        self.assertEqual(retired_horse(html, 'profile', horse, expected)['facilities'], [
+            {'name': '牧場', 'type': 'resident', 'source': 'https://uma-furusato.com/search_farm/1.html'},
+            {'name': '記念公園', 'type': 'memorial', 'source': 'https://uma-furusato.com/search_farm/2.html'}])
         self.assertEqual(retired_horse(html.replace('R2-4-13', 'H16-5-16'), 'profile', horse, expected)['death'], '2004-05-16')
         self.assertEqual(retired_horse(html.replace('R2-4-13', '2004年'), 'profile', horse, expected)['death'], '2004')
         self.assertEqual(retired_horse(html.replace('R2-4-13', 'H12--'), 'profile', horse, expected)['death'], '2000')
         for change in [html.replace('R2-4-13', 'R2-2-30'), html.replace('R2-4-13', '1980-4-13'), html.replace('0000231261', '0000000002')]:
             with self.assertRaises(ValueError): retired_horse(change, 'profile', horse, expected)
         with self.assertRaises(ValueError): retired_horse(html, 'profile', horse, {**expected, '母': '別の母馬'})
+
+    def test_retired_facility_links_keep_memorials_and_existing_periods_separate(self):
+        source = 'https://uma-furusato.com/search_farm/1.html'
+        originals = {key: {'jbis': 'https://www.jbis.or.jp/horse/'+registered+'/'}
+                     for key, registered in [('living', '0000000001'), ('dead', '0000000002'), ('wrong', '0000000003')]}
+        catalog = {'horses': {key: {'zh': key, 'facts': []} for key in originals},
+                   'farms': {'farm': {'zh': '牧场', 'sources': [{'url': source}], 'related_horses': [
+                       {'id': 'dead', 'zh': 'dead', 'relations': ['历代种牡马'], 'relation': '历代种牡马', 'order': 2},
+                       {'id': 'living', 'zh': 'living', 'relations': ['官方历史与纪念资料', '官网在籍名录'],
+                        'relation': '官方历史与纪念资料／官网在籍名录', 'order': 1}]},
+                       'same-name': {'zh': '牧场', 'sources': [{'url': source.replace('1.html', '2.html')}], 'related_horses': []}}}
+        catalog['horses']['dead'].update(facts=[['去世', '2020年']], facilities=[
+            {'id': 'farm', 'zh': '牧场', 'relation': '历代种牡马', 'period': '1998—2008年'}])
+        profiles = {key: {'jbis_id': registered, 'facilities': [{'source': source, 'type': kind}]}
+                    for key, registered, kind in [('living', '0000000001', 'resident'), ('dead', '0000000002', 'memorial'),
+                                                  ('wrong', '0000000009', 'resident')]}
+        connect_retired_facilities(catalog, profiles, originals, lambda key: {'id': key, 'zh': key, 'order': 1})
+        self.assertEqual(catalog['horses']['living']['facilities'][0]['relation'], '在籍记录')
+        self.assertEqual(catalog['horses']['dead']['facilities'], [
+            {'id': 'farm', 'zh': '牧场', 'relation': '历代种牡马／纪念场所', 'period': '1998—2008年'}])
+        self.assertEqual([row['id'] for row in catalog['farms']['farm']['related_horses']], ['living', 'dead'])
+        self.assertEqual(catalog['farms']['farm']['related_horses'][0]['relation'], '在籍记录')
+        self.assertEqual(catalog['farms']['same-name']['related_horses'], [])
+        self.assertNotIn('facilities', catalog['horses']['wrong'])
 
     def test_declared_utf8_keeps_japanese_names_when_a_legacy_footer_has_invalid_bytes(self):
         payload = '<meta charset="utf-8"><h1>タマモダイオー</h1>'.encode('utf-8') + b'<footer>\xa0</footer>'

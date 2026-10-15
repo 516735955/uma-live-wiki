@@ -3111,6 +3111,10 @@
       "description": "位于北海道的赛马生产与育成牧场。",
       "sources": [
         {
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1138.html"
+        },
+        {
           "label": "官方公司资料",
           "url": "https://www.northernfarm.jp/company/"
         },
@@ -3186,6 +3190,10 @@
       "country": "日本",
       "description": "位于北海道千岁市的赛马生产与育成牧场。",
       "sources": [
+        {
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1119.html"
+        },
         {
           "label": "官方公司资料",
           "url": "https://shadai-jobs.jp/company/"
@@ -4281,8 +4289,12 @@
         ],
         "sources": [
           {
-            "label": "官方牧场介绍",
-            "url": "https://www.versailles-resort.com/about"
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/103263.html"
+        },
+        {
+          "label": "官方牧场介绍",
+          "url": "https://www.versailles-resort.com/about"
           },
           {
             "label": "官方见学介绍",
@@ -4463,8 +4475,12 @@
         ],
         "sources": [
           {
-            "label": "官方沿革",
-            "url": "https://shadai-ss.com/aboutus/"
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1408.html"
+        },
+        {
+          "label": "官方沿革",
+          "url": "https://shadai-ss.com/aboutus/"
           },
           {
             "label": "历代种牡马档案",
@@ -4630,8 +4646,12 @@
         ],
         "sources": [
           {
-            "label": "优骏官方网站",
-            "url": "https://www.yushun-company.com/"
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1536.html"
+        },
+        {
+          "label": "优骏官方网站",
+          "url": "https://www.yushun-company.com/"
           },
           {
             "label": "官方见学项目",
@@ -4706,8 +4726,12 @@
         ],
         "sources": [
           {
-            "label": "运营方官网",
-            "url": "https://www.breeders.co.jp/"
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1046.html"
+        },
+        {
+          "label": "运营方官网",
+          "url": "https://www.breeders.co.jp/"
           }
         ],
         "visits": []
@@ -4785,8 +4809,12 @@
         ],
         "sources": [
           {
-            "label": "JBBA 设施与历代种牡马介绍",
-            "url": "https://uma-furusato.com/news/entry-68701.html"
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1512.html"
+        },
+        {
+          "label": "JBBA 设施与历代种牡马介绍",
+          "url": "https://uma-furusato.com/news/entry-68701.html"
           }
         ],
         "visits": []
@@ -4822,8 +4850,12 @@
         ],
         "sources": [
           {
-            "label": "牧场官网",
-            "url": "https://www.bigredfarm.jp/"
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1447.html"
+        },
+        {
+          "label": "牧场官网",
+          "url": "https://www.bigredfarm.jp/"
           },
           {
             "label": "官方见学说明",
@@ -4923,6 +4955,10 @@
         "mejiroryan"
       ],
       "sources": [
+        {
+          "label": "日本轻种马协会 · 牧场与见学资料",
+          "url": "https://uma-furusato.com/search_farm/1031.html"
+        },
         {
           "label": "官方牧场介绍",
           "url": "https://www.lakevillafarm.com/about/"

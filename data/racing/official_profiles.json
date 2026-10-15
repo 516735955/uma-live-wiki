@@ -33247,6 +33247,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000000465.html"
     },
     "supercreek": {
@@ -33259,6 +33260,7 @@
       },
       "death": "2010-08-29",
       "reported_death": "H22-8-29",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000179892.html"
     },
     "bamboomemory": {
@@ -33271,6 +33273,13 @@
       },
       "death": "2014-08-07",
       "reported_death": "H26-8-7",
+      "facilities": [
+        {
+          "name": "バンブー牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1176.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000179605.html"
     },
     "yaenomuteki": {
@@ -33283,6 +33292,13 @@
       },
       "death": "2014-03-28",
       "reported_death": "H26-3-28",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000179698.html"
     },
     "nicenature": {
@@ -33295,6 +33311,7 @@
       },
       "death": "2023-05-30",
       "reported_death": "R05.05.30",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000211464.html"
     },
     "twinturbo": {
@@ -33307,6 +33324,13 @@
       },
       "death": "1998-01-15",
       "reported_death": "H10-1-15",
+      "facilities": [
+        {
+          "name": "齋藤牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1076.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000212930.html"
     },
     "mihonobourbon": {
@@ -33319,6 +33343,7 @@
       },
       "death": "2017-02-22",
       "reported_death": "H29-2-22",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000220336.html"
     },
     "riceshower": {
@@ -33331,6 +33356,13 @@
       },
       "death": "1995-06-04",
       "reported_death": "H7-6-4",
+      "facilities": [
+        {
+          "name": "大東牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/102275.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000224986.html"
     },
     "naritataishin": {
@@ -33343,6 +33375,7 @@
       },
       "death": "2020-04-13",
       "reported_death": "R2-4-13",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000231261.html"
     },
     "samsonbig": {
@@ -33355,6 +33388,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000245182.html"
     },
     "bikopegasus": {
@@ -33367,6 +33401,13 @@
       },
       "death": "2019-06-11",
       "reported_death": "R01.06.11",
+      "facilities": [
+        {
+          "name": "ＲＥＣ ＦＡＮ Ｈｏｕｓｅ[ローリング エッグス クラブ ファン ハウス]",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/97671.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000250111.html"
     },
     "hishiakebono": {
@@ -33379,6 +33420,7 @@
       },
       "death": "2008-11-19",
       "reported_death": "H20-11-19",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000262992.html"
     },
     "silencesuzuka": {
@@ -33391,6 +33433,13 @@
       },
       "death": "1998-11-01",
       "reported_death": "H10-11-01",
+      "facilities": [
+        {
+          "name": "稲原牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1194.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000282236.html"
     },
     "matikanefukukitaru": {
@@ -33403,6 +33452,7 @@
       },
       "death": "2020-07-31",
       "reported_death": "R02.07.31",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000278769.html"
     },
     "seiunsky": {
@@ -33415,6 +33465,13 @@
       },
       "death": "2011-08-16",
       "reported_death": "H23-8-16",
+      "facilities": [
+        {
+          "name": "西山牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1129.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000297806.html"
     },
     "tsurumarutsuyoshi": {
@@ -33427,6 +33484,7 @@
       },
       "death": "2026-08-02",
       "reported_death": "R08.08.02",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000298659.html"
     },
     "airshakur": {
@@ -33439,6 +33497,13 @@
       },
       "death": "2003-03-13",
       "reported_death": "H15-3-13",
+      "facilities": [
+        {
+          "name": "ブリーダーズ・スタリオン・ステーション",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1046.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000316264.html"
     },
     "calstonelighto": {
@@ -33451,6 +33516,7 @@
       },
       "death": "2024-02-07",
       "reported_death": "R06.02.07",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000326684.html"
     },
     "dantsuflame": {
@@ -33463,6 +33529,13 @@
       },
       "death": "2005-08-28",
       "reported_death": "H17-8-28",
+      "facilities": [
+        {
+          "name": "地方競馬教養センター",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1444.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000326421.html"
     },
     "hishimiracle": {
@@ -33475,6 +33548,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "中村雅明牧場",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1272.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000617546.html"
     },
     "finemotion": {
@@ -33487,6 +33567,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "伏木田牧場",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1313.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000704208.html"
     },
     "rheinkraft": {
@@ -33499,6 +33586,7 @@
       },
       "death": "2006-08-19",
       "reported_death": "H18-8-19",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000743113.html"
     },
     "astonmachan": {
@@ -33511,6 +33599,7 @@
       },
       "death": "2008-04-21",
       "reported_death": "H20-4-21",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000801522.html"
     },
     "wonderacute": {
@@ -33523,6 +33612,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "Ｙｏｇｉｂｏヴェルサイユリゾートファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/103263.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000990619.html"
     },
     "saintlite": {
@@ -33535,6 +33631,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000333076.html"
     },
     "speedsymboli": {
@@ -33547,6 +33644,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000010412.html"
     },
     "haiseiko": {
@@ -33559,6 +33657,13 @@
       },
       "death": "2000-05-04",
       "reported_death": "H12-5-4",
+      "facilities": [
+        {
+          "name": "明和牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1127.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000036106.html"
     },
     "maruzensky": {
@@ -33571,6 +33676,13 @@
       },
       "death": "1997-08-21",
       "reported_death": "H9-8-21",
+      "facilities": [
+        {
+          "name": "(善）橋本牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1201.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000069360.html"
     },
     "katsuragiace": {
@@ -33583,6 +33695,7 @@
       },
       "death": "2000-07-03",
       "reported_death": "H12-7-3",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000124927.html"
     },
     "mrcb": {
@@ -33595,6 +33708,13 @@
       },
       "death": "2000-12-15",
       "reported_death": "H12-12-15",
+      "facilities": [
+        {
+          "name": "千明牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1286.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000130523.html"
     },
     "symbolirudolf": {
@@ -33607,6 +33727,7 @@
       },
       "death": "2011-10-04",
       "reported_death": "H23-10-4",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000140567.html"
     },
     "siriussymboli": {
@@ -33619,6 +33740,7 @@
       },
       "death": "2012-04-08",
       "reported_death": "H24-4-8",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000147332.html"
     },
     "dancing_brave": {
@@ -33631,6 +33753,13 @@
       },
       "death": "1999-08-02",
       "reported_death": "H11-8-2",
+      "facilities": [
+        {
+          "name": "日本軽種馬協会静内種馬場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1048.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000336853.html"
     },
     "mejiroramonu": {
@@ -33643,6 +33772,13 @@
       },
       "death": "2005-09-22",
       "reported_death": "H17-9-22",
+      "facilities": [
+        {
+          "name": "レイクヴィラファーム",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1031.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000158372.html"
     },
     "tamamocross": {
@@ -33655,6 +33791,13 @@
       },
       "death": "2003-04-10",
       "reported_death": "Ｈ15-4-10",
+      "facilities": [
+        {
+          "name": "桜舞馬公園[桜舞馬ホースパーク]",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1334.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000166681.html"
     },
     "oguricap": {
@@ -33667,6 +33810,13 @@
       },
       "death": "2010-07-03",
       "reported_death": "H22-7-3",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000177650.html"
     },
     "sakurachiyonoo": {
@@ -33679,6 +33829,13 @@
       },
       "death": "2012-01-07",
       "reported_death": "H24-1-7",
+      "facilities": [
+        {
+          "name": "新和牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1440.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000176226.html"
     },
     "inesfujin": {
@@ -33691,6 +33848,13 @@
       },
       "death": "2004-04-05",
       "reported_death": "H16-4-5",
+      "facilities": [
+        {
+          "name": "齋藤牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1076.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000196700.html"
     },
     "ikunodictus": {
@@ -33703,6 +33867,13 @@
       },
       "death": "2019-02-06",
       "reported_death": "H31-2-6",
+      "facilities": [
+        {
+          "name": "五丸農場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1358.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000200905.html"
     },
     "daiichiruby": {
@@ -33715,6 +33886,7 @@
       },
       "death": "2007-04-26",
       "reported_death": "H19-4-26",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000196381.html"
     },
     "daitakuhelios": {
@@ -33727,6 +33899,7 @@
       },
       "death": "2008-12-11",
       "reported_death": "H20-12-11",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000198919.html"
     },
     "mejiropalmer": {
@@ -33739,6 +33912,13 @@
       },
       "death": "2012-04-07",
       "reported_death": "H24-4-7",
+      "facilities": [
+        {
+          "name": "レイクヴィラファーム",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1031.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000201493.html"
     },
     "mejiromcqueen": {
@@ -33751,6 +33931,13 @@
       },
       "death": "2006-04-03",
       "reported_death": "H18-4-3",
+      "facilities": [
+        {
+          "name": "レイクヴィラファーム",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1031.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000203356.html"
     },
     "mejiroryan": {
@@ -33763,6 +33950,13 @@
       },
       "death": "2016-03-17",
       "reported_death": "H28-3-17",
+      "facilities": [
+        {
+          "name": "レイクヴィラファーム",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1031.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000201489.html"
     },
     "tokaiteio": {
@@ -33775,6 +33969,13 @@
       },
       "death": "2013-08-30",
       "reported_death": "H25-8-30",
+      "facilities": [
+        {
+          "name": "社台スタリオンステーション",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1408.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000207623.html"
     },
     "yamaninzephyr": {
@@ -33787,6 +33988,7 @@
       },
       "death": "2017-05-16",
       "reported_death": "H29-5-16",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000207667.html"
     },
     "sakurabakushino": {
@@ -33799,6 +34001,7 @@
       },
       "death": "2011-04-30",
       "reported_death": "H23-4-30",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000225628.html"
     },
     "nishinoflower": {
@@ -33811,6 +34014,13 @@
       },
       "death": "2020-02-05",
       "reported_death": "R2-2-5",
+      "facilities": [
+        {
+          "name": "西山牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1129.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000224549.html"
     },
     "matikanetannhauser": {
@@ -33823,6 +34033,7 @@
       },
       "death": "2013-12-07",
       "reported_death": "H25-12-7",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000220776.html"
     },
     "winningticket": {
@@ -33835,6 +34046,13 @@
       },
       "death": "2023-02-18",
       "reported_death": "R05.02.18",
+      "facilities": [
+        {
+          "name": "桜舞馬公園[桜舞馬ホースパーク]",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1334.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000230809.html"
     },
     "sakurachitoseo": {
@@ -33847,6 +34065,13 @@
       },
       "death": "2014-01-30",
       "reported_death": "H26-1-30",
+      "facilities": [
+        {
+          "name": "桜舞馬公園[桜舞馬ホースパーク]",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1334.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000237393.html"
     },
     "northflight": {
@@ -33859,6 +34084,13 @@
       },
       "death": "2018-01-22",
       "reported_death": "H30-1-22",
+      "facilities": [
+        {
+          "name": "大北牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/entry-64715.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000229403.html"
     },
     "biwahayahide": {
@@ -33871,6 +34103,7 @@
       },
       "death": "2020-07-21",
       "reported_death": "R02.07.21",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000231850.html"
     },
     "yukinobijin": {
@@ -33883,6 +34116,13 @@
       },
       "death": "2016-07-22",
       "reported_death": "H28-7-22",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000232060.html"
     },
     "sakuralaurel": {
@@ -33895,6 +34135,13 @@
       },
       "death": "2020-01-24",
       "reported_death": "R2-1-24",
+      "facilities": [
+        {
+          "name": "桜舞馬公園[桜舞馬ホースパーク]",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1334.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000243723.html"
     },
     "naritabrian": {
@@ -33907,6 +34154,13 @@
       },
       "death": "1998-09-27",
       "reported_death": "H10-9-27",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000249114.html"
     },
     "hishiamazon": {
@@ -33919,6 +34173,7 @@
       },
       "death": "2019-04-16",
       "reported_death": "H31-4-16",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000250077.html"
     },
     "genuine": {
@@ -33931,6 +34186,7 @@
       },
       "death": "2015-01-19",
       "reported_death": "H27-1-19",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000262275.html"
     },
     "fujikiseki": {
@@ -33943,6 +34199,7 @@
       },
       "death": "2015-12-28",
       "reported_death": "H27-12-28",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000262443.html"
     },
     "mayanotopgun": {
@@ -33955,6 +34212,13 @@
       },
       "death": "2019-11-03",
       "reported_death": "R1-11-3",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000255813.html"
     },
     "marveloussunday": {
@@ -33967,6 +34231,13 @@
       },
       "death": "2016-06-30",
       "reported_death": "H28-6-30",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000256512.html"
     },
     "airgroove": {
@@ -33979,6 +34250,7 @@
       },
       "death": "2013-04-23",
       "reported_death": "H25-4-23",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000274849.html"
     },
     "bubblegumfellow": {
@@ -33991,6 +34263,13 @@
       },
       "death": "2010-04-26",
       "reported_death": "H22-4-26",
+      "facilities": [
+        {
+          "name": "ブリーダーズ・スタリオン・ステーション",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1046.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000274914.html"
     },
     "seekingthepearl": {
@@ -34003,6 +34282,7 @@
       },
       "death": "2005-06-10",
       "reported_death": "H17-6-10",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000287603.html"
     },
     "staygold": {
@@ -34015,6 +34295,13 @@
       },
       "death": "2015-02-05",
       "reported_death": "H27.02.05",
+      "facilities": [
+        {
+          "name": "ブリーダーズ・スタリオン・ステーション",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1046.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000286968.html"
     },
     "taikishuttle": {
@@ -34027,6 +34314,13 @@
       },
       "death": "2022-08-17",
       "reported_death": "R04.08.17",
+      "facilities": [
+        {
+          "name": "桜舞馬公園[桜舞馬ホースパーク]",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1334.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000287925.html"
     },
     "mejirodober": {
@@ -34039,6 +34333,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "レイクヴィラファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1031.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000286632.html"
     },
     "mejirobright": {
@@ -34051,6 +34352,13 @@
       },
       "death": "2004-05-16",
       "reported_death": "H16-5-16",
+      "facilities": [
+        {
+          "name": "レイクヴィラファーム",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1031.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000286650.html"
     },
     "elcondorpasa": {
@@ -34063,6 +34371,7 @@
       },
       "death": "2002-07-16",
       "reported_death": "H14-7-16",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000299155.html"
     },
     "kinghalo": {
@@ -34075,6 +34384,13 @@
       },
       "death": "2019-03-19",
       "reported_death": "H31-3-19",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000294840.html"
     },
     "grasswonder": {
@@ -34087,6 +34403,13 @@
       },
       "death": "2025-08-08",
       "reported_death": "R07.08.08",
+      "facilities": [
+        {
+          "name": "明和牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1127.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000299089.html"
     },
     "specialweek": {
@@ -34099,6 +34422,7 @@
       },
       "death": "2018-04-27",
       "reported_death": "H30-4-27",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000293624.html"
     },
     "phalaenopsis": {
@@ -34111,6 +34435,7 @@
       },
       "death": "2016-07-01",
       "reported_death": "H28-7-1",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000295505.html"
     },
     "admirevega": {
@@ -34123,6 +34448,7 @@
       },
       "death": "2004-10-29",
       "reported_death": "H16-10-29",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000309184.html"
     },
     "tmoperao": {
@@ -34135,6 +34461,13 @@
       },
       "death": "2018-05-17",
       "reported_death": "H30-5-17",
+      "facilities": [
+        {
+          "name": "白馬牧場[サンローゼン]",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1510.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000302080.html"
     },
     "naritatoproad": {
@@ -34147,6 +34480,7 @@
       },
       "death": "2005-11-07",
       "reported_death": "H17-11-7",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000304230.html"
     },
     "meishodoto": {
@@ -34159,6 +34493,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "合同会社ノーザンレイク",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/105319.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000310442.html"
     },
     "agnesdigital": {
@@ -34171,6 +34512,7 @@
       },
       "death": "2021-12-08",
       "reported_death": "R03.12.08",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000321138.html"
     },
     "tapdancecity": {
@@ -34183,6 +34525,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000321156.html"
     },
     "agnestachyon": {
@@ -34195,6 +34538,7 @@
       },
       "death": "2009-06-22",
       "reported_death": "H21-6-22",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000324933.html"
     },
     "junglepocket": {
@@ -34207,6 +34551,13 @@
       },
       "death": "2021-03-02",
       "reported_death": "R03.03.02",
+      "facilities": [
+        {
+          "name": "ブリーダーズ・スタリオン・ステーション",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1046.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000325200.html"
     },
     "believe": {
@@ -34219,6 +34570,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000324472.html"
     },
     "manhattancafe": {
@@ -34231,6 +34583,7 @@
       },
       "death": "2015-08-13",
       "reported_death": "H27-8-13",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000324971.html"
     },
     "symbolikriss": {
@@ -34243,6 +34596,7 @@
       },
       "death": "2020-12-08",
       "reported_death": "R02.12.08",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000700008.html"
     },
     "taninogimlet": {
@@ -34255,6 +34609,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "Ｙｏｇｉｂｏヴェルサイユリゾートファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/103263.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000611525.html"
     },
     "durandal": {
@@ -34267,6 +34628,13 @@
       },
       "death": "2013-07-07",
       "reported_death": "H25-7-7",
+      "facilities": [
+        {
+          "name": "ブリーダーズ・スタリオン・ステーション",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1046.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000619835.html"
     },
     "noreason": {
@@ -34279,6 +34647,7 @@
       },
       "death": "2024-05-07",
       "reported_death": "R06.05.07",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000616476.html"
     },
     "admiregroove": {
@@ -34291,6 +34660,7 @@
       },
       "death": "2012-10-15",
       "reported_death": "H24-10-15",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000713851.html"
     },
     "stillinlove": {
@@ -34303,6 +34673,13 @@
       },
       "death": "2007-08-02",
       "reported_death": "H19-8-2",
+      "facilities": [
+        {
+          "name": "下河辺牧場",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1268.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000707242.html"
     },
     "zennorobroy": {
@@ -34315,6 +34692,7 @@
       },
       "death": "2022-09-02",
       "reported_death": "R04.09.02",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000701668.html"
     },
     "neouniverse": {
@@ -34327,6 +34705,7 @@
       },
       "death": "2021-03-08",
       "reported_death": "R03.03.08",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000701577.html"
     },
     "sweeptosho": {
@@ -34339,6 +34718,7 @@
       },
       "death": "2020-12-05",
       "reported_death": "R02.12.05",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000726199.html"
     },
     "airmessiah": {
@@ -34351,6 +34731,7 @@
       },
       "death": "2014-09-12",
       "reported_death": "H26-9-12",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000750289.html"
     },
     "daringheart": {
@@ -34363,6 +34744,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000750310.html"
     },
     "cesario": {
@@ -34375,6 +34757,7 @@
       },
       "death": "2021-02-27",
       "reported_death": "R03.02.27",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000743110.html"
     },
     "kawakamiprincess": {
@@ -34387,6 +34770,7 @@
       },
       "death": "2023-09-11",
       "reported_death": "R05.09.11",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000759762.html"
     },
     "fusaichipandora": {
@@ -34399,6 +34783,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000762056.html"
     },
     "vodka": {
@@ -34411,6 +34796,7 @@
       },
       "death": "2019-04-01",
       "reported_death": "H31-4-1",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000801136.html"
     },
     "daiwascarlet": {
@@ -34423,6 +34809,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "社台ファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1119.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000798369.html"
     },
     "dreamjourney": {
@@ -34435,6 +34828,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "社台スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1408.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000804714.html"
     },
     "furioso": {
@@ -34447,6 +34847,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ＣＲステーブル",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/entry-65640.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000807282.html"
     },
     "casinodrive": {
@@ -34459,6 +34866,7 @@
       },
       "death": "2019-08-05",
       "reported_death": "R1-8-5",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0001040066.html"
     },
     "espoircity": {
@@ -34471,6 +34879,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "優駿スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1536.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000888832.html"
     },
     "smartfalcon": {
@@ -34483,6 +34898,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "レックススタッド",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1512.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000881793.html"
     },
     "transcend": {
@@ -34495,6 +34917,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "Ｙｏｇｉｂｏヴェルサイユリゾートファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/103263.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000989072.html"
     },
     "nakayamafesta": {
@@ -34507,6 +34936,7 @@
       },
       "death": "2026-08-23",
       "reported_death": "R08.08.23",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000992448.html"
     },
     "tosenjordan": {
@@ -34519,6 +34949,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000991898.html"
     },
     "buenavista": {
@@ -34531,6 +34962,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ノーザンファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1138.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000989286.html"
     },
     "reddesire": {
@@ -34543,6 +34981,7 @@
       },
       "death": "2016-05-20",
       "reported_death": "H28-5-20",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000994916.html"
     },
     "eishinflash": {
@@ -34555,6 +34994,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "Ｙｏｇｉｂｏヴェルサイユリゾートファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/103263.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001052586.html"
     },
     "currenchan": {
@@ -34567,6 +35013,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0001044299.html"
     },
     "rulership": {
@@ -34579,6 +35026,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "社台スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1408.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001042049.html"
     },
     "rosekingdom": {
@@ -34591,6 +35045,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "Ｙｏｇｉｂｏヴェルサイユリゾートファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/103263.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001045066.html"
     },
     "victoirepisa": {
@@ -34603,6 +35064,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0001046333.html"
     },
     "winvariation": {
@@ -34615,6 +35077,7 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0001088803.html"
     },
     "orfevre": {
@@ -34627,6 +35090,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "社台スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1408.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001090360.html"
     },
     "goldship": {
@@ -34639,6 +35109,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ビッグレッドファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1447.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001104811.html"
     },
     "gentildonna": {
@@ -34651,6 +35128,13 @@
       },
       "death": "2025-11-25",
       "reported_death": "R07.11.25",
+      "facilities": [
+        {
+          "name": "ノーザンホースパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/1372.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001110862.html"
     },
     "fenomeno": {
@@ -34663,6 +35147,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "追分ファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1371.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001110458.html"
     },
     "hokkotarumae": {
@@ -34675,6 +35166,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "優駿スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1536.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001107477.html"
     },
     "verxina": {
@@ -34687,6 +35185,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ノーザンファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1138.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001107937.html"
     },
     "epiphaneia": {
@@ -34699,6 +35204,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "社台スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1408.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001124297.html"
     },
     "copanorickey": {
@@ -34711,6 +35223,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ブリーダーズ・スタリオン・ステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1046.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001123166.html"
     },
     "logotype": {
@@ -34723,6 +35242,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "レックススタッド",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1512.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001124405.html"
     },
     "kitasanblack": {
@@ -34735,6 +35261,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "社台スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1408.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001155349.html"
     },
     "satonocrown": {
@@ -34747,6 +35280,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "社台スタリオンステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1408.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001162905.html"
     },
     "chevalgrand": {
@@ -34759,6 +35299,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ノーザンホースパーク",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1372.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001152403.html"
     },
     "duramente": {
@@ -34771,6 +35318,7 @@
       },
       "death": "2021-08-31",
       "reported_death": "R03.08.31",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0001151936.html"
     },
     "satonodiamond": {
@@ -34783,6 +35331,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ブリーダーズ・スタリオン・ステーション",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1046.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001175221.html"
     },
     "vivlos": {
@@ -34795,6 +35350,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ノーザンファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1138.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001169235.html"
     },
     "almondeye": {
@@ -34807,6 +35369,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ノーザンファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1138.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001203363.html"
     },
     "luckylilac": {
@@ -34819,6 +35388,13 @@
       },
       "death": "",
       "reported_death": "",
+      "facilities": [
+        {
+          "name": "ノーザンファーム",
+          "type": "resident",
+          "source": "https://uma-furusato.com/search_farm/1138.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0001208248.html"
     },
     "pay_the_butler": {
@@ -34831,6 +35407,13 @@
       },
       "death": "1991-07-01",
       "reported_death": "H3-7-1",
+      "facilities": [
+        {
+          "name": "優駿メモリアルパーク",
+          "type": "memorial",
+          "source": "https://uma-furusato.com/search_farm/54975.html"
+        }
+      ],
       "source": "https://uma-furusato.com/search_horse/0000171988.html"
     },
     "サッカーボーイ": {
@@ -34843,6 +35426,7 @@
       },
       "death": "2011-10-07",
       "reported_death": "H23-10-7",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000179021.html"
     },
     "tony_bin": {
@@ -34855,6 +35439,7 @@
       },
       "death": "2000",
       "reported_death": "H12--",
+      "facilities": [],
       "source": "https://uma-furusato.com/search_horse/0000161740.html"
     }
   },
@@ -35100,5 +35685,388 @@
       "management_qualification": null,
       "source": "https://www.jra.go.jp/gallery/dendo/jockey08.html"
     }
-  }
+  },
+  "retired_facilities": {
+    "https://uma-furusato.com/search_farm/1176.html": {
+      "name": "バンブー牧場",
+      "source": "https://uma-furusato.com/search_farm/1176.html",
+      "fields": {
+        "所在地": "北海道浦河郡浦河町野深391-29",
+        "見学期間": "※ 当面の間一般見学は中止となっております。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1076.html": {
+      "name": "齋藤牧場",
+      "source": "https://uma-furusato.com/search_farm/1076.html",
+      "fields": {
+        "所在地": "宮城県大崎市鳴子温泉水沼31",
+        "見学期間": "年間訪問可能",
+        "見学時間": "10:00～14:00（お昼時は要確認）",
+        "事前連絡": "事前連絡必要（当日でも構いません。ふるさと案内所へお問い合わせください） ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体も同条件",
+        "注意事項": "事前に連絡をして、お約束ができてからの訪問となります。供養塔にお参りしていただけます。 牝馬のいる厩舎の方には近付かないこと。 お電話がつながらない場合は訪問できません。 熊の出没時にはお断りする場合がございます。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/54975.html": {
+      "name": "優駿メモリアルパーク",
+      "source": "https://uma-furusato.com/search_farm/54975.html",
+      "fields": {
+        "所在地": "北海道新冠郡新冠町朝日276-3",
+        "見学期間": "年間訪問可能（隣接にある優駿記念館につきまして2026年は３月28日(土)より11月８日(日)まで営業となります。但し、毎週木曜日は休館となっております。(尚、８月13日(木)は臨時開館いたします。)）",
+        "見学時間": "10:00～16:00",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "馬碑にお参り可能です（お供え等はご遠慮ください）。 パシフィカス、ミルフオードの馬碑も建立されています。 ※ 隣の優駿スタリオンステーションの敷地に入らないよう注意してください。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/102275.html": {
+      "name": "大東牧場",
+      "source": "https://uma-furusato.com/search_farm/102275.html",
+      "fields": {
+        "所在地": "千葉県市原市西国吉",
+        "見学期間": "問い合わせ・訪問・見学不可"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1194.html": {
+      "name": "稲原牧場",
+      "source": "https://uma-furusato.com/search_farm/1194.html",
+      "fields": {
+        "所在地": "北海道沙流郡平取町本町132-2",
+        "見学期間": "4/1～11/30 間 お墓参り可能（12/1～3/31は除雪不十分の為立入不可）",
+        "見学時間": "9:00～11:30、13:30～16:00",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "墓碑周辺の牧場は別の牧場ですので立ち入らないようお願いいたします。 お車は牧場敷地内には入れません。 交通の妨げにならない場所に停め、場内へは歩いてお入りください。 墓碑より奥に立ち入らないこと（馬や施設の見学はできません）。 ＊お供えはご遠慮願います（大型野生動物が侵入し荒らす恐れがあるため、お気持ちだけいただきますとのことです）。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1129.html": {
+      "name": "西山牧場",
+      "source": "https://uma-furusato.com/search_farm/1129.html",
+      "fields": {
+        "所在地": "北海道沙流郡日高町富川西4丁目74",
+        "見学期間": "墓参のみ年間可能（但し、日曜・年末年始(12/31～1/3)・お盆(8/13～8/15)は事務所がお休みの為見学できません）",
+        "見学時間": "10:00～16:00",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "セイウンスカイとニシノフラワーのお墓参りのみ可能となります（馬及び施設の見学等は一切できません）。 正門より入っていただき、事務所がありますので、必ず立ち寄って許可を得ること。 場内では牧場さんの指示に従ってください。 訪問の際は、感染症予防対策（マスク着用、手指消毒等）を行って下さい。 多少なりとも体調に異変のある方（発熱、咳など）は訪問をお控えください。 墓碑へのお供えは花、食べ物、お線香等すべてご遠慮願います（野生動物が侵入し荒らす恐れがある為お気持ちだけいただきますとのことです）。 ● 墓碑の場所のすぐ側で、馬が調教をしております。馬が走っている最中は、近付けませんのでくれぐれもご注意ください。 当サイトには詳しい地図等は掲載しておりませんので、ご不安な場合は日高案内所までお問い合わせください。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/97671.html": {
+      "name": "RECFANHouse[ローリングエッグスクラブファンハウス]",
+      "source": "https://uma-furusato.com/search_farm/97671.html",
+      "fields": {
+        "所在地": "北海道日高郡新ひだか町東静内332-17",
+        "見学期間": "4/1～11/30 見学可（冬季は見学不可） 尚、Fan Houseは2026年8月31日をもちまして閉鎖となります。9月1日以降は墓参のみ可能となります。",
+        "事前連絡": "お墓参りのみの場合は直接訪問可能となっております Fan Houseへの入場を希望される方は事前予約必要（見学希望日当日までに日高案内所へ申込が必要） ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "Fan House建物内の見学は2026年8月31日をもちまして閉鎖となることからそれ以降の見学はできません。9月1日以降は墓参のみ可能となります。 Fan House内の見学について、留守の場合はFan Houseの解錠ができないため見学受入できません。ご了承ください。 Fan House内は土足厳禁です。 野生動物等に荒らされる恐れがありますので、墓碑へのお供え（供物、供花等）はそのまま放置せずお持ち帰りください。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1046.html": {
+      "name": "ブリーダーズ・スタリオン・ステーション",
+      "source": "https://uma-furusato.com/search_farm/1046.html",
+      "fields": {
+        "所在地": "北海道沙流郡日高町富川東2-972-3",
+        "見学期間": "8月～10月 見学可 9月・10月は金曜・土曜・祝日のみ見学可(但し、10月23日(金)は見学不可)",
+        "見学時間": "15:00～16:00（14:50より入場可能　それ以前入場は厳禁　入場は15:30で終了となります） ※ 見学時間厳守。墓参も同条件です。",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体の場合は事前連絡必要（見学希望日の7日前までに）",
+        "注意事項": "9月・10月は金曜・土曜・祝日のみ見学可(但し、10月23日(金)は見学不可)となります。 悪天候などにより見学ができない日はX(旧Twitter) https://x.com/Breeders_info でお知らせしますので、事前にご確認ください。 スタッフの方の指示に従い、車は敷地内の駐車場にお停めください。場内は全て徒歩移動となります。 ●見学時間厳守。14:50より入場可能です。それより前には入場できません。早く着いたからと言って入口前で待機することはご迷惑となりますのでおやめください。また、入場は15:30で終了となります。場内は大変広いため、早めの入場をお勧めします。 ●開場（15:00）に合わせ、スタッフの説明がありますのでそれを聞いた上で見学を開始ください。 ●馬に触らないこと。厩舎や施設（建物）に立ち入らないこと。 ●敷地内でスマートフォンでの撮影の際、自撮り棒の使用は大変危険ですので禁止となっております。 ●見学の際、馬や施設、見学の様子等をお客様のSNSや動画サイトに掲載しても構いませんが、商用、営利目的の利用は禁止となっております。 ●お墓参りは可能（同条件）です。墓参に行く場合は必ずスタッフ許可を得ること。 墓碑の撮影は禁止となっております。 ● お手洗いはお貸ししておりませんのでお済ませの上訪問ください。 ●見学マナー並びに注意事項は必ずお守りください。お守りいただけない場合は見学受入をお断りさせていただく場合がございます。 ●その他繫養馬（見学同条件）フルフラット ◎ 公式ホームページ https://www.breeders.co.jp"
+      },
+      "official": "https://x.com/Breeders_info"
+    },
+    "https://uma-furusato.com/search_farm/1444.html": {
+      "name": "地方競馬教養センター",
+      "source": "https://uma-furusato.com/search_farm/1444.html",
+      "fields": {
+        "所在地": "栃木県那須塩原市接骨木443",
+        "見学期間": "訪問・見学不可",
+        "注意事項": "○その他のけい養馬 ウインハピネス　ストライクイーグル　ムサシキングオー ○ 公式ホームページ https://www.keiba.go.jp/association/training/training.html ○ X ID:@nar_jockey ○ Instagram ID:nar_jockey"
+      },
+      "official": "https://www.keiba.go.jp/association/training/training.html"
+    },
+    "https://uma-furusato.com/search_farm/1313.html": {
+      "name": "伏木田牧場",
+      "source": "https://uma-furusato.com/search_farm/1313.html",
+      "fields": {
+        "所在地": "北海道浦河郡浦河町姉茶",
+        "見学期間": "訪問・見学不可"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1272.html": {
+      "name": "中村雅明牧場",
+      "source": "https://uma-furusato.com/search_farm/1272.html",
+      "fields": {
+        "所在地": "北海道浦河郡浦河町野深",
+        "見学期間": "6月16日～12月末 間　見学可能",
+        "見学時間": "9:00～11:00",
+        "事前連絡": "見学希望日当日に、日高案内所へ電話で問い合わせください。但し、日高案内所が休館の場合はご案内ができませんのでご了承ください（日高案内所の休館日は夏季(4/21～10/20)は毎週火曜日、冬季(10/21～翌年4/20)は土・日・祝日・年末年始となっております）。 ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体での見学は事前連絡必要（見学希望日当日でも可）",
+        "注意事項": "見学はヒシミラクル号のみとなります。 他の馬は見学できませんのでご注意ください。 見学希望日当日に、日高案内所までお電話で問い合わせください（TEL 0146-43-2121）見学地場所と注意事項をお伝えします。 放牧地が変わる場合もありますので、以前訪問された方も念のためお電話ください。但し、日高案内所が休館の場合はご案内ができませんので事前にご確認くださいますようお願いいたします。尚、日高案内所の休館日は夏季(4/21～10/20)は毎週火曜日、冬季(10/21～翌年4/20)は土・日・祝日・年末年始となっております。 本場には入れません。 敷地内及び周辺では見学マナーをお守りください。 馬のそばでは、バイクのマフラー音に気を付けてください。 ●季節柄、道路をトラクター等大型農業機械が走ります。お仕事の支障にならないよう充分ご注意ください。 ＊初めて行かれる方は、カーナビを頼ると迷います（本場には入れません）。場所の確認は日高案内所までお電話ください（近隣の牧場さんに迷惑をかけている方がおられます）。 馬に触れたり食べ物を与えることは厳禁です。 スマートフォンでの写真や動画撮影の際、危険ですので自撮り棒の使用は不可とします。 SNSへの投稿はヒシミラクル号のみ撮影したものは可能となっております（牧場外観、他の見学者の方が映り込んでいるものは投稿不可）。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/103263.html": {
+      "name": "Yogiboヴェルサイユリゾートファーム",
+      "source": "https://uma-furusato.com/search_farm/103263.html",
+      "fields": {
+        "所在地": "北海道沙流郡日高町庫富739",
+        "見学期間": "年間見学可能（休場日：木曜日（但し木曜日が祝日の場合は翌日休場）、年末年始）",
+        "見学時間": "9:00～15:00（見学受付最終 14:30）",
+        "事前連絡": "直接訪問可能（事前の予約は不要となっております）\n牧場への直接のお電話でのお問い合わせはおやめください ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体での見学の場合は見学希望日の3日前までにＹｏｇｉｂｏヴェルサイユリゾートファームさんの公式ホームページのお問い合わせフォームより申込が必要",
+        "注意事項": "Ｙｏｇｉｂｏヴェルサイユリゾートファームさんより下記の通り注意事項がございます。 当牧場は、馬たちをできるだけ多くの方に見て楽しんでいただける場所にと考えております。必ず下記「見学の際のお願い」をご覧いただき、ご来場願います。 休場日及び営業時間外の入場は絶対におやめください。 1.大きな音や声を出さないでください。 2.うかつに馬に触れないでください。 3.牧場内は全面禁煙です。 4.カメラのフラッシュ、自撮り棒の使用はご遠慮ください。 5.持参した食べ物などを勝手に与えないでください。(生えている草も含む) 6.場内での営利目的とした写真、動画の撮影禁止。 7.馬の近くでの傘（日傘を含む）の使用はお控えください。雨天の際は合羽を着用願います。 8.場内では馬優先、歩行・車の通行共に馬とスタッフを優先してください。走っての移動はお控えください。 また、通常の競走馬牧場や施設とは少し違い、あくまで当牧場の場合ですのでご承知おきください。 尚、マナー違反が増えた場合は見学中止とさせていただきます。ご理解ご協力のほどよろしくお願いいたします。 見学に関する一切のお電話でのお問い合わせには対応いたしかねます。 ○来場後の流れ 1.駐車場に車をお停めください。 2.駐車場横の厩舎を横目に歩いて、とんがり屋根のレセプション/グッズショップ(外馬場横、オジュウチョウサン号の放牧地のななめ前)にて受付をし、注意事項などを聞いた上で、ご見学くださいますようお願いいたします。 予約不要ですが、無断見学はお控えください。 ○繫養されている見学可能な重賞未勝利馬 アドマイヤラック、アニバーサリー、エタリオウ、エンパイアペガサス、グランドリビエール、クリノガウディー、ケイウンコユキ、ゴールドチョウサン、ゴールドファイブ、サイモンラムセス、サトノフィオーレ、ジャポニカスタイル、ジョウノボヘミアン、スイーズドリームス、スイートフラッグ、スカーレットレディ、ドーブネ、ノアヴァンクール、ミスキララ、ミスペンバリー、ラモントルドール、ルーカス、ルミナスティ、レディアイコ ○繫養されている見学可能な引退競走馬以外の馬 グローリアス、ハリー、ユウコさん(ポニー)、ワイノット ○見学可能な重賞未勝利馬のお墓 チュードサンデー、トミケンブリアール ○ 公式サイト https://www.versailles-resort.com ○ X https://x.com/versailles_farm ○ Facebook https://www.facebook.com/Yogiboversaillesresortfarm ○ Instagram https://www.instagram.com/yogibo_versaillesresortfarm/"
+      },
+      "official": "https://www.versailles-resort.com"
+    },
+    "https://uma-furusato.com/search_farm/1201.html": {
+      "name": "(善)橋本牧場",
+      "source": "https://uma-furusato.com/search_farm/1201.html",
+      "fields": {
+        "所在地": "北海道勇払郡安平町早来守田",
+        "見学期間": "訪問・見学不可"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1286.html": {
+      "name": "千明牧場",
+      "source": "https://uma-furusato.com/search_farm/1286.html",
+      "fields": {
+        "所在地": "千葉県成田市本城85",
+        "見学期間": "年間訪問可能",
+        "見学時間": "9:00～17:00",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "ミスターシービー号とシービークイン号のお墓参りのみ可能です。 事前連絡は不要ですが、お問い合わせ等につきましては、競走馬のふるさと千葉連絡センターへお願いいたします。 ◎千葉県両総馬匹農業協同組合ホームページ http://ryoso-b.jp/"
+      },
+      "official": "http://ryoso-b.jp/"
+    },
+    "https://uma-furusato.com/search_farm/1127.html": {
+      "name": "明和牧場",
+      "source": "https://uma-furusato.com/search_farm/1127.html",
+      "fields": {
+        "所在地": "北海道新冠郡新冠町明和138-10",
+        "見学期間": "年間見学可能",
+        "見学時間": "繫養馬の見学 [夏季] 9:00～10:00 [冬季] 10:00～11:00 墓参 [夏季・冬季とも] 9:00～14:00",
+        "事前連絡": "繫養馬の見学の場合は事前連絡必要（訪問希望日前日の11:30までに日高案内所（0146-43-2121）へ申込が必要） 墓参のみの場合は直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "墓参のみ団体の場合直接訪問可能（団体での繫養馬の見学は不可）",
+        "注意事項": "繫養馬の見学はライブコンサート号のみ可能です。見学希望の場合は訪問希望日前日の11:30までに日高案内所（0146-43-2121）へ申込が必要です。日高案内所が休館の場合はお取次ぎできませんのでご注意ください。牧場さんのお仕事の都合等で、訪問をご遠慮いただく場合もございますのでご了承ください。 墓参のみの場合は直接墓碑へ訪問ください。 牧場の建物、放牧地への立ち入りは禁止です。 墓参の場合、野生動物が侵入する恐れがありますのでお供えは一切禁止（花も含む）。 近隣の牧場で馬の調教が行われておりますのでお静かに見学願います。 事故防止のため、場内では牧場の方の指示に従ってください スマートフォンでの写真等撮影の際、自撮り棒は大変危険ですので使用不可となっております。 見学風景の写真や動画をSNSや動画サイトへの掲載は禁止となっております。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1048.html": {
+      "name": "日本軽種馬協会静内種馬場",
+      "source": "https://uma-furusato.com/search_farm/1048.html",
+      "fields": {
+        "所在地": "北海道日高郡新ひだか町静内田原517",
+        "注意事項": "見学が再開される際には、こちらでご案内いたします。 ◎公式サイト https://jbba.jp// ◎公式X @jbba_stallions ◎公式インスタグラム jbba_stallions"
+      },
+      "official": "https://jbba.jp//"
+    },
+    "https://uma-furusato.com/search_farm/1031.html": {
+      "name": "レイクヴィラファーム",
+      "source": "https://uma-furusato.com/search_farm/1031.html",
+      "fields": {
+        "所在地": "北海道虻田郡洞爺湖町成香308",
+        "見学期間": "墓参は5月～10月間 可能（場内の見学はできません）",
+        "見学時間": "毎週火曜日・木曜日　13:45",
+        "事前連絡": "前の週の金曜日までに牧場ホームページ（ https://www.lakevillafarm.com ）の問い合わせフォームから予約が必要です。当日の急な申し込みは受け付けられませんので予めご了承ください。 ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体の場合も前の週の金曜日までに牧場ホームページ（https://www.lakevillafarm.com）の問い合わせフォームから予約が必要です。当日の急な申し込みは受け付けられませんので予めご了承ください。",
+        "注意事項": "※原則場内見学不可（お墓参りのみ可） -13:45までにレイクヴィラファーム洞爺本場の事務所駐車場にお越し下さい。 -13:45に担当者の方より、参拝ご希望の皆様に駐車場にて場内の説明がございます。 -お墓まではそれぞれのお車で向かって下さい。 -参拝が終わりましたら、そのままお帰り下さい。 ◎ レイクヴィラファームHP https://www.lakevillafarm.com ◎ レイクヴィラファームInstagram https://www.instagram.com/lakevillafarm/ ◎ レイクヴィラファームX https://x.com/villa_lake"
+      },
+      "official": "https://www.lakevillafarm.com"
+    },
+    "https://uma-furusato.com/search_farm/1334.html": {
+      "name": "桜舞馬公園[桜舞馬ホースパーク]",
+      "source": "https://uma-furusato.com/search_farm/1334.html",
+      "fields": {
+        "所在地": "北海道日高郡新ひだか町静内田原712",
+        "見学期間": "年間見学可能（但し、積雪の際除雪は行っておりませんのでご了承ください）",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "静内駅より車で20分、二十間道路の入り口にあたります。場内にはテスコボーイ号の銅像があります。 ◎サクラショウリ・サクラチヨノオー・タマナー・テンモン・ドウカンガバナー・ドン・ノーザリー・ノーザンディクテイター・ファバージ・ホープフリーオン・メジロライアン・リヴリア・ルーブルアクト・ロイヤルタッチの石碑も建立されています。 野生動物が現れると近隣の牧場さんに多大なご迷惑をおかけすることから、お花を含めお供えは一切禁止といたします。 施設の詳しい見学情報は、競走馬ふるさと日高案内所までお問い合せください。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1440.html": {
+      "name": "新和牧場",
+      "source": "https://uma-furusato.com/search_farm/1440.html",
+      "fields": {
+        "所在地": "北海道日高郡新ひだか町静内田原666-4",
+        "見学期間": "要問い合わせ",
+        "見学時間": "13:30～15:30（冬季は日暮れ時（15時頃）まで）",
+        "事前連絡": "事前連絡必要（見学希望日の前日まで（9:00～16:00の間）） ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "※ 現在、新型ウイルス感染防止の観点より、敷地内建物（厩舎・事務所等）への立入を禁止とし、受付記帳は中止としております。 ・ 事前に必ずお約束をした上、現地に着いた際は見学者用駐車場にお車を停めていただき、そのまま徒歩で放牧地に移動してください。牧柵の外側からお静かに見学の上、お帰りの挨拶も不要です。 （前日までに済ませていただくこと） 牧場さんの事務所へ電話予約が必要です（牧場さんの公式Facebookから申込も可能です ） ・ 見学希望日時 ・ 人数 ・ 代表者苗字 ・ 当日連絡が取れる電話番号　を必ずお知らせください。 ※ 無断で馬に食べものを与えない。高齢馬の健康と生命保護のため、食べもの等の差し入れは現在中止となります。 また危険回避のため、場内でのスマートフォンの自撮り棒の使用はできません。 功労牝馬見学は、11月~5月末までは感染症予防のため不可となります。 案内対象馬のみ見学可。 ◎公式Facebook https://www.facebook.com/shinwabokujyo/ 事前にお約束ができてからの訪問となります。"
+      },
+      "official": "https://www.facebook.com/shinwabokujyo/"
+    },
+    "https://uma-furusato.com/search_farm/1358.html": {
+      "name": "五丸農場",
+      "source": "https://uma-furusato.com/search_farm/1358.html",
+      "fields": {
+        "所在地": "北海道新冠郡新冠町大富",
+        "見学期間": "墓参のみ年間見学可能",
+        "見学時間": "10:00～15:00",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "道路から入って左側に馬頭観音とイクノディクタス号の碑がありますので直接お参りください。 駐車は右側（ビニールハウス側）にお願いいたします。 石碑はレリーフで制作しているため、写真撮影される場合、特性上雨等で水に濡れている時に写真では見にくくなることをご理解ください。 野生動物侵入の恐れがございますのでお供え（供花、供物等すべて）はご遠慮ください。 墓前ではお線香等火気の使用もご遠慮ください。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/entry-64715.html": {
+      "name": "大北牧場",
+      "source": "https://uma-furusato.com/search_farm/entry-64715.html",
+      "fields": {
+        "所在地": "北海道浦河郡浦河町野深10",
+        "見学期間": "7月1日～11月30日　見学可",
+        "見学時間": "8:30～11:00",
+        "事前連絡": "事前連絡必要（訪問希望日の2日前の11:30までに日高案内所（0146-43-2121）へ申込が必要） ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体の場合は要相談",
+        "注意事項": "ノースフライト号の墓参のみ可能です。馬の見学はできません。 訪問希望日の2日前の11時30分までに競走馬のふるさと日高案内所へ予約が必要となっております。 訪問時間には牧場さんがお待ちになっておりますので時間厳守でお願いいたします。 ○X @taihokustud"
+      },
+      "official": "https://x.com/taihokustud"
+    },
+    "https://uma-furusato.com/search_farm/1408.html": {
+      "name": "社台スタリオンステーション",
+      "source": "https://uma-furusato.com/search_farm/1408.html",
+      "fields": {
+        "所在地": "北海道勇払郡安平町早来源武275",
+        "見学期間": "※ 現在、見学不可です 直接牧場へのお電話や訪問はおやめください",
+        "注意事項": "◎ 公式サイト https://shadai-ss.com/ ◎ Facebook https://www.facebook.com/shadaistallionstation/ ◎ instagram https://www.instagram.com/shadai_stallions/"
+      },
+      "official": "https://shadai-ss.com/"
+    },
+    "https://uma-furusato.com/search_farm/105319.html": {
+      "name": "合同会社ノーザンレイク",
+      "source": "https://uma-furusato.com/search_farm/105319.html",
+      "fields": {
+        "所在地": "北海道新冠郡新冠町高江374",
+        "見学期間": "※ 12月までの見学日につきましては予約枠がすべて埋まりましたので受付を終了しております 2027年1月以降の見学に関しては現在のところ未定となっております",
+        "事前連絡": "事前連絡必要（見学希望日の3日前までに競走馬のふるさと日高案内所（0146‐43‐2121）へ申込） 競走馬のふるさと案内所のお問い合わせフォームでの予約申込はお受けできません。お電話のみとさせていただきます。ご了承ください。 ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体での見学は要相談",
+        "注意事項": "ヒグマの出没に関して危険な兆候がありましたら見学中止とする場合がございますので、見学日当日はノーザンレイクさんのSNS（X https://x.com/NLstaff ）を確認くださいますようお願いいたします。 見学時間の5分前から入場可となっております。最近かなり時間より早く来場される方がいるとの報告がございました。牧場さんも見学受入れの準備等がございますので時間厳守でお願いいたします。早く到着された場合には近隣にありますサラブレッド銀座駐車公園などで時間調整をお願いします。 見学日以外は入場禁止となっております。 道路へ駐車することは近隣の牧場さんにご迷惑が掛かりますので絶対におやめください。 訪問の際は時間厳守でお願いいたします（予約した訪問時間より5分以上前の訪問は牧場業務に支障をきたすことから絶対におやめください）。 見学希望日の3日前までに競走馬のふるさと日高案内所（0146‐43‐2121）へ申込ください（日高案内所の休館日はお受けすることができません）。駐車スペース、案内スタッフの都合で1日6組、1組2名（お子様(高校生以下がいる場合は原則としてお子様２名まで同伴可)）までとなっております。先着順とさせていただき定員になり次第受付終了とさせていただきます。ご了承ください。 ご予約の際の必要事項 ①お名前（同行者のお名前もフルネームでお願い致します。身分証明書のご提示をお願いすることがございます。） ②希望日時 ③代表者の電話番号 繫養馬の体調や他に問題が生じた場合は急遽見学を中止する場合があります。 訪問の際、マスク着用や手指消毒等の感染防止対策を行って下さい。発熱、咳など体調不安のある方は入場をお控えください。 コロナ禍や防疫上の観点からお手洗いはお貸しできません。お済ませの上訪問ください。 危険ですので、自撮り棒や三脚を使用しての写真撮影は禁止となっております。 見学時に撮影した画像等をお客様のSNSに掲載したい場合はスタッフに確認願います。動画サイト（YouTube、ニコニコ動画等）の配信（生配信を含む）は禁止といたします。 見学にあたっては、 牧場見学の9箇条 をお守りください。 場内では大声を出したり、走ったりしないでください。 場内ではスタッフの指示に従って下さい。 場内や牧場付近では徐行運転でお願いいたします。 無断で馬に食べ物を与えないでください（特に牝馬はけんかになるので事故になる可能性があります）。 場内は禁煙となっております。 国道からノーザンレイク方面に向かう町道に入ると、冬季間、深い轍ができていることがあるため、運転には十分気をつけてください。 ＊タイキシャトル号の墓碑は新ひだか町静内田原にある桜舞馬公園（オーマイホースパーク）に建立されております。 【注意事項】 ・冬季間、除雪はされておりませんのでご了承ください。 ・墓碑へのお供えは一切禁止となっております（野生動物の出没につながり、出没した場合は近隣の牧場さんに多大な迷惑をかけるため）。 ○ Facebook https://www.facebook.com/umagrooming ○ X https://x.com/NLstaff ○ Instagram https://instagram.com/northern_lake_2020?igshid=YmMyMTA2M2Y="
+      },
+      "official": "https://x.com/NLstaff"
+    },
+    "https://uma-furusato.com/search_farm/1268.html": {
+      "name": "下河辺牧場",
+      "source": "https://uma-furusato.com/search_farm/1268.html",
+      "fields": {
+        "所在地": "北海道沙流郡日高町福満321",
+        "見学期間": "墓参のみ通年訪問可",
+        "見学時間": "10:00～11:30、13:00～16:00",
+        "事前連絡": "直接訪問可能 ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体訪問不可",
+        "注意事項": "お墓参りのみ可能。 必ず事務所に立ち寄り、墓参の許可を得ること。 馬の見学及び施設見学等は一切できません。 訪問の際、マスク着用等の感染防止対策を行ってください。 少人数での訪問にご協力願います。 敷地内での自撮り棒の使用は大変危険ですのでおやめください。 見学の様子等の写真や動画をSNSや動画サイトへの投稿は禁止となっております。 ◎公式ホームページ http://shimokobe.info/"
+      },
+      "official": "http://shimokobe.info/"
+    },
+    "https://uma-furusato.com/search_farm/1119.html": {
+      "name": "社台ファーム",
+      "source": "https://uma-furusato.com/search_farm/1119.html",
+      "fields": {
+        "所在地": "北海道千歳市東丘1288-140",
+        "見学期間": "訪問・見学不可",
+        "注意事項": "○公式ホームページ https://shadai-jobs.jp"
+      },
+      "official": "https://shadai-jobs.jp"
+    },
+    "https://uma-furusato.com/search_farm/1510.html": {
+      "name": "白馬牧場[サンローゼン]",
+      "source": "https://uma-furusato.com/search_farm/1510.html",
+      "fields": {
+        "所在地": "北海道新冠郡新冠町西泊津18-1",
+        "見学期間": "年間見学可能",
+        "見学時間": "13:30～15:00（馬の見学。墓参とも）",
+        "事前連絡": "事前連絡必要（見学希望日の前日より当日（午前中）までに）\n墓参のみの場合は直接訪問 ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体の場合は見学希望日の前日までに要問い合わせ",
+        "注意事項": "種牡馬見学希望の際は見学希望日の前日より当日の午前中までに連絡をして、お約束をしてから訪問すること（ご連絡先は見学希望日の前日または当日の午前中にふるさと案内所へ問い合わせください）。 連絡した際には、会いたい馬の名前を伝えて見学の可否を確認してください。 15:00以降は馬房での見学も可能な場合もあります。 場内では牧場の方の指示に従い、マナーを守って見学してください。 ○その他のけい養馬(見学は同条件）　ゴールデンバローズ、ダノングッド、バンドワゴン ・墓参のみ希望の際は、直接訪問となります。牧場さんの入り口右手に駐車場があり、入った左手に墓碑が建ってます。敷地奥の立ち入りはご遠慮いただき、お静かにお参りください。ギンザグリングラスとシェルゲームの墓参も可能です。 敷地内で写真や動画の撮影の際、自撮り棒の使用は可能となっております。 見学時の画像等をSNSや動画サイトに掲載したい場合は、見学の際牧場の方に確認願います。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/entry-65640.html": {
+      "name": "CRステーブル",
+      "source": "https://uma-furusato.com/search_farm/entry-65640.html",
+      "fields": {
+        "所在地": "北海道日高郡新ひだか町静内目名459-8　目名共同トレーニングセンター内",
+        "見学期間": "年間見学可能",
+        "見学時間": "9:00～16:00",
+        "事前連絡": "事前連絡必要(見学希望日の3日前までに) ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体での見学の場合も事前連絡必要(見学希望日の3日前までに)",
+        "注意事項": "繫養馬情報に掲載されている馬(フリオーソ号)のみ見学可能です。純粋に競走馬時代からのファンの方のみ見学受入をいたします。 見学申込は随時受け付けております。 写真や動画撮影の際、自撮り棒を使用したい場合は牧場スタッフに確認ください。 施設内で撮影した写真や動画をSNSや動画サイトに掲載したい場合は、訪問の際牧場スタッフに確認ください。"
+      },
+      "official": ""
+    },
+    "https://uma-furusato.com/search_farm/1536.html": {
+      "name": "優駿スタリオンステーション",
+      "source": "https://uma-furusato.com/search_farm/1536.html",
+      "fields": {
+        "所在地": "北海道新冠郡新冠町朝日",
+        "見学期間": "8月1日～10月31日 間 見学可（但し、毎週木曜日は見学不可） 直接牧場へのお電話や訪問はおやめください",
+        "見学時間": "15:00～15:30",
+        "事前連絡": "見学受付は優駿記念館にて当日10:00～15:00に行っております。 ※見学開始時刻以降のお申し込みはお断りさせて頂きます。 ※詳細は最寄りの ふるさと案内所 まで。",
+        "注意事項": "１．種牡馬見学をご希望の方は当日15:00までに優駿記念館にて受付をお済ませ下さい。(時間厳守、見学申込書に住所・氏名・連絡先等をご記入頂きます。) ２．牧場スタッフの先導で見学厩舎まで徒歩で移動し、厩舎の外側からお静かに見学下さい。(厩舎内及び放牧地への立ち入りは厳禁です。) ３．牧場内は禁煙です。(牧場には干し草など燃えやすいものがたくさんあり、タバコの吸い殻は火事の原因となります。) ４．大きな音をたてたり、カメラのフラッシュ・自撮り棒撮影はご遠慮ください。(馬は非常に敏感で臆病な動物です。瞬間的な動き、音や光に驚いてパニック状態となり突然暴れ出すことがあります。) ５．ペットを連れての見学はご遠慮下さい。(馬がペットの鳴き声や突然の動きに驚いてパニック状態になることがあります。) ６．馬には絶対に触らないでください。(馬は何かされると突然攻撃的になることがあります。また、噛む力や蹴る力が非常に強いので大きな怪我となる恐れがあります。) ７．馬には絶対に食べ物を与えないで下さい。(牧場では防疫の観点から外部からの持ち込みを制限しております。) ８．施設内で撮影された写真・動画等は個⼈利⽤を原則とし、SNS等でのご利⽤はお控え下さい。 ９．種牡馬見学中は牧場スタッフの指示に必ず従って下さい。(指示に従っていただけない場合にはやむなく見学を中止する場合があります。) ◎公式サイト https://www.yushun-company.com/"
+      },
+      "official": "https://www.yushun-company.com/"
+    },
+    "https://uma-furusato.com/search_farm/1138.html": {
+      "name": "ノーザンファーム",
+      "source": "https://uma-furusato.com/search_farm/1138.html",
+      "fields": {
+        "所在地": "北海道勇払郡安平町早来源武",
+        "見学期間": "訪問・見学不可",
+        "注意事項": "◎公式ホームページ https://www.northernfarm.jp"
+      },
+      "official": "https://www.northernfarm.jp"
+    },
+    "https://uma-furusato.com/search_farm/1512.html": {
+      "name": "レックススタッド",
+      "source": "https://uma-furusato.com/search_farm/1512.html",
+      "fields": {
+        "所在地": "北海道日高郡新ひだか町静内目名491-2",
+        "見学期間": "8月1日～10月31日 間 見学可（状況によって期間を短縮する場合もございます） 直接牧場へのお電話や訪問はおやめください",
+        "見学時間": "14:30～15:30（受付は15:15まで）",
+        "事前連絡": "見学当日、二十間道路牧場案内所で申込みが必要(15:15まで) ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "団体でのご見学は事前（見学希望日の7日前まで）にご相談ください",
+        "注意事項": "・見学に関するお問い合わせは「競走馬のふるさと日高案内所」へお願いいたします。牧場さんへの直接のお問い合わせはご遠慮ください。 ・当日、二十間道路牧場案内所で、受付が必要です。受付をお済ませのうえご見学ください。 ・お車は敷地内には入れられません。受付場所の二十間道路牧場案内所がある桜舞馬公園に駐車してください。 ・ 場内への入口が1箇所に決められておりますので、指定された場所から徒歩で入場してください(厩舎に直進する狭い入り口からは絶対入らないこと)。 ・ トイレの使用を含め 事務所への立ち入りを禁止させていただきます (トイレにつきましては、二十間道路牧場案内所横さわやかトイレをご使用ください)。 ・ スタッフはご見学者との接触を控えさせていただきます。 ・ 次に該当する方は見学をお断りいたします。 １．発熱､息苦しさ､強いだるさ､咳などの症状がある方 ２．その他健康や体調に不安のある方 ・ 厩舎の外からの見学となります。 厩舎内や放牧地には絶対に入らないでください。 ・ 混み合っている場合には譲り合ってご見学ください。 ・ 見学時間、見学可能期間を必ずお守りください。 ・ 天候や牧場の都合により急遽見学中止となる場合があります。 ・ 牧場見学のルール・マナーを遵守してください。 ・ カメラのフラッシュ、三脚、スマホの自撮り棒、ドローンの使用は禁止させていただきます。 ・ 動画撮影は一切禁止といたします。 ・ 撮影された写真につきまして、SNS等への投稿はお控えください。 ・ 雨傘日傘のご使用はお控えください。 ＊ タニノフランケル　ルペルカーリア　レガーロ　けい養されております ◎公式ホームページ https://stud.lex-inc.com/"
+      },
+      "official": "https://stud.lex-inc.com/"
+    },
+    "https://uma-furusato.com/search_farm/1447.html": {
+      "name": "ビッグレッドファーム",
+      "source": "https://uma-furusato.com/search_farm/1447.html",
+      "fields": {
+        "所在地": "北海道新冠郡新冠町明和",
+        "見学期間": "年間見学可能（但し、土・日・祝日、ゴールデンウイーク期間中、お盆期間前後、シルバーウィーク期間前後、年末年始は見学休止となります） ※ ７月11日(土)より土曜・日曜・祝日は見学休止となりましたのでご注意ください ※ 以前連休中に一般見学者が多く来場され、駐車場利用、芝生保護、お手洗い利用などにおいて懸念が発生し、業務にも支障が出る状況であったため、ゴールデンウイーク期間中とお盆期間前後は牧場見学を休止することとなりました。 その他、予告なく休止になる場合がございます。ご理解のほどお願いいたします。 直接牧場へのお電話はおやめください",
+        "見学時間": "13:30～15:30",
+        "事前連絡": "直接訪問可能(直接牧場へのお電話はおやめください) ※詳細は最寄りの ふるさと案内所 まで。",
+        "見学資格": "バス(小型・中型含む)等で訪問希望の場合は要確認",
+        "注意事項": "７月11日(土)より土曜・日曜・祝日は見学休止となりましたのでご注意ください。 以前連休中に一般見学者が多く来場され、駐車場利用、芝生保護、お手洗い利用などにおいて懸念が発生し、業務にも支障が出る状況であったため、年末年始、ゴールデンウイーク期間中、お盆期間前後、シルバーウィーク前後は牧場見学を休止することとなりました。 お手洗いはお貸ししておりませんのでお済ませの上訪問ください。 その他、予告なく休止になる場合がございます。ご理解のほどお願いいたします。 以前に訪問されている方も下記について変更点がございますのでご注意ください。 ○当日の天候・馬の状態などにより見学対象馬が厩舎内にいる場合がございます。その際、見学者は厩舎内には入れませんので厩舎外側のアスファルト上からの見学となります。 ○厩舎内への立入禁止(感染拡大防止の観点) ○入場時、記帳をお願いいたします。 ○記帳台より奥は立ち入りできませんのでご注意ください。 ○写真や動画の撮影につきましては私的利用に限り可能となっております。2023年9月3日よりルールが若干変更となり、以下及びそれに準じる行為を禁止となっております。 ・不特定多数の目に触れる場所への投稿（YoutubeやSNS、ブログ等） ・直接、間接を問わず収益につながる行為 ・金額にかかわらず出版物等への掲載 ○防犯カメラでの撮影(駐車場、見学ルート、エリア内各所で撮影を行っております) 見学詳細につきましては、 「一般見学のご案内」 でご確認ください。 車で訪問の際、駐車スペースに必ず駐車願います（芝生は駐車スペースではありません。乗り入れは厳禁です）。"
+      },
+      "official": "https://www.bigredfarm.jp/blank-301"
+    },
+    "https://uma-furusato.com/search_farm/1371.html": {
+      "name": "追分ファーム",
+      "source": "https://uma-furusato.com/search_farm/1371.html",
+      "fields": {
+        "所在地": "北海道勇払郡安平町追分向陽1233-1",
+        "見学期間": "訪問・見学不可",
+        "注意事項": "◎公式ホームページ https://oiwakefarm.jp ◎X https://x.com/oiwakefarm ◎Instagram https://www.instagram.com/oiwakefarm/"
+      },
+      "official": "https://oiwakefarm.jp"
+    },
+    "https://uma-furusato.com/search_farm/1372.html": {
+      "name": "ノーザンホースパーク",
+      "source": "https://uma-furusato.com/search_farm/1372.html",
+      "fields": {
+        "所在地": "北海道苫小牧市美沢114-7",
+        "見学期間": "観光牧場です（4/10～14は休園日　せり・マラソン大会開催時は休園となります） ※ 10月19日(月)と20日(火)は「ノーザンファーム ミックスセール2026」開催に伴い休園となります",
+        "見学時間": "開園時間 4/15～11/5　9:00～17:00 11/6～4/9　10:00～16:00 休園日 4/10～4/14 入園料：中学生以上1,200円 小学生600円 小学生未満無料（冬期料金は中学生以上700円 小学生300円 小学生未満無料）",
+        "注意事項": "◎見学の可否につきましては、行かれる直前にお問い合わせされた方が確実です（TEL0144-58-2812）。 新千歳空港駅から無料シャトルバスがでています（約20分）。シャトルバスの運行時間につきましてはノーザンホースパークサイト内インフォメーション記事にございますのでご確認ください。 観光ひき馬や馬車、ポニーショーなど、馬とのふれあいが楽しめます。人気競走馬のグッズが買えるショップ、レストランやカフェもおすすめです。 ＊飲食物の持ち込みはご遠慮下さい。馬用も同様です。 ＊指定場所以外での喫煙はご遠慮ください。 ＊ノーザンホースパーク内で販売されているえさ以外は与えないでください。 ＊馬の後ろには近付かないで下さい。 ＊園内では馬が優先です。 ＊墓碑へのお供えは野生動物による被害防止のためご遠慮ください。 ＊事故防止のため、スマホの自撮り棒の使用はできません。 その他の見学できる繫養馬 サトノルークス、ダノンフロンティア その他の見学できないけい養馬 アドマイヤビルゴ、アンセム、イモータル、スティーヴン、スワーヴエルメ、ダノングロワール、プロディガルサン、ベルオブピース、ホウオウサミット、ラーク ◎ 公式ホームページ https://www.northern-horsepark.jp ◎Facebook https://www.facebook.com/northernhorsepark/ ◎Instagram https://www.instagram.com/northernhorsepark/ ◎ X https://x.com/northern_horse"
+      },
+      "official": "https://www.northern-horsepark.jp"
+    }
+  },
+  "retired_facility_failures": {}
 }

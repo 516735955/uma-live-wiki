@@ -132,6 +132,23 @@ def collect_retired_horses(data):
             except (OSError, ValueError) as error: failures[url] = str(error)[:150]
             if index % 20 == 0: print('retired horse profiles checked', index, '/', len(tasks), flush=True)
     print('verified retired horse profiles', len(accepted), flush=True)
+    collect_retired_facilities(data)
+
+
+def collect_retired_facilities(data):
+    from racing_pipeline.facilities import read_farm
+    locations = {row['source']: row['name'] for horse in data.get('retired_horses', {}).values()
+                 for row in horse.get('facilities', [])}
+    accepted = data.setdefault('retired_facilities', {})
+    failures = data.setdefault('retired_facility_failures', {})
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {pool.submit(read_farm, name, source): source for source, name in locations.items()}
+        for future in as_completed(tasks):
+            source = tasks[future]
+            try:
+                accepted[source] = future.result(); failures.pop(source, None)
+            except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('retired horse facility guides', len(accepted), flush=True)
 
 
 def collect_retirement_notices(data):

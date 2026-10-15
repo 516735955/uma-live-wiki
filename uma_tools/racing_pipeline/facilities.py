@@ -77,7 +77,17 @@ def retired_horse(html, url, horse, expected_profile):
             raise ValueError('Retired horse death year conflicts with its lifetime')
         if len(death) > 4 and not profile_identity(name, profile)[1] <= death <= date.today().isoformat():
             raise ValueError('Retired horse death day conflicts with its lifetime')
-    return {'name': name, 'jbis_id': registered, 'profile': profile, 'death': death, 'reported_death': reported, 'source': url}
+    facilities = []
+    for item in detail.select('li'):
+        label = text(item.find('em')).rstrip('：:')
+        kind = {'繋養先': 'resident', '供養先': 'memorial'}.get(label)
+        if not kind: continue
+        for anchor in item.select('a[href]'):
+            source = urljoin(url, anchor['href'])
+            if re.fullmatch(r'https://uma-furusato.com/search_farm/(?:entry-)?\d+\.html', source):
+                facilities.append({'name': text(anchor), 'type': kind, 'source': source})
+    return {'name': name, 'jbis_id': registered, 'profile': profile, 'death': death, 'reported_death': reported,
+            'facilities': facilities, 'source': url}
 
 
 def station_visit(html, url):
