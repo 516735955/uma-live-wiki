@@ -1,7 +1,7 @@
 /* PhotoSwipe 5.4.4 adapter for real artwork; synthetic identity SVGs remain static. */
 import PhotoSwipe from '/uma_tools/vendor/photoswipe/photoswipe.esm.min.js';
 
-const selector = '.entity-cover img, .image-view-trigger img, .roommate-image, .news-detail-cover, .news-detail-body img';
+const selector = '.entity-cover img, .image-view-trigger img, img.image-view-trigger, .roommate-image, .news-detail-cover, .news-detail-body img';
 const esc = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon = path => '<svg class="pswp__icn" viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>';
 let activeViewer = null;
@@ -42,7 +42,7 @@ function decorate(images = document.querySelectorAll(selector)) {
 }
 function openViewer(img) {
   if (activeViewer || !eligible(img)) return;
-  const gallery = img.closest('.anime-stills, .news-detail-body');
+  const gallery = img.closest('.anime-stills, .racing-gallery, .news-detail-body');
   const images = gallery ? Array.from(gallery.querySelectorAll('img')).filter(eligible) : [img];
   const trigger = img.closest('button, a') || img;
   const data = images.map(element => ({
@@ -75,9 +75,19 @@ function openViewer(img) {
       closeAfterOpening = true;
     }
   };
+  const openingClose = event => {
+    if (event.target.closest('.pswp__button--close') && !pswp.opener.isOpen && !pswp.isDestroying) {
+      event.preventDefault();
+      closeAfterOpening = true;
+    }
+  };
   document.addEventListener('keydown', openingKey, true);
+  document.addEventListener('click', openingClose, true);
   pswp.on('openingAnimationEnd', () => { if (closeAfterOpening) pswp.close(); });
-  pswp.on('destroy', () => document.removeEventListener('keydown', openingKey, true));
+  pswp.on('destroy', () => {
+    document.removeEventListener('keydown', openingKey, true);
+    document.removeEventListener('click', openingClose, true);
+  });
   const fitLevel = () => Math.min(1, pswp.currSlide.zoomLevels.fit);
   const zoom = factor => {
     const s = pswp.currSlide;

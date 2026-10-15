@@ -1,5 +1,6 @@
 """Exercise source structure changes and identity preservation in race ingestion."""
 import unittest
+from unittest.mock import patch
 
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
@@ -11,7 +12,7 @@ from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name
 from datetime import date
-from sync_racing_profiles import nar_person_urls
+from sync_racing_profiles import nar_person_urls,collect_farm_images
 from racing_pipeline.prizes import published_prizes
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
 from sync_racing_galopp import name_forms
@@ -20,9 +21,37 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person
+from racing_pipeline.facilities import farm_photos
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_farm_photo_refresh_preserves_photos_from_a_failed_source(self):
+        first='https://uma-furusato.com/news/1.html'
+        second='https://uma-furusato.com/news/2.html'
+        old={'url':'https://uma-furusato.com/archives/old.jpg','source':first,'type':'入口'}
+        data={'farm_images':{'farm-one':[old]}}
+        catalog={'farms':{'farm-one':{'ja':'上水牧場','images':[old],'sources':[{'url':first},{'url':second}]}}}
+        html='<p>上水牧場</p><ul class="imageList"><li><a href="/archives/new.jpg"><img src="/thumb.jpg"></a><span class="caption">上水牧場の放牧地</span></li></ul>'
+        def fetch(url):
+            if url==first:raise OSError('source unavailable')
+            return html
+        with patch('sync_racing_profiles.read_json',return_value=catalog),patch('sync_racing_profiles.fetch',side_effect=fetch):
+            collect_farm_images(data)
+        self.assertIn(old,data['farm_images']['farm-one'])
+        self.assertTrue(any(photo['url'].endswith('/new.jpg') for photo in data['farm_images']['farm-one']))
+
+    def test_farm_photos_keep_scenery_and_use_the_report_context_instead_of_migration_year(self):
+        html = '<h1>2017年05月11日 東京プリンセス賞</h1><p>上水牧場</p><ul class="imageList">'
+        for name, path in [('上水牧場の放牧地', 'pasture'), ('母マクシマール(14歳)', 'mare'), ('上水明さんと産駒', 'person'),
+                           ('祝勝会の会場となった和牛専門店', 'restaurant'), ('厩舎の前でポーズを決める', 'horse')]:
+            html += f'<li><a href="/archives/202103/{path}.jpg"><img src="/thumbnail.jpg"></a><span class="caption">{name}</span></li>'
+        photos = farm_photos(html + '</ul>', 'https://uma-furusato.com/winner_info/89974.html', '上水牧場')
+        self.assertEqual(len(photos), 1)
+        self.assertEqual(photos[0]['type'], '放牧地')
+        self.assertEqual(photos[0]['context_year'], '2017')
+        self.assertTrue(photos[0]['url'].endswith('/archives/202103/pasture.jpg'))
+        self.assertEqual(farm_photos(html, 'https://uma-furusato.com/winner_info/89974.html', '別の牧場'), [])
+
     def test_american_museum_matches_full_names_and_person_roles(self):
         html = '<a href="/hall-of-fame/jockey/chris-j-mccarron">Chris J. McCarron</a><a href="/hall-of-fame/horse/mccarron">McCarron</a>'
         entries = museum_directory(html, 'https://www.racingmuseum.org/hall-of-fame')

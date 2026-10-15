@@ -953,7 +953,12 @@ def build():
                 if current:
                     item['grade']=current
                     if current not in item.setdefault('grades',[]):item['grades'].append(current)
-            if kind=='farms' and not item.get('photo') and item.get('images'):item['photo']=item['images'][0]['url']
+            if kind=='farms':
+                for image in official.get('farm_images',{}).get(key,[]):
+                    if not any(existing['url']==image['url'] for existing in item.get('images',[])):
+                        item.setdefault('images',[]).append({'url':image['url'],'label':item['zh']+' · '+image['type']+
+                            ('（'+image['context_year']+'年赛事报道配图）' if image.get('context_year') else ''),'source':image['source']})
+                if not item.get('photo') and item.get('images'):item['photo']=item['images'][0]['url']
             if kind=='people':
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
                 role_data={}

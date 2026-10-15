@@ -54,6 +54,33 @@ def collect_overseas_people(data):
     failures.pop(url,None)
     print('American museum matched people',len(profiles),flush=True)
 
+def collect_farm_images(data):
+    from racing_pipeline.facilities import farm_photos
+    catalog=read_json(ROOT/'data/racing/catalog.json',{})
+    images=data.setdefault('farm_images',{})
+    failures=data.setdefault('farm_image_failures',{})
+    requests=[]
+    for key,farm in catalog.get('farms',{}).items():
+        if farm.get('images') and key not in images:continue
+        for source in farm.get('sources',[]):
+            url=source['url']
+            if re.fullmatch(r'https://uma-furusato.com/(?:column|winner_info|news|topics)/[^?#]+\.html',url):
+                requests.append((key,farm['ja'],url))
+    collected={}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks={pool.submit(lambda name,url:farm_photos(fetch(url),url,name),name,url):(key,url)
+               for key,name,url in requests}
+        for future in as_completed(tasks):
+            key,url=tasks[future]
+            try:
+                collected.setdefault(key,[]).extend(future.result());failures.pop(url,None)
+            except (OSError,ValueError) as error:failures[url]=str(error)[:150]
+    for key,photos in collected.items():
+        retained=[photo for photo in images.get(key,[]) if photo['source'] in failures]
+        if photos or retained:images[key]=list({photo['url']:photo for photo in sorted([*retained,*photos],key=lambda photo:photo['source'])}.values())
+        elif all(url not in failures for farm,_,url in requests if farm==key):images.pop(key,None)
+    print('farm scenery photo profiles',len(images),flush=True)
+
 def nar_person_urls(regional,catalog,include_participants=False):
     linked={source['url'] for person in catalog.get('people',{}).values() for source in person.get('sources',[])}
     prototypes=set(regional.get('identities',{}))
@@ -178,6 +205,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
                 data['farm_failures'].pop(key,None)
             except Exception as error:data['farm_failures'][key]=str(error)[:150]
     print('farm guide profiles',len(data['farms']),flush=True)
+    collect_farm_images(data)
     if farms_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     by_name={norm(h['ja']):key for key,h in horses.items() if h.get('cids')}

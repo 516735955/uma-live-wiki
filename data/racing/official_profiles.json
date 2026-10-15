@@ -32005,5 +32005,83 @@
         "credit": "Barbara D. Livingston"
       }
     }
-  }
+  },
+  "farm_images": {
+    "farm-0000003511": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_3l-0083b06477b98555589e8b9dad14fb8a61e840c0db21ae2cb79e5c3097d9eacd.jpg",
+        "type": "入口",
+        "reported_caption": "ツツジに彩られた入口ゲート",
+        "source": "https://uma-furusato.com/column/85247.html",
+        "context_year": ""
+      }
+    ],
+    "farm-0000002536": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/3dc4b634eafe19c1808c96da1d805bcfa6abf343b6282c9631228e045ed6ec56.jpg",
+        "type": "场内景观",
+        "reported_caption": "100年の歴史が雰囲気を奏でる牧場内",
+        "source": "https://uma-furusato.com/winner_info/37068.html",
+        "context_year": "2008"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/a67557f4226d28b937b008e7d14b5187ca55b45e4b562c8900e18b5373e19e19.jpg",
+        "type": "牧场标志",
+        "reported_caption": "藤原牧場の看板",
+        "source": "https://uma-furusato.com/winner_info/37068.html",
+        "context_year": "2008"
+      }
+    ],
+    "farm-0000001579": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-24bdbdb6a419d4be426deac26de85345f4c7134d14ac662b6fd34503cf55985a.jpg",
+        "type": "放牧地",
+        "reported_caption": "上水牧場の放牧地",
+        "source": "https://uma-furusato.com/winner_info/89974.html",
+        "context_year": "2017"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-edf7f4f35889cdba434bf9ed8beddae0f97ef2a74377e7f24883c1757f525781.jpg",
+        "type": "牧场标志",
+        "reported_caption": "上水牧場の看板",
+        "source": "https://uma-furusato.com/winner_info/89974.html",
+        "context_year": "2017"
+      }
+    ],
+    "farm-0000003555": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_2l-e41afba2e6b30a299041a54370b3be36d494abb639fec7ed49cb80f6af902ada.jpg",
+        "type": "放牧地",
+        "reported_caption": "起伏に富んだ放牧地を構える",
+        "source": "https://uma-furusato.com/winner_info/62752.html",
+        "context_year": "2012"
+      }
+    ],
+    "farm-0000001290": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-2319ca1eafdb7afd94bed658c7d994503897d3bba4caef0297fb58adb215660b.jpg",
+        "type": "放牧地",
+        "reported_caption": "緑豊かな放牧地で、ゴールドシップは育った",
+        "source": "https://uma-furusato.com/winner_info/69520.html",
+        "context_year": "2012"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_2l-cab96da689582bfbc04237e62dfd3a75ea90a02ff2b7f4fc39d1a46c4c5ce3fb.jpg",
+        "type": "牧场标志",
+        "reported_caption": "牧場の看板",
+        "source": "https://uma-furusato.com/winner_info/69520.html",
+        "context_year": "2012"
+      }
+    ],
+    "farm-0000001345": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/4e73fed49192444af14cd4f7b2529a73dc769187df5a0f8020f9d2d4a6687233.jpg",
+        "type": "牧场标志",
+        "reported_caption": "牧場看板",
+        "source": "https://uma-furusato.com/winner_info/37158.html",
+        "context_year": "2010"
+      }
+    ]
+  },
+  "farm_image_failures": {}
 }
