@@ -34,7 +34,7 @@ STEPS = [
     ('pedigree-build', ['build_pedigree.py']),
     ('racing-jbis', ['sync_racing.py', '--managed', '--workers', '3']),
     ('racing-central', ['sync_racing_jra.py', '--managed', '--workers', '3']),
-    ('racing-regional', ['sync_racing_regional.py']),
+    ('racing-regional', ['sync_racing_regional.py', '--managed']),
     ('racing-history', ['sync_racing_history.py']),
     ('racing-archive', ['sync_racing_public_archive.py']),
     ('racing-netkeiba', ['sync_racing_netkeiba.py', '--managed', '--fields']),

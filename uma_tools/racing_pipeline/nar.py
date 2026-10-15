@@ -60,6 +60,28 @@ def parse_record(html,url):
     if not rows:raise ValueError('NAR horse career contains no linked records')
     return rows
 
+def parse_heading(soup):
+    original_name=text(soup.select_one('h3'))
+    name=unicodedata.normalize('NFKC',original_name)
+    edition=re.match(r'第(\d+)回\s*',name)
+    if edition:name=name[edition.end():]
+    formal=re.search(r'(?:Jpn|G)(?:III|II|I)(?=[A-G](?:\d|級)|[^A-Za-z]|$)',name)
+    local=re.search(r'\(((?:S|H|M|KJ)(?:[123]|III|II|I))\)',name)
+    marker=formal or local
+    conditions=''
+    if marker:
+        conditions=name[marker.end():].lstrip(')） ').strip()
+        name=name[:marker.start()].rstrip('(（ ')
+        name=re.sub(r'\((?:S|H|M|KJ)(?:[123]|III|II|I)\)','',name).strip()
+    else:
+        suffix=re.search(r'(?:[A-G][1-9]\d?|\d+(?:歳|上)|オープン|一般)(?=\s|オープン|重賞|以上|下|\(|$)',name)
+        if suffix and suffix.start():
+            conditions=name[suffix.start():].strip();name=name[:suffix.start()].strip()
+    return {'name':name,'grade':formal[0] if formal else local[1] if local else '',
+            'conditions':conditions,'edition':int(edition[1]) if edition else None,
+            'local_grade':local[1] if local else '', 'source_heading':original_name}
+
+
 def parse_result(html,url):
     soup=BeautifulSoup(html,'html.parser');table=soup.select_one('table:has(th.d):has(th.p)')
     if not table:raise ValueError('NAR complete result table missing')
@@ -81,20 +103,12 @@ def parse_result(html,url):
             'earnings':None,'sire':{},'dam':{}})
         normalize_result_status(entries[-1])
     if not entries:raise ValueError('NAR result contains no entrants')
-    heading=soup.select_one('h3');main=text(soup)
+    main=text(soup)
     distance=re.search(r'(ダート|芝)\s*(?:左|右)?\s*([\d,]+)[ｍm]',main)
     weather=re.search(r'天候[：:]\s*(\S+)',main);going=re.search(r'馬場[：:]\s*(\S+)',main)
-    original_name=text(heading)
-    name=unicodedata.normalize('NFKC',original_name)
-    edition=re.match(r'第(\d+)回\s*',name)
-    if edition:name=name[edition.end():]
-    grade=re.search(r'(Jpn[IV]+|G[IV]+)',name)
-    conditions=name[grade.end():].strip() if grade else ''
-    if grade:name=name[:grade.start()].strip()
     key=identity(url);date=key.split('-')[1]
-    return {'id':key,'date':f'{date[:4]}-{date[4:6]}-{date[6:]}','name':name,'grade':grade[0] if grade else '',
+    return {'id':key,'date':f'{date[:4]}-{date[4:6]}-{date[6:]}',**parse_heading(soup),
         'number':int(key.split('-')[-1]),'source_url':url,'source_language':'ja','heading':text(soup.select_one('h4')),
-        'conditions':conditions,'edition':int(edition[1]) if edition else None,'source_heading':original_name,
         'distance':int(distance[2].replace(',','')) if distance else None,
         'surface':distance[1] if distance else '', 'weather':weather[1] if weather else '',
         'condition':going[1] if going else '', 'published_prizes':published_prizes(soup,url), 'entrants':entries}

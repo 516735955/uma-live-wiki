@@ -14,7 +14,8 @@ from urllib.parse import parse_qs,urljoin,urlsplit,urlencode
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
-from racing_pipeline.nar import parse_record,parse_result,parse_horse
+from racing_pipeline.nar import parse_record,parse_result,parse_horse,parse_heading
+from sync_knowledge import update_lock
 
 DESTINATION=ROOT/'data/racing/regional_sources.json'
 BASE='https://www.keiba.go.jp'
@@ -123,5 +124,27 @@ def run(browser):
         if index%20==0 or index==len(entrants):save(data)
     print('NAR races',len(data['races']),'horse profiles',len(data['horses']),flush=True)
 
+
+def reparse_headings():
+    data=read_json(DESTINATION,{})
+    updated=0
+    for race in data.get('races',{}).values():
+        metadata=parse_heading(BeautifulSoup(read_source(race['source_url'],True),'html.parser'))
+        if any(race.get(key)!=value for key,value in metadata.items()):
+            race.update(metadata);updated+=1
+    if updated:save(data)
+    print('NAR cached headings updated',updated,flush=True)
+
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--browser',action='store_true');args=parser.parse_args();run(args.browser)
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--browser',action='store_true')
+    parser.add_argument('--reparse-headings',action='store_true',help='Reparse race title, grades and eligibility from local snapshots only')
+    parser.add_argument('--managed',action='store_true')
+    args=parser.parse_args()
+    def collect():
+        return reparse_headings() if args.reparse_headings else run(args.browser)
+    if args.managed:collect()
+    else:
+        with update_lock() as owned:
+            if not owned:raise RuntimeError('A source updater is already running')
+            collect()

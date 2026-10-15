@@ -96,7 +96,7 @@ def build():
         if accepted and not re.search(r'[\u3040-\u30ff]',accepted):return accepted
         result=value
         for original,chinese in terms:
-            if len(original)<2 or original in ['セン','フリー'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
+            if len(original)<2 or original in ['セン','フリー','名古'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
             result=result.replace(original,chinese)
         result=simplified(result)
         for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏'),('満','满'),('譲','让'),('雑','杂')]:
@@ -522,7 +522,7 @@ def build():
                 'course':course['zh'],'course_id':course_id,'distance':race['distance'],'surface':zh(race['surface']),
                 'jockey':row['jockey_name'],'jockey_id':pid,'earnings':row['earnings'],
                 'earnings_currency':row['earnings_currency'],'earnings_unit':row['earnings_unit']})
-        if race['grade'] or re.search(r'賞|記念|特別|大賞典|ダービー|ステークス|[SＣ]$',series_name):
+        if not overrides.get('races',{}).get(race_id,{}).get('single_race') and (race['grade'] or re.search(r'賞|記念|特別|大賞典|ダービー|ステークス|[SＣ]$',series_name)):
             event_id = 'event-' + norm(series_name)
             event = catalog['events'].setdefault(event_id,{'id':event_id,'kind':'events','zh':race_title(series_name),
                 'ja':series_name,'aliases':[],'grade':race['grade'],'surface':zh(raw['surface']),'distance':raw['distance'],'country':country,
@@ -935,6 +935,8 @@ def build():
             event_aliases['event-'+norm(alias)].add(event['id'])
     catalog['event_aliases']={alias:next(iter(ids)) for alias,ids in event_aliases.items()
         if len(ids)==1 and alias not in catalog['events']}
+    catalog['event_aliases'].update({alias:target for alias,target in overrides.get('event_aliases',{}).items()
+        if alias not in catalog['events'] and target in catalog['events']})
     index=[]
     for key,item in catalog['horses'].items():
         base=originals[key]

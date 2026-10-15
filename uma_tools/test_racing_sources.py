@@ -2,7 +2,8 @@
 import unittest
 
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name
-from racing_pipeline.nar import parse_result as parse_nar_result
+from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
+from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
@@ -167,6 +168,21 @@ class PedigreeIdentityTests(unittest.TestCase):
 
 
 class RacingSourceTests(unittest.TestCase):
+    def test_regional_heading_separates_local_grade_and_age_conditions(self):
+        def heading(value):return parse_nar_heading(BeautifulSoup('<h3>'+value+'</h3>','html.parser'))
+        local=heading('第53回 東京ダービー（Ｓ１）３歳 オープン重賞')
+        self.assertEqual((local['name'],local['grade'],local['conditions']),('東京ダービー','S1','3歳 オープン重賞'))
+        national=heading('第36回 佐賀記念（ＫＪ１）JpnIII オープン')
+        self.assertEqual((national['name'],national['grade'],national['local_grade']),('佐賀記念','JpnIII','KJ1'))
+        unfinished=heading('第21回 ブリーダーズゴールドカップ（JpnII一般 オープン')
+        self.assertEqual(unfinished['name'],'ブリーダーズゴールドカップ')
+        sponsored=heading('ハルウララを応援する重松清特別Ｇ２')
+        self.assertEqual((sponsored['name'],sponsored['grade'],sponsored['conditions']),('ハルウララを応援する重松清特別','','G2'))
+        self.assertEqual(heading('第４回 ＪＢＣ２歳優駿（パイロ賞）JpnIIIオープン')['name'],'JBC2歳優駿(パイロ賞)')
+        attached=heading('第61回 川崎記念［指定交流］JpnIA1下オープン')
+        self.assertEqual((attached['grade'],attached['conditions']),('JpnI','A1下オープン'))
+        self.assertEqual(heading('白山大賞典JpnIIIA級 (中央・地方全国交流)')['grade'],'JpnIII')
+
     def test_name_source_birthday_preserves_dates_inside_templates(self):
         self.assertEqual(name_source_birthday('{{生年月日|1998|3|5}}<ref name="JBIS" />'),'1998-03-05')
         self.assertEqual(name_source_birthday('{{生年月日と馬齢|p=0|1999|4|22}}'),'1999-04-22')

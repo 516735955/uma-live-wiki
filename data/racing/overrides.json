@@ -1227,6 +1227,10 @@
     "アーリントンパーク": "雅灵顿园",
     "サンダウン": "沙丘园",
     "ブリーダーズカップクラシック": "育马者杯经典大赛",
+    "JBCクラシック": "JBC经典赛",
+    "JBCスプリント": "JBC短途赛",
+    "JBCレディスクラシック": "JBC牝马经典赛",
+    "JBC2歳優駿": "JBC两岁优骏",
     "BCクラシック": "育马者杯经典大赛",
     "ジョッキークラブゴールドカップ": "赛马会金杯",
     "ジョッキークラブGC": "赛马会金杯",
@@ -5029,6 +5033,15 @@
         }
       ]
     }
+  },
+  "event_aliases": {
+    "event-かんなづき特別オープン": "event-かんなづき特別",
+    "event-エンプレス杯(キヨフジ記念)": "event-エンプレス杯",
+    "event-ブリーダーズゴールドカップ(": "event-ブリーダーズゴールドカップ",
+    "event-佐賀記念(kj1)": "event-佐賀記念",
+    "event-平和賞2歳オープン": "event-平和賞",
+    "event-東京ダービー(s1)3歳オープン重賞": "event-東京ダービー",
+    "event-羽田盃(s1)3歳オープン重賞": "event-羽田盃"
   },
   "events": {
     "event-ホープフルステークス": {
@@ -8941,6 +8954,24 @@
     "フサイチエアデール": "https://zh.wikipedia.org/wiki/靈犬"
   },
   "races": {
+    "jbis-20040322-231-10": {"single_race": true},
+    "jbis-20040711-231-09": {"single_race": true},
+    "jbis-20040627-231-09": {"single_race": true},
+    "jbis-20040613-231-09": {"single_race": true},
+    "jbis-20040523-231-09": {"single_race": true},
+    "jbis-20040505-231-08": {"single_race": true},
+    "jbis-20040418-231-08": {"single_race": true},
+    "jbis-20040229-231-08": {"single_race": true},
+    "jbis-20040215-231-09": {"single_race": true},
+    "jbis-20040201-231-11": {"single_race": true},
+    "jbis-20040102-231-07": {"single_race": true},
+    "jbis-20040111-231-07": {"single_race": true},
+    "jbis-20031214-231-07": {"single_race": true},
+    "jbis-20031130-231-05": {"single_race": true},
+    "jbis-20031109-231-03": {"single_race": true},
+    "jbis-20031025-231-03": {"single_race": true},
+    "jbis-20030928-231-03": {"single_race": true},
+    "jbis-20030907-231-04": {"single_race": true},
     "jbis-19410518-105-09": {
       "images": [{"url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-6_3-1024x684.jpg", "label": "1941年日本德比：圣烈特与骑手小西喜藏", "source": "https://ryoso-b.jp/horse-history/volume2/"}],
       "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"}]
