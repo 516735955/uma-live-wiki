@@ -28,6 +28,32 @@ def collect_overseas_honors(data):
     except (OSError,ValueError) as error:
         data.setdefault('overseas_hall_failures',{})[url]=str(error)[:150]
 
+def collect_overseas_people(data):
+    from racing_pipeline.museum import directory,person,name_key
+    url='https://www.racingmuseum.org/hall-of-fame'
+    failures=data.setdefault('overseas_person_failures',{})
+    try:
+        entries=directory(fetch(url),url)
+    except (OSError,ValueError) as error:
+        failures[url]=str(error)[:150];return
+    catalog=read_json(ROOT/'data/racing/catalog.json',{})
+    curated=read_json(ROOT/'data/racing/overrides.json',{}).get('people',{})
+    profiles=data.setdefault('overseas_people',{})
+    for key,record in catalog.get('people',{}).items():
+        entry={**record,**curated.get(key,{})}
+        name=entry.get('en') or (entry.get('ja') if re.fullmatch(r'[A-Za-z .\x27"-]+',entry.get('ja','')) else '')
+        if not name:continue
+        for role in entry['roles']:
+            candidates=entries.get((role,name_key(name)),set())
+            if len(candidates)!=1:continue
+            source=next(iter(candidates))
+            try:
+                profile=person(fetch(source),source,name)
+                profiles.setdefault(key,{})[role]=profile;failures.pop(source,None)
+            except (OSError,ValueError) as error:failures[source]=str(error)[:150]
+    failures.pop(url,None)
+    print('American museum matched people',len(profiles),flush=True)
+
 def nar_person_urls(regional,catalog,include_participants=False):
     linked={source['url'] for person in catalog.get('people',{}).values() for source in person.get('sources',[])}
     prototypes=set(regional.get('identities',{}))
@@ -90,7 +116,7 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
     if replays_only:
         collect_replays(data)
@@ -98,10 +124,14 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     if nar_people_only:
         collect_nar_people(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
+    if overseas_people_only:
+        collect_overseas_people(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if overseas_honors_only or not (farms_only or terms_only):
         collect_overseas_honors(data)
     if overseas_honors_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
+    if not (farms_only or terms_only):collect_overseas_people(data)
     if not farms_only:
         from racing_pipeline.race_terms import read_terms
         url='https://www.jra.go.jp/datafile/tokubetsu/'
@@ -256,5 +286,6 @@ if __name__=='__main__':
     parser.add_argument('--nar-people-only',action='store_true')
     parser.add_argument('--replays-only',action='store_true')
     parser.add_argument('--overseas-honors-only',action='store_true')
+    parser.add_argument('--overseas-people-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only)

@@ -19,9 +19,30 @@ from racing_pipeline.france_galop import career as french_career, result as fren
 from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows
 from racing_pipeline.honors_sources import new_zealand_hall
+from racing_pipeline.museum import directory as museum_directory, person as museum_person
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_american_museum_matches_full_names_and_person_roles(self):
+        html = '<a href="/hall-of-fame/jockey/chris-j-mccarron">Chris J. McCarron</a><a href="/hall-of-fame/horse/mccarron">McCarron</a>'
+        entries = museum_directory(html, 'https://www.racingmuseum.org/hall-of-fame')
+        self.assertEqual(list(entries), [('jockey', 'chrisjmccarron')])
+        self.assertNotIn(('trainer', 'chrisjmccarron'), entries)
+        self.assertNotIn(('jockey', 'cmccarron'), entries)
+
+    def test_american_museum_keeps_birthplace_and_career_years_without_person_earnings(self):
+        def field(name, value):
+            return f'<div class="row"><div>{name}</div><div><h4>{value}</h4></div></div>'
+        html = '<h1>Randy P. Romero</h1>' + ''.join(field(k, v) for k, v in [
+            ('Born', 'Dec. 22, 1957, Erath, Louisiana'), ('Inducted', '2010'), ('Career', '1973-1999'), ('Earnings', '$75,264,198')])
+        profile = museum_person(html, 'https://www.racingmuseum.org/hall-of-fame/jockey/randy-p-romero', 'Randy P. Romero')
+        self.assertEqual(profile['birthday'], '1957-12-22')
+        self.assertEqual(profile['birthplace'], 'Erath, Louisiana')
+        self.assertEqual(profile['career'], '1973-1999')
+        self.assertNotIn('earnings', profile)
+        with self.assertRaisesRegex(ValueError, 'full registered name'):
+            museum_person(html, 'official-person', 'R. Romero')
+
     def test_overseas_hall_uses_the_official_horse_table_and_skips_ambiguous_names(self):
         html = '<table><tr><td>Name of Horse</td><td>Year of Induction</td></tr><tr><td>Bonecrusher</td><td>2010</td></tr></table>'
         roster = {'bonecrusher': {'en': 'Bonecrusher', 'cids': ['ellerslie_pride']}}

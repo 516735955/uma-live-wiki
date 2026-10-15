@@ -980,6 +980,19 @@ def build():
                             item['sources'].append({'label':'JRA '+('骑手' if role=='jockey' else '调教师')+'档案','url':base,
                                 'method':'POST','fields':[['cname',unquote(cname)]]})
                         else:item['sources'].append({'label':'JRA 人物资料','url':profile['source']})
+                for role,profile in official.get('overseas_people',{}).get(key,{}).items():
+                    if role not in role_data:continue
+                    begin,end=profile['career'].split('-')
+                    period=begin+'—'+end+'年' if end else begin+'年起'
+                    role_data[role].update(facts=[['生日',profile['birthday']],['出身',zh(profile['birthplace'])],
+                        ['职业生涯',period],['殿堂入选',str(profile['inducted'])+'年 · 美国赛马殿堂']],
+                        paragraphs=[{'title':'人物资料','text':item['zh']+'于'+begin+'年开始'+('骑手' if role=='jockey' else '调教师')+'生涯，'+str(profile['inducted'])+'年入选美国赛马殿堂。'}])
+                    if end:role_data[role]['status']='已退役'
+                    item['sources'].append({'label':'美国国家赛马博物馆 · 官方人物档案','url':profile['source']})
+                    if profile.get('image') and not any(image['url']==profile['image'] for image in item['images']):
+                        item['images'].append({'url':profile['image'],'label':item['zh']+' · '+(profile['image_year']+'年' if profile.get('image_year') else '人物照片'),
+                            'source':profile['source'],'credit':profile.get('credit','')})
+                    if not item.get('photo') and item['images']:item['photo']=item['images'][0]['url']
                 for entry in official.get('nar_people',{}).values():
                     role=entry['role']
                     if role not in role_data or norm(canonical_person(entry['name'],role,entry['source']))!=norm(item['ja']):continue
