@@ -19,12 +19,18 @@ from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows
+from racing_pipeline.transport import decode_html
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_declared_utf8_keeps_japanese_names_when_a_legacy_footer_has_invalid_bytes(self):
+        payload = '<meta charset="utf-8"><h1>タマモダイオー</h1>'.encode('utf-8') + b'<footer>\xa0</footer>'
+        self.assertIn('タマモダイオー', decode_html(payload))
+        self.assertEqual(decode_html('<h1>競走馬</h1>'.encode('cp932')), '<h1>競走馬</h1>')
+
     def test_breeder_portrait_rejects_the_wrong_dated_parent_pair(self):
         html = '''<main><h1>DURAMENTE<small>ドゥラメンテ</small></h1>
         <div class="with-oh-summary_spec"><p>2012年3月22日生 牡 鹿毛<br>

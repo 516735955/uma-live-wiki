@@ -1,6 +1,7 @@
 """Share horse source caches while supporting the public site's HTTP transport."""
 import hashlib
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +12,14 @@ from horses_pipeline.common import CACHE_DIR
 from horses_pipeline.transport import http_get
 from knowledge_io import write_text
 
+def decode_html(payload):
+    if re.search(rb'<meta\b[^>]*charset\s*=\s*[\x22\x27]?utf-?8', payload[:16384], re.I):
+        return payload.decode('utf-8', 'replace')
+    try:
+        return payload.decode('utf-8')
+    except UnicodeDecodeError:
+        return payload.decode('cp932', 'replace')
+
 def cache_pdf(path,payload,url):
     if not payload.startswith(b'%PDF-'):raise ValueError('Source did not return PDF: '+url)
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -20,9 +29,9 @@ def cache_pdf(path,payload,url):
     return payload
 
 
-def fetch(url, *, html_required=True, binary=False):
+def fetch(url, *, html_required=True, binary=False, refresh=False):
     cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + ('.pdf' if binary else '.txt'))
-    if cached.exists() and time.time() - cached.stat().st_mtime < 86400:
+    if not refresh and cached.exists() and time.time() - cached.stat().st_mtime < 86400:
         if binary:
             saved=cached.read_bytes()
             if saved.startswith(b'%PDF-'):return saved
@@ -69,10 +78,7 @@ def fetch(url, *, html_required=True, binary=False):
             raise OSError(result.stderr.decode('utf-8', 'replace').strip()[:200])
         if binary:
             return cache_pdf(cached,result.stdout,url)
-        try:
-            html = result.stdout.decode('utf-8')
-        except UnicodeDecodeError:
-            html = result.stdout.decode('cp932', 'replace')
+        html = decode_html(result.stdout)
         if html_required and '<html' not in html.lower():
             raise ValueError('JBIS source did not return HTML: ' + url)
         if 'パラメータエラー' in html:

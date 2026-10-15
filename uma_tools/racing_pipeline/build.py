@@ -164,8 +164,11 @@ def build():
     def race_title(value):
         value=unicodedata.normalize('NFKC',str(value or ''))
         value=re.sub(r'\s+(?:G|Jpn)[IV123]+\s*$','',value)
+        division=re.search(r'\s*[（(]分割(\d+)[）)]$',value)
+        if division: value=value[:division.start()]
         result=zh(value)
         result=re.sub(r'(\d+)才',r'\1岁',result)
+        if division: result+='（第'+division[1]+'组）'
         groups={'イ':'甲','ロ':'乙','ハ':'丙','ニ':'丁','ホ':'戊','ヘ':'己','ト':'庚'}
         result=re.sub(r'([ABC][1-9]?|岁|特别赛)\s*([イロハニホヘト])(?=\s|$)',lambda m:m[1]+' '+groups[m[2]]+'组',result)
         result=re.sub(r'\bOP\b','公开赛',result)
@@ -805,7 +808,7 @@ def build():
             'facts':[['出生年份' if label=='生日' and re.fullmatch(r'\d{4}年?',p[field]) else label,date_text(p[field]) if label=='生日' else origin_text(p[field]) if label=='产地' else zh(p[field])] for label,field in [('生日','生年月日'),('性别','性別'),('毛色','毛色'),('产地','産地')] if p.get(field)],
             'parents':card_parents,
             'relations':relations,'breeding':[],'sources':[{'label':'JBIS 马匹资料','url':node['source_url']}]}
-        if not p.get('生年月日') and node.get('born'):catalog['cards'][hid]['facts'].append(['出生年份',str(node['born'])+' 年'])
+        if not p.get('生年月日') and node.get('born'):catalog['cards'][hid]['facts'].insert(0,['出生年份',str(node['born'])+' 年'])
         def card_source(url):
             publisher=source_publisher(url)
             subject='马匹资料' if re.search(r'/horse/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
@@ -1063,6 +1066,8 @@ def build():
                     if death:
                         value=f'{int(death[1])}-{int(death[2]):02}-{int(death[3]):02}'
                         item['facts']=[row for row in item['facts'] if row[0]!='去世']+[['去世',value]]
+                order = ['生日','性别','毛色','产地','去世','马主','生产者','调教师','厩舍／训练基地','俱乐部','生涯成绩','总赏金','日本赏金','海外赏金']
+                item['facts'].sort(key=lambda row: order.index(row[0]) if row[0] in order else len(order))
             item['facts']=[[label,value] for label,value in item.get('facts',[]) if value]
             if kind=='races':item['surface']=zh(item.get('surface',''))
             if kind=='events':

@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Fill missing full results using observed career links and an optional member session."""
+"""Collect full results and public entrant profiles through observed source links."""
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
+import time
+from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
 from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, normalized
 from racing_pipeline.sources import horse_identity
+from racing_pipeline.transport import fetch
+from horses_pipeline.common import CACHE_DIR
 from sync_knowledge import update_lock
 
 DESTINATION = ROOT / 'data/racing/source_records.json'
@@ -70,8 +74,9 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
     return pending, covered
 
 
-def cached(url):
+def cached(url, *, public=False):
     path = CACHE / (hashlib.sha1(url.encode()).hexdigest()[:16] + '.txt')
+    if public and not path.exists(): path = Path(CACHE_DIR) / path.name
     return path.read_text(encoding='utf-8') if path.exists() else ''
 
 
@@ -125,13 +130,25 @@ def collect_entrant_profiles(corpus, args):
     saved = 0; error = ''
     # New parent links become eligible on the next incremental run.
     planned = entrant_profile_plan(corpus, args.horse or (), args.refresh)
-    urls = [item['url'] for item in planned.values() if args.refresh or not cached(item['url'])]
-    if not args.cache_only:
-        try: browser_fetch(urls[:args.limit], args.refresh)
-        except RuntimeError as failure: error = str(failure)
+    urls = [item['url'] for item in planned.values() if args.refresh or not cached(item['url'], public=True)]
     failures = corpus.setdefault('netkeiba_failures', {})
+    public_pages = {}
+    if not args.cache_only:
+        for index, url in enumerate(urls[:args.limit], 1):
+            try:
+                public_pages[url] = fetch(url, refresh=args.refresh)
+                body = BeautifulSoup(public_pages[url], 'lxml').get_text(' ', strip=True)
+                if re.search(r'captcha|access denied|アクセスが集中|アクセスを制限', body, re.I):
+                    public_pages.pop(url)
+                    raise ValueError('Public source access check requires attention')
+            except (OSError, ValueError) as failure:
+                failures[url] = 'Public entrant profile could not be read'
+                error = 'netkeiba public profile collection stopped; accepted profiles remain available'
+                break
+            if index % 20 == 0: print(f'netkeiba public profiles read {index}/{min(len(urls),args.limit)}', flush=True)
+            time.sleep(1.2)
     for registered, item in planned.items():
-        html = cached(item['url'])
+        html = public_pages.get(item['url']) or cached(item['url'], public=True)
         if not html: continue
         try:
             profile = horse_profile(html, item['url'], item['name'])
@@ -160,10 +177,13 @@ def collect(args):
                           'pending':{key:len(item['missing']) for key,item in pending.items()},
                           'entrant_profiles_pending':len(entrant_profile_plan(corpus,args.horse or ()))},ensure_ascii=False))
         return
+    if args.profiles_only:
+        error = collect_entrant_profiles(corpus, args)
+        write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
+        if error: raise RuntimeError(error)
+        return
     if not READY.exists() and not args.cache_only:
         print('netkeiba member collection is not configured; public source updates continue')
-        return
-    if args.profiles_only:
         error = collect_entrant_profiles(corpus, args)
         write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
         if error: raise RuntimeError(error)
@@ -268,8 +288,8 @@ def collect(args):
             record['race_id'] = race_ids.get(record['source_race_id'],'')
             if record['race_id'] or record.get('place') in ['取消','除外']:
                 failures.pop(record['source_url'],None)
-    if not browser_error:
-        browser_error = collect_entrant_profiles(corpus, args)
+    profile_error = collect_entrant_profiles(corpus, args)
+    browser_error = browser_error or profile_error
     write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
     print(f'netkeiba full results saved {saved}; unresolved sources {len(failures)}',flush=True)
     if browser_error:
@@ -285,7 +305,7 @@ def main():
     parser.add_argument('--profiles-only',action='store_true',help='Incrementally collect result entrants and their linked ancestors')
     parser.add_argument('--fields',action='store_true',help='Also fill missing odds, popularity and actual earnings in established Japanese results')
     parser.add_argument('--refresh',action='store_true')
-    parser.add_argument('--limit',type=int,default=12,help='Maximum new career pages and result pages per incremental batch')
+    parser.add_argument('--limit',type=int,default=12,help='Maximum new pages per incremental source batch')
     parser.add_argument('--horse',nargs='+',help='Restrict collection to prototype IDs')
     args = parser.parse_args()
     if args.limit < 1:
