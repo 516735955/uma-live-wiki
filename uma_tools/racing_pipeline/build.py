@@ -99,7 +99,7 @@ def build():
         result=simplified(result)
         for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰')]:
             result=result.replace(original,chinese)
-        for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实')]:
+        for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户')]:
             result=result.replace(original,chinese)
         result=result.replace('万円','万日元').replace('戦','场').replace('竞马场','赛马场').replace('骑师','骑手').replace('日圆','日元')
         return result
@@ -221,6 +221,10 @@ def build():
             edges[hid]=[legacy_to_node.get(parents['sire'],''),legacy_to_node.get(parents['dam'],'')]
 
     person_refs={};person_alias_ids={}
+    def person_label(value):
+        label=zh(value)
+        return re.sub(r'\s+','',label) if re.fullmatch(r'[\u3400-\u9fff\s]+',label) else label
+
     def person_spelling(value):
         return norm(value).translate(str.maketrans({'邊':'辺','澤':'沢','髙':'高','﨑':'崎','齋':'斎','齊':'斎','壽':'寿','德':'徳','濵':'浜'}))
     dated_people=defaultdict(set)
@@ -242,7 +246,7 @@ def build():
         original_name=name;name=canonical_person(name,role,url)
         reference=(role,unquote(url))
         key = person_refs.get(reference,'person-' + norm(name)) if url else 'person-'+norm(name)
-        item = catalog['people'].setdefault(key, {'id':key,'kind':'people','ja':name,'zh':zh(name),
+        item = catalog['people'].setdefault(key, {'id':key,'kind':'people','ja':name,'zh':person_label(name),
             'aliases':[],'roles':[],'facts':[], 'paragraphs':[], 'sources':[], 'images':[], 'records':[], 'related_horses':{}})
         if url:person_refs[reference]=key
         for alias in [original_name,name]:
@@ -423,15 +427,16 @@ def build():
                     nodes[hid].setdefault('parent_names',[zh(row['sire']['name']),zh(row['dam']['name'])])
                 parents = [horse_identity(row.get(label,{}).get('url','')) for label in ['sire','dam']]
                 if all(parents): edges.setdefault(hid,parents)
-            row['jockey_name'] = zh(row['jockey'].get('name',''))
+            row['jockey_name'] = person_label(row['jockey'].get('name',''))
             row.setdefault('earnings_currency',race['earnings_currency'])
             row.setdefault('earnings_unit',race['earnings_unit'])
             row['place']=zh(row['place'])
             license=re.search(r'k_riderLicenseNo=(\d+)',row['jockey'].get('url',''))
             if license and int(license[1]) in local_jockeys:
-                row['jockey']['name']=local_jockeys[int(license[1])];row['jockey_name']=zh(row['jockey']['name'])
-            row['trainer_name'] = zh(row.get('trainer',''))
-            row['margin'] = zh(row['margin'])
+                row['jockey']['name']=local_jockeys[int(license[1])];row['jockey_name']=person_label(row['jockey']['name'])
+            row['trainer_name'] = person_label(row.get('trainer',''))
+            row['margin'] = zh(unicodedata.normalize('NFKC',row['margin']))
+            row['margin'] = re.sub(r'^(\d+)[・.](\d+/\d+)$',r'\1 \2',row['margin'])
             if row['margin'] in ['---','--']: row['margin']=''
             original_age=unicodedata.normalize('NFKC',row.get('sex_age',''))
             english_age=re.match(r'(Horse|Mare|Gelding)\.(\d+)',original_age)
@@ -463,7 +468,7 @@ def build():
                     row['jockey_name']=zh(named_jockey['name'])
                 elif source_row.get('jockey') and not row['jockey'].get('name'):
                     row['jockey'] = source_row['jockey']
-                    row['jockey_name'] = zh(row['jockey'].get('name',''))
+                    row['jockey_name'] = person_label(row['jockey'].get('name',''))
                 elif norm(source_row.get('jockey',{}).get('name',''))==norm(row['jockey'].get('name','')) and not row['jockey'].get('url'):
                     row['jockey']['url']=source_row['jockey'].get('url','')
             if row.get('earnings') is None:
