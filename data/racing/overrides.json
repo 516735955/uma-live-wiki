@@ -1796,6 +1796,100 @@
     }
   },
   "farms": {
+    "farm-9010024100": {
+      "country": "日本",
+      "description": "位于北海道新冠町、玉藻十字出生的历史生产牧场。",
+      "facts": [["地区", "北海道新冠郡新冠町"], ["职能", "历史纯血马生产牧场"], ["经营状态", "已停业"]],
+      "paragraphs": [{"title": "牧场与历史", "text": "锦野牧场位于北海道新冠町，由锦野昌章经营。玉藻十字于1984年5月23日在这里出生，母亲为绿色别墅。牧场于1987年结束经营，玉藻十字随后在赛场上持续获胜，并于1988年成为年度代表马。"}],
+      "sources": [{"label": "优骏 · 玉藻十字生产资料", "url": "https://www.yushunweb.jp/story/story39/1924/"}, {"label": "日刊竞马 · 锦野牧场经营者与停业记录", "url": "https://www.nikkankeiba.com/smartphone/meiba/44/44.html"}]
+    },
+    "farm-0000000295": {
+      "country": "日本",
+      "description": "位于北海道浦河町、第一红宝石的生产牧场。",
+      "facts": [["地区", "北海道浦河郡浦河町"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "生产与繁殖家系", "text": "荻伏牧场位于北海道浦河町，长期从事纯血马生产。第一红宝石于1987年在这里出生，母亲是萩野顶级女士；这一母系由伊托延续而来，在日本赛马史上常被称为“华丽一族”。第一红宝石于1991年赢得安田纪念与短途马锦标，成为牧场的代表生产马。"}],
+      "sources": [{"label": "JRA-VAN 第一红宝石生产与母系资料", "url": "https://jra-van.jp/fun/memorial/1987100260.html"}, {"label": "JBIS 荻伏牧场生产登记", "url": "https://www.jbis.or.jp/breeder/0000000295/"}]
+    },
+    "farm-9090058980": {
+      "en": "Tsukao Farm",
+      "country": "美国",
+      "description": "以Tsukao Farm之名登记的美国纯血马生产者，凯斯奇迹的生产牧场。",
+      "facts": [["国家", "美国"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "生产记录", "text": "塚尾牧场以Tsukao Farm之名载于日本赛马登记。凯斯奇迹于1988年3月16日在美国出生，生产者登记为该牧场；其后被引入日本，于1991年在中央赛场出道，并赢得同年的天鹅锦标。"}],
+      "sources": [{"label": "JBIS 凯斯奇迹生产与出身资料", "url": "https://www.jbis.or.jp/horse/0000214541/"}, {"label": "JRA 凯斯奇迹登记", "url": "https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude101988107943%2F48"}]
+    },
+    "farm-0000002631": {
+      "country": "日本",
+      "description": "位于北海道旧门别町、大森逊的生产牧场。",
+      "facts": [["地区", "北海道沙流郡日高町（旧门别町）"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "生产牧场", "text": "萨姆森牧场位于北海道旧门别町，以有限会社萨姆森牧场之名登记生产马。大森逊于1991年4月14日在这里出生，随后在中央赛场参加平地与障碍比赛，并于1994年赢得如月赏。"}],
+      "sources": [{"label": "JBBA 大森逊生产资料", "url": "https://uma-furusato.com/search_horse/0000245182.html"}, {"label": "JBIS 萨姆森牧场登记", "url": "https://www.jbis.or.jp/breeder/0000002631/"}]
+    },
+    "farm-0000002434": {
+      "en": "Kugita Farm",
+      "country": "日本",
+      "description": "位于鹿儿岛县、月光玫瑰的生产牧场。",
+      "facts": [["地区", "日本鹿儿岛县"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "九州的生产牧场", "text": "钉田牧场位于九州鹿儿岛县，从事纯血马生产。月光玫瑰于1994年3月25日在这里出生，父亲为白太岁；生产者与马主登记分别使用牧场名及钉田静义的个人姓名。"}],
+      "sources": [{"label": "JBIS 月光玫瑰生产登记", "url": "https://www.jbis.or.jp/horse/0000278269/"}, {"label": "JRA 月光玫瑰生产者、马主与产地", "url": "https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude101994100030%2FD8"}]
+    },
+    "farm-0000000422": {
+      "country": "日本",
+      "description": "位于北海道三石地区、菱钻奇宝的生产牧场。",
+      "facts": [["地区", "北海道日高郡新日高町三石地区"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场与生产", "text": "大冢牧场位于北海道三石地区，菱钻奇宝于1999年3月31日在这里出生。它在2002年赢得菊花赏，次年再胜天皇赏（春）与宝冢纪念；这些胜利也记入新日高町介绍本地生产马的地方资料。"}],
+      "sources": [{"label": "JBBA 菱钻奇宝生产资料", "url": "https://uma-furusato.com/search_horse/0000617546.html?column="}, {"label": "新日高町 · 本地生产马资料（2008）", "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00001200/00001252/20161125165224.pdf"}]
+    },
+    "farm-9090054410": {
+      "country": "美国",
+      "description": "位于美国肯塔基州列克星敦的历史生产牧场，管家侍从的出生地。",
+      "facts": [["地区", "美国肯塔基州列克星敦"], ["职能", "历史纯血马生产牧场"]],
+      "paragraphs": [
+        {"title": "生产牧场", "text": "克洛韦利牧场由罗宾·斯卡利长期经营，在肯塔基州从事纯血马繁殖与生产，向北美及欧洲赛场输送马匹。管家侍从于1984年在这里出生，后来转赴法国、美国及日本参赛。"},
+        {"title": "土地与经营承继", "text": "2011年12月，理查德与苏·马森夫妇购入牧场，当时报道的占地面积为619英亩，并宣布将设施更名为绿灯牧场。克洛韦利作为生产者的历史记录保留原名。"}
+      ],
+      "sources": [{"label": "TDN 牧场出售与更名报道（2011）", "url": "https://www.thoroughbreddailynews.com/pdf/tdn/2011/tdn111229.pdf"}, {"label": "JBIS 管家侍从生产登记", "url": "https://www.jbis.or.jp/horse/0000171988/"}]
+    },
+    "farm-9090067450": {
+      "zh": "大树牧场（美国）",
+      "en": "Taiki Farm",
+      "country": "美国",
+      "aliases": ["大树牧场"],
+      "description": "大树快车的美国生产牧场，位于肯塔基州。",
+      "facts": [["地区", "美国肯塔基州"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "美国生产据点", "text": "大树牧场以Taiki Farm之名登记美国生产的纯血马。大树快车于1994年3月23日在这里出生，父亲为魔鬼袋、母亲为威尔士松饼，随后在日本接受调教并参赛。其生产登记保留美国牧场的名称，马主登记则为日本的有限会社大树牧场。"}],
+      "sources": [{"label": "TDN 大树快车生产地记录（1997）", "url": "https://www.thoroughbreddailynews.com/pdf/tdn/1997/tdn971028.pdf"}, {"label": "JRA 大树快车生产者与马主登记（1998）", "url": "https://www.jra.go.jp/datafile/seiseki/g1/mile/result/mile1998.html"}, {"label": "JBIS 大树快车资料", "url": "https://www.jbis.or.jp/horse/0000287925/"}]
+    },
+    "farm-0000000944": {
+      "country": "日本",
+      "description": "位于北海道新冠町朝日、坐落在纯血马银座地区的生产牧场。",
+      "facts": [["地区", "北海道新冠郡新冠町朝日"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场资料", "text": "秋田牧场位于新冠町的纯血马银座地区，从事纯血马生产与幼驹养育。三月斗将于1985年在这里出生。牧场官方网站按出生年份介绍生产马，拍卖目录也分别记录生产、持有与送往其它设施寄养的身份。"}],
+      "sources": [{"label": "秋田牧场官方网站", "url": "https://gattyadatteva.wixsite.com/akitabokujo"}, {"label": "HBA 拍卖目录中的生产与寄养登记（2015）", "url": "https://old.hba.or.jp/autumn_2015/bt3.pdf"}]
+    },
+    "farm-0000000093": {
+      "country": "日本",
+      "description": "位于北海道浦河町杵臼，待兼福来的生产牧场。",
+      "facts": [["地区", "北海道浦河郡浦河町杵臼"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "繁殖与生产", "text": "信成牧场位于浦河町杵臼，从事纯血马生产。待兼福来于1994年在这里出生，其母亲雅典娜藤翔也由牧场持有。待兼福来于1997年赢得菊花赏，成为牧场生产马中的一级赛冠军。牧场在拍卖中以有限会社信成牧场的名义登记销售马匹。"}],
+      "sources": [{"label": "功劳马资料 · 待兼福来的生产者与母马所有者", "url": "https://www.meiba.jp/horses/view/1994100530/news/5"}, {"label": "JBIS 信成牧场生产记录", "url": "https://www.jbis.or.jp/breeder/0000000093/mainall/"}, {"label": "HBA 信成牧场所在地与销售登记（2015）", "url": "https://old.hba.or.jp/summer_2015/pdf/bt4.pdf"}]
+    },
+    "farm-0000000543": {
+      "country": "日本",
+      "description": "位于北海道新日高町三石歌笛，春乌拉拉的生产牧场。",
+      "facts": [["地区", "北海道日高郡新日高町三石歌笛"], ["职能", "纯血马生产与繁殖"]],
+      "paragraphs": [{"title": "牧场与生产", "text": "信田牧场位于三石地区，从事纯血马生产，并以有限会社信田牧场的名义参加马匹拍卖。春乌拉拉于1996年2月27日在这里出生，其后前往高知参赛。牧场生产马的成绩也列入三石轻种马生产振兴会的年度表彰。"}],
+      "sources": [{"label": "JBIS 春乌拉拉生产登记", "url": "https://www.jbis.or.jp/horse/0000307965/"}, {"label": "HBA 信田牧场所在地与生产登记（2024）", "url": "https://w2.hba.or.jp/upload/5a3c94321983759c4d44c1e742146e87/f2928618cbb35becb94c24e4aca11ccb.pdf"}, {"label": "JBBA 三石生产者年度表彰（2022）", "url": "https://uma-furusato.com/news/entry-59470.html"}]
+    },
+    "farm-0000000810": {
+      "zh": "东商牧场",
+      "aliases": ["东商产业株式会社东商牧场", "藤正牧场", "トウショウ産業株式会社トウショウ牧場"],
+      "country": "日本",
+      "description": "位于北海道静内地区、2015年停业的历史生产牧场，东商变革的出生地。",
+      "facts": [["地区", "北海道日高郡新日高町静内地区"], ["职能", "历史纯血马生产牧场"], ["经营状态", "2015年停业"]],
+      "paragraphs": [{"title": "生产与历史", "text": "东商牧场位于北海道静内地区，长期以带有“东商”冠名的自有生产马参与竞赛。东商变革于2001年在这里出生。牧场于2015年10月停业，原来安置在场内的退役马由引退马协会等机构协助转往其它牧场照护。"}],
+      "sources": [{"label": "引退马协会 · 东商牧场停业与安置记录（2015）", "url": "https://rha.or.jp/data/media/20240303/media/npo_rha/page/about/doc/2015/2015activityreport.pdf"}, {"label": "引退马协会 · 原牧场养老马记录", "url": "https://rha.or.jp/f/tosho_orion.html"}]
+    },
     "farm-0000001178": {
       "country": "日本",
       "description": "位于北海道旧门别町、曾实践昼夜放牧的纯血马生产牧场。",
@@ -2796,6 +2890,8 @@
     },
     "farm-0000000215": {
       "country": "日本",
+      "description": "位于北海道浦河町杵臼，重视繁殖牝系传承的生产牧场。",
+      "paragraphs": [{"title": "繁殖与生产", "text": "信冈牧场位于浦河町杵臼，烈焰快驹于1998年在这里出生。牧场由信冈家延续经营，重视繁殖牝系的传承；信冈幸则在俱乐部采访中介绍，先代信冈修曾为引入里博血统而购入繁殖牝马，后续几代配合也围绕这些母系展开。"}],
       "facts": [
         [
           "所在地",
@@ -2806,6 +2902,8 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1029.html"
+        },
+        {"label": "Turfight俱乐部 · 信冈牧场代表访谈", "url": "https://turfight.club/sell/detail/?c=21&g=Evolve"
         }
       ],
       "visits": [
@@ -3004,6 +3102,12 @@
     },
     "farm-0000001013": {
       "country": "日本",
+      "description": "1950年创办于北海道新冠町朝日的家族生产牧场。",
+      "images": [{"url": "https://uma-furusato.com/archives/011/202103/73a68e3234a5474cdd2d1a0d207016c2a617402d977e4d01cb1b24dfd1feda96.jpg", "label": "高濑牧场放牧地 · 2010年", "source": "https://uma-furusato.com/winner_info/36745.html"}, {"url": "https://uma-furusato.com/archives/011/202103/8658105f1c182ebfb820d0df3834d293c74ee11d62b833081c9e85dc2b2fffe9.jpg", "label": "高濑牧场招牌 · 2010年", "source": "https://uma-furusato.com/winner_info/36745.html"}],
+      "paragraphs": [
+        {"title": "沿革与经营", "text": "高濑牧场于1950年创办，位于新冠町朝日，由高濑家经营。2010年的采访记录了约十匹繁殖牝马的生产规模，繁忙的产驹季节由家人共同照料马匹。"},
+        {"title": "繁殖家系", "text": "牧场重视繁殖牝系的延续，在同一母系上逐代引入新的配种组合。大隅十一于2007年在这里出生，是牧场繁殖牝马罗西塔的最后一匹子嗣；罗西塔结束繁殖后也留在牧场养老，与其他繁殖牝马一同放牧。"}
+      ],
       "facts": [
         [
           "所在地",
@@ -3014,6 +3118,9 @@
         {
           "label": "竞走马故乡案内所 · 牧场资料",
           "url": "https://uma-furusato.com/search_farm/1104.html"
+        },
+        {"label": "JBBA 高濑牧场创办与家族经营采访（2010）", "url": "https://uma-furusato.com/winner_info/36745.html"},
+        {"label": "JBBA 高濑牧场繁殖与养老采访（2012）", "url": "https://uma-furusato.com/column/67489.html"
         }
       ],
       "visits": [
