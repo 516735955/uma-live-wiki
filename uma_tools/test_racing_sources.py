@@ -17,6 +17,26 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
+from racing_pipeline.build import equivalent_result_rows
+
+
+class ResultEditionTests(unittest.TestCase):
+    def test_bilingual_fields_require_every_number_placing_weight_and_winner_time(self):
+        left = {'date': '1995-04-13', 'distance': 2000, 'entrants': [
+            {'number': 6, 'place': '1', 'weight': 56, 'time': '2:03.7', 'horse': {'name': 'ライブリマウント'}},
+            {'number': 8, 'place': '2', 'weight': 56, 'time': '', 'horse': {'name': 'アマゾンオペラ'}}]}
+        right = {**left, 'entrants': [{**row, 'horse': {'name': name}} for row, name in zip(left['entrants'], ['Lively Mount(JPN)', 'Amazon Opera(JPN)'])]}
+        self.assertTrue(equivalent_result_rows(left, right))
+        self.assertTrue(equivalent_result_rows({**left, 'entrants': [{**left['entrants'][0], 'time': 'R2.03.70'}, left['entrants'][1]]}, right))
+        self.assertFalse(equivalent_result_rows(left, {**right, 'entrants': right['entrants'][:1]}))
+        self.assertFalse(equivalent_result_rows(left, {**right, 'date': '1995-04-14'}))
+        self.assertFalse(equivalent_result_rows(left, {**right, 'entrants': [{**right['entrants'][0], 'weight': 57}, right['entrants'][1]]}))
+        self.assertFalse(equivalent_result_rows(left, {**right, 'entrants': [{**right['entrants'][0], 'time': '2:03.8'}, right['entrants'][1]]}))
+
+    def test_exchange_descriptors_and_source_abbreviations_keep_the_same_series(self):
+        self.assertEqual(race_name('クラスターC(中央交流)'), 'クラスターカップ')
+        self.assertEqual(race_name('ダービーGP(中央交流)'), 'ダービーグランプリ')
+        self.assertEqual(race_name('帝王賞(中央交流)'), '帝王賞')
 
 
 class FrenchArchiveTests(unittest.TestCase):

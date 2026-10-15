@@ -37,6 +37,7 @@ class RacingStore {
       if(kind==='cards' && all[value.card_aliases?.[id]])return {build_id:signature,item:all[value.card_aliases[id]]};
       if(kind==='people' && all[value.people_aliases?.[id]])return {build_id:signature,item:all[value.people_aliases[id]]};
       if(kind==='events' && all[value.event_aliases?.[id]])return {build_id:signature,item:all[value.event_aliases[id]]};
+      if(kind==='races' && all[value.race_aliases?.[id]])return {build_id:signature,item:all[value.race_aliases[id]]};
       if(kind==='horses' && value.legacy_cards?.[id])return {build_id:signature,...value.legacy_cards[id]};
       return null;
     }
@@ -73,7 +74,7 @@ class RacingStore {
     if(!match)return null;
     const kinds={'race-series':'events',races:'races','racing-people':'people',farms:'farms',clubs:'clubs',racecourses:'courses',horses:'horses',jockeys:'people',trainers:'people'};
     const kind=kinds[match[1]], {value}=await this.read(),id=decodeURIComponent(match[2]);
-    const item=value[kind]?.[id] || (kind==='people'?value.people?.[value.people_aliases?.[id]]:null);
+    const item=value[kind]?.[id] || (kind==='people'?value.people?.[value.people_aliases?.[id]]:kind==='races'?value.races?.[value.race_aliases?.[id]]:null);
     if(!item)return null;
     const role=url.searchParams.get('role')||(match[1]==='trainers'?'trainer':match[1]==='jockeys'?'jockey':'');
     const profile=item.identities?.[role]?{...item,...item.identities[role]}:item;

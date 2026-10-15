@@ -37,6 +37,33 @@ def source_publisher(url):
     return next((label for domain, label in publishers if host == domain or host.endswith('.' + domain)), '来源')
 
 
+def equivalent_result_rows(archive, primary):
+    if archive['date'] != primary['date'] or archive.get('distance') != primary.get('distance'):
+        return False
+    left, right = archive['entrants'], primary['entrants']
+    if not left or len(left) != len(right):
+        return False
+    a = {row.get('number'): row for row in left}
+    b = {row.get('number'): row for row in right}
+    if None in a or None in b or len(a) != len(left) or len(b) != len(right) or a.keys() != b.keys():
+        return False
+    for number, row in a.items():
+        other = b[number]
+        if str(row['place']) != str(other['place']) or row.get('weight') != other.get('weight') or row.get('weight') is None:
+            return False
+        # Comparable source names must agree. Japanese/English editions are checked through the registered prototype and field.
+        name, other_name = norm(row['horse']['name']), norm(other['horse']['name'])
+        if bool(re.search(r'[\u3040-\u30ff]', name)) == bool(re.search(r'[\u3040-\u30ff]', other_name)) and name != other_name:
+            return False
+    winner = next((row for row in left if str(row['place']) == '1'), None)
+    if not winner or not winner.get('time'):
+        return False
+    def clock(value):
+        match = re.fullmatch(r'R?(\d+)[:.](\d{2})[.](\d+)', str(value or ''))
+        return (int(match[1]), int(match[2]), match[3].rstrip('0')) if match else None
+    return clock(winner['time']) is not None and clock(winner['time']) == clock(b[winner['number']].get('time'))
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -375,7 +402,39 @@ def build():
     venue_aliases={'パリロンシャン':'ロンシャン','シャンティイ':'シャンティ'}
     venue_codes={norm(record['track'].replace('競馬場','')):record['race_id'].split('-')[-2] for rows in regional.get('records',{}).values() for record in rows if record.get('track') and record.get('race_id')}
     venue_codes.update({norm(name):str(code) for name,code in {'札幌':101,'函館':102,'福島':103,'新潟':104,'東京':105,'中山':106,'中京':107,'京都':108,'阪神':109,'小倉':110}.items()})
-    for race_id, raw in {**historical_races,**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}.items():
+    all_races = {**historical_races,**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
+    race_aliases, former_cards = {}, {}
+    primary_by_day = defaultdict(list)
+    for race_id, raw in all_races.items():
+        if re.fullmatch(r'jbis-\d{8}-(?:1\d{2}|2\d{2})-\d{2}', race_id):
+            primary_by_day[raw['date']].append((race_id, raw))
+    for old_id, archive in list(all_races.items()):
+        if not old_id.startswith('archive-') or not records_by_race.get(old_id):
+            continue
+        old_owners = records_by_race[old_id]
+        candidates = []
+        for target_id, primary in primary_by_day[archive['date']]:
+            owners = records_by_race.get(target_id, {})
+            if not old_owners.keys() & owners.keys():
+                continue
+            old_track = norm(next(iter(old_owners.values())).get('track', ''))
+            track = norm(next(iter(owners.values())).get('track', ''))
+            old_name = next(iter(old_owners.values())).get('name') or archive['name']
+            name = next(iter(owners.values())).get('name') or primary['name']
+            if not old_track or old_track != track or race_name(old_name) != race_name(name):
+                continue
+            if equivalent_result_rows(archive, primary):
+                candidates.append((target_id, primary))
+        if len(candidates) != 1:
+            continue
+        target_id, primary = candidates[0]
+        race_aliases[old_id] = target_id
+        primary.setdefault('additional_sources', []).append({'label': '优骏足迹 · 同场历史赛果', 'url': archive['source_url']})
+        for index, row in enumerate(archive['entrants'], 1):
+            old_card = horse_identity(row['horse']['url']) or row.get('source_horse_id') or old_id + '-entrant-' + str(index)
+            former_cards[old_card] = (target_id, row['number'])
+        del all_races[old_id]
+    for race_id, raw in all_races.items():
         for row in raw['entrants']:normalize_result_status(row)
         owners = records_by_race.get(race_id,{})
         if not owners:
@@ -928,6 +987,11 @@ def build():
     catalog['card_aliases']={**{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
         **{'registered-'+registered:hid for registered,hid in registered_to_node.items()
         if hid in catalog['cards'] and hid!='registered-'+registered}}
+    for old_card, (race_id, number) in former_cards.items():
+        row = next((row for row in catalog['races'].get(race_id, {}).get('entrants', []) if row['number'] == number), None)
+        if row and old_card not in catalog['cards'] and row['horse_id'] in catalog['cards']:
+            catalog['card_aliases'][old_card] = row['horse_id']
+    catalog['race_aliases'] = race_aliases
     catalog['legacy_cards']={}
     for key,horse in originals.items():
         hid=horse_identity(horse.get('jbis',''))
