@@ -1,12 +1,67 @@
-"""Read named people from the American racing museum's published directory."""
+"""Read named people from the published racing hall directories."""
 import re
 import unicodedata
-from datetime import datetime
+from datetime import datetime, date
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
+from racing_pipeline.sources import text
 
 BASE = 'https://www.racingmuseum.org'
+
+
+def japanese_year(value):
+    value = unicodedata.normalize('NFKC', value).strip()
+    match = re.fullmatch(r'(明治|大正|昭和|平成|令和|M|T|S|H|R)?(元|\d+)年?', value)
+    if not match: return None
+    year = 1 if match[2] == '元' else int(match[2])
+    return year + {'明治':1867, 'M':1867, '大正':1911, 'T':1911, '昭和':1925, 'S':1925,
+                   '平成':1988, 'H':1988, '令和':2018, 'R':2018}.get(match[1], 0)
+
+
+def jra_directory(html, url):
+    soup = BeautifulSoup(html, 'lxml'); entries = {}
+    for anchor in soup.select('a[href]'):
+        source = urljoin(url, anchor['href'])
+        role = re.fullmatch(r'/gallery/dendo/(trainer|jockey)\d+\.html', urlsplit(source).path)
+        if not role: continue
+        label = unicodedata.normalize('NFKC', text(anchor))
+        year = re.search(r'\(((?:明治|大正|昭和|平成|令和)(?:元|\d+)年)選出\)', label)
+        name = re.sub(r'\s+|\(.*', '', label)
+        if not name or not year: raise ValueError('JRA hall directory identity or year is missing')
+        entries[source] = {'name': name, 'role': role[1], 'year': japanese_year(year[1]), 'directory_source': url}
+    if not entries: raise ValueError('JRA hall people directory is missing')
+    return entries
+
+
+def jra_person(html, url, expected):
+    from racing_pipeline.facilities import japanese_calendar_day
+    soup = BeautifulSoup(html, 'lxml')
+    heading = soup.find('h3')
+    name = re.sub(r'\s+|\(.*', '', unicodedata.normalize('NFKC', text(heading)))
+    if name != expected['name']: raise ValueError('JRA hall person does not match the directory name')
+    table = soup.select_one('table.people_data')
+    fields = {text(row.find('th')): row.find('td') for row in table.select('tr') if row.find('th') and row.find('td')} if table else {}
+    birthday = japanese_calendar_day(text(fields.get('生年月日')))
+    if not birthday or not 1800 <= int(birthday[:4]) <= date.today().year:
+        raise ValueError('JRA hall birthday is missing or outside the recorded lifetime')
+    fields_profile = fields.get('主なプロフィール')
+    license_period = ''; management_qualification = None
+    for label in fields_profile.select('dt') if fields_profile else []:
+        if text(label).lstrip('・') != ('騎手免許' if expected['role'] == 'jockey' else '調教師免許'): continue
+        period = re.fullmatch(r'((?:明治|大正|昭和|平成|令和)?(?:元|\d+)年)(以前)?(?:[~～〜]|から)((?:明治|大正|昭和|平成|令和)?(?:元|\d+)年)(?:\((.*)\))?',
+                              re.sub(r'\s+', '', unicodedata.normalize('NFKC', text(label.find_next_sibling('dd')))))
+        if period:
+            start = japanese_year(period[1]); end = japanese_year(period[3])
+            if end and end < 1800:
+                era = re.match(r'明治|大正|昭和|平成|令和', period[1])
+                end = japanese_year(era[0] + period[3]) if era else None
+            if start and end and int(birthday[:4]) < start <= end <= date.today().year:
+                license_period = str(start)+('年以前' if period[2] else '')+'—'+str(end)+'年'
+            qualification = re.fullmatch(r'((?:明治|大正|昭和|平成|令和)?(?:元|\d+)年)調教管理者資格取得', period[4] or '')
+            if qualification: management_qualification = japanese_year(qualification[1])
+    return {**expected, 'birthday': birthday, 'license_period': license_period,
+            'management_qualification': management_qualification, 'source': url}
 
 
 def name_key(value):

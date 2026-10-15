@@ -21,11 +21,30 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key
 from racing_pipeline.transport import decode_html
 from racing_pipeline.honors_sources import new_zealand_hall
-from racing_pipeline.museum import directory as museum_directory, person as museum_person
+from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_jra_hall_person_keeps_era_dates_and_role_specific_license_years(self):
+        url = 'https://www.jra.go.jp/gallery/dendo/index.html'
+        directory = jra_directory('<a href="jockey01.html">野平　祐二（平成16年選出）</a>', url)
+        source = next(iter(directory)); expected = directory[source]
+        html = '''<h3>野平　祐二（のひら　ゆうじ）</h3><table class="people_data">
+        <tr><th>生年月日</th><td>昭和3年3月20日（平成13年逝去）</td></tr>
+        <tr><th>主なプロフィール</th><td><dl><dt>・騎手免許</dt><dd>昭和19年～昭和50年</dd>
+        <dt>・通算成績</dt><dd>7,280戦</dd></dl></td></tr></table>'''
+        result = jra_person(html, source, expected)
+        self.assertEqual(result['birthday'], '1928-03-20')
+        self.assertEqual(result['license_period'], '1944—1975年')
+        self.assertEqual(result['year'], 2004)
+        self.assertEqual(jra_person(html.replace('昭和19年～昭和50年', '1987年から2021年'), source, expected)['license_period'], '1987—2021年')
+        self.assertEqual(jra_person(html.replace('昭和19年～昭和50年', '昭和13年以前～昭和50年（昭和10年調教管理者資格取得）'), source, expected)['license_period'], '1938年以前—1975年')
+        self.assertEqual(japanese_year('明治25年'), 1892)
+        self.assertEqual(japanese_year('大正元年'), 1912)
+        self.assertEqual(jra_person(html.replace('昭和3年3月20日', '大正9年3月20日'), source, expected)['birthday'], '1920-03-20')
+        with self.assertRaises(ValueError): jra_person(html.replace('野平　祐二', '別の人物'), source, expected)
+
     def test_lineage_profile_requires_both_parents_and_the_recorded_birth_year(self):
         nodes = {'sire': {'en': 'Roberto'}, 'dam': {'en': "Kelley's Day"}}
         key = lineage_profile_key({'en': "Brian's Time", 'born': 1985}, ['sire', 'dam'], nodes)

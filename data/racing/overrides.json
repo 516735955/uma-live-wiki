@@ -2464,6 +2464,12 @@
     }
   ],
   "people": {
+    "person-野平祐二": {
+      "images": [{"url": "/uma_tools/img/racing/people/nohira-yuji-jra.jpg", "label": "野平祐二 · JRA殿堂资料照片", "source": "https://www.jra.go.jp/keiba/rpdf/pdf/20221030-color02.pdf", "pdf_image": {"page": 4, "name": "/Im10"}}]
+    },
+    "person-二本柳俊夫": {
+      "images": [{"url": "/uma_tools/img/racing/people/nihonyanagi-toshio-jra.jpg", "label": "二本柳俊夫（中央）· JRA殿堂资料照片", "source": "https://www.jra.go.jp/keiba/rpdf/pdf/20221030-color02.pdf", "pdf_image": {"page": 4, "name": "/Im4"}}]
+    },
     "person-c.マッキャロン": {"zh": "克里斯·麦卡伦", "en": "Chris J. McCarron", "description": "管家侍从赢得1988年日本杯时的骑手，美国赛马殿堂成员。"},
     "person-r.ロメロ": {"zh": "兰迪·罗梅罗", "en": "Randy P. Romero", "description": "曾策骑大男孩参加1988年日本杯，2010年入选美国赛马殿堂。"},
     "person-r.フランケル": {"zh": "罗伯特·弗兰克尔", "en": "Robert J. Frankel", "description": "管家侍从在美国及日本杯时期的调教师。"},

@@ -246,10 +246,10 @@ def jrha_horse_identity(lines, url, horse, station):
 
 
 def japanese_calendar_day(value):
-    found = re.search(r'(令和|平成|昭和)?(元|\d+)年\s*(\d+)月\s*(\d+)日', unicodedata.normalize('NFKC', value))
+    found = re.search(r'(令和|平成|昭和|大正|明治)?(元|\d+)年\s*(\d+)月\s*(\d+)日', unicodedata.normalize('NFKC', value))
     if not found: return ''
     year = 1 if found[2] == '元' else int(found[2])
-    year += {'令和': 2018, '平成': 1988, '昭和': 1925}.get(found[1], 0)
+    year += {'令和': 2018, '平成': 1988, '昭和': 1925, '大正': 1911, '明治': 1867}.get(found[1], 0)
     return date(year, int(found[3]), int(found[4])).isoformat()
 
 

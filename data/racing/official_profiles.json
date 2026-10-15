@@ -34867,5 +34867,218 @@
     "https://uma-furusato.com/search_horse/0000151253.html": "curl: (22) The requested URL returned error: 404",
     "https://uma-furusato.com/search_horse/0000161737.html": "curl: (22) The requested URL returned error: 404",
     "https://uma-furusato.com/search_horse/0000161741.html": "curl: (22) The requested URL returned error: 404"
+  },
+  "hall_person_failures": {},
+  "hall_people": {
+    "https://www.jra.go.jp/gallery/dendo/trainer01.html": {
+      "name": "尾形藤吉",
+      "role": "trainer",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1892-03-02",
+      "license_period": "1938年以前—1981年",
+      "management_qualification": 1911,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer01.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer02.html": {
+      "name": "松山吉三郎",
+      "role": "trainer",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1917-02-02",
+      "license_period": "1950—1994年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer02.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer03.html": {
+      "name": "藤本冨良",
+      "role": "trainer",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1907-12-18",
+      "license_period": "1938年以前—1987年",
+      "management_qualification": 1930,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer03.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer04.html": {
+      "name": "武田文吾",
+      "role": "trainer",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1907-02-19",
+      "license_period": "1950—1986年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer04.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer05.html": {
+      "name": "稲葉幸夫",
+      "role": "trainer",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1908-09-04",
+      "license_period": "1938—1989年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer05.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer06.html": {
+      "name": "二本柳俊夫",
+      "role": "trainer",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1920-09-08",
+      "license_period": "1957—1997年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer06.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer07.html": {
+      "name": "久保田金造",
+      "role": "trainer",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1916-01-25",
+      "license_period": "1937—1991年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer07.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer08.html": {
+      "name": "伊藤雄二",
+      "role": "trainer",
+      "year": 2014,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1937-01-14",
+      "license_period": "1966—2007年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer08.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer09.html": {
+      "name": "松山康久",
+      "role": "trainer",
+      "year": 2014,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1943-09-04",
+      "license_period": "1974—2014年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer09.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer10.html": {
+      "name": "橋口弘次郎",
+      "role": "trainer",
+      "year": 2016,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1945-10-05",
+      "license_period": "1980—2016年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer10.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer11.html": {
+      "name": "藤沢和雄",
+      "role": "trainer",
+      "year": 2022,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1951-09-22",
+      "license_period": "1987—2022年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer11.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer12.html": {
+      "name": "音無秀孝",
+      "role": "trainer",
+      "year": 2025,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1954-06-10",
+      "license_period": "1995—2025年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer12.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/trainer13.html": {
+      "name": "国枝栄",
+      "role": "trainer",
+      "year": 2026,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1955-04-14",
+      "license_period": "1989—2026年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/trainer13.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey01.html": {
+      "name": "野平祐二",
+      "role": "jockey",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1928-03-20",
+      "license_period": "1944—1975年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey01.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey02.html": {
+      "name": "保田隆芳",
+      "role": "jockey",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1920-03-18",
+      "license_period": "1936—1970年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey02.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey03.html": {
+      "name": "福永洋一",
+      "role": "jockey",
+      "year": 2004,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1948-12-18",
+      "license_period": "1968—1981年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey03.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey04.html": {
+      "name": "岡部幸雄",
+      "role": "jockey",
+      "year": 2014,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1948-10-31",
+      "license_period": "1967—2005年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey04.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey05.html": {
+      "name": "河内洋",
+      "role": "jockey",
+      "year": 2014,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1955-02-22",
+      "license_period": "1974—2003年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey05.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey06.html": {
+      "name": "郷原洋行",
+      "role": "jockey",
+      "year": 2014,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1944-01-21",
+      "license_period": "1962—1993年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey06.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey07.html": {
+      "name": "柴田政人",
+      "role": "jockey",
+      "year": 2014,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1948-08-19",
+      "license_period": "1967—1995年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey07.html"
+    },
+    "https://www.jra.go.jp/gallery/dendo/jockey08.html": {
+      "name": "蛯名正義",
+      "role": "jockey",
+      "year": 2026,
+      "directory_source": "https://www.jra.go.jp/gallery/dendo/index.html",
+      "birthday": "1969-03-19",
+      "license_period": "1987—2021年",
+      "management_qualification": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/jockey08.html"
+    }
   }
 }

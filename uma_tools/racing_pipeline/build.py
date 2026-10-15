@@ -332,7 +332,7 @@ def build():
         if role not in item['roles']:
             item['roles'].append(role)
         if url:
-            source={'label':'JBIS 人物资料','url':url}
+            source={'label':source_publisher(url)+' 人物资料','url':url}
             if 'keiba.go.jp/KeibaWeb/' in url:source['label']='NAR '+('骑手' if role=='jockey' else '调教师')+'档案'
             if 'jra.go.jp/JRADB/' in url and '?CNAME=' in url:
                 base,cname=url.split('?CNAME=',1)
@@ -1199,6 +1199,22 @@ def build():
                     current.setdefault('status','已退役' if entry['status']=='retired' else '现役')
                     if not current.get('paragraphs'):
                         current['paragraphs']=[{'title':'人物资料','text':item['zh']+'曾任'+zh(fields.get('所属',''))+('骑手。' if role=='jockey' else '调教师。') if entry['status']=='retired' else item['zh']+'是'+zh(fields.get('所属',''))+('所属骑手。' if role=='jockey' else '所属调教师。')}]
+                for profile in official.get('hall_people', {}).values():
+                    role = profile['role']
+                    if role not in role_data or norm(canonical_person(profile['name'], role, profile['source'])) != norm(item['ja']): continue
+                    known_births = [date_text(value) for label, value in [*item['facts'], *role_data[role].get('facts', [])] if label == '生日']
+                    if any(len(birthday) == 10 and birthday != profile['birthday'] for birthday in known_births): continue
+                    if not any(label == '生日' for label, value in item['facts']): item['facts'].insert(0, ['生日', profile['birthday']])
+                    current = role_data[role]
+                    values = current.setdefault('facts', [[label, value] for label, value in item['facts'] if label in ['生日', '出身']])
+                    if not any(label == '生日' for label, value in values): values.insert(0, ['生日', profile['birthday']])
+                    if profile.get('license_period'): values.append(['执照年份', profile['license_period']])
+                    if profile.get('management_qualification'): values.append(['调教管理资格', str(profile['management_qualification'])+'年'])
+                    values.append(['JRA殿堂表彰', str(profile['year'])+'年 · '+('骑手' if role == 'jockey' else '调教师')])
+                    current.setdefault('status', '已退役')
+                    current.setdefault('paragraphs', []).append({'title': '殿堂表彰', 'text': str(profile['year'])+'年以'+('骑手' if role == 'jockey' else '调教师')+'身份入选JRA殿堂。'})
+                    item['sources'].append({'label': 'JRA · 殿堂人物档案', 'url': profile['source']})
+                    item['sources'].append({'label': 'JRA · 殿堂表彰名单', 'url': profile['directory_source']})
                 item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
             item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
                                   {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())

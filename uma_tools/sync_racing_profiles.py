@@ -171,6 +171,50 @@ def collect_overseas_honors(data):
     except (OSError,ValueError) as error:
         data.setdefault('overseas_hall_failures',{})[url]=str(error)[:150]
 
+def collect_jra_hall_people(data):
+    from racing_pipeline.museum import jra_directory, jra_person
+    url = 'https://www.jra.go.jp/gallery/dendo/index.html'
+    failures = data.setdefault('hall_person_failures', {})
+    try:
+        entries = jra_directory(fetch(url), url)
+        failures.pop(url, None)
+    except (OSError, ValueError) as error:
+        failures[url] = str(error)[:150]; return
+    profiles = data.setdefault('hall_people', {})
+    for source, expected in entries.items():
+        try:
+            profiles[source] = jra_person(fetch(source), source, expected)
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    from io import BytesIO
+    from pypdf import PdfReader
+    from pypdf.errors import PdfReadError
+    documents = {}; images = 0
+    for key, person in read_json(ROOT/'data/racing/overrides.json', {}).get('people', {}).items():
+        for image in person.get('images', []):
+            reference = image.get('pdf_image')
+            if not reference: continue
+            source = image['source']; failure_key = source+'#'+reference['name']
+            try:
+                name = person.get('ja') or key.removeprefix('person-')
+                if not any(norm(profile['name']) == norm(name) for profile in profiles.values()):
+                    raise ValueError('Portrait has no matching official person profile')
+                if source not in documents: documents[source] = PdfReader(BytesIO(fetch(source, binary=True)))
+                picture = documents[source].pages[reference['page']-1]['/Resources']['/XObject'][reference['name']].get_object()
+                payload = picture.get_data()
+                if picture.get('/Subtype') != '/Image' or not payload.startswith(b'\xff\xd8\xff'):
+                    raise ValueError('Published portrait is not the recorded JPEG image')
+                destination = ROOT/image['url'].lstrip('/')
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                if not destination.exists() or destination.read_bytes() != payload:
+                    temporary = destination.with_suffix('.jpg.tmp')
+                    temporary.write_bytes(payload); temporary.replace(destination)
+                failures.pop(failure_key, None); images += 1
+            except (OSError, ValueError, KeyError, IndexError, PdfReadError) as error: failures[failure_key] = str(error)[:150]
+    print('JRA hall people profiles', len(profiles), flush=True)
+    print('JRA published person portraits', images, flush=True)
+
+
 def collect_overseas_people(data):
     from racing_pipeline.museum import directory,person,name_key
     url='https://www.racingmuseum.org/hall-of-fame'
@@ -286,8 +330,11 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if hall_people_only:
+        collect_jra_hall_people(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if retired_horses_only:
         collect_retired_horses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -308,7 +355,9 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         collect_overseas_honors(data)
     if overseas_honors_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
-    if not (farms_only or terms_only):collect_overseas_people(data)
+    if not (farms_only or terms_only):
+        collect_overseas_people(data)
+        collect_jra_hall_people(data)
     if not farms_only:
         from racing_pipeline.race_terms import read_terms
         url='https://www.jra.go.jp/datafile/tokubetsu/'
@@ -470,5 +519,6 @@ if __name__=='__main__':
     parser.add_argument('--overseas-people-only',action='store_true')
     parser.add_argument('--stations-only',action='store_true')
     parser.add_argument('--retired-horses-only',action='store_true')
+    parser.add_argument('--hall-people-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only)
