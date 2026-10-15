@@ -134,8 +134,9 @@ def build():
         result=simplified(result)
         for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏'),('満','满'),('譲','让'),('雑','杂')]:
             result=result.replace(original,chinese)
-        for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户')]:
+        for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户'),('亜','亚'),('塩','盐'),('脇','胁')]:
             result=result.replace(original,chinese)
+        result=re.sub(r'([\u3400-\u9fff])々', r'\1\1', result)
         result=result.replace('万円','万日元').replace('戦','场').replace('竞马场','赛马场').replace('骑师','骑手').replace('日圆','日元')
         return result
 
@@ -433,7 +434,17 @@ def build():
         for index, row in enumerate(archive['entrants'], 1):
             old_card = horse_identity(row['horse']['url']) or row.get('source_horse_id') or old_id + '-entrant-' + str(index)
             former_cards[old_card] = (target_id, row['number'])
+            other = next(entrant for entrant in primary['entrants'] if entrant['number'] == row['number'])
+            for field in ['horse', 'jockey']:
+                source_name, source_value = row[field].get('name', ''), other[field].get('name', '')
+                translated = zh(source_name)
+                if source_value and re.search(r'[\u3400-\u9fff]', translated) and not re.search(r'[\u3040-\u30ff]', translated):
+                    if re.fullmatch(r'[_—-]+', source_value):
+                        other[field].update(name=source_name, reported_name=source_value, name_source=archive['source_url'])
+                    else:
+                        names.setdefault(norm(source_value), translated)
         del all_races[old_id]
+    zh.cache_clear()
     for race_id, raw in all_races.items():
         for row in raw['entrants']:normalize_result_status(row)
         owners = records_by_race.get(race_id,{})
@@ -967,7 +978,8 @@ def build():
                     if not current.get('paragraphs'):
                         current['paragraphs']=[{'title':'人物资料','text':item['zh']+'曾任'+zh(fields.get('所属',''))+('骑手。' if role=='jockey' else '调教师。') if entry['status']=='retired' else item['zh']+'是'+zh(fields.get('所属',''))+('所属骑手。' if role=='jockey' else '所属调教师。')}]
                 item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
-            item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):source for source in item.get('sources',[])}.values())
+            item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
+                                  {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())
             if isinstance(item.get('related_horses'),dict):
                 item['related_horses'] = list(item['related_horses'].values())
             for related in [*item.get('related_horses',[]),*(row for identity in item.get('identities',{}).values() for row in identity.get('related_horses',[]))]:
