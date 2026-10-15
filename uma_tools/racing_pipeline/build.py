@@ -799,7 +799,7 @@ def build():
         if len(current_birth) == len(known_birth) == 10 and current_birth != known_birth: continue
         for field, value in node.get('profile', {}).items():
             previous = known.setdefault('profile', {}).get(field, '')
-            if not previous or field == '生年月日' and len(previous) == 4 and len(value) == 10:
+            if not previous or field == '生年月日' and re.fullmatch(r'\d{4}年?', previous.strip()) and len(date_text(value)) == 10:
                 known['profile'][field] = value
         known['source_urls'] = list(dict.fromkeys([*known.get('source_urls', [known['source_url']]), *node.get('source_urls', [node['source_url']])]))
         entrant_aliases[hid] = target
