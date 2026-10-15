@@ -104,6 +104,9 @@ class ResultEditionTests(unittest.TestCase):
         payload = '<meta charset="utf-8"><h1>タマモダイオー</h1>'.encode('utf-8') + b'<footer>\xa0</footer>'
         self.assertIn('タマモダイオー', decode_html(payload))
         self.assertEqual(decode_html('<h1>競走馬</h1>'.encode('cp932')), '<h1>競走馬</h1>')
+        for declaration, codec in [('EUC-JP', 'euc_jp'), ('Shift_JIS', 'cp932')]:
+            html = '<meta http-equiv="Content-Type" content="text/html; charset='+declaration+'"><h1>ひいらぎ賞</h1>'
+            self.assertEqual(decode_html(html.encode(codec)), html)
 
     def test_breeder_portrait_rejects_the_wrong_dated_parent_pair(self):
         html = '''<main><h1>DURAMENTE<small>ドゥラメンテ</small></h1>

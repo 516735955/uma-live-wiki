@@ -13,8 +13,12 @@ from horses_pipeline.transport import http_get
 from knowledge_io import write_text
 
 def decode_html(payload):
-    if re.search(rb'<meta\b[^>]*charset\s*=\s*[\x22\x27]?utf-?8', payload[:16384], re.I):
-        return payload.decode('utf-8', 'replace')
+    declared = re.search(rb'<meta\b[^>]*charset\s*=\s*[\x22\x27]?([a-z0-9_-]+)', payload[:16384], re.I)
+    codecs = {'utf-8':'utf-8', 'utf8':'utf-8', 'euc-jp':'euc_jp', 'euc_jp':'euc_jp',
+              'shift_jis':'cp932', 'shift-jis':'cp932', 'windows-31j':'cp932'}
+    codec = codecs.get(declared[1].decode('ascii').lower()) if declared else None
+    if codec:
+        return payload.decode(codec, 'replace')
     try:
         return payload.decode('utf-8')
     except UnicodeDecodeError:
@@ -45,7 +49,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False):
         with urlopen(request,timeout=25) as response:
             payload=response.read()
         if binary:return cache_pdf(cached,payload,url)
-        html=payload.decode('utf-8')
+        html=decode_html(payload)
         if '<html' not in html.lower() or 'class="cover_error"' in html:
             raise ValueError('NAR public source unavailable: '+url)
         write_text(cached,html)
