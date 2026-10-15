@@ -10,7 +10,7 @@ from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
-from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name
+from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images
 from racing_pipeline.prizes import published_prizes
@@ -256,6 +256,27 @@ from racing_pipeline.sources import shared_pedigree_ids, maternal_pedigree_edges
 
 
 class NameCollectionTests(unittest.TestCase):
+    def test_translation_table_requires_full_date_and_both_parent_names(self):
+        headers = ['日文馬名', '英文馬名', '中文馬名', '原產地', '代表地區', '性別', '毛色', '父', '母', '外祖父(母父)', '出生年份']
+        values = ['ファストフレンド', 'Fast Friend', '忠心好友', '日本', '日本', '雌', '栗',
+                  'アイネスフウジン Ines Fujin', 'ザラストワード', 'Northern Taste', '1994.5.12']
+        html = '<table><tr>' + ''.join('<td>'+v+'</td>' for v in headers) + '</tr><tr>' + ''.join('<td>'+v+'</td>' for v in values) + '</tr></table>'
+        candidate = {'ja': values[0], 'birthday': '1994-05-12', 'sire': 'アイネスフウジン', 'dam': 'ザラストワード', 'profile_source': 'official-registration'}
+        aliases = {}
+        self.assertEqual(collect_table_names({'horse': candidate}, aliases, set(), html), 1)
+        self.assertEqual(aliases['horse']['zh'], '忠心好友')
+        self.assertEqual(aliases['horse']['identity_source'], 'official-registration')
+        self.assertEqual(collect_table_names({'horse': candidate}, {}, set(), html.replace('アイネスフウジン Ines Fujin', 'アイネスフウジン(JPN) Ines Fujin')), 1)
+        self.assertEqual(collect_table_names({'horse': {**candidate, 'ja': 'フアストフレンド'}}, {}, set(), html), 1)
+        conflicting = html.replace('</table>', '<tr>' + ''.join('<td>'+v+'</td>' for v in [*values[:2], '另一译名', *values[3:]]) + '</tr></table>')
+        self.assertEqual(collect_table_names({'horse': candidate}, {}, set(), conflicting), 0)
+        for changed in [{'birthday': '1994'}, {'birthday': '1994-05-13'}, {'sire': '別の父'}, {'dam': ''}]:
+            self.assertEqual(collect_table_names({'horse': {**candidate, **changed}}, {}, set(), html), 0)
+        self.assertEqual(collect_table_names({'horse': candidate}, {}, {candidate['ja'].casefold()}, html), 0)
+        aliases = {'horse': {'zh': '本站核定名'}}
+        self.assertEqual(collect_table_names({'horse': candidate}, aliases, set(), html), 0)
+        self.assertEqual(aliases['horse']['zh'], '本站核定名')
+
     def test_source_failure_preserves_matches_and_does_not_cache_failed_names(self):
         import json
         import tempfile
@@ -270,7 +291,7 @@ class NameCollectionTests(unittest.TestCase):
             def read(path, default):
                 return corpus if path.name=='source_records.json' else default
             accepted={'names':{collector.normalized('テスト0')},'birthday':'2000-01-02','zh':'测试马','source':'https://example.test/zh','identity_source':'https://example.test/ja'}
-            with patch.object(collector,'ROOT',root),patch.object(collector,'DESTINATION',destination),patch.object(collector,'CHECKS',checks),patch.object(collector,'read_json',side_effect=read),patch.object(collector,'read_window',return_value={}),patch.object(collector,'chinese_names',side_effect=[[accepted],RuntimeError('429')]):
+            with patch.object(collector,'ROOT',root),patch.object(collector,'DESTINATION',destination),patch.object(collector,'CHECKS',checks),patch.object(collector,'read_json',side_effect=read),patch.object(collector,'read_window',return_value={}),patch.object(collector,'collect_table_names',return_value=0),patch.object(collector,'chinese_names',side_effect=[[accepted],RuntimeError('429')]):
                 with self.assertRaisesRegex(RuntimeError,'lookup incomplete'):
                     collector.collect(41)
             self.assertIn('registered-0',json.loads(destination.read_text())['name_aliases'])

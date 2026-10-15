@@ -21,6 +21,8 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertEqual([parent['id'] for parent in profile['parents']], ['000a00044f', '1955106791'])
         self.assertEqual(profile['en'], 'Bingo Timur')
         self.assertEqual(horse_profile(html, url, 'Bingo Timur')['id'], profile['id'])
+        old_spelling = html.replace('ビンゴチムール', 'シヤダイギヤラント')
+        self.assertEqual(horse_profile(old_spelling, url, 'シヤダイギャラント')['id'], profile['id'])
         self.assertEqual(profile['profile']['生年月日'], '1982年')
         for changed in [html.replace('ProfileHeader', 'Recommendation'), html.replace('1955106791', '1982105010'), html.replace('/horse/1955106791/', '/owner/1955106791/')]:
             with self.assertRaises(ValueError): horse_profile(changed, url, 'ビンゴチムール')

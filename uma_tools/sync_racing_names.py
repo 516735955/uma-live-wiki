@@ -12,9 +12,13 @@ from urllib.parse import quote
 from horses_pipeline.wikipedia import api_get
 from knowledge_io import ROOT,read_json,read_window,write_text
 from sync_pedigree_sources import plain
+from bs4 import BeautifulSoup
+from racing_pipeline.transport import fetch
+from racing_pipeline.sources import pedigree_name
 
 DESTINATION=ROOT/'data/racing/historical_sources.json'
 CHECKS=ROOT/'data/auto_update/racing_name_checks.json'
+TRANSLATION_TABLE='https://www.wpstud.com/Translation/Horse/HorseList.html'
 
 def normalized(value):
     return re.sub(r'\s+|\((?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ)\)','',unicodedata.normalize('NFKC',value)).casefold()
@@ -66,6 +70,45 @@ def pending_names(candidates, aliases, checks, approved, today, refresh=False):
         grouped.setdefault(entry['ja'], []).append((key, entry))
     return grouped
 
+
+def table_names(html):
+    """Use published translations only alongside a full birthday and both parents."""
+    entries = {}
+    def forms(value):
+        value = re.sub(r'\((?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ)\)', '', value, flags=re.I)
+        return {pedigree_name(part) for part in re.split(r'(?<=[\u3040-\u30ff])\s+(?=[A-Za-z])', value)}
+    found = False
+    for table in BeautifulSoup(html, 'lxml').select('table'):
+        rows = table.select('tr')
+        headers = [cell.get_text(' ', strip=True) for cell in rows[0].find_all(['th', 'td'])] if rows else []
+        if headers[:3] != ['日文馬名', '英文馬名', '中文馬名'] or headers[7:11] != ['父', '母', '外祖父(母父)', '出生年份']:
+            continue
+        found = True
+        for row in rows[1:]:
+            cells = [cell.get_text(' ', strip=True) for cell in row.find_all('td', recursive=False)]
+            if len(cells) != len(headers): continue
+            day = birthday(cells[10]); chinese = cells[2]
+            if not day or not re.search(r'[\u3400-\u9fff]', chinese) or re.search(r'[\u3040-\u30ff]', chinese): continue
+            entry = {'zh': chinese, 'sire': forms(cells[7]), 'dam': forms(cells[8])}
+            entries.setdefault((pedigree_name(cells[0]), day), []).append(entry)
+    if not found: raise ValueError('Horse translation table columns changed')
+    return entries
+
+
+def collect_table_names(candidates, aliases, approved, html=None):
+    entries = table_names(fetch(TRANSLATION_TABLE) if html is None else html)
+    saved = 0
+    for key, candidate in candidates.items():
+        if key in aliases or normalized(candidate['ja']) in approved: continue
+        matches = [entry for entry in entries.get((pedigree_name(candidate['ja']), candidate['birthday']), [])
+                   if all(candidate.get(field) and pedigree_name(candidate[field]) in entry[field] for field in ['sire', 'dam'])]
+        names = {entry['zh'] for entry in matches}
+        if len(names) != 1: continue
+        aliases[key] = {**candidate, 'zh': next(iter(names)), 'source': TRANSLATION_TABLE,
+                        'identity_source': candidate['profile_source']}
+        saved += 1
+    return saved
+
 def chinese_names(titles):
     requested=list(dict.fromkeys([*titles,*(title+' (競走馬)' for title in titles if '(競走馬)' not in title)]))
     pages=[]
@@ -103,16 +146,17 @@ def chinese_names(titles):
             'identity_source':'https://ja.wikipedia.org/wiki/'+quote(page['title'].replace(' ','_'))})
     return entries
 
-def collect(limit=120, refresh=False):
+def collect(limit=120, refresh=False, table_only=False):
     data=read_json(DESTINATION,{})
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
     regional=read_json(ROOT/'data/racing/regional_sources.json',{})
     candidates={}
     race_names={row['registered_id']:row['horse']['name'] for race in corpus.get('jra_races',{}).values() for row in race['entrants']}
-    for hid,horse in corpus.get('jra_entrants',{}).items():
-        candidates['registered-'+hid]={'ja':race_names.get(hid) or horse.get('name',''),'birthday':birthday(horse.get('profile',{}).get('生年月日','')),'profile_source':horse['source_url']}
+    for hid,horse in {**corpus.get('netkeiba_entrants',{}), **corpus.get('jra_entrants',{})}.items():
+        profile=horse.get('profile',{})
+        candidates['registered-'+hid]={'ja':race_names.get(hid) or horse.get('name',''),'birthday':birthday(profile.get('生年月日','')),'sire':profile.get('父',''),'dam':profile.get('母',''),'profile_source':horse['source_url']}
     for hid,horse in regional.get('horses',{}).items():
-        candidates['nar-'+hid]={'ja':horse['name'],'birthday':birthday(horse['profile'].get('生年月日','')),'profile_source':horse['source_url']}
+        candidates['nar-'+hid]={'ja':horse['name'],'birthday':birthday(horse['profile'].get('生年月日','')),'sire':horse['profile'].get('父',''),'dam':horse['profile'].get('母',''),'profile_source':horse['source_url']}
     candidates={key:value for key,value in candidates.items() if value['birthday'] and re.search(r'[\u3040-\u30ff]',value['ja'])}
     aliases=data.setdefault('name_aliases',{})
     for entry in aliases.values():
@@ -120,13 +164,22 @@ def collect(limit=120, refresh=False):
     checks=read_json(CHECKS,{})
     approved=approved_names(read_window(ROOT/'data/horses_details.js'),
         read_json(ROOT/'data/pedigree_source.json',{}),read_json(ROOT/'data/racing/overrides.json',{}))
+    failures=[]
+    try:
+        print('Chinese translation table accepted',collect_table_names(candidates,aliases,approved),flush=True)
+    except Exception as error:
+        failures.append(str(error)[:140])
+        print('Chinese translation table unavailable',str(error)[:140],flush=True)
+    if table_only:
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+        if failures: raise RuntimeError('Chinese name lookup incomplete: '+failures[0])
+        return
     today=date.today()
     grouped=pending_names(candidates,aliases,checks,approved,today,refresh)
     frequency=Counter(row['horse']['name'] for source in [corpus.get('jra_races',{}),corpus.get('races',{}),regional.get('races',{})] for race in source.values() for row in race['entrants'])
     titles=sorted(grouped,key=lambda title:(-frequency[title],title))
     if limit:titles=titles[:limit]
     batches=[titles[index:index+40] for index in range(0,len(titles),40)]
-    failures=[]
     print('Chinese name candidates',len(titles),'batches',len(batches),flush=True)
     for index,batch in enumerate(batches,1):
         try:
@@ -158,11 +211,12 @@ if __name__=='__main__':
     parser.add_argument('--limit',type=int,default=120,help='Maximum names per incremental batch; 0 collects all pending names')
     parser.add_argument('--refresh',action='store_true',help='Recheck names without a matching Chinese article before the 30-day cache expires')
     parser.add_argument('--managed',action='store_true')
+    parser.add_argument('--table-only',action='store_true',help='Match the public translation table without requesting Wikipedia')
     args=parser.parse_args()
     if args.limit<0:parser.error('--limit must not be negative')
     if args.managed:
-        collect(args.limit,args.refresh)
+        collect(args.limit,args.refresh,args.table_only)
     else:
         with update_lock() as owned:
             if not owned:raise RuntimeError('A source updater is already running')
-            collect(args.limit,args.refresh)
+            collect(args.limit,args.refresh,args.table_only)

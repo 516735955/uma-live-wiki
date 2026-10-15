@@ -6,7 +6,7 @@ from datetime import date as calendar_date
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
-from racing_pipeline.sources import number, text
+from racing_pipeline.sources import number, text, pedigree_name
 from racing_pipeline.honors import race_name
 
 COURSES = {'01':('札幌','101'),'02':('函館','102'),'03':('福島','103'),
@@ -60,7 +60,7 @@ def horse_profile(html, url, expected_name):
     heading = header.find('h1') if header else None
     english = next((text(a) for a in header.select('a[href]')
                     if urlsplit(urljoin(url, a['href'])).hostname == 'en.netkeiba.com' and horse_key(urljoin(url, a['href'])) == registered), '') if header else ''
-    if not registered or not heading or not normalized(expected_name) or normalized(expected_name) not in {normalized(text(heading)), normalized(english)}:
+    if not registered or not heading or not pedigree_name(expected_name) or pedigree_name(expected_name) not in {pedigree_name(text(heading)), pedigree_name(english)}:
         raise ValueError('netkeiba profile identity does not match the observed horse')
     profile = {}; parents = []
     for row in soup.select('table tr'):
@@ -98,7 +98,7 @@ def parent_registration_links(profiles, registered_to_node, nodes, edges):
             parents = edges.get(child, [])
             incoming = raw.get('parents', [])
             if len(parents) != 2 or not all(parents) or len(incoming) != 2: continue
-            if not all(normalized(parent['name']) in {normalized(nodes.get(hid, {}).get(field)) for field in ['ja', 'en']}
+            if not all(pedigree_name(parent['name']) in {pedigree_name(nodes.get(hid, {}).get(field)) for field in ['ja', 'en']}
                        and links.get(parent['id'], hid) == hid for parent, hid in zip(incoming, parents)):
                 continue
             for parent, hid in zip(incoming, parents): proposed.setdefault(parent['id'], set()).add(hid)
