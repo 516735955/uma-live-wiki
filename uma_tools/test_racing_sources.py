@@ -8,8 +8,51 @@ from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
-from sync_racing_names import birthday as name_source_birthday
+from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name
+from datetime import date
 from racing_pipeline.sources import shared_pedigree_ids, maternal_pedigree_edges, profile_identity
+
+
+class NameCollectionTests(unittest.TestCase):
+    def test_source_failure_preserves_matches_and_does_not_cache_failed_names(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import sync_racing_names as collector
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);destination=root/'data/racing/historical_sources.json';checks=root/'data/auto_update/checks.json'
+            destination.parent.mkdir(parents=True)
+            horses={str(i):{'name':'テスト'+str(i),'profile':{'生年月日':'2000年1月2日'},'source_url':'https://example.test/'+str(i)} for i in range(41)}
+            corpus={'jra_entrants':horses}
+            def read(path, default):
+                return corpus if path.name=='source_records.json' else default
+            accepted={'names':{collector.normalized('テスト0')},'birthday':'2000-01-02','zh':'测试马','source':'https://example.test/zh','identity_source':'https://example.test/ja'}
+            with patch.object(collector,'ROOT',root),patch.object(collector,'DESTINATION',destination),patch.object(collector,'CHECKS',checks),patch.object(collector,'read_json',side_effect=read),patch.object(collector,'read_window',return_value={}),patch.object(collector,'chinese_names',side_effect=[[accepted],RuntimeError('429')]):
+                with self.assertRaisesRegex(RuntimeError,'lookup incomplete'):
+                    collector.collect(41)
+            self.assertIn('registered-0',json.loads(destination.read_text())['name_aliases'])
+            self.assertEqual(len(json.loads(checks.read_text())),39)
+
+    def test_approved_names_and_verified_aliases_do_not_use_collection_slots(self):
+        candidates={key:{'ja':name,'birthday':'2000-01-02'} for key,name in [('a','既定名'),('b','照合済'),('c','新馬')]}
+        approved=approved_names({}, {'nodes':[{'ja':'既定名','zh':'既定中文名'}]}, {})
+        aliases={'b':{**candidates['b'],'zh':'已核对名'}}
+        self.assertEqual(list(pending_names(candidates,aliases,{},approved,date(2026,10,15))),['新馬'])
+
+    def test_unmatched_cache_expires_and_identity_changes_are_rechecked(self):
+        candidates={'a':{'ja':'未訳馬','birthday':'2000-01-02'}}
+        checks={'a':{**candidates['a'],'checked_at':'2026-10-01'}}
+        self.assertEqual(pending_names(candidates,{},checks,set(),date(2026,10,15)),{})
+        self.assertTrue(pending_names(candidates,{},checks,set(),date(2026,11,1)))
+        self.assertTrue(pending_names(candidates,{},checks,set(),date(2026,10,15),True))
+        candidates['a']['birthday']='2001-01-02'
+        self.assertTrue(pending_names(candidates,{},checks,set(),date(2026,10,15)))
+
+    def test_birth_year_disambiguation_is_not_part_of_the_display_name(self):
+        self.assertEqual(display_name('飛箭 (2000年)'), '飛箭')
+        self.assertEqual(display_name('高級玩意 (馬)'), '高級玩意')
+        self.assertEqual(display_name('一匹馬'), '一匹馬')
 
 
 class PedigreeIdentityTests(unittest.TestCase):

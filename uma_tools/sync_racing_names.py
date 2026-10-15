@@ -10,10 +10,11 @@ import unicodedata
 from urllib.parse import quote
 
 from horses_pipeline.wikipedia import api_get
-from knowledge_io import ROOT,read_json,write_text
+from knowledge_io import ROOT,read_json,read_window,write_text
 from sync_pedigree_sources import plain
 
 DESTINATION=ROOT/'data/racing/historical_sources.json'
+CHECKS=ROOT/'data/auto_update/racing_name_checks.json'
 
 def normalized(value):
     return re.sub(r'\s+|\((?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ)\)','',unicodedata.normalize('NFKC',value)).casefold()
@@ -29,6 +30,41 @@ def birthday(value):
         found=match.groups() if match else None
     try:return date(*map(int,found)).isoformat() if found else ''
     except ValueError:return ''
+
+def display_name(title):
+    return re.sub(r'\s*[（(](?:[^()（）]*(?:馬|马|馬匹|马匹)|\d{4}年(?:出生)?)[）)]$','',title)
+
+
+def approved_names(originals, pedigree, overrides):
+    approved = set()
+    for row in [*originals.values(), *pedigree.get('nodes', [])]:
+        chinese = row.get('real_name_zh') or row.get('zh', '')
+        if re.search(r'[\u3400-\u9fff]', chinese) and not re.search(r'[\u3040-\u30ff]', chinese):
+            approved.update(normalized(row[field]) for field in ['ja', 'real_name'] if row.get(field))
+    for name, chinese in overrides.get('names', {}).items():
+        if re.search(r'[\u3400-\u9fff]', chinese) and not re.search(r'[\u3040-\u30ff]', chinese):
+            approved.add(normalized(name))
+    return approved
+
+
+def pending_names(candidates, aliases, checks, approved, today, refresh=False):
+    grouped = {}
+    for key, entry in candidates.items():
+        known = aliases.get(key, {})
+        if known.get('ja') == entry['ja'] and known.get('birthday') == entry['birthday']:
+            continue
+        if normalized(entry['ja']) in approved:
+            continue
+        checked = checks.get(key, {})
+        if not refresh and checked.get('ja') == entry['ja'] and checked.get('birthday') == entry['birthday']:
+            try:
+                elapsed = (today - date.fromisoformat(checked.get('checked_at', ''))).days
+                if 0 <= elapsed < 30:
+                    continue
+            except ValueError:
+                pass
+        grouped.setdefault(entry['ja'], []).append((key, entry))
+    return grouped
 
 def chinese_names(titles):
     requested=list(dict.fromkeys([*titles,*(title+' (競走馬)' for title in titles if '(競走馬)' not in title)]))
@@ -62,12 +98,12 @@ def chinese_names(titles):
         name=re.search(r'(?m)^\s*\|\s*(?:名|name)\s*=\s*([^\n]+)',box)
         names={normalized(re.sub(r'\s*\(競走馬\)$','',page['title']))}
         if name:names.add(normalized(plain(name[1])))
-        entries.append({'names':names,'birthday':day,'zh':re.sub(r'\s*[（(][^()（）]*(?:馬|马|馬匹|马匹)[）)]$','',title),
+        entries.append({'names':names,'birthday':day,'zh':display_name(title),
             'source':'https://zh.wikipedia.org/wiki/'+quote(title.replace(' ','_')),
             'identity_source':'https://ja.wikipedia.org/wiki/'+quote(page['title'].replace(' ','_'))})
     return entries
 
-def collect(limit=0):
+def collect(limit=120, refresh=False):
     data=read_json(DESTINATION,{})
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
     regional=read_json(ROOT/'data/racing/regional_sources.json',{})
@@ -79,15 +115,18 @@ def collect(limit=0):
         candidates['nar-'+hid]={'ja':horse['name'],'birthday':birthday(horse['profile'].get('生年月日','')),'profile_source':horse['source_url']}
     candidates={key:value for key,value in candidates.items() if value['birthday'] and re.search(r'[\u3040-\u30ff]',value['ja'])}
     aliases=data.setdefault('name_aliases',{})
-    grouped={}
-    for key,entry in candidates.items():
-        known=aliases.get(key,{})
-        if known.get('ja')==entry['ja'] and known.get('birthday')==entry['birthday']:continue
-        grouped.setdefault(entry['ja'],[]).append((key,entry))
+    for entry in aliases.values():
+        entry['zh'] = display_name(entry['zh'])
+    checks=read_json(CHECKS,{})
+    approved=approved_names(read_window(ROOT/'data/horses_details.js'),
+        read_json(ROOT/'data/pedigree_source.json',{}),read_json(ROOT/'data/racing/overrides.json',{}))
+    today=date.today()
+    grouped=pending_names(candidates,aliases,checks,approved,today,refresh)
     frequency=Counter(row['horse']['name'] for source in [corpus.get('jra_races',{}),corpus.get('races',{}),regional.get('races',{})] for race in source.values() for row in race['entrants'])
     titles=sorted(grouped,key=lambda title:(-frequency[title],title))
     if limit:titles=titles[:limit]
     batches=[titles[index:index+40] for index in range(0,len(titles),40)]
+    failures=[]
     print('Chinese name candidates',len(titles),'batches',len(batches),flush=True)
     for index,batch in enumerate(batches,1):
         try:
@@ -98,14 +137,32 @@ def collect(limit=0):
                     if len(matches)==1:
                         entry=matches[0]
                         aliases[key]={**candidate,**{field:entry[field] for field in ['zh','source','identity_source']}}
+                        checks.pop(key,None)
+                    else:
+                        checks[key]={**candidate,'checked_at':today.isoformat()}
         except Exception as error:
+            failures.append(str(error)[:140])
             print('Chinese name source',str(error)[:140],flush=True)
             if '429' in str(error):break
         if index%10==0 or index==len(batches):
             write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+            write_text(CHECKS,json.dumps(checks,ensure_ascii=False,separators=(',',':'))+'\n')
             print('Chinese names',index,'/',len(batches),'accepted source matches',len(aliases),flush=True)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+    write_text(CHECKS,json.dumps(checks,ensure_ascii=False,separators=(',',':'))+'\n')
+    if failures:raise RuntimeError('Chinese name lookup incomplete: '+failures[0])
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--limit',type=int,default=0)
-    collect(parser.parse_args().limit)
+    from sync_knowledge import update_lock
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--limit',type=int,default=120,help='Maximum names per incremental batch; 0 collects all pending names')
+    parser.add_argument('--refresh',action='store_true',help='Recheck names without a matching Chinese article before the 30-day cache expires')
+    parser.add_argument('--managed',action='store_true')
+    args=parser.parse_args()
+    if args.limit<0:parser.error('--limit must not be negative')
+    if args.managed:
+        collect(args.limit,args.refresh)
+    else:
+        with update_lock() as owned:
+            if not owned:raise RuntimeError('A source updater is already running')
+            collect(args.limit,args.refresh)
