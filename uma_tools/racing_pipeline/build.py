@@ -376,6 +376,7 @@ def build():
         if code=='210' and raw['date']<'1996-03-18':code='210-old';course_name='盛岡（旧址）'
         course_id = 'course-' + code
         country='日本' if code in ['224-old','210-old'] or code.isdigit() and 101<=int(code)<=299 or 'jra.go.jp' in raw['source_url'] or 'keiba.go.jp' in raw['source_url'] else region_country
+        country=country or overrides.get('courses',{}).get(course_id,{}).get('country','')
         course = catalog['courses'].setdefault(course_id,{'id':course_id,'kind':'courses','zh':zh(course_name)+'赛马场','country':country,
             'ja':course_name,'facts':[['名称',zh(course_name)+'赛马场']], 'paragraphs':[],
             'sources':[{'label':source_publisher(raw['source_url'])+' 场地与比赛资料','url':raw['source_url']}], 'images':[], 'records':[], 'related_horses':{}})
