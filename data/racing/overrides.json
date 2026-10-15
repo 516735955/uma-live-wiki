@@ -4471,6 +4471,8 @@
         ],
         "horse_history": [
           {"prototype_id": "admirevega", "period": "2001—2004年", "relation": "历代种牡马"},
+          {"prototype_id": "casinodrive", "period": "2012年开始繁育", "relation": "历代种牡马"},
+          {"prototype_id": "victoirepisa", "period": "2012年开始繁育，2018年转场", "relation": "历代种牡马"},
           {"prototype_id": "sakurabakushino", "period": "退役后至2011年", "relation": "历代种牡马"},
           {"prototype_id": "grasswonder", "period": "2001年开始供用，后于2007年转场", "relation": "历代种牡马"},
           {
@@ -4508,6 +4510,8 @@
           "label": "官方沿革",
           "url": "https://shadai-ss.com/aboutus/"
           },
+          {"label": "JBBA · 2012年新种牡马", "url": "https://uma-furusato.com/news/62526.html"},
+          {"label": "JBBA · 比萨胜驹转场记录", "url": "https://uma-furusato.com/news/104715.html"},
           {
             "label": "历代种牡马档案",
             "url": "https://shadai-ss.com/legendary/"
@@ -4743,6 +4747,8 @@
         ],
         "horse_history": [
           {"prototype_id": "bubblegumfellow", "period": "2004—2010年", "relation": "历代种牡马"},
+          {"prototype_id": "tosenjordan", "period": "2014年12月迁入，2015年开始繁育", "relation": "历代种牡马"},
+          {"prototype_id": "victoirepisa", "period": "2018—2020年", "relation": "历代种牡马"},
           {"prototype_id": "grasswonder", "period": "2007—2016年", "relation": "历代种牡马"},
           {
             "prototype_id": "nakayamafesta",
@@ -4758,7 +4764,9 @@
         {
           "label": "运营方官网",
           "url": "https://www.breeders.co.jp/"
-          }
+          },
+          {"label": "JBBA · 2015年新种牡马", "url": "https://uma-furusato.com/news/80303.html"},
+          {"label": "JBBA · 比萨胜驹转场记录", "url": "https://uma-furusato.com/news/104715.html"}
         ],
         "visits": []
       },
@@ -10570,6 +10578,10 @@
       ]
     },
     "casinodrive": {
+      "sources": [
+        {"label": "JBBA · 2012年社台新种牡马", "url": "https://uma-furusato.com/news/62526.html"},
+        {"label": "JAIRS · 2019年种牡马异动名录", "url": "https://www.jairs.jp/contents/tokei/tokei_pdf/19-13.pdf"}
+      ],
       "paragraphs": [
         {
           "title": "简介",
@@ -10578,7 +10590,8 @@
         {
           "title": "竞赛生涯",
           "text": "2008 年在京都出道获胜，随后赴美国赢得彼得潘锦标，秋季再赢圣安妮塔的条件赛，取得出道三连胜。其后参加育马者杯经典大赛及日本杯泥地。2009 年赢得变石锦标，二月锦标获第二名，并远征迪拜世界杯。2011 年复出参赛，最后出赛为同年羽翼赏。"
-        }
+        },
+        {"title": "退役与繁育", "text": "2012年在社台种马站开始种牡马生涯，并在当年2月举行的新种牡马展示会上亮相。2019年8月5日去世，享年14岁。"}
       ]
     },
     "smartfalcon": {
@@ -10614,6 +10627,10 @@
       ]
     },
     "tosenjordan": {
+      "sources": [
+        {"label": "JBBA · 2015年育马者种马站展示会", "url": "https://uma-furusato.com/news/80303.html"},
+        {"label": "JAIRS · 2023年种牡马名录", "url": "https://www.jairs.jp/contents/tokei/tokei_pdf/23-12.pdf"}
+      ],
       "paragraphs": [
         {
           "title": "简介",
@@ -10622,7 +10639,8 @@
         {
           "title": "竞赛生涯",
           "text": "2008 年出道，取得首胜后再赢叶牡丹赏及中山希望锦标。2010 年赢得阿根廷共和国杯，2011 年先后赢得美国骑手俱乐部杯、札幌纪念和秋季天皇赏，并在日本杯获得第二名。2012 年春季天皇赏获第二名，2013 年日本杯获第三名，最后出赛为 2014 年日本杯。"
-        }
+        },
+        {"title": "退役与繁育", "text": "2014年12月迁入育马者种马站，2015年开始种牡马工作，与父亲森林宝穴在同一设施从事繁育。后来转至厚真町的艾斯蒂牧场，列入2023年种牡马名录。"}
       ]
     },
     "nakayamafesta": {
@@ -10767,6 +10785,10 @@
       ]
     },
     "victoirepisa": {
+      "sources": [
+        {"label": "JBBA · 比萨胜驹转往土耳其", "url": "https://uma-furusato.com/news/104715.html"},
+        {"label": "JBBA · 比萨胜驹档案", "url": "https://uma-furusato.com/search_horse/0001046333.html"}
+      ],
       "paragraphs": [
         {
           "title": "简介",
@@ -10775,7 +10797,8 @@
         {
           "title": "竞赛生涯",
           "text": "2009 年出道获第二名，此后从未胜利赛起连续获胜，至 2010 年皋月赏完成五连胜。三岁秋季赴法国参赛，回国后赢得年末有马纪念。2011 年连赢中山纪念与迪拜世界杯，成为首匹赢得迪拜世界杯的日本训练马，最后出赛为同年有马纪念。"
-        }
+        },
+        {"title": "退役与繁育", "text": "2012年在社台种马站开始种牡马生涯，2018年转至育马者种马站。2020年12月离开育马者种马站，经过出口检疫后于2021年转往土耳其，继续从事繁育。"}
       ]
     },
     "winvariation": {
@@ -10968,7 +10991,8 @@
         {
           "title": "竞赛生涯",
           "text": "2012 年在法国赢得首场比赛，2013 年连赢蓝鹦鹉赏、法国橡树大赛、红宝锦标及凯旋门赏，出道五战全胜。2014 年再次赢得凯旋门赏，2015 年连赢科丽达锦标、圣云大赛及红宝锦标。最后出赛为同年凯旋门赏，获第四名，生涯十三战九胜。"
-        }
+        },
+        {"title": "退役与繁育", "text": "退役后成为繁殖牝马，首匹子代库斯（Qous）由沙卡布赛马旗下培育。库斯于2020年7月17日在尚蒂伊取得首胜，这是它的第二次出赛。"}
       ],
       "facts": [
         [
@@ -11172,6 +11196,10 @@
       ]
     },
     "vivlos": {
+      "sources": [
+        {"label": "JRA · 首匹子代档案", "url": "https://jra.jp/JRADB/accessU.html?CNAME=pw01dud102020103259%2F2F"},
+        {"label": "netkeiba · 首匹子代入厩报道", "url": "https://news.netkeiba.com/?no=213351&pid=news_view"}
+      ],
       "paragraphs": [
         {
           "title": "简介",
@@ -11180,7 +11208,8 @@
         {
           "title": "竞赛生涯",
           "text": "2015 年出道并取得首胜，2016 年夏季赢得条件赛，紫苑锦标获第二名，随后赢得秋华赏。2017 年远征迪拜赢得草地大赛，2018、2019 年在同一赛事获得第二名，2018 年另在香港一哩锦标获得第二名。最后出赛为 2019 年迪拜草地大赛，生涯共取得四胜。"
-        }
+        },
+        {"title": "退役与繁育", "text": "退役后在北方牧场成为繁殖牝马，首匹子代是2020年4月25日出生的牡马，父亲为龙王。"}
       ]
     },
     "kiseki": {
