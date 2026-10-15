@@ -13,6 +13,38 @@ from sync_racing_names import birthday as name_source_birthday, pending_names, a
 from datetime import date
 from sync_racing_profiles import nar_person_urls
 from racing_pipeline.prizes import published_prizes
+from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
+from sync_racing_galopp import name_forms
+
+
+class GermanArchiveTests(unittest.TestCase):
+    day = '1987-09-06'
+    url = 'https://www.deutscher-galopp.de/gr/renntage/rennen.php?id=1116719&d=19870906&s=R'
+    html = '''<h3><div class="header-left-container"><span class="racetitle">Grosser Preis von Baden ...</span><span class="startzeit">06.09.1987</span></div>
+    <div>Gruppe I 2.400 m</div></h3><table id="ergebnis"><thead><tr>''' + ''.join('<th>'+x+'</th>' for x in
+        ['Pl.', 'Name', 'Nr.', 'Box', 'Abstand', 'Gewinn', 'Besitzer', 'Trainer', 'Reiter', 'Gew.', 'Quote']) + '''</tr></thead><tbody><tr>
+        <td>1.</td><td><a href="/gr/pferd/1302044/"><span title="Abstammung: v.Vitiges (FR) - Castle Moon (GB)&lt;br&gt;Geschlecht: Hengst&lt;br&gt;Alter: 4 Jahre">Moon Madness (GB)</span></a></td>
+        <td></td><td></td><td></td><td>80.000 DM</td><td>owner</td><td></td><td>J.A.Reid</td><td>60,0 kg</td><td></td></tr></tbody></table>'''
+
+    def test_native_currency_and_blank_trainer_preserve_column_positions(self):
+        expected = {'date': self.day, 'field': 1, 'distance': 2400, 'name': 'バーデン大賞', 'track': 'バーデンバーデン', 'surface': '芝'}
+        race = galopp_result(self.html, self.url, expected)
+        row = race['entrants'][0]
+        self.assertEqual((row['trainer'], row['jockey']['name'], row['weight']), ('', 'J.A.Reid', 60))
+        self.assertEqual((row['earnings'], row['earnings_currency'], row['earnings_unit']), (80000, 'DEM', 1))
+        self.assertEqual((row['horse']['born'], row['sire']['name'], row['dam']['name']), (1983, 'Vitiges', 'Castle Moon'))
+        self.assertIsNone(row['number'])
+        self.assertTrue(name_forms('ヴィティージ Vitiges').intersection(name_forms(row['sire']['name'])))
+        with self.assertRaisesRegex(ValueError, 'stated field'):
+            galopp_result(self.html, self.url, {**expected, 'field': 2})
+        converted = galopp_result(self.html.replace('80.000 DM', '40.903 €'), self.url, expected)['entrants'][0]
+        self.assertIsNone(converted['earnings'])
+
+    def test_calendar_only_uses_completed_results_on_the_requested_day(self):
+        link = '<a class="rennenOuter" href="/gr/renntage/rennen.php?id=1116719&amp;d=19870906&amp;s=R"><span class="number">5</span>2.400 m 6 Starter</a>'
+        self.assertEqual(galopp_calendar(link, self.day)[0], {'url': self.url, 'number': 5, 'distance': 2400, 'field': 6})
+        self.assertEqual(galopp_calendar(link.replace('s=R', 's=S'), self.day), [])
+        self.assertEqual(galopp_calendar(link, '1987-09-07'), [])
 
 
 class PublishedPrizeTests(unittest.TestCase):

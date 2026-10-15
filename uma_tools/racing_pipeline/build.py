@@ -29,7 +29,7 @@ def source_publisher(url):
     host = (urlsplit(url).hostname or '').lower()
     if host=='web.archive.org' and re.search(r'/https?://www\.france-galop\.com/',urlsplit(url).path):return 'France Galop'
     publishers = [('jra.go.jp', 'JRA'), ('jra.jp', 'JRA'), ('keiba.go.jp', 'NAR'),
-                  ('france-galop.com', 'France Galop'),
+                  ('france-galop.com', 'France Galop'), ('deutscher-galopp.de', 'Deutscher Galopp'),
                   ('netkeiba.com', 'netkeiba'), ('jbis.or.jp', 'JBIS'), ('jbis.jp', 'JBIS'),
                   ('ahonoora.com', '优骏足迹'), ('canalturf.com', 'Canalturf'),
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
@@ -47,6 +47,10 @@ def build():
     overrides = read_json(DATA / 'racing/overrides.json', {})
     curated_results={key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}
     historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**curated_results}
+    for key, custom in overrides.get('races', {}).items():
+        updates = custom.get('entrant_updates', {})
+        for row in historical_races.get(key, {}).get('entrants', []):
+            row.update(updates.get(row.get('source_horse_id'), {}))
     for raw in curated_results.values():
         for row in raw['entrants']:
             for field,default in {'number':None,'margin':'','time':'','earnings':None,'sex_age':'','jockey':{},'horse':{},'sire':{},'dam':{}}.items():
@@ -91,7 +95,7 @@ def build():
         fixed = {'牡':'牡马','牝':'牝马','セン':'阉马','芝':'草地','ダ':'泥地','ダート':'泥地','障':'障碍',
                  'TURF':'草地','DIRT':'泥地','JUMP':'障碍','FIRM':'良','GOOD':'稍重','SOFT':'重','HEAVY':'不良',
                  'FINE':'晴','CLOUDY':'阴','RAIN':'雨','クビ':'颈差','アタマ':'头差','ハナ':'鼻差','NK':'颈差','HD':'头差','NS':'鼻差',
-                 '栗 東':'栗东','美 浦':'美浦','RITTO':'栗东','MIHO':'美浦','JPN':'日本','USA':'美国','GB':'英国','IRE':'爱尔兰','FR':'法国','CAN':'加拿大',
+                 '栗 東':'栗东','美 浦':'美浦','RITTO':'栗东','MIHO':'美浦','JPN':'日本','USA':'美国','GB':'英国','IRE':'爱尔兰','FR':'法国','CAN':'加拿大','GER':'德国',
                  'JRA年度代表馬':'JRA 年度代表马','年度代表馬':'年度代表马','最優秀3歳牝馬':'最优秀三岁牝马','最優秀4歳牝馬':'最优秀四岁牝马'}
         if value in fixed: return fixed[value]
         accepted=names.get(norm(value))

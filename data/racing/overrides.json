@@ -1,5 +1,19 @@
 {
   "names": {
+    "Allez Milord": "阿莱米洛德", "Baby Turk": "土耳其宝宝", "Orfano": "奥尔法诺", "Tiberius": "提比略",
+    "Cassis": "卡西斯", "Daun": "达翁", "Night Line": "夜线", "Acatenango": "阿卡坦南戈",
+    "Winwood": "温伍德", "Noretta": "诺蕾塔", "Try Star": "试星", "Castle Moon": "月亮城堡",
+    "Vieille Villa": "老别墅", "Ordinale": "奥尔迪纳莱", "Tannenknospe": "冷杉新芽", "Czenia": "切尼娅",
+    "Authi": "奥蒂", "Dirndl": "迪恩德尔", "Night blue": "夜蓝", "Aggravate": "激怒",
+    "Waldina": "瓦尔迪娜", "La Mirande": "拉米朗德", "Cortez": "科尔特斯", "Ninivetta": "妮尼韦塔", "Trespass": "闯入",
+    "Nuas": "努阿斯", "Feuerbach": "费尔巴哈", "Animo": "昂尼莫", "Black Major": "黑色少校",
+    "Arc": "弧光", "Boon Point": "恩惠角", "Kaiyran": "凯伊兰", "Kyros": "基罗斯",
+    "Step Dancer": "踢踏舞者", "Burattino": "布拉蒂诺", "Fellini": "费里尼", "Laquitos": "拉基托斯",
+    "Aspros": "阿斯普罗斯", "Nutria": "努特里娅", "No No Jim": "不不吉姆", "Föhre": "松树",
+    "Aviatik": "航空", "Experte": "专家", "Bellavista": "美景", "Alpinia": "阿尔皮尼娅",
+    "Dalsaan": "达尔桑", "Carota": "卡罗塔", "Presto": "急板", "Kurie": "库里娅",
+    "Esclavo": "埃斯克拉沃", "Sopranistin": "女高音", "Acacio d'Aguilar": "阿卡西奥达吉拉尔",
+    "Blaufichte": "蓝云杉", "Freudenau": "弗洛伊德瑙", "Liranga": "利朗加", "BELGA": "贝尔加",
     "DARALINSHA": "达拉琳莎", "MI LONGA": "米隆加", "LE GLORIEUX": "光荣", "ルグロリュー": "光荣",
     "OSSIMO": "奥西莫", "MONTECH": "蒙泰克", "GUARD'S GALA": "卫士盛会", "STRAIGHT ANGLE": "平角",
     "AYAM ZAMAN": "阿亚姆扎曼", "RIVERHEAD": "河源", "MISPU": "米斯普", "FOU D'ORGUEIL": "狂傲",
@@ -1527,6 +1541,17 @@
     "速": "快"
   },
   "person_names": {
+    "Pat Eddery": "艾迪利", "St.Cauthen": "史蒂夫·考森", "Georg Bocskai": "格奥尔格·博茨凯",
+    "John Dunlop": "约翰·邓洛普", "John Reid": "约翰·里德",
+    "P.Alafi": "P.阿拉菲", "Lutz Mäder": "卢茨·梅德尔", "D.K.Richardson": "D.K.理查森", "P.Robinson": "P.罗宾逊",
+    "J.Vas": "J.瓦什", "Z.Aperianov": "Z.阿佩里亚诺夫", "S.v.Mitzlaff": "S.v.米茨拉夫",
+    "A.de Royer-Dupre": "阿兰·德鲁瓦耶杜普雷", "A.Lequeux": "阿兰·勒克", "Rob.Collet": "罗贝尔·科莱",
+    "Th.Grieper": "Th.格里珀", "T.Kelleher": "T.凯莱赫", "H.Bollow": "H.博洛", "P.Remmert": "P.雷默特",
+    "H.Jentzsch": "H.延奇", "A.Tylicki": "A.蒂利茨基", "H.Hesse": "H.黑塞", "St.Eccles": "St.埃克尔斯",
+    "Peter Lautner": "彼得·劳特纳", "B.Thomson": "B.汤姆森", "J.L.Dunlop": "J.L.邓禄普", "J.A.Reid": "J.A.里德",
+    "L.Larsen": "L.拉森", "O.Larsen": "O.拉森", "A.Pohlkötter": "A.波尔科特", "J.Matthias": "J.马蒂亚斯",
+    "H.Ziese": "H.齐泽", "M.Roberts": "M.罗伯茨", "Harro Remmert": "哈罗·雷默特", "Manfred Hofer": "曼弗雷德·霍费尔",
+    "Kevin Woodburn": "凯文·伍德伯恩", "W.Kalanke": "W.卡兰克", "K.Ortlieb": "K.奥特利布",
     "A.DE ROYER DUPRE": "阿兰·德鲁瓦耶迪普雷", "JC. CUNNINGTON": "J.C.卡宁顿", "J. FELLOWS": "J.费罗斯",
     "ROB. COLLET": "罗贝尔·科莱", "F. BOUTIN": "F.布坦", "V. GRECO": "V.格雷科", "F. DOUMEN": "F.杜门",
     "D. SMAGA": "D.斯马加", "GE. MIKHALIDES": "G.E.米哈利迪斯", "MME C. HEAD": "C.海德", "A. FABRE": "费伯华",
@@ -2224,6 +2249,28 @@
     }
   ],
   "people": {
+    "person-pateddery": {
+      "zh": "艾迪利", "en": "Pat Eddery", "description": "曾十一度成为英国冠军骑手，与勇舞者等名马建立长期合作。",
+      "roles": ["jockey", "trainer"],
+      "identities": {"trainer": {"description": "2003年结束骑手生涯，2005年转为调教师。", "facts": [["生日", "1952-03-18"], ["去世", "2015-11-10"], ["出身", "爱尔兰 · 柯拉赛马场附近"], ["开始执业", "2005年"], ["训练生涯胜场", "117场"]], "paragraphs": [{"title": "调教师生涯", "text": "艾迪利退役后于2005年转为调教师，其训练马在这段生涯中合计取得117场胜利。他于2015年11月10日去世。"}], "sources": [{"label": "英国平地赛马殿堂 官方人物档案", "url": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}]}},
+      "photo": "https://horseracinghof.com/wp-content/uploads/2021/10/Pat-Eddery-Profile-1160x1740.jpg",
+      "images": [{"url": "https://horseracinghof.com/wp-content/uploads/2021/10/Pat-Eddery-Profile-1160x1740.jpg", "label": "艾迪利 · 英国平地赛马殿堂人物照片", "source": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}, {"url": "https://horseracinghof.com/wp-content/uploads/2021/10/Dancing-Brave-5.10.1986-62-1-1160x900.jpg", "label": "艾迪利与勇舞者 · 1986年", "source": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}],
+      "facts": [["生日", "1952-03-18"], ["去世", "2015-11-10"], ["出身", "爱尔兰 · 柯拉赛马场附近"], ["骑手退役", "2003年"]],
+      "paragraphs": [{"title": "竞赛经历", "text": "艾迪利于1971年成为英国冠军见习骑手，1974年首次夺得英国冠军骑手称号，此后合计十一度登顶。1986年策骑勇舞者赢得凯旋门赏，同年还在日本杯取得胜利。2003年结束骑手生涯后，于2005年转为调教师。"}],
+      "sources": [{"label": "英国平地赛马殿堂 官方人物档案", "url": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}]
+    },
+    "person-johndunlop": {
+      "zh": "约翰·邓洛普", "en": "John Leeper Dunlop", "description": "长期在英国阿伦德尔执业、曾管理月光狂想的调教师。",
+      "facts": [["生日", "1939-07-10"], ["去世", "2018-07-07"], ["出身", "英国 · 格洛斯特郡泰特伯里"], ["主要训练地点", "阿伦德尔城堡马厩"]],
+      "paragraphs": [{"title": "阿伦德尔的训练生涯", "text": "约翰·邓洛普早年在阿伦德尔城堡马厩任助理，随后独立执业，在诺福克公爵家族的城堡地产内长期训练。他的管理马合计赢得十场英国经典赛事。月光狂想由他管理，在1986年赢得英国圣烈治锦标，次年远征日本杯。"}],
+      "sources": [{"label": "Racing Post 人物生平", "url": "https://www.racingpost.com/news/obituaries/a-quintessential-english-gentleman-and-one-of-the-greatest-trainers-of-his-era-awROq5e0RDBq/"}, {"label": "Ed Dunlop Racing 家族与马厩介绍", "url": "https://www.edunlop.com/trainer.html"}]
+    },
+    "person-johnreid": {
+      "zh": "约翰·里德", "en": "John Andrew Reid", "description": "出身北爱尔兰的骑手，曾策骑东来兵赢得凯旋门赏。",
+      "facts": [["生日", "1955-08-06"], ["出身", "北爱尔兰 · 唐郡"], ["骑手退役", "2001年"]],
+      "paragraphs": [{"title": "骑手生涯", "text": "约翰·里德在爱尔兰开始见习，随后赴英国发展。1988年策骑东来兵赢得凯旋门赏，1992年再取得英国德比胜利。他也曾策骑月光狂想，于1987年巴登大赛获得第二名。2001年退役后继续参与骑手指导工作。"}],
+      "sources": [{"label": "Jockeypedia 人物档案", "url": "https://sites.google.com/view/jockeys-r/john-reid"}, {"label": "人物生涯与资料来源", "url": "https://en.wikipedia.org/wiki/John_Reid_(jockey)"}]
+    },
     "person-小西喜蔵": {
       "images": [{"url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-6_3-1024x684.jpg", "label": "1941年日本德比：小西喜藏骑乘圣烈特", "source": "https://ryoso-b.jp/horse-history/volume2/"}],
       "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"}]
@@ -4047,6 +4094,26 @@
     }
   ],
   "courses": {
+    "course-ケルン": {
+      "en": "Cologne-Weidenpesch", "country": "德国", "region": "北莱茵-威斯特法伦州科隆", "surfaces": ["草地"], "official_url": "https://koeln-galopp.de/",
+      "description": "位于魏登佩施公园内的科隆赛场，举办欧洲赏及德国经典赛事。",
+      "facts": [["所在地", "德国 · 科隆魏登佩施"], ["运营协会成立", "1897年"], ["首场赛期", "1898年"], ["园区面积", "约55公顷"]],
+      "paragraphs": [
+        {"title": "魏登佩施公园的赛马传统", "text": "科隆赛马协会于1897年成立，次年开始举办比赛。赛场坐落在魏登佩施公园内，早期看台与建筑留存至今。赛期包括每年五月举行、承继旧亨克尔赛传统的德国二千坚尼，以及欧洲赏等重要赛事。"},
+        {"title": "比赛与训练", "text": "园区同时设有训练马厩，赛场与训练设施共同构成当地的赛马中心。月光狂想于1986年参加这里的2400米草地欧洲赏，在阿莱米洛德和土耳其宝宝之后获得第三名。"}
+      ],
+      "sources": [{"label": "科隆赛马协会 官方沿革", "url": "https://koeln-galopp.de/historie/"}, {"label": "赛场官网", "url": "https://koeln-galopp.de/rennbahn/"}, {"label": "官方训练设施介绍", "url": "https://koeln-galopp.de/rennbahn/rennstaelle/"}]
+    },
+    "course-フランクフルト": {
+      "en": "Frankfurt · Niederrad", "country": "德国", "region": "黑森州法兰克福", "status": "已停用", "surfaces": ["草地"],
+      "description": "法兰克福城市森林旁的历史赛场，旧址后来改建为足球训练中心与公共公园。",
+      "facts": [["所在地", "德国 · 法兰克福"], ["常用别名", "尼德拉德赛马场"], ["最后赛期", "2015年"]],
+      "paragraphs": [
+        {"title": "城市森林旁的赛场", "text": "法兰克福赛马场位于城市森林与尼德拉德交界附近，长期举办黑森杯等平地赛事。管家侍从于1987年在这里参加2000米草地黑森杯，获得第九名。"},
+        {"title": "旧址的后续使用", "text": "赛场在2015年结束比赛。法兰克福市随后推进旧址再开发：南部建设德国足球协会训练与办公设施，北部设置向公众开放的公园。2018年生效的城市规划将运动设施、绿地与城市森林相连接。"}
+      ],
+      "sources": [{"label": "法兰克福市规划局 旧赛场改建资料", "url": "https://www.stadtplanungsamt-frankfurt.de/sport_akademie_14467.html"}, {"label": "Turf-Times 赛场与最后赛期档案", "url": "https://www.turf-times.de/persoenlichkeiten/rennbahn-frankfurt"}]
+    },
     "course-メゾンラフィット": {
       "en": "Maisons-Laffitte", "country": "法国", "region": "法兰西岛大区", "surfaces": ["草地"], "status": "历史赛场",
       "description": "塞纳河畔的历史赛场，与迈松拉菲特训练中心分别运营。",
@@ -7643,6 +7710,10 @@
         {
           "title": "简介",
           "text": "八重无敌于 1985 年 4 月 11 日出生，赢得 1988 年皋月赏和 1990 年秋季天皇赏，1990 年获得最优秀父内国产马表彰。退役后成为种牡马，2014 年 3 月 28 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1988年2月在京都出道取胜，同年4月由西浦胜一策骑赢得皋月赏，樱花千代王在该场获得第三名。1990年春季先后取得安田纪念第二名、宝冢纪念第三名；秋季改由冈部幸雄策骑，在秋季天皇赏领先目白阿尔丹与青竹回忆夺冠，完成相隔两年的两场GI胜利。"
         }
       ]
     },
@@ -7652,6 +7723,10 @@
         {
           "title": "简介",
           "text": "艾尼斯风神于 1987 年 4 月 10 日出生，1989 年、1990 年分别获得当年最优秀三岁牡马与最优秀四岁牡马表彰，年龄名称采用旧制。1990 年赢得东京优骏，以领放表现获得“灵魂逃亡者”的称呼。退役后成为种牡马，2004 年 4 月 5 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1989年赢得朝日杯三岁锦标，进入翌年的经典赛季。1990年皋月赏获得第二名后，由中野荣治继续策骑参加东京优骏，在目白赖恩之前取得冠军。这场德比是其八场竞赛生涯的最后一次出赛。"
         }
       ]
     },
@@ -7670,6 +7745,10 @@
         {
           "title": "简介",
           "text": "第一红宝石于 1987 年 4 月 15 日出生，1991 年赢得安田纪念、短途马锦标、京王杯春季杯及京都牝马特别赛，同年获得最优秀五岁以上牝马及最优秀短途马表彰，年龄采用旧制。退役后成为繁殖牝马，2007 年 4 月 26 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1990年2月出道取胜，翌年成为短距离与一哩赛场的重要参赛马。1991年安田纪念领先大拓太阳神、青竹回忆夺冠，秋季一哩冠军赛则在大拓太阳神之后获得第二名。同年12月再由河内洋策骑赢得短途马锦标，在1600米和1200米分别取得GI胜利。"
         }
       ]
     },
@@ -7679,6 +7758,10 @@
         {
           "title": "简介",
           "text": "大拓太阳神于 1987 年 4 月 10 日出生，生涯取得十场胜利，其中七场为重赏。除一哩冠军赛连霸外，还赢得两届读卖一哩马杯、高松宫杯、每日王冠及水晶杯。退役后成为种牡马，2008 年 12 月 12 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "早年在阪神三岁锦标取得第二名，随后逐步转向一哩赛事。1991年安田纪念在第一红宝石之后获得第二名，同年秋季一哩冠军赛与第一红宝石、凯斯奇迹分获前三名。1992年由岸滋彦继续策骑，再次赢得一哩冠军赛，完成这项赛事的连霸。"
         }
       ]
     },
@@ -7688,6 +7771,10 @@
         {
           "title": "简介",
           "text": "目白善信活跃于中长距离比赛，1992 年赢得春秋两场大奖赛——宝冢纪念与有马纪念。它以领放战术闻名，也曾参加障碍比赛，后来重回平地赛场。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1989年出道，1992年迎来两场主要胜利。6月由山田泰诚策骑赢得宝冢纪念，12月又在有马纪念中领先昔日世界、优秀素质夺冠，包揽当年的两场大奖赛。1993年春季天皇赏获得第三名，与米浴、目白麦昆同列前三。"
         }
       ]
     },
@@ -7715,6 +7802,10 @@
         {
           "title": "简介",
           "text": "目白赖恩于 1987 年 4 月 11 日出生，1990 年经典三冠比赛均进入前三名，1991 年赢得宝冢纪念。1993 年开始从事种牡马工作，代表子代包括目白多伯与目白光明。2016 年 3 月 17 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1990年经典三冠分别取得皋月赏第三名、东京优骏第二名和菊花赏第三名，同年底又在小栗帽之后获得有马纪念第二名。1991年由横山典弘策骑参加宝冢纪念，领先目白麦昆夺冠，取得竞赛生涯的GI胜利。"
         }
       ]
     },
@@ -7769,6 +7860,10 @@
         {
           "title": "简介",
           "text": "也文摄辉于 1988 年 5 月 27 日出生，在 1200 米短途至 2000 米中距离赛场均有表现。1992 年、1993 年赢得安田纪念，1993 年赢得秋季天皇赏，同年获得最优秀五岁以上牡马、最优秀短距离马及最优秀父内国产马表彰。2017 年 5 月 16 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1991年出道，翌年由田中胜春策骑赢得安田纪念。1993年改由柴田善臣策骑，在安田纪念完成连霸，并于秋季天皇赏领先石亭龙王夺冠。其GI冠军横跨1600米与2000米，同时在1992、1993年的短途马锦标连续取得第二名。"
         }
       ]
     },
@@ -7778,6 +7873,10 @@
         {
           "title": "简介",
           "text": "樱花进王于 1989 年 4 月 14 日出生，小岛太骑乘其全部比赛。生涯二十一战十一胜，其中 1400 米及以下距离的比赛十二战十一胜，1994 年获得最优秀短距离马表彰。退役后成为种牡马，2011 年 4 月 30 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1992年出道取胜，1993年12月由小岛太策骑赢得短途马锦标，也文摄辉与西野花分获第二、三名。1994年一哩冠军赛在北方飞翔之后获得第二名，随后回到1200米，在同年的短途马锦标中领先微光飞驹再次夺冠。"
         }
       ]
     },
@@ -7787,6 +7886,10 @@
         {
           "title": "简介",
           "text": "西野花活跃于短途至一哩赛场，1991 年赢得阪神三岁牝马锦标，1992 年赢得樱花赏和短途马锦标。同年获得最优秀四岁牝马与最优秀短途马表彰，年龄采用当年的旧制。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1991年7月出道取胜，同年底赢得阪神三岁牝马锦标。1992年由河内洋策骑赢得樱花赏，秋季在伊丽莎白女王杯获得第三名，年底转战短途马锦标并领先也文摄辉夺冠。三场GI胜利涵盖牝马赛事与不分性别的短途赛事。"
         }
       ]
     },
@@ -7836,6 +7939,10 @@
         {
           "title": "简介",
           "text": "胜利奖券于 1990 年 3 月 21 日出生，1993 年赢得东京优骏，使柴田政人成为德比冠军骑手。同年还赢得弥生赏和京都新闻杯。退役后成为种牡马，2023 年 2 月 18 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1992年出道，翌年由柴田政人策骑参加东京优骏，在琵琶晨光、成田大进之前夺冠。1993年秋季继续参加长距离与国际赛事，先后取得菊花赏第三名、日本杯第三名，与同世代和年长赛马交锋。"
         }
       ]
     },
@@ -7845,6 +7952,10 @@
         {
           "title": "简介",
           "text": "樱花千岁王于 1990 年 5 月 11 日出生，1995 年赢得秋季天皇赏，并获得最优秀五岁以上牡马表彰，年龄采用旧制。退役后成为种牡马，2014 年 1 月 30 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1992年出道，1995年在安田纪念获得第二名。同年秋季由小岛太策骑赢得秋季天皇赏，真诚与艾尔顿象征分获第二、三名；年底有马纪念再取得第三名，排在摩耶重炮和大树狂风之后。"
         }
       ]
     },
@@ -7854,6 +7965,10 @@
         {
           "title": "简介",
           "text": "成田大进是日本竞走马与种牡马，主要胜利包括 1992 年短波电台杯三岁锦标、1993 年皋月赏及 1994 年目黑纪念。与赢得同年日本德比的胜利奖券、菊花赏的琵琶晨光并称 BNW。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1992年开始竞赛，1993年由武丰策骑赢得皋月赏，琵琶晨光获得第二名。随后在东京优骏取得第三名，与胜利奖券、琵琶晨光同列前三。1994年春季天皇赏再与琵琶晨光交锋，获得第二名。"
         }
       ]
     },
@@ -7863,6 +7978,10 @@
         {
           "title": "简介",
           "text": "北方飞翔于 1990 年 4 月 12 日出生，1993 年出道，一哩距离五战全胜。1994 年获得最优秀五岁以上牝马表彰；1995 年起成为繁殖牝马，2018 年 1 月 22 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1993年5月首次出赛即取胜，同年秋季在伊丽莎白女王杯获得第二名。1994年由角田晃一策骑，先后赢得安田纪念和一哩冠军赛，完成春秋一哩GI双冠；秋季一哩冠军赛的第二名为樱花进王。"
         }
       ]
     },
@@ -7914,6 +8033,10 @@
         {
           "title": "简介",
           "text": "樱花桂冠于 1991 年 5 月 8 日出生，主要胜利还包括 1995 年东金杯及 1996 年中山纪念、产经赏。1996 年获得最优秀五岁以上牡马表彰，退役后成为种牡马，2020 年 1 月 24 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1994年出道，1996年由横山典弘策骑赢得春季天皇赏，成田白仁与北海卢梭分获第二、三名。同年秋季天皇赏获得第三名，年底又在有马纪念中领先美丽周日夺冠。1997年春季天皇赏取得第二名，与摩耶重炮、美丽周日同列前三。"
         }
       ]
     },
@@ -7956,6 +8079,10 @@
         {
           "title": "简介",
           "text": "菱亚马逊于 1991 年 3 月 26 日出生，主要胜利包括阪神三岁牝马锦标与伊丽莎白女王杯。1993 年至 1995 年依次获得旧制三岁牝马、四岁牝马、五岁以上牝马部门表彰，退役后在日本、美国从事繁育，2019 年 4 月 15 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1993年出道并赢得阪神三岁牝马锦标，1994年再由中馆英二策骑赢得伊丽莎白女王杯。同年底参加有马纪念，在成田白仁之后获得第二名；1995年日本杯又取得第二名，竞赛后期多次参与不分性别的中长距离GI赛事。"
         }
       ]
     },
@@ -7974,6 +8101,10 @@
         {
           "title": "简介",
           "text": "真诚是日本竞走马与种牡马，名字取自英语 Genuine，意为真实、货真价实。1995 年赢得皋月赏，1996 年赢得一哩冠军赛，与富士奇石、泰雅坚毅同属周日宁静的首批代表子代。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1994年出道，1995年由冈部幸雄策骑赢得皋月赏，同年东京优骏和秋季天皇赏均获得第二名。1996年转在一哩冠军赛取得第二场GI胜利，翌年又在安田纪念获得第二名、秋季天皇赏获得第三名。"
         }
       ]
     },
@@ -7983,6 +8114,10 @@
         {
           "title": "简介",
           "text": "菱曙是美国生产、在日本参赛的竞走马，主要活跃于短途路线，1995 年赢得短途马锦标。其体型明显大于同场多数马匹，是生涯中广为人知的特征。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1994年11月出道，翌年秋季在一哩冠军赛获得第三名。1995年12月由角田晃一策骑赢得短途马锦标，微光飞驹获得第二名。1996年继续参加短距离与一哩赛事，在高松宫杯、安田纪念均获得第三名。"
         }
       ]
     },
@@ -8023,6 +8158,10 @@
         {
           "title": "简介",
           "text": "美丽周日于 1992 年 5 月 31 日出生，1996 年赢得京都大赏典、叶森杯、札幌纪念和朝日挑战杯，1997 年赢得产经大阪杯及宝冢纪念，同年获得最优秀五岁以上牡马表彰。退役后成为种牡马，2016 年 6 月 30 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1995年出道取胜，1996年有马纪念在樱花桂冠之后获得第二名。1997年春季天皇赏取得第三名，7月由武丰策骑赢得宝冢纪念，吹波糖与舞伴分获第二、三名。同年底有马纪念再获第二名，与御用律师、气槽同列前三。"
         }
       ]
     },
@@ -8032,6 +8171,10 @@
         {
           "title": "简介",
           "text": "气槽于 1993 年 4 月 6 日出生，与母亲动态优雅共同实现母女两代优骏牝马制霸。1997 年成为自 1971 年以来首匹获得年度代表马表彰的牝马；主要胜利还包括郁金香赏、两届札幌纪念、美人鱼锦标及产经大阪杯。退役后成为繁殖牝马，2013 年 4 月 23 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1995年开始竞赛，同年阪神三岁牝马锦标在琵琶海蒂之后获得第二名。1996年赢得优骏牝马，1997年再由武丰策骑赢得秋季天皇赏，吹波糖与真诚分获第二、三名。1997、1998年连续两届日本杯均取得第二名，后一次与神鹰、特别周同列前三。"
         }
       ]
     },
@@ -8050,6 +8193,10 @@
         {
           "title": "简介",
           "text": "吹波糖于 1993 年 4 月 11 日出生，1996 年赢得秋季天皇赏，是该赛事自 1937 年以来首次由当时旧制四岁马获胜。退役后成为种牡马，2010 年 4 月 26 日去世。"
+        },
+        {
+          "title": "竞赛生涯",
+          "text": "1995年赢得朝日杯三岁锦标，1996年由蛯名正义策骑赢得秋季天皇赏，摩耶重炮、樱花桂冠分获第二、三名。1997年在宝冢纪念和秋季天皇赏均取得第二名，同年底日本杯获得第三名，持续与年长及海外参赛马交锋。"
         }
       ]
     },
@@ -9201,6 +9348,15 @@
     "フサイチエアデール": "https://zh.wikipedia.org/wiki/靈犬"
   },
   "races": {
+    "deutscher-galopp-19860928-1114791": {
+      "entrant_updates": {
+        "deutscher-galopp-1304103": {
+          "jockey": {"name": "", "url": ""}, "reported_jockey": "Y.Stouthamer",
+          "jockey_conflict": {"source_value": "Y.Stouthamer", "other_value": "Greville Starkey", "source_url": "https://www.deutscher-galopp.de/gr/renntage/rennen.php?id=1114791&d=19860928&s=R", "other_source": "https://salarysport.com/horse-racing/jockeys/greville-starkey/"}
+        }
+      }
+    },
+    "deutscher-galopp-19870719-1116355": {"id":"deutscher-galopp-19870719-1116355","name":"ヘッセンポカル","ja":"ヘッセンポカル","en":"Henry M.Betrix - Hessen-Pokal","date":"1987-07-19","course":"フランクフルト","number":null,"edition":null,"grade":"GII","surface":"芝","distance":2000,"conditions":"","weather":"","condition":"","source_url":"https://www.deutscher-galopp.de/gr/renntage/rennen.php?d=19870719&id=1116355&s=R","source_label":"Deutscher Galopp 官方历史赛果","source_type":"deutscher-galopp","field":13,"age_system":"modern","earnings_currency":"DEM","earnings_unit":1,"entrants":[{"place":"1","number":null,"frame":null,"horse":{"name":"Nuas","url":"https://www.deutscher-galopp.de/gr/pferd/1275082/","born":1984,"profile":{"性別":"牝","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1275082/"},"source_horse_id":"deutscher-galopp-1275082","sex_age":"牝3","age_system":"modern","weight":49,"jockey":{"name":"T.Kelleher","url":""},"trainer":"Th.Grieper","time":"","margin":"","odds":null,"popularity":null,"earnings":117500,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Aspros","url":""},"dam":{"name":"Nutria","url":""}},{"place":"2","number":null,"frame":null,"horse":{"name":"Feuerbach","url":"https://www.deutscher-galopp.de/gr/pferd/1300238/","born":1983,"profile":{"性別":"牡","産地":"USA"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1300238/"},"source_horse_id":"deutscher-galopp-1300238","sex_age":"牡4","age_system":"modern","weight":58.5,"jockey":{"name":"P.Remmert","url":""},"trainer":"H.Bollow","time":"","margin":"","odds":null,"popularity":null,"earnings":47000,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"No No Jim","url":""},"dam":{"name":"Föhre","url":""}},{"place":"3","number":null,"frame":null,"horse":{"name":"Animo","url":"https://www.deutscher-galopp.de/gr/pferd/1253205/","born":1981,"profile":{"性別":"牡","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1253205/"},"source_horse_id":"deutscher-galopp-1253205","sex_age":"牡6","age_system":"modern","weight":55.5,"jockey":{"name":"A.Tylicki","url":""},"trainer":"H.Jentzsch","time":"","margin":"","odds":null,"popularity":null,"earnings":23500,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Sir Gaylord","url":""},"dam":{"name":"Aviatik","url":""}},{"place":"4","number":null,"frame":null,"horse":{"name":"Black Major","url":"https://www.deutscher-galopp.de/gr/pferd/1256364/","born":1983,"profile":{"性別":"牡","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1256364/"},"source_horse_id":"deutscher-galopp-1256364","sex_age":"牡4","age_system":"modern","weight":55.5,"jockey":{"name":"St.Eccles","url":""},"trainer":"H.Hesse","time":"","margin":"","odds":null,"popularity":null,"earnings":12000,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Experte","url":""},"dam":{"name":"Bellavista","url":""}},{"place":"5","number":null,"frame":null,"horse":{"name":"Arc","url":"https://www.deutscher-galopp.de/gr/pferd/1253634/","born":1983,"profile":{"性別":"牡","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1253634/"},"source_horse_id":"deutscher-galopp-1253634","sex_age":"牡4","age_system":"modern","weight":56.5,"jockey":{"name":"B.Thomson","url":""},"trainer":"Peter Lautner","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Pharly","url":""},"dam":{"name":"Alpinia","url":""}},{"place":"6","number":null,"frame":null,"horse":{"name":"Boon Point","url":"https://www.deutscher-galopp.de/gr/pferd/1321152/","born":1983,"profile":{"性別":"牡","産地":"GB"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1321152/"},"source_horse_id":"deutscher-galopp-1321152","sex_age":"牡4","age_system":"modern","weight":59.5,"jockey":{"name":"J.A.Reid","url":""},"trainer":"J.L.Dunlop","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":""},{"place":"7","number":null,"frame":null,"horse":{"name":"Kaiyran","url":"https://www.deutscher-galopp.de/gr/pferd/1300618/","born":1983,"profile":{"性別":"牡","産地":"IRE"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1300618/"},"source_horse_id":"deutscher-galopp-1300618","sex_age":"牡4","age_system":"modern","weight":55.5,"jockey":{"name":"O.Larsen","url":""},"trainer":"L.Larsen","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Dalsaan","url":""},"dam":{"name":"Carota","url":""}},{"place":"8","number":null,"frame":null,"horse":{"name":"Kyros","url":"https://www.deutscher-galopp.de/gr/pferd/1267546/","born":1982,"profile":{"性別":"牡","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1267546/"},"source_horse_id":"deutscher-galopp-1267546","sex_age":"牡5","age_system":"modern","weight":58.5,"jockey":{"name":"J.Matthias","url":""},"trainer":"A.Pohlkötter","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Presto","url":""},"dam":{"name":"Kurie","url":""}},{"place":"9","number":null,"frame":null,"horse":{"name":"Pay the Butler","url":"https://www.jbis.or.jp/horse/0000171988/","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"deutscher-galopp-1321240","sex_age":"牡3","age_system":"modern","weight":52,"jockey":{"name":"LAURENT CHAILLE","url":""},"trainer":"","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","prototype_id":"pay_the_butler","registered_id":"1984109004"},{"place":"10","number":null,"frame":null,"horse":{"name":"Step Dancer","url":"https://www.deutscher-galopp.de/gr/pferd/1279498/","born":1984,"profile":{"性別":"牡","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1279498/"},"source_horse_id":"deutscher-galopp-1279498","sex_age":"牡3","age_system":"modern","weight":51,"jockey":{"name":"M.Roberts","url":""},"trainer":"H.Ziese","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Esclavo","url":""},"dam":{"name":"Sopranistin","url":""}},{"place":"11","number":null,"frame":null,"horse":{"name":"Burattino","url":"https://www.deutscher-galopp.de/gr/pferd/1257532/","born":1982,"profile":{"性別":"セン","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1257532/"},"source_horse_id":"deutscher-galopp-1257532","sex_age":"セ5","age_system":"modern","weight":56.5,"jockey":{"name":"Manfred Hofer","url":""},"trainer":"Harro Remmert","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Acacio d'Aguilar","url":""},"dam":{"name":"Blaufichte","url":""}},{"place":"12","number":null,"frame":null,"horse":{"name":"Fellini","url":"https://www.deutscher-galopp.de/gr/pferd/1262805/","born":1982,"profile":{"性別":"牡","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1262805/"},"source_horse_id":"deutscher-galopp-1262805","sex_age":"牡5","age_system":"modern","weight":55.5,"jockey":{"name":"Kevin Woodburn","url":""},"trainer":"H.Hesse","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Surumu","url":""},"dam":{"name":"Freudenau","url":""}},{"place":"13","number":null,"frame":null,"horse":{"name":"Laquitos","url":"https://www.deutscher-galopp.de/gr/pferd/1268021/","born":1983,"profile":{"性別":"牡","産地":"GER"},"profile_source":"https://www.deutscher-galopp.de/gr/pferd/1268021/"},"source_horse_id":"deutscher-galopp-1268021","sex_age":"牡4","age_system":"modern","weight":55.5,"jockey":{"name":"K.Ortlieb","url":""},"trainer":"W.Kalanke","time":"","margin":"","odds":null,"popularity":null,"earnings":null,"earnings_currency":"DEM","earnings_unit":1,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Ile de Bourbon","url":""},"dam":{"name":"Liranga","url":""}}]},
     "france-galop-19861010-p1011": {"id":"france-galop-19861010-p1011","name":"エルバジェ賞","date":"1986-10-10","course":"メゾンラフィット","number":null,"edition":null,"grade":"","surface":"芝","distance":1700,"conditions":"","weather":"","condition":"","source_url":"https://web.archive.org/web/20260108211800/https://www.france-galop.com/en/racing/detail/1986/P/Zm94V1JUSWhpRXZ4VDNnNVRRbEIvUT09","source_label":"France Galop 官方历史赛果","source_type":"france-galop","source_language":"en","reported_name":"PRIX HERBAGER","official_url":"https://www.france-galop.com/en/racing/detail/1986/P/Zm94V1JUSWhpRXZ4VDNnNVRRbEIvUT09","field":7,"age_system":"modern","earnings_currency":"","earnings_unit":1,"entrants":[{"place":"1","number":null,"frame":3,"horse":{"name":"daralinsha","url":"","born":1984,"profile":{"性別":"牝","産地":"USA"}},"source_horse_id":"france-galop-19861010-p1011-entrant-1","sex_age":"牝2","age_system":"modern","weight":55.5,"jockey":{"name":"YVES SAINT-MARTIN","url":""},"trainer":"A.DE ROYER DUPRE","time":"","margin":"","reported_margin":"(Corde:03)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"13.720","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"EMPERY","url":""},"dam":{"name":"DARAZINA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"2","number":null,"frame":1,"horse":{"name":"mi longa","url":"","born":1984,"profile":{"性別":"牝","産地":"FR"}},"source_horse_id":"france-galop-19861010-p1011-entrant-2","sex_age":"牝2","age_system":"modern","weight":52.5,"jockey":{"name":"ALFRED GIBERT","url":""},"trainer":"JC. CUNNINGTON","time":"","margin":"鼻差","reported_margin":"NEZ (Corde:01)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"5.488","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"CARO","url":""},"dam":{"name":"MAESTRA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"3","number":null,"frame":5,"horse":{"name":"pay the butler","url":"https://www.jbis.or.jp/horse/0000171988/","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861010-p1011-entrant-3","sex_age":"牡2","age_system":"modern","weight":54,"jockey":{"name":"ERIC SAINT-MARTIN","url":""},"trainer":"J. FELLOWS","time":"","margin":"短颈差","reported_margin":"CTE (Corde:05)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"2.744","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"VAL DE L'ORNE","url":""},"dam":{"name":"PRINCESS MORVI","url":""},"bodyweight":"","passing":"","last_3f":"","prototype_id":"pay_the_butler","registered_id":"1984109004"},{"place":"4","number":null,"frame":2,"horse":{"name":"le glorieux","url":"","born":1984,"profile":{"性別":"牡","産地":"GB"}},"source_horse_id":"france-galop-19861010-p1011-entrant-4","sex_age":"牡2","age_system":"modern","weight":54,"jockey":{"name":"ALAIN LEQUEUX","url":""},"trainer":"ROB. COLLET","time":"","margin":"2.5","reported_margin":"2.5 (Corde:02)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"1.372","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"CURE THE BLUES","url":""},"dam":{"name":"LA MIRANDE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"5","number":null,"frame":7,"horse":{"name":"OSSIMO","url":"","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861010-p1011-entrant-5","sex_age":"牡2","age_system":"modern","weight":57,"jockey":{"name":"FREDERIC HEAD","url":""},"trainer":"F. BOUTIN","time":"","margin":"3/4","reported_margin":"3/4 (Corde:07)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"EMPERY","url":""},"dam":{"name":"TAKE MY SHIFT","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"6","number":null,"frame":4,"horse":{"name":"MONTECH","url":"","born":1984,"profile":{"性別":"セン","産地":"FR"}},"source_horse_id":"france-galop-19861010-p1011-entrant-6","sex_age":"セ2","age_system":"modern","weight":54,"jockey":{"name":"GUY GUIGNARD","url":""},"trainer":"V. GRECO","time":"","margin":"1/2","reported_margin":"1/2 (Corde:04)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"AMERICAN PRINCE","url":""},"dam":{"name":"MAGIC LOVE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"7","number":null,"frame":6,"horse":{"name":"GUARD'S GALA","url":"","born":1984,"profile":{"性別":"牝","産地":"GB"}},"source_horse_id":"france-galop-19861010-p1011-entrant-7","sex_age":"牝2","age_system":"modern","weight":55.5,"jockey":{"name":"GUY LE GLAND","url":""},"trainer":"F. DOUMEN","time":"","margin":"","reported_margin":"(Corde:06)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"HOME GUARD","url":""},"dam":{"name":"SANGALA","url":""},"bodyweight":"","passing":"","last_3f":""}],"en":"PRIX HERBAGER","ja":"エルバジェ賞"},
     "france-galop-19861019-p1049": {"id":"france-galop-19861019-p1049","name":"PRIX DU LOUVRE","date":"1986-10-19","course":"ロンシャン","number":null,"edition":null,"grade":"","surface":"芝","distance":1600,"conditions":"","weather":"","condition":"","source_url":"https://web.archive.org/web/20260108195936/https://www.france-galop.com/en/racing/detail/1986/P/Y2F1a2lqOWtwT0dMU1hTQ1NPWEdwUT09","source_label":"France Galop 官方历史赛果","source_type":"france-galop","source_language":"en","reported_name":"PRIX DU LOUVRE","official_url":"https://www.france-galop.com/en/racing/detail/1986/P/Y2F1a2lqOWtwT0dMU1hTQ1NPWEdwUT09","field":8,"age_system":"modern","earnings_currency":"","earnings_unit":1,"entrants":[{"place":"1","number":null,"frame":1,"horse":{"name":"STRAIGHT ANGLE","url":"","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861019-p1049-entrant-1","sex_age":"牡2","age_system":"modern","weight":57,"jockey":{"name":"ALAIN LEQUEUX","url":""},"trainer":"D. SMAGA","time":"","margin":"","reported_margin":"(Corde:01)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"10.671","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"ARGUMENT","url":""},"dam":{"name":"CUPID'S NIECE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"2","number":null,"frame":2,"horse":{"name":"ayam zaman","url":"","born":1984,"profile":{"性別":"牡","産地":"IRE"}},"source_horse_id":"france-galop-19861019-p1049-entrant-2","sex_age":"牡2","age_system":"modern","weight":57,"jockey":{"name":"JORGE VELASQUEZ","url":""},"trainer":"GE. MIKHALIDES","time":"","margin":"短颈差","reported_margin":"CTE (Corde:02)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"4.802","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"YA ZAMAN","url":""},"dam":{"name":"BITTER RICE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"3","number":null,"frame":5,"horse":{"name":"pay the butler","url":"https://www.jbis.or.jp/horse/0000171988/","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861019-p1049-entrant-3","sex_age":"牡2","age_system":"modern","weight":57,"jockey":{"name":"ERIC SAINT-MARTIN","url":""},"trainer":"J. FELLOWS","time":"","margin":"3/4","reported_margin":"3/4 (Corde:05)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"2.668","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"VAL DE L'ORNE","url":""},"dam":{"name":"PRINCESS MORVI","url":""},"bodyweight":"","passing":"","last_3f":"","prototype_id":"pay_the_butler","registered_id":"1984109004"},{"place":"4","number":null,"frame":7,"horse":{"name":"RIVERHEAD","url":"","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861019-p1049-entrant-4","sex_age":"牡2","age_system":"modern","weight":57,"jockey":{"name":"GERALD MOSSE","url":""},"trainer":"MME C. HEAD","time":"","margin":"1.5","reported_margin":"1.5 (Corde:07)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"1.601","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"RIVERMAN","url":""},"dam":{"name":"TERTIARY","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"5","number":null,"frame":4,"horse":{"name":"MISPU","url":"","born":1984,"profile":{"性別":"セン","産地":"USA"}},"source_horse_id":"france-galop-19861019-p1049-entrant-5","sex_age":"セ2","age_system":"modern","weight":57,"jockey":{"name":"OLIVIER POIRIER","url":""},"trainer":"A.DE ROYER DUPRE","time":"","margin":"鼻差","reported_margin":"NEZ (Corde:04)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"MISWAKI","url":""},"dam":{"name":"HEERIA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"6","number":null,"frame":8,"horse":{"name":"FOU D'ORGUEIL","url":"","born":1984,"profile":{"性別":"セン","産地":"FR"}},"source_horse_id":"france-galop-19861019-p1049-entrant-6","sex_age":"セ2","age_system":"modern","weight":57,"jockey":{"name":"JEAN-LUC KESSAS","url":""},"trainer":"A. FABRE","time":"","margin":"5","reported_margin":"5.L (Corde:08)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"LIGHTNING","url":""},"dam":{"name":"RIVER RISLE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"7","number":null,"frame":6,"horse":{"name":"MALLYPHA","url":"","born":1984,"profile":{"性別":"牡","産地":"FR"}},"source_horse_id":"france-galop-19861019-p1049-entrant-7","sex_age":"牡2","age_system":"modern","weight":57,"jockey":{"name":"FREDERIC HEAD","url":""},"trainer":"F. BOUTIN","time":"","margin":"","reported_margin":"(Corde:06)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"BELLYPHA","url":""},"dam":{"name":"MARZALA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"8","number":null,"frame":3,"horse":{"name":"croftito","url":"","born":1984,"profile":{"性別":"牡","産地":"IRE"}},"source_horse_id":"france-galop-19861019-p1049-entrant-8","sex_age":"牡2","age_system":"modern","weight":57,"jockey":{"name":"GUY GUIGNARD","url":""},"trainer":"F. DOUMEN","time":"","margin":"","reported_margin":"(Corde:03)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"CROFTER","url":""},"dam":{"name":"CARIOCA","url":""},"bodyweight":"","passing":"","last_3f":""}],"en":"PRIX DU LOUVRE","ja":""},
     "france-galop-19861107-p1132": {"id":"france-galop-19861107-p1132","name":"PRIX MIEUXCE","date":"1986-11-07","course":"サンクルー","number":null,"edition":null,"grade":"","surface":"芝","distance":1600,"conditions":"","weather":"","condition":"","source_url":"https://web.archive.org/web/20260108211420/https://www.france-galop.com/en/racing/detail/1986/P/d1NPNEorSmZlRjg0ZEd1SjcrMW4zZz09","source_label":"France Galop 官方历史赛果","source_type":"france-galop","source_language":"en","reported_name":"PRIX MIEUXCE","official_url":"https://www.france-galop.com/en/racing/detail/1986/P/d1NPNEorSmZlRjg0ZEd1SjcrMW4zZz09","field":18,"age_system":"modern","earnings_currency":"","earnings_unit":1,"entrants":[{"place":"1","number":null,"frame":15,"horse":{"name":"dastaan","url":"","born":1984,"profile":{"性別":"牡","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-1","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"YVES SAINT-MARTIN","url":""},"trainer":"A.DE ROYER DUPRE","time":"","margin":"","reported_margin":"(Corde:15)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"10.671","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"ARCTIC TERN","url":""},"dam":{"name":"DENIA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"2","number":null,"frame":8,"horse":{"name":"soft currency","url":"","born":1984,"profile":{"性別":"牡","産地":"GB"}},"source_horse_id":"france-galop-19861107-p1132-entrant-2","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"ALFRED GIBERT","url":""},"trainer":"P. BARY","time":"","margin":"1.5","reported_margin":"1.5 (Corde:08)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"4.269","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"MUSIC BOY","url":""},"dam":{"name":"LITTLE LOCH BROOM","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"3","number":null,"frame":5,"horse":{"name":"ayam zaman","url":"","born":1984,"profile":{"性別":"牡","産地":"IRE"}},"source_horse_id":"france-galop-19861107-p1132-entrant-3","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"JORGE VELASQUEZ","url":""},"trainer":"GE. MIKHALIDES","time":"","margin":"1.5","reported_margin":"1.5 (Corde:05)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"2.134","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"YA ZAMAN","url":""},"dam":{"name":"BITTER RICE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"4","number":null,"frame":3,"horse":{"name":"pay the butler","url":"https://www.jbis.or.jp/horse/0000171988/","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861107-p1132-entrant-4","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"GUY GUIGNARD","url":""},"trainer":"J. FELLOWS","time":"","margin":"2","reported_margin":"2.L (Corde:03)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"1.067","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"VAL DE L'ORNE","url":""},"dam":{"name":"PRINCESS MORVI","url":""},"bodyweight":"","passing":"","last_3f":"","prototype_id":"pay_the_butler","registered_id":"1984109004"},{"place":"5","number":null,"frame":4,"horse":{"name":"tobin lad","url":"","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861107-p1132-entrant-5","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"DOMINIQUE REGNARD","url":""},"trainer":"A. FABRE","time":"","margin":"1/2","reported_margin":"1/2 (Corde:04)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"J O TOBIN","url":""},"dam":{"name":"QUADRUPLE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"6","number":null,"frame":17,"horse":{"name":"AL AZIM","url":"","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861107-p1132-entrant-6","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"GARY-WILLIAMS MOORE","url":""},"trainer":"MME C. HEAD","time":"","margin":"颈差","reported_margin":"ENC (Corde:17)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"LYPHARD","url":""},"dam":{"name":"BELGA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"7","number":null,"frame":9,"horse":{"name":"PAJARERO","url":"","born":1984,"profile":{"性別":"セン","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-7","sex_age":"セ2","age_system":"modern","weight":56,"jockey":{"name":"OLIVIER POIRIER","url":""},"trainer":"A.DE ROYER DUPRE","time":"","margin":"","reported_margin":"(Corde:09)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"SHAKAPOUR","url":""},"dam":{"name":"JACOBEAN STAIRS","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"8","number":null,"frame":14,"horse":{"name":"le glorieux","url":"","born":1984,"profile":{"性別":"牡","産地":"GB"}},"source_horse_id":"france-galop-19861107-p1132-entrant-8","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"ALAIN LEQUEUX","url":""},"trainer":"ROB. COLLET","time":"","margin":"","reported_margin":"(Corde:14)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"CURE THE BLUES","url":""},"dam":{"name":"LA MIRANDE","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"9","number":null,"frame":11,"horse":{"name":"THE KNIGHT","url":"","born":1984,"profile":{"性別":"セン","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-9","sex_age":"セ2","age_system":"modern","weight":56,"jockey":{"name":"GERARD DUBROEUCQ","url":""},"trainer":"J. FELLOWS","time":"","margin":"","reported_margin":"(Corde:11)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"KENMARE","url":""},"dam":{"name":"THE FUN","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"10","number":null,"frame":7,"horse":{"name":"EXODAL","url":"","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861107-p1132-entrant-10","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"FREDERIC HEAD","url":""},"trainer":"F. BOUTIN","time":"","margin":"","reported_margin":"(Corde:07)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"ALYDAR","url":""},"dam":{"name":"EXOTIC GARDEN","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"11","number":null,"frame":19,"horse":{"name":"RIVER BED","url":"","born":1984,"profile":{"性別":"牡","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-11","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"ERIC LEGRIX","url":""},"trainer":"J.DE CHEVIGNY","time":"","margin":"","reported_margin":"(Corde:19)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"SHARPMAN","url":""},"dam":{"name":"RIVER CRAFT","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"12","number":null,"frame":10,"horse":{"name":"ILLURO","url":"","born":1984,"profile":{"性別":"セン","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-12","sex_age":"セ2","age_system":"modern","weight":53.5,"jockey":{"name":"DANIEL VIGNALI","url":""},"trainer":"V. GRECO","time":"","margin":"","reported_margin":"(Corde:10)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"CUPIDS DEW","url":""},"dam":{"name":"NOEL'S FOLLY","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"13","number":null,"frame":6,"horse":{"name":"MY DECISION","url":"","born":1984,"profile":{"性別":"セン","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-13","sex_age":"セ2","age_system":"modern","weight":56,"jockey":{"name":"ALAIN BREDILLET","url":""},"trainer":"G. BRILLET","time":"","margin":"","reported_margin":"(Corde:06)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"HOME GUARD","url":""},"dam":{"name":"LONGVITA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"14","number":null,"frame":16,"horse":{"name":"RAJTAL","url":"","born":1984,"profile":{"性別":"セン","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-14","sex_age":"セ2","age_system":"modern","weight":56,"jockey":{"name":"ALAIN JUNK","url":""},"trainer":"N. BESNARD","time":"","margin":"","reported_margin":"(Corde:16)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"RAHOTEP","url":""},"dam":{"name":"CATALUNA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"15","number":null,"frame":1,"horse":{"name":"IN MIJAR","url":"","born":1984,"profile":{"性別":"牡","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-15","sex_age":"牡2","age_system":"modern","weight":54.5,"jockey":{"name":"RICHARD BRIARD","url":""},"trainer":"A. KLIMSCHA","time":"","margin":"","reported_margin":"(Corde:01)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"IN FIJAR","url":""},"dam":{"name":"MARLENA","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"16","number":null,"frame":12,"horse":{"name":"PINE FOREST","url":"","born":1984,"profile":{"性別":"セン","産地":"USA"}},"source_horse_id":"france-galop-19861107-p1132-entrant-16","sex_age":"セ2","age_system":"modern","weight":56,"jockey":{"name":"ALAIN BADEL","url":""},"trainer":"GE. MIKHALIDES","time":"","margin":"","reported_margin":"(Corde:12)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"GREEN FOREST","url":""},"dam":{"name":"STARVAL","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"17","number":null,"frame":18,"horse":{"name":"SUN DUST","url":"","born":1984,"profile":{"性別":"牡","産地":"FR"}},"source_horse_id":"france-galop-19861107-p1132-entrant-17","sex_age":"牡2","age_system":"modern","weight":56,"jockey":{"name":"SERGE PROU","url":""},"trainer":"JR. LYON","time":"","margin":"","reported_margin":"(Corde:18)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"BON SANG","url":""},"dam":{"name":"SAILING HOME","url":""},"bodyweight":"","passing":"","last_3f":""},{"place":"18","number":null,"frame":13,"horse":{"name":"cliff roman","url":"","born":1984,"profile":{"性別":"牡","産地":"USA"}},"source_horse_id":"france-galop-19861107-p1132-entrant-18","sex_age":"牡2","age_system":"modern","weight":52.5,"jockey":{"name":"THIERRY JOLIBOIS","url":""},"trainer":"ROB. COLLET","time":"","margin":"","reported_margin":"(Corde:13)","odds":null,"popularity":null,"earnings":null,"reported_earnings":"","reported_earnings_currency":"EUR","reported_earnings_basis":"source-converted","sire":{"name":"NORCLIFFE","url":""},"dam":{"name":"FLEETEST ROMAN","url":""},"bodyweight":"","passing":"","last_3f":""}],"en":"PRIX MIEUXCE","ja":""},
@@ -9786,6 +9942,7 @@
   },
   "person_aliases": {
     "trainer": {
+      "J.L.Dunlop": "John Dunlop", "J.L.ダンロップ": "John Dunlop", "J.ダンロップ": "John Dunlop",
       "KOICHI YAMAOKA": "山岡恒一",
       "SHIKIJI GOTO": "後藤四季治",
       "KOHEI TAKE": "武宏平",
@@ -9798,6 +9955,7 @@
       "F.FUKUNAGA": "福永二三雄"
     },
     "jockey": {
+      "P.J.エデリー": "Pat Eddery", "J.A.Reid": "John Reid", "J.リード": "John Reid",
       "P.C.ブドー": "P.ブドー",
       "O.ペスリエ": "O.ペリエ"
     }
