@@ -21,6 +21,22 @@ from racing_pipeline.build import equivalent_result_rows
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_foreign_composite_honors_require_same_year_and_repeat_honors_require_consecutive_years(self):
+        def row(day, name):
+            return {'id': day, 'date': day, 'place': '1', 'original_name': name, 'race': name}
+        records = [row('1999-06-06', '仏ダービー'), row('1999-06-27', '愛ダービー')]
+        double = next(h for h in achievements(records) if h['title'] == '法爱德比双冠')
+        self.assertEqual([race['id'] for race in double['races']], ['1999-06-06', '1999-06-27'])
+        self.assertFalse(any(h['title'] == '法爱德比双冠' for h in achievements([records[0], row('2000-06-27', '愛ダービー')])))
+        consecutive = achievements([row('2013-10-06', "QATAR PRIX DE L'ARC DE TRIOMPHE"), row('2014-10-05', '凱旋門賞')])
+        self.assertEqual(next(h for h in consecutive if h['title'] == '凯旋门赏连霸')['years'], [2013, 2014])
+        self.assertFalse(any(h['title'] == '凯旋门赏连霸' for h in achievements([row('2013-10-06', '凱旋門賞'), row('2015-10-04', '凱旋門賞')])))
+
+    def test_french_official_titles_share_existing_series_without_treating_a_trial_as_the_derby(self):
+        self.assertEqual(race_name('QATAR PRIX DU JOCKEY CLUB'), '仏ダービー')
+        self.assertEqual(race_name('Prix de Diane Longines'), '仏オークス')
+        self.assertEqual(race_name('PRIX DU JOCKEY CLUB TRIAL'), 'PRIX DU JOCKEY CLUB TRIAL')
+
     def test_bilingual_fields_require_every_number_placing_weight_and_winner_time(self):
         left = {'date': '1995-04-13', 'distance': 2000, 'entrants': [
             {'number': 6, 'place': '1', 'weight': 56, 'time': '2:03.7', 'horse': {'name': 'ライブリマウント'}},

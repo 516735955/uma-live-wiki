@@ -3,6 +3,16 @@ import re
 import unicodedata
 
 CLASSICS = ('皐月賞','東京優駿','菊花賞')
+FRENCH_RACES = {
+    'PRIX DU JOCKEY CLUB': '仏ダービー', 'QATAR PRIX DU JOCKEY CLUB': '仏ダービー',
+    "PRIX DE L'ARC DE TRIOMPHE": '凱旋門賞', "QATAR PRIX DE L'ARC DE TRIOMPHE": '凱旋門賞',
+    'PRIX DE DIANE': '仏オークス', 'PRIX DE DIANE LONGINES': '仏オークス',
+    'PRIX VERMEILLE': 'ヴェルメイユ賞', 'QATAR PRIX VERMEILLE': 'ヴェルメイユ賞',
+    'GRAND PRIX DE SAINT-CLOUD': 'サンクルー大賞', 'PRIX GANAY': 'ガネー賞',
+    'PRIX EDMOND BLANC': 'エドモンブラン賞', 'PRIX HARCOURT': 'アルクール賞',
+    'PRIX DU CONSEIL DE PARIS': 'コンセイユドパリ賞', 'PRIX GONTAUT-BIRON': 'ゴントービロン賞',
+    "PRIX D'HEDOUVILLE": 'エドヴィル賞', "PRIX DU PRINCE D'ORANGE": 'プランスドランジュ賞',
+    'PRIX ROYAL-OAK': 'ロワイヤルオーク賞'}
 ALIASES = {'日本ダービー':'東京優駿','オークス':'優駿牝馬','ジャパンC':'ジャパンカップ',
            '天皇賞(春)':'天皇賞（春）','天皇賞(秋)':'天皇賞（秋）','天皇賞':'天皇賞',
            'スプリンターズS':'スプリンターズステークス','マイルチャンピオンシップ南部杯':'南部杯',
@@ -85,6 +95,7 @@ ALIASES.update({
 
 def race_name(value,course='',day=''):
     value=unicodedata.normalize('NFKC',str(value or '')).strip()
+    value=FRENCH_RACES.get(re.sub(r'\s+', ' ', value.replace('’', "'")).upper(), value)
     value=re.sub(r'^農林水産大臣賞典\s*','',value)
     value=re.sub(r'^Road to JBC\s*','',value)
     if value.startswith('中日新聞杯 ') and '名古屋大賞典' in value:value='名古屋大賞典'
@@ -109,6 +120,25 @@ def achievements(records,complete_career=False):
             'definition':definition,'races':[{'id':r['id'],'label':r['date']+' '+r['race']} for r in rows if r.get('id')],
             'sources':[],'featured':featured})
     for year,rows in sorted(by_year.items()):
+        for name, key, title, definition in [
+            ('仏ダービー', 'french-derby', '法国德比马', '赢得法国德比（赛马俱乐部赏）。'),
+            ('愛ダービー', 'irish-derby', '爱尔兰德比马', '赢得爱尔兰德比。'),
+            ('英ダービー', 'british-derby', '英国德比马', '赢得英国德比。'),
+            ('独ダービー', 'german-derby', '德国德比马', '赢得德国德比。'),
+            ('伊ダービー', 'italian-derby', '意大利德比马', '赢得意大利德比。'),
+            ('NZダービー', 'nz-derby', '新西兰德比马', '赢得新西兰德比。'),
+            ('AJCダービー', 'australian-derby', '澳洲德比马', '赢得澳洲德比。'),
+            ('英2000ギニー', 'british-guineas', '英国二千坚尼冠军', '赢得英国经典赛二千坚尼锦标。'),
+            ('英セントレジャー', 'british-stleger', '英国圣烈治锦标冠军', '赢得英国经典赛圣烈治锦标。'),
+            ('仏オークス', 'french-oaks', '法国橡树大赛冠军', '赢得法国橡树大赛（黛安赏）。'),
+            ('凱旋門賞', 'arc-winner', '凯旋门赏冠军', '赢得凯旋门赏。')]:
+            if name in rows:
+                add(key, title, definition, year, [rows[name]])
+        for name, key, title, definition in [
+            ('仏ダービー', 'french-irish-derby', '法爱德比双冠', '同年赢得法国德比与爱尔兰德比。'),
+            ('英ダービー', 'british-irish-derby', '英爱德比双冠', '同年赢得英国德比与爱尔兰德比。')]:
+            if name in rows and '愛ダービー' in rows:
+                add(key, title, definition, year, [rows[name], rows['愛ダービー']], True)
         if '東京優駿' in rows:
             add('derby','德比马','赢得东京优骏（日本德比）。',year,[rows['東京優駿']])
         classics=[rows[n] for n in CLASSICS if n in rows]
@@ -172,7 +202,8 @@ def achievements(records,complete_career=False):
         found[-1]['years']=sorted({int(entry[1]['date'][:4]) for entry in group})
     for name,label in [('天皇賞（春）','春季天皇赏连霸'),('天皇賞（秋）','秋季天皇赏连霸'),('宝塚記念','宝冢纪念连霸'),('有馬記念','有马纪念连霸'),
                        ('安田記念','安田纪念连霸'),('マイルチャンピオンシップ','一哩冠军赛连霸'),('スプリンターズステークス','短途马锦标连霸'),
-                       ('エリザベス女王杯','伊丽莎白女王杯连霸'),('ジャパンカップ','日本杯连霸'),('東京大賞典','东京大赏典连霸'),('帝王賞','帝王赏连霸'),('かしわ記念','柏纪念连霸')]:
+                       ('エリザベス女王杯','伊丽莎白女王杯连霸'),('ジャパンカップ','日本杯连霸'),('東京大賞典','东京大赏典连霸'),('帝王賞','帝王赏连霸'),('かしわ記念','柏纪念连霸'),
+                       ('凱旋門賞','凯旋门赏连霸'),('共和国大統領賞','共和国大统领赏连霸'),('ミラノ大賞','米兰大赏连霸')]:
         years=[y for y,rows in sorted(by_year.items()) if name in rows]
         groups=[]
         for year in years:
