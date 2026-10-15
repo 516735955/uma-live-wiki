@@ -111,9 +111,11 @@ def build():
         result=re.sub(r'\bOP\b','公开赛',result)
         return result
 
+    name_sources={norm(key):url for key,url in overrides.get('name_sources',{}).items()}
+
     def horse_name(value,*source_keys):
         approved=names.get(norm(value)) or overrides.get('terms',{}).get(value)
-        if approved and re.search(r'[\u3400-\u9fff]',approved) and not re.search(r'[\u3040-\u30ff]',approved):return approved,''
+        if approved and re.search(r'[\u3400-\u9fff]',approved) and not re.search(r'[\u3040-\u30ff]',approved):return approved,name_sources.get(norm(value),'')
         entry=next((historical.get('name_aliases',{}).get(key) for key in source_keys if historical.get('name_aliases',{}).get(key)),None)
         if entry:return simplified(entry['zh']),entry['source']
         return zh(value),''
