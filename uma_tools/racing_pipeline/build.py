@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name
 from racing_pipeline.honors import achievements, annual_awards, race_name
-from racing_pipeline.netkeiba import result_field_supplements
+from racing_pipeline.netkeiba import result_field_supplements, horse_key
 from build_pedigree import source_index, make_canonicalizer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -153,20 +153,24 @@ def build():
                          if horse_identity(h.get('jbis', '')) and h.get('cids')}
     registered_to_node = {}
     for key,h in originals.items():
-        registered = re.search(r'/horse/([0-9a-f]{10})/',h.get('netkeiba',''))
+        registered = horse_key(h.get('netkeiba',''))
         if registered and horse_identity(h.get('jbis','')):
-            registered_to_node[registered[1]]=horse_identity(h['jbis'])
+            registered_to_node[registered]=horse_identity(h['jbis'])
     legacy_jbis = shared_pedigree_ids(originals,pedigree_by_id,canonical_pedigree,corpus.get('horses',{}))
     legacy_to_node = {}
+    legacy_profile_aliases = {}
     for node in pedigree.get('nodes',[]):
         target=pedigree_by_id[canonical_pedigree(node['id'])]
-        hid = legacy_jbis.get(target['id']) or horse_identity(target.get('metadata_source_url',''))
-        registered = re.search(r'/horse/([0-9a-f]{10})/',target.get('profile_url',''))
-        if not hid and registered: hid = registered_to_node.get(registered[1],'registered-'+registered[1])
+        profile_hid=horse_identity(target.get('profile_url',''))
+        hid = legacy_jbis.get(target['id']) or horse_identity(target.get('metadata_source_url','')) or profile_hid
+        registered = horse_key(target.get('profile_url',''))
+        if not hid and registered: hid = registered_to_node.get(registered,'registered-'+registered)
         legacy_to_node[node['id']] = hid or 'pedigree-'+target['id']
-        if registered: registered_to_node[registered[1]]=legacy_to_node[node['id']]
-    prototype_by_registered = {match[1]:key for key,h in originals.items()
-        if h.get('cids') and (match:=re.search(r'/horse/([0-9a-f]{10})/',h.get('netkeiba','')))}
+        # Preserve former card URLs without using JBIS numbers as registered IDs.
+        if profile_hid and hid:legacy_profile_aliases['registered-'+profile_hid]=hid
+        if registered: registered_to_node[registered]=legacy_to_node[node['id']]
+    prototype_by_registered = {registered:key for key,h in originals.items()
+        if h.get('cids') and (registered:=horse_key(h.get('netkeiba','')))}
     prototype_by_nar={lineage:entry['prototype_id'] for lineage,entry in regional.get('identities',{}).items()}
     def parent_name(value):return norm(value).translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
     def profile_key(name,profile):
@@ -911,8 +915,9 @@ def build():
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
-    catalog['card_aliases']={'registered-'+registered:hid for registered,hid in registered_to_node.items()
-        if hid in catalog['cards'] and hid!='registered-'+registered}
+    catalog['card_aliases']={**{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
+        **{'registered-'+registered:hid for registered,hid in registered_to_node.items()
+        if hid in catalog['cards'] and hid!='registered-'+registered}}
     catalog['legacy_cards']={}
     for key,horse in originals.items():
         hid=horse_identity(horse.get('jbis',''))

@@ -39,12 +39,13 @@ function sourceUrl(value) {
 
 async function main() {
   const login = process.argv.includes('--login');
+  const checkSession = process.argv.includes('--check-session');
   const refresh = process.argv.includes('--refresh');
   if (!login && !fs.existsSync(ready)) {
     console.log('netkeiba member collection is not configured; public sources remain active');
     return;
   }
-  const requests = login ? [] : JSON.parse(fs.readFileSync(0, 'utf8')).map(sourceUrl);
+  const requests = login || checkSession ? [] : JSON.parse(fs.readFileSync(0, 'utf8')).map(sourceUrl);
   fs.mkdirSync(profile, {recursive:true});
   const context = await chromium.launchPersistentContext(profile, {
     headless:!login && !process.argv.includes('--visible'),
@@ -53,6 +54,16 @@ async function main() {
   });
   try {
     const page = context.pages()[0] || await context.newPage();
+    if (checkSession) {
+      await page.goto('https://user.sp.netkeiba.com/owner/prof.html', {waitUntil:'domcontentloaded',timeout:30000});
+      const active = await page.waitForFunction(() =>
+        location.hostname === 'user.sp.netkeiba.com' && location.pathname === '/owner/prof.html' &&
+        !document.body.innerText.includes('アカウントの登録が完了していません') &&
+        [...document.querySelectorAll('h1,h2')].some(h => /の活動履歴$/.test(h.innerText.trim())),
+      null, {timeout:10000}).then(() => true, () => false);
+      console.log(active ? 'netkeiba member session active' : 'netkeiba member session inactive');
+      return;
+    }
     if (login) {
       console.log('Complete the ordinary netkeiba login in the opened browser. No password is collected by this script.');
       await page.goto('https://user.sp.netkeiba.com/owner/prof.html', {waitUntil:'domcontentloaded'});
@@ -80,7 +91,7 @@ async function main() {
       if (!response || response.status() !== 200) throw new Error('netkeiba source unavailable; collection stopped');
       const body = await page.locator('body').innerText();
       if (preview.test(body) || !page.url().startsWith('https://db.sp.netkeiba.com/')) {
-        throw new Error('netkeiba member login expired or registration incomplete; collection stopped');
+        throw new Error('netkeiba member page unavailable; check the session and registered source identity');
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(body)) {
         throw new Error('netkeiba access check requires user attention; collection stopped');

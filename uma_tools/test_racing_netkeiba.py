@@ -1,13 +1,17 @@
 """Exercise membership previews, source identities and incremental missing-work selection."""
 import unittest
 
-from racing_pipeline.netkeiba import career, result, result_field_supplements
+from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key
 from sync_racing_netkeiba import source_plan
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_jbis_fallback_link_is_not_a_netkeiba_registered_identity(self):
+        self.assertEqual(horse_key('https://www.jbis.or.jp/horse/0000180808/'),'')
+        self.assertEqual(horse_key('https://db.netkeiba.com/horse/1980101425/'),'1980101425')
 
     def test_result_supplement_fills_gaps_without_replacing_official_values(self):
         primary={'id':'jbis-19991107-108-11','date':'1999-11-07','distance':3000,

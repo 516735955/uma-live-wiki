@@ -23,7 +23,9 @@ def race_key(url):
 
 
 def horse_key(url):
-    found = re.search(r'/horse/(?:result/)?([\da-zA-Z]+)/', urlsplit(url).path)
+    parsed=urlsplit(url)
+    if parsed.hostname not in ['db.netkeiba.com','db.sp.netkeiba.com','en.netkeiba.com']:return ''
+    found = re.search(r'/horse/(?:result/)?([\da-zA-Z]+)/', parsed.path)
     return found[1] if found else ''
 
 
