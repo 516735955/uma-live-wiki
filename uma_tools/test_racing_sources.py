@@ -8,9 +8,18 @@ from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
+from sync_racing_names import birthday as name_source_birthday
 
 
 class RacingSourceTests(unittest.TestCase):
+    def test_name_source_birthday_preserves_dates_inside_templates(self):
+        self.assertEqual(name_source_birthday('{{生年月日|1998|3|5}}<ref name="JBIS" />'),'1998-03-05')
+        self.assertEqual(name_source_birthday('{{生年月日と馬齢|p=0|1999|4|22}}'),'1999-04-22')
+        self.assertEqual(name_source_birthday('{{birth date and age|2014|03|11|df=yes}}'),'2014-03-11')
+        self.assertEqual(name_source_birthday('1997年2月10日'),'1997-02-10')
+        self.assertEqual(name_source_birthday('1998年'),'')
+        self.assertEqual(name_source_birthday('{{生年月日|1998|2|30}}'),'')
+
     def test_nar_person_reads_full_name_and_retirement_outside_heading(self):
         html='''<ul class="horseinfo"><li><h4 class="odd_title">西　浦　　勝　一</h4></li>
         <li><h4 class="odd_title mini">（ニシウラ　カツイチ）</h4></li><li>男</li><li><div>引退</div></li></ul>

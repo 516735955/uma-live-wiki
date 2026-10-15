@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Collect existing Chinese horse names after matching the dated source identity."""
 import argparse
+from collections import Counter
+from datetime import date
 import json
 import re
 import time
@@ -17,15 +19,26 @@ def normalized(value):
     return re.sub(r'\s+|\((?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ)\)','',unicodedata.normalize('NFKC',value)).casefold()
 
 def birthday(value):
-    raw=unicodedata.normalize('NFKC',plain(value))
-    found=re.search(r'(\d{4})[年.-]\s*(\d+)[月.-]\s*(\d+)',raw)
-    return f'{int(found[1])}-{int(found[2]):02}-{int(found[3]):02}' if found else ''
+    raw=unicodedata.normalize('NFKC',value)
+    template=re.search(r'\{\{\s*(?:生年月日(?:と馬齢)?|birth date(?: and age)?|bda)\s*\|([^{}]+)\}\}',raw,re.I)
+    if template:
+        parts=[part.strip() for part in template[1].split('|') if '=' not in part]
+        found=parts[:3] if len(parts)>=3 and all(re.fullmatch(r'\d+',part) for part in parts[:3]) else None
+    else:
+        match=re.search(r'(\d{4})[年./-]\s*(\d+)[月./-]\s*(\d+)',plain(raw))
+        found=match.groups() if match else None
+    try:return date(*map(int,found)).isoformat() if found else ''
+    except ValueError:return ''
 
 def chinese_names(titles):
-    time.sleep(3)
-    data=api_get('ja',{'action':'query','format':'json','formatversion':'2','redirects':'1',
-        'prop':'langlinks','lllang':'zh','lllimit':'max','titles':'|'.join(titles)})
-    pages=[page for page in data.get('query',{}).get('pages',[]) if page.get('langlinks')]
+    requested=list(dict.fromkeys([*titles,*(title+' (競走馬)' for title in titles if '(競走馬)' not in title)]))
+    pages=[]
+    for index in range(0,len(requested),40):
+        time.sleep(3)
+        data=api_get('ja',{'action':'query','format':'json','formatversion':'2','redirects':'1',
+            'prop':'langlinks','lllang':'zh','lllimit':'max','titles':'|'.join(requested[index:index+40])})
+        pages.extend(page for page in data.get('query',{}).get('pages',[]) if page.get('langlinks'))
+    pages=list({page['pageid']:page for page in pages}.values())
     if not pages:return []
     time.sleep(3)
     texts=api_get('ja',{'action':'query','format':'json','formatversion':'2','prop':'revisions',
@@ -42,11 +55,11 @@ def chinese_names(titles):
             depth+=1 if token.group()=='{{' else -1
             if depth==0:end=start.start()+token.end();break
         box=raw[start.start():end]
-        born=re.search(r'(?m)^\|\s*(?:生|foaled)\s*=\s*([^\n]+)',box)
+        born=re.search(r'(?m)^\s*\|\s*(?:生|生年月日|foaled)\s*=\s*([^\n]+)',box)
         title=page['langlinks'][0]['title']
         if not born or re.search(r'[\u3040-\u30ff]',title) or not re.search(r'[\u3400-\u9fff]',title):continue
         day=birthday(born[1])
-        name=re.search(r'(?m)^\|\s*(?:名|name)\s*=\s*([^\n]+)',box)
+        name=re.search(r'(?m)^\s*\|\s*(?:名|name)\s*=\s*([^\n]+)',box)
         names={normalized(re.sub(r'\s*\(競走馬\)$','',page['title']))}
         if name:names.add(normalized(plain(name[1])))
         entries.append({'names':names,'birthday':day,'zh':re.sub(r'\s*[（(][^()（）]*(?:馬|马|馬匹|马匹)[）)]$','',title),
@@ -71,7 +84,8 @@ def collect(limit=0):
         known=aliases.get(key,{})
         if known.get('ja')==entry['ja'] and known.get('birthday')==entry['birthday']:continue
         grouped.setdefault(entry['ja'],[]).append((key,entry))
-    titles=list(grouped)
+    frequency=Counter(row['horse']['name'] for source in [corpus.get('jra_races',{}),corpus.get('races',{}),regional.get('races',{})] for race in source.values() for row in race['entrants'])
+    titles=sorted(grouped,key=lambda title:(-frequency[title],title))
     if limit:titles=titles[:limit]
     batches=[titles[index:index+40] for index in range(0,len(titles),40)]
     print('Chinese name candidates',len(titles),'batches',len(batches),flush=True)
