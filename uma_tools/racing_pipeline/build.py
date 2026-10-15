@@ -237,6 +237,7 @@ def build():
     def attach(entity, key, relation,participation=None):
         row = reference(key); row['relation'] = relation
         previous=entity.get('related_horses',{}).get(key,{})
+        if previous.get('period'): row['period'] = previous['period']
         row['relations']=list(dict.fromkeys([*previous.get('relations',[]),relation]))
         row['participations']=list(previous.get('participations',[]))
         if participation and participation not in row['participations']:row['participations'].append(participation)
@@ -833,14 +834,23 @@ def build():
             if profile['year'] != roster.get('year') or not any(norm(row['name']) == norm(profile['name']) for row in roster.get('horses', [])): continue
             attach(item, key, '种牡马 · '+str(profile['year'])+'年名录')
             item['sources'].append({'label': 'JRHA '+str(profile['year'])+'年种牡马名录', 'url': profile['roster_source']})
+        roster = official.get('retirement_rosters', {}).get(custom['id'], {})
+        for resident in roster.get('horses', []):
+            matches = [key for key, horse in catalog['horses'].items() if pedigree_name(horse['ja']) == pedigree_name(resident['name'])
+                       and (prototype_by_jbis.get(resident['jbis_id']) == key if resident.get('jbis_id') else pedigree_name(horse['en']) == pedigree_name(resident.get('en')))]
+            if len(matches) != 1: continue
+            key = matches[0]
+            attach(item, key, '在籍记录' if roster.get('label') else '官网在籍名录')
+            if resident.get('image'): item.setdefault('images', []).append({'url': resident['image'], 'label': reference(key)['zh']+' · 牧场在籍档案照片', 'source': roster['source']})
+        if roster: item['sources'].append({'label': roster.get('label', '官方在籍马名录'), 'url': roster['source']})
         for notice in official.get('retirement_notices', {}).values():
             if custom.get('notice_source') != 'aeru' or notice.get('prototype_id') not in catalog['horses']: continue
             key = notice['prototype_id']
             if key not in item['related_horses']: attach(item, key, '养老记录')
             memorial = notice.get('memorial')
             if memorial and memorial.get('end_date'):
-                historical = memorial['end_date'] < calendar_date.today().isoformat()
-                item.setdefault('visits', []).append({'name': reference(key)['zh']+'纪念献花台'+('（历史项目）' if historical else ''), 'type': memorial['type'],
+                memorial_ended = memorial['end_date'] < calendar_date.today().isoformat()
+                item.setdefault('visits', []).append({'name': reference(key)['zh']+'纪念献花台'+('（历史项目）' if memorial_ended else ''), 'type': memorial['type'],
                     'paragraphs': [reference(key)['zh']+'的纪念献花台设于'+memorial['place']+'。'],
                     'facts': [['计划设置至', memorial['end_date']], ['地点', memorial['place']]], 'url': notice['source']})
         if custom.get('station_source') and not item['related_horses']: continue
@@ -1035,10 +1045,12 @@ def build():
                     item['grade']=current
                     if current not in item.setdefault('grades',[]):item['grades'].append(current)
             if kind=='farms':
+                facility_photos = []
                 for image in official.get('farm_images',{}).get(key,[]):
                     if not any(existing['url']==image['url'] for existing in item.get('images',[])):
-                        item.setdefault('images',[]).append({'url':image['url'],'label':item['zh']+' · '+image['type']+
+                        facility_photos.append({'url':image['url'],'label':item['zh']+' · '+image['type']+
                             ('（'+image['context_year']+'年赛事报道配图）' if image.get('context_year') else ''),'source':image['source']})
+                item['images'] = [*facility_photos, *item.get('images', [])]
                 if not item.get('photo') and item.get('images'):item['photo']=item['images'][0]['url']
             if kind=='people':
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)

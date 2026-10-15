@@ -21,10 +21,25 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person
-from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit
+from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_retirement_roster_pairs_names_and_keeps_graves_out_of_residents(self):
+        html = '''<title>在籍馬紹介</title><nav>タニノギムレット</nav>
+        <div class="wixui-repeater__item"><div data-testid="richTextElement">​タニノギムレット</div>
+        <div data-testid="richTextElement">Tanino Gimlet</div><img alt="タニノギムレット.jpg" src="https://static.wixstatic.com/media/horse.jpg/v1/fill/w_300/horse.jpg"></div>'''
+        roster = resort_roster(html, 'residents')
+        self.assertEqual(roster['horses'], [{'name': 'タニノギムレット', 'en': 'Tanino Gimlet', 'image': 'https://static.wixstatic.com/media/horse.jpg'}])
+        guide = '''<div class="farmDetail"><div class="section"><h2>繋養馬情報</h2>
+        <a href="/search_horse/0000310442.html">メイショウドトウ(IRE)</a></div>
+        <div class="section"><h2>お墓</h2><a href="/search_horse/0000760084.html">メイショウサムソン</a></div></div>'''
+        self.assertEqual([row['jbis_id'] for row in farm_residents(guide, 'https://uma-furusato.com/search_farm/1.html')['horses']], ['0000310442'])
+        closed = '<table><tr><th>見学期間</th><td>12月までの見学日は予約枠がすべて埋まりました。2027年1月以降は未定</td></tr></table>'
+        self.assertEqual(dict(station_visit(closed, 'https://uma-furusato.com/search_farm/105319.html')['facts'])['预约状态'], '暂停受理')
+        resort = '見学・来場 について 見学予約不要 営業時間 9:00〜15:00 木曜日が祝日の場合、翌日休場日'
+        self.assertEqual(dict(station_visit(resort, 'https://www.versailles-resort.com/visit2')['facts'])['公布时间'], '9:00—15:00')
+
     def test_stud_visits_follow_the_published_season_and_reject_changed_registration(self):
         html = '''<h1>優駿スタリオン種牡馬見学について</h1><table>
         <tr><th>見学期間</th><td>2027年8月2日（月）～2027年10月30日（土） ※毎週木曜日を除く</td></tr>

@@ -32081,6 +32081,20 @@
         "source": "https://uma-furusato.com/winner_info/37158.html",
         "context_year": "2010"
       }
+    ],
+    "versailles-resort": [
+      {
+        "url": "https://static.wixstatic.com/media/4cfc31_55c3c6bd4db74c96a3fc5dda61fa52bc~mv2.jpg",
+        "type": "接待楼",
+        "reported_caption": "受付グッズ棟_DSC6212.jpg",
+        "source": "https://www.versailles-resort.com/visit2"
+      },
+      {
+        "url": "https://static.wixstatic.com/media/4cfc31_8816f330d72f44a7ab0b751ed2ffa277~mv2.jpg",
+        "type": "场内景观",
+        "reported_caption": "6 牧場風景_DSC2704.jpg",
+        "source": "https://www.versailles-resort.com/visit2"
+      }
     ]
   },
   "farm_image_failures": {},
@@ -32821,6 +32835,339 @@
         ]
       ],
       "url": "https://www.arrowstud.jp/about.html"
+    },
+    "northern-lake": {
+      "name": "北方湖牧场见学",
+      "type": "预约见学",
+      "paragraphs": [
+        "截至12月的见学名额已满，2027年1月起的安排待公布。"
+      ],
+      "facts": [
+        [
+          "预约状态",
+          "暂停受理"
+        ],
+        [
+          "预约渠道",
+          "竞赛马故乡日高案内所，电话申请"
+        ]
+      ],
+      "url": "https://uma-furusato.com/search_farm/105319.html"
+    },
+    "east-stud": {
+      "name": "种牡马见学",
+      "type": "预约见学",
+      "paragraphs": [
+        "通过官方X私信、在线表单或指定短信渠道预约，在见学者停车场登记入场。"
+      ],
+      "facts": [
+        [
+          "公布期间",
+          "8月20日—10月31日"
+        ],
+        [
+          "公布时间",
+          "8:30—10:00"
+        ],
+        [
+          "入场登记",
+          "8:30—9:00"
+        ],
+        [
+          "预约截止",
+          "前一天22:00"
+        ]
+      ],
+      "url": "https://uma-furusato.com/search_farm/1360.html"
+    },
+    "versailles-resort": {
+      "name": "牧场见学",
+      "type": "牧场见学",
+      "paragraphs": [
+        "无需提前预约。到场后先在室外马场旁的商品店登记，再按现场地图参观。"
+      ],
+      "facts": [
+        [
+          "公布时间",
+          "9:00—15:00"
+        ],
+        [
+          "休园日",
+          "周四；周四逢节假日时改为次日休园"
+        ],
+        [
+          "登记地点",
+          "本场商品店"
+        ]
+      ],
+      "url": "https://www.versailles-resort.com/visit2"
+    }
+  },
+  "retirement_rosters": {
+    "versailles-resort": {
+      "source": "https://www.versailles-resort.com/%E5%9C%A8%E7%B1%8D%E9%A6%AC",
+      "horses": [
+        {
+          "name": "ローズキングダム",
+          "en": "Rose Kingdom",
+          "image": "https://static.wixstatic.com/media/8dd1da_8419d53e391b4e0b968360028e1b8d62~mv2.jpg"
+        },
+        {
+          "name": "アドマイヤジャパン",
+          "en": "Admire Japan",
+          "image": "https://static.wixstatic.com/media/8dd1da_543536cf1386464e9818cf6fc2ef262c~mv2.jpg"
+        },
+        {
+          "name": "スカーレットレディ",
+          "en": "Scarlet Lady",
+          "image": "https://static.wixstatic.com/media/8dd1da_de65202ae1d34d54b685c17486cde20f~mv2.jpg"
+        },
+        {
+          "name": "ヒルノダムール",
+          "en": "Hiruno d'Amour",
+          "image": "https://static.wixstatic.com/media/8dd1da_b7b57fca4497442d9f02cf580b4cc8ba~mv2.jpg"
+        },
+        {
+          "name": "タニノギムレット",
+          "en": "Tanino Gimlet",
+          "image": "https://static.wixstatic.com/media/8dd1da_40a321397db34cd7b2d61502526294d5~mv2.jpg"
+        },
+        {
+          "name": "ビービーガルダン",
+          "en": "B B Guldan",
+          "image": "https://static.wixstatic.com/media/8dd1da_e8d9c9be11fd483091de9fb9030b1d8b~mv2.jpg"
+        },
+        {
+          "name": "エタリオウ",
+          "en": "Etario",
+          "image": "https://static.wixstatic.com/media/8dd1da_3f3015caf4a84d68abd768aebf598581~mv2.jpg"
+        },
+        {
+          "name": "グランドリビエール",
+          "en": "Grande Riviere",
+          "image": "https://static.wixstatic.com/media/8dd1da_b98da11f34ec4d1b88fdbeefbc432a40~mv2.jpg"
+        },
+        {
+          "name": "アニバーサリー",
+          "en": "Anniversary",
+          "image": "https://static.wixstatic.com/media/8dd1da_eaf1da3e1fd74219918bfaf1a27562f5~mv2.jpg"
+        },
+        {
+          "name": "ロジクライ",
+          "en": "Logi Cry",
+          "image": "https://static.wixstatic.com/media/8dd1da_de10d9b2298e49a989a968c94c44b76d~mv2.jpg"
+        },
+        {
+          "name": "エンパイアペガサス",
+          "en": "Empire Pegasus",
+          "image": "https://static.wixstatic.com/media/8dd1da_b61068c0f44e48798870e1ac99b7ffd5~mv2.jpg"
+        },
+        {
+          "name": "ジョウノボヘミアン",
+          "en": "Jono Bohemian",
+          "image": "https://static.wixstatic.com/media/8dd1da_60202b43ed4448b8a2484288613c3334~mv2.jpg"
+        },
+        {
+          "name": "スイーズドリームス",
+          "en": "Seize Dreams",
+          "image": "https://static.wixstatic.com/media/8dd1da_82c84791fe4f49ab9e419657874d10e7~mv2.jpg"
+        },
+        {
+          "name": "レディアイコ",
+          "en": "Ready Aiko",
+          "image": "https://static.wixstatic.com/media/8dd1da_b98501313cb84dedae6166db8c8d57f2~mv2.jpg"
+        },
+        {
+          "name": "ルーカス",
+          "en": "Lucas",
+          "image": "https://static.wixstatic.com/media/8dd1da_8642caf3ffda4d7bb52eef6d863024ec~mv2.jpg"
+        },
+        {
+          "name": "オジュウチョウサン",
+          "en": "Oju Chosan",
+          "image": "https://static.wixstatic.com/media/8dd1da_639e80a6302246529ca32ae4959afc8a~mv2.jpg"
+        },
+        {
+          "name": "ノアヴァンクール",
+          "en": "Noir Vainqueur",
+          "image": "https://static.wixstatic.com/media/8dd1da_f97737c1f1b748f78dc41fbfcb456e6b~mv2.jpg"
+        },
+        {
+          "name": "スイートフラッグ",
+          "en": "Sweet Flag",
+          "image": "https://static.wixstatic.com/media/8dd1da_74dd33f1dd734dcf8f39b1fa6666a6e3~mv2.jpg"
+        },
+        {
+          "name": "ステラリード",
+          "en": "Stellar Lead",
+          "image": "https://static.wixstatic.com/media/8dd1da_f885a16a582248f196e86fa078527f10~mv2.jpg"
+        },
+        {
+          "name": "ダンスディレクター",
+          "en": "Dance Director",
+          "image": "https://static.wixstatic.com/media/8dd1da_de99d489f754415dbc9ea48a330c63be~mv2.jpg"
+        },
+        {
+          "name": "フサイチセブン",
+          "en": "Fusaichi Seven",
+          "image": "https://static.wixstatic.com/media/8dd1da_77448a071ade4725a8af88e5ad774701~mv2.jpg"
+        },
+        {
+          "name": "ナランフレグ",
+          "en": "Naran Huleg",
+          "image": "https://static.wixstatic.com/media/8dd1da_7e95e781e868427b92c03a76f6d8ecf8~mv2.jpg"
+        },
+        {
+          "name": "トウケイヘイロー",
+          "en": "Tokei Halo",
+          "image": "https://static.wixstatic.com/media/8dd1da_9a18aaa7243d4fb4ac2a43945c810b82~mv2.jpg"
+        },
+        {
+          "name": "ノヴェリスト",
+          "en": "Novellist",
+          "image": "https://static.wixstatic.com/media/8dd1da_504f868834c14b7bb056bb5c6e2d82d0~mv2.jpg"
+        },
+        {
+          "name": "オセアグレイト",
+          "en": "Ocea Great",
+          "image": "https://static.wixstatic.com/media/8dd1da_f9762f2bc58f4be18bb391c753b5b356~mv2.jpg"
+        },
+        {
+          "name": "ミスペンバリー",
+          "en": "Miss Pemberley",
+          "image": "https://static.wixstatic.com/media/8dd1da_03f7eb73349d48adae6fb88d6aa64565~mv2.jpg"
+        },
+        {
+          "name": "キタサンミカヅキ",
+          "en": "Kitasan Mikazuki",
+          "image": "https://static.wixstatic.com/media/8dd1da_0c25c2dd449b4d60ac0033e83f61aa6a~mv2.jpg"
+        },
+        {
+          "name": "ダンカーク",
+          "en": "Dunkirk",
+          "image": "https://static.wixstatic.com/media/8dd1da_385934bae77f45ee821a1ac5eefdd1fb~mv2.jpg"
+        },
+        {
+          "name": "ワンダーアキュート",
+          "en": "Wonder Acute",
+          "image": "https://static.wixstatic.com/media/8dd1da_b9a61ccf70c24dfd9c4734d3e8022f76~mv2.jpg"
+        },
+        {
+          "name": "サウンドスカイ",
+          "en": "Sound Sky",
+          "image": "https://static.wixstatic.com/media/8dd1da_6fffdd331fb44183abb995336890a0ff~mv2.jpg"
+        },
+        {
+          "name": "グランプリボス",
+          "en": "Grand Prix Boss",
+          "image": "https://static.wixstatic.com/media/8dd1da_77496f5d34de4a1692ee7cfacc0a39ed~mv2.jpg"
+        },
+        {
+          "name": "サイモンラムセス",
+          "en": "Saimon Ramesses",
+          "image": "https://static.wixstatic.com/media/8dd1da_43533f0c177c44f0a0111414147d0443~mv2.jpg"
+        },
+        {
+          "name": "ケイティブレイブ",
+          "en": "K T Brave",
+          "image": "https://static.wixstatic.com/media/8dd1da_c287bf71219e4718a53129d989284fbd~mv2.jpg"
+        },
+        {
+          "name": "クリノガウディー",
+          "en": "Kurino Gaudi",
+          "image": "https://static.wixstatic.com/media/8dd1da_05291106a11e4ee5829458b8848d8333~mv2.jpg"
+        },
+        {
+          "name": "ディサイファ",
+          "en": "Decipher",
+          "image": "https://static.wixstatic.com/media/8dd1da_320deae94b6c41e485c2366320e601af~mv2.jpg"
+        },
+        {
+          "name": "ジェネラーレウーノ",
+          "en": "Generale Uno",
+          "image": "https://static.wixstatic.com/media/8dd1da_145e603d351147779114f1340ab4b42c~mv2.jpg"
+        },
+        {
+          "name": "エポカドーロ",
+          "en": "Epoca d'Oro",
+          "image": "https://static.wixstatic.com/media/4cfc31_8b0e5d28faee496f9146365de1bd5ba1~mv2.jpg"
+        },
+        {
+          "name": "ラニ",
+          "en": "Lani",
+          "image": "https://static.wixstatic.com/media/4cfc31_822884226c734f46a0b469d5907657f0~mv2.jpg"
+        },
+        {
+          "name": "トランセンド",
+          "en": "Transcend",
+          "image": "https://static.wixstatic.com/media/4cfc31_82a208bbf90244ffbdca3198ab7d7323~mv2.jpg"
+        },
+        {
+          "name": "エイシンフラッシュ",
+          "en": "Eishin Flash",
+          "image": "https://static.wixstatic.com/media/4cfc31_5b0590a2fcfa479ba8d0bda85d583e22~mv2.jpg"
+        },
+        {
+          "name": "プラダリア",
+          "en": "Pradaria",
+          "image": "https://static.wixstatic.com/media/4cfc31_12eb8b8d62944de18d0cfb87c6f477ed~mv2.jpg"
+        },
+        {
+          "name": "ワイノット",
+          "en": "Whynot",
+          "image": "https://static.wixstatic.com/media/4cfc31_16ef232f076945839d2d460a22908ada~mv2.jpg"
+        },
+        {
+          "name": "ヤングマンパワー",
+          "en": "Young Man Power",
+          "image": "https://static.wixstatic.com/media/4cfc31_ab4acdda8e184ce1901a8cd7e98d1ce2~mv2.jpg"
+        },
+        {
+          "name": "アルバート",
+          "en": "Albert",
+          "image": "https://static.wixstatic.com/media/4cfc31_37789f7874374461967c7996c682c85f~mv2.jpg"
+        }
+      ]
+    },
+    "northern-lake": {
+      "source": "https://uma-furusato.com/search_farm/105319.html",
+      "label": "JBBA 在籍资料",
+      "horses": [
+        {
+          "name": "メイショウドトウ(IRE)",
+          "jbis_id": "0000310442"
+        }
+      ]
+    },
+    "east-stud": {
+      "source": "https://uma-furusato.com/search_farm/1360.html",
+      "label": "JBBA 在籍资料",
+      "horses": [
+        {
+          "name": "インカンテーション",
+          "jbis_id": "0001126608"
+        },
+        {
+          "name": "エイシンヒカリ",
+          "jbis_id": "0001137511"
+        },
+        {
+          "name": "ダノンレジェンド(USA)",
+          "jbis_id": "0001162685"
+        },
+        {
+          "name": "ハッピースプリント",
+          "jbis_id": "0001135823"
+        },
+        {
+          "name": "ヒストリカル",
+          "jbis_id": "0001101205"
+        },
+        {
+          "name": "マジェスティックウォリアー(USA)",
+          "jbis_id": "0001083691"
+        }
+      ]
     }
   }
 }

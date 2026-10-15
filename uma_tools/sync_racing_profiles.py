@@ -29,7 +29,7 @@ def collect_stations(data):
         if not urls: raise ValueError('JRHA facility directory is missing')
         failures.pop(index_url, None)
     except (OSError, ValueError) as error:
-        failures[index_url] = str(error)[:150]; return
+        failures[index_url] = str(error)[:150]; urls = []
     horses = read_window(ROOT/'data/horses_details.js')
     by_name = {}
     for key, horse in horses.items():
@@ -56,14 +56,27 @@ def collect_stations(data):
             except Exception as error:
                 failures[entry['source']] = str(error)[:150]
     print('JRHA station directories',len(stations),'verified prototype profiles',len(profiles),flush=True)
-    from racing_pipeline.facilities import station_visit
+    from racing_pipeline.facilities import station_visit, resort_photos, farm_residents
     visits = data.setdefault('station_visits', {})
     for key, source in [('yushun-stallion', 'https://www.yushun-company.com/field-trip/'),
-                        ('arrow-stud', 'https://www.arrowstud.jp/about.html')]:
+                        ('arrow-stud', 'https://www.arrowstud.jp/about.html'),
+                        ('versailles-resort', 'https://www.versailles-resort.com/visit2'),
+                        ('northern-lake', 'https://uma-furusato.com/search_farm/105319.html'),
+                        ('east-stud', 'https://uma-furusato.com/search_farm/1360.html')]:
         try:
-            visits[key] = station_visit(fetch(source), source)
+            html = fetch(source)
+            visits[key] = station_visit(html, source)
+            if key == 'versailles-resort': data.setdefault('farm_images', {})[key] = resort_photos(html, source)
+            if key in ['northern-lake', 'east-stud']:
+                data.setdefault('retirement_rosters', {})[key] = farm_residents(html, source)
             failures.pop(source, None)
         except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    from racing_pipeline.facilities import resort_roster
+    source = 'https://www.versailles-resort.com/%E5%9C%A8%E7%B1%8D%E9%A6%AC'
+    try:
+        data.setdefault('retirement_rosters', {})['versailles-resort'] = resort_roster(fetch(source), source)
+        failures.pop(source, None)
+    except (OSError, ValueError) as error: failures[source] = str(error)[:150]
 
 
 def collect_retirement_notices(data):

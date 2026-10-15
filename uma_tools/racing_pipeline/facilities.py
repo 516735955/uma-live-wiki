@@ -18,10 +18,35 @@ BASE='https://uma-furusato.com/'
 def station_visit(html, url):
     """Read dated visitor schedules from the facilities' own visitor sections."""
     soup = BeautifulSoup(html, 'lxml')
+    fields = {text(row.find('th')): text(row.find('td')) for row in soup.select('tr') if row.find('th') and row.find('td')}
+    if url == 'https://www.versailles-resort.com/visit2':
+        body = text(soup)
+        hours = re.search(r'(\d{1,2}:\d{2})[〜～—-](\d{1,2}:\d{2})', body)
+        if not hours or not re.search(r'見学・来場\s*について', body) or '見学予約不要' not in body or not re.search(r'木曜日が祝日の場合[、,]?\s*翌日休場日', body):
+            raise ValueError('Versailles visitor hours or registration conditions changed')
+        return {'name': '牧场见学', 'type': '牧场见学', 'paragraphs': ['无需提前预约。到场后先在室外马场旁的商品店登记，再按现场地图参观。'],
+                'facts': [['公布时间', hours[1]+'—'+hours[2]], ['休园日', '周四；周四逢节假日时改为次日休园'],
+                          ['登记地点', '本场商品店']], 'url': url}
+    if url == 'https://uma-furusato.com/search_farm/105319.html':
+        period = fields.get('見学期間', '')
+        future = re.search(r'(\d{4})年(\d+)月以降', period)
+        full = re.search(r'(\d+)月までの見学日', period)
+        if not full or not future or '予約枠がすべて埋まり' not in period or '未定' not in period:
+            raise ValueError('Northern Lake booking availability changed')
+        return {'name': '北方湖牧场见学', 'type': '预约见学',
+                'paragraphs': ['截至'+full[1]+'月的见学名额已满，'+future[1]+'年'+future[2]+'月起的安排待公布。'],
+                'facts': [['预约状态', '暂停受理'], ['预约渠道', '竞赛马故乡日高案内所，电话申请']], 'url': url}
+    if url == 'https://uma-furusato.com/search_farm/1360.html':
+        days = re.search(r'(\d+)/(\d+)[～〜—-](\d+)/(\d+)', fields.get('見学期間', ''))
+        times = re.findall(r'(\d{1,2}:\d{2})[～〜—-](\d{1,2}:\d{2})', fields.get('見学時間', ''))
+        booking = re.search(r'前日の(\d+)時まで', fields.get('事前連絡', ''))
+        if not days or len(times) != 2 or not booking: raise ValueError('East Stud visitor schedule changed')
+        return {'name': '种牡马见学', 'type': '预约见学', 'paragraphs': ['通过官方X私信、在线表单或指定短信渠道预约，在见学者停车场登记入场。'],
+                'facts': [['公布期间', f'{days[1]}月{days[2]}日—{days[3]}月{days[4]}日'], ['公布时间', '—'.join(times[0])],
+                          ['入场登记', '—'.join(times[1])], ['预约截止', '前一天'+booking[1]+':00']], 'url': url}
     if url == 'https://www.yushun-company.com/field-trip/':
         if '優駿スタリオン種牡馬見学' not in text(soup.find('h1')):
             raise ValueError('Yushun visitor project heading is missing')
-        fields = {text(row.find('th')): text(row.find('td')) for row in soup.select('tr') if row.find('th') and row.find('td')}
         dates = re.findall(r'(\d{4})年(\d+)月(\d+)日', fields.get('見学期間', ''))
         hours = re.findall(r'午後(\d+)時(\d+)分', fields.get('見学時間', ''))
         if len(dates) != 2 or len(hours) != 2 or '毎週木曜日を除く' not in fields['見学期間'] or '当日午前10時' not in fields.get('申込受付', '') or '午後3時まで' not in fields['申込受付']:
@@ -44,6 +69,49 @@ def station_visit(html, url):
                 'facts': [['公布期间', f'{days[1]}月{days[2]}日—{days[3]}月{days[4]}日'],
                           ['公布时间', hours[1]+'—'+hours[2]], ['登记截止', cutoff[1]]], 'url': url}
     raise ValueError('Unsupported official visitor project')
+
+
+def resort_roster(html, url):
+    """Read paired original names from actual resident cards, excluding menu lists."""
+    soup = BeautifulSoup(html, 'lxml')
+    if not soup.title or '在籍馬' not in text(soup.title): raise ValueError('Resident horse directory is missing')
+    horses = []
+    for item in soup.select('.wixui-repeater__item'):
+        names = [text(part).replace('\u200b', '').strip() for part in item.select('[data-testid="richTextElement"]')]
+        image = item.select_one('img[src][alt]')
+        if len(names) != 2 or not image or not re.search(r'[\u3040-\u30ff]', names[0]) or not re.fullmatch(r"[A-Za-z .’'-]+", names[1]): continue
+        if pedigree_name(re.sub(r'\.(?:jpg|png|webp)$', '', image['alt'], flags=re.I)) != pedigree_name(names[0]): continue
+        horses.append({'name': names[0], 'en': names[1], 'image': wix_original_image(image, url)})
+    if not horses: raise ValueError('Resident horse cards are missing')
+    return {'source': url, 'horses': horses}
+
+
+def farm_residents(html, url):
+    soup = BeautifulSoup(html, 'lxml')
+    sections = [heading.parent for heading in soup.select('.farmDetail .section h2') if text(heading) == '繋養馬情報']
+    if not sections: raise ValueError('JBBA resident horse section is missing')
+    horses = []
+    for section in sections:
+        for anchor in section.select('a[href]'):
+            found = re.fullmatch(r'https://uma-furusato.com/search_horse/(\d{10})\.html', urljoin(url, anchor['href']))
+            if found: horses.append({'name': text(anchor), 'jbis_id': found[1]})
+    return {'source': url, 'label': 'JBBA 在籍资料', 'horses': horses}
+
+
+def wix_original_image(image, url):
+    source = urljoin(url, image['src'])
+    if urlsplit(source).hostname != 'static.wixstatic.com': raise ValueError('Wix image CDN changed')
+    return source.split('/v1/', 1)[0]
+
+
+def resort_photos(html, url):
+    soup = BeautifulSoup(html, 'lxml')
+    photos = []
+    for image in soup.select('img[src][alt]'):
+        label = image['alt']
+        category = '场内景观' if '牧場風景' in label else '接待楼' if '受付グッズ棟' in label else ''
+        if category: photos.append({'url': wix_original_image(image, url), 'type': category, 'reported_caption': label, 'source': url})
+    return photos
 
 
 def jrha_station(html, url):
