@@ -1,5 +1,9 @@
 {
   "names": {
+    "Waverley Star": "维弗利之星", "Our Waverley Star": "维弗利之星", "The Filbert": "菲尔伯特",
+    "Dandy Andy": "花花安迪", "Drought": "旱灾", "Drawn": "卓恩", "Dinky Flyer": "小巧飞侠",
+    "Tristram": "特里斯特兰", "Ma Chiquita": "玛奇基塔", "Abaridy": "阿巴里迪",
+    "Society Bay": "社交湾", "Roman Artist": "罗马艺术家", "Imprimateur": "印普里马特",
     "ヨシノメモリー": "吉野回忆", "ボナンザーメモリー": "波南扎回忆", "ムテキボーイ": "无敌少年",
     "ファストフレンド": "忠心好友", "メジロライデン": "目白雷电", "ベルグチケット": "贝尔格奖券",
     "チャームアスリープ": "魅力睡眠", "シーキングザダイヤ": "寻钻宝", "プリサイスマシーン": "精密机器",
@@ -870,6 +874,7 @@
     "東京ホースレーシング": "东京赛马"
   },
   "terms": {
+    "コックスプレート": "觉士盾",
     "Boston, Massachusetts": "美国马萨诸塞州波士顿", "Erath, Louisiana": "美国路易斯安那州伊拉斯", "New York City, New York": "美国纽约州纽约市", "Lexington, Kentucky": "美国肯塔基州列克星敦",
     "仏ダービー": "法国德比", "愛ダービー": "爱尔兰德比", "サンクルー大賞": "圣云大赛", "ノーブルダムゼルハンデキャップ": "贵妇让磅赛", "売布特別": "卖布特别赛",
     "海 外": "海外", "米国産": "美国产", "愛国産": "爱尔兰产", "新国産": "新西兰产", "新国产": "新西兰产", "加国産": "加拿大产", "競走馬のふるさと案内所": "赛马故乡向导",
@@ -1662,6 +1667,14 @@
     "速": "快"
   },
   "person_names": {
+    "Gary Stewart": "加里·斯图尔特", "Lance O'Sullivan": "苏利云", "Garry Murphy": "加里·墨菲",
+    "John Marshall": "马素尔", "Darren Gauci": "达伦·高奇", "Pat Hyland": "帕特·海兰德",
+    "Greg Hall": "格雷格·霍尔", "Gary Willetts": "加里·威利茨", "Shane Dye": "戴胜",
+    "Gary Doughty": "加里·道蒂", "R Stocker": "R.斯托克", "M Logue": "M.洛格", "P Shepherd": "P.谢泼德",
+    "Dave O’Sullivan": "苏礼云", "D N Couchman": "D. N.考奇曼", "C V Cerchi": "C. V.切尔基",
+    "John Meagher": "约翰·米格尔", "Les Bridge": "莱斯·布里奇", "K J Walker": "K. J.沃克",
+    "Geoff Murphy": "杰夫·墨菲", "Neville Begg": "内维尔·贝格", "S Watkins": "S.沃特金斯",
+    "G Setchell": "G.塞切尔", "Dr Geoff Chapman": "杰夫·查普曼博士",
     "C. 麦卡伦": "克里斯·麦卡伦", "R. 罗梅罗": "兰迪·罗梅罗", "R. 弗兰克尔": "罗伯特·弗兰克尔", "C. 麦戈伊": "克劳德·麦戈伊三世",
     "J.ウィンター": "J.温特",
     "C. BENIADA": "C.贝尼亚达", "CG. MILBANK": "C.G.米尔班克", "CHRIS A. DWYER": "克里斯A.德怀尔",
@@ -4891,6 +4904,17 @@
     }
   ],
   "courses": {
+    "course-ムーニーバレー": {
+      "en": "Moonee Valley · The Valley", "country": "澳大利亚", "region": "维多利亚州墨尔本", "status": "改建中", "surfaces": ["草地"],
+      "description": "墨尔本满利谷赛马俱乐部的历史赛场，以觉士盾及夜间赛马闻名。",
+      "facts": [["所在地", "澳大利亚 · 墨尔本满利塘"], ["首次赛期", "1883年9月15日"], ["运营方", "满利谷赛马俱乐部"]],
+      "paragraphs": [
+        {"title": "沿革", "text": "威廉·塞缪尔·考克斯于1883年购入土地建设赛场，同年9月举行首次赛期。觉士盾于1922年创设，成为赛场的重要赛事；碎骨机在这里赢得1986年觉士盾。"},
+        {"title": "改建与历史场地", "text": "赛场在2025年觉士盾赛期后启动改建，项目包括调整跑道与新建看台。2026年觉士盾改在费明顿举行。1986年的比赛记录属于改建前的满利谷场地。"}
+      ],
+      "tracks": [{"name": "1986年觉士盾", "period": "历史比赛条件", "facts": [["场地", "草地"], ["比赛距离", "2040米"]], "source": "https://www.thevalley.com.au/racing/ws-cox-plate"}],
+      "sources": [{"label": "官方赛场历史", "url": "https://www.thevalley.com.au/about/about-mvrc"}, {"label": "官方改建项目", "url": "https://www.thevalley.com.au/redevelopment"}]
+    },
     "course-ケルン": {
       "en": "Cologne-Weidenpesch", "country": "德国", "region": "北莱茵-威斯特法伦州科隆", "surfaces": ["草地"], "official_url": "https://koeln-galopp.de/",
       "description": "位于魏登佩施公园内的科隆赛场，举办欧洲赏及德国经典赛事。",
@@ -6032,6 +6056,15 @@
     "event-羽田盃(s1)3歳オープン重賞": "event-羽田盃"
   },
   "events": {
+    "event-コックスプレート": {
+      "en": "W. S. Cox Plate", "description": "澳大利亚以马龄与性别定负重的中距离一级赛，1922年创设。",
+      "facts": [["创设", "1922年"], ["主办方", "满利谷赛马俱乐部"], ["经典赛距", "2040米（1986—2025年满利谷场地）"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "赛事为纪念满利谷赛马俱乐部创办人威廉·塞缪尔·考克斯而设，处于澳大利亚春季赛马嘉年华的重要时段。历史上先后采用1900、2000、2050米，1986年在满利谷改为2040米。"},
+        {"title": "场地与历届比赛", "text": "碎骨机于1986年赢得本赛。满利谷赛场在2025年赛期后启动改建，2026年赛事首次转往费明顿举行；历届比赛各自保留当年的场地与条件。"}
+      ],
+      "sources": [{"label": "官方赛事历史", "url": "https://www.thevalley.com.au/racing/ws-cox-plate"}, {"label": "2026年官方赛事安排", "url": "https://www.thevalley.com.au/ladbrokes-cox-plate-carnival"}]
+    },
     "event-東京大賞典": {
       "zh": "东京大赏典",
       "description": "年末的泥地中距离 GI。",
@@ -11353,6 +11386,9 @@
     }
   },
   "source_identities": {
+    "english_result_tables": [
+      {"url": "https://en.wikipedia.org/wiki/Race_of_the_Century_(horse_racing)", "prototype_id": "bonecrusher", "date": "1986-10-25", "english_name": "W. S. Cox Plate"}
+    ],
     "public_archive": {
       "treve": {
         "url": "https://www.ahonoora.com/treve.html",
@@ -11394,6 +11430,7 @@
   },
   "person_aliases": {
     "trainer": {
+      "Frank Ritchie": "F.T.リッチー",
       "F. PALMER": "F.パーマー", "JL. DUNLOP": "John Dunlop",
       "J.L.Dunlop": "John Dunlop", "J.L.ダンロップ": "John Dunlop", "J.ダンロップ": "John Dunlop",
       "KOICHI YAMAOKA": "山岡恒一",
@@ -11408,6 +11445,7 @@
       "F.FUKUNAGA": "福永二三雄"
     },
     "jockey": {
+      "Gary Stewart": "G.M.スチュワート",
       "P.J.エデリー": "Pat Eddery", "J.A.Reid": "John Reid", "J.リード": "John Reid",
       "P.C.ブドー": "P.ブドー",
       "O.ペスリエ": "O.ペリエ"

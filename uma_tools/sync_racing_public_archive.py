@@ -3,12 +3,13 @@
 from concurrent.futures import ThreadPoolExecutor,as_completed
 from datetime import date as calendar_date
 import json
+import argparse
 import re
 import unicodedata
 from urllib.parse import urljoin
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
-from racing_pipeline.public_archive import profile,result
+from racing_pipeline.public_archive import profile,result,english_result_table
 from racing_pipeline.sources import horse_identity
 
 DESTINATION=ROOT/'data/racing/historical_sources.json'
@@ -16,9 +17,27 @@ BASE='https://www.ahonoora.com/'
 
 def norm(value):return re.sub(r'\s+|\((?:JPN|USA|CAN|GB|IRE|FR|NZ|AUS)\)','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
-def collect():
+def collect_tables(data, originals):
+    definitions = read_json(ROOT/'data/racing/overrides.json',{}).get('source_identities',{}).get('english_result_tables',[])
+    for definition in definitions:
+        source = definition['url']; key = definition['prototype_id']
+        try:
+            rows = [row for row in data.get('careers',{}).get(key,{}).get('records',[]) if row['date'] == definition['date']]
+            if key not in originals or len(rows) != 1: raise ValueError('Verified career edition is missing or ambiguous')
+            race = english_result_table(fetch(source), source, {**rows[0], 'english_name': definition['english_name']}, originals[key])
+            data.setdefault('supplemental_races',{})[race['id']] = race
+            rows[0]['race_id'] = race['id']
+            data.setdefault('failures',{}).pop(source,None)
+        except (OSError, ValueError) as error: data.setdefault('failures',{})[source] = str(error)[:160]
+    print('English complete result tables',sum(race.get('source_label') == '维基百科 · 历史全场名单' for race in data.get('supplemental_races',{}).values()),flush=True)
+
+
+def collect(tables_only=False):
     data=read_json(DESTINATION,{'races':{},'failures':{}})
     originals=read_window(ROOT/'data/horses_details.js')
+    if tables_only:
+        collect_tables(data, originals)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
     established=read_json(ROOT/'data/racing/overrides.json',{}).get('source_identities',{}).get('public_archive',{})
     regional=read_json(ROOT/'data/racing/regional_sources.json',{})
@@ -81,7 +100,7 @@ def collect():
                 data['careers'][key]=item;data['failures'].pop(url,None)
             except Exception as error:data['failures'][url]=str(error)[:160]
     verified={item['source_url']:key for key,item in data['careers'].items()}
-    existing={race['source_url']:race for race in data['supplemental_races'].values()}
+    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') != '维基百科 · 历史全场名单'}
     requests=set(existing) | {row['source_url'] for key,item in data['careers'].items() for row in item['records'] if (key,row['date']) not in covered and (key,row['date'],str(row['place'])) not in performances and row['source_url']!=item['source_url'] and row['source_url'] not in existing}
     fields={}
     for item in data['careers'].values():
@@ -122,7 +141,10 @@ def collect():
         for row in item['records']:
             race=existing.get(row['source_url'])
             row['race_id']=performances.get((key,row['date'],str(row['place']))) or (race['id'] if race else '')
+    collect_tables(data, originals)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
     print('Public archive careers',len(data['careers']),'full results',len(data['supplemental_races']),flush=True)
 
-if __name__=='__main__':collect()
+if __name__=='__main__':
+    parser=argparse.ArgumentParser();parser.add_argument('--tables-only',action='store_true')
+    collect(parser.parse_args().tables_only)

@@ -89,6 +89,10 @@ def browser_fetch(urls, refresh=False):
         if completed.returncode:
             status = re.search(r'netkeiba source unavailable \(HTTP (\d{3})\)', completed.stderr)
             reason = 'HTTP ' + status[1] if status else 'member page unavailable' if 'netkeiba member page unavailable' in completed.stderr else 'network change' if 'ERR_NETWORK_CHANGED' in completed.stderr else 'browser protocol error' if 'SyntaxError' in completed.stderr and 'JSON' in completed.stderr else 'source session or transport error'
+            source = re.search(r'netkeiba member page unavailable: (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/)', completed.stderr, re.I)
+            if source: reason += '; ' + source[1]
+            request = re.search(r'netkeiba request failed: (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/) \((timeout|transport error)\)', completed.stderr, re.I)
+            if request: reason = request[2] + '; ' + request[1]
             raise RuntimeError('netkeiba browser stopped (' + reason + '); previously cached pages remain available')
 
 

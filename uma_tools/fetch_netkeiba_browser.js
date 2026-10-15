@@ -84,7 +84,13 @@ async function main() {
     for (const url of requests) {
       const file = path.join(cache, crypto.createHash('sha1').update(url).digest('hex').slice(0,16) + '.txt');
       if (!refresh && fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < 86400000) continue;
-      const response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
+      let response;
+      try {
+        response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
+      } catch (error) {
+        const reason = /timeout|timed out/i.test(error.message) ? 'timeout' : 'transport error';
+        throw new Error('netkeiba request failed: ' + url + ' (' + reason + ')');
+      }
       if (response && response.status() === 404) {
         console.log('netkeiba source not published: ' + url);
         continue;
@@ -103,7 +109,7 @@ async function main() {
         return {text:bodyText, html:'<!doctype html><meta charset="utf-8">' + parsed.body.outerHTML};
       }, await response.text());
       if (preview.test(document.text) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
-        throw new Error('netkeiba member page unavailable; check the session and registered source identity');
+        throw new Error('netkeiba member page unavailable: ' + url + '; check the session and registered source identity');
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {
         throw new Error('netkeiba access check requires user attention; collection stopped');

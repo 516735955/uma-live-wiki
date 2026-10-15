@@ -9,7 +9,7 @@ from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
-from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images
@@ -25,6 +25,20 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_english_historical_order_requires_full_field_and_matching_career_runner(self):
+        html = '''<p>1986 W. S. Cox Plate</p><table><tr><th>Place</th><th>Horse</th><th>Jockey</th><th>Weight</th><th>Trainer</th></tr>
+        <tr><td>1</td><td>Bonecrusher</td><td>Gary Stewart</td><td>57</td><td>Frank Ritchie</td></tr>
+        <tr><td>2</td><td>Waverley Star</td><td>Lance O'Sullivan</td><td>57</td><td>Dave O'Sullivan</td></tr></table>'''
+        expected = {'english_name': 'W. S. Cox Plate', 'date': '1986-10-25', 'field': 2, 'place': '1', 'weight': 57,
+                    'time': '2:07.2', 'name': 'コックスプレート', 'track': 'ムーニーバレー', 'surface': '芝', 'distance': 2040, 'source_url': 'career'}
+        horse = {'id': 'bonecrusher', 'en': 'Bonecrusher', 'jbis': 'horse-source'}
+        race = english_result_table(html, 'https://en.wikipedia.org/wiki/Edition', expected, horse)
+        self.assertEqual(race['entrants'][0]['prototype_id'], 'bonecrusher')
+        self.assertEqual(race['entrants'][1]['time'], '')
+        self.assertIsNone(race['entrants'][0]['earnings'])
+        for change in [{'field': 3}, {'date': '1987-10-25'}, {'weight': 58}, {'place': '2'}]:
+            with self.assertRaises(ValueError): english_result_table(html, 'edition', {**expected, **change}, horse)
+
     def test_retirement_roster_pairs_names_and_keeps_graves_out_of_residents(self):
         html = '''<title>在籍馬紹介</title><nav>タニノギムレット</nav>
         <div class="wixui-repeater__item"><div data-testid="richTextElement">​タニノギムレット</div>
