@@ -140,7 +140,11 @@ def result(html,url,expected_field=None):
         parts=re.fullmatch(r'(?:(\d+(?:\.\d+)?)億)?(?:(\d+(?:\.\d+)?)万)?([\d,.]*)',amount)
         if not parts:continue
         value=float(parts[1] or 0)*100000000+float(parts[2] or 0)*10000+float((parts[3] or '0').replace(',',''))
-        prizes[rank]=(value,'JPY' if currency=='円' else currency)
+        currency='JPY' if currency=='円' else currency
+        previous=prizes.get(rank)
+        if previous and previous[1]!=currency:
+            raise ValueError('Public result prize components use different currencies')
+        prizes[rank]=(value+(previous[0] if previous else 0),currency)
     currencies={value[1] for value in prizes.values()}
     for row in entrants:
         if row['place'] in prizes:

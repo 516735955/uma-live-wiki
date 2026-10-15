@@ -123,6 +123,9 @@ def build():
         match=re.search(r'(\d{4})[./年-]\s*(\d{1,2})[./月-]\s*(\d{1,2})',value)
         return f'{int(match[1])}-{int(match[2]):02}-{int(match[3]):02}' if match else zh(value)
 
+    def quantity(value):
+        return f'{value:g}' if isinstance(value,(int,float)) else str(value or '')
+
     catalog = {kind: {} for kind in ['events','races','people','farms','clubs','courses','cards','horses']}
     prototype_by_jbis = {horse_identity(h.get('jbis', '')): key for key, h in originals.items()
                          if horse_identity(h.get('jbis', '')) and h.get('cids')}
@@ -219,7 +222,7 @@ def build():
         return aliases.get(norm(name),name)
 
     def person(name, role, url='', affiliation=''):
-        if not name:return '',{'related_horses':{},'records':[]}
+        if not name or re.fullmatch(r'[\s―—‐–ー･・?？-]+',name):return '',{'related_horses':{},'records':[]}
         original_name=name;name=canonical_person(name,role,url)
         reference=(role,unquote(url))
         key = person_refs.get(reference,'person-' + norm(name)) if url else 'person-'+norm(name)
@@ -350,8 +353,9 @@ def build():
         code = race_id.split('-')[-2] if race_id.startswith('jbis-') else venue_codes.get(norm(course_name),norm(course_name))
         if code=='225':code='107';course_name='中京'
         if code=='224' and raw['date']<'2022-04-08':code='224-old';course_name='名古屋（旧址）'
+        if code=='210' and raw['date']<'1996-03-18':code='210-old';course_name='盛岡（旧址）'
         course_id = 'course-' + code
-        country='日本' if code=='224-old' or code.isdigit() and 101<=int(code)<=299 or 'jra.go.jp' in raw['source_url'] or 'keiba.go.jp' in raw['source_url'] else region_country
+        country='日本' if code in ['224-old','210-old'] or code.isdigit() and 101<=int(code)<=299 or 'jra.go.jp' in raw['source_url'] or 'keiba.go.jp' in raw['source_url'] else region_country
         course = catalog['courses'].setdefault(course_id,{'id':course_id,'kind':'courses','zh':zh(course_name)+'赛马场','country':country,
             'ja':course_name,'facts':[['名称',zh(course_name)+'赛马场']], 'paragraphs':[],
             'sources':[{'label':'JBIS 场地与比赛资料','url':raw['source_url']}], 'images':[], 'records':[], 'related_horses':{}})
@@ -363,11 +367,11 @@ def build():
                          ['场地',zh(raw.get('surface',''))],['天气',zh(raw.get('weather',''))],['场地状况',zh(raw.get('condition',''))]],
                 'paragraphs':[], 'images':[], 'anime':[], 'earnings_currency':raw.get('earnings_currency') or ('JPY' if country=='日本' else ''),
                 'earnings_unit':raw.get('earnings_unit',10000 if country=='日本' else 1),'country':country,
-                'hero_facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (str(raw['distance'])+' 米' if raw.get('distance') else '')],['场地',zh(raw.get('surface',''))]],
+                'hero_facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],['场地',zh(raw.get('surface',''))]],
                 'source_type':raw.get('source_type') or ('jra' if 'jra.go.jp' in raw['source_url'] else 'nar' if 'keiba.go.jp' in raw['source_url'] else 'archive' if 'ahonoora.com' in raw['source_url'] else 'jbis')}
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
-        race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',str(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',str(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',raw.get('condition')),('发走（当地时间）',raw.get('start_time')),('出走数量',str(raw.get('field') or first.get('field') or sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in raw['entrants'])))] if value]
+        race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',raw.get('condition')),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(raw.get('field') or first.get('field') or sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in raw['entrants'])))] if value]
         numbers=Counter(row.get('number') for row in race['entrants'] if row.get('number') is not None)
         for entrant_index,row in enumerate(race['entrants'],1):
             number=row.get('number')
@@ -433,7 +437,12 @@ def build():
                     row['earnings'] = source_row['earnings']
                     row['earnings_currency']=source_row.get('earnings_currency','JPY')
                     row['earnings_unit']=source_row.get('earnings_unit',10000)
-                if source_row.get('jockey') and not row['jockey'].get('name'):
+                named_jockey=source_row.get('jockey',{})
+                if raw.get('source_language')=='en' and 'jbis.jp/race/result/' in raw['source_url'] and re.search(r'[\u3400-\u9fff]',named_jockey.get('name','')) and not re.search(r'[\u3400-\u9fff\u3040-\u30ff]',row['jockey'].get('name','')):
+                    row['reported_jockey']=row['jockey']
+                    row['jockey']=dict(named_jockey)
+                    row['jockey_name']=zh(named_jockey['name'])
+                elif source_row.get('jockey') and not row['jockey'].get('name'):
                     row['jockey'] = source_row['jockey']
                     row['jockey_name'] = zh(row['jockey'].get('name',''))
                 elif norm(source_row.get('jockey',{}).get('name',''))==norm(row['jockey'].get('name','')) and not row['jockey'].get('url'):
@@ -446,12 +455,19 @@ def build():
                     row['earnings_currency']='JPY';row['earnings_unit']=10000
                     row['earnings_source']=originals[proto].get('jbis','').rstrip('/')+'/record/'
             pid, pi = person(row['jockey'].get('name',''),'jockey',row['jockey'].get('url',''))
+            if pid and row.get('reported_jockey',{}).get('name'):
+                alias=row['reported_jockey']['name']
+                if alias not in pi['aliases']:pi['aliases'].append(alias)
+                person_alias_ids['person-'+norm(alias)]=pid
             if pid:row['jockey_name']=pi['zh']
             row['jockey_id'] = pid; attach(pi,proto,'骑乘原型马',{**participation,'role':'jockey'})
+            if pid and not pi['sources']:pi['sources'].append({'label':'骑乘赛果资料','url':raw['source_url']})
             if row.get('trainer'):
                 trainer_id,trainer=person(row['trainer'],'trainer',row.get('trainer_url',''))
-                row['trainer_name']=trainer['zh']
-                attach(trainer,proto,'管理调教师',{**participation,'role':'trainer'});row['trainer_id']=trainer_id
+                if trainer_id:
+                    row['trainer_name']=trainer['zh']
+                    if not trainer['sources']:trainer['sources'].append({'label':'管理马匹赛果资料','url':raw['source_url']})
+                    attach(trainer,proto,'管理调教师',{**participation,'role':'trainer'});row['trainer_id']=trainer_id
             pi['records'].append({'race_id':race_id,'date':race['date'],'race':race['zh'],'horse_id':proto,'horse':row['zh'],'place':row['place'],
                 'grade':race['grade'],'distance':race['distance'],'course':course['zh'],'course_id':course_id,'jockey':row['jockey_name']})
             catalog['horses'][proto]['records'].append({'id':race_id,'date':race['date'],'race':race['zh'],'original_name':series_name,'grade':race['grade'],'place':row['place'],
@@ -500,8 +516,7 @@ def build():
     for relation in read_json(DATA/'anime/relations.json',{}).get('relations',[]):
         if relation.get('target_type')!='race' or not relation.get('date'): continue
         target=str(relation['target_id'])
-        if not re.fullmatch(r'\d{12}',target): continue
-        race_id='jbis-'+relation['date'].replace('-','')+'-'+str(100+int(target[4:6]))+'-'+target[-2:]
+        race_id='jbis-'+relation['date'].replace('-','')+'-'+str(100+int(target[4:6]))+'-'+target[-2:] if re.fullmatch(r'\d{12}',target) else target
         race=catalog['races'].get(race_id);unit=anime_units.get(relation['source_id'])
         if not race or not unit: continue
         work=anime_works.get(unit['work_id'],{})
@@ -654,6 +669,12 @@ def build():
         primary_calendar=expected>0 and (len(corpus.get('jra_horses',{}).get(key,{}).get('records',[]))>=expected or len(corpus.get('records',{}).get(key,[]))>=expected)
         for row in [*source_rows,*([] if primary_calendar else archive_rows),*legacy]:
             date=row.get('date','').replace('.','-')
+            name=norm(row.get('name','')).replace('・','')
+            fuller=[entry for entry in archive_rows if entry['date']==date and str(entry['place'])==str(row.get('place'))
+                and entry.get('distance')==row.get('distance') and len(name)>=4
+                and norm(entry['name']).replace('・','').startswith(name) and len(norm(entry['name']).replace('・',''))>len(name)]
+            if len(fuller)==1:
+                row={**row,'name':fuller[0]['name'],'name_source':fuller[0]['source_url']}
             if row.get('place') in ['**','--','-','']:
                 status=[entry for entry in archive_rows if entry['date']==date and entry.get('distance')==row.get('distance')
                     and entry.get('number')==row.get('number') and entry['place'] in ['取消','除外','中止','失格']]
@@ -683,6 +704,7 @@ def build():
                 'jockey':zh(jockey.get('name','')),'jockey_id':pid,'earnings':earnings,
                 'earnings_currency':row.get('earnings_currency','JPY'),'earnings_unit':row.get('earnings_unit',10000),
                 'source_url':row.get('source_url') or row.get('record_source') or originals[key].get('jbis',''),
+                **({'name_source':row['name_source']} if row.get('name_source') else {}),
                 **({'place_source':row['place_source']} if row.get('place_source') else {}),
                 **({'reported_date':row['reported_date'],'record_source':row['record_source']} if row.get('reported_date') else {})})
             if pid:pi['records'].append({'race_id':'','record_id':key+'-'+date,'date':date,'race':race_title(row.get('name') or row.get('race','')),

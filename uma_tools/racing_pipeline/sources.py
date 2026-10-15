@@ -128,10 +128,13 @@ def parse_result(html, url):
             'affiliation': affiliation[1].strip() if affiliation else '',
             'odds': None, 'earnings': None,
         })
+        status={'FAIL TO FINISH':'中止','DID NOT FINISH':'中止','SCRATCHED':'取消','DISQUALIFIED':'失格'}.get(rows[-1]['margin'].upper())
+        if rows[-1]['place'] in ['**','--','-',''] and status:
+            rows[-1].update(place=status,reported_place=rows[-1]['place'],reported_margin=rows[-1]['margin'],margin='')
     if not rows:
         raise ValueError('JBIS result contains no entrants: ' + url)
     return {'id': race_identity(url), 'date': '-'.join(date.groups()) if date else '',
-            'name': name, 'grade': grade, 'number': int(race_number[1]) if race_number else None,
+            'name': name, 'grade': grade, 'number': int(race_number[1]) if race_number else int(race_identity(url).split('-')[-1]),
             'heading': heading, 'conditions': conditions,
             'distance': int(distance[2]) if distance else None,
             'surface': distance[1] if distance else '',

@@ -807,7 +807,7 @@ export function createAnime(deps) {
       const id=String(relation.target_id||'');
       return /^\d{12}$/.test(id) && relation.date
         ? deps.routes.racing('races','jbis-'+relation.date.replace(/-/g,'')+'-'+(100+Number(id.slice(4,6)))+'-'+id.slice(-2))
-        : relation.url || "";
+        : /^(?:jbis-|archive-|fr-|us-)/.test(id) ? deps.routes.racing('races',id) : relation.url || "";
     }
     if (relation.target_type === "album")
       return deps.routes.albums(relation.target_id);

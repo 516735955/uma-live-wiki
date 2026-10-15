@@ -90,6 +90,18 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(result['entrants'][0]['odds'],3.5)
         self.assertEqual(result['entrants'][0]['passing'],'')
 
+    def test_english_jbis_result_keeps_old_age_and_explicit_nonfinish(self):
+        cells=['**','2','2','<a href="/horse/0000225246/">Air in Heart(JPN)</a>',
+               'Horse.8','<a>HIDEYUKI SEKIMOTO</a><span class="ta-right">53.0</span>',
+               '-','FAIL TO FINISH','-','-','6','472 (0)','SHIGERU SATO','-']
+        html='<html lang="en"><main><h1>Tuesday, Jul 09,1996</h1><h2>THREE-YEAR-OLD &amp; UP</h2><p>DIRT,1800M Weather : CLOUDY DIRT : GOOD Prizes</p><div class="data-6-11"><div>headers</div><div>'+''.join('<div>'+c+'</div>' for c in cells)+'</div></div></main></html>'
+        race=parse_result(html,'https://www.jbis.or.jp/race/result/19960709/212/10/')
+        self.assertEqual(race['number'],10)
+        self.assertEqual(race['entrants'][0]['sex_age'],'Horse.8')
+        self.assertEqual(race['entrants'][0]['place'],'中止')
+        self.assertEqual(race['entrants'][0]['reported_margin'],'FAIL TO FINISH')
+        self.assertEqual(race['source_url'],'https://www.jbis.jp/race/result/19960709/212/10/')
+
     def test_missing_career_cannot_establish_undefeated_triple(self):
         races=[{'id':str(index),'date':'1984-'+date,'original_name':name,'race':name,'place':'1'} for index,(date,name) in enumerate([('04-15','皐月賞'),('05-27','東京優駿'),('11-11','菊花賞')])]
         self.assertIn('经典三冠',[h['title'] for h in achievements(races)])
@@ -178,6 +190,18 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race['entrants'][1]['margin'],'クビ')
         self.assertEqual(race['entrants'][1]['earnings'],37500)
         self.assertEqual(race['earnings_currency'],'USD')
+
+    def test_public_result_adds_bonus_to_main_prize(self):
+        html='''<table><tr><td><big>第9回 アメリカジョッキークラブカップ</big>
+        1968/1/21 中山11R 芝2500m
+        本賞金 1着800万円/2着320万円 付加賞 1着8万1,200円/2着2万3,200円</td></tr></table>
+        <table><tr><td>着順<td>馬名<td>性齢<td>タイム（着差）
+        <tr><td>1着<td>Winner<td>牡4<td>2:39.0
+        <tr><td>2着<td>Second<td>牡5<td>ハナ</table>（2頭）'''
+        race=parse_public_result(html,'https://www.ahonoora.com/ajcc_1968.html')
+        self.assertEqual(race['entrants'][0]['earnings'],8081200)
+        self.assertEqual(race['entrants'][1]['earnings'],3223200)
+        self.assertEqual(race['earnings_currency'],'JPY')
 
 
 if __name__ == '__main__':
