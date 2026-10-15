@@ -76,15 +76,20 @@ def parse_jra_horse(html,url,include_records=True):
     english=text(title.select_one('.name_en')) if title else ''
     table=soup.select_one('table:has(td.date):has(td.race)')
     if not registered or include_records and table is None: raise ValueError('JRA horse career missing')
-    profile={}
+    profile={};parent_links={}
     for dl in soup.select('dl'):
         dt,dd=dl.find('dt'),dl.find('dd')
         if dt and dd:
+            if text(dt)=='母':
+                source=action_url(dd.select_one('.sanku a'),url)
+                identity=re.search(r'pj01snk(?:00|10)(\d+)',source)
+                if identity:
+                    parent_links['dam']={'id':'jra-broodmare-'+identity[1],'source_url':source}
             for extra in dd.select('.sanku'): extra.decompose()
             profile[text(dt)]=text(dd)
     records=[]
     if not include_records:
-        return {'id':registered[1],'source_url':url,'profile':profile,'name':name,'en':english,'records':[]}
+        return {'id':registered[1],'source_url':url,'profile':profile,'name':name,'en':english,'records':[],'parent_links':parent_links}
     for row in table.select('tbody > tr'):
         cells=row.find_all('td',recursive=False)
         if len(cells)<14: continue
@@ -108,4 +113,4 @@ def parse_jra_horse(html,url,include_records=True):
             'place':text(cells[7]),'jockey':{'name':text(jockey or cells[8]),'url':jockey_url},
             'weight':number(text(cells[9])),'bodyweight':text(cells[10]),'time':text(cells[11]),
             'earnings':None,'earnings_currency':'JPY','earnings_unit':10000})
-    return {'id':registered[1],'source_url':url,'profile':profile,'name':name,'en':english,'records':records}
+    return {'id':registered[1],'source_url':url,'profile':profile,'name':name,'en':english,'records':records,'parent_links':parent_links}

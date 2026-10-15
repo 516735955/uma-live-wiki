@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Supplement horse careers and complete results from the official JRA archive."""
 import argparse
+import hashlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import re
+from pathlib import Path
 from urllib.parse import quote_from_bytes, urljoin
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT, read_json, read_window, write_text
-from racing_pipeline.transport import fetch
+from racing_pipeline.transport import fetch, CACHE_DIR
 from racing_pipeline.jra import parse_jra_horse, parse_jra_result
 from sync_knowledge import update_lock
 
@@ -34,6 +36,23 @@ def collect(requests,parser,target,corpus,workers):
 
 def run(args):
     corpus=read_json(DATA/'source_records.json',{})
+    if args.reparse_profiles:
+        updated=0;missing=0
+        for kind in ['jra_horses','jra_entrants']:
+            for key,profile in corpus.get(kind,{}).items():
+                cached=Path(CACHE_DIR)/(hashlib.sha1(profile['source_url'].encode()).hexdigest()[:16]+'.txt')
+                if not cached.exists():
+                    missing+=1;continue
+                parsed=parse_jra_horse(cached.read_text(encoding='utf-8'),profile['source_url'],include_records=False)
+                if parsed['id']!=profile['id']:
+                    raise ValueError('Cached JRA profile identity changed')
+                if not parsed['name'] or parsed['name']!=profile['name']:
+                    missing+=1;continue
+                profile['parent_links']=parsed['parent_links'];updated+=1
+                if updated%500==0:print('JRA cached profiles',updated,flush=True)
+        save(corpus)
+        print('JRA cached profiles parsed',updated,'not cached',missing,flush=True)
+        return
     corpus.pop('calendars',None)
     originals=read_window(ROOT/'data/horses_details.js')
     profiles={}
@@ -62,7 +81,9 @@ def run(args):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--workers',type=int,default=3)
-    parser.add_argument('--prototypes-only',action='store_true');parser.add_argument('--managed',action='store_true');args=parser.parse_args()
+    parser.add_argument('--prototypes-only',action='store_true');parser.add_argument('--managed',action='store_true')
+    parser.add_argument('--reparse-profiles',action='store_true',help='Read existing profile snapshots without network requests')
+    args=parser.parse_args()
     args.workers=min(4,max(1,args.workers))
     if args.managed: run(args)
     else:

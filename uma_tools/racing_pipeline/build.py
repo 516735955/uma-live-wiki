@@ -11,7 +11,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, shared_pedigree_ids
+from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from build_pedigree import source_index, make_canonicalizer
 
@@ -166,9 +166,7 @@ def build():
     prototype_by_nar={lineage:entry['prototype_id'] for lineage,entry in regional.get('identities',{}).items()}
     def parent_name(value):return norm(value).translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
     def profile_key(name,profile):
-        date=re.search(r'(\d{4})[.年-](\d{1,2})[.月-](\d{1,2})',profile.get('生年月日',''))
-        if not date or not profile.get('父') or not profile.get('母'):return None
-        return norm(name),tuple(map(int,date.groups())),parent_name(profile['父']),parent_name(profile['母'])
+        return profile_identity(name,profile)
     registered_profiles=defaultdict(set)
     for raw in [*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values()]:
         identity=profile_key(raw.get('name',''),raw.get('profile',{}))
@@ -583,6 +581,7 @@ def build():
         item['source_urls']=list(dict.fromkeys([*item.get('source_urls',[item['source_url']]),raw['source_url']]))
         label,name_source=horse_name(item['ja'],'nar-'+lineage)
         if name_source:item.update(zh=label,name_source=name_source)
+    edges.update(maternal_pedigree_edges([*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values()],registered_to_node,nodes,edges))
     # Resolve an explicitly named parent only when the source graph contains
     # one identity with that original name and its birth precedes the child.
     # This adds a parent edge without merging horse identities.
@@ -593,11 +592,14 @@ def build():
         if not node.get('born') and len(observed_birth_years[hid])==1:node['born']=next(iter(observed_birth_years[hid]))
         if not node.get('profile',{}).get('性別') and len(observed_sexes[hid])==1:node.setdefault('profile',{})['性別']=next(iter(observed_sexes[hid]))
     for hid,node in nodes.items():
-        if hid in edges or len(node.get('parent_references',[]))!=2:continue
+        known=edges.get(hid,[])
+        if len(node.get('parent_references',[]))!=2 or len(known)==2 and all(known):continue
         birthday=re.search(r'\d{4}',node.get('profile',{}).get('生年月日',''))
         child_year=int(birthday[0]) if birthday else node.get('born')
         parents=[]
-        for name in node['parent_references']:
+        for index,name in enumerate(node['parent_references']):
+            if index<len(known) and known[index]:
+                parents.append(known[index]);continue
             candidates=named_nodes.get(parent_name(name),set())
             candidate=next(iter(candidates)) if len(candidates)==1 else ''
             parent=nodes.get(candidate,{})

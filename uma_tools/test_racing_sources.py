@@ -9,10 +9,42 @@ from racing_pipeline.jra import parse_jra_horse
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
 from sync_racing_names import birthday as name_source_birthday
-from racing_pipeline.sources import shared_pedigree_ids
+from racing_pipeline.sources import shared_pedigree_ids, maternal_pedigree_edges, profile_identity
 
 
 class PedigreeIdentityTests(unittest.TestCase):
+    def test_maternal_registry_id_connects_siblings_without_a_name_only_match(self):
+        nodes={'known':{},'sibling':{},'father':{'ja':'父馬'},'mother':{'ja':'母馬'}}
+        source=lambda key,mare: {'id':key,'profile':{'父':'父馬','母':'母馬'},'parent_links':{'dam':{'id':mare}}}
+        registry={'1':'known','2':'sibling'}
+        edges={'known':['father','mother'],'sibling':['other-father','']}
+        profiles=[source('1','jra-broodmare-12'),source('2','jra-broodmare-12')]
+        self.assertEqual(maternal_pedigree_edges(profiles,registry,nodes,edges),{'sibling':['other-father','mother']})
+        profiles[1]['parent_links']['dam']['id']='jra-broodmare-13'
+        self.assertEqual(maternal_pedigree_edges(profiles,registry,nodes,edges),{})
+
+    def test_maternal_anchor_requires_both_parents_and_preserves_known_edges(self):
+        nodes={'known':{},'sibling':{},'father':{'ja':'父馬'},'mother':{'ja':'母馬'}}
+        profiles=[{'id':key,'profile':{'父':'父馬','母':'母馬'},'parent_links':{'dam':{'id':'jra-broodmare-12'}}} for key in ['1','2']]
+        registry={'1':'known','2':'sibling'}
+        edges={'known':['father','mother'],'sibling':['','different-mother']}
+        self.assertEqual(maternal_pedigree_edges(profiles,registry,nodes,edges),{})
+        profiles[0]['profile']['父']='別の父'
+        self.assertEqual(maternal_pedigree_edges(profiles,registry,nodes,{'known':['father','mother']}),{})
+
+    def test_identity_requires_a_valid_full_birthday_and_both_parents(self):
+        p={'生年月日':'1994年5月22日','父':'父馬','母':'母馬'}
+        self.assertIsNotNone(profile_identity('馬名',p))
+        for changed in [{'生年月日':'1994年'},{'生年月日':'1994年2月30日'},{'母':''}]:
+            self.assertIsNone(profile_identity('馬名',{**p,**changed}))
+
+    def test_jra_profile_retains_broodmare_id_before_removing_offspring_label(self):
+        html='''<h1><span class="txt">マチカネフクキタル<span class="name_en">Matikanefukukitaru</span></span></h1>
+        <dl><dt>母</dt><dd>アテナトウシヨウ<span class="sanku"><a href="#" onclick="return doAction('/JRADB/accessU.html', 'pj01snk101220023019/DD');">産駒</a></span></dd></dl>'''
+        p=parse_jra_horse(html,'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101994100530/AA',include_records=False)
+        self.assertEqual(p['profile']['母'],'アテナトウシヨウ')
+        self.assertEqual(p['parent_links']['dam']['id'],'jra-broodmare-1220023019')
+
     def fixture(self):
         nodes = {
             'child':{'ja':'マチカネフクキタル','parents':{'sire':'father','dam':'mother'}},

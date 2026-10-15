@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from datetime import date as calendar_date
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
@@ -41,6 +42,29 @@ def horse_identity(url):
     return match[1] if match else ''
 
 
+def pedigree_name(value):
+    value = unicodedata.normalize('NFKC',str(value or '')).casefold()
+    value = re.sub(r'\((?:jpn|usa|gb|ire|fr|can|aus|nz|ger|arg|chi|ity)\)|\s+','',value)
+    return value.translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
+
+
+def pedigree_spellings(node):
+    return {pedigree_name(node.get(field)) for field in ['ja','en','real_name','real_name_en'] if node.get(field)}
+
+
+def profile_identity(name, profile):
+    birthday = re.search(r'(\d{4})[.年-](\d{1,2})[.月-](\d{1,2})',profile.get('生年月日',''))
+    father = profile.get('父')
+    mother = profile.get('母')
+    if not name or name=='プロフィール' or not birthday or not father or not mother:
+        return None
+    try:
+        day = calendar_date(*map(int,birthday.groups())).isoformat()
+    except ValueError:
+        return None
+    return pedigree_name(name),day,pedigree_name(father),pedigree_name(mother)
+
+
 def shared_pedigree_ids(originals, nodes, canonical, profiles):
     """Connect parent IDs through a verified shared child and ordered parent pairs."""
     links = {}
@@ -54,20 +78,15 @@ def shared_pedigree_ids(originals, nodes, canonical, profiles):
         if identity:
             links.setdefault(canonical(key),identity)
 
-    def spelling(value):
-        value = unicodedata.normalize('NFKC',str(value or '')).casefold()
-        value = re.sub(r'\((?:jpn|usa|gb|ire|fr|can|aus|nz|ger|arg|chi|ity)\)|\s+','',value)
-        return value.translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
-
     def bind_pair(child, entries):
         parents = nodes.get(child,{}).get('parents',{})
         pair = [canonical(parents.get(role,'')) for role in ['sire','dam']]
         proposed = {}
         for parent, entry in zip(pair,entries):
             node = nodes.get(parent,{})
-            aliases = {spelling(node.get(field)) for field in ['ja','en','real_name','real_name_en'] if node.get(field)}
+            aliases = pedigree_spellings(node)
             identity = horse_identity(entry.get('url',''))
-            if not identity or spelling(entry.get('name')) not in aliases or links.get(parent,identity) != identity:
+            if not identity or pedigree_name(entry.get('name')) not in aliases or links.get(parent,identity) != identity:
                 return False
             proposed[parent] = identity
         links.update(proposed)
@@ -91,6 +110,36 @@ def shared_pedigree_ids(originals, nodes, canonical, profiles):
                 bind_pair(canonical(parents['dam']),pedigree[4:6])
         changed = len(links) > size
     return links
+
+
+def maternal_pedigree_edges(profiles, registered_to_node, nodes, edges):
+    """Use JRA broodmare IDs after anchoring them through a shared child's parents."""
+    known = {}
+    for profile in profiles:
+        child = registered_to_node.get(profile['id'],'registered-'+profile['id'])
+        parents = edges.get(child,[])
+        mother = profile.get('parent_links',{}).get('dam',{}).get('id','')
+        fields = profile.get('profile',{})
+        if not mother or len(parents)!=2 or not all(parents):
+            continue
+        if all(pedigree_name(fields.get(field)) in pedigree_spellings(nodes.get(parent,{}))
+               for field,parent in zip(['父','母'],parents)):
+            known.setdefault(mother,set()).add(parents[1])
+    additions = {}
+    for profile in profiles:
+        child = registered_to_node.get(profile['id'],'registered-'+profile['id'])
+        mother = profile.get('parent_links',{}).get('dam',{}).get('id','')
+        candidates = known.get(mother,set())
+        if child not in nodes or len(candidates)!=1:
+            continue
+        parent = next(iter(candidates))
+        if child==parent or pedigree_name(profile.get('profile',{}).get('母')) not in pedigree_spellings(nodes.get(parent,{})):
+            continue
+        current = edges.get(child,['',''])
+        if len(current)!=2 or current[1]:
+            continue
+        additions[child]=[current[0],parent]
+    return additions
 
 
 def link(element, selector):
