@@ -75,6 +75,19 @@ class NetkeibaSourceTests(unittest.TestCase):
         row = career(html,'https://db.sp.netkeiba.com/horse/result/1982103448/','シリウスシンボリ')['records'][0]
         self.assertEqual((row['date'],row['field'],row['track']),('1984-09-16',9,'中山'))
 
+    def test_race_conditions_survive_the_short_generic_heading(self):
+        html = self.race_html() + '<div class="RaceHeader_Value_Others"><span>5回東京8日目 ３歳４００万下</span></div>'
+        race = result(html,self.url,self.expected)
+        self.assertEqual(race['conditions'],'3歳400万下')
+
+    def test_empty_primary_fields_do_not_erase_known_field_or_status(self):
+        horse = {'cids':['new-character'],'netkeiba':'https://db.netkeiba.com/horse/1982103448/'}
+        history = {'careers':{'new':{'records':[{'date':'1984-09-16','place':'失格','field':9}]}}}
+        corpus = {'jra_horses':{'new':{'records':[{'date':'1984-09-16','place':'--','field':None}]}}}
+        planned,_ = source_plan({'new':horse},corpus,history,{},{})
+        self.assertEqual(planned['new']['calendar']['1984-09-16']['place'],'失格')
+        self.assertEqual(planned['new']['calendar']['1984-09-16']['field'],9)
+
     def test_new_prototype_is_planned_and_known_full_race_is_skipped(self):
         horse = {'cids':['new-character'],'ja':'シリウスシンボリ','netkeiba':'https://db.netkeiba.com/horse/1982103448/'}
         planned,_ = source_plan({'new':horse},{},{},{},{})

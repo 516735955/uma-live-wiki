@@ -176,11 +176,13 @@ def result(html, url, expected):
     weather = re.search(r'(?:芝|ダート|ダ|障害|障)\d+m\s+(晴|曇|雨|小雨|小雪|雪)',visible)
     condition = re.search(r'(?:芝|ダート|ダ|障害|障)\d+m\s+(?:晴|曇|雨|小雨|小雪|雪)\s+(良|稍重|稍|重|不良)',visible)
     start = re.search(r'(\d{1,2}:\d{2})発走',visible)
+    conditions = text(soup.select_one('.RaceHeader_Value_Others > span'))
+    conditions = re.sub(r'^.*?日目\s*','',unicodedata.normalize('NFKC',conditions))
     return {'id':identifier,'source_race_id':source_id,'date':day,'name':name,
         'course':course,'number':number_value,'grade':grade[1] if grade else '',
         'surface':distance[1] if distance else expected.get('surface',''),
         'distance':int(distance[2]) if distance else expected.get('distance'),
         'weather':weather[1] if weather else '', 'condition':{'稍':'稍重'}.get(condition[1],condition[1]) if condition else '',
-        'start_time':start[1] if start else '', 'conditions':expected.get('conditions',''),
+        'start_time':start[1] if start else '', 'conditions':expected.get('conditions') or conditions,
         'field':started,'entrants':entrants,'earnings_currency':'JPY' if code else '', 'earnings_unit':10000 if code else 1,
         'source_url':url,'source_type':'netkeiba','source_label':'netkeiba 完整赛果','source_language':'ja'}

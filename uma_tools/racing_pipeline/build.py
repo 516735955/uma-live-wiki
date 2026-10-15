@@ -123,6 +123,8 @@ def build():
         groups={'イ':'甲','ロ':'乙','ハ':'丙','ニ':'丁','ホ':'戊','ヘ':'己','ト':'庚'}
         result=re.sub(r'([ABC][1-9]?|岁|特别赛)\s*([イロハニホヘト])(?=\s|$)',lambda m:m[1]+' '+groups[m[2]]+'组',result)
         result=re.sub(r'\bOP\b','公开赛',result)
+        result=re.sub(r'(\d+)万日元下',r'\1万日元以下',result)
+        result=re.sub(r'(\d+)万下',r'\1万日元以下',result)
         return result
 
     name_sources={norm(key):url for key,url in overrides.get('name_sources',{}).items()}
@@ -381,6 +383,8 @@ def build():
             'ja':course_name,'facts':[['名称',zh(course_name)+'赛马场']], 'paragraphs':[],
             'sources':[{'label':source_publisher(raw['source_url'])+' 场地与比赛资料','url':raw['source_url']}], 'images':[], 'records':[], 'related_horses':{}})
         original_name = raw['name'] if raw.get('source_language')!='en' else first.get('name') or raw['name']
+        if re.fullmatch(r'(?:サラ系)?\d+歳(?:以上)?',unicodedata.normalize('NFKC',original_name)) and raw.get('conditions'):
+            original_name=raw['conditions']
         series_name = race_name(raw.get('series_name') or original_name,course_name)
         race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':grade(raw.get('grade')),'en':raw['name'] if raw.get('source_language')=='en' else '', 'course_id':course_id,
                 'course_name':course['zh'],'related_horses':{},'sources':[{'label':'JBIS 正式赛果','url':raw['source_url']}],

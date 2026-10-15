@@ -44,7 +44,9 @@ def source_plan(originals, corpus, historical, regional, overrides):
             for row in rows:
                 day = row.get('date','').replace('.','-')
                 if day:
-                    calendar[day] = {**calendar.get(day,{}), **row, 'date':day}
+                    useful = {field:value for field,value in row.items() if value not in (None,'',[],{}) and
+                              not (field=='place' and value in ['**','--','-'])}
+                    calendar[day] = {**calendar.get(day,{}), **useful, 'date':day}
                 if row.get('race_id') in races:
                     covered.add((key,day,str(row.get('place'))))
         missing = [row for row in calendar.values() if row.get('place') not in ['取消','除外'] and
@@ -124,6 +126,15 @@ def collect(args):
             failures.pop(item['url'],None)
         except ValueError as error:
             failures[item['url']] = str(error)
+    if args.cache_only:
+        for race in corpus.get('netkeiba_races',{}).values():
+            for row in race['entrants']:
+                key = row.get('prototype_id')
+                if not key or args.horse and key not in args.horse:
+                    continue
+                requests.setdefault(race['source_url'],[]).append({'date':race['date'],'field':race['field'],
+                    'registered_id':row['registered_id'],'prototype_id':key,'place':row['place'],
+                    'track':race['course'],'distance':race.get('distance'),'surface':race.get('surface','')})
     if not args.cache_only and not browser_error:
         try:
             urls = [url for url in requests if args.refresh or not cached(url)]
