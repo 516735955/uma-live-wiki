@@ -25,7 +25,7 @@ def source_plan(originals, corpus, historical, regional, overrides):
     by_nar = {key:item['prototype_id'] for key,item in regional.get('identities',{}).items()}
     races = {**corpus.get('netkeiba_races',{}), **historical.get('supplemental_races',{}),
              **historical.get('races',{}), **corpus.get('races',{}), **corpus.get('jra_races',{}),
-             **regional.get('races',{}), **overrides.get('races',{})}
+             **regional.get('races',{}), **{key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}}
     covered = set()
     for race in races.values():
         for row in race['entrants']:

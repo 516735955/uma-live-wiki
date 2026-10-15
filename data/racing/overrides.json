@@ -2004,6 +2004,10 @@
     }
   ],
   "people": {
+    "person-小西喜蔵": {
+      "images": [{"url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-6_3-1024x684.jpg", "label": "1941年日本德比：小西喜藏骑乘圣烈特", "source": "https://ryoso-b.jp/horse-history/volume2/"}],
+      "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"}]
+    },
     "person-藤原英昭": {
       "identities": {
         "trainer": {
@@ -8619,6 +8623,10 @@
     "フサイチエアデール": "https://zh.wikipedia.org/wiki/靈犬"
   },
   "races": {
+    "jbis-19410518-105-09": {
+      "images": [{"url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-6_3-1024x684.jpg", "label": "1941年日本德比：圣烈特与骑手小西喜藏", "source": "https://ryoso-b.jp/horse-history/volume2/"}],
+      "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"}]
+    },
     "jbis-19821003-109-08": {
       "id": "jbis-19821003-109-08",
       "date": "1982-10-03",

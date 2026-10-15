@@ -100,6 +100,16 @@ class NetkeibaSourceTests(unittest.TestCase):
             {'date':'1984-09-29','place':'失格','field':10}]}}},{},{})
         self.assertEqual(len(planned['new']['missing']),1)
 
+    def test_media_override_does_not_count_as_a_complete_result(self):
+        horse={'cids':['new-character'],'netkeiba':'https://db.netkeiba.com/horse/1982103448/'}
+        corpus={'records':{'new':[{'date':'1984-09-16','place':'1','race_id':'known'}]}}
+        media={'races':{'known':{'images':[{'url':'https://example.test/photo.jpg'}]}}}
+        planned,_=source_plan({'new':horse},corpus,{},{},media)
+        self.assertEqual(len(planned['new']['missing']),1)
+        corpus['races']={'known':{'date':'1984-09-16','entrants':[]}}
+        planned,_=source_plan({'new':horse},corpus,{},{},media)
+        self.assertNotIn('new',planned)
+
 
 if __name__ == '__main__':
     unittest.main()

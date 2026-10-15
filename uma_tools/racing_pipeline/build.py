@@ -42,8 +42,9 @@ def build():
     regional=read_json(DATA/'racing/regional_sources.json',{})
     historical=read_json(DATA/'racing/historical_sources.json',{})
     overrides = read_json(DATA / 'racing/overrides.json', {})
-    historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**overrides.get('races',{})}
-    for raw in overrides.get('races',{}).values():
+    curated_results={key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}
+    historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**curated_results}
+    for raw in curated_results.values():
         for row in raw['entrants']:
             for field,default in {'number':None,'margin':'','time':'','earnings':None,'sex_age':'','jockey':{},'horse':{},'sire':{},'dam':{}}.items():
                 row.setdefault(field,default)
@@ -97,7 +98,7 @@ def build():
             if len(original)<2 or original in ['セン','フリー'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
             result=result.replace(original,chinese)
         result=simplified(result)
-        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛')]:
+        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏')]:
             result=result.replace(original,chinese)
         for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户')]:
             result=result.replace(original,chinese)
