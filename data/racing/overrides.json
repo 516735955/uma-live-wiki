@@ -1,5 +1,56 @@
 {
   "names": {
+    "Santa Monica Handicap": "圣莫尼卡让磅赛",
+    "Noble Damsel Handicap": "贵妇让磅赛",
+    "Laurel Dash Stakes": "劳雷尔短途锦标",
+    "Stop Traffic": "交通管制",
+    "Belle's Flag": "贝尔旗帜",
+    "Closed Escrow": "封闭托管",
+    "Tomorrows Sunshine": "明日阳光",
+    "Enjoy the Moment": "尽享此刻",
+    "Love That Jazz": "钟爱爵士",
+    "Funallover": "处处欢腾",
+    "Holy Nola": "圣洁诺拉",
+    "Ualoaa Lani": "乌阿洛阿拉尼",
+    "Khumba Mela": "昆巴梅拉",
+    "Uanme": "你和我",
+    "Cyrillic": "西里尔",
+    "Malt": "麦芽",
+    "Final Tango": "最后探戈",
+    "Siberian Mirage": "西伯利亚幻景",
+    "Lets Get Cozzy": "温暖相依",
+    "The Unforgiven": "不可饶恕",
+    "Terravigne": "泰拉维涅",
+    "Grapeshot": "葡萄弹",
+    "Clever Response": "机敏回应",
+    "Swingin Verse": "摇摆诗篇",
+    "Flaming Bridle": "烈焰缰绳",
+    "Wolf Talk": "狼语",
+    "Tyaskin": "泰亚斯金",
+    "Felite Patet": "费利特帕泰特",
+    "Rosso Toscano": "托斯卡纳红",
+    "Alea Iacta Est": "骰子已掷",
+    "Save My Soul": "拯救灵魂",
+    "Avenue of Flags": "旗帜大道",
+    "Belledoux": "贝尔杜",
+    "Well Decorated": "勋章满身",
+    "Flip Flap": "轻轻拍打",
+    "Luth de Crystal": "水晶琉特琴",
+    "Marquetry": "镶嵌工艺",
+    "Archimillionnaire": "亿万富翁",
+    "Polemic": "论战",
+    "Hermitage": "隐士居",
+    "Ardy Arnie": "阿迪阿尼",
+    "Little Star Vicky": "小星维姬",
+    "Opening Verse": "开篇诗句",
+    "Swingin' Sister": "摇摆姐妹",
+    "C A Black": "C. A.布莱克",
+    "Richard Mandella": "理查德·曼德拉",
+    "Christophe Clement": "克里斯托夫·克莱门特",
+    "J A Santos": "J. A.桑托斯",
+    "Ann W Merryman": "安·W.梅里曼",
+    "M T Johnston": "M. T.约翰斯顿",
+    "Alan E. Goldberg": "艾伦·E.戈德伯格",
     "トゥザグローリー": "迈向辉煌",
     "ショウナンマイティ": "湘南声威",
     "マウントシャスタ": "加州山城",
@@ -926,6 +977,10 @@
     "速": "快"
   },
   "person_names": {
+    "J.ヴェラスケス": "华拉素奇",
+    "John Velazquez": "华拉素奇",
+    "C.ロペス": "查尔斯·洛佩斯",
+    "Charles Lopez": "查尔斯·洛佩斯",
     "A.ファーブル": "费伯华",
     "S.ビン・スルール": "苏莱",
     "Frederic Spanu": "弗雷德里克·斯帕努",
@@ -1576,6 +1631,19 @@
     }
   ],
   "people": {
+    "person-j.ヴェラスケス": {
+      "zh": "华拉素奇",
+      "en": "John Velazquez",
+      "aliases": ["J. Velazquez"],
+      "paragraphs": [{"title": "骑乘资料", "text": "美国骑手，曾于1999年在贝蒙园贵妇让磅赛策骑采珠取得第四名。"}],
+      "sources": [{"label": "香港赛马会 · 中英骑手名单", "url": "https://www.hkjc.com/chinese/corporate/racing_news_item.asp?in_file=/chinese/news/2014-10/news_2014102801754.html"}, {"label": "优骏足迹 · 采珠骑乘记录", "url": "https://www.ahonoora.com/english/seeking_the_pearl.html"}]
+    },
+    "person-c.ロペス": {
+      "zh": "查尔斯·洛佩斯",
+      "en": "Charles Lopez",
+      "paragraphs": [{"title": "骑乘资料", "text": "美国骑手，曾于1999年在劳雷尔短途锦标策骑采珠。"}],
+      "sources": [{"label": "JBIS 采珠登记骑手全名", "url": "https://www.jbis.or.jp/horse/0000287603/record/"}]
+    },
     "person-和田竜二": {
       "zh": "和田龙二",
       "en": "Ryuji Wada",
@@ -7446,6 +7514,58 @@
     "フサイチエアデール": "https://zh.wikipedia.org/wiki/靈犬"
   },
   "races": {
+    "us-19990123-santa-monica": {
+      "id":"us-19990123-santa-monica","name":"Santa Monica Handicap","series_name":"サンタモニカハンデキャップ","date":"1999-01-23","course":"米・サンタアニタパーク","grade":"GI","surface":"ダート","distance":1408.176,"distance_text":"7 弗隆","conditions":"四岁及以上牝马","condition":"良","field":8,
+      "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990124.pdf","source_page":1,"earnings_currency":"USD","earnings_unit":1,
+      "additional_sources":[{"label":"JBIS 采珠登记赛绩","url":"https://www.jbis.jp/horse/0000287603/record/"},{"label":"TDN 赛前报名及负重","url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990122.pdf"}],
+      "entrants":[
+        {"place":"1","source_horse_id":"tdn-stop-traffic-1993","horse":{"name":"Stop Traffic","born":1993,"profile":{"性別":"牝","産地":"美国"}},"sire":{"name":"Cure the Blues"},"dam":{"name":"Save My Soul"},"jockey":{"name":"C A Black"},"trainer":"Richard Mandella","time":"1:22.0","sex_age":"牝6","age_system":"modern","weight":120,"weight_unit":"lb","earnings":120000,"odds":3.9,"odds_format":"to_one"},
+        {"place":"2","source_horse_id":"tdn-belles-flag-1993","horse":{"name":"Belle's Flag","born":1993,"profile":{"性別":"牝","産地":"美国"}},"sire":{"name":"Avenue of Flags"},"dam":{"name":"Belledoux"},"margin":"1 马身","sex_age":"牝6","age_system":"modern","weight":118,"weight_unit":"lb","earnings":40000,"reported_odds":"1.80A"},
+        {"place":"3","source_horse_id":"tdn-closed-escrow-1993","horse":{"name":"Closed Escrow","born":1993,"profile":{"性別":"牝","産地":"美国"}},"sire":{"name":"Well Decorated"},"dam":{"name":"Flip Flap"},"margin":"1 马身","sex_age":"牝6","age_system":"modern","weight":116,"weight_unit":"lb","earnings":24000,"reported_odds":"1.80A"},
+        {"place":"4","horse":{"name":"Seeking the Pearl","url":"https://www.jbis.or.jp/horse/0000287603/"},"prototype_id":"seekingthepearl","jockey":{"name":"武豊"},"trainer":"森秀行","time":"1:23.0","margin":"2 马身","sex_age":"牝5","age_system":"modern","weight":119,"weight_unit":"lb"},
+        {"place":"5","source_horse_id":"tdn-tomorrows-sunshine-1999-sa","horse":{"name":"Tomorrows Sunshine"},"weight":114,"weight_unit":"lb"},
+        {"place":"6","source_horse_id":"tdn-enjoy-the-moment-1999-sa","horse":{"name":"Enjoy the Moment"},"weight":115,"weight_unit":"lb"},
+        {"place":"7","source_horse_id":"tdn-love-that-jazz-1999-sa","horse":{"name":"Love That Jazz"},"weight":120,"weight_unit":"lb"},
+        {"place":"8","source_horse_id":"tdn-funallover-1999-sa","horse":{"name":"Funallover"},"weight":114,"weight_unit":"lb"},
+        {"place":"取消","source_horse_id":"tdn-holy-nola-1999-sa","horse":{"name":"Holy Nola"}},
+        {"place":"取消","source_horse_id":"tdn-ualoaa-lani-1999-sa","horse":{"name":"Ualoaa Lani"}}
+      ]
+    },
+    "us-19991002-noble-damsel": {
+      "id":"us-19991002-noble-damsel","name":"Noble Damsel Handicap","series_name":"ノーブルダムゼルハンデキャップ","date":"1999-10-02","course":"米・ベルモントパーク","grade":"GIII","surface":"芝","distance":1609.344,"distance_text":"8 弗隆","conditions":"三岁及以上牝马","condition":"稍重","field":8,
+      "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果（第5—6页）","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn991003.pdf","source_page":5,"earnings_currency":"USD","earnings_unit":1,
+      "additional_sources":[{"label":"JBIS 采珠登记赛绩与第四名核对","url":"https://www.jbis.jp/horse/0000287603/record/"},{"label":"优骏足迹 · 采珠骑手与负重","url":"https://www.ahonoora.com/english/seeking_the_pearl.html"}],
+      "field_conflicts":[{"field":"seekingthepearl.place","reported_value":"5","reported_source":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn991003.pdf","accepted_value":"4","accepted_source":"https://www.jbis.jp/horse/0000287603/record/","note":"报刊叙述写第五，报刊赛果顺序与JBIS登记均为第四。"}],
+      "entrants":[
+        {"place":"1","source_horse_id":"tdn-khumba-mela-1995","horse":{"name":"Khumba Mela","born":1995,"profile":{"性別":"牝","産地":"爱尔兰"}},"sire":{"name":"Hero's Honor"},"dam":{"name":"Luth de Crystal"},"jockey":{"name":"J A Santos"},"trainer":"Christophe Clement","time":"1:34.4","sex_age":"牝4","age_system":"modern","weight":118,"weight_unit":"lb","earnings":67740,"odds":1.8,"odds_format":"to_one"},
+        {"place":"2","source_horse_id":"tdn-uanme-1995","horse":{"name":"Uanme","born":1995,"profile":{"性別":"牝","産地":"美国"}},"sire":{"name":"Marquetry"},"dam":{"name":"Archimillionnaire"},"margin":"5 马身","sex_age":"牝4","age_system":"modern","weight":114,"weight_unit":"lb","earnings":22580,"odds":21.1,"odds_format":"to_one"},
+        {"place":"3","source_horse_id":"tdn-cyrillic-1995","horse":{"name":"Cyrillic","born":1995,"profile":{"性別":"牝","産地":"美国"}},"sire":{"name":"Irish River"},"dam":{"name":"Polemic"},"margin":"颈差","sex_age":"牝4","age_system":"modern","weight":116,"weight_unit":"lb","earnings":12419,"odds":3.95,"odds_format":"to_one"},
+        {"place":"4","horse":{"name":"Seeking the Pearl","url":"https://www.jbis.or.jp/horse/0000287603/"},"prototype_id":"seekingthepearl","jockey":{"name":"J.ヴェラスケス"},"trainer":"Alan E. Goldberg","time":"1:35.6","margin":"头差","sex_age":"牝5","age_system":"modern","weight":123,"weight_unit":"lb"},
+        {"place":"5","source_horse_id":"tdn-malt-1999-bel","horse":{"name":"Malt"}},
+        {"place":"6","source_horse_id":"tdn-final-tango-1999-bel","horse":{"name":"Final Tango","profile":{"産地":"英国"}},"sire":{"name":"Danehill"}},
+        {"place":"7","source_horse_id":"tdn-siberian-mirage-1999-bel","horse":{"name":"Siberian Mirage"}},
+        {"place":"8","source_horse_id":"tdn-lets-get-cozzy-1999-bel","horse":{"name":"Lets Get Cozzy"}},
+        {"place":"取消","source_horse_id":"tdn-the-unforgiven-1999-bel","horse":{"name":"The Unforgiven"}},
+        {"place":"取消","source_horse_id":"tdn-terravigne-1999-bel","horse":{"name":"Terravigne"}}
+      ]
+    },
+    "us-19991017-laurel-dash": {
+      "id":"us-19991017-laurel-dash","name":"Laurel Dash Stakes","series_name":"ローレルダッシュステークス","date":"1999-10-17","course":"米・ローレル","grade":"GIII","surface":"芝","distance":1207.008,"distance_text":"6 弗隆","conditions":"三岁及以上马","condition":"良","field":10,
+      "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn991018.pdf","source_page":6,"earnings_currency":"USD","earnings_unit":1,
+      "additional_sources":[{"label":"JBIS 采珠登记赛绩","url":"https://www.jbis.jp/horse/0000287603/record/"},{"label":"优骏足迹 · 采珠骑手与负重","url":"https://www.ahonoora.com/english/seeking_the_pearl.html"}],
+      "entrants":[
+        {"place":"1","source_horse_id":"tdn-grapeshot-1994","horse":{"name":"Grapeshot","born":1994,"profile":{"性別":"牡","産地":"美国"}},"sire":{"name":"Hermitage"},"dam":{"name":"Ardy Arnie"},"jockey":{"name":"M T Johnston"},"trainer":"Ann W Merryman","time":"1:12.8","sex_age":"牡5","age_system":"modern","weight":119,"weight_unit":"lb","earnings":60000,"odds":3.2,"odds_format":"to_one"},
+        {"place":"2","source_horse_id":"tdn-clever-response-1995","horse":{"name":"Clever Response","born":1995,"profile":{"性別":"セン","産地":"加拿大"}},"sire":{"name":"Clever Trick"},"dam":{"name":"Little Star Vicky"},"margin":"头差","sex_age":"セン4","age_system":"modern","weight":122,"weight_unit":"lb","earnings":20000,"odds":3.7,"odds_format":"to_one"},
+        {"place":"3","source_horse_id":"tdn-swingin-verse-1995","horse":{"name":"Swingin Verse","born":1995,"profile":{"性別":"牡","産地":"美国"}},"sire":{"name":"Opening Verse"},"dam":{"name":"Swingin' Sister"},"margin":"¾ 马身","sex_age":"牡4","age_system":"modern","weight":115,"weight_unit":"lb","earnings":11000,"odds":26.4,"odds_format":"to_one"},
+        {"place":"4","source_horse_id":"tdn-flaming-bridle-1999-lrl","horse":{"name":"Flaming Bridle"},"margin":"1¾ 马身"},
+        {"place":"5","source_horse_id":"tdn-wolf-talk-1999-lrl","horse":{"name":"Wolf Talk"}},
+        {"place":"6","source_horse_id":"tdn-tyaskin-1999-lrl","horse":{"name":"Tyaskin"}},
+        {"place":"7","horse":{"name":"Seeking the Pearl","url":"https://www.jbis.or.jp/horse/0000287603/"},"prototype_id":"seekingthepearl","jockey":{"name":"C.ロペス"},"trainer":"Alan E. Goldberg","time":"1:13.8","sex_age":"牝5","age_system":"modern","weight":113,"weight_unit":"lb"},
+        {"place":"8","source_horse_id":"tdn-felite-patet-1999-lrl","horse":{"name":"Felite Patet"}},
+        {"place":"9","source_horse_id":"tdn-rosso-toscano-1999-lrl","horse":{"name":"Rosso Toscano"}},
+        {"place":"10","source_horse_id":"tdn-alea-iacta-est-1999-lrl","horse":{"name":"Alea Iacta Est"}}
+      ]
+    },
     "fr-19980918-maniguette": {
       "id":"fr-19980918-maniguette","name":"Prix de la Maniguette","date":"1998-09-18","course":"仏・シャンティイ","grade":"","surface":"芝","distance":1600,"conditions":"两岁牡马、阉马","condition":"稍重","field":10,
       "source_language":"en","source_type":"racingpost","source_label":"Racing Post 全场赛果","source_url":"https://www.racingpost.com/results/204/chantilly/1998-09-18/257476/","earnings_currency":"FRF","earnings_unit":1,
