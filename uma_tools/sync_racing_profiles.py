@@ -9,32 +9,43 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT, read_json, read_window, write_text
 from racing_pipeline.transport import fetch
-from racing_pipeline.sources import text
+from racing_pipeline.sources import text,person_name
 
 DESTINATION=ROOT/'data/racing/official_profiles.json'
 
 def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
-def collect_nar_people(data):
-    from racing_pipeline.nar import parse_person
-    regional=read_json(ROOT/'data/racing/regional_sources.json',{})
-    catalog=read_json(ROOT/'data/racing/catalog.json',{})
+def nar_person_urls(regional,catalog,include_participants=False):
     linked={source['url'] for person in catalog.get('people',{}).values() for source in person.get('sources',[])}
     prototypes=set(regional.get('identities',{}))
+    known={role:{norm(person.get('ja','')) for person in catalog.get('people',{}).values() if role in person.get('roles',[])} for role in ['jockey','trainer']}
     urls=set()
     for race in regional.get('races',{}).values():
         for row in race['entrants']:
-            urls.update(url for url in [row.get('jockey',{}).get('url',''),row.get('trainer_url','')]
-                        if re.search(r'/DataRoom/(?:Rider|Trainer)Mark\?',url) and (row.get('nar_id') in prototypes or url in linked))
+            for role,name,url in [('jockey',row.get('jockey',{}).get('name',''),row.get('jockey',{}).get('url','')),
+                                  ('trainer',row.get('trainer',''),row.get('trainer_url',''))]:
+                short=norm(person_name(name))
+                candidate=bool(re.fullmatch(r'[\u3400-\u9fff]{2,}',short) and any(full.startswith(short) for full in known[role]))
+                if re.search(r'/DataRoom/(?:Rider|Trainer)Mark\?',url) and (include_participants or row.get('nar_id') in prototypes or url in linked or candidate):
+                    urls.add(url)
+    return urls
+
+def collect_nar_people(data):
+    from racing_pipeline.nar import parse_person
+    regional=read_json(ROOT/'data/racing/regional_sources.json',{});catalog=read_json(ROOT/'data/racing/catalog.json',{})
     data.setdefault('nar_people',{});data.setdefault('nar_person_failures',{})
+    urls=nar_person_urls(regional,catalog) | (nar_person_urls(regional,catalog,True)-data['nar_people'].keys())
     with ThreadPoolExecutor(max_workers=3) as pool:
         tasks={pool.submit(lambda url:parse_person(fetch(url),url),url):url for url in urls}
-        for future in as_completed(tasks):
+        for index,future in enumerate(as_completed(tasks),1):
             url=tasks[future]
             try:
                 data['nar_people'][url]=future.result();data['nar_person_failures'].pop(url,None)
             except Exception as error:data['nar_person_failures'][url]=str(error)[:150]
+            if index%100==0:
+                write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+                print('NAR person sources',index,'/',len(tasks),'profiles',len(data['nar_people']),flush=True)
     print('NAR person profiles',len(data['nar_people']),flush=True)
 
 def collect_replays(data):

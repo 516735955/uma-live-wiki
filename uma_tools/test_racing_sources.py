@@ -1,7 +1,7 @@
 """Exercise source structure changes and identity preservation in race ingestion."""
 import unittest
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name
 from racing_pipeline.nar import parse_result as parse_nar_result
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
@@ -10,6 +10,22 @@ from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name
 from datetime import date
+from sync_racing_profiles import nar_person_urls
+
+
+class PersonCollectionTests(unittest.TestCase):
+    def test_abbreviations_only_request_a_profile_for_a_known_person(self):
+        url='https://www.keiba.go.jp/KeibaWeb/DataRoom/RiderMark?k_riderLicenseNo=60412'
+        unrelated='https://www.keiba.go.jp/KeibaWeb/DataRoom/RiderMark?k_riderLicenseNo=99999'
+        regional={'races':{'race':{'entrants':[{'jockey':{'name':'内田博 （JRA）','url':url}},
+            {'jockey':{'name':'別人','url':unrelated}}]}}}
+        catalog={'people':{'known':{'ja':'内田 博幸','roles':['jockey']}}}
+        self.assertEqual(nar_person_urls(regional,catalog),{url})
+        self.assertEqual(nar_person_urls(regional,catalog,True),{url,unrelated})
+
+    def test_affiliation_is_not_part_of_the_rider_name(self):
+        self.assertEqual(person_name('酒井学 （ＪＲＡ）'),'酒井学')
+        self.assertEqual(person_name('Yutaka Take'),'Yutaka Take')
 from racing_pipeline.sources import shared_pedigree_ids, maternal_pedigree_edges, profile_identity
 
 

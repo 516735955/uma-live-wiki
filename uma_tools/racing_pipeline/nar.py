@@ -3,7 +3,7 @@ import re
 import unicodedata
 from urllib.parse import parse_qs,urljoin,urlsplit
 from bs4 import BeautifulSoup
-from racing_pipeline.sources import text,number,normalize_result_status
+from racing_pipeline.sources import text,number,normalize_result_status,person_name
 
 BASE='https://www.keiba.go.jp'
 
@@ -52,7 +52,7 @@ def parse_record(html,url):
             'field':number(text(cells[9])),'frame':number(text(cells[10])),'number':number(text(cells[11])),
             'popularity':number(text(cells[12])),'place':text(cells[13]),'time':text(cells[14]),
             'time_difference':text(cells[15]),'last_3f':text(cells[16]),'bodyweight':text(cells[17]),
-            'jockey':{'name':re.sub(r'\([^)]*\)','',text(cells[18])).strip(),'url':''},
+            'jockey':{'name':person_name(text(cells[18])),'url':''},
             'weight':number(text(cells[19])),'trainer':text(cells[20]),
             'earnings':number(text(cells[21]))/10000 if number(text(cells[21])) is not None else None,
             'earnings_currency':'JPY','earnings_unit':10000})
@@ -73,7 +73,7 @@ def parse_result(html,url):
         jockey=cells[7].select_one('a[href]');trainer=cells[8].select_one('a[href]')
         entries.append({'place':text(cells[0]),'frame':number(text(cells[1])),'number':number(text(cells[2])),
             'horse':horse,'nar_id':horse['nar_id'],'affiliation':text(cells[4]),'sex_age':text(cells[5]),
-            'weight':number(text(cells[6])),'jockey':{'name':text(jockey),'url':urljoin(BASE,jockey['href']) if jockey else ''},
+            'weight':number(text(cells[6])),'jockey':{'name':person_name(text(jockey)),'url':urljoin(BASE,jockey['href']) if jockey else ''},
             'trainer':text(trainer),'trainer_url':urljoin(BASE,trainer['href']) if trainer else '',
             'bodyweight':text(cells[9]),'time':text(cells[10]),'margin':text(cells[11]),'last_3f':text(cells[12]),
             'passing':text(cells[13]),'popularity':number(text(cells[14])),'odds':number(text(cells[15])),

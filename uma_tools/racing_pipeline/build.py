@@ -11,7 +11,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status
+from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from build_pedigree import source_index, make_canonicalizer
 
@@ -98,7 +98,7 @@ def build():
             if len(original)<2 or original in ['セン','フリー'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
             result=result.replace(original,chinese)
         result=simplified(result)
-        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏'),('満','满'),('譲','让')]:
+        for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏'),('満','满'),('譲','让'),('雑','杂')]:
             result=result.replace(original,chinese)
         for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户')]:
             result=result.replace(original,chinese)
@@ -237,6 +237,7 @@ def build():
             born=date_text(profile.get('fields',{}).get('生年月日',''))
             if born:dated_people[(person_spelling(key.removeprefix('person-')),role,born)].add(key.removeprefix('person-'))
     def canonical_person(name,role,url=''):
+        name=person_name(name)
         source=official.get('nar_people',{}).get(url,{})
         if source.get('role')==role:
             name=source['name']
@@ -914,6 +915,7 @@ def build():
                 name=row['jockey'].get('name','') if field=='jockey' else row.get('trainer','')
                 url=row['jockey'].get('url','') if field=='jockey' else row.get('trainer_url','')
                 pid=person_refs.get((role,unquote(url)),'person-'+norm(canonical_person(name,role,url)))
+                row[field+'_name']=person_label(canonical_person(name,role,url))
                 if pid in catalog['people'] and role in catalog['people'][pid]['roles']:
                     row[field+'_id']=pid;row[field+'_name']=catalog['people'][pid]['zh']
     catalog['people_aliases']=person_alias_ids

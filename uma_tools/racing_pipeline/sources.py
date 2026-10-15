@@ -20,6 +20,10 @@ def number(value):
     return float(match[0]) if match else None
 
 
+def person_name(value):
+    return re.sub(r'\s*[（(][^()（）]*[）)]\s*$','',unicodedata.normalize('NFKC',str(value or ''))).strip()
+
+
 def normalize_result_status(row):
     if str(row.get('place','')) not in ['', '**', '--', '-']:
         return row
