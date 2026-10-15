@@ -6589,6 +6589,2146 @@
     "event-羽田盃(s1)3歳オープン重賞": "event-羽田盃"
   },
   "events": {
+    "event-紅梅ステークス": {
+      "description": "以开红花的梅树命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "梅原产中国，属于蔷薇科落叶乔木，品种超过300种。红梅也是《源氏物语》第四十三帖的篇名，花语包括忠实与优美。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-羅生門ステークス": {
+      "description": "以平安京南端的大门罗生门命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "罗生门位于贯穿平安京南北的朱雀大路南端，也是芥川龙之介短篇小说的标题。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-若駒ステークス": {
+      "description": "若驹意为年轻的马。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "本赛被视为观察春季经典赛竞争形势的一站。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-松籟ステークス": {
+      "description": "松籁指风吹过松树梢发出的声音。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "松籁又称松风、松韵。松树在日本自古被视为神圣树木，也象征长寿。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0109.pdf"
+        }
+      ]
+    },
+    "event-シルクロードステークス": {
+      "description": "1996年升为重赏，2002年改为让赛负重。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "2000年，高松宫纪念移至3月，本赛也从原来的4月提前举行。名称Silk Road意为丝绸之路，指横贯中亚的古代东西交通路线，因中国丝绸沿此向西运输而得名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0208.pdf"
+        }
+      ]
+    },
+    "event-橿原ステークス": {
+      "description": "以奈良县中西部的橿原市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "橿原市中心在中世作为寺院自治城镇发展起来。橿原神宫建于传说中的神武天皇畝傍橿原宫遗址所在地区。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0208.pdf"
+        }
+      ]
+    },
+    "event-アルデバランステークス": {
+      "description": "以金牛座一等星毕宿五命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "Aldebaran源自阿拉伯语，意为跟随者。毕宿五与五车二、北河三、南河三、天狼星和参宿七共同构成冬季钻石。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0208.pdf"
+        }
+      ]
+    },
+    "event-君子蘭賞": {
+      "description": "以原产南非的君子兰命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "君子兰属于石蒜科君子兰属，在明治时期传入日本，春季开橙色、宽漏斗状花。花语包括高贵与诚实。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-御堂筋ステークス": {
+      "description": "以大阪市的南北干道御堂筋命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "御堂筋贯穿北区与中央区，全长约4公里，因沿路的北御堂与南御堂得名。道路两侧的银杏行道树是大阪的象征之一。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-六甲ステークス": {
+      "description": "以神户市滩区的六甲地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "六甲山位于兵库县东南部，与摩耶山等群山共同组成六甲山地。冬季从山地吹下的寒风称为六甲颪，这也是阪神虎棒球队队歌的通称。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-アザレア賞": {
+      "description": "以园艺杜鹃花的名称 Azalea 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "这类杜鹃为常绿灌木，花大，色彩有粉、红、白等。台湾的原生种传至欧洲后培育出许多园艺品种，花语包括恋爱的喜悦与自制。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-バイオレットステークス": {
+      "description": "Violet通常指堇菜，也可表示紫罗兰色。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "在日本，这一名称常特指香堇菜。香堇菜是原产欧洲地中海沿岸及北非的多年生植物，花语包括诚实与谦逊。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-明石特別": {
+      "description": "以兵库县南部的明石市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "明石面向明石海峡，曾是山阳道与四国街道分岔处的驿站，也是松平氏的城下町。明石市立天文科学馆位于东经135度的日本标准时子午线上。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-忘れな草賞": {
+      "description": "以勿忘我命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "勿忘我是原产欧洲的紫草科多年生植物，春季抽出卷曲花序，开放蓝紫色等小花。花语包括真爱与请不要忘记我。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-筑紫特別": {
+      "description": "筑紫是九州的古称。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "这一名称既可指以筑前、筑后为中心的九州北部，也可指九州全岛。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0210.pdf"
+        }
+      ]
+    },
+    "event-白秋ステークス": {
+      "description": "白秋是秋季的别称。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "中国五行观念将颜色与四季对应，形成青春、朱夏、白秋、玄冬的表达。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0405.pdf"
+        }
+      ]
+    },
+    "event-野分特別": {
+      "description": "野分指秋季至初冬的强风，也是台风的古称。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "名称含有吹开原野草木之意。《源氏物语》第二十八帖也以野分为篇名，在俳句中则用作秋季季语。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0409.pdf"
+        }
+      ]
+    },
+    "event-ひいらぎ賞": {
+      "description": "以木犀科植物柊树命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "柊树是常绿乔木，叶片对生，边缘有尖锐锯齿。初冬开带香气的白花，成熟果实呈紫黑色。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0506.pdf"
+        }
+      ]
+    },
+    "event-ターコイズステークス": {
+      "description": "2015年升为重赏，2017年获得GIII级别。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "Turquoise意为绿松石，又称土耳其石，是十二月诞生石之一。它并非因产于土耳其而得名，而是通过土耳其传入欧洲；典型颜色为碧蓝或淡绿。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0506.pdf"
+        }
+      ]
+    },
+    "event-ディセンバーステークス": {
+      "description": "December意为十二月。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "名称源自拉丁语中表示十的Decem。在古罗马早期以三月为岁首的历法中，这一月份排在第十位。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0506.pdf"
+        }
+      ]
+    },
+    "event-さざんか賞": {
+      "description": "以山茶科植物茶梅命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "茶梅是常绿小乔木，在日本九州、四国的山地自生，晚秋开花，花瓣逐片脱落。园艺品种包括红花、重瓣等类型。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0509.pdf"
+        }
+      ]
+    },
+    "event-エリカ賞": {
+      "description": "以欧石楠属的英文 Erica 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "欧石楠是杜鹃花科常绿灌木，以南非为主要分布中心。叶片细小，形似杉叶，花语包括博爱与孤独。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0509.pdf"
+        }
+      ]
+    },
+    "event-オリオンステークス": {
+      "description": "以冬季代表星座猎户座的英文 Orion 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "猎户座位于天球赤道附近，以中央并列的腰带三星为标志，包含参宿四和参宿七两颗一等星。名称取自希腊神话中的巨人俄里翁。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0509.pdf"
+        }
+      ]
+    },
+    "event-ベテルギウスステークス": {
+      "description": "以猎户座α星参宿四命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "参宿四是一颗呈红色的红超巨星，与南河三、天狼星共同构成冬季大三角。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0509.pdf"
+        }
+      ]
+    },
+    "event-クロッカスステークス": {
+      "description": "以番红花属的英文 Crocus 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "番红花属是鸢尾科球茎植物，原产地中海沿岸和小亚细亚。花语包括青春的喜悦与渴望。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-セントポーリア賞": {
+      "description": "以非洲紫罗兰的名称 Saintpaulia 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "非洲紫罗兰原产非洲，属于苦苣苔科多年生植物，名称纪念发现者圣保罗。花冠左右对称，常呈紫色或淡紫色。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-春菜賞": {
+      "description": "春菜指春天采摘食用的野菜。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "这一名称也用于统称日本春之七草。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-ゆりかもめ賞": {
+      "description": "以东京都都鸟红嘴鸥命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "红嘴鸥广布于欧亚大陆，冬季可见于日本各地海岸和河流。它的日文名百合鸥也用于东京临海新交通临海线的昵称。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-バレンタインステークス": {
+      "description": "以二月十四日情人节命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "情人节源于纪念三世纪在罗马殉教的圣瓦伦丁。西方有恋人、朋友及家人互赠糖果、卡片和花束的习俗。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-金蹄ステークス": {
+      "description": "金蹄指金色马蹄铁，被视为吉祥物。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "马蹄铁钉于马蹄上，用于减少蹄部磨损和损伤。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-ダイヤモンドステークス": {
+      "description": "1951年创设的长距离重赏，2004年增程至3400米。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "首届在中山举行，采用草地2600米，1965年改为3200米，1987年起移至东京。2004年增程后，赛距仅次于3600米的长途锦标。名称Diamond意为钻石，指仅由碳元素组成、可作宝石或研磨材料的矿物。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-ヒヤシンスステークス": {
+      "description": "以风信子的英文 Hyacinth 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "风信子原产中东，是球根多年生植物，可盆栽或水培。按JRA的2026年说明，本赛属于面向日本马的肯塔基德比出赛积分系列。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf"
+        }
+      ]
+    },
+    "event-門松ステークス": {
+      "description": "门松是日本新年装饰在门口的松竹饰物。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "门松原有迎接年神降临的含义，通常使用松、竹，部分地区也采用栎树、杨桐或莽草等常绿植物。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-万葉ステークス": {
+      "description": "名称取自日本现存最古老的和歌集《万叶集》。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "《万叶集》被认为由大伴家持等人参与编纂，收录约4500首短歌、长歌与旋头歌等作品。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-すばるステークス": {
+      "description": "昴是金牛座疏散星团昴星团的日文名称。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "昴星团也称七姊妹星团，包含许多恒星。因肉眼通常可见约六颗星，日文还称其为六连星。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-淀短距離ステークス": {
+      "description": "以京都市伏见区的淀地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "淀位于宇治川、桂川与木津川汇流处附近，地名与河水淤滞有关。京阪本线淀站是京都赛马场最近的车站。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-稲荷特別": {
+      "description": "以京都伏见区的稻荷山命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "稻荷山位于东山连峰南端，西麓为伏见稻荷大社，是日本各地稻荷神社的总本社。从山麓至山顶分布着连续的千本鸟居。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2026年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0108.pdf"
+        }
+      ]
+    },
+    "event-アイビーステークス": {
+      "description": "以常春藤的英文 Ivy 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "常春藤是五加科常绿藤本植物，耐寒、耐阴，常栽植于庭园。花语包括诚实与友谊。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0405.pdf"
+        }
+      ]
+    },
+    "event-富士ステークス": {
+      "description": "1981年创设，后来发展为英里冠军赛的重要前哨战。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "首届与日本杯同年举办，为受邀外国马提供参赛机会，采用草地1800米固定负重。1997年改为普通国际赛及1400米别定负重，1998年升为GIII；2000年由11月移至10月，改为1600米，2020年升为GII。按2025年赛事说明，冠军可获同年英里冠军赛优先出赛权。名称取自富士山。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0405.pdf"
+        }
+      ]
+    },
+    "event-百日草特別": {
+      "description": "以花期较长的百日草命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "百日草又称百日菊，英文为Zinnia，原产墨西哥，被认为于江户时代末期传入日本。花色有红、紫、白、黄等，花期可从初夏延续至晚秋，因此得名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0405.pdf"
+        }
+      ]
+    },
+    "event-芙蓉ステークス": {
+      "description": "以木芙蓉命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "木芙蓉是锦葵科落叶灌木，在温暖地区自生，也作为观赏植物栽植。单朵花只开放一天，有些品种在一天内会改变花色。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0406.pdf"
+        }
+      ]
+    },
+    "event-サフラン賞": {
+      "description": "以番红花的英文 Saffron 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "番红花是鸢尾科多年生植物，原产南欧至小亚细亚，秋季开紫花。红色的细长柱头可作为香料和染料使用。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0406.pdf"
+        }
+      ]
+    },
+    "event-アンドロメダステークス": {
+      "description": "以晚秋星座仙女座的英文 Andromeda 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "仙女座位于飞马座东北侧，是托勒密四十八星座之一，名称取自希腊神话中埃塞俄比亚王刻甫斯与王后卡西奥佩娅的女儿安德洛墨达。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0408.pdf"
+        }
+      ]
+    },
+    "event-黄菊賞": {
+      "description": "以开黄花的菊花命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "黄菊是黄色菊花的统称，既用于观赏，也用于切花。花语包括高贵与高洁。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0408.pdf"
+        }
+      ]
+    },
+    "event-白菊賞": {
+      "description": "以开白花的菊花命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "菊花属于菊科菊属，可分为野生菊和栽培菊；栽培品种又有观赏和食用等用途。白菊的花语包括诚实与真实。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0408.pdf"
+        }
+      ]
+    },
+    "event-能勢特別": {
+      "description": "以大阪府最北端的能势町命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "能势位于大阪府与兵库县、京都府相邻的地区，保留着传统里山风景，也以栗子产地闻名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0409.pdf"
+        }
+      ]
+    },
+    "event-野路菊ステークス": {
+      "description": "以兵库县县花野路菊命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "野路菊是菊科多年生植物，多见于日本西部海岸附近的山路和崖地，秋季开花，花心黄色，外围通常为白色，也有淡黄色品种。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0409.pdf"
+        }
+      ]
+    },
+    "event-道頓堀ステークス": {
+      "description": "以大阪市中央区的道顿堀命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "道顿堀聚集着剧场和餐饮店，是关西代表性娱乐街区。名称源于参与开凿当地运河的安井道顿，该运河于1615年完成。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0409.pdf"
+        }
+      ]
+    },
+    "event-シリウスステークス": {
+      "description": "1997年创设的泥地重赏，2007年增程至2000米。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "赛事最初采用泥地1400米。Sirius是大犬座α星天狼星的英文名；它是从地球可见、除太阳之外最明亮的恒星，名称源自希腊语中灼烧者的含义。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0409.pdf"
+        }
+      ]
+    },
+    "event-ポートアイランドステークス": {
+      "description": "以神户港的人工岛港湾岛命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "港湾岛于1966年开始填海建设，1981年建成，是日本首座具备城市功能的人工岛。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0409.pdf"
+        }
+      ]
+    },
+    "event-錦秋ステークス": {
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "锦秋形容红叶如锦绣图案般鲜艳的秋景。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0505.pdf"
+        }
+      ]
+    },
+    "event-赤松賞": {
+      "description": "以具有红褐色树皮的赤松命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "赤松是松科常绿针叶树，广布于日本山野，尤其常见于内陆地区，可用作防风林和庭园树。与黑松被称为雄松相对，赤松也称雌松。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0505.pdf"
+        }
+      ]
+    },
+    "event-霜月ステークス": {
+      "description": "霜月是日本旧历十一月的别称。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "一种说法认为，这一名称由霜降月简化而来，指开始降霜的月份。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0505.pdf"
+        }
+      ]
+    },
+    "event-ベゴニア賞": {
+      "description": "以秋海棠属的英文 Begonia 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "秋海棠原生于热带、亚热带，叶片通常左右不对称，色彩、纹样和形状变化丰富，花色有淡红、白、黄、红、紫等。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0505.pdf"
+        }
+      ]
+    },
+    "event-犬山特別": {
+      "description": "以爱知县最北端的犬山市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "犬山市北邻岐阜县。犬山城由织田信长的叔父织田信康于1537年修筑，是日本国宝五城之一。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0507.pdf"
+        }
+      ]
+    },
+    "event-葉牡丹賞": {
+      "description": "以冬季叶色鲜明的羽衣甘蓝命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "羽衣甘蓝在日文中称叶牡丹，被认为是在江户时代从甘蓝改良而来的观赏植物。入冬后，中心叶片会呈白、黄、紫等颜色。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0506.pdf"
+        }
+      ]
+    },
+    "event-黒松賞": {
+      "description": "以耐海风的黑松命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "黑松是松科常绿乔木，树皮灰黑，具有龟甲状裂纹。针叶坚硬，成对生长，常被用于防风林。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0506.pdf"
+        }
+      ]
+    },
+    "event-関越ステークス": {
+      "description": "关越由关东与越后两个地名组合而来。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "关越一词用于连接关东与新潟的交通线路，例如关越自动车道，以及位于群马县水上町与新潟县汤泽町之间的关越隧道。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0204.pdf"
+        }
+      ]
+    },
+    "event-佐渡ステークス": {
+      "description": "以新潟县佐渡岛的旧国名佐渡命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "佐渡岛是日本海最大的岛屿，拥有佐渡金山、尖阁湾等景点，也是日本本土朱鹮最后的栖息地。岛上设有佐渡朱鹮保护中心等设施。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0204.pdf"
+        }
+      ]
+    },
+    "event-スイートピーステークス": {
+      "description": "以香豌豆的英文 Sweet Pea 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "香豌豆是豆科一年生藤本植物，原产意大利西西里岛，开红、粉、紫或白色蝶形花。按JRA的2025年赛事说明，本赛冠军可获得优骏牝马的优先出赛权。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-ブリリアントステークス": {
+      "description": "Brilliant意为辉煌、鲜明。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "这一词语也用于钻石的明亮式切工名称，标准明亮式切工具有58个刻面。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-プリンシパルステークス": {
+      "description": "1996年创设的日本德比预赛。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "原先作为德比预赛的NHK杯改设为NHK英里杯后，本赛随之创设。首届采用2200米及固定负重，2003年改为2000米及马龄负重。按2025年赛事说明，冠军可获得日本德比优先出赛权。Principal意为主角，也用于称呼芭蕾舞团的首席舞者。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-メトロポリタンステークス": {
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "Metropolitan有首都的、大都市居民等含义。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-青梅特別": {
+      "description": "以东京都西北部的青梅市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "青梅位于多摩川中游，江户时代作为青梅街道的驿站城镇发展起来，也以青梅马拉松闻名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-アハルテケステークス": {
+      "description": "以土库曼斯坦原产的阿哈尔捷金马命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "阿哈尔捷金马又称黄金之马。京王电铁赛马场线府中赛马正门前站入口处设有该品种马匹的铜像。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-薫風ステークス": {
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "薰风指初夏从南方吹来、带着新叶清香的凉爽微风。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-むらさき賞": {
+      "description": "以可提取紫色染料的紫草命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "紫草是紫草科多年生植物，株高约50厘米，初夏至夏季开白花。根部干燥后呈紫色，自古用作染料，在武藏野地区也广为人知。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0205.pdf"
+        }
+      ]
+    },
+    "event-館山特別": {
+      "description": "以千叶县房总半岛南部的馆山市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "馆山是南房总国定公园的重要地区，拥有馆山湾、馆山野鸟之森等景观。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0206.pdf"
+        }
+      ]
+    },
+    "event-あやめ賞": {
+      "description": "以鸢尾命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "鸢尾是鸢尾科多年生植物，生长于向阳、较干燥的草地，初夏开放带黄色纹路的紫色或白色花。花语包括好消息与希望。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-比良山特別": {
+      "description": "以琵琶湖西岸的比良山地命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "比良山地位于滋贺县，包括蓬莱山、武奈岳、打见山等山峰。近江八景中的比良暮雪即取自这一地区。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-鴨川特別": {
+      "description": "以流经京都市区东部的鸭川命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "鸭川发源于京都北山的栈敷岳附近，最终汇入桂川。与高野川汇合处以上写作贺茂川，以下写作鸭川，总称仍为鸭川。河上有三条大桥、四条大桥等二十余座桥梁。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-あずさ賞": {
+      "description": "以日文称作梓的桦木科乔木命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "这种落叶乔木生长于深山，高可达20米。木材坚硬而富有弹性，制成的弓称为梓弓，用于神事等场合。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-栗東ステークス": {
+      "description": "以滋贺县南部的栗东市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "栗东位于野洲川南岸平原与信乐山地北坡丘陵之间，兼有农业和化学、金属、机械等产业。JRA栗东训练中心也设于该市。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-都大路ステークス": {
+      "description": "都大路指纵横京都市内的主要街道。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "京都以平安京的棋盘式街区为基础发展至今，三条通、四条通等道路名称保留了古都街路的历史。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-葵ステークス": {
+      "description": "2018年升为三岁马重赏，2022年获得GIII级别。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "按JRA的2025年说明，本赛采用草地1200米，2024年起由别定负重改为马龄负重。葵既是植物名称，也用于由双叶葵叶片构成的家纹，源于贺茂神社神纹，德川氏的葵巴纹亦属其中。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-白百合ステークス": {
+      "description": "以开白花的百合命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "白百合通常在5至8月开花，主要作为观赏植物栽培。花语包括纯洁与无瑕。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0208.pdf"
+        }
+      ]
+    },
+    "event-博多ステークス": {
+      "description": "以福冈市的博多地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "博多既是福冈市的行政区名，也是福冈市区的别称。当地自古作为太宰府外港及大陆文化输入门户繁荣，博多咚打鼓节与博多祇园山笠是代表性祭典。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0210.pdf"
+        }
+      ]
+    },
+    "event-佐世保ステークス": {
+      "description": "以长崎县北部的佐世保市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "佐世保位于北松浦半岛南岸，以再现荷兰街景的豪斯登堡主题公园闻名。JRA场外投注设施WINS佐世保位于公园邻近地区。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0210.pdf"
+        }
+      ]
+    },
+    "event-ひまわり賞": {
+      "description": "以北九州市市花向日葵命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "向日葵原产北美洲，是菊科一年生植物，夏季开放大型花序，外围鲜黄、中央呈褐色。1982年被指定为北九州市市花。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0210.pdf"
+        }
+      ]
+    },
+    "event-不知火特別": {
+      "description": "不知火指夜间海面上光点摇曳的现象。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "一种主要解释是：滩涂水面与空气的温差使光线异常折射，将渔火映成许多影像。八代海和有明海是这一现象的著名观测地区。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0210.pdf"
+        }
+      ]
+    },
+    "event-赤倉特別": {
+      "description": "以新潟县妙高山麓的赤仓温泉命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "赤仓温泉位于妙高山山腰，据载于1816年开汤。1814年，中岛源八等村民代表曾向越后高田藩主榊原氏申请开发温泉；当地也是红叶和滑雪季的旅游目的地。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0304.pdf"
+        }
+      ]
+    },
+    "event-多摩川ステークス": {
+      "description": "以东京赛马场南侧流经的多摩川命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "多摩川流经关东平原南部，中游经过东京赛马场以南，下游构成东京都与神奈川县的部分边界。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0305.pdf"
+        }
+      ]
+    },
+    "event-伏竜ステークス": {
+      "description": "伏龙指潜伏水中、等待腾飞时机的龙。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "这一名称也比喻尚未闻名而富有才干的人物，是诸葛亮的别称。按2025年赛事说明，本赛属于面向日本马的肯塔基德比出赛积分系列。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0306.pdf"
+        }
+      ]
+    },
+    "event-船橋ステークス": {
+      "description": "以中山赛马场所在的千叶县船桥市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "船桥由船桥大神宫的门前町、驿站与渔村共同发展而来，属于京叶工业地区。地名被认为源自将船只并列、代替桥梁渡河的做法。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0306.pdf"
+        }
+      ]
+    },
+    "event-山吹賞": {
+      "description": "以棣棠命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "棣棠是蔷薇科落叶灌木，多生于山间湿地，晚春开放黄色五瓣花。日文名为山吹，花语包括高雅与崇高。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0306.pdf"
+        }
+      ]
+    },
+    "event-山藤賞": {
+      "description": "以山紫藤命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "山紫藤是豆科落叶藤本植物，分布于日本本州中部以西的山野，4至5月开放下垂的紫色蝶形花串。花语包括欢迎与怀念。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0306.pdf"
+        }
+      ]
+    },
+    "event-東海ステークス": {
+      "description": "1984年创设，2025年起改在夏季举行的泥地重赏。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "JRA的2025年赛事说明记载，本赛在多次调整赛期与级别后，于该年从1月移至7月，承接原子犬座锦标的泥地1400米条件。历届比赛按各自年份保留距离、级别与赛期。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0307.pdf"
+        }
+      ]
+    },
+    "event-桶狭間ステークス": {
+      "description": "以爱知县的桶狭间古战场命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "桶狭间位于丰明市与名古屋市交界一带。1560年，织田信长在此击败进军尾张的今川义元。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0307.pdf"
+        }
+      ]
+    },
+    "event-オパールステークス": {
+      "description": "以宝石欧泊的英文 Opal 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "欧泊是一种具有珍珠般光泽的半透明矿物，也是十月诞生石。其游彩效果会随观察角度改变色泽；名称被认为源自希腊语中观察色彩变化的含义。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-大原ステークス": {
+      "description": "以京都市左京区的大原地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "大原位于比叡山西北麓，拥有寂光院、来迎院、三千院等古寺，也有后鸟羽天皇陵和惟乔亲王墓。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-なでしこ賞": {
+      "description": "以石竹命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "石竹科石竹属植物分布于世界多地，日本也有原生种。夏秋季开放粉红色花，是日本秋之七草之一，亦称大和抚子或河原抚子。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-もみじステークス": {
+      "description": "以秋季叶色变化的红叶景象命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "日文红叶既指深秋树叶变色的现象，也用于统称若干枫树。日本列岛自生的秋季红叶植物种类丰富。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-カシオペアステークス": {
+      "description": "以北天星座仙后座的英文 Cassiopeia 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "仙后座呈M形或W形，与北斗七星一样可用于寻找北极星。其名称源自希腊神话中的埃塞俄比亚王后卡西奥佩娅。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-萩ステークス": {
+      "description": "以胡枝子命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "胡枝子是豆科胡枝子属落叶灌木的统称，叶片通常由三枚小叶组成，秋季开红紫色蝶形花，是日本秋之七草之一。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-嵯峨野特別": {
+      "description": "以京都市右京区的嵯峨野地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "嵯峨野位于桂川东北岸，曾是平安贵族游赏的地方，建有许多寺社和别墅。大觉寺前身为嵯峨天皇离宫，寺内大泽池一带也与嵯峨菊的历史相连。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-もちの木賞": {
+      "description": "以冬青命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "冬青是冬青科常绿小乔木，分布于日本宫城、山形以南至琉球群岛，也见于朝鲜半岛南部及舟山群岛的暖温带，常生于海岸和山野。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"
+        }
+      ]
+    },
+    "event-プラタナス賞": {
+      "description": "以悬铃木属的英文 Platanus 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "悬铃木是悬铃木科落叶乔木，原产欧洲西南部至亚洲西部，被认为于明治时期传入日本。花语包括天才与非凡。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0405.pdf"
+        }
+      ]
+    },
+    "event-ポプラステークス": {
+      "description": "赛事名取自杨树的英文 Poplar。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "杨树是杨柳科落叶乔木，树干直立，成年树高可达约20米。在日本常用作行道树和庭园树。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0101.pdf"
+        }
+      ]
+    },
+    "event-大倉山特別": {
+      "description": "以札幌西北部的大仓山命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "大仓山跳台滑雪竞技场曾承办1972年札幌冬奥会的跳台滑雪比赛，之后也持续举办国际赛事。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0101.pdf"
+        }
+      ]
+    },
+    "event-藻岩山特別": {
+      "description": "以札幌南区的藻岩山命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "藻岩山海拔531米，山顶展望台可环视札幌市区。札幌赛马场的藻岩露台也能眺望这座山。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0101.pdf"
+        }
+      ]
+    },
+    "event-エルムステークス": {
+      "description": "1996年创设的泥地重赏，原名海滨锦标。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "首届赛事在函馆举行。1997年，随着札幌与函馆的赛期安排对调，赛事移至札幌并改名为榆树锦标。Elm意为榆树，在日本尤其指春榆；春榆多见于日本北部，常用于行道树和公园绿化。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0101.pdf"
+        }
+      ]
+    },
+    "event-コスモス賞": {
+      "description": "赛事名取自大波斯菊的英文 Cosmos。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "大波斯菊原产墨西哥等热带美洲地区，于明治时期传入日本，日文又称秋樱。花色有白、粉红和红色，也有夏季前开花的园艺品种。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0101.pdf"
+        }
+      ]
+    },
+    "event-石狩特別": {
+      "description": "以北海道石狩市及旧石狩国命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "石狩市位于北海道中西部、石狩川河口，渔业发达。以鲑鱼肉和鱼骨等烹制的石狩锅是当地著名料理。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0101.pdf"
+        }
+      ]
+    },
+    "event-阿寒湖特別": {
+      "description": "以北海道东部的阿寒湖命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "阿寒湖位于阿寒火山口内，雄阿寒岳与雌阿寒岳山麓，湖周约26公里，属于阿寒摩周国立公园。湖中的绿球藻于1952年被指定为日本特别天然纪念物，湖区于2005年列入《拉姆萨尔公约》湿地名录。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0101.pdf"
+        }
+      ]
+    },
+    "event-洞爺湖特別": {
+      "description": "以北海道西南部的洞爷湖命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "洞爷湖是一座火山口湖，属于支笏洞爷国立公园，附近有有珠山、昭和新山等火山。湖名被认为源于阿伊努语中意为湖畔的词语。2008年北海道洞爷湖峰会在此举行。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0102.pdf"
+        }
+      ]
+    },
+    "event-青函ステークス": {
+      "description": "青函由青森与函馆两座城市的名称组合而来。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "青函连络船曾直接连接两市。青函隧道从津轻海峡海底贯通本州与北海道；1989年，两市在隧道开通一周年之际缔结双子城市关系。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0102.pdf"
+        }
+      ]
+    },
+    "event-渡島特別": {
+      "description": "以北海道西南部的渡岛地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "渡岛既是半岛名称，也是其南部综合振兴局的名称，历史上曾为松前藩所在地。当地在北海道属于较温暖地区，利用温室等设施开展蔬菜种植。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0102.pdf"
+        }
+      ]
+    },
+    "event-大沼ステークス": {
+      "description": "以北海道七饭町的大沼命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "大沼是驹岳火山喷发形成的堰塞湖，周边还有小沼和莼菜沼，均属于大沼国定公园。2012年，大沼成为北海道南部首个《拉姆萨尔公约》登记湿地。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0102.pdf"
+        }
+      ]
+    },
+    "event-五稜郭ステークス": {
+      "description": "以函馆的五棱郭城址命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "五棱郭因星形的五角轮廓得名，由兰学者武田斐三郎设计，江户时代末期建成，曾是箱馆战争的战场。城址后来整修为五棱郭公园，是著名赏樱地，也是日本特别史迹。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0102.pdf"
+        }
+      ]
+    },
+    "event-巴賞": {
+      "description": "名称源于函馆湾的别称巴湾。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "巴指水流旋涡状的纹样。函馆湾位于渡岛半岛南端，湾形近似巴纹，因此也称巴湾。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0102.pdf"
+        }
+      ]
+    },
+    "event-潮騒特別": {
+      "description": "潮骚指海潮涌来时波浪发出的声音。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "赛事名称与函馆的临海环境相呼应。函馆赛马场是JRA赛马场中唯一能从看台眺望大海的一处。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0102.pdf"
+        }
+      ]
+    },
+    "event-わらび賞": {
+      "description": "以蕨菜命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "蕨是蕨类植物，生长于向阳山地。早春新芽从地下根茎萌出，顶端卷曲如拳；根茎可加工提取淀粉，用来制作蕨饼。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0104.pdf"
+        }
+      ]
+    },
+    "event-信濃川特別": {
+      "description": "以流经长野与新潟的信浓川命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "信浓川全长约367公里，是日本最长的河流。它发源于甲武信岳，流经长野盆地和越后平原，在新潟市注入日本海；长野县境内的上游河段称千曲川。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0104.pdf"
+        }
+      ]
+    },
+    "event-サンライズステークス": {
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "赛事名取自英文Sunrise，意为日出。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0106.pdf"
+        }
+      ]
+    },
+    "event-黒竹賞": {
+      "description": "以黑竹命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "黑竹的竹秆初生时为绿色，至秋季颜色逐渐变黑。这种竹子常用于建筑、家具装饰及庭园种植，在日本主要分布于高知县、和歌山县等地。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0106.pdf"
+        }
+      ]
+    },
+    "event-ニューイヤーステークス": {
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "赛事名取自英文New Year，意为新年。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0106.pdf"
+        }
+      ]
+    },
+    "event-アレキサンドライトステークス": {
+      "description": "以具有变色特征的宝石亚历山大变石命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "亚历山大变石在阳光下呈草绿色，在人工光下可呈红紫色。名称与俄国皇帝亚历山大二世有关，据传该宝石发现于他的成年仪式之日。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0106.pdf"
+        }
+      ]
+    },
+    "event-こぶし賞": {
+      "description": "以日本辛夷命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "日本辛夷属于木兰科落叶乔木。日文名与拳头有关，源于其花蕾形状及果实表面的凹凸，花语包括友爱与欢迎。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0108.pdf"
+        }
+      ]
+    },
+    "event-洛陽ステークス": {
+      "description": "洛阳是京都的别称，也是平安京左京的旧称。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "平安京曾将左京称为洛阳、右京称为长安，名称取自中国古都。赛事沿用这一与京都历史相关的称呼。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0108.pdf"
+        }
+      ]
+    },
+    "event-春日特別": {
+      "description": "以奈良春日地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "春日通常指奈良市及周边，尤其是春日大社附近。春日大社于1998年作为古都奈良文化财的一部分列入世界遗产名录。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0108.pdf"
+        }
+      ]
+    },
+    "event-山城ステークス": {
+      "description": "以京都府南部的旧国名山城命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "山城属于古代五畿内，早期写作山代。据传794年迁都平安京时，因当地山川环绕、地势如城而改写为山城。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0108.pdf"
+        }
+      ]
+    },
+    "event-マーガレットステークス": {
+      "description": "以玛格丽特花命名的赛事。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "玛格丽特原产加那利群岛，是菊科多年生植物，通常在晚春至夏季开花，常见花形为黄色花心、白色花瓣。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0108.pdf"
+        }
+      ]
+    },
+    "event-すみれステークス": {
+      "description": "以堇菜命名，堇花也是宝冢市的市花。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "堇菜为堇菜属多年生植物，春季开深紫色花。日文名称被认为源自花形与墨斗相似；花语包括诚实、谦逊与小小的幸福。阪神赛马场位于宝冢市。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-仁川ステークス": {
+      "description": "以阪神赛马场附近的仁川命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "仁川发源于六甲山系，流入武库川。阪急今津线也设有同名车站，是前往阪神赛马场的最近车站。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-アルメリア賞": {
+      "description": "以海石竹属植物的名称 Armeria 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "海石竹是白花丹科多年生植物，常用于花坛和盆栽，3至4月开粉、白或红色的球状小花。名称源于凯尔特语中接近大海的含义，与日文名滨簪都体现其海滨植物特征。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-淀屋橋ステークス": {
+      "description": "以大阪土佐堀川上的淀屋桥命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "淀屋桥连接中之岛与船场，是御堂筋的一部分，名称源自江户时代的豪商淀屋。桥梁被指定为日本重要文化财，周边是大阪主要办公区之一。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-大阪城ステークス": {
+      "description": "以大阪市中央区的大阪城命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "大阪城由丰臣秀吉于1583年起修建，1615年大阪夏之阵时焚毁，此后重建并成为幕府直辖城堡。现存天守阁重建于1931年，周边整修为大阪城公园，设有梅林及大阪城音乐厅。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-ゆきやなぎ賞": {
+      "description": "以春季开白色小花的雪柳命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "雪柳是蔷薇科落叶灌木，春天五瓣白色小花沿枝条排列开放，看起来仿佛枝上积雪。花语包括可爱与可嘉。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-コーラルステークス": {
+      "description": "Coral意为珊瑚，是赛事名称的由来。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "珊瑚属于刺胞动物，其形成的骨轴也称珊瑚。深海中生长的硬质珊瑚自古被用作宝石，在日本也是三月诞生石之一。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-甲南ステークス": {
+      "description": "以六甲山南部的甲南地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "甲南位于神户的山麓地带，背靠六甲山，周边分布着住宅区。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-鳴門ステークス": {
+      "description": "以德岛县东北部的鸣门市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "鸣门早年因制盐业发展，后来形成制药、水产养殖和农业等产业。东侧鸣门海峡连接播磨滩与纪伊水道，潮汐造成的水位差形成强烈潮流和著名漩涡。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0109.pdf"
+        }
+      ]
+    },
+    "event-クローバー賞": {
+      "description": "以三叶草的英文 Clover 命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "三叶草原产欧洲，是豆科一年生或多年生草本植物的统称。其中四片小叶的植株被视为幸运象征。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0201.pdf"
+        }
+      ]
+    },
+    "event-ニセコ特別": {
+      "description": "以北海道西部的二世古地区命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "二世古位于二世古安努普利山以南、羊蹄山以西，是知名滑雪度假地区，也吸引许多海外游客。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0201.pdf"
+        }
+      ]
+    },
+    "event-すずらん賞": {
+      "description": "以札幌市市花铃兰命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "铃兰是天门冬科多年生植物，在日本中部以北及北海道自生。初夏抽出花茎，成串开放白色钟形小花，花语包括纯洁与幸福归来。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0201.pdf"
+        }
+      ]
+    },
+    "event-富良野特別": {
+      "description": "以北海道中部的富良野市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "富良野旅游业发达，尤其以薰衣草闻名。夏季大片薰衣草田是当地代表景观。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0201.pdf"
+        }
+      ]
+    },
+    "event-萌黄賞": {
+      "description": "萌黄指初生嫩叶般鲜明的黄绿色。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "这一传统色名自古沿用，平安时代尤其受到年轻人的喜爱。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0110.pdf"
+        }
+      ]
+    },
+    "event-有田特別": {
+      "description": "以佐贺县西部的有田町命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "有田位于有田川中上游，以有田烧瓷器和陶器集市闻名。当地制瓷业被认为始于17世纪初：朝鲜出身的陶工李参平在泉山发现优质瓷石，并成功烧制瓷器。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0110.pdf"
+        }
+      ]
+    },
+    "event-足立山特別": {
+      "description": "以北九州市的足立山命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "足立山位于小仓北区与小仓南区交界，海拔597米。传说和气清麻吕在山麓温泉疗伤后恢复行走能力，山名由此而来；因山间多雾，也称雾岳。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0110.pdf"
+        }
+      ]
+    },
+    "event-小倉日経賞": {
+      "description": "赛事接受日本经济新闻社捐赠的奖项。",
+      "paragraphs": [
+        {
+          "title": "冠名由来",
+          "text": "日经是日本经济新闻的简称，发行方日本经济新闻社在东京和大阪设有总部。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0110.pdf"
+        }
+      ]
+    },
+    "event-北九州短距離ステークス": {
+      "description": "以小仓赛马场所在的北九州市命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "北九州位于福冈县北部。市内的官营八幡制铁所相关设施，属于世界遗产明治日本工业革命遗产的一部分。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0110.pdf"
+        }
+      ]
+    },
+    "event-秋吉台特別": {
+      "description": "以山口县美祢市的秋吉台命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "秋吉台是日本规模最大的喀斯特台地之一，地质与古生物研究价值突出，石灰岩地貌和大型钟乳洞也是当地代表景观。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0110.pdf"
+        }
+      ]
+    },
+    "event-関門橋ステークス": {
+      "description": "以连接北九州市与下关市的关门桥命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "关门桥是关门自动车道使用的悬索桥，长1068米、宽26米，桥下净空61米。工程于1968年开工，1973年通车。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0110.pdf"
+        }
+      ]
+    },
+    "event-麒麟山特別": {
+      "description": "以新潟县东蒲原郡的麒麟山命名。",
+      "paragraphs": [
+        {
+          "title": "名称由来",
+          "text": "麒麟山位于常浪川与阿贺野川之间，山形被认为近似传说中的麒麟。接近山顶的展望台可俯瞰阿贺野川。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛事名称与沿革（2025年）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0204.pdf"
+        }
+      ]
+    },
     "event-コックスプレート": {
       "en": "W. S. Cox Plate", "description": "澳大利亚以马龄与性别定负重的中距离一级赛，1922年创设。",
       "facts": [["创设", "1922年"], ["主办方", "满利谷赛马俱乐部"], ["经典赛距", "2040米（1986—2025年满利谷场地）"]],
