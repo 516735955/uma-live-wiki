@@ -809,11 +809,45 @@ def build():
                     'text':'与 '+reference(node_to_prototype[partner])['zh']+' 的繁育记录：'+offspring.get('zh',child)+(('，产驹年份 '+str(offspring['born'])) if offspring.get('born') else '')+'。',
                     'source':offspring.get('source_url','')})
 
+    for notice in official.get('retirement_notices', {}).values():
+        item = catalog['horses'].get(notice.get('prototype_id'))
+        if not item: continue
+        item['facts'] = [row for row in item['facts'] if row[0] != '去世'] + [['去世', notice['death']]]
+        item['sources'].append({'label': '养老设施官方讣告', 'url': notice['source']})
+
     for custom in overrides.get('additional_farms',[]):
         item={**custom,'related_horses':{}}
+        if official.get('station_visits', {}).get(custom['id']):
+            item['visits'] = [official['station_visits'][custom['id']]]
         for key in custom.get('related_prototypes',[]):
             if key in originals: attach(item,key,'官方历史与纪念资料')
+        for relation in custom.get('horse_history', []):
+            key = relation['prototype_id']
+            if key in catalog['horses']:
+                attach(item, key, relation['relation'])
+                item['related_horses'][key]['period'] = relation.get('period', '')
+        for profile in official.get('station_horses', {}).values():
+            key = profile.get('prototype_id')
+            if profile.get('roster_source') != custom.get('station_source') or key not in catalog['horses']: continue
+            roster = official.get('stations', {}).get(profile['roster_source'], {})
+            if profile['year'] != roster.get('year') or not any(norm(row['name']) == norm(profile['name']) for row in roster.get('horses', [])): continue
+            attach(item, key, '种牡马 · '+str(profile['year'])+'年名录')
+            item['sources'].append({'label': 'JRHA '+str(profile['year'])+'年种牡马名录', 'url': profile['roster_source']})
+        for notice in official.get('retirement_notices', {}).values():
+            if custom.get('notice_source') != 'aeru' or notice.get('prototype_id') not in catalog['horses']: continue
+            key = notice['prototype_id']
+            if key not in item['related_horses']: attach(item, key, '养老记录')
+            memorial = notice.get('memorial')
+            if memorial and memorial.get('end_date'):
+                historical = memorial['end_date'] < calendar_date.today().isoformat()
+                item.setdefault('visits', []).append({'name': reference(key)['zh']+'纪念献花台'+('（历史项目）' if historical else ''), 'type': memorial['type'],
+                    'paragraphs': [reference(key)['zh']+'的纪念献花台设于'+memorial['place']+'。'],
+                    'facts': [['计划设置至', memorial['end_date']], ['地点', memorial['place']]], 'url': notice['source']})
+        if custom.get('station_source') and not item['related_horses']: continue
         catalog['farms'][item['id']]=item
+        for key, relation in item['related_horses'].items():
+            catalog['horses'][key].setdefault('facilities', []).append({'id': item['id'], 'zh': item['zh'],
+                'relation': relation['relation'], 'period': relation.get('period', '')})
     for key,item in catalog['horses'].items():
         present={row['date'] for row in item['records']}
         present_races={row['id'] for row in item['records'] if row.get('id')}

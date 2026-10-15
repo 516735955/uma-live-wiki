@@ -16,6 +16,83 @@ DESTINATION=ROOT/'data/racing/official_profiles.json'
 def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
+
+def collect_stations(data):
+    from racing_pipeline.facilities import jrha_station, jrha_horse_document, jrha_pdf_header, jrha_horse_identity
+    from racing_pipeline.sources import pedigree_name
+    index_url = 'https://www.jrha.or.jp/stallion/namelist/?name=sa'
+    failures = data.setdefault('station_failures', {})
+    try:
+        index = BeautifulSoup(fetch(index_url), 'lxml')
+        urls = sorted({urljoin(index_url, anchor['href']) for anchor in index.select('a[href]')
+                       if re.fullmatch(r'/stallion/studlist/\?name=[A-Za-z_]+', anchor['href'])})
+        if not urls: raise ValueError('JRHA facility directory is missing')
+        failures.pop(index_url, None)
+    except (OSError, ValueError) as error:
+        failures[index_url] = str(error)[:150]; return
+    horses = read_window(ROOT/'data/horses_details.js')
+    by_name = {}
+    for key, horse in horses.items():
+        if horse.get('cids') and horse.get('ja'):
+            by_name.setdefault(pedigree_name(horse['ja']), []).append(key)
+    stations = data.setdefault('stations', {})
+    profiles = data.setdefault('station_horses', {})
+    for url in urls:
+        try:
+            station = jrha_station(fetch(url), url)
+            stations[url] = station; failures.pop(url, None)
+        except (OSError, ValueError) as error:
+            failures[url] = str(error)[:150]; continue
+        for entry in station['horses']:
+            candidates = by_name.get(pedigree_name(entry['name']), [])
+            if len(candidates) != 1: continue
+            key = candidates[0]
+            try:
+                source = jrha_horse_document(fetch(entry['source']), entry['source'])
+                identity = jrha_horse_identity(jrha_pdf_header(fetch(source, binary=True)), source, horses[key], station['name'])
+                profiles[source] = {**identity, 'prototype_id': key, 'year': station['year'],
+                                    'roster_source': url, 'profile_source': entry['source']}
+                failures.pop(entry['source'], None)
+            except Exception as error:
+                failures[entry['source']] = str(error)[:150]
+    print('JRHA station directories',len(stations),'verified prototype profiles',len(profiles),flush=True)
+    from racing_pipeline.facilities import station_visit
+    visits = data.setdefault('station_visits', {})
+    for key, source in [('yushun-stallion', 'https://www.yushun-company.com/field-trip/'),
+                        ('arrow-stud', 'https://www.arrowstud.jp/about.html')]:
+        try:
+            visits[key] = station_visit(fetch(source), source)
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+
+
+def collect_retirement_notices(data):
+    from racing_pipeline.facilities import aeru_retirement_notice
+    url = 'https://aeru-urakawa.co.jp/news/'
+    failures = data.setdefault('retirement_notice_failures', {})
+    notices = data.setdefault('retirement_notices', {})
+    horses = read_window(ROOT/'data/horses_details.js')
+    try:
+        index = BeautifulSoup(fetch(url), 'lxml')
+        if text(index.find('h1')) != 'お知らせ': raise ValueError('AERU news index is missing')
+        requests = {source: notice['prototype_id'] for source, notice in notices.items()
+                    if source.startswith(url) and notice.get('prototype_id') in horses}
+        for anchor in index.select('a[href]'):
+            heading = text(anchor)
+            keys = [key for key, horse in horses.items() if horse.get('cids') and horse.get('ja')
+                    and re.match(re.escape(horse['ja']) + r'(?:逝去|死亡)', heading)]
+            if len(keys) == 1:
+                source = urljoin(url, anchor['href'])
+                if source.startswith(url): requests[source] = keys[0]
+        for source, key in requests.items():
+            try:
+                notices[source] = {**aeru_retirement_notice(fetch(source), source, horses[key]), 'prototype_id': key}
+                failures.pop(source, None)
+            except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+        failures.pop(url, None)
+    except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('official retirement notices',len(notices),flush=True)
+
 def collect_overseas_honors(data):
     from racing_pipeline.honors_sources import new_zealand_hall
     url='https://www.racinghalloffame.co.nz/horses/'
@@ -143,8 +220,12 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if stations_only:
+        collect_stations(data)
+        collect_retirement_notices(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if replays_only:
         collect_replays(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -177,6 +258,8 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         print('race name booklets',len(data['race_terms']),flush=True)
     if terms_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
+    collect_stations(data)
+    collect_retirement_notices(data)
     if not farms_only:collect_nar_people(data)
     horses=read_window(ROOT/'data/horses_details.js')
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
@@ -315,5 +398,6 @@ if __name__=='__main__':
     parser.add_argument('--replays-only',action='store_true')
     parser.add_argument('--overseas-honors-only',action='store_true')
     parser.add_argument('--overseas-people-only',action='store_true')
+    parser.add_argument('--stations-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only)

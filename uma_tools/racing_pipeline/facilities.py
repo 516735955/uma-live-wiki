@@ -1,13 +1,143 @@
 """Read farm identities and published visitor projects from the JBBA guide."""
 import re
 import unicodedata
+from io import BytesIO
+from datetime import date
+import shutil
+import subprocess
 from urllib.parse import urljoin
 from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import text
+from racing_pipeline.sources import pedigree_name
 from racing_pipeline.transport import fetch
 
 BASE='https://uma-furusato.com/'
+
+
+def station_visit(html, url):
+    """Read dated visitor schedules from the facilities' own visitor sections."""
+    soup = BeautifulSoup(html, 'lxml')
+    if url == 'https://www.yushun-company.com/field-trip/':
+        if '優駿スタリオン種牡馬見学' not in text(soup.find('h1')):
+            raise ValueError('Yushun visitor project heading is missing')
+        fields = {text(row.find('th')): text(row.find('td')) for row in soup.select('tr') if row.find('th') and row.find('td')}
+        dates = re.findall(r'(\d{4})年(\d+)月(\d+)日', fields.get('見学期間', ''))
+        hours = re.findall(r'午後(\d+)時(\d+)分', fields.get('見学時間', ''))
+        if len(dates) != 2 or len(hours) != 2 or '毎週木曜日を除く' not in fields['見学期間'] or '当日午前10時' not in fields.get('申込受付', '') or '午後3時まで' not in fields['申込受付']:
+            raise ValueError('Yushun visitor schedule or registration conditions changed')
+        begin, end = [date(*map(int, row)).isoformat() for row in dates]
+        times = [f'{int(hour) % 12 + 12:02}:{int(minute):02}' for hour, minute in hours]
+        return {'name': begin[:4]+'年种牡马见学', 'type': '牧场见学',
+                'paragraphs': ['在优骏纪念馆办理当天登记，随工作人员前往厩舍外侧见学。'],
+                'facts': [['公布期间', begin+'—'+end+'，周四除外'], ['公布时间', '—'.join(times)],
+                          ['当天登记', '优骏纪念馆 10:00—15:00'], ['开放范围', '厩舍外侧']], 'url': url}
+    if url == 'https://www.arrowstud.jp/about.html':
+        section = next((heading.parent for heading in soup.select('h3') if text(heading) == '見学案内'), None)
+        body = text(section)
+        days = re.search(r'(\d+)月(\d+)日[～〜—-](\d+)月(\d+)日まで毎日', body)
+        hours = re.search(r'(\d{1,2}:\d{2})[～〜—-](\d{1,2}:\d{2})まで', body)
+        cutoff = re.search(r'最終受付時間\s*(\d{1,2}:\d{2})', body)
+        if not days or not hours or not cutoff or '二十間道路牧場案内所' not in body:
+            raise ValueError('Arrow visitor schedule or registration conditions changed')
+        return {'name': '种牡马见学', 'type': '牧场见学', 'paragraphs': ['先在二十间道路牧场案内所登记，再前往牧场参加见学。'],
+                'facts': [['公布期间', f'{days[1]}月{days[2]}日—{days[3]}月{days[4]}日'],
+                          ['公布时间', hours[1]+'—'+hours[2]], ['登记截止', cutoff[1]]], 'url': url}
+    raise ValueError('Unsupported official visitor project')
+
+
+def jrha_station(html, url):
+    """Read the selected stud's annual roster without absorbing the site navigation."""
+    soup = BeautifulSoup(html, 'lxml')
+    title = text(soup.title)
+    year = re.search(r'Stallions in Japan\s*(\d{4})', title)
+    name = title.split('|', 1)[0].strip()
+    rows = soup.select('.horsetab ul.namelist > li > a[href]')
+    if not year or not name or not rows: raise ValueError('JRHA selected stud roster is missing')
+    horses = []
+    for anchor in rows:
+        station = anchor.select_one('span')
+        if not station or farm_name(text(station).strip('()（）')).replace('・','') != farm_name(name).replace('・',''):
+            raise ValueError('JRHA roster includes another facility')
+        paragraph = anchor.find('p')
+        horse_name = next(paragraph.stripped_strings, '') if paragraph else ''
+        source = urljoin(url, anchor['href'])
+        if not horse_name or urlsplit(source).hostname != 'www.jrha.or.jp' or urlsplit(source).path != '/stallion/horse/':
+            raise ValueError('JRHA horse profile link is missing')
+        horses.append({'name': horse_name, 'source': source})
+    return {'name': name, 'year': int(year[1]), 'source': url, 'horses': horses}
+
+
+def jrha_horse_document(html, url):
+    soup = BeautifulSoup(html, 'lxml')
+    links = {urljoin(url, anchor['href']) for anchor in soup.select('a[href]')
+             if re.search(r'/stallion_\d{4}/pdf/black/[^/]+\.pdf(?:\?|$)', anchor['href'])}
+    if len(links) != 1: raise ValueError('JRHA horse identity document is missing or ambiguous')
+    return next(iter(links))
+
+
+def jrha_pdf_header(payload):
+    if shutil.which('pdftotext'):
+        result = subprocess.run(['pdftotext', '-f', '1', '-l', '1', '-raw', '-', '-'], input=payload, capture_output=True, check=True)
+        content = result.stdout.decode('utf-8')
+    else:
+        from pypdf import PdfReader
+        page = PdfReader(BytesIO(payload)).pages[0]
+        parts = []
+        def header_text(value, cm, tm, *_):
+            x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+            y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
+            if float(page.cropbox.left) <= x < float(page.cropbox.right) and float(page.cropbox.top) - 55 < y < float(page.cropbox.top):
+                parts.append(value)
+        page.extract_text(visitor_text=header_text)
+        content = ''.join(parts)
+    # Cropped JRHA PDFs retain hidden text for other horses below this header.
+    return [line.strip().rstrip('/／ ') for line in content.splitlines() if line.strip()][:3]
+
+
+def jrha_horse_identity(lines, url, horse, station):
+    head = '\n'.join(lines)
+    born = re.search(r'(\d{4})(?:年生|生年)', head)
+    location = re.search(r'繋養場所[：:]\s*([^\n]+)', head)
+    if not born: raise ValueError('JRHA horse birth year is missing')
+    if not location or farm_name(location[1]).replace('・','') != farm_name(station).replace('・',''):
+        raise ValueError('JRHA horse document does not match the selected facility')
+    japanese = re.split(r'[A-Za-z]', lines[0], maxsplit=1)[0].strip() if lines else ''
+    if not japanese or pedigree_name(japanese) != pedigree_name(horse.get('ja')) or int(born[1]) != int(horse.get('born') or 0):
+        raise ValueError('JRHA horse name or birth year conflicts with the prototype')
+    english = re.search(r'[A-Za-z][A-Za-z0-9 .\x27’-]*[（(](?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ)[）)]', lines[0])
+    english = english[0] if english else ''
+    if horse.get('en') and pedigree_name(english) != pedigree_name(horse['en']):
+        raise ValueError('JRHA horse English identity conflicts with the prototype')
+    return {'name': japanese, 'en': english, 'born': int(born[1]), 'station': location[1], 'source': url}
+
+
+def japanese_calendar_day(value):
+    found = re.search(r'(令和|平成|昭和)?(元|\d+)年\s*(\d+)月\s*(\d+)日', unicodedata.normalize('NFKC', value))
+    if not found: return ''
+    year = 1 if found[2] == '元' else int(found[2])
+    year += {'令和': 2018, '平成': 1988, '昭和': 1925}.get(found[1], 0)
+    return date(year, int(found[3]), int(found[4])).isoformat()
+
+
+def aeru_retirement_notice(html, url, horse):
+    soup = BeautifulSoup(html, 'lxml')
+    heading = text(soup.find('h1')); content = soup.select_one('article .entry-content')
+    name = horse['ja']
+    if not re.match(re.escape(name) + r'(?:逝去|死亡)', heading) or content is None:
+        raise ValueError('AERU notice does not identify the expected horse')
+    body = text(content)
+    event = re.search(re.escape(name) + r'が[、,\s]*([^。]+?(?:永眠|死亡))', body)
+    day = japanese_calendar_day(event[1]) if event else ''
+    if not day or int(day[:4]) < int(horse.get('born') or 0):
+        raise ValueError('AERU actual death date is missing or invalid')
+    result = {'name': name, 'death': day, 'source': url}
+    memorial = re.search(r'設置期間は[、,\s]*([^。]+?)まで', body)
+    end_date = japanese_calendar_day(memorial[1]) if memorial else ''
+    if end_date and '献花台' in body and '再現厩舎内' in body:
+        result['memorial'] = {'end_date': end_date, 'place': '复原厩舍内',
+                              'type': '献花台', 'source': url}
+    return result
 
 def farm_name(value):
     value=unicodedata.normalize('NFKC',str(value or ''))

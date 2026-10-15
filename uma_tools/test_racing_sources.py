@@ -21,10 +21,54 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person
-from racing_pipeline.facilities import farm_photos
+from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_stud_visits_follow_the_published_season_and_reject_changed_registration(self):
+        html = '''<h1>優駿スタリオン種牡馬見学について</h1><table>
+        <tr><th>見学期間</th><td>2027年8月2日（月）～2027年10月30日（土） ※毎週木曜日を除く</td></tr>
+        <tr><th>見学時間</th><td>午後3時00分 – 午後3時30分</td></tr>
+        <tr><th>申込受付</th><td>優駿記念館にて当日午前10時～午後3時まで</td></tr></table>'''
+        url = 'https://www.yushun-company.com/field-trip/'
+        visit = station_visit(html, url)
+        self.assertEqual(visit['name'], '2027年种牡马见学')
+        self.assertEqual(dict(visit['facts'])['公布期间'], '2027-08-02—2027-10-30，周四除外')
+        with self.assertRaises(ValueError): station_visit(html.replace('午後3時まで', '午後2時まで'), url)
+        arrow = '<section><h3>見学案内</h3><p>7月16日～10月31日まで毎日 15:00～16:00まで 二十間道路牧場案内所 最終受付時間 15:45</p></section>'
+        self.assertEqual(dict(station_visit(arrow, 'https://www.arrowstud.jp/about.html')['facts'])['登记截止'], '15:45')
+
+    def test_retirement_notice_uses_actual_death_day_instead_of_publication_or_memorial_dates(self):
+        html = '''<h1>ナカヤマフェスタ逝去のお知らせ</h1><time>2026年8月25日</time>
+        <article><div class="entry-content"><p>当施設で繋養しておりましたナカヤマフェスタが、令和8年8月23日（日）午前0時54分に永眠いたしました。</p>
+        <p>献花台は再現厩舎内に設置しております。</p><p>設置期間は、令和9年2月28日（日）までを予定しております。</p></div></article>'''
+        horse = {'ja': 'ナカヤマフェスタ', 'born': 2006}
+        notice = aeru_retirement_notice(html, 'official-notice', horse)
+        self.assertEqual(notice['death'], '2026-08-23')
+        self.assertEqual(notice['memorial']['end_date'], '2027-02-28')
+        for changed in [html.replace('ナカヤマフェスタが', '別の馬が'), html.replace('令和8年8月23日（日）午前0時54分', '')]:
+            with self.assertRaises(ValueError): aeru_retirement_notice(changed, 'official-notice', horse)
+
+    def test_stud_roster_excludes_other_facilities_in_site_navigation(self):
+        url = 'https://www.jrha.or.jp/stallion/studlist/?name=Arrow_Stud'
+        html = '''<title>アロースタッド | 繋養場所別 | Stallions in Japan 2026</title>
+        <nav><a href="/stallion/horse/?name=Kitasan_Black">キタサンブラック</a></nav>
+        <div class="horsetab"><ul class="namelist"><li><a href="/stallion/horse/?name=Test"><p>テスト<br><span>(アロースタッド)</span></p></a></li></ul></div>'''
+        roster = jrha_station(html, url)
+        self.assertEqual(roster['year'], 2026)
+        self.assertEqual([row['name'] for row in roster['horses']], ['テスト'])
+        with self.assertRaises(ValueError): jrha_station(html.replace('(アロースタッド)', '(社台スタリオンステーション)'), url)
+
+    def test_cropped_stud_pdf_identity_does_not_take_a_later_hidden_horse_header(self):
+        horse = {'ja': 'キタサンブラック', 'en': 'Kitasan Black', 'born': 2012}
+        lines = ['キタサンブラック Kitasan Black（JPN）', '鹿毛 2012年生 日高産 体高：172cm', '繋養場所：社台スタリオンステーション']
+        profile = jrha_horse_identity(lines, 'official-pdf', horse, '社台スタリオンステーション')
+        self.assertEqual(profile['born'], 2012)
+        self.assertEqual(jrha_horse_identity([line.replace('年生','生年') for line in lines], 'official-pdf', horse, '社台スタリオンステーション')['born'], 2012)
+        for changed in [{'born': 2013}, {'ja': '別の馬'}, {'en': 'Different Horse'}]:
+            with self.assertRaises(ValueError): jrha_horse_identity(lines, 'official-pdf', {**horse, **changed}, '社台スタリオンステーション')
+        with self.assertRaises(ValueError): jrha_horse_identity(lines, 'official-pdf', horse, 'アロースタッド')
+
     def test_farm_photo_refresh_preserves_photos_from_a_failed_source(self):
         first='https://uma-furusato.com/news/1.html'
         second='https://uma-furusato.com/news/2.html'

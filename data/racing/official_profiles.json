@@ -32083,5 +32083,744 @@
       }
     ]
   },
-  "farm_image_failures": {}
+  "farm_image_failures": {},
+  "station_failures": {},
+  "stations": {
+    "https://www.jrha.or.jp/stallion/studlist/?name=Arrow_Stud": {
+      "name": "アロースタッド",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=Arrow_Stud",
+      "horses": [
+        {
+          "name": "カフェファラオ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Cafe_Pharoah&list=stud"
+        },
+        {
+          "name": "カリフォルニアクローム",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=California_Chrome&list=stud"
+        },
+        {
+          "name": "シニスターミニスター",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Sinister_Minister&list=stud"
+        },
+        {
+          "name": "シャンハイボビー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Shanghai_Bobby&list=stud"
+        },
+        {
+          "name": "ステルヴィオ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Stelvio&list=stud"
+        },
+        {
+          "name": "ダノンプレミアム",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Danon_Premium&list=stud"
+        },
+        {
+          "name": "テーオーケインズ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=T_O_Keynes&list=stud"
+        },
+        {
+          "name": "パンサラッサ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Panthalassa&list=stud"
+        },
+        {
+          "name": "ビッグアーサー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Big_Arthur&list=stud"
+        },
+        {
+          "name": "ファストフォース",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=First_Force&list=stud"
+        },
+        {
+          "name": "フィレンツェファイア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Firenze_Fire&list=stud"
+        },
+        {
+          "name": "モズアスコット",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Mozu_Ascot&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=Big_Red_Farm": {
+      "name": "ビッグレッドファーム",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=Big_Red_Farm",
+      "horses": [
+        {
+          "name": "ウインブライト",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Win_Bright&list=stud"
+        },
+        {
+          "name": "ゴールドシップ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Gold_Ship&list=stud"
+        },
+        {
+          "name": "ダノンザキッド",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Danon_the_Kid&list=stud"
+        },
+        {
+          "name": "ベンバトル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Benbatl&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=Breeders_Stallion_Station": {
+      "name": "ブリーダーズスタリオンステーション",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=Breeders_Stallion_Station",
+      "horses": [
+        {
+          "name": "キセキ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Kiseki&list=stud"
+        },
+        {
+          "name": "グレーターロンドン",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Greater_London&list=stud"
+        },
+        {
+          "name": "グローリーヴェイズ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Glory_Vase&list=stud"
+        },
+        {
+          "name": "コパノリッキー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Copano_Rickey&list=stud"
+        },
+        {
+          "name": "サトノダイヤモンド",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Satono_Diamond&list=stud"
+        },
+        {
+          "name": "ジャスタウェイ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Just_a_Way&list=stud"
+        },
+        {
+          "name": "ジャスティンミラノ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Justin_Milano&list=stud"
+        },
+        {
+          "name": "ダノンスマッシュ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Danon_Smash&list=stud"
+        },
+        {
+          "name": "ドライスタウト",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Dry_Stout&list=stud"
+        },
+        {
+          "name": "ピクシーナイト",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Pixie_Knight&list=stud"
+        },
+        {
+          "name": "フィエールマン",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Fierement&list=stud"
+        },
+        {
+          "name": "フォーウィールドライブ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Four_Wheel_Drive&list=stud"
+        },
+        {
+          "name": "プログノーシス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Prognosis&list=stud"
+        },
+        {
+          "name": "プロミストウォリア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Promised_Warrior&list=stud"
+        },
+        {
+          "name": "リアルスティール",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Real_Steel&list=stud"
+        },
+        {
+          "name": "リオンディーズ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Leontes&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=East_Stud": {
+      "name": "イーストスタッド",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=East_Stud",
+      "horses": [
+        {
+          "name": "ヴァンゴッホ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Van_Gogh&list=stud"
+        },
+        {
+          "name": "ダノンレジェンド",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Danon_Legend&list=stud"
+        },
+        {
+          "name": "マジェスティックウォリアー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Majestic_Warrior&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=JBBA_Shizunai_Stallion_Station": {
+      "name": "JBBA静内種馬場",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=JBBA_Shizunai_Stallion_Station",
+      "horses": [
+        {
+          "name": "アメリカンファラオ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=American_Pharoah&list=stud"
+        },
+        {
+          "name": "カラヴァッジオ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Caravaggio&list=stud"
+        },
+        {
+          "name": "シャープアステカ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Sharp_Azteca&list=stud"
+        },
+        {
+          "name": "ステラヴェローチェ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Stella_Veloce&list=stud"
+        },
+        {
+          "name": "ソットサス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Sottsass&list=stud"
+        },
+        {
+          "name": "デクラレーションオブウォー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Declaration_of_War&list=stud"
+        },
+        {
+          "name": "マクフィ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Makfi&list=stud"
+        },
+        {
+          "name": "ミスチヴィアスアレックス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Mischevious_Alex&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=Lex_Stud": {
+      "name": "レックススタッド",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=Lex_Stud",
+      "horses": [
+        {
+          "name": "オメガパフューム",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Omega_Perfume&list=stud"
+        },
+        {
+          "name": "ゴールドドリーム",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Gold_Dream&list=stud"
+        },
+        {
+          "name": "ジャックドール",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Jack_dOr&list=stud"
+        },
+        {
+          "name": "ストラクター",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Structor&list=stud"
+        },
+        {
+          "name": "タイトルホルダー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Titleholder&list=stud"
+        },
+        {
+          "name": "ダンシングプリンス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Dancing_Prince&list=stud"
+        },
+        {
+          "name": "ブリックスアンドモルタル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Bricks_and_Mortar&list=stud"
+        },
+        {
+          "name": "マカヒキ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Makahiki&list=stud"
+        },
+        {
+          "name": "マスタリー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Mastery&list=stud"
+        },
+        {
+          "name": "ロゴタイプ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Logotype&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station": {
+      "name": "社台スタリオンステーション",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+      "horses": [
+        {
+          "name": "アドマイヤマーズ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Admire_Mars&list=stud"
+        },
+        {
+          "name": "イクイノックス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Equinox&list=stud"
+        },
+        {
+          "name": "イスラボニータ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Isla_Bonita&list=stud"
+        },
+        {
+          "name": "エピファネイア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Epiphaneia&list=stud"
+        },
+        {
+          "name": "エフフォーリア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Efforia&list=stud"
+        },
+        {
+          "name": "オルフェーヴル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Orfevre&list=stud"
+        },
+        {
+          "name": "キズナ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Kizuna&list=stud"
+        },
+        {
+          "name": "キタサンブラック",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Kitasan_Black&list=stud"
+        },
+        {
+          "name": "クリソベリル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Chrysoberyl&list=stud"
+        },
+        {
+          "name": "グレナディアガーズ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Grenadier_Guards&list=stud"
+        },
+        {
+          "name": "コントレイル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Contrail&list=stud"
+        },
+        {
+          "name": "サートゥルナーリア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Saturnalia&list=stud"
+        },
+        {
+          "name": "サトノクラウン",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Satono_Crown&list=stud"
+        },
+        {
+          "name": "サリオス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Salios&list=stud"
+        },
+        {
+          "name": "シスキン",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Siskin&list=stud"
+        },
+        {
+          "name": "シュネルマイスター",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Schnell_Meister&list=stud"
+        },
+        {
+          "name": "スワーヴリチャード",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Suave_Richard&list=stud"
+        },
+        {
+          "name": "ダノンキングリー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Danon_Kingly&list=stud"
+        },
+        {
+          "name": "ドウデュース",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Do_Deuce&list=stud"
+        },
+        {
+          "name": "ドレフォン",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Drefong&list=stud"
+        },
+        {
+          "name": "ナダル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Nadal&list=stud"
+        },
+        {
+          "name": "ハービンジャー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Harbinger&list=stud"
+        },
+        {
+          "name": "ポエティックフレア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Poetic_Flare&list=stud"
+        },
+        {
+          "name": "ホットロッドチャーリー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Hot_Rod_Charlie&list=stud"
+        },
+        {
+          "name": "マインドユアビスケッツ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Mind_Your_Biscuits&list=stud"
+        },
+        {
+          "name": "モーリス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Maurice&list=stud"
+        },
+        {
+          "name": "ルーラーシップ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Rulership&list=stud"
+        },
+        {
+          "name": "ルヴァンスレーヴ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Le_Vent_Se_Leve&list=stud"
+        },
+        {
+          "name": "レイデオロ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Rey_de_Oro&list=stud"
+        },
+        {
+          "name": "ロードカナロア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Lord_Kanaloa&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=Yushun_Stallion_Station": {
+      "name": "優駿スタリオンステーション",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=Yushun_Stallion_Station",
+      "horses": [
+        {
+          "name": "アジアエクスプレス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Asia_Express&list=stud"
+        },
+        {
+          "name": "インディチャンプ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Indy_Champ&list=stud"
+        },
+        {
+          "name": "ウエストオーバー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Westover&list=stud"
+        },
+        {
+          "name": "エスポワールシチー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Espoir_City&list=stud"
+        },
+        {
+          "name": "オナーコード",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Honor_Code&list=stud"
+        },
+        {
+          "name": "カレンブラックヒル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Curren_Black_Hill&list=stud"
+        },
+        {
+          "name": "ジオグリフ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Geoglyph&list=stud"
+        },
+        {
+          "name": "ジュンライトボルト",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Jun_Light_Bolt&list=stud"
+        },
+        {
+          "name": "シルバーステート",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Silver_State&list=stud"
+        },
+        {
+          "name": "セリフォス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Serifos&list=stud"
+        },
+        {
+          "name": "チュウワウィザード",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Chuwa_Wizard&list=stud"
+        },
+        {
+          "name": "ニューイヤーズデイ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=New_Years_Day&list=stud"
+        },
+        {
+          "name": "ベストウォーリア",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Best_Warrior&list=stud"
+        },
+        {
+          "name": "ヘニーヒューズ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Henny_Hughes&list=stud"
+        },
+        {
+          "name": "ホッコータルマエ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Hokko_Tarumae&list=stud"
+        },
+        {
+          "name": "ミスターメロディ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Mr_Melody&list=stud"
+        },
+        {
+          "name": "ミッキーアイル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Mikki_Isle&list=stud"
+        },
+        {
+          "name": "モーニン",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Moanin&list=stud"
+        }
+      ]
+    },
+    "https://www.jrha.or.jp/stallion/studlist/?name=Darley_Japan_Stallion_Complex": {
+      "name": "ダーレー・ジャパンスタリオンコンプレックス",
+      "year": 2026,
+      "source": "https://www.jrha.or.jp/stallion/studlist/?name=Darley_Japan_Stallion_Complex",
+      "horses": [
+        {
+          "name": "アダイヤー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Adayar&list=stud"
+        },
+        {
+          "name": "アメリカンペイトリオット",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=American_Patriot&list=stud"
+        },
+        {
+          "name": "ウィルテイクチャージ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Will_Take_Charge&list=stud"
+        },
+        {
+          "name": "サンダースノー",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Thunder_Snow&list=stud"
+        },
+        {
+          "name": "タリスマニック",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Talismanic&list=stud"
+        },
+        {
+          "name": "タワーオブロンドン",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Tower_of_London&list=stud"
+        },
+        {
+          "name": "パイロ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Pyro&list=stud"
+        },
+        {
+          "name": "パレスマリス",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Palace_Malice&list=stud"
+        },
+        {
+          "name": "ファインニードル",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Fine_Needle&list=stud"
+        },
+        {
+          "name": "フクム",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Hukum&list=stud"
+        },
+        {
+          "name": "ヨシダ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Yoshida&list=stud"
+        },
+        {
+          "name": "レモンポップ",
+          "source": "https://www.jrha.or.jp/stallion/horse/?name=Lemon_Pop&list=stud"
+        }
+      ]
+    }
+  },
+  "station_horses": {
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Gold_Ship.pdf?2024": {
+      "name": "ゴールドシップ",
+      "en": "Gold Ship（JPN）",
+      "born": 2009,
+      "station": "ビッグレッドファーム",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Gold_Ship.pdf?2024",
+      "prototype_id": "goldship",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Big_Red_Farm",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Gold_Ship&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Kiseki.pdf?2024": {
+      "name": "キセキ",
+      "en": "Kiseki（JPN）",
+      "born": 2014,
+      "station": "ブリーダーズスタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Kiseki.pdf?2024",
+      "prototype_id": "kiseki",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Breeders_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Kiseki&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Copano_Rickey.pdf?2024": {
+      "name": "コパノリッキー",
+      "en": "Copano Rickey（JPN）",
+      "born": 2010,
+      "station": "ブリーダーズスタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Copano_Rickey.pdf?2024",
+      "prototype_id": "copanorickey",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Breeders_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Copano_Rickey&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Satono_Diamond.pdf?2024": {
+      "name": "サトノダイヤモンド",
+      "en": "Satono Diamond（JPN）",
+      "born": 2013,
+      "station": "ブリーダーズスタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Satono_Diamond.pdf?2024",
+      "prototype_id": "satonodiamond",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Breeders_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Satono_Diamond&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Titleholder.pdf?2024": {
+      "name": "タイトルホルダー",
+      "en": "Titleholder（JPN）",
+      "born": 2018,
+      "station": "レックススタッド",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Titleholder.pdf?2024",
+      "prototype_id": "titleholder",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Lex_Stud",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Titleholder&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Logotype.pdf?2024": {
+      "name": "ロゴタイプ",
+      "en": "Logotype（JPN）",
+      "born": 2010,
+      "station": "レックススタッド",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Logotype.pdf?2024",
+      "prototype_id": "logotype",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Lex_Stud",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Logotype&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Epiphaneia.pdf?2024": {
+      "name": "エピファネイア",
+      "en": "Epiphaneia（JPN）",
+      "born": 2010,
+      "station": "社台スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Epiphaneia.pdf?2024",
+      "prototype_id": "epiphaneia",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Epiphaneia&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Efforia.pdf?2024": {
+      "name": "エフフォーリア",
+      "en": "Efforia（JPN）",
+      "born": 2018,
+      "station": "社台スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Efforia.pdf?2024",
+      "prototype_id": "efforia",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Efforia&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Kitasan_Black.pdf?2024": {
+      "name": "キタサンブラック",
+      "en": "Kitasan Black（JPN）",
+      "born": 2012,
+      "station": "社台スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Kitasan_Black.pdf?2024",
+      "prototype_id": "kitasanblack",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Kitasan_Black&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Satono_Crown.pdf?2024": {
+      "name": "サトノクラウン",
+      "en": "Satono Crown（JPN）",
+      "born": 2012,
+      "station": "社台スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Satono_Crown.pdf?2024",
+      "prototype_id": "satonocrown",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Satono_Crown&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Rulership.pdf?2024": {
+      "name": "ルーラーシップ",
+      "en": "Rulership（JPN）",
+      "born": 2007,
+      "station": "社台スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Rulership.pdf?2024",
+      "prototype_id": "rulership",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Rulership&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Hokko_Tarumae.pdf?2024": {
+      "name": "ホッコータルマエ",
+      "en": "Hokko Tarumae（JPN）",
+      "born": 2009,
+      "station": "優駿スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Hokko_Tarumae.pdf?2024",
+      "prototype_id": "hokkotarumae",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Yushun_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Hokko_Tarumae&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Orfevre.pdf?2024": {
+      "name": "オルフェーヴル",
+      "en": "Orfevre（JPN）",
+      "born": 2008,
+      "station": "社台スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Orfevre.pdf?2024",
+      "prototype_id": "orfevre",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Orfevre&list=stud"
+    },
+    "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Espoir_City.pdf?2024": {
+      "name": "エスポワールシチー",
+      "en": "Espoir City（JPN）",
+      "born": 2005,
+      "station": "優駿スタリオンステーション",
+      "source": "https://cdn.jrha.or.jp/stallion_2026/pdf/black/Espoir_City.pdf?2024",
+      "prototype_id": "espoircity",
+      "year": 2026,
+      "roster_source": "https://www.jrha.or.jp/stallion/studlist/?name=Yushun_Stallion_Station",
+      "profile_source": "https://www.jrha.or.jp/stallion/horse/?name=Espoir_City&list=stud"
+    }
+  },
+  "retirement_notice_failures": {},
+  "retirement_notices": {
+    "https://aeru-urakawa.co.jp/news/%e3%83%8a%e3%82%ab%e3%83%a4%e3%83%9e%e3%83%95%e3%82%a7%e3%82%b9%e3%82%bf%e9%80%9d%e5%8e%bb%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/": {
+      "name": "ナカヤマフェスタ",
+      "death": "2026-08-23",
+      "source": "https://aeru-urakawa.co.jp/news/%e3%83%8a%e3%82%ab%e3%83%a4%e3%83%9e%e3%83%95%e3%82%a7%e3%82%b9%e3%82%bf%e9%80%9d%e5%8e%bb%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/",
+      "memorial": {
+        "end_date": "2027-02-28",
+        "place": "复原厩舍内",
+        "type": "献花台",
+        "source": "https://aeru-urakawa.co.jp/news/%e3%83%8a%e3%82%ab%e3%83%a4%e3%83%9e%e3%83%95%e3%82%a7%e3%82%b9%e3%82%bf%e9%80%9d%e5%8e%bb%e3%81%ae%e3%81%8a%e7%9f%a5%e3%82%89%e3%81%9b/"
+      },
+      "prototype_id": "nakayamafesta"
+    }
+  },
+  "station_visits": {
+    "yushun-stallion": {
+      "name": "2026年种牡马见学",
+      "type": "牧场见学",
+      "paragraphs": [
+        "在优骏纪念馆办理当天登记，随工作人员前往厩舍外侧见学。"
+      ],
+      "facts": [
+        [
+          "公布期间",
+          "2026-08-01—2026-10-31，周四除外"
+        ],
+        [
+          "公布时间",
+          "15:00—15:30"
+        ],
+        [
+          "当天登记",
+          "优骏纪念馆 10:00—15:00"
+        ],
+        [
+          "开放范围",
+          "厩舍外侧"
+        ]
+      ],
+      "url": "https://www.yushun-company.com/field-trip/"
+    },
+    "arrow-stud": {
+      "name": "种牡马见学",
+      "type": "牧场见学",
+      "paragraphs": [
+        "先在二十间道路牧场案内所登记，再前往牧场参加见学。"
+      ],
+      "facts": [
+        [
+          "公布期间",
+          "7月16日—10月31日"
+        ],
+        [
+          "公布时间",
+          "15:00—16:00"
+        ],
+        [
+          "登记截止",
+          "15:45"
+        ]
+      ],
+      "url": "https://www.arrowstud.jp/about.html"
+    }
+  }
 }

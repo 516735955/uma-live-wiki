@@ -4107,6 +4107,486 @@
     }
   },
   "additional_farms": [
+      {
+        "kind": "farms",
+        "country": "日本",
+        "region": "北海道",
+        "type": "种马设施",
+        "images": [],
+        "id": "shadai-ss",
+        "zh": "社台种马站",
+        "ja": "社台スタリオンステーション",
+        "en": "Shadai Stallion Station",
+        "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Shadai_Stallion_Station",
+        "description": "1965年在安平町设立的种马站，承担社台集团的种牡马业务。",
+        "facts": [
+          [
+            "类型",
+            "种马站"
+          ],
+          [
+            "所在地",
+            "日本 · 北海道安平町早来源武275"
+          ],
+          [
+            "设立",
+            "1965年"
+          ]
+        ],
+        "paragraphs": [
+          {
+            "title": "沿革",
+            "text": "社台种马站于1965年在当时的早来町设立，1976年引入北方风味，后来又引入东来兵和周日宁静。其历代种牡马包括爱丽速子、曼城茶座和大鸣大放等。"
+          }
+        ],
+        "horse_history": [
+          {
+            "prototype_id": "northern_taste",
+            "period": "1976—1999年",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "tony_bin",
+            "period": "1989—2000年",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "agnestachyon",
+            "period": "2002—2009年",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "manhattancafe",
+            "period": "2003—2015年",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "duramente",
+            "period": "2017—2021年",
+            "relation": "历代种牡马"
+          }
+        ],
+        "sources": [
+          {
+            "label": "官方沿革",
+            "url": "https://shadai-ss.com/aboutus/"
+          },
+          {
+            "label": "历代种牡马档案",
+            "url": "https://shadai-ss.com/legendary/"
+          },
+          {
+            "label": "官方见学说明",
+            "url": "https://shadai-ss.com/viewers/"
+          }
+        ],
+        "visits": [
+          {
+            "name": "日常见学",
+            "type": "开放情况",
+            "paragraphs": [
+              "种马站不举办日常种牡马见学。北方马公园另行公布的限期预约项目按各期活动安排参加。"
+            ],
+            "facts": [],
+            "url": "https://shadai-ss.com/viewers/"
+          }
+        ]
+      },
+    {
+      "kind": "farms",
+      "country": "日本",
+      "region": "北海道",
+      "type": "种马设施",
+      "images": [
+        {
+          "url": "https://www.arrowstud.jp/img/about/img01.jpg",
+          "label": "箭头种马场 · 场内设施",
+          "source": "https://www.arrowstud.jp/about.html"
+        },
+        {
+          "url": "https://www.arrowstud.jp/img/about/img02.jpg",
+          "label": "箭头种马场 · 场内设施",
+          "source": "https://www.arrowstud.jp/about.html"
+        }
+      ],
+      "id": "arrow-stud",
+      "zh": "箭头种马场",
+      "ja": "アロースタッド",
+      "en": "Arrow Stud",
+      "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Arrow_Stud",
+      "description": "1982年设立于静内田原的种马场。",
+      "facts": [
+        [
+          "类型",
+          "种马场"
+        ],
+        [
+          "所在地",
+          "日本 · 北海道新日高町静内田原499-3"
+        ],
+        [
+          "设立",
+          "1982年9月"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "设施",
+          "text": "场内设有种牡马厩舍、繁育设施、室内运动场与放牧地。玉藻十字、目白善信、胜利奖券及中山庆典曾在此度过退役后的部分时期。"
+        }
+      ],
+      "horse_history": [
+        {
+          "prototype_id": "tamamocross",
+          "period": "退役后",
+          "relation": "历史安置"
+        },
+        {
+          "prototype_id": "mejiropalmer",
+          "period": "退役后",
+          "relation": "历史安置"
+        },
+        {
+          "prototype_id": "winningticket",
+          "period": "2004—2005年",
+          "relation": "历史安置"
+        },
+        {
+          "prototype_id": "nakayamafesta",
+          "period": "2019—2023年",
+          "relation": "历史安置"
+        }
+      ],
+      "sources": [
+        {
+          "label": "官方设施与见学介绍",
+          "url": "https://www.arrowstud.jp/about.html"
+        }
+      ],
+      "visits": [
+        {
+          "name": "种牡马见学",
+          "type": "牧场见学",
+          "paragraphs": [
+            "先在二十间道路牧场案内所登记，再前往牧场参加见学。"
+          ],
+          "facts": [
+            [
+              "公布期间",
+              "7月16日—10月31日"
+            ],
+            [
+              "公布时间",
+              "15:00—16:00"
+            ],
+            [
+              "登记截止",
+              "15:45"
+            ]
+          ],
+          "url": "https://www.arrowstud.jp/about.html"
+        }
+      ],
+      "photo": "https://www.arrowstud.jp/img/about/img01.jpg"
+    },
+      {
+        "kind": "farms",
+        "country": "日本",
+        "region": "北海道",
+        "type": "种马设施",
+        "images": [],
+        "id": "yushun-stallion",
+        "zh": "优骏种马站",
+        "ja": "優駿スタリオンステーション",
+        "en": "Yushun Stallion Station",
+        "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Yushun_Stallion_Station",
+        "description": "位于新冠町朝日的种马站，邻接优骏纪念公园。",
+        "facts": [
+          [
+            "类型",
+            "种马站"
+          ],
+          [
+            "所在地",
+            "日本 · 北海道新冠町朝日267-3"
+          ],
+          [
+            "开设",
+            "1989年"
+          ]
+        ],
+        "paragraphs": [
+          {
+            "title": "种马站与纪念设施",
+            "text": "优骏公司于1988年成立，次年开设种马站。小栗帽曾在此从事种牡马工作，邻接的纪念公园保存其铜像与纪念资料。希望之城、北港火山列入2026年种牡马名录。"
+          }
+        ],
+        "horse_history": [
+          {
+            "prototype_id": "oguricap",
+            "relation": "历代种牡马",
+            "period": "退役后"
+          }
+        ],
+        "sources": [
+          {
+            "label": "优骏官方网站",
+            "url": "https://www.yushun-company.com/"
+          },
+          {
+            "label": "官方见学项目",
+            "url": "https://www.yushun-company.com/field-trip/"
+          }
+        ],
+        "visits": [
+          {
+            "name": "2026年种牡马见学",
+            "type": "牧场见学",
+            "paragraphs": [
+              "在优骏纪念馆办理当天登记，15:00随工作人员步行前往厩舍外侧见学。"
+            ],
+            "facts": [
+              [
+                "公布期间",
+                "2026年8月1日—10月31日，周四除外"
+              ],
+              [
+                "公布时间",
+                "15:00—15:30"
+              ],
+              [
+                "当天登记",
+                "优骏纪念馆 10:00—15:00"
+              ],
+              [
+                "开放范围",
+                "厩舍外侧"
+              ]
+            ],
+            "url": "https://www.yushun-company.com/field-trip/"
+          }
+        ]
+      },
+      {
+        "kind": "farms",
+        "country": "日本",
+        "region": "北海道",
+        "type": "种马设施",
+        "images": [],
+        "id": "breeders-stallion",
+        "zh": "育马者种马站",
+        "ja": "ブリーダーズスタリオンステーション",
+        "en": "Breeders Stallion Station",
+        "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Breeders_Stallion_Station",
+        "description": "北海道的种牡马设施，2026年名录收录奇迹、里见光钻与小林历奇。",
+        "facts": [
+          [
+            "类型",
+            "种马站"
+          ],
+          [
+            "所在地",
+            "日本 · 北海道"
+          ]
+        ],
+        "paragraphs": [
+          {
+            "title": "关联种牡马",
+            "text": "JRHA按年度公布种马站与种牡马名录。中山庆典曾于2012年在此开始种牡马生涯，后来转往箭头种马场。"
+          }
+        ],
+        "horse_history": [
+          {
+            "prototype_id": "nakayamafesta",
+            "relation": "历史安置",
+            "period": "2012—2018年"
+          }
+        ],
+        "sources": [
+          {
+            "label": "运营方官网",
+            "url": "https://www.breeders.co.jp/"
+          }
+        ],
+        "visits": []
+      },
+      {
+        "kind": "farms",
+        "country": "日本",
+        "region": "北海道",
+        "type": "种马设施",
+        "images": [],
+        "id": "lex-stud",
+        "zh": "雷克斯种马场",
+        "ja": "レックススタッド",
+        "en": "Lex Stud",
+        "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Lex_Stud",
+        "description": "1987年开设于静内目名、二十间樱花大道沿线的种马场。",
+        "facts": [
+          [
+            "类型",
+            "种马场"
+          ],
+          [
+            "所在地",
+            "日本 · 北海道新日高町静内目名"
+          ],
+          [
+            "开设",
+            "1987年"
+          ]
+        ],
+        "paragraphs": [
+          {
+            "title": "历代与年度名录",
+            "text": "场内曾安置千明代表、艾尼斯风神、特别周、谷野美酒等种牡马。领衔与标志名驹列入2026年名录。"
+          }
+        ],
+        "horse_history": [
+          {
+            "prototype_id": "mrcb",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "inesfujin",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "specialweek",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "taninogimlet",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "neouniverse",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "eishinflash",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "katsuragiace",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "yamaninzephyr",
+            "relation": "历代种牡马"
+          },
+          {
+            "prototype_id": "tmoperao",
+            "relation": "历代种牡马"
+          }
+        ],
+        "sources": [
+          {
+            "label": "JBBA 设施与历代种牡马介绍",
+            "url": "https://uma-furusato.com/news/entry-68701.html"
+          }
+        ],
+        "visits": []
+      },
+      {
+        "kind": "farms",
+        "country": "日本",
+        "region": "北海道",
+        "type": "种马设施",
+        "images": [],
+        "id": "big-red-farm",
+        "zh": "大红牧场",
+        "ja": "ビッグレッドファーム",
+        "en": "Big Red Farm",
+        "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Big_Red_Farm",
+        "description": "经营赛马生产、培育与种牡马业务的北海道牧场。",
+        "facts": [
+          [
+            "类型",
+            "生产牧场／种马场"
+          ],
+          [
+            "所在地",
+            "日本 · 北海道新冠町明和"
+          ]
+        ],
+        "paragraphs": [
+          {
+            "title": "关联种牡马",
+            "text": "黄金船列入JRHA的2026年种牡马名录。牧场另设官方见学信息栏目，公布开放时间与临时休园安排。"
+          }
+        ],
+        "sources": [
+          {
+            "label": "牧场官网",
+            "url": "https://www.bigredfarm.jp/"
+          },
+          {
+            "label": "官方见学说明",
+            "url": "https://www.bigredfarm.jp/blank-301"
+          }
+        ],
+        "visits": []
+      },
+    {
+      "kind": "farms",
+      "country": "日本",
+      "region": "北海道",
+      "type": "养老设施",
+      "images": [
+        {
+          "url": "https://aeru-urakawa.co.jp/wp/wp-content/uploads/2023/02/guide_hero.webp",
+          "label": "浦河优骏村 AERU · 设施全景",
+          "source": "https://aeru-urakawa.co.jp/guide/"
+        }
+      ],
+      "id": "aeru",
+      "zh": "浦河优骏村 AERU",
+      "ja": "うらかわ優駿ビレッジAERU",
+      "en": "Urakawa Yushun Village AERU",
+      "notice_source": "aeru",
+      "description": "浦河町的马术与住宿设施，也是退役名马的养老地点。",
+      "facts": [
+        [
+          "类型",
+          "养老设施／马术体验"
+        ],
+        [
+          "所在地",
+          "日本 · 北海道浦河町西舍141番40"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "退役名马的生活",
+          "text": "胜利奖券结束种牡马工作后在此养老，直至2023年去世。中山庆典于2023年迁入，2026年8月23日去世。设施通过官方公告发布名马近况和纪念项目。"
+        }
+      ],
+      "horse_history": [
+        {
+          "prototype_id": "winningticket",
+          "relation": "历史养老",
+          "period": "2005—2023年"
+        },
+        {
+          "prototype_id": "nakayamafesta",
+          "relation": "历史养老",
+          "period": "2023—2026年"
+        }
+      ],
+      "sources": [
+        {
+          "label": "设施官网",
+          "url": "https://aeru-urakawa.co.jp/"
+        },
+        {
+          "label": "官方设施介绍",
+          "url": "https://aeru-urakawa.co.jp/guide/"
+        }
+      ],
+      "visits": [],
+      "photo": "https://aeru-urakawa.co.jp/wp/wp-content/uploads/2023/02/guide_hero.webp"
+    },
     {
       "id": "lake-villa",
       "kind": "farms",
@@ -9322,6 +9802,10 @@
         {
           "title": "竞赛生涯",
           "text": "2008 年赢得新马赛和东京体育杯两岁锦标，次年再赢圣烈特纪念。2010 年先赢大都会锦标，再于宝冢纪念取得 GI 首胜，随后赴法国参加福伊锦标与凯旋门赏，在凯旋门赏获得第二名。2011 年再次远征法国，最后出赛为同年凯旋门赏。"
+        },
+        {
+          "title": "退役与繁育",
+          "text": "2012年在育马者种马站开始种牡马生涯，子代顽固于2018年赢得日经赏。2019年迁往箭头种马场，2023年结束种牡马工作，转至浦河优骏村AERU养老。2026年8月23日在AERU去世，享年20岁；设施随后在复原厩舍内设置纪念献花台。"
         }
       ]
     },

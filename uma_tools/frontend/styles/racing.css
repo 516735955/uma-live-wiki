@@ -28,6 +28,8 @@
 .racing-honor summary { cursor:pointer; font-weight:600; line-height:1.8; }
 .racing-honor summary span { margin-left:16px; font-weight:400; }
 .racing-visit + .racing-visit { margin-top:32px; }
+.racing-visit .section-toolbar { justify-content:flex-start; flex-wrap:wrap; }
+.racing-visit .section-toolbar h2 { margin:0; }
 .racing-sheet { position:fixed; inset:0; z-index:1500; }
 .racing-sheet-backdrop { position:absolute; inset:0; border:0; background:rgba(20,26,41,.38); width:100%; }
 .racing-sheet .sheet-panel { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(760px,calc(100% - 48px)); max-height:calc(100% - 48px); overflow:auto; border:1px solid #d9ddea; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(20,26,41,.27); }
