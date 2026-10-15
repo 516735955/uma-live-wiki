@@ -1708,7 +1708,8 @@
     "J．ハモンド": "J. 哈蒙德",
     "L．カミーチ": "L. 卡米契",
     "C．マゴーイ": "C. 麦戈伊",
-    "F．T．リッチー": "F. T. 里奇",
+    "F．T．リッチー": "弗兰克·里奇",
+    "Frank Ritchie": "弗兰克·里奇",
     "J．L．ダンロップ": "J. L. 邓洛普",
     "R．フランケル": "R. 弗兰克尔",
     "C.マッキャロン": "C. 麦卡伦",
@@ -2323,6 +2324,21 @@
     }
   ],
   "people": {
+    "person-f.t.リッチー": {
+      "zh": "弗兰克·里奇", "en": "Frank Ritchie",
+      "aliases": ["F.T.リッチー", "F．T．リッチー", "F. T. Ritchie", "Frank Ritchie"],
+      "description": "新西兰调教师，曾训练碎骨机远征澳大利亚及日本。",
+      "roles": ["jockey", "trainer"],
+      "facts": [["活动地区", "新西兰"]],
+      "paragraphs": [{"title": "人物经历", "text": "弗兰克·里奇出身赛马家庭，早年短暂担任障碍赛骑手，随后与父亲默夫共同训练马匹。独立执业后，他训练碎骨机在新西兰、澳大利亚及日本参赛，取得包括1986年觉士盾在内的九场一级赛胜利。2026年10月1日，新西兰赛马协会公布其结束调教师生涯的消息。"}],
+      "identities": {
+        "jockey": {"status": "已退役", "description": "早年曾担任障碍赛骑手，随后转向训练工作。", "facts": [["活动地区", "新西兰"], ["竞赛项目", "障碍赛"]], "paragraphs": [{"title": "骑手经历", "text": "里奇早年追随父亲从事障碍赛，曾取得胜利；其骑手生涯较短，随后转入训练工作，与父亲共同执业后独立成为调教师。"}]},
+        "trainer": {"status": "已退役", "description": "碎骨机的调教师，2026年公布退役。", "facts": [["活动地区", "新西兰"], ["退役公告", "2026-10-01"]], "paragraphs": [{"title": "训练生涯", "text": "里奇与父亲共同训练五年后独立执业。其代表马碎骨机赢得九场一级赛，1986年觉士盾为其中的重要胜利。他也曾与儿子肖恩、克雷格共同训练马匹，训练地点先后包括埃勒斯利、塔卡尼尼及剑桥。2026年10月1日，官方报道确认其已结束训练生涯。"}]}
+      },
+      "photo": "https://events.loveracing.nz/sites/eventsloveracing/files/2026-10/BONECRUSHER-PETER%20MITCHELL-SHAUNE-FRANK-RITCHIE-RACE-IMAGES-COLLECTION.jpg",
+      "images": [{"url": "https://events.loveracing.nz/sites/eventsloveracing/files/2026-10/BONECRUSHER-PETER%20MITCHELL-SHAUNE-FRANK-RITCHIE-RACE-IMAGES-COLLECTION.jpg", "label": "弗兰克·里奇（右）、儿子肖恩、马主彼得·米切尔与碎骨机", "source": "https://events.loveracing.nz/news/frank-ritchie-retires-training", "credit": "Race Images Collection"}],
+      "sources": [{"label": "新西兰赛马协会 · 退役报道与人物经历", "url": "https://events.loveracing.nz/news/frank-ritchie-retires-training"}]
+    },
     "person-pateddery": {
       "zh": "艾迪利", "en": "Pat Eddery", "description": "曾十一度成为英国冠军骑手，与勇舞者等名马建立长期合作。",
       "roles": ["jockey", "trainer"],

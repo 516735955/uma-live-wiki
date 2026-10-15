@@ -31935,5 +31935,16 @@
     ],
     "https://www.jra.go.jp/gallery/dendo/horse02/": []
   },
-  "replay_failures": {}
+  "replay_failures": {},
+  "overseas_hall": {
+    "nz": {
+      "bonecrusher": {
+        "name": "Bonecrusher",
+        "year": 2010,
+        "source": "https://www.racinghalloffame.co.nz/horses/",
+        "institution": "新西兰赛马殿堂"
+      }
+    }
+  },
+  "overseas_hall_failures": {}
 }

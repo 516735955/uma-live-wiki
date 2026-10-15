@@ -858,6 +858,12 @@ def build():
         item['major_wins']=[{'id':row['id'],'date':row['date'],'name':row['race'],'grade':row['grade']}
             for row in item['records'] if row['place']=='1' and row.get('id') and (row['grade'] or row['original_name'] in ['東京優駿','皐月賞','菊花賞','桜花賞','優駿牝馬','天皇賞（春）','天皇賞（秋）','宝塚記念','有馬記念'])]
         item['honors']=achievements(item['records'],complete)+annual_awards(awards,zh)
+        for region,entries in official.get('overseas_hall',{}).items():
+            if key not in entries:continue
+            entry=entries[key]
+            item['honors'].append({'id':'hall-'+region+'-'+str(entry['year']),'category':'hall','title':'殿堂马',
+                'years':[entry['year']],'definition':str(entry['year'])+' 年入选'+entry['institution']+'。',
+                'races':[],'sources':[{'label':entry['institution']+' · 官方名单','url':entry['source']}],'featured':True})
         archive_profile=historical.get('careers',{}).get(key,{})
         if archive_profile.get('silk_url'):
             item['silks']=[{'url':archive_profile['silk_url'],'owner':organization_text(archive_profile.get('profile',{}).get('馬主','')),'source':archive_profile['source_url']}]

@@ -18,9 +18,27 @@ from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows
+from racing_pipeline.honors_sources import new_zealand_hall
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_overseas_hall_uses_the_official_horse_table_and_skips_ambiguous_names(self):
+        html = '<table><tr><td>Name of Horse</td><td>Year of Induction</td></tr><tr><td>Bonecrusher</td><td>2010</td></tr></table>'
+        roster = {'bonecrusher': {'en': 'Bonecrusher', 'cids': ['ellerslie_pride']}}
+        found = new_zealand_hall(html, 'https://www.racinghalloffame.co.nz/horses/', roster)
+        self.assertEqual(found['bonecrusher']['year'], 2010)
+        roster['unrelated'] = {'en': 'Bonecrusher', 'cids': ['another_character']}
+        self.assertEqual(new_zealand_hall(html, 'official-list', roster), {})
+        with self.assertRaisesRegex(ValueError, 'columns'):
+            new_zealand_hall(html.replace('Name of Horse', 'Name of Person'), 'official-list', roster)
+
+    def test_an_achievement_without_a_complete_race_keeps_its_career_evidence(self):
+        record = {'id': '', 'date': '1985-12-26', 'place': '1', 'original_name': 'NZダービー',
+                  'race': '新西兰德比', 'source_url': 'https://www.ahonoora.com/bonecrusher.html'}
+        honor = achievements([record])[0]
+        self.assertEqual(honor['races'], [])
+        self.assertEqual(honor['sources'][0]['url'], record['source_url'])
+
     def test_foreign_composite_honors_require_same_year_and_repeat_honors_require_consecutive_years(self):
         def row(day, name):
             return {'id': day, 'date': day, 'place': '1', 'original_name': name, 'race': name}

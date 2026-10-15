@@ -118,7 +118,8 @@ def achievements(records,complete_career=False):
     def add(key,title,definition,year,rows,featured=False):
         found.append({'id':key+'-'+str(year),'category':'achievement','title':title,'years':[year],
             'definition':definition,'races':[{'id':r['id'],'label':r['date']+' '+r['race']} for r in rows if r.get('id')],
-            'sources':[],'featured':featured})
+            'sources':list({r['source_url']:{'label':'生涯赛绩来源','url':r['source_url']}
+                            for r in rows if not r.get('id') and r.get('source_url')}.values()),'featured':featured})
     for year,rows in sorted(by_year.items()):
         for name, key, title, definition in [
             ('仏ダービー', 'french-derby', '法国德比马', '赢得法国德比（赛马俱乐部赏）。'),

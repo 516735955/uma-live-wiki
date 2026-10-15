@@ -16,6 +16,18 @@ DESTINATION=ROOT/'data/racing/official_profiles.json'
 def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
+def collect_overseas_honors(data):
+    from racing_pipeline.honors_sources import new_zealand_hall
+    url='https://www.racinghalloffame.co.nz/horses/'
+    try:
+        horses=read_window(ROOT/'data/horses_details.js')
+        matched=new_zealand_hall(fetch(url),url,horses)
+        data.setdefault('overseas_hall',{})['nz']=matched
+        data.setdefault('overseas_hall_failures',{}).pop(url,None)
+        print('New Zealand hall matched prototypes',len(matched),flush=True)
+    except (OSError,ValueError) as error:
+        data.setdefault('overseas_hall_failures',{})[url]=str(error)[:150]
+
 def nar_person_urls(regional,catalog,include_participants=False):
     linked={source['url'] for person in catalog.get('people',{}).values() for source in person.get('sources',[])}
     prototypes=set(regional.get('identities',{}))
@@ -78,13 +90,17 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
     if replays_only:
         collect_replays(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if nar_people_only:
         collect_nar_people(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
+    if overseas_honors_only or not (farms_only or terms_only):
+        collect_overseas_honors(data)
+    if overseas_honors_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if not farms_only:
         from racing_pipeline.race_terms import read_terms
@@ -239,5 +255,6 @@ if __name__=='__main__':
     parser.add_argument('--terms-only',action='store_true')
     parser.add_argument('--nar-people-only',action='store_true')
     parser.add_argument('--replays-only',action='store_true')
+    parser.add_argument('--overseas-honors-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only)
