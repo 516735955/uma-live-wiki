@@ -949,7 +949,7 @@ def build():
         catalog['farms'][item['id']]=item
         for key, relation in item['related_horses'].items():
             catalog['horses'][key].setdefault('facilities', []).append({'id': item['id'], 'zh': item['zh'],
-                'relation': relation['relation'], 'period': relation.get('period', '')})
+                'relation': '／'.join(relation.get('relations', [relation['relation']])), 'period': relation.get('period', '')})
     for key,item in catalog['horses'].items():
         present={row['date'] for row in item['records']}
         present_races={row['id'] for row in item['records'] if row.get('id')}
@@ -1138,7 +1138,10 @@ def build():
                     if death:
                         value=f'{int(death[1])}-{int(death[2]):02}-{int(death[3]):02}'
                         item['facts']=[row for row in item['facts'] if row[0]!='去世']+[['去世',value]]
-                order = ['生日','性别','毛色','产地','去世','马主','生产者','调教师','厩舍／训练基地','俱乐部','生涯成绩','总赏金','日本赏金','海外赏金']
+                birthday = next((value for label, value in item['facts'] if label == '生日' and re.fullmatch(r'\d{4}-\d{2}-\d{2}', value)), '')
+                if birthday:
+                    item['facts'] = [row for row in item['facts'] if not (row[0] == '出生年份' and re.fullmatch(re.escape(birthday[:4]) + r'\s*年?', row[1]))]
+                order = ['生日','出生年份','性别','毛色','产地','去世','马主','生产者','调教师','厩舍／训练基地','俱乐部','生涯成绩','总赏金','日本赏金','海外赏金']
                 item['facts'].sort(key=lambda row: order.index(row[0]) if row[0] in order else len(order))
             item['facts']=[[label,value] for label,value in item.get('facts',[]) if value]
             if kind=='races':item['surface']=zh(item.get('surface',''))
@@ -1228,6 +1231,9 @@ def build():
             item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
                                   {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())
             if isinstance(item.get('related_horses'),dict):
+                if kind == 'farms':
+                    for related in item['related_horses'].values():
+                        related['relation'] = '／'.join(related.get('relations', [related['relation']]))
                 item['related_horses'] = list(item['related_horses'].values())
             for related in [*item.get('related_horses',[]),*(row for identity in item.get('identities',{}).values() for row in identity.get('related_horses',[]))]:
                 entries=related.get('participations',[])

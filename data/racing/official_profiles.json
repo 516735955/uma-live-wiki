@@ -32901,6 +32901,16 @@
         ]
       ],
       "url": "https://www.versailles-resort.com/visit2"
+    },
+    "fushikida-farm": {
+      "name": "见学安排",
+      "type": "未开放",
+      "paragraphs": [
+        "牧场不对外开放见学。"
+      ],
+      "facts": [],
+      "source_label": "日本轻种马协会 · 见学资料",
+      "url": "https://uma-furusato.com/search_farm/1313.html"
     }
   },
   "retirement_rosters": {
@@ -33166,6 +33176,16 @@
         {
           "name": "マジェスティックウォリアー(USA)",
           "jbis_id": "0001083691"
+        }
+      ]
+    },
+    "fushikida-farm": {
+      "source": "https://uma-furusato.com/search_farm/1313.html",
+      "label": "JBBA 在籍资料",
+      "horses": [
+        {
+          "name": "ファインモーション(IRE)",
+          "jbis_id": "0000704208"
         }
       ]
     }

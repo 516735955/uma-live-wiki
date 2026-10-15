@@ -58,16 +58,18 @@ def collect_stations(data):
     print('JRHA station directories',len(stations),'verified prototype profiles',len(profiles),flush=True)
     from racing_pipeline.facilities import station_visit, resort_photos, farm_residents
     visits = data.setdefault('station_visits', {})
+    guides = [(farm['id'], farm['guide_source']) for farm in read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
+              if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', farm.get('guide_source', ''))]
     for key, source in [('yushun-stallion', 'https://www.yushun-company.com/field-trip/'),
                         ('arrow-stud', 'https://www.arrowstud.jp/about.html'),
                         ('versailles-resort', 'https://www.versailles-resort.com/visit2'),
                         ('northern-lake', 'https://uma-furusato.com/search_farm/105319.html'),
-                        ('east-stud', 'https://uma-furusato.com/search_farm/1360.html')]:
+                        ('east-stud', 'https://uma-furusato.com/search_farm/1360.html'), *guides]:
         try:
             html = fetch(source)
             visits[key] = station_visit(html, source)
             if key == 'versailles-resort': data.setdefault('farm_images', {})[key] = resort_photos(html, source)
-            if key in ['northern-lake', 'east-stud']:
+            if source.startswith('https://uma-furusato.com/search_farm/'):
                 data.setdefault('retirement_rosters', {})[key] = farm_residents(html, source)
             failures.pop(source, None)
         except (OSError, ValueError) as error: failures[source] = str(error)[:150]

@@ -84,6 +84,9 @@ def station_visit(html, url):
     """Read dated visitor schedules from the facilities' own visitor sections."""
     soup = BeautifulSoup(html, 'lxml')
     fields = {text(row.find('th')): text(row.find('td')) for row in soup.select('tr') if row.find('th') and row.find('td')}
+    if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', url) and fields.get('見学期間') == '訪問・見学不可':
+        return {'name': '见学安排', 'type': '未开放', 'paragraphs': ['牧场不对外开放见学。'],
+                'facts': [], 'source_label': '日本轻种马协会 · 见学资料', 'url': url}
     if url == 'https://www.versailles-resort.com/visit2':
         body = text(soup)
         hours = re.search(r'(\d{1,2}:\d{2})[〜～—-](\d{1,2}:\d{2})', body)
