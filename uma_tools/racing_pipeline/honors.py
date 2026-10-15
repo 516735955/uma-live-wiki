@@ -155,7 +155,7 @@ def achievements(records,complete_career=False):
             final=max(r['date'] for r in classics)
             before=[r for r in records if r['date']<=final]
             undefeated=complete_career and bool(before) and all(str(r.get('place'))=='1' for r in before)
-            add('double','不败二冠' if undefeated else '经典二冠','同年赢得经典三冠中的两场比赛。'+('截至二冠达成时保持生涯全胜。' if undefeated else ''),year,classics)
+            add('double','不败二冠' if undefeated else '经典二冠','同年赢得经典三冠中的两场比赛。'+('截至二冠达成时保持生涯全胜。' if undefeated else ''),year,classics,True)
         female=('桜花賞','優駿牝馬','エリザベス女王杯' if year<1996 else '秋華賞')
         if all(n in rows for n in female):
             before=[r for r in records if r['date']<=rows[female[-1]]['date']]
