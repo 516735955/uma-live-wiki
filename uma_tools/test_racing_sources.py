@@ -22,11 +22,54 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
+from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_hkjc_word_book_keeps_each_race_separate_and_checks_its_date(self):
+        header = 'Saddle Cloth No./ 馬號\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07Jockey\x07\x07\n'
+        def field(names):
+            return header + '\n'.join(f'{number}\x07\x07{english} (AUS)\x07{chinese}\x07Trainer\x07Jockey\x07\x07' for number, english, chinese in names)
+        document = '二○二五年二月二十二日星期六\n' + field([(1, 'First', '第一匹'), (2, 'Second', '第二匹')])
+        document += '\f第二場\n' + field([(1, 'Third', '第三匹'), (2, 'Fourth', '第四匹')])
+        page = document_declarations(document, '2025-02-22', 'published.doc', 'declarations')
+        self.assertEqual([[row['en'] for row in group] for group in page['groups']], [['First (AUS)', 'Second (AUS)'], ['Third (AUS)', 'Fourth (AUS)']])
+        def race(key, names):
+            return {'id': key, 'date': '2025-02-22', 'sources': [{'url': 'official'}], 'entrants': [
+                {'number': index, 'horse_id': name.lower(), 'horse': {'name': name}} for index, name in enumerate(names, 1)]}
+        races = {'a': race('a', ['First', 'Second']), 'b': race('b', ['Third', 'Fourth'])}
+        cards = {name.lower(): {'en': name} for name in ['First', 'Second', 'Third', 'Fourth']}
+        self.assertEqual({(row['horse_id'], row['race_id']) for row in hkjc_names(page, races, cards)}, {('first', 'a'), ('second', 'a'), ('third', 'b'), ('fourth', 'b')})
+        with self.assertRaises(ValueError): document_declarations(document, '2025-02-23', 'published.doc', 'declarations')
+        wrapper = '<div class="simInsideContent"><a href="//racing.hkjc.com/image/202502/book.doc">名單</a></div>'
+        source = 'https://racing.hkjc.com/racing/overseas/chinese/20250222/S1/1/entries.aspx'
+        self.assertEqual(hkjc_declarations(wrapper, source, lambda url: document)['source'], 'https://racing.hkjc.com/image/202502/book.doc')
+
+    def test_hkjc_names_require_the_same_dated_field_and_horse_numbers(self):
+        url = 'https://racing.hkjc.com/racing/overseas/chinese/20191222/S1/6/entries.aspx?para=/20191222/S1/6'
+        html = '<table><tr><td>Saddle Cloth No./ 馬號</td><td>Horse Name</td><td>馬名</td><td>Trainer</td><td>Jockey</td></tr>'
+        html += '<tr><td>3</td><td>Etario (JPN)</td><td>振奮士氣</td><td>Trainer A</td><td>Jockey A</td></tr>'
+        html += '<tr><td>4</td><td>Stiffelio (JPN)</td><td>三幕劇</td><td>Trainer B</td><td>Jockey B</td></tr></table>'
+        page = hkjc_declarations(html, url)
+        rows = [{'number': 3, 'horse_id': 'a', 'registered_id': '1', 'horse': {'name': 'エタリオウ'}},
+                {'number': 4, 'horse_id': 'b', 'registered_id': '2', 'horse': {'name': 'スティッフェリオ'}}]
+        race = {'id': 'race', 'date': '2019-12-22', 'entrants': rows, 'sources': [{'url': 'official'}]}
+        cards = {'a': {'en': 'Etario（JPN）'}, 'b': {'en': 'Stiffelio'}}
+        self.assertEqual(len(hkjc_names(page, {'race': race}, cards)), 2)
+        self.assertEqual(hkjc_names(page, {'race': {**race, 'date': '2019-12-21'}}, cards), [])
+        self.assertEqual(hkjc_names(page, {'race': race}, {**cards, 'b': {'en': 'Different Horse'}}), [])
+        self.assertEqual(hkjc_names(page, {'race': race, 'duplicate': {**race, 'id': 'other'}}, cards), [])
+        menu = "url:'/racing/overseas/chinese/20191222/S1/6/index.aspx?para=/20191222/S1/6'"
+        self.assertEqual(hkjc_links(menu, url, {'20191222'}), [url])
+        self.assertEqual(hkjc_links(menu, url, {'20201222'}), [])
+        odds = '<div id="simRefOddsTable"><table><tr><td>馬號及排位</td><td>馬名</td><td></td><td>參考賠率</td></tr><tr><td>3</td><td>Etario (JPN)</td><td>振奮士氣</td><td>10</td></tr></table></div>'
+        odds_page = hkjc_declarations(odds, url.replace('entries.aspx', 'reference-odds.aspx'))
+        self.assertEqual(odds_page['entries'], [page['entries'][0]])
+        older_odds = odds.replace('馬號及排位', '馬號').replace('振奮士氣</td>', '振奮士氣(日)</td>')
+        self.assertEqual(hkjc_declarations(older_odds, url.replace('entries.aspx', 'reference-odds.aspx'))['entries'], odds_page['entries'])
+
     def test_canberra_track_statistics_preserve_turf_and_acton_labels(self):
         import json
         def heading(title): return {'entity': {'title': title}}

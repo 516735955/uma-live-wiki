@@ -1,0 +1,145 @@
+"""Read Chinese names from the HKJC's bilingual overseas race declarations."""
+import re
+import unicodedata
+import shutil
+import subprocess
+from functools import lru_cache
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from datetime import date
+from urllib.parse import urljoin, urlsplit
+from bs4 import BeautifulSoup
+
+
+@lru_cache(maxsize=8)
+def read_word(source):
+    """Extract a published DOC without opening Word or retaining conversion files."""
+    from horses_pipeline.transport import http_get
+    textutil, antiword = shutil.which('textutil'), shutil.which('antiword')
+    if not textutil and not antiword:
+        raise ValueError('DOC extraction requires textutil on macOS or antiword on Windows/Linux')
+    try: payload = http_get(source, binary=True, timeout=30)
+    except Exception as error: raise ValueError('HKJC declaration document could not be read') from error
+    if not payload.startswith(bytes.fromhex('d0cf11e0a1b11ae1')):
+        raise ValueError('HKJC attachment is not a Word binary document')
+    with TemporaryDirectory(prefix='racing-declaration-') as directory:
+        path = Path(directory)/'declarations.doc'; path.write_bytes(payload)
+        command = [textutil, '-convert', 'txt', '-format', 'doc', '-stdout', str(path)] if textutil else [antiword, '-m', 'UTF-8.txt', '-x', 'db', str(path)]
+        try:
+            result = subprocess.run(command, capture_output=True, timeout=30)
+        except subprocess.SubprocessError as error:
+            raise ValueError('HKJC declaration document conversion failed') from error
+    if result.returncode: raise ValueError('HKJC declaration document conversion failed')
+    if textutil:
+        try: return result.stdout.decode('utf-8')
+        except UnicodeDecodeError as error: raise ValueError('HKJC declaration document is not UTF-8') from error
+    document = BeautifulSoup(result.stdout, 'xml'); parts = []
+    for node in document.find_all(['row', 'para']):
+        if node.name == 'row': parts.append('\x07'.join(entry.get_text(' ', strip=True) for entry in node.find_all('entry', recursive=False))+'\x07\x07')
+        elif not node.find_parent('row'): parts.append(node.get_text(' ', strip=True))
+    return '\n'.join(parts)
+
+
+def document_declarations(content, day, source, page_source):
+    numerals = str.maketrans('○〇零一二三四五六七八九', '000123456789')
+    def integer(value):
+        value = value.translate(numerals)
+        if '十' in value:
+            tens, ones = value.split('十')
+            return int(tens or '1')*10+int(ones or '0')
+        return int(value)
+    dates = re.search(r'([0-9○〇零一二三四五六七八九十]+)年([0-9一二三四五六七八九十]+)月([0-9一二三四五六七八九十]+)日', re.sub(r'\s+', '', content[:1000]))
+    if not dates or date(*(integer(part) for part in dates.groups())).isoformat() != day:
+        raise ValueError('HKJC document date does not match the declaration page')
+    groups = []
+    for section in re.split(r'Saddle\s*Cloth\s*No\.?\s*/', content, flags=re.I)[1:]:
+        if not all(word in section for word in ['Horse Name', '馬名', 'Trainer', 'Jockey']): continue
+        entries = []
+        for row in re.finditer(r'(?:^|\x07\x07)\s*(\d+)\x07[^\x07]*\x07([^\x07]+)\x07([^\x07]+)', section):
+            english, chinese = row[2].strip(), row[3].strip()
+            if not re.search(r'\((?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ|GER|SAF|ARG|BRZ)\)$', english, re.I): continue
+            if not re.search(r'[\u3400-\u9fff]', chinese) or re.search(r'[\u3040-\u30ff]', chinese): continue
+            entries.append({'number': int(row[1]), 'en': english, 'zh': chinese})
+        if entries and len({row['number'] for row in entries}) == len(entries): groups.append(entries)
+    if not groups: raise ValueError('HKJC document has no numbered bilingual declarations')
+    return {'date': day, 'entries': [], 'groups': groups, 'source': source, 'page_source': page_source}
+
+
+def declaration_links(html, source, dates):
+    links = set()
+    paths = re.findall(r'''["'](/racing/overseas/chinese/(\d{8})/S\d+/\d+/(?:index|entries)\.aspx\?para=[^"']+)["']''', html)
+    for path, day in paths:
+        if day not in dates: continue
+        links.add(urljoin(source, path.replace('/index.aspx?', '/entries.aspx?')))
+    return sorted(links)
+
+
+def declarations(html, source, read_document=None):
+    path = re.fullmatch(r'/racing/overseas/chinese/(\d{4})(\d{2})(\d{2})/S\d+/\d+/(?:entries|reference-odds)\.aspx', urlsplit(source).path)
+    if not path: raise ValueError('Unsupported HKJC declaration source')
+    day = date(*map(int, path.groups())).isoformat()
+    tables = []; nominations = False
+    soup = BeautifulSoup(html, 'lxml')
+    for table in soup.select('table'):
+        rows = table.find_all('tr', recursive=False) or table.select('tbody > tr')
+        if not rows: continue
+        cells = rows[0].find_all(['td', 'th'], recursive=False)
+        headers = [cell.get_text(' ', strip=True) for cell in cells]
+        if table.find_parent(id='simRefOddsTable') and len(headers) == 4 and headers[0] in ['馬號及排位', '馬號'] and headers[1:] == ['馬名', '', '參考賠率']:
+            entries = []
+            for row in rows[1:]:
+                values = [cell.get_text(' ', strip=True) for cell in row.find_all(['td', 'th'], recursive=False)]
+                if len(values) != 4 or not values[0].isdigit(): continue
+                if not re.search(r'[\u3400-\u9fff]', values[2]) or re.search(r'[\u3040-\u30ff]', values[2]): continue
+                chinese = re.sub(r'[（(](?:日|英|法|美|愛|澳|紐|德|加|南非|港)[）)]$', '', values[2])
+                entries.append({'number': int(values[0]), 'en': values[1], 'zh': chinese})
+            if entries and len({entry['number'] for entry in entries}) == len(entries): tables.append(entries)
+            continue
+        if len(headers) <= 4 and '馬名' in headers and '練馬師' in headers:
+            nominations = True
+        if not all(name in headers for name in ['Horse Name', '馬名', 'Jockey', 'Trainer']): continue
+        if not headers[0].startswith('Saddle Cloth No.'): continue
+        english, chinese = headers.index('Horse Name'), headers.index('馬名')
+        entries = []
+        for row in rows[1:]:
+            values = [cell.get_text(' ', strip=True) for cell in row.find_all(['td', 'th'], recursive=False)]
+            if len(values) != len(headers) or not values[0].isdigit(): continue
+            if not re.search(r'[\u3400-\u9fff]', values[chinese]) or re.search(r'[\u3040-\u30ff]', values[chinese]): continue
+            entries.append({'number': int(values[0]), 'en': values[english], 'zh': values[chinese]})
+        if entries and len({entry['number'] for entry in entries}) == len(entries): tables.append(entries)
+    if not tables and read_document:
+        documents = {urljoin(source, anchor['href']) for anchor in soup.select('.simInsideContent a[href]')
+                     if re.fullmatch(r'https://(?:racing|corporate)\.hkjc\.com/(?:image|racing/content)/[^?#]+\.doc', urljoin(source, anchor['href']), re.I)}
+        if len(documents) == 1:
+            document = next(iter(documents))
+            return document_declarations(read_document(document), day, document, source)
+    if not tables and nominations: return {'date': day, 'entries': [], 'source': source}
+    if len(tables) != 1: raise ValueError('HKJC bilingual numbered declaration table is missing or ambiguous')
+    return {'date': day, 'entries': tables[0], 'source': source}
+
+
+def matched_names(page, races, cards):
+    if page.get('groups'):
+        found = [row for group in page['groups'] for row in matched_names({**page, 'groups': [], 'entries': group}, races, cards)]
+        return list({(row['race_id'], row['horse_id'], row['zh']): row for row in found}.values())
+    def english(value):
+        return re.sub(r'\s+|\((?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ|GER)\)', '', unicodedata.normalize('NFKC', value), flags=re.I).casefold()
+    source = {entry['number']: entry for entry in page['entries']}
+    candidates = []
+    for race in races.values():
+        if race['date'] != page['date']: continue
+        matches = []; conflict = False
+        for row in race['entrants']:
+            counterpart = source.get(row.get('number'))
+            name = cards.get(row.get('horse_id'), {}).get('en', '')
+            if not counterpart or not name: continue
+            if english(name) != english(counterpart['en']):
+                conflict = True; break
+            matches.append((row, counterpart))
+        if not conflict and len(matches) >= 2: candidates.append((race, matches))
+    if len(candidates) != 1: return []
+    race, matches = candidates[0]
+    return [{'horse_id': row['horse_id'], 'registered_id': row.get('registered_id', ''),
+             'ja': row['horse']['name'], 'en': entry['en'], 'zh': entry['zh'],
+             'race_id': race['id'], 'identity_source': race['sources'][0]['url'], 'source': page['source']}
+            for row, entry in matches]

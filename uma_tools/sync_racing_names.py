@@ -109,6 +109,36 @@ def collect_table_names(candidates, aliases, approved, html=None):
         saved += 1
     return saved
 
+
+def collect_hkjc_names(data, candidates, aliases, approved, limit=12):
+    from racing_pipeline.hkjc import declaration_links, declarations, matched_names, read_word
+    catalog = read_json(ROOT/'data/racing/catalog.json', {})
+    sources = read_json(ROOT/'data/racing/overrides.json', {}).get('name_sources', {}).values()
+    urls = {url for url in sources if re.match(r'https://racing\.hkjc\.com/racing/overseas/chinese/\d{8}/S\d+/\d+/(?:entries|reference-odds)\.aspx\?', url)}
+    failures = data.setdefault('hkjc_name_failures', {})
+    pages = data.setdefault('hkjc_name_pages', {})
+    dates = {race['date'].replace('-', '') for race in catalog.get('races', {}).values()}
+    for source in sorted(urls):
+        try:
+            html = fetch(source)
+            urls.update(declaration_links(html, source, dates))
+            pages[source] = declarations(html, source, read_word); failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    pending = sorted(url for url in urls if url not in pages)
+    for source in pending[:limit]:
+        try:
+            pages[source] = declarations(fetch(source), source, read_word); failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    saved = 0
+    for page in pages.values():
+        for match in matched_names(page, catalog.get('races', {}), catalog.get('cards', {})):
+            key = 'registered-'+match['registered_id'] if match['registered_id'] else match['horse_id']
+            candidate = candidates.get(key)
+            if not candidate or key in aliases or normalized(candidate['ja']) in approved: continue
+            aliases[key] = {**candidate, **{field:match[field] for field in ['zh', 'source', 'identity_source', 'race_id']}}
+            saved += 1
+    print('HKJC bilingual source pages', len(pages), 'new matched names', saved, flush=True)
+
 def chinese_names(titles):
     requested=list(dict.fromkeys([*titles,*(title+' (競走馬)' for title in titles if '(競走馬)' not in title)]))
     pages=[]
@@ -170,6 +200,7 @@ def collect(limit=120, refresh=False, table_only=False):
     except Exception as error:
         failures.append(str(error)[:140])
         print('Chinese translation table unavailable',str(error)[:140],flush=True)
+    collect_hkjc_names(data, candidates, aliases, approved)
     if table_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
         if failures: raise RuntimeError('Chinese name lookup incomplete: '+failures[0])
@@ -211,7 +242,7 @@ if __name__=='__main__':
     parser.add_argument('--limit',type=int,default=120,help='Maximum names per incremental batch; 0 collects all pending names')
     parser.add_argument('--refresh',action='store_true',help='Recheck names without a matching Chinese article before the 30-day cache expires')
     parser.add_argument('--managed',action='store_true')
-    parser.add_argument('--table-only',action='store_true',help='Match the public translation table without requesting Wikipedia')
+    parser.add_argument('--table-only',action='store_true',help='Match public translation tables and declarations without requesting Wikipedia')
     args=parser.parse_args()
     if args.limit<0:parser.error('--limit must not be negative')
     if args.managed:
