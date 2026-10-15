@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse
-from racing_pipeline.courses import atc_tracks, chronicle_tracks
+from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -27,6 +27,27 @@ from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_ide
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_new_zealand_directory_uses_venue_addresses_and_keeps_synthetic_separate(self):
+        import json
+        from html import escape
+        clubs = [{'club_name': 'Host A', 'club_address': 'Club office', 'club_courses': [
+            {'course_name': 'Riccarton Park', 'course_address': '165 Racecourse Road\r\nChristchurch'},
+            {'course_name': 'Riccarton Synthetic', 'course_address': 'Synthetic entrance'}]},
+            {'club_name': 'Host B', 'club_courses': [
+                {'course_name': 'Riccarton Park', 'course_address': '165 Racecourse Road Christchurch'},
+                {'course_name': 'Unresolved', 'course_address': 'NA'}]}]
+        def document(): return '<div component_data="'+escape(json.dumps({'clubCourseInfo': clubs}), quote=True)+'"></div>'
+        result = loveracing_courses(document(), 'source')
+        self.assertEqual(result[course_name('Riccarton Park')]['address'], '165 Racecourse Road Christchurch')
+        self.assertEqual(result[course_name('Riccarton Park')]['hosts'], ['Host A', 'Host B'])
+        self.assertEqual(result[course_name('Riccarton Synthetic')]['address'], 'Synthetic entrance')
+        self.assertNotIn(course_name('Unresolved'), result)
+        clubs[1]['club_courses'][0]['course_address'] = 'Conflicting address'
+        self.assertNotIn(course_name('Riccarton Park'), loveracing_courses(document(), 'source'))
+        owned = loveracing_courses(document(), 'source', {course_name('Riccarton Park'): 'Host A'})
+        self.assertEqual(owned[course_name('Riccarton Park')]['address'], '165 Racecourse Road Christchurch')
+        with self.assertRaises(ValueError): loveracing_courses('<html><body>Loading</body></html>', 'source')
+
     def test_chronicle_track_units_and_synthetic_surface_keep_their_published_precision(self):
         def read(data): return chronicle_tracks({'track_data': data, 'page_source': 'source#page=1'})['tracks']
         golden = read('One-mile oval, Tapeta surface. Distance from last turn to finish 1,000 feet; Turf course: Nine-tenths of a mile.')

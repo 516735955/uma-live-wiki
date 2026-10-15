@@ -1215,6 +1215,13 @@ def build():
             item.update(custom)
             item['sources']=sources
             if kind == 'courses':
+                if custom.get('official_url'):
+                    item['sources'].insert(0, {'label': '官方网站', 'url': custom['official_url']})
+                directory = official.get('course_directories', {}).get(key, {})
+                if directory and custom.get('directory_source') == directory.get('source'):
+                    item['sources'].append({'label': '新西兰赛马管理机构 · 场地目录', 'url': directory['source']})
+                    if not any(label == '地址' for label, _ in item.get('facts', [])):
+                        item.setdefault('facts', []).append(['地址', zh(directory['address'])])
                 official_course = official.get('overseas_courses', {}).get(key, {})
                 if official_course and custom.get('track_source') == official_course.get('source'):
                     item['sources'].append({'label': '赛马会年鉴 · 赛道资料' if official_course.get('page_source') else '运营方 · 赛道参数',

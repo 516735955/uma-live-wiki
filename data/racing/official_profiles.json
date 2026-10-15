@@ -62407,5 +62407,115 @@
       "period": "停用前布局 · 美国赛马会2022年版年鉴"
     }
   },
-  "course_failures": {}
+  "course_failures": {},
+  "course_directories": {
+    "course-アヴォンデール": {
+      "name": "Avondale Racecourse",
+      "hosts": [
+        "Avondale JC"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "22 Elm Street Avondale Auckland 1026",
+      "verified_at": "2026-10-16"
+    },
+    "course-テアロハ": {
+      "name": "Te Aroha Racecourse",
+      "hosts": [
+        "Racing Te Aroha"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "31 Racecourse Road Te Aroha 3393",
+      "verified_at": "2026-10-16"
+    },
+    "course-プケコヘ": {
+      "name": "Pukekohe Park",
+      "hosts": [
+        "Auckland TR"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "222-250 Manukau Rd Pukekohe Auckland",
+      "verified_at": "2026-10-16"
+    },
+    "course-ヘイスティングス": {
+      "name": "Hastings Racecourse",
+      "hosts": [
+        "Hawke's Bay RI"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "300 Prospect Road, Raureka, Hawkes Bay 4122",
+      "verified_at": "2026-10-16"
+    },
+    "course-リッカートン": {
+      "name": "Riccarton Park",
+      "hosts": [
+        "Canterbury JC"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "165 Racecourse Road Sockburn Christchurch 8042",
+      "verified_at": "2026-10-16"
+    },
+    "course-オタキ": {
+      "name": "Otaki Racecourse",
+      "hosts": [
+        "Otaki-Maori RC"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "47 Te Roto Road Otaki 5512",
+      "verified_at": "2026-10-16"
+    },
+    "course-ワンガヌイ": {
+      "name": "Wanganui Racecourse",
+      "hosts": [
+        "Wanganui JC"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "19A Purnell Street Wanganui",
+      "verified_at": "2026-10-16"
+    },
+    "course-ウィンガツイ": {
+      "name": "Wingatui Racecourse",
+      "hosts": [
+        "Otago RC"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "285 Gladstone Road North Dunedin New Zealand",
+      "verified_at": "2026-10-16"
+    },
+    "course-プケクラ": {
+      "name": "New Plymouth Raceway",
+      "hosts": [
+        "Taranaki RI"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "1 Rogan Street Welbourn New Plymouth 4310",
+      "verified_at": "2026-10-16"
+    },
+    "course-トレンサム": {
+      "name": "Trentham Racecourse",
+      "hosts": [
+        "Wellington RC"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "10 Racecourse Road Trentham Upper Hutt 5018 New Zealand",
+      "verified_at": "2026-10-16"
+    },
+    "course-テラパ": {
+      "name": "Te Rapa Racecourse",
+      "hosts": [
+        "Waikato TR"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "Ken Browne Drive Hamilton, 3200 New Zealand",
+      "verified_at": "2026-10-16"
+    },
+    "course-エラズリー": {
+      "name": "Ellerslie Racecourse",
+      "hosts": [
+        "Auckland TR"
+      ],
+      "source": "https://events.loveracing.nz/clubs",
+      "address": "100 Ascot Avenue Remuera Auckland 1050",
+      "verified_at": "2026-10-16"
+    }
+  }
 }

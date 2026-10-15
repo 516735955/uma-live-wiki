@@ -1,5 +1,6 @@
 """Read published course specifications from racecourse operators."""
 import re
+import json
 from io import BytesIO
 
 
@@ -33,6 +34,32 @@ def atc_tracks(payload, url, expected_name):
 
 def course_name(value):
     return re.sub(r'[^a-z0-9]', '', value.casefold())
+
+
+def loveracing_courses(html, url, preferred_hosts=None):
+    """Read each venue's address independently of its host club's contact address."""
+    from bs4 import BeautifulSoup
+    profiles = {}
+    for element in BeautifulSoup(html, 'lxml').select('[component_data]'):
+        try: rows = json.loads(element['component_data']).get('clubCourseInfo', [])
+        except (ValueError, AttributeError): continue
+        for club in rows:
+            for venue in club.get('club_courses', []):
+                name = venue.get('course_name', '').strip()
+                address = re.sub(r'\s+', ' ', venue.get('course_address', '')).strip()
+                if not name or address in ['', 'NA']: continue
+                host = (preferred_hosts or {}).get(course_name(name))
+                if host and club.get('club_name') != host: continue
+                entry = profiles.setdefault(course_name(name), {'name': name, 'addresses': set(), 'hosts': set(), 'source': url})
+                entry['addresses'].add(address)
+                if club.get('club_name'): entry['hosts'].add(club['club_name'])
+    result = {}
+    for key, entry in profiles.items():
+        if len(entry['addresses']) != 1: continue
+        result[key] = {**entry, 'address': next(iter(entry['addresses'])), 'hosts': sorted(entry['hosts'])}
+        del result[key]['addresses']
+    if not result: raise ValueError('LOVERACING venue directory is missing or ambiguous')
+    return result
 
 
 def chronicle_directory(payload, url):

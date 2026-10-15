@@ -332,7 +332,7 @@ def collect_nar_people(data):
 
 def collect_overseas_courses(data):
     from datetime import date
-    from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name
+    from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name, loveracing_courses
     from pypdf.errors import PdfReadError
     courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
     accepted = data.setdefault('overseas_courses', {})
@@ -361,7 +361,24 @@ def collect_overseas_courses(data):
             value['period'] = course['track_period']
             accepted[key] = value; failures.pop(key, None)
         except (OSError, ValueError, PdfReadError) as error: failures[key] = str(error)[:150]
-    print('official overseas course profiles', len(accepted), flush=True)
+    directories = data.setdefault('course_directories', {})
+    url = 'https://events.loveracing.nz/clubs'
+    targets = {key: course for key, course in courses.items() if course.get('directory_source') == url}
+    if targets:
+        try:
+            hosts = {course_name(course.get('directory_name') or course['en']): course['directory_host']
+                     for course in targets.values() if course.get('directory_host')}
+            profiles = loveracing_courses(fetch(url), url, hosts)
+            for key, course in targets.items():
+                profile = profiles.get(course_name(course.get('directory_name') or course['en']))
+                if not profile:
+                    failures[key] = 'Course identity is missing from the official venue directory'
+                    continue
+                directories[key] = {**profile, 'verified_at': date.today().isoformat()}
+                failures.pop(key, None)
+            failures.pop(url, None)
+        except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('official overseas course profiles', len(accepted), 'venue directory entries', len(directories), flush=True)
 
 
 def collect_retrospective_careers(data):

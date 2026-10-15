@@ -1004,6 +1004,18 @@
     "東京ホースレーシング": "东京赛马"
   },
   "terms": {
+    "100 Ascot Avenue Remuera Auckland 1050": "奥克兰雷穆埃拉阿斯科特大道100号，1050",
+    "222-250 Manukau Rd Pukekohe Auckland": "奥克兰普基科希马努考路222—250号",
+    "22 Elm Street Avondale Auckland 1026": "奥克兰雅芳谷榆树街22号，1026",
+    "31 Racecourse Road Te Aroha 3393": "蒂阿罗哈赛马场路31号，3393",
+    "300 Prospect Road, Raureka, Hawkes Bay 4122": "霍克斯湾劳雷卡展望路300号，4122",
+    "165 Racecourse Road Sockburn Christchurch 8042": "基督城索克本赛马场路165号，8042",
+    "47 Te Roto Road Otaki 5512": "奥塔基蒂罗托路47号，5512",
+    "19A Purnell Street Wanganui": "旺加努伊珀内尔街19A号",
+    "285 Gladstone Road North Dunedin New Zealand": "达尼丁格拉德斯通北路285号",
+    "1 Rogan Street Welbourn New Plymouth 4310": "新普利茅斯韦尔本罗根街1号，4310",
+    "10 Racecourse Road Trentham Upper Hutt 5018 New Zealand": "上哈特特伦瑟姆赛马场路10号，5018",
+    "Ken Browne Drive Hamilton, 3200 New Zealand": "汉密尔顿肯·布朗大道，3200",
     "sloppy": "湿滑", "サラトガ": "萨拉托加",
     "伊ダービー": "意大利德比",
     "ダイヤモンドS": "钻石锦标",
@@ -5217,6 +5229,505 @@
     }
   ],
   "courses": {
+    "course-アヴォンデール": {
+      "zh": "雅芳谷赛马场",
+      "ja": "アヴォンデール",
+      "en": "Avondale Racecourse",
+      "aliases": [
+        "雅芳谷",
+        "阿冯代尔",
+        "Avondale"
+      ],
+      "country": "新西兰",
+      "region": "奥克兰",
+      "status": "正式赛期结束",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.ajc.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Avondale Racecourse",
+      "directory_host": "Avondale JC",
+      "description": "奥克兰西部的历史草地赛场，碎骨机1984年在此首次出赛。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 奥克兰"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "雅芳谷骑师俱乐部长期在奥克兰西部经营这一场地。NZTR与俱乐部于2024年公布合作备忘录，将2025/26赛季结束作为停止正式比赛的节点。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1984年8月31日在此参加800米新马赛，取得第四名；1985年赢得雅芳谷坚尼，1987年赢得飞翔一哩让赛。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        },
+        {
+          "label": "NZTR与雅芳谷俱乐部 · 赛期结束安排",
+          "url": "https://nztr.co.nz/news/nztr-and-avondale-jockey-club-sign-memorandum-understanding"
+        }
+      ]
+    },
+    "course-テアロハ": {
+      "zh": "蒂阿罗哈赛马场",
+      "ja": "テアロハ",
+      "en": "Te Aroha Racecourse",
+      "aliases": [
+        "蒂阿罗哈",
+        "Te Aroha"
+      ],
+      "country": "新西兰",
+      "region": "怀卡托蒂阿罗哈",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://racingtearoha.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Te Aroha Racecourse",
+      "directory_host": "Racing Te Aroha",
+      "description": "怀卡托地区的草地赛场，碎骨机曾在生涯早期和末期到此参赛。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 怀卡托蒂阿罗哈"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "赛场位于蒂阿罗哈，官方场地目录列出的入口位于赛马场路31号。NZTR在2026/27赛季将其列为地方B类场地。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1985年2月在这里赢得1200米让赛，1989年12月又在1600米星途锦标取得第三名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
+    "course-プケコヘ": {
+      "zh": "普基科希赛马场",
+      "ja": "プケコヘ",
+      "en": "Pukekohe Park",
+      "aliases": [
+        "普基科希",
+        "普基科希公园",
+        "Pukekohe"
+      ],
+      "country": "新西兰",
+      "region": "奥克兰普基科希",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.aucklandracing.co.nz/pukekohe-park/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Pukekohe Park",
+      "directory_host": "Auckland TR",
+      "description": "奥克兰纯血马赛马协会运营的两座赛场之一，位于奥克兰市区以南。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 奥克兰普基科希"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "普基科希每年11月举办郡杯日，包括郡杯及奥克兰纯血育马者锦标。除比赛外，园区也承接活动，并设有草地、全天候及其他训练跑道。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1984年11月3日在这里参加880米让赛，取得第三名。这是它两岁赛季的一场出赛。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "运营方 · 普基科希场地介绍",
+          "url": "https://www.aucklandracing.co.nz/pukekohe-park/"
+        },
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
+    "course-ヘイスティングス": {
+      "zh": "希士庭赛马场",
+      "ja": "ヘイスティングス",
+      "en": "Hastings Racecourse",
+      "aliases": [
+        "希士庭",
+        "黑斯廷斯",
+        "Hastings"
+      ],
+      "country": "新西兰",
+      "region": "霍克斯湾希士庭",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://hawkesbayracing.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Hastings Racecourse",
+      "directory_host": "Hawke's Bay RI",
+      "description": "霍克斯湾的草地赛场，承接当地春季嘉年华及其他赛期。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 霍克斯湾希士庭"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "霍克斯湾赛马组织在这里举办霍克斯湾金杯、春季嘉年华等活动。NZTR在2025年公布弯道横坡改建方案，2026/27赛季场地分类将希士庭列入都会B类。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1985年9月14日在希士庭参加1200米让赛，取得第三名，之后转入三岁赛季的坚尼与德比赛事。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "NZTR · 弯道改建方案",
+          "url": "https://nztr.co.nz/news/nztr-and-hbri-unveil-plans-hawkes-bay-racing-precinct"
+        },
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
+    "course-リッカートン": {
+      "zh": "列卡顿公园赛马场",
+      "ja": "リッカートン",
+      "en": "Riccarton Park",
+      "aliases": [
+        "列卡顿",
+        "里卡顿",
+        "Riccarton"
+      ],
+      "country": "新西兰",
+      "region": "基督城",
+      "status": "使用中",
+      "surfaces": [
+        "草地",
+        "合成"
+      ],
+      "official_url": "https://racing.riccartonpark.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Riccarton Park",
+      "directory_host": "Canterbury JC",
+      "description": "基督城的主要纯血马赛场，自1855年起举办赛马。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 基督城"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "坎特伯雷骑师俱乐部以列卡顿公园为总部，赛场兼具比赛、训练与马房设施，主要赛期包括11月新西兰杯赛期、冬季障碍赛节和秋季赛期。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1985年11月13日在列卡顿参加草地1600米新西兰2000坚尼，取得第三名。园区草地赛场与合成跑道在2026/27场地分类中分别列为都会与社区场地。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
+    "course-オタキ": {
+      "zh": "奥塔基赛马场",
+      "ja": "オタキ",
+      "en": "Otaki Racecourse",
+      "aliases": [
+        "奥塔基",
+        "奥塔基毛利赛马场",
+        "Otaki",
+        "Ōtaki"
+      ],
+      "country": "新西兰",
+      "region": "卡皮蒂海岸奥塔基",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://otakimaoriracing.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Otaki Racecourse",
+      "directory_host": "Otaki-Maori RC",
+      "description": "惠灵顿以北的草地赛场，由奥塔基毛利赛马俱乐部举办赛事。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 卡皮蒂海岸奥塔基"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "奥塔基毛利赛马俱乐部成立于1886年，是新西兰延续至今的毛利赛马俱乐部。赛场位于惠灵顿以北约70公里，NZTR在2026/27赛季将其列为地方A类场地。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1985年11月27日在这里赢得1600米拜尔经典赛，是其三岁赛季的重要胜利之一。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
+    "course-ワンガヌイ": {
+      "zh": "旺加努伊赛马场",
+      "ja": "ワンガヌイ",
+      "en": "Wanganui Racecourse",
+      "aliases": [
+        "旺加努伊",
+        "旺阿努伊",
+        "Wanganui",
+        "Whanganui"
+      ],
+      "country": "新西兰",
+      "region": "旺加努伊",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.wjc.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Wanganui Racecourse",
+      "directory_host": "Wanganui JC",
+      "description": "旺加努伊骑师俱乐部自1848年起在同一场地开展赛马活动。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 旺加努伊"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "赛场靠近市中心，拥有砂基草地赛道。官方俱乐部介绍将其周长列为1700米，场内也承接团体和其他活动。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1986年9月6日在这里参加1600米蒂姆·罗杰斯锦标，取得第二名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ],
+      "tracks": [
+        {
+          "name": "草地赛道",
+          "period": "官方俱乐部介绍",
+          "facts": [
+            [
+              "周长",
+              "1700米"
+            ],
+            [
+              "草地基础",
+              "砂基"
+            ]
+          ],
+          "source": "https://events.loveracing.nz/clubs"
+        }
+      ]
+    },
+    "course-ウィンガツイ": {
+      "zh": "温加图伊赛马场",
+      "ja": "ウィンガツイ",
+      "en": "Wingatui Racecourse",
+      "aliases": [
+        "温加图伊",
+        "温加蒂",
+        "Wingatui"
+      ],
+      "country": "新西兰",
+      "region": "奥塔哥达尼丁",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://wingatui.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Wingatui Racecourse",
+      "directory_host": "Otago RC",
+      "description": "达尼丁附近的赛马与训练场地，奥塔哥赛马俱乐部于1899年迁至此处。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 奥塔哥达尼丁"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "奥塔哥赛马俱乐部成立于1862年，1899年迁至温加图伊。这里是奥塔哥地区的主要赛马与训练中心，俱乐部也在中奥塔哥的克伦威尔举办部分比赛。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1988年2月13日在这里赢得1600米白袍庄园让赛，随后回到艾沙妮参加新西兰航空锦标。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
+    "course-プケクラ": {
+      "zh": "普基库拉赛马场",
+      "ja": "プケクラ",
+      "en": "New Plymouth Raceway",
+      "aliases": [
+        "普基库拉",
+        "新普利茅斯",
+        "Pukekura",
+        "New Plymouth"
+      ],
+      "country": "新西兰",
+      "region": "塔拉纳基新普利茅斯",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://www.newplymouthraceway.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "New Plymouth Raceway",
+      "directory_host": "Taranaki RI",
+      "description": "位于新普利茅斯的草地赛场，也是塔拉纳基地区的赛马活动场地。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 塔拉纳基新普利茅斯"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "塔拉纳基赛马组织在这里举办赛期，官方俱乐部目录也使用New Plymouth Raceway这一名称。赛场位于韦尔本的罗根街1号。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1988年10月1日在这里赢得2000米费雪派克锦标，之后前往澳大利亚参加觉士盾。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
+    "course-トレンサム": {
+      "zh": "特伦瑟姆赛马场",
+      "ja": "トレンサム",
+      "en": "Trentham Racecourse",
+      "aliases": [
+        "特伦瑟姆",
+        "特伦瑟姆马场",
+        "Trentham",
+        "RACE Trentham"
+      ],
+      "country": "新西兰",
+      "region": "惠灵顿大区上哈特",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "official_url": "https://wellingtonracing.co.nz/",
+      "directory_source": "https://events.loveracing.nz/clubs",
+      "directory_name": "Trentham Racecourse",
+      "directory_host": "Wellington RC",
+      "description": "上哈特的主要赛马场，是惠灵顿杯嘉年华的举办地。",
+      "facts": [
+        [
+          "所在地",
+          "新西兰 · 惠灵顿大区上哈特"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "场地与沿革",
+          "text": "赛场距惠灵顿市区约半小时车程。惠灵顿赛马俱乐部在此举办重要赛期，场地也有呈8字形的越野障碍赛路线。"
+        },
+        {
+          "title": "碎骨机的参赛记录",
+          "text": "碎骨机于1989年1月28日在这里参加1600米贾丁一哩赛，取得第三名。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新西兰赛马管理机构 · 2026/27场地分类",
+          "url": "https://nztr.co.nz/news/club-venue-categorisation-update"
+        },
+        {
+          "label": "优骏足迹 · 碎骨机赛绩",
+          "url": "https://www.ahonoora.com/bonecrusher.html"
+        }
+      ]
+    },
     "course-デラウェアパーク": {
       "zh": "特拉华园赛马场", "ja": "デラウェアパーク", "en": "Delaware Park", "aliases": ["特拉华园", "Delaware Park Racetrack"],
       "country": "美国", "region": "特拉华州威尔明顿", "status": "使用中", "surfaces": ["泥地", "草地"],
@@ -5309,6 +5820,7 @@
     },
     "course-テラパ": {
       "zh": "蒂拉帕赛马场", "ja": "テラパ", "en": "Te Rapa", "aliases": ["蒂拉帕", "蒂拉帕马场"],
+      "directory_source": "https://events.loveracing.nz/clubs", "directory_name": "Te Rapa Racecourse", "directory_host": "Waikato TR",
       "country": "新西兰", "region": "汉密尔顿", "status": "使用中", "surfaces": ["草地"],
       "official_url": "https://waikatoracing.co.nz/",
       "description": "怀卡托地区的草地赛场，位于汉密尔顿蒂拉帕，1924年开始承接当地赛马活动。",
@@ -5375,6 +5887,7 @@
     },
     "course-エラズリー": {
       "zh": "艾沙妮赛马场", "ja": "エラズリー", "en": "Ellerslie Racecourse",
+      "directory_source": "https://events.loveracing.nz/clubs", "directory_name": "Ellerslie Racecourse", "directory_host": "Auckland TR",
       "aliases": ["Ellerslie", "エラースリー", "埃勒斯利", "艾勒斯利"],
       "country": "新西兰", "region": "奥克兰", "status": "使用中", "surfaces": ["草地"],
       "official_url": "https://www.aucklandracing.co.nz/ellerslie/",
