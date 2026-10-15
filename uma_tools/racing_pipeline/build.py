@@ -791,6 +791,7 @@ def build():
         catalog['farms'][item['id']]=item
     for key,item in catalog['horses'].items():
         present={row['date'] for row in item['records']}
+        present_races={row['id'] for row in item['records'] if row.get('id')}
         source_rows=[*corpus.get('jra_horses',{}).get(key,{}).get('records',[]),*corpus.get('records',{}).get(key,[]),*regional.get('records',{}).get(key,[]),*corpus.get('netkeiba_records',{}).get(key,[])]
         archive_rows=historical.get('careers',{}).get(key,{}).get('records',[])
         totals=re.findall(r'(\d+)[戦戰战场]',originals[key].get('facts',{}).get('record',''))
@@ -802,6 +803,12 @@ def build():
         primary_size=max(len(corpus.get('jra_horses',{}).get(key,{}).get('records',[])),len(corpus.get('records',{}).get(key,[])))
         primary_calendar=expected>0 and primary_size>=max(expected,len(archive_rows))
         for row in [*source_rows,*([] if primary_calendar else archive_rows),*legacy]:
+            linked=race_aliases.get(row.get('race_id'),row.get('race_id'))
+            if linked and linked in present_races:continue
+            update=overrides.get('horses',{}).get(key,{}).get('career_updates',{}).get(row.get('date'),{})
+            if update and row.get('source_url')==historical.get('careers',{}).get(key,{}).get('source_url'):
+                row={**row,**{field:value for field,value in update.items() if field!='source'},
+                     'reported_date':row['date'],'record_source':row['source_url'],'source_url':update['source']}
             local=overseas_local_reference(row,[entry for entry in archive_rows if entry.get('race_id') in catalog['races']])
             if local:
                 row={**row,'reported_date':row['date'],'date':local['date'],'record_source':row.get('source_url',''),'date_source':local['source_url']}
@@ -825,6 +832,7 @@ def build():
                     row={**row,'reported_date':date};date=matches[0]['date']
             if not date or date in present:continue
             present.add(date)
+            if linked in catalog['races']:present_races.add(linked)
             jockey=row.get('jockey',{})
             if isinstance(jockey,str):jockey={'name':jockey,'url':''}
             pid=''
@@ -855,6 +863,9 @@ def build():
         career_totals=re.findall(r'(\d+)[戦戰战场]',originals[key].get('facts',{}).get('record',''))
         starts=[row for row in item['records'] if row['place'] not in ['取消','除外','競走除外','出走取消']]
         complete=bool(career_totals and len(starts)==sum(map(int,career_totals)))
+        archive_total=re.fullmatch(r'(\d+)戦(\d+)勝',unicodedata.normalize('NFKC',historical.get('careers',{}).get(key,{}).get('profile',{}).get('競走成績','')))
+        if archive_total and len(starts)==int(archive_total[1]) and sum(row['place']=='1' for row in starts)==int(archive_total[2]):
+            item['facts']=[[label,f'{archive_total[1]}场{archive_total[2]}胜' if label=='生涯成绩' and '国内' in value and '海外' not in value and int(archive_total[1])>sum(map(int,career_totals)) else value] for label,value in item['facts']]
         item['major_wins']=[{'id':row['id'],'date':row['date'],'name':row['race'],'grade':row['grade']}
             for row in item['records'] if row['place']=='1' and row.get('id') and (row['grade'] or row['original_name'] in ['東京優駿','皐月賞','菊花賞','桜花賞','優駿牝馬','天皇賞（春）','天皇賞（秋）','宝塚記念','有馬記念'])]
         item['honors']=achievements(item['records'],complete)+annual_awards(awards,zh)
