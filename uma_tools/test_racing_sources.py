@@ -22,10 +22,28 @@ from racing_pipeline.build import equivalent_result_rows
 from racing_pipeline.transport import decode_html
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.museum import directory as museum_directory, person as museum_person
-from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait
+from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_retired_horse_uses_its_own_registration_and_valid_calendar_date(self):
+        html = '''<title>ナリタタイシン | 馬・牧場・施設検索</title><div class="horseDetail">
+        <dl><dt>生年月日</dt><dd>1990年06月10日</dd></dl>
+        <dl><dt>父</dt><dd>リヴリア(USA)</dd></dl><dl><dt>母</dt><dd>タイシンリリイ</dd></dl>
+        <dl><dt>没年月日</dt><dd>R2-4-13</dd></dl>
+        <ul class="btn_img"><li><a href="http://www.jbis.or.jp/horse/0000231261/">JBIS</a></li></ul>
+        <section><a href="https://www.jbis.or.jp/horse/0000000003/">産駒</a></section></div>
+        <footer><a href="https://www.jbis.or.jp/horse/0000000001/">別の馬</a></footer>'''
+        horse = {'ja': 'ナリタタイシン', 'jbis': 'https://www.jbis.or.jp/horse/0000231261/'}
+        expected = {'生年月日': '1990.06.10', '父': 'リヴリア', '母': 'タイシンリリイ'}
+        self.assertEqual(retired_horse(html, 'profile', horse, expected)['death'], '2020-04-13')
+        self.assertEqual(retired_horse(html.replace('R2-4-13', 'H16-5-16'), 'profile', horse, expected)['death'], '2004-05-16')
+        self.assertEqual(retired_horse(html.replace('R2-4-13', '2004年'), 'profile', horse, expected)['death'], '2004')
+        self.assertEqual(retired_horse(html.replace('R2-4-13', 'H12--'), 'profile', horse, expected)['death'], '2000')
+        for change in [html.replace('R2-4-13', 'R2-2-30'), html.replace('R2-4-13', '1980-4-13'), html.replace('0000231261', '0000000002')]:
+            with self.assertRaises(ValueError): retired_horse(change, 'profile', horse, expected)
+        with self.assertRaises(ValueError): retired_horse(html, 'profile', horse, {**expected, '母': '別の母馬'})
+
     def test_declared_utf8_keeps_japanese_names_when_a_legacy_footer_has_invalid_bytes(self):
         payload = '<meta charset="utf-8"><h1>タマモダイオー</h1>'.encode('utf-8') + b'<footer>\xa0</footer>'
         self.assertIn('タマモダイオー', decode_html(payload))

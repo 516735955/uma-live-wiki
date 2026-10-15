@@ -39,6 +39,47 @@ def breeder_portrait(html, url, horse, expected_profile):
     raise ValueError('Breeder portrait image is missing')
 
 
+def retired_horse(html, url, horse, expected_profile):
+    """Read a retired horse's dated identity and published death record."""
+    from racing_pipeline.sources import profile_identity, horse_identity
+    soup = BeautifulSoup(html, 'lxml')
+    name = text(soup.title).split('|')[0].strip()
+    if pedigree_name(name) != pedigree_name(horse['ja']):
+        raise ValueError('Retired horse name conflicts with the prototype')
+    detail = soup.select_one('.horseDetail')
+    if not detail: raise ValueError('Retired horse profile is missing')
+    links = {horse_identity(anchor['href']) for anchor in detail.select('.btn_img a[href]') if horse_identity(anchor['href'])}
+    registered = horse_identity(horse.get('jbis', ''))
+    if not registered or links != {registered}: raise ValueError('Retired horse registration conflicts with the prototype')
+    fields = {text(row.find('dt')): text(row.find('dd')) for row in detail.select('dl') if row.find('dt') and row.find('dd')}
+    profile = {'生年月日': fields.get('生年月日', ''), '父': fields.get('父', ''), '母': fields.get('母', '')}
+    if not profile_identity(name, profile) or profile_identity(name, profile) != profile_identity(horse['ja'], expected_profile):
+        raise ValueError('Retired horse birthday or parent pair conflicts with the prototype')
+    reported = fields.get('没年月日', '')
+    raw = re.sub(r'\s+', '', unicodedata.normalize('NFKC', reported))
+    death = ''
+    if raw not in ['', '-', '--', '不明', '未詳', '存命']:
+        eras = {'R':2019, '令和':2019, 'H':1989, '平成':1989, 'S':1926, '昭和':1926, 'T':1912, '大正':1912, 'M':1868, '明治':1868}
+        era_only = re.fullmatch(r'(R|H|S|T|M|令和|平成|昭和|大正|明治)(元|\d{1,2})[年./-]*', raw)
+        if re.fullmatch(r'\d{4}年?', raw): death = raw[:4]
+        elif era_only:
+            era_year = 1 if era_only[2] == '元' else int(era_only[2])
+            if era_year < 1: raise ValueError('Retired horse era year is invalid')
+            death = str(eras[era_only[1]] + era_year - 1)
+        else:
+            match = re.fullmatch(r'(?:(R|H|S|T|M|令和|平成|昭和|大正|明治)(元|\d{1,2})|(\d{4}))[年./-](\d{1,2})[月./-](\d{1,2})日?', raw)
+            if not match: raise ValueError('Retired horse death date format is unknown')
+            era_year = 1 if match[2] == '元' else int(match[2] or '1')
+            if era_year < 1: raise ValueError('Retired horse era year is invalid')
+            year = int(match[3]) if match[3] else eras[match[1]] + era_year - 1
+            death = date(year, int(match[4]), int(match[5])).isoformat()
+        if not int(profile_identity(name, profile)[1][:4]) <= int(death[:4]) <= date.today().year:
+            raise ValueError('Retired horse death year conflicts with its lifetime')
+        if len(death) > 4 and not profile_identity(name, profile)[1] <= death <= date.today().isoformat():
+            raise ValueError('Retired horse death day conflicts with its lifetime')
+    return {'name': name, 'jbis_id': registered, 'profile': profile, 'death': death, 'reported_death': reported, 'source': url}
+
+
 def station_visit(html, url):
     """Read dated visitor schedules from the facilities' own visitor sections."""
     soup = BeautifulSoup(html, 'lxml')

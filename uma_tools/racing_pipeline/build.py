@@ -831,6 +831,14 @@ def build():
                     'text':'与 '+reference(node_to_prototype[partner])['zh']+' 的繁育记录：'+offspring.get('zh',child)+(('，产驹年份 '+str(offspring['born'])) if offspring.get('born') else '')+'。',
                     'source':offspring.get('source_url','')})
 
+    for key, profile in official.get('retired_horses', {}).items():
+        item = catalog['horses'].get(key)
+        if not item or profile.get('jbis_id') != horse_identity(originals[key].get('jbis', '')): continue
+        existing_death = next((value for label, value in item['facts'] if label == '去世'), '')
+        if profile.get('death') and (len(profile['death']) > 4 or not existing_death.strip()):
+            item['facts'] = [row for row in item['facts'] if row[0] != '去世'] + [['去世', profile['death']]]
+        item['sources'].append({'label': 'JBBA · 退役马档案', 'url': profile['source']})
+
     for notice in official.get('retirement_notices', {}).values():
         item = catalog['horses'].get(notice.get('prototype_id'))
         if not item: continue

@@ -33215,5 +33215,1657 @@
       "image": "https://www.northernfarm.jp/cms/wp-content/themes/northernfarm/src/images/with-oh/duramente/ph-main.jpg",
       "credit": "Weekly Gallop"
     }
+  },
+  "retired_horses": {
+    "tokino_minoru": {
+      "name": "トキノミノル",
+      "jbis_id": "0000000465",
+      "profile": {
+        "生年月日": "1948年05月02日",
+        "父": "セフト(IRE)",
+        "母": "第弐タイランツクヰーン"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000000465.html"
+    },
+    "supercreek": {
+      "name": "スーパークリーク",
+      "jbis_id": "0000179892",
+      "profile": {
+        "生年月日": "1985年05月27日",
+        "父": "ノーアテンシヨン(FR)",
+        "母": "ナイスデイ"
+      },
+      "death": "2010-08-29",
+      "reported_death": "H22-8-29",
+      "source": "https://uma-furusato.com/search_horse/0000179892.html"
+    },
+    "bamboomemory": {
+      "name": "バンブーメモリー",
+      "jbis_id": "0000179605",
+      "profile": {
+        "生年月日": "1985年05月14日",
+        "父": "モーニングフローリツク(USA)",
+        "母": "マドンナバンブー"
+      },
+      "death": "2014-08-07",
+      "reported_death": "H26-8-7",
+      "source": "https://uma-furusato.com/search_horse/0000179605.html"
+    },
+    "yaenomuteki": {
+      "name": "ヤエノムテキ",
+      "jbis_id": "0000179698",
+      "profile": {
+        "生年月日": "1985年04月11日",
+        "父": "ヤマニンスキー",
+        "母": "ツルミスター"
+      },
+      "death": "2014-03-28",
+      "reported_death": "H26-3-28",
+      "source": "https://uma-furusato.com/search_horse/0000179698.html"
+    },
+    "nicenature": {
+      "name": "ナイスネイチャ",
+      "jbis_id": "0000211464",
+      "profile": {
+        "生年月日": "1988年04月16日",
+        "父": "ナイスダンサー(CAN)",
+        "母": "ウラカワミユキ"
+      },
+      "death": "2023-05-30",
+      "reported_death": "R05.05.30",
+      "source": "https://uma-furusato.com/search_horse/0000211464.html"
+    },
+    "twinturbo": {
+      "name": "ツインターボ",
+      "jbis_id": "0000212930",
+      "profile": {
+        "生年月日": "1988年04月13日",
+        "父": "ライラリツジ(USA)",
+        "母": "レーシングジイーン"
+      },
+      "death": "1998-01-15",
+      "reported_death": "H10-1-15",
+      "source": "https://uma-furusato.com/search_horse/0000212930.html"
+    },
+    "mihonobourbon": {
+      "name": "ミホノブルボン",
+      "jbis_id": "0000220336",
+      "profile": {
+        "生年月日": "1989年04月25日",
+        "父": "マグニテユード(IRE)",
+        "母": "カツミエコー"
+      },
+      "death": "2017-02-22",
+      "reported_death": "H29-2-22",
+      "source": "https://uma-furusato.com/search_horse/0000220336.html"
+    },
+    "riceshower": {
+      "name": "ライスシャワー",
+      "jbis_id": "0000224986",
+      "profile": {
+        "生年月日": "1989年03月05日",
+        "父": "リアルシヤダイ(USA)",
+        "母": "ライラツクポイント"
+      },
+      "death": "1995-06-04",
+      "reported_death": "H7-6-4",
+      "source": "https://uma-furusato.com/search_horse/0000224986.html"
+    },
+    "naritataishin": {
+      "name": "ナリタタイシン",
+      "jbis_id": "0000231261",
+      "profile": {
+        "生年月日": "1990年06月10日",
+        "父": "リヴリア(USA)",
+        "母": "タイシンリリイ"
+      },
+      "death": "2020-04-13",
+      "reported_death": "R2-4-13",
+      "source": "https://uma-furusato.com/search_horse/0000231261.html"
+    },
+    "samsonbig": {
+      "name": "サムソンビッグ",
+      "jbis_id": "0000245182",
+      "profile": {
+        "生年月日": "1991年04月14日",
+        "父": "サクラショウリ",
+        "母": "シユンイチオーカン"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000245182.html"
+    },
+    "bikopegasus": {
+      "name": "ビコーペガサス(USA)",
+      "jbis_id": "0000250111",
+      "profile": {
+        "生年月日": "1991年02月08日",
+        "父": "Danzig(USA)",
+        "母": "Condessa(IRE)"
+      },
+      "death": "2019-06-11",
+      "reported_death": "R01.06.11",
+      "source": "https://uma-furusato.com/search_horse/0000250111.html"
+    },
+    "hishiakebono": {
+      "name": "ヒシアケボノ(USA)",
+      "jbis_id": "0000262992",
+      "profile": {
+        "生年月日": "1992年02月27日",
+        "父": "Woodman(USA)",
+        "母": "Mysteries(USA)"
+      },
+      "death": "2008-11-19",
+      "reported_death": "H20-11-19",
+      "source": "https://uma-furusato.com/search_horse/0000262992.html"
+    },
+    "silencesuzuka": {
+      "name": "サイレンススズカ",
+      "jbis_id": "0000282236",
+      "profile": {
+        "生年月日": "1994年05月01日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ワキア(USA)"
+      },
+      "death": "1998-11-01",
+      "reported_death": "H10-11-01",
+      "source": "https://uma-furusato.com/search_horse/0000282236.html"
+    },
+    "matikanefukukitaru": {
+      "name": "マチカネフクキタル",
+      "jbis_id": "0000278769",
+      "profile": {
+        "生年月日": "1994年05月22日",
+        "父": "クリスタルグリツターズ(USA)",
+        "母": "アテナトウシヨウ"
+      },
+      "death": "2020-07-31",
+      "reported_death": "R02.07.31",
+      "source": "https://uma-furusato.com/search_horse/0000278769.html"
+    },
+    "seiunsky": {
+      "name": "セイウンスカイ",
+      "jbis_id": "0000297806",
+      "profile": {
+        "生年月日": "1995年04月26日",
+        "父": "シェリフズスター(GB)",
+        "母": "シスターミル"
+      },
+      "death": "2011-08-16",
+      "reported_death": "H23-8-16",
+      "source": "https://uma-furusato.com/search_horse/0000297806.html"
+    },
+    "tsurumarutsuyoshi": {
+      "name": "ツルマルツヨシ",
+      "jbis_id": "0000298659",
+      "profile": {
+        "生年月日": "1995年04月06日",
+        "父": "シンボリルドルフ",
+        "母": "スィートシエロ(USA)"
+      },
+      "death": "2026-08-02",
+      "reported_death": "R08.08.02",
+      "source": "https://uma-furusato.com/search_horse/0000298659.html"
+    },
+    "airshakur": {
+      "name": "エアシャカール",
+      "jbis_id": "0000316264",
+      "profile": {
+        "生年月日": "1997年02月26日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "アイドリームドアドリーム(USA)"
+      },
+      "death": "2003-03-13",
+      "reported_death": "H15-3-13",
+      "source": "https://uma-furusato.com/search_horse/0000316264.html"
+    },
+    "calstonelighto": {
+      "name": "カルストンライトオ",
+      "jbis_id": "0000326684",
+      "profile": {
+        "生年月日": "1998年05月03日",
+        "父": "ウォーニング(GB)",
+        "母": "オオシマルチア"
+      },
+      "death": "2024-02-07",
+      "reported_death": "R06.02.07",
+      "source": "https://uma-furusato.com/search_horse/0000326684.html"
+    },
+    "dantsuflame": {
+      "name": "ダンツフレーム",
+      "jbis_id": "0000326421",
+      "profile": {
+        "生年月日": "1998年04月19日",
+        "父": "ブライアンズタイム(USA)",
+        "母": "インターピレネー"
+      },
+      "death": "2005-08-28",
+      "reported_death": "H17-8-28",
+      "source": "https://uma-furusato.com/search_horse/0000326421.html"
+    },
+    "hishimiracle": {
+      "name": "ヒシミラクル",
+      "jbis_id": "0000617546",
+      "profile": {
+        "生年月日": "1999年03月31日",
+        "父": "サッカーボーイ",
+        "母": "シュンサクヨシコ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000617546.html"
+    },
+    "finemotion": {
+      "name": "ファインモーション(IRE)",
+      "jbis_id": "0000704208",
+      "profile": {
+        "生年月日": "1999年01月27日",
+        "父": "デインヒル(USA)",
+        "母": "Cocotte(GB)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000704208.html"
+    },
+    "rheinkraft": {
+      "name": "ラインクラフト",
+      "jbis_id": "0000743113",
+      "profile": {
+        "生年月日": "2002年04月04日",
+        "父": "エンドスウィープ(USA)",
+        "母": "マストビーラヴド"
+      },
+      "death": "2006-08-19",
+      "reported_death": "H18-8-19",
+      "source": "https://uma-furusato.com/search_horse/0000743113.html"
+    },
+    "astonmachan": {
+      "name": "アストンマーチャン",
+      "jbis_id": "0000801522",
+      "profile": {
+        "生年月日": "2004年03月05日",
+        "父": "アドマイヤコジーン",
+        "母": "ラスリングカプス(USA)"
+      },
+      "death": "2008-04-21",
+      "reported_death": "H20-4-21",
+      "source": "https://uma-furusato.com/search_horse/0000801522.html"
+    },
+    "wonderacute": {
+      "name": "ワンダーアキュート",
+      "jbis_id": "0000990619",
+      "profile": {
+        "生年月日": "2006年03月14日",
+        "父": "カリズマティック(USA)",
+        "母": "ワンダーヘリテージ(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000990619.html"
+    },
+    "saintlite": {
+      "name": "セントライト",
+      "jbis_id": "0000333076",
+      "profile": {
+        "生年月日": "1938年04月02日",
+        "父": "ダイオライト(GB)",
+        "母": "フリツパンシー(GB)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000333076.html"
+    },
+    "speedsymboli": {
+      "name": "スピードシンボリ",
+      "jbis_id": "0000010412",
+      "profile": {
+        "生年月日": "1963年05月03日",
+        "父": "ロイヤルチヤレンヂヤー(IRE)",
+        "母": "スイートイン"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000010412.html"
+    },
+    "haiseiko": {
+      "name": "ハイセイコー",
+      "jbis_id": "0000036106",
+      "profile": {
+        "生年月日": "1970年03月06日",
+        "父": "チヤイナロツク(GB)",
+        "母": "ハイユウ"
+      },
+      "death": "2000-05-04",
+      "reported_death": "H12-5-4",
+      "source": "https://uma-furusato.com/search_horse/0000036106.html"
+    },
+    "maruzensky": {
+      "name": "マルゼンスキー",
+      "jbis_id": "0000069360",
+      "profile": {
+        "生年月日": "1974年05月19日",
+        "父": "Nijinsky(CAN)",
+        "母": "シル(USA)"
+      },
+      "death": "1997-08-21",
+      "reported_death": "H9-8-21",
+      "source": "https://uma-furusato.com/search_horse/0000069360.html"
+    },
+    "katsuragiace": {
+      "name": "カツラギエース",
+      "jbis_id": "0000124927",
+      "profile": {
+        "生年月日": "1980年04月24日",
+        "父": "ボイズイーボーイ(GB)",
+        "母": "タニノベンチヤ"
+      },
+      "death": "2000-07-03",
+      "reported_death": "H12-7-3",
+      "source": "https://uma-furusato.com/search_horse/0000124927.html"
+    },
+    "mrcb": {
+      "name": "ミスターシービー",
+      "jbis_id": "0000130523",
+      "profile": {
+        "生年月日": "1980年04月07日",
+        "父": "トウシヨウボーイ",
+        "母": "シービークイン"
+      },
+      "death": "2000-12-15",
+      "reported_death": "H12-12-15",
+      "source": "https://uma-furusato.com/search_horse/0000130523.html"
+    },
+    "symbolirudolf": {
+      "name": "シンボリルドルフ",
+      "jbis_id": "0000140567",
+      "profile": {
+        "生年月日": "1981年03月13日",
+        "父": "パーソロン(IRE)",
+        "母": "スイートルナ"
+      },
+      "death": "2011-10-04",
+      "reported_death": "H23-10-4",
+      "source": "https://uma-furusato.com/search_horse/0000140567.html"
+    },
+    "siriussymboli": {
+      "name": "シリウスシンボリ",
+      "jbis_id": "0000147332",
+      "profile": {
+        "生年月日": "1982年03月26日",
+        "父": "モガミ(FR)",
+        "母": "スイートエプソム"
+      },
+      "death": "2012-04-08",
+      "reported_death": "H24-4-8",
+      "source": "https://uma-furusato.com/search_horse/0000147332.html"
+    },
+    "dancing_brave": {
+      "name": "ダンシングブレーヴ(USA)",
+      "jbis_id": "0000336853",
+      "profile": {
+        "生年月日": "1983年05月11日",
+        "父": "Lyphard(USA)",
+        "母": "Navajo Princess(USA)"
+      },
+      "death": "1999-08-02",
+      "reported_death": "H11-8-2",
+      "source": "https://uma-furusato.com/search_horse/0000336853.html"
+    },
+    "mejiroramonu": {
+      "name": "メジロラモーヌ",
+      "jbis_id": "0000158372",
+      "profile": {
+        "生年月日": "1983年04月09日",
+        "父": "モガミ(FR)",
+        "母": "メジロヒリユウ"
+      },
+      "death": "2005-09-22",
+      "reported_death": "H17-9-22",
+      "source": "https://uma-furusato.com/search_horse/0000158372.html"
+    },
+    "tamamocross": {
+      "name": "タマモクロス",
+      "jbis_id": "0000166681",
+      "profile": {
+        "生年月日": "1984年05月23日",
+        "父": "シービークロス",
+        "母": "グリーンシヤトー"
+      },
+      "death": "2003-04-10",
+      "reported_death": "Ｈ15-4-10",
+      "source": "https://uma-furusato.com/search_horse/0000166681.html"
+    },
+    "oguricap": {
+      "name": "オグリキャップ",
+      "jbis_id": "0000177650",
+      "profile": {
+        "生年月日": "1985年03月27日",
+        "父": "ダンシングキヤツプ(USA)",
+        "母": "ホワイトナルビー"
+      },
+      "death": "2010-07-03",
+      "reported_death": "H22-7-3",
+      "source": "https://uma-furusato.com/search_horse/0000177650.html"
+    },
+    "sakurachiyonoo": {
+      "name": "サクラチヨノオー",
+      "jbis_id": "0000176226",
+      "profile": {
+        "生年月日": "1985年02月19日",
+        "父": "マルゼンスキー",
+        "母": "サクラセダン"
+      },
+      "death": "2012-01-07",
+      "reported_death": "H24-1-7",
+      "source": "https://uma-furusato.com/search_horse/0000176226.html"
+    },
+    "inesfujin": {
+      "name": "アイネスフウジン",
+      "jbis_id": "0000196700",
+      "profile": {
+        "生年月日": "1987年04月10日",
+        "父": "シーホーク(FR)",
+        "母": "テスコパール"
+      },
+      "death": "2004-04-05",
+      "reported_death": "H16-4-5",
+      "source": "https://uma-furusato.com/search_horse/0000196700.html"
+    },
+    "ikunodictus": {
+      "name": "イクノディクタス",
+      "jbis_id": "0000200905",
+      "profile": {
+        "生年月日": "1987年04月16日",
+        "父": "デイクタス(FR)",
+        "母": "ダイナランデイング"
+      },
+      "death": "2019-02-06",
+      "reported_death": "H31-2-6",
+      "source": "https://uma-furusato.com/search_horse/0000200905.html"
+    },
+    "daiichiruby": {
+      "name": "ダイイチルビー",
+      "jbis_id": "0000196381",
+      "profile": {
+        "生年月日": "1987年04月15日",
+        "父": "トウシヨウボーイ",
+        "母": "ハギノトップレディ"
+      },
+      "death": "2007-04-26",
+      "reported_death": "H19-4-26",
+      "source": "https://uma-furusato.com/search_horse/0000196381.html"
+    },
+    "daitakuhelios": {
+      "name": "ダイタクヘリオス",
+      "jbis_id": "0000198919",
+      "profile": {
+        "生年月日": "1987年04月10日",
+        "父": "ビゼンニシキ",
+        "母": "ネヴアーイチバン"
+      },
+      "death": "2008-12-11",
+      "reported_death": "H20-12-11",
+      "source": "https://uma-furusato.com/search_horse/0000198919.html"
+    },
+    "mejiropalmer": {
+      "name": "メジロパーマー",
+      "jbis_id": "0000201493",
+      "profile": {
+        "生年月日": "1987年03月21日",
+        "父": "メジロイーグル",
+        "母": "メジロフアンタジー"
+      },
+      "death": "2012-04-07",
+      "reported_death": "H24-4-7",
+      "source": "https://uma-furusato.com/search_horse/0000201493.html"
+    },
+    "mejiromcqueen": {
+      "name": "メジロマックイーン",
+      "jbis_id": "0000203356",
+      "profile": {
+        "生年月日": "1987年04月03日",
+        "父": "メジロティターン",
+        "母": "メジロオーロラ"
+      },
+      "death": "2006-04-03",
+      "reported_death": "H18-4-3",
+      "source": "https://uma-furusato.com/search_horse/0000203356.html"
+    },
+    "mejiroryan": {
+      "name": "メジロライアン",
+      "jbis_id": "0000201489",
+      "profile": {
+        "生年月日": "1987年04月11日",
+        "父": "アンバーシャダイ",
+        "母": "メジロチェイサー"
+      },
+      "death": "2016-03-17",
+      "reported_death": "H28-3-17",
+      "source": "https://uma-furusato.com/search_horse/0000201489.html"
+    },
+    "tokaiteio": {
+      "name": "トウカイテイオー",
+      "jbis_id": "0000207623",
+      "profile": {
+        "生年月日": "1988年04月20日",
+        "父": "シンボリルドルフ",
+        "母": "トウカイナチユラル"
+      },
+      "death": "2013-08-30",
+      "reported_death": "H25-8-30",
+      "source": "https://uma-furusato.com/search_horse/0000207623.html"
+    },
+    "yamaninzephyr": {
+      "name": "ヤマニンゼファー",
+      "jbis_id": "0000207667",
+      "profile": {
+        "生年月日": "1988年05月27日",
+        "父": "ニホンピロウイナー",
+        "母": "ヤマニンポリシー"
+      },
+      "death": "2017-05-16",
+      "reported_death": "H29-5-16",
+      "source": "https://uma-furusato.com/search_horse/0000207667.html"
+    },
+    "sakurabakushino": {
+      "name": "サクラバクシンオー",
+      "jbis_id": "0000225628",
+      "profile": {
+        "生年月日": "1989年04月14日",
+        "父": "サクラユタカオー",
+        "母": "サクラハゴロモ"
+      },
+      "death": "2011-04-30",
+      "reported_death": "H23-4-30",
+      "source": "https://uma-furusato.com/search_horse/0000225628.html"
+    },
+    "nishinoflower": {
+      "name": "ニシノフラワー",
+      "jbis_id": "0000224549",
+      "profile": {
+        "生年月日": "1989年04月19日",
+        "父": "Majestic Light(USA)",
+        "母": "デユプリシト(USA)"
+      },
+      "death": "2020-02-05",
+      "reported_death": "R2-2-5",
+      "source": "https://uma-furusato.com/search_horse/0000224549.html"
+    },
+    "matikanetannhauser": {
+      "name": "マチカネタンホイザ",
+      "jbis_id": "0000220776",
+      "profile": {
+        "生年月日": "1989年05月07日",
+        "父": "ノーザンテースト(CAN)",
+        "母": "クリプシー"
+      },
+      "death": "2013-12-07",
+      "reported_death": "H25-12-7",
+      "source": "https://uma-furusato.com/search_horse/0000220776.html"
+    },
+    "winningticket": {
+      "name": "ウイニングチケット",
+      "jbis_id": "0000230809",
+      "profile": {
+        "生年月日": "1990年03月21日",
+        "父": "トニービン(IRE)",
+        "母": "パワフルレデイ"
+      },
+      "death": "2023-02-18",
+      "reported_death": "R05.02.18",
+      "source": "https://uma-furusato.com/search_horse/0000230809.html"
+    },
+    "sakurachitoseo": {
+      "name": "サクラチトセオー",
+      "jbis_id": "0000237393",
+      "profile": {
+        "生年月日": "1990年05月11日",
+        "父": "トニービン(IRE)",
+        "母": "サクラクレアー"
+      },
+      "death": "2014-01-30",
+      "reported_death": "H26-1-30",
+      "source": "https://uma-furusato.com/search_horse/0000237393.html"
+    },
+    "northflight": {
+      "name": "ノースフライト",
+      "jbis_id": "0000229403",
+      "profile": {
+        "生年月日": "1990年04月12日",
+        "父": "トニービン(IRE)",
+        "母": "シヤダイフライト"
+      },
+      "death": "2018-01-22",
+      "reported_death": "H30-1-22",
+      "source": "https://uma-furusato.com/search_horse/0000229403.html"
+    },
+    "biwahayahide": {
+      "name": "ビワハヤヒデ",
+      "jbis_id": "0000231850",
+      "profile": {
+        "生年月日": "1990年03月10日",
+        "父": "シャルード(USA)",
+        "母": "パシフィカス(USA)"
+      },
+      "death": "2020-07-21",
+      "reported_death": "R02.07.21",
+      "source": "https://uma-furusato.com/search_horse/0000231850.html"
+    },
+    "yukinobijin": {
+      "name": "ユキノビジン",
+      "jbis_id": "0000232060",
+      "profile": {
+        "生年月日": "1990年03月10日",
+        "父": "サクラユタカオー",
+        "母": "フアテイマ"
+      },
+      "death": "2016-07-22",
+      "reported_death": "H28-7-22",
+      "source": "https://uma-furusato.com/search_horse/0000232060.html"
+    },
+    "sakuralaurel": {
+      "name": "サクラローレル",
+      "jbis_id": "0000243723",
+      "profile": {
+        "生年月日": "1991年05月08日",
+        "父": "Rainbow Quest(USA)",
+        "母": "ローラローラ(FR)"
+      },
+      "death": "2020-01-24",
+      "reported_death": "R2-1-24",
+      "source": "https://uma-furusato.com/search_horse/0000243723.html"
+    },
+    "naritabrian": {
+      "name": "ナリタブライアン",
+      "jbis_id": "0000249114",
+      "profile": {
+        "生年月日": "1991年05月03日",
+        "父": "ブライアンズタイム(USA)",
+        "母": "パシフィカス(USA)"
+      },
+      "death": "1998-09-27",
+      "reported_death": "H10-9-27",
+      "source": "https://uma-furusato.com/search_horse/0000249114.html"
+    },
+    "hishiamazon": {
+      "name": "ヒシアマゾン(USA)",
+      "jbis_id": "0000250077",
+      "profile": {
+        "生年月日": "1991年03月26日",
+        "父": "Theatrical(IRE)",
+        "母": "Katies(IRE)"
+      },
+      "death": "2019-04-16",
+      "reported_death": "H31-4-16",
+      "source": "https://uma-furusato.com/search_horse/0000250077.html"
+    },
+    "genuine": {
+      "name": "ジェニュイン",
+      "jbis_id": "0000262275",
+      "profile": {
+        "生年月日": "1992年04月28日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "クルーピアレディー(USA)"
+      },
+      "death": "2015-01-19",
+      "reported_death": "H27-1-19",
+      "source": "https://uma-furusato.com/search_horse/0000262275.html"
+    },
+    "fujikiseki": {
+      "name": "フジキセキ",
+      "jbis_id": "0000262443",
+      "profile": {
+        "生年月日": "1992年04月15日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ミルレーサー(USA)"
+      },
+      "death": "2015-12-28",
+      "reported_death": "H27-12-28",
+      "source": "https://uma-furusato.com/search_horse/0000262443.html"
+    },
+    "mayanotopgun": {
+      "name": "マヤノトップガン",
+      "jbis_id": "0000255813",
+      "profile": {
+        "生年月日": "1992年03月24日",
+        "父": "ブライアンズタイム(USA)",
+        "母": "アルプミープリーズ(USA)"
+      },
+      "death": "2019-11-03",
+      "reported_death": "R1-11-3",
+      "source": "https://uma-furusato.com/search_horse/0000255813.html"
+    },
+    "marveloussunday": {
+      "name": "マーベラスサンデー",
+      "jbis_id": "0000256512",
+      "profile": {
+        "生年月日": "1992年05月31日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "モミジダンサー"
+      },
+      "death": "2016-06-30",
+      "reported_death": "H28-6-30",
+      "source": "https://uma-furusato.com/search_horse/0000256512.html"
+    },
+    "airgroove": {
+      "name": "エアグルーヴ",
+      "jbis_id": "0000274849",
+      "profile": {
+        "生年月日": "1993年04月06日",
+        "父": "トニービン(IRE)",
+        "母": "ダイナカール"
+      },
+      "death": "2013-04-23",
+      "reported_death": "H25-4-23",
+      "source": "https://uma-furusato.com/search_horse/0000274849.html"
+    },
+    "bubblegumfellow": {
+      "name": "バブルガムフェロー",
+      "jbis_id": "0000274914",
+      "profile": {
+        "生年月日": "1993年04月11日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "バブルカンパニー(FR)"
+      },
+      "death": "2010-04-26",
+      "reported_death": "H22-4-26",
+      "source": "https://uma-furusato.com/search_horse/0000274914.html"
+    },
+    "seekingthepearl": {
+      "name": "シーキングザパール(USA)",
+      "jbis_id": "0000287603",
+      "profile": {
+        "生年月日": "1994年04月16日",
+        "父": "Seeking the Gold(USA)",
+        "母": "ページプルーフ(USA)"
+      },
+      "death": "2005-06-10",
+      "reported_death": "H17-6-10",
+      "source": "https://uma-furusato.com/search_horse/0000287603.html"
+    },
+    "staygold": {
+      "name": "ステイゴールド",
+      "jbis_id": "0000286968",
+      "profile": {
+        "生年月日": "1994年03月24日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ゴールデンサッシュ"
+      },
+      "death": "2015-02-05",
+      "reported_death": "H27.02.05",
+      "source": "https://uma-furusato.com/search_horse/0000286968.html"
+    },
+    "taikishuttle": {
+      "name": "タイキシャトル(USA)",
+      "jbis_id": "0000287925",
+      "profile": {
+        "生年月日": "1994年03月23日",
+        "父": "Devil's Bag(USA)",
+        "母": "ウェルシュマフィン(GB)"
+      },
+      "death": "2022-08-17",
+      "reported_death": "R04.08.17",
+      "source": "https://uma-furusato.com/search_horse/0000287925.html"
+    },
+    "mejirodober": {
+      "name": "メジロドーベル",
+      "jbis_id": "0000286632",
+      "profile": {
+        "生年月日": "1994年05月06日",
+        "父": "メジロライアン",
+        "母": "メジロビューティー"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000286632.html"
+    },
+    "mejirobright": {
+      "name": "メジロブライト",
+      "jbis_id": "0000286650",
+      "profile": {
+        "生年月日": "1994年04月19日",
+        "父": "メジロライアン",
+        "母": "レールデュタン"
+      },
+      "death": "2004-05-16",
+      "reported_death": "H16-5-16",
+      "source": "https://uma-furusato.com/search_horse/0000286650.html"
+    },
+    "elcondorpasa": {
+      "name": "エルコンドルパサー(USA)",
+      "jbis_id": "0000299155",
+      "profile": {
+        "生年月日": "1995年03月17日",
+        "父": "Kingmambo(USA)",
+        "母": "サドラーズギャル(IRE)"
+      },
+      "death": "2002-07-16",
+      "reported_death": "H14-7-16",
+      "source": "https://uma-furusato.com/search_horse/0000299155.html"
+    },
+    "kinghalo": {
+      "name": "キングヘイロー",
+      "jbis_id": "0000294840",
+      "profile": {
+        "生年月日": "1995年04月28日",
+        "父": "ダンシングブレーヴ(USA)",
+        "母": "グッバイヘイロー(USA)"
+      },
+      "death": "2019-03-19",
+      "reported_death": "H31-3-19",
+      "source": "https://uma-furusato.com/search_horse/0000294840.html"
+    },
+    "grasswonder": {
+      "name": "グラスワンダー(USA)",
+      "jbis_id": "0000299089",
+      "profile": {
+        "生年月日": "1995年02月18日",
+        "父": "Silver Hawk(USA)",
+        "母": "Ameriflora(USA)"
+      },
+      "death": "2025-08-08",
+      "reported_death": "R07.08.08",
+      "source": "https://uma-furusato.com/search_horse/0000299089.html"
+    },
+    "specialweek": {
+      "name": "スペシャルウィーク",
+      "jbis_id": "0000293624",
+      "profile": {
+        "生年月日": "1995年05月02日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "キャンペンガール"
+      },
+      "death": "2018-04-27",
+      "reported_death": "H30-4-27",
+      "source": "https://uma-furusato.com/search_horse/0000293624.html"
+    },
+    "phalaenopsis": {
+      "name": "ファレノプシス",
+      "jbis_id": "0000295505",
+      "profile": {
+        "生年月日": "1995年04月04日",
+        "父": "ブライアンズタイム(USA)",
+        "母": "キャットクイル(CAN)"
+      },
+      "death": "2016-07-01",
+      "reported_death": "H28-7-1",
+      "source": "https://uma-furusato.com/search_horse/0000295505.html"
+    },
+    "admirevega": {
+      "name": "アドマイヤベガ",
+      "jbis_id": "0000309184",
+      "profile": {
+        "生年月日": "1996年03月12日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ベガ"
+      },
+      "death": "2004-10-29",
+      "reported_death": "H16-10-29",
+      "source": "https://uma-furusato.com/search_horse/0000309184.html"
+    },
+    "tmoperao": {
+      "name": "テイエムオペラオー",
+      "jbis_id": "0000302080",
+      "profile": {
+        "生年月日": "1996年03月13日",
+        "父": "オペラハウス(GB)",
+        "母": "ワンスウエド(USA)"
+      },
+      "death": "2018-05-17",
+      "reported_death": "H30-5-17",
+      "source": "https://uma-furusato.com/search_horse/0000302080.html"
+    },
+    "naritatoproad": {
+      "name": "ナリタトップロード",
+      "jbis_id": "0000304230",
+      "profile": {
+        "生年月日": "1996年04月04日",
+        "父": "サッカーボーイ",
+        "母": "フローラルマジック(USA)"
+      },
+      "death": "2005-11-07",
+      "reported_death": "H17-11-7",
+      "source": "https://uma-furusato.com/search_horse/0000304230.html"
+    },
+    "meishodoto": {
+      "name": "メイショウドトウ(IRE)",
+      "jbis_id": "0000310442",
+      "profile": {
+        "生年月日": "1996年03月25日",
+        "父": "Bigstone(IRE)",
+        "母": "プリンセスリーマ(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000310442.html"
+    },
+    "agnesdigital": {
+      "name": "アグネスデジタル(USA)",
+      "jbis_id": "0000321138",
+      "profile": {
+        "生年月日": "1997年05月15日",
+        "父": "Crafty Prospector(USA)",
+        "母": "Chancey Squaw(USA)"
+      },
+      "death": "2021-12-08",
+      "reported_death": "R03.12.08",
+      "source": "https://uma-furusato.com/search_horse/0000321138.html"
+    },
+    "tapdancecity": {
+      "name": "タップダンスシチー(USA)",
+      "jbis_id": "0000321156",
+      "profile": {
+        "生年月日": "1997年03月16日",
+        "父": "Pleasant Tap(USA)",
+        "母": "All Dance(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000321156.html"
+    },
+    "agnestachyon": {
+      "name": "アグネスタキオン",
+      "jbis_id": "0000324933",
+      "profile": {
+        "生年月日": "1998年04月13日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "アグネスフローラ"
+      },
+      "death": "2009-06-22",
+      "reported_death": "H21-6-22",
+      "source": "https://uma-furusato.com/search_horse/0000324933.html"
+    },
+    "junglepocket": {
+      "name": "ジャングルポケット",
+      "jbis_id": "0000325200",
+      "profile": {
+        "生年月日": "1998年05月07日",
+        "父": "トニービン(IRE)",
+        "母": "ダンスチャーマー(USA)"
+      },
+      "death": "2021-03-02",
+      "reported_death": "R03.03.02",
+      "source": "https://uma-furusato.com/search_horse/0000325200.html"
+    },
+    "believe": {
+      "name": "ビリーヴ",
+      "jbis_id": "0000324472",
+      "profile": {
+        "生年月日": "1998年04月26日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "グレートクリスティーヌ(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000324472.html"
+    },
+    "manhattancafe": {
+      "name": "マンハッタンカフェ",
+      "jbis_id": "0000324971",
+      "profile": {
+        "生年月日": "1998年03月05日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "サトルチェンジ(IRE)"
+      },
+      "death": "2015-08-13",
+      "reported_death": "H27-8-13",
+      "source": "https://uma-furusato.com/search_horse/0000324971.html"
+    },
+    "symbolikriss": {
+      "name": "シンボリクリスエス(USA)",
+      "jbis_id": "0000700008",
+      "profile": {
+        "生年月日": "1999年01月21日",
+        "父": "Kris S.(USA)",
+        "母": "Tee Kay(USA)"
+      },
+      "death": "2020-12-08",
+      "reported_death": "R02.12.08",
+      "source": "https://uma-furusato.com/search_horse/0000700008.html"
+    },
+    "taninogimlet": {
+      "name": "タニノギムレット",
+      "jbis_id": "0000611525",
+      "profile": {
+        "生年月日": "1999年05月04日",
+        "父": "ブライアンズタイム(USA)",
+        "母": "タニノクリスタル"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000611525.html"
+    },
+    "durandal": {
+      "name": "デュランダル",
+      "jbis_id": "0000619835",
+      "profile": {
+        "生年月日": "1999年05月25日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "サワヤカプリンセス"
+      },
+      "death": "2013-07-07",
+      "reported_death": "H25-7-7",
+      "source": "https://uma-furusato.com/search_horse/0000619835.html"
+    },
+    "noreason": {
+      "name": "ノーリーズン",
+      "jbis_id": "0000616476",
+      "profile": {
+        "生年月日": "1999年06月04日",
+        "父": "ブライアンズタイム(USA)",
+        "母": "アンブロジン(USA)"
+      },
+      "death": "2024-05-07",
+      "reported_death": "R06.05.07",
+      "source": "https://uma-furusato.com/search_horse/0000616476.html"
+    },
+    "admiregroove": {
+      "name": "アドマイヤグルーヴ",
+      "jbis_id": "0000713851",
+      "profile": {
+        "生年月日": "2000年04月30日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "エアグルーヴ"
+      },
+      "death": "2012-10-15",
+      "reported_death": "H24-10-15",
+      "source": "https://uma-furusato.com/search_horse/0000713851.html"
+    },
+    "stillinlove": {
+      "name": "スティルインラブ",
+      "jbis_id": "0000707242",
+      "profile": {
+        "生年月日": "2000年05月02日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ブラダマンテ(USA)"
+      },
+      "death": "2007-08-02",
+      "reported_death": "H19-8-2",
+      "source": "https://uma-furusato.com/search_horse/0000707242.html"
+    },
+    "zennorobroy": {
+      "name": "ゼンノロブロイ",
+      "jbis_id": "0000701668",
+      "profile": {
+        "生年月日": "2000年03月27日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ローミンレイチェル(USA)"
+      },
+      "death": "2022-09-02",
+      "reported_death": "R04.09.02",
+      "source": "https://uma-furusato.com/search_horse/0000701668.html"
+    },
+    "neouniverse": {
+      "name": "ネオユニヴァース",
+      "jbis_id": "0000701577",
+      "profile": {
+        "生年月日": "2000年05月21日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ポインテッドパス(GB)"
+      },
+      "death": "2021-03-08",
+      "reported_death": "R03.03.08",
+      "source": "https://uma-furusato.com/search_horse/0000701577.html"
+    },
+    "sweeptosho": {
+      "name": "スイープトウショウ",
+      "jbis_id": "0000726199",
+      "profile": {
+        "生年月日": "2001年05月09日",
+        "父": "エンドスウィープ(USA)",
+        "母": "タバサトウショウ"
+      },
+      "death": "2020-12-05",
+      "reported_death": "R02.12.05",
+      "source": "https://uma-furusato.com/search_horse/0000726199.html"
+    },
+    "airmessiah": {
+      "name": "エアメサイア",
+      "jbis_id": "0000750289",
+      "profile": {
+        "生年月日": "2002年02月04日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "エアデジャヴー"
+      },
+      "death": "2014-09-12",
+      "reported_death": "H26-9-12",
+      "source": "https://uma-furusato.com/search_horse/0000750289.html"
+    },
+    "daringheart": {
+      "name": "デアリングハート",
+      "jbis_id": "0000750310",
+      "profile": {
+        "生年月日": "2002年03月09日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "デアリングダンジグ(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000750310.html"
+    },
+    "cesario": {
+      "name": "シーザリオ",
+      "jbis_id": "0000743110",
+      "profile": {
+        "生年月日": "2002年03月31日",
+        "父": "スペシャルウィーク",
+        "母": "キロフプリミエール(GB)"
+      },
+      "death": "2021-02-27",
+      "reported_death": "R03.02.27",
+      "source": "https://uma-furusato.com/search_horse/0000743110.html"
+    },
+    "kawakamiprincess": {
+      "name": "カワカミプリンセス",
+      "jbis_id": "0000759762",
+      "profile": {
+        "生年月日": "2003年06月05日",
+        "父": "キングヘイロー",
+        "母": "タカノセクレタリー(USA)"
+      },
+      "death": "2023-09-11",
+      "reported_death": "R05.09.11",
+      "source": "https://uma-furusato.com/search_horse/0000759762.html"
+    },
+    "fusaichipandora": {
+      "name": "フサイチパンドラ",
+      "jbis_id": "0000762056",
+      "profile": {
+        "生年月日": "2003年02月27日",
+        "父": "サンデーサイレンス(USA)",
+        "母": "ロッタレース(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000762056.html"
+    },
+    "vodka": {
+      "name": "ウオッカ",
+      "jbis_id": "0000801136",
+      "profile": {
+        "生年月日": "2004年04月04日",
+        "父": "タニノギムレット",
+        "母": "タニノシスター"
+      },
+      "death": "2019-04-01",
+      "reported_death": "H31-4-1",
+      "source": "https://uma-furusato.com/search_horse/0000801136.html"
+    },
+    "daiwascarlet": {
+      "name": "ダイワスカーレット",
+      "jbis_id": "0000798369",
+      "profile": {
+        "生年月日": "2004年05月13日",
+        "父": "アグネスタキオン",
+        "母": "スカーレットブーケ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000798369.html"
+    },
+    "dreamjourney": {
+      "name": "ドリームジャーニー",
+      "jbis_id": "0000804714",
+      "profile": {
+        "生年月日": "2004年02月24日",
+        "父": "ステイゴールド",
+        "母": "オリエンタルアート"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000804714.html"
+    },
+    "furioso": {
+      "name": "フリオーソ",
+      "jbis_id": "0000807282",
+      "profile": {
+        "生年月日": "2004年05月01日",
+        "父": "ブライアンズタイム(USA)",
+        "母": "ファーザ(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000807282.html"
+    },
+    "casinodrive": {
+      "name": "カジノドライヴ(USA)",
+      "jbis_id": "0001040066",
+      "profile": {
+        "生年月日": "2005年03月07日",
+        "父": "Mineshaft(USA)",
+        "母": "Better Than Honour(USA)"
+      },
+      "death": "2019-08-05",
+      "reported_death": "R1-8-5",
+      "source": "https://uma-furusato.com/search_horse/0001040066.html"
+    },
+    "espoircity": {
+      "name": "エスポワールシチー",
+      "jbis_id": "0000888832",
+      "profile": {
+        "生年月日": "2005年04月22日",
+        "父": "ゴールドアリュール",
+        "母": "エミネントシチー"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000888832.html"
+    },
+    "smartfalcon": {
+      "name": "スマートファルコン",
+      "jbis_id": "0000881793",
+      "profile": {
+        "生年月日": "2005年04月04日",
+        "父": "ゴールドアリュール",
+        "母": "ケイシュウハーブ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000881793.html"
+    },
+    "transcend": {
+      "name": "トランセンド",
+      "jbis_id": "0000989072",
+      "profile": {
+        "生年月日": "2006年03月09日",
+        "父": "ワイルドラッシュ(USA)",
+        "母": "シネマスコープ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000989072.html"
+    },
+    "nakayamafesta": {
+      "name": "ナカヤマフェスタ",
+      "jbis_id": "0000992448",
+      "profile": {
+        "生年月日": "2006年04月05日",
+        "父": "ステイゴールド",
+        "母": "ディアウィンク"
+      },
+      "death": "2026-08-23",
+      "reported_death": "R08.08.23",
+      "source": "https://uma-furusato.com/search_horse/0000992448.html"
+    },
+    "tosenjordan": {
+      "name": "トーセンジョーダン",
+      "jbis_id": "0000991898",
+      "profile": {
+        "生年月日": "2006年02月04日",
+        "父": "ジャングルポケット",
+        "母": "エヴリウィスパー"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000991898.html"
+    },
+    "buenavista": {
+      "name": "ブエナビスタ",
+      "jbis_id": "0000989286",
+      "profile": {
+        "生年月日": "2006年03月14日",
+        "父": "スペシャルウィーク",
+        "母": "ビワハイジ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0000989286.html"
+    },
+    "reddesire": {
+      "name": "レッドディザイア",
+      "jbis_id": "0000994916",
+      "profile": {
+        "生年月日": "2006年04月19日",
+        "父": "マンハッタンカフェ",
+        "母": "グレイトサンライズ(GB)"
+      },
+      "death": "2016-05-20",
+      "reported_death": "H28-5-20",
+      "source": "https://uma-furusato.com/search_horse/0000994916.html"
+    },
+    "eishinflash": {
+      "name": "エイシンフラッシュ",
+      "jbis_id": "0001052586",
+      "profile": {
+        "生年月日": "2007年03月27日",
+        "父": "キングズベスト(USA)",
+        "母": "ムーンレディ(GER)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001052586.html"
+    },
+    "currenchan": {
+      "name": "カレンチャン",
+      "jbis_id": "0001044299",
+      "profile": {
+        "生年月日": "2007年03月31日",
+        "父": "クロフネ(USA)",
+        "母": "スプリングチケット"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001044299.html"
+    },
+    "rulership": {
+      "name": "ルーラーシップ",
+      "jbis_id": "0001042049",
+      "profile": {
+        "生年月日": "2007年05月15日",
+        "父": "キングカメハメハ",
+        "母": "エアグルーヴ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001042049.html"
+    },
+    "rosekingdom": {
+      "name": "ローズキングダム",
+      "jbis_id": "0001045066",
+      "profile": {
+        "生年月日": "2007年05月10日",
+        "父": "キングカメハメハ",
+        "母": "ローズバド"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001045066.html"
+    },
+    "victoirepisa": {
+      "name": "ヴィクトワールピサ",
+      "jbis_id": "0001046333",
+      "profile": {
+        "生年月日": "2007年03月31日",
+        "父": "ネオユニヴァース",
+        "母": "ホワイトウォーターアフェア(GB)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001046333.html"
+    },
+    "winvariation": {
+      "name": "ウインバリアシオン",
+      "jbis_id": "0001088803",
+      "profile": {
+        "生年月日": "2008年04月10日",
+        "父": "ハーツクライ",
+        "母": "スーパーバレリーナ(CAN)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001088803.html"
+    },
+    "orfevre": {
+      "name": "オルフェーヴル",
+      "jbis_id": "0001090360",
+      "profile": {
+        "生年月日": "2008年05月14日",
+        "父": "ステイゴールド",
+        "母": "オリエンタルアート"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001090360.html"
+    },
+    "goldship": {
+      "name": "ゴールドシップ",
+      "jbis_id": "0001104811",
+      "profile": {
+        "生年月日": "2009年03月06日",
+        "父": "ステイゴールド",
+        "母": "ポイントフラッグ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001104811.html"
+    },
+    "gentildonna": {
+      "name": "ジェンティルドンナ",
+      "jbis_id": "0001110862",
+      "profile": {
+        "生年月日": "2009年02月20日",
+        "父": "ディープインパクト",
+        "母": "ドナブリーニ(GB)"
+      },
+      "death": "2025-11-25",
+      "reported_death": "R07.11.25",
+      "source": "https://uma-furusato.com/search_horse/0001110862.html"
+    },
+    "fenomeno": {
+      "name": "フェノーメノ",
+      "jbis_id": "0001110458",
+      "profile": {
+        "生年月日": "2009年04月20日",
+        "父": "ステイゴールド",
+        "母": "ディラローシェ(IRE)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001110458.html"
+    },
+    "hokkotarumae": {
+      "name": "ホッコータルマエ",
+      "jbis_id": "0001107477",
+      "profile": {
+        "生年月日": "2009年05月26日",
+        "父": "キングカメハメハ",
+        "母": "マダムチェロキー"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001107477.html"
+    },
+    "verxina": {
+      "name": "ヴィルシーナ",
+      "jbis_id": "0001107937",
+      "profile": {
+        "生年月日": "2009年03月05日",
+        "父": "ディープインパクト",
+        "母": "ハルーワスウィート"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001107937.html"
+    },
+    "epiphaneia": {
+      "name": "エピファネイア",
+      "jbis_id": "0001124297",
+      "profile": {
+        "生年月日": "2010年02月11日",
+        "父": "シンボリクリスエス(USA)",
+        "母": "シーザリオ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001124297.html"
+    },
+    "copanorickey": {
+      "name": "コパノリッキー",
+      "jbis_id": "0001123166",
+      "profile": {
+        "生年月日": "2010年03月24日",
+        "父": "ゴールドアリュール",
+        "母": "コパノニキータ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001123166.html"
+    },
+    "logotype": {
+      "name": "ロゴタイプ",
+      "jbis_id": "0001124405",
+      "profile": {
+        "生年月日": "2010年03月10日",
+        "父": "ローエングリン",
+        "母": "ステレオタイプ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001124405.html"
+    },
+    "kitasanblack": {
+      "name": "キタサンブラック",
+      "jbis_id": "0001155349",
+      "profile": {
+        "生年月日": "2012年03月10日",
+        "父": "ブラックタイド",
+        "母": "シュガーハート"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001155349.html"
+    },
+    "satonocrown": {
+      "name": "サトノクラウン",
+      "jbis_id": "0001162905",
+      "profile": {
+        "生年月日": "2012年03月10日",
+        "父": "Marju(IRE)",
+        "母": "ジョコンダⅡ(IRE)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001162905.html"
+    },
+    "chevalgrand": {
+      "name": "シュヴァルグラン",
+      "jbis_id": "0001152403",
+      "profile": {
+        "生年月日": "2012年03月14日",
+        "父": "ハーツクライ",
+        "母": "ハルーワスウィート"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001152403.html"
+    },
+    "duramente": {
+      "name": "ドゥラメンテ",
+      "jbis_id": "0001151936",
+      "profile": {
+        "生年月日": "2012年03月22日",
+        "父": "キングカメハメハ",
+        "母": "アドマイヤグルーヴ"
+      },
+      "death": "2021-08-31",
+      "reported_death": "R03.08.31",
+      "source": "https://uma-furusato.com/search_horse/0001151936.html"
+    },
+    "satonodiamond": {
+      "name": "サトノダイヤモンド",
+      "jbis_id": "0001175221",
+      "profile": {
+        "生年月日": "2013年01月30日",
+        "父": "ディープインパクト",
+        "母": "マルペンサ(ARG)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001175221.html"
+    },
+    "vivlos": {
+      "name": "ヴィブロス",
+      "jbis_id": "0001169235",
+      "profile": {
+        "生年月日": "2013年04月09日",
+        "父": "ディープインパクト",
+        "母": "ハルーワスウィート"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001169235.html"
+    },
+    "almondeye": {
+      "name": "アーモンドアイ",
+      "jbis_id": "0001203363",
+      "profile": {
+        "生年月日": "2015年03月10日",
+        "父": "ロードカナロア",
+        "母": "フサイチパンドラ"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001203363.html"
+    },
+    "luckylilac": {
+      "name": "ラッキーライラック",
+      "jbis_id": "0001208248",
+      "profile": {
+        "生年月日": "2015年04月03日",
+        "父": "オルフェーヴル",
+        "母": "ライラックスアンドレース(USA)"
+      },
+      "death": "",
+      "reported_death": "",
+      "source": "https://uma-furusato.com/search_horse/0001208248.html"
+    },
+    "pay_the_butler": {
+      "name": "ペイザバトラー(USA)",
+      "jbis_id": "0000171988",
+      "profile": {
+        "生年月日": "1984年02月20日",
+        "父": "Val de l'Orne(FR)",
+        "母": "Princess Morvi(USA)"
+      },
+      "death": "1991-07-01",
+      "reported_death": "H3-7-1",
+      "source": "https://uma-furusato.com/search_horse/0000171988.html"
+    },
+    "サッカーボーイ": {
+      "name": "サッカーボーイ",
+      "jbis_id": "0000179021",
+      "profile": {
+        "生年月日": "1985年04月28日",
+        "父": "デイクタス(FR)",
+        "母": "ダイナサツシユ"
+      },
+      "death": "2011-10-07",
+      "reported_death": "H23-10-7",
+      "source": "https://uma-furusato.com/search_horse/0000179021.html"
+    },
+    "tony_bin": {
+      "name": "トニービン(IRE)",
+      "jbis_id": "0000161740",
+      "profile": {
+        "生年月日": "1983年04月07日",
+        "父": "カンパラ(GB)",
+        "母": "Severn Bridge(GB)"
+      },
+      "death": "2000",
+      "reported_death": "H12--",
+      "source": "https://uma-furusato.com/search_horse/0000161740.html"
+    }
+  },
+  "retired_horse_failures": {
+    "https://uma-furusato.com/search_horse/0000333544.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000171237.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000170831.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000176854.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000180808.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000178889.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000214541.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000232986.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000272659.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000278269.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000307965.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000369845.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001040154.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001140030.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001190850.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001208511.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001221953.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001216129.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001220947.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001215728.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001221351.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001236599.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001266977.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001339834.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0001267543.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000151253.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000161737.html": "curl: (22) The requested URL returned error: 404",
+    "https://uma-furusato.com/search_horse/0000161741.html": "curl: (22) The requested URL returned error: 404"
   }
 }

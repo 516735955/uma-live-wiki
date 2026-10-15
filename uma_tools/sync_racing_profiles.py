@@ -102,6 +102,36 @@ def collect_stations(data):
     print('verified breeder portraits', len(data.get('breeder_horses', {})), flush=True)
 
 
+def collect_retired_horses(data):
+    from racing_pipeline.facilities import retired_horse
+    from racing_pipeline.sources import horse_identity, profile_identity
+    horses = read_window(ROOT/'data/horses_details.js')
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    accepted = data.setdefault('retired_horses', {})
+    failures = data.setdefault('retired_horse_failures', {})
+    requests = {}
+    for key, horse in horses.items():
+        registered = horse_identity(horse.get('jbis', ''))
+        if not horse.get('cids') or not re.fullmatch(r'\d{10}', registered): continue
+        raw = corpus.get('horses', {}).get(key, {}); parents = raw.get('pedigree', [])
+        profile = dict(raw.get('profile', {}))
+        if len(parents) >= 4: profile.update({'父': parents[0]['name'], '母': parents[3]['name']})
+        if profile_identity(horse['ja'], profile): requests[key] = (f'https://uma-furusato.com/search_horse/{registered}.html', profile)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {pool.submit(lambda key, url, profile: retired_horse(fetch(url), url, horses[key], profile), key, url, profile): (key, url)
+                 for key, (url, profile) in requests.items()}
+        for index, future in enumerate(as_completed(tasks), 1):
+            key, url = tasks[future]
+            try:
+                profile = future.result()
+                if not profile['death'] and accepted.get(key, {}).get('jbis_id') == profile['jbis_id']:
+                    profile['death'] = accepted[key].get('death', '')
+                accepted[key] = profile; failures.pop(url, None)
+            except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+            if index % 20 == 0: print('retired horse profiles checked', index, '/', len(tasks), flush=True)
+    print('verified retired horse profiles', len(accepted), flush=True)
+
+
 def collect_retirement_notices(data):
     from racing_pipeline.facilities import aeru_retirement_notice
     url = 'https://aeru-urakawa.co.jp/news/'
@@ -256,8 +286,11 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if retired_horses_only:
+        collect_retired_horses(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if stations_only:
         collect_stations(data)
         collect_retirement_notices(data)
@@ -296,6 +329,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     collect_stations(data)
     collect_retirement_notices(data)
+    if not farms_only: collect_retired_horses(data)
     if not farms_only:collect_nar_people(data)
     horses=read_window(ROOT/'data/horses_details.js')
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
@@ -435,5 +469,6 @@ if __name__=='__main__':
     parser.add_argument('--overseas-honors-only',action='store_true')
     parser.add_argument('--overseas-people-only',action='store_true')
     parser.add_argument('--stations-only',action='store_true')
+    parser.add_argument('--retired-horses-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only)
