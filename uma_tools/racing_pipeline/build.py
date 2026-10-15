@@ -67,6 +67,10 @@ def build():
         if row.get('real_name_en'):names[norm(row['real_name_en'])]=chinese
     for key, value in {**overrides.get('names', {}),**overrides.get('person_names',{})}.items():
         names[norm(key)] = value
+    for raw in corpus.get('jra_entrants',{}).values():
+        accepted=names.get(norm(raw.get('name','')))
+        if raw.get('en') and accepted and not re.search(r'[\u3040-\u30ff]',accepted):
+            names.setdefault(norm(raw['en']),accepted)
     for key,raw in corpus.get('horses',{}).items():
         original=originals.get(key,{})
         old_date=re.search(r'(\d{4})[年.-]\s*(\d+)[月.-]\s*(\d+)',str(original.get('birthdate','')))
