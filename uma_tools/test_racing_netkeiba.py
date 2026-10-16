@@ -19,6 +19,19 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertIn(('new','1989-01-28','1'),covered)
         self.assertEqual(historical['careers']['new']['records'][0]['date'],'1989-01-08')
 
+    def test_dated_correction_can_target_a_linked_result_without_changing_other_sources(self):
+        from racing_pipeline.sources import corrected_career_record
+        row={'date':'1969-03-20','place':'1','source_url':'archive-result'}
+        updates={'1969-03-20':{'date':'1969-03-30','record_source':'archive-result','source':'verified-result'}}
+        corrected=corrected_career_record(row,'career',updates)
+        self.assertEqual(corrected['date'],'1969-03-30')
+        self.assertEqual(corrected['reported_date'],'1969-03-20')
+        self.assertEqual(corrected['record_source'],'archive-result')
+        self.assertEqual(row['date'],'1969-03-20')
+        other={**row,'source_url':'independent-result'}
+        self.assertIs(corrected_career_record(other,'career',updates),other)
+        self.assertNotIn('reported_date',corrected_career_record({**row,'date':'1968-03-20'},'career',updates))
+
     def test_profile_transport_failure_uses_configured_session_but_access_checks_stop(self):
         from unittest.mock import patch
         from types import SimpleNamespace

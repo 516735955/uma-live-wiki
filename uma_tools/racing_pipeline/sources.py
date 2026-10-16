@@ -12,6 +12,16 @@ from racing_pipeline.prizes import published_prizes
 BASE = 'https://www.jbis.or.jp'
 
 
+def corrected_career_record(row, career_source, updates):
+    """Apply a dated correction only to its recorded source, preserving the raw row."""
+    update = updates.get(row.get('date'), {})
+    source = row.get('source_url')
+    if not source or not update.get('source') or source not in {career_source, update.get('record_source')}:
+        return row
+    return {**row, **{key: value for key, value in update.items() if key not in ['source', 'record_source']},
+            'reported_date': row['date'], 'record_source': source, 'source_url': update['source']}
+
+
 def text(element):
     return element.get_text(' ', strip=True) if element else ''
 

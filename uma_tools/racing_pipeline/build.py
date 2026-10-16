@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name
+from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals
@@ -1177,10 +1177,8 @@ def build():
         for row in [*source_rows,*([] if primary_calendar else archive_rows),*legacy]:
             linked=race_aliases.get(row.get('race_id'),row.get('race_id'))
             if linked and linked in present_races:continue
-            update=overrides.get('horses',{}).get(key,{}).get('career_updates',{}).get(row.get('date'),{})
-            if update and row.get('source_url')==historical.get('careers',{}).get(key,{}).get('source_url'):
-                row={**row,**{field:value for field,value in update.items() if field!='source'},
-                     'reported_date':row['date'],'record_source':row['source_url'],'source_url':update['source']}
+            row=corrected_career_record(row,historical.get('careers',{}).get(key,{}).get('source_url'),
+                                        overrides.get('horses',{}).get(key,{}).get('career_updates',{}))
             local=overseas_local_reference(row,[entry for entry in archive_rows if entry.get('race_id') in catalog['races']])
             if local:
                 row={**row,'reported_date':row['date'],'date':local['date'],'record_source':row.get('source_url',''),'date_source':local['source_url']}

@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
 from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile,annual_finishing_orders,annual_order_result,annual_horse_profile,english_race_key,irish_horse_links,irish_result_reference,irish_full_result,irish_search_profiles
-from racing_pipeline.sources import horse_identity
+from racing_pipeline.sources import horse_identity, corrected_career_record
 from racing_pipeline.honors import race_name
 
 DESTINATION=ROOT/'data/racing/historical_sources.json'
@@ -407,12 +407,17 @@ def collect(tables_only=False):
                 for row in race['entrants']:
                     proto=verified.get(row['horse']['url'])
                     if not proto:continue
-                    calendar=data['careers'][proto]['records']
-                    matched=next((entry for entry in calendar if entry['source_url']==url and str(entry['place'])==str(row['place'])
+                    calendar=[corrected_career_record(entry,data['careers'][proto]['source_url'],
+                              overrides.get('horses',{}).get(proto,{}).get('career_updates',{}))
+                              for entry in data['careers'][proto]['records']]
+                    matched=next((entry for entry in calendar if entry.get('record_source',entry['source_url'])==url and str(entry['place'])==str(row['place'])
                         and abs((calendar_date.fromisoformat(entry['date'])-calendar_date.fromisoformat(race['date'])).days)<=1),None)
                     if matched:
                         if matched['date']!=race['date']:
-                            matched.update(reported_date=matched['date'],date=race['date'],date_source=url)
+                            matched.update(reported_date=matched['date'],record_source=matched['source_url'],date=race['date'],date_source=url)
+                        if matched['source_url']!=url:
+                            reference={'label':matched.get('source_label') or '赛历订正资料','url':matched['source_url']}
+                            if reference not in race.setdefault('additional_sources',[]):race['additional_sources'].append(reference)
                         row['prototype_id']=proto
                         row['horse']['url']=originals[proto].get('jbis','')
                         registered=re.search(r'/horse/(\d{10})/',originals[proto].get('netkeiba',''))

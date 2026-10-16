@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
 from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, normalized
-from racing_pipeline.sources import horse_identity
+from racing_pipeline.sources import horse_identity, corrected_career_record
 from racing_pipeline.transport import fetch
 from horses_pipeline.common import CACHE_DIR
 from sync_knowledge import update_lock
@@ -52,10 +52,8 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
                      corpus.get('netkeiba_records',{}).get(key,[]), corpus.get('records',{}).get(key,[]),
                      regional.get('records',{}).get(key,[]), corpus.get('jra_horses',{}).get(key,{}).get('records',[])]:
             for row in rows:
-                update = overrides.get('horses',{}).get(key,{}).get('career_updates',{}).get(row.get('date'),{})
-                if update and row.get('source_url') == historical.get('careers',{}).get(key,{}).get('source_url'):
-                    row = {**row, **{field:value for field,value in update.items() if field != 'source'},
-                           'reported_date':row['date'], 'record_source':row['source_url'], 'source_url':update['source']}
+                row = corrected_career_record(row, historical.get('careers',{}).get(key,{}).get('source_url'),
+                                              overrides.get('horses',{}).get(key,{}).get('career_updates',{}))
                 local=overseas_local_reference(row,references)
                 if local:row={**row,'reported_date':row['date'],'date':local['date']}
                 day = row.get('date','').replace('.','-')
