@@ -146,16 +146,24 @@ def read_terms(payload, source):
     else:
         pages = pdf_text(payload)
     content=unicodedata.normalize('NFKC',pages)
-    headings=list(re.finditer(r'(?m)^\s*[〇○●]\s*([^\n]+)',content))
+    headings=list(re.finditer(r'(?m)^\s*[〇○◯●]\s*([^\n]+)',content))
+    if not headings:
+        raise ValueError('Official race-name explanations are missing')
     year=re.search(r'/([0-9]{4})(?:/|\d+\.html)',source)
     entries=[]
     for index,heading in enumerate(headings):
         label=re.sub(r'\s+','',heading[1])
+        body=content[heading.end():headings[index+1].start() if index+1<len(headings) else len(content)]
+        commemorative = ''
+        subtitle = re.match(r'\s*([^\n]+?\(((?:J[・.]?)?G[ⅠⅡⅢIV123]+|L)\))[^\n]*\n', body)
+        if label.endswith('記念') and subtitle:
+            commemorative, label = label, re.sub(r'\s+', '', subtitle[1])
+            body = body[subtitle.end():]
         level=re.search(r'\(((?:J[・.]?)?G[ⅠⅡⅢIV123]+|L)\)',label)
         name=label[:level.start()].strip() if level else label
         name=re.sub(r'\([ぁ-ゖー]+\)', '', name)
-        body=content[heading.end():headings[index+1].start() if index+1<len(headings) else len(content)]
         body=re.sub(r'<第\s*\d+\s*日>','',body).strip()
         entries.append({'name':name,'grade':level[1] if level else '',
-                        'description':body,'year':int(year[1]) if year else None,'source':source})
+                        'description':body,'year':int(year[1]) if year else None,'source':source,
+                        **({'commemorative_name': commemorative} if commemorative else {})})
     return entries

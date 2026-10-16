@@ -30,6 +30,19 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_jra_booklets_accept_large_circle_bullets_and_a_graded_race_subtitle(self):
+        source = 'https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf'
+        content = '◯ 白嶺ステークス\n 白くなった山頂。\n〇優勝記念\n 根岸ステークス（ＧⅢ）\n 1987年創設。\n○春菜賞\n 春の野草。'
+        with patch('racing_pipeline.race_terms.pdf_text', return_value=content):
+            entries = read_terms(b'%PDF', source)
+        self.assertEqual([row['name'] for row in entries], ['白嶺ステークス', '根岸ステークス', '春菜賞'])
+        self.assertEqual(entries[1]['grade'], 'GIII')
+        self.assertEqual(entries[1]['commemorative_name'], '優勝記念')
+        self.assertEqual(entries[1]['description'], '1987年創設。')
+        self.assertNotIn('commemorative_name', entries[0])
+        with patch('racing_pipeline.race_terms.pdf_text', return_value='No race headings'):
+            with self.assertRaises(ValueError): read_terms(b'%PDF', source)
+
     def test_archive_update_accepts_dated_corrections_and_keeps_existing_source_aliases(self):
         from copy import deepcopy
         from sync_racing_public_archive import collect
