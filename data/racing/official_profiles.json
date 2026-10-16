@@ -67079,5 +67079,221 @@
       ]
     }
   },
-  "course_photo_failures": {}
+  "course_photo_failures": {},
+  "wikipedia_people": {
+    "person-的場文男": {
+      "name": "的場文男",
+      "birthday": "1956-09-07",
+      "death": "",
+      "birthplace": "福岡県大川市",
+      "identities": {
+        "jockey": {
+          "初免許年": "1973年",
+          "引退年月日": "2025年3月31日"
+        }
+      },
+      "image_file": "Fumio Matoba 2019 Tokyo Racecourse.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E7%9A%84%E5%A0%B4%E6%96%87%E7%94%B7",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Fumio_Matoba_2019_Tokyo_Racecourse.jpg/960px-Fumio_Matoba_2019_Tokyo_Racecourse.jpg"
+    },
+    "person-石崎隆之": {
+      "name": "石崎隆之",
+      "birthday": "1956-01-29",
+      "death": "",
+      "birthplace": "北海道中川郡美深町",
+      "identities": {
+        "jockey": {
+          "初免許年": "1973年",
+          "引退年月日": "2019年"
+        }
+      },
+      "image_file": "Takayuki-Ishizaki20110106.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E7%9F%B3%E5%B4%8E%E9%9A%86%E4%B9%8B",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Takayuki-Ishizaki20110106.jpg/960px-Takayuki-Ishizaki20110106.jpg"
+    },
+    "person-今野忠成": {
+      "name": "今野忠成",
+      "birthday": "1977-03-04",
+      "death": "",
+      "birthplace": "神奈川県伊勢原市",
+      "identities": {
+        "jockey": {
+          "初免許年": "1994年",
+          "引退年月日": "2025年11月30日"
+        },
+        "trainer": {
+          "初免許年": "2025年12月1日"
+        }
+      },
+      "image_file": "Tadanari Konno 2018.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E4%BB%8A%E9%87%8E%E5%BF%A0%E6%88%90",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Tadanari_Konno_2018.jpg/960px-Tadanari_Konno_2018.jpg"
+    },
+    "person-見澤譲治": {
+      "name": "見澤譲治",
+      "birthday": "1962-03-13",
+      "death": "",
+      "birthplace": "埼玉県",
+      "identities": {
+        "jockey": {
+          "初免許年": "1978年",
+          "引退年月日": "2017年8月31日"
+        }
+      },
+      "image_file": "Jyoji-Misawa20100830.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E8%A6%8B%E6%BE%A4%E8%AD%B2%E6%B2%BB",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Jyoji-Misawa20100830.jpg"
+    },
+    "person-川島正太郎": {
+      "name": "川島正太郎",
+      "birthday": "1990-10-26",
+      "death": "",
+      "birthplace": "千葉県",
+      "identities": {
+        "jockey": {
+          "初免許年": "2008年"
+        }
+      },
+      "image_file": "川島正太郎騎手。.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg/960px-%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg"
+    },
+    "person-津田昭": {
+      "name": "津田昭",
+      "birthday": "1940-09-17",
+      "death": "",
+      "birthplace": "北海道",
+      "identities": {
+        "jockey": {
+          "初免許年": "1959年9月26日",
+          "引退年月日": "1982年12月25日"
+        }
+      },
+      "image_file": "",
+      "source": "https://ja.wikipedia.org/wiki/%E6%B4%A5%E7%94%B0%E6%98%AD_%28%E7%AB%B6%E9%A6%AC%29"
+    },
+    "person-小西喜蔵": {
+      "name": "小西喜蔵",
+      "birthday": "1908-07-17",
+      "death": "1989-07-28",
+      "birthplace": "岩手県岩手郡米内村（現・盛岡市）",
+      "identities": {
+        "jockey": {
+          "初免許年": "1929年",
+          "引退年月日": "1950年"
+        },
+        "trainer": {
+          "初免許年": "1950年8月24日",
+          "引退年月日": "1989年3月1日"
+        }
+      },
+      "image_file": "Konishi kizou.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E8%A5%BF%E5%96%9C%E8%94%B5",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/55/Konishi_kizou.jpg"
+    },
+    "person-岩下密政": {
+      "name": "岩下密政",
+      "birthday": "1914-01-09",
+      "death": "1972-07-08",
+      "birthplace": "山梨県中巨摩郡玉幡村（現：甲斐市西八幡）",
+      "identities": {
+        "jockey": {
+          "初免許年": "1934年",
+          "引退年月日": "1959年"
+        },
+        "trainer": {
+          "初免許年": "1959年",
+          "引退年月日": "1972年"
+        }
+      },
+      "image_file": "Mitsumasa iwashita.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B2%A9%E4%B8%8B%E5%AF%86%E6%94%BF",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/1/18/Mitsumasa_iwashita.jpg"
+    },
+    "person-宮川実": {
+      "name": "宮川実",
+      "birthday": "1982-02-10",
+      "death": "",
+      "birthplace": "高知県",
+      "identities": {
+        "jockey": {
+          "初免許年": "1999年9月29日"
+        }
+      },
+      "image_file": "Minoru Miyagawa 20140101.JPG",
+      "source": "https://ja.wikipedia.org/wiki/%E5%AE%AE%E5%B7%9D%E5%AE%9F",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Minoru_Miyagawa_20140101.JPG/960px-Minoru_Miyagawa_20140101.JPG"
+    },
+    "person-森泰斗": {
+      "name": "森泰斗",
+      "birthday": "1981-01-11",
+      "death": "",
+      "birthplace": "千葉県市川市",
+      "identities": {
+        "jockey": {
+          "初免許年": "1998年",
+          "引退年月日": "2024年11月30日"
+        },
+        "trainer": {
+          "初免許年": "2025年4月1日"
+        }
+      },
+      "image_file": "Taito Mori 2023.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E6%A3%AE%E6%B3%B0%E6%96%97",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Taito_Mori_2023.jpg/960px-Taito_Mori_2023.jpg"
+    },
+    "person-高橋三郎": {
+      "name": "高橋三郎",
+      "birthday": "1944-08-18",
+      "death": "",
+      "birthplace": "岩手県岩手郡西根村（現・八幡平市）",
+      "identities": {
+        "jockey": {
+          "初免許年": "1963年",
+          "引退年月日": "1997年"
+        },
+        "trainer": {
+          "初免許年": "1997年",
+          "引退年月日": "2015年5月31日"
+        }
+      },
+      "image_file": "",
+      "source": "https://ja.wikipedia.org/wiki/%E9%AB%98%E6%A9%8B%E4%B8%89%E9%83%8E_%28%E7%AB%B6%E9%A6%AC%29"
+    },
+    "person-野平富久": {
+      "name": "野平富久",
+      "birthday": "1926-04-29",
+      "death": "",
+      "birthplace": "",
+      "identities": {
+        "trainer": {
+          "初免許年": "1964年",
+          "引退年月日": "1993年12月16日"
+        }
+      },
+      "image_file": "",
+      "source": "https://ja.wikipedia.org/wiki/%E9%87%8E%E5%B9%B3%E5%AF%8C%E4%B9%85"
+    }
+  },
+  "wikipedia_person_failures": {
+    "辻野豊": "Named racing biography is not available",
+    "宇都宮徳一": "Named racing biography is not available",
+    "吉田隆二": "Named racing biography is not available",
+    "川江光司": "Named racing biography is not available",
+    "花本正三": "Named racing biography is not available",
+    "戸梶由則": "Named racing biography is not available",
+    "緒方洋介": "Named racing biography is not available",
+    "今村賢治": "Named racing biography is not available",
+    "徳留康豊": "Named racing biography is not available",
+    "阿部時男": "Named racing biography is not available",
+    "鈴木勝太郎": "Named jockey or trainer infobox is missing",
+    "上田将司": "Named jockey or trainer infobox is missing",
+    "宮川浩一": "Named jockey or trainer infobox is missing",
+    "明神繁正": "Named jockey or trainer infobox is missing",
+    "古川文貴": "Named jockey or trainer infobox is missing",
+    "山北隆士": "Named jockey or trainer infobox is missing",
+    "阿部正太郎": "Named jockey or trainer infobox is missing",
+    "田中和一郎": "Named jockey or trainer infobox is missing",
+    "福永二三雄": "Named jockey or trainer infobox is missing"
+  }
 }

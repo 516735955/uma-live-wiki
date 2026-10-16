@@ -3,7 +3,7 @@ import unittest
 import json
 from unittest.mock import Mock, patch
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people, pedigree_name
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people, pedigree_name, wikipedia_person
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
 from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
@@ -31,6 +31,39 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_named_racing_biography_keeps_role_dates_and_death_separate_from_birth(self):
+        content = '{{騎手\n|名=川島正行\n|生={{生年月日と年齢|1947|9|27}}\n|死={{死亡年月日と没年齢|1947|9|27|2014|9|7}}\n|出=[[千葉県]][[山武郡]]\n|画=[[File:Portrait.jpg|240px]]\n|初=1964年\n|引=1987年\n|調初=1990年\n|調引=2014年9月7日\n}}'
+        page = {'title':'川島正行','revisions':[{'slots':{'main':{'content':content}}}]}
+        profile = wikipedia_person(page, '川島正行')
+        self.assertEqual(profile['birthday'], '1947-09-27')
+        self.assertEqual(profile['death'], '2014-09-07')
+        self.assertEqual(profile['birthplace'], '千葉県山武郡')
+        self.assertEqual(profile['image_file'], 'Portrait.jpg')
+        self.assertEqual(profile['identities']['jockey']['引退年月日'], '1987年')
+        self.assertEqual(profile['identities']['trainer']['初免許年'], '1990年')
+        for title, raw in [('別人', content), ('川島正行', content.replace('名=川島正行', '名=別人')),
+                           ('川島正行', content.replace('騎手', '政治家')), ('川島正行', content.replace('1947|9|27}}', '1947|2|30}}'))]:
+            with self.assertRaises(ValueError): wikipedia_person({'title':title,'revisions':[{'slots':{'main':{'content':raw}}}]}, '川島正行')
+
+    def test_biography_portrait_failure_keeps_verified_fields_and_birth_conflicts_keep_existing_data(self):
+        from copy import deepcopy
+        from sync_racing_profiles import collect_wikipedia_people
+        key = 'person-川島正行'
+        catalog = {'people':{key:{'ja':'川島正行','roles':['trainer'],'facts':[['生日','1947-09-27']]}}}
+        content = '{{騎手\n|名=川島正行\n|生={{生年月日と年齢|1947|9|27}}\n|画=[[File:Portrait.jpg]]\n|調初=1990年\n}}'
+        response = {'query':{'pages':[{'title':'川島正行','revisions':[{'slots':{'main':{'content':content}}}]}]}}
+        data = {}
+        with patch('sync_racing_profiles.read_json',return_value=catalog), patch('horses_pipeline.wikipedia.api_get',return_value=response), patch('horses_pipeline.photos.imageinfo_url',side_effect=OSError('unavailable')):
+            collect_wikipedia_people(data)
+        self.assertEqual(data['wikipedia_people'][key]['birthday'], '1947-09-27')
+        self.assertIn('image:川島正行', data['wikipedia_person_failures'])
+        accepted = deepcopy(data['wikipedia_people'])
+        catalog['people'][key]['facts'] = [['生日','1948-09-27']]
+        with patch('sync_racing_profiles.read_json',return_value=catalog), patch('horses_pipeline.wikipedia.api_get',return_value=response):
+            collect_wikipedia_people(data)
+        self.assertEqual(data['wikipedia_people'], accepted)
+        self.assertIn('birthday conflicts', data['wikipedia_person_failures']['川島正行'])
+
     def test_historical_kana_display_aliases_require_one_full_name_translation(self):
         labels = spelling_display_names({'ギャロップダイナ':'飞驰戴纳', 'ダイナ':'戴纳', 'Untranslated':'Untranslated'})
         self.assertEqual(labels[pedigree_name('ギヤロツプダイナ')], '飞驰戴纳')

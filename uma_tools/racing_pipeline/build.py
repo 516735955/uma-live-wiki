@@ -1449,6 +1449,11 @@ def build():
                 item['image_type']='logo'
                 item['image_tone']=logo.get('tone','')
             if kind=='people':
+                established_roles = set(item['roles'])
+                encyclopedia_profile = official.get('wikipedia_people', {}).get(key, {})
+                if encyclopedia_profile and norm(encyclopedia_profile['name']) == norm(item['ja']):
+                    item['roles'] = list(dict.fromkeys([*item['roles'], *encyclopedia_profile['identities']]))
+                else: encyclopedia_profile = {}
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
                 role_data={}
                 shared_profiles = list(official.get('people', {}).get(key, {}).values())
@@ -1570,6 +1575,31 @@ def build():
                         if rides and all(row['place'] in ['取消', '除外'] for row in rides):
                             if horse['relation'] == '骑乘原型马': horse['relation'] = '预定骑乘原型马'
                             horse['relations'] = ['预定骑乘原型马' if relation == '骑乘原型马' else relation for relation in horse.get('relations', [])]
+                if encyclopedia_profile:
+                    item['sources'].append({'label': '维基百科 · 人物资料', 'url': encyclopedia_profile['source']})
+                    for label, field in [('生日', 'birthday'), ('出身', 'birthplace'), ('去世', 'death')]:
+                        if encyclopedia_profile.get(field) and not any(fact[0] == label for fact in item['facts']):
+                            item['facts'].append([label, zh(encyclopedia_profile[field])])
+                    for current in role_data.values():
+                        values = current.setdefault('facts', [])
+                        for fact in item['facts']:
+                            if fact[0] in ['生日', '出身', '去世'] and not any(known[0] == fact[0] for known in values):
+                                values.append(list(fact))
+                    for role, fields in encyclopedia_profile['identities'].items():
+                        current = role_data[role]
+                        values = current.setdefault('facts', list(item['facts']))
+                        for label, field in [('首次免许', '初免許年'), ('退役', '引退年月日')]:
+                            if fields.get(field) and not any(fact[0] == label for fact in [*values, *item.get('identities', {}).get(role, {}).get('facts', [])]):
+                                values.append([label, date_text(fields[field])])
+                        retired = date_text(fields.get('引退年月日', ''))
+                        retired_now = retired <= calendar_date.today().isoformat() if re.fullmatch(r'\d{4}-\d{2}-\d{2}', retired) else bool(retired and int(retired[:4]) <= calendar_date.today().year)
+                        if retired_now:
+                            current.setdefault('status', '已退役')
+                        elif role not in established_roles:
+                            current.setdefault('status', '')
+                    if not item.get('photo') and encyclopedia_profile.get('image'):
+                        item['images'].append({'url': encyclopedia_profile['image'], 'label': item['zh']+' · 人物照片', 'source': encyclopedia_profile['source']})
+                        item['photo'] = encyclopedia_profile['image']
                 item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
             item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
                                   {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())

@@ -315,6 +315,53 @@ def bilingual_result_people(english, japanese):
     return people
 
 
+def wikipedia_person(page, expected_name):
+    """Read only a named racing professional's structured biographical fields."""
+    from datetime import date
+    from urllib.parse import quote
+    from horses_pipeline.text import extract_template, split_top_level, strip_markup
+    title = page.get('title', '')
+    if re.sub(r'\s+', '', re.sub(r'\s*\((?:競馬|騎手|調教師)\)$', '', title)) != re.sub(r'\s+', '', expected_name):
+        raise ValueError('Biographical page title conflicts with the racing person')
+    content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
+    template = next((extract_template(content, name) for name in ['騎手', '調教師'] if extract_template(content, name)), '')
+    if not template: raise ValueError('Named jockey or trainer infobox is missing')
+    fields = {}
+    for part in split_top_level(template[2:-2])[1:]:
+        key, separator, value = part.partition('=')
+        if separator: fields[key.strip()] = value.strip()
+    name = strip_markup(fields.get('名', ''))
+    if re.sub(r'\s+', '', name) != re.sub(r'\s+', '', expected_name):
+        raise ValueError('Biographical infobox name conflicts with the racing person')
+    def day(raw, death=False):
+        dated = re.search(r'\{\{\s*(生年月日(?:と年齢)?|死亡年月日と没年齢)\s*\|([^{}]+)\}\}', raw)
+        if dated:
+            parts = [part.strip() for part in dated[2].split('|') if '=' not in part]
+            values = parts[-3:] if death and dated[1] == '死亡年月日と没年齢' else parts[:3]
+        else:
+            matched = re.search(r'(\d{4})年\s*(\d+)月\s*(\d+)日', strip_markup(raw))
+            values = matched.groups() if matched else []
+        try: return date(*map(int, values)).isoformat() if len(values) == 3 else ''
+        except ValueError: return ''
+    birthday = day(fields.get('生', ''))
+    if not birthday: raise ValueError('Biographical infobox full birth date is missing')
+    roles = ['jockey'] if template.startswith('{{騎手') else ['trainer']
+    if re.match(r'^\d{4}(?:年|$)', strip_markup(fields.get('調初', ''))): roles.append('trainer')
+    identities = {}
+    for role in dict.fromkeys(roles):
+        prefix = '調' if role == 'trainer' and roles[0] == 'jockey' else ''
+        identities[role] = {label: value for label, raw in [('初免許年', fields.get(prefix+'初', '')),
+                              ('引退年月日', fields.get(prefix+'引', ''))]
+                            if (value := re.match(r'^\d{4}(?:年(?:\d{1,2}月(?:\d{1,2}日)?)?)?', strip_markup(raw)))}
+        identities[role] = {label: value[0]+('年' if re.fullmatch(r'\d{4}', value[0]) else '') for label, value in identities[role].items()}
+    image = fields.get('画', '')
+    file = re.search(r'\[\[(?:File|ファイル):([^|\]]+)', image, re.I)
+    image_file = file[1].strip() if file else image.strip() if re.fullmatch(r'[^{}|<>]+\.(?:jpg|jpeg|png|webp)', image, re.I) else ''
+    return {'name': name, 'birthday': birthday, 'death': day(fields.get('死', ''), True),
+            'birthplace': strip_markup(fields.get('出', '')), 'identities': identities,
+            'image_file': image_file, 'source': 'https://ja.wikipedia.org/wiki/'+quote(title.replace(' ', '_'))}
+
+
 def parse_horse(html, url):
     soup = BeautifulSoup(html, 'html.parser')
     title = soup.select_one('main h1')

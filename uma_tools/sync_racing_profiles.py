@@ -601,6 +601,67 @@ def collect_jra_retired_people(data):
             except (OSError, ValueError) as error: failures[url] = str(error)[:150]
     print('JRA retired person profiles checked', len(requests), 'unresolved sources', len(failures), flush=True)
 
+def collect_wikipedia_people(data):
+    from horses_pipeline.wikipedia import api_get
+    from horses_pipeline.photos import imageinfo_url
+    from racing_pipeline.sources import wikipedia_person
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    accepted = data.setdefault('wikipedia_people', {})
+    failures = data.setdefault('wikipedia_person_failures', {})
+    targets = {key: person for key, person in catalog.items()
+               if re.fullmatch(r'[\u3400-\u9fff]{2,8}', person.get('ja', ''))
+               and (key in accepted or not person.get('photo') or not any(fact[0] == '生日' for fact in person.get('facts', [])))}
+    requests = {}
+    for key, person in targets.items(): requests.setdefault(person['ja'], []).append(key)
+    def pages(titles):
+        return api_get('ja', {'action':'query','format':'json','formatversion':'2','redirects':'1',
+                             'prop':'revisions','rvprop':'content','rvslots':'main','titles':'|'.join(titles)}).get('query', {}).get('pages', [])
+    names = list(requests)
+    for start in range(0, len(names), 40):
+        try: batch = pages(names[start:start+40])
+        except (OSError, ValueError) as error:
+            for name in names[start:start+40]: failures[name] = str(error)[:150]
+            continue
+        for page in batch:
+            name = page.get('title', '')
+            keys = requests.get(name, [])
+            if len(keys) != 1: continue
+            key = keys[0]
+            try:
+                if 'missing' in page: raise ValueError('Named racing biography is not available')
+                content = page.get('revisions', [{}])[0].get('slots', {}).get('main', {}).get('content', '')
+                if re.search(r'\{\{(?:人名の)?曖昧さ回避', content):
+                    linked = re.findall(r'\[\[('+re.escape(name)+r' \(競馬\))\]\]', content)
+                    if len(set(linked)) == 1:
+                        entries = pages([linked[0]])
+                        if len(entries) == 1: page = entries[0]
+                profile = wikipedia_person(page, name)
+                if not set(profile['identities']) & set(targets[key]['roles']):
+                    raise ValueError('Biographical racing roles conflict with the established person')
+                facts = [*targets[key].get('facts', []), *(fact for role in targets[key].get('identities', {}).values() for fact in role.get('facts', []))]
+                for label, value in facts:
+                    if label != '生日': continue
+                    birth = re.findall(r'\d+', value)
+                    if len(birth) == 3 and tuple(map(int, birth)) != tuple(map(int, profile['birthday'].split('-'))):
+                        raise ValueError('Biographical birthday conflicts with the established person')
+                if profile['image_file']:
+                    previous = accepted.get(key, {})
+                    if previous.get('image_file') == profile['image_file'] and previous.get('image'):
+                        profile['image'] = previous['image']
+                    else:
+                        try:
+                            profile['image'] = imageinfo_url('ja', 'File:'+profile['image_file'])
+                            if not profile['image']: raise ValueError('Biographical portrait file is unavailable')
+                            failures.pop('image:'+name, None)
+                        except (OSError, ValueError, KeyError, IndexError) as error:
+                            profile['image'] = previous.get('image', '')
+                            failures['image:'+name] = str(error)[:150]
+                accepted[key] = profile
+                failures.pop(name, None)
+            except (OSError, ValueError) as error: failures[name] = str(error)[:150]
+    print('matched Japanese racing biographies', len(accepted), flush=True)
+
+
 def collect_jra_course_photos(data):
     from racing_pipeline.courses import jra_course_photos
     source = 'https://japanracing.jp/en/racing/go_racing/jra_racecourses/index.html'
@@ -758,8 +819,11 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False,clubs_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False,clubs_only=False,biographies_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if biographies_only:
+        collect_wikipedia_people(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if clubs_only:
         collect_club_logos(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -955,6 +1019,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             key,item=future.result()
             if item: data['people'].setdefault(key, {}).update(item)
     collect_jra_retired_people(data)
+    collect_wikipedia_people(data)
     collect_retrospective_careers(data)
     collect_jra_course_photos(data)
     collect_overseas_courses(data)
@@ -975,5 +1040,6 @@ if __name__=='__main__':
     parser.add_argument('--retrospective-only',action='store_true')
     parser.add_argument('--courses-only',action='store_true')
     parser.add_argument('--clubs-only',action='store_true')
+    parser.add_argument('--biographies-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only,options.clubs_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only,options.clubs_only,options.biographies_only)

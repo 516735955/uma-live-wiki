@@ -34,7 +34,7 @@ export function createRacing(deps) {
     if (racingKind.value==='events') tabs.push({id:'records',label:'历届比赛'});
     if (racingKind.value==='courses') tabs.push({id:'records',label:'相关赛事'});
     if (item.related_horses?.length && racingKind.value!=='horses' && racingKind.value!=='races') tabs.push({id:'related',label:'关联赛马娘'});
-    if (racingKind.value==='people' && racingRole.value==='jockey') tabs.push({id:'records',label:'骑乘记录'});
+    if (racingKind.value==='people' && racingRole.value==='jockey' && item.records?.length) tabs.push({id:'records',label:'骑乘记录'});
     if (item.visits?.length) tabs.push({id:'visits',label:'见学'});
     if (item.anime?.length) tabs.push({id:'anime',label:'关联动画'});
     if (item.images?.length) tabs.push({id:'images',label:'图片'});
