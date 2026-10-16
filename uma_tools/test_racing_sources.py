@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
 from bs4 import BeautifulSoup
-from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements
+from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
 from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
@@ -1085,6 +1085,46 @@ class ResultEditionTests(unittest.TestCase):
         consecutive = achievements([row('2013-10-06', "QATAR PRIX DE L'ARC DE TRIOMPHE"), row('2014-10-05', '凱旋門賞')])
         self.assertEqual(next(h for h in consecutive if h['title'] == '凯旋门赏连霸')['years'], [2013, 2014])
         self.assertFalse(any(h['title'] == '凯旋门赏连霸' for h in achievements([row('2013-10-06', '凱旋門賞'), row('2015-10-04', '凱旋門賞')])))
+
+    def test_family_honors_are_not_hidden_by_the_horses_own_repeat_wins(self):
+        family = {'id':'family-1991','category':'achievement','scope':'family','races':[{'id':'spring91'}]}
+        repeat = {'id':'repeat-1992','category':'achievement','races':[{'id':'spring91'},{'id':'spring92'}]}
+        self.assertFalse(included_achievement(family,[family,repeat]))
+        career = {**repeat,'id':'tenno-career-1990'}
+        consecutive = {**repeat,'id':'tenno-consecutive-1990'}
+        self.assertTrue(included_achievement(career,[career,consecutive]))
+        self.assertFalse(included_achievement(consecutive,[career,consecutive]))
+
+    def test_classic_titles_keep_unbeaten_at_the_time_and_exclude_cancelled_starts(self):
+        def row(day, name, place='1'):
+            return {'id': day, 'date': day, 'place': place, 'original_name': name, 'race': name}
+        records = [row('1991-01-01', '新馬'), row('1991-04-01', '皐月賞'),
+                   row('1991-04-20', 'オープン', '取消'), row('1991-05-01', '東京優駿'),
+                   row('1992-01-01', '有馬記念', '2')]
+        titles = {honor['title'] for honor in achievements(records, complete_career=True)}
+        self.assertTrue({'皋月赏马', '不败德比马', '不败春季二冠'} <= titles)
+        self.assertNotIn('不败德比马', {honor['title'] for honor in achievements(records)})
+        records[0]['place'] = '2'
+        titles = {honor['title'] for honor in achievements(records, complete_career=True)}
+        self.assertTrue({'德比马', '春季二冠'} <= titles)
+        self.assertNotIn('不败德比马', titles)
+
+    def test_lifetime_pairs_keep_the_first_cross_year_completion_and_the_sprint_era(self):
+        def row(day, name):
+            return {'id': day, 'date': day, 'place': '1', 'original_name': name, 'race': name}
+        records = [row('1989-10-01', '天皇賞(秋)'), row('1990-04-01', '天皇賞(春)'),
+                   row('1991-04-01', '天皇賞(春)')]
+        honors = achievements(records)
+        career = next(honor for honor in honors if honor['id'].startswith('tenno-career-'))
+        self.assertEqual(career['years'], [1989, 1990])
+        self.assertEqual([race['id'] for race in career['races']], ['1989-10-01', '1990-04-01'])
+        self.assertFalse(any(honor['id'].startswith('tenno-year-') for honor in honors))
+        self.assertFalse(any(honor['id'].startswith('sprint-career-') for honor in achievements([
+            row('1994-07-01', '高松宮杯'), row('1996-12-01', 'スプリンターズS')])))
+        self.assertTrue(any(honor['id'].startswith('sprint-career-') for honor in achievements([
+            row('1996-07-01', '高松宮記念'), row('1997-12-01', 'スプリンターズS')])))
+        mile = achievements([row('2005-04-01', '桜花賞'), row('2005-05-01', 'NHKマイルカップ')])
+        self.assertIn('三岁春季一哩二冠', [honor['title'] for honor in mile])
 
     def test_french_official_titles_share_existing_series_without_treating_a_trial_as_the_derby(self):
         self.assertEqual(race_name('QATAR PRIX DU JOCKEY CLUB'), '仏ダービー')

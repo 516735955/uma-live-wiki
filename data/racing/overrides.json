@@ -29135,6 +29135,25 @@
     "mejiromcqueen": {
       "fact_overrides": {"去世": "2006-04-03"},
       "description": "长距离路线名马，连续赢得 1991 年、1992 年春季天皇赏。",
+      "honors": [
+        {
+          "id": "family-tenno-three-1991",
+          "category": "achievement",
+          "scope": "family",
+          "title": "父子三代天皇赏制霸",
+          "years": [1991],
+          "definition": "祖父目白浅间赢得 1970 年秋季天皇赏，父亲目白泰坦赢得 1982 年秋季天皇赏；目白麦昆于 1991 年赢得春季天皇赏，完成父系三代天皇赏制霸。",
+          "races": [
+            {"id": "jbis-19910428-108-10", "label": "1991-04-28 春季天皇赏"}
+          ],
+          "sources": [
+            {"label": "JRA · 父子三代天皇赏制霸", "url": "https://www.jra.go.jp/gallery/3minmeiba/horse41/index.html"},
+            {"label": "1970 年秋季天皇赏 · 目白浅间", "url": "https://www.jra.go.jp/datafile/seiseki/g1/akiten/result/akiten1970.html"},
+            {"label": "1982 年秋季天皇赏 · 目白泰坦", "url": "https://www.jra.go.jp/datafile/seiseki/g1/akiten/result/akiten1982.html"}
+          ],
+          "featured": true
+        }
+      ],
       "paragraphs": [
         {
           "title": "简介",

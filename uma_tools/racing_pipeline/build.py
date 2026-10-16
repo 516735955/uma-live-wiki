@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name, corrected_career_record
-from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements
+from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals
 from build_pedigree import source_index, make_canonicalizer
@@ -1258,6 +1258,7 @@ def build():
         complete=bool(career_totals and len(starts)==sum(map(int,career_totals)))
         archive_total=re.fullmatch(r'(\d+)戦(\d+)勝',unicodedata.normalize('NFKC',historical.get('careers',{}).get(key,{}).get('profile',{}).get('競走成績','')))
         if archive_total and len(starts)==int(archive_total[1]) and sum(row['place']=='1' for row in starts)==int(archive_total[2]):
+            complete=True
             item['facts']=[[label,f'{archive_total[1]}场{archive_total[2]}胜' if label=='生涯成绩' and '国内' in value and '海外' not in value and int(archive_total[1])>sum(map(int,career_totals)) else value] for label,value in item['facts']]
         item['major_wins']=[{'id':row['id'],'date':row['date'],'name':row['race'],'grade':row['grade']}
             for row in item['records'] if row['place']=='1' and row.get('id') and (row['grade'] or row['original_name'] in ['東京優駿','皐月賞','菊花賞','桜花賞','優駿牝馬','天皇賞（春）','天皇賞（秋）','宝塚記念','有馬記念'])]
@@ -1284,13 +1285,11 @@ def build():
                 'sources':[{'label':'官方历史资料','url':'https://www.lakevillafarm.com/about/history/mejirolamone/'}],'featured':True})
             for honor in item['honors']:
                 if honor['title']=='牝马三冠': honor['featured']=False
+        item['honors'].extend(overrides.get('horses',{}).get(key,{}).get('honors',[]))
         # Composite achievements take precedence over annual awards and basic wins.
         triple=any(h['title'] in ['经典三冠','不败三冠','完全三冠'] for h in item['honors'])
         def included_in_composite(honor):
-            races={row['id'] for row in honor['races']}
-            return honor['category']=='achievement' and bool(races) and any(
-                other['category']=='achievement' and other.get('featured') and races<{row['id'] for row in other['races']}
-                for other in item['honors'])
+            return included_achievement(honor,item['honors'],featured_only=True)
         ranked=sorted([h for h in item['honors'] if not included_in_composite(h) and not (triple and h['title'] in ['德比马','经典二冠','不败二冠','牝马三冠'])],key=lambda h:(0 if h.get('featured') and h['category']=='achievement' else 1 if h['category']=='hall' else 2 if h.get('featured') else 3 if h['category']=='achievement' else 5 if h['title']=='特别奖' else 4,-len(h['races']),-max(h['years'],default=0)))
         for honor in item['honors']: honor['featured']=honor in ranked[:3]
     for key,item in catalog['courses'].items():
@@ -1320,7 +1319,7 @@ def build():
         for key, item in catalog[kind].items():
             custom = overrides.get(kind,{}).get(key,{}) if isinstance(overrides.get(kind,{}),dict) else {}
             sources=[*item.get('sources',[]),*custom.get('sources',[])]
-            item.update(custom)
+            item.update({field:value for field,value in custom.items() if kind!='horses' or field!='honors'})
             item['sources']=sources
             if kind == 'courses':
                 if custom.get('official_url'):

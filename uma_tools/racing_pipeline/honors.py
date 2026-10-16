@@ -142,6 +142,7 @@ def ramonu_complete_triple(records):
 
 
 def achievements(records,complete_career=False):
+    records = [row for row in records if str(row.get('place')) not in ['取消', '除外', '競走除外', '出走取消']]
     wins=[r for r in records if str(r.get('place'))=='1']
     by_year={}
     for row in wins:
@@ -174,7 +175,13 @@ def achievements(records,complete_career=False):
             if name in rows and '愛ダービー' in rows:
                 add(key, title, definition, year, [rows[name], rows['愛ダービー']], True)
         if '東京優駿' in rows:
-            add('derby','德比马','赢得东京优骏（日本德比）。',year,[rows['東京優駿']])
+            before = [row for row in records if row['date'] <= rows['東京優駿']['date']]
+            undefeated = complete_career and bool(before) and all(str(row.get('place')) == '1' for row in before)
+            add('derby','不败德比马' if undefeated else '德比马','赢得东京优骏（日本德比）。'+('截至德比夺冠时保持生涯全胜。' if undefeated else ''),year,[rows['東京優駿']])
+        for name, key, title in [('皐月賞','satsuki','皋月赏马'),('桜花賞','sakura','樱花赏马'),
+                                 ('優駿牝馬','oaks','橡树马'),('菊花賞','kikuka','菊花赏马')]:
+            if name in rows:
+                add(key,title,'赢得'+{'皐月賞':'皋月赏','桜花賞':'樱花赏','優駿牝馬':'优骏牝马（日本橡树大赛）','菊花賞':'菊花赏'}[name]+'。',year,[rows[name]])
         classics=[rows[n] for n in CLASSICS if n in rows]
         if len(classics)==3:
             final=rows['菊花賞']['date']
@@ -186,7 +193,10 @@ def achievements(records,complete_career=False):
             final=max(r['date'] for r in classics)
             before=[r for r in records if r['date']<=final]
             undefeated=complete_career and bool(before) and all(str(r.get('place'))=='1' for r in before)
-            add('double','不败二冠' if undefeated else '经典二冠','同年赢得经典三冠中的两场比赛。'+('截至二冠达成时保持生涯全胜。' if undefeated else ''),year,classics,True)
+            spring = all(name in rows for name in CLASSICS[:2])
+            title = ('不败春季二冠' if undefeated else '春季二冠') if spring else ('不败二冠' if undefeated else '经典二冠')
+            definition = '同年赢得皋月赏与东京优骏（日本德比）。' if spring else '同年赢得经典三冠中的两场比赛。'
+            add('double',title,definition+('截至二冠达成时保持生涯全胜。' if undefeated else ''),year,classics,True)
         female=('桜花賞','優駿牝馬','エリザベス女王杯' if year<1996 else '秋華賞')
         if all(n in rows for n in female):
             before=[r for r in records if r['date']<=rows[female[-1]]['date']]
@@ -200,6 +210,9 @@ def achievements(records,complete_career=False):
             add('female-double','不败牝马二冠' if undefeated else '牝马二冠','同年赢得牝马三冠中的两场比赛。'+('截至二冠达成时保持生涯全胜。' if undefeated else ''),year,pair,True)
         if all(name in rows for name in ['NHKマイルカップ','東京優駿']):
             add('mile-derby','变则二冠','同年赢得NHK一哩杯与东京优骏（日本德比）。',year,[rows[name] for name in ['NHKマイルカップ','東京優駿']],True)
+        if all(name in rows for name in ['桜花賞','NHKマイルカップ']):
+            add('spring-mile-double','三岁春季一哩二冠','同年赢得樱花赏与 NHK 一哩杯。',year,[rows[name] for name in ['桜花賞','NHKマイルカップ']],True)
+            found[-1]['sources'].append({'label':'JRA · 三岁春季一哩二冠','url':'https://www.jra.go.jp/datafile/seiseki/g1/nmc/result/nmc2005.html'})
         if all(n in rows for n in ['天皇賞（春）','天皇賞（秋）']):
             add('tenno-year','同年春秋天皇赏制霸','在同一年赢得春季与秋季天皇赏。',year,[rows[n] for n in ['天皇賞（春）','天皇賞（秋）']],True)
         for key,title,names,definition in [
@@ -217,6 +230,18 @@ def achievements(records,complete_career=False):
         grand=('天皇賞（春）','宝塚記念','天皇賞（秋）','ジャパンカップ','有馬記念')
         if 1984<=year<2017 and all(n in rows for n in grand):
             add('middle-distance-sweep','古马中长距离 GI 全制霸','同年赢得当时古马中长距离路线的五场 GI：春季天皇赏、宝冢纪念、秋季天皇赏、日本杯与有马纪念。',year,[rows[n] for n in grand],True)
+    for key, title, names, definition, first_year in [
+        ('tenno-career','生涯春秋天皇赏制霸',('天皇賞（春）','天皇賞（秋）'),'生涯先后赢得春季与秋季天皇赏，跨年达成。',0),
+        ('grandprix-career','生涯大奖赛双制霸',('宝塚記念','有馬記念'),'生涯先后赢得宝冢纪念与有马纪念，跨年达成。',0),
+        ('mile-career','生涯春秋一哩制霸',('安田記念','マイルチャンピオンシップ'),'生涯先后赢得安田纪念与一哩冠军赛，跨年达成。',1984),
+        ('sprint-career','生涯春秋短途制霸',('高松宮記念','スプリンターズステークス'),'生涯先后赢得高松宫纪念与短途马锦标，跨年达成。只计算高松宫纪念自 1996 年改为短途 GI 后的胜利。',1996)]:
+        first = [min((row for year, rows in by_year.items() for name, row in rows.items()
+                      if name == target and year >= first_year), key=lambda row: row['date'], default=None) for target in names]
+        if all(first) and first[0]['date'][:4] != first[1]['date'][:4]:
+            first.sort(key=lambda row: row['date'])
+            years = sorted({int(row['date'][:4]) for row in first})
+            add(key,title,definition,years[-1],first,True)
+            found[-1]['years'] = years
     grandprix=sorted((2*year+(0 if name=='宝塚記念' else 1),row) for year,rows in by_year.items() for name,row in rows.items() if name in ['宝塚記念','有馬記念'])
     streak=[]
     for season,row in grandprix:
@@ -250,6 +275,24 @@ def achievements(records,complete_career=False):
     return found
 
 
+def included_achievement(honor, honors, featured_only=False):
+    """Keep family milestones distinct and prefer specific overlapping achievements."""
+    if honor['category'] != 'achievement':
+        return False
+    ids = {row['id'] for row in honor['races']}
+    if not ids:
+        return False
+    for other in honors:
+        if other is honor or other['category'] != 'achievement' or other.get('scope') != honor.get('scope'):
+            continue
+        if featured_only and not other.get('featured'):
+            continue
+        other_ids = {row['id'] for row in other['races']}
+        if ids < other_ids or ids == other_ids and honor['id'].startswith('tenno-career-') and other['id'].startswith('tenno-consecutive-'):
+            return True
+    return False
+
+
 def connect_achievements(catalog):
     """Link achieved honors to their actual races and constituent race series."""
     races, events = catalog['races'], catalog['events']
@@ -265,7 +308,7 @@ def connect_achievements(catalog):
             ids = race_sets[honor['id']]
             if not ids:
                 continue
-            if not any(ids < other for other in race_sets.values()):
+            if not included_achievement(honor, honors):
                 for race_id in sorted(ids):
                     if race_id in races:
                         races[race_id].setdefault('achievements', []).append({
