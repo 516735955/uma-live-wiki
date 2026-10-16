@@ -176,6 +176,19 @@ class ResultEditionTests(unittest.TestCase):
         read.assert_called_once_with(source.replace('introduction.html', 'common/navigation.html'))
         with self.assertRaises(ValueError): nar_introduction_link('<a href="https://example.com/introduction.html">other</a>', card, read)
 
+    def test_hkjc_bilingual_people_use_named_columns_and_keep_initials_unresolved(self):
+        header = 'Saddle Cloth No./ 馬號\x07Reserve/ 後備\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07練馬師\x07Jockey\x07騎師\x07\x07'
+        rows = '1\x07\x07\x07First (AUS)\x07第一匹\x07Chris Waller\x07華禮納\x07Damian Lane\x07連達文\x07\x07'
+        rows += '2\x07\x07B\x07Second (AUS)\x07第二匹\x07G Waterhouse & A Bott\x07活侯夫人及布特\x07D. Lane\x07連達文\x07\x07'
+        page = document_declarations('二○二五年二月二十二日\n'+header+rows, '2025-02-22', 'published.doc', 'declarations')
+        self.assertEqual([row['en'] for row in page['groups'][0]], ['First (AUS)', 'Second (AUS)'])
+        self.assertEqual(page['people'], [{'role':'jockey', 'en':'Damian Lane', 'zh':'連達文'}, {'role':'trainer', 'en':'Chris Waller', 'zh':'華禮納'}])
+        headers = ['Saddle Cloth No./ 馬號', 'Horse Name', '馬名', 'Jockey', '騎師', 'Trainer', '練馬師']
+        values = ['1', 'First (AUS)', '第一匹', 'Damian Lane', '連達文', 'Chris Waller', '華禮納']
+        html = '<table><tr>'+''.join('<th>'+cell+'</th>' for cell in headers)+'</tr><tr>'+''.join('<td>'+cell+'</td>' for cell in values)+'</tr></table>'
+        url = 'https://racing.hkjc.com/racing/overseas/chinese/20250222/S1/1/entries.aspx'
+        self.assertEqual(hkjc_declarations(html, url)['people'], page['people'])
+
     def test_hkjc_word_book_keeps_each_race_separate_and_checks_its_date(self):
         header = 'Saddle Cloth No./ 馬號\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07Jockey\x07\x07\n'
         def field(names):

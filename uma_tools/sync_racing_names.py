@@ -117,6 +117,7 @@ def collect_hkjc_names(data, candidates, aliases, approved, limit=12):
     urls = {url for url in sources if re.match(r'https://racing\.hkjc\.com/racing/overseas/chinese/\d{8}/S\d+/\d+/(?:entries|reference-odds)\.aspx\?', url)}
     failures = data.setdefault('hkjc_name_failures', {})
     pages = data.setdefault('hkjc_name_pages', {})
+    urls.update(pages)
     dates = {race['date'].replace('-', '') for race in catalog.get('races', {}).values()}
     for source in sorted(urls):
         try:

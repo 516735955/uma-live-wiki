@@ -431,8 +431,19 @@ def build():
     registered_to_node = parent_registration_links(corpus.get('netkeiba_entrants', {}), registered_to_node, nodes, edges)
 
     person_refs={};person_alias_ids={}
+    from racing_pipeline.hkjc import person_key as english_person_key
+    bilingual_people = defaultdict(list)
+    for page in historical.get('hkjc_name_pages', {}).values():
+        for row in page.get('people', []):
+            bilingual_people[english_person_key(row['en'])].append({'zh': simplified(row['zh']), 'source': page['source']})
+    for rows in official.get('hkjc_jockey_standings', {}).values():
+        for row in rows:
+            bilingual_people[row['name_key']].append({'zh': simplified(row['zh']), 'source': row['source']})
+    bilingual_people = {name: rows for name, rows in bilingual_people.items() if len({row['zh'] for row in rows}) == 1}
     def person_label(value):
         label=zh(value)
+        if english_person_key(value) in bilingual_people and not re.search(r'[\u3400-\u9fff]', label):
+            label = bilingual_people[english_person_key(value)][0]['zh']
         return re.sub(r'\s+','',label) if re.fullmatch(r'[\u3400-\u9fff\s]+',label) else label
 
     def person_spelling(value):
@@ -1539,6 +1550,11 @@ def build():
                 row[field+'_name']=person_label(canonical_person(name,role,url))
                 if pid in catalog['people'] and role in catalog['people'][pid]['roles']:
                     row[field+'_id']=pid;row[field+'_name']=catalog['people'][pid]['zh']
+                translations = bilingual_people.get(english_person_key(name), [])
+                if translations and row[field+'_name'] == translations[0]['zh']:
+                    source = translations[0]['source'].split('#', 1)[0]
+                    if not any(entry['url'] == source for entry in race['sources']):
+                        race['sources'].append({'label': '香港赛马会 · 人物中英文姓名', 'url': source})
     catalog['people_aliases']=person_alias_ids
     event_aliases=defaultdict(set)
     for event in catalog['events'].values():

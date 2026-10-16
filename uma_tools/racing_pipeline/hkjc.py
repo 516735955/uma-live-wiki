@@ -129,6 +129,18 @@ def read_word(source):
     return '\n'.join(parts)
 
 
+def declaration_people(headers, values):
+    people = []
+    for role, english, chinese in [('jockey', 'Jockey', '騎師'), ('trainer', 'Trainer', '練馬師')]:
+        if english not in headers or chinese not in headers or len(values) != len(headers): continue
+        name, label = values[headers.index(english)].strip(), values[headers.index(chinese)].strip()
+        if not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]{1,}(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ'’.-]+)+", name): continue
+        if len(re.sub(r"[^A-Za-zÀ-ÖØ-öø-ÿ]", '', name.split()[0])) < 2: continue
+        if re.search(r'[&/]|\band\b', name, re.I) or not re.search(r'[\u3400-\u9fff]', label) or re.search(r'[\u3040-\u30ff]', label): continue
+        people.append({'role': role, 'en': name, 'zh': label})
+    return people
+
+
 def document_declarations(content, day, source, page_source):
     numerals = str.maketrans('○〇零一二三四五六七八九', '000123456789')
     def integer(value):
@@ -140,18 +152,24 @@ def document_declarations(content, day, source, page_source):
     dates = re.search(r'([0-9○〇零一二三四五六七八九十]+)年([0-9一二三四五六七八九十]+)月([0-9一二三四五六七八九十]+)日', re.sub(r'\s+', '', content[:1000]))
     if not dates or date(*(integer(part) for part in dates.groups())).isoformat() != day:
         raise ValueError('HKJC document date does not match the declaration page')
-    groups = []
+    groups = []; people = []
     for section in re.split(r'Saddle\s*Cloth\s*No\.?\s*/', content, flags=re.I)[1:]:
         if not all(word in section for word in ['Horse Name', '馬名', 'Trainer', 'Jockey']): continue
+        headers = [cell.strip() for cell in section.split('\x07\x07', 1)[0].split('\x07')]
+        if 'Horse Name' not in headers or '馬名' not in headers: continue
         entries = []
-        for row in re.finditer(r'(?:^|\x07\x07)\s*(\d+)\x07[^\x07]*\x07([^\x07]+)\x07([^\x07]+)', section):
-            english, chinese = row[2].strip(), row[3].strip()
+        for row in re.finditer(r'(?:^|\x07\x07)\s*(\d+)\x07', section):
+            values = [row[1], *(cell.strip() for cell in section[row.end():].split('\x07', len(headers)-1)[:len(headers)-1])]
+            if len(values) != len(headers): continue
+            english, chinese = values[headers.index('Horse Name')], values[headers.index('馬名')]
             if not re.search(r'\((?:JPN|USA|GB|IRE|FR|CAN|AUS|NZ|GER|SAF|ARG|BRZ)\)$', english, re.I): continue
             if not re.search(r'[\u3400-\u9fff]', chinese) or re.search(r'[\u3040-\u30ff]', chinese): continue
             entries.append({'number': int(row[1]), 'en': english, 'zh': chinese})
+            people.extend(declaration_people(headers, values))
         if entries and len({row['number'] for row in entries}) == len(entries): groups.append(entries)
     if not groups: raise ValueError('HKJC document has no numbered bilingual declarations')
-    return {'date': day, 'entries': [], 'groups': groups, 'source': source, 'page_source': page_source}
+    return {'date': day, 'entries': [], 'groups': groups, 'source': source, 'page_source': page_source,
+            'people': list({(row['role'], row['en'], row['zh']): row for row in people}.values())}
 
 
 def declaration_links(html, source, dates):
@@ -167,7 +185,7 @@ def declarations(html, source, read_document=None):
     path = re.fullmatch(r'/racing/overseas/chinese/(\d{4})(\d{2})(\d{2})/S\d+/\d+/(?:entries|reference-odds)\.aspx', urlsplit(source).path)
     if not path: raise ValueError('Unsupported HKJC declaration source')
     day = date(*map(int, path.groups())).isoformat()
-    tables = []; nominations = False
+    tables = []; nominations = False; people = []
     soup = BeautifulSoup(html, 'lxml')
     for table in soup.select('table'):
         rows = table.find_all('tr', recursive=False) or table.select('tbody > tr')
@@ -195,6 +213,7 @@ def declarations(html, source, read_document=None):
             if len(values) != len(headers) or not values[0].isdigit(): continue
             if not re.search(r'[\u3400-\u9fff]', values[chinese]) or re.search(r'[\u3040-\u30ff]', values[chinese]): continue
             entries.append({'number': int(values[0]), 'en': values[english], 'zh': values[chinese]})
+            people.extend(declaration_people(headers, values))
         if entries and len({entry['number'] for entry in entries}) == len(entries): tables.append(entries)
     if not tables and read_document:
         documents = {urljoin(source, anchor['href']) for anchor in soup.select('.simInsideContent a[href]')
@@ -204,7 +223,8 @@ def declarations(html, source, read_document=None):
             return document_declarations(read_document(document), day, document, source)
     if not tables and nominations: return {'date': day, 'entries': [], 'source': source}
     if len(tables) != 1: raise ValueError('HKJC bilingual numbered declaration table is missing or ambiguous')
-    return {'date': day, 'entries': tables[0], 'source': source}
+    return {'date': day, 'entries': tables[0], 'source': source,
+            'people': list({(row['role'], row['en'], row['zh']): row for row in people}.values())}
 
 
 def matched_names(page, races, cards):
