@@ -508,7 +508,9 @@ def collect_farm_images(data):
             if (re.fullmatch(r'https://uma-furusato.com/(?:column|winner_info|news|topics)/[^?#]+\.html',url)
                     or url in ['https://shimokobe.info/contents/bokujo_annai/index.html',
                                'https://shadai-ss.com/aboutus/', 'https://www.northern-horsepark.jp/',
-                               'https://www.yushun-company.com/company/']):
+                               'https://www.yushun-company.com/company/',
+                               'http://www.eaststud.com/', 'https://www.eaststud.com/',
+                               'https://www.koiwai.co.jp/history']):
                 requests.append((key,farm['ja'],url))
     collected={}
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -692,6 +694,39 @@ def collect_jra_course_photos(data):
     print('official Japanese racecourse photo profiles', len(accepted), flush=True)
 
 
+def collect_nar_course_photos(data):
+    from urllib.parse import urlsplit
+    from racing_pipeline.courses import nar_course_photos
+    source = 'https://www.keiba.go.jp/guide/'
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('courses', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
+    by_name = {}
+    for key, course in catalog.items():
+        if course.get('country') == '日本':
+            by_name.setdefault(course['ja'].removesuffix('競馬場'), []).append(key)
+    accepted = data.setdefault('course_photos', {})
+    failures = data.setdefault('course_photo_failures', {})
+    try:
+        soup = BeautifulSoup(fetch(source), 'lxml')
+        links = {urljoin(source, anchor['href']): text(anchor) for anchor in soup.select('a[href]')
+                 if re.fullmatch(r'https://www\.keiba\.go\.jp/guide/\d{2}/', urljoin(source, anchor['href']))}
+        if not links: raise ValueError('NAR racecourse directory links are missing')
+        failures.pop(source, None)
+    except (OSError, ValueError) as error:
+        failures[source] = str(error)[:150]; return
+    for url, name in links.items():
+        candidates = by_name.get(name, [])
+        if len(candidates) != 1: continue
+        key = candidates[0]
+        previous = accepted.get(key, {}).get('source', '')
+        if curated.get(key, {}).get('photo_source') or (previous and urlsplit(previous).hostname != 'www.keiba.go.jp'): continue
+        try:
+            accepted[key] = nar_course_photos(fetch(url), url, name)
+            failures.pop(url, None)
+        except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('NAR venue photo profiles', sum(row.get('source_label') == 'NAR · 赛马场指南' for row in accepted.values()), flush=True)
+
+
 def collect_operator_course_photos(data):
     from racing_pipeline.courses import operator_course_photos
     courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
@@ -848,6 +883,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if courses_only:
         collect_jra_course_photos(data)
+        collect_nar_course_photos(data)
         collect_operator_course_photos(data)
         collect_overseas_courses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -1039,6 +1075,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     collect_wikipedia_people(data)
     collect_retrospective_careers(data)
     collect_jra_course_photos(data)
+    collect_nar_course_photos(data)
     collect_operator_course_photos(data)
     collect_overseas_courses(data)
     collect_replays(data)

@@ -432,6 +432,30 @@ def club_logo(html, url, selector, required_title, publisher=''):
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
     if farm_name(name) not in farm_name(text(soup)):return []
+    if url == 'https://www.koiwai.co.jp/history':
+        if farm_name(name) != '小岩井農場' or not soup.title or text(soup.title) != '小岩井農場の歴史｜小岩井農牧株式会社':
+            raise ValueError('Koiwai official history identity changed')
+        photos = [image for image in soup.select('.p-top__wrap > img[src]')
+                  if urljoin(url, image['src']) == 'https://www.koiwai.co.jp/wp-content/themes/koiwai_official/assets/img/history/history_top.png']
+        if len(photos) != 1: raise ValueError('Koiwai historical farm photograph is missing or duplicated')
+        return [{'url': urljoin(url, photos[0]['src']), 'type': '历史牧场景观',
+                 'reported_caption': '', 'source': url, 'context_year': ''}]
+    if url in ['http://www.eaststud.com/', 'https://www.eaststud.com/']:
+        if farm_name(name) != 'イーストスタッド' or not soup.title or '株式会社ジャパンレースホースエージェンシー' not in text(soup.title):
+            raise ValueError('East Stud official facility identity changed')
+        scenes = {'2022slide_10.jpg': '厩舍外观', '2022slide_07.jpg': '放牧地与厩舍'}
+        photos = []
+        for image in soup.select('.slider > div > img[src]'):
+            original = urljoin(url, image['src'])
+            path = urlsplit(original).path
+            filename = path.rsplit('/', 1)[-1]
+            if (urlsplit(original).hostname != 'www.eaststud.com' or filename not in scenes
+                    or path != '/wp/wp-content/uploads/2022/03/'+filename): continue
+            photos.append({'url': original, 'type': scenes[filename], 'reported_caption': '',
+                           'source': url, 'context_year': ''})
+        if len(photos) != 2 or len({photo['url'] for photo in photos}) != 2:
+            raise ValueError('East Stud facility scenery photographs are missing or duplicated')
+        return photos
     if url == 'https://www.yushun-company.com/company/':
         heading = next((entry for entry in soup.select('.entry-content h2')
                         if farm_name(text(entry)) == farm_name(name)+'概要'), None)

@@ -27,11 +27,48 @@ def jra_course_photos(html, url, expected_name):
     return {'name': expected_name, 'source': url, 'images': images}
 
 
+def nar_course_photos(html, url, expected_name):
+    """Read named venue photographs from the NAR racecourse directory."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit
+    soup = BeautifulSoup(html, 'lxml')
+    page = re.fullmatch(r'/guide/(\d{2})/', urlsplit(url).path)
+    headings = [heading for heading in soup.select('h3') if heading.get_text(' ', strip=True) == expected_name+'競馬場']
+    if urlsplit(url).hostname != 'www.keiba.go.jp' or not page or len(headings) != 1:
+        raise ValueError('NAR racecourse guide identity changed')
+    photos = []
+    for image in soup.select('img[src][alt]'):
+        caption = re.fullmatch(re.escape(expected_name)+r'競馬場 写真([12])', image['alt'])
+        original = urljoin(url, image['src'])
+        if (not caption or urlsplit(original).hostname != 'www.keiba.go.jp'
+                or urlsplit(original).path != '/img/guide/'+page[1]+'/course_detail_0'+caption[1]+'.jpg'): continue
+        photos.append({'url': original, 'label': '场地景观 '+caption[1], 'source': url})
+    if not photos or len({photo['url'] for photo in photos}) != len(photos):
+        raise ValueError('NAR venue photographs are missing or duplicated')
+    return {'name': expected_name, 'source': url, 'source_label': 'NAR · 赛马场指南', 'images': photos}
+
+
 def operator_course_photos(html, url, expected_name):
     """Read venue photographs from named sections of the operator's facility guide."""
     from bs4 import BeautifulSoup
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
+    if url == 'https://www.f-keiba.com/guide/index.html':
+        if (expected_name != '船橋' or not soup.title or soup.title.get_text(strip=True) != '船橋競馬場ガイド｜船橋ケイバ'
+                or not any(heading.get_text(' ', strip=True) == '船橋競馬場ガイド' for heading in soup.select('h1'))):
+            raise ValueError('Funabashi official facility guide identity changed')
+        scenes = {'競馬場全景': ('pic_keibajo_full.jpg', '改建后全景'),
+                  'スタンド全景': ('pic_stand_full.jpeg', '新看台外观')}
+        photos = []
+        for image in soup.select('img[src][alt]'):
+            if image['alt'] not in scenes: continue
+            filename, label = scenes[image['alt']]
+            original = urljoin(url, image['src'])
+            if urlsplit(original).hostname != 'www.f-keiba.com' or urlsplit(original).path != '/guide/images/guide/'+filename: continue
+            photos.append({'url': original, 'label': label, 'source': url})
+        if len(photos) != 2 or len({photo['url'] for photo in photos}) != 2:
+            raise ValueError('Funabashi venue photographs are missing or duplicated')
+        return {'name': expected_name, 'source': url, 'source_label': '船桥赛马场 · 场地指南', 'images': photos}
     if (url != 'https://www.kasamatsu-keiba.com/facilities' or expected_name != '笠松'
             or not soup.title or soup.title.get_text(strip=True) != '場内施設 | 笠松けいば'
             or not soup.h1 or soup.h1.get_text(strip=True) != 'FACILITIES'):

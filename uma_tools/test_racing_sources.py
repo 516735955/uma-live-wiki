@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
-from racing_pipeline.courses import jra_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
+from racing_pipeline.courses import jra_course_photos, nar_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -81,6 +81,29 @@ class ResultEditionTests(unittest.TestCase):
         for document, source, name in [(html, url, 'Tokyo'), (html, url.replace('japanracing.jp', 'other.example'), 'Nakayama'),
                                        (html.replace('class="photo"', 'class="map"'), url, 'Nakayama')]:
             with self.assertRaises(ValueError): jra_course_photos(document, source, name)
+
+    def test_nar_venue_photos_exclude_other_venues_facility_icons_and_maps(self):
+        source = 'https://www.keiba.go.jp/guide/08/'
+        html = '<h3>川崎競馬場</h3><img alt="川崎競馬場 写真1" src="../../img/guide/08/course_detail_01.jpg">'
+        html += '<img alt="川崎競馬場 写真2" src="../../img/guide/08/course_detail_02.jpg">'
+        html += '<img alt="川崎競馬場 写真1" src="../../img/guide/07/course_detail_01.jpg"><img alt="案内図" src="map.jpg">'
+        profile = nar_course_photos(html, source, '川崎')
+        self.assertEqual(len(profile['images']), 2)
+        self.assertEqual(profile['source_label'], 'NAR · 赛马场指南')
+        for document, url, name in [(html, source, '旧川崎'), (html, source.replace('www.keiba.go.jp', 'other.example'), '川崎'),
+                                    (html.replace('川崎競馬場 写真', '地図'), source, '川崎')]:
+            with self.assertRaises(ValueError): nar_course_photos(document, url, name)
+
+    def test_funabashi_facility_guide_keeps_aerial_and_stand_photographs(self):
+        source = 'https://www.f-keiba.com/guide/index.html'
+        html = '<title>船橋競馬場ガイド｜船橋ケイバ</title><h1>船橋競馬場ガイド</h1>'
+        html += '<img alt="競馬場全景" src="./images/guide/pic_keibajo_full.jpg?20250327">'
+        html += '<img alt="スタンド全景" src="./images/guide/pic_stand_full.jpeg?20250327">'
+        html += '<img alt="ボックスルーム" src="./images/guide/room.jpg">'
+        profile = operator_course_photos(html, source, '船橋')
+        self.assertEqual([row['label'] for row in profile['images']], ['改建后全景', '新看台外观'])
+        with self.assertRaises(ValueError): operator_course_photos(html, source, '笠松')
+        with self.assertRaises(ValueError): operator_course_photos(html.replace('pic_stand_full.jpeg', 'other.jpg'), source, '船橋')
 
     def test_operator_facility_photos_stay_with_the_named_stand_and_exclude_the_map(self):
         url = 'https://www.kasamatsu-keiba.com/facilities'
@@ -1108,6 +1131,30 @@ class ResultEditionTests(unittest.TestCase):
             park += f'<img src="/img/{alt}.png" alt="{alt}">'
         photos = farm_photos(park+'</div></div>', 'https://www.northern-horsepark.jp/', 'ノーザンホースパーク')
         self.assertEqual([row['type'] for row in photos], ['厩舍', '花园'])
+
+    def test_koiwai_history_keeps_the_lead_farm_photo_without_founder_portraits(self):
+        source = 'https://www.koiwai.co.jp/history'
+        base = 'https://www.koiwai.co.jp/wp-content/themes/koiwai_official/assets/img/history/'
+        html = '<title>小岩井農場の歴史｜小岩井農牧株式会社</title><div class="p-top__wrap">'
+        html += f'<img src="{base}history_top.png"></div><img src="{base}history_human01.png">'
+        photos = farm_photos(html, source, '小岩井農場')
+        self.assertEqual(len(photos), 1)
+        self.assertEqual(photos[0]['type'], '历史牧场景观')
+        self.assertEqual(photos[0]['context_year'], '')
+        with self.assertRaises(ValueError): farm_photos(html.replace('history_top.png', 'history_human01.png'), source, '小岩井農場')
+
+    def test_east_stud_gallery_keeps_facility_scenes_and_excludes_horse_portraits(self):
+        source = 'http://www.eaststud.com/'
+        html = '<title>イーストスタッド | 株式会社ジャパンレースホースエージェンシー</title><div class="slider">'
+        for name in ['10', '03', '07']:
+            html += f'<div><img src="https://www.eaststud.com/wp/wp-content/uploads/2022/03/2022slide_{name}.jpg"></div>'
+        html += '<div><img src="https://other.example/wp/wp-content/uploads/2022/03/2022slide_10.jpg"></div></div>'
+        photos = farm_photos(html, source, 'イーストスタッド')
+        self.assertEqual([row['type'] for row in photos], ['厩舍外观', '放牧地与厩舍'])
+        self.assertTrue(all(row['source'] == source and not row['context_year'] for row in photos))
+        self.assertEqual(farm_photos(html, source, '別の牧場'), [])
+        with self.assertRaises(ValueError): farm_photos(html.replace('class="slider"', 'class="other"'), source, 'イーストスタッド')
+        with self.assertRaises(ValueError): farm_photos(html.replace('2022slide_07.jpg', 'portrait.jpg'), source, 'イーストスタッド')
 
     def test_yushun_company_photo_uses_the_named_facility_section(self):
         source = 'https://www.yushun-company.com/company/'
