@@ -108,7 +108,10 @@ async function main() {
         }
         return {text:bodyText, html:'<!doctype html><meta charset="utf-8">' + parsed.body.outerHTML};
       }, await response.text());
-      if (preview.test(document.text) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
+      const basicProfile = /^\/horse\/[\da-z]+\/$/i.test(new URL(url).pathname);
+      const incompleteRegistration = /アカウントの登録が完了していません/.test(document.text);
+      // Public profile facts are complete even when the separate offspring list has a member preview.
+      if (incompleteRegistration || (!basicProfile && preview.test(document.text)) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
         throw new Error('netkeiba member page unavailable: ' + url + '; check the session and registered source identity');
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {
