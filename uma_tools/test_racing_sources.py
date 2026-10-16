@@ -25,9 +25,27 @@ from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
+from racing_pipeline.race_terms import nar_history, nar_introduction_link
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_nar_history_keeps_the_edition_and_excludes_current_results(self):
+        source = 'https://www.keiba.go.jp/dirtgraderace/2026/0311_diolitekinen/introduction.html'
+        html = '<title>レース紹介｜ダイオライト記念 2026年｜ダートグレード競走特設サイト</title><section id="history"><h2>歴史</h2><p>1956年に創設。<span class="name_writer">（筆者）</span></p></section><section id="result">当年の優勝馬</section>'
+        history = nar_history(html, source)
+        self.assertEqual(history['name'], 'ダイオライト記念')
+        self.assertEqual(history['description'], '1956年に創設。')
+        self.assertEqual(history['year'], 2026)
+        self.assertEqual(nar_history(html.replace(' 2026年', ''), source)['year'], 2026)
+        with self.assertRaises(ValueError): nar_history(html.replace('2026年', '2025年'), source)
+        with self.assertRaises(ValueError): nar_history(html.replace('id="history"', 'id="other"'), source)
+        card = source.replace('introduction.html', 'racecard.html')
+        html = '<script>$("#common_navigation").load("common/navigation.html");</script>'
+        read = Mock(return_value='<a href="introduction.html">レース紹介</a>')
+        self.assertEqual(nar_introduction_link(html, card, read), source)
+        read.assert_called_once_with(source.replace('introduction.html', 'common/navigation.html'))
+        with self.assertRaises(ValueError): nar_introduction_link('<a href="https://example.com/introduction.html">other</a>', card, read)
+
     def test_hkjc_word_book_keeps_each_race_separate_and_checks_its_date(self):
         header = 'Saddle Cloth No./ 馬號\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07Jockey\x07\x07\n'
         def field(names):
@@ -1035,6 +1053,26 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race_name('東海テレビ杯金鯱賞'),race_name('金鯱賞'))
         self.assertEqual(race_name('目黒記念（春）'),race_name('目黒記念'))
         self.assertNotEqual(race_name('目黒記念（秋）'),race_name('目黒記念'))
+
+    def test_sponsored_and_historical_series_keep_their_successors(self):
+        for original, series in [
+            ('東海テレビ杯東海ステークス', '東海ステークス'),
+            ('毎日放送賞スワンステークス', 'スワンステークス'),
+            ('MBS賞スワンステークス', 'スワンステークス'),
+            ('サマースプリントシリーズテレビ西日本賞北九州記念', '北九州記念'),
+            ('サマー2000シリーズ農林水産省賞典新潟記念', '新潟記念'),
+            ('日本経済賞', '日経賞'), ('日本短波賞', 'ラジオNIKKEI賞'),
+            ('ニュージーランドトロフィー4歳ステークス', 'ニュージーランドトロフィー'),
+            ('京王杯オータムハンデキャップ', '京成杯オータムハンデキャップ'),
+            ('スポーツニッポン賞金杯', '京都金杯'), ('日刊スポーツ賞金杯', '中山金杯'),
+            ('京都3歳ステークス', '京都2歳ステークス')]:
+            self.assertEqual(race_name(original), race_name(series))
+        self.assertNotEqual(race_name('東海テレビ杯金鯱賞'), race_name('東海テレビ杯東海ステークス'))
+        self.assertNotEqual(race_name('京都牝馬ステークス'), race_name('愛知杯'))
+        self.assertNotEqual(race_name('NHK杯'), race_name('NHKマイルカップ'))
+        self.assertNotEqual(race_name('毎日放送賞京都4歳特別'), race_name('京都新聞杯'))
+        self.assertEqual(race_name('彩の国浦和記念'), race_name('浦和記念'))
+        self.assertNotEqual(race_name('TCK女王盃'), race_name('兵庫女王盃'))
 
     def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
         header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']

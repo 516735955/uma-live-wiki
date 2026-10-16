@@ -1309,7 +1309,9 @@ def build():
             item['facts']=[[label,value] for label,value in item.get('facts',[]) if value]
             if kind=='races':item['surface']=zh(item.get('surface',''))
             if kind=='events':
-                current=next((value for label,value in item['facts'] if label=='现行级别'),'')
+                dated_grades = [(int(match[1]), value) for label, value in item['facts']
+                                if (match := re.fullmatch(r'级别[（(](\d{4})[）)]', label))]
+                current=next((value for label,value in item['facts'] if label=='现行级别'), max(dated_grades, default=(0, ''))[1])
                 if current:
                     item['grade']=current
                     if current not in item.setdefault('grades',[]):item['grades'].append(current)

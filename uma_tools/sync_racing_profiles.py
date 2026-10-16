@@ -17,6 +17,42 @@ def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
 
+def collect_nar_terms(data):
+    from urllib.parse import urlsplit
+    from racing_pipeline.race_terms import nar_history, nar_introduction_link
+    home = 'https://www.keiba.go.jp/dirtgraderace/'
+    accepted = data.setdefault('nar_race_terms', {})
+    failures = data.setdefault('nar_race_term_failures', {})
+    try:
+        page = BeautifulSoup(fetch(home), 'lxml')
+        indexes = {urljoin(home, a['href']) for a in page.select('a[href]')
+                   if re.fullmatch(r'/dirtgraderace/\d{4}/racelist/index\.html', urlsplit(urljoin(home, a['href'])).path)}
+        if not indexes: raise ValueError('NAR annual race directory is missing')
+        requests = set()
+        for index in sorted(indexes):
+            directory = BeautifulSoup(fetch(index), 'lxml')
+            requests.update(urljoin(index, a['href']) for a in directory.select('a[href]')
+                            if re.fullmatch(r'/dirtgraderace/\d{4}/\d{4}_[A-Za-z0-9_-]+/(?:racecard|introduction)\.html', urlsplit(urljoin(index, a['href'])).path))
+        if not requests: raise ValueError('NAR annual race links are missing')
+        curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+        requests.update(source['url'] for event in curated.values() for source in event.get('sources', [])
+                        if re.fullmatch(r'https://www\.keiba\.go\.jp/dirtgraderace/\d{4}/\d{4}_[A-Za-z0-9_-]+/introduction\.html', source.get('url', '')))
+        failures.pop(home, None)
+    except (OSError, ValueError) as error:
+        failures[home] = str(error)[:150]; return
+    for entry in sorted(requests):
+        try:
+            html = fetch(entry)
+            source = entry
+            if not entry.endswith('/introduction.html'):
+                source = nar_introduction_link(html, entry, lambda url: fetch(url, html_required=False))
+                html = fetch(source)
+            accepted[source] = nar_history(html, source)
+            failures.pop(entry, None)
+        except (OSError, ValueError) as error: failures[entry] = str(error)[:150]
+    print('NAR official race histories', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_stations(data):
     from racing_pipeline.facilities import jrha_station, jrha_horse_document, jrha_pdf_header, jrha_horse_identity
     from racing_pipeline.sources import pedigree_name
@@ -508,6 +544,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
                     data['race_term_failures'].pop(link,None)
                 except Exception as error:data['race_term_failures'][link]=str(error)[:150]
         print('race name booklets',len(data['race_terms']),flush=True)
+        collect_nar_terms(data)
     if terms_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     collect_stations(data)

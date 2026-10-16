@@ -1005,6 +1005,7 @@
     "東京ホースレーシング": "东京赛马"
   },
   "terms": {
+    "毎日放送": "每日放送",
     "100 Ascot Avenue Remuera Auckland 1050": "奥克兰雷穆埃拉阿斯科特大道100号，1050",
     "222-250 Manukau Rd Pukekohe Auckland": "奥克兰普基科希马努考路222—250号",
     "22 Elm Street Avondale Auckland 1026": "奥克兰雅芳谷榆树街22号，1026",
@@ -7525,6 +7526,225 @@
     "event-羽田盃(s1)3歳オープン重賞": "event-羽田盃"
   },
   "events": {
+    "event-さきたま杯": {
+      "zh": "埼玉杯", "description": "2024年升为JpnI的浦和短距离交流重赏。",
+      "facts": [["名称", "埼玉杯"], ["级别（2026）", "JpnI"]],
+      "paragraphs": [{"title": "从GIII到JpnI", "text": "埼玉杯于1997年作为GIII泥地分级赛创设，2011年升为JpnII，2024年再升为JpnI。赛期最初在9月，2005年起改至5月下旬或6月初，2024年移至6月中旬。"}, {"title": "短途路线的上半年冠军战", "text": "2024年升级时，参赛年龄由四岁以上扩大为三岁以上，负重从按重赏成绩加磅的别定制改为定量制，成为上半年泥地短途路线的重要冠军战。"}],
+      "sources": [{"label": "NAR · 埼玉杯沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0624_sakitamahai/introduction.html"}]
+    },
+    "event-tck女王盃": {
+      "zh": "TCK女王杯", "description": "1998年创设、在大井举办至2023年的牝马交流重赏。",
+      "paragraphs": [{"title": "大井的牝马重赏", "text": "TCK女王杯于1998年创设，是大井首场牝马泥地分级赛。2003年以前采用2000米，后来改为外圈1800米，也是通往川崎女皇杯的赛事。"}, {"title": "后续赛事调整", "text": "随着成年牝马路线调整，2024年赛事舞台移往园田，设立兵库女王杯，并以第一届重新计数。这里保留大井时期的TCK女王杯历届记录。"}],
+      "sources": [{"label": "NAR · TCK女王杯沿革（2023）", "url": "https://www.keiba.go.jp/dirtgraderace/2023/0125_TCKjo-ohai/introduction.html"}, {"label": "NAR · 首届兵库女王杯（2024）", "url": "https://www.keiba.go.jp/furlong/2024/20240404_01/"}]
+    },
+    "event-名古屋大賞典": {
+      "zh": "名古屋大赏典", "description": "由春季移至年末、随名古屋赛马场迁址调整距离的交流重赏。",
+      "paragraphs": [{"title": "中央与地方交流", "text": "名古屋大赏典于1996年成为中央与地方交流重赏。历届冠军包括醒目飞鹰、北港火山等后来赢得GI或JpnI的赛马。"}, {"title": "迁址后的赛事", "text": "2023年赛事在迁址后的名古屋赛马场举行，距离由旧场的1900米调整为2000米。2023年以前在3月举行，2024年起改至12月。"}],
+      "sources": [{"label": "NAR · 名古屋大赏典沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/1223_nagoyadaishoten/introduction.html"}]
+    },
+    "event-佐賀記念": {
+      "zh": "佐贺纪念", "description": "为纪念佐贺赛马场迁至鸟栖而创设的交流重赏。",
+      "paragraphs": [{"title": "迁址纪念赛的起点", "text": "佐贺赛马场于1972年从佐贺市迁往鸟栖市，翌年创设开设纪念。早期限定三岁或三、四岁马，1978年起面向成年马；距离曾采用1800米、2000米，1979年起改为2500米。"}, {"title": "改称佐贺纪念", "text": "1995年成为中央交流重赏并缩短至2000米，1997年列为GIII，同时采用佐贺纪念之名。赛事原多在6至7月举行，2001年随夏季冠军赛创设而移至2月。"}],
+      "sources": [{"label": "NAR · 佐贺纪念沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0212_sagakinen/introduction.html"}]
+    },
+    "event-兵庫チャンピオンシップ": {
+      "zh": "兵库冠军赛", "description": "从1870米转为1400米的三岁泥地重赏。",
+      "paragraphs": [{"title": "兵库纯血马赛事的扩展", "text": "兵库竞马于1999年引入纯血两岁马，翌年为首批升为三岁的马匹创设兵库冠军赛，初列GIII，2004年升为GII。"}, {"title": "三岁短途路线", "text": "赛事原在园田采用1870米，2024年缩短至1400米，成为三岁泥地短途路线的春季重要赛事。"}],
+      "sources": [{"label": "NAR · 兵库冠军赛沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0506_hyogochampionship/introduction.html"}]
+    },
+    "event-エンプレス杯": {
+      "zh": "女皇杯", "description": "以清藤纪念为前身的川崎牝马重赏。",
+      "paragraphs": [{"title": "清藤纪念到女皇杯", "text": "赛事于1955年以清藤纪念之名创设，纪念从川崎出道、于1951年赢得中央橡树大赛的清藤。1991年改称女皇杯，清藤纪念保留为副名。"}, {"title": "距离与举办季节", "text": "距离历经1800米、1700米、2000米及2200米等变化，1998年起采用2100米。1995年开放中央交流，1997年列为GII；比赛曾在夏季举行，2003年后移至冬末春初，2024年起随成年牝马路线调整至5月上旬。"}],
+      "sources": [{"label": "NAR · 女皇杯沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0513_empresshai/introduction.html"}]
+    },
+    "event-クイーン賞": {
+      "zh": "女王赏", "description": "1955年创设、举办季节数度调整的船桥牝马重赏。",
+      "paragraphs": [{"title": "牝马交流赛事", "text": "女王赏首届于1955年举行，1997年起开放中央交流。比赛曾在春季与夏季举行，2004年后多安排在12月上旬或11月下旬，2006年改用让磅制。2024年移至年初，并成为全国牝马系列赛成年马春季赛季的一站。"}],
+      "sources": [{"label": "NAR · 女王赏沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0211_queensho/introduction.html"}]
+    },
+    "event-マーキュリーカップ": {
+      "zh": "水星杯", "description": "先在水泽、后移至盛冈举行的2000米交流重赏。",
+      "paragraphs": [{"title": "水泽到盛冈", "text": "水星杯于1997年创设，前三届在水泽举行，2000年起移至盛冈。距离自首届起一直为2000米。"}, {"title": "明正歌剧纪念", "text": "岩手名马明正歌剧赢得了1998年的第二届赛事，比赛后来增设纪念它的副名。"}],
+      "sources": [{"label": "NAR · 水星杯沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0720_mercurycup/introduction.html"}]
+    },
+    "event-白山大賞典": {
+      "zh": "白山大赏典", "description": "金泽的传统长距离泥地重赏。",
+      "paragraphs": [{"title": "距离与分级", "text": "白山大赏典于1981年创设，首届距离2300米，翌年改为2600米。1997年列为GIII泥地分级赛，并改为2100米。2007年受马流感影响，以金泽所属马限定的地方重赏形式举行。"}],
+      "sources": [{"label": "NAR · 白山大赏典沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0922_hakusandaishoten/introduction.html"}]
+    },
+    "event-レディスプレリュード": {
+      "zh": "雌马序曲赛", "description": "从TCK雌马赛发展而来的JBC牝马经典赛前哨战。",
+      "paragraphs": [{"title": "TCK雌马赛到雌马序曲赛", "text": "赛事于2003年以TCK雌马赛之名创设，最初为地方全国交流赛，通常靠近JBC赛期举办。2011年JBC牝马经典赛创设时采用现名，并开放中央交流，纳入通往JBC的前哨路线；2013年列为JpnII。"}],
+      "sources": [{"label": "NAR · 雌马序曲赛沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/1006_ladiesprelude/introduction.html"}]
+    },
+    "event-浦和記念": {
+      "zh": "浦和纪念", "description": "1980年创设、曾冠名彩之国的浦和2000米重赏。",
+      "paragraphs": [{"title": "浦和的中距离交流赛", "text": "浦和纪念自1980年首届起采用2000米。1996年成为中央与地方交流重赏，1997年列为GII。2000年改名彩之国浦和纪念，2009年恢复浦和纪念之名。"}],
+      "sources": [{"label": "NAR · 浦和纪念沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/1125_urawakinen/introduction.html"}]
+    },
+    "event-兵庫ゴールドトロフィー": {
+      "zh": "兵库金奖杯", "description": "兵库引入纯血马后创设的成年马交流重赏。",
+      "paragraphs": [{"title": "兵库纯血马路线", "text": "园田与姬路于1999年引入纯血马，随后逐步建立泥地分级赛事。兵库金奖杯于2001年举行首届，列为GIII，为三岁马与成年马提供共同参赛的交流舞台。"}],
+      "sources": [{"label": "NAR · 兵库金奖杯沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/1224_hyogogoldtrophy/introduction.html"}]
+    },
+    "event-jbcクラシック": {
+      "zh": "JBC经典赛", "description": "JBC泥地赛马祭典中的中距离冠军战。",
+      "paragraphs": [{"title": "JBC的创设", "text": "JBC借鉴美国育马者杯，以育马界主导的泥地冠军日为目标。经典赛与短途赛于2001年10月31日在大井组成首届赛事，后来按全国赛马场轮流举办的理念发展；经典赛距离随举办场地的赛道条件调整。"}],
+      "sources": [{"label": "NAR · JBC创设与发展", "url": "https://www.keiba.go.jp/jbc2025/about.html"}, {"label": "NAR · JBC经典赛沿革", "url": "https://www.keiba.go.jp/dirtgraderace/2021/1103_JBCclassic/introduction.html"}]
+    },
+    "event-jbcスプリント": {
+      "zh": "JBC短途赛", "description": "与经典赛一同创设、考验泥地速度能力的JBC赛事。",
+      "paragraphs": [{"title": "速度冠军战", "text": "JBC短途赛与JBC经典赛于2001年共同创设，首届在大井采用1200米。JBC以全国赛马场轮流举办为基本理念，短途赛也随场地调整距离，例如2005年名古屋一届为1400米。"}],
+      "sources": [{"label": "NAR · JBC创设与发展", "url": "https://www.keiba.go.jp/jbc2025/about.html"}, {"label": "NAR · 早期JBC正式记录", "url": "https://www.keiba.go.jp/jbc2006/seiseki/index.html"}]
+    },
+    "event-jbcレディスクラシック": {
+      "zh": "JBC牝马经典赛", "description": "2011年加入JBC的牝马冠军战。",
+      "paragraphs": [{"title": "牝马的JBC舞台", "text": "JBC在经典赛与短途赛之外，于2011年增设牝马经典赛，为牝马提供冠军日的独立赛事。赛事随JBC主要会场轮流举办，各届的赛马场与距离分别记录。"}],
+      "sources": [{"label": "NAR · JBC赛事体系", "url": "https://www.keiba.go.jp/jbc2026/about/"}]
+    },
+    "event-jbc2歳優駿": {
+      "zh": "JBC两岁优骏", "description": "2020年加入JBC、在北海道门别举办的两岁马赛事。",
+      "paragraphs": [{"title": "两岁马加入冠军日", "text": "JBC于2020年增加两岁优骏，赛事体系由此涵盖经典、短途、牝马及两岁四类。两岁优骏设于北海道马产地的门别赛马场，与JBC主要会场联动举办。"}],
+      "sources": [{"label": "NAR · JBC赛事体系", "url": "https://www.keiba.go.jp/jbc2026/about/"}]
+    },
+    "event-ダイオライト記念": {
+      "zh": "戴奥莱特纪念", "description": "以圣烈特之父命名的船桥长距离泥地重赏。",
+      "paragraphs": [{"title": "戴奥莱特之名", "text": "戴奥莱特是从英国进口、曾驻于千叶县下总御料牧场的种牡马，子代包括日本首匹三冠马圣烈特。船桥于1956年以其名字创设这场纪念赛。"}, {"title": "长距离赛事沿革", "text": "比赛在1956至1960年采用1800米，1961至1975年为2000米，1976年起延长至2400米。1996年成为中央与地方交流重赏，1998年列为GII。"}],
+      "sources": [{"label": "NAR · 戴奥莱特纪念沿革（2025）", "url": "https://www.keiba.go.jp/dirtgraderace/2025/0312_diolitekinen/introduction.html"}]
+    },
+    "event-日本テレビ盃": {
+      "zh": "日本电视台杯", "description": "从NTV杯延续而来的船桥中距离交流重赏。",
+      "paragraphs": [{"title": "NTV杯到日本电视台杯", "text": "赛事于1954年以NTV杯之名创设，最初为2000米南关东重赏。1998年列为GIII泥地分级赛并缩短至1800米，1999年改称日本电视台杯，2002年升为GII。2007年受马流感影响，仅以南关东限定的无分级重赏形式举行。"}],
+      "sources": [{"label": "NAR · 日本电视台杯沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0930_nippontvhai/introduction.html"}]
+    },
+    "event-全日本2歳優駿": {
+      "zh": "全日本两岁优骏", "description": "川崎的传统两岁泥地冠军战，1950年创设。",
+      "paragraphs": [{"title": "南关东的早期重赏", "text": "赛事于1950年以全日本三才优骏之名创设，首届距离1200米，1951年改为1400米，1956年增至1500米，1959年定为1600米。1988年名称中的“三才”改写为“三岁”，2001年随日本采用国际马龄口径改称全日本两岁优骏。"}, {"title": "分级与国际化", "text": "1997年列为GII泥地分级赛，2002年升为GI，2018年起作为国际赛事举办。旧三岁与现行两岁指同一年龄阶段。"}],
+      "sources": [{"label": "NAR · 全日本两岁优骏沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/1216_zen-nipponnisaiyushun/introduction.html"}]
+    },
+    "event-かきつばた記念": {
+      "zh": "燕子花纪念", "description": "伴随名古屋赛马场迁址调整距离的短距离交流重赏。",
+      "paragraphs": [{"title": "旧场1400米与新场1500米", "text": "赛事首届于1999年举办，原在黄金周采用1400米。2017年改用让磅制，2022年随名古屋赛马场迁址改为1500米；2024年赛期移至2月下旬，负重改为按重赏成绩加磅的别定制。"}],
+      "sources": [{"label": "NAR · 燕子花纪念沿革（2026）", "url": "https://www.keiba.go.jp/dirtgraderace/2026/0223_kakitsubatakinen/introduction.html"}]
+    },
+    "event-ブリーダーズゴールドカップ": {
+      "zh": "育马者金杯", "description": "由育马界推动创设、后来改为牝马限定的北海道重赏。",
+      "paragraphs": [{"title": "育马界的交流赛事", "text": "育马者金杯于1989年创设，体现由育马界主导赛马祭典的构想，长期为中央与地方马提供交锋舞台。泥地分级制度建立后，赛事曾列为GII、JpnII；2014年改为牝马限定赛，并调整为JpnIII。"}],
+      "sources": [{"label": "NAR · 育马者金杯创设背景", "url": "https://www.keiba.go.jp/furlong/2022/20220811_01/"}, {"label": "NAR · 2014年牝马赛制调整", "url": "https://www.keiba.go.jp/furlong/2014/tokusyu/gdj_data/k-140814.html"}]
+    },
+    "event-セントライト記念": {
+      "zh": "圣烈特纪念", "description": "纪念日本首匹三冠马圣烈特的三岁马重赏。",
+      "facts": [["名称", "圣烈特纪念"], ["级别（2026）", "GII"]],
+      "paragraphs": [{"title": "圣烈特之名", "text": "赛事于1947年创设，以日本首匹三冠马、殿堂马圣烈特命名。创设时为草地2400米，1980年起采用2200米；负重曾经历别定与定量制，2003年改为马龄负重。2014年起冠名朝日杯，历届记录仍保留比赛当年的名称。"}, {"title": "菊花赏前哨战", "text": "按2026年JRA安排，前三名获得菊花赏优先出赛权。朝日新闻社提供赛事赠赏。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0406.pdf"}, {"label": "JRA圣烈特纪念沿革", "url": "https://www.jra.go.jp/keiba/thisweek/2025/0915_1/race.html"}]
+    },
+    "event-札幌2歳ステークス": {
+      "zh": "札幌两岁锦标", "description": "从北海道三岁锦标延续而来的两岁马重赏。",
+      "facts": [["名称", "札幌两岁锦标"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "名称与距离的变迁", "text": "赛事于1966年以“北海道三岁锦标”之名创设，1983年改称“札幌三岁锦标”。2001年日本改用国际马龄口径后，名称改为札幌两岁锦标；旧称三岁对应现行两岁。比赛最初在泥地1200米举行，札幌新设草地赛道后改用草地1200米，1997年延长至1800米。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0201.pdf"}]
+    },
+    "event-cbc賞": {
+      "zh": "CBC赏", "description": "由CBC电视台提供赠赏的短途重赏。",
+      "facts": [["名称", "CBC赏"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "从砂地1800米到草地短途", "text": "CBC赏于1965年创设，首届采用砂地1800米。距离与条件历经调整，1981年改为草地1200米；举办季节和负重条件也曾变化。按2026年赛事安排，CBC赏为GIII让磅赛，列入夏季短途系列赛。"}, {"title": "CBC之名", "text": "CBC电视台总部位于名古屋市中区，属于JNN电视网。赛事名称取自该台简称，由其提供赠赏。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0207.pdf"}]
+    },
+    "event-北九州記念": {
+      "zh": "北九州纪念", "description": "从中距离赛转为1200米短途的夏季让磅重赏。",
+      "facts": [["名称", "北九州纪念"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "中距离到短途", "text": "北九州纪念于1966年创设，最初是草地2000米让磅赛，1969年缩短至1800米，1972年改用别定负重。2006年重整为草地1200米让磅赛，成为夏季短途路线的一站。"}, {"title": "西日本电视台赠赏", "text": "赛事由西日本电视台提供赠赏。该台1958年开播，总部位于福冈市，属于富士电视台系列。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0210.pdf"}]
+    },
+    "event-小倉記念": {
+      "zh": "小仓纪念", "description": "小仓草地2000米的传统夏季重赏。",
+      "facts": [["名称", "小仓纪念"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "负重条件的变化", "text": "小仓纪念于1965年创设，最初为草地2000米让磅赛。1995年改为别定制，2000年恢复让磅制；按2026年安排，赛事列入夏季2000系列赛。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0210.pdf"}]
+    },
+    "event-青葉賞": {
+      "zh": "青叶赏", "description": "与日本德比采用相同距离的三岁马前哨战。",
+      "facts": [["名称", "青叶赏"], ["级别（2026）", "GII"]],
+      "paragraphs": [{"title": "通往日本德比", "text": "青叶赏于1994年由公开特别赛升为重赏，与东京优骏同在东京草地2400米举行。按2026年JRA安排，前两名获得东京优骏优先出赛权。"}, {"title": "青叶与冠名", "text": "青叶意指青翠繁茂的树叶。赛事由总部位于东京都港区的东京电视台提供赠赏，冠名为东京电视台杯。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0205.pdf"}]
+    },
+    "event-福島記念": {
+      "zh": "福岛纪念", "description": "从夏季移至秋季的福岛草地2000米让磅重赏。",
+      "facts": [["名称", "福岛纪念"], ["级别（2025）", "GIII"]],
+      "paragraphs": [{"title": "福岛的传统重赏", "text": "福岛纪念于1965年创设，采用三岁以上马的草地2000米让磅赛制。赛事最初代表福岛夏季赛期，后来移至秋季举行。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2025年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0303.pdf"}]
+    },
+    "event-七夕賞": {
+      "zh": "七夕赏", "description": "以七夕节命名的福岛夏季中距离重赏。",
+      "facts": [["名称", "七夕赏"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "赛事沿革", "text": "七夕赏于1965年创设，最初采用草地1800米。1976至1979年曾名为东北纪念，1980年延长至2000米；按2026年安排，赛事列入夏季2000系列赛。"}, {"title": "七夕之名", "text": "七夕是日本五节句之一，通常在7月7日庆祝，部分地区于8月举办活动。福岛赛马场场内的玫瑰园也以七夕夜空为设计主题。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0203.pdf"}]
+    },
+    "event-キャピタルステークス": {
+      "zh": "首都锦标", "description": "赛名取自英语Capital，由法国赛马协会提供赠赏。",
+      "facts": [["名称", "首都锦标"], ["级别（2025）", "L"]],
+      "paragraphs": [{"title": "赛名与交流", "text": "Capital意为首都、首府或中央机关所在城市。2025年赛事由法国赛马协会提供赠赏；该协会成立于1995年，负责法国多座赛马场的比赛，包括巴黎隆尚的凯旋门赏。"}],
+      "sources": [{"label": "JRA赛事名称说明（2025年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0505.pdf"}]
+    },
+    "event-愛知杯": {
+      "zh": "爱知杯", "description": "参赛资格、赛期与距离多次调整的传统重赏。",
+      "facts": [["名称", "爱知杯"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "资格与赛程调整", "text": "爱知杯于1963年创设，1972年起限定父亲为日本产马的赛马参加，2004年改为牝马限定赛。2025年赛期从1月移至3月，承接原京都牝马锦标的草地1400米距离；早期中距离比赛仍属于爱知杯自身的历届记录。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0107.pdf"}]
+    },
+    "event-マリーンステークス": {
+      "zh": "海洋锦标", "description": "与美国德尔马赛马场交流的函馆赛事。",
+      "paragraphs": [{"title": "海洋与交流赛事", "text": "Marine在英语中有海洋、海产或航海相关的含义。赛事与美国加利福尼亚州的德尔马赛马场结为交换赛事；德尔马与函馆两处赛马场都能从看台远望海景。"}],
+      "sources": [{"label": "JRA赛事名称说明（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0102.pdf"}]
+    },
+    "event-アイビスサマーダッシュ": {
+      "zh": "朱鹭夏季短途锦标", "description": "以新潟直线草地1000米为舞台的重赏。",
+      "facts": [["名称", "朱鹭夏季短途锦标"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "直线短途", "text": "赛事于2001年创设，采用直线草地1000米。按2026年条件，为三岁以上马的别定重赏，并列入夏季短途系列赛。"}, {"title": "朱鹭之名", "text": "Ibis意为朱鹭。朱鹭是日本特别天然纪念物，也是新潟县的县鸟；新潟赛马场的朱鹭看台同样以此命名。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0204.pdf"}]
+    },
+    "event-函館スプリントステークス": {
+      "zh": "函馆短途锦标", "description": "由札幌短途锦标更名而来的北海道短途重赏。",
+      "facts": [["名称", "函馆短途锦标"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "从札幌到函馆", "text": "赛事于1994年以札幌短途锦标之名创设。随着札幌与函馆赛期调整，1997年起移至函馆举行并采用现名；按2026年赛程，作为夏季短途系列赛首站。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0102.pdf"}]
+    },
+    "event-キーンランドカップ": {
+      "zh": "坚兰杯", "description": "以美国肯塔基州坚兰赛马场命名的短途重赏。",
+      "facts": [["名称", "坚兰杯"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "从公开赛到重赏", "text": "坚兰杯于1996年以公开特别赛创设，比赛条件与距离历经调整，2006年升为GIII。按2026年安排，冠军获得短途马锦标优先出赛权。"}, {"title": "坚兰之名", "text": "坚兰赛马场位于美国肯塔基州列克星敦，周边是著名的纯血马产区。赛马场除举办比赛外，也举行纯血马拍卖。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0201.pdf"}]
+    },
+    "event-京都2歳ステークス": {
+      "zh": "京都两岁锦标", "description": "从1959年延续、2014年升为重赏的两岁马赛事。",
+      "facts": [["名称", "京都两岁锦标"], ["级别（2025）", "GIII"]],
+      "paragraphs": [{"title": "距离与重赏化", "text": "赛事始于1959年，旧马龄口径下曾名为京都三岁锦标。1989年以前采用草地1400至1600米，1990年延长至1800米，2002年再增至2000米；2014年由公开特别赛升为重赏。"}, {"title": "日经电台赠赏", "text": "日经电台是日经广播社运营的短波广播电台，长期转播中央赛马。赛事由其提供赠赏，冠名日经电台杯。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2025年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0408.pdf"}]
+    },
+    "event-新潟記念": {
+      "zh": "新潟纪念", "description": "随新潟赛马恢复而创设的草地2000米重赏。",
+      "facts": [["名称", "新潟纪念"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "夏季中距离路线", "text": "新潟纪念于1965年新潟恢复赛马时创设，长期采用三岁以上马的草地2000米让磅赛制，2025年改为别定负重。赛事曾在秋季举行，1974年起固定于夏季；按2026年安排，是夏季2000系列赛的最后一站。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0304.pdf"}]
+    },
+    "event-中京記念": {
+      "zh": "中京纪念", "description": "由中京开设纪念演变而来的中京传统重赏。",
+      "facts": [["名称", "中京纪念"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "赛名与条件", "text": "赛事前身为1953年举行的中京开设纪念，翌年改称中京纪念。曾长期采用让磅制，2025年起改为别定负重；按2026年安排，列入夏季一哩系列赛。早期的丰田赏冠名及当年中距离赛制保留在各届比赛中。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0207.pdf"}, {"label": "JRA丰田赏中京纪念正式记录", "url": "https://www.jra.go.jp/datafile/seiseki/replay/2012/064.html"}]
+    },
+    "event-ニュージーランドトロフィー": {
+      "zh": "新西兰奖杯", "description": "由日本与新西兰赛马交流发展而来的一哩前哨战。",
+      "facts": [["名称", "新西兰奖杯"], ["级别（2026）", "GII"]],
+      "paragraphs": [{"title": "交流赛到重赏", "text": "前身是1971年接受新西兰丰盛湾赛马俱乐部赠杯而举办的绿色锦标。1983年以“新西兰奖杯四岁锦标”之名列为重赏；1996年NHK一哩杯创设后，赛事成为其前哨战。旧称四岁采用当时日本马龄口径，对应现行三岁。"}, {"title": "NHK一哩杯资格", "text": "按2026年JRA安排，前三名获得NHK一哩杯优先出赛权。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0306.pdf"}]
+    },
+    "event-京成杯オータムハンデキャップ": {
+      "zh": "京成杯秋季让磅", "description": "从京王杯旧称延续而来的秋季一哩让磅重赏。",
+      "facts": [["名称", "京成杯秋季让磅"], ["级别（2026）", "GIII"]],
+      "paragraphs": [{"title": "京王杯到京成杯", "text": "赛事前身为1956年创设的秋季让磅赛，1959年改称京王杯秋季让磅，1998年采用现名。创设时距离为草地1600米，中间曾增至1800米，1984年恢复1600米。"}, {"title": "京成电铁赠赏", "text": "京成电铁总部位于千叶县市川市，为赛事提供赠赏。按2026年安排，赛事为夏季一哩系列赛最后一站。"}],
+      "sources": [{"label": "JRA赛事名称与沿革（2026年）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0406.pdf"}]
+    },
     "event-紅梅ステークス": {
       "description": "以开红花的梅树命名。",
       "paragraphs": [
@@ -8814,6 +9034,7 @@
     },
     "event-東海ステークス": {
       "description": "1984年创设，2025年起改在夏季举行的泥地重赏。",
+      "facts": [["名称", "东海锦标"], ["级别（2025）", "GIII"]],
       "paragraphs": [
         {
           "title": "赛事沿革",
@@ -11323,32 +11544,6 @@
         {
           "label": "JRA 赛事名称与沿革（2026）",
           "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0101.pdf"
-        }
-      ]
-    },
-    "event-テレビ東京杯青葉賞": {
-      "zh": "青叶赏",
-      "description": "与日本德比同程的前哨战。",
-      "facts": [
-        [
-          "名称",
-          "青叶赏"
-        ],
-        [
-          "级别（2026）",
-          "GII"
-        ]
-      ],
-      "paragraphs": [
-        {
-          "title": "赛事沿革",
-          "text": "1994 年升为重赏。与东京优骏同在东京草地 2400 米举行，前两名取得日本德比优先出赛资格。“青叶”指茂盛的绿叶。"
-        }
-      ],
-      "sources": [
-        {
-          "label": "JRA 赛事名称与沿革（2026）",
-          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0205.pdf"
         }
       ]
     },
@@ -14938,7 +15133,7 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "1985 年在英国出道，1986 年取得首胜，同年赢得乔治五世让磅赛、苏格兰德比及英国圣烈治锦标，并赴日本参加日本杯。1987 年赢得圣云大赛、杰弗里弗里尔锦标及金巴伦小屋锦标。1988 年再赢约克郡杯，最后出赛为第二次参加的日本杯，获第六名。"
+      "text": "1985 年在英国出道，1986 年取得首胜，同年赢得乔治五世让磅赛、苏格兰德比及英国圣烈治锦标。1987 年赢得圣云大赛、杰弗里弗里尔锦标及金巴伦小屋锦标，随后首次赴日本参加日本杯，获第五名。1988 年再赢约克郡杯，最后出赛为第二次参加的日本杯，获第六名。"
         }
       ],
       "fact_overrides": {

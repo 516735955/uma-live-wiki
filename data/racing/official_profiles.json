@@ -62601,5 +62601,350 @@
       "address": "100 Ascot Avenue Remuera Auckland 1050",
       "verified_at": "2026-10-16"
     }
-  }
+  },
+  "nar_race_terms": {
+    "https://www.keiba.go.jp/dirtgraderace/2026/0121_bluebirdcup/introduction.html": {
+      "name": "ブルーバードカップ",
+      "year": 2026,
+      "description": "1956年の創設から97年まではアラブ系3歳馬の重賞として行われた。サラ系（オールカマー）3歳馬の重賞となった98年の2着アトミックサンダー（船橋）はのちの東京ダービー馬。03年にはナイキアディライト（船橋）が当レースから重賞4連勝で東京ダービーを制すと、同年のNARグランプリ3歳最優秀馬に選出された。06〜16年は特別戦で、その後は準重賞として行われていたが、23年度（24年）からJpnIIIのダートグレード競走となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0121_bluebirdcup/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0211_queensho/introduction.html": {
+      "name": "クイーン賞",
+      "year": 2026,
+      "description": "第1回が行われたのは1955年。97年から中央交流となり、10月実施だった99年の勝ち馬ファストフレンド（JRA）は、GI初挑戦となった同年の東京大賞典で2着に好走すると、2000年には牝馬としてはじめて帝王賞、東京大賞典の両GIを同一年度に制した。春や夏に行われた時期もあったが、04年以降は12月上旬（もしくは11月下旬）に定着し、06年からはハンデ戦に。20年の勝ち馬サルサディオーネ（大井）はその年ダートグレード競走2勝を挙げ、NARグランプリ4歳以上最優秀牝馬に選出されている。24年から年明け実施に変更され、グランダム・ジャパン古馬春シーズンの一戦ともなった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0211_queensho/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0212_sagakinen/introduction.html": {
+      "name": "佐賀記念",
+      "year": 2026,
+      "description": "佐賀競馬場が佐賀市から鳥栖市へ移転（1972年）したことを記念し、「開設記念」として73年に創設。当初は3歳限定もしくは3・4歳限定戦だったが、78年から古馬重賞に。距離も当初は1800mや2000mで行われていたが、79年からは2500mとなった。94年までは佐賀限定重賞だったが、開設20周年記念として行われた92年に限って地方交流の2000mで実施され、笠松所属馬のワンツー決着だった。95年に中央交流となったのにともない、距離も2000mに短縮。GIIIに格付けされた97年に佐賀記念に名称変更された。99年までは6～7月に行われていたが、01年のサマーチャンピオンGIII新設にともない、同年から2月実施となっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0212_sagakinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0218_kumotorisho/introduction.html": {
+      "name": "雲取賞",
+      "year": 2026,
+      "description": "特別戦として行われていた1984年の勝ち馬ロツキータイガー（船橋）は南関東三冠（当時）の東京王冠賞を勝利すると、のちにJRA東京・ジャパンカップGIでシンボリルドルフの2着に健闘。その後もサプライズパワー（船橋）などクラシックの優勝馬を出し、当レースが重賞に格上げされた2019年の勝ち馬ヒカリオーソ（川崎）は令和最初の東京ダービー馬に輝いた。23年度（24年）からJpnIIIのダートグレード競走となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0218_kumotorisho/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0223_kakitsubatakinen/introduction.html": {
+      "name": "かきつばた記念",
+      "year": 2026,
+      "description": "第1回は1999年。2017年からハンデ戦となり、その年は52kgの軽ハンデだったトウケイタイガー（兵庫）が勝利。同馬をはじめ近年では14〜19・23・24年の勝ち馬がダートグレード競走初制覇だった。なお15年コーリンベリー（JRA）は02年サウスヴィグラス（JRA）との親子制覇で、ともにのちにJBCスプリントを制した。第1回から1400mでゴールデンウイークに実施されていたが、名古屋競馬場の移転により22年から距離は1500m。24年から2月下旬に移動しグレード別定戦となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0223_kakitsubatakinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0311_diolitekinen/introduction.html": {
+      "name": "ダイオライト記念",
+      "year": 2026,
+      "description": "英国から輸入され千葉県の下総御料牧場に繋養された種牡馬ダイオライトの名を冠した伝統の重賞。同馬は日本初の三冠馬セントライトなどを出した。1956年の第1回は3・4歳牡馬、57～60年は3・4歳馬、61年から4歳以上となった。56～60年は1800m、61～75年は2000m、76年から2400mとなって現在に至る。96年にJRAとの交流重賞となり、98年にGIIに格付けされた。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0311_diolitekinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0324_kurofunesho/introduction.html": {
+      "name": "黒船賞",
+      "year": 2026,
+      "description": "1998年にGIIIのダートグレード競走として創設。その記念すべき第1回は地元のリバーセキトバが制した。第2回テセウスフリーゼ（JRA）の勝ちタイム1分26秒0が、現在に至るまで高知1400mのコースレコードとなっている。2008年は施行なし、11年は東日本大震災の影響で取止めとなった。なお当レースの勝ち馬からは02年サウスヴィグラス（JRA）、15・16年と連覇したダノンレジェンド（JRA）をはじめ、のちにJBCスプリントを勝利した馬が多く出ており、地方馬でも22年イグナイター（兵庫）が翌23年にJBCスプリントJpnIを制覇。23〜25年と3連覇したシャマル（JRA）は24・25年にかしわ記念JpnIを連覇した。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0324_kurofunesho/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0325_keihinhai/introduction.html": {
+      "name": "京浜盃",
+      "year": 2026,
+      "description": "1978年の第1回を勝ったハツシバオー（大井）や、83年サンオーイ（大井）、86年ハナキオー（大井）、2001年トーシンブリザード（船橋）は南関東三冠馬になり、89年ロジータ（川崎）は浦和・桜花賞から三冠を勝利。当レース創設後の三冠馬6頭中5頭がこのレースを勝っている。23年度（24年）からJpnIIのダートグレード競走となった。25年の勝ち馬ナチュラルライズ（JRA）はダート三冠の羽田盃JpnI、東京ダービーJpnIも勝ち二冠馬となった。なお大井1700mの重賞は、近年ではこの京浜盃のみ行われている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0325_keihinhai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0401_hyogojo-ohai/introduction.html": {
+      "name": "兵庫女王盃",
+      "year": 2026,
+      "description": "前身は1998年創設のTCK女王盃。2024年から園田に移り、時期もレース名も変わったが、エンプレス杯JpnII（24年より3月上旬から5月上旬へ移動）の前哨戦という位置づけは変わらない。西日本で実施される唯一の牝馬ダートグレードとなっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0401_hyogojo-ohai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0408_kawasakikinen/introduction.html": {
+      "name": "川崎記念",
+      "year": 2026,
+      "description": "現在の川崎競馬場は、前身の戸塚競馬場を引き継ぐ形で1950年に開設。それを記念して51年1月に第1回の「開設記念」が行われた。79年には川崎記念に改称。第1回は3000mで、その後さまざまに距離が変遷してきたが85年から2000mとなった。90年から地方全国交流（94年のみ交流休止）、96年からJRAとの交流となり、99年から現在と同じ2100mでの実施となっている。98年GI（のちJpnI）に格付け。長らく1月下旬または2月上旬に行われていたが、ダート競走の体系整備によって2024年から4月上旬の実施となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0408_kawasakikinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0415_tokyosprint/introduction.html": {
+      "name": "東京スプリント",
+      "year": 2026,
+      "description": "前身は1991年創設の東京シティ盃（1400m）。当時は1月に実施されており、秋の東京盃（1200m）とともに貴重な古馬短距離の重賞だった。1200mに距離短縮された2007年の勝ち馬フジノウェーブ（大井）が同年のJBCスプリントJpnIを地方馬として初制覇。東京スプリントに改名しダートグレードとなった09年以降は、16年3着ダノンレジェンド（JRA）、20年2着サブノジュニア（大井）が同じ年のJBCスプリントJpnIを制覇。18年2着キタサンミカヅキ（船橋）は、その年JRA京都で行われたJBCスプリントJpnIで3着に入るなど、勝ち馬以外からも活躍馬が出ている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0415_tokyosprint/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0429_hanedahai/introduction.html": {
+      "name": "羽田盃",
+      "year": 2026,
+      "description": "東京ダービー（当初は春の鞍）より1年遅れ1956年に第1回大井杯として実施、64年の第9回から羽田盃となった。距離は長らく2000mだったが、96年に1800m、99年に1600mに距離短縮となった。2002年には再び距離延長となったが、スタンド改修にともなうゴール板の移動で1790mの設定（03年まで）となり、04年以降は1800mで争われている。24年からJpnI格付となり、JRAも含めたダート三冠の一冠目となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0429_hanedahai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0504_nagoyagrandprix/introduction.html": {
+      "name": "名古屋グランプリ",
+      "year": 2026,
+      "description": "伝統の重賞・東海菊花賞が1993年から2500mに距離延長され、96年から2000年までJRAとの交流重賞として行われていた。01年にはその条件がGII格付のまま第1回名古屋グランプリに引き継がれ、開催時期も12月に移された。名古屋競馬場移設にともない22年から2100mで実施。24年からは5月上旬の実施となった。第1回を笠松のミツアキサイレンスが制したが、第2回以降はJRA馬が勝ち続けている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0504_nagoyagrandprix/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0505_kashiwakinen/introduction.html": {
+      "name": "かしわ記念",
+      "year": 2026,
+      "description": "船橋競馬場の前身で、1950年まで開催されていた柏競馬場を記念したレース。1978年に1800mの南関東準重賞として創設され、89年に南関東重賞に格上げ。96年にダート交流重賞となり、同時に距離1600mとなった。97年にGIIIに格付けされると、02年にGIIとなり、そして05年にGIに格上げされた。なお、02年まで別定戦だったが、03年から定量戦として行われている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0505_kashiwakinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0506_hyogochampionship/introduction.html": {
+      "name": "兵庫チャンピオンシップ",
+      "year": 2026,
+      "description": "兵庫競馬にサラブレッド2歳馬が導入されたのが1999年。その最初の世代が3歳になった2000年にダートグレード競走のGIIIとして新設。04年にはGIIに格上げされた。第1回を笠松のミツアキサイレンスが勝ち、第2回には地元兵庫のロードバクシンが勝って兵庫三冠を達成。しかしその後はJRA馬が勝ち続けている。園田1870mで争われていたが、24年からは1400mに距離短縮となり、3歳短距離路線の春の頂点競走となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0506_hyogochampionship/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0513_empresshai/introduction.html": {
+      "name": "エンプレス杯",
+      "year": 2026,
+      "description": "川崎デビューで1951年に中央のオークスを制したキヨフジの名を冠し、牝馬重賞の「キヨフジ記念」として55年に創設された。当初距離は1800m、1700m、2000m、2200mとさまざまに変遷、60年からしばらく2000mで争われたが、98年に現在と同じ2100mになった。95年からJRAとの交流重賞となり、97年にGIIに格付けされた。91年から「キヨフジ記念」は副称となり「エンプレス杯」に名称変更。81年の勝ち馬スターライヒ、85年のガールライヒは、キヨフジのひ孫。2001年までは夏季の実施、03年以降は2月下旬または3月上旬で定着していたが、古馬牝馬路線の整備によって24年から5月上旬の実施となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0513_empresshai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0610_tokyoderby/introduction.html": {
+      "name": "東京ダービー",
+      "year": 2026,
+      "description": "東京大賞典GIとともに大井競馬場の重賞としてはもっとも長い歴史がある。1955年に2000mで始まり、67年から2400m、99年からは再び2000mとなっている。南関東クラシックとして最後の実施だった2023年は、ミックファイア（大井）が、04年アジュディミツオー（船橋）以来となる、無敗での東京ダービー制覇を成し遂げた。24年からJpnI格付となり、JRAも含めたダート三冠の二冠目となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0610_tokyoderby/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0617_kantooaks/introduction.html": {
+      "name": "関東オークス",
+      "year": 2026,
+      "description": "1965年に南関東の3歳牝馬による重賞として創設された当時は1700m戦。68年に2000mに距離延長、98年からは2100mで行われている。2000年にGIIIのダートグレード競走となり、06年にはGIIに格上げされた。87年に東京プリンセス賞（大井）が新設されたことで、南関東牝馬三冠が確立。当初は関東オークスが二冠目、東京プリンセス賞が三冠目だったが、03年からは関東オークスが三冠目となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0617_kantooaks/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0624_sakitamahai/introduction.html": {
+      "name": "さきたま杯",
+      "year": 2026,
+      "description": "1997年にダートグレード競走のGIIIとして創設。当初は9月に行われていたが、2005年からは5月下旬もしくは6月初旬の実施。11年にはJpnIIに、そして24年にはJpnIに格上となった。同時に負担重量もグレード別定から定量に、年齢も4歳以上から3歳以上、6月中旬の実施となり、上半期ダート短距離路線の頂点競走となった。秋のJBCスプリントJpnIとともに、ダート短距離路線の盛り上がりが期待される。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0624_sakitamahai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0701_teiosho/introduction.html": {
+      "name": "帝王賞",
+      "year": 2026,
+      "description": "1978年の第1回から第8回までは2800mの地方重賞として行われた。86年の第9回からは中央競馬招待競走となって2000mに距離短縮。95年からはダート交流重賞となり、97年にはGIに格付けされた。これまで当レースを2回制した馬は複数いるが、連覇は2022、23年のメイショウハリオのみとなっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0701_teiosho/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0708_sparkingladycup/introduction.html": {
+      "name": "スパーキングレディーカップ",
+      "year": 2026,
+      "description": "南関東限定だった1997年の第1回が1着同着。98年からGIIIとなり、2002年からは7月に定着している。牡馬に比べ現役期間が短い傾向にある牝馬だが、サルサディオーネ（大井）はJRA所属だった5歳時の19年から4年連続で参戦し21年1着、8歳だった22年も3着などすべて馬券に絡み、長きにわたってレースを盛り上げた。なおJRA所属馬ながら当地のダート交流重賞で活躍したホクトベガを称え、04年からは『ホクトベガメモリアル』として行われている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0708_sparkingladycup/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0720_mercurycup/introduction.html": {
+      "name": "マーキュリーカップ",
+      "year": 2026,
+      "description": "1997年の第1回から第3回までは水沢で実施。2000年からは盛岡に舞台を移し、15年ユーロビート（大井）が地方馬として2頭目の勝利で、吉原寛人騎手はダートグレード初優勝。17・18年と連覇したミツバ（JRA）は、10年カネヒキリ（JRA）との父子制覇を果たした。第2回を単勝1.1倍の断然人気で勝った岩手競馬生え抜きの名馬から『メイセイオペラ記念』のサブタイトルがついた。距離は第1回から2000mで固定されている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0720_mercurycup/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0811_clustercup/introduction.html": {
+      "name": "クラスターカップ",
+      "year": 2026,
+      "description": "現在の盛岡競馬場（OROパーク）が開設された1996年に第1回が行われ、その年の勝ち馬トキオクラフティー（JRA）は続く東京盃も制覇。2001年の勝ち馬ノボジャック（JRA）が同年の第1回JBCスプリントGIを勝つなど、かねてよりトップスプリンターを出していた。07・08年が水沢1400mだった以外は、盛岡1200mが舞台。21年にリュウノユキナ（JRA）で制した柴田善臣騎手は、クラスターカップJpnIII最多の3勝を挙げている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0811_clustercup/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0813_hokkaidosprintcup/introduction.html": {
+      "name": "北海道スプリントカップ",
+      "year": 2026,
+      "description": "第1回の1997年から2008年までは札幌または旭川、09年は門別で、いずれも距離は1000m。2000年にはオースミダイナー（北海道）が12歳（現表記）で制しており、これは国内ダートグレードにおける最高齢勝利記録。また02年にサウスヴィグラス（JRA）が叩き出した56秒8は、現在でもダート1000mの日本レコードタイとなっている。ホッカイドウ競馬が門別単独での開催となった10年から1200mとなり、22年ダンシングプリンス（JRA）ら3頭が当レースと同年のJBCスプリントJpnIを制している。24年から3歳限定戦となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0813_hokkaidosprintcup/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0827_breedersgoldcup/introduction.html": {
+      "name": "ブリーダーズゴールドカップ",
+      "year": 2026,
+      "description": "第1回が行われた1989年当時では珍しかったJRAとの交流重賞で、札幌2400m、旭川2300mと競馬場を変え、2009年からは門別2000mで実施されている。第1回の勝ち馬が笠松のフエートノーザンで、95年ライブリマウント（JRA）、04年タイムパラドックス（JRA）、09年スマートファルコン（JRA）などダートで一時代を築いたビッグネームの優勝も多かった。14年からは牝馬限定のJpnIIIに。21年の勝ち馬マルシュロレーヌ（JRA）は続くブリーダーズカップディスタフGIで、日本調教馬による海外ダートGI初制覇を成し遂げた。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0827_breedersgoldcup/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0901_kozukatasho/introduction.html": {
+      "name": "不来方賞",
+      "year": 2026,
+      "description": "1969年に創設された、岩手競馬ではもっとも歴史ある重賞のひとつで、岩手3歳クラシックの一戦として歴史を重ねてきた。他地区との交流だった時代もあるが、2019年以降は地方全国交流重賞・ダービーグランプリ（23年で休止）の地元トライアルも担い、20年にはフレッチャビアンカが両レースとも制している。24年にJRA交流のJpnIIに格上げされた。なお93年以降、水沢開催だった年も含め距離は2000mで固定されている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0901_kozukatasho/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0903_summerchampion/introduction.html": {
+      "name": "サマーチャンピオン",
+      "year": 2026,
+      "description": "佐賀競馬場では佐賀記念JpnIIIに続く2つめのダートグレード競走として2001年に創設。当初からGIIIに格付けされた。これに合わせ、3月に2500mで行われていた吉野ヶ里記念が前哨戦として7月に変更となり、距離も同じ1400mに短縮されるなど、佐賀に短距離路線が設定された。距離は第1回から1400mで変わらないが、負担重量は当初別定重量だったのが07年からハンデキャップ戦となった。21年は58.5kgのラプタス（JRA）が勝ち、2、3着がともに59kgとハンデが重い3頭が上位を独占。22年は最軽量52kgのコウエイアンカ（兵庫）が2着に入った。8月中旬に行われてきたが、21年以降は8月下旬から9月上旬に繰り下げられている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0903_summerchampion/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0922_hakusandaishoten/introduction.html": {
+      "name": "白山大賞典",
+      "year": 2026,
+      "description": "1981年に2300mの重賞として創設され、2年目からは2600mで実施。97年にGIIIのダートグレード競走となり、同時に距離が現在の2100mに変更された。07年は馬インフルエンザが流行した影響で、金沢所属馬限定の地方重賞として実施された。現在、全国の競馬場で持ち回りによって開催されるJBCを除いて、金沢競馬場における唯一のダートグレード競走となっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0922_hakusandaishoten/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0923_ovalsprint/introduction.html": {
+      "name": "オーバルスプリント",
+      "year": 2026,
+      "description": "第1回は1991年で、2007年まではテレビ埼玉杯。08年にオーバルスプリントと名を変え、11年からJRA交流（13年よりJpnIII格付）となった。南関東限定だった第21回（10年）まで地元馬の勝利は3頭のみで、08年にトーセンラヴ（浦和）で制した小久保智厩舎は、JRA交流後の地方4勝のうち2勝をマークするなど奮起している。24年は船橋所属のスマイルウィがダートグレード初制覇。距離は04年までが1900m、その後は1400mで実施されている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0923_ovalsprint/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/0930_nippontvhai/introduction.html": {
+      "name": "日本テレビ盃",
+      "year": 2026,
+      "description": "1954年に2000mの南関東重賞・NTV盃として創設。98年にGIIIのダートグレード競走となり、1800mに距離短縮。翌99年に日本テレビ盃に名称変更。02年にGIIに格上げされた。なお07年は馬インフルエンザの影響で、グレードなしの南関東限定重賞として実施された。21年は牝馬のサルサディオーネ（大井）が逃げ切り、ダートグレード競走となって以降では、JRA馬も含め初めて牝馬による勝利。22年はJRAから転入3戦目のフィールドセンス（船橋）が制した。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/0930_nippontvhai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1001_marinecup/introduction.html": {
+      "name": "マリーンカップ",
+      "year": 2026,
+      "description": "もとは牝馬限定の準重賞だったが、1997年から3歳以上（現表記）によるGIIIのダートグレードに。2005、09年が6月だった以外は4月に行われていた。なお11年は東日本大震災の影響で取止めとなっている。近年では、21年の当レースを重賞初挑戦で制したテオレーマ（JRA）が同じ年にJBCレディスクラシックJpnIを勝利した。牝馬路線整備の一環で、24年より3歳牝馬限定の定量戦となって9月下旬または10月上旬に移行した。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1001_marinecup/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1006_ladiesprelude/introduction.html": {
+      "name": "レディスプレリュード",
+      "year": 2026,
+      "description": "2003年に地方全国交流競走のTCKディスタフとして創設。当初はJBCレディスクラシックの前身として、JBC開催当日もしくは近い日程で行われていた。11年のJBCレディスクラシック創設と同時に、現レース名となり、JBC競走の前哨戦であるRoad to JBCとして、中央と地方の交流競走となった。13年からはJpnIIに格付けされている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1006_ladiesprelude/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1007_japandirtclassic/introduction.html": {
+      "name": "ジャパンダートクラシック",
+      "year": 2026,
+      "description": "JRAも含めた全国的なダート三冠の新設にともない、1999年から2023年まで四半世紀の歴史を刻んだジャパンダートダービーJpnIが、三冠最終戦として2024年よりレース名称と時期を変更しての実施となった。第1回のオリオンザサンクス（大井）は当時南関東四冠のうち三冠を制覇。01年のトーシンブリザード（船橋）はデビューから無敗のまま南関東四冠（当時）を制した。また02年のゴールドアリュール（JRA）は種牡馬となって多くのダートGI/JpnI勝ち馬を出した。07年のフリオーソはNARグランプリ年度代表馬受賞4回。南関東三冠最後の年、23年にはミックファイア（大井）がトーシンブリザード以来22年ぶり無敗の三冠を達成した。ジャパンダートクラシックJpnIとなった最初の年（24年）の覇者フォーエバーヤングは翌年、日本調教馬として初めてアメリカのブリーダーズカップ・クラシックG1を制した。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1007_japandirtclassic/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1008_tokyohai/introduction.html": {
+      "name": "東京盃",
+      "year": 2026,
+      "description": "1967年創設当初から1200m戦で、当時としてはめずらしい短距離の重賞だった。72年のみNET盃として実施。また86年は内回りコースが使われた。95年からダート交流重賞となり、97年にGIIに格付けされた。かつてはサラブレッドを相手にアラブの活躍も目立ち、74年にはイナリトウザイがコースレコード（当時）で制し、94年にはトチノミネフジが2着に入った。なお02、03年はスタンド改修工事にともなってゴール板を移動し1190mで行われた。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1008_tokyohai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1012_milechampionshipnambuhai/introduction.html": {
+      "name": "マイルチャンピオンシップ南部杯",
+      "year": 2026,
+      "description": "北関東以北の地方交流「北日本マイルチャンピオンシップ南部杯」として1988年に創設され、当初は水沢競馬場で行われていた。95年に中央・地方の全国交流となり、96年の現・盛岡競馬場開場にともない、以降は盛岡競馬場が舞台となっている。97年にGIに格付けされた。なお11年は震災復興のため東京競馬場で実施された。20年アルクトス（JRA）の勝ちタイム1分32秒7は、ダート1600mの日本レコードとなっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1012_milechampionshipnambuhai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1029_edelweisssho/introduction.html": {
+      "name": "エーデルワイス賞",
+      "year": 2026,
+      "description": "1998年に国内で唯一の2歳牝馬限定のダートグレード競走として創設。歴史を振り返ると、札幌1700m、門別1800m、旭川1600mなど様々な舞台で実施されてきたが、2009年からは門別1200mで行われている。グランダム・ジャパンがスタートした10年から2歳シーズンの対象競走で、このレースを勝った18年アークヴィグラス、21年スピーディキック（ともに北海道）は、南関移籍後に最終戦の東京2歳優駿牝馬も制して、2歳シーズンの女王となった。22年までは10月中旬に行われていたが、ダート競走の体系整備に伴い、23年からは10月下旬または11月上旬の実施となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1029_edelweisssho/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCclassic/introduction.html": {
+      "name": "JBCクラシック",
+      "year": 2026,
+      "description": "2001年に大井競馬場で幕を開けたJBC競走は、当初から全国の競馬場で持ち回り開催が基本理念としてあった。ダートのクラシックディスタンスは2000mだが、競馬場のコース形態によって、大井・盛岡・浦和・佐賀の2000mのほか、名古屋・JRA京都1900m、川崎・金沢2100m、園田1870m、船橋1800mと、2000m前後のさまざまな距離で争われてきた。1着賞金は地方競馬では最高の1億円と設定され、JBCレディスクラシックが新設された11年以降は8000万円となっていたが、22年からは再び1億円に増額された。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCclassic/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCladiesclassic/introduction.html": {
+      "name": "JBCレディスクラシック",
+      "year": 2026,
+      "description": "JBC競走が始まって11年目の2011年に牝馬による本競走が加わった。格付なしのダート重賞としてスタートし、13年金沢開催の第3回からJpnIとなった。競馬場のコース形態によって、大井・盛岡・JRA京都・船橋では1800m、川崎1600m、金沢1500m、浦和1400m、佐賀1860mなどさまざまな距離で争われている。1着賞金は第2回まで4000万円、第3回以降は4100万円だったが、22年から6000万円に増額された。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCladiesclassic/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCnisaiyushun/introduction.html": {
+      "name": "JBC2歳優駿",
+      "year": 2026,
+      "description": "2020年にJBCの新たなカテゴリーとして、従来の北海道2歳優駿を発展させ誕生した2歳戦。北海道2歳優駿は、1974年に第1回が行われた北海道3歳優駿をルーツとし、札幌1200m、帯広1700m・1800m、函館1700m、岩見沢1600mなどさまざまな競馬場・距離で行われてきた。門別競馬場が開場した97年以降は門別1800mとなり（06、07年のみ札幌1700m）、その年からダートグレード競走としてGIIIに格付けされた。01年からは年齢表記の変更で北海道2歳優駿となった。23年の第4回JBC2歳優駿JpnIIIを制したフォーエバーヤング（JRA）は全日本2歳優駿JpnIも圧勝し、3歳以降は世界へと飛躍した。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCnisaiyushun/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCsprint/introduction.html": {
+      "name": "JBCスプリント",
+      "year": 2026,
+      "description": "JBC競走は、1日にGIを2レース実施する“ダート競馬の祭典”として2001年、クラシック、スプリントの2本立てで始まった。JBCスプリントの基本は1200mだが、競馬場のコース形態によって、大井・盛岡・JRA京都は1200m、名古屋・川崎・園田・金沢・浦和・佐賀は1400m、船橋は1000mが舞台となっている（06年川崎開催のみ1600mのJBCマイルとして実施）。1着賞金は第1回から8000万円に設定され、JBCレディスクラシックが新設された11年以降は6000万円となっていたが、22年には再び8000万円に増額された。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1103_JBCsprint/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1125_urawakinen/introduction.html": {
+      "name": "浦和記念",
+      "year": 2026,
+      "description": "1980年の第1回から距離は2000m。96年にダート交流重賞となり、97年にGIIに格付けされた。2000年からレース名が彩の国浦和記念となったが、09年には浦和記念に戻されている。第1回の勝ち馬ゴールドスペンサーは、その後中央に移籍し、81年の第1回ジャパンカップで日本馬最先着の5着に入った。14年の覇者サミットストーン、15年のハッピースプリントは、それぞれNARグランプリ年度代表馬となっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1125_urawakinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1126_hyogojuniorgrandprix/introduction.html": {
+      "name": "兵庫ジュニアグランプリ",
+      "year": 2026,
+      "description": "兵庫県競馬にサラブレッドの2歳馬が導入された1999年に、兵庫県競馬初のダートグレード競走として創設された。当初の格付けはGIIIで行われていたが、グレード表記がJpnになった07年にJpnIIに格上げされた。2009年の優勝馬ラブミーチャン（笠松）は、年末に行われる全日本2歳優駿も制し、2歳馬として史上初となるNARグランプリ年度代表馬に選出された。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1126_hyogojuniorgrandprix/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1216_zen-nipponnisaiyushun/introduction.html": {
+      "name": "全日本2歳優駿",
+      "year": 2026,
+      "description": "南関東で最も歴史を重ねた重賞で、戦後間もない1950年に全日本三才優駿として創設。第1回は1200m、第2回の51年からは1400m、56年から1500m、59年に1600mとなり現在に至る。88年に全日本3歳優駿に名称を変え、01年には年齢表記の変更にともない全日本2歳優駿となった。97年からダートグレード競走としてGIIに格付けされ、02年にはGIに格上げ。18年からは国際競走として実施されている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1216_zen-nipponnisaiyushun/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1223_nagoyadaishoten/introduction.html": {
+      "name": "名古屋大賞典",
+      "year": 2026,
+      "description": "JRAとの交流になった1996年（第19回）の勝ち馬キョウトシチー（JRA）がその年の暮れに東京大賞典を勝利。ほかにも2009年スマートファルコン（JRA）、13年ホッコータルマエ（JRA）、17年ケイティブレイブ（JRA）など過去の勝ち馬にはのちのGI/JpnIホースも多い。23年の競馬場移転により距離は1900mから2000mに。同年までは3月実施だったが、24年から12月に移動となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1223_nagoyadaishoten/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1224_hyogogoldtrophy/introduction.html": {
+      "name": "兵庫ゴールドトロフィー",
+      "year": 2026,
+      "description": "園田・姫路競馬にサラブレッドが導入されたのが1999年。それに合わせてダートグレードが整備され、2000年にデビューしたロードバクシンが、同年の第2回兵庫ジュニアグランプリGIII・4着、01年の第2回兵庫チャンピオンシップGIII・1着。そして3歳ながら古馬相手の第1回兵庫ゴールドトロフィーGIIIでは地元最先着の4着といずれも好走してみせた。地方馬は2着7回が最高だったが、24年にフォーヴィスムが初勝利した。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1224_hyogogoldtrophy/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2026/1229_tokyodaishoten/introduction.html": {
+      "name": "東京大賞典",
+      "year": 2026,
+      "description": "第1回は1955年に「秋の鞍」として2600mで争われた。62年には3000mに距離延長、64年に東京大賞典と改称された。3000mで行われた最後の88年には、のちにJRAに移籍して年度代表馬となるイナリワンが制した。元号が平成に変わった89年には2800mとなり、牝馬ながらその年に南関東三冠馬となったロジータが制した。94年までは南関東限定の重賞だったが、95年からJRAとの全国交流、97年にはGIに格付けされた。98年には現在と同じ2000mとなり、99年からは12月29日で行われ年末のダート総決算として定着している。さらに、2011年から国際GI競走となっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2026/1229_tokyodaishoten/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2021/1103_JBCclassic/introduction.html": {
+      "name": "JBCクラシック",
+      "year": 2021,
+      "description": "2001年に大井競馬場で第1回の幕を開けたJBC競走は、当初から全国の競馬場で持ち回り開催が基本理念としてあった。ダートのクラシックディスタンスは2000mだが、競馬場のコース形態によって、大井2000m、盛岡2000m、名古屋1900m、川崎2100m、園田1870m、船橋1800m、金沢2100m、JRA京都1900m、浦和2000mと、2000m前後のさまざまな距離で争われてきた。1着賞金は地方競馬では最高の1億円と設定されたが、JBCレディスクラシックが新設された11年以降は8000万円となっている。金沢競馬場での開催は13年以来、8年ぶり2度目。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2021/1103_JBCclassic/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2023/0125_TCKjo-ohai/introduction.html": {
+      "name": "TCK女王盃",
+      "year": 2023,
+      "description": "1998年に創設された大井ではじめての牝馬ダートグレード競走。03年までは2000mで実施されていた。01年の勝ち馬ベラミロード（宇都宮）は、前年の東京盃GIIを大井1200mのコースレコードタイ（当時）で勝利しており、800mの距離延長でも抜群の強さを発揮した。川崎のエンプレス杯JpnIIへもつながるレースで、近年では、11年ラヴェリータ、17年ワンミリオンス（ともにJRA）が連勝を成し遂げている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2023/0125_TCKjo-ohai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/0403_kawasakikinen/introduction.html": {
+      "name": "川崎記念",
+      "year": 2024,
+      "description": "現在の川崎競馬場は、前身の戸塚競馬場を引き継ぐ形で1950年に開設。それを記念して51年1月に第1回の「開設記念」が行われた。79年には川崎記念に改称。第1回は3000mで、その後さまざまに距離が変遷してきたが85年から2000mとなった。90年から地方全国交流（94年のみ交流休止）、96年からJRAとの交流となり、99年から現在と同じ2100mでの実施となっている。98年GI（のちJpnI）に格付け。長らく1月下旬または2月上旬に行われていたが、ダート競走の体系整備によって2024年から4月上旬の実施となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/0403_kawasakikinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/0424_hanedahai/introduction.html": {
+      "name": "羽田盃",
+      "year": 2024,
+      "description": "東京ダービー（当初は春の鞍）より1年遅れ1956年に第1回大井杯として実施、64年の第9回から羽田盃となった。距離は長らく2000mだったが、96年に1800m、99年に1600mに距離短縮となった。2002年には再び距離延長となったが、スタンド改修にともなうゴール板の移動で1790mの設定（03年まで）となり、04年以降は1800mで争われている。24年からJpnI格付となり、JRAも含めたダート三冠の一冠目となった。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/0424_hanedahai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/0501_kashiwakinen/introduction.html": {
+      "name": "かしわ記念",
+      "year": 2024,
+      "description": "船橋競馬場の前身で、1950年まで開催されていた柏競馬場を記念したレース。1978年に1800mの南関東準重賞として創設され、89年に南関東重賞に格上げ。96年にダート交流重賞となり、同時に距離1600mとなった。97年にGIIIに格付けされると、02年にGIIとなり、そして05年にGIに格上げされた。なお、02年まで別定戦だったが、03年から定量戦として行われている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/0501_kashiwakinen/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/0605_tokyoderby/introduction.html": {
+      "name": "東京ダービー",
+      "year": 2024,
+      "description": "東京大賞典GIとともに大井競馬場の重賞としてはもっとも長い歴史がある。1955年に2000mで始まり、67年から2400m、99年からは再び2000mとなっている。南関東クラシックとして最後の実施だった2023年は、ミックファイア（大井）が、04年アジュディミツオー（船橋）以来となる、無敗での東京ダービー制覇を成し遂げた。24年からJpnI格付となり、JRAも含めたダート三冠の二冠目となる。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/0605_tokyoderby/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/0626_teiosho/introduction.html": {
+      "name": "帝王賞",
+      "year": 2024,
+      "description": "1978年の第1回から第8回までは2800mの地方重賞として行われた。86年の第9回からは中央競馬招待競走となって2000mに距離短縮。95年からはダート交流重賞となり、97年にはGIに格付けされた。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/0626_teiosho/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/1002_japandirtclassic/introduction.html": {
+      "name": "ジャパンダートクラシック",
+      "year": 2024,
+      "description": "JRAも含めた全国的なダート三冠の新設にともない、1999年から2023年まで四半世紀の歴史を刻んだジャパンダートダービーJpnIが、三冠最終戦として2024年よりレース名称と時期を変更しての実施となった。第1回のオリオンザサンクス（大井）は当時南関東四冠のうち三冠を制覇。01年のトーシンブリザード（船橋）はデビューから無敗のまま南関東四冠（当時）を制した。また02年のゴールドアリュール（JRA）は種牡馬となって多くのダートGI/JpnI勝ち馬を出した。07年のフリオーソはNARグランプリ年度代表馬受賞4回。南関東三冠最後の年、23年にはミックファイア（大井）がトーシンブリザード以来22年ぶり無敗の三冠を達成した。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/1002_japandirtclassic/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/1014_milechampionshipnambuhai/introduction.html": {
+      "name": "マイルチャンピオンシップ南部杯",
+      "year": 2024,
+      "description": "北関東以北の地方交流「北日本マイルチャンピオンシップ南部杯」として1988年に創設され、当初は水沢競馬場で行われていた。95年に中央・地方の全国交流となり、96年の現・盛岡競馬場開場にともない、以降は盛岡競馬場が舞台となっている。97年にGIに格付けされた。なお11年は震災復興のため東京競馬場で実施された。20年アルクトス（JRA）の勝ちタイム1分32秒7は、ダート1600mの日本レコードとなっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/1014_milechampionshipnambuhai/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2024/1229_tokyodaishoten/introduction.html": {
+      "name": "東京大賞典",
+      "year": 2024,
+      "description": "第1回は1955年に「秋の鞍」として2600mで争われた。62年には3000mに距離延長、64年に東京大賞典と改称された。3000mで行われた最後の88年には、のちにJRAに移籍して年度代表馬となるイナリワンが制した。元号が平成に変わった89年には2800mとなり、牝馬ながらその年に南関東三冠馬となったロジータが制した。94年までは南関東限定の重賞だったが、95年からJRAとの全国交流、97年にはGIに格付けされた。98年には現在と同じ2000mとなり、99年からは12月29日で行われ年末のダート総決算として定着している。さらに、2011年から国際GI競走となっている。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2024/1229_tokyodaishoten/introduction.html"
+    },
+    "https://www.keiba.go.jp/dirtgraderace/2025/0312_diolitekinen/introduction.html": {
+      "name": "ダイオライト記念",
+      "year": 2025,
+      "description": "英国から輸入され千葉県の下総御料牧場に繋養された種牡馬ダイオライトの名を冠した伝統の重賞。同馬は日本初の三冠馬セントライトなどを出した。1956年の第1回は3・4歳牡馬、57～60年は3・4歳馬、61年から4歳以上となった。56～60年は1800m、61～75年は2000m、76年から2400mとなって現在に至る。96年にJRAとの交流重賞となり、98年にGIIに格付けされた。",
+      "source": "https://www.keiba.go.jp/dirtgraderace/2025/0312_diolitekinen/introduction.html"
+    }
+  },
+  "nar_race_term_failures": {}
 }

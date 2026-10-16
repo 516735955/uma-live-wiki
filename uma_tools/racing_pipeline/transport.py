@@ -65,7 +65,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
         html=decode_html(payload)
         if empty_access_challenge(html):
             raise ValueError('Source returned an empty access verification page: '+url)
-        if '<html' not in html.lower() or 'class="cover_error"' in html:
+        if (html_required and '<html' not in html.lower()) or 'class="cover_error"' in html:
             raise ValueError('NAR public source unavailable: '+url)
         write_text(cached,html)
         return html
