@@ -38,6 +38,9 @@
 .racing-sheet-backdrop { position:absolute; inset:0; border:0; background:rgba(20,26,41,.38); width:100%; }
 .racing-sheet .sheet-panel { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(760px,calc(100% - 48px)); max-height:calc(100% - 48px); overflow:auto; border:1px solid #d9ddea; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(20,26,41,.27); }
 .racing-sheet .inspector-card { padding:28px; }
+.racing-sheet .entity-meta { max-width:none; }
+.racing-sheet .entity-meta > div { grid-template-columns:64px minmax(0,1fr); align-items:baseline; padding-block:4px; }
+.racing-sheet .entity-meta dt,.racing-sheet .entity-meta dd { font-size:.875rem; padding-block:8px; }
 .racing-sheet .inspector-heading { padding-right:36px; }
 .racing-sheet .sheet-close { position:absolute; right:16px; top:12px; border:0; background:none; color:#24324b; font-size:28px; cursor:pointer; }
 .racing-card-relation { padding:16px 0; border-bottom:1px solid #dfe4ee; }
