@@ -251,6 +251,10 @@ def matched_names(page, races, cards):
         for row in race['entrants']:
             counterpart = source.get(row.get('number'))
             name = cards.get(row.get('horse_id'), {}).get('en', '')
+            if not name:
+                original = row.get('horse', {}).get('name', '')
+                if re.search(r'[A-Za-z]', original) and not re.search(r'[\u3040-\u9fff]', original):
+                    name = original
             if not counterpart or not name: continue
             if english(name) != english(counterpart['en']):
                 conflict = True; break

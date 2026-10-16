@@ -136,6 +136,12 @@ def collect_hkjc_names(data, candidates, aliases, approved, limit=12):
         for match in matched_names(page, catalog.get('races', {}), catalog.get('cards', {})):
             key = 'registered-'+match['registered_id'] if match['registered_id'] else match['horse_id']
             candidate = candidates.get(key)
+            if not candidate and not match['registered_id']:
+                card = catalog.get('cards', {}).get(match['horse_id'], {})
+                if (normalized(card.get('ja', '')) == normalized(match['ja'])
+                        and re.search(r'[A-Za-z]', match['ja'])
+                        and not re.search(r'[\u3040-\u9fff]', match['ja'])):
+                    candidate = {'ja': match['ja'], 'en': match['en'], 'profile_source': match['identity_source']}
             if not candidate or key in aliases or normalized(candidate['ja']) in approved: continue
             aliases[key] = {**candidate, **{field:match[field] for field in ['zh', 'source', 'identity_source', 'race_id']}}
             saved += 1

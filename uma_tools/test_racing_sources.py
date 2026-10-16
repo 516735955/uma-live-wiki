@@ -303,6 +303,34 @@ class ResultEditionTests(unittest.TestCase):
         older_odds = odds.replace('馬號及排位', '馬號').replace('振奮士氣</td>', '振奮士氣(日)</td>')
         self.assertEqual(hkjc_declarations(older_odds, url.replace('entries.aspx', 'reference-odds.aspx'))['entries'], odds_page['entries'])
 
+    def test_hkjc_english_result_cards_receive_names_without_inventing_birthdays(self):
+        from unittest.mock import patch
+        import sync_racing_names as collector
+        url = 'https://racing.hkjc.com/racing/overseas/chinese/20180331/S1/6/entries.aspx?para=/20180331/S1/6'
+        html = '<table><tr><td>Saddle Cloth No./ 馬號</td><td>Horse Name</td><td>馬名</td><td>Trainer</td><td>Jockey</td></tr>'
+        html += '<tr><td>5</td><td>Poet\'s Word (IRE)</td><td>詩人之言</td><td>Trainer A</td><td>Jockey A</td></tr>'
+        html += '<tr><td>7</td><td>Hawkbill (USA)</td><td>鷹爪刀</td><td>Trainer B</td><td>Jockey B</td></tr></table>'
+        rows = [{'number': 5, 'horse_id': 'poet', 'horse': {'name': "Poet's Word"}},
+                {'number': 7, 'horse_id': 'hawk', 'horse': {'name': 'Hawkbill'}}]
+        race = {'id': 'dubai', 'date': '2018-03-31', 'entrants': rows, 'sources': [{'url': 'complete-result'}]}
+        cards = {'poet': {'ja': "Poet's Word", 'en': ''}, 'hawk': {'ja': 'Hawkbill', 'en': ''}}
+        catalog = {'races': {'dubai': race}, 'cards': cards}
+        def read(path, default):
+            return catalog if path.name == 'catalog.json' else {'name_sources': {'Hawkbill': url}}
+        with patch.object(collector, 'read_json', side_effect=read), patch.object(collector, 'fetch', return_value=html):
+            data = {}; aliases = {}
+            collector.collect_hkjc_names(data, {}, aliases, set())
+            self.assertEqual({key: value['zh'] for key, value in aliases.items()}, {'poet': '詩人之言', 'hawk': '鷹爪刀'})
+            self.assertNotIn('birthday', aliases['hawk'])
+            self.assertEqual(aliases['hawk']['identity_source'], 'complete-result')
+            self.assertEqual(aliases['hawk']['race_id'], 'dubai')
+            self.assertEqual(aliases['hawk']['source'], url)
+            conflict = {'races': {'dubai': {**race, 'entrants': [rows[0], {**rows[1], 'horse': {'name': 'Another Horse'}}]}}, 'cards': cards}
+            catalog.update(conflict)
+            aliases = {}
+            collector.collect_hkjc_names({}, {}, aliases, set())
+            self.assertEqual(aliases, {})
+
     def test_canberra_track_statistics_preserve_turf_and_acton_labels(self):
         import json
         def heading(title): return {'entity': {'title': title}}
