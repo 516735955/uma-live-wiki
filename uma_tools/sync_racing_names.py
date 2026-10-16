@@ -115,6 +115,7 @@ def collect_hkjc_names(data, candidates, aliases, approved, limit=12):
     catalog = read_json(ROOT/'data/racing/catalog.json', {})
     sources = read_json(ROOT/'data/racing/overrides.json', {}).get('name_sources', {}).values()
     urls = {url for url in sources if re.match(r'https://racing\.hkjc\.com/racing/overseas/chinese/\d{8}/S\d+/\d+/(?:entries|reference-odds)\.aspx\?', url)}
+    urls.update(read_json(ROOT/'data/racing/overrides.json', {}).get('source_identities', {}).get('hkjc_declaration_pages', []))
     urls.update(url for url in sources if re.match(r'https://www\.hkjc\.com/chinese/corporate/racing_news_item\.asp\?in_file=', url))
     failures = data.setdefault('hkjc_name_failures', {})
     pages = data.setdefault('hkjc_name_pages', {})
