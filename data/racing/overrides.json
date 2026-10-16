@@ -1,5 +1,29 @@
 {
   "names": {
+    "AIRINI": "艾里尼", "ALACK": "阿拉克", "ALVARO": "阿尔瓦罗", "AMARELLE": "阿马雷尔", "ANDREE": "安德烈",
+    "ASHABIT": "阿沙比特", "BABANULLA": "巴巴努拉", "BALMERINO": "巴尔梅里诺", "BEAUTIFUL DREAMER": "美丽梦想家", "BELLISSIMO": "贝利西莫",
+    "BETTER SIGHT": "更佳视野", "BLETCHINGLY": "布莱钦利", "BLUE AND GOLD": "蓝与金", "BLUE SPRINGS": "蓝泉", "BRENTA": "布伦塔",
+    "CALERA": "卡莱拉", "CENTURY": "世纪", "COMERAM": "科默拉姆", "CONSOLIDATE": "巩固", "CZARAVICH": "沙皇太子",
+    "DALMACIA": "达尔马提亚", "DANZATORE": "舞者", "DESERT LOVE": "沙漠之恋", "DISA": "迪莎", "DOLL TEARSHEET": "多尔·蒂尔希特",
+    "DOUBLE CENTURY": "双世纪", "DOUBLE GAME": "双重游戏", "EARLY CHEER": "早日欢呼", "FAIR SANDRA": "美丽桑德拉", "FAMILY OF MAN": "人类大家庭",
+    "FAUXZAAN": "福赞", "FAVOURED BAY": "宠爱海湾", "FINISTERRE": "菲尼斯特雷", "FLAGRANTE": "弗拉格兰特", "FOLIES BERGERE": "女神游乐厅",
+    "FOXTON": "福克斯顿", "GALLETTO": "加莱托", "GAY SOVEREIGN": "欢悦君主", "GERANIUMS RED": "红天竺葵", "GRAND CHAUDIERE": "格兰肖迪耶尔",
+    "GRETEL": "格蕾特", "GULLY GALE": "山谷疾风", "GUMSHOE": "私家侦探", "HABEAS CORPUS": "人身保护令", "HEIR PRESUMPTIVE": "推定继承人",
+    "HIGH RESERVE": "高额底价", "HONEY QUEEN": "蜜糖女王", "HURRAH HUSSAR": "欢呼轻骑兵", "IMATARE": "伊马塔雷", "IMPERIAL PRINCE": "帝国王子",
+    "IMPERIAL SEAL": "帝国印玺", "IMPOSING": "伊姆波辛", "IVOR PRINCE": "艾沃王子", "IVORY HUNTER": "象牙猎人", "KAISER": "凯撒",
+    "KEEP THE CHANGE": "不用找零", "KIMBERLEY JOY": "金伯利之乐", "LAVENDER HILL": "薰衣草山", "LEICA LITE": "莱卡之光", "LONG ROW": "长行",
+    "MACRAME": "花结编织", "MARIPOSA": "马里波萨", "MARY": "玛丽", "MELLITION": "梅利申", "MISS CLARION": "嘹亮小姐",
+    "MISS VAGABOND": "流浪小姐", "MOON SCENT": "月香", "MUMMY'S PET": "妈咪爱宠", "MY EVITA": "我的埃维塔", "MY FANTASY": "我的幻想",
+    "MY NORD": "我的北方", "NOALCOHOLIC": "滴酒不沾", "NOBLE BIJOU": "尊贵珍宝", "OH CALCUTTA": "噢加尔各答", "OH HONEY": "噢甜心",
+    "OTALIGHT": "奥塔莱特", "PEEPING": "窥探", "PENNY DRAW": "彭尼德罗", "PERSIAN SHOW": "波斯表演", "PICTURE SHOW": "电影放映",
+    "PRAIRIE FLOWER": "草原之花", "PURPLE PATCH": "紫色华章", "RAGETTY-ANN": "拉格蒂安", "RASSENDYLL": "拉森迪尔", "RATED HIGH": "备受推崇",
+    "RED RUMOUR": "红色传闻", "REEANNA": "莉安娜", "RENARC": "雷纳克", "ROI LEAR": "李尔王", "SACAYA": "萨卡亚",
+    "SERENE BEAUTY": "宁静之美", "SHERGAR": "识价", "SILVER KNIGHT": "银骑士", "SIR SILVER LAD": "银郎爵士", "SIR TRISTRAM": "又威",
+    "SISTER MOON": "月亮姐妹", "SOUND REASON": "充分理由", "STAR SHOWER": "星雨", "STRAIGHT STRIKE": "直击", "SUMMER CREST": "夏日之巅",
+    "SUNNY MINX": "阳光精灵", "SUQUITA": "苏基塔", "TAJ ROSSI": "塔吉罗西", "TECHNIQUE": "技巧", "THREE LEGS": "三足",
+    "TIERRA FUEGO": "火地", "TOLTRICE": "托尔特里斯", "TRICATEER": "特里卡蒂尔", "TRUE STATEMENT": "真实陈述", "TWIG MOSS": "枝苔",
+    "UNCLE REMUS": "雷穆斯叔叔", "VOW": "誓言", "WAR HAWK": "战鹰", "WELSH GARDEN": "威尔士花园", "WHISKEY ROAD": "威士忌之路",
+    "YEATS": "叶芝", "YODELLING LADY": "约德尔歌女", "ZAMAZAAN": "扎马赞", "ZEPHERIN": "泽弗林",
     "ABIT LEICA": "阿比特莱卡",
     "AFFINITY": "亲和力",
     "AGENT PROVOCATIVE": "挑衅特工",
@@ -7618,49 +7642,49 @@
   "events": {
     "event-アンダーウッドs": {
       "zh": "安德伍德锦标", "description": "1924年创设、连接澳洲春季中距离路线的赛事。",
-      "facts": [["创设", "1924年8月23日"], ["原名", "威廉斯敦锦标"]],
+      "facts": [["创设", "1924年8月23日"], ["原名", "威廉斯敦锦标"], ["级别（2025）", "GI"]],
       "paragraphs": [{"title": "威廉斯敦时期的起点", "text": "赛事于1924年8月23日首度举行，当时名为威廉斯敦锦标。它后来成为澳洲春季年龄让磅赛路线的一环，碎骨机于1986年夺冠。"}, {"title": "举办场地与距离", "text": "墨尔本赛马会2025年赛事册列其为1800米一级赛，采用年龄让磅制；1995年至2020年在考菲尔德举行，2021年、2022年移至沙丘园，2023年、2024年再回到考菲尔德。"}],
       "sources": [{"label": "墨尔本赛马会 · 2025安德伍德锦标赛事册", "url": "https://publishingservices.racingaustralia.horse/ftp/MRC_Caulfield_20092025_FRONT_PROOF2.pdf#page=34", "race_name": "Underwood Stakes"}]
     },
     "event-コーフィールドs": {
       "zh": "考菲尔德锦标", "description": "1886年创设、登记名称仍为Caulfield Stakes的澳洲春季赛事。",
-      "facts": [["创设", "1886年10月16日"], ["登记名称", "Caulfield Stakes"]],
+      "facts": [["创设", "1886年10月16日"], ["登记名称", "Caulfield Stakes"], ["级别（2023）", "GI"]],
       "paragraphs": [{"title": "考菲尔德的春季赛事", "text": "考菲尔德锦标于1886年10月16日首度举行。墨尔本赛马会2023年赛事册以Might and Power Stakes之名介绍该赛，登记名称仍为Caulfield Stakes，赛程为2000米，采用年龄让磅制。"}, {"title": "碎骨机的1986年", "text": "碎骨机在1986年先后赢得安德伍德锦标和考菲尔德锦标，随后在满利谷赢得觉士盾。"}],
       "sources": [{"label": "墨尔本赛马会 · 2023考菲尔德锦标赛事册", "url": "https://publishingservices.racingaustralia.horse/ftp/MRC_Caulfield_14102023_FRONT_PROOF3.pdf#page=28", "race_name": "Caulfield Stakes"}]
     },
     "event-凱旋門賞": {
       "zh": "凯旋门赏", "description": "1920年创设、在巴黎秋季举行的国际中长距离赛事。",
-      "facts": [["创设", "1920年"], ["常用赛程", "草地2400米"]],
+      "facts": [["创设", "1920年"], ["常用赛程", "草地2400米"], ["级别（2024）", "GI"]],
       "paragraphs": [{"title": "名称与创设", "text": "凯旋门赏于1920年创设，以巴黎凯旋门命名。主办方希望让三岁马与成年马在秋季同场较量，采用年龄让磅制，在2400米赛程上选出欧洲顶尖纯血马。"}, {"title": "举办场地的变化", "text": "赛事通常在隆尚举行，1939年和1940年停办，1943年及1944年改在特朗布莱举行，距离为2300米。2016年、2017年因隆尚改建移至尚蒂伊，2018年回到重新开放的巴黎隆尚。"}],
       "sources": [{"label": "France Galop · 凯旋门赏沿革", "url": "https://www.france-galop.com/en/content/prix-de-larc-de-triomphe-history-decider"}]
     },
     "event-フォワ賞": {
       "zh": "福伊锦标", "description": "以亨利·福伊命名的法国秋季成年马赛事。",
-      "facts": [["创设", "1955年"], ["名称由来", "亨利·福伊"]],
+      "facts": [["创设", "1955年"], ["名称由来", "亨利·福伊"], ["级别（2024）", "GII"]],
       "paragraphs": [{"title": "福伊之名", "text": "赛事于1955年以亨利·福伊赏之名创设，纪念法国赛马促进会委员会的第十任主席，1969年改用福伊赏之名。1967年起限成年马参加，三岁马另有后来称为尼尔锦标的凯旋门赏前哨赛。"}, {"title": "距离与级别", "text": "福伊锦标最初采用2300米，1961年至1978年为2200米，1979年起增至2400米，2000年升为二级赛。2016年和2017年因隆尚改建移至尚蒂伊。"}],
       "sources": [{"label": "France Galop · 福伊锦标沿革", "url": "https://www.france-galop.com/fr/content/historique-du-foy-le-chemin-des-veterans-vers-larc"}]
     },
     "event-コンセイユドパリ賞": {
       "zh": "巴黎市议会赏", "description": "1893年创设，曾是隆尚秋季最重要的国际赛事之一。",
-      "facts": [["创设", "1893年"], ["原名", "巴黎市参事会赏"]],
+      "facts": [["创设", "1893年"], ["原名", "巴黎市参事会赏"], ["级别（2024）", "GII"]],
       "paragraphs": [{"title": "凯旋门赏之前的秋季赛事", "text": "巴黎市议会赏于1893年以巴黎市参事会赏之名创设，面向三岁及以上马匹，采用2400米。在1920年凯旋门赏创设以前，它是隆尚秋季赛季的代表赛事；1974年随巴黎市政制度改革改用现名。"}, {"title": "赛程的调整", "text": "2015年至2018年赛事在尚蒂伊举行，2019年重返巴黎隆尚时，由2400米缩短至2200米，为凯旋门赏后的参赛马提供另一种距离选择。"}],
       "sources": [{"label": "France Galop · 巴黎市议会赏沿革", "url": "https://www.france-galop.com/fr/content/historique-du-prix-du-conseil-de-paris-avant-larc"}]
     },
     "event-ガネー賞": {
       "zh": "根利锦标", "description": "源于1889年萨布隆赏的法国春季成年马赛事。",
-      "facts": [["创设", "1889年"], ["原名", "萨布隆赏"]],
+      "facts": [["创设", "1889年"], ["原名", "萨布隆赏"], ["级别（2024）", "GI"]],
       "paragraphs": [{"title": "从萨布隆赏到根利锦标", "text": "赛事于1889年创设，原名萨布隆赏，1949年为纪念法国赛马促进会委员会主席改称根利赏。早期赛程为2000米，1944年和1945年在迈松拉菲特举行时曾采用2100米。"}, {"title": "法国春季一级赛", "text": "1971年赛事升为一级赛，与同在隆尚举行的阿库尔赏交换赛期和距离，根利锦标改用2100米。2016年和2017年因隆尚改建移至圣云，2020年则因疫情延期至6月、在尚蒂伊举行。"}],
       "sources": [{"label": "France Galop · 根利锦标沿革", "url": "https://www.france-galop.com/fr/content/historique-du-prix-ganay-le-premier-sommet-de-parislongchamp"}]
     },
     "event-サンクルー大賞": {
       "zh": "圣云大赛", "description": "由共和国总统赏发展而来的法国夏季中长距离赛事。",
-      "facts": [["创设", "1904年"], ["原名", "共和国总统赏"]],
+      "facts": [["创设", "1904年"], ["原名", "共和国总统赏"], ["级别（2024）", "GI"]],
       "paragraphs": [{"title": "共和国总统赏的后续", "text": "赛事于1904年在迈松拉菲特创设，原名共和国总统赏，1941年改称圣云大赛。早期历经迈松拉菲特、隆尚和特朗布莱等举办场地；1986年及以前采用2500米，后来缩短为2400米。"}, {"title": "成年马的夏季赛事", "text": "赛事曾让三岁马与成年马较量，2005年法国经典赛程调整后改为四岁及以上马匹参加，并从7月初提前至6月末。它与春季的根利锦标一起，为成年中长距离马提供法国赛季中的重要目标。"}],
       "sources": [{"label": "France Galop · 圣云大赛沿革", "url": "https://www.france-galop.com/fr/content/historique-du-grand-prix-de-saint-cloud-un-sacre-en-ete"}]
     },
     "event-ajcダービー": {
       "zh": "澳洲德比", "description": "1861年创设、在兰域举行的三岁马经典赛事。",
-      "facts": [["创设", "1861年"], ["举办地", "兰域赛马场"]],
+      "facts": [["创设", "1861年"], ["举办地", "兰域赛马场"], ["级别（2020）", "GI"]],
       "paragraphs": [{"title": "兰域的德比赛事", "text": "澳洲德比的历史从1861年的AJC兰域德比锦标算起，创设时在南半球春季举行。它将英国德比的三岁马经典赛理念带到澳洲，后来采用2400米赛程。"}, {"title": "从春季转到秋季", "text": "主办方于1978年决定将赛事移到赛季较晚的秋季，首届秋季赛事在1979年举行。阉马曾于1932年至1956年间被禁止参赛，解禁后再次成为参赛阵容的一部分；碎骨机于1986年夺冠。"}],
       "sources": [{"label": "澳洲赛马会 · 澳洲德比沿革", "url": "https://www.australianturfclub.com.au/history-of-the-atc-derby/", "race_name": "Australian Derby"}, {"label": "澳洲赛马会 · 2020秋季赛事册（第32页）", "url": "https://www.australianturfclub.com.au/app/uploads/2020/03/200306_MediaGuide_SC20_FINAL_LR.pdf#page=34", "race_name": "Australian Derby"}, {"label": "Breednet · 澳洲德比历届赛果", "url": "https://www.breednet.com.au/stakes-race-results/race-history.aspx?racename=atc+australian+derby"}]
     },
@@ -7672,13 +7696,13 @@
     },
     "event-ローソンs": {
       "zh": "罗森锦标", "description": "后来以Ranvet Stakes之名举行的悉尼秋季中距离赛事。",
-      "facts": [["官方历届记录", "1902年起"], ["英文名", "Rawson Stakes / Ranvet Stakes"]],
+      "facts": [["官方历届记录", "1902年起"], ["英文名", "Rawson Stakes / Ranvet Stakes"], ["级别（2020）", "GI"]],
       "paragraphs": [{"title": "罗森之名", "text": "澳洲赛马会的历届表从1902年开始记载这项比赛。早期赛名源于新南威尔士总督哈里·罗森爵士，后来采用Ranvet Stakes之名。碎骨机于1987年参加的罗森锦标属于同一赛事。"}, {"title": "悉尼秋季路线", "text": "澳洲赛马会2020年赛事册列其为玫瑰岗2000米一级赛，采用年龄让磅制，与澳大利亚杯、唐克雷德锦标共同构成秋季中长距离马的参赛路线。"}],
       "sources": [{"label": "澳洲赛马会 · 2020秋季赛事册（第18页）", "url": "https://www.australianturfclub.com.au/app/uploads/2020/03/200306_MediaGuide_SC20_FINAL_LR.pdf#page=20", "race_name": "Ranvet Stakes"}, {"label": "Breednet · 罗森锦标历届赛果", "url": "https://www.breednet.com.au/stakes-race-results/race-history.aspx?racename=atc+ranvet+stakes"}]
     },
     "event-タンクレッドs": {
       "zh": "唐克雷德锦标", "description": "1963年创设的玫瑰岗中长距离赛事。",
-      "facts": [["创设", "1963年"], ["举办地", "玫瑰岗赛马场"]],
+      "facts": [["创设", "1963年"], ["举办地", "玫瑰岗赛马场"], ["级别（2020）", "GI"]],
       "paragraphs": [{"title": "玫瑰岗的2400米赛事", "text": "唐克雷德锦标于1963年首度举行。澳洲赛马会2020年赛事册列其为三岁及以上马匹参加、采用年龄让磅制的2400米一级赛，是悉尼秋季赛季玫瑰岗阶段的重要赛事。"}, {"title": "碎骨机的澳洲胜绩", "text": "碎骨机于1986年赢得唐克雷德锦标。赛事与较短距离的罗森锦标衔接，历年也有同一赛季兼胜两场比赛的马匹。"}],
       "sources": [{"label": "澳洲赛马会 · 2020秋季赛事册（第22页）", "url": "https://www.australianturfclub.com.au/app/uploads/2020/03/200306_MediaGuide_SC20_FINAL_LR.pdf#page=24", "race_name": "Tancred Stakes"}]
     },
@@ -15237,6 +15261,11 @@
       ]
     },
     "tony_bin": {
+      "career_updates": {
+        "1986-05-11": {"track": "カパネッレ", "source_label": "《团结报》同期赛马报道", "source": "https://archivio.unita.news/assets/derived/1986/09/21/issue_full.pdf#page=20"},
+        "1986-09-21": {"track": "サンシーロ", "source_label": "《团结报》当日赛事报道", "source": "https://archivio.unita.news/assets/derived/1986/09/21/issue_full.pdf#page=20"},
+        "1987-11-18": {"date": "1987-11-08", "source_label": "《团结报》同期赛果报道", "source": "https://archivio.unita.news/assets/derived/1987/11/09/issue_full.pdf#page=18"}
+      },
       "paragraphs": [
         {
           "title": "简介",
@@ -15257,7 +15286,9 @@
           "label": "公开生涯与各币种赏金资料",
           "url": "https://www.ahonoora.com/tony_bin.html"
         },
-        {"label": "社台种马站 · 东来兵官方档案", "url": "https://shadai-ss.com/legendary/tony-bin/"}
+        {"label": "社台种马站 · 东来兵官方档案", "url": "https://shadai-ss.com/legendary/tony-bin/"},
+        {"label": "《团结报》1986年9月21日 · 意大利赛事报道", "url": "https://archivio.unita.news/assets/derived/1986/09/21/issue_full.pdf#page=20"},
+        {"label": "《团结报》1987年11月9日 · 罗马赏赛果", "url": "https://archivio.unita.news/assets/derived/1987/11/09/issue_full.pdf#page=18"}
       ]
     },
     "my_big_boy": {
