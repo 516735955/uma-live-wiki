@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
 from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, normalized
-from racing_pipeline.sources import horse_identity, corrected_career_record
+from racing_pipeline.sources import horse_identity, corrected_career_record, profile_identity, pedigree_name
 from racing_pipeline.transport import fetch
 from horses_pipeline.common import CACHE_DIR
 from sync_knowledge import update_lock
@@ -114,12 +114,25 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False):
             url = row.get('horse', {}).get('url', '')
             registered = horse_key(url)
             if not registered: continue
-            primary = corpus.get('jra_entrants', {}).get(registered, {}).get('profile', {})
-            if primary.get('父') and primary.get('母'): continue
             name = row['horse']['name']
             if registered in queue and normalized(queue[registered]['name']) != normalized(name):
                 conflicts.add(registered)
             queue.setdefault(registered, {'name': name, 'url': url, 'depth': 0})
+    wanted = {corpus.get('jra_horses', {}).get(key, {}).get('id') for key in horse_ids} - {None, ''}
+    for race in corpus.get('jra_races', {}).values():
+        if horse_ids and not any(row.get('registered_id') in wanted or row.get('prototype_id') in horse_ids
+                                 for row in race['entrants']):
+            continue
+        for row in race['entrants']:
+            registered = row.get('registered_id', '')
+            primary = corpus.get('jra_entrants', {}).get(registered, {})
+            name = row.get('horse', {}).get('name', '')
+            if not re.fullmatch(r'\d{10}', registered) or not profile_identity(primary.get('name', ''), primary.get('profile', {})):
+                continue
+            if pedigree_name(name) != pedigree_name(primary['name']): continue
+            if registered in queue and pedigree_name(queue[registered]['name']) != pedigree_name(name):
+                conflicts.add(registered)
+            queue.setdefault(registered, {'name': name, 'url': 'https://db.sp.netkeiba.com/horse/'+registered+'/', 'depth': 0})
     for depth in range(3):
         for registered, item in list(queue.items()):
             if item['depth'] != depth: continue
@@ -163,6 +176,10 @@ def collect_entrant_profiles(corpus, args):
         try:
             profile = horse_profile(html, item['url'], item['name'], identity_profiles)
             if profile['id'] != registered: raise ValueError('Entrant registration changed')
+            primary = corpus.get('jra_entrants', {}).get(registered, {})
+            established = profile_identity(primary.get('name', ''), primary.get('profile', {}))
+            if established and established != profile_identity(profile['name'], profile['profile']):
+                raise ValueError('Entrant birthday or parent pair conflicts with the JRA profile')
             corpus.setdefault('netkeiba_entrants', {})[registered] = profile
             failures.pop(item['url'], None); saved += 1
         except ValueError as failure:

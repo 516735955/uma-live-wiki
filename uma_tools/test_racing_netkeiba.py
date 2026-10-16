@@ -115,6 +115,43 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertEqual(parent_registration_links(profiles, {}, nodes, edges), {})
         self.assertEqual(parent_registration_links(profiles, {'1': 'child', '3': 'other'}, nodes, edges), {'1': 'child', '3': 'other'})
 
+    def test_official_parent_names_do_not_skip_linked_ancestor_collection(self):
+        registered = '1985100177'
+        horse = {'name': 'ヒットパレル', 'url': 'https://db.sp.netkeiba.com/horse/'+registered+'/'}
+        profile = {'生年月日': '1985年5月2日', '父': 'バンブーアトラス', '母': 'ヒダカサカエ'}
+        corpus = {'jra_entrants': {registered: {'name': horse['name'], 'profile': profile}},
+                  'netkeiba_races': {'race': {'entrants': [{'horse': horse}]}}}
+        self.assertIn(registered, entrant_profile_plan(corpus))
+        corpus['netkeiba_races'] = {}
+        corpus['jra_horses'] = {'new': {'id': registered}}
+        corpus['jra_races'] = {'race': {'entrants': [{'horse': {'name': horse['name']}, 'registered_id': registered},
+                                                  {'horse': {'name': '未登録'}}]}}
+        self.assertEqual(entrant_profile_plan(corpus, ['new'])[registered]['url'], horse['url'])
+        self.assertFalse(entrant_profile_plan(corpus, ['other']))
+        corpus['jra_entrants'][registered]['name'] = '別の馬'
+        self.assertFalse(entrant_profile_plan(corpus))
+
+    def test_entrant_supplement_matches_the_official_full_birthday_and_parent_pair(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        registered = '1985100177'
+        url = 'https://db.sp.netkeiba.com/horse/'+registered+'/'
+        html = '<section class="ProfileHeader"><h1>ヒットパレル</h1></section><table>'
+        html += '<tr><th>生年月日</th><td>1985年5月2日</td></tr>'
+        html += '<tr><th>父</th><td><a href="/horse/sire/">バンブーアトラス</a></td></tr>'
+        html += '<tr><th>母</th><td><a href="/horse/dam/">ヒダカサカエ</a></td></tr></table>'
+        args = SimpleNamespace(horse=None, refresh=False, cache_only=True, limit=1)
+        primary = {'name': 'ヒットパレル', 'profile': {'生年月日': '1985年5月2日', '父': 'バンブーアトラス', '母': 'ヒダカサカエ'}}
+        for page, valid in [(html, True), (html.replace('5月2日', '5月3日'), False),
+                            (html.replace('ヒダカサカエ', '別の母'), False)]:
+            corpus = {'jra_entrants': {registered: primary}}
+            with patch('sync_racing_netkeiba.entrant_profile_plan', return_value={registered: {'url': url, 'name': primary['name']}}), \
+                 patch('sync_racing_netkeiba.read_json', return_value={}), \
+                 patch('sync_racing_netkeiba.cached', return_value=page):
+                collect_entrant_profiles(corpus, args)
+            self.assertEqual(registered in corpus.get('netkeiba_entrants', {}), valid)
+            self.assertEqual(corpus['jra_entrants'][registered], primary)
+
     def test_browser_batches_keep_protocol_errors_out_of_output(self):
         import contextlib
         import io
