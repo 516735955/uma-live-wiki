@@ -53,6 +53,32 @@ class ResultEditionTests(unittest.TestCase):
                 (html.replace(second, 'https://example.com'+second), source, 'エプソム')]:
             with self.assertRaises(ValueError): operator_course_photos(document, url, name)
 
+    def test_curragh_gallery_reads_the_approved_scene_without_promotional_backgrounds(self):
+        source = 'https://www.curragh.ie/about/'
+        scene = '/wp-content/uploads/2024/01/image-5.jpg'
+        html = ('<title>About - The Curragh Where Champions are Made</title><main>'
+                '<div style="background-image: url(https://www.curragh.ie'+scene+');"></div>'
+                '<div style="background-image:url(https://www.curragh.ie/wp-content/uploads/2024/01/image-4.jpg)"></div>'
+                '<img src="/footer-promotion.jpg"></main>')
+        profile = operator_course_photos(html, source, 'カラ')
+        self.assertEqual(profile['images'], [{'url': 'https://www.curragh.ie'+scene,
+                          'label': '草地赛道与观赛区', 'source': source}])
+        for changed in [html.replace('www.curragh.ie'+scene, 'example.com'+scene),
+                        html.replace('image-5.jpg', 'image-4.jpg'), html.replace('<main>', '<footer>').replace('</main>', '</footer>')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, source, 'カラ')
+
+    def test_goodwood_history_gallery_keeps_only_the_verified_venue_scenes(self):
+        source = 'https://www.goodwood.com/horseracing/about/'
+        stand = '/bynderassets/7638/Large-RacecourseHistoric_02.jpg'
+        race = '/bynderassets/7719/Large-RacecourseHistoric_05.jpg'
+        html = ('<title>About Goodwood Racecourse | History of Horseracing | Goodwood</title>'
+                '<img src="'+stand+'?crop=1"><img src="'+race+'">'
+                '<img src="/bynderassets/7723/Website-Racecourse_1929_01.jpg">')
+        images = operator_course_photos(html, source, 'グッドウッド')['images']
+        self.assertEqual([row['label'] for row in images], ['历史看台与观赛区', '历史赛场'])
+        self.assertEqual(len(images), 2)
+        with self.assertRaises(ValueError): operator_course_photos(html.replace(race, '/missing.jpg'), source, 'グッドウッド')
+
     def test_jra_hall_horse_matches_ordered_parents_and_keeps_yen_units(self):
         source = 'https://www.jra.go.jp/gallery/dendo/horse06/'
         fields = {'馬名': 'トキノミノル', '出生年': '1948年（昭和23年）', '父': 'セフト',
@@ -72,7 +98,7 @@ class ResultEditionTests(unittest.TestCase):
             self.assertIsNone(jra_horse(html.replace('4,257,150円', amount), source, 'トキノミノル', 1948, parents)['earnings_yen'])
 
     def test_named_racing_biography_keeps_role_dates_and_death_separate_from_birth(self):
-        content = '{{騎手\n|名=川島正行\n|生={{生年月日と年齢|1947|9|27}}\n|死={{死亡年月日と没年齢|1947|9|27|2014|9|7}}\n|出=[[千葉県]][[山武郡]]\n|画=[[File:Portrait.jpg|240px]]\n|初=1964年\n|引=1987年\n|調初=1990年\n|調引=2014年9月7日\n}}'
+        content = '{{騎手\n|名=川島正行\n|生={{生年月日と年齢|1947|9|27}}\n|死={{死亡年月日と没年齢|1947|9|27|2014|9|7}}\n|出=[[千葉県]][[山武郡]]<ref name="birth">[https://example.com/ Birthplace | source]</ref>\n|画=[[File:Portrait.jpg|240px]]\n|初=1964年\n|引=1987年\n|調初=1990年\n|調引=2014年9月7日\n}}'
         page = {'title':'川島正行','revisions':[{'slots':{'main':{'content':content}}}]}
         profile = wikipedia_person(page, '川島正行')
         self.assertEqual(profile['birthday'], '1947-09-27')
@@ -89,9 +115,9 @@ class ResultEditionTests(unittest.TestCase):
         from copy import deepcopy
         from sync_racing_profiles import collect_wikipedia_people
         key = 'person-川島正行'
-        catalog = {'people':{key:{'ja':'川島正行','roles':['trainer'],'facts':[['生日','1947-09-27']]}}}
+        catalog = {'people':{key:{'ja':'川島 正行','roles':['trainer'],'facts':[['生日','1947-09-27']]}}}
         content = '{{騎手\n|名=川島正行\n|生={{生年月日と年齢|1947|9|27}}\n|画=[[File:Portrait.jpg]]\n|調初=1990年\n}}'
-        response = {'query':{'pages':[{'title':'川島正行','revisions':[{'slots':{'main':{'content':content}}}]}]}}
+        response = {'query':{'pages':[{'title':'川島正行 (競馬)','revisions':[{'slots':{'main':{'content':content}}}]}]}}
         data = {}
         with patch('sync_racing_profiles.read_json',return_value=catalog), patch('horses_pipeline.wikipedia.api_get',return_value=response), patch('horses_pipeline.photos.imageinfo_url',side_effect=OSError('unavailable')):
             collect_wikipedia_people(data)

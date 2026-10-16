@@ -326,6 +326,7 @@ def wikipedia_person(page, expected_name):
     content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
     template = next((extract_template(content, name) for name in ['騎手', '調教師'] if extract_template(content, name)), '')
     if not template: raise ValueError('Named jockey or trainer infobox is missing')
+    template = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>|<!--.*?-->', '', template, flags=re.I | re.S)
     fields = {}
     for part in split_top_level(template[2:-2])[1:]:
         key, separator, value = part.partition('=')

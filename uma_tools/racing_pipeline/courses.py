@@ -53,26 +53,38 @@ def operator_course_photos(html, url, expected_name):
     from bs4 import BeautifulSoup
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
-    british = {
+    guides = {
         'https://www.thejockeyclub.co.uk/newmarket/about/': ('ニューマーケット', 'Find Out About Newmarket Racecourse', {
             '/globalassets/racecourses/newmarket/visitor-info/newmarket_accessibility.jpg': '赛道与观赛区'}),
         'https://www.thejockeyclub.co.uk/epsom/about/': ('エプソム', 'About Epsom Downs Racecourse', {
             '/globalassets/racecourses/epsom-downs/visitor-info/epsom_views_parking_paradering.jpg': '亮相圈',
             '/globalassets/racecourses/epsom-downs/about/epsom_downs_ariel_shot.jpg': '赛道与看台'}),
         'https://www.thejockeyclub.co.uk/haydock/about/': ('ヘイドック', 'Find Out About Haydock Park Racecourse', {
-            '/globalassets/racecourses/haydock-park/haydock_park_parade_ring.jpeg': '亮相圈'})}
-    if url in british:
-        name, title, scenes = british[url]
+            '/globalassets/racecourses/haydock-park/haydock_park_parade_ring.jpeg': '亮相圈'}),
+        'https://www.goodwood.com/horseracing/about/': ('グッドウッド', 'About Goodwood Racecourse | History of Horseracing | Goodwood', {
+            '/bynderassets/7638/Large-RacecourseHistoric_02.jpg': '历史看台与观赛区',
+            '/bynderassets/7719/Large-RacecourseHistoric_05.jpg': '历史赛场'}),
+        'https://newburyracecourse.co.uk/': ('ニューベリー', 'Horse Racing, Hotel, Nursery & Events at Newbury Racecourse', {
+            '/wp-content/uploads/2024/09/Plan-Your-Visit-at-Newbury-Racecourse-1.jpg': '亮相圈与看台'}),
+        'https://www.curragh.ie/about/': ('カラ', 'About - The Curragh Where Champions are Made', {
+            '/wp-content/uploads/2024/01/image-5.jpg': '草地赛道与观赛区'})}
+    if url in guides:
+        name, title, scenes = guides[url]
         if expected_name != name or not soup.title or soup.title.get_text(strip=True) != title:
-            raise ValueError('British operator venue guide identity changed')
+            raise ValueError('Operator venue guide identity changed')
         photos = {}
-        for image in soup.select('img[src]'):
-            original = urlsplit(urljoin(url, image['src']))
-            if original.hostname != 'www.thejockeyclub.co.uk' or original.path not in scenes: continue
+        candidates = [image['src'] for image in soup.select('img[src]')]
+        if url == 'https://www.curragh.ie/about/':
+            candidates.extend(match[1] for element in soup.select('main [style]')
+                              for match in re.finditer(r'background-image\s*:\s*url\([\x22\x27]?([^\x22\x27)]+)[\x22\x27]?\)', element['style']))
+        for candidate in candidates:
+            original = urlsplit(urljoin(url, candidate))
+            if original.hostname != urlsplit(url).hostname or original.path not in scenes: continue
             source = original._replace(query='', fragment='').geturl()
             photos[source] = {'url': source, 'label': scenes[original.path], 'source': url}
-        if len(photos) != len(scenes): raise ValueError('British operator venue photographs are incomplete')
-        return {'name': expected_name, 'source': url, 'source_label': '英国赛马会 · 场地介绍', 'images': list(photos.values())}
+        if len(photos) != len(scenes): raise ValueError('Operator venue photographs are incomplete')
+        label = '英国赛马会 · 场地介绍' if urlsplit(url).hostname == 'www.thejockeyclub.co.uk' else '赛马场运营方 · 场地介绍'
+        return {'name': expected_name, 'source': url, 'source_label': label, 'images': list(photos.values())}
     if url == 'https://www.f-keiba.com/guide/index.html':
         if (expected_name != '船橋' or not soup.title or soup.title.get_text(strip=True) != '船橋競馬場ガイド｜船橋ケイバ'
                 or not any(heading.get_text(' ', strip=True) == '船橋競馬場ガイド' for heading in soup.select('h1'))):

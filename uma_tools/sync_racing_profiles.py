@@ -611,11 +611,13 @@ def collect_wikipedia_people(data):
     catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
     accepted = data.setdefault('wikipedia_people', {})
     failures = data.setdefault('wikipedia_person_failures', {})
+    def lookup_name(value):
+        return re.sub(r'\s+', '', re.sub(r'\s*\((?:競馬|騎手|調教師)\)$', '', value))
     targets = {key: person for key, person in catalog.items()
-               if re.fullmatch(r'[\u3400-\u9fff]{2,8}', person.get('ja', ''))
+               if re.fullmatch(r'[\u3400-\u9fff]{2,8}', lookup_name(person.get('ja', '')))
                and (key in accepted or not person.get('photo') or not any(fact[0] == '生日' for fact in person.get('facts', [])))}
     requests = {}
-    for key, person in targets.items(): requests.setdefault(person['ja'], []).append(key)
+    for key, person in targets.items(): requests.setdefault(lookup_name(person['ja']), []).append(key)
     def pages(titles):
         return api_get('ja', {'action':'query','format':'json','formatversion':'2','redirects':'1',
                              'prop':'revisions','rvprop':'content','rvslots':'main','titles':'|'.join(titles)}).get('query', {}).get('pages', [])
@@ -626,7 +628,7 @@ def collect_wikipedia_people(data):
             for name in names[start:start+40]: failures[name] = str(error)[:150]
             continue
         for page in batch:
-            name = page.get('title', '')
+            name = lookup_name(page.get('title', ''))
             keys = requests.get(name, [])
             if len(keys) != 1: continue
             key = keys[0]
