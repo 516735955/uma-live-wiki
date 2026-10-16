@@ -386,7 +386,9 @@ def build():
 
     def horse_name(value,*source_keys):
         for approved in [names.get(norm(value)), spelling_names.get(pedigree_name(value)), overrides.get('terms',{}).get(value)]:
-            if approved and re.search(r'[\u3400-\u9fff]',approved) and not re.search(r'[\u3040-\u30ff]',approved):return approved,name_sources.get(norm(value),'')
+            if (approved and not re.search(r'[\u3040-\u30ff]',approved)
+                    and (re.search(r'[\u3400-\u9fff]',approved) or re.fullmatch(r'[A-Z](?:[ .&/-]*[A-Z]){0,7}\.?',approved))):
+                return approved,name_sources.get(norm(value),'')
         entry=source_display_alias(value, source_keys, historical.get('name_aliases', {}))
         if entry:return simplified(entry['zh']),entry['source']
         return str(value or '').strip() if re.search(r'[\u3040-\u30ff]', str(value or '')) else simplified(str(value or '').strip()),''
