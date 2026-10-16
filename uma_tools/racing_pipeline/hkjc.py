@@ -7,12 +7,55 @@ from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from datetime import date
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, parse_qs
 from bs4 import BeautifulSoup
 
 
 def person_key(value):
     return re.sub(r'[^a-z]', '', ''.join(c for c in unicodedata.normalize('NFKD', value).casefold() if not unicodedata.combining(c)))
+
+
+def jockey_links(html, source):
+    soup = BeautifulSoup(html, 'lxml')
+    links = {}
+    heading = soup.select_one('.jockey_right tr b, .jockey_right tr strong')
+    if heading and urlsplit(source).hostname == 'racing.hkjc.com': links[source] = heading.get_text(' ', strip=True)
+    for anchor in soup.select('a[href]'):
+        url = urljoin(source, anchor['href']); parsed = urlsplit(url)
+        code = parse_qs(parsed.query).get('jockeyid', [])
+        if parsed.hostname == 'racing.hkjc.com' and parsed.path == '/zh-hk/local/information/jockeyprofile' and len(code) == 1:
+            name = anchor.get_text(' ', strip=True)
+            if name and name not in ['簡歷','今季']: links[url] = name
+    return links
+
+
+def jockey_profile(chinese_html, english_html, source, english_source, expected):
+    def code(url): return parse_qs(urlsplit(url).query).get('jockeyid', [])
+    if any(urlsplit(url).hostname != 'racing.hkjc.com' for url in [source, english_source]) or not code(source) or code(source) != code(english_source):
+        raise ValueError('HKJC bilingual jockey identities differ')
+    chinese = BeautifulSoup(chinese_html, 'lxml'); english = BeautifulSoup(english_html, 'lxml')
+    body, english_body = chinese.select_one('.jockey_right'), english.select_one('.jockey_right')
+    if not body or not english_body: raise ValueError('HKJC jockey biography is missing')
+    name = body.select_one('tr b, tr strong'); english_name = english_body.select_one('tr b, tr strong')
+    if not name or not english_name or person_key(english_name.get_text(' ', strip=True)) != person_key(expected):
+        raise ValueError('HKJC full English jockey name does not match the established person')
+    fields = {}
+    for cell in body.select('td'):
+        label = cell.find(['b','strong'])
+        if not label: continue
+        key = label.get_text(' ', strip=True).strip('：: ')
+        if key not in ['年齡','背景','重要成就','國際騎師錦標賽往績']: continue
+        fields[key] = cell.get_text(' ', strip=True)[len(label.get_text(' ', strip=True)):].strip()
+    age = re.fullmatch(r'(\d+)歲', fields.get('年齡',''))
+    nationality = next((cell.find_next_sibling('td').get_text(' ', strip=True).lstrip(':： ').strip()
+                        for cell in chinese.select('td') if cell.get_text(strip=True) == '國籍' and cell.find_next_sibling('td')), '')
+    photos = [urljoin(source, image['src']) for image in chinese.select('.jockey_left img[src]')
+              if urlsplit(urljoin(source,image['src'])).hostname == 'consvc.hkjc.com'
+              and urlsplit(urljoin(source,image['src'])).path.casefold().endswith('/'+code(source)[0].casefold()+'.jpg')]
+    if len(photos) != 1 or not fields.get('背景'): raise ValueError('HKJC named portrait or biography is missing')
+    return {'name':name.get_text(' ', strip=True),'en':expected,'nationality':nationality,
+            'age':int(age[1]) if age else None,'image':photos[0],'fields':fields,
+            'source':source,'identity_source':english_source}
 
 
 def jockey_standings(payload, source):

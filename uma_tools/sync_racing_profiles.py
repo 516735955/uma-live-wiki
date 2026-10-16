@@ -340,6 +340,42 @@ def collect_hkjc_people(data):
             failures.pop(source, None)
         except Exception as error: failures[source] = str(error)[:150]
     print('HKJC bilingual jockey records', sum(map(len, accepted.values())), 'unresolved sources', len(failures), flush=True)
+    from datetime import date
+    from opencc import OpenCC
+    from racing_pipeline.hkjc import jockey_links, jockey_profile
+    overrides = read_json(ROOT/'data/racing/overrides.json', {})
+    index = overrides.get('source_identities', {}).get('hkjc_jockey_directory')
+    if not index: return
+    profiles = data.setdefault('hkjc_people', {})
+    simplified = OpenCC('t2s').convert
+    try:
+        links = jockey_links(fetch(index), index)
+        if not links: raise ValueError('HKJC named jockey directory is missing')
+        failures.pop(index, None)
+    except (OSError, ValueError) as error:
+        failures[index] = str(error)[:150]; return
+    people = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    for source, name in links.items():
+        candidates = []
+        for key, person in people.items():
+            entry = {**person, **curated.get(key, {})}
+            english = entry.get('en') or (entry.get('ja') if re.fullmatch(r'[A-Za-z .\x27-]+',entry.get('ja','')) else '')
+            if 'jockey' in entry['roles'] and english and simplified(name) in {simplified(alias) for alias in [entry['zh'], *entry.get('aliases', [])]}:
+                candidates.append((key, english))
+        if not candidates: continue
+        english_source = source.replace('/zh-hk/', '/en-us/', 1)
+        try:
+            chinese_html, english_html = fetch(source), fetch(english_source)
+            matched = []
+            for key, english in candidates:
+                try: matched.append((key, jockey_profile(chinese_html, english_html, source, english_source, english)))
+                except ValueError: continue
+            if len(matched) != 1: raise ValueError('HKJC full English person identity is missing or ambiguous')
+            key, profile = matched[0]
+            profiles[key] = {**profile, 'observed_at': date.today().isoformat()}
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('HKJC bilingual person profiles', len(profiles), 'unresolved sources', len(failures), flush=True)
 
 
 def collect_overseas_people(data):

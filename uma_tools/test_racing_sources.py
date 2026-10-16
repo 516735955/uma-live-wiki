@@ -22,7 +22,7 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
-from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, person_key as hkjc_person_key
+from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
 from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history
@@ -30,6 +30,26 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_hkjc_biography_requires_same_code_full_name_and_named_photo(self):
+        source = 'https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MR&season=Previous'
+        english_source = source.replace('/zh-hk/', '/en-us/')
+        html = '<div class="jockey_right"><table><tr><td><strong>莫雅</strong></td></tr><tr><td><b>年齡：</b>43歲</td></tr><tr><td><b>背景：</b>正式人物介紹</td></tr><tr><td><b>獎金：</b>1000</td></tr></table><!-- <td><b>背景：</b>舊資料</td> --></div><div class="jockey_left"><img src="https://consvc.hkjc.com/profiles/MR.jpg?rev=1"><table><tr><td>國籍</td><td>英國</td></tr></table></div>'
+        english = '<div class="jockey_right"><table><tr><td><strong>Ryan Moore</strong></td></tr></table></div>'
+        profile = jockey_profile(html,english,source,english_source,'Ryan Moore')
+        self.assertEqual((profile['name'],profile['nationality'],profile['age']),('莫雅','英國',43))
+        self.assertEqual(profile['fields'],{'年齡':'43歲','背景':'正式人物介紹'})
+        self.assertNotIn('birthday',profile)
+        for args in [(html,english,source,english_source.replace('=MR','=BH'),'Ryan Moore'),
+                     (html,english,source,english_source,'Hugh Bowman'),
+                     (html.replace('/MR.jpg','/BH.jpg'),english,source,english_source,'Ryan Moore'),
+                     (html,english,source,english_source.replace('racing.hkjc.com','example.org'),'Ryan Moore')]:
+            with self.assertRaises(ValueError): jockey_profile(*args)
+
+    def test_hkjc_directory_only_discovers_owned_person_links(self):
+        source = 'https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MR'
+        html = '<div class="jockey_right"><table><tr><td><strong>莫雅</strong></td></tr></table></div><a href="?jockeyid=BH">布文</a><a href="https://example.org/zh-hk/local/information/jockeyprofile?jockeyid=BH">其他人</a><a href="?jockeyid=MR">簡歷</a>'
+        self.assertEqual(jockey_links(html,source),{source:'莫雅',source.replace('=MR','=BH'):'布文'})
+
     def test_hkjc_jockey_book_keeps_bilingual_people_distinct_and_checks_scores(self):
         source = 'https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf'
         content = "The International Riders' Championship - 1998 Results\n                    Card No. Placing Score Card No. Placing Score Card No. Placing Score\n      冼毅力\n  6                 11 4 3 1 12 0 8 5 2 5\n Eric Saint-Martin\n      戴勝\n 14                 13 12 0 2 13 0 6 14 0 0\n Shane Dye\n"

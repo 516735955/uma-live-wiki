@@ -1396,6 +1396,20 @@ def build():
                 if 'jockey' in role_data:
                     from racing_pipeline.hkjc import person_key
                     spellings = {person_key(value) for value in [item.get('en',''),item.get('ja',''),*item.get('aliases',[])] if re.search(r'[A-Za-z]',value)}
+                    biography = official.get('hkjc_people', {}).get(key, {})
+                    if biography and person_key(biography.get('en', '')) in spellings:
+                        current = role_data['jockey']
+                        values = current.setdefault('facts', list(item['facts']))
+                        if biography.get('nationality') and not any(fact[0] == '国籍' for fact in values):
+                            values.append(['国籍', simplified(biography['nationality'])])
+                        alias = simplified(biography['name'])
+                        if alias != item['zh'] and alias not in item['aliases']: item['aliases'].append(alias)
+                        item['sources'].extend([{'label': '香港赛马会 · 骑手资料', 'url': biography['source']},
+                                                {'label': '香港赛马会 · 英文身份资料', 'url': biography['identity_source']}])
+                        if not any(image['url'] == biography['image'] for image in item['images']):
+                            item['images'].append({'url': biography['image'], 'label': item['zh']+' · 香港赛马会资料照',
+                                                   'source': biography['source'], 'credit': '香港赛马会'})
+                        if not item.get('photo'): item['photo'] = item['images'][0]['url']
                     results = [row for rows in official.get('hkjc_jockey_standings',{}).values() for row in rows if row['name_key'] in spellings]
                     if results:
                         entry = min(results, key=lambda row:(row['place'],-row['year']))
