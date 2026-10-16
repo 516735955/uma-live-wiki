@@ -188,6 +188,22 @@ class ResultEditionTests(unittest.TestCase):
         html = '<table><tr>'+''.join('<th>'+cell+'</th>' for cell in headers)+'</tr><tr>'+''.join('<td>'+cell+'</td>' for cell in values)+'</tr></table>'
         url = 'https://racing.hkjc.com/racing/overseas/chinese/20250222/S1/1/entries.aspx'
         self.assertEqual(hkjc_declarations(html, url)['people'], page['people'])
+        self.assertEqual(hkjc_declarations(html.replace('華禮納', '\ue0c1禮納'), url)['people'], page['people'][:1])
+
+    def test_legacy_hkjc_news_uses_the_race_date_instead_of_publication_date(self):
+        url = 'https://www.hkjc.com/chinese/corporate/racing_news_item.asp?in_file=%2Fchinese%2Fnews%2F2015-05%2Fnews_2015052801648.html'
+        headers = ['Saddle Cloth No./ 馬號', 'Gear/ 配備', 'Horse Name', '馬名', 'Draw/ 排位', 'Trainer', '練馬師', 'Jockey', '騎師']
+        values = ['5', '', 'Danon Major (JPN)', '野田主將', '5', 'Kojiro Hashiguchi', '橋口弘次郎', 'Futoshi Komaki', '小牧太']
+        html = '<p>日本打吡大賽 - 最後宣佈出賽馬匹名單及排位 2015年5月28日</p><p>2015年5月31日星期日</p>'
+        html += '<table><tbody><tr>'+''.join('<td>'+cell+'</td>' for cell in headers)+'</tr><tr>'+''.join('<td>'+cell+'</td>' for cell in values)+'</tr></tbody></table>'
+        page = hkjc_declarations(html, url)
+        self.assertEqual(page['date'], '2015-05-31')
+        self.assertEqual(page['entries'], [{'number':5, 'en':'Danon Major (JPN)', 'zh':'野田主將'}])
+        self.assertEqual({row['en'] for row in page['people']}, {'Kojiro Hashiguchi', 'Futoshi Komaki'})
+        for wrong in [html.replace('2015年5月31日星期日', ''), html+'<p>2015年6月7日星期日</p>',
+                      html.replace('最後宣佈出賽馬匹名單及排位', '報名馬匹名單')]:
+            with self.assertRaises(ValueError): hkjc_declarations(wrong, url)
+        with self.assertRaises(ValueError): hkjc_declarations(html, url.replace('www.hkjc.com', 'example.org'))
 
     def test_hkjc_word_book_keeps_each_race_separate_and_checks_its_date(self):
         header = 'Saddle Cloth No./ 馬號\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07Jockey\x07\x07\n'

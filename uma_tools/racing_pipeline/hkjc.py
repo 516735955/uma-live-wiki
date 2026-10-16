@@ -136,7 +136,7 @@ def declaration_people(headers, values):
         name, label = values[headers.index(english)].strip(), values[headers.index(chinese)].strip()
         if not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ'’.-]{1,}(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ'’.-]+)+", name): continue
         if len(re.sub(r"[^A-Za-zÀ-ÖØ-öø-ÿ]", '', name.split()[0])) < 2: continue
-        if re.search(r'[&/]|\band\b', name, re.I) or not re.search(r'[\u3400-\u9fff]', label) or re.search(r'[\u3040-\u30ff]', label): continue
+        if re.search(r'[&/]|\band\b', name, re.I) or not re.search(r'[\u3400-\u9fff]', label) or re.search(r'[\u3040-\u30ff\ue000-\uf8ff]', label): continue
         people.append({'role': role, 'en': name, 'zh': label})
     return people
 
@@ -183,10 +183,20 @@ def declaration_links(html, source, dates):
 
 def declarations(html, source, read_document=None):
     path = re.fullmatch(r'/racing/overseas/chinese/(\d{4})(\d{2})(\d{2})/S\d+/\d+/(?:entries|reference-odds)\.aspx', urlsplit(source).path)
-    if not path: raise ValueError('Unsupported HKJC declaration source')
-    day = date(*map(int, path.groups())).isoformat()
-    tables = []; nominations = False; people = []
     soup = BeautifulSoup(html, 'lxml')
+    if path:
+        day = date(*map(int, path.groups())).isoformat()
+    else:
+        parsed = urlsplit(source)
+        article = parse_qs(parsed.query).get('in_file', [])
+        body = soup.get_text(' ', strip=True)
+        dated = set(re.findall(r'(\d{4})年\s*(\d+)月\s*(\d+)日\s*星期[一二三四五六日天]', body))
+        if (parsed.hostname != 'www.hkjc.com' or parsed.path != '/chinese/corporate/racing_news_item.asp'
+                or len(article) != 1 or not re.fullmatch(r'/chinese/news/\d{4}-\d{2}/news_\d+\.html', article[0])
+                or '最後宣佈出賽馬匹名單及排位' not in body or len(dated) != 1):
+            raise ValueError('Unsupported HKJC declaration source or ambiguous race date')
+        day = date(*map(int, next(iter(dated)))).isoformat()
+    tables = []; nominations = False; people = []
     for table in soup.select('table'):
         rows = table.find_all('tr', recursive=False) or table.select('tbody > tr')
         if not rows: continue
