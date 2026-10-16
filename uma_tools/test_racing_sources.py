@@ -937,6 +937,21 @@ class ResultEditionTests(unittest.TestCase):
         self.assertTrue(photos[0]['url'].endswith('/archives/202103/pasture.jpg'))
         self.assertEqual(farm_photos(html, 'https://uma-furusato.com/winner_info/89974.html', '別の牧場'), [])
 
+    def test_farm_photos_accept_facility_only_captions_without_accepting_horse_or_staff_portraits(self):
+        cases=[('協和牧場','協和牧場繁殖分場～新冠町明和','牧场景观'),
+               ('三石川上牧場','三石川上牧場','牧场景观'),
+               ('レックススタッド','一般見学がはじまったレックススタッド','见学设施')]
+        for name,caption,kind in cases:
+            html=f'<p>{name}</p><ul class="imageList">'
+            for label,path in [(caption,'facility'),(name+'のみなさん','staff'),
+                               (name+'で繁殖生活を送っている馬','horse'),('別の牧場','other')]:
+                html+=f'<li><a href="/archives/{path}.jpg"><img src="/thumb.jpg"></a><span class="caption">{label}</span></li>'
+            photos=farm_photos(html+'</ul>','https://uma-furusato.com/news/example.html',name)
+            self.assertEqual(len(photos),1)
+            self.assertEqual(photos[0]['type'],kind)
+            self.assertTrue(photos[0]['url'].endswith('/facility.jpg'))
+            self.assertEqual(photos[0]['reported_caption'],caption)
+
     def test_official_farm_gallery_collects_only_the_verified_facility_scenes(self):
         source = 'https://shimokobe.info/contents/bokujo_annai/index.html'
         html = '<title>下河辺牧場</title><img src="img/b2.jpg"><img src="img/b1.JPG"><img src="img/b3.jpg"><img src="img/horse-portrait.jpg"><img src="../menuimg/home.png">'

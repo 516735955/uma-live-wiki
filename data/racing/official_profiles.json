@@ -33689,6 +33689,33 @@
         "source": "https://uma-furusato.com/winner_info/85198.html",
         "context_year": "2016"
       }
+    ],
+    "farm-0000000640": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/5b65b4501b4c7e7b81a16cfa491bf8680fe5c53d77600feae5683c395f76ccc5.jpg",
+        "type": "牧场景观",
+        "reported_caption": "三石川上牧場",
+        "source": "https://uma-furusato.com/winner_info/37144.html",
+        "context_year": "2006"
+      }
+    ],
+    "lex-stud": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202608/copy_5l-230b4da8ff205b6db9f285e0ead616175b29b6ef2c82a3894481cad5be0c1872.jpg",
+        "type": "见学设施",
+        "reported_caption": "一般見学がはじまったレックススタッド",
+        "source": "https://uma-furusato.com/news/entry-68701.html",
+        "context_year": ""
+      }
+    ],
+    "farm-0000003650": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/081890d12aa04e57c4a7ea89a4fe4fae6248f2f6eb34d48b82d69b298b1f6fce.jpg",
+        "type": "牧场景观",
+        "reported_caption": "協和牧場繁殖分場～新冠町明和",
+        "source": "https://uma-furusato.com/winner_info/36710.html",
+        "context_year": "2007"
+      }
     ]
   },
   "farm_image_failures": {},

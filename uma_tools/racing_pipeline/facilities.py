@@ -398,6 +398,12 @@ def farm_photos(html,url,name):
         label=text(caption)
         if re.search(r'\d+歳|当歳|産駒|牡馬|牝馬|親仔|ポーズ|駆ける|過ご|表情|牧場長|代表|会長|騎手|さん|氏',label):continue
         category=next((translation for pattern,translation in categories if re.search(pattern,label)),None)
+        if not category:
+            facility=re.escape(farm_name(name))
+            if re.fullmatch(facility+r'(?:繁殖分場|分場|本場)?(?:[~～〜―－-].+)?',farm_name(label)):
+                category='牧场景观'
+            elif re.fullmatch(r'一般見学が(?:はじまった|始まった)'+facility,farm_name(label)):
+                category='见学设施'
         container=caption.find_parent('li')
         image=container.select_one('a[href] img[src]') if container else None
         if not category or not image:continue
