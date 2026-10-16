@@ -26,11 +26,21 @@ from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
-from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history, hkjc_history, read_terms
+from racing_pipeline.race_terms import ordinary_race_title, nar_history, nar_introduction_link, france_galop_history, australian_history, hkjc_history, read_terms
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_ordinary_race_titles_keep_class_codes_distinct_from_grades(self):
+        self.assertEqual(ordinary_race_title('4岁4'), '4岁马赛（第4组）')
+        self.assertEqual(ordinary_race_title('3岁 4'), '3岁马赛（第4组）')
+        self.assertEqual(ordinary_race_title('4岁以上'), '4岁以上马赛')
+        self.assertEqual(ordinary_race_title('C68'), '组别赛（C68）')
+        self.assertEqual(ordinary_race_title('G2'), '组别赛（G2）')
+        self.assertEqual(ordinary_race_title('E'), '组别赛（E）')
+        for title in ['GII', '三岁新马赛', '纯血马3岁未胜利赛', '福伊锦标']:
+            self.assertEqual(ordinary_race_title(title), title)
+
     def test_bilingual_people_use_registered_entrants_and_preserve_identity_boundaries(self):
         from copy import deepcopy
         english = {'id': 'jbis-19901120-231-03', 'date': '1990-11-20', 'distance': 1300,

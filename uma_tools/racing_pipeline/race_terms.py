@@ -8,6 +8,18 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urlsplit
 
 
+def ordinary_race_title(value):
+    """Give abbreviated ordinary races a readable title while retaining class codes."""
+    age_group = re.fullmatch(r'(\d+)岁\s*(\d+)', value)
+    if age_group:
+        return age_group[1]+'岁马赛（第'+age_group[2]+'组）'
+    if re.fullmatch(r'\d+岁(?:以上)?', value):
+        return value+'马赛'
+    if re.fullmatch(r'[A-G]\d{0,2}', value):
+        return '组别赛（'+value+'）'
+    return value
+
+
 def nar_introduction_link(html, source, read_fragment):
     base = source.rsplit('/', 1)[0]+'/'
     def links(content):

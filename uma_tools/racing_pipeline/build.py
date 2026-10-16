@@ -16,6 +16,7 @@ from racing_pipeline.sources import horse_identity, shared_pedigree_ids, materna
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
+from racing_pipeline.race_terms import ordinary_race_title
 from build_pedigree import source_index, make_canonicalizer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -368,7 +369,7 @@ def build():
         result=re.sub(r'(\d+)万日元下',r'\1万日元以下',result)
         result=re.sub(r'(\d+)万下',r'\1万日元以下',result)
         result=re.sub(r'条件$', '条件赛', result)
-        return result
+        return ordinary_race_title(result)
 
     name_sources={**inherited_name_sources, **{norm(key):url for key,url in overrides.get('name_sources',{}).items()}}
 
