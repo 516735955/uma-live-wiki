@@ -451,7 +451,8 @@ def collect_farm_images(data):
         if farm.get('images') and key not in images:continue
         for source in farm.get('sources',[]):
             url=source['url']
-            if re.fullmatch(r'https://uma-furusato.com/(?:column|winner_info|news|topics)/[^?#]+\.html',url):
+            if (re.fullmatch(r'https://uma-furusato.com/(?:column|winner_info|news|topics)/[^?#]+\.html',url)
+                    or url == 'https://shimokobe.info/contents/bokujo_annai/index.html'):
                 requests.append((key,farm['ja'],url))
     collected={}
     with ThreadPoolExecutor(max_workers=3) as pool:

@@ -383,6 +383,13 @@ def read_farm(name,url):
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
     if farm_name(name) not in farm_name(text(soup)):return []
+    if url == 'https://shimokobe.info/contents/bokujo_annai/index.html':
+        scenery = {'img/b2.jpg': '入口', 'img/b1.JPG': '放牧地', 'img/b3.jpg': '场内景观'}
+        photos = [{'url': urljoin(url, image['src']), 'type': scenery[image['src']], 'source': url,
+                   'reported_caption': '', 'context_year': ''}
+                  for image in soup.select('img[src]') if image['src'] in scenery]
+        if not photos: raise ValueError('Shimokobe facility scenery images are missing')
+        return photos
     context=next((match for heading in soup.select('h1') if (match:=re.match(r'(\d{4})年\d+月\d+日',text(heading)))),None) if urlsplit(url).path.startswith('/winner_info/') else None
     categories=[(r'看板','牧场标志'),(r'入口|ゲート|正門|門扉','入口'),(r'放牧地','放牧地'),
                 (r'厩舎','厩舍'),(r'坂路','训练坡道'),(r'施設','设施'),(r'牧場内|全景|風景','场内景观')]

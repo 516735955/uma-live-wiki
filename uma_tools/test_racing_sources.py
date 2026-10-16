@@ -707,6 +707,15 @@ class ResultEditionTests(unittest.TestCase):
         self.assertTrue(photos[0]['url'].endswith('/archives/202103/pasture.jpg'))
         self.assertEqual(farm_photos(html, 'https://uma-furusato.com/winner_info/89974.html', '別の牧場'), [])
 
+    def test_official_farm_gallery_collects_only_the_verified_facility_scenes(self):
+        source = 'https://shimokobe.info/contents/bokujo_annai/index.html'
+        html = '<title>下河辺牧場</title><img src="img/b2.jpg"><img src="img/b1.JPG"><img src="img/b3.jpg"><img src="img/horse-portrait.jpg"><img src="../menuimg/home.png">'
+        photos = farm_photos(html, source, '下河辺牧場')
+        self.assertEqual([photo['type'] for photo in photos], ['入口', '放牧地', '场内景观'])
+        self.assertTrue(all(photo['source'] == source and not photo['context_year'] for photo in photos))
+        self.assertEqual(farm_photos(html, source, '別の牧場'), [])
+        with self.assertRaises(ValueError): farm_photos('<title>下河辺牧場</title>', source, '下河辺牧場')
+
     def test_american_museum_matches_full_names_and_person_roles(self):
         html = '<a href="/hall-of-fame/jockey/chris-j-mccarron">Chris J. McCarron</a><a href="/hall-of-fame/horse/mccarron">McCarron</a>'
         entries = museum_directory(html, 'https://www.racingmuseum.org/hall-of-fame')
