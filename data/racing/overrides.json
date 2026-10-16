@@ -17206,6 +17206,7 @@
     "速": "快"
   },
   "person_names": {
+    "Chad Schofield": "史卓丰",
     "山ノ井良浩": "山之井良浩",
     "SHUJI KITAHASHI": "北桥修二",
     "KOUCHI DOI": "土居高知",
@@ -17404,7 +17405,7 @@
     "M.バルザローナ": "巴米高",
     "Z.パートン": "潘顿",
     "C.ホー": "何泽尧",
-    "C.スコフィールド": "薛恩",
+    "C.スコフィールド": "史卓丰",
     "O.ペリエ": "柏兆雷",
     "L.デットーリ": "戴图理",
     "G.モッセ": "巫斯义",
@@ -18830,6 +18831,14 @@
     }
   ],
   "people": {
+    "person-c.スコフィールド": {
+      "zh": "史卓丰",
+      "en": "Chad Schofield",
+      "sources": [
+        {"label": "香港赛马会 · 神业2021年女皇杯赛果", "url": "https://racing.hkjc.com/zh-hk/local/information/localresults?RaceNo=8&Racecourse=ST&racedate=2021%2F04%2F25"},
+        {"label": "香港赛马会 · 骑手中英文姓名", "url": "https://racing.hkjc.com/racing/overseas/chinese/20141104/S1/3/entries.aspx?para=%2F20141104%2FS1%2F3"}
+      ]
+    },
     "person-吉永正人": {
       "roles": ["jockey", "trainer"],
       "facts": [["生日", "1941-10-18"], ["出身", "鹿儿岛县"], ["去世", "2006-09-11"]],
