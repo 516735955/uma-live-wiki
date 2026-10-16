@@ -302,6 +302,27 @@ class ResultEditionTests(unittest.TestCase):
         source = 'https://racing.hkjc.com/racing/overseas/chinese/20250222/S1/1/entries.aspx'
         self.assertEqual(hkjc_declarations(wrapper, source, lambda url: document)['source'], 'https://racing.hkjc.com/image/202502/book.doc')
 
+    def test_hkjc_docx_keeps_split_runs_and_nested_race_tables_without_platform_tools(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from xml.sax.saxutils import escape
+        from racing_pipeline.hkjc import read_word
+        def cell(value):
+            return '<w:tc><w:p>'+''.join('<w:r><w:t>'+escape(part)+'</w:t></w:r>' for part in value)+'</w:p></w:tc>'
+        headers=['Saddle Cloth No./馬號','Gear/配備','Horse Name','馬名','Trainer','Jockey']
+        rows=[headers,['1','','First (AUS)','第一匹','Trainer','Jockey'],['2','','Second (AUS)','第二匹','Trainer','Jockey']]
+        table='<w:tbl>'+''.join('<w:tr>'+''.join(cell([value]) if value!='First (AUS)' else cell(['First',' (AUS)']) for value in row)+'</w:tr>' for row in rows)+'</w:tbl>'
+        xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>二○二五年二月二十二日</w:t></w:r></w:p><w:tbl><w:tr><w:tc>'+table+'</w:tc></w:tr></w:tbl></w:body></w:document>'
+        payload=BytesIO()
+        with ZipFile(payload,'w') as archive:archive.writestr('word/document.xml',xml)
+        source='https://racing.hkjc.com/image/202502/book.docx'
+        with patch('horses_pipeline.transport.http_get',return_value=payload.getvalue()), patch('racing_pipeline.hkjc.shutil.which',return_value=None):
+            content=read_word.__wrapped__(source)
+        wrapper='<div class="simInsideContent"><a href="'+source+'">名單</a></div>'
+        page=hkjc_declarations(wrapper,'https://racing.hkjc.com/racing/overseas/chinese/20250222/S1/1/entries.aspx',lambda url:content)
+        self.assertEqual(page['source'],source)
+        self.assertEqual([[row['en'] for row in group] for group in page['groups']],[['First (AUS)','Second (AUS)']])
+
     def test_hkjc_names_require_the_same_dated_field_and_horse_numbers(self):
         url = 'https://racing.hkjc.com/racing/overseas/chinese/20191222/S1/6/entries.aspx?para=/20191222/S1/6'
         html = '<table><tr><td>Saddle Cloth No./ 馬號</td><td>Horse Name</td><td>馬名</td><td>Trainer</td><td>Jockey</td></tr>'

@@ -3,6 +3,9 @@ import re
 import unicodedata
 import shutil
 import subprocess
+from io import BytesIO
+from zipfile import ZipFile, BadZipFile
+from xml.etree import ElementTree
 from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -102,13 +105,34 @@ def jockey_standings(payload, source):
 
 @lru_cache(maxsize=8)
 def read_word(source):
-    """Extract a published DOC without opening Word or retaining conversion files."""
+    """Extract a published DOC or DOCX without opening Word."""
     from horses_pipeline.transport import http_get
+    try: payload = http_get(source, binary=True, timeout=30)
+    except Exception as error: raise ValueError('HKJC declaration document could not be read') from error
+    if payload.startswith(b'PK'):
+        try:
+            with ZipFile(BytesIO(payload)) as archive:
+                document = ElementTree.fromstring(archive.read('word/document.xml'))
+        except (BadZipFile, KeyError, ElementTree.ParseError) as error:
+            raise ValueError('HKJC attachment is not a readable DOCX document') from error
+        namespace = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+        parents = {child: parent for parent in document.iter() for child in parent}
+        def cell_text(node):
+            if node.tag == namespace+'tbl': return ''
+            if node.tag == namespace+'t': return node.text or ''
+            return ''.join(cell_text(child) for child in node)
+        parts = []
+        for node in document.iter():
+            if node.tag == namespace+'tr':
+                parts.append('\x07'.join(cell_text(cell).strip() for cell in node.findall(namespace+'tc'))+'\x07\x07')
+            elif node.tag == namespace+'p':
+                ancestor = parents.get(node)
+                while ancestor is not None and ancestor.tag != namespace+'tbl': ancestor = parents.get(ancestor)
+                if ancestor is None: parts.append(cell_text(node))
+        return '\n'.join(parts)
     textutil, antiword = shutil.which('textutil'), shutil.which('antiword')
     if not textutil and not antiword:
         raise ValueError('DOC extraction requires textutil on macOS or antiword on Windows/Linux')
-    try: payload = http_get(source, binary=True, timeout=30)
-    except Exception as error: raise ValueError('HKJC declaration document could not be read') from error
     if not payload.startswith(bytes.fromhex('d0cf11e0a1b11ae1')):
         raise ValueError('HKJC attachment is not a Word binary document')
     with TemporaryDirectory(prefix='racing-declaration-') as directory:
@@ -227,7 +251,7 @@ def declarations(html, source, read_document=None):
         if entries and len({entry['number'] for entry in entries}) == len(entries): tables.append(entries)
     if not tables and read_document:
         documents = {urljoin(source, anchor['href']) for anchor in soup.select('.simInsideContent a[href]')
-                     if re.fullmatch(r'https://(?:racing|corporate)\.hkjc\.com/(?:image|racing/content)/[^?#]+\.doc', urljoin(source, anchor['href']), re.I)}
+                     if re.fullmatch(r'https://(?:racing|corporate)\.hkjc\.com/(?:image|racing/content)/[^?#]+\.docx?', urljoin(source, anchor['href']), re.I)}
         if len(documents) == 1:
             document = next(iter(documents))
             return document_declarations(read_document(document), day, document, source)
