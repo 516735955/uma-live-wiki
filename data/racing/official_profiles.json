@@ -32654,6 +32654,29 @@
         "reported_caption": "6 牧場風景_DSC2704.jpg",
         "source": "https://www.versailles-resort.com/visit2"
       }
+    ],
+    "farm-0000001465": [
+      {
+        "url": "https://shimokobe.info/contents/bokujo_annai/img/b2.jpg",
+        "type": "入口",
+        "source": "https://shimokobe.info/contents/bokujo_annai/index.html",
+        "reported_caption": "",
+        "context_year": ""
+      },
+      {
+        "url": "https://shimokobe.info/contents/bokujo_annai/img/b1.JPG",
+        "type": "放牧地",
+        "source": "https://shimokobe.info/contents/bokujo_annai/index.html",
+        "reported_caption": "",
+        "context_year": ""
+      },
+      {
+        "url": "https://shimokobe.info/contents/bokujo_annai/img/b3.jpg",
+        "type": "场内景观",
+        "source": "https://shimokobe.info/contents/bokujo_annai/index.html",
+        "reported_caption": "",
+        "context_year": ""
+      }
     ]
   },
   "farm_image_failures": {},
