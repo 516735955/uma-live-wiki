@@ -224,6 +224,42 @@ def collect_retired_horses(data):
             if index % 20 == 0: print('retired horse profiles checked', index, '/', len(tasks), flush=True)
     print('verified retired horse profiles', len(accepted), flush=True)
     collect_retired_facilities(data)
+    collect_breeding_summaries(data)
+
+
+def collect_breeding_summaries(data):
+    from urllib.parse import urlsplit
+    from racing_pipeline.facilities import stallion_coverings
+    from racing_pipeline.sources import horse_identity
+    horses = read_window(ROOT/'data/horses_details.js')
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('horses', {})
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    accepted = data.setdefault('breeding_summaries', {})
+    failures = data.setdefault('breeding_summary_failures', {})
+    for key, horse in horses.items():
+        registered = horse_identity(horse.get('jbis', ''))
+        if not horse.get('cids') or not registered or horse.get('sex') != 'male': continue
+        if key not in accepted and not (horse.get('races') or corpus.get('records', {}).get(key) or corpus.get('netkeiba_records', {}).get(key)):
+            failures.pop(horse['jbis'], None); continue
+        paragraphs = curated.get(key, {}).get('paragraphs', [])
+        if key not in accepted and any(re.search('退役|繁育', part.get('title', '')) for part in paragraphs): continue
+        source = horse['jbis']
+        try:
+            japanese = BeautifulSoup(fetch(source), 'lxml')
+            english_url = next((a['href'] for a in japanese.select('a[href]')
+                                if urlsplit(a['href']).hostname == 'www.jbis.jp' and horse_identity(a['href']) == registered), '')
+            if not english_url: raise ValueError('JBIS linked English identity is missing')
+            english = BeautifulSoup(fetch(english_url), 'lxml')
+            statistics = next((urljoin(english_url, a['href']) for a in english.select('a[href]')
+                               if re.fullmatch('/horse/'+registered+r'/sire/generation/', urlsplit(urljoin(english_url, a['href'])).path)), '')
+            if not statistics:
+                if key in accepted: raise ValueError('JBIS accepted breeding directory is missing')
+                failures.pop(source, None); continue
+            names = [horse.get('real_name_en', ''), horse.get('en', '')]
+            accepted[key] = stallion_coverings(fetch(statistics), statistics, registered, names)
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('verified stallion breeding summaries', len(accepted), 'unresolved sources', len(failures), flush=True)
 
 
 def collect_retired_facilities(data):

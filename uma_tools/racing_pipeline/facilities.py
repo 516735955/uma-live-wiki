@@ -15,6 +15,34 @@ from racing_pipeline.transport import fetch
 BASE='https://uma-furusato.com/'
 
 
+def stallion_coverings(html, url, registered, names):
+    """Read covering years and mare counts from the named JBIS stallion record."""
+    from racing_pipeline.sources import horse_identity
+    if urlsplit(url).hostname != 'www.jbis.jp' or horse_identity(url) != registered:
+        raise ValueError('JBIS breeding registration conflicts with the prototype')
+    soup = BeautifulSoup(html, 'lxml')
+    name = text(soup.find('h1'))
+    clean = lambda value: re.sub(r'\s+|\([A-Z]{2,3}\)', '', unicodedata.normalize('NFKC', value)).casefold()
+    if clean(name) not in {clean(value) for value in names if value}:
+        raise ValueError('JBIS breeding name conflicts with the prototype')
+    heading = next((h for h in soup.select('h2') if text(h) == 'By Covering Year'), None)
+    table = heading.find_next('div', class_='data-7__inner') if heading else None
+    rows = table.find_all('div', recursive=False) if table else []
+    headers = [text(cell) for cell in rows[0].find_all('div', recursive=False)] if rows else []
+    if headers[:3] != ['Year', 'Mares', 'Foals']:
+        raise ValueError('JBIS covering-year columns are missing')
+    records = []
+    for row in rows[1:]:
+        cells = [text(cell) for cell in row.find_all('div', recursive=False)]
+        if not cells or not re.fullmatch(r'\d{4}', cells[0]): continue
+        if len(cells) != len(headers) or not re.fullmatch(r'\d[\d,]*', cells[1]):
+            raise ValueError('JBIS covering-year record is incomplete')
+        records.append({'year': int(cells[0]), 'mares': int(cells[1].replace(',', ''))})
+    if not any(row['mares'] > 0 for row in records) or len({row['year'] for row in records}) != len(records):
+        raise ValueError('JBIS dated covering records are missing or duplicated')
+    return {'name': name, 'basis': 'covering_year', 'records': sorted(records, key=lambda row: row['year']), 'source': url}
+
+
 def breeder_portrait(html, url, horse, expected_profile):
     """Match a breeder's own horse portrait using its dated parent pair."""
     from racing_pipeline.sources import profile_identity

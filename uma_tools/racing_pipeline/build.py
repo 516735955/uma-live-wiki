@@ -204,7 +204,7 @@ def person_history(records, role):
             when = f'{year}年{month}月{day}日'
             if row['place'] in ['取消', '除外']:
                 subject = '原定于'+when+'策骑'+row['horse'] if role == 'jockey' else '其训练的'+row['horse']+'原定于'+when
-                ending = '后取消出赛' if row['place'] == '取消' else '后被除外'
+                ending = '随后取消出赛' if row['place'] == '取消' else '随后被除外'
                 sentences.append(subject+'参加'+row['race']+'，该马'+ending+'。')
             else:
                 subject = ('策骑' if role == 'jockey' else '其训练的')+row['horse']
@@ -1296,6 +1296,16 @@ def build():
                 item['facts']=[row for row in item.get('facts',[]) if row[0]!=label]+([[label,value]] if value else [])
             item['sources']=list({source['url']:source for source in item.get('sources',[]) if source.get('url')}.values())
             if kind=='horses':
+                breeding = official.get('breeding_summaries', {}).get(key, {})
+                if breeding.get('basis') == 'covering_year' and horse_identity(breeding.get('source', '')) == horse_identity(originals[key].get('jbis', '')):
+                    if not any(re.search('退役|繁育', part.get('title', '')) for part in item.get('paragraphs', [])):
+                        records = sorted((row for row in breeding['records'] if row['mares'] > 0), key=lambda row: row['year'])
+                        if records:
+                            first, last = records[0], records[-1]
+                            sentence = f"{first['year']}年与{first['mares']}匹牝马配种"
+                            if last['year'] != first['year']: sentence += f"，{last['year']}年与{last['mares']}匹牝马配种"
+                            item.setdefault('paragraphs', []).append({'title': '繁育记录', 'text': sentence+'。'})
+                    item['sources'].append({'label': 'JBIS · 配种年度登记', 'url': breeding['source']})
                 trainer=catalog['people'].get(item.get('links',{}).get('trainer'),{})
                 if trainer:
                     item['facts']=[[label,trainer['zh'] if label=='调教师' and norm(value) in [norm(trainer['ja']),norm(trainer['zh'])] else value] for label,value in item['facts']]

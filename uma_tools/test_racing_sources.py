@@ -24,12 +24,23 @@ from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
-from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
+from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
 from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_stallion_summary_uses_covering_years_and_excludes_progeny_earnings(self):
+        source = 'https://www.jbis.jp/horse/0000161737/sire/generation/'
+        html = '<h1>Moon Madness(GB)</h1><h2>By Covering Year</h2><div class="data-7__inner"><div><div>Year</div><div>Mares</div><div>Foals</div><div>Earnings(JPY)</div></div><div><div>1989</div><div>50</div><div>31</div><div>97,033,000</div></div><div><div>1994</div><div>1</div><div>0</div><div>-</div></div></div><h2>By Racing Year</h2>'
+        result = stallion_coverings(html, source, '0000161737', ['Moon Madness'])
+        self.assertEqual(result['basis'], 'covering_year')
+        self.assertEqual(result['records'], [{'year':1989,'mares':50},{'year':1994,'mares':1}])
+        for args in [(html.replace('By Covering Year','By Racing Year'),source,'0000161737',['Moon Madness']),
+                     (html,source,'0001040154',['Moon Madness']),
+                     (html,source,'0000161737',['Different Horse'])]:
+            with self.assertRaises(ValueError): stallion_coverings(*args)
+
     def test_retired_directory_preserves_other_role_and_rejects_conflicting_birth(self):
         key = 'person-吉永正人'
         directory = '<a onclick="return doAction(\'/JRADB/accessC.html\',\'pw05cmk100403/FB\')">吉永 正人<span>（2006年9月11日引退）</span></a>'

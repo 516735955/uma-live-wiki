@@ -32549,6 +32549,20 @@
         "image_year": "1992",
         "credit": "Shigeki Kikkawa/Museum Collection"
       }
+    },
+    "person-e.プラード": {
+      "jockey": {
+        "name": "Edgar S. Prado",
+        "birthday": "1967-06-12",
+        "birthplace": "Lima, Peru",
+        "career": "1986-2023",
+        "inducted": 2008,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/edgar-s-prado",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/pradoweb.jpg",
+        "reported_caption": "Edgar Prado (NYRA)",
+        "image_year": "",
+        "credit": "NYRA"
+      }
     }
   },
   "farm_images": {
@@ -65614,5 +65628,39 @@
       "observed_at": "2026-10-16"
     }
   },
-  "jra_person_failures": {}
+  "jra_person_failures": {},
+  "breeding_summaries": {
+    "moon_madness": {
+      "name": "Moon Madness(GB)",
+      "basis": "covering_year",
+      "records": [
+        {
+          "year": 1989,
+          "mares": 50
+        },
+        {
+          "year": 1990,
+          "mares": 54
+        },
+        {
+          "year": 1991,
+          "mares": 50
+        },
+        {
+          "year": 1992,
+          "mares": 45
+        },
+        {
+          "year": 1993,
+          "mares": 27
+        },
+        {
+          "year": 1994,
+          "mares": 1
+        }
+      ],
+      "source": "https://www.jbis.jp/horse/0000161737/sire/generation/"
+    }
+  },
+  "breeding_summary_failures": {}
 }
