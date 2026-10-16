@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
-from racing_pipeline.courses import jra_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
+from racing_pipeline.courses import jra_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -81,6 +81,26 @@ class ResultEditionTests(unittest.TestCase):
         for document, source, name in [(html, url, 'Tokyo'), (html, url.replace('japanracing.jp', 'other.example'), 'Nakayama'),
                                        (html.replace('class="photo"', 'class="map"'), url, 'Nakayama')]:
             with self.assertRaises(ValueError): jra_course_photos(document, source, name)
+
+    def test_operator_facility_photos_stay_with_the_named_stand_and_exclude_the_map(self):
+        url = 'https://www.kasamatsu-keiba.com/facilities'
+        html = '<title>場内施設 | 笠松けいば</title><h1>FACILITIES</h1>'
+        html += '<img src="/common/img/facilities/map.png">'
+        for english, japanese, prefix in [('Special Seating', '特別観覧席', 'ss'), ('U Hall', 'ユーホール', 'y')]:
+            html += '<div class="t2"><h2>'+english+'</h2><div>'+japanese+'</div></div>'
+            html += '<div><figure class="float_img_fig">'
+            html += ''.join('<img src="/common/img/facilities/'+prefix+str(n)+'.jpg">' for n in [1, 2])
+            html += '<img src="https://other.example/common/img/facilities/'+prefix+'1.jpg"></figure></div>'
+        html += '<div class="t2"><h2>Other</h2></div><figure class="float_img_fig"><img src="/common/img/facilities/ss1.jpg"></figure>'
+        profile = operator_course_photos(html, url, '笠松')
+        self.assertEqual(len(profile['images']), 4)
+        self.assertIn('西看台', profile['images'][0]['label'])
+        self.assertIn('东看台', profile['images'][2]['label'])
+        self.assertNotIn('map.png', str(profile))
+        for document, source, name in [(html, url, '名古屋'), (html, url.replace('www.', 'other.'), '笠松'),
+                                       (html.replace('ss2.jpg', 'ss1.jpg'), url, '笠松'),
+                                       (html.replace('ユーホール', '別の施設'), url, '笠松')]:
+            with self.assertRaises(ValueError): operator_course_photos(document, source, name)
 
     def test_ordinary_race_titles_keep_class_codes_distinct_from_grades(self):
         self.assertEqual(ordinary_race_title('4岁4'), '4岁马赛（第4组）')

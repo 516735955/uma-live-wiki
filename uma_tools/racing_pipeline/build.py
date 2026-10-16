@@ -1338,7 +1338,7 @@ def build():
                     item['sources'].insert(0, {'label': '官方网站', 'url': custom['official_url']})
                 photographs = official.get('course_photos', {}).get(key, {})
                 if photographs:
-                    item['sources'].append({'label': '日本赛马国际交流协会 · 官方场地介绍', 'url': photographs['source']})
+                    item['sources'].append({'label': photographs.get('source_label') or '日本赛马国际交流协会 · 官方场地介绍', 'url': photographs['source']})
                     for image in photographs.get('images', []):
                         if not any(existing['url'] == image['url'] for existing in item.get('images', [])):
                             item.setdefault('images', []).append({**image, 'label': item['zh']+' · '+image['label']})

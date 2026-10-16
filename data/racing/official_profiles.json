@@ -67086,6 +67086,33 @@
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j10.html"
         }
       ]
+    },
+    "course-223": {
+      "name": "笠松",
+      "source": "https://www.kasamatsu-keiba.com/facilities",
+      "source_label": "笠松赛马场 · 场内设施",
+      "images": [
+        {
+          "url": "https://www.kasamatsu-keiba.com/common/img/facilities/ss1.jpg",
+          "label": "西看台特别观览席 · 内景",
+          "source": "https://www.kasamatsu-keiba.com/facilities"
+        },
+        {
+          "url": "https://www.kasamatsu-keiba.com/common/img/facilities/ss2.jpg",
+          "label": "西看台特别观览席 · 座席",
+          "source": "https://www.kasamatsu-keiba.com/facilities"
+        },
+        {
+          "url": "https://www.kasamatsu-keiba.com/common/img/facilities/y1.jpg",
+          "label": "东看台U Hall · 内景",
+          "source": "https://www.kasamatsu-keiba.com/facilities"
+        },
+        {
+          "url": "https://www.kasamatsu-keiba.com/common/img/facilities/y2.jpg",
+          "label": "东看台U Hall · 赛道视野",
+          "source": "https://www.kasamatsu-keiba.com/facilities"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

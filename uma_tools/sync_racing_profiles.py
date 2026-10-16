@@ -692,6 +692,21 @@ def collect_jra_course_photos(data):
     print('official Japanese racecourse photo profiles', len(accepted), flush=True)
 
 
+def collect_operator_course_photos(data):
+    from racing_pipeline.courses import operator_course_photos
+    courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('courses', {})
+    accepted = data.setdefault('course_photos', {})
+    failures = data.setdefault('course_photo_failures', {})
+    for key, course in courses.items():
+        url = course.get('photo_source', '')
+        if not url: continue
+        try:
+            accepted[key] = operator_course_photos(fetch(url), url, catalog[key]['ja'])
+            failures.pop(url, None)
+        except (OSError, ValueError, KeyError) as error: failures[url] = str(error)[:150]
+
+
 def collect_overseas_courses(data):
     from datetime import date
     from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name, loveracing_courses, australian_operator_tracks
@@ -833,6 +848,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if courses_only:
         collect_jra_course_photos(data)
+        collect_operator_course_photos(data)
         collect_overseas_courses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if hall_people_only:
@@ -1023,6 +1039,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     collect_wikipedia_people(data)
     collect_retrospective_careers(data)
     collect_jra_course_photos(data)
+    collect_operator_course_photos(data)
     collect_overseas_courses(data)
     collect_replays(data)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')

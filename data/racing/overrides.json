@@ -24794,6 +24794,8 @@
     },
     "course-223": {
       "en": "Kasamatsu Racecourse", "country": "日本", "region": "岐阜县笠松町", "status": "使用中", "surfaces": ["泥地"],
+      "official_url": "https://www.kasamatsu-keiba.com/",
+      "photo_source": "https://www.kasamatsu-keiba.com/facilities",
       "description": "木曾川畔的地方赛场，小栗帽的出道地。",
       "facts": [["所在地", "日本 · 岐阜县笠松町"], ["方向", "右回"], ["场地", "泥地"]],
       "paragraphs": [{"title": "名马之乡", "text": "笠松赛马场紧邻木曾川，场内设小栗帽铜像，亮相圈位于赛道内侧。一周1100米的紧凑赛道，春季举办小栗帽纪念，秋季举办笠松大奖赛。"}],

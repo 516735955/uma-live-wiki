@@ -27,6 +27,43 @@ def jra_course_photos(html, url, expected_name):
     return {'name': expected_name, 'source': url, 'images': images}
 
 
+def operator_course_photos(html, url, expected_name):
+    """Read venue photographs from named sections of the operator's facility guide."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit
+    soup = BeautifulSoup(html, 'lxml')
+    if (url != 'https://www.kasamatsu-keiba.com/facilities' or expected_name != '笠松'
+            or not soup.title or soup.title.get_text(strip=True) != '場内施設 | 笠松けいば'
+            or not soup.h1 or soup.h1.get_text(strip=True) != 'FACILITIES'):
+        raise ValueError('Operator facility guide identity changed')
+    sections = {'Special Seating': ('特別観覧席', '西看台特别观览席', 'ss'),
+                'U Hall': ('ユーホール', '东看台U Hall', 'y')}
+    images = []; found = set()
+    for heading in soup.select('div.t2'):
+        title = heading.find('h2')
+        section = title.get_text(' ', strip=True) if title else ''
+        if section not in sections: continue
+        japanese, label, prefix = sections[section]
+        if japanese not in heading.get_text(' ', strip=True) or section in found:
+            raise ValueError('Operator facility photo section is missing or duplicated')
+        found.add(section)
+        photos = []
+        for sibling in heading.find_next_siblings():
+            if 't2' in sibling.get('class', []): break
+            for image in sibling.select('figure.float_img_fig img[src]'):
+                source = urljoin(url, image['src'])
+                if (urlsplit(source).hostname != urlsplit(url).hostname
+                        or not re.fullmatch(r'/common/img/facilities/'+prefix+r'[12]\.jpg', urlsplit(source).path)):
+                    continue
+                view = '赛道视野' if section == 'U Hall' and source.endswith('y2.jpg') else '座席' if source.endswith('ss2.jpg') else '内景'
+                photos.append({'url': source, 'label': label+' · '+view, 'source': url})
+        if len(photos) != 2 or len({row['url'] for row in photos}) != 2:
+            raise ValueError('Operator facility photographs are missing or duplicated')
+        images.extend(photos)
+    if found != set(sections): raise ValueError('Operator facility photo sections are incomplete')
+    return {'name': expected_name, 'source': url, 'source_label': '笠松赛马场 · 场内设施', 'images': images}
+
+
 def atc_tracks(payload, url, expected_name):
     """Separate racing layouts from the operator's adjoining training tracks."""
     from pypdf import PdfReader
