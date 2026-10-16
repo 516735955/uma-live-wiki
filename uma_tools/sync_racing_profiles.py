@@ -97,6 +97,26 @@ def collect_australian_terms(data):
     print('Australian official race histories', len(accepted), 'unresolved', len(failures), flush=True)
 
 
+def collect_hkjc_terms(data):
+    from urllib.parse import urlsplit, urldefrag
+    from racing_pipeline.race_terms import hkjc_history
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    requests = {source['url']: source['race_name'] for event in curated.values() for source in event.get('sources', [])
+                if source.get('race_name') and (urlsplit(source.get('url', '')).hostname or '').endswith('.hkjc.com')
+                and urlsplit(source['url']).path.lower().endswith('.pdf')}
+    accepted = data.setdefault('hkjc_race_terms', {})
+    failures = data.setdefault('hkjc_race_term_failures', {})
+    documents = {}
+    for source, name in sorted(requests.items()):
+        try:
+            document = urldefrag(source)[0]
+            if document not in documents: documents[document] = fetch(document, binary=True)
+            accepted[source] = hkjc_history(documents[document], source, name)
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('HKJC official race histories', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_stations(data):
     from racing_pipeline.facilities import jrha_station, jrha_horse_document, jrha_pdf_header, jrha_horse_identity
     from racing_pipeline.sources import pedigree_name
@@ -732,6 +752,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         collect_nar_terms(data)
         collect_french_terms(data)
         collect_australian_terms(data)
+        collect_hkjc_terms(data)
     if terms_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     collect_stations(data)

@@ -101,6 +101,30 @@ def australian_history(payload, source, expected):
     return {'name': expected, 'title': title, 'description': description, 'source': source}
 
 
+def hkjc_history(payload, source, expected):
+    """Read one race's history page from an official dated HKJC media guide."""
+    parsed = urlsplit(source)
+    page = re.fullmatch(r'page=(\d+)', parsed.fragment)
+    if (not parsed.hostname or not parsed.hostname.endswith('.hkjc.com')
+            or not parsed.path.lower().endswith('.pdf') or not page or int(page[1]) < 1):
+        raise ValueError('HKJC race history booklet page is not specified')
+    content = pdf_text(payload, int(page[1]))
+    year = re.search(r'\b(\d{4})\s+LONGINES HKIR MEDIA GUIDE', content)
+    section = re.search(r'(?m)^\s*Race History\s*\n([^\n]+)\n', content)
+    if not year or not section:
+        raise ValueError('HKJC media guide edition or race history section is missing')
+    title = section[1].strip()
+    name = re.sub(r'^LONGINES\s+', '', title, flags=re.I)
+    if not expected or name.casefold() != expected.casefold():
+        raise ValueError('HKJC history heading does not identify the expected race')
+    body = re.sub(r'\n\s*\d{3}\s*$', '', content[section.end():]).strip()
+    paragraphs = [re.sub(r'\s+', ' ', paragraph).strip() for paragraph in re.split(r'\n\s*\n', body)]
+    if not paragraphs or len(paragraphs[0]) < 120:
+        raise ValueError('HKJC race history text is missing')
+    return {'name': name, 'title': title, 'year': int(year[1]),
+            'description': '\n'.join(paragraphs), 'source': source}
+
+
 def read_terms(payload, source):
     if isinstance(payload, str):
         soup = BeautifulSoup(payload, 'lxml')

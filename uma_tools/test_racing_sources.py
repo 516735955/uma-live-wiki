@@ -25,7 +25,7 @@ from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
-from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history, read_terms
+from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history, hkjc_history, read_terms
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
@@ -165,6 +165,20 @@ class ResultEditionTests(unittest.TestCase):
         html = '<h1 class="pagetitle__heading">Australian Cup history</h1><div class="content"><div class="rte container--narrow"><p>'+passage+'</p></div></div><footer><p>Not article content</p></footer>'
         parsed = australian_history(html,'https://www.vrc.com.au/latest-news/article/','Ranvet Stakes')
         self.assertNotIn('Not article content',parsed['description'])
+
+    def test_hkjc_history_checks_edition_and_race_on_the_selected_page(self):
+        source = 'https://res.hkjc.com/campaigns/2025-guide.pdf#page=31'
+        passage = '2025 LONGINES HKIR MEDIA GUIDE\nLONGINES HONG KONG SPRINT\n\nRace History\nLONGINES Hong Kong Sprint\nThe Hong Kong Sprint was inaugurated in 1999 and became a Group 1 race in 2002. The original straight 1000m contest changed to 1200m in 2006.\n\n031\n'
+        with patch('racing_pipeline.race_terms.pdf_text', return_value=passage) as read:
+            result = hkjc_history(b'pdf', source, 'Hong Kong Sprint')
+            read.assert_called_once_with(b'pdf', 31)
+            self.assertEqual(result['year'], 2025)
+            self.assertTrue(result['description'].endswith('2006.'))
+            with self.assertRaises(ValueError): hkjc_history(b'pdf', source, 'Hong Kong Mile')
+        for invalid in [source.split('#')[0], source.replace('res.hkjc.com', 'example.org')]:
+            with self.assertRaises(ValueError): hkjc_history(b'pdf', invalid, 'Hong Kong Sprint')
+        with patch('racing_pipeline.race_terms.pdf_text', return_value=passage.replace('Race History', 'Past Winners')):
+            with self.assertRaises(ValueError): hkjc_history(b'pdf', source, 'Hong Kong Sprint')
 
     def test_french_history_excludes_latest_results_and_following_sections(self):
         source = 'https://www.france-galop.com/fr/content/historique-du-foy-le-chemin-des-veterans-vers-larc'
