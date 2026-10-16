@@ -10,7 +10,7 @@ from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
 from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
-from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people
@@ -30,6 +30,40 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_irish_search_requires_horse_group_name_year_and_same_host(self):
+        horse = {'en': 'Moon Madness', 'born': 1983}
+        row = {'id':'30136','name':'Moon Madness','xtra':'1983 b c','href':'/horse/Moon-Madness/30136'}
+        payload = {'function':'search','status':'OK','results':[{'type':'Horses','matched':[row, {**row,'id':'2','xtra':'1968 b c','href':'/horse/Moon-Madness/2'}]}]}
+        source = 'https://www.irishracing.com/searchwrd?prw=all&prs=Moon+Madness'
+        self.assertEqual(irish_search_profiles(payload,source,horse),['https://www.irishracing.com/horse/Moon-Madness/30136'])
+        for changed in [{**row,'href':'https://example.org/horse/Moon-Madness/30136'}, {**row,'name':'Different Horse'}, {**row,'href':'/horse/Moon-Madness/9'}]:
+            self.assertEqual(irish_search_profiles({**payload,'results':[{'type':'Horses','matched':[changed]}]},source,horse),[])
+
+    def test_irish_profile_discovers_links_after_matching_both_parents_and_year(self):
+        source = 'https://www.irishracing.com/horse/Moon-Madness/30136'
+        result = '/raceresults/Thu-12th-May-1988/York/1540'
+        html = '<div class="hinfohdr"><div><h1>Moon Madness</h1><span>b c 1983</span></div></div><div class="hinfolbl">Sire</div><div>Vitiges (FR)</div><div class="hinfolbl">Dam</div><div>Castle Moon</div><a href="'+result+'">Result</a><a href="https://example.org'+result+'">Unrelated</a>'
+        horse = {'en': 'Moon Madness', 'born': 1983}
+        career = {'parents': [{'name': 'ヴィティージ Vitiges'}, {'name': 'Castle Moon'}]}
+        self.assertEqual(irish_horse_links(html, source, horse, career), ['https://www.irishracing.com'+result])
+        for changed in [html.replace('Castle Moon','Different Dam'), html.replace('1983','1984'), html.replace('Moon Madness','Different Horse')]:
+            with self.assertRaises(ValueError): irish_horse_links(changed, source, horse, career)
+
+    def test_irish_full_order_preserves_unknown_fields_and_rejects_wrong_edition(self):
+        source = 'https://www.irishracing.com/raceresults/Thu-12th-May-1988/York/1540'
+        row = lambda place, hid, name: '<div class="runner-line"><div class="sn">'+place+'</div><div class="runner"><a href="/horse/Name/'+hid+'">'+name+'</a><strong>5, b c</strong><br><a href="/sire/Vitiges/5">Vitiges (FR)</a> - Castle Moon<p></p></div><div class="jockey"></div><div class="trainer"></div></div>'
+        html = '<h1 class="race-title">York Result</h1><p>3 Ran (Group 2)</p>' + row('1st','10','Moon Madness') + row('2nd','11','Lake Erie') + row('3rd','12','Daarkom')
+        expected = {'date':'1988-05-12','course_english':'York','field':3,'place':'1','parents':['Vitiges','Castle Moon'], 'name':'ヨークシャーC','track':'ヨーク','grade':'GII','surface':'芝','distance':2816.352,'source_url':'career-source','weight':57,'jockey':{'name':'P.J.エデリー','url':''}}
+        horse = {'id':'moon_madness','en':'Moon Madness','born':1983,'jbis':'prototype-source'}
+        race = irish_full_result(html, source, expected, horse)
+        self.assertEqual(race['entrants'][0]['weight'],57)
+        self.assertIsNone(race['entrants'][1]['weight'])
+        self.assertTrue(all(row['earnings'] is None and row['number'] is None for row in race['entrants']))
+        self.assertEqual(race['entrants'][1]['dam']['name'],'Castle Moon')
+        for changed in [html.replace('3 Ran','4 Ran'), html.replace('3rd','2nd'), html.replace('/Name/12','/Name/11'), html.replace('Castle Moon','Other Dam'), html.replace('Group 2','Group 1')]:
+            with self.assertRaises(ValueError): irish_full_result(changed, source, expected, horse)
+        with self.assertRaises(ValueError): irish_full_result(html, source.replace('Thu-12th','Fri-13th'), expected, horse)
+
     def test_registered_display_aliases_require_matching_name_and_full_birthday(self):
         raw = {'name': 'ヒルノダムール', 'en': "Hiruno d'Amour（JPN）", 'profile': {'生年月日': '2007年5月20日'}}
         alias = {'ja': 'ヒルノダムール', 'birthday': '2007-05-20', 'zh': '万千宠爱', 'source': 'accepted-source'}

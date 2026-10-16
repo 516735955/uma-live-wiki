@@ -10,11 +10,11 @@ import re
 import subprocess
 import time
 import unicodedata
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, urlencode
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch
-from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile,annual_finishing_orders,annual_order_result,annual_horse_profile,english_race_key
+from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile,annual_finishing_orders,annual_order_result,annual_horse_profile,english_race_key,irish_horse_links,irish_result_reference,irish_full_result,irish_search_profiles
 from racing_pipeline.sources import horse_identity
 from racing_pipeline.honors import race_name
 
@@ -209,6 +209,55 @@ def collect_annual_orders(data, originals, overrides):
     print('Annual complete result tables', sum(race.get('source_label') == 'Phalaris Project · 历史全场名单' for race in data.get('supplemental_races', {}).values()), flush=True)
 
 
+def collect_irish_results(data, originals, overrides):
+    from sync_racing_netkeiba import source_plan
+    catalog = read_json(ROOT/'data/racing/catalog.json', {})
+    courses = {norm(row.get('ja', '')): re.sub(r'\s+Racecourse$', '', row.get('en', '')) for row in catalog.get('courses', {}).values()}
+    countries = {norm(row.get('ja', '')): row.get('country') for row in catalog.get('courses', {}).values()}
+    seeds = {**data.get('irishracing_profiles', {}), **overrides.get('source_identities', {}).get('irishracing', {})}
+    failures = data.setdefault('failures', {})
+    pending, _ = source_plan(originals, read_json(ROOT/'data/racing/source_records.json', {}), data,
+                             read_json(ROOT/'data/racing/regional_sources.json', {}), overrides)
+    for key, item in pending.items():
+        if key in seeds or not any(countries.get(norm(row.get('track', ''))) in ['英国', '爱尔兰'] for row in item['missing']): continue
+        horse, career = originals[key], data.get('careers', {}).get(key)
+        if not horse.get('en') or not career: continue
+        search = 'https://www.irishracing.com/searchwrd?' + urlencode({'prw':'all','prs':horse['en']})
+        try:
+            candidates = irish_search_profiles(json.loads(fetch(search, html_required=False)), search, horse)
+            accepted = []
+            for candidate in candidates:
+                try: irish_horse_links(fetch(candidate), candidate, horse, career)
+                except ValueError: continue
+                accepted.append(candidate)
+            if len(accepted) == 1: seeds[key] = accepted[0]
+            failures.pop(search, None)
+        except (OSError, ValueError) as error: failures[search] = str(error)[:160]
+    for key, source in seeds.items():
+        try:
+            horse, career = originals[key], data.get('careers', {})[key]
+            links = irish_horse_links(fetch(source), source, horse, career)
+            data.setdefault('irishracing_profiles', {})[key] = source
+            failures.pop(source, None)
+        except (KeyError, OSError, ValueError) as error:
+            failures[source] = str(error)[:160]; continue
+        for url in links:
+            try:
+                day, _, _ = irish_result_reference(url)
+                records = [row for row in career['records'] if row['date'] == day]
+                if len(records) != 1: continue
+                record = records[0]
+                previous = data.get('supplemental_races', {}).get(record.get('race_id'), {})
+                if record.get('race_id') and previous.get('source_label') != 'irishracing · 历史全场名单': continue
+                parents = [re.search(r"[A-Za-z][A-Za-z\s'.-]*$", row['name'])[0] for row in career['parents']]
+                expected = {**record, 'course_english': courses.get(norm(record['track']), ''), 'parents': parents}
+                race = irish_full_result(fetch(url), url, expected, horse)
+                data.setdefault('supplemental_races', {})[race['id']] = race
+                record['race_id'] = race['id']; failures.pop(url, None)
+            except (OSError, ValueError) as error: failures[url] = str(error)[:160]
+    print('Irish complete result tables', sum(row.get('source_label') == 'irishracing · 历史全场名单' for row in data.get('supplemental_races', {}).values()), flush=True)
+
+
 def collect_tables(data, originals):
     overrides = read_json(ROOT/'data/racing/overrides.json',{})
     definitions = overrides.get('source_identities',{}).get('english_result_tables',[])
@@ -225,6 +274,7 @@ def collect_tables(data, originals):
     print('English complete result tables',sum(race.get('source_label') == '维基百科 · 历史全场名单' for race in data.get('supplemental_races',{}).values()),flush=True)
     collect_annual_orders(data, originals, overrides)
     collect_breednet(data, originals, overrides)
+    collect_irish_results(data, originals, overrides)
     requests = {}
     for race in data.get('supplemental_races',{}).values():
         for row in race['entrants']:
@@ -337,7 +387,7 @@ def collect(tables_only=False):
                 data['careers'][key]=item;data['failures'].pop(url,None)
             except Exception as error:data['failures'][url]=str(error)[:160]
     verified={item['source_url']:key for key,item in data['careers'].items()}
-    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') not in ['维基百科 · 历史全场名单','Phalaris Project · 历史全场名单','Breednet · 历史全场名单']}
+    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') not in ['维基百科 · 历史全场名单','Phalaris Project · 历史全场名单','Breednet · 历史全场名单','irishracing · 历史全场名单']}
     requests=set(existing) | {row['source_url'] for key,item in data['careers'].items() for row in item['records'] if (key,row['date']) not in covered and (key,row['date'],str(row['place'])) not in performances and row['source_url']!=item['source_url'] and row['source_url'] not in existing}
     fields={}
     for item in data['careers'].values():

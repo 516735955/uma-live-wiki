@@ -9,6 +9,123 @@ from bs4 import BeautifulSoup
 from racing_pipeline.sources import text,number
 from racing_pipeline.history import COURSES
 
+
+def irish_search_profiles(payload, source, horse):
+    if urlsplit(source).hostname != 'www.irishracing.com' or payload.get('function') != 'search' or payload.get('status') != 'OK':
+        raise ValueError('Irish horse search did not return accepted results')
+    matches = set()
+    for group in payload.get('results', []):
+        if group.get('type') != 'Horses': continue
+        for row in group.get('matched', []):
+            url = urljoin(source, row.get('href', ''))
+            if (row.get('name', '').casefold() == horse.get('en', '').casefold()
+                    and re.match(str(horse['born']) + r'\b', row.get('xtra', ''))
+                    and urlsplit(url).hostname == 'www.irishracing.com'
+                    and re.fullmatch(r'/horse/[^/]+/' + re.escape(str(row.get('id', ''))) + r'/?', urlsplit(url).path)):
+                matches.add(url)
+    return sorted(matches)
+
+
+def irish_result_reference(url):
+    parsed = urlsplit(url)
+    match = re.fullmatch(r'/raceresults/([A-Za-z]{3})-(\d{1,2})(?:st|nd|rd|th)-([A-Za-z]{3})-(\d{4})/([^/]+)/(\d{4})/?', parsed.path)
+    if parsed.hostname != 'www.irishracing.com' or not match:
+        raise ValueError('Irish result link does not identify a dated race')
+    months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    if match[3] not in months: raise ValueError('Irish result month is invalid')
+    day = calendar_date(int(match[4]), months.index(match[3])+1, int(match[2]))
+    if day.strftime('%a') != match[1]: raise ValueError('Irish result weekday conflicts with its date')
+    return day.isoformat(), match[5], match[6]
+
+
+def irish_horse_links(html, url, horse, career):
+    """Discover race links only after checking the named, dated horse and both parents."""
+    soup = BeautifulSoup(html, 'lxml')
+    heading = soup.select_one('.hinfohdr h1')
+    english = lambda value: re.sub(r'[^a-z0-9]', '', re.sub(r'\s*\([A-Z]{2,3}\)\s*$', '', value).casefold())
+    if urlsplit(url).hostname != 'www.irishracing.com' or not re.fullmatch(r'/horse/[^/]+/\d+/?', urlsplit(url).path):
+        raise ValueError('Irish horse profile URL is invalid')
+    if not heading or english(text(heading)) != english(horse.get('en', '')):
+        raise ValueError('Irish horse profile name conflicts with the prototype')
+    if not re.search(r'\b' + str(horse['born']) + r'\b', text(heading.parent)):
+        raise ValueError('Irish horse birth year conflicts with the prototype')
+    fields = {}
+    for label in soup.select('.hinfolbl'):
+        sibling = label.find_next_sibling('div')
+        if sibling: fields[text(label)] = text(sibling)
+    parents = career.get('parents', [])
+    for index, field in enumerate(['Sire', 'Dam']):
+        expected = re.search(r"[A-Za-z][A-Za-z\s'.-]*$", parents[index]['name']) if len(parents) == 2 else None
+        if not expected or english(fields.get(field, '')) != english(expected[0]):
+            raise ValueError('Irish horse parents conflict with the accepted career')
+    links = set()
+    for anchor in soup.select('a[href]'):
+        source = urljoin(url, anchor['href'])
+        if '/raceresults/' not in urlsplit(source).path: continue
+        try: irish_result_reference(source)
+        except ValueError: continue
+        links.add(source)
+    return sorted(links)
+
+
+def irish_full_result(html, url, expected, horse):
+    day, course, clock = irish_result_reference(url)
+    soup = BeautifulSoup(html, 'lxml')
+    english = lambda value: re.sub(r'[^a-z0-9]', '', re.sub(r'\s*\([A-Z]{2,3}\)\s*$', '', value).casefold())
+    heading = text(soup.select_one('h1.race-title'))
+    if day != expected['date'] or heading != course + ' Result' or english(course) != english(expected['course_english']):
+        raise ValueError('Irish result date or course conflicts with the career')
+    field_counts = {int(value) for value in re.findall(r'\b(\d+)\s+Ran\b', text(soup))}
+    if field_counts != {int(expected['field'])}: raise ValueError('Irish result field count conflicts with the career')
+    grades = {'G' + 'I' * int(value) for value in re.findall(r'\(Group ([123])\)', text(soup))}
+    if expected.get('grade') and grades != {expected['grade']}:
+        raise ValueError('Irish result grade conflicts with the career')
+    entrants = []
+    for row in soup.select('.runner-line'):
+        place = re.fullmatch(r'(\d+)(?:st|nd|rd|th)', text(row.select_one('.sn')))
+        runner = row.select_one('.runner')
+        anchor = runner.select_one('a[href^="/horse/"]') if runner else None
+        if not place or not anchor: raise ValueError('Irish finishing order contains an unsupported result status')
+        source = urljoin(url, anchor['href'])
+        identity = re.fullmatch(r'/horse/[^/]+/(\d+)/?', urlsplit(source).path)
+        if not identity or urlsplit(source).hostname != 'www.irishracing.com': raise ValueError('Irish entrant identity is missing')
+        sire = runner.select_one('a[href^="/sire/"]')
+        # Parent names occupy their own line before comments and result timelines.
+        lineage = ' '.join(str(node) for node in sire.next_siblings).split('<p', 1)[0] if sire else ''
+        dam = BeautifulSoup(lineage, 'lxml').get_text(' ', strip=True).removeprefix('-').strip()
+        age = re.fullmatch(r'(\d+),\s*([a-z/]+)\s+([cfgmh])', text(runner.find('strong')))
+        sex = {'c':'牡','h':'牡','g':'セ','f':'牝','m':'牝'}.get(age[3], '') if age else ''
+        entrants.append({'place': place[1], 'number': None, 'frame': None,
+            'horse': {'name': text(anchor), 'en': text(anchor), 'url': source}, 'source_horse_id': 'irishracing-' + identity[1],
+            'jockey': {'name': text(row.select_one('.jockey')), 'url': ''}, 'trainer': text(row.select_one('.trainer')),
+            'weight': None, 'time': '', 'margin': text(row.select_one('.extdist')), 'sex_age': sex + age[1] if age else '',
+            'age_system': 'modern', 'earnings': None, 'popularity': None, 'odds': None,
+            'sire': {'name': text(sire), 'url': ''} if sire else {}, 'dam': {'name': dam, 'url': ''} if dam else {}})
+    if (len(entrants) != int(expected['field']) or len({row['source_horse_id'] for row in entrants}) != len(entrants)
+            or sorted(int(row['place']) for row in entrants) != list(range(1, len(entrants)+1))):
+        raise ValueError('Irish result does not contain the complete finishing order')
+    own = [row for row in entrants if english(row['horse']['name']) == english(horse['en'])]
+    if len(own) != 1 or own[0]['place'] != str(expected['place']): raise ValueError('Irish prototype placing conflicts with the career')
+    own_age = re.search(r'\d+', own[0]['sex_age'])
+    if not own_age or int(day[:4]) - int(own_age[0]) != horse['born']:
+        raise ValueError('Irish prototype age conflicts with its registered birth year')
+    parents = expected.get('parents', [])
+    if len(parents) != 2 or any(english(own[0].get(field, {}).get('name', '')) != english(parent)
+                               for field, parent in zip(['sire', 'dam'], parents)):
+        raise ValueError('Irish prototype parents conflict with the accepted career')
+    for field in ['number', 'weight', 'jockey', 'popularity']:
+        if expected.get(field) is not None: own[0][field] = expected[field]
+    if expected.get('time') and re.search(r'\d', expected['time']): own[0]['time'] = expected['time']
+    own[0]['prototype_id'] = horse['id']; own[0]['horse']['url'] = horse.get('jbis', '')
+    return {'id': 'irishracing-' + day.replace('-', '') + '-' + course.casefold() + '-' + clock,
+        'date': day, 'name': expected['name'], 'course': expected['track'], 'number': None,
+        'grade': expected.get('grade', ''), 'distance': expected['distance'], 'surface': expected['surface'],
+        'condition': expected.get('condition', ''), 'field': len(entrants), 'age_system': 'modern', 'entrants': entrants,
+        'source_url': url, 'source_language': 'en', 'source_label': 'irishracing · 历史全场名单',
+        'earnings_currency': 'GBP', 'earnings_unit': 1,
+        'additional_sources': [{'label': '生涯赛历与比赛条件', 'url': expected['source_url']}]}
+
+
 def table_with(soup,label):
     for table in soup.select('table'):
         first=table.find('tr')

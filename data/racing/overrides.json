@@ -18596,6 +18596,9 @@
     "english_result_tables": [
       {"url": "https://en.wikipedia.org/wiki/Race_of_the_Century_(horse_racing)", "prototype_id": "bonecrusher", "date": "1986-10-25", "english_name": "W. S. Cox Plate"}
     ],
+    "irishracing": {
+      "moon_madness": "https://www.irishracing.com/horse/Moon-Madness/30136"
+    },
     "public_archive": {
       "treve": {
         "url": "https://www.ahonoora.com/treve.html",

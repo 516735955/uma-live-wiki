@@ -65,6 +65,7 @@ def source_publisher(url):
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
                   ('wikipedia.org', '维基百科'), ('phalarisproject.com', 'Phalaris Project'),
                   ('breednet.com.au', 'Breednet'),
+                  ('irishracing.com', 'irishracing'),
                   ('gulfstreampark.com', '湾流园赛马场')]
     return next((label for domain, label in publishers if host == domain or host.endswith('.' + domain)), '来源')
 
@@ -686,7 +687,7 @@ def build():
         if re.fullmatch(r'(?:サラ系)?\d+歳(?:以上)?',unicodedata.normalize('NFKC',original_name)) and raw.get('conditions'):
             original_name=raw['conditions']
         series_name = race_name(raw.get('series_name') or original_name,course_name,raw['date'])
-        race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':grade(raw.get('grade')),'en':(raw.get('en') or raw['name']) if raw.get('source_language')=='en' else '', 'course_id':course_id,
+        race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':grade(raw.get('grade')),'en':(raw.get('en') or (raw['name'] if not re.search(r'[\u3040-\u30ff]', raw['name']) else '')) if raw.get('source_language')=='en' else '', 'course_id':course_id,
                 'course_name':course['zh'],'related_horses':{},'sources':[{'label':'JBIS 正式赛果','url':raw['source_url']}],
                 'facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],
                          ['场地',zh(raw.get('surface',''))],['天气',zh(raw.get('weather',''))],['场地状况',condition_label]],
@@ -732,6 +733,7 @@ def build():
                     row['place']=statuses[0]['place'];row['place_source']=statuses[0]['source_url']
             if hid:
                 nodes.setdefault(hid,{'id':hid,'ja':row['horse']['name'],'zh':row['zh'],'source_url':row['horse']['url'] or raw['source_url'],'profile':{}})
+                if row['horse'].get('en') and not nodes[hid].get('en'): nodes[hid]['en'] = row['horse']['en']
                 if row['horse'].get('born'):nodes[hid].setdefault('born',row['horse']['born'])
                 for field,value in row['horse'].get('profile',{}).items():
                     if field in ['生年月日','性別','毛色','産地'] and value:nodes[hid].setdefault('profile',{}).setdefault(field,value)
