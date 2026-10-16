@@ -52,6 +52,10 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
                      corpus.get('netkeiba_records',{}).get(key,[]), corpus.get('records',{}).get(key,[]),
                      regional.get('records',{}).get(key,[]), corpus.get('jra_horses',{}).get(key,{}).get('records',[])]:
             for row in rows:
+                update = overrides.get('horses',{}).get(key,{}).get('career_updates',{}).get(row.get('date'),{})
+                if update and row.get('source_url') == historical.get('careers',{}).get(key,{}).get('source_url'):
+                    row = {**row, **{field:value for field,value in update.items() if field != 'source'},
+                           'reported_date':row['date'], 'record_source':row['source_url'], 'source_url':update['source']}
                 local=overseas_local_reference(row,references)
                 if local:row={**row,'reported_date':row['date'],'date':local['date']}
                 day = row.get('date','').replace('.','-')
@@ -146,6 +150,12 @@ def collect_entrant_profiles(corpus, args):
             except (OSError, ValueError) as failure:
                 failures[url] = 'Public entrant profile could not be read'
                 error = 'netkeiba public profile collection stopped; accepted profiles remain available'
+                if isinstance(failure, OSError) and READY.exists():
+                    try:
+                        browser_fetch(urls[index-1:args.limit], args.refresh)
+                        if cached(url, public=True): error = ''
+                    except RuntimeError as member_error:
+                        error = str(member_error)
                 break
             if index % 20 == 0: print(f'netkeiba public profiles read {index}/{min(len(urls),args.limit)}', flush=True)
             time.sleep(1.2)

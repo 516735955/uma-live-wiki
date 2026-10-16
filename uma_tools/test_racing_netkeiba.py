@@ -2,12 +2,50 @@
 import unittest
 
 from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference
-from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan
+from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan, collect_entrant_profiles
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_missing_work_uses_the_approved_local_career_date(self):
+        horses = {'new':{'netkeiba':'https://db.sp.netkeiba.com/horse/1980101425/','cids':['character']}}
+        historical = {'careers':{'new':{'source_url':'career','records':[{'date':'1989-01-08','place':'1','name':'Race','source_url':'career'}]}},
+                      'supplemental_races':{'race':{'date':'1989-01-28','entrants':[{'place':'1','prototype_id':'new','horse':{}}]}}}
+        overrides = {'horses':{'new':{'career_updates':{'1989-01-08':{'date':'1989-01-28','source':'official'}}}}}
+        pending,covered = source_plan(horses,{},historical,{},overrides)
+        self.assertFalse(pending)
+        self.assertIn(('new','1989-01-28','1'),covered)
+        self.assertEqual(historical['careers']['new']['records'][0]['date'],'1989-01-08')
+
+    def test_profile_transport_failure_uses_configured_session_but_access_checks_stop(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        url = 'https://db.sp.netkeiba.com/horse/1982105010/'
+        html = '<section class="ProfileHeader"><h1>ビンゴチムール</h1></section><table><tr><th>生年月日</th><td>1982年</td></tr><tr><th>父</th><td><a href="/horse/000a00044f/">キングオブダービー</a></td></tr><tr><th>母</th><td><a href="/horse/1955106791/">ビンゴモレロ</a></td></tr></table>'
+        planned = {'1982105010':{'url':url,'name':'ビンゴチムール'}}
+        args = SimpleNamespace(horse=None,refresh=False,cache_only=False,limit=1)
+        def exercise(failure):
+            corpus = {}; cache = {}
+            with patch('sync_racing_netkeiba.entrant_profile_plan', side_effect=[planned,{}]), \
+                 patch('sync_racing_netkeiba.read_json', return_value={}), \
+                 patch('sync_racing_netkeiba.cached', side_effect=lambda source, **kwargs:cache.get(source,'')), \
+                 patch('sync_racing_netkeiba.fetch', side_effect=failure), \
+                 patch('sync_racing_netkeiba.READY') as ready, \
+                 patch('sync_racing_netkeiba.browser_fetch', side_effect=lambda *args:cache.update({url:html})) as browser:
+                ready.exists.return_value = True
+                error = collect_entrant_profiles(corpus,args)
+            return corpus,error,browser
+        corpus,error,browser = exercise(OSError('transport unavailable'))
+        self.assertFalse(error)
+        browser.assert_called_once_with([url],False)
+        self.assertIn('1982105010',corpus['netkeiba_entrants'])
+        self.assertFalse(corpus['netkeiba_failures'])
+        corpus,error,browser = exercise(ValueError('Source returned an access verification page'))
+        self.assertTrue(error)
+        browser.assert_not_called()
+        self.assertFalse(corpus.get('netkeiba_entrants'))
 
     def test_entrant_profile_uses_direct_parents_instead_of_maternal_grandsire_or_siblings(self):
         html = '''<section class="ProfileHeader"><h1>ビンゴチムール</h1><div class="Data">
