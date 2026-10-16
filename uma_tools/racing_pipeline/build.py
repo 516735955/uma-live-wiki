@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
-from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
+from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from racing_pipeline.race_terms import ordinary_race_title
 from build_pedigree import source_index, make_canonicalizer
@@ -1216,13 +1216,9 @@ def build():
                 status=[entry for entry in archive_rows if entry['date']==date and entry.get('distance')==row.get('distance')
                     and entry.get('number')==row.get('number') and entry['place'] in ['取消','除外','中止','失格']]
                 if len(status)==1:row={**row,'place':status[0]['place'],'place_source':status[0]['source_url']}
-            if row.get('record_source','').startswith('https://www.jra.go.jp/') and not row.get('race_id') and row.get('track') not in ['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉']:
-                name=race_name(re.sub(r'\(.*$','',unicodedata.normalize('NFKC',row.get('name',''))))
-                matches=[entry for entry in archive_rows if len(name)>=4 and race_name(entry['name'])==name and str(entry['place'])==str(row['place'])
-                    and entry.get('distance')==row.get('distance') and grade(entry.get('grade'))==grade(row.get('grade'))
-                    and abs((calendar_date.fromisoformat(entry['date'])-calendar_date.fromisoformat(date)).days)<=1]
-                if len(matches)==1 and matches[0]['date']!=date:
-                    row={**row,'reported_date':date};date=matches[0]['date']
+            local = jra_local_reference(row, archive_rows)
+            if local:
+                row={**row,'reported_date':date};date=local['date']
             if not date or date in present:continue
             present.add(date)
             if linked in catalog['races']:present_races.add(linked)

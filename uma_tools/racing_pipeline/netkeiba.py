@@ -40,6 +40,29 @@ def overseas_local_reference(record, references):
     return matches[0] if len(matches)==1 else None
 
 
+def jra_local_reference(record, references):
+    """Match a Japan-dated JRA overseas summary to the same named local start."""
+    if (not record.get('record_source', '').startswith('https://www.jra.go.jp/') or record.get('race_id')
+            or record.get('track') in [course[0] for course in COURSES.values()]):
+        return None
+    title = race_name(re.sub(r'\(.*$', '', unicodedata.normalize('NFKC', record.get('name', ''))))
+    if len(title) < 4: return None
+    def grade(value):
+        return normalized(value).translate(str.maketrans({'1':'I', '2':'II', '3':'III'})).casefold()
+    matches = []
+    for other in references:
+        if (race_name(other.get('name', '')) != title or str(other.get('place')) != str(record.get('place'))
+                or not record.get('distance') or other.get('distance') != record['distance']
+                or grade(other.get('grade')) != grade(record.get('grade'))):
+            continue
+        try:
+            offset = abs((calendar_date.fromisoformat(other['date'].replace('.', '-'))
+                          - calendar_date.fromisoformat(record['date'].replace('.', '-'))).days)
+        except (ValueError, KeyError): continue
+        if offset <= 1: matches.append(other)
+    return matches[0] if len(matches) == 1 and matches[0]['date'] != record['date'] else None
+
+
 def race_key(url):
     found = re.search(r'/race/([\da-zA-Z]{12})/', urlsplit(url).path)
     return found[1] if found else ''

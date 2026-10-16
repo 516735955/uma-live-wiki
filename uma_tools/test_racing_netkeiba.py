@@ -1,13 +1,48 @@
 """Exercise membership previews, source identities and incremental missing-work selection."""
 import unittest
 
-from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference
+from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference, jra_local_reference
 from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan, collect_entrant_profiles
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_jra_overseas_date_matching_reuses_the_local_start_in_generation_and_planning(self):
+        row = {'date':'1986-10-06','track':'仏','name':'凱旋門賞(G','grade':'GⅠ','distance':2400,'place':'14',
+               'record_source':'https://www.jra.go.jp/JRADB/accessU.html?CNAME=example'}
+        local = {'date':'1986-10-05','name':'凱旋門賞','grade':'GI','distance':2400,'place':'14',
+                 'race_id':'known','source_url':'https://www.ahonoora.com/arc_1986.html'}
+        self.assertEqual(jra_local_reference(row,[local]),local)
+        for change in [{'track':'東京'}, {'date':'1986-10-07'}, {'grade':'GII'}, {'place':'13'},
+                       {'name':'別の海外競走'}, {'record_source':'https://other.example/summary'}, {'race_id':'linked'}]:
+            self.assertIsNone(jra_local_reference({**row,**change},[local]))
+        self.assertIsNone(jra_local_reference(row,[local,local]))
+        horses = {'new':{'netkeiba':'https://db.sp.netkeiba.com/horse/1982103448/','cids':['character']}}
+        history = {'careers':{'new':{'records':[local]}},'supplemental_races':{'known':{
+            'date':local['date'],'name':local['name'],'distance':2400,
+            'entrants':[{'prototype_id':'new','place':'14','horse':{}}]}}}
+        corpus = {'jra_horses':{'new':{'records':[row]}}}
+        planned,_ = source_plan(horses,corpus,history,{},{})
+        self.assertFalse(planned)
+        self.assertEqual(corpus['jra_horses']['new']['records'][0]['date'],'1986-10-06')
+
+    def test_complete_same_start_is_not_recollected_for_a_conflicting_summary_placing(self):
+        from copy import deepcopy
+        horses = {'new':{'netkeiba':'https://db.sp.netkeiba.com/horse/1982103448/','cids':['character']}}
+        record = {'date':'1987-04-12','name':'アルクール賞','track':'仏','place':'7','distance':2000,'field':13}
+        race = {'date':record['date'],'name':record['name'],'course':'ロンシャン','distance':2000,'field':13,
+                'entrants':[{'prototype_id':'new','place':'8','horse':{}}]}
+        corpus = {'jra_horses':{'new':{'records':[record]}}}
+        history = {'supplemental_races':{'known':race}}
+        planned,_ = source_plan(horses,corpus,history,{},{})
+        self.assertFalse(planned)
+        self.assertEqual(record['place'],'7')
+        for change in [{'name':'別の競走'}, {'distance':2100}, {'field':12}, {'track':'東京'}]:
+            other=deepcopy(corpus);other['jra_horses']['new']['records']=[{**record,**change}]
+            planned,_=source_plan(horses,other,history,{},{})
+            self.assertEqual(len(planned['new']['missing']),1)
 
     def test_missing_work_uses_the_approved_local_career_date(self):
         horses = {'new':{'netkeiba':'https://db.sp.netkeiba.com/horse/1980101425/','cids':['character']}}

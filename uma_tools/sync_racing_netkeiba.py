@@ -10,7 +10,8 @@ import time
 from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
-from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, normalized
+from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, jra_local_reference, normalized
+from racing_pipeline.honors import race_name
 from racing_pipeline.sources import horse_identity, corrected_career_record, profile_identity, pedigree_name
 from racing_pipeline.transport import fetch
 from horses_pipeline.common import CACHE_DIR
@@ -30,13 +31,14 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
     races = {**corpus.get('netkeiba_races',{}), **historical.get('supplemental_races',{}),
              **historical.get('races',{}), **corpus.get('races',{}), **corpus.get('jra_races',{}),
              **regional.get('races',{}), **{key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}}
-    covered = set()
+    covered = set(); complete_starts = {}
     fields_needed = {}
     for race in races.values():
         for row in race['entrants']:
             proto = row.get('prototype_id') or by_registered.get(row.get('registered_id')) or by_jbis.get(horse_identity(row.get('horse',{}).get('url',''))) or by_nar.get(row.get('nar_id'))
             if proto:
                 covered.add((proto,race['date'],str(row['place'])))
+                complete_starts.setdefault((proto,race['date']), []).append(race)
                 if include_fields and race.get('id') not in corpus.get('netkeiba_races',{}) and re.fullmatch(r'jbis-\d{8}-(?:1(?:0[1-9]|10)|2\d{2})-\d{2}',race.get('id','')) and any(
                         entrant.get(field) is None for entrant in race['entrants']
                         if entrant['place'] not in ['取消','除外'] for field in ['odds','popularity','earnings']):
@@ -54,7 +56,7 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
             for row in rows:
                 row = corrected_career_record(row, historical.get('careers',{}).get(key,{}).get('source_url'),
                                               overrides.get('horses',{}).get(key,{}).get('career_updates',{}))
-                local=overseas_local_reference(row,references)
+                local=overseas_local_reference(row,references) or jra_local_reference(row,references)
                 if local:row={**row,'reported_date':row['date'],'date':local['date']}
                 day = row.get('date','').replace('.','-')
                 if day:
@@ -66,8 +68,16 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
                     calendar[day] = {**calendar.get(day,{}), **useful, 'date':day}
                 if row.get('race_id') in races:
                     covered.add((key,day,str(row.get('place'))))
+        def complete_same_start(row):
+            matches = [race for race in complete_starts.get((key,row['date']), [])
+                       if row.get('name') and race_name(row['name']) == race_name(race.get('series_name') or race.get('name',''))
+                       and row.get('distance') and row['distance'] == race.get('distance')
+                       and (not row.get('field') or not race.get('field') or row['field'] == race['field'])
+                       and (row.get('track') in ['米','英','仏','仏国','伊','独','豪','新','海外']
+                            or normalized(row.get('track')) == normalized(race.get('course')))]
+            return len(matches) == 1
         missing = [row for row in calendar.values() if row.get('place') not in ['取消','除外'] and
-                   (key,row['date'],str(row.get('place'))) not in covered]
+                   (key,row['date'],str(row.get('place'))) not in covered and not complete_same_start(row)]
         expected = sum(map(int,re.findall(r'(\d+)[戦戰战场]',horse.get('facts',{}).get('record',''))))
         if missing or not calendar or expected > len(calendar) or fields_needed.get(key):
             pending[key] = {'url':f'https://db.sp.netkeiba.com/horse/result/{registered}/',
