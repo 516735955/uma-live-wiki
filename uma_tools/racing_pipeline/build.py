@@ -1529,6 +1529,9 @@ def build():
             catalog['legacy_cards'][key]={'card_id':hid,'race_id':race}
     for race in catalog['races'].values():
         for row in race['entrants']:
+            card_name = catalog['cards'].get(row['horse_id'], {}).get('zh', '')
+            if re.search(r'[\u3400-\u9fff]', card_name) and not re.search(r'[\u3040-\u30ff]', card_name):
+                row['zh'] = card_name
             for field,role in [('jockey','jockey'),('trainer','trainer')]:
                 name=row['jockey'].get('name','') if field=='jockey' else row.get('trainer','')
                 url=row['jockey'].get('url','') if field=='jockey' else row.get('trainer_url','')
