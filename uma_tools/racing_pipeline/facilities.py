@@ -396,7 +396,7 @@ def farm_photos(html,url,name):
     found=[]
     for caption in soup.select('.imageList .caption'):
         label=text(caption)
-        if re.search(r'\d+歳|当歳|産駒|牡馬|牝馬|親仔|ポーズ|駆ける|牧場長|代表|会長|騎手|さん|氏',label):continue
+        if re.search(r'\d+歳|当歳|産駒|牡馬|牝馬|親仔|ポーズ|駆ける|過ご|表情|牧場長|代表|会長|騎手|さん|氏',label):continue
         category=next((translation for pattern,translation in categories if re.search(pattern,label)),None)
         container=caption.find_parent('li')
         image=container.select_one('a[href] img[src]') if container else None

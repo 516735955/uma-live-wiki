@@ -698,7 +698,8 @@ class ResultEditionTests(unittest.TestCase):
     def test_farm_photos_keep_scenery_and_use_the_report_context_instead_of_migration_year(self):
         html = '<h1>2017年05月11日 東京プリンセス賞</h1><p>上水牧場</p><ul class="imageList">'
         for name, path in [('上水牧場の放牧地', 'pasture'), ('母マクシマール(14歳)', 'mare'), ('上水明さんと産駒', 'person'),
-                           ('祝勝会の会場となった和牛専門店', 'restaurant'), ('厩舎の前でポーズを決める', 'horse')]:
+                           ('祝勝会の会場となった和牛専門店', 'restaurant'), ('厩舎の前でポーズを決める', 'horse'),
+                           ('放牧地では穏やかに過ごしているという', 'horse-portrait')]:
             html += f'<li><a href="/archives/202103/{path}.jpg"><img src="/thumbnail.jpg"></a><span class="caption">{name}</span></li>'
         photos = farm_photos(html + '</ul>', 'https://uma-furusato.com/winner_info/89974.html', '上水牧場')
         self.assertEqual(len(photos), 1)
