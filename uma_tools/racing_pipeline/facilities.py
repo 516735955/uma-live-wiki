@@ -432,6 +432,38 @@ def club_logo(html, url, selector, required_title, publisher=''):
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
     if farm_name(name) not in farm_name(text(soup)):return []
+    wix_guides = {
+        'https://www.bigredfarm.jp/blank-301': ('ビッグレッドファーム', '一般見学のご案内 | ビッグレッドファーム',
+            '_MG_3312.JPG', '/media/7fda23_8d684c05c0db4b8db83763abab1d87f3~mv2.jpg', '牧场入口与设施'),
+        'https://gattyadatteva.wixsite.com/akitabokujo': ('秋田牧場', '馬、秋田牧場、サラブレッド、生産 | (有)秋田牧場 公式サイト | 新冠町',
+            '10777.jpg', '/media/bd4c4f_aa3826f72a004c4290dcec10e43a4c78~mv2.jpg', '官网形象图')}
+    if url in wix_guides:
+        expected, title, filename, scene, label = wix_guides[url]
+        if farm_name(name) != expected or text(soup.title) != title:
+            raise ValueError('Official farm website identity changed')
+        photos = {}
+        for image in soup.select('img[src][alt]'):
+            if image['alt'] != filename: continue
+            source = urlsplit(urljoin(url, image['src']))
+            if source.hostname != 'static.wixstatic.com' or source.path.split('/v1/')[0] != scene: continue
+            original = 'https://static.wixstatic.com'+scene
+            photos[original] = {'url': original, 'type': label, 'reported_caption': '',
+                               'source': url, 'context_year': ''}
+        if len(photos) != 1: raise ValueError('Official farm scene photograph is missing')
+        return list(photos.values())
+    if url == 'https://watanabeuma.jp/':
+        from urllib.parse import quote
+        if farm_name(name) != '渡辺牧場' or text(soup.title) != '浦河　渡辺牧場':
+            raise ValueError('Watanabe Farm official website identity changed')
+        scene = '/img/mov_0519_000000正方形近く加工.jpg'
+        photos = []
+        for image in soup.select('img[src]'):
+            original = urlsplit(urljoin(url, image['src']))
+            if original.hostname != 'watanabeuma.jp' or unquote(original.path) != scene: continue
+            photos.append({'url': 'https://watanabeuma.jp'+quote(scene), 'type': '放牧地',
+                           'reported_caption': '', 'source': url, 'context_year': ''})
+        if len(photos) != 1: raise ValueError('Watanabe Farm pasture photograph is missing or duplicated')
+        return photos
     if url == 'https://www.koiwai.co.jp/history':
         if farm_name(name) != '小岩井農場' or not soup.title or text(soup.title) != '小岩井農場の歴史｜小岩井農牧株式会社':
             raise ValueError('Koiwai official history identity changed')

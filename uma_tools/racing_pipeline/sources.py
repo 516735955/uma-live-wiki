@@ -325,12 +325,25 @@ def wikipedia_person(page, expected_name):
         raise ValueError('Biographical page title conflicts with the racing person')
     content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
     template = next((extract_template(content, name) for name in ['騎手', '調教師'] if extract_template(content, name)), '')
-    if not template: raise ValueError('Named jockey or trainer infobox is missing')
     template = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>|<!--.*?-->', '', template, flags=re.I | re.S)
-    fields = {}
-    for part in split_top_level(template[2:-2])[1:]:
-        key, separator, value = part.partition('=')
-        if separator: fields[key.strip()] = value.strip()
+    fields = {}; roles = []
+    if template:
+        for part in split_top_level(template[2:-2])[1:]:
+            key, separator, value = part.partition('=')
+            if separator: fields[key.strip()] = value.strip()
+    else:
+        lead = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>|<!--.*?-->', '', content, flags=re.I | re.S)
+        lead = re.search(r"'''([^']+)'''\s*[（(]([^）)]+)[）)]\s*は[、,]?([^\n]+)", lead)
+        if not lead or re.sub(r'\s+', '', strip_markup(lead[1])) != re.sub(r'\s+', '', expected_name):
+            raise ValueError('Named jockey or trainer biography is missing')
+        roles = [role for label, role in [('騎手', 'jockey'), ('調教師', 'trainer')]
+                 if re.search(r'\[\['+label+r'(?:\|[^\]]+)?\]\]', lead[3])]
+        if not roles: raise ValueError('Named biography does not identify a jockey or trainer')
+        lifetime = re.split(r'\s*[-–—－]\s*', strip_markup(lead[2]), maxsplit=1)
+        born = re.findall(r'\d{4}年\s*\d+月\s*\d+日', lifetime[0])
+        died = re.findall(r'\d{4}年\s*\d+月\s*\d+日', lifetime[1]) if len(lifetime) == 2 else []
+        if len(born) != 1 or len(died) > 1: raise ValueError('Biographical lead full dates are missing or ambiguous')
+        fields = {'名': lead[1], '生': born[0], '死': died[0] if died else ''}
     name = strip_markup(fields.get('名', ''))
     if re.sub(r'\s+', '', name) != re.sub(r'\s+', '', expected_name):
         raise ValueError('Biographical infobox name conflicts with the racing person')
@@ -346,7 +359,7 @@ def wikipedia_person(page, expected_name):
         except ValueError: return ''
     birthday = day(fields.get('生', ''))
     if not birthday: raise ValueError('Biographical infobox full birth date is missing')
-    roles = ['jockey'] if template.startswith('{{騎手') else ['trainer']
+    roles = roles or (['jockey'] if template.startswith('{{騎手') else ['trainer'])
     if re.match(r'^\d{4}(?:年|$)', strip_markup(fields.get('調初', ''))): roles.append('trainer')
     identities = {}
     for role in dict.fromkeys(roles):

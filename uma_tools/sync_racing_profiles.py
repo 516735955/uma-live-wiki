@@ -510,7 +510,8 @@ def collect_farm_images(data):
                                'https://shadai-ss.com/aboutus/', 'https://www.northern-horsepark.jp/',
                                'https://www.yushun-company.com/company/',
                                'http://www.eaststud.com/', 'https://www.eaststud.com/',
-                               'https://www.koiwai.co.jp/history']):
+                               'https://www.koiwai.co.jp/history', 'https://www.bigredfarm.jp/blank-301',
+                               'https://gattyadatteva.wixsite.com/akitabokujo', 'https://watanabeuma.jp/']):
                 requests.append((key,farm['ja'],url))
     collected={}
     with ThreadPoolExecutor(max_workers=3) as pool:

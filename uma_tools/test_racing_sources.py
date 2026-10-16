@@ -11,7 +11,7 @@ from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person, race_title as jra_race_title
 from racing_pipeline.courses import jra_course_photos, nar_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
-from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles
+from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles, ranked_post_order
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people,collect_station_visits
@@ -31,6 +31,56 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_biographical_lead_requires_the_named_racing_profession_and_full_dates(self):
+        content = ("'''鈴木 勝太郎'''（すずき かつたろう、[[1913年]][[1月16日]] - [[1999年]][[3月4日]]）は、"
+                   '[[日本]]の[[騎手]]・[[調教師]]。')
+        page = lambda body: {'title':'鈴木勝太郎','revisions':[{'slots':{'main':{'content':body}}}]}
+        result = wikipedia_person(page(content), '鈴木勝太郎')
+        self.assertEqual(result['birthday'], '1913-01-16')
+        self.assertEqual(result['death'], '1999-03-04')
+        self.assertEqual(set(result['identities']), {'jockey','trainer'})
+        self.assertEqual(result['image_file'], '')
+        for changed in [content.replace('鈴木 勝太郎','別人'), content.replace('1月16日','2月30日'),
+                        content.replace('[[騎手]]・[[調教師]]','[[文学者]]'), content.replace('[[1913年]][[1月16日]]','[[1913年]]')]:
+            with self.assertRaises(ValueError): wikipedia_person(page(changed), '鈴木勝太郎')
+
+    def test_big_red_farm_gallery_uses_the_entrance_scene_and_not_the_horse_or_icon(self):
+        source = 'https://www.bigredfarm.jp/blank-301'
+        path = '/media/7fda23_8d684c05c0db4b8db83763abab1d87f3~mv2.jpg'
+        html = ('<title>一般見学のご案内 | ビッグレッドファーム</title>'
+                '<img alt="_MG_3312.JPG" src="https://static.wixstatic.com'+path+'/v1/fill/w_229,h_153/photo.jpg">'
+                '<img alt="見学アイコン.JPG" src="https://static.wixstatic.com/media/horse.jpg">')
+        images = farm_photos(html, source, 'ビッグレッドファーム')
+        self.assertEqual(images, [{'url':'https://static.wixstatic.com'+path,'type':'牧场入口与设施',
+                                  'reported_caption':'','source':source,'context_year':''}])
+        for changed in [html.replace('static.wixstatic.com'+path, 'example.com'+path),
+                        html.replace('_MG_3312.JPG', '見学アイコン.JPG')]:
+            with self.assertRaises(ValueError): farm_photos(changed, source, 'ビッグレッドファーム')
+
+    def test_dated_ranked_post_matches_its_full_career_field_without_using_the_headline_purse(self):
+        source = 'https://example.blogspot.com/2008/10/result.html'
+        title = 'SANTA ANITA - 52.000$ - CASINO DRIVE'
+        html = ('<div class="post"><meta itemprop="url" content="'+source+'">'
+                '<h3 class="post-title">'+title+'</h3><abbr class="published" title="2008-10-14T20:24:00Z"></abbr>'
+                '<div class="post-body">By Recorder<br>1º Casino Drive<br>2º Dakota Phone<br>3º Sensational Score</div></div>')
+        expected = {'date':'2008-10-12','name':'一般競走','english_name':'Allowance','track':'サンタアニタパーク',
+                    'distance':1709.928,'surface':'オールウェザー','source_url':'https://example.com/career',
+                    'place':'1','field':3,'weight':52.5,'time':'1:42.14'}
+        horse = {'id':'casinodrive','en':'Casino Drive','jbis':'https://www.jbis.or.jp/horse/0000887044/'}
+        order = ranked_post_order(html, source, title, expected['date'], 'Allowance')
+        race = annual_order_result(order, expected, horse)
+        self.assertEqual(race['id'], 'post-20081012-result')
+        self.assertEqual([r['horse']['name'] for r in race['entrants']], ['Casino Drive','Dakota Phone','Sensational Score'])
+        self.assertIsNone(race['entrants'][0]['earnings'])
+        self.assertIsNone(race['entrants'][1]['weight'])
+        self.assertNotIn('published_prizes', race)
+        for changed in [html.replace('2008-10-14', '2009-10-14'), html.replace('2008-10-14', '2008-10-11'),
+                        html.replace(title, 'Another race'), html.replace('content="'+source, 'content="https://other.example/')]:
+            with self.assertRaises(ValueError): ranked_post_order(changed, source, title, expected['date'], 'Allowance')
+        for changed in [html.replace('3º Sensational Score', ''), html.replace('2º Dakota Phone', '1º Dakota Phone'),
+                        html.replace('3º Sensational Score', '3º Dakota Phone')]:
+            with self.assertRaises(ValueError): annual_order_result(ranked_post_order(changed, source, title, expected['date'], 'Allowance'), expected, horse)
+
     def test_jra_private_use_title_keeps_the_verified_kanji(self):
         self.assertEqual(jra_race_title('\ue60e坂山特別'), '逢坂山特別')
         self.assertEqual(jra_race_title('逢坂山特別'), '逢坂山特別')

@@ -251,13 +251,41 @@ def annual_horse_profile(html, url, expected_names, race_year):
             'profile': {'生年月日': year[1]}, 'parents': [], 'source_url': url}
 
 
+def ranked_post_order(html, url, expected_title, race_date, english_name):
+    """Read an explicitly ranked finishing list from one dated archive post."""
+    soup = BeautifulSoup(html, 'lxml')
+    normalize = lambda value: re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', value)).strip()
+    posts = [post for post in soup.select('.post')
+             if normalize(text(post.select_one('.post-title'))) == normalize(expected_title)]
+    if not expected_title or len(posts) != 1:
+        raise ValueError('Ranked result post title is missing or ambiguous')
+    post = posts[0]
+    canonical = post.select_one('meta[itemprop="url"][content]')
+    published = post.select_one('abbr.published[title]')
+    if not canonical or canonical['content'] != url or not published:
+        raise ValueError('Ranked result post identity or publication date is missing')
+    day = calendar_date.fromisoformat(race_date)
+    reported = calendar_date.fromisoformat(published['title'][:10])
+    if not 0 <= (reported - day).days <= 7:
+        raise ValueError('Ranked result post publication conflicts with the race date')
+    body = post.select_one('.post-body')
+    rows = []
+    for line in body.get_text('\n', strip=True).splitlines() if body else []:
+        match = re.fullmatch(r'(\d+)(?:º|°|st|nd|rd|th|[.)])\s+([A-Za-z][A-Za-z .\x27’()-]*)', line.strip())
+        if match: rows.append({'place': match[1], 'name': match[2].strip(), 'url': ''})
+    slug = re.sub(r'[^a-z0-9]+', '-', urlsplit(url).path.rsplit('/', 1)[-1].removesuffix('.html').casefold()).strip('-')
+    return {'id': 'post-'+day.strftime('%Y%m%d')+'-'+slug, 'year': day.year,
+            'name': english_name, 'rows': rows, 'source': url,
+            'source_label': '赛马影像档案 · 全场名次', 'source_language': 'es'}
+
+
 def annual_order_result(order, expected, horse):
     if calendar_date.fromisoformat(expected['date']).year != order['year'] or not expected.get('distance') or not expected.get('track') or not expected.get('source_url'):
         raise ValueError('Annual finishing order lacks a matching dated career')
     if not expected.get('english_name') or english_race_key(expected['english_name']) != english_race_key(order['name']):
         raise ValueError('Annual race title conflicts with the career edition')
     normalize = lambda name: re.sub(r'[^a-z0-9]', '', re.sub(r'\s*\([A-Za-z]{2,3}\)$', '', name).casefold())
-    race_id = 'phalaris-'+str(order['year'])+'-'+re.sub(r'[^a-z0-9]+', '-', order['name'].casefold()).strip('-')
+    race_id = order.get('id') or 'phalaris-'+str(order['year'])+'-'+re.sub(r'[^a-z0-9]+', '-', order['name'].casefold()).strip('-')
     entrants = []; names = set()
     statuses = {'DNF': '中止', 'DQ': '失格', 'DSQ': '失格', 'SCR': '取消'}
     for row in order['rows']:
@@ -286,8 +314,8 @@ def annual_order_result(order, expected, horse):
             'course': expected['track'], 'number': None, 'grade': expected.get('grade', ''), 'surface': expected.get('surface', ''),
             'distance': expected['distance'], 'distance_text': expected.get('distance_text', ''),
             'field': len(starters), 'age_system': 'modern', 'entrants': entrants,
-            'condition': expected.get('condition', ''), 'source_url': order['source'], 'source_language': 'en',
-            'source_label': 'Phalaris Project · 历史全场名单',
+            'condition': expected.get('condition', ''), 'source_url': order['source'], 'source_language': order.get('source_language', 'en'),
+            'source_label': order.get('source_label', 'Phalaris Project · 历史全场名单'),
             'additional_sources': [{'label': '生涯赛历', 'url': expected['source_url']}]}
 
 
