@@ -710,13 +710,18 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         collect_jra_hall_people(data)
     if not farms_only:
         from racing_pipeline.race_terms import read_terms
+        from urllib.parse import urlsplit
         url='https://www.jra.go.jp/datafile/tokubetsu/'
         index=BeautifulSoup(fetch(url),'html.parser')
-        links=sorted({urljoin(url,a['href']) for a in index.select('a[href]')
-                      if re.search(r'/datafile/tokubetsu/\d{4}/\d+\.pdf$',urljoin(url,a['href']))})
+        links={urljoin(url,a['href']) for a in index.select('a[href]')
+               if re.search(r'/datafile/tokubetsu/\d{4}/\d+\.pdf$',urljoin(url,a['href']))}
+        curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+        links.update(source['url'] for event in curated.values() for source in event.get('sources', [])
+                     if urlsplit(source.get('url', '')).hostname in ['www.jra.go.jp', 'jra.jp']
+                     and re.fullmatch(r'/datafile/tokubetsu/(?:\d{4}/\d+\.pdf|\d+\.html)', urlsplit(source['url']).path))
         data.setdefault('race_terms',{});data.setdefault('race_term_failures',{})
         with ThreadPoolExecutor(max_workers=3) as pool:
-            tasks={pool.submit(lambda link:read_terms(fetch(link,binary=True),link),link):link for link in links}
+            tasks={pool.submit(lambda link:read_terms(fetch(link,binary=urlsplit(link).path.endswith('.pdf')),link),link):link for link in sorted(links)}
             for future in as_completed(tasks):
                 link=tasks[future]
                 try:

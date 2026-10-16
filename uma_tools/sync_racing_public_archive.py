@@ -219,7 +219,7 @@ def collect_irish_results(data, originals, overrides):
     pending, _ = source_plan(originals, read_json(ROOT/'data/racing/source_records.json', {}), data,
                              read_json(ROOT/'data/racing/regional_sources.json', {}), overrides)
     for key, item in pending.items():
-        if key in seeds or not any(countries.get(norm(row.get('track', ''))) in ['英国', '爱尔兰'] for row in item['missing']): continue
+        if key in seeds or not any(countries.get(norm(row.get('track', ''))) not in [None, '', '日本'] for row in item['missing']): continue
         horse, career = originals[key], data.get('careers', {}).get(key)
         if not horse.get('en') or not career: continue
         search = 'https://www.irishracing.com/searchwrd?' + urlencode({'prw':'all','prs':horse['en']})

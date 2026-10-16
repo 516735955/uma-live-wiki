@@ -25,11 +25,21 @@ from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
-from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history
+from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history, read_terms
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_historical_race_explanations_keep_their_own_heading_and_year(self):
+        html = '<title>JRAホームページ | 特別競走名解説</title><table><tr><td class="gray12"><b>●水路閣（すいろかく）特別</b><br>水路橋の名前。<br><b>●京都牝馬ステークス（GIII）</b><br>平成13年に改称。</td></tr></table>'
+        entries = read_terms(html, 'https://jra.jp/datafile/tokubetsu/200982.html')
+        self.assertEqual([row['name'] for row in entries], ['水路閣特別', '京都牝馬ステークス'])
+        self.assertEqual(entries[0]['description'], '水路橋の名前。')
+        self.assertEqual(entries[1]['grade'], 'GIII')
+        self.assertTrue(all(row['year'] == 2009 for row in entries))
+        with self.assertRaises(ValueError): read_terms(html, 'https://example.com/200982.html')
+        with self.assertRaises(ValueError): read_terms('<title>特別競走名解説</title>', 'https://jra.jp/datafile/tokubetsu/200982.html')
+
     def test_irish_search_requires_horse_group_name_year_and_same_host(self):
         horse = {'en': 'Moon Madness', 'born': 1983}
         row = {'id':'30136','name':'Moon Madness','xtra':'1983 b c','href':'/horse/Moon-Madness/30136'}
@@ -53,9 +63,10 @@ class ResultEditionTests(unittest.TestCase):
         source = 'https://www.irishracing.com/raceresults/Thu-12th-May-1988/York/1540'
         row = lambda place, hid, name: '<div class="runner-line"><div class="sn">'+place+'</div><div class="runner"><a href="/horse/Name/'+hid+'">'+name+'</a><strong>5, b c</strong><br><a href="/sire/Vitiges/5">Vitiges (FR)</a> - Castle Moon<p></p></div><div class="jockey"></div><div class="trainer"></div></div>'
         html = '<h1 class="race-title">York Result</h1><p>3 Ran (Group 2)</p>' + row('1st','10','Moon Madness') + row('2nd','11','Lake Erie') + row('3rd','12','Daarkom')
-        expected = {'date':'1988-05-12','course_english':'York','field':3,'place':'1','parents':['Vitiges','Castle Moon'], 'name':'ヨークシャーC','track':'ヨーク','grade':'GII','surface':'芝','distance':2816.352,'source_url':'career-source','weight':57,'jockey':{'name':'P.J.エデリー','url':''}}
+        expected = {'date':'1988-05-12','course_english':'York','field':3,'place':'1','parents':['Vitiges','Castle Moon'], 'name':'ヨークシャーC','track':'ヨーク','grade':'GII','surface':'芝','distance':2816.352,'distance_text':'14 弗隆','source_url':'career-source','weight':57,'jockey':{'name':'P.J.エデリー','url':''}}
         horse = {'id':'moon_madness','en':'Moon Madness','born':1983,'jbis':'prototype-source'}
         race = irish_full_result(html, source, expected, horse)
+        self.assertEqual(race['distance_text'], '14 弗隆')
         self.assertEqual(race['entrants'][0]['weight'],57)
         self.assertIsNone(race['entrants'][1]['weight'])
         self.assertTrue(all(row['earnings'] is None and row['number'] is None for row in race['entrants']))
@@ -1290,6 +1301,13 @@ class RacingSourceTests(unittest.TestCase):
             ('スポーツニッポン賞金杯', '京都金杯'), ('日刊スポーツ賞金杯', '中山金杯'),
             ('京都3歳ステークス', '京都2歳ステークス')]:
             self.assertEqual(race_name(original), race_name(series))
+        self.assertEqual(race_name('小倉3歳ステークス'), race_name('小倉2歳ステークス'))
+        self.assertEqual(race_name('京都牝馬特別'), race_name('京都牝馬ステークス'))
+        self.assertEqual(race_name('夕刊フジ賞クリスタルカップ'), race_name('クリスタルカップ'))
+        self.assertEqual(race_name('時事通信杯フラワーカップ'), race_name('フラワーカップ'))
+        self.assertEqual(race_name('3歳牝馬ステークス', '中山', '1985-12-14'), race_name('フェアリーステークス'))
+        self.assertNotEqual(race_name('3歳牝馬ステークス', '阪神', '1985-12-14'), race_name('フェアリーステークス'))
+        self.assertNotEqual(race_name('3歳牝馬ステークス'), race_name('フェアリーステークス'))
         self.assertNotEqual(race_name('東海テレビ杯金鯱賞'), race_name('東海テレビ杯東海ステークス'))
         self.assertNotEqual(race_name('京都牝馬ステークス'), race_name('愛知杯'))
         self.assertNotEqual(race_name('NHK杯'), race_name('NHKマイルカップ'))

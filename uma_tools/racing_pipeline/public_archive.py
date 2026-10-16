@@ -119,7 +119,7 @@ def irish_full_result(html, url, expected, horse):
     own[0]['prototype_id'] = horse['id']; own[0]['horse']['url'] = horse.get('jbis', '')
     return {'id': 'irishracing-' + day.replace('-', '') + '-' + course.casefold() + '-' + clock,
         'date': day, 'name': expected['name'], 'course': expected['track'], 'number': None,
-        'grade': expected.get('grade', ''), 'distance': expected['distance'], 'surface': expected['surface'],
+        'grade': expected.get('grade', ''), 'distance': expected['distance'], 'distance_text': expected.get('distance_text', ''), 'surface': expected['surface'],
         'condition': expected.get('condition', ''), 'field': len(entrants), 'age_system': 'modern', 'entrants': entrants,
         'source_url': url, 'source_language': 'en', 'source_label': 'irishracing · 历史全场名单',
         'earnings_currency': 'GBP', 'earnings_unit': 1,

@@ -102,15 +102,34 @@ def australian_history(payload, source, expected):
 
 
 def read_terms(payload, source):
-    pages = pdf_text(payload)
+    if isinstance(payload, str):
+        soup = BeautifulSoup(payload, 'lxml')
+        if (urlsplit(source).hostname not in ['www.jra.go.jp', 'jra.jp'] or not soup.title
+                or '特別競走名解説' not in soup.title.get_text()):
+            raise ValueError('Official historical race-name page is missing')
+        sections = []
+        for heading in soup.select('td.gray12 > b'):
+            label = heading.get_text(' ', strip=True)
+            if not label.startswith('●'): continue
+            paragraphs = []
+            for node in heading.next_siblings:
+                if getattr(node, 'name', None) == 'b' and node.get_text(strip=True).startswith('●'): break
+                paragraphs.append(node.get_text(' ', strip=True) if hasattr(node, 'get_text') else str(node).strip())
+            body = ' '.join(value for value in paragraphs if value)
+            if body: sections.append(label+'\n'+body)
+        if not sections: raise ValueError('Historical race-name explanations are missing')
+        pages = '\n'.join(sections)
+    else:
+        pages = pdf_text(payload)
     content=unicodedata.normalize('NFKC',pages)
-    headings=list(re.finditer(r'(?m)^\s*[〇○]\s*([^\n]+)',content))
-    year=re.search(r'/([0-9]{4})/',source)
+    headings=list(re.finditer(r'(?m)^\s*[〇○●]\s*([^\n]+)',content))
+    year=re.search(r'/([0-9]{4})(?:/|\d+\.html)',source)
     entries=[]
     for index,heading in enumerate(headings):
         label=re.sub(r'\s+','',heading[1])
         level=re.search(r'\(((?:J[・.]?)?G[ⅠⅡⅢIV123]+|L)\)',label)
         name=label[:level.start()].strip() if level else label
+        name=re.sub(r'\([ぁ-ゖー]+\)', '', name)
         body=content[heading.end():headings[index+1].start() if index+1<len(headings) else len(content)]
         body=re.sub(r'<第\s*\d+\s*日>','',body).strip()
         entries.append({'name':name,'grade':level[1] if level else '',
