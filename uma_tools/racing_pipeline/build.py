@@ -312,7 +312,7 @@ def build():
         if accepted and not re.search(r'[\u3040-\u30ff]',accepted):return accepted
         result=value
         for original,chinese in terms:
-            if len(original)<2 or original in ['セン','フリー','名古'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
+            if len(original)<2 or original in ['セン','フリー','名古','条件'] or re.search(r'[\u3040-\u30ff]',original) and len(original)<=2 or re.fullmatch(r'[A-Za-z0-9.]+',original):continue
             result=result.replace(original,chinese)
         result=simplified(result)
         for original,chinese in [('辺','边'),('沢','泽'),('豊','丰'),('竜','龙'),('浜','滨'),('桜','樱'),('県','县'),('児','儿'),('瀬','濑'),('徳','德'),('広','广'),('薫','薰'),('郷','乡'),('嶋','岛'),('蔵','藏'),('満','满'),('譲','让'),('雑','杂')]:
@@ -358,6 +358,7 @@ def build():
         result=re.sub(r'\bOP\b','公开赛',result)
         result=re.sub(r'(\d+)万日元下',r'\1万日元以下',result)
         result=re.sub(r'(\d+)万下',r'\1万日元以下',result)
+        result=re.sub(r'条件$', '条件赛', result)
         return result
 
     name_sources={**inherited_name_sources, **{norm(key):url for key,url in overrides.get('name_sources',{}).items()}}

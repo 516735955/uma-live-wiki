@@ -123,7 +123,7 @@ def irish_full_result(html, url, expected, horse):
         'condition': expected.get('condition', ''), 'field': len(entrants), 'age_system': 'modern', 'entrants': entrants,
         'source_url': url, 'source_language': 'en', 'source_label': 'irishracing · 历史全场名单',
         'earnings_currency': 'GBP', 'earnings_unit': 1,
-        'additional_sources': [{'label': '生涯赛历与比赛条件', 'url': expected['source_url']}]}
+        'additional_sources': [{'label': '生涯赛历', 'url': expected['source_url']}]}
 
 
 def table_with(soup,label):

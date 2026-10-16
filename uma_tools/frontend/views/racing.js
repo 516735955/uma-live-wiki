@@ -26,7 +26,7 @@ export const template = `
     <tr :id="'race-row-'+row.row_id">
      <td>{{ row.place }}</td>
      <td class="racing-horse-name"><a v-if="row.prototype_id" class="text-link" :href="racingHref('horses',row.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.zh }}</a><button v-else class="racing-name-button" @click="racingOpenCard(row.horse_id)">{{ row.zh }}</button><a v-if="row.cid" class="racing-character" :href="routes.characters(row.cid)" @click="racingLink($event,$event.currentTarget.href)"><img v-if="characterImage(row.cid)" v-media-src="characterImage(row.cid)" alt="">{{ characterName(row.cid) }}</a></td>
-     <td><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey_name }}</a><template v-else>{{ row.jockey_name }}</template></td>
+     <td><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey_name }}</a><template v-else>{{ row.jockey_name || '—' }}</template></td>
      <td>{{ row.time || '—' }}<template v-if="row.time_note"> · {{ row.time_note }}</template></td><td>{{ row.margin || '—' }}</td><td class="num">{{ racingNumber(row.popularity) }}</td>
      <td class="num">{{ row.odds_format==='fractional' ? row.odds_fractional : row.odds_format==='to_one' && row.odds!=null ? racingNumber(row.odds)+':1' : racingNumber(row.odds) }}</td>
      <td class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit) }}</td>
