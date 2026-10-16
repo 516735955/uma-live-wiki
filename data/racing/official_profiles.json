@@ -17400,9 +17400,190 @@
         "year": 2026,
         "source": "https://www.jra.go.jp/datafile/tokubetsu/2026/0408.pdf"
       }
+    ],
+    "https://jra.jp/datafile/tokubetsu/200982.html": [
+      {
+        "name": "つばき賞",
+        "grade": "",
+        "description": "椿(つばき)は、ツバキ科の常緑高木。本州以南に自生するが、関東以北では海岸地帯に点在し、ヤブツバキともいう。日本では古代より植栽されており、観賞花として品種改良が行なわれた。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "稲荷特別",
+        "grade": "",
+        "description": "稲荷は、京都市伏見区東山連峰の南端、深草山の北にある山。西麓には和銅4年(711)に秦伊呂具(はたのいろぐ)が鎮守神として創建した伏見稲荷大社があり、山麓から山頂まで千本鳥居が続いている。同大社は、全国の稲荷神社の総本社として信仰を集めている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "北山ステークス",
+        "grade": "",
+        "description": "北山は、京都北方の船岡山・衣笠山・岩倉山などの諸山の称。丹波高地の南端部を指す。また、京都市北部の通りの名。室町幕府の3代将軍足利義満が山荘を営んだ京都北山にちなんで、当時の文化を北山文化と呼ぶ。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "水路閣特別",
+        "grade": "",
+        "description": "水路閣は、京都市左京区にある南禅寺の境内を通過する水路橋。琵琶湖疏水事業の一環として明治21年(1888)に完成した。延長93.17m、幅4.06m。レンガ造りのアーチ型を成し、京都を代表する景観のひとつとなっている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "松籟ステークス",
+        "grade": "",
+        "description": "松籟は、松の梢に吹く風の音のこと。松風、松韻ともいう。松は、マツ科の針葉高木。日本では古くから神の宿る神聖な木、節操、長寿を象徴する木として尊ばれ、正月には門松を飾る風習がある。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "京都牝馬ステークス",
+        "grade": "GIII",
+        "description": "本競走は、3歳以上、牝馬限定の競走条件で昭和41年に創設された重賞競走。第1・2回は2,000mで施行され、第3回から現行の1,600mで行われている。(中京競馬場で施行された54年と、降雪の影響でダートに変更となった59年を除く。)また、58年にはそれまで秋に施行していたものを1月に変更し、出走資格も4歳以上に変更された。平成13年より、従来の『京都牝馬特別』から『京都牝馬ステークス』へ名称を変更して現在に至っている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "エルフィン(Elfin)ステークス",
+        "grade": "",
+        "description": "エルフィンは、英語で「小さな妖精のような」の意味。単に「小さな妖精」という場合はエルフ(Elf)という。チュートン民話に出てくる魔力をもった小人がエルフで、森や野に住み、いたずら好きだとされている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "山城ステークス",
+        "grade": "",
+        "description": "山城は、五畿の国名のひとつで、京都府南部にあたる旧国名。古くは「山代」と書いた。延暦13年(794)の平安京遷都時に山河が襟帯して自然に城をなす形をしていることから山城と改字された。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "すばるステークス",
+        "grade": "",
+        "description": "すばる(昴)は、牡牛座にある散開星団、プレアデスの和名。名前は星団をひと括りとして「統(す)べる」という意味に由来する。肉眼では6個の星しか見えないので六連星とも言われる。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "木津川特別",
+        "grade": "",
+        "description": "木津川は、京都府南部を流れて八幡市で淀川に注ぐ一級河川。三重県の青山高原に源を発し、鈴鹿山脈の油日岳から流れる柘植川、布引山地の笠取山から流れる服部川、高見山地の三峰山から流れる名張川の3河川の水を集める。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "橿原ステークス",
+        "grade": "",
+        "description": "橿原は、奈良県中西部の市。史跡に富み、中世には市の中心部が寺内町として発展した。神武天皇の皇居は畝傍(うねび)橿原宮と呼ばれ、現在の橿原神宮は、その皇居跡と推定される地に建てられた。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "シルクロードステークス",
+        "grade": "GIII",
+        "description": "本競走は、平成8年に創設された重賞競走。12年に高松宮記念の施行時期が3月に移設されたことに伴い、本競走の施行時期も従来の4月から2月に変更となった。また14年からは負担重量が別定からハンデキャップへ変更された。 シルクロード(Silk Road)は、中央アジアを横断する古代の東西交通路の名称。絹が中国からこの道を通って西方に運ばれたことから由来する。奈良の正倉院には当時の記録を示した中国製やペルシア製の宝物が数多く残っている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "淀ジャンプステークス",
+        "grade": "",
+        "description": "淀は、京都市伏見区南西部の地名。宇治川・桂川・木津川の合流点近くにあり、淀川舟運の河港として栄えた。京都競馬場の第3コーナーは高低差が大きい坂があり、「淀の坂」と呼ばれている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "寒桜賞",
+        "grade": "",
+        "description": "寒桜は、バラ科の落葉高木。ヤマザクラの一変種で葉はやや厚く、花は淡紅色。花期が非常に早く、暖かい地方では2月頃満開となるのでこの名が付けられた。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "宇治川特別",
+        "grade": "",
+        "description": "宇治川は、京都府宇治市から京都盆地へと流れ出る河川。琵琶湖を水源として流出する唯一の川で、上流部では瀬田川と呼ばれ、京都・大阪の府境付近で桂川、木津川と合流して淀川となる。宇治市内の河岸には平等院や宇治上神社などがある。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "アルデバラン(Aldebaran)ステークス",
+        "grade": "",
+        "description": "アルデバランは、おうし座の一等星。語源はアラビア語で「後に続くもの」を意味するアル・ダバラン(AlDabaran)に由来する。同時期に見えるカペラ、ポルックス、プロキオン、シリウス、リゲルとアルデバランを結んだものを冬のダイヤモンドと呼ぶ。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "琵琶湖特別",
+        "grade": "",
+        "description": "琵琶湖は、滋賀県の中央部を占める日本最大の湖。約400万年前に誕生したとされる。古くは淡海、近江海、鳰(にお)の海などと呼ばれていた。名は形状が楽器の琵琶に似ていることに由来すると言われている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "飛鳥ステークス",
+        "grade": "",
+        "description": "飛鳥は、奈良県高市郡明日香村一帯の地域。592年の豊浦宮遷都から694年の藤原京遷都までの約100年間この地に天皇の宮が多く所在した。この間の時代を飛鳥時代と呼び、当時を偲ぶ飛鳥寺や高松塚古墳などの史跡がある。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "きさらぎ賞(NHK賞)",
+        "grade": "GIII",
+        "description": "本競走は、昭和36年に創設された3歳馬の重賞競走。当初は中京競馬場で施行されており、中京記念に次ぐ歴史を誇るレースであったが、62年から施行場が京都競馬場に変更された。これに伴い、距離も1,800mから2,000mへ延長されたが、1,800mコースの新設により平成3年から1,800mに戻り現在に至っている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "春日特別",
+        "grade": "",
+        "description": "春日は、奈良市およびその付近の地域。特に、春日大社の付近を指す。春日大社は奈良市春日野町にある神社。3月13日の春日祭は三勅祭のひとつ。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "河原町ステークス",
+        "grade": "",
+        "description": "河原町は、京都市中央部を流れる鴨川西岸沿いに発展している通りとその周辺地域。安土桃山時代に豊臣秀吉が築いたお土居(古い京都を囲んだ塀)の外にある。河原町三条から四条河原町にかけて繁華街となっている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "農林水産省賞典京都記念",
+        "grade": "GII",
+        "description": "本競走は、昭和17年(1942)創設の重賞競走。昭和25年までは3,000m~3,500mで争われていた。27年以降は2,000m~2,200mの中距離戦となり、44年の第47回から2,400mに変更された。毎年春・秋の年2回施行されていたが、59年より年1回の施行となった。また、平成6年から距離が2,200m、負担重量が別定へ変更になった。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "こぶし賞",
+        "grade": "",
+        "description": "こぶしは、モクレン科の落葉高木。名は蕾(つぼみ)が子供の握りこぶしに似ていること、または花の実に握りこぶし状のデコボコがあることから付けられた。花言葉は「友愛」。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "大津特別",
+        "grade": "",
+        "description": "大津は、滋賀県南西部、琵琶湖南西岸にある市。滋賀県の県庁所在地。古くから湖上、陸上交通の要所として栄え、都が置かれたこともあった。市内には延暦寺、日吉大社、石山寺など由緒ある寺社のほか、大津京跡、膳所城跡、義仲寺などの史跡も多い。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      },
+      {
+        "name": "斑鳩ステークス",
+        "grade": "",
+        "description": "斑鳩は、奈良県北西部、生駒郡の町。聖徳太子が造営した斑鳩宮跡に由来する。法隆寺、中宮寺、法輪寺などの社寺があり、仏教の中心地であった。町内西部の竜田川流域は県立竜田公園として整備され、紅葉の名所として知られている。",
+        "year": 2009,
+        "source": "https://jra.jp/datafile/tokubetsu/200982.html"
+      }
     ]
   },
-  "race_term_failures": {},
+  "race_term_failures": {
+    "https://www.jra.go.jp/datafile/tokubetsu/2023/0310.pdf": "curl: (22) The requested URL returned error: 403",
+    "https://www.jra.go.jp/datafile/tokubetsu/2024/0207.pdf": "curl: (22) The requested URL returned error: 403",
+    "https://www.jra.go.jp/datafile/tokubetsu/2024/0208.pdf": "curl: (22) The requested URL returned error: 403"
+  },
   "nar_people": {
     "https://www.keiba.go.jp/KeibaWeb/DataRoom/TrainerMark?k_trainerLicenseNo=10059": {
       "name": "川島正行",
@@ -32676,6 +32857,54 @@
         "source": "https://shimokobe.info/contents/bokujo_annai/index.html",
         "reported_caption": "",
         "context_year": ""
+      }
+    ],
+    "farm-0000001073": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-0216f27fbf1ce1a04306e4c8c9017b19113b4feb50150e3f74c70fa50c2ee0eb.jpg",
+        "type": "放牧地",
+        "reported_caption": "自由に出入りできる馬房と放牧地",
+        "source": "https://uma-furusato.com/column/90797.html",
+        "context_year": ""
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-c80e73a9c461ce1881482775d73b931aaf7b4bde1d4b93f6d301b6d506a77144.jpg",
+        "type": "牧场标志",
+        "reported_caption": "村田牧場の看板",
+        "source": "https://uma-furusato.com/column/90797.html",
+        "context_year": ""
+      }
+    ],
+    "farm-0000000135": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202603/copy_5l-fbe6e1e84a242c16817173b0be07468fd9e1ded2f0d17ae43e48bb7d6814621f.jpg",
+        "type": "放牧地",
+        "reported_caption": "杵臼牧場の放牧地",
+        "source": "https://uma-furusato.com/winner_info/entry-67661.html",
+        "context_year": "2026"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202603/copy_5l-a02773a2aef49ba7bf3e7c761eeed273e7ad0cbdee8f1eecb57d6b7d3e666b99.jpg",
+        "type": "厩舍",
+        "reported_caption": "杵臼牧場の厩舎",
+        "source": "https://uma-furusato.com/winner_info/entry-67661.html",
+        "context_year": "2026"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202603/copy_3l-86b2b41787d6a15730e3fb78b9cce2d3eacc39814136b52deb96b38b3abc346f.jpg",
+        "type": "牧场标志",
+        "reported_caption": "杵臼牧場の看板",
+        "source": "https://uma-furusato.com/winner_info/entry-67661.html",
+        "context_year": "2026"
+      }
+    ],
+    "farm-0000001432": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-d216928aaa1c1bc836923091875ec637f6024bbb15b657a34ec154e867a80514.jpg",
+        "type": "放牧地",
+        "reported_caption": "牧場の放牧地、日高町内に本場と分場を構える",
+        "source": "https://uma-furusato.com/winner_info/85198.html",
+        "context_year": "2016"
       }
     ]
   },
@@ -65685,5 +65914,36 @@
       "source": "https://www.jbis.jp/horse/0000161737/sire/generation/"
     }
   },
-  "breeding_summary_failures": {}
+  "breeding_summary_failures": {},
+  "hkjc_race_terms": {
+    "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=20": {
+      "name": "Hong Kong Mile",
+      "title": "LONGINES Hong Kong Mile",
+      "year": 2025,
+      "description": "The LONGINES Hong Kong Mile was inaugurated in 1991 to mark Hong Kong’s staging of that year’s Asian Racing Conference and so has the distinction of being the second of Hong Kong’s international races. However, it was not known as the LONGINES Hong Kong Mile at that time; today’s LONGINES Hong Kong Mile in fact started out as the Hong Kong Invitation Bowl, staged over 1400m. Ireland’s Additional Risk won that first edition for trainer Dermot Weld and jockey Mick Kinane. In 1994, the year Soviet Line prevailed for UK trainer Sir Michael Stoute, the race attained international Group 3 status. The race was then upgraded to a Group 2 in 1995 when Monopolize claimed the first of his two victories for Australian handler Grahame Begg. The John Hills- trained Docksider won the race the first time it was held in its now familiar guise, the Hong Kong Mile, in 1999. It was upgraded to International Group 1 status when New Zealand super mare Sunline took the race in 2000.\nMany mile luminaries such as legendary horse Golden Sixty, Beauty Generation, Maurice, Able Friend, Good Ba Ba, Ambitious Dragon, Eishin Preston and Sunline have established the LONGINES Hong Kong Mile as one of the world’s elite mile contests over the past three decades. Golden Sixty won the LONGINES Hong Kong Mile three times – in 2020, 2021 and 2023 – joining Good Ba Ba who prevailed in 2007, 2008 and 2009, as the race’s only triple winners. Golden Sixty also made history as for the first time a homegrown jockey (Vincent Ho) and trainer (Francis Lui) combined at HKIR in what is now a lucrative HK$36 million race. The race was ranked equal 42nd in the World’s Top 100 G1 Races in 2024.",
+      "source": "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=20"
+    },
+    "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=31": {
+      "name": "Hong Kong Sprint",
+      "title": "LONGINES Hong Kong Sprint",
+      "year": 2025,
+      "description": "The Hong Kong Jockey Club’s strategy for an elite international end-of-year race day at Sha Tin Racecourse had almost reached its aim by 1999. That year saw the fourth and final international race, the Hong Kong Sprint, added to the event, and Fairy King Prawn proved a fittingly top-class first winner. Initially staged as a Listed race, the Hong Kong Sprint attained Group 3 status in 2000 and became a Group 2 one year later. In 2002, the Sprint became the last of the HKIR features to attain Group 1 status, so establishing the four-race Group 1 format we know today.\nThe race has a most illustrious roll of honour, featuring superstars Silent Witness and Sacred Kingdom from Hong Kong and Japan’s greatest sprinter, the exceptional Lord Kanaloa. Each of that trio won the race twice, as did the Australian speedster Falvelon, Hong Kong’s Aerovelocity and Mr Stunning. Beat The Clock extended the home team’s winning sequence in this race to six in 2019 before Danon Smash halted the streak in 2020. However, in the last four renewals, the title has been reclaimed by Hong Kong representatives Sky Field (2021), Wellington (2022), Lucky Sweynesse (2023) and Ka Ying Rising (2024).\nInaugurated as a straight 1000m contest, the race distance was upped to 1200m in 2006. LONGINES first sponsored the race in 2012, and the race’s prize money has further increased to a record HK$28 million this year.",
+      "source": "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=31"
+    },
+    "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=42": {
+      "name": "Hong Kong Vase",
+      "title": "LONGINES Hong Kong Vase",
+      "year": 2025,
+      "description": "The Hong Kong Jockey Club introduced a third international race to its December programme in 1994, the 2400m Hong Kong International Vase. Red Bishop, the top-class French-trained galloper, took the inaugural prize – the first of 11 winners so far from that nation.\nThe Vase was upped to international Group 2 level for the 1996 renewal won by Luso, who became the first two-time winner when he returned successfully 12 months later. In 1999, in line with the renamed Hong Kong Cup and Hong Kong Mile, and the newly- initiated Hong Kong Sprint, the International Vase was renamed the Hong Kong Vase. A year later it was upgraded to Group 1 status and the Coronation Cup winner Daliapour arrived to take the spoils.\nAmong the winners of this prestigious contest are the outstanding English race mare Ouija Board, English St Leger hero Mastery, popular globetrotter Red Cadeaux, Dunaden, who in 2011 became the first Melbourne Cup winner to lift the Vase, local heroes Indigenous and Exultant, and Ireland’s Highland Reel, the horse that gave his trainer Aidan O’Brien a first Hong Kong success in 2015 before the bay finished his career with a second victory in this race in 2017.\nLONGINES entered into a partnership with The Hong Kong Jockey Club ahead of the 2012 LONGINES Hong Kong International Races. The race is worth a record HK$26 million in 2025.",
+      "source": "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=42"
+    },
+    "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=9": {
+      "name": "Hong Kong Cup",
+      "title": "LONGINES Hong Kong Cup",
+      "year": 2025,
+      "description": "The LONGINES Hong Kong Cup, the jurisdiction’s richest race, is the cornerstone of the LONGINES Hong Kong International Races. The 2000-metre event is the original – the race that launched what is nowadays Hong Kong’s biggest international sporting event and one of the world’s most prestigious horse racing occasions.\nThe race has a storied history. Champions from across the globe have their names etched on the honour roll: Fantastic Light, Falbrav, Alexander Goldrun, Vengeance Of Rain, Pride, Ramonti, Vision D’Etat and Snow Fairy stand out. The race has become a starting point for many emerging horses, with several winning horses subsequently gaining greater recognition and success on the international stage.\nIn 2024, Romantic Warrior became the first triple winner after victories in 2022 and 2023, ending his deadlock with California Memory (2011 & 2012). Meanwhile, Japan has won eight editions of the LONGINES Hong Kong Cup, including the imperious win of Maurice in 2016 who secured his third Group 1 victory at Sha Tin in the space of 12 months, as well as the stunning front-running victory of A Shin Hikari under Yutaka Take in 2015.\nBack in January, 1988, the race’s initial incarnation took place at Sha Tin Racecourse: an 1800m race open to raiders from Singapore and Malaysia and billed as the Hong Kong Invitation Cup. Flying Dancer prevailed for leading local trainer Brian Kan and jockey Bartie Leisher. A year later, Australian and New Zealand horses were added to the list of invitees, and 1989 saw two editions as the event shifted from a January date to its now firmly-established December slot in the international calendar. The only exception since then came when the 1992 races were postponed until April 1993 because of an equine virus, which forced the temporary suspension of racing in Hong Kong.\nIn December 1993, the race attained international Group 3 status, was opened to all-comers and was renamed the Hong Kong International Cup. The following year, the race was upgraded to international Group 2 status. The big breakthrough came in 1999 when the Hong Kong International Cup was renamed the Hong Kong Cup and became the first Hong Kong race to be designated an international Group 1. The race distance was extended to 2000 metres and France’s Jim And Tonic triumphed.\nLONGINES entered a partnership with The Hong Kong Jockey Club ahead of the 2012 LONGINES Hong Kong International Races. The total prize money of the LONGINES Hong Kong Cup increased to HK$40 million in 2024. It ranked equal 26th in the World’s Top 100 G1 Races in 2024.",
+      "source": "https://res.hkjc.com/campaigns/wp-content/uploads/sites/895/2025-hkir-media-guide-en.pdf#page=9"
+    }
+  },
+  "hkjc_race_term_failures": {}
 }
