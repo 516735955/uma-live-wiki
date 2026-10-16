@@ -478,6 +478,9 @@ def build():
     person_refs={};person_alias_ids={}
     from racing_pipeline.hkjc import person_key as english_person_key
     bilingual_people = defaultdict(list)
+    for page in historical.get('jbis_person_name_pages', {}).values():
+        for row in page.get('people', []):
+            bilingual_people[english_person_key(row['en'])].append({'zh': simplified(row['ja']), 'source': page['source']})
     for page in historical.get('hkjc_name_pages', {}).values():
         for row in page.get('people', []):
             bilingual_people[english_person_key(row['en'])].append({'zh': simplified(row['zh']), 'source': page['source']})
@@ -528,6 +531,9 @@ def build():
                 base,cname=url.split('?CNAME=',1)
                 source={'label':'JRA '+('骑手' if role=='jockey' else '调教师')+'档案','url':base,'method':'POST','fields':[['cname',unquote(cname)]]}
             if source not in item['sources']:item['sources'].append(source)
+        for verified in bilingual_people.get(english_person_key(name), [])[:1]:
+            if verified['zh'] == item['zh'] and not any(source.get('url') == verified['source'] for source in item['sources']):
+                item['sources'].append({'label':source_publisher(verified['source'])+' 人物姓名对照','url':verified['source']})
         if affiliation and ['所属',zh(affiliation)] not in item['facts']:
             item['facts'].append(['所属',zh(affiliation)])
         return key, item

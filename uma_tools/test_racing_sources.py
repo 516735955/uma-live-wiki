@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
 from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
@@ -30,6 +30,48 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_bilingual_people_use_registered_entrants_and_preserve_identity_boundaries(self):
+        from copy import deepcopy
+        english = {'id': 'jbis-19901120-231-03', 'date': '1990-11-20', 'distance': 1300,
+                   'source_language': 'en', 'entrants': [
+                       {'horse': {'url': 'https://www.jbis.jp/horse/0000000001/'}, 'number': 4,
+                        'place': '1', 'weight': 55, 'time': '1:26.3',
+                        'jockey': {'name': 'YOSHIHITO YASUI'}, 'trainer': 'HIDETSUGU KUDO'},
+                       {'horse': {'url': 'https://www.jbis.jp/horse/0000000002/'}, 'number': 1,
+                        'place': '2', 'weight': 57, 'time': '1:26.3',
+                        'jockey': {'name': 'HIROFUMI TAKANO'}, 'trainer': 'KOICHI YAMAOKA'}]}
+        japanese = deepcopy(english)
+        japanese['source_language'] = 'ja'
+        for row, jockey, trainer in zip(japanese['entrants'], ['安井 良人', '鷹野 宏史'], ['工藤 英嗣', '山岡 恒一']):
+            row['horse']['url'] = row['horse']['url'].replace('www.jbis.jp', 'www.jbis.or.jp')
+            row['jockey']['name'], row['trainer'] = jockey, trainer
+        japanese['entrants'].reverse()
+        found = bilingual_result_people(english, japanese)
+        self.assertIn({'en': 'YOSHIHITO YASUI', 'ja': '安井良人', 'role': 'jockey'}, found)
+        self.assertIn({'en': 'KOICHI YAMAOKA', 'ja': '山岡恒一', 'role': 'trainer'}, found)
+        for field, value in [('date', '1990-11-21'), ('distance', 1400), ('source_language', 'en')]:
+            with self.assertRaises(ValueError): bilingual_result_people(english, {**japanese, field: value})
+        for field, value in [('number', 5), ('time', '1:26.4'), ('weight', 56), ('place', '3'),
+                             ('horse', {'url': 'https://www.jbis.or.jp/horse/0000000003/'})]:
+            changed = deepcopy(japanese)
+            changed['entrants'][0][field] = value
+            with self.assertRaises(ValueError): bilingual_result_people(english, changed)
+        incomplete = {**japanese, 'entrants': japanese['entrants'][:1]}
+        with self.assertRaises(ValueError): bilingual_result_people(english, incomplete)
+
+    def test_bilingual_person_collection_reuses_pages_and_preserves_accepted_data_on_failure(self):
+        import sync_racing_names as collector
+        old = {'source': 'https://www.jbis.or.jp/race/result/19901120/231/03/', 'people': []}
+        race = {'id': 'jbis-19901120-231-03', 'source_language': 'en',
+                'source_url': 'https://www.jbis.jp/race/result/19901120/231/03/'}
+        data = {'jbis_person_name_pages': {race['id']: old}}
+        with patch.object(collector, 'fetch', side_effect=ValueError('unavailable')) as fetch:
+            collector.collect_jbis_people(data, {'race': race})
+            fetch.assert_not_called()
+            collector.collect_jbis_people(data, {'race': race}, refresh=True)
+        self.assertEqual(data['jbis_person_name_pages'][race['id']], old)
+        self.assertIn('unavailable', data['jbis_person_name_failures'][race['id']])
+
     def test_jra_booklets_accept_large_circle_bullets_and_a_graded_race_subtitle(self):
         source = 'https://www.jra.go.jp/datafile/tokubetsu/2026/0105.pdf'
         content = '◯ 白嶺ステークス\n 白くなった山頂。\n〇優勝記念\n 根岸ステークス（ＧⅢ）\n 1987年創設。\n○春菜賞\n 春の野草。'

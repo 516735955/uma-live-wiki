@@ -273,6 +273,42 @@ def parse_result(html, url):
             'source_language': 'en' if english else 'ja', 'published_prizes':published_prizes(soup,url.replace('www.jbis.or.jp','www.jbis.jp') if english else url), 'entrants': rows}
 
 
+def bilingual_result_people(english, japanese):
+    """Match person spellings through the same registered horse and result row."""
+    if english.get('source_language') != 'en' or japanese.get('source_language') != 'ja':
+        raise ValueError('JBIS person names require English and Japanese result editions')
+    if any(not english.get(field) or english[field] != japanese.get(field)
+           for field in ['id', 'date', 'distance']):
+        raise ValueError('JBIS result editions refer to different races')
+    def indexed(result):
+        rows = {}
+        for row in result['entrants']:
+            identity = horse_identity(row.get('horse', {}).get('url', ''))
+            key = (identity, row.get('number'))
+            if not identity or key[1] is None or key in rows:
+                raise ValueError('JBIS result edition has an ambiguous entrant identity')
+            rows[key] = row
+        return rows
+    left, right = indexed(english), indexed(japanese)
+    if not left or left.keys() != right.keys():
+        raise ValueError('JBIS result editions have different fields')
+    people = []
+    for key, original in left.items():
+        translated = right[key]
+        if any(original.get(field) != translated.get(field) for field in ['place', 'weight', 'time']):
+            raise ValueError('JBIS result editions disagree on an entrant result')
+        for role in ['jockey', 'trainer']:
+            raw = original.get(role, {}) if role == 'jockey' else original.get(role, '')
+            local = translated.get(role, {}) if role == 'jockey' else translated.get(role, '')
+            en = person_name(raw.get('name', '') if isinstance(raw, dict) else raw)
+            ja = person_name(local.get('name', '') if isinstance(local, dict) else local)
+            if re.fullmatch(r'[A-Za-z .\u2019\'-]+', en) and re.fullmatch(r'[\u3400-\u9fff々〆\s]+', ja):
+                entry = {'en': en, 'ja': re.sub(r'\s+', '', ja), 'role': role}
+                if entry not in people:
+                    people.append(entry)
+    return people
+
+
 def parse_horse(html, url):
     soup = BeautifulSoup(html, 'html.parser')
     title = soup.select_one('main h1')

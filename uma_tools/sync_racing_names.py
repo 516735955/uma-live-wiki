@@ -7,7 +7,7 @@ import json
 import re
 import time
 import unicodedata
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from horses_pipeline.wikipedia import api_get
 from knowledge_io import ROOT,read_json,read_window,write_text
@@ -185,10 +185,46 @@ def chinese_names(titles):
             'identity_source':'https://ja.wikipedia.org/wiki/'+quote(page['title'].replace(' ','_'))})
     return entries
 
-def collect(limit=120, refresh=False, table_only=False):
+
+def collect_jbis_people(data, races, limit=120, refresh=False):
+    from racing_pipeline.sources import parse_result, bilingual_result_people
+    pages = data.setdefault('jbis_person_name_pages', {})
+    failures = data.setdefault('jbis_person_name_failures', {})
+    pending = {}
+    for race in races.values():
+        source = race.get('source_url', '')
+        parsed = urlsplit(source)
+        if race.get('source_language') != 'en' or parsed.hostname != 'www.jbis.jp':
+            continue
+        if not re.fullmatch(r'/race/result/\d{8}/\d+/\d+/', parsed.path):
+            continue
+        if refresh or race['id'] not in pages:
+            pending[race['id']] = race
+    requests = list(pending.values())
+    if limit:
+        requests = requests[:limit]
+    for index, race in enumerate(requests, 1):
+        source = race['source_url'].replace('https://www.jbis.jp/', 'https://www.jbis.or.jp/')
+        try:
+            japanese = parse_result(fetch(source, refresh=refresh), source)
+            people = bilingual_result_people(race, japanese)
+            pages[race['id']] = {'source': source, 'english_source': race['source_url'], 'people': people}
+            failures.pop(race['id'], None)
+        except (OSError, ValueError) as error:
+            failures[race['id']] = str(error)[:150]
+        if index % 20 == 0:
+            print('JBIS bilingual person fields', index, '/', len(requests), flush=True)
+    print('JBIS bilingual person fields accepted', len(pages), 'unresolved', len(failures), flush=True)
+
+
+def collect(limit=120, refresh=False, table_only=False, people_only=False):
     data=read_json(DESTINATION,{})
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
     regional=read_json(ROOT/'data/racing/regional_sources.json',{})
+    collect_jbis_people(data, {**corpus.get('races', {}), **regional.get('races', {})}, limit, refresh)
+    if people_only:
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+        return
     candidates={}
     race_names={row['registered_id']:row['horse']['name'] for race in corpus.get('jra_races',{}).values() for row in race['entrants']}
     for hid,horse in {**corpus.get('netkeiba_entrants',{}), **corpus.get('jra_entrants',{})}.items():
@@ -252,11 +288,12 @@ if __name__=='__main__':
     parser.add_argument('--refresh',action='store_true',help='Recheck names without a matching Chinese article before the 30-day cache expires')
     parser.add_argument('--managed',action='store_true')
     parser.add_argument('--table-only',action='store_true',help='Match public translation tables and declarations without requesting Wikipedia')
+    parser.add_argument('--people-only',action='store_true',help='Match names in English and Japanese editions of the same JBIS result')
     args=parser.parse_args()
     if args.limit<0:parser.error('--limit must not be negative')
     if args.managed:
-        collect(args.limit,args.refresh,args.table_only)
+        collect(args.limit,args.refresh,args.table_only,args.people_only)
     else:
         with update_lock() as owned:
             if not owned:raise RuntimeError('A source updater is already running')
-            collect(args.limit,args.refresh,args.table_only)
+            collect(args.limit,args.refresh,args.table_only,args.people_only)
