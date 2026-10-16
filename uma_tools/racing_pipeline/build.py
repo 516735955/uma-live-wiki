@@ -43,6 +43,15 @@ def registered_display_aliases(profiles, aliases):
     return {english: next(iter(labels.items())) for english, labels in candidates.items() if len(labels) == 1}
 
 
+def source_display_alias(value, source_keys, aliases):
+    """Apply a matched result-card name only while its recorded raw name agrees."""
+    for key in source_keys:
+        entry = aliases.get(key)
+        if entry and (not entry.get('race_id') or norm(value) == norm(entry.get('ja'))):
+            return entry
+    return None
+
+
 def result_timing(margin):
     value = unicodedata.normalize('NFKC', str(margin or '')).strip()
     note = {'レコード': '纪录', '基準タイム': '基准时间', '基准タイム': '基准时间'}.get(value)
@@ -366,7 +375,7 @@ def build():
     def horse_name(value,*source_keys):
         approved=names.get(norm(value)) or overrides.get('terms',{}).get(value)
         if approved and re.search(r'[\u3400-\u9fff]',approved) and not re.search(r'[\u3040-\u30ff]',approved):return approved,name_sources.get(norm(value),'')
-        entry=next((historical.get('name_aliases',{}).get(key) for key in source_keys if historical.get('name_aliases',{}).get(key)),None)
+        entry=source_display_alias(value, source_keys, historical.get('name_aliases', {}))
         if entry:return simplified(entry['zh']),entry['source']
         return str(value or '').strip() if re.search(r'[\u3040-\u30ff]', str(value or '')) else simplified(str(value or '').strip()),''
 
@@ -725,7 +734,7 @@ def build():
                 registered=nar_registered.get(row['nar_id'])
                 hid=horse_identity(originals[nar_proto].get('jbis','')) if nar_proto else registered_to_node.get(registered,'registered-'+registered) if registered else 'nar-'+row['nar_id']
             row['horse_id'] = hid; row['zh'] = zh(row['horse']['name']); row['prototype_id'] = nar_proto or row.get('prototype_id','') or prototype_by_jbis.get(hid,'') or prototype_by_registered.get(row.get('registered_id'),'')
-            row['zh'],name_source=horse_name(row['horse']['name'],'registered-'+str(registered or ''),'nar-'+str(row.get('nar_id') or ''))
+            row['zh'],name_source=horse_name(row['horse']['name'],'registered-'+str(registered or ''),'nar-'+str(row.get('nar_id') or ''),hid)
             if row['prototype_id'] and row['place'] in ['**','--','-','']:
                 statuses=[entry for entry in historical.get('careers',{}).get(row['prototype_id'],{}).get('records',[])
                     if entry['date']==raw['date'] and entry.get('distance')==raw.get('distance')

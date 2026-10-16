@@ -19,7 +19,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
@@ -30,6 +30,14 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_foreign_card_display_alias_keeps_the_matched_raw_name(self):
+        entry = {'ja': 'Ectot', 'zh': '愛徒', 'race_id': 'archive-arc_2014', 'source': 'https://racing.hkjc.com/'}
+        aliases = {'ahonoora-ectot': entry}
+        self.assertIs(source_display_alias('Ectot', ['registered-', 'ahonoora-ectot'], aliases), entry)
+        self.assertIs(source_display_alias('ECTOT (GB)', ['ahonoora-ectot'], aliases), entry)
+        self.assertIsNone(source_display_alias('Different Horse', ['ahonoora-ectot'], aliases))
+        self.assertIsNone(source_display_alias('Ectot', ['another-card'], aliases))
+
     def test_historical_race_explanations_keep_their_own_heading_and_year(self):
         html = '<title>JRAホームページ | 特別競走名解説</title><table><tr><td class="gray12"><b>●水路閣（すいろかく）特別</b><br>水路橋の名前。<br><b>●京都牝馬ステークス（GIII）</b><br>平成13年に改称。</td></tr></table>'
         entries = read_terms(html, 'https://jra.jp/datafile/tokubetsu/200982.html')
@@ -783,12 +791,13 @@ class ResultEditionTests(unittest.TestCase):
         second='https://uma-furusato.com/news/2.html'
         old={'url':'https://uma-furusato.com/archives/old.jpg','source':first,'type':'入口'}
         data={'farm_images':{'farm-one':[old]}}
-        catalog={'farms':{'farm-one':{'ja':'上水牧場','images':[old],'sources':[{'url':first},{'url':second}]}}}
+        catalog={'farms':{'farm-one':{'ja':'上水牧場','images':[old],'sources':[{'url':first}]}}}
+        curated={'farms':{'farm-one':{'sources':[{'url':second}]}}}
         html='<p>上水牧場</p><ul class="imageList"><li><a href="/archives/new.jpg"><img src="/thumb.jpg"></a><span class="caption">上水牧場の放牧地</span></li></ul>'
         def fetch(url):
             if url==first:raise OSError('source unavailable')
             return html
-        with patch('sync_racing_profiles.read_json',return_value=catalog),patch('sync_racing_profiles.fetch',side_effect=fetch):
+        with patch('sync_racing_profiles.read_json',side_effect=lambda path, default: curated if path.name=='overrides.json' else catalog),patch('sync_racing_profiles.fetch',side_effect=fetch):
             collect_farm_images(data)
         self.assertIn(old,data['farm_images']['farm-one'])
         self.assertTrue(any(photo['url'].endswith('/new.jpg') for photo in data['farm_images']['farm-one']))

@@ -464,12 +464,14 @@ def collect_overseas_people(data):
 def collect_farm_images(data):
     from racing_pipeline.facilities import farm_photos
     catalog=read_json(ROOT/'data/racing/catalog.json',{})
+    curated=read_json(ROOT/'data/racing/overrides.json',{}).get('farms',{})
     images=data.setdefault('farm_images',{})
     failures=data.setdefault('farm_image_failures',{})
     requests=[]
     for key,farm in catalog.get('farms',{}).items():
         if farm.get('images') and key not in images:continue
-        for source in farm.get('sources',[]):
+        sources={source['url']:source for source in [*farm.get('sources',[]),*curated.get(key,{}).get('sources',[])]}
+        for source in sources.values():
             url=source['url']
             if (re.fullmatch(r'https://uma-furusato.com/(?:column|winner_info|news|topics)/[^?#]+\.html',url)
                     or url == 'https://shimokobe.info/contents/bokujo_annai/index.html'):
