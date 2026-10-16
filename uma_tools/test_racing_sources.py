@@ -57,6 +57,9 @@ class ResultEditionTests(unittest.TestCase):
         new = {'id': 'corrected', 'date': '1969-03-30', 'field': 1, 'source_url': result_url,
                'entrants': [{'place': '1', 'horse': {'name': 'テスト', 'url': horse_url}}]}
         data = {'careers': {}, 'failures': {}, 'supplemental_races': {'old-alias': deepcopy(old)}}
+        foreign = {**deepcopy(old), 'id': 'native-foreign', 'date': '1968-02-01',
+                   'source_url': 'https://www.france-galop.com/en/racing/detail/native'}
+        data['supplemental_races']['native-foreign'] = foreign
         overrides = {'horses': {'test': {'career_updates': {'1969-03-20': {
             'date': '1969-03-30', 'record_source': result_url, 'source': 'verified-result'}}}}}
         def read(path, default):
@@ -66,11 +69,13 @@ class ResultEditionTests(unittest.TestCase):
              patch('sync_racing_public_archive.read_window', return_value={'test': horse}), \
              patch('sync_racing_public_archive.fetch', return_value='["test.html","テスト","1960"]'), \
              patch('sync_racing_public_archive.profile', return_value=profile), \
-             patch('sync_racing_public_archive.result', side_effect=lambda html, url, expected: deepcopy(new if url == result_url else old)), \
+             patch('sync_racing_public_archive.result', side_effect=lambda html, url, expected: deepcopy(new if url == result_url else old)) as parse_result, \
              patch('sync_racing_public_archive.collect_tables'), \
              patch('sync_racing_public_archive.write_text'):
             collect()
         self.assertIn('old-alias', data['supplemental_races'])
+        self.assertIs(data['supplemental_races']['native-foreign'], foreign)
+        self.assertEqual({call.args[1] for call in parse_result.call_args_list}, {old_url, result_url})
         accepted = data['supplemental_races']['corrected']
         self.assertEqual(accepted['entrants'][0]['prototype_id'], 'test')
         self.assertEqual(accepted['additional_sources'][0]['url'], 'verified-result')

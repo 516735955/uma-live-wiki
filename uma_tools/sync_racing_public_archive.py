@@ -386,8 +386,10 @@ def collect(tables_only=False):
                 data['careers'][key]=item;data['failures'].pop(url,None)
             except Exception as error:data['failures'][url]=str(error)[:160]
     verified={item['source_url']:key for key,item in data['careers'].items()}
-    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') not in ['维基百科 · 历史全场名单','Phalaris Project · 历史全场名单','Breednet · 历史全场名单','irishracing · 历史全场名单']}
+    existing={race['source_url']:race for race in data['supplemental_races'].values()
+              if urlsplit(race['source_url']).hostname == urlsplit(BASE).hostname}
     requests=set(existing) | {row['source_url'] for key,item in data['careers'].items() for row in item['records'] if (key,row['date']) not in covered and (key,row['date'],str(row['place'])) not in performances and row['source_url']!=item['source_url'] and row['source_url'] not in existing}
+    requests={url for url in requests if urlsplit(url).hostname == urlsplit(BASE).hostname}
     fields={}
     for item in data['careers'].values():
         for row in item['records']:
