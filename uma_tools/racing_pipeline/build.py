@@ -950,7 +950,7 @@ def build():
     # This adds a parent edge without merging horse identities.
     named_nodes=defaultdict(set)
     for hid,node in nodes.items():
-        if re.search(r'[\u3040-\u30ff]', node.get('zh', '')):
+        if re.search(r'[\u3040-\u30ff]', node.get('zh', '')) or not re.search(r'[\u3400-\u9fff]',node.get('zh','')):
             node['zh'] = horse_name(node.get('ja') or node['zh'])[0]
         if node.get('parent_references'):
             node['parent_names'] = [horse_name(parent)[0] for parent in node['parent_references']]
