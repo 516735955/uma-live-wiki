@@ -19,7 +19,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
@@ -1106,6 +1106,15 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(record['earnings_unit'], 10000)
         self.assertEqual(record['time_difference'], '(0.1)')
         self.assertEqual(record['winner'], {'name': 'テイエムオペラオー', 'url': ''})
+
+    def test_result_time_annotations_are_not_finishing_margins(self):
+        self.assertEqual(result_timing('レコード'), {'margin': '', 'time_note': '纪录', 'reported_margin': 'レコード'})
+        self.assertEqual(result_timing('基準タイム')['time_note'], '基准时间')
+        self.assertEqual(result_timing('基准タイム')['margin'], '')
+        self.assertEqual(result_timing('２ １/２身+アタマ'), {'margin': '2 1/2身+头差'})
+        self.assertEqual(result_timing('ハナ +クビ'), {'margin': '鼻差 +颈差'})
+        self.assertEqual(result_timing('タイサ'), {'margin': '大差'})
+        self.assertEqual(result_timing('1/2'), {'margin': '1/2'})
 
     def test_full_result_keeps_parent_and_jockey_identities(self):
         cells = ['3', '3', '5番', '<a href="/horse/0000305175/">ラスカルスズカ</a><div class="data-6__small"><p>父：<a href="/horse/0000333894/">コマンダーインチーフ</a></p><p>母：<a href="/horse/0000383468/">ワキア</a></p></div>',

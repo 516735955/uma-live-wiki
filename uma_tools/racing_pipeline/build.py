@@ -27,6 +27,18 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def result_timing(margin):
+    value = unicodedata.normalize('NFKC', str(margin or '')).strip()
+    note = {'レコード': '纪录', '基準タイム': '基准时间', '基准タイム': '基准时间'}.get(value)
+    if note:
+        return {'margin': '', 'time_note': note, 'reported_margin': margin}
+    for original, chinese in [('クビ', '颈差'), ('アタマ', '头差'), ('ハナ', '鼻差'), ('タイサ', '大差')]:
+        value = value.replace(original, chinese)
+    value = re.sub(r'(\d+)位降位', r'第\1名降位', value)
+    value = re.sub(r'^(\d+)[・.](\d+/\d+)$', r'\1 \2', value)
+    return {'margin': '' if value in ['---', '--'] else value}
+
+
 def source_publisher(url):
     host = (urlsplit(url).hostname or '').lower()
     if host=='web.archive.org' and re.search(r'/https?://www\.france-galop\.com/',urlsplit(url).path):return 'France Galop'
@@ -715,10 +727,8 @@ def build():
             if license and int(license[1]) in local_jockeys:
                 row['jockey']['name']=local_jockeys[int(license[1])];row['jockey_name']=person_label(row['jockey']['name'])
             row['trainer_name'] = person_label(row.get('trainer',''))
-            row['margin'] = zh(unicodedata.normalize('NFKC',row['margin']))
-            row['margin'] = re.sub(r'(\d+)位降位',r'第\1名降位',row['margin'])
-            row['margin'] = re.sub(r'^(\d+)[・.](\d+/\d+)$',r'\1 \2',row['margin'])
-            if row['margin'] in ['---','--']: row['margin']=''
+            row.update(result_timing(row['margin']))
+            row['margin'] = zh(row['margin'])
             original_age=unicodedata.normalize('NFKC',row.get('sex_age',''))
             english_age=re.match(r'(Horse|Mare|Gelding)\.(\d+)',original_age)
             if english_age:original_age={'Horse':'牡','Mare':'牝','Gelding':'セ'}[english_age[1]]+english_age[2]
