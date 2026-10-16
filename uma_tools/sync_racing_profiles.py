@@ -601,6 +601,35 @@ def collect_jra_retired_people(data):
             except (OSError, ValueError) as error: failures[url] = str(error)[:150]
     print('JRA retired person profiles checked', len(requests), 'unresolved sources', len(failures), flush=True)
 
+def collect_jra_course_photos(data):
+    from racing_pipeline.courses import jra_course_photos
+    source = 'https://japanracing.jp/en/racing/go_racing/jra_racecourses/index.html'
+    codes = {'sapporo':'101','hakodate':'102','fukushima':'103','niigata':'104','tokyo':'105',
+             'nakayama':'106','chukyo':'107','kyoto':'108','hanshin':'109','kokura':'110'}
+    accepted = data.setdefault('course_photos', {})
+    failures = data.setdefault('course_photo_failures', {})
+    try:
+        soup = BeautifulSoup(fetch(source), 'lxml')
+        requests = {}
+        for anchor in soup.select('a[href]'):
+            name = text(anchor).casefold()
+            url = urljoin(source, anchor['href'])
+            if name in codes and re.fullmatch(r'https://japanracing\.jp/en/racing/go_racing/jra_racecourses/j\d{2}\.html', url):
+                requests.setdefault(name, set()).add(url)
+        if set(requests) != set(codes) or any(len(urls) != 1 for urls in requests.values()):
+            raise ValueError('Official Japanese racecourse directory is missing or ambiguous')
+        failures.pop(source, None)
+    except (OSError, ValueError) as error:
+        failures[source] = str(error)[:150]; return
+    for name, urls in requests.items():
+        url = next(iter(urls))
+        try:
+            accepted['course-'+codes[name]] = jra_course_photos(fetch(url), url, name.title())
+            failures.pop(url, None)
+        except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('official Japanese racecourse photo profiles', len(accepted), flush=True)
+
+
 def collect_overseas_courses(data):
     from datetime import date
     from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name, loveracing_courses, australian_operator_tracks
@@ -738,6 +767,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         collect_retrospective_careers(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if courses_only:
+        collect_jra_course_photos(data)
         collect_overseas_courses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if hall_people_only:
@@ -926,6 +956,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             if item: data['people'].setdefault(key, {}).update(item)
     collect_jra_retired_people(data)
     collect_retrospective_careers(data)
+    collect_jra_course_photos(data)
     collect_overseas_courses(data)
     collect_replays(data)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')

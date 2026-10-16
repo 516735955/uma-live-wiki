@@ -1325,6 +1325,14 @@ def build():
             if kind == 'courses':
                 if custom.get('official_url'):
                     item['sources'].insert(0, {'label': '官方网站', 'url': custom['official_url']})
+                photographs = official.get('course_photos', {}).get(key, {})
+                if photographs:
+                    item['sources'].append({'label': '日本赛马国际交流协会 · 官方场地介绍', 'url': photographs['source']})
+                    for image in photographs.get('images', []):
+                        if not any(existing['url'] == image['url'] for existing in item.get('images', [])):
+                            item.setdefault('images', []).append({**image, 'label': item['zh']+' · '+image['label']})
+                    if not item.get('photo') and photographs.get('images'):
+                        item['photo'] = photographs['images'][0]['url']
                 directory = official.get('course_directories', {}).get(key, {})
                 if directory and custom.get('directory_source') == directory.get('source'):
                     item['sources'].append({'label': '新西兰赛马管理机构 · 场地目录', 'url': directory['source']})

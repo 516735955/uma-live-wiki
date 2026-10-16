@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
-from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
+from racing_pipeline.courses import jra_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
@@ -31,6 +31,16 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_jra_course_photos_require_the_named_venue_and_exclude_maps(self):
+        url = 'https://japanracing.jp/en/racing/go_racing/jra_racecourses/j02.html'
+        html = '<h1>Racecourses (JRA) Nakayama Racecourse</h1><div class="photo"><img src="img/j02_im01.jpg"><img src="img/j02_im02.jpg"><img src="img/j02_im03.gif"><img src="img/j01_im01.jpg"></div>'
+        images = jra_course_photos(html, url, 'Nakayama')['images']
+        self.assertEqual(len(images), 2)
+        self.assertIn('鸟瞰', images[1]['label'])
+        for document, source, name in [(html, url, 'Tokyo'), (html, url.replace('japanracing.jp', 'other.example'), 'Nakayama'),
+                                       (html.replace('class="photo"', 'class="map"'), url, 'Nakayama')]:
+            with self.assertRaises(ValueError): jra_course_photos(document, source, name)
+
     def test_ordinary_race_titles_keep_class_codes_distinct_from_grades(self):
         self.assertEqual(ordinary_race_title('4岁4'), '4岁马赛（第4组）')
         self.assertEqual(ordinary_race_title('3岁 4'), '3岁马赛（第4组）')

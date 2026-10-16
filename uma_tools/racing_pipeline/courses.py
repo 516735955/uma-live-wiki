@@ -4,6 +4,29 @@ import json
 from io import BytesIO
 
 
+def jra_course_photos(html, url, expected_name):
+    """Read the named venue's scenery and aerial photograph from its official guide."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit
+    soup = BeautifulSoup(html, 'lxml')
+    heading = soup.find('h1')
+    page = re.fullmatch(r'/en/racing/go_racing/jra_racecourses/(j\d{2})\.html', urlsplit(url).path)
+    title = 'Racecourses (JRA) '+expected_name+' Racecourse'
+    if (urlsplit(url).hostname != 'japanracing.jp' or not page or not heading
+            or re.sub(r'\s+', ' ', heading.get_text(' ', strip=True)) != title):
+        raise ValueError('Official Japanese racecourse guide identity changed')
+    images = []
+    for image in soup.select('div.photo img[src]'):
+        source = urljoin(url, image['src'])
+        photo = re.fullmatch(r'/en/racing/go_racing/jra_racecourses/img/'+page[1]+r'_im0([12])\.jpg', urlsplit(source).path)
+        if urlsplit(source).hostname != 'japanracing.jp' or not photo: continue
+        label = '场地景观' if photo[1] == '1' else '场地鸟瞰'
+        images.append({'url': source, 'label': label+'（官方介绍配图）', 'source': url})
+    if not images or len({image['url'] for image in images}) != len(images):
+        raise ValueError('Official Japanese racecourse photographs are missing or duplicated')
+    return {'name': expected_name, 'source': url, 'images': images}
+
+
 def atc_tracks(payload, url, expected_name):
     """Separate racing layouts from the operator's adjoining training tracks."""
     from pypdf import PdfReader

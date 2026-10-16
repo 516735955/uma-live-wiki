@@ -66921,5 +66921,163 @@
       "tone": ""
     }
   },
-  "club_logo_failures": {}
+  "club_logo_failures": {},
+  "course_photos": {
+    "course-105": {
+      "name": "Tokyo",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j01.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j01_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j01.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j01_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j01.html"
+        }
+      ]
+    },
+    "course-106": {
+      "name": "Nakayama",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j02.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j02_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j02.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j02_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j02.html"
+        }
+      ]
+    },
+    "course-108": {
+      "name": "Kyoto",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j03.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j03_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j03.html"
+        }
+      ]
+    },
+    "course-109": {
+      "name": "Hanshin",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j04.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j04_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j04.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j04_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j04.html"
+        }
+      ]
+    },
+    "course-107": {
+      "name": "Chukyo",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j05.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j05_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j05.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j05_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j05.html"
+        }
+      ]
+    },
+    "course-103": {
+      "name": "Fukushima",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j06.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j06_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j06.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j06_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j06.html"
+        }
+      ]
+    },
+    "course-104": {
+      "name": "Niigata",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j07.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j07_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j07.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j07_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j07.html"
+        }
+      ]
+    },
+    "course-110": {
+      "name": "Kokura",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j08.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j08_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j08.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j08_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j08.html"
+        }
+      ]
+    },
+    "course-101": {
+      "name": "Sapporo",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j09.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j09_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j09.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j09_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j09.html"
+        }
+      ]
+    },
+    "course-102": {
+      "name": "Hakodate",
+      "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j10.html",
+      "images": [
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j10_im01.jpg",
+          "label": "场地景观（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j10.html"
+        },
+        {
+          "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j10_im02.jpg",
+          "label": "场地鸟瞰（官方介绍配图）",
+          "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j10.html"
+        }
+      ]
+    }
+  },
+  "course_photo_failures": {}
 }
