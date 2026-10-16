@@ -363,7 +363,8 @@ def build():
                      'アメリカ':'美国','イギリス':'英国','アイルランド':'爱尔兰','フランス':'法国',
                      'ドイツ':'德国','イタリア':'意大利','オーストラリア':'澳大利亚','ニュージーランド':'新西兰',
                      'カナダ':'加拿大','アルゼンチン':'阿根廷','ブラジル':'巴西','チリ':'智利','南アフリカ':'南非'}
-        return countries.get(str(value or '').strip(), zh(value)).replace('様似', '样似')
+        translated = countries.get(str(value or '').strip(), zh(value)).replace('様似', '样似')
+        return re.sub(r'产$', '', translated)
 
     def race_title(value):
         value=unicodedata.normalize('NFKC',str(value or ''))
