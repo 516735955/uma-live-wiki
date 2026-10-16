@@ -11,6 +11,49 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 
+def person_key(value):
+    return re.sub(r'[^a-z]', '', ''.join(c for c in unicodedata.normalize('NFKD', value).casefold() if not unicodedata.combining(c)))
+
+
+def jockey_standings(payload, source):
+    """Read bilingual names and scored rows from the official championship book."""
+    from racing_pipeline.race_terms import pdf_text
+    results = []
+    for page_number, page in enumerate(pdf_text(payload).split('\f'), 1):
+        year = re.search(r"International (?:Jockeys|Riders)[’']?\s+Championship\s*-\s*(\d{4})\s+Results", page)
+        if not year: continue
+        lines = page.splitlines()
+        header = next((i for i, line in enumerate(lines) if 'Card No.' in line), None)
+        if header is None: raise ValueError('HKJC jockey table columns are missing')
+        boundary = lines[header].index('Card No.')
+        legs = lines[header].count('Card No.')
+        if legs not in [3, 4]: raise ValueError('HKJC championship leg count changed')
+        current = {'zh': [], 'english': []}
+        def save():
+            if not all(current.get(field) for field in ['zh','english','place']) or current.get('score') is None: return
+            if len(' '.join(current['english']).split()) < 2: return
+            results.append({'year': int(year[1]), 'name_key': person_key(''.join(current['english'])),
+                'zh': ''.join(current['zh']), 'place': current['place'], 'tied': current.get('tied',False),
+                'score': current['score'], 'source': source.split('#')[0]+'#page='+str(page_number)})
+        for line in lines[header+1:]:
+            label = line[:boundary].strip()
+            chinese = ''.join(re.findall(r'[\u3400-\u9fff]+', label))
+            if chinese and current.get('place'):
+                save(); current = {'zh': [], 'english': []}
+            if chinese: current['zh'].append(chinese)
+            rank = re.match(r'^\s*(\d{1,2})(?:\s+(DH))?\s*(.*)$', label)
+            if rank: current.update(place=int(rank[1]), tied=bool(rank[2])); label=rank[3]
+            english = re.sub(r'[^A-Za-z .\x27-]', '', label).strip()
+            if re.search('[A-Za-z]', english): current['english'].append(english)
+            values = [int(value) for value in re.findall(r'\d+', line[boundary:])]
+            if current.get('place') and len(values) == legs*3+1:
+                if sum(values[2:-1:3]) != values[-1]: raise ValueError('HKJC championship total conflicts with leg scores')
+                current['score'] = values[-1]
+        save()
+    if not results: raise ValueError('HKJC championship standings are missing')
+    return results
+
+
 @lru_cache(maxsize=8)
 def read_word(source):
     """Extract a published DOC without opening Word or retaining conversion files."""

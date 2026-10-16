@@ -63020,5 +63020,1792 @@
   },
   "australian_race_term_failures": {
     "https://www.australianturfclub.com.au/history-of-the-atc-derby/": "Official race history article could not be read"
-  }
+  },
+  "hkjc_jockey_standings": {
+    "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf": [
+      {
+        "year": 2014,
+        "name_key": "yuichifukunaga",
+        "zh": "福永祐一",
+        "place": 1,
+        "tied": false,
+        "score": 24,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "joaomoreira",
+        "zh": "莫雷拉",
+        "place": 2,
+        "tied": false,
+        "score": 20,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "jamesmcdonald",
+        "zh": "麥道朗",
+        "place": 3,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 4,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "vincentho",
+        "zh": "何澤堯",
+        "place": 5,
+        "tied": false,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "zacpurton",
+        "zh": "潘頓",
+        "place": 6,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "richardhughes",
+        "zh": "夏偉卓",
+        "place": 7,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "kerrinmcevoy",
+        "zh": "麥維凱",
+        "place": 7,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "smangakhumalo",
+        "zh": "關銘諾",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "iradortizjr",
+        "zh": "奧天信",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "patricksmullen",
+        "zh": "施慕齡",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2014,
+        "name_key": "christophesoumillon",
+        "zh": "蘇銘倫",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=3"
+      },
+      {
+        "year": 2013,
+        "name_key": "kerrinmcevoy",
+        "zh": "麥維凱",
+        "place": 1,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "zacpurton",
+        "zh": "潘頓",
+        "place": 2,
+        "tied": false,
+        "score": 16,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "christophesoumillon",
+        "zh": "蘇銘倫",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "mircodemuro",
+        "zh": "杜滿萊",
+        "place": 4,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 5,
+        "tied": false,
+        "score": 8,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "richardhughes",
+        "zh": "夏偉卓",
+        "place": 6,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 10,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "garystevens",
+        "zh": "史提芬",
+        "place": 11,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2013,
+        "name_key": "keuthyeung",
+        "zh": "楊明綸",
+        "place": 11,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=4"
+      },
+      {
+        "year": 2012,
+        "name_key": "joaomoreira",
+        "zh": "莫雷拉",
+        "place": 1,
+        "tied": false,
+        "score": 24,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "zacpurton",
+        "zh": "潘頓",
+        "place": 2,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "tomqueally",
+        "zh": "祁義理",
+        "place": 4,
+        "tied": true,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 4,
+        "tied": true,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "yuichifukunaga",
+        "zh": "福永祐一",
+        "place": 6,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "craigwilliams",
+        "zh": "韋紀力",
+        "place": 7,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "matthewchadwick",
+        "zh": "蔡明紹",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2012,
+        "name_key": "williambuick",
+        "zh": "布宜學",
+        "place": 9,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=5"
+      },
+      {
+        "year": 2011,
+        "name_key": "lanfrancodettori",
+        "zh": "戴圖理",
+        "place": 1,
+        "tied": false,
+        "score": 30,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "jamesmcdonald",
+        "zh": "麥道朗",
+        "place": 2,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "christophelemaire",
+        "zh": "李慕華",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "matthewchadwick",
+        "zh": "蔡明紹",
+        "place": 4,
+        "tied": true,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 4,
+        "tied": true,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 6,
+        "tied": true,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 6,
+        "tied": true,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "johnmurtagh",
+        "zh": "莫狄",
+        "place": 8,
+        "tied": true,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "brettprebble",
+        "zh": "柏寶",
+        "place": 8,
+        "tied": true,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "maximeguyon",
+        "zh": "紀仁安",
+        "place": 10,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "lukenolen",
+        "zh": "勞倫",
+        "place": 10,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2011,
+        "name_key": "yuichifukunaga",
+        "zh": "福永祐一",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=7"
+      },
+      {
+        "year": 2010,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 1,
+        "tied": false,
+        "score": 24,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 2,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "nashrawiller",
+        "zh": "羅理雅",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "brettprebble",
+        "zh": "柏寶",
+        "place": 4,
+        "tied": false,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "hiroyukiuchida",
+        "zh": "內田博幸",
+        "place": 5,
+        "tied": false,
+        "score": 8,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "christophelemaire",
+        "zh": "李慕華",
+        "place": 6,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 7,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "johnmurtagh",
+        "zh": "莫狄",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "howardytcheng",
+        "zh": "鄭雨滇",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "julienleparoux",
+        "zh": "李百諾",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "antonmarcus",
+        "zh": "馬安東",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2010,
+        "name_key": "joaomoreira",
+        "zh": "莫雷拉",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=8"
+      },
+      {
+        "year": 2009,
+        "name_key": "christophelemaire",
+        "zh": "李慕華",
+        "place": 1,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 1,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "johnmurtagh",
+        "zh": "莫狄",
+        "place": 1,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "matthewchadwick",
+        "zh": "蔡明紹",
+        "place": 4,
+        "tied": false,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "howardytcheng",
+        "zh": "鄭雨滇",
+        "place": 5,
+        "tied": true,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "andreassuborics",
+        "zh": "薛寶力",
+        "place": 5,
+        "tied": true,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "hughbowman",
+        "zh": "布文",
+        "place": 7,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "williambuick",
+        "zh": "布宜學",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "yasunariiwata",
+        "zh": "岩田康誠",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "josephtalamo",
+        "zh": "陶立武",
+        "place": 9,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "chantalsutherland",
+        "zh": "蘇倩彤",
+        "place": 11,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2009,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 11,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=9"
+      },
+      {
+        "year": 2008,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 1,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "christophelemaire",
+        "zh": "李慕華",
+        "place": 2,
+        "tied": false,
+        "score": 16,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 3,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "corneliovelasquez",
+        "zh": "華拉士拿",
+        "place": 3,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "garrettgomez",
+        "zh": "高美斯",
+        "place": 5,
+        "tied": true,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "jamiespencer",
+        "zh": "史賓沙",
+        "place": 5,
+        "tied": true,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "howardytcheng",
+        "zh": "鄭雨滇",
+        "place": 7,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "yasunariiwata",
+        "zh": "岩田康誠",
+        "place": 7,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "damienoliver",
+        "zh": "岳禮華",
+        "place": 7,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "neilcallan",
+        "zh": "郭能",
+        "place": 10,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2008,
+        "name_key": "patricksmullen",
+        "zh": "施慕齡",
+        "place": 10,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=10"
+      },
+      {
+        "year": 2007,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 1,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "christophesoumillon",
+        "zh": "蘇銘倫",
+        "place": 2,
+        "tied": false,
+        "score": 15,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "patricksmullen",
+        "zh": "施慕齡",
+        "place": 4,
+        "tied": false,
+        "score": 8,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "howardytcheng",
+        "zh": "鄭雨滇",
+        "place": 5,
+        "tied": false,
+        "score": 7,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "emmajaynewilson",
+        "zh": "韋羡妮",
+        "place": 6,
+        "tied": true,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 6,
+        "tied": true,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "yasunariiwata",
+        "zh": "岩田康誠",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "teddurcan",
+        "zh": "戴勤",
+        "place": 9,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 10,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "richardmigliore",
+        "zh": "穆健和",
+        "place": 10,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2007,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 10,
+        "tied": true,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=11"
+      },
+      {
+        "year": 2006,
+        "name_key": "glenboss",
+        "zh": "薄奇能",
+        "place": 2,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "andreassuborics",
+        "zh": "薛寶力",
+        "place": 2,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "yutakatake",
+        "zh": "武豊",
+        "place": 4,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "jamiespencer",
+        "zh": "史賓沙",
+        "place": 5,
+        "tied": false,
+        "score": 9,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "ryanmoore",
+        "zh": "莫雅",
+        "place": 6,
+        "tied": false,
+        "score": 8,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "declanmcdonogh",
+        "zh": "麥當能",
+        "place": 7,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 10,
+        "tied": false,
+        "score": 2,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "damienoliver",
+        "zh": "岳禮華",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2006,
+        "name_key": "javiercastellano",
+        "zh": "卡素蘭奴",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=12"
+      },
+      {
+        "year": 2005,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 1,
+        "tied": false,
+        "score": 22,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 2,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "howardytcheng",
+        "zh": "鄭雨滇",
+        "place": 2,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "shanedye",
+        "zh": "戴勝",
+        "place": 4,
+        "tied": false,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "christophesoumillon",
+        "zh": "蘇銘倫",
+        "place": 5,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "michaelkinane",
+        "zh": "靳能",
+        "place": 6,
+        "tied": false,
+        "score": 5,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "edgarprado",
+        "zh": "白艾嘉",
+        "place": 7,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "glenboss",
+        "zh": "薄奇能",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "kierenfallon",
+        "zh": "范義龍",
+        "place": 9,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 10,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "yutakatake",
+        "zh": "武豊",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2005,
+        "name_key": "weichongmarwing",
+        "zh": "馬偉昌",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=13"
+      },
+      {
+        "year": 2004,
+        "name_key": "christophesoumillon",
+        "zh": "蘇銘倫",
+        "place": 1,
+        "tied": true,
+        "score": 16,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "yutakatake",
+        "zh": "武豊",
+        "place": 1,
+        "tied": true,
+        "score": 16,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "eddywmlai",
+        "zh": "賴維銘",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "kierenfallon",
+        "zh": "范義龍",
+        "place": 4,
+        "tied": false,
+        "score": 8,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 5,
+        "tied": false,
+        "score": 8,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "andreassuborics",
+        "zh": "薛寶力",
+        "place": 6,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "jamiespencer",
+        "zh": "史賓沙",
+        "place": 7,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "mircodemuro",
+        "zh": "杜滿萊",
+        "place": 8,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "shanedye",
+        "zh": "戴勝",
+        "place": 9,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "damienoliver",
+        "zh": "岳禮華",
+        "place": 10,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "michaelkinane",
+        "zh": "靳能",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2004,
+        "name_key": "stewartelliott",
+        "zh": "伊禮樂",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=14"
+      },
+      {
+        "year": 2003,
+        "name_key": "damienoliver",
+        "zh": "岳禮華",
+        "place": 1,
+        "tied": false,
+        "score": 20,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "victorespinoza",
+        "zh": "伊偉舵",
+        "place": 2,
+        "tied": false,
+        "score": 19,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "howardytcheng",
+        "zh": "鄭雨滇",
+        "place": 3,
+        "tied": false,
+        "score": 15,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "yutakatake",
+        "zh": "武豊",
+        "place": 5,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "shanedye",
+        "zh": "戴勝",
+        "place": 6,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 7,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "michaelkinane",
+        "zh": "靳能",
+        "place": 9,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "kierenfallon",
+        "zh": "范義龍",
+        "place": 10,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "christophesoumillon",
+        "zh": "蘇銘倫",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2003,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=15"
+      },
+      {
+        "year": 2002,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 1,
+        "tied": false,
+        "score": 19,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "andreassuborics",
+        "zh": "薛寶力",
+        "place": 2,
+        "tied": false,
+        "score": 14,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "yutakatake",
+        "zh": "武豊",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 4,
+        "tied": false,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "michaelkinane",
+        "zh": "靳能",
+        "place": 6,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "mircodemuro",
+        "zh": "杜滿萊",
+        "place": 7,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "damienoliver",
+        "zh": "岳禮華",
+        "place": 8,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "lanfrancodettori",
+        "zh": "戴圖理",
+        "place": 9,
+        "tied": false,
+        "score": 2,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "edgarprado",
+        "zh": "白艾嘉",
+        "place": 10,
+        "tied": false,
+        "score": 2,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "kierenfallon",
+        "zh": "范義龍",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2002,
+        "name_key": "shanedye",
+        "zh": "戴勝",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=16"
+      },
+      {
+        "year": 2001,
+        "name_key": "lanfrancodettori",
+        "zh": "戴圖理",
+        "place": 1,
+        "tied": false,
+        "score": 16,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "damienoliver",
+        "zh": "岳禮華",
+        "place": 2,
+        "tied": false,
+        "score": 15,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 4,
+        "tied": false,
+        "score": 9,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "eddywmlai",
+        "zh": "賴維銘",
+        "place": 5,
+        "tied": false,
+        "score": 7,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "felixcoetzee",
+        "zh": "高雅志",
+        "place": 6,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "garystevens",
+        "zh": "史提芬",
+        "place": 7,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "michaelkinane",
+        "zh": "靳能",
+        "place": 9,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "yutakatake",
+        "zh": "武豊",
+        "place": 10,
+        "tied": false,
+        "score": 2,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "kevindarley",
+        "zh": "戴禮",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2001,
+        "name_key": "shanedye",
+        "zh": "戴勝",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=17"
+      },
+      {
+        "year": 2000,
+        "name_key": "andraschstarke",
+        "zh": "薛達祺",
+        "place": 1,
+        "tied": false,
+        "score": 24,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "brettprebble",
+        "zh": "柏寶",
+        "place": 2,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "lanfrancodettori",
+        "zh": "戴圖理",
+        "place": 3,
+        "tied": false,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "robertfradd",
+        "zh": "霍達",
+        "place": 4,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "shanedye",
+        "zh": "戴勝",
+        "place": 5,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 6,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "weichongmarwing",
+        "zh": "馬偉昌",
+        "place": 7,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "yutakatake",
+        "zh": "武豊",
+        "place": 8,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "douglaswhyte",
+        "zh": "韋達",
+        "place": 9,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "kevindarley",
+        "zh": "戴禮",
+        "place": 10,
+        "tied": false,
+        "score": 2,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "coreybrown",
+        "zh": "白布朗",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "kentdesormeaux",
+        "zh": "戴崇謀",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "eddywmlai",
+        "zh": "賴維銘",
+        "place": 13,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 2000,
+        "name_key": "jumaatsaimee",
+        "zh": "賽米",
+        "place": 14,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=18"
+      },
+      {
+        "year": 1999,
+        "name_key": "lanfrancodettori",
+        "zh": "戴圖理",
+        "place": 1,
+        "tied": false,
+        "score": 17,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "kierenfallon",
+        "zh": "范義龍",
+        "place": 2,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 2,
+        "tied": true,
+        "score": 12,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "shanesellers",
+        "zh": "薛力斯",
+        "place": 4,
+        "tied": false,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "basilmarcus",
+        "zh": "馬佳善",
+        "place": 5,
+        "tied": false,
+        "score": 7,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "eddywmlai",
+        "zh": "賴維銘",
+        "place": 6,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "jimcassidy",
+        "zh": "賈西迪",
+        "place": 7,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "terencehellier",
+        "zh": "何歷雅",
+        "place": 8,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "johnmarshall",
+        "zh": "馬素爾",
+        "place": 9,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "geraldmosse",
+        "zh": "巫斯義",
+        "place": 10,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "robertfradd",
+        "zh": "霍達",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "glenboss",
+        "zh": "薄奇能",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "takanorikikuzawa",
+        "zh": "菊沢隆德",
+        "place": 13,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1999,
+        "name_key": "michaelkinane",
+        "zh": "靳能",
+        "place": 14,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=19"
+      },
+      {
+        "year": 1998,
+        "name_key": "olivierpeslier",
+        "zh": "柏兆雷",
+        "place": 1,
+        "tied": false,
+        "score": 28,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "geraldmosse",
+        "zh": "巫斯義",
+        "place": 2,
+        "tied": false,
+        "score": 18,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "eddywmlai",
+        "zh": "賴維銘",
+        "place": 3,
+        "tied": false,
+        "score": 10,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "norihiroyokoyama",
+        "zh": "橫山典弘",
+        "place": 4,
+        "tied": false,
+        "score": 6,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "ericlegrix",
+        "zh": "李格力",
+        "place": 5,
+        "tied": false,
+        "score": 5,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "ericsaintmartin",
+        "zh": "冼毅力",
+        "place": 6,
+        "tied": false,
+        "score": 5,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "terencehellier",
+        "zh": "何歷雅",
+        "place": 7,
+        "tied": false,
+        "score": 4,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "kierenfallon",
+        "zh": "范義龍",
+        "place": 8,
+        "tied": false,
+        "score": 3,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "grantcooksley",
+        "zh": "谷士梨",
+        "place": 9,
+        "tied": false,
+        "score": 2,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "cashasmussen",
+        "zh": "艾謀信",
+        "place": 10,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "michaelkinane",
+        "zh": "靳能",
+        "place": 11,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "patrickeddery",
+        "zh": "魏德禮",
+        "place": 12,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "alexksyu",
+        "zh": "余健誠",
+        "place": 13,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      },
+      {
+        "year": 1998,
+        "name_key": "shanedye",
+        "zh": "戴勝",
+        "place": 14,
+        "tied": false,
+        "score": 0,
+        "source": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"
+      }
+    ]
+  },
+  "hkjc_person_failures": {}
 }

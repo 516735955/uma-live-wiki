@@ -1980,9 +1980,9 @@
     "S. BERARD": "S.贝拉尔", "JH. MARX": "J.H.马克思", "J. LESBORDES": "J.莱博尔德", "J. REMY": "J.雷米",
     "E. DANEL": "E.达内尔", "R. GOUDON": "R.古东", "A. BRUNETEAU": "A.布吕讷托", "W. KALLEY": "W.卡利",
     "C. BAUER": "C.鲍尔", "AL. BATES": "A.L.贝茨", "L. AUDON": "L.奥东",
-    "YVES SAINT-MARTIN": "伊夫·圣马丁", "ALFRED GIBERT": "阿尔弗雷德·吉贝尔", "ERIC SAINT-MARTIN": "戴胜",
+    "YVES SAINT-MARTIN": "伊夫·圣马丁", "ALFRED GIBERT": "阿尔弗雷德·吉贝尔", "ERIC SAINT-MARTIN": "冼毅力",
     "ALAIN LEQUEUX": "阿兰·勒克", "FREDERIC HEAD": "弗雷迪·海德", "GUY GUIGNARD": "居伊·吉尼亚尔",
-    "GUY LE GLAND": "居伊·勒格朗", "JORGE VELASQUEZ": "豪尔赫·贝拉斯克斯", "GERALD MOSSE": "苏铭伦",
+    "GUY LE GLAND": "居伊·勒格朗", "JORGE VELASQUEZ": "豪尔赫·贝拉斯克斯", "GERALD MOSSE": "巫斯义",
     "OLIVIER POIRIER": "奥利维耶·普瓦里耶", "JEAN-LUC KESSAS": "让吕克·凯萨斯", "DOMINIQUE REGNARD": "多米尼克·雷尼亚尔",
     "GARY-WILLIAMS MOORE": "高雅志", "GERARD DUBROEUCQ": "热拉尔·迪布勒克", "ERIC LEGRIX": "李格力",
     "DANIEL VIGNALI": "达尼埃尔·维尼亚利", "ALAIN BREDILLET": "阿兰·布雷迪耶", "ALAIN JUNK": "阿兰·容克",
@@ -2109,7 +2109,7 @@
     "A.ジベール": "A.吉贝尔",
     "E.ルグリ": "E.勒格里",
     "A.ルグリ": "A.勒格里",
-    "G.モス": "G.莫斯",
+    "G.モス": "巫斯义",
     "Gモス": "G.莫斯",
     "CHARLES LOPEZ": "查尔斯·洛佩兹",
     "J VELASQUEZ": "J.贝拉斯克斯",
@@ -2658,6 +2658,36 @@
     }
   ],
   "people": {
+    "person-o.ペリエ": {"en": "Olivier Peslier"},
+    "person-m.キネーン": {"en": "Michael Kinane"},
+    "person-c.ウィリアムズ": {"en": "Craig Williams"},
+    "person-r.ムーア": {"en": "Ryan Moore"},
+    "person-w.ビュイック": {"en": "William Buick"},
+    "person-d.オリヴァー": {"en": "Damien Oliver"},
+    "person-j.モレイラ": {"en": "Joao Moreira"},
+    "person-z.パートン": {"en": "Zac Purton"},
+    "person-h.ボウマン": {"en": "Hugh Bowman"},
+    "person-c.ホー": {"en": "Vincent Ho"},
+    "person-a.シュタルケ": {"en": "Andrasch Starke"},
+    "person-g.スティーヴンス": {"en": "Gary Stevens"},
+    "person-v.エスピノーザ": {"en": "Victor Espinoza"},
+    "person-c.アスムッセン": {"en": "Cash Asmussen"},
+    "person-l.デットーリ": {"en": "Lanfranco Dettori"},
+    "person-d.ホワイト": {"en": "Douglas Whyte"},
+    "person-l.フィクシエロ": {
+      "paragraphs": [{"title": "与东来兵的早期搭档", "text": "1985年9月策骑东来兵赢得出道的科西嘉赏，随后再赢勒蒙赏；同年在意大利两岁马大赛获得第三名，翌年在意大利德比获得第四名。"}],
+      "sources": [{"label": "东来兵 · 生涯赛绩资料", "url": "https://www.ahonoora.com/tony_bin.html"}]
+    },
+    "person-geraldmosse": {
+      "zh": "巫斯义", "en": "Gérald Mossé",
+      "paragraphs": [{"title": "骑乘经历", "text": "曾策骑天狼星象征参加1985年皇家橡树赏、1986年埃杜维尔赏和米兰大赏。1998年参加香港国际骑手锦标赛，以18分获得第二名。"}],
+      "sources": [{"label": "香港赛马会 · 国际骑手锦标赛历届赛果（1998年）", "url": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"}]
+    },
+    "person-ericsaint-martin": {
+      "zh": "冼毅力", "en": "Eric Saint-Martin",
+      "paragraphs": [{"title": "骑乘经历", "text": "曾在法国策骑管家侍从，参加1986年埃尔巴热赏和卢浮宫赏。1998年参加香港国际骑手锦标赛，获得第六名。"}],
+      "sources": [{"label": "香港赛马会 · 国际骑手锦标赛历届赛果（1998年）", "url": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"}]
+    },
     "person-野平祐二": {
       "images": [{"url": "/uma_tools/img/racing/people/nohira-yuji-jra.jpg", "label": "野平祐二 · JRA殿堂资料照片", "source": "https://www.jra.go.jp/keiba/rpdf/pdf/20221030-color02.pdf", "pdf_image": {"page": 4, "name": "/Im10"}}]
     },
@@ -16104,6 +16134,7 @@
       "F.FUKUNAGA": "福永二三雄"
     },
     "jockey": {
+      "G.モス": "GERALD MOSSE",
       "G M STEWART": "G.M.スチュワート",
       "Gary Stewart": "G.M.スチュワート",
       "P.J.エデリー": "Pat Eddery", "J.A.Reid": "John Reid", "J.リード": "John Reid",

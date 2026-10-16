@@ -1393,6 +1393,20 @@ def build():
                     current.setdefault('paragraphs', []).append({'title': '殿堂表彰', 'text': str(profile['year'])+'年以'+('骑手' if role == 'jockey' else '调教师')+'身份入选JRA殿堂。'})
                     item['sources'].append({'label': 'JRA · 殿堂人物档案', 'url': profile['source']})
                     item['sources'].append({'label': 'JRA · 殿堂表彰名单', 'url': profile['directory_source']})
+                if 'jockey' in role_data:
+                    from racing_pipeline.hkjc import person_key
+                    spellings = {person_key(value) for value in [item.get('en',''),item.get('ja',''),*item.get('aliases',[])] if re.search(r'[A-Za-z]',value)}
+                    results = [row for rows in official.get('hkjc_jockey_standings',{}).values() for row in rows if row['name_key'] in spellings]
+                    if results:
+                        entry = min(results, key=lambda row:(row['place'],-row['year']))
+                        current = role_data['jockey']
+                        values = current.setdefault('facts',list(item['facts']))
+                        label = str(entry['year'])+'年国际骑手锦标赛'
+                        if not any(fact[0]==label for fact in values):
+                            values.append([label,('并列' if entry.get('tied') else '')+'第'+str(entry['place'])+'名 · '+str(entry['score'])+'分'])
+                        alias = simplified(entry['zh'])
+                        if alias!=item['zh'] and alias not in item['aliases']: item['aliases'].append(alias)
+                        item['sources'].append({'label':'香港赛马会 · 国际骑手锦标赛资料','url':entry['source']})
                 item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
             item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
                                   {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())

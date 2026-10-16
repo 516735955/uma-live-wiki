@@ -325,7 +325,25 @@ def collect_jra_hall_people(data):
     print('JRA published person portraits', images, flush=True)
 
 
+def collect_hkjc_people(data):
+    from urllib.parse import urldefrag, urlsplit
+    from racing_pipeline.hkjc import jockey_standings
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
+    books = {urldefrag(source['url'])[0] for person in curated.values() for source in person.get('sources', [])
+             if urlsplit(source.get('url', '')).hostname == 'racing.hkjc.com'
+             and re.search(r'_IJCresults\.pdf$', urlsplit(source['url']).path, re.I)}
+    accepted = data.setdefault('hkjc_jockey_standings', {})
+    failures = data.setdefault('hkjc_person_failures', {})
+    for source in sorted(books):
+        try:
+            accepted[source] = jockey_standings(fetch(source, binary=True), source)
+            failures.pop(source, None)
+        except Exception as error: failures[source] = str(error)[:150]
+    print('HKJC bilingual jockey records', sum(map(len, accepted.values())), 'unresolved sources', len(failures), flush=True)
+
+
 def collect_overseas_people(data):
+    collect_hkjc_people(data)
     from racing_pipeline.museum import directory,person,name_key
     url='https://www.racingmuseum.org/hall-of-fame'
     failures=data.setdefault('overseas_person_failures',{})

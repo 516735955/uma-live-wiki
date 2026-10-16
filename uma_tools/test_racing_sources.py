@@ -22,7 +22,7 @@ from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
-from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations
+from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
 from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history
@@ -30,6 +30,18 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_hkjc_jockey_book_keeps_bilingual_people_distinct_and_checks_scores(self):
+        source = 'https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf'
+        content = "The International Riders' Championship - 1998 Results\n                    Card No. Placing Score Card No. Placing Score Card No. Placing Score\n      冼毅力\n  6                 11 4 3 1 12 0 8 5 2 5\n Eric Saint-Martin\n      戴勝\n 14                 13 12 0 2 13 0 6 14 0 0\n Shane Dye\n"
+        with patch('racing_pipeline.race_terms.pdf_text',return_value=content):
+            rows = jockey_standings(b'pdf',source)
+        self.assertEqual([(r['name_key'],r['zh'],r['place'],r['score']) for r in rows],
+                         [('ericsaintmartin','冼毅力',6,5),('shanedye','戴勝',14,0)])
+        self.assertEqual(rows[0]['source'],source+'#page=1')
+        self.assertEqual(hkjc_person_key('Gérald Mossé'),'geraldmosse')
+        with patch('racing_pipeline.race_terms.pdf_text',return_value=content.replace('8 5 2 5','8 5 2 6')):
+            with self.assertRaises(ValueError): jockey_standings(b'pdf',source)
+
     def test_official_australian_history_checks_the_selected_booklet_page(self):
         source = 'https://www.australianturfclub.com.au/guide.pdf#page=19'
         passage = 'RANVET\nSTAKES\n'+('Published race history. '*8)
