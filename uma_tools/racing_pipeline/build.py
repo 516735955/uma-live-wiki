@@ -1018,10 +1018,10 @@ def build():
         for race in catalog['races'].values():
             for row in race['entrants']: row['horse_id'] = entrant_aliases.get(row['horse_id'], row['horse_id'])
     # Direct parent edges supply ancestor, descendant and sibling relations.
-    children = defaultdict(set)
+    children = defaultdict(dict)
     for child, parents in edges.items():
         for parent in parents:
-            if parent: children[parent].add(child)
+            if parent: children[parent][child] = None
     role_nodes = set(node_to_prototype)
     def paths(start, graph, depth):
         found = {}; frontier = [[start]]
@@ -1085,8 +1085,9 @@ def build():
                 if record.get('outcome')=='foal':
                     catalog['cards'][hid]['breeding'].append({'partner':reference(node_to_prototype[pid]),
                         'text':'与 '+reference(node_to_prototype[pid])['zh']+' 的繁育记录，产驹年份 '+str(record.get('year',''))+'。','source':partner.get('source_url','')})
-        for child,parents in edges.items():
-            if len(parents)!=2 or hid not in parents: continue
+        for child in children.get(hid, {}):
+            parents = edges[child]
+            if len(parents)!=2: continue
             partner=parents[1] if parents[0]==hid else parents[0]
             if partner in role_nodes:
                 offspring=nodes.get(child,{})
