@@ -13,7 +13,7 @@ from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name, corrected_career_record
-from racing_pipeline.honors import achievements, annual_awards, race_name
+from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals
 from build_pedigree import source_index, make_canonicalizer
@@ -1280,7 +1280,7 @@ def build():
         if key=='mejiroramonu':
             item['honors'].insert(0,{'id':'complete-triple-1986','category':'achievement','title':'完全三冠','years':[1986],
                 'definition':'三场三冠前哨战与三场三冠正赛全部获胜：报知四岁牝马特别赛、樱花赏、产经体育四岁牝马特别赛、优骏牝马、玫瑰锦标和伊丽莎白女王杯。',
-                'races':[{'id':r['id'],'label':r['date']+' '+r['race']} for r in item['records'] if r['date'].startswith('1986') and r['place']=='1' and r['original_name'] in ['報知4歳牝馬特別','報知杯4歳牝馬特別','桜花賞','サンスポ4歳牝馬特別','サンケイスポーツ賞4歳牝馬特別','優駿牝馬','ローズステークス','エリザベス女王杯']],
+                'races':[{'id':r['id'],'label':r['date']+' '+r['race']} for r in ramonu_complete_triple(item['records'])],
                 'sources':[{'label':'官方历史资料','url':'https://www.lakevillafarm.com/about/history/mejirolamone/'}],'featured':True})
             for honor in item['honors']:
                 if honor['title']=='牝马三冠': honor['featured']=False

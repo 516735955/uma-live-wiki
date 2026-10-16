@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
 from bs4 import BeautifulSoup
-from racing_pipeline.honors import achievements, annual_awards, race_name
+from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
 from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
@@ -1040,6 +1040,18 @@ class ResultEditionTests(unittest.TestCase):
         honor = achievements([record])[0]
         self.assertEqual(honor['races'], [])
         self.assertEqual(honor['sources'][0]['url'], record['source_url'])
+
+    def test_complete_triple_links_keep_both_prep_races_after_event_alias_normalization(self):
+        titles = ['報知杯フィリーズレビュー', '桜花賞', 'フローラステークス',
+                  '優駿牝馬', 'ローズステークス', 'エリザベス女王杯']
+        records = [{'id': str(index), 'date': '1986-04-01', 'place': '1', 'original_name': title}
+                   for index, title in enumerate(titles)]
+        records += [{**records[0], 'id': 'other-year', 'date': '1985-04-01'},
+                    {**records[2], 'id': 'second-place', 'place': '2'}]
+        self.assertEqual([row['id'] for row in ramonu_complete_triple(records)], list(map(str, range(6))))
+        records[0]['original_name'] = '報知杯4歳牝馬特別'
+        records[2]['original_name'] = 'サンケイスポーツ賞4歳牝馬特別'
+        self.assertEqual(len(ramonu_complete_triple(records)), 6)
 
     def test_foreign_composite_honors_require_same_year_and_repeat_honors_require_consecutive_years(self):
         def row(day, name):

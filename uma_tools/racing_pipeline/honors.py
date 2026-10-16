@@ -133,6 +133,14 @@ def race_name(value,course='',day=''):
         return 'フェアリーステークス'
     return ALIASES.get(value,ALIASES.get(re.sub(r'\s+','',value),value))
 
+def ramonu_complete_triple(records):
+    """Select Ramonu's six 1986 wins using the shared historical race aliases."""
+    names = {race_name(name) for name in ['報知杯4歳牝馬特別', '桜花賞', 'サンケイスポーツ賞4歳牝馬特別',
+                                         '優駿牝馬', 'ローズステークス', 'エリザベス女王杯']}
+    return [row for row in records if row.get('id') and row['date'].startswith('1986-')
+            and str(row.get('place')) == '1' and race_name(row.get('original_name', row.get('race', ''))) in names]
+
+
 def achievements(records,complete_career=False):
     wins=[r for r in records if str(r.get('place'))=='1']
     by_year={}
