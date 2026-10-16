@@ -326,7 +326,8 @@ def collect(tables_only=False):
         collect_tables(data, originals)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
     corpus=read_json(ROOT/'data/racing/source_records.json',{})
-    established=read_json(ROOT/'data/racing/overrides.json',{}).get('source_identities',{}).get('public_archive',{})
+    overrides=read_json(ROOT/'data/racing/overrides.json',{})
+    established=overrides.get('source_identities',{}).get('public_archive',{})
     regional=read_json(ROOT/'data/racing/regional_sources.json',{})
     primary={**data.get('races',{}),**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
     by_jbis={horse_identity(horse.get('jbis','')):key for key,horse in originals.items() if horse.get('cids') and horse_identity(horse.get('jbis',''))}
@@ -347,8 +348,6 @@ def collect(tables_only=False):
     for race in primary.values():
         covered.update((row['prototype_id'],race['date']) for row in race['entrants'] if row.get('prototype_id'))
     data.setdefault('careers',{});data.setdefault('supplemental_races',{})
-    data['supplemental_races']={key:race for key,race in data['supplemental_races'].items() if key not in primary and not any(
-        (row.get('prototype_id'),race['date'],str(row['place'])) in performances for row in race['entrants'])}
     links={}
     for index in ['jpn_index.txt','intl_index.txt']:
         raw=fetch(urljoin(BASE,index),html_required=False)

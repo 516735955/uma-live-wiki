@@ -30,6 +30,40 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_archive_update_accepts_dated_corrections_and_keeps_existing_source_aliases(self):
+        from copy import deepcopy
+        from sync_racing_public_archive import collect
+        horse_url = 'https://www.ahonoora.com/test.html'
+        result_url = 'https://www.ahonoora.com/test_result.html'
+        old_url = 'https://www.ahonoora.com/old_result.html'
+        horse = {'ja': 'テスト', 'en': 'Test', 'born': 1960, 'birthdate': '1960-01-01', 'cids': ['test']}
+        profile = {'name': 'テスト', 'birthday': '1960-01-01', 'source_url': horse_url, 'records': [
+            {'date': '1969-03-20', 'place': '1', 'source_url': result_url}]}
+        old = {'id': 'old-alias', 'date': '1968-01-01', 'field': 1, 'source_url': old_url,
+               'entrants': [{'place': '1', 'prototype_id': 'test', 'horse': {'name': 'テスト', 'url': horse_url}}]}
+        new = {'id': 'corrected', 'date': '1969-03-30', 'field': 1, 'source_url': result_url,
+               'entrants': [{'place': '1', 'horse': {'name': 'テスト', 'url': horse_url}}]}
+        data = {'careers': {}, 'failures': {}, 'supplemental_races': {'old-alias': deepcopy(old)}}
+        overrides = {'horses': {'test': {'career_updates': {'1969-03-20': {
+            'date': '1969-03-30', 'record_source': result_url, 'source': 'verified-result'}}}}}
+        def read(path, default):
+            return {'historical_sources.json': data, 'source_records.json': {'races': {'primary': deepcopy(old)}},
+                    'overrides.json': overrides}.get(path.name, default)
+        with patch('sync_racing_public_archive.read_json', side_effect=read), \
+             patch('sync_racing_public_archive.read_window', return_value={'test': horse}), \
+             patch('sync_racing_public_archive.fetch', return_value='["test.html","テスト","1960"]'), \
+             patch('sync_racing_public_archive.profile', return_value=profile), \
+             patch('sync_racing_public_archive.result', side_effect=lambda html, url, expected: deepcopy(new if url == result_url else old)), \
+             patch('sync_racing_public_archive.collect_tables'), \
+             patch('sync_racing_public_archive.write_text'):
+            collect()
+        self.assertIn('old-alias', data['supplemental_races'])
+        accepted = data['supplemental_races']['corrected']
+        self.assertEqual(accepted['entrants'][0]['prototype_id'], 'test')
+        self.assertEqual(accepted['additional_sources'][0]['url'], 'verified-result')
+        self.assertEqual(data['careers']['test']['records'][0]['date'], '1969-03-20')
+        self.assertEqual(data['careers']['test']['records'][0]['race_id'], 'corrected')
+
     def test_foreign_card_display_alias_keeps_the_matched_raw_name(self):
         entry = {'ja': 'Ectot', 'zh': '愛徒', 'race_id': 'archive-arc_2014', 'source': 'https://racing.hkjc.com/'}
         aliases = {'ahonoora-ectot': entry}
