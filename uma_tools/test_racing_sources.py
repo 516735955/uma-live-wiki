@@ -1089,6 +1089,22 @@ class ResultEditionTests(unittest.TestCase):
         photos = farm_photos(park+'</div></div>', 'https://www.northern-horsepark.jp/', 'ノーザンホースパーク')
         self.assertEqual([row['type'] for row in photos], ['厩舍', '花园'])
 
+    def test_yushun_company_photo_uses_the_named_facility_section(self):
+        source = 'https://www.yushun-company.com/company/'
+        html = '<div class="entry-content"><img src="/wp-content/uploads/header.jpg"><h2>会社概要</h2>'
+        html += '<img src="/wp-content/uploads/company.jpg"><h2>優駿スタリオンステーション概要</h2>'
+        html += '<table><tr><th>設立</th><td>1989年9月</td></tr></table>'
+        html += '<img src="https://foreign.example/wp-content/uploads/other.jpg">'
+        html += '<img src="/wp/wp-content/uploads/2019/12/station.jpg"><h2>優駿メモリアルパーク</h2>'
+        html += '<img src="/wp-content/uploads/park.jpg"></div>'
+        photos = farm_photos(html, source, '優駿スタリオンステーション')
+        self.assertEqual(len(photos), 1)
+        self.assertTrue(photos[0]['url'].endswith('/station.jpg'))
+        self.assertEqual(photos[0]['context_year'], '')
+        self.assertEqual(photos[0]['source'], source)
+        with self.assertRaises(ValueError):
+            farm_photos(html.replace('ステーション概要', 'ステーション紹介'), source, '優駿スタリオンステーション')
+
     def test_american_museum_matches_full_names_and_person_roles(self):
         html = '<a href="/hall-of-fame/jockey/chris-j-mccarron">Chris J. McCarron</a><a href="/hall-of-fame/horse/mccarron">McCarron</a>'
         entries = museum_directory(html, 'https://www.racingmuseum.org/hall-of-fame')

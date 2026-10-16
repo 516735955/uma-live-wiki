@@ -432,6 +432,21 @@ def club_logo(html, url, selector, required_title, publisher=''):
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
     if farm_name(name) not in farm_name(text(soup)):return []
+    if url == 'https://www.yushun-company.com/company/':
+        heading = next((entry for entry in soup.select('.entry-content h2')
+                        if farm_name(text(entry)) == farm_name(name)+'概要'), None)
+        photos = []
+        for sibling in heading.find_next_siblings() if heading else []:
+            if sibling.name in ['h1', 'h2']: break
+            if sibling.name != 'img': continue
+            original = urljoin(url, sibling.get('src', ''))
+            if urlsplit(original).hostname != 'www.yushun-company.com' or not re.search(
+                    r'/wp-content/uploads/[^?#]+\.(?:jpe?g|png|webp)$', urlsplit(original).path, re.I):
+                continue
+            photos.append({'url': original, 'type': '设施景观', 'reported_caption': text(heading),
+                           'source': url, 'context_year': ''})
+        if not photos: raise ValueError('Named Yushun facility photograph is missing')
+        return list({photo['url']: photo for photo in photos}.values())
     if url == 'https://shadai-ss.com/aboutus/':
         photos = []
         for heading in soup.select('h4.ttl'):

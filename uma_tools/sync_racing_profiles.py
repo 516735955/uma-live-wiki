@@ -507,7 +507,8 @@ def collect_farm_images(data):
             url=source['url']
             if (re.fullmatch(r'https://uma-furusato.com/(?:column|winner_info|news|topics)/[^?#]+\.html',url)
                     or url in ['https://shimokobe.info/contents/bokujo_annai/index.html',
-                               'https://shadai-ss.com/aboutus/', 'https://www.northern-horsepark.jp/']):
+                               'https://shadai-ss.com/aboutus/', 'https://www.northern-horsepark.jp/',
+                               'https://www.yushun-company.com/company/']):
                 requests.append((key,farm['ja'],url))
     collected={}
     with ThreadPoolExecutor(max_workers=3) as pool:

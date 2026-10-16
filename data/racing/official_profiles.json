@@ -33741,6 +33741,15 @@
         "source": "https://shadai-ss.com/aboutus/",
         "context_year": ""
       }
+    ],
+    "yushun-stallion": [
+      {
+        "url": "https://www.yushun-company.com/wp/wp-content/uploads/2019/12/yushun-ss_01-1.jpg",
+        "type": "设施景观",
+        "reported_caption": "優駿スタリオンステーション概要",
+        "source": "https://www.yushun-company.com/company/",
+        "context_year": ""
+      }
     ]
   },
   "farm_image_failures": {},
