@@ -1327,6 +1327,12 @@ def build():
             if kind=='people':
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
                 role_data={}
+                shared_profiles = list(official.get('people', {}).get(key, {}).values())
+                for label, field in [('生日', '生年月日'), ('出身', '出身地')]:
+                    values = {date_text(profile['fields'][field]) if label == '生日' else zh(profile['fields'][field])
+                              for profile in shared_profiles if profile.get('fields', {}).get(field)}
+                    if len(values) == 1 and not any(fact[0] == label for fact in item['facts']):
+                        item['facts'].append([label, next(iter(values))])
                 for role,profile in official.get('people',{}).get(key,{}).items():
                     if profile.get('image') and not any(image['url']==profile['image'] for image in item['images']):
                         item['images'].append({'url':profile['image'],'label':item['zh']+' · JRA '+('骑手' if role=='jockey' else '调教师')+'档案照片','source':profile['source']})

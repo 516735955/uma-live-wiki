@@ -464,6 +464,51 @@ def collect_nar_people(data):
                 print('NAR person sources',index,'/',len(tasks),'profiles',len(data['nar_people']),flush=True)
     print('NAR person profiles',len(data['nar_people']),flush=True)
 
+
+def collect_jra_retired_people(data):
+    from racing_pipeline.jra import action_url, parse_jra_person
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
+    known = {'jockey': {}, 'trainer': {}}
+    for key, person in catalog.items():
+        entry = {**person, **curated.get(key, {})}
+        for role in entry.get('roles', []): known[role].setdefault(norm(entry['ja']), []).append(key)
+    failures = data.setdefault('jra_person_failures', {})
+    requests = {}
+    for role, filename, endpoint in [('jockey', 'jretirement.html', 'accessK'), ('trainer', 'retirement.html', 'accessC')]:
+        source = 'https://www.jra.go.jp/datafile/meikan/'+filename
+        try:
+            soup = BeautifulSoup(fetch(source), 'lxml')
+            anchors = soup.select('a[onclick]')
+            if not anchors: raise ValueError('JRA named retired person directory is missing')
+            for anchor in anchors:
+                label = norm(re.split(r'[（(]', text(anchor), maxsplit=1)[0])
+                keys = known[role].get(label, [])
+                url = action_url(anchor, source)
+                if len(keys) == 1 and url.startswith('https://www.jra.go.jp/JRADB/'+endpoint+'.html?CNAME='):
+                    requests[(keys[0], role)] = url
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    def read(key, role, url):
+        profile = parse_jra_person(fetch(url), url)
+        if norm(profile['name']) != norm(catalog[key]['ja']): raise ValueError('JRA retired person name conflicts with the established person')
+        existing = {**catalog[key], **curated.get(key, {})}
+        births = [value for label, value in [*existing.get('facts', []), *(fact for identity in existing.get('identities', {}).values() for fact in identity.get('facts', []))] if label == '生日']
+        born = tuple(map(int, re.findall(r'\d+', profile['fields']['生年月日'])))
+        if len(born) != 3 or any(tuple(map(int, re.findall(r'\d+', birthday))) != born for birthday in births):
+            raise ValueError('JRA retired person birthday conflicts with the established person')
+        return key, role, profile
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {pool.submit(read, key, role, url): url for (key, role), url in requests.items()}
+        for future in as_completed(tasks):
+            url = tasks[future]
+            try:
+                key, role, profile = future.result()
+                data.setdefault('people', {}).setdefault(key, {})[role] = profile
+                failures.pop(url, None)
+            except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('JRA retired person profiles checked', len(requests), 'unresolved sources', len(failures), flush=True)
+
 def collect_overseas_courses(data):
     from datetime import date
     from racing_pipeline.courses import atc_tracks, chronicle_directory, chronicle_tracks, course_name, loveracing_courses, australian_operator_tracks
@@ -776,7 +821,8 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     with ThreadPoolExecutor(max_workers=3) as pool:
         for future in as_completed([pool.submit(person_source,entry) for entry in people.items()]):
             key,item=future.result()
-            if item: data['people'][key]=item
+            if item: data['people'].setdefault(key, {}).update(item)
+    collect_jra_retired_people(data)
     collect_retrospective_careers(data)
     collect_overseas_courses(data)
     collect_replays(data)

@@ -7,13 +7,13 @@ from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading 
 from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name
 from racing_pipeline.history import parse_result as parse_historical_result
-from racing_pipeline.jra import parse_jra_horse, retrospective_horse
+from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
 from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
-from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses
+from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people
 from racing_pipeline.prizes import published_prizes
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
 from sync_racing_galopp import name_forms
@@ -30,6 +30,28 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_retired_directory_preserves_other_role_and_rejects_conflicting_birth(self):
+        key = 'person-吉永正人'
+        directory = '<a onclick="return doAction(\'/JRADB/accessC.html\',\'pw05cmk100403/FB\')">吉永 正人<span>（2006年9月11日引退）</span></a>'
+        catalog = {'people': {key: {'ja': '吉永正人', 'roles': ['jockey', 'trainer'], 'facts': [['生日', '1941-10-18']]}}}
+        profile = {'name': '吉永 正人', 'fields': {'生年月日': '1941年10月18日'}}
+        data = {'people': {key: {'jockey': {'source': 'existing'}}}}
+        with patch('sync_racing_profiles.read_json', side_effect=lambda path, default: catalog if path.name == 'catalog.json' else {}), patch('sync_racing_profiles.fetch', return_value=directory), patch('racing_pipeline.jra.parse_jra_person', return_value=profile):
+            collect_jra_retired_people(data)
+            self.assertEqual(data['people'][key]['jockey'], {'source': 'existing'})
+            self.assertEqual(data['people'][key]['trainer'],profile)
+            wrong = {**profile, 'fields': {'生年月日': '1942年10月18日'}}
+            with patch('racing_pipeline.jra.parse_jra_person', return_value=wrong): collect_jra_retired_people(data)
+            self.assertEqual(data['people'][key]['trainer'],profile)
+            self.assertEqual(len(data['jra_person_failures']),1)
+
+    def test_jra_retired_person_keeps_name_retirement_and_trainer_license_year(self):
+        html = '<h1><span class="txt"><span class="opt">調教師情報</span><span class="retired">引退</span>吉永 正人<span class="kana">（ヨシナガ マサト）</span></span></h1><dl><dt>生年月日</dt><dd>1941年10月18日</dd></dl><dl><dt>免許取得年</dt><dd>1989年</dd></dl><p>2006年9月11日引退</p>'
+        profile = parse_jra_person(html,'https://www.jra.go.jp/JRADB/accessC.html?CNAME=person')
+        self.assertEqual((profile['name'],profile['status']),('吉永 正人','retired'))
+        self.assertEqual(profile['fields']['初免許年'],'1989年')
+        self.assertEqual(profile['fields']['引退年月日'],'2006年9月11日')
+
     def test_hkjc_biography_requires_same_code_full_name_and_named_photo(self):
         source = 'https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MR&season=Previous'
         english_source = source.replace('/zh-hk/', '/en-us/')
@@ -38,6 +60,7 @@ class ResultEditionTests(unittest.TestCase):
         profile = jockey_profile(html,english,source,english_source,'Ryan Moore')
         self.assertEqual((profile['name'],profile['nationality'],profile['age']),('莫雅','英國',43))
         self.assertEqual(profile['fields'],{'年齡':'43歲','背景':'正式人物介紹'})
+        self.assertEqual(jockey_profile(html.replace('背景：','簡介：'),english,source,english_source,'Ryan Moore')['fields'],profile['fields'])
         self.assertNotIn('birthday',profile)
         for args in [(html,english,source,english_source.replace('=MR','=BH'),'Ryan Moore'),
                      (html,english,source,english_source,'Hugh Bowman'),
@@ -59,6 +82,7 @@ class ResultEditionTests(unittest.TestCase):
                          [('ericsaintmartin','冼毅力',6,5),('shanedye','戴勝',14,0)])
         self.assertEqual(rows[0]['source'],source+'#page=1')
         self.assertEqual(hkjc_person_key('Gérald Mossé'),'geraldmosse')
+        self.assertEqual(hkjc_person_key('Lemaire, Christophe'),hkjc_person_key('Christophe Lemaire'))
         with patch('racing_pipeline.race_terms.pdf_text',return_value=content.replace('8 5 2 5','8 5 2 6')):
             with self.assertRaises(ValueError): jockey_standings(b'pdf',source)
 

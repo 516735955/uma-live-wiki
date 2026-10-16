@@ -1180,6 +1180,7 @@
   "people": {
     "person-加藤和宏": {
       "jockey": {
+        "name": "加藤 和宏",
         "fields": {
           "生年月日": "1956年3月4日",
           "初免許年": "1975年",
@@ -1196,6 +1197,7 @@
     },
     "person-本田優": {
       "jockey": {
+        "name": "本田 優",
         "fields": {
           "生年月日": "1959年1月4日",
           "初免許年": "1980年",
@@ -1212,6 +1214,7 @@
     },
     "person-岡部幸雄": {
       "jockey": {
+        "name": "岡部 幸雄",
         "fields": {
           "生年月日": "1948年10月31日",
           "初免許年": "1967年",
@@ -1228,6 +1231,7 @@
     },
     "person-猿橋重利": {
       "jockey": {
+        "name": "猿橋 重利",
         "fields": {
           "生年月日": "1956年10月24日",
           "初免許年": "1977年",
@@ -1243,6 +1247,7 @@
     },
     "person-河内洋": {
       "jockey": {
+        "name": "河内 洋",
         "fields": {
           "生年月日": "1955年2月22日",
           "初免許年": "1974年",
@@ -1259,6 +1264,7 @@
     },
     "person-柴田政人": {
       "jockey": {
+        "name": "柴田 政人",
         "fields": {
           "生年月日": "1948年8月19日",
           "初免許年": "1967年",
@@ -1274,6 +1280,7 @@
     },
     "person-南井克巳": {
       "jockey": {
+        "name": "南井 克巳",
         "fields": {
           "生年月日": "1953年1月17日",
           "初免許年": "1971年",
@@ -1305,6 +1312,7 @@
     },
     "person-小島太": {
       "jockey": {
+        "name": "小島 太",
         "fields": {
           "生年月日": "1947年4月11日",
           "初免許年": "1966年",
@@ -1318,10 +1326,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "小島 太",
         "fields": {
           "生年月日": "1947年4月11日",
           "出身地": "北海道",
           "所属": "美浦",
+          "初免許年": "1996年",
           "引退年月日": "2018年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001013/80",
@@ -1332,6 +1342,7 @@
     },
     "person-松永幹夫": {
       "jockey": {
+        "name": "松永 幹夫",
         "fields": {
           "生年月日": "1967年4月10日",
           "初免許年": "1986年",
@@ -1359,6 +1370,7 @@
     },
     "person-安田富男": {
       "jockey": {
+        "name": "安田 富男",
         "fields": {
           "生年月日": "1947年10月7日",
           "初免許年": "1968年",
@@ -1375,6 +1387,7 @@
     },
     "person-田原成貴": {
       "jockey": {
+        "name": "田原 成貴",
         "fields": {
           "生年月日": "1959年1月15日",
           "初免許年": "1978年",
@@ -1391,6 +1404,7 @@
     },
     "person-柏崎正次": {
       "jockey": {
+        "name": "柏崎 正次",
         "fields": {
           "生年月日": "1959年10月28日",
           "初免許年": "1979年",
@@ -1420,6 +1434,7 @@
     },
     "person-西浦勝一": {
       "jockey": {
+        "name": "西浦 勝一",
         "fields": {
           "生年月日": "1951年2月7日",
           "初免許年": "1969年",
@@ -1433,10 +1448,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "西浦 勝一",
         "fields": {
           "生年月日": "1951年2月7日",
           "出身地": "高知県",
           "所属": "栗東",
+          "初免許年": "1996年",
           "引退年月日": "2021年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001016/24",
@@ -1461,6 +1478,7 @@
     },
     "person-田村正光": {
       "jockey": {
+        "name": "田村 正光",
         "fields": {
           "生年月日": "1949年8月23日",
           "初免許年": "1969年",
@@ -1492,6 +1510,7 @@
     },
     "person-村本善之": {
       "jockey": {
+        "name": "村本 善之",
         "fields": {
           "生年月日": "1955年6月7日",
           "初免許年": "1975年",
@@ -1522,6 +1541,7 @@
     },
     "person-田島信行": {
       "jockey": {
+        "name": "田島 信行",
         "fields": {
           "生年月日": "1955年2月1日",
           "初免許年": "1973年",
@@ -1538,6 +1558,7 @@
     },
     "person-内田国夫": {
       "jockey": {
+        "name": "内田 国夫",
         "fields": {
           "生年月日": "1951年1月1日",
           "初免許年": "1969年",
@@ -1553,6 +1574,7 @@
     },
     "person-安田隆行": {
       "jockey": {
+        "name": "安田 隆行",
         "fields": {
           "生年月日": "1953年3月5日",
           "初免許年": "1972年",
@@ -1566,10 +1588,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "安田 隆行",
         "fields": {
           "生年月日": "1953年3月5日",
           "出身地": "京都府",
           "所属": "栗東",
+          "初免許年": "1994年",
           "引退年月日": "2024年3月5日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000438/11",
@@ -1580,6 +1604,7 @@
     },
     "person-松永昌博": {
       "jockey": {
+        "name": "松永 昌博",
         "fields": {
           "生年月日": "1953年12月17日",
           "初免許年": "1977年",
@@ -1594,10 +1619,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "松永 昌博",
         "fields": {
           "生年月日": "1953年12月17日",
           "出身地": "鹿児島県",
           "所属": "栗東",
+          "初免許年": "2005年",
           "引退年月日": "2024年3月5日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001083/6D",
@@ -1608,6 +1635,7 @@
     },
     "person-中舘英二": {
       "jockey": {
+        "name": "中舘 英二",
         "fields": {
           "生年月日": "1965年7月22日",
           "初免許年": "1984年",
@@ -1624,6 +1652,7 @@
     },
     "person-中野栄治": {
       "jockey": {
+        "name": "中野 栄治",
         "fields": {
           "生年月日": "1953年3月31日",
           "初免許年": "1971年",
@@ -1639,6 +1668,7 @@
     },
     "person-岸滋彦": {
       "jockey": {
+        "name": "岸 滋彦",
         "fields": {
           "生年月日": "1969年12月4日",
           "初免許年": "1988年",
@@ -1655,6 +1685,7 @@
     },
     "person-上野清章": {
       "jockey": {
+        "name": "上野 清章",
         "fields": {
           "生年月日": "1950年2月7日",
           "初免許年": "1969年",
@@ -1699,6 +1730,7 @@
     },
     "person-山田泰誠": {
       "jockey": {
+        "name": "山田 泰誠",
         "fields": {
           "生年月日": "1971年1月1日",
           "初免許年": "1989年",
@@ -1715,6 +1747,7 @@
     },
     "person-藤田伸二": {
       "jockey": {
+        "name": "藤田 伸二",
         "fields": {
           "生年月日": "1972年2月27日",
           "初免許年": "1991年",
@@ -1731,6 +1764,7 @@
     },
     "person-押田年郎": {
       "jockey": {
+        "name": "押田 年郎",
         "fields": {
           "生年月日": "1950年9月29日",
           "初免許年": "1970年",
@@ -1747,6 +1781,7 @@
     },
     "person-角田晃一": {
       "jockey": {
+        "name": "角田 晃一",
         "fields": {
           "生年月日": "1970年11月18日",
           "初免許年": "1989年",
@@ -1763,6 +1798,7 @@
     },
     "person-田面木博公": {
       "jockey": {
+        "name": "田面木 博公",
         "fields": {
           "生年月日": "1962年5月30日",
           "初免許年": "1983年",
@@ -1779,6 +1815,7 @@
     },
     "person-内田浩一": {
       "jockey": {
+        "name": "内田 浩一",
         "fields": {
           "生年月日": "1968年9月28日",
           "初免許年": "1988年",
@@ -1795,6 +1832,7 @@
     },
     "person-的場均": {
       "jockey": {
+        "name": "的場 均",
         "fields": {
           "生年月日": "1957年3月25日",
           "初免許年": "1975年",
@@ -1811,6 +1849,7 @@
     },
     "person-宗像徹": {
       "jockey": {
+        "name": "宗像 徹",
         "fields": {
           "生年月日": "1974年3月27日",
           "初免許年": "1993年",
@@ -1827,6 +1866,7 @@
     },
     "person-田中勝春": {
       "jockey": {
+        "name": "田中 勝春",
         "fields": {
           "生年月日": "1971年2月25日",
           "初免許年": "1989年",
@@ -1843,6 +1883,7 @@
     },
     "person-大崎昭一": {
       "jockey": {
+        "name": "大崎 昭一",
         "fields": {
           "生年月日": "1945年1月15日",
           "初免許年": "1963年",
@@ -1873,6 +1914,7 @@
     },
     "person-佐伯清久": {
       "jockey": {
+        "name": "佐伯 清久",
         "fields": {
           "生年月日": "1971年3月12日",
           "初免許年": "1989年",
@@ -1889,6 +1931,7 @@
     },
     "person-蛯沢誠治": {
       "jockey": {
+        "name": "蛯沢 誠治",
         "fields": {
           "生年月日": "1951年6月5日",
           "初免許年": "1970年",
@@ -1905,6 +1948,7 @@
     },
     "person-横田雅博": {
       "jockey": {
+        "name": "横田 雅博",
         "fields": {
           "生年月日": "1968年3月1日",
           "初免許年": "1988年",
@@ -1921,6 +1965,7 @@
     },
     "person-小島貞博": {
       "jockey": {
+        "name": "小島 貞博",
         "fields": {
           "生年月日": "1951年11月10日",
           "初免許年": "1971年",
@@ -1949,10 +1994,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "佐藤 正雄",
         "fields": {
           "生年月日": "1948年1月1日",
           "出身地": "岩手県",
           "所属": "栗東",
+          "初免許年": "1997年",
           "引退年月日": "2018年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001025/03",
@@ -1963,6 +2010,7 @@
     },
     "person-水野貴広": {
       "jockey": {
+        "name": "水野 貴広",
         "fields": {
           "生年月日": "1972年11月2日",
           "初免許年": "1991年",
@@ -1979,6 +2027,7 @@
     },
     "person-内山正博": {
       "jockey": {
+        "name": "内山 正博",
         "fields": {
           "生年月日": "1963年3月19日",
           "初免許年": "1984年",
@@ -1995,6 +2044,7 @@
     },
     "person-清水英次": {
       "jockey": {
+        "name": "清水 英次",
         "fields": {
           "生年月日": "1947年12月14日",
           "初免許年": "1967年",
@@ -2010,6 +2060,7 @@
     },
     "person-西園正都": {
       "jockey": {
+        "name": "西園 正都",
         "fields": {
           "生年月日": "1955年12月29日",
           "初免許年": "1974年",
@@ -2025,6 +2076,7 @@
     },
     "person-後藤浩輝": {
       "jockey": {
+        "name": "後藤 浩輝",
         "fields": {
           "生年月日": "1974年3月19日",
           "初免許年": "1992年",
@@ -2041,6 +2093,7 @@
     },
     "person-坂井千明": {
       "jockey": {
+        "name": "坂井 千明",
         "fields": {
           "生年月日": "1951年2月14日",
           "初免許年": "1970年",
@@ -2057,6 +2110,7 @@
     },
     "person-竹原啓二": {
       "jockey": {
+        "name": "竹原 啓二",
         "fields": {
           "生年月日": "1953年8月29日",
           "初免許年": "1973年",
@@ -2072,6 +2126,7 @@
     },
     "person-植野貴也": {
       "jockey": {
+        "name": "植野 貴也",
         "fields": {
           "生年月日": "1975年7月1日",
           "初免許年": "1994年",
@@ -2088,6 +2143,7 @@
     },
     "person-中竹和也": {
       "jockey": {
+        "name": "中竹 和也",
         "fields": {
           "生年月日": "1964年11月26日",
           "初免許年": "1984年",
@@ -2115,6 +2171,7 @@
     },
     "person-千田輝彦": {
       "jockey": {
+        "name": "千田 輝彦",
         "fields": {
           "生年月日": "1969年8月23日",
           "初免許年": "1988年",
@@ -2131,6 +2188,7 @@
     },
     "person-蛯名正義": {
       "jockey": {
+        "name": "蛯名 正義",
         "fields": {
           "生年月日": "1969年3月19日",
           "初免許年": "1987年",
@@ -2147,6 +2205,7 @@
     },
     "person-菊地昇吾": {
       "jockey": {
+        "name": "菊地 昇吾",
         "fields": {
           "生年月日": "1975年11月29日",
           "初免許年": "1994年",
@@ -2163,6 +2222,7 @@
     },
     "person-鹿戸雄一": {
       "jockey": {
+        "name": "鹿戸 雄一",
         "fields": {
           "生年月日": "1962年5月23日",
           "初免許年": "1984年",
@@ -2190,6 +2250,7 @@
     },
     "person-菊沢隆仁": {
       "jockey": {
+        "name": "菊沢 隆仁",
         "fields": {
           "生年月日": "1973年8月3日",
           "初免許年": "1992年",
@@ -2206,6 +2267,7 @@
     },
     "person-渡辺薫彦": {
       "jockey": {
+        "name": "渡辺 薫彦",
         "fields": {
           "生年月日": "1975年4月5日",
           "初免許年": "1994年",
@@ -2222,6 +2284,7 @@
     },
     "person-田所秀孝": {
       "jockey": {
+        "name": "田所 秀孝",
         "fields": {
           "生年月日": "1950年10月31日",
           "初免許年": "1971年",
@@ -2237,6 +2300,7 @@
     },
     "person-芹沢純一": {
       "jockey": {
+        "name": "芹沢 純一",
         "fields": {
           "生年月日": "1968年9月4日",
           "初免許年": "1988年",
@@ -2268,6 +2332,7 @@
     },
     "person-上村洋行": {
       "jockey": {
+        "name": "上村 洋行",
         "fields": {
           "生年月日": "1973年10月23日",
           "初免許年": "1992年",
@@ -2284,6 +2349,7 @@
     },
     "person-菊沢隆徳": {
       "jockey": {
+        "name": "菊沢 隆徳",
         "fields": {
           "生年月日": "1970年2月10日",
           "初免許年": "1988年",
@@ -2300,6 +2366,7 @@
     },
     "person-武幸四郎": {
       "jockey": {
+        "name": "武 幸四郎",
         "fields": {
           "生年月日": "1978年11月3日",
           "初免許年": "1997年",
@@ -2316,6 +2383,7 @@
     },
     "person-四位洋文": {
       "jockey": {
+        "name": "四位 洋文",
         "fields": {
           "生年月日": "1972年11月30日",
           "初免許年": "1991年",
@@ -2332,6 +2400,7 @@
     },
     "person-小林久晃": {
       "jockey": {
+        "name": "小林 久晃",
         "fields": {
           "生年月日": "1975年10月11日",
           "初免許年": "1994年",
@@ -2348,6 +2417,7 @@
     },
     "person-橋本広喜": {
       "jockey": {
+        "name": "橋本 広喜",
         "fields": {
           "生年月日": "1972年8月4日",
           "初免許年": "1991年",
@@ -2364,6 +2434,7 @@
     },
     "person-安藤勝己": {
       "jockey": {
+        "name": "安藤 勝己",
         "fields": {
           "生年月日": "1960年3月28日",
           "初免許年": "1994年",
@@ -2380,6 +2451,7 @@
     },
     "person-熊沢重文": {
       "jockey": {
+        "name": "熊沢 重文",
         "fields": {
           "生年月日": "1968年1月25日",
           "初免許年": "1986年",
@@ -2411,6 +2483,7 @@
     },
     "person-佐藤哲三": {
       "jockey": {
+        "name": "佐藤 哲三",
         "fields": {
           "生年月日": "1970年9月17日",
           "初免許年": "1989年",
@@ -2427,6 +2500,7 @@
     },
     "person-石橋守": {
       "jockey": {
+        "name": "石橋 守",
         "fields": {
           "生年月日": "1966年10月23日",
           "初免許年": "1985年",
@@ -2458,6 +2532,7 @@
     },
     "person-横山賀一": {
       "jockey": {
+        "name": "横山 賀一",
         "fields": {
           "生年月日": "1966年12月28日",
           "初免許年": "1992年",
@@ -2474,6 +2549,7 @@
     },
     "person-福永祐一": {
       "jockey": {
+        "name": "福永 祐一",
         "fields": {
           "生年月日": "1976年12月9日",
           "初免許年": "1996年",
@@ -2490,6 +2566,7 @@
     },
     "person-徳吉孝士": {
       "jockey": {
+        "name": "徳吉 孝士",
         "fields": {
           "生年月日": "1971年11月22日",
           "初免許年": "1991年",
@@ -2506,6 +2583,7 @@
     },
     "person-石山繁": {
       "jockey": {
+        "name": "石山 繁",
         "fields": {
           "生年月日": "1977年3月2日",
           "初免許年": "1995年",
@@ -2522,6 +2600,7 @@
     },
     "person-安田康彦": {
       "jockey": {
+        "name": "安田 康彦",
         "fields": {
           "生年月日": "1972年10月19日",
           "初免許年": "1991年",
@@ -2553,6 +2632,7 @@
     },
     "person-勝浦正樹": {
       "jockey": {
+        "name": "勝浦 正樹",
         "fields": {
           "生年月日": "1978年8月10日",
           "初免許年": "1997年",
@@ -2569,6 +2649,7 @@
     },
     "person-松田大作": {
       "jockey": {
+        "name": "松田 大作",
         "fields": {
           "生年月日": "1978年9月13日",
           "初免許年": "1997年",
@@ -2585,6 +2666,7 @@
     },
     "person-大西直宏": {
       "jockey": {
+        "name": "大西 直宏",
         "fields": {
           "生年月日": "1961年9月14日",
           "初免許年": "1980年",
@@ -2601,6 +2683,7 @@
     },
     "person-小池隆生": {
       "jockey": {
+        "name": "小池 隆生",
         "fields": {
           "生年月日": "1970年3月11日",
           "初免許年": "1989年",
@@ -2617,6 +2700,7 @@
     },
     "person-村田一誠": {
       "jockey": {
+        "name": "村田 一誠",
         "fields": {
           "生年月日": "1978年12月20日",
           "初免許年": "1997年",
@@ -2649,6 +2733,7 @@
     },
     "person-二本柳壮": {
       "jockey": {
+        "name": "二本柳 壮",
         "fields": {
           "生年月日": "1981年3月2日",
           "初免許年": "1999年",
@@ -2695,6 +2780,7 @@
     },
     "person-宝来城多郎": {
       "jockey": {
+        "name": "宝来 城多郎",
         "fields": {
           "生年月日": "1972年5月16日",
           "初免許年": "1991年",
@@ -2726,6 +2812,7 @@
     },
     "person-藤岡佑介": {
       "jockey": {
+        "name": "藤岡 佑介",
         "fields": {
           "生年月日": "1986年3月17日",
           "初免許年": "2004年",
@@ -2757,6 +2844,7 @@
     },
     "person-和田竜二": {
       "jockey": {
+        "name": "和田 竜二",
         "fields": {
           "生年月日": "1977年6月23日",
           "初免許年": "1996年",
@@ -2878,6 +2966,7 @@
     },
     "person-小林徹弥": {
       "jockey": {
+        "name": "小林 徹弥",
         "fields": {
           "生年月日": "1974年5月5日",
           "初免許年": "1993年",
@@ -2909,6 +2998,7 @@
     },
     "person-藤岡康太": {
       "jockey": {
+        "name": "藤岡 康太",
         "fields": {
           "生年月日": "1988年12月19日",
           "初免許年": "2007年",
@@ -2940,6 +3030,7 @@
     },
     "person-秋山真一郎": {
       "jockey": {
+        "name": "秋山 真一郎",
         "fields": {
           "生年月日": "1979年2月9日",
           "初免許年": "1997年",
@@ -2956,6 +3047,7 @@
     },
     "person-長谷川浩大": {
       "jockey": {
+        "name": "長谷川 浩大",
         "fields": {
           "生年月日": "1983年11月19日",
           "初免許年": "2003年",
@@ -3092,6 +3184,7 @@
     },
     "person-中谷雄太": {
       "jockey": {
+        "name": "中谷 雄太",
         "fields": {
           "生年月日": "1979年9月16日",
           "初免許年": "1998年",
@@ -3108,13 +3201,15 @@
     },
     "person-梅田康雄": {
       "trainer": {
+        "name": "梅田 康雄",
         "fields": {
           "生年月日": "1944年9月11日",
           "出身地": "熊本県",
           "所属": "栗東",
+          "初免許年": "1977年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000131/5F",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100131/46",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0131.jpg",
         "status": "retired"
@@ -3122,13 +3217,15 @@
     },
     "person-伊藤雄二": {
       "trainer": {
+        "name": "伊藤 雄二",
         "fields": {
           "生年月日": "1937年1月14日",
           "出身地": "大阪府",
           "所属": "栗東",
+          "初免許年": "1966年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000116/45",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100116/2C",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0116.jpg",
         "status": "retired"
@@ -3151,13 +3248,15 @@
     },
     "person-高橋成忠": {
       "trainer": {
+        "name": "高橋 成忠",
         "fields": {
           "生年月日": "1940年10月3日",
           "出身地": "大阪府",
           "所属": "栗東",
+          "初免許年": "1977年",
           "引退年月日": "2011年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000216/8F",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100216/76",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0216.jpg",
         "status": "retired"
@@ -3165,13 +3264,15 @@
     },
     "person-武邦彦": {
       "trainer": {
+        "name": "武 邦彦",
         "fields": {
           "生年月日": "1938年10月20日",
           "出身地": "京都府",
           "所属": "栗東",
+          "初免許年": "1985年",
           "引退年月日": "2009年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000373/B7",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100373/9E",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0373.jpg",
         "status": "retired"
@@ -3179,13 +3280,15 @@
     },
     "person-奥平真治": {
       "trainer": {
+        "name": "奥平 真治",
         "fields": {
           "生年月日": "1936年10月5日",
           "出身地": "青森県",
           "所属": "美浦",
+          "初免許年": "1971年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000146/86",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100146/6D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0146.jpg",
         "status": "retired"
@@ -3193,13 +3296,15 @@
     },
     "person-池江泰郎": {
       "trainer": {
+        "name": "池江 泰郎",
         "fields": {
           "生年月日": "1941年3月1日",
           "出身地": "宮崎県",
           "所属": "栗東",
+          "初免許年": "1978年",
           "引退年月日": "2011年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000110/FD",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100110/E4",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0110.jpg",
         "status": "retired"
@@ -3207,10 +3312,12 @@
     },
     "person-栗田博憲": {
       "trainer": {
+        "name": "栗田 博憲",
         "fields": {
           "生年月日": "1948年11月4日",
           "出身地": "福岡県",
           "所属": "美浦",
+          "初免許年": "1980年",
           "引退年月日": "2019年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000341/5E",
@@ -3221,13 +3328,15 @@
     },
     "person-大久保正陽": {
       "trainer": {
+        "name": "大久保 正陽",
         "fields": {
           "生年月日": "1935年8月23日",
           "出身地": "兵庫県",
           "所属": "栗東",
+          "初免許年": "1971年",
           "引退年月日": "2006年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000137/A7",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100137/8E",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0137.jpg",
         "status": "retired"
@@ -3235,13 +3344,15 @@
     },
     "person-松田正弘": {
       "trainer": {
+        "name": "松田 正弘",
         "fields": {
           "生年月日": "1935年12月13日",
           "出身地": "北海道",
           "所属": "栗東",
+          "初免許年": "1975年",
           "引退年月日": "2006年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000303/CA",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100303/B1",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0303.jpg",
         "status": "retired"
@@ -3249,13 +3360,15 @@
     },
     "person-松永善晴": {
       "trainer": {
+        "name": "松永 善晴",
         "fields": {
           "生年月日": "1934年12月9日",
           "出身地": "福岡県",
           "所属": "栗東",
+          "初免許年": "1972年",
           "引退年月日": "2005年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000307/FA",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100307/E1",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0307.jpg",
         "status": "retired"
@@ -3263,13 +3376,15 @@
     },
     "person-境勝太郎": {
       "trainer": {
+        "name": "境 勝太郎",
         "fields": {
           "生年月日": "1920年3月6日",
           "出身地": "北海道",
           "所属": "美浦",
+          "初免許年": "1966年",
           "引退年月日": "1997年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000178/DF",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100178/C6",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0178.jpg",
         "status": "retired"
@@ -3277,13 +3392,15 @@
     },
     "person-笹倉武久": {
       "trainer": {
+        "name": "笹倉 武久",
         "fields": {
           "生年月日": "1945年3月28日",
           "出身地": "千葉県",
           "所属": "美浦",
+          "初免許年": "1984年",
           "引退年月日": "2008年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000366/F0",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100366/D7",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0366.jpg",
         "status": "retired"
@@ -3291,13 +3408,15 @@
     },
     "person-松元省一": {
       "trainer": {
+        "name": "松元 省一",
         "fields": {
           "生年月日": "1939年10月3日",
           "出身地": "京都府",
           "所属": "栗東",
+          "初免許年": "1975年",
           "引退年月日": "2008年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000308/86",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100308/6D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0308.jpg",
         "status": "retired"
@@ -3305,13 +3424,15 @@
     },
     "person-浜田光正": {
       "trainer": {
+        "name": "浜田 光正",
         "fields": {
           "生年月日": "1938年7月23日",
           "出身地": "東京都",
           "所属": "栗東",
+          "初免許年": "1982年",
           "引退年月日": "2009年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000351/C9",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100351/B0",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0351.jpg",
         "status": "retired"
@@ -3319,13 +3440,15 @@
     },
     "person-飯塚好次": {
       "trainer": {
+        "name": "飯塚 好次",
         "fields": {
           "生年月日": "1932年12月15日",
           "出身地": "栃木県",
           "所属": "美浦",
+          "初免許年": "1972年",
           "引退年月日": "2003年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000109/7E",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100109/65",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0109.jpg",
         "status": "retired"
@@ -3333,13 +3456,15 @@
     },
     "person-中野隆良": {
       "trainer": {
+        "name": "中野 隆良",
         "fields": {
           "生年月日": "1940年11月17日",
           "出身地": "千葉県",
           "所属": "美浦",
+          "初免許年": "1974年",
           "引退年月日": "2009年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000257/C7",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100257/AE",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0257.jpg",
         "status": "retired"
@@ -3347,10 +3472,12 @@
     },
     "person-藤沢和雄": {
       "trainer": {
+        "name": "藤沢 和雄",
         "fields": {
           "生年月日": "1951年9月22日",
           "出身地": "北海道",
           "所属": "美浦",
+          "初免許年": "1987年",
           "引退年月日": "2022年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000386/C6",
@@ -3361,13 +3488,15 @@
     },
     "person-坂口正大": {
       "trainer": {
+        "name": "坂口 正大",
         "fields": {
           "生年月日": "1941年2月19日",
           "出身地": "京都府",
           "所属": "栗東",
+          "初免許年": "1974年",
           "引退年月日": "2011年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000180/EA",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100180/D1",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0180.jpg",
         "status": "retired"
@@ -3375,13 +3504,15 @@
     },
     "person-松山康久": {
       "trainer": {
+        "name": "松山 康久",
         "fields": {
           "生年月日": "1943年9月4日",
           "出身地": "東京都",
           "所属": "美浦",
+          "初免許年": "1974年",
           "引退年月日": "2014年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000311/1D",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100311/04",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0311.jpg",
         "status": "retired"
@@ -3389,13 +3520,15 @@
     },
     "person-柳田次男": {
       "trainer": {
+        "name": "柳田 次男",
         "fields": {
           "生年月日": "1927年1月19日",
           "出身地": "鹿児島県",
           "所属": "栗東",
+          "初免許年": "1964年",
           "引退年月日": "1999年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000324/2C",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100324/13",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0324.jpg",
         "status": "retired"
@@ -3403,13 +3536,15 @@
     },
     "person-大沢真": {
       "trainer": {
+        "name": "大沢 真",
         "fields": {
           "生年月日": "1932年7月17日",
           "出身地": "神奈川県",
           "所属": "栗東",
+          "初免許年": "1970年",
           "引退年月日": "2001年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000211/D3",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100211/BA",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0211.jpg",
         "status": "retired"
@@ -3417,10 +3552,12 @@
     },
     "person-加藤敬二": {
       "trainer": {
+        "name": "加藤 敬二",
         "fields": {
           "生年月日": "1947年4月21日",
           "出身地": "愛知県",
           "所属": "栗東",
+          "初免許年": "1986年",
           "引退年月日": "2018年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000379/FF",
@@ -3444,13 +3581,15 @@
     },
     "person-久保田敏夫": {
       "trainer": {
+        "name": "久保田 敏夫",
         "fields": {
           "生年月日": "1932年1月28日",
           "出身地": "東京都",
           "所属": "美浦",
+          "初免許年": "1977年",
           "引退年月日": "2002年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000164/44",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100164/2B",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0164.jpg",
         "status": "retired"
@@ -3458,13 +3597,15 @@
     },
     "person-佐山優": {
       "trainer": {
+        "name": "佐山 優",
         "fields": {
           "生年月日": "1943年3月24日",
           "出身地": "京都府",
           "所属": "栗東",
+          "初免許年": "1983年",
           "引退年月日": "2014年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000357/11",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100357/F8",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0357.jpg",
         "status": "retired"
@@ -3485,13 +3626,15 @@
     },
     "person-鹿戸幸治": {
       "trainer": {
+        "name": "鹿戸 幸治",
         "fields": {
           "生年月日": "1937年6月18日",
           "出身地": "北海道",
           "所属": "栗東",
+          "初免許年": "1976年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000191/E1",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100191/C8",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0191.jpg",
         "status": "retired"
@@ -3499,10 +3642,12 @@
     },
     "person-田中清隆": {
       "trainer": {
+        "name": "田中 清隆",
         "fields": {
           "生年月日": "1951年12月16日",
           "出身地": "千葉県",
           "所属": "美浦",
+          "初免許年": "1990年",
           "引退年月日": "2022年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000408/D0",
@@ -3513,6 +3658,7 @@
     },
     "person-柴田善臣": {
       "jockey": {
+        "name": "柴田 善臣",
         "fields": {
           "生年月日": "1966年7月30日",
           "初免許年": "1985年",
@@ -3544,13 +3690,15 @@
     },
     "person-加藤修甫": {
       "trainer": {
+        "name": "加藤 修甫",
         "fields": {
           "生年月日": "1935年11月19日",
           "出身地": "千葉県",
           "所属": "美浦",
+          "初免許年": "1971年",
           "引退年月日": "2006年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000153/4D",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100153/34",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0153.jpg",
         "status": "retired"
@@ -3558,10 +3706,12 @@
     },
     "person-橋田満": {
       "trainer": {
+        "name": "橋田 満",
         "fields": {
           "生年月日": "1952年9月15日",
           "出身地": "兵庫県",
           "所属": "栗東",
+          "初免許年": "1983年",
           "引退年月日": "2023年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000362/C0",
@@ -3572,13 +3722,15 @@
     },
     "person-渡辺栄": {
       "trainer": {
+        "name": "渡辺 栄",
         "fields": {
           "生年月日": "1933年11月16日",
           "出身地": "新潟県",
           "所属": "栗東",
+          "初免許年": "1976年",
           "引退年月日": "2004年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000336/AF",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100336/96",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0336.jpg",
         "status": "retired"
@@ -3586,13 +3738,15 @@
     },
     "person-大久保洋吉": {
       "trainer": {
+        "name": "大久保 洋吉",
         "fields": {
           "生年月日": "1944年10月15日",
           "出身地": "東京都",
           "所属": "美浦",
+          "初免許年": "1976年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000138/33",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100138/1A",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0138.jpg",
         "status": "retired"
@@ -3600,10 +3754,12 @@
     },
     "person-尾形充弘": {
       "trainer": {
+        "name": "尾形 充弘",
         "fields": {
           "生年月日": "1947年9月27日",
           "出身地": "大阪府",
           "所属": "美浦",
+          "初免許年": "1982年",
           "引退年月日": "2018年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000349/BE",
@@ -3614,10 +3770,12 @@
     },
     "person-浅見秀一": {
       "trainer": {
+        "name": "浅見 秀一",
         "fields": {
           "生年月日": "1951年5月11日",
           "出身地": "大阪府",
           "所属": "栗東",
+          "初免許年": "1991年",
           "引退年月日": "2022年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000411/67",
@@ -3628,13 +3786,15 @@
     },
     "person-保田一隆": {
       "trainer": {
+        "name": "保田 一隆",
         "fields": {
           "生年月日": "1952年8月21日",
           "出身地": "東京都",
           "所属": "美浦",
+          "初免許年": "1996年",
           "引退年月日": "2012年11月20日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001019/C8",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk101019/AF",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/1019.jpg",
         "status": "retired"
@@ -3642,13 +3802,15 @@
     },
     "person-二分久男": {
       "trainer": {
+        "name": "二分 久男",
         "fields": {
           "生年月日": "1930年12月29日",
           "出身地": "宮崎県",
           "所属": "栗東",
+          "初免許年": "1965年",
           "引退年月日": "2001年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000269/4A",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100269/31",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0269.jpg",
         "status": "retired"
@@ -3656,10 +3818,12 @@
     },
     "person-二ノ宮敬宇": {
       "trainer": {
+        "name": "二ノ宮 敬宇",
         "fields": {
           "生年月日": "1952年9月5日",
           "出身地": "神奈川県",
           "所属": "美浦",
+          "初免許年": "1990年",
           "引退年月日": "2018年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000409/5C",
@@ -3670,13 +3834,15 @@
     },
     "person-白井寿昭": {
       "trainer": {
+        "name": "白井 寿昭",
         "fields": {
           "生年月日": "1945年1月13日",
           "出身地": "大阪府",
           "所属": "栗東",
+          "初免許年": "1978年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000201/68",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100201/4F",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0201.jpg",
         "status": "retired"
@@ -3684,10 +3850,12 @@
     },
     "person-佐々木晶三": {
       "trainer": {
+        "name": "佐々木 晶三",
         "fields": {
           "生年月日": "1956年1月15日",
           "出身地": "山口県",
           "所属": "栗東",
+          "初免許年": "1994年",
           "引退年月日": "2026年3月3日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000429/32",
@@ -3698,13 +3866,15 @@
     },
     "person-浅見国一": {
       "trainer": {
+        "name": "浅見 国一",
         "fields": {
           "生年月日": "1921年12月2日",
           "出身地": "岐阜県",
           "所属": "栗東",
+          "初免許年": "1964年",
           "引退年月日": "1997年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000104/C2",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100104/A9",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0104.jpg",
         "status": "retired"
@@ -3712,10 +3882,12 @@
     },
     "person-岩元市三": {
       "trainer": {
+        "name": "岩元 市三",
         "fields": {
           "生年月日": "1947年10月30日",
           "出身地": "鹿児島県",
           "所属": "栗東",
+          "初免許年": "1989年",
           "引退年月日": "2018年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000397/BD",
@@ -3726,10 +3898,12 @@
     },
     "person-沖芳夫": {
       "trainer": {
+        "name": "沖 芳夫",
         "fields": {
           "生年月日": "1949年2月28日",
           "出身地": "東京都",
           "所属": "栗東",
+          "初免許年": "1986年",
           "引退年月日": "2019年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000378/73",
@@ -3740,13 +3914,15 @@
     },
     "person-谷八郎": {
       "trainer": {
+        "name": "谷 八郎",
         "fields": {
           "生年月日": "1922年6月16日",
           "出身地": "神奈川県",
           "所属": "栗東",
+          "初免許年": "1959年",
           "引退年月日": "1998年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000236/65",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100236/4C",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0236.jpg",
         "status": "retired"
@@ -3754,13 +3930,15 @@
     },
     "person-安田伊佐夫": {
       "trainer": {
+        "name": "安田 伊佐夫",
         "fields": {
           "生年月日": "1944年11月22日",
           "出身地": "宮崎県",
           "所属": "栗東",
+          "初免許年": "1979年",
           "引退年月日": "2009年3月20日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000340/D2",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100340/B9",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0340.jpg",
         "status": "retired"
@@ -3768,10 +3946,12 @@
     },
     "person-山内研二": {
       "trainer": {
+        "name": "山内 研二",
         "fields": {
           "生年月日": "1949年6月30日",
           "出身地": "宮崎県",
           "所属": "栗東",
+          "初免許年": "1987年",
           "引退年月日": "2020年3月3日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000388/DE",
@@ -3782,10 +3962,12 @@
     },
     "person-松元茂樹": {
       "trainer": {
+        "name": "松元 茂樹",
         "fields": {
           "生年月日": "1948年10月21日",
           "出身地": "京都府",
           "所属": "栗東",
+          "初免許年": "1992年",
           "引退年月日": "2019年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000419/C7",
@@ -3796,13 +3978,15 @@
     },
     "person-瀬戸口勉": {
       "trainer": {
+        "name": "瀬戸口 勉",
         "fields": {
           "生年月日": "1936年11月3日",
           "出身地": "鹿児島県",
           "所属": "栗東",
+          "初免許年": "1973年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000212/5F",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100212/46",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0212.jpg",
         "status": "retired"
@@ -3810,13 +3994,15 @@
     },
     "person-鶴留明雄": {
       "trainer": {
+        "name": "鶴留 明雄",
         "fields": {
           "生年月日": "1941年3月27日",
           "出身地": "鹿児島県",
           "所属": "栗東",
+          "初免許年": "1977年",
           "引退年月日": "2012年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000244/B8",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100244/9F",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0244.jpg",
         "status": "retired"
@@ -3837,10 +4023,12 @@
     },
     "person-長浜博之": {
       "trainer": {
+        "name": "長浜 博之",
         "fields": {
           "生年月日": "1946年9月19日",
           "出身地": "滋賀県",
           "所属": "栗東",
+          "初免許年": "1988年",
           "引退年月日": "2017年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000395/A5",
@@ -3851,13 +4039,15 @@
     },
     "person-大根田裕也": {
       "trainer": {
+        "name": "大根田 裕也",
         "fields": {
           "生年月日": "1931年5月2日",
           "出身地": "京都府",
           "所属": "栗東",
+          "初免許年": "1970年",
           "引退年月日": "2002年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000140/3E",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100140/25",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0140.jpg",
         "status": "retired"
@@ -3878,10 +4068,12 @@
     },
     "person-角居勝彦": {
       "trainer": {
+        "name": "角居 勝彦",
         "fields": {
           "生年月日": "1964年3月28日",
           "出身地": "石川県",
           "所属": "栗東",
+          "初免許年": "2000年",
           "引退年月日": "2021年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001053/2C",
@@ -3892,10 +4084,12 @@
     },
     "person-松田国英": {
       "trainer": {
+        "name": "松田 国英",
         "fields": {
           "生年月日": "1950年9月28日",
           "出身地": "北海道",
           "所属": "栗東",
+          "初免許年": "1995年",
           "引退年月日": "2021年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001011/68",
@@ -3906,10 +4100,12 @@
     },
     "person-石坂正": {
       "trainer": {
+        "name": "石坂 正",
         "fields": {
           "生年月日": "1950年12月24日",
           "出身地": "佐賀県",
           "所属": "栗東",
+          "初免許年": "1997年",
           "引退年月日": "2021年2月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001022/5F",
@@ -3933,10 +4129,12 @@
     },
     "person-松田博資": {
       "trainer": {
+        "name": "松田 博資",
         "fields": {
           "生年月日": "1946年1月29日",
           "出身地": "佐賀県",
           "所属": "栗東",
+          "初免許年": "1981年",
           "引退年月日": "2016年2月29日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000348/32",
@@ -3947,10 +4145,12 @@
     },
     "person-橋口弘次郎": {
       "trainer": {
+        "name": "橋口 弘次郎",
         "fields": {
           "生年月日": "1945年10月5日",
           "出身地": "宮崎県",
           "所属": "栗東",
+          "初免許年": "1980年",
           "引退年月日": "2016年2月29日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000343/76",
@@ -4052,10 +4252,12 @@
     },
     "person-村山明": {
       "trainer": {
+        "name": "村山 明",
         "fields": {
           "生年月日": "1971年8月18日",
           "出身地": "東京都",
           "所属": "栗東",
+          "初免許年": "2008年",
           "引退年月日": "2025年3月4日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001107/8F",
@@ -4118,10 +4320,12 @@
     },
     "person-国枝栄": {
       "trainer": {
+        "name": "国枝 栄",
         "fields": {
           "生年月日": "1955年4月14日",
           "出身地": "岐阜県",
           "所属": "美浦",
+          "初免許年": "1989年",
           "引退年月日": "2026年3月3日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000399/D5",
@@ -4223,15 +4427,258 @@
     },
     "person-小野幸治": {
       "trainer": {
+        "name": "小野 幸治",
         "fields": {
           "生年月日": "1944年8月11日",
           "出身地": "香川県",
           "所属": "栗東",
+          "初免許年": "1982年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000350/3D",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100350/24",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0350.jpg",
+        "status": "retired"
+      }
+    },
+    "person-鷹野宏史": {
+      "jockey": {
+        "name": "鷹野 宏史",
+        "fields": {
+          "生年月日": "1964年10月4日",
+          "初免許年": "2008年",
+          "出身地": "高知県",
+          "所属": "栗東",
+          "所属厩舎": "フリー",
+          "引退年月日": "2011年12月20日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk001121/DA",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/joc/1121.jpg",
+        "status": "retired"
+      }
+    },
+    "person-小谷祐司": {
+      "jockey": {
+        "name": "小谷 祐司",
+        "fields": {
+          "生年月日": "1968年2月3日",
+          "初免許年": "1986年",
+          "出身地": "島根県",
+          "所属": "栗東",
+          "引退年月日": "1994年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000653/7C",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/joc/0653.jpg",
+        "status": "retired"
+      }
+    },
+    "person-崎山博樹": {
+      "trainer": {
+        "name": "崎山 博樹",
+        "fields": {
+          "生年月日": "1950年12月14日",
+          "出身地": "鹿児島県",
+          "所属": "栗東",
+          "初免許年": "1984年",
+          "引退年月日": "2018年11月29日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000365/64",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0365.jpg",
+        "status": "retired"
+      }
+    },
+    "person-福島信晴": {
+      "trainer": {
+        "name": "福島 信晴",
+        "fields": {
+          "生年月日": "1947年5月3日",
+          "出身地": "岡山県",
+          "所属": "栗東",
+          "初免許年": "1988年",
+          "引退年月日": "2018年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000396/31",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0396.jpg",
+        "status": "retired"
+      }
+    },
+    "person-小原伊佐美": {
+      "trainer": {
+        "name": "小原 伊佐美",
+        "fields": {
+          "生年月日": "1944年2月15日",
+          "出身地": "宮崎県",
+          "所属": "栗東",
+          "初免許年": "1979年",
+          "引退年月日": "2014年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100337/22",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0337.jpg",
+        "status": "retired"
+      }
+    },
+    "person-清水出美": {
+      "trainer": {
+        "name": "清水 出美",
+        "fields": {
+          "生年月日": "1943年11月1日",
+          "出身地": "大阪府",
+          "所属": "栗東",
+          "初免許年": "1984年",
+          "引退年月日": "2014年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100369/7B",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0369.jpg",
+        "status": "retired"
+      }
+    },
+    "person-武宏平": {
+      "trainer": {
+        "name": "武 宏平",
+        "fields": {
+          "生年月日": "1943年4月13日",
+          "出身地": "京都府",
+          "所属": "栗東",
+          "初免許年": "1976年",
+          "引退年月日": "2014年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100221/25",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0221.jpg",
+        "status": "retired"
+      }
+    },
+    "person-中野渡清一": {
+      "trainer": {
+        "name": "中野渡 清一",
+        "fields": {
+          "生年月日": "1941年4月6日",
+          "出身地": "青森県",
+          "所属": "美浦",
+          "初免許年": "1988年",
+          "引退年月日": "2010年10月20日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100394/00",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0394.jpg",
+        "status": "retired"
+      }
+    },
+    "person-吉永正人": {
+      "trainer": {
+        "name": "吉永 正人",
+        "fields": {
+          "生年月日": "1941年10月18日",
+          "出身地": "鹿児島県",
+          "所属": "美浦",
+          "初免許年": "1989年",
+          "引退年月日": "2006年9月11日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100403/FB",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0403.jpg",
+        "status": "retired"
+      }
+    },
+    "person-土門一美": {
+      "trainer": {
+        "name": "土門 一美",
+        "fields": {
+          "生年月日": "1947年3月28日",
+          "出身地": "大阪府",
+          "所属": "栗東",
+          "初免許年": "1980年",
+          "引退年月日": "2005年2月24日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100342/D1",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0342.jpg",
+        "status": "retired"
+      }
+    },
+    "person-野平祐二": {
+      "trainer": {
+        "name": "野平 祐二",
+        "fields": {
+          "生年月日": "1928年3月20日",
+          "出身地": "東京都",
+          "所属": "美浦",
+          "初免許年": "1975年",
+          "引退年月日": "2000年2月29日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100274/E0",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0274.jpg",
+        "status": "retired"
+      }
+    },
+    "person-伊藤修司": {
+      "trainer": {
+        "name": "伊藤 修司",
+        "fields": {
+          "生年月日": "1930年2月22日",
+          "出身地": "兵庫県",
+          "所属": "栗東",
+          "初免許年": "1964年",
+          "引退年月日": "2000年2月29日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100114/14",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0114.jpg",
+        "status": "retired"
+      }
+    },
+    "person-荻野光男": {
+      "trainer": {
+        "name": "荻野 光男",
+        "fields": {
+          "生年月日": "1925年1月19日",
+          "出身地": "静岡県",
+          "所属": "栗東",
+          "初免許年": "1971年",
+          "引退年月日": "1999年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100145/E1",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0145.jpg",
+        "status": "retired"
+      }
+    },
+    "person-鈴木清": {
+      "trainer": {
+        "name": "鈴木 清",
+        "fields": {
+          "生年月日": "1924年9月5日",
+          "出身地": "東京都",
+          "所属": "美浦",
+          "初免許年": "1953年",
+          "引退年月日": "1998年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100207/97",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0207.jpg",
+        "status": "retired"
+      }
+    },
+    "person-二本柳俊夫": {
+      "trainer": {
+        "name": "二本柳 俊夫",
+        "fields": {
+          "生年月日": "1920年9月8日",
+          "出身地": "神奈川県",
+          "所属": "美浦",
+          "初免許年": "1957年",
+          "引退年月日": "1997年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100271/3C",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0271.jpg",
         "status": "retired"
       }
     }
@@ -64909,6 +65356,165 @@
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=HCY&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=HCY&season=Previous",
       "observed_at": "2026-10-16"
+    },
+    "person-b.アヴドゥラ": {
+      "name": "艾道拿",
+      "en": "Brenton Avdulla",
+      "nationality": "澳洲",
+      "age": 35,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/AVB.jpg?rev=aca67e1d4904445888cdfb10205e92da&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "35歲",
+        "背景": "澳洲騎師艾道拿曾為墨爾本的前列見習生，一次偶爾與練馬師活侯夫人的通電，令他決定以悉尼為基地，並一直留在新南威爾斯省。他於2017/2018年度馬季榮膺悉尼冠軍騎師。他的代表作包括先後憑「耀天集」（2018年） 及「焰火萬丈」（2022年）兩度揚威澳洲最著名的兩歲馬賽事金拖鞋大賽。他至今已勝出十三項一級賽，而首次為他揚威一級賽的是「傾心客」，該駒於2010年勝出航班錦標。他迄今令人最津津樂道的一級賽勝利，或數2016年夥拍「離島魄力」以過百倍的冷門身分攻下維多利亞賽馬會橡樹大賽，該役艾道拿在費明頓馬場採取中段發力戰術，結果以接近四個馬位之先勇奪錦標。近季他與多名澳洲頂級練馬師建立了緊密的合作關係，包括華禮納、李善、以及賀米高、賀維恩及賀嘉時。2022年，他從嚴重的頸部傷勢中康復過來，並隨即能取得佳績。艾道拿於2022/2023年度馬季後期首次來港短期策騎，合共勝出三場賽事，繼而於2023/2024年度馬季全季在港策騎，累積三十三場頭馬。艾道拿該季在港策騎取得突破，夥拍「加州星球」攻下女皇銀禧紀念盃及阿喬斯短途錦標兩項一級賽，並兩度揚威二級賽，分別憑「好眼光」勝出精英碗，以及主策「美麗同享」攻下主席錦標。他於 2024/2025年度馬季取得豐碩成果，共累積四十七捷，為在港至今成績最佳的一季，季內並憑「美麗同享」攻下精英碟及策騎「中華盛景」勝出慶典盃，增添兩項三級賽勝仗。他於2026年6月憑「先到先得」贏得在港第一百場頭馬。2025/2026年度馬季，他共取得二十一捷。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=AVB&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=AVB&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-m.ギュイヨン": {
+      "name": "紀仁安",
+      "en": "Maxime Guyon",
+      "nationality": "法國",
+      "age": 37,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/GM.jpg?rev=92bda172480949ddb2aa3dc3188cef9f&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "37歲",
+        "背景": "紀仁安自小在法國習騎，畢業於古維厄風車騎師學校，並於2005年開始從騎，跟隨法國頂級練馬師費伯華學藝。費伯華曾表示紀仁安極具策騎天賦，可望成為歷來最優秀的騎師之一。2008年1月獲發騎師牌照之後，紀仁安的事業發展迅速，於2009年策騎「勇騎兵」攻下巴黎大賽，奪得其首項一級賽冠軍。他迄今勝出超過五十項一級賽。2010/2011年度馬季，他首度來港客串，曾夥拍香港馬王「雄心威龍」攻下香港經典盃和香港打吡大賽。紀仁安曾四度榮膺法國冠軍騎師。自2015年以來他擔任馬主Wertheimer et Frere的主任騎師。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=GM&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=GM&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-c.ルメール": {
+      "name": "李慕華",
+      "en": "Christophe Lemaire",
+      "nationality": "法國",
+      "age": 47,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/LC.jpg?rev=5311ea10e3cd4677b08d0e3a832e0261&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "47歲",
+        "背景": "李慕華於2004年主策法國冠軍雌馬Divine Proportions創下佳績，因而聲名大噪。兩年後，他策騎雌馬「自豪」先後勝出英國冠軍錦標及香港盃兩項大賽。歷年來，他騎過的頂級頭馬還有「勝多利大」、「馬勁飛」、「小艦隊」、「迷濤」，以及於2011年勇奪墨爾本盃的「多利得」。他於2005年憑「真心呼喚」勝出有馬紀念賽，首次在日本贏得大賽冠軍，而這對人馬組合翌年再攻下杜拜司馬經典賽。李慕華迄今合共勝出六十多場一級賽頭馬，包括主策星級雌馬「伏特加」首度摘下日本盃，至今他已四奪該賽的桂冠。2015年初，他與杜滿萊成為首兩位獲日本中央競馬會發給全季牌照的海外騎師。2016年，他在日本取得單日八捷的佳績，追平了頂尖好手武豊所創下的單日最多頭馬紀錄。2017年，李慕華於季內勝出一百九十九場日本中央競馬會賽事，成為首位登上日本冠軍騎師寶座的外國騎師。2023年，他不但再度榮膺日本中央競馬會冠軍騎師，更刷新了單季最多獎金紀錄。同年，李慕華夥拍殿堂級佳駟「春秋分」勝出四項一級賽。2025年，他成為首位連續三年勝出菊花賞的騎師，並分別主策「巧繡生花」及「蒙面舞會」攻下秋華賞及秋季天皇賞。李慕華的另外三場日本盃勝仗分別夥拍「杏目」（2018年及2019年）及「春秋分」（2023年）取得。2025年，他合共取得一百四十場頭馬，連續三年榮膺日本中央競馬會冠軍騎師，也是他從騎以來第八度封王。",
+        "重要成就": "日本中央競馬會冠軍騎師（以頭馬數目計）（2017年至2021年、2023年、2024年及2025年）；國際騎師錦標賽冠軍（2009年平頭冠軍）。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=LC&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=LC&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-m.バルザローナ": {
+      "name": "巴米高",
+      "en": "Mickael Barzalona",
+      "nationality": "法國",
+      "age": 35,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/BAM.jpg?rev=0f9ef99c8f404de1a2509834a587bf69&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "35歲",
+        "背景": "巴米高生於法國亞維儂市，他的祖父Christian是法屬科西嘉島的練馬師，叔伯輩Armand曾是一位平地賽和跳欄賽騎師。他出道初期追隨法國著名練馬師費伯華學藝，至今二人仍保持合作。巴米高曾擔任高多芬陣營在法國的首席騎師，其後轉任阿加汗陣營的主帥。2011年，他以十九歲之齡出戰杜拜賽馬嘉年華賽事，為高多芬勝出多項大賽。隨後他延續佳績，於同年6月策騎「人人為我」，為費伯華及古摩亞攻下著名的英國打吡大賽。同年於2011/2012年度馬季，他來港作短期策騎，其間出賽四十二次取得一勝。巴米高於2012年夥拍「蒙泰羅索」勇奪杜拜世界盃冠軍。2017年，他夥拍「攻心如焚」攻下育馬者盃草地大賽。他於2021年策騎「笑來威」在雅士谷勝出英國冠軍錦標，同年以一百九十二場頭馬榮膺法國平地賽馬冠軍騎師。巴米高於2024年勇奪國際騎師錦標賽冠軍，隨後於2025年屢獲佳績，包括與合作無間的「格倫島」攜手攻下英皇錦標、英國冠軍錦標及聖格盧大賽三項一級賽，更策騎阿加汗名下的「得令星」揚威凱旋門大賽，取得從騎以來最重要的勝仗。此外，他也於今年勝出法國一千堅尼、歐洲大賽及育馬者盃雌馬草地大賽。",
+        "重要成就": "法國平地賽馬冠軍騎師（2021年）；國際騎師錦標賽冠軍（2024年）。",
+        "國際騎師錦標賽往績": "2024年冠軍； 2023年第六名；2021年平頭亞軍；2020年第十一名；2018年平頭第八名；2016年第十名。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=BAM&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=BAM&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-c.デムーロ": {
+      "name": "杜滿樂",
+      "en": "Cristian Demuro",
+      "nationality": "意大利",
+      "age": 34,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/DC.jpg?rev=2e8171237c9a439f8b8f6bdaee07871b&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "34歲",
+        "背景": "杜滿樂是2009年意大利冠軍見習騎師，並於2011年以十九歲之齡首次奪得意大利冠軍騎師殊榮。他更於2012年憑二百六十四場頭馬，打破李寶利所創下在一個意大利馬季內贏得最多頭馬的紀錄。杜滿樂現為法國頂級騎師之一，並與兄長杜滿萊一樣在日本取得優異賽績，至今已在當地取得五項一級賽頭馬。杜滿樂曾在歐洲勝出多項一級賽，包括夥拍「設計名師」（2020年）及「頂級衝力」（2023年）兩度攻下凱旋門大賽，也憑「巴米托」（2017年）、「設計名師」（2019年） 及「頂級衝力」（2023年）三勝法國打吡大賽。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=DC&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=DC&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-横山和生": {
+      "name": "橫山和生",
+      "en": "Kazuo Yokoyama",
+      "nationality": "日本",
+      "age": 32,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/YKA.jpg?rev=edb92ffe80164dee9fddfb0d2a6e3910&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "32歲",
+        "背景": "橫山和生出自賽馬世家，祖父橫山富雄、父親橫山典弘及胞弟橫山武史均是騎師。橫山和生於2011年自日本中央競馬會的競馬學校畢業後獲發騎師牌照，同年3月5日在中山競馬場舉行的一場從未勝出馬賽中首次與父親橫山典弘同場交鋒，結果取得第六名，其父則獲季軍。橫山和生於2022年策騎「領銜」揚威春季天皇賞，不但摘下個人首項一級賽桂冠，也使他成為橫山家族第三代贏得此賽的成員，此前他的祖父橫山富雄曾於1971年主策Mejiro Musashi勝出春季天皇賞，父親橫山典弘更先後於1996年（Sakura Laurel）、2004年（Ingrandire）及2015年（「黃金船」）三度贏得這項大賽。2022年，橫山和生也憑「領銜」攻下寶塚紀念賽，與他的祖父及父親看齊。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=YKA&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=YKA&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-c.スミヨン": {
+      "name": "蘇銘倫",
+      "en": "Christophe Soumillon",
+      "nationality": "比利時",
+      "age": 45,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/SC.jpg?rev=778ecd9b997e424dbfbd2e8198398cc6&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "45歲",
+        "背景": "來自比利時的頂級好手蘇銘倫，其父親Jean-Marc 是跳欄賽騎師。擔任見習騎師時，蘇銘倫跟隨在尚蒂伊設廄的鮑庭學藝，於1997年11月贏得個人首場頭馬，並於1999年成為法國冠軍見習騎師。蘇銘倫甚具策騎天分，迄今已十度登上法國冠軍騎師寶座。他於2018年在歐洲贏得三百零五場頭馬，創下一項紀錄。蘇銘倫曾兩度擔任馬主阿加汗的主帥，並為阿加汗贏得多場重要勝仗，最為人熟知的包括分別策騎「帶來吉利」和出色雌馬「實夠威」兩勝凱旋門大賽。他曾在歐洲、日本、香港、杜拜、加拿大及美國勝出一級賽。2016年，他夥拍「好戰王」摘下愛爾蘭冠軍錦標及英國冠軍錦標。他也曾策騎高多芬名下的「轟雷暴雪」，於2018及2019年連勝兩屆杜拜世界盃。他曾一再在香港客串並取得好成績，包括夥拍「爆冷」（2006年）攻下香港打吡大賽。他也曾主轡「好爸爸」（2008年）及「頌讚火星」（2019年）兩度勝出香港一哩錦標。莫雅因傷缺陣後，這位比利時好手於2025年下半年主要為岳伯仁效力，為他帶來多項一級賽勝仗。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=SC&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=SC&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-o.マーフィー": {
+      "name": "莫艾誠",
+      "en": "Oisin Murphy",
+      "nationality": "愛爾蘭",
+      "age": 31,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/MOD.jpg?rev=a18adc183ea646c495111c560508a9b9&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "31歲",
+        "背景": "莫艾誠於2019年以二百二十場頭馬首次榮膺英國冠軍騎師，同年並策騎「文雅之士」勝出日本盃。他其後於2020年、2021年、2024年及2025年再登英國冠軍騎師寶座。本身來自愛爾蘭的莫艾誠祖籍基拉尼，最初策騎小馬出身，又在曾是卓定咸金盃大賽得勝騎師的舅父Jim Culloty教導下習騎。求學時，他趁暑假在練馬師史德克及岳伯仁的馬房工作，其後於2012年在英國練馬師包義定的馬房擔任見習騎師。2013年，他於十八歲時初次策騎出賽，首季贏得四十一場頭馬，包括在歷史悠久的短途讓賽艾亞金盃賽馬日中取得四捷。莫艾誠曾於冬季先後在澳洲及阿聯酋短期策騎，並取得佳績。其後，他於2016/2017年度冬季首次來港客串，其間共取得四場頭馬。他於2024年主策「遠飛標槍」揚威香港瓶，取得個人在港最重要的勝仗。2017年，他憑「熱烈喝采」在森林大賽中奪冠，勝出個人首項一級賽。兩週後，他遠赴加拿大夥拍「金髮俏馬」攻下戴萊錦標。莫艾誠近年與「飛雀」、「樂於助人」及「主演」等佳駟合作無間。而他最近的一級賽冠軍為夥拍「御冠軍」在沙特阿拉伯攻下2026年新未來城草地盃。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MOD&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MOD&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-t.マーカンド": {
+      "name": "馬昆",
+      "en": "Tom Marquand",
+      "nationality": "英國",
+      "age": 28,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/MTA.jpg?rev=b8ce94c808b648679d8fcab52242d414&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "28歲",
+        "背景": "馬昆並非生於賽馬家族，但早於十二歲時已決定學習騎馬，因而接觸到小馬賽事，並入讀英國騎師學校，其後到威爾特郡跟隨向能學藝，邁出從騎生涯中最重要一步。2015年，他憑五十四場頭馬榮膺英國冠軍見習騎師。他於2017年夥拍「安娜列林」在梭士百利攻下三級賽Dick Poole雌馬錦標，打開分級賽勝門。2018年，馬昆首次勝出超過一百場頭馬，並於該年年底赴澳洲為練馬師奧詩效力六星期。他返回歐洲後再奪兩項三級賽冠軍，其中一項在法國聖格盧取得。他於2020年再次到澳洲作短期客串，其間曾策騎郗國思麾下的「加踏步」分別在玫瑰崗及蘭域攻下蘭威錦標及女皇伊利沙伯錦標兩項一級賽，深受澳洲馬迷歡迎。馬昆於2020年也曾主策Galileo Chrome在唐加士達勝出聖烈治錦標，初嘗英國一級賽及經典賽勝果；其後再度夥拍「加踏步」，於英國冠軍錦標賽馬日在雅士谷摘下英國冠軍錦標。馬昆曾於2022年在跑馬地舉行的國際騎師錦標賽獲得平頭冠軍。他於2025年三奪一級賽頭馬。馬昆於2022年與杜苑欣結為夫婦。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MTA&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MTA&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-三浦皇成": {
+      "name": "三浦皇成",
+      "en": "Kosei Miura",
+      "nationality": "日本",
+      "age": 35,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/MIK.jpg?rev=6242ffc290db4a5a8a90ce0b1099c71a&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "35歲",
+        "背景": "在東京練馬區出生的三浦皇成於2008年出道，於從騎首年即一鳴驚人，取得九十一場勝仗，不但以最多頭馬榮膺2008年日本中央競馬會冠軍新秀騎師，更打破之前由武豊保持的六十九勝新秀騎師紀錄。三浦皇成的熱誠及技術為他在馬壇贏得尊崇。他於2025年策騎「紅瑪瑙」攻下短途馬錦標，首奪一級賽勝仗。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MIK&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MIK&season=Previous",
+      "observed_at": "2026-10-16"
+    },
+    "person-川田将雅": {
+      "name": "川田將雅",
+      "en": "Yuga Kawada",
+      "nationality": "日本",
+      "age": 40,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/KAY.jpg?rev=2254a9d1e5d74142becf790130a42a04&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "40歲",
+        "背景": "川田將雅的曾祖父是日本地方競馬全國協會騎師，而祖父和父親均為日本地方競馬全國協會練馬師。川田將雅於2004年獲發日本中央競馬會騎師牌照，至今累積逾二千二百六十場日本中央競馬會賽事頭馬，更是日本中央競馬會歷來勝出全部五項經典賽的十一位騎師之一，包括於2008年憑「北國隊長」勝出日本二千堅尼、於2014年策騎「織女星」攻下日本一千堅尼、於2016年夥拍「豐收節」摘下日本打吡大賽冠軍、於2012年主策「貴婦人」攻下日本橡樹大賽，以及於2010年憑Big Week 勝出菊花賞。川田將雅於2022年榮膺日本中央競馬會冠軍騎師，並於2023年憑最高勝出率榮獲日本中央競馬會大獎，是繼2013年、2014年、2019年、2020年、2021年及2022年後第七度贏得此項殊榮。2021年，他夥拍「唯獨愛你」先後勝出育馬者盃雌馬草地大賽（一級賽），以及該駒的告別戰香港盃（一級賽）。他於2023年夥拍「自由島」橫掃日本雌馬三冠大賽全部三關冠軍，成績斐然。2025年，川田將雅主策「遠觀天象」攻下安田紀念賽及一哩冠軍賽。",
+        "重要成就": "日本中央競馬會冠軍騎師（2022年）；世界星級騎師大賽冠軍（2019年）；識價盃勝出隊伍隊長（2019年）。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=KAY&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=KAY&season=Previous",
+      "observed_at": "2026-10-16"
     }
-  }
+  },
+  "jra_person_failures": {}
 }

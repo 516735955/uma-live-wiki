@@ -12,6 +12,8 @@ from bs4 import BeautifulSoup
 
 
 def person_key(value):
+    parts = value.split(',')
+    if len(parts) == 2: value = ' '.join(reversed(parts))
     return re.sub(r'[^a-z]', '', ''.join(c for c in unicodedata.normalize('NFKD', value).casefold() if not unicodedata.combining(c)))
 
 
@@ -44,6 +46,7 @@ def jockey_profile(chinese_html, english_html, source, english_source, expected)
         label = cell.find(['b','strong'])
         if not label: continue
         key = label.get_text(' ', strip=True).strip('：: ')
+        if key == '簡介': key = '背景'
         if key not in ['年齡','背景','重要成就','國際騎師錦標賽往績']: continue
         fields[key] = cell.get_text(' ', strip=True)[len(label.get_text(' ', strip=True)):].strip()
     age = re.fullmatch(r'(\d+)歲', fields.get('年齡',''))
