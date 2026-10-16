@@ -67320,6 +67320,47 @@
           "source": "https://www.f-keiba.com/guide/index.html"
         }
       ]
+    },
+    "course-ヘイドック": {
+      "name": "ヘイドック",
+      "source": "https://www.thejockeyclub.co.uk/haydock/about/",
+      "source_label": "英国赛马会 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.thejockeyclub.co.uk/globalassets/racecourses/haydock-park/haydock_park_parade_ring.jpeg",
+          "label": "亮相圈",
+          "source": "https://www.thejockeyclub.co.uk/haydock/about/"
+        }
+      ]
+    },
+    "course-エプソム": {
+      "name": "エプソム",
+      "source": "https://www.thejockeyclub.co.uk/epsom/about/",
+      "source_label": "英国赛马会 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.thejockeyclub.co.uk/globalassets/racecourses/epsom-downs/visitor-info/epsom_views_parking_paradering.jpg",
+          "label": "亮相圈",
+          "source": "https://www.thejockeyclub.co.uk/epsom/about/"
+        },
+        {
+          "url": "https://www.thejockeyclub.co.uk/globalassets/racecourses/epsom-downs/about/epsom_downs_ariel_shot.jpg",
+          "label": "赛道与看台",
+          "source": "https://www.thejockeyclub.co.uk/epsom/about/"
+        }
+      ]
+    },
+    "course-ニューマーケット": {
+      "name": "ニューマーケット",
+      "source": "https://www.thejockeyclub.co.uk/newmarket/about/",
+      "source_label": "英国赛马会 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.thejockeyclub.co.uk/globalassets/racecourses/newmarket/visitor-info/newmarket_accessibility.jpg",
+          "label": "赛道与观赛区",
+          "source": "https://www.thejockeyclub.co.uk/newmarket/about/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

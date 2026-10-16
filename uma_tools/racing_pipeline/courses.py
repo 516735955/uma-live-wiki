@@ -53,6 +53,26 @@ def operator_course_photos(html, url, expected_name):
     from bs4 import BeautifulSoup
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
+    british = {
+        'https://www.thejockeyclub.co.uk/newmarket/about/': ('ニューマーケット', 'Find Out About Newmarket Racecourse', {
+            '/globalassets/racecourses/newmarket/visitor-info/newmarket_accessibility.jpg': '赛道与观赛区'}),
+        'https://www.thejockeyclub.co.uk/epsom/about/': ('エプソム', 'About Epsom Downs Racecourse', {
+            '/globalassets/racecourses/epsom-downs/visitor-info/epsom_views_parking_paradering.jpg': '亮相圈',
+            '/globalassets/racecourses/epsom-downs/about/epsom_downs_ariel_shot.jpg': '赛道与看台'}),
+        'https://www.thejockeyclub.co.uk/haydock/about/': ('ヘイドック', 'Find Out About Haydock Park Racecourse', {
+            '/globalassets/racecourses/haydock-park/haydock_park_parade_ring.jpeg': '亮相圈'})}
+    if url in british:
+        name, title, scenes = british[url]
+        if expected_name != name or not soup.title or soup.title.get_text(strip=True) != title:
+            raise ValueError('British operator venue guide identity changed')
+        photos = {}
+        for image in soup.select('img[src]'):
+            original = urlsplit(urljoin(url, image['src']))
+            if original.hostname != 'www.thejockeyclub.co.uk' or original.path not in scenes: continue
+            source = original._replace(query='', fragment='').geturl()
+            photos[source] = {'url': source, 'label': scenes[original.path], 'source': url}
+        if len(photos) != len(scenes): raise ValueError('British operator venue photographs are incomplete')
+        return {'name': expected_name, 'source': url, 'source_label': '英国赛马会 · 场地介绍', 'images': list(photos.values())}
     if url == 'https://www.f-keiba.com/guide/index.html':
         if (expected_name != '船橋' or not soup.title or soup.title.get_text(strip=True) != '船橋競馬場ガイド｜船橋ケイバ'
                 or not any(heading.get_text(' ', strip=True) == '船橋競馬場ガイド' for heading in soup.select('h1'))):

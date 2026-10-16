@@ -8,6 +8,11 @@ from racing_pipeline.sources import text, number
 from racing_pipeline.prizes import published_prizes
 
 
+def race_title(value):
+    """Decode the JRA archive's private-use spelling of 逢 in race titles."""
+    return str(value or '').replace('\ue60e', '逢')
+
+
 def retrospective_horse(html, url, horse, expected_profile):
     """Read a horse's own career from the Racing Viewer memorial collection."""
     from racing_pipeline.sources import profile_identity, pedigree_name
@@ -100,7 +105,7 @@ def parse_jra_result(html, url, race_id):
             'earnings':None,'sire':{},'dam':{},'affiliation':''})
     if not entrants:
         raise ValueError('JRA result contains no entrants')
-    name = text(header.select_one('.race_name'))
+    name = race_title(text(header.select_one('.race_name')))
     grade = header.select_one('.grade_icon img')
     course = text(header.select_one('.course'))
     surface = '芝' if '芝' in course else 'ダート' if 'ダート' in course else '障害' if '障' in course else ''
@@ -154,7 +159,7 @@ def parse_jra_horse(html,url,include_records=True):
         jockey_url=urljoin(url,command[1])+'?CNAME='+command[2] if command else ''
         records.append({'race_id':race_id,'source_url':target,'record_source':url,
             'date':f'{int(date[1])}-{int(date[2]):02}-{int(date[3]):02}',
-            'track':text(cells[1]),'name':text(anchor or cells[2]),'grade':grade['alt'] if grade else '',
+            'track':text(cells[1]),'name':race_title(text(anchor or cells[2])),'grade':grade['alt'] if grade else '',
             'surface':distance[1] if distance else '', 'distance':int(distance[2]) if distance else None,
             'condition':text(cells[4]),'field':number(text(cells[5])),'popularity':number(text(cells[6])),
             'place':text(cells[7]),'jockey':{'name':text(jockey or cells[8]),'url':jockey_url},

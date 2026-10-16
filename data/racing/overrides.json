@@ -27716,6 +27716,9 @@
     "東京ホースレーシング": "东京赛马"
   },
   "terms": {
+    "名古屋ChCシナモン賞(中央交流) (３": "名古屋ChC肉桂赏（中央交流）",
+    "名古屋ChCミント賞(中央交流) (３)": "名古屋ChC薄荷赏（中央交流）",
+    "名古屋ChCマスカット賞(中央交流) (": "名古屋ChC麝香葡萄赏（中央交流）",
     "フランス": "法国",
     "イタリア": "意大利",
     "フェアリーステークス": "妖精锦标",
@@ -27902,7 +27905,7 @@
     "バーナードバルークH": "伯纳德巴鲁克让磅赛",
     "ラトガーズH": "罗格斯让磅赛",
     "オークツリー招待H": "橡树邀请让磅赛",
-    "ハリウッドターフCH": "好莱坞草地俱乐部让磅赛",
+    "ハリウッドターフCH": "好莱坞草地杯",
     "ハリウッドターフH": "好莱坞草地让磅赛",
     "ヘンリーPラッセルH": "亨利拉塞尔让磅赛",
     "ゴールデンゲートH": "金门让磅赛",
@@ -33220,6 +33223,7 @@
       ]
     },
     "course-ヘイドック": {
+      "photo_source": "https://www.thejockeyclub.co.uk/haydock/about/",
       "zh": "希铎公园赛马场",
       "ja": "ヘイドック",
       "en": "Haydock Park",
@@ -34214,14 +34218,54 @@
       "sources": [{"label": "Woodbine Entertainment 官方沿革", "url": "https://woodbine.com/corporate/about/"}, {"label": "加拿大骑手协会 场地与材质沿革", "url": "https://www.jockeyscanada.com/racetracks/woodbine/"}, {"label": "活拜 官方内圈草地开场与赛道参数（2019）", "url": "https://woodbine.com/page/91/?attachment_id=&mo=3&yr=2021"}]
     },
     "course-エプソム": {
-      "en": "Epsom Downs Racecourse", "country": "英国", "region": "萨里郡叶森", "status": "使用中", "surfaces": ["草地"],
-      "official_url": "https://www.thejockeyclub.co.uk/epsom/", "description": "英国德比与橡树大赛的举办地，以高低起伏和塔特纳姆弯道闻名。",
-      "facts": [["所在地", "英国 · 萨里郡叶森"], ["场地", "草地"], ["代表赛事", "英国德比、英国橡树大赛"]],
-      "paragraphs": [
-        {"title": "德比与橡树大赛的发源地", "text": "叶森唐斯位于伦敦西南的萨里郡。首届橡树大赛于1779年5月14日举行，次年5月4日创办德比。德比最初跑一英里，1784年延长至一英里半，后来成为各国同名经典赛事的先驱。"},
-        {"title": "起伏中的经典赛道", "text": "德比路线前段持续上坡，随后转入下坡，经塔特纳姆弯道进入终点直线，临近终点又再度上坡。高低变化与弯道相连，使速度、耐力和转弯时的平衡都成为比赛的重要因素。"}
+      "photo_source": "https://www.thejockeyclub.co.uk/epsom/about/",
+      "en": "Epsom Downs Racecourse",
+      "country": "英国",
+      "region": "萨里郡叶森",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
       ],
-      "sources": [{"label": "英国赛马会 德比与橡树大赛起源", "url": "https://www.thejockeyclub.co.uk/epsom-derby/about-the-event/history/the-beginning/"}, {"label": "英国赛马会 叶森赛道与骑手访谈（2023）", "url": "https://www.thejockeyclub.co.uk/epsom/media/news/2023/05/oisin-murphy-excited-about-classic-chances-on-running-lion-and-the-foxes/"}, {"label": "英国赛马会 塔特纳姆弯道", "url": "https://www.thejockeyclub.co.uk/epsom-derby/plan-your-day/enclosures/upper-tattenham/"}]
+      "official_url": "https://www.thejockeyclub.co.uk/epsom/",
+      "description": "英国德比与橡树大赛的举办地，以高低起伏和塔特纳姆弯道闻名。",
+      "facts": [
+        [
+          "所在地",
+          "英国 · 萨里郡叶森"
+        ],
+        [
+          "场地",
+          "草地"
+        ],
+        [
+          "代表赛事",
+          "英国德比、英国橡树大赛"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "德比与橡树大赛的发源地",
+          "text": "叶森唐斯位于伦敦西南的萨里郡。首届橡树大赛于1779年5月14日举行，次年5月4日创办德比。德比最初跑一英里，1784年延长至一英里半，后来成为各国同名经典赛事的先驱。"
+        },
+        {
+          "title": "起伏中的经典赛道",
+          "text": "德比路线前段持续上坡，随后转入下坡，经塔特纳姆弯道进入终点直线，临近终点又再度上坡。高低变化与弯道相连，使速度、耐力和转弯时的平衡都成为比赛的重要因素。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "英国赛马会 德比与橡树大赛起源",
+          "url": "https://www.thejockeyclub.co.uk/epsom-derby/about-the-event/history/the-beginning/"
+        },
+        {
+          "label": "英国赛马会 叶森赛道与骑手访谈（2023）",
+          "url": "https://www.thejockeyclub.co.uk/epsom/media/news/2023/05/oisin-murphy-excited-about-classic-chances-on-running-lion-and-the-foxes/"
+        },
+        {
+          "label": "英国赛马会 塔特纳姆弯道",
+          "url": "https://www.thejockeyclub.co.uk/epsom-derby/plan-your-day/enclosures/upper-tattenham/"
+        }
+      ]
     },
     "course-ローレル": {
       "aliases": ["ローレルパーク", "Laurel Park", "劳雷尔园"],
@@ -34569,11 +34613,54 @@
       "sources":[{"label":"马之博物馆 · 根岸赛马历史","url":"https://bajibunka.or.jp/uma/about.html"}]
     },
     "course-ニューマーケット": {
-      "zh":"新市场赛马场", "en":"Newmarket Racecourses", "country":"英国", "region":"新市场", "status":"使用中", "surfaces":["草地"],
-      "description":"英国平地赛马重镇，拥有罗利一哩与七月赛道。",
-      "facts":[["所在地","英国 · 新市场"],["主要赛道","罗利一哩、七月赛道"],["场地","草地"],["经营","The Jockey Club"]],
-      "paragraphs":[{"title":"两条赛道","text":"新市场赛马场由罗利一哩与七月赛道组成。春、秋赛季主要使用罗利一哩，夏季赛事则在七月赛道举行。两条赛道各有自己的看台与比赛安排。"},{"title":"英国经典赛的起点","text":"二千坚尼于1809年创设，一千坚尼于1814年首次举行，均成为英国经典赛体系的重要赛事。北方风味、勇舞者等原型马曾在新市场参赛，勇舞者于1986年赢得二千坚尼。"}],
-      "sources":[{"label":"新市场赛马场 · 官方介绍与历史","url":"https://www.thejockeyclub.co.uk/newmarket/about/"},{"label":"新市场赛马场 · 两条赛道地图","url":"https://www.thejockeyclub.co.uk/newmarket/plan-your-day/racecourse-map/"}]
+      "photo_source": "https://www.thejockeyclub.co.uk/newmarket/about/",
+      "zh": "新市场赛马场",
+      "en": "Newmarket Racecourses",
+      "country": "英国",
+      "region": "新市场",
+      "status": "使用中",
+      "surfaces": [
+        "草地"
+      ],
+      "description": "英国平地赛马重镇，拥有罗利一哩与七月赛道。",
+      "facts": [
+        [
+          "所在地",
+          "英国 · 新市场"
+        ],
+        [
+          "主要赛道",
+          "罗利一哩、七月赛道"
+        ],
+        [
+          "场地",
+          "草地"
+        ],
+        [
+          "经营",
+          "The Jockey Club"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "两条赛道",
+          "text": "新市场赛马场由罗利一哩与七月赛道组成。春、秋赛季主要使用罗利一哩，夏季赛事则在七月赛道举行。两条赛道各有自己的看台与比赛安排。"
+        },
+        {
+          "title": "英国经典赛的起点",
+          "text": "二千坚尼于1809年创设，一千坚尼于1814年首次举行，均成为英国经典赛体系的重要赛事。北方风味、勇舞者等原型马曾在新市场参赛，勇舞者于1986年赢得二千坚尼。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "新市场赛马场 · 官方介绍与历史",
+          "url": "https://www.thejockeyclub.co.uk/newmarket/about/"
+        },
+        {
+          "label": "新市场赛马场 · 两条赛道地图",
+          "url": "https://www.thejockeyclub.co.uk/newmarket/plan-your-day/racecourse-map/"
+        }
+      ]
     },
     "course-ドーヴィル": {
       "zh":"多维尔赛马场", "en":"Deauville-La Touques", "country":"法国", "region":"诺曼底多维尔", "status":"使用中", "surfaces":["草地","人工赛道"],
@@ -35263,6 +35350,7 @@
     }
   },
   "event_aliases": {
+    "event-坂山特別": "event-逢坂山特別",
     "event-かんなづき特別オープン": "event-かんなづき特別",
     "event-エンプレス杯(キヨフジ記念)": "event-エンプレス杯",
     "event-ブリーダーズゴールドカップ(": "event-ブリーダーズゴールドカップ",
@@ -35278,6 +35366,330 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-チャーチルダウンズカップ": {
+      "en": "Churchill Downs Cup",
+      "description": "1987年以飞马锦标之名创设，曾称雅灵顿杯，2025年更名为丘吉尔园杯。",
+      "facts": [
+        [
+          "创设",
+          "1987年"
+        ],
+        [
+          "改称雅灵顿杯",
+          "1992年"
+        ],
+        [
+          "改称丘吉尔园杯",
+          "2025年"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "赛事于1987年以飞马锦标之名创设，1992年改称雅灵顿杯。由于阪神与美国丘吉尔园赛马场自2022年起举办交换赛事，2025年起采用丘吉尔园杯之名。"
+        },
+        {
+          "title": "2026年比赛条件",
+          "text": "2026年为草地1600米GIII赛事，前三名可获得NHK一哩杯的优先出赛权。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA · 赛事名称与沿革（2026）",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0209.pdf"
+        }
+      ]
+    },
+    "event-京都4歳特別": {
+      "en": "Kyoto Yonsai Tokubetsu",
+      "description": "日本春季三岁马路线的历史重赏，旧制年龄名称为京都四岁特别赛，1999年最后举行。",
+      "facts": [
+        [
+          "最后举办",
+          "1999年"
+        ],
+        [
+          "名称中的年龄",
+          "旧制四岁，相当于现制三岁"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "京都四岁特别赛曾在春季举行，1999年后停办。2000年京都新闻杯由秋季移到五月，进入日本德比的前哨战路线。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA · 京都新闻杯与春季赛程沿革",
+          "url": "https://www.jra.go.jp/keiba/thisweek/2026/0509_2/race.html"
+        }
+      ]
+    },
+    "event-nhk杯": {
+      "en": "NHK Hai",
+      "description": "以草地2000米举行的历史日本德比预赛。",
+      "facts": [
+        [
+          "历史定位",
+          "日本德比预赛"
+        ],
+        [
+          "历史距离",
+          "草地2000米"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "德比预赛时代",
+          "text": "NHK杯曾作为日本德比的预赛，以草地2000米举行。1996年，采用一哩距离的NHK一哩杯创设，成为包括牡马在内的三岁马可参加的GI赛事。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA赛马博物馆 · NHK一哩杯三十届回顾展（2025）",
+          "url": "https://www.bajibunka.or.jp/keiba/pdf/20250404.pdf"
+        }
+      ]
+    },
+    "event-英ダービー": {
+      "en": "The Derby",
+      "description": "1780年创设于叶森的三岁马经典赛，1784年起采用1.5英里距离。",
+      "facts": [
+        [
+          "创设",
+          "1780年5月4日"
+        ],
+        [
+          "首届距离",
+          "1英里"
+        ],
+        [
+          "距离改为1.5英里",
+          "1784年"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "首届英国德比于1780年5月4日在叶森举行，共九匹三岁马参赛。比赛最初采用1英里，1784年延长至1.5英里。"
+        },
+        {
+          "title": "德比之名",
+          "text": "赛事名称来自第十二代德比伯爵。赛马场记述的传统故事中，伯爵与查尔斯·班伯里爵士以掷硬币决定冠名；首届冠军则归班伯里所有。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "英国赛马会 · 德比赛事起源",
+          "url": "https://www.thejockeyclub.co.uk/epsom-derby/about-the-event/history/the-beginning/"
+        }
+      ]
+    },
+    "event-ブリーダーズカップクラシック": {
+      "en": "Breeders’ Cup Classic",
+      "description": "育马者杯锦标赛的经典大赛，1984年在好莱坞园举行首届比赛。",
+      "facts": [
+        [
+          "创设",
+          "1984年"
+        ],
+        [
+          "首届举办地",
+          "好莱坞园"
+        ],
+        [
+          "2026年条件",
+          "GI · 三岁及以上 · 泥地1又1/4英里"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "首届经典大赛于1984年在好莱坞园举行，是首届育马者杯锦标赛的压轴赛事，比赛距离为1又1/4英里。"
+        },
+        {
+          "title": "2026年比赛条件",
+          "text": "2026年在基兰举行，为三岁及以上马匹参加的GI赛事，采用泥地1又1/4英里。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "育马者杯 · 1984年经典大赛回顾",
+          "url": "https://www.breederscup.com/races/bcwc/1984/classic"
+        },
+        {
+          "label": "育马者杯 · 2026年赛事条件",
+          "url": "https://nominations.breederscup.com/Championships/RaceSchedule"
+        }
+      ]
+    },
+    "event-ブリーダーズカップディスタフ": {
+      "en": "Breeders’ Cup Distaff",
+      "description": "育马者杯面向雌马的主要中距离赛事，与经典大赛、草地大赛分设。",
+      "facts": [
+        [
+          "创设",
+          "1984年"
+        ],
+        [
+          "2026年条件",
+          "GI · 三岁及以上雌马 · 泥地1又1/8英里"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "雌马大赛是1984年首届育马者杯的赛事之一。1985年在雅佳特举行的一届采用1又1/4英里。"
+        },
+        {
+          "title": "2026年比赛条件",
+          "text": "2026年在基兰举行，仅供三岁及以上雌马参加，级别为GI，距离为泥地1又1/8英里。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "育马者杯 · 1985年雌马大赛回顾",
+          "url": "https://www.breederscup.com/races/bcwc/1985/distaff"
+        },
+        {
+          "label": "育马者杯 · 2026年赛事条件",
+          "url": "https://nominations.breederscup.com/Championships/RaceSchedule"
+        }
+      ]
+    },
+    "event-ブリーダーズカップターフ": {
+      "en": "Breeders’ Cup Turf",
+      "description": "育马者杯的草地长途GI赛事，2026年在基兰以1.5英里举行。",
+      "facts": [
+        [
+          "2026年条件",
+          "GI · 三岁及以上 · 草地1.5英里"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事定位",
+          "text": "草地大赛为育马者杯的长途草地赛事，供三岁及以上马匹参加。2026年在基兰举行，级别为GI，距离为1.5英里。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "育马者杯 · 2026年赛事条件",
+          "url": "https://nominations.breederscup.com/Championships/RaceSchedule"
+        }
+      ]
+    },
+    "event-ブリーダーズカップフィリー&メアターフ": {
+      "en": "Breeders’ Cup Filly & Mare Turf",
+      "description": "1999年加入育马者杯的雌马草地GI赛事，比赛距离随举办场地调整。",
+      "facts": [
+        [
+          "创设",
+          "1999年"
+        ],
+        [
+          "首届举办地",
+          "湾流园"
+        ],
+        [
+          "2026年条件",
+          "GI · 三岁及以上雌马 · 草地1又3/16英里"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "育马者杯于1998年决定增设雌马草地赛事，1999年在湾流园首次举行。首届采用1又3/8英里，距离依据场地配置安排。"
+        },
+        {
+          "title": "2026年比赛条件",
+          "text": "2026年在基兰举行，供三岁及以上雌马参加，级别为GI，采用草地1又3/16英里。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "育马者杯 · 官方历史年表",
+          "url": "https://stats.breederscup.com/bcosShowDocument.cfm?id=31"
+        },
+        {
+          "label": "育马者杯 · 2026年赛事条件",
+          "url": "https://nominations.breederscup.com/Championships/RaceSchedule"
+        }
+      ]
+    },
+    "event-ドバイターフ": {
+      "en": "Dubai Turf",
+      "description": "迪拜世界杯赛日的草地GI赛事，原名迪拜免税店杯，2015年采用现名。",
+      "facts": [
+        [
+          "创设",
+          "1996年"
+        ],
+        [
+          "更名为迪拜草地大赛",
+          "2015年"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "赛事于1996年首次举行，原名迪拜免税店杯，2015年更名为迪拜草地大赛。"
+        },
+        {
+          "title": "草地1800米",
+          "text": "2022年采用迈丹草地1800米，级别为GI，是迪拜世界杯赛日的主要草地赛事之一。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "阿联酋赛马管理局 · 2015年更名介绍",
+          "url": "https://emiratesracing.com/news/1479"
+        },
+        {
+          "label": "迪拜赛马俱乐部 · 赛事前瞻（2022）",
+          "url": "https://dubairacingclub.com/press-releases/dubai-turf-preview-march-25-2022/"
+        },
+        {
+          "label": "迪拜赛马俱乐部 · 赛事旧称",
+          "url": "https://dubairacingclub.com/press-releases/quddwah-takes-zabeel-mile/"
+        }
+      ]
+    },
+    "event-ハリウッドターフch": {
+      "en": "Hollywood Turf Cup",
+      "description": "在好莱坞园创办的美国草地长途重赏，2014年首次在德尔马举行。",
+      "facts": [
+        [
+          "创设",
+          "1981年"
+        ],
+        [
+          "首次在德尔马举行",
+          "2014年"
+        ],
+        [
+          "1988年条件",
+          "GI · 草地1.5英里"
+        ]
+      ],
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "好莱坞草地杯于1981年创设。2014年在德尔马举行的一届，是该场历史上首场1.5英里草地比赛。"
+        },
+        {
+          "title": "管家侍从的参赛记录",
+          "text": "管家侍从参加了1988年12月24日在好莱坞园举行的好莱坞草地杯，取得第六名，当届冠军为卓越沟通者。该届为GI、距离1.5英里；其翌年和1990年参加的好莱坞草地让磅赛则采用1.25英里。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "德尔马赛马俱乐部 · 赛事创设与移场介绍（2015）",
+          "url": "https://www.dmtc.com/media/news/stable-notes-november-26-2015-565"
+        }
+      ]
+    },
     "event-根岸ステークス": {
       "description": "以横滨根岸命名的泥地重赏，是二月锦标的前哨战之一。",
       "paragraphs": [

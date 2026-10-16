@@ -17,6 +17,7 @@ from racing_pipeline.honors import achievements, annual_awards, race_name, ramon
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from racing_pipeline.race_terms import ordinary_race_title
+from racing_pipeline.jra import race_title as jra_race_title
 from build_pedigree import source_index, make_canonicalizer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -714,6 +715,8 @@ def build():
             'ja':course_name,'facts':[['名称',zh(course_name)+'赛马场']], 'paragraphs':[],
             'sources':[{'label':source_publisher(raw['source_url'])+' 场地与比赛资料','url':raw['source_url']}], 'images':[], 'records':[], 'related_horses':{}})
         original_name = raw['name'] if raw.get('source_language')!='en' else first.get('name') or raw['name']
+        if raw['source_url'].startswith('https://www.jra.go.jp/'):
+            original_name = jra_race_title(original_name)
         if re.fullmatch(r'(?:サラ系)?\d+歳(?:以上)?',unicodedata.normalize('NFKC',original_name)) and raw.get('conditions'):
             original_name=raw['conditions']
         series_name = race_name(raw.get('series_name') or original_name,course_name,raw['date'])

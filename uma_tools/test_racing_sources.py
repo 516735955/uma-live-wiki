@@ -8,7 +8,7 @@ from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading 
 from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.history import parse_result as parse_historical_result
-from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
+from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person, race_title as jra_race_title
 from racing_pipeline.courses import jra_course_photos, nar_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles
@@ -31,6 +31,28 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_jra_private_use_title_keeps_the_verified_kanji(self):
+        self.assertEqual(jra_race_title('\ue60e坂山特別'), '逢坂山特別')
+        self.assertEqual(jra_race_title('逢坂山特別'), '逢坂山特別')
+        self.assertEqual(jra_race_title('野路菊ステークス'), '野路菊ステークス')
+
+    def test_british_venue_photos_exclude_logos_other_hosts_and_other_courses(self):
+        source = 'https://www.thejockeyclub.co.uk/epsom/about/'
+        path = '/globalassets/racecourses/epsom-downs/'
+        first = path+'visitor-info/epsom_views_parking_paradering.jpg'
+        second = path+'about/epsom_downs_ariel_shot.jpg'
+        html = ('<title>About Epsom Downs Racecourse</title><img src="/logo.svg">'
+                '<img src="'+first+'?IMAGEMAX&amp;settings=crop"><img src="'+second+'">'
+                '<img src="'+first+'?settings=mobile"><img src="/globalassets/racecourses/haydock-park/other.jpg">')
+        profile = operator_course_photos(html, source, 'エプソム')
+        self.assertEqual([image['label'] for image in profile['images']], ['亮相圈', '赛道与看台'])
+        self.assertTrue(all('?' not in image['url'] for image in profile['images']))
+        for document, url, name in [(html, source, 'ヘイドック'),
+                (html.replace('About Epsom Downs Racecourse', 'Other Venue'), source, 'エプソム'),
+                (html.replace(second, '/another.jpg'), source, 'エプソム'),
+                (html.replace(second, 'https://example.com'+second), source, 'エプソム')]:
+            with self.assertRaises(ValueError): operator_course_photos(document, url, name)
+
     def test_jra_hall_horse_matches_ordered_parents_and_keeps_yen_units(self):
         source = 'https://www.jra.go.jp/gallery/dendo/horse06/'
         fields = {'馬名': 'トキノミノル', '出生年': '1948年（昭和23年）', '父': 'セフト',
@@ -1807,8 +1829,18 @@ class RacingSourceTests(unittest.TestCase):
             ('ニュージーランドトロフィー4歳ステークス', 'ニュージーランドトロフィー'),
             ('京王杯オータムハンデキャップ', '京成杯オータムハンデキャップ'),
             ('スポーツニッポン賞金杯', '京都金杯'), ('日刊スポーツ賞金杯', '中山金杯'),
-            ('京都3歳ステークス', '京都2歳ステークス')]:
+            ('京都3歳ステークス', '京都2歳ステークス'),
+            ('ハリウッドターフクラブ賞', '京都大賞典'),
+            ('ドバイデューティーフリー', 'ドバイターフ'),
+            ('ドバイデューティフリー', 'ドバイターフ'),
+            ('毎日放送賞京都4歳特別', '京都4歳特別')]:
             self.assertEqual(race_name(original), race_name(series))
+        self.assertEqual(race_name('ペガサスステークス'), race_name('チャーチルダウンズカップ'))
+        self.assertEqual(race_name('アーリントンカップ'), race_name('チャーチルダウンズカップ'))
+        self.assertNotEqual(race_name('ペガサスジャンプステークス'), race_name('チャーチルダウンズカップ'))
+        self.assertEqual(race_name('名古屋ChCシナモン賞(中央交流) (３'), '名古屋ChCシナモン賞')
+        self.assertEqual(race_name('名古屋ChCミント賞(中央交流) (３)'), '名古屋ChCミント賞')
+        self.assertEqual(race_name('名古屋ChCマスカット賞(中央交流) ('), '名古屋ChCマスカット賞')
         self.assertEqual(race_name('小倉3歳ステークス'), race_name('小倉2歳ステークス'))
         self.assertEqual(race_name('京都牝馬特別'), race_name('京都牝馬ステークス'))
         self.assertEqual(race_name('香港国際カップ'), race_name('香港カップ'))
