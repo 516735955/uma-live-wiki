@@ -18884,6 +18884,7 @@
         "zh": "优骏种马站",
         "ja": "優駿スタリオンステーション",
         "en": "Yushun Stallion Station",
+        "visit_sources": ["https://www.yushun-company.com/memorial-hall/"],
         "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Yushun_Stallion_Station",
         "description": "位于新冠町朝日的种马站，邻接优骏纪念公园。",
         "facts": [
@@ -18927,6 +18928,10 @@
           {
             "label": "官方见学项目",
             "url": "https://www.yushun-company.com/field-trip/"
+          },
+          {
+            "label": "优骏纪念馆 · 官方开放安排",
+            "url": "https://www.yushun-company.com/memorial-hall/"
           }
         ],
         "visits": [

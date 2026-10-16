@@ -33716,6 +33716,31 @@
         "source": "https://uma-furusato.com/winner_info/36710.html",
         "context_year": "2007"
       }
+    ],
+    "northern-horse-park": [
+      {
+        "url": "https://www.northern-horsepark.jp/img/top/img_horse03_pc.png",
+        "type": "厩舍",
+        "reported_caption": "きゅう舎",
+        "source": "https://www.northern-horsepark.jp/",
+        "context_year": ""
+      },
+      {
+        "url": "https://www.northern-horsepark.jp/img/top/img_nature01_pc.png",
+        "type": "花园",
+        "reported_caption": "ガーデン",
+        "source": "https://www.northern-horsepark.jp/",
+        "context_year": ""
+      }
+    ],
+    "shadai-ss": [
+      {
+        "url": "https://shadai-ss.com/wp/wp-content/themes/shadai/images/corporation_shadaigp1.jpg",
+        "type": "设施景观",
+        "reported_caption": "社台スタリオンステーション",
+        "source": "https://shadai-ss.com/aboutus/",
+        "context_year": ""
+      }
     ]
   },
   "farm_image_failures": {},
@@ -34409,219 +34434,271 @@
     }
   },
   "station_visits": {
-    "yushun-stallion": {
-      "name": "2026年种牡马见学",
-      "type": "牧场见学",
-      "paragraphs": [
-        "在优骏纪念馆办理当天登记，随工作人员前往厩舍外侧见学。"
-      ],
-      "facts": [
-        [
-          "公布期间",
-          "2026-08-01—2026-10-31，周四除外"
+    "yushun-stallion": [
+      {
+        "name": "2026年种牡马见学",
+        "type": "牧场见学",
+        "paragraphs": [
+          "在优骏纪念馆办理当天登记，随工作人员前往厩舍外侧见学。"
         ],
-        [
-          "公布时间",
-          "15:00—15:30"
+        "facts": [
+          [
+            "公布期间",
+            "2026-08-01—2026-10-31，周四除外"
+          ],
+          [
+            "公布时间",
+            "15:00—15:30"
+          ],
+          [
+            "当天登记",
+            "优骏纪念馆 10:00—15:00"
+          ],
+          [
+            "开放范围",
+            "厩舍外侧"
+          ]
         ],
-        [
-          "当天登记",
-          "优骏纪念馆 10:00—15:00"
+        "url": "https://www.yushun-company.com/field-trip/"
+      },
+      {
+        "name": "2026年优骏纪念馆",
+        "type": "纪念设施",
+        "paragraphs": [
+          "馆内展出小栗帽的优胜披肩、马服、照片与纪念资料，室外纪念区设有小栗帽等身铜像及名马纪念碑。"
         ],
-        [
-          "开放范围",
-          "厩舍外侧"
-        ]
-      ],
-      "url": "https://www.yushun-company.com/field-trip/"
-    },
-    "arrow-stud": {
-      "name": "种牡马见学",
-      "type": "牧场见学",
-      "paragraphs": [
-        "先在二十间道路牧场案内所登记，再前往牧场参加见学。"
-      ],
-      "facts": [
-        [
-          "公布期间",
-          "7月16日—10月31日"
+        "facts": [
+          [
+            "公布期间",
+            "2026-03-28—2026-11-08"
+          ],
+          [
+            "公布时间",
+            "10:00—16:00"
+          ],
+          [
+            "休馆日",
+            "周四"
+          ],
+          [
+            "入场",
+            "免费"
+          ],
+          [
+            "开放范围",
+            "纪念馆与室外纪念区"
+          ],
+          [
+            "核验日期",
+            "2026-10-16"
+          ]
         ],
-        [
-          "公布时间",
-          "15:00—16:00"
+        "url": "https://www.yushun-company.com/memorial-hall/"
+      }
+    ],
+    "arrow-stud": [
+      {
+        "name": "种牡马见学",
+        "type": "牧场见学",
+        "paragraphs": [
+          "先在二十间道路牧场案内所登记，再前往牧场参加见学。"
         ],
-        [
-          "登记截止",
-          "15:45"
-        ]
-      ],
-      "url": "https://www.arrowstud.jp/about.html"
-    },
-    "northern-lake": {
-      "name": "北方湖牧场见学",
-      "type": "预约见学",
-      "paragraphs": [
-        "截至12月的见学名额已满，2027年1月起的安排待公布。"
-      ],
-      "facts": [
-        [
-          "预约状态",
-          "暂停受理"
+        "facts": [
+          [
+            "公布期间",
+            "7月16日—10月31日"
+          ],
+          [
+            "公布时间",
+            "15:00—16:00"
+          ],
+          [
+            "登记截止",
+            "15:45"
+          ]
         ],
-        [
-          "预约渠道",
-          "竞赛马故乡日高案内所，电话申请"
-        ]
-      ],
-      "url": "https://uma-furusato.com/search_farm/105319.html"
-    },
-    "east-stud": {
-      "name": "种牡马见学",
-      "type": "预约见学",
-      "paragraphs": [
-        "通过官方X私信、在线表单或指定短信渠道预约，在见学者停车场登记入场。"
-      ],
-      "facts": [
-        [
-          "公布期间",
-          "8月20日—10月31日"
+        "url": "https://www.arrowstud.jp/about.html"
+      }
+    ],
+    "northern-lake": [
+      {
+        "name": "北方湖牧场见学",
+        "type": "预约见学",
+        "paragraphs": [
+          "截至12月的见学名额已满，2027年1月起的安排待公布。"
         ],
-        [
-          "公布时间",
-          "8:30—10:00"
+        "facts": [
+          [
+            "预约状态",
+            "暂停受理"
+          ],
+          [
+            "预约渠道",
+            "竞赛马故乡日高案内所，电话申请"
+          ]
         ],
-        [
-          "入场登记",
-          "8:30—9:00"
+        "url": "https://uma-furusato.com/search_farm/105319.html"
+      }
+    ],
+    "east-stud": [
+      {
+        "name": "种牡马见学",
+        "type": "预约见学",
+        "paragraphs": [
+          "通过官方X私信、在线表单或指定短信渠道预约，在见学者停车场登记入场。"
         ],
-        [
-          "预约截止",
-          "前一天22:00"
-        ]
-      ],
-      "url": "https://uma-furusato.com/search_farm/1360.html"
-    },
-    "versailles-resort": {
-      "name": "牧场见学",
-      "type": "牧场见学",
-      "paragraphs": [
-        "无需提前预约。到场后先在室外马场旁的商品店登记，再按现场地图参观。"
-      ],
-      "facts": [
-        [
-          "公布时间",
-          "9:00—15:00"
+        "facts": [
+          [
+            "公布期间",
+            "8月20日—10月31日"
+          ],
+          [
+            "公布时间",
+            "8:30—10:00"
+          ],
+          [
+            "入场登记",
+            "8:30—9:00"
+          ],
+          [
+            "预约截止",
+            "前一天22:00"
+          ]
         ],
-        [
-          "休园日",
-          "周四；周四逢节假日时改为次日休园"
+        "url": "https://uma-furusato.com/search_farm/1360.html"
+      }
+    ],
+    "versailles-resort": [
+      {
+        "name": "牧场见学",
+        "type": "牧场见学",
+        "paragraphs": [
+          "无需提前预约。到场后先在室外马场旁的商品店登记，再按现场地图参观。"
         ],
-        [
-          "登记地点",
-          "本场商品店"
-        ]
-      ],
-      "url": "https://www.versailles-resort.com/visit2"
-    },
-    "fushikida-farm": {
-      "name": "见学安排",
-      "type": "未开放",
-      "paragraphs": [
-        "牧场不对外开放见学。"
-      ],
-      "facts": [],
-      "source_label": "日本轻种马协会 · 见学资料",
-      "url": "https://uma-furusato.com/search_farm/1313.html"
-    },
-    "northern-horse-park": {
-      "name": "园区见学与马术体验",
-      "type": "观光牧场",
-      "paragraphs": [
-        "参观园内的退役马与马主题展示，体验骑乘、马车和小型马表演。拍卖及马拉松活动期间休园。"
-      ],
-      "facts": [
-        [
-          "4月15日—11月5日",
-          "9:00—17:00"
+        "facts": [
+          [
+            "公布时间",
+            "9:00—15:00"
+          ],
+          [
+            "休园日",
+            "周四；周四逢节假日时改为次日休园"
+          ],
+          [
+            "登记地点",
+            "本场商品店"
+          ]
         ],
-        [
-          "11月6日—4月9日",
-          "10:00—16:00"
+        "url": "https://www.versailles-resort.com/visit2"
+      }
+    ],
+    "fushikida-farm": [
+      {
+        "name": "见学安排",
+        "type": "未开放",
+        "paragraphs": [
+          "牧场不对外开放见学。"
         ],
-        [
-          "固定休园期",
-          "4月10日—4月14日"
+        "facts": [],
+        "source_label": "日本轻种马协会 · 见学资料",
+        "url": "https://uma-furusato.com/search_farm/1313.html"
+      }
+    ],
+    "northern-horse-park": [
+      {
+        "name": "园区见学与马术体验",
+        "type": "观光牧场",
+        "paragraphs": [
+          "参观园内的退役马与马主题展示，体验骑乘、马车和小型马表演。拍卖及马拉松活动期间休园。"
         ],
-        [
-          "拍卖临时休园",
-          "2026-10-19—2026-10-20"
+        "facts": [
+          [
+            "4月15日—11月5日",
+            "9:00—17:00"
+          ],
+          [
+            "11月6日—4月9日",
+            "10:00—16:00"
+          ],
+          [
+            "固定休园期",
+            "4月10日—4月14日"
+          ],
+          [
+            "拍卖临时休园",
+            "2026-10-19—2026-10-20"
+          ],
+          [
+            "核验日期",
+            "2026-10-16"
+          ]
         ],
-        [
-          "核验日期",
-          "2026-10-16"
-        ]
-      ],
-      "source_label": "日本轻种马协会 · 园区见学资料",
-      "url": "https://uma-furusato.com/search_farm/1372.html"
-    },
-    "meiwa-farm": {
-      "name": "名马墓参",
-      "type": "墓参",
-      "paragraphs": [
-        "可前往海塞克与草上飞的墓碑致意。墓参者直接前往墓碑区域，牧场建筑与放牧地不开放。"
-      ],
-      "facts": [
-        [
-          "公布期间",
-          "全年"
+        "source_label": "日本轻种马协会 · 园区见学资料",
+        "url": "https://uma-furusato.com/search_farm/1372.html"
+      }
+    ],
+    "meiwa-farm": [
+      {
+        "name": "名马墓参",
+        "type": "墓参",
+        "paragraphs": [
+          "可前往海塞克与草上飞的墓碑致意。墓参者直接前往墓碑区域，牧场建筑与放牧地不开放。"
         ],
-        [
-          "公布时间",
-          "9:00—14:00"
+        "facts": [
+          [
+            "公布期间",
+            "全年"
+          ],
+          [
+            "公布时间",
+            "9:00—14:00"
+          ],
+          [
+            "预约",
+            "墓参无需预约"
+          ],
+          [
+            "开放范围",
+            "墓碑区域"
+          ],
+          [
+            "核验日期",
+            "2026-10-16"
+          ]
         ],
-        [
-          "预约",
-          "墓参无需预约"
+        "source_label": "日本轻种马协会 · 墓参资料",
+        "url": "https://uma-furusato.com/search_farm/1127.html"
+      }
+    ],
+    "matha-farm": [
+      {
+        "name": "牧场参观与体验",
+        "type": "预约参观／骑乘体验",
+        "paragraphs": [
+          "参观日期通过牧场官网的预约入口安排。体验包括刷马、清理马房、牵行散步、喂食和牵马骑乘；照料项目及面向有经验者的骑乘需预约。"
         ],
-        [
-          "开放范围",
-          "墓碑区域"
+        "facts": [
+          [
+            "预约",
+            "官网预约入口"
+          ],
+          [
+            "照料体验",
+            "约40分钟，不能指定马匹"
+          ],
+          [
+            "午休",
+            "12:00—14:00"
+          ],
+          [
+            "核验日期",
+            "2026-10-16"
+          ]
         ],
-        [
-          "核验日期",
-          "2026-10-16"
-        ]
-      ],
-      "source_label": "日本轻种马协会 · 墓参资料",
-      "url": "https://uma-furusato.com/search_farm/1127.html"
-    },
-    "matha-farm": {
-      "name": "牧场参观与体验",
-      "type": "预约参观／骑乘体验",
-      "paragraphs": [
-        "参观日期通过牧场官网的预约入口安排。体验包括刷马、清理马房、牵行散步、喂食和牵马骑乘；照料项目及面向有经验者的骑乘需预约。"
-      ],
-      "facts": [
-        [
-          "预约",
-          "官网预约入口"
-        ],
-        [
-          "照料体验",
-          "约40分钟，不能指定马匹"
-        ],
-        [
-          "午休",
-          "12:00—14:00"
-        ],
-        [
-          "核验日期",
-          "2026-10-16"
-        ]
-      ],
-      "source_label": "牧场官方体验项目",
-      "url": "https://www.matha-farm.com/%E4%BD%93%E9%A8%93%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC-1/"
-    }
+        "source_label": "牧场官方体验项目",
+        "url": "https://www.matha-farm.com/%E4%BD%93%E9%A8%93%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC-1/"
+      }
+    ]
   },
   "retirement_rosters": {
     "versailles-resort": {
@@ -34854,8 +34931,14 @@
       "label": "JBBA 在籍资料",
       "horses": [
         {
+          "name": "ネコパンチ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-63071.html"
+        },
+        {
           "name": "メイショウドトウ(IRE)",
-          "jbis_id": "0000310442"
+          "jbis_id": "0000310442",
+          "source": "https://uma-furusato.com/search_horse/0000310442.html"
         }
       ]
     },
@@ -34865,27 +34948,78 @@
       "horses": [
         {
           "name": "インカンテーション",
-          "jbis_id": "0001126608"
+          "jbis_id": "0001126608",
+          "source": "https://uma-furusato.com/search_horse/0001126608.html"
         },
         {
           "name": "エイシンヒカリ",
-          "jbis_id": "0001137511"
+          "jbis_id": "0001137511",
+          "source": "https://uma-furusato.com/search_horse/0001137511.html"
+        },
+        {
+          "name": "キングオブコージ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-61289.html"
+        },
+        {
+          "name": "サンライズソア",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-59123.html"
         },
         {
           "name": "ダノンレジェンド(USA)",
-          "jbis_id": "0001162685"
+          "jbis_id": "0001162685",
+          "source": "https://uma-furusato.com/search_horse/0001162685.html"
+        },
+        {
+          "name": "テーオーロイヤル",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-67767.html"
         },
         {
           "name": "ハッピースプリント",
-          "jbis_id": "0001135823"
+          "jbis_id": "0001135823",
+          "source": "https://uma-furusato.com/search_horse/0001135823.html"
         },
         {
           "name": "ヒストリカル",
-          "jbis_id": "0001101205"
+          "jbis_id": "0001101205",
+          "source": "https://uma-furusato.com/search_horse/0001101205.html"
+        },
+        {
+          "name": "ボッケリーニ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-66351.html"
+        },
+        {
+          "name": "ポタジェ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-67436.html"
         },
         {
           "name": "マジェスティックウォリアー(USA)",
-          "jbis_id": "0001083691"
+          "jbis_id": "0001083691",
+          "source": "https://uma-furusato.com/search_horse/0001083691.html"
+        },
+        {
+          "name": "マスターフェンサー",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-60408.html"
+        },
+        {
+          "name": "メイショウハリオ",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-67299.html"
+        },
+        {
+          "name": "レッドルゼル",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-63517.html"
+        },
+        {
+          "name": "ヴァンゴッホ(USA)",
+          "jbis_id": "",
+          "source": "https://uma-furusato.com/search_horse/entry-59010.html"
         }
       ]
     },
@@ -34895,7 +35029,8 @@
       "horses": [
         {
           "name": "ファインモーション(IRE)",
-          "jbis_id": "0000704208"
+          "jbis_id": "0000704208",
+          "source": "https://uma-furusato.com/search_horse/0000704208.html"
         }
       ]
     },

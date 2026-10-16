@@ -122,6 +122,25 @@ def station_visit(html, url):
     """Read dated visitor schedules from the facilities' own visitor sections."""
     soup = BeautifulSoup(html, 'lxml')
     fields = {text(row.find('th')): text(row.find('td')) for row in soup.select('tr') if row.find('th') and row.find('td')}
+    if url == 'https://www.yushun-company.com/memorial-hall/':
+        content = soup.select_one('.entry-content')
+        body = unicodedata.normalize('NFKC', text(content))
+        period = re.fullmatch(r'(\d{4})年(\d{1,2})月(\d{1,2})日\([^)]*\)[~～〜](?:同年|(\d{4})年)(\d{1,2})月(\d{1,2})日\([^)]*\)',
+                              unicodedata.normalize('NFKC', fields.get('開館期間', '')))
+        hours = re.fullmatch(r'午前(\d{1,2})時[~～〜]午後(\d{1,2})時', unicodedata.normalize('NFKC', fields.get('開館時間', '')))
+        if not period or not hours or re.sub(r'\s+', '', fields.get('定 休 日', '')) != '毎週木曜日' or not all(
+                phrase in body for phrase in ['優駿記念館', 'オグリキャップ', '入場料無料']):
+            raise ValueError('Yushun memorial hall identity or published opening conditions changed')
+        start = date(*map(int, period.group(1, 2, 3)))
+        end = date(int(period[4] or period[1]), int(period[5]), int(period[6]))
+        if end < start: raise ValueError('Yushun memorial hall opening period is reversed')
+        ended = end < date.today()
+        return {'name': str(start.year)+'年优骏纪念馆'+('（历史项目）' if ended else ''), 'type': '纪念设施',
+                'paragraphs': ['馆内展出小栗帽的优胜披肩、马服、照片与纪念资料，室外纪念区设有小栗帽等身铜像及名马纪念碑。'],
+                'facts': [['公布期间', start.isoformat()+'—'+end.isoformat()],
+                          ['公布时间', hours[1]+':00—'+str(int(hours[2])+12)+':00'],
+                          ['休馆日', '周四'], ['入场', '免费'], ['开放范围', '纪念馆与室外纪念区'],
+                          ['核验日期', date.today().isoformat()]], 'url': url}
     if urlsplit(url).hostname == 'www.matha-farm.com' and unquote(urlsplit(url).path) == '/体験メニュー-1/':
         body = unicodedata.normalize('NFKC', text(soup))
         duration = re.search(r'お世話体験\s*(\d+)分程度', body)
@@ -383,6 +402,25 @@ def read_farm(name,url):
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
     if farm_name(name) not in farm_name(text(soup)):return []
+    if url == 'https://shadai-ss.com/aboutus/':
+        photos = []
+        for heading in soup.select('h4.ttl'):
+            if farm_name(text(heading)) != farm_name(name): continue
+            block = heading.find_parent(class_='outer')
+            image = block.select_one('.photo img') if block else None
+            original = urljoin(url, image.get('data-src') or image.get('src', '')) if image else ''
+            if urlsplit(original).hostname == 'shadai-ss.com' and re.search(r'\.(?:jpg|jpeg|png|webp)$', urlsplit(original).path, re.I):
+                photos.append({'url': original, 'type': '设施景观', 'reported_caption': text(heading), 'source': url, 'context_year': ''})
+        if not photos: raise ValueError('Named Shadai facility photograph is missing')
+        return list({photo['url']: photo for photo in photos}.values())
+    if url == 'https://www.northern-horsepark.jp/':
+        captions = {'きゅう舎': '厩舍', 'ガーデン': '花园'}
+        photos = [{'url': urljoin(url, image['src']), 'type': captions[image['alt']],
+                   'reported_caption': image['alt'], 'source': url, 'context_year': ''}
+                  for image in soup.select('.contents .mod-panel-img img[src][alt]') if image['alt'] in captions
+                  and urlsplit(urljoin(url, image['src'])).hostname == 'www.northern-horsepark.jp']
+        if not photos: raise ValueError('Northern Horse Park labeled facility photographs are missing')
+        return photos
     if url == 'https://shimokobe.info/contents/bokujo_annai/index.html':
         scenery = {'img/b2.jpg': '入口', 'img/b1.JPG': '放牧地', 'img/b3.jpg': '场内景观'}
         photos = [{'url': urljoin(url, image['src']), 'type': scenery[image['src']], 'source': url,

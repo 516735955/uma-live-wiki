@@ -117,6 +117,34 @@ def collect_hkjc_terms(data):
     print('HKJC official race histories', len(accepted), 'unresolved', len(failures), flush=True)
 
 
+def collect_station_visits(data):
+    from racing_pipeline.facilities import station_visit, resort_photos, farm_residents
+    failures = data.setdefault('station_failures', {})
+    visits = data.setdefault('station_visits', {})
+    farms = read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
+    guides = [(farm['id'], farm['guide_source']) for farm in farms
+              if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', farm.get('guide_source', ''))]
+    programs = [(farm['id'], source) for farm in farms
+                for source in [*farm.get('visit_sources', []), *([farm['visit_source']] if farm.get('visit_source') else [])]]
+    requests = [('yushun-stallion', 'https://www.yushun-company.com/field-trip/'),
+                ('arrow-stud', 'https://www.arrowstud.jp/about.html'),
+                ('versailles-resort', 'https://www.versailles-resort.com/visit2'),
+                ('northern-lake', 'https://uma-furusato.com/search_farm/105319.html'),
+                ('east-stud', 'https://uma-furusato.com/search_farm/1360.html'), *guides, *programs]
+    for key, source in dict.fromkeys(requests):
+        try:
+            html = fetch(source)
+            program = station_visit(html, source)
+            previous = visits.get(key, [])
+            if isinstance(previous, dict): previous = [previous]
+            visits[key] = [*(item for item in previous if item['url'] != source), program]
+            if key == 'versailles-resort': data.setdefault('farm_images', {})[key] = resort_photos(html, source)
+            if source.startswith('https://uma-furusato.com/search_farm/'):
+                data.setdefault('retirement_rosters', {})[key] = farm_residents(html, source)
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+
+
 def collect_stations(data):
     from racing_pipeline.facilities import jrha_station, jrha_horse_document, jrha_pdf_header, jrha_horse_identity
     from racing_pipeline.sources import pedigree_name
@@ -156,25 +184,7 @@ def collect_stations(data):
             except Exception as error:
                 failures[entry['source']] = str(error)[:150]
     print('JRHA station directories',len(stations),'verified prototype profiles',len(profiles),flush=True)
-    from racing_pipeline.facilities import station_visit, resort_photos, farm_residents
-    visits = data.setdefault('station_visits', {})
-    guides = [(farm['id'], farm['guide_source']) for farm in read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
-              if re.fullmatch(r'https://uma-furusato.com/search_farm/\d+\.html', farm.get('guide_source', ''))]
-    programs = [(farm['id'], farm['visit_source']) for farm in read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
-                if farm.get('visit_source')]
-    for key, source in [('yushun-stallion', 'https://www.yushun-company.com/field-trip/'),
-                        ('arrow-stud', 'https://www.arrowstud.jp/about.html'),
-                        ('versailles-resort', 'https://www.versailles-resort.com/visit2'),
-                        ('northern-lake', 'https://uma-furusato.com/search_farm/105319.html'),
-                        ('east-stud', 'https://uma-furusato.com/search_farm/1360.html'), *guides, *programs]:
-        try:
-            html = fetch(source)
-            visits[key] = station_visit(html, source)
-            if key == 'versailles-resort': data.setdefault('farm_images', {})[key] = resort_photos(html, source)
-            if source.startswith('https://uma-furusato.com/search_farm/'):
-                data.setdefault('retirement_rosters', {})[key] = farm_residents(html, source)
-            failures.pop(source, None)
-        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    collect_station_visits(data)
     from racing_pipeline.facilities import resort_roster
     source = 'https://www.versailles-resort.com/%E5%9C%A8%E7%B1%8D%E9%A6%AC'
     try:
@@ -474,7 +484,8 @@ def collect_farm_images(data):
         for source in sources.values():
             url=source['url']
             if (re.fullmatch(r'https://uma-furusato.com/(?:column|winner_info|news|topics)/[^?#]+\.html',url)
-                    or url == 'https://shimokobe.info/contents/bokujo_annai/index.html'):
+                    or url in ['https://shimokobe.info/contents/bokujo_annai/index.html',
+                               'https://shadai-ss.com/aboutus/', 'https://www.northern-horsepark.jp/']):
                 requests.append((key,farm['ja'],url))
     collected={}
     with ThreadPoolExecutor(max_workers=3) as pool:

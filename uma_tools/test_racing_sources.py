@@ -13,7 +13,7 @@ from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
-from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people
+from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people,collect_station_visits
 from racing_pipeline.prizes import published_prizes
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
 from sync_racing_galopp import name_forms
@@ -877,6 +877,36 @@ class ResultEditionTests(unittest.TestCase):
         arrow = '<section><h3>見学案内</h3><p>7月16日～10月31日まで毎日 15:00～16:00まで 二十間道路牧場案内所 最終受付時間 15:45</p></section>'
         self.assertEqual(dict(station_visit(arrow, 'https://www.arrowstud.jp/about.html')['facts'])['登记截止'], '15:45')
 
+    def test_memorial_hall_uses_its_own_season_and_marks_ended_programs(self):
+        html = '''<div class="entry-content"><h1>優駿記念館</h1><p>オグリキャップ 入場料無料</p><table>
+        <tr><th>開館期間</th><td>2026年3月28日（土）～同年11月8日（日）</td></tr>
+        <tr><th>開館時間</th><td>午前10時～午後4時</td></tr>
+        <tr><th>定 休 日</th><td>毎週 木曜日</td></tr></table></div>'''
+        url = 'https://www.yushun-company.com/memorial-hall/'
+        visit = station_visit(html, url)
+        self.assertEqual(visit['type'], '纪念设施')
+        self.assertEqual(dict(visit['facts'])['公布时间'], '10:00—16:00')
+        self.assertEqual(dict(visit['facts'])['公布期间'], '2026-03-28—2026-11-08')
+        self.assertIn('历史项目', station_visit(html.replace('2026年', '2020年'), url)['name'])
+        for changed in [html.replace('無料', '有料'), html.replace('毎週 木曜日', '毎週 火曜日'), html.replace('同年11月8日', '同年2月8日')]:
+            with self.assertRaises(ValueError): station_visit(changed, url)
+
+    def test_visit_refresh_keeps_independent_programs_and_failed_sources(self):
+        first = 'https://www.yushun-company.com/field-trip/'
+        second = 'https://www.yushun-company.com/memorial-hall/'
+        old = {'name': '旧年种牡马见学', 'url': first, 'type': '牧场见学'}
+        new = {'name': '纪念馆', 'url': second, 'type': '纪念设施'}
+        data = {'station_visits': {'yushun-stallion': old}}
+        curated = {'additional_farms': [{'id': 'yushun-stallion', 'visit_sources': [second]}]}
+        def parse(html, source):
+            if source == second: return new
+            raise ValueError('temporarily unavailable')
+        with patch('sync_racing_profiles.read_json', return_value=curated), patch('sync_racing_profiles.fetch', return_value='html'), patch('racing_pipeline.facilities.station_visit', side_effect=parse):
+            collect_station_visits(data)
+            collect_station_visits(data)
+        self.assertEqual(data['station_visits']['yushun-stallion'], [old, new])
+        self.assertIn(first, data['station_failures'])
+
     def test_retirement_notice_uses_actual_death_day_instead_of_publication_or_memorial_dates(self):
         html = '''<h1>ナカヤマフェスタ逝去のお知らせ</h1><time>2026年8月25日</time>
         <article><div class="entry-content"><p>当施設で繋養しておりましたナカヤマフェスタが、令和8年8月23日（日）午前0時54分に永眠いたしました。</p>
@@ -960,6 +990,19 @@ class ResultEditionTests(unittest.TestCase):
         self.assertTrue(all(photo['source'] == source and not photo['context_year'] for photo in photos))
         self.assertEqual(farm_photos(html, source, '別の牧場'), [])
         with self.assertRaises(ValueError): farm_photos('<title>下河辺牧場</title>', source, '下河辺牧場')
+
+    def test_official_facility_photos_stay_with_the_named_facility(self):
+        html = '<title>社台スタリオンステーション</title>'
+        for name, image in [('社台スタリオンステーション', 'stud'), ('白老ファーム', 'other')]:
+            html += f'<div class="outer"><div class="photo"><img src="data:image/png;base64,placeholder" data-src="/images/{image}.jpg"></div><div><h4 class="ttl">{name}</h4></div></div>'
+        photos = farm_photos(html, 'https://shadai-ss.com/aboutus/', '社台スタリオンステーション')
+        self.assertEqual(len(photos), 1)
+        self.assertTrue(photos[0]['url'].endswith('/stud.jpg'))
+        park = '<title>ノーザンホースパーク</title><div class="contents"><div class="mod-panel-img">'
+        for alt in ['きゅう舎', 'ガーデン', 'ハッピー ポニーショー']:
+            park += f'<img src="/img/{alt}.png" alt="{alt}">'
+        photos = farm_photos(park+'</div></div>', 'https://www.northern-horsepark.jp/', 'ノーザンホースパーク')
+        self.assertEqual([row['type'] for row in photos], ['厩舍', '花园'])
 
     def test_american_museum_matches_full_names_and_person_roles(self):
         html = '<a href="/hall-of-fame/jockey/chris-j-mccarron">Chris J. McCarron</a><a href="/hall-of-fame/horse/mccarron">McCarron</a>'

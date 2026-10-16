@@ -1108,8 +1108,10 @@ def build():
     for custom in overrides.get('additional_farms',[]):
         item={**custom,'related_horses':{}}
         if official.get('station_visits', {}).get(custom['id']):
-            visit = official['station_visits'][custom['id']]
-            item['visits'] = [visit, *(row for row in custom.get('visits', []) if row['name'] != visit['name'])]
+            visits = official['station_visits'][custom['id']]
+            if isinstance(visits, dict): visits = [visits]
+            item['visits'] = [*visits, *(row for row in custom.get('visits', []) if not any(
+                row['name'] == visit['name'] or (row['url'], row['type']) == (visit['url'], visit['type']) for visit in visits))]
         for key in custom.get('related_prototypes',[]):
             if key in originals: attach(item,key,'官方历史与纪念资料')
         for relation in custom.get('horse_history', []):
