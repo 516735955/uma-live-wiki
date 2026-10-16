@@ -67538,5 +67538,227 @@
     "阿部正太郎": "Named jockey or trainer infobox is missing",
     "田中和一郎": "Named jockey or trainer infobox is missing",
     "福永二三雄": "Named jockey or trainer infobox is missing"
+  },
+  "hall_horse_failures": {
+    "https://www.jra.go.jp/gallery/dendo/horse19/": "JRA hall horse name, birth year or parents conflict with the prototype",
+    "https://www.jra.go.jp/gallery/dendo/horse30/": "JRA hall horse name, birth year or parents conflict with the prototype"
+  },
+  "hall_horses": {
+    "saintlite": {
+      "name": "セントライト",
+      "born": 1938,
+      "parents": [
+        "ダイオライト",
+        "フリツパンシー"
+      ],
+      "owner": "加藤 雄策",
+      "record": "12戦9勝",
+      "earnings_yen": 87400,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse02/"
+    },
+    "tokino_minoru": {
+      "name": "トキノミノル",
+      "born": 1948,
+      "parents": [
+        "セフト",
+        "第弐タイランツクヰーン"
+      ],
+      "owner": "永田 雅一",
+      "record": "10戦10勝",
+      "earnings_yen": 4257150,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse06/"
+    },
+    "speedsymboli": {
+      "name": "スピードシンボリ",
+      "born": 1963,
+      "parents": [
+        "ロイヤルチヤレンヂヤー",
+        "スイートイン"
+      ],
+      "owner": "和田 共弘",
+      "record": "",
+      "earnings_yen": 163207050,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse17/"
+    },
+    "haiseiko": {
+      "name": "ハイセイコー",
+      "born": 1970,
+      "parents": [
+        "チヤイナロツク",
+        "ハイユウ"
+      ],
+      "owner": "株式会社ホースマン",
+      "record": "",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse11/"
+    },
+    "mrcb": {
+      "name": "ミスターシービー",
+      "born": 1980,
+      "parents": [
+        "トウシヨウボーイ",
+        "シービークイン"
+      ],
+      "owner": "千明牧場",
+      "record": "15戦8勝",
+      "earnings_yen": 409598100,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse13/"
+    },
+    "symbolirudolf": {
+      "name": "シンボリルドルフ",
+      "born": 1981,
+      "parents": [
+        "パーソロン",
+        "スイートルナ"
+      ],
+      "owner": "シンボリ牧場",
+      "record": "",
+      "earnings_yen": 684824200,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse14/"
+    },
+    "mejiroramonu": {
+      "name": "メジロラモーヌ",
+      "born": 1983,
+      "parents": [
+        "モガミ",
+        "メジロヒリユウ"
+      ],
+      "owner": "有限会社メジロ牧場",
+      "record": "12戦9勝",
+      "earnings_yen": 311920100,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse15/"
+    },
+    "oguricap": {
+      "name": "オグリキャップ",
+      "born": 1985,
+      "parents": [
+        "ダンシングキヤツプ",
+        "ホワイトナルビー"
+      ],
+      "owner": "近藤 俊典",
+      "record": "",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse21/"
+    },
+    "mejiromcqueen": {
+      "name": "メジロマックイーン",
+      "born": 1987,
+      "parents": [
+        "メジロテイターン",
+        "メジロオーロラ"
+      ],
+      "owner": "メジロ商事株式会社",
+      "record": "21戦12勝",
+      "earnings_yen": 1014657700,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse22/"
+    },
+    "tokaiteio": {
+      "name": "トウカイテイオー",
+      "born": 1988,
+      "parents": [
+        "シンボリルドルフ",
+        "トウカイナチユラル"
+      ],
+      "owner": "内村 正則",
+      "record": "12戦9勝",
+      "earnings_yen": 625633500,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse23/"
+    },
+    "naritabrian": {
+      "name": "ナリタブライアン",
+      "born": 1991,
+      "parents": [
+        "ブライアンズタイム",
+        "パシフィカス"
+      ],
+      "owner": "山路 秀則",
+      "record": "21戦12勝",
+      "earnings_yen": 1026916000,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse24/"
+    },
+    "taikishuttle": {
+      "name": "タイキシャトル",
+      "born": 1994,
+      "parents": [
+        "Devil's Bag",
+        "ウェルシュマフィン"
+      ],
+      "owner": "有限会社大樹ファーム",
+      "record": "",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse25/"
+    },
+    "tmoperao": {
+      "name": "テイエムオペラオー",
+      "born": 1996,
+      "parents": [
+        "オペラハウス",
+        "ワンスウエド"
+      ],
+      "owner": "竹園 正継",
+      "record": "",
+      "earnings_yen": 1835189000,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse27/"
+    },
+    "vodka": {
+      "name": "ウオッカ",
+      "born": 2004,
+      "parents": [
+        "タニノギムレット",
+        "タニノシスター"
+      ],
+      "owner": "谷水 雄三",
+      "record": "",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse29/"
+    },
+    "orfevre": {
+      "name": "オルフェーヴル",
+      "born": 2008,
+      "parents": [
+        "ステイゴールド",
+        "オリエンタルアート"
+      ],
+      "owner": "有限会社サンデーレーシング",
+      "record": "",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse31/"
+    },
+    "gentildonna": {
+      "name": "ジェンティルドンナ",
+      "born": 2009,
+      "parents": [
+        "ディープインパクト",
+        "ドナブリーニ"
+      ],
+      "owner": "有限会社サンデーレーシング",
+      "record": "",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse32/"
+    },
+    "kitasanblack": {
+      "name": "キタサンブラック",
+      "born": 2012,
+      "parents": [
+        "ブラックタイド",
+        "シュガーハート"
+      ],
+      "owner": "有限会社大野商事",
+      "record": "20戦12勝",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse34/"
+    },
+    "almondeye": {
+      "name": "アーモンドアイ",
+      "born": 2015,
+      "parents": [
+        "ロードカナロア",
+        "フサイチパンドラ"
+      ],
+      "owner": "有限会社シルクレーシング",
+      "record": "",
+      "earnings_yen": null,
+      "source": "https://www.jra.go.jp/gallery/dendo/horse35/"
+    }
   }
 }

@@ -1388,6 +1388,30 @@ def build():
                     item['facts']=[[label,trainer['zh'] if label=='调教师' and norm(value) in [norm(trainer['ja']),norm(trainer['zh'])] else value] for label,value in item['facts']]
                 if item.get('links',{}).get('club') and not any(row[0]=='俱乐部' for row in item['facts']):
                     item['facts'].append(['俱乐部',catalog['clubs'][item['links']['club']]['zh']])
+                hall_profile = official.get('hall_horses', {}).get(key, {})
+                parents = corpus.get('horses', {}).get(key, {}).get('pedigree', [])
+                if (hall_profile.get('born') == originals[key].get('born')
+                        and pedigree_name(hall_profile.get('name')) == pedigree_name(originals[key].get('ja'))
+                        and len(parents) >= 4 and len(hall_profile.get('parents', [])) == 2
+                        and [pedigree_name(value) for value in hall_profile['parents']]
+                            == [pedigree_name(parents[index]['name']) for index in [0, 3]]):
+                    facts = dict(item['facts']); updates = {}
+                    owner = organization_text(hall_profile.get('owner'))
+                    if owner and (not facts.get('马主') or owner.startswith(facts['马主']) and len(owner) > len(facts['马主'])):
+                        updates['马主'] = owner
+                    record = hall_profile.get('record', '')
+                    if record and not facts.get('生涯成绩'): updates['生涯成绩'] = zh(record)
+                    starts = [row for row in item['records'] if row.get('place') not in ['取消', '除外']]
+                    recorded_count = re.fullmatch(r'(\d+)戦\d+勝', record)
+                    if (hall_profile.get('earnings_yen') and recorded_count and len(starts) == int(recorded_count[1])
+                            and all(catalog['courses'].get(row.get('course_id'), {}).get('country') == '日本' for row in starts)
+                            and (not facts.get('总赏金') or re.fullmatch(r'0(?:\.0+)?\s*万日元', facts['总赏金']))):
+                        updates['总赏金'] = format_native_totals({'JPY': Decimal(hall_profile['earnings_yen'])})
+                    updates = {label: value for label, value in updates.items() if label not in custom.get('fact_overrides', {})}
+                    if updates:
+                        item['facts'] = [[label, updates.pop(label, value)] for label, value in item['facts']]
+                        item['facts'].extend([label, value] for label, value in updates.items())
+                        item['sources'].append({'label': 'JRA · 殿堂马基本档案', 'url': hall_profile['source']})
                 item['facts']=[[label,date_text(value) if label in ['生日','去世'] else value] for label,value in item['facts']
                     if not (label=='总赏金' and re.fullmatch(r'0(?:\.0+)?\s*万日元',value))]
                 if '总赏金' not in custom.get('fact_overrides', {}):

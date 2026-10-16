@@ -64,6 +64,30 @@ def jra_person(html, url, expected):
             'management_qualification': management_qualification, 'source': url}
 
 
+def jra_horse(html, url, expected_name, expected_year, expected_parents):
+    """Read a hall profile after checking its name, birth year and ordered parents."""
+    from racing_pipeline.sources import pedigree_name
+    parsed = urlsplit(url)
+    if parsed.hostname not in ['www.jra.go.jp', 'jra.jp'] or not re.fullmatch(r'/gallery/dendo/horse\d+/', parsed.path):
+        raise ValueError('JRA hall horse profile URL is invalid')
+    soup = BeautifulSoup(html, 'lxml')
+    tables = [table for table in soup.select('table') if text(table.find('caption')) == 'プロフィール']
+    if len(tables) != 1: raise ValueError('JRA hall horse profile table is missing or ambiguous')
+    fields = {text(row.find('th')): text(row.find('td')) for row in tables[0].select('tr') if row.find('th') and row.find('td')}
+    birth = re.fullmatch(r'(\d{4})年(?:[（(].*[）)])?', fields.get('出生年', ''))
+    parents = [fields.get('父', ''), fields.get('母', '')]
+    if (pedigree_name(fields.get('馬名')) != pedigree_name(expected_name) or not birth
+            or int(birth[1]) != expected_year or len(expected_parents) != 2
+            or not all(parents) or any(pedigree_name(a) != pedigree_name(b) for a, b in zip(parents, expected_parents))):
+        raise ValueError('JRA hall horse name, birth year or parents conflict with the prototype')
+    earnings = re.fullmatch(r'([\d,]+)円', fields.get('獲得賞金', ''))
+    record = re.fullmatch(r'\d+戦\d+勝', fields.get('競走成績', ''))
+    owner = re.sub(r'氏$', '', fields.get('馬主', '')).strip()
+    return {'name': fields['馬名'], 'born': int(birth[1]), 'parents': parents, 'owner': owner,
+            'record': record[0] if record else '', 'earnings_yen': int(earnings[1].replace(',', '')) if earnings else None,
+            'source': url}
+
+
 def name_key(value):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', value).casefold())
 

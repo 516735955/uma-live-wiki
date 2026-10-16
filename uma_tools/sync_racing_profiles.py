@@ -840,6 +840,44 @@ def collect_retrospective_careers(data):
     print('verified Racing Viewer careers', len(accepted), flush=True)
 
 
+def collect_jra_hall_horses(data):
+    from racing_pipeline.museum import jra_horse
+    from racing_pipeline.sources import pedigree_name
+    horses = read_window(ROOT/'data/horses_details.js')
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    url = 'https://www.jra.go.jp/gallery/dendo/'
+    failures = data.setdefault('hall_horse_failures', {})
+    accepted = data.setdefault('hall_horses', {})
+    try:
+        soup = BeautifulSoup(fetch(url), 'lxml')
+        entries = {}
+        for anchor in soup.select('a[href]'):
+            if not re.fullmatch(r'/gallery/dendo/horse\d+/', anchor['href']): continue
+            item = anchor.find_parent(class_='item')
+            heading = item.parent.find(['h2', 'h3', 'h4']) if item else None
+            year = re.search(r'(\d{4})年', text(item.select_one('.txt'))) if item else None
+            image = item.select_one('img[src]') if item else None
+            if heading and year:
+                entries[text(heading)] = {'year': int(year[1]), 'source': urljoin(url, anchor['href']),
+                                         'image': urljoin(url, image['src']) if image else ''}
+        if not entries: raise ValueError('JRA hall horse directory is missing')
+        data.setdefault('hall', {}).update(entries)
+        failures.pop(url, None)
+    except (OSError, ValueError) as error:
+        failures[url] = str(error)[:150]
+    for key, horse in horses.items():
+        if not horse.get('cids'): continue
+        entries = [entry for name, entry in data.get('hall', {}).items() if pedigree_name(name) == pedigree_name(horse['ja'])]
+        parents = corpus.get('horses', {}).get(key, {}).get('pedigree', [])
+        if len(entries) != 1 or len(parents) < 4: continue
+        source = entries[0]['source']
+        try:
+            accepted[key] = jra_horse(fetch(source), source, horse['ja'], horse.get('born'), [parents[0]['name'], parents[3]['name']])
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('verified JRA hall horse profiles', len(accepted), flush=True)
+
+
 def collect_replays(data):
     from racing_pipeline.sources import number
     index='https://www.jra.go.jp/gallery/3minmeiba/'
@@ -870,8 +908,11 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False,clubs_only=False,biographies_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False,clubs_only=False,biographies_only=False,hall_horses_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if hall_horses_only:
+        collect_jra_hall_horses(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if biographies_only:
         collect_wikipedia_people(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -976,18 +1017,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     if farms_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     by_name={norm(h['ja']):key for key,h in horses.items() if h.get('cids')}
-    url='https://www.jra.go.jp/gallery/dendo/'
-    soup=BeautifulSoup(fetch(url),'html.parser')
-    for anchor in soup.select('a[href]'):
-        if not re.fullmatch(r'/gallery/dendo/horse\d+/',anchor['href']): continue
-        item=anchor.find_parent(class_='item')
-        if not item: continue
-        heading=item.parent.find(['h2','h3','h4'])
-        year=re.search(r'(\d{4})年',text(item.select_one('.txt')))
-        image=item.select_one('img[src]')
-        if heading and year:
-            data['hall'][text(heading)]={'year':int(year[1]),'source':urljoin(url,anchor['href']),
-                'image':urljoin(url,image['src']) if image else ''}
+    collect_jra_hall_horses(data)
     url='https://www.jra.go.jp/gallery/jrasho/backnumber.html'
     soup=BeautifulSoup(fetch(url),'html.parser')
     data['awards']={}
@@ -1096,5 +1126,6 @@ if __name__=='__main__':
     parser.add_argument('--courses-only',action='store_true')
     parser.add_argument('--clubs-only',action='store_true')
     parser.add_argument('--biographies-only',action='store_true')
+    parser.add_argument('--hall-horses-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only,options.clubs_only,options.biographies_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only,options.clubs_only,options.biographies_only,options.hall_horses_only)

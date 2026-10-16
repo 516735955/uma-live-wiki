@@ -24,13 +24,31 @@ from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, c
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
-from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
+from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, jra_horse, japanese_year
 from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
 from racing_pipeline.race_terms import ordinary_race_title, nar_history, nar_introduction_link, france_galop_history, australian_history, hkjc_history, read_terms
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_jra_hall_horse_matches_ordered_parents_and_keeps_yen_units(self):
+        source = 'https://www.jra.go.jp/gallery/dendo/horse06/'
+        fields = {'馬名': 'トキノミノル', '出生年': '1948年（昭和23年）', '父': 'セフト',
+                  '母': '第弐タイランツクヰーン', '馬主': '永田 雅一氏', '競走成績': '10戦10勝', '獲得賞金': '4,257,150円'}
+        html = '<table><caption>プロフィール</caption>'+''.join('<tr><th>'+k+'</th><td>'+v+'</td></tr>' for k, v in fields.items())+'</table>'
+        parents = ['セフト(IRE)', '第弐タイランツクヰーン']
+        profile = jra_horse(html, source, 'トキノミノル', 1948, parents)
+        self.assertEqual(profile['owner'], '永田 雅一')
+        self.assertEqual(profile['record'], '10戦10勝')
+        self.assertEqual(profile['earnings_yen'], 4257150)
+        for changed, url, name, year, pair in [(html, source, '別馬', 1948, parents),
+                (html, source, 'トキノミノル', 1949, parents), (html, source, 'トキノミノル', 1948, parents[::-1]),
+                (html, source.replace('www.jra.go.jp', 'example.com'), 'トキノミノル', 1948, parents),
+                (html.replace('プロフィール', '主な産駒'), source, 'トキノミノル', 1948, parents)]:
+            with self.assertRaises(ValueError): jra_horse(changed, url, name, year, pair)
+        for amount in ['4,257,150万円', '4,257,150円（換算）', 'USD 4,257,150']:
+            self.assertIsNone(jra_horse(html.replace('4,257,150円', amount), source, 'トキノミノル', 1948, parents)['earnings_yen'])
+
     def test_named_racing_biography_keeps_role_dates_and_death_separate_from_birth(self):
         content = '{{騎手\n|名=川島正行\n|生={{生年月日と年齢|1947|9|27}}\n|死={{死亡年月日と没年齢|1947|9|27|2014|9|7}}\n|出=[[千葉県]][[山武郡]]\n|画=[[File:Portrait.jpg|240px]]\n|初=1964年\n|引=1987年\n|調初=1990年\n|調引=2014年9月7日\n}}'
         page = {'title':'川島正行','revisions':[{'slots':{'main':{'content':content}}}]}
