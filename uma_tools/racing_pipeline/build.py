@@ -36,6 +36,7 @@ def source_publisher(url):
                   ('ahonoora.com', '优骏足迹'), ('canalturf.com', 'Canalturf'),
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
                   ('wikipedia.org', '维基百科'), ('phalarisproject.com', 'Phalaris Project'),
+                  ('breednet.com.au', 'Breednet'),
                   ('gulfstreampark.com', '湾流园赛马场')]
     return next((label for domain, label in publishers if host == domain or host.endswith('.' + domain)), '来源')
 

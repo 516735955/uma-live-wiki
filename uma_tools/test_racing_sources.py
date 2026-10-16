@@ -26,9 +26,50 @@ from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_name
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
 from racing_pipeline.race_terms import nar_history, nar_introduction_link
+from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_breednet_full_field_keeps_draw_fractional_price_and_total_purse_separate(self):
+        source = 'https://www.breednet.com.au/stakes-race-results/race-history?racename=vrc+australian+cup'
+        header = '<title>History of VRC AUSTRALIAN CUP | Breednet</title><div class="raceheader"><div class="header-date">1987: Mar 9</div><div class="header-winner"><b>BONECRUSHER</b></div></div>'
+        def runner(place, name, draw, odds, weight):
+            return f'<div class="runnerWrapper"><div class="finishpos">{place}</div><div class="horse"><a href="/horse/{name.lower()}">{name} (NZ)</a> ({draw})</div><div class="jockey">G M STEWART ({weight})</div><div class="sp">{odds}</div><div class="margin">0.1</div><div class="breeding">4g PAG ASA x IMITATION ()</div></div>'
+        html = header+'<div class="raceContent"><div class="raceheader_sm">Distance: 2000m Track: Time: 2:05.60 Prize: $250,000</div>'+runner(1,'BONECRUSHER',3,'4/9',57)+runner(2,'SECOND HORSE',1,'5/2',58)+'</div>'
+        expected = {'date':'1987-03-09','name':'オーストラリアンＣ','track':'フレミントン','distance':2000,'field':2,'place':'1','weight':57,'time':'2:05.6','source_url':'career'}
+        horse = {'id':'bonecrusher','en':'Bonecrusher','jbis':'https://www.jbis.or.jp/horse/0000000001/'}
+        parsed = breednet_result(html, source, expected, horse, 'AUD')
+        own = parsed['entrants'][0]
+        self.assertEqual((own['number'],own['frame']), (None,3))
+        self.assertEqual((own['odds_format'],own['odds_fractional']),('fractional','4/9'))
+        self.assertEqual(own['age_system'],'unknown')
+        self.assertIsNone(own['earnings'])
+        self.assertEqual(parsed['published_prizes'][0]['amounts'],[{'place':None,'amount':250000}])
+        self.assertEqual(parsed['published_prizes'][0]['currency'],'AUD')
+        for changes in [{'field':3},{'date':'1987-03-10'},{'weight':58},{'time':'2:04.6'},{'distance':1800},{'place':'2'}]:
+            with self.assertRaises(ValueError):breednet_result(html,source,{**expected,**changes},horse,'AUD')
+        index = '<a href="/stakes-race-results/race-history?racename=vrc+australian+cup">History</a>'
+        self.assertEqual(list(breednet_histories(index,source).values()),[source])
+        self.assertEqual(breednet_histories('<title>Stakes Race Results | Breednet</title><div id="RacesDisplay"></div>', source),{})
+
+        from sync_racing_public_archive import collect_breednet
+        index_url = 'https://www.breednet.com.au/stakes-race-results/stakes-races'
+        data = {'careers': {'bonecrusher': {'records': [dict(expected)]},
+                            'second': {'records': [{**expected, 'place':'2', 'weight':58, 'time':''}]}}, 'supplemental_races':{}}
+        definitions = {'source_identities': {'breednet_index':index_url, 'breednet_index_currency':'AUD',
+                       'breednet_event_names':{'オーストラリアンＣ':'VRC Australian Cup'}}}
+        horses = {'bonecrusher':horse, 'second':{'id':'second','en':'Second Horse','jbis':'https://www.jbis.or.jp/horse/0000000002/'}}
+        with patch('sync_racing_public_archive.breednet_pages', return_value={index_url:index, source:html}), \
+             patch('sync_racing_public_archive.read_json', return_value={}), \
+             patch('sync_racing_netkeiba.source_plan', return_value=({'bonecrusher':{'missing':[expected]}},{})):
+            collect_breednet(data, horses, definitions)
+            race = next(iter(data['supplemental_races'].values()))
+            self.assertEqual([row['prototype_id'] for row in race['entrants']], ['bonecrusher','second'])
+            self.assertEqual(race['published_prizes'][0]['currency'],'AUD')
+            collect_breednet(data, horses, definitions)
+        self.assertFalse(data['failures'])
+        self.assertEqual([row['prototype_id'] for row in next(iter(data['supplemental_races'].values()))['entrants']], ['bonecrusher','second'])
+
     def test_nar_history_keeps_the_edition_and_excludes_current_results(self):
         source = 'https://www.keiba.go.jp/dirtgraderace/2026/0311_diolitekinen/introduction.html'
         html = '<title>レース紹介｜ダイオライト記念 2026年｜ダートグレード競走特設サイト</title><section id="history"><h2>歴史</h2><p>1956年に創設。<span class="name_writer">（筆者）</span></p></section><section id="result">当年の優勝馬</section>'

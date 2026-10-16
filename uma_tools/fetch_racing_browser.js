@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..');
 async function main(){
   const requests=JSON.parse(fs.readFileSync(0,'utf8'));
-  const server=await chromium.launchServer({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+  const server=await chromium.launchServer({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:fs.existsSync(chromium.executablePath())?{}:{channel:'chrome'})});
   const browser=await chromium.connect(server.wsEndpoint());
   const directory=path.join(ROOT,'data','horses_cache');fs.mkdirSync(directory,{recursive:true});
   const context=await browser.newContext();let next=0,done=0,failed=0;

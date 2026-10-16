@@ -17,7 +17,7 @@ export const template = `
    <template #title><b>公布赏金</b></template>
    <template v-for="schedule in racingContent.prize_conditions" :key="schedule.kind+schedule.currency">
     <div class="section-toolbar"><span class="credit-role-tag">{{ schedule.title }}</span></div>
-    <dl class="entity-meta"><div v-for="amount in schedule.amounts" :key="amount.place"><dt>第 {{ amount.place }} 名</dt><dd>{{ racingMoney(amount.amount,schedule.currency,schedule.unit) }}</dd></div></dl>
+    <dl class="entity-meta"><div v-for="amount in schedule.amounts" :key="amount.place ?? 'total'"><dt>{{ amount.place==null?'总额':'第 '+amount.place+' 名' }}</dt><dd>{{ racingMoney(amount.amount,schedule.currency,schedule.unit) }}</dd></div></dl>
    </template>
   </ui-disclosure>
   <div class="horse-table-wrap racing-result-wrap"><table class="horse-table racing-results">
@@ -28,11 +28,12 @@ export const template = `
      <td class="racing-horse-name"><a v-if="row.prototype_id" class="text-link" :href="racingHref('horses',row.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.zh }}</a><button v-else class="racing-name-button" @click="racingOpenCard(row.horse_id)">{{ row.zh }}</button><a v-if="row.cid" class="racing-character" :href="routes.characters(row.cid)" @click="racingLink($event,$event.currentTarget.href)"><img v-if="characterImage(row.cid)" v-media-src="characterImage(row.cid)" alt="">{{ characterName(row.cid) }}</a></td>
      <td><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey_name }}</a><template v-else>{{ row.jockey_name }}</template></td>
      <td>{{ row.time || '—' }}</td><td>{{ row.margin || '—' }}</td><td class="num">{{ racingNumber(row.popularity) }}</td>
-     <td class="num">{{ row.odds_format==='to_one' && row.odds!=null ? racingNumber(row.odds)+':1' : racingNumber(row.odds) }}</td>
+     <td class="num">{{ row.odds_format==='fractional' ? row.odds_fractional : row.odds_format==='to_one' && row.odds!=null ? racingNumber(row.odds)+':1' : racingNumber(row.odds) }}</td>
      <td class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit) }}</td>
      <td><button class="horse-expand-btn" :aria-expanded="racingRow===String(row.row_id)" @click="racingToggleRow(String(row.row_id))">{{ racingRow===String(row.row_id)?'收起':'展开' }}</button></td>
     </tr>
     <tr v-if="racingRow===String(row.row_id)" class="racing-row-detail"><td colspan="9"><dl class="entity-meta">
+     <div v-if="row.odds_format==='fractional'"><dt>赔率制式</dt><dd>分数赔率</dd></div>
      <template v-for="(label,key) in {frame:racingContent.country==='日本'?'框号':'档位',number:'马号',weight:row.weight_unit==='lb'?'负重（磅）':'负重（公斤）',sex_age:'性龄',passing:'通过顺序',last_3f:'末600米（秒）',bodyweight:'马体重（公斤）',trainer_name:'调教师',result_note:'结果说明'}" :key="key">
       <div v-if="row[key]!=null && !['','-','—'].includes(row[key])"><dt>{{ label }}</dt><dd><a v-if="key==='trainer_name' && row.trainer_id" class="text-link" :href="racingHref('people',row.trainer_id,{role:'trainer'})" @click="racingLink($event,$event.currentTarget.href)">{{ row[key] }}</a><template v-else>{{ row[key] }}</template></dd></div>
      </template>

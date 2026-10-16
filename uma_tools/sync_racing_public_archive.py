@@ -4,7 +4,11 @@ from concurrent.futures import ThreadPoolExecutor,as_completed
 from datetime import date as calendar_date
 import json
 import argparse
+import hashlib
+import os
 import re
+import subprocess
+import time
 import unicodedata
 from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
@@ -18,6 +22,108 @@ DESTINATION=ROOT/'data/racing/historical_sources.json'
 BASE='https://www.ahonoora.com/'
 
 def norm(value):return re.sub(r'\s+|\((?:JPN|USA|CAN|GB|IRE|FR|NZ|AUS)\)','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
+
+
+def breednet_pages(urls):
+    pages = {}; pending = []
+    for url in dict.fromkeys(urls):
+        try: pages[url] = fetch(url)
+        except (OSError, ValueError): pending.append(url)
+    if pending:
+        try:
+            subprocess.run([os.environ.get('NODE_BIN', 'node'), str(ROOT/'uma_tools/fetch_racing_browser.js')],
+                           input=json.dumps(pending), text=True, cwd=ROOT, check=True,
+                           timeout=max(60, len(pending)*30+10))
+        except (OSError, subprocess.SubprocessError): pass
+        for url in pending:
+            cached = ROOT/'data/horses_cache'/(hashlib.sha1(url.encode()).hexdigest()[:16]+'.txt')
+            if cached.exists() and time.time()-cached.stat().st_mtime < 86400:
+                pages[url] = cached.read_text(encoding='utf-8')
+    return pages
+
+
+def collect_breednet(data, originals, overrides):
+    from racing_pipeline.breednet import histories, full_result
+    from sync_racing_netkeiba import source_plan
+    definitions = overrides.get('source_identities', {})
+    index = definitions.get('breednet_index')
+    if not index: return
+    aliases = {norm(race_name(name)): english_race_key(english) for name, english in definitions.get('breednet_event_names', {}).items()}
+    failures = data.setdefault('failures', {})
+    indexes = breednet_pages([index])
+    try:
+        if index not in indexes: raise ValueError('Breednet public directory could not be read')
+        soup = BeautifulSoup(indexes[index], 'lxml')
+        countries = {urljoin(index, a['href']).replace(' ', '%20') for a in soup.select('#LinkDisplay a[href]')
+                     if a.get_text(' ', strip=True) == 'NZ'}
+        indexes.update(breednet_pages(sorted(countries)))
+        available = {}; currencies = {}
+        for source in [index, *sorted(countries)]:
+            try:
+                if source not in indexes: raise ValueError('Breednet country directory could not be read')
+                entries = histories(indexes[source], source)
+                available.update(entries)
+                currencies.update({url: definitions.get('breednet_index_currency', '') if source == index else 'NZD' for url in entries.values()})
+                failures.pop(source, None)
+            except ValueError as error: failures[source] = str(error)[:160]
+        if not available: raise ValueError('Breednet race history links are missing')
+    except (OSError, ValueError) as error:
+        failures[index] = str(error)[:160]; return
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    pending, _ = source_plan(originals, corpus, data, read_json(ROOT/'data/racing/regional_sources.json', {}), overrides)
+    requests = {}
+    for key, item in pending.items():
+        for record in item['missing']:
+            source = available.get(aliases.get(norm(race_name(record.get('name', ''))), ''))
+            if source: requests.setdefault(source, []).append((key, record))
+    for race in data.get('supplemental_races', {}).values():
+        if race.get('source_label') != 'Breednet · 历史全场名单': continue
+        for entrant in race['entrants']:
+            key = entrant.get('prototype_id')
+            if key and key in originals:
+                record = next((r for r in data.get('careers', {}).get(key, {}).get('records', []) if r['date'] == race['date'] and str(r['place']) == entrant['place']), None)
+                if record and (key, record) not in requests.setdefault(race['source_url'], []): requests[race['source_url']].append((key, record))
+    for source, entries in requests.items():
+        days = {record['date'] for _, record in entries}
+        for key, career in data.get('careers', {}).items():
+            if key not in originals: continue
+            for record in career.get('records', []):
+                title = aliases.get(norm(race_name(record.get('name', ''))), '')
+                if record['date'] in days and available.get(title) == source and (key, record) not in entries:
+                    entries.append((key, record))
+    pages = breednet_pages(sorted(requests))
+    catalog = read_json(ROOT/'data/racing/catalog.json', {})
+    for source, entries in requests.items():
+        for key, expected in entries:
+            failure_key = source+' :: '+expected['date']+' :: '+key
+            try:
+                if source not in pages: raise ValueError('Breednet public result source could not be read')
+                records = [r for r in catalog.get('horses', {}).get(key, {}).get('records', []) if r['date'] == expected['date'] and str(r['place']) == str(expected['place'])]
+                country = catalog.get('courses', {}).get(records[0].get('course_id'), {}).get('country', '') if len(records) == 1 else ''
+                currency = currencies.get(source, '')
+                known_currency = {'澳大利亚': 'AUD', '新西兰': 'NZD', '中国香港': 'HKD'}.get(country, '')
+                if currency and known_currency and currency != known_currency:
+                    raise ValueError('Breednet directory currency conflicts with the identified course')
+                race = full_result(pages[source], source, expected, originals[key], currency)
+                previous = data.setdefault('supplemental_races', {}).get(race['id'], {})
+                for old in previous.get('entrants', []):
+                    if not old.get('prototype_id'): continue
+                    matching = [row for row in race['entrants'] if row['source_horse_id'] == old['source_horse_id'] and row['place'] == old['place']]
+                    if len(matching) != 1: raise ValueError('Breednet refresh removes a previously matched prototype')
+                    if norm(matching[0]['horse']['name']) != norm(old['horse']['name']):
+                        raise ValueError('Breednet refresh changes a previously matched prototype name')
+                    if old.get('weight') is not None and matching[0].get('weight') is not None and old['weight'] != matching[0]['weight']:
+                        raise ValueError('Breednet refresh changes a previously matched prototype weight')
+                    for field, value in old.items():
+                        if matching[0].get(field) in (None, '', {}, []) and value not in (None, '', {}, []): matching[0][field] = value
+                    matching[0]['prototype_id'] = old['prototype_id']; matching[0]['horse']['url'] = old['horse']['url']
+                data['supplemental_races'][race['id']] = race
+                for record in data.get('careers', {}).get(key, {}).get('records', []):
+                    if record['date'] == expected['date'] and str(record['place']) == str(expected['place']): record['race_id'] = race['id']
+                failures.pop(failure_key, None)
+            except (OSError, ValueError) as error: failures[failure_key] = str(error)[:160]
+    print('Breednet complete result tables', sum(r.get('source_label') == 'Breednet · 历史全场名单' for r in data.get('supplemental_races', {}).values()), flush=True)
+
 
 def collect_annual_orders(data, originals, overrides):
     from sync_racing_netkeiba import source_plan
@@ -118,6 +224,7 @@ def collect_tables(data, originals):
         except (OSError, ValueError) as error: data.setdefault('failures',{})[source] = str(error)[:160]
     print('English complete result tables',sum(race.get('source_label') == '维基百科 · 历史全场名单' for race in data.get('supplemental_races',{}).values()),flush=True)
     collect_annual_orders(data, originals, overrides)
+    collect_breednet(data, originals, overrides)
     requests = {}
     for race in data.get('supplemental_races',{}).values():
         for row in race['entrants']:
@@ -230,7 +337,7 @@ def collect(tables_only=False):
                 data['careers'][key]=item;data['failures'].pop(url,None)
             except Exception as error:data['failures'][url]=str(error)[:160]
     verified={item['source_url']:key for key,item in data['careers'].items()}
-    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') not in ['维基百科 · 历史全场名单','Phalaris Project · 历史全场名单']}
+    existing={race['source_url']:race for race in data['supplemental_races'].values() if race.get('source_label') not in ['维基百科 · 历史全场名单','Phalaris Project · 历史全场名单','Breednet · 历史全场名单']}
     requests=set(existing) | {row['source_url'] for key,item in data['careers'].items() for row in item['records'] if (key,row['date']) not in covered and (key,row['date'],str(row['place'])) not in performances and row['source_url']!=item['source_url'] and row['source_url'] not in existing}
     fields={}
     for item in data['careers'].values():
