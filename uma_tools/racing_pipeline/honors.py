@@ -250,6 +250,39 @@ def achievements(records,complete_career=False):
     return found
 
 
+def connect_achievements(catalog):
+    """Link achieved honors to their actual races and constituent race series."""
+    races, events = catalog['races'], catalog['events']
+    combinations = {}
+    for race in races.values():
+        race.pop('achievements', None)
+    for event in events.values():
+        event.pop('combinations', None)
+    for horse in catalog['horses'].values():
+        honors = [honor for honor in horse.get('honors', []) if honor['category'] == 'achievement']
+        race_sets = {honor['id']: {row['id'] for row in honor['races']} for honor in honors}
+        for honor in honors:
+            ids = race_sets[honor['id']]
+            if not ids:
+                continue
+            if not any(ids < other for other in race_sets.values()):
+                for race_id in sorted(ids):
+                    if race_id in races:
+                        races[race_id].setdefault('achievements', []).append({
+                            'horse_id': horse['id'], 'horse': horse['zh'], 'honor_id': honor['id'],
+                            'title': honor['title'], 'years': honor['years']})
+            series = tuple(dict.fromkeys(races[row['id']]['event_id'] for row in honor['races']
+                                         if row['id'] in races and races[row['id']].get('event_id') in events))
+            if len(series) < 2:
+                continue
+            key = (honor['title'], honor['definition'], tuple(sorted(series)))
+            entry = combinations.setdefault(key, {'title': honor['title'], 'definition': honor['definition'],
+                'events': [{'id': event_id, 'label': events[event_id]['zh']} for event_id in series]})
+    for (_, _, series), entry in combinations.items():
+        for event_id in series:
+            events[event_id].setdefault('combinations', []).append(entry)
+
+
 def annual_awards(awards,zh):
     grouped={}
     expanded=[]

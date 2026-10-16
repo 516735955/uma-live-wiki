@@ -6,12 +6,14 @@ const path = require('path');
 const vm = require('vm');
 const { CatalogStore } = require('./catalog-store');
 const { AnimeStore } = require('./anime-store');
+const { RacingStore } = require('./racing-store');
 const source = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const deferred = () => { let resolve; const promise = new Promise((done) => { resolve = done; }); return { promise, resolve }; };
 
 async function main() {
   const store = new CatalogStore(path.join(__dirname, '..', 'data'));
   const animeStore = new AnimeStore(path.join(__dirname, '..', 'data'));
+  const racingStore = new RacingStore(path.join(__dirname, '..', 'data'));
   let animeFailure = '';
   let delayedGraph = null;
   const calls = [];
@@ -53,6 +55,11 @@ async function main() {
         return { information_list: Array.from({ length: 50 }, (_, i) => ({ announce_id: i + 1, title: 'Item', announce_label: 3, post_at: '2026-10-08' })) };
       }
       if (parsed.pathname === '/api/catalog/songs') return store.songs(parsed.searchParams);
+      if (parsed.pathname === '/api/catalog/racing') return racingStore.query(parsed.searchParams);
+      if (parsed.pathname === '/api/catalog/horse') {
+        const data = await racingStore.query(new URLSearchParams({kind:'horses',id:parsed.searchParams.get('id')}));
+        return {racing:data?.item};
+      }
       if (parsed.pathname === '/api/catalog/events') return store.events(parsed.searchParams);
       if (parsed.pathname === '/api/catalog/venues') return store.venues(parsed.searchParams);
       if (parsed.pathname === '/api/catalog/venue') return store.venue(parsed.searchParams.get('id'));
@@ -545,6 +552,23 @@ async function main() {
   await app.applyCurrentRoute();
   await context.Vue.nextTick();
   assert.strictEqual(calls.filter(url => url === '/api/home-summary').length, summariesBefore + 2, 'history restoration loads the same home statistics');
+  location.href = 'http://localhost/zh-Hans/database/horses/mejiroramonu?honor=complete-triple-1986';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingContent.value.id, 'mejiroramonu');
+  assert.strictEqual(new URL(app.racingPath.value, location).searchParams.get('honor'), 'complete-triple-1986');
+  const expandedHonor = {open:false,scrollIntoView(){this.scrolled=true;}};
+  context.document.getElementById = id => id==='honor-complete-triple-1986'?expandedHonor:null;
+  app.racingRestoreLocation();
+  await context.Vue.nextTick();
+  assert(expandedHonor.open && expandedHonor.scrolled, 'direct honor links expand and locate the requested record');
+  app.racingSetTab('records');
+  assert(!new URL(location).searchParams.has('honor'), 'switching columns clears the hidden honor position');
+  app.racingHonor('complete-triple-1986');
+  await context.Vue.nextTick();
+  assert.strictEqual(new URL(location).searchParams.get('honor'), 'complete-triple-1986', 'hero honor clicks can be restored from the address bar');
+  location.href = 'http://localhost/zh-Hans/database/horses/mejiroramonu?honor=unknown';
+  await app.applyCurrentRoute();
+  assert(!new URL(app.racingPath.value, location).searchParams.has('honor'), 'unknown honor positions do not persist');
   console.log('frontend regressions passed');
 }
 

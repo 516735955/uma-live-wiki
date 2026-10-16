@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
 from bs4 import BeautifulSoup
-from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple
+from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person
 from racing_pipeline.courses import atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
@@ -1052,6 +1052,28 @@ class ResultEditionTests(unittest.TestCase):
         records[0]['original_name'] = '報知杯4歳牝馬特別'
         records[2]['original_name'] = 'サンケイスポーツ賞4歳牝馬特別'
         self.assertEqual(len(ramonu_complete_triple(records)), 6)
+
+    def test_honor_backlinks_preserve_history_and_omit_overlapping_subsets(self):
+        def honor(key, race_ids, category='achievement', title='牝马三冠', definition='组合定义'):
+            return {'id': key, 'category': category, 'title': title, 'definition': definition,
+                    'races': [{'id': race_id} for race_id in race_ids], 'years': [1986], 'featured': False}
+        catalog = {'horses': {'h': {'id': 'h', 'zh': '测试马', 'honors': [
+            honor('single', ['sakura']), honor('old', ['sakura', 'oaks', 'queen']),
+            honor('modern', ['sakura2', 'oaks2', 'shuka'], definition='现代组合定义'),
+            honor('repeat', ['sakura', 'sakura2'], title='连霸'),
+            honor('award', ['sakura'], category='award'), honor('unknown', ['missing'])]}},
+            'races': {key: {'event_id': event} for key, event in [
+                ('sakura', 's'), ('oaks', 'o'), ('queen', 'q'), ('sakura2', 's'), ('oaks2', 'o'), ('shuka', 'a')]},
+            'events': {key: {'zh': key} for key in ['s', 'o', 'q', 'a']}}
+        connect_achievements(catalog)
+        self.assertEqual([row['honor_id'] for row in catalog['races']['sakura']['achievements']], ['old', 'repeat'])
+        self.assertEqual(catalog['races']['queen']['achievements'][0]['horse_id'], 'h')
+        groups = catalog['events']['s']['combinations']
+        self.assertEqual([{row['id'] for row in group['events']} for group in groups], [{'s', 'o', 'q'}, {'s', 'o', 'a'}])
+        self.assertEqual([group['definition'] for group in groups], ['组合定义', '现代组合定义'])
+        connect_achievements(catalog)
+        self.assertEqual(len(catalog['events']['s']['combinations']), 2)
+        self.assertEqual(len(catalog['races']['sakura']['achievements']), 2)
 
     def test_foreign_composite_honors_require_same_year_and_repeat_honors_require_consecutive_years(self):
         def row(day, name):

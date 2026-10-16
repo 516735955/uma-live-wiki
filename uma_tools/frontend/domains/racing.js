@@ -4,7 +4,7 @@ export function createRacing(deps) {
   const racingActive = deps.ref(false), racingKind = deps.ref('events'), racingDetail = deps.ref(null);
   const racingList = deps.ref([]), racingTotal = deps.ref(0), racingPage = deps.ref(1), racingQuery = deps.ref('');
   const racingTab = deps.ref('profile'), racingRole = deps.ref(''), racingRow = deps.ref(''), racingCard = deps.ref(null);
-  const racingNode=deps.ref('');
+  const racingNode=deps.ref(''), racingHonorId=deps.ref('');
   const racingPrizesOpen=deps.ref(false);
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({});
   const racingRecordQuery=deps.ref(''),racingRecordHorse=deps.ref(''),racingRecordYear=deps.ref(''),racingRecordPlace=deps.ref(''),racingRecordPage=deps.ref(1);
@@ -59,6 +59,7 @@ export function createRacing(deps) {
     racingRow.value = url.searchParams.get('row')||'';
     racingPrizesOpen.value = url.searchParams.get('prizes')==='1';
     racingNode.value=url.searchParams.get('node')||'';
+    racingHonorId.value=url.searchParams.get('honor')||'';
     racingRecordQuery.value=url.searchParams.get('rq')||'';
     racingRecordHorse.value=url.searchParams.get('horse')||'';
     racingRecordYear.value=url.searchParams.get('year')||'';
@@ -80,6 +81,7 @@ export function createRacing(deps) {
       if (id && !data.item) throw new Error('未找到这条资料');
       if (data.item?.roles?.length && !data.item.roles.includes(racingRole.value)) racingRole.value=data.item.roles[0];
       if (data.item && !racingTabs.value.some(t=>t.id===racingTab.value)) racingTab.value=racingTabs.value[0].id;
+      if(racingKind.value!=='horses' || racingTab.value!=='profile' || !data.item?.honors?.some(honor=>honor.id===racingHonorId.value))racingHonorId.value='';
       racingRecordPage.value=Math.min(racingRecordPage.value,racingRecordCount.value);
       const card = url.searchParams.get('card');
       if (card && await racingLoadCard(card)===false) return;
@@ -89,14 +91,14 @@ export function createRacing(deps) {
   const racingPath = deps.computed(() => racingHref(racingKind.value,racingDetail.value?.id,{
     role:racingRole.value,tab:racingDetail.value && racingTab.value!==(racingKind.value==='races'?'results':'profile')?racingTab.value:'',
     q:racingDetail.value?'':racingQuery.value,page:racingDetail.value?'':racingPage.value,
-    ...(!racingDetail.value?racingFilter.value:{}),row:racingRow.value,card:racingCard.value?.id,node:racingNode.value,prizes:racingPrizesOpen.value?'1':'',
+    ...(!racingDetail.value?racingFilter.value:{}),row:racingRow.value,card:racingCard.value?.id,node:racingNode.value,honor:racingHonorId.value,prizes:racingPrizesOpen.value?'1':'',
     ...(racingDetail.value?{rq:racingRecordQuery.value,horse:racingRecordHorse.value,year:racingRecordYear.value,result:racingRecordPlace.value,rp:racingRecordPage.value}:{}),
   }));
   function racingLink(event,href) {
     if (event && (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button)) return;
     event?.preventDefault(); deps.navigateTo(href);
   }
-  function racingSetTab(tab) { racingTab.value=tab; deps.pushUrl(); }
+  function racingSetTab(tab) { racingTab.value=tab; if(tab!=='profile')racingHonorId.value=''; deps.pushUrl(); }
   function racingFactHref(label) {
     const links=racingContent.value?.links||{};
     if(label==='调教师' && links.trainer)return racingHref('people',links.trainer,{role:'trainer'});
@@ -158,9 +160,11 @@ export function createRacing(deps) {
     Vue.nextTick(()=>{
       if(racingCard.value)document.querySelector('.racing-sheet .sheet-close')?.focus();
       else if(racingRow.value)document.getElementById('race-row-'+racingRow.value)?.scrollIntoView({block:'center'});
+      else if(racingHonorId.value){const element=document.getElementById('honor-'+racingHonorId.value);if(element){element.open=true;element.scrollIntoView({block:'center'});}}
     });
   }
   function racingHonor(id) {
+    racingHonorId.value=id;
     racingSetTab('profile');
     Vue.nextTick(()=>{ const element=document.getElementById('honor-'+id); if(element){element.open=true;element.scrollIntoView({block:'center',behavior:'smooth'});} });
   }

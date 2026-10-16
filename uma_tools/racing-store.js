@@ -64,7 +64,7 @@ class RacingStore {
     const total = rows.length, pageSize = Math.min(100,Math.max(1,parseInt(params.get('page_size'),10)||30));
     const page = Math.min(Math.max(1,Math.ceil(total/pageSize)),Math.max(1,parseInt(params.get('page'),10)||1));
     const items = rows.slice((page-1)*pageSize,page*pageSize).map(item => {
-      const {records,entrants,honors,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,...summary} = item;
+      const {records,entrants,honors,achievements,combinations,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,...summary} = item;
       return summary;
     });
     return {build_id:signature,items,total,page,page_size:pageSize,filters:Object.fromEntries(filters.map(key => [key,[...new Set(Object.values(all).filter(item=>!role||(item.roles||[]).includes(role)).flatMap(item=>fieldValues(item,key)))].sort()]))};
