@@ -3,6 +3,7 @@
 .racing-detail > .entity-hero-text::before { display:none; }
 .racing-detail > .entity-hero-text .entity-meta { width:100%; max-width:none; grid-template-columns:repeat(3,minmax(0,1fr)); }
 .racing-detail .detail-meta dt,.racing-detail .detail-meta dd { padding-inline:12px; }
+.racing-detail .detail-meta + .section-toolbar,.racing-detail .horse-paragraph + .section-toolbar { margin-top:24px; }
 .racing-detail .racing-logo-cover { aspect-ratio:16/10; background:#fff; }
 .racing-detail .racing-logo-cover img { object-fit:contain; padding:20px; box-sizing:border-box; }
 .racing-results { min-width:1050px; }
