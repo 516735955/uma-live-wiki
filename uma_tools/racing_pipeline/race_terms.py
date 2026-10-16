@@ -39,14 +39,70 @@ def nar_history(html, source):
     return {'name': title[1], 'year': int(year[1]), 'description': '\n'.join(paragraphs), 'source': source}
 
 
-def read_terms(payload, source):
+def france_galop_history(html, source):
+    """Keep the official history section apart from the latest edition report."""
+    soup = BeautifulSoup(html, 'lxml')
+    title = soup.select_one('h1')
+    body = soup.select_one('article .field--name-body')
+    if urlsplit(source).hostname != 'www.france-galop.com' or not title or not body:
+        raise ValueError('France Galop history article is missing')
+    headings = [node for node in body.find_all(['h2', 'h3'], recursive=False)
+                if node.get_text(' ', strip=True).casefold() in ['history', 'historique']]
+    if len(headings) != 1: raise ValueError('France Galop history section is missing or ambiguous')
+    paragraphs = []
+    for node in headings[0].find_next_siblings():
+        if node.name in ['h2', 'h3']: break
+        if node.name == 'p' and node.get_text(strip=True): paragraphs.append(node.get_text(' ', strip=True))
+    name = body.find(['h2', 'h3'], recursive=False)
+    if not name or name == headings[0] or not paragraphs:
+        raise ValueError('France Galop race name or history text is missing')
+    return {'name': name.get_text(' ', strip=True), 'title': title.get_text(' ', strip=True),
+            'description': '\n'.join(paragraphs), 'source': source}
+
+
+def pdf_text(payload, page=None):
     if shutil.which('pdftotext'):
-        result=subprocess.run(['pdftotext','-layout','-','-'],input=payload,capture_output=True,check=True)
+        pages = ['-f', str(page), '-l', str(page)] if page else []
+        result=subprocess.run(['pdftotext','-layout',*pages,'-','-'],input=payload,capture_output=True,check=True)
         pages=result.stdout.decode('utf-8')
     else:
         from pypdf import PdfReader
         reader=PdfReader(BytesIO(payload))
-        pages='\n'.join(page.extract_text(extraction_mode='layout') or '' for page in reader.pages)
+        selected = [reader.pages[page-1]] if page else reader.pages
+        pages='\n'.join(node.extract_text(extraction_mode='layout') or '' for node in selected)
+    return pages
+
+
+def australian_history(payload, source, expected):
+    parsed = urlsplit(source)
+    normalized = lambda value: re.sub(r'\s+', '', unicodedata.normalize('NFKC', value)).casefold()
+    if parsed.path.lower().endswith('.pdf'):
+        page = re.fullmatch(r'page=(\d+)', parsed.fragment)
+        if not page or int(page[1]) < 1: raise ValueError('Official race booklet page is not specified')
+        description = pdf_text(payload, int(page[1])).strip()
+        heading = ' '.join([line.strip() for line in description.splitlines() if line.strip()][:4])
+        if not expected or normalized(expected) not in normalized(heading):
+            raise ValueError('Official race booklet heading does not identify the expected race')
+        title = heading
+    else:
+        soup = BeautifulSoup(payload, 'lxml')
+        if parsed.hostname == 'www.vrc.com.au':
+            title = soup.select_one('h1.pagetitle__heading')
+            body = soup.select_one('.content .rte.container--narrow')
+        elif parsed.hostname == 'www.australianturfclub.com.au':
+            title = soup.select_one('h1, h2.entry-title')
+            body = soup.select_one('.entry-content')
+        else: raise ValueError('Unsupported official racing history site')
+        if not title or not body: raise ValueError('Official race history article is missing')
+        title = title.get_text(' ', strip=True)
+        description = '\n'.join(p.get_text(' ', strip=True) for p in body.select('p') if p.get_text(strip=True))
+    if not expected or normalized(expected) not in normalized(description) or len(description) < 120:
+        raise ValueError('Official race history does not identify the expected race')
+    return {'name': expected, 'title': title, 'description': description, 'source': source}
+
+
+def read_terms(payload, source):
+    pages = pdf_text(payload)
     content=unicodedata.normalize('NFKC',pages)
     headings=list(re.finditer(r'(?m)^\s*[〇○]\s*([^\n]+)',content))
     year=re.search(r'/([0-9]{4})/',source)

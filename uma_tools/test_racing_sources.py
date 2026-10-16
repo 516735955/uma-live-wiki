@@ -25,11 +25,33 @@ from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
 from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse
-from racing_pipeline.race_terms import nar_history, nar_introduction_link
+from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_official_australian_history_checks_the_selected_booklet_page(self):
+        source = 'https://www.australianturfclub.com.au/guide.pdf#page=19'
+        passage = 'RANVET\nSTAKES\n'+('Published race history. '*8)
+        with patch('racing_pipeline.race_terms.pdf_text', return_value=passage) as read:
+            result = australian_history(b'pdf',source,'Ranvet Stakes')
+            read.assert_called_once_with(b'pdf',19)
+            self.assertEqual(result['description'],passage.strip())
+            with self.assertRaises(ValueError): australian_history(b'pdf',source,'Tancred Stakes')
+        with self.assertRaises(ValueError): australian_history(b'pdf',source.split('#')[0],'Ranvet Stakes')
+        html = '<h1 class="pagetitle__heading">Australian Cup history</h1><div class="content"><div class="rte container--narrow"><p>'+passage+'</p></div></div><footer><p>Not article content</p></footer>'
+        parsed = australian_history(html,'https://www.vrc.com.au/latest-news/article/','Ranvet Stakes')
+        self.assertNotIn('Not article content',parsed['description'])
+
+    def test_french_history_excludes_latest_results_and_following_sections(self):
+        source = 'https://www.france-galop.com/fr/content/historique-du-foy-le-chemin-des-veterans-vers-larc'
+        html = '<h1>Historique du Foy</h1><article><div class="field--name-body"><h2>PRIX FOY</h2><h3>Édition 2024</h3><p>Recent result</p><h3><strong>Historique</strong></h3><p>Créé en 1955.</p><p>Groupe 2 en 2000.</p><h3>Entraîneurs</h3><p>Recent records</p></div></article>'
+        parsed = france_galop_history(html, source)
+        self.assertEqual(parsed['name'], 'PRIX FOY')
+        self.assertEqual(parsed['description'], 'Créé en 1955.\nGroupe 2 en 2000.')
+        for invalid in [html.replace('Historique</strong>','Présentation</strong>'), html.replace('PRIX FOY</h2>', 'PRIX FOY</h2><h3>Historique</h3>')]:
+            with self.assertRaises(ValueError): france_galop_history(invalid, source)
+
     def test_breednet_full_field_keeps_draw_fractional_price_and_total_purse_separate(self):
         source = 'https://www.breednet.com.au/stakes-race-results/race-history?racename=vrc+australian+cup'
         header = '<title>History of VRC AUSTRALIAN CUP | Breednet</title><div class="raceheader"><div class="header-date">1987: Mar 9</div><div class="header-winner"><b>BONECRUSHER</b></div></div>'
@@ -59,7 +81,7 @@ class ResultEditionTests(unittest.TestCase):
         definitions = {'source_identities': {'breednet_index':index_url, 'breednet_index_currency':'AUD',
                        'breednet_event_names':{'オーストラリアンＣ':'VRC Australian Cup'}}}
         horses = {'bonecrusher':horse, 'second':{'id':'second','en':'Second Horse','jbis':'https://www.jbis.or.jp/horse/0000000002/'}}
-        with patch('sync_racing_public_archive.breednet_pages', return_value={index_url:index, source:html}), \
+        with patch('sync_racing_public_archive.public_pages', return_value={index_url:index, source:html}), \
              patch('sync_racing_public_archive.read_json', return_value={}), \
              patch('sync_racing_netkeiba.source_plan', return_value=({'bonecrusher':{'missing':[expected]}},{})):
             collect_breednet(data, horses, definitions)

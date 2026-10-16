@@ -53,6 +53,50 @@ def collect_nar_terms(data):
     print('NAR official race histories', len(accepted), 'unresolved', len(failures), flush=True)
 
 
+def collect_french_terms(data):
+    from urllib.parse import urlsplit
+    from racing_pipeline.race_terms import france_galop_history
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    urls = {source['url'] for event in curated.values() for source in event.get('sources', [])
+            if urlsplit(source.get('url', '')).hostname == 'www.france-galop.com'
+            and re.match(r'/(?:fr|en)/content/', urlsplit(source['url']).path)}
+    accepted = data.setdefault('france_galop_race_terms', {})
+    failures = data.setdefault('france_galop_race_term_failures', {})
+    for source in sorted(urls):
+        try:
+            accepted[source] = france_galop_history(fetch(source), source)
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('France Galop official race histories', len(accepted), 'unresolved', len(failures), flush=True)
+
+
+def collect_australian_terms(data):
+    from urllib.parse import urlsplit, urldefrag
+    from racing_pipeline.race_terms import australian_history
+    from sync_racing_public_archive import public_pages
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    hosts = ['www.vrc.com.au', 'www.australianturfclub.com.au', 'publishingservices.racingaustralia.horse']
+    requests = {source['url']: source['race_name'] for event in curated.values() for source in event.get('sources', [])
+                if source.get('race_name') and urlsplit(source.get('url', '')).hostname in hosts}
+    accepted = data.setdefault('australian_race_terms', {})
+    failures = data.setdefault('australian_race_term_failures', {})
+    pages = public_pages([url for url in requests if not urlsplit(url).path.lower().endswith('.pdf')])
+    documents = {}
+    for source, name in sorted(requests.items()):
+        try:
+            if urlsplit(source).path.lower().endswith('.pdf'):
+                document = urldefrag(source)[0]
+                if document not in documents: documents[document] = fetch(document, binary=True)
+                payload = documents[document]
+            else:
+                if source not in pages: raise ValueError('Official race history article could not be read')
+                payload = pages[source]
+            accepted[source] = australian_history(payload, source, name)
+            failures.pop(source, None)
+        except Exception as error: failures[source] = str(error)[:150]
+    print('Australian official race histories', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_stations(data):
     from racing_pipeline.facilities import jrha_station, jrha_horse_document, jrha_pdf_header, jrha_horse_identity
     from racing_pipeline.sources import pedigree_name
@@ -545,6 +589,8 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
                 except Exception as error:data['race_term_failures'][link]=str(error)[:150]
         print('race name booklets',len(data['race_terms']),flush=True)
         collect_nar_terms(data)
+        collect_french_terms(data)
+        collect_australian_terms(data)
     if terms_only:
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     collect_stations(data)

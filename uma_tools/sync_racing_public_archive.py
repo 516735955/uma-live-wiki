@@ -24,7 +24,7 @@ BASE='https://www.ahonoora.com/'
 def norm(value):return re.sub(r'\s+|\((?:JPN|USA|CAN|GB|IRE|FR|NZ|AUS)\)','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
 
-def breednet_pages(urls):
+def public_pages(urls):
     pages = {}; pending = []
     for url in dict.fromkeys(urls):
         try: pages[url] = fetch(url)
@@ -50,13 +50,13 @@ def collect_breednet(data, originals, overrides):
     if not index: return
     aliases = {norm(race_name(name)): english_race_key(english) for name, english in definitions.get('breednet_event_names', {}).items()}
     failures = data.setdefault('failures', {})
-    indexes = breednet_pages([index])
+    indexes = public_pages([index])
     try:
         if index not in indexes: raise ValueError('Breednet public directory could not be read')
         soup = BeautifulSoup(indexes[index], 'lxml')
         countries = {urljoin(index, a['href']).replace(' ', '%20') for a in soup.select('#LinkDisplay a[href]')
                      if a.get_text(' ', strip=True) == 'NZ'}
-        indexes.update(breednet_pages(sorted(countries)))
+        indexes.update(public_pages(sorted(countries)))
         available = {}; currencies = {}
         for source in [index, *sorted(countries)]:
             try:
@@ -91,7 +91,7 @@ def collect_breednet(data, originals, overrides):
                 title = aliases.get(norm(race_name(record.get('name', ''))), '')
                 if record['date'] in days and available.get(title) == source and (key, record) not in entries:
                     entries.append((key, record))
-    pages = breednet_pages(sorted(requests))
+    pages = public_pages(sorted(requests))
     catalog = read_json(ROOT/'data/racing/catalog.json', {})
     for source, entries in requests.items():
         for key, expected in entries:
