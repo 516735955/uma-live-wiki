@@ -3,7 +3,7 @@ import unittest
 import json
 from unittest.mock import Mock, patch
 
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people, pedigree_name
 from racing_pipeline.nar import parse_result as parse_nar_result, parse_heading as parse_nar_heading
 from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
@@ -20,7 +20,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
@@ -31,6 +31,14 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_historical_kana_display_aliases_require_one_full_name_translation(self):
+        labels = spelling_display_names({'ギャロップダイナ':'飞驰戴纳', 'ダイナ':'戴纳', 'Untranslated':'Untranslated'})
+        self.assertEqual(labels[pedigree_name('ギヤロツプダイナ')], '飞驰戴纳')
+        self.assertNotIn(pedigree_name('別ギャロップダイナ'), labels)
+        self.assertNotIn('untranslated', labels)
+        ambiguous = spelling_display_names({'ファニー':'芳妮', 'フアニー':'芬妮'})
+        self.assertNotIn(pedigree_name('ファニー'), ambiguous)
+
     def test_jra_course_photos_require_the_named_venue_and_exclude_maps(self):
         url = 'https://japanracing.jp/en/racing/go_racing/jra_racecourses/j02.html'
         html = '<h1>Racecourses (JRA) Nakayama Racecourse</h1><div class="photo"><img src="img/j02_im01.jpg"><img src="img/j02_im02.jpg"><img src="img/j02_im03.gif"><img src="img/j01_im01.jpg"></div>'

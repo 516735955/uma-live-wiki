@@ -28,6 +28,15 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def spelling_display_names(names):
+    """Reuse unambiguous full-name translations across historical kana spellings."""
+    labels = defaultdict(set)
+    for original, chinese in names.items():
+        if re.search(r'[\u3400-\u9fff]', chinese) and not re.search(r'[\u3040-\u30ff]', chinese):
+            labels[pedigree_name(original)].add(chinese)
+    return {key: next(iter(values)) for key, values in labels.items() if len(values) == 1}
+
+
 def registered_display_aliases(profiles, aliases):
     """Reuse accepted Chinese display names without merging horse identities."""
     candidates = defaultdict(dict)
@@ -305,6 +314,7 @@ def build():
         source_date=re.search(r'(\d{4})[年.-]\s*(\d+)[月.-]\s*(\d+)',raw.get('profile',{}).get('生年月日',''))
         if old_date and source_date and tuple(map(int,old_date.groups()))==tuple(map(int,source_date.groups())) and raw['id']==horse_identity(original.get('jbis','')):
             names.setdefault(norm(raw['name']),simplified(prototype_names[key]))
+    spelling_names = spelling_display_names(names)
     terms=sorted(overrides.get('terms',{}).items(),key=lambda pair:-len(pair[0]))
     term_lookup={norm(key):value for key,value in overrides.get('terms',{}).items()}
 
@@ -374,8 +384,8 @@ def build():
     name_sources={**inherited_name_sources, **{norm(key):url for key,url in overrides.get('name_sources',{}).items()}}
 
     def horse_name(value,*source_keys):
-        approved=names.get(norm(value)) or overrides.get('terms',{}).get(value)
-        if approved and re.search(r'[\u3400-\u9fff]',approved) and not re.search(r'[\u3040-\u30ff]',approved):return approved,name_sources.get(norm(value),'')
+        for approved in [names.get(norm(value)), spelling_names.get(pedigree_name(value)), overrides.get('terms',{}).get(value)]:
+            if approved and re.search(r'[\u3400-\u9fff]',approved) and not re.search(r'[\u3040-\u30ff]',approved):return approved,name_sources.get(norm(value),'')
         entry=source_display_alias(value, source_keys, historical.get('name_aliases', {}))
         if entry:return simplified(entry['zh']),entry['source']
         return str(value or '').strip() if re.search(r'[\u3040-\u30ff]', str(value or '')) else simplified(str(value or '').strip()),''
