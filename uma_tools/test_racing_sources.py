@@ -47,8 +47,8 @@ class ResultEditionTests(unittest.TestCase):
             row['jockey']['name'], row['trainer'] = jockey, trainer
         japanese['entrants'].reverse()
         found = bilingual_result_people(english, japanese)
-        self.assertIn({'en': 'YOSHIHITO YASUI', 'ja': '安井良人', 'role': 'jockey'}, found)
-        self.assertIn({'en': 'KOICHI YAMAOKA', 'ja': '山岡恒一', 'role': 'trainer'}, found)
+        self.assertIn({'en': 'YOSHIHITO YASUI', 'ja': '安井良人', 'role': 'jockey', 'horse_id': '0000000001', 'number': 4}, found)
+        self.assertIn({'en': 'KOICHI YAMAOKA', 'ja': '山岡恒一', 'role': 'trainer', 'horse_id': '0000000002', 'number': 1}, found)
         for field, value in [('date', '1990-11-21'), ('distance', 1400), ('source_language', 'en')]:
             with self.assertRaises(ValueError): bilingual_result_people(english, {**japanese, field: value})
         for field, value in [('number', 5), ('time', '1:26.4'), ('weight', 56), ('place', '3'),
@@ -58,6 +58,13 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): bilingual_result_people(english, changed)
         incomplete = {**japanese, 'entrants': japanese['entrants'][:1]}
         with self.assertRaises(ValueError): bilingual_result_people(english, incomplete)
+        unknown = deepcopy(english)
+        unknown['entrants'][0].update(place='**', time='---')
+        excluded = deepcopy(japanese)
+        excluded['entrants'][1].update(place='除外', time='---')
+        self.assertEqual(len(bilingual_result_people(unknown, excluded)), 4)
+        unknown['entrants'][0]['time'] = '1:26.3'
+        with self.assertRaises(ValueError): bilingual_result_people(unknown, excluded)
 
     def test_bilingual_person_collection_reuses_pages_and_preserves_accepted_data_on_failure(self):
         import sync_racing_names as collector
@@ -1393,13 +1400,14 @@ class RacingSourceTests(unittest.TestCase):
         cells=['**','2','2','<a href="/horse/0000225246/">Air in Heart(JPN)</a>',
                'Horse.8','<a>HIDEYUKI SEKIMOTO</a><span class="ta-right">53.0</span>',
                '-','FAIL TO FINISH','-','-','6','472 (0)','SHIGERU SATO','-']
-        html='<html lang="en"><main><h1>Tuesday, Jul 09,1996</h1><h2>THREE-YEAR-OLD &amp; UP</h2><p>DIRT,1800M Weather : CLOUDY DIRT : GOOD Prizes</p><div class="data-6-11"><div>headers</div><div>'+''.join('<div>'+c+'</div>' for c in cells)+'</div></div></main></html>'
+        html='<html lang="en"><main><h1>Tuesday, Jul 09,1996</h1><h2>THREE-YEAR-OLD &amp; UP</h2><p>DIRT,1800M Weather : LIGHT RAIN DIRT : GOOD Prizes</p><div class="data-6-11"><div>headers</div><div>'+''.join('<div>'+c+'</div>' for c in cells)+'</div></div></main></html>'
         race=parse_result(html,'https://www.jbis.or.jp/race/result/19960709/212/10/')
         self.assertEqual(race['number'],10)
         self.assertEqual(race['entrants'][0]['sex_age'],'Horse.8')
         self.assertEqual(race['entrants'][0]['place'],'中止')
         self.assertEqual(race['entrants'][0]['reported_margin'],'FAIL TO FINISH')
         self.assertEqual(race['source_url'],'https://www.jbis.jp/race/result/19960709/212/10/')
+        self.assertEqual(race['weather'], 'LIGHT RAIN')
 
     def test_blank_nar_rank_retains_the_status_from_the_margin_column(self):
         cells={'a':'','b':'1','c':'1','d':'<a href="/KeibaWeb/DataRoom/HorseMarkInfo?k_lineageLoginCode=30034401155">オオエライジン</a>',

@@ -232,7 +232,7 @@ def parse_result(html, url):
     conditions = main_text[position + len(text(title)):].split('Prizes' if english else '本賞金')[0].split('Race Details' if english else 'レース詳細')[0].strip()
     date = re.search(r'/result/(\d{4})(\d{2})(\d{2})/', url)
     distance = re.search(r'(芝|ダート|ダ|障害|障|TURF|DIRT|JUMP)[,\s]*(\d+)[Mmｍ]', conditions)
-    weather = re.search(r'(?:天候|Weather)\s*[：:]\s*(\S+)', conditions)
+    weather = re.search(r'(?:天候|Weather)\s*[：:]\s*(.+?)(?=\s+(?:芝|ダート|ダ|TURF|DIRT)\s*[：:]|$)', conditions)
     condition = re.search(r'(?:芝|ダート|ダ|TURF|DIRT)\s*[：:]\s*(\S+)', conditions)
     rows = []
     for row in table.find_all('div', recursive=False)[1:]:
@@ -295,15 +295,21 @@ def bilingual_result_people(english, japanese):
     people = []
     for key, original in left.items():
         translated = right[key]
-        if any(original.get(field) != translated.get(field) for field in ['place', 'weight', 'time']):
+        unknown_status = (original.get('place') in ['', '**', '--', '-']
+                          and translated.get('place') in ['取消', '除外', '中止', '失格']
+                          and not re.search(r'\d', str(original.get('time', ''))))
+        if (original.get('place') != translated.get('place') and not unknown_status
+                or any(original.get(field) != translated.get(field) for field in ['weight', 'time'])):
             raise ValueError('JBIS result editions disagree on an entrant result')
         for role in ['jockey', 'trainer']:
             raw = original.get(role, {}) if role == 'jockey' else original.get(role, '')
             local = translated.get(role, {}) if role == 'jockey' else translated.get(role, '')
             en = person_name(raw.get('name', '') if isinstance(raw, dict) else raw)
             ja = person_name(local.get('name', '') if isinstance(local, dict) else local)
-            if re.fullmatch(r'[A-Za-z .\u2019\'-]+', en) and re.fullmatch(r'[\u3400-\u9fff々〆\s]+', ja):
-                entry = {'en': en, 'ja': re.sub(r'\s+', '', ja), 'role': role}
+            if (re.fullmatch(r'[A-Za-z .\u2019\'-]+', en) and re.search(r'[\u3400-\u9fff]', ja)
+                    and re.fullmatch(r'[\u3400-\u9fff々〆ヶケノ\s]+', ja)):
+                entry = {'en': en, 'ja': re.sub(r'\s+', '', ja), 'role': role,
+                         'horse_id': key[0], 'number': key[1]}
                 if entry not in people:
                     people.append(entry)
     return people

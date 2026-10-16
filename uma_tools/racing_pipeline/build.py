@@ -313,7 +313,7 @@ def build():
         if norm(value) in term_lookup:return term_lookup[norm(value)]
         fixed = {'牡':'牡马','牝':'牝马','セン':'阉马','セ':'阉马','騸':'阉马','芝':'草地','ダ':'泥地','ダート':'泥地','障':'障碍',
                  'TURF':'草地','DIRT':'泥地','JUMP':'障碍','FIRM':'良','GOOD':'稍重','SOFT':'重','HEAVY':'不良',
-                 'FINE':'晴','CLOUDY':'阴','RAIN':'雨','クビ':'颈差','アタマ':'头差','ハナ':'鼻差','NK':'颈差','HD':'头差','NS':'鼻差',
+                 'FINE':'晴','CLOUDY':'阴','RAIN':'雨','LIGHT RAIN':'小雨','SNOW':'雪','LIGHT SNOW':'小雪','クビ':'颈差','アタマ':'头差','ハナ':'鼻差','NK':'颈差','HD':'头差','NS':'鼻差',
                  '栗 東':'栗东','美 浦':'美浦','RITTO':'栗东','MIHO':'美浦','JPN':'日本','USA':'美国','GB':'英国','IRE':'爱尔兰','FR':'法国','CAN':'加拿大','GER':'德国',
                  'JRA年度代表馬':'JRA 年度代表马','年度代表馬':'年度代表马','最優秀3歳牝馬':'最优秀三岁牝马','最優秀4歳牝馬':'最优秀四岁牝马'}
         if value in fixed: return fixed[value]
@@ -480,7 +480,7 @@ def build():
     bilingual_people = defaultdict(list)
     for page in historical.get('jbis_person_name_pages', {}).values():
         for row in page.get('people', []):
-            bilingual_people[english_person_key(row['en'])].append({'zh': simplified(row['ja']), 'source': page['source']})
+            bilingual_people[english_person_key(row['en'])].append({'zh': zh(row['ja']), 'source': page['source']})
     for page in historical.get('hkjc_name_pages', {}).values():
         for row in page.get('people', []):
             bilingual_people[english_person_key(row['en'])].append({'zh': simplified(row['zh']), 'source': page['source']})
@@ -1586,6 +1586,12 @@ def build():
         if not horse.get('cids') and hid in catalog['cards']:
             race=next((race['id'] for race in catalog['races'].values() if any(row['horse_id']==hid for row in race['entrants'])), '')
             catalog['legacy_cards'][key]={'card_id':hid,'race_id':race}
+    dated_person_names = {}
+    for original_id, page in historical.get('jbis_person_name_pages', {}).items():
+        target = race_aliases.get(original_id, original_id)
+        for entry in page.get('people', []):
+            if entry.get('horse_id') and entry.get('number') is not None:
+                dated_person_names[(target, entry['role'], entry['horse_id'], entry['number'], norm(entry['en']))] = (zh(entry['ja']), page['source'])
     for race in catalog['races'].values():
         for row in race['entrants']:
             card_name = catalog['cards'].get(row['horse_id'], {}).get('zh', '')
@@ -1598,11 +1604,16 @@ def build():
                 row[field+'_name']=person_label(canonical_person(name,role,url))
                 if pid in catalog['people'] and role in catalog['people'][pid]['roles']:
                     row[field+'_id']=pid;row[field+'_name']=catalog['people'][pid]['zh']
+                matched = dated_person_names.get((race['id'], role, horse_identity(row['horse'].get('url', '')), row['number'], norm(name)))
+                if matched and pid not in catalog['people'] and not names.get(norm(name)):
+                    row[field+'_name'] = matched[0]
+                    if not any(entry['url'] == matched[1] for entry in race['sources']):
+                        race['sources'].append({'label': 'JBIS · 人物日英姓名', 'url': matched[1]})
                 translations = bilingual_people.get(english_person_key(name), [])
-                if translations and row[field+'_name'] == translations[0]['zh']:
+                if translations and not matched and row[field+'_name'] == translations[0]['zh']:
                     source = translations[0]['source'].split('#', 1)[0]
                     if not any(entry['url'] == source for entry in race['sources']):
-                        race['sources'].append({'label': '香港赛马会 · 人物中英文姓名', 'url': source})
+                        race['sources'].append({'label': source_publisher(source)+' · 人物姓名对照', 'url': source})
     catalog['people_aliases']=person_alias_ids
     event_aliases=defaultdict(set)
     for event in catalog['events'].values():
