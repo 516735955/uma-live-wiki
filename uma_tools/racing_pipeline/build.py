@@ -939,7 +939,7 @@ def build():
         item['profile'].update({key:value for key,value in {'生年月日':p.get('生年月日',''),'性別':p.get('性別',''),'毛色':p.get('毛色',''),'産地':p.get('産地','')}.items() if value})
         item['parent_names']=[zh(p.get('父','')),zh(p.get('母',''))]
         item['parent_references']=[p.get('父',''),p.get('母','')]
-        item['source_urls']=list(dict.fromkeys([item['source_url'],raw['source_url']]))
+        item['source_urls']=list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url']]))
         label,name_source=horse_name(item['ja'],'registered-'+registered)
         if name_source:item.update(zh=label,name_source=name_source)
         if raw.get('en'):item['en']=raw['en']
