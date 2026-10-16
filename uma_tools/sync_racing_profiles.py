@@ -471,6 +471,28 @@ def collect_overseas_people(data):
     failures.pop(url,None)
     print('American museum matched people',len(profiles),flush=True)
 
+def collect_club_logos(data):
+    from racing_pipeline.facilities import club_logo
+    clubs = read_json(ROOT/'data/racing/overrides.json', {}).get('clubs', [])
+    accepted = data.setdefault('club_logos', {})
+    failures = data.setdefault('club_logo_failures', {})
+    for club in clubs:
+        definition = club.get('logo_source')
+        if not definition: continue
+        source = definition['url']
+        try:
+            logo = club_logo(fetch(source), source, definition['selector'], definition['title'], definition.get('publisher', ''))
+            if logo.get('svg'):
+                path = ROOT/'uma_tools/img/racing/clubs'/(club['id']+'.svg')
+                write_text(path, logo.pop('svg'))
+                logo['url'] = '/'+path.relative_to(ROOT).as_posix()
+            accepted[club['id']] = {**logo, 'source': source, 'label': definition.get('label', club['zh']+'标志'), 'tone': definition.get('tone', '')}
+            failures.pop(source, None)
+        except (OSError, ValueError) as error:
+            failures[source] = str(error)[:150]
+    print('official club logos', len(accepted), flush=True)
+
+
 def collect_farm_images(data):
     from racing_pipeline.facilities import farm_photos
     catalog=read_json(ROOT/'data/racing/catalog.json',{})
@@ -707,8 +729,11 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False):
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False,clubs_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if clubs_only:
+        collect_club_logos(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if retrospective_only:
         collect_retrospective_careers(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -741,6 +766,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     if not (farms_only or terms_only):
         collect_overseas_people(data)
         collect_jra_hall_people(data)
+        collect_club_logos(data)
     if not farms_only:
         from racing_pipeline.race_terms import read_terms
         from urllib.parse import urlsplit
@@ -917,5 +943,6 @@ if __name__=='__main__':
     parser.add_argument('--hall-people-only',action='store_true')
     parser.add_argument('--retrospective-only',action='store_true')
     parser.add_argument('--courses-only',action='store_true')
+    parser.add_argument('--clubs-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only,options.clubs_only)

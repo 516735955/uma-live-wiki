@@ -1,5 +1,6 @@
 """Read farm identities and published visitor projects from the JBBA guide."""
 import re
+import json
 import unicodedata
 from io import BytesIO
 from datetime import date
@@ -397,6 +398,35 @@ def read_farm(name,url):
     notes=next((row for row in soup.select('tr') if row.find('th') and text(row.find('th'))=='注意事項'),None)
     official=next((urljoin(url,a['href']) for a in notes.select('a[href]') if re.match(r'^https?://',a['href']) and not any(host in a['href'] for host in ['uma-furusato.com','google.','maps.'])), '') if notes else ''
     return {'name':name,'source':url,'fields':fields,'official':official}
+
+
+def club_logo(html, url, selector, required_title, publisher=''):
+    """Read the named official header logo without recreating its artwork."""
+    soup = BeautifulSoup(html, 'html.parser')
+    matches = soup.select(selector)
+    if len(matches) != 1:
+        raise ValueError('Official club logo is missing or ambiguous')
+    logo = matches[0]
+    normalize = lambda value: re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', str(value or ''))).strip().casefold()
+    if logo.name == 'script' and logo.get('type') == 'application/ld+json':
+        application = json.loads(logo.string or logo.get_text())
+        if (not isinstance(application, dict) or application.get('@type') != 'SoftwareApplication' or not publisher
+                or not isinstance(application.get('author'), dict)
+                or application.get('author', {}).get('url') != publisher
+                or not isinstance(application.get('image'), str)
+                or normalize(required_title) not in normalize(application.get('name', ''))
+                or not application.get('image', '').startswith('https://')):
+            raise ValueError('Official application name, publisher or icon changed')
+        return {'url': application['image'], 'reported_title': application['name']}
+    title = text(logo.find('title')) if logo.name == 'svg' else logo.get('alt', '')
+    if normalize(required_title) not in normalize(title):
+        raise ValueError('Official club logo title changed')
+    if logo.name == 'img' and logo.get('src'):
+        return {'url': urljoin(url, logo['src']), 'reported_title': title}
+    if logo.name != 'svg' or not logo.get('viewbox') or not logo.find('path') or logo.find(['script', 'foreignobject']):
+        raise ValueError('Official club logo is not a standalone SVG')
+    svg = str(logo).replace('viewbox=', 'viewBox=').replace('preserveaspectratio=', 'preserveAspectRatio=')
+    return {'svg': svg + '\n', 'reported_title': title}
 
 
 def farm_photos(html,url,name):

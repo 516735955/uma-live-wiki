@@ -19001,6 +19001,11 @@
     },
     {
       "id": "yushun",
+      "logo_source": {
+        "url": "https://www.yusyun-hc.co.jp/mobile/",
+        "selector": "img[alt='友駿ホースクラブ愛馬会']",
+        "title": "友駿ホースクラブ愛馬会"
+      },
       "zh": "友骏赛马俱乐部",
       "ja": "友駿ホースクラブ",
       "type": "赛马俱乐部",
@@ -19047,6 +19052,12 @@
     },
     {
       "id": "tokyo-thoroughbred",
+      "logo_source": {
+        "url": "https://www.tokyo-tc.com/",
+        "selector": "header.global-header .mod-mole-header__logo-img",
+        "title": "TOKYO THOROUGHBRED CLUB",
+        "tone": "light"
+      },
       "zh": "东京纯血马俱乐部",
       "ja": "東京サラブレッドクラブ",
       "type": "赛马俱乐部",
@@ -19097,6 +19108,13 @@
     },
     {
       "id": "dmm",
+      "logo_source": {
+        "url": "https://play.google.com/store/apps/details?hl=ja&id=com.sec.dmm.DMMBANUSY",
+        "selector": "script[type='application/ld+json']",
+        "title": "DMM BANUSY",
+        "publisher": "https://banusy.dmm.com/",
+        "label": "DMM Banusy · 官方服务应用图标"
+      },
       "zh": "DMM 梦想俱乐部",
       "ja": "DMMドリームクラブ",
       "type": "赛马俱乐部",
@@ -19214,6 +19232,11 @@
     },
     {
       "id": "darley-japan",
+      "logo_source": {
+        "url": "https://www.darley.co.jp/about-us/introduction",
+        "selector": "header #logo svg",
+        "title": "darley-logo"
+      },
       "zh": "达利日本",
       "ja": "ダーレー・ジャパン",
       "en": "Darley Japan",

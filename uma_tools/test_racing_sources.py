@@ -1,5 +1,6 @@
 """Exercise source structure changes and identity preservation in race ingestion."""
 import unittest
+import json
 from unittest.mock import Mock, patch
 
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, distance_measure, normalize_result_status, person_name, profile_identity, bilingual_result_people
@@ -24,7 +25,7 @@ from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, japanese_year
-from racing_pipeline.facilities import farm_photos, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
+from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
 from racing_pipeline.race_terms import nar_history, nar_introduction_link, france_galop_history, australian_history, hkjc_history, read_terms
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
@@ -953,6 +954,29 @@ class ResultEditionTests(unittest.TestCase):
             collect_farm_images(data)
         self.assertIn(old,data['farm_images']['farm-one'])
         self.assertTrue(any(photo['url'].endswith('/new.jpg') for photo in data['farm_images']['farm-one']))
+
+    def test_official_club_logos_keep_source_artwork_and_require_the_named_brand(self):
+        markup = '<header><svg id="brand" viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><title>Darley Logo</title><path d="M0 0h10v10Z"/></svg><svg><title>Other</title></svg></header>'
+        found = club_logo(markup, 'https://www.darley.co.jp/', '#brand', 'Darley')
+        self.assertIn('viewBox="0 0 100 20"', found['svg'])
+        self.assertIn('d="M0 0h10v10Z"', found['svg'])
+        with self.assertRaises(ValueError): club_logo(markup, 'source', '#brand', 'Different club')
+        with self.assertRaises(ValueError): club_logo(markup, 'source', 'svg', 'Darley')
+        image = club_logo('<img alt="友駿ホースクラブ" src="img/logo.png">', 'https://www.yusyun-hc.co.jp/mobile/', 'img', '友駿ホースクラブ')
+        self.assertEqual(image['url'], 'https://www.yusyun-hc.co.jp/mobile/img/logo.png')
+        app = '<script type="application/ld+json">'+json.dumps({'@type':'SoftwareApplication','name':'DMM BANUSY','image':'https://example.com/icon.png','author':{'url':'https://banusy.dmm.com/'}})+'</script>'
+        self.assertEqual(club_logo(app, 'store', 'script', 'DMM BANUSY', 'https://banusy.dmm.com/')['url'], 'https://example.com/icon.png')
+        with self.assertRaises(ValueError): club_logo(app, 'store', 'script', 'DMM BANUSY', 'https://unrelated.example/')
+
+    def test_club_logo_source_failure_keeps_the_previous_accepted_image(self):
+        from sync_racing_profiles import collect_club_logos
+        previous = {'url':'/uma_tools/img/racing/clubs/example.svg','source':'https://club.example/'}
+        data = {'club_logos':{'example':dict(previous)}}
+        config = {'clubs':[{'id':'example','zh':'测试俱乐部','logo_source':{'url':'https://club.example/','selector':'header svg','title':'Example'}}]}
+        with patch('sync_racing_profiles.read_json',return_value=config), patch('sync_racing_profiles.fetch',side_effect=OSError('unavailable')):
+            collect_club_logos(data)
+        self.assertEqual(data['club_logos']['example'],previous)
+        self.assertIn('https://club.example/',data['club_logo_failures'])
 
     def test_farm_photos_keep_scenery_and_use_the_report_context_instead_of_migration_year(self):
         html = '<h1>2017年05月11日 東京プリンセス賞</h1><p>上水牧場</p><ul class="imageList">'

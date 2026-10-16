@@ -1423,6 +1423,12 @@ def build():
                             ('（'+image['context_year']+'年赛事报道配图）' if image.get('context_year') else ''),'source':image['source']})
                 item['images'] = [*facility_photos, *item.get('images', [])]
                 if not item.get('photo') and item.get('images'):item['photo']=item['images'][0]['url']
+            if kind=='clubs' and (logo:=official.get('club_logos',{}).get(key)):
+                if not any(image['url']==logo['url'] for image in item.get('images',[])):
+                    item.setdefault('images',[]).insert(0,{'url':logo['url'],'label':logo.get('label') or item['zh']+'标志','source':logo['source'],'tone':logo.get('tone','')})
+                item.setdefault('photo',logo['url'])
+                item['image_type']='logo'
+                item['image_tone']=logo.get('tone','')
             if kind=='people':
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
                 role_data={}

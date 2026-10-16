@@ -6,6 +6,9 @@
 .racing-detail .detail-meta + .section-toolbar,.racing-detail .horse-paragraph + .section-toolbar { margin-top:24px; }
 .racing-detail .racing-logo-cover { aspect-ratio:16/10; background:#fff; }
 .racing-detail .racing-logo-cover img { object-fit:contain; padding:20px; box-sizing:border-box; }
+.racing-logo-thumb { background:#fff; }
+.racing-logo-thumb img { object-fit:contain; padding:8px; box-sizing:border-box; }
+.racing-logo-thumb.racing-logo-light,.racing-detail .racing-logo-cover.racing-logo-light,.racing-gallery img.racing-logo-light { background:var(--ui-navy); }
 .racing-results { min-width:1050px; }
 .racing-result-wrap { container-type:inline-size; }
 .racing-results th:first-child,.racing-results td:first-child { position:sticky; left:0; z-index:2; background:#fff; box-sizing:border-box; width:80px; min-width:80px; max-width:80px; white-space:normal; }
