@@ -1131,7 +1131,7 @@
     "Athene": "雅典娜",
     "Westloc": "韦斯特洛克",
     "Tambara": "坦巴拉",
-    "ビーズアンドバード": "蜂鸟",
+    "ビーズアンドバード": "蜂与鸟",
     "ヴイヴイアン": "薇薇安",
     "Tamerlane": "帖木儿",
     "Miana": "米娅娜",
@@ -1191,6 +1191,13 @@
     "東京ホースレーシング": "东京赛马"
   },
   "terms": {
+    "Ft. Lauderdale, Florida": "美国佛罗里达州劳德代尔堡",
+    "Carolina, Puerto Rico": "波多黎各卡罗利纳",
+    "Caldwell, Idaho": "美国爱达荷州考德威尔",
+    "Brush, Colorado": "美国科罗拉多州布拉什",
+    "Santurce, Puerto Rico": "波多黎各桑图尔塞",
+    "Covington, Kentucky": "美国肯塔基州卡温顿",
+    "Tulancingo, Mexico": "墨西哥图兰辛戈",
     "毎日放送": "每日放送",
     "100 Ascot Avenue Remuera Auckland 1050": "奥克兰雷穆埃拉阿斯科特大道100号，1050",
     "222-250 Manukau Rd Pukekohe Auckland": "奥克兰普基科希马努考路222—250号",
@@ -2189,7 +2196,7 @@
     "M.フィリップロン": "M.菲利佩龙",
     "F.パーマー": "F.帕尔默",
     "P.ビアンコーヌ": "P.比安科尼",
-    "R.マッカナリー": "R.麦卡纳利",
+    "R.マッカナリー": "罗纳德·麦卡纳利",
     "R.デービス": "R.戴维斯",
     "R.デーヴィス": "R.戴维斯",
     "G.スターキー": "G.斯塔基",
@@ -2197,7 +2204,7 @@
     "J.ダンロップ": "J.邓洛普",
     "L.アタード": "L.阿塔德",
     "M.ジェローム": "M.热罗姆",
-    "C.アントレー": "C.安特利",
+    "C.アントレー": "克里斯·安特利",
     "J.C.ドサン": "J.C.多桑",
     "J.A.リード": "J.A.里德",
     "P.エデリー": "P.艾德利",
@@ -2221,8 +2228,8 @@
     "S.シャヴェス": "S.查韦斯",
     "J.ルアン": "J.鲁昂",
     "B.ソーンバーグ": "B.索恩伯格",
-    "P.デイ": "P.戴伊",
-    "A.コルデロJr.": "A.科尔德罗二世",
+    "P.デイ": "帕特·戴伊",
+    "A.コルデロJr.": "安赫尔·科尔德罗二世",
     "H.カスティーヨJr.": "H.卡斯蒂略二世",
     "B.ラウス": "B.劳斯",
     "G.バクスター": "G.巴克斯特",
@@ -2232,7 +2239,7 @@
     "A.シャイユ": "A.沙耶",
     "D.ブフ": "D.伯夫",
     "R.ベイズ": "R.贝兹",
-    "G.スティーヴンス": "G.史蒂文斯",
+    "G.スティーヴンス": "加里·史蒂文斯",
     "E.デラフーセイ": "E.德拉乌赛",
     "C.ヘッド": "C.海德",
     "O.ペスリエ": "柏兆雷",
@@ -2768,9 +2775,9 @@
       "facts": [["生日", "1952-11-20"]],
       "identities": {
         "jockey": {"status": "已退役", "facts": [["生日", "1952-11-20"], ["首次免许", "1969-03-31"], ["首次骑乘", "1969-04-10"], ["首次胜利", "1969-06-17"], ["退役", "2003-05-31"]], "paragraphs": [{"title": "骑手经历", "text": "1969年取得骑手免许，曾策骑初芝王赢得1978年羽田杯、东京德比、东京王冠赏和东京大赏典。与稻荷一搭档赢得1987年东京湾杯、东京王冠赏及1988年东京大赏典，2003年5月31日结束骑手生涯。"}]},
-        "trainer": {"facts": [["生日", "1952-11-20"], ["首次免许", "2003-06-01"], ["开始执业", "2003-09-16"], ["所属", "大井赛马场"]], "paragraphs": [{"title": "训练生涯", "text": "骑手退役后转任调教师，2003年6月1日取得免许，同年9月16日在大井赛马场开业。"}]}
+        "trainer": {"status": "已退役", "facts": [["生日", "1952-11-20"], ["首次免许", "2003-06-01"], ["开始执业", "2003-09-16"], ["首次管理出赛", "2003-09-27"], ["首次胜利", "2003-12-28"], ["退役", "2022-09-13"], ["所属", "大井赛马场"]], "paragraphs": [{"title": "训练生涯", "text": "骑手退役后转任调教师，2003年6月1日取得免许，同年9月16日在大井赛马场开业。2022年9月13日退役，地方训练成绩为3213场277胜。"}]}
       },
-      "sources": [{"label": "东京城市赛马 · 骑手退役公告与个人资料", "url": "https://www.tokyocitykeiba.com/news/137/"}, {"label": "东京城市赛马 · 开业公告", "url": "https://www.tokyocitykeiba.com/news/180/"}]
+      "sources": [{"label": "东京城市赛马 · 骑手退役公告与个人资料", "url": "https://www.tokyocitykeiba.com/news/137/"}, {"label": "东京城市赛马 · 开业公告", "url": "https://www.tokyocitykeiba.com/news/180/"}, {"label": "东京城市赛马 · 调教师退役公告", "url": "https://www.tokyocitykeiba.com/news/57129/"}]
     },
     "person-崎山博樹": {
       "roles": ["jockey", "trainer"],
@@ -2806,7 +2813,11 @@
     "person-h.ボウマン": {"en": "Hugh Bowman", "paragraphs": [{"title": "骑乘经历", "text": "出身于澳大利亚新南威尔士州达尼杜的赛马家庭，1997年开始见习骑手生涯。与云丝仙子搭档赢得25场一级赛，包括连续四届觉士盾；2016年夺得国际骑手锦标赛冠军，2019年入选澳大利亚赛马名人堂。"}]},
     "person-c.ホー": {"en": "Vincent Ho Chak-yiu", "aliases": ["Vincent Ho"], "paragraphs": [{"title": "骑乘经历", "text": "毕业于香港赛马会见习骑手学校，曾赴新西兰接受训练。2009／10赛季开始在香港出赛，翌季成为冠军见习骑手，2012年转为正式骑手。曾与金枪六十搭档取得多项一级赛胜利，2021年策骑唯独爱你赢得女皇杯。"}]},
     "person-a.シュタルケ": {"en": "Andrasch Starke"},
-    "person-g.スティーヴンス": {"en": "Gary Stevens"},
+    "person-g.スティーヴンス": {"en": "Gary L. Stevens", "aliases": ["Gary Stevens", "G.史蒂文斯"]},
+    "person-c.アントレー": {"en": "Chris W. Antley", "aliases": ["Chris Antley", "C.安特利"]},
+    "person-p.デイ": {"en": "Pat Day", "aliases": ["P.戴伊"], "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/patdayforweb.jpg", "label": "帕特·戴伊 · 赢得1992年肯塔基德比后", "source": "https://www.racingmuseum.org/hall-of-fame/jockey/pat-day", "credit": "Shigeki Kikkawa/Museum Collection"}]},
+    "person-a.コルデロjr.": {"en": "Angel Cordero, Jr.", "aliases": ["Angel Cordero Jr.", "A.科尔德罗二世"]},
+    "person-r.マッカナリー": {"en": "Ronald L. McAnally", "aliases": ["Ron McAnally", "R.麦卡纳利"], "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/trainers/Trainer-McAnally_1995.2.1305_RobinAnnBarry.jpg", "label": "罗纳德·麦卡纳利（右）为马匹备鞍", "source": "https://www.racingmuseum.org/hall-of-fame/trainer/ronald-l-mcanally", "credit": "Robin Ann Barry/Museum Collection"}]},
     "person-v.エスピノーザ": {"en": "Victor Espinoza"},
     "person-c.アスムッセン": {"en": "Cash Asmussen"},
     "person-l.デットーリ": {"en": "Lanfranco Dettori"},
@@ -2892,7 +2903,7 @@
         "trainer": {
           "paragraphs": [
             {"title": "调教师生涯", "text": "池江泰寿的父亲池江泰郎同为调教师。他曾于1995年在英国司徒德的马房学习，次年前往美国加州的杜伟恩马房积累经验，2003年取得日本调教师免许。"},
-            {"title": "代表管理经历", "text": "池江泰寿曾管理2011年经典三冠马黄金巨匠。本站收录的关联原型马包括梦之旅与里见光钻，人物页面按管理关系连接相应赛马娘和比赛。"}
+            {"title": "代表管理经历", "text": "曾管理梦之旅、黄金巨匠和里见光钻，其中黄金巨匠于2011年达成经典三冠。"}
           ]
         }
       },
@@ -2900,8 +2911,8 @@
     },
     "person-j.ヴェラスケス": {
       "zh": "华拉素奇",
-      "en": "John Velazquez",
-      "aliases": ["J. Velazquez"],
+      "en": "John R. Velazquez",
+      "aliases": ["J. Velazquez", "John Velazquez"],
       "paragraphs": [{"title": "骑乘资料", "text": "美国骑手，曾于1999年在贝蒙园贵妇让磅赛策骑采珠取得第四名。"}],
       "sources": [{"label": "香港赛马会 · 中英骑手名单", "url": "https://www.hkjc.com/chinese/corporate/racing_news_item.asp?in_file=/chinese/news/2014-10/news_2014102801754.html"}, {"label": "优骏足迹 · 采珠骑乘记录", "url": "https://www.ahonoora.com/english/seeking_the_pearl.html"}]
     },
@@ -10437,7 +10448,7 @@
       "facts": [["创设", "1964年"], ["2000米赛制起点", "1984年"], ["纪念冠名", "2020年起纪念大震撼"]],
       "paragraphs": [
         {"title": "皋月赏的前哨战", "text": "弥生赏创设于1964年，1984年起采用与皋月赏相同的中山草地2000米。按JRA公布的现行安排，前三名可取得皋月赏优先出赛权。"},
-        {"title": "弥生与大震撼", "text": "弥生是日本对农历三月的传统称呼。2020年起，赛事采用弥生赏大震撼纪念的名称，纪念曾在此获胜、随后达成不败经典三冠的大震撼。本站沿用弥生赏的赛事身份，各届保留当年的正式名称。"}
+        {"title": "弥生与大震撼", "text": "弥生是日本对农历三月的传统称呼。2020年起，赛事采用弥生赏大震撼纪念的名称，纪念曾在此获胜、随后达成不败经典三冠的大震撼。"}
       ],
       "sources": [{"label": "JRA 赛事名称与沿革", "url": "https://www.jra.go.jp/datafile/tokubetsu/2026/0206.pdf"}]
     },
@@ -10572,7 +10583,7 @@
       "facts": [["创设", "2000年日本杯泥地赛"], ["改用现名", "2014年"], ["现行主要条件", "中京泥地1800米"]],
       "paragraphs": [
         {"title": "日本杯泥地赛", "text": "赛事于2000年以日本杯泥地赛之名创设，最初在东京泥地2100米举行。2008年移至阪神，距离缩短为1800米，并纳入日本秋季国际赛事系列。"},
-        {"title": "冠军杯", "text": "2014年，赛事移至中京泥地1800米，并改称冠军杯。本站保留日本杯泥地赛与冠军杯的沿革关系，各届仍采用当年的正式赛名与实际举办条件。"}
+        {"title": "冠军杯", "text": "2014年，赛事由日本杯泥地赛改称冠军杯，并从阪神移至中京赛马场，仍在泥地1800米举行。"}
       ],
       "sources": [{"label": "JRA 赛事名称与沿革", "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0507.pdf"}]
     },

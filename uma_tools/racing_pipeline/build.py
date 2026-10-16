@@ -183,6 +183,35 @@ def prototype_registrations(originals, profiles, registered_profiles):
     return {registered: next(iter(keys)) for registered, keys in matches.items() if len(keys) == 1}
 
 
+def person_history(records, role):
+    """Summarize a person's dated riding or training records."""
+    entries = {(row['date'], row['horse'], row['race']): row for row in records
+               if re.fullmatch(r'\d{4}-\d{2}-\d{2}', row.get('date', ''))
+               and str(row.get('place', '')).isdigit() and int(row['place']) > 0 and row.get('horse') and row.get('race')}
+    winners = [row for row in entries.values() if str(row['place']) == '1']
+    selected = sorted(winners or entries.values(), key=lambda row: (row.get('grade') not in ['GI', 'JpnI', 'J-GI'], int(row['place']), row['date']))[:3]
+    sentences = []
+    for row in sorted(selected, key=lambda row: row['date']):
+        year, month, day = map(int, row['date'].split('-'))
+        subject = ('策骑' if role == 'jockey' else '其训练的')+row['horse']
+        result = '赢得'+row['race'] if str(row['place']) == '1' else '在'+row['race']+'获得第'+str(row['place'])+'名'
+        sentences.append(f'{year}年{month}月{day}日，'+subject+result+'。')
+    if not sentences:
+        statuses = [row for row in records if re.fullmatch(r'\d{4}-\d{2}-\d{2}', row.get('date', ''))
+                    and row.get('place') in ['取消', '除外', '中止', '失格'] and row.get('horse') and row.get('race')]
+        for row in sorted(statuses, key=lambda row: row['date'])[:3]:
+            year, month, day = map(int, row['date'].split('-'))
+            when = f'{year}年{month}月{day}日'
+            if row['place'] in ['取消', '除外']:
+                subject = '原定于'+when+'策骑'+row['horse'] if role == 'jockey' else '其训练的'+row['horse']+'原定于'+when
+                ending = '后取消出赛' if row['place'] == '取消' else '后被除外'
+                sentences.append(subject+'参加'+row['race']+'，该马'+ending+'。')
+            else:
+                subject = ('策骑' if role == 'jockey' else '其训练的')+row['horse']
+                sentences.append(when+'，'+subject+'参加'+row['race']+'，'+('该马未完成比赛' if row['place'] == '中止' else '该马被判失格')+'。')
+    return [{'title': '骑乘经历' if role == 'jockey' else '训练经历', 'text': ''.join(sentences)}] if sentences else []
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -1359,9 +1388,9 @@ def build():
                 for role,profile in official.get('overseas_people',{}).get(key,{}).items():
                     if role not in role_data:continue
                     begin,end=profile['career'].split('-')
-                    period=begin+'—'+end+'年' if end else begin+'年起'
+                    period=begin+'—'+end+'年' if end else begin+'年'
                     role_data[role].update(facts=[['生日',profile['birthday']],['出身',zh(profile['birthplace'])],
-                        ['职业生涯',period],['殿堂入选',str(profile['inducted'])+'年 · 美国赛马殿堂']],
+                        ['职业生涯' if end else '开始执业',period],['殿堂入选',str(profile['inducted'])+'年 · 美国赛马殿堂']],
                         paragraphs=[{'title':'人物资料','text':item['zh']+'于'+begin+'年开始'+('骑手' if role=='jockey' else '调教师')+'生涯，'+str(profile['inducted'])+'年入选美国赛马殿堂。'}])
                     if end:role_data[role]['status']='已退役'
                     item['sources'].append({'label':'美国国家赛马博物馆 · 官方人物档案','url':profile['source']})
@@ -1373,14 +1402,20 @@ def build():
                     role=entry['role']
                     if role not in role_data or norm(canonical_person(entry['name'],role,entry['source']))!=norm(item['ja']):continue
                     current=role_data[role];fields=entry['fields']
+                    known_births = [value for label, value in [*item['facts'], *current.get('facts', [])] if label == '生日']
+                    if any(re.fullmatch(r'\d{4}-\d{2}-\d{2}', date_text(value)) and date_text(value) != date_text(fields['生年月日']) for value in known_births): continue
+                    item['sources'].append({'label': 'NAR '+('骑手' if role == 'jockey' else '调教师')+'档案', 'url': entry['source']})
                     values=current.setdefault('facts',list(item['facts']))
+                    external_registration = bool(re.match(r'^(?:JRA|海外|外国)', fields.get('所属', ''), re.I))
                     for label,field in [('生日','生年月日'),('所属','所属'),('所属厩舍','所属厩舎')]:
+                        if external_registration and label in ['所属', '所属厩舍']:
+                            label = '地方登记所属' if label == '所属' else '地方登记厩舍'
                         if fields.get(field) and not any(row[0]==label for row in values):
-                            values.append([label,date_text(fields[field]) if label=='生日' else zh(fields[field])])
+                            values.append([label,date_text(fields[field]) if label=='生日' else person_label(fields[field]) if field=='所属厩舎' else zh(fields[field])])
                     for field,label in [('初騎乗日','地方首次骑乘'),('初出走日','地方首次管理出赛'),('初勝利日','地方首次胜利')]:
                         if fields.get(field):values.append([label,date_text(fields[field])])
                     if entry.get('reading'):item.setdefault('aliases',[]).append(entry['reading'])
-                    current.setdefault('status','已退役' if entry['status']=='retired' else '现役')
+                    if not external_registration: current.setdefault('status','已退役' if entry['status']=='retired' else '现役')
                     if not current.get('paragraphs'):
                         current['paragraphs']=[{'title':'人物资料','text':item['zh']+'曾任'+zh(fields.get('所属',''))+('骑手。' if role=='jockey' else '调教师。') if entry['status']=='retired' else item['zh']+'是'+zh(fields.get('所属',''))+('所属骑手。' if role=='jockey' else '所属调教师。')}]
                 for profile in official.get('hall_people', {}).values():
@@ -1427,6 +1462,19 @@ def build():
                         alias = simplified(entry['zh'])
                         if alias!=item['zh'] and alias not in item['aliases']: item['aliases'].append(alias)
                         item['sources'].append({'label':'香港赛马会 · 国际骑手锦标赛资料','url':entry['source']})
+                for role, profile in role_data.items():
+                    if profile.get('paragraphs') or item.get('paragraphs') or 'paragraphs' in item.get('identities', {}).get(role, {}): continue
+                    records = item['records'] if role == 'jockey' else [{**entry, 'horse': horse['zh']} for horse in profile['related_horses'] for entry in horse.get('participations', [])]
+                    profile['paragraphs'] = person_history(records, role)
+                    if not item['sources']:
+                        source = next((row['source_url'] for row in records if row.get('source_url')), '')
+                        if source: item['sources'].append({'label': '骑乘赛历资料' if role == 'jockey' else '管理马匹赛历资料', 'url': source})
+                if 'jockey' in role_data:
+                    for horse in [*item.get('related_horses', {}).values(), *role_data['jockey']['related_horses']]:
+                        rides = [row for row in item['records'] if row.get('horse_id') == horse['id']]
+                        if rides and all(row['place'] in ['取消', '除外'] for row in rides):
+                            if horse['relation'] == '骑乘原型马': horse['relation'] = '预定骑乘原型马'
+                            horse['relations'] = ['预定骑乘原型马' if relation == '骑乘原型马' else relation for relation in horse.get('relations', [])]
                 item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
             item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
                                   {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())

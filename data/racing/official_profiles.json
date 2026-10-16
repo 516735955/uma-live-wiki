@@ -32451,6 +32451,104 @@
         "image_year": "1986",
         "credit": "Barbara D. Livingston"
       }
+    },
+    "person-r.マッカナリー": {
+      "trainer": {
+        "name": "Ronald L. McAnally",
+        "birthday": "1932-06-11",
+        "birthplace": "Covington, Kentucky",
+        "career": "1956-",
+        "inducted": 1990,
+        "source": "https://www.racingmuseum.org/hall-of-fame/trainer/ronald-l-mcanally",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/trainers/Trainer-McAnally_1995.2.1305_RobinAnnBarry.jpg",
+        "reported_caption": "Ron McAnally saddling Paseana (Robin Ann Barry/Museum Collection)",
+        "image_year": "",
+        "credit": "Robin Ann Barry/Museum Collection"
+      }
+    },
+    "person-v.エスピノーザ": {
+      "jockey": {
+        "name": "Victor Espinoza",
+        "birthday": "1972-05-23",
+        "birthplace": "Tulancingo, Mexico",
+        "career": "1993-",
+        "inducted": 2017,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/victor-espinoza",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/VictorEspinoza.jpg",
+        "reported_caption": "Victor Espinoza (Benoit Photo)",
+        "image_year": "",
+        "credit": "Benoit Photo"
+      }
+    },
+    "person-c.アントレー": {
+      "jockey": {
+        "name": "Chris W. Antley",
+        "birthday": "1966-01-06",
+        "birthplace": "Ft. Lauderdale, Florida",
+        "career": "1983-2000",
+        "inducted": 2015,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/chris-w-antley",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/ChrisAntley.jpg",
+        "reported_caption": "Chris Antley (The BloodHorse)",
+        "image_year": "",
+        "credit": "The BloodHorse"
+      }
+    },
+    "person-a.コルデロjr.": {
+      "jockey": {
+        "name": "Angel Cordero, Jr.",
+        "birthday": "1942-11-08",
+        "birthplace": "Santurce, Puerto Rico",
+        "career": "1960-1995",
+        "inducted": 1988,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/angel-cordero-jr",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/Cordero%20%28Livingston%20photo%29.jpg",
+        "reported_caption": "Angel Cordero, Jr. (Barbara D. Livingston)",
+        "image_year": "",
+        "credit": "Barbara D. Livingston"
+      }
+    },
+    "person-g.スティーヴンス": {
+      "jockey": {
+        "name": "Gary L. Stevens",
+        "birthday": "1963-03-06",
+        "birthplace": "Caldwell, Idaho",
+        "career": "1979-2018",
+        "inducted": 1997,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/gary-l-stevens",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/stevens%20nyraweb.jpg",
+        "reported_caption": "Gary Stevens (NYRA)",
+        "image_year": "",
+        "credit": "NYRA"
+      }
+    },
+    "person-j.ヴェラスケス": {
+      "jockey": {
+        "name": "John R. Velazquez",
+        "birthday": "1971-11-24",
+        "birthplace": "Carolina, Puerto Rico",
+        "career": "1990-",
+        "inducted": 2012,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/john-r-velazquez",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/JVforwebnyra.jpg",
+        "reported_caption": "John Velazquez (NYRA)",
+        "image_year": "",
+        "credit": "NYRA"
+      }
+    },
+    "person-p.デイ": {
+      "jockey": {
+        "name": "Pat Day",
+        "birthday": "1953-10-13",
+        "birthplace": "Brush, Colorado",
+        "career": "1973-2005",
+        "inducted": 1991,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/pat-day",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/patdayforweb.jpg",
+        "reported_caption": "Pat Day celebrating after winning the 1992 Kentucky Derby with Lil E. Tee (Shigeki Kikkawa/Museum Collection)",
+        "image_year": "1992",
+        "credit": "Shigeki Kikkawa/Museum Collection"
+      }
     }
   },
   "farm_images": {
