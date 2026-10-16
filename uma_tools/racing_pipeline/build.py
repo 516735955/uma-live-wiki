@@ -15,7 +15,7 @@ from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, parent_registration_links
-from racing_pipeline.prizes import native_totals, format_native_totals
+from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from build_pedigree import source_index, make_canonicalizer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1625,6 +1625,8 @@ def build():
     catalog['event_aliases'].update({alias:target for alias,target in overrides.get('event_aliases',{}).items()
         if alias not in catalog['events'] and target in catalog['events']})
     connect_achievements(catalog)
+    for horse in catalog['horses'].values():
+        horse['career_summary']=career_summary(horse['records'],catalog['courses'])
     index=[]
     for key,item in catalog['horses'].items():
         base=originals[key]

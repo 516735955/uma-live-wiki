@@ -14,7 +14,7 @@ from racing_pipeline.public_archive import profile as parse_public_profile, resu
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people,collect_station_visits
-from racing_pipeline.prizes import published_prizes
+from racing_pipeline.prizes import published_prizes, career_summary
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
@@ -1085,6 +1085,22 @@ class ResultEditionTests(unittest.TestCase):
         consecutive = achievements([row('2013-10-06', "QATAR PRIX DE L'ARC DE TRIOMPHE"), row('2014-10-05', '凱旋門賞')])
         self.assertEqual(next(h for h in consecutive if h['title'] == '凯旋门赏连霸')['years'], [2013, 2014])
         self.assertFalse(any(h['title'] == '凯旋门赏连霸' for h in achievements([row('2013-10-06', '凱旋門賞'), row('2015-10-04', '凱旋門賞')])))
+
+    def test_annual_summary_separates_regions_currencies_and_missing_from_zero(self):
+        def row(day, course, amount, currency='JPY', unit=10000, place='1'):
+            return {'date':day,'course_id':course,'place':place,'earnings':amount,'earnings_currency':currency,'earnings_unit':unit}
+        records = [row('2020-01-01','course-105',100), row('2020-02-01','course-105',50,place='2'),
+                   row('2020-03-01','course-201',0,place='4'), row('2020-04-01','course-105',None,place='取消'),
+                   row('2021-01-01','us',10.1,'USD',1), row('2021-02-01','us',20,'JPY',1,place='3'),
+                   row('2022-01-01','us',10,'USD',1), row('2022-02-01','us',None,'USD',1)]
+        summary = career_summary(records, {'course-105':{'country':'日本'},'course-201':{'country':'日本'},'us':{'country':'美国'}})
+        self.assertEqual([(year['year'],year['scope'],year['starts']) for year in summary], [
+            ('2020','中央',2),('2020','地方',1),('2021','海外 · 美国',2),('2022','海外 · 美国',2)])
+        self.assertEqual(summary[0]['earnings'], [{'currency':'JPY','amount':'1500000','unit':1}])
+        self.assertEqual(summary[1]['earnings'], [{'currency':'JPY','amount':'0','unit':1}])
+        self.assertEqual(summary[2]['earnings'], [{'currency':'JPY','amount':'20','unit':1},{'currency':'USD','amount':'10.1','unit':1}])
+        self.assertEqual(summary[2]['thirds'], 1)
+        self.assertEqual(summary[3]['earnings'], [])
 
     def test_family_honors_are_not_hidden_by_the_horses_own_repeat_wins(self):
         family = {'id':'family-1991','category':'achievement','scope':'family','races':[{'id':'spring91'}]}

@@ -569,6 +569,12 @@ async function main() {
   location.href = 'http://localhost/zh-Hans/database/horses/mejiroramonu?honor=unknown';
   await app.applyCurrentRoute();
   assert(!new URL(app.racingPath.value, location).searchParams.has('honor'), 'unknown honor positions do not persist');
+  location.href = 'http://localhost/zh-Hans/database/horses/specialweek?tab=records&summary=1';
+  await app.applyCurrentRoute();
+  assert(app.racingSummaryOpen.value, 'annual summaries restore their expanded state');
+  assert.strictEqual(app.racingTab.value, 'records');
+  app.racingToggleSummary();
+  assert(!new URL(location).searchParams.has('summary'), 'closing the summary updates the address bar');
   console.log('frontend regressions passed');
 }
 

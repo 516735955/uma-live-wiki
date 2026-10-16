@@ -26,6 +26,39 @@ def native_totals(records, expected_starts):
     return totals
 
 
+def career_summary(records, courses):
+    """Summarize actual starts by year and racing region, keeping native currencies."""
+    grouped = {}
+    central = {'course-' + str(value) for value in range(101, 111)} | {'course-横浜'}
+    for row in records:
+        if str(row.get('place')) in ['取消', '除外', '出走取消', '競走除外']:
+            continue
+        year = str(row.get('date', ''))[:4]
+        if not re.fullmatch(r'\d{4}', year):
+            continue
+        course_id = row.get('course_id', '')
+        country = courses.get(course_id, {}).get('country', '')
+        code = course_id.removeprefix('course-').removesuffix('-old')
+        if course_id in central:
+            scope = '中央'
+        elif country == '日本':
+            scope = '地方' if code.isdigit() and int(code) >= 200 else '日本'
+        else:
+            scope = '海外 · ' + country if country else '地区未详'
+        grouped.setdefault((year, scope), []).append(row)
+    summary = []
+    order = {'中央': 0, '地方': 1, '日本': 2}
+    for (year, scope), rows in sorted(grouped.items(), key=lambda pair: (pair[0][0], order.get(pair[0][1], 3), pair[0][1])):
+        totals = native_totals(rows, len(rows))
+        summary.append({'year': year, 'scope': scope, 'starts': len(rows),
+                        'wins': sum(str(row.get('place')) == '1' for row in rows),
+                        'seconds': sum(str(row.get('place')) == '2' for row in rows),
+                        'thirds': sum(str(row.get('place')) == '3' for row in rows),
+                        'earnings': [{'currency': currency, 'amount': str(amount), 'unit': 1}
+                                     for currency, amount in sorted(totals.items())]})
+    return summary
+
+
 def format_native_totals(totals):
     labels = {'JPY': '日元', 'USD': '美元', 'EUR': '欧元', 'GBP': '英镑', 'HKD': '港元',
               'AUD': '澳元', 'NZD': '新西兰元', 'CAD': '加元', 'FRF': '法国法郎', 'DEM': '德国马克'}

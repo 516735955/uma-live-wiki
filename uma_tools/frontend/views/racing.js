@@ -49,6 +49,12 @@ export const template = `
    </template></tbody>
   </table></div>
  </section>
+ <section v-if="racingTab==='records' && racingKind==='horses' && racingContent.career_summary?.length" class="entity-section">
+  <ui-disclosure :open="racingSummaryOpen" @toggle="racingToggleSummary">
+   <template #title><b>年度成绩与赏金</b></template>
+   <div class="horse-table-wrap"><table class="horse-table"><thead><tr><th>年份</th><th>范围</th><th>出赛</th><th>第一名</th><th>第二名</th><th>第三名</th><th>赏金合计</th></tr></thead><tbody><tr v-for="year in racingContent.career_summary" :key="year.year+year.scope"><td>{{ year.year }}</td><td>{{ year.scope }}</td><td>{{ year.starts }}</td><td>{{ year.wins }}</td><td>{{ year.seconds }}</td><td>{{ year.thirds }}</td><td class="num">{{ year.earnings.length ? year.earnings.map(amount=>racingMoney(amount.amount,amount.currency,amount.unit)).join('；') : '—' }}</td></tr></tbody></table></div>
+  </ui-disclosure>
+ </section>
  <section v-if="racingTab==='results' && racingContent.achievements?.length" class="entity-section">
   <div class="section-toolbar"><span class="credit-role-tag">赛事成就</span></div>
   <div class="horse-list"><a v-for="honor in racingContent.achievements" :key="honor.horse_id+honor.honor_id" class="horse-row" :href="racingHref('horses',honor.horse_id,{honor:honor.honor_id})" @click="racingLink($event,$event.currentTarget.href)"><span class="horse-row-main"><b>{{ honor.horse }} · {{ honor.title }}</b><span class="horse-row-meta">{{ honor.years.join('、') }}</span></span><span class="horse-row-go">荣誉记录 →</span></a></div>
@@ -69,4 +75,5 @@ bindings.push('loadRacingRoute','racingFactHref','characterName');
 
 bindings.push('racingMoney');
 bindings.push('racingPrizesOpen','racingTogglePrizes');
+bindings.push('racingSummaryOpen','racingToggleSummary');
 bindings.push('pedigreeStatus','pedigreeError');

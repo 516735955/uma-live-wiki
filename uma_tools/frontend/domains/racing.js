@@ -5,7 +5,7 @@ export function createRacing(deps) {
   const racingList = deps.ref([]), racingTotal = deps.ref(0), racingPage = deps.ref(1), racingQuery = deps.ref('');
   const racingTab = deps.ref('profile'), racingRole = deps.ref(''), racingRow = deps.ref(''), racingCard = deps.ref(null);
   const racingNode=deps.ref(''), racingHonorId=deps.ref('');
-  const racingPrizesOpen=deps.ref(false);
+  const racingPrizesOpen=deps.ref(false), racingSummaryOpen=deps.ref(false);
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({});
   const racingRecordQuery=deps.ref(''),racingRecordHorse=deps.ref(''),racingRecordYear=deps.ref(''),racingRecordPlace=deps.ref(''),racingRecordPage=deps.ref(1);
   let request = 0, cardRequest = 0;
@@ -58,6 +58,7 @@ export function createRacing(deps) {
     racingTab.value = url.searchParams.get('tab') || (racingKind.value==='races'?'results':'profile');
     racingRow.value = url.searchParams.get('row')||'';
     racingPrizesOpen.value = url.searchParams.get('prizes')==='1';
+    racingSummaryOpen.value = url.searchParams.get('summary')==='1';
     racingNode.value=url.searchParams.get('node')||'';
     racingHonorId.value=url.searchParams.get('honor')||'';
     racingRecordQuery.value=url.searchParams.get('rq')||'';
@@ -93,6 +94,7 @@ export function createRacing(deps) {
     q:racingDetail.value?'':racingQuery.value,page:racingDetail.value?'':racingPage.value,
     ...(!racingDetail.value?racingFilter.value:{}),row:racingRow.value,card:racingCard.value?.id,node:racingNode.value,honor:racingHonorId.value,prizes:racingPrizesOpen.value?'1':'',
     ...(racingDetail.value?{rq:racingRecordQuery.value,horse:racingRecordHorse.value,year:racingRecordYear.value,result:racingRecordPlace.value,rp:racingRecordPage.value}:{}),
+    summary:racingKind.value==='horses' && racingSummaryOpen.value?'1':'',
   }));
   function racingLink(event,href) {
     if (event && (event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button)) return;
@@ -113,6 +115,7 @@ export function createRacing(deps) {
   }
   function racingToggleRow(id) { racingRow.value=racingRow.value===id?'':id; deps.pushUrl(); }
   function racingTogglePrizes() { racingPrizesOpen.value=!racingPrizesOpen.value; deps.pushUrl(); }
+  function racingToggleSummary() { racingSummaryOpen.value=!racingSummaryOpen.value; deps.pushUrl(); }
   async function racingLoadCard(id) {
     const current=++cardRequest;
     const data=await deps.api.request('/api/catalog/racing?'+new URLSearchParams({kind:'cards',id}));
@@ -139,7 +142,7 @@ export function createRacing(deps) {
   const racingNumber = value => value===null||value===undefined||value===''?'—':Number(value).toLocaleString('zh-CN',{maximumFractionDigits:3});
   function racingMoney(value,currency='JPY',unit=10000) {
     if(value===null||value===undefined||value==='')return '—';
-    const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',CAD:'加元',FRF:'法国法郎',DEM:'德国马克'};
+    const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',NZD:'新西兰元',CAD:'加元',FRF:'法国法郎',DEM:'德国马克'};
     const amount=Number(value)*(unit||1);
     return currency==='JPY' && amount>=10000?racingNumber(amount/10000)+' 万日元':racingNumber(amount)+' '+(labels[currency]||currency||'');
   }
@@ -181,7 +184,7 @@ export function createRacing(deps) {
     window.renderBloodGraphInDetail(box,cid,{selected:racingNode.value});
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
-  return {racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingContent,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
+  return {racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingContent,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
     window.addEventListener('keydown',event=>{if(event.key==='Escape' && racingCard.value)racingCloseCard();});
     window.addEventListener('message',event=>{
       const frame=document.querySelector('.racing-pedigree');
