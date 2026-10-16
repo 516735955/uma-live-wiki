@@ -27,6 +27,22 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def registered_display_aliases(profiles, aliases):
+    """Reuse accepted Chinese display names without merging horse identities."""
+    candidates = defaultdict(dict)
+    for registered, raw in profiles:
+        alias = aliases.get('registered-' + registered, {})
+        birthday = re.fullmatch(r'(\d{4})年(\d{1,2})月(\d{1,2})日', raw.get('profile', {}).get('生年月日', ''))
+        dated = '-'.join([birthday[1], birthday[2].zfill(2), birthday[3].zfill(2)]) if birthday else ''
+        chinese = alias.get('zh', '')
+        if not (raw.get('en') and alias.get('source') and dated and dated == alias.get('birthday')
+                and norm(raw.get('name')) == norm(alias.get('ja'))
+                and re.search(r'[\u3400-\u9fff]', chinese) and not re.search(r'[\u3040-\u30ff]', chinese)):
+            continue
+        candidates[norm(raw['en'])][chinese] = alias['source']
+    return {english: next(iter(labels.items())) for english, labels in candidates.items() if len(labels) == 1}
+
+
 def result_timing(margin):
     value = unicodedata.normalize('NFKC', str(margin or '')).strip()
     note = {'レコード': '纪录', '基準タイム': '基准时间', '基准タイム': '基准时间'}.get(value)
@@ -266,6 +282,12 @@ def build():
         accepted=names.get(norm(raw.get('name','')))
         if raw.get('en') and accepted and not re.search(r'[\u3040-\u30ff]',accepted):
             names.setdefault(norm(raw['en']),accepted)
+    inherited_name_sources = {}
+    profiles = [*corpus.get('jra_entrants', {}).items(), *corpus.get('netkeiba_entrants', {}).items()]
+    for english, (chinese, source) in registered_display_aliases(profiles, historical.get('name_aliases', {})).items():
+        if english not in names:
+            names[english] = simplified(chinese)
+            inherited_name_sources[english] = source
     for key,raw in corpus.get('horses',{}).items():
         original=originals.get(key,{})
         old_date=re.search(r'(\d{4})[年.-]\s*(\d+)[月.-]\s*(\d+)',str(original.get('birthdate','')))
@@ -337,7 +359,7 @@ def build():
         result=re.sub(r'(\d+)万下',r'\1万日元以下',result)
         return result
 
-    name_sources={norm(key):url for key,url in overrides.get('name_sources',{}).items()}
+    name_sources={**inherited_name_sources, **{norm(key):url for key,url in overrides.get('name_sources',{}).items()}}
 
     def horse_name(value,*source_keys):
         approved=names.get(norm(value)) or overrides.get('terms',{}).get(value)

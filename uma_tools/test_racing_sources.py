@@ -19,7 +19,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
@@ -30,6 +30,17 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_registered_display_aliases_require_matching_name_and_full_birthday(self):
+        raw = {'name': 'ヒルノダムール', 'en': "Hiruno d'Amour（JPN）", 'profile': {'生年月日': '2007年5月20日'}}
+        alias = {'ja': 'ヒルノダムール', 'birthday': '2007-05-20', 'zh': '万千宠爱', 'source': 'accepted-source'}
+        self.assertEqual(registered_display_aliases([('one', raw)], {'registered-one': alias}),
+                         {"hirunod'amour": ('万千宠爱', 'accepted-source')})
+        for changed in [{'birthday': '2007-05-21'}, {'ja': '別馬'}, {'source': ''}]:
+            self.assertEqual(registered_display_aliases([('one', raw)], {'registered-one': {**alias, **changed}}), {})
+        self.assertEqual(registered_display_aliases([('one', {**raw, 'profile': {'生年月日': '2007年'}})], {'registered-one': alias}), {})
+        self.assertEqual(registered_display_aliases([('one', raw), ('two', raw)],
+                         {'registered-one': alias, 'registered-two': {**alias, 'zh': '另一译名'}}), {})
+
     def test_stallion_summary_uses_covering_years_and_excludes_progeny_earnings(self):
         source = 'https://www.jbis.jp/horse/0000161737/sire/generation/'
         html = '<h1>Moon Madness(GB)</h1><h2>By Covering Year</h2><div class="data-7__inner"><div><div>Year</div><div>Mares</div><div>Foals</div><div>Earnings(JPY)</div></div><div><div>1989</div><div>50</div><div>31</div><div>97,033,000</div></div><div><div>1994</div><div>1</div><div>0</div><div>-</div></div></div><h2>By Racing Year</h2>'
