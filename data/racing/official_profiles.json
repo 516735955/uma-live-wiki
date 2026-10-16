@@ -33750,6 +33750,31 @@
         "source": "https://www.yushun-company.com/company/",
         "context_year": ""
       }
+    ],
+    "east-stud": [
+      {
+        "url": "https://www.eaststud.com/wp/wp-content/uploads/2022/03/2022slide_10.jpg",
+        "type": "厩舍外观",
+        "reported_caption": "",
+        "source": "http://www.eaststud.com/",
+        "context_year": ""
+      },
+      {
+        "url": "https://www.eaststud.com/wp/wp-content/uploads/2022/03/2022slide_07.jpg",
+        "type": "放牧地与厩舍",
+        "reported_caption": "",
+        "source": "http://www.eaststud.com/",
+        "context_year": ""
+      }
+    ],
+    "koiwai": [
+      {
+        "url": "https://www.koiwai.co.jp/wp-content/themes/koiwai_official/assets/img/history/history_top.png",
+        "type": "历史牧场景观",
+        "reported_caption": "",
+        "source": "https://www.koiwai.co.jp/history",
+        "context_year": ""
+      }
     ]
   },
   "farm_image_failures": {},
@@ -66938,12 +66963,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j01_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j01.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j01_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j01.html"
         }
       ]
@@ -66954,12 +66979,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j02_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j02.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j02_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j02.html"
         }
       ]
@@ -66970,7 +66995,7 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j03_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j03.html"
         }
       ]
@@ -66981,12 +67006,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j04_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j04.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j04_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j04.html"
         }
       ]
@@ -66997,12 +67022,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j05_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j05.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j05_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j05.html"
         }
       ]
@@ -67013,12 +67038,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j06_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j06.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j06_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j06.html"
         }
       ]
@@ -67029,12 +67054,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j07_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j07.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j07_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j07.html"
         }
       ]
@@ -67045,12 +67070,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j08_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j08.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j08_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j08.html"
         }
       ]
@@ -67061,12 +67086,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j09_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j09.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j09_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j09.html"
         }
       ]
@@ -67077,12 +67102,12 @@
       "images": [
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j10_im01.jpg",
-          "label": "场地景观（官方介绍配图）",
+          "label": "场地景观",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j10.html"
         },
         {
           "url": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j10_im02.jpg",
-          "label": "场地鸟瞰（官方介绍配图）",
+          "label": "场地鸟瞰",
           "source": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/j10.html"
         }
       ]
@@ -67111,6 +67136,188 @@
           "url": "https://www.kasamatsu-keiba.com/common/img/facilities/y2.jpg",
           "label": "东看台U Hall · 赛道视野",
           "source": "https://www.kasamatsu-keiba.com/facilities"
+        }
+      ]
+    },
+    "course-236": {
+      "name": "門別",
+      "source": "https://www.keiba.go.jp/guide/02/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/02/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/02/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/02/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/02/"
+        }
+      ]
+    },
+    "course-210": {
+      "name": "盛岡",
+      "source": "https://www.keiba.go.jp/guide/03/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/03/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/03/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/03/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/03/"
+        }
+      ]
+    },
+    "course-211": {
+      "name": "水沢",
+      "source": "https://www.keiba.go.jp/guide/04/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/04/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/04/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/04/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/04/"
+        }
+      ]
+    },
+    "course-218": {
+      "name": "浦和",
+      "source": "https://www.keiba.go.jp/guide/05/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/05/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/05/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/05/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/05/"
+        }
+      ]
+    },
+    "course-220": {
+      "name": "大井",
+      "source": "https://www.keiba.go.jp/guide/07/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/07/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/07/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/07/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/07/"
+        }
+      ]
+    },
+    "course-221": {
+      "name": "川崎",
+      "source": "https://www.keiba.go.jp/guide/08/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/08/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/08/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/08/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/08/"
+        }
+      ]
+    },
+    "course-222": {
+      "name": "金沢",
+      "source": "https://www.keiba.go.jp/guide/09/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/09/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/09/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/09/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/09/"
+        }
+      ]
+    },
+    "course-227": {
+      "name": "園田",
+      "source": "https://www.keiba.go.jp/guide/12/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/12/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/12/"
+        }
+      ]
+    },
+    "course-231": {
+      "name": "高知",
+      "source": "https://www.keiba.go.jp/guide/14/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/14/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/14/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/14/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/14/"
+        }
+      ]
+    },
+    "course-232": {
+      "name": "佐賀",
+      "source": "https://www.keiba.go.jp/guide/15/",
+      "source_label": "NAR · 赛马场指南",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/img/guide/15/course_detail_01.jpg",
+          "label": "场地景观 1",
+          "source": "https://www.keiba.go.jp/guide/15/"
+        },
+        {
+          "url": "https://www.keiba.go.jp/img/guide/15/course_detail_02.jpg",
+          "label": "场地景观 2",
+          "source": "https://www.keiba.go.jp/guide/15/"
+        }
+      ]
+    },
+    "course-219": {
+      "name": "船橋",
+      "source": "https://www.f-keiba.com/guide/index.html",
+      "source_label": "船桥赛马场 · 场地指南",
+      "images": [
+        {
+          "url": "https://www.f-keiba.com/guide/images/guide/pic_keibajo_full.jpg?20250327",
+          "label": "改建后全景",
+          "source": "https://www.f-keiba.com/guide/index.html"
+        },
+        {
+          "url": "https://www.f-keiba.com/guide/images/guide/pic_stand_full.jpeg?20250327",
+          "label": "新看台外观",
+          "source": "https://www.f-keiba.com/guide/index.html"
         }
       ]
     }

@@ -21,7 +21,7 @@ def jra_course_photos(html, url, expected_name):
         photo = re.fullmatch(r'/en/racing/go_racing/jra_racecourses/img/'+page[1]+r'_im0([12])\.jpg', urlsplit(source).path)
         if urlsplit(source).hostname != 'japanracing.jp' or not photo: continue
         label = '场地景观' if photo[1] == '1' else '场地鸟瞰'
-        images.append({'url': source, 'label': label+'（官方介绍配图）', 'source': url})
+        images.append({'url': source, 'label': label, 'source': url})
     if not images or len({image['url'] for image in images}) != len(images):
         raise ValueError('Official Japanese racecourse photographs are missing or duplicated')
     return {'name': expected_name, 'source': url, 'images': images}
