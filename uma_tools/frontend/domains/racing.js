@@ -6,6 +6,7 @@ export function createRacing(deps) {
   const racingTab = deps.ref('profile'), racingRole = deps.ref(''), racingRow = deps.ref(''), racingCard = deps.ref(null);
   const racingNode=deps.ref(''), racingHonorId=deps.ref('');
   const racingPrizesOpen=deps.ref(false), racingSummaryOpen=deps.ref(false);
+  const racingSourcesOpen=deps.ref(false);
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({});
   const racingRecordQuery=deps.ref(''),racingRecordHorse=deps.ref(''),racingRecordYear=deps.ref(''),racingRecordPlace=deps.ref(''),racingRecordPage=deps.ref(1);
   let request = 0, cardRequest = 0;
@@ -48,6 +49,7 @@ export function createRacing(deps) {
   }
   function resetRacing() { request++; cardRequest++; racingActive.value=false; racingDetail.value=null; racingCard.value=null; }
   async function loadRacingRoute() {
+    racingSourcesOpen.value=false;
     const current = ++request, url = new URL(window.location.href), seg = url.pathname.split('/').filter(Boolean).slice(1);
     const path = seg[1], id = decodeURIComponent(seg[2]||'');
     racingKind.value = Object.keys(paths).find(kind=>paths[kind]===path) || 'people';
@@ -184,7 +186,7 @@ export function createRacing(deps) {
     window.renderBloodGraphInDetail(box,cid,{selected:racingNode.value});
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
-  return {racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingContent,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
+  return {racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingContent,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
     window.addEventListener('keydown',event=>{if(event.key==='Escape' && racingCard.value)racingCloseCard();});
     window.addEventListener('message',event=>{
       const frame=document.querySelector('.racing-pedigree');
