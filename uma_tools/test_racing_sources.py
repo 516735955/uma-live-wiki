@@ -33,6 +33,18 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_archive_career_reads_explicit_year_from_partial_dates_without_inventing_days(self):
+        headers = ['年月日','競馬場','レース名','頭数','着順','騎手','距離','タイム']
+        def row(day):
+            return '<tr>'+''.join('<td>'+value+'</td>' for value in
+                [day,'ローレル','ワシントンＤＣ国際','9頭','7着','L.ピゴット','T12F','―'])+'</tr>'
+        prefix = '<table><tr><td>馬名</td><td>リボッコ Ribocco</td></tr></table><table><tr>'+''.join('<th>'+h+'</th>' for h in headers)+'</tr>'
+        html = prefix+''.join(row(day) for day in ['1966年','9月','1967. 4月','6. 7','11.11'])+'</table>'
+        records = parse_public_profile(html, 'https://www.ahonoora.com/ribocco.html')['records']
+        self.assertEqual([r['date'] for r in records], ['1967-06-07','1967-11-11'])
+        with self.assertRaisesRegex(ValueError, 'year missing'):
+            parse_public_profile(prefix+row('6. 7')+'</table>', 'archive')
+
     def test_race_article_requires_the_full_event_and_keeps_current_conditions_separate(self):
         history = 'The race was first held in 1877 at Newmarket. It was transferred to Ascot in 2011 and became part of British Champions Day.'
         content = '{{Infobox horseraces|horse race=Champion Stakes<br>Other name|race type=[[Flat racing|Flat]]|inaugurated=1877|distance=2004 metres}}\n== History ==\n'+history+'<ref>Reference text</ref>{{citation needed|date=December 2021}}\n== Winners ==\nDifferent section'
@@ -64,7 +76,9 @@ class ResultEditionTests(unittest.TestCase):
     def test_explicit_race_lead_excludes_the_infobox_and_winners_without_history_fallback(self):
         lead = ('The Dubai Sheema Classic was first held in 1998 at Nad Al Sheba. '
                 'It was originally named the Dubai Turf Classic and received its present name in 2000.')
-        content = ('{{Short description|Group 1 flat race}}{{Infobox horseraces|horse race=Dubai Sheema Classic'
+        content = ('{{Short description|Group 1 flat race}}{{Distinguish|text=the [[Dubai Turf]]}}'
+                   '{{About|the Sheema Classic|another horse race|Dubai Turf}}'
+                   '{{Infobox horseraces|horse race=Dubai Sheema Classic'
                    '|race type=Flat|distance=2410 metres}}'+lead+'<ref>Unrelated source title</ref>'
                    '\n==Winners==\nDo not import the results table')
         page = {'title': 'Dubai Sheema Classic', 'revisions': [{'slots': {'main': {'content': content}}}]}

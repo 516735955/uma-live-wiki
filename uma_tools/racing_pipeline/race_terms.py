@@ -98,7 +98,7 @@ def wikipedia_race_history(page, expected, *, section='history'):
                     end = media.start()+link.end(); break
             if end is None: break
             raw = raw[:media.start()]+raw[end:]
-        raw = re.sub(r'\{\{\s*(?:citation needed|cn|fact|main|see also|further|short description|refimprove)\b[^{}]*\}\}', '', raw, flags=re.I)
+        raw = re.sub(r'\{\{\s*(?:citation needed|cn|fact|main|see also|further|short description|refimprove|about|for|distinguish|other uses|redirect)\b[^{}]*\}\}', '', raw, flags=re.I)
         raw = re.sub(r'\{\{\s*(?:frac|sfrac)\s*\|\s*(\d+)\s*\|\s*(\d+)(?:\s*\|\s*(\d+))?\s*\}\}',
                      lambda m: m[1]+' '+m[2]+'/'+m[3] if m[3] else m[1]+'/'+m[2], raw, flags=re.I)
         return strip_markup(re.sub(r'<br\s*/?>', ' ', raw, flags=re.I))

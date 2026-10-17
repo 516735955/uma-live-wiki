@@ -390,6 +390,8 @@ def profile(html,url):
             cells.extend([cell]+[None]*(int(cell.get('colspan',1))-1))
         if len(cells)!=len(headers):continue
         fields=dict(zip(headers,cells));raw=text(fields['年月日'])
+        reported_year=re.match(r'^(\d{4})(?:年|\s*[.]\s*\d+\s*月)',raw)
+        if reported_year:year=int(reported_year[1])
         date=re.fullmatch(r'(?:(\d{4})\s*[.]\s*)?(\d+)\s*[.]\s*(\d+)',raw)
         if not date:continue
         year=int(date[1]) if date[1] else year
