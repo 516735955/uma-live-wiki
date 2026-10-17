@@ -1502,6 +1502,18 @@ def build():
             item['facts']=[[label,value] for label,value in item.get('facts',[]) if value]
             if kind=='races':item['surface']=zh(item.get('surface',''))
             if kind=='events':
+                if len(item['facts']) == 1 and item['facts'][0][0] == '名称' and item.get('records'):
+                    edition = max(item['records'], key=lambda row: row['date'])
+                    race = catalog['races'].get(edition['id'], {})
+                    if race:
+                        item['course_id'] = race['course_id']
+                        item.setdefault('links', {})['edition'] = edition['id']
+                        item['facts'] = [['对应比赛', race['date']], ['赛马场', edition['course']],
+                                         ['地面', zh(race['surface'])]]
+                        distance = race.get('distance_text') or (
+                            f"{race['distance']:,.2f}".rstrip('0').rstrip('.')+' 米' if race.get('distance') else '')
+                        if distance: item['facts'].append(['距离', distance])
+                        if race.get('grade'): item['facts'].append(['级别', race['grade']])
                 if item.get('country') and not item.get('hero_facts'):
                     item['hero_facts'] = [['国家／地区', item['country']]]
                 dated_grades = [(int(match[1]), value) for label, value in item['facts']
