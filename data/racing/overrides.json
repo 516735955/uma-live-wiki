@@ -34187,6 +34187,7 @@
     "現・八幡平市": "现八幡平市"
   },
   "person_names": {
+    "増沢末夫": "增泽末夫",
     "Chad Schofield": "史卓丰",
     "山ノ井良浩": "山之井良浩",
     "SHUJI KITAHASHI": "北桥修二",
@@ -35835,6 +35836,9 @@
     }
   ],
   "people": {
+    "person-増沢末夫": {
+      "sources": [{"label": "香港赛马会 · 增泽末夫中文姓名", "url": "https://www.hkjc.com/chinese/special/jc00_formguide.htm"}]
+    },
     "person-c.スコフィールド": {
       "zh": "史卓丰",
       "en": "Chad Schofield",
