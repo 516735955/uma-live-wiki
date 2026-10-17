@@ -164,6 +164,16 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False):
     return {registered: item for registered, item in queue.items() if registered not in conflicts and (refresh or registered not in profiles)}
 
 
+def fetch_public_profile(url, refresh=False):
+    """Retry one interrupted connection before using the configured member session."""
+    try:
+        return fetch(url, refresh=refresh)
+    except OSError as error:
+        if not re.search(r'curl: \((?:5|6|7|28|35|52|55|56)\)', str(error)): raise
+        time.sleep(1.2)
+        return fetch(url, refresh=refresh)
+
+
 def collect_entrant_profiles(corpus, args):
     saved = 0; error = ''
     regional = read_json(ROOT/'data/racing/regional_sources.json', {})
@@ -176,7 +186,7 @@ def collect_entrant_profiles(corpus, args):
     if not args.cache_only:
         for index, url in enumerate(urls[:args.limit], 1):
             try:
-                public_pages[url] = fetch(url, refresh=args.refresh)
+                public_pages[url] = fetch_public_profile(url, refresh=args.refresh)
                 body = BeautifulSoup(public_pages[url], 'lxml').get_text(' ', strip=True)
                 if re.search(r'captcha|access denied|アクセスが集中|アクセスを制限', body, re.I):
                     public_pages.pop(url)

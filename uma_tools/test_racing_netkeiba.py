@@ -98,6 +98,24 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertIs(corrected_career_record(other,'career',updates),other)
         self.assertNotIn('reported_date',corrected_career_record({**row,'date':'1968-03-20'},'career',updates))
 
+    def test_public_profile_retries_one_connection_error_without_retrying_access_failures(self):
+        from sync_racing_netkeiba import fetch_public_profile
+        from unittest.mock import patch
+        url = 'https://db.sp.netkeiba.com/horse/1982105010/'
+        with patch('sync_racing_netkeiba.fetch', side_effect=[OSError('curl: (56) Connection reset'), '<html>profile</html>']) as read, \
+             patch('sync_racing_netkeiba.time.sleep') as pause:
+            self.assertEqual(fetch_public_profile(url), '<html>profile</html>')
+            self.assertEqual(read.call_count, 2)
+            pause.assert_called_once_with(1.2)
+        for error in [OSError('curl: (22) HTTP 403'), ValueError('Source returned an access verification page')]:
+            with patch('sync_racing_netkeiba.fetch', side_effect=error) as read, patch('sync_racing_netkeiba.time.sleep') as pause:
+                with self.assertRaises(type(error)): fetch_public_profile(url)
+                read.assert_called_once_with(url, refresh=False)
+                pause.assert_not_called()
+        with patch('sync_racing_netkeiba.fetch', side_effect=OSError('curl: (28) Timeout')) as read, patch('sync_racing_netkeiba.time.sleep'):
+            with self.assertRaises(OSError): fetch_public_profile(url)
+            self.assertEqual(read.call_count, 2)
+
     def test_profile_transport_failure_uses_configured_session_but_access_checks_stop(self):
         from unittest.mock import patch
         from types import SimpleNamespace
