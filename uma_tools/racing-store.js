@@ -75,7 +75,8 @@ class RacingStore {
     if(!match)return null;
     const kinds={'race-series':'events',races:'races','racing-people':'people',farms:'farms',clubs:'clubs',racecourses:'courses',horses:'horses',jockeys:'people',trainers:'people'};
     const kind=kinds[match[1]], {value}=await this.read(),id=decodeURIComponent(match[2]);
-    const item=value[kind]?.[id] || (kind==='people'?value.people?.[value.people_aliases?.[id]]:kind==='races'?value.races?.[value.race_aliases?.[id]]:null);
+    const aliases={people:value.people_aliases,races:value.race_aliases,events:value.event_aliases};
+    const item=value[kind]?.[id] || value[kind]?.[aliases[kind]?.[id]];
     if(!item)return null;
     const role=url.searchParams.get('role')||(match[1]==='trainers'?'trainer':match[1]==='jockeys'?'jockey':'');
     const profile=item.identities?.[role]?{...item,...item.identities[role]}:item;
