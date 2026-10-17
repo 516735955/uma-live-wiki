@@ -303,6 +303,21 @@ class ResultEditionTests(unittest.TestCase):
                         html.replace(photo, 'https://example.com/photo.jpg')]:
             with self.assertRaises(ValueError): operator_course_photos(changed, source, '荒尾')
 
+    def test_editorial_race_section_excludes_the_unverified_lead_and_winner_widget(self):
+        from racing_pipeline.race_terms import netkeiba_race_introduction
+        source = 'https://dir.netkeiba.com/keibamatome/detail.html?no=3907'
+        html = ('<title>クリスタルカップのレース概要・歴代優勝馬 | netkeiba</title>'
+                '<span class="Jiten_Data_Time">更新日：<time>2024/2/15 21:08</time></span>'
+                '<div class="Column_Detail_Txt_Box_inner"><div class="ColumnRead"><p>2006年まで開催。</p></div>'
+                '<h1>過去の優勝馬</h1><p>別の勝馬</p><h1>クリスタルカップとは</h1>'
+                '<p>1987年に<a>中山</a>で創設。</p><div class="banner320"><p>広告</p></div>'
+                '<h1>関連情報</h1><p>他の競走</p></div>')
+        row = netkeiba_race_introduction(html, source, 'クリスタルカップ')
+        self.assertEqual((row['updated_on'], row['description']), ('2024-02-15', '1987年に中山で創設。'))
+        for changed in [html.replace('クリスタルカップとは', '他の競走とは'),
+                        html.replace('クリスタルカップのレース概要', 'クイーンカップのレース概要')]:
+            with self.assertRaises(ValueError): netkeiba_race_introduction(changed, source, 'クリスタルカップ')
+
     def test_local_operator_introduction_excludes_results_and_prize_tables(self):
         from racing_pipeline.race_terms import local_operator_history
         source = 'https://www.f-keiba.com/race/dirtgrade/heiwa2023.html'

@@ -69,6 +69,22 @@ def collect_local_operator_terms(data):
     print('Local operator race introductions', len(accepted), 'unresolved', len(failures), flush=True)
 
 
+def collect_reference_terms(data):
+    from racing_pipeline.race_terms import netkeiba_race_introduction
+    from urllib.parse import urlsplit
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    requests = {source['url']: source['race_name'] for event in curated.values() for source in event.get('sources', [])
+                if source.get('race_name') and urlsplit(source.get('url', '')).hostname == 'dir.netkeiba.com'}
+    accepted = data.setdefault('reference_race_terms', {})
+    failures = data.setdefault('reference_race_term_failures', {})
+    for url, name in sorted(requests.items()):
+        try:
+            accepted[url] = netkeiba_race_introduction(fetch(url), url, name)
+            failures.pop(url, None)
+        except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('Editorial race introductions', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_french_terms(data):
     from urllib.parse import urlsplit
     from racing_pipeline.race_terms import france_galop_history
@@ -1106,6 +1122,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         print('race name booklets',len(data['race_terms']),flush=True)
         collect_nar_terms(data)
         collect_local_operator_terms(data)
+        collect_reference_terms(data)
         collect_french_terms(data)
         collect_british_terms(data)
         collect_wikipedia_race_terms(data)

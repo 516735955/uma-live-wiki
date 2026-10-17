@@ -71102,5 +71102,20 @@
       "source": "https://www.kasamatsu-keiba.com/news/detail/1500"
     }
   },
-  "local_race_term_failures": {}
+  "local_race_term_failures": {},
+  "reference_race_terms": {
+    "https://dir.netkeiba.com/keibamatome/detail.html?no=3906": {
+      "name": "サファイヤステークス",
+      "updated_on": "2024-02-15",
+      "description": "サファイヤステークスとは、阪神競馬場で3月に開催されていた競馬の競走。格付けはG3。1983年に4歳(現3歳)牝馬限定重賞として創設され、1984年のグレード制導入時にG3に格付けされた。\n1991年から1995年までは芝2000mで施行されていた。ローズステークス・クイーンステークスとともにエリザベス女王杯の前哨戦とされていたが、1996年にエリザベス女王杯が古馬に開放され、新たに秋華賞(G1)が新設されることとなった。\n以前は10月に開催されていたローズステークスが1ヶ月繰り上がり阪神開催となったことで、サファイヤステークスは1995年を最後に廃止された。",
+      "source": "https://dir.netkeiba.com/keibamatome/detail.html?no=3906"
+    },
+    "https://dir.netkeiba.com/keibamatome/detail.html?no=3907": {
+      "name": "クリスタルカップ",
+      "updated_on": "2024-02-15",
+      "description": "クリスタルカップとは、かつて中山競馬場で開催されていた競馬の競走。格付けはG3。1987年に短距離路線の充実化をはかるため、4歳(現3歳)限定の重賞として創設された。芝1200mで施行されていた。\n歴代優勝馬にはサクラバクシンオー、ダイタクヘリオスなど、のちに短距離・マイル路線で活躍する競走馬が名を連ねているほか、ヤマニンゼファー、ダイタクヤマト、アグネスデジタルなども出走歴がある。\nまた、当時はクラシック競走に外国産馬が出走できない規定が存在しており、桜花賞・オークスの出走資格を持たなかったヒシアマゾンが当レースに出走。「伝説のレース」と称される豪脚を披露したことでも知られている。",
+      "source": "https://dir.netkeiba.com/keibamatome/detail.html?no=3907"
+    }
+  },
+  "reference_race_term_failures": {}
 }

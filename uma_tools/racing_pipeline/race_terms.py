@@ -87,6 +87,27 @@ def local_operator_history(html, source, expected_name):
     return {'name': expected_name, 'year': year, 'description': '\n'.join(paragraphs), 'source': source}
 
 
+def netkeiba_race_introduction(html, source, expected_name):
+    """Read the named editorial section without its lead, ads or winner widgets."""
+    soup = BeautifulSoup(html, 'lxml')
+    body = soup.select_one('.Column_Detail_Txt_Box_inner')
+    updated = soup.select_one('.Jiten_Data_Time time')
+    day = re.fullmatch(r'(\d{4})/(\d{1,2})/(\d{1,2}) \d{1,2}:\d{2}', updated.get_text(strip=True) if updated else '')
+    if (not re.fullmatch(r'https://dir\.netkeiba\.com/keibamatome/detail\.html\?no=\d+', source)
+            or not soup.title or not soup.title.get_text(strip=True).startswith(expected_name+'のレース概要')
+            or body is None or not day):
+        raise ValueError('Editorial race introduction identity or date changed')
+    headings = [h for h in body.select('h1') if h.get_text(strip=True) == expected_name+'とは']
+    if len(headings) != 1: raise ValueError('Named editorial race section is missing')
+    paragraphs = []
+    for node in headings[0].find_next_siblings():
+        if node.name in ['h1', 'h2', 'h3']: break
+        if node.name == 'p' and node.get_text(strip=True): paragraphs.append(node.get_text('', strip=True))
+    if not paragraphs: raise ValueError('Editorial race introduction text is missing')
+    return {'name': expected_name, 'updated_on': f'{day[1]}-{int(day[2]):02}-{int(day[3]):02}',
+            'description': '\n'.join(paragraphs), 'source': source}
+
+
 def france_galop_history(html, source):
     """Keep the official history section apart from the latest edition report."""
     soup = BeautifulSoup(html, 'lxml')
