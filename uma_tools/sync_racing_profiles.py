@@ -73,6 +73,37 @@ def collect_french_terms(data):
     print('France Galop official race histories', len(accepted), 'unresolved', len(failures), flush=True)
 
 
+def collect_wikipedia_race_terms(data):
+    from urllib.parse import urlsplit, unquote
+    from horses_pipeline.wikipedia import api_get
+    from racing_pipeline.race_terms import wikipedia_race_history
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    requests = {unquote(urlsplit(source['url']).path.removeprefix('/wiki/')).replace('_', ' '): source
+                for event in curated.values() for source in event.get('sources', [])
+                if urlsplit(source.get('url', '')).hostname == 'en.wikipedia.org'
+                and urlsplit(source['url']).path.startswith('/wiki/') and source.get('race_name')}
+    accepted = data.setdefault('wikipedia_race_terms', {})
+    failures = data.setdefault('wikipedia_race_term_failures', {})
+    titles = list(requests)
+    for start in range(0, len(titles), 40):
+        selected = titles[start:start+40]
+        try:
+            pages = api_get('en', {'action':'query', 'format':'json', 'formatversion':'2',
+                                  'prop':'revisions', 'rvprop':'ids|timestamp|content', 'rvslots':'main',
+                                  'titles':'|'.join(selected)}).get('query', {}).get('pages', [])
+        except (OSError, ValueError, RuntimeError) as error:
+            for title in selected: failures[requests[title]['url']] = str(error)[:150]
+            continue
+        for page in pages:
+            source = requests.get(page.get('title', ''))
+            if not source: continue
+            try:
+                accepted[source['url']] = wikipedia_race_history(page, source['race_name'])
+                failures.pop(source['url'], None)
+            except ValueError as error: failures[source['url']] = str(error)[:150]
+    print('Wikipedia race histories', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_british_terms(data):
     from urllib.parse import urlsplit
     from racing_pipeline.race_terms import jockey_club_history
@@ -1002,6 +1033,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         collect_nar_terms(data)
         collect_french_terms(data)
         collect_british_terms(data)
+        collect_wikipedia_race_terms(data)
         collect_australian_terms(data)
         collect_hkjc_terms(data)
     if terms_only:

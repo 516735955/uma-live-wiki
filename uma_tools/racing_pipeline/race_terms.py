@@ -85,6 +85,40 @@ def pdf_text(payload, page=None):
     return pages
 
 
+def wikipedia_race_history(page, expected):
+    """Read a matching race infobox and history, keeping current conditions separate."""
+    from horses_pipeline.text import extract_template, split_top_level, strip_markup
+    from urllib.parse import quote
+    key = lambda value: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKC', value).casefold())
+    title = page.get('title', '')
+    if not expected or key(title) != key(expected):
+        raise ValueError('Race article title conflicts with the expected event')
+    revision = (page.get('revisions') or [{}])[0]
+    content = revision.get('slots', {}).get('main', {}).get('content', '')
+    template = extract_template(content, 'Infobox horseraces')
+    if not template: raise ValueError('Race infobox is missing')
+    fields = {}
+    for part in split_top_level(template[2:-2])[1:]:
+        field, separator, value = part.partition('=')
+        if separator: fields[field.strip()] = value.strip()
+    name = strip_markup(re.split(r'<br\s*/?>', fields.get('horse race', ''), flags=re.I)[0])
+    if key(name) != key(expected) or not re.search(r'Flat|Thoroughbred|Hurdle|Steeplechase', fields.get('race type', ''), re.I):
+        raise ValueError('Race infobox does not identify the expected horse race')
+    history = re.search(r'^==\s*History\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S)
+    if not history: raise ValueError('Race history section is missing')
+    raw = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>', '', history[1], flags=re.I | re.S)
+    raw = re.sub(r'\{\{\s*(?:citation needed|cn|fact)\b[^{}]*\}\}', '', raw, flags=re.I)
+    description = strip_markup(raw)
+    if len(description) < 100: raise ValueError('Race history text is missing')
+    current = {field: strip_markup(re.sub(r'<br\s*/?>', ' ', fields[field], flags=re.I)) for field in
+               ['class', 'location', 'race type', 'distance', 'surface', 'qualification'] if fields.get(field)}
+    year = re.search(r'\b(\d{4})\b', fields.get('inaugurated', ''))
+    return {'name': name, 'title': title, 'first_year': int(year[1]) if year else None,
+            'description': description, 'current_conditions': current,
+            'revision_id': revision.get('revid'), 'revised_at': revision.get('timestamp', ''),
+            'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_'))}
+
+
 def jockey_club_history(html, source, expected, heading):
     """Read a named history section without importing ticketing or sponsor copy."""
     soup = BeautifulSoup(html, 'lxml')

@@ -69864,5 +69864,76 @@
       "source": "https://www.thejockeyclub.co.uk/newmarket/events-tickets/guineas-festival/about-the-event/history-facts/"
     }
   },
-  "british_race_term_failures": {}
+  "british_race_term_failures": {},
+  "wikipedia_race_terms": {
+    "https://en.wikipedia.org/wiki/King_George_VI_and_Queen_Elizabeth_Stakes": {
+      "name": "King George VI and Queen Elizabeth Stakes",
+      "title": "King George VI and Queen Elizabeth Stakes",
+      "first_year": 1951,
+      "description": "The event was formed as the result of an amalgamation of two separate races at Ascot which were established in 1946 and 1948. The first of these, named after King George VI, was a 2-mile contest for three-year-olds held in October. The second, in honour of his wife, Queen Elizabeth, was a one and a half-mile event staged in July. The idea was conceived by Major John Crocker Bulteel, the Clerk of the Course at Ascot, who wanted to create an important international race over one and a half miles for horses aged three or older. The inaugural running of the combined race took place on 21 July 1951. In its first year, to commemorate the Festival of Britain, it was titled the King George VI and Queen Elizabeth Festival of Britain Stakes. During the early part of its history the King George VI and Queen Elizabeth Stakes was not commercially sponsored. Its first period of sponsorship started in 1972, when it began a long association with the diamond company De Beers. The word \"Diamond\" was added to the race's title when permission for its inclusion was given by Queen Elizabeth II in 1975. It became known as the King George VI and Queen Elizabeth Diamond Stakes, and De Beers continued to back the event until 2006. The online betting company Betfair started to sponsor the King George in 2009, and its prize fund was increased from £750,000 to £1,500,000 in 2024 and from 2026, £2,000,000. From 2026, it will be Britain's joint richest horse race, alongside The Derby. The King George VI and Queen Elizabeth Stakes became part of the Breeders' Cup Challenge series in 2011. The winner now earns an automatic invitation to compete in the same year's Breeders' Cup Turf.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Ascot Racecourse Ascot, England",
+        "race type": "Flat / Thoroughbred",
+        "distance": "1m 3f 211y (2,406 metres)",
+        "surface": "Turf",
+        "qualification": "Three-years-old and up"
+      },
+      "revision_id": 1376387763,
+      "revised_at": "2026-09-23T21:59:31Z",
+      "source": "https://en.wikipedia.org/wiki/King_George_VI_and_Queen_Elizabeth_Stakes"
+    },
+    "https://en.wikipedia.org/wiki/Champion_Stakes": {
+      "name": "Champion Stakes",
+      "title": "Champion Stakes",
+      "first_year": 1877,
+      "description": "The event was established in 1877, and it was originally held at Newmarket. The inaugural running was won by Springfield. By the end of the century it had been won by five Classic winners. The present system of race grading was introduced in 1971, and the Champion Stakes was classed at the highest level, Group 1. The race was included in the Breeders' Cup Challenge series in 2009 and 2010. The winner earned an automatic invitation to compete in the Breeders' Cup Turf. The Champion Stakes was transferred to Ascot in 2011. It became part of a newly created fixture called British Champions Day. It now serves as the middle-distance final of the British Champions Series. With an increased prize fund of £1,300,000, the Champion Stakes was Britain's richest horse race in 2011. The status was reclaimed by The Derby in 2012.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Ascot Racecourse Ascot, England (since 2011)",
+        "race type": "Flat / Thoroughbred",
+        "distance": "1m 1f 212y (2,004 metres)",
+        "surface": "Turf",
+        "qualification": "Three-years-old and up"
+      },
+      "revision_id": 1376511325,
+      "revised_at": "2026-09-24T16:16:21Z",
+      "source": "https://en.wikipedia.org/wiki/Champion_Stakes"
+    },
+    "https://en.wikipedia.org/wiki/Tattersalls_Gold_Cup": {
+      "name": "Tattersalls Gold Cup",
+      "title": "Tattersalls Gold Cup",
+      "first_year": 1962,
+      "description": "The event was established in 1962, and it was originally called the Ballymoss Stakes. It was named in honour of Ballymoss, a successful Irish-trained racehorse in the late 1950s. The first two runnings were held at Limerick Junction over 1 mile and 3½ furlongs (1962) and 1 mile and 4 furlongs (1963). During the early part of its history it was open to horses aged three or older. The race was renamed the Rogers Gold Cup in 1984, and the minimum age was raised to four in 1985. Under the sponsorship of Tattersalls it became known as the Tattersalls Rogers Gold Cup, and this was shortened to the present title in 1993. For a period the event held Group 2 status, and it was promoted to Group 1 level in 1999.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Curragh Racecourse County Kildare, Ireland",
+        "race type": "Flat / Thoroughbred",
+        "distance": "1m 2½f (2,112 metres)",
+        "surface": "Turf",
+        "qualification": "Four-years-old and up"
+      },
+      "revision_id": 1366004900,
+      "revised_at": "2026-07-25T18:31:31Z",
+      "source": "https://en.wikipedia.org/wiki/Tattersalls_Gold_Cup"
+    },
+    "https://en.wikipedia.org/wiki/Irish_St._Leger": {
+      "name": "Irish St Leger",
+      "title": "Irish St. Leger",
+      "first_year": 1915,
+      "description": "The event was established in 1915, and it was originally restricted to three-year-olds. The first horse to win both the English and Irish St Legers was Royal Lancer in 1922. The first Irish St. Leger winner to complete a Triple Crown (having previously won the Irish 2,000 Guineas and the Irish Derby) was Museum in 1935. The only subsequent horse to win all three races was Windsor Slipper in 1942. The Irish St Leger became an open-age race in 1983, and there have been several repeat winners since then. The most successful has been Vinnie Roe, with four consecutive victories from 2001 to 2004. The leading horses from the Irish St Leger sometimes go on to compete in the Melbourne Cup. The race has been sponsored by the Comer Group since 2014. It takes place on the second day of Irish Champions Weekend.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Curragh Racecourse County Kildare, Ireland",
+        "race type": "Flat / Thoroughbred",
+        "distance": "1m 6f (2,816 metres)",
+        "surface": "Turf",
+        "qualification": "Three-years-old and up"
+      },
+      "revision_id": 1376803612,
+      "revised_at": "2026-09-26T08:46:45Z",
+      "source": "https://en.wikipedia.org/wiki/Irish_St._Leger"
+    }
+  },
+  "wikipedia_race_term_failures": {}
 }

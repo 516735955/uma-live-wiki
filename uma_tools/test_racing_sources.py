@@ -13,7 +13,7 @@ from racing_pipeline.courses import jra_course_photos, nar_course_photos, operat
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles, ranked_post_order
 from racing_pipeline.public_archive import archive_entrant_profile
-from racing_pipeline.race_terms import jockey_club_history
+from racing_pipeline.race_terms import jockey_club_history, wikipedia_race_history
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people,collect_station_visits
@@ -33,6 +33,19 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_race_article_requires_the_full_event_and_keeps_current_conditions_separate(self):
+        history = 'The race was first held in 1877 at Newmarket. It was transferred to Ascot in 2011 and became part of British Champions Day.'
+        content = '{{Infobox horseraces|horse race=Champion Stakes<br>Other name|race type=[[Flat racing|Flat]]|inaugurated=1877|distance=2004 metres}}\n== History ==\n'+history+'<ref>Reference text</ref>{{citation needed|date=December 2021}}\n== Winners ==\nDifferent section'
+        page = lambda body: {'title':'Champion Stakes','revisions':[{'revid':123,'timestamp':'2026-10-17T00:00:00Z','slots':{'main':{'content':body}}}]}
+        result = wikipedia_race_history(page(content), 'Champion Stakes')
+        self.assertEqual(result['first_year'], 1877)
+        self.assertEqual(result['description'], history)
+        self.assertEqual(result['current_conditions']['distance'], '2004 metres')
+        for changed in [content.replace('horse race=Champion Stakes','horse race=Champion Hurdle'),
+                        content.replace('Infobox horseraces','Infobox racehorse'), content.replace('== History ==','== Preview ==')]:
+            with self.assertRaises(ValueError): wikipedia_race_history(page(changed), 'Champion Stakes')
+        with self.assertRaises(ValueError): wikipedia_race_history(page(content), 'Champion')
+
     def test_british_history_excludes_sponsor_copy_and_next_section(self):
         source = 'https://www.thejockeyclub.co.uk/epsom/media/news/2024/05/coronation-cup/'
         background = 'The Coronation Cup was first run in 1902. It celebrates the accession of Edward VII. The race has also taken place at Newmarket and Newbury.'
