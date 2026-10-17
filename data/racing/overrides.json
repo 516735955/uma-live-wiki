@@ -40944,6 +40944,32 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-ソードダンサーh": {
+      "zh": "盖理文草地锦标", "en": "Christophe Clement Turf",
+      "aliases": ["ソードダンサーＨ", "Sword Dancer Stakes", "Sword Dancer Handicap", "Sword Dancer Invitational", "Christophe Clement Turf", "Christophe Clement Turf Stakes", "剑舞者锦标", "剑舞者让磅赛"],
+      "facts": [["创设", "1975年"], ["采用12弗隆", "1980年"], ["迁至萨拉托加", "1992年"], ["采用现名", "2026年"]],
+      "paragraphs": [
+        {"title": "剑舞者锦标", "text": "赛事于1975年以剑舞者锦标之名创设，最初是面向三岁马的泥地六弗隆短途赛。1977年起在贝蒙园举行，1980年采用草地12弗隆，1992年迁至萨拉托加。1994年至2014年采用邀请让磅赛形式。"},
+        {"title": "纪念盖理文", "text": "2026年起改名为盖理文草地锦标，以纪念调教师盖理文。他曾五次赢得本赛事，是历来取胜次数最多的调教师。"}
+      ],
+      "sources": [
+        {"label": "NYRA · 2026年更名公告", "url": "https://www.nyra.com/saratoga/news/g1-sword-dancer-to-be-renamed-christophe-clement-turf-in-2026/"},
+        {"label": "维基百科 · 赛事沿革", "url": "https://en.wikipedia.org/wiki/Christophe_Clement_Turf_Stakes", "race_name": "Christophe Clement Turf Stakes", "history_section": "lead"}
+      ]
+    },
+    "event-サンタモニカハンデキャップ": {
+      "zh": "D.韦恩·卢卡斯锦标", "en": "D. Wayne Lukas Stakes",
+      "aliases": ["Santa Monica Handicap", "Santa Monica Stakes", "D. Wayne Lukas Stakes", "圣莫尼卡让磅赛", "圣莫尼卡锦标"],
+      "facts": [["创设", "1957年"], ["历史GI赛期", "1990—2012年"], ["采用现名", "2026年"]],
+      "paragraphs": [
+        {"title": "圣莫尼卡时期", "text": "前身为1957年创设的圣莫尼卡让磅赛，早期曾允许三岁及以上牡牝马共同参赛，后来成为年长牝马的泥地短途赛事。2010年停止采用让磅条件，此后以圣莫尼卡锦标之名举行。"},
+        {"title": "级别与更名", "text": "1990年至2012年以GI举行，2013年起为GII。2026年更名为D.韦恩·卢卡斯锦标，纪念曾六次赢得本赛事的调教师卢卡斯。"}
+      ],
+      "sources": [
+        {"label": "赛马运营方 Woodbine · 2026年赛事介绍", "url": "https://woodbine.com/woodbine-news/whats-on-track-road-to-kentucky-derby-passes-through-oaklawn-santa-anita-tampa-bay-downs/"},
+        {"label": "维基百科 · 赛事沿革", "url": "https://en.wikipedia.org/wiki/D._Wayne_Lukas_Stakes", "race_name": "D. Wayne Lukas Stakes", "history_section": "lead"}
+      ]
+    },
     "event-ドバイシーマクラシック": {
       "en": "Dubai Sheema Classic",
       "facts": [["创设", "1998年"], ["采用现名", "2000年"], ["升为GI", "2002年"]],

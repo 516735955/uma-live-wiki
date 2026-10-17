@@ -33,6 +33,13 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_renamed_us_events_keep_their_existing_series_and_distinguish_other_person_memorials(self):
+        self.assertEqual(race_name('Christophe Clement Turf Stakes'), race_name('ソードダンサーＨ'))
+        self.assertEqual(race_name('D. Wayne Lukas Stakes'), race_name('サンタモニカハンデキャップ'))
+        self.assertNotEqual(race_name('Christophe Clement Stakes'), race_name('Christophe Clement Turf'))
+        self.assertNotEqual(race_name('Lukas Classic Stakes'), race_name('D. Wayne Lukas Stakes'))
+        self.assertNotEqual(race_name('ジョンヘンリーＨ'), race_name('オークツリー招待Ｈ'))
+
     def test_archive_career_reads_explicit_year_from_partial_dates_without_inventing_days(self):
         headers = ['年月日','競馬場','レース名','頭数','着順','騎手','距離','タイム']
         def row(day):

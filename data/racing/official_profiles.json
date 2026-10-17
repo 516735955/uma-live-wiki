@@ -70488,6 +70488,42 @@
       "revised_at": "2026-08-20T08:08:57Z",
       "source": "https://en.wikipedia.org/wiki/Dubai_Sheema_Classic",
       "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/D._Wayne_Lukas_Stakes": {
+      "name": "D. Wayne Lukas Stakes",
+      "title": "D. Wayne Lukas Stakes",
+      "first_year": 1957,
+      "description": "The D. Wayne Lukas Stakes is an American Grade II Thoroughbred horse race run annually in late January/early February at Santa Anita Park in Arcadia, California. Open to fillies and mares age four and older, it is run on the dirt over a distance of seven furlongs. Inaugurated in 1957 as the Santa Monica Handicap, through 1959 it was open to horses three-year-olds and up of either sex. In 2010 the race was no longer run under handicap weight conditions, and was known as the Santa Monica Stakes until 2025. In July 2025 Santa Anita's owners, 1/ST Racing and Gaming, announced that the Santa Monica Stakes would be renamed for the late trainer D. Wayne Lukas. Lukas won the Santa Monica six times, holding the record for most wins by a trainer in the race until Bob Baffert won the Santa Monica for the seventh time in 2023. The race was run in two divisions in 1961 and 1965. It was rated as GII in 1973–1983, GIII in 1984–1987, GII in 1988 and 1989, GI in 1990–2012, and GII in 2013 and later.",
+      "current_conditions": {
+        "class": "Grade II",
+        "location": "Santa Anita Park Arcadia, California, United States",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "7 furlongs",
+        "surface": "Dirt",
+        "qualification": "Fillies and Mares, four years old & up"
+      },
+      "revision_id": 1351873592,
+      "revised_at": "2026-04-30T17:42:17Z",
+      "source": "https://en.wikipedia.org/wiki/D._Wayne_Lukas_Stakes",
+      "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/Christophe_Clement_Turf_Stakes": {
+      "name": "Christophe Clement Turf Stakes",
+      "title": "Christophe Clement Turf Stakes",
+      "first_year": 1975,
+      "description": "The Christophe Clement Turf Stakes (formerly the Sword Dancer Stakes) is an American race for thoroughbred horses, aged three and up, run annually in mid August at Saratoga Race Course in Saratoga Springs, New York. A prep for the Breeders' Cup Turf, it is set at a distance of one and one-half miles (12 furlongs) on the turf. A Grade I event, the race currently offers a purse of $750,000. Inaugurated in 1975 as a six furlong sprint on dirt for three-year-old horses, the race was originally named for 1959 Horse of the Year Sword Dancer, who was elected to the United States Racing Hall of Fame in 1977. Beginning in 1977 the race was held at Belmont Park, then in 1992 it was moved to the Saratoga Race Course. Since its inception, the race has been contested at various distances: * 6 furlongs : 1975–1976 (on dirt) * 8.5 furlongs (1 1/16 miles) : 1977–1979 * 12 furlongs (1 1/2 miles) : 1980–present (on turf) The race was run as an Invitational Handicap from 1994 to 2014. In August 2025, it was announced on the day of the Sword Dancer Stakes that the race would be renamed in 2026 for the late thoroughbred trainer Christophe Clement, who died earlier that year. Clement won the Sword Dancer five times, more than any other trainer.",
+      "current_conditions": {
+        "class": "Grade 1",
+        "location": "Saratoga Race Course Saratoga Springs, New York, United States",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "1 1/2 miles (12 furlongs)",
+        "surface": "Turf",
+        "qualification": "Three-year-olds & up"
+      },
+      "revision_id": 1369666303,
+      "revised_at": "2026-08-16T10:35:16Z",
+      "source": "https://en.wikipedia.org/wiki/Christophe_Clement_Turf_Stakes",
+      "section": "lead"
     }
   },
   "wikipedia_race_term_failures": {},

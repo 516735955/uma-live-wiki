@@ -36,6 +36,14 @@ ALIASES.update({'東京優駿(日本ダービー)':'東京優駿','東京優駿�
     '関西テレビ放送賞ローズS':'ローズステークス','ガネイ賞':'ガネー賞',
     'いちよう特別':'いちょう特別'})
 ALIASES.update({
+    'Christophe Clement Turf': 'ソードダンサーH',
+    'Christophe Clement Turf Stakes': 'ソードダンサーH',
+    'Sword Dancer Stakes': 'ソードダンサーH',
+    'Sword Dancer Handicap': 'ソードダンサーH',
+    'Sword Dancer Invitational': 'ソードダンサーH',
+    'D. Wayne Lukas Stakes': 'サンタモニカハンデキャップ',
+    'Santa Monica Stakes': 'サンタモニカハンデキャップ',
+    'Santa Monica Handicap': 'サンタモニカハンデキャップ',
     '東海テレビ杯東海ステークス':'東海ステークス',
     '毎日放送賞スワンステークス':'スワンステークス','MBS賞スワンステークス':'スワンステークス',
     '農林水産省賞典札幌2歳ステークス':'札幌2歳ステークス',
