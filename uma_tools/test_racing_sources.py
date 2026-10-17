@@ -814,6 +814,16 @@ class ResultEditionTests(unittest.TestCase):
         self.assertNotEqual(race_name('東海優駿'),race_name('東海ステークス'))
         with self.assertRaises(ValueError): nar_history(html.replace('ダービーシリーズ2022','ダービーシリーズ2021'),source)
 
+    def test_nar_autumn_history_keeps_series_year_and_excludes_winner_captions(self):
+        source = 'https://www.keiba.go.jp/raceseries/race/3yo2023/1001/introduction.html'
+        html = ('<title>レース紹介｜ダービーグランプリ｜3歳秋のチャンピオンシップ2023｜シリーズ競走特設サイト -10 RACE SERIES- 地方競馬</title>'
+                '<div id="introduction"><section class="race_contents"><p class="txt_read">1986年創設。2023年が最後の実施。'
+                '<span class="name_writer">（筆者）</span></p><p class="caption">2022年の優勝馬</p></section></div>')
+        row = nar_history(html, source)
+        self.assertEqual((row['name'],row['year'],row['description']), ('ダービーグランプリ',2023,'1986年創設。2023年が最後の実施。'))
+        with self.assertRaises(ValueError): nar_history(html.replace('チャンピオンシップ2023','チャンピオンシップ2022'),source)
+        with self.assertRaises(ValueError): nar_history(html.replace('3歳秋のチャンピオンシップ','ダービーシリーズ'),source)
+
     def test_hkjc_bilingual_people_use_named_columns_and_keep_initials_unresolved(self):
         header = 'Saddle Cloth No./ 馬號\x07Reserve/ 後備\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07練馬師\x07Jockey\x07騎師\x07\x07'
         rows = '1\x07\x07\x07First (AUS)\x07第一匹\x07Chris Waller\x07華禮納\x07Damian Lane\x07連達文\x07\x07'

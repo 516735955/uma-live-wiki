@@ -43,9 +43,11 @@ def nar_history(html, source):
     year = re.search(r'/dirtgraderace/(\d{4})/', source)
     title = re.fullmatch(r'レース紹介[｜|](.+?)(?:\s+(\d{4})年)?[｜|]ダートグレード競走特設サイト', soup.title.get_text(strip=True) if soup.title else '')
     history = soup.select_one('section#history')
-    if re.fullmatch(r'https://www\.keiba\.go\.jp/raceseries/race/ds\d{4}/\d{4}/introduction\.html', source):
-        year = re.search(r'/ds(\d{4})/', source)
-        title = re.fullmatch(r'レース紹介[｜|](.+?)[｜|]ダービーシリーズ(\d{4})[｜|]シリーズ競走特設サイト -10 RACE SERIES- 地方競馬', soup.title.get_text(strip=True) if soup.title else '')
+    if re.fullmatch(r'https://www\.keiba\.go\.jp/raceseries/race/(?:ds|3yo)\d{4}/\d{4}/introduction\.html', source):
+        year = re.search(r'/(ds|3yo)(\d{4})/', source)
+        series = 'ダービーシリーズ' if year[1] == 'ds' else '3歳秋のチャンピオンシップ'
+        year = re.search(r'/(?:ds|3yo)(\d{4})/', source)
+        title = re.fullmatch(r'レース紹介[｜|](.+?)[｜|]'+series+r'(\d{4})[｜|]シリーズ競走特設サイト -10 RACE SERIES- 地方競馬', soup.title.get_text(strip=True) if soup.title else '')
         history = soup.select_one('#introduction section.race_contents')
     if not year or not title or (title[2] and year[1] != title[2]) or not history:
         raise ValueError('NAR race history identity or section is missing')
