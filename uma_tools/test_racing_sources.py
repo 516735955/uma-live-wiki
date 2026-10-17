@@ -442,6 +442,20 @@ class ResultEditionTests(unittest.TestCase):
         with self.assertRaises(ValueError): operator_course_photos(html, source, '笠松')
         with self.assertRaises(ValueError): operator_course_photos(html.replace('pic_stand_full.jpeg', 'other.jpg'), source, '船橋')
 
+    def test_france_galop_course_photos_use_the_named_gallery_and_exclude_maps(self):
+        url = 'https://www.france-galop.com/fr/hippodromedeauville'
+        html = '<title>Deauville | France Galop</title><img src="/sites/default/files/hippo_deauville.png">'
+        html += '<div id="hippo-galerie-photo"><div class="photoswipe-gallery">'
+        html += ''.join('<a class="photoswipe" href="/sites/default/files/'+name+'-scoopdyga.jpg"></a>' for name in ['00158196-180','00214942-042','00215651-056'])
+        html += '</div></div><img src="/sites/default/files/qrcodes/share.svg">'
+        profile = operator_course_photos(html,url,'ドーヴィル')
+        self.assertEqual(len(profile['images']),3)
+        self.assertEqual({photo['credit'] for photo in profile['images']},{'Scoopdyga'})
+        self.assertNotIn('hippo_deauville.png',str(profile))
+        for changed in [html.replace('hippo-galerie-photo','other-gallery'),html.replace('00215651-056-scoopdyga','other')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed,url,'ドーヴィル')
+        with self.assertRaises(ValueError): operator_course_photos(html,url,'サンクルー')
+
     def test_operator_facility_photos_stay_with_the_named_stand_and_exclude_the_map(self):
         url = 'https://www.kasamatsu-keiba.com/facilities'
         html = '<title>場内施設 | 笠松けいば</title><h1>FACILITIES</h1>'

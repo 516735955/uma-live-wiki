@@ -39831,6 +39831,7 @@
       "sources": [{"label": "France Galop 场地转让公告", "url": "https://www.france-galop.com/fr/content/signature-de-la-vente-de-lhippodrome-de-maisons-laffitte"}, {"label": "France Galop 场地与训练中心历史", "url": "https://www.france-galop.com/fr/histoire-du-centre-dentrainement-de-maisons-laffitte"}, {"label": "France Galop 2019年赛程规程", "url": "https://www.france-galop.com/sites/default/files/cg_2019_v4b.pdf"}]
     },
     "course-ストラスブール": {
+      "photo_source": "https://www.hippodrome-strasbourg.fr/",
       "en": "Strasbourg-Hoerdt", "country": "法国", "region": "大东部大区埃尔特", "surfaces": ["草地"], "official_url": "https://www.hippodrome-strasbourg.fr/",
       "description": "位于斯特拉斯堡附近埃尔特、兼办平地与障碍赛事的赛场。",
       "facts": [["所在地", "法国 · 埃尔特"], ["运营方", "斯特拉斯堡－埃尔特赛马协会"], ["草地平地跑道（2024）", "右转 · 一周1800米"]],
@@ -40334,6 +40335,7 @@
       ]
     },
     "course-ドーヴィル": {
+      "photo_source": "https://www.france-galop.com/fr/hippodromedeauville",
       "zh":"多维尔赛马场", "en":"Deauville-La Touques", "country":"法国", "region":"诺曼底多维尔", "status":"使用中", "surfaces":["草地","人工赛道"],
       "description":"诺曼底海滨的平地赛场，以夏季赛马节和一哩赛事闻名。",
       "facts":[["所在地","法国 · 诺曼底多维尔"],["正式场名","多维尔拉图克赛马场"],["首次举办比赛","1864年8月"],["场地","草地、人工赛道"]],

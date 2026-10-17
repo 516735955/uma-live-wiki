@@ -69809,6 +69809,43 @@
           "source": "https://bajibunka.or.jp/uma/about.html"
         }
       ]
+    },
+    "course-ドーヴィル": {
+      "name": "ドーヴィル",
+      "source": "https://www.france-galop.com/fr/hippodromedeauville",
+      "source_label": "France Galop · 赛马场介绍",
+      "images": [
+        {
+          "url": "https://www.france-galop.com/sites/default/files/00158196-180-scoopdyga.jpg",
+          "label": "草地赛道与看台",
+          "source": "https://www.france-galop.com/fr/hippodromedeauville",
+          "credit": "Scoopdyga"
+        },
+        {
+          "url": "https://www.france-galop.com/sites/default/files/00214942-042-scoopdyga.jpg",
+          "label": "看台前的比赛",
+          "source": "https://www.france-galop.com/fr/hippodromedeauville",
+          "credit": "Scoopdyga"
+        },
+        {
+          "url": "https://www.france-galop.com/sites/default/files/00215651-056-scoopdyga.jpg",
+          "label": "场内建筑与观赛区",
+          "source": "https://www.france-galop.com/fr/hippodromedeauville",
+          "credit": "Scoopdyga"
+        }
+      ]
+    },
+    "course-ストラスブール": {
+      "name": "ストラスブール",
+      "source": "https://www.hippodrome-strasbourg.fr/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.hippodrome-strasbourg.fr/odm/media/websites/odm-thumbnails/hippodrome-strasbourg/images/hippodrome/kopie_vondsc_3805_1200.webp",
+          "label": "草地赛道与看台",
+          "source": "https://www.hippodrome-strasbourg.fr/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

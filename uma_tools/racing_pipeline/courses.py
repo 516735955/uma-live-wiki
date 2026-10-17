@@ -54,6 +54,12 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://www.hippodrome-strasbourg.fr/': ('ストラスブール', 'Accueil', {
+            '/odm/media/websites/odm-thumbnails/hippodrome-strasbourg/images/hippodrome/kopie_vondsc_3805_1200.webp': '草地赛道与看台'}),
+        'https://www.france-galop.com/fr/hippodromedeauville': ('ドーヴィル', 'Deauville | France Galop', {
+            '/sites/default/files/00158196-180-scoopdyga.jpg': '草地赛道与看台',
+            '/sites/default/files/00214942-042-scoopdyga.jpg': '看台前的比赛',
+            '/sites/default/files/00215651-056-scoopdyga.jpg': '场内建筑与观赛区'}),
         'https://www.ayr-racecourse.co.uk/about/history/': ('エア', 'History - Ayr Racecourse - Scotland’s Premier Racecourse, home to the Scottish Grand National and Ayr Gold Cup.', {
             '/wp-content/uploads/2023/05/ayr-33.jpg': '历史赛场建筑',
             '/wp-content/uploads/2023/05/ayr-35.jpg': '草地赛道与看台'}),
@@ -81,6 +87,8 @@ def operator_course_photos(html, url, expected_name):
             raise ValueError('Operator venue guide identity changed')
         photos = {}
         candidates = [image['src'] for image in soup.select('img[src]')]
+        if urlsplit(url).hostname == 'www.france-galop.com':
+            candidates = [anchor['href'] for anchor in soup.select('#hippo-galerie-photo .photoswipe-gallery a.photoswipe[href]')]
         if url == 'https://waikatoracing.co.nz/about':
             main = soup.find('main')
             if main is None or 'Te Rapa Racecourse, Hamilton' not in main.get_text(' ', strip=True):
@@ -94,8 +102,10 @@ def operator_course_photos(html, url, expected_name):
             if original.hostname != urlsplit(url).hostname or original.path not in scenes: continue
             source = original._replace(query='', fragment='').geturl()
             photos[source] = {'url': source, 'label': scenes[original.path], 'source': url}
+            if urlsplit(url).hostname == 'www.france-galop.com': photos[source]['credit'] = 'Scoopdyga'
         if len(photos) != len(scenes): raise ValueError('Operator venue photographs are incomplete')
         label = '英国赛马会 · 场地介绍' if urlsplit(url).hostname == 'www.thejockeyclub.co.uk' else '赛马场运营方 · 场地介绍'
+        if urlsplit(url).hostname == 'www.france-galop.com': label = 'France Galop · 赛马场介绍'
         return {'name': expected_name, 'source': url, 'source_label': label, 'images': list(photos.values())}
     if url == 'https://bajibunka.or.jp/uma/about.html':
         if expected_name != '横浜' or not soup.title or soup.title.get_text(strip=True) != '馬の博物館' or not any(
