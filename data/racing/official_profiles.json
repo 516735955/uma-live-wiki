@@ -72365,6 +72365,312 @@
         }
       ],
       "source": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=824"
+    },
+    "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=32&k_raceNo=23": {
+      "name": "たんぽぽ賞",
+      "editions": [
+        {
+          "date": "1997-02-03",
+          "course": "荒尾",
+          "name": "第1回 たんぽぽ賞九州産馬４歳チ",
+          "conditions": "４才指定交流",
+          "distance": 1500,
+          "field": 10,
+          "winner": "レヴィレイション",
+          "edition": 1
+        },
+        {
+          "date": "1998-02-23",
+          "course": "佐賀",
+          "name": "第2回 たんぽぽ賞（指定交流）",
+          "conditions": "４才九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "シンセイマーク",
+          "edition": 2
+        },
+        {
+          "date": "1999-02-22",
+          "course": "中津",
+          "name": "第3回 たんぽぽ賞（指定交流）",
+          "conditions": "４才",
+          "distance": 1300,
+          "field": 10,
+          "winner": "カノヤワカワシ",
+          "edition": 3
+        },
+        {
+          "date": "2000-02-21",
+          "course": "荒尾",
+          "name": "第4回 たんぽぽ賞（指定交流）",
+          "conditions": "４才九州産馬",
+          "distance": 1500,
+          "field": 10,
+          "winner": "アイティースワロー",
+          "edition": 4
+        },
+        {
+          "date": "2001-02-26",
+          "course": "佐賀",
+          "name": "第5回 たんぽぽ賞（指定交流）",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "コウセイロマン",
+          "edition": 5
+        },
+        {
+          "date": "2002-02-04",
+          "course": "荒尾",
+          "name": "第6回 たんぽぽ賞（指定交流）",
+          "conditions": "３歳九州産馬",
+          "distance": 1500,
+          "field": 12,
+          "winner": "マルシゲガリバー",
+          "edition": 6
+        },
+        {
+          "date": "2003-02-03",
+          "course": "荒尾",
+          "name": "第7回 たんぽぽ賞（指定交 Ｄ重",
+          "conditions": "３歳九州産",
+          "distance": 1500,
+          "field": 12,
+          "winner": "テイエムトキメキ",
+          "edition": 7
+        },
+        {
+          "date": "2004-02-03",
+          "course": "荒尾",
+          "name": "第8回 たんぽぽ賞 Ｄ重",
+          "conditions": "３歳九州産馬",
+          "distance": 1500,
+          "field": 12,
+          "winner": "テイエムボッケモン",
+          "edition": 8
+        },
+        {
+          "date": "2005-02-01",
+          "course": "荒尾",
+          "name": "第9回 たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1500,
+          "field": 12,
+          "winner": "マイネルマリク",
+          "edition": 9
+        },
+        {
+          "date": "2006-02-07",
+          "course": "荒尾",
+          "name": "第10回 たんぽぽ賞",
+          "conditions": "３歳九州産馬",
+          "distance": 1500,
+          "field": 12,
+          "winner": "トウショウヒカリ",
+          "edition": 10
+        },
+        {
+          "date": "2007-02-06",
+          "course": "荒尾",
+          "name": "第11回 たんぽぽ賞",
+          "conditions": "３歳九州産馬",
+          "distance": 1500,
+          "field": 12,
+          "winner": "テイエムジカッド",
+          "edition": 11
+        },
+        {
+          "date": "2008-02-05",
+          "course": "荒尾",
+          "name": "第12回 たんぽぽ賞",
+          "conditions": "オープン",
+          "distance": 1500,
+          "field": 12,
+          "winner": "クリノダイシス",
+          "edition": 12
+        },
+        {
+          "date": "2009-02-17",
+          "course": "荒尾",
+          "name": "第13回 たんぽぽ賞",
+          "conditions": "九州産馬",
+          "distance": 1500,
+          "field": 11,
+          "winner": "カシノチェスト",
+          "edition": 13
+        },
+        {
+          "date": "2010-02-23",
+          "course": "荒尾",
+          "name": "第14回 たんぽぽ賞",
+          "conditions": "オープン",
+          "distance": 1500,
+          "field": 12,
+          "winner": "コウユーヒーロー",
+          "edition": 14
+        },
+        {
+          "date": "2011-02-17",
+          "course": "荒尾",
+          "name": "第15回 たんぽぽ賞",
+          "conditions": "３歳九州産馬オープン",
+          "distance": 1500,
+          "field": 12,
+          "winner": "クラウンリバー",
+          "edition": 15
+        },
+        {
+          "date": "2011-12-01",
+          "course": "荒尾",
+          "name": "第16回 たんぽぽ賞",
+          "conditions": "九州産２歳オープン",
+          "distance": 1500,
+          "field": 12,
+          "winner": "テイエムハエンカゼ",
+          "edition": 16
+        },
+        {
+          "date": "2013-02-11",
+          "course": "佐賀",
+          "name": "第17回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "カシノランナウェイ",
+          "edition": 17
+        },
+        {
+          "date": "2014-02-13",
+          "course": "佐賀",
+          "name": "第18回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 11,
+          "winner": "テイエムボッケモン",
+          "edition": 18
+        },
+        {
+          "date": "2015-02-10",
+          "course": "佐賀",
+          "name": "第19回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "クリノヤクマン",
+          "edition": 19
+        },
+        {
+          "date": "2016-02-11",
+          "course": "佐賀",
+          "name": "第20回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "ナンゴクロックオン",
+          "edition": 20
+        },
+        {
+          "date": "2017-02-07",
+          "course": "佐賀",
+          "name": "第21回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "テイエムヒッタマゲ",
+          "edition": 21
+        },
+        {
+          "date": "2018-02-20",
+          "course": "佐賀",
+          "name": "第22回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "カシノランペイジ",
+          "edition": 22
+        },
+        {
+          "date": "2019-02-19",
+          "course": "佐賀",
+          "name": "第23回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "エリーバラード",
+          "edition": 23
+        },
+        {
+          "date": "2020-02-27",
+          "course": "佐賀",
+          "name": "第24回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 11,
+          "winner": "トキノノゾミ",
+          "edition": 24
+        },
+        {
+          "date": "2021-02-25",
+          "course": "佐賀",
+          "name": "第25回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 11,
+          "winner": "イロエンピツ",
+          "edition": 25
+        },
+        {
+          "date": "2022-02-23",
+          "course": "佐賀",
+          "name": "第26回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 10,
+          "winner": "タケノサイコウ",
+          "edition": 26
+        },
+        {
+          "date": "2023-02-23",
+          "course": "佐賀",
+          "name": "第27回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "オバケノキンタ",
+          "edition": 27
+        },
+        {
+          "date": "2024-02-22",
+          "course": "佐賀",
+          "name": "第28回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 11,
+          "winner": "コウユーカメサンヨ",
+          "edition": 28
+        },
+        {
+          "date": "2025-02-20",
+          "course": "佐賀",
+          "name": "第29回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 12,
+          "winner": "エイヨーアメジスト",
+          "edition": 29
+        },
+        {
+          "date": "2026-02-25",
+          "course": "佐賀",
+          "name": "第30回 ＪＲＡ交流　たんぽぽ賞",
+          "conditions": "３歳九州産",
+          "distance": 1400,
+          "field": 11,
+          "winner": "アッシュアール",
+          "edition": 30
+        }
+      ],
+      "source": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=32&k_raceNo=23"
     }
   },
   "nar_race_edition_failures": {}

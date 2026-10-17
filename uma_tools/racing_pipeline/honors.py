@@ -142,6 +142,8 @@ def race_name(value,course='',day=''):
     if value.startswith('JBC2歳優駿('):value='JBC2歳優駿'
     if value=='りんどう特別' and course=='大井':
         return 'りんどう特別（大井）'
+    if (course in ['佐賀','荒尾','中津'] or course=='小倉' and day and day<'1997-01-01') and (value=='たんぽぽ賞' or value.startswith('たんぽぽ賞九州産馬')):
+        return '九州産馬4歳ChS'
     if value=='金杯':
         if course in ['中山','東京']:return '中山金杯'
         if course=='京都':return '京都金杯'

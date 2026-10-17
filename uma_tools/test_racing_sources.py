@@ -2240,6 +2240,11 @@ class RacingSourceTests(unittest.TestCase):
     def test_series_identity_keeps_old_classics_and_local_conditions(self):
         self.assertNotEqual(race_name('りんどう特別','京都'),race_name('りんどう特別','大井'))
         self.assertEqual(race_name('りんどう特別','京都'),'りんどう特別')
+        self.assertEqual(race_name('たんぽぽ賞','荒尾'),race_name('九州産馬4歳ChS','荒尾'))
+        self.assertEqual(race_name('たんぽぽ賞','佐賀'),race_name('たんぽぽ賞','荒尾'))
+        self.assertEqual(race_name('たんぽぽ賞九州産馬4歳チャンピオンシップ','荒尾'),race_name('たんぽぽ賞','荒尾'))
+        self.assertNotEqual(race_name('たんぽぽ賞','笠松'),race_name('たんぽぽ賞','荒尾'))
+        self.assertEqual(race_name('たんぽぽ賞','小倉','1996-02-01'),race_name('たんぽぽ賞','荒尾'))
         self.assertEqual(race_name('横濱農林省賞典四歳呼馬'),'皐月賞')
         self.assertEqual(race_name('JBCクラシック【指定交流】'),'JBCクラシック')
         self.assertEqual(race_name('産經賞オールカマー'),race_name('産経賞オールカマー'))
