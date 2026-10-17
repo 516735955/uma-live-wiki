@@ -75,7 +75,22 @@ def horse_key(url):
     return found[1] if found else ''
 
 
-def horse_profile(html, url, expected_name, identity_profiles=()):
+def registered_parent_pair_matches(primary, parents, profiles=()):
+    """Resolve bilingual parent names through the parent's linked registration."""
+    if len(parents) != 2 or {parent.get('role') for parent in parents} != {'父', '母'}: return False
+    known = profiles if isinstance(profiles, dict) else dict(profiles)
+    for parent in parents:
+        expected = pedigree_name(primary.get(parent['role'], ''))
+        observed = pedigree_name(parent['name'])
+        if not expected or expected == observed: continue
+        own = known.get(parent['id'], {})
+        spellings = {pedigree_name(own.get(field, '')) for field in ['name', 'en']} - {''}
+        if own.get('id') != parent['id'] or horse_key(own.get('source_url', '')) != parent['id'] or not {expected, observed}.issubset(spellings):
+            return False
+    return True
+
+
+def horse_profile(html, url, expected_name, identity_profiles=(), parent_profiles=()):
     """Read basic facts and directly linked parents from the horse's own profile."""
     registered = horse_key(url)
     soup = BeautifulSoup(html, 'lxml')
@@ -113,7 +128,7 @@ def horse_profile(html, url, expected_name, identity_profiles=()):
         references = [item for item in identity_profiles
                       if pedigree_name(item.get('name')) == pedigree_name(expected_name)
                       and day and birthday(item.get('profile', {}).get('生年月日', '')) == day
-                      and all(pedigree_name(profile[field]) == pedigree_name(item.get('profile', {}).get(field)) for field in ['父', '母'])
+                      and registered_parent_pair_matches(item.get('profile', {}), parents, parent_profiles)
                       and urlsplit(item.get('source_url', '')).hostname in ['www.keiba.go.jp', 'www.jra.go.jp', 'jra.jp']]
         if not re.search(r'[A-Za-z]', text(heading)) or re.search(r'[\u3040-\u30ff]', text(heading)) or len(references) != 1:
             raise ValueError('netkeiba profile identity does not match the observed horse')

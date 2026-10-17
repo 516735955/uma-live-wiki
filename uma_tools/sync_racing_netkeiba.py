@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
 from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, jra_local_reference, normalized
+from racing_pipeline.netkeiba import registered_parent_pair_matches
 from racing_pipeline.honors import race_name
 from racing_pipeline.sources import horse_identity, corrected_career_record, profile_identity, pedigree_name
 from racing_pipeline.transport import fetch
@@ -143,6 +144,18 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False):
             if registered in queue and pedigree_name(queue[registered]['name']) != pedigree_name(name):
                 conflicts.add(registered)
             queue.setdefault(registered, {'name': name, 'url': 'https://db.sp.netkeiba.com/horse/'+registered+'/', 'depth': 0})
+    for registered, item in list(queue.items()):
+        if registered in profiles or corpus.get('netkeiba_failures', {}).get(item['url']) != 'Entrant birthday or parent pair conflicts with the JRA profile': continue
+        primary = corpus.get('jra_entrants', {}).get(registered, {})
+        established = profile_identity(primary.get('name', ''), primary.get('profile', {}))
+        if not established: continue
+        try:
+            observed = horse_profile(cached(item['url'], public=True), item['url'], item['name'])
+            current = profile_identity(observed['name'], observed['profile'])
+            if not current or current[:2] != established[:2]: continue
+            for parent in observed['parents']:
+                queue.setdefault(parent['id'], {'name': parent['name'], 'url': parent['source_url'], 'depth': 1, 'identity_dependency': True})
+        except ValueError: continue
     for depth in range(3):
         for registered, item in list(queue.items()):
             if item['depth'] != depth: continue
@@ -157,7 +170,7 @@ def collect_entrant_profiles(corpus, args):
     identity_profiles = [*corpus.get('jra_entrants', {}).values(), *regional.get('horses', {}).values()]
     # New parent links become eligible on the next incremental run.
     planned = entrant_profile_plan(corpus, args.horse or (), args.refresh)
-    urls = [item['url'] for item in planned.values() if args.refresh or not cached(item['url'], public=True)]
+    urls = [item['url'] for item in sorted(planned.values(), key=lambda item: not item.get('identity_dependency')) if args.refresh or not cached(item['url'], public=True)]
     failures = corpus.setdefault('netkeiba_failures', {})
     public_pages = {}
     if not args.cache_only:
@@ -180,15 +193,16 @@ def collect_entrant_profiles(corpus, args):
                 break
             if index % 20 == 0: print(f'netkeiba public profiles read {index}/{min(len(urls),args.limit)}', flush=True)
             time.sleep(1.2)
-    for registered, item in planned.items():
+    for registered, item in sorted(planned.items(), key=lambda entry: -entry[1].get('depth', 0)):
         html = public_pages.get(item['url']) or cached(item['url'], public=True)
         if not html: continue
         try:
-            profile = horse_profile(html, item['url'], item['name'], identity_profiles)
+            profile = horse_profile(html, item['url'], item['name'], identity_profiles, corpus.get('netkeiba_entrants', {}))
             if profile['id'] != registered: raise ValueError('Entrant registration changed')
             primary = corpus.get('jra_entrants', {}).get(registered, {})
             established = profile_identity(primary.get('name', ''), primary.get('profile', {}))
-            if established and established != profile_identity(profile['name'], profile['profile']):
+            incoming = profile_identity(profile['name'], profile['profile'])
+            if established and (not incoming or established[:2] != incoming[:2] or not registered_parent_pair_matches(primary.get('profile', {}), profile['parents'], corpus.get('netkeiba_entrants', {}))):
                 raise ValueError('Entrant birthday or parent pair conflicts with the JRA profile')
             corpus.setdefault('netkeiba_entrants', {})[registered] = profile
             failures.pop(item['url'], None); saved += 1

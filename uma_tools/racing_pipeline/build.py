@@ -15,6 +15,7 @@ from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
+from racing_pipeline.netkeiba import registered_parent_pair_matches
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from racing_pipeline.race_terms import ordinary_race_title
 from racing_pipeline.jra import race_title as jra_race_title
@@ -925,8 +926,7 @@ def build():
         if raw.get('en') and not item.get('en'): item['en'] = raw['en']
         item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url'], *([raw['identity_source']] if raw.get('identity_source') else [])]))
         primary = corpus.get('jra_entrants', {}).get(registered, {}).get('profile', {})
-        if any(primary.get(parent['role']) and pedigree_name(primary[parent['role']]) != pedigree_name(parent['name'])
-               for parent in raw.get('parents', [])): continue
+        if not registered_parent_pair_matches(primary, raw.get('parents', []), corpus.get('netkeiba_entrants', {})): continue
         parents = list(edges.get(hid, ['', '']))
         while len(parents) < 2: parents.append('')
         for parent in raw.get('parents', []):

@@ -1,13 +1,44 @@
 """Exercise membership previews, source identities and incremental missing-work selection."""
 import unittest
 
-from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference, jra_local_reference
+from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference, jra_local_reference, registered_parent_pair_matches
 from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan, collect_entrant_profiles
 
 
 class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
+
+    def test_bilingual_parent_names_require_the_linked_parent_registration(self):
+        primary = {'父': 'Cozzene', '母': 'Jacky Max'}
+        parents = [{'role': '父', 'id': '000a001bda', 'name': 'Cozzene'},
+                   {'role': '母', 'id': '000a0001a5', 'name': 'ジャッキーマックス'}]
+        own = {'id': '000a0001a5', 'name': 'ジャッキーマックス', 'en': 'Jacky Max',
+               'source_url': 'https://db.sp.netkeiba.com/horse/000a0001a5/'}
+        self.assertFalse(registered_parent_pair_matches(primary, parents))
+        self.assertTrue(registered_parent_pair_matches(primary, parents, {'000a0001a5': own}))
+        for changed in [{'id': 'different'}, {'en': 'Another Mare'}, {'source_url': 'https://db.sp.netkeiba.com/horse/different/'}]:
+            self.assertFalse(registered_parent_pair_matches(primary, parents, {'000a0001a5': {**own, **changed}}))
+        self.assertFalse(registered_parent_pair_matches(primary, []))
+
+    def test_parent_dependency_collection_keeps_child_birthday_check(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        registered = '1993190011'; parent = '000a0001a5'
+        url = 'https://db.sp.netkeiba.com/horse/'+registered+'/'
+        parent_url = 'https://db.sp.netkeiba.com/horse/'+parent+'/'
+        header = '<section class="ProfileHeader"><h1>マックスジーン</h1></section>'
+        child = header+'<table><tr><th>生年月日</th><td>1993年2月21日</td></tr><tr><th>父</th><td><a href="/horse/000a001bda/">Cozzene</a></td></tr><tr><th>母</th><td><a href="/horse/000a0001a5/">ジャッキーマックス</a></td></tr></table>'
+        mother = '<section class="ProfileHeader"><h1>ジャッキーマックス</h1><a href="https://en.netkeiba.com/db/horse/000a0001a5/">Jacky Max</a></section><table><tr><th>生年月日</th><td>1982年</td></tr><tr><th>父</th><td><a href="/horse/sire/">Sexton Blake</a></td></tr><tr><th>母</th><td><a href="/horse/dam/">Silver Spring</a></td></tr></table>'
+        for html, valid in [(child, True), (child.replace('2月21日', '2月22日'), False)]:
+            corpus = {'jra_entrants': {registered: {'name': 'マックスジーン', 'profile': {'生年月日': '1993年2月21日', '父': 'Cozzene', '母': 'Jacky Max'}}},
+                      'netkeiba_races': {'race': {'entrants': [{'horse': {'name': 'マックスジーン', 'url': url}}]}},
+                      'netkeiba_failures': {url: 'Entrant birthday or parent pair conflicts with the JRA profile'}}
+            pages = {url: html, parent_url: mother}
+            with patch('sync_racing_netkeiba.cached', side_effect=lambda source, **kwargs: pages.get(source, '')), patch('sync_racing_netkeiba.read_json', return_value={}):
+                self.assertEqual(parent in entrant_profile_plan(corpus), valid)
+                collect_entrant_profiles(corpus, SimpleNamespace(horse=None, refresh=False, cache_only=True, limit=10))
+            self.assertEqual(registered in corpus.get('netkeiba_entrants', {}), valid)
 
     def test_jra_overseas_date_matching_reuses_the_local_start_in_generation_and_planning(self):
         row = {'date':'1986-10-06','track':'仏','name':'凱旋門賞(G','grade':'GⅠ','distance':2400,'place':'14',
