@@ -141,7 +141,7 @@ def read_terms(payload, source):
     if isinstance(payload, str):
         soup = BeautifulSoup(payload, 'lxml')
         if (urlsplit(source).hostname not in ['www.jra.go.jp', 'jra.jp'] or not soup.title
-                or '特別競走名解説' not in soup.title.get_text()):
+                or not any(title in soup.title.get_text() for title in ['特別競走名解説', '特別レース名解説'])):
             raise ValueError('Official historical race-name page is missing')
         sections = []
         for heading in soup.select('td.gray12 > b'):

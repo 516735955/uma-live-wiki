@@ -367,6 +367,10 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(entries[0]['description'], '水路橋の名前。')
         self.assertEqual(entries[1]['grade'], 'GIII')
         self.assertTrue(all(row['year'] == 2009 for row in entries))
+        renamed_page = html.replace('JRAホームページ | 特別競走名解説', '特別レース名解説')
+        renamed_entries = read_terms(renamed_page, 'https://jra.jp/datafile/tokubetsu/201054.html')
+        self.assertEqual([row['name'] for row in renamed_entries], ['水路閣特別', '京都牝馬ステークス'])
+        self.assertTrue(all(row['year'] == 2010 for row in renamed_entries))
         with self.assertRaises(ValueError): read_terms(html, 'https://example.com/200982.html')
         with self.assertRaises(ValueError): read_terms('<title>特別競走名解説</title>', 'https://jra.jp/datafile/tokubetsu/200982.html')
 
