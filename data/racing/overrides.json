@@ -1,5 +1,11 @@
 {
   "names": {
+    "ナッシングライクアダム": "纳辛莱克亚当",
+    "Crown Treasure": "王冠珍宝",
+    "Slip Screen": "滑动银幕",
+    "Madelon": "玛德隆",
+    "アンドロメダ": "仙女座",
+    "Sefka": "塞夫卡",
     "ハマナスII": "滨茄子II",
     "ニッポーテイオー": "日本帝王",
     "チヨダフジ": "千代田富士",
@@ -40865,6 +40871,73 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-ケンタッキーダービー": {
+      "en": "Kentucky Derby",
+      "facts": [["创设", "1875-05-17"], ["赛距调整", "1896年改为1¼英里"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "肯塔基德比于1875年5月17日在路易维尔首办，其构想来自英国叶森德比及欧洲经典赛。比赛在丘吉尔园举行，后来成为美国三冠的第一关。"},
+        {"title": "赛距变更", "text": "赛事创办时采用1½英里，与叶森德比相同；1896年缩短至1¼英里，即十个弗隆。它面向三岁马，是美国春季泥地经典路线的代表赛事。"}
+      ],
+      "sources": [{"label": "维基百科 · 肯塔基德比沿革", "url": "https://en.wikipedia.org/wiki/Kentucky_Derby", "race_name": "Kentucky Derby"}]
+    },
+    "event-ドバイワールドカップ": {
+      "en": "Dubai World Cup",
+      "facts": [["创设", "1996年"], ["转至迈丹", "2010年"], ["恢复泥地", "2015年"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "迪拜世界杯于1996年创设，早期在纳德谢巴赛马场举行，首届冠军为美国名马雪茄。赛事是迪拜世界杯赛马夜的主赛，采用2000米赛距。"},
+        {"title": "场地与跑道变更", "text": "2010年，赛事移至新建的迈丹赛马场，并采用Tapeta人工赛道；2015年恢复为泥地。2020年赛事因疫情取消，二十五周年纪念延至2021年举行。"}
+      ],
+      "sources": [{"label": "维基百科 · 迪拜世界杯沿革", "url": "https://en.wikipedia.org/wiki/Dubai_World_Cup", "race_name": "Dubai World Cup"}]
+    },
+    "event-インターナショナルステークス": {
+      "en": "International Stakes",
+      "facts": [["创设", "1972年"], ["朱德望冠名", "1989年起"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "国际锦标于1972年在约克创设，最初称本森与赫奇金杯。首届由当年的德比冠军罗伯托获胜，也成为准将杰拉德十八场生涯中唯一一次失利。"},
+        {"title": "冠名与赛季位置", "text": "本森与赫奇的赞助持续至1985年，随后两年改由一家血统公司赞助。朱德望牧场自1989年开始赞助，因此赛事也常称朱德望国际锦标，并安排在约克伊博赛马节首日。"}
+      ],
+      "sources": [{"label": "维基百科 · 国际锦标沿革", "url": "https://en.wikipedia.org/wiki/International_Stakes", "race_name": "International Stakes"}]
+    },
+    "event-アーリントンミリオン": {
+      "en": "Arlington Million",
+      "facts": [["创设", "1981年"], ["升为GI", "1983年"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "雅灵顿百万金大赛于1981年创设，首届赏金为一百万美元，由约翰亨利以鼻差获胜。赛事于1983年列为GI，早期曾采用百威百万金大赛等冠名。"},
+        {"title": "举办场地变更", "text": "1988年，赛事因雅灵顿赛场修复工程移至加拿大活拜赛马场举行。雅灵顿赛场结束赛马运营后，2022年赛事在丘吉尔园举行，2023年转往弗吉尼亚州的殖民地园。"}
+      ],
+      "sources": [{"label": "维基百科 · 雅灵顿百万金大赛沿革", "url": "https://en.wikipedia.org/wiki/Arlington_Million", "race_name": "Arlington Million"}]
+    },
+    "event-フラワーボウル招待ステークス": {
+      "en": "Flower Bowl Stakes",
+      "facts": [["创设", "1978年"], ["级别调整", "2022年降为GII"]],
+      "paragraphs": [
+        {"title": "名称由来", "text": "花碗锦标纪念曾赢得贝蒙园女士让磅赛、后来成为出色繁殖牝马的花碗。赛事于1978年创设，早期长期在贝蒙园举行。"},
+        {"title": "历史条件变更", "text": "1987年，赛事因大雨由草地改在泥地举行。2022年，美国分级赛委员会将其由GI调整为GII。"}
+      ],
+      "sources": [{"label": "维基百科 · 花碗锦标沿革", "url": "https://en.wikipedia.org/wiki/Flower_Bowl_Stakes", "race_name": "Flower Bowl Stakes"}]
+    },
+    "event-マンノウォーステークス": {
+      "en": "Man o' War Stakes",
+      "facts": [["创设", "1959-10-24"], ["级别调整", "2024年降为GII"]],
+      "paragraphs": [
+        {"title": "名称与创设", "text": "斗士锦标以美国名马斗士命名，首届于1959年10月24日在重新开放的雅佳特赛马场举行。首届因报名马匹较多，分为两个组进行。"},
+        {"title": "场地与级别变更", "text": "赛事早期曾在雅佳特与贝蒙园之间迁移，1962年在贝蒙园以马龄负重赛举行。2024年赛事由GI降为GII，并因贝蒙园改建移至雅佳特赛马场。"}
+      ],
+      "sources": [{"label": "维基百科 · 斗士锦标沿革", "url": "https://en.wikipedia.org/wiki/Man_o%27_War_Stakes", "race_name": "Man o' War Stakes"}]
+    },
+    "event-サウジカップ": {
+      "en": "Saudi Cup",
+      "facts": [["创设", "2020-02-29"], ["升为国际GI", "2022年"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "沙特杯于2020年2月29日首办，在利雅得的阿卜杜勒阿齐兹国王赛马场举行，采用1800米泥地赛距。赛事是沙特杯赛马周末的主赛。"},
+        {"title": "国际分级", "text": "赛事于2022年起列为国际GI。沙特杯赛马周末同时安排草地和泥地赛事，主赛沙特杯在周六举行。"}
+      ],
+      "sources": [
+        {"label": "沙特赛马会 · 沙特杯沿革", "url": "https://www.jcsa.sa/en/saudi-cup/saudi-cup-story-so-far/"},
+        {"label": "维基百科 · 沙特杯", "url": "https://en.wikipedia.org/wiki/Saudi_Cup", "race_name": "Saudi Cup"},
+        {"label": "IFHA · 2022年3月会讯", "url": "https://www.ifhaonline.org/resources/IFHA_Newsletter_March_2022_Final.pdf"}
+      ]
+    },
     "event-英チャンピオンステークス": {
       "en": "Champion Stakes",
       "facts": [["创设", "1877年"], ["升为GI", "1971年"], ["转至雅士谷", "2011年"]],

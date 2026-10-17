@@ -89,6 +89,19 @@ def wikipedia_race_history(page, expected):
     """Read a matching race infobox and history, keeping current conditions separate."""
     from horses_pipeline.text import extract_template, split_top_level, strip_markup
     from urllib.parse import quote
+    def clean(raw):
+        while (media := re.search(r'\[\[(?:File|Image):', raw, re.I)):
+            depth = 0; end = None
+            for link in re.finditer(r'\[\[|\]\]', raw[media.start():]):
+                depth += 1 if link[0] == '[[' else -1
+                if depth == 0:
+                    end = media.start()+link.end(); break
+            if end is None: break
+            raw = raw[:media.start()]+raw[end:]
+        raw = re.sub(r'\{\{\s*(?:citation needed|cn|fact|main|see also|further)\b[^{}]*\}\}', '', raw, flags=re.I)
+        raw = re.sub(r'\{\{\s*(?:frac|sfrac)\s*\|\s*(\d+)\s*\|\s*(\d+)(?:\s*\|\s*(\d+))?\s*\}\}',
+                     lambda m: m[1]+' '+m[2]+'/'+m[3] if m[3] else m[1]+'/'+m[2], raw, flags=re.I)
+        return strip_markup(re.sub(r'<br\s*/?>', ' ', raw, flags=re.I))
     key = lambda value: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKC', value).casefold())
     title = page.get('title', '')
     if not expected or key(title) != key(expected):
@@ -101,16 +114,15 @@ def wikipedia_race_history(page, expected):
     for part in split_top_level(template[2:-2])[1:]:
         field, separator, value = part.partition('=')
         if separator: fields[field.strip()] = value.strip()
-    name = strip_markup(re.split(r'<br\s*/?>', fields.get('horse race', ''), flags=re.I)[0])
+    name = clean(re.split(r'<br\s*/?>', fields.get('horse race', ''), flags=re.I)[0])
     if key(name) != key(expected) or not re.search(r'Flat|Thoroughbred|Hurdle|Steeplechase', fields.get('race type', ''), re.I):
         raise ValueError('Race infobox does not identify the expected horse race')
     history = re.search(r'^==\s*History\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S)
     if not history: raise ValueError('Race history section is missing')
     raw = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>', '', history[1], flags=re.I | re.S)
-    raw = re.sub(r'\{\{\s*(?:citation needed|cn|fact)\b[^{}]*\}\}', '', raw, flags=re.I)
-    description = strip_markup(raw)
+    description = clean(raw)
     if len(description) < 100: raise ValueError('Race history text is missing')
-    current = {field: strip_markup(re.sub(r'<br\s*/?>', ' ', fields[field], flags=re.I)) for field in
+    current = {field: clean(fields[field]) for field in
                ['class', 'location', 'race type', 'distance', 'surface', 'qualification'] if fields.get(field)}
     year = re.search(r'\b(\d{4})\b', fields.get('inaugurated', ''))
     return {'name': name, 'title': title, 'first_year': int(year[1]) if year else None,

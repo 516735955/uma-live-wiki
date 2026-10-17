@@ -41,6 +41,9 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(result['first_year'], 1877)
         self.assertEqual(result['description'], history)
         self.assertEqual(result['current_conditions']['distance'], '2004 metres')
+        annotated = content.replace(history, '{{main|Another article}}[[File:Race.jpg|thumb|A [[horse]] caption]]'+history+' The old distance was {{frac|1|1|2}} miles.')
+        result = wikipedia_race_history(page(annotated), 'Champion Stakes')
+        self.assertEqual(result['description'], history+' The old distance was 1 1/2 miles.')
         for changed in [content.replace('horse race=Champion Stakes','horse race=Champion Hurdle'),
                         content.replace('Infobox horseraces','Infobox racehorse'), content.replace('== History ==','== Preview ==')]:
             with self.assertRaises(ValueError): wikipedia_race_history(page(changed), 'Champion Stakes')
