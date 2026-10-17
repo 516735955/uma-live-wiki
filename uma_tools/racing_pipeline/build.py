@@ -1724,7 +1724,7 @@ def build():
         target = race_aliases.get(original_id, original_id)
         for entry in page.get('people', []):
             if entry.get('horse_id') and entry.get('number') is not None:
-                dated_person_names[(target, entry['role'], entry['horse_id'], entry['number'], norm(entry['en']))] = (zh(entry['ja']), page['source'])
+                dated_person_names[(target, entry['role'], entry['horse_id'], entry['number'], norm(entry['en']))] = (zh(entry['ja']), page['source'], entry['ja'])
     for race in catalog['races'].values():
         for row in race['entrants']:
             card_name = catalog['cards'].get(row['horse_id'], {}).get('zh', '')
@@ -1738,6 +1738,15 @@ def build():
                 if pid in catalog['people'] and role in catalog['people'][pid]['roles']:
                     row[field+'_id']=pid;row[field+'_name']=catalog['people'][pid]['zh']
                 matched = dated_person_names.get((race['id'], role, horse_identity(row['horse'].get('url', '')), row['number'], norm(name)))
+                if matched and pid not in catalog['people']:
+                    verified_id = 'person-'+norm(canonical_person(matched[2], role))
+                    verified = catalog['people'].get(verified_id, {})
+                    if role in verified.get('roles', []):
+                        pid = verified_id
+                        row[field+'_id'] = verified_id
+                        row[field+'_name'] = verified['zh']
+                        if not any(entry['url'] == matched[1] for entry in race['sources']):
+                            race['sources'].append({'label': 'JBIS · 人物日英姓名', 'url': matched[1]})
                 if matched and pid not in catalog['people'] and not names.get(norm(name)):
                     row[field+'_name'] = matched[0]
                     if not any(entry['url'] == matched[1] for entry in race['sources']):
