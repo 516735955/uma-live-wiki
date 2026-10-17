@@ -1,5 +1,11 @@
 {
   "names": {
+    "Banja Luka": "巴尼亚卢卡",
+    "Gauri": "高丽",
+    "Powder Break": "粉末突破",
+    "Kaloudiya": "卡卢迪娅",
+    "My Inheritance": "我的传承",
+    "Mauna Loa": "冒纳罗亚",
     "ミシェルキー": "米歇尔基",
     "T. V. Genie": "T.V.精灵",
     "タケノハツ": "竹野初",
@@ -33215,6 +33221,8 @@
     "レデイアンドレ": "淑女安德烈"
   },
   "owner_names": {
+    "DMM Dream Club": "DMM梦幻俱乐部",
+    "DMMドリームクラブ": "DMM梦幻俱乐部",
     "Glen Oak Farm & Gainesway Farm": "格伦奥克牧场与盖恩斯韦牧场",
     "Masaichiro Abe": "阿部雅一郎",
     "Robert Steven Stables": "罗伯特·史蒂文马房",
@@ -49708,6 +49716,12 @@
     }
   },
   "name_sources": {
+    "Banja Luka": "https://db.netkeiba.com/horse/000a0081ae/",
+    "Gauri": "https://db.netkeiba.com/horse/000a009f38/",
+    "Powder Break": "https://db.netkeiba.com/horse/000a00a4d6/",
+    "Kaloudiya": "https://db.netkeiba.com/horse/000a0097d5/",
+    "My Inheritance": "https://db.netkeiba.com/horse/000a00aaa3/",
+    "Mauna Loa": "https://db.netkeiba.com/horse/000a00aaa4/",
     "Gun Runner": "https://www.wpstud.com/Translation/Horse/HorseList.html",
     "Linamix": "https://www.wpstud.com/Translation/Horse/HorseList.html",
     "Observatory": "https://www.wpstud.com/Translation/Horse/HorseList.html",

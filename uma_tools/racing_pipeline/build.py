@@ -301,7 +301,9 @@ def build():
     for key, value in {**overrides.get('names', {}),**overrides.get('person_names',{})}.items():
         names[norm(key)] = value
     for raw in [*corpus.get('jra_entrants',{}).values(), *corpus.get('netkeiba_entrants',{}).values()]:
-        accepted=names.get(norm(raw.get('name','')))
+        accepted=names.get(norm(raw.get('name',''))) or names.get(norm(raw.get('en','')))
+        if accepted and not re.search(r'[\u3040-\u30ff]',accepted):
+            names.setdefault(norm(raw.get('name','')),accepted)
         if raw.get('en') and accepted and not re.search(r'[\u3040-\u30ff]',accepted):
             names.setdefault(norm(raw['en']),accepted)
     inherited_name_sources = {}
@@ -355,6 +357,11 @@ def build():
         for original,chinese in sorted(overrides.get('owner_names',{}).items(),key=lambda pair:-len(pair[0])):
             value=value.replace(unicodedata.normalize('NFKC',original),chinese)
         value=zh(value)
+        corporate = re.search(r'\(\s*(株|有)\s*\)|株式会社|有限会社', value)
+        if corporate:
+            suffix = '股份公司' if corporate[0] == '株式会社' or corporate[1] == '株' else '有限公司'
+            value = re.sub(r'\(\s*(?:株|有)\s*\)|株式会社|有限会社', '', value).strip()
+            value = re.sub(r'公司$', '', value).strip()+suffix
         if re.fullmatch(r'[\u3400-\u9fff\s]{2,12}',value):value=re.sub(r'\s+','',value)
         return value
 
