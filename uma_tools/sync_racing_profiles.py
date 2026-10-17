@@ -56,18 +56,38 @@ def collect_nar_terms(data):
 def collect_french_terms(data):
     from urllib.parse import urlsplit
     from racing_pipeline.race_terms import france_galop_history
+    from sync_racing_public_archive import public_pages
     curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
     urls = {source['url'] for event in curated.values() for source in event.get('sources', [])
             if urlsplit(source.get('url', '')).hostname == 'www.france-galop.com'
             and re.match(r'/(?:fr|en)/content/', urlsplit(source['url']).path)}
     accepted = data.setdefault('france_galop_race_terms', {})
     failures = data.setdefault('france_galop_race_term_failures', {})
+    pages = public_pages(sorted(urls))
     for source in sorted(urls):
         try:
-            accepted[source] = france_galop_history(fetch(source), source)
+            if source not in pages: raise ValueError('France Galop race history article could not be read')
+            accepted[source] = france_galop_history(pages[source], source)
             failures.pop(source, None)
         except (OSError, ValueError) as error: failures[source] = str(error)[:150]
     print('France Galop official race histories', len(accepted), 'unresolved', len(failures), flush=True)
+
+
+def collect_british_terms(data):
+    from urllib.parse import urlsplit
+    from racing_pipeline.race_terms import jockey_club_history
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    requests = {source['url']: source for event in curated.values() for source in event.get('sources', [])
+                if urlsplit(source.get('url', '')).hostname == 'www.thejockeyclub.co.uk'
+                and source.get('race_name') and source.get('history_heading')}
+    accepted = data.setdefault('british_race_terms', {})
+    failures = data.setdefault('british_race_term_failures', {})
+    for url, source in sorted(requests.items()):
+        try:
+            accepted[url] = jockey_club_history(fetch(url), url, source['race_name'], source['history_heading'])
+            failures.pop(url, None)
+        except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('British official race histories', len(accepted), 'unresolved', len(failures), flush=True)
 
 
 def collect_australian_terms(data):
@@ -981,6 +1001,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         print('race name booklets',len(data['race_terms']),flush=True)
         collect_nar_terms(data)
         collect_french_terms(data)
+        collect_british_terms(data)
         collect_australian_terms(data)
         collect_hkjc_terms(data)
     if terms_only:

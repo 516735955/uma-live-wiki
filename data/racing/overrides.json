@@ -1,5 +1,11 @@
 {
   "names": {
+    "ハマナスII": "滨茄子II",
+    "ニッポーテイオー": "日本帝王",
+    "チヨダフジ": "千代田富士",
+    "エカテリーナII": "叶卡捷琳娜II",
+    "スイートヒコ": "甜蜜希科",
+    "スチユワーデスII": "空乘II",
     "Dream Supreme": "至高之梦",
     "Meadow Flyer": "草原飞翼",
     "Northern Pageant": "北方盛典",
@@ -33205,6 +33211,7 @@
     "東京ホースレーシング": "东京赛马"
   },
   "terms": {
+    "千両賞": "千两赏",
     "名古屋ChCシナモン賞(中央交流) (３": "名古屋ChC肉桂赏（中央交流）",
     "名古屋ChCミント賞(中央交流) (３)": "名古屋ChC薄荷赏（中央交流）",
     "名古屋ChCマスカット賞(中央交流) (": "名古屋ChC麝香葡萄赏（中央交流）",
@@ -40858,6 +40865,90 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-江坂特別": {
+      "paragraphs": [{"title": "名称由来", "text": "江坂位于大阪府吹田市西南部，旧写作“榎坂”。这一带后来发展为工商城区，北面有千里新城与万博纪念公园。"}],
+      "sources": [{"label": "JRA 2018年赛事名解说", "url": "https://jra.jp/datafile/tokubetsu/2018/0509.pdf"}]
+    },
+    "event-千両賞": {
+      "paragraphs": [{"title": "名称由来", "text": "“千两”是暖地山林中生长的一种常绿小灌木，冬季会在枝顶结出成簇的红色小果。它常用于盆栽和新年插花，花语包括“富裕”与“天赋”。"}],
+      "sources": [{"label": "JRA 2018年赛事名解说", "url": "https://jra.jp/datafile/tokubetsu/2018/0509.pdf"}]
+    },
+    "event-いちょう特別": {
+      "paragraphs": [{"title": "名称由来", "text": "“いちょう”意为银杏，是原产中国的落叶高大乔木。其扇形叶片入秋转黄，雌株结出的种子即白果；花语为“长寿”。"}],
+      "sources": [{"label": "JRA 赛事名称解说 · 银杏", "url": "https://jra.jp/datafile/tokubetsu/201054.html"}]
+    },
+    "event-ドンカスターステークス": {
+      "paragraphs": [{"title": "名称由来", "text": "唐卡斯特位于英国英格兰南约克郡，地处唐河下游，历史上曾以纺织和煤矿业繁荣。当地赛马场举办英国最古老的经典赛圣烈治锦标。"}],
+      "sources": [{"label": "JRA 赛事名称解说 · 唐卡斯特", "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0408.pdf"}]
+    },
+    "event-ニエル賞": {
+      "facts": [["更名", "1972年"], ["升为GII", "1988年"], ["赛距调整", "1979年起为2400米"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "尼尔锦标的前身为尚蒂伊赏，1972年改用现名，纪念法国赛马促进协会第十一任主席加斯东·尼尔。1955年起赛事限定三岁马参赛，作为凯旋门赏的前哨战；1988年升为GII。"},
+        {"title": "赛距与场地变更", "text": "赛事曾采用多种赛距，1979年起改为2400米。隆尚改建期间，1964、1965、2016和2017年曾移至尚蒂伊举行；2020年因赛程调整停办。"}
+      ],
+      "sources": [{"label": "France Galop 官方赛事沿革", "url": "https://www.france-galop.com/en/content/niel-history-late-derby-arc"}]
+    },
+    "event-アルクール賞": {
+      "facts": [["创设", "1929年"], ["赛距调整", "1971年起为2000米"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "阿库尔赏于1929年创设，纪念曾任法国赛马促进协会委员会主席的埃马纽埃尔·达尔库尔。赛事通常在隆尚举行，1970年调整至加奈赏之前，成为春季古马中距离赛程的一环。"},
+        {"title": "赛距与场地变更", "text": "赛距曾在2000至2400米间调整，1971年起采用2000米。1940年、1943至1944年以及2016至2017年曾因战争或隆尚改建移至其他场地；2020年安排在法国赛马恢复举行的5月11日。"}
+      ],
+      "sources": [{"label": "France Galop 官方赛事沿革", "url": "https://www.france-galop.com/en/content/harcourt-history-parislongchamps-opener"}]
+    },
+    "event-エドモンブラン賞": {
+      "facts": [["创设", "1921年"], ["赛距调整", "1954年起为一英里"], ["参赛条件调整", "1962年起为四岁及以上"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "埃德蒙布朗赏于1921年首办，纪念圣克卢赛马场创办人埃德蒙·布朗。首届冠军来自他繁育的马匹，并由其遗孀沿用原胜负服出赛。"},
+        {"title": "参赛条件变更", "text": "赛事最初供三岁及以上马匹参赛，1962年起限定四岁及以上。原赛距为七个半弗隆，1954年延长至一英里。二战期间及部分天气恶劣的年份曾停办，2020年也因疫情取消。"}
+      ],
+      "sources": [{"label": "France Galop 官方赛事沿革", "url": "https://www.france-galop.com/en/content/history-edmond-blanc-tribute-founder-saint-cloud"}]
+    },
+    "event-ゴントービロン賞": {
+      "facts": [["创设", "1919年"], ["赛距调整", "1964年起为2000米"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "贡托比隆赏于1919年首办，纪念法国赛马促进协会委员安托万·德·贡托比隆。赛事在多维尔举行，2009年起与香港赛马会合作。"},
+        {"title": "参赛条件与赛距", "text": "创办时三岁及以上马匹均可参加，1958年起限定四岁及以上。赛距曾多次调整，1964年起采用2000米；二战期间部分届次曾移至迈松拉菲特或欧特伊。"}
+      ],
+      "sources": [{"label": "France Galop 官方赛事沿革", "url": "https://www.france-galop.com/en/content/gontaut-biron-history-summer-encore"}]
+    },
+    "event-グレフュール賞": {
+      "facts": [["创设", "1882年"], ["转至圣克卢", "2005年"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "格雷菲耶赏于1882年创设，纪念曾参与隆尚赛马场建设的法国赛马管理者亨利·格雷菲耶。赛事早期属于五项按出生地及父马来源划分参赛资格的育马赛事之一。"},
+        {"title": "举办场地变更", "text": "赛事早期在隆尚举行，1915至1919年因战争停办，1943至1945年移往特朗布莱。2005年法国三岁经典赛程调整后转至圣克卢；2020年因疫情改在里昂帕里伊举行，赛距为2200米。"}
+      ],
+      "sources": [{"label": "France Galop 官方赛事沿革", "url": "https://www.france-galop.com/en/content/greffulhe-history-between-chantilly-and-epsom"}]
+    },
+    "event-コリーダ賞": {
+      "facts": [["重新创设", "1979年"], ["升为GII", "2004年"]],
+      "paragraphs": [
+        {"title": "名称由来", "text": "科丽达锦标纪念曾两度赢得凯旋门赏的法国牝马科丽达。1950年特朗布莱曾设同名赛事，其后经历迁场和停办；1979年在圣克卢重新创设的科丽达锦标获列GIII。"},
+        {"title": "赛事沿革", "text": "赛事于1994至1995年在埃夫里举行，1996至1999年移至里昂，2000年返回圣克卢。2004年纳入四岁及以上牝马的赛事计划并升为GII；2020年因疫情调整至里昂帕里伊举行。"}
+      ],
+      "sources": [{"label": "France Galop 官方赛事沿革", "url": "https://www.france-galop.com/en/content/corrida-history-tribute-great-traveller"}]
+    },
+    "event-英2000ギニー": {
+      "facts": [["创设", "1809年"], ["赛事类别", "英国经典赛"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "英国二千坚尼于1809年首办，由英国马会在查尔斯·班伯里爵士主持下创设。一千坚尼随后于1814年设立。两项坚尼赛与德比、橡树大赛、圣烈治锦标共同构成英国五项经典赛。"},
+        {"title": "名称由来", "text": "赛事名称来自创办时的赏金数额。坚尼是英国旧时的货币单位，赛名保留了创办时二千坚尼的金额称呼。"}
+      ],
+      "sources": [
+        {"label": "英国马会 · 坚尼赛历史", "url": "https://www.thejockeyclub.co.uk/newmarket/events-tickets/guineas-festival/about-the-event/history-facts/", "race_name": "2000 Guineas", "history_heading": "The Beginnings of the Guineas"}
+      ]
+    },
+    "event-コロネーションカップ": {
+      "facts": [["创设", "1902年"], ["名称由来", "纪念爱德华七世即位"]],
+      "paragraphs": [
+        {"title": "赛事沿革", "text": "加冕杯于1902年创设，以纪念爱德华七世即位。赛事在叶森举行，采用与德比和橡树大赛相同的赛距，供四岁及以上马匹参赛。"},
+        {"title": "举办场地变更", "text": "两次世界大战期间，部分届次曾转至纽马克特和纽百利举行。2020年受疫情赛程调整影响，加冕杯移至纽马克特，编入当年六月的坚尼赛马节。"}
+      ],
+      "sources": [
+        {"label": "英国马会 · 加冕杯沿革", "url": "https://www.thejockeyclub.co.uk/epsom/media/news/2024/05/betfred-derby-festival-news-holland-cooper-to-sponsor-group-one-coronation-cup-in-2024/", "race_name": "Coronation Cup", "history_heading": "BACKGROUND"}
+      ]
+    },
     "event-仏ダービー": {"paragraphs":[{"title":"赛事沿革","text":"法国德比于1836年在尚蒂伊首次举行，是法国最早设立的经典赛事之一。赛事原名为“马会赏”，名称致意英国马会，并以叶森德比为参照。"},{"title":"赛程与条件变更","text":"赛距经历过多次变化，长期采用2400米，2005年缩短至2100米。战争期间部分届次曾移往凡尔赛、隆尚或特朗布莱举行。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/jockey-club-history-other-derby"}]},
     "event-ジャックルマロワ賞": {"paragraphs":[{"title":"赛事沿革","text":"杰克莫华大赛于1921年创设，以纪念前多维尔赛马协会主席雅克·勒马鲁瓦。赛事最初只供三岁马参加，1953年起向年长马开放。"},{"title":"赛程与条件变更","text":"比赛通常使用多维尔的直线赛道。二战期间曾移至迈松拉菲特，1944年则在隆尚举行；该届也是赛事历史上一次未使用直线赛道的例外。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/jacques-le-marois-history-milers-arc"}]},
     "event-ムーランドロンシャン賞": {"paragraphs":[{"title":"赛事沿革","text":"隆尚磨坊大赛于1957年创设，与隆尚修道院赏共同纪念隆尚赛马场开场一百周年。比赛最初安排在凯旋门赏当天。"},{"title":"赛程与条件变更","text":"为协调欧洲一哩赛历，赛事在1974年提前至九月最后一个周日，1980年再提前至九月第一个周日。1987年起采用隆尚主赛道举行。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/moulin-de-longchamp-history-french-milers-finale"}]},

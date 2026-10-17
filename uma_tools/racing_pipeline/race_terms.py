@@ -85,6 +85,29 @@ def pdf_text(payload, page=None):
     return pages
 
 
+def jockey_club_history(html, source, expected, heading):
+    """Read a named history section without importing ticketing or sponsor copy."""
+    soup = BeautifulSoup(html, 'lxml')
+    if urlsplit(source).hostname != 'www.thejockeyclub.co.uk' or not expected or not heading:
+        raise ValueError('Jockey Club race history identity is missing')
+    body = soup.select_one('article .body') or soup.select_one('main')
+    if not body: raise ValueError('Jockey Club history body is missing')
+    headings = [node for node in body.find_all(['h2', 'h3', 'p'])
+                if node.get_text(' ', strip=True) == heading]
+    if len(headings) != 1: raise ValueError('Jockey Club history heading is missing or ambiguous')
+    start = headings[0]
+    paragraphs = []
+    for node in start.find_next_siblings():
+        text = node.get_text(' ', strip=True)
+        if node.name in ['h2', 'h3'] or node.name == 'p' and len(text) > 3 and text.isupper(): break
+        if node.name == 'p' and text: paragraphs.append(text)
+    description = '\n'.join(paragraphs)
+    if len(description) < 100 or expected.casefold() not in description.casefold():
+        raise ValueError('Jockey Club history does not identify the expected race')
+    return {'name': expected, 'title': soup.title.get_text(' ', strip=True) if soup.title else heading,
+            'description': description, 'source': source}
+
+
 def australian_history(payload, source, expected):
     parsed = urlsplit(source)
     normalized = lambda value: re.sub(r'\s+', '', unicodedata.normalize('NFKC', value)).casefold()

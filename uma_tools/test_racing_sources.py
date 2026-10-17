@@ -13,6 +13,7 @@ from racing_pipeline.courses import jra_course_photos, nar_course_photos, operat
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles, ranked_post_order
 from racing_pipeline.public_archive import archive_entrant_profile
+from racing_pipeline.race_terms import jockey_club_history
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people,collect_station_visits
@@ -32,6 +33,18 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_british_history_excludes_sponsor_copy_and_next_section(self):
+        source = 'https://www.thejockeyclub.co.uk/epsom/media/news/2024/05/coronation-cup/'
+        background = 'The Coronation Cup was first run in 1902. It celebrates the accession of Edward VII. The race has also taken place at Newmarket and Newbury.'
+        html = '<title>Coronation Cup</title><article><div class="body"><p>Sponsor advert</p><p><strong>BACKGROUND</strong></p><p>'+background+'</p><p>MULTIPLE WINNERS</p><p>Other records</p></div></article>'
+        self.assertEqual(jockey_club_history(html, source, 'Coronation Cup', 'BACKGROUND')['description'], background)
+        guineas = '<main><div class="content"><h2>The Beginnings of the Guineas</h2><p>'+background.replace('Coronation Cup','2000 Guineas')+'</p></div><p>Tickets</p></main>'
+        self.assertNotIn('Tickets', jockey_club_history(guineas, source, '2000 Guineas', 'The Beginnings of the Guineas')['description'])
+        for page, url, name, heading in [(html, source.replace('www.thejockeyclub.co.uk','example.com'), 'Coronation Cup', 'BACKGROUND'),
+                (html, source, 'Another Race', 'BACKGROUND'), (html.replace('BACKGROUND','INTRO'), source, 'Coronation Cup', 'BACKGROUND'),
+                (html.replace('<p>MULTIPLE WINNERS</p>', '<p>BACKGROUND</p>'), source, 'Coronation Cup', 'BACKGROUND')]:
+            with self.assertRaises(ValueError): jockey_club_history(page, url, name, heading)
+
     def test_archive_entrant_requires_full_identity_and_matching_participation(self):
         raw = {'name': 'Dakota Phone ダコタフォン', 'birthday': '2005-04-02',
                'parents': [{'name': 'Zavata'}, {'name': 'World of Gold'}],

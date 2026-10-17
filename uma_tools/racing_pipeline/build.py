@@ -845,10 +845,10 @@ def build():
                     if not trainer['sources']:trainer['sources'].append({'label':'管理马匹赛果资料','url':raw['source_url']})
                     attach(trainer,proto,'管理调教师',{**participation,'role':'trainer'});row['trainer_id']=trainer_id
             pi['records'].append({'race_id':race_id,'row_id':row['row_id'],'date':race['date'],'race':race['zh'],'horse_id':proto,'horse':row['zh'],'place':row['place'],
-                'grade':race['grade'],'distance':race['distance'],'course':course['zh'],'course_id':course_id,'jockey':row['jockey_name']})
+                'grade':race['grade'],'distance':race['distance'],'distance_text':race.get('distance_text',''),'course':course['zh'],'course_id':course_id,'jockey':row['jockey_name']})
             catalog['horses'][proto]['records'].append({'id':race_id,'date':race['date'],'race':race['zh'],'original_name':series_name,'grade':race['grade'],'place':row['place'],
                 'number':row['number'], 'row_id':row['row_id'],
-                'course':course['zh'],'course_id':course_id,'distance':race['distance'],'surface':zh(race['surface']),
+                'course':course['zh'],'course_id':course_id,'distance':race['distance'],'distance_text':race.get('distance_text',''),'surface':zh(race['surface']),
                 'jockey':row['jockey_name'],'jockey_id':pid,'earnings':row['earnings'],
                 'earnings_currency':row['earnings_currency'],'earnings_unit':row['earnings_unit']})
         if not overrides.get('races',{}).get(race_id,{}).get('single_race') and (race['grade'] or re.search(r'賞|記念|特別|大賞典|ダービー|ステークス|[SＣ]$',series_name)):
@@ -864,12 +864,12 @@ def build():
             race['event_id'] = event_id
             winner = next((row for row in race['entrants'] if row['place']=='1'),{})
             event['records'].append({'id':race_id,'date':race['date'],'race':race['zh'],'grade':race['grade'],'course':course['zh'],
-                'distance':race['distance'],'winner':winner.get('zh',''),'winner_id':winner.get('prototype_id',''),'jockey':winner.get('jockey_name','')})
+                'distance':race['distance'],'distance_text':race.get('distance_text',''),'winner':winner.get('zh',''),'winner_id':winner.get('prototype_id',''),'jockey':winner.get('jockey_name','')})
             for key,relation in race['related_horses'].items():
                 for participation in relation['participations']:attach(event,key,'参赛原型马',participation)
         winner=next((row for row in race['entrants'] if row['place']=='1'),{})
         course['records'].append({'id':race_id,'date':race['date'],'race':race['zh'],'grade':race['grade'],'distance':race['distance'],
-            'course':course['zh'],'course_id':course_id,'winner':winner.get('zh',''),'winner_id':winner.get('prototype_id',''),'jockey':winner.get('jockey_name','')})
+            'distance_text':race.get('distance_text',''),'course':course['zh'],'course_id':course_id,'winner':winner.get('zh',''),'winner_id':winner.get('prototype_id',''),'jockey':winner.get('jockey_name','')})
         catalog['races'][race_id] = race
 
     for entries in official.get('replays',{}).values():
@@ -1455,6 +1455,8 @@ def build():
             item['facts']=[[label,value] for label,value in item.get('facts',[]) if value]
             if kind=='races':item['surface']=zh(item.get('surface',''))
             if kind=='events':
+                if item.get('country') and not item.get('hero_facts'):
+                    item['hero_facts'] = [['国家／地区', item['country']]]
                 dated_grades = [(int(match[1]), value) for label, value in item['facts']
                                 if (match := re.fullmatch(r'级别[（(](\d{4})[）)]', label))]
                 current=next((value for label,value in item['facts'] if label=='现行级别'), max(dated_grades, default=(0, ''))[1])
