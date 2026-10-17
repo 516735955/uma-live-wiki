@@ -40952,6 +40952,33 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-クイーンエリザベスii世カップ": {
+      "zh": "女皇杯",
+      "en": "Queen Elizabeth II Cup",
+      "aliases": ["女皇盃", "富卫保险女皇杯", "FWD QEII Cup", "Audemars Piguet QE II Cup"],
+      "description": "为纪念伊丽莎白二世访港而创设，后来发展为沙田草地2000米国际一级赛。",
+      "facts": [["创设", "1975年5月5日"], ["举办地", "沙田赛马场"], ["级别（2025）", "GI"]],
+      "paragraphs": [
+        {"title": "从访港纪念赛到国际赛事", "text": "首届女皇杯于1975年5月5日在跑马地举行，当时是沙地1575米让磅赛。赛事后来移师沙田，曾多次调整距离；1986年因女王再次访港，一年内举办了两届。1992年成为香港二级赛，1995年升为香港一级赛并开放海外马参赛，当年采用2200米距离。"},
+        {"title": "2000米赛程与国际分级", "text": "1997年起采用2000米赛程，1999年获国际二级赛资格，2001年升为国际一级赛。2019年起由富卫保险冠名赞助。荣进宝蹄于2002、2003年连胜此赛，统治地位于2012年夺冠；2021年唯独爱你获胜，日本代表包办该届前四名。"}
+      ],
+      "sources": [
+        {"label": "香港赛马会 · 2025冠军赛马日资料册（第31页）", "url": "https://campaign.hkjc.com/media-guide/pdf/2025_FWDChampionsDay_FormGuide_Chi.pdf#page=31", "race_name": "富衛保險女皇盃"}
+      ]
+    },
+    "event-エドヴィル賞": {
+      "zh": "埃杜维尔赏",
+      "en": "Prix d'Hédouville",
+      "description": "纪念法国赛马促进会成员夏尔·德·埃杜维尔的草地中长距离赛事。",
+      "facts": [["创设", "1890年5月25日"], ["举办地", "巴黎隆尚赛马场"]],
+      "paragraphs": [
+        {"title": "名称由来", "text": "赛事为纪念夏尔·德·埃杜维尔而设立。他长期参与法国赛马促进会工作，推动尚蒂伊赛马场的发展与隆尚赛马场的创建。首届比赛于1890年5月25日在尚蒂伊的戴安娜赏赛日举行，由六岁的勒桑西获胜。"},
+        {"title": "停办与恢复", "text": "早期主要在尚蒂伊举行，也曾临时移至隆尚与勒唐布莱。1965至1971年停办，1972至1974年以三岁马赛事的形式恢复；再次停办三年后，1978年改为春季在隆尚举行的四岁以上马赛事。早期长期采用2000米，1962年起采用2400米；2020年因疫情停办。"}
+      ],
+      "sources": [
+        {"label": "France Galop · 埃杜维尔赏沿革", "url": "https://www.france-galop.com/fr/content/historique-du-prix-dhedouville-retour-sur-2-400-metres"}
+      ]
+    },
     "event-ソードダンサーh": {
       "zh": "盖理文草地锦标", "en": "Christophe Clement Turf",
       "aliases": ["ソードダンサーＨ", "Sword Dancer Stakes", "Sword Dancer Handicap", "Sword Dancer Invitational", "Christophe Clement Turf", "Christophe Clement Turf Stakes", "剑舞者锦标", "剑舞者让磅赛"],

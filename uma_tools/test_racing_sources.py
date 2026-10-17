@@ -33,6 +33,18 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_chinese_champions_day_history_excludes_betting_tables_and_other_races(self):
+        source = 'https://campaign.hkjc.com/media-guide/pdf/2025_FWDChampionsDay_FormGuide_Chi.pdf#page=31'
+        body = '富衛保險女皇盃 (一級賽) – 2000 米\n\n歷史\n\n'+'1975年首屆女皇盃於跑馬地舉行，1995年開放海外馬參賽。'*6+'\n\n紀錄彩金\n獨贏 $588'
+        cover = 'CHAMPIONS DAY\n2025\n'
+        with patch('racing_pipeline.race_terms.pdf_text', side_effect=[body, cover]):
+            result = hkjc_history(b'PDF', source, '富衛保險女皇盃')
+        self.assertEqual(result['year'], 2025)
+        self.assertNotIn('588', result['description'])
+        for invalid_body, invalid_cover in [(body.replace('女皇盃 (','香港盃 ('), cover), (body, cover.replace('2025','')), (body.replace('紀錄彩金','別的欄目'), cover)]:
+            with patch('racing_pipeline.race_terms.pdf_text', side_effect=[invalid_body, invalid_cover]):
+                with self.assertRaises(ValueError): hkjc_history(b'PDF', source, '富衛保險女皇盃')
+
     def test_retraining_directory_uses_published_volume_links(self):
         source = 'https://www.jra.go.jp/facilities/bajikouen/dressage.html'
         html = '<div class="article"><p>元競走馬のオースミイレブンを馬場馬術用馬に再調教しています。</p><a href="pdf/dress01.pdf">vol.1 （PDF 258KB）</a></div>'

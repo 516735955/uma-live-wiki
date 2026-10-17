@@ -199,6 +199,18 @@ def hkjc_history(payload, source, expected):
     content = pdf_text(payload, int(page[1]))
     year = re.search(r'\b(\d{4})\s+LONGINES HKIR MEDIA GUIDE', content)
     section = re.search(r'(?m)^\s*Race History\s*\n([^\n]+)\n', content)
+    if not section and re.search(r'(?m)^\s*歷史\s*$', content):
+        cover = pdf_text(payload, 1)
+        edition = re.search(r'(?m)^\s*(\d{4})\s*$', cover)
+        heading = re.match(r'^\s*([^\n(（]+)\s*[(（]', content)
+        if 'CHAMPIONS DAY' not in cover or not edition or not heading or heading[1].strip() != expected:
+            raise ValueError('HKJC Champions Day edition or race heading conflicts with the expected race')
+        history = re.split(r'(?m)^\s*歷史\s*$', content, maxsplit=1)[1]
+        ending = re.search(r'(?m)^\s*紀錄彩金\s*$', history)
+        if not ending or len(history[:ending.start()].strip()) < 120:
+            raise ValueError('HKJC Champions Day history text is missing')
+        return {'name': expected, 'title': heading[1].strip(), 'year': int(edition[1]),
+                'description': re.sub(r'\n(?=\S)', ' ', history[:ending.start()]).strip(), 'source': source}
     if not year or not section:
         raise ValueError('HKJC media guide edition or race history section is missing')
     title = section[1].strip()
