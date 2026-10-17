@@ -874,7 +874,7 @@ def build():
                 'course':course['zh'],'course_id':course_id,'distance':race['distance'],'distance_text':race.get('distance_text',''),'surface':zh(race['surface']),
                 'jockey':row['jockey_name'],'jockey_id':pid,'earnings':row['earnings'],
                 'earnings_currency':row['earnings_currency'],'earnings_unit':row['earnings_unit']})
-        if not overrides.get('races',{}).get(race_id,{}).get('single_race') and (race['grade'] or re.search(r'賞|記念|特別|大賞典|ダービー|ステークス|[SＣ]$',series_name)):
+        if not overrides.get('races',{}).get(race_id,{}).get('single_race') and (race['grade'] or re.search(r'賞|記念|特別|大賞典|ダービー|ステークス|[SＣ]$',series_name) or 'event-'+norm(series_name) in overrides.get('events',{})):
             event_id = 'event-' + norm(series_name)
             event = catalog['events'].setdefault(event_id,{'id':event_id,'kind':'events','zh':race_title(series_name),
                 'ja':series_name,'aliases':[],'grade':race['grade'],'surface':zh(raw['surface']),'distance':raw['distance'],'country':country,
@@ -1741,6 +1741,9 @@ def build():
             if entry.get('horse_id') and entry.get('number') is not None:
                 dated_person_names[(target, entry['role'], entry['horse_id'], entry['number'], norm(entry['en']))] = (zh(entry['ja']), page['source'], entry['ja'])
     for race in catalog['races'].values():
+        event = catalog['events'].get(race.get('event_id'))
+        if event:
+            race['hero_facts'].insert(1, ['赛事', event['zh']])
         for row in race['entrants']:
             card_name = catalog['cards'].get(row['horse_id'], {}).get('zh', '')
             if re.search(r'[\u3400-\u9fff]', card_name) and not re.search(r'[\u3040-\u30ff]', card_name):

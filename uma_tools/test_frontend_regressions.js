@@ -575,6 +575,14 @@ async function main() {
   assert.strictEqual(app.racingTab.value, 'records');
   app.racingToggleSummary();
   assert(!new URL(location).searchParams.has('summary'), 'closing the summary updates the address bar');
+  location.href = 'http://localhost/zh-Hans/database/races/jbis-19410518-105-09';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingFactHref('赛事'), '/zh-Hans/database/race-series/event-%E6%9D%B1%E4%BA%AC%E5%84%AA%E9%A7%BF');
+  assert(app.racingContent.value.hero_facts.some(fact => fact[0]==='赛事' && fact[1]==='东京优骏'), 'historical results expose the accepted series in the shared facts');
+  const singleRace = Object.values((await racingStore.read()).value.races).find(race => !race.event_id);
+  location.href = 'http://localhost/zh-Hans/database/races/'+singleRace.id;
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingFactHref('赛事'), '', 'ordinary races do not link to an invented series');
   console.log('frontend regressions passed');
 }
 
