@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import unicodedata
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 
 def ordinary_race_title(value):
@@ -57,6 +57,47 @@ def nar_history(html, source):
     paragraphs = [node.get_text(' ', strip=True) for node in history.select(selector) if node.get_text(strip=True)]
     if not paragraphs: raise ValueError('NAR race history text is missing')
     return {'name': title[1], 'year': int(year[1]), 'description': '\n'.join(paragraphs), 'source': source}
+
+
+def nar_winning_editions(html, source, expected_name):
+    """Read dated winning editions without treating them as complete race results."""
+    location = urlsplit(source)
+    query = parse_qs(location.query)
+    if (location.hostname != 'www.keiba.go.jp' or location.path != '/KeibaWeb/DataRoom/JyusyoRaceWinhorse'
+            or set(query) != {'k_babaCode', 'k_raceNo'}
+            or any(len(values) != 1 or not values[0].isdigit() for values in query.values())):
+        raise ValueError('NAR winning-edition source identity is missing')
+    soup = BeautifulSoup(html, 'lxml')
+    plain = lambda value: re.sub(r'\s+', '', unicodedata.normalize('NFKC', value))
+    selected = [node for node in soup.select('li') if plain(node.get_text()).startswith('競走:')]
+    table = soup.select_one('table.JyusyoRaceWinhorse_table')
+    if len(selected) != 1 or plain(selected[0].get_text()) != '競走:'+plain(expected_name) or not table:
+        raise ValueError('NAR winning-edition race name or table changed')
+    headers = [plain(cell.get_text()) for cell in table.select('tr')[0].find_all('th', recursive=False)]
+    fields = {'年月日': 'date', '競馬場': 'course', '競走名': 'name', '格組': 'conditions',
+              '距離': 'distance', '頭数': 'field', '優勝馬': 'winner'}
+    if any(headers.count(key) != 1 for key in fields): raise ValueError('NAR winning-edition columns changed')
+    editions = {}; other_named = []
+    for row in table.select('tr')[1:]:
+        cells = [cell.get_text(' ', strip=True) for cell in row.find_all('td', recursive=False)]
+        if len(cells) != len(headers): raise ValueError('NAR winning-edition row is incomplete')
+        values = {field: cells[headers.index(header)] for header, field in fields.items()}
+        name = plain(values['name'])
+        edition = re.match(r'^第(\d+)回', name)
+        if not edition or not re.fullmatch(r'\d{4}/\d{2}/\d{2}', values['date']):
+            raise ValueError('NAR winning-edition date or race conflicts with its archive')
+        if not values['distance'].isdigit() or not values['field'].isdigit() or not values['winner']:
+            raise ValueError('NAR winning-edition distance, field or winner is missing')
+        values.update(date=values['date'].replace('/', '-'), edition=int(edition[1]),
+                      distance=int(values['distance']), field=int(values['field']))
+        if values['date'] in editions: raise ValueError('NAR winning-edition date is duplicated')
+        if plain(expected_name) in name:
+            editions[values['date']] = values
+        else:
+            other_named.append(values)
+    if not editions: raise ValueError('NAR winning-edition archive is empty')
+    return {'name': expected_name, 'editions': sorted(editions.values(), key=lambda row: row['date']), 'source': source,
+            **({'other_named_records': other_named} if other_named else {})}
 
 
 def local_operator_history(html, source, expected_name):

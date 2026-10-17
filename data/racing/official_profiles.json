@@ -71640,5 +71640,732 @@
       "source": "https://dir.netkeiba.com/keibamatome/detail.html?no=3907"
     }
   },
-  "reference_race_term_failures": {}
+  "reference_race_term_failures": {},
+  "nar_race_editions": {
+    "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=822": {
+      "name": "新緑賞",
+      "editions": [
+        {
+          "date": "1974-05-02",
+          "course": "笠松",
+          "name": "第1回　新緑賞",
+          "conditions": "",
+          "distance": 1400,
+          "field": 7,
+          "winner": "タイヨーセイコー",
+          "edition": 1
+        },
+        {
+          "date": "1975-05-01",
+          "course": "笠松",
+          "name": "第2回　新緑賞",
+          "conditions": "",
+          "distance": 1400,
+          "field": 9,
+          "winner": "テツトヒカリ",
+          "edition": 2
+        },
+        {
+          "date": "1976-04-29",
+          "course": "笠松",
+          "name": "第3回　新緑賞",
+          "conditions": "",
+          "distance": 1580,
+          "field": 5,
+          "winner": "パールバンダ",
+          "edition": 3
+        },
+        {
+          "date": "1977-04-29",
+          "course": "笠松",
+          "name": "第4回　新緑賞",
+          "conditions": "",
+          "distance": 1600,
+          "field": 7,
+          "winner": "シプリアパール",
+          "edition": 4
+        },
+        {
+          "date": "1978-04-02",
+          "course": "笠松",
+          "name": "第5回　新緑賞",
+          "conditions": "",
+          "distance": 1600,
+          "field": 8,
+          "winner": "イビガワランド",
+          "edition": 5
+        },
+        {
+          "date": "1980-04-05",
+          "course": "笠松",
+          "name": "第6回　新緑賞",
+          "conditions": "",
+          "distance": 1600,
+          "field": 8,
+          "winner": "リユウネーシヨン",
+          "edition": 6
+        },
+        {
+          "date": "1981-04-04",
+          "course": "笠松",
+          "name": "第7回　第７回新緑賞",
+          "conditions": "４才",
+          "distance": 1600,
+          "field": 9,
+          "winner": "サンキヨウスーパー",
+          "edition": 7
+        },
+        {
+          "date": "1982-04-04",
+          "course": "笠松",
+          "name": "第8回　第８回新緑賞",
+          "conditions": "４才オープン",
+          "distance": 1600,
+          "field": 9,
+          "winner": "ゴールドレツト",
+          "edition": 8
+        },
+        {
+          "date": "1983-04-09",
+          "course": "笠松",
+          "name": "第9回　新緑賞",
+          "conditions": "４才　　オープン特別",
+          "distance": 1800,
+          "field": 8,
+          "winner": "ヤドリギ",
+          "edition": 9
+        },
+        {
+          "date": "1984-04-08",
+          "course": "笠松",
+          "name": "第10回　新緑賞",
+          "conditions": "４才　　オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "リユウズイシヨウ",
+          "edition": 10
+        },
+        {
+          "date": "1985-04-03",
+          "course": "笠松",
+          "name": "第11回　新緑賞",
+          "conditions": "４才オープン",
+          "distance": 1600,
+          "field": 9,
+          "winner": "チエリーブリニス",
+          "edition": 11
+        },
+        {
+          "date": "1986-04-02",
+          "course": "笠松",
+          "name": "第12回　新緑賞",
+          "conditions": "４才オープン",
+          "distance": 1600,
+          "field": 9,
+          "winner": "ドントツプ",
+          "edition": 12
+        },
+        {
+          "date": "1987-04-01",
+          "course": "笠松",
+          "name": "第13回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ジムグリーン",
+          "edition": 13
+        },
+        {
+          "date": "1988-04-03",
+          "course": "笠松",
+          "name": "第14回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ギフキング",
+          "edition": 14
+        },
+        {
+          "date": "1989-04-02",
+          "course": "笠松",
+          "name": "第15回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "コトブキハワイアン",
+          "edition": 15
+        },
+        {
+          "date": "1990-04-01",
+          "course": "笠松",
+          "name": "第16回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "マツクスフリート",
+          "edition": 16
+        },
+        {
+          "date": "1991-04-01",
+          "course": "笠松",
+          "name": "第17回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ベッスルエース",
+          "edition": 17
+        },
+        {
+          "date": "1992-04-05",
+          "course": "笠松",
+          "name": "第18回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "トミシノポルンガ",
+          "edition": 18
+        },
+        {
+          "date": "1993-04-04",
+          "course": "笠松",
+          "name": "第19回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 9,
+          "winner": "サブリナチェリー",
+          "edition": 19
+        },
+        {
+          "date": "1994-04-03",
+          "course": "笠松",
+          "name": "第20回　新緑賞",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 9,
+          "winner": "マルカショウグン",
+          "edition": 20
+        },
+        {
+          "date": "1995-04-02",
+          "course": "笠松",
+          "name": "第21回　新緑賞",
+          "conditions": "４才オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "コルテスチェリー",
+          "edition": 21
+        },
+        {
+          "date": "1996-04-02",
+          "course": "笠松",
+          "name": "第22回　新緑賞",
+          "conditions": "４才オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "フジノハイメリット",
+          "edition": 22
+        },
+        {
+          "date": "1997-04-01",
+          "course": "笠松",
+          "name": "第23回　新緑賞　 Ｄ重",
+          "conditions": "４才オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "キヌガサキングオー",
+          "edition": 23
+        },
+        {
+          "date": "1998-04-01",
+          "course": "笠松",
+          "name": "第24回　新緑賞　 Ｄ重",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "フジノモンスター",
+          "edition": 24
+        },
+        {
+          "date": "1999-04-04",
+          "course": "笠松",
+          "name": "第25回　新緑賞　 Ｄ重",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ジェイエムルマン",
+          "edition": 25
+        },
+        {
+          "date": "2000-04-02",
+          "course": "笠松",
+          "name": "第26回　新緑賞 Ｄ重",
+          "conditions": "４才オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ミツアキサイレンス",
+          "edition": 26
+        },
+        {
+          "date": "2001-04-01",
+          "course": "笠松",
+          "name": "第27回　新緑賞",
+          "conditions": "３歳オープン特別",
+          "distance": 1600,
+          "field": 10,
+          "winner": "フジノコンドル",
+          "edition": 27
+        },
+        {
+          "date": "2002-04-01",
+          "course": "笠松",
+          "name": "第28回　新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 9,
+          "winner": "アイムクイーン",
+          "edition": 28
+        },
+        {
+          "date": "2003-04-03",
+          "course": "笠松",
+          "name": "第29回　新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ブラシャンボール",
+          "edition": 29
+        },
+        {
+          "date": "2004-04-05",
+          "course": "笠松",
+          "name": "第30回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 8,
+          "winner": "ノーススポット",
+          "edition": 30
+        },
+        {
+          "date": "2005-04-03",
+          "course": "笠松",
+          "name": "第31回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ミラージェネス",
+          "edition": 31
+        },
+        {
+          "date": "2006-04-05",
+          "course": "笠松",
+          "name": "第32回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 9,
+          "winner": "タカノハルビー",
+          "edition": 32
+        },
+        {
+          "date": "2007-04-05",
+          "course": "笠松",
+          "name": "第33回 新緑賞",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ワイティタッチ",
+          "edition": 33
+        },
+        {
+          "date": "2008-04-03",
+          "course": "笠松",
+          "name": "第34回 新緑賞",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "サチコゴージャス",
+          "edition": 34
+        },
+        {
+          "date": "2009-04-03",
+          "course": "笠松",
+          "name": "第35回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "カキツバタロイヤル",
+          "edition": 35
+        },
+        {
+          "date": "2010-04-02",
+          "course": "笠松",
+          "name": "第36回 新緑賞",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "エレーヌ",
+          "edition": 36
+        },
+        {
+          "date": "2011-04-04",
+          "course": "笠松",
+          "name": "第37回 新緑賞（ダンスインザダ",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "マルヨコンバット",
+          "edition": 37
+        },
+        {
+          "date": "2012-04-05",
+          "course": "笠松",
+          "name": "第38回 新緑賞",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "マイネルセグメント",
+          "edition": 38
+        },
+        {
+          "date": "2013-04-08",
+          "course": "笠松",
+          "name": "第39回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ユーセイクインサー",
+          "edition": 39
+        },
+        {
+          "date": "2014-04-10",
+          "course": "笠松",
+          "name": "第40回 新緑賞",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ドクターナイーヴ",
+          "edition": 40
+        },
+        {
+          "date": "2015-04-01",
+          "course": "笠松",
+          "name": "第41回 新緑賞",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "ミトノレオ",
+          "edition": 41
+        },
+        {
+          "date": "2016-04-01",
+          "course": "笠松",
+          "name": "第42回 新緑賞",
+          "conditions": "３歳オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "カツゲキキトキト",
+          "edition": 42
+        },
+        {
+          "date": "2017-04-05",
+          "course": "笠松",
+          "name": "第43回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "サザンオールスター",
+          "edition": 43
+        },
+        {
+          "date": "2018-04-04",
+          "course": "笠松",
+          "name": "第44回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 9,
+          "winner": "ビップレイジング",
+          "edition": 44
+        },
+        {
+          "date": "2019-04-04",
+          "course": "笠松",
+          "name": "第45回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "サウスグラストップ",
+          "edition": 45
+        },
+        {
+          "date": "2020-04-02",
+          "course": "笠松",
+          "name": "第46回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "エイシンハルニレ",
+          "edition": 46
+        },
+        {
+          "date": "2022-04-07",
+          "course": "笠松",
+          "name": "第48回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 9,
+          "winner": "リンクスターツ",
+          "edition": 48
+        },
+        {
+          "date": "2023-04-05",
+          "course": "笠松",
+          "name": "第49回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1600,
+          "field": 10,
+          "winner": "リストン",
+          "edition": 49
+        },
+        {
+          "date": "2024-05-09",
+          "course": "笠松",
+          "name": "第50回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1400,
+          "field": 10,
+          "winner": "ミトノウォリアー",
+          "edition": 50
+        },
+        {
+          "date": "2025-04-29",
+          "course": "笠松",
+          "name": "第51回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1400,
+          "field": 10,
+          "winner": "ゴーゴーバースデイ",
+          "edition": 51
+        },
+        {
+          "date": "2026-06-11",
+          "course": "笠松",
+          "name": "第52回 新緑賞",
+          "conditions": "３歳・オープン",
+          "distance": 1400,
+          "field": 10,
+          "winner": "アースジャッジ",
+          "edition": 52
+        }
+      ],
+      "source": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=822",
+      "other_named_records": [
+        {
+          "date": "1979-04-01",
+          "course": "笠松",
+          "name": "第1回　創刊２５周年記念中日ス",
+          "conditions": "",
+          "distance": 1600,
+          "field": 9,
+          "winner": "ブルーホーテン",
+          "edition": 1
+        }
+      ]
+    },
+    "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=824": {
+      "name": "岐阜王冠賞",
+      "editions": [
+        {
+          "date": "1977-06-01",
+          "course": "笠松",
+          "name": "第1回　岐阜王冠賞",
+          "conditions": "",
+          "distance": 1800,
+          "field": 10,
+          "winner": "スターチヤリオツト",
+          "edition": 1
+        },
+        {
+          "date": "1978-05-17",
+          "course": "笠松",
+          "name": "第2回　岐阜王冠賞",
+          "conditions": "",
+          "distance": 1600,
+          "field": 10,
+          "winner": "タツノベースン",
+          "edition": 2
+        },
+        {
+          "date": "1979-07-08",
+          "course": "笠松",
+          "name": "第3回　岐阜王冠賞",
+          "conditions": "",
+          "distance": 1900,
+          "field": 10,
+          "winner": "リユウウオーク",
+          "edition": 3
+        },
+        {
+          "date": "1980-07-07",
+          "course": "笠松",
+          "name": "第4回　岐阜王冠賞",
+          "conditions": "",
+          "distance": 1900,
+          "field": 7,
+          "winner": "イズミダツパー",
+          "edition": 4
+        },
+        {
+          "date": "1981-07-01",
+          "course": "笠松",
+          "name": "第5回　第５回岐阜王冠賞",
+          "conditions": "４才",
+          "distance": 1900,
+          "field": 10,
+          "winner": "シナノセイダイ",
+          "edition": 5
+        },
+        {
+          "date": "1982-07-07",
+          "course": "笠松",
+          "name": "第6回　第６回岐阜王冠賞",
+          "conditions": "４才オープン",
+          "distance": 1900,
+          "field": 9,
+          "winner": "ゴールデンモンド",
+          "edition": 6
+        },
+        {
+          "date": "1983-07-17",
+          "course": "笠松",
+          "name": "第7回　岐阜王冠賞",
+          "conditions": "４才　　オープン",
+          "distance": 1900,
+          "field": 7,
+          "winner": "ヒートウエース",
+          "edition": 7
+        },
+        {
+          "date": "1984-07-15",
+          "course": "笠松",
+          "name": "第8回　岐阜王冠賞",
+          "conditions": "４才　　オープン",
+          "distance": 1900,
+          "field": 10,
+          "winner": "ゴールドフアリング",
+          "edition": 8
+        },
+        {
+          "date": "1985-07-14",
+          "course": "笠松",
+          "name": "第9回　岐阜王冠賞",
+          "conditions": "４才オープン",
+          "distance": 1900,
+          "field": 9,
+          "winner": "ゴールドフレンチ",
+          "edition": 9
+        },
+        {
+          "date": "1986-07-13",
+          "course": "笠松",
+          "name": "第10回　岐阜王冠賞",
+          "conditions": "４才オープン",
+          "distance": 1900,
+          "field": 9,
+          "winner": "ポールドヒユーマ",
+          "edition": 10
+        },
+        {
+          "date": "1987-07-12",
+          "course": "笠松",
+          "name": "第11回　岐阜王冠賞",
+          "conditions": "４才オープン",
+          "distance": 1900,
+          "field": 10,
+          "winner": "ワイズルーラ",
+          "edition": 11
+        },
+        {
+          "date": "1988-07-10",
+          "course": "笠松",
+          "name": "第12回　岐阜王冠賞",
+          "conditions": "４才オープン特別",
+          "distance": 1900,
+          "field": 10,
+          "winner": "マーチトウシヨウ",
+          "edition": 12
+        },
+        {
+          "date": "1989-07-09",
+          "course": "笠松",
+          "name": "第13回　岐阜王冠賞",
+          "conditions": "４才オープン特別",
+          "distance": 1900,
+          "field": 9,
+          "winner": "サンリナール",
+          "edition": 13
+        },
+        {
+          "date": "1990-07-08",
+          "course": "笠松",
+          "name": "第14回　岐阜王冠賞",
+          "conditions": "４才オープン特別",
+          "distance": 1900,
+          "field": 10,
+          "winner": "マツクスフリート",
+          "edition": 14
+        },
+        {
+          "date": "1991-07-07",
+          "course": "笠松",
+          "name": "第15回　岐阜王冠賞",
+          "conditions": "４才オープン特別",
+          "distance": 1900,
+          "field": 9,
+          "winner": "マックスブレイン",
+          "edition": 15
+        },
+        {
+          "date": "1992-07-12",
+          "course": "笠松",
+          "name": "第16回　岐阜王冠賞",
+          "conditions": "４才オープン特別",
+          "distance": 1900,
+          "field": 10,
+          "winner": "シンワコウジ",
+          "edition": 16
+        },
+        {
+          "date": "1993-07-07",
+          "course": "笠松",
+          "name": "第17回　岐阜王冠賞",
+          "conditions": "４才オープン特別",
+          "distance": 1900,
+          "field": 10,
+          "winner": "ライデンスキー",
+          "edition": 17
+        },
+        {
+          "date": "1994-07-17",
+          "course": "笠松",
+          "name": "第18回　岐阜王冠賞",
+          "conditions": "４才オープン特別",
+          "distance": 1900,
+          "field": 10,
+          "winner": "ツキノマイヒメ",
+          "edition": 18
+        },
+        {
+          "date": "1995-07-19",
+          "course": "笠松",
+          "name": "第19回　岐阜王冠賞",
+          "conditions": "４才オープン",
+          "distance": 1900,
+          "field": 10,
+          "winner": "カネミキング",
+          "edition": 19
+        }
+      ],
+      "source": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=824"
+    }
+  },
+  "nar_race_edition_failures": {}
 }

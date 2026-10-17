@@ -41036,6 +41036,24 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-新緑賞": {
+      "zh": "新绿赏",
+      "description": "笠松的三岁马重赏，1974年创办，2024年恢复为泥地1400米。",
+      "paragraphs": [
+        {"title": "创办与距离变更", "text": "首届新绿赏于1974年5月2日在笠松泥地1400米举行。比赛距离在1976年改为1580米，1977年延长至1600米，2024年恢复为1400米。"},
+        {"title": "三月斗将的参赛记录", "text": "三月斗将参加了1988年4月3日的第14届比赛。该届在笠松泥地1600米举行，共10匹马出赛，三月斗将以第6名完赛，冠军为岐阜王。"}
+      ],
+      "sources": [{"label": "NAR · 笠松新绿赏历届优胜记录", "url": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=822", "nar_winners": true, "race_name": "新緑賞"}]
+    },
+    "event-岐阜王冠賞": {
+      "zh": "岐阜王冠赏",
+      "description": "笠松的历史三岁马重赏，三月斗将于1988年夺冠。",
+      "paragraphs": [
+        {"title": "首届与历史距离", "text": "首届岐阜王冠赏于1977年6月1日在笠松泥地1800米举行。1988年第12届和1995年第19届的比赛距离均为1900米。"},
+        {"title": "三月斗将的胜利", "text": "1988年7月10日的第12届岐阜王冠赏共有10匹马出赛。三月斗将由川原正一策骑，以第一名完赛。"}
+      ],
+      "sources": [{"label": "NAR · 岐阜王冠赏历届优胜记录", "url": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=824", "nar_winners": true, "race_name": "岐阜王冠賞"}]
+    },
     "event-南部駒賞": {
       "zh": "南部驹赏",
       "description": "1973年创办的岩手两岁马重赏，2004年起扩大为地方全国交流赛。",

@@ -798,6 +798,24 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual([p['url'] for p in farm_photos(html,source,'伏木田牧場')],[image])
         with self.assertRaises(ValueError): farm_photos(html.replace('冬の便り','秋の便り'),source,'伏木田牧場')
 
+    def test_nar_winning_editions_use_named_columns_and_keep_historical_conditions(self):
+        from racing_pipeline.race_terms import nar_winning_editions
+        source = 'https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=822'
+        html = ('<li>競走:<span>新緑賞</span></li><table class="JyusyoRaceWinhorse_table"><tr>'
+                '<th>競走名</th><th>年月日</th><th>競馬場</th><th>距離</th><th>格組</th><th>頭数</th><th>優勝馬</th></tr>'
+                '<tr><td>第14回 新緑賞</td><td>1988/04/03</td><td>笠松</td><td>1600</td><td>４才オープン特別</td><td>10</td><td>ギフキング</td></tr></table>')
+        row = nar_winning_editions(html,source,'新緑賞')['editions'][0]
+        self.assertEqual((row['date'],row['edition'],row['distance'],row['field']),('1988-04-03',14,1600,10))
+        self.assertEqual(row['conditions'],'４才オープン特別')
+        self.assertNotIn('entrants',row)
+        extra = '<tr><td>第1回 記念競走</td><td>1979/04/01</td><td>笠松</td><td>1600</td><td>４才</td><td>10</td><td>別の勝馬</td></tr>'
+        archive = nar_winning_editions(html.replace('</table>',extra+'</table>'),source,'新緑賞')
+        self.assertEqual(len(archive['editions']),1)
+        self.assertEqual(archive['other_named_records'][0]['name'],'第1回 記念競走')
+        for changed in [html.replace('新緑賞','別の賞'), html.replace('<td>1600</td>','<td></td>'), html.replace('<th>頭数</th>','<th>別の数</th>')]:
+            with self.assertRaises(ValueError): nar_winning_editions(changed,source,'新緑賞')
+        with self.assertRaises(ValueError): nar_winning_editions(html,source.replace('www.keiba.go.jp','example.com'),'新緑賞')
+
     def test_nar_history_keeps_the_edition_and_excludes_current_results(self):
         source = 'https://www.keiba.go.jp/dirtgraderace/2026/0311_diolitekinen/introduction.html'
         html = '<title>レース紹介｜ダイオライト記念 2026年｜ダートグレード競走特設サイト</title><section id="history"><h2>歴史</h2><p>1956年に創設。<span class="name_writer">（筆者）</span></p></section><section id="result">当年の優勝馬</section>'
