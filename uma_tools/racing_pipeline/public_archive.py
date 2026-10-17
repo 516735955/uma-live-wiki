@@ -135,6 +135,36 @@ def table_with(soup,label):
     raise ValueError('Public archive table missing: '+label)
 
 
+def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
+    """Match a full horse profile through its explicitly recorded participation."""
+    from racing_pipeline.sources import pedigree_name
+    spellings = re.findall(r"[A-Za-z][A-Za-z\s'.-]*", raw.get('name', ''))
+    if pedigree_name(expected_name) not in {pedigree_name(name) for name in spellings}:
+        raise ValueError('Archive entrant name conflicts with the result')
+    birthday = calendar_date.fromisoformat(raw.get('birthday', '')).isoformat()
+    if int(birthday[:4]) != int(indexed_year) or birthday >= race['date']:
+        raise ValueError('Archive entrant birthday conflicts with the indexed identity')
+    parents = [parent.get('name', '') for parent in raw.get('parents', [])]
+    if len(parents) != 2 or not all(re.search(r'[A-Za-z\u3040-\u9fff]', name) and name.casefold() not in ['unknown', '不明', '不詳'] for name in parents):
+        raise ValueError('Archive entrant parent pair is missing')
+    def venue(value):
+        value = re.sub(r'^(?:英|愛|仏|独|伊|米|加|豪|新|香港|UAE|沙)・', '', value)
+        return pedigree_name(value)
+    matches = [row for row in raw.get('records', []) if row['date'] == race['date']
+               and venue(row['track']) == venue(race.get('course', ''))
+               and row.get('distance') and row['distance'] == race.get('distance')
+               and row.get('field') and row['field'] == race.get('field')
+               and str(row['place']) == str(entrant['place'])]
+    if len(matches) != 1:
+        raise ValueError('Archive entrant has no unique matching dated result')
+    fields = raw.get('profile', {})
+    profile = {'生年月日': birthday}
+    for field, source in [('性別', '性別'), ('毛色', '毛色'), ('産地', '生産地')]:
+        if fields.get(source): profile[field] = fields[source]
+    return {'name': expected_name, 'en': expected_name, 'born': int(birthday[:4]),
+            'profile': profile, 'parents': parents, 'source_url': raw['source_url']}
+
+
 def english_horse_profile(html, url, expected_names, race_year):
     soup = BeautifulSoup(html, 'lxml')
     for reference in soup.select('sup.reference'): reference.decompose()

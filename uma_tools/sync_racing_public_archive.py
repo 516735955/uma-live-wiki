@@ -24,6 +24,56 @@ BASE='https://www.ahonoora.com/'
 def norm(value):return re.sub(r'\s+|\((?:JPN|USA|CAN|GB|IRE|FR|NZ|AUS)\)','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
 
+def collect_archive_entrant_profiles(data, limit=40):
+    from racing_pipeline.public_archive import archive_entrant_profile
+    profiles = data.setdefault('entrant_profiles', {})
+    failures = data.setdefault('failures', {})
+    index_url = urljoin(BASE, 'intl_index.txt')
+    index = {}
+    try:
+        for path, name, year in re.findall(r'\["([^"]+)","([^"]+)","(\d{4})"', fetch(index_url, html_required=False)):
+            source = urljoin(BASE, path)
+            if urlsplit(source).hostname == urlsplit(BASE).hostname and urlsplit(source).path.endswith('.html'):
+                index.setdefault(norm(name), []).append((source, int(year)))
+        if not index: raise ValueError('Archive entrant index is missing')
+        failures.pop(index_url, None)
+    except (OSError, ValueError) as error:
+        failures[index_url] = str(error)[:160]
+        print('Archive entrant index unavailable; existing profiles retained', flush=True)
+        return
+    requests = {}
+    for race in data.get('supplemental_races', {}).values():
+        for row in race['entrants']:
+            if row.get('prototype_id') or row.get('profile_source') in profiles: continue
+            if row.get('horse', {}).get('url') in profiles: continue
+            name = row.get('horse', {}).get('name', '')
+            for source, year in index.get(norm(name), []):
+                if year < int(race['date'][:4]):
+                    requests.setdefault(source, []).append((race, row, name, year))
+    pending = sorted(requests, key=lambda source: (source in failures, source))
+    accepted = linked = 0
+    selected = pending[:limit] if limit else pending
+    for position, source in enumerate(selected, 1):
+        try:
+            raw = profile(fetch(source), source)
+            matches = []
+            for race, row, name, year in requests[source]:
+                try: matched = archive_entrant_profile(raw, name, year, race, row)
+                except ValueError: continue
+                matches.append((row, matched))
+            if not matches: raise ValueError('Archive entrant has no matching full result participation')
+            for row, matched in matches:
+                row['profile_source'] = source
+                profiles[source] = matched
+                linked += 1
+            failures.pop(source, None); accepted += 1
+        except (OSError, ValueError) as error:
+            failures[source] = str(error)[:160]
+        if position % 20 == 0:
+            print('Archive entrant profiles checked', position, '/', len(selected), 'accepted', accepted, flush=True)
+    print('Dated archive entrant profiles', accepted, 'linked result rows', linked, 'remaining sources', len(pending)-accepted, flush=True)
+
+
 def public_pages(urls):
     pages = {}; pending = []
     for url in dict.fromkeys(urls):
@@ -349,6 +399,7 @@ def collect_tables(data, originals):
             data.setdefault('failures',{}).pop(url,None)
         except (OSError, ValueError) as error: data.setdefault('failures',{})[url] = str(error)[:160]
     print('Overseas entrant profiles', len(profiles), flush=True)
+    collect_archive_entrant_profiles(data)
 
 
 def collect(tables_only=False):

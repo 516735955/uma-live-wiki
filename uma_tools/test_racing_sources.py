@@ -12,6 +12,7 @@ from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_
 from racing_pipeline.courses import jra_course_photos, nar_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles, ranked_post_order
+from racing_pipeline.public_archive import archive_entrant_profile
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people,collect_station_visits
@@ -31,6 +32,27 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_archive_entrant_requires_full_identity_and_matching_participation(self):
+        raw = {'name': 'Dakota Phone ダコタフォン', 'birthday': '2005-04-02',
+               'parents': [{'name': 'Zavata'}, {'name': 'World of Gold'}],
+               'profile': {'性別': 'セン', '毛色': '鹿毛', '生産地': 'アメリカ'},
+               'source_url': 'https://www.ahonoora.com/dakota_phone.html',
+               'records': [{'date': '2008-10-12', 'track': 'サンタアニタパーク', 'field': 7,
+                            'distance': 1709.928, 'place': '2', 'surface': 'ダート'}]}
+        race = {'date': '2008-10-12', 'course': '米・サンタアニタパーク', 'field': 7,
+                'distance': 1709.928, 'surface': '人工赛道'}
+        accepted = archive_entrant_profile(raw, 'Dakota Phone', 2005, race, {'place': '2'})
+        self.assertEqual(accepted['profile']['生年月日'], '2005-04-02')
+        self.assertEqual(accepted['parents'], ['Zavata', 'World of Gold'])
+        self.assertNotIn('records', accepted)
+        self.assertEqual(race['surface'], '人工赛道')
+        for changed in [{'date': '2008-10-13'}, {'course': 'ベルモントパーク'}, {'field': 8}, {'distance': 1700}]:
+            with self.assertRaises(ValueError):
+                archive_entrant_profile(raw, 'Dakota Phone', 2005, {**race, **changed}, {'place': '2'})
+        for name, year, place in [('Dakota Kid', 2005, '2'), ('Dakota Phone', 2004, '2'), ('Dakota Phone', 2005, '3')]:
+            with self.assertRaises(ValueError): archive_entrant_profile(raw, name, year, race, {'place': place})
+        with self.assertRaises(ValueError): archive_entrant_profile({**raw, 'parents': []}, 'Dakota Phone', 2005, race, {'place': '2'})
+
     def test_biographical_lead_requires_the_named_racing_profession_and_full_dates(self):
         content = ("'''鈴木 勝太郎'''（すずき かつたろう、[[1913年]][[1月16日]] - [[1999年]][[3月4日]]）は、"
                    '[[日本]]の[[騎手]]・[[調教師]]。')

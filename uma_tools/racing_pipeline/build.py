@@ -341,7 +341,7 @@ def build():
         for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户'),('亜','亚'),('塩','盐'),('脇','胁')]:
             result=result.replace(original,chinese)
         result=re.sub(r'([\u3400-\u9fff])々', r'\1\1', result)
-        result=result.replace('万円','万日元').replace('戦','场').replace('竞马场','赛马场').replace('骑师','骑手').replace('日圆','日元')
+        result=result.replace('万円','万日元').replace('戦','场').replace('竞马场','赛马场').replace('骑师','骑手').replace('日圆','日元').replace('现・','现为')
         return result
 
     def grade(value):
@@ -549,8 +549,8 @@ def build():
         for verified in bilingual_people.get(english_person_key(name), [])[:1]:
             if verified['zh'] == item['zh'] and not any(source.get('url') == verified['source'] for source in item['sources']):
                 item['sources'].append({'label':source_publisher(verified['source'])+' 人物姓名对照','url':verified['source']})
-        if affiliation and ['所属',zh(affiliation)] not in item['facts']:
-            item['facts'].append(['所属',zh(affiliation)])
+        if affiliation and ['所属',person_label(affiliation)] not in item['facts']:
+            item['facts'].append(['所属',person_label(affiliation)])
         return key, item
 
     records_by_race = defaultdict(dict)
@@ -904,7 +904,7 @@ def build():
 
     for race in historical_races.values():
         for row in race['entrants']:
-            profile = historical.get('entrant_profiles', {}).get(row.get('horse', {}).get('url'))
+            profile = historical.get('entrant_profiles', {}).get(row.get('profile_source') or row.get('horse', {}).get('url'))
             item = nodes.get(row.get('source_horse_id'))
             if not profile or not item or row.get('prototype_id'): continue
             for field, value in profile.get('profile', {}).items():
@@ -1500,7 +1500,7 @@ def build():
                     role_data[role]={'related_horses':[{**row,'relation':relation,'participations':[entry for entry in row.get('participations',[]) if entry.get('role')==role]} for row in item.get('related_horses',{}).values() if relation in row.get('relations',[row['relation']])]}
                     if fields:
                         if profile.get('status'):role_data[role]['status']='已退役' if profile['status']=='retired' else '现役'
-                        role_data[role]['facts']=[[label,date_text(fields[field]) if label in ['生日','退役'] else zh(fields[field])] for label,field in [('生日','生年月日'),('出身','出身地'),('首次免许','初免許年'),('所属','所属'),('所属厩舍','所属厩舎'),('退役','引退年月日')] if fields.get(field)]
+                        role_data[role]['facts']=[[label,date_text(fields[field]) if label in ['生日','退役'] else person_label(fields[field]) if label in ['所属','所属厩舍'] else zh(fields[field])] for label,field in [('生日','生年月日'),('出身','出身地'),('首次免许','初免許年'),('所属','所属'),('所属厩舍','所属厩舎'),('退役','引退年月日')] if fields.get(field)]
                         parts=[]
                         if fields.get('初免許年'):parts.append(zh(fields['初免許年'])+'取得'+('骑手' if role=='jockey' else '调教师')+'免许。')
                         if fields.get('出身地'):parts.append('出身于'+zh(fields['出身地'])+'。')
@@ -1538,13 +1538,13 @@ def build():
                         if external_registration and label in ['所属', '所属厩舍']:
                             label = '地方登记所属' if label == '所属' else '地方登记厩舍'
                         if fields.get(field) and not any(row[0]==label for row in values):
-                            values.append([label,date_text(fields[field]) if label=='生日' else person_label(fields[field]) if field=='所属厩舎' else zh(fields[field])])
+                            values.append([label,date_text(fields[field]) if label=='生日' else person_label(fields[field]) if label in ['所属','所属厩舍','地方登记所属','地方登记厩舍'] else zh(fields[field])])
                     for field,label in [('初騎乗日','地方首次骑乘'),('初出走日','地方首次管理出赛'),('初勝利日','地方首次胜利')]:
                         if fields.get(field):values.append([label,date_text(fields[field])])
                     if entry.get('reading'):item.setdefault('aliases',[]).append(entry['reading'])
                     if not external_registration: current.setdefault('status','已退役' if entry['status']=='retired' else '现役')
                     if not current.get('paragraphs'):
-                        current['paragraphs']=[{'title':'人物资料','text':item['zh']+'曾任'+zh(fields.get('所属',''))+('骑手。' if role=='jockey' else '调教师。') if entry['status']=='retired' else item['zh']+'是'+zh(fields.get('所属',''))+('所属骑手。' if role=='jockey' else '所属调教师。')}]
+                        current['paragraphs']=[{'title':'人物资料','text':item['zh']+'曾任'+person_label(fields.get('所属',''))+('骑手。' if role=='jockey' else '调教师。') if entry['status']=='retired' else item['zh']+'是'+person_label(fields.get('所属',''))+('所属骑手。' if role=='jockey' else '所属调教师。')}]
                 for profile in official.get('hall_people', {}).values():
                     role = profile['role']
                     if role not in role_data or norm(canonical_person(profile['name'], role, profile['source'])) != norm(item['ja']): continue
