@@ -631,6 +631,27 @@ def farm_photos(html,url,name):
         if not photos: raise ValueError('Breeders Stallion Station facility photographs are missing')
         return list(photos.values())
     if farm_name(name) not in farm_name(text(soup)):return []
+    if url == 'https://shimizubokujooo1.my.canva.site/':
+        if farm_name(name) != '清水牧場' or text(soup.title) != '有限会社 清水牧場':
+            raise ValueError('Shimizu Farm official website identity changed')
+        scenes = {'images/a4be2ca3a4e8464a35510dc6147647f6.jpg': '放牧地',
+                  'images/9172da67291e9ad060621f102c46c1c7.jpg': '厩舍外观'}
+        photos = {image['src']: {'url': urljoin(url, image['src']), 'type': scenes[image['src']],
+                  'reported_caption': '', 'source': url, 'context_year': ''}
+                  for image in soup.select('img[src]') if image['src'] in scenes}
+        if len(photos) != len(scenes): raise ValueError('Shimizu Farm scenery photographs are missing')
+        return list(photos.values())
+    if url == 'https://uma-furusato.com/column/entry-67100.html':
+        if farm_name(name) != '伏木田牧場' or not soup.title or not text(soup.title).startswith('ファインモーションを訪ねて～伏木田牧場 |'):
+            raise ValueError('Fushikida Farm report identity changed')
+        label = '日高地方にも、もう間もなく冬の便りが届く'
+        captions = [node for node in soup.select('.imageList .caption') if text(node) == label]
+        container = captions[0].find_parent('li') if len(captions) == 1 else None
+        anchor = container.select_one('a[href]') if container else None
+        original = urljoin(url, anchor['href']) if anchor and anchor.select_one('img') else ''
+        if original != 'https://uma-furusato.com/archives/011/202511/copy_5l-e422a3020a585596c0c00b6ea885ca953c5c2ceabae0066a44d99c8171f7f3c8.jpg':
+            raise ValueError('Fushikida Farm pasture photograph is missing')
+        return [{'url': original, 'type': '秋季放牧地', 'reported_caption': label, 'source': url, 'context_year': ''}]
     wix_guides = {
         'https://www.bigredfarm.jp/blank-301': ('ビッグレッドファーム', '一般見学のご案内 | ビッグレッドファーム',
             '_MG_3312.JPG', '/media/7fda23_8d684c05c0db4b8db83763abab1d87f3~mv2.jpg', '牧场入口与设施'),

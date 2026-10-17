@@ -35926,6 +35926,31 @@
         "source": "https://www.ktr.mlit.go.jp/ktr_content/content/000831403.pdf#page=78",
         "url": "/data/racing/media/farm-0000002543-katashina.jpg"
       }
+    ],
+    "fushikida-farm": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202511/copy_5l-e422a3020a585596c0c00b6ea885ca953c5c2ceabae0066a44d99c8171f7f3c8.jpg",
+        "type": "秋季放牧地",
+        "reported_caption": "日高地方にも、もう間もなく冬の便りが届く",
+        "source": "https://uma-furusato.com/column/entry-67100.html",
+        "context_year": ""
+      }
+    ],
+    "farm-0000001505": [
+      {
+        "url": "https://shimizubokujooo1.my.canva.site/images/a4be2ca3a4e8464a35510dc6147647f6.jpg",
+        "type": "放牧地",
+        "reported_caption": "",
+        "source": "https://shimizubokujooo1.my.canva.site/",
+        "context_year": ""
+      },
+      {
+        "url": "https://shimizubokujooo1.my.canva.site/images/9172da67291e9ad060621f102c46c1c7.jpg",
+        "type": "厩舍外观",
+        "reported_caption": "",
+        "source": "https://shimizubokujooo1.my.canva.site/",
+        "context_year": ""
+      }
     ]
   },
   "farm_image_failures": {},

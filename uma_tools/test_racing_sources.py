@@ -784,6 +784,20 @@ class ResultEditionTests(unittest.TestCase):
         self.assertFalse(data['failures'])
         self.assertEqual([row['prototype_id'] for row in next(iter(data['supplemental_races'].values()))['entrants']], ['bonecrusher','second'])
 
+    def test_farm_scenery_excludes_template_assets_and_horse_portraits(self):
+        source = 'https://shimizubokujooo1.my.canva.site/'
+        html = ('<title>有限会社 清水牧場</title><img src="images/a4be2ca3a4e8464a35510dc6147647f6.jpg">'
+                '<img src="images/9172da67291e9ad060621f102c46c1c7.jpg"><img src="images/interior.jpg">')
+        self.assertEqual([p['type'] for p in farm_photos(html,source,'清水牧場')],['放牧地','厩舍外观'])
+        with self.assertRaises(ValueError): farm_photos(html.replace('9172da67291e9ad060621f102c46c1c7','other'),source,'清水牧場')
+        source = 'https://uma-furusato.com/column/entry-67100.html'
+        image = 'https://uma-furusato.com/archives/011/202511/copy_5l-e422a3020a585596c0c00b6ea885ca953c5c2ceabae0066a44d99c8171f7f3c8.jpg'
+        html = ('<title>ファインモーションを訪ねて～伏木田牧場 | 馬産地コラム</title><ul class="imageList">'
+                '<li><a href="portrait.jpg"><img src="portrait.jpg"></a><span class="caption">顔には白いものが混じるようになった</span></li>'
+                '<li><a href="'+image+'"><img src="thumb.jpg"></a><span class="caption">日高地方にも、もう間もなく冬の便りが届く</span></li></ul>')
+        self.assertEqual([p['url'] for p in farm_photos(html,source,'伏木田牧場')],[image])
+        with self.assertRaises(ValueError): farm_photos(html.replace('冬の便り','秋の便り'),source,'伏木田牧場')
+
     def test_nar_history_keeps_the_edition_and_excludes_current_results(self):
         source = 'https://www.keiba.go.jp/dirtgraderace/2026/0311_diolitekinen/introduction.html'
         html = '<title>レース紹介｜ダイオライト記念 2026年｜ダートグレード競走特設サイト</title><section id="history"><h2>歴史</h2><p>1956年に創設。<span class="name_writer">（筆者）</span></p></section><section id="result">当年の優勝馬</section>'
