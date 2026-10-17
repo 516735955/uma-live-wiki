@@ -2360,6 +2360,7 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race_name('京都牝馬特別'), race_name('京都牝馬ステークス'))
         self.assertEqual(race_name('香港国際カップ'), race_name('香港カップ'))
         self.assertEqual(race_name('夕刊フジ賞クリスタルカップ'), race_name('クリスタルカップ'))
+        self.assertEqual(race_name('夕刊フジ杯オパールステークス'), race_name('オパールステークス'))
         self.assertEqual(race_name('時事通信杯フラワーカップ'), race_name('フラワーカップ'))
         self.assertEqual(race_name('3歳牝馬ステークス', '中山', '1985-12-14'), race_name('フェアリーステークス'))
         self.assertNotEqual(race_name('3歳牝馬ステークス', '阪神', '1985-12-14'), race_name('フェアリーステークス'))
