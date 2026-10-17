@@ -43,10 +43,15 @@ def nar_history(html, source):
     year = re.search(r'/dirtgraderace/(\d{4})/', source)
     title = re.fullmatch(r'レース紹介[｜|](.+?)(?:\s+(\d{4})年)?[｜|]ダートグレード競走特設サイト', soup.title.get_text(strip=True) if soup.title else '')
     history = soup.select_one('section#history')
+    if re.fullmatch(r'https://www\.keiba\.go\.jp/raceseries/race/ds\d{4}/\d{4}/introduction\.html', source):
+        year = re.search(r'/ds(\d{4})/', source)
+        title = re.fullmatch(r'レース紹介[｜|](.+?)[｜|]ダービーシリーズ(\d{4})[｜|]シリーズ競走特設サイト -10 RACE SERIES- 地方競馬', soup.title.get_text(strip=True) if soup.title else '')
+        history = soup.select_one('#introduction section.race_contents')
     if not year or not title or (title[2] and year[1] != title[2]) or not history:
         raise ValueError('NAR race history identity or section is missing')
     for writer in history.select('.name_writer'): writer.decompose()
-    paragraphs = [node.get_text(' ', strip=True) for node in history.select('p') if node.get_text(strip=True)]
+    selector = 'p.txt_read' if '/raceseries/race/' in source else 'p'
+    paragraphs = [node.get_text(' ', strip=True) for node in history.select(selector) if node.get_text(strip=True)]
     if not paragraphs: raise ValueError('NAR race history text is missing')
     return {'name': title[1], 'year': int(year[1]), 'description': '\n'.join(paragraphs), 'source': source}
 

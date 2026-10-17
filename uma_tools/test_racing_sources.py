@@ -801,6 +801,19 @@ class ResultEditionTests(unittest.TestCase):
         read.assert_called_once_with(source.replace('introduction.html', 'common/navigation.html'))
         with self.assertRaises(ValueError): nar_introduction_link('<a href="https://example.com/introduction.html">other</a>', card, read)
 
+    def test_nar_derby_history_joins_renamed_editions_without_result_or_course_text(self):
+        from racing_pipeline.honors import race_name
+        source = 'https://www.keiba.go.jp/raceseries/race/ds2022/0607/introduction.html'
+        html = ('<title>レース紹介｜東海ダービー｜ダービーシリーズ2022｜シリーズ競走特設サイト -10 RACE SERIES- 地方競馬</title>'
+                '<div id="introduction"><section class="race_contents"><p class="txt_read">1996〜2004年は名古屋優駿。'
+                '<span class="name_writer">（筆者）</span></p><p>コース紹介</p><table><tr><td>最近の勝馬</td></tr></table></section></div>')
+        row = nar_history(html, source)
+        self.assertEqual((row['name'],row['year'],row['description']), ('東海ダービー',2022,'1996〜2004年は名古屋優駿。'))
+        self.assertEqual(race_name('名古屋優駿'),race_name('東海ダービー'))
+        self.assertEqual(race_name('東海優駿'),race_name('東海ダービー'))
+        self.assertNotEqual(race_name('東海優駿'),race_name('東海ステークス'))
+        with self.assertRaises(ValueError): nar_history(html.replace('ダービーシリーズ2022','ダービーシリーズ2021'),source)
+
     def test_hkjc_bilingual_people_use_named_columns_and_keep_initials_unresolved(self):
         header = 'Saddle Cloth No./ 馬號\x07Reserve/ 後備\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07練馬師\x07Jockey\x07騎師\x07\x07'
         rows = '1\x07\x07\x07First (AUS)\x07第一匹\x07Chris Waller\x07華禮納\x07Damian Lane\x07連達文\x07\x07'

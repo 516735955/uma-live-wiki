@@ -41022,6 +41022,18 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-東海ダービー": {
+      "zh": "东海优骏",
+      "ja": "東海優駿",
+      "en": "Tokai Yushun",
+      "aliases": ["東海優駿", "東海ダービー", "名古屋優駿", "东海德比", "名古屋优骏", "Tokai Derby"],
+      "description": "名古屋的三岁马地区经典，曾以东海德比、名古屋优骏等名称举行。",
+      "paragraphs": [
+        {"title": "历次更名与交流范围", "text": "1996至2004年，比赛以名古屋优骏之名作为JRA交流重赏举行。2005年改回地方所属马限定，并恢复东海德比的名称；此后一度面向兵库、金泽等地所属马开放，2017年加入德比系列时改为东海地区限定。现行名称为东海优骏。"},
+        {"title": "旧场与新场", "text": "在2022年的名古屋三冠赛程中，比赛是继骏蹄赏之后的第二关。2021年的比赛在旧场泥地1900米举行，2022年随赛场迁至弥富而改在新场2000米举行。1988年三月斗将与2000年爱丽数码参加的，均是名古屋旧场时期的比赛。"}
+      ],
+      "sources": [{"label": "NAR · 2022年赛事沿革", "url": "https://www.keiba.go.jp/raceseries/race/ds2022/0607/introduction.html"}, {"label": "NAR · 名古屋优骏历史优胜马", "url": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=24&k_raceNo=725"}, {"label": "笠松赛马场 · 东海经典赛程（2026）", "url": "https://www.kasamatsu-keiba.com/news/detail/1500"}]
+    },
     "event-サファイヤステークス": {
       "zh": "蓝宝石锦标",
       "description": "曾在秋季举行的三岁牝马重赏，是旧制伊丽莎白女王杯的前哨战。",
