@@ -54,6 +54,9 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us': ('ドンカスター', 'About Us | Doncaster Racecourse', {
+            '/DoncasterRacecourse/images/upload/bf37e6be-0d7c-400c-93de-0aa9c2008319.jpg': '从看台望向草地赛道',
+            '/DoncasterRacecourse/images/upload/5e7a786e-95c6-4e49-9082-591b8e3615ce.jpg': '圣烈治马节的观众区'}),
         'https://hicbc.com/magazine/article/?id=post-5951': ('旧名古屋競馬場', 'さよなら「どんこ競馬場」　73年の歴史に幕を下ろした最後の1日 | CBC MAGAZINE（CBCマガジン）', {
             '/magazine/assets/images/post-5951/1649680728e3tob-medium.jpg.webp': '早期场内建筑（2022年报道）',
             '/magazine/assets/images/post-5951/1649680765x6w0g-medium.jpg.webp': '旧场鸟瞰（2022年报道）'}),
@@ -95,6 +98,8 @@ def operator_course_photos(html, url, expected_name):
             raise ValueError('Operator venue guide identity changed')
         photos = {}
         candidates = [image['src'] for image in soup.select('img[src]')]
+        if urlsplit(url).hostname == 'www.doncaster-racecourse.co.uk':
+            candidates = [image['data-src'] for image in soup.select('img[data-src]')]
         if urlsplit(url).hostname == 'hicbc.com':
             candidates = [image['src'] for figure in soup.select('figure.wp-block-image')
                           if figure.find('figcaption') and figure.find('figcaption').get_text(' ', strip=True) == 'CBCテレビ：画像 『チャント！』'

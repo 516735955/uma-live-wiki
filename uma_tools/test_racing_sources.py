@@ -442,6 +442,19 @@ class ResultEditionTests(unittest.TestCase):
         with self.assertRaises(ValueError): operator_course_photos(html, source, '笠松')
         with self.assertRaises(ValueError): operator_course_photos(html.replace('pic_stand_full.jpeg', 'other.jpg'), source, '船橋')
 
+    def test_doncaster_course_photos_read_lazy_images_without_placeholders_or_sponsors(self):
+        url = 'https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us'
+        paths = ['/DoncasterRacecourse/images/upload/'+name+'.jpg' for name in [
+            'bf37e6be-0d7c-400c-93de-0aa9c2008319', '5e7a786e-95c6-4e49-9082-591b8e3615ce']]
+        html = '<title>About Us | Doncaster Racecourse</title>'
+        html += ''.join('<img src="data:image/svg+xml;base64,cGxhY2Vob2xkZXI=" data-src="'+path+'">' for path in paths)
+        html += '<img data-src="/DoncasterRacecourse/images/sponsors/betfred-logo.png">'
+        profile = operator_course_photos(html, url, 'ドンカスター')
+        self.assertEqual([image['url'] for image in profile['images']], ['https://www.doncaster-racecourse.co.uk'+path for path in paths])
+        for changed in [html.replace('data-src=', 'data-placeholder='), html.replace(paths[0], 'https://other.example'+paths[0])]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, url, 'ドンカスター')
+        with self.assertRaises(ValueError): operator_course_photos(html, url, 'ニューマーケット')
+
     def test_france_galop_course_photos_use_the_named_gallery_and_exclude_maps(self):
         url = 'https://www.france-galop.com/fr/hippodromedeauville'
         html = '<title>Deauville | France Galop</title><img src="/sites/default/files/hippo_deauville.png">'

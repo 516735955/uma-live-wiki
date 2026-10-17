@@ -39982,6 +39982,7 @@
       "sources": [{"label": "伊利诺伊州历史保护部门 雅灵顿园建筑与历史档案", "url": "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-3.pdf"}, {"label": "美国赛马会 2022年北美赛场年鉴", "url": "https://www.thejockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf"}]
     },
     "course-ドンカスター": {
+      "photo_source": "https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us",
       "en": "Doncaster Racecourse", "country": "英国", "region": "南约克郡唐卡斯特", "status": "使用中", "surfaces": ["草地"],
       "official_url": "https://www.doncaster-racecourse.co.uk/", "description": "英国圣烈治大赛的举办地，兼办平地与障碍比赛。",
       "facts": [["所在地", "英国 · 南约克郡唐卡斯特"], ["方向", "左回、直线赛道"], ["场地", "草地"]],

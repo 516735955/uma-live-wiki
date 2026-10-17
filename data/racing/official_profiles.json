@@ -71240,6 +71240,23 @@
           "credit": "CBC电视《Chant!》"
         }
       ]
+    },
+    "course-ドンカスター": {
+      "name": "ドンカスター",
+      "source": "https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.doncaster-racecourse.co.uk/DoncasterRacecourse/images/upload/bf37e6be-0d7c-400c-93de-0aa9c2008319.jpg",
+          "label": "从看台望向草地赛道",
+          "source": "https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us"
+        },
+        {
+          "url": "https://www.doncaster-racecourse.co.uk/DoncasterRacecourse/images/upload/5e7a786e-95c6-4e49-9082-591b8e3615ce.jpg",
+          "label": "圣烈治马节的观众区",
+          "source": "https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us"
+        }
+      ]
     }
   },
   "course_photo_failures": {},
