@@ -33,6 +33,19 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_facility_diary_selects_its_captioned_sign_not_other_horse_photographs(self):
+        source = 'https://www.loveuma.jp/post/nld_221227'
+        filename = 'e14c62_74c04c4de8ae4a19b5257bb4db80c444~mv2.jpg'
+        info = json.dumps({'imageData': {'uri': filename}})
+        html = '<title>波乱万丈の2022年❗️ノーザンレイクニュース📰ベスト10を一挙にご紹介✨</title><article><p>文：佐々木 祥恵</p><img src="other-horse.jpg"><wow-image data-image-info=\''+info+'\'><img src="https://static.wixstatic.com/media/'+filename+'/v1/fill/example.jpg"></wow-image><p>6月22日、念願の看板を設置</p><img src="merchandise.jpg"></article>'
+        photos = farm_photos(html, source, '合同会社ノーザンレイク')
+        self.assertEqual(len(photos), 1)
+        self.assertEqual(photos[0]['url'], 'https://static.wixstatic.com/media/'+filename)
+        self.assertEqual(photos[0]['type'], '入口标牌（2022年）')
+        for change in [html.replace('念願の看板', '別の看板'), html.replace('static.wixstatic.com','example.com')]:
+            with self.assertRaises(ValueError): farm_photos(change, source, 'ノーザンレイク')
+        with self.assertRaises(ValueError): farm_photos(html, source, 'ノーザンファーム')
+
     def test_event_summaries_link_the_final_official_winner_without_creating_entities(self):
         winner = {'place': '1', 'zh': '马甲', 'prototype_id': 'a', 'horse_id': 'card-a', 'jockey_name': '骑手甲', 'jockey_id': 'person-a'}
         catalog = {'races': {'race': {'course_id': 'course-a', 'entrants': [{'place': '2', 'zh': '马乙'}, winner]}},

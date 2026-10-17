@@ -553,6 +553,24 @@ def club_logo(html, url, selector, required_title, publisher=''):
 
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
+    if url == 'https://www.loveuma.jp/post/nld_221227':
+        expected = '波乱万丈の2022年❗️ノーザンレイクニュース📰ベスト10を一挙にご紹介✨'
+        if farm_name(name).removeprefix('合同会社') != 'ノーザンレイク' or text(soup.title) != expected:
+            raise ValueError('Northern Lake diary does not identify the expected facility')
+        captions = [p for p in soup.select('article p') if text(p) == '6月22日、念願の看板を設置']
+        if len(captions) != 1 or not re.search(r'文[:：]\s*佐々木\s*祥恵', text(soup)):
+            raise ValueError('Northern Lake diary sign caption or attribution is missing')
+        image = captions[0].find_previous('wow-image')
+        try: info = json.loads(image.get('data-image-info', '')) if image else {}
+        except (TypeError, ValueError): info = {}
+        filename = info.get('imageData', {}).get('uri', '')
+        img = image.select_one('img[src]') if image else None
+        source = urlsplit(img['src']) if img else None
+        if not re.fullmatch(r'[a-f\d]{6}_[a-f\d]{32}~mv2\.(?:jpg|png)', filename) or not source or source.hostname != 'static.wixstatic.com' or not source.path.startswith('/media/'+filename+'/'):
+            raise ValueError('Northern Lake diary sign image is missing or conflicts with its original')
+        return [{'url': 'https://static.wixstatic.com/media/'+filename, 'type': '入口标牌（2022年）',
+                 'reported_caption': text(captions[0]), 'source': url, 'context_year': '',
+                 'credit': 'Loveuma.《北方湖日记》'}]
     if url == 'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86':
         section = soup.select_one('#block548-86')
         heading = section.select_one('.record-title') if section else None

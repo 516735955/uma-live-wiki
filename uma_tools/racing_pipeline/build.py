@@ -1515,7 +1515,8 @@ def build():
                 for image in official.get('farm_images',{}).get(key,[]):
                     if not any(existing['url']==image['url'] for existing in item.get('images',[])):
                         facility_photos.append({'url':image['url'],'label':item['zh']+' · '+image['type']+
-                            ('（'+image['context_year']+'年赛事报道配图）' if image.get('context_year') else ''),'source':image['source']})
+                            ('（'+image['context_year']+'年赛事报道配图）' if image.get('context_year') else ''),'source':image['source'],
+                            **({'credit': image['credit']} if image.get('credit') else {})})
                 item['images'] = [*facility_photos, *item.get('images', [])]
                 if not item.get('photo') and item.get('images'):item['photo']=item['images'][0]['url']
             if kind=='clubs' and (logo:=official.get('club_logos',{}).get(key)):

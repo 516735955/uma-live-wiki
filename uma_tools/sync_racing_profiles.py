@@ -604,6 +604,7 @@ def collect_farm_images(data):
                                'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86',
                                'http://www.eaststud.com/', 'https://www.eaststud.com/',
                                'https://www.koiwai.co.jp/history', 'https://www.bigredfarm.jp/blank-301',
+                               'https://www.loveuma.jp/post/nld_221227',
                                'https://gattyadatteva.wixsite.com/akitabokujo', 'https://watanabeuma.jp/']):
                 requests.append((key,farm['ja'],url))
     collected={}
