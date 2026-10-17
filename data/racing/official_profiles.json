@@ -70434,6 +70434,60 @@
       "revision_id": 1373582584,
       "revised_at": "2026-09-06T19:24:46Z",
       "source": "https://en.wikipedia.org/wiki/Grosser_Preis_von_Baden"
+    },
+    "https://en.wikipedia.org/wiki/San_Luis_Rey_Stakes": {
+      "name": "San Luis Rey Stakes",
+      "title": "San Luis Rey Stakes",
+      "first_year": 1952,
+      "description": "The San Luis Rey Stakes is an American Thoroughbred horse race run annually at Santa Anita Park in Arcadia, California. Held during the third week of March, the Grade III event is open to horses of either gender, age four and up, willing to race one and one-half miles (12 furlongs) on the turf. The race normally begins on Santa Anita's downhill chute; from this position horses race down the hill and cross the dirt track before running one complete lap of the main turf course. Prior to 1955, the race was restricted to California-foaled three-year-olds and in 1958 and 1959 to three-year-olds and up. It was contested on dirt at 7 furlongs in 1952, 6 furlongs in 1953, one mile in 1954, and at 1 1/2 miles in 1962. The race was transferred to the dirt track in 1975 and in 1989 was started on the backstretch instead of its normal position on the hillside. Two divisions were run in 1966, 1967, 1968 and 1970. In its 66th running in 2013, Bright Thought won with a final time of 2:22.72, a world record time for 1 1/2 miles that stood for only one week; Twilight Eclipse lowered the standard at Gulfstream Park one week later.",
+      "current_conditions": {
+        "class": "Grade III",
+        "location": "Santa Anita Park Arcadia, California, United States",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "1 1/2 miles (12 furlongs)",
+        "surface": "Turf",
+        "qualification": "Four-year-olds & up"
+      },
+      "revision_id": 1372248170,
+      "revised_at": "2026-08-31T00:41:53Z",
+      "source": "https://en.wikipedia.org/wiki/San_Luis_Rey_Stakes",
+      "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/UAE_Derby": {
+      "name": "UAE Derby",
+      "title": "UAE Derby",
+      "first_year": 2000,
+      "description": "The UAE Derby is a Group 2 flat horse race in the United Arab Emirates for three-year-old thoroughbreds run over a distance of 1,900 metres (approximately 9.5 furlongs) on dirt at Meydan Racecourse in Dubai. It takes place annually during the Dubai World Cup Night on the last Saturday in March. It was first run in 2000 and attained Group 2 status two years later. The distance of the race was increased to 2,000 metres (10 furlongs) in 2002, before reverting to 1,800 metres in 2004, and increased again to 1,900 meters in 2010. The race is open to both Northern and Southern Hemisphere three-year-olds. The UAE Derby currently offers a purse of US$2.5 million. Considered a major race leading up to the Kentucky Derby in the United States, the top UAE Derby finishers received Kentucky Derby points from 2013 until 2024. Starting in 2025, the UAE Derby will be part of a separate series of Kentucky Derby prep races covering Europe and the Middle East.",
+      "current_conditions": {
+        "class": "Group 2",
+        "location": "Meydan Racecourse Dubai, United Arab Emirates",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "1,900 metres (1 3/16 miles)",
+        "surface": "dirt, left-handed",
+        "qualification": "3-year-olds from the Northern & 4-year-olds from the Southern Hemisphere"
+      },
+      "revision_id": 1376974777,
+      "revised_at": "2026-09-27T05:32:08Z",
+      "source": "https://en.wikipedia.org/wiki/UAE_Derby",
+      "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/Dubai_Sheema_Classic": {
+      "name": "Dubai Sheema Classic",
+      "title": "Dubai Sheema Classic",
+      "first_year": 1998,
+      "description": "The Dubai Sheema Classic is a Group 1 flat horse race in the United Arab Emirates open to thoroughbreds which are four-years-old or above. It is run over a distance of 2,400 metres (approximately 1 1/2 miles; 2410 metres since 2010) on the turf track at Meydan Racecourse, Dubai, and it takes place annually during the Dubai World Cup Night in March. The race was first run in 1998, and it was initially titled as the Dubai Turf Classic. The present name was introduced two years later. The event attained Group 1 status in 2002. Prior to 2010 it was run at Nad Al Sheba Racecourse. The Dubai Sheema Classic currently offers a purse of US$6 million making it and the Dubai Turf race two of the most valuable turf races in the world.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Meydan Racecourse Dubai",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "2,410 metres (1 1/2 miles) ''(2,400 metres prior to 2010)''",
+        "surface": "Turf",
+        "qualification": "For Southern Hemisphere 3 year olds and Northern Hemisphere four year olds"
+      },
+      "revision_id": 1370298406,
+      "revised_at": "2026-08-20T08:08:57Z",
+      "source": "https://en.wikipedia.org/wiki/Dubai_Sheema_Classic",
+      "section": "lead"
     }
   },
   "wikipedia_race_term_failures": {},

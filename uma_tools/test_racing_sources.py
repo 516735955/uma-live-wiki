@@ -61,6 +61,22 @@ class ResultEditionTests(unittest.TestCase):
                 (html.replace('<p>MULTIPLE WINNERS</p>', '<p>BACKGROUND</p>'), source, 'Coronation Cup', 'BACKGROUND')]:
             with self.assertRaises(ValueError): jockey_club_history(page, url, name, heading)
 
+    def test_explicit_race_lead_excludes_the_infobox_and_winners_without_history_fallback(self):
+        lead = ('The Dubai Sheema Classic was first held in 1998 at Nad Al Sheba. '
+                'It was originally named the Dubai Turf Classic and received its present name in 2000.')
+        content = ('{{Short description|Group 1 flat race}}{{Infobox horseraces|horse race=Dubai Sheema Classic'
+                   '|race type=Flat|distance=2410 metres}}'+lead+'<ref>Unrelated source title</ref>'
+                   '\n==Winners==\nDo not import the results table')
+        page = {'title': 'Dubai Sheema Classic', 'revisions': [{'slots': {'main': {'content': content}}}]}
+        result = wikipedia_race_history(page, 'Dubai Sheema Classic', section='lead')
+        self.assertEqual(result['description'], lead)
+        self.assertEqual(result['section'], 'lead')
+        self.assertEqual(result['current_conditions']['distance'], '2410 metres')
+        with self.assertRaisesRegex(ValueError, 'history section'):
+            wikipedia_race_history(page, 'Dubai Sheema Classic')
+        with self.assertRaises(ValueError): wikipedia_race_history(page, 'Dubai Turf', section='lead')
+        with self.assertRaises(ValueError): wikipedia_race_history(page, 'Dubai Sheema Classic', section='winners')
+
     def test_archive_entrant_requires_full_identity_and_matching_participation(self):
         raw = {'name': 'Dakota Phone ダコタフォン', 'birthday': '2005-04-02',
                'parents': [{'name': 'Zavata'}, {'name': 'World of Gold'}],

@@ -98,7 +98,8 @@ def collect_wikipedia_race_terms(data):
             source = requests.get(page.get('title', ''))
             if not source: continue
             try:
-                accepted[source['url']] = wikipedia_race_history(page, source['race_name'])
+                accepted[source['url']] = wikipedia_race_history(page, source['race_name'],
+                                                                section=source.get('history_section', 'history'))
                 failures.pop(source['url'], None)
             except ValueError as error: failures[source['url']] = str(error)[:150]
     print('Wikipedia race histories', len(accepted), 'unresolved', len(failures), flush=True)

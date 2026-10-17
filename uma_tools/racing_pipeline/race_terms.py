@@ -85,8 +85,8 @@ def pdf_text(payload, page=None):
     return pages
 
 
-def wikipedia_race_history(page, expected):
-    """Read a matching race infobox and history, keeping current conditions separate."""
+def wikipedia_race_history(page, expected, *, section='history'):
+    """Read the selected prose section of an identified race article."""
     from horses_pipeline.text import extract_template, split_top_level, strip_markup
     from urllib.parse import quote
     def clean(raw):
@@ -98,7 +98,7 @@ def wikipedia_race_history(page, expected):
                     end = media.start()+link.end(); break
             if end is None: break
             raw = raw[:media.start()]+raw[end:]
-        raw = re.sub(r'\{\{\s*(?:citation needed|cn|fact|main|see also|further)\b[^{}]*\}\}', '', raw, flags=re.I)
+        raw = re.sub(r'\{\{\s*(?:citation needed|cn|fact|main|see also|further|short description|refimprove)\b[^{}]*\}\}', '', raw, flags=re.I)
         raw = re.sub(r'\{\{\s*(?:frac|sfrac)\s*\|\s*(\d+)\s*\|\s*(\d+)(?:\s*\|\s*(\d+))?\s*\}\}',
                      lambda m: m[1]+' '+m[2]+'/'+m[3] if m[3] else m[1]+'/'+m[2], raw, flags=re.I)
         return strip_markup(re.sub(r'<br\s*/?>', ' ', raw, flags=re.I))
@@ -117,9 +117,15 @@ def wikipedia_race_history(page, expected):
     name = clean(re.split(r'<br\s*/?>', fields.get('horse race', ''), flags=re.I)[0])
     if key(name) != key(expected) or not re.search(r'Flat|Thoroughbred|Hurdle|Steeplechase', fields.get('race type', ''), re.I):
         raise ValueError('Race infobox does not identify the expected horse race')
-    history = re.search(r'^==\s*History\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S)
-    if not history: raise ValueError('Race history section is missing')
-    raw = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>', '', history[1], flags=re.I | re.S)
+    if section == 'history':
+        history = re.search(r'^==\s*History\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S)
+        if not history: raise ValueError('Race history section is missing')
+        raw = history[1]
+    elif section == 'lead':
+        raw = re.split(r'^==[^=]', content.replace(template, '', 1), maxsplit=1, flags=re.M)[0]
+    else:
+        raise ValueError('Race article prose section is unsupported')
+    raw = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>', '', raw, flags=re.I | re.S)
     description = clean(raw)
     if len(description) < 100: raise ValueError('Race history text is missing')
     current = {field: clean(fields[field]) for field in
@@ -128,7 +134,8 @@ def wikipedia_race_history(page, expected):
     return {'name': name, 'title': title, 'first_year': int(year[1]) if year else None,
             'description': description, 'current_conditions': current,
             'revision_id': revision.get('revid'), 'revised_at': revision.get('timestamp', ''),
-            'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_'))}
+            'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_')),
+            **({'section': 'lead'} if section == 'lead' else {})}
 
 
 def jockey_club_history(html, source, expected, heading):

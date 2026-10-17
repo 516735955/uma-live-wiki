@@ -1,5 +1,8 @@
 {
   "names": {
+    "ミシェルキー": "米歇尔基",
+    "T. V. Genie": "T.V.精灵",
+    "タケノハツ": "竹野初",
     "ノーザンウォーカー": "北方行者",
     "Hooplah": "胡普拉",
     "カロラインレディ": "卡罗琳女士",
@@ -33212,6 +33215,19 @@
     "レデイアンドレ": "淑女安德烈"
   },
   "owner_names": {
+    "Glen Oak Farm & Gainesway Farm": "格伦奥克牧场与盖恩斯韦牧场",
+    "Masaichiro Abe": "阿部雅一郎",
+    "Robert Steven Stables": "罗伯特·史蒂文马房",
+    "Lazy Lane Stables Inc.": "莱齐莱恩育马公司",
+    "Takashi Watanabe": "渡边隆",
+    "Phillips Racing Partnership & John Phillips": "菲利普斯赛马合伙企业与约翰·菲利普斯",
+    "P. Hardy": "P. 哈迪",
+    "Catesby W. Clay & Peter J. Callahan": "凯茨比·W·克莱与彼得·J·卡拉汉",
+    "Echo Valley Horse Farm & Swettenham Stud": "回声谷牧场与斯维滕纳姆牧场",
+    "Takahiro Wada": "和田孝弘",
+    "Barronstown Stud and Orpendale": "巴伦斯敦牧场与奥彭代尔",
+    "Shell Bloodstock": "谢尔育马",
+    "P. J. B. O'Callaghan": "P·J·B·奥卡拉汉",
     "Ogden Mills Phipps": "奥格登·米尔斯·菲普斯",
     "Robin F. Scully": "罗宾F.斯卡利", "Robin F.Scully": "罗宾F.斯卡利",
     "Claude Darty": "克洛德·达尔蒂", "Edmund A. Gann": "埃德蒙A.甘恩", "Edmund A.Gann": "埃德蒙A.甘恩",
@@ -40928,6 +40944,32 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-ドバイシーマクラシック": {
+      "en": "Dubai Sheema Classic",
+      "facts": [["创设", "1998年"], ["采用现名", "2000年"], ["升为GI", "2002年"]],
+      "paragraphs": [
+        {"title": "创设与更名", "text": "迪拜司马经典赛于1998年在纳德谢巴赛马场创设，最初名为迪拜草地经典赛，2000年采用现名，2002年升为GI。比赛是迪拜世界杯日的主要草地赛事之一。"},
+        {"title": "迁至美丹", "text": "2010年随迪拜世界杯日迁至美丹赛马场，草地赛距由2400米调整为2410米。黄金旅程、真心呼唤与贵妇人等日本训练马曾在本赛事取胜。"}
+      ],
+      "sources": [{"label": "维基百科 · 迪拜司马经典赛沿革", "url": "https://en.wikipedia.org/wiki/Dubai_Sheema_Classic", "race_name": "Dubai Sheema Classic", "history_section": "lead"}]
+    },
+    "event-uaeダービー": {
+      "en": "UAE Derby",
+      "facts": [["创设", "2000年"], ["升为GII", "2002年"], ["采用1900米", "2010年"]],
+      "paragraphs": [
+        {"title": "创设与赛距", "text": "阿联酋德比于2000年创设，面向三岁马，2002年升为GII。赛距在2002年增至2000米，2004年改回1800米，2010年迁至美丹后改为1900米。"},
+        {"title": "肯塔基德比前哨", "text": "比赛在迪拜世界杯日举行。2013年至2024年纳入肯塔基德比积分赛，2025年起归入独立的欧洲及中东资格系列。青春永驻在2024年赢得本赛事，随后赴美国参加肯塔基德比。"}
+      ],
+      "sources": [{"label": "维基百科 · 阿联酋德比沿革", "url": "https://en.wikipedia.org/wiki/UAE_Derby", "race_name": "UAE Derby", "history_section": "lead"}]
+    },
+    "event-サンルイレイステークス": {
+      "en": "San Luis Rey Stakes",
+      "paragraphs": [
+        {"title": "赛场与起跑", "text": "圣路易斯雷伊锦标在圣安妮塔赛马场举行，以草地一英里半、即12弗隆的长距离赛闻名。比赛通常从下坡赛道起跑，越过泥地主跑道后进入草地环道。"},
+        {"title": "早期条件与变更", "text": "早期赛距与表面曾多次调整：1952年为泥地七弗隆，1953年为泥地六弗隆，1954年为泥地一英里。1966、1967、1968和1970年曾分为两组举行；1975年曾转为泥地，1989年则改从后直道起跑。"}
+      ],
+      "sources": [{"label": "维基百科 · 圣路易斯雷伊锦标沿革", "url": "https://en.wikipedia.org/wiki/San_Luis_Rey_Stakes", "race_name": "San Luis Rey Stakes", "history_section": "lead"}]
+    },
     "event-プリンスオブウェールズステークス": {
       "en": "Prince of Wales's Stakes",
       "facts": [["创设", "1862年"], ["恢复举办", "1968年"], ["升为GI", "2000年"]],
