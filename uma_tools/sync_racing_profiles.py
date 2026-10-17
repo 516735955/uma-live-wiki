@@ -54,6 +54,21 @@ def collect_nar_terms(data):
     print('NAR official race histories', len(accepted), 'unresolved', len(failures), flush=True)
 
 
+def collect_local_operator_terms(data):
+    from racing_pipeline.race_terms import local_operator_history
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    requests = {source['url']: source['race_name'] for event in curated.values() for source in event.get('sources', [])
+                if source.get('local_history') and source.get('race_name')}
+    accepted = data.setdefault('local_race_terms', {})
+    failures = data.setdefault('local_race_term_failures', {})
+    for url, name in sorted(requests.items()):
+        try:
+            accepted[url] = local_operator_history(fetch(url), url, name)
+            failures.pop(url, None)
+        except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('Local operator race introductions', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_french_terms(data):
     from urllib.parse import urlsplit
     from racing_pipeline.race_terms import france_galop_history
@@ -1090,6 +1105,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
                 except Exception as error:data['race_term_failures'][link]=str(error)[:150]
         print('race name booklets',len(data['race_terms']),flush=True)
         collect_nar_terms(data)
+        collect_local_operator_terms(data)
         collect_french_terms(data)
         collect_british_terms(data)
         collect_wikipedia_race_terms(data)

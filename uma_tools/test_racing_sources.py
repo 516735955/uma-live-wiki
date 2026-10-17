@@ -303,6 +303,25 @@ class ResultEditionTests(unittest.TestCase):
                         html.replace(photo, 'https://example.com/photo.jpg')]:
             with self.assertRaises(ValueError): operator_course_photos(changed, source, '荒尾')
 
+    def test_local_operator_introduction_excludes_results_and_prize_tables(self):
+        from racing_pipeline.race_terms import local_operator_history
+        source = 'https://www.f-keiba.com/race/dirtgrade/heiwa2023.html'
+        html = ('<div class="h2-dirtgrade"><h2>第69回 平和賞（SIII）</h2><p>賞金 13000000円</p></div>'
+                '<h3><img alt="平和賞とは"></h3><p>1955年に重賞競走として制定。</p>'
+                '<h3><img alt="昨年のレース模様"></h3><p>昨年の優勝馬</p>')
+        row = local_operator_history(html, source, '平和賞')
+        self.assertEqual((row['year'], row['description']), (2023, '1955年に重賞競走として制定。'))
+        for changed in [html.replace('平和賞とは', '出走馬'), html.replace('第69回 平和賞', '第69回 クイーン賞')]:
+            with self.assertRaises(ValueError): local_operator_history(changed, source, '平和賞')
+        source = 'https://www.kasamatsu-keiba.com/news/detail/1500'
+        html = ('<div class="sec_in"><h2 class="l_title_h">第５０回 岐阜金賞（ＳＰⅠ） 特設ページ</h2>'
+                '<time>2026/09/25</time><h4>１ 実施日時・条件</h4><div><p>賞金1000万円</p></div>'
+                '<h4>２ レース概要</h4><div><p>３歳三冠の最終戦。</p></div>'
+                '<h4>３ 過去３年の結果</h4><div><p>過去の優勝馬</p></div></div>')
+        row = local_operator_history(html, source, '岐阜金賞')
+        self.assertEqual((row['year'], row['description']), (2026, '３歳三冠の最終戦。'))
+        with self.assertRaises(ValueError): local_operator_history(html.replace('レース概要', '出走予定馬'), source, '岐阜金賞')
+
     def test_negishi_museum_gallery_requires_historical_photo_captions(self):
         source = 'https://bajibunka.or.jp/uma/about.html'
         html = ('<title>馬の博物館</title><h2>根岸競馬場の歴史</h2>'

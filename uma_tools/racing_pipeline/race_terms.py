@@ -51,6 +51,42 @@ def nar_history(html, source):
     return {'name': title[1], 'year': int(year[1]), 'description': '\n'.join(paragraphs), 'source': source}
 
 
+def local_operator_history(html, source, expected_name):
+    """Read the race introduction section of a local operator's dated feature."""
+    soup = BeautifulSoup(html, 'lxml')
+    plain = lambda value: re.sub(r'\s+', '', unicodedata.normalize('NFKC', value))
+    paragraphs = []
+    if re.fullmatch(r'https://www\.f-keiba\.com/race/dirtgrade/heiwa(\d{4})\.html', source):
+        year = int(re.search(r'(\d{4})\.html$', source)[1])
+        heading = soup.select_one('.h2-dirtgrade h2')
+        if expected_name != '平和賞' or not heading or not re.fullmatch(
+                r'第\d+回平和賞\(S[ⅠⅡⅢIVX]+\)', plain(heading.get_text())):
+            raise ValueError('Funabashi race feature identity changed')
+        sections = [h for h in soup.select('h3') if h.select_one('img[alt="平和賞とは"]')]
+        if len(sections) != 1: raise ValueError('Funabashi race introduction is missing')
+        for node in sections[0].find_next_siblings():
+            if node.name in ['h2', 'h3']: break
+            if node.name == 'p' and node.get_text(strip=True): paragraphs.append(node.get_text(' ', strip=True))
+    elif re.fullmatch(r'https://www\.kasamatsu-keiba\.com/news/detail/\d+', source):
+        body = soup.select_one('.sec_in')
+        heading = body.select_one('.l_title_h') if body else None
+        issued = body.select_one('time') if body else None
+        match = re.fullmatch(r'(\d{4})/\d{2}/\d{2}', issued.get_text(strip=True) if issued else '')
+        if not heading or not match or not re.fullmatch(
+                r'第\d+回'+re.escape(expected_name)+r'\(SP[ⅠⅡⅢIVX]+\)特設ページ', plain(heading.get_text())):
+            raise ValueError('Kasamatsu race feature identity or date changed')
+        year = int(match[1])
+        sections = [h for h in body.select('h4') if plain(h.get_text()) == '2レース概要']
+        if len(sections) != 1: raise ValueError('Kasamatsu race introduction is missing')
+        for node in sections[0].find_next_siblings():
+            if node.name in ['h2', 'h3', 'h4']: break
+            paragraphs.extend(p.get_text(' ', strip=True) for p in node.select('p') if p.get_text(strip=True))
+    else:
+        raise ValueError('Unsupported local operator race introduction')
+    if not paragraphs: raise ValueError('Local race introduction text is missing')
+    return {'name': expected_name, 'year': year, 'description': '\n'.join(paragraphs), 'source': source}
+
+
 def france_galop_history(html, source):
     """Keep the official history section apart from the latest edition report."""
     soup = BeautifulSoup(html, 'lxml')
