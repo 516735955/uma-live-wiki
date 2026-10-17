@@ -282,6 +282,30 @@ def collect_stations(data):
     print('verified breeder portraits', len(data.get('breeder_horses', {})), flush=True)
 
 
+def collect_retraining_guides(data):
+    from racing_pipeline.facilities import retraining_directory, retraining_profile
+    from racing_pipeline.race_terms import pdf_text
+    from racing_pipeline.sources import pedigree_name
+    url = 'https://www.jra.go.jp/facilities/bajikouen/dressage.html'
+    accepted = data.setdefault('retraining_guides', {})
+    failures = data.setdefault('retraining_guide_failures', {})
+    try:
+        directory = retraining_directory(fetch(url), url)
+        horses = read_window(ROOT/'data/horses_details.js')
+        candidates = [key for key, horse in horses.items() if horse.get('cids')
+                      and pedigree_name(horse['ja']) == pedigree_name(directory['name'])]
+        if len(candidates) != 1: raise ValueError('JRA retraining horse has no unique prototype match')
+        key = candidates[0]
+        corpus = read_json(ROOT/'data/racing/source_records.json', {})
+        expected = corpus.get('jra_horses', {}).get(key, {}).get('profile', {})
+        source = directory['volumes'][0]['source']
+        profile = retraining_profile(pdf_text(fetch(source, binary=True)), source, directory['name'], expected)
+        accepted[key] = {**profile, 'directory': url, 'volumes': directory['volumes']}
+        failures.pop(url, None)
+    except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('verified retraining guides', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_retired_horses(data):
     from racing_pipeline.facilities import retired_horse
     from racing_pipeline.sources import horse_identity, profile_identity, pedigree_name
@@ -1005,6 +1029,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if retired_horses_only:
         collect_retired_horses(data)
+        collect_retraining_guides(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if stations_only:
         collect_stations(data)
@@ -1059,6 +1084,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     collect_stations(data)
     collect_retirement_notices(data)
     if not farms_only: collect_retired_horses(data)
+    if not farms_only: collect_retraining_guides(data)
     if not farms_only:collect_nar_people(data)
     horses=read_window(ROOT/'data/horses_details.js')
     corpus=read_json(ROOT/'data/racing/source_records.json',{})

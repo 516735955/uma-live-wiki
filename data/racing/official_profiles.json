@@ -70869,5 +70869,144 @@
         }
       ]
     }
-  }
+  },
+  "retraining_guides": {
+    "sononelfie": {
+      "name": "オースミイレブン",
+      "profile": {
+        "生年月日": "2007-03-23",
+        "父": "クロフネ",
+        "母": "ロジータ"
+      },
+      "published": "2015-02",
+      "retired_year": 2012,
+      "retired_season": "春",
+      "sex": "セン",
+      "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress01.pdf",
+      "directory": "https://www.jra.go.jp/facilities/bajikouen/dressage.html",
+      "volumes": [
+        {
+          "number": 1,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress01.pdf"
+        },
+        {
+          "number": 2,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress02.pdf"
+        },
+        {
+          "number": 3,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress03.pdf"
+        },
+        {
+          "number": 4,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress04.pdf"
+        },
+        {
+          "number": 5,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress05.pdf"
+        },
+        {
+          "number": 6,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress06.pdf"
+        },
+        {
+          "number": 7,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress07.pdf"
+        },
+        {
+          "number": 8,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress08.pdf"
+        },
+        {
+          "number": 9,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress09.pdf"
+        },
+        {
+          "number": 10,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress10.pdf"
+        },
+        {
+          "number": 11,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress11.pdf"
+        },
+        {
+          "number": 12,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress12.pdf"
+        },
+        {
+          "number": 13,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress13.pdf"
+        },
+        {
+          "number": 14,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress14.pdf"
+        },
+        {
+          "number": 15,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress15.pdf"
+        },
+        {
+          "number": 16,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress16.pdf"
+        },
+        {
+          "number": 17,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress17.pdf"
+        },
+        {
+          "number": 18,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress18.pdf"
+        },
+        {
+          "number": 19,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress19.pdf"
+        },
+        {
+          "number": 20,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress20.pdf"
+        },
+        {
+          "number": 21,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress21.pdf"
+        },
+        {
+          "number": 22,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress22.pdf"
+        },
+        {
+          "number": 23,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress23.pdf"
+        },
+        {
+          "number": 24,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress24.pdf"
+        },
+        {
+          "number": 25,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress25.pdf"
+        },
+        {
+          "number": 26,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress26.pdf"
+        },
+        {
+          "number": 27,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress27.pdf"
+        },
+        {
+          "number": 28,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress28.pdf"
+        },
+        {
+          "number": 29,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress29.pdf"
+        },
+        {
+          "number": 30,
+          "source": "https://www.jra.go.jp/facilities/bajikouen/pdf/dress30.pdf"
+        }
+      ]
+    }
+  },
+  "retraining_guide_failures": {}
 }

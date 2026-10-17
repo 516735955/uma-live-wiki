@@ -1390,6 +1390,18 @@ def build():
                 item['facts']=[row for row in item.get('facts',[]) if row[0]!=label]+([[label,value]] if value else [])
             item['sources']=list({source['url']:source for source in item.get('sources',[]) if source.get('url')}.values())
             if kind=='horses':
+                retraining = official.get('retraining_guides', {}).get(key, {})
+                expected = corpus.get('jra_horses', {}).get(key, {}).get('profile', {})
+                if retraining and profile_identity(originals[key]['ja'], retraining['profile']) == profile_identity(originals[key]['ja'], expected) and profile_identity(originals[key]['ja'], expected):
+                    if not any(re.search('退役|繁育', part.get('title', '')) for part in item.get('paragraphs', [])):
+                        season = {'春': '春季', '夏': '夏季', '秋': '秋季', '冬': '冬季'}[retraining['retired_season']]
+                        item.setdefault('paragraphs', []).append({'title': '退役后的生活', 'text':
+                            f"{retraining['retired_year']}年{season}结束竞赛生涯，之后在札幌赛马场担任诱导马，并接受马术训练。"
+                            f"{retraining['published'][:4]}年，JRA马事公苑的北原广之负责其马场马术训练，训练过程收录于《培养马场马术用马》系列文章。"})
+                    if retraining.get('sex') == 'セン' and '性别' not in custom.get('fact_overrides', {}):
+                        item['facts'] = [[label, '阉马' if label == '性别' else value] for label, value in item['facts']]
+                    item['sources'].extend([{'label': 'JRA · 退役后的马场马术训练', 'url': retraining['directory']},
+                                            {'label': 'JRA · 马场马术训练首篇', 'url': retraining['source']}])
                 breeding = official.get('breeding_summaries', {}).get(key, {})
                 if breeding.get('basis') == 'covering_year' and horse_identity(breeding.get('source', '')) == horse_identity(originals[key].get('jbis', '')):
                     if not any(re.search('退役|繁育', part.get('title', '')) for part in item.get('paragraphs', [])):

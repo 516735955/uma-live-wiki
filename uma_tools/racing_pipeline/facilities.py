@@ -16,6 +16,56 @@ from racing_pipeline.transport import fetch
 BASE='https://uma-furusato.com/'
 
 
+def retraining_directory(html, url):
+    """Discover the named horse and linked volumes in JRA's retraining series."""
+    soup = BeautifulSoup(html, 'lxml')
+    article = soup.select_one('.article')
+    name = re.search(r'元競走馬の(.+?)を馬場馬術用馬に再調教', text(article))
+    if urlsplit(url).hostname != 'www.jra.go.jp' or not name:
+        raise ValueError('JRA retraining series or named horse is missing')
+    volumes = {}
+    for anchor in article.select('a[href]'):
+        label = re.match(r'vol\.(\d+)\s', text(anchor))
+        if not label: continue
+        source = urljoin(url, anchor['href'])
+        path = re.fullmatch(r'/facilities/bajikouen/pdf/dress(\d+)\.pdf', urlsplit(source).path)
+        number = int(label[1])
+        if urlsplit(source).hostname != 'www.jra.go.jp' or not path or int(path[1]) != number:
+            raise ValueError('JRA retraining volume link conflicts with its label')
+        if number in volumes and volumes[number] != source:
+            raise ValueError('JRA retraining volume is duplicated')
+        volumes[number] = source
+    if 1 not in volumes: raise ValueError('JRA retraining first volume is missing')
+    return {'name': name[1], 'source': url,
+            'volumes': [{'number': number, 'source': source} for number, source in sorted(volumes.items())]}
+
+
+def retraining_profile(raw, source, name, expected_profile):
+    """Match the first article's full birthday and parent pair before reading retirement."""
+    from racing_pipeline.sources import profile_identity
+    raw = unicodedata.normalize('NFKC', raw)
+    birthday = re.search(r'(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日生まれ', raw)
+    parents = re.search(r'主役は\s*《(.+?)》。\s*父[:：]\s*(.+?)、\s*母[:：]\s*(.+?)という血統', raw)
+    published = re.search(r'(\d{4})\.\s*(\d{2})\s*馬術情報', raw)
+    retired = re.search(r'(\d+)歳の(春|夏|秋|冬)にレースを引退', raw)
+    if not birthday or not parents or not published or not retired:
+        raise ValueError('JRA retraining identity, publication or retirement fields are missing')
+    profile = {'生年月日': date(*map(int, birthday.groups())).isoformat(), '父': parents[2], '母': parents[3]}
+    if not profile_identity(name, expected_profile) or profile_identity(parents[1], profile) != profile_identity(name, expected_profile):
+        raise ValueError('JRA retraining name, birthday or parent pair conflicts with the horse')
+    month = date(int(published[1]), int(published[2]), 1)
+    year = int(birthday[1]) + int(retired[1])
+    if not int(birthday[1]) < year <= month.year:
+        raise ValueError('JRA retraining retirement year conflicts with its lifetime')
+    roles = ['札幌競馬場で誘導馬', 'JRA 馬事公苑に転厩', '担当しているのは北原広之']
+    if not all(role in raw for role in roles):
+        raise ValueError('JRA retraining career details are missing')
+    return {'name': parents[1], 'profile': profile, 'published': month.strftime('%Y-%m'),
+            'retired_year': year, 'retired_season': retired[2],
+            'sex': 'セン' if re.search(r'日生まれ\s*[(（]\d+歳[)）]\s*セン馬', raw) else '',
+            'source': source}
+
+
 def stallion_coverings(html, url, registered, names):
     """Read covering years and mare counts from the named JBIS stallion record."""
     from racing_pipeline.sources import horse_identity

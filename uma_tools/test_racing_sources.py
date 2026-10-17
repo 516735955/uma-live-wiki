@@ -27,12 +27,29 @@ from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall, british_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, jra_horse, japanese_year
-from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings, breeders_station_history
+from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings, breeders_station_history, retraining_directory, retraining_profile
 from racing_pipeline.race_terms import ordinary_race_title, nar_history, nar_introduction_link, france_galop_history, australian_history, hkjc_history, read_terms
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_retraining_directory_uses_published_volume_links(self):
+        source = 'https://www.jra.go.jp/facilities/bajikouen/dressage.html'
+        html = '<div class="article"><p>元競走馬のオースミイレブンを馬場馬術用馬に再調教しています。</p><a href="pdf/dress01.pdf">vol.1 （PDF 258KB）</a></div>'
+        directory = retraining_directory(html, source)
+        self.assertEqual(directory['name'], 'オースミイレブン')
+        self.assertEqual(directory['volumes'], [{'number': 1, 'source': 'https://www.jra.go.jp/facilities/bajikouen/pdf/dress01.pdf'}])
+        for invalid in [html.replace('dress01', 'dress02'), html.replace('pdf/dress01.pdf', 'https://example.com/facilities/bajikouen/pdf/dress01.pdf')]:
+            with self.assertRaises(ValueError): retraining_directory(invalid, source)
+
+    def test_retraining_retirement_requires_the_full_dated_identity(self):
+        raw = '主役は 《オースミイレブン》。 父：クロフネ、 母：ロジータという血統。5歳の春にレースを引退。札幌競馬場で誘導馬。JRA 馬事公苑に転厩。担当しているのは北原広之。2007年3月23日生まれ（8歳）セン馬。2015. 02 馬術情報'
+        expected = {'生年月日': '2007-03-23', '父': 'クロフネ', '母': 'ロジータ'}
+        parsed = retraining_profile(raw, 'official.pdf', 'オースミイレブン', expected)
+        self.assertEqual((parsed['retired_year'], parsed['retired_season'], parsed['published'], parsed['sex']), (2012, '春', '2015-02', 'セン'))
+        for invalid in [raw.replace('2007年3月23日', '2007年3月'), raw.replace('ロジータ', '別の母'), raw.replace('オースミイレブン', '別の馬'), raw.replace('5歳の春', '50歳の春')]:
+            with self.assertRaises(ValueError): retraining_profile(invalid, 'official.pdf', 'オースミイレブン', expected)
+
     def test_renamed_us_events_keep_their_existing_series_and_distinguish_other_person_memorials(self):
         self.assertEqual(race_name('Christophe Clement Turf Stakes'), race_name('ソードダンサーＨ'))
         self.assertEqual(race_name('D. Wayne Lukas Stakes'), race_name('サンタモニカハンデキャップ'))
