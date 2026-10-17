@@ -1774,6 +1774,8 @@ def build():
         base=originals[key]
         row={field:item.get(field,base.get(field,'')) for field in ['id','zh','ja','en','sex','born','country','birthdate','photo','cids','birth_precision']}
         facts=dict(item['facts'])
+        sexes = {'牡马': 'male', '牝马': 'female', '阉马': 'gelding'}
+        if facts.get('性别') in sexes: row['sex'] = sexes[facts['性别']]
         if facts.get('生日'):row['birthdate']=facts['生日']
         if re.fullmatch(r'\d{4}-\d{2}-\d{2}',row.get('birthdate','')):
             row['born']=int(row['birthdate'][:4]);row['birth_precision']='day'
