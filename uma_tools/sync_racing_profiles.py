@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import argparse
 import re
+import subprocess
 import unicodedata
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
@@ -585,14 +586,15 @@ def collect_club_logos(data):
     print('official club logos', len(accepted), flush=True)
 
 
-def collect_farm_images(data):
-    from racing_pipeline.facilities import farm_photos
+def collect_farm_images(data, farm_ids=()):
+    from racing_pipeline.facilities import farm_photos, local_history_farm_photo
     catalog=read_json(ROOT/'data/racing/catalog.json',{})
     curated=read_json(ROOT/'data/racing/overrides.json',{}).get('farms',{})
     images=data.setdefault('farm_images',{})
     failures=data.setdefault('farm_image_failures',{})
     requests=[]
     for key,farm in catalog.get('farms',{}).items():
+        if farm_ids and key not in farm_ids: continue
         if farm.get('images') and key not in images:continue
         sources={source['url']:source for source in [*farm.get('sources',[]),*curated.get(key,{}).get('sources',[])]}
         for source in sources.values():
@@ -605,19 +607,32 @@ def collect_farm_images(data):
                                'http://www.eaststud.com/', 'https://www.eaststud.com/',
                                'https://www.koiwai.co.jp/history', 'https://www.bigredfarm.jp/blank-301',
                                'https://www.loveuma.jp/post/nld_221227',
+                               'https://www.ktr.mlit.go.jp/ktr_content/content/000831403.pdf',
                                'https://gattyadatteva.wixsite.com/akitabokujo', 'https://watanabeuma.jp/']):
                 requests.append((key,farm['ja'],url))
     collected={}
+    def read_photos(key, name, url):
+        if url == 'https://www.ktr.mlit.go.jp/ktr_content/content/000831403.pdf':
+            destination = ROOT/'data/racing/media'/f'{key}-katashina.jpg'
+            previous = [photo for photo in images.get(key, []) if photo['source'] == url+'#page=78']
+            if previous and destination.is_file(): return previous
+            photo, payload = local_history_farm_photo(fetch(url, binary=True, timeout=90), url, name)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            temporary = destination.with_suffix('.jpg.tmp')
+            temporary.write_bytes(payload); temporary.replace(destination)
+            return [{**photo, 'url': '/data/racing/media/'+destination.name}]
+        return farm_photos(fetch(url), url, name)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks={pool.submit(lambda name,url:farm_photos(fetch(url),url,name),name,url):(key,url)
+        tasks={pool.submit(read_photos,key,name,url):(key,url)
                for key,name,url in requests}
         for future in as_completed(tasks):
             key,url=tasks[future]
             try:
                 collected.setdefault(key,[]).extend(future.result());failures.pop(url,None)
-            except (OSError,ValueError) as error:failures[url]=str(error)[:150]
+            except (OSError,ValueError,subprocess.SubprocessError) as error:failures[url]=str(error)[:150]
     for key,photos in collected.items():
-        retained=[photo for photo in images.get(key,[]) if photo['source'] in failures]
+        failed_documents = {source.split('#', 1)[0] for source in failures}
+        retained=[photo for photo in images.get(key,[]) if photo['source'].split('#', 1)[0] in failed_documents]
         if photos or retained:images[key]=list({photo['url']:photo for photo in sorted([*retained,*photos],key=lambda photo:photo['source'])}.values())
         elif all(url not in failures for farm,_,url in requests if farm==key):images.pop(key,None)
     print('farm scenery photo profiles',len(images),flush=True)

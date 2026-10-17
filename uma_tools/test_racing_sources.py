@@ -1370,6 +1370,11 @@ class ResultEditionTests(unittest.TestCase):
             collect_farm_images(data)
         self.assertIn(old,data['farm_images']['farm-one'])
         self.assertTrue(any(photo['url'].endswith('/new.jpg') for photo in data['farm_images']['farm-one']))
+        old['source'] = first+'#page=78'
+        data['farm_images']['farm-one'] = [old]
+        with patch('sync_racing_profiles.read_json',side_effect=lambda path, default: curated if path.name=='overrides.json' else catalog),patch('sync_racing_profiles.fetch',side_effect=fetch):
+            collect_farm_images(data)
+        self.assertIn(old,data['farm_images']['farm-one'])
 
     def test_official_club_logos_keep_source_artwork_and_require_the_named_brand(self):
         markup = '<header><svg id="brand" viewBox="0 0 100 20" xmlns="http://www.w3.org/2000/svg"><title>Darley Logo</title><path d="M0 0h10v10Z"/></svg><svg><title>Other</title></svg></header>'

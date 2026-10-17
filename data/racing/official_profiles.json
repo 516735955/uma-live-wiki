@@ -35436,6 +35436,16 @@
         "context_year": "",
         "credit": "Loveuma.《北方湖日记》"
       }
+    ],
+    "farm-0000002543": [
+      {
+        "type": "群马片品场区",
+        "reported_caption": "千明牧場の現在のようす（片品村東小川地区）",
+        "context_year": "",
+        "credit": "国土交通省关东地方整备局 · 2022年地方教材",
+        "source": "https://www.ktr.mlit.go.jp/ktr_content/content/000831403.pdf#page=78",
+        "url": "/data/racing/media/farm-0000002543-katashina.jpg"
+      }
     ]
   },
   "farm_image_failures": {},

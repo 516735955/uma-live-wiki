@@ -551,6 +551,45 @@ def club_logo(html, url, selector, required_title, publisher=''):
     return {'svg': svg + '\n', 'reported_title': title}
 
 
+def local_history_farm_photo(payload, url, name):
+    """Extract the photograph immediately above the named caption in the local history."""
+    from xml.etree import ElementTree
+    from pypdf import PdfReader
+    from racing_pipeline.race_terms import pdf_text
+    if url != 'https://www.ktr.mlit.go.jp/ktr_content/content/000831403.pdf' or farm_name(name) != '千明牧場':
+        raise ValueError('Local history does not identify the expected farm')
+    if not shutil.which('pdftotext'):
+        raise ValueError('Reading the local history photograph requires pdftotext')
+    page_number = 78
+    prose = pdf_text(payload, page_number)
+    if not all(part in prose for part in ['【千明牧場】', '片品村東小川地区', '2022/05/24']):
+        raise ValueError('Local history farm section, location or edition is missing')
+    result = subprocess.run(['pdftotext', '-f', str(page_number), '-l', str(page_number), '-bbox', '-', '-'],
+                            input=payload, capture_output=True, check=True)
+    document = ElementTree.fromstring(result.stdout)
+    captions = [word for word in document.iter() if (word.text or '').startswith('千明牧場の現在のよ')]
+    if len(captions) != 1: raise ValueError('Local history farm photograph caption is ambiguous')
+    caption = captions[0]; x = float(caption.attrib['xMin']); y = float(caption.attrib['yMin'])
+    page = PdfReader(BytesIO(payload)).pages[page_number-1]
+    height = float(page.mediabox.height); candidates = set()
+    def image_position(operator, arguments, matrix, text_matrix):
+        if operator != b'Do' or not arguments: return
+        resource = page['/Resources'].get('/XObject', {}).get(arguments[0])
+        if not resource or resource.get_object().get('/Subtype') != '/Image': return
+        width, rotate_x, rotate_y, image_height, left, bottom = matrix
+        if rotate_x or rotate_y or width < 50 or image_height < 40: return
+        gap = y-(height-bottom)
+        if left <= x <= left+width and 0 <= gap <= 24: candidates.add(arguments[0])
+    page.extract_text(visitor_operand_before=image_position)
+    if len(candidates) != 1: raise ValueError('Local history caption has no unique adjoining photograph')
+    image = page.images[next(iter(candidates))]
+    if not image.name.lower().endswith(('.jpg', '.jpeg')):
+        raise ValueError('Local history photograph is not a JPEG original')
+    return {'type': '群马片品场区', 'reported_caption': '千明牧場の現在のようす（片品村東小川地区）',
+            'context_year': '', 'credit': '国土交通省关东地方整备局 · 2022年地方教材',
+            'source': url+'#page='+str(page_number)}, image.data
+
+
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
     if url == 'https://www.loveuma.jp/post/nld_221227':
