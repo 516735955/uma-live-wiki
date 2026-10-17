@@ -54,6 +54,11 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://billetterie.france-galop.com/en/racecourses/saint-cloud/': ('サンクルー', 'Saint-Cloud racecourse | Event & ticketing', {
+            '/app/uploads/2022/11/20220703elli002487-scaled-1-1024x683.webp': '赛场景观'}),
+        'https://www.hippodrome-saintmalo.com/': ('サンマロ', 'hippodrome saint-malo', {
+            '/public/l/d/o/temp-srxpobkuocwhaqizmgpa/dsc_1084-standard.jpg': '草地赛道与场内建筑',
+            '/public/l/d/o/temp-srxpobkuocwhaqizmgpa/dsc_0908-high-r20v2l.jpg': '轻驾车跑道的比赛'}),
         'https://www.hippodrome-strasbourg.fr/': ('ストラスブール', 'Accueil', {
             '/odm/media/websites/odm-thumbnails/hippodrome-strasbourg/images/hippodrome/kopie_vondsc_3805_1200.webp': '草地赛道与看台'}),
         'https://www.france-galop.com/fr/hippodromedeauville': ('ドーヴィル', 'Deauville | France Galop', {
@@ -99,8 +104,9 @@ def operator_course_photos(html, url, expected_name):
                               for match in re.finditer(r'background-image\s*:\s*url\([\x22\x27]?([^\x22\x27)]+)[\x22\x27]?\)', element['style']))
         for candidate in candidates:
             original = urlsplit(urljoin(url, candidate))
-            if original.hostname != urlsplit(url).hostname or original.path not in scenes: continue
-            source = original._replace(query='', fragment='').geturl()
+            photo_host = 'primary.jwwb.nl' if url == 'https://www.hippodrome-saintmalo.com/' else urlsplit(url).hostname
+            if original.hostname != photo_host or original.path not in scenes: continue
+            source = original._replace(fragment='').geturl() if url == 'https://www.hippodrome-saintmalo.com/' else original._replace(query='', fragment='').geturl()
             photos[source] = {'url': source, 'label': scenes[original.path], 'source': url}
             if urlsplit(url).hostname == 'www.france-galop.com': photos[source]['credit'] = 'Scoopdyga'
         if len(photos) != len(scenes): raise ValueError('Operator venue photographs are incomplete')

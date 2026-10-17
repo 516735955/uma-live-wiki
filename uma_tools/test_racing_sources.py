@@ -456,6 +456,31 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): operator_course_photos(changed,url,'ドーヴィル')
         with self.assertRaises(ValueError): operator_course_photos(html,url,'サンクルー')
 
+    def test_saint_cloud_venue_photo_excludes_sponsor_and_family_campaign_assets(self):
+        url = 'https://billetterie.france-galop.com/en/racecourses/saint-cloud/'
+        photo = '/app/uploads/2022/11/20220703elli002487-scaled-1-1024x683.webp'
+        html = '<title>Saint-Cloud racecourse | Event &amp; ticketing</title><img src="'+photo+'">'
+        html += '<img src="/app/uploads/2023/02/237x356.jpg"><img src="/app/uploads/2023/02/QREC-1.png">'
+        images = operator_course_photos(html, url, 'サンクルー')['images']
+        self.assertEqual([row['url'] for row in images], ['https://billetterie.france-galop.com'+photo])
+        with self.assertRaises(ValueError): operator_course_photos(html.replace(photo, '/other.webp'), url, 'サンクルー')
+        with self.assertRaises(ValueError): operator_course_photos(html, url, 'サンマロ')
+
+    def test_saint_malo_operator_photos_use_its_own_cdn_files(self):
+        url = 'https://www.hippodrome-saintmalo.com/'
+        base = 'https://primary.jwwb.nl/public/l/d/o/temp-srxpobkuocwhaqizmgpa/'
+        html = '<title>hippodrome saint-malo</title>'
+        html += '<img src="'+base+'dsc_1084-standard.jpg">'
+        html += '<img src="'+base+'dsc_0908-high-r20v2l.jpg?width=800">'
+        html += '<img src="https://primary.jwwb.nl/pexels/25/2526987.jpeg">'
+        photos = operator_course_photos(html, url, 'サンマロ')['images']
+        self.assertEqual(len(photos), 2)
+        self.assertTrue(photos[1]['url'].endswith('?width=800'))
+        self.assertNotIn('pexels', str(photos))
+        for changed in [html.replace('primary.jwwb.nl', 'another.jwwb.nl'), html.replace('dsc_1084-standard', 'poster')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, url, 'サンマロ')
+        with self.assertRaises(ValueError): operator_course_photos(html, url, 'サンクルー')
+
     def test_operator_facility_photos_stay_with_the_named_stand_and_exclude_the_map(self):
         url = 'https://www.kasamatsu-keiba.com/facilities'
         html = '<title>場内施設 | 笠松けいば</title><h1>FACILITIES</h1>'

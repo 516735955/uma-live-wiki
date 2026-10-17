@@ -39841,6 +39841,7 @@
     },
     "course-サンマロ": {
       "en": "Saint-Malo · Marville", "country": "法国", "region": "布列塔尼大区圣马洛", "surfaces": ["草地"], "official_url": "https://www.hippodrome-saintmalo.com/",
+      "photo_source": "https://www.hippodrome-saintmalo.com/",
       "description": "圣马洛马尔维尔赛场，设有独立的草地与轻驾车跑道。",
       "facts": [["所在地", "法国 · 圣马洛"], ["赛马协会成立", "1842年"], ["场地开始建设", "1904年"], ["草地跑道（2026）", "一周1500米 · 宽18米"]],
       "paragraphs": [{"title": "马尔维尔赛场", "text": "圣马洛赛马协会于 1842 年成立，赛马场从 1904 年开始建设。场内草地跑道用于平地及障碍赛事，另设轻驾车沙地跑道。2026 年官方旅游资料列出的草地一周为 1500 米、末段直线 300 米；管家侍从曾参加这里的特里克维尔赏。"}],
@@ -40072,6 +40073,7 @@
     },
     "course-サンクルー": {
       "en": "Saint-Cloud Racecourse", "aliases": ["圣克卢赛马场"], "country": "法国", "region": "圣克卢", "status": "使用中", "surfaces": ["草地"],
+      "photo_source": "https://billetterie.france-galop.com/en/racecourses/saint-cloud/",
       "official_url": "https://www.france-galop.com/en/hippodromesaintcloud", "description": "巴黎近郊金谷高地上的左回草地赛场，举办圣云大赛。",
       "facts": [["所在地", "法国 · 圣克卢"], ["开场", "1901年"], ["方向", "左回"]],
       "paragraphs": [
@@ -41161,6 +41163,15 @@
         {"title": "原型马的参赛记录", "text": "目白阿尔丹于1989年5月27日夺冠，待兼诗歌剧于1993年5月29日获胜；这两届比赛均在东京草地2400米举行。"}
       ],
       "sources": [{"label": "JRA · 2018年第2回东京赛事名称说明", "url": "https://jra.jp/datafile/tokubetsu/2018/0205.pdf"}]
+    },
+    "event-ききょうステークス": {
+      "zh": "桔梗锦标",
+      "description": "阪神的年轻马草地特别赛，以秋之七草中的桔梗命名。",
+      "paragraphs": [
+        {"title": "赛名由来", "text": "桔梗是生长于山野的桔梗科多年生草本，也是日本“秋之七草”之一。夏秋之交开出蓝紫色花朵，园艺品种也有白花和半重瓣花，花语为“不变的爱”。"},
+        {"title": "烈焰快驹的参赛记录", "text": "2000年9月16日，桔梗锦标在阪神草地1400米举行，共10匹马参赛。武丰策骑烈焰快驹以1分21秒9获胜，领先第二名三个半马身。"}
+      ],
+      "sources": [{"label": "JRA · 2009年第4回阪神赛事名称说明", "url": "https://www.jra.go.jp/datafile/tokubetsu/200994.html"}]
     },
     "event-はなみずき賞": {
       "zh": "花水木赏",
