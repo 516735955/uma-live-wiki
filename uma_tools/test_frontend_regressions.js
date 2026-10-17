@@ -579,6 +579,11 @@ async function main() {
   await app.applyCurrentRoute();
   assert.strictEqual(app.racingFactHref('赛事'), '/zh-Hans/database/race-series/event-%E6%9D%B1%E4%BA%AC%E5%84%AA%E9%A7%BF');
   assert(app.racingContent.value.hero_facts.some(fact => fact[0]==='赛事' && fact[1]==='东京优骏'), 'historical results expose the accepted series in the shared facts');
+  const historicalDubai = (await racingStore.read()).value;
+  assert.strictEqual(historicalDubai.races['archive-jebelhatta_2009'].course_id, 'course-ナドアルシバ');
+  assert.strictEqual(historicalDubai.horses.vodka.records.find(row => row.date==='2009-03-05').course_id, 'course-ナドアルシバ');
+  assert(historicalDubai.courses['course-ナドアルシバ'].records.some(row => row.id==='archive-jebelhatta_2009'), 'historical course corrections reach reverse race records');
+  assert(!historicalDubai.courses['course-メイダン'].records.some(row => row.id==='archive-jebelhatta_2009'), 'the modern venue does not inherit the old course result');
   const singleRace = Object.values((await racingStore.read()).value.races).find(race => !race.event_id);
   location.href = 'http://localhost/zh-Hans/database/races/'+singleRace.id;
   await app.applyCurrentRoute();

@@ -719,7 +719,7 @@ def build():
         if not owners:
             continue
         first = next(iter(owners.values()))
-        course_name=first.get('track') or raw.get('course','')
+        course_name=overrides.get('races',{}).get(race_id,{}).get('course') or first.get('track') or raw.get('course','')
         course_name=re.sub(r'\d+R$','',unicodedata.normalize('NFKC',course_name)).replace('競馬場','').strip()
         region=re.match(r'^(UAE|香港|米|英|仏|独|沙|豪|新|加|愛)・',course_name)
         region_country={'UAE':'阿联酋','香港':'中国香港','米':'美国','英':'英国','仏':'法国','独':'德国','沙':'沙特阿拉伯','豪':'澳大利亚','新':'新西兰','加':'加拿大','愛':'爱尔兰'}.get(region[1],'') if region else ''

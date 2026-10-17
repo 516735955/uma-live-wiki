@@ -51028,6 +51028,15 @@
     }
   },
   "races": {
+    "archive-jebelhatta_2009": {
+      "course": "ナドアルシバ",
+      "sources": [
+        {
+          "label": "JRA · 2009年度获奖马赛绩（伏特加）",
+          "url": "https://jra.jp/gallery/update/race_horse/jrasho/2009.html"
+        }
+      ]
+    },
     "deutscher-galopp-19860928-1114791": {
       "entrant_updates": {
         "deutscher-galopp-1304103": {
