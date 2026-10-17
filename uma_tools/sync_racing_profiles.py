@@ -69,6 +69,21 @@ def collect_nar_editions(data):
     print('NAR dated winning-edition archives', len(accepted), 'unresolved', len(failures), flush=True)
 
 
+def collect_jbba_terms(data):
+    from urllib.parse import urldefrag
+    from racing_pipeline.race_terms import jbba_kyushu_terms
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
+    requests = {source['url'] for event in curated.values() for source in event.get('sources', []) if source.get('kyushu_history')}
+    accepted = data.setdefault('jbba_race_terms', {})
+    failures = data.setdefault('jbba_race_term_failures', {})
+    for url in sorted(requests):
+        try:
+            accepted[url] = jbba_kyushu_terms(fetch(urldefrag(url)[0], binary=True), url)
+            failures.pop(url, None)
+        except (OSError, ValueError) as error: failures[url] = str(error)[:150]
+    print('JBBA Kyushu race guides', len(accepted), 'unresolved', len(failures), flush=True)
+
+
 def collect_local_operator_terms(data):
     from racing_pipeline.race_terms import local_operator_history
     curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
@@ -1137,6 +1152,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         print('race name booklets',len(data['race_terms']),flush=True)
         collect_nar_terms(data)
         collect_nar_editions(data)
+        collect_jbba_terms(data)
         collect_local_operator_terms(data)
         collect_reference_terms(data)
         collect_french_terms(data)

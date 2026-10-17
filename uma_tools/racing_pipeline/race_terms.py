@@ -157,6 +157,24 @@ def netkeiba_race_introduction(html, source, expected_name):
             'description': '\n'.join(paragraphs), 'source': source}
 
 
+def jbba_kyushu_terms(payload, source):
+    """Read the three race introductions from the breeders' Kyushu guide."""
+    if source != 'https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14':
+        raise ValueError('JBBA Kyushu race guide identity is unsupported')
+    body = unicodedata.normalize('NFKC', pdf_text(payload, page=14))
+    if '九州産馬三大競走' not in re.sub(r'\s+', '', body):
+        raise ValueError('JBBA Kyushu race introduction page changed')
+    entries = []
+    for name in ['ひまわり賞', 'たんぽぽ賞', '霧島賞']:
+        match = re.search(r'^\s*「'+name+r'」\s*\n(.*?)(?=^\s*「|\Z)', body, re.M | re.S)
+        if not match: raise ValueError('JBBA Kyushu race introduction is missing')
+        description = re.sub(r'\n\s*\d+\s*$', '', match[1]).strip()
+        if '九州産' not in description or len(description) < 80:
+            raise ValueError('JBBA Kyushu race introduction is incomplete')
+        entries.append({'name': name, 'year': 2020, 'description': description, 'source': source})
+    return entries
+
+
 def france_galop_history(html, source):
     """Keep the official history section apart from the latest edition report."""
     soup = BeautifulSoup(html, 'lxml')

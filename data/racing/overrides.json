@@ -41038,6 +41038,24 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-えびの特別": {
+      "zh": "虾野特别赛",
+      "description": "九州产马的中央与地方交流赛，月光玫瑰于1997年参加。",
+      "paragraphs": [
+        {"title": "与雾岛赏的联系", "text": "在2020年的九州产马赛程中，虾野特别赛与大隅特别赛同为雾岛赏的预赛，两场比赛的优胜马均可获得雾岛赏的优先出赛权。雾岛赏面向九州产三岁以上马，是九州产马的主要目标赛事之一。"},
+        {"title": "1997年的比赛", "text": "1997年7月14日，虾野特别赛在佐贺泥地1400米举行，月光玫瑰以第7名完赛。"}
+      ],
+      "sources": [{"label": "日本轻种马协会 · 九州产马赛事介绍（2020）", "url": "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14", "kyushu_history": true}]
+    },
+    "event-大隅特別": {
+      "zh": "大隅特别赛",
+      "description": "九州产马的中央与地方交流赛，月光玫瑰于1997年参加。",
+      "paragraphs": [
+        {"title": "与雾岛赏的联系", "text": "在2020年的九州产马赛程中，大隅特别赛与虾野特别赛同为雾岛赏的预赛，两场比赛的优胜马均可获得雾岛赏的优先出赛权。雾岛赏面向九州产三岁以上马，是九州产马的主要目标赛事之一。"},
+        {"title": "1997年的比赛", "text": "1997年7月21日，大隅特别赛在佐贺泥地1400米举行，月光玫瑰以第10名完赛。"}
+      ],
+      "sources": [{"label": "日本轻种马协会 · 九州产马赛事介绍（2020）", "url": "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14", "kyushu_history": true}]
+    },
     "event-九州産馬4歳chs": {
       "zh": "蒲公英赏（九州）",
       "ja": "たんぽぽ賞",
@@ -41050,7 +41068,7 @@
       "sources": [
         {"label": "NAR · 蒲公英赏历届优胜记录", "url": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=32&k_raceNo=23", "nar_winners": true, "race_name": "たんぽぽ賞"},
         {"label": "NAR · 1997年蒲公英赏正式赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=33&k_raceDate=1997%2F02%2F03&k_raceNo=9"},
-        {"label": "日本轻种马协会 · 九州产马赛事介绍（2020）", "url": "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14"}
+        {"label": "日本轻种马协会 · 九州产马赛事介绍（2020）", "url": "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14", "kyushu_history": true}
       ]
     },
     "event-新緑賞": {

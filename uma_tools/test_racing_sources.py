@@ -816,6 +816,19 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): nar_winning_editions(changed,source,'新緑賞')
         with self.assertRaises(ValueError): nar_winning_editions(html,source.replace('www.keiba.go.jp','example.com'),'新緑賞')
 
+    def test_jbba_kyushu_guide_separates_three_races_and_preserves_the_year(self):
+        from racing_pipeline.race_terms import jbba_kyushu_terms
+        source = 'https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14'
+        body = '九州産馬 三大競走\n'+''.join('「'+name+'」\n九州産馬の紹介。'+('歴史と出走資格。'*15)+'\n' for name in ['ひまわり賞','たんぽぽ賞','霧島賞'])+'51\n'
+        with patch('racing_pipeline.race_terms.pdf_text',return_value=body) as read:
+            rows = jbba_kyushu_terms(b'%PDF',source)
+            read.assert_called_once_with(b'%PDF',page=14)
+        self.assertEqual([row['name'] for row in rows],['ひまわり賞','たんぽぽ賞','霧島賞'])
+        self.assertEqual({row['year'] for row in rows},{2020})
+        self.assertFalse(rows[-1]['description'].endswith('51'))
+        with patch('racing_pipeline.race_terms.pdf_text',return_value=body.replace('「霧島賞」','「別の賞」')):
+            with self.assertRaises(ValueError): jbba_kyushu_terms(b'%PDF',source)
+
     def test_nar_history_keeps_the_edition_and_excludes_current_results(self):
         source = 'https://www.keiba.go.jp/dirtgraderace/2026/0311_diolitekinen/introduction.html'
         html = '<title>レース紹介｜ダイオライト記念 2026年｜ダートグレード競走特設サイト</title><section id="history"><h2>歴史</h2><p>1956年に創設。<span class="name_writer">（筆者）</span></p></section><section id="result">当年の優勝馬</section>'

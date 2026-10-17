@@ -72673,5 +72673,28 @@
       "source": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=32&k_raceNo=23"
     }
   },
-  "nar_race_edition_failures": {}
+  "nar_race_edition_failures": {},
+  "jbba_race_terms": {
+    "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14": [
+      {
+        "name": "ひまわり賞",
+        "year": 2020,
+        "description": "(指令交流競走) ~九州産馬2歳チャンピオン決定戦~\n\n<九州産2歳 オープン>\nそれまでの「九州産3歳特別」競走を1988年に現名称に改称し、1997年からは地\n方競馬との交流競走として小倉競馬場で行われている。",
+        "source": "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14"
+      },
+      {
+        "name": "たんぽぽ賞",
+        "year": 2020,
+        "description": "(JRA交流競走) ~九州産馬3歳チャンピオン決定戦~\n\n<九州産3歳 JRA1勝クラス、地方競馬オープン>\n当初は JRA 小倉競馬場で行われていた特別競走で、1997年に地方競馬の重賞競\n走に移行し、九州の地方競馬3場持ち回りで行われた。2000年以降は荒尾競馬場\nでの開催が定着していたが、2011年荒尾競馬の廃止にともない、現在は佐賀競馬\n場で行われている。\nトライアル競走として「ノカイドウ特別」、「ミヤマキリシマ特別」の2競走が行わ\nれ1着馬に優先出走権が与えられる。",
+        "source": "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14"
+      },
+      {
+        "name": "霧島賞",
+        "year": 2020,
+        "description": "(JRA交流競走) ~九州産馬古馬チャンピオン決定戦~\n\n<九州産3歳以上 JRA2勝クラス、地方競馬3歳以上オープン>\n当初は中央競馬の小倉競馬場で行われていた特別競走で、1997年に地方競馬の重賞\n競走に移行し、九州の地方競馬3場持ち回りで行われた。2001年以降は荒尾競馬場\nでの開催が定着していたが、2011年荒尾競馬の廃止にともない、現在は佐賀競馬場\nで行われている。\nトライアル競走として「えびの特別」、「大隅特別」の2競走が行われ1着馬に優先\n出走権が与えられる。",
+        "source": "https://jbba.jp/news/2020/pdf/kyushu_kitei.pdf#page=14"
+      }
+    ]
+  },
+  "jbba_race_term_failures": {}
 }
