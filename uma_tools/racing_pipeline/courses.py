@@ -54,6 +54,9 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://hicbc.com/magazine/article/?id=post-5951': ('旧名古屋競馬場', 'さよなら「どんこ競馬場」　73年の歴史に幕を下ろした最後の1日 | CBC MAGAZINE（CBCマガジン）', {
+            '/magazine/assets/images/post-5951/1649680728e3tob-medium.jpg.webp': '早期场内建筑（2022年报道）',
+            '/magazine/assets/images/post-5951/1649680765x6w0g-medium.jpg.webp': '旧场鸟瞰（2022年报道）'}),
         'https://billetterie.france-galop.com/en/racecourses/saint-cloud/': ('サンクルー', 'Saint-Cloud racecourse | Event & ticketing', {
             '/app/uploads/2022/11/20220703elli002487-scaled-1-1024x683.webp': '赛场景观'}),
         'https://www.hippodrome-saintmalo.com/': ('サンマロ', 'hippodrome saint-malo', {
@@ -92,6 +95,10 @@ def operator_course_photos(html, url, expected_name):
             raise ValueError('Operator venue guide identity changed')
         photos = {}
         candidates = [image['src'] for image in soup.select('img[src]')]
+        if urlsplit(url).hostname == 'hicbc.com':
+            candidates = [image['src'] for figure in soup.select('figure.wp-block-image')
+                          if figure.find('figcaption') and figure.find('figcaption').get_text(' ', strip=True) == 'CBCテレビ：画像 『チャント！』'
+                          for image in figure.select('img[src]')]
         if urlsplit(url).hostname == 'www.france-galop.com':
             candidates = [anchor['href'] for anchor in soup.select('#hippo-galerie-photo .photoswipe-gallery a.photoswipe[href]')]
         if url == 'https://waikatoracing.co.nz/about':
@@ -108,9 +115,12 @@ def operator_course_photos(html, url, expected_name):
             if original.hostname != photo_host or original.path not in scenes: continue
             source = original._replace(fragment='').geturl() if url == 'https://www.hippodrome-saintmalo.com/' else original._replace(query='', fragment='').geturl()
             photos[source] = {'url': source, 'label': scenes[original.path], 'source': url}
+            if urlsplit(url).hostname == 'hicbc.com':
+                photos[source]['credit'] = ('爱知县赛马组合／' if original.path.endswith('1649680728e3tob-medium.jpg.webp') else '')+'CBC电视《Chant!》'
             if urlsplit(url).hostname == 'www.france-galop.com': photos[source]['credit'] = 'Scoopdyga'
         if len(photos) != len(scenes): raise ValueError('Operator venue photographs are incomplete')
         label = '英国赛马会 · 场地介绍' if urlsplit(url).hostname == 'www.thejockeyclub.co.uk' else '赛马场运营方 · 场地介绍'
+        if urlsplit(url).hostname == 'hicbc.com': label = 'CBC电视 · 旧名古屋赛马场闭场报道'
         if urlsplit(url).hostname == 'www.france-galop.com': label = 'France Galop · 赛马场介绍'
         return {'name': expected_name, 'source': url, 'source_label': label, 'images': list(photos.values())}
     if url == 'https://bajibunka.or.jp/uma/about.html':

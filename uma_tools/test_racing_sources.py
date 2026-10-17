@@ -456,6 +456,22 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): operator_course_photos(changed,url,'ドーヴィル')
         with self.assertRaises(ValueError): operator_course_photos(html,url,'サンクルー')
 
+    def test_old_nagoya_report_keeps_credited_venue_frames_with_the_old_site(self):
+        url = 'https://hicbc.com/magazine/article/?id=post-5951'
+        title = 'さよなら「どんこ競馬場」　73年の歴史に幕を下ろした最後の1日 | CBC MAGAZINE（CBCマガジン）'
+        html = '<title>'+title+'</title>'
+        for filename in ['1649680728e3tob','1649680765x6w0g']:
+            html += '<figure class="wp-block-image"><img src="/magazine/assets/images/post-5951/'+filename+'-medium.jpg.webp">'
+            html += '<figcaption>CBCテレビ：画像 『チャント！』</figcaption></figure>'
+        html += '<img src="/magazine/assets/images/another-article/track.webp">'
+        profile = operator_course_photos(html, url, '旧名古屋競馬場')
+        self.assertEqual(len(profile['images']), 2)
+        self.assertIn('闭场报道', profile['source_label'])
+        self.assertIn('爱知县赛马组合', profile['images'][0]['credit'])
+        for changed in [html.replace('CBCテレビ：画像', '他の番組'), html.replace('1649680765x6w0g', 'interview')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, url, '旧名古屋競馬場')
+        with self.assertRaises(ValueError): operator_course_photos(html, url, '名古屋')
+
     def test_saint_cloud_venue_photo_excludes_sponsor_and_family_campaign_assets(self):
         url = 'https://billetterie.france-galop.com/en/racecourses/saint-cloud/'
         photo = '/app/uploads/2022/11/20220703elli002487-scaled-1-1024x683.webp'

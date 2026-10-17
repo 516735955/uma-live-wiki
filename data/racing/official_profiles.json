@@ -70061,6 +70061,25 @@
           "source": "https://billetterie.france-galop.com/en/racecourses/saint-cloud/"
         }
       ]
+    },
+    "course-224-old": {
+      "name": "旧名古屋競馬場",
+      "source": "https://hicbc.com/magazine/article/?id=post-5951",
+      "source_label": "CBC电视 · 旧名古屋赛马场闭场报道",
+      "images": [
+        {
+          "url": "https://hicbc.com/magazine/assets/images/post-5951/1649680728e3tob-medium.jpg.webp",
+          "label": "早期场内建筑（2022年报道）",
+          "source": "https://hicbc.com/magazine/article/?id=post-5951",
+          "credit": "爱知县赛马组合／CBC电视《Chant!》"
+        },
+        {
+          "url": "https://hicbc.com/magazine/assets/images/post-5951/1649680765x6w0g-medium.jpg.webp",
+          "label": "旧场鸟瞰（2022年报道）",
+          "source": "https://hicbc.com/magazine/article/?id=post-5951",
+          "credit": "CBC电视《Chant!》"
+        }
+      ]
     }
   },
   "course_photo_failures": {},
