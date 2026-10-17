@@ -180,6 +180,37 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(len(images), 2)
         with self.assertRaises(ValueError): operator_course_photos(html.replace(race, '/missing.jpg'), source, 'グッドウッド')
 
+    def test_te_rapa_history_photo_requires_the_venue_and_its_article_caption(self):
+        source = 'https://waikatoracing.co.nz/about'
+        scene = '/sites/terapa/files/2021-05/img_9353_1080x1080c1pcenter.jpg'
+        html = ('<title>About - Waikato Thoroughbred Racing</title><main>'
+                '<p>Te Rapa Racecourse, Hamilton</p><article>'
+                '<img src="'+scene+'" alt="Old track view"></article>'
+                '<img src="/sponsor.jpg"></main>')
+        images = operator_course_photos(html, source, 'テラパ')['images']
+        self.assertEqual(images, [{'url': 'https://waikatoracing.co.nz'+scene,
+                                  'label': '历史赛道景观', 'source': source}])
+        for changed in [html.replace('Te Rapa Racecourse, Hamilton', 'Other Venue'),
+                        html.replace('Old track view', 'Sponsor'),
+                        html.replace('<article>', '<footer>').replace('</article>', '</footer>')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, source, 'テラパ')
+
+    def test_arao_retrospective_photo_keeps_the_relocated_memorial_apart_from_food(self):
+        source = 'https://www.keiba.go.jp/furlong/2024/20240110_01/'
+        photo = '../img/20240110_01_05.jpg'
+        caption = '荒尾競馬のゴールの装飾が移設されています'
+        html = ('<h1><img src="/logo.png"></h1><h1>BAOO荒尾「福家」</h1><a class="pop-image" href="'+photo+'">'
+                '<img src="'+photo+'"><div>'+caption+'</div></a>'
+                '<a class="pop-image" href="../img/20240110_01_03.jpg">'
+                '<img src="../img/20240110_01_03.jpg"><div>ホルモンとごはん</div></a>')
+        result = operator_course_photos(html, source, '荒尾')
+        self.assertEqual(len(result['images']), 1)
+        self.assertEqual(result['images'][0]['label'], '原终点装饰（迁移后）')
+        for changed in [html.replace(caption, 'メニュー一覧'),
+                        html.replace('BAOO荒尾', 'Other venue'),
+                        html.replace(photo, 'https://example.com/photo.jpg')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, source, '荒尾')
+
     def test_jra_hall_horse_matches_ordered_parents_and_keeps_yen_units(self):
         source = 'https://www.jra.go.jp/gallery/dendo/horse06/'
         fields = {'馬名': 'トキノミノル', '出生年': '1948年（昭和23年）', '父': 'セフト',

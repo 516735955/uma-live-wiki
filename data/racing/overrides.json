@@ -39553,6 +39553,7 @@
       "directory_source": "https://events.loveracing.nz/clubs", "directory_name": "Te Rapa Racecourse", "directory_host": "Waikato TR",
       "country": "新西兰", "region": "汉密尔顿", "status": "使用中", "surfaces": ["草地"],
       "official_url": "https://waikatoracing.co.nz/",
+      "photo_source": "https://waikatoracing.co.nz/about",
       "description": "怀卡托地区的草地赛场，位于汉密尔顿蒂拉帕，1924年开始承接当地赛马活动。",
       "facts": [["所在地", "新西兰 · 汉密尔顿"], ["地址", "肯·布朗大道"], ["启用", "1924年"], ["运营方", "怀卡托纯血马赛马协会"]],
       "paragraphs": [
@@ -40052,6 +40053,7 @@
       "sources": [{"label": "NAR 门别历史与所在地（2026）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2026/sougou_2_monbetu.pdf"}, {"label": "NAR 门别赛道与北海优骏（2023）", "url": "https://www.keiba.go.jp/raceseries/race/ds2023/0615/introduction.html"}, {"label": "NAR 门别内外圈参数（2024）", "url": "https://www.keiba.go.jp/pdf/about/sougou/2024/sougou_2.pdf"}]
     },
     "course-233": {
+      "photo_source": "https://www.keiba.go.jp/furlong/2024/20240110_01/",
       "en": "Arao Racecourse", "country": "日本", "region": "熊本县荒尾市", "status": "已停用", "surfaces": ["泥地"],
       "description": "熊本县荒尾市的历史地方赛场，2011年结束举办比赛。",
       "facts": [["所在地", "日本 · 熊本县荒尾市"], ["场地", "泥地"], ["方向", "右回"], ["最后举办比赛", "2011年12月23日"]],
@@ -40926,6 +40928,42 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-プリンスオブウェールズステークス": {
+      "en": "Prince of Wales's Stakes",
+      "facts": [["创设", "1862年"], ["恢复举办", "1968年"], ["升为GI", "2000年"]],
+      "paragraphs": [
+        {"title": "名称与创设", "text": "威尔士亲王锦标于1862年创设，以当时的威尔士亲王、后来的爱德华七世命名。早期为三岁马限定赛，赛距一英里五弗隆；第二次世界大战后停办。"},
+        {"title": "恢复举办与升级", "text": "1968年恢复举办时，赛距改为一英里两弗隆，并向三岁及以上马匹开放。1971年采用分级制度时列为GII，2000年升为GI，同时将最低参赛年龄提高至四岁。"}
+      ],
+      "sources": [{"label": "维基百科 · 威尔士亲王锦标沿革", "url": "https://en.wikipedia.org/wiki/Prince_of_Wales%27s_Stakes", "race_name": "Prince of Wales's Stakes"}]
+    },
+    "event-バーデン大賞": {
+      "en": "Grosser Preis von Baden",
+      "facts": [["创设", "1858年"], ["采用2400米", "1898年"], ["列为GI", "1972年"]],
+      "paragraphs": [
+        {"title": "创设与距离", "text": "巴登大赛于1858年创设，首届是庆祝伊费茨海姆赛马场开场的三日赛期之一，最初赛距为3200米。1887年缩短为2800米，1894年改为2200米，1898年延长至2400米。"},
+        {"title": "历史举办", "text": "1942年至1944年移至霍佩加滕举行，1945年至1947年停办，1948年与1949年采用伊费茨海姆大赛之名。1972年德国引入分级制度时列为GI，1974年曾分为两组举行。"}
+      ],
+      "sources": [{"label": "维基百科 · 巴登大赛沿革", "url": "https://en.wikipedia.org/wiki/Grosser_Preis_von_Baden", "race_name": "Grosser Preis von Baden"}]
+    },
+    "event-オイロパ賞": {
+      "en": "Preis von Europa",
+      "facts": [["创设", "1963年"], ["举办地", "科隆"], ["列为GI", "1972年"]],
+      "paragraphs": [
+        {"title": "创设与赛场", "text": "欧洲大赏于1963年在科隆创设，采用2400米。此前在克雷费尔德举行的角斗士赛于1962年结束，最后一届冠军对手又赢得了首届欧洲大赏。"},
+        {"title": "分级与冠名", "text": "1972年德国引入分级制度时，欧洲大赏被列为最高级别GI。1980年代以来，赛事曾先后获得彪马、德国邮政与IVG等企业冠名。"}
+      ],
+      "sources": [{"label": "维基百科 · 欧洲大赏沿革", "url": "https://en.wikipedia.org/wiki/Preis_von_Europa", "race_name": "Preis von Europa"}]
+    },
+    "event-バーナードバルークh": {
+      "en": "Bernard Baruch Stakes",
+      "facts": [["创设", "1959年"], ["改为草地", "1961年"], ["历史GI赛期", "1988—1989年"]],
+      "paragraphs": [
+        {"title": "名称与赛道", "text": "伯纳德巴鲁克锦标以美国政治顾问、赛马爱好者伯纳德·巴鲁克命名。1959年在萨拉托加首次举行，最初为三岁马泥地一英里八分之一赛，1961年改在草地举行。"},
+        {"title": "历史级别", "text": "1973年列为GIII，1983年升为GII，1988年与1989年以GI举行，1990年回到GII。2022年降为GIII，2023年降为表列赛。"}
+      ],
+      "sources": [{"label": "维基百科 · 伯纳德巴鲁克锦标沿革", "url": "https://en.wikipedia.org/wiki/Bernard_Baruch_Stakes", "race_name": "Bernard Baruch Stakes"}]
+    },
     "event-エクリプスステークス": {
       "en": "Eclipse Stakes",
       "facts": [["创设", "1886年"], ["珊瑚冠名", "1976年起"]],

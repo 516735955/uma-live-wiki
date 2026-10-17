@@ -67,13 +67,20 @@ def operator_course_photos(html, url, expected_name):
         'https://newburyracecourse.co.uk/': ('ニューベリー', 'Horse Racing, Hotel, Nursery & Events at Newbury Racecourse', {
             '/wp-content/uploads/2024/09/Plan-Your-Visit-at-Newbury-Racecourse-1.jpg': '亮相圈与看台'}),
         'https://www.curragh.ie/about/': ('カラ', 'About - The Curragh Where Champions are Made', {
-            '/wp-content/uploads/2024/01/image-5.jpg': '草地赛道与观赛区'})}
+            '/wp-content/uploads/2024/01/image-5.jpg': '草地赛道与观赛区'}),
+        'https://waikatoracing.co.nz/about': ('テラパ', 'About - Waikato Thoroughbred Racing', {
+            '/sites/terapa/files/2021-05/img_9353_1080x1080c1pcenter.jpg': '历史赛道景观'})}
     if url in guides:
         name, title, scenes = guides[url]
         if expected_name != name or not soup.title or soup.title.get_text(strip=True) != title:
             raise ValueError('Operator venue guide identity changed')
         photos = {}
         candidates = [image['src'] for image in soup.select('img[src]')]
+        if url == 'https://waikatoracing.co.nz/about':
+            main = soup.find('main')
+            if main is None or 'Te Rapa Racecourse, Hamilton' not in main.get_text(' ', strip=True):
+                raise ValueError('Te Rapa venue identity is missing from the club guide')
+            candidates = [image['src'] for image in main.select('article img[src][alt="Old track view"]')]
         if url == 'https://www.curragh.ie/about/':
             candidates.extend(match[1] for element in soup.select('main [style]')
                               for match in re.finditer(r'background-image\s*:\s*url\([\x22\x27]?([^\x22\x27)]+)[\x22\x27]?\)', element['style']))
@@ -85,6 +92,27 @@ def operator_course_photos(html, url, expected_name):
         if len(photos) != len(scenes): raise ValueError('Operator venue photographs are incomplete')
         label = '英国赛马会 · 场地介绍' if urlsplit(url).hostname == 'www.thejockeyclub.co.uk' else '赛马场运营方 · 场地介绍'
         return {'name': expected_name, 'source': url, 'source_label': label, 'images': list(photos.values())}
+    if url == 'https://www.keiba.go.jp/furlong/2024/20240110_01/':
+        headings = [heading for heading in soup.select('h1')
+                    if heading.get_text(' ', strip=True) == 'BAOO荒尾「福家」']
+        if expected_name != '荒尾' or len(headings) != 1:
+            raise ValueError('NAR Arao retrospective identity changed')
+        photos = []
+        for anchor in soup.select('a.pop-image[href]'):
+            caption = anchor.find('div')
+            image = anchor.find('img', src=True)
+            if (caption is None or caption.get_text(' ', strip=True) != '荒尾競馬のゴールの装飾が移設されています'
+                    or image is None):
+                continue
+            source = urljoin(url, anchor['href'])
+            if (source != urljoin(url, image['src']) or
+                    urlsplit(source).hostname != 'www.keiba.go.jp' or
+                    urlsplit(source).path != '/furlong/2024/img/20240110_01_05.jpg'):
+                raise ValueError('NAR Arao memorial photograph changed')
+            photos.append({'url': source, 'label': '原终点装饰（迁移后）', 'source': url})
+        if len(photos) != 1:
+            raise ValueError('NAR Arao memorial photograph is missing or duplicated')
+        return {'name': expected_name, 'source': url, 'source_label': 'NAR · 荒尾赛场旧址访问', 'images': photos}
     if url == 'https://www.f-keiba.com/guide/index.html':
         if (expected_name != '船橋' or not soup.title or soup.title.get_text(strip=True) != '船橋競馬場ガイド｜船橋ケイバ'
                 or not any(heading.get_text(' ', strip=True) == '船橋競馬場ガイド' for heading in soup.select('h1'))):

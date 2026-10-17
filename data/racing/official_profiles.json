@@ -69183,6 +69183,30 @@
           "source": "https://www.curragh.ie/about/"
         }
       ]
+    },
+    "course-テラパ": {
+      "name": "テラパ",
+      "source": "https://waikatoracing.co.nz/about",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://waikatoracing.co.nz/sites/terapa/files/2021-05/img_9353_1080x1080c1pcenter.jpg",
+          "label": "历史赛道景观",
+          "source": "https://waikatoracing.co.nz/about"
+        }
+      ]
+    },
+    "course-233": {
+      "name": "荒尾",
+      "source": "https://www.keiba.go.jp/furlong/2024/20240110_01/",
+      "source_label": "NAR · 荒尾赛场旧址访问",
+      "images": [
+        {
+          "url": "https://www.keiba.go.jp/furlong/2024/img/20240110_01_05.jpg",
+          "label": "原终点装饰（迁移后）",
+          "source": "https://www.keiba.go.jp/furlong/2024/20240110_01/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},
@@ -70342,6 +70366,74 @@
       "revision_id": 1371217968,
       "revised_at": "2026-08-25T06:45:21Z",
       "source": "https://en.wikipedia.org/wiki/Hessen-Pokal"
+    },
+    "https://en.wikipedia.org/wiki/Prince_of_Wales%27s_Stakes": {
+      "name": "Prince of Wales's Stakes",
+      "title": "Prince of Wales's Stakes",
+      "first_year": 1862,
+      "description": "The event was established in 1862, and it was named after the Prince of Wales at that time, the future King Edward VII. The original version was restricted to three-year-olds, and it was contested over 1 mile and 5 furlongs. The race was discontinued after World War II, when there was no Prince of Wales. It returned in 1968, a year before the investiture of Prince Charles. The distance of the new version was 1 mile and 2 furlongs, and it was now open to horses aged three or older. The present system of race grading was introduced in 1971, and for a period the Prince of Wales's Stakes was classed at Group 2 level. It was promoted to Group 1 status in 2000, and at this point the minimum age of participating horses was raised to four. The Prince of Wales's Stakes is currently held on the second day of the five-day Royal Ascot meeting.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Ascot Racecourse Ascot, England",
+        "race type": "Flat / Thoroughbred",
+        "distance": "1m 1f 212yd (2,004 metres)",
+        "surface": "Turf",
+        "qualification": "Four-years-old and up"
+      },
+      "revision_id": 1376352234,
+      "revised_at": "2026-09-23T16:53:22Z",
+      "source": "https://en.wikipedia.org/wiki/Prince_of_Wales%27s_Stakes"
+    },
+    "https://en.wikipedia.org/wiki/Bernard_Baruch_Stakes": {
+      "name": "Bernard Baruch Stakes",
+      "title": "Bernard Baruch Stakes",
+      "first_year": 1959,
+      "description": "The event is named in honor of Bernard Baruch who was a statesman, an adviser to various Presidents of the United States, and a lover of horses, thoroughbred horse racing, and the life of America's racetracks. The inaugural running of the event was on 12 August 1959 as the Bernard Baruch Stakes for three year old horses over a distance of 1 1/8 miles on the dirt and was won by Middle Brother, ridden by Bobby Ussery defeating Howard B. Keck's Bagdad by a neck in a time of 1:49 flat setting a new track record. The event was again held for three year old horses in 1960, but in 1961 the event was moved to the turf. During the early runnings, the event would have many more nominations than would allow to start in one race forcing Saratoga's administration to either disallow acceptance or splitting the event into two divisions. This happened seven times with the event split into divisions in 1967, 1968, 1969, 1970, 1972, 1973, 1981 and 1983. The event was classified as Grade III in 1973 with it being upgraded to Grade II in 1983. For two runnings the event was Grade I, in 1988 and 1989 before returning to Grade II in 1990. In 1975, there was a dead heat for first place between Salt Marsh and War McAllister. In 1979, the race was switched to dirt due to weather conditions. In the 1960s the event attracted many high calibre horses. Of these who won the event were crowned US Champion Male Turf Horse. This includes the 1966 winner Assagai, 1967 Division 2 winner Fort Marcy and the South African bred champion Hawaii in 1969. The event even in today's Breeders' Cup era continues to attract horses who have run in this race. The 2005 winner Artie Schiller went on to win the Breeders' Cup Mile later in the year, while the 2013 US Horse of the Year, Wise Dan won the 2014 event by a nose as an odds-on favorite. In 2022 the event was downgraded by the Thoroughbred Owners and Breeders Association to Grade III status and once again in 2023 to Listed status.",
+      "current_conditions": {
+        "class": "Listed",
+        "location": "Saratoga Race Course Saratoga Springs, New York, United States",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "1 1/16 miles (8 1/2 furlongs)",
+        "surface": "Turf",
+        "qualification": "Three years old and older"
+      },
+      "revision_id": 1373152831,
+      "revised_at": "2026-09-04T08:39:59Z",
+      "source": "https://en.wikipedia.org/wiki/Bernard_Baruch_Stakes"
+    },
+    "https://en.wikipedia.org/wiki/Preis_von_Europa": {
+      "name": "Preis von Europa",
+      "title": "Preis von Europa",
+      "first_year": 1963,
+      "description": "The event was established in 1963, a year after the discontinuation of the Gladiatoren-Rennen at Krefeld. Its predecessor was contested over 2,800 metres, and the last running was won by a horse called Opponent. The same horse won the inaugural edition of the Preis von Europa, run over 2,400 metres at Cologne. The present system of race grading was introduced in Germany in 1972, and the Preis von Europa was classed at the highest level, Group 1. The race has been sponsored by several different companies since the 1980s, including Puma, Deutsche Post and IVG. With its #expr:CURRENTYEAR-1962 running in CURRENTYEAR, the Preis von Europa has been run at the same venue throughout its history.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Köln-Weidenpesch Cologne, Germany",
+        "race type": "Flat / Thoroughbred",
+        "distance": "2,400 metres (1½ miles)",
+        "surface": "Turf",
+        "qualification": "Three-years-old and up"
+      },
+      "revision_id": 1377035677,
+      "revised_at": "2026-09-27T16:01:55Z",
+      "source": "https://en.wikipedia.org/wiki/Preis_von_Europa"
+    },
+    "https://en.wikipedia.org/wiki/Grosser_Preis_von_Baden": {
+      "name": "Grosser Preis von Baden",
+      "title": "Grosser Preis von Baden",
+      "first_year": 1858,
+      "description": "The event was established in 1858 and contested originally over 3,200 metres. The inaugural running was part of a three-day festival which celebrated the opening of Baden-Baden's Iffezheim racecourse. The race was shortened to 2,800 metres in 1887. It was titled the Jubiläums-Preis on several occasions during the 1890s. Its distance was cut to 2,200 metres in 1894 and extended to 2,400 metres in 1898. The Grosser Preis von Baden was staged at Hoppegarten from 1942 to 1944. It was not contested from 1945 to 1947 and was known as the Grosser Preis von Iffezheim in 1948 and 1949. The present system of race grading was introduced in Germany in 1972, when the race was classed at Group 1 level. It was run in two separate divisions in 1974. The race has had several different sponsors since the mid-1990s, including Mercedes-Benz, Volkswagen and Longines. The Grosser Preis von Baden was added to the Breeders' Cup Challenge series in 2012. The winner earned an automatic invitation to compete in the same year's Breeders' Cup Turf. The race was removed from the series after the 2017 running.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Iffezheim Racecourse Baden-Baden, Germany",
+        "race type": "Flat / Thoroughbred",
+        "distance": "2,400 metres (1½ miles)",
+        "surface": "Turf",
+        "qualification": "Three years old and up"
+      },
+      "revision_id": 1373582584,
+      "revised_at": "2026-09-06T19:24:46Z",
+      "source": "https://en.wikipedia.org/wiki/Grosser_Preis_von_Baden"
     }
   },
   "wikipedia_race_term_failures": {},
