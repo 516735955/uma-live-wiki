@@ -71257,6 +71257,18 @@
           "source": "https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us"
         }
       ]
+    },
+    "course-ケンブラグランジ": {
+      "name": "ケンブラグランジ",
+      "source": "https://kemblagrangeracing.com.au/about/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://kemblagrangeracing.com.au/wp-content/uploads/2023/12/THE_GONG_2023-332.jpg",
+          "label": "草地赛道的比赛",
+          "source": "https://kemblagrangeracing.com.au/about/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

@@ -442,6 +442,16 @@ class ResultEditionTests(unittest.TestCase):
         with self.assertRaises(ValueError): operator_course_photos(html, source, '笠松')
         with self.assertRaises(ValueError): operator_course_photos(html.replace('pic_stand_full.jpeg', 'other.jpg'), source, '船橋')
 
+    def test_kembla_course_photo_excludes_the_track_plan_and_board_portrait(self):
+        url = 'https://kemblagrangeracing.com.au/about/'
+        photo = '/wp-content/uploads/2023/12/THE_GONG_2023-332.jpg'
+        html = '<title>About Us - Kembla Grange Racecourse</title><h2>TRACK DATA</h2><img src="'+photo+'">'
+        html += '<img src="/wp-content/uploads/2023/12/Asset-25s-1.webp"><img src="/wp-content/uploads/2026/03/Board-sceeenshot--768x485.jpg">'
+        images = operator_course_photos(html, url, 'ケンブラグランジ')['images']
+        self.assertEqual([image['url'] for image in images], ['https://kemblagrangeracing.com.au'+photo])
+        with self.assertRaises(ValueError): operator_course_photos(html.replace(photo, '/other.jpg'), url, 'ケンブラグランジ')
+        with self.assertRaises(ValueError): operator_course_photos(html, url, 'キャンベラ')
+
     def test_doncaster_course_photos_read_lazy_images_without_placeholders_or_sponsors(self):
         url = 'https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us'
         paths = ['/DoncasterRacecourse/images/upload/'+name+'.jpg' for name in [

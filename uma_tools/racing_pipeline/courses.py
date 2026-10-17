@@ -54,6 +54,8 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://kemblagrangeracing.com.au/about/': ('ケンブラグランジ', 'About Us - Kembla Grange Racecourse', {
+            '/wp-content/uploads/2023/12/THE_GONG_2023-332.jpg': '草地赛道的比赛'}),
         'https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us': ('ドンカスター', 'About Us | Doncaster Racecourse', {
             '/DoncasterRacecourse/images/upload/bf37e6be-0d7c-400c-93de-0aa9c2008319.jpg': '从看台望向草地赛道',
             '/DoncasterRacecourse/images/upload/5e7a786e-95c6-4e49-9082-591b8e3615ce.jpg': '圣烈治马节的观众区'}),
