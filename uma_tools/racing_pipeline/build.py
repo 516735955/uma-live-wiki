@@ -262,6 +262,22 @@ def person_history(records, role):
     return [{'title': '骑乘经历' if role == 'jockey' else '训练经历', 'text': ''.join(sentences)}] if sentences else []
 
 
+def connect_result_summaries(catalog):
+    """Link event and course summaries to the accepted race's winning entrant."""
+    for kind in ['events', 'courses']:
+        for item in catalog.get(kind, {}).values():
+            for summary in item.get('records', []):
+                race = catalog.get('races', {}).get(summary.get('id'))
+                if not race: continue
+                summary['course_id'] = race['course_id']
+                winner = next((row for row in race['entrants'] if row['place'] == '1'), None)
+                if not winner: continue
+                summary.update(winner=winner['zh'], winner_id=winner.get('prototype_id', ''),
+                               jockey=winner.get('jockey_name', ''), jockey_id=winner.get('jockey_id', ''))
+                if winner.get('horse_id') in catalog.get('cards', {}):
+                    summary['winner_card_id'] = winner['horse_id']
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -1730,6 +1746,7 @@ def build():
                     source = translations[0]['source'].split('#', 1)[0]
                     if not any(entry['url'] == source for entry in race['sources']):
                         race['sources'].append({'label': source_publisher(source)+' · 人物姓名对照', 'url': source})
+    connect_result_summaries(catalog)
     catalog['people_aliases']=person_alias_ids
     event_aliases=defaultdict(set)
     for event in catalog['events'].values():

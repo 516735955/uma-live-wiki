@@ -22,7 +22,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names, connect_result_summaries
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall, british_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
@@ -33,6 +33,19 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_event_summaries_link_the_final_official_winner_without_creating_entities(self):
+        winner = {'place': '1', 'zh': '马甲', 'prototype_id': 'a', 'horse_id': 'card-a', 'jockey_name': '骑手甲', 'jockey_id': 'person-a'}
+        catalog = {'races': {'race': {'course_id': 'course-a', 'entrants': [{'place': '2', 'zh': '马乙'}, winner]}},
+                   'cards': {'card-a': {}}, 'events': {'event': {'records': [{'id': 'race', 'jockey': '旧名'}, {'id': 'missing', 'winner': '历史记录'}]}},
+                   'courses': {'course-a': {'records': [{'id': 'race'}]}}}
+        connect_result_summaries(catalog)
+        event = catalog['events']['event']['records'][0]
+        self.assertEqual((event['course_id'], event['winner_id'], event['winner_card_id'], event['jockey_id']), ('course-a', 'a', 'card-a', 'person-a'))
+        self.assertEqual(event['jockey'], '骑手甲')
+        self.assertEqual(catalog['events']['event']['records'][1], {'id': 'missing', 'winner': '历史记录'})
+        self.assertEqual(catalog['courses']['course-a']['records'][0]['winner'], '马甲')
+        self.assertEqual(len(catalog['races']), 1)
+
     def test_chinese_champions_day_history_excludes_betting_tables_and_other_races(self):
         source = 'https://campaign.hkjc.com/media-guide/pdf/2025_FWDChampionsDay_FormGuide_Chi.pdf#page=31'
         body = '富衛保險女皇盃 (一級賽) – 2000 米\n\n歷史\n\n'+'1975年首屆女皇盃於跑馬地舉行，1995年開放海外馬參賽。'*6+'\n\n紀錄彩金\n獨贏 $588'
