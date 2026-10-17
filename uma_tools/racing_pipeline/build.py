@@ -1562,12 +1562,15 @@ def build():
                     role_data[role]={'related_horses':[{**row,'relation':relation,'participations':[entry for entry in row.get('participations',[]) if entry.get('role')==role]} for row in item.get('related_horses',{}).values() if relation in row.get('relations',[row['relation']])]}
                     if fields:
                         if profile.get('status'):role_data[role]['status']='已退役' if profile['status']=='retired' else '现役'
-                        role_data[role]['facts']=[[label,date_text(fields[field]) if label in ['生日','退役'] else person_label(fields[field]) if label in ['所属','所属厩舍'] else zh(fields[field])] for label,field in [('生日','生年月日'),('出身','出身地'),('首次免许','初免許年'),('所属','所属'),('所属厩舍','所属厩舎'),('退役','引退年月日')] if fields.get(field)]
+                        role_data[role]['facts']=[[label,date_text(fields[field]) if label in ['生日','退役'] else person_label(fields[field]) if label in ['所属','所属厩舍'] else zh(fields[field])] for label,field in [('生日','生年月日'),('出身','出身地'),('首次获照','初免許年'),('所属','所属'),('所属厩舍','所属厩舎'),('退役','引退年月日')] if fields.get(field)]
                         parts=[]
-                        if fields.get('初免許年'):parts.append(zh(fields['初免許年'])+'取得'+('骑手' if role=='jockey' else '调教师')+'免许。')
-                        if fields.get('出身地'):parts.append('出身于'+zh(fields['出身地'])+'。')
-                        if fields.get('引退年月日'):parts.append(date_text(fields['引退年月日'])+'退役。')
-                        if parts:role_data[role]['paragraphs']=[{'title':'人物资料','text':''.join(parts)}]
+                        if fields.get('出身地'):parts.append('来自'+zh(fields['出身地']))
+                        if fields.get('初免許年'):parts.append('于'+zh(fields['初免許年'])+'取得'+('骑手' if role=='jockey' else '调教师')+'执照')
+                        if fields.get('引退年月日'):
+                            retired = date_text(fields['引退年月日'])
+                            retired = re.sub(r'^(\d{4})-(\d{2})-(\d{2})$', lambda m:f'{m[1]}年{int(m[2])}月{int(m[3])}日', retired)
+                            parts.append('于'+retired+'退役')
+                        if parts:role_data[role]['paragraphs']=[{'title':'人物资料','text':item['zh']+'，'.join(parts)+'。'}]
                         retrieval=profile.get('retrieval_url','')
                         if '?CNAME=' in retrieval:
                             base,cname=retrieval.split('?CNAME=',1)
@@ -1677,7 +1680,7 @@ def build():
                     for role, fields in encyclopedia_profile['identities'].items():
                         current = role_data[role]
                         values = current.setdefault('facts', list(item['facts']))
-                        for label, field in [('首次免许', '初免許年'), ('退役', '引退年月日')]:
+                        for label, field in [('首次获照', '初免許年'), ('退役', '引退年月日')]:
                             if fields.get(field) and not any(fact[0] == label for fact in [*values, *item.get('identities', {}).get(role, {}).get('facts', [])]):
                                 values.append([label, date_text(fields[field])])
                         retired = date_text(fields.get('引退年月日', ''))
