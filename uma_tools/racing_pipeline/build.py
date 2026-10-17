@@ -1137,6 +1137,18 @@ def build():
             if key in catalog['horses']:
                 attach(item, key, relation['relation'])
                 item['related_horses'][key]['period'] = relation.get('period', '')
+        history = official.get('station_histories', {}).get(custom['id'], {})
+        if history and history.get('source') == custom.get('history_source'):
+            for entry in history['entries']:
+                candidates = [key for key, horse in catalog['horses'].items()
+                              if pedigree_name(horse['ja']) == pedigree_name(entry['name'])
+                              and int(originals[key].get('born') or 9999) < entry['year']]
+                if len(candidates) != 1: continue
+                key = candidates[0]
+                attach(item, key, '历代种牡马')
+                if not item['related_horses'][key].get('period'):
+                    item['related_horses'][key]['period'] = str(entry['year'])+'年'+('开始繁育' if entry['type'] == 'stud_debut' else '迁入')
+            item['sources'].append({'label': '运营方 · 历年种牡马引进记录', 'url': history['source']})
         for profile in official.get('station_horses', {}).values():
             key = profile.get('prototype_id')
             if profile.get('roster_source') != custom.get('station_source') or key not in catalog['horses']: continue

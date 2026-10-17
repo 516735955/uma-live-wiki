@@ -38085,7 +38085,9 @@
         "ja": "ブリーダーズスタリオンステーション",
         "en": "Breeders Stallion Station",
         "station_source": "https://www.jrha.or.jp/stallion/studlist/?name=Breeders_Stallion_Station",
-        "description": "北海道的种牡马设施，2026年名录收录奇迹、里见光钻与小林历奇。",
+        "history_source": "https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86",
+        "visit_source": "https://www.breeders.co.jp/pages/113/detail=1/b_id=899/r_id=814#block899-814",
+        "description": "1988年开设于北海道日高町的种马站，拥有种牡马厩舍、配种所和放牧地。",
         "facts": [
           [
             "类型",
@@ -38093,16 +38095,33 @@
           ],
           [
             "所在地",
-            "日本 · 北海道"
+            "北海道沙流郡日高町富川东2-972-3"
+          ],
+          [
+            "开场",
+            "1988年"
+          ],
+          [
+            "占地",
+            "12公顷"
+          ],
+          [
+            "放牧地",
+            "24处围场"
           ]
         ],
         "paragraphs": [
           {
-            "title": "关联种牡马",
-            "text": "JRHA按年度公布种马站与种牡马名录。中山庆典曾于2012年在此开始种牡马生涯，后来转往箭头种马场。"
+            "title": "种马站与设施",
+            "text": "育马者种马站由纯血马育马者俱乐部于1988年开设，占地12公顷，设有多座种牡马厩舍、检疫厩舍、配种所及24处放牧围场。运营公司于1981年成立，业务包括种牡马引进、配种权与种马组合管理。"
+          },
+          {
+            "title": "历代种牡马",
+            "text": "黄金旅程、草上飞、特别周、中山庆典、东瀛佐敦及比萨胜驹都曾在此从事繁育。中山庆典于2012年开始种牡马生涯，后来转往箭头种马场。"
           }
         ],
         "horse_history": [
+          {"prototype_id": "staygold", "relation": "历代种牡马", "period": ""},
           {"prototype_id": "bubblegumfellow", "period": "2004—2010年", "relation": "历代种牡马"},
           {"prototype_id": "tosenjordan", "period": "2014年12月迁入，2015年开始繁育", "relation": "历代种牡马"},
           {"prototype_id": "victoirepisa", "period": "2018—2020年", "relation": "历代种牡马"},
@@ -38122,6 +38141,8 @@
           "label": "运营方官网",
           "url": "https://www.breeders.co.jp/"
           },
+          {"label": "运营方 · 种马站与设施介绍", "url": "https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86"},
+          {"label": "运营方 · 公司沿革", "url": "https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=83#block548-83"},
           {"label": "JBBA · 2015年新种牡马", "url": "https://uma-furusato.com/news/80303.html"},
           {"label": "JBBA · 比萨胜驹转场记录", "url": "https://uma-furusato.com/news/104715.html"}
         ],

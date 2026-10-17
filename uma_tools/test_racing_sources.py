@@ -27,7 +27,7 @@ from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, jra_horse, japanese_year
-from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings
+from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings, breeders_station_history
 from racing_pipeline.race_terms import ordinary_race_title, nar_history, nar_introduction_link, france_galop_history, australian_history, hkjc_history, read_terms
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
@@ -1140,6 +1140,24 @@ class ResultEditionTests(unittest.TestCase):
         resort = '見学・来場 について 見学予約不要 営業時間 9:00〜15:00 木曜日が祝日の場合、翌日休場日'
         self.assertEqual(dict(station_visit(resort, 'https://www.versailles-resort.com/visit2')['facts'])['公布时间'], '9:00—15:00')
 
+    def test_breeders_visit_keeps_the_annual_seasons_entry_cutoff_and_temporary_closure(self):
+        source = 'https://www.breeders.co.jp/pages/113/detail=1/b_id=899/r_id=814#block899-814'
+        html = '<div id="block899-814"><h2>2026年度は種牡馬見学を実施します！</h2><table>'
+        values = {'見学期間': '8月1日～8月31日：水曜日、日曜日以外 9月1日～10月31日：金曜日、土曜日、祝日',
+                  '見学時間': '15：00～16：00 （14：50入場開始、また入場は15：30で終了） 墓参も同条件',
+                  '事前連絡': '直接訪問可能です。団体は7日前までに連絡',
+                  '注意事項': '墓参はスタッフの許可を得ること。撮影禁止'}
+        html += ''.join('<tr><td>'+key+'</td><td>'+value+'</td></tr>' for key, value in values.items())+'</table></div>'
+        guide = '<p>但し、10月23日(金)は見学不可</p>'
+        visit = station_visit(html, source, guide_html=guide)
+        facts = dict(visit['facts'])
+        self.assertEqual(facts['公布期间'], '2026-08-01—2026-10-31')
+        self.assertEqual(facts['8月1日—8月31日'], '周三、周日休息')
+        self.assertEqual(facts['入场时间'], '14:50—15:30')
+        self.assertEqual(facts['临时关闭'], '2026-10-23（周五）')
+        for changed in [html.replace('2026年度', '2027年度'), html.replace('15：30', ''), html.replace('直接訪問可能', '予約必須')]:
+            with self.assertRaises(ValueError): station_visit(changed, source, guide_html=guide)
+
     def test_stud_visits_follow_the_published_season_and_reject_changed_registration(self):
         html = '''<h1>優駿スタリオン種牡馬見学について</h1><table>
         <tr><th>見学期間</th><td>2027年8月2日（月）～2027年10月30日（土） ※毎週木曜日を除く</td></tr>
@@ -1313,6 +1331,34 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(photos[0]['type'], '历史牧场景观')
         self.assertEqual(photos[0]['context_year'], '')
         with self.assertRaises(ValueError): farm_photos(html.replace('history_top.png', 'history_human01.png'), source, '小岩井農場')
+
+    def test_breeders_history_carries_year_only_within_the_introduction_table(self):
+        source = 'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86'
+        html = '<div id="block548-86"><div class="record-title">ブリーダーズ・スタリオン・ステーション</div>'
+        html += '<div class="text-title">ブリーダーズスタリオンに導入された種牡馬（過去20年）</div><table>'
+        html += '<tr><td>2012年</td><td>新種牡馬</td><td>ナカヤマフェスタ</td></tr>'
+        html += '<tr><td></td><td>新入厩馬</td><td>スペシャルウィーク、ダンスインザダーク</td></tr></table>'
+        html += '<div class="text-title">施設概要</div><table><tr><td>敷地面積</td><td>12ヘクタール</td></tr></table></div>'
+        history = breeders_station_history(html, source)
+        self.assertEqual([entry['year'] for entry in history['entries']], [2012, 2012, 2012])
+        self.assertEqual([entry['type'] for entry in history['entries']], ['stud_debut', 'arrival', 'arrival'])
+        self.assertEqual(history['entries'][1]['name'], 'スペシャルウィーク')
+        for changed in [html.replace('2012年', ''), html.replace('新入厩馬', '別の区分'),
+                        html.replace('（過去20年）', '一覧')]:
+            with self.assertRaises(ValueError): breeders_station_history(changed, source)
+
+    def test_breeders_station_images_stay_inside_the_facility_section(self):
+        source = 'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86'
+        html = '<div id="block548-86"><div class="record-title">ブリーダーズ・スタリオン・ステーション</div>'
+        html += '<div class="photo-swipe-box"><a class="media-link" href="/files/libs/752/original.JPG?v=1"><img src="/files/libs/752/p/original.JPG"></a>'
+        html += '<a class="media-link" href="https://other.example/files/libs/752/other.JPG"><img></a></div></div>'
+        html += '<div class="photo-swipe-box"><a class="media-link" href="/files/libs/790/horse.JPG"><img></a></div>'
+        photos = farm_photos(html, source, 'ブリーダーズスタリオンステーション')
+        self.assertEqual([p['url'] for p in photos], ['https://www.breeders.co.jp/files/libs/752/original.JPG?v=1'])
+        self.assertEqual(photos[0]['context_year'], '')
+        self.assertEqual(farm_photos(html, source, '別の牧場'), [])
+        for changed in [html.replace('record-title', 'other-title'), html.replace('/files/libs/752/original.JPG?v=1', '/files/libs/752/p/scaled.JPG')]:
+            with self.assertRaises(ValueError): farm_photos(changed, source, 'ブリーダーズスタリオンステーション')
 
     def test_east_stud_gallery_keeps_facility_scenes_and_excludes_horse_portraits(self):
         source = 'http://www.eaststud.com/'

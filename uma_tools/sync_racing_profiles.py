@@ -185,7 +185,10 @@ def collect_station_visits(data):
     for key, source in dict.fromkeys(requests):
         try:
             html = fetch(source)
-            program = station_visit(html, source)
+            if source == 'https://www.breeders.co.jp/pages/113/detail=1/b_id=899/r_id=814#block899-814':
+                program = station_visit(html, source, guide_html=fetch('https://uma-furusato.com/search_farm/1046.html'))
+            else:
+                program = station_visit(html, source)
             previous = visits.get(key, [])
             if isinstance(previous, dict): previous = [previous]
             visits[key] = [*(item for item in previous if item['url'] != source), program]
@@ -235,6 +238,17 @@ def collect_stations(data):
             except Exception as error:
                 failures[entry['source']] = str(error)[:150]
     print('JRHA station directories',len(stations),'verified prototype profiles',len(profiles),flush=True)
+    from racing_pipeline.facilities import breeders_station_history
+    for facility in read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', []):
+        source = facility.get('history_source')
+        if not source: continue
+        try:
+            history = breeders_station_history(fetch(source), source)
+            if norm(history['name']).replace('・', '') != norm(facility['ja']).replace('・', ''):
+                raise ValueError('Station history does not match the named facility')
+            data.setdefault('station_histories', {})[facility['id']] = history
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
     collect_station_visits(data)
     from racing_pipeline.facilities import resort_roster
     source = 'https://www.versailles-resort.com/%E5%9C%A8%E7%B1%8D%E9%A6%AC'
@@ -560,6 +574,7 @@ def collect_farm_images(data):
                     or url in ['https://shimokobe.info/contents/bokujo_annai/index.html',
                                'https://shadai-ss.com/aboutus/', 'https://www.northern-horsepark.jp/',
                                'https://www.yushun-company.com/company/',
+                               'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86',
                                'http://www.eaststud.com/', 'https://www.eaststud.com/',
                                'https://www.koiwai.co.jp/history', 'https://www.bigredfarm.jp/blank-301',
                                'https://gattyadatteva.wixsite.com/akitabokujo', 'https://watanabeuma.jp/']):
@@ -1071,6 +1086,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     print('farm guide profiles',len(data['farms']),flush=True)
     collect_farm_images(data)
     if farms_only:
+        collect_station_visits(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     by_name={norm(h['ja']):key for key,h in horses.items() if h.get('cids')}
     collect_jra_hall_horses(data)

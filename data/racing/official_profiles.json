@@ -35402,6 +35402,22 @@
         "source": "https://watanabeuma.jp/",
         "context_year": ""
       }
+    ],
+    "breeders-stallion": [
+      {
+        "url": "https://www.breeders.co.jp/files/libs/752/20210910092927255.JPG?1792207073",
+        "type": "厩舍外观",
+        "reported_caption": "",
+        "source": "https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86",
+        "context_year": ""
+      },
+      {
+        "url": "https://www.breeders.co.jp/files/libs/790/20210917153910131.JPG?1792207076",
+        "type": "入口与通道",
+        "reported_caption": "",
+        "source": "https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86",
+        "context_year": ""
+      }
     ]
   },
   "farm_image_failures": {},
@@ -36151,7 +36167,7 @@
           ],
           [
             "核验日期",
-            "2026-10-16"
+            "2026-10-17"
           ]
         ],
         "url": "https://www.yushun-company.com/memorial-hall/"
@@ -36291,7 +36307,7 @@
           ],
           [
             "核验日期",
-            "2026-10-16"
+            "2026-10-17"
           ]
         ],
         "source_label": "日本轻种马协会 · 园区见学资料",
@@ -36324,7 +36340,7 @@
           ],
           [
             "核验日期",
-            "2026-10-16"
+            "2026-10-17"
           ]
         ],
         "source_label": "日本轻种马协会 · 墓参资料",
@@ -36353,11 +36369,57 @@
           ],
           [
             "核验日期",
-            "2026-10-16"
+            "2026-10-17"
           ]
         ],
         "source_label": "牧场官方体验项目",
         "url": "https://www.matha-farm.com/%E4%BD%93%E9%A8%93%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC-1/"
+      }
+    ],
+    "breeders-stallion": [
+      {
+        "name": "2026年种牡马见学与墓参",
+        "type": "牧场见学／墓参",
+        "paragraphs": [
+          "入场后先听取工作人员说明，再按开放路线见学。墓参须先取得工作人员许可，时间与见学相同；禁止拍摄墓碑。"
+        ],
+        "facts": [
+          [
+            "公布期间",
+            "2026-08-01—2026-10-31"
+          ],
+          [
+            "8月1日—8月31日",
+            "周三、周日休息"
+          ],
+          [
+            "9月1日—10月31日",
+            "周五、周六及节假日开放"
+          ],
+          [
+            "公布时间",
+            "15:00—16:00"
+          ],
+          [
+            "入场时间",
+            "14:50—15:30"
+          ],
+          [
+            "预约",
+            "个人无需预约；团体至少提前7天联系故乡案内所"
+          ],
+          [
+            "临时关闭",
+            "2026-10-23（周五）"
+          ],
+          [
+            "核验日期",
+            "2026-10-17"
+          ]
+        ],
+        "source_label": "运营方 · 年度见学安排",
+        "url": "https://www.breeders.co.jp/pages/113/detail=1/b_id=899/r_id=814#block899-814",
+        "conditions_source": "https://uma-furusato.com/search_farm/1046.html"
       }
     ]
   },
@@ -70274,5 +70336,348 @@
       "source": "https://en.wikipedia.org/wiki/Hessen-Pokal"
     }
   },
-  "wikipedia_race_term_failures": {}
+  "wikipedia_race_term_failures": {},
+  "station_histories": {
+    "breeders-stallion": {
+      "name": "ブリーダーズ・スタリオン・ステーション",
+      "source": "https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86",
+      "entries": [
+        {
+          "name": "アドマイヤドン",
+          "year": 2006,
+          "type": "stud_debut"
+        },
+        {
+          "name": "タップダンスシチー",
+          "year": 2006,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ボーンキング",
+          "year": 2006,
+          "type": "stud_debut"
+        },
+        {
+          "name": "アドマイヤジャパン",
+          "year": 2007,
+          "type": "stud_debut"
+        },
+        {
+          "name": "グラスワンダー",
+          "year": 2007,
+          "type": "arrival"
+        },
+        {
+          "name": "ブラックホーク",
+          "year": 2007,
+          "type": "arrival"
+        },
+        {
+          "name": "アサクサデンエン",
+          "year": 2008,
+          "type": "stud_debut"
+        },
+        {
+          "name": "スターキングマン",
+          "year": 2008,
+          "type": "stud_debut"
+        },
+        {
+          "name": "アドマイヤマックス",
+          "year": 2008,
+          "type": "arrival"
+        },
+        {
+          "name": "スウェプトオーヴァーボード",
+          "year": 2008,
+          "type": "arrival"
+        },
+        {
+          "name": "ブラックタイド",
+          "year": 2009,
+          "type": "stud_debut"
+        },
+        {
+          "name": "サイレントディール",
+          "year": 2009,
+          "type": "stud_debut"
+        },
+        {
+          "name": "トワイニング",
+          "year": 2009,
+          "type": "arrival"
+        },
+        {
+          "name": "ハイアーゲーム",
+          "year": 2010,
+          "type": "stud_debut"
+        },
+        {
+          "name": "スウィフトカレント",
+          "year": 2010,
+          "type": "stud_debut"
+        },
+        {
+          "name": "マルカシェンク",
+          "year": 2011,
+          "type": "stud_debut"
+        },
+        {
+          "name": "デュランダル",
+          "year": 2011,
+          "type": "arrival"
+        },
+        {
+          "name": "アサクサキングス",
+          "year": 2012,
+          "type": "stud_debut"
+        },
+        {
+          "name": "アンライバルド",
+          "year": 2012,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ナカヤマフェスタ",
+          "year": 2012,
+          "type": "stud_debut"
+        },
+        {
+          "name": "アッミラーレ",
+          "year": 2012,
+          "type": "arrival"
+        },
+        {
+          "name": "スペシャルウィーク",
+          "year": 2012,
+          "type": "arrival"
+        },
+        {
+          "name": "ダンスインザダーク",
+          "year": 2012,
+          "type": "arrival"
+        },
+        {
+          "name": "アーネストリー",
+          "year": 2013,
+          "type": "stud_debut"
+        },
+        {
+          "name": "トーセンホマレボシ",
+          "year": 2013,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ジャングルポケット",
+          "year": 2013,
+          "type": "arrival"
+        },
+        {
+          "name": "ストロングリターン",
+          "year": 2014,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ローズキングダム",
+          "year": 2014,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ヴァーミリアン",
+          "year": 2014,
+          "type": "arrival"
+        },
+        {
+          "name": "セイントアレックス",
+          "year": 2014,
+          "type": "arrival"
+        },
+        {
+          "name": "トーセンジョーダン",
+          "year": 2015,
+          "type": "stud_debut"
+        },
+        {
+          "name": "カンパニー",
+          "year": 2015,
+          "type": "arrival"
+        },
+        {
+          "name": "グランデッツァ",
+          "year": 2016,
+          "type": "stud_debut"
+        },
+        {
+          "name": "シンボリクリスエス",
+          "year": 2016,
+          "type": "arrival"
+        },
+        {
+          "name": "ゼンノロブロイ",
+          "year": 2016,
+          "type": "arrival"
+        },
+        {
+          "name": "ダノンシャーク",
+          "year": 2017,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ラブリーデイ",
+          "year": 2017,
+          "type": "stud_debut"
+        },
+        {
+          "name": "リオンディーズ",
+          "year": 2017,
+          "type": "stud_debut"
+        },
+        {
+          "name": "トーセンラー",
+          "year": 2017,
+          "type": "arrival"
+        },
+        {
+          "name": "ベルシャザール",
+          "year": 2017,
+          "type": "arrival"
+        },
+        {
+          "name": "コパノリッキー",
+          "year": 2018,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ヴィクトワールピサ",
+          "year": 2018,
+          "type": "arrival"
+        },
+        {
+          "name": "グレーターロンドン",
+          "year": 2019,
+          "type": "stud_debut"
+        },
+        {
+          "name": "スピルバーグ",
+          "year": 2019,
+          "type": "arrival"
+        },
+        {
+          "name": "ディープブリランテ",
+          "year": 2019,
+          "type": "arrival"
+        },
+        {
+          "name": "アルアイン",
+          "year": 2020,
+          "type": "stud_debut"
+        },
+        {
+          "name": "サトノアレス",
+          "year": 2020,
+          "type": "stud_debut"
+        },
+        {
+          "name": "シュヴァルグラン",
+          "year": 2020,
+          "type": "stud_debut"
+        },
+        {
+          "name": "フィエールマン",
+          "year": 2021,
+          "type": "stud_debut"
+        },
+        {
+          "name": "フォーウィールドライブ",
+          "year": 2021,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ジャスタウェイ",
+          "year": 2021,
+          "type": "arrival"
+        },
+        {
+          "name": "キセキ",
+          "year": 2022,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ダノンスマッシュ",
+          "year": 2022,
+          "type": "stud_debut"
+        },
+        {
+          "name": "マテラスカイ",
+          "year": 2022,
+          "type": "stud_debut"
+        },
+        {
+          "name": "グローリーヴィズ",
+          "year": 2023,
+          "type": "stud_debut"
+        },
+        {
+          "name": "サトノアラジン",
+          "year": 2023,
+          "type": "arrival"
+        },
+        {
+          "name": "ピクシーナイト",
+          "year": 2024,
+          "type": "stud_debut"
+        },
+        {
+          "name": "サトノダイヤモンド",
+          "year": 2024,
+          "type": "arrival"
+        },
+        {
+          "name": "リアルスティール",
+          "year": 2024,
+          "type": "arrival"
+        },
+        {
+          "name": "ジャスティンミラノ",
+          "year": 2025,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ドライスタウト",
+          "year": 2025,
+          "type": "stud_debut"
+        },
+        {
+          "name": "プロミストウォリア",
+          "year": 2025,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ソウルラッシュ",
+          "year": 2026,
+          "type": "stud_debut"
+        },
+        {
+          "name": "ソールオリエンス",
+          "year": 2026,
+          "type": "stud_debut"
+        },
+        {
+          "name": "プログノーシス",
+          "year": 2026,
+          "type": "stud_debut"
+        },
+        {
+          "name": "カデナ",
+          "year": 2026,
+          "type": "arrival"
+        },
+        {
+          "name": "フルフラット",
+          "year": 2026,
+          "type": "arrival"
+        }
+      ]
+    }
+  }
 }

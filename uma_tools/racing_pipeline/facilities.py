@@ -119,10 +119,49 @@ def retired_horse(html, url, horse, expected_profile):
             'facilities': facilities, 'source': url}
 
 
-def station_visit(html, url):
+def station_visit(html, url, *, guide_html=''):
     """Read dated visitor schedules from the facilities' own visitor sections."""
     soup = BeautifulSoup(html, 'lxml')
     fields = {text(row.find('th')): text(row.find('td')) for row in soup.select('tr') if row.find('th') and row.find('td')}
+    if url == 'https://www.breeders.co.jp/pages/113/detail=1/b_id=899/r_id=814#block899-814':
+        section = soup.select_one('#block899-814')
+        body = unicodedata.normalize('NFKC', text(section))
+        year = re.search(r'(\d{4})年度は種牡馬見学を実施', body)
+        rows = [[unicodedata.normalize('NFKC', text(cell)) for cell in row.find_all(['th', 'td'], recursive=False)]
+                for row in section.select('tr')] if section else []
+        published = {row[0]: row[1] for row in rows if len(row) == 2}
+        seasons = re.findall(r'(\d+)月(\d+)日[~～〜](\d+)月(\d+)日:\s*(水曜日、日曜日以外|金曜日、土曜日、祝日)',
+                             published.get('見学期間', ''))
+        hours = re.search(r'(\d{1,2}:\d{2})[~～〜](\d{1,2}:\d{2})', published.get('見学時間', ''))
+        entry = re.search(r'(\d{1,2}:\d{2})入場開始.*?入場は(\d{1,2}:\d{2})で終了', published.get('見学時間', ''))
+        group = re.search(r'団体は(\d+)日前まで', published.get('事前連絡', ''))
+        if not year or len(seasons) != 2 or not hours or not entry or not group or not all(
+                value in body for value in ['直接訪問可能', '墓参も同条件', 'スタッフの許可', '撮影禁止']):
+            raise ValueError('Breeders annual visitor conditions changed or are incomplete')
+        year = int(year[1]); dates = [(date(year, int(a), int(b)), date(year, int(c), int(d)), days)
+                                     for a, b, c, d, days in seasons]
+        if any(end < start for start, end, _ in dates):
+            raise ValueError('Breeders visitor season is reversed')
+        facts = [['公布期间', dates[0][0].isoformat()+'—'+dates[-1][1].isoformat()]]
+        for start, end, days in dates:
+            facts.append([f'{start.month}月{start.day}日—{end.month}月{end.day}日',
+                          '周三、周日休息' if days == '水曜日、日曜日以外' else '周五、周六及节假日开放'])
+        facts.extend([['公布时间', hours[1]+'—'+hours[2]], ['入场时间', entry[1]+'—'+entry[2]],
+                      ['预约', '个人无需预约；团体至少提前'+group[1]+'天联系故乡案内所']])
+        if guide_html:
+            guide = BeautifulSoup(guide_html, 'lxml')
+            for month, day, weekday in re.findall(r'(\d+)月(\d+)日\(([月火水木金土日])\)は見学不可',
+                                                unicodedata.normalize('NFKC', text(guide))):
+                closed = date(year, int(month), int(day))
+                if closed.weekday() != '月火水木金土日'.index(weekday):
+                    raise ValueError('Breeders temporary closure conflicts with the announced year')
+                label = closed.isoformat()+'（周'+dict(zip('月火水木金土日', '一二三四五六日'))[weekday]+'）'
+                if ['临时关闭', label] not in facts: facts.append(['临时关闭', label])
+        facts.append(['核验日期', date.today().isoformat()])
+        return {'name': str(year)+'年种牡马见学与墓参'+('（历史项目）' if dates[-1][1] < date.today() else ''),
+                'type': '牧场见学／墓参', 'paragraphs': ['入场后先听取工作人员说明，再按开放路线见学。墓参须先取得工作人员许可，时间与见学相同；禁止拍摄墓碑。'],
+                'facts': facts, 'source_label': '运营方 · 年度见学安排', 'url': url,
+                'conditions_source': 'https://uma-furusato.com/search_farm/1046.html'}
     if url == 'https://www.yushun-company.com/memorial-hall/':
         content = soup.select_one('.entry-content')
         body = unicodedata.normalize('NFKC', text(content))
@@ -286,6 +325,39 @@ def resort_photos(html, url):
     return photos
 
 
+def breeders_station_history(html, url):
+    """Read the facility's dated introductions, keeping arrivals distinct from stud debuts."""
+    if url != 'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86':
+        raise ValueError('Breeders facility history source does not identify the station')
+    soup = BeautifulSoup(html, 'lxml')
+    section = soup.select_one('#block548-86')
+    title = section.select_one('.record-title') if section else None
+    if farm_name(text(title)).replace('・', '') != 'ブリーダーズスタリオンステーション':
+        raise ValueError('Breeders facility history heading is missing')
+    heading = next((h for h in section.select('.text-title')
+                    if re.fullmatch(r'ブリーダーズスタリオンに導入された種牡馬[（(]過去\d+年[）)]',
+                                    unicodedata.normalize('NFKC', text(h)))), None)
+    table = heading.find_next('table') if heading else None
+    if not table or section not in table.parents:
+        raise ValueError('Breeders dated stallion introduction table is missing')
+    entries = []; year = None
+    for row in table.select('tr'):
+        cells = [text(cell) for cell in row.find_all(['th', 'td'], recursive=False)]
+        if len(cells) != 3: raise ValueError('Breeders introduction row has changed')
+        if cells[0]:
+            found = re.fullmatch(r'(\d{4})年?', unicodedata.normalize('NFKC', cells[0]))
+            if not found: raise ValueError('Breeders introduction year is missing')
+            year = int(found[1])
+        if not year or cells[1] not in ['新種牡馬', '新入厩馬'] or not cells[2]:
+            raise ValueError('Breeders introduction date or category is missing')
+        for name in cells[2].split('、'):
+            if not name.strip(): raise ValueError('Breeders introduced stallion name is missing')
+            entries.append({'name': name.strip(), 'year': year,
+                            'type': 'stud_debut' if cells[1] == '新種牡馬' else 'arrival'})
+    if not entries: raise ValueError('Breeders introduction table is empty')
+    return {'name': text(title), 'source': url, 'entries': entries}
+
+
 def jrha_station(html, url):
     """Read the selected stud's annual roster without absorbing the site navigation."""
     soup = BeautifulSoup(html, 'lxml')
@@ -431,6 +503,26 @@ def club_logo(html, url, selector, required_title, publisher=''):
 
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
+    if url == 'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86':
+        section = soup.select_one('#block548-86')
+        heading = section.select_one('.record-title') if section else None
+        expected = 'ブリーダーズスタリオンステーション'
+        if farm_name(name).replace('・', '') != expected: return []
+        if farm_name(text(heading)).replace('・', '') != expected:
+            raise ValueError('Breeders Stallion Station facility section is missing')
+        photos = {}
+        scenes = {'/files/libs/752/20210910092927255.JPG': '厩舍外观',
+                  '/files/libs/790/20210917153910131.JPG': '入口与通道'}
+        for anchor in section.select('.photo-swipe-box a.media-link[href]'):
+            if not anchor.select_one('img'): continue
+            original = urljoin(url, anchor['href'])
+            location = urlsplit(original)
+            if location.hostname != 'www.breeders.co.jp' or not re.fullmatch(
+                    r'/files/libs/\d+/[^/]+\.(?:jpe?g|png|webp)', location.path, re.I): continue
+            photos[original] = {'url': original, 'type': scenes.get(location.path, '设施景观'), 'reported_caption': '',
+                               'source': url, 'context_year': ''}
+        if not photos: raise ValueError('Breeders Stallion Station facility photographs are missing')
+        return list(photos.values())
     if farm_name(name) not in farm_name(text(soup)):return []
     wix_guides = {
         'https://www.bigredfarm.jp/blank-301': ('ビッグレッドファーム', '一般見学のご案内 | ビッグレッドファーム',
