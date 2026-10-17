@@ -37,7 +37,7 @@ def collect_nar_terms(data):
         if not requests: raise ValueError('NAR annual race links are missing')
         curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
         requests.update(source['url'] for event in curated.values() for source in event.get('sources', [])
-                        if re.fullmatch(r'https://www\.keiba\.go\.jp/(?:dirtgraderace/\d{4}/\d{4}_[A-Za-z0-9_-]+|raceseries/race/(?:ds|3yo)\d{4}/\d{4})/introduction\.html', source.get('url', '')))
+                        if re.fullmatch(r'https://www\.keiba\.go\.jp/(?:dirtgraderace/\d{4}/\d{4}_[A-Za-z0-9_-]+|raceseries/race/(?:ds|3yo|future)\d{4}/\d{4})/introduction\.html', source.get('url', '')))
         failures.pop(home, None)
     except (OSError, ValueError) as error:
         failures[home] = str(error)[:150]; return

@@ -838,6 +838,16 @@ class ResultEditionTests(unittest.TestCase):
         with self.assertRaises(ValueError): nar_history(html.replace('チャンピオンシップ2023','チャンピオンシップ2022'),source)
         with self.assertRaises(ValueError): nar_history(html.replace('3歳秋のチャンピオンシップ','ダービーシリーズ'),source)
 
+    def test_nar_future_history_checks_both_series_years(self):
+        source = 'https://www.keiba.go.jp/raceseries/race/future2022/1016/introduction.html'
+        html = ('<title>レース紹介｜南部駒賞｜未来優駿2022・2歳チャンピオンシリーズ2022｜シリーズ競走特設サイト -10 RACE SERIES- 地方競馬</title>'
+                '<div id="introduction"><section class="race_contents"><p class="txt_read">創設は1973年。</p>'
+                '<p class="caption">昨年の優勝馬</p></section></div>')
+        row = nar_history(html,source)
+        self.assertEqual((row['name'],row['year'],row['description']),('南部駒賞',2022,'創設は1973年。'))
+        for old in ['未来優駿2022','チャンピオンシリーズ2022']:
+            with self.assertRaises(ValueError): nar_history(html.replace(old,old.replace('2022','2021')),source)
+
     def test_hkjc_bilingual_people_use_named_columns_and_keep_initials_unresolved(self):
         header = 'Saddle Cloth No./ 馬號\x07Reserve/ 後備\x07Gear/ 配備\x07Horse Name\x07馬名\x07Trainer\x07練馬師\x07Jockey\x07騎師\x07\x07'
         rows = '1\x07\x07\x07First (AUS)\x07第一匹\x07Chris Waller\x07華禮納\x07Damian Lane\x07連達文\x07\x07'
