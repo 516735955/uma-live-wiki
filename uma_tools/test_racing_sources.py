@@ -153,6 +153,18 @@ class ResultEditionTests(unittest.TestCase):
         with self.assertRaises(ValueError): wikipedia_race_history(page, 'Dubai Turf', section='lead')
         with self.assertRaises(ValueError): wikipedia_race_history(page, 'Dubai Sheema Classic', section='winners')
 
+    def test_named_race_details_excludes_lead_and_winners(self):
+        details = ('The race was held at Ohi over distances including 2,000, 2,400 and 2,600 metres. '
+                   'Its final two editions used 1,800 metres, and its last running was in May 2001.')
+        content = ('{{Infobox horseraces|horse race=Tokyo Okan Sho|race type=Thoroughbred - Flat racing}}'
+                   'Introductory text\n==Race details==\n'+details+'\n==Past winners==\nUnrelated winner table')
+        page = {'title':'Tokyo Okan Sho','revisions':[{'slots':{'main':{'content':content}}}]}
+        result = wikipedia_race_history(page, 'Tokyo Okan Sho', section='race details')
+        self.assertEqual(result['description'], details)
+        self.assertEqual(result['section'], 'race details')
+        page['revisions'][0]['slots']['main']['content'] = content.replace('==Race details==', '==Past runners==')
+        with self.assertRaises(ValueError): wikipedia_race_history(page, 'Tokyo Okan Sho', section='race details')
+
     def test_archive_entrant_requires_full_identity_and_matching_participation(self):
         raw = {'name': 'Dakota Phone ダコタフォン', 'birthday': '2005-04-02',
                'parents': [{'name': 'Zavata'}, {'name': 'World of Gold'}],

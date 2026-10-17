@@ -41094,6 +41094,79 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-東京記念": {
+      "description": "为纪念1964年东京奥运会而创设的大井长距离赛事，以泥地2400米举行。",
+      "paragraphs": [
+        {
+          "title": "赛事沿革",
+          "text": "东京纪念创设于1964年，最初名为东京奥运会纪念。历届均在大井赛马场的泥地2400米举行，早期赛期多在10月或11月，后来移至9月。"
+        },
+        {
+          "title": "稻荷一的参赛记录",
+          "text": "1988年11月2日，稻荷一由宫浦正行策骑参加东京纪念，在10匹参赛马中以2分36秒2获得第三名。该届冠军为石崎隆之策骑的疾驰凤翔。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "英文维基百科 · 东京纪念沿革",
+          "url": "https://en.wikipedia.org/wiki/Tokyo_Kinen",
+          "race_name": "Tokyo Kinen",
+          "history_section": "race details"
+        },
+        {
+          "label": "东京城市赛马 · 东京纪念介绍（2023）",
+          "url": "https://www.tokyocitykeiba.com/race/grade_race/2023-09-06/"
+        }
+      ]
+    },
+    "event-東京王冠賞": {
+      "description": "曾组成南关东三冠的大井赛事，稻荷一于1987年赢得泥地2600米的一届。",
+      "paragraphs": [
+        {
+          "title": "南关东旧三冠",
+          "text": "东京王冠赏于1964年创设，与羽田杯、东京德比组成当时的南关东三冠。比赛历来在大井举行，曾采用2000米、2400米和2600米，最后两届改为1800米；末届于2001年5月10日举行，2002年起三冠体系中的这一席位由日本泥地德比接替。"
+        },
+        {
+          "title": "稻荷一的胜利",
+          "text": "1987年11月11日，东京王冠赏在大井泥地2600米举行，共10匹马出赛。宫浦正行策骑稻荷一以2分52秒7夺冠。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "英文维基百科 · 东京王冠赏沿革",
+          "url": "https://en.wikipedia.org/wiki/Tokyo_Okan_Sho",
+          "race_name": "Tokyo Okan Sho",
+          "history_section": "race details"
+        },
+        {
+          "label": "东京城市赛马 · 南关东三冠的创立",
+          "url": "https://www.tokyocitykeiba.com/data/column/column_vol10/"
+        },
+        {
+          "label": "东京城市赛马 · 2014年日本泥地德比介绍",
+          "url": "https://www.tokyocitykeiba.com/news/14284/"
+        }
+      ]
+    },
+    "event-漁火ステークス": {
+      "description": "以夜间捕鱼的渔火命名，东瀛佐敦曾于2010年在函馆夺冠。",
+      "paragraphs": [
+        {
+          "title": "赛名由来",
+          "text": "渔火是夜间捕鱼时为吸引鱼群而点起的灯火。捕鱿鱼的季节，津轻海峡上会出现众多渔火，成为赛名所描绘的海上景象。"
+        },
+        {
+          "title": "东瀛佐敦的胜利",
+          "text": "2010年7月31日，渔火锦标在函馆草地1800米举行，共14匹马出赛。韦达策骑东瀛佐敦以1分49秒4夺冠。"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA · 2010年第2回函馆赛事名称说明",
+          "url": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+        }
+      ]
+    },
     "event-こけもも賞": {
       "description": "以高山植物越橘命名的特别赛，新光风曾在1996年一届获得第二名。",
       "paragraphs": [

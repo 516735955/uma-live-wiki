@@ -241,9 +241,9 @@ def wikipedia_race_history(page, expected, *, section='history'):
     name = clean(re.split(r'<br\s*/?>', fields.get('horse race', ''), flags=re.I)[0])
     if key(name) != key(expected) or not re.search(r'Flat|Thoroughbred|Hurdle|Steeplechase', fields.get('race type', ''), re.I):
         raise ValueError('Race infobox does not identify the expected horse race')
-    if section == 'history':
-        history = re.search(r'^==\s*History\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S)
-        if not history: raise ValueError('Race history section is missing')
+    if section in ['history', 'race details']:
+        history = re.search(r'^==\s*'+re.escape(section)+r'\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S | re.I)
+        if not history: raise ValueError('Race '+section+' section is missing')
         raw = history[1]
     elif section == 'lead':
         raw = re.split(r'^==[^=]', content.replace(template, '', 1), maxsplit=1, flags=re.M)[0]
@@ -259,7 +259,7 @@ def wikipedia_race_history(page, expected, *, section='history'):
             'description': description, 'current_conditions': current,
             'revision_id': revision.get('revid'), 'revised_at': revision.get('timestamp', ''),
             'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_')),
-            **({'section': 'lead'} if section == 'lead' else {})}
+            **({'section': section} if section != 'history' else {})}
 
 
 def jockey_club_history(html, source, expected, heading):

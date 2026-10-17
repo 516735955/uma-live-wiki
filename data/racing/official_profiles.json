@@ -22180,6 +22180,183 @@
         "year": 2009,
         "source": "https://jra.jp/datafile/tokubetsu/200985.html"
       }
+    ],
+    "https://www.jra.go.jp/datafile/tokubetsu/201022.html": [
+      {
+        "name": "登別特別",
+        "grade": "",
+        "description": "登別は、北海道南西部の太平洋に面する市。昭和45年市制施行。地獄谷を中心とした登別温泉やカルルス温泉などがあり、道内一の温泉郷となっている。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "STV杯",
+        "grade": "",
+        "description": "STVは、札幌市に本社を置く札幌テレビ放送の略称。昭和34年開局で、NNN(日本テレビ)系列。本競走は、41年に同社から寄贈賞を受けて創設された。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "駒場特別",
+        "grade": "",
+        "description": "駒場は、函館市の東部の地名。函館競馬場の所在地。明治8年(1875)に催された函館招魂社(現・護国神社)の祭典競馬が、函館における競馬の始まりとされる。その後、29年に現在の駒場町に競馬場が建設され、現在に至っている。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "駒ケ岳特別",
+        "grade": "",
+        "description": "駒ケ岳は、北海道渡島半島の東部、内浦湾を臨む円錐状火山。大沼国定公園に属し、別名渡島富士とも呼ばれ、標高1,131mの活火山。寛永17年(1640)以降しばしば噴火し、昭和4年(1929)には大爆発を起こした。南麓に大沼、小沼、蓴菜(じゅんさい)沼などの堰止め湖、南東麓には鹿部、留ノ湯などの温泉がある。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "マリーン(Marine)ステークス",
+        "grade": "",
+        "description": "マリーンは、「海の」「海で産する」「航海用」などを意味する英語。函館競馬場は、JRAの競馬場のうち唯一スタンドから海を臨むことができる。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "長万部特別",
+        "grade": "",
+        "description": "長万部は、北海道南西部、渡島総合振興局北東部の地名。内浦湾に面し、ホタテの養殖やホッケ・毛ガニなどの沿岸漁業や酪農が盛ん。地名は、アイヌ語の「オ・シャマム・ペツ(川尻が横になっている川の意)」に由来するといわれている。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "ラベンダー(Lavender)賞",
+        "grade": "",
+        "description": "ラベンダーは、地中海沿岸の原産で、シソ科の小低木。茎に白い毛を密生し、細い葉が対生する。初夏、薄紫色の唇形の花を穂状につける。全体に芳香があり、花から抽出したラベンダー油は古くから香料に用いられる。ローマ時代には入浴用香水とされ、名は洗う意の「lavare」に由来する。花言葉は、「期待」「繊細」「優美」。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "TVh杯",
+        "grade": "",
+        "description": "TVhは、札幌市に本社を置くテレビ北海道の略称。平成元年の開局で、TXN(テレビ東京)系列。本競走は、9年に同社から寄贈賞を受けて創設された。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "松前特別",
+        "grade": "",
+        "description": "松前は、北海道南西端部の町。江戸時代は松前氏の城下町で、蝦夷地経営の中心地であった。幕末に築城された最後の日本式城郭である福山城(松前城)がある。北海道の郷土料理である松前漬けが有名。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "横津岳特別",
+        "grade": "",
+        "description": "横津岳は、北海道の南部、渡島総合振興局亀田郡にある標高1,167mの火山。函館市の北方にそびえ、山名はアイヌ語の「ユク・アッ・ヌプリ(鹿がたくさんいる山)」が転訛したものといわれる。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "サマー2000シリーズ農林水産省賞典函館記念",
+        "grade": "GIII",
+        "description": "サマー2000シリーズの第2戦。 本競走は、昭和40年に創設された3歳以上馬の重賞競走。当初は2,400mであったが、43年に2,000mとなった。平成6年からは別定重量として施行されたが、9年より再びハンデキャップ戦となり現在に至っている。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "道新スポーツ杯",
+        "grade": "",
+        "description": "道新スポーツは、北海道新聞社が発行している昭和57年の創刊のスポーツ紙。本競走は、翌58年に寄贈賞を受け創設された。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "渡島特別",
+        "grade": "",
+        "description": "渡島は、北海道の旧国名で総合振興局の1つ。渡島半島南部にあたる。かつて松前藩の所在地であった。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "北洋特別",
+        "grade": "",
+        "description": "北洋は、オホーツク海、ベーリング海からアラスカ湾を含む北太平洋北部のこと。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "漁火ステークス",
+        "grade": "",
+        "description": "漁火は、夜間に漁業を行う際、魚を集めるために海面に掲げるかがり火のこと。イカ釣りの季節には津軽海峡に多くの漁火が浮かぶ。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "七重浜特別",
+        "grade": "",
+        "description": "七重浜は、北海道南西部、渡島総合振興局北斗市東部の地域。函館湾に臨む沿岸平野部ではコメ、ジャガイモを産している。沿岸は海水浴場になっている。地名はアイヌ語の「ヌ・アン・ナイ(豊漁な川)」に由来する。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "かもめ島特別",
+        "grade": "",
+        "description": "かもめ島は、北海道南西部、江差町の沖合約500mの地点にある島。周囲約3kmの小島で、かもめが羽を広げたように見えることからこの名がついた。海食崖が発達し、奇岩・岩礁が多く見られる。海水浴やキャンプなどを目的とした観光客が多く訪れる。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "UHB杯",
+        "grade": "",
+        "description": "UHBは、札幌市に本社を置く北海道文化放送の略称。昭和47年の開局で、FNS(フジテレビ)系列。本競走は、同社から寄贈賞を受けて47年に創設された。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "檜山特別",
+        "grade": "",
+        "description": "檜山は、北海道南西部の振興局。振興局所在地は江差町。離島の奥尻町を含む全7町で構成され、渡島(おしま)半島の日本海沿いを占める。スケトウダラ、イカ漁等が盛んであり、また近年は栽培漁業としてアワビ、ヒラメの育成・生産が有名である。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "湯浜特別",
+        "grade": "",
+        "description": "湯浜は、函館市の南東部の地名。南は津軽海峡に面し、国道278号が東西に走る住宅地域。昭和11年(1936)に現在の湯浜町となった。町名は、湯の川温泉の海岸部であることに由来する。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "みなみ北海道ステークス",
+        "grade": "",
+        "description": "みなみ北海道は、北海道南西部の寿都と長万部を結ぶ地溝帯から南のこと。一般的に道南と呼ばれる地域で、渡島総合振興局と檜山振興局が置かれている。道南の代表都市は津軽海峡に面した函館市。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "立待岬特別",
+        "grade": "",
+        "description": "立待岬は、函館市近郊の函館山の南麓にある岬。岬名はアイヌ語の「ピウシ(岩上で魚を待ちヤスで捕る処の意)」に由来する。岬に至る山道には、石川啄木一族の墓があり、またその先には宮崎郁雨、与謝野鉄幹、晶子夫妻の歌碑がある。好天時には津軽海峡を挟んで下北半島が望める。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "噴火湾特別",
+        "grade": "",
+        "description": "噴火湾は、渡島半島に囲まれた円形の大きな湾で、室蘭市など7つの市や町が面している。内浦湾とも呼ばれる。名は、駒ケ岳、有珠山などの多くの火山に囲まれていることに由来する。ホタテの養殖やサケ・スケトウダラ漁が盛ん。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "函館2歳ステークス",
+        "grade": "GIII",
+        "description": "本競走は、函館競馬の2歳チャンピオン決定戦として昭和44年に創設された重賞競走。平成9年より、札幌と函館の開催日割が変更されたことにより、世代最初の重賞競走として早期デビュー馬の目標となるレースとなっている。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      },
+      {
+        "name": "八雲特別",
+        "grade": "",
+        "description": "八雲は、二海郡の町。遊楽部川下流の八雲平野は北海道の酪農先進地域で、牧草地や飼料畑が広がっており、付近の乳製品工場ではバターやチーズを生産している。また、種子用としてのジャガイモの生産量も多く、沿岸漁業も盛ん。",
+        "year": 2010,
+        "source": "https://www.jra.go.jp/datafile/tokubetsu/201022.html"
+      }
     ]
   },
   "race_term_failures": {
@@ -72989,6 +73166,41 @@
       "revised_at": "2026-08-16T10:35:16Z",
       "source": "https://en.wikipedia.org/wiki/Christophe_Clement_Turf_Stakes",
       "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/Tokyo_Okan_Sho": {
+      "name": "Tokyo Okan Sho",
+      "title": "Tokyo Okan Sho",
+      "first_year": 1964,
+      "description": "The race was held at various lengths throughout its existence including 2,000 meters, 2,400 meters and 2,600 meters before 1,800 meters was settled on for its last two races. All editions of the race took place at Ohi Racecourse. The race was held during October and November for most of its existence, but later moved to June and May in its final years. The final edition of the race was held on May 10, 2001.",
+      "current_conditions": {
+        "location": "Ohi Racecourse",
+        "race type": "Thoroughbred - Flat racing",
+        "distance": "1,800 meters",
+        "surface": "Dirt",
+        "qualification": "Three-year-old"
+      },
+      "revision_id": 1316219080,
+      "revised_at": "2025-10-11T04:20:29Z",
+      "source": "https://en.wikipedia.org/wiki/Tokyo_Okan_Sho",
+      "section": "race details"
+    },
+    "https://en.wikipedia.org/wiki/Tokyo_Kinen": {
+      "name": "Tokyo Kinen",
+      "title": "Tokyo Kinen",
+      "first_year": 1964,
+      "description": "The name of the race has its origins with the 1964 Tokyo Olympics, and its original name was the \"Tokyo Olympics Kinen\". The race is 2,400 meters long and is run on dirt. All editions of the race have taken place at Ohi Racecourse. The race has always been held in the fall, with it originally being held in October or November, but now in September.",
+      "current_conditions": {
+        "class": "South Kanto Grade II (SII)",
+        "location": "Ohi Racecourse",
+        "race type": "Thoroughbred flat racing",
+        "distance": "2,400 meters",
+        "surface": "Dirt",
+        "qualification": "Three-year-old and over belong to South Kanto region"
+      },
+      "revision_id": 1355018857,
+      "revised_at": "2026-05-19T13:45:07Z",
+      "source": "https://en.wikipedia.org/wiki/Tokyo_Kinen",
+      "section": "race details"
     }
   },
   "wikipedia_race_term_failures": {},
