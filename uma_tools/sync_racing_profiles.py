@@ -401,16 +401,18 @@ def collect_retirement_notices(data):
     print('official retirement notices',len(notices),flush=True)
 
 def collect_overseas_honors(data):
-    from racing_pipeline.honors_sources import new_zealand_hall
-    url='https://www.racinghalloffame.co.nz/horses/'
-    try:
-        horses=read_window(ROOT/'data/horses_details.js')
-        matched=new_zealand_hall(fetch(url),url,horses)
-        data.setdefault('overseas_hall',{})['nz']=matched
-        data.setdefault('overseas_hall_failures',{}).pop(url,None)
-        print('New Zealand hall matched prototypes',len(matched),flush=True)
-    except (OSError,ValueError) as error:
-        data.setdefault('overseas_hall_failures',{})[url]=str(error)[:150]
+    from racing_pipeline.honors_sources import new_zealand_hall, british_hall
+    horses=read_window(ROOT/'data/horses_details.js')
+    for region,url,parse in [
+            ('nz','https://www.racinghalloffame.co.nz/horses/',new_zealand_hall),
+            ('gb','https://horseracinghof.com/hall-of-famers/',british_hall)]:
+        try:
+            matched=parse(fetch(url),url,horses)
+            data.setdefault('overseas_hall',{})[region]=matched
+            data.setdefault('overseas_hall_failures',{}).pop(url,None)
+            print(region,'hall matched prototypes',len(matched),flush=True)
+        except (OSError,ValueError) as error:
+            data.setdefault('overseas_hall_failures',{})[url]=str(error)[:150]
 
 def collect_jra_hall_people(data):
     from racing_pipeline.museum import jra_directory, jra_person

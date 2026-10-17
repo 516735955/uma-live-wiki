@@ -34955,6 +34955,14 @@
         "source": "https://www.racinghalloffame.co.nz/horses/",
         "institution": "新西兰赛马殿堂"
       }
+    },
+    "gb": {
+      "dancing_brave": {
+        "name": "Dancing Brave",
+        "year": 2022,
+        "source": "https://horseracinghof.com/hall-of-famers/dancing-brave/",
+        "institution": "英国赛马殿堂"
+      }
     }
   },
   "overseas_hall_failures": {},

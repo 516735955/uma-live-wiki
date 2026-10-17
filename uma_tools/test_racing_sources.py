@@ -24,7 +24,7 @@ from racing_pipeline.france_galop import career as french_career, result as fren
 from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names
 from racing_pipeline.transport import decode_html, fetch as fetch_source
-from racing_pipeline.honors_sources import new_zealand_hall
+from racing_pipeline.honors_sources import new_zealand_hall, british_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
 from racing_pipeline.museum import directory as museum_directory, person as museum_person, jra_directory, jra_person, jra_horse, japanese_year
 from racing_pipeline.facilities import farm_photos, club_logo, jrha_station, jrha_horse_identity, aeru_retirement_notice, station_visit, resort_roster, farm_residents, breeder_portrait, retired_horse, stallion_coverings, breeders_station_history
@@ -1418,6 +1418,29 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(new_zealand_hall(html, 'official-list', roster), {})
         with self.assertRaisesRegex(ValueError, 'columns'):
             new_zealand_hall(html.replace('Name of Horse', 'Name of Person'), 'official-list', roster)
+
+    def test_british_hall_reads_horse_cards_and_deduplicates_year_filter_copies(self):
+        source = 'https://horseracinghof.com/hall-of-famers/'
+        card = ('<a class="big-card__inner" href="'+source+'dancing-brave/">'
+                '<div class="big-card__pre-header">2022</div>'
+                '<h2 class="big-card__header">Dancing Brave</h2>'
+                '<div class="big-card__sub-header">Horse</div></a>')
+        person = card.replace('Dancing Brave', 'Frankie Dettori').replace('>Horse<', '>Jockey<')
+        historic = '<a href="/history/dancing-brave/">1986 Dancing Brave</a>'
+        html = '<h1>Hall of Famers</h1>'+card*3+person+historic
+        roster = {'dancing_brave': {'en': 'Dancing Brave', 'cids': ['dancing_brave']},
+                  'person_name': {'en': 'Frankie Dettori', 'cids': ['test']},
+                  'ancestor': {'en': 'Dancing Brave'}}
+        result = british_hall(html, source, roster)
+        self.assertEqual(list(result), ['dancing_brave'])
+        self.assertEqual(result['dancing_brave']['year'], 2022)
+        self.assertEqual(result['dancing_brave']['source'], source+'dancing-brave/')
+        roster['duplicate'] = {'en': 'Dancing Brave', 'cids': ['other']}
+        self.assertEqual(british_hall(html, source, roster), {})
+        for changed in [html.replace('>Horse<', '>Jockey<'),
+                        html.replace('>2022<', '>1986 champion<'),
+                        html+card.replace('>2022<', '>2023<')]:
+            with self.assertRaises(ValueError): british_hall(changed, source, {})
 
     def test_an_achievement_without_a_complete_race_keeps_its_career_evidence(self):
         record = {'id': '', 'date': '1985-12-26', 'place': '1', 'original_name': 'NZダービー',
