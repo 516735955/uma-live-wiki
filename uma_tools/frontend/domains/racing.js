@@ -105,6 +105,7 @@ export function createRacing(deps) {
   function racingSetTab(tab) { racingTab.value=tab; if(tab!=='profile')racingHonorId.value=''; deps.pushUrl(); }
   function racingFactHref(label) {
     const links=racingContent.value?.links||{};
+    if(label==='赛马场' && racingContent.value?.course_id)return racingHref('courses',racingContent.value.course_id);
     if(label==='调教师' && links.trainer)return racingHref('people',links.trainer,{role:'trainer'});
     if(label==='生产者' && links.farm)return racingHref('farms',links.farm);
     if(label==='俱乐部' && links.club)return racingHref('clubs',links.club);
