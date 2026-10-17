@@ -15,6 +15,16 @@ export function createRacing(deps) {
     const item = racingDetail.value;
     return item?.identities?.[racingRole.value] ? {...item,...item.identities[racingRole.value]} : item;
   });
+  const racingAnime=deps.computed(()=>{
+    const groups=new Map();
+    for(const entry of racingContent.value?.anime||[]) {
+      const key=entry.work_id+':'+entry.unit_id+':'+(entry.edition||'');
+      if(!groups.has(key))groups.set(key,{...entry,races:[]});
+      const group=groups.get(key);
+      if(entry.race_id&&!group.races.some(race=>race.id===entry.race_id))group.races.push({id:entry.race_id,title:entry.race});
+    }
+    return [...groups.values()];
+  });
   const racingCardGroups=deps.computed(()=>{
     const groups=new Map();
     for(const row of racingCard.value?.relations||[]) {
@@ -188,7 +198,7 @@ export function createRacing(deps) {
     window.renderBloodGraphInDetail(box,cid,{selected:racingNode.value});
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
-  return {racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingContent,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
+  return {racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingContent,racingAnime,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRestoreLocation,start(){
     window.addEventListener('keydown',event=>{if(event.key==='Escape' && racingCard.value)racingCloseCard();});
     window.addEventListener('message',event=>{
       const frame=document.querySelector('.racing-pedigree');

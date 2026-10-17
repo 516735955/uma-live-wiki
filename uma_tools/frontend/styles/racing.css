@@ -27,6 +27,8 @@
 .racing-gallery figcaption a { margin-left:12px; }
 .racing-track-image { display:block; max-width:100%; max-height:600px; margin:20px auto; cursor:zoom-in; }
 .racing-track + .racing-track { margin-top:32px; }
+.racing-detail .racing-text-row { grid-template-columns:minmax(0,1fr) auto; }
+.racing-anime-races { font-size:.875rem; line-height:1.65; overflow-wrap:anywhere; }
 .racing-pedigree { display:block; width:100%; min-height:760px; border:0; }
 .racing-honor { border-bottom:1px solid #dfe4ee; padding:16px 0; }
 .racing-honor summary { cursor:pointer; font-weight:600; line-height:1.8; }

@@ -920,7 +920,7 @@ def build():
         if not race or not unit: continue
         work=anime_works.get(unit['work_id'],{})
         entry={'work_id':unit['work_id'],'work':work.get('title_zh',unit['work_id']),
-            'unit_id':unit['id'],'episode':unit['label'],'edition':'网络版' if unit['work_id']=='anime-rttt' else '',
+            'unit_id':unit['id'],'unit_type':unit.get('unit_type','episode'),'episode':unit['label'],'edition':'网络版' if unit['work_id']=='anime-rttt' else '',
             'race_id':race_id,'race':race['date']+' '+race['zh'],'evidence_refs':relation.get('evidence_refs',[])}
         race['anime'].append(entry)
         if race.get('event_id'): catalog['events'][race['event_id']]['anime'].append(entry)
