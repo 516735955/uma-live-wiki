@@ -140,6 +140,8 @@ def race_name(value,course='',day=''):
     if value.startswith('中日新聞杯 ') and '名古屋大賞典' in value:value='名古屋大賞典'
     value=re.sub(r'[\[(【（(](?:中央交流|指定交流|国際交流|国際指定交流|トキノミノル記念)[\])】）)]','',value).strip()
     if value.startswith('JBC2歳優駿('):value='JBC2歳優駿'
+    if value=='りんどう特別' and course=='大井':
+        return 'りんどう特別（大井）'
     if value=='金杯':
         if course in ['中山','東京']:return '中山金杯'
         if course=='京都':return '京都金杯'

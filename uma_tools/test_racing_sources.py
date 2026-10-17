@@ -2186,6 +2186,8 @@ class RacingSourceTests(unittest.TestCase):
         self.assertTrue(any(award['definition'].startswith('日蚀奖') for award in awards))
 
     def test_series_identity_keeps_old_classics_and_local_conditions(self):
+        self.assertNotEqual(race_name('りんどう特別','京都'),race_name('りんどう特別','大井'))
+        self.assertEqual(race_name('りんどう特別','京都'),'りんどう特別')
         self.assertEqual(race_name('横濱農林省賞典四歳呼馬'),'皐月賞')
         self.assertEqual(race_name('JBCクラシック【指定交流】'),'JBCクラシック')
         self.assertEqual(race_name('産經賞オールカマー'),race_name('産経賞オールカマー'))

@@ -41022,6 +41022,13 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-りんどう特別(大井)": {
+      "zh": "龙胆特别赛（大井）",
+      "ja": "りんどう特別（大井）",
+      "description": "大井赛马场的历史特别赛，稻荷一曾在此获胜。",
+      "paragraphs": [{"title": "1987年的比赛", "text": "1987年8月21日，龙胆特别赛在大井泥地1600米举行，天气晴、场地为良。宫浦正行策骑稻荷一获得第一名。"}],
+      "sources": [{"label": "JBIS · 1987年大井龙胆特别赛", "url": "https://www.jbis.or.jp/race/result/19870821/220/09/"}]
+    },
     "event-メイステークス": {
       "zh": "五月锦标",
       "description": "东京的特别赛，以英语中的“五月”命名。",
@@ -41551,6 +41558,7 @@
       "sources": [{"label": "JRA · 萩名称解说（2025）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"}]
     },
     "event-りんどう特別": {
+      "zh": "龙胆特别赛（京都）",
       "description": "以秋季开蓝紫色钟形花的龙胆命名。",
       "paragraphs": [{"title": "名称由来", "text": "龙胆是龙胆科多年生植物，在日本各地均有分布，秋季开放数朵蓝紫色钟形花。其根带有强烈苦味，传统上用作健胃药。"}],
       "sources": [{"label": "JRA · 龙胆名称解说（2025）", "url": "https://www.jra.go.jp/datafile/tokubetsu/2025/0308.pdf"}]
