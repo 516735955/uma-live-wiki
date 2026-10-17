@@ -54,6 +54,11 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://www.ayr-racecourse.co.uk/about/history/': ('エア', 'History - Ayr Racecourse - Scotland’s Premier Racecourse, home to the Scottish Grand National and Ayr Gold Cup.', {
+            '/wp-content/uploads/2023/05/ayr-33.jpg': '历史赛场建筑',
+            '/wp-content/uploads/2023/05/ayr-35.jpg': '草地赛道与看台'}),
+        'https://www.salisburyracecourse.co.uk/about/': ('ソールズベリー', 'About | Salisbury Racecourse', {
+            '/wp-content/uploads/2022/02/240821-186-Start-800x548.jpg': '赛道与比赛场景'}),
         'https://www.thejockeyclub.co.uk/newmarket/about/': ('ニューマーケット', 'Find Out About Newmarket Racecourse', {
             '/globalassets/racecourses/newmarket/visitor-info/newmarket_accessibility.jpg': '赛道与观赛区'}),
         'https://www.thejockeyclub.co.uk/epsom/about/': ('エプソム', 'About Epsom Downs Racecourse', {
@@ -92,6 +97,24 @@ def operator_course_photos(html, url, expected_name):
         if len(photos) != len(scenes): raise ValueError('Operator venue photographs are incomplete')
         label = '英国赛马会 · 场地介绍' if urlsplit(url).hostname == 'www.thejockeyclub.co.uk' else '赛马场运营方 · 场地介绍'
         return {'name': expected_name, 'source': url, 'source_label': label, 'images': list(photos.values())}
+    if url == 'https://bajibunka.or.jp/uma/about.html':
+        if expected_name != '横浜' or not soup.title or soup.title.get_text(strip=True) != '馬の博物館' or not any(
+                heading.get_text(' ', strip=True) == '根岸競馬場の歴史' for heading in soup.select('h2')):
+            raise ValueError('Negishi racecourse museum history identity changed')
+        scenes = {
+            '根岸競馬場のレース風景（1934年5月18日）': ('image20130922_9.jpg', '比赛场景（1934年5月18日）'),
+            '帝室御賞典競走当日の根岸競馬場の様子(1908年)': ('image20130922_8.jpg', '帝室御赏典赛日（1908年）')}
+        images = []
+        for image in soup.select('img[src]'):
+            caption = image.parent.get_text(' ', strip=True)
+            if caption not in scenes: continue
+            filename, label = scenes[caption]; original = urlsplit(urljoin(url, image['src']))
+            if original.hostname != 'bajibunka.or.jp' or original.path != '/uma/images/'+filename:
+                raise ValueError('Negishi historical photograph does not match its caption')
+            images.append({'url': original.geturl(), 'label': label, 'source': url})
+        if len(images) != 2 or len({image['url'] for image in images}) != 2:
+            raise ValueError('Negishi historical photographs are missing or duplicated')
+        return {'name': expected_name, 'source': url, 'source_label': '马之博物馆 · 根岸赛马场历史', 'images': images}
     if url == 'https://www.keiba.go.jp/furlong/2024/20240110_01/':
         headings = [heading for heading in soup.select('h1')
                     if heading.get_text(' ', strip=True) == 'BAOO荒尾「福家」']

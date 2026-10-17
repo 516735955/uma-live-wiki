@@ -303,6 +303,19 @@ class ResultEditionTests(unittest.TestCase):
                         html.replace(photo, 'https://example.com/photo.jpg')]:
             with self.assertRaises(ValueError): operator_course_photos(changed, source, '荒尾')
 
+    def test_negishi_museum_gallery_requires_historical_photo_captions(self):
+        source = 'https://bajibunka.or.jp/uma/about.html'
+        html = ('<title>馬の博物館</title><h2>根岸競馬場の歴史</h2>'
+                '<p><img src="/uma/images/image20130922_9.jpg">根岸競馬場のレース風景（1934年5月18日）</p>'
+                '<p><img src="/uma/images/image20130922_8.jpg">帝室御賞典競走当日の根岸競馬場の様子(1908年)</p>'
+                '<p><img src="/uma/images/image20131109.jpg">現在の博物館</p>')
+        images = operator_course_photos(html, source, '横浜')['images']
+        self.assertEqual([row['label'] for row in images], ['比赛场景（1934年5月18日）', '帝室御赏典赛日（1908年）'])
+        for changed in [html.replace('根岸競馬場の歴史', '博物館について'),
+                        html.replace('image20130922_9.jpg', 'image20131109.jpg'),
+                        html.replace('1934年5月18日', '1935年5月18日')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, source, '横浜')
+
     def test_jra_hall_horse_matches_ordered_parents_and_keeps_yen_units(self):
         source = 'https://www.jra.go.jp/gallery/dendo/horse06/'
         fields = {'馬名': 'トキノミノル', '出生年': '1948年（昭和23年）', '父': 'セフト',

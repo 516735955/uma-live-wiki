@@ -38794,6 +38794,7 @@
       ]
     },
     "course-ソールズベリー": {
+      "photo_source": "https://www.salisburyracecourse.co.uk/about/",
       "zh": "索尔兹伯里赛马场",
       "ja": "ソールズベリー",
       "en": "Salisbury Racecourse",
@@ -38896,6 +38897,7 @@
       ]
     },
     "course-エア": {
+      "photo_source": "https://www.ayr-racecourse.co.uk/about/history/",
       "zh": "艾尔赛马场",
       "ja": "エア",
       "en": "Ayr Racecourse",
@@ -40228,6 +40230,7 @@
       "sources":[{"label":"上山城 · 上山赛马历史展","url":"https://kaminoyama-castle.info/itiji-gazou/tenji/keiba.pdf"},{"label":"日经广播 · 上山最后举办日报道","url":"https://www.radionikkei.jp/keiba_article/news/entry-121240.html"}]
     },
     "course-横浜": {
+      "photo_source": "https://bajibunka.or.jp/uma/about.html",
       "zh":"横滨赛马场", "aliases":["根岸赛马场","根岸競馬場"], "country":"日本", "region":"神奈川县横滨市", "status":"已停用",
       "description":"横滨根岸的历史赛马场，日本早期西式赛马的重要场地。",
       "facts":[["所在地","日本 · 神奈川县横滨市"],["别称","根岸赛马场"],["建成","1866年"],["最后举办比赛","1942年"]],

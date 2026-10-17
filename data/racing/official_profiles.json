@@ -69240,6 +69240,52 @@
           "source": "https://www.keiba.go.jp/furlong/2024/20240110_01/"
         }
       ]
+    },
+    "course-ソールズベリー": {
+      "name": "ソールズベリー",
+      "source": "https://www.salisburyracecourse.co.uk/about/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.salisburyracecourse.co.uk/wp-content/uploads/2022/02/240821-186-Start-800x548.jpg",
+          "label": "赛道与比赛场景",
+          "source": "https://www.salisburyracecourse.co.uk/about/"
+        }
+      ]
+    },
+    "course-エア": {
+      "name": "エア",
+      "source": "https://www.ayr-racecourse.co.uk/about/history/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.ayr-racecourse.co.uk/wp-content/uploads/2023/05/ayr-33.jpg",
+          "label": "历史赛场建筑",
+          "source": "https://www.ayr-racecourse.co.uk/about/history/"
+        },
+        {
+          "url": "https://www.ayr-racecourse.co.uk/wp-content/uploads/2023/05/ayr-35.jpg",
+          "label": "草地赛道与看台",
+          "source": "https://www.ayr-racecourse.co.uk/about/history/"
+        }
+      ]
+    },
+    "course-横浜": {
+      "name": "横浜",
+      "source": "https://bajibunka.or.jp/uma/about.html",
+      "source_label": "马之博物馆 · 根岸赛马场历史",
+      "images": [
+        {
+          "url": "https://bajibunka.or.jp/uma/images/image20130922_9.jpg",
+          "label": "比赛场景（1934年5月18日）",
+          "source": "https://bajibunka.or.jp/uma/about.html"
+        },
+        {
+          "url": "https://bajibunka.or.jp/uma/images/image20130922_8.jpg",
+          "label": "帝室御赏典赛日（1908年）",
+          "source": "https://bajibunka.or.jp/uma/about.html"
+        }
+      ]
     }
   },
   "course_photo_failures": {},
