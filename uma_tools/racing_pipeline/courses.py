@@ -54,6 +54,8 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://www.thevalley.com.au/about/about-mvrc': ('ムーニーバレー', 'About MVRC | The Valley', {
+            '/dam/jcr:4c577d14-a438-465b-b69f-348b8decab51/page-4---history.jpg': '历史赛道与观众区'}),
         'https://kemblagrangeracing.com.au/about/': ('ケンブラグランジ', 'About Us - Kembla Grange Racecourse', {
             '/wp-content/uploads/2023/12/THE_GONG_2023-332.jpg': '草地赛道的比赛'}),
         'https://www.doncaster-racecourse.co.uk/doncaster-racecourse/about-us': ('ドンカスター', 'About Us | Doncaster Racecourse', {
@@ -100,6 +102,19 @@ def operator_course_photos(html, url, expected_name):
             raise ValueError('Operator venue guide identity changed')
         photos = {}
         candidates = [image['src'] for image in soup.select('img[src]')]
+        if url == 'https://www.thevalley.com.au/about/about-mvrc':
+            initial = soup.select_one('script#__NEXT_DATA__')
+            page = json.loads(initial.string or '{}').get('props', {}).get('pageProps', {}).get('page', {}) if initial else {}
+            if page.get('@name') != 'about-mvrc' or page.get('title') != title:
+                raise ValueError('Moonee Valley page data does not identify the venue guide')
+            candidates = []
+            for group in page.get('main', {}).values():
+                if not isinstance(group, dict): continue
+                for section in group.get('content', {}).values():
+                    if not isinstance(section, dict): continue
+                    body = BeautifulSoup(section.get('body', ''), 'lxml')
+                    if 'Moonee Valley Racing Club' not in body.get_text(' ', strip=True): continue
+                    candidates.extend(urljoin('https://public.thevalley.com.au/', image['src']) for image in body.select('figure img[src]'))
         if urlsplit(url).hostname == 'www.doncaster-racecourse.co.uk':
             candidates = [image['data-src'] for image in soup.select('img[data-src]')]
         if urlsplit(url).hostname == 'hicbc.com':
@@ -119,6 +134,7 @@ def operator_course_photos(html, url, expected_name):
         for candidate in candidates:
             original = urlsplit(urljoin(url, candidate))
             photo_host = 'primary.jwwb.nl' if url == 'https://www.hippodrome-saintmalo.com/' else urlsplit(url).hostname
+            if url == 'https://www.thevalley.com.au/about/about-mvrc': photo_host = 'public.thevalley.com.au'
             if original.hostname != photo_host or original.path not in scenes: continue
             source = original._replace(fragment='').geturl() if url == 'https://www.hippodrome-saintmalo.com/' else original._replace(query='', fragment='').geturl()
             photos[source] = {'url': source, 'label': scenes[original.path], 'source': url}

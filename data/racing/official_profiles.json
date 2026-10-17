@@ -71849,6 +71849,18 @@
           "source": "https://kemblagrangeracing.com.au/about/"
         }
       ]
+    },
+    "course-ムーニーバレー": {
+      "name": "ムーニーバレー",
+      "source": "https://www.thevalley.com.au/about/about-mvrc",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://public.thevalley.com.au/dam/jcr:4c577d14-a438-465b-b69f-348b8decab51/page-4---history.jpg",
+          "label": "历史赛道与观众区",
+          "source": "https://www.thevalley.com.au/about/about-mvrc"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

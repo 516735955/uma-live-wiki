@@ -477,6 +477,20 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): operator_course_photos(changed, url, 'ドンカスター')
         with self.assertRaises(ValueError): operator_course_photos(html, url, 'ニューマーケット')
 
+    def test_moonee_valley_photos_read_initial_content_instead_of_placeholder_images(self):
+        url = 'https://www.thevalley.com.au/about/about-mvrc'
+        path = '/dam/jcr:4c577d14-a438-465b-b69f-348b8decab51/page-4---history.jpg'
+        body = 'Moonee Valley Racing Club<figure><img src="'+path+'"></figure><img src="/sponsor.jpg">'
+        page = {'@name':'about-mvrc','title':'About MVRC | The Valley','main':{'0':{'content':{'00':{'body':body}}}}}
+        html = '<title>About MVRC | The Valley</title><img src="data:image/gif;base64,R0lGODlh">'
+        html += '<script id="__NEXT_DATA__" type="application/json">'+json.dumps({'props':{'pageProps':{'page':page}}})+'</script>'
+        images = operator_course_photos(html, url, 'ムーニーバレー')['images']
+        self.assertEqual([image['url'] for image in images], ['https://public.thevalley.com.au'+path])
+        for changed in [html.replace('"@name": "about-mvrc"', '"@name": "other-venue"'),
+                        html.replace(path, 'https://other.example'+path), html.replace('__NEXT_DATA__', 'other-data')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, url, 'ムーニーバレー')
+        with self.assertRaises(ValueError): operator_course_photos(html, url, 'フレミントン')
+
     def test_france_galop_course_photos_use_the_named_gallery_and_exclude_maps(self):
         url = 'https://www.france-galop.com/fr/hippodromedeauville'
         html = '<title>Deauville | France Galop</title><img src="/sites/default/files/hippo_deauville.png">'

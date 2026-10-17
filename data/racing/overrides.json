@@ -39839,6 +39839,7 @@
       "sources": [{"label": "湾流园 · 官方网站", "url": "https://www.gulfstreampark.com/home/"}, {"label": "湾流园 · 官方历史年鉴", "url": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/1lhvHtNdloQ91wkf4OqJVO/127db0aecfa5912fb256622b6aec9ba5/GulfstreamMediaGuide2024_5_SEC1_General_FINAL.pdf"}, {"label": "湾流园 · 泛美锦标历届官方记录", "url": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/3amAKupe2GcsY68Vvw3Hpn/19a8b175e3022a04aea971f0742e896c/GulfstreamMediaGuide_Sec2_p81-156_FINAL.pdf"}]
     },
     "course-ムーニーバレー": {
+      "photo_source": "https://www.thevalley.com.au/about/about-mvrc",
       "en": "Moonee Valley · The Valley", "country": "澳大利亚", "region": "维多利亚州墨尔本", "status": "改建中", "surfaces": ["草地"],
       "description": "墨尔本满利谷赛马俱乐部的历史赛场，以觉士盾及夜间赛马闻名。",
       "facts": [["所在地", "澳大利亚 · 墨尔本满利塘"], ["首次赛期", "1883年9月15日"], ["运营方", "满利谷赛马俱乐部"]],
