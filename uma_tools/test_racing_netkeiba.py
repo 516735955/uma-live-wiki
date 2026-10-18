@@ -194,6 +194,27 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertIn('HTTP 429', error)
         self.assertEqual(set(corpus['netkeiba_entrants']), {'1982105010'})
 
+    def test_browser_profile_stop_defers_the_failed_identity_on_the_next_batch(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        failed = 'https://db.sp.netkeiba.com/horse/1977103951/'
+        following = 'https://db.sp.netkeiba.com/horse/1979106094/'
+        planned = {'a': {'url': failed, 'name': '未取得'}, 'b': {'url': following, 'name': '次の馬'}}
+        corpus = {}
+        message = 'netkeiba browser stopped (member page unavailable; '+failed+'; source redirected to www.netkeiba.com)'
+        with patch('sync_racing_netkeiba.entrant_profile_plan', return_value=planned), \
+             patch('sync_racing_netkeiba.read_json', return_value={}), \
+             patch('sync_racing_netkeiba.cached', return_value=''), \
+             patch('sync_racing_netkeiba.READY') as ready, \
+             patch('sync_racing_netkeiba.browser_fetch', side_effect=[RuntimeError(message), None]) as browser:
+            ready.exists.return_value = True
+            args = SimpleNamespace(horse=None, refresh=False, cache_only=False, profiles_browser=True, limit=2)
+            self.assertEqual(collect_entrant_profiles(corpus, args), message)
+            self.assertEqual(corpus['netkeiba_failures'][failed], message)
+            collect_entrant_profiles(corpus, args)
+        self.assertEqual(browser.call_args_list[0].args[0], [failed, following])
+        self.assertEqual(browser.call_args_list[1].args[0], [following, failed])
+
     def test_profile_connection_outage_is_bounded_and_access_checks_stop_immediately(self):
         from unittest.mock import patch
         from types import SimpleNamespace
@@ -324,7 +345,7 @@ class NetkeibaSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'previously cached'):
                 browser_fetch(urls[:1])
         self.assertEqual(output.getvalue(), '')
-        for reason in ['registration incomplete', 'member preview', 'source redirected']:
+        for reason in ['registration incomplete', 'member preview', 'source redirected', 'source redirected to db.netkeiba.com']:
             failure = 'netkeiba member page unavailable: '+urls[0]+'; '+reason+'\nunfiltered protocol data'
             with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=1, stdout='', stderr=failure)):
                 with self.assertRaisesRegex(RuntimeError, reason) as raised:

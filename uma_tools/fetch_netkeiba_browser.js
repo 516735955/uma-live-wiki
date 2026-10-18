@@ -85,11 +85,18 @@ async function main() {
       const file = path.join(cache, crypto.createHash('sha1').update(url).digest('hex').slice(0,16) + '.txt');
       if (!refresh && fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < 86400000) continue;
       let response;
-      try {
-        response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
-      } catch (error) {
-        const reason = /timeout|timed out/i.test(error.message) ? 'timeout' : 'transport error';
-        throw new Error('netkeiba request failed: ' + url + ' (' + reason + ')');
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
+          break;
+        } catch (error) {
+          if (attempt === 0) {
+            await page.waitForTimeout(1200);
+            continue;
+          }
+          const reason = /timeout|timed out/i.test(error.message) ? 'timeout' : 'transport error';
+          throw new Error('netkeiba request failed: ' + url + ' (' + reason + ')');
+        }
       }
       if (response && response.status() === 404) {
         console.log('netkeiba source not published: ' + url);
@@ -112,7 +119,8 @@ async function main() {
       const incompleteRegistration = /アカウントの登録が完了していません/.test(document.text);
       // Public profile facts are complete even when the separate offspring list has a member preview.
       if (incompleteRegistration || (!basicProfile && preview.test(document.text)) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
-        const reason = incompleteRegistration ? 'registration incomplete' : !basicProfile && preview.test(document.text) ? 'member preview' : 'source redirected';
+        const destination = new URL(response.url());
+        const reason = incompleteRegistration ? 'registration incomplete' : !basicProfile && preview.test(document.text) ? 'member preview' : 'source redirected to ' + destination.hostname;
         throw new Error('netkeiba member page unavailable: ' + url + '; ' + reason);
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {

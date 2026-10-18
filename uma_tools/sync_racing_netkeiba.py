@@ -109,7 +109,7 @@ def browser_fetch(urls, refresh=False):
             reason = 'HTTP ' + status[1] if status else 'member page unavailable' if 'netkeiba member page unavailable' in completed.stderr else 'network change' if 'ERR_NETWORK_CHANGED' in completed.stderr else 'browser protocol error' if 'SyntaxError' in completed.stderr and 'JSON' in completed.stderr else 'source session or transport error'
             source = re.search(r'netkeiba member page unavailable: (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/)', completed.stderr, re.I)
             if source: reason += '; ' + source[1]
-            detail = re.search(r'netkeiba member page unavailable: https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/; (registration incomplete|member preview|source redirected)', completed.stderr, re.I)
+            detail = re.search(r'netkeiba member page unavailable: https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/; (registration incomplete|member preview|source redirected(?: to [a-z0-9.-]+)?)', completed.stderr, re.I)
             if detail: reason += '; ' + detail[1]
             request = re.search(r'netkeiba request failed: (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/) \((timeout|transport error)\)', completed.stderr, re.I)
             if request: reason = request[2] + '; ' + request[1]
@@ -182,14 +182,18 @@ def collect_entrant_profiles(corpus, args):
     identity_profiles = [*corpus.get('jra_entrants', {}).values(), *regional.get('horses', {}).values()]
     # New parent links become eligible on the next incremental run.
     planned = entrant_profile_plan(corpus, args.horse or (), args.refresh)
-    urls = [item['url'] for item in sorted(planned.values(), key=lambda item: not item.get('identity_dependency')) if args.refresh or not cached(item['url'], public=True)]
     failures = corpus.setdefault('netkeiba_failures', {})
+    urls = [item['url'] for item in sorted(planned.values(), key=lambda item: (item['url'] in failures, not item.get('identity_dependency'))) if args.refresh or not cached(item['url'], public=True)]
     public_pages = {}
     consecutive_failures = 0
     if not args.cache_only and getattr(args, 'profiles_browser', False):
         if READY.exists():
             try: browser_fetch(urls[:args.limit], args.refresh)
-            except RuntimeError as failure: error = str(failure)
+            except RuntimeError as failure:
+                error = str(failure)
+                source = re.search(r'https://db\.sp\.netkeiba\.com/horse/[\da-z]+/', error, re.I)
+                if source:
+                    failures[source[0]] = error
         else:
             error = 'netkeiba member collection is not configured; accepted profiles remain available'
     elif not args.cache_only:
