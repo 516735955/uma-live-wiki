@@ -86,6 +86,7 @@ def source_publisher(url):
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
                   ('wikipedia.org', '维基百科'), ('phalarisproject.com', 'Phalaris Project'),
                   ('breednet.com.au', 'Breednet'),
+                  ('emiratesracing.com', '阿联酋赛马管理局'),
                   ('irishracing.com', 'irishracing'),
                   ('gulfstreampark.com', '湾流园赛马场')]
     return next((label for domain, label in publishers if host == domain or host.endswith('.' + domain)), '来源')
@@ -672,6 +673,13 @@ def build():
     venue_codes={norm(record['track'].replace('競馬場','')):record['race_id'].split('-')[-2] for rows in regional.get('records',{}).values() for record in rows if record.get('track') and record.get('race_id')}
     venue_codes.update({norm(name):str(code) for name,code in {'札幌':101,'函館':102,'福島':103,'新潟':104,'東京':105,'中山':106,'中京':107,'京都':108,'阪神':109,'小倉':110}.items()})
     all_races = {**historical_races,**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
+    from racing_pipeline.emirates import enrich_result
+    for race_id, era_result in historical.get('era_races', {}).items():
+        if race_id in all_races:
+            try:
+                all_races[race_id] = enrich_result(all_races[race_id], era_result)
+            except ValueError:
+                pass
     race_aliases, former_cards = {}, {}
     primary_by_day = defaultdict(list)
     for race_id, raw in all_races.items():
@@ -798,6 +806,8 @@ def build():
                 if row.get('sire',{}).get('name') and row.get('dam',{}).get('name'):
                     nodes[hid].setdefault('parent_references',[row['sire']['name'],row['dam']['name']])
                     nodes[hid].setdefault('parent_names',[zh(row['sire']['name']),zh(row['dam']['name'])])
+                    if row.get('parent_source'):
+                        nodes[hid]['source_urls'] = list(dict.fromkeys([*nodes[hid].get('source_urls', [nodes[hid]['source_url']]), row['parent_source']]))
                 parents = [horse_identity(row.get(label,{}).get('url','')) for label in ['sire','dam']]
                 if all(parents): edges.setdefault(hid,parents)
             row['jockey_name'] = person_label(row['jockey'].get('name',''))

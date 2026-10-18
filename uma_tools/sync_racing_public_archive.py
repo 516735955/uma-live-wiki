@@ -358,6 +358,7 @@ def collect_tables(data, originals):
     collect_breednet(data, originals, overrides)
     collect_irish_results(data, originals, overrides)
     collect_ranked_posts(data, originals, overrides)
+    collect_emirates(data, originals)
     requests = {}
     for race in data.get('supplemental_races',{}).values():
         for row in race['entrants']:
@@ -403,9 +404,58 @@ def collect_tables(data, originals):
     collect_archive_entrant_profiles(data)
 
 
-def collect(tables_only=False):
+def collect_emirates(data, originals, limit=12):
+    from racing_pipeline.emirates import COURSES, meeting, full_result, enrich_result
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    known = {**corpus.get('netkeiba_races', {}), **data.get('supplemental_races', {}),
+             **data.get('races', {}), **corpus.get('races', {})}
+    requests = {}
+    for key, horse in originals.items():
+        if not horse.get('cids') or not horse.get('en'):
+            continue
+        records = {}
+        for rows in [corpus.get('records', {}).get(key, []), corpus.get('netkeiba_records', {}).get(key, []),
+                     data.get('careers', {}).get(key, {}).get('records', [])]:
+            for row in rows:
+                course = row.get('track', '').removeprefix('UAE・')
+                if course in COURSES and row.get('date'):
+                    records[row['date']] = (row, course)
+        for day, (record, course) in records.items():
+            candidates = [race for race in known.values() if race['date'] == day and race.get('distance') == record.get('distance')
+                          and any(row.get('prototype_id') == key and str(row['place']) == str(record['place']) for row in race['entrants'])]
+            current = known.get(record.get('race_id'))
+            if not current and len(candidates) == 1:
+                current = candidates[0]
+            request_id = current['id'] if current else 'pending-'+key+'-'+day
+            requests.setdefault(request_id, (key, record, course, current))
+    accepted = data.setdefault('era_races', {})
+    failures = data.setdefault('failures', {})
+    pending = [(race_id, item) for race_id, item in requests.items() if race_id not in accepted]
+    pending.sort(key=lambda entry: ('https://emiratesracing.com/racecard/'+entry[1][1]['date']+'/all/results :: '+entry[1][0]) in failures)
+    for race_id, (key, expected, course, current) in pending[:limit]:
+        source = 'https://emiratesracing.com/racecard/'+expected['date']+'/all/results'
+        failure_key = source+' :: '+key
+        try:
+            fragment, links = meeting(fetch(source), source, expected['date'], course)
+            result = full_result(fetch(fragment, html_required=False), links, expected, originals[key])
+            if current:
+                enrich_result(current, result)
+                accepted[race_id] = result
+            else:
+                data.setdefault('supplemental_races', {})[result['id']] = result
+                accepted[result['id']] = result
+            failures.pop(failure_key, None)
+        except (OSError, ValueError) as error:
+            failures[failure_key] = str(error)[:160]
+    print('ERA complete result supplements', len(accepted), 'pending', len(requests)-len(accepted), flush=True)
+
+
+def collect(tables_only=False, emirates_only=False, limit=12):
     data=read_json(DESTINATION,{'races':{},'failures':{}})
     originals=read_window(ROOT/'data/horses_details.js')
+    if emirates_only:
+        collect_emirates(data, originals, limit)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
     if tables_only:
         collect_tables(data, originals)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
@@ -524,4 +574,7 @@ def collect(tables_only=False):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--tables-only',action='store_true')
-    collect(parser.parse_args().tables_only)
+    parser.add_argument('--emirates-only', action='store_true')
+    parser.add_argument('--limit', type=int, default=12)
+    args = parser.parse_args()
+    collect(args.tables_only, args.emirates_only, args.limit)

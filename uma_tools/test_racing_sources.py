@@ -33,6 +33,41 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_emirates_meeting_checks_date_course_and_observed_fragment(self):
+        from racing_pipeline.emirates import meeting
+        source = 'https://emiratesracing.com/racecard/2010-03-04/all/results'
+        html = '<h1 class="racecard__subheading">04 Mar 2010 Meydan</h1><div id="panel-results" data-src="racecard-results-all?date=2010-03-04"></div><a href="/racecard/2010-03-04/1/results#nav">Race 1</a>'
+        fragment, links = meeting(html, source, '2010-03-04', 'メイダン')
+        self.assertEqual(fragment, 'https://emiratesracing.com/ajax/racecard-results-all?date=2010-03-04')
+        self.assertEqual(links[1], 'https://emiratesracing.com/racecard/2010-03-04/1/results')
+        for changed in [html.replace('Meydan', 'Nad Al Sheba Racecourse'), html.replace('04 Mar 2010', '05 Mar 2010'), html.replace('data-src="racecard-results-all', 'data-src="other-results')]:
+            with self.assertRaises(ValueError): meeting(changed, source, '2010-03-04', 'メイダン')
+
+    def test_emirates_full_field_rejects_truncation_and_preserves_existing_prize_currency(self):
+        from copy import deepcopy
+        from racing_pipeline.emirates import full_result, enrich_result
+        def row(place, name, registration):
+            return f'<tr><td>{place}</td><td>-</td><td></td><td><span class="racecard-table__saddle-cloth-number">{place}</span><span class="racecard-table__stall-number">({place})</span></td><td><div class="racecard-table__horse-name"><a href="/horses/{registration}">{name} (JPN)</a></div><div class="racecard-table__sire-dam"><a href="/horses/91">Sire (GB)</a><a href="/horses/92">Dam (GB)</a></div></td><td><div class="racecard-table__main-grid-item"><strong>Weight:</strong> 55.5</div><div class="racecard-table__main-grid-item"><strong>Time:</strong> 02:02:62</div></td></tr>'
+        heading = '<div><h2 class="racecard__heading">Test Thoroughbred Race</h2><div class="racecard__stats-list--primary"><span class="racecard__stats-list-item">Thoroughbred</span><span class="racecard__stats-list-item">All Weather</span><span class="racecard__stats-list-item">Group 2</span><span class="racecard__stats-list-item">22:10</span></div>2000m AED 300,000</div>'
+        html = heading+'<div><table class="racecard-table__table--results"><tbody>'+row(1, 'Prototype', 11)+row(2, 'Other', 12)+'</tbody></table></div>'
+        links = {1: 'https://emiratesracing.com/racecard/2010-03-04/1/results'}
+        expected = {'date': '2010-03-04', 'track': 'メイダン', 'name': '試験競走', 'surface': 'オールウェザー', 'distance': 2000, 'field': 2, 'place': '1', 'number': 1, 'weight': 55.5}
+        result = full_result(html, links, expected, {'id': 'prototype', 'en': 'Prototype'})
+        self.assertEqual([row['time'] for row in result['entrants']], ['2:02.62', ''])
+        self.assertEqual(result['entrants'][0]['sire']['name'], 'Sire')
+        existing = deepcopy(result)
+        existing['entrants'][0].update(earnings=180000, earnings_currency='USD', sire={})
+        enriched = enrich_result(existing, result)
+        self.assertEqual(enriched['entrants'][0]['earnings_currency'], 'USD')
+        self.assertEqual(enriched['entrants'][0]['earnings'], 180000)
+        self.assertEqual(enriched['entrants'][0]['sire']['name'], 'Sire')
+        self.assertEqual(enriched['entrants'][0]['parent_source'], result['source_url'])
+        self.assertEqual(existing['entrants'][0]['sire'], {})
+        for changed in [html.replace(row(2, 'Other', 12), ''), html.replace('Thoroughbred', 'Purebred Arabian')]:
+            with self.assertRaises(ValueError): full_result(changed, links, expected, {'id': 'prototype', 'en': 'Prototype'})
+        existing['entrants'][1]['horse']['name'] = 'Different Horse'
+        with self.assertRaises(ValueError): enrich_result(existing, result)
+
     def test_facility_diary_selects_its_captioned_sign_not_other_horse_photographs(self):
         source = 'https://www.loveuma.jp/post/nld_221227'
         filename = 'e14c62_74c04c4de8ae4a19b5257bb4db80c444~mv2.jpg'
