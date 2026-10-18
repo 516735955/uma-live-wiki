@@ -73940,6 +73940,42 @@
       "revised_at": "2026-08-05T14:49:51Z",
       "source": "https://ja.wikipedia.org/wiki/%E5%B7%B4%E8%B3%9E",
       "language": "ja"
+    },
+    "https://en.wikipedia.org/wiki/Manhattan_Stakes": {
+      "name": "Manhattan Stakes",
+      "title": "Manhattan Stakes",
+      "first_year": 1867,
+      "description": "The Manhattan Stakes is an American Thoroughbred horse race raced annually at Belmont Park in Elmont, New York. It is named for Manhattan, the principal borough of the City of New York. Currently offering a purse of $1,000,000, the Grade I Manhattan Stakes is open to 4-year-olds & up, and is run on turf over the classic distance of 1 1/4 miles. Inaugurated in 1867 at the now defunct Jerome Park Racetrack, it was there through 1894 when the racetrack closed. Moved in 1895 to Morris Park Racecourse in The Bronx, New York it remained there through 1904 when that racetrack also closed down. In 1905 the race was moved to Belmont Park. It was contested on dirt from inception through 1970, and again in 1977, 1979 and 1988. The race was hosted by Aqueduct Racetrack in 1959 and 1961, plus between 1963 and 1967. In winning the 1964 edition of the Manhattan Handicap, Going Abroad time of 2:26.20 set a new North American speed record for 11/2 miles on dirt. There was no race held in 1897 and 1909 to 1913. Large fields in 1971, 1972, 1975 and 1977 saw the race divided into two divisions. Since 1994, the race has been run on the undercard of the final leg of the U.S. Triple Crown, the Belmont Stakes. Over the years, the Manhattan Handicap has been set at a variety of distances: * 1867–1896, 1978 to present : 11/4 miles (10 furlongs) * 1898–1908 : six furlongs * 1914–1915 : seven furlongs * 1916–1932 : 1 mile * 1933–1958, 1960, 1962, 1963–1964, 1968–1969, 1977 : 1+1/2 * 1961 : 1+5/16 * 1959, 1965–1967 : 1+5/8 * 1970 to 1976 : 1+3/8",
+      "current_conditions": {
+        "class": "Grade I",
+        "location": "Belmont Park Elmont, New York, USA",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "1+1/4",
+        "surface": "Turf",
+        "qualification": "Four-year-olds & up"
+      },
+      "revision_id": 1358172256,
+      "revised_at": "2026-06-07T01:37:00Z",
+      "source": "https://en.wikipedia.org/wiki/Manhattan_Stakes",
+      "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/John_Henry_Turf_Championship_Stakes": {
+      "name": "John Henry Turf Championship Stakes",
+      "title": "John Henry Turf Championship Stakes",
+      "first_year": 1969,
+      "description": "The John Henry Turf Championship Stakes (renamed for John Henry who won it three times) is an American Thoroughbred horse race run annually during the Oak Tree Racing Association's Autumn Meeting at Santa Anita Park in Arcadia, California. It is raced over a distance of one and one-quarter miles on the turf and is one of the final prep races leading to the Breeders' Cup Turf. Once a Grade I event, it is now a Grade II and open to horses three years old and up. It currently offers a purse of $200,000. Inaugurated as the Oak Tree Stakes in 1969, from 1971 through 1995 it was called the Oak Tree Invitational Stakes, and from 1996 through 1999, the Oak Tree Turf Championship Stakes. From 2000 through 2011 it was called the Clement L. Hirsch Turf Championship Stakes. The race, now named for John Henry, remains at Santa Anita although the Oak Tree Autumn Meeting was held at Hollywood Park until its closure in December, 2013. From 1969 through 1994 it was raced at a distance of 1 1/2 miles. In winning the 2008 edition, Red Giant set a world record time of 1:57.16 for 1 1/4 miles on turf.",
+      "current_conditions": {
+        "class": "Grade II",
+        "location": "Santa Anita Park Arcadia, California, United States",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "1 1/4 miles (10 furlongs)",
+        "surface": "Turf",
+        "qualification": "Three-year-olds & Up"
+      },
+      "revision_id": 1377020357,
+      "revised_at": "2026-09-27T13:50:15Z",
+      "source": "https://en.wikipedia.org/wiki/John_Henry_Turf_Championship_Stakes",
+      "section": "lead"
     }
   },
   "wikipedia_race_term_failures": {},

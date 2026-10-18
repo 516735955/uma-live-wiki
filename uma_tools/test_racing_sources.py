@@ -94,6 +94,9 @@ class ResultEditionTests(unittest.TestCase):
         self.assertNotEqual(race_name('Christophe Clement Stakes'), race_name('Christophe Clement Turf'))
         self.assertNotEqual(race_name('Lukas Classic Stakes'), race_name('D. Wayne Lukas Stakes'))
         self.assertNotEqual(race_name('ジョンヘンリーＨ'), race_name('オークツリー招待Ｈ'))
+        self.assertEqual(race_name('Manhattan Stakes'), race_name('マンハッタンＨ'))
+        self.assertEqual(race_name('John Henry Turf Championship Stakes'), race_name('オークツリー招待Ｈ'))
+        self.assertNotEqual(race_name('John Henry Turf Championship Stakes'), race_name('ジョンヘンリーＨ'))
 
     def test_archive_career_reads_explicit_year_from_partial_dates_without_inventing_days(self):
         headers = ['年月日','競馬場','レース名','頭数','着順','騎手','距離','タイム']

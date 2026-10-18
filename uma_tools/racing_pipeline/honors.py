@@ -36,6 +36,10 @@ ALIASES.update({'東京優駿(日本ダービー)':'東京優駿','東京優駿�
     '関西テレビ放送賞ローズS':'ローズステークス','ガネイ賞':'ガネー賞',
     'いちよう特別':'いちょう特別'})
 ALIASES.update({
+    'Manhattan Stakes': 'マンハッタンH',
+    'Manhattan Handicap': 'マンハッタンH',
+    'John Henry Turf Championship Stakes': 'オークツリー招待H',
+    'Oak Tree Invitational Stakes': 'オークツリー招待H',
     'Christophe Clement Turf': 'ソードダンサーH',
     'Christophe Clement Turf Stakes': 'ソードダンサーH',
     'Sword Dancer Stakes': 'ソードダンサーH',
