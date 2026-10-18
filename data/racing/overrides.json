@@ -40504,6 +40504,7 @@
       "zh": "蒙茅斯园赛马场", "ja": "モンマスパーク", "en": "Monmouth Park", "aliases": ["蒙茅斯园", "Monmouth Park Racetrack"],
       "country": "美国", "region": "新泽西州欧申波特", "status": "使用中", "surfaces": ["泥地", "草地", "障碍"],
       "official_url": "https://www.monmouthpark.com/",
+      "photo_source": "https://www.monmouthpark.com/about/history/",
       "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版年鉴",
       "description": "历史可追溯至1870年的新泽西州赛马场，现址设施于1946年重新开场。",
       "facts": [["所在地", "美国 · 新泽西州欧申波特"], ["首代场地开场", "1870年7月30日"], ["现址重新开场", "1946年6月19日"]],

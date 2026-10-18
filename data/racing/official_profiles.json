@@ -72554,6 +72554,18 @@
           "source": "https://ladowns.com/about/"
         }
       ]
+    },
+    "course-モンマスパーク": {
+      "name": "モンマスパーク",
+      "source": "https://www.monmouthpark.com/about/history/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.monmouthpark.com/wp-content/uploads/2019/04/about2.png",
+          "label": "历史赛场景观",
+          "source": "https://www.monmouthpark.com/about/history/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

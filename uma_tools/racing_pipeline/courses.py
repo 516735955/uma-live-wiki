@@ -54,6 +54,8 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://www.monmouthpark.com/about/history/': ('モンマスパーク', 'History - Monmouth Park', {
+            '/wp-content/uploads/2019/04/about2.png': '历史赛场景观'}),
         'https://ladowns.com/about/': ('ルイジアナダウンズ', 'About - Louisiana Downs', {
             '/wp-content/uploads/2022/01/history-2.jpg': '历史看台外观',
             '/wp-content/uploads/2022/01/history-1.jpg': '历史看台与场外道路'}),
