@@ -40186,6 +40186,7 @@
       "sources": [{"label": "官方赛场历史", "url": "https://www.thevalley.com.au/about/about-mvrc"}, {"label": "官方改建项目", "url": "https://www.thevalley.com.au/redevelopment"}]
     },
     "course-ケルン": {
+      "photo_source": "https://koeln-galopp.de/historie/",
       "en": "Cologne-Weidenpesch", "country": "德国", "region": "北莱茵-威斯特法伦州科隆", "surfaces": ["草地"], "official_url": "https://koeln-galopp.de/",
       "description": "位于魏登佩施公园内的科隆赛场，举办欧洲赏及德国经典赛事。",
       "facts": [["所在地", "德国 · 科隆魏登佩施"], ["运营协会成立", "1897年"], ["首场赛期", "1898年"], ["园区面积", "约55公顷"]],

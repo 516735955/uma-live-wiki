@@ -492,6 +492,19 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): operator_course_photos(changed, url, 'ドンカスター')
         with self.assertRaises(ValueError): operator_course_photos(html, url, 'ニューマーケット')
 
+    def test_cologne_history_photos_exclude_portraits_and_translation_icons(self):
+        url = 'https://koeln-galopp.de/historie/'
+        paths = ['/wp-content/uploads/2025/11/'+name+'.webp' for name in ['02_Publikumsandrang', '03_Musikpavillon']]
+        html = '<title>Historie - Koeln Galopp</title>'
+        html += ''.join('<img src="'+path+'">' for path in paths)
+        html += '<img src="/wp-content/uploads/2023/06/01_Margit_Grafin_Batthyany.jpg">'
+        html += '<img src="/wp-content/plugins/accessibility-onetap/assets/images/german.png">'
+        images = operator_course_photos(html, url, 'ケルン')['images']
+        self.assertEqual([image['label'] for image in images], ['历史观众区', '历史音乐亭'])
+        self.assertEqual([image['url'] for image in images], ['https://koeln-galopp.de'+path for path in paths])
+        with self.assertRaises(ValueError): operator_course_photos(html.replace(paths[1], '/other.jpg'), url, 'ケルン')
+        with self.assertRaises(ValueError): operator_course_photos(html, url, 'フランクフルト')
+
     def test_moonee_valley_photos_read_initial_content_instead_of_placeholder_images(self):
         url = 'https://www.thevalley.com.au/about/about-mvrc'
         path = '/dam/jcr:4c577d14-a438-465b-b69f-348b8decab51/page-4---history.jpg'

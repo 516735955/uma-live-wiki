@@ -54,6 +54,9 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://koeln-galopp.de/historie/': ('ケルン', 'Historie - Koeln Galopp', {
+            '/wp-content/uploads/2025/11/02_Publikumsandrang.webp': '历史观众区',
+            '/wp-content/uploads/2025/11/03_Musikpavillon.webp': '历史音乐亭'}),
         'https://www.thevalley.com.au/about/about-mvrc': ('ムーニーバレー', 'About MVRC | The Valley', {
             '/dam/jcr:4c577d14-a438-465b-b69f-348b8decab51/page-4---history.jpg': '历史赛道与观众区'}),
         'https://kemblagrangeracing.com.au/about/': ('ケンブラグランジ', 'About Us - Kembla Grange Racecourse', {

@@ -72343,6 +72343,23 @@
           "source": "https://www.thevalley.com.au/about/about-mvrc"
         }
       ]
+    },
+    "course-ケルン": {
+      "name": "ケルン",
+      "source": "https://koeln-galopp.de/historie/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://koeln-galopp.de/wp-content/uploads/2025/11/02_Publikumsandrang.webp",
+          "label": "历史观众区",
+          "source": "https://koeln-galopp.de/historie/"
+        },
+        {
+          "url": "https://koeln-galopp.de/wp-content/uploads/2025/11/03_Musikpavillon.webp",
+          "label": "历史音乐亭",
+          "source": "https://koeln-galopp.de/historie/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},
