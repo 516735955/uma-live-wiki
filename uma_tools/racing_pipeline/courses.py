@@ -54,6 +54,9 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://ladowns.com/about/': ('ルイジアナダウンズ', 'About - Louisiana Downs', {
+            '/wp-content/uploads/2022/01/history-2.jpg': '历史看台外观',
+            '/wp-content/uploads/2022/01/history-1.jpg': '历史看台与场外道路'}),
         'https://koeln-galopp.de/historie/': ('ケルン', 'Historie - Koeln Galopp', {
             '/wp-content/uploads/2025/11/02_Publikumsandrang.webp': '历史观众区',
             '/wp-content/uploads/2025/11/03_Musikpavillon.webp': '历史音乐亭'}),

@@ -72537,6 +72537,23 @@
           "source": "https://koeln-galopp.de/historie/"
         }
       ]
+    },
+    "course-ルイジアナダウンズ": {
+      "name": "ルイジアナダウンズ",
+      "source": "https://ladowns.com/about/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://ladowns.com/wp-content/uploads/2022/01/history-2.jpg",
+          "label": "历史看台外观",
+          "source": "https://ladowns.com/about/"
+        },
+        {
+          "url": "https://ladowns.com/wp-content/uploads/2022/01/history-1.jpg",
+          "label": "历史看台与场外道路",
+          "source": "https://ladowns.com/about/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

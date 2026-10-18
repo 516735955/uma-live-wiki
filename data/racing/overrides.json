@@ -40022,6 +40022,7 @@
       "sources": [{"label": "纽约赛马协会 · 最后赛期与停用公告", "url": "https://www.nyra.com/aqueduct/"}, {"label": "纽约赛马协会 · 告别赛期", "url": "https://prodv2.nyra.com/aqueduct/visit/farewell/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
     },
     "course-ルイジアナダウンズ": {
+      "photo_source": "https://ladowns.com/about/",
       "zh": "路易斯安那唐斯赛马场", "ja": "ルイジアナダウンズ", "en": "Louisiana Downs", "directory_name": "Louisiana Downs Casino & Racetrack", "aliases": ["路易斯安那唐斯"],
       "country": "美国", "region": "路易斯安那州波西尔城", "status": "使用中", "surfaces": ["泥地", "草地"],
       "official_url": "https://ladowns.com/about/",
