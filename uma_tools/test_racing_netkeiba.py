@@ -144,6 +144,52 @@ class NetkeibaSourceTests(unittest.TestCase):
         browser.assert_not_called()
         self.assertFalse(corpus.get('netkeiba_entrants'))
 
+    def test_isolated_profile_connection_failure_does_not_block_the_next_identity(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        failed = 'https://db.sp.netkeiba.com/horse/1994108661/'
+        url = 'https://db.sp.netkeiba.com/horse/1982105010/'
+        planned = {'1994108661': {'url': failed, 'name': '未取得'},
+                   '1982105010': {'url': url, 'name': 'ビンゴチムール'}}
+        html = '<section class="ProfileHeader"><h1>ビンゴチムール</h1></section><table><tr><th>生年月日</th><td>1982年</td></tr><tr><th>父</th><td><a href="/horse/000a00044f/">キングオブダービー</a></td></tr><tr><th>母</th><td><a href="/horse/1955106791/">ビンゴモレロ</a></td></tr></table>'
+        corpus = {}
+        with patch('sync_racing_netkeiba.entrant_profile_plan', side_effect=[planned, {}]), \
+             patch('sync_racing_netkeiba.read_json', return_value={}), \
+             patch('sync_racing_netkeiba.cached', return_value=''), \
+             patch('sync_racing_netkeiba.fetch_public_profile', side_effect=[OSError('curl: (56) Connection reset'), html]) as read, \
+             patch('sync_racing_netkeiba.READY') as ready, \
+             patch('sync_racing_netkeiba.browser_fetch', side_effect=RuntimeError('netkeiba browser stopped (transport error; '+failed+')')) as browser, \
+             patch('sync_racing_netkeiba.time.sleep'):
+            ready.exists.return_value = True
+            error = collect_entrant_profiles(corpus, SimpleNamespace(horse=None, refresh=False, cache_only=False, limit=2))
+        self.assertTrue(error)
+        self.assertEqual([call.args[0] for call in read.call_args_list], [failed, url])
+        browser.assert_called_once_with([failed], False)
+        self.assertIn('1982105010', corpus['netkeiba_entrants'])
+        self.assertNotIn('1994108661', corpus['netkeiba_entrants'])
+        self.assertEqual(set(corpus['netkeiba_failures']), {failed})
+
+    def test_profile_connection_outage_is_bounded_and_access_checks_stop_immediately(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        planned = {str(i): {'url': 'https://db.sp.netkeiba.com/horse/'+str(i)+'/', 'name': '未取得'} for i in range(4)}
+        for failure, expected in [(OSError('curl: (28) Timeout'), 3),
+                                  (OSError('curl: (22) HTTP 429'), 1),
+                                  (ValueError('Source returned an access verification page'), 1)]:
+            with self.subTest(failure=str(failure)), \
+                 patch('sync_racing_netkeiba.entrant_profile_plan', side_effect=[planned, {}]), \
+                 patch('sync_racing_netkeiba.read_json', return_value={}), \
+                 patch('sync_racing_netkeiba.cached', return_value=''), \
+                 patch('sync_racing_netkeiba.fetch_public_profile', side_effect=failure) as read, \
+                 patch('sync_racing_netkeiba.READY') as ready, \
+                 patch('sync_racing_netkeiba.time.sleep'):
+                ready.exists.return_value = False
+                corpus = {'netkeiba_entrants': {'accepted': {'name': '既存档案'}}}
+                error = collect_entrant_profiles(corpus, SimpleNamespace(horse=None, refresh=False, cache_only=False, limit=4))
+            self.assertTrue(error)
+            self.assertEqual(read.call_count, expected)
+            self.assertEqual(corpus['netkeiba_entrants'], {'accepted': {'name': '既存档案'}})
+
     def test_entrant_profile_uses_direct_parents_instead_of_maternal_grandsire_or_siblings(self):
         html = '''<section class="ProfileHeader"><h1>ビンゴチムール</h1><div class="Data">
         <span><a href="https://en.netkeiba.com/db/horse/1982105010/">Bingo Timur</a></span><span>牡</span><span>黒鹿毛</span></div></section>

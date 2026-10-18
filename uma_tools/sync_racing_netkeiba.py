@@ -183,6 +183,7 @@ def collect_entrant_profiles(corpus, args):
     urls = [item['url'] for item in sorted(planned.values(), key=lambda item: not item.get('identity_dependency')) if args.refresh or not cached(item['url'], public=True)]
     failures = corpus.setdefault('netkeiba_failures', {})
     public_pages = {}
+    consecutive_failures = 0
     if not args.cache_only:
         for index, url in enumerate(urls[:args.limit], 1):
             try:
@@ -193,14 +194,23 @@ def collect_entrant_profiles(corpus, args):
                     raise ValueError('Public source access check requires attention')
             except (OSError, ValueError) as failure:
                 failures[url] = 'Public entrant profile could not be read'
-                error = 'netkeiba public profile collection stopped; accepted profiles remain available'
+                page_error = 'netkeiba public profile collection incomplete; accepted profiles remain available'
+                interrupted = isinstance(failure, OSError) and re.search(r'curl: \((?:5|6|7|28|35|52|55|56)\)', str(failure))
+                recovered = False
                 if isinstance(failure, OSError) and READY.exists():
                     try:
-                        browser_fetch(urls[index-1:args.limit], args.refresh)
-                        if cached(url, public=True): error = ''
+                        browser_fetch([url], args.refresh)
+                        recovered = bool(cached(url, public=True))
                     except RuntimeError as member_error:
-                        error = str(member_error)
-                break
+                        page_error = str(member_error)
+                        interrupted = interrupted and re.search(r'\((?:transport error|timeout|network change)(?:;|\))', page_error)
+                if not recovered:
+                    error = page_error
+                    consecutive_failures += 1
+                    if not interrupted or consecutive_failures >= 3: break
+                    time.sleep(1.2)
+                    continue
+            consecutive_failures = 0
             if index % 20 == 0: print(f'netkeiba public profiles read {index}/{min(len(urls),args.limit)}', flush=True)
             time.sleep(1.2)
     for registered, item in sorted(planned.items(), key=lambda entry: -entry[1].get('depth', 0)):
