@@ -54,6 +54,10 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://delawarepark.com/racing/': ('デラウェアパーク', 'Racing - Delaware Park', {
+            '/wp-content/uploads/2022/12/StartingGate641x473_W.png': '泥地赛道的起跑实景'}),
+        'https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/': ('サンシーロ', 'IL 7 DICEMBRE LA ‘PRIMA’ DI GALOPPO SULLA PISTA IN SABBIA : Ippodromi Snai', {
+            '/wp-content/uploads/2025/12/3.jpg': '2025年启用的沙地赛道'}),
         'https://www.monmouthpark.com/about/history/': ('モンマスパーク', 'History - Monmouth Park', {
             '/wp-content/uploads/2019/04/about2.png': '历史赛场景观'}),
         'https://ladowns.com/about/': ('ルイジアナダウンズ', 'About - Louisiana Downs', {
@@ -110,6 +114,9 @@ def operator_course_photos(html, url, expected_name):
             raise ValueError('Operator venue guide identity changed')
         photos = {}
         candidates = [image['src'] for image in soup.select('img[src]')]
+        if urlsplit(url).hostname == 'www.ippodromisnai.it':
+            candidates = [entry.strip().split()[0] for image in soup.select('.news-thumb img.attachment-news-detail[srcset]')
+                          for entry in image['srcset'].split(',') if entry.strip()]
         if url == 'https://www.thevalley.com.au/about/about-mvrc':
             initial = soup.select_one('script#__NEXT_DATA__')
             page = json.loads(initial.string or '{}').get('props', {}).get('pageProps', {}).get('page', {}) if initial else {}

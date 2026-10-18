@@ -33,6 +33,17 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_san_siro_course_photo_uses_the_observed_full_size_srcset_entry(self):
+        source = 'https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/'
+        base = 'https://www.ippodromisnai.it/wp-content/uploads/2025/12/'
+        html = '<title>IL 7 DICEMBRE LA ‘PRIMA’ DI GALOPPO SULLA PISTA IN SABBIA : Ippodromi Snai</title><img src="/logo.png"><div class="news-thumb"><img class="attachment-news-detail" src="'+base+'3-515x268.jpg" srcset="'+base+'3-515x268.jpg 515w, '+base+'3.jpg 1767w"></div>'
+        images = operator_course_photos(html, source, 'サンシーロ')['images']
+        self.assertEqual([image['url'] for image in images], [base+'3.jpg'])
+        self.assertEqual(images[0]['label'], '2025年启用的沙地赛道')
+        for changed in [html.replace(', '+base+'3.jpg 1767w', ''), html.replace('class="news-thumb"', 'class="advertisement"')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, source, 'サンシーロ')
+        with self.assertRaises(ValueError): operator_course_photos(html, source, 'カパネッレ')
+
     def test_emirates_meeting_checks_date_course_and_observed_fragment(self):
         from racing_pipeline.emirates import meeting
         source = 'https://emiratesracing.com/racecard/2010-03-04/all/results'

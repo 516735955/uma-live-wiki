@@ -72566,6 +72566,30 @@
           "source": "https://www.monmouthpark.com/about/history/"
         }
       ]
+    },
+    "course-デラウェアパーク": {
+      "name": "デラウェアパーク",
+      "source": "https://delawarepark.com/racing/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://delawarepark.com/wp-content/uploads/2022/12/StartingGate641x473_W.png",
+          "label": "泥地赛道的起跑实景",
+          "source": "https://delawarepark.com/racing/"
+        }
+      ]
+    },
+    "course-サンシーロ": {
+      "name": "サンシーロ",
+      "source": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://www.ippodromisnai.it/wp-content/uploads/2025/12/3.jpg",
+          "label": "2025年启用的沙地赛道",
+          "source": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

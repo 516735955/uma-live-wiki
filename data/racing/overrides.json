@@ -40857,6 +40857,7 @@
       "zh": "特拉华园赛马场", "ja": "デラウェアパーク", "en": "Delaware Park", "aliases": ["特拉华园", "Delaware Park Racetrack"],
       "country": "美国", "region": "特拉华州威尔明顿", "status": "使用中", "surfaces": ["泥地", "草地"],
       "official_url": "https://delawarepark.com/racing/",
+      "photo_source": "https://delawarepark.com/racing/",
       "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版年鉴",
       "description": "1937年开设于特拉华州的赛马场，具备泥地主赛道与内侧草地赛道。",
       "facts": [["所在地", "美国 · 特拉华州威尔明顿"], ["开场", "1937年6月26日"], ["场地", "泥地、草地"]],
@@ -41048,6 +41049,7 @@
       "zh": "圣西罗赛马场", "ja": "サンシーロ", "en": "San Siro Racecourse", "aliases": ["San Siro", "Ippodromo Snai San Siro"],
       "country": "意大利", "region": "米兰", "status": "使用中", "surfaces": ["草地", "泥地", "障碍"],
       "official_url": "https://www.ippodromisnai.it/",
+      "photo_source": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/",
       "description": "1920年开设于米兰的赛马设施，东来兵曾在这里赢得米兰大赏与赛马会大赏。",
       "facts": [["所在地", "意大利 · 米兰"], ["开场", "1920年"], ["运营方", "Snaitech"]],
       "paragraphs": [
