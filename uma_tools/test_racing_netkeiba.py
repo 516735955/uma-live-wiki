@@ -169,6 +169,31 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertNotIn('1994108661', corpus['netkeiba_entrants'])
         self.assertEqual(set(corpus['netkeiba_failures']), {failed})
 
+    def test_browser_profile_batch_preserves_partial_results_after_a_source_stop(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        url = 'https://db.sp.netkeiba.com/horse/1982105010/'
+        following = 'https://db.sp.netkeiba.com/horse/1994108661/'
+        planned = {'1982105010': {'url': url, 'name': 'ビンゴチムール'},
+                   '1994108661': {'url': following, 'name': '未取得'}}
+        html = '<section class="ProfileHeader"><h1>ビンゴチムール</h1></section><table><tr><th>生年月日</th><td>1982年</td></tr><tr><th>父</th><td><a href="/horse/000a00044f/">キングオブダービー</a></td></tr><tr><th>母</th><td><a href="/horse/1955106791/">ビンゴモレロ</a></td></tr></table>'
+        cache = {}; corpus = {}
+        def partial_batch(*args):
+            cache[url] = html
+            raise RuntimeError('netkeiba source unavailable (HTTP 429); collection stopped')
+        with patch('sync_racing_netkeiba.entrant_profile_plan', side_effect=[planned, {}]), \
+             patch('sync_racing_netkeiba.read_json', return_value={}), \
+             patch('sync_racing_netkeiba.cached', side_effect=lambda source, **kwargs: cache.get(source, '')), \
+             patch('sync_racing_netkeiba.fetch_public_profile') as public, \
+             patch('sync_racing_netkeiba.READY') as ready, \
+             patch('sync_racing_netkeiba.browser_fetch', side_effect=partial_batch) as browser:
+            ready.exists.return_value = True
+            error = collect_entrant_profiles(corpus, SimpleNamespace(horse=None, refresh=False, cache_only=False, profiles_browser=True, limit=2))
+        browser.assert_called_once_with([url, following], False)
+        public.assert_not_called()
+        self.assertIn('HTTP 429', error)
+        self.assertEqual(set(corpus['netkeiba_entrants']), {'1982105010'})
+
     def test_profile_connection_outage_is_bounded_and_access_checks_stop_immediately(self):
         from unittest.mock import patch
         from types import SimpleNamespace

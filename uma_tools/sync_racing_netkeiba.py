@@ -184,7 +184,13 @@ def collect_entrant_profiles(corpus, args):
     failures = corpus.setdefault('netkeiba_failures', {})
     public_pages = {}
     consecutive_failures = 0
-    if not args.cache_only:
+    if not args.cache_only and getattr(args, 'profiles_browser', False):
+        if READY.exists():
+            try: browser_fetch(urls[:args.limit], args.refresh)
+            except RuntimeError as failure: error = str(failure)
+        else:
+            error = 'netkeiba member collection is not configured; accepted profiles remain available'
+    elif not args.cache_only:
         for index, url in enumerate(urls[:args.limit], 1):
             try:
                 public_pages[url] = fetch_public_profile(url, refresh=args.refresh)
@@ -248,7 +254,7 @@ def collect(args):
                           'pending':{key:len(item['missing']) for key,item in pending.items()},
                           'entrant_profiles_pending':len(entrant_profile_plan(corpus,args.horse or ()))},ensure_ascii=False))
         return
-    if args.profiles_only:
+    if args.profiles_only or getattr(args, 'profiles_browser', False):
         error = collect_entrant_profiles(corpus, args)
         write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
         if error: raise RuntimeError(error)
@@ -374,6 +380,7 @@ def main():
     parser.add_argument('--managed',action='store_true')
     parser.add_argument('--cache-only',action='store_true')
     parser.add_argument('--profiles-only',action='store_true',help='Incrementally collect result entrants and their linked ancestors')
+    parser.add_argument('--profiles-browser',action='store_true',help='Collect entrant profiles in batches through the configured member browser')
     parser.add_argument('--fields',action='store_true',help='Also fill missing odds, popularity and actual earnings in established Japanese results')
     parser.add_argument('--refresh',action='store_true')
     parser.add_argument('--limit',type=int,default=12,help='Maximum new pages per incremental source batch')
