@@ -123,6 +123,21 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): wikipedia_race_history(page(changed), 'Champion Stakes')
         with self.assertRaises(ValueError): wikipedia_race_history(page(content), 'Champion')
 
+    def test_japanese_race_history_preserves_title_identity_and_excludes_winner_tables(self):
+        history = '1988年のみ「青函トンネル開通記念」の名称で施行。'+'函館競馬場の芝1800メートルで行われるオープン特別。'*4
+        content = ('{{競馬の競走|競走名=巴賞|主催者=[[日本中央競馬会]]|馬場=芝|条件=サラブレッド系3歳以上'
+                   '|創設=1961年8月12日|距離=1800m|競馬場=[[函館競馬場]]}}\n== 歴史 ==\n'+history+'\n== 歴代優勝馬 ==\n別の表')
+        page = lambda text: {'title':'巴賞','revisions':[{'slots':{'main':{'content':text}}}]}
+        result = wikipedia_race_history(page(content), '巴賞', language='ja')
+        self.assertEqual(result['description'], history)
+        self.assertEqual(result['first_year'], 1961)
+        self.assertEqual(result['language'], 'ja')
+        self.assertEqual(result['current_conditions']['location'], '函館競馬場')
+        for changed in [content.replace('競走名=巴賞','競走名=青函賞'),content.replace('日本中央競馬会','別の主催者'),
+                        content.replace('競馬の競走','競走馬'),content.replace('== 歴史 ==','== 出走馬 ==')]:
+            with self.assertRaises(ValueError): wikipedia_race_history(page(changed), '巴賞', language='ja')
+        with self.assertRaises(ValueError): wikipedia_race_history(page(content), '青函賞', language='ja')
+
     def test_british_history_excludes_sponsor_copy_and_next_section(self):
         source = 'https://www.thejockeyclub.co.uk/epsom/media/news/2024/05/coronation-cup/'
         background = 'The Coronation Cup was first run in 1902. It celebrates the accession of Edward VII. The race has also taken place at Newmarket and Newbury.'

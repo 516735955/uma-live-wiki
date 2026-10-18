@@ -209,7 +209,7 @@ def pdf_text(payload, page=None):
     return pages
 
 
-def wikipedia_race_history(page, expected, *, section='history'):
+def wikipedia_race_history(page, expected, *, section='history', language='en'):
     """Read the selected prose section of an identified race article."""
     from horses_pipeline.text import extract_template, split_top_level, strip_markup
     from urllib.parse import quote
@@ -226,23 +226,28 @@ def wikipedia_race_history(page, expected, *, section='history'):
         raw = re.sub(r'\{\{\s*(?:frac|sfrac)\s*\|\s*(\d+)\s*\|\s*(\d+)(?:\s*\|\s*(\d+))?\s*\}\}',
                      lambda m: m[1]+' '+m[2]+'/'+m[3] if m[3] else m[1]+'/'+m[2], raw, flags=re.I)
         return strip_markup(re.sub(r'<br\s*/?>', ' ', raw, flags=re.I))
-    key = lambda value: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKC', value).casefold())
+    if language not in ['en', 'ja']: raise ValueError('Race article language is unsupported')
+    key = lambda value: re.sub(r'\s+' if language=='ja' else r'[^a-z0-9]', '', unicodedata.normalize('NFKC', value).casefold())
     title = page.get('title', '')
     if not expected or key(title) != key(expected):
         raise ValueError('Race article title conflicts with the expected event')
     revision = (page.get('revisions') or [{}])[0]
     content = revision.get('slots', {}).get('main', {}).get('content', '')
-    template = extract_template(content, 'Infobox horseraces')
+    template = extract_template(content, '競馬の競走' if language=='ja' else 'Infobox horseraces')
     if not template: raise ValueError('Race infobox is missing')
     fields = {}
     for part in split_top_level(template[2:-2])[1:]:
         field, separator, value = part.partition('=')
         if separator: fields[field.strip()] = value.strip()
-    name = clean(re.split(r'<br\s*/?>', fields.get('horse race', ''), flags=re.I)[0])
-    if key(name) != key(expected) or not re.search(r'Flat|Thoroughbred|Hurdle|Steeplechase', fields.get('race type', ''), re.I):
+    name = clean(re.split(r'<br\s*/?>', fields.get('競走名' if language=='ja' else 'horse race', ''), flags=re.I)[0])
+    horse_race = (clean(fields.get('主催者',''))=='日本中央競馬会' and 'サラブレッド' in clean(fields.get('条件',''))
+                  and clean(fields.get('馬場','')) in ['芝','ダート']) if language=='ja' else re.search(
+                      r'Flat|Thoroughbred|Hurdle|Steeplechase', fields.get('race type', ''), re.I)
+    if key(name) != key(expected) or not horse_race:
         raise ValueError('Race infobox does not identify the expected horse race')
     if section in ['history', 'race details']:
-        history = re.search(r'^==\s*'+re.escape(section)+r'\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S | re.I)
+        heading = '歴史' if language=='ja' and section=='history' else section
+        history = re.search(r'^==\s*'+re.escape(heading)+r'\s*==\s*\n(.*?)(?=^==[^=]|\Z)', content, re.M | re.S | re.I)
         if not history: raise ValueError('Race '+section+' section is missing')
         raw = history[1]
     elif section == 'lead':
@@ -252,13 +257,15 @@ def wikipedia_race_history(page, expected, *, section='history'):
     raw = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>', '', raw, flags=re.I | re.S)
     description = clean(raw)
     if len(description) < 100: raise ValueError('Race history text is missing')
-    current = {field: clean(fields[field]) for field in
-               ['class', 'location', 'race type', 'distance', 'surface', 'qualification'] if fields.get(field)}
-    year = re.search(r'\b(\d{4})\b', fields.get('inaugurated', ''))
+    field_names = {'class':'格付け','location':'競馬場','distance':'距離','surface':'馬場','qualification':'条件'} if language=='ja' else {
+        field:field for field in ['class','location','race type','distance','surface','qualification']}
+    current = {label:clean(fields[field]) for label,field in field_names.items() if fields.get(field)}
+    year = re.search(r'(?<!\d)(\d{4})(?!\d)', fields.get('創設' if language=='ja' else 'inaugurated', ''))
     return {'name': name, 'title': title, 'first_year': int(year[1]) if year else None,
             'description': description, 'current_conditions': current,
             'revision_id': revision.get('revid'), 'revised_at': revision.get('timestamp', ''),
-            'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_')),
+            'source': 'https://'+language+'.wikipedia.org/wiki/'+quote(title.replace(' ', '_')),
+            **({'language':language} if language!='en' else {}),
             **({'section': section} if section != 'history' else {})}
 
 
