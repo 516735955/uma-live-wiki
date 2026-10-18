@@ -84,10 +84,21 @@ async function main() {
     for (const url of requests) {
       const file = path.join(cache, crypto.createHash('sha1').update(url).digest('hex').slice(0,16) + '.txt');
       if (!refresh && fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < 86400000) continue;
+      const basicProfile = /^\/horse\/[\da-z]+\/$/i.test(new URL(url).pathname);
       let response;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
+          const destination = new URL(response.url());
+          if (attempt === 0 && basicProfile && response.status() === 200 &&
+              destination.origin === 'https://www.netkeiba.com' && destination.pathname === '/' && !destination.search) {
+            const homepage = await response.text();
+            if (!/captcha|access denied|アクセスが集中|アクセスを制限|アカウントの登録が完了していません/i.test(homepage)) {
+              await response.dispose();
+              await page.waitForTimeout(1200);
+              continue;
+            }
+          }
           break;
         } catch (error) {
           if (attempt === 0) {
@@ -115,7 +126,6 @@ async function main() {
         }
         return {text:bodyText, html:'<!doctype html><meta charset="utf-8">' + parsed.body.outerHTML};
       }, await response.text());
-      const basicProfile = /^\/horse\/[\da-z]+\/$/i.test(new URL(url).pathname);
       const incompleteRegistration = /アカウントの登録が完了していません/.test(document.text);
       // Public profile facts are complete even when the separate offspring list has a member preview.
       if (incompleteRegistration || (!basicProfile && preview.test(document.text)) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
