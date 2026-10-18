@@ -73349,8 +73349,8 @@
         "surface": "Turf",
         "qualification": "Three-years-old and up"
       },
-      "revision_id": 1376511325,
-      "revised_at": "2026-09-24T16:16:21Z",
+      "revision_id": 1380738345,
+      "revised_at": "2026-10-17T15:11:42Z",
       "source": "https://en.wikipedia.org/wiki/Champion_Stakes"
     },
     "https://en.wikipedia.org/wiki/Tattersalls_Gold_Cup": {
@@ -73987,6 +73987,42 @@
       "revision_id": 1377020357,
       "revised_at": "2026-09-27T13:50:15Z",
       "source": "https://en.wikipedia.org/wiki/John_Henry_Turf_Championship_Stakes",
+      "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/Jockey_Club_Gold_Cup": {
+      "name": "Jockey Club Gold Cup",
+      "title": "Jockey Club Gold Cup",
+      "first_year": 1919,
+      "description": "The Jockey Club Gold Cup (previously the Jockey Club Stakes) is a thoroughbred flat race held in September at Belmont Park in Elmont, New York. Inaugurated in 1919, it is open to horses of either gender three-years-old and up. Part of the Breeders' Cup Challenge series, the winner of the Jockey Club Gold Cup automatically qualifies for the Breeders' Cup Classic. Since its inception, the Jockey Club Gold Cup has primarily been run at Belmont Park as the main event of its fall meeting. The exceptions were all but two runnings between 1958 and 1974, when the race was held at Aqueduct Racetrack, and from 2021 to 2025, when it was run at Saratoga Race Course. It was announced that the 2026 running of the race would return to Belmont Park, which was scheduled to reopen for live racing after several years of track and building reconstruction projects. The past winners of the Gold Cup are a who's who of award-winning Hall of Fame horses, including Easy Goer, Man o' War, Cigar, Skip Away, Curlin, Slew o' Gold, John Henry, Affirmed, Forego, Shuvee, Damascus, Buckpasser, Kelso, Sword Dancer, Nashua, Citation, Whirlaway and War Admiral. Kelso won the Jockey Club Gold Cup in five consecutive years from 1960 to 1964, when the race was run at Aqueduct. Ten horses have won the race twice, including Curlin, Skip Away, Slew o' Gold, Nashua, and Triple Tiara winner Shuvee. In 1920, Man o' War won the Jockey Club Stakes against the only horse willing to race him. Damask, owned by Harry Payne Whitney, was entered as a sporting gesture and to keep Man o' War from having to run alone in a \"walkover.\" Damask finished 15 lengths behind, with Man o' War held under strong restraint in order not to humiliate his rival. Even so, Man o' War broke the American record for a mile and a half. In the 1978 running, Exceller defeated the previous year's Triple Crown winner, Seattle Slew, by a nose in a memorable stretch duel, with the 1978 Triple Crown winner, Affirmed, finishing fifth after his saddle slipped. Sportswriter Bill Nack wrote, \"Exceller won by the snip of his chocolate nose. ... That battling final furlong remains Seattle Slew's most enduring legacy as a racehorse.\" From 1976 to 1989, the Jockey Club Gold Cup was run at 1 1/2 miles, but from 1921 through 1975 it was 2 long, second in distance only to the less prestigious, 2 1/4-mile Display Handicap.",
+      "current_conditions": {
+        "class": "Grade I",
+        "location": "Belmont Park Elmont, New York, United States",
+        "race type": "Thoroughbred – Flat racing",
+        "distance": "1 1/4 miles (10 furlongs)",
+        "surface": "Dirt",
+        "qualification": "Three-years-old and up"
+      },
+      "revision_id": 1375610105,
+      "revised_at": "2026-09-18T21:37:18Z",
+      "source": "https://en.wikipedia.org/wiki/Jockey_Club_Gold_Cup",
+      "section": "lead"
+    },
+    "https://en.wikipedia.org/wiki/Jebel_Hatta": {
+      "name": "Jebel Hatta",
+      "title": "Jebel Hatta",
+      "first_year": 2000,
+      "description": "The Jebel Hatta is a Thoroughbred horse race run annually since 2000 at the Meydan Racecourse in Dubai, United Arab Emirates. Raced on turf, it is open to horses four-years-old and up who were bred in the Northern Hemisphere and to horses three-years-old and up who were bred in the Southern Hemisphere. Inaugurated in 2000, it was run that year at a distance of 1700 meters. Since 2001 it has been raced over a distance of 1777 meters (app. 1.1 miles). Start from 2012, the race updated to Group One, become first two (within Al Maktoum Challenge, Round 3) UAE Group one races outside than Dubai World Cup Night.",
+      "current_conditions": {
+        "class": "Group 1",
+        "location": "Meydan Racecourse Dubai, United Arab Emirates",
+        "race type": "Thoroughbred - Flat racing",
+        "distance": "1800 meters (app. 1 1/8 miles)",
+        "surface": "Turf",
+        "qualification": "NH bred Four-Year-Olds & up & SH bred Three-Year-Olds & up"
+      },
+      "revision_id": 1334700805,
+      "revised_at": "2026-01-25T04:00:58Z",
+      "source": "https://en.wikipedia.org/wiki/Jebel_Hatta",
       "section": "lead"
     }
   },
