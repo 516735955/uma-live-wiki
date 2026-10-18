@@ -366,7 +366,7 @@ def build():
     def grade(value):
         result=unicodedata.normalize('NFKC',str(value or '')).strip()
         for level in ['3','2','1']:result=re.sub(r'^(Jpn|G)'+level+r'$',lambda m:m[1]+{'1':'I','2':'II','3':'III'}[level],result,flags=re.I)
-        return result
+        return {'リステッド': 'L', '重賞': '重赏'}.get(result, result)
 
     def organization_text(value):
         value=unicodedata.normalize('NFKC',str(value or ''))
