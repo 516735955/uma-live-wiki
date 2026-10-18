@@ -324,6 +324,12 @@ class NetkeibaSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'previously cached'):
                 browser_fetch(urls[:1])
         self.assertEqual(output.getvalue(), '')
+        for reason in ['registration incomplete', 'member preview', 'source redirected']:
+            failure = 'netkeiba member page unavailable: '+urls[0]+'; '+reason+'\nunfiltered protocol data'
+            with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=1, stdout='', stderr=failure)):
+                with self.assertRaisesRegex(RuntimeError, reason) as raised:
+                    browser_fetch(urls[:1])
+            self.assertNotIn('unfiltered protocol data', str(raised.exception))
 
     def test_overseas_japan_date_does_not_duplicate_a_known_local_start(self):
         row={'source_race_id':'2010A4a00601','date':'2010-11-07','name':'BCクラシック GI','place':'10','distance':2000}

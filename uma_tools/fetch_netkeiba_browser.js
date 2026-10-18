@@ -112,7 +112,8 @@ async function main() {
       const incompleteRegistration = /アカウントの登録が完了していません/.test(document.text);
       // Public profile facts are complete even when the separate offspring list has a member preview.
       if (incompleteRegistration || (!basicProfile && preview.test(document.text)) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
-        throw new Error('netkeiba member page unavailable: ' + url + '; check the session and registered source identity');
+        const reason = incompleteRegistration ? 'registration incomplete' : !basicProfile && preview.test(document.text) ? 'member preview' : 'source redirected';
+        throw new Error('netkeiba member page unavailable: ' + url + '; ' + reason);
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {
         throw new Error('netkeiba access check requires user attention; collection stopped');
