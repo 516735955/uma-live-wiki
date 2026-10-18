@@ -34,13 +34,16 @@ def cache_pdf(path,payload,url):
 
 
 def empty_access_challenge(html):
-    if '_incapsula_resource' not in html.lower():
-        return False
     body = re.search(r'<body\b[^>]*>(.*?)</body\s*>', html, re.I | re.S)
     if not body:
         return False
     visible = re.sub(r'<(script|style)\b[^>]*>.*?</\1\s*>', '', body[1], flags=re.I | re.S)
-    return not re.sub(r'<[^>]*>|&nbsp;|&#160;', '', visible, flags=re.I).strip()
+    visible = re.sub(r'\s+', ' ', re.sub(r'<[^>]*>|&nbsp;|&#160;', ' ', visible, flags=re.I)).strip()
+    title = re.search(r'<title\b[^>]*>(.*?)</title\s*>', html, re.I | re.S)
+    if (title and re.fullmatch(r'One moment, please\.{3}|请稍候(?:\.{3}|…)', title[1].strip(), re.I)
+            and re.fullmatch(r'(?:Loader\s*)?(?:Please wait while your request is being verified(?:\.{3}|…)?|正在验证您的请求，请稍候(?:\.{3}|…))', visible, re.I)):
+        return True
+    return '_incapsula_resource' in html.lower() and not visible
 
 
 def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None):

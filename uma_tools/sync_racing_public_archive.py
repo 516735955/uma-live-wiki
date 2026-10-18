@@ -13,7 +13,7 @@ import unicodedata
 from urllib.parse import urljoin, urlsplit, urlencode
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
-from racing_pipeline.transport import fetch
+from racing_pipeline.transport import fetch, empty_access_challenge
 from racing_pipeline.public_archive import profile,result,english_result_table,english_horse_profile,annual_finishing_orders,annual_order_result,annual_horse_profile,english_race_key,irish_horse_links,irish_result_reference,irish_full_result,irish_search_profiles
 from racing_pipeline.sources import horse_identity, corrected_career_record
 from racing_pipeline.honors import race_name
@@ -88,7 +88,8 @@ def public_pages(urls):
         for url in pending:
             cached = ROOT/'data/horses_cache'/(hashlib.sha1(url.encode()).hexdigest()[:16]+'.txt')
             if cached.exists() and time.time()-cached.stat().st_mtime < 86400:
-                pages[url] = cached.read_text(encoding='utf-8')
+                html = cached.read_text(encoding='utf-8')
+                if not empty_access_challenge(html): pages[url] = html
     return pages
 
 

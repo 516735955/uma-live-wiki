@@ -1458,6 +1458,38 @@ class ResultEditionTests(unittest.TestCase):
             self.assertEqual(cached.read_text(encoding='utf-8'), normal)
             self.assertEqual(request.call_count, 2)
 
+    def test_loader_verification_page_is_rejected_without_hiding_real_archive_content(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from racing_pipeline.transport import empty_access_challenge
+        challenge = '<html><title>One moment, please...</title><body><style>.spinner{}</style><div>Loader</div><p>Please wait while your request is being verified...</p><script>verify()</script></body></html>'
+        self.assertTrue(empty_access_challenge(challenge))
+        translated = challenge.replace('One moment, please...', '请稍候…').replace('Please wait while your request is being verified...', '正在验证您的请求，请稍候…')
+        self.assertTrue(empty_access_challenge(translated))
+        self.assertFalse(empty_access_challenge(challenge.replace('</body>', '<h1>Annual stakes results</h1></body>')))
+        self.assertFalse(empty_access_challenge(challenge.replace('One moment, please...', 'Annual stakes results')))
+        with TemporaryDirectory() as directory, \
+             patch('racing_pipeline.transport.CACHE_DIR', directory), \
+             patch('racing_pipeline.transport.shutil.which', return_value='curl'), \
+             patch('racing_pipeline.transport.subprocess.run', return_value=Mock(returncode=0, stdout=challenge.encode())):
+            with self.assertRaisesRegex(ValueError, 'empty access verification'):
+                fetch_source('https://archive.example/annual-results')
+            self.assertFalse(list(Path(directory).iterdir()))
+        from sync_racing_public_archive import public_pages
+        import hashlib
+        url = 'https://archive.example/annual-results'
+        with TemporaryDirectory() as directory, \
+             patch('sync_racing_public_archive.ROOT', Path(directory)), \
+             patch('sync_racing_public_archive.fetch', side_effect=ValueError('Source access verification')), \
+             patch('sync_racing_public_archive.subprocess.run'):
+            cached = Path(directory)/'data/horses_cache'/(hashlib.sha1(url.encode()).hexdigest()[:16]+'.txt')
+            cached.parent.mkdir(parents=True)
+            cached.write_text(challenge, encoding='utf-8')
+            self.assertEqual(public_pages([url]), {})
+            normal = '<html><body><h1>Annual stakes results</h1></body></html>'
+            cached.write_text(normal, encoding='utf-8')
+            self.assertEqual(public_pages([url]), {url: normal})
+
     def test_breeder_portrait_rejects_the_wrong_dated_parent_pair(self):
         html = '''<main><h1>DURAMENTE<small>ドゥラメンテ</small></h1>
         <div class="with-oh-summary_spec"><p>2012年3月22日生 牡 鹿毛<br>
