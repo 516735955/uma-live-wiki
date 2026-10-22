@@ -600,8 +600,55 @@ def collect_hkjc_people(data):
     print('HKJC bilingual person profiles', len(profiles), 'unresolved sources', len(failures), flush=True)
 
 
+def collect_wasj_people(data):
+    from datetime import date
+    from racing_pipeline.jra import wasj_news_links, wasj_profiles
+    from racing_pipeline.hkjc import person_key
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    accepted = data.setdefault('wasj_people', {})
+    failures = data.setdefault('wasj_person_failures', {})
+    source = 'https://japanracing.jp/en/racing/news_media/news/'+str(date.today().year)+'.html'
+    try:
+        years, articles = wasj_news_links(fetch(source), source)
+        if not years: raise ValueError('JRA annual news archive links are missing')
+        failures.pop(source, None)
+    except (OSError, ValueError) as error:
+        failures[source] = str(error)[:150]; return
+    for annual in years:
+        if annual == source: continue
+        try:
+            _, links = wasj_news_links(fetch(annual), annual)
+            articles.extend(links); failures.pop(annual, None)
+        except (OSError, ValueError) as error: failures[annual] = str(error)[:150]
+    names = {}
+    for key, person in catalog.items():
+        if 'jockey' not in person['roles']: continue
+        for value in [person.get('en', ''), *person.get('aliases', [])]:
+            if re.fullmatch(r"[A-Za-zÀ-ž .’'-]+", value): names.setdefault(person_key(value), set()).add(key)
+    observed = {}
+    for article in sorted(set(articles), reverse=True):
+        try:
+            profiles = wasj_profiles(fetch(article), article, names)
+            for name, profile in profiles.items():
+                keys = names.get(name, set())
+                if len(keys) != 1: continue
+                key = next(iter(keys)); person = catalog[key]
+                facts = [*person.get('facts', []), *(fact for role in person.get('identities', {}).values() for fact in role.get('facts', []))]
+                births = {tuple(map(int, re.findall(r'\d+', value))) for label, value in facts if label == '生日'}
+                incoming = tuple(map(int, profile['birthday'].split('-')))
+                if any(len(born) == 3 and born != incoming for born in births) or key in observed and observed[key]['birthday'] != profile['birthday']:
+                    raise ValueError('JRA participant birthday conflicts with the established person')
+                observed.setdefault(key, profile)
+            failures.pop(article, None)
+        except (OSError, ValueError) as error: failures[article] = str(error)[:150]
+    for key, profile in observed.items():
+        accepted[key] = profile
+    print('JRA international jockey biographies', len(accepted), 'unresolved sources', len(failures), flush=True)
+
+
 def collect_overseas_people(data):
     collect_hkjc_people(data)
+    collect_wasj_people(data)
     from racing_pipeline.museum import directory,person,name_key
     url='https://www.racingmuseum.org/hall-of-fame'
     failures=data.setdefault('overseas_person_failures',{})

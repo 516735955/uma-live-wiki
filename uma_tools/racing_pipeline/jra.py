@@ -13,6 +13,59 @@ def race_title(value):
     return str(value or '').replace('\ue60e', '逢')
 
 
+def wasj_news_links(html, source):
+    """Discover the participant biographies linked from an annual JRA news index."""
+    from urllib.parse import urlsplit
+    soup = BeautifulSoup(html, 'lxml')
+    if urlsplit(source).hostname != 'japanracing.jp' or not re.search(r'/news/20\d{2}\.html$', source):
+        raise ValueError('JRA jockey news index is not an annual archive')
+    if not soup.title or not re.search(r'News.*Horse Racing in Japan', text(soup.title)):
+        raise ValueError('JRA annual news index is missing')
+    years = {urljoin(source, option['value']) for option in soup.select('#selectVer option[value]')
+             if re.fullmatch(r'20\d{2}\.html', option['value'])}
+    articles = {urljoin(source, anchor['href']) for anchor in soup.select('a[href]')
+                if re.fullmatch(r'20\d{2} World All-Star Jockeys\s*[-–]\s*outline and jockey profiles', text(anchor), re.I)
+                and re.fullmatch(r'https://japanracing\.jp/_news20\d{2}/\d{6}\.html', urljoin(source, anchor['href']))}
+    return sorted(years, reverse=True), sorted(articles)
+
+
+def wasj_profiles(html, source, wanted=None):
+    """Read named portraits and full birth dates; exclude season earnings and results."""
+    from racing_pipeline.hkjc import person_key
+    from urllib.parse import urlsplit
+    from datetime import datetime
+    if not re.fullmatch(r'https://japanracing\.jp/_news(20\d{2})/\d{6}\.html', source):
+        raise ValueError('JRA jockey biography URL is not a news article')
+    soup = BeautifulSoup(html, 'lxml')
+    if not re.search(r'20\d{2} World All-Star Jockeys\s*[-–]\s*outline and jockey profiles', text(soup), re.I):
+        raise ValueError('JRA participant biography heading is missing')
+    profiles = {}
+    for label in soup.find_all('td'):
+        if text(label) != 'Date of Birth': continue
+        row = label.find_parent('tr')
+        table = row.find_parent('table').find_parent('table') if row else None
+        if not table: raise ValueError('JRA participant biography table is missing')
+        names = [text(node) for node in table.select('strong')]
+        cells = row.find_all('td', recursive=False)
+        if len(names) != 1 or len(cells) != 3:
+            raise ValueError('JRA participant name or birth date is ambiguous')
+        if wanted is not None and person_key(names[0]) not in wanted: continue
+        dated = re.sub(r'^([A-Za-z]+),\s*(\d{1,2},)', r'\1 \2', text(cells[-1]))
+        try: birthday = datetime.strptime(dated, '%B %d, %Y').date().isoformat()
+        except ValueError: raise ValueError('JRA participant full birth date is missing') from None
+        portraits = [urljoin(source, image['src']) for image in table.select('img[src][alt]')
+                     if person_key(image['alt']) == person_key(names[0])
+                     and urlsplit(urljoin(source, image['src'])).hostname == 'japanracing.jp']
+        if len(portraits) != 1:
+            raise ValueError('JRA portrait name conflicts with the participant')
+        name = person_key(names[0])
+        if name in profiles: raise ValueError('JRA participant identity is duplicated')
+        credit = next((text(cell)[6:].strip() for cell in table.select('td') if text(cell).startswith('Photo:')), '')
+        profiles[name] = {'en': names[0], 'birthday': birthday, 'image': portraits[0], 'credit': credit, 'source': source}
+    if not profiles and wanted is None: raise ValueError('JRA participant biographies are missing')
+    return profiles
+
+
 def retrospective_horse(html, url, horse, expected_profile):
     """Read a horse's own career from the Racing Viewer memorial collection."""
     from racing_pipeline.sources import profile_identity, pedigree_name

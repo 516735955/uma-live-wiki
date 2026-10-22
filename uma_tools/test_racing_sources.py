@@ -33,6 +33,25 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_wasj_biographies_keep_full_birth_dates_bound_to_named_portraits(self):
+        from racing_pipeline.jra import wasj_news_links, wasj_profiles
+        source = 'https://japanracing.jp/_news2025/250804.html'
+        html = '<h2>2025 World All-Star Jockeys - outline and jockey profiles</h2><table><tr><td><strong>Ryan Moore</strong></td></tr><tr><td><img alt="Ryan Moore" src="images/moore.jpg"></td><td><table><tr><td>Date of Birth</td><td>:</td><td>September 18, 1983</td></tr><tr><td>Season Record</td><td>:</td><td>100 mounts / £ 1,000,000</td></tr></table></td></tr><tr><td>Photo: JRA</td></tr></table>'
+        profile = wasj_profiles(html, source)['ryanmoore']
+        self.assertEqual(profile['birthday'], '1983-09-18')
+        self.assertEqual(profile['image'], 'https://japanracing.jp/_news2025/images/moore.jpg')
+        self.assertEqual(profile['credit'], 'JRA')
+        self.assertNotIn('earnings', profile)
+        self.assertEqual(wasj_profiles(html.replace('September 18,', 'September, 18,'), source)['ryanmoore']['birthday'], '1983-09-18')
+        self.assertEqual(wasj_profiles(html.replace('Date of Birth', 'Date of <span>Birth</span>'), source)['ryanmoore']['birthday'], '1983-09-18')
+        self.assertEqual(wasj_profiles(html.replace('September 18, 1983', 'Age 41'), source, {'otherperson'}), {})
+        for changed in [html.replace('September 18, 1983', 'Age 41'), html.replace('alt="Ryan Moore"', 'alt="Different Rider"'), html.replace('<strong>Ryan Moore</strong>', '<strong>Ryan Moore</strong><strong>Other</strong>')]:
+            with self.assertRaises(ValueError): wasj_profiles(changed, source)
+        annual = '<title>News｜Horse Racing in Japan</title><select id="selectVer"><option value="2025.html">2025</option></select><a href="../../../../_news2025/250804.html">2025 World All-Star Jockeys - outline and jockey profiles</a><a href="https://example.com/other">2025 World All-Star Jockeys - outline and jockey profiles</a>'
+        years, articles = wasj_news_links(annual, 'https://japanracing.jp/en/racing/news_media/news/2025.html')
+        self.assertEqual(years, ['https://japanracing.jp/en/racing/news_media/news/2025.html'])
+        self.assertEqual(articles, [source])
+
     def test_san_siro_course_photo_uses_the_observed_full_size_srcset_entry(self):
         source = 'https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/'
         base = 'https://www.ippodromisnai.it/wp-content/uploads/2025/12/'
