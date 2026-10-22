@@ -75618,5 +75618,57 @@
       }
     ]
   },
-  "jbba_race_term_failures": {}
+  "jbba_race_term_failures": {},
+  "wasj_people": {
+    "person-c.ウィリアムズ": {
+      "en": "Craig Williams",
+      "birthday": "1977-05-23",
+      "image": "https://japanracing.jp/_news2025/images/250804/10.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2025/250804.html"
+    },
+    "person-武豊": {
+      "en": "Yutaka Take",
+      "birthday": "1969-03-15",
+      "image": "https://japanracing.jp/_news2026/images/260803/15.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2026/260803.html"
+    },
+    "person-c.ルメール": {
+      "en": "Christophe Lemaire",
+      "birthday": "1979-05-20",
+      "image": "https://japanracing.jp/_news2026/images/260803/13.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2026/260803.html"
+    },
+    "person-j.モレイラ": {
+      "en": "Joao Moreira",
+      "birthday": "1983-09-26",
+      "image": "https://japanracing.jp/_news2024/images/240805/08.jpg",
+      "credit": "Porfírio Menezes",
+      "source": "https://japanracing.jp/_news2024/240805.html"
+    },
+    "person-川田将雅": {
+      "en": "Yuga Kawada",
+      "birthday": "1985-10-15",
+      "image": "https://japanracing.jp/_news2026/images/260803/18.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2026/260803.html"
+    },
+    "person-c.デムーロ": {
+      "en": "Cristian Demuro",
+      "birthday": "1992-07-08",
+      "image": "https://japanracing.jp/_news2016/images/160812/03.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2016/160812.html"
+    },
+    "person-三浦皇成": {
+      "en": "Kosei Miura",
+      "birthday": "1989-12-19",
+      "image": "https://japanracing.jp/_news2019/images/190805/16.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2019/190805.html"
+    }
+  },
+  "wasj_person_failures": {}
 }
