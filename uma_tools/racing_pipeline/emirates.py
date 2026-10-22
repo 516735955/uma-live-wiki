@@ -53,8 +53,8 @@ def full_result(html, links, expected, horse):
         facts = [text(item) for item in header.select('.racecard__stats-list--primary .racecard__stats-list-item')] if heading else []
         if 'Thoroughbred' not in facts:
             continue
-        distance = re.search(r'\b(\d{3,4})m\b', text(header))
-        if not distance or int(distance[1]) != expected.get('distance'):
+        distance = re.search(r'\b(\d{3,4}|[1-9],\d{3})\s*(?:m|metres|meters)\b', text(header), re.I)
+        if not distance or int(distance[1].replace(',', '')) != expected.get('distance'):
             continue
         rows = table.select('tbody > tr')
         if not any(name_key(text(anchor)) == name_key(horse['en']) for anchor in table.select('.racecard-table__horse-name a')):
@@ -65,8 +65,9 @@ def full_result(html, links, expected, horse):
             cells = row.find_all('td', recursive=False)
             if not anchor or len(cells) < 6:
                 raise ValueError('ERA result row structure changed')
-            place = text(cells[0])
-            if not place.isdigit():
+            reported_place = text(cells[0])
+            place = {'Did Not Finish': '中止', 'NR': '取消'}.get(reported_place, reported_place)
+            if not place.isdigit() and place not in ['中止', '取消']:
                 raise ValueError('ERA result contains an unsupported finishing status')
             url = urljoin(BASE, anchor['href'])
             registration = re.fullmatch(r'https://emiratesracing\.com/horses/(\d+)', url)
@@ -80,7 +81,7 @@ def full_result(html, links, expected, horse):
             parents = row.select('.racecard-table__sire-dam a[href]')
             clock = fields.get('Time', '')
             clock = re.sub(r'^(\d+):(\d{2}):(\d{2})$', r'\1:\2.\3', clock)
-            entrants.append({'place': place, 'number': number(text(row.select_one('.racecard-table__saddle-cloth-number'))),
+            entrants.append({'place': place, 'reported_place': reported_place, 'number': number(text(row.select_one('.racecard-table__saddle-cloth-number'))),
                 'frame': number(text(row.select_one('.racecard-table__stall-number'))),
                 'horse': {'name': re.sub(r'\s*\([A-Z]{2,3}\)\s*$', '', text(anchor)), 'url': url},
                 'source_horse_id': 'era-'+registration[1],
@@ -92,7 +93,9 @@ def full_result(html, links, expected, horse):
         own = [row for row in entrants if name_key(row['horse']['name']) == name_key(horse['en'])]
         if len(own) != 1:
             continue
-        if len(entrants) != expected.get('field') or sorted(int(row['place']) for row in entrants) != list(range(1, len(entrants)+1)):
+        starters = [row for row in entrants if row['place'] != '取消']
+        finishers = [int(row['place']) for row in entrants if row['place'].isdigit()]
+        if len(starters) != expected.get('field') or sorted(finishers) != list(range(1, len(finishers)+1)):
             raise ValueError('ERA result does not match the complete career field')
         if own[0]['place'] != str(expected['place']) or expected.get('weight') is not None and own[0]['weight'] != expected['weight']:
             raise ValueError('ERA prototype placing or weight conflicts with the career')
@@ -105,7 +108,7 @@ def full_result(html, links, expected, horse):
         own[0]['prototype_id'] = horse['id']
         matches.append({'id': 'era-'+expected['date'].replace('-', '')+'-'+str(race_number),
             'date': expected['date'], 'name': expected['name'], 'en': heading,
-            'number': race_number, 'course': expected['track'], 'distance': int(distance[1]), 'field': len(entrants),
+            'number': race_number, 'course': expected['track'], 'distance': int(distance[1].replace(',', '')), 'field': len(starters),
             'surface': surface, 'grade': next(({'Group 1': 'GI', 'Group 2': 'GII', 'Group 3': 'GIII', 'Listed': 'L'}[value]
                 for value in facts if value in ['Group 1', 'Group 2', 'Group 3', 'Listed']), ''),
             'start_time': next((value for value in facts if re.fullmatch(r'\d{2}:\d{2}', value)), ''),
@@ -120,11 +123,11 @@ def enrich_result(existing, official):
     """Fill absent fields only after the complete field agrees with the official order."""
     if any(existing.get(field) != official.get(field) for field in ['date', 'distance', 'surface', 'field']):
         raise ValueError('ERA edition conditions conflict with the existing full result')
-    rows = {str(row['place']): row for row in official['entrants']}
+    rows = {(str(row['place']), name_key(row['horse']['name'])): row for row in official['entrants']}
     if len(rows) != len(existing['entrants']):
         raise ValueError('ERA finishing order conflicts with the existing full result')
     for row in existing['entrants']:
-        other = rows.get(str(row['place']))
+        other = rows.get((str(row['place']), name_key(row['horse']['name'])))
         if not other or name_key(row['horse']['name']) != name_key(other['horse']['name']):
             raise ValueError('ERA entrant identity conflicts with the existing full result')
         for field in ['number', 'frame', 'weight']:
@@ -132,7 +135,7 @@ def enrich_result(existing, official):
                 raise ValueError('ERA entrant number, draw or weight conflicts with the existing full result')
     enriched = deepcopy(existing)
     for row in enriched['entrants']:
-        other = rows[str(row['place'])]
+        other = rows[(str(row['place']), name_key(row['horse']['name']))]
         for field in ['number', 'frame', 'weight', 'sire', 'dam']:
             if row.get(field) in (None, '', {}):
                 row[field] = deepcopy(other.get(field))

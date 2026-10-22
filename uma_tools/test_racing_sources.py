@@ -76,6 +76,13 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(existing['entrants'][0]['sire'], {})
         for changed in [html.replace(row(2, 'Other', 12), ''), html.replace('Thoroughbred', 'Purebred Arabian')]:
             with self.assertRaises(ValueError): full_result(changed, links, expected, {'id': 'prototype', 'en': 'Prototype'})
+        altered = html.replace('2000m', '2,000 Metres').replace(row(2, 'Other', 12), row('Did Not Finish', 'Other', 12)+row('NR', 'Cancelled', 13))
+        statuses = full_result(altered, links, expected, {'id': 'prototype', 'en': 'Prototype'})
+        self.assertEqual(statuses['distance'], 2000)
+        self.assertEqual(statuses['field'], 2)
+        self.assertEqual([row['place'] for row in statuses['entrants']], ['1', '中止', '取消'])
+        self.assertEqual(statuses['entrants'][1]['reported_place'], 'Did Not Finish')
+        self.assertEqual(len(enrich_result(statuses, statuses)['entrants']), 3)
         existing['entrants'][1]['horse']['name'] = 'Different Horse'
         with self.assertRaises(ValueError): enrich_result(existing, result)
 
