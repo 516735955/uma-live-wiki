@@ -54,6 +54,10 @@ def operator_course_photos(html, url, expected_name):
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, 'lxml')
     guides = {
+        'https://racingtearoha.co.nz/': ('テアロハ', 'Racing Te Aroha - Racing Te Aroha', {
+            '/sites/tearoha/files/2024-10/LR_TeAroha_June24%27-7647.jpg': '草地赛道与山麓景观'}),
+        'https://wellingtonracing.co.nz/': ('トレンサム', 'Wellington Racing Club - Wellington Racing', {
+            '/sites/wellingtonracing/files/2026-09/LR_WellingtonCup-4776.jpg': '草地赛道与观赛区'}),
         'https://delawarepark.com/racing/': ('デラウェアパーク', 'Racing - Delaware Park', {
             '/wp-content/uploads/2022/12/StartingGate641x473_W.png': '泥地赛道的起跑实景'}),
         'https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/': ('サンシーロ', 'IL 7 DICEMBRE LA ‘PRIMA’ DI GALOPPO SULLA PISTA IN SABBIA : Ippodromi Snai', {
@@ -114,6 +118,8 @@ def operator_course_photos(html, url, expected_name):
             raise ValueError('Operator venue guide identity changed')
         photos = {}
         candidates = [image['src'] for image in soup.select('img[src]')]
+        if url in ['https://racingtearoha.co.nz/', 'https://wellingtonracing.co.nz/']:
+            candidates = [image['src'] for image in soup.select('.content-page-header__background-image img.image--bgn-image[src]')]
         if urlsplit(url).hostname == 'www.ippodromisnai.it':
             candidates = [entry.strip().split()[0] for image in soup.select('.news-thumb img.attachment-news-detail[srcset]')
                           for entry in image['srcset'].split(',') if entry.strip()]

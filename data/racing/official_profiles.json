@@ -72590,6 +72590,30 @@
           "source": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/"
         }
       ]
+    },
+    "course-テアロハ": {
+      "name": "テアロハ",
+      "source": "https://racingtearoha.co.nz/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://racingtearoha.co.nz/sites/tearoha/files/2024-10/LR_TeAroha_June24%27-7647.jpg",
+          "label": "草地赛道与山麓景观",
+          "source": "https://racingtearoha.co.nz/"
+        }
+      ]
+    },
+    "course-トレンサム": {
+      "name": "トレンサム",
+      "source": "https://wellingtonracing.co.nz/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://wellingtonracing.co.nz/sites/wellingtonracing/files/2026-09/LR_WellingtonCup-4776.jpg",
+          "label": "草地赛道与观赛区",
+          "source": "https://wellingtonracing.co.nz/"
+        }
+      ]
     }
   },
   "course_photo_failures": {},
