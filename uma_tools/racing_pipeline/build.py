@@ -1556,16 +1556,17 @@ def build():
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
                 role_data={}
                 shared_profiles = list(official.get('people', {}).get(key, {}).values())
-                international = official.get('wasj_people', {}).get(key, {})
-                if international and 'jockey' in item['roles']:
+                international_profiles = [official.get('wasj_people', {}).get(key, {}), *official.get('japancup_people', {}).get(key, {}).values()]
+                for international in international_profiles:
+                    if not international or international.get('role', 'jockey') not in item['roles']: continue
                     from racing_pipeline.hkjc import person_key
                     spellings = {person_key(value) for value in [item.get('en', ''), *item.get('aliases', [])] if value}
                     known_births = [date_text(value) for label, value in [*item['facts'], *(fact for identity in item.get('identities', {}).values() for fact in identity.get('facts', []))] if label == '生日']
                     if person_key(international['en']) in spellings and all(not re.fullmatch(r'\d{4}-\d{2}-\d{2}', born) or born == international['birthday'] for born in known_births):
                         if not any(label == '生日' for label, value in item['facts']): item['facts'].append(['生日', international['birthday']])
-                        item['sources'].append({'label': 'JRA · 国际骑手人物资料', 'url': international['source']})
+                        item['sources'].append({'label': 'JRA · 日本杯人物资料' if international.get('role') else 'JRA · 国际骑手人物资料', 'url': international['source']})
                         if not item.get('photo') and international.get('image'):
-                            item['images'].append({'url': international['image'], 'label': item['zh']+' · 国际骑手资料照', 'source': international['source'], 'credit': international.get('credit', '')})
+                            item['images'].append({'url': international['image'], 'label': item['zh']+' · 人物资料照', 'source': international['source'], 'credit': international.get('credit', '')})
                             item['photo'] = international['image']
                 for label, field in [('生日', '生年月日'), ('出身', '出身地')]:
                     values = {date_text(profile['fields'][field]) if label == '生日' else zh(profile['fields'][field])

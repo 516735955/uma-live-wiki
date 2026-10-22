@@ -33,6 +33,23 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_japancup_person_birthdays_do_not_use_horse_dates_or_jra_debut_dates(self):
+        from racing_pipeline.jra import japancup_people
+        source = 'https://japanracing.jp/_news2015/151126-02.html'
+        html = '<title>2015 Japan Cup (G1) - Profile of Japanese Horses</title><p>Horse born January 1, 2012</p><strong>[Jockey] Ryan Moore</strong><table><tr><td>Date of Birth</td><td>:</td><td>September 18, 1983</td><td><img alt="Ryan Moore" src="images/moore.jpg"></td></tr><tr><td>Date of First Ride</td><td>:</td><td>May 16, 2004</td></tr></table>'
+        profile = japancup_people(html, source)[('jockey', 'ryanmoore')]
+        self.assertEqual(profile['birthday'], '1983-09-18')
+        self.assertEqual(profile['image'], 'https://japanracing.jp/_news2015/images/moore.jpg')
+        self.assertNotIn('debut', profile)
+        pdf = 'The Japan Cup\nTHE JAPAN RACING ASSOCIATION\n[Trainer] Aidan O’Brien\nDate of Birth : October 16, 1969\nLicense Issued : 1993\n[Jockey] Ryan Moore\nDate of Birth : September 18, 1983\nDate of First Ride : May 16, 2004\n'
+        with patch('racing_pipeline.race_terms.pdf_text', return_value=pdf):
+            profiles = japancup_people(b'%PDF-example', source.replace('.html', '.pdf'))
+        self.assertEqual(profiles[('trainer', 'aidanobrien')]['birthday'], '1969-10-16')
+        with patch('racing_pipeline.race_terms.pdf_text', return_value=pdf+'[Jockey] Ryan Moore\nDate of Birth : September 19, 1983\n'):
+            with self.assertRaises(ValueError): japancup_people(b'%PDF-example', source.replace('.html', '.pdf'))
+        for changed in [html.replace('September 18, 1983', '41 years old'), html.replace('Date of Birth', 'Age (Date of Foaling)')]:
+            with self.assertRaises(ValueError): japancup_people(changed, source)
+
     def test_wasj_biographies_keep_full_birth_dates_bound_to_named_portraits(self):
         from racing_pipeline.jra import wasj_news_links, wasj_profiles
         source = 'https://japanracing.jp/_news2025/250804.html'

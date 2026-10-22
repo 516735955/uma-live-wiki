@@ -66,6 +66,47 @@ def wasj_profiles(html, source, wanted=None):
     return profiles
 
 
+def japancup_people(payload, source):
+    """Read only the named trainer and jockey birth dates in Japan Cup profiles."""
+    from datetime import datetime
+    from racing_pipeline.hkjc import person_key
+    from racing_pipeline.race_terms import pdf_text
+    if not re.fullmatch(r'https://japanracing\.jp/(?:_news20\d{2}/(?:pdf/)?|en/japancup/news_results/news20\d{2}/pdf/)\d{6}(?:-\d+)?\.(?:html|pdf)(?:\?[^#]*)?', source):
+        raise ValueError('Japan Cup person source is not an official profile article')
+    entries = []
+    if isinstance(payload, bytes):
+        body = pdf_text(payload)
+        if not re.search(r'The\s+(?:\d+(?:st|nd|rd|th)\s+)?(?:Running of\s+The\s+)?Japan Cup', body[:500], re.I) or not any(label in body[:500] for label in ['THE JAPAN RACING ASSOCIATION', 'Profile of Japanese Horses']):
+            raise ValueError('Japan Cup press information title is missing')
+        for marker in re.finditer(r'^\[(Trainer|Jockey)\]\s+([^\n]+)\n\s*Date of Birth\s*:\s*([^\n]+)', body, re.M):
+            entries.append((marker[1].lower(), marker[2].strip(), marker[3].strip(), ''))
+    else:
+        soup = BeautifulSoup(payload, 'lxml')
+        if not soup.title or not re.search(r'Japan Cup.*Profile', text(soup.title), re.I):
+            raise ValueError('Japan Cup horse profile title is missing')
+        for heading in soup.select('strong'):
+            named = re.fullmatch(r'\[(Trainer|Jockey)\]\s+(.+)', text(heading))
+            if not named: continue
+            table = heading.find_next_sibling('table')
+            if not table: raise ValueError('Japan Cup named person table is missing')
+            dates = [row for row in table.select('tr') if row.find('td', recursive=False) and text(row.find('td', recursive=False)) == 'Date of Birth']
+            if len(dates) != 1: raise ValueError('Japan Cup person full birth date is missing or ambiguous')
+            cells = dates[0].find_all('td', recursive=False)
+            if len(cells) < 3 or text(cells[1]) != ':': raise ValueError('Japan Cup birth date columns changed')
+            images = [urljoin(source, image['src']) for image in table.select('img[src][alt]') if person_key(image['alt']) == person_key(named[2])]
+            entries.append((named[1].lower(), named[2], text(cells[2]), images[0] if len(images) == 1 else ''))
+    profiles = {}
+    for role, name, dated, image in entries:
+        try: birthday = datetime.strptime(dated, '%B %d, %Y').date().isoformat()
+        except ValueError: raise ValueError('Japan Cup full person birth date is invalid') from None
+        key = (role, person_key(name))
+        if key in profiles and profiles[key]['birthday'] != birthday:
+            raise ValueError('Repeated Japan Cup person birth dates conflict')
+        profiles[key] = {'en': name, 'role': role, 'birthday': birthday, 'image': image, 'source': source}
+    if not profiles: raise ValueError('Japan Cup named person biographies are missing')
+    return profiles
+
+
 def retrospective_horse(html, url, horse, expected_profile):
     """Read a horse's own career from the Racing Viewer memorial collection."""
     from racing_pipeline.sources import profile_identity, pedigree_name

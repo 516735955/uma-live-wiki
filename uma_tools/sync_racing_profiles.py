@@ -646,9 +646,65 @@ def collect_wasj_people(data):
     print('JRA international jockey biographies', len(accepted), 'unresolved sources', len(failures), flush=True)
 
 
+def collect_japancup_people(data):
+    from datetime import date
+    from urllib.parse import urlsplit
+    from racing_pipeline.jra import wasj_news_links, japancup_people
+    from racing_pipeline.hkjc import person_key
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    accepted = data.setdefault('japancup_people', {})
+    failures = data.setdefault('japancup_person_failures', {})
+    source = 'https://japanracing.jp/en/racing/news_media/news/'+str(date.today().year)+'.html'
+    try:
+        years, _ = wasj_news_links(fetch(source), source)
+        if not years: raise ValueError('JRA annual news archive links are missing')
+    except (OSError, ValueError) as error:
+        failures[source] = str(error)[:150]; return
+    articles = set()
+    for annual in years:
+        try:
+            html = fetch(annual)
+            wasj_news_links(html, annual)
+            for anchor in BeautifulSoup(html, 'lxml').select('a[href]'):
+                label = text(anchor)
+                url = urljoin(annual, anchor['href'])
+                if re.search(r'Japan Cup \(G1\).*Profile', label, re.I) and urlsplit(url).hostname == 'japanracing.jp':
+                    if re.search(r'Profile of (?:Invited & )?Japanese Horses', label, re.I): articles.add(url)
+                    elif 'Profile of Invited Horses' in label: failures.pop(url, None)
+            failures.pop(annual, None)
+        except (OSError, ValueError) as error: failures[annual] = str(error)[:150]
+    names = {}
+    for key, person in catalog.items():
+        for value in [person.get('en', ''), *person.get('aliases', [])]:
+            if not re.fullmatch(r"[A-Za-zÀ-ž .’'-]+", value): continue
+            for role in person['roles']: names.setdefault((role, person_key(value)), set()).add(key)
+    observed = {}
+    for article in sorted(articles, key=lambda url: (re.search(r'(20\d{2})/', url)[1], url), reverse=True):
+        try:
+            raw = fetch(article, binary=urlsplit(article).path.endswith('.pdf'))
+            profiles = japancup_people(raw, article)
+            for identity, profile in profiles.items():
+                keys = names.get(identity, set())
+                if len(keys) != 1: continue
+                key = next(iter(keys)); person = catalog[key]
+                facts = [*person.get('facts', []), *(fact for role in person.get('identities', {}).values() for fact in role.get('facts', []))]
+                incoming = tuple(map(int, profile['birthday'].split('-')))
+                births = [tuple(map(int, re.findall(r'\d+', value))) for label, value in facts if label == '生日']
+                previous = observed.get(key, {}).get(profile['role'], {})
+                if any(len(born) == 3 and born != incoming for born in births) or previous and previous['birthday'] != profile['birthday']:
+                    raise ValueError('Japan Cup person birthday conflicts with the established person')
+                if not previous or not previous.get('image') and profile.get('image'):
+                    observed.setdefault(key, {})[profile['role']] = profile
+            failures.pop(article, None)
+        except (OSError, ValueError, subprocess.SubprocessError) as error: failures[article] = str(error)[:150]
+    for key, profiles in observed.items(): accepted.setdefault(key, {}).update(profiles)
+    print('JRA Japan Cup matched people', len(accepted), 'unresolved sources', len(failures), flush=True)
+
+
 def collect_overseas_people(data):
     collect_hkjc_people(data)
     collect_wasj_people(data)
+    collect_japancup_people(data)
     from racing_pipeline.museum import directory,person,name_key
     url='https://www.racingmuseum.org/hall-of-fame'
     failures=data.setdefault('overseas_person_failures',{})

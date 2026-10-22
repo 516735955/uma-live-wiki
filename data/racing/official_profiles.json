@@ -75670,5 +75670,161 @@
       "source": "https://japanracing.jp/_news2019/190805.html"
     }
   },
-  "wasj_person_failures": {}
+  "wasj_person_failures": {},
+  "japancup_people": {
+    "person-c.デムーロ": {
+      "jockey": {
+        "en": "Cristian Demuro",
+        "role": "jockey",
+        "birthday": "1992-07-08",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2025/pdf/251127-02.pdf"
+      }
+    },
+    "person-川田将雅": {
+      "jockey": {
+        "en": "Yuga Kawada",
+        "role": "jockey",
+        "birthday": "1985-10-15",
+        "image": "https://japanracing.jp/_news2015/images/151126-02/08-j.jpg",
+        "source": "https://japanracing.jp/_news2015/151126-02.html"
+      }
+    },
+    "person-t.マーカンド": {
+      "jockey": {
+        "en": "Tom Marquand",
+        "role": "jockey",
+        "birthday": "1998-03-30",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2025/pdf/251127-02.pdf"
+      }
+    },
+    "person-c.ルメール": {
+      "jockey": {
+        "en": "Christophe Lemaire",
+        "role": "jockey",
+        "birthday": "1979-05-20",
+        "image": "https://japanracing.jp/_news2015/images/151126-02/11-j.jpg",
+        "source": "https://japanracing.jp/_news2015/151126-02.html"
+      }
+    },
+    "person-武豊": {
+      "jockey": {
+        "en": "Yutaka Take",
+        "role": "jockey",
+        "birthday": "1969-03-15",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241121-02.pdf"
+      }
+    },
+    "person-w.ビュイック": {
+      "jockey": {
+        "en": "William Buick",
+        "role": "jockey",
+        "birthday": "1988-07-22",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241121-02.pdf"
+      }
+    },
+    "person-j.モレイラ": {
+      "jockey": {
+        "en": "Joao Moreira",
+        "role": "jockey",
+        "birthday": "1983-09-26",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2023/pdf/231123.pdf"
+      }
+    },
+    "person-和田竜二": {
+      "jockey": {
+        "en": "Ryuji Wada",
+        "role": "jockey",
+        "birthday": "1977-06-23",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2023/pdf/231123.pdf"
+      }
+    },
+    "person-三浦皇成": {
+      "jockey": {
+        "en": "Kosei Miura",
+        "role": "jockey",
+        "birthday": "1989-12-19",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2023/pdf/231123.pdf"
+      }
+    },
+    "person-横山和生": {
+      "jockey": {
+        "en": "Kazuo Yokoyama",
+        "role": "jockey",
+        "birthday": "1993-03-23",
+        "image": "",
+        "source": "https://japanracing.jp/en/japancup/news_results/news2023/pdf/231123.pdf"
+      }
+    },
+    "person-r.ムーア": {
+      "jockey": {
+        "en": "Ryan Moore",
+        "role": "jockey",
+        "birthday": "1983-09-18",
+        "image": "https://japanracing.jp/_news2015/images/151126-02/07-j.jpg",
+        "source": "https://japanracing.jp/_news2015/151126-02.html"
+      }
+    },
+    "person-藤沢和雄": {
+      "trainer": {
+        "en": "Kazuo Fujisawa",
+        "role": "trainer",
+        "birthday": "1951-09-22",
+        "image": "https://japanracing.jp/_news2015/images/151126-02/15-t.jpg",
+        "source": "https://japanracing.jp/_news2015/151126-02.html"
+      }
+    },
+    "person-o.マーフィー": {
+      "jockey": {
+        "en": "Oisin Murphy",
+        "role": "jockey",
+        "birthday": "1995-09-06",
+        "image": "",
+        "source": "https://japanracing.jp/_news2019/pdf/191120.pdf"
+      }
+    },
+    "person-l.デットーリ": {
+      "jockey": {
+        "en": "Lanfranco Dettori",
+        "role": "jockey",
+        "birthday": "1970-12-15",
+        "image": "",
+        "source": "https://japanracing.jp/_news2019/pdf/191120.pdf"
+      }
+    },
+    "person-c.スミヨン": {
+      "jockey": {
+        "en": "Christophe Soumillon",
+        "role": "jockey",
+        "birthday": "1981-06-04",
+        "image": "",
+        "source": "https://japanracing.jp/_news2019/pdf/191120.pdf"
+      }
+    },
+    "person-h.ボウマン": {
+      "jockey": {
+        "en": "Hugh Bowman",
+        "role": "jockey",
+        "birthday": "1980-07-14",
+        "image": "",
+        "source": "https://japanracing.jp/_news2017/pdf/171123.pdf"
+      }
+    },
+    "person-幸英明": {
+      "jockey": {
+        "en": "Hideaki Miyuki",
+        "role": "jockey",
+        "birthday": "1976-01-12",
+        "image": "",
+        "source": "https://japanracing.jp/_news2016/pdf/161124-05.pdf"
+      }
+    }
+  },
+  "japancup_person_failures": {}
 }
