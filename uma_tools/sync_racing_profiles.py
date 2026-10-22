@@ -605,6 +605,7 @@ def collect_wasj_people(data):
     from racing_pipeline.jra import wasj_news_links, wasj_profiles
     from racing_pipeline.hkjc import person_key
     catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
     accepted = data.setdefault('wasj_people', {})
     failures = data.setdefault('wasj_person_failures', {})
     source = 'https://japanracing.jp/en/racing/news_media/news/'+str(date.today().year)+'.html'
@@ -621,7 +622,8 @@ def collect_wasj_people(data):
             articles.extend(links); failures.pop(annual, None)
         except (OSError, ValueError) as error: failures[annual] = str(error)[:150]
     names = {}
-    for key, person in catalog.items():
+    for key, record in catalog.items():
+        person = {**record, **curated.get(key, {})}
         if 'jockey' not in person['roles']: continue
         for value in [person.get('en', ''), *person.get('aliases', [])]:
             if re.fullmatch(r"[A-Za-zÀ-ž .’'-]+", value): names.setdefault(person_key(value), set()).add(key)
@@ -652,6 +654,7 @@ def collect_japancup_people(data):
     from racing_pipeline.jra import wasj_news_links, japancup_people
     from racing_pipeline.hkjc import person_key
     catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
     accepted = data.setdefault('japancup_people', {})
     failures = data.setdefault('japancup_person_failures', {})
     source = 'https://japanracing.jp/en/racing/news_media/news/'+str(date.today().year)+'.html'
@@ -674,7 +677,8 @@ def collect_japancup_people(data):
             failures.pop(annual, None)
         except (OSError, ValueError) as error: failures[annual] = str(error)[:150]
     names = {}
-    for key, person in catalog.items():
+    for key, record in catalog.items():
+        person = {**record, **curated.get(key, {})}
         for value in [person.get('en', ''), *person.get('aliases', [])]:
             if not re.fullmatch(r"[A-Za-zÀ-ž .’'-]+", value): continue
             for role in person['roles']: names.setdefault((role, person_key(value)), set()).add(key)

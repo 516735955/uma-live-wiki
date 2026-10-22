@@ -565,7 +565,8 @@ def build():
         if role not in item['roles']:
             item['roles'].append(role)
         if url:
-            source={'label':source_publisher(url)+' 人物资料','url':url}
+            label = 'JBIS · '+('骑乘马匹检索' if role == 'jockey' else '管理马匹检索') if re.fullmatch(r'https://www\.jbis\.(?:or\.jp|jp)/horse/(?:jockey|trainer)/[^/]+/', url) else source_publisher(url)+' 人物资料'
+            source={'label':label,'url':url}
             if 'keiba.go.jp/KeibaWeb/' in url:source['label']='NAR '+('骑手' if role=='jockey' else '调教师')+'档案'
             if 'jra.go.jp/JRADB/' in url and '?CNAME=' in url:
                 base,cname=url.split('?CNAME=',1)

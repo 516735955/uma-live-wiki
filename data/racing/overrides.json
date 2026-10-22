@@ -37357,6 +37357,7 @@
     "person-c.スコフィールド": {
       "zh": "史卓丰",
       "en": "Chad Schofield",
+      "aliases": ["Chadley Schofield"],
       "sources": [
         {"label": "香港赛马会 · 神业2021年女皇杯赛果", "url": "https://racing.hkjc.com/zh-hk/local/information/localresults?RaceNo=8&Racecourse=ST&racedate=2021%2F04%2F25"},
         {"label": "香港赛马会 · 骑手中英文姓名", "url": "https://racing.hkjc.com/racing/overseas/chinese/20141104/S1/3/entries.aspx?para=%2F20141104%2FS1%2F3"}
@@ -37410,9 +37411,9 @@
     "person-w.ビュイック": {"en": "William Buick", "paragraphs": [{"title": "骑乘经历", "text": "出生于挪威奥斯陆，父亲也是骑手。2006年在英国赢得首场比赛，2008年并列成为英国平地赛冠军见习骑手。曾为约翰·高仕登马房策骑，2015年加入高多芬，足迹遍及欧洲、亚洲和北美。"}]},
     "person-d.オリヴァー": {"en": "Damien Oliver"},
     "person-j.モレイラ": {"en": "Joao Moreira", "paragraphs": [{"title": "骑乘经历", "text": "巴西骑手，常被称为“雷神”。2009年前往新加坡发展，连续四年成为当地冠军骑手，2013年转赴香港，先后四次获得香港冠军骑手称号。2017年与佳龙驹包揽香港四岁马经典赛事系列的全部三关。"}]},
-    "person-z.パートン": {"en": "Zac Purton", "paragraphs": [{"title": "骑乘经历", "text": "在澳大利亚布里斯班开始骑手生涯，2003年以见习骑手身份成为当地冠军骑手。2007年赴香港发展，2013／14赛季首次夺得香港冠军骑手称号，结束韦达连续十三季的冠军纪录。2025年入选澳大利亚赛马名人堂。"}]},
+    "person-z.パートン": {"en": "Zac Purton", "aliases": ["Zachary Purton"], "paragraphs": [{"title": "骑乘经历", "text": "在澳大利亚布里斯班开始骑手生涯，2003年以见习骑手身份成为当地冠军骑手。2007年赴香港发展，2013／14赛季首次夺得香港冠军骑手称号，结束韦达连续十三季的冠军纪录。2025年入选澳大利亚赛马名人堂。"}]},
     "person-h.ボウマン": {"en": "Hugh Bowman", "paragraphs": [{"title": "骑乘经历", "text": "出身于澳大利亚新南威尔士州达尼杜的赛马家庭，1997年开始见习骑手生涯。与云丝仙子搭档赢得25场一级赛，包括连续四届觉士盾；2016年夺得国际骑手锦标赛冠军，2019年入选澳大利亚赛马名人堂。"}]},
-    "person-c.ホー": {"en": "Vincent Ho Chak-yiu", "aliases": ["Vincent Ho"], "paragraphs": [{"title": "骑乘经历", "text": "毕业于香港赛马会见习骑手学校，曾赴新西兰接受训练。2009／10赛季开始在香港出赛，翌季成为冠军见习骑手，2012年转为正式骑手。曾与金枪六十搭档取得多项一级赛胜利，2021年策骑唯独爱你赢得女皇杯。"}]},
+    "person-c.ホー": {"en": "Vincent Ho Chak-yiu", "aliases": ["Vincent Ho", "Chak Yiu Ho"], "paragraphs": [{"title": "骑乘经历", "text": "毕业于香港赛马会见习骑手学校，曾赴新西兰接受训练。2009／10赛季开始在香港出赛，翌季成为冠军见习骑手，2012年转为正式骑手。曾与金枪六十搭档取得多项一级赛胜利，2021年策骑唯独爱你赢得女皇杯。"}]},
     "person-a.シュタルケ": {"en": "Andrasch Starke"},
     "person-g.スティーヴンス": {"en": "Gary L. Stevens", "aliases": ["Gary Stevens", "G.史蒂文斯"]},
     "person-c.アントレー": {"en": "Chris W. Antley", "aliases": ["Chris Antley", "C.安特利"]},
