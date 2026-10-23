@@ -1810,6 +1810,13 @@ def build():
                     if not any(entry['url'] == source for entry in race['sources']):
                         race['sources'].append({'label': source_publisher(source)+' · 人物姓名对照', 'url': source})
     connect_result_summaries(catalog)
+    for kind in ['horses', 'events', 'courses', 'people']:
+        for item in catalog[kind].values():
+            for view in [item, *item.get('identities', {}).values()]:
+                for record in view.get('records', []):
+                    jockey = catalog['people'].get(record.get('jockey_id'), {})
+                    if 'jockey' in jockey.get('roles', []):
+                        record['jockey'] = jockey['zh']
     catalog['people_aliases']=person_alias_ids
     event_aliases=defaultdict(set)
     for event in catalog['events'].values():
