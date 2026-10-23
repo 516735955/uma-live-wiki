@@ -315,6 +315,63 @@ def bilingual_result_people(english, japanese):
     return people
 
 
+def wikipedia_english_person(page, expected_names):
+    """Read full dates and a portrait from an explicitly named racing biography."""
+    from datetime import date, datetime
+    from urllib.parse import quote
+    from racing_pipeline.hkjc import person_key
+    from horses_pipeline.text import extract_template, split_top_level, strip_markup
+    title = page.get('title', '')
+    short = re.sub(r'\s*\((?:jockey|horse trainer|racehorse trainer|horse racing)\)$', '', title)
+    names = {person_key(name) for name in expected_names if name}
+    if person_key(short) not in names:
+        raise ValueError('English biography title conflicts with the racing person')
+    content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
+    cleaned = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>|<!--.*?-->', '', content, flags=re.I | re.S)
+    template_name = re.search(r'\{\{\s*(Infobox horseracing personality)\b', cleaned, re.I)
+    template = extract_template(cleaned[template_name.start():], template_name[0][2:]) if template_name else ''
+    fields = {}
+    if template:
+        for part in split_top_level(template[2:-2])[1:]:
+            key, separator, value = part.partition('=')
+            if separator: fields[key.strip()] = value.strip()
+    else:
+        lead = re.search(r"'''\s*([^']+?)\s*'''\s*\(born\s+([^\n)]+)\)\s+(?:is|was)\s+([^\n]+)", cleaned)
+        if not lead or person_key(strip_markup(lead[1])) not in names:
+            raise ValueError('English named racing biography lead is missing')
+        born = strip_markup(lead[2])
+        dated = re.match(r'(?:\d{1,2}\s+[A-Za-z]+\s+\d{4}|[A-Za-z]+\s+\d{1,2},\s+\d{4})(?=\s|,|$)', born)
+        if not dated: raise ValueError('English biography lead full birth date is missing')
+        fields = {'name': strip_markup(lead[1]), 'occupation': strip_markup(lead[3]), 'birth_date': dated[0],
+                  'birth_place': re.sub(r'^[,\s]*(?:in\s+)?', '', born[dated.end():])}
+    name = strip_markup(fields.get('name', ''))
+    if person_key(name) not in names:
+        raise ValueError('English biography infobox name conflicts with the racing person')
+    occupation = strip_markup(fields.get('occupation', ''))
+    roles = [role for label, role in [('jockey', 'jockey'), ('trainer', 'trainer')] if re.search(r'\b'+label+r'\b', occupation, re.I)]
+    if not roles: raise ValueError('English racing biography does not identify a jockey or trainer')
+    def day(raw):
+        dated = re.search(r'\{\{\s*(?:birth date(?: and age)?|death date(?: and age)?)\s*\|([^{}]+)\}\}', raw, re.I)
+        if dated:
+            parts = [part.strip() for part in dated[1].split('|') if '=' not in part]
+            try: return date(*map(int, parts[:3])).isoformat() if len(parts) >= 3 else ''
+            except ValueError: return ''
+        value = strip_markup(raw)
+        for pattern in ['%d %B %Y', '%B %d, %Y', '%d %b %Y']:
+            try: return datetime.strptime(value, pattern).date().isoformat()
+            except ValueError: pass
+        return ''
+    birthday = day(fields.get('birth_date', ''))
+    if not birthday: raise ValueError('English racing biography full birth date is missing')
+    image = fields.get('image', '')
+    file = re.search(r'\[\[(?:File|Image):([^|\]]+)', image, re.I)
+    image_file = file[1].strip() if file else re.sub(r'^(?:File|Image):\s*', '', image, flags=re.I).strip()
+    if not re.fullmatch(r'[^{}|<>]+\.(?:jpg|jpeg|png|webp)', image_file, re.I): image_file = ''
+    return {'name': name, 'birthday': birthday, 'death': day(fields.get('death_date', '')),
+            'birthplace': strip_markup(fields.get('birth_place', '')), 'identities': {role: {} for role in roles},
+            'image_file': image_file, 'language': 'en', 'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_'))}
+
+
 def wikipedia_person(page, expected_name):
     """Read only a named racing professional's structured biographical fields."""
     from datetime import date

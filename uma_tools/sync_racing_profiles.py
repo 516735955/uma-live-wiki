@@ -947,6 +947,78 @@ def collect_wikipedia_people(data):
     print('matched Japanese racing biographies', len(accepted), flush=True)
 
 
+def collect_english_biographies(data):
+    from horses_pipeline.wikipedia import api_get
+    from horses_pipeline.photos import imageinfo_url
+    from racing_pipeline.sources import wikipedia_english_person
+    from racing_pipeline.hkjc import person_key
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
+    accepted = data.setdefault('wikipedia_people', {})
+    failures = data.setdefault('wikipedia_person_failures', {})
+    requests = {}
+    targets = {}
+    for key, record in catalog.items():
+        person = {**record, **curated.get(key, {})}
+        name = person.get('en', '')
+        if not re.fullmatch(r"[A-Za-zÀ-ž .’'-]+", name): continue
+        facts = [*person.get('facts', []), *(fact for role in person.get('identities', {}).values() for fact in role.get('facts', []))]
+        if person.get('photo') and any(fact[0] == '生日' for fact in facts) and accepted.get(key, {}).get('language') != 'en': continue
+        if key in accepted and accepted[key].get('language') != 'en': continue
+        targets[key] = person
+        requests.setdefault(name, []).append(key)
+    names = list(requests)
+    for start in range(0, len(names), 40):
+        batch = names[start:start+40]
+        titles = list(dict.fromkeys(value+suffix for name in batch for key in requests[name]
+                                   for value in [name, *targets[key].get('aliases', [])]
+                                   if re.fullmatch(r"[A-Za-zÀ-ž .’'-]+", value)
+                                   for suffix in ['', ' (jockey)', ' (racehorse trainer)', ' (horse trainer)']))
+        try:
+            pages = api_get('en', {'action':'query','format':'json','formatversion':'2','redirects':'1',
+                                  'prop':'revisions','rvprop':'content','rvslots':'main','titles':'|'.join(titles[:50])}).get('query', {}).get('pages', [])
+            for offset in range(50, len(titles), 50):
+                pages.extend(api_get('en', {'action':'query','format':'json','formatversion':'2','redirects':'1',
+                                           'prop':'revisions','rvprop':'content','rvslots':'main','titles':'|'.join(titles[offset:offset+50])}).get('query', {}).get('pages', []))
+        except (OSError, ValueError) as error:
+            for name in batch: failures['en:'+name] = str(error)[:150]
+            continue
+        for name in batch:
+            keys = requests[name]
+            if len(keys) != 1: continue
+            key = keys[0]; person = targets[key]
+            try:
+                candidates = {}
+                for page in pages:
+                    if 'missing' in page: continue
+                    title = re.sub(r'\s*\((?:jockey|horse trainer|racehorse trainer|horse racing)\)$', '', page.get('title', ''))
+                    if person_key(title) not in {person_key(value) for value in [name, *person.get('aliases', [])]}: continue
+                    try:
+                        profile = wikipedia_english_person(page, [name, *person.get('aliases', [])])
+                        candidates[profile['source']] = profile
+                    except ValueError: continue
+                if len(candidates) != 1: raise ValueError('Named English racing biography is missing or ambiguous')
+                profile = next(iter(candidates.values()))
+                if not set(profile['identities']) & set(person['roles']): raise ValueError('English biographical racing roles conflict with the established person')
+                facts = [*person.get('facts', []), *(fact for role in person.get('identities', {}).values() for fact in role.get('facts', []))]
+                incoming = tuple(map(int, profile['birthday'].split('-')))
+                if any(len(born := re.findall(r'\d+', value)) == 3 and tuple(map(int, born)) != incoming for label, value in facts if label == '生日'):
+                    raise ValueError('English biographical birthday conflicts with the established person')
+                if profile['image_file']:
+                    previous = accepted.get(key, {})
+                    try:
+                        profile['image'] = previous['image'] if previous.get('image_file') == profile['image_file'] and previous.get('image') else imageinfo_url('en', 'File:'+profile['image_file'])
+                        if not profile['image']: raise ValueError('English biographical portrait is unavailable')
+                        failures.pop('image:en:'+name, None)
+                    except (OSError, ValueError, KeyError, IndexError) as error:
+                        profile['image'] = previous.get('image', '')
+                        failures['image:en:'+name] = str(error)[:150]
+                accepted[key] = profile
+                failures.pop('en:'+name, None)
+            except (OSError, ValueError) as error: failures['en:'+name] = str(error)[:150]
+    print('matched English racing biographies', sum(profile.get('language') == 'en' for profile in accepted.values()), flush=True)
+
+
 def collect_jra_course_photos(data):
     from racing_pipeline.courses import jra_course_photos
     source = 'https://japanracing.jp/en/racing/go_racing/jra_racecourses/index.html'
@@ -1197,6 +1269,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if biographies_only:
         collect_wikipedia_people(data)
+        collect_english_biographies(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if clubs_only:
         collect_club_logos(data)
@@ -1394,6 +1467,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             if item: data['people'].setdefault(key, {}).update(item)
     collect_jra_retired_people(data)
     collect_wikipedia_people(data)
+    collect_english_biographies(data)
     collect_retrospective_careers(data)
     collect_jra_course_photos(data)
     collect_nar_course_photos(data)

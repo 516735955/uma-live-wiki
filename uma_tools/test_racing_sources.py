@@ -33,6 +33,33 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_english_racing_biographies_require_the_named_profession_and_full_dates(self):
+        from racing_pipeline.sources import wikipedia_english_person
+        def page(raw, title='Michael Kinane'):
+            return {'title': title, 'revisions': [{'slots': {'main': {'content': raw}}}]}
+        raw = '{{Infobox horseracing personality|name=Michael Kinane|occupation=[[Jockey]]|birth_date={{Birth date and age|1959|06|22|df=y}}|death_date=<!-- {{Death date and age|2000|1|2|1959|6|22}} -->|image=File:Michael-Kinane.jpg|career_wins=13000|birth_place=Killenaule, [[County Tipperary]], Ireland}}'
+        profile = wikipedia_english_person(page(raw), ['Michael Kinane'])
+        self.assertEqual(profile['birthday'], '1959-06-22')
+        self.assertEqual(profile['death'], '')
+        self.assertEqual(profile['image_file'], 'Michael-Kinane.jpg')
+        self.assertEqual(profile['identities'], {'jockey': {}})
+        self.assertNotIn('career_wins', profile)
+        self.assertEqual(wikipedia_english_person(page(raw.replace('Infobox horseracing', 'infobox horseracing')), ['Michael Kinane'])['birthday'], '1959-06-22')
+        self.assertEqual(wikipedia_english_person(page(raw.replace('{{Infobox', '{{  Infobox')), ['Michael Kinane'])['birthday'], '1959-06-22')
+        lead = "'''Douglas Whyte''' (born 15 Nov 1971 in Johannesburg, South Africa) is a former horse racing jockey and is now a horse trainer."
+        profile = wikipedia_english_person(page(lead, 'Douglas Whyte'), ['Douglas Whyte'])
+        self.assertEqual(profile['birthday'], '1971-11-15')
+        self.assertEqual(profile['birthplace'], 'Johannesburg, South Africa')
+        self.assertEqual(set(profile['identities']), {'jockey', 'trainer'})
+        with self.assertRaises(ValueError): wikipedia_english_person(page(lead.replace('15 Nov 1971', '1971'), 'Douglas Whyte'), ['Douglas Whyte'])
+        for changed in [raw.replace('1959|06|22', '1959'), raw.replace('name=Michael Kinane', 'name=Michael Kinnane'), raw.replace('[[Jockey]]', 'Politician')]:
+            with self.assertRaises(ValueError): wikipedia_english_person(page(changed), ['Michael Kinane'])
+        with self.assertRaises(ValueError): wikipedia_english_person(page(raw, 'Michael Kinnane'), ['Michael Kinane'])
+        dead = '{{Infobox horseracing personality|name=John Leeper Dunlop|occupation=[[Horse trainer|Trainer]]|birth_date={{birth date|1939|7|10}}|death_date={{death date and age|2018|7|7|1939|7|10}}}}'
+        profile = wikipedia_english_person(page(dead, 'John Dunlop (racehorse trainer)'), ['John Dunlop', 'John Leeper Dunlop'])
+        self.assertEqual(profile['death'], '2018-07-07')
+        self.assertEqual(profile['identities'], {'trainer': {}})
+
     def test_new_zealand_course_photos_read_the_named_venue_header_only(self):
         from racing_pipeline.courses import operator_course_photos
         source = 'https://racingtearoha.co.nz/'

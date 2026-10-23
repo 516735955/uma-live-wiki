@@ -1551,7 +1551,11 @@ def build():
             if kind=='people':
                 established_roles = set(item['roles'])
                 encyclopedia_profile = official.get('wikipedia_people', {}).get(key, {})
-                if encyclopedia_profile and norm(encyclopedia_profile['name']) == norm(item['ja']):
+                encyclopedia_matches = bool(encyclopedia_profile and norm(encyclopedia_profile['name']) == norm(item['ja']))
+                if encyclopedia_profile.get('language') == 'en':
+                    from racing_pipeline.hkjc import person_key
+                    encyclopedia_matches = person_key(encyclopedia_profile['name']) in {person_key(value) for value in [item.get('en', ''), *item.get('aliases', [])] if value}
+                if encyclopedia_matches:
                     item['roles'] = list(dict.fromkeys([*item['roles'], *encyclopedia_profile['identities']]))
                 else: encyclopedia_profile = {}
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
@@ -1694,7 +1698,9 @@ def build():
                     item['sources'].append({'label': '维基百科 · 人物资料', 'url': encyclopedia_profile['source']})
                     for label, field in [('生日', 'birthday'), ('出身', 'birthplace'), ('去世', 'death')]:
                         if encyclopedia_profile.get(field) and not any(fact[0] == label for fact in item['facts']):
-                            item['facts'].append([label, zh(encyclopedia_profile[field])])
+                            translated = zh(encyclopedia_profile[field])
+                            if field == 'birthplace' and encyclopedia_profile.get('language') == 'en' and re.search(r'[A-Za-z]', translated): continue
+                            item['facts'].append([label, translated])
                     for current in role_data.values():
                         values = current.setdefault('facts', [])
                         for fact in item['facts']:
