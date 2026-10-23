@@ -38191,6 +38191,20 @@
         "image_year": "",
         "credit": "NYRA"
       }
+    },
+    "person-k.デザーモ": {
+      "jockey": {
+        "name": "Kent J. Desormeaux",
+        "birthday": "1970-02-27",
+        "birthplace": "Maurice, Louisiana",
+        "career": "1986-",
+        "inducted": 2004,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/kent-j-desormeaux",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/desormeaux%20for%20web%20nyra.jpg",
+        "reported_caption": "Kent Desormeaux (NYRA)",
+        "image_year": "",
+        "credit": "NYRA"
+      }
     }
   },
   "farm_images": {
@@ -71528,7 +71542,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MR&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MR&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-j.モレイラ": {
       "name": "莫雷拉",
@@ -71542,7 +71556,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MOJ&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MOJ&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-c.ウィリアムズ": {
       "name": "韋紀力",
@@ -71556,7 +71570,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=WC&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=WC&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-w.ビュイック": {
       "name": "布宜學",
@@ -71571,7 +71585,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=BUW&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=BUW&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-z.パートン": {
       "name": "潘頓",
@@ -71585,7 +71599,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=PZ&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=PZ&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-h.ボウマン": {
       "name": "布文",
@@ -71599,7 +71613,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=BH&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=BH&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-c.ホー": {
       "name": "何澤堯",
@@ -71613,7 +71627,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=HCY&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=HCY&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-b.アヴドゥラ": {
       "name": "艾道拿",
@@ -71627,7 +71641,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=AVB&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=AVB&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-m.ギュイヨン": {
       "name": "紀仁安",
@@ -71641,7 +71655,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=GM&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=GM&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-c.ルメール": {
       "name": "李慕華",
@@ -71656,7 +71670,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=LC&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=LC&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-m.バルザローナ": {
       "name": "巴米高",
@@ -71672,7 +71686,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=BAM&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=BAM&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-c.デムーロ": {
       "name": "杜滿樂",
@@ -71686,7 +71700,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=DC&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=DC&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-横山和生": {
       "name": "橫山和生",
@@ -71700,7 +71714,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=YKA&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=YKA&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-c.スミヨン": {
       "name": "蘇銘倫",
@@ -71714,7 +71728,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=SC&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=SC&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-o.マーフィー": {
       "name": "莫艾誠",
@@ -71728,7 +71742,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MOD&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MOD&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-t.マーカンド": {
       "name": "馬昆",
@@ -71742,7 +71756,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MTA&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MTA&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-三浦皇成": {
       "name": "三浦皇成",
@@ -71756,7 +71770,7 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MIK&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=MIK&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
     },
     "person-川田将雅": {
       "name": "川田將雅",
@@ -71771,7 +71785,23 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=KAY&season=Previous",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=KAY&season=Previous",
-      "observed_at": "2026-10-16"
+      "observed_at": "2026-10-23"
+    },
+    "person-u.リスポリ": {
+      "name": "李寶利",
+      "en": "Umberto Rispoli",
+      "nationality": "意大利",
+      "age": 38,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/JockeyProfile/RU.jpg?rev=08b85aec833647cdb831e4ac94a25291&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "38歲",
+        "背景": "意大利籍騎師李寶利首次在港客串策騎的代表作是主策日本賽駒「統治地位」攻下2012年女皇盃。他於2005年開始在意大利擔任見習騎師，於2009年及2010年馬季連續兩年榮膺意大利冠軍騎師。他於2009年憑二百四十五場頭馬登上意大利冠軍騎師寶座，並且打破了意大利歷來的冠軍騎師頭馬最多紀錄（二百二十九場）。他在意大利四奪一級賽冠軍，分別策騎Aoife Alainn（2010年泰斯奧錦標）、「易得中」（2011年共和國總統大賽）、Priore Philip（2013年Premio Gran Criterium），以及Cleo Fan（2015年共和國總統大賽）建功。他於2011年初在日本 策騎，攻克高松宮紀念賽。近年他經常於冬季來港客串，同時也在法國的頂級賽事屢創佳績，包括於2012年策騎「都柏林頌」揚威嘉登大賽，以及於2014年主策Vert De Grece勝出準則國際大賽。他自2011/2012年度馬季起開始來港客串，九個馬季合共累積一百二十二場頭馬，其後轉以美國為策騎基地，至今在當地攻下聖雅尼塔打吡、舒密加一哩錦標、Rodeo Drive Stakes、Gamely Stakes及法蘭基諾一哩錦標等大賽，更重要的是夥拍「新聞研究」勝出美國三冠大賽次關的必利是錦標，成為首位贏得美國三冠大賽其中一關的意大利騎師。",
+        "重要成就": "意大利冠軍騎師（2009及2010年）；首位在美國三冠大賽其中一關賽事獲勝的意大利騎師。",
+        "國際騎師錦標賽往績": "首次參賽"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=RU&season=Previous",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?jockeyid=RU&season=Previous",
+      "observed_at": "2026-10-23"
     }
   },
   "jra_person_failures": {},
@@ -73237,6 +73267,54 @@
       "language": "en",
       "source": "https://en.wikipedia.org/wiki/Chuck_C._Lopez",
       "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Chuck_Lopez.jpg/960px-Chuck_Lopez.jpg"
+    },
+    "person-l.デットーリ": {
+      "name": "Frankie Dettori",
+      "birthday": "1970-12-15",
+      "death": "",
+      "birthplace": "Milan, Italy",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Frankie Dettori.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Frankie_Dettori",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Frankie_Dettori.jpg/960px-Frankie_Dettori.jpg"
+    },
+    "person-k.デザーモ": {
+      "name": "ケント・デザーモ",
+      "birthday": "1970-02-27",
+      "death": "",
+      "birthplace": "アメリカルイジアナ州モーリス",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "",
+      "source": "https://ja.wikipedia.org/wiki/%E3%82%B1%E3%83%B3%E3%83%88%E3%83%BB%E3%83%87%E3%82%B6%E3%83%BC%E3%83%A2"
+    },
+    "person-u.リスポリ": {
+      "name": "ウンベルト・リスポリ",
+      "birthday": "1988-08-31",
+      "death": "",
+      "birthplace": "ITA・ナポリ",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Umberto-Rispoli20110327.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E3%82%A6%E3%83%B3%E3%83%99%E3%83%AB%E3%83%88%E3%83%BB%E3%83%AA%E3%82%B9%E3%83%9D%E3%83%AA",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Umberto-Rispoli20110327.jpg/960px-Umberto-Rispoli20110327.jpg"
+    },
+    "person-b.アヴドゥラ": {
+      "name": "ブレントン・アブドゥラ",
+      "birthday": "1991-01-18",
+      "death": "",
+      "birthplace": "AUS",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Brenton Avdulla 20250323.jpg",
+      "source": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AC%E3%83%B3%E3%83%88%E3%83%B3%E3%83%BB%E3%82%A2%E3%83%B4%E3%83%89%E3%82%A5%E3%83%A9",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Brenton_Avdulla_20250323.jpg/960px-Brenton_Avdulla_20250323.jpg"
     }
   },
   "wikipedia_person_failures": {
@@ -73269,8 +73347,46 @@
     "後藤四季治": "Named racing biography is not available",
     "en:Frank Ritchie": "Named English racing biography is missing or ambiguous",
     "en:John Andrew Reid": "Named English racing biography is missing or ambiguous",
-    "en:Lanfranco Dettori": "Named English racing biography is missing or ambiguous",
-    "en:Brenton Avdulla": "Named English racing biography is missing or ambiguous"
+    "en:Brenton Avdulla": "Named English racing biography is missing or ambiguous",
+    "ミヤガワヒロカズ": "Named racing biography is not available",
+    "イマムラケンジ": "Named racing biography is not available",
+    "ヤマキタタカシ": "Named racing biography is not available",
+    "トクドメヤストヨ": "Named racing biography is not available",
+    "フルカワフミタカ": "Named racing biography is not available",
+    "コバヤシトシヒコ": "Named racing biography is not available",
+    "スガワライサオ": "Named racing biography is not available",
+    "トクドメサツキ": "Named racing biography is not available",
+    "サメシマカツヤ": "Named racing biography is not available",
+    "カワシママサユキ": "Named racing biography is not available",
+    "川島正": "Named racing biography is not available",
+    "オカダカズオ": "Named racing biography is not available",
+    "ムネイシダイ": "Named racing biography is not available",
+    "ヤマオカコウイチ": "Named racing biography is not available",
+    "岡田一": "Named biography does not identify a jockey or trainer",
+    "史提芬": "Named racing biography is not available",
+    "伊伟舵": "Named racing biography is not available",
+    "ミサワジヨウジ": "Named racing biography is not available",
+    "マトバフミオ": "Named racing biography is not available",
+    "ウツノミヤトクイチ": "Named racing biography is not available",
+    "宇都徳": "Named racing biography is not available",
+    "ヨシダリユウジ": "Named racing biography is not available",
+    "カワハラショウイチ": "Named racing biography is not available",
+    "カワエコウジ": "Named racing biography is not available",
+    "ミヤガワミノル": "Named racing biography is not available",
+    "ウエダマサシ": "Named racing biography is not available",
+    "ハナモトショウゾウ": "Named racing biography is not available",
+    "トカジヨシノリ": "Named racing biography is not available",
+    "ミョウジンシゲマサ": "Named racing biography is not available",
+    "オガタヨウスケ": "Named racing biography is not available",
+    "ヨシダミノル": "Named jockey or trainer biography is missing",
+    "白艾嘉": "Named racing biography is not available",
+    "タカハシサブロウ": "Named racing biography is not available",
+    "モリタイト": "Named racing biography is not available",
+    "イシザキタカユキ": "Named racing biography is not available",
+    "コンノタダナリ": "Named racing biography is not available",
+    "カワシマショウタロウ": "Named racing biography is not available",
+    "ブレントン・アブドゥラ": "Named racing biography is not available",
+    "ヒガシカワマサノリ": "Named racing biography is not available"
   },
   "hall_horse_failures": {
     "https://www.jra.go.jp/gallery/dendo/horse19/": "JRA hall horse name, birth year or parents conflict with the prototype",
@@ -75849,6 +75965,13 @@
       "image": "https://japanracing.jp/_news2018/images/180806/08.jpg",
       "credit": "",
       "source": "https://japanracing.jp/_news2018/180806.html"
+    },
+    "person-u.リスポリ": {
+      "en": "Umberto Rispoli",
+      "birthday": "1988-08-31",
+      "image": "https://japanracing.jp/_news2023/images/230809/09.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2023/230809.html"
     }
   },
   "wasj_person_failures": {},
