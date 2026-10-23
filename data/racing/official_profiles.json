@@ -38658,6 +38658,22 @@
         "source": "https://uma-furusato.com/winner_info/55877.html",
         "context_year": "2010"
       }
+    ],
+    "farm-0000000688": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_2l-c7571a13e615150ead0aad70679fea86315255d2ca1ba9956043ec9352e14602.jpg",
+        "type": "牧场标志",
+        "reported_caption": "岡田スタッド繁殖牧場の看板",
+        "source": "https://uma-furusato.com/winner_info/83857.html",
+        "context_year": "2015"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_2l-0a5f37de4be47f4cb5a7d8f732eb3f807f0acd8b9774444b02b968725efaf1be.jpg",
+        "type": "厩舍",
+        "reported_caption": "キョウエイトルースが生活する厩舎",
+        "source": "https://uma-furusato.com/winner_info/83857.html",
+        "context_year": "2015"
+      }
     ]
   },
   "farm_image_failures": {},
