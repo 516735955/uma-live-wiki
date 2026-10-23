@@ -186,7 +186,8 @@ def collect_entrant_profiles(corpus, args):
     urls = [item['url'] for item in sorted(planned.values(), key=lambda item: (item['url'] in failures, not item.get('identity_dependency'))) if args.refresh or not cached(item['url'], public=True)]
     public_pages = {}
     consecutive_failures = 0
-    if not args.cache_only and getattr(args, 'profiles_browser', False):
+    member_batch = getattr(args, 'profiles_browser', False) or (getattr(args, 'fields', False) and READY.exists())
+    if not args.cache_only and member_batch:
         if READY.exists():
             remaining = urls[:args.limit]
             while remaining:
