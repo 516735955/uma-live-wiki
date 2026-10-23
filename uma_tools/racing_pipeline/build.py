@@ -388,7 +388,8 @@ def build():
                      '伯':'巴西','智':'智利','南阿':'南非','香':'中国香港',
                      'アメリカ':'美国','イギリス':'英国','アイルランド':'爱尔兰','フランス':'法国',
                      'ドイツ':'德国','イタリア':'意大利','オーストラリア':'澳大利亚','ニュージーランド':'新西兰',
-                     'カナダ':'加拿大','アルゼンチン':'阿根廷','ブラジル':'巴西','チリ':'智利','南アフリカ':'南非'}
+                     'カナダ':'加拿大','アルゼンチン':'阿根廷','ブラジル':'巴西','チリ':'智利','南アフリカ':'南非',
+                     'AUS':'澳大利亚','USA':'美国','ITA':'意大利','GBR':'英国','IRE':'爱尔兰','FRA':'法国','NZL':'新西兰','JPN':'日本'}
         translated = countries.get(str(value or '').strip(), zh(value)).replace('様似', '样似')
         return re.sub(r'产$', '', translated)
 
@@ -1551,7 +1552,12 @@ def build():
             if kind=='people':
                 established_roles = set(item['roles'])
                 encyclopedia_profile = official.get('wikipedia_people', {}).get(key, {})
-                encyclopedia_matches = bool(encyclopedia_profile and norm(encyclopedia_profile['name']) == norm(item['ja']))
+                encyclopedia_names = [item['ja'], *item.get('aliases', [])]
+                for entry in official.get('nar_people', {}).values():
+                    if (entry['role'] in established_roles and norm(canonical_person(entry['name'], entry['role'], entry['source'])) == norm(item['ja'])
+                            and encyclopedia_profile.get('birthday') == date_text(entry['fields'].get('生年月日', ''))):
+                        encyclopedia_names.append(entry.get('reading', ''))
+                encyclopedia_matches = bool(encyclopedia_profile and norm(encyclopedia_profile['name']) in {norm(value) for value in encyclopedia_names if value})
                 if encyclopedia_profile.get('language') == 'en':
                     from racing_pipeline.hkjc import person_key
                     encyclopedia_matches = person_key(encyclopedia_profile['name']) in {person_key(value) for value in [item.get('en', ''), *item.get('aliases', [])] if value}
@@ -1698,8 +1704,8 @@ def build():
                     item['sources'].append({'label': '维基百科 · 人物资料', 'url': encyclopedia_profile['source']})
                     for label, field in [('生日', 'birthday'), ('出身', 'birthplace'), ('去世', 'death')]:
                         if encyclopedia_profile.get(field) and not any(fact[0] == label for fact in item['facts']):
-                            translated = zh(encyclopedia_profile[field])
-                            if field == 'birthplace' and encyclopedia_profile.get('language') == 'en' and re.search(r'[A-Za-z]', translated): continue
+                            translated = origin_text(encyclopedia_profile[field]) if field == 'birthplace' else zh(encyclopedia_profile[field])
+                            if field == 'birthplace' and re.search(r'[A-Za-zぁ-ヿ]', translated): continue
                             item['facts'].append([label, translated])
                     for current in role_data.values():
                         values = current.setdefault('facts', [])

@@ -889,15 +889,20 @@ def collect_wikipedia_people(data):
     from horses_pipeline.photos import imageinfo_url
     from racing_pipeline.sources import wikipedia_person
     catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
     accepted = data.setdefault('wikipedia_people', {})
     failures = data.setdefault('wikipedia_person_failures', {})
     def lookup_name(value):
         return re.sub(r'\s+', '', re.sub(r'\s*\((?:競馬|騎手|調教師)\)$', '', value))
-    targets = {key: person for key, person in catalog.items()
-               if re.fullmatch(r'[\u3400-\u9fff]{2,8}', lookup_name(person.get('ja', '')))
-               and (key in accepted or not person.get('photo') or not any(fact[0] == '生日' for fact in person.get('facts', [])))}
+    def japanese_names(person):
+        return list(dict.fromkeys(lookup_name(value) for value in [person.get('ja', ''), *person.get('aliases', [])]
+                                  if re.fullmatch(r'[\u3400-\u9fff々ぁ-ヿ]{2,40}', lookup_name(value))))
+    targets = {key: {**person, 'aliases': list(dict.fromkeys([*person.get('aliases', []), *curated.get(key, {}).get('aliases', [])]))}
+               for key, person in catalog.items()
+               if key in accepted or not person.get('photo') or not any(fact[0] == '生日' for fact in person.get('facts', []))}
     requests = {}
-    for key, person in targets.items(): requests.setdefault(lookup_name(person['ja']), []).append(key)
+    for key, person in targets.items():
+        for name in japanese_names(person): requests.setdefault(name, []).append(key)
     def pages(titles):
         return api_get('ja', {'action':'query','format':'json','formatversion':'2','redirects':'1',
                              'prop':'revisions','rvprop':'content','rvslots':'main','titles':'|'.join(titles)}).get('query', {}).get('pages', [])
@@ -920,9 +925,11 @@ def collect_wikipedia_people(data):
                     if len(set(linked)) == 1:
                         entries = pages([linked[0]])
                         if len(entries) == 1: page = entries[0]
-                profile = wikipedia_person(page, name)
+                profile = wikipedia_person(page, name, japanese_names(targets[key]))
                 if not set(profile['identities']) & set(targets[key]['roles']):
                     raise ValueError('Biographical racing roles conflict with the established person')
+                if lookup_name(targets[key]['ja']) != lookup_name(profile['name']):
+                    profile['identities'] = {role: {} for role in profile['identities']}
                 facts = [*targets[key].get('facts', []), *(fact for role in targets[key].get('identities', {}).values() for fact in role.get('facts', []))]
                 for label, value in facts:
                     if label != '生日': continue
@@ -944,7 +951,7 @@ def collect_wikipedia_people(data):
                 accepted[key] = profile
                 failures.pop(name, None)
             except (OSError, ValueError) as error: failures[name] = str(error)[:150]
-    print('matched Japanese racing biographies', len(accepted), flush=True)
+    print('matched Japanese racing biographies', sum(profile.get('language') != 'en' for profile in accepted.values()), flush=True)
 
 
 def collect_english_biographies(data):

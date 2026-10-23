@@ -372,13 +372,14 @@ def wikipedia_english_person(page, expected_names):
             'image_file': image_file, 'language': 'en', 'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_'))}
 
 
-def wikipedia_person(page, expected_name):
+def wikipedia_person(page, expected_name, aliases=()):
     """Read only a named racing professional's structured biographical fields."""
     from datetime import date
     from urllib.parse import quote
     from horses_pipeline.text import extract_template, split_top_level, strip_markup
     title = page.get('title', '')
-    if re.sub(r'\s+', '', re.sub(r'\s*\((?:競馬|騎手|調教師)\)$', '', title)) != re.sub(r'\s+', '', expected_name):
+    names = {re.sub(r'\s+', '', name) for name in [expected_name, *aliases] if name}
+    if re.sub(r'\s+', '', re.sub(r'\s*\((?:競馬|騎手|調教師)\)$', '', title)) not in names:
         raise ValueError('Biographical page title conflicts with the racing person')
     content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
     template = next((extract_template(content, name) for name in ['騎手', '調教師'] if extract_template(content, name)), '')
@@ -391,7 +392,7 @@ def wikipedia_person(page, expected_name):
     else:
         lead = re.sub(r'<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>|<!--.*?-->', '', content, flags=re.I | re.S)
         lead = re.search(r"'''([^']+)'''\s*[（(]([^）)]+)[）)]\s*は[、,]?([^\n]+)", lead)
-        if not lead or re.sub(r'\s+', '', strip_markup(lead[1])) != re.sub(r'\s+', '', expected_name):
+        if not lead or re.sub(r'\s+', '', strip_markup(lead[1])) not in names:
             raise ValueError('Named jockey or trainer biography is missing')
         roles = [role for label, role in [('騎手', 'jockey'), ('調教師', 'trainer')]
                  if re.search(r'\[\['+label+r'(?:\|[^\]]+)?\]\]', lead[3])]
@@ -402,7 +403,7 @@ def wikipedia_person(page, expected_name):
         if len(born) != 1 or len(died) > 1: raise ValueError('Biographical lead full dates are missing or ambiguous')
         fields = {'名': lead[1], '生': born[0], '死': died[0] if died else ''}
     name = strip_markup(fields.get('名', ''))
-    if re.sub(r'\s+', '', name) != re.sub(r'\s+', '', expected_name):
+    if re.sub(r'\s+', '', name) not in names:
         raise ValueError('Biographical infobox name conflicts with the racing person')
     def day(raw, death=False):
         dated = re.search(r'\{\{\s*(生年月日(?:と年齢)?|死亡年月日と没年齢)\s*\|([^{}]+)\}\}', raw)

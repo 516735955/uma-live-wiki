@@ -558,6 +558,22 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(data['wikipedia_people'], accepted)
         self.assertIn('birthday conflicts', data['wikipedia_person_failures']['川島正行'])
 
+    def test_foreign_jockey_biography_uses_approved_full_japanese_spelling(self):
+        from sync_racing_profiles import collect_wikipedia_people
+        key = 'person-b.アヴドゥラ'
+        names = ['ブレントン・アヴドゥラ', 'ブレントン・アブドゥラ']
+        catalog = {'people': {key: {'ja': 'B.アヴドゥラ', 'aliases': names, 'roles': ['jockey'], 'facts': []}}}
+        content = '{{騎手|名=ブレントン・アブドゥラ|生={{生年月日と年齢|1991|1|18}}|出=オーストラリア|初=2007年}}'
+        page = {'title': names[0], 'revisions': [{'slots': {'main': {'content': content}}}]}
+        with self.assertRaises(ValueError): wikipedia_person(page, names[0])
+        self.assertEqual(wikipedia_person(page, names[0], names)['birthday'], '1991-01-18')
+        data = {}
+        with patch('sync_racing_profiles.read_json', return_value=catalog), patch('horses_pipeline.wikipedia.api_get', return_value={'query': {'pages': [page]}}) as query:
+            collect_wikipedia_people(data)
+        self.assertEqual(data['wikipedia_people'][key]['birthday'], '1991-01-18')
+        self.assertEqual(data['wikipedia_people'][key]['identities'], {'jockey': {}})
+        self.assertNotIn('B.アヴドゥラ', query.call_args[0][1]['titles'])
+
     def test_historical_kana_display_aliases_require_one_full_name_translation(self):
         labels = spelling_display_names({'ギャロップダイナ':'飞驰戴纳', 'ダイナ':'戴纳', 'Untranslated':'Untranslated'})
         self.assertEqual(labels[pedigree_name('ギヤロツプダイナ')], '飞驰戴纳')
