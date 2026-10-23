@@ -89,6 +89,31 @@ class ResultEditionTests(unittest.TestCase):
         for changed in [html.replace('September 18, 1983', '41 years old'), html.replace('Date of Birth', 'Age (Date of Foaling)')]:
             with self.assertRaises(ValueError): japancup_people(changed, source)
 
+    def test_japancup_refresh_retains_a_portrait_when_its_old_source_is_unavailable(self):
+        from sync_racing_profiles import collect_japancup_people
+        annual = 'https://japanracing.jp/en/racing/news_media/news/'+str(date.today().year)+'.html'
+        old_source = 'https://japanracing.jp/_news2015/profile.html'
+        new_source = 'https://japanracing.jp/_news2025/profile.html'
+        html = ''.join('<a href="'+url+'">Japan Cup (G1) - Profile of Japanese Horses</a>' for url in [old_source,new_source])
+        previous = {'en':'Example Rider','role':'jockey','birthday':'1980-01-01',
+                    'image':'https://japanracing.jp/portrait.jpg','source':old_source}
+        current = {**previous,'image':'','source':new_source}
+        data = {'japancup_people':{'example':{'jockey':dict(previous)}}}
+        catalog = {'people':{'example':{'en':'Example Rider','roles':['jockey'],'facts':[['生日','1980-01-01']]}}}
+        def read(path, default): return catalog if str(path).endswith('catalog.json') else {}
+        def request(url, **kwargs):
+            if url == old_source: raise OSError('Source unavailable')
+            return html
+        with patch('sync_racing_profiles.read_json', side_effect=read), patch('sync_racing_profiles.fetch', side_effect=request), \
+                patch('racing_pipeline.jra.wasj_news_links', return_value=([annual],[])), \
+                patch('racing_pipeline.jra.japancup_people', return_value={('jockey','examplerider'):current}):
+            collect_japancup_people(data)
+            self.assertEqual(data['japancup_people']['example']['jockey'], previous)
+            self.assertIn(old_source, data['japancup_person_failures'])
+            current['image'] = 'https://japanracing.jp/new-portrait.jpg'
+            collect_japancup_people(data)
+            self.assertEqual(data['japancup_people']['example']['jockey'], current)
+
     def test_wasj_biographies_keep_full_birth_dates_bound_to_named_portraits(self):
         from racing_pipeline.jra import wasj_news_links, wasj_profiles
         source = 'https://japanracing.jp/_news2025/250804.html'

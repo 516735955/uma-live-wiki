@@ -38205,6 +38205,34 @@
         "image_year": "",
         "credit": "NYRA"
       }
+    },
+    "person-s.コーゼン": {
+      "jockey": {
+        "name": "Steve Cauthen",
+        "birthday": "1960-05-01",
+        "birthplace": "Covington, Kentucky",
+        "career": "1976-1992",
+        "inducted": 1994,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/steve-cauthen",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/Cauthennyraweb.jpg",
+        "reported_caption": "Steve Cauthen (NYRA)",
+        "image_year": "",
+        "credit": "NYRA"
+      }
+    },
+    "person-r.ベイズ": {
+      "jockey": {
+        "name": "Russell A. Baze",
+        "birthday": "1958-08-07",
+        "birthplace": "Vancouver, British Columbia",
+        "career": "1974-2016",
+        "inducted": 1999,
+        "source": "https://www.racingmuseum.org/hall-of-fame/jockey/russell-baze",
+        "image": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/russell%20baze%20forweb_0.jpg",
+        "reported_caption": "Russell Baze (Bill Vassar/Golden Gate Fields)",
+        "image_year": "",
+        "credit": "Bill Vassar/Golden Gate Fields"
+      }
     }
   },
   "farm_images": {
@@ -76066,7 +76094,20 @@
       "source": "https://japanracing.jp/_news2023/230809.html"
     }
   },
-  "wasj_person_failures": {},
+  "wasj_person_failures": {
+    "https://japanracing.jp/en/racing/news_media/news/2023.html": "curl: (28) Operation timed out after 450554 milliseconds with 28058 bytes received",
+    "https://japanracing.jp/en/racing/news_media/news/2022.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/en/racing/news_media/news/2021.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/en/racing/news_media/news/2020.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/en/racing/news_media/news/2019.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/en/racing/news_media/news/2018.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/en/racing/news_media/news/2017.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/en/racing/news_media/news/2016.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/en/racing/news_media/news/2015.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2026/260803.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2025/250804.html": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2024/240805.html": "curl: (6) Could not resolve host: japanracing.jp"
+  },
   "japancup_people": {
     "person-c.デムーロ": {
       "jockey": {
@@ -76222,5 +76263,14 @@
       }
     }
   },
-  "japancup_person_failures": {}
+  "japancup_person_failures": {
+    "https://japanracing.jp/en/japancup/news_results/news2022/pdf/221124-03.pdf": "curl: (28) Operation timed out after 944126 milliseconds with 675965 out of 1887879 bytes received",
+    "https://japanracing.jp/en/japancup/news_results/news2021/pdf/211125-03.pdf": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2020/pdf/201125.pdf": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2019/pdf/191120.pdf": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2018/pdf/181122-02.pdf": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2017/pdf/171123.pdf": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2016/pdf/161124-05.pdf": "curl: (6) Could not resolve host: japanracing.jp",
+    "https://japanracing.jp/_news2015/151126-02.html": "curl: (6) Could not resolve host: japanracing.jp"
+  }
 }

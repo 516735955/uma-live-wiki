@@ -701,7 +701,12 @@ def collect_japancup_people(data):
                     observed.setdefault(key, {})[profile['role']] = profile
             failures.pop(article, None)
         except (OSError, ValueError, subprocess.SubprocessError) as error: failures[article] = str(error)[:150]
-    for key, profiles in observed.items(): accepted.setdefault(key, {}).update(profiles)
+    for key, profiles in observed.items():
+        for role, profile in profiles.items():
+            previous = accepted.setdefault(key, {}).get(role, {})
+            if previous.get('image') and not profile.get('image') and previous.get('birthday') == profile['birthday']:
+                continue
+            accepted[key][role] = profile
     print('JRA Japan Cup matched people', len(accepted), 'unresolved sources', len(failures), flush=True)
 
 
