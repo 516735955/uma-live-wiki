@@ -72837,6 +72837,21 @@
           "credit": "水野 航平 · CC BY-SA 4.0"
         }
       ]
+    },
+    "course-ピムリコ": {
+      "name": "Pimlico Race Course",
+      "image_file": "147th Preakness Stakes (52093518043).jpg",
+      "source": "https://en.wikipedia.org/wiki/Pimlico_Race_Course",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "/data/racing/media/course-ピムリコ-1.webp",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/e/eb/147th_Preakness_Stakes_%2852093518043%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:147th_Preakness_Stakes_(52093518043).jpg",
+          "label": "必利时锦标赛期的赛场",
+          "credit": "Maryland GovPics · CC BY 2.0"
+        }
+      ]
     }
   },
   "course_photo_failures": {},
