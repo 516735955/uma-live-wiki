@@ -188,12 +188,22 @@ def collect_entrant_profiles(corpus, args):
     consecutive_failures = 0
     if not args.cache_only and getattr(args, 'profiles_browser', False):
         if READY.exists():
-            try: browser_fetch(urls[:args.limit], args.refresh)
-            except RuntimeError as failure:
-                error = str(failure)
-                source = re.search(r'https://db\.sp\.netkeiba\.com/horse/[\da-z]+/', error, re.I)
-                if source:
-                    failures[source[0]] = error
+            remaining = urls[:args.limit]
+            while remaining:
+                try:
+                    browser_fetch(remaining, args.refresh)
+                    break
+                except RuntimeError as failure:
+                    error = str(failure)
+                    source = re.search(r'https://db\.sp\.netkeiba\.com/horse/[\da-z]+/', error, re.I)
+                    if source: failures[source[0]] = error
+                    interrupted = re.match(r'netkeiba browser stopped \((?:timeout|transport error); ', error)
+                    if not interrupted or not source or source[0] not in remaining: break
+                    position = remaining.index(source[0])
+                    consecutive_failures = consecutive_failures + 1 if position == 0 else 1
+                    if consecutive_failures >= 3: break
+                    remaining = remaining[position + 1:]
+                    if remaining: time.sleep(1.2)
         else:
             error = 'netkeiba member collection is not configured; accepted profiles remain available'
     elif not args.cache_only:

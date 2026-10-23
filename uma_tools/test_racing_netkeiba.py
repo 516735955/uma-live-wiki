@@ -206,6 +206,52 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertIn('HTTP 429', error)
         self.assertEqual(set(corpus['netkeiba_entrants']), {'1982105010'})
 
+    def test_browser_profiles_continue_after_an_isolated_transport_stop(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        failed = 'https://db.sp.netkeiba.com/horse/1994108661/'
+        url = 'https://db.sp.netkeiba.com/horse/1982105010/'
+        planned = {'1994108661': {'url': failed, 'name': '未取得'},
+                   '1982105010': {'url': url, 'name': 'ビンゴチムール'}}
+        html = '<section class="ProfileHeader"><h1>ビンゴチムール</h1></section><table><tr><th>生年月日</th><td>1982年</td></tr><tr><th>父</th><td><a href="/horse/000a00044f/">キングオブダービー</a></td></tr><tr><th>母</th><td><a href="/horse/1955106791/">ビンゴモレロ</a></td></tr></table>'
+        message = 'netkeiba browser stopped (timeout; '+failed+'); previously cached pages remain available'
+        corpus = {}; cache = {}
+        def batch(urls, refresh):
+            if failed in urls: raise RuntimeError(message)
+            cache[url] = html
+        with patch('sync_racing_netkeiba.entrant_profile_plan', side_effect=[planned, {}]), \
+             patch('sync_racing_netkeiba.read_json', return_value={}), \
+             patch('sync_racing_netkeiba.cached', side_effect=lambda source, **kwargs: cache.get(source, '')), \
+             patch('sync_racing_netkeiba.READY') as ready, \
+             patch('sync_racing_netkeiba.browser_fetch', side_effect=batch) as browser, \
+             patch('sync_racing_netkeiba.time.sleep'):
+            ready.exists.return_value = True
+            args = SimpleNamespace(horse=None, refresh=False, cache_only=False, profiles_browser=True, limit=2)
+            self.assertEqual(collect_entrant_profiles(corpus, args), message)
+        self.assertEqual([call.args[0] for call in browser.call_args_list], [[failed, url], [url]])
+        self.assertEqual(set(corpus['netkeiba_entrants']), {'1982105010'})
+        self.assertEqual(corpus['netkeiba_failures'], {failed: message})
+
+    def test_browser_profile_outage_stops_after_three_consecutive_failures(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        planned = {str(i): {'url': 'https://db.sp.netkeiba.com/horse/'+str(i)+'/', 'name': '未取得'} for i in range(4)}
+        def batch(urls, refresh):
+            raise RuntimeError('netkeiba browser stopped (transport error; '+urls[0]+'); previously cached pages remain available')
+        corpus = {'netkeiba_entrants': {'accepted': {'name': '既有档案'}}}
+        with patch('sync_racing_netkeiba.entrant_profile_plan', return_value=planned), \
+             patch('sync_racing_netkeiba.read_json', return_value={}), \
+             patch('sync_racing_netkeiba.cached', return_value=''), \
+             patch('sync_racing_netkeiba.READY') as ready, \
+             patch('sync_racing_netkeiba.browser_fetch', side_effect=batch) as browser, \
+             patch('sync_racing_netkeiba.time.sleep'):
+            ready.exists.return_value = True
+            args = SimpleNamespace(horse=None, refresh=False, cache_only=False, profiles_browser=True, limit=4)
+            self.assertTrue(collect_entrant_profiles(corpus, args))
+        self.assertEqual(browser.call_count, 3)
+        self.assertEqual(set(corpus['netkeiba_failures']), {planned[str(i)]['url'] for i in range(3)})
+        self.assertEqual(corpus['netkeiba_entrants'], {'accepted': {'name': '既有档案'}})
+
     def test_browser_profile_stop_defers_the_failed_identity_on_the_next_batch(self):
         from types import SimpleNamespace
         from unittest.mock import patch
