@@ -38598,6 +38598,38 @@
         "source": "https://z-stable.com/",
         "context_year": ""
       }
+    ],
+    "farm-0000000358": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_5l-6efc6967e57fc71af3c16a63b86bb08595e6c9aaaa7b49c23e569d991ed12b0a.jpg",
+        "type": "放牧地",
+        "reported_caption": "ロンギングルックが生まれたバンブー牧場の放牧地",
+        "source": "https://uma-furusato.com/winner_info/99092.html",
+        "context_year": "2019"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-cb7404f47bacb5bff4cf7280c46aa26ab4976f07b230fcb94ce74459e64fbba1.jpg",
+        "type": "厩舍",
+        "reported_caption": ".バンブー牧場の厩舎",
+        "source": "https://uma-furusato.com/winner_info/99092.html",
+        "context_year": "2019"
+      }
+    ],
+    "farm-0000000334": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-ba2efe6e9998af593188edb2dcc4a6944d61478db7223545b9d8291ecf11370a.jpg",
+        "type": "厩舍",
+        "reported_caption": "牧場の厩舎",
+        "source": "https://uma-furusato.com/winner_info/55877.html",
+        "context_year": "2010"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_5l-e0d8999b27a5c7ecdd49db912a8d226d52554b96205f372a1b5dfd2e8cb7c2da.jpg",
+        "type": "场内景观",
+        "reported_caption": "牧場風景",
+        "source": "https://uma-furusato.com/winner_info/55877.html",
+        "context_year": "2010"
+      }
     ]
   },
   "farm_image_failures": {},

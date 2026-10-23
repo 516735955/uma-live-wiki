@@ -39808,7 +39808,7 @@
       "facts": [["所在地", "北海道浦河郡浦河町野深10"], ["职能", "纯血马生产与繁殖"]],
       "paragraphs": [{"title": "牧场与北方飞翔", "text": "大北牧场位于北海道浦河町野深。北方飞翔在这里出生，结束竞赛生涯后也回到牧场，作为繁殖牝马生活。牧场现有面向北方飞翔墓所的预约墓参项目。"}],
       "visits": [{"name": "北方飞翔墓参", "type": "墓参", "url": "https://uma-furusato.com/search_farm/entry-64715.html", "paragraphs": ["开放范围为北方飞翔墓所，不包含马匹见学。须通过赛马故乡向导日高办事处预约，并按约定时间到访。"], "facts": [["开放期间", "7月1日至11月30日"], ["时间", "8:30—11:00"], ["预约", "到访前两天11:30前向日高案内所申请"], ["团体", "事先咨询"], ["核验日期", "2026-10-15"]]}],
-      "sources": [{"label": "赛马故乡向导 · 牧场与墓参", "url": "https://uma-furusato.com/search_farm/entry-64715.html"}, {"label": "JBBA 北方飞翔牧场采访（2007）", "url": "https://uma-furusato.com/column/33630.html"}]
+      "sources": [{"label": "赛马故乡向导 · 牧场与墓参", "url": "https://uma-furusato.com/search_farm/entry-64715.html"}, {"label": "JBBA 北方飞翔牧场采访（2007）", "url": "https://uma-furusato.com/column/33630.html"}, {"label": "JBBA · 2010年大北牧场厩舍与场内景观", "url": "https://uma-furusato.com/winner_info/55877.html"}]
     },
     "farm-0000001363": {
       "zh": "日高大洋牧场",
@@ -40298,6 +40298,10 @@
         {
           "label": "JBBA 牧场创设资料",
           "url": "https://uma-furusato.com/column/33578.html"
+        },
+        {
+          "label": "JBBA · 2019年青竹牧场放牧地与厩舍照片",
+          "url": "https://uma-furusato.com/winner_info/99092.html"
         }
       ],
       "visits": [
