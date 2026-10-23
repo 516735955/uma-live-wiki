@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
   "sources": [
+    {"id":"s1-e08-famitsu-20210627","kind":"reference","label":"Fami通 · 第一季第8话与1999年宝冢纪念","url":"https://www.famitsu.com/news/202106/27224955.html","observed_at":"2026-10-23"},
+    {"id":"race-fact-jbis-19990711-109-11","kind":"race_record","label":"JRA · 1999 宝冢纪念","url":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009199903081119990711/B7","observed_at":"2026-10-23"},
     {"id":"s2-e10-oricon-20230916","kind":"reference","label":"Oricon News · 第二季第10话产经赏对应记录","url":"https://www.oricon.co.jp/news/2295201/full/","observed_at":"2026-10-23"},
     {"id":"race-fact-jbis-19930919-106-11","kind":"race_record","label":"JRA · 1993 产经赏","url":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006199304041119930919/F2","observed_at":"2026-10-23"},
     {"id":"s1-e03-boomapp","kind":"reference","label":"Boom App Games · 第一季第3话赛事记录","url":"https://umamusume.boom-app.wiki/entry/3round","observed_at":"2026-10-23"},
