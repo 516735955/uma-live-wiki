@@ -72777,6 +72777,66 @@
           "original": "https://racing.riccartonpark.nz/sites/riccartonpark/files/2024-06/villas%20stand%20back%20drop.JPG"
         }
       ]
+    },
+    "course-フレミントン": {
+      "name": "Flemington Racecourse",
+      "image_file": "Flemington main stand, 2013 Melbourne Cup.jpg",
+      "source": "https://en.wikipedia.org/wiki/Flemington_Racecourse",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "/data/racing/media/course-フレミントン-1.webp",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/5/51/Flemington_main_stand%2C_2013_Melbourne_Cup.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:Flemington_main_stand,_2013_Melbourne_Cup.jpg",
+          "label": "主看台（2013年墨尔本杯赛期）",
+          "credit": "Jupiter Firelyte · CC BY 2.0"
+        }
+      ]
+    },
+    "course-カパネッレ": {
+      "name": "Capannelle Racecourse",
+      "image_file": "Capannelle Racecourse.jpg",
+      "source": "https://en.wikipedia.org/wiki/Capannelle_Racecourse",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "/data/racing/media/course-カパネッレ-1.webp",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/2/29/Capannelle_Racecourse.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:Capannelle_Racecourse.jpg",
+          "label": "赛道与场内景观",
+          "credit": "LittleT889 · CC BY-SA 4.0"
+        }
+      ]
+    },
+    "course-サラトガ": {
+      "name": "Saratoga Race Course",
+      "image_file": "Saratoga Race Course aerial 2025.jpg",
+      "source": "https://en.wikipedia.org/wiki/Saratoga_Race_Course",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "/data/racing/media/course-サラトガ-1.webp",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Saratoga_Race_Course_aerial_2025.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:Saratoga_Race_Course_aerial_2025.jpg",
+          "label": "赛场鸟瞰（2025年）",
+          "credit": "Hayden Soloviev · CC BY 4.0"
+        }
+      ]
+    },
+    "course-ウッドバイン": {
+      "name": "Woodbine Racetrack",
+      "image_file": "Woodbine Racetrack.jpg",
+      "source": "https://en.wikipedia.org/wiki/Woodbine_Racetrack",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "/data/racing/media/course-ウッドバイン-1.webp",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Woodbine_Racetrack.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:Woodbine_Racetrack.jpg",
+          "label": "入口建筑（2013年）",
+          "credit": "水野 航平 · CC BY-SA 4.0"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

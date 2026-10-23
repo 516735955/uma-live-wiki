@@ -43680,6 +43680,9 @@
       "sources": [{"label": "墨尔本赛马俱乐部 · 场地介绍与赛道图（2020）", "url": "https://publishingservices.racingaustralia.horse/ftp/MRC_Caulfield_19092020_PROOF.pdf"}, {"label": "运营方 · 2026—2027年翻修安排", "url": "https://mrc.racing.com/reserveaccess"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
     },
     "course-フレミントン": {
+      "photo_wikipedia": "https://en.wikipedia.org/wiki/Flemington_Racecourse",
+      "photo_caption": "主看台（2013年墨尔本杯赛期）",
+      "local_photos": true,
       "zh": "费明顿赛马场", "ja": "フレミントン", "en": "Flemington", "aliases": ["Flemington Racecourse", "费明顿", "弗莱明顿", "費明頓"],
       "country": "澳大利亚", "region": "维多利亚州墨尔本", "status": "使用中", "surfaces": ["草地"],
       "official_url": "https://www.vrc.com.au/",
@@ -43711,6 +43714,9 @@
       ]
     },
     "course-カパネッレ": {
+      "photo_wikipedia": "https://en.wikipedia.org/wiki/Capannelle_Racecourse",
+      "photo_caption": "赛道与场内景观",
+      "local_photos": true,
       "zh": "卡帕内莱赛马场", "ja": "カパネッレ", "en": "Capannelle Racecourse", "aliases": ["Capannelle", "罗马赛马场"],
       "country": "意大利", "region": "罗马", "status": "使用中", "surfaces": ["草地", "泥地", "障碍"],
       "official_url": "https://www.capannelleippodromo.it/",
@@ -43738,6 +43744,9 @@
       "sources": [{"label": "运营方 · 场地与沿革", "url": "https://www.ippodromisnai.it/chi-siamo/"}, {"label": "运营方 · 2025年沙地赛道启用", "url": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/"}, {"label": "优骏足迹 · 东来兵赛绩", "url": "https://www.ahonoora.com/tony_bin.html"}]
     },
     "course-サラトガ": {
+      "photo_wikipedia": "https://en.wikipedia.org/wiki/Saratoga_Race_Course",
+      "photo_caption": "赛场鸟瞰（2025年）",
+      "local_photos": true,
       "zh": "萨拉托加赛马场", "en": "Saratoga Race Course", "country": "美国", "region": "纽约州萨拉托加斯普林斯", "surfaces": ["泥地", "草地"],
       "description": "纽约州的历史赛马场，以夏季赛期与特拉弗斯锦标闻名。",
       "facts": [["所在地", "美国 · 纽约州萨拉托加斯普林斯"], ["首届赛期", "1863年8月"], ["运营方", "纽约赛马协会（NYRA）"]],
@@ -43844,6 +43853,9 @@
       "sources": [{"label": "英格尔伍德市 城市历史", "url": "https://new.iaminglewood.org/about/milestones/"}, {"label": "加州赛马管理委员会 关闭与赛期调整", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=COMMITTEEPCKG&DocumentID=3496&SubCategory="}, {"label": "加州赛马管理委员会 人工赛道安装记录（2006）", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}]
     },
     "course-ウッドバイン": {
+      "photo_wikipedia": "https://en.wikipedia.org/wiki/Woodbine_Racetrack",
+      "photo_caption": "入口建筑（2013年）",
+      "local_photos": true,
       "en": "Woodbine Racetrack", "aliases": ["伍德拜恩赛马场"], "country": "加拿大", "region": "安大略省多伦多怡陶碧谷", "status": "使用中", "surfaces": ["草地", "人工赛道", "历史泥地"],
       "official_url": "https://woodbine.com/", "description": "加拿大国王碟与加拿大国际锦标的举办地，现址于1956年开场。",
       "facts": [["所在地", "加拿大 · 多伦多怡陶碧谷"], ["现址开场", "1956年"], ["主赛道", "Tapeta人工赛道"]],

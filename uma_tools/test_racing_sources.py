@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.history import parse_result as parse_historical_result
 from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_person, race_title as jra_race_title
-from racing_pipeline.courses import jra_course_photos, nar_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
+from racing_pipeline.courses import jra_course_photos, nar_course_photos, operator_course_photos, wikipedia_course_photo, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles, ranked_post_order
 from racing_pipeline.public_archive import archive_entrant_profile, newspaper_report_result
@@ -33,6 +33,22 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_course_photographs_require_the_named_racing_venue(self):
+        def page(title, content):
+            return {'title': title, 'revisions': [{'slots': {'main': {'content': content}}}]}
+        raw = '{{Infobox Racecourse| Name = Flemington Racecourse| Image = [[File:Flemington stand.jpg|260px]]}}'
+        profile = wikipedia_course_photo(page('Flemington Racecourse', raw), ['Flemington Racecourse'])
+        self.assertEqual(profile['image_file'], 'Flemington stand.jpg')
+        for changed in [page('Flemington Racecourse line', raw),
+                        page('Flemington Racecourse', raw.replace('Name = Flemington Racecourse', 'Name = Another Venue')),
+                        page('Flemington Racecourse', raw.replace('Infobox Racecourse', 'Infobox horse'))]:
+            with self.assertRaises(ValueError): wikipedia_course_photo(changed, ['Flemington Racecourse'])
+        lead = ('[[File:Capannelle Racecourse.jpg|thumb|Capannelle Racecourse]]\n'
+                "'''Capannelle Racecourse''' is a [[horse racing]] venue in [[Rome]].")
+        self.assertEqual(wikipedia_course_photo(page('Capannelle Racecourse', lead), ['Capannelle Racecourse'])['image_file'], 'Capannelle Racecourse.jpg')
+        for changed in [lead.replace('horse racing', 'cricket'), lead.replace('File:Capannelle Racecourse.jpg', 'File:Racehorse.jpg')]:
+            with self.assertRaises(ValueError): wikipedia_course_photo(page('Capannelle Racecourse', changed), ['Capannelle Racecourse'])
+
     def test_english_racing_biographies_require_the_named_profession_and_full_dates(self):
         from racing_pipeline.sources import wikipedia_english_person
         def page(raw, title='Michael Kinane'):

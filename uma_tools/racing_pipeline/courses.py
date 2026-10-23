@@ -4,6 +4,43 @@ import json
 from io import BytesIO
 
 
+def wikipedia_course_photo(page, expected_names):
+    """Identify a named racecourse photograph without importing current track facts."""
+    from urllib.parse import quote
+    from horses_pipeline.text import extract_template, split_top_level, strip_markup
+    names = {course_name(name) for name in expected_names if name}
+    title = page.get('title', '')
+    if course_name(title) not in names:
+        raise ValueError('Photograph article title conflicts with the racecourse')
+    content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
+    content = re.sub(r'<!--.*?-->|<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>', '', content, flags=re.I | re.S)
+    match = re.search(r'\{\{\s*(Infobox racecourse)\b', content, re.I)
+    fields = {}
+    if match:
+        template = extract_template(content[match.start():], match[1])
+        for part in split_top_level(template[2:-2])[1:]:
+            key, separator, value = part.partition('=')
+            if separator: fields[key.strip().lower()] = value.strip()
+        if course_name(strip_markup(fields.get('name', ''))) not in names:
+            raise ValueError('Photograph infobox name conflicts with the racecourse')
+        image = fields.get('image', '')
+        file = re.search(r'\[\[(?:File|Image):([^|\]]+)', image, re.I)
+        filename = file[1].strip() if file else re.sub(r'^(?:File|Image):\s*', '', image, flags=re.I).strip()
+    else:
+        lead = re.search(r"'''([^']+)'''([^\n]+)", content)
+        if (not lead or course_name(lead[1]) not in names
+                or not re.search(r'\bhorse racing\b.*?\b(?:venue|track|racecourse)\b', strip_markup(lead[0]), re.I)):
+            raise ValueError('Named horse racing venue introduction is missing')
+        images = re.findall(r'\[\[(?:File|Image):([^|\]]+)\|thumb\|', content[:lead.start()], re.I)
+        images = [name for name in images if course_name(re.sub(r'\.[^.]+$', '', name)) in names]
+        if len(images) != 1: raise ValueError('Named racecourse lead photograph is missing or ambiguous')
+        filename = images[0].strip()
+    if not re.fullmatch(r'[^{}|<>]+\.(?:jpg|jpeg|png|webp)', filename, re.I):
+        raise ValueError('Racecourse photograph file is unavailable')
+    return {'name': title, 'image_file': filename,
+            'source': 'https://en.wikipedia.org/wiki/'+quote(title.replace(' ', '_'))}
+
+
 def jra_course_photos(html, url, expected_name):
     """Read the named venue's scenery and aerial photograph from its official guide."""
     from bs4 import BeautifulSoup

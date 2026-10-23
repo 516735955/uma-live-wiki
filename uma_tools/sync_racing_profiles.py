@@ -1130,6 +1130,58 @@ def collect_nar_course_photos(data):
     print('NAR venue photo profiles', sum(row.get('source_label') == 'NAR · 赛马场指南' for row in accepted.values()), flush=True)
 
 
+def localize_course_photos(key, profile):
+    from sync_anime_assets import write_cover
+    from horses_pipeline.transport import http_get
+    for index, image in enumerate(profile['images'], 1):
+        source = image['url']
+        output = 'data/racing/media/'+key+'-'+str(index)+'.webp'
+        write_cover({'source_url': source, 'output': output},
+                    fetch_image=lambda url: http_get(url, binary=True))
+        image.update({'original': image.get('original', source), 'url': '/'+output})
+
+
+def collect_wikipedia_course_photos(data, only=None):
+    from urllib.parse import unquote, urlsplit
+    from horses_pipeline.wikipedia import api_get
+    from racing_pipeline.courses import wikipedia_course_photo
+    courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
+    accepted = data.setdefault('course_photos', {})
+    failures = data.setdefault('course_photo_failures', {})
+    label = '维基百科 · 赛场照片'
+    for key, course in courses.items():
+        source = course.get('photo_wikipedia', '')
+        if not source or (only and key not in only): continue
+        if accepted.get(key) and accepted[key].get('source_label') != label: continue
+        try:
+            parsed = urlsplit(source)
+            if parsed.hostname != 'en.wikipedia.org' or not parsed.path.startswith('/wiki/'):
+                raise ValueError('Racecourse photograph article URL is invalid')
+            title = unquote(parsed.path.removeprefix('/wiki/')).replace('_', ' ')
+            pages = api_get('en', {'action': 'query', 'format': 'json', 'formatversion': 2,
+                'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main', 'redirects': 1,
+                'titles': title}).get('query', {}).get('pages', [])
+            if len(pages) != 1: raise ValueError('Racecourse photograph article is ambiguous')
+            profile = wikipedia_course_photo(pages[0], [course.get('en', ''), *course.get('aliases', [])])
+            files = api_get('en', {'action': 'query', 'format': 'json', 'formatversion': 2,
+                'prop': 'imageinfo', 'iiprop': 'url|extmetadata', 'iiurlwidth': 1280,
+                'titles': 'File:'+profile['image_file']}).get('query', {}).get('pages', [])
+            info = (files[0].get('imageinfo') or [{}])[0] if len(files) == 1 else {}
+            if urlsplit(info.get('descriptionurl', '')).hostname != 'commons.wikimedia.org':
+                raise ValueError('Racecourse photograph has no Commons file reference')
+            metadata = info.get('extmetadata', {})
+            credits = [text(BeautifulSoup(metadata.get(field, {}).get('value', ''), 'lxml'))
+                       for field in ['Artist', 'LicenseShortName']]
+            image = {'url': info.get('thumburl') or info['url'], 'original': info['url'],
+                     'source': info['descriptionurl'], 'label': course.get('photo_caption', '赛场照片'),
+                     'credit': ' · '.join(value for value in credits if value)}
+            profile.update({'source_label': label, 'images': [image]})
+            if course.get('local_photos'): localize_course_photos(key, profile)
+            accepted[key] = profile
+            failures.pop(source, None)
+        except (OSError, ValueError, KeyError) as error: failures[source] = str(error)[:150]
+
+
 def collect_operator_course_photos(data, only=None):
     from racing_pipeline.courses import operator_course_photos
     courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
@@ -1143,14 +1195,7 @@ def collect_operator_course_photos(data, only=None):
         try:
             profile = operator_course_photos(fetch(url), url, catalog[key]['ja'])
             if course.get('local_photos'):
-                from sync_anime_assets import write_cover
-                from horses_pipeline.transport import http_get
-                for index, image in enumerate(profile['images'], 1):
-                    original = image['url']
-                    output = 'data/racing/media/'+key+'-'+str(index)+'.webp'
-                    write_cover({'source_url': original, 'output': output},
-                                fetch_image=lambda source: http_get(source, binary=True))
-                    image.update({'original': original, 'url': '/'+output})
+                localize_course_photos(key, profile)
             accepted[key] = profile
             failures.pop(url, None)
         except (OSError, ValueError, KeyError) as error: failures[url] = str(error)[:150]
@@ -1341,6 +1386,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         collect_jra_course_photos(data)
         collect_nar_course_photos(data)
         collect_operator_course_photos(data)
+        collect_wikipedia_course_photos(data)
         collect_overseas_courses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if hall_people_only:
@@ -1532,6 +1578,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
     collect_jra_course_photos(data)
     collect_nar_course_photos(data)
     collect_operator_course_photos(data)
+    collect_wikipedia_course_photos(data)
     collect_overseas_courses(data)
     collect_replays(data)
     write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n')
