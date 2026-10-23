@@ -72764,6 +72764,19 @@
           "source": "https://wingatui.co.nz/"
         }
       ]
+    },
+    "course-リッカートン": {
+      "name": "リッカートン",
+      "source": "https://racing.riccartonpark.nz/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "/data/racing/media/course-リッカートン-1.webp",
+          "label": "看台与草地观众区",
+          "source": "https://racing.riccartonpark.nz/",
+          "original": "https://racing.riccartonpark.nz/sites/riccartonpark/files/2024-06/villas%20stand%20back%20drop.JPG"
+        }
+      ]
     }
   },
   "course_photo_failures": {},

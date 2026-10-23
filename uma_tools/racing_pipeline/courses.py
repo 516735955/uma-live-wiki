@@ -113,7 +113,9 @@ def operator_course_photos(html, url, expected_name):
         'https://www.curragh.ie/about/': ('カラ', 'About - The Curragh Where Champions are Made', {
             '/wp-content/uploads/2024/01/image-5.jpg': '草地赛道与观赛区'}),
         'https://waikatoracing.co.nz/about': ('テラパ', 'About - Waikato Thoroughbred Racing', {
-            '/sites/terapa/files/2021-05/img_9353_1080x1080c1pcenter.jpg': '历史赛道景观'})}
+            '/sites/terapa/files/2021-05/img_9353_1080x1080c1pcenter.jpg': '历史赛道景观'}),
+        'https://racing.riccartonpark.nz/': ('リッカートン', 'Canterbury Jockey Club - New Zealand Horse Racing', {
+            '/sites/riccartonpark/files/2024-06/villas%20stand%20back%20drop.JPG': '看台与草地观众区'})}
     if url in guides:
         name, title, scenes = guides[url]
         if expected_name != name or not soup.title or soup.title.get_text(strip=True) != title:
@@ -151,6 +153,11 @@ def operator_course_photos(html, url, expected_name):
             if main is None or 'Te Rapa Racecourse, Hamilton' not in main.get_text(' ', strip=True):
                 raise ValueError('Te Rapa venue identity is missing from the club guide')
             candidates = [image['src'] for image in main.select('article img[src][alt="Old track view"]')]
+        if url == 'https://racing.riccartonpark.nz/':
+            main = soup.find('main')
+            if main is None or 'Riccarton Park' not in main.get_text(' ', strip=True):
+                raise ValueError('Riccarton Park identity is missing from the club guide')
+            candidates = [image['src'] for image in main.select('.feature-tile img[src]')]
         if url == 'https://www.curragh.ie/about/':
             candidates.extend(match[1] for element in soup.select('main [style]')
                               for match in re.finditer(r'background-image\s*:\s*url\([\x22\x27]?([^\x22\x27)]+)[\x22\x27]?\)', element['style']))

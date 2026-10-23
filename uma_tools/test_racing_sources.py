@@ -513,6 +513,17 @@ class ResultEditionTests(unittest.TestCase):
                         html.replace('<article>', '<footer>').replace('</article>', '</footer>')]:
             with self.assertRaises(ValueError): operator_course_photos(changed, source, 'テラパ')
 
+    def test_riccarton_photo_belongs_to_the_named_club_facility_section(self):
+        source = 'https://racing.riccartonpark.nz/'
+        scene = '/sites/riccartonpark/files/2024-06/villas%20stand%20back%20drop.JPG'
+        html = ('<title>Canterbury Jockey Club - New Zealand Horse Racing</title>'
+                '<main><h1>Riccarton Park</h1><div class="feature-tile"><img src="'+scene+'"></div>'
+                '<img src="/sponsor.jpg"></main>')
+        photos = operator_course_photos(html, source, 'リッカートン')['images']
+        self.assertEqual(photos, [{'url': source.rstrip('/')+scene, 'label': '看台与草地观众区', 'source': source}])
+        for changed in [html.replace('Riccarton Park', 'Another Venue'), html.replace('feature-tile', 'sponsor')]:
+            with self.assertRaises(ValueError): operator_course_photos(changed, source, 'リッカートン')
+
     def test_arao_retrospective_photo_keeps_the_relocated_memorial_apart_from_food(self):
         source = 'https://www.keiba.go.jp/furlong/2024/20240110_01/'
         photo = '../img/20240110_01_05.jpg'

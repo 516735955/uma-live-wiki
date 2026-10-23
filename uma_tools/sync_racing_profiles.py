@@ -1130,17 +1130,28 @@ def collect_nar_course_photos(data):
     print('NAR venue photo profiles', sum(row.get('source_label') == 'NAR · 赛马场指南' for row in accepted.values()), flush=True)
 
 
-def collect_operator_course_photos(data):
+def collect_operator_course_photos(data, only=None):
     from racing_pipeline.courses import operator_course_photos
     courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
     catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('courses', {})
     accepted = data.setdefault('course_photos', {})
     failures = data.setdefault('course_photo_failures', {})
     for key, course in courses.items():
+        if only and key not in only: continue
         url = course.get('photo_source', '')
         if not url: continue
         try:
-            accepted[key] = operator_course_photos(fetch(url), url, catalog[key]['ja'])
+            profile = operator_course_photos(fetch(url), url, catalog[key]['ja'])
+            if course.get('local_photos'):
+                from sync_anime_assets import write_cover
+                from horses_pipeline.transport import http_get
+                for index, image in enumerate(profile['images'], 1):
+                    original = image['url']
+                    output = 'data/racing/media/'+key+'-'+str(index)+'.webp'
+                    write_cover({'source_url': original, 'output': output},
+                                fetch_image=lambda source: http_get(source, binary=True))
+                    image.update({'original': original, 'url': '/'+output})
+            accepted[key] = profile
             failures.pop(url, None)
         except (OSError, ValueError, KeyError) as error: failures[url] = str(error)[:150]
 

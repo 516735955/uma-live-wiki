@@ -43224,6 +43224,8 @@
       ]
     },
     "course-リッカートン": {
+      "photo_source": "https://racing.riccartonpark.nz/",
+      "local_photos": true,
       "zh": "列卡顿公园赛马场",
       "ja": "リッカートン",
       "en": "Riccarton Park",
