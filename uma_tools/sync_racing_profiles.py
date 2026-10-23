@@ -1179,7 +1179,10 @@ def collect_wikipedia_course_photos(data, only=None):
             if course.get('local_photos'): localize_course_photos(key, profile)
             accepted[key] = profile
             failures.pop(source, None)
-        except (OSError, ValueError, KeyError) as error: failures[source] = str(error)[:150]
+        except (OSError, RuntimeError, ValueError, KeyError) as error:
+            failures[source] = str(error)[:150]
+            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests', str(error), re.I):
+                break
 
 
 def collect_operator_course_photos(data, only=None):

@@ -33,6 +33,30 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_course_photo_rate_limit_preserves_accepted_and_previous_images(self):
+        from sync_racing_profiles import collect_wikipedia_course_photos
+        sources = ['https://en.wikipedia.org/wiki/Saratoga_Race_Course',
+                   'https://en.wikipedia.org/wiki/Woodbine_Racetrack',
+                   'https://en.wikipedia.org/wiki/Flemington_Racecourse']
+        courses = {str(i): {'photo_wikipedia': url, 'en': name} for i, (url, name) in enumerate(zip(sources,
+            ['Saratoga Race Course', 'Woodbine Racetrack', 'Flemington Racecourse']))}
+        previous = {'source_label': '维基百科 · 赛场照片', 'source': sources[1], 'images': [{'url': '/previous.webp'}]}
+        data = {'course_photos': {'1': previous}}
+        page = {'title': 'Saratoga Race Course', 'revisions': [{'slots': {'main': {'content':
+                '{{Infobox racecourse|Name=Saratoga Race Course|image=Saratoga Race Course aerial 2025.jpg}}'}}}]}
+        info = {'url': 'https://upload.wikimedia.org/wikipedia/commons/photo.jpg',
+                'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Saratoga_Race_Course_aerial_2025.jpg'}
+        replies = [{'query': {'pages': [page]}}, {'query': {'pages': [{'imageinfo': [info]}]}},
+                   RuntimeError("<HTTPError 429: 'Too Many Requests'>")]
+        with patch('sync_racing_profiles.read_json', return_value={'courses': courses}), \
+                patch('horses_pipeline.wikipedia.api_get', side_effect=replies) as api:
+            collect_wikipedia_course_photos(data)
+        self.assertIn('0', data['course_photos'])
+        self.assertEqual(data['course_photos']['1'], previous)
+        self.assertNotIn('2', data['course_photos'])
+        self.assertIn(sources[1], data['course_photo_failures'])
+        self.assertEqual(api.call_count, 3)
+
     def test_course_photographs_require_the_named_racing_venue(self):
         def page(title, content):
             return {'title': title, 'revisions': [{'slots': {'main': {'content': content}}}]}
