@@ -1641,7 +1641,7 @@ def build():
                         if fields.get(field):values.append([label,date_text(fields[field])])
                     if entry.get('reading'):item.setdefault('aliases',[]).append(entry['reading'])
                     if not external_registration: current.setdefault('status','已退役' if entry['status']=='retired' else '现役')
-                    if not current.get('paragraphs'):
+                    if not external_registration and not current.get('paragraphs'):
                         current['paragraphs']=[{'title':'人物资料','text':item['zh']+'曾任'+person_label(fields.get('所属',''))+('骑手。' if role=='jockey' else '调教师。') if entry['status']=='retired' else item['zh']+'是'+person_label(fields.get('所属',''))+('所属骑手。' if role=='jockey' else '所属调教师。')}]
                 for profile in official.get('hall_people', {}).values():
                     role = profile['role']

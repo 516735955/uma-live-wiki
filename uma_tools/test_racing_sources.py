@@ -1969,6 +1969,7 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(profile['birthplace'], 'Erath, Louisiana')
         self.assertEqual(profile['career'], '1973-1999')
         self.assertNotIn('earnings', profile)
+        self.assertEqual(museum_person(html.replace('Dec. 22', 'Dec, 22'), 'official-person', 'Randy P. Romero')['birthday'], '1957-12-22')
         with self.assertRaisesRegex(ValueError, 'full registered name'):
             museum_person(html, 'official-person', 'R. Romero')
 

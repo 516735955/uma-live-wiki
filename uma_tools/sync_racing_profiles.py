@@ -713,7 +713,7 @@ def collect_overseas_people(data):
     url='https://www.racingmuseum.org/hall-of-fame'
     failures=data.setdefault('overseas_person_failures',{})
     try:
-        entries=directory(fetch(url),url)
+        entries=directory(fetch(url,timeout=60),url)
     except (OSError,ValueError) as error:
         failures[url]=str(error)[:150];return
     catalog=read_json(ROOT/'data/racing/catalog.json',{})

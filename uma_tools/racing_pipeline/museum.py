@@ -118,10 +118,10 @@ def person(html, url, expected_name):
             label = cells[0].get_text(' ', strip=True)
             if label in ['Born', 'Career', 'Inducted']:
                 fields[label] = cells[1].get_text(' ', strip=True)
-    birth = re.fullmatch(r'([A-Za-z.]+\s+\d{1,2},\s*\d{4})(?:,\s*(.+))?', fields.get('Born', ''))
+    birth = re.fullmatch(r'([A-Za-z.]+,?\s+\d{1,2},\s*\d{4})(?:,\s*(.+))?', fields.get('Born', ''))
     if not birth or not re.fullmatch(r'\d{4}', fields.get('Inducted', '')):
         raise ValueError('American museum birth or induction fields are missing')
-    raw = birth[1].replace('.', '')
+    raw = re.sub(r'^([A-Za-z]+),\s*', r'\1 ', birth[1].replace('.', ''))
     birthday = None
     for pattern in ['%B %d, %Y', '%b %d, %Y']:
         try:
