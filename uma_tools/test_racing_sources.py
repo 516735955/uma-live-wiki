@@ -1042,6 +1042,25 @@ class ResultEditionTests(unittest.TestCase):
         html = '<div class="jockey_right"><table><tr><td><strong>莫雅</strong></td></tr></table></div><a href="?jockeyid=BH">布文</a><a href="https://example.org/zh-hk/local/information/jockeyprofile?jockeyid=BH">其他人</a><a href="?jockeyid=MR">簡歷</a>'
         self.assertEqual(jockey_links(html,source),{source:'莫雅',source.replace('=MR','=BH'):'布文'})
 
+    def test_hkjc_trainer_profile_keeps_role_code_and_full_identity(self):
+        from racing_pipeline.hkjc import trainer_profile, trainer_links
+        source = 'https://racing.hkjc.com/zh-hk/local/information/trainerprofile?Season=Current&TrainerId=WDJ'
+        english_source = source.replace('/zh-hk/', '/en-us/')
+        html = '<div class="trainer_right"><table><tr><td><b>韋達</b></td></tr><tr><td><b>年齡：</b>54歲</td></tr><tr><td><b>簡介：</b>2019年開始調教</td></tr><tr><td><b>成就：</b>十三屆冠軍騎師</td></tr><tr><td><b>獎金：</b>1000</td></tr></table></div><div class="trainer_left"><img src="//consvc.hkjc.com/TrainerProfile/WDJ.jpg?rev=1"></div><a href="?TrainerId=WDJ">簡歷</a><a href="https://example.org/zh-hk/local/information/trainerprofile?TrainerId=WDJ">其他人</a>'
+        english = '<div class="trainer_right"><table><tr><td><b>Douglas Whyte</b></td></tr></table></div>'
+        profile = trainer_profile(html,english,source,english_source,'Douglas Whyte')
+        self.assertEqual(trainer_links(html,source),{source:'韋達'})
+        self.assertEqual(profile['fields'],{'年齡':'54歲','背景':'2019年開始調教','重要成就':'十三屆冠軍騎師'})
+        self.assertEqual(profile['image'],'https://consvc.hkjc.com/TrainerProfile/WDJ.jpg?rev=1')
+        self.assertNotIn('birthday',profile)
+        for changed_source, changed_english, changed_html, name in [
+                (source,english_source.replace('=WDJ','=CS'),html,'Douglas Whyte'),
+                (source+'&trainerid=CS',english_source+'&trainerid=CS',html,'Douglas Whyte'),
+                (source,english_source.replace('trainerprofile','jockeyprofile'),html,'Douglas Whyte'),
+                (source,english_source,html.replace('/WDJ.jpg','/CS.jpg'),'Douglas Whyte'),
+                (source,english_source,html,'Douglas Moore')]:
+            with self.assertRaises(ValueError): trainer_profile(changed_html,english,changed_source,changed_english,name)
+
     def test_hkjc_jockey_book_keeps_bilingual_people_distinct_and_checks_scores(self):
         source = 'https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf'
         content = "The International Riders' Championship - 1998 Results\n                    Card No. Placing Score Card No. Placing Score Card No. Placing Score\n      冼毅力\n  6                 11 4 3 1 12 0 8 5 2 5\n Eric Saint-Martin\n      戴勝\n 14                 13 12 0 2 13 0 6 14 0 0\n Shane Dye\n"

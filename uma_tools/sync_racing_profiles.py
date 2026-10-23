@@ -600,6 +600,41 @@ def collect_hkjc_people(data):
     print('HKJC bilingual person profiles', len(profiles), 'unresolved sources', len(failures), flush=True)
 
 
+def collect_hkjc_trainers(data):
+    from datetime import date
+    from opencc import OpenCC
+    from racing_pipeline.hkjc import trainer_links, trainer_profile
+    overrides = read_json(ROOT/'data/racing/overrides.json', {})
+    index = overrides.get('source_identities', {}).get('hkjc_trainer_directory')
+    if not index: return
+    accepted = data.setdefault('hkjc_trainers', {})
+    failures = data.setdefault('hkjc_person_failures', {})
+    simplified = OpenCC('t2s').convert
+    people = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    try:
+        links = trainer_links(fetch(index), index)
+        if not links: raise ValueError('HKJC named trainer directory is missing')
+        failures.pop(index, None)
+    except (OSError, ValueError) as error:
+        failures[index] = str(error)[:150]; return
+    for source, name in links.items():
+        candidates = []
+        for key, person in people.items():
+            entry = {**person, **overrides.get('people', {}).get(key, {})}
+            english = entry.get('en') or (entry.get('ja') if re.fullmatch(r'[A-Za-z .\x27-]+',entry.get('ja','')) else '')
+            if 'trainer' in entry['roles'] and english and simplified(name) in {simplified(alias) for alias in [entry['zh'], *entry.get('aliases', [])]}:
+                candidates.append((key, english))
+        if len(candidates) != 1: continue
+        key, english = candidates[0]
+        english_source = source.replace('/zh-hk/', '/en-us/', 1)
+        try:
+            profile = trainer_profile(fetch(source), fetch(english_source), source, english_source, english)
+            accepted[key] = {**profile, 'observed_at': date.today().isoformat()}
+            failures.pop(source, None)
+        except (OSError, ValueError) as error: failures[source] = str(error)[:150]
+    print('HKJC bilingual trainer profiles', len(accepted), flush=True)
+
+
 def collect_wasj_people(data):
     from datetime import date
     from racing_pipeline.jra import wasj_news_links, wasj_profiles
@@ -712,6 +747,7 @@ def collect_japancup_people(data):
 
 def collect_overseas_people(data):
     collect_hkjc_people(data)
+    collect_hkjc_trainers(data)
     collect_wasj_people(data)
     collect_japancup_people(data)
     from racing_pipeline.museum import directory,person,name_key

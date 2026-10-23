@@ -76272,5 +76272,22 @@
     "https://japanracing.jp/_news2017/pdf/171123.pdf": "curl: (6) Could not resolve host: japanracing.jp",
     "https://japanracing.jp/_news2016/pdf/161124-05.pdf": "curl: (6) Could not resolve host: japanracing.jp",
     "https://japanracing.jp/_news2015/151126-02.html": "curl: (6) Could not resolve host: japanracing.jp"
+  },
+  "hkjc_trainers": {
+    "person-d.ホワイト": {
+      "name": "韋達",
+      "en": "Douglas Whyte",
+      "nationality": "",
+      "age": 54,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/TrainerProfile/WDJ.jpg?rev=204a1103a6ea4214818bbb87e72c36cc&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "54歲",
+        "背景": "出生於南非的韋達，從騎時已屢創佳績，奠下不朽傳奇。年僅兩歲時首次坐上馬背，在南非跟隨其現已離世的父親習騎，其父親也曾擔任騎師。從南非騎師學院畢業後，韋達很快便往海外尋求發展。1996年每逢週末，他都在新加坡策騎。1996/1997年度馬季初，他在香港履行短期合約。1997/1998年度馬季，他再度來港並開始在港長期策騎。他曾連續十三季雄踞香港冠軍騎師寶座。韋達於2019年正式掛靴，當時在港累積頭馬多達一千八百一十三場，他從騎期間贏得的主要一級賽冠軍，包括香港打吡大賽（2010年「極品絲綢」、2012年「陽明飛飛」、2013年「事事為王」）、香港盃（2013年「事事為王」）、香港一哩錦標（2013年「精彩日子」）、香港瓶（1998年「原居民」）以及女皇盃（1997年「倫敦新聞」、1998年「奔騰」、2011年「雄心威龍」）。韋達曾花數月時間，走訪歐洲、杜拜、南非及澳洲的世界頂級練馬師取經，學習馬房經營之道。他於2019年7月15日在沙田奧運馬房設廄，展開從練生涯。他從練首季合共取得四十四場頭馬，其後於2021年憑「玖寶」攻下三級賽一月盃，從練以來首次打開分級賽勝門。2021/2022年度馬季，韋達取得四十六場頭馬，為從練以來頭馬數目最多的一季，在練馬師榜上居第六位，該季韋達亦憑「當家猴王」及「將王」的出色表現，令他先後在百週年紀念短途盃、香港金盃及冠軍暨遮打盃三度揚威一級賽(包括從練後首場一級賽勝利）。他於2022/2023年度馬季憑「將王」增添兩項一級賽冠軍，攻下2023年卡塔爾一級賽酋長錦標及成功衛冕冠軍暨遮打盃。韋達於2023/2024年度馬季憑「電氣騎士」達至從練以來贏得二百場頭馬的里程碑。",
+        "重要成就": "香港冠軍騎師（自2000/2001至2012/2013年度連續十三季）；國際騎師錦標賽冠軍（2002年、2007年及2008年）；日本世界超級騎師大賽冠軍（2004年）；2013年4月7日一天內取得六勝（平了當時的香港紀錄）；從騎以來在港累積最多頭馬（一千八百一十三場）的紀錄保持者。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/trainerprofile?Season=Current&TrainerId=WDJ",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/trainerprofile?Season=Current&TrainerId=WDJ",
+      "observed_at": "2026-10-23"
+    }
   }
 }

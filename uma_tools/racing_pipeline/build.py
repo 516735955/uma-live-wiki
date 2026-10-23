@@ -1659,23 +1659,27 @@ def build():
                     current.setdefault('paragraphs', []).append({'title': '殿堂表彰', 'text': str(profile['year'])+'年以'+('骑手' if role == 'jockey' else '调教师')+'身份入选JRA殿堂。'})
                     item['sources'].append({'label': 'JRA · 殿堂人物档案', 'url': profile['source']})
                     item['sources'].append({'label': 'JRA · 殿堂表彰名单', 'url': profile['directory_source']})
-                if 'jockey' in role_data:
+                for role, section in [('jockey', 'hkjc_people'), ('trainer', 'hkjc_trainers')]:
+                    if role not in role_data: continue
                     from racing_pipeline.hkjc import person_key
                     spellings = {person_key(value) for value in [item.get('en',''),item.get('ja',''),*item.get('aliases',[])] if re.search(r'[A-Za-z]',value)}
-                    biography = official.get('hkjc_people', {}).get(key, {})
+                    biography = official.get(section, {}).get(key, {})
                     if biography and person_key(biography.get('en', '')) in spellings:
-                        current = role_data['jockey']
+                        current = role_data[role]
                         values = current.setdefault('facts', list(item['facts']))
                         if biography.get('nationality') and not any(fact[0] == '国籍' for fact in values):
                             values.append(['国籍', simplified(biography['nationality'])])
                         alias = simplified(biography['name'])
                         if alias != item['zh'] and alias not in item['aliases']: item['aliases'].append(alias)
-                        item['sources'].extend([{'label': '香港赛马会 · 骑手资料', 'url': biography['source']},
+                        item['sources'].extend([{'label': '香港赛马会 · '+('骑手' if role == 'jockey' else '调教师')+'资料', 'url': biography['source']},
                                                 {'label': '香港赛马会 · 英文身份资料', 'url': biography['identity_source']}])
                         if not any(image['url'] == biography['image'] for image in item['images']):
                             item['images'].append({'url': biography['image'], 'label': item['zh']+' · 香港赛马会资料照',
                                                    'source': biography['source'], 'credit': '香港赛马会'})
                         if not item.get('photo'): item['photo'] = item['images'][0]['url']
+                if 'jockey' in role_data:
+                    from racing_pipeline.hkjc import person_key
+                    spellings = {person_key(value) for value in [item.get('en',''),item.get('ja',''),*item.get('aliases',[])] if re.search(r'[A-Za-z]',value)}
                     results = [row for rows in official.get('hkjc_jockey_standings',{}).values() for row in rows if row['name_key'] in spellings]
                     if results:
                         entry = min(results, key=lambda row:(row['place'],-row['year']))

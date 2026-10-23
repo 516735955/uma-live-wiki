@@ -21,41 +21,61 @@ def person_key(value):
 
 
 def jockey_links(html, source):
+    return person_links(html, source, 'jockey')
+
+
+def trainer_links(html, source):
+    return person_links(html, source, 'trainer')
+
+
+def person_links(html, source, role):
     soup = BeautifulSoup(html, 'lxml')
     links = {}
-    heading = soup.select_one('.jockey_right tr b, .jockey_right tr strong')
+    heading = soup.select_one('.'+role+'_right tr b, .'+role+'_right tr strong')
     if heading and urlsplit(source).hostname == 'racing.hkjc.com': links[source] = heading.get_text(' ', strip=True)
     for anchor in soup.select('a[href]'):
         url = urljoin(source, anchor['href']); parsed = urlsplit(url)
-        code = parse_qs(parsed.query).get('jockeyid', [])
-        if parsed.hostname == 'racing.hkjc.com' and parsed.path == '/zh-hk/local/information/jockeyprofile' and len(code) == 1:
+        code = [value for key, values in parse_qs(parsed.query).items() if key.casefold() == role+'id' for value in values]
+        if parsed.hostname == 'racing.hkjc.com' and parsed.path == '/zh-hk/local/information/'+role+'profile' and len(code) == 1:
             name = anchor.get_text(' ', strip=True)
             if name and name not in ['簡歷','今季']: links[url] = name
     return links
 
 
 def jockey_profile(chinese_html, english_html, source, english_source, expected):
-    def code(url): return parse_qs(urlsplit(url).query).get('jockeyid', [])
-    if any(urlsplit(url).hostname != 'racing.hkjc.com' for url in [source, english_source]) or not code(source) or code(source) != code(english_source):
-        raise ValueError('HKJC bilingual jockey identities differ')
+    return person_profile(chinese_html, english_html, source, english_source, expected, 'jockey')
+
+
+def trainer_profile(chinese_html, english_html, source, english_source, expected):
+    return person_profile(chinese_html, english_html, source, english_source, expected, 'trainer')
+
+
+def person_profile(chinese_html, english_html, source, english_source, expected, role):
+    def code(url):
+        return [value for key, values in parse_qs(urlsplit(url).query).items() if key.casefold() == role+'id' for value in values]
+    if any(urlsplit(url).hostname != 'racing.hkjc.com' for url in [source, english_source]) or len(code(source)) != 1 or code(source) != code(english_source):
+        raise ValueError('HKJC bilingual person identities differ')
+    if any(urlsplit(url).path != '/'+language+'/local/information/'+role+'profile' for language,url in [('zh-hk',source),('en-us',english_source)]):
+        raise ValueError('HKJC person profile role or language differs')
     chinese = BeautifulSoup(chinese_html, 'lxml'); english = BeautifulSoup(english_html, 'lxml')
-    body, english_body = chinese.select_one('.jockey_right'), english.select_one('.jockey_right')
-    if not body or not english_body: raise ValueError('HKJC jockey biography is missing')
+    body, english_body = chinese.select_one('.'+role+'_right'), english.select_one('.'+role+'_right')
+    if not body or not english_body: raise ValueError('HKJC person biography is missing')
     name = body.select_one('tr b, tr strong'); english_name = english_body.select_one('tr b, tr strong')
     if not name or not english_name or person_key(english_name.get_text(' ', strip=True)) != person_key(expected):
-        raise ValueError('HKJC full English jockey name does not match the established person')
+        raise ValueError('HKJC full English person name does not match the established person')
     fields = {}
     for cell in body.select('td'):
         label = cell.find(['b','strong'])
         if not label: continue
         key = label.get_text(' ', strip=True).strip('：: ')
         if key == '簡介': key = '背景'
+        if key == '成就': key = '重要成就'
         if key not in ['年齡','背景','重要成就','國際騎師錦標賽往績']: continue
         fields[key] = cell.get_text(' ', strip=True)[len(label.get_text(' ', strip=True)):].strip()
     age = re.fullmatch(r'(\d+)歲', fields.get('年齡',''))
     nationality = next((cell.find_next_sibling('td').get_text(' ', strip=True).lstrip(':： ').strip()
                         for cell in chinese.select('td') if cell.get_text(strip=True) == '國籍' and cell.find_next_sibling('td')), '')
-    photos = [urljoin(source, image['src']) for image in chinese.select('.jockey_left img[src]')
+    photos = [urljoin(source, image['src']) for image in chinese.select('.'+role+'_left img[src]')
               if urlsplit(urljoin(source,image['src'])).hostname == 'consvc.hkjc.com'
               and urlsplit(urljoin(source,image['src'])).path.casefold().endswith('/'+code(source)[0].casefold()+'.jpg')]
     if len(photos) != 1 or not fields.get('背景'): raise ValueError('HKJC named portrait or biography is missing')

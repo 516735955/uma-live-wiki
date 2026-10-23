@@ -39770,7 +39770,22 @@
     "person-l.デットーリ": {"en": "Lanfranco Dettori", "aliases": ["Frankie Dettori"]},
     "person-u.リスポリ": {"zh": "李宝利", "en": "Umberto Rispoli", "aliases": ["利宝", "ウンベルト・リスポリ"], "sources": [{"label": "香港赛马会 · 骑手中英文姓名", "url": "https://www.hkjc.com/chinese/corporate/racing_news_item.asp?in_file=%2Fchinese%2Fnews%2F2015-12%2Fnews_2015120301552.html"}]},
     "person-k.デザーモ": {"en": "Kent J. Desormeaux", "aliases": ["Kent Desormeaux", "ケント・デザーモ"]},
-    "person-d.ホワイト": {"en": "Douglas Whyte"},
+    "person-d.ホワイト": {
+      "en": "Douglas Whyte",
+      "facts": [["生日", "1971-11-15"], ["出身", "南非 · 德班"]],
+      "identities": {
+        "jockey": {"paragraphs": [{"title": "骑乘经历", "text": "毕业于南非骑师学院，1996年首次短期赴香港策骑。自2000／01至2012／13马季连续十三届成为香港冠军骑手，2019年结束骑乘生涯。"}]},
+        "trainer": {
+          "paragraphs": [{"title": "调教经历", "text": "2019年7月15日在沙田奥运马房开始调教事业。2021年取得首场分级赛胜利，2021／22马季首次以调教师身份赢得一级赛，并在该季赢得百周年纪念短途杯、香港金杯及冠军暨遮打杯。"}],
+          "sources": [
+            {"label": "香港赛马会 · 调教师资料", "url": "https://racing.hkjc.com/zh-hk/local/information/trainerprofile?Season=Current&TrainerId=WDJ"},
+            {"label": "香港赛马会 · 英文身份资料", "url": "https://racing.hkjc.com/en-us/local/information/trainerprofile?Season=Current&TrainerId=WDJ"},
+            {"label": "香港赛马会 · 2015年人物资料", "url": "https://www.hkjc.com/english/corporate/racing_news_item.asp?in_file=%2Fenglish%2Fnews%2F2015-04%2Fnews_2015042301204.html"}
+          ]
+        }
+      },
+      "sources": [{"label": "香港赛马会 · 2015年女皇杯人物资料", "url": "https://www.hkjc.com/english/corporate/racing_news_item.asp?in_file=%2Fenglish%2Fnews%2F2015-04%2Fnews_2015042301204.html"}]
+    },
     "person-l.フィクシエロ": {
       "paragraphs": [{"title": "与东来兵的早期搭档", "text": "1985年9月策骑东来兵赢得出道的科西嘉赏，随后再赢勒蒙赏；同年在意大利两岁马大赛获得第三名，翌年在意大利德比获得第四名。"}],
       "sources": [{"label": "东来兵 · 生涯赛绩资料", "url": "https://www.ahonoora.com/tony_bin.html"}]
@@ -56255,6 +56270,7 @@
       "https://racing.hkjc.com/racing/overseas/chinese/20220626/S1/1/entries.aspx?para=%2F20220626%2FS1%2F1"
     ],
     "hkjc_jockey_directory": "https://racing.hkjc.com/zh-hk/local/information/jockeyprofile?jockeyid=MR&season=Previous",
+    "hkjc_trainer_directory": "https://racing.hkjc.com/zh-hk/local/information/trainerprofile?Season=Current&TrainerId=WDJ",
     "breednet_index": "https://www.breednet.com.au/stakes-race-results/stakes-races",
     "breednet_index_currency": "AUD",
     "breednet_event_names": {
