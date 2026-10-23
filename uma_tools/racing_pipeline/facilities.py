@@ -631,6 +631,22 @@ def farm_photos(html,url,name):
         if not photos: raise ValueError('Breeders Stallion Station facility photographs are missing')
         return list(photos.values())
     if farm_name(name) not in farm_name(text(soup)):return []
+    if url == 'https://z-stable.com/':
+        if farm_name(name) != '橋本牧場' or text(soup.title) != 'Z-STABLE|橋本牧場 北海道勇払郡安平町':
+            raise ValueError('Hayakita Hashimoto Farm website identity changed')
+        if not re.search(r'北海道勇払郡安平町早来守田\s*[6６][3３]', text(soup)):
+            raise ValueError('Hayakita Hashimoto Farm address is missing')
+        scenes = {'/img/top/top_gallery3.jpg': 'Z-STABLE场区与训练跑道',
+                  '/img/top/top_gallery5.jpg': 'Z-STABLE放牧围栏'}
+        photos = {}
+        for image in soup.select('img[src][alt="風景"]'):
+            original = urlsplit(urljoin(url, image['src']))
+            if original.hostname != 'z-stable.com' or original.path not in scenes: continue
+            source = original._replace(query='', fragment='').geturl()
+            photos[source] = {'url': source, 'type': scenes[original.path], 'reported_caption': image['alt'],
+                              'source': url, 'context_year': ''}
+        if len(photos) != len(scenes): raise ValueError('Hayakita Hashimoto Farm scenery photographs are missing')
+        return list(photos.values())
     if url == 'https://shimizubokujooo1.my.canva.site/':
         if farm_name(name) != '清水牧場' or text(soup.title) != '有限会社 清水牧場':
             raise ValueError('Shimizu Farm official website identity changed')

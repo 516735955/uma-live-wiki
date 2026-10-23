@@ -1911,6 +1911,17 @@ class ResultEditionTests(unittest.TestCase):
                         html.replace('（過去20年）', '一覧')]:
             with self.assertRaises(ValueError): breeders_station_history(changed, source)
 
+    def test_hayakita_hashimoto_scenery_uses_the_named_facility_and_its_address(self):
+        source = 'https://z-stable.com/'
+        html = '<title>Z-STABLE|橋本牧場 北海道勇払郡安平町</title><p>北海道勇払郡安平町早来守田６３</p>'
+        html += '<img alt="風景" src="./img/top/top_gallery3.jpg"><img alt="風景" src="./img/top/top_gallery5.jpg">'
+        html += '<img alt="馬" src="./img/top/horse.jpg">'
+        photos = farm_photos(html, source, '橋本牧場')
+        self.assertEqual(len(photos), 2)
+        self.assertTrue(all(photo['url'].startswith(source+'img/top/top_gallery') for photo in photos))
+        for changed in [html.replace('早来守田６３', '新冠町'), html.replace('top_gallery5.jpg', 'horse.jpg'), html.replace('alt="風景"', 'alt="馬"')]:
+            with self.assertRaises(ValueError): farm_photos(changed, source, '橋本牧場')
+
     def test_breeders_station_images_stay_inside_the_facility_section(self):
         source = 'https://www.breeders.co.jp/pages/28/detail=1/b_id=548/r_id=86#block548-86'
         html = '<div id="block548-86"><div class="record-title">ブリーダーズ・スタリオン・ステーション</div>'

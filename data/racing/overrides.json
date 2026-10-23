@@ -39476,11 +39476,11 @@
     "farm-0000003258": {
       "country": "日本",
       "zh": "桥本牧场（早来）",
-      "aliases": ["桥本牧场", "（善）桥本牧场", "マルゼン橋本牧場"],
+      "aliases": ["桥本牧场", "（善）桥本牧场", "マルゼン橋本牧場", "Z-STABLE", "ゼットステーブル"],
       "description": "位于北海道早来，丸善斯基的出生地与种牡马生活所在地。",
-      "facts": [["所在地", "北海道勇拂郡安平町早来守田"], ["历史场主", "桥本善吉"], ["职能", "赛马生产与繁殖"]],
-      "paragraphs": [{"title": "早来的桥本牧场", "text": "桥本牧场位于北海道早来。1974年，已在海外受胎的母马希尔在这里生下丸善斯基。丸善斯基退役后在牧场开始种牡马生活，去世后也安葬于此。"}],
-      "sources": [{"label": "赛马故乡向导 · 早来桥本牧场", "url": "https://uma-furusato.com/search_farm/1201.html"}, {"label": "赛马故乡向导 · 丸善斯基与牧场", "url": "https://uma-furusato.com/search_horse/0000069360.html"}, {"label": "日刊竞马 · 早来生产登记与历史资料", "url": "https://www.nikkankeiba.com/jra50/27/27.html"}],
+      "facts": [["所在地", "北海道勇拂郡安平町早来守田63"], ["历史场主", "桥本善吉"], ["职能", "赛马生产与繁殖"]],
+      "paragraphs": [{"title": "早来的桥本牧场", "text": "桥本牧场位于北海道早来。1974年，已在海外受胎的母马希尔在这里生下丸善斯基。丸善斯基退役后在牧场开始种牡马生活，去世后也安葬于此。"}, {"title": "繁殖与育成设施", "text": "同址的Z-STABLE（桥本牧场）由桥本善太经营，以繁殖、中期育成为主，也承担赛马训练。官网列有200米室内跑道、1000米室外跑道及800米训练坡道。"}],
+      "sources": [{"label": "赛马故乡向导 · 早来桥本牧场", "url": "https://uma-furusato.com/search_farm/1201.html"}, {"label": "赛马故乡向导 · 丸善斯基与牧场", "url": "https://uma-furusato.com/search_horse/0000069360.html"}, {"label": "日刊竞马 · 早来生产登记与历史资料", "url": "https://www.nikkankeiba.com/jra50/27/27.html"}, {"label": "Z-STABLE · 官方场区照片", "url": "https://z-stable.com/"}, {"label": "Z-STABLE · 桥本牧场设施介绍", "url": "https://z-stable.com/about/"}, {"label": "JAIRS · 2012年桥本牧场所在地登记", "url": "https://www.jairs.jp/contents/tokei/tokei_pdf/12-121.pdf"}],
       "visits": [{"name": "丸善斯基墓所", "type": "不开放", "paragraphs": ["墓所不接受一般墓参。"], "facts": [["核验日期", "2026-10-15"]], "url": "https://uma-furusato.com/search_horse/0000069360.html"}]
     },
     "farm-0000002543": {

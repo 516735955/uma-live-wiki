@@ -38582,6 +38582,22 @@
         "source": "https://uma-furusato.com/winner_info/37065.html",
         "context_year": "2007"
       }
+    ],
+    "farm-0000003258": [
+      {
+        "url": "https://z-stable.com/img/top/top_gallery3.jpg",
+        "type": "Z-STABLE场区与训练跑道",
+        "reported_caption": "風景",
+        "source": "https://z-stable.com/",
+        "context_year": ""
+      },
+      {
+        "url": "https://z-stable.com/img/top/top_gallery5.jpg",
+        "type": "Z-STABLE放牧围栏",
+        "reported_caption": "風景",
+        "source": "https://z-stable.com/",
+        "context_year": ""
+      }
     ]
   },
   "farm_image_failures": {},
