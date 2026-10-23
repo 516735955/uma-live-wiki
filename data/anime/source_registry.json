@@ -1,6 +1,8 @@
 {
   "schema_version": 1,
   "sources": [
+    {"id":"s1-e10-takahashi-202203","kind":"reference","label":"高桥一友 ·《社会系统研究》第25号，第28页","url":"https://repository.kulib.kyoto-u.ac.jp/dspace/bitstream/2433/275611/1/soc.sys_25_19.pdf#page=10","observed_at":"2026-10-24"},
+    {"id":"race-fact-jbis-19991031-105-11","kind":"race_record","label":"JRA · 1999 秋季天皇赏","url":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005199904081119991031/2F","observed_at":"2026-10-24"},
     {"id":"s1-e06-boomapp","kind":"reference","label":"Boom App Games · 第一季第6话赛事记录","url":"https://umamusume.boom-app.wiki/entry/6round","observed_at":"2026-10-23"},
     {"id":"race-fact-jbis-19980712-109-11","kind":"race_record","label":"JRA · 1998 宝冢纪念","url":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009199803081119980712/6D","observed_at":"2026-10-23"},
     {"id":"s1-e08-famitsu-20210627","kind":"reference","label":"Fami通 · 第一季第8话与1999年宝冢纪念","url":"https://www.famitsu.com/news/202106/27224955.html","observed_at":"2026-10-23"},
