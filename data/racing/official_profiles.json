@@ -73098,6 +73098,145 @@
       },
       "image_file": "",
       "source": "https://ja.wikipedia.org/wiki/%E7%A6%8F%E6%B0%B8%E4%BA%8C%E4%B8%89%E9%9B%84"
+    },
+    "person-o.ペリエ": {
+      "name": "Olivier Peslier",
+      "birthday": "1973-01-12",
+      "death": "",
+      "birthplace": "Château-Gontier, Mayenne",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Olivier_Peslier"
+    },
+    "person-m.キネーン": {
+      "name": "Michael Kinane",
+      "birthday": "1959-06-22",
+      "death": "",
+      "birthplace": "Killenaule, County Tipperary, Ireland",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Michael-Kinane.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Michael_Kinane",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Michael-Kinane.jpg"
+    },
+    "person-d.オリヴァー": {
+      "name": "Damien Oliver",
+      "birthday": "1972-06-22",
+      "death": "",
+      "birthplace": "Perth, Western Australia",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Damien Oliver (cropped).jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Damien_Oliver",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Damien_Oliver_%28cropped%29.jpg"
+    },
+    "person-m.バルザローナ": {
+      "name": "Mickaël Barzalona",
+      "birthday": "1991-08-03",
+      "death": "",
+      "birthplace": "Avignon, France",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Mickael_Barzalona_at_45th_Japan_Cup.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Mickael_Barzalona",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mickael_Barzalona_at_45th_Japan_Cup.jpg/960px-Mickael_Barzalona_at_45th_Japan_Cup.jpg"
+    },
+    "person-a.シュタルケ": {
+      "name": "Andrasch Starke",
+      "birthday": "1974-01-04",
+      "death": "",
+      "birthplace": "Germany",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "アンドレアシュ•シュタルケ_20250427.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Andrasch_Starke",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/%E3%82%A2%E3%83%B3%E3%83%89%E3%83%AC%E3%82%A2%E3%82%B7%E3%83%A5%E2%80%A2%E3%82%B7%E3%83%A5%E3%82%BF%E3%83%AB%E3%82%B1_20250427.jpg/960px-%E3%82%A2%E3%83%B3%E3%83%89%E3%83%AC%E3%82%A2%E3%82%B7%E3%83%A5%E2%80%A2%E3%82%B7%E3%83%A5%E3%82%BF%E3%83%AB%E3%82%B1_20250427.jpg"
+    },
+    "person-z.パートン": {
+      "name": "Zac Purton",
+      "birthday": "1983-01-03",
+      "death": "",
+      "birthplace": "Lismore, New South Wales, Australia",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Zac Purton 20260219.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Zac_Purton",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Zac_Purton_20260219.jpg"
+    },
+    "person-c.アスムッセン": {
+      "name": "Cash Asmussen",
+      "birthday": "1962-03-15",
+      "death": "",
+      "birthplace": "Agar, South Dakota",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Cash_Asmussen"
+    },
+    "person-m.ギュイヨン": {
+      "name": "Maxime Guyon",
+      "birthday": "1989-05-07",
+      "death": "",
+      "birthplace": "Laval, Mayenne",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Maxime_Guyon"
+    },
+    "person-d.ホワイト": {
+      "name": "Douglas Whyte",
+      "birthday": "1971-11-15",
+      "death": "",
+      "birthplace": "Johannesburg, South Africa",
+      "identities": {
+        "jockey": {},
+        "trainer": {}
+      },
+      "image_file": "",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Douglas_Whyte"
+    },
+    "person-johndunlop": {
+      "name": "John Leeper Dunlop",
+      "birthday": "1939-07-10",
+      "death": "2018-07-07",
+      "birthplace": "Tetbury, England",
+      "identities": {
+        "trainer": {}
+      },
+      "image_file": "",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/John_Dunlop_%28racehorse_trainer%29"
+    },
+    "person-c.ロペス": {
+      "name": "Chuck Lopez",
+      "birthday": "1960-08-04",
+      "death": "",
+      "birthplace": "Brooklyn, New York",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Chuck Lopez.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Chuck_C._Lopez",
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Chuck_Lopez.jpg/960px-Chuck_Lopez.jpg"
     }
   },
   "wikipedia_person_failures": {
@@ -73127,7 +73266,11 @@
     "青木達彦": "Named racing biography is not available",
     "加藤一成": "Named racing biography is not available",
     "原隆男": "Named racing biography is not available",
-    "後藤四季治": "Named racing biography is not available"
+    "後藤四季治": "Named racing biography is not available",
+    "en:Frank Ritchie": "Named English racing biography is missing or ambiguous",
+    "en:John Andrew Reid": "Named English racing biography is missing or ambiguous",
+    "en:Lanfranco Dettori": "Named English racing biography is missing or ambiguous",
+    "en:Brenton Avdulla": "Named English racing biography is missing or ambiguous"
   },
   "hall_horse_failures": {
     "https://www.jra.go.jp/gallery/dendo/horse19/": "JRA hall horse name, birth year or parents conflict with the prototype",
