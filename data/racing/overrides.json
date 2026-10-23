@@ -39838,6 +39838,10 @@
         {
           "label": "JBBA 牧场经营与传承采访（2007）",
           "url": "https://uma-furusato.com/winner_info/37064.html"
+        },
+        {
+          "label": "JBBA 稻原牧场放牧地与厩舍（2007）",
+          "url": "https://uma-furusato.com/winner_info/37065.html"
         }
       ],
       "visits": [
@@ -39933,6 +39937,10 @@
           "url": "https://uma-furusato.com/search_farm/1190.html"
         },
         {"label": "优骏 · 米浴与生产牧场", "url": "https://www.yushunweb.jp/story/story21/704/"
+        },
+        {
+          "label": "JBBA 乌托邦牧场设施采访（2016）",
+          "url": "https://uma-furusato.com/winner_info/85730.html"
         }
       ],
       "visits": [
@@ -42242,6 +42250,7 @@
         "草地"
       ],
       "official_url": "https://wingatui.co.nz/",
+      "photo_source": "https://wingatui.co.nz/",
       "directory_source": "https://events.loveracing.nz/clubs",
       "directory_name": "Wingatui Racecourse",
       "directory_host": "Otago RC",

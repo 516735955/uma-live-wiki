@@ -62,14 +62,15 @@ class ResultEditionTests(unittest.TestCase):
 
     def test_new_zealand_course_photos_read_the_named_venue_header_only(self):
         from racing_pipeline.courses import operator_course_photos
-        source = 'https://racingtearoha.co.nz/'
-        scene = '/sites/tearoha/files/2024-10/LR_TeAroha_June24%27-7647.jpg'
-        html = '<title>Racing Te Aroha - Racing Te Aroha</title><div class="content-page-header__background-image"><img class="image image--bgn-image" src="'+scene+'"></div><img src="/sponsor.jpg"><img src="/TeRapa.jpg">'
-        profile = operator_course_photos(html, source, 'テアロハ')
-        self.assertEqual([image['url'] for image in profile['images']], [source.rstrip('/')+scene])
-        for changed in [html.replace('content-page-header__background-image', 'sponsor'), html.replace('<title>Racing Te Aroha - Racing Te Aroha</title>', '<title>Another Club</title>')]:
-            with self.assertRaises(ValueError): operator_course_photos(changed, source, 'テアロハ')
-        with self.assertRaises(ValueError): operator_course_photos(html, source, 'テラパ')
+        for source, name, title, scene in [
+                ('https://racingtearoha.co.nz/', 'テアロハ', 'Racing Te Aroha - Racing Te Aroha', '/sites/tearoha/files/2024-10/LR_TeAroha_June24%27-7647.jpg'),
+                ('https://wingatui.co.nz/', 'ウィンガツイ', 'Otago Racing Club - Otago Racing Club', '/sites/wingatui/files/2025-07/Website%20front%20.jpg')]:
+            html = '<title>'+title+'</title><div class="content-page-header__background-image"><img class="image image--bgn-image" src="'+scene+'"></div><img src="/sponsor.jpg"><img src="/TeRapa.jpg">'
+            profile = operator_course_photos(html, source, name)
+            self.assertEqual([image['url'] for image in profile['images']], [source.rstrip('/')+scene])
+            for changed in [html.replace('content-page-header__background-image', 'sponsor'), html.replace('<title>'+title+'</title>', '<title>Another Club</title>')]:
+                with self.assertRaises(ValueError): operator_course_photos(changed, source, name)
+            with self.assertRaises(ValueError): operator_course_photos(html, source, 'テラパ')
 
     def test_japancup_person_birthdays_do_not_use_horse_dates_or_jra_debut_dates(self):
         from racing_pipeline.jra import japancup_people

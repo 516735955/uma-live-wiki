@@ -38550,6 +38550,38 @@
         "source": "https://uma-furusato.com/winner_info/36540.html",
         "context_year": "2005"
       }
+    ],
+    "farm-0000001638": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_2l-7ab904fa83719696f6b513378c27305bbccb388b171ef770c372574bb02e2650.jpg",
+        "type": "放牧地",
+        "reported_caption": "ユートピア牧場の厩舎と放牧地",
+        "source": "https://uma-furusato.com/winner_info/85730.html",
+        "context_year": "2016"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/copy_4l-e9103b24b3ef16f992ef68bbe6d8385623e62b4791b4e8a4b7541a278336415b.jpg",
+        "type": "牧场标志",
+        "reported_caption": "ユートピア牧場の看板",
+        "source": "https://uma-furusato.com/winner_info/85730.html",
+        "context_year": "2016"
+      }
+    ],
+    "farm-0000001491": [
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/4be3b773a0471b9c13fc545c0e1fb59ed1c00bf5d46a5f65586b9a9edf4c9915.jpg",
+        "type": "放牧地",
+        "reported_caption": "まだ雪も薄化粧の稲原牧場の放牧地",
+        "source": "https://uma-furusato.com/winner_info/37065.html",
+        "context_year": "2007"
+      },
+      {
+        "url": "https://uma-furusato.com/archives/011/202103/c0b611382aad00154e60ff4cdac6221061dee738d367a7edaec9117e8b83e16f.jpg",
+        "type": "厩舍",
+        "reported_caption": "繁殖馬の厩舎",
+        "source": "https://uma-furusato.com/winner_info/37065.html",
+        "context_year": "2007"
+      }
     ]
   },
   "farm_image_failures": {},
@@ -72642,6 +72674,18 @@
           "url": "https://wellingtonracing.co.nz/sites/wellingtonracing/files/2026-09/LR_WellingtonCup-4776.jpg",
           "label": "草地赛道与观赛区",
           "source": "https://wellingtonracing.co.nz/"
+        }
+      ]
+    },
+    "course-ウィンガツイ": {
+      "name": "ウィンガツイ",
+      "source": "https://wingatui.co.nz/",
+      "source_label": "赛马场运营方 · 场地介绍",
+      "images": [
+        {
+          "url": "https://wingatui.co.nz/sites/wingatui/files/2025-07/Website%20front%20.jpg",
+          "label": "草地赛道的起跑实景",
+          "source": "https://wingatui.co.nz/"
         }
       ]
     }
