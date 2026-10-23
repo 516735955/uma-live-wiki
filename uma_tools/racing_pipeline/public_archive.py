@@ -337,7 +337,8 @@ def annual_order_result(order, expected, horse):
     own[0]['prototype_id'] = horse['id']; own[0]['horse']['url'] = horse.get('jbis', '')
     own[0]['career_source'] = expected['source_url']
     for field in ['time', 'popularity', 'weight']:
-        if expected.get(field) is not None: own[0][field] = expected[field]
+        if expected.get(field) is not None and not (field == 'time' and re.fullmatch(r'[\s―—‐–-]+', str(expected[field]))):
+            own[0][field] = expected[field]
     jockey = expected.get('jockey')
     if jockey: own[0]['jockey'] = jockey if isinstance(jockey, dict) else {'name': jockey, 'url': ''}
     return {'id': race_id, 'date': expected['date'], 'name': expected['name'], 'en': order['name'],
@@ -347,6 +348,61 @@ def annual_order_result(order, expected, horse):
             'condition': expected.get('condition', ''), 'source_url': order['source'], 'source_language': order.get('source_language', 'en'),
             'source_label': order.get('source_label', 'Phalaris Project · 历史全场名单'),
             'additional_sources': [{'label': '生涯赛历', 'url': expected['source_url']}]}
+
+
+def newspaper_report_result(html, url, expected_title, expected, horse):
+    """Read a dated newspaper report with an explicit complete finishing order."""
+    from fractions import Fraction
+    soup = BeautifulSoup(html, 'lxml')
+    parsed = urlsplit(url)
+    published = soup.select_one('meta[property="article:published_time"][content]')
+    canonical = soup.select_one('link[rel="canonical"][href]')
+    archive_date = re.fullmatch(r'/archives/la-xpm-(\d{4}-\d{2}-\d{2})-[^/]+-story\.html', parsed.path)
+    if (parsed.hostname != 'www.latimes.com' or not archive_date or not published or not canonical
+            or canonical['href'] != url or text(soup.find('h1')) != expected_title):
+        raise ValueError('Newspaper report identity, headline or publication is missing')
+    day = calendar_date.fromisoformat(expected['date'])
+    reported = calendar_date.fromisoformat(published['content'][:10])
+    if archive_date[1] != reported.isoformat() or (reported - day).days != 1:
+        raise ValueError('Newspaper report does not follow the dated career start')
+    body = soup.select_one('article [data-element="story-body"]')
+    paragraphs = [text(p) for p in body.select('p')] if body else []
+    name = r"[A-Z][A-Za-z’'.]*(?:[ -][A-Z][A-Za-z’'.]*)*"
+    course = expected.get('course_english', '')
+    race_name = expected.get('english_name', '')
+    if not course or not race_name: raise ValueError('Newspaper race or course identity is missing')
+    intro = [match for p in paragraphs if (match := re.search(
+        rf'\b({name}) (?:fought|held) off (?:favored )?({name}) .*?\bto win the \$[\d,]+ '
+        rf'{re.escape(race_name)} by (a head|a neck|a nose) {day.strftime("%A")} at {re.escape(course)}\.', p))]
+    finish = [match for p in paragraphs if (match := re.fullmatch(
+        rf'({name}), .*?was .*? ahead of ({name}), who .*?better than ({name})\. '
+        r'(.+?) completed the order of finish(?: after (.+?) (?:were|was) scratched)?\.', p))]
+    if len(intro) != 1 or len(finish) != 1 or intro[0][2] != finish[0][1]:
+        raise ValueError('Newspaper report has no unique, linked complete finishing order')
+    winner = intro[0][1]
+    performance = [match for p in paragraphs if (match := re.search(
+        rf'\b{re.escape(winner)}, .*?\bcovered the (\d+(?: \d+/\d+)?|\d+/\d+) miles on (turf|dirt) '
+        rf'in (\d+:\d{{2}}(?:\.\d+)?) in his first collaboration with ({name})\.$', p))]
+    if len(performance) != 1: raise ValueError('Newspaper winner distance, surface or timing is missing')
+    detail = performance[0]
+    distance = float(sum(Fraction(part) for part in detail[1].split())) * 1609.344
+    if abs(distance - float(expected.get('distance') or 0)) > 0.01 or expected.get('surface') != {'turf':'芝','dirt':'ダート'}[detail[2]]:
+        raise ValueError('Newspaper distance or surface conflicts with the career')
+    def names(raw):
+        values = re.split(r',\s*(?:and\s+)?|\s+and\s+', raw)
+        if not values or any(not re.fullmatch(name, value) for value in values):
+            raise ValueError('Newspaper finishing list contains an unsupported name or status')
+        return values
+    ordered = [winner, finish[0][1], finish[0][2], finish[0][3], *names(finish[0][4])]
+    rows = [{'place':str(index), 'name':value, 'url':''} for index, value in enumerate(ordered, 1)]
+    if finish[0][5]: rows.extend({'place':'SCR', 'name':value, 'url':''} for value in names(finish[0][5]))
+    slug = re.sub(r'[^a-z0-9]+', '-', race_name.casefold()).strip('-')
+    order = {'id':'report-'+day.strftime('%Y%m%d')+'-'+slug, 'year':day.year, 'name':race_name,
+             'rows':rows, 'source':url, 'source_label':'洛杉矶时报 · 同期全场名次'}
+    race = annual_order_result(order, expected, horse)
+    race['entrants'][0].update(time=detail[3], jockey={'name':detail[4], 'url':''})
+    race['entrants'][1]['margin'] = {'a head':'头差','a neck':'颈差','a nose':'鼻差'}[intro[0][3]]
+    return race
 
 
 def distance_value(value):

@@ -12,7 +12,7 @@ from racing_pipeline.jra import parse_jra_horse, retrospective_horse, parse_jra_
 from racing_pipeline.courses import jra_course_photos, nar_course_photos, operator_course_photos, atc_tracks, chronicle_tracks, loveracing_courses, course_name, australian_operator_tracks
 from racing_pipeline.nar import parse_person as parse_nar_person
 from racing_pipeline.public_archive import profile as parse_public_profile, result as parse_public_result, distance_value, english_result_table, english_horse_profile, annual_finishing_orders, annual_order_result, annual_horse_profile, irish_horse_links, irish_full_result, irish_search_profiles, ranked_post_order
-from racing_pipeline.public_archive import archive_entrant_profile
+from racing_pipeline.public_archive import archive_entrant_profile, newspaper_report_result
 from racing_pipeline.race_terms import jockey_club_history, wikipedia_race_history
 from sync_racing_names import birthday as name_source_birthday, pending_names, approved_names, display_name, collect_table_names
 from datetime import date
@@ -381,6 +381,49 @@ class ResultEditionTests(unittest.TestCase):
         for changed in [html.replace('3º Sensational Score', ''), html.replace('2º Dakota Phone', '1º Dakota Phone'),
                         html.replace('3º Sensational Score', '3º Dakota Phone')]:
             with self.assertRaises(ValueError): annual_order_result(ranked_post_order(changed, source, title, expected['date'], 'Allowance'), expected, horse)
+
+    def test_newspaper_full_order_separates_scratches_and_keeps_actual_earnings_unknown(self):
+        source = 'https://www.latimes.com/archives/la-xpm-1990-10-18-sp-100-story.html'
+        html = ('<meta property="article:published_time" content="1990-10-18T07:00:00">'
+                '<link rel="canonical" href="'+source+'"><h1>Example race report</h1>'
+                '<article><div data-element="story-body">'
+                '<p>Story Winner fought off favored Second Runner in the final stages to win the $100,000 '
+                'Example Handicap by a head Wednesday at Example Park.</p>'
+                '<p>After a break, Story Winner, who had returned, covered the 1 1/4 miles on turf '
+                'in 1:58 in his first collaboration with Example Rider.</p>'
+                '<p>Second Runner, the favorite, was two lengths ahead of Third Runner, who was a length '
+                'better than Fourth Runner. Sample Horse, Sixth Runner, Seventh Runner and Eighth Runner '
+                'completed the order of finish after Ninth Runner and Tenth Runner were scratched.</p>'
+                '</div></article>')
+        expected = {'date':'1990-10-17','name':'架空競走','english_name':'Example Handicap',
+                    'track':'架空競馬場','course_english':'Example Park','field':8,'place':'5',
+                    'distance':2011.68,'surface':'芝','source_url':'https://example.com/career','time':'2:00.0'}
+        horse = {'id':'sample','en':'Sample Horse','jbis':'https://example.com/horse'}
+        race = newspaper_report_result(html, source, 'Example race report', expected, horse)
+        self.assertEqual(race['field'], 8)
+        self.assertEqual([row['place'] for row in race['entrants']], [*map(str, range(1,9)),'取消','取消'])
+        self.assertEqual(race['entrants'][0]['time'], '1:58')
+        self.assertEqual(race['entrants'][0]['jockey']['name'], 'Example Rider')
+        self.assertEqual(race['entrants'][1]['margin'], '头差')
+        self.assertEqual(race['entrants'][4]['prototype_id'], 'sample')
+        self.assertEqual(race['entrants'][4]['time'], '2:00.0')
+        unknown_time = newspaper_report_result(html, source, 'Example race report', {**expected,'time':'―'}, horse)
+        self.assertEqual(unknown_time['entrants'][4]['time'], '')
+        self.assertTrue(all(row['earnings'] is None for row in race['entrants']))
+        self.assertNotIn('published_prizes', race)
+        no_scratches = html.replace(' after Ninth Runner and Tenth Runner were scratched', '')
+        self.assertEqual(len(newspaper_report_result(no_scratches, source, 'Example race report', expected, horse)['entrants']), 8)
+        for changed in [html.replace('Seventh Runner and Eighth Runner', 'Seventh Runner'),
+                        html.replace('Seventh Runner and Eighth Runner', 'Seventh Runner and Sixth Runner'),
+                        html.replace('1 1/4 miles', '1 1/2 miles'), html.replace('on turf', 'on dirt'),
+                        html.replace('Wednesday at', 'Tuesday at'), html.replace('Second Runner, the favorite', 'Other Runner, the favorite'),
+                        html.replace('1990-10-18T07:00:00', '1990-10-19T07:00:00'),
+                        html.replace('href="'+source, 'href="https://other.example/'),
+                        html.replace('Example race report', 'Another report')]:
+            with self.assertRaises(ValueError): newspaper_report_result(changed, source, 'Example race report', expected, horse)
+        for change in [{'place':'4'},{'field':7},{'date':'1990-10-16'},{'course_english':'Other Park'},
+                       {'english_name':'Other Handicap'}]:
+            with self.assertRaises(ValueError): newspaper_report_result(html, source, 'Example race report', {**expected,**change}, horse)
 
     def test_jra_private_use_title_keeps_the_verified_kanji(self):
         self.assertEqual(jra_race_title('\ue60e坂山特別'), '逢坂山特別')

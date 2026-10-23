@@ -1,5 +1,11 @@
 {
   "names": {
+    "Polar Boy": "北极男孩",
+    "Port Washington": "华盛顿港",
+    "Malo Malo": "马洛马洛",
+    "Brisque": "布里斯克",
+    "Davon": "戴文",
+    "College Green": "学院绿地",
     "アグネスヒロイン": "爱丽女主角",
     "アズマリーフ": "东之叶",
     "エイシンスポーケン": "荣进斯波坎",
@@ -37102,7 +37108,7 @@
     "オークツリー招待H": "橡树邀请让磅赛",
     "ハリウッドターフCH": "好莱坞草地杯",
     "ハリウッドターフH": "好莱坞草地让磅赛",
-    "ヘンリーPラッセルH": "亨利拉塞尔让磅赛",
+    "ヘンリーPラッセルH": "亨利·P·拉塞尔让磅赛",
     "ゴールデンゲートH": "金门让磅赛",
     "クルセイダーH": "十字军让磅赛",
     "ダリルズジョイS": "达里尔之乐锦标",
@@ -44648,6 +44654,14 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-ヘンリーpラッセルh": {
+      "zh": "亨利·P·拉塞尔让磅赛",
+      "en": "Henry P. Russell Handicap",
+      "description": "美国圣安妮塔赛马场的草地让磅赛，管家侍从曾于1990年参赛。",
+      "paragraphs": [{"title": "1990年比赛与管家侍从", "text": "1990年10月17日的比赛在圣安妮塔草地上举行，赛程为1¼英里（约2012米），八匹马正式出赛，另有两匹取消。管家侍从获得第五名，胜出的是由贝兹策骑的卓越沟通者。"}],
+      "facts": [["1990年赛程", "草地1¼英里（2011.68米）"]],
+      "sources": [{"label": "洛杉矶时报 · 1990年同期赛后报道", "url": "https://www.latimes.com/archives/la-xpm-1990-10-18-sp-3653-story.html"}]
+    },
     "event-サウジダービー": {
       "description": "沙特杯赛马日的三岁马泥地赛事，青春永驻于2024年夺冠。",
       "paragraphs": [
@@ -55985,6 +55999,12 @@
     ],
     "ranked_result_posts": [
       {
+        "url": "https://www.latimes.com/archives/la-xpm-1990-10-18-sp-3653-story.html",
+        "title": "Great Communicator Snaps Winless Streak in Russell",
+        "format": "newspaper_report", "course_english": "Santa Anita",
+        "prototype_id": "pay_the_butler", "date": "1990-10-17", "english_name": "Henry P. Russell Handicap"
+      },
+      {
         "url": "https://dubaimillennium.blogspot.com/2008/10/oak-tree-at-santa-anita-stakes-52000.html",
         "title": "OAK TREE AT SANTA ANITA (Stakes - \"52.000$\") - CASINO DRIVE",
         "prototype_id": "casinodrive", "date": "2008-10-12", "english_name": "Allowance",
@@ -56055,6 +56075,7 @@
       "F.FUKUNAGA": "福永二三雄"
     },
     "jockey": {
+      "Russell Baze": "R.ベイズ",
       "濱中俊": "浜中俊",
       "G.モス": "GERALD MOSSE",
       "G M STEWART": "G.M.スチュワート",

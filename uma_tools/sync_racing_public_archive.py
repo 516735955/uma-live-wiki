@@ -310,7 +310,7 @@ def collect_irish_results(data, originals, overrides):
 
 
 def collect_ranked_posts(data, originals, overrides):
-    from racing_pipeline.public_archive import ranked_post_order
+    from racing_pipeline.public_archive import ranked_post_order, newspaper_report_result
     definitions = overrides.get('source_identities', {}).get('ranked_result_posts', [])
     for definition in definitions:
         source = definition['url']; key = definition['prototype_id']
@@ -322,22 +322,30 @@ def collect_ranked_posts(data, originals, overrides):
             expected = corrected_career_record(records[0], career.get('source_url'),
                                                overrides.get('horses', {}).get(key, {}).get('career_updates', {}))
             expected = {**expected, 'english_name': definition['english_name']}
-            order = ranked_post_order(fetch(source), source, definition['title'], expected['date'], definition['english_name'])
-            race = annual_order_result(order, expected, originals[key])
+            if definition.get('format') == 'newspaper_report':
+                expected['course_english'] = definition['course_english']
+                race = newspaper_report_result(fetch(source), source, definition['title'], expected, originals[key])
+            else:
+                order = ranked_post_order(fetch(source), source, definition['title'], expected['date'], definition['english_name'])
+                race = annual_order_result(order, expected, originals[key])
             previous = data.setdefault('supplemental_races', {}).get(race['id'], {})
             for old in previous.get('entrants', []):
-                if not old.get('prototype_id'): continue
+                if not (old.get('prototype_id') or old.get('profile_source')): continue
                 matches = [row for row in race['entrants'] if norm(row['horse']['name']) == norm(old['horse']['name'])
                            and row['place'] == old['place']]
-                if len(matches) != 1: raise ValueError('Ranked post changes a previously matched prototype')
-                matches[0]['prototype_id'] = old['prototype_id']; matches[0]['horse']['url'] = old['horse']['url']
+                if len(matches) != 1:
+                    if old.get('prototype_id'): raise ValueError('Ranked post changes a previously matched prototype')
+                    continue
+                if old.get('prototype_id'):
+                    matches[0]['prototype_id'] = old['prototype_id']; matches[0]['horse']['url'] = old['horse']['url']
+                if old.get('profile_source'): matches[0].setdefault('profile_source', old['profile_source'])
             race['additional_sources'].extend(definition.get('sources', []))
             race['additional_sources'] = list({entry['url']:entry for entry in [*previous.get('additional_sources', []), *race['additional_sources']]}.values())
             data.setdefault('supplemental_races', {})[race['id']] = race
             records[0]['race_id'] = race['id']
             data.setdefault('failures', {}).pop(source, None)
         except (OSError, ValueError) as error: data.setdefault('failures', {})[source] = str(error)[:160]
-    print('Dated archive finishing lists', sum(race.get('id', '').startswith('post-') for race in data.get('supplemental_races', {}).values()), flush=True)
+    print('Dated archive finishing lists', sum(race.get('id', '').startswith(('post-', 'report-')) for race in data.get('supplemental_races', {}).values()), flush=True)
 
 
 def collect_tables(data, originals):
@@ -450,9 +458,12 @@ def collect_emirates(data, originals, limit=12):
     print('ERA complete result supplements', len(accepted), 'pending', len(requests)-len(accepted), flush=True)
 
 
-def collect(tables_only=False, emirates_only=False, limit=12):
+def collect(tables_only=False, emirates_only=False, limit=12, reports_only=False):
     data=read_json(DESTINATION,{'races':{},'failures':{}})
     originals=read_window(ROOT/'data/horses_details.js')
+    if reports_only:
+        collect_ranked_posts(data, originals, read_json(ROOT/'data/racing/overrides.json', {}))
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
     if emirates_only:
         collect_emirates(data, originals, limit)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
@@ -575,6 +586,7 @@ def collect(tables_only=False, emirates_only=False, limit=12):
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--tables-only',action='store_true')
     parser.add_argument('--emirates-only', action='store_true')
+    parser.add_argument('--reports-only', action='store_true')
     parser.add_argument('--limit', type=int, default=12)
     args = parser.parse_args()
-    collect(args.tables_only, args.emirates_only, args.limit)
+    collect(args.tables_only, args.emirates_only, args.limit, args.reports_only)
