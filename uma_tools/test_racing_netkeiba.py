@@ -21,6 +21,18 @@ class NetkeibaSourceTests(unittest.TestCase):
             self.assertFalse(registered_parent_pair_matches(primary, parents, {'000a0001a5': {**own, **changed}}))
         self.assertFalse(registered_parent_pair_matches(primary, []))
 
+    def test_numbered_mare_spelling_requires_her_registered_grandparent_pair(self):
+        primary = {'父': 'Marju', '母': 'ジョコンダ2', '母の父': 'Rossini', '母の母': 'La Joconde'}
+        parents = [{'role': '父', 'id': 'sire', 'name': 'Marju'}, {'role': '母', 'id': '000a011cf6', 'name': 'ジョコンダII'}]
+        own = {'id': '000a011cf6', 'name': 'ジョコンダII', 'source_url': 'https://db.sp.netkeiba.com/horse/000a011cf6/',
+               'profile': {'生年月日': '2003年3月28日', '父': 'Rossini', '母': 'La Joconde'}}
+        self.assertFalse(registered_parent_pair_matches(primary, parents))
+        self.assertTrue(registered_parent_pair_matches(primary, parents, {own['id']: own}))
+        for change in [{'母の母': ''}, {'母の父': 'Another Sire'}, {'母': '別馬2'}]:
+            self.assertFalse(registered_parent_pair_matches({**primary, **change}, parents, {own['id']: own}))
+        wrong = {**own, 'profile': {**own['profile'], '生年月日': '2003年'}}
+        self.assertFalse(registered_parent_pair_matches(primary, parents, {own['id']: wrong}))
+
     def test_parent_dependency_collection_keeps_child_birthday_check(self):
         from types import SimpleNamespace
         from unittest.mock import patch

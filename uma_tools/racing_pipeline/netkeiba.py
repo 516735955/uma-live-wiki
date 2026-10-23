@@ -6,7 +6,7 @@ from datetime import date as calendar_date
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
-from racing_pipeline.sources import number, text, pedigree_name
+from racing_pipeline.sources import number, text, pedigree_name, profile_identity
 from racing_pipeline.honors import race_name
 
 COURSES = {'01':('札幌','101'),'02':('函館','102'),'03':('福島','103'),
@@ -76,7 +76,7 @@ def horse_key(url):
 
 
 def registered_parent_pair_matches(primary, parents, profiles=()):
-    """Resolve bilingual parent names through the parent's linked registration."""
+    """Resolve parent spellings through linked registrations and maternal ancestors."""
     if len(parents) != 2 or {parent.get('role') for parent in parents} != {'父', '母'}: return False
     known = profiles if isinstance(profiles, dict) else dict(profiles)
     for parent in parents:
@@ -85,7 +85,17 @@ def registered_parent_pair_matches(primary, parents, profiles=()):
         if not expected or expected == observed: continue
         own = known.get(parent['id'], {})
         spellings = {pedigree_name(own.get(field, '')) for field in ['name', 'en']} - {''}
-        if own.get('id') != parent['id'] or horse_key(own.get('source_url', '')) != parent['id'] or not {expected, observed}.issubset(spellings):
+        if own.get('id') != parent['id'] or horse_key(own.get('source_url', '')) != parent['id']:
+            return False
+        if {expected, observed}.issubset(spellings): continue
+        numbered = (expected.endswith('2') and observed == expected[:-1]+'ii'
+                    or observed.endswith('2') and expected == observed[:-1]+'ii')
+        grandparents = [primary.get('母の父', ''), primary.get('母の母', '')]
+        own_profile = own.get('profile', {})
+        if (parent['role'] != '母' or not numbered or pedigree_name(own.get('name', '')) != observed
+                or not profile_identity(own.get('name', ''), own_profile) or not all(grandparents)
+                or any(pedigree_name(value) != pedigree_name(own_profile.get(field, ''))
+                       for value, field in zip(grandparents, ['父', '母']))):
             return False
     return True
 
