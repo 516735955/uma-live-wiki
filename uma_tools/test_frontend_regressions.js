@@ -588,7 +588,53 @@ async function main() {
   location.href = 'http://localhost/zh-Hans/database/races/'+singleRace.id;
   await app.applyCurrentRoute();
   assert.strictEqual(app.racingFactHref('赛事'), '', 'ordinary races do not link to an invented series');
+  await racingRecoveryRegressions();
   console.log('frontend regressions passed');
+}
+
+async function racingRecoveryRegressions() {
+  const location=new URL('http://localhost/zh-Hans/database/races/race?tab=images&rp=1.5');
+  const supplementary=deferred(), card=deferred();
+  let cardResponse=card.promise;
+  const context=vm.createContext({URL,URLSearchParams,document:{activeElement:null,querySelector:()=>null},window:{location},Vue:{nextTick:callback=>Promise.resolve().then(callback)}});
+  const create=vm.runInContext(source('frontend/domains/racing.js').replace('export function createRacing','function createRacing')+'\ncreateRacing',context);
+  const domain=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
+    routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+id,query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},
+    loadCharacterIndexData:()=>supplementary.promise,
+    api:{request:async url=>url.includes('kind=cards')?cardResponse:{item:{id:'race',records:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}}},
+    pagerList:()=>[],navigateTo(){},pushUrl(){}});
+  let loaded=false;
+  const loading=domain.loadRacingRoute().then(()=>{loaded=true;});
+  for(let i=0;i<10;i++)await Promise.resolve();
+  assert(loaded,'supplementary character data cannot block the core racing detail');
+  await loading;
+  supplementary.resolve();
+  assert.strictEqual(domain.racingTab.value,'images','an absent supplementary section keeps its requested deep link');
+  assert(new URL(domain.racingPath.value,location).searchParams.get('tab')==='images');
+  assert.strictEqual(domain.racingRecordPage.value,1,'fractional pages cannot slice away records');
+  domain.racingRecordQuery.value="a'b·c";
+  assert.strictEqual(domain.racingRecords.value.length,1,'equivalent width and punctuation match records');
+  const opening=domain.racingOpenCard('late');
+  assert(domain.racingCardLoading.value);
+  domain.racingCloseCard();
+  card.resolve({item:{id:'late'}});
+  await opening;
+  assert.strictEqual(domain.racingCard.value,null,'a closed card cannot reopen after its request returns');
+  const abandoned=deferred();cardResponse=abandoned.promise;
+  const oldOpening=domain.racingOpenCard('old-page');
+  await domain.loadRacingRoute();
+  abandoned.resolve({item:{id:'old-page'}});
+  await oldOpening;
+  assert.strictEqual(domain.racingCard.value,null,'an old page cannot publish its card onto a new page');
+  cardResponse=Promise.reject(new Error('offline'));
+  await domain.racingOpenCard('retry');
+  assert(domain.racingCardError.value);
+  assert.strictEqual(domain.racingError.value,'','card failure leaves the race page usable');
+  assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('card'),'retry');
+  cardResponse=Promise.resolve({item:{id:'retry'}});
+  await domain.racingOpenCard('retry');
+  assert.strictEqual(domain.racingCard.value.id,'retry');
+  assert.strictEqual(domain.racingCardError.value,'');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
