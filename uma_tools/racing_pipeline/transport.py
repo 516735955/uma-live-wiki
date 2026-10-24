@@ -8,10 +8,11 @@ import subprocess
 import shlex
 import sys
 import time
+import tempfile
 
 from horses_pipeline.common import CACHE_DIR
 from horses_pipeline.transport import http_get
-from knowledge_io import write_text
+from knowledge_io import write_text, bounded_read
 
 def decode_html(payload):
     declared = re.search(rb'<meta\b[^>]*charset\s*=\s*[\x22\x27]?([a-z0-9_-]+)', payload[:16384], re.I)
@@ -28,9 +29,12 @@ def decode_html(payload):
 def cache_pdf(path,payload,url):
     if not payload.startswith(b'%PDF-'):raise ValueError('Source did not return PDF: '+url)
     path.parent.mkdir(parents=True,exist_ok=True)
-    temporary=path.with_suffix('.pdf.tmp')
-    temporary.write_bytes(payload)
-    temporary.replace(path)
+    descriptor, temporary=tempfile.mkstemp(prefix='.'+path.name, suffix='.tmp', dir=path.parent)
+    try:
+        with os.fdopen(descriptor,'wb') as handle:handle.write(payload)
+        os.replace(temporary,path)
+    finally:
+        if os.path.exists(temporary):os.unlink(temporary)
     return payload
 
 
@@ -49,8 +53,10 @@ def empty_access_challenge(html):
 
 def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None):
     request_timeout = 25 if timeout is None else timeout
+    # Annual official result books are larger than individual HTML result pages.
+    byte_limit=(96 if binary else 16)*1024*1024
     cached = Path(CACHE_DIR) / (hashlib.sha1(url.encode()).hexdigest()[:16] + ('.pdf' if binary else '.txt'))
-    if not refresh and cached.exists() and time.time() - cached.stat().st_mtime < 86400:
+    if not refresh and cached.exists() and cached.stat().st_size <= byte_limit and time.time() - cached.stat().st_mtime < 86400:
         if binary:
             saved=cached.read_bytes()
             if saved.startswith(b'%PDF-'):return saved
@@ -64,7 +70,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
         from urllib.request import Request,urlopen
         request=Request(url,headers={'User-Agent':'Mozilla/5.0','Referer':'https://www.keiba.go.jp/'})
         with urlopen(request,timeout=request_timeout) as response:
-            payload=response.read()
+            payload=bounded_read(response,limit=byte_limit,deadline=time.monotonic()+request_timeout)
         if binary:return cache_pdf(cached,payload,url)
         html=decode_html(payload)
         if empty_access_challenge(html):
@@ -77,30 +83,31 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
     # Use the platform's ordinary HTTP client; retain urllib on hosts without it.
     curl = shutil.which('curl')
     if curl:
-        command = [curl, '--fail', '--location', '--max-time', str(30 if timeout is None else timeout), '--silent', '--show-error', url]
+        curl_timeout=30 if timeout is None else timeout
+        command = [curl, '--fail', '--location', '--max-time', str(curl_timeout), '--max-filesize', str(byte_limit), '--silent', '--show-error', url]
         if url.startswith('https://www.jra.go.jp/JRADB/accessR.html?cname='):
             base, payload = url.split('?',1)
             command = [*command[:-1], '--data', payload, base]
         elif url.startswith(('https://www.jra.go.jp/JRADB/accessK.html?CNAME=', 'https://www.jra.go.jp/JRADB/accessC.html?CNAME=')):
             base,payload=url.split('?',1)
             command=[*command[:-1], '--data', 'cname='+payload.split('=',1)[1],base]
-        result = subprocess.run(command, capture_output=True)
+        result = subprocess.run(command, capture_output=True, timeout=curl_timeout+5)
         if result.returncode in [5, 6, 7, 28, 35, 52, 55, 56] and not re.search(
                 rb'returned error:\s*(?:401|403|429)\b|HTTP[/\s]+(?:401|403|429)\b', result.stderr, re.I) and sys.platform == 'darwin' and not any(
                 os.environ.get(key) for key in ['HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'https_proxy', 'http_proxy', 'all_proxy']):
             try:
-                settings = subprocess.check_output(['scutil', '--proxy'], text=True)
+                settings = subprocess.check_output(['scutil', '--proxy'], text=True, timeout=5)
                 host = re.search(r'HTTPSProxy\s*:\s*(\S+)', settings)
                 port = re.search(r'HTTPSPort\s*:\s*(\d+)', settings)
                 if re.search(r'HTTPSEnable\s*:\s*1', settings) and host and port:
                     address = '['+host[1]+']' if ':' in host[1] else host[1]
-                    result = subprocess.run([command[0], '--proxy', 'http://'+address+':'+port[1], *command[1:]], capture_output=True)
+                    result = subprocess.run([command[0], '--proxy', 'http://'+address+':'+port[1], *command[1:]], capture_output=True, timeout=curl_timeout+5)
             except (OSError, subprocess.SubprocessError):
                 pass
         if result.returncode and url.startswith('https://www.jbis.or.jp/race/result/'):
             # The linked official English edition exposes the same race IDs.
             mirror = url.replace('www.jbis.or.jp', 'www.jbis.jp')
-            result = subprocess.run([*command[:-1], mirror], capture_output=True)
+            result = subprocess.run([*command[:-1], mirror], capture_output=True, timeout=curl_timeout+5)
         remote = os.environ.get('UMA_RACING_SOURCE_SSH', '')
         if result.returncode and remote:
             ssh = ['ssh', '-o', 'ConnectTimeout=10']
@@ -108,9 +115,10 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
             if control:
                 ssh += ['-S', control]
             ssh += [remote, ' '.join(shlex.quote(arg) for arg in ['curl', *command[1:]])]
-            result = subprocess.run(ssh, capture_output=True)
+            result = subprocess.run(ssh, capture_output=True, timeout=curl_timeout+15)
         if result.returncode:
             raise OSError(result.stderr.decode('utf-8', 'replace').strip()[:200])
+        if len(result.stdout)>byte_limit:raise ValueError('source response exceeds byte limit')
         if binary:
             return cache_pdf(cached,result.stdout,url)
         html = decode_html(result.stdout)
@@ -124,7 +132,9 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
         return html
     if binary:
         from urllib.request import urlopen
-        with urlopen(url,timeout=request_timeout) as response:return response.read()
+        with urlopen(url,timeout=request_timeout) as response:
+            payload=bounded_read(response,limit=byte_limit,deadline=time.monotonic()+request_timeout)
+        return cache_pdf(cached,payload,url)
     html = http_get(url, timeout=request_timeout)
     if empty_access_challenge(html):
         cached.unlink(missing_ok=True)

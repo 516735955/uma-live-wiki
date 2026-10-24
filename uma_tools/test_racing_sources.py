@@ -1737,7 +1737,30 @@ class ResultEditionTests(unittest.TestCase):
             self.assertEqual(fetch_source('https://archive.example/profile'), normal.decode())
             self.assertEqual(request.call_count, 2)
             self.assertEqual(request.call_args.args[0][1:3], ['--proxy', 'http://[::1]:7897'])
-            configuration.assert_called_once_with(['scutil', '--proxy'], text=True)
+            configuration.assert_called_once_with(['scutil', '--proxy'], text=True, timeout=5)
+
+    def test_public_transport_bounds_html_without_replacing_an_accepted_cache(self):
+        import io
+        import hashlib
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        url='https://www.keiba.go.jp/public/result.html'
+        with TemporaryDirectory() as directory, patch('racing_pipeline.transport.CACHE_DIR',directory), \
+             patch('urllib.request.urlopen',return_value=io.BytesIO(b'x'*(16*1024*1024+1))):
+            cache=Path(directory)/(hashlib.sha1(url.encode()).hexdigest()[:16]+'.txt')
+            cache.write_text('<html>accepted</html>',encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'byte limit'):fetch_source(url,refresh=True)
+            self.assertEqual(cache.read_text(encoding='utf-8'),'<html>accepted</html>')
+        with TemporaryDirectory() as directory, patch('racing_pipeline.transport.CACHE_DIR',directory), \
+             patch('racing_pipeline.transport.shutil.which',return_value='curl'), \
+             patch('racing_pipeline.transport.subprocess.run',return_value=Mock(returncode=0,stdout=b'<html>ok</html>')) as run:
+            fetch_source('https://archive.example/result',timeout=7)
+            self.assertEqual(run.call_args.kwargs['timeout'],12)
+            command=run.call_args.args[0]
+            self.assertEqual(command[command.index('--max-filesize')+1],str(16*1024*1024))
+    def test_public_transport_does_not_retry_permission_errors_through_a_proxy(self):
+        import os
+        from tempfile import TemporaryDirectory
         for status in [401, 403, 429]:
             with TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True), \
                  patch('racing_pipeline.transport.CACHE_DIR', directory), \
