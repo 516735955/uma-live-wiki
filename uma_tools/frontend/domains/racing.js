@@ -157,7 +157,7 @@ export function createRacing(deps) {
     } finally { if(isCurrent())racingCardLoading.value=false; }
   }
   async function racingOpenCard(id) {
-    returnFocus=document.activeElement;
+    if(!racingCardId.value)returnFocus=document.activeElement;
     const pending=racingLoadCard(id);
     deps.pushUrl();
     Vue.nextTick(()=>document.querySelector('.racing-sheet .sheet-close')?.focus());
