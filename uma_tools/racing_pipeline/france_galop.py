@@ -2,8 +2,8 @@
 import re
 import unicodedata
 from collections import Counter
-from datetime import datetime
-from urllib.parse import urljoin
+from datetime import date, datetime
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -20,6 +20,41 @@ def text(node):
 def norm(value):
     return re.sub(r'[^a-z0-9]', '', ''.join(character for character in unicodedata.normalize('NFKD', value)
                                           if not unicodedata.combining(character)).casefold())
+
+
+def retired_jockey(html, url, expected_name, birthday):
+    """Read a named retirement announcement without treating a debut as a licence date."""
+    soup = BeautifulSoup(html, 'lxml')
+    article = soup.select_one('article.article.full')
+    body = article.select_one('.field--name-body') if article else None
+    heading = unicodedata.normalize('NFKC', text(soup.find('h1')))
+    title = re.search(r'jockey (.+?) qui prend sa retraite ce \w+ (\d+ \w+ \d{4})$', heading)
+    if urlsplit(url).hostname != 'www.france-galop.com' or not body or not title or norm(title[1]) != norm(expected_name):
+        raise ValueError('France Galop retirement announcement does not identify the expected jockey')
+    months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+    def day(value):
+        number, month, year = value.split()
+        return date(int(year), months.index(month)+1, int(number)).isoformat()
+    retirement = day(title[2])
+    born = date.fromisoformat(birthday)
+    raw = unicodedata.normalize('NFKC', text(body))
+    age = re.search(r'\bA (\d+) ans, '+re.escape(expected_name)+r', le jockey', raw)
+    last = re.search(r'Ce \w+ (\d+ \w+ \d{4}), sur l’hippodrome de .+?, il monte sa dernière course\.', raw)
+    debut = re.search(r'il débute en course officielle à (.+?), le (\d+ \w+ \d{4})', raw, re.I)
+    age_at_retirement = int(retirement[:4])-born.year-((int(retirement[5:7]),int(retirement[8:])) < (born.month,born.day))
+    if not age or int(age[1]) != age_at_retirement or not last or day(last[1]) != retirement or not debut:
+        raise ValueError('France Galop jockey age, debut or last ride is missing or conflicting')
+    first_ride = day(debut[2])
+    if not birthday < first_ride <= retirement <= date.today().isoformat():
+        raise ValueError('France Galop riding dates conflict with the recorded lifetime')
+    images = [image for image in article.select('.field--name-field-image img[src][alt]') if norm(image['alt']) == norm(expected_name)]
+    if len(images) != 1: raise ValueError('France Galop named jockey photograph is missing or ambiguous')
+    image = urljoin(url, images[0]['src'])
+    if urlsplit(image).hostname != 'www.france-galop.com' or not urlsplit(image).path.startswith('/sites/default/files/'):
+        raise ValueError('France Galop jockey photograph is outside its published media directory')
+    credit = [text(p).removeprefix('Photos ') for p in article.select('p') if re.fullmatch(r'Photos [A-Za-z0-9.-]+', text(p))]
+    return {'en': expected_name, 'birthday': birthday, 'first_ride': first_ride, 'first_course': debut[1],
+            'retired': retirement, 'image': image, 'credit': credit[0] if len(credit)==1 else '', 'source': url}
 
 
 def search(html, name, born):

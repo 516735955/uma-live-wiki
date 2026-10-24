@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import shlex
+import sys
 import time
 
 from horses_pipeline.common import CACHE_DIR
@@ -84,6 +85,18 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
             base,payload=url.split('?',1)
             command=[*command[:-1], '--data', 'cname='+payload.split('=',1)[1],base]
         result = subprocess.run(command, capture_output=True)
+        if result.returncode in [5, 6, 7, 28, 35, 52, 55, 56] and not re.search(
+                rb'returned error:\s*(?:401|403|429)\b|HTTP[/\s]+(?:401|403|429)\b', result.stderr, re.I) and sys.platform == 'darwin' and not any(
+                os.environ.get(key) for key in ['HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'https_proxy', 'http_proxy', 'all_proxy']):
+            try:
+                settings = subprocess.check_output(['scutil', '--proxy'], text=True)
+                host = re.search(r'HTTPSProxy\s*:\s*(\S+)', settings)
+                port = re.search(r'HTTPSPort\s*:\s*(\d+)', settings)
+                if re.search(r'HTTPSEnable\s*:\s*1', settings) and host and port:
+                    address = '['+host[1]+']' if ':' in host[1] else host[1]
+                    result = subprocess.run([command[0], '--proxy', 'http://'+address+':'+port[1], *command[1:]], capture_output=True)
+            except (OSError, subprocess.SubprocessError):
+                pass
         if result.returncode and url.startswith('https://www.jbis.or.jp/race/result/'):
             # The linked official English edition exposes the same race IDs.
             mirror = url.replace('www.jbis.or.jp', 'www.jbis.jp')

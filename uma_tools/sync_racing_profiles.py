@@ -745,7 +745,31 @@ def collect_japancup_people(data):
     print('JRA Japan Cup matched people', len(accepted), 'unresolved sources', len(failures), flush=True)
 
 
+def collect_french_retired_people(data):
+    from racing_pipeline.france_galop import retired_jockey
+    from sync_racing_public_archive import public_pages
+    catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
+    accepted = data.setdefault('french_retired_people', {})
+    failures = data.setdefault('french_person_failures', {})
+    requests = {}
+    for key, person in catalog.items():
+        source = curated.get(key, {}).get('retirement_source')
+        if not source or 'jockey' not in person.get('roles', []): continue
+        birthdays = {value for label, value in [*person.get('facts', []), *person.get('identities', {}).get('jockey', {}).get('facts', [])] if label == '生日'}
+        if len(birthdays) == 1: requests[source] = (key, person.get('en', ''), birthdays.pop())
+    pages = public_pages(requests)
+    for source, (key, name, birthday) in requests.items():
+        try:
+            if source not in pages: raise ValueError('France Galop retirement announcement is unavailable')
+            accepted[key] = retired_jockey(pages[source], source, name, birthday)
+            failures.pop(source, None)
+        except ValueError as error: failures[source] = str(error)[:150]
+    print('France Galop retired jockey profiles', len(accepted), flush=True)
+
+
 def collect_overseas_people(data):
+    collect_french_retired_people(data)
     collect_hkjc_people(data)
     collect_hkjc_trainers(data)
     collect_wasj_people(data)

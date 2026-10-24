@@ -76393,5 +76393,18 @@
       "identity_source": "https://racing.hkjc.com/en-us/local/information/trainerprofile?Season=Current&TrainerId=WDJ",
       "observed_at": "2026-10-23"
     }
-  }
+  },
+  "french_retired_people": {
+    "person-o.ペリエ": {
+      "en": "Olivier Peslier",
+      "birthday": "1973-01-12",
+      "first_ride": "1989-03-05",
+      "first_course": "Rouen",
+      "retired": "2024-04-25",
+      "image": "https://www.france-galop.com/sites/default/files/styles/max_2600x2600/public/2024-04/00211506-043-peslierscoopdyga-3.jpg?itok=TVdVmYCG",
+      "credit": "scoopdyga.com",
+      "source": "https://www.france-galop.com/en/node/8095"
+    }
+  },
+  "french_person_failures": {}
 }

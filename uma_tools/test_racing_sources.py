@@ -20,7 +20,7 @@ from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_ret
 from racing_pipeline.prizes import published_prizes, career_summary
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
 from sync_racing_galopp import name_forms
-from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search
+from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search, retired_jockey
 from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names, connect_result_summaries
 from racing_pipeline.transport import decode_html, fetch as fetch_source
@@ -1721,6 +1721,34 @@ class ResultEditionTests(unittest.TestCase):
             html = '<meta http-equiv="Content-Type" content="text/html; charset='+declaration+'"><h1>ひいらぎ賞</h1>'
             self.assertEqual(decode_html(html.encode(codec)), html)
 
+    def test_public_transport_reuses_the_existing_system_proxy_only_for_connection_failures(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import os
+        normal = b'<html><h1>Public source</h1></html>'
+        timeout = Mock(returncode=28, stderr=b'curl: (28) connection timed out')
+        settings = 'HTTPSEnable : 1\nHTTPSProxy : ::1\nHTTPSPort : 7897'
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True), \
+             patch('racing_pipeline.transport.CACHE_DIR', directory), \
+             patch('racing_pipeline.transport.shutil.which', return_value='curl'), \
+             patch('racing_pipeline.transport.sys.platform', 'darwin'), \
+             patch('racing_pipeline.transport.subprocess.check_output', return_value=settings) as configuration, \
+             patch('racing_pipeline.transport.subprocess.run', side_effect=[timeout, Mock(returncode=0, stdout=normal)]) as request:
+            self.assertEqual(fetch_source('https://archive.example/profile'), normal.decode())
+            self.assertEqual(request.call_count, 2)
+            self.assertEqual(request.call_args.args[0][1:3], ['--proxy', 'http://[::1]:7897'])
+            configuration.assert_called_once_with(['scutil', '--proxy'], text=True)
+        for status in [401, 403, 429]:
+            with TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True), \
+                 patch('racing_pipeline.transport.CACHE_DIR', directory), \
+                 patch('racing_pipeline.transport.shutil.which', return_value='curl'), \
+                 patch('racing_pipeline.transport.sys.platform', 'darwin'), \
+                 patch('racing_pipeline.transport.subprocess.check_output') as configuration, \
+                 patch('racing_pipeline.transport.subprocess.run', return_value=Mock(returncode=56, stderr=f'curl: (56) The requested URL returned error: {status}'.encode())) as request:
+                with self.assertRaises(OSError): fetch_source('https://archive.example/profile')
+                self.assertEqual(request.call_count, 1)
+                configuration.assert_not_called()
+
     def test_empty_access_challenge_is_not_cached_and_normal_source_recovers(self):
         import hashlib
         from pathlib import Path
@@ -2288,6 +2316,38 @@ class ResultEditionTests(unittest.TestCase):
 
 
 class FrenchArchiveTests(unittest.TestCase):
+    def test_retirement_announcement_matches_the_jockey_age_dates_and_named_photo(self):
+        source = 'https://www.france-galop.com/en/node/123'
+        html = '''<h1>Le jockey Jean Petit qui prend sa retraite ce jeudi 25 avril 2024</h1>
+        <article class="article full"><section class="content"><div class="field--name-body">
+        <p>A 51 ans, Jean Petit, le jockey termine sa carrière.</p>
+        <p>Ce jeudi 25 avril 2024, sur l’hippodrome de La Teste, il monte sa dernière course.</p>
+        <p>Il débute en course officielle à Rouen, le 5 mars 1989.</p>
+        <p>Jockey professionnel depuis 1992</p><p>Photos example.com</p></div>
+        <div class="field--name-field-image"><img alt="Jean Petit" src="/sites/default/files/person.jpg"></div>
+        <aside><img alt="Other Jockey" src="/sites/default/files/other.jpg"></aside></section></article>'''
+        profile = retired_jockey(html, source, 'Jean Petit', '1973-01-12')
+        self.assertEqual((profile['first_ride'], profile['retired']), ('1989-03-05', '2024-04-25'))
+        self.assertNotIn('license', profile)
+        self.assertEqual(profile['image'], 'https://www.france-galop.com/sites/default/files/person.jpg')
+        for changed in [html.replace('A 51 ans', 'A 50 ans'), html.replace('Ce jeudi 25 avril', 'Ce jeudi 24 avril'),
+                        html.replace('le 5 mars 1989', 'le 5 mars 2030'), html.replace('alt="Jean Petit"', 'alt="Other Jockey"')]:
+            with self.assertRaises(ValueError): retired_jockey(changed, source, 'Jean Petit', '1973-01-12')
+        with self.assertRaises(ValueError): retired_jockey(html, source, 'Other Jockey', '1973-01-12')
+        with self.assertRaises(ValueError): retired_jockey(html, source.replace('france-galop.com', 'example.com'), 'Jean Petit', '1973-01-12')
+
+    def test_retirement_refresh_keeps_the_previous_profile_when_the_source_is_unavailable(self):
+        from sync_racing_profiles import collect_french_retired_people
+        source = 'https://www.france-galop.com/en/node/123'
+        person = {'en': 'Jean Petit', 'roles': ['jockey'], 'facts': [['生日', '1973-01-12']], 'retirement_source': source}
+        previous = {'en': 'Jean Petit', 'retired': '2024-04-25', 'image': 'old.jpg'}
+        data = {'french_retired_people': {'person-test': previous.copy()}}
+        with patch('sync_racing_profiles.read_json', return_value={'people': {'person-test': person}}), \
+             patch('sync_racing_public_archive.public_pages', return_value={}):
+            collect_french_retired_people(data)
+        self.assertEqual(data['french_retired_people']['person-test'], previous)
+        self.assertIn(source, data['french_person_failures'])
+
     url = 'https://www.france-galop.com/en/racing/detail/1987/P/RkduVGJZSUt4T3hrNVExZm9NWVI4dz09'
     expected = {'date': '1987-05-13', 'distance': 2000, 'field': 2, 'surface': '芝', 'track': 'ロンシャン', 'name': '一般競走'}
 

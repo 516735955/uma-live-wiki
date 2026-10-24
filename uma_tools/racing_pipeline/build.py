@@ -1731,6 +1731,22 @@ def build():
                     if not item.get('photo') and encyclopedia_profile.get('image'):
                         item['images'].append({'url': encyclopedia_profile['image'], 'label': item['zh']+' · 人物照片', 'source': encyclopedia_profile['source']})
                         item['photo'] = encyclopedia_profile['image']
+                french_retired = official.get('french_retired_people', {}).get(key, {})
+                if 'jockey' in role_data and french_retired:
+                    from racing_pipeline.hkjc import person_key
+                    spellings = {person_key(value) for value in [item.get('en', ''), *item.get('aliases', [])]}
+                    birthdays = [date_text(value) for label, value in [*item['facts'], *role_data['jockey'].get('facts', [])] if label == '生日']
+                    if person_key(french_retired['en']) in spellings and birthdays and all(value == french_retired['birthday'] for value in birthdays):
+                        current = role_data['jockey']
+                        values = current.setdefault('facts', list(item['facts']))
+                        for label, field in [('首次骑乘', 'first_ride'), ('退役', 'retired')]:
+                            if not any(fact[0] == label for fact in values): values.append([label, french_retired[field]])
+                        current['status'] = '已退役'
+                        current.setdefault('paragraphs', []).append({'title': '职业经历', 'text': item['zh']+'于'+french_retired['first_ride']+'首次参加正式比赛，'+french_retired['retired']+'结束骑手生涯。'})
+                        item['sources'].append({'label': 'France Galop · 骑手退役公告', 'url': french_retired['source']})
+                        if not any(image['url'] == french_retired['image'] for image in item['images']):
+                            item['images'].append({'url': french_retired['image'], 'label': item['zh']+' · 官方退役公告照片', 'source': french_retired['source'], 'credit': french_retired.get('credit', '')})
+                        if not item.get('photo'): item['photo'] = french_retired['image']
                 item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
             item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
                                   {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())
