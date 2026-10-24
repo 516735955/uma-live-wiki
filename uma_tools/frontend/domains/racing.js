@@ -88,7 +88,7 @@ export function createRacing(deps) {
     racingError.value=''; racingLoading.value=true; racingActive.value=true;
     try {
       Promise.resolve().then(()=>deps.loadCharacterIndexData()).catch(()=>{});
-      const response = await deps.api.request(racingKind.value==='horses' && id ? '/api/catalog/horse?'+new URLSearchParams({id}) : '/api/catalog/racing?' + new URLSearchParams({kind:racingKind.value,...(id?{id}:{q:racingQuery.value,page:racingPage.value,...racingFilter.value}),...(racingRole.value?{role:racingRole.value}:{})}));
+      const response = await deps.api.request('/api/catalog/racing?' + new URLSearchParams({kind:racingKind.value,...(id?{id}:{q:racingQuery.value,page:racingPage.value,...racingFilter.value}),...(racingRole.value?{role:racingRole.value}:{})}));
       const data = response.racing ? {item:response.racing} : response;
       if (current!==request) return;
       if(response.card_id){

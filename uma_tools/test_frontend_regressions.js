@@ -601,7 +601,10 @@ async function racingRecoveryRegressions() {
   const domain=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
     routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+id,query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},
     loadCharacterIndexData:()=>supplementary.promise,
-    api:{request:async url=>url.includes('kind=cards')?cardResponse:{item:{id:'race',records:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}}},
+    api:{request:async url=>{
+      assert(url.startsWith('/api/catalog/racing?'),'racing details do not depend on the legacy horse catalog');
+      return url.includes('kind=cards')?cardResponse:{item:{id:new URL(url,location).searchParams.get('id'),records:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}};
+    }},
     pagerList:()=>[],navigateTo(){},pushUrl(){}});
   let loaded=false;
   const loading=domain.loadRacingRoute().then(()=>{loaded=true;});
@@ -635,6 +638,10 @@ async function racingRecoveryRegressions() {
   await domain.racingOpenCard('retry');
   assert.strictEqual(domain.racingCard.value.id,'retry');
   assert.strictEqual(domain.racingCardError.value,'');
+  location.href='http://localhost/zh-Hans/database/horses/prototype';
+  await domain.loadRacingRoute();
+  assert.strictEqual(domain.racingKind.value,'horses');
+  assert.strictEqual(domain.racingDetail.value.id,'prototype');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
