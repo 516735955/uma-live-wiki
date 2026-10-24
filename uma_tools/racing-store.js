@@ -2,7 +2,9 @@
 const fs = require('fs');
 const path = require('path');
 const KINDS = new Set(['events','races','people','farms','clubs','courses','cards','horses']);
-const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/骑师/g,'骑手').replace(/竞马场|競馬場/g,'赛马场').replace(/集团/g,'经营集团').trim();
+const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[‐‑‒–—−－]/g,'-').replace(/・/g,'·').replace(/\s+/g,' ').replace(/骑师/g,'骑手').replace(/竞马场|競馬場/g,'赛马场').replace(/集团/g,'经营集团').trim();
+const own = (map, key) => map && typeof key === 'string' && Object.hasOwn(map,key) ? map[key] : null;
+const isMap = value => value && typeof value === 'object' && !Array.isArray(value);
 
 class RacingStore {
   constructor(directory) { this.file = path.join(directory,'racing','catalog.json'); this.snapshot = null; this.loading = null; }
@@ -14,7 +16,7 @@ class RacingStore {
       const pending={signature,promise:null};
       pending.promise=fs.promises.readFile(this.file,'utf8').then(text=>{
         const value=JSON.parse(text);
-        if (!value.races || !value.people || !value.horses) throw new Error('Invalid racing catalog');
+        if (!isMap(value) || ![...KINDS].every(kind => isMap(value[kind]) && Object.entries(value[kind]).every(([id,row]) => isMap(row) && row.id === id))) throw new Error('Invalid racing catalog');
         const snapshot={signature,value};
         if(this.loading===pending || !this.snapshot)this.snapshot=snapshot;
         return snapshot;
@@ -28,18 +30,17 @@ class RacingStore {
     if (!KINDS.has(kind)) return null;
     const {value,signature} = await this.read(), all = value[kind] || {};
     if(kind==='cards' && params.get('node')) {
-      const node=value.lookup?.[params.get('node')];
-      return node?.prototype_id ? {build_id:signature,prototype_id:node.prototype_id} : node && all[node.horse_id] ? {build_id:signature,item:all[node.horse_id]} : null;
+      const node=own(value.lookup,params.get('node')), item=own(all,node?.horse_id);
+      return node?.prototype_id ? {build_id:signature,prototype_id:node.prototype_id} : item ? {build_id:signature,item} : null;
     }
     const id = params.get('id');
     if (id) {
-      if(kind==='cards' && value.lookup?.[id]?.prototype_id)return {build_id:signature,prototype_id:value.lookup[id].prototype_id};
-      if(all[id])return {build_id:signature,item:all[id]};
-      if(kind==='cards' && all[value.card_aliases?.[id]])return {build_id:signature,item:all[value.card_aliases[id]]};
-      if(kind==='people' && all[value.people_aliases?.[id]])return {build_id:signature,item:all[value.people_aliases[id]]};
-      if(kind==='events' && all[value.event_aliases?.[id]])return {build_id:signature,item:all[value.event_aliases[id]]};
-      if(kind==='races' && all[value.race_aliases?.[id]])return {build_id:signature,item:all[value.race_aliases[id]]};
-      if(kind==='horses' && value.legacy_cards?.[id])return {build_id:signature,...value.legacy_cards[id]};
+      const node=own(value.lookup,id);
+      if(kind==='cards' && node?.prototype_id)return {build_id:signature,prototype_id:node.prototype_id};
+      const aliasMaps={cards:value.card_aliases,people:value.people_aliases,events:value.event_aliases,races:value.race_aliases};
+      const item=own(all,id) || own(all,own(aliasMaps[kind],id));
+      if(item)return {build_id:signature,item};
+      if(kind==='horses' && own(value.legacy_cards,id))return {build_id:signature,...own(value.legacy_cards,id)};
       return null;
     }
     if (kind === 'cards' || kind === 'horses') return null;
@@ -76,7 +77,7 @@ class RacingStore {
     const kinds={'race-series':'events',races:'races','racing-people':'people',farms:'farms',clubs:'clubs',racecourses:'courses',horses:'horses',jockeys:'people',trainers:'people'};
     const kind=kinds[match[1]], {value}=await this.read(),id=decodeURIComponent(match[2]);
     const aliases={people:value.people_aliases,races:value.race_aliases,events:value.event_aliases};
-    const item=value[kind]?.[id] || value[kind]?.[aliases[kind]?.[id]];
+    const item=own(value[kind],id) || own(value[kind],own(aliases[kind],id));
     if(!item)return null;
     const role=url.searchParams.get('role')||(match[1]==='trainers'?'trainer':match[1]==='jockeys'?'jockey':'');
     const profile=item.identities?.[role]?{...item,...item.identities[role]}:item;

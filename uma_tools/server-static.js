@@ -110,7 +110,7 @@ exports.createService = function (deps) {
       if(metadata) {
         try {
           const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-          let content=await deps.fs.promises.readFile(filePath,'utf8');
+          let content=await new Promise((resolve,reject)=>deps.fs.readFile(fd,'utf8',(error,text)=>error?reject(error):resolve(text)));
           content=content.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+escape(metadata.title)+'</title>');
           const tags=[['name','description',metadata.description],['property','og:title',metadata.title],['property','og:description',metadata.description],['property','og:url',metadata.url],['property','og:type','article']];
           if(metadata.image) tags.push(['property','og:image',new URL(metadata.image,metadata.url).href]);
@@ -122,7 +122,7 @@ exports.createService = function (deps) {
           res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:body);return;
         } catch(error) {
           res.writeHead(500,{'Content-Type':'text/plain; charset=utf-8'});res.end('Page unavailable');return;
-        }
+        } finally { deps.fs.close(fd, () => {}); }
       }
       const ifModifiedSince = Date.parse(
         req.headers["if-modified-since"] || "",

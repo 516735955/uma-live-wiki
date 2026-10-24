@@ -4,6 +4,9 @@ const path = require('path');
 const {AnimeStore} = require('./anime-store');
 const {CatalogStore} = require('./catalog-store');
 const {HorseStore} = require('./horse-store');
+const {RacingStore} = require('./racing-store');
+const fs = require('fs');
+const os = require('os');
 
 (async () => {
   const directory = path.join(__dirname, '..', 'data');
@@ -30,6 +33,27 @@ const {HorseStore} = require('./horse-store');
   assert.strictEqual(await horses.detail('not-a-horse'), null);
   assert.strictEqual(await horses.detail('__proto__'), null);
   assert.strictEqual(await horses.detail('constructor'), null);
+  const racing=new RacingStore(directory);
+  for(const kind of ['events','races','people','farms','clubs','courses','cards','horses']) {
+    for(const id of ['constructor','__proto__','toString'])assert.strictEqual(await racing.query(new URLSearchParams({kind,id})),null);
+  }
+  assert.strictEqual(await racing.metadata('/zh-Hans/database/races/constructor'),null);
+  assert.strictEqual(await racing.query(new URLSearchParams({kind:'cards',node:'constructor'})),null);
+  const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'uma-racing-catalog-'));
+  try {
+    fs.mkdirSync(path.join(temporary,'racing'));
+    const file=path.join(temporary,'racing','catalog.json');
+    const value=Object.fromEntries(['events','races','people','farms','clubs','courses','cards','horses'].map(kind=>[kind,{}]));
+    value.people.rider={id:'rider',zh:'甲',en:'O’Brien・A'};
+    fs.writeFileSync(file,JSON.stringify(value));
+    const store=new RacingStore(temporary), accepted=await store.read();
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'people',q:"O'BRIEN·A"}))).total,1);
+    fs.writeFileSync(file,JSON.stringify({...value,people:[]}));
+    assert.strictEqual(await store.read(),accepted,'a corrupt but parseable refresh keeps the last usable catalog');
+    fs.writeFileSync(file,JSON.stringify({...value,people:{wrong:{id:'different'}}}));
+    assert.strictEqual(await store.read(),accepted,'an entity keyed under another identity cannot replace accepted data');
+    await assert.rejects(()=>new RacingStore(temporary).read(),/Invalid racing catalog/);
+  } finally {fs.rmSync(temporary,{recursive:true,force:true});}
   for (let index = 0; index < 300; index++) await anime.response('entity', 'character:absent-' + index);
   assert(anime.responses.size <= 256, 'empty arbitrary entities cannot grow the response cache');
   const snapshot = await catalog.get();
