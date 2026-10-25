@@ -111,6 +111,7 @@ def cached(url, *, public=False):
 
 def browser_fetch(urls, refresh=False):
     requests = list(dict.fromkeys(urls))
+    temporarily_unavailable = []
     for offset in range(0, len(requests), 40):
         batch = requests[offset:offset + 40]
         completed = subprocess.run(['node', str(HELPER), *(['--refresh'] if refresh else [])],
@@ -120,16 +121,23 @@ def browser_fetch(urls, refresh=False):
                     if re.fullmatch(r'netkeiba cached \d+/\d+|netkeiba source pages saved \d+', line)]
         if progress:
             print(progress[-1], flush=True)
+        for line in completed.stdout.splitlines():
+            missing = re.fullmatch(r'netkeiba profile temporarily unavailable: (https://db\.sp\.netkeiba\.com/horse/[\da-z]+/)', line, re.I)
+            if missing and missing[1] in batch:
+                temporarily_unavailable.append(missing[1])
         if completed.returncode:
             status = re.search(r'netkeiba source unavailable \(HTTP (\d{3})\)', completed.stderr)
-            reason = 'HTTP ' + status[1] if status else 'member page unavailable' if 'netkeiba member page unavailable' in completed.stderr else 'network change' if 'ERR_NETWORK_CHANGED' in completed.stderr else 'browser protocol error' if 'SyntaxError' in completed.stderr and 'JSON' in completed.stderr else 'source session or transport error'
+            reason = 'HTTP ' + status[1] if status else 'three temporarily unavailable profiles' if 'netkeiba temporary profile failures reached 3' in completed.stderr else 'member page unavailable' if 'netkeiba member page unavailable' in completed.stderr else 'network change' if 'ERR_NETWORK_CHANGED' in completed.stderr else 'browser protocol error' if 'SyntaxError' in completed.stderr and 'JSON' in completed.stderr else 'source session or transport error'
             source = re.search(r'netkeiba member page unavailable: (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/)', completed.stderr, re.I)
             if source: reason += '; ' + source[1]
             detail = re.search(r'netkeiba member page unavailable: https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/; (registration incomplete|member preview|source redirected(?: to [a-z0-9.-]+)?)', completed.stderr, re.I)
             if detail: reason += '; ' + detail[1]
             request = re.search(r'netkeiba request failed: (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/) \((timeout|transport error)\)', completed.stderr, re.I)
             if request: reason = request[2] + '; ' + request[1]
-            raise RuntimeError('netkeiba browser stopped (' + reason + '); previously cached pages remain available')
+            failure = RuntimeError('netkeiba browser stopped (' + reason + '); previously cached pages remain available')
+            failure.temporarily_unavailable = temporarily_unavailable
+            raise failure
+    return temporarily_unavailable
 
 
 def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=()):
@@ -202,6 +210,11 @@ def collect_entrant_profiles(corpus, args):
     # New parent links become eligible on the next incremental run.
     planned = entrant_profile_plan(corpus, args.horse or (), args.refresh, additional_races)
     failures = corpus.setdefault('netkeiba_failures', {})
+    temporarily_unavailable = set()
+    def record_unavailable(sources):
+        for source in sources or ():
+            temporarily_unavailable.add(source)
+            failures[source] = 'Profile temporarily unavailable after homepage redirect retry'
     urls = [item['url'] for item in sorted(planned.values(), key=lambda item: (item['url'] in failures, not item.get('identity_dependency'))) if args.refresh or not cached(item['url'], public=True)]
     public_pages = {}
     consecutive_failures = 0
@@ -211,9 +224,10 @@ def collect_entrant_profiles(corpus, args):
             remaining = urls[:args.limit]
             while remaining:
                 try:
-                    browser_fetch(remaining, args.refresh)
+                    record_unavailable(browser_fetch(remaining, args.refresh))
                     break
                 except RuntimeError as failure:
+                    record_unavailable(getattr(failure, 'temporarily_unavailable', ()))
                     error = str(failure)
                     source = re.search(r'https://db\.sp\.netkeiba\.com/horse/[\da-z]+/', error, re.I)
                     if source: failures[source[0]] = error
@@ -241,9 +255,10 @@ def collect_entrant_profiles(corpus, args):
                 recovered = False
                 if isinstance(failure, OSError) and READY.exists():
                     try:
-                        browser_fetch([url], args.refresh)
-                        recovered = bool(cached(url, public=True))
+                        record_unavailable(browser_fetch([url], args.refresh))
+                        recovered = url not in temporarily_unavailable and bool(cached(url, public=True))
                     except RuntimeError as member_error:
+                        record_unavailable(getattr(member_error, 'temporarily_unavailable', ()))
                         page_error = str(member_error)
                         interrupted = interrupted and re.search(r'\((?:transport error|timeout|network change)(?:;|\))', page_error)
                 if not recovered:
@@ -256,6 +271,7 @@ def collect_entrant_profiles(corpus, args):
             if index % 20 == 0: print(f'netkeiba public profiles read {index}/{min(len(urls),args.limit)}', flush=True)
             time.sleep(1.2)
     for registered, item in sorted(planned.items(), key=lambda entry: -entry[1].get('depth', 0)):
+        if item['url'] in temporarily_unavailable: continue
         html = public_pages.get(item['url']) or cached(item['url'], public=True)
         if not html: continue
         try:

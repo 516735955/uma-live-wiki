@@ -37,6 +37,16 @@ function sourceUrl(value) {
   return url.href;
 }
 
+function homepageProfileAction(url, status, destination, body, attempt, healthyBasicProfile) {
+  const source = new URL(url), target = new URL(destination);
+  if (source.origin !== 'https://db.sp.netkeiba.com' || source.search || source.hash ||
+      !/^\/horse\/[\da-z]+\/$/i.test(source.pathname) || status !== 200 ||
+      target.origin !== 'https://www.netkeiba.com' || target.pathname !== '/' || target.search || target.hash ||
+      preview.test(body) || /captcha|access denied|アクセスが集中|アクセスを制限|ログインが必要|ログインしてください|ログインして|login required|please (?:log|sign) in/i.test(body)) return '';
+  if (attempt === 0) return 'retry';
+  return attempt === 1 && healthyBasicProfile ? 'temporarily-unavailable' : '';
+}
+
 async function main() {
   const login = process.argv.includes('--login');
   const checkSession = process.argv.includes('--check-session');
@@ -80,24 +90,26 @@ async function main() {
     fs.mkdirSync(cache, {recursive:true});
     await page.route('**/*', route => route.abort());
     const userAgent = await page.evaluate(() => navigator.userAgent);
-    let saved = 0;
+    let saved = 0, healthyBasicProfile = false, consecutiveHomepageFailures = 0;
     for (const url of requests) {
       const file = path.join(cache, crypto.createHash('sha1').update(url).digest('hex').slice(0,16) + '.txt');
       if (!refresh && fs.existsSync(file) && Date.now() - fs.statSync(file).mtimeMs < 86400000) continue;
       const basicProfile = /^\/horse\/[\da-z]+\/$/i.test(new URL(url).pathname);
-      let response;
+      let response, temporarilyUnavailable = false;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
           const destination = new URL(response.url());
-          if (attempt === 0 && basicProfile && response.status() === 200 &&
+          if (basicProfile && response.status() === 200 &&
               destination.origin === 'https://www.netkeiba.com' && destination.pathname === '/' && !destination.search) {
             const homepage = await response.text();
-            if (!/captcha|access denied|アクセスが集中|アクセスを制限|アカウントの登録が完了していません/i.test(homepage)) {
+            const action = homepageProfileAction(url, response.status(), response.url(), homepage, attempt, healthyBasicProfile);
+            if (action === 'retry') {
               await response.dispose();
               await page.waitForTimeout(1200);
               continue;
             }
+            temporarilyUnavailable = action === 'temporarily-unavailable';
           }
           break;
         } catch (error) {
@@ -109,6 +121,12 @@ async function main() {
           throw new Error('netkeiba request failed: ' + url + ' (' + reason + ')');
         }
       }
+      if (temporarilyUnavailable) {
+        await response.dispose();
+        console.log('netkeiba profile temporarily unavailable: ' + url);
+        if (++consecutiveHomepageFailures >= 3) throw new Error('netkeiba temporary profile failures reached 3; collection stopped');
+        continue;
+      }
       if (response && response.status() === 404) {
         console.log('netkeiba source not published: ' + url);
         continue;
@@ -118,13 +136,15 @@ async function main() {
         const parsed = new DOMParser().parseFromString(raw, 'text/html');
         parsed.querySelectorAll('script,style,iframe').forEach(element => element.remove());
         const bodyText = parsed.body.textContent;
+        const basicProfile = Boolean(parsed.querySelector('.ProfileHeader h1')?.textContent.trim() &&
+          [...parsed.querySelectorAll('th')].some(label => label.textContent.trim() === '生年月日' && label.nextElementSibling?.textContent.trim()));
         parsed.querySelectorAll('header,footer,nav,aside,form,input').forEach(element => element.remove());
         for (const element of parsed.body.querySelectorAll('*')) {
           for (const attribute of [...element.attributes]) {
             if (!['class','href','colspan','rowspan'].includes(attribute.name)) element.removeAttribute(attribute.name);
           }
         }
-        return {text:bodyText, html:'<!doctype html><meta charset="utf-8">' + parsed.body.outerHTML};
+        return {text:bodyText, basicProfile, html:'<!doctype html><meta charset="utf-8">' + parsed.body.outerHTML};
       }, await response.text());
       const incompleteRegistration = /アカウントの登録が完了していません/.test(document.text);
       // Public profile facts are complete even when the separate offspring list has a member preview.
@@ -136,6 +156,8 @@ async function main() {
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {
         throw new Error('netkeiba access check requires user attention; collection stopped');
       }
+      if (basicProfile && response.url() === url && document.basicProfile) healthyBasicProfile = true;
+      consecutiveHomepageFailures = 0;
       const temporary = file + '.tmp';
       fs.writeFileSync(temporary, document.html); fs.renameSync(temporary, file);
       await response.dispose();
@@ -148,4 +170,5 @@ async function main() {
     await context.close();
   }
 }
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+module.exports = {homepageProfileAction, main};
+if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });

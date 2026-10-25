@@ -520,6 +520,125 @@ class NetkeibaSourceTests(unittest.TestCase):
                     browser_fetch(urls[:1])
             self.assertNotIn('unfiltered protocol data', str(raised.exception))
 
+    def test_member_helper_requires_a_live_profile_before_skipping_repeated_homepage_returns(self):
+        import subprocess
+        from pathlib import Path
+        script = r'''
+const assert=require('assert'), fs=require('fs'), crypto=require('crypto');
+const {chromium}=require('playwright');
+const {homepageProfileAction,main}=require('./fetch_netkeiba_browser');
+process.env.NETKEIBA_PROXY='http://127.0.0.1:1';
+const url=key=>'https://db.sp.netkeiba.com/horse/'+key+'/';
+const home='https://www.netkeiba.com/';
+assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',0,false),'retry');
+assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',1,true),'temporarily-unavailable');
+assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',1,false),'');
+assert.strictEqual(homepageProfileAction('https://other.example/horse/old/',200,home,'HOME',1,true),'');
+async function exercise(entries,cacheFirst=false){
+  const logs=[],requests=[],writes=[];let closed=false;
+  const firstFile=crypto.createHash('sha1').update(entries[0].url).digest('hex').slice(0,16)+'.txt';
+  fs.existsSync=file=>String(file).endsWith('.session-ready')||(cacheFirst&&String(file).endsWith(firstFile));
+  fs.statSync=()=>({mtimeMs:Date.now()});fs.mkdirSync=()=>{};
+  fs.readFileSync=()=>JSON.stringify(entries.map(entry=>entry.url));
+  fs.writeFileSync=(file,html)=>writes.push(html);fs.renameSync=()=>{};
+  console.log=text=>logs.push(text);
+  const page={route:async()=>{},waitForTimeout:async()=>{},evaluate:async(fn,raw)=>raw===undefined?'fixture user agent':{text:raw,html:raw,basicProfile:raw==='PROFILE'}};
+  chromium.launchPersistentContext=async()=>({pages:()=>[page],close:async()=>{closed=true;},request:{get:async requested=>{
+    requests.push(requested);const entry=entries.find(item=>item.url===requested);
+    return {status:()=>entry.status||200,url:()=>entry.destination||requested,text:async()=>entry.body||'PROFILE',dispose:async()=>{}};
+  }}});
+  let error='';try{await main();}catch(failure){error=failure.message;}
+  assert(closed);return {logs,requests,writes,error};
+}
+const good={url:url('good')}, next={url:url('next')};
+const missing=key=>({url:url(key),destination:home,body:'HOME'});
+(async()=>{
+  let result=await exercise([good,missing('old'),next]);
+  assert.strictEqual(result.error,'');assert.strictEqual(result.writes.length,2);
+  assert.deepStrictEqual(result.requests,[good.url,url('old'),url('old'),next.url]);
+  assert(result.logs.includes('netkeiba profile temporarily unavailable: '+url('old')));
+  result=await exercise([missing('old'),next]);
+  assert(result.error.includes('source redirected'));assert.strictEqual(result.writes.length,0);
+  assert.strictEqual(result.requests.length,2);assert(!result.logs.some(line=>line.includes('temporarily unavailable')));
+  result=await exercise([good,missing('one'),missing('two'),missing('three'),next]);
+  assert(result.error.includes('failures reached 3'));assert.strictEqual(result.writes.length,1);
+  assert.strictEqual(result.requests.length,7);assert(!result.requests.includes(next.url));
+  result=await exercise([good,missing('one'),next,missing('two'),{url:url('third')},missing('three')]);
+  assert.strictEqual(result.error,'');assert.strictEqual(result.writes.length,3);
+  result=await exercise([{url:url('absent'),status:404},next]);
+  assert.strictEqual(result.error,'');assert.strictEqual(result.writes.length,1);
+  assert(result.logs.includes('netkeiba source not published: '+url('absent')));
+  for(const body of ['captcha','access denied','アクセスが集中','アクセスを制限','アカウントの登録が完了していません','続きは無料会員','無料登録して一覧を見る','ログインしてください','ログインしてご利用ください','login required']){
+    result=await exercise([good,{...missing('blocked'),body},next]);
+    assert(result.error,body);assert.strictEqual(result.requests.length,2,body);
+    assert(!result.logs.some(line=>line.includes('temporarily unavailable')),body);
+  }
+  for(const status of [401,403,429]){
+    result=await exercise([good,{...missing('blocked'),status},next]);
+    assert(result.error.includes('HTTP '+status));assert.strictEqual(result.requests.length,2);
+  }
+  for(const destination of [home+'?login=1',home+'#login','https://user.sp.netkeiba.com/account/login','https://db.netkeiba.com/']){
+    result=await exercise([good,{...missing('redirect'),destination},next]);
+    assert(result.error.includes('source redirected'));assert.strictEqual(result.requests.length,2);
+  }
+  for(const source of ['https://db.sp.netkeiba.com/horse/result/old/','https://db.sp.netkeiba.com/race/200008010101/']){
+    result=await exercise([good,{url:source,destination:home,body:'HOME'},next]);
+    assert(result.error.includes('source redirected'));assert.strictEqual(result.requests.length,2);
+    result=await exercise([good,{url:source,body:'続きは無料会員'},next]);
+    assert(result.error.includes('member preview'));assert.strictEqual(result.requests.length,2);
+  }
+  result=await exercise([good,missing('old'),next],true);
+  assert(result.error.includes('source redirected'));assert.strictEqual(result.writes.length,0);
+  result=await exercise([{...good,body:'ordinary page'},missing('old'),next]);
+  assert(result.error.includes('source redirected'));assert.strictEqual(result.writes.length,1);
+  process.stdout.write('member helper homepage recovery passed\n');
+})().catch(error=>{process.stderr.write(error.stack);process.exitCode=1;});
+'''
+        completed = subprocess.run(['node', '-e', script], cwd=Path(__file__).parent, text=True, capture_output=True, timeout=20)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertIn('member helper homepage recovery passed', completed.stdout)
+
+    def test_browser_temporary_profile_failures_are_returned_on_success_and_partial_stops(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        url = 'https://db.sp.netkeiba.com/horse/1955100195/'
+        other = 'https://db.sp.netkeiba.com/horse/not-requested/'
+        output = 'netkeiba profile temporarily unavailable: '+url+'\nnetkeiba profile temporarily unavailable: '+other+'\n'
+        for code, message in [(0, ''), (1, 'netkeiba temporary profile failures reached 3; collection stopped'),
+                              (1, 'netkeiba source unavailable (HTTP 429); collection stopped')]:
+            with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=code, stdout=output, stderr=message)):
+                if code:
+                    with self.assertRaises(RuntimeError) as failure: browser_fetch([url])
+                    self.assertEqual(failure.exception.temporarily_unavailable, [url])
+                    self.assertIn('three temporarily unavailable profiles' if 'reached 3' in message else 'HTTP 429', str(failure.exception))
+                else:
+                    self.assertEqual(browser_fetch([url]), [url])
+
+    def test_collector_retains_temporary_failures_for_retry_without_reparsing_old_cache(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        url = 'https://db.sp.netkeiba.com/horse/1955100195/'
+        following = 'https://db.sp.netkeiba.com/horse/1982105010/'
+        planned = {'1955100195': {'url': url, 'name': 'Old'}, '1982105010': {'url': following, 'name': 'Next'}}
+        retained = {'name': 'Last accepted profile'}
+        parsed = {'id': '1982105010', 'name': 'Next', 'profile': {}, 'parents': []}
+        for stopped in [False, True]:
+            corpus = {'netkeiba_entrants': {'1955100195': retained}}
+            failure = RuntimeError('netkeiba browser stopped (three temporarily unavailable profiles); previously cached pages remain available')
+            failure.temporarily_unavailable = [url]
+            with patch('sync_racing_netkeiba.entrant_profile_plan', side_effect=[planned, {}]), \
+                 patch('sync_racing_netkeiba.read_json', return_value={}), \
+                 patch('sync_racing_netkeiba.cached', return_value='previously cached profile'), \
+                 patch('sync_racing_netkeiba.READY') as ready, \
+                 patch('sync_racing_netkeiba.browser_fetch', **({'side_effect': failure} if stopped else {'return_value': [url]})), \
+                 patch('sync_racing_netkeiba.horse_profile', return_value=parsed) as parse:
+                ready.exists.return_value = True
+                error = collect_entrant_profiles(corpus, SimpleNamespace(horse=None, refresh=True, cache_only=False, profiles_browser=True, limit=2))
+            self.assertEqual(bool(error), stopped)
+            self.assertEqual(corpus['netkeiba_entrants'], {'1955100195': retained, '1982105010': parsed})
+            self.assertEqual(corpus['netkeiba_failures'], {url: 'Profile temporarily unavailable after homepage redirect retry'})
+            self.assertEqual([call.args[1] for call in parse.call_args_list], [following])
+
     def test_overseas_japan_date_does_not_duplicate_a_known_local_start(self):
         row={'source_race_id':'2010A4a00601','date':'2010-11-07','name':'BCクラシック GI','place':'10','distance':2000}
         reference={'race_id':'archive-bcclassic_2010','source_url':'official-result','date':'2010-11-06',
