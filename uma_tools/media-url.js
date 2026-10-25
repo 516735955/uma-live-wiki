@@ -50,7 +50,8 @@
       if (target.protocol === 'https:' && target.hostname === 'static.wixstatic.com' && !target.port &&
           !target.username && !target.password && /^\/media\/[^/]+\.(?:png|jpe?g|webp)$/i.test(target.pathname)) {
         const pixels = Math.min(1440, Math.max(160, Math.round(Number(width) || 960)));
-        target.pathname += '/v1/fit/w_' + pixels + ',h_' + pixels + ',q_78/image.jpg';
+        const filename=target.pathname.slice(target.pathname.lastIndexOf('/')+1);
+        target.pathname += '/v1/fit/w_' + pixels + ',h_' + pixels + ',q_78/' + filename;
         return target.href;
       }
       if (remoteImage(target.href)) return '/api/image?url=' + encodeURIComponent(target.href) + '&w=' + width;

@@ -16,6 +16,7 @@ async function main() {
   const farmPreview=media.preview(farmPhoto,480);
   assert(farmPreview.includes('/v1/fit/w_480,h_480,q_78/'));
   assert.strictEqual(media.original(farmPreview),farmPhoto,'farm galleries retain the original image for the viewer');
+  assert(media.preview(farmPhoto.replace('.jpg','.png'),480).endsWith('/farm~mv2.png'),'PNG previews keep their source format');
   assert.strictEqual(media.preview('https://example.test/media/farm.jpg',480),'https://example.test/media/farm.jpg');
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'uma-preview-test-'));
   const python = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
