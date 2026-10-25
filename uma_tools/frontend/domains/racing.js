@@ -99,6 +99,7 @@ export function createRacing(deps) {
       racingPage.value=data.page||1; racingFilters.value=data.filters||{};
       if (id && !data.item) throw new Error('未找到这条资料');
       if (data.item?.roles?.length && !data.item.roles.includes(racingRole.value)) racingRole.value=data.item.roles[0];
+      if (data.item && !racingTabs.value.some(tab=>tab.id===racingTab.value)) racingTab.value=racingKind.value==='races'?'results':'profile';
       if(racingKind.value!=='horses' || racingTab.value!=='profile' || !data.item?.honors?.some(honor=>honor.id===racingHonorId.value))racingHonorId.value='';
       racingRecordPage.value=Math.min(racingRecordPage.value,racingRecordCount.value);
       const card = url.searchParams.get('card');
