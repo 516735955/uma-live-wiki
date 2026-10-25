@@ -38674,6 +38674,55 @@
         "source": "https://uma-furusato.com/winner_info/83857.html",
         "context_year": "2015"
       }
+    ],
+    "farm-0000000858": [
+      {
+        "url": "https://static.wixstatic.com/media/c0c678_7c816c4cee394478a2942ad68a86ce04~mv2.jpg",
+        "type": "主场事务所外观",
+        "reported_caption": "新事務所",
+        "source": "https://www.cosmoviewfarm.com/blank-5",
+        "context_year": ""
+      },
+      {
+        "url": "https://static.wixstatic.com/media/c0c678_68f17024a5eb4802a5469be212341e70~mv2.jpg",
+        "type": "埃尔夫分场正门",
+        "reported_caption": "エルフ正門",
+        "source": "https://www.cosmoviewfarm.com/blank-5",
+        "context_year": ""
+      },
+      {
+        "url": "https://static.wixstatic.com/media/c0c678_da26a5685d884700b75661b714d38fda~mv2.jpg",
+        "type": "场内围栏与训练场",
+        "reported_caption": "角馬場.1",
+        "source": "https://www.cosmoviewfarm.com/blank-5",
+        "context_year": ""
+      }
+    ],
+    "shimofusa-imperial-stud": [
+      {
+        "url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-2_1-1024x684.jpg",
+        "type": "牧场使用的大型农具",
+        "reported_caption": "下総御料牧場で使われていた大型農耕機具",
+        "context_year": "",
+        "credit": "宫内省御料牧场收藏",
+        "source": "https://ryoso-b.jp/horse-history/volume2/"
+      },
+      {
+        "url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-3_2-1024x684.jpg",
+        "type": "牧场拍卖现场",
+        "reported_caption": "下総御料牧場のせり風景",
+        "context_year": "",
+        "credit": "御料牧场收藏",
+        "source": "https://ryoso-b.jp/horse-history/volume2/"
+      },
+      {
+        "url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-5_2-1024x684.jpg",
+        "type": "牧场起跑闸训练",
+        "reported_caption": "下総御料牧場での発馬機練習",
+        "context_year": "",
+        "credit": "两总马匹农业协同组合资料",
+        "source": "https://ryoso-b.jp/horse-history/volume2/"
+      }
     ]
   },
   "farm_image_failures": {},
