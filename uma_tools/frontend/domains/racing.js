@@ -44,7 +44,7 @@ export function createRacing(deps) {
     if (!item) return [];
     const tabs = racingKind.value==='races' ? [{id:'results',label:'赛果'}] : [{id:'profile',label:'资料'}];
     if (racingKind.value==='horses') {
-      tabs.push({id:'records',label:'赛绩'});
+      if (item.records?.length) tabs.push({id:'records',label:'赛绩'});
       tabs.push({id:'pedigree',label:'血统'});
     }
     if (racingKind.value==='courses') tabs.push({id:'tracks',label:'赛道'});
