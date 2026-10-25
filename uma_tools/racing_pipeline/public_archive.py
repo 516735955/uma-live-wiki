@@ -200,33 +200,64 @@ def english_horse_profile(html, url, expected_names, race_year):
 def english_result_table(html, url, expected, horse):
     """Join a published full finishing order to an already verified career entry."""
     soup = BeautifulSoup(html, 'lxml')
+    for reference in soup.select('sup.reference'): reference.decompose()
     body = re.sub(r'[^a-z0-9]', '', text(soup).casefold())
     title = re.sub(r'[^a-z0-9]', '', expected['english_name'].casefold())
     if not title or title not in body or expected['date'][:4] not in body:
         raise ValueError('English full result does not identify the career edition')
-    table, headers = table_with(soup, 'Horse')
-    if not all(field in headers for field in ['Place', 'Horse', 'Jockey', 'Weight', 'Trainer']):
+    aliases = {'Pos.': 'Place', 'Horse (bred)': 'Horse', 'Trainer (Country)': 'Trainer', 'Marg.': 'Margin'}
+    candidates = []
+    for candidate in soup.select('table'):
+        first = candidate.find('tr')
+        columns = [aliases.get(text(cell), text(cell)) for cell in first.find_all(['th', 'td'], recursive=False)] if first else []
+        if all(field in columns for field in ['Place', 'Horse', 'Jockey', 'Trainer']):
+            candidates.append((candidate, columns))
+    if len(candidates) != 1:
         raise ValueError('English finishing order columns are missing')
+    table, headers = candidates[0]
+    dated = []
+    for row in soup.select('table.infobox tr'):
+        if text(row.find('th')) == 'Date': dated.append(text(row.find('td')))
+    if dated:
+        day = calendar_date.fromisoformat(expected['date'])
+        if len(dated) != 1 or dated[0] != day.strftime('%d %B %Y').lstrip('0'):
+            raise ValueError('English full result date conflicts with the career')
     race_id = 'wikipedia-'+re.sub(r'[^a-z0-9]+', '-', urlparse(url).path.removeprefix('/wiki/').casefold()).strip('-')+'-'+expected['date'].replace('-', '')
     entrants = []
     for row in table.find_all('tr')[1:]:
         cells = row.find_all(['td', 'th'], recursive=False)
         if len(cells) != len(headers): continue
         fields = dict(zip(headers, cells))
-        place, name = text(fields['Place']), text(fields['Horse'])
+        place = text(fields['Place'])
+        name = re.sub(r'\s*\([A-Z]{2,3}\)$', '', text(fields['Horse'])).strip()
         if not place.isdigit() or not name: continue
         anchor = fields['Horse'].find('a', href=True)
         horse_url = urljoin(url, anchor['href']) if anchor else ''
+        odds = re.fullmatch(r'(\d+)\s*/\s*(\d+)(?:\s+fav)?', text(fields.get('Odds')))
+        trainer = text(fields['Trainer'])
+        trainer_country = re.search(r'\s*\(([A-Z]{2,3})\)$', trainer)
+        if trainer_country: trainer = trainer[:trainer_country.start()].strip()
         entrants.append({'place': place, 'number': None, 'frame': None, 'horse': {'name': name, 'url': horse_url},
             'source_horse_id': race_id+'-entrant-'+place, 'jockey': {'name': re.sub(r'\s*\(a\)$', '', text(fields['Jockey'])), 'url': ''},
-            'trainer': text(fields['Trainer']), 'weight': number(text(fields['Weight'])), 'time': '', 'margin': '',
-            'sex_age': '', 'earnings': None, 'popularity': None, 'odds': None, 'sire': {}, 'dam': {}})
+            'trainer': trainer, 'trainer_country': trainer_country[1] if trainer_country else '',
+            'weight': number(text(fields.get('Weight'))), 'time': '', 'margin': text(fields.get('Margin')),
+            'sex_age': '', 'earnings': None, 'popularity': None,
+            'odds': int(odds[1])/int(odds[2]) if odds and int(odds[2]) else None,
+            'odds_format': 'fractional' if odds and int(odds[2]) else '',
+            'odds_fractional': odds[1]+'/'+odds[2] if odds and int(odds[2]) else '',
+            'sire': {}, 'dam': {}})
+        if name.casefold() == horse['en'].casefold() and fields.get('Age'):
+            if number(text(fields['Age'])) != int(expected['date'][:4]) - int(horse['born']):
+                raise ValueError('English entrant age conflicts with the registered birth year')
     if len(entrants) != int(expected['field']) or sorted(int(row['place']) for row in entrants) != list(range(1, len(entrants)+1)):
         raise ValueError('English finishing order does not match the complete career field')
     own = [row for row in entrants if re.sub(r'[^a-z0-9]', '', row['horse']['name'].casefold()) == re.sub(r'[^a-z0-9]', '', horse['en'].casefold())]
-    if len(own) != 1 or own[0]['place'] != str(expected['place']) or own[0]['weight'] != expected.get('weight'):
+    if (len(own) != 1 or own[0]['place'] != str(expected['place'])
+            or 'Weight' in headers and own[0]['weight'] != expected.get('weight')):
         raise ValueError('English entrant name, placing or carried weight conflicts with the career')
     own[0]['prototype_id'] = horse['id']; own[0]['horse']['url'] = horse.get('jbis', '')
+    own[0]['career_source'] = expected['source_url']
+    if own[0]['weight'] is None: own[0]['weight'] = expected.get('weight')
     own[0]['time'] = expected.get('time', '')
     own[0]['popularity'] = expected.get('popularity')
     return {'id': race_id, 'date': expected['date'], 'name': expected['name'], 'en': expected['english_name'],

@@ -2068,6 +2068,37 @@ class ResultEditionTests(unittest.TestCase):
         for change in [{'field': 3}, {'date': '1987-10-25'}, {'weight': 58}, {'place': '2'}]:
             with self.assertRaises(ValueError): english_result_table(html, 'edition', {**expected, **change}, horse)
 
+    def test_king_george_order_reads_bred_suffixes_without_inventing_carried_weights(self):
+        html = '''<h1>1987 King George VI and Queen Elizabeth Stakes</h1>
+        <table class="infobox"><tr><th>Date</th><td>25 July 1987</td></tr></table>
+        <table><tr><th>Pos.</th><th>Marg.</th><th>Horse (bred)</th><th>Age</th><th>Jockey</th><th>Trainer (Country)</th><th>Odds</th></tr>
+        <tr><td>1</td><td></td><td>Reference Point (GB)</td><td>3</td><td>Steve Cauthen</td><td>Henry Cecil (GB)</td><td>11/10 fav</td></tr>
+        <tr><td>2</td><td>3</td><td>Celestial Storm (USA)</td><td>4</td><td>Ray Cochrane</td><td>Luca Cumani (GB)</td><td>5/1</td></tr>
+        <tr><td>3</td><td>nk</td><td>Triptych (USA)</td><td>5</td><td>Tony Cruz</td><td>Patrick Biancone (FR)</td><td>5/1</td></tr>
+        <tr><td>4</td><td>5</td><td>Moon Madness (GB)</td><td>4</td><td>Tony Ives</td><td>John Dunlop (GB)</td><td>25/1</td></tr>
+        <tr><td>5</td><td>hd</td><td>Tony Bin (IRE)</td><td>4</td><td>M. Jerome</td><td>Luigi Camici (ITY)</td><td>100/1</td></tr>
+        <tr><td>6</td><td>¾</td><td>Acatenango (GER)</td><td>5</td><td>Cash Asmussen</td><td>Heinz Jentzsch (GER)</td><td>18/1</td></tr>
+        <tr><td>7</td><td>shd</td><td>Sir Harry Lewis (USA)</td><td>3</td><td>John Reid</td><td>Barry Hills (GB)</td><td>10/1</td></tr>
+        <tr><td>8</td><td>15</td><td>Unite (IRE)</td><td>3</td><td>Walter Swinburn</td><td>Michael Stoute (GB)</td><td>13/2</td></tr>
+        <tr><td>9</td><td></td><td>Bourbon Girl (GB)</td><td>3</td><td>Pat Eddery</td><td>Barry Hills (GB)</td><td>40/1</td></tr></table>'''
+        expected = {'english_name': 'King George VI and Queen Elizabeth Stakes', 'date': '1987-07-25',
+                    'field': 9, 'place': '5', 'weight': 60.5, 'name': 'キングジョージ', 'track': 'アスコット',
+                    'surface': '芝', 'distance': 2414.016, 'source_url': 'verified-career'}
+        horse = {'id': 'tony_bin', 'en': 'Tony Bin', 'born': 1983}
+        race = english_result_table(html, 'https://en.wikipedia.org/wiki/Edition', expected, horse)
+        self.assertEqual(race['field'], 9)
+        self.assertEqual(race['entrants'][4]['horse']['name'], 'Tony Bin')
+        self.assertEqual(race['entrants'][4]['trainer'], 'Luigi Camici')
+        self.assertEqual(race['entrants'][4]['trainer_country'], 'ITY')
+        self.assertEqual(race['entrants'][4]['weight'], 60.5)
+        self.assertTrue(all(row['weight'] is None for row in race['entrants'] if not row.get('prototype_id')))
+        self.assertEqual(race['entrants'][0]['odds_fractional'], '11/10')
+        self.assertEqual(race['entrants'][0]['odds'], 1.1)
+        for changed in [html.replace('25 July 1987', '24 July 1987'),
+                        html.replace('Tony Bin (IRE)</td><td>4', 'Tony Bin (IRE)</td><td>5'),
+                        html.replace('<td>9</td>', '<td>10</td>')]:
+            with self.assertRaises(ValueError): english_result_table(changed, 'edition', expected, horse)
+
     def test_retirement_roster_pairs_names_and_keeps_graves_out_of_residents(self):
         html = '''<title>在籍馬紹介</title><nav>タニノギムレット</nav>
         <div class="wixui-repeater__item"><div data-testid="richTextElement">​タニノギムレット</div>

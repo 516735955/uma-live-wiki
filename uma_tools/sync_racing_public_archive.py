@@ -348,7 +348,7 @@ def collect_ranked_posts(data, originals, overrides):
     print('Dated archive finishing lists', sum(race.get('id', '').startswith(('post-', 'report-')) for race in data.get('supplemental_races', {}).values()), flush=True)
 
 
-def collect_tables(data, originals):
+def collect_english_tables(data, originals):
     overrides = read_json(ROOT/'data/racing/overrides.json',{})
     definitions = overrides.get('source_identities',{}).get('english_result_tables',[])
     for definition in definitions:
@@ -357,11 +357,30 @@ def collect_tables(data, originals):
             rows = [row for row in data.get('careers',{}).get(key,{}).get('records',[]) if row['date'] == definition['date']]
             if key not in originals or len(rows) != 1: raise ValueError('Verified career edition is missing or ambiguous')
             race = english_result_table(fetch(source), source, {**rows[0], 'english_name': definition['english_name']}, originals[key])
+            previous = data.get('supplemental_races', {}).get(race['id'], {})
+            for old in previous.get('entrants', []):
+                if not (old.get('prototype_id') or old.get('profile_source')): continue
+                matches = [row for row in race['entrants'] if norm(row['horse']['name']) == norm(old['horse']['name'])
+                           and row['place'] == old['place']]
+                if len(matches) != 1: raise ValueError('English result refresh changes an accepted entrant identity')
+                matched = matches[0]
+                if old.get('weight') is not None and matched.get('weight') is not None and old['weight'] != matched['weight']:
+                    raise ValueError('English result refresh changes an accepted carried weight')
+                for field, value in old.items():
+                    if matched.get(field) in (None, '', {}, []) and value not in (None, '', {}, []): matched[field] = value
+                if old.get('prototype_id'):
+                    matched['prototype_id'] = old['prototype_id']; matched['horse']['url'] = old['horse']['url']
+            race['additional_sources'] = list({entry['url']:entry for entry in [*previous.get('additional_sources', []), *race['additional_sources']]}.values())
             data.setdefault('supplemental_races',{})[race['id']] = race
             rows[0]['race_id'] = race['id']
             data.setdefault('failures',{}).pop(source,None)
         except (OSError, ValueError) as error: data.setdefault('failures',{})[source] = str(error)[:160]
     print('English complete result tables',sum(race.get('source_label') == '维基百科 · 历史全场名单' for race in data.get('supplemental_races',{}).values()),flush=True)
+
+
+def collect_tables(data, originals):
+    overrides = read_json(ROOT/'data/racing/overrides.json',{})
+    collect_english_tables(data, originals)
     collect_annual_orders(data, originals, overrides)
     collect_breednet(data, originals, overrides)
     collect_irish_results(data, originals, overrides)
