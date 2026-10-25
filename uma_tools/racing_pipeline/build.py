@@ -1735,7 +1735,10 @@ def build():
                         elif role not in established_roles:
                             current.setdefault('status', '')
                     if not item.get('photo') and encyclopedia_profile.get('image'):
-                        item['images'].append({'url': encyclopedia_profile['image'], 'label': item['zh']+' · 人物照片', 'source': encyclopedia_profile['source']})
+                        item['images'].append({'url': encyclopedia_profile['image'], 'label': item['zh']+' · 人物照片',
+                            'source': encyclopedia_profile.get('image_source') or encyclopedia_profile['source'],
+                            **({'original':encyclopedia_profile['image_original']} if encyclopedia_profile.get('image_original') else {}),
+                            **({'credit':encyclopedia_profile['image_credit']} if encyclopedia_profile.get('image_credit') else {})})
                         item['photo'] = encyclopedia_profile['image']
                 french_retired = official.get('french_retired_people', {}).get(key, {})
                 if 'jockey' in role_data and french_retired:
@@ -1843,6 +1846,15 @@ def build():
                     jockey = catalog['people'].get(record.get('jockey_id'), {})
                     if 'jockey' in jockey.get('roles', []):
                         record['jockey'] = jockey['zh']
+    for role,aliases in overrides.get('person_aliases',{}).items():
+        for alias,target in aliases.items():
+            target_id='person-'+norm(target)
+            target_id=person_alias_ids.get(target_id,target_id)
+            item=catalog['people'].get(target_id)
+            if not item or role not in item['roles']:continue
+            if alias!=item['ja'] and alias not in item['aliases']:item['aliases'].append(alias)
+            alias_id='person-'+norm(alias)
+            if alias_id!=target_id and alias_id not in catalog['people']:person_alias_ids[alias_id]=target_id
     catalog['people_aliases']=person_alias_ids
     event_aliases=defaultdict(set)
     for event in catalog['events'].values():

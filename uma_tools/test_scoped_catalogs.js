@@ -34,6 +34,8 @@ const os = require('os');
   assert.strictEqual(await horses.detail('__proto__'), null);
   assert.strictEqual(await horses.detail('constructor'), null);
   const racing=new RacingStore(directory);
+  assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',id:'person-takahisatezuka'}))).item.id,'person-手塚貴久');
+  assert.strictEqual((await racing.query(new URLSearchParams({kind:'events',id:'event-ミモザ賞1勝クラス'}))).item.id,'event-ミモザ賞');
   for(const kind of ['events','races','people','farms','clubs','courses','cards','horses']) {
     for(const id of ['constructor','__proto__','toString'])assert.strictEqual(await racing.query(new URLSearchParams({kind,id})),null);
   }
