@@ -338,7 +338,7 @@ def wikipedia_english_person(page, expected_names):
     from horses_pipeline.text import extract_template, split_top_level, strip_markup
     title = page.get('title', '')
     short = re.sub(r'\s*\((?:jockey|horse trainer|racehorse trainer|horse racing)\)$', '', title)
-    names = {person_key(name) for name in expected_names if name}
+    names = {key for name in expected_names if name and (key := person_key(name))}
     if person_key(short) not in names:
         raise ValueError('English biography title conflicts with the racing person')
     content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
@@ -359,7 +359,7 @@ def wikipedia_english_person(page, expected_names):
         if not dated: raise ValueError('English biography lead full birth date is missing')
         fields = {'name': strip_markup(lead[1]), 'occupation': strip_markup(lead[3]), 'birth_date': dated[0],
                   'birth_place': re.sub(r'^[,\s]*(?:in\s+)?', '', born[dated.end():])}
-    name = strip_markup(fields.get('name', ''))
+    name = strip_markup(fields.get('name', '')) or short
     if person_key(name) not in names:
         raise ValueError('English biography infobox name conflicts with the racing person')
     occupation = strip_markup(fields.get('occupation', ''))

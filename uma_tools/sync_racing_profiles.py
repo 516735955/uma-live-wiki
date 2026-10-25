@@ -18,6 +18,10 @@ def norm(value):
     return re.sub(r'[\s　]','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
 
+def source_access_blocked(error):
+    return bool(re.search(r'(?:HTTP(?:Error| error)?[\s:]+|returned error:\s*)(?:401|403|429)\b|Too Many Requests|horse update time budget exhausted', str(error), re.I))
+
+
 def collect_nar_terms(data):
     from urllib.parse import urlsplit
     from racing_pipeline.race_terms import nar_history, nar_introduction_link
@@ -978,7 +982,7 @@ def collect_wikipedia_people(data):
         try: batch = pages(names[start:start+40])
         except (OSError, RuntimeError, ValueError) as error:
             for name in names[start:start+40]: failures[name] = str(error)[:150]
-            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests|horse update time budget exhausted',str(error),re.I):break
+            if source_access_blocked(error):return False
             continue
         for page in batch:
             name = lookup_name(page.get('title', ''))
@@ -1015,12 +1019,18 @@ def collect_wikipedia_people(data):
                             failures.pop('image:'+name, None)
                         except (OSError, RuntimeError, ValueError, KeyError, IndexError) as error:
                             profile['image'] = previous.get('image', '')
+                            if profile['image']:profile['image_file'] = previous.get('image_file', '')
                             profile.update({field:previous[field] for field in ['image_original','image_source','image_credit'] if field in previous})
                             failures['image:'+name] = str(error)[:150]
+                            if source_access_blocked(error):
+                                accepted[key] = profile
+                                failures.pop(name, None)
+                                return False
                 accepted[key] = profile
                 failures.pop(name, None)
             except (OSError, RuntimeError, ValueError) as error: failures[name] = str(error)[:150]
     print('matched Japanese racing biographies', sum(profile.get('language') != 'en' for profile in accepted.values()), flush=True)
+    return True
 
 
 def collect_english_biographies(data):
@@ -1061,7 +1071,7 @@ def collect_english_biographies(data):
                                            'prop':'revisions','rvprop':'content','rvslots':'main','titles':'|'.join(titles[offset:offset+50])}).get('query', {}).get('pages', []))
         except (OSError, RuntimeError, ValueError) as error:
             for name in batch: failures['en:'+name] = str(error)[:150]
-            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests|horse update time budget exhausted',str(error),re.I):break
+            if source_access_blocked(error):return False
             continue
         for name in batch:
             keys = requests[name]
@@ -1094,12 +1104,18 @@ def collect_english_biographies(data):
                         failures.pop('image:en:'+name, None)
                     except (OSError, RuntimeError, ValueError, KeyError, IndexError) as error:
                         profile['image'] = previous.get('image', '')
+                        if profile['image']:profile['image_file'] = previous.get('image_file', '')
                         profile.update({field:previous[field] for field in ['image_original','image_source','image_credit'] if field in previous})
                         failures['image:en:'+name] = str(error)[:150]
+                        if source_access_blocked(error):
+                            accepted[key] = profile
+                            failures.pop('en:'+name, None)
+                            return False
                 accepted[key] = profile
                 failures.pop('en:'+name, None)
             except (OSError, RuntimeError, ValueError) as error: failures['en:'+name] = str(error)[:150]
     print('matched English racing biographies', sum(profile.get('language') == 'en' for profile in accepted.values()), flush=True)
+    return True
 
 
 def collect_jra_course_photos(data):
@@ -1220,7 +1236,7 @@ def collect_wikipedia_course_photos(data, only=None):
             failures.pop(source, None)
         except (OSError, RuntimeError, ValueError, KeyError) as error:
             failures[source] = str(error)[:150]
-            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests|horse update time budget exhausted', str(error), re.I):
+            if source_access_blocked(error):
                 break
 
 
@@ -1491,8 +1507,8 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         collect_jra_hall_horses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if biographies_only:
-        collect_wikipedia_people(data)
-        collect_english_biographies(data)
+        if collect_wikipedia_people(data) is not False:
+            collect_english_biographies(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if clubs_only:
         collect_club_logos(data)
@@ -1644,8 +1660,8 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             except Exception as error: print('course source',str(error)[:100])
     collect_jra_people(data)
     collect_jra_retired_people(data)
-    collect_wikipedia_people(data)
-    collect_english_biographies(data)
+    if collect_wikipedia_people(data) is not False:
+        collect_english_biographies(data)
     collect_retrospective_careers(data)
     collect_jra_course_photos(data)
     collect_nar_course_photos(data)

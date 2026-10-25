@@ -193,7 +193,9 @@ class ResultEditionTests(unittest.TestCase):
                 '{{Infobox racecourse|Name=Saratoga Race Course|image=Saratoga Race Course aerial 2025.jpg}}'}}}]}
         info = {'url': 'https://upload.wikimedia.org/wikipedia/commons/photo.jpg',
                 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Saratoga_Race_Course_aerial_2025.jpg'}
-        for error in [RuntimeError("<HTTPError 429: 'Too Many Requests'>"),RuntimeError('horse update time budget exhausted')]:
+        for error in [RuntimeError("<HTTPError 429: 'Too Many Requests'>"),
+                      OSError('curl: (56) The requested URL returned error: 429'),
+                      RuntimeError('horse update time budget exhausted')]:
             with self.subTest(error=str(error)):
                 data={'course_photos':{'1':previous}}
                 replies = [{'query': {'pages': [page]}}, {'query': {'pages': [{'imageinfo': [info]}]}},error]
@@ -233,6 +235,9 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(profile['image_file'], 'Michael-Kinane.jpg')
         self.assertEqual(profile['identities'], {'jockey': {}})
         self.assertNotIn('career_wins', profile)
+        empty_name = raw.replace('name=Michael Kinane', 'name=')
+        self.assertEqual(wikipedia_english_person(page(empty_name), ['Michael Kinane', 'キネーン'])['name'], 'Michael Kinane')
+        with self.assertRaises(ValueError): wikipedia_english_person(page(empty_name), ['キネーン'])
         self.assertEqual(wikipedia_english_person(page(raw.replace('Infobox horseracing', 'infobox horseracing')), ['Michael Kinane'])['birthday'], '1959-06-22')
         self.assertEqual(wikipedia_english_person(page(raw.replace('{{Infobox', '{{  Infobox')), ['Michael Kinane'])['birthday'], '1959-06-22')
         lead = "'''Douglas Whyte''' (born 15 Nov 1971 in Johannesburg, South Africa) is a former horse racing jockey and is now a horse trainer."
@@ -838,6 +843,24 @@ class ResultEditionTests(unittest.TestCase):
             collect_wikipedia_people(data)
         self.assertEqual(data['wikipedia_people'], accepted)
         self.assertIn('birthday conflicts', data['wikipedia_person_failures']['川島正行'])
+
+    def test_portrait_rate_limit_saves_the_current_biography_and_stops_further_requests(self):
+        from sync_racing_profiles import collect_wikipedia_people
+        first = 'person-川島正行'
+        catalog = {'people': {first: {'ja': '川島正行', 'roles': ['trainer'], 'facts': []},
+                             'person-武豊': {'ja': '武豊', 'roles': ['jockey'], 'facts': []}}}
+        content = '{{調教師|名=川島正行|生={{生年月日と年齢|1947|9|27}}|画=New portrait.jpg}}'
+        pages = [{'title': '川島正行', 'revisions': [{'slots': {'main': {'content': content}}}]}]
+        data = {'wikipedia_people': {first: {'image': '/old.jpg', 'image_file': 'Old portrait.jpg',
+                                            'image_original': '/old-original.jpg'}}}
+        with patch('sync_racing_profiles.read_json', return_value=catalog), \
+                patch('racing_pipeline.transport.wikipedia_api', return_value={'query': {'pages': pages}}), \
+                patch('racing_pipeline.transport.wikipedia_portrait', side_effect=OSError('curl: (56) The requested URL returned error: 429')) as portrait:
+            self.assertFalse(collect_wikipedia_people(data))
+        self.assertEqual(data['wikipedia_people'][first]['birthday'], '1947-09-27')
+        self.assertEqual(data['wikipedia_people'][first]['image_file'], 'Old portrait.jpg')
+        self.assertEqual(data['wikipedia_people'][first]['image_original'], '/old-original.jpg')
+        self.assertEqual(portrait.call_count, 1)
 
     def test_foreign_jockey_biography_uses_approved_full_japanese_spelling(self):
         from sync_racing_profiles import collect_wikipedia_people
