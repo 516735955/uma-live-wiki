@@ -603,7 +603,8 @@ async function racingRecoveryRegressions() {
     loadCharacterIndexData:()=>supplementary.promise,
     api:{request:async url=>{
       assert(url.startsWith('/api/catalog/racing?'),'racing details do not depend on the legacy horse catalog');
-      return url.includes('kind=cards')?cardResponse:{item:{id:new URL(url,location).searchParams.get('id'),records:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}};
+      const id=new URL(url,location).searchParams.get('id');
+      return url.includes('kind=cards')?cardResponse:{item:{id,records:id==='byerleyturk'?[]:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}};
     }},
     pagerList:()=>[],navigateTo(){},pushUrl(){}});
   let loaded=false;
@@ -648,6 +649,20 @@ async function racingRecoveryRegressions() {
   await domain.loadRacingRoute();
   assert.strictEqual(domain.racingKind.value,'horses');
   assert.strictEqual(domain.racingDetail.value.id,'prototype');
+  for(const [path,tab] of [
+    ['horses/byerleyturk?tab=records','profile'],
+    ['horses/prototype?tab=records','records'],
+    ['races/race?tab=unknown','results'],
+    ['races/race?tab=pedigree','results'],
+    ['races/race?tab=anime','anime'],
+    ['racing-people/person?role=trainer&tab=related','related'],
+    ['farms/farm?tab=visits','visits'],
+  ]) {
+    location.href='http://localhost/zh-Hans/database/'+path;
+    await domain.loadRacingRoute();
+    assert.strictEqual(domain.racingTab.value,tab,'only unsupported sections fall back: '+path);
+    if(tab!=='profile' && tab!=='results')assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),tab);
+  }
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
