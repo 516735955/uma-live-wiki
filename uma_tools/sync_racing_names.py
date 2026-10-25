@@ -9,7 +9,7 @@ import time
 import unicodedata
 from urllib.parse import quote, urlsplit
 
-from horses_pipeline.wikipedia import api_get
+from racing_pipeline.transport import wikipedia_api as api_get
 from knowledge_io import ROOT,read_json,read_window,write_text
 from sync_pedigree_sources import plain
 from bs4 import BeautifulSoup

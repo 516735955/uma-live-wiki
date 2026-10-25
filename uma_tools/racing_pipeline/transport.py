@@ -9,10 +9,41 @@ import shlex
 import sys
 import time
 import tempfile
+import json
+from urllib.parse import urlencode
 
 from horses_pipeline.common import CACHE_DIR
 from horses_pipeline.transport import http_get
 from knowledge_io import write_text, bounded_read
+
+
+def wikipedia_api(language,params):
+    host='commons.wikimedia.org' if language=='commons' else language+'.wikipedia.org'
+    url='https://'+host+'/w/api.php?'+urlencode(params)
+    raw=fetch(url,html_required=False)
+    try:
+        value=json.loads(raw)
+        if not isinstance(value,dict) or value.get('error'):raise ValueError('Wikipedia API returned an invalid result')
+        return value
+    except ValueError:
+        cached=Path(CACHE_DIR)/(hashlib.sha1(url.encode()).hexdigest()[:16]+'.txt')
+        try:
+            if cached.read_text(encoding='utf-8')==raw:cached.unlink()
+        except OSError:pass
+        raise
+
+
+def wikipedia_portrait(language,title):
+    from bs4 import BeautifulSoup
+    pages=wikipedia_api(language,{'action':'query','format':'json','formatversion':2,
+        'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':960,'redirects':1,'titles':title}).get('query',{}).get('pages',[])
+    images=[image for page in pages for image in page.get('imageinfo',[])]
+    if len(images)!=1 or not images[0].get('url'):raise ValueError('Named biographical portrait is unavailable')
+    image=images[0];metadata=image.get('extmetadata',{})
+    credit=' · '.join(BeautifulSoup(metadata.get(field,{}).get('value',''),'lxml').get_text(' ',strip=True)
+                      for field in ['Artist','LicenseShortName'] if metadata.get(field,{}).get('value'))
+    return {'image':image.get('thumburl') or image['url'],'image_original':image['url'],
+            'image_source':image.get('descriptionurl',''),'image_credit':credit}
 
 def decode_html(payload):
     declared = re.search(rb'<meta\b[^>]*charset\s*=\s*[\x22\x27]?([a-z0-9_-]+)', payload[:16384], re.I)

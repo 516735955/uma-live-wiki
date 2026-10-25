@@ -33,6 +33,53 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_invalid_wikipedia_api_cache_is_replaced_by_the_next_successful_read(self):
+        import hashlib
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        import racing_pipeline.transport as transport
+        with TemporaryDirectory() as directory:
+            cached=Path(directory)/(hashlib.sha1(b'https://en.wikipedia.org/w/api.php?action=query').hexdigest()[:16]+'.txt')
+            cached.write_text('{"error":{"code":"temporary"}}',encoding='utf-8')
+            response=SimpleNamespace(returncode=0,stdout=b'{"query":{"pages":[]}}',stderr=b'')
+            with patch.object(transport,'CACHE_DIR',directory),patch.object(transport.shutil,'which',return_value='curl'),patch.object(transport.subprocess,'run',return_value=response) as request:
+                with self.assertRaises(ValueError):transport.wikipedia_api('en',{'action':'query'})
+                self.assertFalse(cached.exists())
+                self.assertEqual(transport.wikipedia_api('en',{'action':'query'}),{'query':{'pages':[]}})
+            self.assertEqual(request.call_count,1)
+
+    def test_biographical_portrait_keeps_the_original_file_and_published_attribution(self):
+        from racing_pipeline.transport import wikipedia_portrait
+        image={'url':'https://upload.wikimedia.org/portrait.jpg','thumburl':'https://upload.wikimedia.org/portrait-960.jpg',
+               'descriptionurl':'https://commons.wikimedia.org/wiki/File:Portrait.jpg',
+               'extmetadata':{'Artist':{'value':'<a>Photographer</a>'},'LicenseShortName':{'value':'CC BY-SA 4.0'}}}
+        with patch('racing_pipeline.transport.wikipedia_api',return_value={'query':{'pages':[{'imageinfo':[image]}]}}):
+            result=wikipedia_portrait('en','File:Portrait.jpg')
+        self.assertEqual((result['image'],result['image_original']),(image['thumburl'],image['url']))
+        self.assertEqual(result['image_source'],image['descriptionurl'])
+        self.assertEqual(result['image_credit'],'Photographer · CC BY-SA 4.0')
+
+    def test_unavailable_award_pages_keep_accepted_years_and_current_winners_are_complete(self):
+        from copy import deepcopy
+        from sync_racing_profiles import collect_jra_awards
+        previous={'one':[{'year':'2020','title':'最優秀賞','source':'previous'}]}
+        data={'awards':deepcopy(previous)}
+        with patch('sync_racing_profiles.fetch',side_effect=[OSError('unavailable'),'<html><title>JRA</title></html>']):
+            collect_jra_awards(data,{'甲馬':'one','乙馬':'two'})
+        self.assertEqual(data['awards'],previous)
+        self.assertEqual(len(data['award_failures']),2)
+        current='<title>2021年度 JRA賞</title><div class="block_unit"><h3 class="sub_header">特別賞</h3>'
+        current+='<h4><a href="accessU.html?one">甲馬</a><a href="accessU.html?two">乙馬</a></h4></div>'
+        with patch('sync_racing_profiles.fetch',side_effect=[OSError('unavailable'),current]):
+            collect_jra_awards(data,{'甲馬':'one','乙馬':'two'})
+        self.assertEqual([r['year'] for r in data['awards']['one']],['2020','2021'])
+        self.assertEqual(data['awards']['two'][0]['title'],'特別賞')
+        accepted=deepcopy(data['awards'])
+        with patch('sync_racing_profiles.fetch',side_effect=[OSError('unavailable'),current]):
+            collect_jra_awards(data,{'甲馬':'one','乙馬':'two'})
+        self.assertEqual(data['awards'],accepted)
+
     def test_operator_photo_download_failure_keeps_old_images_and_continues_next_venue(self):
         import sync_racing_profiles as collector
         courses={key:{'ja':key,'photo_source':'https://operator.test/'+key,'local_photos':True} for key in ['one','two']}
@@ -151,7 +198,7 @@ class ResultEditionTests(unittest.TestCase):
                 data={'course_photos':{'1':previous}}
                 replies = [{'query': {'pages': [page]}}, {'query': {'pages': [{'imageinfo': [info]}]}},error]
                 with patch('sync_racing_profiles.read_json', return_value={'courses': courses}), \
-                        patch('horses_pipeline.wikipedia.api_get', side_effect=replies) as api:
+                        patch('racing_pipeline.transport.wikipedia_api', side_effect=replies) as api:
                     collect_wikipedia_course_photos(data)
                 self.assertIn('0', data['course_photos'])
                 self.assertEqual(data['course_photos']['1'], previous)
@@ -769,13 +816,13 @@ class ResultEditionTests(unittest.TestCase):
         content = '{{騎手\n|名=川島正行\n|生={{生年月日と年齢|1947|9|27}}\n|画=[[File:Portrait.jpg]]\n|調初=1990年\n}}'
         response = {'query':{'pages':[{'title':'川島正行 (競馬)','revisions':[{'slots':{'main':{'content':content}}}]}]}}
         data = {}
-        with patch('sync_racing_profiles.read_json',return_value=catalog), patch('horses_pipeline.wikipedia.api_get',return_value=response), patch('horses_pipeline.photos.imageinfo_url',side_effect=OSError('unavailable')):
+        with patch('sync_racing_profiles.read_json',return_value=catalog), patch('racing_pipeline.transport.wikipedia_api',return_value=response), patch('racing_pipeline.transport.wikipedia_portrait',side_effect=RuntimeError('invalid Wikipedia API response')):
             collect_wikipedia_people(data)
         self.assertEqual(data['wikipedia_people'][key]['birthday'], '1947-09-27')
         self.assertIn('image:川島正行', data['wikipedia_person_failures'])
         accepted = deepcopy(data['wikipedia_people'])
         catalog['people'][key]['facts'] = [['生日','1948-09-27']]
-        with patch('sync_racing_profiles.read_json',return_value=catalog), patch('horses_pipeline.wikipedia.api_get',return_value=response):
+        with patch('sync_racing_profiles.read_json',return_value=catalog), patch('racing_pipeline.transport.wikipedia_api',return_value=response):
             collect_wikipedia_people(data)
         self.assertEqual(data['wikipedia_people'], accepted)
         self.assertIn('birthday conflicts', data['wikipedia_person_failures']['川島正行'])
@@ -790,11 +837,25 @@ class ResultEditionTests(unittest.TestCase):
         with self.assertRaises(ValueError): wikipedia_person(page, names[0])
         self.assertEqual(wikipedia_person(page, names[0], names)['birthday'], '1991-01-18')
         data = {}
-        with patch('sync_racing_profiles.read_json', return_value=catalog), patch('horses_pipeline.wikipedia.api_get', return_value={'query': {'pages': [page]}}) as query:
+        with patch('sync_racing_profiles.read_json', return_value=catalog), patch('racing_pipeline.transport.wikipedia_api', return_value={'query': {'pages': [page]}}) as query:
             collect_wikipedia_people(data)
         self.assertEqual(data['wikipedia_people'][key]['birthday'], '1991-01-18')
         self.assertEqual(data['wikipedia_people'][key]['identities'], {'jockey': {}})
         self.assertNotIn('B.アヴドゥラ', query.call_args[0][1]['titles'])
+
+    def test_english_biography_uses_one_existing_full_name_alias_without_expanding_initials(self):
+        from sync_racing_profiles import collect_english_biographies
+        key = 'person-g.モス'
+        person = {'ja': 'G.モス', 'aliases': ['Gérald Mossé'], 'roles': ['jockey'], 'facts': []}
+        content = '{{Infobox horseracing personality|name=Gérald Mossé|occupation=Jockey|birth_date={{birth date|1967|1|3}}}}'
+        page = {'title': 'Gérald Mossé', 'revisions': [{'slots': {'main': {'content': content}}}]}
+        catalog = {'people': {key: person, 'person-initials': {**person, 'aliases': ['G. Mossé']}}}
+        data = {}
+        with patch('sync_racing_profiles.read_json', return_value=catalog), patch('racing_pipeline.transport.wikipedia_api', return_value={'query': {'pages': [page]}}) as query:
+            collect_english_biographies(data)
+        self.assertEqual(data['wikipedia_people'][key]['birthday'], '1967-01-03')
+        self.assertNotIn('person-initials', data['wikipedia_people'])
+        self.assertNotIn('G. Mossé', query.call_args[0][1]['titles'])
 
     def test_historical_kana_display_aliases_require_one_full_name_translation(self):
         labels = spelling_display_names({'ギャロップダイナ':'飞驰戴纳', 'ダイナ':'戴纳', 'Untranslated':'Untranslated'})

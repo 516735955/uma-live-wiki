@@ -137,7 +137,7 @@ def collect_french_terms(data):
 
 def collect_wikipedia_race_terms(data):
     from urllib.parse import urlsplit, unquote
-    from horses_pipeline.wikipedia import api_get
+    from racing_pipeline.transport import wikipedia_api as api_get
     from racing_pipeline.race_terms import wikipedia_race_history
     curated = read_json(ROOT/'data/racing/overrides.json', {}).get('events', {})
     requests = {(urlsplit(source['url']).hostname.split('.')[0], unquote(urlsplit(source['url']).path.removeprefix('/wiki/')).replace('_', ' ')): source
@@ -953,8 +953,7 @@ def collect_jra_retired_people(data):
     print('JRA retired person profiles checked', len(requests), 'unresolved sources', len(failures), flush=True)
 
 def collect_wikipedia_people(data):
-    from horses_pipeline.wikipedia import api_get
-    from horses_pipeline.photos import imageinfo_url
+    from racing_pipeline.transport import wikipedia_api as api_get, wikipedia_portrait
     from racing_pipeline.sources import wikipedia_person
     catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
     curated = read_json(ROOT/'data/racing/overrides.json', {}).get('people', {})
@@ -977,8 +976,9 @@ def collect_wikipedia_people(data):
     names = list(requests)
     for start in range(0, len(names), 40):
         try: batch = pages(names[start:start+40])
-        except (OSError, ValueError) as error:
+        except (OSError, RuntimeError, ValueError) as error:
             for name in names[start:start+40]: failures[name] = str(error)[:150]
+            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests|horse update time budget exhausted',str(error),re.I):break
             continue
         for page in batch:
             name = lookup_name(page.get('title', ''))
@@ -1006,25 +1006,25 @@ def collect_wikipedia_people(data):
                         raise ValueError('Biographical birthday conflicts with the established person')
                 if profile['image_file']:
                     previous = accepted.get(key, {})
-                    if previous.get('image_file') == profile['image_file'] and previous.get('image'):
-                        profile['image'] = previous['image']
+                    if previous.get('image_file') == profile['image_file'] and previous.get('image') and previous.get('image_original'):
+                        profile.update({field:previous[field] for field in ['image','image_original','image_source','image_credit'] if field in previous})
                     else:
                         try:
-                            profile['image'] = imageinfo_url('ja', 'File:'+profile['image_file'])
+                            profile.update(wikipedia_portrait('ja','File:'+profile['image_file']))
                             if not profile['image']: raise ValueError('Biographical portrait file is unavailable')
                             failures.pop('image:'+name, None)
-                        except (OSError, ValueError, KeyError, IndexError) as error:
+                        except (OSError, RuntimeError, ValueError, KeyError, IndexError) as error:
                             profile['image'] = previous.get('image', '')
+                            profile.update({field:previous[field] for field in ['image_original','image_source','image_credit'] if field in previous})
                             failures['image:'+name] = str(error)[:150]
                 accepted[key] = profile
                 failures.pop(name, None)
-            except (OSError, ValueError) as error: failures[name] = str(error)[:150]
+            except (OSError, RuntimeError, ValueError) as error: failures[name] = str(error)[:150]
     print('matched Japanese racing biographies', sum(profile.get('language') != 'en' for profile in accepted.values()), flush=True)
 
 
 def collect_english_biographies(data):
-    from horses_pipeline.wikipedia import api_get
-    from horses_pipeline.photos import imageinfo_url
+    from racing_pipeline.transport import wikipedia_api as api_get, wikipedia_portrait
     from racing_pipeline.sources import wikipedia_english_person
     from racing_pipeline.hkjc import person_key
     catalog = read_json(ROOT/'data/racing/catalog.json', {}).get('people', {})
@@ -1036,6 +1036,10 @@ def collect_english_biographies(data):
     for key, record in catalog.items():
         person = {**record, **curated.get(key, {})}
         name = person.get('en', '')
+        if not name:
+            full_names = {alias for alias in person.get('aliases', [])
+                          if re.fullmatch(r"[A-Za-zÀ-ž’'-]{2,}(?: [A-Za-zÀ-ž’'-]{2,})+", alias)}
+            if len(full_names) == 1: name = full_names.pop()
         if not re.fullmatch(r"[A-Za-zÀ-ž .’'-]+", name): continue
         facts = [*person.get('facts', []), *(fact for role in person.get('identities', {}).values() for fact in role.get('facts', []))]
         if person.get('photo') and any(fact[0] == '生日' for fact in facts) and accepted.get(key, {}).get('language') != 'en': continue
@@ -1055,8 +1059,9 @@ def collect_english_biographies(data):
             for offset in range(50, len(titles), 50):
                 pages.extend(api_get('en', {'action':'query','format':'json','formatversion':'2','redirects':'1',
                                            'prop':'revisions','rvprop':'content','rvslots':'main','titles':'|'.join(titles[offset:offset+50])}).get('query', {}).get('pages', []))
-        except (OSError, ValueError) as error:
+        except (OSError, RuntimeError, ValueError) as error:
             for name in batch: failures['en:'+name] = str(error)[:150]
+            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests|horse update time budget exhausted',str(error),re.I):break
             continue
         for name in batch:
             keys = requests[name]
@@ -1082,15 +1087,18 @@ def collect_english_biographies(data):
                 if profile['image_file']:
                     previous = accepted.get(key, {})
                     try:
-                        profile['image'] = previous['image'] if previous.get('image_file') == profile['image_file'] and previous.get('image') else imageinfo_url('en', 'File:'+profile['image_file'])
+                        if previous.get('image_file')==profile['image_file'] and previous.get('image') and previous.get('image_original'):
+                            profile.update({field:previous[field] for field in ['image','image_original','image_source','image_credit'] if field in previous})
+                        else:profile.update(wikipedia_portrait('en','File:'+profile['image_file']))
                         if not profile['image']: raise ValueError('English biographical portrait is unavailable')
                         failures.pop('image:en:'+name, None)
-                    except (OSError, ValueError, KeyError, IndexError) as error:
+                    except (OSError, RuntimeError, ValueError, KeyError, IndexError) as error:
                         profile['image'] = previous.get('image', '')
+                        profile.update({field:previous[field] for field in ['image_original','image_source','image_credit'] if field in previous})
                         failures['image:en:'+name] = str(error)[:150]
                 accepted[key] = profile
                 failures.pop('en:'+name, None)
-            except (OSError, ValueError) as error: failures['en:'+name] = str(error)[:150]
+            except (OSError, RuntimeError, ValueError) as error: failures['en:'+name] = str(error)[:150]
     print('matched English racing biographies', sum(profile.get('language') == 'en' for profile in accepted.values()), flush=True)
 
 
@@ -1174,7 +1182,7 @@ def localize_course_photos(key, profile):
 
 def collect_wikipedia_course_photos(data, only=None):
     from urllib.parse import unquote, urlsplit
-    from horses_pipeline.wikipedia import api_get
+    from racing_pipeline.transport import wikipedia_api as api_get
     from racing_pipeline.courses import wikipedia_course_photo
     courses = read_json(ROOT/'data/racing/overrides.json', {}).get('courses', {})
     accepted = data.setdefault('course_photos', {})
@@ -1401,8 +1409,84 @@ def collect_replays(data):
             except Exception as error:data['replay_failures'][url]=str(error)[:150]
     print('official replay pages',len(data['replays']),'race links',sum(len(rows) for rows in data['replays'].values()),flush=True)
 
-def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False,clubs_only=False,biographies_only=False,hall_horses_only=False):
+def collect_jra_awards(data,by_name):
+    """Replace successfully read award years while retaining unavailable years."""
+    accepted=data.setdefault('awards',{});failures=data.setdefault('award_failures',{})
+    for source in ['https://www.jra.go.jp/gallery/jrasho/backnumber.html','https://www.jra.go.jp/gallery/jrasho/index.html']:
+        try:
+            soup=BeautifulSoup(fetch(source),'html.parser');years={};entries=[]
+            if source.endswith('/backnumber.html'):
+                for heading in soup.select('#jra_sho_bn .block_header h3'):
+                    year=re.search(r'(\d{4})年度',text(heading))
+                    block=heading.find_parent(class_='block_header').find_next_sibling(class_='people_list')
+                    table=block.select_one('table') if block else None
+                    if not year or not table:continue
+                    rows=[]
+                    for row in table.select('tr'):
+                        th,td=row.find('th'),row.find('td')
+                        if not th or not td or not text(th):continue
+                        rows.extend((raw_name,text(th)) for raw_name in td.stripped_strings if raw_name.strip())
+                    if rows:years[year[1]]=rows
+            else:
+                year=re.search(r'(\d{4})年度',text(soup.find('title')));rows=[]
+                if year:
+                    for block in soup.select('.block_unit'):
+                        heading=block.select_one('h3.sub_header')
+                        if not heading or not text(heading):continue
+                        for horse in block.select('h4 a[href*="accessU"]'):
+                            if text(horse):rows.extend((text(horse),title) for title in text(heading).split('・') if title)
+                    if rows:years[year[1]]=rows
+            if not years:raise ValueError('JRA award years or winner lists are missing')
+            for year,rows in years.items():
+                for name,title in rows:
+                    proto=by_name.get(norm(name))
+                    if proto:entries.append((proto,{'year':year,'title':title,'source':source}))
+            for key,rows in list(accepted.items()):
+                retained=[row for row in rows if str(row['year']) not in years]
+                if retained:accepted[key]=retained
+                else:del accepted[key]
+            for key,entry in entries:
+                rows=accepted.setdefault(key,[])
+                if entry not in rows:rows.append(entry)
+            failures.pop(source,None)
+        except (OSError,ValueError) as error:failures[source]=str(error)[:150]
+
+
+def collect_jra_people(data):
+    from racing_pipeline.jra import parse_jra_person
+    horses=read_window(ROOT/'data/horses_details.js')
+    corpus=read_json(ROOT/'data/racing/source_records.json',{})
+    people={}
+    for horse in corpus.get('jra_horses',{}).values():
+        for record in horse['records']:
+            if record['jockey'].get('url'):
+                people.setdefault('person-'+norm(record['jockey']['name']),{})['jockey']=record['jockey']['url']
+    registered={re.search(r'/horse/(\d{10})/',h.get('netkeiba',''))[1] for h in horses.values() if h.get('cids') and re.search(r'/horse/(\d{10})/',h.get('netkeiba',''))}
+    for race in corpus.get('jra_races',{}).values():
+        for row in race['entrants']:
+            if row.get('registered_id') in registered and row.get('trainer_url'):
+                people.setdefault('person-'+norm(row['trainer']),{})['trainer']=row['trainer_url']
+    def person_source(entry):
+        key,roles=entry;output={};errors={}
+        for role,url in roles.items():
+            try:output[role]=parse_jra_person(fetch(url),url)
+            except Exception as error:errors[url]=str(error)[:150]
+        return key,output,errors
+    accepted=data.setdefault('people',{});failures=data.setdefault('jra_person_failures',{})
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for future in as_completed([pool.submit(person_source,entry) for entry in people.items()]):
+            key,item,errors=future.result()
+            if item:accepted.setdefault(key,{}).update(item)
+            for role in item:failures.pop(people[key][role],None)
+            failures.update(errors)
+    print('JRA racing person profiles',len(accepted),'unresolved sources',len(failures),flush=True)
+
+
+def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only=False,overseas_honors_only=False,overseas_people_only=False,stations_only=False,retired_horses_only=False,hall_people_only=False,retrospective_only=False,courses_only=False,clubs_only=False,biographies_only=False,hall_horses_only=False,jra_people_only=False):
     data=read_json(DESTINATION,{'hall':{},'courses':{},'people':{}})
+    if jra_people_only:
+        collect_jra_people(data)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     if hall_horses_only:
         collect_jra_hall_horses(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
@@ -1522,31 +1606,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
     by_name={norm(h['ja']):key for key,h in horses.items() if h.get('cids')}
     collect_jra_hall_horses(data)
-    url='https://www.jra.go.jp/gallery/jrasho/backnumber.html'
-    soup=BeautifulSoup(fetch(url),'html.parser')
-    data['awards']={}
-    for heading in soup.select('#jra_sho_bn .block_header h3'):
-        year=re.search(r'(\d{4})年度',text(heading))
-        block=heading.find_parent(class_='block_header').find_next_sibling(class_='people_list')
-        table=block.select_one('table') if block else None
-        if not year or not table: continue
-        for row in table.select('tr'):
-            th,td=row.find('th'),row.find('td')
-            if not th or not td: continue
-            for raw_name in td.stripped_strings:
-                proto=by_name.get(norm(raw_name))
-                if proto: data['awards'].setdefault(proto,[]).append({'year':year[1],'title':text(th),'source':url})
-    url='https://www.jra.go.jp/gallery/jrasho/index.html'
-    current=BeautifulSoup(fetch(url),'html.parser')
-    current_year=re.search(r'(\d{4})年度',text(current.find('title')))
-    if current_year:
-        for block in current.select('.block_unit'):
-            heading=block.select_one('h3.sub_header')
-            horse=block.select_one('h4 a[href*="accessU"]')
-            proto=by_name.get(norm(text(horse))) if horse else None
-            if not proto or not heading:continue
-            for title in text(heading).split('・'):
-                data['awards'].setdefault(proto,[]).append({'year':current_year[1],'title':title,'source':url})
+    collect_jra_awards(data,by_name)
     url='https://www.keiba.go.jp/about/grandprix_award.html'
     try:
         nar=BeautifulSoup(fetch(url),'html.parser');awards={}
@@ -1582,29 +1642,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             try:
                 code,item=future.result();data['courses'][code]=item
             except Exception as error: print('course source',str(error)[:100])
-    corpus=read_json(ROOT/'data/racing/source_records.json',{})
-    people={}
-    for horse in corpus.get('jra_horses',{}).values():
-        for record in horse['records']:
-            if record['jockey'].get('url'):
-                people.setdefault('person-'+norm(record['jockey']['name']),{})['jockey']=record['jockey']['url']
-    registered={re.search(r'/horse/(\d{10})/',h.get('netkeiba',''))[1] for h in horses.values() if h.get('cids') and re.search(r'/horse/(\d{10})/',h.get('netkeiba',''))}
-    for race in corpus.get('jra_races',{}).values():
-        for row in race['entrants']:
-            if row.get('registered_id') in registered and row.get('trainer_url'):
-                people.setdefault('person-'+norm(row['trainer']),{})['trainer']=row['trainer_url']
-    def person_source(entry):
-        from racing_pipeline.jra import parse_jra_person
-        key,roles=entry;output={}
-        for role,url in roles.items():
-            try:
-                output[role]=parse_jra_person(fetch(url),url)
-            except Exception: continue
-        return key,output
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        for future in as_completed([pool.submit(person_source,entry) for entry in people.items()]):
-            key,item=future.result()
-            if item: data['people'].setdefault(key, {}).update(item)
+    collect_jra_people(data)
     collect_jra_retired_people(data)
     collect_wikipedia_people(data)
     collect_english_biographies(data)
@@ -1622,6 +1660,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--farms-only',action='store_true')
     parser.add_argument('--terms-only',action='store_true')
     parser.add_argument('--nar-people-only',action='store_true')
+    parser.add_argument('--jra-people-only',action='store_true')
     parser.add_argument('--replays-only',action='store_true')
     parser.add_argument('--overseas-honors-only',action='store_true')
     parser.add_argument('--overseas-people-only',action='store_true')
@@ -1634,4 +1673,4 @@ if __name__=='__main__':
     parser.add_argument('--biographies-only',action='store_true')
     parser.add_argument('--hall-horses-only',action='store_true')
     options=parser.parse_args()
-    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only,options.clubs_only,options.biographies_only,options.hall_horses_only)
+    collect(options.farms_only,options.terms_only,options.nar_people_only,options.replays_only,options.overseas_honors_only,options.overseas_people_only,options.stations_only,options.retired_horses_only,options.hall_people_only,options.retrospective_only,options.courses_only,options.clubs_only,options.biographies_only,options.hall_horses_only,options.jra_people_only)
