@@ -249,6 +249,18 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(profile['death'], '2018-07-07')
         self.assertEqual(profile['identities'], {'trainer': {}})
 
+    def test_wikipedia_course_photo_accepts_a_named_horse_racecourse_without_a_specialized_infobox(self):
+        body = "[[File:Ellerslie Racecourse.jpg|thumb|Aerial view]]\n'''Ellerslie Racecourse''' is the main racecourse in Auckland for [[thoroughbred]] racehorses."
+        page = {'title': 'Ellerslie Racecourse', 'revisions': [{'slots': {'main': {'content': body}}}]}
+        self.assertEqual(wikipedia_course_photo(page, ['Ellerslie Racecourse'])['image_file'], 'Ellerslie Racecourse.jpg')
+        page['revisions'][0]['slots']['main']['content'] = body.replace('racecourse in Auckland for [[thoroughbred]] racehorses', 'motorsport circuit in Auckland')
+        with self.assertRaises(ValueError): wikipedia_course_photo(page, ['Ellerslie Racecourse'])
+        body = "{{Infobox venue|name=Avondale Racecourse|image=Summer in Avondale.jpg}}\n'''Avondale Racecourse''' is a horse racing venue in Auckland."
+        page = {'title': 'Avondale Racecourse', 'revisions': [{'slots': {'main': {'content': body}}}]}
+        self.assertEqual(wikipedia_course_photo(page, ['Avondale Racecourse'])['image_file'], 'Summer in Avondale.jpg')
+        page['revisions'][0]['slots']['main']['content'] = body.replace('horse racing venue', 'motorsport venue')
+        with self.assertRaises(ValueError): wikipedia_course_photo(page, ['Avondale Racecourse'])
+
     def test_new_zealand_course_photos_read_the_named_venue_header_only(self):
         from racing_pipeline.courses import operator_course_photos
         for source, name, title, scene in [

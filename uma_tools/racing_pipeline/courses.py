@@ -14,9 +14,15 @@ def wikipedia_course_photo(page, expected_names):
         raise ValueError('Photograph article title conflicts with the racecourse')
     content = (page.get('revisions') or [{}])[0].get('slots', {}).get('main', {}).get('content', '')
     content = re.sub(r'<!--.*?-->|<ref\b[^>]*/>|<ref\b[^>]*>.*?</ref\s*>', '', content, flags=re.I | re.S)
-    match = re.search(r'\{\{\s*(Infobox racecourse)\b', content, re.I)
+    lead = re.search(r"'''([^']+)'''([^\n]+)", content)
+    racing_lead = bool(lead and course_name(lead[1]) in names and re.search(
+        r'\bhorse(?:[ -]racing\b.*?\b(?:venue|tracks?|racecourse)\b| race(?:course| ?tracks?)\b)|\bracecourse\b.*?\b(?:thoroughbred|racehorses)\b',
+        strip_markup(lead[0]), re.I))
+    match = re.search(r'\{\{\s*(Infobox (?:racecourse|venue))\b', content, re.I)
     fields = {}
     if match:
+        if match[1].casefold() == 'infobox venue' and not racing_lead:
+            raise ValueError('Named horse racing venue introduction is missing')
         template = extract_template(content[match.start():], match[1])
         for part in split_top_level(template[2:-2])[1:]:
             key, separator, value = part.partition('=')
@@ -27,9 +33,7 @@ def wikipedia_course_photo(page, expected_names):
         file = re.search(r'\[\[(?:File|Image):([^|\]]+)', image, re.I)
         filename = file[1].strip() if file else re.sub(r'^(?:File|Image):\s*', '', image, flags=re.I).strip()
     else:
-        lead = re.search(r"'''([^']+)'''([^\n]+)", content)
-        if (not lead or course_name(lead[1]) not in names
-                or not re.search(r'\bhorse racing\b.*?\b(?:venue|track|racecourse)\b', strip_markup(lead[0]), re.I)):
+        if not racing_lead:
             raise ValueError('Named horse racing venue introduction is missing')
         images = re.findall(r'\[\[(?:File|Image):([^|\]]+)\|thumb\|', content[:lead.start()], re.I)
         images = [name for name in images if course_name(re.sub(r'\.[^.]+$', '', name)) in names]
