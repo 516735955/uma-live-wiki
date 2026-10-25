@@ -1297,6 +1297,7 @@
     },
     "person-武豊": {
       "jockey": {
+        "name": "武 豊",
         "fields": {
           "生年月日": "1969年3月15日",
           "初免許年": "1987年",
@@ -1357,10 +1358,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "松永 幹夫",
         "fields": {
           "生年月日": "1967年4月10日",
           "出身地": "熊本県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2006年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001092/4C",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -1420,6 +1423,7 @@
     },
     "person-増沢末夫": {
       "jockey": {
+        "name": "増沢 末夫",
         "fields": {
           "生年月日": "1937年10月20日",
           "初免許年": "1957年",
@@ -1464,6 +1468,7 @@
     },
     "person-岡潤一郎": {
       "jockey": {
+        "name": "岡 潤一郎",
         "fields": {
           "生年月日": "1968年12月7日",
           "初免許年": "1988年",
@@ -1495,6 +1500,7 @@
     },
     "person-横山典弘": {
       "jockey": {
+        "name": "横山 典弘",
         "fields": {
           "生年月日": "1968年2月23日",
           "初免許年": "1986年",
@@ -1527,6 +1533,7 @@
     },
     "person-菅原泰夫": {
       "jockey": {
+        "name": "菅原 泰夫",
         "fields": {
           "生年月日": "1946年4月1日",
           "初免許年": "1964年",
@@ -1702,6 +1709,7 @@
     },
     "person-加用正": {
       "jockey": {
+        "name": "加用 正",
         "fields": {
           "生年月日": "1953年5月17日",
           "初免許年": "1976年",
@@ -1716,6 +1724,7 @@
     },
     "person-田島良保": {
       "jockey": {
+        "name": "田島 良保",
         "fields": {
           "生年月日": "1947年10月17日",
           "初免許年": "1966年",
@@ -1900,6 +1909,7 @@
     },
     "person-石塚信広": {
       "jockey": {
+        "name": "石塚 信広",
         "fields": {
           "生年月日": "1949年7月24日",
           "初免許年": "1972年",
@@ -1982,6 +1992,7 @@
     },
     "person-佐藤正雄": {
       "jockey": {
+        "name": "佐藤 正雄",
         "fields": {
           "生年月日": "1948年1月1日",
           "初免許年": "1969年",
@@ -2158,10 +2169,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "中竹 和也",
         "fields": {
           "生年月日": "1964年11月26日",
           "出身地": "滋賀県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "1998年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001039/9E",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -2237,10 +2250,12 @@
         "status": "retired"
       },
       "trainer": {
+        "name": "鹿戸 雄一",
         "fields": {
           "生年月日": "1962年5月23日",
           "出身地": "北海道",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "2007年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001097/08",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -2317,6 +2332,7 @@
     },
     "person-江田照男": {
       "jockey": {
+        "name": "江田 照男",
         "fields": {
           "生年月日": "1972年2月8日",
           "初免許年": "1990年",
@@ -2468,6 +2484,7 @@
     },
     "person-幸英明": {
       "jockey": {
+        "name": "幸 英明",
         "fields": {
           "生年月日": "1976年1月12日",
           "初免許年": "1994年",
@@ -2517,6 +2534,7 @@
     },
     "person-吉田豊": {
       "jockey": {
+        "name": "吉田 豊",
         "fields": {
           "生年月日": "1975年4月19日",
           "初免許年": "1994年",
@@ -2617,6 +2635,7 @@
     },
     "person-m.デムーロ": {
       "jockey": {
+        "name": "M.デムーロ",
         "fields": {
           "生年月日": "1979年1月11日",
           "初免許年": "1999年",
@@ -2717,6 +2736,7 @@
     },
     "person-小牧太": {
       "jockey": {
+        "name": "小牧 太",
         "fields": {
           "生年月日": "1967年9月7日",
           "初免許年": "1994年",
@@ -2750,6 +2770,7 @@
     },
     "person-池添謙一": {
       "jockey": {
+        "name": "池添 謙一",
         "fields": {
           "生年月日": "1979年7月23日",
           "初免許年": "1998年",
@@ -2765,6 +2786,7 @@
     },
     "person-岩田康誠": {
       "jockey": {
+        "name": "岩田 康誠",
         "fields": {
           "生年月日": "1974年3月12日",
           "初免許年": "1999年",
@@ -2797,6 +2819,7 @@
     },
     "person-c.ルメール": {
       "jockey": {
+        "name": "C.ルメール",
         "fields": {
           "生年月日": "1979年5月20日",
           "初免許年": "2002年",
@@ -2829,6 +2852,7 @@
     },
     "person-鮫島良太": {
       "jockey": {
+        "name": "鮫島 良太",
         "fields": {
           "生年月日": "1987年2月4日",
           "初免許年": "2005年",
@@ -2861,6 +2885,7 @@
     },
     "person-戸崎圭太": {
       "jockey": {
+        "name": "戸崎 圭太",
         "fields": {
           "生年月日": "1980年7月8日",
           "初免許年": "2005年",
@@ -2876,6 +2901,7 @@
     },
     "person-内田博幸": {
       "jockey": {
+        "name": "内田 博幸",
         "fields": {
           "生年月日": "1970年7月26日",
           "初免許年": "1993年",
@@ -2891,6 +2917,7 @@
     },
     "person-浜中俊": {
       "jockey": {
+        "name": "浜中 俊",
         "fields": {
           "生年月日": "1988年12月25日",
           "初免許年": "2007年",
@@ -2906,6 +2933,7 @@
     },
     "person-松岡正海": {
       "jockey": {
+        "name": "松岡 正海",
         "fields": {
           "生年月日": "1984年7月18日",
           "初免許年": "2003年",
@@ -2921,6 +2949,7 @@
     },
     "person-三浦皇成": {
       "jockey": {
+        "name": "三浦 皇成",
         "fields": {
           "生年月日": "1989年12月19日",
           "初免許年": "2008年",
@@ -2936,6 +2965,7 @@
     },
     "person-川田将雅": {
       "jockey": {
+        "name": "川田 将雅",
         "fields": {
           "生年月日": "1985年10月15日",
           "初免許年": "2004年",
@@ -2951,6 +2981,7 @@
     },
     "person-北村友一": {
       "jockey": {
+        "name": "北村 友一",
         "fields": {
           "生年月日": "1986年10月3日",
           "初免許年": "2006年",
@@ -2983,6 +3014,7 @@
     },
     "person-国分恭介": {
       "jockey": {
+        "name": "国分 恭介",
         "fields": {
           "生年月日": "1990年12月27日",
           "初免許年": "2009年",
@@ -3015,6 +3047,7 @@
     },
     "person-田辺裕信": {
       "jockey": {
+        "name": "田辺 裕信",
         "fields": {
           "生年月日": "1984年2月12日",
           "初免許年": "2002年",
@@ -3064,6 +3097,7 @@
     },
     "person-石橋脩": {
       "jockey": {
+        "name": "石橋 脩",
         "fields": {
           "生年月日": "1984年4月3日",
           "初免許年": "2003年",
@@ -3079,6 +3113,7 @@
     },
     "person-川須栄彦": {
       "jockey": {
+        "name": "川須 栄彦",
         "fields": {
           "生年月日": "1991年11月9日",
           "初免許年": "2010年",
@@ -3094,6 +3129,7 @@
     },
     "person-北村宏司": {
       "jockey": {
+        "name": "北村 宏司",
         "fields": {
           "生年月日": "1980年7月24日",
           "初免許年": "1999年",
@@ -3109,6 +3145,7 @@
     },
     "person-横山武史": {
       "jockey": {
+        "name": "横山 武史",
         "fields": {
           "生年月日": "1998年12月22日",
           "初免許年": "2017年",
@@ -3124,6 +3161,7 @@
     },
     "person-津村明秀": {
       "jockey": {
+        "name": "津村 明秀",
         "fields": {
           "生年月日": "1986年1月5日",
           "初免許年": "2004年",
@@ -3139,6 +3177,7 @@
     },
     "person-坂井瑠星": {
       "jockey": {
+        "name": "坂井 瑠星",
         "fields": {
           "生年月日": "1997年5月31日",
           "初免許年": "2016年",
@@ -3154,6 +3193,7 @@
     },
     "person-横山和生": {
       "jockey": {
+        "name": "横山 和生",
         "fields": {
           "生年月日": "1993年3月23日",
           "初免許年": "2011年",
@@ -3169,6 +3209,7 @@
     },
     "person-高倉稜": {
       "jockey": {
+        "name": "高倉 稜",
         "fields": {
           "生年月日": "1991年9月4日",
           "初免許年": "2010年",
@@ -3209,7 +3250,7 @@
           "初免許年": "1977年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100131/46",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000131/5F",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0131.jpg",
         "status": "retired"
@@ -3225,7 +3266,7 @@
           "初免許年": "1966年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100116/2C",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000116/45",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0116.jpg",
         "status": "retired"
@@ -3233,6 +3274,7 @@
     },
     "person-石川裕紀人": {
       "jockey": {
+        "name": "石川 裕紀人",
         "fields": {
           "生年月日": "1995年9月22日",
           "初免許年": "2014年",
@@ -3256,7 +3298,7 @@
           "初免許年": "1977年",
           "引退年月日": "2011年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100216/76",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000216/8F",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0216.jpg",
         "status": "retired"
@@ -3272,7 +3314,7 @@
           "初免許年": "1985年",
           "引退年月日": "2009年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100373/9E",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000373/B7",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0373.jpg",
         "status": "retired"
@@ -3288,7 +3330,7 @@
           "初免許年": "1971年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100146/6D",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000146/86",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0146.jpg",
         "status": "retired"
@@ -3304,7 +3346,7 @@
           "初免許年": "1978年",
           "引退年月日": "2011年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100110/E4",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000110/FD",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0110.jpg",
         "status": "retired"
@@ -3336,7 +3378,7 @@
           "初免許年": "1971年",
           "引退年月日": "2006年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100137/8E",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000137/A7",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0137.jpg",
         "status": "retired"
@@ -3352,7 +3394,7 @@
           "初免許年": "1975年",
           "引退年月日": "2006年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100303/B1",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000303/CA",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0303.jpg",
         "status": "retired"
@@ -3368,7 +3410,7 @@
           "初免許年": "1972年",
           "引退年月日": "2005年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100307/E1",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000307/FA",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0307.jpg",
         "status": "retired"
@@ -3384,7 +3426,7 @@
           "初免許年": "1966年",
           "引退年月日": "1997年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100178/C6",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000178/DF",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0178.jpg",
         "status": "retired"
@@ -3400,7 +3442,7 @@
           "初免許年": "1984年",
           "引退年月日": "2008年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100366/D7",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000366/F0",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0366.jpg",
         "status": "retired"
@@ -3416,7 +3458,7 @@
           "初免許年": "1975年",
           "引退年月日": "2008年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100308/6D",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000308/86",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0308.jpg",
         "status": "retired"
@@ -3432,7 +3474,7 @@
           "初免許年": "1982年",
           "引退年月日": "2009年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100351/B0",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000351/C9",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0351.jpg",
         "status": "retired"
@@ -3448,7 +3490,7 @@
           "初免許年": "1972年",
           "引退年月日": "2003年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100109/65",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000109/7E",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0109.jpg",
         "status": "retired"
@@ -3464,7 +3506,7 @@
           "初免許年": "1974年",
           "引退年月日": "2009年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100257/AE",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000257/C7",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0257.jpg",
         "status": "retired"
@@ -3496,7 +3538,7 @@
           "初免許年": "1974年",
           "引退年月日": "2011年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100180/D1",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000180/EA",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0180.jpg",
         "status": "retired"
@@ -3512,7 +3554,7 @@
           "初免許年": "1974年",
           "引退年月日": "2014年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100311/04",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000311/1D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0311.jpg",
         "status": "retired"
@@ -3528,7 +3570,7 @@
           "初免許年": "1964年",
           "引退年月日": "1999年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100324/13",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000324/2C",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0324.jpg",
         "status": "retired"
@@ -3544,7 +3586,7 @@
           "初免許年": "1970年",
           "引退年月日": "2001年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100211/BA",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000211/D3",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0211.jpg",
         "status": "retired"
@@ -3568,9 +3610,11 @@
     },
     "person-戸山為夫": {
       "trainer": {
+        "name": "戸山 為夫",
         "fields": {
           "生年月日": "1932年1月5日",
           "所属": "栗東",
+          "初免許年": "1964年",
           "引退年月日": "1993年5月28日"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000247/5C",
@@ -3589,7 +3633,7 @@
           "初免許年": "1977年",
           "引退年月日": "2002年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100164/2B",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000164/44",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0164.jpg",
         "status": "retired"
@@ -3605,7 +3649,7 @@
           "初免許年": "1983年",
           "引退年月日": "2014年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100357/F8",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000357/11",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0357.jpg",
         "status": "retired"
@@ -3613,10 +3657,12 @@
     },
     "person-森秀行": {
       "trainer": {
+        "name": "森 秀行",
         "fields": {
           "生年月日": "1959年3月12日",
           "出身地": "大阪府",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "1993年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000427/1A",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -3634,7 +3680,7 @@
           "初免許年": "1976年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100191/C8",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000191/E1",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0191.jpg",
         "status": "retired"
@@ -3675,6 +3721,7 @@
     },
     "person-松山弘平": {
       "jockey": {
+        "name": "松山 弘平",
         "fields": {
           "生年月日": "1990年3月1日",
           "初免許年": "2009年",
@@ -3698,7 +3745,7 @@
           "初免許年": "1971年",
           "引退年月日": "2006年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100153/34",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000153/4D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0153.jpg",
         "status": "retired"
@@ -3730,7 +3777,7 @@
           "初免許年": "1976年",
           "引退年月日": "2004年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100336/96",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000336/AF",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0336.jpg",
         "status": "retired"
@@ -3746,7 +3793,7 @@
           "初免許年": "1976年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100138/1A",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000138/33",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0138.jpg",
         "status": "retired"
@@ -3794,7 +3841,7 @@
           "初免許年": "1996年",
           "引退年月日": "2012年11月20日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk101019/AF",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001019/C8",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/1019.jpg",
         "status": "retired"
@@ -3810,7 +3857,7 @@
           "初免許年": "1965年",
           "引退年月日": "2001年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100269/31",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000269/4A",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0269.jpg",
         "status": "retired"
@@ -3842,7 +3889,7 @@
           "初免許年": "1978年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100201/4F",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000201/68",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0201.jpg",
         "status": "retired"
@@ -3874,7 +3921,7 @@
           "初免許年": "1964年",
           "引退年月日": "1997年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100104/A9",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000104/C2",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0104.jpg",
         "status": "retired"
@@ -3938,7 +3985,7 @@
           "初免許年": "1979年",
           "引退年月日": "2009年3月20日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100340/B9",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000340/D2",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0340.jpg",
         "status": "retired"
@@ -3986,7 +4033,7 @@
           "初免許年": "1973年",
           "引退年月日": "2007年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100212/46",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000212/5F",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0212.jpg",
         "status": "retired"
@@ -4002,7 +4049,7 @@
           "初免許年": "1977年",
           "引退年月日": "2012年2月29日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100244/9F",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000244/B8",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0244.jpg",
         "status": "retired"
@@ -4010,10 +4057,12 @@
     },
     "person-大根田裕之": {
       "trainer": {
+        "name": "大根田 裕之",
         "fields": {
           "生年月日": "1959年7月31日",
           "出身地": "滋賀県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "1998年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001032/CA",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4047,7 +4096,7 @@
           "初免許年": "1970年",
           "引退年月日": "2002年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100140/25",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000140/3E",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0140.jpg",
         "status": "retired"
@@ -4055,10 +4104,12 @@
     },
     "person-藤原英昭": {
       "trainer": {
+        "name": "藤原 英昭",
         "fields": {
           "生年月日": "1965年6月29日",
           "出身地": "滋賀県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2000年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001055/44",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4116,10 +4167,12 @@
     },
     "person-池江泰寿": {
       "trainer": {
+        "name": "池江 泰寿",
         "fields": {
           "生年月日": "1969年1月13日",
           "出身地": "京都府",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2003年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001071/EA",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4161,10 +4214,12 @@
     },
     "person-安達昭夫": {
       "trainer": {
+        "name": "安達 昭夫",
         "fields": {
           "生年月日": "1959年10月27日",
           "出身地": "京都府",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "1999年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001042/35",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4174,10 +4229,12 @@
     },
     "person-小崎憲": {
       "trainer": {
+        "name": "小崎 憲",
         "fields": {
           "生年月日": "1971年3月30日",
           "出身地": "愛知県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2006年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001085/85",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4187,10 +4244,12 @@
     },
     "person-畠山吉宏": {
       "trainer": {
+        "name": "畠山 吉宏",
         "fields": {
           "生年月日": "1962年9月2日",
           "出身地": "静岡県",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "1999年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001048/7D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4200,10 +4259,12 @@
     },
     "person-須貝尚介": {
       "trainer": {
+        "name": "須貝 尚介",
         "fields": {
           "生年月日": "1966年6月3日",
           "出身地": "滋賀県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2008年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001105/77",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4213,10 +4274,12 @@
     },
     "person-戸田博文": {
       "trainer": {
+        "name": "戸田 博文",
         "fields": {
           "生年月日": "1963年10月1日",
           "出身地": "茨城県",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "2000年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001054/B8",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4226,10 +4289,12 @@
     },
     "person-田中剛": {
       "trainer": {
+        "name": "田中 剛",
         "fields": {
           "生年月日": "1961年2月13日",
           "出身地": "東京都",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "2010年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001119/12",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4239,10 +4304,12 @@
     },
     "person-友道康夫": {
       "trainer": {
+        "name": "友道 康夫",
         "fields": {
           "生年月日": "1963年8月11日",
           "出身地": "兵庫県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2001年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001061/7F",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4268,10 +4335,12 @@
     },
     "person-昆貢": {
       "trainer": {
+        "name": "昆 貢",
         "fields": {
           "生年月日": "1958年6月14日",
           "出身地": "北海道",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "1999年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001044/4D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4281,10 +4350,12 @@
     },
     "person-藤岡健一": {
       "trainer": {
+        "name": "藤岡 健一",
         "fields": {
           "生年月日": "1961年1月1日",
           "出身地": "滋賀県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2001年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001062/0B",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4294,10 +4365,12 @@
     },
     "person-清水久詞": {
       "trainer": {
+        "name": "清水 久詞",
         "fields": {
           "生年月日": "1972年7月4日",
           "出身地": "大阪府",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2009年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001110/26",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4307,10 +4380,12 @@
     },
     "person-堀宣行": {
       "trainer": {
+        "name": "堀 宣行",
         "fields": {
           "生年月日": "1967年11月9日",
           "出身地": "千葉県",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "2002年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001070/5E",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4336,10 +4411,12 @@
     },
     "person-大竹正博": {
       "trainer": {
+        "name": "大竹 正博",
         "fields": {
           "生年月日": "1969年12月30日",
           "出身地": "東京都",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "2008年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001102/D3",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4349,10 +4426,12 @@
     },
     "person-杉山晴紀": {
       "trainer": {
+        "name": "杉山 晴紀",
         "fields": {
           "生年月日": "1981年12月24日",
           "出身地": "神奈川県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2016年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001157/A6",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4362,10 +4441,12 @@
     },
     "person-斉藤崇史": {
       "trainer": {
+        "name": "斉藤 崇史",
         "fields": {
           "生年月日": "1982年8月29日",
           "出身地": "神奈川県",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2015年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001151/5E",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4375,10 +4456,12 @@
     },
     "person-矢作芳人": {
       "trainer": {
+        "name": "矢作 芳人",
         "fields": {
           "生年月日": "1961年3月20日",
           "出身地": "東京都",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2004年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001075/1A",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4388,10 +4471,12 @@
     },
     "person-辻野泰之": {
       "trainer": {
+        "name": "辻野 泰之",
         "fields": {
           "生年月日": "1981年8月29日",
           "出身地": "大阪府",
-          "所属": "栗東"
+          "所属": "栗東",
+          "初免許年": "2020年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001183/B7",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4401,10 +4486,12 @@
     },
     "person-栗田徹": {
       "trainer": {
+        "name": "栗田 徹",
         "fields": {
           "生年月日": "1978年3月16日",
           "出身地": "千葉県",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "2011年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001127/65",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4414,10 +4501,12 @@
     },
     "person-手塚貴久": {
       "trainer": {
+        "name": "手塚 貴久",
         "fields": {
           "生年月日": "1964年9月20日",
           "出身地": "栃木県",
-          "所属": "美浦"
+          "所属": "美浦",
+          "初免許年": "1998年"
         },
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001038/12",
         "source": "https://www.jra.go.jp/datafile/meikan/",
@@ -4435,7 +4524,7 @@
           "初免許年": "1982年",
           "引退年月日": "2015年2月28日"
         },
-        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100350/24",
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000350/3D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/0350.jpg",
         "status": "retired"
@@ -68804,7 +68893,7 @@
           "source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf"
         }
       ],
-      "verified_at": "2026-10-16",
+      "verified_at": "2026-10-25",
       "period": "澳大利亚赛马会 · 2022年版赛道资料"
     },
     "course-ローズヒルガーデンズ": {
@@ -68833,7 +68922,7 @@
           "source": "https://cdn.australianturfclub.com.au/app/uploads/2022/06/2022_WEB_Download_ATC-Tracks.pdf"
         }
       ],
-      "verified_at": "2026-10-16",
+      "verified_at": "2026-10-25",
       "period": "澳大利亚赛马会 · 2022年版赛道资料"
     },
     "course-デラウェアパーク": {
@@ -69216,7 +69305,7 @@
           ]
         }
       ],
-      "verified_at": "2026-10-16",
+      "verified_at": "2026-10-25",
       "period": "运营方公布的主赛道布局"
     },
     "course-キャンベラ": {
@@ -69271,7 +69360,7 @@
           "source": "https://thoroughbredpark.com.au/track-information/"
         }
       ],
-      "verified_at": "2026-10-16",
+      "verified_at": "2026-10-25",
       "period": "运营方赛道资料"
     }
   },
@@ -69284,7 +69373,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "22 Elm Street Avondale Auckland 1026",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-テアロハ": {
       "name": "Te Aroha Racecourse",
@@ -69293,7 +69382,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "31 Racecourse Road Te Aroha 3393",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-プケコヘ": {
       "name": "Pukekohe Park",
@@ -69302,7 +69391,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "222-250 Manukau Rd Pukekohe Auckland",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-ヘイスティングス": {
       "name": "Hastings Racecourse",
@@ -69311,7 +69400,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "300 Prospect Road, Raureka, Hawkes Bay 4122",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-リッカートン": {
       "name": "Riccarton Park",
@@ -69320,7 +69409,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "165 Racecourse Road Sockburn Christchurch 8042",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-オタキ": {
       "name": "Otaki Racecourse",
@@ -69329,7 +69418,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "47 Te Roto Road Otaki 5512",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-ワンガヌイ": {
       "name": "Wanganui Racecourse",
@@ -69338,7 +69427,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "19A Purnell Street Wanganui",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-ウィンガツイ": {
       "name": "Wingatui Racecourse",
@@ -69347,7 +69436,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "285 Gladstone Road North Dunedin New Zealand",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-プケクラ": {
       "name": "New Plymouth Raceway",
@@ -69356,7 +69445,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "1 Rogan Street Welbourn New Plymouth 4310",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-トレンサム": {
       "name": "Trentham Racecourse",
@@ -69365,7 +69454,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "10 Racecourse Road Trentham Upper Hutt 5018 New Zealand",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-テラパ": {
       "name": "Te Rapa Racecourse",
@@ -69374,7 +69463,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "Ken Browne Drive Hamilton, 3200 New Zealand",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     },
     "course-エラズリー": {
       "name": "Ellerslie Racecourse",
@@ -69383,7 +69472,7 @@
       ],
       "source": "https://events.loveracing.nz/clubs",
       "address": "100 Ascot Avenue Remuera Auckland 1050",
-      "verified_at": "2026-10-16"
+      "verified_at": "2026-10-25"
     }
   },
   "nar_race_terms": {
@@ -71977,7 +72066,13 @@
       "observed_at": "2026-10-23"
     }
   },
-  "jra_person_failures": {},
+  "jra_person_failures": {
+    "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000367/39": "curl: (22) The requested URL returned error: 503",
+    "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000725/9D": "curl: (22) The requested URL returned error: 503",
+    "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000136/D8": "curl: (22) The requested URL returned error: 503",
+    "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000236/65": "curl: (22) The requested URL returned error: 503",
+    "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000388/DE": "curl: (22) The requested URL returned error: 503"
+  },
   "breeding_summaries": {
     "moon_madness": {
       "name": "Moon Madness(GB)",
@@ -72917,9 +73012,86 @@
           "credit": "Maryland GovPics · CC BY 2.0"
         }
       ]
+    },
+    "course-アヴォンデール": {
+      "name": "Avondale Racecourse",
+      "image_file": "Summer in Avondale (16253423139).jpg",
+      "source": "https://en.wikipedia.org/wiki/Avondale_Racecourse",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Summer_in_Avondale_%2816253423139%29.jpg/1280px-Summer_in_Avondale_%2816253423139%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Summer_in_Avondale_%2816253423139%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:Summer_in_Avondale_(16253423139).jpg",
+          "label": "赛道与看台",
+          "credit": "GPS 56 from New Zealand · CC BY 2.0"
+        }
+      ]
+    },
+    "course-メドウランズ": {
+      "name": "Meadowlands Racetrack",
+      "image_file": "0531 14 BLDG 9982.jpg",
+      "source": "https://en.wikipedia.org/wiki/Meadowlands_Racetrack",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/0531_14_BLDG_9982.jpg/1280px-0531_14_BLDG_9982.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/f/fb/0531_14_BLDG_9982.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:0531_14_BLDG_9982.jpg",
+          "label": "赛马场看台",
+          "credit": "Meadowlandsracetrack · CC BY-SA 4.0"
+        }
+      ]
+    },
+    "course-アケダクト": {
+      "name": "Aqueduct Racetrack",
+      "image_file": "Aerial view of Aqueduct Race Track from the west 01 - white balanced (9457023452).jpg",
+      "source": "https://en.wikipedia.org/wiki/Aqueduct_Racetrack",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Aerial_view_of_Aqueduct_Race_Track_from_the_west_01_-_white_balanced_%289457023452%29.jpg/1280px-Aerial_view_of_Aqueduct_Race_Track_from_the_west_01_-_white_balanced_%289457023452%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/1/11/Aerial_view_of_Aqueduct_Race_Track_from_the_west_01_-_white_balanced_%289457023452%29.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Aqueduct_Race_Track_from_the_west_01_-_white_balanced_(9457023452).jpg",
+          "label": "2013年的场地鸟瞰",
+          "credit": "Joe Mabel (on Flickr as Joe Mabel from Seattle, US) · CC BY-SA 3.0"
+        }
+      ]
+    },
+    "course-ゴールデンゲートフィールズ": {
+      "name": "Golden Gate Fields",
+      "image_file": "Golden Gate Fields infield.jpg",
+      "source": "https://en.wikipedia.org/wiki/Golden_Gate_Fields",
+      "source_label": "维基百科 · 赛场照片",
+      "images": [
+        {
+          "url": "/data/racing/media/course-ゴールデンゲートフィールズ-1.webp",
+          "original": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Golden_Gate_Fields_infield.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Fields_infield.jpg",
+          "label": "停用前的赛道与内场",
+          "credit": "NapoliRoma · CC BY-SA 3.0"
+        }
+      ]
     }
   },
-  "course_photo_failures": {},
+  "course_photo_failures": {
+    "https://bajibunka.or.jp/uma/about.html": "curl: (28) Connection timed out after 30006 milliseconds",
+    "https://hicbc.com/magazine/article/?id=post-5951": "Operator venue guide identity changed",
+    "https://en.wikipedia.org/wiki/Randwick_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Rosehill_Gardens_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Flemington_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Capannelle_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Saratoga_Race_Course": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Hollywood_Park_Racetrack": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Woodbine_Racetrack": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Arlington_Park": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Nad_Al_Sheba_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Belmont_Park": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Caulfield_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Ellerslie_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Maisons-Laffitte_Racecourse": "curl: (56) The requested URL returned error: 429",
+    "https://en.wikipedia.org/wiki/Laurel_Park_(race_track)": "curl: (56) The requested URL returned error: 429"
+  },
   "wikipedia_people": {
     "person-的場文男": {
       "name": "的場文男",
@@ -72934,7 +73106,10 @@
       },
       "image_file": "Fumio Matoba 2019 Tokyo Racecourse.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E7%9A%84%E5%A0%B4%E6%96%87%E7%94%B7",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Fumio_Matoba_2019_Tokyo_Racecourse.jpg/960px-Fumio_Matoba_2019_Tokyo_Racecourse.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Fumio_Matoba_2019_Tokyo_Racecourse.jpg/960px-Fumio_Matoba_2019_Tokyo_Racecourse.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/0/01/Fumio_Matoba_2019_Tokyo_Racecourse.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Fumio_Matoba_2019_Tokyo_Racecourse.jpg",
+      "image_credit": "nakashi · CC BY-SA 4.0"
     },
     "person-石崎隆之": {
       "name": "石崎隆之",
@@ -72949,7 +73124,10 @@
       },
       "image_file": "Takayuki-Ishizaki20110106.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E7%9F%B3%E5%B4%8E%E9%9A%86%E4%B9%8B",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Takayuki-Ishizaki20110106.jpg/960px-Takayuki-Ishizaki20110106.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Takayuki-Ishizaki20110106.jpg/960px-Takayuki-Ishizaki20110106.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Takayuki-Ishizaki20110106.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Takayuki-Ishizaki20110106.jpg",
+      "image_credit": "Cake6 ( talk ) · CC BY-SA 3.0"
     },
     "person-今野忠成": {
       "name": "今野忠成",
@@ -72967,7 +73145,10 @@
       },
       "image_file": "Tadanari Konno 2018.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E4%BB%8A%E9%87%8E%E5%BF%A0%E6%88%90",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Tadanari_Konno_2018.jpg/960px-Tadanari_Konno_2018.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Tadanari_Konno_2018.jpg/960px-Tadanari_Konno_2018.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Tadanari_Konno_2018.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Tadanari_Konno_2018.jpg",
+      "image_credit": "nakashi · CC BY-SA 2.0"
     },
     "person-見澤譲治": {
       "name": "見澤譲治",
@@ -72982,7 +73163,10 @@
       },
       "image_file": "Jyoji-Misawa20100830.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E8%A6%8B%E6%BE%A4%E8%AD%B2%E6%B2%BB",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Jyoji-Misawa20100830.jpg"
+      "image": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Jyoji-Misawa20100830.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Jyoji-Misawa20100830.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Jyoji-Misawa20100830.jpg",
+      "image_credit": "Cake6 ( talk ) · CC BY-SA 3.0"
     },
     "person-川島正太郎": {
       "name": "川島正太郎",
@@ -72996,7 +73180,10 @@
       },
       "image_file": "川島正太郎騎手。.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg/960px-%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg/960px-%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/5/56/%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:%E5%B7%9D%E5%B3%B6%E6%AD%A3%E5%A4%AA%E9%83%8E%E9%A8%8E%E6%89%8B%E3%80%82.jpg",
+      "image_credit": "モトテツ · CC0"
     },
     "person-津田昭": {
       "name": "津田昭",
@@ -73029,7 +73216,10 @@
       },
       "image_file": "Konishi kizou.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E8%A5%BF%E5%96%9C%E8%94%B5",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/5/55/Konishi_kizou.jpg"
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/55/Konishi_kizou.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/5/55/Konishi_kizou.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Konishi_kizou.jpg",
+      "image_credit": "不明 Unknown author · Public domain"
     },
     "person-岩下密政": {
       "name": "岩下密政",
@@ -73062,7 +73252,10 @@
       },
       "image_file": "Minoru Miyagawa 20140101.JPG",
       "source": "https://ja.wikipedia.org/wiki/%E5%AE%AE%E5%B7%9D%E5%AE%9F",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Minoru_Miyagawa_20140101.JPG/960px-Minoru_Miyagawa_20140101.JPG"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Minoru_Miyagawa_20140101.JPG/960px-Minoru_Miyagawa_20140101.JPG?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Minoru_Miyagawa_20140101.JPG?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Minoru_Miyagawa_20140101.JPG",
+      "image_credit": "馬面長伊奈 · CC BY-SA 4.0"
     },
     "person-森泰斗": {
       "name": "森泰斗",
@@ -73080,13 +73273,16 @@
       },
       "image_file": "Taito Mori 2023.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E6%A3%AE%E6%B3%B0%E6%96%97",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Taito_Mori_2023.jpg/960px-Taito_Mori_2023.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Taito_Mori_2023.jpg/960px-Taito_Mori_2023.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/1/14/Taito_Mori_2023.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Taito_Mori_2023.jpg",
+      "image_credit": "nakashi · CC BY-SA 2.0"
     },
     "person-高橋三郎": {
       "name": "高橋三郎",
       "birthday": "1944-08-18",
       "death": "",
-      "birthplace": "岩手県岩手郡西根村（現・八幡平市）",
+      "birthplace": "岩手県岩手郡西根村 （現・八幡平市）",
       "identities": {
         "jockey": {
           "初免許年": "1963年",
@@ -73118,7 +73314,7 @@
       "name": "川島正行",
       "birthday": "1947-09-27",
       "death": "2014-09-07",
-      "birthplace": "千葉県山武郡松尾町（現・山武市）",
+      "birthplace": "千葉県山武郡松尾町 （現・山武市）",
       "identities": {
         "jockey": {
           "初免許年": "1964年",
@@ -73136,7 +73332,7 @@
       "name": "菅原勲",
       "birthday": "1963-07-25",
       "death": "",
-      "birthplace": "岩手県江刺市（現：奥州市）",
+      "birthplace": "岩手県江刺市 （現：奥州市）",
       "identities": {
         "jockey": {
           "初免許年": "1981年10月17日",
@@ -73145,7 +73341,10 @@
       },
       "image_file": "Isao Sugawara DSCN5935 20081207.JPG",
       "source": "https://ja.wikipedia.org/wiki/%E8%8F%85%E5%8E%9F%E5%8B%B2",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Isao_Sugawara_DSCN5935_20081207.JPG"
+      "image": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Isao_Sugawara_DSCN5935_20081207.JPG?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Isao_Sugawara_DSCN5935_20081207.JPG?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Isao_Sugawara_DSCN5935_20081207.JPG",
+      "image_credit": "Ogiyoshisan · CC BY-SA 3.0"
     },
     "person-川原正一": {
       "name": "川原正一",
@@ -73159,7 +73358,10 @@
       },
       "image_file": "Shoichi Kawahara.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E5%B7%9D%E5%8E%9F%E6%AD%A3%E4%B8%80",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Shoichi_Kawahara.jpg/960px-Shoichi_Kawahara.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Shoichi_Kawahara.jpg/960px-Shoichi_Kawahara.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Shoichi_Kawahara.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Shoichi_Kawahara.jpg",
+      "image_credit": "りえたん · CC BY-SA 3.0"
     },
     "person-小林俊彦": {
       "name": "小林俊彦",
@@ -73177,7 +73379,10 @@
       },
       "image_file": "Toshihiko-Kobayashi.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E4%BF%8A%E5%BD%A6_%28%E7%AB%B6%E9%A6%AC%29",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Toshihiko-Kobayashi.jpg"
+      "image": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Toshihiko-Kobayashi.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Toshihiko-Kobayashi.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Toshihiko-Kobayashi.jpg",
+      "image_credit": "Cake6 ( talk ) · CC BY-SA 3.0"
     },
     "person-鮫島克也": {
       "name": "鮫島克也",
@@ -73212,7 +73417,10 @@
       },
       "image_file": "Seiji-Sakuta20111203.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E4%BD%9C%E7%94%B0%E8%AA%A0%E4%BA%8C",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Seiji-Sakuta20111203.jpg/960px-Seiji-Sakuta20111203.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Seiji-Sakuta20111203.jpg/960px-Seiji-Sakuta20111203.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/2/29/Seiji-Sakuta20111203.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Seiji-Sakuta20111203.jpg",
+      "image_credit": "Cake6 ( talk ) · CC BY-SA 3.0"
     },
     "person-鈴木勝太郎": {
       "name": "鈴木 勝太郎",
@@ -73331,7 +73539,10 @@
       },
       "image_file": "Minoru-Yoshida(Jockey)20100317.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E5%90%89%E7%94%B0%E7%A8%94_%28%E7%AB%B6%E9%A6%AC%29",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/6/62/Minoru-Yoshida%28Jockey%2920100317.jpg"
+      "image": "https://upload.wikimedia.org/wikipedia/commons/6/62/Minoru-Yoshida%28Jockey%2920100317.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/6/62/Minoru-Yoshida%28Jockey%2920100317.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Minoru-Yoshida(Jockey)20100317.jpg",
+      "image_credit": "Cake6 ( talk ) · CC BY-SA 3.0"
     },
     "person-東川公則": {
       "name": "東川 公則",
@@ -73346,7 +73557,10 @@
       },
       "image_file": "Masanori-Higashikawa20100317.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E5%B7%9D%E5%85%AC%E5%89%87",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Masanori-Higashikawa20100317.jpg/960px-Masanori-Higashikawa20100317.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Masanori-Higashikawa20100317.jpg/960px-Masanori-Higashikawa20100317.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Masanori-Higashikawa20100317.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Masanori-Higashikawa20100317.jpg",
+      "image_credit": "Cake6 ( talk ) · CC BY-SA 3.0"
     },
     "person-宮浦正行": {
       "name": "宮浦正行",
@@ -73575,7 +73789,10 @@
       },
       "image_file": "Umberto-Rispoli20110327.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E3%82%A6%E3%83%B3%E3%83%99%E3%83%AB%E3%83%88%E3%83%BB%E3%83%AA%E3%82%B9%E3%83%9D%E3%83%AA",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Umberto-Rispoli20110327.jpg/960px-Umberto-Rispoli20110327.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Umberto-Rispoli20110327.jpg/960px-Umberto-Rispoli20110327.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Umberto-Rispoli20110327.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Umberto-Rispoli20110327.jpg",
+      "image_credit": "Cake6 ( talk ) · CC BY-SA 3.0"
     },
     "person-b.アヴドゥラ": {
       "name": "ブレントン・アブドゥラ",
@@ -73587,7 +73804,49 @@
       },
       "image_file": "Brenton Avdulla 20250323.jpg",
       "source": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AC%E3%83%B3%E3%83%88%E3%83%B3%E3%83%BB%E3%82%A2%E3%83%B4%E3%83%89%E3%82%A5%E3%83%A9",
-      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Brenton_Avdulla_20250323.jpg/960px-Brenton_Avdulla_20250323.jpg"
+      "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Brenton_Avdulla_20250323.jpg/960px-Brenton_Avdulla_20250323.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "image_original": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Brenton_Avdulla_20250323.jpg?utm_source=ja.wikipedia.org&utm_campaign=imageinfo&utm_content=original",
+      "image_source": "https://commons.wikimedia.org/wiki/File:Brenton_Avdulla_20250323.jpg",
+      "image_credit": "Will629 · CC0"
+    },
+    "person-d.レーン": {
+      "name": "Damian Lane",
+      "birthday": "1994-02-06",
+      "death": "",
+      "birthplace": "Bunbury, Western Australia",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Damian_Lane_2023_Japanese_Derby.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Damian_Lane",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/7/70/Damian_Lane_2023_Japanese_Derby.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "person-l.モリス": {
+      "name": "Luke Morris",
+      "birthday": "1988-10-20",
+      "death": "",
+      "birthplace": "",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "LukeMorris.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Luke_Morris",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/5/5d/LukeMorris.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"
+    },
+    "person-s.コーゼン": {
+      "name": "Steve Cauthen",
+      "birthday": "1960-05-01",
+      "death": "",
+      "birthplace": "Walton, Kentucky, U.S.",
+      "identities": {
+        "jockey": {}
+      },
+      "image_file": "Steve Cauthen 2014.jpg",
+      "language": "en",
+      "source": "https://en.wikipedia.org/wiki/Steve_Cauthen",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/8/85/Steve_Cauthen_2014.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=original"
     }
   },
   "wikipedia_person_failures": {
@@ -73618,8 +73877,8 @@
     "加藤一成": "Named racing biography is not available",
     "原隆男": "Named racing biography is not available",
     "後藤四季治": "Named racing biography is not available",
-    "en:Frank Ritchie": "Named English racing biography is missing or ambiguous",
-    "en:John Andrew Reid": "Named English racing biography is missing or ambiguous",
+    "en:Frank Ritchie": "curl: (56) The requested URL returned error: 429",
+    "en:John Andrew Reid": "curl: (56) The requested URL returned error: 429",
     "en:Brenton Avdulla": "Named English racing biography is missing or ambiguous",
     "ミヤガワヒロカズ": "Named racing biography is not available",
     "イマムラケンジ": "Named racing biography is not available",
@@ -73659,7 +73918,40 @@
     "コンノタダナリ": "Named racing biography is not available",
     "カワシマショウタロウ": "Named racing biography is not available",
     "ブレントン・アブドゥラ": "Named racing biography is not available",
-    "ヒガシカワマサノリ": "Named racing biography is not available"
+    "ヒガシカワマサノリ": "Named racing biography is not available",
+    "利宝": "Named racing biography is not available",
+    "レーン": "URLError(TimeoutError('timed out'))",
+    "en:Russell A. Baze": "curl: (56) The requested URL returned error: 429",
+    "image:岩下密政": "curl: (56) The requested URL returned error: 429",
+    "高橋三郎": "curl: (56) The requested URL returned error: 429",
+    "en:KOICHI YAMAOKA": "curl: (56) The requested URL returned error: 429",
+    "en:SEIICHI AKIBA": "curl: (56) The requested URL returned error: 429",
+    "en:John Leeper Dunlop": "curl: (56) The requested URL returned error: 429",
+    "en:Olivier Peslier": "curl: (56) The requested URL returned error: 429",
+    "en:Gary Stewart": "curl: (56) The requested URL returned error: 429",
+    "en:Michael Kinane": "curl: (56) The requested URL returned error: 429",
+    "en:EIJI KAIKATA": "curl: (56) The requested URL returned error: 429",
+    "en:YOSHIHISA SUZUKI": "curl: (56) The requested URL returned error: 429",
+    "en:SATSUKI TOKUDOME": "curl: (56) The requested URL returned error: 429",
+    "en:TOKIO ABE": "curl: (56) The requested URL returned error: 429",
+    "en:SHOZO HANAMOTO": "curl: (56) The requested URL returned error: 429",
+    "en:Damien Oliver": "curl: (56) The requested URL returned error: 429",
+    "en:Andrasch Starke": "curl: (56) The requested URL returned error: 429",
+    "en:Douglas Whyte": "curl: (56) The requested URL returned error: 429",
+    "en:Maxime Guyon": "curl: (56) The requested URL returned error: 429",
+    "en:Damian Lane": "curl: (56) The requested URL returned error: 429",
+    "en:Mickael Barzalona": "curl: (56) The requested URL returned error: 429",
+    "en:Zac Purton": "curl: (56) The requested URL returned error: 429",
+    "en:Cash Asmussen": "curl: (56) The requested URL returned error: 429",
+    "en:Lanfranco Dettori": "curl: (56) The requested URL returned error: 429",
+    "en:Gérald Mossé": "curl: (56) The requested URL returned error: 429",
+    "en:Charles Lopez": "curl: (56) The requested URL returned error: 429",
+    "en:SHIKIJI GOTO": "curl: (56) The requested URL returned error: 429",
+    "en:TAKAO HARA": "curl: (56) The requested URL returned error: 429",
+    "en:HAJIME YAMANAKA": "curl: (56) The requested URL returned error: 429",
+    "en:MASAHIKO ONODERA": "curl: (56) The requested URL returned error: 429",
+    "en:Luke Morris": "curl: (56) The requested URL returned error: 429",
+    "en:Steve Cauthen": "curl: (56) The requested URL returned error: 429"
   },
   "hall_horse_failures": {
     "https://www.jra.go.jp/gallery/dendo/horse19/": "JRA hall horse name, birth year or parents conflict with the prototype",
@@ -76245,6 +76537,41 @@
       "image": "https://japanracing.jp/_news2023/images/230809/09.jpg",
       "credit": "",
       "source": "https://japanracing.jp/_news2023/230809.html"
+    },
+    "person-d.レーン": {
+      "en": "Damian Lane",
+      "birthday": "1994-02-06",
+      "image": "https://japanracing.jp/_news2026/images/260803/07.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2026/260803.html"
+    },
+    "person-l.モリス": {
+      "en": "Luke Morris",
+      "birthday": "1988-10-20",
+      "image": "https://japanracing.jp/_news2023/images/230809/08.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2023/230809.html"
+    },
+    "person-i.メンディザバル": {
+      "en": "Ioritz Mendizabal",
+      "birthday": "1974-05-02",
+      "image": "https://japanracing.jp/_news2018/images/180806/06.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2018/180806.html"
+    },
+    "person-r.ベイズ": {
+      "en": "Russell Baze",
+      "birthday": "1958-08-07",
+      "image": "https://japanracing.jp/_news2015/images/150812/02.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2015/150812.html"
+    },
+    "person-t.ジャルネ": {
+      "en": "Thierry Jarnet",
+      "birthday": "1967-03-24",
+      "image": "https://japanracing.jp/_news2015/images/150812/04.jpg",
+      "credit": "",
+      "source": "https://japanracing.jp/_news2015/150812.html"
     }
   },
   "wasj_person_failures": {
@@ -76440,7 +76767,22 @@
       },
       "source": "https://racing.hkjc.com/zh-hk/local/information/trainerprofile?Season=Current&TrainerId=WDJ",
       "identity_source": "https://racing.hkjc.com/en-us/local/information/trainerprofile?Season=Current&TrainerId=WDJ",
-      "observed_at": "2026-10-23"
+      "observed_at": "2026-10-25"
+    },
+    "person-anthony-stephencruz": {
+      "name": "告東尼",
+      "en": "Tony Cruz",
+      "nationality": "",
+      "age": 69,
+      "image": "https://consvc.hkjc.com/-/media/Sites/JCRW/JockeyTrainersProfile/TrainerProfile/CAS.jpg?rev=3b11db92cad64bdeb8bc34839f3e6a41&sc_lang=zh-HK",
+      "fields": {
+        "年齡": "69歲",
+        "背景": "告東尼是香港業餘賽馬年代著名騎師告魯士的兒子，也是香港賽馬會見習騎師學校於1972年創校時，首批獲取錄學員之一。他於1973/1974年度馬季展開策騎生涯，曾六次奪得香港冠軍騎師榮銜，從騎期間共贏得九百四十六場頭馬。告東尼也曾在歐洲勝出一級賽，並曾夥拍出色雌馬「三連圖」在英國冠軍錦標、愛爾蘭冠軍錦標、加冕盃及根利錦標取勝。他於1996年獲發練馬師牌照，並於1999/2000年度馬季首次榮膺香港冠軍練馬師，其後於2004/2005年度馬季再奪此項殊榮，並創下當時一季勝出最多頭馬（九十一場）及贏得最多獎金（一億一千三百萬港元）的紀錄。他曾訓練的賽駒之中，以曾經連勝十七仗的香港馬王「精英大師」名氣最大。該駒於2005 年在冠軍一哩賽中被廄侶「牛精福星」擊敗而未能延續連勝紀錄。近年其馬房的星級賽駒為「時時精綵」，此駒於2020/2021年度馬季退役時在港累積總獎金逾83.49百萬港元，為歷來在港累積總獎金最高的其中一駒。2024年，他憑「加州星球」攻下阿喬斯短途錦標，贏得個人首場杜拜頭馬；「加州星球」也曾在港勝出另外兩項一級賽，退役時累積總獎金逾83.79百萬港元。2024/2025年度馬季，告東尼達成在港騎練生涯合共勝出二千五百場頭馬的里程碑。2026年4月，他憑「八駿福星」勝出一項第四班泥地賽事，贏得在港從練的第一千六百場頭馬。",
+        "重要成就": "香港冠軍騎師（1978/1979、1980/1981、1982/1983、1983/1984、1985/1986及1994/1995年度馬季）；香港冠軍練馬師（1999/2000及2004/2005年度馬季）。"
+      },
+      "source": "https://racing.hkjc.com/zh-hk/local/information/trainerprofile?trainerid=CAS&season=Current",
+      "identity_source": "https://racing.hkjc.com/en-us/local/information/trainerprofile?trainerid=CAS&season=Current",
+      "observed_at": "2026-10-25"
     }
   },
   "french_retired_people": {
@@ -76455,5 +76797,6 @@
       "source": "https://www.france-galop.com/en/node/8095"
     }
   },
-  "french_person_failures": {}
+  "french_person_failures": {},
+  "award_failures": {}
 }
