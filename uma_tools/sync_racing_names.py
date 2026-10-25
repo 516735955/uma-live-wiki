@@ -7,7 +7,7 @@ import json
 import re
 import time
 import unicodedata
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urlsplit, parse_qs
 
 from racing_pipeline.transport import wikipedia_api as api_get
 from knowledge_io import ROOT,read_json,read_window,write_text
@@ -101,13 +101,50 @@ def collect_table_names(candidates, aliases, approved, html=None):
     for key, candidate in candidates.items():
         if key in aliases or normalized(candidate['ja']) in approved: continue
         matches = [entry for entry in entries.get((pedigree_name(candidate['ja']), candidate['birthday']), [])
-                   if all(candidate.get(field) and pedigree_name(candidate[field]) in entry[field] for field in ['sire', 'dam'])]
+                   if all(candidate.get(field) and
+                          {pedigree_name(value) for value in [candidate[field], *candidate.get(field+'_aliases', [])] if value} & entry[field]
+                          for field in ['sire', 'dam'])]
         names = {entry['zh'] for entry in matches}
         if len(names) != 1: continue
         aliases[key] = {**candidate, 'zh': next(iter(names)), 'source': TRANSLATION_TABLE,
                         'identity_source': candidate['profile_source']}
         saved += 1
     return saved
+
+
+def registered_parent_aliases(horse, profiles, registered_id=None):
+    from racing_pipeline.netkeiba import horse_key, registered_parent_pair_matches
+    hosts = {'db.netkeiba.com', 'db.sp.netkeiba.com', 'en.netkeiba.com'}
+    source = urlsplit(horse.get('source_url', ''))
+    if source.hostname not in hosts:
+        if source.hostname not in ['www.jra.go.jp', 'jra.go.jp', 'www.jra.jp', 'jra.jp', 'sp.jra.jp'] or source.path != '/JRADB/accessU.html': return {}
+        identities = [match[1] for key, values in parse_qs(source.query).items() if key.casefold() == 'cname'
+                      for value in values if (match := re.match(r'^pw01dud(?:00|10)(\d{10})(?:/|$)', value))]
+        expected = registered_id or horse.get('id')
+        if identities != [expected] or horse.get('id') != expected: return {}
+        accepted = profiles.get(expected, {})
+        primary = horse.get('profile', {}); incoming = accepted.get('profile', {})
+        day = birthday(primary.get('生年月日', ''))
+        if (accepted.get('id') != expected or horse_key(accepted.get('source_url', '')) != expected
+                or not day or birthday(incoming.get('生年月日', '')) != day
+                or not all(primary.get(field) for field in ['父', '母'])
+                or not registered_parent_pair_matches(primary, accepted.get('parents', []), profiles)): return {}
+        horse = accepted
+    aliases = {}
+    for field, role in [('sire', '父'), ('dam', '母')]:
+        parents = [parent for parent in horse.get('parents', []) if parent.get('role') == role]
+        if len(parents) != 1: continue
+        parent = parents[0]; source = parent.get('source_url', '')
+        registered = horse_key(source)
+        if (urlsplit(source).hostname not in hosts or not registered or parent.get('id') != registered
+                or pedigree_name(parent.get('name')) != pedigree_name(horse.get('profile', {}).get(role))): continue
+        accepted = profiles.get(registered, {})
+        source = accepted.get('source_url', '')
+        if (urlsplit(source).hostname not in hosts or horse_key(source) != registered
+                or accepted.get('id', registered) != registered): continue
+        values = list(dict.fromkeys(accepted.get(name, '') for name in ['name', 'en'] if accepted.get(name)))
+        if values: aliases[field+'_aliases'] = values
+    return aliases
 
 
 def collect_hkjc_names(data, candidates, aliases, approved, limit=12):
@@ -229,7 +266,8 @@ def collect(limit=120, refresh=False, table_only=False, people_only=False):
     race_names={row['registered_id']:row['horse']['name'] for race in corpus.get('jra_races',{}).values() for row in race['entrants']}
     for hid,horse in {**corpus.get('netkeiba_entrants',{}), **corpus.get('jra_entrants',{})}.items():
         profile=horse.get('profile',{})
-        candidates['registered-'+hid]={'ja':race_names.get(hid) or horse.get('name',''),'birthday':birthday(profile.get('生年月日','')),'sire':profile.get('父',''),'dam':profile.get('母',''),'profile_source':horse['source_url']}
+        candidates['registered-'+hid]={'ja':race_names.get(hid) or horse.get('name',''),'birthday':birthday(profile.get('生年月日','')),'sire':profile.get('父',''),'dam':profile.get('母',''),'profile_source':horse['source_url'],
+                                      **registered_parent_aliases(horse, corpus.get('netkeiba_entrants', {}), hid)}
     for hid,horse in regional.get('horses',{}).items():
         candidates['nar-'+hid]={'ja':horse['name'],'birthday':birthday(horse['profile'].get('生年月日','')),'sire':horse['profile'].get('父',''),'dam':horse['profile'].get('母',''),'profile_source':horse['source_url']}
     candidates={key:value for key,value in candidates.items() if value['birthday'] and re.search(r'[\u3040-\u30ff]',value['ja'])}

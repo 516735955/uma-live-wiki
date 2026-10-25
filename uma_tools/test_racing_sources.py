@@ -2922,6 +2922,85 @@ from racing_pipeline.sources import shared_pedigree_ids, maternal_pedigree_edges
 
 
 class NameCollectionTests(unittest.TestCase):
+    def _registered_parent_name_fixture(self):
+        child = {'id':'1994101651', 'name':'ファストフレンド', 'source_url':'https://db.sp.netkeiba.com/horse/1994101651/',
+                 'profile':{'生年月日':'1994年5月12日', '父':'アイネスフウジン', '母':'ザラストワード'},
+                 'parents':[{'role':'父', 'id':'000a012345', 'name':'アイネスフウジン', 'source_url':'https://db.sp.netkeiba.com/horse/000a012345/'},
+                            {'role':'母', 'id':'0000123456', 'name':'ザラストワード', 'source_url':'https://db.sp.netkeiba.com/horse/0000123456/'}]}
+        sire = {'id':'000a012345', 'name':'アイネスフウジン', 'en':'Ines Fujin', 'profile':{},
+                'source_url':'https://db.netkeiba.com/horse/000a012345/'}
+        dam = {'id':'0000123456', 'name':'ザラストワード', 'en':'The Last Word', 'profile':{},
+               'source_url':'https://en.netkeiba.com/db/horse/0000123456/'}
+        corpus = {'netkeiba_entrants':{row['id']:row for row in [child, sire, dam]}}
+        headers = ['日文馬名', '英文馬名', '中文馬名', '原產地', '代表地區', '性別', '毛色', '父', '母', '外祖父(母父)', '出生年份']
+        values = ['ファストフレンド', 'Fast Friend', '忠心好友', '日本', '日本', '雌', '栗', 'Ines Fujin', 'The Last Word', 'Northern Taste', '1994.5.12']
+        html = '<table><tr>' + ''.join('<td>'+v+'</td>' for v in headers) + '</tr><tr>' + ''.join('<td>'+v+'</td>' for v in values) + '</tr></table>'
+        return corpus, html
+
+    def _collect_registered_parent_names(self, corpus, html):
+        import sync_racing_names as collector
+        data = {}
+        def read(path, default):
+            if path.name == 'source_records.json': return corpus
+            if path == collector.DESTINATION: return data
+            return default
+        with patch.object(collector, 'read_json', side_effect=read), patch.object(collector, 'read_window', return_value={}), \
+             patch.object(collector, 'collect_jbis_people'), patch.object(collector, 'collect_hkjc_names'), \
+             patch.object(collector, 'fetch', return_value=html), patch.object(collector, 'write_text') as write:
+            collector.collect(table_only=True)
+        self.assertEqual(write.call_count, 1)
+        return data['name_aliases']
+
+    def test_translation_collection_uses_registered_parents_own_bilingual_names(self):
+        corpus, html = self._registered_parent_name_fixture()
+        aliases = self._collect_registered_parent_names(corpus, html)
+        match = aliases['registered-1994101651']
+        self.assertEqual(match['zh'], '忠心好友')
+        self.assertEqual((match['sire'], match['dam']), ('アイネスフウジン', 'ザラストワード'))
+        self.assertIn('Ines Fujin', match['sire_aliases'])
+        self.assertIn('The Last Word', match['dam_aliases'])
+        self.assertEqual(match['birthday'], '1994-05-12')
+        self.assertEqual(match['identity_source'], corpus['netkeiba_entrants']['1994101651']['source_url'])
+        self.assertEqual(match['source'], 'https://www.wpstud.com/Translation/Horse/HorseList.html')
+
+    def test_translation_parent_aliases_reject_wrong_ids_providers_and_parent_pairs(self):
+        for case in ['wrong-id', 'cross-provider', 'wrong-sire', 'wrong-dam', 'year-only']:
+            with self.subTest(case=case):
+                corpus, html = self._registered_parent_name_fixture()
+                child = corpus['netkeiba_entrants']['1994101651']
+                if case == 'wrong-id': child['parents'][0]['id'] = '000a999999'
+                if case == 'cross-provider':
+                    corpus['netkeiba_entrants']['0000123456']['source_url'] = 'https://www.jbis.or.jp/horse/0000123456/'
+                if case == 'wrong-sire': html = html.replace('Ines Fujin', 'Different Sire')
+                if case == 'wrong-dam': html = html.replace('The Last Word', 'Different Dam')
+                if case == 'year-only': child['profile']['生年月日'] = '1994年'
+                self.assertEqual(self._collect_registered_parent_names(corpus, html), {})
+
+    def test_jra_priority_keeps_verified_netkeiba_parent_aliases_only(self):
+        for case in ['accepted', 'birthday-conflict', 'parent-conflict', 'unrelated-jra-number', 'wrong-netkeiba-id']:
+            with self.subTest(case=case):
+                corpus, html = self._registered_parent_name_fixture()
+                child = corpus['netkeiba_entrants']['1994101651']
+                source = 'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101994101651/00'
+                primary = {'id':child['id'], 'name':child['name'], 'profile':dict(child['profile']), 'source_url':source}
+                corpus['jra_entrants'] = {child['id']:primary}
+                child['profile'].update({'父':'Ines Fujin', '母':'The Last Word'})
+                for parent, name in zip(child['parents'], ['Ines Fujin', 'The Last Word']): parent['name'] = name
+                if case == 'birthday-conflict': child['profile']['生年月日'] = '1994年5月13日'
+                if case == 'parent-conflict': primary['profile']['父'] = '別の父'
+                if case == 'unrelated-jra-number': primary['source_url'] = 'https://www.jra.go.jp/JRADB/accessU.html?number=1994101651'
+                if case == 'wrong-netkeiba-id': child['id'] = '1994101652'
+                aliases = self._collect_registered_parent_names(corpus, html)
+                if case == 'accepted':
+                    match = aliases['registered-1994101651']
+                    self.assertEqual(match['zh'], '忠心好友')
+                    self.assertEqual((match['sire'], match['dam']), ('アイネスフウジン', 'ザラストワード'))
+                    self.assertEqual(match['identity_source'], source)
+                    self.assertIn('Ines Fujin', match['sire_aliases'])
+                    self.assertIn('The Last Word', match['dam_aliases'])
+                else:
+                    self.assertEqual(aliases, {})
+
     def test_translation_table_requires_full_date_and_both_parent_names(self):
         headers = ['日文馬名', '英文馬名', '中文馬名', '原產地', '代表地區', '性別', '毛色', '父', '母', '外祖父(母父)', '出生年份']
         values = ['ファストフレンド', 'Fast Friend', '忠心好友', '日本', '日本', '雌', '栗',
