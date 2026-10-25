@@ -33,6 +33,26 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_operator_photo_download_failure_keeps_old_images_and_continues_next_venue(self):
+        import sync_racing_profiles as collector
+        courses={key:{'ja':key,'photo_source':'https://operator.test/'+key,'local_photos':True} for key in ['one','two']}
+        old={'source':'https://operator.test/one','images':[{'url':'/previous.webp'}]}
+        data={'course_photos':{'one':old}}
+        def fetch_image(url,**options):
+            if url=='https://operator.test/one.jpg':raise RuntimeError('horse update time budget exhausted')
+            return b'image'
+        def cover(asset,fetch_image):fetch_image(asset['source_url'])
+        def profile(html,url,name):return {'source':url,'images':[{'url':url+'.jpg'}]}
+        with patch.object(collector,'read_json',return_value={'courses':courses}), \
+                patch.object(collector,'fetch',return_value='<html></html>'), \
+                patch('horses_pipeline.transport.http_get',side_effect=fetch_image), \
+                patch('sync_anime_assets.write_cover',side_effect=cover), \
+                patch('racing_pipeline.courses.operator_course_photos',side_effect=profile):
+            collector.collect_operator_course_photos(data)
+        self.assertEqual(data['course_photos']['one'],old)
+        self.assertEqual(data['course_photos']['two']['images'][0]['url'],'/data/racing/media/two-1.webp')
+        self.assertIn('https://operator.test/one',data['course_photo_failures'])
+
     def test_historical_farm_images_use_their_own_captions_without_migration_dates(self):
         source='https://ryoso-b.jp/horse-history/volume2/'
         def group(caption,asset):
@@ -126,16 +146,18 @@ class ResultEditionTests(unittest.TestCase):
                 '{{Infobox racecourse|Name=Saratoga Race Course|image=Saratoga Race Course aerial 2025.jpg}}'}}}]}
         info = {'url': 'https://upload.wikimedia.org/wikipedia/commons/photo.jpg',
                 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Saratoga_Race_Course_aerial_2025.jpg'}
-        replies = [{'query': {'pages': [page]}}, {'query': {'pages': [{'imageinfo': [info]}]}},
-                   RuntimeError("<HTTPError 429: 'Too Many Requests'>")]
-        with patch('sync_racing_profiles.read_json', return_value={'courses': courses}), \
-                patch('horses_pipeline.wikipedia.api_get', side_effect=replies) as api:
-            collect_wikipedia_course_photos(data)
-        self.assertIn('0', data['course_photos'])
-        self.assertEqual(data['course_photos']['1'], previous)
-        self.assertNotIn('2', data['course_photos'])
-        self.assertIn(sources[1], data['course_photo_failures'])
-        self.assertEqual(api.call_count, 3)
+        for error in [RuntimeError("<HTTPError 429: 'Too Many Requests'>"),RuntimeError('horse update time budget exhausted')]:
+            with self.subTest(error=str(error)):
+                data={'course_photos':{'1':previous}}
+                replies = [{'query': {'pages': [page]}}, {'query': {'pages': [{'imageinfo': [info]}]}},error]
+                with patch('sync_racing_profiles.read_json', return_value={'courses': courses}), \
+                        patch('horses_pipeline.wikipedia.api_get', side_effect=replies) as api:
+                    collect_wikipedia_course_photos(data)
+                self.assertIn('0', data['course_photos'])
+                self.assertEqual(data['course_photos']['1'], previous)
+                self.assertNotIn('2', data['course_photos'])
+                self.assertIn(sources[1], data['course_photo_failures'])
+                self.assertEqual(api.call_count, 3)
 
     def test_course_photographs_require_the_named_racing_venue(self):
         def page(title, content):

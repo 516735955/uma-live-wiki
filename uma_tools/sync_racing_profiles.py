@@ -1159,11 +1159,16 @@ def collect_nar_course_photos(data):
 def localize_course_photos(key, profile):
     from sync_anime_assets import write_cover
     from horses_pipeline.transport import http_get
+    def read_image(url):
+        try:return http_get(url,binary=True)
+        except RuntimeError as error:
+            if str(error)!='horse update time budget exhausted':raise
+            raise OSError('Racecourse image download timed out') from error
     for index, image in enumerate(profile['images'], 1):
         source = image['url']
         output = 'data/racing/media/'+key+'-'+str(index)+'.webp'
         write_cover({'source_url': source, 'output': output},
-                    fetch_image=lambda url: http_get(url, binary=True))
+                    fetch_image=read_image)
         image.update({'original': image.get('original', source), 'url': '/'+output})
 
 
@@ -1207,7 +1212,7 @@ def collect_wikipedia_course_photos(data, only=None):
             failures.pop(source, None)
         except (OSError, RuntimeError, ValueError, KeyError) as error:
             failures[source] = str(error)[:150]
-            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests', str(error), re.I):
+            if re.search(r'HTTP(?:Error| error)?[\s:]+(?:403|429)\b|Too Many Requests|horse update time budget exhausted', str(error), re.I):
                 break
 
 
