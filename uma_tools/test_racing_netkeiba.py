@@ -527,6 +527,22 @@ class NetkeibaSourceTests(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 result(self.race_html(), self.url, {**expected, **changes})
 
+    def test_sourced_nonstarter_keeps_the_declared_row_without_inflating_starts(self):
+        html=self.race_html().replace('<td>1</td>','<td>中</td>')
+        correction={'reported_place':'中止','place':'中止','started':False,
+                    'source':'https://example.test/stewards','note':'未出闸，未参与比赛。'}
+        expected={**self.expected,'field':1,'placing_corrections':{'1980106362':correction}}
+        race=result(html,self.url,expected)
+        self.assertEqual(race['field'],1)
+        self.assertEqual(len(race['entrants']),2)
+        self.assertIs(race['entrants'][0]['started'],False)
+        self.assertEqual(race['entrants'][0]['reported_place'],'中')
+        for changes in [{'placing_corrections':{}},
+                        {'placing_corrections':{'1980106362':{**correction,'source':''}}},
+                        {'placing_corrections':{'1980106362':{**correction,'reported_place':'取消'}}}]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                result(html,self.url,{**expected,**changes})
+
     def test_preview_and_duplicate_entries_are_rejected(self):
         with self.assertRaises(ValueError):
             result(self.race_html()+'続きは無料会員',self.url,self.expected)

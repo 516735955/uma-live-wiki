@@ -346,10 +346,6 @@ def result(html, url, expected):
     registered_ids = [row['registered_id'] for row in entrants if row['registered_id']]
     if len(set(registered_ids)) != len(registered_ids):
         raise ValueError('netkeiba entrant identities are duplicated')
-    started = sum(row['place'] not in ['取消','除外'] for row in entrants)
-    field = expected.get('field')
-    if not field or started != int(field):
-        raise ValueError('netkeiba full result does not match the career field size')
     corrections = expected.get('placing_corrections', {})
     correction_sources = {}
     for row in entrants:
@@ -358,10 +354,18 @@ def result(html, url, expected):
             continue
         if not correction.get('source') or not correction.get('place') or row['place'] not in [correction.get('reported_place'), correction['place']]:
             raise ValueError('netkeiba placing correction no longer matches the source result')
+        if correction.get('started') is False and row['place'] != correction.get('reported_place'):
+            raise ValueError('netkeiba nonstarter correction no longer matches the source result')
         if row['place'] != correction['place']:
             row['reported_place'] = row['place']
         row.update(place=correction['place'], place_source=correction['source'], result_note=correction.get('note', ''))
+        if correction.get('started') is False:
+            row['started'] = False
         correction_sources[correction['source']] = {'label': '历史赛绩名次核对', 'url': correction['source']}
+    started = sum(row['place'] not in ['取消','除外'] and row.get('started') is not False for row in entrants)
+    field = expected.get('field')
+    if not field or started != int(field):
+        raise ValueError('netkeiba full result does not match the career field size')
     target = next((row for row in entrants if row['registered_id']==expected['registered_id']),None)
     if not target or expected.get('place') and target['place']!=str(expected['place']):
         raise ValueError('netkeiba prototype finish does not match the established career')

@@ -592,6 +592,56 @@ def local_history_farm_photo(payload, url, name):
 
 def farm_photos(html,url,name):
     soup=BeautifulSoup(html,'html.parser')
+    if url == 'https://ryoso-b.jp/horse-history/volume2/':
+        if farm_name(name) != '下総御料牧場':raise ValueError('Local history farm identity changed')
+        captions={
+            '下総御料牧場で使われていた大型農耕機具':('牧场使用的大型农具','宫内省御料牧场收藏'),
+            '下総御料牧場のせり風景':('牧场拍卖现场','御料牧场收藏'),
+            '下総御料牧場での発馬機練習':('牧场起跑闸训练','两总马匹农业协同组合资料')}
+        photos=[];seen=set()
+        for group in soup.select('.c-group-feature'):
+            caption=text(group.select_one('h3'))
+            if caption not in captions:continue
+            images=group.select('figure img[src]')
+            if len(images)!=1:continue
+            asset=urljoin(url,images[0]['src']);parsed=urlsplit(asset)
+            if (parsed.scheme!='https' or parsed.netloc!='ryoso-b.jp'
+                    or not re.fullmatch(r'/wp-content/uploads/\d{4}/\d{2}/[^/]+\.(?:jpg|png)',parsed.path,re.I)
+                    or asset in seen):continue
+            seen.add(asset)
+            label,credit=captions[caption]
+            photos.append({'url':asset,'type':label,'reported_caption':caption,'context_year':'','credit':credit,'source':url})
+        if not photos:raise ValueError('Captioned historical farm photographs are missing')
+        return photos
+    if url == 'https://www.cosmoviewfarm.com/blank-5':
+        if farm_name(name) != 'コスモヴューファーム' or text(soup.title) != 'コスモヴューファーム牧場紹介':
+            raise ValueError('Cosmo View farm identity changed')
+        from urllib.parse import parse_qs
+        model=json.loads(text(soup.select_one('#wix-viewer-model')))
+        pages=[page for page in model.get('siteFeaturesConfigs',{}).get('router',{}).get('pagesMap',{}).values()
+               if page.get('pageUriSEO')=='blank-5' and page.get('title')=='牧場紹介']
+        if len(pages)!=1:raise ValueError('Official farm page registration is missing')
+        filename=pages[0]['pageJsonFileName']+'.json'
+        published=set()
+        for link in soup.select('link[href]'):
+            parsed=urlsplit(link['href']);query=parse_qs(parsed.query)
+            if (parsed.hostname=='siteassets.parastorage.com' and parsed.path=='/pages/pages/thunderbolt'
+                    and query.get('pageId')==[filename] and query.get('module')==['thunderbolt-features']
+                    and query.get('externalBaseUrl')==['https://www.cosmoviewfarm.com']):published.add(link['href'])
+        if len(published)!=1:raise ValueError('Published farm gallery link is missing or ambiguous')
+        gallery=json.loads(fetch(next(iter(published)),html_required=False))
+        groups=gallery.get('props',{}).get('tpa',{}).get('tpaGalleriesImageItems',{})
+        labels={'新事務所':'主场事务所外观','エルフ正門':'埃尔夫分场正门','角馬場.1':'场内围栏与训练场'}
+        photos=[];seen=set()
+        for image in [image for group in groups.values() for image in group]:
+            caption=image.get('title','');asset=image.get('uri','')
+            if (caption not in labels or image.get('metaData',{}).get('isHidden')
+                    or not re.fullmatch(r'[^/?#]+\.(?:jpg|png)',asset,re.I) or asset in seen):continue
+            seen.add(asset)
+            photos.append({'url':'https://static.wixstatic.com/media/'+asset,'type':labels[caption],
+                           'reported_caption':caption,'source':url,'context_year':''})
+        if not photos:raise ValueError('Cosmo View facility photographs are missing')
+        return photos
     if url == 'https://www.loveuma.jp/post/nld_221227':
         expected = '波乱万丈の2022年❗️ノーザンレイクニュース📰ベスト10を一挙にご紹介✨'
         if farm_name(name).removeprefix('合同会社') != 'ノーザンレイク' or text(soup.title) != expected:

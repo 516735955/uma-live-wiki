@@ -843,6 +843,8 @@ def collect_farm_images(data, farm_ids=()):
                                'https://www.koiwai.co.jp/history', 'https://www.bigredfarm.jp/blank-301',
                                'https://www.loveuma.jp/post/nld_221227', 'https://shimizubokujooo1.my.canva.site/',
                                'https://z-stable.com/',
+                               'https://www.cosmoviewfarm.com/blank-5',
+                               'https://ryoso-b.jp/horse-history/volume2/',
                                'https://www.ktr.mlit.go.jp/ktr_content/content/000831403.pdf',
                                'https://gattyadatteva.wixsite.com/akitabokujo', 'https://watanabeuma.jp/']):
                 requests.append((key,farm['ja'],url))

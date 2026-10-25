@@ -135,6 +135,9 @@ ALIASES.update({
     'ブリーダーズCクラシック':'ブリーダーズカップクラシック',
     'BCフィリー&メアター':'ブリーダーズカップフィリー&メアターフ',
     'BCフィリー&メアターフ':'ブリーダーズカップフィリー&メアターフ',
+    'BCF&Mターフ':'ブリーダーズカップフィリー&メアターフ',
+    'ドバイシーマC':'ドバイシーマクラシック',
+    'AJCC':'アメリカジョッキークラブカップ',
     'フラワーボウル招待':'フラワーボウル招待ステークス','フラワーボウル招待S':'フラワーボウル招待ステークス',
     'JCゴールドC':'ジョッキークラブゴールドカップ','ジョッキークラブゴールドC':'ジョッキークラブゴールドカップ',
     'キングジョージVI世&クイーンエリザベスダイヤモンドステークス':'キングジョージVI世&クイーンエリザベスステークス',
@@ -142,6 +145,8 @@ ALIASES.update({
 
 def race_name(value,course='',day=''):
     value=unicodedata.normalize('NFKC',str(value or '')).strip()
+    named_class=re.fullmatch(r'(.+?)\s+[123]勝(?:クラス)?',value)
+    if named_class and not re.fullmatch(r'\d+歳(?:以上)?',named_class[1]):value=named_class[1]
     value=FRENCH_RACES.get(re.sub(r'\s+', ' ', value.replace('’', "'")).upper(), value)
     value=re.sub(r'^サマー(?:スプリント|マイル|2000)シリーズ\s*','',value)
     value=re.sub(r'^農林水産大臣賞典\s*','',value)
@@ -171,7 +176,7 @@ def ramonu_complete_triple(records):
 
 
 def achievements(records,complete_career=False):
-    records = [row for row in records if str(row.get('place')) not in ['取消', '除外', '競走除外', '出走取消']]
+    records = [row for row in records if str(row.get('place')) not in ['取消', '除外', '競走除外', '出走取消'] and row.get('started') is not False]
     wins=[r for r in records if str(r.get('place'))=='1']
     by_year={}
     for row in wins:

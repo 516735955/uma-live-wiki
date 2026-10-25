@@ -278,6 +278,7 @@ def collect(args):
         return
     if not READY.exists() and not args.cache_only:
         print('netkeiba member collection is not configured; public source updates continue')
+        if getattr(args,'results_only',False):return
         error = collect_entrant_profiles(corpus, args)
         write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
         if error: raise RuntimeError(error)
@@ -323,7 +324,7 @@ def collect(args):
                             'placing_corrections': corrections}
                 expected['field'] = established.get('field') or record.get('field')
                 if fields_race:
-                    expected['field']=sum(row['place'] not in ['取消','除外'] for row in fields_race['entrants'])
+                    expected['field']=sum(row['place'] not in ['取消','除外'] and row.get('started') is not False for row in fields_race['entrants'])
                     expected['race_id']=fields_race['id']
                     expected['conditions']=fields_race.get('conditions','')
                     expected['needs_fields']=True
@@ -382,7 +383,7 @@ def collect(args):
             record['race_id'] = race_ids.get(record['source_race_id'],'')
             if record['race_id'] or record.get('place') in ['取消','除外']:
                 failures.pop(record['source_url'],None)
-    profile_error = collect_entrant_profiles(corpus, args)
+    profile_error = '' if getattr(args,'results_only',False) else collect_entrant_profiles(corpus, args)
     browser_error = browser_error or profile_error
     write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
     print(f'netkeiba full results saved {saved}; unresolved sources {len(failures)}',flush=True)
@@ -398,11 +399,14 @@ def main():
     parser.add_argument('--cache-only',action='store_true')
     parser.add_argument('--profiles-only',action='store_true',help='Incrementally collect result entrants and their linked ancestors')
     parser.add_argument('--profiles-browser',action='store_true',help='Collect entrant profiles in batches through the configured member browser')
+    parser.add_argument('--results-only',action='store_true',help='Collect race results without starting an entrant profile batch')
     parser.add_argument('--fields',action='store_true',help='Also fill missing odds, popularity and actual earnings in established Japanese results')
     parser.add_argument('--refresh',action='store_true')
     parser.add_argument('--limit',type=int,default=12,help='Maximum new pages per incremental source batch')
     parser.add_argument('--horse',nargs='+',help='Restrict collection to prototype IDs')
     args = parser.parse_args()
+    if args.results_only and (args.profiles_only or args.profiles_browser):
+        parser.error('--results-only cannot be combined with a profile-only mode')
     if args.limit < 1:
         parser.error('--limit must be positive')
     if args.login:

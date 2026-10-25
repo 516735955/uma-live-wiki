@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 
 
 def native_totals(records, expected_starts):
-    starts = [row for row in records if row.get('place') not in ['取消', '除外', '出走取消', '競走除外']]
+    starts = [row for row in records if row.get('place') not in ['取消', '除外', '出走取消', '競走除外'] and row.get('started') is not False]
     if not expected_starts or len(starts) != expected_starts:
         return {}
     totals = {}
@@ -31,7 +31,7 @@ def career_summary(records, courses):
     grouped = {}
     central = {'course-' + str(value) for value in range(101, 111)} | {'course-横浜'}
     for row in records:
-        if str(row.get('place')) in ['取消', '除外', '出走取消', '競走除外']:
+        if str(row.get('place')) in ['取消', '除外', '出走取消', '競走除外'] or row.get('started') is False:
             continue
         year = str(row.get('date', ''))[:4]
         if not re.fullmatch(r'\d{4}', year):

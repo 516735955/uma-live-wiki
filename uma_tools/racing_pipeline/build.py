@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, pedigree_name, corrected_career_record
+from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
 from racing_pipeline.netkeiba import registered_parent_pair_matches
@@ -516,7 +516,7 @@ def build():
 
     registered_to_node = parent_registration_links(corpus.get('netkeiba_entrants', {}), registered_to_node, nodes, edges)
 
-    person_refs={};person_alias_ids={}
+    person_refs={};person_alias_ids={};registered_people={}
     from racing_pipeline.hkjc import person_key as english_person_key
     bilingual_people = defaultdict(list)
     for page in historical.get('jbis_person_name_pages', {}).values():
@@ -538,12 +538,16 @@ def build():
     def person_spelling(value):
         return norm(value).translate(str.maketrans({'邊':'辺','澤':'沢','髙':'高','﨑':'崎','齋':'斎','齊':'斎','壽':'寿','德':'徳','濵':'浜'}))
     dated_people=defaultdict(set)
+    registered_names={(role,str(license)):profile.get('ja') or key.removeprefix('person-')
+                      for key,profile in overrides.get('people',{}).items()
+                      for role,license in profile.get('registrations',{}).items()}
     for key,identities in official.get('people',{}).items():
         for role,profile in identities.items():
             born=date_text(profile.get('fields',{}).get('生年月日',''))
             if born:dated_people[(person_spelling(key.removeprefix('person-')),role,born)].add(key.removeprefix('person-'))
     def canonical_person(name,role,url=''):
         name=person_name(name)
+        name=registered_names.get(registered_person(role,url),name)
         source=official.get('nar_people',{}).get(url,{})
         if source.get('role')==role:
             name=source['name']
@@ -556,10 +560,12 @@ def build():
         if not name or re.fullmatch(r'[\s―—‐–ー･・?？-]+',name):return '',{'related_horses':{},'records':[]}
         original_name=name;name=canonical_person(name,role,url)
         reference=(role,unquote(url))
-        key = person_refs.get(reference,'person-' + norm(name)) if url else 'person-'+norm(name)
+        license_key=registered_person(role,url)
+        key = registered_people.get(license_key) or (person_refs.get(reference,'person-' + norm(name)) if url else 'person-'+norm(name))
         item = catalog['people'].setdefault(key, {'id':key,'kind':'people','ja':name,'zh':person_label(name),
             'aliases':[],'roles':[],'facts':[], 'paragraphs':[], 'sources':[], 'images':[], 'records':[], 'related_horses':{}})
         if url:person_refs[reference]=key
+        if license_key:registered_people[license_key]=key
         for alias in [original_name,name]:
             if alias!=item['ja'] and alias not in item['aliases']:item['aliases'].append(alias)
             if 'person-'+norm(alias)!=key:person_alias_ids['person-'+norm(alias)]=key
@@ -671,7 +677,7 @@ def build():
             if hid and registered and (not previous or previous==hid):
                 registered_to_node[registered]=hid
                 supplements[(race_id,row['number'])]=other
-    venue_aliases={'パリロンシャン':'ロンシャン','シャンティイ':'シャンティ'}
+    venue_aliases={'パリロンシャン':'ロンシャン','シャンティイ':'シャンティ','MEY':'メイダン','SA':'サンタアニタパーク','ST':'沙田'}
     venue_codes={norm(record['track'].replace('競馬場','')):record['race_id'].split('-')[-2] for rows in regional.get('records',{}).values() for record in rows if record.get('track') and record.get('race_id')}
     venue_codes.update({norm(name):str(code) for name,code in {'札幌':101,'函館':102,'福島':103,'新潟':104,'東京':105,'中山':106,'中京':107,'京都':108,'阪神':109,'小倉':110}.items()})
     all_races = {**historical_races,**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
@@ -773,7 +779,7 @@ def build():
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
         if field_updates:race['sources'].append({'label':'netkeiba 赛果补充','url':member['source_url']})
-        race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',condition_label),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in raw['entrants'])))] if value]
+        race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',condition_label),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(sum(row['place'] not in ['取消','除外','競走除外','出走取消'] and row.get('started') is not False for row in raw['entrants'])))] if value]
         numbers=Counter(row.get('number') for row in race['entrants'] if row.get('number') is not None)
         for entrant_index,row in enumerate(race['entrants'],1):
             number=row.get('number')
@@ -879,10 +885,10 @@ def build():
                     row['trainer_name']=trainer['zh']
                     if not trainer['sources']:trainer['sources'].append({'label':'管理马匹赛果资料','url':raw['source_url']})
                     attach(trainer,proto,'管理调教师',{**participation,'role':'trainer'});row['trainer_id']=trainer_id
-            pi['records'].append({'race_id':race_id,'row_id':row['row_id'],'date':race['date'],'race':race['zh'],'horse_id':proto,'horse':row['zh'],'place':row['place'],
+            pi['records'].append({'race_id':race_id,'row_id':row['row_id'],'date':race['date'],'race':race['zh'],'horse_id':proto,'horse':row['zh'],'place':row['place'],**({'started':False} if row.get('started') is False else {}),
                 'grade':race['grade'],'distance':race['distance'],'distance_text':race.get('distance_text',''),'course':course['zh'],'course_id':course_id,'jockey':row['jockey_name']})
             catalog['horses'][proto]['records'].append({'id':race_id,'date':race['date'],'race':race['zh'],'original_name':series_name,'grade':race['grade'],'place':row['place'],
-                'number':row['number'], 'row_id':row['row_id'],
+                'number':row['number'], 'row_id':row['row_id'],**({'started':False} if row.get('started') is False else {}),
                 'course':course['zh'],'course_id':course_id,'distance':race['distance'],'distance_text':race.get('distance_text',''),'surface':zh(race['surface']),
                 'jockey':row['jockey_name'],'jockey_id':pid,'earnings':row['earnings'],
                 'earnings_currency':row['earnings_currency'],'earnings_unit':row['earnings_unit']})
@@ -1118,7 +1124,7 @@ def build():
             subject='马匹资料' if re.search(r'/horse/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
             return {'label':publisher+' '+subject,'url':url}
         catalog['cards'][hid]['sources']=[card_source(url) for url in node.get('source_urls',[node['source_url']]) if url]
-        if node.get('name_source'):catalog['cards'][hid]['sources'].append({'label':'中文名称资料','url':node['name_source']})
+        if node.get('name_source'):catalog['cards'][hid]['sources'].append({'label':'马名资料','url':node['name_source']})
         for partner in node.get('breeding_partners',[]):
             pid=legacy_to_node.get(partner['horse_id'])
             if pid not in role_nodes: continue
@@ -1315,7 +1321,7 @@ def build():
         inherited=[{**row,'source':inherited_source} for row in originals[key].get('awards',[]) if str(row.get('year','')).isdigit() and int(row['year'])<first_year and 'NAR' not in unicodedata.normalize('NFKC',row.get('title',''))]
         awards=[*inherited,*awards,*official.get('nar_awards',{}).get(key,[]),*overrides.get('awards',{}).get(key,[])]
         career_totals=re.findall(r'(\d+)[戦戰战场]',originals[key].get('facts',{}).get('record',''))
-        starts=[row for row in item['records'] if row['place'] not in ['取消','除外','競走除外','出走取消']]
+        starts=[row for row in item['records'] if row['place'] not in ['取消','除外','競走除外','出走取消'] and row.get('started') is not False]
         complete=bool(career_totals and len(starts)==sum(map(int,career_totals)))
         archive_total=re.fullmatch(r'(\d+)戦(\d+)勝',unicodedata.normalize('NFKC',historical.get('careers',{}).get(key,{}).get('profile',{}).get('競走成績','')))
         if archive_total and len(starts)==int(archive_total[1]) and sum(row['place']=='1' for row in starts)==int(archive_total[2]):
@@ -1465,7 +1471,7 @@ def build():
                         updates['马主'] = owner
                     record = hall_profile.get('record', '')
                     if record and not facts.get('生涯成绩'): updates['生涯成绩'] = zh(record)
-                    starts = [row for row in item['records'] if row.get('place') not in ['取消', '除外']]
+                    starts = [row for row in item['records'] if row.get('place') not in ['取消', '除外'] and row.get('started') is not False]
                     recorded_count = re.fullmatch(r'(\d+)戦\d+勝', record)
                     if (hall_profile.get('earnings_yen') and recorded_count and len(starts) == int(recorded_count[1])
                             and all(catalog['courses'].get(row.get('course_id'), {}).get('country') == '日本' for row in starts)

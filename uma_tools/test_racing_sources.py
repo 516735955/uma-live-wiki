@@ -33,6 +33,86 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_historical_farm_images_use_their_own_captions_without_migration_dates(self):
+        source='https://ryoso-b.jp/horse-history/volume2/'
+        def group(caption,asset):
+            return '<div class="c-group-feature"><h3>'+caption+'</h3><figure><img src="'+asset+'"></figure></div>'
+        asset='https://ryoso-b.jp/wp-content/uploads/2024/12/farm.jpg'
+        html=group('下総御料牧場のせり風景',asset)+group('別の馬の紹介',asset.replace('farm','horse'))
+        photos=farm_photos(html,source,'下総御料牧場')
+        self.assertEqual(len(photos),1)
+        self.assertEqual((photos[0]['type'],photos[0]['context_year']),('牧场拍卖现场',''))
+        for changed in [html.replace('下総御料牧場のせり風景','別の牧場'),html.replace('ryoso-b.jp','unrelated.example')]:
+            with self.assertRaises(ValueError):farm_photos(changed,source,'下総御料牧場')
+        with self.assertRaises(ValueError):farm_photos(html,source,'別の牧場')
+
+    def test_cosmo_view_gallery_uses_the_published_facility_page_and_visible_photos(self):
+        from urllib.parse import urlencode
+        source='https://www.cosmoviewfarm.com/blank-5'
+        gallery_url='https://siteassets.parastorage.com/pages/pages/thunderbolt?'+urlencode({
+            'pageId':'farm-page.json','module':'thunderbolt-features','externalBaseUrl':'https://www.cosmoviewfarm.com'})
+        model={'siteFeaturesConfigs':{'router':{'pagesMap':{'farm':{
+            'pageUriSEO':'blank-5','title':'牧場紹介','pageJsonFileName':'farm-page'}}}}}
+        html='<title>コスモヴューファーム牧場紹介</title><script id="wix-viewer-model">'+json.dumps(model)+'</script>'
+        html+='<link href="'+gallery_url+'"><link href="'+gallery_url+'">'
+        gallery={'props':{'tpa':{'tpaGalleriesImageItems':{'farm':[
+            {'title':'新事務所','uri':'office.jpg'}, {'title':'新事務所','uri':'office.jpg'},
+            {'title':'エルフ正門','uri':'gate.jpg','metaData':{'isHidden':True}},
+            {'title':'角馬場.1','uri':'paddock.png'}, {'title':'馬の写真','uri':'horse.jpg'}]}}}}
+        with patch('racing_pipeline.facilities.fetch',return_value=json.dumps(gallery)) as fetch:
+            photos=farm_photos(html,source,'コスモヴューファーム')
+            self.assertEqual([photo['type'] for photo in photos],['主场事务所外观','场内围栏与训练场'])
+            fetch.assert_called_once_with(gallery_url,html_required=False)
+            for changed in [html.replace('siteassets.parastorage.com','unrelated.example'),
+                            html.replace('farm-page.json','other-page.json')]:
+                with self.assertRaises(ValueError):farm_photos(changed,source,'コスモヴューファーム')
+            with self.assertRaises(ValueError):farm_photos(html,source,'別の牧場')
+
+    def test_person_license_links_share_identity_only_inside_the_same_role(self):
+        from racing_pipeline.sources import registered_person, person_name
+        self.assertEqual(registered_person('jockey','https://db.sp.netkeiba.com/jockey/05585/'),
+                         registered_person('jockey','https://www.jbis.or.jp/horse/jockey/J05585/'))
+        self.assertNotEqual(registered_person('trainer','https://db.netkeiba.com/trainer/01038/'),
+                            registered_person('jockey','https://db.netkeiba.com/jockey/01038/'))
+        self.assertIsNone(registered_person('jockey','https://unrelated.example/jockey/05585/'))
+        self.assertIsNone(registered_person('jockey','https://www.jbis.or.jp/horse/jockey/H05585/'))
+        self.assertEqual(person_name('[東]手塚 貴久'),'手塚 貴久')
+        self.assertEqual(person_name('[西]調教師 (栗東)'),'調教師')
+
+    def test_named_one_win_races_and_known_abbreviations_keep_series_identity(self):
+        from racing_pipeline.honors import race_name
+        for original,expected in [('ミモザ賞 1勝クラス','ミモザ賞'),('若竹賞 1勝','若竹賞'),
+                                  ('AJCC','アメリカジョッキークラブカップ'),
+                                  ('BCF&Mターフ','ブリーダーズカップフィリー&メアターフ'),
+                                  ('ドバイシーマC','ドバイシーマクラシック')]:
+            self.assertEqual(race_name(original),expected)
+        self.assertEqual(race_name('3歳 1勝クラス'),'3歳 1勝クラス')
+
+    def test_targeted_jbis_updates_keep_all_collection_phases_in_scope(self):
+        import sync_racing as collector
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from types import SimpleNamespace
+        with TemporaryDirectory() as directory:
+            root=Path(directory); data=root/'data'; (data/'racing').mkdir(parents=True)
+            selected='https://www.jbis.or.jp/horse/0001232347/'
+            unrelated='https://www.jbis.or.jp/horse/0000000001/'
+            opponent='https://www.jbis.or.jp/horse/0000000002/'
+            (data/'horses_details.js').write_text('window.HORSES_DETAIL = '+json.dumps({
+                'selected':{'jbis':selected},'other':{'jbis':unrelated}})+';',encoding='utf-8')
+            corpus={'horses':{},'records':{'selected':[{'race_id':'selected-race','source_url':'selected-result'}],
+                'other':[{'race_id':'other-race','source_url':'other-result'}]},'races':{
+                'selected-race':{'entrants':[{'horse':{'url':selected}},{'horse':{'url':opponent}}]},
+                'other-race':{'entrants':[{'horse':{'url':unrelated}}]}}}
+            (data/'racing/source_records.json').write_text(json.dumps(corpus),encoding='utf-8')
+            args=SimpleNamespace(horse=['selected'],limit=0,workers=2,profiles_only=False,records_only=False)
+            with patch.object(collector,'ROOT',root),patch.object(collector,'DATA',data/'racing'),patch.object(collector,'collect') as collect:
+                collector.collect_catalog(args)
+            self.assertEqual(collect.call_args_list[0].args[1],{'selected':selected})
+            self.assertEqual(set(collect.call_args_list[1].args[1]),{'selected'})
+            self.assertEqual(collect.call_args_list[2].args[1],{'selected-race':'selected-result'})
+            self.assertEqual(set(collect.call_args_list[3].args[1].values()),{selected,opponent})
+
     def test_course_photo_rate_limit_preserves_accepted_and_previous_images(self):
         from sync_racing_profiles import collect_wikipedia_course_photos
         sources = ['https://en.wikipedia.org/wiki/Saratoga_Race_Course',
@@ -1395,7 +1475,7 @@ class ResultEditionTests(unittest.TestCase):
         html = '<table><tr><td>Saddle Cloth No./ 馬號</td><td>Horse Name</td><td>馬名</td><td>Trainer</td><td>Jockey</td></tr>'
         html += '<tr><td>5</td><td>Poet\'s Word (IRE)</td><td>詩人之言</td><td>Trainer A</td><td>Jockey A</td></tr>'
         html += '<tr><td>7</td><td>Hawkbill (USA)</td><td>鷹爪刀</td><td>Trainer B</td><td>Jockey B</td></tr></table>'
-        rows = [{'number': 5, 'horse_id': 'poet', 'horse': {'name': "Poet's Word"}},
+        rows = [{'number': 5, 'horse_id': 'poet', 'registered_id':'000a01abcd', 'horse': {'name': "Poet's Word"}},
                 {'number': 7, 'horse_id': 'hawk', 'horse': {'name': 'Hawkbill'}}]
         race = {'id': 'dubai', 'date': '2018-03-31', 'entrants': rows, 'sources': [{'url': 'complete-result'}]}
         cards = {'poet': {'ja': "Poet's Word", 'en': ''}, 'hawk': {'ja': 'Hawkbill', 'en': ''}}
@@ -1405,7 +1485,7 @@ class ResultEditionTests(unittest.TestCase):
         with patch.object(collector, 'read_json', side_effect=read), patch.object(collector, 'fetch', return_value=html):
             data = {}; aliases = {}
             collector.collect_hkjc_names(data, {}, aliases, set())
-            self.assertEqual({key: value['zh'] for key, value in aliases.items()}, {'poet': '詩人之言', 'hawk': '鷹爪刀'})
+            self.assertEqual({key: value['zh'] for key, value in aliases.items()}, {'registered-000a01abcd': '詩人之言', 'hawk': '鷹爪刀'})
             self.assertNotIn('birthday', aliases['hawk'])
             self.assertEqual(aliases['hawk']['identity_source'], 'complete-result')
             self.assertEqual(aliases['hawk']['race_id'], 'dubai')
@@ -2266,6 +2346,7 @@ class ResultEditionTests(unittest.TestCase):
                    row('2020-03-01','course-201',0,place='4'), row('2020-04-01','course-105',None,place='取消'),
                    row('2021-01-01','us',10.1,'USD',1), row('2021-02-01','us',20,'JPY',1,place='3'),
                    row('2022-01-01','us',10,'USD',1), row('2022-02-01','us',None,'USD',1)]
+        records.append({**row('2020-05-01','course-105',None,place='中止'),'started':False})
         summary = career_summary(records, {'course-105':{'country':'日本'},'course-201':{'country':'日本'},'us':{'country':'美国'}})
         self.assertEqual([(year['year'],year['scope'],year['starts']) for year in summary], [
             ('2020','中央',2),('2020','地方',1),('2021','海外 · 美国',2),('2022','海外 · 美国',2)])

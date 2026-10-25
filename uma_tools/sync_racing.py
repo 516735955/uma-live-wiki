@@ -105,6 +105,8 @@ def collect_catalog(args):
     horses = json.loads(re.sub(r'^\s*window\.\w+\s*=\s*', '', raw).strip().rstrip(';'))
     urls = {key: horse['jbis'] for key, horse in horses.items()
             if str(horse.get('jbis', '')).startswith('https://www.jbis.or.jp/horse/')}
+    if getattr(args, 'horse', None):
+        urls = {key: url for key, url in urls.items() if key in args.horse}
     for key in list(corpus.get('failures', {})):
         if key.startswith(('horses:', 'records:')) and 'tbheritage.com' in corpus['failures'][key]['url']:
             del corpus['failures'][key]
@@ -120,11 +122,15 @@ def collect_catalog(args):
     regional=read_json(DATA/'regional_sources.json',{})
     historical=read_json(DATA/'historical_sources.json',{})
     covered=set(corpus.get('jra_races',{}))|set(regional.get('races',{}))|set(historical.get('races',{}))|set(historical.get('supplemental_races',{}))
-    races = {row['race_id']: row['source_url'] for rows in corpus['records'].values() for row in rows if row['race_id']}
+    races = {row['race_id']: row['source_url'] for key, rows in corpus['records'].items()
+             if not getattr(args, 'horse', None) or key in urls for row in rows if row['race_id']}
     races={key:url for key,url in races.items() if key not in covered}
     collect('races', races, corpus, min(4, max(1, args.workers)))
+    selected_ids = {horse_identity(url) for url in urls.values()}
     nodes = {horse_identity(row['horse']['url']): row['horse']['url']
-             for race in corpus['races'].values() for row in race['entrants']}
+             for race in corpus['races'].values()
+             if not getattr(args, 'horse', None) or any(horse_identity(row['horse']['url']) in selected_ids for row in race['entrants'])
+             for row in race['entrants']}
     for horse in corpus['horses'].values():
         nodes.pop(horse['id'], None)
     collect('horses', nodes, corpus, min(4, max(1, args.workers)))
@@ -133,6 +139,7 @@ def collect_catalog(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--workers', type=int, default=3)
+    parser.add_argument('--horse', nargs='+', help='Collect selected prototype IDs through the standard source pipeline')
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--profiles-only', action='store_true')
     parser.add_argument('--records-only', action='store_true')

@@ -33,7 +33,22 @@ def number(value):
 
 def person_name(value):
     name=re.sub(r'\s*[（(][^()（）]*[）)]\s*$','',unicodedata.normalize('NFKC',str(value or ''))).strip()
+    name=re.sub(r'^\[(?:東|西|美浦|栗東)\]\s*','',name)
     return re.sub(r'^[▲△☆◇★◆]\s*','',name)
+
+
+def registered_person(role, url):
+    """Use the JRA license number shared by Japanese JBIS and netkeiba links."""
+    from urllib.parse import urlsplit
+    parsed=urlsplit(url)
+    section={'jockey':'jockey','trainer':'trainer'}.get(role)
+    if not section:return None
+    match=None
+    if parsed.hostname in ['www.jbis.or.jp','www.jbis.jp']:
+        match=re.fullmatch(r'/horse/'+section+r'/J(\d{5})/',parsed.path)
+    elif parsed.hostname in ['db.netkeiba.com','db.sp.netkeiba.com']:
+        match=re.fullmatch('/'+section+r'/(\d{5})/',parsed.path)
+    return (role,match[1]) if match else None
 
 
 def normalize_result_status(row):
