@@ -126,13 +126,18 @@ def collect(args):
                     continue
                 race = result(fetch(entry['url']), entry['url'], {**expected, 'number': entry['number']})
                 courses = [name for name, aliases in course_names.items() if norm(race['source_course']) in aliases]
-                if len(courses) != 1:
+                if len(courses) > 1 or norm(race['source_course']) in GERMAN_LABELS:
                     continue
                 reported_track = norm(expected.get('track'))
                 country_only = not reported_track or reported_track in GERMAN_LABELS
-                if not country_only and reported_track not in course_names[courses[0]]:
+                explicit_track = str(expected.get('track') or '').split('・', 1)
+                if len(explicit_track) == 2 and norm(explicit_track[0]) in GERMAN_LABELS:
+                    reported_track = norm(explicit_track[1])
+                aliases = course_names[courses[0]] if courses else {norm(race['source_course'])}
+                if not country_only and reported_track not in aliases:
                     continue
-                race['course'] = courses[0] if country_only else expected['track']
+                race['course'] = courses[0] if courses else '独・' + race['source_course']
+                race['reported_course'] = expected.get('track', '')
                 names = {norm(originals[key].get(field)) for field in ['en', 'ja']}
                 parents = parent_pairs(key, originals[key], history, corpus)
                 horses = [row for row in race['entrants'] if norm(row['horse']['name']) in names

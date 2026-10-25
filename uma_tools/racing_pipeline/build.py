@@ -30,6 +30,17 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def selected_race_course(manual, career, source):
+    """Prefer a sourced venue over a career row that names only its country."""
+    markers = {norm(value) for value in ['UAE', '香港', '米', '英', '仏', '仏国', '伊', '独', '独国',
+               '沙', '豪', '新', '加', '愛', '海外', 'ドイツ', '德国', '德國', 'Germany', 'GER']}
+    if manual:
+        return manual
+    if norm(career) in markers and source and norm(source) not in markers:
+        return source
+    return career or source or ''
+
+
 def spelling_display_names(names):
     """Reuse unambiguous full-name translations across historical kana spellings."""
     labels = defaultdict(set)
@@ -735,7 +746,7 @@ def build():
         if not owners:
             continue
         first = next(iter(owners.values()))
-        course_name=overrides.get('races',{}).get(race_id,{}).get('course') or first.get('track') or raw.get('course','')
+        course_name=selected_race_course(overrides.get('races',{}).get(race_id,{}).get('course'), first.get('track'), raw.get('course'))
         course_name=re.sub(r'\d+R$','',unicodedata.normalize('NFKC',course_name)).replace('競馬場','').strip()
         region=re.match(r'^(UAE|香港|米|英|仏|独|沙|豪|新|加|愛)・',course_name)
         region_country={'UAE':'阿联酋','香港':'中国香港','米':'美国','英':'英国','仏':'法国','独':'德国','沙':'沙特阿拉伯','豪':'澳大利亚','新':'新西兰','加':'加拿大','愛':'爱尔兰'}.get(region[1],'') if region else ''

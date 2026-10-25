@@ -2844,6 +2844,7 @@ class GermanArchiveTests(unittest.TestCase):
     def test_new_raw_prototype_collects_result_with_its_registered_parent_pair(self):
         from types import SimpleNamespace
         from sync_racing_galopp import collect
+        from racing_pipeline.build import selected_race_course
         original = {'new': {'cids': ['character'], 'ja': 'ムーンマッドネス', 'en': 'Moon Madness',
                             'born': 1983, 'jbis': 'https://www.jbis.or.jp/horse/0000000001/'}}
         row = {'date': self.day, 'track': 'バーデンバーデン', 'name': 'バーデン大賞',
@@ -2852,15 +2853,15 @@ class GermanArchiveTests(unittest.TestCase):
             {'name': 'Vitiges'}, {'name': 'Phaeton'}, {'name': 'Vale'}, {'name': 'Castle Moon'}]}}}
         overrides = {'courses': {'course-バーデンバーデン': {'country': '德国', 'en': 'Baden-Baden'}}}
         calendar = '<a class="rennenOuter" href="'+self.url+'"><span class="number">5</span>2.400 m 1 Starter</a>'
-        def collect_once(track, courses):
+        def collect_once(track, courses, official='Baden-Baden', country=''):
             history = {}
-            raw = {**corpus, 'records': {'new': [{**row, 'track': track}]}}
+            raw = {**corpus, 'records': {'new': [{**row, 'track': track, 'country': country}]}}
             def read(path, default):
                 return {'source_records.json': raw, 'historical_sources.json': history,
                         'overrides.json': {'courses': courses}}.get(path.name, default)
             with patch('sync_racing_galopp.read_window', return_value=original), \
                  patch('sync_racing_galopp.read_json', side_effect=read), \
-                 patch('sync_racing_galopp.fetch', side_effect=[calendar, self.html]), \
+                 patch('sync_racing_galopp.fetch', side_effect=[calendar, self.html.replace('Baden-Baden', official)]), \
                  patch('sync_racing_galopp.write_text'):
                 collect(SimpleNamespace(plan=False, limit=12))
             return history
@@ -2872,11 +2873,23 @@ class GermanArchiveTests(unittest.TestCase):
         generic = collect_once('独', overrides['courses'])
         self.assertEqual(next(iter(generic['supplemental_races'].values()))['course'], 'バーデンバーデン')
         self.assertEqual(race['additional_sources'][0]['label'], '生涯与出赛核对')
-        for courses in [{}, {'course-other': {'country': '德国', 'en': 'Köln'}},
-                        {**overrides['courses'], 'course-other': {'country': '德国', 'aliases': ['Baden-Baden']}}]:
-            self.assertFalse(collect_once('独', courses).get('supplemental_races'))
+        for courses in [{}, {'course-other': {'country': '德国', 'en': 'Köln'}}]:
+            new_city = next(iter(collect_once('独', courses, 'Dortmund')['supplemental_races'].values()))
+            self.assertEqual((new_city['course'], new_city['source_course'], new_city['reported_course']),
+                             ('独・Dortmund', 'Dortmund', '独'))
+            self.assertEqual(selected_race_course('', '独', new_city['course']), '独・Dortmund')
+        explicit = collect_once('Dortmund', {}, 'Dortmund', '德国')
+        self.assertEqual(next(iter(explicit['supplemental_races'].values()))['course'], '独・Dortmund')
+        self.assertFalse(collect_once('Köln', {}, 'Dortmund', '德国').get('supplemental_races'))
+        ambiguous = {**overrides['courses'], 'course-other': {'country': '德国', 'aliases': ['Baden-Baden']}}
+        self.assertFalse(collect_once('独', ambiguous).get('supplemental_races'))
         wrong_course = {**overrides['courses'], 'course-ケルン': {'country': '德国', 'aliases': ['Köln']}}
         self.assertFalse(collect_once('ケルン', wrong_course).get('supplemental_races'))
+        self.assertEqual(selected_race_course('人工会场', '独', '独・Dortmund'), '人工会场')
+        self.assertEqual(selected_race_course('', 'バーデンバーデン', '独・Dortmund'), 'バーデンバーデン')
+        for marker in ['独', '独国', 'ドイツ', '德国', '德國', 'Germany', 'GER']:
+            self.assertEqual(selected_race_course('', marker, '独・Dortmund'), '独・Dortmund')
+        self.assertEqual(selected_race_course('', '独', '独'), '独')
         # Two incomplete profiles never become an invented complete parent pair.
         self.assertEqual(galopp_parent_pairs('new', {}, {}, {'jra_horses': {'new': {'profile': {'父': 'Vitiges'}}}}), [])
 
