@@ -184,7 +184,9 @@ export function createRacing(deps) {
     horse:[...new Map((racingContent.value?.records||[]).filter(row=>row.horse_id).map(row=>[row.horse_id,{value:row.horse_id,label:row.horse}])).values()],
   }));
   const racingRecordFiltered=deps.computed(()=>(racingContent.value?.records||[]).filter(row=>
-    (!searchText(racingRecordQuery.value) || searchText([row.race,row.horse,row.winner,row.course,row.jockey].join(' ')).includes(searchText(racingRecordQuery.value))) &&
+    (!searchText(racingRecordQuery.value) || (window.UmaSearch?.includes
+      ? window.UmaSearch.includes([row.race,row.horse,row.winner,row.course,row.jockey].map(searchText),searchText(racingRecordQuery.value))
+      : searchText([row.race,row.horse,row.winner,row.course,row.jockey].join(' ')).includes(searchText(racingRecordQuery.value)))) &&
     (!racingRecordHorse.value || row.horse_id===racingRecordHorse.value) &&
     (!racingRecordYear.value || row.date.startsWith(racingRecordYear.value)) &&
     (!racingRecordPlace.value || String(row.place)===racingRecordPlace.value)));

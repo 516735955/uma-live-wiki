@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const SearchText = require('./search-text');
 const KINDS = new Set(['events','races','people','farms','clubs','courses','cards','horses']);
 const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[‐‑‒–—−－]/g,'-').replace(/・/g,'·').replace(/\s+/g,' ').replace(/骑师/g,'骑手').replace(/竞马场|競馬場/g,'赛马场').replace(/集团/g,'经营集团').trim();
 const own = (map, key) => map && typeof key === 'string' && Object.hasOwn(map,key) ? map[key] : null;
@@ -57,7 +58,7 @@ class RacingStore {
         .flatMap(([,profile])=>(profile.facts||item.facts||[]).filter(([label])=>label==='所属').map(([,value])=>value));
       return item[key]?[item[key]]:[];
     };
-    let rows = Object.values(all).filter(item => (!q || normalize([item.zh,item.ja,item.en,item.type,...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),...(item.aliases||[]),...(item.search_names||[])].join(' ')).includes(q)) &&
+    let rows = Object.values(all).filter(item => (!q || SearchText.includes([item.zh,item.ja,item.en,item.type,...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),...(item.aliases||[]),...(item.search_names||[])].map(normalize),q)) &&
       (!role || (item.roles||[]).includes(role)) && filters.every(key => !params.get(key) || fieldValues(item,key).some(value=>String(value)===(key==='surface'?(surfaceAliases[params.get(key)]||params.get(key)):params.get(key)))));
     const sort = params.get('sort');
     if (kind === 'races') rows.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (a.number||0)-(b.number||0));

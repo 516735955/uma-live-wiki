@@ -47,6 +47,12 @@
         target.searchParams.set('param', pixels + 'y' + pixels);
         return target.href;
       }
+      if (target.protocol === 'https:' && target.hostname === 'static.wixstatic.com' && !target.port &&
+          !target.username && !target.password && /^\/media\/[^/]+\.(?:png|jpe?g|webp)$/i.test(target.pathname)) {
+        const pixels = Math.min(1440, Math.max(160, Math.round(Number(width) || 960)));
+        target.pathname += '/v1/fit/w_' + pixels + ',h_' + pixels + ',q_78/image.jpg';
+        return target.href;
+      }
       if (remoteImage(target.href)) return '/api/image?url=' + encodeURIComponent(target.href) + '&w=' + width;
       if (target.origin === location.origin && /^\/(?:uma_tools\/img|album_covers|uma_avatars|uma_moe|uma_official|uma_va|video_thumbs)\/.+\.(?:png|jpe?g|webp)$/i.test(target.pathname)) {
         return '/api/image?path=' + encodeURIComponent(url(target.pathname)) + '&w=' + width;
@@ -86,6 +92,8 @@
         ['w','h','fit','fm','q'].forEach(key => target.searchParams.delete(key));
       }
       if (/^p\d+\.music\.126\.net$/.test(target.hostname)) target.searchParams.delete('param');
+      if (target.hostname === 'static.wixstatic.com' && /^\/media\/[^/]+\.(?:png|jpe?g|webp)\/v1\/(?:fit|fill)\//i.test(target.pathname))
+        target.pathname = target.pathname.replace(/\/v1\/(?:fit|fill)\/.*$/, '');
       if (target.origin === location.origin && ['/api/image','/api/news-image'].includes(target.pathname)) target.searchParams.delete('w');
       return target.origin === location.origin ? target.pathname + target.search + target.hash : target.href;
     } catch (_) { return value; }

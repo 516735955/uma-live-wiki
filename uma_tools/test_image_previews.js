@@ -3,12 +3,20 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const vm = require('vm');
 const { execFileSync } = require('child_process');
 const { previewStore, localImageLoader, previewWidth } = require('./image-previews');
 const { remoteImage } = require('./media-url');
 const { ImageJobs } = require('./image-jobs');
 
 async function main() {
+  const context = {module:{exports:{}},URL,location:{href:'https://example.test/'},document:{querySelector:()=>null}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'media-url.js'),'utf8'),context);
+  const media=context.module.exports, farmPhoto='https://static.wixstatic.com/media/farm~mv2.jpg';
+  const farmPreview=media.preview(farmPhoto,480);
+  assert(farmPreview.includes('/v1/fit/w_480,h_480,q_78/'));
+  assert.strictEqual(media.original(farmPreview),farmPhoto,'farm galleries retain the original image for the viewer');
+  assert.strictEqual(media.preview('https://example.test/media/farm.jpg',480),'https://example.test/media/farm.jpg');
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'uma-preview-test-'));
   const python = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
   try {
