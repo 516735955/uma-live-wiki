@@ -109,7 +109,10 @@ for (const text of values) {
       if (reading) item.romaji = reading;
     }
   }
-  if ((item.pinyin && /[a-z]/.test(item.pinyin)) || item.romaji) items[normalizeKey(text)] = item;
+  if ((item.pinyin && /[a-z]/.test(item.pinyin)) || item.romaji) {
+    const key=normalizeKey(text), previous=items[key];
+    items[key]={...previous,...item,...(previous?.romaji&&!item.romaji?{romaji:previous.romaji}:{})};
+  }
 }
 // Person names use the maintained kana reading, not dictionary guesses about
 // individual kanji. Aliases retain their existing Chinese pronunciations.

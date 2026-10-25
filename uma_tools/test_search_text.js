@@ -12,6 +12,8 @@ assert(search.includes(['赛马娘 Pretty Derby 春公演'], '赛马娘'));
 assert(search.includes(['赛马娘 Pretty Derby 春公演'], 'smn'));
 assert(search.includes(['赛马娘 Pretty Derby'], '賽馬娘'));
 assert(search.includes(['黄金船'], '黃金船'));
+assert(search.includes('東京','tokyo'));
+assert(search.includes('赛马场','賽馬場'));
 assert(!search.includes('Machico', 'Lynn'));
 assert.strictEqual(search.kanaToRomaji('キャラ'), 'kyara');
 assert.strictEqual(search.kanaToRomaji('トウカイテイオー'), 'toukaiteioo');

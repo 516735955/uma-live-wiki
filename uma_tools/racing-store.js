@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const SearchText = require('./search-text');
 const KINDS = new Set(['events','races','people','farms','clubs','courses','cards','horses']);
-const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[‐‑‒–—−－]/g,'-').replace(/・/g,'·').replace(/\s+/g,' ').replace(/骑师/g,'骑手').replace(/竞马场|競馬場/g,'赛马场').replace(/集团/g,'经营集团').trim();
+const normalize = value => SearchText.normalize(value).replace(/骑师/g,'骑手').replace(/竞马场/g,'赛马场').replace(/(?:经营)?集团/g,'经营集团');
 const own = (map, key) => map && typeof key === 'string' && Object.hasOwn(map,key) ? map[key] : null;
 const isMap = value => value && typeof value === 'object' && !Array.isArray(value);
 
