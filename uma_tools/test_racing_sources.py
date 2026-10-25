@@ -19,7 +19,7 @@ from datetime import date
 from sync_racing_profiles import nar_person_urls,collect_farm_images,collect_retired_horses,collect_jra_retired_people,collect_station_visits
 from racing_pipeline.prizes import published_prizes, career_summary
 from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp_result
-from sync_racing_galopp import name_forms
+from sync_racing_galopp import name_forms, pending as galopp_pending, parent_pairs as galopp_parent_pairs
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search, retired_jockey
 from sync_racing_france_galop import matches as french_identity_matches
 from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names, connect_result_summaries
@@ -1190,6 +1190,88 @@ class ResultEditionTests(unittest.TestCase):
         self.assertTrue(all(row['year'] == 2010 for row in renamed_entries))
         with self.assertRaises(ValueError): read_terms(html, 'https://example.com/200982.html')
         with self.assertRaises(ValueError): read_terms('<title>特別競走名解説</title>', 'https://jra.jp/datafile/tokubetsu/200982.html')
+
+    def test_public_source_plan_accepts_jbis_without_a_member_registration(self):
+        from sync_racing_netkeiba import source_plan
+        horse = {'id':'new', 'cids':['new-character'], 'ja':'ニュー', 'en':'New Horse', 'born':1983,
+                 'jbis':'https://www.jbis.or.jp/horse/0000161737/'}
+        record = {'date':'1988-05-12', 'name':'ヨークシャーC', 'track':'ヨーク', 'place':'1'}
+        corpus = {'records':{'new':[record]}}
+        self.assertEqual(source_plan({'new':horse}, corpus, {}, {}, {})[0], {})
+        pending, _ = source_plan({'new':horse}, corpus, {}, {}, {}, require_netkeiba=False)
+        self.assertEqual(pending['new']['missing'], [record])
+        self.assertEqual(pending['new']['url'], '')
+        self.assertEqual(pending['new']['registered_id'], '')
+        self.assertEqual(source_plan({'new':{**horse, 'jbis':''}}, corpus, {}, {}, {}, require_netkeiba=False)[0], {})
+
+    def test_irish_collection_discovers_raw_careers_without_history_or_catalog(self):
+        from copy import deepcopy
+        from sync_racing_public_archive import collect_irish_results
+        horse = {'id':'new', 'cids':['new-character'], 'ja':'ムーンマッドネス', 'en':'Moon Madness', 'born':1983,
+                 'jbis':'https://www.jbis.or.jp/horse/0000161737/'}
+        record = {'date':'1988-05-12', 'name':'ヨークシャーC', 'track':'ヨーク', 'place':'1', 'field':3,
+                  'grade':'GⅡ', 'surface':'芝', 'distance':2800, 'race_id':'jbis-not-saved',
+                  'source_url':'https://www.jbis.or.jp/horse/0000161737/record/'}
+        corpus = {'records':{'new':[record]}, 'horses':{'new':{'source_url':horse['jbis'],
+                  'pedigree':[{'name':'Vitiges (FR)'}, {}, {}, {'name':'Castle Moon (GB)'}]}}}
+        profile_url = 'https://www.irishracing.com/horse/Moon-Madness/30136'
+        result_path = '/raceresults/Thu-12th-May-1988/York/1540'
+        profile = ('<div class="hinfohdr"><div><h1>Moon Madness</h1><span>b c 1983</span></div></div>'
+                   '<div class="hinfolbl">Sire</div><div>Vitiges (FR)</div><div class="hinfolbl">Dam</div>'
+                   '<div>Castle Moon</div><a href="'+result_path+'">Result</a>')
+        runner = lambda place, hid, name: ('<div class="runner-line"><div class="sn">'+place+'</div><div class="runner">'
+                  '<a href="/horse/Name/'+hid+'">'+name+'</a><strong>5, b c</strong><br>'
+                  '<a href="/sire/Vitiges/5">Vitiges (FR)</a> - Castle Moon<p></p></div>'
+                  '<div class="jockey"></div><div class="trainer"></div></div>')
+        result = ('<h1 class="race-title">York Result</h1><p>3 Ran (Group 2)</p>'
+                  + runner('1st', '30136', 'Moon Madness') + runner('2nd', '11', 'Lake Erie') + runner('3rd', '12', 'Daarkom'))
+        search = json.dumps({'function':'search', 'status':'OK', 'results':[{'type':'Horses', 'matched':[
+            {'id':'30136', 'name':'Moon Madness', 'xtra':'1983 b c', 'href':'/horse/Moon-Madness/30136'}]}]})
+        overrides = {'courses':{'course-york':{'ja':'ヨーク', 'en':'York Racecourse', 'country':'英国'}}}
+        for case in ['override-course', 'raw-country', 'wrong-dam', 'unknown-parent']:
+            with self.subTest(case=case):
+                raw = deepcopy(corpus); data = {}; calls = []
+                definitions = overrides
+                if case == 'raw-country':
+                    raw['records']['new'][0].update(track='York', country='英国'); definitions = {}
+                if case == 'unknown-parent': raw['horses']['new']['pedigree'][0]['name'] = 'ヴィティージ'
+                def read(path, default=None):
+                    return raw if str(path).endswith('source_records.json') else {}
+                def fetch(url, **kwargs):
+                    calls.append(url)
+                    if '/searchwrd?' in url: return search
+                    if url == profile_url: return profile.replace('Castle Moon', 'Other Dam') if case == 'wrong-dam' else profile
+                    if url == 'https://www.irishracing.com'+result_path: return result
+                    self.fail('Unexpected source: '+url)
+                with patch('sync_racing_public_archive.read_json', side_effect=read), \
+                     patch('sync_racing_public_archive.fetch', side_effect=fetch):
+                    collect_irish_results(data, {'new':horse}, definitions)
+                if case in ['wrong-dam', 'unknown-parent']:
+                    self.assertFalse(data.get('supplemental_races'))
+                    self.assertFalse(data.get('irishracing_profiles'))
+                    if case == 'unknown-parent': self.assertEqual(calls, [])
+                else:
+                    self.assertEqual(data['irishracing_profiles']['new'], profile_url)
+                    self.assertEqual(len(data['supplemental_races']), 1)
+                    race = next(iter(data['supplemental_races'].values()))
+                    self.assertEqual((race['date'], race['grade'], len(race['entrants'])), ('1988-05-12', 'GII', 3))
+                    self.assertEqual(race['entrants'][0]['prototype_id'], 'new')
+                    self.assertEqual(race['additional_sources'][0]['url'], record['source_url'])
+
+    def test_irish_parent_links_normalize_provider_ids_without_guessing_names(self):
+        from sync_racing_public_archive import irish_parent_names
+        horse = {'jbis':'https://www.jbis.or.jp/horse/0000161737/', 'en':'New Horse', 'born':1983}
+        raw = {'horses':{'new':{'source_url':horse['jbis'], 'pedigree':[
+            {'name':'ヴィティージ', 'url':'https://db.sp.netkeiba.com/horse/000a012345/'}, {}, {}, {'name':'Castle Moon'}]}}}
+        pedigree = {'nodes':[{'id':'known-parent', 'en':'Vitiges', 'profile_url':'https://db.netkeiba.com/horse/000a012345/'}]}
+        self.assertEqual(irish_parent_names('new', horse, {}, raw, pedigree), ['Vitiges', 'Castle Moon'])
+        raw['horses']['new']['pedigree'][0]['url'] = 'https://db.sp.netkeiba.com/horse/0000123456/'
+        pedigree['nodes'][0]['profile_url'] = 'https://www.jbis.or.jp/horse/0000123456/'
+        self.assertEqual(irish_parent_names('new', horse, {}, raw, pedigree), [])
+        pedigree = {'nodes':[{'id':'unrelated-same-name', 'en':'New Horse', 'born':1983,
+                             'parents':{'sire':'guess-sire', 'dam':'guess-dam'}},
+                            {'id':'guess-sire', 'en':'Guessed Sire'}, {'id':'guess-dam', 'en':'Guessed Dam'}]}
+        self.assertEqual(irish_parent_names('new', horse, {}, {}, pedigree), [])
 
     def test_irish_search_requires_horse_group_name_year_and_same_host(self):
         horse = {'en': 'Moon Madness', 'born': 1983}
@@ -2665,7 +2747,7 @@ class FrenchArchiveTests(unittest.TestCase):
 class GermanArchiveTests(unittest.TestCase):
     day = '1987-09-06'
     url = 'https://www.deutscher-galopp.de/gr/renntage/rennen.php?id=1116719&d=19870906&s=R'
-    html = '''<h3><div class="header-left-container"><span class="racetitle">Grosser Preis von Baden ...</span><span class="startzeit">06.09.1987</span></div>
+    html = '''<h3><div class="header-left-container"><span class="uppercase racetrack">Baden-Baden</span><span class="racetitle">Grosser Preis von Baden ...</span><span class="startzeit">06.09.1987</span></div>
     <div>Gruppe I 2.400 m</div></h3><table id="ergebnis"><thead><tr>''' + ''.join('<th>'+x+'</th>' for x in
         ['Pl.', 'Name', 'Nr.', 'Box', 'Abstand', 'Gewinn', 'Besitzer', 'Trainer', 'Reiter', 'Gew.', 'Quote']) + '''</tr></thead><tbody><tr>
         <td>1.</td><td><a href="/gr/pferd/1302044/"><span title="Abstammung: v.Vitiges (FR) - Castle Moon (GB)&lt;br&gt;Geschlecht: Hengst&lt;br&gt;Alter: 4 Jahre">Moon Madness (GB)</span></a></td>
@@ -2674,6 +2756,7 @@ class GermanArchiveTests(unittest.TestCase):
     def test_native_currency_and_blank_trainer_preserve_column_positions(self):
         expected = {'date': self.day, 'field': 1, 'distance': 2400, 'name': 'バーデン大賞', 'track': 'バーデンバーデン', 'surface': '芝'}
         race = galopp_result(self.html, self.url, expected)
+        self.assertEqual(race['source_course'], 'Baden-Baden')
         row = race['entrants'][0]
         self.assertEqual((row['trainer'], row['jockey']['name'], row['weight']), ('', 'J.A.Reid', 60))
         self.assertEqual((row['earnings'], row['earnings_currency'], row['earnings_unit']), (80000, 'DEM', 1))
@@ -2682,6 +2765,8 @@ class GermanArchiveTests(unittest.TestCase):
         self.assertTrue(name_forms('ヴィティージ Vitiges').intersection(name_forms(row['sire']['name'])))
         with self.assertRaisesRegex(ValueError, 'stated field'):
             galopp_result(self.html, self.url, {**expected, 'field': 2})
+        with self.assertRaisesRegex(ValueError, 'racecourse'):
+            galopp_result(self.html.replace('<span class="uppercase racetrack">Baden-Baden</span>', ''), self.url, expected)
         converted = galopp_result(self.html.replace('80.000 DM', '40.903 €'), self.url, expected)['entrants'][0]
         self.assertIsNone(converted['earnings'])
 
@@ -2690,6 +2775,110 @@ class GermanArchiveTests(unittest.TestCase):
         self.assertEqual(galopp_calendar(link, self.day)[0], {'url': self.url, 'number': 5, 'distance': 2400, 'field': 6})
         self.assertEqual(galopp_calendar(link.replace('s=R', 's=S'), self.day), [])
         self.assertEqual(galopp_calendar(link, '1987-09-07'), [])
+
+    def test_new_prototype_discovers_each_raw_calendar_without_history_or_catalog(self):
+        original = {'new': {'cids': ['character'], 'en': 'Moon Madness', 'born': 1983}}
+        row = {'date': '1987.09.06', 'track': 'バーデンバーデン', 'name': 'バーデン大賞',
+               'distance': 2400, 'surface': '芝', 'place': '1', 'field': 6, 'record_source': 'raw-career'}
+        overrides = {'courses': {'course-バーデンバーデン': {'country': '德国'}}}
+        for corpus in [{'records': {'new': [row]}}, {'netkeiba_records': {'new': [row]}},
+                       {'jra_horses': {'new': {'records': [row]}}}]:
+            with self.subTest(source=next(iter(corpus))):
+                plan = galopp_pending(original, {}, overrides, {}, corpus)
+                self.assertEqual(len(plan), 1)
+                self.assertEqual((plan[0][0], plan[0][1]['date'], plan[0][1]['source_url']),
+                                 ('new', self.day, 'raw-career'))
+        self.assertEqual(row['date'], '1987.09.06')
+        for change in [{'track': 'ロンシャン'}, {'date': '1982-09-06'}, {'field': None},
+                       {'field': 2.5}, {'distance': None}, {'place': '取消'}]:
+            self.assertEqual(galopp_pending(original, {}, overrides, {}, {'records': {'new': [{**row, **change}]}}), [])
+
+    def test_explicit_german_country_markers_discover_new_course_without_catalog(self):
+        original = {'new': {'cids': ['character']}}
+        row = {'date': self.day, 'name': '海外競走', 'distance': 2400, 'surface': '芝',
+               'place': '1', 'field': 6, 'source_url': 'raw-career'}
+        for marker in ['独', '独国', 'ドイツ', '德国', '德國', 'Germany', 'GER']:
+            plan = galopp_pending(original, {}, {}, {}, {'records': {'new': [{**row, 'track': marker}]}})
+            self.assertEqual(len(plan), 1, marker)
+            self.assertEqual(plan[0][1]['track'], marker)
+        plan = galopp_pending(original, {}, {}, {}, {'records': {'new': [{**row, 'track': '', 'country': '德国'}]}})
+        self.assertEqual(len(plan), 1)
+        self.assertEqual(plan[0][1]['track'], '')
+        for marker in ['仏', '法国', 'France', 'GB', '海外', '不明']:
+            self.assertEqual(galopp_pending(original, {}, {}, {}, {'records': {'new': [{**row, 'track': marker}]}}), [])
+
+    def test_raw_calendar_priority_keeps_whole_rows_and_scoped_corrections(self):
+        original = {'new': {'cids': ['character']}}
+        row = {'date': self.day, 'track': 'バーデンバーデン', 'name': 'バーデン大賞',
+               'distance': 2400, 'surface': '芝', 'place': '1', 'field': 6, 'source_url': 'jbis-career'}
+        historical = {**row, 'source_url': 'archive-career', 'weight': 60, 'field': 7}
+        history = {'careers': {'new': {'source_url': 'archive-career', 'records': [historical]}}}
+        overrides = {'courses': {'course-バーデンバーデン': {'country': '德国'}}}
+        corpus = {'records': {'new': [row, dict(row)]}, 'netkeiba_records': {'new': [{**row, 'field': 8}]}}
+        plan = galopp_pending(original, history, overrides, {}, corpus)
+        self.assertEqual(len(plan), 1)
+        self.assertEqual(plan[0][1]['field'], 6)
+        self.assertEqual(plan[0][1]['source_url'], 'jbis-career')
+        self.assertNotIn('weight', plan[0][1])
+        corrected = {**historical, 'date': '1987-09-07'}
+        history['careers']['new']['records'] = [corrected]
+        overrides['horses'] = {'new': {'career_updates': {'1987-09-07': {'date': self.day, 'source': 'dated-correction'}}}}
+        plan = galopp_pending(original, history, overrides, {}, {})
+        self.assertEqual((plan[0][1]['date'], plan[0][1]['reported_date'], plan[0][1]['source_url']),
+                         (self.day, '1987-09-07', 'dated-correction'))
+        self.assertEqual(corrected['date'], '1987-09-07')
+
+    def test_raw_results_cover_new_prototype_and_normalize_japan_dated_summary(self):
+        original = {'new': {'cids': ['character'], 'netkeiba': 'https://db.sp.netkeiba.com/horse/1983100001/'}}
+        row = {'date': self.day, 'track': 'バーデンバーデン', 'name': 'バーデン大賞', 'grade': 'GI',
+               'distance': 2400, 'surface': '芝', 'place': '1', 'field': 6, 'source_url': 'local-career', 'race_id': 'existing'}
+        full = {'id': 'existing', 'date': self.day, 'entrants': [
+            {'place': '1', 'registered_id': '1983100001', 'horse': {'url': ''}}]}
+        overrides = {'courses': {'course-バーデンバーデン': {'country': '德国'}}, 'races': {'existing': full}}
+        history = {'careers': {'new': {'records': [row]}}}
+        member = {**row, 'date': '1987-09-07', 'source_url': 'member-race', 'race_id': '', 'source_race_id': '1987GER00001'}
+        jra = {**row, 'date': '1987-09-07', 'source_url': '', 'race_id': '', 'record_source': 'https://www.jra.go.jp/career'}
+        corpus = {'netkeiba_records': {'new': [member]}, 'jra_horses': {'new': {'records': [jra]}}}
+        self.assertEqual(galopp_pending(original, history, overrides, {}, corpus), [])
+
+    def test_new_raw_prototype_collects_result_with_its_registered_parent_pair(self):
+        from types import SimpleNamespace
+        from sync_racing_galopp import collect
+        original = {'new': {'cids': ['character'], 'ja': 'ムーンマッドネス', 'en': 'Moon Madness',
+                            'born': 1983, 'jbis': 'https://www.jbis.or.jp/horse/0000000001/'}}
+        row = {'date': self.day, 'track': 'バーデンバーデン', 'name': 'バーデン大賞',
+               'distance': 2400, 'surface': '芝', 'place': '1', 'field': 1, 'source_url': 'raw-career'}
+        corpus = {'records': {'new': [row]}, 'horses': {'new': {'pedigree': [
+            {'name': 'Vitiges'}, {'name': 'Phaeton'}, {'name': 'Vale'}, {'name': 'Castle Moon'}]}}}
+        overrides = {'courses': {'course-バーデンバーデン': {'country': '德国', 'en': 'Baden-Baden'}}}
+        calendar = '<a class="rennenOuter" href="'+self.url+'"><span class="number">5</span>2.400 m 1 Starter</a>'
+        def collect_once(track, courses):
+            history = {}
+            raw = {**corpus, 'records': {'new': [{**row, 'track': track}]}}
+            def read(path, default):
+                return {'source_records.json': raw, 'historical_sources.json': history,
+                        'overrides.json': {'courses': courses}}.get(path.name, default)
+            with patch('sync_racing_galopp.read_window', return_value=original), \
+                 patch('sync_racing_galopp.read_json', side_effect=read), \
+                 patch('sync_racing_galopp.fetch', side_effect=[calendar, self.html]), \
+                 patch('sync_racing_galopp.write_text'):
+                collect(SimpleNamespace(plan=False, limit=12))
+            return history
+        history = collect_once(row['track'], overrides['courses'])
+        race = next(iter(history['supplemental_races'].values()))
+        self.assertEqual(race['entrants'][0]['prototype_id'], 'new')
+        self.assertEqual(race['entrants'][0]['horse']['url'], original['new']['jbis'])
+        self.assertNotIn('careers', history)
+        generic = collect_once('独', overrides['courses'])
+        self.assertEqual(next(iter(generic['supplemental_races'].values()))['course'], 'バーデンバーデン')
+        self.assertEqual(race['additional_sources'][0]['label'], '生涯与出赛核对')
+        for courses in [{}, {'course-other': {'country': '德国', 'en': 'Köln'}},
+                        {**overrides['courses'], 'course-other': {'country': '德国', 'aliases': ['Baden-Baden']}}]:
+            self.assertFalse(collect_once('独', courses).get('supplemental_races'))
+        wrong_course = {**overrides['courses'], 'course-ケルン': {'country': '德国', 'aliases': ['Köln']}}
+        self.assertFalse(collect_once('ケルン', wrong_course).get('supplemental_races'))
+        # Two incomplete profiles never become an invented complete parent pair.
+        self.assertEqual(galopp_parent_pairs('new', {}, {}, {'jra_horses': {'new': {'profile': {'父': 'Vitiges'}}}}), [])
 
 
 class PublishedPrizeTests(unittest.TestCase):

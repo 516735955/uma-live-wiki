@@ -24,7 +24,7 @@ READY = ROOT / 'data/auto_update/netkeiba-browser/.session-ready'
 CACHE = ROOT / 'data/horses_cache/netkeiba'
 
 
-def source_plan(originals, corpus, historical, regional, overrides, include_fields=False):
+def source_plan(originals, corpus, historical, regional, overrides, include_fields=False, require_netkeiba=True):
     """Use raw, stable identities so newly added horses need no generated catalog."""
     by_jbis = {horse_identity(h.get('jbis','')):key for key,h in originals.items() if horse_identity(h.get('jbis',''))}
     by_registered = {horse_key(h.get('netkeiba','')):key for key,h in originals.items() if horse_key(h.get('netkeiba',''))}
@@ -47,7 +47,23 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
     pending = {}
     for key, horse in originals.items():
         registered = horse_key(horse.get('netkeiba',''))
-        if not horse.get('cids') or not registered:
+        public_identity = bool(horse_identity(horse.get('jbis', '')))
+        if not require_netkeiba and not registered and not public_identity:
+            for archive in [historical.get('careers', {}).get(key, {}), corpus.get('horses', {}).get(key, {}),
+                            corpus.get('jra_horses', {}).get(key, {})]:
+                fields = dict(archive.get('profile', {}))
+                parents = archive.get('parents', [])
+                lineage = archive.get('pedigree', [])
+                if not parents and len(lineage) >= 4: parents = [lineage[0], lineage[3]]
+                fields.update(dict(zip(['父', '母'], [parent.get('name', '') for parent in parents])))
+                fields['生年月日'] = re.sub(r'\s+', '', fields.get('生年月日', ''))
+                identity = profile_identity(archive.get('name'), fields)
+                english = horse.get('en', '')
+                named = (pedigree_name(archive.get('name')) == pedigree_name(horse.get('ja'))
+                         or bool(english and re.search(r'(?<![A-Za-z])'+re.escape(english)+r'(?![A-Za-z])', archive.get('name', ''), re.I)))
+                if archive.get('source_url') and named and identity and (not parents or len(parents) == 2) and int(identity[1][:4]) == horse.get('born'):
+                    public_identity = True; break
+        if not horse.get('cids') or (not registered and (require_netkeiba or not public_identity)):
             continue
         calendar = {}
         references=[row for row in historical.get('careers',{}).get(key,{}).get('records',[]) if row.get('race_id') in races]
@@ -81,7 +97,7 @@ def source_plan(originals, corpus, historical, regional, overrides, include_fiel
                    (key,row['date'],str(row.get('place'))) not in covered and not complete_same_start(row)]
         expected = sum(map(int,re.findall(r'(\d+)[戦戰战场]',horse.get('facts',{}).get('record',''))))
         if missing or not calendar or expected > len(calendar) or fields_needed.get(key):
-            pending[key] = {'url':f'https://db.sp.netkeiba.com/horse/result/{registered}/',
+            pending[key] = {'url':f'https://db.sp.netkeiba.com/horse/result/{registered}/' if registered else '',
                             'registered_id':registered,'calendar':calendar,'missing':missing,'expected':expected,
                             'fields':fields_needed.get(key,{})}
     return pending, covered
@@ -116,11 +132,11 @@ def browser_fetch(urls, refresh=False):
             raise RuntimeError('netkeiba browser stopped (' + reason + '); previously cached pages remain available')
 
 
-def entrant_profile_plan(corpus, horse_ids=(), refresh=False):
+def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=()):
     """Follow result links and three parent generations without creating horse pages."""
     profiles = corpus.get('netkeiba_entrants', {})
     queue = {}; conflicts = set()
-    for race in corpus.get('netkeiba_races', {}).values():
+    for race in [*corpus.get('netkeiba_races', {}).values(), *additional_races]:
         if horse_ids and not any(row.get('prototype_id') in horse_ids for row in race['entrants']):
             continue
         for row in race['entrants']:
@@ -179,9 +195,12 @@ def fetch_public_profile(url, refresh=False):
 def collect_entrant_profiles(corpus, args):
     saved = 0; error = ''
     regional = read_json(ROOT/'data/racing/regional_sources.json', {})
+    historical = read_json(ROOT/'data/racing/historical_sources.json', {})
+    additional_races = [*corpus.get('races', {}).values(), *historical.get('supplemental_races', {}).values(),
+                        *historical.get('races', {}).values(), *regional.get('races', {}).values()]
     identity_profiles = [*corpus.get('jra_entrants', {}).values(), *regional.get('horses', {}).values()]
     # New parent links become eligible on the next incremental run.
-    planned = entrant_profile_plan(corpus, args.horse or (), args.refresh)
+    planned = entrant_profile_plan(corpus, args.horse or (), args.refresh, additional_races)
     failures = corpus.setdefault('netkeiba_failures', {})
     urls = [item['url'] for item in sorted(planned.values(), key=lambda item: (item['url'] in failures, not item.get('identity_dependency'))) if args.refresh or not cached(item['url'], public=True)]
     public_pages = {}
@@ -251,7 +270,7 @@ def collect_entrant_profiles(corpus, args):
             failures.pop(item['url'], None); saved += 1
         except ValueError as failure:
             failures[item['url']] = str(failure)
-    print(f'netkeiba entrant profiles saved {saved}; pending {len(entrant_profile_plan(corpus, args.horse or ()))}', flush=True)
+    print(f'netkeiba entrant profiles saved {saved}; pending {len(entrant_profile_plan(corpus, args.horse or (), additional_races=additional_races))}', flush=True)
     return error
 
 
@@ -259,17 +278,20 @@ def collect(args):
     originals = read_window(ROOT/'data/horses_details.js')
     corpus = read_json(DESTINATION,{})
     placing_corrections = read_json(ROOT/'data/racing/overrides.json', {}).get('netkeiba_placing_corrections', {})
+    historical = read_json(ROOT/'data/racing/historical_sources.json',{})
+    regional = read_json(ROOT/'data/racing/regional_sources.json',{})
     pending, covered = source_plan(originals,corpus,
-        read_json(ROOT/'data/racing/historical_sources.json',{}),
-        read_json(ROOT/'data/racing/regional_sources.json',{}),
+        historical, regional,
         read_json(ROOT/'data/racing/overrides.json',{}),getattr(args,'fields',False))
     if args.horse:
         pending = {key:item for key,item in pending.items() if key in args.horse}
     if args.plan:
+        additional_races = [*corpus.get('races', {}).values(), *historical.get('supplemental_races', {}).values(),
+                            *historical.get('races', {}).values(), *regional.get('races', {}).values()]
         print(json.dumps({'horses':len(pending),'missing_known_starts':sum(len(item['missing']) for item in pending.values()),
                           'known_races_needing_fields':len({race['id'] for item in pending.values() for race in item['fields'].values()}),
                           'pending':{key:len(item['missing']) for key,item in pending.items()},
-                          'entrant_profiles_pending':len(entrant_profile_plan(corpus,args.horse or ()))},ensure_ascii=False))
+                          'entrant_profiles_pending':len(entrant_profile_plan(corpus,args.horse or (),args.refresh,additional_races))},ensure_ascii=False))
         return
     if args.profiles_only or getattr(args, 'profiles_browser', False):
         error = collect_entrant_profiles(corpus, args)

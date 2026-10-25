@@ -121,7 +121,7 @@ def collect_breednet(data, originals, overrides):
     except (OSError, ValueError) as error:
         failures[index] = str(error)[:160]; return
     corpus = read_json(ROOT/'data/racing/source_records.json', {})
-    pending, _ = source_plan(originals, corpus, data, read_json(ROOT/'data/racing/regional_sources.json', {}), overrides)
+    pending, _ = source_plan(originals, corpus, data, read_json(ROOT/'data/racing/regional_sources.json', {}), overrides, require_netkeiba=False)
     requests = {}
     for key, item in pending.items():
         for record in item['missing']:
@@ -196,7 +196,7 @@ def collect_annual_orders(data, originals, overrides):
     except (OSError, ValueError) as error:
         failures[index_url] = str(error)[:160]; return
     pending, _ = source_plan(originals, read_json(ROOT/'data/racing/source_records.json',{}), data,
-                            read_json(ROOT/'data/racing/regional_sources.json',{}), overrides)
+                            read_json(ROOT/'data/racing/regional_sources.json',{}), overrides, require_netkeiba=False)
     aliases = {norm(race_name(name)): value for name, value in identities.get('english_race_names', {}).items()}
     requests = {}
     for key, item in pending.items():
@@ -260,18 +260,93 @@ def collect_annual_orders(data, originals, overrides):
     print('Annual complete result tables', sum(race.get('source_label') == 'Phalaris Project · 历史全场名单' for race in data.get('supplemental_races', {}).values()), flush=True)
 
 
+def irish_parent_names(key, horse, data, corpus, pedigree):
+    from sync_racing_france_galop import parent_names
+    from racing_pipeline.netkeiba import horse_key
+    def english(value):
+        value = re.sub(r'\s*[（(][A-Z]{2,3}[）)]\s*$', '', value or '')
+        if value.strip().casefold() in ['unknown', 'unnamed', 'none', '不明', '不詳', '未詳']: return ''
+        match = re.search(r"[A-Za-z][A-Za-z\s'.-]*$", value)
+        return match[0].strip() if match else ''
+    nodes = pedigree.get('nodes', [])
+    linked_pedigree = {'nodes': nodes if any(node.get('id') == key for node in nodes) else []}
+    names = parent_names(key, horse, data, linked_pedigree)
+    if len(names) == 2 and all(english(name) for name in names):
+        return [english(name) for name in names]
+    own = corpus.get('horses', {}).get(key, {})
+    if horse_identity(horse.get('jbis', '')) and horse_identity(own.get('source_url', '')) == horse_identity(horse['jbis']):
+        lineage = own.get('pedigree', [])
+        parents = [lineage[0], lineage[3]] if len(lineage) >= 4 else []
+    else:
+        parents = corpus.get('netkeiba_entrants', {}).get(horse_key(horse.get('netkeiba', '')), {}).get('parents', [])
+        parents = sorted(parents, key=lambda row: row.get('role') != '父')
+    if not parents:
+        fields = corpus.get('jra_horses', {}).get(key, {}).get('profile', {})
+        if fields.get('父') and fields.get('母'): parents = [{'name': fields[field]} for field in ['父', '母']]
+    if len(parents) != 2: return []
+    def registered(url):
+        host = urlsplit(url).hostname or ''
+        registry = 'jbis' if host in ['www.jbis.or.jp', 'www.jbis.jp'] else 'netkeiba' if host in ['db.netkeiba.com', 'db.sp.netkeiba.com', 'en.netkeiba.com'] else host
+        identity = horse_key(url) if registry == 'netkeiba' else horse_identity(url) if registry == 'jbis' else ''
+        return (registry, identity) if identity else ('', url)
+    sources = [*corpus.get('horses', {}).values(), *corpus.get('netkeiba_entrants', {}).values(),
+               *data.get('entrant_profiles', {}).values(), *pedigree.get('nodes', [])]
+    resolved = []
+    for parent in parents:
+        direct = english(parent.get('name', ''))
+        if direct:
+            resolved.append(direct); continue
+        source = parent.get('source_url') or parent.get('url', '')
+        candidates = {english(entry.get('en') or entry.get('name', '')) for entry in sources
+                      if source and any(registered(source) == registered(entry.get(field, ''))
+                                        for field in ['source_url', 'profile_url', 'metadata_source_url'])}
+        candidates.discard('')
+        if len(candidates) != 1: return []
+        resolved.append(candidates.pop())
+    return resolved
+
+
 def collect_irish_results(data, originals, overrides):
     from sync_racing_netkeiba import source_plan
     catalog = read_json(ROOT/'data/racing/catalog.json', {})
-    courses = {norm(row.get('ja', '')): re.sub(r'\s+Racecourse$', '', row.get('en', '')) for row in catalog.get('courses', {}).values()}
-    countries = {norm(row.get('ja', '')): row.get('country') for row in catalog.get('courses', {}).values()}
+    course_rows = {key: {**row, **overrides.get('courses', {}).get(key, {})} for key, row in catalog.get('courses', {}).items()}
+    course_rows.update({key: row for key, row in overrides.get('courses', {}).items() if key not in course_rows})
+    courses = {}; countries = {}
+    for key, row in course_rows.items():
+        for name in [key, row.get('ja', ''), row.get('en', ''), row.get('zh', ''), *row.get('aliases', [])]:
+            if not name: continue
+            courses[norm(name)] = re.sub(r'\s+Racecourse$', '', row.get('en', ''))
+            countries[norm(name)] = row.get('country', '')
     seeds = {**data.get('irishracing_profiles', {}), **overrides.get('source_identities', {}).get('irishracing', {})}
     failures = data.setdefault('failures', {})
-    pending, _ = source_plan(originals, read_json(ROOT/'data/racing/source_records.json', {}), data,
-                             read_json(ROOT/'data/racing/regional_sources.json', {}), overrides)
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    regional = read_json(ROOT/'data/racing/regional_sources.json', {})
+    pedigree = read_json(ROOT/'data/pedigree_source.json', {})
+    pending, _ = source_plan(originals, corpus, data, regional, overrides, require_netkeiba=False)
+    careers = {}
+    for key in set(pending) | set(seeds):
+        if key not in originals or not originals[key].get('cids'): continue
+        previous = data.get('careers', {}).get(key, {})
+        calendar = dict(pending.get(key, {}).get('calendar', {}))
+        if not calendar:
+            for rows in [previous.get('records', []), corpus.get('netkeiba_records', {}).get(key, []),
+                         corpus.get('records', {}).get(key, []), regional.get('records', {}).get(key, []),
+                         corpus.get('jra_horses', {}).get(key, {}).get('records', [])]:
+                for row in rows:
+                    row = corrected_career_record(row, previous.get('source_url'), overrides.get('horses', {}).get(key, {}).get('career_updates', {}))
+                    if row.get('date'): calendar[row['date']] = {**calendar.get(row['date'], {}), **row}
+        parents = irish_parent_names(key, originals[key], data, corpus, pedigree)
+        if len(parents) == 2:
+            careers[key] = {**previous, 'records': list(calendar.values()), 'parents': [{'name': name} for name in parents]}
+    overseas_markers = {'英', '英国', '英國', '愛', '愛国', 'アイルランド', '仏', '仏国', '仏國', '仏蘭西', '米', '米国', '独', '独国', '伊', '伊国', '豪', '豪州', '新', '新国', '海外',
+                        'GB', 'IRE', 'FR', 'USA', 'GER', 'ITY', 'AUS', 'NZ'}
+    def overseas(row):
+        country = row.get('country') or countries.get(norm(row.get('course_id', ''))) or countries.get(norm(row.get('track', '')))
+        if country: return country not in ['日本', 'Japan', 'JPN', 'JP']
+        return row.get('track') in overseas_markers
     for key, item in pending.items():
-        if key in seeds or not any(countries.get(norm(row.get('track', ''))) not in [None, '', '日本'] for row in item['missing']): continue
-        horse, career = originals[key], data.get('careers', {}).get(key)
+        if key in seeds or not any(overseas(row) for row in item['missing']): continue
+        horse, career = originals[key], careers.get(key)
         if not horse.get('en') or not career: continue
         search = 'https://www.irishracing.com/searchwrd?' + urlencode({'prw':'all','prs':horse['en']})
         try:
@@ -286,7 +361,7 @@ def collect_irish_results(data, originals, overrides):
         except (OSError, ValueError) as error: failures[search] = str(error)[:160]
     for key, source in seeds.items():
         try:
-            horse, career = originals[key], data.get('careers', {})[key]
+            horse, career = originals[key], careers[key]
             links = irish_horse_links(fetch(source), source, horse, career)
             data.setdefault('irishracing_profiles', {})[key] = source
             failures.pop(source, None)
@@ -299,12 +374,21 @@ def collect_irish_results(data, originals, overrides):
                 if len(records) != 1: continue
                 record = records[0]
                 previous = data.get('supplemental_races', {}).get(record.get('race_id'), {})
-                if record.get('race_id') and previous.get('source_label') != 'irishracing · 历史全场名单': continue
-                parents = [re.search(r"[A-Za-z][A-Za-z\s'.-]*$", row['name'])[0] for row in career['parents']]
-                expected = {**record, 'course_english': courses.get(norm(record['track']), ''), 'parents': parents}
+                missing = {(row['date'], str(row.get('place'))) for row in pending.get(key, {}).get('missing', [])}
+                if (day, str(record.get('place'))) not in missing and previous.get('source_label') != 'irishracing · 历史全场名单': continue
+                parents = [row['name'] for row in career['parents']]
+                course = record.get('course_english') or courses.get(norm(record.get('course_id', ''))) or courses.get(norm(record.get('track', '')), '')
+                if not course and re.fullmatch(r"[A-Za-z][A-Za-z\s'.-]*", record.get('track', '')) and record['track'] not in overseas_markers:
+                    course = re.sub(r'\s+Racecourse$', '', record['track'])
+                if not course: continue
+                expected = {**record, 'grade': unicodedata.normalize('NFKC', record.get('grade', '')),
+                            'course_english': course, 'parents': parents}
                 race = irish_full_result(fetch(url), url, expected, horse)
                 data.setdefault('supplemental_races', {})[race['id']] = race
                 record['race_id'] = race['id']; failures.pop(url, None)
+                for original_record in data.get('careers', {}).get(key, {}).get('records', []):
+                    if original_record.get('date') == record['date'] and str(original_record.get('place')) == str(record['place']):
+                        original_record['race_id'] = race['id']
             except (OSError, ValueError) as error: failures[url] = str(error)[:160]
     print('Irish complete result tables', sum(row.get('source_label') == 'irishracing · 历史全场名单' for row in data.get('supplemental_races', {}).values()), flush=True)
 

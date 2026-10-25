@@ -43,6 +43,9 @@ def result(html, url, expected):
     day = datetime.strptime(text(date_node), '%d.%m.%Y').date().isoformat()
     if day != expected['date']:
         raise ValueError('German result date does not match the career')
+    course = text(head.select_one('.racetrack')) if head else ''
+    if not course:
+        raise ValueError('German result does not name its racecourse')
     table = soup.select_one('#ergebnis')
     headers = [text(cell) for cell in table.select('thead th')] if table else []
     if headers != ['Pl.', 'Name', 'Nr.', 'Box', 'Abstand', 'Gewinn', 'Besitzer', 'Trainer', 'Reiter', 'Gew.', 'Quote']:
@@ -92,8 +95,8 @@ def result(html, url, expected):
     return {'id': 'deutscher-galopp-' + day.replace('-', '') + '-' + source_id, 'date': day,
             'name': expected['name'], 'en': text(head.select_one('.racetitle')).removesuffix('...').strip(),
             'reported_name': text(head.select_one('.racetitle')).removesuffix('...').strip(),
-            'course': expected['track'], 'number': expected.get('number'), 'grade': 'G' + group[1] if group else '',
+            'course': expected['track'], 'source_course': course, 'number': expected.get('number'), 'grade': 'G' + group[1] if group else '',
             'surface': expected['surface'], 'condition': expected.get('condition', ''), 'distance': expected['distance'], 'field': len(rows), 'age_system': 'modern',
             'source_url': url, 'source_label': 'Deutscher Galopp 官方历史赛果', 'source_type': 'deutscher-galopp',
-            'additional_sources': [{'label': '优骏足迹 · 生涯与出赛核对', 'url': expected['source_url']}] if expected.get('source_url') else [],
+            'additional_sources': [{'label': '生涯与出赛核对', 'url': expected['source_url']}] if expected.get('source_url') else [],
             'earnings_currency': 'DEM' if int(day[:4]) < 2002 else 'EUR', 'earnings_unit': 1, 'entrants': rows}

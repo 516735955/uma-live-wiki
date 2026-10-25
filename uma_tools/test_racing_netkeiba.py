@@ -2,7 +2,7 @@
 import unittest
 
 from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference, jra_local_reference, registered_parent_pair_matches
-from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan, collect_entrant_profiles
+from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan, collect_entrant_profiles, collect
 
 
 class NetkeibaSourceTests(unittest.TestCase):
@@ -362,6 +362,94 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertEqual(entrant_profile_plan(corpus), {})
         self.assertEqual(set(entrant_profile_plan(corpus, refresh=True)), {'1', '2', '3', '4'})
         self.assertEqual(entrant_profile_plan(corpus, ['other']), {})
+
+    def test_supplemental_entrant_queue_uses_only_observed_netkeiba_horse_links(self):
+        registered = '000a012345'
+        url = 'https://db.sp.netkeiba.com/horse/'+registered+'/'
+        historical = {'supplemental_races': {'foreign': {'date': '1987-04-12', 'entrants': [
+            {'prototype_id': 'new', 'horse': {'name': 'Prototype'}},
+            {'horse': {'name': 'Foreign Runner', 'url': url}},
+            {'source_horse_id': '1985100177', 'registered_id': '1985100177',
+             'horse': {'name': 'Other Runner', 'url': 'https://www.france-galop.com/horse/1985100177/'}},
+            {'horse': {'name': 'Another Runner', 'url': 'https://db.sp.netkeiba.com.example/horse/1985100178/'}},
+        ]}}}
+        races = list(historical['supplemental_races'].values())
+        self.assertEqual(entrant_profile_plan({}), {})
+        self.assertEqual(entrant_profile_plan({}, additional_races=races), {
+            registered: {'name': 'Foreign Runner', 'url': url, 'depth': 0}})
+        self.assertEqual(set(entrant_profile_plan({}, ['new'], additional_races=races)), {registered})
+        self.assertEqual(entrant_profile_plan({}, ['other'], additional_races=races), {})
+
+    def test_supplemental_entrant_links_keep_three_parent_generations_and_name_conflicts(self):
+        url = lambda key: 'https://db.sp.netkeiba.com/horse/'+key+'/'
+        race = {'entrants': [{'prototype_id': 'new', 'horse': {'name': 'Child', 'url': url('1')}}]}
+        corpus = {'netkeiba_entrants': {str(i): {'parents': [
+            {'id': str(i+1), 'name': str(i+1), 'source_url': url(str(i+1))}]} for i in range(1, 5)}}
+        self.assertEqual(entrant_profile_plan(corpus, additional_races=[race]), {})
+        self.assertEqual(set(entrant_profile_plan(corpus, refresh=True, additional_races=[race])), {'1', '2', '3', '4'})
+        corpus = {'netkeiba_races': {'known': race}}
+        conflicting = {'entrants': [{'horse': {'name': 'Different Child', 'url': url('1')}}]}
+        self.assertEqual(entrant_profile_plan(corpus, additional_races=[conflicting]), {})
+
+    def test_profile_collection_reads_linked_entrants_from_other_complete_result_sources(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        registered = '000a012345'
+        url = 'https://db.sp.netkeiba.com/horse/'+registered+'/'
+        race = {'entrants': [{'prototype_id': 'new', 'horse': {'name': 'Prototype'}},
+                             {'horse': {'name': 'Foreign Runner', 'url': url}}]}
+        args = SimpleNamespace(horse=['new'], refresh=False, cache_only=True, limit=1)
+        profile = {'id': registered, 'name': 'Foreign Runner', 'profile': {}, 'parents': []}
+        for source in ['historical_supplemental', 'historical_races', 'regional_races', 'corpus_races']:
+            with self.subTest(source=source):
+                historical = {'supplemental_races' if source == 'historical_supplemental' else 'races': {'race': race}} if source.startswith('historical') else {}
+                regional = {'races': {'race': race}} if source == 'regional_races' else {}
+                corpus = {'races': {'race': race}} if source == 'corpus_races' else {}
+                with patch('sync_racing_netkeiba.read_json', side_effect=lambda path, default: historical if path.name == 'historical_sources.json' else regional), \
+                     patch('sync_racing_netkeiba.cached', return_value='<html>cached profile</html>'), \
+                     patch('sync_racing_netkeiba.horse_profile', return_value=profile) as parse, \
+                     patch('sync_racing_netkeiba.fetch_public_profile') as fetch_profile, \
+                     patch('sync_racing_netkeiba.browser_fetch') as fetch_browser:
+                    self.assertEqual(collect_entrant_profiles(corpus, args), '')
+                self.assertEqual(corpus['netkeiba_entrants'], {registered: profile})
+                self.assertEqual(parse.call_args.args[1:3], (url, 'Foreign Runner'))
+                fetch_profile.assert_not_called()
+                fetch_browser.assert_not_called()
+
+    def test_plan_summary_counts_only_observed_historical_registration_links_without_collecting(self):
+        import contextlib
+        import io
+        import json
+        from copy import deepcopy
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        registered = '000a012345'
+        url = 'https://db.sp.netkeiba.com/horse/'+registered+'/'
+        for href, selected, expected in [(url, ['new'], 1), (url, ['other'], 0),
+                                          ('https://www.france-galop.com/horse/1985100177/', ['new'], 0), ('', ['new'], 0)]:
+            with self.subTest(href=href, selected=selected):
+                race = {'date': '1987-04-12', 'entrants': [
+                    {'prototype_id': 'new', 'place': '1', 'horse': {'name': 'Prototype'}},
+                    {'place': '2', 'source_horse_id': '1985100177', 'registered_id': '1985100177',
+                     'horse': {'name': 'Foreign Runner', 'url': href}}]}
+                historical = {'supplemental_races': {'foreign': race}}
+                original = deepcopy(historical)
+                sources = {'source_records.json': {}, 'historical_sources.json': historical,
+                           'regional_sources.json': {}, 'overrides.json': {}}
+                output = io.StringIO()
+                with patch('sync_racing_netkeiba.read_window', return_value={}), \
+                     patch('sync_racing_netkeiba.read_json', side_effect=lambda path, default: sources[path.name]), \
+                     patch('sync_racing_netkeiba.fetch') as fetch_source, \
+                     patch('sync_racing_netkeiba.browser_fetch') as fetch_browser, \
+                     patch('sync_racing_netkeiba.collect_entrant_profiles') as collect_profiles, \
+                     patch('sync_racing_netkeiba.write_text') as write_source, contextlib.redirect_stdout(output):
+                    collect(SimpleNamespace(horse=selected, plan=True, refresh=False, fields=False))
+                self.assertEqual(json.loads(output.getvalue())['entrant_profiles_pending'], expected)
+                self.assertEqual(historical, original)
+                fetch_source.assert_not_called()
+                fetch_browser.assert_not_called()
+                collect_profiles.assert_not_called()
+                write_source.assert_not_called()
 
     def test_parent_registrations_bind_through_a_shared_child_and_both_ordered_names(self):
         profiles = {'1': {'parents': [{'id': '2', 'name': 'Sire'}, {'id': '3', 'name': 'Dam'}]}}
