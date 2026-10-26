@@ -9,13 +9,14 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 from racing_pipeline.transport import fetch
 from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
+from racing_pipeline.netkeiba import horse_key
 from racing_pipeline.prizes import published_prizes
-from knowledge_io import write_text
+from knowledge_io import read_json, write_text
 from sync_knowledge import update_lock
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -58,6 +59,101 @@ def collect(kind, requests, corpus, workers):
                 corpus['observed_at'] = datetime.now(timezone.utc).isoformat()
                 write(DATA / 'source_records.json', corpus)
                 print(kind, index, '/', len(tasks), 'stored', len(corpus[kind]), 'failures', len(failures), flush=True)
+
+
+def jbis_profile_link(url):
+    """Accept an explicit JBIS horse page, never another provider's number."""
+    parts = urlsplit(str(url or ''))
+    return bool(parts.scheme in ['http', 'https'] and parts.hostname and horse_identity(str(url))
+                and re.fullmatch(r'/horse/[0-9a-f]+/', parts.path))
+
+
+def ancestor_roots(originals, corpus, regional=None, historical=None, overrides=None, horse_ids=None):
+    """Keep roots fixed to introduced prototypes and accepted full-field runners."""
+    selected = {key: horse for key, horse in originals.items()
+                if horse.get('cids') and (horse_ids is None or key in horse_ids)}
+    roots = {}
+    def add(url, name):
+        if jbis_profile_link(url):
+            roots.setdefault(horse_identity(url), {'url': url, 'name': name, 'depth': 0})
+    for horse in selected.values():
+        add(horse.get('jbis'), horse.get('ja') or horse.get('en', ''))
+    registered = {horse_key(horse.get('netkeiba', '')) for horse in selected.values()} - {''}
+    registered.update(corpus.get('jra_horses', {}).get(key, {}).get('id') for key in selected)
+    registered.discard(None)
+    registered.discard('')
+    groups = [corpus.get(kind, {}) for kind in ['races', 'jra_races', 'netkeiba_races']]
+    groups += [(regional or {}).get('races', {}), (historical or {}).get('races', {}),
+               (historical or {}).get('supplemental_races', {}), (overrides or {}).get('races', {})]
+    related = set()
+    for key in selected:
+        calendars = [corpus.get('records', {}).get(key, []), corpus.get('netkeiba_records', {}).get(key, []),
+                     corpus.get('jra_horses', {}).get(key, {}).get('records', []),
+                     (regional or {}).get('records', {}).get(key, []),
+                     (historical or {}).get('careers', {}).get(key, {}).get('records', []), originals[key].get('races', [])]
+        related.update(row['race_id'] for rows in calendars for row in rows if row.get('race_id'))
+    for group in groups:
+        for race_id, race in group.items():
+            if any(row.get('prototype_id') in selected
+                   or horse_identity(row.get('horse', {}).get('url', '')) in roots
+                   or row.get('registered_id') in registered for row in race.get('entrants', [])):
+                related.add(race_id)
+    for group in groups:
+        for race_id, race in group.items():
+            if horse_ids is not None and race_id not in related:
+                continue
+            for row in race.get('entrants', []):
+                horse = row.get('horse', {})
+                add(horse.get('url'), horse.get('name', ''))
+    return roots
+
+
+def ancestor_profile_plan(roots, corpus):
+    """Plan missing JBIS profiles through three ordered parent generations."""
+    profiles = {raw['id']: raw for raw in corpus.get('horses', {}).values()
+                if raw.get('id') and raw.get('name') and raw.get('profile')}
+    queue = [(identity, item) for identity, item in roots.items()]
+    seen = set(roots)
+    pending = {}
+    for identity, item in queue:
+        profile = profiles.get(identity)
+        if not profile:
+            pending[identity] = item
+            continue
+        if item['depth'] >= 3:
+            continue
+        pedigree = profile.get('pedigree', [])
+        for index in [0, 3]:
+            if index >= len(pedigree):
+                continue
+            parent = pedigree[index]
+            url = parent.get('url', '')
+            if not jbis_profile_link(url):
+                continue
+            parent_id = horse_identity(url)
+            if parent_id in seen:
+                continue
+            seen.add(parent_id)
+            queue.append((parent_id, {'url': url, 'name': parent.get('name', ''),
+                                     'depth': item['depth'] + 1, 'child_id': identity}))
+    return pending
+
+
+def collect_ancestor_profiles(originals, corpus, regional, historical, overrides, *, horse_ids=None, limit=80, workers=3, plan=False):
+    roots = ancestor_roots(originals, corpus, regional, historical, overrides, horse_ids)
+    if plan:
+        pending = ancestor_profile_plan(roots, corpus)
+        print(json.dumps([{'id': identity, **item} for identity, item in pending.items()][:limit], ensure_ascii=False, indent=2))
+        return
+    attempted = set()
+    while len(attempted) < limit:
+        pending = {identity: item['url'] for identity, item in ancestor_profile_plan(roots, corpus).items()
+                   if identity not in attempted}
+        batch = dict(list(pending.items())[:limit - len(attempted)])
+        if not batch:
+            break
+        collect('horses', batch, corpus, min(3, max(1, workers)))
+        attempted.update(batch)
 
 
 def reparse_prizes():
@@ -103,6 +199,11 @@ def collect_catalog(args):
     corpus = json.loads(source_path.read_text()) if source_path.exists() else {'horses': {}, 'records': {}, 'races': {}}
     raw = (ROOT / 'data' / 'horses_details.js').read_text()
     horses = json.loads(re.sub(r'^\s*window\.\w+\s*=\s*', '', raw).strip().rstrip(';'))
+    if getattr(args, 'ancestors_only', False):
+        return collect_ancestor_profiles(horses, corpus, read_json(DATA/'regional_sources.json', {}),
+            read_json(DATA/'historical_sources.json', {}), read_json(DATA/'overrides.json', {}),
+            horse_ids=getattr(args, 'horse', None), limit=args.limit or 80, workers=args.workers,
+            plan=getattr(args, 'plan', False))
     urls = {key: horse['jbis'] for key, horse in horses.items()
             if str(horse.get('jbis', '')).startswith('https://www.jbis.or.jp/horse/')}
     if getattr(args, 'horse', None):
@@ -118,7 +219,6 @@ def collect_catalog(args):
     records = {key: url.rstrip('/') + '/record/' for key, url in urls.items()}
     collect('records', records, corpus, min(4, max(1, args.workers)))
     if args.records_only:return
-    from knowledge_io import read_json
     regional=read_json(DATA/'regional_sources.json',{})
     historical=read_json(DATA/'historical_sources.json',{})
     covered=set(corpus.get('jra_races',{}))|set(regional.get('races',{}))|set(historical.get('races',{}))|set(historical.get('supplemental_races',{}))
@@ -134,6 +234,8 @@ def collect_catalog(args):
     for horse in corpus['horses'].values():
         nodes.pop(horse['id'], None)
     collect('horses', nodes, corpus, min(4, max(1, args.workers)))
+    collect_ancestor_profiles(horses, corpus, regional, historical, read_json(DATA/'overrides.json', {}),
+        horse_ids=tuple(urls) if getattr(args, 'horse', None) or args.limit else None, workers=args.workers)
 
 
 def main():
@@ -143,10 +245,16 @@ def main():
     parser.add_argument('--limit', type=int, default=0)
     parser.add_argument('--profiles-only', action='store_true')
     parser.add_argument('--records-only', action='store_true')
+    parser.add_argument('--ancestors-only', action='store_true', help='Collect at most --limit (default 80) missing JBIS root/ancestor profiles through three parent generations')
+    parser.add_argument('--plan', action='store_true', help='Show the next --ancestors-only batch without collecting or locking')
     parser.add_argument('--reparse-prizes', action='store_true', help='Reparse published prize conditions from cached pages without network requests')
     parser.add_argument('--managed', action='store_true', help='Called by the updater that already owns the shared update lock')
     args = parser.parse_args()
-    if args.managed:
+    if args.plan and not args.ancestors_only:
+        parser.error('--plan requires --ancestors-only')
+    if args.ancestors_only and (args.profiles_only or args.records_only or args.reparse_prizes or args.limit < 0):
+        parser.error('--ancestors-only requires a nonnegative limit and cannot be combined with other collection modes')
+    if args.plan or args.managed:
         collect_catalog(args)
     else:
         with update_lock() as owned:

@@ -2744,6 +2744,153 @@ class FrenchArchiveTests(unittest.TestCase):
         self.assertFalse(french_identity_matches(profile, original, ['Mogami', 'Another Mare']))
 
 
+class JBISAncestorCollectionTests(unittest.TestCase):
+    @staticmethod
+    def url(identity):
+        return 'https://www.jbis.or.jp/horse/'+str(identity).zfill(10)+'/'
+
+    def profile(self, identity):
+        # The remaining four entries belong to the displayed grandparent row;
+        # discovery follows the two direct-parent positions, not all six URLs.
+        return {'id': str(identity).zfill(10), 'name': 'Horse '+str(identity),
+                'profile': {'生年月日': '1980.01.01'}, 'profile_links': {}, 'source_url': self.url(identity),
+                'pedigree': [{'name': 'Horse '+str(parent), 'url': self.url(parent)}
+                             for parent in [identity*2, 900, 901, identity*2+1, 902, 903]]}
+
+    def test_fixed_roots_merge_explicit_jbis_links_across_accepted_result_sources(self):
+        from sync_racing import ancestor_roots
+        original = {'one': {'cids': ['one'], 'jbis': self.url(1)},
+                    'other': {'cids': ['other'], 'jbis': self.url(2)},
+                    'legacy': {'jbis': self.url(3)}}
+        def race(identity):
+            return {'entrants': [{'prototype_id': 'one', 'horse': {'url': self.url(1)}},
+                                 {'horse': {'name': 'Runner', 'url': self.url(identity)}},
+                                 {'registered_id': '0000000042', 'horse': {'url': 'https://db.netkeiba.com/horse/0000000042/'}},
+                                 {'horse': {'name': 'No URL', 'id': '0000000043'}},
+                                 {'horse': {'url': '/horse/0000000044/'}}]}
+        corpus = {'horses': {'old-ancestor': self.profile(31)}, 'races': {'raw': race(11)},
+                  'jra_races': {'jra': race(12)}, 'netkeiba_races': {'net': race(13)}}
+        roots = ancestor_roots(original, corpus, {'races': {'regional': race(14)}},
+                               {'races': {'archive': race(15)}, 'supplemental_races': {'supplement': race(16)}},
+                               {'races': {'curated': race(17)}}, ['one'])
+        self.assertEqual(set(roots), {str(i).zfill(10) for i in [1, 11, 12, 13, 14, 15, 16, 17]})
+        self.assertEqual(ancestor_roots(original, corpus, horse_ids=['missing']), {})
+        self.assertEqual(ancestor_roots(original, corpus, horse_ids=()), {})
+        # A selected provider row can identify the same full field whose other
+        # accepted source supplies the actual JBIS link; neither overwrites it.
+        paired = {'netkeiba_races': {'same': {'entrants': [{'prototype_id': 'one'}]}},
+                  'jra_races': {'same': {'entrants': [{'horse': {'url': self.url(21)}}]}}}
+        self.assertIn(str(21).zfill(10), ancestor_roots(original, paired, horse_ids=['one']))
+        linked = {'jra_horses': {'one': {'id': '1999000001'}},
+                  'jra_races': {'registered': {'entrants': [{'registered_id': '1999000001', 'horse': {'url': self.url(22)}}]}},
+                  'records': {'one': [{'race_id': 'career'}]},
+                  'races': {'career': {'entrants': [{'horse': {'url': self.url(23)}}]}}}
+        self.assertEqual(set(ancestor_roots(original, linked, horse_ids=['one'])),
+                         {str(i).zfill(10) for i in [1, 22, 23]})
+
+    def test_three_generations_are_bounded_across_runs_and_existing_profiles_are_not_requested(self):
+        from sync_racing import ancestor_roots, ancestor_profile_plan
+        original = {'one': {'cids': ['one'], 'jbis': self.url(1)}}
+        corpus = {'horses': {'existing-'+str(i): self.profile(i) for i in range(1, 8)}}
+        roots = ancestor_roots(original, corpus)
+        plan = ancestor_profile_plan(roots, corpus)
+        self.assertEqual(set(plan), {str(i).zfill(10) for i in range(8, 16)})
+        self.assertEqual({row['depth'] for row in plan.values()}, {3})
+        corpus['horses'].update({str(i).zfill(10): self.profile(i) for i in range(8, 16)})
+        self.assertEqual(ancestor_roots(original, corpus), roots)
+        self.assertEqual(ancestor_profile_plan(roots, corpus), {})
+        self.assertFalse(any(str(i).zfill(10) in plan for i in range(16, 32)))
+
+    def test_missing_roots_and_cycles_remain_finite_without_guessing_parent_ids(self):
+        from sync_racing import ancestor_roots, ancestor_profile_plan
+        roots = ancestor_roots({'one': {'cids': ['one'], 'jbis': self.url(1)}}, {})
+        self.assertEqual(ancestor_profile_plan(roots, {})[str(1).zfill(10)]['depth'], 0)
+        first, second = self.profile(1), self.profile(2)
+        first['pedigree'][3]['url'] = ''
+        second['pedigree'][0]['url'] = self.url(1)
+        second['pedigree'][3]['url'] = 'https://db.netkeiba.com/horse/0000000005/'
+        self.assertEqual(ancestor_profile_plan(roots, {'horses': {'one': first, 'two': second}}), {})
+
+    def test_incremental_batches_reuse_horse_collection_and_never_seed_saved_ancestors(self):
+        from sync_racing import collect_ancestor_profiles
+        original = {'one': {'cids': ['one'], 'jbis': self.url(1)}}
+        corpus = {'horses': {'prototype': self.profile(1)}}
+        calls = []
+        def accepted(kind, urls, raw, workers):
+            calls.append((kind, set(urls), workers))
+            raw['horses'].update({key: self.profile(int(key)) for key in urls})
+        with patch('sync_racing.collect', side_effect=accepted):
+            collect_ancestor_profiles(original, corpus, {}, {}, {}, limit=4, workers=8)
+            self.assertEqual(sum(len(call[1]) for call in calls), 4)
+            self.assertEqual(set(corpus['horses']), {'prototype', *(str(i).zfill(10) for i in range(2, 6))})
+            collect_ancestor_profiles(original, corpus, {}, {}, {})
+        self.assertEqual({(kind, workers) for kind, _, workers in calls}, {('horses', 3)})
+        self.assertEqual({int(raw['id']) for raw in corpus['horses'].values()}, set(range(1, 16)))
+        self.assertEqual(len(corpus['horses']), 15)
+        many = {str(i): {'cids': [str(i)], 'jbis': self.url(i)} for i in range(100, 190)}
+        with patch('sync_racing.collect') as collect:
+            collect_ancestor_profiles(many, {}, {}, {}, {})
+        self.assertEqual(collect.call_count, 1)
+        self.assertEqual(len(collect.call_args.args[1]), 80)
+
+    def test_failed_root_is_kept_pending_and_not_retried_within_the_same_batch(self):
+        from sync_racing import collect_ancestor_profiles, ancestor_profile_plan, ancestor_roots
+        original = {'one': {'cids': ['one'], 'jbis': self.url(1)}}
+        corpus = {'horses': {}}
+        with patch('sync_racing.collect') as collect:
+            collect_ancestor_profiles(original, corpus, {}, {}, {})
+        self.assertEqual(collect.call_count, 1)
+        self.assertEqual(len(ancestor_profile_plan(ancestor_roots(original, corpus), corpus)), 1)
+
+    def test_existing_parent_profile_reuses_the_shared_child_jbis_identity(self):
+        from racing_pipeline.sources import shared_pedigree_ids
+        nodes = {'child': {'parents': {'sire': 'father', 'dam': 'mother'}},
+                 'father': {'ja': 'Horse 2'}, 'mother': {'ja': 'Horse 3'}}
+        originals = {'child': {'jbis': self.url(1)}}
+        profiles = {'child': self.profile(1)}
+        before = shared_pedigree_ids(originals, nodes, lambda key: key, profiles)
+        profiles['new-parent'] = self.profile(2)
+        after = shared_pedigree_ids(originals, nodes, lambda key: key, profiles)
+        self.assertEqual(before, after)
+        self.assertEqual(after['father'], str(2).zfill(10))
+
+    def test_ancestor_mode_wiring_preserves_normal_limit_and_plan_is_read_only(self):
+        import sync_racing as collector
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from types import SimpleNamespace
+        with TemporaryDirectory() as directory:
+            root = Path(directory); data = root/'data'; (data/'racing').mkdir(parents=True)
+            (data/'horses_details.js').write_text('window.HORSES_DETAIL = '+json.dumps({
+                'one': {'cids': ['one'], 'jbis': self.url(1)},
+                'two': {'cids': ['two'], 'jbis': self.url(2)}})+';', encoding='utf-8')
+            args = SimpleNamespace(horse=None, limit=0, workers=3, profiles_only=False, records_only=False,
+                                   ancestors_only=True, plan=True)
+            with patch.object(collector, 'ROOT', root), patch.object(collector, 'DATA', data/'racing'), \
+                 patch.object(collector, 'collect') as collect, patch.object(collector, 'write') as write, \
+                 patch('builtins.print'):
+                collector.collect_catalog(args)
+                collect.assert_not_called(); write.assert_not_called()
+            with patch.object(collector, 'ROOT', root), patch.object(collector, 'DATA', data/'racing'), \
+                 patch.object(collector, 'collect') as collect, patch.object(collector, 'collect_ancestor_profiles') as ancestors:
+                args.plan = False
+                collector.collect_catalog(args)
+                self.assertEqual(ancestors.call_args.kwargs['limit'], 80)
+                collect.assert_not_called()
+                args.limit = 7
+                collector.collect_catalog(args)
+                self.assertEqual(ancestors.call_args.kwargs['limit'], 7)
+                args.ancestors_only = False; args.limit = 1
+                collector.collect_catalog(args)
+                self.assertEqual(set(collect.call_args_list[0].args[1]), {'one'})
+                self.assertEqual(ancestors.call_args.kwargs['horse_ids'], ('one',))
+                self.assertNotIn('limit', ancestors.call_args.kwargs)
+        with patch('sys.argv', ['sync_racing.py', '--ancestors-only', '--plan']), \
+             patch.object(collector, 'collect_catalog') as catalog, patch.object(collector, 'update_lock') as lock:
+            collector.main()
+            catalog.assert_called_once(); lock.assert_not_called()
+
+
 class GermanArchiveTests(unittest.TestCase):
     day = '1987-09-06'
     url = 'https://www.deutscher-galopp.de/gr/renntage/rennen.php?id=1116719&d=19870906&s=R'
