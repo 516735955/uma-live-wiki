@@ -64,5 +64,7 @@
  .racing-pedigree { min-height:650px; }
 }
 @media(max-width:420px) {
+ .racing-results th:first-child,.racing-results tr:not(.racing-row-detail) > td:first-child { width:52px; min-width:52px; max-width:52px; padding-inline:8px; }
+ .racing-results th:nth-child(2),.racing-results tr:not(.racing-row-detail) > td:nth-child(2) { left:52px; width:148px; min-width:148px; max-width:148px; box-sizing:border-box; }
  .racing-detail .horse-row > a.horse-row-go { display:block; grid-column:2; justify-self:start; }
 }
