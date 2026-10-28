@@ -112,7 +112,7 @@
   }
   function variants(value) {
     var text = normalize(value), roman = kanaToRomaji(text), reading = pronunciationEntry(text), out = text ? [text] : [];
-    if (/[āīūēō]/i.test(String(value))) out.push(text.replace(/aa|ii|uu|ee|oo|ou/g, function (vowel) { return vowel[0]; }));
+    if (/^[a-z\s'·-]+$/.test(text)) out.push(text.replace(/aa|ii|uu|ee|oo|ou/g, function (vowel) { return vowel[0]; }));
     if (roman && roman !== text) out.push(roman);
     if (reading && reading.romaji && out.indexOf(reading.romaji) === -1) out.push(reading.romaji);
     return Array.from(new Set(out.concat(out.map(function (item) { return item.replace(/[\s·'\-]/g, ''); }))));

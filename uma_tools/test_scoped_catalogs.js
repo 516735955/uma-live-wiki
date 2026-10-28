@@ -55,6 +55,7 @@ const os = require('os');
     assert.strictEqual((await store.query(new URLSearchParams({kind:'people',q:'騎師'}))).total,1);
     assert.strictEqual((await store.query(new URLSearchParams({kind:'courses',q:'競馬場'}))).total,1);
     assert.strictEqual((await store.query(new URLSearchParams({kind:'courses',q:'tokyo'}))).total,1);
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'courses',q:'Tōkyō'}))).total,1);
     assert.strictEqual((await store.query(new URLSearchParams({kind:'people',q:'ren'}))).total,1);
     fs.writeFileSync(file,JSON.stringify({...value,people:[]}));
     assert.strictEqual(await store.read(),accepted,'a corrupt but parseable refresh keeps the last usable catalog');
