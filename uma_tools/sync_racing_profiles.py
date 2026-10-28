@@ -910,6 +910,26 @@ def collect_farm_images(data, farm_ids=()):
         elif all(url not in failures for farm,_,url in requests if farm==key):images.pop(key,None)
     print('farm scenery photo profiles',len(images),flush=True)
 
+def collect_curated_farm_media(data, farm_ids=()):
+    from sync_anime_assets import write_cover
+    from horses_pipeline.transport import http_get
+    farms = read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
+    failures = data.setdefault('farm_image_failures', {})
+    for farm in farms:
+        if farm_ids and farm['id'] not in farm_ids: continue
+        for image in farm.get('images', []):
+            source = image.get('download_url', '')
+            output, original = image.get('url', '').lstrip('/'), image.get('original', '').lstrip('/')
+            if not source or not output.startswith('data/racing/media/') or not original.startswith('data/racing/media/'): continue
+            try:
+                if not ((ROOT/output).is_file() and (ROOT/original).is_file()):
+                    write_cover({'source_url': source, 'output': output, 'original_output': original},
+                                fetch_image=lambda url: http_get(url, binary=True))
+                for filename in [output, original]: (ROOT/filename).chmod(0o644)
+                failures.pop(source, None)
+            except (OSError, RuntimeError, ValueError) as error:
+                failures[source] = str(error)[:150]
+
 def nar_person_urls(regional,catalog,include_participants=False):
     linked={source['url'] for person in catalog.get('people',{}).values() for source in person.get('sources',[])}
     prototypes=set(regional.get('identities',{}))
@@ -1648,6 +1668,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             except Exception as error:data['farm_failures'][key]=str(error)[:150]
     print('farm guide profiles',len(data['farms']),flush=True)
     collect_farm_images(data)
+    collect_curated_farm_media(data)
     if farms_only:
         collect_station_visits(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return
