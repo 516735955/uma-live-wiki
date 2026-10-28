@@ -599,6 +599,28 @@ async function main() {
   assert.strictEqual(app.fix.title, '具体比赛');
   assert.strictEqual(app.fix.entry, '1999-11-07 菊花赏');
   assert.strictEqual(app.fix.field, '赛果 · 淘气铃鹿 · 马号 5');
+  location.href = 'http://localhost/zh-Hans/database/horses/not-a-horse';
+  await app.applyCurrentRoute();
+  const failedPage = location.href;
+  await app.internalLink({
+    preventDefault() {},
+    currentTarget: { closest: () => ({ href: 'http://localhost/zh-Hans/contribute/fix', querySelector: () => null }) },
+  }, app.goContributeFix);
+  assert.strictEqual(app.fix.page, failedPage, 'a failed target still supplies its URL for correction');
+  assert.strictEqual(app.fix.entry, 'not-a-horse');
+  assert.strictEqual(app.fix.field, '', 'a failed target cannot retain the preceding race row');
+  await app.openSong('c');
+  const songCorrectionPage = location.href;
+  app.goContributeFix();
+  assert.strictEqual(app.fix.page, songCorrectionPage);
+  assert.strictEqual(app.fix.title, '', 'a different entity cannot inherit the racing correction context');
+  assert.strictEqual(app.fix.entry, '');
+  app.fix.page = 'https://example.com/manually-chosen-page';
+  app.fix.entry = '手工填写的条目';
+  await app.openSong('c');
+  app.goContributeFix();
+  assert.strictEqual(app.fix.page, 'https://example.com/manually-chosen-page');
+  assert.strictEqual(app.fix.entry, '手工填写的条目', 'explicit correction drafts remain owned by the user');
   await racingRecoveryRegressions();
   console.log('frontend regressions passed');
 }
