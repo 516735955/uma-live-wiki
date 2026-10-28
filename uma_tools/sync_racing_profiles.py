@@ -910,24 +910,39 @@ def collect_farm_images(data, farm_ids=()):
         elif all(url not in failures for farm,_,url in requests if farm==key):images.pop(key,None)
     print('farm scenery photo profiles',len(images),flush=True)
 
-def collect_curated_farm_media(data, farm_ids=()):
+def collect_curated_racing_media(data, entity_ids=()):
     from sync_anime_assets import write_cover
     from horses_pipeline.transport import http_get
-    farms = read_json(ROOT/'data/racing/overrides.json', {}).get('additional_farms', [])
-    failures = data.setdefault('farm_image_failures', {})
-    for farm in farms:
-        if farm_ids and farm['id'] not in farm_ids: continue
-        for image in farm.get('images', []):
+    curated = read_json(ROOT/'data/racing/overrides.json', {})
+    farms = curated.get('additional_farms', [])
+    people = [{'id': key, **person} for key, person in curated.get('people', {}).items()]
+    failures = data.setdefault('curated_media_failures', {})
+    for entity in [*farms, *people]:
+        if entity_ids and entity['id'] not in entity_ids: continue
+        for image in entity.get('images', []):
             source = image.get('download_url', '')
             output, original = image.get('url', '').lstrip('/'), image.get('original', '').lstrip('/')
             if not source or not output.startswith('data/racing/media/') or not original.startswith('data/racing/media/'): continue
             try:
                 if not ((ROOT/output).is_file() and (ROOT/original).is_file()):
+                    crop = image.get('pdf_crop')
+                    def read_image(url):
+                        if not crop: return http_get(url, binary=True)
+                        payload = fetch(url, binary=True)
+                        page = str(crop['page'])
+                        prose = subprocess.run(['pdftotext', '-f', page, '-l', page, '-', '-'], input=payload, capture_output=True, check=True, timeout=30).stdout.decode('utf-8')
+                        prose = ' '.join(prose.split())
+                        if not crop.get('caption') or not all(value in prose for value in crop['caption']):
+                            raise ValueError('The published photograph caption no longer matches')
+                        return subprocess.run(['pdftoppm', '-f', page, '-l', page, '-r', str(crop['dpi']),
+                            '-x', str(crop['x']), '-y', str(crop['y']), '-W', str(crop['width']),
+                            '-H', str(crop['height']), '-png', '-singlefile', '-'],
+                            input=payload, capture_output=True, check=True, timeout=30).stdout
                     write_cover({'source_url': source, 'output': output, 'original_output': original},
-                                fetch_image=lambda url: http_get(url, binary=True))
+                                fetch_image=read_image)
                 for filename in [output, original]: (ROOT/filename).chmod(0o644)
                 failures.pop(source, None)
-            except (OSError, RuntimeError, ValueError) as error:
+            except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
                 failures[source] = str(error)[:150]
 
 def nar_person_urls(regional,catalog,include_participants=False):
@@ -1668,7 +1683,7 @@ def collect(farms_only=False,terms_only=False,nar_people_only=False,replays_only
             except Exception as error:data['farm_failures'][key]=str(error)[:150]
     print('farm guide profiles',len(data['farms']),flush=True)
     collect_farm_images(data)
-    collect_curated_farm_media(data)
+    collect_curated_racing_media(data)
     if farms_only:
         collect_station_visits(data)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,indent=2)+'\n');return

@@ -170,6 +170,7 @@ def source_publisher(url):
     publishers = [('jra.go.jp', 'JRA'), ('jra.jp', 'JRA'), ('keiba.go.jp', 'NAR'),
                   ('france-galop.com', 'France Galop'), ('deutscher-galopp.de', 'Deutscher Galopp'),
                   ('netkeiba.com', 'netkeiba'), ('jbis.or.jp', 'JBIS'), ('jbis.jp', 'JBIS'),
+                  ('ibba.or.jp', '日本轻种马协会'),
                   ('ahonoora.com', '优骏足迹'), ('canalturf.com', 'Canalturf'),
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
                   ('wikipedia.org', '维基百科'), ('phalarisproject.com', 'Phalaris Project'),
@@ -1258,7 +1259,10 @@ def build():
         if not p.get('生年月日') and node.get('born'):catalog['cards'][hid]['facts'].insert(0,['出生年份',str(node['born'])+' 年'])
         def card_source(url):
             publisher=source_publisher(url)
-            subject='马匹资料' if re.search(r'/horse/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
+            if '/pdf/production-horse-list/' in url:
+                subject='生产马名簿'
+            else:
+                subject='马匹资料' if re.search(r'/horse/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
             return {'label':publisher+' '+subject,'url':url}
         catalog['cards'][hid]['sources']=[card_source(url) for url in node.get('source_urls',[node['source_url']]) if url]
         if node.get('name_source'):catalog['cards'][hid]['sources'].append({'label':'马名资料','url':node['name_source']})
@@ -1894,6 +1898,9 @@ def build():
                             item['images'].append({'url': french_retired['image'], 'label': item['zh']+' · 官方退役公告照片', 'source': french_retired['source'], 'credit': french_retired.get('credit', '')})
                         if not item.get('photo'): item['photo'] = french_retired['image']
                 item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
+                fact_order = {'生日': 0, '出身': 1, '国籍': 2, '所属': 3}
+                for profile in [item, *item['identities'].values()]:
+                    profile.get('facts', []).sort(key=lambda fact: fact_order.get(fact[0], 4))
             item['sources']=list({(source['url'],source.get('method','GET'),tuple(tuple(field) for field in source.get('fields',[]))):
                                   {**source, 'label': zh(source.get('label', '来源'))} for source in item.get('sources',[])}.values())
             if isinstance(item.get('related_horses'),dict):
