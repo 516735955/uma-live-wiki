@@ -233,14 +233,21 @@ def parse_jra_horse(html,url,include_records=True):
                     parent_links['dam']={'id':'jra-broodmare-'+identity[1],'source_url':source}
             for extra in dd.select('.sanku'): extra.decompose()
             profile[text(dt)]=text(dd)
+    heading=title.find_parent('h1') if title else None
+    for notice in heading.select('.opt > span') if heading else []:
+        removed=re.fullmatch(r'抹消年月日\s*(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日',
+                             unicodedata.normalize('NFKC',text(notice)))
+        if removed:
+            try: profile['登録抹消日']=date(*map(int,removed.groups())).isoformat()
+            except ValueError: pass
     records=[]
     if not include_records:
         return {'id':registered[1],'source_url':url,'profile':profile,'name':name,'en':english,'records':[],'parent_links':parent_links}
     for row in table.select('tbody > tr'):
         cells=row.find_all('td',recursive=False)
         if len(cells)<14: continue
-        date=re.search(r'(\d{4})年(\d+)月(\d+)日',text(cells[0]))
-        if not date: continue
+        race_date=re.search(r'(\d{4})年(\d+)月(\d+)日',text(cells[0]))
+        if not race_date: continue
         anchor=cells[2].select_one('a[href*="accessS"]')
         target=urljoin(url,anchor['href']) if anchor else ''
         identity=re.search(r'pw01sde10(\d{2})(\d{4})(\d{2})(\d{2})(\d{2})(\d{8})',target)
@@ -252,7 +259,7 @@ def parse_jra_horse(html,url,include_records=True):
         command=re.search(r"'([^']+)',\s*'([^']+)'",action)
         jockey_url=urljoin(url,command[1])+'?CNAME='+command[2] if command else ''
         records.append({'race_id':race_id,'source_url':target,'record_source':url,
-            'date':f'{int(date[1])}-{int(date[2]):02}-{int(date[3]):02}',
+            'date':f'{int(race_date[1])}-{int(race_date[2]):02}-{int(race_date[3]):02}',
             'track':text(cells[1]),'name':race_title(text(anchor or cells[2])),'grade':grade['alt'] if grade else '',
             'surface':distance[1] if distance else '', 'distance':int(distance[2]) if distance else None,
             'condition':text(cells[4]),'field':number(text(cells[5])),'popularity':number(text(cells[6])),

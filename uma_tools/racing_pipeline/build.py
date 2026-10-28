@@ -30,6 +30,25 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def connect_jra_registration_dates(horses, profiles):
+    """Show a prototype's JRA registration cancellation separately from retirement."""
+    for key, raw in profiles.items():
+        item=horses.get(key)
+        removed=raw.get('profile',{}).get('登録抹消日','')
+        source=raw.get('source_url','')
+        registered=re.search(r'pw01dud(?:00|10)(\d{10})',source)
+        if (item is None or not isinstance(removed,str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',removed)
+                or urlsplit(source).hostname != 'www.jra.go.jp' or not registered
+                or registered[1] != raw.get('id')):
+            continue
+        try: calendar_date.fromisoformat(removed)
+        except ValueError: continue
+        item['facts']=[fact for fact in item.get('facts',[]) if fact[0] != '竞赛登记注销']+[['竞赛登记注销',removed]]
+        sources=item.setdefault('sources',[])
+        if not any(entry.get('url') == source for entry in sources):
+            sources.append({'label':'JRA · 竞赛马登记资料','url':source})
+
+
 def selected_race_course(manual, career, source):
     """Prefer a sourced venue over a career row that names only its country."""
     markers = {norm(value) for value in ['UAE', '香港', '米', '英', '仏', '仏国', '伊', '独', '独国',
@@ -1415,6 +1434,7 @@ def build():
             return included_achievement(honor,item['honors'],featured_only=True)
         ranked=sorted([h for h in item['honors'] if not included_in_composite(h) and not (triple and h['title'] in ['德比马','经典二冠','不败二冠','牝马三冠'])],key=lambda h:(0 if h.get('featured') and h['category']=='achievement' else 1 if h['category']=='hall' else 2 if h.get('featured') else 3 if h['category']=='achievement' else 5 if h['title']=='特别奖' else 4,-len(h['races']),-max(h['years'],default=0)))
         for honor in item['honors']: honor['featured']=honor in ranked[:3]
+    connect_jra_registration_dates(catalog['horses'],corpus.get('jra_horses',{}))
     for key,item in catalog['courses'].items():
         entry=official.get('courses',{}).get(key.removeprefix('course-'))
         if not entry: continue

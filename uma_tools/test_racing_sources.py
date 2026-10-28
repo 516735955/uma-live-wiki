@@ -3523,6 +3523,56 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(person['status'],'retired')
         self.assertEqual(person['fields']['初出走日'],'1999/02/23')
 
+    def test_jra_profile_reads_registration_cancellation_from_its_own_heading(self):
+        source='https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud001994100030/7C'
+        html='''<h1><span class="txt">ムーンライトローズ<span class="name_en">Moonlight Rose（JPN）</span></span>
+        <span class="opt"><span>抹消年月日 1997年8月30日</span></span></h1>
+        <table><thead><tr><td class="date"></td><td class="race"></td></tr></thead><tbody></tbody></table>'''
+        for include_records in [False,True]:
+            with self.subTest(include_records=include_records):
+                horse=parse_jra_horse(html,source,include_records=include_records)
+                self.assertEqual((horse['id'],horse['name']),('1994100030','ムーンライトローズ'))
+                self.assertEqual(horse['profile']['登録抹消日'],'1997-08-30')
+
+    def test_jra_profile_ignores_missing_invalid_and_unrelated_cancellation_dates(self):
+        source='https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud001994100030/7C'
+        heading='<h1><span class="txt">ムーンライトローズ<span class="name_en">Moonlight Rose（JPN）</span></span>{}</h1>'
+        notices=['','<span class="opt"><span>抹消年月日</span></span>',
+                 '<span class="opt"><span>抹消年月日 1997年8月</span></span>',
+                 '<span class="opt"><span>抹消年月日 1997年2月30日</span></span>',
+                 '<span class="opt"><span>競走馬登録・抹消一覧 1997年8月30日</span></span>']
+        unrelated='''<nav>競走馬登録・抹消一覧 1997年8月30日</nav>
+        <div class="opt"><span>抹消年月日 1997年8月30日</span></div>
+        <h1><span class="opt"><span>抹消年月日 1997年8月30日</span></span></h1>
+        <table><tr><td class="date">1997年8月30日</td></tr></table>'''
+        for notice in notices:
+            with self.subTest(notice=notice):
+                horse=parse_jra_horse(heading.format(notice)+unrelated,source,include_records=False)
+                self.assertNotIn('登録抹消日',horse['profile'])
+
+    def test_jra_cancellation_fact_keeps_registration_separate_from_retirement(self):
+        from copy import deepcopy
+        from racing_pipeline.build import connect_jra_registration_dates
+        source='https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud001994100030/7C'
+        profile={'id':'1994100030','source_url':source,'profile':{'登録抹消日':'1997-08-30'}}
+        horse={'facts':[['生日','1994-03-23']],'sources':[], 'paragraphs':[]}
+        catalog={'lighthello':deepcopy(horse)}
+        connect_jra_registration_dates(catalog,{'lighthello':profile,'unrelated':profile})
+        connect_jra_registration_dates(catalog,{'lighthello':profile})
+        self.assertEqual(set(catalog),{'lighthello'})
+        self.assertEqual(catalog['lighthello']['facts'],horse['facts']+[['竞赛登记注销','1997-08-30']])
+        self.assertEqual(catalog['lighthello']['sources'],[{'label':'JRA · 竞赛马登记资料','url':source}])
+        self.assertEqual(catalog['lighthello']['paragraphs'],[])
+        for changed in [{**profile,'profile':{}},
+                        {**profile,'profile':{'登録抹消日':'1997-02-30'}},
+                        {**profile,'profile':{'登録抹消日':'1997-8-30'}},
+                        {**profile,'source_url':source.replace('www.jra.go.jp','unrelated.example')},
+                        {**profile,'id':'1994100031'}]:
+            with self.subTest(profile=changed):
+                catalog={'lighthello':deepcopy(horse)}
+                connect_jra_registration_dates(catalog,{'lighthello':changed})
+                self.assertEqual(catalog['lighthello'],horse)
+
     def test_jra_profile_reads_horse_heading_instead_of_section_title(self):
         html='''<h1><span class="txt"><span class="opt">競走馬情報</span>
         ヒットパレル<span class="name_en">Hitto Pareru（JPN）</span></span></h1>
