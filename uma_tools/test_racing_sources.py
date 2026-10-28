@@ -155,6 +155,110 @@ class ResultEditionTests(unittest.TestCase):
             self.assertEqual(race_name(original),expected)
         self.assertEqual(race_name('3歳 1勝クラス'),'3歳 1勝クラス')
 
+    def test_jbis_access_restrictions_stop_new_requests_and_save_inflight_results(self):
+        import contextlib
+        import io
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from threading import Barrier, Event
+        from urllib.error import HTTPError
+        import sync_racing as collector
+        requests={str(index):'https://www.jbis.or.jp/horse/'+str(index)+'/' for index in range(12)}
+        restrictions=[HTTPError(requests['0'],status,'restricted',{},None) for status in [401,403,429]]
+        restrictions += [OSError('curl: (22) The requested URL returned error: 403'),
+                         ValueError('Source returned an empty access verification page: '+requests['0'])]
+        for restriction in restrictions:
+            if isinstance(restriction,HTTPError):
+                self.addCleanup(restriction.close)
+            with self.subTest(error=str(restriction)), TemporaryDirectory() as directory:
+                corpus={'horses':{'retained':{'name':'existing horse'}},
+                        'failures':{'horses:1':{'url':requests['1'],'error':'previous failure'}},
+                        'records':{'retained':[{'race_id':'existing-race'}]}}
+                started=Barrier(3); stopped=Event(); fetched=[]
+                def read(url):
+                    fetched.append(url)
+                    started.wait(timeout=5)
+                    if url == requests['0']:
+                        raise restriction
+                    if not stopped.wait(timeout=5):
+                        raise AssertionError('access restriction did not stop collection')
+                    return '<html>valid profile</html>'
+                with patch.object(collector,'DATA',Path(directory)), \
+                     patch.object(collector,'Event',return_value=stopped), \
+                     patch.object(collector,'fetch',side_effect=read), \
+                     patch.object(collector,'parse_horse',side_effect=lambda html,url:{'name':url,'profile_links':{}}), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    with self.assertRaisesRegex(RuntimeError,'JBIS collection stopped.*completed records saved'):
+                        collector.collect('horses',requests,corpus,3)
+                saved=json.loads((Path(directory)/'source_records.json').read_text())
+                self.assertCountEqual(fetched,list(requests.values())[:3])
+                self.assertEqual(set(saved['horses']),{'retained','1','2'})
+                self.assertEqual(saved['horses']['retained'],{'name':'existing horse'})
+                self.assertEqual(saved['records'],{'retained':[{'race_id':'existing-race'}]})
+                self.assertEqual(set(saved['failures']),{'horses:0'})
+                self.assertIn(str(restriction),saved['failures']['horses:0']['error'])
+                self.assertEqual(saved,corpus)
+
+    def test_jbis_ordinary_fetch_and_parse_failures_continue_the_batch(self):
+        import contextlib
+        import io
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from urllib.error import HTTPError
+        import sync_racing as collector
+        requests={str(index):'https://www.jbis.or.jp/horse/'+str(index)+'/' for index in range(6)}
+        cases=[('fetch',HTTPError(requests['0'],404,'not found',{},None)),
+               ('fetch',OSError('curl: (28) Timeout')),
+               ('parse',ValueError('Missing horse profile')),
+               ('parse',ValueError('HTTP Error 403 in parsed text'))]
+        for stage,error in cases:
+            if isinstance(error,HTTPError):
+                self.addCleanup(error.close)
+            with self.subTest(stage=stage,error=str(error)), TemporaryDirectory() as directory:
+                corpus={}
+                def read(url):
+                    if stage == 'fetch' and url == requests['0']:
+                        raise error
+                    return '<html>valid profile</html>'
+                def parse(html,url):
+                    if stage == 'parse' and url == requests['0']:
+                        raise error
+                    return {'name':url,'profile_links':{}}
+                with patch.object(collector,'DATA',Path(directory)), \
+                     patch.object(collector,'fetch',side_effect=read) as fetched, \
+                     patch.object(collector,'parse_horse',side_effect=parse), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    collector.collect('horses',requests,corpus,3)
+                saved=json.loads((Path(directory)/'source_records.json').read_text())
+                self.assertCountEqual([call.args[0] for call in fetched.call_args_list],requests.values())
+                self.assertEqual(set(saved['horses']),set(requests)-{'0'})
+                self.assertEqual(set(saved['failures']),{'horses:0'})
+                self.assertEqual(saved,corpus)
+
+    def test_jbis_all_records_access_restriction_stops_before_the_next_horse(self):
+        import contextlib
+        import io
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import sync_racing as collector
+        first='https://www.jbis.or.jp/horse/0000000001/record/'
+        second='https://www.jbis.or.jp/horse/0000000002/record/'
+        complete='https://www.jbis.or.jp/horse/0000000001/record/all/'
+        with TemporaryDirectory() as directory:
+            corpus={'records':{'retained':[{'race_id':'existing-race'}]}}
+            with patch.object(collector,'DATA',Path(directory)), \
+                 patch.object(collector,'fetch',side_effect=[
+                     '<html><a href="'+complete+'">all records</a></html>',OSError('HTTP/2 429')]) as fetched, \
+                 patch.object(collector,'parse_record') as parse, contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(RuntimeError,'JBIS collection stopped'):
+                    collector.collect('records',{'first':first,'second':second},corpus,1)
+            saved=json.loads((Path(directory)/'source_records.json').read_text())
+            self.assertEqual([call.args[0] for call in fetched.call_args_list],[first,complete])
+            parse.assert_not_called()
+            self.assertEqual(saved['records'],{'retained':[{'race_id':'existing-race'}]})
+            self.assertEqual(set(saved['failures']),{'records:first'})
+            self.assertEqual(saved,corpus)
+
     def test_targeted_jbis_updates_keep_all_collection_phases_in_scope(self):
         import sync_racing as collector
         from tempfile import TemporaryDirectory
@@ -2842,6 +2946,16 @@ class JBISAncestorCollectionTests(unittest.TestCase):
         self.assertEqual(collect.call_count, 1)
         self.assertEqual(len(ancestor_profile_plan(ancestor_roots(original, corpus), corpus)), 1)
 
+    def test_new_ancestor_requests_precede_previous_failures_without_losing_retries(self):
+        from sync_racing import ancestor_roots, ancestor_profile_plan
+        original = {'one': {'cids': ['one'], 'jbis': self.url(1)}}
+        failed = str(2).zfill(10); fresh = str(3).zfill(10)
+        corpus = {'horses': {'root': self.profile(1)}, 'failures': {'horses:'+failed: {'error': '403'}}}
+        roots = ancestor_roots(original, corpus)
+        self.assertEqual(list(ancestor_profile_plan(roots, corpus)), [fresh, failed])
+        corpus['horses'][fresh] = {**self.profile(3), 'pedigree': []}
+        self.assertEqual(list(ancestor_profile_plan(roots, corpus)), [failed])
+
     def test_existing_parent_profile_reuses_the_shared_child_jbis_identity(self):
         from racing_pipeline.sources import shared_pedigree_ids
         nodes = {'child': {'parents': {'sire': 'father', 'dam': 'mother'}},
@@ -2889,6 +3003,86 @@ class JBISAncestorCollectionTests(unittest.TestCase):
              patch.object(collector, 'collect_catalog') as catalog, patch.object(collector, 'update_lock') as lock:
             collector.main()
             catalog.assert_called_once(); lock.assert_not_called()
+
+
+class JBISProfileIdentityTests(unittest.TestCase):
+    hid = '0000321274'
+    registered = '1997110161'
+
+    def fixture(self):
+        native = {'生年月日': '1997.04.09', '性別': '牡', '毛色': '鹿毛'}
+        pedigree = [{'name': name, 'url': 'https://www.jbis.or.jp/horse/'+identity+'/'} for name, identity in [
+            ('Green Dancer(USA)', '0000335293'), ('Nijinsky(CAN)', '0000333996'), ('Green Valley(FR)', '0000389590'),
+            ('Warranty Applied(USA)', '0000409944'), ('Monteverdi(IRE)', '0000340670'), ('Implied Warranty(USA)', '0000409943')]]
+        raw = {'id': self.hid, 'name': 'エイシンプレストン(USA)', 'profile': native, 'pedigree': pedigree,
+               'source_url': 'https://www.jbis.or.jp/horse/'+self.hid+'/'}
+        profile = {'生年月日': '1997年4月9日', '父': 'Green Dancer', '母': 'Warranty Applied'}
+        return raw, profile
+
+    def test_nonprototype_identity_requires_name_full_birthday_and_ordered_parent_pair(self):
+        from copy import deepcopy
+        from racing_pipeline.build import jbis_profile_registrations
+        raw, profile = self.fixture()
+        identities = {profile_identity('エイシンプレストン', profile): {self.registered}}
+        self.assertEqual(jbis_profile_registrations({'entrant': raw}, identities, {}), {self.registered: self.hid})
+        for field, value in [('name', '別の馬'), ('birthday', '1997年'), ('birthday', '1997.04.10'),
+                             ('birthday', '1997.02.30'), ('sire', 'Different Sire'), ('dam', ''), ('swap', '')]:
+            changed = deepcopy(raw)
+            if field == 'name': changed['name'] = value
+            elif field == 'birthday': changed['profile']['生年月日'] = value
+            elif field == 'swap': changed['pedigree'][0], changed['pedigree'][3] = changed['pedigree'][3], changed['pedigree'][0]
+            else: changed['pedigree'][0 if field == 'sire' else 3]['name'] = value
+            self.assertEqual(jbis_profile_registrations({'entrant': changed}, identities, {}), {}, field)
+        wrong_url = {**raw, 'source_url': 'https://db.netkeiba.com/horse/'+self.registered+'/'}
+        self.assertEqual(jbis_profile_registrations({'entrant': wrong_url}, identities, {}), {})
+
+    def test_bidirectional_uniqueness_preserves_conflicting_mappings_and_prototypes(self):
+        from racing_pipeline.build import jbis_profile_registrations
+        raw, profile = self.fixture(); identity = profile_identity('エイシンプレストン', profile)
+        identities = {identity: {self.registered}}
+        for established, protected in [({self.registered: 'different-jbis'}, ()),
+                                       ({'another-registration': self.hid}, ()), ({}, [self.registered])]:
+            self.assertEqual(jbis_profile_registrations({'entrant': raw}, identities, established, protected), {})
+        self.assertEqual(jbis_profile_registrations({'entrant': raw}, identities,
+                         {self.registered: 'registered-'+self.registered}), {self.registered: self.hid})
+        self.assertEqual(jbis_profile_registrations({'entrant': raw}, {identity: {self.registered, 'other'}}, {}), {})
+        other = {**raw, 'id': '0000000002', 'source_url': 'https://www.jbis.or.jp/horse/0000000002/'}
+        self.assertEqual(jbis_profile_registrations({'one': raw, 'two': other}, identities, {}), {})
+        different = profile_identity('エイシンプレストン', {**profile, '母': 'Different Dam'})
+        self.assertEqual(jbis_profile_registrations({'entrant': raw}, {**identities, different: {self.registered}}, {}), {})
+        conflicting = {**raw, 'profile': {**raw['profile'], '生年月日': '1997.04.10'}}
+        self.assertEqual(jbis_profile_registrations({'one': raw, 'two': conflicting}, identities, {}), {})
+
+    def test_compiler_reuses_jbis_card_parents_alias_and_approved_chinese_source(self):
+        from racing_pipeline import build as compiler
+        raw, profile = self.fixture()
+        net = {'id': self.registered, 'name': 'エイシンプレストン', 'en': 'Eishin Preston', 'profile': profile,
+               'source_url': 'https://db.sp.netkeiba.com/horse/'+self.registered+'/', 'parents': [
+                   {'role': '父', 'name': 'Green Dancer', 'id': '000a001353', 'source_url': 'https://db.sp.netkeiba.com/horse/000a001353/'},
+                   {'role': '母', 'name': 'Warranty Applied', 'id': '000a00ad6b', 'source_url': 'https://db.sp.netkeiba.com/horse/000a00ad6b/'}]}
+        jra = {**net, 'source_url': 'https://www.jra.go.jp/JRADB/accessU.html?CNAME=registered-profile'}
+        corpus = {'horses': {self.hid: raw}, 'netkeiba_entrants': {self.registered: net}, 'jra_entrants': {self.registered: jra}}
+        source = 'https://zh.wikipedia.org/wiki/%E6%A6%AE%E9%80%B2%E5%AF%B6%E8%B9%84'
+        alias = {'ja': net['name'], 'birthday': '1997-04-09', 'zh': '榮進寶蹄', 'source': source}
+        data = {'source_records.json': corpus, 'historical_sources.json': {'name_aliases': {'registered-'+self.registered: alias}}}
+        written = {}
+        with patch.object(compiler, 'read_json', side_effect=lambda path, default: data.get(path.name, default)), \
+             patch.object(compiler, 'read_window', side_effect=lambda path: {} if path.name=='horses_details.js' else []), \
+             patch.object(compiler, 'write_text', side_effect=lambda path, value: written.update({path.name: value})), \
+             patch('builtins.print'):
+            compiler.build()
+        catalog = json.loads(written['catalog.json']); card = catalog['cards'][self.hid]
+        self.assertNotIn('registered-'+self.registered, catalog['cards'])
+        self.assertEqual(catalog['card_aliases']['registered-'+self.registered], self.hid)
+        self.assertEqual(catalog['card_aliases']['registered-000a00ad6b'], '0000409944')
+        self.assertEqual([parent['id'] for parent in card['parents']], ['0000335293', '0000409944'])
+        self.assertEqual(card['zh'], '荣进宝蹄')
+        self.assertIn({'label': '马名资料', 'url': source}, card['sources'])
+        self.assertEqual({entry['url'] for entry in card['sources']} - {source},
+                         {raw['source_url'], net['source_url'], jra['source_url']})
+        self.assertEqual(catalog['horses'], {})
+        self.assertIs(source_display_alias(raw['name'], ['registered-'+self.registered], {'registered-'+self.registered: alias}), alias)
+        self.assertIsNone(source_display_alias('別の馬', ['registered-'+self.registered], {'registered-'+self.registered: alias}))
 
 
 class GermanArchiveTests(unittest.TestCase):

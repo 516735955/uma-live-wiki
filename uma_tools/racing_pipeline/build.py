@@ -70,7 +70,8 @@ def source_display_alias(value, source_keys, aliases):
     """Apply a matched result-card name only while its recorded raw name agrees."""
     for key in source_keys:
         entry = aliases.get(key)
-        if entry and (not entry.get('race_id') or norm(value) == norm(entry.get('ja'))):
+        if entry and (pedigree_name(value) == pedigree_name(entry.get('ja'))
+                      or not entry.get('ja') and not entry.get('race_id')):
             return entry
     return None
 
@@ -243,6 +244,41 @@ def prototype_registrations(originals, profiles, registered_profiles):
         candidates = registered_profiles.get(identity, set()) if identity else set()
         if len(candidates) == 1: matches[next(iter(candidates))].add(key)
     return {registered: next(iter(keys)) for registered, keys in matches.items() if len(keys) == 1}
+
+
+def jbis_profile_registrations(profiles, registered_profiles, established, protected=()):
+    """Join unique full identities while preserving established registrations."""
+    by_identity = defaultdict(set)
+    jbis_identities = defaultdict(set)
+    for raw in profiles.values():
+        hid = horse_identity(raw.get('source_url', ''))
+        parents = raw.get('pedigree', [])
+        if not hid or hid != raw.get('id') or len(parents) < 4:
+            continue
+        profile = {**raw.get('profile', {}), '父': parents[0].get('name', ''), '母': parents[3].get('name', '')}
+        identity = profile_identity(raw.get('name', ''), profile)
+        if identity:
+            by_identity[identity].add(hid)
+            jbis_identities[hid].add(identity)
+    registered_identities = defaultdict(set)
+    for identity, registrations in registered_profiles.items():
+        for registered in registrations:
+            registered_identities[registered].add(identity)
+    known = defaultdict(set)
+    for registered, hid in established.items():
+        known[hid].add(registered)
+    matches = {}
+    for identity, hids in by_identity.items():
+        registrations = registered_profiles.get(identity, set())
+        if len(hids) != 1 or len(registrations) != 1:
+            continue
+        hid, registered = next(iter(hids)), next(iter(registrations))
+        if (registered in protected or len(jbis_identities[hid]) != 1 or len(registered_identities[registered]) != 1
+                or established.get(registered) not in [None, hid, 'registered-' + registered]
+                or known[hid] - {registered}):
+            continue
+        matches[registered] = hid
+    return matches
 
 
 def person_history(records, role):
@@ -474,6 +510,12 @@ def build():
         if registered in prototype_by_registered and prototype_by_registered[registered] != key: continue
         prototype_by_registered[registered] = key
         registered_to_node[registered] = horse_identity(originals[key]['jbis'])
+    jbis_registrations = jbis_profile_registrations(corpus.get('horses', {}), registered_profiles,
+                                                 registered_to_node, prototype_by_registered)
+    registered_to_node.update(jbis_registrations)
+    for key, hid in legacy_to_node.items():
+        if hid.startswith('registered-') and hid.removeprefix('registered-') in jbis_registrations:
+            legacy_to_node[key] = jbis_registrations[hid.removeprefix('registered-')]
     nar_registered={}
     for lineage,raw in regional.get('horses',{}).items():
         candidates=registered_profiles.get(profile_key(raw.get('name',''),raw.get('profile',{})),set())
@@ -681,7 +723,7 @@ def build():
         by_number={row['number']:row for row in jbis['entrants']}
         for row in jra['entrants']:
             other=by_number.get(row['number'])
-            if not other or norm(other['horse']['name'])!=norm(row['horse']['name']):continue
+            if not other or pedigree_name(other['horse']['name'])!=pedigree_name(row['horse']['name']):continue
             if other['place']!=row['place'] or other['time']!=row['time']:continue
             hid=horse_identity(other['horse']['url']);registered=row.get('registered_id')
             previous=registered_to_node.get(registered)
@@ -968,6 +1010,7 @@ def build():
             item.setdefault('parent_references', profile['parents'])
             item.setdefault('parent_names', [zh(parent) for parent in profile['parents']])
 
+    registered_to_node = parent_registration_links(corpus.get('netkeiba_entrants', {}), registered_to_node, nodes, edges)
     for registered, raw in corpus.get('netkeiba_entrants', {}).items():
         hid = registered_to_node.get(registered, 'registered-' + registered)
         item = nodes.setdefault(hid, {'id': hid, 'ja': raw['name'], 'zh': zh(raw['name']),
@@ -977,6 +1020,8 @@ def build():
                 if not item.setdefault('profile', {}).get(field): item['profile'][field] = value
         if raw.get('en') and not item.get('en'): item['en'] = raw['en']
         item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url'], *([raw['identity_source']] if raw.get('identity_source') else [])]))
+        label,name_source=horse_name(raw['name'],'registered-'+registered)
+        if name_source:item.update(zh=label,name_source=name_source)
         primary = corpus.get('jra_entrants', {}).get(registered, {}).get('profile', {})
         if not registered_parent_pair_matches(primary, raw.get('parents', []), corpus.get('netkeiba_entrants', {})): continue
         parents = list(edges.get(hid, ['', '']))
@@ -998,7 +1043,7 @@ def build():
         item['parent_names']=[zh(p.get('父','')),zh(p.get('母',''))]
         item['parent_references']=[p.get('父',''),p.get('母','')]
         item['source_urls']=list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), raw['source_url']]))
-        label,name_source=horse_name(item['ja'],'registered-'+registered)
+        label,name_source=horse_name(raw.get('name') or item['ja'],'registered-'+registered)
         if name_source:item.update(zh=label,name_source=name_source)
         if raw.get('en'):item['en']=raw['en']
     for lineage,raw in regional.get('horses',{}).items():
