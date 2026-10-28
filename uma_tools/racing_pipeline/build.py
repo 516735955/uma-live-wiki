@@ -71,7 +71,9 @@ def connect_jra_registration_dates(horses, profiles):
             continue
         try: calendar_date.fromisoformat(removed)
         except ValueError: continue
-        item['facts']=[fact for fact in item.get('facts',[]) if fact[0] != '竞赛登记注销']+[['竞赛登记注销',removed]]
+        known=next((fact for fact in item.get('facts',[]) if fact[0]=='竞赛登记注销'),None)
+        if known and known[1]!=removed: continue
+        if known is None: item.setdefault('facts',[]).append(['竞赛登记注销',removed])
         sources=item.setdefault('sources',[])
         if not any(entry.get('url') == source for entry in sources):
             sources.append({'label':'JRA · 竞赛马登记资料','url':source})
@@ -1456,7 +1458,6 @@ def build():
             return included_achievement(honor,item['honors'],featured_only=True)
         ranked=sorted([h for h in item['honors'] if not included_in_composite(h) and not (triple and h['title'] in ['德比马','经典二冠','不败二冠','牝马三冠'])],key=lambda h:(0 if h.get('featured') and h['category']=='achievement' else 1 if h['category']=='hall' else 2 if h.get('featured') else 3 if h['category']=='achievement' else 5 if h['title']=='特别奖' else 4,-len(h['races']),-max(h['years'],default=0)))
         for honor in item['honors']: honor['featured']=honor in ranked[:3]
-    connect_jra_registration_dates(catalog['horses'],corpus.get('jra_horses',{}))
     for key,item in catalog['courses'].items():
         entry=official.get('courses',{}).get(key.removeprefix('course-'))
         if not entry: continue
@@ -1875,6 +1876,7 @@ def build():
             if item.get('records'):
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
+    connect_jra_registration_dates(catalog['horses'],corpus.get('jra_horses',{}))
     connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference,
                               overrides.get('source_identities', {}).get('memorial_sites', {}))
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}

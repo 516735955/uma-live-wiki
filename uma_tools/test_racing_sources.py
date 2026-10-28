@@ -3595,6 +3595,11 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(catalog['lighthello']['facts'],horse['facts']+[['竞赛登记注销','1997-08-30']])
         self.assertEqual(catalog['lighthello']['sources'],[{'label':'JRA · 竞赛马登记资料','url':source}])
         self.assertEqual(catalog['lighthello']['paragraphs'],[])
+        manual=deepcopy(horse)
+        manual['facts'].append(['竞赛登记注销','1997-08-29'])
+        catalog={'lighthello':deepcopy(manual)}
+        connect_jra_registration_dates(catalog,{'lighthello':profile})
+        self.assertEqual(catalog['lighthello'],manual)
         for changed in [{**profile,'profile':{}},
                         {**profile,'profile':{'登録抹消日':'1997-02-30'}},
                         {**profile,'profile':{'登録抹消日':'1997-8-30'}},
