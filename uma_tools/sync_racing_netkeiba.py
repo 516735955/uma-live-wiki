@@ -348,7 +348,7 @@ def collect(args):
                 fields_race=item['fields'].get(record['date'])
                 local=overseas_local_reference(record,item['calendar'].values())
                 covered_day=local['date'] if local else record['date']
-                if record.get('place') in ['取消','除外'] or not fields_race and (key,covered_day,str(record.get('place'))) in covered:
+                if not fields_race and (record.get('place') in ['取消','除外'] or (key,covered_day,str(record.get('place'))) in covered):
                     continue
                 established = item['calendar'].get(record['date'],{})
                 corrections = placing_corrections.get(record['source_url'], {})
@@ -383,7 +383,8 @@ def collect(args):
                     'distance':race.get('distance'),'surface':race.get('surface','')})
     if not args.cache_only and not browser_error:
         try:
-            urls = sorted((url for url in requests if args.refresh or not cached(url)),key=lambda url:all(row.get('needs_fields') for row in requests[url]))
+            urls = sorted((url for url in requests if args.refresh or not cached(url)),
+                          key=lambda url: (url in failures, all(row.get('needs_fields') for row in requests[url])))
             browser_fetch(urls[:args.limit],args.refresh)
         except RuntimeError as error:
             browser_error = str(error)
@@ -423,6 +424,9 @@ def collect(args):
                 failures.pop(record['source_url'],None)
     profile_error = '' if getattr(args,'results_only',False) else collect_entrant_profiles(corpus, args)
     browser_error = browser_error or profile_error
+    failed_request = re.search(r'netkeiba browser stopped \((?:timeout|transport error); (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/)', browser_error, re.I)
+    if failed_request:
+        failures[failed_request[1]] = browser_error
     write_text(DESTINATION,json.dumps(corpus,ensure_ascii=False,separators=(',',':'))+'\n')
     print(f'netkeiba full results saved {saved}; unresolved sources {len(failures)}',flush=True)
     if browser_error:
