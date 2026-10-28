@@ -122,7 +122,8 @@ export function createRacing(deps) {
       if (racingKind.value==='people' && racingRole.value!=='jockey') {
         racingRecordQuery.value=''; racingRecordHorse.value=''; racingRecordYear.value=''; racingRecordPlace.value=''; racingRecordPage.value=1;
       }
-      const supplementaryTab = ['images','anime'].includes(racingTab.value) ||
+      const supplementaryTab = racingTab.value==='images' ||
+        (racingTab.value==='anime' && ['horses','events','races'].includes(racingKind.value)) ||
         (racingTab.value==='related' && !['horses','races'].includes(racingKind.value)) ||
         (racingTab.value==='visits' && racingKind.value==='farms') ||
         (racingTab.value==='tracks' && racingKind.value==='courses') ||

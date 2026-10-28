@@ -667,6 +667,8 @@ async function racingRecoveryRegressions() {
     ['races/race?tab=pedigree','results'],
     ['races/race?tab=anime','anime'],
     ['races/race?tab=tracks','results'],
+    ['racecourses/course?tab=anime','profile'],
+    ['racing-people/person?role=jockey&tab=anime','profile'],
     ['racing-people/byerleyturk?role=trainer&tab=records','profile'],
     ['racing-people/person?role=trainer&tab=related','related'],
     ['farms/farm?tab=visits','visits'],
