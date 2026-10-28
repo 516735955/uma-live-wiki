@@ -158,19 +158,64 @@ def horse_profile(html, url, expected_name, identity_profiles=(), parent_profile
 def parent_registration_links(profiles, registered_to_node, nodes, edges):
     """Anchor parent registrations through an established child and ordered parent pair."""
     links = dict(registered_to_node)
+
+    def ordered(raw):
+        parents = raw.get('parents', [])
+        if len(parents) != 2: return []
+        roles = [parent.get('role') for parent in parents]
+        if not any(roles): return parents
+        if set(roles) != {'父', '母'}: return []
+        return sorted(parents, key=lambda parent: parent['role'] != '父')
+
+    def facts(raw):
+        profile = raw.get('profile', {})
+        value = str(profile.get('生年月日') or raw.get('birthdate') or raw.get('birthday') or raw.get('born') or '')
+        match = re.search(r'(\d{4})(?:[年./-]\s*(\d{1,2})[月./-]\s*(\d{1,2}))?', value)
+        birthday = tuple(int(part) for part in match.groups() if part) if match else ()
+        sex = str(profile.get('性別') or raw.get('sex') or '').lower()
+        sex = {'牡':'male', '牡馬':'male', 'male':'male', '牝':'female', '牝馬':'female', 'female':'female',
+               '騸':'gelding', 'セン':'gelding', 'セ':'gelding', 'gelding':'gelding'}.get(sex, '')
+        return birthday, sex
+
+    def conflicts(first, second):
+        (a, sa), (b, sb) = facts(first), facts(second)
+        if a and b and (a[0] != b[0] or len(a) == len(b) == 3 and a != b): return True
+        return bool(sa and sb and (sa == 'female') != (sb == 'female'))
+
+    def compatible(registered, hid, peers):
+        raw = profiles.get(registered, {})
+        if conflicts(raw, nodes.get(hid, {})): return False
+        for other in peers:
+            previous = profiles.get(other, {})
+            if conflicts(raw, previous): return False
+            first, second = ordered(raw), ordered(previous)
+            if first and second:
+                for a, b in zip(first, second):
+                    aid, bid = a.get('id'), b.get('id')
+                    if aid and bid and aid != bid and (not links.get(aid) or links.get(aid) != links.get(bid)):
+                        return False
+        return True
+
     while True:
         proposed = {}
         for registered, raw in profiles.items():
             child = links.get(registered)
             parents = edges.get(child, [])
-            incoming = raw.get('parents', [])
-            if len(parents) != 2 or not all(parents) or len(incoming) != 2: continue
+            incoming = ordered(raw)
+            if (len(parents) != 2 or not all(parents) or len(incoming) != 2
+                    or child in parents or parents[0] == parents[1]
+                    or registered in [parent.get('id') for parent in incoming]
+                    or incoming[0].get('id') == incoming[1].get('id')): continue
             if not all(pedigree_name(parent['name']) in {pedigree_name(nodes.get(hid, {}).get(field)) for field in ['ja', 'en']}
                        and links.get(parent['id'], hid) == hid for parent, hid in zip(incoming, parents)):
                 continue
             for parent, hid in zip(incoming, parents): proposed.setdefault(parent['id'], set()).add(hid)
         additions = {registered: next(iter(candidates)) for registered, candidates in proposed.items()
                      if len(candidates) == 1 and registered not in links}
+        peers = {}
+        for registered, hid in {**links, **additions}.items(): peers.setdefault(hid, []).append(registered)
+        additions = {registered: hid for registered, hid in additions.items()
+                     if compatible(registered, hid, [other for other in peers[hid] if other != registered])}
         if not additions: return links
         links.update(additions)
 

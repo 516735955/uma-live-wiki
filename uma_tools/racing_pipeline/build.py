@@ -12,7 +12,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record
+from racing_pipeline.sources import horse_identity, horse_profile_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
 from racing_pipeline.netkeiba import registered_parent_pair_matches
@@ -537,8 +537,8 @@ def build():
     legacy_profile_aliases = {}
     for node in pedigree.get('nodes',[]):
         target=pedigree_by_id[canonical_pedigree(node['id'])]
-        profile_hid=horse_identity(target.get('profile_url',''))
-        hid = legacy_jbis.get(target['id']) or horse_identity(target.get('metadata_source_url','')) or profile_hid
+        profile_hid=horse_profile_identity(target.get('profile_url',''))
+        hid = legacy_jbis.get(target['id']) or profile_hid
         registered = horse_key(target.get('profile_url',''))
         if not hid and registered: hid = registered_to_node.get(registered,'registered-'+registered)
         legacy_to_node[node['id']] = hid or 'pedigree-'+target['id']

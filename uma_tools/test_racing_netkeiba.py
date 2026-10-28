@@ -459,6 +459,35 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertEqual(parent_registration_links(profiles, {}, nodes, edges), {})
         self.assertEqual(parent_registration_links(profiles, {'1': 'child', '3': 'other'}, nodes, edges), {'1': 'child', '3': 'other'})
 
+    def test_parent_registration_rejects_known_conflicts_and_cycles(self):
+        def parent(pid, name, role): return {'id': pid, 'name': name, 'role': role}
+        profiles = {
+            'child': {'parents': [parent('new', 'Skylarking', '母'), parent('sire', 'Karim Sire', '父')]},
+            'new': {'profile': {'生年月日': '1947年1月1日', '性別': '牝'},
+                    'parents': [parent('mirza', 'Mirza', '父'), parent('jennie', 'Jennie', '母')]},
+            'old': {'profile': {'生年月日': '1950年1月1日', '性別': '牝'},
+                    'parents': [parent('precipitation', 'Precipitation', '父'), parent('woodlark', 'Woodlark', '母')]},
+        }
+        nodes = {'s': {'en': 'Karim Sire'}, 'd': {'en': 'Skylarking', 'born': 1950}}
+        edges = {'c': ['s', 'd']}
+        links = {'child': 'c', 'old': 'd'}
+        self.assertNotIn('new', parent_registration_links(profiles, links, nodes, edges))
+        profiles['new']['profile']['生年月日'] = '1950年1月1日'
+        self.assertNotIn('new', parent_registration_links(profiles, links, nodes, edges))
+        profiles['new']['parents'] = profiles['old']['parents']
+        profiles['new']['profile']['性別'] = '牡'
+        self.assertNotIn('new', parent_registration_links(profiles, links, nodes, edges))
+        profiles['new']['profile']['性別'] = '牝'
+        profiles['new']['profile']['生年月日'] = '1950年2月1日'
+        self.assertNotIn('new', parent_registration_links(profiles, links, nodes, edges))
+        profiles['new']['profile']['生年月日'] = '1950年1月1日'
+        self.assertEqual(parent_registration_links(profiles, links, nodes, edges)['new'], 'd')
+        profiles['new']['profile']['性別'] = 'セ'
+        profiles['old']['profile']['性別'] = '牡'
+        self.assertEqual(parent_registration_links(profiles, links, nodes, edges)['new'], 'd')
+        self.assertNotIn('new', parent_registration_links(profiles, links, nodes, {'c': ['s', 's']}))
+        self.assertNotIn('new', parent_registration_links(profiles, links, nodes, {'c': ['c', 'd']}))
+
     def test_official_parent_names_do_not_skip_linked_ancestor_collection(self):
         registered = '1985100177'
         horse = {'name': 'ヒットパレル', 'url': 'https://db.sp.netkeiba.com/horse/'+registered+'/'}

@@ -87,6 +87,16 @@ def horse_identity(url):
     return match[1] if match else ''
 
 
+def horse_profile_identity(url):
+    """A JBIS horse's own profile, excluding its descendant pedigree pages."""
+    from urllib.parse import urlsplit
+    parsed = urlsplit(str(url or ''))
+    if parsed.scheme not in ['http', 'https'] or parsed.hostname not in ['www.jbis.or.jp','jbis.or.jp','www.jbis.jp','jbis.jp']:
+        return ''
+    match = re.fullmatch(r'/horse/([0-9a-f]+)/?', parsed.path)
+    return match[1] if match else ''
+
+
 def pedigree_name(value):
     value = unicodedata.normalize('NFKC',str(value or '')).casefold()
     value = re.sub(r'\((?:jpn|usa|gb|ire|fr|can|aus|nz|ger|arg|chi|ity)\)|\s+','',value)
@@ -118,10 +128,24 @@ def shared_pedigree_ids(originals, nodes, canonical, profiles):
         identity = horse_identity(horse.get('jbis',''))
         if child in nodes and identity:
             links[child] = identity
+    profile_by_id = {}
+    for raw in profiles.values():
+        identity = horse_profile_identity(raw.get('source_url',''))
+        if identity and raw.get('id') == identity:
+            profile_by_id.setdefault(identity, []).append(raw)
     for key, node in nodes.items():
-        identity = horse_identity(node.get('metadata_source_url',''))
-        if identity:
-            links.setdefault(canonical(key),identity)
+        own_identity = horse_profile_identity(node.get('profile_url',''))
+        if own_identity:
+            links.setdefault(canonical(key), own_identity)
+            continue
+        identity = horse_profile_identity(node.get('metadata_source_url',''))
+        year = re.search(r'\b\d{4}\b', str(node.get('born') or node.get('birthdate') or ''))
+        if not identity or not year: continue
+        for raw in profile_by_id.get(identity, []):
+            birth = re.search(r'\b\d{4}', raw.get('profile', {}).get('生年月日', ''))
+            if birth and birth[0] == year[0] and pedigree_name(raw.get('name')) in pedigree_spellings(node):
+                links.setdefault(canonical(key),identity)
+                break
 
     def bind_pair(child, entries):
         parents = nodes.get(child,{}).get('parents',{})

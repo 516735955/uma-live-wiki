@@ -3418,6 +3418,38 @@ class NameCollectionTests(unittest.TestCase):
 
 
 class PedigreeIdentityTests(unittest.TestCase):
+    def test_pedigree_page_is_not_each_ancestors_own_jbis_profile(self):
+        from racing_pipeline.sources import horse_profile_identity
+        from racing_pipeline.netkeiba import horse_key
+        source='https://www.jbis.or.jp/horse/0000336090/pedigree/'
+        nodes={key:{'metadata_source_url':source} for key in
+               ['majestic_light','majestic_prince','irradiate','gay_hostess','ribot','high_voltage']}
+        nodes['majestic_light']['profile_url']='https://www.jbis.or.jp/horse/0000336090/'
+        nodes['high_voltage']['profile_url']='https://db.netkeiba.com/horse/000a00766f/'
+        nodes['ribot']['profile_url']='https://db.netkeiba.com/horse/000a000fdf/'
+        self.assertEqual(shared_pedigree_ids({},nodes,lambda key:key,{}),{'majestic_light':'0000336090'})
+        self.assertEqual(horse_profile_identity(source),'')
+        self.assertEqual(horse_profile_identity(nodes['majestic_light']['profile_url']),'0000336090')
+        self.assertEqual(horse_profile_identity('https://www.jbis.or.jp/horse/0000336090/'),'0000336090')
+        self.assertEqual(horse_profile_identity('https://www.jbis.or.jp/horse/0000336090'),'0000336090')
+        self.assertEqual(horse_profile_identity('/horse/0000336090/'),'')
+        self.assertEqual(horse_profile_identity('https://db.netkeiba.com/horse/000a00766f/'),'')
+        self.assertEqual(horse_key('https://db.netkeiba.com/horse/000a00766f/'),'000a00766f')
+        resolved={key:horse_identity(node.get('profile_url',''))
+                  or ('registered-'+horse_key(node['profile_url']) if horse_key(node.get('profile_url','')) else 'pedigree-'+key)
+                  for key,node in nodes.items()}
+        self.assertEqual(len(set(resolved.values())),6)
+        self.assertEqual(resolved['ribot'],'registered-000a000fdf')
+        self.assertEqual(resolved['high_voltage'],'registered-000a00766f')
+        source='https://www.jbis.or.jp/horse/0000388621/'
+        root={'one':{'ja':'Fun Fair','born':1940,'metadata_source_url':source},
+              'two':{'ja':'Cora Deans','born':1932,'metadata_source_url':source}}
+        self.assertEqual(shared_pedigree_ids({},root,lambda key:key,{}),{})
+        raw={'id':'0000388621','name':'Fun Fair','source_url':source,'profile':{'生年月日':'1940.03.01'}}
+        self.assertEqual(shared_pedigree_ids({},root,lambda key:key,{'raw':raw}),{'one':'0000388621'})
+        raw['profile']['生年月日']='1941.03.01'
+        self.assertEqual(shared_pedigree_ids({},root,lambda key:key,{'raw':raw}),{})
+
     def test_result_parent_links_create_cards_without_inventing_or_overwriting_facts(self):
         from racing_pipeline.build import connect_result_parents
         existing={'id':'0000333790','ja':'existing','zh':'绿山','source_url':'existing-source',
@@ -3511,6 +3543,9 @@ class PedigreeIdentityTests(unittest.TestCase):
     def test_existing_external_identity_conflict_preserves_the_known_mapping(self):
         nodes, originals, profiles = self.fixture()
         nodes['mother']['metadata_source_url'] = 'https://www.jbis.or.jp/horse/0099/'
+        nodes['mother']['born'] = 1974
+        profiles['mother']={'id':'0099','name':'アテナトウショウ','source_url':'https://www.jbis.or.jp/horse/0099/',
+                            'profile':{'生年月日':'1974.01.01'}}
         links = shared_pedigree_ids(originals,nodes,lambda key:key,profiles)
         self.assertEqual(links['mother'],'0099')
         self.assertNotIn('grandmother',links)
