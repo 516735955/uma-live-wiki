@@ -10964,7 +10964,7 @@
       "metadata_source_url": "https://db.netkeiba.com/horse/000a00097b/",
       "parents": {
         "sire": "nearco",
-        "dam": "skylarking",
+        "dam": "skylarking_1947",
         "source": "netkeiba",
         "source_url": "https://db.netkeiba.com/horse/ped/000a00097b/"
       }
@@ -11080,13 +11080,49 @@
       "sex": "female",
       "born": 1950,
       "country": "GB",
-      "metadata_source_url": "https://db.netkeiba.com/horse/000a007a5c/",
+      "metadata_source_url": "https://db.netkeiba.com/horse/000a007f04/",
       "parents": {
         "sire": "netkeiba_000a000fbf",
         "dam": "netkeiba_000a007e69",
         "source": "netkeiba",
         "source_url": "https://db.netkeiba.com/horse/ped/000a007f04/"
       }
+    },
+    {
+      "id": "skylarking_1947",
+      "zh": "嬉戏",
+      "ja": "Skylarking",
+      "en": "Skylarking",
+      "profile_url": "https://db.netkeiba.com/horse/000a007a5c/",
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a007a5c/",
+      "sex": "female",
+      "born": 1947,
+      "parents": {
+        "sire": "netkeiba_000a00147b",
+        "dam": "netkeiba_000a007fde",
+        "source": "netkeiba",
+        "source_url": "https://db.sp.netkeiba.com/horse/000a007a5c/"
+      }
+    },
+    {
+      "id": "netkeiba_000a00147b",
+      "zh": "米尔扎",
+      "ja": "Mirza",
+      "en": "Mirza",
+      "profile_url": "https://db.netkeiba.com/horse/000a00147b/",
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a00147b/",
+      "sex": "male",
+      "born": 1935
+    },
+    {
+      "id": "netkeiba_000a007fde",
+      "zh": "珍妮",
+      "ja": "Jennie",
+      "en": "Jennie",
+      "profile_url": "https://db.netkeiba.com/horse/000a007fde/",
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a007fde/",
+      "sex": "female",
+      "born": 1936
     },
     {
       "id": "beau_son",
@@ -23378,20 +23414,22 @@
       "zh": "嘉年华",
       "ja": "ファンフェア",
       "en": "Fun Fair",
+      "profile_url": "https://db.netkeiba.com/horse/000a001419/",
       "sex": "male",
       "born": 1940,
       "country": "GB",
-      "metadata_source_url": "https://www.jbis.jp/horse/0000388621/"
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a001419/"
     },
     {
       "id": "cora_deans",
       "zh": "科拉·迪恩斯",
       "ja": "コラディーンズ",
       "en": "Cora Deans",
+      "profile_url": "https://db.netkeiba.com/horse/000a00744f/",
       "sex": "female",
       "born": 1932,
       "country": "GB",
-      "metadata_source_url": "https://www.jbis.jp/horse/0000388621/"
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a00744f/"
     },
     {
       "id": "mourne",
