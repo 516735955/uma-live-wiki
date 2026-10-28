@@ -57,7 +57,7 @@ export const template = `
       <span class="horse-row-main">
         <b>{{ item.zh }}</b>
         <span class="horse-row-ja">{{ [item.ja,item.en].filter((value,index,values)=>value && values.indexOf(value)===index).join(' · ') }}</span>
-        <span class="horse-row-meta">{{ (racingKind==='events' ? [item.country,item.grade,item.surface,item.distance ? racingNumber(item.distance)+' 米' : '',item.description] : racingKind==='people' ? [item.affiliation,item.status,item.related_names?.length ? '关联原型：'+item.related_names.slice(0,3).join('、')+(item.related_names.length>3?'等':'') : ''] : racingKind==='farms' ? [item.country,item.region,item.function,item.status,item.description] : racingKind==='clubs' ? [item.type,item.description] : racingKind==='courses' ? [item.country,item.region,item.status,item.description] : [item.date,item.country,item.grade,item.course_name,item.description]).filter(Boolean).join(' · ') }}</span>
+        <span class="horse-row-meta">{{ racingDirectoryMeta(item) }}</span>
       </span>
       <span class="horse-row-go">查看 <em>→</em>
       </span>
@@ -104,7 +104,7 @@ export const template = `
         <button v-for="honor in racingContent.honors.filter(h=>h.featured).slice(0,3)" :key="honor.id" class="horse-award-chip" @click="racingHonor(honor.id)">{{ honor.title }}</button>
       </div>
       <div class="hero-chip-row">
-        <template v-for="source in racingContent.sources?.slice(0,2)" :key="source.url">
+        <template v-for="source in racingSources.slice(0,2)" :key="source.url">
           <form v-if="source.method==='POST'" :action="source.url" method="post" target="_blank" class="racing-source-form">
             <input v-for="field in source.fields" :key="field[0]" type="hidden" :name="field[0]" :value="field[1]">
             <button type="submit" class="horse-link-chip">{{ source.label }} ↗</button>
@@ -397,11 +397,11 @@ export const template = `
       </div>
     </section>
   </template>
-  <section v-if="racingContent.sources?.length>2" class="entity-section">
+  <section v-if="racingSources.length>2" class="entity-section">
     <ui-disclosure :open="racingSourcesOpen" @toggle="racingSourcesOpen=!racingSourcesOpen">
-      <template #title><b>更多来源</b></template><template #meta>{{ racingContent.sources.length-2 }} 项</template>
+      <template #title><b>更多来源</b></template><template #meta>{{ racingSources.length-2 }} 项</template>
       <div class="hero-chip-row">
-        <template v-for="source in racingContent.sources.slice(2)" :key="source.url">
+        <template v-for="source in racingSources.slice(2)" :key="source.url">
           <form v-if="source.method==='POST'" :action="source.url" method="post" target="_blank" class="racing-source-form">
             <input v-for="field in source.fields" :key="field[0]" type="hidden" :name="field[0]" :value="field[1]">
             <button type="submit" class="horse-link-chip">{{ source.label }} ↗</button>
@@ -480,4 +480,6 @@ bindings.push('racingPrizesOpen','racingTogglePrizes');
 bindings.push('racingSourcesOpen');
 bindings.push('racingSummaryOpen','racingToggleSummary');
 bindings.push('racingTargetId');
+bindings.push('racingDirectoryMeta');
+bindings.push('racingSources');
 bindings.push('pedigreeStatus','pedigreeError');

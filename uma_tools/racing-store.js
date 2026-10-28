@@ -72,6 +72,7 @@ class RacingStore {
       return {...summary,
         affiliation:selectedFacts.find(([label])=>label==='所属')?.[1] || '',
         function:selectedFacts.find(([label])=>label==='职能')?.[1] || '',
+        grade_label:selectedFacts.find(([label,value])=>/^级别/.test(label) && value===item.grade)?.[0] || '',
         status:profile.status || summary.status || '',
         related_names:(profile.related_horses || related_horses || []).map(horse=>horse.zh),
       };

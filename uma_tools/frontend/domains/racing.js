@@ -24,6 +24,14 @@ export function createRacing(deps) {
     const item = racingDetail.value;
     return item?.identities?.[racingRole.value] ? {...item,...item.identities[racingRole.value]} : item;
   });
+  const racingSources=deps.computed(()=>{
+    const sources=[...(racingContent.value?.sources||[])];
+    if(racingKind.value==='races') {
+      const replay=sources.findIndex(source=>/官方.*(?:回放|视频|回顾|映像)/.test(source.label||''));
+      if(replay>1)sources.splice(1,0,sources.splice(replay,1)[0]);
+    }
+    return sources;
+  });
   const racingAnime=deps.computed(()=>{
     const groups=new Map();
     for(const entry of racingContent.value?.anime||[]) {
@@ -202,6 +210,19 @@ export function createRacing(deps) {
   const racingPageCount=deps.computed(()=>Math.max(1,Math.ceil(racingTotal.value/30)));
   const racingPages=deps.computed(()=>deps.pagerList(racingPage.value,racingPageCount.value));
   const racingNumber = value => value===null||value===undefined||value===''?'—':Number(value).toLocaleString('zh-CN',{maximumFractionDigits:3});
+  function racingDirectoryMeta(item) {
+    const grade=item.grade ? (item.grade_label ? item.grade_label+'：' : '')+item.grade : '';
+    const names=item.related_names||[];
+    const related=names.length ? '关联原型：'+names.slice(0,3).join('、')+(names.length>3?'等':'') : '';
+    const fields={
+      events:[item.country,grade,item.surface,item.distance ? racingNumber(item.distance)+' 米' : '',item.description],
+      people:[item.affiliation,item.status,related],
+      farms:[item.country,item.region,item.function,item.status,item.description],
+      clubs:[item.type,item.description],
+      courses:[item.country,item.region,item.status,item.description],
+    };
+    return (fields[racingKind.value]||[item.date,item.country,item.grade,item.course_name,item.description]).filter(Boolean).join(' · ');
+  }
   function racingMoney(value,currency='JPY',unit=10000) {
     if(value===null||value===undefined||value==='')return '—';
     const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',NZD:'新西兰元',CAD:'加元',FRF:'法国法郎',DEM:'德国马克'};
@@ -275,7 +296,19 @@ export function createRacing(deps) {
     window.renderBloodGraphInDetail(box,cid,{selected:racingNode.value});
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
-  return {racingCardId,racingCardError,racingCardLoading,racingPedigreeError,racingFiltered,racingRecordsFiltered,racingSectionLabel,racingClearSearch,racingClearRecords,racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,racingActive,racingKind,racingDetail,racingTargetId,racingContent,racingAnime,racingList,racingTotal,racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRecordInput,racingCourseGroups,racingCourseSingles,racingCourseGroupOpen,racingToggleCourseGroup,racingRecordHref,racingRestoreLocation,start(){
+  return {
+    racingSources,racingDirectoryMeta,racingCardId,racingCardError,racingCardLoading,racingPedigreeError,
+    racingFiltered,racingRecordsFiltered,racingSectionLabel,racingClearSearch,racingClearRecords,
+    racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,
+    racingActive,racingKind,racingDetail,racingTargetId,racingContent,racingAnime,racingList,racingTotal,
+    racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,
+    racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,
+    racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,
+    racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,
+    racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,
+    racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRecordInput,
+    racingCourseGroups,racingCourseSingles,racingCourseGroupOpen,racingToggleCourseGroup,racingRecordHref,racingRestoreLocation,
+    start(){
     window.addEventListener('keydown',event=>{if(event.key==='Escape' && racingCardId.value)racingCloseCard();});
     window.addEventListener('message',event=>{
       const frame=document.querySelector('.racing-pedigree');
