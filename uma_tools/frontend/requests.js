@@ -60,6 +60,20 @@ export function routeRequest(path) {
   if (area === 'events') return section ? catalog('event', { id: section }) : catalog('events', params);
   if (area !== 'database') return null;
   if (section === 'voice-actors') return catalog(section, id ? { id } : { scope: 'index' });
+  const racingKinds = { 'race-series': 'events', races: 'races', 'racing-people': 'people', farms: 'farms', clubs: 'clubs', racecourses: 'courses', jockeys: 'people', trainers: 'people' };
+  const racingKind = section === 'horses' && id ? 'horses' : racingKinds[section];
+  if (racingKind) {
+    const page = Number(params.page);
+    const query = id ? { kind: racingKind, id } : {
+      kind: racingKind,
+      q: params.q || '',
+      page: Number.isSafeInteger(page) && page > 0 ? page : 1,
+      ...Object.fromEntries(['country', 'region', 'grade', 'surface', 'distance', 'type', 'status', 'affiliation'].map(key => [key, params[key] || ''])),
+    };
+    const role = params.role || (section === 'trainers' ? 'trainer' : section === 'jockeys' ? 'jockey' : '');
+    if (role) query.role = role;
+    return catalog('racing', query);
+  }
   if (section === 'venues' || section === 'horses') {
     return id ? catalog(section === 'venues' ? 'venue' : 'horse', { id }) : catalog(section, params);
   }
