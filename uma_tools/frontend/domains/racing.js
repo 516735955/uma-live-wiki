@@ -16,8 +16,8 @@ export function createRacing(deps) {
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({});
   const racingRecordQuery=deps.ref(''),racingRecordHorse=deps.ref(''),racingRecordYear=deps.ref(''),racingRecordPlace=deps.ref(''),racingRecordPage=deps.ref(1);
   const racingCourseOpen=deps.ref([]);
-  let recordInputTimer=null, recordInputActive=false;
-  function finishRecordInput(){clearTimeout(recordInputTimer);recordInputActive=false;}
+  let recordInputActive=false;
+  function finishRecordInput(){recordInputActive=false;}
   let request = 0, cardRequest = 0;
   const racingLabel = deps.computed(() => racingKind.value==='people' && racingRole.value ? (racingRole.value==='trainer'?'调教师':'骑手') : labels[racingKind.value]);
   const racingContent = deps.computed(() => {
@@ -119,7 +119,10 @@ export function createRacing(deps) {
       }
       const supplementaryTab = ['images','anime'].includes(racingTab.value) ||
         (racingTab.value==='related' && !['horses','races'].includes(racingKind.value)) ||
-        (racingTab.value==='visits' && racingKind.value==='farms');
+        (racingTab.value==='visits' && racingKind.value==='farms') ||
+        (racingTab.value==='tracks' && racingKind.value==='courses') ||
+        (racingTab.value==='records' && (['events','courses'].includes(racingKind.value) ||
+          (racingKind.value==='people' && racingRole.value==='jockey')));
       if (data.item && !supplementaryTab && !racingTabs.value.some(tab=>tab.id===racingTab.value)) racingTab.value=racingKind.value==='races'?'results':'profile';
       if(racingKind.value!=='horses' || racingTab.value!=='profile' || !data.item?.honors?.some(honor=>honor.id===racingHonorId.value))racingHonorId.value='';
       racingRecordPage.value=Math.min(racingRecordPage.value,racingRecordCount.value);
@@ -248,8 +251,6 @@ export function createRacing(deps) {
     racingRecordPage.value=1;
     deps.pushUrl(recordInputActive);
     recordInputActive=true;
-    clearTimeout(recordInputTimer);
-    recordInputTimer=setTimeout(()=>{recordInputActive=false;},700);
   }
   const racingCourseGroups=deps.computed(()=>{
     const groups=new Map();
@@ -307,6 +308,7 @@ export function createRacing(deps) {
     racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,
     racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,
     racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRecordInput,
+    racingRecordFinishInput:finishRecordInput,
     racingCourseGroups,racingCourseSingles,racingCourseGroupOpen,racingToggleCourseGroup,racingRecordHref,racingRestoreLocation,
     start(){
     window.addEventListener('keydown',event=>{if(event.key==='Escape' && racingCardId.value)racingCloseCard();});

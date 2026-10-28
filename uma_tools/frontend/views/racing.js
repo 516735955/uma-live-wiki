@@ -281,7 +281,7 @@ export const template = `
             <circle cx="11" cy="11" r="7"/>
             <path d="m20 20-4-4"/>
           </svg>
-          <input v-model.trim="racingRecordQuery" @input="racingRecordInput()" type="search" placeholder="搜索比赛、马匹或骑手" aria-label="搜索比赛记录">
+          <input v-model.trim="racingRecordQuery" @input="racingRecordInput()" @blur="racingRecordFinishInput()" type="search" placeholder="搜索比赛、马匹或骑手" aria-label="搜索比赛记录">
         </label>
         <div class="archive-controls">
           <ui-select v-model="racingRecordYear" label="年份" :options="[{value:'',label:'全部'},...racingRecordOptions.year.map(year=>({value:year,label:year}))]" @update:modelValue="racingRecordSearch()">
@@ -482,4 +482,5 @@ bindings.push('racingSummaryOpen','racingToggleSummary');
 bindings.push('racingTargetId');
 bindings.push('racingDirectoryMeta');
 bindings.push('racingSources');
+bindings.push('racingRecordFinishInput');
 bindings.push('pedigreeStatus','pedigreeError');

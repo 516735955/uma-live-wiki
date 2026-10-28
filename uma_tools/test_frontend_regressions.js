@@ -655,6 +655,8 @@ async function racingRecoveryRegressions() {
     ['races/race?tab=unknown','results'],
     ['races/race?tab=pedigree','results'],
     ['races/race?tab=anime','anime'],
+    ['races/race?tab=tracks','results'],
+    ['racing-people/byerleyturk?role=trainer&tab=records','profile'],
     ['racing-people/person?role=trainer&tab=related','related'],
     ['farms/farm?tab=visits','visits'],
   ]) {
@@ -662,6 +664,18 @@ async function racingRecoveryRegressions() {
     await domain.loadRacingRoute();
     assert.strictEqual(domain.racingTab.value,tab,'only unsupported sections fall back: '+path);
     if(tab!=='profile' && tab!=='results')assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),tab);
+  }
+  for(const [path,tab] of [
+    ['racecourses/byerleyturk?tab=tracks','tracks'],
+    ['racecourses/byerleyturk?tab=records','records'],
+    ['race-series/byerleyturk?tab=records','records'],
+    ['racing-people/byerleyturk?role=jockey&tab=records','records'],
+  ]) {
+    location.href='http://localhost/zh-Hans/database/'+path;
+    await domain.loadRacingRoute();
+    assert.strictEqual(domain.racingTab.value,tab,'a supported empty section remains directly addressable: '+path);
+    assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),tab);
+    assert(!domain.racingTabs.value.some(item=>item.id===tab),'empty optional sections remain hidden from navigation');
   }
   const updates=[];
   const pending=deferred();
@@ -684,6 +698,9 @@ async function racingRecoveryRegressions() {
   state.racingRecordQuery.value='Ne'; state.racingRecordInput();
   assert.strictEqual(state.racingRecordPage.value,1,'live input resets pagination');
   assert.deepStrictEqual(updates.slice(-2),[false,true],'continuous input replaces the current filter history entry');
+  state.racingRecordFinishInput();
+  state.racingRecordInput();
+  assert.strictEqual(updates.at(-1),false,'a new input focus session preserves the preceding filter state');
   assert.strictEqual(state.racingCourseGroups.value[0].rows.length,1,'course groups use the applied filter');
   state.racingToggleCourseGroup('series');
   state.racingRecordQuery.value='New'; state.racingRecordInput();
