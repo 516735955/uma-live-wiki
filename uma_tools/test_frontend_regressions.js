@@ -596,7 +596,7 @@ async function racingRecoveryRegressions() {
   const location=new URL('http://localhost/zh-Hans/database/races/race?tab=images&rp=1.5');
   const supplementary=deferred(), card=deferred();
   let cardResponse=card.promise;
-  const context=vm.createContext({URL,URLSearchParams,document:{activeElement:null,querySelector:()=>null},window:{location},Vue:{nextTick:callback=>Promise.resolve().then(callback)}});
+  const context=vm.createContext({URL,URLSearchParams,setTimeout,clearTimeout,document:{activeElement:null,querySelector:()=>null},window:{location},Vue:{nextTick:callback=>Promise.resolve().then(callback)}});
   const create=vm.runInContext(source('frontend/domains/racing.js').replace('export function createRacing','function createRacing')+'\ncreateRacing',context);
   const domain=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
     routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+id,query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},
@@ -663,6 +663,51 @@ async function racingRecoveryRegressions() {
     assert.strictEqual(domain.racingTab.value,tab,'only unsupported sections fall back: '+path);
     if(tab!=='profile' && tab!=='results')assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),tab);
   }
+  const updates=[];
+  const pending=deferred();
+  let requestResult=Promise.resolve({item:{id:'course',records:[
+    {id:'a',date:'2020-01-01',race:'Old',event_id:'series',event_name:'Series'},
+    {id:'b',date:'2022-01-01',race:'New',event_id:'series',event_name:'Series'},
+    {id:'c',date:'2021-01-01',race:'Single'},
+  ]}});
+  const state=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
+    routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+(id||''),query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},
+    loadCharacterIndexData:()=>Promise.resolve(),api:{request:()=>requestResult},pagerList:()=>[],navigateTo(){},pushUrl:replace=>updates.push(Boolean(replace))});
+  location.href='http://localhost/zh-Hans/database/racecourses/course?tab=records';
+  await state.loadRacingRoute();
+  assert.deepStrictEqual(Array.from(state.racingCourseGroups.value[0].rows,row=>row.id),['b','a']);
+  assert.strictEqual(state.racingCourseSingles.value[0].id,'c');
+  state.racingToggleCourseGroup('series');
+  assert.strictEqual(new URL(state.racingPath.value,location).searchParams.get('groups'),'series');
+  state.racingRecordPage.value=3;
+  state.racingRecordQuery.value='N'; state.racingRecordInput();
+  state.racingRecordQuery.value='Ne'; state.racingRecordInput();
+  assert.strictEqual(state.racingRecordPage.value,1,'live input resets pagination');
+  assert.deepStrictEqual(updates.slice(-2),[false,true],'continuous input replaces the current filter history entry');
+  assert.strictEqual(state.racingCourseGroups.value[0].rows.length,1,'course groups use the applied filter');
+  state.racingToggleCourseGroup('series');
+  state.racingRecordQuery.value='New'; state.racingRecordInput();
+  assert.deepStrictEqual(updates.slice(-2),[false,false],'a group action separates consecutive filter history entries');
+  requestResult=pending.promise;
+  location.href='http://localhost/zh-Hans/database/racecourses/next';
+  const next=state.loadRacingRoute();
+  assert.strictEqual(state.racingDetail.value,null,'a pending destination cannot show the previous entity');
+  pending.resolve({});
+  await next;
+  assert(state.racingError.value && !state.racingDetail.value,'a failed destination cannot show the previous entity');
+  let backs=0;
+  context.window.history={state:{},replaceState(value){this.state=value;},back(){backs++;}};
+  requestResult=Promise.resolve({item:{id:'card'}});
+  await state.racingOpenCard('card-a');
+  await state.racingOpenCard('card-b');
+  assert.deepStrictEqual(updates.slice(-2),[false,true],'switching cards replaces the current card history entry');
+  state.racingCloseCard();
+  assert.strictEqual(backs,1,'closing an opened card returns to the entry before the card');
+  context.window.history.state={};
+  await state.racingOpenCard('direct');
+  context.window.history.state={};
+  state.racingCloseCard();
+  assert.strictEqual(updates.at(-1),true,'closing a direct card link replaces its URL');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

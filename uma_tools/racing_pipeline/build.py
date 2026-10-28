@@ -367,6 +367,10 @@ def connect_result_summaries(catalog):
                 race = catalog.get('races', {}).get(summary.get('id'))
                 if not race: continue
                 summary['course_id'] = race['course_id']
+                event = catalog.get('events', {}).get(race.get('event_id'))
+                if event:
+                    summary['event_id'] = event['id']
+                    summary['event_name'] = event['zh']
                 winner = next((row for row in race['entrants'] if row['place'] == '1'), None)
                 if not winner: continue
                 summary.update(winner=winner['zh'], winner_id=winner.get('prototype_id', ''),

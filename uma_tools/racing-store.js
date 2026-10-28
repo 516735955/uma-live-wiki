@@ -67,7 +67,14 @@ class RacingStore {
     const page = Math.min(Math.max(1,Math.ceil(total/pageSize)),Math.max(1,parseInt(params.get('page'),10)||1));
     const items = rows.slice((page-1)*pageSize,page*pageSize).map(item => {
       const {records,entrants,honors,achievements,combinations,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,...summary} = item;
-      return summary;
+      const profile = identities?.[role] || item;
+      const selectedFacts = profile.facts || facts || [];
+      return {...summary,
+        affiliation:selectedFacts.find(([label])=>label==='所属')?.[1] || '',
+        function:selectedFacts.find(([label])=>label==='职能')?.[1] || '',
+        status:profile.status || summary.status || '',
+        related_names:(profile.related_horses || related_horses || []).map(horse=>horse.zh),
+      };
     });
     return {build_id:signature,items,total,page,page_size:pageSize,filters:Object.fromEntries(filters.map(key => [key,[...new Set(Object.values(all).filter(item=>!role||(item.roles||[]).includes(role)).flatMap(item=>fieldValues(item,key)))].sort()]))};
   }
