@@ -16,6 +16,43 @@ from racing_pipeline.transport import fetch
 BASE='https://uma-furusato.com/'
 
 
+def horse_memorial_article(html, url, names):
+    """Read a named horse's memorial sentences from a public Gifu newspaper article."""
+    source = urlsplit(url)
+    if (source.scheme != 'https' or source.netloc != 'www.gifu-np.co.jp'
+            or not re.fullmatch(r'/articles/-/\d+', source.path) or source.query or source.fragment):
+        raise ValueError('Unsupported horse memorial article URL')
+    soup = BeautifulSoup(html, 'lxml')
+    article = soup.find('article')
+    heading = article.select_one('h1.article-header__ttl') if article else None
+    published = article.select_one('time.article-header-info__pubdate') if article else None
+    body = article.select_one('.article-body') if article else None
+    day = re.fullmatch(r'(\d{4})年(\d{1,2})月(\d{1,2})日(?:\s+\d{1,2}:\d{2})?',
+                       text(published))
+    if not text(heading) or not day or body is None:
+        raise ValueError('Public memorial article title, date or full body is missing')
+    published_day = date(*map(int, day.groups()))
+    if published_day > date.today(): raise ValueError('Memorial article publication date is in the future')
+    if body.select_one('[class*="paywall"], [hidden]') or re.search(
+            r'この記事は(?:有料|会員)|続きを読むには|有料会員限定|会員登録すると', text(body)):
+        raise ValueError('Memorial article requires restricted access')
+    names = list(dict.fromkeys(name for name in names if name and re.search(r'[\u3040-\u30ff]', name)))
+    memorial = r'(?:優勝レイ|優勝カップ|蹄鉄|記念碑|銅像|献花台|記念品|遺品)'
+    sentences = []; matched_names = []
+    for paragraph in body.select('p'):
+        for sentence in re.findall(r'[^。！？]+[。！？]?', text(paragraph)):
+            sentence = sentence.strip()
+            normalized = pedigree_name(sentence)
+            matched = next((name for name in names if re.search(
+                re.escape(pedigree_name(name)) + r'の[^、。！？]{0,35}' + memorial, normalized)), '')
+            if not matched or not re.search(r'展示|飾ら|保存|保管|設置|建立|公開|奉納', sentence): continue
+            if sentence not in sentences: sentences.append(sentence)
+            if matched not in matched_names: matched_names.append(matched)
+    if not sentences: raise ValueError('Registered horse memorial sentences are missing from the article body')
+    return {'names': matched_names, 'title': text(heading), 'published': published_day.isoformat(),
+            'sentences': sentences, 'source': url}
+
+
 def retraining_directory(html, url):
     """Discover the named horse and linked volumes in JRA's retraining series."""
     soup = BeautifulSoup(html, 'lxml')

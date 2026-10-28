@@ -413,6 +413,37 @@ def collect_retired_horses(data):
     print('verified retired horse profiles', len(accepted), flush=True)
     collect_retired_facilities(data)
     collect_breeding_summaries(data)
+    collect_horse_memorials(data)
+
+
+def collect_horse_memorials(data):
+    from build_pedigree import source_index, make_canonicalizer
+    from racing_pipeline.facilities import horse_memorial_article
+    horses = read_window(ROOT/'data/horses_details.js')
+    corpus = read_json(ROOT/'data/racing/source_records.json', {})
+    curated = read_json(ROOT/'data/racing/overrides.json', {}).get('horses', {})
+    _, pedigree = source_index(read_json(ROOT/'data/pedigree_source.json', {}))
+    canonical = make_canonicalizer(pedigree)
+    accepted = data.setdefault('horse_memorials', {})
+    failures = data.setdefault('horse_memorial_failures', {})
+    for key, custom in curated.items():
+        horse = horses.get(key, {})
+        if not horse.get('cids'): continue
+        real = pedigree.get(canonical(key), {})
+        names = [real.get('real_name'), corpus.get('horses', {}).get(key, {}).get('name'),
+                 corpus.get('jra_horses', {}).get(key, {}).get('name')]
+        for source in dict.fromkeys(entry.get('url', '') for entry in custom.get('sources', [])
+                                    if entry.get('kind') == 'memorial_article'):
+            identity = key + ':' + source
+            try:
+                if not re.fullmatch(r'https://www\.gifu-np\.co\.jp/articles/-/\d+', source):
+                    raise ValueError('Unsupported horse memorial article URL')
+                if not any(names): raise ValueError('Registered horse name is missing')
+                profile = horse_memorial_article(fetch(source), source, names)
+                accepted[identity] = {**profile, 'prototype_id': key}
+                failures.pop(identity, None)
+            except (OSError, ValueError) as error: failures[identity] = str(error)[:150]
+    print('verified horse memorial articles', len(accepted), 'unresolved', len(failures), flush=True)
 
 
 def collect_breeding_summaries(data):
