@@ -41392,6 +41392,13 @@
   "clubs": [
     {
       "id": "win-racing",
+      "logo_source": {
+        "url": "https://note.com/winracingclub",
+        "selector": "script[type='application/ld+json']",
+        "title": "ウインレーシングクラブ公式",
+        "publisher": "https://note.com/winracingclub",
+        "label": "Win赛马俱乐部官方账号标志"
+      },
       "zh": "Win赛马俱乐部",
       "ja": "ウインレーシングクラブ",
       "en": "Win Racing Club",

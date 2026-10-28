@@ -2428,6 +2428,13 @@ class ResultEditionTests(unittest.TestCase):
         app = '<script type="application/ld+json">'+json.dumps({'@type':'SoftwareApplication','name':'DMM BANUSY','image':'https://example.com/icon.png','author':{'url':'https://banusy.dmm.com/'}})+'</script>'
         self.assertEqual(club_logo(app, 'store', 'script', 'DMM BANUSY', 'https://banusy.dmm.com/')['url'], 'https://example.com/icon.png')
         with self.assertRaises(ValueError): club_logo(app, 'store', 'script', 'DMM BANUSY', 'https://unrelated.example/')
+        profile = '<script type="application/ld+json">'+json.dumps({
+            '@type':'ProfilePage','mainEntity':{'name':'ウインレーシングクラブ公式',
+            'url':'https://note.com/winracingclub','image':{'url':'https://example.com/win.jpg'}}})+'</script>'
+        self.assertEqual(club_logo(profile, 'note', 'script', 'ウインレーシングクラブ公式',
+                                  'https://note.com/winracingclub')['url'], 'https://example.com/win.jpg')
+        with self.assertRaises(ValueError):
+            club_logo(profile, 'note', 'script', 'ウインレーシングクラブ公式', 'https://note.com/other')
 
     def test_club_logo_source_failure_keeps_the_previous_accepted_image(self):
         from sync_racing_profiles import collect_club_logos

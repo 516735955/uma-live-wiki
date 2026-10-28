@@ -569,6 +569,16 @@ def club_logo(html, url, selector, required_title, publisher=''):
     normalize = lambda value: re.sub(r'\s+', ' ', unicodedata.normalize('NFKC', str(value or ''))).strip().casefold()
     if logo.name == 'script' and logo.get('type') == 'application/ld+json':
         application = json.loads(logo.string or logo.get_text())
+        if isinstance(application, dict) and application.get('@type') == 'ProfilePage':
+            entity = application.get('mainEntity', {})
+            if not isinstance(entity, dict):
+                raise ValueError('Official profile identity is missing')
+            image = entity.get('image', {})
+            if (not publisher or entity.get('url') != publisher
+                    or normalize(required_title) not in normalize(entity.get('name', ''))
+                    or not isinstance(image, dict) or not str(image.get('url', '')).startswith('https://')):
+                raise ValueError('Official profile name, publisher or image changed')
+            return {'url': image['url'], 'reported_title': entity['name']}
         if (not isinstance(application, dict) or application.get('@type') != 'SoftwareApplication' or not publisher
                 or not isinstance(application.get('author'), dict)
                 or application.get('author', {}).get('url') != publisher
