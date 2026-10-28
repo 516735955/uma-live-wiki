@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import CancelledError, FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
+from threading import Event
 from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 
@@ -34,31 +35,82 @@ def collect(kind, requests, corpus, workers):
                if key not in corpus.setdefault(kind, {}) or
                kind == 'records' or
                (kind == 'horses' and (not key.isdigit() or 'profile_links' not in corpus[kind][key]))]
+    stopped = Event()
+
+    class AccessRestriction(RuntimeError):
+        pass
+
+    def access_blocked(error, url):
+        if urlsplit(url).hostname not in ['www.jbis.or.jp', 'jbis.or.jp', 'www.jbis.jp', 'jbis.jp']:
+            return False
+        status = getattr(error, 'code', None) or getattr(error, 'status_code', None)
+        status = status or getattr(getattr(error, 'response', None), 'status_code', None)
+        return (str(status) in ['401', '403', '429'] or bool(re.search(
+            r'\bHTTP(?:/\d(?:\.\d)?|\s+Error)?\s*:?\s*(?:401|403|429)\b|'
+            r'\breturned error:\s*(?:401|403|429)\b|'
+            r'Source returned an empty access verification page:', str(error), re.I)))
+
+    def read_page(url):
+        if stopped.is_set():
+            raise CancelledError()
+        try:
+            return fetch(url)
+        except Exception as error:
+            if access_blocked(error, url):
+                stopped.set()
+                raise AccessRestriction(str(error)) from error
+            raise
 
     def read(item):
         key, url = item
-        html=fetch(url)
+        html=read_page(url)
         if kind=='records':
             page=BeautifulSoup(html,'html.parser')
             complete=page.select_one('a[href$="/record/all/"]')
             if complete:
-                url=urljoin(url,complete['href']);html=fetch(url)
+                url=urljoin(url,complete['href']);html=read_page(url)
         return key, parsers[kind](html, url)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        tasks = {pool.submit(read, item): item for item in pending}
-        for index, task in enumerate(as_completed(tasks), 1):
-            key, url = tasks[task]
-            try:
-                _, value = task.result()
-                corpus[kind][key] = value
-                failures.pop(kind + ':' + key, None)
-            except Exception as error:
-                failures[kind + ':' + key] = {'url': url, 'error': str(error)[:250]}
-            if index % 20 == 0 or index == len(tasks):
+        remaining = iter(pending)
+        tasks = {}
+        index = 0
+        blocked_error = None
+        def refill():
+            while not stopped.is_set() and len(tasks) < workers:
+                item = next(remaining, None)
+                if item is None:
+                    break
+                tasks[pool.submit(read, item)] = item
+        refill()
+        while tasks:
+            done, _ = wait(tasks, return_when=FIRST_COMPLETED)
+            for task in done:
+                key, url = tasks.pop(task)
+                try:
+                    _, value = task.result()
+                    corpus[kind][key] = value
+                    failures.pop(kind + ':' + key, None)
+                except CancelledError:
+                    continue
+                except Exception as error:
+                    failures[kind + ':' + key] = {'url': url, 'error': str(error)[:250]}
+                    if isinstance(error, AccessRestriction):
+                        blocked_error = blocked_error or (url, error)
+                index += 1
+            if stopped.is_set():
+                for task in tasks:
+                    task.cancel()
+            else:
+                refill()
+            if index % 20 == 0 or not tasks or stopped.is_set():
                 corpus['observed_at'] = datetime.now(timezone.utc).isoformat()
                 write(DATA / 'source_records.json', corpus)
-                print(kind, index, '/', len(tasks), 'stored', len(corpus[kind]), 'failures', len(failures), flush=True)
+                print(kind, index, '/', len(pending), 'stored', len(corpus[kind]), 'failures', len(failures), flush=True)
+    if blocked_error:
+        url, error = blocked_error
+        raise RuntimeError('JBIS collection stopped after an access restriction; completed records saved; '
+                           + url + ': ' + str(error)[:250]) from error
 
 
 def jbis_profile_link(url):
@@ -136,7 +188,8 @@ def ancestor_profile_plan(roots, corpus):
             seen.add(parent_id)
             queue.append((parent_id, {'url': url, 'name': parent.get('name', ''),
                                      'depth': item['depth'] + 1, 'child_id': identity}))
-    return pending
+    failures = corpus.get('failures', {})
+    return dict(sorted(pending.items(), key=lambda item: 'horses:' + item[0] in failures))
 
 
 def collect_ancestor_profiles(originals, corpus, regional, historical, overrides, *, horse_ids=None, limit=80, workers=3, plan=False):
