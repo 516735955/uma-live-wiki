@@ -94,9 +94,9 @@ def connect_jra_registration_dates(horses, profiles):
             continue
         try: calendar_date.fromisoformat(removed)
         except ValueError: continue
-        known=next((fact for fact in item.get('facts',[]) if fact[0]=='竞赛登记注销'),None)
+        known=next((fact for fact in item.get('facts',[]) if fact[0] in ['竞赛登记注销','JRA 登记注销']),None)
         if known and known[1]!=removed: continue
-        if known is None: item.setdefault('facts',[]).append(['竞赛登记注销',removed])
+        if known is None: item.setdefault('facts',[]).append(['JRA 登记注销',removed])
         sources=item.setdefault('sources',[])
         if not any(entry.get('url') == source for entry in sources):
             sources.append({'label':'JRA · 竞赛马登记资料','url':source})
