@@ -75,7 +75,7 @@ export const template = `
 <article v-else-if="racingDetail && !racingLoading && !racingError" class="entity-detail racing-detail" :class="{'horse-entity-detail':racingKind==='horses'}">
   <div class="entity-hero" :class="{'entity-hero-text':!racingContent.photo}">
     <div v-if="racingContent.photo" class="entity-cover horse-cover" :class="{'event-cover':racingKind==='courses'||racingKind==='farms','racing-logo-cover':racingContent.image_type==='logo','racing-logo-light':racingContent.image_tone==='light'}">
-      <img v-media-src="racingContent.photo" :alt="racingContent.zh" fetchpriority="high" @error="racingDetail.photo=''">
+      <img v-media-src="racingContent.photo" :alt="racingCover.label" :data-original="racingCover.original" :data-source="racingCover.source" fetchpriority="high" @error="racingDetail.photo=''">
     </div>
     <div class="entity-intro">
       <span class="entity-kind">{{ racingLabel }}</span>
@@ -492,4 +492,5 @@ bindings.push('racingDirectoryMeta');
 bindings.push('racingSources');
 bindings.push('racingRecordFinishInput');
 bindings.push('racingPathStep');
+bindings.push('racingCover');
 bindings.push('pedigreeStatus','pedigreeError');
