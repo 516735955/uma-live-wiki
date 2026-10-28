@@ -204,6 +204,7 @@ def collect_entrant_profiles(corpus, args):
     saved = 0; error = ''
     regional = read_json(ROOT/'data/racing/regional_sources.json', {})
     historical = read_json(ROOT/'data/racing/historical_sources.json', {})
+    approved_aliases = read_json(ROOT/'data/racing/overrides.json', {}).get('source_identities', {}).get('netkeiba_profile_aliases', {})
     additional_races = [*corpus.get('races', {}).values(), *historical.get('supplemental_races', {}).values(),
                         *historical.get('races', {}).values(), *regional.get('races', {}).values()]
     identity_profiles = [*corpus.get('jra_entrants', {}).values(), *regional.get('horses', {}).values()]
@@ -275,7 +276,7 @@ def collect_entrant_profiles(corpus, args):
         html = public_pages.get(item['url']) or cached(item['url'], public=True)
         if not html: continue
         try:
-            profile = horse_profile(html, item['url'], item['name'], identity_profiles, corpus.get('netkeiba_entrants', {}))
+            profile = horse_profile(html, item['url'], item['name'], identity_profiles, corpus.get('netkeiba_entrants', {}), approved_aliases)
             if profile['id'] != registered: raise ValueError('Entrant registration changed')
             primary = corpus.get('jra_entrants', {}).get(registered, {})
             established = profile_identity(primary.get('name', ''), primary.get('profile', {}))

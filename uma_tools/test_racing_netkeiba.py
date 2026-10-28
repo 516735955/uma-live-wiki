@@ -353,6 +353,37 @@ class NetkeibaSourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             horse_profile(html.replace('Soi Phet', 'オリンパス'), url, 'ソイフェット', [reference])
 
+    def test_reviewed_registered_alias_requires_name_year_and_both_ordered_parents(self):
+        html = '''<section class="ProfileHeader"><h1>In My Cap</h1></section><table>
+        <tr><th>生年月日</th><td>1982年</td></tr>
+        <tr><th>父</th><td><a href="/horse/sire/">Vice Regent</a></td></tr>
+        <tr><th>母</th><td><a href="/horse/dam/">Passing Look</a></td></tr></table>'''
+        url = 'https://db.sp.netkeiba.com/horse/1982109002/'
+        alias = {'ja': 'インマイキャップ', 'en': 'In My Cap', 'born': 1982,
+                 'parents': ['Vice Regent', 'Passing Look'], 'profile_url': url,
+                 'source': 'https://ibba.or.jp/pdf/production-horse-list/2025/00048.pdf'}
+        aliases = {'1982109002': alias}
+        result = horse_profile(html, url, 'インマイキャップ', approved_aliases=aliases)
+        self.assertEqual((result['name'], result['en'], result['profile']['生年月日']),
+                         ('インマイキャップ', 'In My Cap', '1982年'))
+        self.assertEqual(result['identity_source'], alias['source'])
+        for changed_html, changed_url, expected in [
+                (html.replace('1982年', '1983年'), url, 'インマイキャップ'),
+                (html.replace('Vice Regent', 'Different Sire'), url, 'インマイキャップ'),
+                (html.replace('Passing Look', 'Different Dam'), url, 'インマイキャップ'),
+                (html.replace('In My Cap', 'Different Horse'), url, 'インマイキャップ'),
+                (html, url.replace('1982109002', '1982109003'), 'インマイキャップ'),
+                (html, url, '別の馬')]:
+            with self.subTest(expected=expected, changed_url=changed_url, html=changed_html):
+                with self.assertRaises(ValueError):
+                    horse_profile(changed_html, changed_url, expected, approved_aliases=aliases)
+        for changed in [{'born': 1983}, {'parents': ['Passing Look', 'Vice Regent']},
+                        {'profile_url': url.replace('1982109002', '1982109003')}, {'source': ''}]:
+            with self.assertRaises(ValueError):
+                horse_profile(html, url, 'インマイキャップ', approved_aliases={'1982109002': {**alias, **changed}})
+        with self.assertRaises(ValueError):
+            horse_profile(html, url, 'インマイキャップ')
+
     def test_entrant_queue_follows_only_three_ancestor_generations_and_retains_known_facts(self):
         url = lambda key: 'https://db.sp.netkeiba.com/horse/' + key + '/'
         corpus = {'netkeiba_races': {'race': {'entrants': [{'prototype_id': 'new', 'horse': {'name': 'child', 'url': url('1')}}]}},

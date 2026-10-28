@@ -100,7 +100,7 @@ def registered_parent_pair_matches(primary, parents, profiles=()):
     return True
 
 
-def horse_profile(html, url, expected_name, identity_profiles=(), parent_profiles=()):
+def horse_profile(html, url, expected_name, identity_profiles=(), parent_profiles=(), approved_aliases=None):
     """Read basic facts and directly linked parents from the horse's own profile."""
     registered = horse_key(url)
     soup = BeautifulSoup(html, 'lxml')
@@ -130,6 +130,22 @@ def horse_profile(html, url, expected_name, identity_profiles=(), parent_profile
         raise ValueError('netkeiba profile does not publish both parents')
     identity_source = ''
     if not direct_name:
+        alias = (approved_aliases or {}).get(registered, {})
+        born = re.fullmatch(r'\s*(\d{4})(?:年(?:\s*\d{1,2}月\s*\d{1,2}日)?|[./-]\d{1,2}[./-]\d{1,2})\s*', profile.get('生年月日', ''))
+        ordered_parents = sorted(parents, key=lambda parent: parent['role'] != '父')
+        alias_parents = alias.get('parents', [])
+        source = urlsplit(alias.get('source', ''))
+        if (normalized(expected_name) == normalized(alias.get('ja', ''))
+                and normalized(text(heading)) == normalized(alias.get('en', ''))
+                and born and str(alias.get('born', '')) == born[1]
+                and len(alias_parents) == 2
+                and all(normalized(parent['name']) == normalized(name) and normalized(name)
+                        for parent, name in zip(ordered_parents, alias_parents))
+                and horse_key(alias.get('profile_url', '')) == registered
+                and source.scheme == 'https' and source.hostname):
+            identity_source = alias['source']
+            english = text(heading)
+    if not direct_name and not identity_source:
         def birthday(value):
             match = re.search(r'(\d{4})[年./-]\s*(\d+)[月./-]\s*(\d+)', value)
             try: return calendar_date(*map(int, match.groups())).isoformat() if match else ''
