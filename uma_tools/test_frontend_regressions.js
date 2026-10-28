@@ -588,6 +588,17 @@ async function main() {
   location.href = 'http://localhost/zh-Hans/database/races/'+singleRace.id;
   await app.applyCurrentRoute();
   assert.strictEqual(app.racingFactHref('赛事'), '', 'ordinary races do not link to an invented series');
+  location.href = 'http://localhost/zh-Hans/database/races/jbis-19991107-108-11?row=5';
+  await app.applyCurrentRoute();
+  const correctionPage = location.href;
+  await app.internalLink({
+    preventDefault() {},
+    currentTarget: { closest: () => ({ href: 'http://localhost/zh-Hans/contribute/fix', querySelector: () => null }) },
+  }, app.goContributeFix);
+  assert.strictEqual(app.fix.page, correctionPage, 'the real footer route captures the source page before navigation');
+  assert.strictEqual(app.fix.title, '具体比赛');
+  assert.strictEqual(app.fix.entry, '1999-11-07 菊花赏');
+  assert.strictEqual(app.fix.field, '赛果 · 淘气铃鹿 · 马号 5');
   await racingRecoveryRegressions();
   console.log('frontend regressions passed');
 }

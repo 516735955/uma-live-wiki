@@ -389,7 +389,7 @@ export const template = `
       <div class="racing-gallery">
         <figure v-for="image in racingContent.images" :key="image.url">
           <img v-if="!image.unavailable" class="image-view-trigger" :class="{'racing-logo-light':image.tone==='light'}" v-media-src="image.url" :data-original="image.original || image.url" :data-source="image.source" :alt="image.label" loading="lazy" @error="image.unavailable=true">
-          <div v-else class="ui-state racing-image-unavailable">图片暂不可用</div>
+          <content-state v-else class="racing-image-unavailable" state="error" subject="图片" retry @retry="image.unavailable=false"></content-state>
           <figcaption>{{ image.label }}<span v-if="image.credit"> · 图片：{{ image.credit }}</span>
             <a v-if="image.source" class="text-link" :href="image.source" target="_blank" rel="noopener">来源 ↗</a>
           </figcaption>
