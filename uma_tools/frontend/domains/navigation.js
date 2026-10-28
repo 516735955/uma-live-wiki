@@ -585,7 +585,7 @@ export function createNavigation(deps) {
     if (!isAtomicView()) return [];
     if (deps.racingDetail.value) return items.concat([
       {label:"资料库"},
-      {label:deps.racingLabel.value,path:deps.racingHref(deps.racingKind.value)},
+      {label:deps.racingLabel.value,path:deps.racingHref(deps.racingKind.value,'',deps.racingKind.value==='people'?{role:deps.racingRole.value}:{})},
       {label:deps.racingDetail.value.zh},
     ]);
     if (deps.newsDetail.value)

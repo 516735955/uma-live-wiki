@@ -579,6 +579,16 @@ async function main() {
   await app.applyCurrentRoute();
   assert.strictEqual(app.racingFactHref('赛事'), '/zh-Hans/database/race-series/event-%E6%9D%B1%E4%BA%AC%E5%84%AA%E9%A7%BF');
   assert(app.racingContent.value.hero_facts.some(fact => fact[0]==='赛事' && fact[1]==='东京优骏'), 'historical results expose the accepted series in the shared facts');
+  for (const [role,label] of [['jockey','骑手'],['trainer','调教师']]) {
+    location.href = 'http://localhost/zh-Hans/database/racing-people/'+encodeURIComponent('person-和田竜二')+'?role='+role;
+    await app.applyCurrentRoute();
+    const directory = app.breadcrumbItems.value.find(item => item.label===label);
+    assert.strictEqual(new URL(directory.path,location).searchParams.get('role'),role);
+    location.href = new URL(directory.path,location).href;
+    await app.applyCurrentRoute();
+    assert.strictEqual(app.racingRole.value,role,'the person breadcrumb returns to its corresponding role directory');
+    assert(app.racingList.value.every(item => item.roles.includes(role)));
+  }
   const historicalDubai = (await racingStore.read()).value;
   assert.strictEqual(historicalDubai.races['archive-jebelhatta_2009'].course_id, 'course-ナドアルシバ');
   assert.strictEqual(historicalDubai.horses.vodka.records.find(row => row.date==='2009-03-05').course_id, 'course-ナドアルシバ');

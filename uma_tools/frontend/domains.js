@@ -53,7 +53,7 @@ export function createDomains(env) {
         ],
         horses: ["horseDetail", "otherSection", "renderCharBlood"],
         venues: ["venueDetail", "venueLabel", "venueListPath"],
-        racing: ["racingDetail", "racingContent", "racingActive", "racingTargetId", "racingLabel", "racingKind", "racingTab", "racingRow", "racingCard", "racingHref"],
+        racing: ["racingDetail", "racingContent", "racingActive", "racingTargetId", "racingLabel", "racingKind", "racingRole", "racingTab", "racingRow", "racingCard", "racingHref"],
         news: ["newsDetail", "newsTitle"],
         player: ["playerController"],
         songs: ["songDetail", "songSection"],
