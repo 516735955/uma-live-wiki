@@ -76798,5 +76798,20 @@
     }
   },
   "french_person_failures": {},
-  "award_failures": {}
+  "award_failures": {},
+  "horse_memorials": {
+    "fujimasamarch:https://www.gifu-np.co.jp/articles/-/651216": {
+      "names": [
+        "マーチトウショウ"
+      ],
+      "title": "ウマ娘ファンも熱視線、フェートノーザン優勝レイなど「ウマ年、アンカツ展」好評",
+      "published": "2026-01-09",
+      "sentences": [
+        "マーチトウショウの優勝レイ（岐阜王冠賞）は笠松駅の「ふらっと笠松」に飾られているが、フェートノーザンの「勝利の証し」も保管されていたのだ。"
+      ],
+      "source": "https://www.gifu-np.co.jp/articles/-/651216",
+      "prototype_id": "fujimasamarch"
+    }
+  },
+  "horse_memorial_failures": {}
 }
