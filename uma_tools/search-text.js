@@ -95,16 +95,24 @@
     }
     add(values);
     var out = [];
+    function addRomaji(value) {
+      out.push(value);
+      // Accept common spellings without long-vowel marks alongside the full
+      // reading, for example Tokyo / Tookyoo and Ren / Reen.
+      var short = value.replace(/aa|ii|uu|ee|oo|ou/g, function (vowel) { return vowel[0]; });
+      if (short !== value) out.push(short);
+    }
     list.forEach(function (value) {
       if (value == null || value === '') return;
       var text = normalize(value); out.push(text);
-      var roman = kanaToRomaji(text), reading = pronunciationEntry(text); if (roman && roman !== text) out.push(roman); if (reading && reading.romaji) out.push(reading.romaji);
+      var roman = kanaToRomaji(text), reading = pronunciationEntry(text); if (roman && roman !== text) addRomaji(roman); if (reading && reading.romaji) addRomaji(reading.romaji);
       var py = pinyin(text); if (py) { out.push(py); out.push(initials(text)); }
     });
     return out.map(function (text) { return text + ' ' + text.replace(/[\s·'\-]/g, ''); }).join(' ');
   }
   function variants(value) {
     var text = normalize(value), roman = kanaToRomaji(text), reading = pronunciationEntry(text), out = text ? [text] : [];
+    if (/[āīūēō]/i.test(String(value))) out.push(text.replace(/aa|ii|uu|ee|oo|ou/g, function (vowel) { return vowel[0]; }));
     if (roman && roman !== text) out.push(roman);
     if (reading && reading.romaji && out.indexOf(reading.romaji) === -1) out.push(reading.romaji);
     return Array.from(new Set(out.concat(out.map(function (item) { return item.replace(/[\s·'\-]/g, ''); }))));
