@@ -22,7 +22,7 @@ from racing_pipeline.galopp import calendar as galopp_calendar, result as galopp
 from sync_racing_galopp import name_forms, pending as galopp_pending, parent_pairs as galopp_parent_pairs
 from racing_pipeline.france_galop import career as french_career, result as french_result, search as french_search, retired_jockey
 from sync_racing_france_galop import matches as french_identity_matches
-from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names, connect_result_summaries
+from racing_pipeline.build import equivalent_result_rows, lineage_profile_key, connect_retired_facilities, supplement_career_record, prototype_registrations, result_timing, registered_display_aliases, source_display_alias, spelling_display_names, connect_result_summaries, apply_entrant_updates
 from racing_pipeline.transport import decode_html, fetch as fetch_source
 from racing_pipeline.honors_sources import new_zealand_hall, british_hall
 from racing_pipeline.hkjc import declarations as hkjc_declarations, matched_names as hkjc_names, declaration_links as hkjc_links, document_declarations, jockey_standings, jockey_links, jockey_profile, person_key as hkjc_person_key
@@ -3107,6 +3107,19 @@ class JBISProfileIdentityTests(unittest.TestCase):
 
 
 class GermanArchiveTests(unittest.TestCase):
+    def test_entrant_override_requires_expected_name_when_present(self):
+        rows = [{'source_horse_id':'position-2','horse':{'name':'Crazy'},'earnings':None},
+                {'source_horse_id':'position-3','horse':{'name':'Daun'},'earnings':None},
+                {'source_horse_id':'legacy','horse':{'name':'Other'},'earnings':None}]
+        updates = {'position-2':{'expected_name':'Daun','earnings':66000},
+                   'position-3':{'expected_name':'Crazy','earnings':33000},
+                   'legacy':{'earnings':123}}
+        apply_entrant_updates({'entrants':rows}, updates)
+        self.assertEqual([row['earnings'] for row in rows], [None, None, 123])
+        rows[0]['horse']['name']='Daun'
+        apply_entrant_updates({'entrants':rows}, updates)
+        self.assertEqual(rows[0]['earnings'],66000)
+        self.assertNotIn('expected_name',rows[0])
     day = '1987-09-06'
     url = 'https://www.deutscher-galopp.de/gr/renntage/rennen.php?id=1116719&d=19870906&s=R'
     html = '''<h3><div class="header-left-container"><span class="uppercase racetrack">Baden-Baden</span><span class="racetitle">Grosser Preis von Baden ...</span><span class="startzeit">06.09.1987</span></div>

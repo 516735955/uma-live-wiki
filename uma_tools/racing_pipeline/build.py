@@ -407,6 +407,15 @@ def connect_result_summaries(catalog):
                     summary['winner_card_id'] = winner['horse_id']
 
 
+def apply_entrant_updates(race, updates):
+    for row in race.get('entrants', []):
+        change = updates.get(row.get('source_horse_id'), {})
+        expected = change.get('expected_name')
+        if expected is not None and norm(row.get('horse', {}).get('name', '')) != norm(expected):
+            continue
+        row.update({key: value for key, value in change.items() if key != 'expected_name'})
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -418,9 +427,7 @@ def build():
     curated_results={key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}
     historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**curated_results}
     for key, custom in overrides.get('races', {}).items():
-        updates = custom.get('entrant_updates', {})
-        for row in historical_races.get(key, {}).get('entrants', []):
-            row.update(updates.get(row.get('source_horse_id'), {}))
+        apply_entrant_updates(historical_races.get(key, {}), custom.get('entrant_updates', {}))
     for raw in curated_results.values():
         for row in raw['entrants']:
             for field,default in {'number':None,'margin':'','time':'','earnings':None,'sex_age':'','jockey':{},'horse':{},'sire':{},'dam':{}}.items():
