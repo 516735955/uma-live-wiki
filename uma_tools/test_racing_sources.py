@@ -3418,6 +3418,38 @@ class NameCollectionTests(unittest.TestCase):
 
 
 class PedigreeIdentityTests(unittest.TestCase):
+    def test_result_parent_links_create_cards_without_inventing_or_overwriting_facts(self):
+        from racing_pipeline.build import connect_result_parents
+        existing={'id':'0000333790','ja':'existing','zh':'绿山','source_url':'existing-source',
+                  'profile':{'生年月日':'1980年'}}
+        nodes={'child':{}, '0000333790':existing}
+        row={'sire':{'name':'Green Mount(USA)','url':'https://www.jbis.or.jp/horse/0000333790/'},
+             'dam':{'name':'Shinano Kachidoki(JPN)','url':'https://www.jbis.or.jp/horse/0000079927/'}}
+        edges={}
+        connect_result_parents(nodes,edges,'child',row,lambda name:name)
+        self.assertEqual(edges['child'],['0000333790','0000079927'])
+        self.assertIs(nodes['0000333790'],existing)
+        self.assertEqual(existing['profile'],{'生年月日':'1980年'})
+        self.assertEqual(nodes['0000079927']['source_url'],row['dam']['url'])
+        self.assertEqual(nodes['0000079927']['profile'],{})
+        nodes={'child':{}}; edges={}
+        row['dam']['url']='https://example.org/horse/0000079927/'
+        connect_result_parents(nodes,edges,'child',row,lambda name:name)
+        self.assertEqual(edges['child'],['0000333790',''])
+        self.assertNotIn('0000079927',nodes)
+
+    def test_prototype_nodes_use_explicit_pedigree_mapping_without_name_matches(self):
+        from racing_pipeline.build import prototype_nodes
+        from build_pedigree import make_canonicalizer
+        originals={'alias':{'cids':['character'], 'jbis':'https://example.org/horse/1'},
+                   'registered':{'cids':['character2']}, 'fictional':{'cids':[]},
+                   'unmapped':{'cids':['character3']}}
+        pedigree={'alias':{'alias_of':'real'}, 'real':{}, 'registered':{}, 'fictional':{}}
+        legacy={'alias':'pedigree-real', 'real':'pedigree-real',
+                'registered':'registered-000a01224c', 'fictional':'pedigree-fictional'}
+        self.assertEqual(prototype_nodes(originals, legacy, make_canonicalizer(pedigree)),
+                         {'pedigree-real':'alias', 'registered-000a01224c':'registered'})
+
     def test_maternal_registry_id_connects_siblings_without_a_name_only_match(self):
         nodes={'known':{},'sibling':{},'father':{'ja':'父馬'},'mother':{'ja':'母馬'}}
         source=lambda key,mare: {'id':key,'profile':{'父':'父馬','母':'母馬'},'parent_links':{'dam':{'id':mare}}}

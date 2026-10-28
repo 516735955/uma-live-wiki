@@ -30,6 +30,34 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def prototype_nodes(originals, legacy_to_node, canonical_pedigree):
+    """Connect character prototypes to their explicitly maintained pedigree nodes."""
+    result = {horse_identity(horse.get('jbis', '')): key for key, horse in originals.items()
+              if horse.get('cids') and horse_identity(horse.get('jbis', ''))}
+    for key, horse in originals.items():
+        if not horse.get('cids') or key not in legacy_to_node:
+            continue
+        hid = legacy_to_node.get(canonical_pedigree(key))
+        if hid:
+            result.setdefault(hid, key)
+    return result
+
+
+def connect_result_parents(nodes, edges, hid, row, translate):
+    """Create references only for parent identities explicitly linked by JBIS."""
+    parents = list(edges.get(hid, ['', '']))
+    while len(parents) < 2: parents.append('')
+    for index, label in enumerate(['sire', 'dam']):
+        parent = row.get(label) or {}
+        name, url = parent.get('name', ''), parent.get('url', '')
+        parsed = urlsplit(url)
+        pid = horse_identity(url) if parsed.scheme in ('http', 'https') and parsed.hostname else ''
+        if not name or not pid or pid == hid: continue
+        nodes.setdefault(pid, {'id':pid, 'ja':name, 'zh':translate(name), 'source_url':url, 'profile':{}})
+        if not parents[index]: parents[index] = pid
+    if any(parents): edges[hid] = parents
+
+
 def connect_jra_registration_dates(horses, profiles):
     """Show a prototype's JRA registration cancellation separately from retirement."""
     for key, raw in profiles.items():
@@ -539,14 +567,8 @@ def build():
     for lineage,raw in regional.get('horses',{}).items():
         candidates=registered_profiles.get(profile_key(raw.get('name',''),raw.get('profile',{})),set())
         if len(candidates)==1:nar_registered[lineage]=next(iter(candidates))
-    nodes = {}; edges = {}; node_to_prototype = {}
+    nodes = {}; edges = {}; node_to_prototype = prototype_nodes(originals, legacy_to_node, canonical_pedigree)
     observed_birth_years=defaultdict(set);observed_sexes=defaultdict(set)
-    for key, horse in originals.items():
-        if not horse.get('cids'):
-            continue
-        hid = horse_identity(horse.get('jbis', ''))
-        if hid:
-            node_to_prototype[hid] = key
 
     def reference(key):
         horse = originals[key]
@@ -883,13 +905,13 @@ def build():
                 for field,value in row['horse'].get('profile',{}).items():
                     if field in ['生年月日','性別','毛色','産地'] and value:nodes[hid].setdefault('profile',{}).setdefault(field,value)
                 if name_source:nodes[hid].update(zh=row['zh'],name_source=name_source)
-                if row.get('sire',{}).get('name') and row.get('dam',{}).get('name'):
-                    nodes[hid].setdefault('parent_references',[row['sire']['name'],row['dam']['name']])
-                    nodes[hid].setdefault('parent_names',[zh(row['sire']['name']),zh(row['dam']['name'])])
+                parent_names = [(row.get(label) or {}).get('name', '') for label in ['sire','dam']]
+                if any(parent_names):
+                    nodes[hid].setdefault('parent_references',parent_names)
+                    nodes[hid].setdefault('parent_names',[zh(name) for name in parent_names])
                     if row.get('parent_source'):
                         nodes[hid]['source_urls'] = list(dict.fromkeys([*nodes[hid].get('source_urls', [nodes[hid]['source_url']]), row['parent_source']]))
-                parents = [horse_identity(row.get(label,{}).get('url','')) for label in ['sire','dam']]
-                if all(parents): edges.setdefault(hid,parents)
+                connect_result_parents(nodes, edges, hid, row, zh)
             row['jockey_name'] = person_label(row['jockey'].get('name',''))
             row.setdefault('earnings_currency',race['earnings_currency'])
             row.setdefault('earnings_unit',race['earnings_unit'])
@@ -1856,6 +1878,8 @@ def build():
     connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference,
                               overrides.get('source_identities', {}).get('memorial_sites', {}))
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
+    for hid, key in node_to_prototype.items():
+        catalog['lookup'].setdefault(hid, {'horse_id':hid,'prototype_id':key})
     catalog['lookup'].update({'registered-'+registered: {'horse_id': hid, 'prototype_id': node_to_prototype[hid]}
                               for registered, hid in registered_to_node.items() if hid in node_to_prototype})
     catalog['card_aliases']={**entrant_aliases, **{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
