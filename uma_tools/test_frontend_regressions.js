@@ -750,6 +750,23 @@ async function racingRecoveryRegressions() {
   state.racingToggleCourseGroup('series');
   state.racingRecordQuery.value='New'; state.racingRecordInput();
   assert.deepStrictEqual(updates.slice(-2),[false,false],'a group action separates consecutive filter history entries');
+  requestResult=Promise.resolve({item:{id:'course',records:Array.from({length:35},(_,index)=>({
+    id:'course-race-'+index,date:'2022-01-01',race:index<32?'京都2岁锦标':'普通赛',
+    ...(index<32?{event_id:'kyoto-two',event_name:'京都两岁锦标'}:{}),
+  }))}});
+  location.href='http://localhost/zh-Hans/database/racecourses/course?tab=records';
+  await state.loadRacingRoute();
+  const visibleCourseIds=()=>[...state.racingCourseGroups.value.flatMap(group=>group.rows),...state.racingCourseSingles.value].map(row=>row.id);
+  const firstCoursePage=visibleCourseIds();
+  assert.strictEqual(firstCoursePage.length,30,'course groups and ordinary races share the thirty-race page limit');
+  assert.strictEqual(state.racingCourseGroups.value[0].total,32,'partial groups retain the full filtered count');
+  state.racingRecordSearch(2);
+  assert.strictEqual(visibleCourseIds().length,5);
+  assert.strictEqual(new Set([...firstCoursePage,...visibleCourseIds()]).size,35,'course pagination neither drops nor duplicates races');
+  state.racingRecordQuery.value='京都两岁锦标';state.racingRecordInput();
+  assert.strictEqual(state.racingRecordFiltered.value.length,32,'the displayed event title finds differently named editions');
+  assert.strictEqual(state.racingRecordPage.value,1);
+  assert.strictEqual(state.racingCourseSingles.value.length,0);
   requestResult=Promise.resolve({item:{id:'rider',roles:['jockey'],records:[
     {date:'2020-01-01',place:1}, {date:'2020-01-02',place:12},
     {date:'2020-01-03',place:'取消'}, {date:'2020-01-04',place:'中止'},

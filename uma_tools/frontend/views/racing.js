@@ -295,19 +295,19 @@ export const template = `
       <template v-if="racingKind==='courses'">
         <ui-disclosure v-for="group in racingCourseGroups" :key="group.id" :open="racingCourseGroupOpen(group.id)" @toggle="racingToggleCourseGroup(group.id)">
           <template #title><b>{{ group.title }}</b></template>
-          <template #meta>{{ group.rows.length }} 场</template>
+          <template #meta>{{ group.rows.length===group.total ? group.total+' 场' : '本页 '+group.rows.length+' 场 · 筛选共 '+group.total+' 场' }}</template>
           <a class="text-link racing-course-event" :href="racingHref('events',group.id)" @click="racingLink($event,$event.currentTarget.href)">赛事资料 →</a>
           ${recordTable('group.rows')}
         </ui-disclosure>
         <div v-if="racingCourseSingles.length">
-          <div class="section-toolbar"><span class="credit-role-tag">普通比赛</span><span>{{ racingCourseSingles.length }} 场</span></div>
+          <div class="section-toolbar"><span class="credit-role-tag">普通比赛</span><span>本页 {{ racingCourseSingles.length }} 场</span></div>
           ${recordTable('racingCourseSingles')}
         </div>
       </template>
       <template v-else>${recordTable('racingRecords')}</template>
       <content-state v-if="!racingRecords.length" :state="racingRecordsFiltered?'filtered':'uncollected'" subject="比赛记录" :clear="racingRecordsFiltered" @clear="racingClearRecords()"></content-state>
 
-      <div v-if="racingKind!=='courses' && racingRecordFiltered.length" class="ui-pager">
+      <div v-if="racingRecordFiltered.length" class="ui-pager">
         <span>{{ (racingRecordPage-1)*30+1 }}–{{ Math.min(racingRecordPage*30,racingRecordFiltered.length) }} / {{ racingRecordFiltered.length }}</span>
         <div>
           <button :disabled="racingRecordPage<=1" @click="racingRecordSearch(racingRecordPage-1)">上一页</button>
@@ -331,7 +331,7 @@ export const template = `
               <template v-if="horse.years?.length"> · {{ horse.years.join("、") }}</template>
             </span>
             <span v-if="horse.representative_races?.length" class="hero-chip-row">
-              <a v-for="race in horse.representative_races" :key="race.race_id" class="text-link" :href="racingHref('races',race.race_id)" @click="racingLink($event,$event.currentTarget.href)">{{ race.date.slice(0,4) }} · {{ race.race }} · {{ race.place }}位</a>
+              <a v-for="race in horse.representative_races" :key="race.race_id" class="text-link" :href="racingHref('races',race.race_id)" @click="racingLink($event,$event.currentTarget.href)">{{ race.date.slice(0,4) }} · {{ race.race }} · {{ Number(race.place)>0 ? '第 '+race.place+' 名' : race.place }}</a>
             </span>
           </span>
           <a class="horse-row-go" :href="racingHref('horses',horse.id)" @click="racingLink($event,$event.currentTarget.href)">原型马 →</a>

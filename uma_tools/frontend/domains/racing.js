@@ -253,8 +253,8 @@ export function createRacing(deps) {
   }));
   const racingRecordFiltered=deps.computed(()=>(racingContent.value?.records||[]).filter(row=>
     (!searchText(racingRecordQuery.value) || (window.UmaSearch?.includes
-      ? window.UmaSearch.includes([row.race,row.horse,row.winner,row.course,row.jockey].map(searchText),searchText(racingRecordQuery.value))
-      : searchText([row.race,row.horse,row.winner,row.course,row.jockey].join(' ')).includes(searchText(racingRecordQuery.value)))) &&
+      ? window.UmaSearch.includes([row.race,row.event_name,row.horse,row.winner,row.course,row.jockey].map(searchText),searchText(racingRecordQuery.value))
+      : searchText([row.race,row.event_name,row.horse,row.winner,row.course,row.jockey].join(' ')).includes(searchText(racingRecordQuery.value)))) &&
     (!racingRecordHorse.value || row.horse_id===racingRecordHorse.value) &&
     (!racingRecordYear.value || (row.date||'').startsWith(racingRecordYear.value)) &&
     (!racingRecordPlace.value || String(row.place ?? '').trim()===racingRecordPlace.value)));
@@ -269,15 +269,17 @@ export function createRacing(deps) {
   }
   const racingCourseGroups=deps.computed(()=>{
     const groups=new Map();
-    for(const row of racingRecordFiltered.value) {
+    const totals=new Map();
+    for(const row of racingRecordFiltered.value) if(row.event_id) totals.set(row.event_id,(totals.get(row.event_id)||0)+1);
+    for(const row of racingRecords.value) {
       if(!row.event_id) continue;
-      if(!groups.has(row.event_id)) groups.set(row.event_id,{id:row.event_id,title:row.event_name||row.race,rows:[]});
+      if(!groups.has(row.event_id)) groups.set(row.event_id,{id:row.event_id,title:row.event_name||row.race,total:totals.get(row.event_id),rows:[]});
       groups.get(row.event_id).rows.push(row);
     }
     for(const group of groups.values()) group.rows.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     return [...groups.values()].sort((a,b)=>(b.rows[0]?.date||'').localeCompare(a.rows[0]?.date||''));
   });
-  const racingCourseSingles=deps.computed(()=>racingRecordFiltered.value.filter(row=>!row.event_id).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')));
+  const racingCourseSingles=deps.computed(()=>racingRecords.value.filter(row=>!row.event_id).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')));
   const racingCourseGroupOpen=id=>racingCourseOpen.value.includes(id);
   function racingToggleCourseGroup(id){finishRecordInput();racingCourseOpen.value=racingCourseGroupOpen(id)?racingCourseOpen.value.filter(value=>value!==id):[...racingCourseOpen.value,id];deps.pushUrl();}
   const racingRecordHref=row=>racingHref('races',row.id||row.race_id,row.row_id?{row:String(row.row_id)}:{});
