@@ -288,7 +288,7 @@ export const template = `
           </ui-select>
           <ui-select v-if="racingKind==='people'" v-model="racingRecordHorse" label="原型马" :options="[{value:'',label:'全部'},...racingRecordOptions.horse]" @update:modelValue="racingRecordSearch()">
           </ui-select>
-          <ui-select v-if="racingKind==='people' || racingKind==='horses'" v-model="racingRecordPlace" label="名次" :options="[{value:'',label:'全部'},{value:'1',label:'第一名'},{value:'2',label:'第二名'},{value:'3',label:'第三名'}]" @update:modelValue="racingRecordSearch()">
+          <ui-select v-if="racingKind==='people' || racingKind==='horses'" v-model="racingRecordPlace" label="结果" :options="[{value:'',label:'全部'},...racingRecordOptions.result]" @update:modelValue="racingRecordSearch()">
           </ui-select>
         </div>
       </form>
@@ -452,7 +452,15 @@ export const template = `
               <span>{{ characterName(relation.cid,relation.zh) }}</span>
             </a>
             <b>{{ relation.relation }}</b>
-            <p>{{ relation.path?.join(' → ') }}</p>
+            <p v-if="relation.path_nodes?.length">
+              <template v-for="(node,nodeIndex) in relation.path_nodes" :key="nodeIndex">
+                <span v-if="nodeIndex"> → {{ racingPathStep(relation.path_edges?.[nodeIndex-1]) }}<template v-if="racingPathStep(relation.path_edges?.[nodeIndex-1])">：</template></span>
+                <a v-if="node.prototype_id" class="text-link" :href="racingHref('horses',node.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ node.zh }}</a>
+                <button v-else-if="nodeIndex && node.id" class="text-link" @click="racingOpenCard(node.id)">{{ node.zh }}</button>
+                <span v-else>{{ node.zh }}</span>
+              </template>
+            </p>
+            <p v-else>{{ relation.path?.join(' → ') }}</p>
             <a class="text-link" :href="racingHref('horses',relation.id)" @click="racingLink($event,$event.currentTarget.href)">原型马资料 →</a>
           </div>
         </details>
@@ -483,4 +491,5 @@ bindings.push('racingTargetId');
 bindings.push('racingDirectoryMeta');
 bindings.push('racingSources');
 bindings.push('racingRecordFinishInput');
+bindings.push('racingPathStep');
 bindings.push('pedigreeStatus','pedigreeError');

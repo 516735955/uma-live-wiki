@@ -50,6 +50,11 @@ export function createRacing(deps) {
     }
     return [...groups.values()];
   });
+  function racingPathStep(edge) {
+    if(edge?.direction==='child')return '子代';
+    if(edge?.direction==='parent')return {sire:'父亲',dam:'母亲'}[edge.parent_role] || '亲本';
+    return '';
+  }
   const racingTabs = deps.computed(() => {
     const item = racingContent.value;
     if (!item) return [];
@@ -235,6 +240,10 @@ export function createRacing(deps) {
   const racingRecordOptions=deps.computed(()=>({
     year:[...new Set((racingContent.value?.records||[]).map(row=>(row.date||'').slice(0,4)).filter(Boolean))].sort().reverse(),
     horse:[...new Map((racingContent.value?.records||[]).filter(row=>row.horse_id).map(row=>[row.horse_id,{value:row.horse_id,label:row.horse}])).values()],
+    result:[...new Set((racingContent.value?.records||[]).map(row=>String(row.place ?? '').trim()).filter(value=>value && !['-','—'].includes(value)))].sort((a,b)=>{
+      const an=/^\d+$/.test(a),bn=/^\d+$/.test(b);
+      return an && bn ? Number(a)-Number(b) : an ? -1 : bn ? 1 : a.localeCompare(b,'zh-Hans');
+    }).map(value=>({value,label:/^\d+$/.test(value)?`第 ${value} 名`:value})),
   }));
   const racingRecordFiltered=deps.computed(()=>(racingContent.value?.records||[]).filter(row=>
     (!searchText(racingRecordQuery.value) || (window.UmaSearch?.includes
@@ -242,7 +251,7 @@ export function createRacing(deps) {
       : searchText([row.race,row.horse,row.winner,row.course,row.jockey].join(' ')).includes(searchText(racingRecordQuery.value)))) &&
     (!racingRecordHorse.value || row.horse_id===racingRecordHorse.value) &&
     (!racingRecordYear.value || (row.date||'').startsWith(racingRecordYear.value)) &&
-    (!racingRecordPlace.value || String(row.place)===racingRecordPlace.value)));
+    (!racingRecordPlace.value || String(row.place ?? '').trim()===racingRecordPlace.value)));
   const racingRecordCount=deps.computed(()=>Math.max(1,Math.ceil(racingRecordFiltered.value.length/30)));
   const racingRecords=deps.computed(()=>racingRecordFiltered.value.slice((racingRecordPage.value-1)*30,racingRecordPage.value*30));
   const racingRecordPages=deps.computed(()=>deps.pagerList(racingRecordPage.value,racingRecordCount.value));
@@ -309,7 +318,7 @@ export function createRacing(deps) {
     racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,
     racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRecordInput,
     racingRecordFinishInput:finishRecordInput,
-    racingCourseGroups,racingCourseSingles,racingCourseGroupOpen,racingToggleCourseGroup,racingRecordHref,racingRestoreLocation,
+    racingCourseGroups,racingCourseSingles,racingCourseGroupOpen,racingToggleCourseGroup,racingRecordHref,racingRestoreLocation,racingPathStep,
     start(){
     window.addEventListener('keydown',event=>{if(event.key==='Escape' && racingCardId.value)racingCloseCard();});
     window.addEventListener('message',event=>{

@@ -155,6 +155,14 @@ class ResultEditionTests(unittest.TestCase):
             self.assertEqual(race_name(original),expected)
         self.assertEqual(race_name('3歳 1勝クラス'),'3歳 1勝クラス')
 
+    def test_farewell_year_names_share_the_series_without_general_year_stripping(self):
+        canonical='フェアウェルステークス'
+        for original in ['2012フェアウェルステークス', '近代競馬150周年記念2012フェアウェルステークス',
+                         '2013フェアウェルステークス', '2014フェアウェルステークス',
+                         '2016フェアウェルステークス', canonical]:
+            self.assertEqual(race_name(original),canonical)
+        self.assertEqual(race_name('2012別の記念競走'),'2012別の記念競走')
+
     def test_jbis_access_restrictions_stop_new_requests_and_save_inflight_results(self):
         import contextlib
         import io
@@ -1417,11 +1425,17 @@ class ResultEditionTests(unittest.TestCase):
         alias = {'ja': 'ヒルノダムール', 'birthday': '2007-05-20', 'zh': '万千宠爱', 'source': 'accepted-source'}
         self.assertEqual(registered_display_aliases([('one', raw)], {'registered-one': alias}),
                          {"hirunod'amour": ('万千宠爱', 'accepted-source')})
+        padded = {**raw, 'profile': {'生年月日': '2007年05月20日'}}
+        self.assertEqual(registered_display_aliases([('one', raw), ('one', padded)], {'registered-one': alias}),
+                         {"hirunod'amour": ('万千宠爱', 'accepted-source')})
         for changed in [{'birthday': '2007-05-21'}, {'ja': '別馬'}, {'source': ''}]:
             self.assertEqual(registered_display_aliases([('one', raw)], {'registered-one': {**alias, **changed}}), {})
         self.assertEqual(registered_display_aliases([('one', {**raw, 'profile': {'生年月日': '2007年'}})], {'registered-one': alias}), {})
         self.assertEqual(registered_display_aliases([('one', raw), ('two', raw)],
                          {'registered-one': alias, 'registered-two': {**alias, 'zh': '另一译名'}}), {})
+        homonym = {**raw, 'profile': {'生年月日': '1980年5月20日'}}
+        self.assertEqual(registered_display_aliases([('one', raw), ('older', homonym)],
+                         {'registered-one': alias}), {}, 'a scoped translation cannot spread to a different birth identity')
 
     def test_stallion_summary_uses_covering_years_and_excludes_progeny_earnings(self):
         source = 'https://www.jbis.jp/horse/0000161737/sire/generation/'
@@ -3425,6 +3439,38 @@ class NameCollectionTests(unittest.TestCase):
 
 
 class PedigreeIdentityTests(unittest.TestCase):
+    def test_relation_paths_preserve_node_identities_and_parent_direction(self):
+        from racing_pipeline.build import relation_path_details
+        nodes = {'horse': {'zh': '参赛马'}, 'sire': {'zh': '共同父亲'},
+                 'dam': {'zh': '共同母亲'}, 'prototype': {'zh': '原型马'}}
+        edges = {'horse': ['sire', 'dam'], 'prototype': ['sire', 'dam']}
+        prototypes = {'prototype': 'prototype-key'}
+        result = relation_path_details(['horse', 'dam', 'prototype'], nodes, edges, prototypes)
+        self.assertEqual(result['path_nodes'], [
+            {'id': 'horse', 'zh': '参赛马', 'prototype_id': ''},
+            {'id': 'dam', 'zh': '共同母亲', 'prototype_id': ''},
+            {'id': 'prototype', 'zh': '原型马', 'prototype_id': 'prototype-key'},
+        ])
+        self.assertEqual(result['path_edges'], [
+            {'direction': 'parent', 'parent_role': 'dam'},
+            {'direction': 'child', 'parent_role': 'dam'},
+        ])
+        result = relation_path_details(['horse', 'sire'], nodes, edges, prototypes)
+        self.assertEqual(result['path_edges'], [{'direction': 'parent', 'parent_role': 'sire'}])
+
+    def test_relation_path_does_not_guess_missing_or_ambiguous_links(self):
+        from racing_pipeline.build import relation_path_details
+        nodes = {'child': {'zh': '同名'}, 'parent': {'zh': '同名'}}
+        result = relation_path_details(['child', 'missing'], nodes, {}, {'missing': 'other'})
+        self.assertEqual(result['path_nodes'][1], {'id': '', 'zh': 'missing', 'prototype_id': ''})
+        self.assertEqual(result['path_edges'], [{'direction': '', 'parent_role': ''}])
+        result = relation_path_details(['child', 'parent'], nodes,
+                                       {'child': ['parent', 'parent']}, {})
+        self.assertEqual(result['path_edges'], [{'direction': 'parent', 'parent_role': ''}])
+        result = relation_path_details(['child', 'parent'], nodes,
+                                       {'child': ['parent'], 'parent': ['child']}, {})
+        self.assertEqual(result['path_edges'], [{'direction': '', 'parent_role': ''}])
+
     def test_pedigree_page_is_not_each_ancestors_own_jbis_profile(self):
         from racing_pipeline.sources import horse_profile_identity
         from racing_pipeline.netkeiba import horse_key

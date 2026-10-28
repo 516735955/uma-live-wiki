@@ -43,6 +43,29 @@ def prototype_nodes(originals, legacy_to_node, canonical_pedigree):
     return result
 
 
+def relation_path_details(route, nodes, edges, node_to_prototype):
+    """Describe a known pedigree route without resolving identities by name."""
+    path_nodes = []
+    for hid in route:
+        node = nodes.get(hid)
+        path_nodes.append({'id': hid if node is not None else '',
+                           'zh': node.get('zh', hid) if node is not None else hid,
+                           'prototype_id': node_to_prototype.get(hid, '') if node is not None else ''})
+    path_edges = []
+    for left, right in zip(route, route[1:]):
+        parent_slots = edges.get(left, [])
+        child_slots = edges.get(right, [])
+        upward = [i for i, parent in enumerate(parent_slots[:2]) if parent and parent == right]
+        downward = [i for i, parent in enumerate(child_slots[:2]) if parent and parent == left]
+        if bool(upward) == bool(downward):
+            path_edges.append({'direction': '', 'parent_role': ''})
+            continue
+        slots = upward or downward
+        path_edges.append({'direction': 'parent' if upward else 'child',
+                           'parent_role': ('sire' if slots[0] == 0 else 'dam') if len(slots) == 1 else ''})
+    return {'path_nodes': path_nodes, 'path_edges': path_edges}
+
+
 def connect_result_parents(nodes, edges, hid, row, translate):
     """Create references only for parent identities explicitly linked by JBIS."""
     parents = list(edges.get(hid, ['', '']))
@@ -102,17 +125,21 @@ def spelling_display_names(names):
 def registered_display_aliases(profiles, aliases):
     """Reuse accepted Chinese display names without merging horse identities."""
     candidates = defaultdict(dict)
+    births = defaultdict(set)
     for registered, raw in profiles:
         alias = aliases.get('registered-' + registered, {})
         birthday = re.fullmatch(r'(\d{4})年(\d{1,2})月(\d{1,2})日', raw.get('profile', {}).get('生年月日', ''))
         dated = '-'.join([birthday[1], birthday[2].zfill(2), birthday[3].zfill(2)]) if birthday else ''
+        if raw.get('en'):
+            births[norm(raw['en'])].add(dated or raw.get('profile', {}).get('生年月日', ''))
         chinese = alias.get('zh', '')
         if not (raw.get('en') and alias.get('source') and dated and dated == alias.get('birthday')
                 and norm(raw.get('name')) == norm(alias.get('ja'))
                 and re.search(r'[\u3400-\u9fff]', chinese) and not re.search(r'[\u3040-\u30ff]', chinese)):
             continue
         candidates[norm(raw['en'])][chinese] = alias['source']
-    return {english: next(iter(labels.items())) for english, labels in candidates.items() if len(labels) == 1}
+    return {english: next(iter(labels.items())) for english, labels in candidates.items()
+            if len(labels) == 1 and len(births[english]) == 1}
 
 
 def source_display_alias(value, source_keys, aliases):
@@ -1112,7 +1139,8 @@ def build():
     named_nodes=defaultdict(set)
     for hid,node in nodes.items():
         if re.search(r'[\u3040-\u30ff]', node.get('zh', '')) or not re.search(r'[\u3400-\u9fff]',node.get('zh','')):
-            node['zh'] = horse_name(node.get('ja') or node['zh'])[0]
+            node['zh'], name_source = horse_name(node.get('ja') or node['zh'], hid)
+            if name_source: node['name_source'] = name_source
         if node.get('parent_references'):
             node['parent_names'] = [horse_name(parent)[0] for parent in node['parent_references']]
         for name in [node.get('ja'),node.get('en')]:
@@ -1193,7 +1221,9 @@ def build():
                 for route in routes:
                     generation=len(route)-1
                     title=('父亲' if edges.get(hid,[''])[0]==target else '母亲') if label=='祖先' and generation==1 else ('祖父母辈' if generation==2 else '曾祖父母辈') if label=='祖先' else '子代' if generation==1 else '孙代'
-                    relations.append({**reference(node_to_prototype[target]),'relation':title,'path':[nodes.get(i,{}).get('zh',i) for i in route]})
+                    relations.append({**reference(node_to_prototype[target]),'relation':title,
+                        'path':[nodes.get(i,{}).get('zh',i) for i in route],
+                        **relation_path_details(route, nodes, edges, node_to_prototype)})
         for target in sorted(role_nodes):
             left, right = edges.get(hid,[]), edges.get(target,[])
             if len(left)!=2 or len(right)!=2: continue
@@ -1208,7 +1238,11 @@ def build():
                 if current_born and other.get('born') and int(current_born)!=int(other['born']):
                     older=int(other['born'])<int(current_born)
                     label += ('兄' if older else '弟') if other.get('sex')=='male' else ('姐' if older else '妹') if other.get('sex')=='female' else ''
-                relations.append({**reference(node_to_prototype[target]),'relation':label,'path':[node['zh'], nodes.get(left[1] if same_dam else left[0],{}).get('zh',''),reference(node_to_prototype[target])['zh']]})
+                shared_parent = left[1] if same_dam else left[0]
+                route = [hid, shared_parent, target]
+                relations.append({**reference(node_to_prototype[target]),'relation':label,
+                    'path':[node['zh'], nodes.get(shared_parent,{}).get('zh',''),reference(node_to_prototype[target])['zh']],
+                    **relation_path_details(route, nodes, edges, node_to_prototype)})
         p=node.get('profile',{})
         card_parents=[]
         for index,label in enumerate(['父亲','母亲']):
