@@ -19,6 +19,36 @@ def normalized(value):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', str(value or ''))).casefold()
 
 
+def corrected_entrant_profiles(profiles, corrections):
+    """Apply sourced facts to the specified registration without altering raw records."""
+    output = dict(profiles)
+    for registered, change in corrections.items():
+        raw = profiles.get(registered, {})
+        fields = raw.get('profile', {})
+        if (raw.get('id') != registered or raw.get('source_url') != 'https://db.sp.netkeiba.com/horse/'+registered+'/'
+                or pedigree_name(raw.get('name')) != pedigree_name(change.get('name'))
+                or fields.get('生年月日') not in [change.get('reported_birthday'), change.get('birthday')]
+                or [pedigree_name(fields.get(role)) for role in ['父', '母']] !=
+                   [pedigree_name(value) for value in change.get('parents', [])]
+                or not change.get('source')):
+            continue
+        calendar_date.fromisoformat(change['birthday'])
+        output[registered] = {**raw, 'profile': {**fields, '生年月日': change['birthday']},
+                              'identity_source': change['source'],
+                              **({'en': change['en']} if change.get('en') else {})}
+    return output
+
+
+def parent_birth_precedes_child(child, parent):
+    """Keep unknown dates unresolved; a known parent must precede the child's year."""
+    def year(raw):
+        value = raw.get('profile', {}).get('生年月日') or raw.get('born') or ''
+        match = re.search(r'\d{4}', str(value))
+        return int(match[0]) if match else None
+    child_year, parent_year = year(child), year(parent)
+    return child_year is None or parent_year is None or parent_year < child_year
+
+
 def overseas_local_reference(record, references):
     """Match a Japan-dated overseas listing to an already sourced full result."""
     source_id=record.get('source_race_id','')

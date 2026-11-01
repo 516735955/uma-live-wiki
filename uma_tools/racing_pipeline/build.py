@@ -15,7 +15,7 @@ from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, horse_profile_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
-from racing_pipeline.netkeiba import registered_parent_pair_matches
+from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from racing_pipeline.race_terms import ordinary_race_title
 from racing_pipeline.jra import race_title as jra_race_title
@@ -170,7 +170,7 @@ def source_publisher(url):
     publishers = [('jra.go.jp', 'JRA'), ('jra.jp', 'JRA'), ('jra-van.jp', 'JRA-VAN'), ('keiba.go.jp', 'NAR'),
                   ('france-galop.com', 'France Galop'), ('deutscher-galopp.de', 'Deutscher Galopp'),
                   ('netkeiba.com', 'netkeiba'), ('jbis.or.jp', 'JBIS'), ('jbis.jp', 'JBIS'),
-                  ('ibba.or.jp', '日本轻种马协会'),
+                  ('ibba.or.jp', '日本轻种马协会'), ('loveracing.nz', 'NZTR'),
                   ('ahonoora.com', '优骏足迹'), ('canalturf.com', 'Canalturf'),
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
                   ('wikipedia.org', '维基百科'), ('phalarisproject.com', 'Phalaris Project'),
@@ -416,6 +416,42 @@ def apply_entrant_updates(race, updates):
         row.update({key: value for key, value in change.items() if key != 'expected_name'})
 
 
+def apply_parent_link_corrections(nodes, edges, corrections):
+    """Replace a specified wrong parent link using a separately sourced identity."""
+    for hid, change in corrections.items():
+        child = nodes.get(hid, {})
+        parents = edges.get(hid, [])
+        index = 0 if change.get('role') == '父' else 1
+        born = re.search(r'\d{4}', str(child.get('profile', {}).get('生年月日') or child.get('born') or ''))
+        replacement = change.get('parent', {})
+        if (change.get('role') not in ['父', '母'] or pedigree_name(child.get('ja')) != pedigree_name(change.get('name'))
+                or not born or int(born[0]) != change.get('born') or len(parents) <= index
+                or parents[index] != change.get('reported_parent') or not change.get('source')
+                or not replacement.get('id') or not replacement.get('source_url')
+                or replacement['id'] == hid or not parent_birth_precedes_child(child, replacement)):
+            continue
+        nodes[replacement['id']] = {**nodes.get(replacement['id'], {}), **replacement}
+        parents[index] = replacement['id']
+        child['source_urls'] = list(dict.fromkeys([*child.get('source_urls', [child.get('source_url', '')]), change['source']]))
+
+
+def remove_anachronistic_parent_links(nodes, edges):
+    """Retain the reported parent name while removing an impossible dated identity."""
+    removed = []
+    for hid, parents in edges.items():
+        for index, parent in enumerate(parents):
+            if not parent or parent_birth_precedes_child(nodes.get(hid, {}), nodes.get(parent, {})):
+                continue
+            node = nodes[hid]
+            names = list(node.get('parent_names', []))
+            while len(names) <= index: names.append('')
+            if not names[index]: names[index] = nodes[parent].get('zh', '')
+            node['parent_names'] = names
+            parents[index] = ''
+            removed.append((hid, parent))
+    return removed
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -424,6 +460,8 @@ def build():
     regional=read_json(DATA/'racing/regional_sources.json',{})
     historical=read_json(DATA/'racing/historical_sources.json',{})
     overrides = read_json(DATA / 'racing/overrides.json', {})
+    corpus['netkeiba_entrants'] = corrected_entrant_profiles(corpus.get('netkeiba_entrants', {}),
+        overrides.get('source_identities', {}).get('netkeiba_profile_corrections', {}))
     curated_results={key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}
     historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**curated_results}
     for key, custom in overrides.get('races', {}).items():
@@ -1141,6 +1179,8 @@ def build():
         label,name_source=horse_name(item['ja'],'nar-'+lineage)
         if name_source:item.update(zh=label,name_source=name_source)
     edges.update(maternal_pedigree_edges([*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values()],registered_to_node,nodes,edges))
+    apply_parent_link_corrections(nodes, edges,
+        overrides.get('source_identities', {}).get('parent_link_corrections', {}))
     # Resolve an explicitly named parent only when the source graph contains
     # one identity with that original name and its birth precedes the child.
     # This adds a parent edge without merging horse identities.
@@ -1203,6 +1243,7 @@ def build():
         for hid, parents in edges.items(): edges[hid] = [entrant_aliases.get(parent, parent) for parent in parents]
         for race in catalog['races'].values():
             for row in race['entrants']: row['horse_id'] = entrant_aliases.get(row['horse_id'], row['horse_id'])
+    remove_anachronistic_parent_links(nodes, edges)
     # Direct parent edges supply ancestor, descendant and sibling relations.
     children = defaultdict(dict)
     for child, parents in edges.items():
@@ -1268,8 +1309,10 @@ def build():
             publisher=source_publisher(url)
             if '/pdf/production-horse-list/' in url:
                 subject='生产马名簿'
+            elif '/pedigree/' in url:
+                subject='血统资料'
             else:
-                subject='马匹资料' if re.search(r'/horse/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
+                subject='马匹资料' if re.search(r'/horse/|/Breeding/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
             return {'label':publisher+' '+subject,'url':url}
         catalog['cards'][hid]['sources']=[card_source(url) for url in node.get('source_urls',[node['source_url']]) if url]
         if node.get('name_source'):catalog['cards'][hid]['sources'].append({'label':'马名资料','url':node['name_source']})

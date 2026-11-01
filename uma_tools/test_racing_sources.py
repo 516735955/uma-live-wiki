@@ -3517,6 +3517,47 @@ class NameCollectionTests(unittest.TestCase):
 
 
 class PedigreeIdentityTests(unittest.TestCase):
+    def test_sourced_parent_correction_keeps_the_modern_homonym_separate(self):
+        from copy import deepcopy
+        from racing_pipeline.build import apply_parent_link_corrections
+        nodes = {
+            'child': {'ja': 'リスキイミス', 'profile': {'生年月日': '1969年'}},
+            'modern': {'ja': 'Stipulate', 'profile': {'生年月日': '2009-03-19'}},
+        }
+        old = {'id': 'nztr-46528', 'ja': 'Stipulate', 'profile': {'生年月日': '1957-09-01'},
+               'source_url': 'https://loveracing.nz/Breeding/46528/Stipulate-NZ-1957.aspx'}
+        change = {'name': 'リスキイミス', 'born': 1969, 'role': '父', 'reported_parent': 'modern',
+                  'source': 'https://www.jbis.or.jp/horse/0000076609/pedigree/', 'parent': old}
+        for update in [{'name': '別馬'}, {'born': 1970}, {'reported_parent': 'other'}]:
+            trial = deepcopy(nodes); edges = {'child': ['modern', '']}
+            apply_parent_link_corrections(trial, edges, {'child': {**change, **update}})
+            self.assertEqual(edges['child'], ['modern', ''])
+            self.assertNotIn(old['id'], trial)
+        edges = {'child': ['modern', '']}
+        apply_parent_link_corrections(nodes, edges, {'child': change})
+        self.assertEqual(edges['child'], ['nztr-46528', ''])
+        self.assertIn(change['source'], nodes['child']['source_urls'])
+        self.assertEqual(nodes['modern']['profile']['生年月日'], '2009-03-19')
+        self.assertEqual(nodes['nztr-46528']['profile']['生年月日'], '1957-09-01')
+
+    def test_impossible_parent_identity_is_removed_without_losing_its_reported_name(self):
+        from racing_pipeline.build import remove_anachronistic_parent_links
+        nodes = {
+            'child': {'zh': '危险小姐', 'profile': {'生年月日': '1969年'}},
+            'future': {'zh': '规定', 'profile': {'生年月日': '2009-03-19'}},
+            'old': {'zh': '母亲', 'profile': {'生年月日': '1940年'}},
+            'unknown': {'zh': '待核亲本'},
+            'same_year': {'zh': '同年亲本', 'profile': {'生年月日': '1969年'}},
+            'other_child': {'zh': '另一子代', 'profile': {'生年月日': '1969年'}},
+        }
+        edges = {'child': ['future', 'old'], 'old': ['unknown', ''], 'other_child': ['', 'same_year']}
+        self.assertEqual(remove_anachronistic_parent_links(nodes, edges), [('child', 'future'), ('other_child', 'same_year')])
+        self.assertEqual(edges['child'], ['', 'old'])
+        self.assertEqual(nodes['child']['parent_names'], ['规定'])
+        self.assertEqual(edges['old'], ['unknown', ''])
+        self.assertEqual(edges['other_child'], ['', ''])
+        self.assertEqual(nodes['future']['profile']['生年月日'], '2009-03-19')
+
     def test_relation_paths_preserve_node_identities_and_parent_direction(self):
         from racing_pipeline.build import relation_path_details
         nodes = {'horse': {'zh': '参赛马'}, 'sire': {'zh': '共同父亲'},

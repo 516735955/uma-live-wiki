@@ -9,6 +9,43 @@ class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
 
+    def test_sourced_birthday_correction_preserves_raw_and_requires_the_same_identity(self):
+        from copy import deepcopy
+        from racing_pipeline.netkeiba import corrected_entrant_profiles
+        key = '000a010227'
+        raw = {'id': key, 'name': 'ホーレスクイン',
+               'source_url': 'https://db.sp.netkeiba.com/horse/'+key+'/',
+               'profile': {'生年月日': '1969年', '父': 'カバーラップ二世', '母': 'ハツピウイン'}}
+        correction = {'name': raw['name'], 'reported_birthday': '1969年', 'birthday': '1960-04-16',
+                      'parents': ['カバーラップ二世', 'ハツピウイン'],
+                      'source': 'https://www.jbis.or.jp/horse/0000453779/'}
+        original = deepcopy(raw)
+        changed = corrected_entrant_profiles({key: raw}, {key: correction})[key]
+        self.assertEqual(changed['profile']['生年月日'], '1960-04-16')
+        self.assertEqual(changed['identity_source'], correction['source'])
+        self.assertEqual(raw, original)
+        for update in [{'name': '別馬'}, {'source_url': 'https://other.example/horse/'+key+'/'}]:
+            other = {**raw, **update}
+            self.assertEqual(corrected_entrant_profiles({key: other}, {key: correction})[key], other)
+        other = {**raw, 'profile': {**raw['profile'], '母': '別の母'}}
+        self.assertEqual(corrected_entrant_profiles({key: other}, {key: correction})[key], other)
+
+    def test_parent_discovery_does_not_follow_a_younger_homonym(self):
+        def parent(key):
+            return {'id': key, 'name': key, 'source_url': 'https://db.sp.netkeiba.com/horse/'+key+'/'}
+        child, future, old, false_ancestor, valid_ancestor = ['000a00000'+str(i) for i in range(1, 6)]
+        profiles = {
+            child: {'profile': {'生年月日': '1969年'}, 'parents': [parent(future), parent(old)]},
+            future: {'profile': {'生年月日': '2009年'}, 'parents': [parent(false_ancestor)]},
+            old: {'profile': {'生年月日': '1940年'}, 'parents': [parent(valid_ancestor)]},
+        }
+        corpus = {'netkeiba_entrants': profiles, 'netkeiba_races': {'race': {'entrants': [
+            {'horse': {'name': child, 'url': parent(child)['source_url']}}]}}}
+        planned = entrant_profile_plan(corpus, refresh=True)
+        self.assertNotIn(future, planned)
+        self.assertNotIn(false_ancestor, planned)
+        self.assertIn(valid_ancestor, planned)
+
     def test_official_english_identity_finds_only_linked_parent_dependencies(self):
         from copy import deepcopy
         from types import SimpleNamespace
