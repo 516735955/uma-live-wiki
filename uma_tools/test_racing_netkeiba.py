@@ -649,6 +649,16 @@ assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',0,false),'re
 assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',1,true),'temporarily-unavailable');
 assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',1,false),'');
 assert.strictEqual(homepageProfileAction('https://other.example/horse/old/',200,home,'HOME',1,true),'');
+const errorHome=home+'?pid=error', notFound='ページが見つかりません';
+assert.strictEqual(homepageProfileAction(url('old'),200,errorHome,notFound,0,true,notFound),'retry');
+assert.strictEqual(homepageProfileAction(url('old'),200,errorHome,notFound,1,true,notFound),'temporarily-unavailable');
+assert.strictEqual(homepageProfileAction(url('old'),200,errorHome,notFound,1,false,notFound),'');
+for(const target of [home+'?pid=login',home+'?pid=error&other=x',home+'?pid=error&pid=error',errorHome+'#fragment',home+'?pid=%65rror'])
+  assert.strictEqual(homepageProfileAction(url('old'),200,target,notFound,1,true,notFound),'');
+for(const body of ['captcha','login required','続きは無料会員'])
+  assert.strictEqual(homepageProfileAction(url('old'),200,errorHome,body,1,true,notFound),'');
+assert.strictEqual(homepageProfileAction(url('old'),200,errorHome,notFound,1,true,''),'');
+assert.strictEqual(homepageProfileAction(url('old'),403,errorHome,notFound,1,true,notFound),'');
 async function exercise(entries,cacheFirst=false){
   const logs=[],requests=[],writes=[];let closed=false;
   const firstFile=crypto.createHash('sha1').update(entries[0].url).digest('hex').slice(0,16)+'.txt';
@@ -657,7 +667,7 @@ async function exercise(entries,cacheFirst=false){
   fs.readFileSync=()=>JSON.stringify(entries.map(entry=>entry.url));
   fs.writeFileSync=(file,html)=>writes.push(html);fs.renameSync=()=>{};
   console.log=text=>logs.push(text);
-  const page={route:async()=>{},waitForTimeout:async()=>{},evaluate:async(fn,raw)=>raw===undefined?'fixture user agent':{text:raw,html:raw,basicProfile:raw==='PROFILE'}};
+  const page={route:async()=>{},waitForTimeout:async()=>{},evaluate:async(fn,raw)=>raw===undefined?'fixture user agent':fn.name==='visibleErrorText'?raw:{text:raw,html:raw,basicProfile:raw==='PROFILE'}};
   chromium.launchPersistentContext=async()=>({pages:()=>[page],close:async()=>{closed=true;},request:{get:async requested=>{
     requests.push(requested);const entry=entries.find(item=>item.url===requested);
     return {status:()=>entry.status||200,url:()=>entry.destination||requested,text:async()=>entry.body||'PROFILE',dispose:async()=>{}};
@@ -672,6 +682,19 @@ const missing=key=>({url:url(key),destination:home,body:'HOME'});
   assert.strictEqual(result.error,'');assert.strictEqual(result.writes.length,2);
   assert.deepStrictEqual(result.requests,[good.url,url('old'),url('old'),next.url]);
   assert(result.logs.includes('netkeiba profile temporarily unavailable: '+url('old')));
+  const missingError=key=>({url:url(key),destination:errorHome,body:notFound});
+  result=await exercise([good,missingError('error'),next]);
+  assert.strictEqual(result.error,'');assert.strictEqual(result.writes.length,2);
+  assert.deepStrictEqual(result.requests,[good.url,url('error'),url('error'),next.url]);
+  assert(result.logs.includes('netkeiba profile temporarily unavailable: '+url('error')));
+  result=await exercise([missingError('error'),next]);
+  assert(result.error.includes('source redirected'));assert.strictEqual(result.writes.length,0);
+  assert.strictEqual(result.requests.length,2);assert(!result.requests.includes(next.url));
+  result=await exercise([good,missingError('one'),missingError('two'),missingError('three'),next]);
+  assert(result.error.includes('failures reached 3'));assert.strictEqual(result.writes.length,1);
+  assert(!result.requests.includes(next.url));
+  result=await exercise([good,{...missingError('wrong'),body:'普通ページ'},next]);
+  assert(result.error.includes('source redirected'));assert.strictEqual(result.requests.length,2);
   result=await exercise([missing('old'),next]);
   assert(result.error.includes('source redirected'));assert.strictEqual(result.writes.length,0);
   assert.strictEqual(result.requests.length,2);assert(!result.logs.some(line=>line.includes('temporarily unavailable')));

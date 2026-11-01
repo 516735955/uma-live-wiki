@@ -38,11 +38,12 @@ function sourceUrl(value) {
   return url.href;
 }
 
-function homepageProfileAction(url, status, destination, body, attempt, healthyBasicProfile) {
+function homepageProfileAction(url, status, destination, body, attempt, healthyBasicProfile, visibleText = '') {
   const source = new URL(url), target = new URL(destination);
+  const recognizedHome = !target.search || (target.search === '?pid=error' && visibleText.includes('ページが見つかりません'));
   if (source.origin !== 'https://db.sp.netkeiba.com' || source.search || source.hash ||
       !/^\/horse\/[\da-z]+\/$/i.test(source.pathname) || status !== 200 ||
-      target.origin !== 'https://www.netkeiba.com' || target.pathname !== '/' || target.search || target.hash ||
+      target.origin !== 'https://www.netkeiba.com' || target.pathname !== '/' || !recognizedHome || target.hash ||
       preview.test(body) || profileGate.test(body)) return '';
   if (attempt === 0) return 'retry';
   return attempt === 1 && healthyBasicProfile ? 'temporarily-unavailable' : '';
@@ -108,9 +109,15 @@ async function main() {
           response = await context.request.get(url, {timeout:30000, headers:{'User-Agent':userAgent}});
           const destination = new URL(response.url());
           if (basicProfile && response.status() === 200 &&
-              destination.origin === 'https://www.netkeiba.com' && destination.pathname === '/' && !destination.search) {
+              destination.origin === 'https://www.netkeiba.com' && destination.pathname === '/' &&
+              (!destination.search || destination.search === '?pid=error') && !destination.hash) {
             const homepage = await response.text();
-            const action = homepageProfileAction(url, response.status(), response.url(), homepage, attempt, healthyBasicProfile);
+            const visibleText = destination.search ? await page.evaluate(function visibleErrorText(raw) {
+              const parsed = new DOMParser().parseFromString(raw, 'text/html');
+              parsed.querySelectorAll('script,style,template').forEach(element => element.remove());
+              return parsed.body?.textContent || '';
+            }, homepage) : '';
+            const action = homepageProfileAction(url, response.status(), response.url(), homepage, attempt, healthyBasicProfile, visibleText);
             if (action === 'retry') {
               await response.dispose();
               await page.waitForTimeout(1200);
