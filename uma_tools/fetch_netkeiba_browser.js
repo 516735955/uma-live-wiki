@@ -11,6 +11,7 @@ const profile = path.join(root, 'data', 'auto_update', 'netkeiba-browser');
 const ready = path.join(profile, '.session-ready');
 const cache = path.join(root, 'data', 'horses_cache', 'netkeiba');
 const preview = /続きは無料会員|無料登録して一覧を見る|アカウントの登録が完了していません/;
+const profileGate = /captcha|access denied|アクセスが集中|アクセスを制限|ログインが必要|ログインしてください|ログインして|login required|please (?:log|sign) in/i;
 
 function networkProxy() {
   const configured = process.env.NETKEIBA_PROXY || process.env.HTTPS_PROXY || process.env.HTTP_PROXY;
@@ -42,7 +43,7 @@ function homepageProfileAction(url, status, destination, body, attempt, healthyB
   if (source.origin !== 'https://db.sp.netkeiba.com' || source.search || source.hash ||
       !/^\/horse\/[\da-z]+\/$/i.test(source.pathname) || status !== 200 ||
       target.origin !== 'https://www.netkeiba.com' || target.pathname !== '/' || target.search || target.hash ||
-      preview.test(body) || /captcha|access denied|アクセスが集中|アクセスを制限|ログインが必要|ログインしてください|ログインして|login required|please (?:log|sign) in/i.test(body)) return '';
+      preview.test(body) || profileGate.test(body)) return '';
   if (attempt === 0) return 'retry';
   return attempt === 1 && healthyBasicProfile ? 'temporarily-unavailable' : '';
 }
@@ -132,6 +133,7 @@ async function main() {
         continue;
       }
       if (!response || response.status() !== 200) throw new Error('netkeiba source unavailable (HTTP ' + (response?.status() || 'missing') + '); collection stopped');
+      const raw = await response.text();
       const document = await page.evaluate(raw => {
         const parsed = new DOMParser().parseFromString(raw, 'text/html');
         parsed.querySelectorAll('script,style,iframe').forEach(element => element.remove());
@@ -145,13 +147,15 @@ async function main() {
           }
         }
         return {text:bodyText, basicProfile, html:'<!doctype html><meta charset="utf-8">' + parsed.body.outerHTML};
-      }, await response.text());
+      }, raw);
       const incompleteRegistration = /アカウントの登録が完了していません/.test(document.text);
       // Public profile facts are complete even when the separate offspring list has a member preview.
       if (incompleteRegistration || (!basicProfile && preview.test(document.text)) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
         const destination = new URL(response.url());
         const reason = incompleteRegistration ? 'registration incomplete' : !basicProfile && preview.test(document.text) ? 'member preview' : 'source redirected to ' + destination.hostname;
-        throw new Error('netkeiba member page unavailable: ' + url + '; ' + reason);
+        const details = basicProfile && destination.origin === 'https://www.netkeiba.com' && destination.pathname === '/'
+          ? ' [home query=' + Number(Boolean(destination.search)) + ', healthy=' + Number(healthyBasicProfile) + ', rawGate=' + Number(preview.test(raw) || profileGate.test(raw)) + ', textGate=' + Number(preview.test(document.text) || profileGate.test(document.text)) + ']' : '';
+        throw new Error('netkeiba member page unavailable: ' + url + '; ' + reason + details);
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {
         throw new Error('netkeiba access check requires user attention; collection stopped');
