@@ -3171,6 +3171,25 @@ class JBISProfileIdentityTests(unittest.TestCase):
         self.assertIsNone(source_display_alias('別の馬', ['registered-'+self.registered], {'registered-'+self.registered: alias}))
 
 
+class ResultMaintenanceTests(unittest.TestCase):
+    def test_source_refresh_keeps_sourced_nonstarter_and_existing_card_identity(self):
+        race = {'entrants': [{'source_horse_id': 'new-position-4', 'number': 1,
+                              'horse': {'name': 'T O Password'}, 'place': '4'}]}
+        updates = {'new-position-4': {'expected_name': 'T O Password', 'source_horse_id': 'old-card'}}
+        excluded = {'number': 6, 'place': '取消', 'horse': {'name': 'Magnitude'},
+                    'place_source': 'https://www.jra.go.jp/keiba/overseas/race/2026bc/classic/kaiko.html'}
+        for _ in range(2): apply_entrant_updates(race, updates, [excluded])
+        self.assertEqual([row['source_horse_id'] for row in race['entrants'][:1]], ['old-card'])
+        self.assertEqual([row['number'] for row in race['entrants']], [1, 6])
+        race['entrants'][1]['horse']['name'] = 'changed in build'
+        self.assertEqual(excluded['horse']['name'], 'Magnitude')
+        apply_entrant_updates(race, {}, [{**excluded, 'number': 7, 'place': '1'}])
+        self.assertEqual(len(race['entrants']), 2)
+        empty = {}
+        apply_entrant_updates(empty, {}, [excluded])
+        self.assertEqual(empty, {})
+
+
 class GermanArchiveTests(unittest.TestCase):
     def test_entrant_override_requires_expected_name_when_present(self):
         rows = [{'source_horse_id':'position-2','horse':{'name':'Crazy'},'earnings':None},
@@ -4107,7 +4126,7 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual([row['frame'] for row in race['entrants']],[10,6])
         self.assertTrue(all(row['number'] is None for row in race['entrants']))
 
-    def test_public_result_closes_broken_winner_markup_and_reads_actual_prizes(self):
+    def test_public_result_closes_broken_markup_and_keeps_headline_prizes_separate(self):
         html='''<table><tr><td><big>Dubai Cup (GI) 2008/3/29 UAE・メイダン 芝1777m
         賞金 1着300万USD/2着3万7,500USD</big></td></tr></table>
         <table><tr><td>着順<td>馬名<td>性齢<td>タイム（着差）
@@ -4117,10 +4136,11 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(len(race['entrants']),2)
         self.assertEqual(race['entrants'][0]['time'],'R1:46.20')
         self.assertEqual(race['entrants'][1]['margin'],'クビ')
-        self.assertEqual(race['entrants'][1]['earnings'],37500)
+        self.assertTrue(all(row['earnings'] is None for row in race['entrants']))
+        self.assertEqual(race['published_prizes'][0]['amounts'],[{'place':1,'amount':3000000}, {'place':2,'amount':37500}])
         self.assertEqual(race['earnings_currency'],'USD')
 
-    def test_public_result_adds_bonus_to_main_prize(self):
+    def test_public_result_keeps_announced_base_and_bonus_out_of_actual_earnings(self):
         html='''<table><tr><td><big>第9回 アメリカジョッキークラブカップ</big>
         1968/1/21 中山11R 芝2500m
         本賞金 1着2,300万円/2着920万円 付加賞 1着11万6,200円/2着3万3,200円</td></tr></table>
@@ -4128,8 +4148,10 @@ class RacingSourceTests(unittest.TestCase):
         <tr><td>1着<td>Winner<td>牡4<td>2:39.0
         <tr><td>2着<td>Second<td>牡5<td>ハナ</table>（2頭）'''
         race=parse_public_result(html,'https://www.ahonoora.com/ajcc_1968.html')
-        self.assertEqual(race['entrants'][0]['earnings'],23116200)
-        self.assertEqual(race['entrants'][1]['earnings'],9233200)
+        self.assertTrue(all(row['earnings'] is None for row in race['entrants']))
+        self.assertEqual([row['kind'] for row in race['published_prizes']], ['base','additional'])
+        self.assertEqual(race['published_prizes'][0]['amounts'],[{'place':1,'amount':23000000}, {'place':2,'amount':9200000}])
+        self.assertEqual(race['published_prizes'][1]['amounts'],[{'place':1,'amount':116200}, {'place':2,'amount':33200}])
         self.assertEqual(race['earnings_currency'],'JPY')
 
 

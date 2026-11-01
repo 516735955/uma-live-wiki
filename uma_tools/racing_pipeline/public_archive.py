@@ -563,21 +563,29 @@ def result(html,url,expected_field=None):
     started=sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in entrants)
     if (expected_field or field) and started!=int(expected_field or field[1]):
         raise ValueError('Public full result does not match the stated field size')
-    prizes={}
-    for rank,amount,currency in re.findall(r'(\d+)着([\d,万億.]+)(USD|EUR|GBP|HKD|AUD|CAD|JPY|円)',metadata):
-        parts=re.fullmatch(r'(?:(\d+(?:\.\d+)?)億)?(?:(\d+(?:\.\d+)?)万)?([\d.]*)',amount.replace(',',''))
-        if not parts:continue
-        value=float(parts[1] or 0)*100000000+float(parts[2] or 0)*10000+float((parts[3] or '0').replace(',',''))
-        currency='JPY' if currency=='円' else currency
-        previous=prizes.get(rank)
-        if previous and previous[1]!=currency:
-            raise ValueError('Public result prize components use different currencies')
-        prizes[rank]=(value+(previous[0] if previous else 0),currency)
-    currencies={value[1] for value in prizes.values()}
-    for row in entrants:
-        if row['place'] in prizes:
-            row['earnings'],row['earnings_currency']=prizes[row['place']]
-            row['earnings_unit']=1
+    announcements=re.sub(r'(\d+)着賞金\s*',r'\1着',metadata)
+    headings=list(re.finditer(r'本賞金|付加賞|賞金',announcements))
+    sections=[('published','公布赏金',announcements)] if not headings else [
+        (*{'本賞金':('base','本赏金'),'付加賞':('additional','付加赏')}.get(heading[0],('published','公布赏金')),
+         announcements[heading.end():headings[index+1].start() if index+1<len(headings) else len(announcements)])
+        for index,heading in enumerate(headings)]
+    schedules=[];rank_currencies={};currencies=set()
+    for kind,title,section in sections:
+        prizes={}
+        for rank,amount,currency in re.findall(r'(\d+)着([\d,万億.]+)(USD|EUR|GBP|HKD|AUD|CAD|JPY|円)',section):
+            parts=re.fullmatch(r'(?:(\d+(?:\.\d+)?)億)?(?:(\d+(?:\.\d+)?)万)?([\d.]*)',amount.replace(',',''))
+            if not parts:continue
+            value=float(parts[1] or 0)*100000000+float(parts[2] or 0)*10000+float(parts[3] or 0)
+            currency='JPY' if currency=='円' else currency
+            if rank in rank_currencies and rank_currencies[rank]!=currency:
+                raise ValueError('Public result prize components use different currencies')
+            rank_currencies[rank]=currency;currencies.add(currency)
+            prizes[rank]=prizes.get(rank,0)+value
+        if prizes:
+            for currency in sorted({rank_currencies[rank] for rank in prizes}):
+                schedules.append({'kind':kind,'title':title,'currency':currency,
+                                  'unit':1,'amounts':[{'place':int(rank),'amount':value} for rank,value in prizes.items() if rank_currencies[rank]==currency],
+                                  'source_url':url})
     return {'id':race_id,'name':re.sub(r'\s*\((?:G|Jpn)[IV]+\)\s*$','',name),
         'date':day,'course':course,'number':race_no,'edition':int(edition[1]) if edition else None,
         'grade':grade[1] if grade else '', 'surface':distance[1] if distance else imperial[1] if imperial else '',
@@ -586,4 +594,4 @@ def result(html,url,expected_field=None):
         'conditions':'','weather':'','condition':(found[1] if (found:=re.search(r'\((?:左|右|直線)\)\s*(堅良|稍重|不良|良|重|速)(?:\s|$)',metadata)) else ''),
         'source_url':url,'source_language':'ja','entrants':entrants,'age_system':'modern',
         'field':started,'stated_field':int(field[1]) if field else None,'earnings_currency':next(iter(currencies)) if len(currencies)==1 else '',
-        'earnings_unit':1}
+        'earnings_unit':1, **({'published_prizes': schedules} if schedules else {})}
