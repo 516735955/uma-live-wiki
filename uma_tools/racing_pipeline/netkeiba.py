@@ -131,8 +131,10 @@ def registered_parent_pair_matches(primary, parents, profiles=()):
                     or observed.endswith('2') and expected == observed[:-1]+'ii')
         grandparents = [primary.get('母の父', ''), primary.get('母の母', '')]
         own_profile = own.get('profile', {})
+        dated = (profile_identity(own.get('name', ''), own_profile)
+                 or re.fullmatch(r'\d{4}年?', own_profile.get('生年月日', '').strip()))
         if (parent['role'] != '母' or not numbered or pedigree_name(own.get('name', '')) != observed
-                or not profile_identity(own.get('name', ''), own_profile) or not all(grandparents)
+                or not dated or not all(grandparents)
                 or any(pedigree_name(value) != pedigree_name(own_profile.get(field, ''))
                        for value, field in zip(grandparents, ['父', '母']))):
             return False

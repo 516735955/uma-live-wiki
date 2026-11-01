@@ -104,7 +104,13 @@ class NetkeibaSourceTests(unittest.TestCase):
         self.assertTrue(registered_parent_pair_matches(primary, parents, {own['id']: own}))
         for change in [{'母の母': ''}, {'母の父': 'Another Sire'}, {'母': '別馬2'}]:
             self.assertFalse(registered_parent_pair_matches({**primary, **change}, parents, {own['id']: own}))
-        wrong = {**own, 'profile': {**own['profile'], '生年月日': '2003年'}}
+        year_only = {**own, 'profile': {**own['profile'], '生年月日': '2003年'}}
+        self.assertTrue(registered_parent_pair_matches(primary, parents, {own['id']: year_only}))
+        self.assertEqual(year_only['profile']['生年月日'], '2003年')
+        for birthday in ['', '2003年頃', '不明']:
+            wrong = {**own, 'profile': {**own['profile'], '生年月日': birthday}}
+            self.assertFalse(registered_parent_pair_matches(primary, parents, {own['id']: wrong}))
+        wrong = {**year_only, 'profile': {**year_only['profile'], '母': 'Other Mare'}}
         self.assertFalse(registered_parent_pair_matches(primary, parents, {own['id']: wrong}))
 
     def test_parent_dependency_collection_keeps_child_birthday_check(self):
