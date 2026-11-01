@@ -441,6 +441,7 @@ export const template = `
             </dd>
           </div>
         </dl>
+        <content-state v-else state="uncollected" subject="基础资料"></content-state>
         <div v-if="racingCard.relations.length" class="section-toolbar">
           <span class="credit-role-tag">关联赛马娘</span>
         </div>
