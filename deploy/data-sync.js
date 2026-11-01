@@ -54,7 +54,7 @@ function read(file) {
 
 function identity(row, ambiguousTitles = new Set()) {
   if (!row || typeof row !== 'object' || Array.isArray(row)) return JSON.stringify(row);
-  for (const key of ['id', 'cid', 'announce_id', 'output', 'version_id', 'catalog', 'link']) {
+  for (const key of ['id', 'cid', 'announce_id', 'output', 'version_id', 'catalog', 'link', 'source_horse_id']) {
     if (row[key] !== undefined && row[key] !== '') return key + ':' + row[key];
   }
   if (row.track_number !== undefined) return 'track:' + String(row.disc_number || row.disc || 1) + ':' + row.track_number;
