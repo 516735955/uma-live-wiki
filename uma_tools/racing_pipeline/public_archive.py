@@ -138,9 +138,9 @@ def table_with(soup,label):
 def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
     """Match a full horse profile through its explicitly recorded participation."""
     from racing_pipeline.sources import pedigree_name
-    spellings = re.findall(r"[A-Za-z][A-Za-z\s'.-]*", raw.get('name', ''))
     raw_name = str(raw.get('name', '')).strip()
     raw_main_name = re.sub(r'\s*[（(]\s*地方名[^（）()]*[）)]\s*$', '', unicodedata.normalize('NFKC', raw_name)).strip()
+    spellings = re.findall(r"[A-Za-z][A-Za-z\s'.-]*", raw_main_name)
     expected_pedigree_name = pedigree_name(expected_name)
     if not expected_pedigree_name or (expected_pedigree_name not in {pedigree_name(raw_name), pedigree_name(raw_main_name)}
                                       and expected_pedigree_name not in {pedigree_name(name) for name in spellings}):

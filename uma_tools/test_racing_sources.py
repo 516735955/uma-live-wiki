@@ -747,6 +747,9 @@ class ResultEditionTests(unittest.TestCase):
         for name in ['カブトシロー', 'フカノニツト']:
             with self.assertRaises(ValueError):
                 archive_entrant_profile(raw, name, 1963, race, {'place': '12'})
+        with self.assertRaises(ValueError):
+            archive_entrant_profile({**raw, 'name': 'カブトザン（地方名Local Alias）'},
+                                    'Local Alias', 1963, race, {'place': '12'})
 
     def test_biographical_lead_requires_the_named_racing_profession_and_full_dates(self):
         content = ("'''鈴木 勝太郎'''（すずき かつたろう、[[1913年]][[1月16日]] - [[1999年]][[3月4日]]）は、"
