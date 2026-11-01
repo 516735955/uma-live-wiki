@@ -201,7 +201,8 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=(
             else:
                 observed = horse_profile(cached(item['url'], public=True), item['url'], item['name'])
             current = profile_identity(observed['name'], observed['profile'])
-            year_only_match = (failure == 'Entrant birthday or parent pair conflicts with the JRA profile'
+            year_only_match = (failure in ['Entrant birthday or parent pair conflicts with the JRA profile',
+                                           'netkeiba profile identity does not match the observed horse']
                                and registered_profile_identity_matches(primary, observed, registered, profiles))
             if (not year_only_match and (not current or current[1] != established[1])): continue
             if (not year_only_match and failure != 'netkeiba profile identity does not match the observed horse'
@@ -307,12 +308,27 @@ def collect_entrant_profiles(corpus, args):
         html = public_pages.get(item['url']) or cached(item['url'], public=True)
         if not html: continue
         try:
-            profile = horse_profile(html, item['url'], item['name'], identity_profiles, corpus.get('netkeiba_entrants', {}), approved_aliases)
-            if profile['id'] != registered: raise ValueError('Entrant registration changed')
             primary = corpus.get('jra_entrants', {}).get(registered, {})
             established = profile_identity(primary.get('name', ''), primary.get('profile', {}))
+            try:
+                profile = horse_profile(html, item['url'], item['name'], identity_profiles,
+                                       corpus.get('netkeiba_entrants', {}), approved_aliases)
+            except ValueError as original_error:
+                if (str(original_error) != 'netkeiba profile identity does not match the observed horse'
+                        or not established or not primary.get('en')):
+                    raise
+                try:
+                    profile = horse_profile(html, item['url'], primary['en'], identity_profiles,
+                                           corpus.get('netkeiba_entrants', {}), approved_aliases)
+                except ValueError:
+                    raise original_error
+                if not registered_profile_identity_matches(primary, profile, registered,
+                                                           corpus.get('netkeiba_entrants', {})):
+                    raise original_error
+            if profile['id'] != registered: raise ValueError('Entrant registration changed')
             incoming = profile_identity(profile['name'], profile['profile'])
-            year_only_match = (established and registered_profile_identity_matches(primary, profile, registered, corpus.get('netkeiba_entrants', {})))
+            year_only_match = bool(established and registered_profile_identity_matches(
+                primary, profile, registered, corpus.get('netkeiba_entrants', {})))
             if established and (not year_only_match and
                                 (not incoming or established[:2] != incoming[:2] or
                                  not registered_parent_pair_matches(primary.get('profile', {}), profile['parents'], corpus.get('netkeiba_entrants', {})))):

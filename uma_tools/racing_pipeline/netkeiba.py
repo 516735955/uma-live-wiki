@@ -3,7 +3,7 @@ import re
 import unicodedata
 from collections import Counter
 from datetime import date as calendar_date
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from racing_pipeline.sources import number, text, pedigree_name, profile_identity
@@ -145,8 +145,20 @@ def registered_profile_identity_matches(primary, incoming, registered, parent_pr
     """Accept only a strictly linked netkeiba profile whose source has year-only birth data."""
     if (not isinstance(primary, dict) or not isinstance(incoming, dict)
             or primary.get('id') != registered or incoming.get('id') != registered
-            or horse_key(incoming.get('source_url', '')) != registered
-            or normalized(primary.get('name')) != normalized(incoming.get('name'))):
+            or horse_key(incoming.get('source_url', '')) != registered):
+        return False
+    if not profile_identity(primary.get('name', ''), primary.get('profile', {})):
+        return False
+    same_name = normalized(primary.get('name')) == normalized(incoming.get('name'))
+    source = urlsplit(primary.get('source_url', ''))
+    cname = parse_qs(source.query).get('CNAME', [])
+    official_english = (source.scheme == 'https' and source.hostname in ['www.jra.go.jp', 'jra.go.jp']
+                        and source.path == '/JRADB/accessU.html' and len(cname) == 1
+                        and bool(re.fullmatch(r'pw01dud(?:00|10)' + re.escape(registered) + r'/[0-9a-fA-F]+', cname[0]))
+                        and bool(primary.get('en')) and bool(re.search(r'[A-Za-z]', primary.get('en', '')))
+                        and pedigree_name(primary.get('en')) in
+                        {pedigree_name(incoming.get('name')), pedigree_name(incoming.get('en'))})
+    if not (same_name or official_english):
         return False
     official = str(primary.get('profile', {}).get('生年月日', '')).strip()
     observed = str(incoming.get('profile', {}).get('生年月日', '')).strip()

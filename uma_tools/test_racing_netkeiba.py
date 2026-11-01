@@ -148,6 +148,64 @@ class NetkeibaSourceTests(unittest.TestCase):
             self.assertEqual(changed_primary, original_primary)
             self.assertEqual(changed, original_incoming)
 
+    def test_year_only_official_english_identity_requires_exact_jra_cname(self):
+        from copy import deepcopy
+        registered = '1985109004'
+        primary = {'id': registered, 'name': 'アルワウーシュ', 'en': 'Alwuhush',
+                   'source_url': 'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101985109004/87',
+                   'profile': {'生年月日': '1985年3月10日', '父': 'Nureyev', '母': 'Beaming Bride'}}
+        incoming = {'id': registered, 'name': 'Alwuhush',
+                    'source_url': 'https://db.sp.netkeiba.com/horse/'+registered+'/',
+                    'profile': {'生年月日': '1985年'},
+                    'parents': [{'role': '父', 'id': 'sire', 'name': 'Nureyev'},
+                                {'role': '母', 'id': 'dam', 'name': 'Beaming Bride'}]}
+        original_primary, original_incoming = deepcopy(primary), deepcopy(incoming)
+        self.assertTrue(registered_profile_identity_matches(primary, incoming, registered))
+        self.assertEqual(primary, original_primary)
+        self.assertEqual(incoming, original_incoming)
+        cases = [
+            ({'id': 'other'}, {}),
+            ({}, {'id': 'other'}),
+            ({'source_url': primary['source_url'].replace('www.jra.go.jp', 'example.com')}, {}),
+            ({'source_url': primary['source_url'].replace(registered, '1985109005')}, {}),
+            ({'en': 'Another Horse'}, {}),
+            ({'profile': {'生年月日': '1990年2月31日', '父': 'Nureyev', '母': 'Beaming Bride'}}, {}),
+            ({'profile': {'生年月日': '1985年3月10日', '父': '', '母': 'Beaming Bride'}}, {}),
+            ({}, {'profile': {'生年月日': '1986年'}}),
+            ({}, {'profile': {'生年月日': '1985年3月11日'}}),
+            ({}, {'parents': [{**incoming['parents'][0]}, {'role': '母', 'id': 'dam', 'name': 'Other Mare'}]}),
+        ]
+        for primary_change, incoming_change in cases:
+            changed_primary, changed = {**primary, **primary_change}, {**incoming, **incoming_change}
+            original_primary, original_incoming = deepcopy(changed_primary), deepcopy(changed)
+            self.assertFalse(registered_profile_identity_matches(changed_primary, changed, registered),
+                             (primary_change, incoming_change))
+            self.assertEqual(changed_primary, original_primary)
+            self.assertEqual(changed, original_incoming)
+
+    def test_identity_fallback_does_not_accept_incomplete_primary_or_wrong_cname(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        registered = '1985109004'; url = 'https://db.sp.netkeiba.com/horse/'+registered+'/'
+        html = ('<section class="ProfileHeader"><h1>Alwuhush</h1></section><table>'
+                '<tr><th>生年月日</th><td>1985年</td></tr>'
+                '<tr><th>父</th><td><a href="/horse/sire/">Nureyev</a></td></tr>'
+                '<tr><th>母</th><td><a href="/horse/dam/">Beaming Bride</a></td></tr></table>')
+        source = 'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101985109004/87'
+        primary = {'id': registered, 'name': 'アルワウーシュ', 'en': 'Alwuhush', 'source_url': source,
+                   'profile': {'生年月日': '1985年3月10日', '父': 'Nureyev', '母': 'Beaming Bride'}}
+        for changed in [
+            {**primary, 'profile': {'生年月日': '1985年', '父': 'Nureyev', '母': 'Beaming Bride'}},
+            {**primary, 'source_url': source.replace('1985109004', '1985109005')},
+        ]:
+            corpus = {'jra_entrants': {registered: changed},
+                      'netkeiba_races': {'race': {'entrants': [{'horse': {'name': changed['name'], 'url': url}}]}},
+                      'netkeiba_failures': {url: 'netkeiba profile identity does not match the observed horse'}}
+            args = SimpleNamespace(horse=None, refresh=False, cache_only=True, limit=1)
+            with patch('sync_racing_netkeiba.cached', return_value=html), patch('sync_racing_netkeiba.read_json', return_value={}):
+                collect_entrant_profiles(corpus, args)
+            self.assertNotIn(registered, corpus.get('netkeiba_entrants', {}))
+
     def test_parent_dependency_collection_keeps_child_birthday_check(self):
         from types import SimpleNamespace
         from unittest.mock import patch
