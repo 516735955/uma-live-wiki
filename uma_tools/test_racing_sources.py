@@ -675,6 +675,55 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): archive_entrant_profile(raw, name, year, race, {'place': place})
         with self.assertRaises(ValueError): archive_entrant_profile({**raw, 'parents': []}, 'Dakota Phone', 2005, race, {'place': '2'})
 
+    def test_archive_entrant_accepts_strict_japanese_name_and_direct_observed_href(self):
+        raw = {'name': 'タマシユウホウ', 'birthday': '1963-03-29',
+               'parents': [{'name': 'サウンドトラック Sound Track'}, {'name': 'ローマ Rhoma'}],
+               'profile': {'性別': '牡', '毛色': '黒鹿毛', '生産地': '北海道浦河'},
+               'source_url': 'https://www.ahonoora.com/direct_jp.html',
+               'records': [{'date': '1967-03-12', 'track': '東京', 'field': 13,
+                            'distance': 2500, 'place': '7'}]}
+        race = {'date': '1967-03-12', 'course': '東京', 'field': 13, 'distance': 2500}
+        accepted = archive_entrant_profile(raw, 'タマシユウホウ', 1963, race, {'place': '7'})
+        self.assertEqual(accepted['name'], 'タマシユウホウ')
+        self.assertEqual(accepted['en'], '')
+        self.assertEqual(accepted['parents'], ['サウンドトラック Sound Track', 'ローマ Rhoma'])
+        with self.assertRaises(ValueError):
+            archive_entrant_profile({**raw, 'name': ''}, '', 1963, race, {'place': '7'})
+        for changed in [
+                {**raw, 'birthday': '1964-03-29'},
+                {**raw, 'parents': [{'name': 'サウンドトラック Sound Track'}]},
+                {**raw, 'records': [{**raw['records'][0], 'place': '8'}]}]:
+            with self.assertRaises(ValueError):
+                archive_entrant_profile(changed, 'タマシユウホウ', 1963, race, {'place': '7'})
+
+        from sync_racing_public_archive import collect_archive_entrant_profiles
+        index_url = 'https://www.ahonoora.com/intl_index.txt'
+        direct_url = raw['source_url']
+        unknown_url = 'https://www.ahonoora.com/unknown_age.html'
+        row = {'horse': {'name': 'タマシユウホウ', 'url': direct_url}, 'sex_age': '牡4',
+               'age_system': 'modern', 'place': '7'}
+        unknown = {'horse': {'name': '未知馬', 'url': unknown_url}, 'sex_age': '',
+                   'age_system': 'modern', 'place': '1'}
+        data = {'supplemental_races': {'r': {**race, 'entrants': [row, unknown]}},
+                'entrant_profiles': {}, 'failures': {}}
+        fetched = []
+        def fetch(value, **kwargs):
+            fetched.append(value)
+            if value == index_url: return '["unused.html","Unused","1960"]'
+            if value == direct_url: return '<html>direct</html>'
+            raise AssertionError(value)
+        with patch('sync_racing_public_archive.fetch', side_effect=fetch), \
+             patch('sync_racing_public_archive.profile', return_value=raw):
+            collect_archive_entrant_profiles(data, limit=3)
+        self.assertEqual(row.get('profile_source'), direct_url)
+        self.assertEqual(fetched, [index_url, direct_url])
+        self.assertNotIn('profile_source', unknown)
+        before = json.loads(json.dumps(data))
+        with patch('sync_racing_public_archive.fetch', side_effect=fetch):
+            collect_archive_entrant_profiles(data, limit=3)
+        self.assertEqual(data, before)
+        self.assertEqual(fetched, [index_url, direct_url, index_url])
+
     def test_biographical_lead_requires_the_named_racing_profession_and_full_dates(self):
         content = ("'''鈴木 勝太郎'''（すずき かつたろう、[[1913年]][[1月16日]] - [[1999年]][[3月4日]]）は、"
                    '[[日本]]の[[騎手]]・[[調教師]]。')

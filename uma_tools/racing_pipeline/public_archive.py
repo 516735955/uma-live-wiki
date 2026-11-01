@@ -139,7 +139,9 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
     """Match a full horse profile through its explicitly recorded participation."""
     from racing_pipeline.sources import pedigree_name
     spellings = re.findall(r"[A-Za-z][A-Za-z\s'.-]*", raw.get('name', ''))
-    if pedigree_name(expected_name) not in {pedigree_name(name) for name in spellings}:
+    raw_name = str(raw.get('name', '')).strip()
+    expected_pedigree_name = pedigree_name(expected_name)
+    if not expected_pedigree_name or (expected_pedigree_name != pedigree_name(raw_name) and expected_pedigree_name not in {pedigree_name(name) for name in spellings}):
         raise ValueError('Archive entrant name conflicts with the result')
     birthday = calendar_date.fromisoformat(raw.get('birthday', '')).isoformat()
     if int(birthday[:4]) != int(indexed_year) or birthday >= race['date']:
@@ -161,7 +163,8 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
     profile = {'生年月日': birthday}
     for field, source in [('性別', '性別'), ('毛色', '毛色'), ('産地', '生産地')]:
         if fields.get(source): profile[field] = fields[source]
-    return {'name': expected_name, 'en': expected_name, 'born': int(birthday[:4]),
+    english_name = expected_name if not re.search(r'[\u3040-\u30ff\u3400-\u9fff]', expected_name) else ''
+    return {'name': expected_name, 'en': english_name, 'born': int(birthday[:4]),
             'profile': profile, 'parents': parents, 'source_url': raw['source_url']}
 
 

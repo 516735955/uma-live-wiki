@@ -23,6 +23,18 @@ BASE='https://www.ahonoora.com/'
 
 def norm(value):return re.sub(r'\s+|\((?:JPN|USA|CAN|GB|IRE|FR|NZ|AUS)\)','',unicodedata.normalize('NFKC',str(value or ''))).casefold()
 
+def entrant_birth_year(race, row):
+    """Return an observed birth year, or None when the entrant gives no usable age."""
+    horse = row.get('horse', {})
+    for value in [horse.get('born'), row.get('born')]:
+        match = re.fullmatch(r'\s*(\d{4})(?:[-/.]\d{1,2}(?:[-/.]\d{1,2})?)?\s*', str(value or ''))
+        if match:
+            return int(match[1])
+    if row.get('age_system') != 'modern':
+        return None
+    match = re.search(r'(?<!\d)(\d{1,2})(?!\d)', str(row.get('sex_age', '')))
+    return int(race['date'][:4]) - int(match[1]) if match else None
+
 
 def collect_archive_entrant_profiles(data, limit=40):
     from racing_pipeline.public_archive import archive_entrant_profile
@@ -49,7 +61,18 @@ def collect_archive_entrant_profiles(data, limit=40):
             name = row.get('horse', {}).get('name', '')
             for source, year in index.get(norm(name), []):
                 if year < int(race['date'][:4]):
-                    requests.setdefault(source, []).append((race, row, name, year))
+                    item = (race, row, name, year)
+                    if not any(existing[1] is row and existing[3] == year for existing in requests.setdefault(source, [])):
+                        requests[source].append(item)
+            direct = row.get('horse', {}).get('url', '')
+            if (urlsplit(direct).scheme in ['http', 'https']
+                    and urlsplit(direct).hostname == urlsplit(BASE).hostname
+                    and urlsplit(direct).path.endswith('.html')):
+                year = entrant_birth_year(race, row)
+                if year is not None and year < int(race['date'][:4]):
+                    item = (race, row, name, year)
+                    if not any(existing[1] is row and existing[3] == year for existing in requests.setdefault(direct, [])):
+                        requests[direct].append(item)
     pending = sorted(requests, key=lambda source: (source in failures, source))
     accepted = linked = 0
     selected = pending[:limit] if limit else pending
