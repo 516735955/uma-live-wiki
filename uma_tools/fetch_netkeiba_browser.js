@@ -48,6 +48,12 @@ function homepageProfileAction(url, status, destination, body, attempt, healthyB
   return attempt === 1 && healthyBasicProfile ? 'temporarily-unavailable' : '';
 }
 
+function homepagePidClass(destination) {
+  const values = new URL(destination).searchParams.getAll('pid');
+  if (!values.length) return 'absent';
+  return values.length === 1 && ['error', 'index', 'login', 'logout'].includes(values[0]) ? values[0] : 'other';
+}
+
 async function main() {
   const login = process.argv.includes('--login');
   const checkSession = process.argv.includes('--check-session');
@@ -155,7 +161,7 @@ async function main() {
         const reason = incompleteRegistration ? 'registration incomplete' : !basicProfile && preview.test(document.text) ? 'member preview' : 'source redirected to ' + destination.hostname;
         const redirectKeys = [...new Set(destination.searchParams.keys())].map(key => /^[A-Za-z_]{1,24}$/.test(key) ? key : 'other').slice(0,5).join(',') || 'none';
         const details = basicProfile && destination.origin === 'https://www.netkeiba.com' && destination.pathname === '/'
-          ? ' [home query=' + Number(Boolean(destination.search)) + ', healthy=' + Number(healthyBasicProfile) + ', rawGate=' + Number(preview.test(raw) || profileGate.test(raw)) + ', textGate=' + Number(preview.test(document.text) || profileGate.test(document.text)) + ', keys=' + redirectKeys + ']' : '';
+          ? ' [home query=' + Number(Boolean(destination.search)) + ', healthy=' + Number(healthyBasicProfile) + ', rawGate=' + Number(preview.test(raw) || profileGate.test(raw)) + ', textGate=' + Number(preview.test(document.text) || profileGate.test(document.text)) + ', keys=' + redirectKeys + ', pid=' + homepagePidClass(destination.href) + ']' : '';
         throw new Error('netkeiba member page unavailable: ' + url + '; ' + reason + details);
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {
@@ -175,5 +181,5 @@ async function main() {
     await context.close();
   }
 }
-module.exports = {homepageProfileAction, main};
+module.exports = {homepageProfileAction, homepagePidClass, main};
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });

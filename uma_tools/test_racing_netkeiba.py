@@ -618,8 +618,11 @@ class NetkeibaSourceTests(unittest.TestCase):
             self.assertNotIn('unfiltered protocol data', str(raised.exception))
         diagnostic = '[home query=1, healthy=1, rawGate=0, textGate=0]'
         for suffix, valid in [(diagnostic, True), (diagnostic[:-1]+', keys=rf]', True),
+                              *[(diagnostic[:-1]+', keys=pid, pid='+value+']', True)
+                                for value in ['absent', 'error', 'index', 'login', 'logout', 'other']],
                               (diagnostic.replace('query=1', 'query=private-value'), False),
-                              (diagnostic[:-1]+', keys=rf;private-value]', False)]:
+                              (diagnostic[:-1]+', keys=rf;private-value]', False),
+                              (diagnostic[:-1]+', keys=pid, pid=private-value]', False)]:
             failure = 'netkeiba member page unavailable: '+urls[0]+'; source redirected to www.netkeiba.com '+suffix+'\nunfiltered protocol data'
             with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=1, stdout='', stderr=failure)):
                 with self.assertRaises(RuntimeError) as raised:
@@ -634,10 +637,14 @@ class NetkeibaSourceTests(unittest.TestCase):
         script = r'''
 const assert=require('assert'), fs=require('fs'), crypto=require('crypto');
 const {chromium}=require('playwright');
-const {homepageProfileAction,main}=require('./fetch_netkeiba_browser');
+const {homepageProfileAction,homepagePidClass,main}=require('./fetch_netkeiba_browser');
 process.env.NETKEIBA_PROXY='http://127.0.0.1:1';
 const url=key=>'https://db.sp.netkeiba.com/horse/'+key+'/';
 const home='https://www.netkeiba.com/';
+assert.strictEqual(homepagePidClass(home),'absent');
+for(const kind of ['error','index','login','logout']) assert.strictEqual(homepagePidClass(home+'?pid='+kind),kind);
+for(const query of ['?pid=private-value','?pid=ERROR','?pid=','?pid=error&pid=login'])
+  assert.strictEqual(homepagePidClass(home+query),'other');
 assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',0,false),'retry');
 assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',1,true),'temporarily-unavailable');
 assert.strictEqual(homepageProfileAction(url('old'),200,home,'HOME',1,false),'');
@@ -689,6 +696,9 @@ const missing=key=>({url:url(key),destination:home,body:'HOME'});
     result=await exercise([good,{...missing('redirect'),destination},next]);
     assert(result.error.includes('source redirected'));assert.strictEqual(result.requests.length,2);
   }
+  result=await exercise([good,{...missing('redirect'),destination:home+'?pid=private-value'},next]);
+  assert(result.error.includes('pid=other'));assert(!result.error.includes('private-value'));
+  assert.strictEqual(result.requests.length,2);
   for(const source of ['https://db.sp.netkeiba.com/horse/result/old/','https://db.sp.netkeiba.com/race/200008010101/']){
     result=await exercise([good,{url:source,destination:home,body:'HOME'},next]);
     assert(result.error.includes('source redirected'));assert.strictEqual(result.requests.length,2);
