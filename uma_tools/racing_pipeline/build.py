@@ -171,6 +171,10 @@ def source_publisher(url):
                   ('france-galop.com', 'France Galop'), ('deutscher-galopp.de', 'Deutscher Galopp'),
                   ('netkeiba.com', 'netkeiba'), ('jbis.or.jp', 'JBIS'), ('jbis.jp', 'JBIS'),
                   ('ibba.or.jp', '日本轻种马协会'), ('loveracing.nz', 'NZTR'),
+                  ('coolmore.com', 'Coolmore'), ('equineline.com', 'Equineline'),
+                  ('keeneland.com', 'Keeneland'), ('tjk.org', '土耳其赛马会'),
+                  ('gestuet-ebbesloh.de', 'Ebbesloh牧场'), ('keibalab.jp', '竞马实验室'),
+                  ('sports.yahoo.co.jp', 'Sportsnavi'),
                   ('ahonoora.com', '优骏足迹'), ('canalturf.com', 'Canalturf'),
                   ('racingpost.com', 'Racing Post'), ('thoroughbreddailynews.com', 'TDN'),
                   ('wikipedia.org', '维基百科'), ('phalarisproject.com', 'Phalaris Project'),
@@ -1297,7 +1301,7 @@ def build():
             publisher=source_publisher(url)
             if '/pdf/production-horse-list/' in url:
                 subject='生产马名簿'
-            elif '/pedigree/' in url:
+            elif '/pedigree/' in url or re.search(r'Pedigree\.pdf|dotFreePortfolioReport|/sales/.+\.pdf',url):
                 subject='血统资料'
             else:
                 subject='马匹资料' if re.search(r'/horse/|/Breeding/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
