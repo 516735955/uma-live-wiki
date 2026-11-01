@@ -116,27 +116,55 @@ def horse_key(url):
 
 def registered_parent_pair_matches(primary, parents, profiles=()):
     """Resolve parent spellings through linked registrations and maternal ancestors."""
+    def parent_name(value):
+        """Normalize only sourced parent apostrophe typography."""
+        raw = str(value or '').replace('’', "'").replace('′', "'").replace('＇', "'")
+        return pedigree_name(raw)
+
+    def numbered_pair(left, right):
+        """Recognize explicit Japanese-name 2/II typography without dropping the marker."""
+        def split(value):
+            raw = unicodedata.normalize('NFKC', str(value or ''))
+            match = re.fullmatch(r'[\u3040-\u30ff\u3400-\u9fff\s]+(II|Ⅱ|2)', raw)
+            if not match: return None
+            if match[1] in ['II', 'Ⅱ']: return raw[:-2], 'ii'
+            if match[1] == '2': return raw[:-1], '2'
+            return None
+        left, right = split(left), split(right)
+        return bool(left and right and left[0] == right[0] and left[1] != right[1])
+
     if len(parents) != 2 or {parent.get('role') for parent in parents} != {'父', '母'}: return False
     known = profiles if isinstance(profiles, dict) else dict(profiles)
     for parent in parents:
-        expected = pedigree_name(primary.get(parent['role'], ''))
-        observed = pedigree_name(parent['name'])
+        expected = parent_name(primary.get(parent['role'], ''))
+        observed = parent_name(parent['name'])
         if not expected or expected == observed: continue
         own = known.get(parent['id'], {})
-        spellings = {pedigree_name(own.get(field, '')) for field in ['name', 'en']} - {''}
+        spellings = {parent_name(own.get(field, '')) for field in ['name', 'en']} - {''}
         if own.get('id') != parent['id'] or horse_key(own.get('source_url', '')) != parent['id']:
             return False
         if {expected, observed}.issubset(spellings): continue
-        numbered = (expected.endswith('2') and observed == expected[:-1]+'ii'
-                    or observed.endswith('2') and expected == observed[:-1]+'ii')
-        grandparents = [primary.get('母の父', ''), primary.get('母の母', '')]
+        numbered = numbered_pair(primary.get(parent['role'], ''), parent['name'])
+        if numbered and parent['role'] == '父':
+            own_identity = profile_identity(own.get('name', ''), own.get('profile', {}))
+            if (own_identity and parent_name(own.get('name', '')) == observed
+                    and len(own.get('parents', [])) == 2):
+                continue
         own_profile = own.get('profile', {})
         dated = (profile_identity(own.get('name', ''), own_profile)
                  or re.fullmatch(r'\d{4}年?', own_profile.get('生年月日', '').strip()))
-        if (parent['role'] != '母' or not numbered or pedigree_name(own.get('name', '')) != observed
-                or not dated or not all(grandparents)
-                or any(pedigree_name(value) != pedigree_name(own_profile.get(field, ''))
-                       for value, field in zip(grandparents, ['父', '母']))):
+        grandparent_primary = {'父': primary.get('母の父', ''), '母': primary.get('母の母', '')}
+        own_parents = {item.get('role'): item for item in own.get('parents', [])}
+        if any(parent_name(own_profile.get(role, '')) != parent_name(item.get('name', ''))
+               for role, item in own_parents.items() if own_profile.get(role)):
+            return False
+        for item in own_parents.values():
+            linked = known.get(item.get('id', ''), {})
+            if linked.get('id') != item.get('id') or horse_key(linked.get('source_url', '')) != item.get('id'):
+                return False
+        if (parent['role'] != '母' or not numbered or parent_name(own.get('name', '')) != observed
+                or not dated or not all(grandparent_primary.values())
+                or not registered_parent_pair_matches(grandparent_primary, own.get('parents', []), known)):
             return False
     return True
 

@@ -101,19 +101,59 @@ class NetkeibaSourceTests(unittest.TestCase):
         primary = {'父': 'Marju', '母': 'ジョコンダ2', '母の父': 'Rossini', '母の母': 'La Joconde'}
         parents = [{'role': '父', 'id': 'sire', 'name': 'Marju'}, {'role': '母', 'id': '000a011cf6', 'name': 'ジョコンダII'}]
         own = {'id': '000a011cf6', 'name': 'ジョコンダII', 'source_url': 'https://db.sp.netkeiba.com/horse/000a011cf6/',
-               'profile': {'生年月日': '2003年3月28日', '父': 'Rossini', '母': 'La Joconde'}}
+               'profile': {'生年月日': '2003年3月28日', '父': 'Rossini', '母': 'La Joconde'},
+               'parents': [{'role': '父', 'id': '000a0002aa', 'name': 'Rossini'},
+                           {'role': '母', 'id': '000a0002bb', 'name': 'La Joconde'}]}
+        grandparents = {
+            '000a0002aa': {'id': '000a0002aa', 'name': 'Rossini', 'source_url': 'https://db.sp.netkeiba.com/horse/000a0002aa/'},
+            '000a0002bb': {'id': '000a0002bb', 'name': 'La Joconde', 'source_url': 'https://db.sp.netkeiba.com/horse/000a0002bb/'},
+        }
+        known = {own['id']: own, **grandparents}
         self.assertFalse(registered_parent_pair_matches(primary, parents))
-        self.assertTrue(registered_parent_pair_matches(primary, parents, {own['id']: own}))
+        self.assertTrue(registered_parent_pair_matches(primary, parents, known))
         for change in [{'母の母': ''}, {'母の父': 'Another Sire'}, {'母': '別馬2'}]:
-            self.assertFalse(registered_parent_pair_matches({**primary, **change}, parents, {own['id']: own}))
+            self.assertFalse(registered_parent_pair_matches({**primary, **change}, parents, known))
         year_only = {**own, 'profile': {**own['profile'], '生年月日': '2003年'}}
-        self.assertTrue(registered_parent_pair_matches(primary, parents, {own['id']: year_only}))
+        self.assertTrue(registered_parent_pair_matches(primary, parents, {**known, own['id']: year_only}))
         self.assertEqual(year_only['profile']['生年月日'], '2003年')
         for birthday in ['', '2003年頃', '不明']:
             wrong = {**own, 'profile': {**own['profile'], '生年月日': birthday}}
-            self.assertFalse(registered_parent_pair_matches(primary, parents, {own['id']: wrong}))
+            self.assertFalse(registered_parent_pair_matches(primary, parents, {**known, own['id']: wrong}))
         wrong = {**year_only, 'profile': {**year_only['profile'], '母': 'Other Mare'}}
-        self.assertFalse(registered_parent_pair_matches(primary, parents, {own['id']: wrong}))
+        self.assertFalse(registered_parent_pair_matches(primary, parents, {**known, own['id']: wrong}))
+        wrong = {**own, 'name': 'Other Mare'}
+        self.assertFalse(registered_parent_pair_matches(primary, parents, {**known, own['id']: wrong}))
+        wrong = {**own, 'parents': [{**own['parents'][0], 'id': '000a0002cc'} , own['parents'][1]]}
+        self.assertFalse(registered_parent_pair_matches(primary, parents, {**known, own['id']: wrong}))
+
+    def test_parent_typography_keeps_lineage_numbers_and_apostrophes(self):
+        primary = {'父': 'Val de l′Orne', '母': 'Royal Mare'}
+        parents = [{'role': '父', 'id': 'sire', 'name': "Val de l'Orne"},
+                   {'role': '母', 'id': 'dam', 'name': 'Royal Mare'}]
+        self.assertTrue(registered_parent_pair_matches(primary, parents))
+        father = {'id': 'sire', 'name': 'ロイヤルアカデミーII',
+                  'source_url': 'https://db.sp.netkeiba.com/horse/sire/',
+                  'profile': {'生年月日': '1987年2月21日', '父': 'Nijinsky', '母': 'Crimson Saint'},
+                  'parents': [{'role': '父', 'id': 'g-sire', 'name': 'Nijinsky'},
+                              {'role': '母', 'id': 'g-dam', 'name': 'Crimson Saint'}]}
+        self.assertTrue(registered_parent_pair_matches(
+            {'父': 'ロイヤルアカデミー２', '母': 'Royal Mare'},
+            [{'role': '父', 'id': 'sire', 'name': 'ロイヤルアカデミーII'},
+             {'role': '母', 'id': 'dam', 'name': 'Royal Mare'}], {'sire': father}))
+        self.assertFalse(registered_parent_pair_matches(
+            {'父': 'ロイヤルアカデミー２', '母': 'Royal Mare'},
+            [{'role': '父', 'id': 'sire', 'name': 'ロイヤルアカデミーII'},
+             {'role': '母', 'id': 'dam', 'name': 'Royal Mare'}]))
+        for primary_name, observed_name in [
+            ('ロイヤルアカデミー', 'ロイヤルアカデミーII'),
+            ('ロイヤルアカデミー2', 'ロイヤルアカデミー'),
+            ('Hawaii2', 'HawaiiII'),
+            ('ロイヤルアカデミー〓', 'ロイヤルアカデミーII'),
+        ]:
+            self.assertFalse(registered_parent_pair_matches(
+                {'父': primary_name, '母': 'Other Mare'},
+                [{'role': '父', 'id': 'sire', 'name': observed_name},
+                 {'role': '母', 'id': 'dam', 'name': 'Other Mare'}]))
 
     def test_year_only_netkeiba_birthday_requires_strict_registered_identity(self):
         from copy import deepcopy
