@@ -9,6 +9,43 @@ class NetkeibaSourceTests(unittest.TestCase):
     url = 'https://db.sp.netkeiba.com/race/198208060710/'
     expected = {'date':'1982-11-27','field':2,'registered_id':'1980101425','prototype_id':'katsuragiace'}
 
+    def test_official_english_identity_finds_only_linked_parent_dependencies(self):
+        from copy import deepcopy
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        registered, mother = '2002190001', '000a010b3e'
+        url = 'https://db.sp.netkeiba.com/horse/' + registered + '/'
+        source = 'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud102002190001/98'
+        child = ('<section class="ProfileHeader"><h1>Freedonia</h1></section><table>'
+                 '<tr><th>生年月日</th><td>2002年2月22日</td></tr>'
+                 '<tr><th>父</th><td><a href="/horse/000a000001/">Selkirk</a></td></tr>'
+                 '<tr><th>母</th><td><a href="/horse/000a010b3e/">フォレストレイン</a></td></tr></table>')
+        primary = {'id': registered, 'name': 'フリードニア', 'en': 'Freedonia（GB）', 'source_url': source,
+                   'profile': {'生年月日': '2002年2月22日', '父': 'Selkirk', '母': 'Forest Rain'}}
+        corpus = {'jra_entrants': {registered: primary},
+                  'netkeiba_races': {'race': {'entrants': [{'horse': {'name': 'フリードニア', 'url': url}}]}},
+                  'netkeiba_failures': {url: 'netkeiba profile identity does not match the observed horse'}}
+        with patch('sync_racing_netkeiba.cached', return_value=child), patch('sync_racing_netkeiba.read_json', return_value={}):
+            plan = entrant_profile_plan(corpus)
+            self.assertEqual(plan[mother]['depth'], 1)
+            self.assertTrue(plan[mother]['identity_dependency'])
+            self.assertEqual(sum(row['depth'] == 0 for row in entrant_profile_plan(corpus, refresh=True).values()), 1)
+            collect_entrant_profiles(corpus, SimpleNamespace(horse=None, refresh=False, cache_only=True, limit=10))
+            self.assertNotIn(registered, corpus.get('netkeiba_entrants', {}))
+        for changed in [
+            {'id': '2002190002'}, {'en': 'Another Horse'}, {'en': ''},
+            {'source_url': source.replace('www.jra.go.jp', 'example.com')},
+            {'source_url': source.replace('2002190001', '2002190002')},
+            {'profile': {**primary['profile'], '生年月日': '2002年'}},
+            {'profile': {**primary['profile'], '生年月日': '2002年2月23日'}},
+        ]:
+            bad = deepcopy(corpus)
+            bad['jra_entrants'][registered] = {**primary, **changed}
+            with patch('sync_racing_netkeiba.cached', return_value=child):
+                self.assertNotIn(mother, entrant_profile_plan(bad), changed)
+        with patch('sync_racing_netkeiba.cached', return_value=child.replace('2002年2月22日', '2002年2月23日')):
+            self.assertNotIn(mother, entrant_profile_plan(corpus))
+
     def test_bilingual_parent_names_require_the_linked_parent_registration(self):
         primary = {'父': 'Cozzene', '母': 'Jacky Max'}
         parents = [{'role': '父', 'id': '000a001bda', 'name': 'Cozzene'},

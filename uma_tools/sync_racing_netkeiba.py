@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import time
+from urllib.parse import parse_qs, urlsplit
 from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
@@ -173,14 +174,33 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=(
                 conflicts.add(registered)
             queue.setdefault(registered, {'name': name, 'url': 'https://db.sp.netkeiba.com/horse/'+registered+'/', 'depth': 0})
     for registered, item in list(queue.items()):
-        if registered in profiles or corpus.get('netkeiba_failures', {}).get(item['url']) != 'Entrant birthday or parent pair conflicts with the JRA profile': continue
+        if registered in profiles or registered in conflicts: continue
+        failure = corpus.get('netkeiba_failures', {}).get(item['url'])
+        if failure not in ['Entrant birthday or parent pair conflicts with the JRA profile',
+                           'netkeiba profile identity does not match the observed horse']: continue
         primary = corpus.get('jra_entrants', {}).get(registered, {})
         established = profile_identity(primary.get('name', ''), primary.get('profile', {}))
         if not established: continue
         try:
-            observed = horse_profile(cached(item['url'], public=True), item['url'], item['name'])
+            if failure == 'netkeiba profile identity does not match the observed horse':
+                source = urlsplit(primary.get('source_url', ''))
+                cname = parse_qs(source.query).get('CNAME', [])
+                english = primary.get('en', '')
+                if (primary.get('id') != registered or horse_key(item['url']) != registered
+                        or source.scheme != 'https' or source.hostname not in ['www.jra.go.jp', 'jra.go.jp']
+                        or source.path != '/JRADB/accessU.html' or len(cname) != 1
+                        or not re.fullmatch(r'pw01dud(?:00|10)' + re.escape(registered) + r'/[0-9a-fA-F]+', cname[0])
+                        or not re.search(r'[A-Za-z]', english)):
+                    continue
+                observed = horse_profile(cached(item['url'], public=True), item['url'], english)
+                if (observed.get('id') != registered or pedigree_name(english) not in
+                        {pedigree_name(observed.get('name', '')), pedigree_name(observed.get('en', ''))}):
+                    continue
+            else:
+                observed = horse_profile(cached(item['url'], public=True), item['url'], item['name'])
             current = profile_identity(observed['name'], observed['profile'])
-            if not current or current[:2] != established[:2]: continue
+            if not current or current[1] != established[1]: continue
+            if failure != 'netkeiba profile identity does not match the observed horse' and current[0] != established[0]: continue
             for parent in observed['parents']:
                 queue.setdefault(parent['id'], {'name': parent['name'], 'url': parent['source_url'], 'depth': 1, 'identity_dependency': True})
         except ValueError: continue
