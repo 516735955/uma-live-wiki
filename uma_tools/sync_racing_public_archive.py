@@ -81,8 +81,7 @@ def collect_archive_entrant_profiles(data, limit=40):
             raw = profile(fetch(source), source)
             matches = []
             for race, row, name, year in requests[source]:
-                try: matched = archive_entrant_profile(raw, name, year, race, row)
-                except ValueError: continue
+                matched = archive_entrant_profile(raw, name, year, race, row)
                 matches.append((row, matched))
             if not matches: raise ValueError('Archive entrant has no matching full result participation')
             for row, matched in matches:

@@ -724,6 +724,29 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(data, before)
         self.assertEqual(fetched, [index_url, direct_url, index_url])
 
+    def test_archive_profile_does_not_partially_link_a_conflicting_source(self):
+        from sync_racing_public_archive import collect_archive_entrant_profiles
+        source = 'https://www.ahonoora.com/direct_jp.html'
+        row = {'horse': {'name': 'タマシユウホウ', 'url': source},
+               'sex_age': '牡4', 'age_system': 'modern', 'place': '7'}
+        later = {**row, 'horse': dict(row['horse'])}
+        race = {'date': '1967-03-12', 'course': '東京', 'field': 13, 'distance': 2500}
+        raw = {'name': 'タマシユウホウ', 'birthday': '1963-03-29',
+               'parents': [{'name': 'Sound Track'}, {'name': 'Rhoma'}], 'profile': {},
+               'source_url': source, 'records': [{**race, 'track': '東京', 'place': '7'}]}
+        data = {'supplemental_races': {'r': {**race, 'entrants': [row]},
+                                     'later': {**race, 'date': '1967-03-19', 'entrants': [later]}},
+                'entrant_profiles': {}, 'failures': {}}
+        def fetch(url, **kwargs):
+            return '["unused.html","Unused","1960"]' if url.endswith('intl_index.txt') else '<html>profile</html>'
+        with patch('sync_racing_public_archive.fetch', side_effect=fetch), \
+             patch('sync_racing_public_archive.profile', return_value=raw):
+            collect_archive_entrant_profiles(data, limit=1)
+        self.assertEqual(data['entrant_profiles'], {})
+        self.assertNotIn('profile_source', row)
+        self.assertNotIn('profile_source', later)
+        self.assertIn('no unique matching dated result', data['failures'][source])
+
     def test_public_archive_profile_treats_invalid_colspan_as_one_cell(self):
         html = '''<table><tr><td>馬名</td><td>カブトザン</td></tr>
             <tr><td>生年月日</td><td>1963. 3.16</td></tr></table>
