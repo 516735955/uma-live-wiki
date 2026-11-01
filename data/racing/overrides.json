@@ -44787,6 +44787,11 @@
     }
   ],
   "people": {
+    "person-g.m.スチュワート": {
+      "en": "Gary Stewart", "aliases": ["Gary Stewart", "G. M. Stewart"],
+      "identities": {"jockey": {"paragraphs": [{"title": "代表骑乘", "text": "1986年策骑碎骨机赢得觉士盾，与策骑维弗利之星的苏利云在最后阶段展开对决。"}]}},
+      "sources": [{"label": "NZTR · 1986年觉士盾回顾", "url": "https://loveracing.nz/News/38053/BonecrushersIconicBattlewithOurWaverleyStar-1986CoxPlate.aspx"}]
+    },
     "person-吉田隆二": {"images": [{"url": "/data/racing/media/yoshida-ryuji-2006.webp", "original": "/data/racing/media/yoshida-ryuji-2006.jpg", "download_url": "https://www.keiba.go.jp/old_topics/2006/images/ph14.jpg", "label": "吉田隆二 · 2006年NAR骑手介绍照片", "source": "https://www.keiba.go.jp/old_topics/2006/0926.html", "credit": "地方竞马全国协会（NAR）"}]},
     "person-anthony-stephencruz": {
       "en": "Tony Cruz",
@@ -62835,6 +62840,9 @@
     }
   },
   "races": {
+    "wikipedia-race-of-the-century-horse-racing-19861025": {
+      "sources": [{"label": "NZTR 官方比赛回顾（1986年觉士盾）", "url": "https://loveracing.nz/News/38053/BonecrushersIconicBattlewithOurWaverleyStar-1986CoxPlate.aspx"}]
+    },
     "archive-dubaiwc_2014": {
       "sources": [{"label": "Coolmore · Crystal Ocean官方血统资料", "url": "https://media.coolmore.com/uploads/2025/11/Crystal-Ocean-Pedigree.pdf"}],
       "entrant_updates": {
