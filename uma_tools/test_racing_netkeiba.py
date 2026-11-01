@@ -579,6 +579,15 @@ class NetkeibaSourceTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, reason) as raised:
                     browser_fetch(urls[:1])
             self.assertNotIn('unfiltered protocol data', str(raised.exception))
+        diagnostic = '[home query=1, healthy=1, rawGate=0, textGate=0]'
+        for suffix in [diagnostic, diagnostic.replace('query=1', 'query=private-value')]:
+            failure = 'netkeiba member page unavailable: '+urls[0]+'; source redirected to www.netkeiba.com '+suffix+'\nunfiltered protocol data'
+            with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=1, stdout='', stderr=failure)):
+                with self.assertRaises(RuntimeError) as raised:
+                    browser_fetch(urls[:1])
+            self.assertEqual(diagnostic in str(raised.exception), suffix == diagnostic)
+            self.assertNotIn('private-value', str(raised.exception))
+            self.assertNotIn('unfiltered protocol data', str(raised.exception))
 
     def test_member_helper_requires_a_live_profile_before_skipping_repeated_homepage_returns(self):
         import subprocess
