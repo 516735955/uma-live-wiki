@@ -31,6 +31,12 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def merge_person_identity(profile, updates, shared_facts=()):
+    """Keep shared biography and role facts when a manual update changes one field."""
+    facts = dict([*shared_facts, *profile.get('facts', []), *updates.get('facts', [])])
+    return {**profile, **updates, 'facts': [[label, value] for label, value in facts.items()]}
+
+
 def prototype_nodes(originals, legacy_to_node, canonical_pedigree):
     """Connect character prototypes to their explicitly maintained pedigree nodes."""
     result = {horse_identity(horse.get('jbis', '')): key for key, horse in originals.items()
@@ -1953,7 +1959,11 @@ def build():
                         if not any(image['url'] == french_retired['image'] for image in item['images']):
                             item['images'].append({'url': french_retired['image'], 'label': item['zh']+' · 官方退役公告照片', 'source': french_retired['source'], 'credit': french_retired.get('credit', '')})
                         if not item.get('photo'): item['photo'] = french_retired['image']
-                item['identities']={role:{**profile,**item.get('identities',{}).get(role,{})} for role,profile in role_data.items()}
+                shared_facts = [fact for fact in item['facts']
+                                if len(role_data) == 1 or fact[0] in ['生日', '出身', '去世']]
+                item['identities'] = {role: merge_person_identity(
+                    profile, item.get('identities', {}).get(role, {}), shared_facts)
+                    for role, profile in role_data.items()}
                 fact_order = {'生日': 0, '出身': 1, '国籍': 2, '所属': 3}
                 for profile in [item, *item['identities'].values()]:
                     profile.get('facts', []).sort(key=lambda fact: fact_order.get(fact[0], 4))

@@ -146,6 +146,24 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(person_name('[東]手塚 貴久'),'手塚 貴久')
         self.assertEqual(person_name('[西]調教師 (栗東)'),'調教師')
 
+    def test_person_retirement_update_preserves_biography_and_role_facts(self):
+        from copy import deepcopy
+        from racing_pipeline.build import merge_person_identity
+        shared = [['生日', '1939-12-21'], ['去世', '2010-04-14']]
+        jockey = {'facts': [['首次获照', '1956年'], ['退役', '1988年']],
+                  'related_horses': [{'id': 'dancingbrave'}]}
+        update = {'facts': [['退役', '1989年']], 'status': '已退役'}
+        before = deepcopy((shared, jockey, update))
+        merged = merge_person_identity(jockey, update, shared)
+        self.assertEqual(dict(merged['facts']), {'生日': '1939-12-21', '去世': '2010-04-14',
+                                                '首次获照': '1956年', '退役': '1989年'})
+        self.assertEqual(merged['related_horses'], [{'id': 'dancingbrave'}])
+        self.assertEqual(merged['status'], '已退役')
+        trainer = merge_person_identity({'facts': [['首次获照', '1990年']]}, {}, shared)
+        self.assertNotIn('退役', dict(trainer['facts']))
+        self.assertEqual(dict(trainer['facts'])['首次获照'], '1990年')
+        self.assertEqual((shared, jockey, update), before)
+
     def test_named_one_win_races_and_known_abbreviations_keep_series_identity(self):
         from racing_pipeline.honors import race_name
         for original,expected in [('ミモザ賞 1勝クラス','ミモザ賞'),('若竹賞 1勝','若竹賞'),
