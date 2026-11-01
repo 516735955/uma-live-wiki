@@ -1058,7 +1058,7 @@ def build():
                     row['jockey_name'] = person_label(row['jockey'].get('name',''))
                 elif norm(source_row.get('jockey',{}).get('name',''))==norm(row['jockey'].get('name','')) and not row['jockey'].get('url'):
                     row['jockey']['url']=source_row['jockey'].get('url','')
-            if row.get('earnings') is None:
+            if row.get('earnings') is None and country == '日本':
                 imported=next((record for record in originals[proto].get('races',[]) if record.get('date','').replace('.','-')==race['date']),{})
                 prize=re.fullmatch(r'([\d,.]+)万円',imported.get('prize',''))
                 if prize:
