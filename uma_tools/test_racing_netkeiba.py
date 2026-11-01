@@ -617,12 +617,14 @@ class NetkeibaSourceTests(unittest.TestCase):
                     browser_fetch(urls[:1])
             self.assertNotIn('unfiltered protocol data', str(raised.exception))
         diagnostic = '[home query=1, healthy=1, rawGate=0, textGate=0]'
-        for suffix in [diagnostic, diagnostic.replace('query=1', 'query=private-value')]:
+        for suffix, valid in [(diagnostic, True), (diagnostic[:-1]+', keys=rf]', True),
+                              (diagnostic.replace('query=1', 'query=private-value'), False),
+                              (diagnostic[:-1]+', keys=rf;private-value]', False)]:
             failure = 'netkeiba member page unavailable: '+urls[0]+'; source redirected to www.netkeiba.com '+suffix+'\nunfiltered protocol data'
             with patch('sync_racing_netkeiba.subprocess.run', return_value=SimpleNamespace(returncode=1, stdout='', stderr=failure)):
                 with self.assertRaises(RuntimeError) as raised:
                     browser_fetch(urls[:1])
-            self.assertEqual(diagnostic in str(raised.exception), suffix == diagnostic)
+            self.assertEqual(suffix in str(raised.exception), valid)
             self.assertNotIn('private-value', str(raised.exception))
             self.assertNotIn('unfiltered protocol data', str(raised.exception))
 

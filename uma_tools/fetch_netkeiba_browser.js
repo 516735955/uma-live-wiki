@@ -153,8 +153,9 @@ async function main() {
       if (incompleteRegistration || (!basicProfile && preview.test(document.text)) || !response.url().startsWith('https://db.sp.netkeiba.com/')) {
         const destination = new URL(response.url());
         const reason = incompleteRegistration ? 'registration incomplete' : !basicProfile && preview.test(document.text) ? 'member preview' : 'source redirected to ' + destination.hostname;
+        const redirectKeys = [...new Set(destination.searchParams.keys())].map(key => /^[A-Za-z_]{1,24}$/.test(key) ? key : 'other').slice(0,5).join(',') || 'none';
         const details = basicProfile && destination.origin === 'https://www.netkeiba.com' && destination.pathname === '/'
-          ? ' [home query=' + Number(Boolean(destination.search)) + ', healthy=' + Number(healthyBasicProfile) + ', rawGate=' + Number(preview.test(raw) || profileGate.test(raw)) + ', textGate=' + Number(preview.test(document.text) || profileGate.test(document.text)) + ']' : '';
+          ? ' [home query=' + Number(Boolean(destination.search)) + ', healthy=' + Number(healthyBasicProfile) + ', rawGate=' + Number(preview.test(raw) || profileGate.test(raw)) + ', textGate=' + Number(preview.test(document.text) || profileGate.test(document.text)) + ', keys=' + redirectKeys + ']' : '';
         throw new Error('netkeiba member page unavailable: ' + url + '; ' + reason + details);
       }
       if (/captcha|access denied|アクセスが集中|アクセスを制限/i.test(document.text)) {

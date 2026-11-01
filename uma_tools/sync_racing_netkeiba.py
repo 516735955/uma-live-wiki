@@ -133,7 +133,7 @@ def browser_fetch(urls, refresh=False):
             if source: reason += '; ' + source[1]
             detail = re.search(r'netkeiba member page unavailable: https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/; (registration incomplete|member preview|source redirected(?: to [a-z0-9.-]+)?)', completed.stderr, re.I)
             if detail: reason += '; ' + detail[1]
-            diagnostic = re.search(r'\[home query=[01], healthy=[01], rawGate=[01], textGate=[01]\]', completed.stderr)
+            diagnostic = re.search(r'\[home query=[01], healthy=[01], rawGate=[01], textGate=[01](?:, keys=[A-Za-z_,]{1,124})?\]', completed.stderr)
             if diagnostic: reason += '; ' + diagnostic[0]
             request = re.search(r'netkeiba request failed: (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/) \((timeout|transport error)\)', completed.stderr, re.I)
             if request: reason = request[2] + '; ' + request[1]
