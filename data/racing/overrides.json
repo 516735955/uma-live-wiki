@@ -1,5 +1,44 @@
 {
   "names": {
+    "Kyak": "基亚克",
+    "Maryland Wood": "马里兰树林",
+    "Diary": "日记",
+    "Javelot": "标枪",
+    "Peeky": "皮基",
+    "Bayborough": "贝伯勒",
+    "Winking Star": "眨眼星辰",
+    "Rock Garden": "岩石花园",
+    "Hello Love": "你好爱人",
+    "Forex": "外汇",
+    "Tudor Damsel": "都铎少女",
+    "Noble Dancer": "高贵舞者",
+    "English Toffee": "英式太妃糖",
+    "The Brianstan": "布莱恩斯坦",
+    "Sunny Spell": "晴朗时分",
+    "Peccadillo": "小过失",
+    "Nasira": "娜西拉",
+    "Adamastor": "阿达马斯托尔",
+    "Princess": "公主",
+    "Formule": "公式",
+    "Tudor Wench": "都铎姑娘",
+    "Helen Traubel": "海伦·特劳贝尔",
+    "Schimbo": "辛博",
+    "Sissi": "茜茜",
+    "Unsettled": "未定",
+    "Persist": "坚持",
+    "Kurun": "库伦",
+    "Finariel": "菲纳里尔",
+    "Lilting": "轻快吟唱",
+    "Lumina": "卢米娜",
+    "Welsh Abbot": "威尔士修道院长",
+    "Vauchellor": "沃谢勒",
+    "Rose Petal": "玫瑰花瓣",
+    "Honeys Sister": "甜心姐妹",
+    "Schatzi": "小宝贝",
+    "Walvis Bay": "鲸湾港",
+    "September Lady": "九月女士",
+    "Bright Outlook": "光明前景",
+    "Mashaarif": "马沙里夫",
     "Triple Bend": "三重弯",
     "I Wish You Joy": "愿你快乐",
     "Royal Kin": "王族亲缘",
@@ -45939,7 +45978,7 @@
     "C. BENIADA": "C.贝尼亚达", "CG. MILBANK": "C.G.米尔班克", "CHRIS A. DWYER": "克里斯A.德怀尔",
     "CWC. ELSEY": "C.W.C.埃尔西", "DAVID PARNELL": "戴维·帕内尔", "DAVID-KENNETH RICHARDSON": "戴维·肯尼思·理查森",
     "DK. WELD": "D.K.韦尔德", "F. DUNNE": "F.邓恩", "G. BONNAVENTURE": "G.博纳旺蒂尔", "G. FRANCO": "G.弗兰科",
-    "G. HARWOOD": "G.哈伍德", "GREVILLE-MICHAEL STARKEY": "格雷维尔·斯塔基", "JEAN-CLAUDE DESAINT": "让-克洛德·德圣",
+    "G. HARWOOD": "盖伊·哈伍德", "GUY HARWOOD": "盖伊·哈伍德", "GREVILLE-MICHAEL STARKEY": "格雷维尔·斯塔基", "JEAN-CLAUDE DESAINT": "让-克洛德·德圣",
     "L. BROWNE": "L.布朗", "LESTER PIGGOTT": "皮戈特", "M. SALIBA": "M.萨利巴", "D. PRADY-LALOUM": "D.普拉迪拉卢姆",
     "PAUL THOUMIRE": "保罗·图米尔", "PAUL TULK": "保罗·塔尔克", "PHILIPPE ROBERT": "菲利普·罗贝尔",
     "RW. ARMSTRONG": "R.W.阿姆斯特朗", "HRA. CECIL": "H.R.A.塞西尔", "JL. DUNLOP": "约翰·邓洛普",
@@ -45986,7 +46025,7 @@
     "MARC DE SMYTER": "马克·德斯迈特", "RONALD CAGET": "罗纳尔·卡热", "VINCENT CLAVREUL": "樊尚·克拉夫勒尔",
     "ERIC WIANNY": "埃里克·维亚尼", "FREDERIC GRENET": "弗雷德里克·格勒内", "ANTHONY-STEPHEN CRUZ": "告东尼",
     "PHILIPPE LE GAL": "菲利普·勒加尔", "PHILIPPE BRUNEAU": "菲利普·布吕诺", "FRANCK VIANI": "弗兰克·维亚尼",
-    "CASH ASMUSSEN": "艾嘉生", "MAURICE PHILIPPERON": "莫里斯·菲利珀龙", "MICHEL GENTILE": "米歇尔·让蒂勒",
+    "CASH ASMUSSEN": "艾嘉生", "MAURICE PHILIPPERON": "莫里斯·菲利珀龙", "PIERRE-CHARLES BOUDOT": "布达德", "MICHEL GENTILE": "米歇尔·让蒂勒",
     "JEAN-LUC THEAULT": "让吕克·泰奥", "LAURENT CHAILLE": "洛朗·沙耶", "PHILIPPE COPPIN": "菲利普·科潘",
     "YANNICK GEORGES": "雅尼克·若尔热", "JACKY LEBOSSE": "雅基·勒博塞", "CHRISTOPHE AUBERT": "克里斯托夫·奥贝尔",
     "SERGE GUILLEMIN": "塞尔日·吉耶曼", "JEAN-PIERRE PINARD": "让皮埃尔·皮纳尔", "ERIC POUJON": "埃里克·普容",
@@ -46054,7 +46093,7 @@
     "D．オリヴァー": "岳礼华",
     "C.ルメール": "李慕华",
     "C．ウィリアムズ": "韦纪力",
-    "N.ピンナ": "彭拿",
+    "N.ピンナ": "彭拿", "NICOLA PINNA": "彭拿", "FRAN BERRY": "贝利", "BRETT DOYLE": "都尔", "JOHN HAMMOND": "J. 哈蒙德", "PATRICK L. BIANCONE": "P.比安科尼",
     "C．スミヨン": "苏铭伦",
     "M．ギュイヨン": "纪仁安",
     "R．ムーア": "莫雅",
@@ -46084,7 +46123,7 @@
     "C.アスムッセン": "艾谋信",
     "Cash Asmussen": "艾谋信",
     "V.エスピノーザ": "V.埃斯皮诺萨",
-    "G.ハーウッド": "G.哈伍德",
+    "G.ハーウッド": "盖伊·哈伍德",
     "M.フィリッペロン": "M.菲利佩龙",
     "M.フィリップロン": "M.菲利佩龙",
     "F.パーマー": "F.帕尔默",
@@ -47550,6 +47589,132 @@
     }
   ],
   "people": {
+    "person-f.ベリー": {
+      "en": "Fran Berry",
+      "identities": {"jockey": {"status": "已退役"}},
+      "images": [
+        {
+          "url": "/data/racing/media/fran-berry-irishracing.webp",
+          "original": "/data/racing/media/fran-berry-irishracing-original.jpg",
+          "download_url": "https://www.irishracing.com/photo_jpeg/U000012607050062.jpg",
+          "label": "贝利 · 沙田肖像",
+          "source": "https://www.irishracing.com/blogs/fran-berry/198881",
+          "credit": "Healy Racing Photos"
+        }
+      ],
+      "sources": [{"label": "IrishRacing · Fran Berry人物专访与照片", "url": "https://www.irishracing.com/blogs/fran-berry/198881"}]
+    },
+    "person-b.ドイル": {
+      "en": "Brett Doyle",
+      "images": [
+        {
+          "url": "/data/racing/media/brett-doyle-ownerbreeder.webp",
+          "original": "/data/racing/media/brett-doyle-ownerbreeder-original.jpg",
+          "download_url": "https://theownerbreeder.com/wp-content/uploads/Brett-Doyle.jpg",
+          "label": "都尔 · 骑手肖像",
+          "source": "https://theownerbreeder.com/stories/joy-and-fun-for-doyle-in-hong-kong/"
+        }
+      ],
+      "sources": [{"label": "The Owner Breeder · Brett Doyle香港骑手报道", "url": "https://theownerbreeder.com/stories/joy-and-fun-for-doyle-in-hong-kong/"}]
+    },
+    "person-j.ハモンド": {
+      "en": "John Hammond",
+      "identities": {"trainer": {"status": "已退役", "facts": [["退役", "2019年赛季结束"]], "sources": [{"label": "The Owner Breeder · 训练退役报道", "url": "https://theownerbreeder.com/stories/john-hammond-to-retire-from-training/"}]}},
+      "images": [
+        {
+          "url": "/data/racing/media/john-hammond-ownerbreeder.webp",
+          "original": "/data/racing/media/john-hammond-ownerbreeder-original.jpg",
+          "download_url": "https://theownerbreeder.com/wp-content/uploads/2019/09/MONTJEU%EF%80%A2HAMMOND.J.1-1024x678.jpg",
+          "label": "J.哈蒙德 · 训练场肖像",
+          "source": "https://theownerbreeder.com/stories/john-hammond-to-retire-from-training/",
+          "credit": "George Selwyn"
+        }
+      ],
+      "sources": [{"label": "The Owner Breeder · John Hammond退役报道", "url": "https://theownerbreeder.com/stories/john-hammond-to-retire-from-training/"}]
+    },
+    "person-p.ビアンコーヌ": {
+      "en": "Patrick L. Biancone",
+      "images": [
+        {
+          "url": "/data/racing/media/patrick-biancone-abr.webp",
+          "original": "/data/racing/media/patrick-biancone-abr-original.jpg",
+          "download_url": "https://static.americasbestracing.net/s3fs-public/styles/large_thumbnail_16_9/public/trainer/patrickbianconeeclipse.JPG?itok=wF49Xirl",
+          "label": "P.比安科尼 · 训练师肖像",
+          "source": "https://www.americasbestracing.net/trainers/patrick-l-biancone",
+          "credit": "Eclipse Sportswire"
+        }
+      ],
+      "sources": [{"label": "America's Best Racing · Patrick L. Biancone人物档案", "url": "https://www.americasbestracing.net/trainers/patrick-l-biancone"}]
+    },
+    "person-明神繁正": {
+      "images": [{"url": "/data/racing/media/ming-shen-fan-2010.webp", "original": "/data/racing/media/ming-shen-fan-2010.jpg", "download_url": "http://www.keiba.or.jp/column/oaks/data/upfile/317-2.jpg", "label": "明神繁正 · 2010年高知赛马场退役报道人物照", "source": "https://www.keiba.or.jp/column/oaks/archives/318.html", "credit": "高知赛马场官网 · 井上オークス"}],
+      "sources": [{"label": "高知赛马场官网 · 明神繁正退役报道", "url": "https://www.keiba.or.jp/column/oaks/archives/318.html"}]
+    },
+    "person-宮川浩一": {
+      "images": [{"url": "/data/racing/media/miyagawa-koichi-2009.webp", "original": "/data/racing/media/miyagawa-koichi-2009.jpg", "download_url": "http://www.keiba.or.jp/column/oaks/data/upfile/166-3.jpg", "label": "宫川浩一 · 2009年高知赛马场生涯第100胜纪念照", "source": "https://www.keiba.or.jp/column/oaks/archives/166.html", "credit": "高知赛马场官网 · 井上オークス"}],
+      "sources": [{"label": "高知赛马场官网 · 宫川浩一100胜报道", "url": "https://www.keiba.or.jp/column/oaks/archives/166.html"}]
+    },
+    "person-g.ハーウッド": {
+      "zh": "盖伊·哈伍德",
+      "en": "Guy Harwood",
+      "aliases": ["G. Harwood"],
+      "sources": [
+        {
+          "label": "Racing Post · Guy Harwood人物照片与身份说明",
+          "url": "https://www.racingpost.com/news/former-trainer-guy-harwood-is-among-those-celebrating-aPkWy0M9JATW/"
+        }
+      ]
+    },
+    "person-mauricephilipperon": {
+      "en": "Maurice Philipperon"
+    },
+    "person-p.ブドー": {
+      "en": "Pierre-Charles Boudot",
+      "images": [
+        {
+          "url": "/data/racing/media/pierre-charles-boudot-france-sire.webp",
+          "original": "/data/racing/media/pierre-charles-boudot-france-sire-original.jpg",
+          "download_url": "https://www.france-sire.com/lessentiel/images/20220914075145_63221873bf861.jpg",
+          "label": "布达德 · 训练现场",
+          "source": "https://www.en.france-sire.com/article-fichecheval-35443-compiegne_p_c_boudot_de_retour_pour_un_galop.php",
+          "credit": "APRH"
+        }
+      ],
+      "sources": [
+        {
+          "label": "France Sire · 2022年康比涅训练报道",
+          "url": "https://www.en.france-sire.com/article-fichecheval-35443-compiegne_p_c_boudot_de_retour_pour_un_galop.php"
+        }
+      ]
+    },
+    "person-n.ピンナ": {
+      "en": "Nicola Pinna",
+      "facts": [
+        ["生日", "1988-10-15"],
+        ["国籍", "意大利"],
+        ["首次获照", "2004年（意大利骑手执照）"]
+      ],
+      "images": [
+        {
+          "url": "/data/racing/media/nicola-pinna-jra-2011.webp",
+          "original": "/data/racing/media/nicola-pinna-jra-2011-original.jpg",
+          "download_url": "https://www.jra.go.jp/datafile/seiseki/g1/akiten/result/photo/2011-1.jpg",
+          "label": "彭拿（12号）策骑东瀛佐敦赢得2011年秋季天皇赏",
+          "source": "https://www.jra.go.jp/datafile/seiseki/g1/akiten/result/akiten2011.html",
+          "credit": "日本中央竞马会（JRA）"
+        }
+      ],
+      "sources": [
+        {
+          "label": "JRA · 2011年秋季天皇赏赛后报道",
+          "url": "https://www.jra.go.jp/datafile/seiseki/g1/akiten/result/akiten2011.html"
+        },
+        {
+          "label": "RadioNikkei · Nicola Pinna短期骑手执照公告",
+          "url": "https://www.radionikkei.jp/keiba_article/news/entry-201640.html"
+        }
+      ]
+    },
     "person-岡田一男": {
       "images": [
         {
