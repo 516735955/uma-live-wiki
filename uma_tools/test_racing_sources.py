@@ -724,6 +724,30 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(data, before)
         self.assertEqual(fetched, [index_url, direct_url, index_url])
 
+    def test_public_archive_profile_treats_invalid_colspan_as_one_cell(self):
+        html = '''<table><tr><td>馬名</td><td>カブトザン</td></tr>
+            <tr><td>生年月日</td><td>1963. 3.16</td></tr></table>
+            <table><tr><td>年月日</td><td>競馬場</td><td>レース名</td><td>着順</td><td>頭数</td><td>距離</td><td>枠順</td><td>人気</td><td>騎手</td><td>斤量</td><td>馬場</td><td>タイム</td></tr>
+            <tr><td>1967. 3.12</td><td>東京</td><td><a href="race.html">目黒記念</a></td>
+            <td colspan="lightcyan"><b>2着</b></td><td>13頭</td><td>T2500</td><td>11</td><td>12</td><td>横山富雄</td><td>49</td><td>稍重</td><td>2:39.2</td></tr></table>'''
+        parsed = parse_public_profile(html, 'https://www.ahonoora.com/kabutozan.html')
+        self.assertEqual(parsed['records'][0]['date'], '1967-03-12')
+        self.assertEqual(parsed['records'][0]['track'], '東京')
+        self.assertEqual(parsed['records'][0]['place'], '2')
+        self.assertEqual(parsed['records'][0]['field'], 13.0)
+
+    def test_archive_entrant_strips_only_explicit_local_name_suffix(self):
+        raw = {'name': 'カブトザン （地方名フカノニツト）', 'birthday': '1963-03-16',
+               'parents': [{'name': 'タリヤートス Tulyartos'}, {'name': 'ヤマカブト'}],
+               'profile': {}, 'source_url': 'https://www.ahonoora.com/kabutozan.html',
+               'records': [{'date': '1967-03-12', 'track': '東京', 'field': 13,
+                            'distance': 2500, 'place': '12'}]}
+        race = {'date': '1967-03-12', 'course': '東京', 'field': 13, 'distance': 2500}
+        archive_entrant_profile(raw, 'カブトザン', 1963, race, {'place': '12'})
+        for name in ['カブトシロー', 'フカノニツト']:
+            with self.assertRaises(ValueError):
+                archive_entrant_profile(raw, name, 1963, race, {'place': '12'})
+
     def test_biographical_lead_requires_the_named_racing_profession_and_full_dates(self):
         content = ("'''鈴木 勝太郎'''（すずき かつたろう、[[1913年]][[1月16日]] - [[1999年]][[3月4日]]）は、"
                    '[[日本]]の[[騎手]]・[[調教師]]。')
