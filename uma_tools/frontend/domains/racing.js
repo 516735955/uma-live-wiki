@@ -140,7 +140,7 @@ export function createRacing(deps) {
       const card = url.searchParams.get('card');
       if (card && await racingLoadCard(card)===false) return;
     } catch (error) { if(current===request) racingError.value='资料暂时无法载入。'; }
-    finally { if(current===request) { racingLoading.value=false; if(!racingError.value && (racingRow.value || restoreCardFocus)) racingRestoreLocation(); } }
+    finally { if(current===request) { racingLoading.value=false; if(!racingError.value && (racingRow.value || racingHonorId.value || restoreCardFocus)) racingRestoreLocation(); } }
   }
   const racingPath = deps.computed(() => racingHref(racingKind.value,racingDetail.value?.id,{
     role:racingRole.value,tab:racingDetail.value && racingTab.value!==(racingKind.value==='races'?'results':'profile')?racingTab.value:'',
@@ -287,7 +287,15 @@ export function createRacing(deps) {
     Vue.nextTick(()=>{
       if(racingCardId.value)document.querySelector('.racing-sheet .sheet-close')?.focus();
       else if(racingRow.value)document.getElementById('race-row-'+racingRow.value)?.scrollIntoView({block:'center'});
-      else if(racingHonorId.value){const element=document.getElementById('honor-'+racingHonorId.value);if(element){element.open=true;element.scrollIntoView({block:'center'});}}
+      else if(racingHonorId.value){
+        const id=racingHonorId.value, element=document.getElementById('honor-'+id);
+        if(element){
+          element.open=true;
+          window.requestAnimationFrame(()=>{
+            if(racingHonorId.value===id && element.isConnected!==false)element.scrollIntoView({block:'center'});
+          });
+        }
+      }
       if(restoreCardFocus && !racingCardId.value && returnFocusTarget?.text) {
         const root=(returnFocusTarget.row && document.getElementById(returnFocusTarget.row))||document;
         const target=[...root.querySelectorAll('button')].find(button=>button.textContent.trim()===returnFocusTarget.text);

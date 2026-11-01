@@ -552,15 +552,14 @@ async function main() {
   await app.applyCurrentRoute();
   await context.Vue.nextTick();
   assert.strictEqual(calls.filter(url => url === '/api/home-summary').length, summariesBefore + 2, 'history restoration loads the same home statistics');
+  const expandedHonor = {open:false,scrollIntoView(){this.scrolled=true;}};
+  context.document.getElementById = id => id==='honor-complete-triple-1986'?expandedHonor:null;
   location.href = 'http://localhost/zh-Hans/database/horses/mejiroramonu?honor=complete-triple-1986';
   await app.applyCurrentRoute();
   assert.strictEqual(app.racingContent.value.id, 'mejiroramonu');
   assert.strictEqual(new URL(app.racingPath.value, location).searchParams.get('honor'), 'complete-triple-1986');
-  const expandedHonor = {open:false,scrollIntoView(){this.scrolled=true;}};
-  context.document.getElementById = id => id==='honor-complete-triple-1986'?expandedHonor:null;
-  app.racingRestoreLocation();
   await context.Vue.nextTick();
-  assert(expandedHonor.open && expandedHonor.scrolled, 'direct honor links expand and locate the requested record');
+  assert(expandedHonor.open && expandedHonor.scrolled, 'route loading expands and locates the requested honor after its data arrives');
   app.racingSetTab('records');
   assert(!new URL(location).searchParams.has('honor'), 'switching columns clears the hidden honor position');
   app.racingHonor('complete-triple-1986');
