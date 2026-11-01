@@ -167,7 +167,7 @@ def result_timing(margin):
 def source_publisher(url):
     host = (urlsplit(url).hostname or '').lower()
     if host=='web.archive.org' and re.search(r'/https?://www\.france-galop\.com/',urlsplit(url).path):return 'France Galop'
-    publishers = [('jra.go.jp', 'JRA'), ('jra.jp', 'JRA'), ('keiba.go.jp', 'NAR'),
+    publishers = [('jra.go.jp', 'JRA'), ('jra.jp', 'JRA'), ('jra-van.jp', 'JRA-VAN'), ('keiba.go.jp', 'NAR'),
                   ('france-galop.com', 'France Galop'), ('deutscher-galopp.de', 'Deutscher Galopp'),
                   ('netkeiba.com', 'netkeiba'), ('jbis.or.jp', 'JBIS'), ('jbis.jp', 'JBIS'),
                   ('ibba.or.jp', '日本轻种马协会'),
