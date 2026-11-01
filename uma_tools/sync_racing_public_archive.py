@@ -40,6 +40,7 @@ def collect_archive_entrant_profiles(data, limit=40):
     from racing_pipeline.public_archive import archive_entrant_profile
     profiles = data.setdefault('entrant_profiles', {})
     failures = data.setdefault('failures', {})
+    prototype_sources = {horse['source_url'] for horse in data.get('careers', {}).values() if horse.get('source_url')}
     index_url = urljoin(BASE, 'intl_index.txt')
     index = {}
     try:
@@ -57,7 +58,7 @@ def collect_archive_entrant_profiles(data, limit=40):
     for race in data.get('supplemental_races', {}).values():
         for row in race['entrants']:
             if row.get('prototype_id') or row.get('profile_source') in profiles: continue
-            if row.get('horse', {}).get('url') in profiles: continue
+            if row.get('horse', {}).get('url') in profiles or row.get('horse', {}).get('url') in prototype_sources: continue
             name = row.get('horse', {}).get('name', '')
             for source, year in index.get(norm(name), []):
                 if year < int(race['date'][:4]):

@@ -704,7 +704,11 @@ class ResultEditionTests(unittest.TestCase):
                'age_system': 'modern', 'place': '7'}
         unknown = {'horse': {'name': '未知馬', 'url': unknown_url}, 'sex_age': '',
                    'age_system': 'modern', 'place': '1'}
-        data = {'supplemental_races': {'r': {**race, 'entrants': [row, unknown]}},
+        prototype_url = 'https://www.ahonoora.com/prototype.html'
+        prototype = {'horse': {'name': '原型馬', 'url': prototype_url}, 'sex_age': '牡4',
+                     'age_system': 'modern', 'place': '3'}
+        data = {'supplemental_races': {'r': {**race, 'entrants': [row, unknown, prototype]}},
+                'careers': {'prototype': {'source_url': prototype_url}},
                 'entrant_profiles': {}, 'failures': {}}
         fetched = []
         def fetch(value, **kwargs):
@@ -718,6 +722,7 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(row.get('profile_source'), direct_url)
         self.assertEqual(fetched, [index_url, direct_url])
         self.assertNotIn('profile_source', unknown)
+        self.assertNotIn('profile_source', prototype)
         before = json.loads(json.dumps(data))
         with patch('sync_racing_public_archive.fetch', side_effect=fetch):
             collect_archive_entrant_profiles(data, limit=3)
