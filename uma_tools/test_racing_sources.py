@@ -2870,6 +2870,56 @@ class FrenchArchiveTests(unittest.TestCase):
 
 
 class JBISAncestorCollectionTests(unittest.TestCase):
+    def test_linked_jbis_discovery_uses_only_pending_registered_cards(self):
+        from sync_racing import linked_jbis_plan
+        cards = {'0000000001': {'ja': 'Runner', 'en': '', 'facts': [['出生年份', '1983 年']],
+                 'parents': [{'id': '0000000002'}, {'id': 'registered-dam'}],
+                 'sources': [{'url': 'https://www.jbis.or.jp/horse/0000000001/'}]},
+                 'registered-dam': {'en': 'Dam'}}
+        catalog = {'cards': cards, 'card_aliases': {'registered-123': '0000000001',
+                                                    'registered-999': '0000000001'}}
+        with patch('sync_racing_netkeiba.entrant_profile_plan', return_value={'123': {'name': 'Runner'}}):
+            plan = linked_jbis_plan({'horses': {}}, {}, {}, catalog)
+            self.assertEqual(set(plan), {'0000000001'})
+            self.assertEqual(plan['0000000001']['registered'], '123')
+            catalog['card_aliases']['registered-dam'] = '0000000003'
+            self.assertEqual(linked_jbis_plan({'horses': {}}, {}, {}, catalog)['0000000001']['parents'][1]['id'], '0000000003')
+            del catalog['card_aliases']['registered-dam']
+            self.assertEqual(linked_jbis_plan({'horses': {'saved': {'id': '0000000001'}}}, {}, {}, catalog), {})
+            self.assertEqual(linked_jbis_plan({'horses': {}}, {}, {}, catalog, {'999'}), {})
+            direct = {'cards': {'registered-123': cards['0000000001'], 'registered-dam': cards['registered-dam']},
+                      'card_aliases': {}}
+            self.assertEqual(set(linked_jbis_plan({'horses': {}}, {}, {}, direct)), {'0000000001'})
+            direct['cards']['registered-123'] = {**cards['0000000001'], 'sources': [
+                {'url': 'https://www.jbis.or.jp/horse/0000000001/'},
+                {'url': 'https://www.jbis.or.jp/horse/0000000009/'}]}
+            self.assertEqual(linked_jbis_plan({'horses': {}}, {}, {}, direct), {})
+            conflict = {'cards': {'0000000001': direct['cards']['registered-123']},
+                        'card_aliases': {'registered-123': '0000000001'}}
+            self.assertEqual(linked_jbis_plan({'horses': {}}, {}, {}, conflict), {})
+
+    def test_linked_jbis_requires_matching_year_and_ordered_parent_identity(self):
+        from copy import deepcopy
+        from sync_racing import validate_linked_jbis
+        expected = {'url': 'https://www.jbis.or.jp/horse/0000000001/', 'name': 'Runner',
+                    'names': ['Runner', ''], 'birthday': '1983 年',
+                    'parents': [{'id': '0000000002', 'names': ['Sire']},
+                                {'id': 'registered-dam', 'names': ['Dam']}]}
+        profile = {'id': '0000000001', 'name': 'Runner(USA)', 'profile': {'生年月日': '1983年'},
+                   'pedigree': [{'name': 'Sire', 'url': 'https://www.jbis.or.jp/horse/0000000002/'}, {}, {},
+                                {'name': 'Dam(USA)', 'url': 'https://www.jbis.or.jp/horse/0000000003/'}]}
+        validate_linked_jbis(profile, expected)
+        with self.assertRaisesRegex(ValueError, 'birthday'):
+            validate_linked_jbis({**profile, 'profile': {'生年月日': '1984年'}}, expected)
+        wrong_parent = deepcopy(profile)
+        wrong_parent['pedigree'][0]['url'] = 'https://www.jbis.or.jp/horse/0000000009/'
+        with self.assertRaisesRegex(ValueError, 'parent pair'):
+            validate_linked_jbis(wrong_parent, expected)
+        wrong_parent = deepcopy(profile)
+        wrong_parent['pedigree'][3]['name'] = 'Another Dam'
+        with self.assertRaisesRegex(ValueError, 'parent pair'):
+            validate_linked_jbis(wrong_parent, expected)
+
     @staticmethod
     def url(identity):
         return 'https://www.jbis.or.jp/horse/'+str(identity).zfill(10)+'/'
@@ -3007,7 +3057,8 @@ class JBISAncestorCollectionTests(unittest.TestCase):
                 collector.collect_catalog(args)
                 collect.assert_not_called(); write.assert_not_called()
             with patch.object(collector, 'ROOT', root), patch.object(collector, 'DATA', data/'racing'), \
-                 patch.object(collector, 'collect') as collect, patch.object(collector, 'collect_ancestor_profiles') as ancestors:
+                 patch.object(collector, 'collect') as collect, patch.object(collector, 'collect_ancestor_profiles') as ancestors, \
+                 patch.object(collector, 'collect_linked_jbis') as linked:
                 args.plan = False
                 collector.collect_catalog(args)
                 self.assertEqual(ancestors.call_args.kwargs['limit'], 80)
@@ -3020,6 +3071,20 @@ class JBISAncestorCollectionTests(unittest.TestCase):
                 self.assertEqual(set(collect.call_args_list[0].args[1]), {'one'})
                 self.assertEqual(ancestors.call_args.kwargs['horse_ids'], ('one',))
                 self.assertNotIn('limit', ancestors.call_args.kwargs)
+                linked.assert_not_called()
+                args.limit = 0
+                collector.collect_catalog(args)
+                self.assertEqual(linked.call_args.args[-1], 80)
+                linked.reset_mock()
+                args.horse = ['one']
+                collector.collect_catalog(args)
+                linked.assert_not_called()
+                args.horse = None; args.profiles_only = True
+                collector.collect_catalog(args)
+                linked.assert_not_called()
+                args.profiles_only = False; args.records_only = True
+                collector.collect_catalog(args)
+                linked.assert_not_called()
         with patch('sys.argv', ['sync_racing.py', '--ancestors-only', '--plan']), \
              patch.object(collector, 'collect_catalog') as catalog, patch.object(collector, 'update_lock') as lock:
             collector.main()

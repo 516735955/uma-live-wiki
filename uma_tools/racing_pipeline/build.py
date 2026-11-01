@@ -1937,6 +1937,7 @@ def build():
     catalog['lookup'].update({'registered-'+registered: {'horse_id': hid, 'prototype_id': node_to_prototype[hid]}
                               for registered, hid in registered_to_node.items() if hid in node_to_prototype})
     catalog['card_aliases']={**entrant_aliases, **{alias:hid for alias,hid in legacy_profile_aliases.items() if hid in catalog['cards']},
+        **{'pedigree-'+key:hid for key,hid in legacy_to_node.items() if hid in catalog['cards'] and hid!='pedigree-'+key},
         **{'nar-'+lineage:registered_to_node.get(registered,'registered-'+registered) for lineage,registered in nar_registered.items()
            if registered_to_node.get(registered,'registered-'+registered) in catalog['cards']},
         **{'registered-'+registered:hid for registered,hid in registered_to_node.items()

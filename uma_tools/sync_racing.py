@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 from racing_pipeline.transport import fetch
-from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity
+from racing_pipeline.sources import parse_horse, parse_record, parse_result, horse_identity, horse_profile_identity, pedigree_name
 from racing_pipeline.netkeiba import horse_key
 from racing_pipeline.prizes import published_prizes
 from knowledge_io import read_json, write_text
@@ -209,6 +209,95 @@ def collect_ancestor_profiles(originals, corpus, regional, historical, overrides
         attempted.update(batch)
 
 
+def linked_jbis_plan(corpus, regional, historical, catalog, registered_ids=None):
+    """Select existing JBIS identities only for the fixed netkeiba entrant queue."""
+    from sync_racing_netkeiba import entrant_profile_plan
+    races = [*corpus.get('races', {}).values(), *historical.get('supplemental_races', {}).values(),
+             *historical.get('races', {}).values(), *regional.get('races', {}).values()]
+    pending = entrant_profile_plan(corpus, additional_races=races)
+    cards, aliases = catalog.get('cards', {}), catalog.get('card_aliases', {})
+    known = {item.get('id') for item in corpus.get('horses', {}).values()}
+    result = {}
+    for registered, item in pending.items():
+        if registered_ids and registered not in registered_ids:
+            continue
+        card_id = aliases.get('registered-' + registered, 'registered-' + registered)
+        card = cards.get(card_id, {})
+        sources = card.get('sources', [])
+        linked = {horse_profile_identity(source.get('url', '')) for source in sources} - {''}
+        if re.fullmatch(r'\d{10}', card_id):
+            identity = card_id
+        elif len(linked) == 1:
+            identity = next(iter(linked))
+        else:
+            continue
+        if identity in known or (linked and linked != {identity}):
+            continue
+        if not any(urlsplit(source.get('url', '')).hostname in ['www.jbis.or.jp', 'jbis.or.jp', 'www.jbis.jp', 'jbis.jp']
+                   for source in sources):
+            continue
+        facts = dict(card.get('facts', []))
+        birthday = facts.get('生日') or facts.get('出生年份') or ''
+        if not re.search(r'\d{4}', birthday) or len(card.get('parents', [])) != 2:
+            continue
+        parents = []
+        for parent in card['parents']:
+            old_pid = parent.get('id', '')
+            pid = aliases.get(old_pid, old_pid)
+            node = cards.get(pid, {})
+            parents.append({'id': pid, 'names': [node.get('ja', ''), node.get('en', '')]})
+        if any(not re.fullmatch(r'\d{10}', parent['id']) and not any(parent['names']) for parent in parents):
+            continue
+        result[identity] = {'url': 'https://www.jbis.or.jp/horse/' + identity + '/',
+                           'registered': registered, 'name': item.get('name', ''),
+                           'names': [card.get('ja', ''), card.get('en', '')],
+                           'birthday': birthday, 'parents': parents}
+    return dict(sorted(result.items(), key=lambda item: 'horses:' + item[0] in corpus.get('failures', {})))
+
+
+def validate_linked_jbis(profile, expected):
+    """Check the known identity, birthday precision and ordered parent identities."""
+    if profile.get('id') != horse_identity(expected['url']):
+        raise ValueError('JBIS registration does not match the established card')
+    names = {pedigree_name(name) for name in [expected['name'], *expected['names']] if name}
+    if pedigree_name(profile.get('name', '')) not in names:
+        raise ValueError('JBIS name does not match the established card')
+    old = re.findall(r'\d+', expected['birthday'])
+    new = re.findall(r'\d+', profile.get('profile', {}).get('生年月日', ''))
+    if not old or not new or any(int(a) != int(b) for a, b in zip(old, new)) or len(new) < len(old):
+        raise ValueError('JBIS birthday conflicts with the established card')
+    pedigree = profile.get('pedigree', [])
+    if len(pedigree) < 4:
+        raise ValueError('JBIS parent pair is missing')
+    for parent, actual in zip(expected['parents'], [pedigree[0], pedigree[3]]):
+        ids_match = bool(re.fullmatch(r'\d{10}', parent['id']) and parent['id'] == horse_identity(actual.get('url', '')))
+        names_match = pedigree_name(actual.get('name', '')) in {pedigree_name(name) for name in parent['names'] if name}
+        if (re.fullmatch(r'\d{10}', parent['id']) and not ids_match) or (not re.fullmatch(r'\d{10}', parent['id']) and not names_match):
+            raise ValueError('JBIS parent pair conflicts with the established card')
+
+
+def collect_linked_jbis(corpus, regional, historical, catalog, limit, registered_ids=(), plan=False):
+    pending = linked_jbis_plan(corpus, regional, historical, catalog, set(registered_ids))
+    if plan:
+        print(json.dumps(list(pending.values())[:limit], ensure_ascii=False))
+        return
+    saved = 0
+    for identity, item in list(pending.items())[:limit]:
+        try:
+            profile = parse_horse(fetch(item['url']), item['url'])
+            validate_linked_jbis(profile, item)
+            corpus.setdefault('horses', {})[identity] = profile
+            corpus.setdefault('failures', {}).pop('horses:' + identity, None)
+            saved += 1
+        except Exception as error:
+            corpus.setdefault('failures', {})['horses:' + identity] = {'url': item['url'], 'error': str(error)[:250]}
+            if re.search(r'\bHTTP(?:/\d(?:\.\d)?|\s+Error)?\s*:?\s*(?:401|403|429)\b|\breturned error:\s*(?:401|403|429)\b|Source returned an empty access verification page:', str(error), re.I):
+                write(DATA / 'source_records.json', corpus)
+                raise RuntimeError('JBIS collection stopped after an access restriction; accepted records saved') from error
+        write(DATA / 'source_records.json', corpus)
+    print('Linked JBIS profiles saved', saved, 'of', min(limit, len(pending)))
+
+
 def reparse_prizes():
     from knowledge_io import read_json
     cache = ROOT / 'data' / 'horses_cache'
@@ -252,6 +341,10 @@ def collect_catalog(args):
     corpus = json.loads(source_path.read_text()) if source_path.exists() else {'horses': {}, 'records': {}, 'races': {}}
     raw = (ROOT / 'data' / 'horses_details.js').read_text()
     horses = json.loads(re.sub(r'^\s*window\.\w+\s*=\s*', '', raw).strip().rstrip(';'))
+    if getattr(args, 'linked_jbis_only', False):
+        return collect_linked_jbis(corpus, read_json(DATA/'regional_sources.json', {}),
+            read_json(DATA/'historical_sources.json', {}), read_json(DATA/'catalog.json', {}),
+            args.limit or 80, getattr(args, 'registered_id', None) or (), getattr(args, 'plan', False))
     if getattr(args, 'ancestors_only', False):
         return collect_ancestor_profiles(horses, corpus, read_json(DATA/'regional_sources.json', {}),
             read_json(DATA/'historical_sources.json', {}), read_json(DATA/'overrides.json', {}),
@@ -289,6 +382,8 @@ def collect_catalog(args):
     collect('horses', nodes, corpus, min(4, max(1, args.workers)))
     collect_ancestor_profiles(horses, corpus, regional, historical, read_json(DATA/'overrides.json', {}),
         horse_ids=tuple(urls) if getattr(args, 'horse', None) or args.limit else None, workers=args.workers)
+    if not getattr(args, 'horse', None) and not args.limit:
+        collect_linked_jbis(corpus, regional, historical, read_json(DATA/'catalog.json', {}), 80)
 
 
 def main():
@@ -299,12 +394,18 @@ def main():
     parser.add_argument('--profiles-only', action='store_true')
     parser.add_argument('--records-only', action='store_true')
     parser.add_argument('--ancestors-only', action='store_true', help='Collect at most --limit (default 80) missing JBIS root/ancestor profiles through three parent generations')
-    parser.add_argument('--plan', action='store_true', help='Show the next --ancestors-only batch without collecting or locking')
+    parser.add_argument('--linked-jbis-only', action='store_true', help='Collect JBIS profiles explicitly linked to existing pending entrant cards')
+    parser.add_argument('--registered-id', nargs='+', help='Restrict linked JBIS profiles to these existing registered IDs')
+    parser.add_argument('--plan', action='store_true', help='Show the next ancestor or linked-JBIS batch without collecting or locking')
     parser.add_argument('--reparse-prizes', action='store_true', help='Reparse published prize conditions from cached pages without network requests')
     parser.add_argument('--managed', action='store_true', help='Called by the updater that already owns the shared update lock')
     args = parser.parse_args()
-    if args.plan and not args.ancestors_only:
-        parser.error('--plan requires --ancestors-only')
+    if args.plan and not (args.ancestors_only or args.linked_jbis_only):
+        parser.error('--plan requires --ancestors-only or --linked-jbis-only')
+    if args.linked_jbis_only and (args.ancestors_only or args.profiles_only or args.records_only or args.reparse_prizes or args.horse or args.limit < 0):
+        parser.error('--linked-jbis-only cannot be combined with other collection modes')
+    if args.registered_id and not args.linked_jbis_only:
+        parser.error('--registered-id requires --linked-jbis-only')
     if args.ancestors_only and (args.profiles_only or args.records_only or args.reparse_prizes or args.limit < 0):
         parser.error('--ancestors-only requires a nonnegative limit and cannot be combined with other collection modes')
     if args.plan or args.managed:
