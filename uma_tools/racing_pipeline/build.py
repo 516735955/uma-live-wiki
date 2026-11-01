@@ -15,7 +15,7 @@ from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, horse_profile_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
-from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child
+from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from racing_pipeline.race_terms import ordinary_race_title
 from racing_pipeline.jra import race_title as jra_race_title
@@ -420,27 +420,36 @@ def apply_parent_link_corrections(nodes, edges, corrections):
     """Replace a specified wrong parent link using a separately sourced identity."""
     for hid, change in corrections.items():
         child = nodes.get(hid, {})
-        parents = edges.get(hid, [])
+        parents = list(edges.get(hid, []))
+        while len(parents) < 2: parents.append('')
         index = 0 if change.get('role') == '父' else 1
         born = re.search(r'\d{4}', str(child.get('profile', {}).get('生年月日') or child.get('born') or ''))
         replacement = change.get('parent', {})
+        replacement = {**nodes.get(replacement.get('id'), {}), **replacement}
+        reported_name = change.get('reported_name')
+        references = child.get('parent_references', [])
         if (change.get('role') not in ['父', '母'] or pedigree_name(child.get('ja')) != pedigree_name(change.get('name'))
-                or not born or int(born[0]) != change.get('born') or len(parents) <= index
+                or not born or int(born[0]) != change.get('born')
                 or parents[index] != change.get('reported_parent') or not change.get('source')
+                or (not parents[index] and (not reported_name or len(references) <= index
+                    or pedigree_name(references[index]) != pedigree_name(reported_name)))
                 or not replacement.get('id') or not replacement.get('source_url')
-                or replacement['id'] == hid or not parent_birth_precedes_child(child, replacement)):
+                or replacement['id'] == hid or not parent_birth_precedes_child(child, replacement)
+                or not parent_sex_matches_role(replacement, change['role'])):
             continue
         nodes[replacement['id']] = {**nodes.get(replacement['id'], {}), **replacement}
         parents[index] = replacement['id']
+        edges[hid] = parents
         child['source_urls'] = list(dict.fromkeys([*child.get('source_urls', [child.get('source_url', '')]), change['source']]))
 
 
 def remove_anachronistic_parent_links(nodes, edges):
-    """Retain the reported parent name while removing an impossible dated identity."""
+    """Retain reported names when a linked identity has an impossible age or sex."""
     removed = []
     for hid, parents in edges.items():
         for index, parent in enumerate(parents):
-            if not parent or parent_birth_precedes_child(nodes.get(hid, {}), nodes.get(parent, {})):
+            if not parent or (parent_birth_precedes_child(nodes.get(hid, {}), nodes.get(parent, {}))
+                              and parent_sex_matches_role(nodes.get(parent, {}), '父' if index == 0 else '母')):
                 continue
             node = nodes[hid]
             names = list(node.get('parent_names', []))
@@ -1179,39 +1188,18 @@ def build():
         label,name_source=horse_name(item['ja'],'nar-'+lineage)
         if name_source:item.update(zh=label,name_source=name_source)
     edges.update(maternal_pedigree_edges([*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values()],registered_to_node,nodes,edges))
-    apply_parent_link_corrections(nodes, edges,
-        overrides.get('source_identities', {}).get('parent_link_corrections', {}))
-    # Resolve an explicitly named parent only when the source graph contains
-    # one identity with that original name and its birth precedes the child.
-    # This adds a parent edge without merging horse identities.
-    named_nodes=defaultdict(set)
+    # A reported name remains readable without implying a registered identity.
     for hid,node in nodes.items():
         if re.search(r'[\u3040-\u30ff]', node.get('zh', '')) or not re.search(r'[\u3400-\u9fff]',node.get('zh','')):
             node['zh'], name_source = horse_name(node.get('ja') or node['zh'], hid)
             if name_source: node['name_source'] = name_source
-        if node.get('parent_references'):
-            node['parent_names'] = [horse_name(parent)[0] for parent in node['parent_references']]
-        for name in [node.get('ja'),node.get('en')]:
-            if name:named_nodes[parent_name(name)].add(hid)
         if not node.get('born') and len(observed_birth_years[hid])==1:node['born']=next(iter(observed_birth_years[hid]))
         if not node.get('profile',{}).get('性別') and len(observed_sexes[hid])==1:node.setdefault('profile',{})['性別']=next(iter(observed_sexes[hid]))
-    for hid,node in nodes.items():
-        known=edges.get(hid,[])
-        if len(node.get('parent_references',[]))!=2 or len(known)==2 and all(known):continue
-        birthday=re.search(r'\d{4}',node.get('profile',{}).get('生年月日',''))
-        child_year=int(birthday[0]) if birthday else node.get('born')
-        parents=[]
-        for index,name in enumerate(node['parent_references']):
-            if index<len(known) and known[index]:
-                parents.append(known[index]);continue
-            candidates=named_nodes.get(parent_name(name),set())
-            candidate=next(iter(candidates)) if len(candidates)==1 else ''
-            parent=nodes.get(candidate,{})
-            birth=re.search(r'\d{4}',parent.get('profile',{}).get('生年月日',''))
-            parent_year=int(birth[0]) if birth else parent.get('born')
-            if not candidate or candidate==hid or not child_year or not parent_year or int(parent_year)>=int(child_year):candidate=''
-            parents.append(candidate)
-        if any(parents):edges[hid]=parents
+    apply_parent_link_corrections(nodes, edges,
+        overrides.get('source_identities', {}).get('parent_link_corrections', {}))
+    for node in nodes.values():
+        if node.get('parent_references'):
+            node['parent_names'] = [horse_name(parent)[0] for parent in node['parent_references']]
     # Reuse an established card only when name, birth year and both parents
     # identify one horse; complete birthdays must also agree when available.
     lineage_candidates = defaultdict(set)

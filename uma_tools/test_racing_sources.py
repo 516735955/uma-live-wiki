@@ -3517,6 +3517,41 @@ class NameCollectionTests(unittest.TestCase):
 
 
 class PedigreeIdentityTests(unittest.TestCase):
+    def test_sourced_parent_resolves_an_unlinked_name_without_merging_homonyms(self):
+        from racing_pipeline.build import apply_parent_link_corrections
+        nodes = {
+            'child': {'ja': 'Crystal Ocean', 'born': 2014, 'parent_references': ['Sea the Stars', 'Crystal Star']},
+            'dam': {'id': 'dam', 'ja': 'Crystal Star', 'profile': {'生年月日': '2000年', '性別': '牝'},
+                    'source_url': 'https://media.coolmore.com/pedigree.pdf'},
+            'homonym': {'ja': 'Crystal Star', 'profile': {'生年月日': '1994年', '性別': '牡'}},
+        }
+        change = {'name': 'Crystal Ocean', 'born': 2014, 'role': '母', 'reported_parent': '',
+                  'reported_name': 'Other Star', 'source': 'https://media.coolmore.com/pedigree.pdf',
+                  'parent': {'id': 'dam'}}
+        edges = {}
+        apply_parent_link_corrections(nodes, edges, {'child': change})
+        self.assertNotIn('child', edges)
+        change['reported_name'] = 'Crystal Star'
+        apply_parent_link_corrections(nodes, edges, {'child': change})
+        self.assertEqual(edges['child'], ['', 'dam'])
+        self.assertEqual(nodes['homonym']['profile']['性別'], '牡')
+
+    def test_parent_sex_rejects_impossible_roles_but_allows_a_later_gelding_as_sire(self):
+        from racing_pipeline.netkeiba import parent_sex_matches_role
+        from racing_pipeline.build import remove_anachronistic_parent_links
+        mare = {'profile': {'性別': '牝'}}
+        gelding = {'profile': {'性別': 'セ'}}
+        self.assertFalse(parent_sex_matches_role(mare, '父'))
+        self.assertFalse(parent_sex_matches_role(gelding, '母'))
+        self.assertTrue(parent_sex_matches_role(gelding, '父'))
+        self.assertTrue(parent_sex_matches_role({}, '母'))
+        nodes = {'child': {'zh': '子代'}, 'mare': {**mare, 'zh': '同名母马'},
+                 'gelding': {**gelding, 'zh': '同名阉马'}}
+        edges = {'child': ['mare', 'gelding']}
+        self.assertEqual(remove_anachronistic_parent_links(nodes, edges), [('child', 'mare'), ('child', 'gelding')])
+        self.assertEqual(edges['child'], ['', ''])
+        self.assertEqual(nodes['child']['parent_names'], ['同名母马', '同名阉马'])
+
     def test_sourced_parent_correction_keeps_the_modern_homonym_separate(self):
         from copy import deepcopy
         from racing_pipeline.build import apply_parent_link_corrections

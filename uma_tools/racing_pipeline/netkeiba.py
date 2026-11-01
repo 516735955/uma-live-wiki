@@ -49,6 +49,15 @@ def parent_birth_precedes_child(child, parent):
     return child_year is None or parent_year is None or parent_year < child_year
 
 
+def parent_sex_matches_role(parent, role):
+    """Reject a known mare as sire, or a known male as dam; retain unknown sex."""
+    if role not in ['父', '母', 'sire', 'dam']: return True
+    sex = str(parent.get('profile', {}).get('性別') or '').strip()
+    if role in ['父', 'sire']:
+        return sex not in ['牝', '牝馬', '牝马', '雌', 'F', 'Mare', 'Filly']
+    return sex not in ['牡', '牡馬', '牡马', 'セ', 'セン', '騸', '阉', '阉马', 'M', 'G', 'Horse', 'Colt', 'Gelding']
+
+
 def overseas_local_reference(record, references):
     """Match a Japan-dated overseas listing to an already sourced full result."""
     source_id=record.get('source_race_id','')

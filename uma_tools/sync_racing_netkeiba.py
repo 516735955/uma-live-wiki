@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
 from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, jra_local_reference, normalized
-from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child
+from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role
 from racing_pipeline.honors import race_name
 from racing_pipeline.sources import horse_identity, corrected_career_record, profile_identity, pedigree_name
 from racing_pipeline.transport import fetch
@@ -204,6 +204,7 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=(
             if failure != 'netkeiba profile identity does not match the observed horse' and current[0] != established[0]: continue
             for parent in observed['parents']:
                 if not parent_birth_precedes_child(observed, profiles.get(parent['id'], {})): continue
+                if not parent_sex_matches_role(profiles.get(parent['id'], {}), parent.get('role')): continue
                 queue.setdefault(parent['id'], {'name': parent['name'], 'url': parent['source_url'], 'depth': 1, 'identity_dependency': True})
         except ValueError: continue
     for depth in range(3):
@@ -211,6 +212,7 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=(
             if item['depth'] != depth: continue
             for parent in profiles.get(registered, {}).get('parents', []):
                 if not parent_birth_precedes_child(profiles[registered], profiles.get(parent['id'], {})): continue
+                if not parent_sex_matches_role(profiles.get(parent['id'], {}), parent.get('role')): continue
                 queue.setdefault(parent['id'], {'name': parent['name'], 'url': parent['source_url'], 'depth': depth + 1})
     return {registered: item for registered, item in queue.items() if registered not in conflicts and (refresh or registered not in profiles)}
 
