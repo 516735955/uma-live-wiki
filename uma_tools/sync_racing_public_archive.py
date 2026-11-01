@@ -41,6 +41,7 @@ def collect_archive_entrant_profiles(data, limit=40):
     profiles = data.setdefault('entrant_profiles', {})
     failures = data.setdefault('failures', {})
     prototype_sources = {horse['source_url'] for horse in data.get('careers', {}).values() if horse.get('source_url')}
+    corrections = read_json(ROOT/'data/racing/overrides.json', {}).get('races', {})
     index_url = urljoin(BASE, 'intl_index.txt')
     index = {}
     try:
@@ -55,7 +56,7 @@ def collect_archive_entrant_profiles(data, limit=40):
         print('Archive entrant index unavailable; existing profiles retained', flush=True)
         return
     requests = {}
-    for race in data.get('supplemental_races', {}).values():
+    for race_id, race in data.get('supplemental_races', {}).items():
         for row in race['entrants']:
             if row.get('prototype_id') or row.get('profile_source') in profiles: continue
             if row.get('horse', {}).get('url') in profiles or row.get('horse', {}).get('url') in prototype_sources: continue
@@ -69,7 +70,11 @@ def collect_archive_entrant_profiles(data, limit=40):
             if (urlsplit(direct).scheme in ['http', 'https']
                     and urlsplit(direct).hostname == urlsplit(BASE).hostname
                     and urlsplit(direct).path.endswith('.html')):
-                year = entrant_birth_year(race, row)
+                observed = row
+                change = corrections.get(race_id, {}).get('entrant_updates', {}).get(row.get('source_horse_id'), {})
+                if change.get('expected_name') and norm(name) == norm(change['expected_name']):
+                    observed = {**row, **{field: change[field] for field in ['sex_age', 'age_system'] if field in change}}
+                year = entrant_birth_year(race, observed)
                 if year is not None and year < int(race['date'][:4]):
                     item = (race, row, name, year)
                     if not any(existing[1] is row and existing[3] == year for existing in requests.setdefault(direct, [])):
