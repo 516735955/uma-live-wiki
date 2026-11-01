@@ -141,6 +141,22 @@ def registered_parent_pair_matches(primary, parents, profiles=()):
     return True
 
 
+def registered_profile_identity_matches(primary, incoming, registered, parent_profiles=()):
+    """Accept only a strictly linked netkeiba profile whose source has year-only birth data."""
+    if (not isinstance(primary, dict) or not isinstance(incoming, dict)
+            or primary.get('id') != registered or incoming.get('id') != registered
+            or horse_key(incoming.get('source_url', '')) != registered
+            or normalized(primary.get('name')) != normalized(incoming.get('name'))):
+        return False
+    official = str(primary.get('profile', {}).get('生年月日', '')).strip()
+    observed = str(incoming.get('profile', {}).get('生年月日', '')).strip()
+    official_date = re.fullmatch(r'(\d{4})年\s*\d{1,2}月\s*\d{1,2}日', official)
+    observed_year = re.fullmatch(r'(\d{4})年?', observed)
+    if not official_date or not observed_year or official_date[1] != observed_year[1]:
+        return False
+    return registered_parent_pair_matches(primary.get('profile', {}), incoming.get('parents', []), parent_profiles)
+
+
 def horse_profile(html, url, expected_name, identity_profiles=(), parent_profiles=(), approved_aliases=None):
     """Read basic facts and directly linked parents from the horse's own profile."""
     registered = horse_key(url)

@@ -1,7 +1,9 @@
 """Exercise membership previews, source identities and incremental missing-work selection."""
 import unittest
 
-from racing_pipeline.netkeiba import career, result, result_field_supplements, horse_key, horse_profile, parent_registration_links, overseas_local_reference, jra_local_reference, registered_parent_pair_matches
+from racing_pipeline.netkeiba import (career, result, result_field_supplements, horse_key, horse_profile,
+                                       parent_registration_links, overseas_local_reference, jra_local_reference,
+                                       registered_parent_pair_matches, registered_profile_identity_matches)
 from sync_racing_netkeiba import source_plan, browser_fetch, entrant_profile_plan, collect_entrant_profiles, collect
 
 
@@ -112,6 +114,39 @@ class NetkeibaSourceTests(unittest.TestCase):
             self.assertFalse(registered_parent_pair_matches(primary, parents, {own['id']: wrong}))
         wrong = {**year_only, 'profile': {**year_only['profile'], '母': 'Other Mare'}}
         self.assertFalse(registered_parent_pair_matches(primary, parents, {own['id']: wrong}))
+
+    def test_year_only_netkeiba_birthday_requires_strict_registered_identity(self):
+        from copy import deepcopy
+        registered = '1982103448'
+        primary = {'id': registered, 'name': 'シリウスシンボリ',
+                   'profile': {'生年月日': '1982年3月26日', '父': 'モガミ', '母': 'スイートエマ'}}
+        incoming = {'id': registered, 'name': 'シリウスシンボリ',
+                    'source_url': 'https://db.sp.netkeiba.com/horse/'+registered+'/',
+                    'profile': {'生年月日': '1982年'},
+                    'parents': [{'role': '父', 'id': 'sire', 'name': 'モガミ'},
+                                {'role': '母', 'id': 'dam', 'name': 'スイートエマ'}]}
+        self.assertTrue(registered_profile_identity_matches(primary, incoming, registered))
+        self.assertEqual(incoming['profile']['生年月日'], '1982年')
+        bare_year = {**incoming, 'profile': {'生年月日': '1982'}}
+        bare_original = deepcopy(bare_year)
+        self.assertTrue(registered_profile_identity_matches(primary, bare_year, registered))
+        self.assertEqual(bare_year, bare_original)
+        for change in [
+            {'primary_id': 'other'},
+            {'id': 'other'},
+            {'name': '別馬'},
+            {'source_url': 'https://db.sp.netkeiba.com/horse/other/'},
+            {'profile': {'生年月日': ''}},
+            {'profile': {'生年月日': '1983年'}},
+            {'profile': {'生年月日': '1982年3月27日'}},
+            {'parents': [{**incoming['parents'][0]}, {'role': '母', 'id': 'dam', 'name': '別の母'}]},
+        ]:
+            changed_primary = {**primary, 'id': change.get('primary_id', registered)}
+            changed = {**incoming, **{key: value for key, value in change.items() if key != 'primary_id'}}
+            original_primary, original_incoming = deepcopy(changed_primary), deepcopy(changed)
+            self.assertFalse(registered_profile_identity_matches(changed_primary, changed, registered), change)
+            self.assertEqual(changed_primary, original_primary)
+            self.assertEqual(changed, original_incoming)
 
     def test_parent_dependency_collection_keeps_child_birthday_check(self):
         from types import SimpleNamespace

@@ -12,7 +12,8 @@ from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
 from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, jra_local_reference, normalized
-from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role
+from racing_pipeline.netkeiba import (registered_parent_pair_matches, registered_profile_identity_matches,
+                                       corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role)
 from racing_pipeline.honors import race_name
 from racing_pipeline.sources import horse_identity, corrected_career_record, profile_identity, pedigree_name
 from racing_pipeline.transport import fetch
@@ -200,8 +201,11 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=(
             else:
                 observed = horse_profile(cached(item['url'], public=True), item['url'], item['name'])
             current = profile_identity(observed['name'], observed['profile'])
-            if not current or current[1] != established[1]: continue
-            if failure != 'netkeiba profile identity does not match the observed horse' and current[0] != established[0]: continue
+            year_only_match = (failure == 'Entrant birthday or parent pair conflicts with the JRA profile'
+                               and registered_profile_identity_matches(primary, observed, registered, profiles))
+            if (not year_only_match and (not current or current[1] != established[1])): continue
+            if (not year_only_match and failure != 'netkeiba profile identity does not match the observed horse'
+                    and current[0] != established[0]): continue
             for parent in observed['parents']:
                 if not parent_birth_precedes_child(observed, profiles.get(parent['id'], {})): continue
                 if not parent_sex_matches_role(profiles.get(parent['id'], {}), parent.get('role')): continue
@@ -308,7 +312,10 @@ def collect_entrant_profiles(corpus, args):
             primary = corpus.get('jra_entrants', {}).get(registered, {})
             established = profile_identity(primary.get('name', ''), primary.get('profile', {}))
             incoming = profile_identity(profile['name'], profile['profile'])
-            if established and (not incoming or established[:2] != incoming[:2] or not registered_parent_pair_matches(primary.get('profile', {}), profile['parents'], corpus.get('netkeiba_entrants', {}))):
+            year_only_match = (established and registered_profile_identity_matches(primary, profile, registered, corpus.get('netkeiba_entrants', {})))
+            if established and (not year_only_match and
+                                (not incoming or established[:2] != incoming[:2] or
+                                 not registered_parent_pair_matches(primary.get('profile', {}), profile['parents'], corpus.get('netkeiba_entrants', {})))):
                 raise ValueError('Entrant birthday or parent pair conflicts with the JRA profile')
             corpus.setdefault('netkeiba_entrants', {})[registered] = profile
             failures.pop(item['url'], None); saved += 1
