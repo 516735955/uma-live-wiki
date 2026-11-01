@@ -469,7 +469,13 @@ export const template = `
           <div class="section-toolbar">
             <span class="credit-role-tag">繁育记录</span>
           </div>
-          <p v-for="(row,index) in racingCard.breeding" :key="index" class="horse-paragraph">{{ row.text }}</p>
+          <div v-for="(row,index) in racingCard.breeding" :key="index">
+            <p class="horse-paragraph">{{ row.text }}</p>
+            <div class="hero-chip-row">
+              <a v-if="row.partner?.id" class="text-link" :href="racingHref('horses',row.partner.id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.partner.zh }} · 原型马 →</a>
+              <a v-if="row.source" class="text-link" :href="row.source" target="_blank" rel="noopener">繁育来源 ↗</a>
+            </div>
+          </div>
         </template>
         <div class="inspector-actions hero-chip-row">
           <a v-for="source in racingCard.sources" :key="source.url" class="horse-link-chip" :href="source.url" target="_blank" rel="noopener">{{ source.label }} ↗</a>
