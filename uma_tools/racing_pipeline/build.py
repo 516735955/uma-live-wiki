@@ -1506,10 +1506,16 @@ def build():
         career_totals=re.findall(r'(\d+)[戦戰战场]',originals[key].get('facts',{}).get('record',''))
         starts=[row for row in item['records'] if row['place'] not in ['取消','除外','競走除外','出走取消'] and row.get('started') is not False]
         complete=bool(career_totals and len(starts)==sum(map(int,career_totals)))
-        archive_total=re.fullmatch(r'(\d+)戦(\d+)勝',unicodedata.normalize('NFKC',historical.get('careers',{}).get(key,{}).get('profile',{}).get('競走成績','')))
-        if archive_total and len(starts)==int(archive_total[1]) and sum(row['place']=='1' for row in starts)==int(archive_total[2]):
+        archive_summary=unicodedata.normalize('NFKC',historical.get('careers',{}).get(key,{}).get('profile',{}).get('競走成績','')).strip()
+        archive_total=re.fullmatch(r'(\d+)戦(\d+)勝',archive_summary)
+        archive_counts=tuple(map(int,archive_total.groups())) if archive_total else None
+        regional_total=re.fullmatch(r'中央(\d+)戦(\d+)勝\s+地方(\d+)戦(\d+)勝\s+海外(\d+)戦(\d+)勝(?:\(現役馬\))?',archive_summary)
+        if regional_total:
+            counts=tuple(map(int,regional_total.groups()))
+            archive_counts=(sum(counts[::2]),sum(counts[1::2]))
+        if archive_counts and len(starts)==archive_counts[0] and sum(row['place']=='1' for row in starts)==archive_counts[1]:
             complete=True
-            item['facts']=[[label,f'{archive_total[1]}场{archive_total[2]}胜' if label=='生涯成绩' and '国内' in value and '海外' not in value and int(archive_total[1])>sum(map(int,career_totals)) else value] for label,value in item['facts']]
+            item['facts']=[[label,f'{archive_counts[0]}场{archive_counts[1]}胜' if label=='生涯成绩' and archive_counts[0]>sum(map(int,career_totals)) else value] for label,value in item['facts']]
         item['major_wins']=[{'id':row['id'],'date':row['date'],'name':row['race'],'grade':row['grade']}
             for row in item['records'] if row['place']=='1' and row.get('id') and (row['grade'] or row['original_name'] in ['東京優駿','皐月賞','菊花賞','桜花賞','優駿牝馬','天皇賞（春）','天皇賞（秋）','宝塚記念','有馬記念'])]
         item['honors']=achievements(item['records'],complete)+annual_awards(awards,zh)

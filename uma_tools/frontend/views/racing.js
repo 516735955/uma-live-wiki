@@ -204,7 +204,7 @@ export const template = `
       </ui-disclosure>
       <content-state v-if="!racingContent.entrants?.length" state="uncollected" subject="赛果"></content-state>
       <div v-else class="horse-table-wrap racing-result-wrap"><table class="horse-table racing-results">
-          <thead><tr><th>名次</th><th>马名</th><th>骑手</th><th>时间</th><th>着差</th><th>受欢迎度</th><th>单胜赔率</th><th>赏金</th></tr></thead>
+          <thead><tr><th>名次</th><th>马名</th><th>骑手</th><th>时间</th><th>着差</th><th>受欢迎度<template v-if="racingContent.popularity_market">（{{ racingContent.popularity_market }}）</template></th><th>单胜赔率</th><th>赏金</th></tr></thead>
           <tbody><template v-for="row in racingContent.entrants" :key="row.horse_id || row.number">
               <tr :id="'race-row-'+row.row_id">
                 <td>{{ row.place }}</td>
