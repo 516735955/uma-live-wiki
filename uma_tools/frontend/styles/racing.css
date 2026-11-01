@@ -1,4 +1,5 @@
 /* Racing pages reuse the archive, entity, horse and anime components. */
+.racing-detail > .entity-hero { overflow:clip; }
 .racing-detail.horse-entity-detail > .entity-hero:not(.entity-hero-text) { grid-template-columns:200px minmax(0,1fr); }
 .racing-detail.horse-entity-detail .horse-cover { width:200px; max-width:200px; }
 .racing-detail > .entity-hero-text,.racing-detail.horse-entity-detail > .entity-hero-text { grid-template-columns:minmax(0,1fr); }
