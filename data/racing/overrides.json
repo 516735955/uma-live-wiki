@@ -46092,7 +46092,7 @@
     "R.マッカナリー": "罗纳德·麦卡纳利",
     "R.デービス": "R.戴维斯",
     "R.デーヴィス": "R.戴维斯",
-    "G.スターキー": "G.斯塔基",
+    "G.スターキー": "格雷维尔·斯塔基",
     "T.アイヴス": "T.艾夫斯",
     "J.ダンロップ": "J.邓洛普",
     "L.アタード": "L.阿塔德",
@@ -47780,8 +47780,18 @@
       "aliases": ["John Dunlop"],
       "facts": [["生日", "1939-07-10"], ["去世", "2018-07-07"], ["出身", "英国 · 格洛斯特郡泰特伯里"], ["主要训练地点", "阿伦德尔城堡马厩"]],
       "paragraphs": [{"title": "阿伦德尔的训练生涯", "text": "约翰·邓洛普早年在阿伦德尔城堡马厩任助理，随后独立执业，在诺福克公爵家族的城堡地产内长期训练。他的管理马合计赢得十场英国经典赛事。月光狂想由他管理，在1986年赢得英国圣烈治锦标，次年远征日本杯。"}],
-      "sources": [{"label": "Racing Post 人物生平", "url": "https://www.racingpost.com/news/obituaries/a-quintessential-english-gentleman-and-one-of-the-greatest-trainers-of-his-era-awROq5e0RDBq/"}, {"label": "Ed Dunlop Racing 家族与马厩介绍", "url": "https://www.edunlop.com/trainer.html"}]
+      "identities": {"trainer": {"status": "已退役", "facts": [["退役", "2012年"]]}},
+      "images": [{"url":"/data/racing/media/john-dunlop-guardian.webp","original":"/data/racing/media/john-dunlop-guardian-original.jpg","download_url":"https://i.guim.co.uk/img/media/b0d0e1ca23bbbcc6c4058f4a329c159f07bc4569/0_9_3500_2100/master/3500.jpg?crop=none&dpr=1&s=none&width=465","label":"约翰·邓洛普（左）与 Times Up · 2012年唐卡斯特杯夺冠后","source":"https://www.theguardian.com/sport/2018/jul/13/john-dunlop-obituary","credit":"PA Wire"}],
+      "sources": [{"label": "Racing Post 人物生平", "url": "https://www.racingpost.com/news/obituaries/a-quintessential-english-gentleman-and-one-of-the-greatest-trainers-of-his-era-awROq5e0RDBq/"}, {"label": "Ed Dunlop Racing 家族与马厩介绍", "url": "https://www.edunlop.com/trainer.html"}, {"label": "The Guardian · 约翰·邓洛普讣告照片", "url": "https://www.theguardian.com/sport/2018/jul/13/john-dunlop-obituary"}]
     },
+      "person-g.スターキー": {
+        "zh": "格雷维尔·斯塔基", "en": "Greville Michael Wilson Starkey",
+        "aliases": ["G.スターキー", "G. Starkey", "Greville Starkey"],
+        "facts": [["生日", "1939-12-21"], ["去世", "2010-04-14"]],
+        "identities": {"jockey": {"status": "已退役", "facts": [["退役", "1989年"]]}},
+        "images": [{"url":"/data/racing/media/greville-starkey-guardian.webp","original":"/data/racing/media/greville-starkey-guardian-original.jpg","download_url":"https://i.guim.co.uk/img/static/sys-images/Guardian/Pix/pictures/2010/4/15/1271354694889/Greville-Starkey-001.jpg?crop=none&dpr=1&s=none&width=465","label":"格雷维尔·斯塔基 · 骑手肖像","source":"https://www.theguardian.com/sport/2010/apr/15/greville-starkey-obituary","credit":"Chris Cole/Getty Images"}],
+        "sources": [{"label": "The Guardian · 格雷维尔·斯塔基讣告", "url": "https://www.theguardian.com/sport/2010/apr/15/greville-starkey-obituary"}, {"label": "British Champions Series Hall of Fame · 勇舞者1986年二千坚尼", "url": "https://horseracinghof.com/hall-of-famers/dancing-brave/"}]
+      },
     "person-johnreid": {
       "zh": "约翰·里德", "en": "John Andrew Reid", "description": "出身北爱尔兰的骑手，曾策骑东来兵赢得凯旋门赏。",
       "images": [{"url": "/data/racing/media/john-reid-bha.webp", "original": "/data/racing/media/john-reid-bha.png", "download_url": "https://www.britishhorseracing.com/wp-content/uploads/2019/10/93580-Coaching-Matters-11.pdf", "pdf_crop": {"page": 2, "dpi": 144, "x": 762, "y": 953, "width": 351, "height": 427, "caption": ["Oisin Murphy", "John Reid", "Jockey Coach"]}, "label": "约翰·里德（左）与骑手奥辛·墨菲 · 2019年英国赛马管理局资料", "source": "https://www.britishhorseracing.com/wp-content/uploads/2019/10/93580-Coaching-Matters-11.pdf#page=2"}],
@@ -50769,6 +50779,7 @@
       ]
     },
     "course-ソールズベリー": {
+      "tracks": [{"name": "平地草地赛道", "period": "Racing TV现行赛道介绍，2026年11月核对", "facts": [["转向", "右回"], ["环道特征", "弯段较急"], ["末段地形", "最后半英里持续上坡"]], "source": "https://www.racingtv.com/racecourses/uk/salisbury"}],
       "photo_source": "https://www.salisburyracecourse.co.uk/about/",
       "zh": "索尔兹伯里赛马场",
       "ja": "ソールズベリー",
@@ -65927,6 +65938,18 @@
     }
   },
   "races": {
+    "jbis-19700505-106-11": {
+      "entrant_updates": {"ahonoora-matsu_sedan": {"expected_name": "マツセダン", "sex_age": "牡4"}},
+      "sources": [{"label": "JBIS · 松色当出生年份与母系", "url": "https://www.jbis.or.jp/horse/0000006860/broodmare/info/"}]
+    },
+    "archive-saudic_2022": {
+      "entrant_updates": {"ahonoora-art_collector": {"expected_name": "Art Collector", "sex_age": "牡5"}},
+      "sources": [{"label": "netkeiba · 艺术收藏家出生日期", "url": "https://db.netkeiba.com/horse/000a01bf1e/"}]
+    },
+    "archive-dubaidf_2008": {
+      "entrant_updates": {"ahonoora-bullish_luck": {"expected_name": "Bullish Luck", "sex_age": "セン9"}},
+      "sources": [{"label": "JRA · 牛精福星2008年性龄", "url": "https://www.jra.go.jp/datafile/seiseki/g1/yasuda/result/yasuda2008.html"}]
+    },
     "archive-bcclassic_2026": {
       "popularity_market": "日本",
       "sources": [
