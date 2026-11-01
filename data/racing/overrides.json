@@ -44789,6 +44789,7 @@
   "people": {
     "person-g.m.スチュワート": {
       "en": "Gary Stewart", "aliases": ["Gary Stewart", "G. M. Stewart"],
+      "images": [{"url": "/data/racing/media/gary-stewart-wingatui-1988.webp", "original": "/data/racing/media/gary-stewart-wingatui-1988-original.webp", "download_url": "https://images.odt.co.nz/view/acePublic/alias/contentid/1r9osly0zywzsq9pin7/3/trainer-frank-ritchie-jockey-gary-stewart-and-the-great-bonecrusher-check-out-wingatui-photo.webp?f=3x2&q=0.75&w=3840", "label": "加里·斯图尔特（马背上） · 1988年温加图现场", "source": "https://www.odt.co.nz/sport/greatest-moments-in-otago-sport-number-78-decwfrnm", "credit": "Otago Daily Times 档案"}],
       "identities": {"jockey": {"paragraphs": [{"title": "代表骑乘", "text": "1986年策骑碎骨机赢得觉士盾，与策骑维弗利之星的苏利云在最后阶段展开对决。"}]}},
       "sources": [{"label": "NZTR · 1986年觉士盾回顾", "url": "https://loveracing.nz/News/38053/BonecrushersIconicBattlewithOurWaverleyStar-1986CoxPlate.aspx"}]
     },
