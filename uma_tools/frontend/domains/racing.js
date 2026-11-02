@@ -6,7 +6,7 @@ export function createRacing(deps) {
   const racingTab = deps.ref('profile'), racingRole = deps.ref(''), racingRow = deps.ref(''), racingCard = deps.ref(null);
   const racingCardId=deps.ref(''), racingCardError=deps.ref(''), racingCardLoading=deps.ref(false), racingPedigreeError=deps.ref('');
   const positivePage=value=>Number.isSafeInteger(Number(value)) && Number(value)>0 ? Number(value) : 1;
-  const searchText=value=>(window.UmaUi?.searchText ? window.UmaUi.searchText(value) : String(value||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()).replace(/[‘’]/g,"'").replace(/[‐‑‒–—−－]/g,'-').replace(/・/g,'·');
+  const searchText=value=>(window.UmaSearch?.normalize ? window.UmaSearch.normalize(value) : String(value||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim()).replace(/[‘’]/g,"'").replace(/[‐‑‒–—−－]/g,'-').replace(/・/g,'·');
   const racingFiltered=deps.computed(()=>Boolean(racingQuery.value || Object.values(racingFilter.value).some(Boolean)));
   const racingRecordsFiltered=deps.computed(()=>Boolean(racingRecordQuery.value || racingRecordHorse.value || racingRecordYear.value || racingRecordPlace.value));
   const racingSectionLabel=deps.computed(()=>({profile:'资料',results:'赛果',records:'比赛记录',pedigree:'血统资料',tracks:'赛道资料',related:'关联赛马娘',visits:'见学资料',anime:'关联动画',images:'图片'}[racingTab.value]||'栏目资料'));

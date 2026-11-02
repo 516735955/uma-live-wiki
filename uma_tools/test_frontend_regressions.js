@@ -660,6 +660,19 @@ async function racingRecoveryRegressions() {
   assert.strictEqual(domain.racingRecordPage.value,1,'fractional pages cannot slice away records');
   domain.racingRecordQuery.value="a'b·c";
   assert.strictEqual(domain.racingRecords.value.length,1,'equivalent width and punctuation match records');
+  context.window.UmaSearch=require('./search-text');
+  context.window.UmaUi={searchText:context.window.UmaSearch.fields};
+  domain.racingDetail.value={records:[
+    {date:'1999-11-07',race:'菊花赏',horse:'好歌剧'},
+    {date:'2000-11-26',race:'日本杯',horse:'好歌剧'},
+  ]};
+  for(const query of ['菊花','juhua']) {
+    domain.racingRecordQuery.value=query;
+    assert.deepStrictEqual(Array.from(domain.racingRecords.value,row=>row.race),['菊花赏'],
+      'the shipped search library matches a partial title or its pinyin without expanding the query into an index');
+  }
+  domain.racingRecordQuery.value='';
+  assert.strictEqual(domain.racingRecords.value.length,2,'clearing the shipped search restores records');
   const opening=domain.racingOpenCard('late');
   assert(domain.racingCardLoading.value);
   domain.racingCloseCard();
