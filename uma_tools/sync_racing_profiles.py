@@ -914,7 +914,8 @@ def collect_curated_racing_media(data, entity_ids=()):
     from sync_anime_assets import write_cover
     from horses_pipeline.transport import http_get
     curated = read_json(ROOT/'data/racing/overrides.json', {})
-    farms = curated.get('additional_farms', [])
+    farms = [*curated.get('additional_farms', []),
+             *({'id': key, **farm} for key, farm in curated.get('farms', {}).items())]
     people = [{'id': key, **person} for key, person in curated.get('people', {}).items()]
     courses = [{'id': key, **course} for key, course in curated.get('courses', {}).items()]
     failures = data.setdefault('curated_media_failures', {})

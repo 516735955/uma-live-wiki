@@ -100,6 +100,38 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(data['course_photos']['two']['images'][0]['url'],'/data/racing/media/two-1.webp')
         self.assertIn('https://operator.test/one',data['course_photo_failures'])
 
+    def test_existing_farm_curated_media_restores_missing_preview_and_keeps_original(self):
+        import io
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from PIL import Image
+        import sync_racing_profiles as collector
+        source='https://farm.example/scene.jpg'
+        image=io.BytesIO()
+        Image.new('RGB',(32,24),'green').save(image,format='JPEG')
+        payload=image.getvalue()
+        curated={'farms':{'existing-farm':{'images':[{
+            'url':'/data/racing/media/farm.webp',
+            'original':'/data/racing/media/farm-original.jpg','download_url':source,
+        }]}}}
+        data={'curated_media_failures':{source:'previous failure'}}
+        with TemporaryDirectory() as directory, patch.object(collector,'ROOT',Path(directory)), \
+                patch.object(collector,'read_json',return_value=curated), \
+                patch('sync_anime_assets.ROOT',directory), \
+                patch('horses_pipeline.transport.http_get',return_value=payload) as request:
+            preview=Path(directory)/'data/racing/media/farm.webp'
+            original=Path(directory)/'data/racing/media/farm-original.jpg'
+            collector.collect_curated_racing_media(data)
+            self.assertTrue(preview.is_file())
+            self.assertEqual(original.read_bytes(),payload)
+            self.assertEqual(data['curated_media_failures'],{})
+            preview.unlink()
+            collector.collect_curated_racing_media(data)
+            self.assertTrue(preview.is_file())
+            self.assertEqual(original.read_bytes(),payload)
+            collector.collect_curated_racing_media(data)
+            self.assertEqual(request.call_count,2,'existing original and preview need no new download')
+
     def test_historical_farm_images_use_their_own_captions_without_migration_dates(self):
         source='https://ryoso-b.jp/horse-history/volume2/'
         def group(caption,asset):
