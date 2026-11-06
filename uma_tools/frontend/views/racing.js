@@ -368,6 +368,7 @@ export const template = `
             <dd>{{ fact[1] }}</dd>
           </div>
         </dl>
+        <p v-if="track.description" class="horse-paragraph">{{ track.description }}</p>
         <img v-if="track.image" class="racing-track-image image-view-trigger" v-media-src="track.image" :data-original="track.image" :data-source="track.source" :alt="track.name">
         <a v-if="track.source" class="text-link" :href="track.source" target="_blank" rel="noopener">赛道资料 ↗</a>
       </div>

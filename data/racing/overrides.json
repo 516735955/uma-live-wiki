@@ -2180,6 +2180,7 @@
     "アルティマトゥーレ": "至高之地",
     "リンガスローレル": "林格斯桂冠",
     "M.G.R.": "M.G.R.",
+    "West Side Story": "西区故事",
     "B.B.B.": "比比比",
     "Bee Bee Bee": "比比比",
     "プリマバレリーナ": "首席芭蕾舞者",
@@ -46093,7 +46094,7 @@
     "D．オリヴァー": "岳礼华",
     "C.ルメール": "李慕华",
     "C．ウィリアムズ": "韦纪力",
-    "N.ピンナ": "彭拿", "NICOLA PINNA": "彭拿", "FRAN BERRY": "贝利", "BRETT DOYLE": "都尔", "JOHN HAMMOND": "J. 哈蒙德", "PATRICK L. BIANCONE": "P.比安科尼",
+    "N.ピンナ": "彭拿", "NICOLA PINNA": "彭拿", "FRAN BERRY": "贝利", "BRETT DOYLE": "都尔", "JOHN HAMMOND": "J. 哈蒙德", "PATRICK L. BIANCONE": "P.比安科尼", "CHRISTIANE HEAD-MAAREK": "克里斯蒂安·赫德-马雷克",
     "C．スミヨン": "苏铭伦",
     "M．ギュイヨン": "纪仁安",
     "R．ムーア": "莫雅",
@@ -47589,6 +47590,11 @@
     }
   ],
   "people": {
+    "person-c.ヘッド": {
+      "en": "Christiane Head-Maarek",
+      "identities": {"trainer": {"status": "已退役", "facts": [["退役", "2018年"]], "sources": [{"label": "France Galop · Christiane Head人物资料", "url": "https://www.france-galop.com/fr/content/qatar-prix-du-jockey-club-lentraineur-mauricio-delcher-et-la-coproprietaire-christiane-head"}]}},
+      "sources": [{"label": "France Galop · Christiane Head人物资料", "url": "https://www.france-galop.com/fr/content/qatar-prix-du-jockey-club-lentraineur-mauricio-delcher-et-la-coproprietaire-christiane-head"}]
+    },
     "person-f.ベリー": {
       "en": "Fran Berry",
       "identities": {"jockey": {"status": "已退役"}},
@@ -47634,6 +47640,7 @@
     },
     "person-p.ビアンコーヌ": {
       "en": "Patrick L. Biancone",
+      "identities": {"trainer": {"paragraphs": [{"title": "执教经历", "text": "曾在法国与香港从事调教师工作，2000年起赴美国发展。"}], "sources": [{"label": "America's Best Racing · Patrick L. Biancone人物档案", "url": "https://www.americasbestracing.net/trainers/patrick-l-biancone"}]}},
       "images": [
         {
           "url": "/data/racing/media/patrick-biancone-abr.webp",
@@ -47645,6 +47652,10 @@
         }
       ],
       "sources": [{"label": "America's Best Racing · Patrick L. Biancone人物档案", "url": "https://www.americasbestracing.net/trainers/patrick-l-biancone"}]
+    },
+    "person-r.デービス": {
+      "en": "Robbie Davis",
+      "sources": [{"label": "Los Angeles Times · Robbie Davis人物报道（1989-03-15）", "url": "https://www.latimes.com/archives/la-xpm-1989-03-15-sp-650-story.html"}]
     },
     "person-明神繁正": {
       "images": [{"url": "/data/racing/media/ming-shen-fan-2010.webp", "original": "/data/racing/media/ming-shen-fan-2010.jpg", "download_url": "http://www.keiba.or.jp/column/oaks/data/upfile/317-2.jpg", "label": "明神繁正 · 2010年高知赛马场退役报道人物照", "source": "https://www.keiba.or.jp/column/oaks/archives/318.html", "credit": "高知赛马场官网 · 井上オークス"}],
@@ -50000,7 +50011,7 @@
         "country": "日本",
         "region": "北海道",
         "type": "种马设施",
-        "images": [],
+        "images": [{"url": "/data/racing/media/shadai-stallion-about.webp", "original": "/data/racing/media/shadai-stallion-about-original.jpg", "download_url": "https://shadai-ss.com/wp/wp-content/themes/shadai/images/corporation_shadaigp3.jpg", "label": "社台种马站 · 官方设施照片", "source": "https://shadai-ss.com/aboutus/", "credit": "社台种马站"}],
         "id": "shadai-ss",
         "zh": "社台种马站",
         "ja": "社台スタリオンステーション",
@@ -50588,8 +50599,10 @@
       ],
       "images": [
         {
-          "url": "https://www.lakevillafarm.com/lvfsys/wp-content/themes/lakevillafarm/assets/img/about/img-main-sp.jpg",
-          "label": "Lake Villa Farm 牧场景观",
+          "url": "/data/racing/media/lake-villa-farm-about.webp",
+          "original": "/data/racing/media/lake-villa-farm-about-original.jpg",
+          "download_url": "https://www.lakevillafarm.com/lvfsys/wp-content/themes/lakevillafarm/assets/img/about/img-main-sp.jpg",
+          "label": "湖畔牧场 · 官网马厩场景",
           "source": "https://www.lakevillafarm.com/about/"
         }
       ],
@@ -52106,7 +52119,8 @@
         {"title": "魏登佩施公园的赛马传统", "text": "科隆赛马协会于1897年成立，次年开始举办比赛。赛场坐落在魏登佩施公园内，早期看台与建筑留存至今。赛期包括每年五月举行、承继旧亨克尔赛传统的德国二千坚尼，以及欧洲赏等重要赛事。"},
         {"title": "比赛与训练", "text": "园区同时设有训练马厩，赛场与训练设施共同构成当地的赛马中心。月光狂想于1986年参加这里的2400米草地欧洲赏，在阿莱米洛德和土耳其宝宝之后获得第三名。"}
       ],
-      "sources": [{"label": "科隆赛马协会 官方沿革", "url": "https://koeln-galopp.de/historie/"}, {"label": "赛场官网", "url": "https://koeln-galopp.de/rennbahn/"}, {"label": "官方训练设施介绍", "url": "https://koeln-galopp.de/rennbahn/rennstaelle/"}]
+      "tracks": [{"name": "主草地赛道", "period": "2025-09-28香港赛马会赛会指南·Catrin Nack赛道分析", "facts": [["周长", "约2000米"], ["终点前直线", "约500米"], ["转向", "右回"], ["地形", "平坦"], ["用途", "平地赛"]], "description": "香港赛马会赛会指南中的作者分析以约数描述周长与直线，不是运营方测量值。", "source": "https://consvc.hkjc.com/-/media/Sites/JCRW/FormGuide/Simulcast/25_26/20250928/OSE20250928_starter_S2_all.pdf"}],
+      "sources": [{"label": "科隆赛马协会 官方沿革", "url": "https://koeln-galopp.de/historie/"}, {"label": "赛场官网", "url": "https://koeln-galopp.de/rennbahn/"}, {"label": "官方训练设施介绍", "url": "https://koeln-galopp.de/rennbahn/rennstaelle/"}, {"label": "HKJC · 2025-09-28赛会指南（Catrin Nack赛道分析）", "url": "https://consvc.hkjc.com/-/media/Sites/JCRW/FormGuide/Simulcast/25_26/20250928/OSE20250928_starter_S2_all.pdf"}]
     },
     "course-フランクフルト": {
       "aliases": ["Frankfurt", "Frankfurt-Niederrad"],
@@ -52263,7 +52277,8 @@
         {"name": "泥地主赛道", "period": "马里兰赛马会2021年媒体手册", "facts": [["周长", "一英里加600英尺"], ["终点前直线", "1089英尺（第一终点）／1419英尺（第二终点）"], ["宽度", "95英尺"]], "source": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf#page=23"},
         {"name": "内圈草地", "period": "马里兰赛马会2021年媒体手册", "facts": [["周长", "七化郎加254英尺"], ["终点前直线", "1089英尺"], ["宽度", "142英尺"]], "source": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf#page=23"}
       ],
-      "sources": [{"label": "马里兰赛马会 历史与赛道（2021）", "url": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf"}, {"label": "必利时锦标 2026年临时举办地", "url": "https://www.preakness.com/frequently-asked-questions"}, {"label": "马里兰赛马会 2026年必利时赛期", "url": "https://laurelpark.com/event/the-preakness-stakes/"}]
+      "images": [{"url": "/data/racing/media/laurel-park-race.webp", "original": "/data/racing/media/laurel-park-race-original.jpg", "download_url": "https://laurelpark.com/wp-content/uploads/2026/11/Big-Bolton-01.jpg", "label": "劳雷尔赛马场 · Big Bolton 赛日照片", "source": "https://laurelpark.com/news/big-bolton-runs-huge-in-sunday-co-feature/", "credit": "Laurel Park"}],
+      "sources": [{"label": "马里兰赛马会 历史与赛道（2021）", "url": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf"}, {"label": "劳雷尔赛马场 · Big Bolton赛日报道", "url": "https://laurelpark.com/news/big-bolton-runs-huge-in-sunday-co-feature/"}, {"label": "必利时锦标 2026年临时举办地", "url": "https://www.preakness.com/frequently-asked-questions"}, {"label": "马里兰赛马会 2026年必利时赛期", "url": "https://laurelpark.com/event/the-preakness-stakes/"}]
     },
     "course-アーリントンパーク": {
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Arlington_Park",
@@ -63539,6 +63554,7 @@
     }
   },
   "name_sources": {
+    "West Side Story": "https://db.sp.netkeiba.com/horse/000a007f52/",
     "Don\u0027t Forget Me": "https://www.wpstud.com/Translation/Horse/HorseList.html",
     "Uncle Mo": "https://www.wpstud.com/Translation/Horse/HorseList.html",
     "オートキツ": "https://goshisyo.com/derby-22/",
@@ -66958,7 +66974,10 @@
       "MASARU SAYAMA": "佐山優",
       "KIYOTAKA TANAKA": "田中清隆",
       "HACHIRO TANI": "谷八郎",
-      "F.FUKUNAGA": "福永二三雄"
+      "F.FUKUNAGA": "福永二三雄",
+      "PL. BIANCONE": "P.ビアンコーヌ",
+      "P.L.ビアンコーヌ": "P.ビアンコーヌ",
+      "P-L Biancone": "P.ビアンコーヌ"
     },
     "jockey": {
       "Russell Baze": "R.ベイズ",
@@ -66972,7 +66991,8 @@
       "M.フィリッペロン": "MAURICE PHILIPPERON",
       "A.ジベール": "ALFRED GIBERT",
       "P.C.ブドー": "P.ブドー",
-      "O.ペスリエ": "O.ペリエ"
+      "O.ペスリエ": "O.ペリエ",
+      "R.デーヴィス": "R.デービス"
     }
   }
 }
