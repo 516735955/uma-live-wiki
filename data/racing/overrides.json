@@ -1,5 +1,56 @@
 {
   "names": {
+    "Regal State": "皇家之邦",
+    "Fabulous Native": "非凡原生",
+    "Gulls Cry": "海鸥鸣",
+    "Kingston Rose": "金士顿玫瑰",
+    "Mr. Brick": "布里克先生",
+    "Way In": "入口",
+    "Una Felina": "乌娜费利娜",
+    "Traghetto": "渡船",
+    "Nuvoletta": "小云朵",
+    "Faustina": "福斯蒂娜",
+    "Pugnacity": "斗志",
+    "Tittle Tattle": "闲言碎语",
+    "Didergo": "迪德尔戈",
+    "Alyne Que": "艾琳奎",
+    "Gay Serenade": "欢乐小夜曲",
+    "Tita": "蒂塔",
+    "La Callas": "卡拉斯",
+    "Sojourner": "旅居者",
+    "Neptambre": "尼普坦布尔",
+    "Quiz": "问答",
+    "Echarpe": "围巾",
+    "Ballynulta": "巴利努尔塔",
+    "Lapse": "疏失",
+    "Imi": "伊米",
+    "Duzzogo": "杜佐戈",
+    "Gay Fairy": "欢乐仙子",
+    "Always Sunny": "晴光常在",
+    "Norma": "诺玛",
+    "Toastmaster": "司仪",
+    "Wee Cushla": "小库什拉",
+    "ウヱツデイングサーフ": "婚礼海浪",
+    "ウエツデイングサーフ": "婚礼海浪",
+    "第四ウエツデイングサーフ": "第四婚礼海浪",
+    "Aurreko": "奥雷科",
+    "Estrofa": "诗节",
+    "Perle d'Ambre": "琥珀珠",
+    "Eviva Violon": "小提琴万岁",
+    "King's Fancy": "国王心愿",
+    "Tang": "唐",
+    "For You": "为你",
+    "Belle Zorra": "美丽佐拉",
+    "Minci": "明奇",
+    "Sultan Mahomed": "穆罕默德苏丹",
+    "Dubiosa": "疑惑",
+    "Fairy Manhurst": "仙子曼赫斯特",
+    "Galtown": "加尔镇",
+    "Bim's Queen": "比姆女王",
+    "Great Legend": "伟大传奇",
+    "Cushla": "库什拉",
+    "Polly's Song": "波莉之歌",
+    "Ariel Song": "阿里尔之歌",
     "Kyak": "基亚克",
     "Maryland Wood": "马里兰树林",
     "Diary": "日记",
@@ -66756,6 +66807,17 @@
   },
   "source_identities": {
     "parent_link_corrections": {
+      "registered-000a0007fd": {
+        "name": "ウイズアパッション", "born": 1967, "role": "母",
+        "reported_parent": "registered-000a006fc7",
+        "source": "https://www.jbis.or.jp/horse/0000381712/",
+        "parent": {
+          "id": "0000386123", "ja": "Passionate Polly", "en": "Passionate Polly", "zh": "热情波莉",
+          "profile": {"生年月日": "1960年", "性別": "牝", "毛色": "黒鹿毛", "産地": "CAN"},
+          "parent_references": ["Tim Tam", "Polly's Song"],
+          "source_url": "https://www.jbis.or.jp/horse/0000386123/"
+        }
+      },
       "archive-kderby_2024-entrant-5": {
         "name": "T O Password", "born": 2021, "role": "父", "reported_parent": "", "reported_name": "コパノリッキー",
         "source": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud002021102236/6C",
@@ -66863,6 +66925,120 @@
       }
     },
     "netkeiba_profile_corrections": {
+      "000a0007fd": {
+        "name": "ウイズアパッション", "reported_birthday": "1967年", "birthday": "1967-02-12",
+        "parents": ["Alcibiades", "Passionate Polly"],
+        "source": "https://www.jbis.or.jp/horse/0000381712/",
+        "reason": "JBIS本人及直接母链核实出生日期；原始年份与错误母链仍保留在来源记录中。"
+      },
+      "000a00236c": {
+        "name": "第四ウエツデイングサーフ", "reported_birthday": "1930年", "birthday": "1930-04-23",
+        "parents": ["シアンモア", "ウヱツデイングサーフ"],
+        "source": "https://www.jbis.or.jp/horse/0000375706/",
+        "reason": "JBIS本人核实出生日期及有序双亲；旧假名异写保留为来源表记。"
+      },
+      "1980109010": {
+        "name": "ザフィルバート", "reported_birthday": "1980年", "birthday": "1980-11-10",
+        "parents": ["Souvran", "Fauxzann"],
+        "source": "https://www.jbis.or.jp/horse/0000130584/",
+        "reason": "JBIS本人出生日期及有序双亲核实；原始年份保留。"
+      },
+      "1982109003": {
+        "name": "アリダーズベスト", "reported_birthday": "1982年", "birthday": "1982-03-20",
+        "parents": ["Alydar", "Berkut"],
+        "source": "https://www.jbis.or.jp/horse/0000151251/",
+        "reason": "JBIS本人出生日期及有序双亲核实；原始年份保留。"
+      },
+      "1981109003": {
+        "name": "ドーン", "reported_birthday": "1981年", "birthday": "1981-04-14",
+        "parents": ["Authi", "Dirndl"],
+        "source": "https://www.jbis.or.jp/horse/0000140696/",
+        "reason": "JBIS本人出生日期及有序双亲核实；原始年份保留。"
+      },
+      "1982109001": {
+        "name": "セントヒラリオン", "reported_birthday": "1982年", "birthday": "1982-04-28",
+        "parents": ["Sir Ivor", "Fabulous Native"],
+        "source": "https://www.jbis.or.jp/horse/0000344598/",
+        "reason": "JBIS本人出生日期及有序双亲核实；原始年份保留。"
+      },
+      "1982109000": {
+        "name": "ネメイン", "reported_birthday": "1982年", "birthday": "1982-02-24",
+        "parents": ["Alleged", "Gulls Cry"],
+        "source": "https://www.jbis.or.jp/horse/0000151248/",
+        "reason": "JBIS本人出生日期及有序双亲核实；原始年份保留。"
+      },
+      "1979109008": {
+        "name": "バリトゥ", "reported_birthday": "1979年", "birthday": "1979-04-06",
+        "parents": ["Margouillat", "Dynamite"],
+        "source": "https://www.jbis.or.jp/horse/0000120595/",
+        "reason": "JBIS本人出生日期及有序双亲核实；原始年份保留。"
+      },
+      "1981109004": {
+        "name": "スピリットオブキングストン", "reported_birthday": "1981年", "birthday": "1981-09-24",
+        "parents": ["Bletchingly", "Kingston Rose"],
+        "source": "https://www.jbis.or.jp/horse/0000140697/",
+        "reason": "JBIS本人出生日期及有序双亲核实；原始年份保留。"
+      },
+      "000a0061f7": {
+        "name": "ローズリーフII", "reported_birthday": "1979年", "birthday": "1979-03-24",
+        "parents": ["Secretariat", "Hatton's Rose"],
+        "source": "https://www.jbis.or.jp/horse/0000383005/",
+        "reason": "JBIS本人确认1979年美国牝马及完整生日，与1984年同名英国牡马分开。"
+      },
+      "000a000c70": {
+        "name": "ロイヤルノーザンII", "reported_birthday": "1978年", "birthday": "1978-03-28",
+        "parents": ["Northern Dancer", "Courtesan"], "en": "Royal Northern",
+        "source": "https://www.jbis.or.jp/horse/0000333690/",
+        "reason": "JBIS本人有序双亲、英文名与完整生日核实，保留原始年份和日文编号。"
+      },
+      "000a000d15": {
+        "name": "プライマリーII", "reported_birthday": "1983年", "birthday": "1983-02-09",
+        "parents": ["Green Dancer", "Tertiary"],
+        "source": "https://www.jbis.or.jp/horse/0000333794/",
+        "reason": "JBIS本人有序双亲与完整生日核实，保留原始年份和日文编号。"
+      },
+      "1980101550": {
+        "name": "フラワーシャトー", "reported_birthday": "1980年", "birthday": "1980-05-14",
+        "parents": ["シャトーゲイ", "シヤコウ"],
+        "source": "https://www.jbis.or.jp/horse/0000125052/",
+        "reason": "JBIS本人、子代母链、有序双亲与完整生日核实；原始表记保留。"
+      },
+      "000a0066a7": {
+        "name": "フェンジー", "reported_birthday": "1994年", "birthday": "1994-04-24",
+        "parents": ["Saumarez", "Belle et Chere"],
+        "source": "https://www.jbis.or.jp/horse/0000384155/",
+        "reason": "JBIS本人英日姓名、有序双亲与完整生日核实；原始年份保留。"
+      },
+      "000a000d54": {
+        "name": "ローズリーフII", "reported_birthday": "1984年", "birthday": "1984-03-20",
+        "parents": ["Mill Reef", "Rose Bowl"],
+        "source": "https://www.jbis.or.jp/horse/0000333860/",
+        "reason": "JBIS本人确认1984年牡马及完整生日，与1979年同名牝马分开。"
+      },
+      "000a000d63": {
+        "name": "アカデミックII", "reported_birthday": "1985年", "birthday": "1985-04-06",
+        "parents": ["Mill Reef", "House Tie"], "en": "Academic",
+        "source": "https://www.jbis.or.jp/horse/0000333875/",
+        "reason": "JBIS本人、有序双亲、英文名与完整生日核实；原始年份保留。"
+      },
+      "000a000d89": {
+        "name": "シアトルダンサーII", "reported_birthday": "1984年", "birthday": "1984-04-22",
+        "parents": ["Nijinsky", "My Charmer"],
+        "source": "https://www.jbis.or.jp/horse/0000336880/",
+        "reason": "JBIS本人有序双亲与完整生日核实，保留原始年份和日文编号。"
+      },
+      "000a00ffba": {
+        "name": "Post Parade", "reported_birthday": "1996年", "birthday": "1996-03-14",
+        "parents": ["A.P. Indy", "Spanish Parade"],
+        "source": "https://www.jbis.or.jp/horse/0000768867/",
+        "reason": "JBIS本人英日姓名、有序双亲与完整生日核实；原始年份保留。"
+      },
+      "000a011005": {
+        "name": "Gold Sunrise", "reported_birthday": "1993年", "birthday": "1993-02-22",
+        "parents": ["フォーティナイナー", "Seattle Dawn"],
+        "source": "https://www.jbis.or.jp/horse/0000434275/",
+        "reason": "JBIS本人英日姓名、有序双亲与完整生日核实；原始年份保留。"
+      },
       "000a010227": {
         "name": "ホーレスクイン",
         "reported_birthday": "1969年",
@@ -66875,6 +67051,192 @@
       }
     },
     "netkeiba_profile_aliases": {
+      "000a003e88": {
+        "names": ["キクノアラシ", "オリンパス"], "born": 1963,
+        "parents": ["ガーサント", "オールドイングリツシユ"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a003e88/",
+        "source": "https://keiba.no.coocan.jp/data/Guersant.html"
+      },
+      "000a00236c": {
+        "names": ["第四ウエツデイングサーフ", "第四ウヱツデイングサーフ"], "born": 1930,
+        "parents": ["シアンモア", "ウヱツデイングサーフ"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a00236c/",
+        "source": "https://www.jbis.or.jp/horse/0000375706/"
+      },
+      "000a0076f7": {
+        "names": ["Knight's Daughter", "Knights Daughter"], "born": 1941,
+        "parents": ["Sir Cosmo", "Feola"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a0076f7/",
+        "source": "https://www.jbis.or.jp/horse/0000401513/"
+      },
+      "000a007d4f": {
+        "ja": "ウォーニング", "en": "Warning", "born": 1950,
+        "parents": ["Chanteur", "Vertencia"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a007d4f/",
+        "source": "https://www.jbis.or.jp/horse/0000389447/"
+      },
+      "000a0008ca": {
+        "ja": "ウイザート", "en": "Wizard", "born": 1947,
+        "parents": ["セフト", "白漣"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a0008ca/",
+        "source": "https://www.jbis.or.jp/horse/0000000369/"
+      },
+      "1980109010": {
+        "ja": "ザフィルバート", "en": "The Filbert", "born": 1980,
+        "parents": ["Souvran", "Fauxzann"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1980109010/",
+        "source": "https://www.jbis.or.jp/horse/0000130584/"
+      },
+      "1982109003": {
+        "ja": "アリダーズベスト", "en": "Alydar's Best", "born": 1982,
+        "parents": ["Alydar", "Berkut"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1982109003/",
+        "source": "https://www.jbis.or.jp/horse/0000151251/"
+      },
+      "1981109003": {
+        "ja": "ドーン", "en": "Daun", "born": 1981,
+        "parents": ["Authi", "Dirndl"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1981109003/",
+        "source": "https://www.jbis.or.jp/horse/0000140696/"
+      },
+      "1980109009": {
+        "ja": "ナッシポア", "en": "Nassipour", "born": 1980,
+        "parents": ["Blushing Groom", "Alama"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1980109009/",
+        "source": "https://www.jbis.or.jp/horse/0000130583/"
+      },
+      "1981109002": {
+        "ja": "ゴールドアンドアイボリー", "en": "Gold and Ivory", "born": 1981,
+        "parents": ["Key to the Mint", "Ivory Wand"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1981109002/",
+        "source": "https://www.jbis.or.jp/horse/0000140695/"
+      },
+      "1982109001": {
+        "ja": "セントヒラリオン", "en": "St. Hilarion", "born": 1982,
+        "parents": ["Sir Ivor", "Fabulous Native"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1982109001/",
+        "source": "https://www.jbis.or.jp/horse/0000344598/"
+      },
+      "1982109000": {
+        "ja": "ネメイン", "en": "Nemain", "born": 1982,
+        "parents": ["Alleged", "Gulls Cry"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1982109000/",
+        "source": "https://www.jbis.or.jp/horse/0000151248/"
+      },
+      "1979109008": {
+        "ja": "バリトゥ", "en": "Balitou", "born": 1979,
+        "parents": ["Margouillat", "Dynamite"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1979109008/",
+        "source": "https://www.jbis.or.jp/horse/0000120595/"
+      },
+      "1981109004": {
+        "ja": "スピリットオブキングストン", "en": "Spirit of Kingston", "born": 1981,
+        "parents": ["Bletchingly", "Kingston Rose"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1981109004/",
+        "source": "https://www.jbis.or.jp/horse/0000140697/"
+      },
+      "000a013c54": {
+        "names": ["PagーAsa", "Pag-Asa"], "born": 1975,
+        "parents": ["Kaoru Star", "Admire"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a013c54/",
+        "source": "https://www.jbis.or.jp/horse/0000151253/"
+      },
+      "000a000c70": {
+        "names": ["ロイヤルノーザン", "ロイヤルノーザンII"], "born": 1978,
+        "parents": ["Northern Dancer", "Courtesan"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a000c70/",
+        "source": "https://www.jbis.or.jp/horse/0000333690/"
+      },
+      "000a0061f7": {
+        "names": ["ローズリーフ", "ローズリーフII"], "born": 1979,
+        "parents": ["Secretariat", "Hatton's Rose"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a0061f7/",
+        "source": "https://www.jbis.or.jp/horse/0000383005/"
+      },
+      "000a000d15": {
+        "names": ["プライマリー", "プライマリーII"], "born": 1983,
+        "parents": ["Green Dancer", "Tertiary"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a000d15/",
+        "source": "https://www.jbis.or.jp/horse/0000333794/"
+      },
+      "1980101550": {
+        "names": ["フラワーシヤトー2", "フラワーシャトー"], "born": 1980,
+        "parents": ["シャトーゲイ", "シヤコウ"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1980101550/",
+        "source": "https://www.jbis.or.jp/horse/0000125052/"
+      },
+      "000a01052f": {
+        "ja": "プレザントリーパーフェクト", "en": "Pleasantly Perfect", "born": 1998,
+        "parents": ["Pleasant Colony", "Regal State"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a01052f/",
+        "source": "https://www.hba.or.jp/catalog/20240801/pdf/jp/20240801-01-1180-J.pdf"
+      },
+      "000a00653e": {
+        "ja": "ウインブルドンII", "en": "Wimbledon", "born": 1987,
+        "parents": ["Blushing Groom", "Tournament Star"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a00653e/",
+        "source": "https://www.jbis.or.jp/horse/0000421332/"
+      },
+      "000a000d54": {
+        "names": ["ローズリーフ", "ローズリーフII"], "born": 1984,
+        "parents": ["Mill Reef", "Rose Bowl"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a000d54/",
+        "source": "https://www.jbis.or.jp/horse/0000333860/"
+      },
+      "000a0017e0": {
+        "names": ["ペルセポリス", "ペルセポリスII"], "born": 1979,
+        "parents": ["Kalamoun", "Perlita"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a0017e0/",
+        "source": "https://www.jbis.or.jp/horse/0000333827/"
+      },
+      "000a000d63": {
+        "names": ["アカデミック", "アカデミックII"], "born": 1985,
+        "parents": ["Mill Reef", "House Tie"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a000d63/",
+        "source": "https://www.jbis.or.jp/horse/0000333875/"
+      },
+      "000a000d87": {
+        "names": ["ロイヤルアカデミー", "ロイヤルアカデミーII", "ロイヤルアカデミー〓"], "born": 1987,
+        "parents": ["Nijinsky", "Crimson Saint"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a000d87/",
+        "source": "https://www.jbis.or.jp/horse/0000341457/",
+        "child_sources": ["https://www.jbis.or.jp/horse/0000313189/", "https://www.jbis.or.jp/horse/0000317475/", "https://www.jbis.or.jp/horse/0000319800/"],
+        "reason": "三匹子代的JBIS本人日期、母亲和直接父链核实；JRA原页父名中的〓仅绑定此父代登记，不作全局字符替换。"
+      },
+      "000a000d89": {
+        "names": ["シアトルダンサー", "シアトルダンサーII", "シアトルダンサー〓"], "born": 1984,
+        "parents": ["Nijinsky", "My Charmer"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a000d89/",
+        "source": "https://www.jbis.or.jp/horse/0000336880/",
+        "child_sources": ["https://www.jbis.or.jp/horse/0000330494/", "https://www.jbis.or.jp/horse/0000613155/", "https://www.jbis.or.jp/horse/0000612569/", "https://www.jbis.or.jp/horse/0000704437/"],
+        "reason": "四匹子代的JBIS本人日期、母亲和直接父链核实；JRA原页父名中的〓仅绑定此父代登记，不作全局字符替换。"
+      },
+      "000a00ffba": {
+        "names": ["ポストパレード", "Post Parade"], "born": 1996,
+        "parents": ["A.P. Indy", "Spanish Parade"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a00ffba/",
+        "source": "https://www.jbis.or.jp/horse/0000768867/"
+      },
+      "000a011005": {
+        "names": ["ゴールドサンライズ", "Gold Sunrise"], "born": 1993,
+        "parents": ["フォーティナイナー", "Seattle Dawn"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a011005/",
+        "source": "https://www.jbis.or.jp/horse/0000434275/"
+      },
+      "1981109006": {
+        "names": ["アカビール", "Akabir"], "born": 1981,
+        "parents": ["Riverman", "Lypatia"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1981109006/",
+        "source": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101981109006/3D"
+      },
+      "1976109001": {
+        "ja": "メアジードーツ",
+        "en": "Mairzy Doates",
+        "born": 1976,
+        "parents": ["Nodouble", "Avalanche Lily"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/1976109001/",
+        "source": "https://ibba.or.jp/pdf/production-horse-list/2024/00076.pdf"
+      },
       "000a0066a7": {
         "ja": "フェンジー",
         "en": "Fuenji",
