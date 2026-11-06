@@ -47648,8 +47648,34 @@
     }
   ],
   "people": {
+    "person-w.スウィンバーン": {
+      "en": "Walter Swinburn",
+      "images": [{"url": "/data/racing/media/walter-swinburn-irishracing.webp", "original": "/data/racing/media/walter-swinburn-irishracing-original.jpg", "download_url": "https://www.irishracing.com/photo_jpeg/J3161238411017.jpg", "label": "沃尔特·斯温伯恩 · 骑师时期肖像", "source": "https://www.irishracing.com/news/swinburn-death-due-to-a-fall-from-window/180715", "credit": "Healy Racing Photos / IrishRacing.com"}]
+    },
+    "person-r.クィントン": {
+      "en": "Ron Quinton",
+      "images": [{"url": "/data/racing/media/ron-quinton-official.webp", "original": "/data/racing/media/ron-quinton-official-original.jpg", "download_url": "https://images.mistable.com/wp-content/uploads/sites/36/2019/07/09073357/Ron-Quinton-016-1.jpg", "label": "罗恩·昆顿（马背上）· 官网历史照片", "source": "https://ronquintonracing.com.au/about-ron/", "credit": "Ron Quinton Racing"}]
+    },
+    "person-j.キャシディ": {
+      "en": "Jim Cassidy",
+      "images": [{"url": "/data/racing/media/jim-cassidy-johntapp.webp", "original": "/data/racing/media/jim-cassidy-johntapp-original.jpg", "download_url": "https://pbcdn1.podbean.com/imglogo/ep-logo/pbblog2925005/Image_13_-_An_early_one_of_Jim_in_the_colours_of_pioneer_syndicator_Harry_Lawton_-_courtesy_Bradley_Photographers_7fs57h.jpg", "label": "吉姆·卡西迪 · 早期骑师肖像", "source": "https://johntapp.podbean.com/e/episode-476-jim-cassidy/", "credit": "Bradley Photographers / John Tapp Racing"}]
+    },
+    "person-g.デットーリ": {
+      "en": "Gianfranco Dettori",
+      "images": [{"url": "/data/racing/media/gianfranco-dettori-oldgold.webp", "original": "/data/racing/media/gianfranco-dettori-oldgold-original.jpg", "download_url": "https://ogr-prod.s3.eu-west-2.amazonaws.com/sanity/5361b4fe-c4ab-1974-992978502641ba3f-", "label": "詹弗兰科·戴图理（右）与儿子兰弗兰科合影", "source": "https://new.oldgoldracing.com/content-hub/dettori-and-son/", "credit": "Old Gold Racing · Dettori and Son报道配图"}]
+    },
+    "person-l.アタード": {
+      "zh": "拉里·阿塔德", "en": "Larry Attard", "aliases": ["L. Attard"],
+      "sources": [{"label": "Los Angeles Times · 1988年乐富门国际锦标骑手身份", "url": "https://www.latimes.com/archives/la-xpm-1988-12-03-sp-744-story.html"}]
+    },
+    "person-l.カミーチ": {
+      "en": "Luigi Camici",
+      "images": [{"url": "/data/racing/media/luigi-camici-gazzetta.webp", "original": "/data/racing/media/luigi-camici-gazzetta-original.jpg", "download_url": "https://www.gazzetta.it/methode_image/2019/12/21/Varie/Foto_Varie_-_Trattate/9888f192691b08d586ae789e35cffbd6_1200x675.jpg", "label": "Luigi Camici（右侧地面）与马匹、骑手的历史合影", "source": "https://www.gazzetta.it/Sport-Vari/21-12-2019/ippica-luigi-morto-camici-allenatore-grande-tony-bin-3502073355752.shtml", "credit": "La Gazzetta dello Sport · 2019年回顾报道配图"}],
+      "sources": [{"label": "La Gazzetta dello Sport · Luigi Camici生平回顾与照片", "url": "https://www.gazzetta.it/Sport-Vari/21-12-2019/ippica-luigi-morto-camici-allenatore-grande-tony-bin-3502073355752.shtml"}]
+    },
     "person-c.ヘッド": {
       "en": "Christiane Head-Maarek",
+      "images": [{"url": "/data/racing/media/criquette-head-france-sire.webp", "original": "/data/racing/media/criquette-head-france-sire-original.jpg", "download_url": "https://www.france-sire.com/article-sharer-1756816180-13262.jpg", "label": "C.海德（中央）与骑手合影", "source": "https://www.france-sire.com/article-grand_destin-13262-mme_christiane_head_clap_de_fin_apres_40_ans_de_carriere.php", "credit": "France Sire · 执教生涯回顾配图"}],
       "identities": {"trainer": {"status": "已退役", "facts": [["退役", "2018年"]], "sources": [{"label": "France Galop · Christiane Head人物资料", "url": "https://www.france-galop.com/fr/content/qatar-prix-du-jockey-club-lentraineur-mauricio-delcher-et-la-coproprietaire-christiane-head"}]}},
       "sources": [{"label": "France Galop · Christiane Head人物资料", "url": "https://www.france-galop.com/fr/content/qatar-prix-du-jockey-club-lentraineur-mauricio-delcher-et-la-coproprietaire-christiane-head"}]
     },
@@ -47713,6 +47739,7 @@
     },
     "person-r.デービス": {
       "en": "Robbie Davis",
+      "images": [{"url": "/data/racing/media/robbie-davis-paulick.webp", "original": "/data/racing/media/robbie-davis-paulick-original.jpg", "download_url": "https://paulickreport.com/.image/MjAyMjM0MDA4ODA5MzgyOTI0/robbie-davis2.jpg", "label": "R.戴维斯 · 骑手肖像（Old Friends活动报道配图）", "source": "https://paulickreport.com/horse-care-category/old-friends-cabin-creek-honor-robbie-davis-family-aug-22", "credit": "Paulick Report · Old Friends活动报道配图"}],
       "sources": [{"label": "Los Angeles Times · Robbie Davis人物报道（1989-03-15）", "url": "https://www.latimes.com/archives/la-xpm-1989-03-15-sp-650-story.html"}]
     },
     "person-明神繁正": {
@@ -47727,6 +47754,7 @@
       "zh": "盖伊·哈伍德",
       "en": "Guy Harwood",
       "aliases": ["G. Harwood"],
+      "images": [{"url": "/data/racing/media/guy-harwood-racingpost.webp", "original": "/data/racing/media/guy-harwood-racingpost-original.jpg", "download_url": "https://s3-eu-west-1.amazonaws.com/prod-media-racingpost/prod/images/169_1008/e4c8c097112b-113072.jpg", "label": "盖伊·哈伍德 · 家中肖像", "source": "https://www.racingpost.com/news/features/series/guy-harwood-i-was-shaking.-i-wouldnt-have-liked-it-to-go-wrong-a-second-time-aMDel1Y51E5E/", "credit": "Edward Whitaker / Racing Post"}],
       "sources": [
         {
           "label": "Racing Post · Guy Harwood人物照片与身份说明",
@@ -47966,8 +47994,14 @@
       "paragraphs": [{"title": "骑乘经历", "text": "曾策骑天狼星象征参加1985年皇家橡树赏、1986年埃杜维尔赏和米兰大赏。"}],
       "sources": [{"label": "香港赛马会 · 国际骑手锦标赛历届赛果（1998年）", "url": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"}, {"label": "Racing TV · 骑手退役报道与本人照片", "url": "https://www.racingtv.com/news/gerald-mosse-calls-time-on-glittering-riding-career"}]
     },
+    "person-dominiqueboeuf": {
+      "en": "Dominique Boeuf",
+      "images": [{"url": "/data/racing/media/dominique-boeuf-canalturf.webp", "original": "/data/racing/media/dominique-boeuf-canalturf-original.jpg", "download_url": "https://cdn.canalturf.com/photosinfos/2025_3/XL_00056264-015-scoopdyga_Dominique_BOEUF.jpg", "label": "多米尼克·伯夫 · 骑师档案肖像", "source": "https://www.canalturf.com/courses_fiche_jockey.php?idjockey=236", "credit": "scoopdyga / CanalTurf"}],
+      "sources": [{"label": "CanalTurf · Dominique Boeuf骑师档案与照片", "url": "https://www.canalturf.com/courses_fiche_jockey.php?idjockey=236"}]
+    },
     "person-ericsaint-martin": {
       "zh": "冼毅力",
+      "images": [{"url": "/data/racing/media/eric-saint-martin-2014.webp", "original": "/data/racing/media/eric-saint-martin-2014-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Eric_Saint-Martin_%282014%29.jpg", "label": "冼毅力 · 2014年采访肖像", "source": "https://commons.wikimedia.org/wiki/File:Eric_Saint-Martin_(2014).jpg", "credit": "France Sire · CC BY 3.0"}],
       "paragraphs": [{"title": "骑乘经历", "text": "曾在法国策骑管家侍从，参加1986年埃尔巴热赏和卢浮宫赏。"}],
       "sources": [{"label": "香港赛马会 · 国际骑手锦标赛历届赛果（1998年）", "url": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"}]
     },
@@ -51200,6 +51234,7 @@
       ]
     },
     "course-エヴリ": {
+      "tracks": [{"name": "历史平地赛道", "period": "1969–1973年建设档案", "facts": [["场地地形", "平坦用地"], ["赛道区域面积", "约23公顷（初建）"]], "description": "初建时针对透水性较低的土壤铺设地下排水系统。面积为建设档案中的赛道区域面积，不是赛道周长。", "source": "https://inventaire.iledefrance.fr/dossier/pdf/e9356a76-788f-45f2-bd23-ba424b111afd/hippodrome-d-evry.pdf#page=2"}],
       "zh": "埃夫里旧赛马场",
       "ja": "エヴリ",
       "en": "Hippodrome d'Évry",
@@ -52010,6 +52045,7 @@
       "sources": [{"label": "运营方 · 场地沿革", "url": "https://waikatoracing.co.nz/about"}, {"label": "运营方 · 草地维护", "url": "https://waikatoracing.co.nz/news/team-behind-te-rapas-world-class-racing-surface"}, {"label": "LOVERACING.NZ · Te Rapa场地目录", "url": "https://loveracing.nz/RaceInfo/Clubs-And-Courses/38/Racecourse.aspx"}, {"label": "LOVERACING.NZ · 2026-09-13赛会RaceInfo", "url": "https://loveracing.nz/RaceInfo/55942/Meeting-Overview.aspx"}, {"label": "LOVERACING.NZ · 2026-10-26赛会RaceInfo", "url": "https://loveracing.nz/raceinfo/55976/meeting-overview.aspx"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
     },
     "course-ランドウィック": {
+      "images": [{"url":"/data/racing/media/royal-randwick-commons.webp","original":"/data/racing/media/royal-randwick-commons-original.jpg","download_url":"https://upload.wikimedia.org/wikipedia/commons/b/b5/Royal_Randwick_Racecourse.jpg","label":"兰域赛马场 · 赛场航拍","source":"https://commons.wikimedia.org/wiki/File:Royal_Randwick_Racecourse.jpg","credit":"Maksym Kozlenko · CC BY-SA 3.0"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Randwick_Racecourse",
       "photo_caption": "赛场与观赛区",
       "local_photos": true,
@@ -52027,6 +52063,7 @@
       "sources": [{"label": "运营方 · 兰域赛马场", "url": "https://www.australianturfclub.com.au/racecourses/royal-randwick/"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
     },
     "course-ローズヒルガーデンズ": {
+      "images": [{"url":"/data/racing/media/rosehill-gardens-commons.webp","original":"/data/racing/media/rosehill-gardens-commons-original.jpg","download_url":"https://upload.wikimedia.org/wikipedia/commons/b/b9/Rosehill_RC.jpg","label":"玫瑰岗赛马场 · 赛场航拍","source":"https://commons.wikimedia.org/wiki/File:Rosehill_RC.jpg","credit":"YellowMonkey · CC BY-SA 3.0"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Rosehill_Gardens_Racecourse",
       "photo_caption": "赛道与看台",
       "local_photos": true,
@@ -52044,6 +52081,7 @@
       "sources": [{"label": "运营方 · 玫瑰岗赛马场", "url": "https://www.australianturfclub.com.au/racecourses/rosehill-gardens/"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
     },
     "course-コーフィールド": {
+      "images": [{"url":"/data/racing/media/caulfield-2021-commons.webp","original":"/data/racing/media/caulfield-2021-commons-original.jpg","download_url":"https://upload.wikimedia.org/wikipedia/commons/8/87/Caulfieldracecourse2021_b.jpg","label":"考菲尔德赛马场 · 2021年观赛区建筑","source":"https://commons.wikimedia.org/wiki/File:Caulfieldracecourse2021_b.jpg","credit":"Georgfotoart（衍生图）；Celco85（原图）· CC BY-SA 4.0"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Caulfield_Racecourse",
       "photo_caption": "考菲尔德赛马场",
       "zh": "考菲尔德赛马场", "ja": "コーフィールド", "en": "Caulfield", "aliases": ["Caulfield Racecourse", "Caulfield Racecourse Reserve", "考菲尔德", "考菲爾德"],
@@ -52181,6 +52219,7 @@
       "sources": [{"label": "科隆赛马协会 官方沿革", "url": "https://koeln-galopp.de/historie/"}, {"label": "赛场官网", "url": "https://koeln-galopp.de/rennbahn/"}, {"label": "官方训练设施介绍", "url": "https://koeln-galopp.de/rennbahn/rennstaelle/"}, {"label": "HKJC · 2025-09-28赛会指南（Catrin Nack赛道分析）", "url": "https://consvc.hkjc.com/-/media/Sites/JCRW/FormGuide/Simulcast/25_26/20250928/OSE20250928_starter_S2_all.pdf"}]
     },
     "course-フランクフルト": {
+      "tracks": [{"name": "历史草地赛道", "period": "旧赛场使用末期 · 2015年场地介绍", "facts": [["转向", "左回"], ["终点位置", "看台前方"]], "description": "比赛草地赛道与内侧的草地、沙地训练跑道分别使用。", "source": "https://www.gg-online.de/html/galopprennbahn_niederrad.htm"}],
       "aliases": ["Frankfurt", "Frankfurt-Niederrad"],
       "en": "Frankfurt · Niederrad", "country": "德国", "region": "黑森州法兰克福", "status": "已停用", "surfaces": ["草地"],
       "description": "法兰克福城市森林旁的历史赛场，旧址后来改建为足球训练中心与公共公园。",
@@ -52236,6 +52275,7 @@
       "sources": [{"label": "伊费茨海姆市镇 赛场历史", "url": "https://www.iffezheim.de/rennbahn"}, {"label": "Baden Galopp 官方沿革", "url": "https://www.badengalopp.de/galopp/geschichte/"}, {"label": "Baden Galopp 赛道与起点", "url": "https://www.badengalopp.de/rennbahnerlebnis/startstellen/"}]
     },
     "course-ハリウッドパーク": {
+      "images": [{"url":"/data/racing/media/hollywood-park-commons.webp","original":"/data/racing/media/hollywood-park-commons-original.jpg","download_url":"https://upload.wikimedia.org/wikipedia/commons/4/45/Hollywood_Park.jpg","label":"好莱坞园赛马场 · 停用前的赛场航拍","source":"https://commons.wikimedia.org/wiki/File:Hollywood_Park.jpg","credit":"Doc Searls · CC BY-SA 2.0"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Hollywood_Park_Racetrack",
       "photo_caption": "停用前的赛场（2009年）",
       "local_photos": true,
@@ -52339,6 +52379,7 @@
       "sources": [{"label": "马里兰赛马会 历史与赛道（2021）", "url": "https://www.laurelpark.com/sites/www.laurelpark.com/files/PDF/2021_MJC_Media_Guide_FINAL.pdf"}, {"label": "劳雷尔赛马场 · Big Bolton赛日报道", "url": "https://laurelpark.com/news/big-bolton-runs-huge-in-sunday-co-feature/"}, {"label": "必利时锦标 2026年临时举办地", "url": "https://www.preakness.com/frequently-asked-questions"}, {"label": "马里兰赛马会 2026年必利时赛期", "url": "https://laurelpark.com/event/the-preakness-stakes/"}]
     },
     "course-アーリントンパーク": {
+      "images": [{"url":"/data/racing/media/arlington-park-commons.webp","original":"/data/racing/media/arlington-park-commons-original.jpg","download_url":"https://upload.wikimedia.org/wikipedia/commons/2/20/Arlington_Park_Racetrack_-_panoramio.jpg","label":"雅灵顿园赛马场 · 停用前的赛道与看台","source":"https://commons.wikimedia.org/wiki/File:Arlington_Park_Racetrack_-_panoramio.jpg","credit":"bogdanstepniak · CC BY 3.0"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Arlington_Park",
       "photo_caption": "停用前的赛道与看台",
       "local_photos": true,
@@ -52688,6 +52729,7 @@
       "sources":[{"label":"上山城 · 上山赛马历史展","url":"https://kaminoyama-castle.info/itiji-gazou/tenji/keiba.pdf"},{"label":"日经广播 · 上山最后举办日报道","url":"https://www.radionikkei.jp/keiba_article/news/entry-121240.html"}]
     },
     "course-横浜": {
+      "tracks": [{"name": "历史草地赛道", "period": "历史布局 · 日文百科资料", "facts": [["转向", "右回"], ["正面", "设终点前直线"], ["向正面", "呈缓弧形"]], "description": "历史资料记载的周长随时期不同；未将早期布局的长度套用到1941年比赛。", "source": "https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%B5%9C%E7%AB%B6%E9%A6%AC%E5%A0%B4"}],
       "photo_source": "https://bajibunka.or.jp/uma/about.html",
       "zh":"横滨赛马场", "aliases":["根岸赛马场","根岸競馬場"], "country":"日本", "region":"神奈川县横滨市", "status":"已停用",
       "description":"横滨根岸的历史赛马场，日本早期西式赛马的重要场地。",
