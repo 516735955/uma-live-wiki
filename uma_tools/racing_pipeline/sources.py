@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import date as calendar_date
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from racing_pipeline.prizes import published_prizes
@@ -220,6 +220,8 @@ def parse_record(html, url):
     soup = BeautifulSoup(html, 'html.parser')
     table = soup.select_one('.data-6-5')
     if table is None:
+        if urlsplit(url).hostname == 'www.jbis.jp':
+            return parse_english_record(soup, url)
         raise ValueError('JBIS record table missing: ' + url)
     rows = []
     for row in table.find_all('div', recursive=False)[1:]:
@@ -250,6 +252,88 @@ def parse_record(html, url):
             'earnings_unit': 10000,
         })
     return rows
+
+
+def parse_english_record(soup, url):
+    table = soup.select_one('.data-6-31')
+    headers = [text(cell) for cell in table.find('div', recursive=False).find_all('div', recursive=False)] if table else []
+    if len(headers) != 14 or headers[7:10] != ['Entry', 'PP', 'WR'] or headers[-1] != 'Earnings(JPY)':
+        raise ValueError('JBIS English career columns or earnings unit are missing')
+    months = {name: index for index, name in enumerate(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 1)}
+    courses = dict(zip(['SAPPORO', 'HAKODATE', 'FUKUSHIMA', 'NIIGATA', 'TOKYO', 'NAKAYAMA', 'CHUKYO', 'KYOTO', 'HANSHIN', 'KOKURA'], range(101, 111)))
+    courses.update({'MORIOKA': 210, 'MIZUSAWA': 211, 'KAMINOYAMA': 212, 'FUNABASHI': 219,
+                    'OHI': 220, 'KASAMATSU': 223, 'NAGOYA': 224, 'KOCHI': 231, 'SAGA': 232, 'ARAO': 233})
+    rows = []
+    for row in table.find_all('div', recursive=False)[1:]:
+        cells = row.find_all('div', recursive=False)
+        day = re.fullmatch(r'([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})', text(cells[0])) if len(cells) == 14 else None
+        if not day or day[1] not in months:
+            continue
+        date = calendar_date(int(day[3]), months[day[1]], int(day[2])).isoformat()
+        anchor = cells[2].select_one('a[href*="/race/result/"]')
+        race_url = urljoin(url, anchor['href']) if anchor else ''
+        timing = cells[10].find_all('span', recursive=False)
+        distance, distance_text = distance_measure(text(cells[5]))
+        rows.append({'race_id': race_identity(race_url), 'source_url': race_url, 'record_source': url,
+                     'date': date, 'track': text(cells[1]), 'course_code': courses.get(text(cells[1])),
+                     'name': text(cells[2]), 'place': text(cells[3]), 'surface': text(cells[4]),
+                     'distance': distance, 'distance_text': distance_text, 'condition': text(cells[6]),
+                     'field': number(text(cells[7])), 'number': number(text(cells[8])), 'popularity': number(text(cells[9])),
+                     'time': text(timing[0]) if timing else '', 'bodyweight': text(cells[12]),
+                     'earnings': number(text(cells[13])), 'earnings_currency': 'JPY', 'earnings_unit': 1})
+    return rows
+
+
+def supplement_entrant_records(race, profiles):
+    """Fill result fields from the same registered runner's JBIS career row."""
+    if not re.fullmatch(r'jbis-\d{8}-(?:1(?:0[1-9]|10)|2\d{2})-\d{2}', race.get('id', '')):
+        return
+    entrants = race.get('entrants', [])
+    places = [normalize_result_status(dict(row)).get('place') for row in entrants]
+    starters = sum(place not in ['取消', '除外'] for place in places)
+    for row, place in zip(entrants, places):
+        identity = horse_identity(row.get('horse', {}).get('url', ''))
+        profile = profiles.get(identity, {})
+        source = profile.get('source_url', '')
+        if not identity or not re.fullmatch(r'https://www\.jbis\.(?:or\.jp|jp)/horse/' + re.escape(identity) + r'/record/(?:all/)?', source):
+            continue
+        number = row.get('number')
+        if number is None or sum(other.get('number') == number for other in entrants) != 1:
+            continue
+        course_code = int(race['id'].split('-')[2])
+        matches = [record for record in profile.get('records', [])
+                   if record.get('date') == race.get('date') and (record.get('race_id') == race['id']
+                       or not record.get('race_id') and urlsplit(source).hostname == 'www.jbis.jp'
+                       and record.get('course_code') == (107 if course_code == 225 else course_code))]
+        if len(matches) != 1:
+            continue
+        record = matches[0]
+        same_place = str(record.get('place')) == str(place) or (
+            record.get('place') == '**' and place in ['取消', '除外', '中止', '失格'])
+        if (record.get('record_source') != source or record.get('number') != number
+                or not same_place
+                or record.get('field') not in [len(entrants), starters]
+                or not race.get('distance') or record.get('distance') != race['distance']
+                or row.get('time') and record.get('time') and row['time'] != record['time']):
+            continue
+        changed = False
+        for field in ['popularity', 'earnings']:
+            value = record.get(field)
+            if row.get(field) is not None or not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+                continue
+            if field == 'earnings':
+                unit = record.get('earnings_unit')
+                if record.get('earnings_currency') != 'JPY' or unit not in [1, 10000]:
+                    continue
+                value = value / 10000 if unit == 1 else value
+                row.update(earnings_currency='JPY', earnings_unit=10000)
+            row[field] = value
+            row.setdefault('field_sources', {})[field] = source
+            changed = True
+        if changed:
+            sources = race.setdefault('additional_sources', [])
+            if not any(item.get('url') == source for item in sources):
+                sources.append({'label': 'JBIS · 参赛马个人赛历', 'url': source})
 
 
 def parse_result(html, url):

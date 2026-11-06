@@ -4336,5 +4336,110 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual(race['earnings_currency'],'JPY')
 
 
+class EntrantCareerFieldTests(unittest.TestCase):
+    def fixture(self, amount=175.0):
+        source = 'https://www.jbis.or.jp/horse/0000165208/record/'
+        race = {'id': 'jbis-19870923-220-09', 'date': '1987-09-23', 'distance': 1700,
+                'entrants': [{'number': 4, 'place': '2', 'time': '1:50.3', 'earnings': None,
+                              'horse': {'url': 'https://www.jbis.or.jp/horse/0000165208/'}}]}
+        record = {'race_id': race['id'], 'date': race['date'], 'distance': 1700, 'field': 1,
+                  'number': 4, 'place': '2', 'time': '1:50.3', 'record_source': source,
+                  'earnings': amount, 'earnings_currency': 'JPY', 'earnings_unit': 10000}
+        return race, {'0000165208': {'source_url': source, 'records': [record]}}
+
+    def test_registered_runner_gets_actual_amount_and_source(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        race, profiles = self.fixture()
+        supplement_entrant_records(race, profiles)
+        self.assertEqual(race['entrants'][0]['earnings'], 175.0)
+        self.assertEqual(race['entrants'][0]['field_sources']['earnings'], profiles['0000165208']['source_url'])
+        self.assertEqual(len(race['additional_sources']), 1)
+        supplement_entrant_records(race, profiles)
+        self.assertEqual(len(race['additional_sources']), 1)
+
+    def test_printed_zero_is_distinct_from_missing_or_wrong_currency(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        for amount, currency, expected in [(0.0, 'JPY', 0.0), (None, 'JPY', None), (175.0, 'USD', None)]:
+            with self.subTest(amount=amount, currency=currency):
+                race, profiles = self.fixture(amount)
+                profiles['0000165208']['records'][0]['earnings_currency'] = currency
+                supplement_entrant_records(race, profiles)
+                self.assertEqual(race['entrants'][0]['earnings'], expected)
+
+    def test_other_race_runner_or_ambiguous_row_is_rejected(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        changes = [('race_id', 'jbis-19870924-220-09'), ('date', '1987-09-24'), ('number', 2),
+                   ('place', '3'), ('field', 2), ('distance', 1800), ('time', '1:51.3'),
+                   ('record_source', 'https://www.jbis.or.jp/horse/0000168314/record/')]
+        for field, value in changes:
+            with self.subTest(field=field):
+                race, profiles = self.fixture()
+                profiles['0000165208']['records'][0][field] = value
+                supplement_entrant_records(race, profiles)
+                self.assertIsNone(race['entrants'][0]['earnings'])
+        race, profiles = self.fixture()
+        profiles['0000165208']['records'] *= 2
+        supplement_entrant_records(race, profiles)
+        self.assertIsNone(race['entrants'][0]['earnings'])
+        race, profiles = self.fixture()
+        profiles['0000165208']['source_url'] = 'https://www.jbis.or.jp/horse/0000168314/record/'
+        supplement_entrant_records(race, profiles)
+        self.assertIsNone(race['entrants'][0]['earnings'])
+        race, profiles = self.fixture()
+        race['id'] = profiles['0000165208']['records'][0]['race_id'] = 'jbis-19870923-411-09'
+        supplement_entrant_records(race, profiles)
+        self.assertIsNone(race['entrants'][0]['earnings'])
+
+    def test_existing_result_value_is_preserved(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        race, profiles = self.fixture()
+        race['entrants'][0]['earnings'] = 200.0
+        supplement_entrant_records(race, profiles)
+        self.assertEqual(race['entrants'][0]['earnings'], 200.0)
+        self.assertNotIn('additional_sources', race)
+
+    def test_career_field_excludes_scratched_entries_and_keeps_reported_zero(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        race, profiles = self.fixture()
+        race['entrants'].append({'number': 8, 'place': '**', 'margin': 'EXCLUDED BY STEWARDS'})
+        supplement_entrant_records(race, profiles)
+        self.assertEqual(race['entrants'][0]['earnings'], 175.0)
+        race, profiles = self.fixture(0)
+        profiles['0000165208']['records'][0]['place'] = '**'
+        supplement_entrant_records(race, profiles)
+        self.assertIsNone(race['entrants'][0]['earnings'])
+        race['entrants'][0]['place'] = '中止'
+        supplement_entrant_records(race, profiles)
+        self.assertEqual(race['entrants'][0]['earnings'], 0)
+        self.assertEqual(race['entrants'][0]['place'], '中止')
+
+    def test_english_domestic_career_without_result_link_keeps_native_yen(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        source = 'https://www.jbis.jp/horse/0000168311/record/'
+        headers = ['Date', 'Course', 'Race Name (Grade)', 'FP', 'Track', 'Dist.', 'Cond.',
+                   'Entry', 'PP', 'WR', 'Finish Time', '1st Horse (2nd Horse)', 'Weight', 'Earnings(JPY)']
+        cells = ['Dec 29,1988', 'OHI', '<a tabindex="-1">TOKYO DAISHOTEN</a>', '2', 'DIRT',
+                 '3000M', 'FAST', '12', '1', '2', '<span>3:17.4</span><span>0.1</span>', 'Inari One(JPN)', '471 (+5)', '14,000,000']
+        table = '<div class="data-6-31"><div>' + ''.join('<div>'+v+'</div>' for v in headers) + '</div><div>' + ''.join('<div>'+v+'</div>' for v in cells) + '</div></div>'
+        records = parse_record(table, source)
+        self.assertEqual(records[0]['earnings'], 14000000)
+        self.assertEqual(records[0]['earnings_unit'], 1)
+        self.assertEqual(records[0]['race_id'], '')
+        runner = {'number': 1, 'place': '2', 'time': '3:17.4', 'earnings': None,
+                  'horse': {'url': 'https://www.jbis.or.jp/horse/0000168311/'}}
+        race = {'id': 'jbis-19881229-220-09', 'date': '1988-12-29', 'distance': 3000,
+                'entrants': [runner, *[{'number': n, 'horse': {}} for n in range(2, 13)]]}
+        profiles = {'0000168311': {'source_url': source, 'records': records}}
+        supplement_entrant_records(race, profiles)
+        self.assertEqual(runner['earnings'], 1400)
+        self.assertEqual(runner['earnings_unit'], 10000)
+        runner['earnings'] = None
+        records[0]['course_code'] = 223
+        supplement_entrant_records(race, profiles)
+        self.assertIsNone(runner['earnings'])
+        with self.assertRaisesRegex(ValueError, 'earnings unit'):
+            parse_record(table.replace('Earnings(JPY)', 'Earnings(USD)'), source)
+
+
 if __name__ == '__main__':
     unittest.main()

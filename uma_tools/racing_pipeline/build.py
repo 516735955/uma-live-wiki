@@ -13,7 +13,7 @@ import unicodedata
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
-from racing_pipeline.sources import horse_identity, horse_profile_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record
+from racing_pipeline.sources import horse_identity, horse_profile_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record, supplement_entrant_records
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
 from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
 from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role
@@ -881,6 +881,8 @@ def build():
     venue_codes={norm(record['track'].replace('競馬場','')):record['race_id'].split('-')[-2] for rows in regional.get('records',{}).values() for record in rows if record.get('track') and record.get('race_id')}
     venue_codes.update({norm(name):str(code) for name,code in {'札幌':101,'函館':102,'福島':103,'新潟':104,'東京':105,'中山':106,'中京':107,'京都':108,'阪神':109,'小倉':110}.items()})
     all_races = {**historical_races,**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
+    for race in all_races.values():
+        supplement_entrant_records(race, corpus.get('entrant_records', {}))
     from racing_pipeline.emirates import enrich_result
     for race_id, era_result in historical.get('era_races', {}).items():
         if race_id in all_races:
@@ -975,7 +977,7 @@ def build():
             fields=field_updates.get(row.get('number'))
             if fields:
                 row.update(fields)
-                row['field_sources']={key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','result_note']}
+                row.setdefault('field_sources', {}).update({key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','result_note']})
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
         if field_updates:race['sources'].append({'label':'netkeiba 赛果补充','url':member['source_url']})
