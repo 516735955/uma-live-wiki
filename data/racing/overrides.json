@@ -2181,6 +2181,13 @@
     "リンガスローレル": "林格斯桂冠",
     "M.G.R.": "M.G.R.",
     "West Side Story": "西区故事",
+    "Gainsborough Lady": "盖恩斯伯勒淑女",
+    "Quendom": "女王之境",
+    "Belle et Chere": "美丽而珍贵",
+    "Interprete": "诠释者",
+    "Queen of Victory": "胜利女王",
+    "Madge": "玛吉",
+    "Matoki": "马托基",
     "B.B.B.": "比比比",
     "Bee Bee Bee": "比比比",
     "プリマバレリーナ": "首席芭蕾舞者",
@@ -63554,6 +63561,13 @@
     }
   },
   "name_sources": {
+    "Gainsborough Lady": "https://www.ahonoora.com/fair_sport.html",
+    "Quendom": "https://www.jrha.or.jp/select/2010/pj157.pdf",
+    "Belle et Chere": "https://www.jbis.or.jp/horse/0000384155/",
+    "Interprete": "https://www.jrha.or.jp/select/2010/pj157.pdf",
+    "Queen of Victory": "https://www.jrha.or.jp/select/2010/pj157.pdf",
+    "Madge": "https://www.jbis.or.jp/horse/0000384155/",
+    "Matoki": "https://www.jbis.or.jp/horse/0000347642/",
     "West Side Story": "https://db.sp.netkeiba.com/horse/000a007f52/",
     "Don\u0027t Forget Me": "https://www.wpstud.com/Translation/Horse/HorseList.html",
     "Uncle Mo": "https://www.wpstud.com/Translation/Horse/HorseList.html",
@@ -66807,6 +66821,29 @@
           "source_url": "https://www.jbis.or.jp/horse/0000337904/"
         }
       },
+      "registered-1955105030": {
+        "name": "マルブツウイドー", "born": 1971, "role": "母",
+        "reported_parent": "registered-000a00b1dd",
+        "source": "https://www.ahonoora.com/marubutsu_widow.html",
+        "parent": {"id": "registered-000a02c951"}
+      },
+      "registered-1955104277": {
+        "name": "マルブツシャイン", "born": 1973, "role": "母",
+        "reported_parent": "registered-000a00b1dd",
+        "source": "https://w2.hba.or.jp/upload/9f9a517372da57d3c350f9ad420ff820/5a3dce2aaf3e5121d44357e31483eb3a.pdf",
+        "parent": {"id": "registered-000a02c951"}
+      },
+      "registered-000a01bd7f": {
+        "name": "Setting Trends", "born": 1996, "role": "父",
+        "reported_parent": "registered-000a01bd81",
+        "source": "https://www.raialeve.com.br/pdf/15_A_4d9658bd72da5.pdf",
+        "parent": {
+          "id": "jbis-0000347642", "ja": "Knifebox", "en": "Knifebox", "zh": "刀盒",
+          "profile": {"生年月日": "1988年", "性別": "牡", "毛色": "鹿毛", "産地": "USA"},
+          "parent_references": ["Diesis", "Matoki"],
+          "source_url": "https://www.jbis.or.jp/horse/0000347642/"
+        }
+      },
       "registered-000a00073f": {
         "name": "リスキイミス",
         "born": 1969,
@@ -66838,6 +66875,30 @@
       }
     },
     "netkeiba_profile_aliases": {
+      "000a0066a7": {
+        "ja": "フェンジー",
+        "en": "Fuenji",
+        "born": 1994,
+        "parents": ["Saumarez", "Belle et Chere"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a0066a7/",
+        "source": "https://www.jbis.or.jp/horse/0000384155/"
+      },
+      "000a006bee": {
+        "ja": "Mrs Siddons",
+        "en": "Mrs. Siddons",
+        "born": 1956,
+        "parents": ["Hard Sauce", "Gainsborough Lady"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a006bee/",
+        "source": "https://www.ahonoora.com/fair_sport.html"
+      },
+      "000a0114ba": {
+        "ja": "インヴァソール",
+        "en": "Invasor",
+        "born": 2002,
+        "parents": ["Candy Stripes", "Quendom"],
+        "profile_url": "https://db.sp.netkeiba.com/horse/000a0114ba/",
+        "source": "https://www.jrha.or.jp/select/2010/pj157.pdf"
+      },
       "1982109002": {
         "ja": "インマイキャップ",
         "en": "In My Cap",
