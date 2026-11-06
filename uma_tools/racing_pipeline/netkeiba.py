@@ -114,8 +114,8 @@ def horse_key(url):
     return found[1] if found else ''
 
 
-def registered_parent_pair_matches(primary, parents, profiles=()):
-    """Resolve parent spellings through linked registrations and maternal ancestors."""
+def registered_parent_pair_matches(primary, parents, profiles=(), name_aliases=None):
+    """Resolve parent spellings through linked registrations and sourced identity aliases."""
     def parent_name(value):
         """Normalize only sourced parent apostrophe typography."""
         raw = str(value or '').replace('’', "'").replace('′', "'").replace('＇', "'")
@@ -143,6 +143,24 @@ def registered_parent_pair_matches(primary, parents, profiles=()):
         spellings = {parent_name(own.get(field, '')) for field in ['name', 'en']} - {''}
         if own.get('id') != parent['id'] or horse_key(own.get('source_url', '')) != parent['id']:
             return False
+        alias = (name_aliases or {}).get(parent['id'], {})
+        alias_names = {parent_name(value) for value in alias.get('names', []) if value}
+        own_profile = own.get('profile', {})
+        born = re.match(r'^(\d{4})(?:年|[./-]|$)', str(own_profile.get('生年月日') or '').strip())
+        own_parents = {item.get('role'): item for item in own.get('parents', [])}
+        alias_source = urlsplit(alias.get('source', ''))
+        if (alias_names and {expected, observed}.issubset(alias_names)
+                and spellings.intersection(alias_names)
+                and horse_key(alias.get('profile_url', '')) == parent['id']
+                and born and str(alias.get('born', '')) == born[1]
+                and len(alias.get('parents', [])) == 2
+                and len(own.get('parents', [])) == 2 and set(own_parents) == {'父', '母'}
+                and all(parent_name(value) and parent_name(value) == parent_name(own_profile.get(role, ''))
+                        == parent_name(own_parents[role].get('name', ''))
+                        for role, value in zip(['父', '母'], alias['parents']))
+                and alias_source.scheme == 'https' and alias_source.hostname
+                and parent_sex_matches_role(own, parent['role'])):
+            spellings.update(alias_names)
         if {expected, observed}.issubset(spellings): continue
         numbered = numbered_pair(primary.get(parent['role'], ''), parent['name'])
         if numbered and parent['role'] == '父':
@@ -150,11 +168,9 @@ def registered_parent_pair_matches(primary, parents, profiles=()):
             if (own_identity and parent_name(own.get('name', '')) == observed
                     and len(own.get('parents', [])) == 2):
                 continue
-        own_profile = own.get('profile', {})
         dated = (profile_identity(own.get('name', ''), own_profile)
                  or re.fullmatch(r'\d{4}年?', own_profile.get('生年月日', '').strip()))
         grandparent_primary = {'父': primary.get('母の父', ''), '母': primary.get('母の母', '')}
-        own_parents = {item.get('role'): item for item in own.get('parents', [])}
         if any(parent_name(own_profile.get(role, '')) != parent_name(item.get('name', ''))
                for role, item in own_parents.items() if own_profile.get(role)):
             return False
@@ -164,12 +180,12 @@ def registered_parent_pair_matches(primary, parents, profiles=()):
                 return False
         if (parent['role'] != '母' or not numbered or parent_name(own.get('name', '')) != observed
                 or not dated or not all(grandparent_primary.values())
-                or not registered_parent_pair_matches(grandparent_primary, own.get('parents', []), known)):
+                or not registered_parent_pair_matches(grandparent_primary, own.get('parents', []), known, name_aliases)):
             return False
     return True
 
 
-def registered_profile_identity_matches(primary, incoming, registered, parent_profiles=()):
+def registered_profile_identity_matches(primary, incoming, registered, parent_profiles=(), name_aliases=None):
     """Accept only a strictly linked netkeiba profile whose source has year-only birth data."""
     if (not isinstance(primary, dict) or not isinstance(incoming, dict)
             or primary.get('id') != registered or incoming.get('id') != registered
@@ -194,7 +210,7 @@ def registered_profile_identity_matches(primary, incoming, registered, parent_pr
     observed_year = re.fullmatch(r'(\d{4})年?', observed)
     if not official_date or not observed_year or official_date[1] != observed_year[1]:
         return False
-    return registered_parent_pair_matches(primary.get('profile', {}), incoming.get('parents', []), parent_profiles)
+    return registered_parent_pair_matches(primary.get('profile', {}), incoming.get('parents', []), parent_profiles, name_aliases)
 
 
 def horse_profile(html, url, expected_name, identity_profiles=(), parent_profiles=(), approved_aliases=None):
@@ -233,7 +249,9 @@ def horse_profile(html, url, expected_name, identity_profiles=(), parent_profile
         alias_parents = alias.get('parents', [])
         source = urlsplit(alias.get('source', ''))
         if (normalized(expected_name) == normalized(alias.get('ja', ''))
-                and normalized(text(heading)) == normalized(alias.get('en', ''))
+                and re.search(r'[A-Za-z]', alias.get('en', ''))
+                and not re.search(r'[\u3040-\u30ff]', alias.get('en', ''))
+                and normalized(alias['en']) in {normalized(text(heading)), normalized(english)}
                 and born and str(alias.get('born', '')) == born[1]
                 and len(alias_parents) == 2
                 and all(normalized(parent['name']) == normalized(name) and normalized(name)
@@ -241,7 +259,7 @@ def horse_profile(html, url, expected_name, identity_profiles=(), parent_profile
                 and horse_key(alias.get('profile_url', '')) == registered
                 and source.scheme == 'https' and source.hostname):
             identity_source = alias['source']
-            english = text(heading)
+            if normalized(text(heading)) == normalized(alias['en']): english = text(heading)
     if not direct_name and not identity_source:
         def birthday(value):
             match = re.search(r'(\d{4})[年./-]\s*(\d+)[月./-]\s*(\d+)', value)
@@ -251,7 +269,7 @@ def horse_profile(html, url, expected_name, identity_profiles=(), parent_profile
         references = [item for item in identity_profiles
                       if pedigree_name(item.get('name')) == pedigree_name(expected_name)
                       and day and birthday(item.get('profile', {}).get('生年月日', '')) == day
-                      and registered_parent_pair_matches(item.get('profile', {}), parents, parent_profiles)
+                      and registered_parent_pair_matches(item.get('profile', {}), parents, parent_profiles, approved_aliases)
                       and urlsplit(item.get('source_url', '')).hostname in ['www.keiba.go.jp', 'www.jra.go.jp', 'jra.jp']]
         if not re.search(r'[A-Za-z]', text(heading)) or re.search(r'[\u3040-\u30ff]', text(heading)) or len(references) != 1:
             raise ValueError('netkeiba profile identity does not match the observed horse')

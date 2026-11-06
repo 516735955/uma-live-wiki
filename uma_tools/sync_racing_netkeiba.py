@@ -146,8 +146,10 @@ def browser_fetch(urls, refresh=False):
 
 def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=()):
     """Follow result links and three parent generations without creating horse pages."""
+    identities = read_json(ROOT/'data/racing/overrides.json', {}).get('source_identities', {})
     profiles = corrected_entrant_profiles(corpus.get('netkeiba_entrants', {}),
-        read_json(ROOT/'data/racing/overrides.json', {}).get('source_identities', {}).get('netkeiba_profile_corrections', {}))
+        identities.get('netkeiba_profile_corrections', {}))
+    approved_aliases = identities.get('netkeiba_profile_aliases', {})
     queue = {}; conflicts = set()
     for race in [*corpus.get('netkeiba_races', {}).values(), *additional_races]:
         if horse_ids and not any(row.get('prototype_id') in horse_ids for row in race['entrants']):
@@ -203,7 +205,7 @@ def entrant_profile_plan(corpus, horse_ids=(), refresh=False, additional_races=(
             current = profile_identity(observed['name'], observed['profile'])
             year_only_match = (failure in ['Entrant birthday or parent pair conflicts with the JRA profile',
                                            'netkeiba profile identity does not match the observed horse']
-                               and registered_profile_identity_matches(primary, observed, registered, profiles))
+                               and registered_profile_identity_matches(primary, observed, registered, profiles, approved_aliases))
             if (not year_only_match and (not current or current[1] != established[1])): continue
             if (not year_only_match and failure != 'netkeiba profile identity does not match the observed horse'
                     and current[0] != established[0]): continue
@@ -330,7 +332,7 @@ def collect_entrant_profiles(corpus, args):
                 except ValueError:
                     raise original_error
                 if not registered_profile_identity_matches(primary, profile, registered,
-                                                           corpus.get('netkeiba_entrants', {})):
+                                                           corpus.get('netkeiba_entrants', {}), approved_aliases):
                     raise original_error
             if (established and primary.get('en')
                     and pedigree_name(item['name']) in {pedigree_name(primary.get('name')), pedigree_name(primary.get('en'))}
@@ -345,15 +347,15 @@ def collect_entrant_profiles(corpus, args):
                 if (named_profile and named_profile.get('identity_source') == primary.get('source_url')
                         and named_profile.get('id') == registered and named_identity == established
                         and registered_parent_pair_matches(primary.get('profile', {}), named_profile.get('parents', []),
-                                                           corpus.get('netkeiba_entrants', {}))):
+                                                           corpus.get('netkeiba_entrants', {}), approved_aliases)):
                     profile = named_profile
             if profile['id'] != registered: raise ValueError('Entrant registration changed')
             incoming = profile_identity(profile['name'], profile['profile'])
             year_only_match = bool(established and registered_profile_identity_matches(
-                primary, profile, registered, corpus.get('netkeiba_entrants', {})))
+                primary, profile, registered, corpus.get('netkeiba_entrants', {}), approved_aliases))
             if established and (not year_only_match and
                                 (not incoming or established[:2] != incoming[:2] or
-                                 not registered_parent_pair_matches(primary.get('profile', {}), profile['parents'], corpus.get('netkeiba_entrants', {})))):
+                                 not registered_parent_pair_matches(primary.get('profile', {}), profile['parents'], corpus.get('netkeiba_entrants', {}), approved_aliases))):
                 raise ValueError('Entrant birthday or parent pair conflicts with the JRA profile')
             corpus.setdefault('netkeiba_entrants', {})[registered] = profile
             failures.pop(item['url'], None); saved += 1

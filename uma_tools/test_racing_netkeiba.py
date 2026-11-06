@@ -118,6 +118,60 @@ class NetkeibaSourceTests(unittest.TestCase):
                 collect_entrant_profiles(bad, SimpleNamespace(horse=None, refresh=False, cache_only=True, limit=10))
             self.assertNotIn(registered, bad.get('netkeiba_entrants', {}), changed)
 
+    def test_sourced_parent_aliases_keep_same_spelled_sire_and_mare_separate(self):
+        from copy import deepcopy
+        sire, dam = '000a000d54', '000a0061f7'
+        def profile(key, year, sex, father, mother):
+            return {'id': key, 'name': 'ローズリーフII',
+                    'source_url': 'https://db.sp.netkeiba.com/horse/'+key+'/',
+                    'profile': {'生年月日': str(year)+'年', '性別': sex, '父': father, '母': mother},
+                    'parents': [{'role': '父', 'name': father}, {'role': '母', 'name': mother}]}
+        profiles = {sire: profile(sire, 1984, '牡', 'Mill Reef', 'Rose Bowl'),
+                    dam: profile(dam, 1979, '牝', 'Secretariat', "Hatton's Rose")}
+        aliases = {key: {'names': ['ローズリーフ', 'ローズリーフII'],
+                         'born': year, 'parents': [father, mother],
+                         'profile_url': profiles[key]['source_url'], 'source': source}
+                   for key, year, father, mother, source in [
+                       (sire, 1984, 'Mill Reef', 'Rose Bowl', 'https://www.jbis.or.jp/horse/0000295888/pedigree/'),
+                       (dam, 1979, 'Secretariat', "Hatton's Rose", 'https://www.jbis.or.jp/horse/0000394267/') ]}
+        sire_row = [{'role': '父', 'id': sire, 'name': 'ローズリーフII'}, {'role': '母', 'id': 'other', 'name': 'Other Mare'}]
+        dam_row = [{'role': '父', 'id': 'other', 'name': 'Star Choice'}, {'role': '母', 'id': dam, 'name': 'ローズリーフII'}]
+        sire_primary, dam_primary = {'父': 'ローズリーフ', '母': 'Other Mare'}, {'父': 'Star Choice', '母': 'ローズリーフ'}
+        self.assertFalse(registered_parent_pair_matches(sire_primary, sire_row, profiles))
+        self.assertTrue(registered_parent_pair_matches(sire_primary, sire_row, profiles, aliases))
+        self.assertTrue(registered_parent_pair_matches(dam_primary, dam_row, profiles, aliases))
+        for change in [{'born': 1979}, {'parents': ['Secretariat', "Hatton's Rose"]},
+                       {'parents': ['Rose Bowl', 'Mill Reef']}, {'profile_url': profiles[dam]['source_url']},
+                       {'source': ''}, {'source': 'http://example.test/alias'}, {'names': ['ローズリーフ']}]:
+            invalid = {**aliases, sire: {**aliases[sire], **change}}
+            self.assertFalse(registered_parent_pair_matches(sire_primary, sire_row, profiles, invalid), change)
+        wrong_role = deepcopy(sire_row); wrong_role[0]['id'] = dam
+        self.assertFalse(registered_parent_pair_matches(sire_primary, wrong_role, profiles, aliases))
+        changed = deepcopy(profiles); changed[sire]['parents'][0]['name'] = 'Different Sire'
+        self.assertFalse(registered_parent_pair_matches(sire_primary, sire_row, changed, aliases))
+
+    def test_reviewed_alias_uses_only_the_same_registered_english_link(self):
+        key = '000a00653e'
+        url = 'https://db.sp.netkeiba.com/horse/'+key+'/'
+        html = ('<section class="ProfileHeader"><h1>ウインブルドン?</h1>'
+                '<a href="https://en.netkeiba.com/db/horse/'+key+'/">Wimbledon</a></section><table>'
+                '<tr><th>生年月日</th><td>1987年04月13日</td></tr>'
+                '<tr><th>父</th><td><a href="/horse/000a001340/">Blushing Groom</a></td></tr>'
+                '<tr><th>母</th><td><a href="/horse/000a0093da/">Tournament Star</a></td></tr></table>')
+        alias = {'ja': 'ウインブルドンII', 'en': 'Wimbledon', 'born': 1987,
+                 'parents': ['Blushing Groom', 'Tournament Star'], 'profile_url': url,
+                 'source': 'https://www.jbis.or.jp/horse/0000421332/'}
+        parsed = horse_profile(html, url, alias['ja'], approved_aliases={key: alias})
+        self.assertEqual((parsed['name'], parsed['en']), (alias['ja'], 'Wimbledon'))
+        self.assertEqual(parsed['identity_source'], alias['source'])
+        for bad in [html.replace('/horse/'+key+'/', '/horse/000a00653f/'),
+                    html.replace('1987年', '1988年'), html.replace('Tournament Star', 'Different Mare'),
+                    html.replace('en.netkeiba.com', 'example.test')]:
+            with self.assertRaises(ValueError):
+                horse_profile(bad, url, alias['ja'], approved_aliases={key: alias})
+        with self.assertRaises(ValueError):
+            horse_profile(html, url, alias['ja'])
+
     def test_bilingual_parent_names_require_the_linked_parent_registration(self):
         primary = {'父': 'Cozzene', '母': 'Jacky Max'}
         parents = [{'role': '父', 'id': '000a001bda', 'name': 'Cozzene'},
