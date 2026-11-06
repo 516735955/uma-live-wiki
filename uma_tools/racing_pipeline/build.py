@@ -1170,7 +1170,8 @@ def build():
         label,name_source=horse_name(raw['name'],'registered-'+registered)
         if name_source:item.update(zh=label,name_source=name_source)
         primary = corpus.get('jra_entrants', {}).get(registered, {}).get('profile', {})
-        if not registered_parent_pair_matches(primary, raw.get('parents', []), corpus.get('netkeiba_entrants', {})): continue
+        if not registered_parent_pair_matches(primary, raw.get('parents', []), corpus.get('netkeiba_entrants', {}),
+                                             overrides.get('source_identities', {}).get('netkeiba_profile_aliases', {})): continue
         parents = list(edges.get(hid, ['', '']))
         while len(parents) < 2: parents.append('')
         for parent in raw.get('parents', []):

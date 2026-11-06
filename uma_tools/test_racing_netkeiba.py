@@ -172,6 +172,25 @@ class NetkeibaSourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             horse_profile(html, url, alias['ja'])
 
+    def test_reviewed_old_kana_spelling_requires_the_registered_year_and_parent_pair(self):
+        key = '000a00236c'
+        url = 'https://db.sp.netkeiba.com/horse/'+key+'/'
+        html = ('<section class="ProfileHeader"><h1>第四ウヱツデイングサーフ</h1></section><table>'
+                '<tr><th>生年月日</th><td>1930年</td></tr>'
+                '<tr><th>父</th><td><a href="/horse/000a000a01/">シアンモア</a></td></tr>'
+                '<tr><th>母</th><td><a href="/horse/000a000a02/">ウヱツデイングサーフ</a></td></tr></table>')
+        alias = {'names': ['第四ウエツデイングサーフ', '第四ウヱツデイングサーフ'], 'born': 1930,
+                 'parents': ['シアンモア', 'ウヱツデイングサーフ'], 'profile_url': url,
+                 'source': 'https://www.jbis.or.jp/horse/0000375706/'}
+        profile = horse_profile(html, url, alias['names'][0], approved_aliases={key: alias})
+        self.assertEqual(profile['name'], alias['names'][0])
+        self.assertEqual(profile['en'], '')
+        self.assertEqual(profile['profile']['生年月日'], '1930年')
+        for changes in [{'names': alias['names'][:1]}, {'born': 1931}, {'parents': list(reversed(alias['parents']))},
+                        {'profile_url': url.replace(key, '000a00236d')}, {'source': ''}]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                horse_profile(html, url, alias['names'][0], approved_aliases={key: {**alias, **changes}})
+
     def test_brazilian_english_country_tag_keeps_the_registered_year_identity(self):
         key = '1997190003'
         primary = {'id': key, 'name': 'キャグニー', 'en': 'Cagney（BRZ）',
