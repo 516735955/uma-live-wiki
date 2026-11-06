@@ -172,6 +172,51 @@ class NetkeibaSourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             horse_profile(html, url, alias['ja'])
 
+    def test_brazilian_english_country_tag_keeps_the_registered_year_identity(self):
+        key = '1997190003'
+        primary = {'id': key, 'name': 'キャグニー', 'en': 'Cagney（BRZ）',
+                   'source_url': 'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101997190003/33',
+                   'profile': {'生年月日': '1997年10月3日', '父': 'Roy', '母': 'Donnegalle'}}
+        incoming = {'id': key, 'name': 'Cagney', 'source_url': 'https://db.sp.netkeiba.com/horse/'+key+'/',
+                    'profile': {'生年月日': '1997年'},
+                    'parents': [{'role': '父', 'id': 'sire', 'name': 'Roy'}, {'role': '母', 'id': 'dam', 'name': 'Donnegalle'}]}
+        self.assertTrue(registered_profile_identity_matches(primary, incoming, key))
+        self.assertEqual(incoming['profile']['生年月日'], '1997年')
+        self.assertFalse(registered_profile_identity_matches(primary, {**incoming, 'id': '1997190004'}, key))
+
+    def test_official_full_birthday_accepts_a_separately_verified_parent_spelling(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        key, sire = '1982109005', '000a013c54'
+        url = 'https://db.sp.netkeiba.com/horse/'+key+'/'
+        html = ('<section class="ProfileHeader"><h1>Bonecrusher</h1></section><table>'
+                '<tr><th>生年月日</th><td>1982年09月17日</td></tr>'
+                '<tr><th>父</th><td><a href="/horse/'+sire+'/">Pag-Asa</a></td></tr>'
+                '<tr><th>母</th><td><a href="/horse/000a01417c/">Imitation</a></td></tr></table>')
+        primary = {'id': key, 'name': 'ボーンクラッシャー', 'en': 'Bonecrusher',
+                   'source_url': 'https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101982109005/33',
+                   'profile': {'生年月日': '1982年9月17日', '父': 'PagーAsa(AUS)', '母': 'Imitation'}}
+        own = {'id': sire, 'name': 'Pag-Asa', 'source_url': 'https://db.sp.netkeiba.com/horse/'+sire+'/',
+               'profile': {'生年月日': '1975年', '性別': '牡', '父': 'Kaoru Star', '母': 'Admire'},
+               'parents': [{'role': '父', 'id': '000a001af4', 'name': 'Kaoru Star', 'source_url': 'https://db.sp.netkeiba.com/horse/000a001af4/'},
+                           {'role': '母', 'id': '000a013c53', 'name': 'Admire', 'source_url': 'https://db.sp.netkeiba.com/horse/000a013c53/'}]}
+        alias = {'names': ['PagーAsa', 'Pag-Asa'], 'born': 1975, 'parents': ['Kaoru Star', 'Admire'],
+                 'profile_url': own['source_url'], 'source': 'https://www.jbis.or.jp/horse/0000151253/'}
+        def corpus():
+            return {'jra_entrants': {key: primary}, 'netkeiba_entrants': {sire: own},
+                    'netkeiba_races': {'race': {'entrants': [{'horse': {'name': 'Bonecrusher', 'url': url}}]}},
+                    'netkeiba_failures': {}}
+        args = SimpleNamespace(horse=None, refresh=False, cache_only=True, limit=1)
+        for aliases, accepted in [({sire: alias}, True), ({}, False), ({sire: {**alias, 'born': 1974}}, False)]:
+            data = corpus()
+            config = {'source_identities': {'netkeiba_profile_aliases': aliases}}
+            with patch('sync_racing_netkeiba.cached', return_value=html), patch('sync_racing_netkeiba.read_json', return_value=config):
+                collect_entrant_profiles(data, args)
+            self.assertEqual(key in data['netkeiba_entrants'], accepted)
+            if accepted:
+                self.assertEqual(data['netkeiba_entrants'][key]['name'], primary['name'])
+                self.assertEqual(data['netkeiba_entrants'][key]['en'], 'Bonecrusher')
+
     def test_bilingual_parent_names_require_the_linked_parent_registration(self):
         primary = {'父': 'Cozzene', '母': 'Jacky Max'}
         parents = [{'role': '父', 'id': '000a001bda', 'name': 'Cozzene'},

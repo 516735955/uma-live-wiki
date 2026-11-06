@@ -99,7 +99,7 @@ def horse_profile_identity(url):
 
 def pedigree_name(value):
     value = unicodedata.normalize('NFKC',str(value or '')).casefold()
-    value = re.sub(r'\((?:jpn|usa|gb|ire|fr|can|aus|nz|ger|arg|chi|ity)\)|\s+','',value)
+    value = re.sub(r'\((?:jpn|usa|gb|ire|fr|can|aus|nz|ger|arg|brz|chi|ity)\)|\s+','',value)
     return value.translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
 
 

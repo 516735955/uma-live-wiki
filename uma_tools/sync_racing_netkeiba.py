@@ -345,7 +345,7 @@ def collect_entrant_profiles(corpus, args):
                     named_profile = None
                 named_identity = profile_identity(named_profile.get('name', ''), named_profile.get('profile', {})) if named_profile else None
                 if (named_profile and named_profile.get('identity_source') == primary.get('source_url')
-                        and named_profile.get('id') == registered and named_identity == established
+                        and named_profile.get('id') == registered and named_identity and named_identity[:2] == established[:2]
                         and registered_parent_pair_matches(primary.get('profile', {}), named_profile.get('parents', []),
                                                            corpus.get('netkeiba_entrants', {}), approved_aliases)):
                     profile = named_profile
