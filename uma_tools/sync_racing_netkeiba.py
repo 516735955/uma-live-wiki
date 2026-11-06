@@ -303,6 +303,13 @@ def collect_entrant_profiles(corpus, args):
             consecutive_failures = 0
             if index % 20 == 0: print(f'netkeiba public profiles read {index}/{min(len(urls),args.limit)}', flush=True)
             time.sleep(1.2)
+    def official_jra_registration(primary, registered):
+        source = urlsplit(primary.get('source_url', ''))
+        cname = parse_qs(source.query).get('CNAME', [])
+        return (primary.get('id') == registered
+                and source.scheme == 'https' and source.hostname in ['www.jra.go.jp', 'jra.go.jp']
+                and source.path == '/JRADB/accessU.html' and len(cname) == 1
+                and bool(re.fullmatch(r'pw01dud(?:00|10)' + re.escape(registered) + r'/[0-9a-fA-F]+', cname[0])))
     for registered, item in sorted(planned.items(), key=lambda entry: -entry[1].get('depth', 0)):
         if item['url'] in temporarily_unavailable: continue
         html = public_pages.get(item['url']) or cached(item['url'], public=True)
@@ -325,6 +332,21 @@ def collect_entrant_profiles(corpus, args):
                 if not registered_profile_identity_matches(primary, profile, registered,
                                                            corpus.get('netkeiba_entrants', {})):
                     raise original_error
+            if (established and primary.get('en')
+                    and pedigree_name(item['name']) in {pedigree_name(primary.get('name')), pedigree_name(primary.get('en'))}
+                    and normalized(profile.get('name')) != normalized(primary.get('name'))
+                    and official_jra_registration(primary, registered)):
+                try:
+                    named_profile = horse_profile(html, item['url'], primary['name'], identity_profiles,
+                                                  corpus.get('netkeiba_entrants', {}), approved_aliases)
+                except ValueError:
+                    named_profile = None
+                named_identity = profile_identity(named_profile.get('name', ''), named_profile.get('profile', {})) if named_profile else None
+                if (named_profile and named_profile.get('identity_source') == primary.get('source_url')
+                        and named_profile.get('id') == registered and named_identity == established
+                        and registered_parent_pair_matches(primary.get('profile', {}), named_profile.get('parents', []),
+                                                           corpus.get('netkeiba_entrants', {}))):
+                    profile = named_profile
             if profile['id'] != registered: raise ValueError('Entrant registration changed')
             incoming = profile_identity(profile['name'], profile['profile'])
             year_only_match = bool(established and registered_profile_identity_matches(
