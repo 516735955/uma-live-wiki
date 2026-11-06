@@ -32,7 +32,6 @@
     "Wee Cushla": "小库什拉",
     "ウヱツデイングサーフ": "婚礼海浪",
     "ウエツデイングサーフ": "婚礼海浪",
-    "第四ウエツデイングサーフ": "第四婚礼海浪",
     "Aurreko": "奥雷科",
     "Estrofa": "诗节",
     "Perle d'Ambre": "琥珀珠",
@@ -47648,6 +47647,50 @@
     }
   ],
   "people": {
+    "person-阿部時男": {
+      "images": [{"url": "/data/racing/media/abe-tokio-2001.webp", "original": "/data/racing/media/abe-tokio-2001-original.jpg", "download_url": "https://image.space.rakuten.co.jp/d/strg/ctrl/9/e4c95f07827aa70d6fd8fda32603faa704bd5844.99.9.9.3.jpeg", "label": "阿部时男 · 2001年12月1900胜纪念活动肖像", "source": "https://plaza.rakuten.co.jp/dailykeiba/diary/202205260000/", "credit": "横川典视 / 乐天竞马"}]
+    },
+    "person-b.ラウス": {"images":[{"url":"/data/racing/media/brian-rouse-jockeypedia.webp","original":"/data/racing/media/brian-rouse-jockeypedia-original.jpg","download_url":"https://sites.google.com/sitesv-images-rt/AMxu72vZ6ZIXhPcmkIbtJFxEJe4A25GrtUqQbJt59AnM1lYvfzGkEp7Ig-juAHwZ2jld6qbc8q9PaftVn8Nt7BlMZN99noT6QJEbYOk-shtDzOCZuUqlxDFbBKQ5qPry3RTkgaQb9Wc5P3L3D_8e_R-pPbpVgDwqOyUT85LuGdNGSiS_R4jrbnNFY6ao9ANiGVg=w1280","label":"B.劳斯（Brian Rouse）· 骑师服历史肖像","source":"https://sites.google.com/view/jockeys-r/brian-rouse","credit":"Jockeys-R / Jockeypedia · 摄影者与拍摄时间未注明"}]},
+    "person-g.バクスター": {"images":[{"url":"/data/racing/media/geoff-baxter-jockeypedia.webp","original":"/data/racing/media/geoff-baxter-jockeypedia-original.jpg","download_url":"https://sites.google.com/sitesv-images-rt/AMxu72uzqhtg2cYQIBJwpwFR84IOPGYiAeWuiVnBGyf5_FNJDwYpG6ZyjqHGiwTdLgLYIPqlo5OtV9qTLN4_e4D-tJUyD3CD_GxiZTqiqYo2CHUsxgH00souf030Yt25klUs-RtY4xECtK1B1NHNDT1awcz5AjSqWaYdp_VC_J__uS0WxLu-tRV1YWWkpe4lWhnhmRh_nA7v3Ed4OOLZBa0=w1280","label":"G.巴克斯特（Geoff Baxter）· 骑师服历史肖像","source":"https://sites.google.com/view/jockeypediatrial/baxter-geoff","credit":"Jockeypedia · 摄影者与拍摄时间未注明"}]},
+    "person-ericlegrix": {"images":[{"url":"/data/racing/media/eric-legrix-longchamp-1985.webp","original":"/data/racing/media/eric-legrix-longchamp-1985-original.jpg","download_url":"https://idolhorse.com/wp-content/uploads/2025/11/Legrix2.jpg","label":"李格力（左侧戴骑师帽）与比安科尼（中央）· 1985年隆尚凯旋门赏现场","source":"https://idolhorse.com/horse-racing-news/world/abu-dhabi-is-eric-legrixs-new-frontier-sagace-is-forever-his-past/","credit":"Chris Smith / Idol Horse"}]},
+    "person-t.アイヴス": {
+      "zh": "托尼·艾夫斯", "en": "Tony Ives", "aliases": ["T. Ives", "Tony Alexander Ives"],
+      "sources": [{"label": "Racing Post · 生平及1986年苏格兰德比骑乘身份", "url": "https://www.racingpost.com/news/britain/he-was-one-of-my-best-pals-in-the-weighing-room-classic-winning-jockey-tony-ives-dies-at-the-age-of-74-aKvXd2R1gGWc/"}],
+      "images": [{"url": "/data/racing/media/tony-ives-racingpost.webp", "original": "/data/racing/media/tony-ives-racingpost-original.jpg", "download_url": "https://s3-eu-west-1.amazonaws.com/prod-media-racingpost/prod/images/169_1008/d25d546c89b4-tony-ives.jpg", "label": "托尼·艾夫斯 · 骑师服肖像", "source": "https://www.racingpost.com/news/britain/he-was-one-of-my-best-pals-in-the-weighing-room-classic-winning-jockey-tony-ives-dies-at-the-age-of-74-aKvXd2R1gGWc/", "credit": "Racing Post · 该肖像未单列摄影者"}]
+    },
+    "person-alane.goldberg": {
+      "images": [{"url": "/data/racing/media/alan-goldberg-monmouth-2019.webp", "original": "/data/racing/media/alan-goldberg-monmouth-2019-original.jpg", "download_url": "https://cms-images.bloodhorse.com/i/bloodhorse-images/2019/09/4de17d77d85b4f3fa14f4e8cb3235539.jpg?preset=medium", "label": "艾伦·戈德伯格（右）· 2019年9月1日Monmouth Park胜利合影", "source": "https://www.truenicks.com/articles/259514/ashview-colts-neck-partnership-breeds-belmont-exacta", "credit": "Bill Denver / EQUI-PHOTO；BloodHorse / TrueNicks"}]
+    },
+    "person-d.ウォルシュ": {
+      "images": [{"url": "/data/racing/media/david-walsh-racingandsports.webp", "original": "/data/racing/media/david-walsh-racingandsports-original.jpg", "download_url": "https://resource11.racingandsports.com.au/Photos/photogallery/large/2014/Jockey-DAVID_WALSH-84530-636x424-C.jpg", "label": "D.沃尔什（David Walsh）· 骑马庆祝照片", "source": "https://www.racingandsports.com.au/news/racing/news/2017-01-11/nz-record-holding-jockey-walsh-retires/389808", "credit": "Racing and Sports"}]
+    },
+    "person-rsdye": {
+      "images": [{"url": "/data/racing/media/shane-dye-johntapp.webp", "original": "/data/racing/media/shane-dye-johntapp-original.jpg", "download_url": "https://pbcdn1.podbean.com/imglogo/ep-logo/pbblog2925005/Image_10_-_Unsaddling_a_winner_in_the_late_1990s_-_courtesy_Steve_Hart_Photographicsacipd.jpg", "label": "戴胜 · John Tapp Racing采访所载骑师服照片", "source": "https://johntapp.podbean.com/e/episode-261-shane-dye/", "credit": "Steve Hart Photographics / John Tapp Racing"}]
+    },
+    "person-gary-williamsmoore": {
+      "images": [{"url": "/data/racing/media/gary-william-moore.webp", "original": "/data/racing/media/gary-william-moore-original.jpg", "download_url": "https://www.dynamicsyndications.com/site/Dynamic_Syndications/filesystem/images/TRAINER-PHOTOS/GARY%20MOORE/GaryMoore01.jpg", "label": "摩加利 · Dynamic Syndications人物介绍所载肖像", "source": "https://www.dynamicsyndications.com/dynamic-trainer-profiles/gary-moore", "credit": "Dynamic Syndications · 摄影者未注明"}]
+    },
+    "person-f.パーマー": {
+      "images": [{"url": "/data/racing/media/freddie-palmer-racingpost.webp", "original": "/data/racing/media/freddie-palmer-racingpost-original.jpg", "download_url": "https://s3-eu-west-1.amazonaws.com/prod-media-racingpost/prod/images/169_1008/abde6cd3eca6-77548.jpg", "label": "弗雷迪·帕尔默与1955年德比冠军Phil Drake", "source": "https://www.racingpost.com/news/derby-winning-jockey-freddie-palmer-dies-aged-88-ahTwr9v9qSM3/", "credit": "Barron / Racing Post"}]
+    },
+    "person-阿部正太郎": {
+      "images": [{"url": "/data/racing/media/abe-shotaro-1947.webp", "original": "/data/racing/media/abe-shotaro-1947-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Abe_Shotaro.JPG", "label": "阿部正太郎 · 1947年《朝日画报》所载照片", "source": "https://commons.wikimedia.org/wiki/File:Abe_Shotaro.JPG", "credit": "朝日新闻社 · Public domain"}]
+    },
+    "person-田中和一郎": {
+      "images": [{"url": "/data/racing/media/tanaka-waichiro-historical.webp", "original": "/data/racing/media/tanaka-waichiro-historical-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Tanaka_Waichiro.jpg", "label": "田中和一郎 · 历史肖像", "source": "https://commons.wikimedia.org/wiki/File:Tanaka_Waichiro.jpg", "credit": "作者不详 · Public domain"}]
+    },
+    "person-古川文貴": {
+      "images": [{"url":"/data/racing/media/furukawa-fumitaka.webp","original":"/data/racing/media/furukawa-fumitaka-original.jpg","download_url":"https://image.jimcdn.com/app/cms/image/transf/dimension=550x1024:format=jpg/path/s3b4242f600665d1d/image/icf9b2353b8735922/version/1437451462/image.jpg","label":"古川文贵（左）与春乌拉拉 · 2015年重逢","source":"https://mf-urara.jimdoweb.com/2015/07/21/%E5%AC%89%E3%81%97%E3%81%84%E5%86%8D%E4%BC%9A/","credit":"春うららの会"}]
+    },
+    "person-伊藤強一": {
+      "images": [{"url":"/data/racing/media/ito-kyoichi.webp","original":"/data/racing/media/ito-kyoichi-original.jpg","download_url":"https://image.space.rakuten.co.jp/lg01/27/0000458227/46/img69804d4bzikczj.jpeg","label":"伊藤强一 · 2008年笠松采访肖像","source":"https://plaza.rakuten.co.jp/dailykeiba/diary/200807270000/","credit":"高桥华代子 / 乐天竞马"}]
+    },
+    "person-高橋三郎": {
+      "images": [{"url": "/data/racing/media/takahashi-saburo-nar-2013.webp", "original": "/data/racing/media/takahashi-saburo-nar-2013-original.jpg", "download_url": "https://www.keiba.go.jp/furlong/2013/close/img/140213-26_big.jpg", "label": "高桥三郎（左起第三人）· NAR Grand Prix 2013颁奖活动合影", "source": "https://www.keiba.go.jp/furlong/2013/close/140213.html", "credit": "いちかんぽ / NAR web Furlong；活动于2014年2月6日举行"}]
+    },
+    "person-鷲見昌勇": {
+      "images": [{"url": "/data/racing/media/sumi-masao-gifu.webp", "original": "/data/racing/media/sumi-masao-gifu-original.jpg", "download_url": "https://gifu-np.ismcdn.jp/mwimgs/b/c/-/img_bc66898992e081760c0015a39ac9eacb102278.jpg", "label": "鹫见昌勇（右）· 2005年小栗帽笠松返乡活动", "source": "https://www.gifu-np.co.jp/articles/-/271744", "credit": "岐阜新闻 · 2023年采访报道所载历史照片"}]
+    },
     "person-w.スウィンバーン": {
       "en": "Walter Swinburn",
       "images": [{"url": "/data/racing/media/walter-swinburn-irishracing.webp", "original": "/data/racing/media/walter-swinburn-irishracing-original.jpg", "download_url": "https://www.irishracing.com/photo_jpeg/J3161238411017.jpg", "label": "沃尔特·斯温伯恩 · 骑师时期肖像", "source": "https://www.irishracing.com/news/swinburn-death-due-to-a-fall-from-window/180715", "credit": "Healy Racing Photos / IrishRacing.com"}]
@@ -47665,6 +47708,7 @@
       "images": [{"url": "/data/racing/media/gianfranco-dettori-oldgold.webp", "original": "/data/racing/media/gianfranco-dettori-oldgold-original.jpg", "download_url": "https://ogr-prod.s3.eu-west-2.amazonaws.com/sanity/5361b4fe-c4ab-1974-992978502641ba3f-", "label": "詹弗兰科·戴图理（右）与儿子兰弗兰科合影", "source": "https://new.oldgoldracing.com/content-hub/dettori-and-son/", "credit": "Old Gold Racing · Dettori and Son报道配图"}]
     },
     "person-l.アタード": {
+      "images": [{"url": "/data/racing/media/larry-attard-hall-2014.webp", "original": "/data/racing/media/larry-attard-hall-2014-original.png", "download_url": "https://ozmalta.com/wp-content/uploads/NEWS44.pdf", "pdf_crop": {"page": 14, "dpi": 144, "x": 75, "y": 600, "width": 550, "height": 440, "caption": ["Larry Attard", "Sid Attard"]}, "label": "拉里·阿塔德（左）欢迎兄弟Sid入选名人堂 · 2014年6月刊所载合影", "source": "https://ozmalta.com/wp-content/uploads/NEWS44.pdf#page=14", "credit": "Maltese E-Newsletter第44期 · 摄影者未注明"}],
       "zh": "拉里·阿塔德", "en": "Larry Attard", "aliases": ["L. Attard"],
       "sources": [{"label": "Los Angeles Times · 1988年乐富门国际锦标骑手身份", "url": "https://www.latimes.com/archives/la-xpm-1988-12-03-sp-744-story.html"}]
     },
@@ -47895,6 +47939,7 @@
     },
     "person-宮浦正行": {
       "roles": ["jockey", "trainer"],
+      "images": [{"url":"/data/racing/media/miyaura-masayuki.webp","original":"/data/racing/media/miyaura-masayuki-original.jpg","download_url":"https://www.nikkansports.com/keiba/news/img/202209130000754-w1300_0.jpg","label":"宫浦正行（右）与Kit Peak · 2014年9月9日","source":"https://www.nikkansports.com/keiba/photonews/photonews_nsInc_202209130000754-0.html","credit":"日刊体育 · 宫浦正行退役报道所载历史照片"}],
       "facts": [["生日", "1952-11-20"]],
       "identities": {
         "jockey": {"status": "已退役", "facts": [["生日", "1952-11-20"], ["首次获照", "1969-03-31"], ["首次骑乘", "1969-04-10"], ["首次胜利", "1969-06-17"], ["退役", "2003-05-31"]], "paragraphs": [{"title": "骑手经历", "text": "1969年取得骑手执照，曾策骑初芝王赢得1978年羽田杯、东京德比、东京王冠赏和东京大赏典。与稻荷一搭档赢得1987年东京湾杯、东京王冠赏及1988年东京大赏典，2003年5月31日结束骑手生涯。"}]},
@@ -48364,6 +48409,10 @@
       "sources": [{"label": "JBIS 春乌拉拉生产登记", "url": "https://www.jbis.or.jp/horse/0000307965/"}, {"label": "HBA 信田牧场所在地与生产登记（2024）", "url": "https://w2.hba.or.jp/upload/5a3c94321983759c4d44c1e742146e87/f2928618cbb35becb94c24e4aca11ccb.pdf"}, {"label": "JBBA 三石生产者年度表彰（2022）", "url": "https://uma-furusato.com/news/entry-59470.html"}]
     },
     "farm-0000000810": {
+      "images": [
+        {"url": "/data/racing/media/tosho-pasture-2013.webp", "original": "/data/racing/media/tosho-pasture-2013-original.jpg", "download_url": "https://uma-furusato.com/compo/img/topics/tour_rep2013/130927_03_05.jpg", "label": "东商牧场放牧地与东商变革母子 · 2013年9月27日", "source": "https://uma-furusato.com/topics/tour_rep2013/tour_rep2.html", "credit": "竞走马故乡案内所 / JBBA"},
+        {"url": "/data/racing/media/tosho-boy-memorial-2004.webp", "original": "/data/racing/media/tosho-boy-memorial-2004-original.jpg", "download_url": "https://uma-furusato.com/archives/011/202103/7fa29bd7af0bd41ff29fdb68b8453fbd8b36480df039dc13ec016c079be8c7b3.jpg", "label": "东商牧场内的东商男孩墓碑 · 2004年报道所载", "source": "https://uma-furusato.com/winner_info/36739.html", "credit": "竞走马故乡案内所 / JBBA"}
+      ],
       "zh": "东商牧场",
       "aliases": ["东商产业株式会社东商牧场", "藤正牧场", "トウショウ産業株式会社トウショウ牧場"],
       "country": "日本",
@@ -48396,6 +48445,7 @@
       "sources": [{"label": "JBBA 早田牧场原工作人员采访（2004）", "url": "https://uma-furusato.com/winner_info/36571.html"}, {"label": "JBBA 新冠支场停业与繁殖牝马去向（2006）", "url": "https://uma-furusato.com/winner_info/36957.html"}]
     },
     "farm-0000001214": {
+      "images": [{"url": "/data/racing/media/sasaki-farm-entrance.webp", "original": "/data/racing/media/sasaki-farm-entrance-original.jpg", "download_url": "https://meiba.jp/img/farm/713/1000082_3.JPG", "label": "佐佐木牧场入口与设施 · 拍摄时期未注明", "source": "https://meiba.jp/horses/view/1991104935/news/3", "credit": "meiba.jp · 引退名马"}],
       "country": "日本",
       "description": "位于北海道旧门别町、由佐佐木家延续经营的纯血马生产牧场。",
       "facts": [["地区", "北海道沙流郡日高町（旧门别町）"], ["职能", "纯血马生产与繁殖"]],
@@ -51234,6 +51284,7 @@
       ]
     },
     "course-エヴリ": {
+      "images": [{"url":"/data/racing/media/evry-leparisien.webp","original":"/data/racing/media/evry-leparisien-original.jpg","download_url":"https://cloudfront-eu-central-1.images.arcpublishing.com/leparisien/IXOGXUDNKNCAEHVBE7ZZD4CVS4.jpg","label":"埃夫里旧赛马场 · 2016年停用后的看台","source":"https://www.leparisien.fr/essonne-91/evry-91000/l-hippodrome-d-evry-un-voyage-dans-les-annees-1970-01-03-2016-5590071.php","credit":"Mathieu Murillo / Mouvements Libres；Le Parisien"}],
       "tracks": [{"name": "历史平地赛道", "period": "1969–1973年建设档案", "facts": [["场地地形", "平坦用地"], ["赛道区域面积", "约23公顷（初建）"]], "description": "初建时针对透水性较低的土壤铺设地下排水系统。面积为建设档案中的赛道区域面积，不是赛道周长。", "source": "https://inventaire.iledefrance.fr/dossier/pdf/e9356a76-788f-45f2-bd23-ba424b111afd/hippodrome-d-evry.pdf#page=2"}],
       "zh": "埃夫里旧赛马场",
       "ja": "エヴリ",
@@ -51422,6 +51473,7 @@
       ]
     },
     "course-プケコヘ": {
+      "images": [{"url":"/data/racing/media/pukekohe-westbury.webp","original":"/data/racing/media/pukekohe-westbury-original.jpg","download_url":"https://westburystud.com/application/files/1017/0235/0357/Wallen_-_Auckland_Thoroughbred_Racing.jpg","label":"普基科希赛马场 · Wallen比赛照片","source":"https://westburystud.com/stud-farm/keep-up-to-date/news/promising-wallen-opens-account","credit":"Auckland Thoroughbred Racing / Westbury Stud"}],
       "tracks": [{"name": "平地草地赛道", "period": "NZTR场地目录，2026年11月核对", "facts": [["主赛道长度", "1918米"], ["终点前直线", "447米"]], "source": "https://loveracing.nz/RaceInfo/Clubs-And-Courses/26/Racecourse.aspx"}],
       "zh": "普基科希赛马场",
       "ja": "プケコヘ",
@@ -51474,6 +51526,7 @@
       ]
     },
     "course-ヘイスティングス": {
+      "images": [{"url":"/data/racing/media/hastings-nztr.webp","original":"/data/racing/media/hastings-nztr-original.png","download_url":"https://nztr.co.nz/sites/nztrindustry/files/2026-03/81ad6708-e6db-4ff9-8dad-8a9be81271d7.png","label":"希士庭赛马场 · 2026年3月赛道修复报道配图","source":"https://nztr.co.nz/news/hawkes-bay-recambering-project-update","credit":"New Zealand Thoroughbred Racing"}],
       "tracks": [{"name": "平地草地赛道", "period": "2026年9月12日赛会资料", "facts": [["转向", "左回"], ["赛道长度", "1700米"], ["终点前直线", "375米"]], "source": "https://loveracing.nz/raceinfo/55940/meeting-overview.aspx"}],
       "zh": "希士庭赛马场",
       "ja": "ヘイスティングス",
@@ -51565,8 +51618,8 @@
         }
       ],
       "tracks": [
-        {"name": "草地赛场", "period": "2026/27场地分类", "facts": [["类别", "都会场地"]], "source": "https://nztr.co.nz/news/club-venue-categorisation-update"},
-        {"name": "合成跑道", "period": "2026/27场地分类", "facts": [["类别", "社区场地"]], "source": "https://nztr.co.nz/news/club-venue-categorisation-update"}
+        {"name": "草地赛场", "period": "周长采用2021年俱乐部年报；分类采用2026/27名单", "facts": [["周长", "2400米"], ["类别", "都会场地"]], "source": "https://racing.riccartonpark.nz/sites/riccartonpark/files/2022-06/Annual%20Report-2021-%20CJC.pdf#page=11"},
+        {"name": "合成跑道", "period": "2021年启用后；尺寸采用2025年4月复核，分类采用2026/27名单", "facts": [["周长", "1914米"], ["终点前直线", "363米（2025年复核）"], ["类别", "社区场地"]], "description": "2021年俱乐部年报列终点直线为360米，与2025年复核的363米不同，差异原因未核实。", "source": "https://nztr.co.nz/sites/nztrindustry/files/2025-05/Synthetic%20track%20surfaces%20review_v4_6.pdf#page=13"}
       ],
       "sources": [
         {
@@ -51580,6 +51633,7 @@
       ]
     },
     "course-オタキ": {
+      "images": [{"url":"/data/racing/media/otaki-sportnation.webp","original":"/data/racing/media/otaki-sportnation-original.jpg","download_url":"https://images.ctfassets.net/psj6pjowd0qs/6mVoWLdcKwqvyXXxMTzx5R/b1c5bc1e3817b026ac5f5d10451a26e5/LA-CRIQUE-Peter-Rubery-Race-Images.jpg","label":"奥塔基赛马场 · 终点前比赛场景","source":"https://sportnation.nz/article/no-livamol-for-la-crique","credit":"Peter Rubery / Race Images；Sport Nation报道配图"}],
       "zh": "奥塔基赛马场",
       "ja": "オタキ",
       "en": "Otaki Racecourse",
@@ -51636,6 +51690,7 @@
       ]
     },
     "course-ワンガヌイ": {
+      "images": [{"url":"/data/racing/media/whanganui-herald.webp","original":"/data/racing/media/whanganui-herald-original.jpg","download_url":"https://cloudfront-ap-southeast-2.images.arcpublishing.com/nzme/MVTMFUJHUZCPXIGID6WG7YRBYI.jpg","label":"旺加努伊赛马场 · 175周年报道中的看台实景","source":"https://www.nzherald.co.nz/whanganui-chronicle/news/wanganui-jockey-club-celebrates-175-years-of-racing/XGDIW3OP4ZESDAZPQTMMAS22SY/","credit":"Whanganui Chronicle / NZ Herald"}],
       "zh": "旺加努伊赛马场",
       "ja": "ワンガヌイ",
       "en": "Wanganui Racecourse",
@@ -51765,6 +51820,7 @@
       ]
     },
     "course-プケクラ": {
+      "images": [{"url":"/data/racing/media/newplymouth-council.webp","original":"/data/racing/media/newplymouth-council-original.jpg","download_url":"https://www.npdc.govt.nz/media/mnrp5r5c/pukekura-raceway-2020.jpg","label":"普基库拉赛马场 · 2020年看台与入口","source":"https://www.npdc.govt.nz/council/news/2020/june/give-your-feedback-on-pukekura-raceway-lease-options/","credit":"New Plymouth District Council"}],
       "zh": "普基库拉赛马场",
       "ja": "プケクラ",
       "en": "New Plymouth Raceway",
@@ -51926,6 +51982,7 @@
       "sources": [{"label": "运营方 · 场地历史", "url": "https://playmeadowlands.com/news_post/the-big-m-almost-50-years-of-game-changing-action/"}, {"label": "运营方 · 2026年草地赛期", "url": "https://playmeadowlands.com/racing-dates/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
     },
     "course-フィラデルフィアパーク": {
+      "images": [{"url":"/data/racing/media/parx-drf.webp","original":"/data/racing/media/parx-drf-original.jpg","download_url":"https://wcms.drf.com/sites/default/files/2025-11/Parx%20Racing.Scenic.9-20-25.BL_.jpg","label":"费城园赛马场 · Parx时期的赛道与看台","source":"https://www.drf.com/news/parx-racing-picks-and-analysis-wednesdays-mandatory-payout-philly-big-5","credit":"Barbara D. Livingston / Daily Racing Form"}],
       "zh": "费城园赛马场", "ja": "フィラデルフィアパーク", "en": "Parx Racing", "aliases": ["费城园", "Philadelphia Park", "Keystone Racetrack", "帕克斯赛马场"],
       "country": "美国", "region": "宾夕法尼亚州本塞勒姆", "status": "使用中", "surfaces": ["泥地", "草地"],
       "official_url": "https://www.parxracing.com/information.php",
@@ -51960,6 +52017,7 @@
       "sources": [{"label": "运营方 · 三代场地历史", "url": "https://www.monmouthpark.com/about/history/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
     },
     "course-ペンナショナル": {
+      "images": [{"url": "/data/racing/media/penn-national-bloodhorse.webp", "original": "/data/racing/media/penn-national-bloodhorse-original.jpg", "download_url": "https://cdn-images.bloodhorse.com/i/bloodhorse-images/2025/02/18e4dc5b949744e4ae69e2375ea5601d.jpg?preset=mh", "label": "宾夕法尼亚国家赛马场 · 起跑门前的比赛场景", "source": "https://www.bloodhorse.com/horse-racing/articles/290024/penn-national-to-raise-purses-when-meet-begins-feb-19", "credit": "BloodHorse · Penn National报道配图"}],
       "zh": "宾夕法尼亚国家赛马场", "ja": "ペンナショナル", "en": "Penn National Race Course", "aliases": ["Penn National", "ペンナショナルレースコース"],
       "country": "美国", "region": "宾夕法尼亚州格兰特维尔", "status": "使用中", "surfaces": ["泥地", "草地"],
       "official_url": "https://www.pennentertainment.com/hollywood-grantville/racing",
@@ -52113,6 +52171,7 @@
       "sources": [{"label": "维多利亚赛马会 · 场地与俱乐部沿革", "url": "https://www.vrc.com.au/about-vrc/the-history-of-the-vrc/"}, {"label": "澳大利亚政府 · 国家遗产档案", "url": "https://www.dcceew.gov.au/parks-heritage/heritage/places/national/flemington"}, {"label": "优骏足迹 · 碎骨机赛绩", "url": "https://www.ahonoora.com/bonecrusher.html"}]
     },
     "course-エラズリー": {
+      "images": [{"url": "/data/racing/media/ellerslie-2021-commons.webp", "original": "/data/racing/media/ellerslie-2021-commons-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Ellerslie_Racecourse.jpg", "label": "艾沙妮赛马场 · 2021年4月航拍（改建前）", "source": "https://commons.wikimedia.org/wiki/File:Ellerslie_Racecourse.jpg", "credit": "North Island Av · CC BY-SA 4.0"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Ellerslie_Racecourse",
       "photo_caption": "赛马场鸟瞰",
       "zh": "艾沙妮赛马场", "ja": "エラズリー", "en": "Ellerslie Racecourse",
@@ -52126,7 +52185,10 @@
         {"title": "奥克兰的赛马场", "text": "艾沙妮由奥克兰纯血马赛马协会运营，举办冠军日、圣诞赛期和卡拉卡百万赛等活动。赛场经过约22个月的草地改建工程，于2024年初重新开放，采用StrathAyr草地系统。"},
         {"title": "碎骨机的纪念场所", "text": "碎骨机在此取得出道首胜、首场分级赛胜利与多场新西兰一级赛冠军。2015年去世后安葬于赛场，奔跑姿态的铜像朝向赛前亮相圈，保留了它肩部伤疤与伸舌的特征。"}
       ],
-      "tracks": [{"name": "改建后草地赛道", "period": "2024年重新开放以来", "facts": [["表层系统", "StrathAyr草地系统"]], "source": "https://www.aucklandracing.co.nz/ellerslie/"}],
+      "tracks": [
+        {"name": "改建后草地赛道", "period": "2024年重新开放以来", "facts": [["表层系统", "StrathAyr草地系统"]], "source": "https://www.aucklandracing.co.nz/ellerslie/"},
+        {"name": "平地赛道参数", "period": "2025年1月25日赛会 · Brett Davis赛道分析", "facts": [["周长", "略少于1900米（来源约数）"], ["终点前直线", "380米"], ["转向", "右回"]], "source": "https://consvc.hkjc.com/-/media/Sites/JCRW/FormGuide/Simulcast/24_25/20250125/OSE20250125_starter_S2_all.pdf#page=24"}
+      ],
       "sources": [
         {"label": "运营方 · 场地与改建介绍", "url": "https://www.aucklandracing.co.nz/ellerslie/"},
         {"label": "运营方 · 碎骨机纪念档案", "url": "https://www.aucklandracing.co.nz/remembering-bonecrusher-the-great-bonecrusher-stakes-day/"}
@@ -52219,6 +52281,7 @@
       "sources": [{"label": "科隆赛马协会 官方沿革", "url": "https://koeln-galopp.de/historie/"}, {"label": "赛场官网", "url": "https://koeln-galopp.de/rennbahn/"}, {"label": "官方训练设施介绍", "url": "https://koeln-galopp.de/rennbahn/rennstaelle/"}, {"label": "HKJC · 2025-09-28赛会指南（Catrin Nack赛道分析）", "url": "https://consvc.hkjc.com/-/media/Sites/JCRW/FormGuide/Simulcast/25_26/20250928/OSE20250928_starter_S2_all.pdf"}]
     },
     "course-フランクフルト": {
+      "images": [{"url": "/data/racing/media/frankfurt-niederrad-commons.webp", "original": "/data/racing/media/frankfurt-niederrad-commons-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Frankfurt-Niederrad%2C_entrance_to_the_racecourse.JPG", "label": "法兰克福旧赛马场 · 2012年11月17日入口实景", "source": "https://commons.wikimedia.org/wiki/File:Frankfurt-Niederrad,_entrance_to_the_racecourse.JPG", "credit": "Dguendel · CC BY 3.0"}],
       "tracks": [{"name": "历史草地赛道", "period": "旧赛场使用末期 · 2015年场地介绍", "facts": [["转向", "左回"], ["终点位置", "看台前方"]], "description": "比赛草地赛道与内侧的草地、沙地训练跑道分别使用。", "source": "https://www.gg-online.de/html/galopprennbahn_niederrad.htm"}],
       "aliases": ["Frankfurt", "Frankfurt-Niederrad"],
       "en": "Frankfurt · Niederrad", "country": "德国", "region": "黑森州法兰克福", "status": "已停用", "surfaces": ["草地"],
@@ -52231,6 +52294,7 @@
       "sources": [{"label": "法兰克福市规划局 旧赛场改建资料", "url": "https://www.stadtplanungsamt-frankfurt.de/sport_akademie_14467.html"}, {"label": "Turf-Times 赛场与最后赛期档案", "url": "https://www.turf-times.de/persoenlichkeiten/rennbahn-frankfurt"}]
     },
     "course-メゾンラフィット": {
+      "images": [{"url": "/data/racing/media/maisons-laffitte-commons.webp", "original": "/data/racing/media/maisons-laffitte-commons-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/7/78/Hippodrome_de_Maisons-Laffitte_001.JPG", "label": "迈松拉菲特赛马场 · 沿塞纳河的草地直道", "source": "https://commons.wikimedia.org/wiki/File:Hippodrome_de_Maisons-Laffitte_001.JPG", "credit": "Moonik · CC BY-SA 3.0"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Maisons-Laffitte_Racecourse",
       "photo_caption": "从桥上望向历史赛场",
       "en": "Maisons-Laffitte", "country": "法国", "region": "法兰西岛大区", "surfaces": ["草地"], "status": "历史赛场",
@@ -52286,7 +52350,11 @@
         {"title": "英格尔伍德的历史赛场", "text": "好莱坞园于1938年开场，是洛杉矶地区的重要赛场。2013年12月22日举行最后一天比赛后关闭，原赛期随后分配给圣安妮塔、德尔马与洛斯阿拉米托斯等场地，原址逐步改建为包含SoFi体育场的综合园区。"},
         {"title": "从泥地到人工主赛道", "text": "主赛道原为泥地，2006年换装Cushion Track，成为加利福尼亚州首个安装人工赛道的赛马场。泥地时期与人工赛道时期的比赛保留各自材质，草地比赛则另用场内草地赛道。"}
       ],
-      "tracks": [{"name": "主赛道 · Cushion Track时期", "period": "2006年安装后—2013年关闭", "facts": [["场地", "人工赛道"]], "source": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}],
+      "tracks": [
+        {"name": "主泥地赛道", "period": "运营公司2002年年报列示的历史布局", "facts": [["周长", "1又1/8英里"], ["场地", "泥地"]], "source": "https://www.sec.gov/Archives/edgar/data/20212/000002021203000005/f10k2002.htm"},
+        {"name": "草地赛道", "period": "运营公司2002年年报列示的历史布局", "facts": [["周长", "1英里"], ["场地", "草地"]], "source": "https://www.sec.gov/Archives/edgar/data/20212/000002021203000005/f10k2002.htm"},
+        {"name": "主赛道 · Cushion Track时期", "period": "2006年安装后—2013年关闭", "facts": [["场地", "人工赛道"]], "source": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}
+      ],
       "sources": [{"label": "英格尔伍德市 城市历史", "url": "https://new.iaminglewood.org/about/milestones/"}, {"label": "加州赛马管理委员会 关闭与赛期调整", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=COMMITTEEPCKG&DocumentID=3496&SubCategory="}, {"label": "加州赛马管理委员会 人工赛道安装记录（2006）", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}]
     },
     "course-ウッドバイン": {
@@ -52392,8 +52460,9 @@
         {"title": "关闭与原址改建", "text": "最后一天比赛于2021年9月25日举行。芝加哥熊队随后购入原赛场土地，交易于2023年2月完成，原看台等建筑在当年拆除。"}
       ],
       "tracks": [
-        {"name": "主赛道", "period": "关闭前晚期", "facts": [["场地", "Polytrack人工材料"]], "source": "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-3.pdf"},
-        {"name": "草地赛道", "period": "关闭前晚期", "facts": [["场地", "草地"], ["布局", "独立草地赛道"]], "source": "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-3.pdf"}
+        {"name": "主赛道", "period": "关闭前晚期 · 伊利诺伊州2023年历史建筑调查", "facts": [["场地", "Polytrack人工材料"], ["周长", "1又1/8英里"]], "source": "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-3.pdf#page=51"},
+        {"name": "草地赛道", "period": "关闭前晚期 · 伊利诺伊州2023年历史建筑调查", "facts": [["场地", "草地"], ["布局", "独立草地赛道"], ["周长", "1英里"]], "source": "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-3.pdf#page=51"},
+        {"name": "历史泥地赛道规格", "period": "Race-Track.info列作泥地的历史资料；统计年份未注明", "facts": [["周长", "1又1/8英里"], ["末弯至终点", "1049英尺"], ["终点直线区宽度", "90英尺"]], "source": "https://www.race-track.info/arlington-park.html"}
       ],
       "sources": [{"label": "伊利诺伊州历史保护部门 雅灵顿园建筑与历史档案", "url": "https://dnrhistoric.illinois.gov/content/dam/soi/en/web/dnrhistoric/preserve/recordation/il-habs-ck-2023-3.pdf"}, {"label": "美国赛马会 2022年北美赛场年鉴", "url": "https://www.thejockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf"}]
     },
@@ -52486,7 +52555,12 @@
       "sources": [{"label": "JRA 雅士谷历史与赛道（2026）", "url": "https://www.jra.go.jp/keiba/overseas/country/gbr/ascot.html"}]
     },
     "course-ナドアルシバ": {
-      "tracks": [{"name": "直线泥地赛道", "period": "纳德谢巴时期；2002、2009年金莎轩锦标资料", "facts": [["赛道结构", "直线"], ["金莎轩锦标赛程", "1200米"]], "source": "https://world.jra-van.jp/race/dubai/2021/goldenshaheen/japanesehistory/"}],
+      "images": [{"url": "/data/racing/media/nad-al-sheba-2007.webp", "original": "/data/racing/media/nad-al-sheba-2007-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Nad_Al_Sheba_on_1_May_2007.jpg", "label": "纳德谢巴赛马场 · 2007年5月1日航拍", "source": "https://commons.wikimedia.org/wiki/File:Nad_Al_Sheba_on_1_May_2007.jpg", "credit": "Imre Solt · CC BY-SA 3.0"}],
+      "tracks": [
+        {"name": "历史泥地环道", "period": "2009年关闭前的旧场布局 · 英文百科历史资料", "facts": [["周长", "2200米"], ["转向", "左回"]], "source": "https://en.wikipedia.org/wiki/Nad_Al_Sheba_Racecourse"},
+        {"name": "历史草地环道", "period": "2009年关闭前的旧场布局 · 英文百科历史资料", "facts": [["周长", "2200米"], ["转向", "左回"]], "source": "https://en.wikipedia.org/wiki/Nad_Al_Sheba_Racecourse"},
+        {"name": "直线泥地赛道", "period": "纳德谢巴时期；2002、2009年金莎轩锦标资料", "facts": [["赛道结构", "直线"], ["金莎轩锦标赛程", "1200米"]], "source": "https://world.jra-van.jp/race/dubai/2021/goldenshaheen/japanesehistory/"}
+      ],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Nad_Al_Sheba_Racecourse",
       "photo_caption": "旧赛场景观（2007年）",
       "local_photos": true,
@@ -52678,6 +52752,7 @@
       "sources": [{"label": "JRA 德尔马历史与赛道（2025）", "url": "https://www.jra.go.jp/keiba/overseas/country/america/delmar.html"}]
     },
     "course-ベルモントパーク": {
+      "images": [{"url": "/data/racing/media/belmont-park-drf.webp", "original": "/data/racing/media/belmont-park-drf-original.jpg", "download_url": "https://wcms.drf.com/sites/default/files/2023-05/BEL.track_.grandstand01.6-8-13.BL_.jpg", "label": "贝蒙园赛马场 · 历史看台与赛道", "source": "https://www.drf.com/news/drfs-horse-racing-playbook-thursday-may-4-2023", "credit": "Barbara D. Livingston / Daily Racing Form"}],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Belmont_Park",
       "photo_caption": "改建前的赛场鸟瞰（2021年）",
       "local_photos": true,
@@ -52692,6 +52767,7 @@
       "sources": [{"label": "NYRA 贝蒙园重建后开放资料", "url": "https://www.nyra.com/belmont/"}, {"label": "NYRA 重建后赛道介绍（2026）", "url": "https://www.nyra.com/belmont/news/nyra-announces-opening-of-main-track-and-tapeta-at-belmont-park/"}, {"label": "JRA 贝蒙园历史与改建前赛道", "url": "https://www.jra.go.jp/keiba/overseas/country/america/belmontpark.html"}]
     },
     "course-210-old": {
+      "images": [{"url":"/data/racing/media/morioka-oldsite.webp","original":"/data/racing/media/morioka-oldsite-original.jpg","download_url":"https://images.keizai.biz/morioka_keizai/headline/1544154301_photo.jpg","label":"盛冈旧赛马场遗址 · 2018年环境学习广场（改建后）","source":"https://morioka.keizai.biz/headline/2726/","credit":"盛冈经济新闻"}],
       "tracks": [{"name": "高松旧赛道", "period": "1996年迁场前；NAR 2013年指南的历史回顾", "facts": [["高低差", "接近10米"]], "source": "https://sp.keiba.go.jp/derbyweek2013/pdf/guide_iwate.pdf"}],
       "zh":"盛冈赛马场（旧址）", "country":"日本", "region":"岩手县盛冈市高松", "status":"已停用", "surfaces":["泥地"],
       "description":"位于盛冈高松地区的旧赛马场，雪之美人曾在此出道。",
@@ -52721,6 +52797,7 @@
       "sources":[{"label":"岩手竞马 · 水泽赛马场与赛道","url":"https://www.iwatekeiba.or.jp/mizu_01"},{"label":"NAR · 2024年水泽赛道参数","url":"https://www.keiba.go.jp/pdf/about/sougou/2024/sougou_3.pdf"}]
     },
     "course-212": {
+      "images": [{"url":"/data/racing/media/kaminoyama-2003.webp","original":"/data/racing/media/kaminoyama-2003-original.jpg","download_url":"https://www.keiba.or.jp/former/dejikame/20031111teru/kyimages/kaminoyama065.jpg","label":"上山赛马场 · 2003年11月11日比赛场景","source":"https://www.keiba.or.jp/former/dejikame/20031111teru/kaminoyama065.html","credit":"高知竞马官网 · 上山赛马照片档案"}],
       "zh":"上山赛马场", "country":"日本", "region":"山形县上山市", "status":"已停用", "surfaces":["泥地"],
       "description":"山形县的历史地方赛场，双涡轮转籍后的竞赛舞台。",
       "facts":[["所在地","日本 · 山形县上山市"],["场地","泥地"],["最后举办比赛","2003年11月11日"]],
@@ -53536,23 +53613,30 @@
       "tracks": [
         {
           "name": "主泥地赛道",
-          "period": "2026年10月31日官方赛道状态页",
+          "period": "2026年官方媒体指南 · 3月6日修订的场地规格",
           "facts": [
+            ["周长", "1又1/16英里"],
+            ["终点前直线", "1236英尺"],
+            ["宽度", "75–80英尺"],
+            ["引道", "4又1/2弗隆、7弗隆"],
             [
               "场地",
               "泥地"
             ],
             [
-              "当日状态",
+              "2026年10月31日状态",
               "Fast"
             ]
           ],
-          "source": "https://www.keeneland.com/racing/horsemen/current-track-conditions"
+          "source": "https://www.keeneland.com/files/2026-kee-media-guide-web-1pdf.pdf#page=5"
         },
         {
           "name": "Haggin Course草地赛道",
-          "period": "1985年启用；2026年官方赛道资料沿用该名称",
+          "period": "1985年启用；周长、直线及宽度采用2026年官方媒体指南",
           "facts": [
+            ["周长", "7又1/2弗隆"],
+            ["终点前直线", "1190英尺"],
+            ["宽度", "终点线处70英尺；1英里标处58英尺"],
             [
               "场地",
               "草地"
@@ -53566,11 +53650,11 @@
               "5英寸"
             ],
             [
-              "当日状态",
+              "2026年10月31日状态",
               "Firm"
             ]
           ],
-          "source": "https://www.keeneland.com/racing/horsemen/current-track-conditions"
+          "source": "https://www.keeneland.com/files/2026-kee-media-guide-web-1pdf.pdf#page=5"
         }
       ],
       "images": [
