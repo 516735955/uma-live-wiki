@@ -66807,6 +66807,12 @@
   },
   "source_identities": {
     "parent_link_corrections": {
+      "registered-000a00bc00": {
+        "name": "ミスホッカイエース", "born": 1971, "role": "母",
+        "reported_parent": "registered-000a00b885",
+        "source": "https://www.jbis.or.jp/horse/0000045851/",
+        "parent": {"id": "0000005404"}
+      },
       "registered-000a0007fd": {
         "name": "ウイズアパッション", "born": 1967, "role": "母",
         "reported_parent": "registered-000a006fc7",
@@ -66925,6 +66931,12 @@
       }
     },
     "netkeiba_profile_corrections": {
+      "000a00bc00": {
+        "name": "ミスホッカイエース", "reported_birthday": "1971年", "birthday": "1971-05-20",
+        "parents": ["ミラルゴ", "ホツカイ"],
+        "source": "https://www.jbis.or.jp/horse/0000045851/",
+        "reason": "JBIS子代本人完整生日、有序双亲及直接母链核实；来源错误页面不再作为母亲入口。"
+      },
       "000a0007fd": {
         "name": "ウイズアパッション", "reported_birthday": "1967年", "birthday": "1967-02-12",
         "parents": ["Alcibiades", "Passionate Polly"],
