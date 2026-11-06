@@ -1,9 +1,12 @@
 export const bindings = ['racingActive','racingKind','racingDetail','racingContent','racingList','racingTotal','racingPage','racingPageCount','racingPages','racingQuery','racingTab','racingRole','racingRow','racingCard','racingError','racingLoading','racingFilters','racingFilter','racingLabel','racingTabs','racingHref','racingLink','racingSetTab','racingSetRole','racingToggleRow','racingOpenCard','racingCloseCard','racingSearch','racingNumber','racingHonor','loadRacingPedigree','characterImage','characterColor','routes'];
+const winnerCell = `<a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
+            <button v-else-if="row.winner_card_id" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
+            <template v-else>{{ row.winner }}</template>`;
 const recordTable = rows => `
 <div v-if="${rows}.length" class="horse-table-wrap">
   <table class="horse-table">
     <thead>
-      <tr><th>日期</th><th>比赛</th><th>{{ racingKind==='people'?'原型马':'赛马场' }}</th><th>级别</th><th>距离</th><th>{{ ['events','courses'].includes(racingKind)?'冠军':'名次' }}</th><th v-if="racingKind!=='people'">骑手</th><th v-if="racingKind==='horses'">赏金</th></tr>
+      <tr><th>日期</th><th>比赛</th><th>{{ racingKind==='people'?'原型马':racingKind==='courses'?'冠军':'赛马场' }}</th><th>级别</th><th>距离</th><th v-if="racingKind!=='courses'">{{ racingKind==='events'?'冠军':'名次' }}</th><th v-if="racingKind!=='people'">骑手</th><th v-if="racingKind==='horses'">赏金</th></tr>
     </thead>
     <tbody>
 
@@ -11,15 +14,12 @@ const recordTable = rows => `
         <td>{{ row.date }}</td>
         <td><a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a><a v-else-if="row.source_url" class="text-link" :href="row.source_url" target="_blank" rel="noopener">{{ row.race }}</a><template v-else>{{ row.race }}</template></td>
         <td v-if="racingKind==='people'"><a class="text-link" :href="racingHref('horses',row.horse_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.horse }}</a></td>
+        <td v-else-if="racingKind==='courses'">${winnerCell}</td>
         <td v-else><a v-if="row.course_id" class="text-link" :href="racingHref('courses',row.course_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.course }}</a><template v-else>{{ row.course }}</template></td>
         <td>{{ row.grade || '—' }}</td>
         <td>{{ row.distance_text || (row.distance ? racingNumber(row.distance)+' 米' : '—') }}</td>
-        <td>
-          <template v-if="['events','courses'].includes(racingKind)">
-            <a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
-            <button v-else-if="row.winner_card_id" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
-            <template v-else>{{ row.winner }}</template>
-          </template>
+        <td v-if="racingKind!=='courses'">
+          <template v-if="racingKind==='events'">${winnerCell}</template>
           <template v-else>{{ row.place }}</template>
         </td>
         <td v-if="racingKind!=='people'"><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey }}</a><template v-else>{{ row.jockey }}</template></td>
@@ -436,7 +436,8 @@ export const template = `
           <div v-for="(parent,index) in racingCard.parents" :key="parent.label">
             <dt>{{ parent.label }}</dt>
             <dd>
-              <button v-if="parent.id" class="text-link" @click="racingOpenCard(parent.id)">{{ parent.zh }}</button>
+              <a v-if="parent.prototype_id" class="text-link" :href="racingHref('horses',parent.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ parent.zh }}</a>
+              <button v-else-if="parent.id" class="text-link" @click="racingOpenCard(parent.id)">{{ parent.zh }}</button>
               <template v-else>{{ parent.zh }}</template>
             </dd>
           </div>

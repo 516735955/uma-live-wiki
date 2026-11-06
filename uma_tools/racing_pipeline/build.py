@@ -1305,7 +1305,10 @@ def build():
             pid=known[index] if index<len(known) else ''
             named=node.get('parent_names',[])
             name=nodes.get(pid,{}).get('zh','') or (named[index] if index<len(named) else '')
-            if name:card_parents.append({'id':pid,'zh':name,'label':label})
+            if name:
+                parent = {'id':pid,'zh':name,'label':label}
+                if pid in node_to_prototype: parent['prototype_id'] = node_to_prototype[pid]
+                card_parents.append(parent)
         catalog['cards'][hid] = {'id':hid,'zh':node['zh'],'ja':node['ja'],'en':node.get('en',''),
             'facts':[['出生年份' if label=='生日' and re.fullmatch(r'\d{4}年?',p[field]) else label,date_text(p[field]) if label=='生日' else origin_text(p[field]) if label=='产地' else zh(p[field])] for label,field in [('生日','生年月日'),('性别','性別'),('毛色','毛色'),('产地','産地')] if p.get(field)],
             'parents':card_parents,
