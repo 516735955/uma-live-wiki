@@ -1113,6 +1113,12 @@ def build():
         winner=next((row for row in race['entrants'] if row['place']=='1'),{})
         course['records'].append({'id':race_id,'date':race['date'],'race':race['zh'],'grade':race['grade'],'distance':race['distance'],
             'distance_text':race.get('distance_text',''),'course':course['zh'],'course_id':course_id,'winner':winner.get('zh',''),'winner_id':winner.get('prototype_id',''),'jockey':winner.get('jockey_name','')})
+        for source in race['sources']:
+            if source.get('label') == 'JBIS · 参赛马个人赛历':
+                runner = next((row for row in race['entrants']
+                               if source['url'] in row.get('field_sources', {}).values()), None)
+                if runner:
+                    source['label'] = 'JBIS · ' + runner['zh'] + '个人赛历'
         catalog['races'][race_id] = race
 
     for entries in official.get('replays',{}).values():
