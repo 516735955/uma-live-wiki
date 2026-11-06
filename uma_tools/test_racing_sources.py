@@ -4413,6 +4413,15 @@ class EntrantCareerFieldTests(unittest.TestCase):
         self.assertEqual(race['entrants'][0]['earnings'], 0)
         self.assertEqual(race['entrants'][0]['place'], '中止')
 
+    def test_official_career_sort_query_preserves_the_exact_source(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        race, profiles = self.fixture()
+        source = profiles['0000165208']['source_url'] + '?sort=ymd&order=A'
+        profiles['0000165208']['records'][0]['record_source'] = source
+        supplement_entrant_records(race, profiles)
+        self.assertEqual(race['entrants'][0]['earnings'], 175)
+        self.assertEqual(race['entrants'][0]['field_sources']['earnings'], source)
+
     def test_english_domestic_career_without_result_link_keeps_native_yen(self):
         from racing_pipeline.sources import supplement_entrant_records
         source = 'https://www.jbis.jp/horse/0000168311/record/'

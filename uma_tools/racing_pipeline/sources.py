@@ -295,22 +295,29 @@ def supplement_entrant_records(race, profiles):
         identity = horse_identity(row.get('horse', {}).get('url', ''))
         profile = profiles.get(identity, {})
         source = profile.get('source_url', '')
-        if not identity or not re.fullmatch(r'https://www\.jbis\.(?:or\.jp|jp)/horse/' + re.escape(identity) + r'/record/(?:all/)?', source):
+        def career_source(value):
+            parsed = urlsplit(value)
+            return (identity and parsed.scheme == 'https'
+                    and parsed.netloc in ['www.jbis.or.jp', 'www.jbis.jp']
+                    and re.fullmatch('/horse/' + re.escape(identity) + r'/record/(?:all/)?', parsed.path))
+        if not career_source(source):
             continue
         number = row.get('number')
         if number is None or sum(other.get('number') == number for other in entrants) != 1:
             continue
         course_code = int(race['id'].split('-')[2])
         matches = [record for record in profile.get('records', [])
-                   if record.get('date') == race.get('date') and (record.get('race_id') == race['id']
-                       or not record.get('race_id') and urlsplit(source).hostname == 'www.jbis.jp'
+                   if career_source(record.get('record_source', ''))
+                   and record.get('date') == race.get('date') and (record.get('race_id') == race['id']
+                       or not record.get('race_id') and urlsplit(record['record_source']).hostname == 'www.jbis.jp'
                        and record.get('course_code') == (107 if course_code == 225 else course_code))]
         if len(matches) != 1:
             continue
         record = matches[0]
+        source = record['record_source']
         same_place = str(record.get('place')) == str(place) or (
             record.get('place') == '**' and place in ['取消', '除外', '中止', '失格'])
-        if (record.get('record_source') != source or record.get('number') != number
+        if (record.get('number') != number
                 or not same_place
                 or record.get('field') not in [len(entrants), starters]
                 or not race.get('distance') or record.get('distance') != race['distance']
