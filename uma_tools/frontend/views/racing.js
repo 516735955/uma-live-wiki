@@ -274,8 +274,8 @@ export const template = `
         </a>
       </div>
     </section>
-    <section v-if="racingTab==='records'" class="entity-section">
-      <form class="archive-toolbar" @submit.prevent>
+    <section v-if="racingTab==='records'" class="entity-section racing-record-section">
+      <form class="archive-toolbar racing-record-toolbar" @submit.prevent>
         <label class="ui-search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="7"/>
@@ -331,7 +331,8 @@ export const template = `
               <template v-if="horse.years?.length"> · {{ horse.years.join("、") }}</template>
             </span>
             <span v-if="horse.representative_races?.length" class="hero-chip-row">
-              <a v-for="race in horse.representative_races" :key="race.race_id" class="text-link" :href="racingHref('races',race.race_id)" @click="racingLink($event,$event.currentTarget.href)">{{ race.date.slice(0,4) }} · {{ race.race }} · {{ Number(race.place)>0 ? '第 '+race.place+' 名' : race.place }}</a>
+              <span v-if="racingKind==='farms' || racingKind==='clubs'">原型马代表比赛</span>
+              <a v-for="race in horse.representative_races" :key="race.race_id" class="text-link" :href="racingRecordHref(race)" @click="racingLink($event,$event.currentTarget.href)">{{ race.date.slice(0,4) }} · {{ race.race }} · {{ Number(race.place)>0 ? '第 '+race.place+' 名' : race.place }}</a>
             </span>
           </span>
           <a class="horse-row-go" :href="racingHref('horses',horse.id)" @click="racingLink($event,$event.currentTarget.href)">原型马 →</a>

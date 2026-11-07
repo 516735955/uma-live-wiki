@@ -65,6 +65,13 @@
 .racing-silks img { width:64px; height:80px; object-fit:contain; }
 .racing-silks figcaption { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
 .racing-course-event { display:inline-block; margin:0 0 12px; }
+.racing-detail .racing-record-section { overflow:visible; }
+.racing-detail .racing-record-toolbar {
+  position:sticky;
+  top:calc(var(--context-header-height,56px) + var(--context-navigation-height,0px));
+  z-index:10;
+  background:var(--card,#fff);
+}
 @media(max-width:700px) {
  .racing-detail.horse-entity-detail > .entity-hero:not(.entity-hero-text) { grid-template-columns:112px minmax(0,1fr); }
  .racing-detail.horse-entity-detail .horse-cover { width:112px; max-width:112px; }
