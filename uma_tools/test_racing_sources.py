@@ -4337,6 +4337,17 @@ class RacingSourceTests(unittest.TestCase):
 
 
 class EntrantCareerFieldTests(unittest.TestCase):
+    def test_empty_refresh_keeps_the_last_usable_career(self):
+        import sync_racing
+        source = 'https://www.jbis.or.jp/horse/0000165208/record/'
+        previous = [{'date': '1987-09-23', 'race_id': 'jbis-19870923-220-09'}]
+        corpus = {'records': {'prototype': previous}}
+        with patch.object(sync_racing, 'fetch', return_value='<div class="data-6-5"></div>'), \
+             patch.object(sync_racing, 'write'):
+            sync_racing.collect('records', {'prototype': source}, corpus, 1)
+        self.assertEqual(corpus['records']['prototype'], previous)
+        self.assertIn('records:prototype', corpus['failures'])
+
     def fixture(self, amount=175.0):
         source = 'https://www.jbis.or.jp/horse/0000165208/record/'
         race = {'id': 'jbis-19870923-220-09', 'date': '1987-09-23', 'distance': 1700,
@@ -4356,6 +4367,17 @@ class EntrantCareerFieldTests(unittest.TestCase):
         self.assertEqual(len(race['additional_sources']), 1)
         supplement_entrant_records(race, profiles)
         self.assertEqual(len(race['additional_sources']), 1)
+
+    def test_jra_runner_uses_the_matched_jbis_result_identity(self):
+        from racing_pipeline.sources import supplement_entrant_records
+        race, profiles = self.fixture()
+        row = race['entrants'][0]
+        jbis_url = row['horse']['url']
+        row['horse']['url'] = 'https://www.jra.go.jp/JRADB/accessU.html'
+        supplement_entrant_records(race, profiles, {5: jbis_url})
+        self.assertIsNone(row['earnings'])
+        supplement_entrant_records(race, profiles, {4: jbis_url})
+        self.assertEqual(row['earnings'], 175.0)
 
     def test_printed_zero_is_distinct_from_missing_or_wrong_currency(self):
         from racing_pipeline.sources import supplement_entrant_records

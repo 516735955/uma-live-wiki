@@ -10,6 +10,12 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 
 def ordinary_race_title(value):
     """Give abbreviated ordinary races a readable title while retaining class codes."""
+    if value == '未出走':
+        return '首次出赛限定赛'
+    earnings_class = re.fullmatch(r'(\d+)万([上下])', value)
+    if earnings_class:
+        threshold, bound = earnings_class.groups()
+        return threshold+'万日元'+('以上' if bound == '上' else '以下')+'组'
     age_group = re.fullmatch(r'(\d+)岁\s*(\d+)', value)
     if age_group:
         return age_group[1]+'岁马赛（第'+age_group[2]+'组）'

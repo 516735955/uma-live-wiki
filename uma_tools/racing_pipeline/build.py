@@ -864,6 +864,7 @@ def build():
             match=re.search(r'/jockey/(\d{6})/',record.get('jockey',{}).get('url',''))
             if match:local_jockeys[int(match[1])]=record['jockey']['name']
     supplements={}
+    jra_jbis_urls = defaultdict(dict)
     for race_id,jra in corpus.get('jra_races',{}).items():
         jbis=corpus.get('races',{}).get(race_id)
         if not jbis:continue
@@ -877,12 +878,20 @@ def build():
             if hid and registered and (not previous or previous==hid):
                 registered_to_node[registered]=hid
                 supplements[(race_id,row['number'])]=other
+                jra_jbis_urls[race_id][row['number']] = other['horse']['url']
     venue_aliases={'パリロンシャン':'ロンシャン','シャンティイ':'シャンティ','MEY':'メイダン','SA':'サンタアニタパーク','ST':'沙田'}
     venue_codes={norm(record['track'].replace('競馬場','')):record['race_id'].split('-')[-2] for rows in regional.get('records',{}).values() for record in rows if record.get('track') and record.get('race_id')}
     venue_codes.update({norm(name):str(code) for name,code in {'札幌':101,'函館':102,'福島':103,'新潟':104,'東京':105,'中山':106,'中京':107,'京都':108,'阪神':109,'小倉':110}.items()})
     all_races = {**historical_races,**corpus.get('races',{}),**corpus.get('jra_races',{}),**regional.get('races',{})}
+    prototype_careers = {
+        identity: {'source_url': originals[key]['jbis'].rstrip('/') + '/record/',
+                   'records': corpus.get('records', {}).get(key, [])}
+        for identity, key in prototype_by_jbis.items() if corpus.get('records', {}).get(key)
+    }
     for race in all_races.values():
-        supplement_entrant_records(race, corpus.get('entrant_records', {}))
+        urls = jra_jbis_urls.get(race['id']) if race is corpus.get('jra_races', {}).get(race['id']) else None
+        supplement_entrant_records(race, corpus.get('entrant_records', {}), urls)
+        supplement_entrant_records(race, prototype_careers, urls)
     from racing_pipeline.emirates import enrich_result
     for race_id, era_result in historical.get('era_races', {}).items():
         if race_id in all_races:
@@ -2002,6 +2011,17 @@ def build():
     connect_jra_registration_dates(catalog['horses'],corpus.get('jra_horses',{}))
     connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference,
                               overrides.get('source_identities', {}).get('memorial_sites', {}))
+    for kind in ('farms', 'clubs'):
+        for entity in catalog[kind].values():
+            for related in entity.get('related_horses', []):
+                records = catalog['horses'][related['id']]['records']
+                candidates = [row for row in records if row.get('id') and str(row.get('place', '')).isdigit()]
+                if not candidates:
+                    continue
+                race = min(candidates, key=lambda row: (
+                    row['place'] != '1', row.get('grade') not in ('GI', 'JpnI', 'J-GI'), int(row['place']), row['date']))
+                related['representative_races'] = [{'race_id': race['id'], **{
+                    key: race[key] for key in ('date', 'race', 'place', 'grade', 'row_id') if key in race}}]
     catalog['lookup']={key:{'horse_id':hid,'prototype_id':node_to_prototype.get(hid,'')} for key,hid in legacy_to_node.items()}
     for hid, key in node_to_prototype.items():
         catalog['lookup'].setdefault(hid, {'horse_id':hid,'prototype_id':key})

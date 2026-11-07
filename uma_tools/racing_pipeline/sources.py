@@ -284,7 +284,7 @@ def parse_english_record(soup, url):
     return rows
 
 
-def supplement_entrant_records(race, profiles):
+def supplement_entrant_records(race, profiles, jbis_urls=None):
     """Fill result fields from the same registered runner's JBIS career row."""
     if not re.fullmatch(r'jbis-\d{8}-(?:1(?:0[1-9]|10)|2\d{2})-\d{2}', race.get('id', '')):
         return
@@ -293,6 +293,8 @@ def supplement_entrant_records(race, profiles):
     starters = sum(place not in ['取消', '除外'] for place in places)
     for row, place in zip(entrants, places):
         identity = horse_identity(row.get('horse', {}).get('url', ''))
+        if not identity and jbis_urls:
+            identity = horse_identity(jbis_urls.get(row.get('number'), ''))
         profile = profiles.get(identity, {})
         source = profile.get('source_url', '')
         def career_source(value):

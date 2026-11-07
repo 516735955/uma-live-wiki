@@ -44284,6 +44284,7 @@
     "Jactanciosa": "自负",
     "Manina": "马妮娜",
     "School for Scandal": "丑闻学校",
+    "Effervescing Purse": "艾弗维森奖金赛",
     "Irish Song": "爱尔兰之歌",
     "Fantasista": "幻想家",
     "Eridan": "厄里达努斯",
@@ -46230,7 +46231,7 @@
     "D.ブフ": "D.伯夫",
     "R.ベイズ": "拉塞尔·贝兹",
     "G.スティーヴンス": "加里·史蒂文斯",
-    "E.デラフーセイ": "E.德拉乌赛",
+    "E.デラフーセイ": "埃迪·德拉乌赛",
     "C.ヘッド": "C.海德",
     "O.ペスリエ": "柏兆雷",
     "F.FUKUNAGA": "福永二三雄",
@@ -47994,6 +47995,14 @@
     "person-g.スティーヴンス": {"en": "Gary L. Stevens", "aliases": ["Gary Stevens", "G.史蒂文斯"]},
     "person-c.アントレー": {"en": "Chris W. Antley", "aliases": ["Chris Antley", "C.安特利"]},
     "person-e.プラード": {"en": "Edgar S. Prado", "aliases": ["Edgar Prado", "E.普拉多"]},
+    "person-e.デラフーセイ": {
+      "en": "Eddie J. Delahoussaye",
+      "aliases": ["Eddie Delahoussaye", "E.德拉乌赛"],
+      "facts": [["生日", "1951-09-21"], ["出身", "美国 · 路易斯安那州新伊比利亚"]],
+      "identities": {"jockey": {"status": "已退役", "paragraphs": [{"title": "骑乘生涯", "text": "德拉乌赛在路易斯安那州开始骑乘生涯，1979年转往加利福尼亚州。1982和1983年连续赢得肯塔基德比，1992年策骑A.P. Indy赢得贝尔蒙特锦标和育马者杯经典赛。1993年入选美国赛马殿堂。2002年在德尔马出赛时受伤，2003年1月正式退役。"}]}},
+      "sources": [{"label": "美国赛马殿堂 · 骑手档案", "url": "https://www.racingmuseum.org/hall-of-fame/jockey/eddie-j-delahoussaye"}, {"label": "德尔马赛马场 · 正式退役时间", "url": "https://www.dmtc.com/media/news/stevens-bridges-del-mars-dual-hall-of-fame-foursomes-297"}, {"label": "洛杉矶时报 · 1990年金门让磅赛骑乘公告", "url": "https://www.latimes.com/archives/la-xpm-1990-06-16-sp-192-story.html"}],
+      "images": [{"url": "/data/racing/media/eddie-delahoussaye-belmont.webp", "original": "/data/racing/media/eddie-delahoussaye-belmont-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Eddie_Delahoussaye_on_A.P._Indy%2C_Belmont_Stakes.jpg", "label": "埃迪·德拉乌赛 · 1992年贝尔蒙特锦标赛前策骑A.P. Indy", "source": "https://commons.wikimedia.org/wiki/File:Eddie_Delahoussaye_on_A.P._Indy,_Belmont_Stakes.jpg", "credit": "Jlvsclrk · CC BY-SA 4.0（展示图转为 WebP）"}]
+    },
     "person-p.デイ": {"en": "Pat Day", "aliases": ["P.戴伊"], "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/patdayforweb.jpg", "label": "帕特·戴伊 · 赢得1992年肯塔基德比后", "source": "https://www.racingmuseum.org/hall-of-fame/jockey/pat-day", "credit": "Shigeki Kikkawa/Museum Collection"}]},
     "person-a.コルデロjr.": {"en": "Angel Cordero, Jr.", "aliases": ["Angel Cordero Jr.", "A.科尔德罗二世"]},
     "person-r.マッカナリー": {"en": "Ronald L. McAnally", "aliases": ["Ron McAnally", "R.麦卡纳利"], "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/trainers/Trainer-McAnally_1995.2.1305_RobinAnnBarry.jpg", "label": "罗纳德·麦卡纳利（右）为马匹备鞍", "source": "https://www.racingmuseum.org/hall-of-fame/trainer/ronald-l-mcanally", "credit": "Robin Ann Barry/Museum Collection"}]},
@@ -52221,8 +52230,11 @@
         {"title": "百年赛场", "text": "圣西罗赛马场于1920年启用，场内结合赛马、建筑、艺术与公共活动空间。东来兵是运营方记载的代表参赛马之一，曾在这里取得米兰大赏等重要胜利。"},
         {"title": "赛道与扩建", "text": "设施设有多条平地与障碍赛道，平地比赛覆盖1000至3000米，障碍赛程可达5000米。2024年新增快步马赛道，2025年12月又启用翻修后的平地沙质环形赛道。"}
       ],
-      "tracks": [{"name": "平地与障碍布局", "period": "运营方场地介绍", "facts": [["平地赛道", "4条"], ["平地赛程", "1000—3000米"], ["障碍赛程", "最长5000米"]], "source": "https://www.ippodromisnai.it/chi-siamo/"}],
-      "sources": [{"label": "运营方 · 场地与沿革", "url": "https://www.ippodromisnai.it/chi-siamo/"}, {"label": "运营方 · 2025年沙地赛道启用", "url": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/"}, {"label": "优骏足迹 · 东来兵赛绩", "url": "https://www.ahonoora.com/tony_bin.html"}]
+      "tracks": [
+        {"name": "平地与障碍布局", "period": "运营方场地介绍", "facts": [["平地赛道", "4条"], ["平地赛程", "1000—3000米"], ["障碍赛程", "最长5000米"]], "source": "https://www.ippodromisnai.it/chi-siamo/"},
+        {"name": "平地直线赛道", "period": "运营方现行场地指南", "facts": [["直线赛道总长", "1800米"], ["比赛道宽度", "34米"], ["侧边跑马道宽度", "7米"], ["终点设置", "1000米、1200米、1400米"]], "source": "https://www.ippodromisnai.it/experience-the-racetrack/get-to-know-horse-racing/?lang=en"}
+      ],
+      "sources": [{"label": "运营方 · 场地与沿革", "url": "https://www.ippodromisnai.it/chi-siamo/"}, {"label": "运营方 · 直线赛道尺寸", "url": "https://www.ippodromisnai.it/experience-the-racetrack/get-to-know-horse-racing/?lang=en"}, {"label": "运营方 · 2025年沙地赛道启用", "url": "https://www.ippodromisnai.it/domenica-7-dicembre-la-prima-sulla-nuova-pista-in-sabbia-per-il-galoppo/"}, {"label": "优骏足迹 · 东来兵赛绩", "url": "https://www.ahonoora.com/tony_bin.html"}]
     },
     "course-サラトガ": {
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Saratoga_Race_Course",
@@ -52264,8 +52276,12 @@
         {"title": "沿革", "text": "威廉·塞缪尔·考克斯于1883年购入土地建设赛场，同年9月举行首次赛期。觉士盾于1922年创设，成为赛场的重要赛事；碎骨机在这里赢得1986年觉士盾。"},
         {"title": "改建与历史场地", "text": "赛场在2025年觉士盾赛期后启动改建，项目包括调整跑道与新建看台。2026年觉士盾改在费明顿举行。1986年的比赛记录属于改建前的满利谷场地。"}
       ],
-      "tracks": [{"name": "1986年觉士盾", "period": "历史比赛条件", "facts": [["场地", "草地"], ["比赛距离", "2040米"]], "source": "https://www.thevalley.com.au/racing/ws-cox-plate"}],
-      "sources": [{"label": "官方赛场历史", "url": "https://www.thevalley.com.au/about/about-mvrc"}, {"label": "官方改建项目", "url": "https://www.thevalley.com.au/redevelopment"}]
+      "tracks": [
+        {"name": "1986年觉士盾", "period": "历史比赛条件", "facts": [["场地", "草地"], ["比赛距离", "2040米"]], "source": "https://www.thevalley.com.au/racing/ws-cox-plate"},
+        {"name": "StrathAyr草地赛道", "period": "2025年改建前 · 维多利亚赛场图册口径", "facts": [["周长", "1805米"], ["终点直线", "173米"], ["一般宽度", "23米"]], "source": "https://dxp-cdn.racing.com/api/public/content/victorian-track-maps-without-jumps-maps-updated-aug-18-v2-628909.pdf?v=e0920d62"},
+        {"name": "改建后的草地赛道", "period": "官方方案 · 实测规格待公布", "facts": [["设计周长", "略超1700米"], ["设计终点直线", "317米"]], "source": "https://www.thevalley.com.au/news/2023-12-06/news-industry-revealed-the-valleys-key-changes"}
+      ],
+      "sources": [{"label": "官方赛场历史", "url": "https://www.thevalley.com.au/about/about-mvrc"}, {"label": "官方改建项目", "url": "https://www.thevalley.com.au/redevelopment"}, {"label": "2026／27赛季迁场安排", "url": "https://www.thevalley.com.au/racing"}]
     },
     "course-ケルン": {
       "aliases": ["Köln", "Cologne"],
@@ -52299,12 +52315,16 @@
       "photo_caption": "从桥上望向历史赛场",
       "en": "Maisons-Laffitte", "country": "法国", "region": "法兰西岛大区", "surfaces": ["草地"], "status": "历史赛场",
       "description": "塞纳河畔的历史赛场，与迈松拉菲特训练中心分别运营。",
-      "facts": [["所在地", "法国 · 迈松拉菲特"], ["历史跑道", "草地直道、左转环道"], ["场地转让公告", "2023年3月29日"]],
+      "facts": [["所在地", "法国 · 迈松拉菲特"], ["历史跑道", "草地直道、左回与右回路线"], ["场地转让公告", "2023年3月29日"]],
       "paragraphs": [
         {"title": "历史赛场与训练中心", "text": "迈松拉菲特的赛马传统与城堡及塞纳河畔的场地相连，后来形成赛马场和训练中心两部分。管家侍从曾在这里参加 1986 年埃尔巴热赏，以及次年的克拉马尔赏、飞狐赏和尼西亚斯赏。"},
         {"title": "场地承继", "text": "France Galop 于 2023 年 3 月宣布，赛马场建筑、包含跑道和场内高尔夫球场的土地已转让，收购由法兰西岛公共土地机构受市政府委托进行。赛马场的场地转让与训练中心的运营分别记录。"}
       ],
-      "tracks": [{"name": "历史草地跑道", "period": "2019年官方赛程规程", "facts": [["直道距离", "包括800至2000米的多种起点"], ["环道", "包括左转1400至2400米等路线"], ["终点", "按路线使用不同终点标志"]], "source": "https://www.france-galop.com/sites/default/files/cg_2019_v4b.pdf"}],
+      "tracks": [
+        {"name": "历史草地跑道", "period": "2019年官方赛程规程", "facts": [["直道距离", "包括800至2000米的多种起点"], ["左回路线", "包括1400至2400米等赛程"], ["终点", "按路线使用不同终点标志"]], "source": "https://www.france-galop.com/sites/default/files/cg_2019_v4b.pdf#page=103"},
+        {"name": "历史草地右回路线", "period": "2015年官方赛程规程", "facts": [["比赛距离", "包括1800米、2000米等赛程"], ["终点", "第2号终点"]], "source": "https://www.aqps.fr/Pdfs/FG_CG_2015_08.pdf"},
+        {"name": "赛场草地直道", "period": "市政府历史资料", "facts": [["可举行的直道赛程", "2000米"]], "source": "https://www.maisonslaffitte.fr/Cit%C3%A9ducheval/10037/90"}
+      ],
       "sources": [{"label": "France Galop 场地转让公告", "url": "https://www.france-galop.com/fr/content/signature-de-la-vente-de-lhippodrome-de-maisons-laffitte"}, {"label": "France Galop 场地与训练中心历史", "url": "https://www.france-galop.com/fr/histoire-du-centre-dentrainement-de-maisons-laffitte"}, {"label": "France Galop 2019年赛程规程", "url": "https://www.france-galop.com/sites/default/files/cg_2019_v4b.pdf"}]
     },
     "course-ストラスブール": {
@@ -52334,9 +52354,9 @@
         {"title": "巴登巴登近郊的赛马传统", "text": "赛场实际位于巴登巴登附近的伊费茨海姆，1858年由经营巴登巴登赌场的爱德华·贝纳泽推动创办，同年9月5日举行首场比赛，首届巴登大赛也在开场赛期举行。1872年成立的国际俱乐部随后长期负责赛事经营。"},
         {"title": "赛马周、拍卖与运营承继", "text": "1963年，大赛马周首次举办周岁马拍卖，后来发展为毗邻赛场的巴登巴登拍卖公司。春季赛期、夏末大赛马周与秋季拍卖赛马节成为主要赛期。原国际俱乐部破产后，2010至2020年由Baden Racing运营，2021年4月起由Baden Galopp接替。"}
       ],
-      "tracks": [{"name": "草地赛道与起点", "period": "2026年官方起点图", "facts": [["起点设置", "按比赛距离分别设置"], ["共用起点", "1200米与3200米"]], "image": "https://www.badengalopp.de/wp-content/uploads/2026/04/Bildschirmfoto_20-4-2026_161926_.jpeg", "source": "https://www.badengalopp.de/rennbahnerlebnis/startstellen/"}],
+      "tracks": [{"name": "草地赛道与起点", "period": "2026年场地资料", "facts": [["方向", "左回"], ["赛道总长", "旧线路2000米，新线路2500米"], ["终点直线", "600米"], ["起点设置", "按比赛距离分别设置"], ["共用起点", "1200米与3200米"]], "image": "https://www.badengalopp.de/wp-content/uploads/2026/04/Bildschirmfoto_20-4-2026_161926_.jpeg", "source": "https://www.badengalopp.de/rennbahnerlebnis/startstellen/"}],
       "images": [{"url": "https://www.badengalopp.de/wp-content/uploads/2023/10/230903D025IFFEZHEIM-scaled.jpg", "label": "巴登巴登赛马场 · Baden Galopp资料照片", "source": "https://www.badengalopp.de/galopp/geschichte/"}],
-      "sources": [{"label": "伊费茨海姆市镇 赛场历史", "url": "https://www.iffezheim.de/rennbahn"}, {"label": "Baden Galopp 官方沿革", "url": "https://www.badengalopp.de/galopp/geschichte/"}, {"label": "Baden Galopp 赛道与起点", "url": "https://www.badengalopp.de/rennbahnerlebnis/startstellen/"}]
+      "sources": [{"label": "伊费茨海姆市镇 赛场历史", "url": "https://www.iffezheim.de/rennbahn"}, {"label": "Baden Galopp 官方沿革", "url": "https://www.badengalopp.de/galopp/geschichte/"}, {"label": "Baden Galopp 赛道与起点", "url": "https://www.badengalopp.de/rennbahnerlebnis/startstellen/"}, {"label": "Baden Galopp 跑向与终点", "url": "https://www.badengalopp.de/rennbahnerlebnis/ihr-besuch/faq/"}, {"label": "WETTSTAR 赛道总长与终点直线", "url": "https://wettstar.de/rennbahnen/galopprennbahn-baden-baden/"}]
     },
     "course-ハリウッドパーク": {
       "images": [{"url":"/data/racing/media/hollywood-park-commons.webp","original":"/data/racing/media/hollywood-park-commons-original.jpg","download_url":"https://upload.wikimedia.org/wikipedia/commons/4/45/Hollywood_Park.jpg","label":"好莱坞园赛马场 · 停用前的赛场航拍","source":"https://commons.wikimedia.org/wiki/File:Hollywood_Park.jpg","credit":"Doc Searls · CC BY-SA 2.0"}],
@@ -52348,14 +52368,15 @@
       "facts": [["所在地", "美国 · 加利福尼亚州英格尔伍德"], ["开场", "1938年"], ["最后比赛日", "2013年12月22日"]],
       "paragraphs": [
         {"title": "英格尔伍德的历史赛场", "text": "好莱坞园于1938年开场，是洛杉矶地区的重要赛场。2013年12月22日举行最后一天比赛后关闭，原赛期随后分配给圣安妮塔、德尔马与洛斯阿拉米托斯等场地，原址逐步改建为包含SoFi体育场的综合园区。"},
-        {"title": "从泥地到人工主赛道", "text": "主赛道原为泥地，2006年换装Cushion Track，成为加利福尼亚州首个安装人工赛道的赛马场。泥地时期与人工赛道时期的比赛保留各自材质，草地比赛则另用场内草地赛道。"}
+        {"title": "从泥地到人工主赛道", "text": "主赛道原为泥地。为举办1984年首届育马者杯，主圈由1英里扩至1又1/8英里，终点沿直线移动了1/16英里。2006年换装Cushion Track，成为加利福尼亚州首个安装人工赛道的赛马场。草地比赛另用场内草地赛道。"}
       ],
       "tracks": [
-        {"name": "主泥地赛道", "period": "运营公司2002年年报列示的历史布局", "facts": [["周长", "1又1/8英里"], ["场地", "泥地"]], "source": "https://www.sec.gov/Archives/edgar/data/20212/000002021203000005/f10k2002.htm"},
+        {"name": "主泥地赛道 · 扩建前", "period": "1984年首届育马者杯改建前", "facts": [["周长", "1英里"], ["场地", "泥地"]], "source": "https://www.washingtonpost.com/archive/sports/1987/11/25/40-million-mistake-for-hollywood-park/bdcb1930-b45d-4f35-bdba-c887c6df5f20/"},
+        {"name": "主泥地赛道 · 扩建后", "period": "1984年扩建后 · 2002年年报口径", "facts": [["周长", "1又1/8英里"], ["场地", "泥地"]], "source": "https://www.sec.gov/Archives/edgar/data/20212/000002021203000005/f10k2002.htm"},
         {"name": "草地赛道", "period": "运营公司2002年年报列示的历史布局", "facts": [["周长", "1英里"], ["场地", "草地"]], "source": "https://www.sec.gov/Archives/edgar/data/20212/000002021203000005/f10k2002.htm"},
         {"name": "主赛道 · Cushion Track时期", "period": "2006年安装后—2013年关闭", "facts": [["场地", "人工赛道"]], "source": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}
       ],
-      "sources": [{"label": "英格尔伍德市 城市历史", "url": "https://new.iaminglewood.org/about/milestones/"}, {"label": "加州赛马管理委员会 关闭与赛期调整", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=COMMITTEEPCKG&DocumentID=3496&SubCategory="}, {"label": "加州赛马管理委员会 人工赛道安装记录（2006）", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}]
+      "sources": [{"label": "英格尔伍德市 城市历史", "url": "https://new.iaminglewood.org/about/milestones/"}, {"label": "加州赛马管理委员会 关闭与赛期调整", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=COMMITTEEPCKG&DocumentID=3496&SubCategory="}, {"label": "加州赛马管理委员会 人工赛道安装记录（2006）", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}, {"label": "洛杉矶时报 1984年泥地扩建", "url": "https://www.latimes.com/archives/la-xpm-1985-02-15-sp-3155-story.html"}, {"label": "华盛顿邮报 1984年主圈与终点调整", "url": "https://www.washingtonpost.com/archive/sports/1987/11/25/40-million-mistake-for-hollywood-park/bdcb1930-b45d-4f35-bdba-c887c6df5f20/"}]
     },
     "course-ウッドバイン": {
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Woodbine_Racetrack",
@@ -66310,6 +66331,32 @@
     }
   },
   "races": {
+    "report-19900723-effervescing-purse": {
+      "id": "report-19900723-effervescing-purse",
+      "date": "1990-07-23",
+      "name": "Effervescing Purse",
+      "en": "Effervescing Purse",
+      "course": "ベルモントパーク",
+      "surface": "芝",
+      "distance": 2011.68,
+      "distance_text": "10 弗隆",
+      "condition": "重",
+      "field": 4,
+      "single_race": true,
+      "age_system": "modern",
+      "earnings_currency": "USD",
+      "source_type": "archive",
+      "source_language": "en",
+      "source_label": "洛杉矶时报 · 同期全场名次",
+      "source_url": "https://www.latimes.com/archives/la-xpm-1990-07-24-sp-943-story.html",
+      "additional_sources": [{"label": "大男孩生涯赛历", "url": "https://www.ahonoora.com/my_big_boy.html"}],
+      "entrants": [
+        {"place": "1", "horse": {"name": "School for Scandal"}, "jockey": {"name": "Jean-Luc Samyn"}, "time": "2:07", "earnings": 28200},
+        {"place": "2", "horse": {"name": "Bally Blue"}, "margin": "3/4 马身"},
+        {"place": "3", "horse": {"name": "My Big Boy", "url": "https://www.jbis.or.jp/horse/0000161741/"}, "prototype_id": "my_big_boy", "number": 2, "jockey": {"name": "C.アントレー"}, "margin": "1/2 马身", "weight": 54, "popularity": 1, "career_source": "https://www.ahonoora.com/my_big_boy.html"},
+        {"place": "4", "horse": {"name": "Green Flag"}}
+      ]
+    },
     "jbis-19700505-106-11": {
       "entrant_updates": {"ahonoora-matsu_sedan": {"expected_name": "マツセダン", "sex_age": "牡4"}},
       "sources": [{"label": "JBIS · 松色当出生年份与母系", "url": "https://www.jbis.or.jp/horse/0000006860/broodmare/info/"}]

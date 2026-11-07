@@ -29,7 +29,8 @@ def write(path, value):
 
 
 def collect(kind, requests, corpus, workers):
-    parsers = {'horses': parse_horse, 'records': parse_record, 'races': parse_result}
+    parsers = {'horses': parse_horse, 'records': parse_record, 'races': parse_result,
+               'entrant_records': parse_record}
     failures = corpus.setdefault('failures', {})
     pending = [(key, url) for key, url in requests.items()
                if key not in corpus.setdefault(kind, {}) or
@@ -64,12 +65,15 @@ def collect(kind, requests, corpus, workers):
     def read(item):
         key, url = item
         html=read_page(url)
-        if kind=='records':
+        if kind in ('records', 'entrant_records'):
             page=BeautifulSoup(html,'html.parser')
             complete=page.select_one('a[href$="/record/all/"]')
             if complete:
                 url=urljoin(url,complete['href']);html=read_page(url)
-        return key, parsers[kind](html, url)
+        value = parsers[kind](html, url)
+        if not value and (kind == 'entrant_records' or kind == 'records' and corpus[kind].get(key)):
+            raise ValueError('JBIS career table returned no usable records: ' + url)
+        return key, {'source_url': url, 'records': value} if kind == 'entrant_records' else value
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         remaining = iter(pending)
@@ -118,6 +122,30 @@ def jbis_profile_link(url):
     parts = urlsplit(str(url or ''))
     return bool(parts.scheme in ['http', 'https'] and parts.hostname and horse_identity(str(url))
                 and re.fullmatch(r'/horse/[0-9a-f]+/', parts.path))
+
+
+def missing_entrant_careers(corpus, regional, catalog, selected_ids, limit=12):
+    """Find registered runners whose result lacks earnings and whose career is uncached."""
+    known = set(corpus.get('entrant_records', {})) | selected_ids
+    races = {**corpus.get('races', {}), **regional.get('races', {})}
+    requests = {}
+    for race in sorted(races.values(), key=lambda item: item['date'], reverse=True):
+        if not re.fullmatch(r'jbis-\d{8}-(?:1(?:0[1-9]|10)|2\d{2})-\d{2}', race['id']):
+            continue
+        published_id = catalog.get('race_aliases', {}).get(race['id'], race['id'])
+        published = catalog.get('races', {}).get(published_id)
+        published_gaps = {row.get('number') for row in published['entrants'] if row.get('earnings') is None} if published else None
+        for row in race['entrants']:
+            number = row.get('number')
+            if (number is None or row.get('earnings') is not None or row.get('place') in ('取消', '除外')
+                    or published_gaps is not None and number not in published_gaps):
+                continue
+            url = row.get('horse', {}).get('url', '')
+            if jbis_profile_link(url) and (identity := horse_identity(url)) not in known:
+                requests.setdefault(identity, url.rstrip('/') + '/record/')
+                if len(requests) == limit:
+                    return requests
+    return requests
 
 
 def ancestor_roots(originals, corpus, regional=None, historical=None, overrides=None, horse_ids=None):
@@ -383,7 +411,9 @@ def collect_catalog(args):
     collect_ancestor_profiles(horses, corpus, regional, historical, read_json(DATA/'overrides.json', {}),
         horse_ids=tuple(urls) if getattr(args, 'horse', None) or args.limit else None, workers=args.workers)
     if not getattr(args, 'horse', None) and not args.limit:
-        collect_linked_jbis(corpus, regional, historical, read_json(DATA/'catalog.json', {}), 80)
+        catalog = read_json(DATA/'catalog.json', {})
+        collect_linked_jbis(corpus, regional, historical, catalog, 80)
+        collect('entrant_records', missing_entrant_careers(corpus, regional, catalog, selected_ids), corpus, min(3, max(1, args.workers)))
 
 
 def main():
