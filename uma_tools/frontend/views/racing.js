@@ -212,8 +212,8 @@ export const template = `
       <ui-disclosure v-if="racingContent.prize_conditions?.length" :open="racingPrizesOpen" @toggle="racingTogglePrizes">
         <template #title><b>公布赏金</b></template>
         <template v-for="schedule in racingContent.prize_conditions" :key="schedule.kind+schedule.currency">
-          <div class="section-toolbar"><span class="credit-role-tag">{{ schedule.title }}</span></div>
-          <dl class="entity-meta"><div v-for="amount in schedule.amounts" :key="amount.place ?? 'total'"><dt>{{ amount.place==null?'总额':'第 '+amount.place+' 名' }}</dt><dd>{{ racingMoney(amount.amount,schedule.currency,schedule.unit) }}</dd></div></dl>
+          <h3 v-if="schedule.title && schedule.title!=='公布赏金'" class="racing-section-title">{{ schedule.title }}</h3>
+          <dl class="profile-facts"><div v-for="amount in schedule.amounts" :key="amount.place ?? 'total'"><dt>{{ amount.place==null?'总额':'第 '+amount.place+' 名' }}</dt><dd>{{ racingMoney(amount.amount,schedule.currency,schedule.unit) }}</dd></div></dl>
         </template>
       </ui-disclosure>
       <content-state v-if="!racingContent.entrants?.length" state="uncollected" subject="赛果"></content-state>
