@@ -67759,13 +67759,20 @@
     }
   },
   "awards": {
+    "maruzensky": [{"year": "1976", "title": "最優秀2歳牡馬", "source": "https://uma-furusato.com/search_horse/0000069360.html"}],
+    "katsuragiace": [{"year": "1984", "title": "最優秀5歳以上牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1980101425.html"}],
+    "mejiroramonu": [
+      {"year": "1985", "title": "最優秀2歳牝馬", "source": "https://www.jra.go.jp/gallery/3minmeiba/horse44/"},
+      {"year": "1986", "title": "最優秀3歳牝馬", "source": "https://www.jra.go.jp/gallery/3minmeiba/horse44/"}
+    ],
+    "goldcity": [{"year": "1986", "title": "最優秀2歳牡馬", "source": "https://www.jbis.or.jp/horse/0000170831/"}],
     "lovesonlyyou": [
       {
         "year": "2021",
         "title": "最優秀芝牝馬",
         "institution": "日蚀奖",
         "age_system": "original",
-        "source": "https://www.breederscup.com/races/bcwc/2021/filly-mare-turf?tab=recap"
+        "source": "https://www.ntra.com/eclipse-awards/history/"
       }
     ],
     "treve": [
