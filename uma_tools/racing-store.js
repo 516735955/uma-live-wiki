@@ -46,6 +46,7 @@ class RacingStore {
     }
     if (kind === 'cards' || kind === 'horses') return null;
     const q = normalize(params.get('q'));
+    const queryTerms=(kind==='races'?q.replace(/(\d{4})年?/g,' $1 '):q).trim().split(/\s+/);
     const role = params.get('role');
     const filters = ['country','region','grade','surface','distance','type','status','affiliation'];
     const surfaceAliases = {'芝':'草地','TURF':'草地','ダ':'泥地','ダート':'泥地','DIRT':'泥地','障':'障碍','オールウェザー':'人工赛道','全天候':'人工赛道'};
@@ -58,7 +59,7 @@ class RacingStore {
         .flatMap(([,profile])=>(profile.facts||item.facts||[]).filter(([label])=>label==='所属').map(([,value])=>value));
       return item[key]?[item[key]]:[];
     };
-    let rows = Object.values(all).filter(item => (!q || SearchText.includes([item.zh,item.ja,item.en,item.type,...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),...(item.aliases||[]),...(item.search_names||[])].map(normalize),q)) &&
+    let rows = Object.values(all).filter(item => (!q || queryTerms.every(term=>SearchText.includes([item.zh,item.ja,item.en,item.date,item.type,...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),...(item.aliases||[]),...(item.search_names||[])].map(normalize),term))) &&
       (!role || (item.roles||[]).includes(role)) && filters.every(key => !params.get(key) || fieldValues(item,key).some(value=>String(value)===(key==='surface'?(surfaceAliases[params.get(key)]||params.get(key)):params.get(key)))));
     const sort = params.get('sort');
     if (kind === 'races') rows.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (a.number||0)-(b.number||0));

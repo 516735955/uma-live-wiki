@@ -552,6 +552,19 @@ async function main() {
   await app.applyCurrentRoute();
   await context.Vue.nextTick();
   assert.strictEqual(calls.filter(url => url === '/api/home-summary').length, summariesBefore + 2, 'history restoration loads the same home statistics');
+  const editions=await racingStore.query(new URLSearchParams({kind:'races',q:'1999 菊花赏'}));
+  assert(editions.items.length>0,'a year and event name find concrete races');
+  assert(editions.items.every(item=>item.date.startsWith('1999') && /菊花/.test(item.zh)));
+  for(const q of ['1999年菊花赏','菊花赏1999']) {
+    const matches=await racingStore.query(new URLSearchParams({kind:'races',q}));
+    assert.deepStrictEqual(matches.items.map(item=>item.id),editions.items.map(item=>item.id),'year search accepts natural name order and spacing');
+  }
+  const series=Object.values((await racingStore.read()).value.events).find(item=>item.zh==='菊花赏');
+  location.href='http://localhost/zh-Hans/database/race-series/'+encodeURIComponent(series.id);
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingTab.value,'records','event entry opens editions');
+  app.racingSetTab('profile');
+  assert.strictEqual(new URL(app.racingPath.value,location).searchParams.get('tab'),'profile','profile remains an explicit deep link');
   const expandedHonor = {open:false,scrollIntoView(){this.scrolled=true;}};
   context.document.getElementById = id => id==='honor-complete-triple-1986'?expandedHonor:null;
   location.href = 'http://localhost/zh-Hans/database/horses/mejiroramonu?honor=complete-triple-1986';
@@ -731,8 +744,9 @@ async function racingRecoveryRegressions() {
     location.href='http://localhost/zh-Hans/database/'+path;
     await domain.loadRacingRoute();
     assert.strictEqual(domain.racingTab.value,tab,'a supported empty section remains directly addressable: '+path);
-    assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),tab);
-    assert(!domain.racingTabs.value.some(item=>item.id===tab),'empty optional sections remain hidden from navigation');
+    const eventRecords=path.startsWith('race-series/') && tab==='records';
+    assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),eventRecords?null:tab);
+    assert.strictEqual(domain.racingTabs.value.some(item=>item.id===tab),eventRecords,'event editions remain the default even when empty');
   }
   const updates=[];
   const pending=deferred();

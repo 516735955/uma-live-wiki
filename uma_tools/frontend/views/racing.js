@@ -32,14 +32,13 @@ export const template = `
 <content-state v-if="racingTargetId && racingLoading" state="loading" subject="资料"></content-state>
 <content-state v-else-if="racingError" state="error" subject="资料" retry @retry="loadRacingRoute()"></content-state>
 <template v-if="!racingTargetId">
-  <div class="section-toolbar"><span class="credit-role-tag">{{ racingLabel }}</span></div>
   <form class="archive-toolbar" @submit.prevent="racingSearch()">
     <label class="ui-search">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="11" cy="11" r="7"/>
         <path d="m20 20-4-4"/>
       </svg>
-      <input v-model.trim="racingQuery" type="search" placeholder="搜索名称、原名或关联赛马娘" aria-label="搜索名称、原名或关联赛马娘">
+      <input v-model.trim="racingQuery" type="search" :placeholder="['events','races'].includes(racingKind)?'搜索赛事、年份或比赛名称':'搜索名称、原名或关联赛马娘'" aria-label="搜索资料">
     </label>
     <div class="archive-controls">
       <ui-select v-for="(title,key) in {country:'国家／地区',region:'所在地',grade:'级别',surface:'场地',distance:'距离',type:'类型',status:'状态',affiliation:'所属'}" v-show="racingFilters[key]?.length" :key="key" v-model="racingFilter[key]" :label="title" :options="[{value:'',label:'全部'},...(racingFilters[key]||[]).map(value=>({value:String(value),label:String(value)}))]" @update:modelValue="racingSearch()">
@@ -47,19 +46,19 @@ export const template = `
       <button type="submit" class="horse-link-chip">搜索</button>
     </div>
   </form>
-  <content-state v-if="racingLoading" state="loading" subject="资料"></content-state><content-state v-else-if="!racingList.length && !racingError" :state="racingFiltered?'filtered':'uncollected'" subject="资料" :clear="racingFiltered" @clear="racingClearSearch()"></content-state>
-  <div v-else-if="!racingError" class="horse-list">
-    <a v-for="item in racingList" :key="item.id" class="horse-row" :href="racingHref(racingKind,item.id,{role:racingRole})" @click="racingLink($event,$event.currentTarget.href)">
-      <span class="horse-thumb" :class="{'racing-logo-thumb':item.image_type==='logo','racing-logo-light':item.image_tone==='light'}">
+  <content-state v-if="racingLoading" state="loading" subject="资料"></content-state><content-state v-else-if="!racingList.length && !racingMatches.length && !racingError" :state="racingFiltered?'filtered':'uncollected'" subject="资料" :clear="racingFiltered" @clear="racingClearSearch()"></content-state>
+  <div v-else-if="!racingError" class="horse-list racing-directory">
+    <a v-for="item in racingList" :key="item.id" class="horse-row" :class="{'racing-text-row':['events','races'].includes(racingKind)&&!item.photo}" :href="racingHref(racingKind,item.id,{role:racingRole})" @click="racingLink($event,$event.currentTarget.href)">
+      <span v-if="item.photo || !['events','races'].includes(racingKind)" class="horse-thumb" :class="{'racing-logo-thumb':item.image_type==='logo','racing-logo-light':item.image_tone==='light'}">
         <img v-if="item.photo" v-media-src="item.photo" :alt="item.zh" loading="lazy" @error="item.photo=''">
         <i v-else>{{ item.zh?.slice(0,1) }}</i>
       </span>
       <span class="horse-row-main">
-        <b>{{ item.zh }}</b>
+        <b><template v-if="racingKind==='races'">{{ item.date }} · </template>{{ item.zh }}</b>
         <span class="horse-row-ja">{{ [item.ja,item.en].filter((value,index,values)=>value && values.indexOf(value)===index).join(' · ') }}</span>
         <span class="horse-row-meta">{{ racingDirectoryMeta(item) }}</span>
       </span>
-      <span class="horse-row-go">查看 <em>→</em>
+      <span class="horse-row-go">{{ racingKind==='events'?'历届比赛':racingKind==='races'?'赛果':'查看' }} <em>→</em>
       </span>
     </a>
   </div>
@@ -71,19 +70,28 @@ export const template = `
       <button :disabled="racingPage>=racingPageCount" @click="racingSearch(racingPage+1)">下一页</button>
     </div>
   </div>
+  <section v-if="racingMatches.length && !racingLoading && !racingError" class="racing-search-results">
+    <h2>具体比赛</h2>
+    <div class="horse-list">
+      <a v-for="race in racingMatches" :key="race.id" class="horse-row racing-text-row" :href="racingHref('races',race.id)" @click="racingLink($event,$event.currentTarget.href)">
+        <span class="horse-row-main"><b>{{ race.date }} · {{ race.zh }}</b><span class="horse-row-meta">{{ [race.course_name,race.grade,race.surface,race.distance ? race.distance+' 米' : ''].filter(Boolean).join(' · ') }}</span></span>
+        <span class="horse-row-go">赛果 →</span>
+      </a>
+    </div>
+    <a v-if="racingMatchesTotal>racingMatches.length" class="text-link" :href="racingHref('races','',{q:racingQuery,...racingFilter})" @click="racingLink($event,$event.currentTarget.href)">查看全部 {{ racingMatchesTotal }} 场比赛 →</a>
+  </section>
 </template>
-<article v-else-if="racingDetail && !racingLoading && !racingError" class="entity-detail racing-detail" :class="{'horse-entity-detail':racingKind==='horses'}">
+<article v-else-if="racingDetail && !racingLoading && !racingError" class="entity-detail racing-detail" :class="{'horse-entity-detail':racingKind==='horses','racing-race-detail':racingKind==='races'}">
   <div class="entity-hero" :class="{'entity-hero-text':!racingContent.photo}">
     <div v-if="racingContent.photo" class="entity-cover horse-cover" :class="{'event-cover':racingKind==='courses'||racingKind==='farms','racing-logo-cover':racingContent.image_type==='logo','racing-logo-light':racingContent.image_tone==='light'}">
       <img v-media-src="racingContent.photo" :alt="racingCover.label" :data-original="racingCover.original" :data-source="racingCover.source" fetchpriority="high" @error="racingDetail.photo=''">
     </div>
     <div class="entity-intro">
-      <span class="entity-kind">{{ racingLabel }}</span>
       <h1>{{ racingContent.zh }}</h1>
       <p class="entity-reading">{{ [racingContent.ja,racingContent.en].filter((value,index,values)=>value && values.indexOf(value)===index).join(' · ') }}</p>
       <p v-if="racingContent.description" class="horse-paragraph">{{ racingContent.description }}</p>
-      <dl v-if="racingContent.hero_facts?.length" class="entity-meta">
-        <div v-for="fact in racingContent.hero_facts" :key="fact[0]">
+      <dl v-if="racingHeroFacts.length" class="entity-meta">
+        <div v-for="fact in racingHeroFacts" :key="fact[0]">
           <dt>{{ fact[0] }}</dt>
           <dd>
             <a v-if="racingFactHref(fact[0])" class="text-link" :href="racingFactHref(fact[0])" @click="racingLink($event,$event.currentTarget.href)">{{ fact[1] }}</a>
@@ -103,8 +111,8 @@ export const template = `
       <div v-if="racingContent.honors?.length" class="horse-awards">
         <button v-for="honor in racingContent.honors.filter(h=>h.featured).slice(0,3)" :key="honor.id" class="horse-award-chip" @click="racingHonor(honor.id)">{{ honor.title }}</button>
       </div>
-      <div class="hero-chip-row">
-        <template v-for="source in racingSources.slice(0,2)" :key="source.url">
+      <div v-if="racingKind==='races' && racingSources.some(source=>/回放|视频|回顾|映像/.test(source.label))" class="hero-chip-row">
+        <template v-for="source in racingSources.filter(source=>/回放|视频|回顾|映像/.test(source.label))" :key="source.url">
           <form v-if="source.method==='POST'" :action="source.url" method="post" target="_blank" class="racing-source-form">
             <input v-for="field in source.fields" :key="field[0]" type="hidden" :name="field[0]" :value="field[1]">
             <button type="submit" class="horse-link-chip">{{ source.label }} ↗</button>
@@ -118,8 +126,8 @@ export const template = `
   <content-state v-if="!racingTabs.some(tab=>tab.id===racingTab)" state="uncollected" :subject="racingSectionLabel"></content-state>
   <template v-else>
     <section v-if="racingTab==='profile'" class="entity-section">
-      <dl v-if="racingContent.facts?.length" class="profile-facts">
-        <div v-for="fact in racingContent.facts" :key="fact[0]">
+      <dl v-if="racingProfileFacts.length" class="profile-facts">
+        <div v-for="fact in racingProfileFacts" :key="fact[0]">
           <dt>{{ fact[0] }}</dt>
           <dd>
             <a v-if="racingFactHref(fact[0])" class="text-link" :href="racingFactHref(fact[0])" @click="racingLink($event,$event.currentTarget.href)">{{ fact[1] }}</a>
@@ -128,10 +136,13 @@ export const template = `
         </div>
       </dl>
       <template v-for="(section,index) in racingContent.paragraphs" :key="index">
-        <div v-if="section.title" class="section-toolbar">
-          <span class="credit-role-tag">{{ section.title }}</span>
-        </div>
+        <h2 v-if="section.title" class="racing-section-title">{{ section.title }}</h2>
         <p class="horse-paragraph">{{ section.text || section }}</p>
+        <figure v-if="racingProfileImages[index]" class="racing-profile-image">
+          <img v-if="!racingProfileImages[index].unavailable" class="image-view-trigger" v-media-src="racingProfileImages[index].url" :data-original="racingProfileImages[index].original || racingProfileImages[index].url" :data-source="racingProfileImages[index].source" :alt="racingProfileImages[index].label" loading="lazy" @error="racingProfileImages[index].unavailable=true">
+          <content-state v-else state="error" subject="图片" retry @retry="racingProfileImages[index].unavailable=false"></content-state>
+          <figcaption>{{ racingProfileImages[index].label }}<span v-if="racingProfileImages[index].credit"> · {{ racingProfileImages[index].credit }}</span></figcaption>
+        </figure>
       </template>
       <template v-if="racingContent.facilities?.length">
         <div class="section-toolbar">
@@ -212,7 +223,7 @@ export const template = `
                   <span class="racing-name-line">
                     <a v-if="row.prototype_id" class="text-link" :href="racingHref('horses',row.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.zh }}</a>
                     <button v-else class="racing-name-button" @click="racingOpenCard(row.horse_id)">{{ row.zh }}</button>
-                    <button class="horse-expand-btn racing-inline-expand" :aria-expanded="racingRow===String(row.row_id)" @click="racingToggleRow(String(row.row_id))">{{ racingRow===String(row.row_id)?'收起':'详情' }}</button>
+                    <button class="text-link racing-inline-expand" :aria-expanded="racingRow===String(row.row_id)" @click="racingToggleRow(String(row.row_id))">{{ racingRow===String(row.row_id)?'收起':'详情' }}</button>
                   </span>
                   <a v-if="row.cid" class="racing-character" :href="routes.characters(row.cid)" @click="racingLink($event,$event.currentTarget.href)">
                     <img v-if="characterImage(row.cid)" v-media-src="characterImage(row.cid)" alt="">{{ characterName(row.cid) }}</a>
@@ -296,7 +307,7 @@ export const template = `
         <ui-disclosure v-for="group in racingCourseGroups" :key="group.id" :open="racingCourseGroupOpen(group.id)" @toggle="racingToggleCourseGroup(group.id)">
           <template #title><b>{{ group.title }}</b></template>
           <template #meta>{{ group.rows.length===group.total ? group.total+' 场' : '本页 '+group.rows.length+' 场 · 筛选共 '+group.total+' 场' }}</template>
-          <a class="text-link racing-course-event" :href="racingHref('events',group.id)" @click="racingLink($event,$event.currentTarget.href)">赛事资料 →</a>
+          <a class="text-link racing-course-event" :href="racingHref('events',group.id)" @click="racingLink($event,$event.currentTarget.href)">历届比赛 →</a>
           ${recordTable('group.rows')}
         </ui-disclosure>
         <div v-if="racingCourseSingles.length">
@@ -399,11 +410,11 @@ export const template = `
       </div>
     </section>
   </template>
-  <section v-if="racingSources.length>2" class="entity-section">
+  <section v-if="racingSources.length" class="entity-section">
     <ui-disclosure :open="racingSourcesOpen" @toggle="racingSourcesOpen=!racingSourcesOpen">
-      <template #title><b>更多来源</b></template><template #meta>{{ racingSources.length-2 }} 项</template>
+      <template #title><b>资料来源</b></template><template #meta>{{ racingSources.length }} 项</template>
       <div class="hero-chip-row">
-        <template v-for="source in racingSources.slice(2)" :key="source.url">
+        <template v-for="source in racingSources" :key="source.url">
           <form v-if="source.method==='POST'" :action="source.url" method="post" target="_blank" class="racing-source-form">
             <input v-for="field in source.fields" :key="field[0]" type="hidden" :name="field[0]" :value="field[1]">
             <button type="submit" class="horse-link-chip">{{ source.label }} ↗</button>
@@ -502,5 +513,5 @@ bindings.push('racingDirectoryMeta');
 bindings.push('racingSources');
 bindings.push('racingRecordFinishInput');
 bindings.push('racingPathStep');
-bindings.push('racingCover');
+bindings.push('racingCover','racingHeroFacts','racingProfileFacts','racingProfileImages','racingMatches','racingMatchesTotal');
 bindings.push('pedigreeStatus','pedigreeError');
