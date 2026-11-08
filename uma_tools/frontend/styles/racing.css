@@ -30,7 +30,8 @@
 .racing-detail > .entity-hero-text .entity-meta { display:flex; flex-wrap:wrap; gap:8px 32px; margin-bottom:0; }
 .racing-detail > .entity-hero-text .entity-meta > div { grid-template-columns:auto auto; gap:12px; padding-block:0; }
 .racing-directory .racing-text-row { padding-block:10px; }
-.racing-directory .racing-text-row .horse-row-main { display:grid; grid-template-columns:max-content minmax(0,1fr); column-gap:14px; align-items:baseline; }
+.racing-directory .racing-text-row .horse-row-main { display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); column-gap:14px; align-items:baseline; }
+.racing-directory .racing-text-row b { overflow-wrap:anywhere; }
 .racing-directory .racing-text-row .horse-row-meta { grid-column:1 / -1; }
 .racing-detail .horse-table-wrap {
  scrollbar-color:var(--ui-cobalt) var(--surface-muted,#f5f7fc);

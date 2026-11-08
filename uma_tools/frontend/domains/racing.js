@@ -98,6 +98,7 @@ export function createRacing(deps) {
   function resetRacing() { request++; cardRequest++; racingActive.value=false; racingDetail.value=null; racingCard.value=null; racingCardId.value=''; racingCardError.value=''; racingCardLoading.value=false; }
   async function loadRacingRoute() {
     finishRecordInput();
+    if(returnScroll?.path!==window.location.pathname)restoreCardFocus=false;
     racingSourcesOpen.value=false;
     racingFailedCover.value='';
     cardRequest++; racingCard.value=null; racingCardId.value=''; racingCardError.value=''; racingCardLoading.value=false; racingPedigreeError.value='';
