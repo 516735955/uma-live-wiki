@@ -536,6 +536,33 @@
       </template>`
   };
 
+  const UiTableScroll = {
+    data: () => ({left:false,right:false}),
+    methods: {
+      measure() {
+        const el=this.$refs.viewport;
+        if(!el)return;
+        this.left=el.scrollLeft>1;
+        this.right=el.scrollLeft+el.clientWidth<el.scrollWidth-1;
+      },
+      move(direction) { this.$refs.viewport.scrollBy({left:direction*this.$refs.viewport.clientWidth*.7,behavior:scrollBehavior()}); }
+    },
+    mounted() {
+      this.measure();
+      this.observer=new ResizeObserver(this.measure);
+      this.observer.observe(this.$refs.viewport);
+      if(this.$refs.viewport.firstElementChild)this.observer.observe(this.$refs.viewport.firstElementChild);
+    },
+    updated() { this.measure(); },
+    beforeUnmount() { this.observer?.disconnect(); },
+    template: `<div class="ui-table-scroll" :class="{'can-scroll-left':left,'can-scroll-right':right}">
+      <div v-if="left || right" class="ui-table-scroll-controls">
+        <button :disabled="!left" class="ui-table-scroll-control" type="button" aria-label="查看左侧列" @click="move(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button :disabled="!right" class="ui-table-scroll-control" type="button" aria-label="查看右侧列" @click="move(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
+      <div ref="viewport" class="horse-table-wrap" tabindex="0" aria-label="表格" @scroll.passive="measure"><slot></slot></div>
+    </div>`
+  };
   const identityPortraitCache = new Map();
   function identityPortrait(person) {
     const name = String((person && person.name) || '人物').trim();
@@ -547,5 +574,5 @@
     identityPortraitCache.set(name,url);
     return url;
   }
-  window.UmaUi = Object.freeze({ UiSelect: UiSelect, UiDisclosure: UiDisclosure, EntityActions: EntityActions, AudioDock: AudioDock, identityPortrait: identityPortrait, searchText: searchText, flashAdded: flashAdded, scrollBehavior: scrollBehavior });
+  window.UmaUi = Object.freeze({ UiTableScroll: UiTableScroll, UiSelect: UiSelect, UiDisclosure: UiDisclosure, EntityActions: EntityActions, AudioDock: AudioDock, identityPortrait: identityPortrait, searchText: searchText, flashAdded: flashAdded, scrollBehavior: scrollBehavior });
 })();

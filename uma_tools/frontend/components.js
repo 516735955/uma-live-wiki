@@ -8,6 +8,7 @@ import { DaringTactHero } from "/uma_tools/frontend/daring-tact-hero.js";
 export function registerComponents(umaApp, routes) {
   umaApp.component("daring-tact-hero", DaringTactHero);
   umaApp.component("ui-select", window.UmaUi.UiSelect);
+  umaApp.component("ui-table-scroll", window.UmaUi.UiTableScroll);
   umaApp.component("ui-disclosure", window.UmaUi.UiDisclosure);
   umaApp.component("entity-actions", window.UmaUi.EntityActions);
   umaApp.component("creator-network", window.UmaCreatorNetwork.CreatorNetwork);

@@ -15,6 +15,7 @@ export function createRacing(deps) {
   const racingNode=deps.ref(''), racingHonorId=deps.ref('');
   const racingPrizesOpen=deps.ref(false), racingSummaryOpen=deps.ref(false);
   const racingSourcesOpen=deps.ref(false);
+  const racingFailedCover=deps.ref('');
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({});
   const racingRecordQuery=deps.ref(''),racingRecordHorse=deps.ref(''),racingRecordYear=deps.ref(''),racingRecordPlace=deps.ref(''),racingRecordPage=deps.ref(1);
   const racingCourseOpen=deps.ref([]);
@@ -37,7 +38,8 @@ export function createRacing(deps) {
   const racingProfileFacts=deps.computed(()=>(racingContent.value?.facts||[]).filter(([label,value])=>
     !racingHeroFacts.value.some(fact=>fact[0]===label && fact[1]===value)));
   const racingProfileImages=deps.computed(()=>['farms','courses'].includes(racingKind.value)
-    ? (racingContent.value?.images||[]).filter(image=>image.label && image.url!==racingContent.value.photo).slice(0,2) : []);
+    ? (racingContent.value?.paragraphs||[]).map(section=>(racingContent.value?.images||[])
+      .find(image=>section.image && [image.url,image.download_url].includes(section.image))) : []);
   const racingSources=deps.computed(()=>{
     const sources=[...(racingContent.value?.sources||[])];
     if(racingKind.value==='races') {
@@ -97,6 +99,7 @@ export function createRacing(deps) {
   async function loadRacingRoute() {
     finishRecordInput();
     racingSourcesOpen.value=false;
+    racingFailedCover.value='';
     cardRequest++; racingCard.value=null; racingCardId.value=''; racingCardError.value=''; racingCardLoading.value=false; racingPedigreeError.value='';
     const current = ++request, url = new URL(window.location.href), seg = url.pathname.split('/').filter(Boolean).slice(1);
     const path = seg[1], id = decodeURIComponent(seg[2]||'');
@@ -216,20 +219,24 @@ export function createRacing(deps) {
     const replacing=Boolean(racingCardId.value);
     if(!replacing) {
       returnFocus=document.activeElement;
+      returnScroll={x:window.scrollX,y:window.scrollY,path:window.location.pathname};
       returnFocusTarget={row:returnFocus?.closest?.('tr[id]')?.id||'',text:returnFocus?.textContent?.trim()||''};
     }
     const pending=racingLoadCard(id);
     deps.pushUrl(replacing);
     if(!replacing && window.history?.replaceState) window.history.replaceState({...window.history.state,racingCardEntry:true},'',window.location.href);
-    Vue.nextTick(()=>document.querySelector('.racing-sheet .sheet-close')?.focus());
+    Vue.nextTick(()=>document.querySelector('.racing-sheet .sheet-close')?.focus({preventScroll:true}));
     return pending;
   }
-  let returnFocus=null, returnFocusTarget=null, restoreCardFocus=false;
+  let returnFocus=null, returnFocusTarget=null, returnScroll=null, restoreCardFocus=false;
   function racingCloseCard() {
     const back=Boolean(window.history?.state?.racingCardEntry);
     cardRequest++; racingCard.value=null; racingCardId.value=''; racingCardError.value=''; racingCardLoading.value=false;
     if(back) { restoreCardFocus=true; window.history.back(); }
-    else { deps.pushUrl(true); Vue.nextTick(()=>{if(returnFocus?.isConnected)returnFocus.focus();}); }
+    else { deps.pushUrl(true); Vue.nextTick(()=>{
+      if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+      if(returnScroll?.path===window.location.pathname)window.scrollTo({left:returnScroll.x,top:returnScroll.y,behavior:'instant'});
+    }); }
   }
   function racingClearSearch(){racingQuery.value='';racingFilter.value={};racingSearch();}
   function racingClearRecords(){racingRecordQuery.value='';racingRecordHorse.value='';racingRecordYear.value='';racingRecordPlace.value='';racingRecordSearch();}
@@ -300,8 +307,8 @@ export function createRacing(deps) {
   const racingRecordHref=row=>racingHref('races',row.id||row.race_id,row.row_id?{row:String(row.row_id)}:{});
   function racingRestoreLocation(){
     Vue.nextTick(()=>{
-      if(racingCardId.value)document.querySelector('.racing-sheet .sheet-close')?.focus();
-      else if(racingRow.value)document.getElementById('race-row-'+racingRow.value)?.scrollIntoView({block:'center'});
+      if(racingCardId.value)document.querySelector('.racing-sheet .sheet-close')?.focus({preventScroll:true});
+      else if(racingRow.value && !restoreCardFocus)document.getElementById('race-row-'+racingRow.value)?.scrollIntoView({block:'center'});
       else if(racingHonorId.value){
         const id=racingHonorId.value, element=document.getElementById('honor-'+id);
         if(element){
@@ -311,10 +318,14 @@ export function createRacing(deps) {
           });
         }
       }
-      if(restoreCardFocus && !racingCardId.value && returnFocusTarget?.text) {
+      if(restoreCardFocus && !racingCardId.value && returnFocusTarget?.text && returnScroll?.path===window.location.pathname) {
         const root=(returnFocusTarget.row && document.getElementById(returnFocusTarget.row))||document;
         const target=[...root.querySelectorAll('button')].find(button=>button.textContent.trim()===returnFocusTarget.text);
-        if(target){target.focus({preventScroll:true});restoreCardFocus=false;}
+        if(target) {
+          target.focus({preventScroll:true});
+          if(returnScroll)window.scrollTo({left:returnScroll.x,top:returnScroll.y,behavior:'instant'});
+          restoreCardFocus=false;
+        }
       }
     });
   }
@@ -338,7 +349,7 @@ export function createRacing(deps) {
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
   return {
-    racingHeroFacts,racingProfileFacts,racingProfileImages,racingMatches,racingMatchesTotal,racingSources,racingDirectoryMeta,racingCardId,racingCardError,racingCardLoading,racingPedigreeError,
+    racingFailedCover,racingHeroFacts,racingProfileFacts,racingProfileImages,racingMatches,racingMatchesTotal,racingSources,racingDirectoryMeta,racingCardId,racingCardError,racingCardLoading,racingPedigreeError,
     racingFiltered,racingRecordsFiltered,racingSectionLabel,racingClearSearch,racingClearRecords,
     racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,
     racingActive,racingKind,racingDetail,racingTargetId,racingContent,racingCover,racingAnime,racingList,racingTotal,

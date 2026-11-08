@@ -3,8 +3,8 @@ const winnerCell = `<a v-if="row.winner_id" class="text-link" :href="racingHref(
             <button v-else-if="row.winner_card_id" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
             <template v-else>{{ row.winner }}</template>`;
 const recordTable = rows => `
-<div v-if="${rows}.length" class="horse-table-wrap">
-  <table class="horse-table">
+<ui-table-scroll v-if="${rows}.length">
+  <table class="horse-table racing-record-table">
     <thead>
       <tr><th>日期</th><th>比赛</th><th>{{ racingKind==='people'?'原型马':racingKind==='courses'?'冠军':'赛马场' }}</th><th>级别</th><th>距离</th><th v-if="racingKind!=='courses'">{{ racingKind==='events'?'冠军':'名次' }}</th><th v-if="racingKind!=='people'">骑手</th><th v-if="racingKind==='horses'">赏金</th></tr>
     </thead>
@@ -26,7 +26,7 @@ const recordTable = rows => `
         <td v-if="racingKind==='horses'" class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit) }}</td></tr>
     </tbody>
   </table>
-</div>
+</ui-table-scroll>
 `;
 export const template = `
 <content-state v-if="racingTargetId && racingLoading" state="loading" subject="资料"></content-state>
@@ -82,14 +82,17 @@ export const template = `
   </section>
 </template>
 <article v-else-if="racingDetail && !racingLoading && !racingError" class="entity-detail racing-detail" :class="{'horse-entity-detail':racingKind==='horses','racing-race-detail':racingKind==='races'}">
-  <div class="entity-hero" :class="{'entity-hero-text':!racingContent.photo}">
-    <div v-if="racingContent.photo" class="entity-cover horse-cover" :class="{'event-cover':racingKind==='courses'||racingKind==='farms','racing-logo-cover':racingContent.image_type==='logo','racing-logo-light':racingContent.image_tone==='light'}">
-      <img v-media-src="racingContent.photo" :alt="racingCover.label" :data-original="racingCover.original" :data-source="racingCover.source" fetchpriority="high" @error="racingDetail.photo=''">
+  <div class="entity-hero" :class="{'entity-hero-text':!racingContent.photo || racingFailedCover===racingContent.photo}">
+    <div v-if="racingContent.photo && racingFailedCover!==racingContent.photo" class="entity-cover horse-cover" :class="{'event-cover':racingKind==='courses'||racingKind==='farms','racing-logo-cover':racingContent.image_type==='logo','racing-logo-light':racingContent.image_tone==='light'}">
+      <img v-media-src="racingContent.photo" :alt="racingCover.label" :data-original="racingCover.original" :data-source="racingCover.source" fetchpriority="high" @error="racingFailedCover=racingContent.photo">
     </div>
     <div class="entity-intro">
-      <h1>{{ racingContent.zh }}</h1>
-      <p class="entity-reading">{{ [racingContent.ja,racingContent.en].filter((value,index,values)=>value && values.indexOf(value)===index).join(' · ') }}</p>
+      <div class="racing-heading">
+        <h1>{{ racingKind==='races' && racingContent.date ? racingContent.date.slice(0,4)+'年 '+racingContent.zh : racingContent.zh }}</h1>
+        <p class="entity-reading">{{ [racingContent.ja,racingContent.en].filter((value,index,values)=>value && value!==racingContent.zh && values.indexOf(value)===index).join(' · ') }}</p>
+      </div>
       <p v-if="racingContent.description" class="horse-paragraph">{{ racingContent.description }}</p>
+      <button v-if="racingContent.photo && racingFailedCover===racingContent.photo" class="text-link" @click="racingFailedCover=''">重新加载照片</button>
       <dl v-if="racingHeroFacts.length" class="entity-meta">
         <div v-for="fact in racingHeroFacts" :key="fact[0]">
           <dt>{{ fact[0] }}</dt>
@@ -214,7 +217,7 @@ export const template = `
         </template>
       </ui-disclosure>
       <content-state v-if="!racingContent.entrants?.length" state="uncollected" subject="赛果"></content-state>
-      <div v-else class="horse-table-wrap racing-result-wrap"><table class="horse-table racing-results">
+      <ui-table-scroll v-else class="racing-result-wrap"><table class="horse-table racing-results">
           <thead><tr><th>名次</th><th>马名</th><th>骑手</th><th>时间</th><th>着差</th><th>受欢迎度<template v-if="racingContent.popularity_market">（{{ racingContent.popularity_market }}）</template></th><th>单胜赔率</th><th>赏金</th></tr></thead>
           <tbody><template v-for="row in racingContent.entrants" :key="row.horse_id || row.number">
               <tr :id="'race-row-'+row.row_id">
@@ -240,12 +243,12 @@ export const template = `
                     </template>
                   </dl></td></tr>
             </template></tbody>
-        </table></div>
+        </table></ui-table-scroll>
     </section>
     <section v-if="racingTab==='records' && racingKind==='horses' && racingContent.career_summary?.length" class="entity-section">
       <ui-disclosure :open="racingSummaryOpen" @toggle="racingToggleSummary">
         <template #title><b>年度成绩与赏金</b></template>
-        <div class="horse-table-wrap">
+        <ui-table-scroll>
           <table class="horse-table">
             <thead>
               <tr>
@@ -270,7 +273,7 @@ export const template = `
               </tr>
             </tbody>
           </table>
-        </div>
+        </ui-table-scroll>
       </ui-disclosure>
     </section>
     <section v-if="racingTab==='results' && racingContent.achievements?.length" class="entity-section">
@@ -432,7 +435,6 @@ export const template = `
     <button class="sheet-close" aria-label="关闭马匹资料" @click="racingCloseCard()">×</button>
     <div class="inspector-card">
       <div class="inspector-heading">
-        <span class="entity-kind">参赛马资料</span>
         <h2 id="racing-card-title">{{ racingCard?.zh || '马匹资料' }}</h2>
         <p v-if="racingCard" class="entity-reading">{{ [...new Set([racingCard.ja,racingCard.en].filter(Boolean))].join(' · ') }}</p>
       </div>
@@ -491,9 +493,12 @@ export const template = `
             </div>
           </div>
         </template>
-        <div class="inspector-actions hero-chip-row">
-          <a v-for="source in racingCard.sources" :key="source.url" class="horse-link-chip" :href="source.url" target="_blank" rel="noopener">{{ source.label }} ↗</a>
-        </div>
+        <details v-if="racingCard.sources.length" class="ui-disclosure racing-card-sources">
+          <summary>资料来源</summary>
+          <div class="inspector-actions hero-chip-row">
+            <a v-for="source in racingCard.sources" :key="source.url" class="horse-link-chip" :href="source.url" target="_blank" rel="noopener">{{ source.label }} ↗</a>
+          </div>
+        </details>
       </template>
     </div>
   </section>
@@ -513,5 +518,6 @@ bindings.push('racingDirectoryMeta');
 bindings.push('racingSources');
 bindings.push('racingRecordFinishInput');
 bindings.push('racingPathStep');
+bindings.push('racingFailedCover');
 bindings.push('racingCover','racingHeroFacts','racingProfileFacts','racingProfileImages','racingMatches','racingMatchesTotal');
 bindings.push('pedigreeStatus','pedigreeError');

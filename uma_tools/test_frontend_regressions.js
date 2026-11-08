@@ -651,7 +651,7 @@ async function racingRecoveryRegressions() {
   const location=new URL('http://localhost/zh-Hans/database/races/race?tab=images&rp=1.5');
   const supplementary=deferred(), card=deferred();
   let cardResponse=card.promise;
-  const context=vm.createContext({URL,URLSearchParams,setTimeout,clearTimeout,document:{activeElement:null,querySelector:()=>null},window:{location},Vue:{nextTick:callback=>Promise.resolve().then(callback)}});
+  const context=vm.createContext({URL,URLSearchParams,setTimeout,clearTimeout,document:{activeElement:null,querySelector:()=>null},window:{location,scrollX:0,scrollY:0,scrollTo(){}},Vue:{nextTick:callback=>Promise.resolve().then(callback)}});
   const create=vm.runInContext(source('frontend/domains/racing.js').replace('export function createRacing','function createRacing')+'\ncreateRacing',context);
   const domain=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
     routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+id,query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},
