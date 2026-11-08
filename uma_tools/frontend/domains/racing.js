@@ -37,8 +37,10 @@ export function createRacing(deps) {
     : racingContent.value?.hero_facts||[]);
   const racingProfileFacts=deps.computed(()=>(racingContent.value?.facts||[]).filter(([label,value])=>
     !racingHeroFacts.value.some(fact=>fact[0]===label && fact[1]===value)));
+  const racingProfileParagraphs=deps.computed(()=>(racingContent.value?.paragraphs||[])
+    .filter(section=>(section.text||section)!==racingContent.value?.description));
   const racingProfileImages=deps.computed(()=>['farms','courses'].includes(racingKind.value)
-    ? (racingContent.value?.paragraphs||[]).map(section=>(racingContent.value?.images||[])
+    ? racingProfileParagraphs.value.map(section=>(racingContent.value?.images||[])
       .find(image=>section.image && [image.url,image.download_url].includes(section.image))) : []);
   const racingSources=deps.computed(()=>{
     const sources=[...(racingContent.value?.sources||[])];
@@ -350,7 +352,7 @@ export function createRacing(deps) {
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
   return {
-    racingFailedCover,racingHeroFacts,racingProfileFacts,racingProfileImages,racingMatches,racingMatchesTotal,racingSources,racingDirectoryMeta,racingCardId,racingCardError,racingCardLoading,racingPedigreeError,
+    racingFailedCover,racingHeroFacts,racingProfileFacts,racingProfileParagraphs,racingProfileImages,racingMatches,racingMatchesTotal,racingSources,racingDirectoryMeta,racingCardId,racingCardError,racingCardLoading,racingPedigreeError,
     racingFiltered,racingRecordsFiltered,racingSectionLabel,racingClearSearch,racingClearRecords,
     racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,
     racingActive,racingKind,racingDetail,racingTargetId,racingContent,racingCover,racingAnime,racingList,racingTotal,

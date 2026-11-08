@@ -92,7 +92,7 @@ export const template = `
         <p class="entity-reading">{{ [racingContent.ja,racingContent.en].filter((value,index,values)=>value && value!==racingContent.zh && values.indexOf(value)===index).join(' · ') }}</p>
       </div>
       <p v-if="racingContent.description" class="horse-paragraph">{{ racingContent.description }}</p>
-      <button v-if="racingContent.photo && racingFailedCover===racingContent.photo" class="text-link" @click="racingFailedCover=''">重新加载照片</button>
+      <button v-if="racingContent.photo && racingFailedCover===racingContent.photo" class="text-link" @click="racingFailedCover=''">重新加载图片</button>
       <dl v-if="racingHeroFacts.length" class="entity-meta">
         <div v-for="fact in racingHeroFacts" :key="fact[0]">
           <dt>{{ fact[0] }}</dt>
@@ -138,7 +138,7 @@ export const template = `
           </dd>
         </div>
       </dl>
-      <template v-for="(section,index) in racingContent.paragraphs" :key="index">
+      <template v-for="(section,index) in racingProfileParagraphs" :key="index">
         <h2 v-if="section.title" class="racing-section-title">{{ section.title }}</h2>
         <p class="horse-paragraph">{{ section.text || section }}</p>
         <figure v-if="racingProfileImages[index]" class="racing-profile-image">
@@ -519,5 +519,5 @@ bindings.push('racingSources');
 bindings.push('racingRecordFinishInput');
 bindings.push('racingPathStep');
 bindings.push('racingFailedCover');
-bindings.push('racingCover','racingHeroFacts','racingProfileFacts','racingProfileImages','racingMatches','racingMatchesTotal');
+bindings.push('racingCover','racingHeroFacts','racingProfileFacts','racingProfileParagraphs','racingProfileImages','racingMatches','racingMatchesTotal');
 bindings.push('pedigreeStatus','pedigreeError');
