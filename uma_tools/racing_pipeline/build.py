@@ -1039,7 +1039,7 @@ def build():
             row['trainer_name'] = person_label(row.get('trainer',''))
             row.update(result_timing(row['margin']))
             row['margin'] = zh(row['margin'])
-            original_age=unicodedata.normalize('NFKC',row.get('sex_age',''))
+            original_age=unicodedata.normalize('NFKC',row.get('sex_age','')).replace('せん','セン')
             english_age=re.match(r'(Horse|Mare|Gelding)\.(\d+)',original_age)
             if english_age:original_age={'Horse':'牡','Mare':'牝','Gelding':'セ'}[english_age[1]]+english_age[2]
             age=re.match(r'(牡|牝|セン|セ|M|F|G)[\s-]*(\d+)',original_age)

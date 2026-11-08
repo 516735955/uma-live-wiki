@@ -47984,17 +47984,41 @@
     "person-a.シュタルケ": {"en": "Andrasch Starke"},
     "person-s.コーゼン": {
       "en": "Steve Cauthen", "aliases": ["S. Cauthen", "S.考森"],
-      "identities": {"jockey": {"paragraphs": [{"title": "骑乘经历", "text": "1976年开始职业骑乘，早年在北美策骑，随后转赴欧洲。1984、1985、1987年成为英国冠军骑手，1994年入选美国赛马殿堂。1986年策骑东来兵赢得里帕赏。"}]}},
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "少年骑手与美国三冠", "text": "考森于1976年、十六岁时开始职业骑乘，次年仍是见习骑手便以487胜成为北美胜场最多的骑手，并同时获得日蚀奖最佳见习骑手与最佳骑手。1978年，他完成美国三冠，成为当时备受关注的年轻骑手。"},
+        {"title": "欧洲赛场", "text": "转赴欧洲后，他适应了当地的骑乘方式，在1984年、1985年和1987年成为英国冠军骑手，并于1985年和1987年赢得叶森德比。他也是首位同时赢过爱尔兰、法国、意大利、英国叶森和美国肯塔基五项德比的骑手。1986年曾策骑东来兵赢得里帕赏。"}
+      ]}},
       "sources": [{"label": "东来兵 · 生涯赛绩资料", "url": "https://www.ahonoora.com/tony_bin.html"}]
     },
     "person-r.ベイズ": {
       "en": "Russell A. Baze", "aliases": ["Russell Baze", "R.贝兹"],
-      "identities": {"jockey": {"paragraphs": [{"title": "骑乘经历", "text": "出生于加拿大温哥华，1974年开始职业骑乘，长期在美国加利福尼亚州发展。1999年入选美国赛马殿堂，2016年退役。1988年曾策骑管家侍从参加德尔马让磅赛。"}]}},
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "北加州的骑乘生涯", "text": "贝兹出生于加拿大温哥华，1974年、十六岁时开始职业骑乘，首胜来自父亲训练的赛马。他长期在北加州发展，在金门赛马场取得54次赛期冠军，在湾草赛马场取得40次赛期冠军。1988年曾策骑管家侍从参加德尔马让磅赛。"},
+        {"title": "胜场纪录与退役", "text": "2006年，他以生涯第9531胜成为北美胜场最多的骑手；2008年在金门取得第10000胜。他十三次成为北美年度胜场最多的骑手，2016年6月结束四十二年的职业生涯，累计12842胜。"}
+      ]}},
       "sources": [{"label": "管家侍从 · 生涯赛绩资料", "url": "https://www.ahonoora.com/pay_the_butler.html"}]
     },
-    "person-g.スティーヴンス": {"en": "Gary L. Stevens", "aliases": ["Gary Stevens", "G.史蒂文斯"]},
-    "person-c.アントレー": {"en": "Chris W. Antley", "aliases": ["Chris Antley", "C.安特利"]},
-    "person-e.プラード": {"en": "Edgar S. Prado", "aliases": ["Edgar Prado", "E.普拉多"]},
+    "person-g.スティーヴンス": {
+      "en": "Gary L. Stevens", "aliases": ["Gary Stevens", "G.史蒂文斯"],
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "从爱达荷到加州", "text": "史蒂文斯于1979年在家乡爱达荷州取得首胜，随后在美国西北地区发展，1981年至1984年连续成为朗埃克斯赛马场的赛期冠军骑手。转往南加州等主要赛区后，他逐渐成为美国大赛的常见骑手，1998年获得日蚀奖最佳骑手。"},
+        {"title": "大赛、复出与退役", "text": "他在美国三冠的三场赛事中各取得三次胜利。2013年，在离开赛场七年后复出，当年赢得必利时锦标、育马者杯经典大赛和雌马大赛。他于2018年结束骑手生涯。赛场以外，他也从事赛马评论和影视表演，曾在《奔腾年代》中饰演骑手乔治·伍尔夫。"}
+      ]}}
+    },
+    "person-c.アントレー": {
+      "en": "Chris W. Antley", "aliases": ["Chris Antley", "C.安特利"],
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "出道与纽约赛区", "text": "安特利在南卡罗来纳州的马匹训练中心从厩舍工作做起，逐步成为调教骑手。1983年，十七岁的他在皮姆利科开始正式骑手生涯；1985年以469胜成为北美胜场最多的骑手，之后在纽约与新泽西赛区发展。"},
+        {"title": "经典赛事与生涯", "text": "1991年，他策骑掘金赢得肯塔基德比；1999年再度赢得肯塔基德比，并取得必利时锦标冠军。他于2000年去世，骑手生涯共取得3480胜，其中包括293场锦标赛胜利。"}
+      ]}}
+    },
+    "person-e.プラード": {
+      "en": "Edgar S. Prado", "aliases": ["Edgar Prado", "E.普拉多"],
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "从秘鲁到纽约", "text": "普拉多出身秘鲁利马的赛马家庭，1983年取得首胜，成为当地领先骑手后于1986年赴美国发展。他先在马里兰州站稳脚跟，1997年至1999年连续成为北美胜场最多的骑手；1999年转到纽约主要赛区，首个萨拉托加赛期便取得骑手榜第二名。"},
+        {"title": "经典赛事与退役", "text": "他在2002年和2004年两次赢得贝尔蒙特锦标，均阻止了当年的美国三冠挑战。2006年策骑巴巴罗赢得肯塔基德比，并获得日蚀奖最佳骑手。他于2023年6月宣布退役，生涯取得7119胜。"}
+      ]}}
+    },
     "person-e.デラフーセイ": {
       "en": "Eddie J. Delahoussaye",
       "aliases": ["Eddie Delahoussaye", "E.德拉乌赛"],
@@ -48003,10 +48027,36 @@
       "sources": [{"label": "美国赛马殿堂 · 骑手档案", "url": "https://www.racingmuseum.org/hall-of-fame/jockey/eddie-j-delahoussaye"}, {"label": "德尔马赛马场 · 正式退役时间", "url": "https://www.dmtc.com/media/news/stevens-bridges-del-mars-dual-hall-of-fame-foursomes-297"}, {"label": "洛杉矶时报 · 1990年金门让磅赛骑乘公告", "url": "https://www.latimes.com/archives/la-xpm-1990-06-16-sp-192-story.html"}],
       "images": [{"url": "/data/racing/media/eddie-delahoussaye-belmont.webp", "original": "/data/racing/media/eddie-delahoussaye-belmont-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Eddie_Delahoussaye_on_A.P._Indy%2C_Belmont_Stakes.jpg", "label": "埃迪·德拉乌赛 · 1992年贝尔蒙特锦标赛前策骑A.P. Indy", "source": "https://commons.wikimedia.org/wiki/File:Eddie_Delahoussaye_on_A.P._Indy,_Belmont_Stakes.jpg", "credit": "Jlvsclrk · CC BY-SA 4.0（展示图转为 WebP）"}]
     },
-    "person-p.デイ": {"en": "Pat Day", "aliases": ["P.戴伊"], "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/patdayforweb.jpg", "label": "帕特·戴伊 · 赢得1992年肯塔基德比后", "source": "https://www.racingmuseum.org/hall-of-fame/jockey/pat-day", "credit": "Shigeki Kikkawa/Museum Collection"}]},
-    "person-a.コルデロjr.": {"en": "Angel Cordero, Jr.", "aliases": ["Angel Cordero Jr.", "A.科尔德罗二世"]},
-    "person-r.マッカナリー": {"en": "Ronald L. McAnally", "aliases": ["Ron McAnally", "R.麦卡纳利"], "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/trainers/Trainer-McAnally_1995.2.1305_RobinAnnBarry.jpg", "label": "罗纳德·麦卡纳利（右）为马匹备鞍", "source": "https://www.racingmuseum.org/hall-of-fame/trainer/ronald-l-mcanally", "credit": "Robin Ann Barry/Museum Collection"}]},
-    "person-v.エスピノーザ": {"en": "Victor Espinoza"},
+    "person-p.デイ": {
+      "en": "Pat Day", "aliases": ["P.戴伊"],
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "肯塔基的骑手生涯", "text": "戴伊在科罗拉多州长大，年轻时曾希望成为牛仔，后来转向纯血马竞赛，1973年在亚利桑那州取得首胜。他以肯塔基州为主要基地，在丘吉尔园和基恩兰积累了多项胜场纪录，也曾在阿灵顿一个比赛日赢得八场比赛。"},
+        {"title": "大赛成就与退役", "text": "他在1992年赢得肯塔基德比，生涯还取得五场必利时锦标、三场贝尔蒙特锦标及十二场育马者杯比赛的胜利。1991年，他与舞姿聪颖完成加拿大三冠。他四次获得日蚀奖最佳骑手，2005年以8803胜结束职业生涯。"}
+      ]}},
+      "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/jockeys/patdayforweb.jpg", "label": "帕特·戴伊 · 赢得1992年肯塔基德比后", "source": "https://www.racingmuseum.org/hall-of-fame/jockey/pat-day", "credit": "Shigeki Kikkawa/Museum Collection"}]
+    },
+    "person-a.コルデロjr.": {
+      "en": "Angel Cordero, Jr.", "aliases": ["Angel Cordero Jr.", "A.科尔德罗二世"],
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "从波多黎各到美国", "text": "科尔德罗于1962年从波多黎各来到美国，经过早期的适应阶段后，于1968年成为北美胜场最多的骑手。他在1982年和1983年连续获得日蚀奖最佳骑手，并三度成为北美奖金收入最高的骑手。"},
+        {"title": "萨拉托加与退役后的工作", "text": "他在萨拉托加十四次成为赛期冠军骑手，被称为“萨拉托加之王”；美国三冠赛事共赢得六场，其中肯塔基德比三胜。结束骑手生涯后，他曾从事训练工作，后来担任约翰·韦拉斯克斯的经纪人。"}
+      ]}}
+    },
+    "person-r.マッカナリー": {
+      "en": "Ronald L. McAnally", "aliases": ["Ron McAnally", "R.麦卡纳利"],
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "训练工作的起点", "text": "麦卡纳利出身肯塔基州，在空军服役并就读辛辛那提大学后，跟随叔父学习训练赛马。1958年，他在好莱坞公园取得调教师首胜，两年后赢得首场锦标赛，随后长期在南加州执业。"},
+        {"title": "代表成就", "text": "他训练的多匹赛马入选美国赛马殿堂，并在1981年、1991年和1992年获得日蚀奖最佳调教师。其训练成绩包括三场阿灵顿百万金大赛冠军，以及1989年、1990年和1992年的育马者杯雌马大赛冠军。"}
+      ]}},
+      "images": [{"url": "https://www.racingmuseum.org/sites/default/files/hall-of-fame/trainers/Trainer-McAnally_1995.2.1305_RobinAnnBarry.jpg", "label": "罗纳德·麦卡纳利（右）为马匹备鞍", "source": "https://www.racingmuseum.org/hall-of-fame/trainer/ronald-l-mcanally", "credit": "Robin Ann Barry/Museum Collection"}]
+    },
+    "person-v.エスピノーザ": {
+      "en": "Victor Espinoza",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "从墨西哥到加州", "text": "埃斯皮诺萨在墨西哥农场长大，年轻时曾在墨西哥城驾驶公交车，以支付骑手学校的费用。1992年，他在墨西哥取得首胜，之后前往北加州发展，在湾区赛马场成为领先的见习骑手。2000年，他首次赢得一级赛与育马者杯比赛。"},
+        {"title": "美国三冠", "text": "2014年，他策骑加州铬赢得肯塔基德比和必利时锦标。次年，他与美式法老完成美国三冠，结束此前三十七年没有三冠马的等待，并在同年赢得育马者杯经典大赛。"}
+      ]}}
+    },
     "person-c.アスムッセン": {"en": "Cash Asmussen", "images": [{"url": "/data/racing/media/cash-asmussen-1.webp", "original": "/data/racing/media/cash-asmussen-1.jpg", "download_url": "https://en.france-sire.com/article-image-0-73030.jpg", "label": "艾谋信（右）在法国骑手生涯早期，与丹尼尔·维尔登斯坦及安德烈·法布尔", "source": "https://en.france-sire.com/article-grand_destin-43485-lukas_asmussen_quand_le_kentucky_derby_2024_nous_ramene_aux_annees_80.php"}]},
     "person-川島正行": {
       "images": [{"url": "/data/racing/media/kawashima-masayuki-jbis.webp", "original": "/data/racing/media/kawashima-masayuki-jbis.png", "download_url": "https://enjoy.jbis.or.jp/assets/img/guest-04.png", "label": "川岛正行 · JBIS 人物专访照片", "source": "https://enjoy.jbis.or.jp/method/04", "credit": "日本轻种马协会 · JBIS"}],
@@ -48019,7 +48069,13 @@
     "person-上田将司": {"images": [{"url": "/data/racing/media/ueda-masashi-rakuten.webp", "original": "/data/racing/media/ueda-masashi-rakuten.jpg", "download_url": "https://keiba.r10s.jp/ts_img/jockey/jockey_profile/31046.jpg", "label": "上田将司 · 骑手资料照片", "source": "https://keiba.rakuten.co.jp/jockey/detail/JOCKEYID/31046"}]},
     "person-l.デットーリ": {"en": "Lanfranco Dettori", "aliases": ["Frankie Dettori"]},
     "person-u.リスポリ": {"zh": "李宝利", "en": "Umberto Rispoli", "aliases": ["利宝", "ウンベルト・リスポリ"], "sources": [{"label": "香港赛马会 · 骑手中英文姓名", "url": "https://www.hkjc.com/chinese/corporate/racing_news_item.asp?in_file=%2Fchinese%2Fnews%2F2015-12%2Fnews_2015120301552.html"}]},
-    "person-k.デザーモ": {"en": "Kent J. Desormeaux", "aliases": ["Kent Desormeaux", "ケント・デザーモ"]},
+    "person-k.デザーモ": {
+      "en": "Kent J. Desormeaux", "aliases": ["Kent Desormeaux", "ケント・デザーモ"],
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "见习时期与胜场纪录", "text": "德萨莫在路易斯安那州父亲的农场学习骑马，1986年、十六岁时赢得首场正式纯血马比赛。转往马里兰州后，1987年获得日蚀奖最佳见习骑手；1987年至1989年连续成为北美胜场最多的骑手，1989年单季取得598胜。"},
+        {"title": "加州与经典赛事", "text": "转往南加州后，他在1992年成为北美奖金收入最高的骑手。1989年和1992年两次获得日蚀奖最佳骑手；美国三冠赛事合计赢得六场，其中肯塔基德比三胜。2019年1月，他在圣安妮塔取得生涯第6000胜。"}
+      ]}}
+    },
     "person-d.ホワイト": {
       "en": "Douglas Whyte",
       "facts": [["生日", "1971-11-15"], ["出身", "南非 · 德班"]],
@@ -48068,10 +48124,39 @@
     "person-二本柳俊夫": {
       "images": [{"url": "/uma_tools/img/racing/people/nihonyanagi-toshio-jra.jpg", "label": "二本柳俊夫（中央）· JRA殿堂资料照片", "source": "https://www.jra.go.jp/keiba/rpdf/pdf/20221030-color02.pdf", "pdf_image": {"page": 4, "name": "/Im4"}}]
     },
-    "person-c.マッキャロン": {"zh": "克里斯·麦卡伦", "en": "Chris J. McCarron", "description": "管家侍从赢得1988年日本杯时的骑手，美国赛马殿堂成员。"},
-    "person-r.ロメロ": {"zh": "兰迪·罗梅罗", "en": "Randy P. Romero", "description": "曾策骑大男孩参加1988年日本杯，2010年入选美国赛马殿堂。"},
-    "person-r.フランケル": {"zh": "罗伯特·弗兰克尔", "en": "Robert J. Frankel", "description": "管家侍从在美国及日本杯时期的调教师。"},
-    "person-c.マゴーイ": {"zh": "克劳德·麦戈伊三世", "en": "Claude R. \"Shug\" McGaughey III", "description": "大男孩的调教师，2004年入选美国赛马殿堂。"},
+    "person-c.マッキャロン": {
+      "zh": "克里斯·麦卡伦", "en": "Chris J. McCarron", "description": "管家侍从赢得1988年日本杯时的骑手，美国赛马殿堂成员。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "出道与成名", "text": "麦卡伦于1974年出道，当年取得546胜并获得日蚀奖最佳见习骑手。他在1974年、1975年和1980年三度成为北美胜场最多的骑手，1980年获得日蚀奖最佳骑手，1989年入选美国赛马殿堂。"},
+        {"title": "大赛与退役", "text": "他在美国三冠的三场赛事中各取得两次胜利，并五度赢得育马者杯经典大赛，其中包括1989年策骑周日宁静夺冠。2002年结束骑手生涯后，他参与电影《奔腾年代》的赛马技术指导，并创办北美赛马学院，培养年轻骑手。"}
+      ]}},
+      "sources": [{"label": "美国赛马博物馆 · 麦卡伦生涯档案", "url": "https://www.racingmuseum.org/hall-of-fame/jockey/chris-j-mccarron"}]
+    },
+    "person-r.ロメロ": {
+      "zh": "兰迪·罗梅罗", "en": "Randy P. Romero", "description": "曾策骑大男孩参加1988年日本杯，2010年入选美国赛马殿堂。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "骑乘生涯", "text": "罗梅罗出身路易斯安那州，骑手生涯从1973年延续至1999年，共取得4294胜。他曾在包括贝尔蒙特、阿灵顿、湾流和基恩兰在内的十座赛马场获得赛期骑手冠军。"},
+        {"title": "与个人荣誉的搭档", "text": "个人荣誉的十三战全胜中，有十二场由罗梅罗策骑。1988年育马者杯雌马大赛，他与个人荣誉在终点前反超夺冠，为这匹牝马的不败生涯画下句点。他在1987年、1988年和1989年连续三个赛季取得育马者杯胜利。"}
+      ]}},
+      "sources": [{"label": "美国赛马博物馆 · 罗梅罗生涯档案", "url": "https://www.racingmuseum.org/hall-of-fame/jockey/randy-p-romero"}]
+    },
+    "person-r.フランケル": {
+      "zh": "罗伯特·弗兰克尔", "en": "Robert J. Frankel", "description": "管家侍从在美国及日本杯时期的调教师。",
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "从纽约到加州", "text": "弗兰克尔出身纽约布鲁克林，早年从马房工作进入赛马业，1966年开始训练赛马。1972年转往加州后，他在好莱坞公园春季赛期取得60胜。此后，他逐步扩大参加锦标赛的马匹队伍，并负责朱德望牧场在美国的训练业务。"},
+        {"title": "训练成就", "text": "他在1993年首次获得日蚀奖最佳调教师，并于2000年至2003年连续四年获奖。2003年，他取得贝尔蒙特锦标冠军，全年赢得25场一级赛。他于2009年去世，训练生涯共取得3654胜。"}
+      ]}},
+      "sources": [{"label": "美国赛马博物馆 · 弗兰克尔生涯档案", "url": "https://www.racingmuseum.org/hall-of-fame/trainer/robert-j-frankel"}]
+    },
+    "person-c.マゴーイ": {
+      "zh": "克劳德·麦戈伊三世", "en": "Claude R. \"Shug\" McGaughey III",
+      "description": "大男孩的调教师，长期为菲普斯家族训练赛马，2004年入选美国赛马殿堂。",
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "训练生涯", "text": "麦戈伊出身肯塔基州列克星敦，1978年开始调教师生涯。他长期与菲普斯家族合作，训练过轻松行者、个人荣誉、天赐奖赏等殿堂马。1988年，他获得日蚀奖最佳调教师表彰。"},
+        {"title": "代表胜利", "text": "1988年，个人荣誉为他赢得育马者杯雌马大赛；次年，轻松行者赢得贝尔蒙特锦标。他也在2013年取得肯塔基德比冠军，训练成绩横跨美国三冠赛事与育马者杯。"}
+      ]}},
+      "sources": [{"label": "美国赛马博物馆 · 麦戈伊生涯档案", "url": "https://www.racingmuseum.org/hall-of-fame/trainer/claude-r-shug-mcgaughey-iii"}]
+    },
     "person-f.t.リッチー": {
       "zh": "弗兰克·里奇", "en": "Frank Ritchie",
       "aliases": ["F.T.リッチー", "F．T．リッチー", "F. T. Ritchie", "Frank Ritchie"],
@@ -48151,7 +48236,10 @@
       "zh": "华拉素奇",
       "en": "John R. Velazquez",
       "aliases": ["J. Velazquez", "John Velazquez"],
-      "paragraphs": [{"title": "骑乘资料", "text": "美国骑手，曾于1999年在贝蒙园贵妇让磅赛策骑采珠取得第四名。"}],
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "从波多黎各到纽约", "text": "华拉素奇毕业于波多黎各骑手学校，1990年、十八岁时赴美国发展。科尔德罗指导了他的早期生涯，后来担任其经纪人。他在纽约逐步站稳脚跟，1998年首次成为萨拉托加赛期冠军骑手；1999年曾策骑采珠参加贝蒙园贵妇让磅赛。"},
+        {"title": "经典赛事与赛场纪录", "text": "他在2004年和2005年连续获得日蚀奖最佳骑手，并于2011年、2017年和2020年三次赢得肯塔基德比。2020年，他成为首位在贝尔蒙特园赢得2000场比赛的骑手；2022年又成为首位在萨拉托加达到1000胜的骑手。"}
+      ]}},
       "sources": [{"label": "香港赛马会 · 中英骑手名单", "url": "https://www.hkjc.com/chinese/corporate/racing_news_item.asp?in_file=/chinese/news/2014-10/news_2014102801754.html"}, {"label": "优骏足迹 · 采珠骑乘记录", "url": "https://www.ahonoora.com/english/seeking_the_pearl.html"}]
     },
     "person-c.ロペス": {
@@ -48327,7 +48415,7 @@
       "description": "北海道新冠町集生产、育成与调教于一体的牧场，也是玛莲必胜的出生地。",
       "facts": [["所在地", "北海道新冠郡新冠町字东泊津1-2"], ["职能", "生产、育成与调教"], ["主要设施", "放牧地、马房、有盖坂道及室内外跑道"]],
       "paragraphs": [
-        {"title": "牧场与设施", "text": "牧场由主场与多处分场组成，分别承担繁殖牝马照料、幼驹放牧和竞赛马育成。幼驹与母马共同在放牧地生活，之后进入育成设施接受训练。2021年启用的新主场设有1000米坂道，平均坡度6%，最大坡度18%。"},
+        {"title": "牧场与设施", "text": "牧场由主场与多处分场组成，分别承担繁殖牝马照料、幼驹放牧和竞赛马育成。幼驹与母马共同在放牧地生活，之后进入育成设施接受训练。2021年启用的新主场设有1000米坂道，平均坡度6%，最大坡度18%。", "image": "https://static.wixstatic.com/media/c0c678_da26a5685d884700b75661b714d38fda~mv2.jpg"},
         {"title": "玛莲必胜", "text": "玛莲必胜于2017年在这里出生。竞赛生涯结束后，她于2024年1月回到牧场，转为繁殖牝马。"}
       ],
       "sources": [{"label": "牧场官方介绍", "url": "https://www.cosmoviewfarm.com/blank-5"}, {"label": "JBBA · 玛莲必胜退役后回归牧场", "url": "https://uma-furusato.com/news/entry-63238.html"}, {"label": "俱乐部官方设施介绍", "url": "https://www.win-rc.co.jp/member_bosyu/cosmo_view_farm/cosmo_view_farm.php"}]
@@ -48504,7 +48592,7 @@
       "country": "日本",
       "description": "1967年创设于北海道平取町，以培育健康、强健的纯血马为目标的生产牧场。",
       "facts": [["所在地", "北海道沙流郡平取町川向32-23"], ["创设", "1967年"], ["法人化", "1970年"], ["职能", "纯血马生产与繁殖"]],
-      "paragraphs": [{"title": "牧场沿革", "text": "清水牧场位于北海道平取町，1967年开场、1970年法人化，由家族延续经营。大拓太阳神在这里出生，并在1991、1992年连胜一哩冠军赛。牧场以培育健康强健的马匹为目标，日常工作包括繁殖牝马与幼驹照料、梳洗、放牧及厩舍管理。"}],
+      "paragraphs": [{"title": "牧场沿革", "text": "清水牧场位于北海道平取町，1967年开场、1970年法人化，由家族延续经营。大拓太阳神在这里出生，并在1991、1992年连胜一哩冠军赛。牧场以培育健康强健的马匹为目标，日常工作包括繁殖牝马与幼驹照料、梳洗、放牧及厩舍管理。", "image": "https://shimizubokujooo1.my.canva.site/images/9172da67291e9ad060621f102c46c1c7.jpg"}],
       "sources": [{"label": "牧场官方介绍", "url": "https://shimizubokujooo1.my.canva.site/"}, {"label": "JBBA 牧场历史与经营采访（2015）", "url": "https://uma-furusato.com/news/80836.html"}]
     },
     "farm-0000001290": {
@@ -48687,7 +48775,7 @@
       "description": "在北海道新冠町创设，兼营纯血马生产与育成的自有马牧场。",
       "facts": [["创设", "1984年12月"], ["所在地", "北海道新冠郡新冠町美宇198-5"], ["职能", "纯血马生产、繁殖与育成"], ["经营主体", "株式会社 North Hills"]],
       "paragraphs": [
-        {"title": "牧场资料", "text": "北山牧场于1984年在北海道新冠町设立，以自有马生产者的方式开展纯血马生产与育成。新冠本场配置繁殖、幼驹和中期育成厩舍，清畠设施位于日高町；鸟取县的大山 Hills 承担训练业务。"},
+        {"title": "牧场资料", "text": "北山牧场于1984年在北海道新冠町设立，以自有马生产者的方式开展纯血马生产与育成。新冠本场配置繁殖、幼驹和中期育成厩舍，清畠设施位于日高町；鸟取县的大山 Hills 承担训练业务。", "image": "https://www.northhills.co.jp/wp-content/uploads/b_02.jpg"},
         {"title": "历史名称", "text": "前幸牧场是其历史名称，蝴蝶兰的官方纪念档案仍按当年的名称记载生产牧场。前幸牧场、North Hills Management 和 North Hills 出现在不同时期的生产登记中。"}
       ],
       "sources": [
@@ -48873,7 +48961,7 @@
       "aliases": ["桥本牧场", "（善）桥本牧场", "マルゼン橋本牧場", "Z-STABLE", "ゼットステーブル"],
       "description": "位于北海道早来，丸善斯基的出生地与种牡马生活所在地。",
       "facts": [["所在地", "北海道勇拂郡安平町早来守田63"], ["历史场主", "桥本善吉"], ["职能", "赛马生产与繁殖"]],
-      "paragraphs": [{"title": "早来的桥本牧场", "text": "桥本牧场位于北海道早来。1974年，已在海外受胎的母马希尔在这里生下丸善斯基。丸善斯基退役后在牧场开始种牡马生活，去世后也安葬于此。"}, {"title": "繁殖与育成设施", "text": "同址的Z-STABLE（桥本牧场）由桥本善太经营，以繁殖、中期育成为主，也承担赛马训练。官网列有200米室内跑道、1000米室外跑道及800米训练坡道。"}],
+      "paragraphs": [{"title": "早来的桥本牧场", "text": "桥本牧场位于北海道早来。1974年，已在海外受胎的母马希尔在这里生下丸善斯基。丸善斯基退役后在牧场开始种牡马生活，去世后也安葬于此。"}, {"title": "繁殖与育成设施", "text": "同址的Z-STABLE（桥本牧场）由桥本善太经营，以繁殖、中期育成为主，也承担赛马训练。官网列有200米室内跑道、1000米室外跑道及800米训练坡道。", "image": "https://z-stable.com/img/top/top_gallery5.jpg"}],
       "sources": [{"label": "赛马故乡向导 · 早来桥本牧场", "url": "https://uma-furusato.com/search_farm/1201.html"}, {"label": "赛马故乡向导 · 丸善斯基与牧场", "url": "https://uma-furusato.com/search_horse/0000069360.html"}, {"label": "日刊竞马 · 早来生产登记与历史资料", "url": "https://www.nikkankeiba.com/jra50/27/27.html"}, {"label": "Z-STABLE · 官方场区照片", "url": "https://z-stable.com/"}, {"label": "Z-STABLE · 桥本牧场设施介绍", "url": "https://z-stable.com/about/"}, {"label": "JAIRS · 2012年桥本牧场所在地登记", "url": "https://www.jairs.jp/contents/tokei/tokei_pdf/12-121.pdf"}],
       "visits": [{"name": "丸善斯基墓所", "type": "不开放", "paragraphs": ["墓所不接受一般墓参。"], "facts": [["核验日期", "2026-10-15"]], "url": "https://uma-furusato.com/search_horse/0000069360.html"}]
     },
@@ -48992,7 +49080,8 @@
       "paragraphs": [
         {
           "title": "牧场资料",
-          "text": "谷冈牧场位于北海道新日高町静内，1935年开始经营。牧场长期培育“樱花”冠名赛马，樱花千代王与樱花桂冠均在这里出生。繁殖牝马与幼驹在静内的厩舍和放牧地生活，生产业务由谷冈家族延续经营。"
+          "text": "谷冈牧场位于北海道新日高町静内，1935年开始经营。牧场长期培育“樱花”冠名赛马，樱花千代王与樱花桂冠均在这里出生。繁殖牝马与幼驹在静内的厩舍和放牧地生活，生产业务由谷冈家族延续经营。",
+          "image": "https://uma-furusato.com/archives/011/202107/copy_4s-mode3_w246-7f73311c5a06d507f3015f253212154900e7ee6fb604b5cca83f6ede2f8fd92c.jpg"
         }
       ],
       "images": [
@@ -50010,7 +50099,8 @@
         "paragraphs": [
           {
             "title": "退役马的生活",
-            "text": "牧场自2018年前后开展退役马养老事业，为结束竞赛或种牡马工作的马匹提供生活场所。场内设有厩舍、放牧地和住宿设施，并通过见学、支援项目和商品收入维持退役马的照料。"
+            "text": "牧场自2018年前后开展退役马养老事业，为结束竞赛或种牡马工作的马匹提供生活场所。场内设有厩舍、放牧地和住宿设施，并通过见学、支援项目和商品收入维持退役马的照料。",
+            "image": "https://static.wixstatic.com/media/4cfc31_55c3c6bd4db74c96a3fc5dda61fa52bc~mv2.jpg"
           },
           {
             "title": "关联名马",
@@ -50293,7 +50383,8 @@
       "paragraphs": [
         {
           "title": "设施",
-          "text": "场内设有种牡马厩舍、繁育设施、室内运动场与放牧地。玉藻十字、目白善信、胜利奖券及中山庆典曾在此度过退役后的部分时期。"
+          "text": "场内设有种牡马厩舍、繁育设施、室内运动场与放牧地。玉藻十字、目白善信、胜利奖券及中山庆典曾在此度过退役后的部分时期。",
+          "image": "https://www.arrowstud.jp/img/about/img02.jpg"
         }
       ],
       "horse_history": [
@@ -50485,7 +50576,8 @@
         "paragraphs": [
           {
             "title": "种马站与设施",
-            "text": "育马者种马站由纯血马育马者俱乐部于1988年开设，占地12公顷，设有多座种牡马厩舍、检疫厩舍、配种所及24处放牧围场。运营公司于1981年成立，业务包括种牡马引进、配种权与种马组合管理。"
+            "text": "育马者种马站由纯血马育马者俱乐部于1988年开设，占地12公顷，设有多座种牡马厩舍、检疫厩舍、配种所及24处放牧围场。运营公司于1981年成立，业务包括种牡马引进、配种权与种马组合管理。",
+            "image": "https://www.breeders.co.jp/files/libs/790/20210917153910131.JPG?1792207076"
           },
           {
             "title": "历代种牡马",
@@ -50731,7 +50823,9 @@
         ]
       ],
       "paragraphs": [
-        "牧场的官方历史栏目保存目白高峰、目白赖恩、目白麦昆等名马的资料。"
+        {"title": "生产与繁殖", "text": "湖畔牧场以拍卖销售生产马，全部生产马均以进入纯血马拍卖会为经营方向。牧场延续目白牧场的繁殖基础，同时引进新的繁殖牝马，开展面向国内外赛事的生产业务。"},
+        {"title": "本场与分场", "text": "本场位于北海道洞爷湖附近，伊达市设有分场。洞爷本场周边有农田与放牧景观；伊达地处北海道气候较温和的地区，被称为“北方的湘南”。", "image": "/data/racing/media/lake-villa-farm-about.webp"},
+        {"title": "目白牧场的历史", "text": "牧场的官方历史栏目保存目白高峰、目白赖恩、目白麦昆等名马的资料。名马墓参是独立的预约项目，与生产马匹活动的牧场区域分开。"}
       ],
       "related_prototypes": [
         "mejiroramonu",
@@ -52931,6 +53025,11 @@
         {
           "title": "场地与赛道",
           "text": "草地分内圈与外圈，A 赛道内圈一周 1782.8 米、外圈 1894.3 米，第三弯道附近有明显起伏。2020 年秋至 2023 年春的改造未大幅改变赛道形状。"
+        },
+        {
+          "title": "关西赛事与改建",
+          "text": "京都与阪神共同承担关西地区的主要中央赛事，天皇赏（春）、菊花赏、秋华赏等赛事在这里举行。赛马场自2020年11月起进行改建，于2023年4月22日重新开放。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j03_im01.jpg"
         }
       ],
       "sources": [
@@ -52972,6 +53071,11 @@
         {
           "title": "场地与赛道",
           "text": "草地 A 赛道周长 1640.9 米，直线 266.1 米；泥地一周 1487 米。场地起伏较小，弯道半径较大，草地采用适合寒冷气候的冷季型草种。"
+        },
+        {
+          "title": "札幌的观赛场地",
+          "text": "赛马场位于札幌市，承办札幌纪念、皇后锦标、札幌两岁锦标和榆树锦标等赛事。看台于2014年7月完成翻新，赛道内外的设施共同构成北海道中央赛马的观赛场所。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j09_im02.jpg"
         }
       ],
       "sources": [
@@ -53013,6 +53117,11 @@
         {
           "title": "场地与赛道",
           "text": "草地 A 赛道周长 1626.6 米，直线 262.1 米；泥地一周 1475.8 米。第三、第四弯道采用螺旋曲线，草地与泥地赛道的全程高低差均为 3.5 米。"
+        },
+        {
+          "title": "函馆的赛事与看台",
+          "text": "函馆赛马场位于北海道函馆市，代表赛事包括函馆短途锦标、函馆纪念和函馆两岁锦标。2010年6月，看台完成翻新，继续为当地中央赛马提供观赛设施。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j10_im02.jpg"
         }
       ],
       "sources": [
@@ -53055,6 +53164,11 @@
         {
           "title": "场地与赛道",
           "text": "草地 A 赛道一周 1600 米，泥地一周 1444.6 米，是 JRA 十场中周长最短的赛马场。草地直线长 292 米，赛道一周包含两段起伏，设有专用障碍设施。"
+        },
+        {
+          "title": "东北地区的中央赛事",
+          "text": "福岛赛马场位于本州东北部的福岛市，代表赛事包括福岛牝马锦标、七夕赏、日本广播赏和福岛纪念。草地、泥地与障碍设施集中在同一场区，支持不同项目的比赛。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j06_im02.jpg"
         }
       ],
       "sources": [
@@ -53096,7 +53210,12 @@
       "paragraphs": [
         {
           "title": "场地与赛道",
-          "text": "2001 年夏完成大规模改造，由右回改为左回，并增设草地 1000 米直线赛道。草地外圈 A 赛道一周 2223 米，直线 658.7 米；内圈直线为 358.7 米。"
+          "text": "2001 年夏完成大规模改造，由右回改为左回，并增设草地 1000 米直线赛道。草地外圈 A 赛道一周 2223 米，直线 658.7 米；内圈直线为 358.7 米。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j07_im02.jpg"
+        },
+        {
+          "title": "新潟的代表赛事",
+          "text": "赛马场位于日本海沿岸的新潟市。关屋纪念、新潟纪念、新潟大赏典、新潟两岁锦标及朱鹭夏季短途锦标等赛事在此举办；不同赛道布局让环形赛与直线赛拥有各自的比赛条件。"
         }
       ],
       "sources": [
@@ -53138,7 +53257,12 @@
       "paragraphs": [
         {
           "title": "场地与赛道",
-          "text": "日本德比与日本杯的主要举办场地。草地 A 赛道周长 2083.1 米，直线 525.9 米，设有终点前的上坡；泥地赛道直线长 501.6 米。"
+          "text": "草地 A 赛道周长 2083.1 米，直线 525.9 米，设有终点前的上坡；泥地赛道直线长 501.6 米。"
+        },
+        {
+          "title": "府中的赛事中心",
+          "text": "东京赛马场于1933年建于府中市，是日本德比、日本杯、天皇赏（秋）及优骏牝马等大赛的举办地。历经七年的设施翻新后，赛马场于2007年举行全面重新开放活动。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j01_im02.jpg"
         }
       ],
       "sources": [
@@ -53181,6 +53305,11 @@
         {
           "title": "场地与赛道",
           "text": "草地设内外圈，A 赛道内圈周长 1667.1 米、外圈 1839.7 米，直线均为 310 米。草地全程高低差 5.3 米，终点前有高差 2.2 米的上坡。"
+        },
+        {
+          "title": "首都圈的比赛场地",
+          "text": "中山与东京共同承担首都圈的主要中央赛事，两场通常交替举办赛期。有马纪念、皋月赏、短途马锦标，以及中山大障碍和中山跳跃大赛，分别展现这里的平地赛与障碍赛传统。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j02_im02.jpg"
         }
       ],
       "sources": [
@@ -53222,7 +53351,8 @@
       "paragraphs": [
         {
           "title": "场地与赛道",
-          "text": "2012 年 3 月改造后重新开放，扩大赛道并增设终点前上坡。草地 A 赛道一周 1705.9 米、直线 412.5 米，泥地一周 1530 米、直线 410.7 米。"
+          "text": "2012 年 3 月改造后重新开放，扩大赛道并增设终点前上坡。草地 A 赛道一周 1705.9 米、直线 412.5 米，泥地一周 1530 米、直线 410.7 米。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j05_im02.jpg"
         },
         {
           "title": "中央与地方",
@@ -53273,6 +53403,11 @@
         {
           "title": "场地与赛道",
           "text": "草地分内圈与外圈，A 赛道一周分别为 1689 米和 2089 米，直线分别为 356.5 米和 473.6 米。两条赛道均有终点前上坡，泥地赛道也设有高差 1.6 米的上坡。"
+        },
+        {
+          "title": "关西赛事与现址",
+          "text": "阪神赛马场于1949年在现址建成，与京都共同承担关西地区的主要中央赛事。樱花赏、宝冢纪念、大阪杯和阪神两岁牝马锦标等赛事在这里举行，草地内外圈为不同距离的比赛提供线路。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j04_im02.jpg"
         }
       ],
       "sources": [
@@ -53315,6 +53450,11 @@
         {
           "title": "场地与赛道",
           "text": "草地 A 赛道一周 1615.1 米、直线 293 米。终点直线较平坦，但第二弯道附近有起伏，草地全程高低差为 3 米；场内另设带土坡台阶的障碍赛道。"
+        },
+        {
+          "title": "九州的中央赛马场",
+          "text": "小仓赛马场位于九州北九州市，代表赛事包括小仓纪念、小仓大赏典、北九州纪念和小仓夏季跳跃赛。场区同时设有草地、泥地与障碍线路，是九州中央赛马的举办场所。",
+          "image": "https://japanracing.jp/en/racing/go_racing/jra_racecourses/img/j08_im02.jpg"
         }
       ],
       "sources": [
@@ -66331,6 +66471,16 @@
     }
   },
   "races": {
+    "jbis-19841125-105-10": {
+      "entrant_updates": {
+        "jbis-19841125-105-10-entrant-2": {"expected_name": "ベッドタイム", "profile_source": "https://www.ahonoora.com/bedtime.html"}
+      }
+    },
+    "jbis-19851124-105-10": {
+      "entrant_updates": {
+        "jbis-19851124-105-10-entrant-3": {"expected_name": "ザフィルバート", "profile_source": "https://en.wikipedia.org/wiki/The_Filbert_(horse)"}
+      }
+    },
     "report-19900723-effervescing-purse": {
       "id": "report-19900723-effervescing-purse",
       "date": "1990-07-23",
