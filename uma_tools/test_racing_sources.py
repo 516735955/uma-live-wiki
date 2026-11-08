@@ -757,6 +757,8 @@ class ResultEditionTests(unittest.TestCase):
                 archive_entrant_profile(raw, 'Just a Way', 2009, race, {**entrant, **changed})
         bilingual = {**raw, 'name': 'Just a Way ジャスタウェイ'}
         archive_entrant_profile(bilingual, 'ジャスタウェイ', 2009, race, {'place': '8'})
+        archive_entrant_profile({**raw, 'name': '*ジャスタウェイⅡ Just a Way'},
+                                'Just a Way', 2009, race, {'place': '8'})
         with self.assertRaises(ValueError):
             archive_entrant_profile(bilingual, 'Wrong Horse', 2009, race, entrant)
 
@@ -859,6 +861,27 @@ class ResultEditionTests(unittest.TestCase):
         self.assertNotIn('profile_source', row)
         self.assertNotIn('profile_source', later)
         self.assertIn('no unique matching dated result', data['failures'][source])
+
+    def test_archive_collector_uses_only_matching_scoped_name_correction(self):
+        from sync_racing_public_archive import collect_archive_entrant_profiles
+        source = 'https://www.ahonoora.com/mamool.html'
+        row = {'source_horse_id': 'ahonoora-mamool', 'horse': {'name': 'Mammol', 'url': source},
+               'sex_age': '牡5', 'age_system': 'modern', 'place': '15'}
+        race = {'date': '2004-10-03', 'course': 'ロンシャン', 'field': 20, 'distance': 2400}
+        raw = {'name': 'Mamool マムール', 'birthday': '1999-03-19',
+               'parents': [{'name': 'In the Wings'}, {'name': 'Genovefa'}], 'source_url': source,
+               'records': [{**race, 'track': 'ロンシャン', 'place': '15'}]}
+        for expected, accepted in [('Mammol', True), ('Another Horse', False)]:
+            data = {'supplemental_races': {'arc': {**race, 'entrants': [json.loads(json.dumps(row))]}}}
+            override = {'races': {'arc': {'entrant_updates': {'ahonoora-mamool':
+                        {'expected_name': expected, 'horse': {'name': 'Mamool'}}}}}}
+            with patch('sync_racing_public_archive.read_json', return_value=override), \
+                 patch('sync_racing_public_archive.fetch', side_effect=lambda url, **kwargs:
+                       '["unused.html","Unused","1960"]' if url.endswith('intl_index.txt') else '<html>profile</html>'), \
+                 patch('sync_racing_public_archive.profile', return_value=raw):
+                collect_archive_entrant_profiles(data, limit=1)
+            self.assertEqual(source in data.get('entrant_profiles', {}), accepted)
+            self.assertEqual(data['supplemental_races']['arc']['entrants'][0]['horse']['name'], 'Mammol')
 
     def test_public_archive_profile_treats_invalid_colspan_as_one_cell(self):
         html = '''<table><tr><td>馬名</td><td>カブトザン</td></tr>

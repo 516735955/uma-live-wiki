@@ -139,8 +139,11 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
     """Match a full horse profile through its explicitly recorded participation."""
     from racing_pipeline.sources import pedigree_name
     raw_name = str(raw.get('name', '')).strip()
-    raw_main_name = re.sub(r'\s*[（(]\s*(?:地方名|繁殖名)[^（）()]*[）)]\s*$', '', unicodedata.normalize('NFKC', raw_name)).strip()
-    spellings = re.findall(r"[A-Za-z][A-Za-z\s'.-]*|[\u3040-\u30ff\u3400-\u9fff]+", raw_main_name)
+    suffix = r'\s*[（(]\s*(?:地方名|繁殖名)[^（）()]*[）)]\s*$'
+    original_main_name = re.sub(suffix, '', raw_name).strip()
+    raw_main_name = re.sub(suffix, '', unicodedata.normalize('NFKC', raw_name)).strip()
+    spellings = [name for title in [original_main_name, raw_main_name]
+                 for name in re.findall(r"[A-Za-z][A-Za-z\s'.-]*|[\u3040-\u30ff\u3400-\u9fff]+", title)]
     expected_pedigree_name = pedigree_name(expected_name)
     japanese = lambda value: bool(re.search(r'[\u3040-\u30ff\u3400-\u9fff]', value))
     direct_translation = (bool(raw.get('source_url'))

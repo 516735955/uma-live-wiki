@@ -61,6 +61,9 @@ def collect_archive_entrant_profiles(data, limit=40):
             if row.get('prototype_id') or row.get('profile_source') in profiles: continue
             if row.get('horse', {}).get('url') in profiles or row.get('horse', {}).get('url') in prototype_sources: continue
             name = row.get('horse', {}).get('name', '')
+            change = corrections.get(race_id, {}).get('entrant_updates', {}).get(row.get('source_horse_id'), {})
+            if not change.get('expected_name') or norm(name) != norm(change['expected_name']): change = {}
+            name = change.get('horse', {}).get('name') or name
             for source, year in index.get(norm(name), []):
                 if year < int(race['date'][:4]):
                     item = (race, row, name, year)
@@ -71,8 +74,7 @@ def collect_archive_entrant_profiles(data, limit=40):
                     and urlsplit(direct).hostname == urlsplit(BASE).hostname
                     and urlsplit(direct).path.endswith('.html')):
                 observed = row
-                change = corrections.get(race_id, {}).get('entrant_updates', {}).get(row.get('source_horse_id'), {})
-                if change.get('expected_name') and norm(name) == norm(change['expected_name']):
+                if change:
                     observed = {**row, **{field: change[field] for field in ['sex_age', 'age_system'] if field in change}}
                 year = entrant_birth_year(race, observed)
                 if year is not None and year < int(race['date'][:4]):
