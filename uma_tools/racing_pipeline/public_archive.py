@@ -140,10 +140,17 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
     from racing_pipeline.sources import pedigree_name
     raw_name = str(raw.get('name', '')).strip()
     raw_main_name = re.sub(r'\s*[（(]\s*(?:地方名|繁殖名)[^（）()]*[）)]\s*$', '', unicodedata.normalize('NFKC', raw_name)).strip()
-    spellings = re.findall(r"[A-Za-z][A-Za-z\s'.-]*", raw_main_name)
+    spellings = re.findall(r"[A-Za-z][A-Za-z\s'.-]*|[\u3040-\u30ff\u3400-\u9fff]+", raw_main_name)
     expected_pedigree_name = pedigree_name(expected_name)
+    japanese = lambda value: bool(re.search(r'[\u3040-\u30ff\u3400-\u9fff]', value))
+    direct_translation = (bool(raw.get('source_url'))
+                          and entrant.get('horse', {}).get('url') == raw['source_url']
+                          and japanese(raw_main_name) != japanese(expected_name)
+                          and not re.search(r'[A-Za-z]', raw_main_name if japanese(raw_main_name) else expected_name)
+                          and bool(re.fullmatch(r"[A-Za-z][A-Za-z\s'.-]*", expected_name if japanese(raw_main_name) else raw_main_name)))
     if not expected_pedigree_name or (expected_pedigree_name not in {pedigree_name(raw_name), pedigree_name(raw_main_name)}
-                                      and expected_pedigree_name not in {pedigree_name(name) for name in spellings}):
+                                      and expected_pedigree_name not in {pedigree_name(name) for name in spellings}
+                                      and not direct_translation):
         raise ValueError('Archive entrant name conflicts with the result')
     birthday = calendar_date.fromisoformat(raw.get('birthday', '')).isoformat()
     if int(birthday[:4]) != int(indexed_year) or birthday >= race['date']:
@@ -154,9 +161,18 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
     def venue(value):
         value = re.sub(r'^(?:英|愛|仏|独|伊|米|加|豪|新|香港|UAE|沙)・', '', value)
         return pedigree_name(value)
+    def same_distance(row):
+        distance, expected = row.get('distance'), race.get('distance')
+        if not distance or not expected: return False
+        if distance == expected: return True
+        # Some careers describe a metric race in rounded furlongs. Only accept
+        # that notation when the career links to this exact full result page.
+        return (bool(race.get('source_url')) and row.get('source_url') == race['source_url']
+                and bool(re.fullmatch(r'\d+(?:\.\d+)? 弗隆', row.get('distance_text', '')))
+                and expected % 100 == 0 and round(distance / 100) * 100 == expected)
     matches = [row for row in raw.get('records', []) if row['date'] == race['date']
                and venue(row['track']) == venue(race.get('course', ''))
-               and row.get('distance') and row['distance'] == race.get('distance')
+               and same_distance(row)
                and row.get('field') and row['field'] == race.get('field')
                and str(row['place']) == str(entrant['place'])]
     if len(matches) != 1:

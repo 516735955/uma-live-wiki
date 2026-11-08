@@ -725,6 +725,41 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): archive_entrant_profile(raw, name, year, race, {'place': place})
         with self.assertRaises(ValueError): archive_entrant_profile({**raw, 'parents': []}, 'Dakota Phone', 2005, race, {'place': '2'})
 
+    def test_archive_entrant_accepts_linked_metric_race_described_in_furlongs(self):
+        source = 'https://www.ahonoora.com/hkc_1997.html'
+        record = {'date': '1997-12-14', 'track': '沙田', 'field': 14, 'place': '7',
+                  'distance': 1810.512, 'distance_text': '9 弗隆', 'source_url': source}
+        raw = {'name': 'Annus Mirabilis', 'birthday': '1992-03-15',
+               'parents': [{'name': 'Warning'}, {'name': 'Anna Petrovna'}],
+               'source_url': 'https://www.ahonoora.com/annus_mirabilis.html', 'records': [record]}
+        race = {'date': '1997-12-14', 'course': '香港・沙田', 'field': 14,
+                'distance': 1800, 'source_url': source}
+        self.assertEqual(archive_entrant_profile(raw, 'Annus Mirabilis', 1992, race, {'place': '7'})['born'], 1992)
+        for changed in [{'source_url': ''}, {'source_url': source.replace('1997', '1998')},
+                        {'distance': 1700}, {'field': 13}, {'date': '1997-12-15'}]:
+            with self.assertRaises(ValueError):
+                archive_entrant_profile(raw, 'Annus Mirabilis', 1992, {**race, **changed}, {'place': '7'})
+        with self.assertRaises(ValueError):
+            archive_entrant_profile({**raw, 'records': [{**record, 'distance_text': ''}]},
+                                    'Annus Mirabilis', 1992, race, {'place': '7'})
+
+    def test_archive_entrant_matches_bilingual_title_and_direct_translation(self):
+        source = 'https://www.ahonoora.com/just_a_way.html'
+        raw = {'name': 'ジャスタウェイ', 'birthday': '2009-03-08',
+               'parents': [{'name': 'Heart\'s Cry'}, {'name': 'Sibyl'}], 'source_url': source,
+               'records': [{'date': '2014-10-05', 'track': 'ロンシャン', 'field': 20,
+                            'distance': 2400, 'place': '8'}]}
+        race = {'date': '2014-10-05', 'course': '仏・ロンシャン', 'field': 20, 'distance': 2400}
+        entrant = {'place': '8', 'horse': {'url': source}}
+        self.assertEqual(archive_entrant_profile(raw, 'Just a Way', 2009, race, entrant)['en'], 'Just a Way')
+        for changed in [{'place': '7'}, {'horse': {'url': ''}}, {'horse': {'url': source+'?other'}}]:
+            with self.assertRaises(ValueError):
+                archive_entrant_profile(raw, 'Just a Way', 2009, race, {**entrant, **changed})
+        bilingual = {**raw, 'name': 'Just a Way ジャスタウェイ'}
+        archive_entrant_profile(bilingual, 'ジャスタウェイ', 2009, race, {'place': '8'})
+        with self.assertRaises(ValueError):
+            archive_entrant_profile(bilingual, 'Wrong Horse', 2009, race, entrant)
+
     def test_archive_entrant_accepts_strict_japanese_name_and_direct_observed_href(self):
         raw = {'name': 'タマシユウホウ', 'birthday': '1963-03-29',
                'parents': [{'name': 'サウンドトラック Sound Track'}, {'name': 'ローマ Rhoma'}],
