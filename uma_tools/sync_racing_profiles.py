@@ -919,7 +919,7 @@ def collect_curated_racing_media(data, entity_ids=()):
     people = [{'id': key, **person} for key, person in curated.get('people', {}).items()]
     courses = [{'id': key, **course} for key, course in curated.get('courses', {}).items()]
     failures = data.setdefault('curated_media_failures', {})
-    for entity in [*farms, *people, *courses]:
+    for entity in [*farms, *people, *courses, *curated.get('clubs', [])]:
         if entity_ids and entity['id'] not in entity_ids: continue
         for image in entity.get('images', []):
             source = image.get('download_url', '')

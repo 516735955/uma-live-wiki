@@ -4175,6 +4175,19 @@ class RacingSourceTests(unittest.TestCase):
         self.assertTrue(any(award['definition'].startswith('NAR 大奖') for award in awards))
         self.assertTrue(any(award['definition'].startswith('日蚀奖') for award in awards))
 
+    def test_abbreviated_dirt_grade_award_merges_with_nar_not_jra(self):
+        awards=annual_awards([
+            {'year':'2013','title':'Ｄグレード競走特別賞馬','source':'profile'},
+            {'year':'2013','title':'ダートグレード競走特別賞馬','institution':'NAR 大奖','source':'nar'},
+            {'year':'2014','title':'最優秀ダートホース','source':'jra'},
+        ],lambda value:value)
+        self.assertEqual(len(awards),2)
+        nar=next(award for award in awards if award['definition'].startswith('NAR 大奖'))
+        self.assertEqual(nar['title'],'ダートグレード競走特別賞馬')
+        self.assertEqual(nar['years'],[2013])
+        self.assertEqual({source['url'] for source in nar['sources']},{'profile','nar'})
+        self.assertEqual(next(award for award in awards if award['definition'].startswith('JRA 奖'))['years'],[2014])
+
     def test_series_identity_keeps_old_classics_and_local_conditions(self):
         self.assertNotEqual(race_name('りんどう特別','京都'),race_name('りんどう特別','大井'))
         self.assertEqual(race_name('りんどう特別','京都'),'りんどう特別')

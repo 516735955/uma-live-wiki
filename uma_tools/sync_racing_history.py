@@ -14,8 +14,15 @@ DESTINATION=ROOT/'data/racing/historical_sources.json'
 
 def norm(value):return re.sub(r'\s+','',unicodedata.normalize('NFKC',str(value or '')))
 
+def referenced_result_urls(overrides):
+    """Include historical races explicitly cited as part of a family achievement."""
+    return {source['url'] for horse in overrides.get('horses', {}).values()
+            for honor in horse.get('honors', []) for source in honor.get('sources', [])
+            if re.fullmatch(r'https://www\.jra\.go\.jp/datafile/seiseki/g1/[^/]+/result/[^/]+\d{4}\.html', source.get('url', ''))}
+
 def collect():
     data=read_json(DESTINATION,{'races':{},'failures':{}})
+    referenced=referenced_result_urls(read_json(ROOT/'data/racing/overrides.json',{}))
     horses=read_window(ROOT/'data/horses_details.js')
     before={row['date'].replace('.','-') for horse in horses.values() if horse.get('cids') for row in horse.get('races',[]) if row.get('date','')[:4].isdigit() and int(row['date'][:4])<1987}
     years={int(day[:4]) for day in before}
@@ -33,12 +40,12 @@ def collect():
     existing={race['source_url'] for race in data['races'].values()}
     def read(url):return parse_result(fetch(url),url)
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks={pool.submit(read,url):url for url in set(urls)|existing}
+        tasks={pool.submit(read,url):url for url in set(urls)|existing|referenced}
         for index,future in enumerate(as_completed(tasks),1):
             url=tasks[future]
             try:
                 race=future.result()
-                if race['date'] not in before:continue
+                if race['date'] not in before and url not in referenced:continue
                 for row in race['entrants']:
                     age=re.fullmatch(r'(牡|牝|セ)(\d+)',row['sex_age'])
                     birth=int(race['date'][:4])-int(age[2])+1 if age else None
@@ -47,7 +54,7 @@ def collect():
                         key,horse=matches[0];row['prototype_id']=key;row['horse']['url']=horse.get('jbis','')
                         registered=re.search(r'/horse/(\d{10})/',horse.get('netkeiba',''))
                         if registered:row['registered_id']=registered[1]
-                if any(row.get('prototype_id') for row in race['entrants']):data['races'][race['id']]=race
+                if url in referenced or any(row.get('prototype_id') for row in race['entrants']):data['races'][race['id']]=race
                 data['failures'].pop(url,None)
             except Exception as error:data['failures'][url]=str(error)[:150]
             if index%20==0:

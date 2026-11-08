@@ -47468,13 +47468,8 @@
     },
     {
       "id": "dmm",
-      "logo_source": {
-        "url": "https://play.google.com/store/apps/details?hl=ja&id=com.sec.dmm.DMMBANUSY",
-        "selector": "script[type='application/ld+json']",
-        "title": "DMM BANUSY",
-        "publisher": "https://banusy.dmm.com/",
-        "label": "DMM Banusy · 官方服务应用图标"
-      },
+      "image_type": "logo",
+      "image_tone": "light",
       "zh": "DMM 梦想俱乐部",
       "ja": "DMMドリームクラブ",
       "type": "赛马俱乐部",
@@ -47520,7 +47515,7 @@
           "url": "https://banusy.dmm.com/about/"
         }
       ],
-      "images": [],
+      "images": [{"url": "/data/racing/media/dmm-banusy-logo.webp", "original": "/data/racing/media/dmm-banusy-logo-original.jpg", "download_url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/90/f0/f8/90f0f816-6ca0-9569-9b0c-bac1c4d653cf/AppIcon-prod-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg", "label": "DMM Banusy · 官方服务应用图标", "source": "https://apps.apple.com/jp/app/id6504170589"}],
       "en": "DMM Dream Club",
       "aliases": [
         "DMM Banusy",
@@ -47648,6 +47643,69 @@
     }
   ],
   "people": {
+    "person-辻野豊": {
+      "roles": ["jockey", "trainer"],
+      "description": "大井竞马出身的骑手及调教师，曾策骑海塞克赢得出道战，1985年转任调教师。",
+      "facts": [["生日", "1952-07-15"]],
+      "identities": {
+        "jockey": {"status": "已退役", "paragraphs": [{"title": "与海塞克的相遇", "text": "1972年7月12日，辻野丰策骑海塞克赢得大井的出道战。海塞克后来转入中央竞马，成为日本赛马史上的代表名马；这场初胜也成为辻野骑手生涯的重要经历。"}]},
+        "trainer": {"status": "已退役", "facts": [["取得执照", "1985-06-01"], ["首次出赛", "1985-07-30"], ["首次胜利", "1985-07-31"], ["退役", "2025-03-31"], ["地方竞马成绩", "8,953战706胜"]], "paragraphs": [{"title": "调教师生涯", "text": "1985年6月取得调教师执照，同年7月30日首次派马出赛，翌日即在大井取得初胜。此后长期在大井执教，地方竞马生涯累计取得706胜。"}, {"title": "告别赛场", "text": "2025年3月28日，管理马匹在大井第11场比赛取得第六名，成为他的最后一次出赛。辻野丰于同月31日正式退役，结束约40年的调教师生涯。"}]}
+      },
+      "images": [{"url": "/data/racing/media/tsujino-yutaka-retirement.webp", "original": "/data/racing/media/tsujino-yutaka-retirement-original.jpg", "download_url": "https://www.nikkansports.com/keiba/news/img/202503280002061-w500_0.jpg", "label": "辻野丰 · 2025年退役仪式", "source": "https://www.nikkansports.com/keiba/news/202503280002061.html", "credit": "日刊体育"}],
+      "sources": [{"label": "TCK · 调教师退役公告与履历", "url": "https://www.tokyocitykeiba.com/news/67067/"}, {"label": "日刊体育 · 最后一次出赛及生涯成绩", "url": "https://www.nikkansports.com/keiba/news/202503280002061.html"}, {"label": "体育日本 · 海塞克出道战与退役报道", "url": "https://keiba.sponichi.co.jp/news/20250321s00004049272000c"}]
+    },
+    "person-安藤勝己": {
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "笠松与中央赛场", "text": "安藤胜己于1976年在笠松出道，1978年便成为当地年度冠军骑手。1995年以后，地方与中央的交流比赛增加，他在JRA赛场逐渐取得成绩。JRA调整骑手考试的实绩豁免条件后，他于2003年3月转籍中央，成为地方骑手转入JRA的重要先例。"},
+        {"title": "代表骑乘与退役", "text": "转籍后，他赢得高松宫纪念、日本德比及有马纪念等大赛，与大和赤骥的搭档尤为人熟悉。2013年1月31日结束骑手生涯；包括地方骑手时期赴中央出赛在内，他在JRA取得1111胜，其中重赏81胜、GI22胜。"}
+      ]}},
+      "sources": [{"label": "NAR · 安藤胜己退役专访与生涯", "url": "https://www.keiba.go.jp/furlong/2012/closeup/130221_02.html"}]
+    },
+    "person-安田富男": {
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "骑乘生涯", "text": "安田富男于1968年开始中央骑手生涯，长期在美浦执业。1976年赢得菊花赏，随后在不同赛区持续取得重赏胜利；1993年与雪之美人搭档赢得皇后锦标。2001年9月2日退役，JRA生涯共取得758胜，其中重赏37胜。"},
+        {"title": "十座赛马场的重赏胜利", "text": "1996年7月14日，他在札幌短途锦标夺冠，成为首位在JRA全部十座赛马场均赢得重赏的骑手。这项经历跨越中央的主要赛区和地方举办赛场，也是其漫长骑手生涯的代表纪录。"}
+      ]}},
+      "sources": [{"label": "JRA · 安田富男退役档案", "url": "https://www.jra.go.jp/datafile/meikan/jretire/307.html"}, {"label": "中山马主协会 · 十场重赏纪录", "url": "https://nakayama-racehorseowners.or.jp/main/teion/item/13964"}]
+    },
+    "person-安田康彦": {
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "从出道到GI胜利", "text": "安田康彦出身滋贺县，1991年在栗东开始骑手生涯，次年赢得札幌三岁锦标，取得首场重赏胜利。1999年秋华赏是他的首场GI胜利；2000年至2001年，他与名将怒涛搭档连续赢得中京纪念、金鯱赏和日经赏，并在2001年宝冢纪念夺冠。"},
+        {"title": "后期生涯", "text": "此后他还赢得每日杯两岁锦标、京都新闻杯及猎鹰锦标。2006年4月30日退役，JRA生涯共骑乘4729场，取得402胜，其中重赏14胜。"}
+      ]}},
+      "sources": [{"label": "JRA · 安田康彦退役档案", "url": "https://www.jra.go.jp/datafile/meikan/jretire/708.html"}]
+    },
+    "person-岸滋彦": {
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "早期大赛成绩", "text": "岸滋彦于1988年出道，第二年便赢得伊丽莎白女王杯，1990年再夺优骏牝马。1991年和1992年，他策骑大拓太阳神连续赢得一哩冠军赛，这组搭档也赢得了读卖一哩杯及每日王冠。"},
+        {"title": "重赏经历与退役", "text": "1992年，他还策骑琵琶晨光赢得每日杯三岁锦标。其后继续在中央平地赛场骑乘，2003年1月23日退役；JRA生涯共取得431胜，其中重赏16胜。"}
+      ]}},
+      "sources": [{"label": "JRA · 岸滋彦退役档案", "url": "https://www.jra.go.jp/datafile/meikan/jretire/673.html"}]
+    },
+    "person-安田隆行": {
+      "identities": {
+        "jockey": {"paragraphs": [{"title": "东海帝王的经典赛", "text": "安田隆行在骑手时期与东海帝王搭档，赢得1991年皋月赏和日本德比。1994年2月结束骑手生涯，取得调教师执照，随后转向训练工作。"}]},
+        "trainer": {"paragraphs": [
+          {"title": "从骑手到调教师", "text": "安田隆行于1994年取得调教师执照，1995年开始派马出赛，同年3月取得首胜。其训练工作横跨草地短途、一哩与泥地路线，代表管理马包括龙王、真机伶与创升。"},
+          {"title": "训练成绩与退役", "text": "龙王在日本和香港的短途大赛取得成绩，真机伶与创升也分别在草地短途和泥地大赛活跃。2024年3月5日，安田隆行结束调教师生涯，JRA训练成绩为967胜，其中重赏59胜。"}
+        ]}
+      },
+      "sources": [{"label": "JRA · 2024年退役调教师介绍", "url": "https://www.jra.go.jp/special/2024_intaitrainer/"}, {"label": "JRA竞马博物馆 · 骑手与调教师生涯", "url": "https://www.bajibunka.or.jp/keiba/event/event_20240621.html"}, {"label": "JRA发布 · 安田隆行退役评论", "url": "https://www.radionikkei.jp/keiba_article/news/post_31606.html"}]
+    },
+    "person-白井寿昭": {
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "训练工作与代表马", "text": "白井寿昭于1978年取得调教师执照，1979年首次派马出赛，长期在栗东执业。他训练的特别周赢得日本德比等四场GI；爱丽数码则在日本及海外取得六场GI胜利，展现了不同赛场与条件下的适应能力。"},
+        {"title": "退役后的赛马传播", "text": "2015年2月结束调教师生涯时，他在JRA取得775胜，其中重赏42胜、GI12胜。退役后继续参与电视、杂志及网络的赛马解说，围绕血统、马体与训练经验撰写内容，并于2016年开设个人官方网站。"}
+      ]}},
+      "sources": [{"label": "官方网站运营方 · 白井寿昭生涯与网站发布", "url": "https://www.value-press.com/pressrelease/164970"}]
+    },
+    "person-奥平真治": {
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "从马房助手到训练名马", "text": "奥平真治在父亲的马房担任调教助手，1971年取得调教师资格并开业，次年赢得安田纪念，1973年再夺有马纪念。1986年，他训练的目白高峰成为日本首匹牝马三冠马。"},
+        {"title": "目白系名马与晚年", "text": "他还训练过目白阿尔丹与目白赖恩；1991年由目白赖恩赢得宝冢纪念，同年又取得菊花赏冠军。2007年因年龄届满退休，JRA生涯共816胜、重赏49胜。他于2023年7月10日去世。"}
+      ]}},
+      "sources": [{"label": "日刊体育 · 调教师会发布的讣告与生涯", "url": "https://www.nikkansports.com/m/keiba/news/amp/202307120000790.html"}]
+    },
     "person-阿部時男": {
       "images": [{"url": "/data/racing/media/abe-tokio-2001.webp", "original": "/data/racing/media/abe-tokio-2001-original.jpg", "download_url": "https://image.space.rakuten.co.jp/d/strg/ctrl/9/e4c95f07827aa70d6fd8fda32603faa704bd5844.99.9.9.3.jpeg", "label": "阿部时男 · 2001年12月1900胜纪念活动肖像", "source": "https://plaza.rakuten.co.jp/dailykeiba/diary/202205260000/", "credit": "横川典视 / 乐天竞马"}]
     },
@@ -61187,6 +61245,8 @@
           "years": [1991],
           "definition": "祖父目白浅间赢得 1970 年秋季天皇赏，父亲目白泰坦赢得 1982 年秋季天皇赏；目白麦昆于 1991 年赢得春季天皇赏，完成父系三代天皇赏制霸。",
           "races": [
+            {"id": "jbis-19701129-105-09", "label": "1970-11-29 秋季天皇赏 · 目白浅间"},
+            {"id": "jbis-19821031-105-09", "label": "1982-10-31 秋季天皇赏 · 目白泰坦"},
             {"id": "jbis-19910428-108-10", "label": "1991-04-28 春季天皇赏"}
           ],
           "sources": [
@@ -66471,6 +66531,16 @@
     }
   },
   "races": {
+    "jbis-19701129-105-09": {
+      "entrant_updates": {
+        "jbis-19701129-105-09-entrant-1": {"expected_name": "メジロアサマ", "horse": {"name": "メジロアサマ", "url": "https://www.jbis.or.jp/horse/0000017015/"}}
+      }
+    },
+    "jbis-19821031-105-09": {
+      "entrant_updates": {
+        "jbis-19821031-105-09-entrant-1": {"expected_name": "メジロティターン", "horse": {"name": "メジロティターン", "url": "https://www.jbis.or.jp/horse/0000110447/"}}
+      }
+    },
     "jbis-19841125-105-10": {
       "entrant_updates": {
         "jbis-19841125-105-10-entrant-2": {"expected_name": "ベッドタイム", "profile_source": "https://www.ahonoora.com/bedtime.html"}
@@ -67096,12 +67166,12 @@
         {"place": "1", "number": 1, "horse": {"name": "Casino Drive"}, "prototype_id": "casinodrive", "jockey": {"name": "K．デザーモ"}, "time": "1:47.87", "odds": 1.25, "odds_format": "to_one", "earnings": 120000, "sex_age": "M3", "weight": 116, "weight_unit": "lb", "trainer": "藤沢和雄", "sire": {"name": "Mineshaft"}, "dam": {"name": "Better Than Honour"}},
         {"place": "2", "number": 3, "horse": {"name": "Mint Lane"}, "jockey": {"name": ""}, "margin": "5¾ 马身", "odds": 18.6, "odds_format": "to_one", "earnings": 40000, "sex_age": "M3", "weight": 116, "weight_unit": "lb", "sire": {"name": "Maria's Mon"}, "dam": {"name": "Sister Girl"}},
         {"place": "3", "number": 6, "horse": {"name": "Ready's Echo"}, "jockey": {"name": ""}, "margin": "½ 马身", "odds": 3.45, "odds_format": "to_one", "earnings": 20000, "sex_age": "M3", "weight": 116, "weight_unit": "lb", "sire": {"name": "More Than Ready"}, "dam": {"name": "Menekineko"}},
-        {"place": "4", "number": null, "horse": {"name": "Golden Spikes"}, "jockey": {"name": ""}, "margin": "3¾ 马身"},
-        {"place": "5", "number": null, "horse": {"name": "Cosmic"}, "jockey": {"name": ""}},
-        {"place": "6", "number": null, "horse": {"name": "Spark Candle"}, "jockey": {"name": ""}},
-        {"place": "7", "number": null, "horse": {"name": "Tomcito"}, "jockey": {"name": ""}},
-        {"place": "8", "number": null, "horse": {"name": "Deputyville"}, "jockey": {"name": ""}},
-        {"place": "9", "number": null, "horse": {"name": "Fast Talking"}, "jockey": {"name": ""}}
+        {"place": "4", "number": null, "horse": {"name": "Golden Spikes", "born": 2005, "profile": {"性別": "牡", "産地": "美国"}}, "jockey": {"name": ""}, "margin": "3¾ 马身", "sire": {"name": "Seeking the Gold"}, "dam": {"name": "A. P. Interest"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/2008/tdn080713.pdf"},
+        {"place": "5", "number": null, "horse": {"name": "Cosmic", "born": 2005, "profile": {"性別": "牡", "毛色": "芦毛", "産地": "美国"}}, "jockey": {"name": ""}, "sire": {"name": "El Prado"}, "dam": {"name": "Heavenly Prize"}, "parent_source": "https://www.jbis.or.jp/horse/0000432359/broodmare/info/"},
+        {"place": "6", "number": null, "horse": {"name": "Spark Candle", "born": 2005, "profile": {"生年月日": "2005-03-04", "性別": "牡", "毛色": "栗毛", "産地": "美国"}}, "jockey": {"name": ""}, "sire": {"name": "A.P. Indy"}, "dam": {"name": "Serena's Song"}, "parent_source": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud102005110111/0D"},
+        {"place": "7", "number": null, "horse": {"name": "Tomcito", "born": 2005, "profile": {"生年月日": "2005-02-13", "性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "jockey": {"name": ""}, "sire": {"name": "Street Cry"}, "dam": {"name": "Inside Or Outside"}, "parent_source": "https://studbookperu.pe/padrillos.php"},
+        {"place": "8", "number": null, "horse": {"name": "Deputyville", "born": 2005, "profile": {"性別": "セン"}}, "jockey": {"name": ""}, "sire": {"name": "Deputy Warlock"}, "dam": {"name": "Lawrenceville"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/2008/tdn080420.pdf"},
+        {"place": "9", "number": null, "horse": {"name": "Fast Talking", "born": 2005, "profile": {"性別": "牡", "産地": "美国"}}, "jockey": {"name": ""}, "sire": {"name": "Hennessy"}, "dam": {"name": "Gin Talking"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/2007/tdn070602.pdf"}
       ]
     },
     "fr-20150529-corrida": {
@@ -67124,7 +67194,7 @@
         {"place": "6", "number": 9, "horse": {"name": "All At Sea"}, "jockey": {"name": "M.バルザローナ"}, "margin": "3 马身", "odds": 12, "sex_age": "F4", "weight": 55.5, "frame": 4, "sire": {"name": "Sea The Stars"}, "dam": {"name": "Albanova"}},
         {"place": "7", "number": 4, "horse": {"name": "Cocktail Queen"}, "jockey": {"name": "A.バデル"}, "margin": "1 马身", "odds": 14, "sex_age": "F5", "weight": 57.5, "frame": 3, "sire": {"name": "Motivator"}, "dam": {"name": "Premier Prize"}},
         {"place": "8", "number": 8, "horse": {"name": "Silvaplana"}, "jockey": {"name": "J.オージュ"}, "margin": "20 马身", "odds": 67, "sex_age": "F4", "weight": 55.5, "frame": 5, "sire": {"name": "Montmartre"}, "dam": {"name": "Silvery Bay"}},
-        {"place": "取消", "number": 6, "horse": {"name": "Makruma"}, "jockey": {}}
+        {"place": "取消", "number": 6, "horse": {"name": "Makruma", "born": 2011, "profile": {"性別": "牝", "毛色": "鹿毛"}}, "jockey": {}, "sire": {"name": "Dubawi"}, "dam": {"name": "Qelaan"}, "parent_source": "https://www.harasdethouars.com/d4C22zqX/img/pedigree/makruma-pedigree-uk.pdf"}
       ]
     }
   },

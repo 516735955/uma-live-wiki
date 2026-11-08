@@ -901,6 +901,8 @@ def build():
                 pass
     race_aliases, former_cards = {}, {}
     primary_by_day = defaultdict(list)
+    honor_races = {race['id'] for horse in overrides.get('horses', {}).values()
+                   for honor in horse.get('honors', []) for race in honor.get('races', [])}
     for race_id, raw in all_races.items():
         if re.fullmatch(r'jbis-\d{8}-(?:1\d{2}|2\d{2})-\d{2}', race_id):
             primary_by_day[raw['date']].append((race_id, raw))
@@ -943,9 +945,9 @@ def build():
     for race_id, raw in all_races.items():
         for row in raw['entrants']:normalize_result_status(row)
         owners = records_by_race.get(race_id,{})
-        if not owners:
+        if not owners and race_id not in honor_races:
             continue
-        first = next(iter(owners.values()))
+        first = next(iter(owners.values()), {})
         course_name=selected_race_course(overrides.get('races',{}).get(race_id,{}).get('course'), first.get('track'), raw.get('course'))
         course_name=re.sub(r'\d+R$','',unicodedata.normalize('NFKC',course_name)).replace('競馬場','').strip()
         region=re.match(r'^(UAE|香港|米|英|仏|独|沙|豪|新|加|愛)・',course_name)
@@ -1773,12 +1775,14 @@ def build():
                             **({'credit': image['credit']} if image.get('credit') else {})})
                 item['images'] = [*facility_photos, *item.get('images', [])]
                 if not item.get('photo') and item.get('images'):item['photo']=item['images'][0]['url']
-            if kind=='clubs' and (logo:=official.get('club_logos',{}).get(key)):
+            if kind=='clubs' and not item.get('images') and (logo:=official.get('club_logos',{}).get(key)):
                 if not any(image['url']==logo['url'] for image in item.get('images',[])):
                     item.setdefault('images',[]).insert(0,{'url':logo['url'],'label':logo.get('label') or item['zh']+'标志','source':logo['source'],'tone':logo.get('tone','')})
                 item.setdefault('photo',logo['url'])
                 item['image_type']='logo'
                 item['image_tone']=logo.get('tone','')
+            if kind=='clubs' and not item.get('photo') and item.get('images'):
+                item['photo']=item['images'][0]['url']
             if kind=='people':
                 established_roles = set(item['roles'])
                 encyclopedia_profile = official.get('wikipedia_people', {}).get(key, {})

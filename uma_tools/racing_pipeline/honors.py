@@ -375,7 +375,10 @@ def annual_awards(awards,zh):
         original=str(award.get('title',''))
         # The imported profiles normalize Japanese racing ages to the modern
         # system. Restore the original award's age when it predates 2001.
-        nar='NAR' in unicodedata.normalize('NFKC',original) or award.get('institution')=='NAR 大奖'
+        normalized=unicodedata.normalize('NFKC',original)
+        dirt_special=bool(re.fullmatch(r'(?:D|ダート)グレード競走特別賞(?:馬)?',normalized))
+        nar='NAR' in normalized or dirt_special or award.get('institution')=='NAR 大奖'
+        if dirt_special:original='ダートグレード競走特別賞馬'
         if int(year)<=2000 and not nar and award.get('age_system')!='original' and not award.get('institution'):
             normalized=unicodedata.normalize('NFKC',original)
             original=re.sub(r'([234])歳',lambda m:str(int(m[1])+1)+'歳',normalized)
