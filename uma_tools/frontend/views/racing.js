@@ -11,7 +11,7 @@ const recordTable = rows => `
     <tbody>
 
       <tr v-for="row in ${rows}" :key="row.id || row.race_id || row.record_id">
-        <td><template v-if="racingKind==='events'"><a class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.date }}</a><span v-if="row.race && row.race!==racingContent.zh" class="racing-edition-name">{{ row.race }}</span></template><template v-else>{{ row.date }}</template></td>
+        <td><template v-if="racingKind==='events'"><a class="text-link racing-edition-date" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.date }}<span aria-hidden="true">→</span></a><span v-if="row.race && row.race!==racingContent.zh" class="racing-edition-name">{{ row.race }}</span></template><template v-else>{{ row.date }}</template></td>
         <td v-if="racingKind==='events'">${winnerCell}</td>
         <td v-if="racingKind!=='events'">
           <a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a>
@@ -128,7 +128,7 @@ export const template = `
       </div>
     </div>
   </div>
-  <nav class="entity-tabs" aria-label="资料栏目"><button v-for="tab in racingTabs" :key="tab.id" :class="{active:racingTab===tab.id}" @click="racingSetTab(tab.id)">{{ tab.label }}</button></nav>
+  <nav v-if="racingKind!=='races' || racingTabs.length>1" class="entity-tabs" aria-label="资料栏目"><button v-for="tab in racingTabs" :key="tab.id" :class="{active:racingTab===tab.id}" @click="racingSetTab(tab.id)">{{ tab.label }}</button></nav>
   <content-state v-if="!racingTabs.some(tab=>tab.id===racingTab)" state="uncollected" :subject="racingSectionLabel"></content-state>
   <template v-else>
     <section v-if="racingTab==='profile'" class="entity-section">
@@ -211,7 +211,8 @@ export const template = `
         <div class="hero-chip-row"><a v-for="event in combination.events" :key="event.id" class="horse-link-chip" :href="racingHref('events',event.id)" @click="racingLink($event,$event.currentTarget.href)">{{ event.label }}</a></div>
       </details>
     </section>
-    <section v-if="racingTab==='results'" class="entity-section">
+    <section v-if="racingTab==='results'" class="entity-section racing-results-section">
+      <h2 v-if="racingTabs.length===1" class="racing-section-title">赛果</h2>
       <ui-disclosure v-if="racingContent.prize_conditions?.length" :open="racingPrizesOpen" @toggle="racingTogglePrizes">
         <template #title><b>公布赏金</b></template>
         <template v-for="schedule in racingContent.prize_conditions" :key="schedule.kind+schedule.currency">
@@ -372,7 +373,7 @@ export const template = `
     <section v-if="racingTab==='tracks'" class="entity-section">
       <content-state v-if="!racingContent.tracks?.length" state="uncollected" reason="赛道资料暂缺">
       </content-state>
-      <div v-for="track in racingContent.tracks" :key="track.name" class="racing-track">
+      <div v-for="track in racingContent.tracks" :key="[track.name,track.period,track.source].join('|')" class="racing-track">
         <div class="section-toolbar">
           <span class="credit-role-tag">{{ track.name }}</span>
           <span>{{ track.period }}</span>

@@ -39,6 +39,8 @@
 }
 .racing-card-sources { margin-top:20px; }
 .racing-edition-name { display:block; max-width:18em; white-space:normal; margin-top:4px; }
+.racing-edition-date { color:var(--ui-cobalt-deep); white-space:nowrap; }
+.racing-edition-date > span { margin-inline-start:4px; }
 .racing-detail .detail-meta dt,.racing-detail .detail-meta dd { padding-inline:12px; }
 .racing-detail .profile-facts + .section-toolbar { margin-top:24px; }
 .racing-detail .detail-meta + .section-toolbar,.racing-detail .horse-paragraph + .section-toolbar { margin-top:24px; }
@@ -92,7 +94,7 @@
 .racing-card-relation p { margin:12px 0; line-height:1.7; }
 .racing-card-group { padding:16px 0; }
 .racing-card-group > summary { cursor:pointer; font-weight:600; }
-.racing-detail button.horse-award-chip { font-family:inherit; cursor:pointer; }
+.racing-detail button.horse-award-chip { min-height:34px; font-family:inherit; font-size:.875rem; cursor:pointer; }
 .racing-detail .horse-awards { margin-top:12px; }
 .racing-detail .horse-award-chip:hover { background:var(--surface-muted); border-color:var(--ui-cobalt); }
 .racing-detail .profile-facts { gap:0 28px; }
@@ -101,6 +103,8 @@
 .racing-detail .entity-section { padding:20px 24px; }
 .racing-detail .horse-table th,.racing-detail .horse-table td { padding:10px 12px; }
 .racing-race-detail > .entity-hero { padding:18px 24px; min-height:0; }
+.racing-race-detail > .racing-results-section { margin-top:16px; }
+.racing-results-section > .racing-section-title:first-child { margin-top:0; }
 .racing-race-detail .entity-intro h1 { font-size:clamp(1.4rem,2.6vw,2rem); }
 .racing-race-detail .entity-meta { margin-block:12px 0; }
 .racing-race-detail .entity-meta > div { padding-block:4px; }
@@ -124,11 +128,12 @@
  .racing-record-table th:first-child,.racing-record-table td:first-child { position:sticky; left:0; z-index:2; background:#fff; white-space:nowrap; }
  .racing-record-table thead th:first-child { background:#f5f7fc; z-index:3; }
  .racing-detail > .entity-hero-text { padding:16px; }
- .racing-detail.horse-entity-detail > .entity-hero:not(.entity-hero-text) { display:block; }
- .racing-detail.horse-entity-detail .horse-cover { float:left; margin:0 18px 12px 0; }
- .racing-detail.horse-entity-detail > .entity-hero::before { inset:0 auto auto 0; width:145px; height:140px; }
- .racing-detail.horse-entity-detail .entity-intro > .horse-paragraph { clear:both; padding-top:8px; }
- .racing-detail.horse-entity-detail .entity-meta { clear:both; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; padding-top:8px; }
+ .racing-detail.horse-entity-detail > .entity-hero:not(.entity-hero-text) { align-items:start; row-gap:14px; }
+ .racing-detail.horse-entity-detail .entity-hero:not(.entity-hero-text) .entity-intro { display:contents; }
+ .racing-detail.horse-entity-detail .entity-hero:not(.entity-hero-text) .entity-intro > :not(.racing-heading) { grid-column:1 / -1; margin-block:0; }
+ .racing-detail.horse-entity-detail .horse-cover { margin:0; }
+ .racing-detail.horse-entity-detail > .entity-hero::before { inset:0 auto auto 0; width:136px; height:112px; }
+ .racing-detail.horse-entity-detail .entity-meta { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; }
  .racing-detail.horse-entity-detail .entity-meta > div { display:flex; flex-wrap:wrap; gap:3px 8px; }
  .racing-detail.horse-entity-detail .entity-meta dt,.racing-detail.horse-entity-detail .entity-meta dd { font-size:.875rem; }
  .racing-detail.horse-entity-detail > .entity-hero { gap:18px; padding:18px 16px; }
