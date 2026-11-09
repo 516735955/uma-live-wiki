@@ -24040,7 +24040,7 @@
     "Waverley Star": "维弗利之星", "Our Waverley Star": "维弗利之星", "The Filbert": "菲尔伯特",
     "Dandy Andy": "花花安迪", "Drought": "旱灾", "Drawn": "卓恩", "Dinky Flyer": "小巧飞侠",
     "Tristram": "特里斯特兰", "Ma Chiquita": "玛奇基塔", "Abaridy": "阿巴里迪",
-    "Society Bay": "社交湾", "Roman Artist": "罗马艺术家", "Imprimateur": "印普里马特",
+    "Society Bay": "社交湾", "Roman Artist": "罗马艺术家", "Imprimateur": "印普里马特", "Imprimatur": "印普里马特",
     "ヨシノメモリー": "吉野回忆", "ボナンザーメモリー": "波南扎回忆", "ムテキボーイ": "无敌少年",
     "ファストフレンド": "忠心好友", "メジロライデン": "目白雷电", "ベルグチケット": "贝尔格奖券",
     "チャームアスリープ": "魅力睡眠", "シーキングザダイヤ": "寻钻宝", "プリサイスマシーン": "精密机器",
@@ -24137,7 +24137,7 @@
     "ajarann": "阿贾兰", "altayan": "阿尔塔扬", "antheus": "安忒乌斯", "arokar": "阿罗卡", "balitou": "巴利图",
     "barood": "巴鲁德", "cariellor": "卡里耶洛尔", "ephialtes": "厄菲阿尔忒斯", "etat major": "参谋部",
     "fill my hopes": "满怀希望", "glifahda": "格利法达", "grand pavois": "盛大旗饰", "green": "翠绿",
-    "highest honor": "至高荣誉", "i want to be": "我愿成为", "iades (fr)": "伊阿德", "in focus": "焦点之中",
+    "highest honor": "至高荣誉", "i want to be": "我愿成为", "iades (fr)": "伊阿得斯", "in focus": "焦点之中",
     "k-battery": "K炮兵连", "king luthier": "鲁西耶王", "kruguy": "克鲁吉", "lady tamara": "塔玛拉夫人",
     "lord duke": "公爵阁下", "mashkour": "马什库尔", "mercadah": "梅尔卡达", "mersey": "默西",
     "migrator": "迁徙者", "new bruce": "新布鲁斯", "new target": "新目标", "noble fighter": "高贵战士",
@@ -24664,6 +24664,7 @@
     "Lets Get Cozzy": "温暖相依",
     "The Unforgiven": "不可饶恕",
     "Terravigne": "泰拉维涅",
+    "Terreavigne": "泰拉维涅",
     "Grapeshot": "葡萄弹",
     "Clever Response": "机敏回应",
     "Swingin Verse": "摇摆诗篇",
@@ -27985,6 +27986,7 @@
     "Making Miracles": "创造奇迹",
     "Malathaat": "玛拉泰特",
     "Mammol": "马莫尔",
+    "Mamool": "马莫尔",
     "Mandaloun": "曼达隆",
     "Mandour": "曼杜尔",
     "Manila": "马尼拉",
@@ -28075,6 +28077,7 @@
     "Port Bayou": "港湾",
     "Pouvoir Absolu": "绝对权力",
     "Precious Passion": "珍贵激情",
+    "Presious Passion": "珍贵激情",
     "Precision": "计得精彩",
     "Pride": "自豪",
     "Prince Daniel": "丹尼尔王子",
@@ -46222,6 +46225,12 @@
     "P.デイ": "帕特·戴伊",
     "A.コルデロJr.": "安赫尔·科尔德罗二世",
     "H.カスティーヨJr.": "H.卡斯蒂略二世",
+    "R.カスティーヨ": "R.卡斯蒂略",
+    "A.フラー": "A.富勒",
+    "R.チボーJr.": "R.蒂博二世",
+    "E.ジェイコブス": "E.雅各布斯",
+    "E.アラード": "E.阿拉德",
+    "T.ルートJr.": "T.鲁特二世",
     "B.ラウス": "B.劳斯",
     "G.バクスター": "G.巴克斯特",
     "G.ムーア": "G.摩尔",
@@ -47643,6 +47652,33 @@
     }
   ],
   "people": {
+    "person-鈴木勝太郎": {
+      "description": "日本骑手及调教师，曾在中央竞马管理海塞克与夏威夷印象。",
+      "identities": {"jockey": {"paragraphs": [{"title": "从见习骑手到独立执业", "text": "铃木胜太郎于1929年进入目黑竞马场的函馆孙作厩舍见习，1932年取得骑手执照。1934年又取得调教师执照，在当时允许兼任骑手与调教师的制度下独立开设厩舍，翌年转往东京竞马场。"}]}, "trainer": {"paragraphs": [
+        {"title": "战后重建厩舍", "text": "铃木胜太郎在1946年复员后恢复训练工作。1950年，管理马云之花先后赢得皋月赏及日本德比，为厩舍带来经典赛双冠。他于1991年2月退休。"},
+        {"title": "海塞克转入中央", "text": "1973年，海塞克从大井转入中央竞马，进入铃木胜太郎厩舍。铃木负责其中央阶段的调教，增泽末夫担任主战骑手；海塞克随后赢得皋月赏，并在翌年赢得宝冢纪念。"},
+        {"title": "后续管理马匹", "text": "他的代表管理马还包括夏威夷印象，后者于1980年赢得皋月赏。1989年，管理马彩虹琥珀赢得弥生赏。铃木胜太郎于1999年3月4日去世。"}
+      ]}},
+      "sources": [
+        {"label": "日文维基百科 · 铃木胜太郎生平", "url": "https://ja.wikipedia.org/wiki/鈴木勝太郎"},
+        {"label": "netkeiba · 海塞克转厩与厩舍经历", "url": "https://news.sp.netkeiba.com/?cid=57930&pid=column_view&rf=related_info"},
+        {"label": "优骏足迹 · Hawaiian Image生涯", "url": "https://ahonoora.com/hawaiian_image.html"},
+        {"label": "netkeiba · 调教师档案", "url": "https://db.netkeiba.com/trainer/00206/"}
+      ]
+    },
+    "person-本郷重彦": {
+      "description": "美浦所属调教师，曾管理八战全胜的丸善斯基及其子嗣、菊花赏冠军堀斯基。",
+      "facts": [["生日", "1913-12-01"], ["所属", "美浦"]],
+      "paragraphs": [
+        {"title": "丸善斯基时期", "text": "本乡重彦负责丸善斯基的竞赛调教。丸善斯基于1976年出道，赢得当年的朝日杯三岁锦标；翌年继续取胜，最终以八战八胜结束竞赛生涯。"},
+        {"title": "菊花赏冠军", "text": "他也管理丸善斯基的子嗣堀斯基。1982年，堀斯基赢得菊花赏，并在翌年的春季天皇赏取得亚军，成为其厩舍另一匹代表性长距离赛马。"}
+      ],
+      "sources": [
+        {"label": "netkeiba · 调教师档案", "url": "https://db.netkeiba.com/trainer/00298/"},
+        {"label": "JRA · 丸善斯基殿堂档案", "url": "https://www.jra.go.jp/gallery/dendo/horse19/"},
+        {"label": "优骏足迹 · Horisky生涯", "url": "https://ahonoora.com/horisky.html"}
+      ]
+    },
     "person-辻野豊": {
       "roles": ["jockey", "trainer"],
       "description": "大井竞马出身的骑手及调教师，曾策骑海塞克赢得出道战，1985年转任调教师。",
@@ -47736,6 +47772,12 @@
       "images": [{"url": "/data/racing/media/abe-shotaro-1947.webp", "original": "/data/racing/media/abe-shotaro-1947-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Abe_Shotaro.JPG", "label": "阿部正太郎 · 1947年《朝日画报》所载照片", "source": "https://commons.wikimedia.org/wiki/File:Abe_Shotaro.JPG", "credit": "朝日新闻社 · Public domain"}]
     },
     "person-田中和一郎": {
+      "description": "曾管理云旗、圣烈特与丰收时刻的日本骑手、调教师。",
+      "identities": {
+        "jockey": {"paragraphs": [{"title": "新潟起步", "text": "田中和一郎少年时曾在北海道生活，早年便接触马匹。回到新潟后，经担任骑手的兄长介绍进入高桥东七郎厩舍见习，17岁时在新潟取得首次胜利，随后赴东京师从柴田安治。他的骑手生涯曾四次赢得帝室御赏典。"}]},
+        "trainer": {"paragraphs": [{"title": "东京厩舍与经典赛", "text": "田中和一郎于1928年在东京开设厩舍。此后管理云旗、圣烈特与丰收时刻：云旗赢得1939年日本德比，圣烈特于1941年成为日本首匹经典三冠马，丰收时刻则在1951年以十战全胜结束竞赛生涯。三匹马均于1984年入选JRA殿堂。"}, {"title": "培养骑手", "text": "小西喜藏、阿部正太郎与岩下密政均出自田中厩舍，分别与圣烈特、云旗、丰收时刻取得经典赛胜利。田中和一郎于1957年去世，其子田中和夫后来也成为调教师。"}]}
+      },
+      "sources": [{"label": "日文维基百科 · 田中和一郎生平与文献", "url": "https://ja.wikipedia.org/wiki/田中和一郎"}],
       "images": [{"url": "/data/racing/media/tanaka-waichiro-historical.webp", "original": "/data/racing/media/tanaka-waichiro-historical-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Tanaka_Waichiro.jpg", "label": "田中和一郎 · 历史肖像", "source": "https://commons.wikimedia.org/wiki/File:Tanaka_Waichiro.jpg", "credit": "作者不详 · Public domain"}]
     },
     "person-古川文貴": {
@@ -47748,6 +47790,12 @@
       "images": [{"url": "/data/racing/media/takahashi-saburo-nar-2013.webp", "original": "/data/racing/media/takahashi-saburo-nar-2013-original.jpg", "download_url": "https://www.keiba.go.jp/furlong/2013/close/img/140213-26_big.jpg", "label": "高桥三郎（左起第三人）· NAR Grand Prix 2013颁奖活动合影", "source": "https://www.keiba.go.jp/furlong/2013/close/140213.html", "credit": "いちかんぽ / NAR web Furlong；活动于2014年2月6日举行"}]
     },
     "person-鷲見昌勇": {
+      "description": "曾在笠松管理小栗帽与小栗罗曼的骑手、调教师。",
+      "identities": {
+        "jockey": {"paragraphs": [{"title": "骑手生涯", "text": "鹫见昌勇原本从事农业，约25岁时在笠松观看比赛后决定成为骑手，拜光冈直三郎为师。1963年春取得骑手执照，先后在名古屋的则武秀夫厩舍及光冈厩舍骑乘，累计取得89胜。身高162厘米的他长期面临控制体重的困难，1969年12月取得调教师执照，转向训练工作。"}]},
+        "trainer": {"paragraphs": [{"title": "笠松执教与繁育", "text": "转任调教师后，鹫见昌勇与马主小栗孝一长期合作。他参与挑选小栗帽的母马，安排其在稻叶牧场繁育，并根据地方泥地赛事的需求选择配种。小栗帽与其妹妹小栗罗曼都由他负责地方竞马阶段的训练，后来转入中央并赢得一级赛。"}, {"title": "退役与纪念活动", "text": "鹫见昌勇的调教师生涯累计取得1076胜，其中重赏28胜。2002年3月退休后回到故乡郡上市，继续参与小栗帽相关纪念活动，并通过采访讲述笠松厩舍、马主与生产牧场共同培养名马的经历。"}]}
+      },
+      "sources": [{"label": "岐阜新闻 · 鹫见昌勇人物专访", "url": "https://www.gifu-np.co.jp/articles/-/265277"}],
       "images": [{"url": "/data/racing/media/sumi-masao-gifu.webp", "original": "/data/racing/media/sumi-masao-gifu-original.jpg", "download_url": "https://gifu-np.ismcdn.jp/mwimgs/b/c/-/img_bc66898992e081760c0015a39ac9eacb102278.jpg", "label": "鹫见昌勇（右）· 2005年小栗帽笠松返乡活动", "source": "https://www.gifu-np.co.jp/articles/-/271744", "credit": "岐阜新闻 · 2023年采访报道所载历史照片"}]
     },
     "person-w.スウィンバーン": {
@@ -47866,7 +47914,17 @@
       ]
     },
     "person-mauricephilipperon": {
-      "en": "Maurice Philipperon"
+      "en": "Maurice Philipperon",
+      "description": "法国平地赛骑师，曾多次赢得法国经典赛，退役后担任法国全国骑师协会主席。",
+      "facts": [["生日", "1945-03-20"]],
+      "paragraphs": [
+        {"title": "法国与海外赛场", "text": "菲利珀龙曾在1974年、1979年和1989年赢得法国二千坚尼；1979年，他与爱尔兰河搭档，另取杰克勒马华大赛和隆尚磨坊大赛冠军。他也曾赴海外参赛，于1974年赢得华盛顿国际赛。"},
+        {"title": "骑师事务", "text": "退役后，他参与骑师职业事务，曾担任法国全国骑师协会主席。法国参议院2001年的赛马与博彩业调查将其列为协会主席及受访者。"}
+      ],
+      "sources": [
+        {"label": "维基百科 · Maurice Philipperon生涯", "url": "https://en.wikipedia.org/wiki/Maurice_Philipperon"},
+        {"label": "法国参议院 · 骑师协会及行业调查", "url": "https://www.senat.fr/rap/r01-223/r01-2231.pdf"}
+      ]
     },
     "person-p.ブドー": {
       "en": "Pierre-Charles Boudot",
@@ -48031,11 +48089,43 @@
     "person-三浦皇成": {"en": "Kosei Miura"},
     "person-川田将雅": {"en": "Yuga Kawada"},
     "person-m.キネーン": {"en": "Michael Kinane"},
-    "person-c.ウィリアムズ": {"en": "Craig Williams", "paragraphs": [{"title": "骑乘经历", "text": "16岁开始骑手生涯，曾在澳大利亚、香港、日本及欧洲等地策骑。先后赢得墨尔本杯、考菲尔德杯、觉士盾和金拖鞋大赛，2011年凭多利得赢得香港瓶。"}]},
-    "person-r.ムーア": {"en": "Ryan Moore", "paragraphs": [{"title": "骑乘经历", "text": "出身赛马家庭，2000年取得首场障碍赛胜利，2002年首次赢得平地赛。2006年凭莫企图赢得朱德望国际锦标，取得个人首场一级赛胜利；同年首次成为英国冠军骑手，2008年和2009年再度获此称号。"}]},
-    "person-w.ビュイック": {"en": "William Buick", "paragraphs": [{"title": "骑乘经历", "text": "出生于挪威奥斯陆，父亲也是骑手。2006年在英国赢得首场比赛，2008年并列成为英国平地赛冠军见习骑手。曾为约翰·高仕登马房策骑，2015年加入高多芬，足迹遍及欧洲、亚洲和北美。"}]},
+    "person-c.ウィリアムズ": {
+      "en": "Craig Williams",
+      "description": "澳大利亚骑手，曾在香港、日本和欧洲等地策骑。",
+      "paragraphs": [
+        {"title": "学徒时期与海外骑乘", "text": "韦纪力于1993年在父亲艾伦·威廉姆斯的厩舍开始见习，同一赛季在考菲尔德赢得首场都会赛。此后，他曾在英国、法国、阿联酋、日本、新加坡和香港策骑。"},
+        {"title": "墨尔本杯", "text": "在澳大利亚，他先后赢得考菲尔德杯、觉士盾和金拖鞋大赛。2019年，他策骑 Vow And Declare 赢得墨尔本杯。"}
+      ],
+      "sources": [{"label": "昆士兰赛马局 · 骑乘生涯", "url": "https://www.racingqueensland.com.au/news/2025/06-june/craig-williams-wise-words-for-next-generation-of-jockeys"}, {"label": "维多利亚赛马俱乐部 · 墨尔本杯经历", "url": "https://www.vrc.com.au/latest-news/craig-williams-a-legacy-in-motion/"}]
+    },
+    "person-r.ムーア": {
+      "en": "Ryan Moore",
+      "description": "三届英国平地赛冠军骑手，曾策骑贵妇人赢得日本杯。",
+      "paragraphs": [
+        {"title": "英国平地赛", "text": "莫雅于2003年获英国冠军见习骑手称号。2006年，他策骑莫企图赢得朱德望国际锦标，取得个人首场一级赛胜利，并在当年首次成为英国平地赛冠军骑手。他在2008年和2009年再度夺冠。"},
+        {"title": "经典赛与日本远征", "text": "2010年，他先后策骑飞雪仙踪和劳动力赢得叶森橡树大赛与叶森德比。2013年，他在东京策骑贵妇人赢得日本杯，2016年则策骑满乐时赢得秋季天皇赏。"}
+      ],
+      "sources": [{"label": "英国骑手协会 · 莫雅", "url": "https://jockey.org.uk/ryan-moore/"}, {"label": "香港赛马会 · 国际赛骑手档案", "url": "https://racing.hkjc.com/racing/english/media-guide/download/media-guide-1718.pdf"}]
+    },
+    "person-w.ビュイック": {
+      "en": "William Buick",
+      "description": "出生于挪威的平地赛骑手，2015年加入高多芬。",
+      "paragraphs": [
+        {"title": "在英国开始职业生涯", "text": "布宜学于2006年8月首次参加职业比赛，翌月在索尔兹伯里取得首胜。2008年，他以50场胜利并列英国平地赛冠军见习骑手。"},
+        {"title": "从迪拜世界杯到叶森德比", "text": "2015年，他策骑主教王子赢得迪拜世界杯。2018年，他与查理·艾柏比训练的马萨尔赢得叶森德比。2022年与2023年，他连续获得英国平地赛冠军骑手称号。"}
+      ],
+      "sources": [{"label": "高多芬 · 布宜学骑乘生涯", "url": "https://www.godolphin.com/about-us/team-godolphin/william-buick"}]
+    },
     "person-d.オリヴァー": {"en": "Damien Oliver"},
-    "person-j.モレイラ": {"en": "Joao Moreira", "paragraphs": [{"title": "骑乘经历", "text": "巴西骑手，常被称为“雷神”。2009年前往新加坡发展，连续四年成为当地冠军骑手，2013年转赴香港，先后四次获得香港冠军骑手称号。2017年与佳龙驹包揽香港四岁马经典赛事系列的全部三关。"}]},
+    "person-j.モレイラ": {
+      "en": "Joao Moreira",
+      "description": "巴西骑手，在新加坡和香港分别四度获得冠军骑手称号。",
+      "paragraphs": [
+        {"title": "从巴西到新加坡", "text": "莫雷拉在巴西两度获颁日蚀奖。2009年，他转到新加坡策骑，2010至2013年连续四年夺得冠军骑手称号。2013年9月，他在克兰芝一天八战全胜。"},
+        {"title": "香港赛季与国际赛", "text": "转赴香港后，他在2014/15至2016/17赛季连续三次夺冠，并于2020/21赛季第四次登顶。2016年，他策骑里见皇冠赢得香港瓶。"}
+      ],
+      "sources": [{"label": "香港赛马会 · 莫雷拉骑手档案", "url": "https://racing.hkjc.com/en-us/local/information/jockeyprofile?Season=Current&jockeyid=MOJ"}, {"label": "香港赛马会 · 2021年香港国际赛事指南", "url": "https://corporate.hkjc.com/image/202112/2021HKIR_FormGuide_En.pdf"}]
+    },
     "person-z.パートン": {"en": "Zac Purton", "aliases": ["Zachary Purton"], "paragraphs": [{"title": "骑乘经历", "text": "在澳大利亚布里斯班开始骑手生涯，2003年以见习骑手身份成为当地冠军骑手。2007年赴香港发展，2013／14赛季首次夺得香港冠军骑手称号，结束韦达连续十三季的冠军纪录。2025年入选澳大利亚赛马名人堂。"}]},
     "person-h.ボウマン": {"en": "Hugh Bowman", "paragraphs": [{"title": "骑乘经历", "text": "出身于澳大利亚新南威尔士州达尼杜的赛马家庭，1997年开始见习骑手生涯。与云丝仙子搭档赢得25场一级赛，包括连续四届觉士盾；2016年夺得国际骑手锦标赛冠军，2019年入选澳大利亚赛马名人堂。"}]},
     "person-c.ホー": {"en": "Vincent Ho Chak-yiu", "aliases": ["Vincent Ho", "Chak Yiu Ho"], "paragraphs": [{"title": "骑乘经历", "text": "毕业于香港赛马会见习骑手学校，曾赴新西兰接受训练。2009／10赛季开始在香港出赛，翌季成为冠军见习骑手，2012年转为正式骑手。曾与金枪六十搭档取得多项一级赛胜利，2021年策骑唯独爱你赢得女皇杯。"}]},
@@ -48118,10 +48208,50 @@
     "person-c.アスムッセン": {"en": "Cash Asmussen", "images": [{"url": "/data/racing/media/cash-asmussen-1.webp", "original": "/data/racing/media/cash-asmussen-1.jpg", "download_url": "https://en.france-sire.com/article-image-0-73030.jpg", "label": "艾谋信（右）在法国骑手生涯早期，与丹尼尔·维尔登斯坦及安德烈·法布尔", "source": "https://en.france-sire.com/article-grand_destin-43485-lukas_asmussen_quand_le_kentucky_derby_2024_nous_ramene_aux_annees_80.php"}]},
     "person-川島正行": {
       "images": [{"url": "/data/racing/media/kawashima-masayuki-jbis.webp", "original": "/data/racing/media/kawashima-masayuki-jbis.png", "download_url": "https://enjoy.jbis.or.jp/assets/img/guest-04.png", "label": "川岛正行 · JBIS 人物专访照片", "source": "https://enjoy.jbis.or.jp/method/04", "credit": "日本轻种马协会 · JBIS"}],
-      "identities": {"trainer": {"paragraphs": [{"title": "执教经历", "text": "曾任船桥调教师，代表管理马包括狂怒乐章，2009年获得NAR大奖最优秀赏金获得调教师奖。在JBIS专访中，他介绍了运用血统资料研究配种、向生产牧场提出建议，以及培养厩舍成员查阅资料的做法。"}]}},
-      "sources": [{"label": "JBIS · 人物专访", "url": "https://enjoy.jbis.or.jp/method/04"}]
+      "identities": {"jockey": {"paragraphs": [{"title": "船桥骑手时期", "text": "川岛正行于1964年在船桥竞马场作为骑手出道，至1987年退役共取得786胜，其中重赏13胜，并曾获得船桥冠军骑手称号。结束骑手生涯后，他于1990年转任调教师，继续在船桥发展。"}]}, "trainer": {"paragraphs": [{"title": "执教经历", "text": "曾任船桥调教师，代表管理马包括狂怒乐章，2009年获得NAR大奖最优秀赏金获得调教师奖。在JBIS专访中，他介绍了运用血统资料研究配种、向生产牧场提出建议，以及培养厩舍成员查阅资料的做法。"}]}},
+      "sources": [{"label": "JBIS · 人物专访", "url": "https://enjoy.jbis.or.jp/method/04"}, {"label": "中山马主协会 · 2014年9月人物追忆", "url": "https://www.nakayama-racehorseowners.or.jp/main/teion/list/2014/9"}, {"label": "Daily Sports · 川岛正行生涯", "url": "https://www.daily.co.jp/horse/2014/09/08/0007310013.shtml"}]
     },
-    "person-宗石大": {"images": [{"url": "/data/racing/media/muneishi-dai-2010.webp", "original": "/data/racing/media/muneishi-dai-2010.jpg", "download_url": "https://www.keiba.or.jp/column/oaks/data/upfile/333-3.jpg", "label": "宗石大 · 2010年目迫大辅与森井美香婚宴现场", "source": "https://www.keiba.or.jp/column/oaks/archives/333.html", "credit": "高知赛马场官网 · 井上オークス"}]},
+    "person-宗石大": {
+      "images": [
+        {
+          "url": "/data/racing/media/muneishi-dai-2010.webp",
+          "original": "/data/racing/media/muneishi-dai-2010.jpg",
+          "download_url": "https://www.keiba.or.jp/column/oaks/data/upfile/333-3.jpg",
+          "label": "宗石大 · 2010年目迫大辅与森井美香婚宴现场",
+          "source": "https://www.keiba.or.jp/column/oaks/archives/333.html",
+          "credit": "高知赛马场官网 · 井上オークス"
+        }
+      ],
+      "description": "长期在高知竞马担任骑手及调教师，曾负责春丽的训练。",
+      "identities": {
+        "jockey": {
+          "paragraphs": [
+            {
+              "title": "骑手时代",
+              "text": "宗石大出生于高知县的农家，家中饲养农耕马与竞赛马。他曾学习木工，后来取得骑手执照，在高知开始职业生涯。高知竞马在2025年的退休公告中，将他的骑手与调教师经历合计为58年。"
+            }
+          ]
+        },
+        "trainer": {
+          "paragraphs": [
+            {
+              "title": "高知的训练生涯",
+              "text": "宗石大于1994年5月1日首次以调教师身份派马出赛，之后长期在高知执教，因管理春丽而广为人知。其管理马于2025年12月21日完成最后一次出赛，地方训练生涯累计11092战521胜，其中重赏5胜。"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "label": "高知竞马 · 宗石大退休公告",
+          "url": "https://www.keiba.or.jp/?p=118209"
+        },
+        {
+          "label": "日文维基百科 · 宗石大生平与文献",
+          "url": "https://ja.wikipedia.org/wiki/宗石大"
+        }
+      ]
+    },
     "person-花本正三": {"images": [{"url": "/data/racing/media/hanamoto-shozo-2010.webp", "original": "/data/racing/media/hanamoto-shozo-2010.jpg", "download_url": "https://www.keiba.or.jp/column/digicam/data/upfile/196-4.jpg", "label": "花本正三 · 2010年笠松赛马场2100胜纪念仪式", "source": "https://www.keiba.or.jp/column/digicam/diary.cgi?no=196", "credit": "川崎競馬倶楽部 小川"}]},
     "person-鮫島克也": {"images": [{"url": "/data/racing/media/samejima-katsuya-rakuten.webp", "original": "/data/racing/media/samejima-katsuya-rakuten.jpg", "download_url": "https://keiba.r10s.jp/ts_img/jockey/jockey_profile/30567.jpg", "label": "鲛岛克也 · 骑手资料照片", "source": "https://keiba.rakuten.co.jp/jockey/detail/JOCKEYID/30567"}]},
     "person-上田将司": {"images": [{"url": "/data/racing/media/ueda-masashi-rakuten.webp", "original": "/data/racing/media/ueda-masashi-rakuten.jpg", "download_url": "https://keiba.r10s.jp/ts_img/jockey/jockey_profile/31046.jpg", "label": "上田将司 · 骑手资料照片", "source": "https://keiba.rakuten.co.jp/jockey/detail/JOCKEYID/31046"}]},
@@ -48177,6 +48307,12 @@
       "images": [{"url": "/uma_tools/img/racing/people/nohira-yuji-jra.jpg", "label": "野平祐二 · JRA殿堂资料照片", "source": "https://www.jra.go.jp/keiba/rpdf/pdf/20221030-color02.pdf", "pdf_image": {"page": 4, "name": "/Im10"}}]
     },
     "person-野平省三": {
+      "description": "曾管理速度象征的日本骑手、调教师，野平祐二之父。",
+      "identities": {
+        "jockey": {"paragraphs": [{"title": "从牧场走向赛场", "text": "野平省三早年在下总御料牧场等地从事马匹育成，后来进入秋山辰治厩舍，并于1927年3月取得骑手执照。1940年，他策骑自己管理的乌尔德迈恩赢得横滨农林省赏典四岁呼马，即今天皋月赏的前身。骑手生涯共712战89胜。"}]},
+        "trainer": {"paragraphs": [{"title": "与象征牧场的合作", "text": "战后，野平省三继续从事训练，并与象征牧场长期合作。代表管理马速度象征两度获选年度代表马，还在其管理下远征欧洲，参加英皇钻石锦标、凯旋门赏等比赛。野平的次子祐二担任速度象征的主战骑手。"}, {"title": "厩舍传承", "text": "野平省三于1974年8月7日去世。管理马随后转入长子富久等人的厩舍，次子祐二则在翌年结束骑手生涯，转任调教师。"}]}
+      },
+      "sources": [{"label": "日文维基百科 · 野平省三生平与文献", "url": "https://ja.wikipedia.org/wiki/野平省三"}, {"label": "JRA · 日本马海外远征记录", "url": "https://www.jra.go.jp/keiba/overseas/historia/2000.html"}],
       "images": [{"url": "/data/racing/media/nohira-shozo-jra.webp", "original": "/data/racing/media/nohira-shozo-jra.png", "download_url": "https://jra.jp/gallery/dendo/horse17/17_speedsymboli_denshi/book/pdf/10.pdf", "pdf_crop": {"page": 1, "dpi": 144, "x": 95, "y": 125, "width": 310, "height": 325, "caption": ["野平", "師"]}, "label": "野平省三 · 约1969年JRA《速度象征》数字书厩舍访问肖像", "source": "https://jra.jp/gallery/dendo/horse17/17_speedsymboli_denshi/book/pageindices/index10.html#10"}]
     },
     "person-二本柳俊夫": {
@@ -48237,7 +48373,10 @@
       "photo": "https://horseracinghof.com/wp-content/uploads/2021/10/Pat-Eddery-Profile-1160x1740.jpg",
       "images": [{"url": "https://horseracinghof.com/wp-content/uploads/2021/10/Pat-Eddery-Profile-1160x1740.jpg", "label": "艾迪利 · 英国平地赛马殿堂人物照片", "source": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}, {"url": "https://horseracinghof.com/wp-content/uploads/2021/10/Dancing-Brave-5.10.1986-62-1-1160x900.jpg", "label": "艾迪利与勇舞者 · 1986年", "source": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}],
       "facts": [["生日", "1952-03-18"], ["去世", "2015-11-10"], ["出身", "爱尔兰 · 柯拉赛马场附近"], ["骑手退役", "2003年"]],
-      "paragraphs": [{"title": "竞赛经历", "text": "艾迪利于1971年成为英国冠军见习骑手，1974年首次夺得英国冠军骑手称号，此后合计十一度登顶。1986年策骑勇舞者赢得凯旋门赏，同年还在日本杯取得胜利。2003年结束骑手生涯后，于2005年转为调教师。"}],
+      "paragraphs": [
+        {"title": "英国冠军骑手与经典赛", "text": "艾迪利于1971年成为英国冠军见习骑手，1974年首次夺得英国平地赛冠军骑手称号，此后合计十一度登顶。他三次赢得叶森德比，分别策骑格伦迪、金羊毛和追名。"},
+        {"title": "凯旋门赏与日本杯", "text": "他在1980年代四次赢得凯旋门赏，其中包括1986年策骑勇舞者的胜利。同年，他策骑木星岛赢得日本杯。2003年，他结束骑手生涯。"}
+      ],
       "sources": [{"label": "英国平地赛马殿堂 官方人物档案", "url": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}]
     },
     "person-johndunlop": {
@@ -48446,12 +48585,18 @@
           "大井"
         ]
       ],
-      "paragraphs": [
-        {
-          "title": "人物资料",
-          "text": "曾担任大井骑手，转任调教师后管理稻荷一，赢得 1987 年东京王冠赏和 1988 年东京大赏典。2005 年 2 月 14 日去世。"
-        }
-      ],
+      "description": "大井竞马的骑手及调教师，骑手时代赢得帝王赏，执教后曾管理稻荷一。",
+      "paragraphs": [],
+      "identities": {
+        "jockey": {"paragraphs": [
+          {"title": "骑手生涯", "text": "福永二三雄出身高知县高知市，曾在大井担任骑手。1967年，他赢得全日本三岁优骏；1969年赢得东京大赏典，1970年再夺全日本阿拉伯大赏典。"},
+          {"title": "帝王赏胜利", "text": "1979年4月23日，他策骑哈茨马莫鲁（ハツマモル）赢得第二届帝王赏。这是其骑手生涯的代表性重赏胜利之一，此后他转为调教师。"}
+        ]},
+        "trainer": {"paragraphs": [
+          {"title": "执教生涯", "text": "转任调教师后，福永二三雄继续在大井执教。管理马匹于1983年赢得南关东的樱花赏，1984年赢得东京三岁优骏牝马，1985年赢得川崎纪念。"},
+          {"title": "稻荷一与后续成绩", "text": "稻荷一在其管理下赢得1987年东京王冠赏及1988年东京大赏典，随后转入中央竞马。1995年，福永又凭月福王赢得东京王冠赏。他于2005年2月14日在东京都品川区去世，享年62岁。"}
+        ]}
+      },
       "sources": [
         {
           "label": "东京城市赛马官方生平",
@@ -66531,6 +66676,323 @@
     }
   },
   "races": {
+    "archive-arc_2004": {
+      "entrant_updates": {
+        "ahonoora-mamool": {
+          "expected_name": "Mammol",
+          "horse": {"name": "Mamool", "url": "https://www.ahonoora.com/mamool.html", "born": 1999, "profile": {"生年月日": "1999-03-19", "性別": "牡", "毛色": "鹿毛", "産地": "爱尔兰"}},
+          "sire": {"name": "In The Wings", "url": "https://www.jbis.or.jp/horse/0000341850/"},
+          "dam": {"name": "Genovefa", "url": "https://www.jbis.or.jp/horse/0000434136/"},
+          "parent_source": "https://www.godolphin.com/sites/default/files/lot-pdfs/Ascot-July-Sale-2015-Lot-nos-32.pdf",
+          "profile_source": "https://en.netkeiba.com/db/horse/000a011cde/"
+        }
+      }
+    },
+    "archive-dubaisc_2010": {
+      "entrant_updates": {
+        "ahonoora-presious_passion": {"expected_name": "Precious Passion", "horse": {"name": "Presious Passion", "url": "https://www.ahonoora.com/presious_passion.html"}}
+      }
+    },
+    "phalaris-1989-hollywood-turf-h": {
+      "entrant_updates": {
+        "phalaris-1989-hollywood-turf-h-horse-academic": {"expected_name": "Academic", "horse": {"name": "Academic", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "黒鹿毛", "産地": "爱尔兰"}}, "sire": {"name": "Mill Reef"}, "dam": {"name": "House Tie"}, "parent_source": "https://www.jra.go.jp/facilities/farm/training/bus/pdf/20sale_blacktype_en.pdf"}
+      }
+    },
+    "phalaris-1988-hollywood-turf-cup": {
+      "entrant_updates": {
+        "phalaris-1988-hollywood-turf-cup-horse-forlitano": {"expected_name": "Forlitano (ARG)", "horse": {"name": "Forlitano (ARG)", "url": "", "born": 1981, "profile": {"生年月日": "1981-10-28", "性別": "牡", "産地": "阿根廷"}}, "sire": {"name": "Good Manners"}, "dam": {"name": "Forlita"}, "parent_source": "https://www.studbook.org.ar/ejemplares/perfil/75190/forlitano"},
+        "phalaris-1988-hollywood-turf-cup-horse-babakaram": {"expected_name": "Baba Karam", "horse": {"name": "Baba Karam", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛"}}, "sire": {"name": "Persian Bold"}, "dam": {"name": "Lady Pavlova"}, "parent_source": "https://www.irishracing.com/horse/Bibi-Karam-IRE/184503"},
+        "phalaris-1988-hollywood-turf-cup-horse-wakiriver": {"expected_name": "Waki River", "horse": {"name": "Waki River", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "法国"}}, "sire": {"name": "Miswaki"}, "dam": {"name": "River Reef"}, "parent_source": "https://en.netkeiba.com/db/horse/ped/000a0216e1/__SP_NAR_NETKEIBA__"},
+        "phalaris-1988-hollywood-turf-cup-horse-waittillmonday": {"expected_name": "Wait Till Monday (IRE)", "horse": {"name": "Wait Till Monday (IRE)", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "爱尔兰"}}, "sire": {"name": "Maelstrom Lake"}, "dam": {"name": "Temporary Lull"}, "parent_source": "https://www.jbis.or.jp/horse/0000411298/pedigree/broodmare/"}
+      }
+    },
+    "phalaris-1989-john-henry-h": {
+      "entrant_updates": {
+        "phalaris-1989-john-henry-h-horse-worldcourt": {"expected_name": "World Court", "horse": {"name": "World Court", "url": "", "profile": {"性別": "牡"}}, "sire": {"name": "Damascus"}, "dam": {"name": "My Hollow"}, "parent_source": "https://apps.keeneland.com/sales/Jan05/pdfs/book3.pdf"},
+        "phalaris-1989-john-henry-h-horse-silentprinceii": {"expected_name": "Silent Prince II", "horse": {"name": "Silent Prince II", "url": "", "profile": {"性別": "牡"}}, "sire": {"name": "Marceau"}, "dam": {"name": "Princess Rani"}, "parent_source": "https://content.inglis.com.au/uploads/documents/sales/13MMT_catalogue.pdf"},
+        "phalaris-1989-john-henry-h-horse-payant": {"expected_name": "Payant (ARG)", "horse": {"name": "Payant (ARG)", "url": "", "born": 1984, "profile": {"生年月日": "1984-08-03", "性別": "牡", "産地": "阿根廷"}}, "sire": {"name": "Cipayo"}, "dam": {"name": "Piccalline"}, "parent_source": "https://www.studbook.org.ar/ejemplares/perfil-pdf/260674/monada-pay"},
+        "phalaris-1989-john-henry-h-horse-waittillmonday": {"expected_name": "Wait Till Monday (IRE)", "horse": {"name": "Wait Till Monday (IRE)", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "爱尔兰"}}, "sire": {"name": "Maelstrom Lake"}, "dam": {"name": "Temporary Lull"}, "parent_source": "https://www.jbis.or.jp/horse/0000411298/pedigree/broodmare/"}
+      }
+    },
+    "phalaris-1989-pan-american-h": {
+      "entrant_updates": {
+        "phalaris-1989-pan-american-h-horse-aristocount": {"expected_name": "Aristocount", "horse": {"name": "Aristocount", "url": "", "profile": {"性別": "牡"}}, "sire": {"name": "Private Account"}, "dam": {"name": "Regal Leader"}, "parent_source": "https://www.heritageplace.com/sales_2006/fall_mixed_sale_06/Pages_337_577.pdf"},
+        "phalaris-1989-pan-american-h-horse-fabulousindian": {"expected_name": "Fabulous Indian", "horse": {"name": "Fabulous Indian", "url": "", "born": 1985, "profile": {"性別": "牡"}}, "sire": {"name": "Great Neck"}, "dam": {"name": "Indian Call"}, "parent_source": "https://www.criadorespsi.es/IMAGES/PDF/CatalogoSubasta14.pdf", "profile_source": "https://www.brisnet.com/samples/Pedigree/st_state.html"},
+        "phalaris-1989-pan-american-h-horse-greenbarb": {"expected_name": "Green Barb", "horse": {"name": "Green Barb", "url": "", "born": 1985, "profile": {"性別": "セン"}}, "sire": {"name": "Green Dancer"}, "dam": {"name": "Barbs Compact"}, "parent_source": "https://apps.keeneland.com/sales/Nov02/pdfs/book4.pdf"},
+        "phalaris-1989-pan-american-h-horse-mataji": {"expected_name": "Mataji", "horse": {"name": "Mataji", "url": "", "born": 1984, "profile": {"性別": "セン", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Best Turn"}, "dam": {"name": "Garden Grove"}, "parent_source": "https://www.jbis.jp/horse/0000621928/pedigree/broodmare/"},
+        "phalaris-1989-pan-american-h-horse-explosivedancer": {"expected_name": "Explosive Dancer", "horse": {"name": "Explosive Dancer", "url": "", "born": 1982, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Noble Dancer"}, "dam": {"name": "La Soufriere"}, "parent_source": "https://www.jbis.jp/horse/0001057328/pedigree/sire/"}
+      }
+    },
+    "report-19901017-henry-p-russell-handicap": {
+      "entrant_updates": {
+        "report-19901017-henry-p-russell-handicap-horse-portwashington": {"expected_name": "Port Washington", "horse": {"name": "Port Washington", "url": "", "profile": {"性別": "セン"}}, "sire": {"name": "Nasty And Bold"}, "dam": {"name": "Quit Me Not"}, "parent_source": "https://www.heritageplace.com/sales_2009/09WinterMixed/09WMX901-978.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-collegegreen": {"expected_name": "College Green", "dam": {"name": "Bold Stephanie"}, "parent_source": "https://www.raialeve.com.br/pdf/15_A_4d2c5a1d15dfe.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-riverwarden": {"expected_name": "River Warden", "horse": {"name": "River Warden", "url": "", "born": 1986, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Riverman"}, "dam": {"name": "Sweet Simone"}, "parent_source": "https://www.france-sire.com/userfiles/Hunt%20%28Dispersal%29.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-polarboy": {"expected_name": "Polar Boy", "horse": {"name": "Polar Boy", "url": "", "born": 1986, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Northern Baby"}, "dam": {"name": "Padelia"}, "parent_source": "https://www.tattersalls.com/cat/july/july2005.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-brisque": {"expected_name": "Brisque", "horse": {"name": "Brisque", "url": "", "profile": {"性別": "牡", "産地": "澳大利亚"}}, "sire": {"name": "Full On Aces"}, "dam": {"name": "Mareega"}, "parent_source": "https://tasracingcorporate.com.au/wp-content/uploads/2012/11/12905349_78tasracingthoroughbredra.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-greenbarb": {"expected_name": "Green Barb", "horse": {"name": "Green Barb", "url": "", "born": 1985, "profile": {"性別": "セン"}}, "sire": {"name": "Green Dancer"}, "dam": {"name": "Barbs Compact"}, "parent_source": "https://apps.keeneland.com/sales/Nov02/pdfs/book4.pdf"}
+      }
+    },
+    "phalaris-1988-bernard-baruch-h": {
+      "entrant_updates": {
+        "phalaris-1988-bernard-baruch-h-horse-jackofclubs": {"expected_name": "Jack of Clubs", "horse": {"name": "Jack of Clubs", "url": "", "born": 1983, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Sir Ivor"}, "dam": {"name": "Colony Club"}, "parent_source": "https://www.jbis.jp/horse/0000341263/pedigree/broodmare/"},
+        "phalaris-1988-bernard-baruch-h-horse-magnaplus": {"expected_name": "Magna Plus", "horse": {"name": "Magna Plus", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Graustark"}, "dam": {"name": "Sleep Till Noon"}, "parent_source": "https://www.heritageplace.com/sales_2011/Fall/HP11FFinalwithlines.pdf"},
+        "phalaris-1988-bernard-baruch-h-horse-sanstheshadow": {"expected_name": "San's the Shadow", "horse": {"name": "San's the Shadow", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛"}}, "sire": {"name": "San Feliou"}, "parent_source": "https://w2.hba.or.jp/upload/7cd8ce2f44e25337019b065e70b769ec/442de89200b91a94018e5f35eb887ce2.pdf"},
+        "phalaris-1988-bernard-baruch-h-horse-wanderkin": {"expected_name": "Wanderkin", "horse": {"name": "Wanderkin", "url": "", "born": 1983, "profile": {"性別": "セン", "毛色": "栗毛", "産地": "美国"}}, "sire": {"name": "Dewan"}, "dam": {"name": "Plum's Sister"}, "parent_source": "https://www.nytbreeders.org/pdf/8-2018Aug.pdf"},
+        "phalaris-1988-bernard-baruch-h-horse-hittias": {"expected_name": "Hittias (GB)", "horse": {"name": "Hittias (GB)", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "英国"}}, "sire": {"name": "Touching Wood"}, "dam": {"name": "Histoire"}, "parent_source": "https://old.hba.or.jp/catalog/20150801/pdf/us/20150801-01-1118-E.pdf"}
+      }
+    },
+    "phalaris-1988-manhattan-h": {
+      "entrant_updates": {
+        "phalaris-1988-manhattan-h-horse-rioslark": {"expected_name": "Rio's Lark", "horse": {"name": "Rio's Lark", "url": "", "born": 1984, "profile": {"性別": "牡"}}, "sire": {"name": "Rio Carmelo"}, "dam": {"name": "Hunt's Lark"}, "parent_source": "https://salering.net/listing_media/2679996.pdf", "profile_source": "https://www.ahonoora.com/unitednationsh_1988.html"},
+        "phalaris-1988-manhattan-h-horse-majorbeard": {"expected_name": "Major Beard", "horse": {"name": "Major Beard", "url": "", "born": 1984, "profile": {"性別": "セン", "毛色": "栗毛", "産地": "美国"}}, "sire": {"name": "Exclusive Native"}, "dam": {"name": "Tiddelypom"}, "parent_source": "https://fasigtipton.com/sites/default/files/2018-07/FTMMAY2004cat.pdf"},
+        "phalaris-1988-manhattan-h-horse-maceo": {"expected_name": "Maceo", "horse": {"name": "Maceo", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "美国"}}, "sire": {"name": "Nodouble"}, "dam": {"name": "Lady Cutlass"}, "parent_source": "https://www.jbis.or.jp/horse/0000809935/pedigree/broodmare/"}
+      }
+    },
+    "phalaris-1988-bowling-green-h": {
+      "entrant_updates": {
+        "phalaris-1988-bowling-green-h-horse-heritance": {"expected_name": "Heritance", "horse": {"name": "Heritance", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "黒鹿毛"}}, "sire": {"name": "Silver Buck"}, "dam": {"name": "Instant Hit"}, "parent_source": "https://www.brisnet.com/samples/Pedigree/head_851.html"},
+        "phalaris-1988-bowling-green-h-horse-topguest": {"expected_name": "Top Guest", "horse": {"name": "Top Guest", "url": "", "born": 1983, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "爱尔兰"}}, "sire": {"name": "Be My Guest", "url": "https://www.jbis.or.jp/horse/0000335936/"}, "dam": {"name": "Topsy"}, "parent_source": "https://old.hba.or.jp/english/pdf/2019summer_day2.pdf"},
+        "phalaris-1988-bowling-green-h-horse-kadial": {"expected_name": "Kadial (IRE)", "horse": {"name": "Kadial (IRE)", "url": "", "born": 1983, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "爱尔兰"}}, "sire": {"name": "Niniski", "url": "https://www.jbis.or.jp/horse/0000336870/"}, "dam": {"name": "Khadaeen"}, "parent_source": "https://www.jbis.or.jp/horse/0000336870/sire/mainall/"},
+        "phalaris-1988-bowling-green-h-horse-dawnothedance": {"expected_name": "Dawn o' the Dance", "horse": {"name": "Dawn o' the Dance", "url": "", "born": 1983, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Green Dancer"}, "dam": {"name": "Precocious Lass"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1997/tdn970126.pdf", "profile_source": "https://www.jbis.jp/horse/brother/0000831061/"},
+        "phalaris-1988-bowling-green-h-horse-blazingbart": {"expected_name": "Blazing Bart", "horse": {"name": "Blazing Bart", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "The Bart"}, "parent_source": "https://old.hba.or.jp/english/pdf/2019autumn-e-bt1.pdf"},
+        "phalaris-1988-bowling-green-h-horse-barood": {"expected_name": "Barood", "horse": {"name": "Barood", "url": "", "born": 1983, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Magesterial"}, "dam": {"name": "Cantadora II"}, "parent_source": "https://www.france-galop.com/en/racing/detail/1986/P/Z0k0MEZwRjRBSFVyQ0s5cHRLM3ZoZz09"},
+        "phalaris-1988-bowling-green-h-horse-iades": {"expected_name": "Iades (FR)", "horse": {"name": "Iades (FR)", "url": "", "born": 1982, "profile": {"生年月日": "1982-04-16", "性別": "牡", "毛色": "鹿毛", "産地": "法国"}}, "sire": {"name": "Shirley Heights", "url": "https://www.jbis.or.jp/horse/0000335305/"}, "dam": {"name": "Isabella Moretti"}, "parent_source": "https://db.sp.netkeiba.com/horse/1982109007/"},
+        "phalaris-1988-bowling-green-h-horse-yucca": {"expected_name": "Yucca", "horse": {"name": "Yucca", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "芦毛", "産地": "美国"}}, "sire": {"name": "Vigors"}, "dam": {"name": "Bold Brat"}, "parent_source": "https://www.fasigtipton.com/catalogs/2003/0716/381.pdf"}
+      }
+    },
+    "phalaris-1990-oak-tree-invitational": {
+      "entrant_updates": {
+        "phalaris-1990-oak-tree-invitational-horse-mehmetori": {"expected_name": "Mehmetori", "horse": {"name": "Mehmetori", "url": "", "born": 1987, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "美国"}}, "sire": {"name": "Mehmet"}, "dam": {"name": "Sonori"}, "parent_source": "https://www.jbis.jp/horse/0000385143/broodmare/info/"},
+        "phalaris-1990-oak-tree-invitational-horse-softmachine": {"expected_name": "Soft Machine", "horse": {"name": "Soft Machine", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Foolish Pleasure"}, "dam": {"name": "Soft Stepper"}, "parent_source": "https://fasigtipton.com/sites/default/files/2018-07/FTKFEB2003cat.PDF"},
+        "phalaris-1990-oak-tree-invitational-horse-valdali": {"expected_name": "Valdali (IRE)", "horse": {"name": "Valdali (IRE)", "url": "", "born": 1986, "profile": {"性別": "牡", "毛色": "黒鹿毛", "産地": "爱尔兰"}}, "sire": {"name": "Darshaan"}, "dam": {"name": "Val Divine"}, "parent_source": "https://www.jbis.or.jp/horse/0000336887/sire/mainall/?page=5"},
+        "phalaris-1990-oak-tree-invitational-horse-wajd": {"expected_name": "Wajd", "horse": {"name": "Wajd", "url": "", "born": 1987, "profile": {"性別": "牝", "産地": "美国"}}, "sire": {"name": "Northern Dancer"}, "dam": {"name": "Dahlia"}, "parent_source": "https://www.darley.com.au/sites/default/files/Lot-pdf-nos-977.pdf"}
+      }
+    },
+    "phalaris-1989-sword-dancer-h": {
+      "entrant_updates": {
+        "phalaris-1989-sword-dancer-h-horse-explosivedancer": {
+          "expected_name": "Explosive Dancer",
+          "horse": {
+            "name": "Explosive Dancer",
+            "url": "",
+            "born": 1982,
+            "profile": {
+              "性別": "牡",
+              "毛色": "鹿毛",
+              "産地": "美国"
+            }
+          },
+          "sire": {
+            "name": "Noble Dancer"
+          },
+          "dam": {
+            "name": "La Soufriere"
+          },
+          "parent_source": "https://www.jbis.jp/horse/0001057328/pedigree/sire/",
+          "frame": 4.0,
+          "sex_age": "牡7",
+          "age_system": "modern",
+          "weight": 49.5,
+          "jockey": {
+            "name": "R.カスティーヨ",
+            "url": ""
+          },
+          "trainer": "E.ジェイコブス",
+          "time": "",
+          "margin": "ハナ",
+          "popularity": 7.0
+        },
+        "phalaris-1989-sword-dancer-h-horse-nediym": {
+          "expected_name": "Nediym",
+          "horse": {
+            "name": "Nediym",
+            "url": "",
+            "born": 1985,
+            "profile": {
+              "性別": "牡",
+              "毛色": "鹿毛",
+              "産地": "爱尔兰"
+            }
+          },
+          "sire": {
+            "name": "Shareef Dancer"
+          },
+          "dam": {
+            "name": "Nilmeen"
+          },
+          "parent_source": "https://www.racingpost.com/profile/horse/34147/nediym/",
+          "frame": 7.0,
+          "sex_age": "牡4",
+          "age_system": "modern",
+          "weight": 51.5,
+          "jockey": {
+            "name": "J.ヴァスケス",
+            "url": ""
+          },
+          "trainer": "A.ペンナ",
+          "time": "",
+          "margin": "1/2身",
+          "popularity": 4.0
+        },
+        "phalaris-1989-sword-dancer-h-horse-elsenor": {
+          "expected_name": "El Senor",
+          "frame": 3.0,
+          "sex_age": "牡5",
+          "age_system": "modern",
+          "weight": 53.5,
+          "jockey": {
+            "name": "W.マコーレー",
+            "url": ""
+          },
+          "trainer": "W.ライト",
+          "time": "2:27.0",
+          "margin": "",
+          "popularity": 1.0
+        },
+        "phalaris-1989-sword-dancer-h-horse-mybigboy": {
+          "expected_name": "My Big Boy",
+          "frame": 5.0,
+          "sex_age": "セン6",
+          "age_system": "modern",
+          "weight": 52.0,
+          "jockey": {
+            "name": "A.コルデロJr.",
+            "url": ""
+          },
+          "trainer": "C.マゴーイ",
+          "time": "",
+          "margin": "3 1/2身",
+          "popularity": 2.0
+        },
+        "phalaris-1989-sword-dancer-h-horse-brianstime": {
+          "expected_name": "Brian's Time",
+          "frame": 1.0,
+          "sex_age": "牡4",
+          "age_system": "modern",
+          "weight": 51.5,
+          "jockey": {
+            "name": "J.クリュゲ",
+            "url": ""
+          },
+          "trainer": "J.ヴェイチ",
+          "time": "",
+          "margin": "1 3/4身",
+          "popularity": 3.0
+        },
+        "phalaris-1989-sword-dancer-h-horse-fullersfolly": {
+          "expected_name": "Fuller's Folly",
+          "sire": {"name": "Affirmed"},
+          "dam": {"name": "Eastman Star"},
+          "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1997/tdn970329.pdf",
+          "frame": 2.0,
+          "sex_age": "セン6",
+          "age_system": "modern",
+          "weight": 51.0,
+          "jockey": {
+            "name": "A.フラー",
+            "url": ""
+          },
+          "trainer": "E.アラード",
+          "time": "",
+          "margin": "1 1/4身",
+          "popularity": 5.0
+        },
+        "phalaris-1989-sword-dancer-h-horse-validfund": {
+          "expected_name": "Valid Fund",
+          "frame": 6.0,
+          "sex_age": "セン4",
+          "age_system": "modern",
+          "weight": 49.5,
+          "jockey": {
+            "name": "R.チボーJr.",
+            "url": ""
+          },
+          "trainer": "T.ルートJr.",
+          "time": "",
+          "margin": "1身",
+          "popularity": 6.0
+        }
+      },
+      "sources": [
+        {
+          "label": "优骏足迹 · 1989年剑舞者让磅赛完整赛果",
+          "url": "https://www.ahonoora.com/sworddancerh_1989.html"
+        }
+      ],
+      "prize_conditions": [
+        {
+          "kind": "published",
+          "title": "公布赏金",
+          "currency": "USD",
+          "unit": 1,
+          "amounts": [
+            {
+              "place": 1,
+              "amount": 139920.0
+            },
+            {
+              "place": 2,
+              "amount": 51304.0
+            },
+            {
+              "place": 3,
+              "amount": 27984.0
+            },
+            {
+              "place": 4,
+              "amount": 13992.0
+            }
+          ],
+          "source_url": "https://www.ahonoora.com/sworddancerh_1989.html"
+        }
+      ]
+    },
+    "phalaris-1989-manhattan-h": {
+      "entrant_updates": {
+        "phalaris-1989-manhattan-h-horse-ballyblue": {"expected_name": "Bally Blue", "horse": {"name": "Bally Blue", "url": "", "profile": {"性別": "セン"}}, "sire": {"name": "Alydar"}, "dam": {"name": "Blue Lass"}, "parent_source": "https://www.fasigtipton.com/sites/default/files/2018-07/FTSAUG2003cat.PDF"},
+        "phalaris-1989-manhattan-h-horse-allhandsondeck": {"expected_name": "All Hands on Deck", "horse": {"name": "All Hands on Deck", "url": "", "born": 1982, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Topsider"}, "dam": {"name": "Aware"}, "parent_source": "https://www.pzhk.pl/wp-content/uploads/Km_VII-3.pdf"},
+        "phalaris-1989-manhattan-h-horse-salemdrive": {"expected_name": "Salem Drive", "horse": {"name": "Salem Drive", "url": "", "born": 1982, "profile": {"生年月日": "1982-03-04", "性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Darby Creek Road"}, "dam": {"name": "Northern Sunset"}, "parent_source": "https://www.jbis.or.jp/horse/0000151256/"},
+        "phalaris-1989-manhattan-h-horse-alwasmi": {"expected_name": "Alwasmi", "horse": {"name": "Alwasmi", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Northern Dancer"}, "dam": {"name": "Height of Fashion"}, "parent_source": "https://www.jbis.jp/horse/0000393122/pedigree/broodmare/"},
+        "phalaris-1989-manhattan-h-horse-nediym": {"expected_name": "Nediym", "horse": {"name": "Nediym", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "爱尔兰"}}, "sire": {"name": "Shareef Dancer"}, "dam": {"name": "Nilmeen"}, "parent_source": "https://www.racingpost.com/profile/horse/34147/nediym/"}
+      }
+    },
+    "archive-manowars_1989": {
+      "entrant_updates": {
+        "archive-manowars_1989-entrant-4": {"expected_name": "Nediym", "sire": {"name": "Shareef Dancer"}, "dam": {"name": "Nilmeen"}, "parent_source": "https://catalogue.magicmillions.com.au/cataloguepage/10GWW/0477.pdf"}
+      }
+    },
+    "archive-turfclassic_1989": {
+      "entrant_updates": {
+        "archive-turfclassic_1989-entrant-7": {"expected_name": "Nediym", "sire": {"name": "Shareef Dancer"}, "dam": {"name": "Nilmeen"}, "parent_source": "https://catalogue.magicmillions.com.au/cataloguepage/10GWW/0477.pdf"}
+      }
+    },
+    "phalaris-1989-bowling-green-h": {
+      "entrant_updates": {
+        "phalaris-1989-bowling-green-h-horse-pertsemlidis": {"expected_name": "Pertsemlidis", "horse": {"name": "Pertsemlidis", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Naskra"}, "dam": {"name": "Buckshee"}, "parent_source": "https://www.jbis.or.jp/horse/0000430073/broodmare/info/"},
+        "phalaris-1989-bowling-green-h-horse-verbatree": {"expected_name": "Verbatree", "horse": {"name": "Verbatree", "url": "", "profile": {"性別": "牡"}}, "sire": {"name": "Verbatim"}, "dam": {"name": "Maple Tree"}, "parent_source": "https://www.fasigtipton.com/catalogs/2008/0929/813.pdf"},
+        "phalaris-1989-bowling-green-h-horse-allhandsondeck": {"expected_name": "All Hands on Deck", "horse": {"name": "All Hands on Deck", "url": "", "born": 1982, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Topsider"}, "dam": {"name": "Aware"}, "parent_source": "https://www.pzhk.pl/wp-content/uploads/Km_VII-3.pdf"},
+        "phalaris-1989-bowling-green-h-horse-fullersfolly": {"expected_name": "Fuller's Folly", "horse": {"name": "Fuller's Folly", "url": "", "born": 1983, "profile": {"性別": "セン"}}, "sire": {"name": "Affirmed"}, "dam": {"name": "Eastman Star"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1997/tdn970329.pdf", "profile_source": "https://www.ahonoora.com/sworddancerh_1989.html"},
+        "phalaris-1989-bowling-green-h-horse-lordbud": {"expected_name": "Lord Bud", "horse": {"name": "Lord Bud", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "爱尔兰"}}, "sire": {"name": "Lord Gayle"}, "dam": {"name": "Darling Bud"}, "parent_source": "https://db.sp.netkeiba.com/horse/000a01adbe/"},
+        "phalaris-1989-bowling-green-h-horse-rambodancer": {"expected_name": "Rambo Dancer", "horse": {"name": "Rambo Dancer", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "加拿大"}}, "sire": {"name": "Northern Dancer"}, "dam": {"name": "Fair Arabella"}, "parent_source": "https://old.hba.or.jp/english/ss2018_eng_all.pdf"}
+      }
+    },
+    "phalaris-1989-oak-tree-invitational": {
+      "entrant_updates": {
+        "phalaris-1989-oak-tree-invitational-horse-pasakos": {"expected_name": "Pasakos", "horse": {"name": "Pasakos", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Nureyev"}, "dam": {"name": "Cendres Bleues"}, "parent_source": "https://old.hba.or.jp/english/2018sp_all.pdf"},
+        "phalaris-1989-oak-tree-invitational-horse-indalecio": {"expected_name": "Indalecio (ARG)", "horse": {"name": "Indalecio (ARG)", "url": "", "born": 1985, "profile": {"性別": "牡", "産地": "阿根廷"}}, "sire": {"name": "Cipayo"}, "dam": {"name": "Disy"}, "parent_source": "https://w2.hba.or.jp/upload/69837f8b90f59ca82c1ca46228a34ba7/144eda942db7f99ba09e27ad4b2fee2c.pdf"},
+        "phalaris-1989-oak-tree-invitational-horse-warrshan": {"expected_name": "Warrshan", "horse": {"name": "Warrshan", "url": "", "born": 1986, "profile": {"生年月日": "1986-04-03", "性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Northern Dancer"}, "dam": {"name": "Secret Asset"}, "parent_source": "https://www.racingpost.com/profile/horse/43546/warrshan/"}
+      }
+    },
+    "post-20081012-oak-tree-at-santa-anita-stakes-52000": {
+      "entrant_updates": {
+        "post-20081012-oak-tree-at-santa-anita-stakes-52000-horse-byspot": {"expected_name": "By Spot", "horse": {"name": "By Spot", "url": "", "born": 2004, "profile": {"性別": "牡", "産地": "巴西"}}, "sire": {"name": "Capitao Bank"}, "dam": {"name": "Hit the Spot"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/2009/tdn090524.pdf"},
+        "post-20081012-oak-tree-at-santa-anita-stakes-52000-horse-sensationalscore": {"expected_name": "Sensational Score", "horse": {"name": "Sensational Score", "url": "", "born": 2003, "profile": {"生年月日": "2003-05-13", "性別": "セン", "産地": "美国"}}, "sire": {"name": "Wild Rush"}, "dam": {"name": "Dark Hours"}, "parent_source": "https://www.skysports.com/racing/form-profiles/horse/225444/sensational-score-usa"},
+        "post-20081012-oak-tree-at-santa-anita-stakes-52000-horse-informed": {"expected_name": "Informed", "horse": {"name": "Informed", "url": "", "born": 2004, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Tiznow"}, "dam": {"name": "Cajun Two Step"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/2010/tdn100914.pdf"},
+        "post-20081012-oak-tree-at-santa-anita-stakes-52000-horse-gregorianbay": {"expected_name": "Gregorian Bay", "horse": {"name": "Gregorian Bay", "url": "", "born": 2004, "profile": {"性別": "牡"}}, "sire": {"name": "War Chant"}, "dam": {"name": "Lochlin Slew"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/2008/tdn080527.pdf"},
+        "post-20081012-oak-tree-at-santa-anita-stakes-52000-horse-asperity": {"expected_name": "Asperity", "horse": {"name": "Asperity", "url": "", "born": 2004, "profile": {"生年月日": "2004-03-05", "性別": "牡", "産地": "美国"}}, "sire": {"name": "War Chant"}, "dam": {"name": "Another Storm"}, "parent_source": "https://www.equineline.com/eqlGenerateTabulatedRaceRecordPDF.cfm?page_state=GENERATE&regno=04007448"}
+      }
+    },
     "jbis-19701129-105-09": {
       "entrant_updates": {
         "jbis-19701129-105-09-entrant-1": {"expected_name": "メジロアサマ", "horse": {"name": "メジロアサマ", "url": "https://www.jbis.or.jp/horse/0000017015/"}}
@@ -66572,7 +67034,7 @@
       "additional_sources": [{"label": "大男孩生涯赛历", "url": "https://www.ahonoora.com/my_big_boy.html"}],
       "entrants": [
         {"place": "1", "horse": {"name": "School for Scandal"}, "jockey": {"name": "Jean-Luc Samyn"}, "time": "2:07", "earnings": 28200},
-        {"place": "2", "horse": {"name": "Bally Blue"}, "margin": "3/4 马身"},
+        {"place": "2", "horse": {"name": "Bally Blue", "profile": {"性別": "セン"}}, "margin": "3/4 马身", "sire": {"name": "Alydar"}, "dam": {"name": "Blue Lass"}, "parent_source": "https://www.fasigtipton.com/sites/default/files/2018-07/FTSAUG2003cat.PDF"},
         {"place": "3", "horse": {"name": "My Big Boy", "url": "https://www.jbis.or.jp/horse/0000161741/"}, "prototype_id": "my_big_boy", "number": 2, "jockey": {"name": "C.アントレー"}, "margin": "1/2 马身", "weight": 54, "popularity": 1, "career_source": "https://www.ahonoora.com/my_big_boy.html"},
         {"place": "4", "horse": {"name": "Green Flag"}}
       ]
@@ -66619,7 +67081,27 @@
       ]
     },
     "wikipedia-race-of-the-century-horse-racing-19861025": {
-      "sources": [{"label": "NZTR 官方比赛回顾（1986年觉士盾）", "url": "https://loveracing.nz/News/38053/BonecrushersIconicBattlewithOurWaverleyStar-1986CoxPlate.aspx"}]
+      "sources": [
+        {"label": "NZTR 官方比赛回顾（1986年觉士盾）", "url": "https://loveracing.nz/News/38053/BonecrushersIconicBattlewithOurWaverleyStar-1986CoxPlate.aspx"},
+        {"label": "Breednet · 1986年完整赛果与血统", "url": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        {"label": "Racing and Sports · Imprimatur档案", "url": "https://www.racingandsports.com.au/thoroughbred/horse/imprimatur/298474"},
+        {"label": "Racing and Sports · Roman Artist档案", "url": "https://www.racingandsports.co.uk/thoroughbred/horse/roman-artist/302627"}
+      ],
+      "entrant_updates": {
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-1": {"expected_name": "Bonecrusher", "frame": 2, "sex_age": "G4", "age_system": "modern", "odds": 0.9, "odds_format": "fractional", "odds_fractional": "9/10", "sire": {"name": "Pag Asa"}, "dam": {"name": "Imitation"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-2": {"expected_name": "Waverley Star", "frame": 3, "sex_age": "G4", "age_system": "modern", "odds": 3, "odds_format": "fractional", "odds_fractional": "3/1", "sire": {"name": "Star Way"}, "dam": {"name": "Super Show"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-3": {"expected_name": "The Filbert", "frame": 1, "sex_age": "G6", "age_system": "modern", "odds": 80, "odds_format": "fractional", "odds_fractional": "80/1", "sire": {"name": "Souvran"}, "dam": {"name": "Fauxzaan"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-4": {"expected_name": "Dandy Andy", "frame": 12, "sex_age": "G3", "age_system": "modern", "odds": 50, "odds_format": "fractional", "odds_fractional": "50/1", "sire": {"name": "Three Legs"}, "dam": {"name": "Reeanna"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-5": {"expected_name": "Drought", "frame": 8, "sex_age": "M3", "age_system": "modern", "odds": 10, "odds_format": "fractional", "odds_fractional": "10/1", "sire": {"name": "Crested Wave"}, "dam": {"name": "Patronia"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-6": {"expected_name": "Drawn", "frame": 4, "sex_age": "M4", "age_system": "modern", "odds": 16, "odds_format": "fractional", "odds_fractional": "16/1", "sire": {"name": "Star Shower"}, "dam": {"name": "Penny Draw"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-7": {"expected_name": "Dinky Flyer", "frame": 6, "sex_age": "F5", "age_system": "modern", "odds": 66, "odds_format": "fractional", "odds_fractional": "66/1", "sire": {"name": "Balmerino"}, "dam": {"name": "Dinky Di"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-8": {"expected_name": "Tristram", "frame": 11, "sex_age": "M3", "age_system": "modern", "odds": 12, "odds_format": "fractional", "odds_fractional": "12/1", "sire": {"name": "Sir Tristram"}, "dam": {"name": "Ruling Belle"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-9": {"expected_name": "Ma Chiquita", "trainer": "S G Munro", "frame": 7, "sex_age": "F4", "age_system": "modern", "odds": 33, "odds_format": "fractional", "odds_fractional": "33/1", "sire": {"name": "Last Tango"}, "dam": {"name": "Tarantelle"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-10": {"expected_name": "Abaridy", "frame": 10, "sex_age": "M3", "age_system": "modern", "odds": 50, "odds_format": "fractional", "odds_fractional": "50/1", "sire": {"name": "Arbogast"}, "dam": {"name": "Matiana"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-11": {"expected_name": "Society Bay", "frame": 13, "sex_age": "F3", "age_system": "modern", "odds": 10, "odds_format": "fractional", "odds_fractional": "10/1", "sire": {"name": "Zephyr Bay"}, "dam": {"name": "Pacaya"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-12": {"expected_name": "Roman Artist", "trainer": "B D Burke", "frame": 5, "sex_age": "M4", "age_system": "modern", "odds": 125, "odds_format": "fractional", "odds_fractional": "125/1", "sire": {"name": "Roman Prince"}, "dam": {"name": "Ovaltina"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"},
+        "wikipedia-race-of-the-century-horse-racing-19861025-entrant-13": {"expected_name": "Imprimateur", "horse": {"name": "Imprimatur", "url": "", "born": 1983, "profile": {"生年月日": "1983-10-22", "産地": "新西兰"}}, "frame": 9, "sex_age": "M3", "age_system": "modern", "odds": 100, "odds_format": "fractional", "odds_fractional": "100/1", "sire": {"name": "Imposing"}, "dam": {"name": "Calera"}, "parent_source": "https://www.breednet.com.au/stakes-race-results/race-history?racename=mvrc+w.s.+cox+plate"}
+      }
     },
     "archive-dubaiwc_2014": {
       "sources": [{"label": "Coolmore · Crystal Ocean官方血统资料", "url": "https://media.coolmore.com/uploads/2025/11/Crystal-Ocean-Pedigree.pdf"}],
@@ -67015,6 +67497,14 @@
       "field_conflicts": [{"field":"date","reported_value":"1987-07-23","reported_source":"https://www.ahonoora.com/kg_1987.html","accepted_value":"1987-07-25","accepted_source":"https://en.wikipedia.org/w/index.php?title=1987_King_George_VI_and_Queen_Elizabeth_Stakes&oldid=1370945866","note":"完整赛果页日期与同站两匹原型马生涯及比赛专条不一致；采用三者共同记载的7月25日。"}]
     },
     "us-19990123-santa-monica": {
+      "entrant_updates": {
+        "tdn-tomorrows-sunshine-1999-sa": {"expected_name": "Tomorrows Sunshine", "horse": {"name": "Tomorrows Sunshine", "born": 1994, "profile": {"性別": "牝"}}, "sire": {"name": "Silver Deputy"}, "dam": {"name": "Tomorrow's Song"}, "parent_source": "https://www.fasigtipton.com/sites/default/files/2018-07/FTSAUG2003cat.PDF"},
+        "tdn-enjoy-the-moment-1999-sa": {"expected_name": "Enjoy the Moment", "horse": {"name": "Enjoy the Moment", "born": 1995, "profile": {"性別": "牝"}}, "sire": {"name": "Slew's Royalty"}, "dam": {"name": "Miss Fuddy Duddy"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990628.pdf"},
+        "tdn-love-that-jazz-1999-sa": {"expected_name": "Love That Jazz", "horse": {"name": "Love That Jazz", "born": 1994, "profile": {"性別": "牝"}}, "sire": {"name": "Dixieland Band"}, "dam": {"name": "Love From Mom"}, "parent_source": "https://www.racingpost.com/profile/horse/456628/love-that-jazz/"},
+        "tdn-funallover-1999-sa": {"expected_name": "Funallover", "horse": {"name": "Funallover", "born": 1994, "profile": {"性別": "牝"}}, "sire": {"name": "All Thee Power"}, "dam": {"name": "Spec o' Fun"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1998/tdn981206.pdf"},
+        "tdn-holy-nola-1999-sa": {"expected_name": "Holy Nola", "horse": {"name": "Holy Nola", "born": 1995, "profile": {"性別": "牝"}}, "sire": {"name": "Silver Deputy"}, "dam": {"name": "Shrewd Vixen"}, "parent_source": "https://www.tattersalls.com/cat/october/oct2010b1.pdf"},
+        "tdn-ualoaa-lani-1999-sa": {"expected_name": "Ualoaa Lani", "horse": {"name": "Ualoaa Lani", "born": 1993, "profile": {"性別": "牝"}}, "sire": {"name": "Rare Performer"}, "dam": {"name": "Get Us to Paris"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1998/tdn981206.pdf"}
+      },
       "id":"us-19990123-santa-monica","name":"Santa Monica Handicap","series_name":"サンタモニカハンデキャップ","date":"1999-01-23","course":"米・サンタアニタパーク","grade":"GI","surface":"ダート","distance":1408.176,"distance_text":"7 弗隆","conditions":"四岁及以上牝马","condition":"良","field":8,
       "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990124.pdf","source_page":1,"earnings_currency":"USD","earnings_unit":1,
       "additional_sources":[{"label":"JBIS 采珠登记赛绩","url":"https://www.jbis.jp/horse/0000287603/record/"},{"label":"TDN 赛前报名及负重","url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990122.pdf"}],
@@ -67032,6 +67522,13 @@
       ]
     },
     "us-19991002-noble-damsel": {
+      "entrant_updates": {
+        "tdn-lets-get-cozzy-1999-bel": {"expected_name": "Lets Get Cozzy", "horse": {"name": "Lets Get Cozzy", "born": 1994, "profile": {"性別": "牝", "毛色": "芦毛"}}, "sire": {"name": "Cozzene"}, "dam": {"name": "Sweet Lassie"}, "parent_source": "https://www.ashbrittlestud.com/news/"},
+        "tdn-malt-1999-bel": {"expected_name": "Malt", "horse": {"name": "Malt", "born": 1995, "profile": {"性別": "牝"}}, "sire": {"name": "Zilzal"}, "dam": {"name": "Fappy's Brew"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990912.pdf"},
+        "tdn-siberian-mirage-1999-bel": {"expected_name": "Siberian Mirage", "horse": {"name": "Siberian Mirage", "born": 1994, "profile": {"性別": "牝", "産地": "美国"}}, "sire": {"name": "Siberian Express"}, "dam": {"name": "Miroswava"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1997/tdn970922.pdf"},
+        "tdn-the-unforgiven-1999-bel": {"expected_name": "The Unforgiven", "horse": {"name": "The Unforgiven", "born": 1994, "profile": {"性別": "牝", "産地": "美国"}}, "sire": {"name": "Hawkster"}, "dam": {"name": "Dance to the Mint"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1998/tdn980824.pdf"},
+        "tdn-terravigne-1999-bel": {"expected_name": "Terravigne", "horse": {"name": "Terreavigne", "born": 1995, "profile": {"性別": "牝"}}, "sire": {"name": "Belong to Me"}, "dam": {"name": "Im a Star Prospect"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/2000/tdn001022.pdf"}
+      },
       "id":"us-19991002-noble-damsel","name":"Noble Damsel Handicap","series_name":"ノーブルダムゼルハンデキャップ","date":"1999-10-02","course":"米・ベルモントパーク","grade":"GIII","surface":"芝","distance":1609.344,"distance_text":"8 弗隆","conditions":"三岁及以上牝马","condition":"稍重","field":8,
       "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果（第5—6页）","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn991003.pdf","source_page":5,"earnings_currency":"USD","earnings_unit":1,
       "additional_sources":[{"label":"JBIS 采珠登记赛绩与第四名核对","url":"https://www.jbis.jp/horse/0000287603/record/"},{"label":"优骏足迹 · 采珠骑手与负重","url":"https://www.ahonoora.com/english/seeking_the_pearl.html"}],
@@ -67050,6 +67547,14 @@
       ]
     },
     "us-19991017-laurel-dash": {
+      "entrant_updates": {
+        "tdn-flaming-bridle-1999-lrl": {"expected_name": "Flaming Bridle", "horse": {"name": "Flaming Bridle", "born": 1995, "profile": {"性別": "牡"}}, "sire": {"name": "Unbridled"}, "dam": {"name": "Shade the Flame"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990823.pdf"},
+        "tdn-wolf-talk-1999-lrl": {"expected_name": "Wolf Talk", "horse": {"name": "Wolf Talk", "born": 1994, "profile": {"性別": "牡"}}, "sire": {"name": "Wolf Power"}, "dam": {"name": "Outspoken"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1998/tdn981128.pdf"},
+        "tdn-tyaskin-1999-lrl": {"expected_name": "Tyaskin", "horse": {"name": "Tyaskin", "born": 1993, "profile": {"性別": "牡"}}, "sire": {"name": "Allen's Prospect"}, "dam": {"name": "Reyri's Song"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1998/tdn980713.pdf"},
+        "tdn-felite-patet-1999-lrl": {"expected_name": "Felite Patet", "horse": {"name": "Felite Patet", "born": 1994, "profile": {"性別": "牡"}}, "sire": {"name": "Septieme Ciel"}, "dam": {"name": "Copper Med"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1996/tdn960930.pdf"},
+        "tdn-rosso-toscano-1999-lrl": {"expected_name": "Rosso Toscano", "horse": {"name": "Rosso Toscano", "born": 1992, "profile": {"性別": "セン"}}, "sire": {"name": "Foreign Survivor"}, "dam": {"name": "Roman Wine"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn991115.pdf"},
+        "tdn-alea-iacta-est-1999-lrl": {"expected_name": "Alea Iacta Est", "horse": {"name": "Alea Iacta Est", "born": 1995, "profile": {"性別": "セン"}}, "sire": {"name": "Polish Numbers"}, "dam": {"name": "Kirov"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn990517.pdf"}
+      },
       "id":"us-19991017-laurel-dash","name":"Laurel Dash Stakes","series_name":"ローレルダッシュステークス","date":"1999-10-17","course":"米・ローレル","grade":"GIII","surface":"芝","distance":1207.008,"distance_text":"6 弗隆","conditions":"三岁及以上马","condition":"良","field":10,
       "source_language":"en","source_type":"tdn","source_label":"TDN 当年完整赛果","source_url":"https://www.thoroughbreddailynews.com/pdf/tdn/1999/tdn991018.pdf","source_page":6,"earnings_currency":"USD","earnings_unit":1,
       "additional_sources":[{"label":"JBIS 采珠登记赛绩","url":"https://www.jbis.jp/horse/0000287603/record/"},{"label":"优骏足迹 · 采珠骑手与负重","url":"https://www.ahonoora.com/english/seeking_the_pearl.html"}],
@@ -67759,6 +68264,19 @@
     }
   },
   "awards": {
+    "symbolirudolf": [
+      {"year": 1984, "title": "年度代表馬／最優秀4歳牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1981107017.html"},
+      {"year": 1985, "title": "年度代表馬／最優秀5歳以上牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1981107017.html"}
+    ],
+    "speedsymboli": [
+      {"year": "1967", "title": "年度代表馬／最優秀5歳以上牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1963100089.html"},
+      {"year": "1970", "title": "年度代表馬／最優秀5歳以上牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1963100089.html"}
+    ],
+    "haiseiko": [{"year": "1973", "title": "特別賞・大衆賞", "source": "https://www.jbis.or.jp/horse/0000036106/"}],
+    "mrcb": [
+      {"year": "1983", "title": "年度代表馬／最優秀4歳牡馬／最優秀父内国産馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1980107022.html"},
+      {"year": "1984", "title": "最優秀父内国産馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1980107022.html"}
+    ],
     "maruzensky": [{"year": "1976", "title": "最優秀2歳牡馬", "source": "https://uma-furusato.com/search_horse/0000069360.html"}],
     "katsuragiace": [{"year": "1984", "title": "最優秀5歳以上牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1980101425.html"}],
     "mejiroramonu": [

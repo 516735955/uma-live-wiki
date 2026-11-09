@@ -1028,8 +1028,9 @@ def build():
                 if any(parent_names):
                     nodes[hid].setdefault('parent_references',parent_names)
                     nodes[hid].setdefault('parent_names',[zh(name) for name in parent_names])
-                    if row.get('parent_source'):
-                        nodes[hid]['source_urls'] = list(dict.fromkeys([*nodes[hid].get('source_urls', [nodes[hid]['source_url']]), row['parent_source']]))
+                evidence = [row[key] for key in ['parent_source', 'profile_source'] if row.get(key)]
+                if evidence:
+                    nodes[hid]['source_urls'] = list(dict.fromkeys([*nodes[hid].get('source_urls', [nodes[hid]['source_url']]), *evidence]))
                 connect_result_parents(nodes, edges, hid, row, zh)
             row['jockey_name'] = person_label(row['jockey'].get('name',''))
             row.setdefault('earnings_currency',race['earnings_currency'])
