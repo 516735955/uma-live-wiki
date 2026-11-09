@@ -260,6 +260,7 @@ export function createRacing(deps) {
   const racingPageCount=deps.computed(()=>Math.max(1,Math.ceil(racingTotal.value/30)));
   const racingPages=deps.computed(()=>deps.pagerList(racingPage.value,racingPageCount.value));
   const racingNumber = value => value===null||value===undefined||value===''?'—':Number(value).toLocaleString('zh-CN',{maximumFractionDigits:3});
+  const racingOriginalNames = item => [...new Set([item.ja,item.en].filter(name=>name && name!==item.zh))].join(' · ');
   function racingDirectoryMeta(item) {
     const grade=item.grade ? (item.grade_label ? item.grade_label+'：' : '')+item.grade : '';
     const names=item.related_names||[];
@@ -379,7 +380,7 @@ export function createRacing(deps) {
     box.querySelector('iframe')?.classList.add('racing-pedigree');
   }
   return {
-    racingFailedCover,racingHeroFacts,racingProfileFacts,racingProfileParagraphs,racingProfileImages,racingMatches,racingMatchesTotal,racingSources,racingReplaySources,racingDirectoryMeta,racingCardId,racingCardError,racingCardLoading,racingPedigreeError,
+    racingFailedCover,racingHeroFacts,racingProfileFacts,racingProfileParagraphs,racingProfileImages,racingMatches,racingMatchesTotal,racingSources,racingReplaySources,racingDirectoryMeta,racingOriginalNames,racingCardId,racingCardError,racingCardLoading,racingPedigreeError,
     racingFiltered,racingRecordsFiltered,racingSectionLabel,racingClearSearch,racingClearRecords,
     racingSourcesOpen,racingSummaryOpen,racingToggleSummary,racingPrizesOpen,racingTogglePrizes,
     racingActive,racingKind,racingDetail,racingTargetId,racingContent,racingCover,racingAnime,racingList,racingTotal,

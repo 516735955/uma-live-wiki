@@ -145,6 +145,8 @@
  .racing-results th:nth-child(2),.racing-results tr:not(.racing-row-detail) > td:nth-child(2) { width:190px; min-width:190px; max-width:190px; }
 }
 @media(max-width:420px) {
+ .racing-directory .racing-text-row > .horse-row-go,
+ .racing-search-results .racing-text-row > .horse-row-go { display:block; align-self:center; }
  .racing-results { --result-rank-width:46px; --result-name-width:clamp(146px,42vw,176px); }
  .racing-results th:first-child,.racing-results tr:not(.racing-row-detail) > td:first-child { width:var(--result-rank-width); min-width:var(--result-rank-width); max-width:var(--result-rank-width); padding-inline:6px; }
  .racing-results th:nth-child(2),.racing-results tr:not(.racing-row-detail) > td:nth-child(2) { left:var(--result-rank-width); width:var(--result-name-width); min-width:var(--result-name-width); max-width:var(--result-name-width); padding-inline:8px; box-sizing:border-box; }

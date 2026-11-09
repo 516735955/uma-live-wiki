@@ -57,7 +57,7 @@ export const template = `
       </span>
       <span class="horse-row-main">
         <b><template v-if="racingKind==='races'">{{ item.date }} · </template>{{ item.zh }}</b>
-        <span class="horse-row-ja">{{ [item.ja,item.en].filter((value,index,values)=>value && values.indexOf(value)===index).join(' · ') }}</span>
+        <span v-if="racingOriginalNames(item)" class="horse-row-ja">{{ racingOriginalNames(item) }}</span>
         <span class="horse-row-meta">{{ racingDirectoryMeta(item) }}</span>
       </span>
       <span class="horse-row-go">{{ racingKind==='events'?'历届比赛':racingKind==='races'?'赛果':'查看' }} <em>→</em>
@@ -76,7 +76,7 @@ export const template = `
     <h2>具体比赛</h2>
     <div class="horse-list">
       <a v-for="race in racingMatches" :key="race.id" class="horse-row racing-text-row" :href="racingHref('races',race.id)" @click="racingLink($event,$event.currentTarget.href)">
-        <span class="horse-row-main"><b>{{ race.date }} · {{ race.zh }}</b><span class="horse-row-meta">{{ [race.course_name,race.grade,race.surface,race.distance ? race.distance+' 米' : ''].filter(Boolean).join(' · ') }}</span></span>
+        <span class="horse-row-main"><b>{{ race.date }} · {{ race.zh }}</b><span class="horse-row-meta">{{ [race.course_name,race.grade,race.surface,race.distance_text || (race.distance ? racingNumber(race.distance)+' 米' : '')].filter(Boolean).join(' · ') }}</span></span>
         <span class="horse-row-go">赛果 →</span>
       </a>
     </div>
@@ -92,7 +92,7 @@ export const template = `
     <div class="entity-intro">
       <div class="racing-heading">
         <h1>{{ racingKind==='races' && racingContent.date ? racingContent.date.slice(0,4)+'年 '+racingContent.zh : racingContent.zh }}</h1>
-        <p class="entity-reading">{{ [racingContent.ja,racingContent.en].filter((value,index,values)=>value && value!==racingContent.zh && values.indexOf(value)===index).join(' · ') }}</p>
+        <p v-if="racingOriginalNames(racingContent)" class="entity-reading">{{ racingOriginalNames(racingContent) }}</p>
       </div>
       <p v-if="racingContent.description" class="horse-paragraph">{{ racingContent.description }}</p>
       <dl v-if="racingHeroFacts.length" class="entity-meta">
@@ -512,7 +512,7 @@ bindings.push('racingPrizesOpen','racingTogglePrizes');
 bindings.push('racingSourcesOpen');
 bindings.push('racingSummaryOpen','racingToggleSummary');
 bindings.push('racingTargetId');
-bindings.push('racingDirectoryMeta');
+bindings.push('racingDirectoryMeta','racingOriginalNames');
 bindings.push('racingSources');
 bindings.push('racingReplaySources');
 bindings.push('racingRecordFinishInput');

@@ -553,6 +553,8 @@ async function main() {
   await context.Vue.nextTick();
   assert.strictEqual(calls.filter(url => url === '/api/home-summary').length, summariesBefore + 2, 'history restoration loads the same home statistics');
   const editions=await racingStore.query(new URLSearchParams({kind:'races',q:'1999 菊花赏'}));
+  const ascotEdition=await racingStore.query(new URLSearchParams({kind:'races',q:'2019 King George'}));
+  assert(ascotEdition.items.some(item=>item.id==='archive-kg_2019'), 'editions are searchable by the series original name');
   assert(editions.items.length>0,'a year and event name find concrete races');
   assert(editions.items.every(item=>item.date.startsWith('1999') && /菊花/.test(item.zh)));
   for(const q of ['1999年菊花赏','菊花赏1999']) {

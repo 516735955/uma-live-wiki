@@ -59,7 +59,15 @@ class RacingStore {
         .flatMap(([,profile])=>(profile.facts||item.facts||[]).filter(([label])=>label==='所属').map(([,value])=>value));
       return item[key]?[item[key]]:[];
     };
-    let rows = Object.values(all).filter(item => (!q || queryTerms.every(term=>SearchText.includes([item.zh,item.ja,item.en,item.date,item.type,...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),...(item.aliases||[]),...(item.search_names||[])].map(normalize),term))) &&
+    const matchesQuery = item => {
+      if (!q) return true;
+      const series = kind === 'races' ? own(value.events,item.event_id) : null;
+      const names = [item.zh,item.ja,item.en,item.date,item.type,series?.zh,series?.ja,series?.en,
+        ...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),
+        ...(item.aliases||[]),...(series?.aliases||[]),...(item.search_names||[])].map(normalize);
+      return queryTerms.every(term=>SearchText.includes(names,term));
+    };
+    let rows = Object.values(all).filter(item => matchesQuery(item) &&
       (!role || (item.roles||[]).includes(role)) && filters.every(key => !params.get(key) || fieldValues(item,key).some(value=>String(value)===(key==='surface'?(surfaceAliases[params.get(key)]||params.get(key)):params.get(key)))));
     const sort = params.get('sort');
     if (kind === 'races') rows.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (a.number||0)-(b.number||0));
