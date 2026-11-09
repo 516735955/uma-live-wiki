@@ -217,25 +217,34 @@ export function createRacing(deps) {
       return true;
     } finally { if(isCurrent())racingCardLoading.value=false; }
   }
-  async function racingOpenCard(id) {
+  async function racingOpenCard(id, followRelation=false) {
     finishRecordInput();
     const replacing=Boolean(racingCardId.value);
+    const following=replacing && followRelation && racingCardId.value!==id;
+    const history=window.history;
+    const depth=history?.state?.racingCardDepth || (history?.state?.racingCardEntry ? 1 : 0);
     if(!replacing) {
       returnFocus=document.activeElement;
       returnScroll={x:window.scrollX,y:window.scrollY,path:window.location.pathname};
       returnFocusTarget={row:returnFocus?.closest?.('tr[id]')?.id||'',text:returnFocus?.textContent?.trim()||''};
     }
     const pending=racingLoadCard(id);
-    deps.pushUrl(replacing);
-    if(!replacing && window.history?.replaceState) window.history.replaceState({...window.history.state,racingCardEntry:true},'',window.location.href);
+    deps.pushUrl(replacing && !following);
+    if ((!replacing || (following && depth)) && history?.replaceState) {
+      history.replaceState({...history.state,racingCardEntry:true,racingCardDepth:replacing ? depth+1 : 1},'',window.location.href);
+    }
     Vue.nextTick(()=>document.querySelector('.racing-sheet .sheet-close')?.focus({preventScroll:true}));
     return pending;
   }
   let returnFocus=null, returnFocusTarget=null, returnScroll=null, restoreCardFocus=false;
   function racingCloseCard() {
-    const back=Boolean(window.history?.state?.racingCardEntry);
+    const depth=window.history?.state?.racingCardDepth || (window.history?.state?.racingCardEntry ? 1 : 0);
     cardRequest++; racingCard.value=null; racingCardId.value=''; racingCardError.value=''; racingCardLoading.value=false;
-    if(back) { restoreCardFocus=true; window.history.back(); }
+    if(depth) {
+      restoreCardFocus=true;
+      if(depth===1)window.history.back();
+      else window.history.go(-depth);
+    }
     else { deps.pushUrl(true); Vue.nextTick(()=>{
       if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
       if(returnScroll?.path===window.location.pathname)window.scrollTo({left:returnScroll.x,top:returnScroll.y,behavior:'instant'});

@@ -37,6 +37,7 @@
  scrollbar-color:var(--ui-cobalt) var(--surface-muted,#f5f7fc);
 }
 .racing-card-sources { margin-top:20px; }
+.racing-edition-name { display:block; max-width:18em; white-space:normal; margin-top:4px; }
 .racing-detail .detail-meta dt,.racing-detail .detail-meta dd { padding-inline:12px; }
 .racing-detail .profile-facts + .section-toolbar { margin-top:24px; }
 .racing-detail .detail-meta + .section-toolbar,.racing-detail .horse-paragraph + .section-toolbar { margin-top:24px; }

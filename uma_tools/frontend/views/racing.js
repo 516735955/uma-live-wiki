@@ -6,22 +6,20 @@ const recordTable = rows => `
 <ui-table-scroll v-if="${rows}.length">
   <table class="horse-table racing-record-table">
     <thead>
-      <tr><th>日期</th><th>比赛</th><th>{{ racingKind==='people'?'原型马':racingKind==='courses'?'冠军':'赛马场' }}</th><th>级别</th><th>距离</th><th v-if="racingKind!=='courses'">{{ racingKind==='events'?'冠军':'名次' }}</th><th v-if="racingKind!=='people'">骑手</th><th v-if="racingKind==='horses'">赏金</th></tr>
+      <tr><th>{{ racingKind==='events'?'比赛日期':'日期' }}</th><th v-if="racingKind==='events'">冠军</th><th v-else>比赛</th><th>{{ racingKind==='people'?'原型马':racingKind==='courses'?'冠军':'赛马场' }}</th><th>级别</th><th>距离</th><th v-if="!['courses','events'].includes(racingKind)">名次</th><th v-if="racingKind!=='people'">骑手</th><th v-if="racingKind==='horses'">赏金</th></tr>
     </thead>
     <tbody>
 
       <tr v-for="row in ${rows}" :key="row.id || row.race_id || row.record_id">
-        <td>{{ row.date }}</td>
-        <td><a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a><a v-else-if="row.source_url" class="text-link" :href="row.source_url" target="_blank" rel="noopener">{{ row.race }}</a><template v-else>{{ row.race }}</template></td>
+        <td><template v-if="racingKind==='events'"><a class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.date }}</a><span v-if="row.race && row.race!==racingContent.zh" class="racing-edition-name">{{ row.race }}</span></template><template v-else>{{ row.date }}</template></td>
+        <td v-if="racingKind==='events'">${winnerCell}</td>
+        <td v-if="racingKind!=='events'"><a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a><a v-else-if="row.source_url" class="text-link" :href="row.source_url" target="_blank" rel="noopener">{{ row.race }}</a><template v-else>{{ row.race }}</template></td>
         <td v-if="racingKind==='people'"><a class="text-link" :href="racingHref('horses',row.horse_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.horse }}</a></td>
         <td v-else-if="racingKind==='courses'">${winnerCell}</td>
         <td v-else><a v-if="row.course_id" class="text-link" :href="racingHref('courses',row.course_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.course }}</a><template v-else>{{ row.course }}</template></td>
         <td>{{ row.grade || '—' }}</td>
         <td>{{ row.distance_text || (row.distance ? racingNumber(row.distance)+' 米' : '—') }}</td>
-        <td v-if="racingKind!=='courses'">
-          <template v-if="racingKind==='events'">${winnerCell}</template>
-          <template v-else>{{ row.place }}</template>
-        </td>
+        <td v-if="!['courses','events'].includes(racingKind)">{{ row.place }}</td>
         <td v-if="racingKind!=='people'"><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey }}</a><template v-else>{{ row.jockey }}</template></td>
         <td v-if="racingKind==='horses'" class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit) }}</td></tr>
     </tbody>
@@ -452,7 +450,7 @@ export const template = `
             <dt>{{ parent.label }}</dt>
             <dd>
               <a v-if="parent.prototype_id" class="text-link" :href="racingHref('horses',parent.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ parent.zh }}</a>
-              <button v-else-if="parent.id" class="text-link" @click="racingOpenCard(parent.id)">{{ parent.zh }}</button>
+              <button v-else-if="parent.id" class="text-link" @click="racingOpenCard(parent.id,true)">{{ parent.zh }}</button>
               <template v-else>{{ parent.zh }}</template>
             </dd>
           </div>
@@ -473,7 +471,7 @@ export const template = `
               <template v-for="(node,nodeIndex) in relation.path_nodes" :key="nodeIndex">
                 <span v-if="nodeIndex"> → {{ racingPathStep(relation.path_edges?.[nodeIndex-1]) }}<template v-if="racingPathStep(relation.path_edges?.[nodeIndex-1])">：</template></span>
                 <a v-if="node.prototype_id" class="text-link" :href="racingHref('horses',node.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ node.zh }}</a>
-                <button v-else-if="nodeIndex && node.id" class="text-link" @click="racingOpenCard(node.id)">{{ node.zh }}</button>
+                <button v-else-if="nodeIndex && node.id" class="text-link" @click="racingOpenCard(node.id,true)">{{ node.zh }}</button>
                 <span v-else>{{ node.zh }}</span>
               </template>
             </p>
