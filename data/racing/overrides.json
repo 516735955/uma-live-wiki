@@ -47686,6 +47686,38 @@
       ]}},
       "sources": [{"label": "优骏足迹 · 东京障碍特别赛历届赛果", "url": "https://ahonoora.com/tst.html"}, {"label": "netkeiba · 横滨登记及竞赛成绩", "url": "https://db.netkeiba.com/horse/1962z00606/"}]
     },
+    "person-土門一美": {
+      "description": "栗东调教师，负责葛城王牌的竞赛调教。",
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "葛城王牌", "text": "土门一美管理的葛城王牌于1984年先赢得宝冢纪念，随后在东京赢得日本杯，成为该赛首匹获胜的日本赛驹。西浦胜一策骑它参加了这两场比赛。"},
+        {"title": "结束执教", "text": "土门于2005年2月25日从中央竞马调教师岗位退役。"}
+      ]}},
+      "sources": [{"label": "JRA · 宝冢纪念正式赛果", "url": "https://www.jra.go.jp/datafile/seiseki/g1/takara/result/takara1984.html"}, {"label": "JRA · 日本杯正式赛果", "url": "https://www.jra.go.jp/datafile/seiseki/g1/jc/result/jc1984.html"}, {"label": "JRA · 引退调教师名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}]
+    },
+    "person-境勝太郎": {
+      "description": "美浦调教师，管理樱花千代王、樱花进王等马。",
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "从日本德比到短途锦标", "text": "境胜太郎管理的樱花千代王于1988年赢得日本德比。数年后，他管理的樱花进王转以短途赛为主，于1993、1994年连续赢得短途马锦标，两届均由小岛太策骑。"},
+        {"title": "樱花桂冠", "text": "樱花桂冠于1996年赢得春季天皇赏和有马纪念，获评当年JRA年度代表马。境胜太郎于翌年退休。"}
+      ]}},
+      "sources": [{"label": "JBIS · 境胜太郎的代表管理马", "url": "https://enjoy.jbis.or.jp/column/ariyoshi/2009/000068"}, {"label": "JRA · 樱花进王短途赛纪念档案", "url": "https://own.jra.jp/gallery/column/memorialhero/pdf/2024-13.pdf"}, {"label": "JRA · 1996年年度表彰", "url": "https://www.jra.go.jp/gallery/jrasho/backnumber.html"}, {"label": "netkeiba · 退役与职业经历", "url": "https://news.netkeiba.com/?no=35620&pid=news_view"}]
+    },
+    "person-松元省一": {
+      "description": "栗东调教师，管理东海帝王、花公园及爱如往昔。",
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "东海帝王与花公园", "text": "东海帝王在松元省一执教下赢得皋月赏、日本德比、日本杯和有马纪念。松元管理的花公园于1996年赢得高松宫杯和短途马锦标，分别在春、秋两个赛期获胜。"},
+        {"title": "牝马三冠及退役", "text": "2003年，松元管理的爱如往昔连赢樱花赏、优骏牝马和秋华赏。松元于2008年2月29日退役。"}
+      ]}},
+      "sources": [{"label": "JRA · 退役调教师名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}, {"label": "netkeiba · 退役报道及代表管理马", "url": "https://news.sp.netkeiba.com/?no=23578&pid=news_view"}]
+    },
+    "person-池江泰郎": {
+      "description": "栗东调教师，曾管理目白麦昆与大震撼。",
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "目白麦昆", "text": "池江泰郎管理的目白麦昆于1990年赢得菊花赏，1991、1992年连赢春季天皇赏，并于1993年赢得宝冢纪念。"},
+        {"title": "大震撼", "text": "池江负责大震撼的竞赛调教。大震撼在2005年赢得皋月赏、日本德比和菊花赏，翌年再赢日本杯及有马纪念。池江于2011年结束调教师生涯。"}
+      ]}},
+      "sources": [{"label": "JRA · 退役调教师名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}, {"label": "JRA · 目白麦昆殿堂档案", "url": "https://www.jra.go.jp/gallery/dendo/horse22/index.html"}, {"label": "JRA · 70周年纪念册", "url": "https://www.jra.go.jp/special/event70th/pdf/memorial_book.pdf"}, {"label": "JRA · 2006年日本杯正式赛果", "url": "https://www.jra.go.jp/datafile/seiseki/g1/jc/result/jc2006.html"}]
+    },
     "person-鈴木勝太郎": {
       "description": "日本骑手及调教师，曾在中央竞马管理海塞克与夏威夷印象。",
       "identities": {"jockey": {"paragraphs": [{"title": "从见习骑手到独立执业", "text": "铃木胜太郎于1929年进入目黑竞马场的函馆孙作厩舍见习，1932年取得骑手执照。1934年又取得调教师执照，在当时允许兼任骑手与调教师的制度下独立开设厩舍，翌年转往东京竞马场。"}]}, "trainer": {"paragraphs": [
@@ -51922,6 +51954,13 @@
       ],
       "tracks": [
         {
+          "name": "平地草地环道",
+          "period": "现址 · 运营方赛道图",
+          "facts": [["方向", "左回"], ["一周", "约1又1/2英里"]],
+          "image": "https://www.ayr-racecourse.co.uk/wp-content/uploads/2023/05/flat-course-map.jpg",
+          "source": "https://www.ayr-racecourse.co.uk/racing-overview/owners-trainers/course-maps/"
+        },
+        {
           "name": "平地直道",
           "period": "现址布局 · 运营方历史介绍",
           "facts": [
@@ -52975,7 +53014,11 @@
       "description": "位于斯特拉斯堡附近埃尔特、兼办平地与障碍赛事的赛场。",
       "facts": [["所在地", "法国 · 埃尔特"], ["运营方", "斯特拉斯堡－埃尔特赛马协会"], ["草地平地跑道（2024）", "右转 · 一周1800米"]],
       "paragraphs": [{"title": "埃尔特赛场", "text": "斯特拉斯堡赛马场由斯特拉斯堡－埃尔特赛马协会运营。场内为平地、栏架、越野障碍及轻驾车赛事设置不同跑道，平地赛采用右转草地跑道。管家侍从于 1987 年在这里赢得斯特拉斯堡大奖。"}],
-      "tracks": [{"name": "平地草地跑道", "period": "2024年官方赛程册", "facts": [["方向", "右转"], ["一周", "1800米"], ["栏架跑道", "1700米"], ["越野跑道", "5200米"]], "source": "https://www.hippodrome-strasbourg.fr/odm/media/websites/hippodrome-strasbourg/pdf/courses/002024/02-22032024/prg_strasbourg_22032024.pdf"}],
+      "tracks": [
+        {"name": "平地草地跑道", "period": "2026年官方赛程册", "facts": [["方向", "右转"], ["一周", "1800米"], ["终点直线", "400米"], ["宽度", "20米"]], "source": "https://www.hippodrome-strasbourg.fr/odm/media/websites/hippodrome-strasbourg/courses/2026/01-08032026/Prg_Strasbourg_08032026.pdf"},
+        {"name": "障碍跑道", "period": "2026年官方赛程册", "facts": [["栏架跑道", "1700米"], ["越野跑道", "4800米"]], "source": "https://www.hippodrome-strasbourg.fr/odm/media/websites/hippodrome-strasbourg/courses/2026/01-08032026/Prg_Strasbourg_08032026.pdf"},
+        {"name": "障碍跑道", "period": "2024年3月官方赛程册", "facts": [["栏架跑道", "1700米"], ["越野跑道", "5200米"]], "source": "https://www.hippodrome-strasbourg.fr/odm/media/websites/hippodrome-strasbourg/pdf/courses/002024/02-22032024/prg_strasbourg_22032024.pdf"}
+      ],
       "sources": [{"label": "赛马协会官网", "url": "https://www.hippodrome-strasbourg.fr/"}, {"label": "2024年官方赛程册", "url": "https://www.hippodrome-strasbourg.fr/odm/media/websites/hippodrome-strasbourg/pdf/courses/002024/02-22032024/prg_strasbourg_22032024.pdf"}]
     },
     "course-サンマロ": {
@@ -64331,9 +64374,11 @@
         "1986-09-21": {"track": "サンシーロ", "source_label": "《团结报》当日赛事报道", "source": "https://archivio.unita.news/assets/derived/1986/09/21/issue_full.pdf#page=20"},
         "1987-05-14": {"source": "https://www.grandeippicaitaliana.it/albo-doro-premio-presidente-della-repubblica/"},
         "1987-06-07": {"source": "https://www.ippodromisnai.it/gallop-races-winner/?lang=en"},
+        "1987-10-18": {"source": "https://archivio.unita.news/assets/derived/1987/10/19/issue_full.pdf#page=19"},
         "1987-11-18": {"date": "1987-11-08", "source_label": "《团结报》同期赛果报道", "source": "https://archivio.unita.news/assets/derived/1987/11/09/issue_full.pdf#page=18"},
         "1988-05-15": {"source": "https://www.grandeippicaitaliana.it/albo-doro-premio-presidente-della-repubblica/"},
-        "1988-06-19": {"source": "https://www.ippodromisnai.it/gallop-races-winner/?lang=en"}
+        "1988-06-19": {"source": "https://www.ippodromisnai.it/gallop-races-winner/?lang=en"},
+        "1988-10-16": {"source": "https://archivio.unita.news/assets/main/1988/10/17/page_020.pdf"}
       },
       "paragraphs": [
         {
@@ -64342,7 +64387,7 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "1985 年在意大利出道并取得两连胜，1987 年赢得共和国大统领赏、米兰大赏及赛马会大赏。1988 年再次赢得共和国大统领赏和米兰大赏，秋季连赢费德里科特西奥赏与凯旋门赏。最后出赛为同年日本杯，获第五名，生涯共取得十五胜。"
+          "text": "1985 年在意大利出道并取得两连胜，1987 年赢得共和国大统领赏、米兰大赏及赛马会大赏。1988 年再次赢得共和国大统领赏和米兰大赏，秋季连赢费德里科特西奥赏与凯旋门赏。回到圣西罗后，它在赛马会大赏获第二，前面是 Roakarad，后面是 Carroll House。最后出赛为同年日本杯，获第五名，生涯共取得十五胜。"
         },
         {"title": "退役与繁育", "text": "1989年起在日本的社台种马站繁育，1994年成为日本冠军种牡马。子代包括胜利奖券、气槽、越位陷阱、北方飞翔、织姬与森林宝穴。2000年3月10日去世，享年16岁。"}
       ],
@@ -64357,7 +64402,9 @@
         },
         {"label": "社台种马站 · 东来兵官方档案", "url": "https://shadai-ss.com/legendary/tony-bin/"},
         {"label": "《团结报》1986年9月21日 · 意大利赛事报道", "url": "https://archivio.unita.news/assets/derived/1986/09/21/issue_full.pdf#page=20"},
-        {"label": "《团结报》1987年11月9日 · 罗马赏赛果", "url": "https://archivio.unita.news/assets/derived/1987/11/09/issue_full.pdf#page=18"}
+        {"label": "《团结报》1987年11月9日 · 罗马赏赛果", "url": "https://archivio.unita.news/assets/derived/1987/11/09/issue_full.pdf#page=18"},
+        {"label": "《团结报》1987年赛马会大赏赛后报道", "url": "https://archivio.unita.news/assets/derived/1987/10/19/issue_full.pdf#page=19"},
+        {"label": "《团结报》1988年赛马会大赏赛后报道", "url": "https://archivio.unita.news/assets/main/1988/10/17/page_020.pdf"}
       ]
     },
     "my_big_boy": {
