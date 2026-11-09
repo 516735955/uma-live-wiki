@@ -155,8 +155,17 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
                                       and expected_pedigree_name not in {pedigree_name(name) for name in spellings}
                                       and not direct_translation):
         raise ValueError('Archive entrant name conflicts with the result')
-    birthday = calendar_date.fromisoformat(raw.get('birthday', '')).isoformat()
-    if int(birthday[:4]) != int(indexed_year) or birthday >= race['date']:
+    fields = raw.get('profile', {})
+    birthday = raw.get('birthday', '')
+    if birthday:
+        birthday = calendar_date.fromisoformat(birthday).isoformat()
+        born = int(birthday[:4])
+    else:
+        year = re.fullmatch(r'(\d{4})\s*年?', unicodedata.normalize('NFKC', fields.get('生年月日', '')).strip())
+        if not year or not raw.get('source_url') or entrant.get('horse', {}).get('url') != raw['source_url']:
+            raise ValueError('Archive entrant birthday is missing')
+        born = int(year[1])
+    if born != int(indexed_year) or (birthday >= race['date'] if birthday else born >= int(race['date'][:4])):
         raise ValueError('Archive entrant birthday conflicts with the indexed identity')
     parents = [parent.get('name', '') for parent in raw.get('parents', [])]
     if len(parents) != 2 or not all(re.search(r'[A-Za-z\u3040-\u9fff]', name) and name.casefold() not in ['unknown', '不明', '不詳'] for name in parents):
@@ -177,15 +186,15 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
                and venue(row['track']) == venue(race.get('course', ''))
                and same_distance(row)
                and row.get('field') and row['field'] == race.get('field')
-               and str(row['place']) == str(entrant['place'])]
+               and str(row['place']) == str(entrant['place'])
+               and (birthday or (race.get('source_url') and row.get('source_url') == race['source_url']))]
     if len(matches) != 1:
         raise ValueError('Archive entrant has no unique matching dated result')
-    fields = raw.get('profile', {})
-    profile = {'生年月日': birthday}
+    profile = {'生年月日': birthday} if birthday else {}
     for field, source in [('性別', '性別'), ('毛色', '毛色'), ('産地', '生産地')]:
         if fields.get(source): profile[field] = fields[source]
     english_name = expected_name if not re.search(r'[\u3040-\u30ff\u3400-\u9fff]', expected_name) else ''
-    return {'name': expected_name, 'en': english_name, 'born': int(birthday[:4]),
+    return {'name': expected_name, 'en': english_name, 'born': born,
             'profile': profile, 'parents': parents, 'source_url': raw['source_url']}
 
 
@@ -541,7 +550,7 @@ def result(html,url,expected_field=None):
     grade=re.search(r'\((G[IV]+|Jpn[IV]+)\)',metadata)
     edition=re.search(r'第(\d+)回',metadata)
     distance=re.search(r'(芝|ダート|ダ|障害|オールウェザー)\s*(\d+)(?:m|メートル)',metadata)
-    imperial=re.search(r'(芝|ダート|ダ|障害|オールウェザー)\s*(\d+(?:\.\d+)?)f(?:\s*(\d+)y)?',metadata)
+    imperial=re.search(r'(芝|ダート|ダ|障害|オールウェザー)\s*(\d+(?:\.\d+)?)(?:f|ハロン)(?:\s*(\d+)y)?',metadata)
     course_no=next(((course,re.search(re.escape(course)+r'\s*(\d+)R',metadata)) for course in COURSES if re.search(re.escape(course)+r'\s*\d+R',metadata)),None)
     if course_no:
         course,match=course_no;race_no=int(match[1]);race_id=f'jbis-{day.replace("-","")}-{COURSES[course]}-{race_no:02}'

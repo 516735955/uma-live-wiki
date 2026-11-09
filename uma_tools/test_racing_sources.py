@@ -762,6 +762,25 @@ class ResultEditionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             archive_entrant_profile(bilingual, 'Wrong Horse', 2009, race, entrant)
 
+    def test_archive_entrant_year_only_requires_links_in_both_directions(self):
+        profile_url = 'https://www.ahonoora.com/blakeney.html'
+        result_url = 'https://www.ahonoora.com/arc_1969.html'
+        race = {'date': '1969-10-05', 'course': 'ロンシャン', 'field': 24,
+                'distance': 2400, 'source_url': result_url}
+        record = {**race, 'track': 'ロンシャン', 'place': '9'}
+        raw = {'name': 'Blakeney ブレイクニー', 'birthday': '', 'profile': {'生年月日': '1966年'},
+               'parents': [{'name': 'Hethersett'}, {'name': 'Windmill Girl'}],
+               'source_url': profile_url, 'records': [record]}
+        entrant = {'place': '9', 'horse': {'url': profile_url}}
+        accepted = archive_entrant_profile(raw, 'Blakeney', 1966, race, entrant)
+        self.assertEqual(accepted['born'], 1966)
+        self.assertNotIn('生年月日', accepted['profile'])
+        with self.assertRaises(ValueError):
+            archive_entrant_profile(raw, 'Blakeney', 1966, race, {'place': '9'})
+        with self.assertRaises(ValueError):
+            archive_entrant_profile({**raw, 'records': [{**record, 'source_url': profile_url}]},
+                                    'Blakeney', 1966, race, entrant)
+
     def test_archive_entrant_accepts_strict_japanese_name_and_direct_observed_href(self):
         raw = {'name': 'タマシユウホウ', 'birthday': '1963-03-29',
                'parents': [{'name': 'サウンドトラック Sound Track'}, {'name': 'ローマ Rhoma'}],
