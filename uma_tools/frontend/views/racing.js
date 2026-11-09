@@ -428,8 +428,7 @@ export const template = `
   </section>
 </article>
 <div v-if="racingCardId" class="racing-sheet entity-detail" @keydown.esc="racingCloseCard()">
-  <button class="racing-sheet-backdrop" aria-label="关闭马匹资料" @click="racingCloseCard()">
-  </button>
+  <div class="racing-sheet-backdrop" aria-hidden="true" @click="racingCloseCard()"></div>
   <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="racing-card-title">
     <button class="sheet-close" aria-label="关闭马匹资料" @click="racingCloseCard()">×</button>
     <div class="inspector-card">
