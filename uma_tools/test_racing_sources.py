@@ -1734,6 +1734,23 @@ class ResultEditionTests(unittest.TestCase):
             self.assertEqual(data['people'][key]['trainer'],profile)
             self.assertEqual(len(data['jra_person_failures']),1)
 
+    def test_jra_active_trainer_directory_matches_name_without_training_center(self):
+        key = 'person-福永祐一'
+        retired_directory = '<a onclick="return doAction(\'/JRADB/accessK.html\',\'pw04kmk001014/C9\')">福永 祐一</a>'
+        active_index = '<a onclick="return doAction(\'/JRADB/accessC.html\',\'pw05cnlH1H/DE\')">は行</a>'
+        active_directory = '<a onclick="return doAction(\'/JRADB/accessC.html\',\'pw05cmk001203/A9\')"><span class="west">栗東</span><span class="txt">福永 祐一</span></a>'
+        active_profile = '<h1><span class="txt">福永 祐一</span></h1><dl><dt>生年月日</dt><dd>1976年12月9日</dd></dl>'
+        catalog = {'people': {key: {'ja': '福永祐一', 'roles': ['jockey'], 'facts': [['生日', '1976-12-09']]}}}
+        pages = {suffix: markup for suffix, markup in [('jretirement.html', retired_directory), ('retirement.html', retired_directory),
+                 ('trainer.html', active_index), ('pw05cnlH1H/DE', active_directory), ('pw05cmk001203/A9', active_profile)]}
+        def page(url):
+            return pages[url.split('?CNAME=')[1] if '?CNAME=' in url else url.rsplit('/', 1)[1]]
+        data = {}
+        with patch('sync_racing_profiles.read_json', side_effect=lambda path, default: catalog if path.name == 'catalog.json' else {}), patch('sync_racing_profiles.fetch', side_effect=page):
+            collect_jra_retired_people(data, only_missing=True)
+        self.assertEqual(data['people'][key]['trainer']['name'], '福永 祐一')
+        self.assertEqual(data['people'][key]['trainer']['status'], 'active')
+
     def test_jra_retired_person_keeps_name_retirement_and_trainer_license_year(self):
         html = '<h1><span class="txt"><span class="opt">調教師情報</span><span class="retired">引退</span>吉永 正人<span class="kana">（ヨシナガ マサト）</span></span></h1><dl><dt>生年月日</dt><dd>1941年10月18日</dd></dl><dl><dt>免許取得年</dt><dd>1989年</dd></dl><p>2006年9月11日引退</p>'
         profile = parse_jra_person(html,'https://www.jra.go.jp/JRADB/accessC.html?CNAME=person')

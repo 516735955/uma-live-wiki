@@ -48446,6 +48446,106 @@
       "paragraphs": [{"title": "骑乘资料", "text": "美国骑手，曾于1999年在劳雷尔短途锦标策骑采珠。"}],
       "sources": [{"label": "JBIS 采珠登记骑手全名", "url": "https://www.jbis.or.jp/horse/0000287603/record/"}]
     },
+    "person-福永祐一": {
+      "identities": {
+        "jockey": {
+          "description": "从圣王光环到铁鸟翱天，福永祐一曾在日本与海外一级赛夺冠。",
+          "paragraphs": [
+            {"title": "初获重赏与一级赛", "text": "1996年出道。1997年策骑圣王光环赢得东京体育杯三岁锦标，取得首场重赏胜利。1999年，他策骑Primo Ordine赢得樱花赏，首次赢得中央一级赛。"},
+            {"title": "经典赛与骑手生涯终点", "text": "2020年与铁鸟翱天赢得皋月赏、东京优骏和菊花赏。2023年2月结束骑手生涯，翌日取得调教师执照。"}
+          ],
+          "sources": [{"label": "netkeiba · 骑手转任报道", "url": "https://news.netkeiba.com/?no=215607&pid=news_view"}, {"label": "JRA · 骑手退役公告", "url": "https://jra.jp/gallery/column/racing/pdf/20230212.pdf"}]
+        },
+        "trainer": {
+          "description": "2023年获照，2024年在栗东开业。",
+          "paragraphs": [
+            {"title": "从获照到开业", "text": "2024年3月在栗东开厩。3月9日首度派马出赛，Leonore在阪神珊瑚锦标取得第二。"},
+            {"title": "首场重赏胜利", "text": "同年8月，旗下Drop of Light由幸英明策骑赢得中京CBC赏，成为福永厩舍的第一场重赏胜利。"}
+          ],
+          "sources": [{"label": "JRA · 栗东厩舍开业资料", "url": "https://www.jra.go.jp/news/202402/pdf/022902_02.pdf"}, {"label": "JBBA · CBC赏胜马报道", "url": "https://uma-furusato.com/winner_info/entry-64424.html"}, {"label": "竞马Lab · 首次出赛", "url": "https://www.keibalab.jp/db/trainer/01203/"}]
+        }
+      }
+    },
+    "person-河内洋": {
+      "identities": {
+        "trainer": {
+          "description": "2003年取得调教师执照，2005年开始派马出赛，2025年退役。",
+          "paragraphs": [
+            {"title": "栗东厩舍起步", "text": "2005年3月，Midnight Talk为河内厩舍首次出赛，在阪神取得第二。一个月后，河内洋由同一匹马取得调教师生涯首胜。"},
+            {"title": "重赏与退役", "text": "Yamanin Kingly赢得2009年札幌纪念，Platinum Bullet赢得2017年京都新闻杯。河内洋以中央385胜、7场重赏胜利结束调教师生涯，2025年3月4日正式退役。"}
+          ],
+          "sources": [{"label": "JRA · 河内洋调教师退役专访", "url": "https://www.jra.go.jp/special/2025_intaitrainer/"}, {"label": "JRA · 退役与转厩日期", "url": "https://www.jra.go.jp/news/202503/030401.html"}]
+        }
+      }
+    },
+    "person-蛯名正義": {
+      "identities": {
+        "trainer": {
+          "description": "从骑手转任美浦调教师，2022年开业。",
+          "paragraphs": [
+            {"title": "美浦开厩", "text": "结束骑手生涯后，蛯名正义在美浦设立厩舍。2022年5月8日，他在东京赛马场取得开业后的第一场胜利，当时已派马出赛19次。"}
+          ],
+          "sources": [{"label": "JRA · 调教师执照更新名录", "url": "https://jra.jp/news/202602/pdf/021001_01.pdf"}, {"label": "日刊体育 · 美浦开业后首胜", "url": "https://www.nikkansports.com/m/keiba/news/amp/202205080000563.html"}]
+        }
+      }
+    },
+    "person-四位洋文": {
+      "identities": {
+        "trainer": {
+          "description": "2020年取得调教师执照，2021年在栗东开业。",
+          "paragraphs": [
+            {"title": "栗东开厩", "text": "2021年3月6日，四位洋文首次以调教师身份在阪神派马出赛。次日在小仓，Summer Beat为厩舍取得首胜。"},
+            {"title": "泥地重赏", "text": "旗下Hagino Alegrias于2023年赢得泥地2000米的天狼星锦标。这匹马同年也在东海锦标取得第二。"}
+          ],
+          "sources": [{"label": "优马 · 四位洋文调教师资料", "url": "https://www.keiba.jp/db/trnr/01184/"}, {"label": "JRA · 2023年泥地赛事评级", "url": "https://jra.jp/datafile/ranking/jpn/2023/4-dirt.pdf"}, {"label": "JRA · 东海锦标赛果", "url": "https://own.jra.jp/datafile/seiseki/report/2023/2023-1chukyo8.pdf"}]
+        }
+      }
+    },
+    "person-田中勝春": {
+      "identities": {
+        "trainer": {
+          "description": "2024年取得调教师执照，2025年在美浦开业。",
+          "paragraphs": [
+            {"title": "开业首季", "text": "2025年3月，Daisy在中山为田中厩舍首次出赛并取得第二。4月，Sirius Colt赢得福岛民报杯，为厩舍取得首胜。同一匹马在5月赢得新潟大赏典，也是田中首次赢得重赏。"}
+          ],
+          "sources": [{"label": "JRA · 调教师执照更新名录", "url": "https://www.jra.go.jp/news/202602/pdf/021001_01.pdf"}, {"label": "竞马Lab · 首次出赛与重赏", "url": "https://www.keibalab.jp/db/trainer/01207/"}, {"label": "netkeiba · 福岛首胜", "url": "https://news.netkeiba.com/?no=294207&pid=news_view"}]
+        }
+      }
+    },
+    "person-南井克巳": {
+      "identities": {
+        "trainer": {
+          "description": "1999年取得调教师执照，2000年开始派马出赛，2023年退役。",
+          "paragraphs": [
+            {"title": "开业首季与日本杯泥地赛", "text": "2000年3月在中京首次派马出赛，7月在函馆凭Dramatic Time取得首胜。同年，Wing Arrow在南井厩舍赢得日本杯泥地赛。"},
+            {"title": "调教师生涯", "text": "Tamamo Hot Play于2004年赢得天鹅锦标。南井克巳在2023年2月28日退役，调教师生涯在中央取得446胜，其中13场重赏。"}
+          ],
+          "sources": [{"label": "JRA · 南井克巳调教师退役专访", "url": "https://own.jra.jp/special/2023_intaitrainer/"}, {"label": "JRA · 退役调教师名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}]
+        }
+      }
+    },
+    "person-角田晃一": {
+      "roles": ["jockey", "trainer"],
+      "identities": {
+        "trainer": {
+          "status": "现役",
+          "description": "2010年取得调教师执照，所属栗东。",
+          "facts": [["首次获照", "2010年"], ["所属", "栗东"]],
+          "paragraphs": [{"title": "从骑手到调教师", "text": "结束骑手生涯后，角田晃一在栗东从事训练。2024年3月的JRA马房分配名录列有角田厩舍，2026年继续参加中央赛马。"}],
+          "sources": [{"label": "JRA · 栗东马房分配名录", "url": "https://jra.jp/news/202402/pdf/022902_02.pdf"}, {"label": "角田晃一 · 调教师资料", "url": "https://www.gkj.jp/trainer/1010/"}]
+        }
+      }
+    },
+    "person-藤岡佑介": {
+      "identities": {
+        "trainer": {
+          "description": "2026年3月1日取得调教师执照。",
+          "facts": [["调教师执照", "2026-03-01"]],
+          "paragraphs": [{"title": "从骑手转任", "text": "藤冈佑介于2025年12月通过新规调教师考试。JRA依其申请，将执照有效期的起点安排在2026年3月1日，接续2月28日结束的骑手生涯。"}],
+          "sources": [{"label": "JRA · 骑手退役与调教师执照公告", "url": "https://jra.jp/news/202602/021002.html"}, {"label": "JRA-VAN · 新规调教师考试", "url": "https://app.jra-van.jp/PCWeb/Article0003.do?arg1=A002&id=2512110001&service=web"}]
+        }
+      }
+    },
     "person-和田竜二": {
       "zh": "和田龙二",
       "en": "Ryuji Wada",
@@ -48490,7 +48590,8 @@
           ]
         },
         "trainer": {
-          "description": "2026 年 3 月 1 日取得调教师执照。",
+          "description": "2026年3月1日取得调教师执照。",
+          "paragraphs": [{"title": "开厩前的研修", "text": "结束骑手生涯后，和田龙二以技术调教师身份为开厩作准备。2026年11月，他在美浦跟随大竹正博研修，考察不同厩舍的训练方式。"}],
           "facts": [
             [
               "生日",
@@ -48509,6 +48610,10 @@
             {
               "label": "JRA · 调教师执照交付公告",
               "url": "https://www.jra.go.jp/news/202602/021002.html"
+            },
+            {
+              "label": "日刊体育 · 美浦研修报道",
+              "url": "https://www.nikkansports.com/keiba/news/202611060000115.html"
             }
           ],
           "related_horses": [],
@@ -68330,8 +68435,8 @@
     "maruzensky": [{"year": "1976", "title": "最優秀2歳牡馬", "source": "https://uma-furusato.com/search_horse/0000069360.html"}],
     "katsuragiace": [{"year": "1984", "title": "最優秀5歳以上牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1980101425.html"}],
     "mejiroramonu": [
-      {"year": "1985", "title": "最優秀2歳牝馬", "source": "https://www.jra.go.jp/gallery/3minmeiba/horse44/"},
-      {"year": "1986", "title": "最優秀3歳牝馬", "source": "https://www.jra.go.jp/gallery/3minmeiba/horse44/"}
+      {"year": "1985", "title": "最優秀3歳牝馬", "age_system": "original", "source": "https://dir.netkeiba.com/keibamatome/detail.html?no=2637"},
+      {"year": "1986", "title": "最優秀4歳牝馬", "age_system": "original", "source": "https://dir.netkeiba.com/keibamatome/detail.html?no=2637"}
     ],
     "goldcity": [{"year": "1986", "title": "最優秀2歳牡馬", "source": "https://www.jbis.or.jp/horse/0000170831/"}],
     "lovesonlyyou": [

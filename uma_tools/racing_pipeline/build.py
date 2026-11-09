@@ -1794,6 +1794,17 @@ def build():
                 item['photo']=item['images'][0]['url']
             if kind=='people':
                 established_roles = set(item['roles'])
+                jra_profiles = official.get('people', {}).get(key, {})
+                known_births = {date_text(value) for label, value in [*item['facts'], *(fact for identity in item.get('identities', {}).values() for fact in identity.get('facts', []))] if label == '生日'}
+                known_births.update(date_text(birth) for role in established_roles
+                                    if (birth := jra_profiles.get(role, {}).get('fields', {}).get('生年月日')))
+                for role, endpoint in [('jockey', 'accessK'), ('trainer', 'accessC')]:
+                    profile = jra_profiles.get(role, {})
+                    birthday = date_text(profile.get('fields', {}).get('生年月日', ''))
+                    if (role not in established_roles and re.fullmatch(r'\d{4}-\d{2}-\d{2}', birthday)
+                            and known_births == {birthday} and norm(profile.get('name')) == norm(item['ja'])
+                            and profile.get('retrieval_url', '').startswith('https://www.jra.go.jp/JRADB/'+endpoint+'.html?CNAME=')):
+                        item['roles'].append(role)
                 encyclopedia_profile = official.get('wikipedia_people', {}).get(key, {})
                 encyclopedia_names = [item['ja'], *item.get('aliases', [])]
                 for entry in official.get('nar_people', {}).values():
@@ -1809,7 +1820,7 @@ def build():
                 else: encyclopedia_profile = {}
                 item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
                 role_data={}
-                shared_profiles = list(official.get('people', {}).get(key, {}).values())
+                shared_profiles = [profile for role, profile in jra_profiles.items() if role in item['roles']]
                 international_profiles = [official.get('wasj_people', {}).get(key, {}), *official.get('japancup_people', {}).get(key, {}).values()]
                 for international in international_profiles:
                     if not international or international.get('role', 'jockey') not in item['roles']: continue
@@ -1827,12 +1838,13 @@ def build():
                               for profile in shared_profiles if profile.get('fields', {}).get(field)}
                     if len(values) == 1 and not any(fact[0] == label for fact in item['facts']):
                         item['facts'].append([label, next(iter(values))])
-                for role,profile in official.get('people',{}).get(key,{}).items():
+                for role,profile in jra_profiles.items():
+                    if role not in item['roles']: continue
                     if profile.get('image') and not any(image['url']==profile['image'] for image in item['images']):
                         item['images'].append({'url':profile['image'],'label':item['zh']+' · JRA '+('骑手' if role=='jockey' else '调教师')+'档案照片','source':profile['source']})
                 if not item.get('photo') and item['images']:item['photo']=item['images'][0]['url']
                 for role in item['roles']:
-                    profile=official.get('people',{}).get(key,{}).get(role,{})
+                    profile=jra_profiles.get(role,{})
                     fields=profile.get('fields',{})
                     relation='骑乘原型马' if role=='jockey' else '管理调教师'
                     role_data[role]={'related_horses':[{**row,'relation':relation,'participations':[entry for entry in row.get('participations',[]) if entry.get('role')==role]} for row in item.get('related_horses',{}).values() if relation in row.get('relations',[row['relation']])]}

@@ -80,9 +80,10 @@ export const template = `
   </section>
 </template>
 <article v-else-if="racingDetail && !racingLoading && !racingError" class="entity-detail racing-detail" :class="{'horse-entity-detail':racingKind==='horses','racing-race-detail':racingKind==='races'}">
-  <div class="entity-hero" :class="{'entity-hero-text':!racingContent.photo || racingFailedCover===racingContent.photo}">
-    <div v-if="racingContent.photo && racingFailedCover!==racingContent.photo" class="entity-cover horse-cover" :class="{'event-cover':racingKind==='courses'||racingKind==='farms','racing-logo-cover':racingContent.image_type==='logo','racing-logo-light':racingContent.image_tone==='light'}">
-      <img v-media-src="racingContent.photo" :alt="racingCover.label" :data-original="racingCover.original" :data-source="racingCover.source" fetchpriority="high" @error="racingFailedCover=racingContent.photo">
+  <div class="entity-hero" :class="{'entity-hero-text':!racingContent.photo}">
+    <div v-if="racingContent.photo" class="entity-cover horse-cover" :class="{'portrait-cover':racingKind==='people','event-cover':racingKind==='courses'||racingKind==='farms','racing-logo-cover':racingContent.image_type==='logo','racing-logo-light':racingContent.image_tone==='light'}">
+      <img v-if="racingFailedCover!==racingContent.photo" v-media-src="racingContent.photo" :alt="racingCover.label" :data-original="racingCover.original" :data-source="racingCover.source" fetchpriority="high" @error="racingFailedCover=racingContent.photo">
+      <button v-else class="text-link racing-cover-retry" @click="racingFailedCover=''">重新加载图片</button>
     </div>
     <div class="entity-intro">
       <div class="racing-heading">
@@ -90,7 +91,6 @@ export const template = `
         <p class="entity-reading">{{ [racingContent.ja,racingContent.en].filter((value,index,values)=>value && value!==racingContent.zh && values.indexOf(value)===index).join(' · ') }}</p>
       </div>
       <p v-if="racingContent.description" class="horse-paragraph">{{ racingContent.description }}</p>
-      <button v-if="racingContent.photo && racingFailedCover===racingContent.photo" class="text-link" @click="racingFailedCover=''">重新加载图片</button>
       <dl v-if="racingHeroFacts.length" class="entity-meta">
         <div v-for="fact in racingHeroFacts" :key="fact[0]">
           <dt>{{ fact[0] }}</dt>

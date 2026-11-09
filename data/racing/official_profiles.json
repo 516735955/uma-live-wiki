@@ -1193,6 +1193,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0392.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "加藤 和宏",
+        "fields": {
+          "生年月日": "1956年3月4日",
+          "出身地": "北海道",
+          "所属": "美浦",
+          "初免許年": "2005年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001077/32",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1077.jpg",
+        "status": "active"
       }
     },
     "person-本田優": {
@@ -1210,6 +1223,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0600.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "本田 優",
+        "fields": {
+          "生年月日": "1959年1月4日",
+          "出身地": "東京都",
+          "所属": "栗東",
+          "初免許年": "2007年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001099/20",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1099.jpg",
+        "status": "active"
       }
     },
     "person-岡部幸雄": {
@@ -1260,6 +1286,20 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0367.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "河内 洋",
+        "fields": {
+          "生年月日": "1955年2月22日",
+          "出身地": "大阪府",
+          "所属": "栗東",
+          "初免許年": "2003年",
+          "引退年月日": "2025年3月4日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001072/76",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1072.jpg",
+        "status": "retired"
       }
     },
     "person-柴田政人": {
@@ -1275,6 +1315,20 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000187/7B",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0187.jpg",
+        "status": "retired"
+      },
+      "trainer": {
+        "name": "柴田 政人",
+        "fields": {
+          "生年月日": "1948年8月19日",
+          "出身地": "青森県",
+          "所属": "美浦",
+          "初免許年": "1995年",
+          "引退年月日": "2019年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001007/45",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1007.jpg",
         "status": "retired"
       }
     },
@@ -1292,6 +1346,20 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000298/BC",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0298.jpg",
+        "status": "retired"
+      },
+      "trainer": {
+        "name": "南井 克巳",
+        "fields": {
+          "生年月日": "1953年1月17日",
+          "出身地": "愛知県",
+          "所属": "栗東",
+          "初免許年": "1999年",
+          "引退年月日": "2023年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001049/09",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1049.jpg",
         "status": "retired"
       }
     },
@@ -1434,6 +1502,20 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0285.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "増沢 末夫",
+        "fields": {
+          "生年月日": "1937年10月20日",
+          "出身地": "北海道",
+          "所属": "美浦",
+          "初免許年": "1992年",
+          "引退年月日": "2008年2月29日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100418/22",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0418.jpg",
+        "status": "retired"
       }
     },
     "person-西浦勝一": {
@@ -1543,6 +1625,20 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000202/B1",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0202.jpg",
+        "status": "retired"
+      },
+      "trainer": {
+        "name": "菅原 泰夫",
+        "fields": {
+          "生年月日": "1946年4月1日",
+          "出身地": "東京都",
+          "所属": "美浦",
+          "初免許年": "1992年",
+          "引退年月日": "2017年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000415/97",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0415.jpg",
         "status": "retired"
       }
     },
@@ -1655,6 +1751,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0635.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "中舘 英二",
+        "fields": {
+          "生年月日": "1965年7月22日",
+          "出身地": "東京都",
+          "所属": "美浦",
+          "初免許年": "2015年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001153/76",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1153.jpg",
+        "status": "active"
       }
     },
     "person-中野栄治": {
@@ -1670,6 +1779,20 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000246/8D",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0246.jpg",
+        "status": "retired"
+      },
+      "trainer": {
+        "name": "中野 栄治",
+        "fields": {
+          "生年月日": "1953年3月31日",
+          "出身地": "東京都",
+          "所属": "美浦",
+          "初免許年": "1995年",
+          "引退年月日": "2024年3月5日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001010/DC",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1010.jpg",
         "status": "retired"
       }
     },
@@ -1720,6 +1843,20 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0516.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "加用 正",
+        "fields": {
+          "生年月日": "1953年5月17日",
+          "出身地": "神奈川県",
+          "所属": "栗東",
+          "初免許年": "1993年",
+          "引退年月日": "2024年3月5日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000425/02",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0425.jpg",
+        "status": "retired"
       }
     },
     "person-田島良保": {
@@ -1734,6 +1871,20 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000222/87",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0222.jpg",
+        "status": "retired"
+      },
+      "trainer": {
+        "name": "田島 良保",
+        "fields": {
+          "生年月日": "1947年10月17日",
+          "出身地": "鹿児島県",
+          "所属": "栗東",
+          "初免許年": "1992年",
+          "引退年月日": "2013年9月20日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk100416/0A",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/0416.jpg",
         "status": "retired"
       }
     },
@@ -1854,6 +2005,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0503.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "的場 均",
+        "fields": {
+          "生年月日": "1957年3月25日",
+          "出身地": "北海道",
+          "所属": "美浦",
+          "初免許年": "2001年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001063/97",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1063.jpg",
+        "status": "active"
       }
     },
     "person-宗像徹": {
@@ -1888,6 +2052,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0684.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "田中 勝春",
+        "fields": {
+          "生年月日": "1971年2月25日",
+          "出身地": "北海道",
+          "所属": "美浦",
+          "初免許年": "2024年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001207/D9",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1207.jpg",
+        "status": "active"
       }
     },
     "person-大崎昭一": {
@@ -1988,6 +2165,20 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0164.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "小島 貞博",
+        "fields": {
+          "生年月日": "1951年11月10日",
+          "出身地": "北海道",
+          "所属": "栗東",
+          "初免許年": "2001年",
+          "引退年月日": "2012年1月23日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk101060/DA",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1060.jpg",
+        "status": "retired"
       }
     },
     "person-佐藤正雄": {
@@ -2034,6 +2225,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0707.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "水野 貴広",
+        "fields": {
+          "生年月日": "1972年11月2日",
+          "出身地": "群馬県",
+          "所属": "美浦",
+          "初免許年": "2006年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001094/64",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1094.jpg",
+        "status": "active"
       }
     },
     "person-内山正博": {
@@ -2082,6 +2286,20 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000382/53",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0382.jpg",
+        "status": "retired"
+      },
+      "trainer": {
+        "name": "西園 正都",
+        "fields": {
+          "生年月日": "1955年12月29日",
+          "出身地": "鹿児島県",
+          "所属": "栗東",
+          "初免許年": "1997年",
+          "引退年月日": "2026年3月3日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001028/A7",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1028.jpg",
         "status": "retired"
       }
     },
@@ -2197,6 +2415,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0675.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "千田 輝彦",
+        "fields": {
+          "生年月日": "1969年8月23日",
+          "出身地": "神奈川県",
+          "所属": "栗東",
+          "初免許年": "2010年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001120/91",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1120.jpg",
+        "status": "active"
       }
     },
     "person-蛯名正義": {
@@ -2214,6 +2445,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0663.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "蛯名 正義",
+        "fields": {
+          "生年月日": "1969年3月19日",
+          "出身地": "北海道",
+          "所属": "美浦",
+          "初免許年": "2021年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001191/0A",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1191.jpg",
+        "status": "active"
       }
     },
     "person-菊地昇吾": {
@@ -2295,6 +2539,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0734.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "渡辺 薫彦",
+        "fields": {
+          "生年月日": "1975年4月5日",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "初免許年": "2015年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001155/8E",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1155.jpg",
+        "status": "active"
       }
     },
     "person-田所秀孝": {
@@ -2310,6 +2567,20 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000223/13",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0223.jpg",
+        "status": "retired"
+      },
+      "trainer": {
+        "name": "田所 秀孝",
+        "fields": {
+          "生年月日": "1950年10月31日",
+          "出身地": "京都府",
+          "所属": "栗東",
+          "初免許年": "1995年",
+          "引退年月日": "2021年2月28日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001009/5D",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1009.jpg",
         "status": "retired"
       }
     },
@@ -2361,6 +2632,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0709.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "上村 洋行",
+        "fields": {
+          "生年月日": "1973年10月23日",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "初免許年": "2018年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001168/9D",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1168.jpg",
+        "status": "active"
       }
     },
     "person-菊沢隆徳": {
@@ -2378,6 +2662,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0672.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "菊沢 隆徳",
+        "fields": {
+          "生年月日": "1970年2月10日",
+          "出身地": "千葉県",
+          "所属": "美浦",
+          "初免許年": "2010年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001115/E2",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1115.jpg",
+        "status": "active"
       }
     },
     "person-武幸四郎": {
@@ -2395,6 +2692,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/1026.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "武 幸四郎",
+        "fields": {
+          "生年月日": "1978年11月3日",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "初免許年": "2017年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001160/3D",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1160.jpg",
+        "status": "active"
       }
     },
     "person-四位洋文": {
@@ -2412,6 +2722,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0700.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "四位 洋文",
+        "fields": {
+          "生年月日": "1972年11月30日",
+          "出身地": "鹿児島県",
+          "所属": "栗東",
+          "初免許年": "2020年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001184/43",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1184.jpg",
+        "status": "active"
       }
     },
     "person-小林久晃": {
@@ -2530,6 +2853,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/0637.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "石橋 守",
+        "fields": {
+          "生年月日": "1966年10月23日",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "初免許年": "2013年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001140/67",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1140.jpg",
+        "status": "active"
       }
     },
     "person-吉田豊": {
@@ -2580,6 +2916,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/1014.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "福永 祐一",
+        "fields": {
+          "生年月日": "1976年12月9日",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "初免許年": "2023年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001203/A9",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1203.jpg",
+        "status": "active"
       }
     },
     "person-徳吉孝士": {
@@ -2732,6 +3081,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/1031.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "村田 一誠",
+        "fields": {
+          "生年月日": "1978年12月20日",
+          "出身地": "新潟県",
+          "所属": "美浦",
+          "初免許年": "2021年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001190/7E",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1190.jpg",
+        "status": "active"
       }
     },
     "person-小牧太": {
@@ -2848,6 +3210,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/1093.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "藤岡 佑介",
+        "fields": {
+          "生年月日": "1986年3月17日",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "初免許年": "2026年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001224/0B",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1224.jpg",
+        "status": "active"
       }
     },
     "person-鮫島良太": {
@@ -3076,6 +3451,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/1019.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "秋山 真一郎",
+        "fields": {
+          "生年月日": "1979年2月9日",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "初免許年": "2024年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001212/88",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1212.jpg",
+        "status": "active"
       }
     },
     "person-長谷川浩大": {
@@ -3093,6 +3481,19 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/joc/1084.jpg",
         "status": "retired"
+      },
+      "trainer": {
+        "name": "長谷川 浩大",
+        "fields": {
+          "生年月日": "1983年11月19日",
+          "出身地": "京都府",
+          "所属": "栗東",
+          "初免許年": "2019年"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001173/4C",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/tra/1173.jpg",
+        "status": "active"
       }
     },
     "person-石橋脩": {
@@ -4225,6 +4626,20 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/1042.jpg",
         "status": "active"
+      },
+      "jockey": {
+        "name": "安達 昭夫",
+        "fields": {
+          "生年月日": "1959年10月27日",
+          "初免許年": "1979年",
+          "出身地": "京都府",
+          "所属": "栗東",
+          "引退年月日": "1994年5月30日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000583/73",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/joc/0583.jpg",
+        "status": "retired"
       }
     },
     "person-小崎憲": {
@@ -4270,6 +4685,21 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/1105.jpg",
         "status": "active"
+      },
+      "jockey": {
+        "name": "須貝 尚介",
+        "fields": {
+          "生年月日": "1966年6月3日",
+          "初免許年": "1985年",
+          "出身地": "滋賀県",
+          "所属": "栗東",
+          "所属厩舎": "フリー",
+          "引退年月日": "2008年2月29日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000642/85",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/joc/0642.jpg",
+        "status": "retired"
       }
     },
     "person-戸田博文": {
@@ -4300,6 +4730,21 @@
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/1119.jpg",
         "status": "active"
+      },
+      "jockey": {
+        "name": "田中 剛",
+        "fields": {
+          "生年月日": "1961年2月13日",
+          "初免許年": "1979年",
+          "出身地": "東京都",
+          "所属": "美浦",
+          "所属厩舎": "フリー",
+          "引退年月日": "2009年10月31日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000591/C6",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/joc/0591.jpg",
+        "status": "retired"
       }
     },
     "person-友道康夫": {
@@ -4330,6 +4775,21 @@
         "retrieval_url": "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001107/8F",
         "source": "https://www.jra.go.jp/datafile/meikan/",
         "image": "https://www.jra.go.jp/JRADB/tra/1107.jpg",
+        "status": "retired"
+      },
+      "jockey": {
+        "name": "村山 明",
+        "fields": {
+          "生年月日": "1971年8月18日",
+          "初免許年": "1990年",
+          "出身地": "東京都",
+          "所属": "栗東",
+          "所属厩舎": "フリー",
+          "引退年月日": "2007年2月20日"
+        },
+        "retrieval_url": "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000697/58",
+        "source": "https://www.jra.go.jp/datafile/meikan/",
+        "image": "https://www.jra.go.jp/JRADB/joc/0697.jpg",
         "status": "retired"
       }
     },
@@ -72071,7 +72531,8 @@
     "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000725/9D": "curl: (22) The requested URL returned error: 503",
     "https://www.jra.go.jp/JRADB/accessK.html?CNAME=pw04kmk000136/D8": "curl: (22) The requested URL returned error: 503",
     "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000236/65": "curl: (22) The requested URL returned error: 503",
-    "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000388/DE": "curl: (22) The requested URL returned error: 503"
+    "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk000388/DE": "curl: (22) The requested URL returned error: 503",
+    "https://www.jra.go.jp/JRADB/accessC.html?CNAME=pw05cmk001121/1D": "curl: (22) The requested URL returned error: 403"
   },
   "breeding_summaries": {
     "moon_madness": {
