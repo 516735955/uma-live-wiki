@@ -522,6 +522,28 @@ class ResultEditionTests(unittest.TestCase):
         for changed in [html.replace('Meydan', 'Nad Al Sheba Racecourse'), html.replace('04 Mar 2010', '05 Mar 2010'), html.replace('data-src="racecard-results-all', 'data-src="other-results')]:
             with self.assertRaises(ValueError): meeting(changed, source, '2010-03-04', 'メイダン')
 
+    def test_hkjc_result_keeps_legacy_row_ids_when_correcting_duplicate_numbers(self):
+        from racing_pipeline.hkjc import local_result, apply_local_result
+        headings = ['Pla.', 'Horse No.', 'Horse', 'Act. Wt.', 'Dr.', 'Finish Time', 'Win Odds']
+        rows = [('1 DH', '4', 'FIRST HORSE', '126', '2', '2:02.38', '5.5'),
+                ('1 DH', '7', 'SECOND HORSE', '126', '3', '2:02.38', '5.5')]
+        cells = lambda values: '<tr>'+''.join('<td>'+value+'</td>' for value in values)+'</tr>'
+        markup = ('<div class="raceMeeting_select"><span class="f_fl">Race Meeting:&nbsp;29/04/2012&nbsp; Sha Tin</span></div>'
+                  '<div class="race_tab"><table><thead><tr><td>RACE 8 (579)</td></tr></thead><tbody><tr><td>2000M TURF - A</td></tr></tbody></table></div>'
+                  '<div class="performance"><table><thead>'+cells(headings)+'</thead><tbody>'+''.join(map(cells, rows))+'</tbody></table></div>')
+        race = {'date': '2012-04-29', 'distance': 2000, 'field': 2, 'entrants': [
+            {'place': '1', 'number': 4, 'horse': {'name': name}, 'source_horse_id': str(index)}
+            for index, name in enumerate(['First Horse', 'Second Horse'], 1)]}
+        source = 'https://racing.hkjc.com/en-us/local/information/archive/localresults?RaceNo=8'
+        result = local_result(markup, source, race)
+        apply_local_result(race, result, {})
+        self.assertEqual([row['number'] for row in race['entrants']], [4, 7])
+        self.assertEqual([row['legacy_row_id'] for row in race['entrants']], ['h-1', 'h-2'])
+        self.assertTrue(all(row['result_note'] == '并列第 1 名' and row['weight_unit'] == 'lb' for row in race['entrants']))
+        self.assertEqual(race['odds_label'], '单胜赔率（香港）')
+        self.assertNotIn('popularity', race['entrants'][0])
+        with self.assertRaises(ValueError): local_result(markup.replace('SECOND HORSE', 'OTHER HORSE'), source, race)
+
     def test_emirates_full_field_rejects_truncation_and_preserves_existing_prize_currency(self):
         from copy import deepcopy
         from racing_pipeline.emirates import full_result, enrich_result

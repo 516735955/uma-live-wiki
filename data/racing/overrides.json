@@ -47652,6 +47652,40 @@
     }
   ],
   "people": {
+    "person-作田誠二": {
+      "identities": {"trainer": {"status": "已退役", "facts": [["所属", "栗东"], ["退役", "2020-03-03"]], "paragraphs": [
+        {"title": "栗东马房", "text": "作田诚二结束骑手生涯后在栗东执教。2006年，硬水晶为马房赢得东海锦标。三年后，圣迭戈城在藤冈佑介策骑下赢得札幌两岁锦标，出道后三战全胜。"},
+        {"title": "最后一个赛日", "text": "2020年3月1日，作田派出最后一批管理马参加中京比赛，其中 V V Bacchus 赢得第八场。他于3月3日结束调教师生涯。"}
+      ]}},
+      "sources": [{"label": "JRA · 2009年札幌两岁锦标正式赛果", "url": "https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1001200902110920090905%2FD0"}, {"label": "JRA · 退役调教师名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}, {"label": "竞马之话 · 最后一次出赛", "url": "https://keibana.com/news/24189/"}]
+    },
+    "person-小林俊彦": {
+      "identities": {"trainer": {"status": "现役", "facts": [["所属", "岩手"], ["首次出赛", "2015-04-18"], ["首次胜利", "2015-04-18"]], "paragraphs": [
+        {"title": "从水泽起步", "text": "小林俊彦在岩手转任调教师。2015年4月18日，他首次派马参加水泽第一场比赛并取得胜利。"},
+        {"title": "岩手的五百胜", "text": "2026年5月26日，他在盛冈第十场取得地方竞马调教师生涯的第500场胜利。"}
+      ]}},
+      "sources": [{"label": "NAR · 小林俊彦调教师档案", "url": "https://www.keiba.go.jp/KeibaWeb/DataRoom/TrainerMark?k_trainerLicenseNo=11421"}, {"label": "岩手竞马 · 调教师生涯五百胜", "url": "https://www.iwatekeiba.or.jp/news/260511n01-2"}]
+    },
+    "person-今野忠成": {
+      "identities": {"trainer": {"status": "现役", "facts": [["所属", "川崎"], ["首次出赛", "2026-06-17"], ["首次胜利", "2026-07-07"]], "paragraphs": [
+        {"title": "在川崎执教", "text": "今野忠成于2025年通过调教师执照考试，并于当年11月底结束骑手生涯。2026年6月，他首次以调教师身份派马出赛。"},
+        {"title": "调教师首胜", "text": "2026年7月7日，御神本训史在川崎第九场策骑今野管理的 Ivy Himechan 获胜。这是今野作为调教师出赛第三场时取得的首胜。"}
+      ]}},
+      "sources": [{"label": "川崎竞马 · 骑手退役与转任", "url": "https://www.kawasaki-keiba.jp/info/news/detail.html?did=3162"}, {"label": "川崎竞马 · 调教师首胜公告", "url": "https://www.kawasaki-keiba.jp/info/news/detail.html?did=3357"}]
+    },
+    "person-森泰斗": {
+      "identities": {"trainer": {"status": "现役", "facts": [["所属", "船桥"], ["马房开业", "2025-10-06"], ["首次出赛", "2025-11-03"], ["首次胜利", "2025-11-03"]], "paragraphs": [
+        {"title": "船桥马房开业", "text": "森泰斗结束骑手生涯后于2025年在船桥开设马房。11月3日，他首次派马参赛，户崎圭太策骑 Seiun Yuzuka 赢得第三场。"},
+        {"title": "首日参加JBC", "text": "同日的第六场，马房再由 Cheval Noir 取得胜利。他也派出 Copano Pasadena 参加当天的JBC短途赛。"}
+      ]}},
+      "sources": [{"label": "体育日本 · 船桥公布马房开业日期", "url": "https://keiba.sponichi.co.jp/news/20250801s00004049253000c"}, {"label": "NAR · 船桥首胜正式赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=19&k_raceDate=2025%2F11%2F03&k_raceNo=3"}, {"label": "NAR · 船桥同日第六场赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=19&k_raceDate=2025%2F11%2F03&k_raceNo=6"}, {"label": "NAR · JBC短途赛报名表", "url": "https://sp.keiba.go.jp/KeibaWebSP/TodayRaceInfo/S_DebaTable?k_babaCode=19&k_raceDate=2025%2F11%2F03&k_raceNo=10"}]
+    },
+    "person-岩下密政": {
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "转任调教师", "text": "1959年结束骑手生涯后，岩下密政留在中央竞马执教。1967年10月29日，管理马横滨由牛肠泰治策骑，在中山赢得当届秋季东京障碍特别赛。"}
+      ]}},
+      "sources": [{"label": "优骏足迹 · 东京障碍特别赛历届赛果", "url": "https://ahonoora.com/tst.html"}, {"label": "netkeiba · 横滨登记及竞赛成绩", "url": "https://db.netkeiba.com/horse/1962z00606/"}]
+    },
     "person-鈴木勝太郎": {
       "description": "日本骑手及调教师，曾在中央竞马管理海塞克与夏威夷印象。",
       "identities": {"jockey": {"paragraphs": [{"title": "从见习骑手到独立执业", "text": "铃木胜太郎于1929年进入目黑竞马场的函馆孙作厩舍见习，1932年取得骑手执照。1934年又取得调教师执照，在当时允许兼任骑手与调教师的制度下独立开设厩舍，翌年转往东京竞马场。"}]}, "trainer": {"paragraphs": [
@@ -47769,6 +47803,10 @@
       "images": [{"url": "/data/racing/media/freddie-palmer-racingpost.webp", "original": "/data/racing/media/freddie-palmer-racingpost-original.jpg", "download_url": "https://s3-eu-west-1.amazonaws.com/prod-media-racingpost/prod/images/169_1008/abde6cd3eca6-77548.jpg", "label": "弗雷迪·帕尔默与1955年德比冠军Phil Drake", "source": "https://www.racingpost.com/news/derby-winning-jockey-freddie-palmer-dies-aged-88-ahTwr9v9qSM3/", "credit": "Barron / Racing Post"}]
     },
     "person-阿部正太郎": {
+      "identities": {"trainer": {"status": "已退役", "paragraphs": [
+        {"title": "调教与师徒合作", "text": "阿部正太郎转任调教师后培养了骑手加贺武见。1972年春季天皇赏，两人以调教师与骑手的身份合作，由阿部管理、加贺策骑的贝尔广阔在京都取胜。"}
+      ]}},
+      "sources": [{"label": "JRA · 1972年春季天皇赏正式赛果", "url": "https://www.jra.go.jp/datafile/seiseki/g1/haruten/result/haruten1972.html"}, {"label": "netkeiba · 加贺武见与阿部马房", "url": "https://news.sp.netkeiba.com/?cid=9106&pid=column_view&rf=column_view_next"}],
       "images": [{"url": "/data/racing/media/abe-shotaro-1947.webp", "original": "/data/racing/media/abe-shotaro-1947-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Abe_Shotaro.JPG", "label": "阿部正太郎 · 1947年《朝日画报》所载照片", "source": "https://commons.wikimedia.org/wiki/File:Abe_Shotaro.JPG", "credit": "朝日新闻社 · Public domain"}]
     },
     "person-田中和一郎": {
@@ -47898,8 +47936,11 @@
       "sources": [{"label": "高知赛马场官网 · 明神繁正退役报道", "url": "https://www.keiba.or.jp/column/oaks/archives/318.html"}]
     },
     "person-宮川浩一": {
+      "identities": {"trainer": {"status": "现役", "facts": [["所属", "高知"], ["首次出赛", "2016-02-14"]], "paragraphs": [
+        {"title": "在高知执教", "text": "宫川浩一从高知骑手转任调教师，2016年2月首次以调教师身份派马出赛。2024年1月28日，冈辽太郎策骑其管理马 Agro Dolce 获胜，为马房取得地方竞马通算第200胜。"}
+      ]}},
       "images": [{"url": "/data/racing/media/miyagawa-koichi-2009.webp", "original": "/data/racing/media/miyagawa-koichi-2009.jpg", "download_url": "http://www.keiba.or.jp/column/oaks/data/upfile/166-3.jpg", "label": "宫川浩一 · 2009年高知赛马场生涯第100胜纪念照", "source": "https://www.keiba.or.jp/column/oaks/archives/166.html", "credit": "高知赛马场官网 · 井上オークス"}],
-      "sources": [{"label": "高知赛马场官网 · 宫川浩一100胜报道", "url": "https://www.keiba.or.jp/column/oaks/archives/166.html"}]
+      "sources": [{"label": "高知赛马场官网 · 宫川浩一骑手100胜报道", "url": "https://www.keiba.or.jp/column/oaks/archives/166.html"}, {"label": "高知赛马场 · 调教师生涯200胜", "url": "https://www.keiba.or.jp/?p=87787"}, {"label": "Odds Park · 调教师首场出赛", "url": "https://www.oddspark.com/keiba/TrainerDetail.do?trainerNb=011439"}]
     },
     "person-g.ハーウッド": {
       "zh": "盖伊·哈伍德",
@@ -48253,7 +48294,14 @@
       ]
     },
     "person-花本正三": {"images": [{"url": "/data/racing/media/hanamoto-shozo-2010.webp", "original": "/data/racing/media/hanamoto-shozo-2010.jpg", "download_url": "https://www.keiba.or.jp/column/digicam/data/upfile/196-4.jpg", "label": "花本正三 · 2010年笠松赛马场2100胜纪念仪式", "source": "https://www.keiba.or.jp/column/digicam/diary.cgi?no=196", "credit": "川崎競馬倶楽部 小川"}]},
-    "person-鮫島克也": {"images": [{"url": "/data/racing/media/samejima-katsuya-rakuten.webp", "original": "/data/racing/media/samejima-katsuya-rakuten.jpg", "download_url": "https://keiba.r10s.jp/ts_img/jockey/jockey_profile/30567.jpg", "label": "鲛岛克也 · 骑手资料照片", "source": "https://keiba.rakuten.co.jp/jockey/detail/JOCKEYID/30567"}]},
+    "person-鮫島克也": {
+      "identities": {"trainer": {"status": "现役", "facts": [["所属", "佐贺"], ["首次出赛", "2022-02-05"], ["首次胜利", "2022-02-20"]], "paragraphs": [
+        {"title": "佐贺马房首胜", "text": "鲛岛克也于2021年结束骑手生涯，翌年2月首次以调教师身份派马出赛。同月20日，管理马 Kirin no Tsubasa 为马房赢得首胜。"},
+        {"title": "调教师首场重赏", "text": "2023年，Techno Gold 在佐贺皋月赏获得第二，随后赢得鲸门特别赛及九州德比荣城赏。后者是鲛岛转任调教师后获得的首场重赏胜利。"}
+      ]}},
+      "sources": [{"label": "佐贺竞马 · 调教师首胜", "url": "https://www.sagakeiba.net/news/2022/02/20/185218/"}, {"label": "NAR · 九洲德比荣城赏赛后报道", "url": "https://www.keiba.go.jp/furlong/2023/20230528_01/"}],
+      "images": [{"url": "/data/racing/media/samejima-katsuya-rakuten.webp", "original": "/data/racing/media/samejima-katsuya-rakuten.jpg", "download_url": "https://keiba.r10s.jp/ts_img/jockey/jockey_profile/30567.jpg", "label": "鲛岛克也 · 骑手资料照片", "source": "https://keiba.rakuten.co.jp/jockey/detail/JOCKEYID/30567"}]
+    },
     "person-上田将司": {"images": [{"url": "/data/racing/media/ueda-masashi-rakuten.webp", "original": "/data/racing/media/ueda-masashi-rakuten.jpg", "download_url": "https://keiba.r10s.jp/ts_img/jockey/jockey_profile/31046.jpg", "label": "上田将司 · 骑手资料照片", "source": "https://keiba.rakuten.co.jp/jockey/detail/JOCKEYID/31046"}]},
     "person-l.デットーリ": {"en": "Lanfranco Dettori", "aliases": ["Frankie Dettori"]},
     "person-u.リスポリ": {"zh": "李宝利", "en": "Umberto Rispoli", "aliases": ["利宝", "ウンベルト・リスポリ"], "sources": [{"label": "香港赛马会 · 骑手中英文姓名", "url": "https://www.hkjc.com/chinese/corporate/racing_news_item.asp?in_file=%2Fchinese%2Fnews%2F2015-12%2Fnews_2015120301552.html"}]},
@@ -48369,14 +48417,13 @@
     "person-pateddery": {
       "zh": "艾迪利", "en": "Pat Eddery", "description": "曾十一度成为英国冠军骑手，与勇舞者等名马建立长期合作。",
       "roles": ["jockey", "trainer"],
-      "identities": {"trainer": {"description": "2003年结束骑手生涯，2005年转为调教师。", "facts": [["生日", "1952-03-18"], ["去世", "2015-11-10"], ["出身", "爱尔兰 · 柯拉赛马场附近"], ["开始执业", "2005年"], ["训练生涯胜场", "117场"]], "paragraphs": [{"title": "调教师生涯", "text": "艾迪利退役后于2005年转为调教师，其训练马在这段生涯中合计取得117场胜利。他于2015年11月10日去世。"}], "sources": [{"label": "英国平地赛马殿堂 官方人物档案", "url": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}]}},
+      "identities": {
+        "jockey": {"status": "已退役", "paragraphs": [{"title": "英国冠军骑手与经典赛", "text": "艾迪利于1971年成为英国冠军见习骑手，1974年首次夺得英国平地赛冠军骑手称号，此后合计十一度登顶。他三次赢得叶森德比，分别策骑格伦迪、金羊毛和追名。"},{"title": "凯旋门赏与日本杯", "text": "他在1980年代四次赢得凯旋门赏，其中包括1986年策骑勇舞者的胜利。同年，他策骑木星岛赢得日本杯。2003年，他结束骑手生涯。"}]},
+        "trainer": {"description": "2003年结束骑手生涯，2005年转为调教师。", "facts": [["生日", "1952-03-18"],["去世", "2015-11-10"],["出身", "爱尔兰 · 柯拉赛马场附近"],["开始执业", "2005年"],["训练生涯胜场", "117场"]], "paragraphs": [{"title": "调教师生涯", "text": "艾迪利退役后于2005年转为调教师，训练生涯合计取得117场胜利。2009年，管理马 Hearts of Fire 在米兰圣西罗赢得意大利大评判锦标，为他的马房带来一级赛冠军。"}], "sources": [{"label": "英国平地赛马殿堂 官方人物档案", "url": "https://horseracinghof.com/hall-of-famers/pat-eddery/"},{"label": "爱尔兰人物辞典 · 艾迪利的调教师生涯", "url": "https://www.dib.ie/index.php/biography/eddery-patrick-pat-james-john-a10232"}]}
+      },
       "photo": "https://horseracinghof.com/wp-content/uploads/2021/10/Pat-Eddery-Profile-1160x1740.jpg",
       "images": [{"url": "https://horseracinghof.com/wp-content/uploads/2021/10/Pat-Eddery-Profile-1160x1740.jpg", "label": "艾迪利 · 英国平地赛马殿堂人物照片", "source": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}, {"url": "https://horseracinghof.com/wp-content/uploads/2021/10/Dancing-Brave-5.10.1986-62-1-1160x900.jpg", "label": "艾迪利与勇舞者 · 1986年", "source": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}],
       "facts": [["生日", "1952-03-18"], ["去世", "2015-11-10"], ["出身", "爱尔兰 · 柯拉赛马场附近"], ["骑手退役", "2003年"]],
-      "paragraphs": [
-        {"title": "英国冠军骑手与经典赛", "text": "艾迪利于1971年成为英国冠军见习骑手，1974年首次夺得英国平地赛冠军骑手称号，此后合计十一度登顶。他三次赢得叶森德比，分别策骑格伦迪、金羊毛和追名。"},
-        {"title": "凯旋门赏与日本杯", "text": "他在1980年代四次赢得凯旋门赏，其中包括1986年策骑勇舞者的胜利。同年，他策骑木星岛赢得日本杯。2003年，他结束骑手生涯。"}
-      ],
       "sources": [{"label": "英国平地赛马殿堂 官方人物档案", "url": "https://horseracinghof.com/hall-of-famers/pat-eddery/"}]
     },
     "person-johndunlop": {
@@ -48404,15 +48451,18 @@
       "sources": [{"label": "Jockeypedia 人物档案", "url": "https://sites.google.com/view/jockeys-r/john-reid"}, {"label": "人物生涯与资料来源", "url": "https://en.wikipedia.org/wiki/John_Reid_(jockey)"}]
     },
     "person-小西喜蔵": {
+      "identities": {"trainer": {"paragraphs": [
+        {"title": "从骑乘经典赛到训练经典赛马", "text": "小西喜藏转任调教师后，管理马 Rhapsody 由矢仓义勇策骑赢得1957年菊花赏。翌春，小西曾把这匹马送往伊豆大仁的竞赛马疗养所。"}
+      ]}},
       "images": [{"url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-6_3-1024x684.jpg", "label": "1941年日本德比：小西喜藏骑乘圣烈特", "source": "https://ryoso-b.jp/horse-history/volume2/"}],
-      "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"}]
+      "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"}, {"label": "netkeiba · 1957年菊花赏赛果", "url": "https://db.netkeiba.com/race/195708050410/"}, {"label": "温泉地域学会 · 大仁竞赛马疗养所沿革", "url": "https://onsenchiiki.jp/wp-content/uploads/2023/03/%E7%AC%AC37%E5%8F%B7.pdf"}]
     },
     "person-藤原英昭": {
       "identities": {
         "trainer": {
           "paragraphs": [
             {"title": "调教师生涯", "text": "藤原英昭于1989年开始在JRA担任策骑员，2000年取得调教师执照。他曾于2007、2008和2013年获得最高胜率调教师称号，2018年成为JRA年度胜场最多的调教师。"},
-            {"title": "关联原型马", "text": "荣进闪耀由藤原英昭管理，曾赢得2010年日本德比和2012年秋季天皇赏。相关原型马与比赛记录可从关联栏目继续查看。"}
+            {"title": "荣进闪耀的两场一级赛", "text": "荣进闪耀由藤原英昭管理，曾赢得2010年日本德比和2012年秋季天皇赏。"}
           ]
         }
       },
@@ -48778,9 +48828,11 @@
       "facts": [["地区", "美国肯塔基州列克星敦"], ["职能", "历史纯血马生产牧场"]],
       "paragraphs": [
         {"title": "生产牧场", "text": "克洛韦利牧场由罗宾·斯卡利长期经营，在肯塔基州从事纯血马繁殖与生产，向北美及欧洲赛场输送马匹。管家侍从于1984年在这里出生，后来转赴法国、美国及日本参赛。"},
+        {"title": "两处牧场地块", "text": "克洛韦利牧场曾分为两块相隔约两英里的土地，牧场办公室与主要设施位于休斯巷。罗宾·斯卡利于1959年购入巴黎—列克星敦公路旁的小地块。照片中的佃农住宅位于这片地块，约建于1930至1935年。", "image": "/data/racing/media/clovelly-tenant-house.webp"},
         {"title": "土地与经营承继", "text": "2011年12月，理查德与苏·马森夫妇购入牧场，当时报道的占地面积为619英亩，并宣布将设施更名为绿灯牧场。克洛韦利作为生产者的历史记录保留原名。"}
       ],
-      "sources": [{"label": "TDN 牧场出售与更名报道（2011）", "url": "https://www.thoroughbreddailynews.com/pdf/tdn/2011/tdn111229.pdf"}, {"label": "JBIS 管家侍从生产登记", "url": "https://www.jbis.or.jp/horse/0000171988/"}]
+      "images": [{"url": "/data/racing/media/clovelly-tenant-house.webp", "original": "/data/racing/media/clovelly-tenant-house-original.jpg", "download_url": "https://tile.loc.gov/storage-services/service/pnp/habshaer/ky/ky0300/ky0358/photos/374739pv.jpg", "label": "克洛韦利牧场历史地块的佃农住宅 · 1999年9月7日", "source": "https://www.loc.gov/resource/hhh.ky0358.photos/?sp=1", "credit": "Jayne H. Fiegel / 美国国会图书馆 HABS KY-266"}],
+      "sources": [{"label": "TDN 牧场出售与更名报道（2011）", "url": "https://www.thoroughbreddailynews.com/pdf/tdn/2011/tdn111229.pdf"}, {"label": "JBIS 管家侍从生产登记", "url": "https://www.jbis.or.jp/horse/0000171988/"}, {"label": "美国历史建筑调查 · 克洛韦利牧场历史地块", "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/ky/ky0300/ky0358/data/ky0358data.pdf"}]
     },
     "farm-9090067450": {
       "zh": "大树牧场（美国）",

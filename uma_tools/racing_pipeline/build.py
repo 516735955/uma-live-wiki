@@ -899,6 +899,10 @@ def build():
                 all_races[race_id] = enrich_result(all_races[race_id], era_result)
             except ValueError:
                 pass
+    from racing_pipeline.hkjc import apply_local_result
+    for race_id, result in historical.get('hkjc_local_races', {}).items():
+        if race_id in all_races:
+            apply_local_result(all_races[race_id], result, historical.get('hkjc_local_profiles', {}))
     race_aliases, former_cards = {}, {}
     primary_by_day = defaultdict(list)
     honor_races = {race['id'] for horse in overrides.get('horses', {}).values()
@@ -1003,7 +1007,7 @@ def build():
             number=row.get('number')
             if number is not None and numbers[number]>1:
                 row['reported_number']=number;row['number']=None;number=None
-            row['row_id']=str(int(number)) if isinstance(number,(int,float)) and int(number)==number else str(number) if number is not None else 'h-'+str(entrant_index)
+            row['row_id']=row.get('legacy_row_id') or (str(int(number)) if isinstance(number,(int,float)) and int(number)==number else str(number) if number is not None else 'h-'+str(entrant_index))
             supplement=supplements.get((race_id,row['number']))
             if supplement:
                 for label in ['sire','dam']:
@@ -2008,6 +2012,8 @@ def build():
                         if not item.get('photo'): item['photo'] = french_retired['image']
                 shared_facts = [fact for fact in item['facts']
                                 if len(role_data) == 1 or fact[0] in ['生日', '出身', '去世']]
+                if len(role_data) == 1 and item.get('paragraphs'):
+                    next(iter(role_data.values()))['paragraphs'] = item['paragraphs']
                 item['identities'] = {role: merge_person_identity(
                     profile, item.get('identities', {}).get(role, {}), shared_facts)
                     for role, profile in role_data.items()}

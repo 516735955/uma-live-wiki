@@ -11,6 +11,7 @@ import subprocess
 import time
 import unicodedata
 from urllib.parse import urljoin, urlsplit, urlencode
+from urllib.request import Request, urlopen
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT,read_json,read_window,write_text
 from racing_pipeline.transport import fetch, empty_access_challenge
@@ -500,6 +501,7 @@ def collect_tables(data, originals):
     collect_irish_results(data, originals, overrides)
     collect_ranked_posts(data, originals, overrides)
     collect_emirates(data, originals)
+    collect_hkjc_local(data)
     requests = {}
     for race in data.get('supplemental_races',{}).values():
         for row in race['entrants']:
@@ -596,7 +598,67 @@ def collect_emirates(data, originals, limit=12):
     print('ERA complete result supplements', len(accepted), 'pending', len(requests)-len(accepted), flush=True)
 
 
-def collect(tables_only=False, emirates_only=False, limit=12, reports_only=False):
+def collect_hkjc_local(data, limit=12):
+    from racing_pipeline.hkjc import RACE_ARCHIVE, meeting_race_url, local_result, local_horse_profile, replay_asset_urls
+
+    stored = data.setdefault('hkjc_local_races', {})
+    profiles = data.setdefault('hkjc_local_profiles', {})
+    failures = data.setdefault('failures', {})
+    races = {key: race for key, race in data.get('supplemental_races', {}).items()
+             if key.startswith('archive-') and race.get('course') in ['香港・沙田', 'シャティン']
+             and race.get('surface') == '芝' and race.get('field') and race.get('distance')}
+    pending = sorted(set(races) - stored.keys(), key=lambda key: ('HKJC :: '+key in failures, key))
+    for key in pending[:limit]:
+        race = races[key]
+        meeting_url = RACE_ARCHIVE+'resultsall?'+urlencode({'racedate': race['date'].replace('-', '/')})
+        try:
+            source = meeting_race_url(fetch(meeting_url), race)
+            stored[key] = local_result(fetch(source), source, race)
+            failures.pop('HKJC :: '+key, None)
+        except (OSError, ValueError) as error:
+            failures['HKJC :: '+key] = str(error)[:160]
+    def read_replay(player_url):
+        for url in replay_asset_urls(player_url):
+            try:
+                with urlopen(Request(url, method='HEAD'), timeout=12) as response:
+                    if response.headers.get_content_type() == 'video/mp4':
+                        return url
+            except OSError:
+                continue
+        return ''
+
+    pending_replays = [(key, race['replay_url']) for key, race in stored.items()
+                       if race.get('replay_url') and not race.get('replay_asset')][:limit]
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        for (key, _), url in zip(pending_replays, executor.map(read_replay, (url for _, url in pending_replays))):
+            if url:
+                stored[key]['replay_asset'] = url
+
+    requests = {}
+    for key, result in stored.items():
+        for row in races.get(key, {}).get('entrants', []):
+            url = result['rows'].get(row.get('source_horse_id'), {}).get('profile_url')
+            if url and url not in profiles and not row.get('prototype_id') and not (row.get('sire') and row.get('dam')):
+                requests.setdefault(url, row['horse']['name'])
+    def read_profile(url, name):
+        facts, parents = local_horse_profile(fetch(url), url, name)
+        if not parents:
+            raise ValueError('HKJC horse has no published pedigree')
+        return {'facts': facts, **parents}
+    selected = sorted(requests, key=lambda url: (url in failures, url))[:limit*12]
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {executor.submit(read_profile, url, requests[url]): url for url in selected}
+        for future in as_completed(futures):
+            url = futures[future]
+            try:
+                profiles[url] = future.result()
+                failures.pop(url, None)
+            except (OSError, ValueError) as error:
+                failures[url] = str(error)[:160]
+    print('HKJC result supplements', len(stored), 'official horse profiles', len(profiles), flush=True)
+
+
+def collect(tables_only=False, emirates_only=False, limit=12, reports_only=False, hkjc_only=False):
     data=read_json(DESTINATION,{'races':{},'failures':{}})
     originals=read_window(ROOT/'data/horses_details.js')
     if reports_only:
@@ -604,6 +666,9 @@ def collect(tables_only=False, emirates_only=False, limit=12, reports_only=False
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
     if emirates_only:
         collect_emirates(data, originals, limit)
+        write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
+    if hkjc_only:
+        collect_hkjc_local(data, limit)
         write_text(DESTINATION,json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n');return
     if tables_only:
         collect_tables(data, originals)
@@ -725,6 +790,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--tables-only',action='store_true')
     parser.add_argument('--emirates-only', action='store_true')
     parser.add_argument('--reports-only', action='store_true')
+    parser.add_argument('--hkjc-only', action='store_true')
     parser.add_argument('--limit', type=int, default=12)
     args = parser.parse_args()
-    collect(args.tables_only, args.emirates_only, args.limit, args.reports_only)
+    collect(args.tables_only, args.emirates_only, args.limit, args.reports_only, args.hkjc_only)

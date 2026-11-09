@@ -325,7 +325,8 @@ export function createRacing(deps) {
         number:'马号',
         weight:row.weight_unit==='lb'?'负重（磅）':'负重（公斤）',
         sex_age:'性龄',passing:'通过顺序',last_3f:'末段用时（秒）',
-        bodyweight:'马体重（公斤）',trainer_name:'调教师',result_note:'结果说明'
+        bodyweight:row.bodyweight_unit==='lb'?'马体重（磅）':'马体重（公斤）',
+        trainer_name:'调教师',result_note:'结果说明'
       };
       const fields=Object.entries(labels).filter(([key])=>row[key]!=null && !['','-','—'].includes(row[key]));
       if(row.odds_format==='fractional' && row.odds_fractional)fields.unshift(['odds_fractional','赔率制式']);
