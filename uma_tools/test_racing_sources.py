@@ -781,6 +781,19 @@ class ResultEditionTests(unittest.TestCase):
             archive_entrant_profile({**raw, 'records': [{**record, 'source_url': profile_url}]},
                                     'Blakeney', 1966, race, entrant)
 
+    def test_archive_entrant_declared_field_must_include_documented_nonstarters(self):
+        source = 'https://www.ahonoora.com/nderby_1973.html'
+        race = {'date': '1973-05-27', 'course': '東京', 'field': 2, 'distance': 2400,
+                'source_url': source, 'entrants': [{'place': '1'}, {'place': '2'}, {'place': '取消'}]}
+        record = {**race, 'track': '東京', 'place': '2', 'field': 3}
+        raw = {'name': 'アイアン', 'birthday': '1970-05-06', 'source_url': 'https://www.ahonoora.com/iron.html',
+               'parents': [{'name': 'Sire'}, {'name': 'Dam'}], 'records': [record]}
+        self.assertEqual(archive_entrant_profile(raw, 'アイアン', 1970, race, {'place': '2'})['born'], 1970)
+        for changed in ({'entrants': [{'place': '1'}, {'place': '2'}, {'place': '3'}]},
+                        {'source_url': source.replace('1973', '1974')}):
+            with self.assertRaises(ValueError):
+                archive_entrant_profile(raw, 'アイアン', 1970, {**race, **changed}, {'place': '2'})
+
     def test_archive_entrant_accepts_strict_japanese_name_and_direct_observed_href(self):
         raw = {'name': 'タマシユウホウ', 'birthday': '1963-03-29',
                'parents': [{'name': 'サウンドトラック Sound Track'}, {'name': 'ローマ Rhoma'}],

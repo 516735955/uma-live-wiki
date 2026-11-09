@@ -383,12 +383,24 @@ def result_field_supplements(primary, member):
             continue
         if row.get('registered_id') and other.get('registered_id'):
             if row['registered_id']!=other['registered_id']:continue
-        elif normalized(row['horse']['name'])!=normalized(other['horse']['name']):
-            continue
+        else:
+            primary_name = row['horse']['name']
+            source_name = other['horse']['name']
+            same_spelling = normalized(primary_name) == normalized(source_name)
+            historical_kana = (row.get('time') and row['time'] == other.get('time')
+                               and re.fullmatch(r'[ァ-ヺー]+', primary_name)
+                               and re.fullmatch(r'[ァ-ヺー]+', source_name)
+                               and pedigree_name(primary_name) == pedigree_name(source_name))
+            if not same_spelling and not historical_kana:
+                continue
         if row.get('time') and other.get('time') and row['time']!=other['time']:
             continue
         fields={key:other[key] for key in ['odds','popularity','earnings']
                 if row.get(key) in (None,'') and other.get(key) not in (None,'')}
+        registered = other.get('registered_id')
+        if (not row.get('registered_id') and not row.get('nar_id') and not row['horse'].get('url')
+                and not row.get('profile_source') and registered and horse_key(other['horse'].get('url', '')) == registered):
+            fields['registered_id'] = registered
         if other.get('result_note') and not row.get('result_note'):fields['result_note']=other['result_note']
         if 'earnings' in fields:
             if other.get('earnings_currency')!='JPY':fields.pop('earnings')

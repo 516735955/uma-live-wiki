@@ -172,7 +172,17 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
         raise ValueError('Archive entrant parent pair is missing')
     def venue(value):
         value = re.sub(r'^(?:英|愛|仏|独|伊|米|加|豪|新|香港|UAE|沙)・', '', value)
+        if value == 'シャンティイ': value = 'シャンティ'
         return pedigree_name(value)
+    def same_field(row):
+        expected = race.get('field')
+        if not expected or not row.get('field'): return False
+        if row['field'] == expected: return True
+        if not race.get('source_url') or row.get('source_url') != race['source_url']:
+            return False
+        entrants = race.get('entrants', [])
+        nonstarters = sum(entrant.get('place') in ('取消', '除外', '競走除外', '出走取消') for entrant in entrants)
+        return nonstarters > 0 and row['field'] == len(entrants) and len(entrants)-nonstarters == expected
     def same_distance(row):
         distance, expected = row.get('distance'), race.get('distance')
         if not distance or not expected: return False
@@ -185,7 +195,7 @@ def archive_entrant_profile(raw, expected_name, indexed_year, race, entrant):
     matches = [row for row in raw.get('records', []) if row['date'] == race['date']
                and venue(row['track']) == venue(race.get('course', ''))
                and same_distance(row)
-               and row.get('field') and row['field'] == race.get('field')
+               and same_field(row)
                and str(row['place']) == str(entrant['place'])
                and (birthday or (race.get('source_url') and row.get('source_url') == race['source_url']))]
     if len(matches) != 1:
@@ -491,7 +501,7 @@ def profile(html,url):
         if len(cells)==2 and text(cells[0])=='勝負服':
             image=cells[1].find('img',src=True)
             if image:silk_url=urljoin(url,image['src'])
-    date=re.search(r'(\d{4})\s*[.]\s*(\d+)\s*[.]\s*(\d+)',facts.get('生年月日',''))
+    date=re.search(r'(\d{4})\s*年?\s*[.,]\s*(\d+)\s*[.,]\s*(\d+)',facts.get('生年月日',''))
     birthday=f'{int(date[1])}-{int(date[2]):02}-{int(date[3]):02}' if date else ''
     parents=[]
     for pedigree in soup.select('table'):
@@ -515,7 +525,7 @@ def profile(html,url):
         fields=dict(zip(headers,cells));raw=text(fields['年月日'])
         reported_year=re.match(r'^(\d{4})(?:年|\s*[.]\s*\d+\s*月)',raw)
         if reported_year:year=int(reported_year[1])
-        date=re.fullmatch(r'(?:(\d{4})\s*[.]\s*)?(\d+)\s*[.]\s*(\d+)',raw)
+        date=re.fullmatch(r'(?:(\d{4})\s*[.,]\s*)?(\d+)\s*[.,]\s*(\d+)',raw)
         if not date:continue
         year=int(date[1]) if date[1] else year
         if not year:raise ValueError('Public career year missing')

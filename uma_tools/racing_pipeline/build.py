@@ -988,7 +988,7 @@ def build():
             fields=field_updates.get(row.get('number'))
             if fields:
                 row.update(fields)
-                row.setdefault('field_sources', {}).update({key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','result_note']})
+                row.setdefault('field_sources', {}).update({key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','result_note','registered_id']})
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
         if field_updates:race['sources'].append({'label':'netkeiba 赛果补充','url':member['source_url']})
@@ -1009,6 +1009,10 @@ def build():
             if row.get('nar_id'):
                 registered=nar_registered.get(row['nar_id'])
                 hid=horse_identity(originals[nar_proto].get('jbis','')) if nar_proto else registered_to_node.get(registered,'registered-'+registered) if registered else 'nar-'+row['nar_id']
+            elif registered and not row['horse']['url'] and number is not None:
+                old_card = row.get('source_horse_id') or race_id+'-entrant-'+str(entrant_index)
+                if old_card != hid:
+                    former_cards[old_card] = (race_id, number)
             row['horse_id'] = hid; row['zh'] = zh(row['horse']['name']); row['prototype_id'] = nar_proto or row.get('prototype_id','') or prototype_by_jbis.get(hid,'') or prototype_by_registered.get(row.get('registered_id'),'')
             row['zh'],name_source=horse_name(row['horse']['name'],'registered-'+str(registered or ''),'nar-'+str(row.get('nar_id') or ''),hid)
             if row['prototype_id'] and row['place'] in ['**','--','-','']:

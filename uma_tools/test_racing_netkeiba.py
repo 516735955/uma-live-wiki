@@ -1144,6 +1144,26 @@ const missing=key=>({url:url(key),destination:home,body:'HOME'});
         self.assertEqual(result_field_supplements(primary,{**primary,'entrants':[{**row,'horse':{'name':'別の馬'}}]}),{})
         self.assertEqual(result_field_supplements(primary,{**primary,'entrants':[row,row]}),{})
 
+    def test_result_supplement_links_unregistered_runner_to_observed_profile(self):
+        row = {'number': 9, 'place': '1', 'horse': {'name': 'テイトオー', 'url': ''}, 'time': '2:31.1'}
+        primary = {'id': 'jbis-19660529-105-09', 'date': '1966-05-29', 'distance': 2400, 'entrants': [row]}
+        registered = '000a000a35'
+        observed = {**row, 'registered_id': registered,
+                    'horse': {**row['horse'], 'url': f'https://db.sp.netkeiba.com/horse/{registered}/'}}
+        member = {**primary, 'entrants': [observed]}
+        self.assertEqual(result_field_supplements(primary, member), {9: {'registered_id': registered}})
+        for changes in ({'registered_id': '000a000a36'}, {'time': '2:31.2'}, {'number': 10},
+                        {'horse': {**observed['horse'], 'name': 'ソロモン'}}):
+            self.assertEqual(result_field_supplements(primary, {**member, 'entrants': [{**observed, **changes}]}), {})
+        linked = {**row, 'horse': {**row['horse'], 'url': 'https://www.jbis.or.jp/horse/0000034500/'}}
+        self.assertEqual(result_field_supplements({**primary, 'entrants': [linked]}, member), {})
+        old_kana = {**row, 'horse': {'name': 'アカネテンリユウ'}}
+        modern_kana = {**observed, 'horse': {**observed['horse'], 'name': 'アカネテンリュウ'}}
+        self.assertEqual(result_field_supplements({**primary, 'entrants': [old_kana]},
+                                                  {**member, 'entrants': [modern_kana]}), {9: {'registered_id': registered}})
+        self.assertEqual(result_field_supplements({**primary, 'entrants': [{**old_kana, 'time': ''}]},
+                                                  {**member, 'entrants': [modern_kana]}), {})
+
     def test_existing_central_race_can_be_planned_for_missing_fields(self):
         horse={'cids':['new-character'],'netkeiba':'https://db.netkeiba.com/horse/1982103448/'}
         race={'id':'jbis-19840916-106-03','date':'1984-09-16','entrants':[

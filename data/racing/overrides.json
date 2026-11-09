@@ -67005,7 +67005,21 @@
     },
     "jbis-19841125-105-10": {
       "entrant_updates": {
-        "jbis-19841125-105-10-entrant-2": {"expected_name": "ベッドタイム", "profile_source": "https://www.ahonoora.com/bedtime.html"}
+        "jbis-19841125-105-10-entrant-2": {"expected_name": "ベッドタイム", "profile_source": "https://www.ahonoora.com/bedtime.html"},
+        "jbis-19841125-105-10-entrant-4": {"expected_name": "マジェスティーズプリンス", "registered_id": "1979109006", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-5": {"expected_name": "ウイン", "registered_id": "1980109007", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-6": {"expected_name": "キーウイ", "registered_id": "1977109002", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-7": {"expected_name": "ストロベリーロード", "registered_id": "1979109007", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-8": {"expected_name": "バウンティーホーク", "registered_id": "1980109005", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-9": {"expected_name": "ウェルノール", "registered_id": "1981109000", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-11": {"expected_name": "エスプリデュノール", "registered_id": "1980109002", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-12": {"expected_name": "カイザーシュテルン", "registered_id": "1978109008", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
+        "jbis-19841125-105-10-entrant-13": {
+          "expected_name": "バウンディングアウェイ",
+          "horse": {"name": "バウンディングアウェイ", "en": "Bounding Away", "url": "", "born": 1981, "profile": {"性別": "牝", "産地": "加拿大"}},
+          "sire": {"name": "Vice Regent"}, "dam": {"name": "Bambee T.T."},
+          "parent_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"
+        }
       }
     },
     "jbis-19851124-105-10": {
