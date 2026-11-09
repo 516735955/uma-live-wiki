@@ -493,6 +493,8 @@ def build():
     historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**curated_results}
     for key, custom in overrides.get('races', {}).items():
         apply_entrant_updates(historical_races.get(key, {}), custom.get('entrant_updates', {}), custom.get('nonstarters', []))
+        if key in historical_races and 'published_prizes' in custom:
+            historical_races[key]['published_prizes'] = deepcopy(custom['published_prizes'])
     for raw in curated_results.values():
         for row in raw['entrants']:
             for field,default in {'number':None,'margin':'','time':'','earnings':None,'sex_age':'','jockey':{},'horse':{},'sire':{},'dam':{}}.items():
