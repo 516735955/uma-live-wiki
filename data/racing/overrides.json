@@ -66841,7 +66841,8 @@
         "report-19901017-henry-p-russell-handicap-horse-riverwarden": {"expected_name": "River Warden", "horse": {"name": "River Warden", "url": "", "born": 1986, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Riverman"}, "dam": {"name": "Sweet Simone"}, "parent_source": "https://www.france-sire.com/userfiles/Hunt%20%28Dispersal%29.pdf"},
         "report-19901017-henry-p-russell-handicap-horse-polarboy": {"expected_name": "Polar Boy", "horse": {"name": "Polar Boy", "url": "", "born": 1986, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Northern Baby"}, "dam": {"name": "Padelia"}, "parent_source": "https://www.tattersalls.com/cat/july/july2005.pdf"},
         "report-19901017-henry-p-russell-handicap-horse-brisque": {"expected_name": "Brisque", "horse": {"name": "Brisque", "url": "", "profile": {"性別": "牡", "産地": "澳大利亚"}}, "sire": {"name": "Full On Aces"}, "dam": {"name": "Mareega"}, "parent_source": "https://tasracingcorporate.com.au/wp-content/uploads/2012/11/12905349_78tasracingthoroughbredra.pdf"},
-        "report-19901017-henry-p-russell-handicap-horse-greenbarb": {"expected_name": "Green Barb", "horse": {"name": "Green Barb", "url": "", "born": 1985, "profile": {"性別": "セン"}}, "sire": {"name": "Green Dancer"}, "dam": {"name": "Barbs Compact"}, "parent_source": "https://apps.keeneland.com/sales/Nov02/pdfs/book4.pdf"}
+        "report-19901017-henry-p-russell-handicap-horse-greenbarb": {"expected_name": "Green Barb", "horse": {"name": "Green Barb", "url": "", "profile": {"性別": "セン"}}, "sire": {"name": "Green Dancer"}, "dam": {"name": "Barbs Compact"}, "parent_source": "https://apps.keeneland.com/sales/Nov02/pdfs/book4.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-davon": {"expected_name": "Davon", "profile_source": "https://www.latimes.com/archives/la-xpm-1990-12-25-sp-7211-story.html"}
       }
     },
     "phalaris-1988-bernard-baruch-h": {
@@ -66866,6 +66867,13 @@
         "phalaris-1988-bowling-green-h-horse-topguest": {"expected_name": "Top Guest", "horse": {"name": "Top Guest", "url": "", "born": 1983, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "爱尔兰"}}, "sire": {"name": "Be My Guest", "url": "https://www.jbis.or.jp/horse/0000335936/"}, "dam": {"name": "Topsy"}, "parent_source": "https://old.hba.or.jp/english/pdf/2019summer_day2.pdf"},
         "phalaris-1988-bowling-green-h-horse-kadial": {"expected_name": "Kadial (IRE)", "horse": {"name": "Kadial (IRE)", "url": "", "born": 1983, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "爱尔兰"}}, "sire": {"name": "Niniski", "url": "https://www.jbis.or.jp/horse/0000336870/"}, "dam": {"name": "Khadaeen"}, "parent_source": "https://www.jbis.or.jp/horse/0000336870/sire/mainall/"},
         "phalaris-1988-bowling-green-h-horse-dawnothedance": {"expected_name": "Dawn o' the Dance", "horse": {"name": "Dawn o' the Dance", "url": "", "born": 1983, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Green Dancer"}, "dam": {"name": "Precocious Lass"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1997/tdn970126.pdf", "profile_source": "https://www.jbis.jp/horse/brother/0000831061/"},
+        "phalaris-1988-bowling-green-h-horse-inisheer": {
+          "expected_name": "Inisheer",
+          "horse": {"name": "Inisheer", "url": "", "born": 1983, "profile": {"性別": "牡", "産地": "英国"}},
+          "sire": {"name": "Try My Best"}, "dam": {"name": "Tulalanee"},
+          "profile_source": "https://www.pedigreequery.com/inisheer2",
+          "parent_source": "https://secure.tattersalls.ie/cat/novb/2008/BFS%2008.pdf"
+        },
         "phalaris-1988-bowling-green-h-horse-blazingbart": {"expected_name": "Blazing Bart", "horse": {"name": "Blazing Bart", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "The Bart"}, "parent_source": "https://old.hba.or.jp/english/pdf/2019autumn-e-bt1.pdf"},
         "phalaris-1988-bowling-green-h-horse-barood": {"expected_name": "Barood", "horse": {"name": "Barood", "url": "", "born": 1983, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Magesterial"}, "dam": {"name": "Cantadora II"}, "parent_source": "https://www.france-galop.com/en/racing/detail/1986/P/Z0k0MEZwRjRBSFVyQ0s5cHRLM3ZoZz09"},
         "phalaris-1988-bowling-green-h-horse-iades": {"expected_name": "Iades (FR)", "horse": {"name": "Iades (FR)", "url": "", "born": 1982, "profile": {"生年月日": "1982-04-16", "性別": "牡", "毛色": "鹿毛", "産地": "法国"}}, "sire": {"name": "Shirley Heights", "url": "https://www.jbis.or.jp/horse/0000335305/"}, "dam": {"name": "Isabella Moretti"}, "parent_source": "https://db.sp.netkeiba.com/horse/1982109007/"},
@@ -67064,6 +67072,13 @@
     "phalaris-1989-manhattan-h": {
       "entrant_updates": {
         "phalaris-1989-manhattan-h-horse-ballyblue": {"expected_name": "Bally Blue", "horse": {"name": "Bally Blue", "url": "", "profile": {"性別": "セン"}}, "sire": {"name": "Alydar"}, "dam": {"name": "Blue Lass"}, "parent_source": "https://www.fasigtipton.com/sites/default/files/2018-07/FTSAUG2003cat.PDF"},
+        "phalaris-1989-manhattan-h-horse-hamza": {
+          "expected_name": "Hamza",
+          "horse": {"name": "Hamza", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国肯塔基州"}},
+          "sire": {"name": "Northern Dancer", "url": "https://www.jbis.jp/horse/0000334002/"}, "dam": {"name": "Val Gardena"},
+          "profile_source": "https://www.pedigreequery.com/hamza",
+          "parent_source": "https://www.fasigtipton.com/sites/default/files/2018-07/FTMFEB2005cat.PDF"
+        },
         "phalaris-1989-manhattan-h-horse-allhandsondeck": {"expected_name": "All Hands on Deck", "horse": {"name": "All Hands on Deck", "url": "", "born": 1982, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Topsider"}, "dam": {"name": "Aware"}, "parent_source": "https://www.pzhk.pl/wp-content/uploads/Km_VII-3.pdf"},
         "phalaris-1989-manhattan-h-horse-salemdrive": {"expected_name": "Salem Drive", "horse": {"name": "Salem Drive", "url": "", "born": 1982, "profile": {"生年月日": "1982-03-04", "性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Darby Creek Road"}, "dam": {"name": "Northern Sunset"}, "parent_source": "https://www.jbis.or.jp/horse/0000151256/"},
         "phalaris-1989-manhattan-h-horse-alwasmi": {"expected_name": "Alwasmi", "horse": {"name": "Alwasmi", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Northern Dancer"}, "dam": {"name": "Height of Fashion"}, "parent_source": "https://www.jbis.jp/horse/0000393122/pedigree/broodmare/"},
@@ -67168,10 +67183,24 @@
       "source_url": "https://www.latimes.com/archives/la-xpm-1990-07-24-sp-943-story.html",
       "additional_sources": [{"label": "大男孩生涯赛历", "url": "https://www.ahonoora.com/my_big_boy.html"}],
       "entrants": [
-        {"place": "1", "horse": {"name": "School for Scandal"}, "jockey": {"name": "Jean-Luc Samyn"}, "time": "2:07", "earnings": 28200},
+        {
+          "place": "1",
+          "horse": {"name": "School for Scandal", "url": "", "born": 1986, "profile": {"性別": "セン", "毛色": "鹿毛", "産地": "美国"}},
+          "jockey": {"name": "Jean-Luc Samyn"}, "time": "2:07", "earnings": 28200,
+          "sire": {"name": "Topsider", "url": "https://www.jbis.jp/horse/0000336769/"},
+          "dam": {"name": "Class Day", "url": "https://www.jbis.jp/horse/0000408570/"},
+          "profile_source": "https://www.jbis.jp/horse/0000341627/",
+          "parent_source": "https://www.jbis.jp/horse/0000341627/"
+        },
         {"place": "2", "horse": {"name": "Bally Blue", "profile": {"性別": "セン"}}, "margin": "3/4 马身", "sire": {"name": "Alydar"}, "dam": {"name": "Blue Lass"}, "parent_source": "https://www.fasigtipton.com/sites/default/files/2018-07/FTSAUG2003cat.PDF"},
         {"place": "3", "horse": {"name": "My Big Boy", "url": "https://www.jbis.or.jp/horse/0000161741/"}, "prototype_id": "my_big_boy", "number": 2, "jockey": {"name": "C.アントレー"}, "margin": "1/2 马身", "weight": 54, "popularity": 1, "career_source": "https://www.ahonoora.com/my_big_boy.html"},
-        {"place": "4", "horse": {"name": "Green Flag"}}
+        {
+          "place": "4",
+          "horse": {"name": "Green Flag", "url": "", "born": 1986, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "美国肯塔基州"}},
+          "sire": {"name": "Green Dancer", "url": "https://www.jbis.jp/horse/0000335293/"}, "dam": {"name": "Coy Maid"},
+          "profile_source": "https://www.pedigreequery.com/green+flag",
+          "parent_source": "https://www.racingpost.com/results/85/warwick/1989-07-04/95924"
+        }
       ]
     },
     "jbis-19700505-106-11": {

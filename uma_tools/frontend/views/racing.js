@@ -1,4 +1,4 @@
-export const bindings = ['racingActive','racingKind','racingDetail','racingContent','racingList','racingTotal','racingPage','racingPageCount','racingPages','racingQuery','racingTab','racingRole','racingRow','racingCard','racingError','racingLoading','racingFilters','racingFilter','racingLabel','racingTabs','racingHref','racingLink','racingSetTab','racingSetRole','racingToggleRow','racingOpenCard','racingCloseCard','racingSearch','racingNumber','racingHonor','loadRacingPedigree','characterImage','characterColor','routes'];
+export const bindings = ['racingActive','racingKind','racingDetail','racingContent','racingList','racingTotal','racingPage','racingPageCount','racingPages','racingQuery','racingTab','racingRole','racingRow','racingCard','racingError','racingLoading','racingFilters','racingFilter','racingLabel','racingTabs','racingHref','racingLink','racingSetTab','racingSetRole','racingToggleRow','racingResultDetails','racingOpenCard','racingCloseCard','racingSearch','racingNumber','racingHonor','loadRacingPedigree','characterImage','characterColor','routes'];
 const winnerCell = `<a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
             <button v-else-if="row.winner_card_id" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
             <template v-else>{{ row.winner }}</template>`;
@@ -224,7 +224,7 @@ export const template = `
                   <span class="racing-name-line">
                     <a v-if="row.prototype_id" class="text-link" :href="racingHref('horses',row.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.zh }}</a>
                     <button v-else class="racing-name-button" @click="racingOpenCard(row.horse_id)">{{ row.zh }}</button>
-                    <button class="text-link racing-inline-expand" :aria-expanded="racingRow===String(row.row_id)" @click="racingToggleRow(String(row.row_id))">{{ racingRow===String(row.row_id)?'收起':'详情' }}</button>
+                    <button v-if="racingResultDetails[row.row_id]?.length" class="text-link racing-inline-expand" :aria-expanded="racingRow===String(row.row_id)" @click="racingToggleRow(String(row.row_id))">{{ racingRow===String(row.row_id)?'收起':'详情' }}</button>
                   </span>
                   <a v-if="row.cid" class="racing-character" :href="routes.characters(row.cid)" @click="racingLink($event,$event.currentTarget.href)">
                     <img v-if="characterImage(row.cid)" v-media-src="characterImage(row.cid)" alt="">{{ characterName(row.cid) }}</a>
@@ -234,11 +234,8 @@ export const template = `
                 <td class="num">{{ row.odds_format==='fractional' ? row.odds_fractional : row.odds_format==='to_one' && row.odds!=null ? racingNumber(row.odds)+':1' : racingNumber(row.odds) }}</td>
                 <td class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit) }}</td>
               </tr>
-              <tr v-if="racingRow===String(row.row_id)" class="racing-row-detail"><td colspan="8"><dl class="entity-meta">
-                    <div v-if="row.odds_format==='fractional'"><dt>赔率制式</dt><dd>分数赔率</dd></div>
-                    <template v-for="(label,key) in {frame:racingContent.country==='日本'?'框号':'档位',number:'马号',weight:row.weight_unit==='lb'?'负重（磅）':'负重（公斤）',sex_age:'性龄',passing:'通过顺序',last_3f:'末段用时（秒）',bodyweight:'马体重（公斤）',trainer_name:'调教师',result_note:'结果说明'}" :key="key">
-                      <div v-if="row[key]!=null && !['','-','—'].includes(row[key])"><dt>{{ label }}</dt><dd><a v-if="key==='trainer_name' && row.trainer_id" class="text-link" :href="racingHref('people',row.trainer_id,{role:'trainer'})" @click="racingLink($event,$event.currentTarget.href)">{{ row[key] }}</a><template v-else>{{ row[key] }}</template></dd></div>
-                    </template>
+              <tr v-if="racingRow===String(row.row_id) && racingResultDetails[row.row_id]?.length" class="racing-row-detail"><td colspan="8"><dl class="entity-meta">
+                    <div v-for="[key,label] in racingResultDetails[row.row_id]" :key="key"><dt>{{ label }}</dt><dd><a v-if="key==='trainer_name' && row.trainer_id" class="text-link" :href="racingHref('people',row.trainer_id,{role:'trainer'})" @click="racingLink($event,$event.currentTarget.href)">{{ row[key] }}</a><template v-else>{{ key==='odds_fractional'?'分数赔率':row[key] }}</template></dd></div>
                   </dl></td></tr>
             </template></tbody>
         </table></ui-table-scroll>

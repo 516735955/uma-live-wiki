@@ -317,6 +317,21 @@ export function createRacing(deps) {
   const racingCourseGroupOpen=id=>racingCourseOpen.value.includes(id);
   function racingToggleCourseGroup(id){finishRecordInput();racingCourseOpen.value=racingCourseGroupOpen(id)?racingCourseOpen.value.filter(value=>value!==id):[...racingCourseOpen.value,id];deps.pushUrl();}
   const racingRecordHref=row=>racingHref('races',row.id||row.race_id,row.row_id?{row:String(row.row_id)}:{});
+  const racingResultDetails=deps.computed(()=>{
+    const result=racingKind.value==='races'?racingContent.value:null;
+    return Object.fromEntries((result?.entrants||[]).map(row=>{
+      const labels={
+        frame:result.country==='日本'?'框号':'档位',
+        number:'马号',
+        weight:row.weight_unit==='lb'?'负重（磅）':'负重（公斤）',
+        sex_age:'性龄',passing:'通过顺序',last_3f:'末段用时（秒）',
+        bodyweight:'马体重（公斤）',trainer_name:'调教师',result_note:'结果说明'
+      };
+      const fields=Object.entries(labels).filter(([key])=>row[key]!=null && !['','-','—'].includes(row[key]));
+      if(row.odds_format==='fractional' && row.odds_fractional)fields.unshift(['odds_fractional','赔率制式']);
+      return [row.row_id,fields];
+    }));
+  });
   function racingRestoreLocation(){
     Vue.nextTick(()=>{
       if(racingCardId.value)document.querySelector('.racing-sheet .sheet-close')?.focus({preventScroll:true});
@@ -368,7 +383,7 @@ export function createRacing(deps) {
     racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,
     racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,
     racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,
-    racingToggleRow,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,
+    racingToggleRow,racingResultDetails,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,
     racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,
     racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRecordInput,
     racingRecordFinishInput:finishRecordInput,
