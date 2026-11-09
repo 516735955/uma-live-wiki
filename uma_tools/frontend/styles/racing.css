@@ -145,7 +145,11 @@
  .racing-results th:nth-child(2),.racing-results tr:not(.racing-row-detail) > td:nth-child(2) { width:190px; min-width:190px; max-width:190px; }
 }
 @media(max-width:420px) {
- .racing-results th:first-child,.racing-results tr:not(.racing-row-detail) > td:first-child { width:52px; min-width:52px; max-width:52px; padding-inline:8px; }
- .racing-results th:nth-child(2),.racing-results tr:not(.racing-row-detail) > td:nth-child(2) { left:52px; width:190px; min-width:190px; max-width:190px; box-sizing:border-box; }
+ .racing-results { --result-rank-width:46px; --result-name-width:clamp(146px,42vw,176px); }
+ .racing-results th:first-child,.racing-results tr:not(.racing-row-detail) > td:first-child { width:var(--result-rank-width); min-width:var(--result-rank-width); max-width:var(--result-rank-width); padding-inline:6px; }
+ .racing-results th:nth-child(2),.racing-results tr:not(.racing-row-detail) > td:nth-child(2) { left:var(--result-rank-width); width:var(--result-name-width); min-width:var(--result-name-width); max-width:var(--result-name-width); padding-inline:8px; box-sizing:border-box; }
+ .racing-name-line { flex-wrap:wrap; column-gap:6px; row-gap:0; }
+ .racing-name-line > :first-child { max-width:100%; }
+ .racing-inline-expand { padding-inline:4px; }
  .racing-detail .horse-row > a.horse-row-go { display:block; grid-column:2; justify-self:start; }
 }
