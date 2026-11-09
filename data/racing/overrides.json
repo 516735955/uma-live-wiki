@@ -67661,6 +67661,24 @@
         "ahonoora-forever_young": {"expected_name": "Forever Young", "earnings": 2130003, "earnings_currency": "AED", "earnings_unit": 1, "field_sources": {"earnings": "https://www.thoroughbreddailynews.com/wp-content/uploads/2024/12/ForeverYoungPedigreeTokyoDaishoten.pdf"}}
       }
     },
+    "archive-dubaisc_2021": {
+      "published_prizes": [
+        {"kind": "published", "title": "公布赏金", "currency": "USD", "unit": 1, "amounts": [{"place": null, "amount": 5000000},{"place": 1, "amount": 2900000},{"place": 2, "amount": 1000000},{"place": 3, "amount": 500000},{"place": 4, "amount": 250000},{"place": 5, "amount": 150000},{"place": 6, "amount": 100000}], "source_url": "https://emiratesracing.com/racecard/2021-03-27/8/results"}
+      ],
+      "sources": [
+        {"label": "同期赛果 · 实得赏金", "url": "https://www.thoroughbreddailynews.com/gosdens-day-to-remember-as-mishriff-lands-sheema-classic/"},
+        {"label": "迪拜赛马俱乐部比赛回放", "url": "https://www.youtube.com/watch?v=kZyecdKTQRc"}
+      ],
+      "entrant_updates": {
+        "ahonoora-mishriff": {"expected_name": "Mishriff", "frame": 10, "field_sources": {"frame": "https://emiratesracing.com/racecard/2021-03-27/8/results", "earnings": "https://www.thoroughbreddailynews.com/gosdens-day-to-remember-as-mishriff-lands-sheema-classic/"}, "earnings": 2900000, "earnings_currency": "USD", "earnings_unit": 1},
+        "ahonoora-chrono_genesis": {"expected_name": "Chrono Genesis", "frame": 8, "field_sources": {"frame": "https://emiratesracing.com/racecard/2021-03-27/8/results", "earnings": "https://www.thoroughbreddailynews.com/gosdens-day-to-remember-as-mishriff-lands-sheema-classic/"}, "earnings": 1000000, "earnings_currency": "USD", "earnings_unit": 1},
+        "ahonoora-loves_only_you": {"expected_name": "Loves Only You", "frame": 9, "field_sources": {"frame": "https://emiratesracing.com/racecard/2021-03-27/8/results", "earnings": "https://www.thoroughbreddailynews.com/gosdens-day-to-remember-as-mishriff-lands-sheema-classic/"}, "earnings": 500000, "earnings_currency": "USD", "earnings_unit": 1},
+        "archive-dubaisc_2021-entrant-4": {"expected_name": "Walton Street", "frame": 5, "field_sources": {"frame": "https://emiratesracing.com/racecard/2021-03-27/8/results"}},
+        "archive-dubaisc_2021-entrant-5": {"expected_name": "Dubai Future", "frame": 7, "field_sources": {"frame": "https://emiratesracing.com/racecard/2021-03-27/8/results"}},
+        "archive-dubaisc_2021-entrant-6": {"expected_name": "Star Safari", "frame": 6, "field_sources": {"frame": "https://emiratesracing.com/racecard/2021-03-27/8/results"}},
+        "archive-dubaisc_2021-entrant-9": {"expected_name": "Simsir", "frame": 4, "field_sources": {"frame": "https://emiratesracing.com/racecard/2021-03-27/8/results"}}
+      }
+    },
     "archive-dubaiwc_2025": {
       "prize_conditions": [
         {"kind": "published", "title": "公布赏金", "currency": "USD", "unit": 1, "amounts": [{"place": null, "amount": 12000000}, {"place": 1, "amount": 6960000}, {"place": 2, "amount": 2400000}, {"place": 3, "amount": 1200000}, {"place": 4, "amount": 600000}, {"place": 5, "amount": 360000}, {"place": 6, "amount": 240000}, {"place": 7, "amount": 120000}, {"place": 8, "amount": 120000}], "source_url": "https://drcwebblob.blob.core.windows.net/drcwebmediacontent/2025/04/2025%20DWC%20Digital%20RP%20Eng.pdf"}

@@ -512,6 +512,16 @@ class ResultEditionTests(unittest.TestCase):
             with self.assertRaises(ValueError): operator_course_photos(changed, source, 'サンシーロ')
         with self.assertRaises(ValueError): operator_course_photos(html, source, 'カパネッレ')
 
+    def test_emirates_shared_race_clock_does_not_become_individual_times(self):
+        from racing_pipeline.emirates import retain_individual_times
+        rows = [{'place': place, 'time': '2:26.65'} for place in ['1', '2', '3', '取消']]
+        retain_individual_times(rows)
+        self.assertEqual([row['time'] for row in rows], ['2:26.65', '', '', ''])
+        rows = [{'place': place, 'time': clock} for place, clock in
+                [('1', '2:04.38'), ('2', '2:04.55'), ('3', '2:04.55'), ('中止', '2:04.55')]]
+        retain_individual_times(rows)
+        self.assertEqual([row['time'] for row in rows], ['2:04.38', '2:04.55', '2:04.55', ''])
+
     def test_emirates_meeting_checks_date_course_and_observed_fragment(self):
         from racing_pipeline.emirates import meeting
         source = 'https://emiratesracing.com/racecard/2010-03-04/all/results'

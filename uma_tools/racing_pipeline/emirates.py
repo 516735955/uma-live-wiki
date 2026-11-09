@@ -19,6 +19,16 @@ def name_key(value):
     return re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', value).encode('ascii', 'ignore').decode().casefold())
 
 
+def retain_individual_times(entrants):
+    """Older ERA tables repeat the winning time on every starter's row."""
+    starters = [row for row in entrants if row['place'] != '取消']
+    clocks = {row.get('time') for row in starters}
+    shared_clock = len(starters) > 2 and len(clocks) == 1 and None not in clocks and '' not in clocks
+    for row in entrants:
+        if not row['place'].isdigit() or shared_clock and row['place'] != '1':
+            row['time'] = ''
+
+
 def meeting(html, source, day, course):
     parsed = urlsplit(source)
     if parsed.hostname != 'emiratesracing.com' or parsed.path != '/racecard/'+day+'/all/results':
@@ -119,6 +129,7 @@ def full_result(html, links, expected, horse):
         if expected.get('surface') and surface != expected['surface']:
             raise ValueError('ERA surface conflicts with the career')
         own[0]['prototype_id'] = horse['id']
+        retain_individual_times(entrants)
         matches.append({'id': 'era-'+expected['date'].replace('-', '')+'-'+str(race_number),
             'date': expected['date'], 'name': expected['name'], 'en': heading,
             'number': race_number, 'course': expected['track'], 'distance': int(distance[1].replace(',', '')), 'field': len(starters),
