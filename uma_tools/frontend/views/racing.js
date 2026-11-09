@@ -13,7 +13,11 @@ const recordTable = rows => `
       <tr v-for="row in ${rows}" :key="row.id || row.race_id || row.record_id">
         <td><template v-if="racingKind==='events'"><a class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.date }}</a><span v-if="row.race && row.race!==racingContent.zh" class="racing-edition-name">{{ row.race }}</span></template><template v-else>{{ row.date }}</template></td>
         <td v-if="racingKind==='events'">${winnerCell}</td>
-        <td v-if="racingKind!=='events'"><a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a><a v-else-if="row.source_url" class="text-link" :href="row.source_url" target="_blank" rel="noopener">{{ row.race }}</a><template v-else>{{ row.race }}</template></td>
+        <td v-if="racingKind!=='events'">
+          <a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a>
+          <a v-else-if="row.source_url" class="text-link" :href="row.source_url" target="_blank" rel="noopener" :aria-label="row.race+' · 外部来源'">{{ row.race }} ↗</a>
+          <template v-else>{{ row.race }}</template>
+        </td>
         <td v-if="racingKind==='people'"><a class="text-link" :href="racingHref('horses',row.horse_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.horse }}</a></td>
         <td v-else-if="racingKind==='courses'">${winnerCell}</td>
         <td v-else><a v-if="row.course_id" class="text-link" :href="racingHref('courses',row.course_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.course }}</a><template v-else>{{ row.course }}</template></td>
@@ -187,7 +191,7 @@ export const template = `
             <span class="credit-role-tag">{{ label }}</span>
           </div>
           <details v-for="honor in racingContent.honors.filter(h=>h.category===category)" :key="honor.id" :id="'honor-'+honor.id" class="racing-honor">
-            <summary>{{ honor.title }}<span>{{ honor.years?.join('、') }}</span>
+            <summary>{{ honor.title }}<span>{{ honor.period || honor.years?.join('、') }}</span>
             </summary>
             <p class="horse-paragraph">{{ honor.definition }}</p>
             <div class="hero-chip-row">

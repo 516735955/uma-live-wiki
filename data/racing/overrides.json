@@ -46224,7 +46224,7 @@
     "B.ソーンバーグ": "B.索恩伯格",
     "P.デイ": "帕特·戴伊",
     "A.コルデロJr.": "安赫尔·科尔德罗二世",
-    "H.カスティーヨJr.": "H.卡斯蒂略二世",
+    "H.カスティーヨJr.": "埃贝托·卡斯蒂略二世",
     "R.カスティーヨ": "R.卡斯蒂略",
     "A.フラー": "A.富勒",
     "R.チボーJr.": "R.蒂博二世",
@@ -47959,13 +47959,25 @@
       "description": "法国平地赛骑师，曾多次赢得法国经典赛，退役后担任法国全国骑师协会主席。",
       "facts": [["生日", "1945-03-20"]],
       "paragraphs": [
-        {"title": "法国与海外赛场", "text": "菲利珀龙曾在1974年、1979年和1989年赢得法国二千坚尼；1979年，他与爱尔兰河搭档，另取杰克勒马华大赛和隆尚磨坊大赛冠军。他也曾赴海外参赛，于1974年赢得华盛顿国际赛。"},
+        {"title": "法国与海外赛场", "text": "菲利珀龙曾在1974年、1979年和1989年赢得法国二千坚尼。1979年，他与爱尔兰河搭档，另取杰克勒马华大赛和隆尚磨坊大赛冠军。海外胜利包括1974年华盛顿国际赛和1990年香港打吡大赛，后者由他策骑Reliable Source取得。"},
         {"title": "骑师事务", "text": "退役后，他参与骑师职业事务，曾担任法国全国骑师协会主席。法国参议院2001年的赛马与博彩业调查将其列为协会主席及受访者。"}
       ],
       "sources": [
         {"label": "维基百科 · Maurice Philipperon生涯", "url": "https://en.wikipedia.org/wiki/Maurice_Philipperon"},
-        {"label": "法国参议院 · 骑师协会及行业调查", "url": "https://www.senat.fr/rap/r01-223/r01-2231.pdf"}
+        {"label": "法国参议院 · 骑师协会及行业调查", "url": "https://www.senat.fr/rap/r01-223/r01-2231.pdf"},
+        {"label": "香港赛马会 · 打吡历届冠军", "url": "https://res.hkjc.com/campaigns/wp-content/uploads/sites/832/derby-media-guide-eng-2025.pdf"}
       ]
+    },
+    "person-h.カスティーヨjr.": {
+      "en": "Heberto Castillo Jr.",
+      "aliases": ["H.卡斯蒂略二世", "H. Castillo Jr.", "Herberto Castillo Jr."],
+      "description": "在美国赛场出赛的骑手，曾策骑大男孩赢得泛美让磅赛。",
+      "facts": [["生涯胜场", "2,113场"]],
+      "paragraphs": [
+        {"title": "佛罗里达赛场", "text": "1990年，卡斯蒂略在湾流园策骑大男孩赢得泛美让磅赛。1993年和1994年，他两次策骑Pistols and Roses赢得唐恩让磅赛。"},
+        {"title": "纽约赛场", "text": "1999年，他策骑Vision and Verse在贝尔蒙特锦标获第二。次年，他在同一赛场策骑Yankee Victor赢得大都会让磅赛。美国赛马会记录他的生涯胜场为2,113场。"}
+      ],
+      "sources": [{"label": "湾流园 · 泛美让磅赛历届冠军", "url": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/3amAKupe2GcsY68Vvw3Hpn/19a8b175e3022a04aea971f0742e896c/GulfstreamMediaGuide_Sec2_p81-156_FINAL.pdf"}, {"label": "美国赛马会 · 生涯统计与历届锦标记录", "url": "https://www.thejockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf"}]
     },
     "person-p.ブドー": {
       "en": "Pierre-Charles Boudot",
@@ -64089,7 +64101,7 @@
         },
         {
           "title": "四岁赛季",
-          "text": "2025 年赢得沙特杯和育马者杯经典大赛，获评当年 JRA 年度代表马、最优秀四岁以上牡马和最优秀泥地马。"
+          "text": "2025 年赢得沙特杯和育马者杯经典大赛，获评当年 JRA 年度代表马、最优秀四岁以上牡马和最优秀泥地马，并获美国日蚀奖最优秀成年泥地牡马。"
         },
         {
           "title": "五岁赛季",
@@ -64117,11 +64129,18 @@
         "总赏金": "67 万 4225 新西兰元；167 万 9495 澳元"
       },
       "career_updates": {
+        "1985-12-26": {
+          "source": "https://www.aucklandracing.co.nz/remembering-bonecrusher-the-great-bonecrusher-stakes-day/"
+        },
         "1989-01-08": {
           "date": "1989-01-28",
           "source": "https://loveracing.nz/Common/SystemTemplates/Modal/EntryDetail.aspx?DisplayContext=Modal&HorseID=5222"
         }
       },
+      "honors": [
+        {"id": "award-nz-horse-of-the-year-1986", "category": "award", "title": "新西兰年度代表马", "years": [1986], "period": "1985/86 赛季", "definition": "三岁赛季结束后当选新西兰年度代表马。", "races": [], "sources": [{"label": "奥克兰纯血赛马会 · 生涯与表彰", "url": "https://www.aucklandracing.co.nz/remembering-bonecrusher-the-great-bonecrusher-stakes-day/"}], "featured": true},
+        {"id": "award-au-horse-of-the-year-1987", "category": "award", "title": "澳大利亚年度代表马", "years": [1987], "period": "1986/87 赛季", "definition": "澳大利亚赛马年鉴列碎骨机和普莱西德方舟为该赛季两套评选的获奖马。", "races": [], "sources": [{"label": "澳大利亚赛马年鉴 · 历年获奖名单", "url": "https://www.racingaustralia.horse/fact-book/Page_1_27_ARB.pdf"}], "featured": true}
+      ],
       "sources": [
         {
           "label": "新西兰纯血马育种协会 · 殿堂与生涯统计",
@@ -64133,7 +64152,11 @@
       "career_updates": {
         "1986-05-11": {"track": "カパネッレ", "source_label": "《团结报》同期赛马报道", "source": "https://archivio.unita.news/assets/derived/1986/09/21/issue_full.pdf#page=20"},
         "1986-09-21": {"track": "サンシーロ", "source_label": "《团结报》当日赛事报道", "source": "https://archivio.unita.news/assets/derived/1986/09/21/issue_full.pdf#page=20"},
-        "1987-11-18": {"date": "1987-11-08", "source_label": "《团结报》同期赛果报道", "source": "https://archivio.unita.news/assets/derived/1987/11/09/issue_full.pdf#page=18"}
+        "1987-05-14": {"source": "https://www.grandeippicaitaliana.it/albo-doro-premio-presidente-della-repubblica/"},
+        "1987-06-07": {"source": "https://www.ippodromisnai.it/gallop-races-winner/?lang=en"},
+        "1987-11-18": {"date": "1987-11-08", "source_label": "《团结报》同期赛果报道", "source": "https://archivio.unita.news/assets/derived/1987/11/09/issue_full.pdf#page=18"},
+        "1988-05-15": {"source": "https://www.grandeippicaitaliana.it/albo-doro-premio-presidente-della-repubblica/"},
+        "1988-06-19": {"source": "https://www.ippodromisnai.it/gallop-races-winner/?lang=en"}
       },
       "paragraphs": [
         {
@@ -64161,6 +64184,9 @@
       ]
     },
     "my_big_boy": {
+      "career_updates": {
+        "1990-04-14": {"earnings": 180000, "earnings_currency": "USD", "earnings_unit": 1, "source": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/3amAKupe2GcsY68Vvw3Hpn/19a8b175e3022a04aea971f0742e896c/GulfstreamMediaGuide_Sec2_p81-156_FINAL.pdf"}
+      },
       "paragraphs": [
         {
           "title": "简介",
@@ -64216,6 +64242,7 @@
     },
     "pay_the_butler": {
       "career_updates": {
+        "1988-05-28": {"earnings": 118620, "earnings_currency": "USD", "earnings_unit": 1, "source": "https://www.thejockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf"},
         "1989-03-07": {"surface": "ダート", "condition": "sloppy", "source_label": "湾流园 · 官方历届赛果", "source": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/3amAKupe2GcsY68Vvw3Hpn/19a8b175e3022a04aea971f0742e896c/GulfstreamMediaGuide_Sec2_p81-156_FINAL.pdf"}
       },
       "paragraphs": [
@@ -68597,10 +68624,11 @@
     "maruzensky": [{"year": "1976", "title": "最優秀2歳牡馬", "source": "https://uma-furusato.com/search_horse/0000069360.html"}],
     "katsuragiace": [{"year": "1984", "title": "最優秀5歳以上牡馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1980101425.html"}],
     "mejiroramonu": [
-      {"year": "1985", "title": "最優秀3歳牝馬", "age_system": "original", "source": "https://dir.netkeiba.com/keibamatome/detail.html?no=2637"},
-      {"year": "1986", "title": "最優秀4歳牝馬", "age_system": "original", "source": "https://dir.netkeiba.com/keibamatome/detail.html?no=2637"}
+      {"year": "1985", "title": "最優秀3歳牝馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1983103914.html"},
+      {"year": "1986", "title": "最優秀4歳牝馬", "age_system": "original", "source": "https://jra-van.jp/fun/memorial/1983103914.html"}
     ],
     "goldcity": [{"year": "1986", "title": "最優秀2歳牡馬", "source": "https://www.jbis.or.jp/horse/0000170831/"}],
+    "foreveryoung": [{"year": "2025", "title": "最优秀成年泥地牡马", "institution": "日蚀奖", "source": "https://www.ntra.com/2025-eclipse-award-winners-are-announced/"}],
     "lovesonlyyou": [
       {
         "year": "2021",
@@ -68616,14 +68644,14 @@
         "title": "年度代表馬",
         "institution": "卡地亚赛马奖",
         "age_system": "original",
-        "source": "https://www.racingbetter.co.uk/news/2013/cartier_awards.html"
+        "source": "https://www.thoroughbreddailynews.com/pdf/tdn/2013/tdn131113.pdf#page=1"
       },
       {
         "year": "2013",
         "title": "最優秀3歳牝馬",
         "institution": "卡地亚赛马奖",
         "age_system": "original",
-        "source": "https://www.racingbetter.co.uk/news/2013/cartier_awards.html"
+        "source": "https://www.thoroughbreddailynews.com/pdf/tdn/2013/tdn131113.pdf#page=1"
       }
     ]
   },
