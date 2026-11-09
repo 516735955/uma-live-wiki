@@ -48264,6 +48264,69 @@
       "identities": {"jockey": {"paragraphs": [{"title": "船桥骑手时期", "text": "川岛正行于1964年在船桥竞马场作为骑手出道，至1987年退役共取得786胜，其中重赏13胜，并曾获得船桥冠军骑手称号。结束骑手生涯后，他于1990年转任调教师，继续在船桥发展。"}]}, "trainer": {"paragraphs": [{"title": "执教经历", "text": "曾任船桥调教师，代表管理马包括狂怒乐章，2009年获得NAR大奖最优秀赏金获得调教师奖。在JBIS专访中，他介绍了运用血统资料研究配种、向生产牧场提出建议，以及培养厩舍成员查阅资料的做法。"}]}},
       "sources": [{"label": "JBIS · 人物专访", "url": "https://enjoy.jbis.or.jp/method/04"}, {"label": "中山马主协会 · 2014年9月人物追忆", "url": "https://www.nakayama-racehorseowners.or.jp/main/teion/list/2014/9"}, {"label": "Daily Sports · 川岛正行生涯", "url": "https://www.daily.co.jp/horse/2014/09/08/0007310013.shtml"}]
     },
+    "person-徳留康豊": {
+      "description": "曾在名古屋、高知与金泽骑乘，六度获得高知年度胜场榜首。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "从名古屋到高知", "text": "德留康丰于1977年在名古屋开始骑乘，1986年转往高知。自1986年度起，他连续四年位居高知胜场榜首，1991年度重夺榜首，次年又与北野真弘并列第一。"},
+        {"title": "与春乌拉拉搭档", "text": "1999年，德留多次策骑出道初期的春乌拉拉。同年5月4日，两者在高知1300米泥地赛获得第三名。他后来在金泽骑乘，地方竞马生涯累计出赛10737场、获胜1748场。"}
+      ]}},
+      "sources": [
+        {"label": "高知赛马场 · 历届冠军骑手回顾", "url": "https://www.keiba.or.jp/?letter_from_goalpost=%E9%AB%98%E7%9F%A5%E7%AB%B6%E9%A6%AC%E3%80%80%E3%83%AA%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%82%B8%E3%83%A7%E3%83%83%E3%82%AD%E3%83%BC%E7%89%A9%E8%AA%9E"},
+        {"label": "NAR · 1999年5月4日高知赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=1999%2F05%2F04&k_raceNo=4&k_babaCode=31"}
+      ]
+    },
+    "person-今村賢治": {
+      "description": "从佐贺出道、转往高知的骑手，在高知赢得七场重赏。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "佐贺出道与高知重赏", "text": "今村贤治出生于宫崎县都城市，1984年在佐贺出道，1986年转往高知。他在高知赢得七场重赏，包括高知县知事赏、南国菊花赏及与 Nordic Dancer 搭档获得的特雷诺赏。"},
+        {"title": "春乌拉拉与最后一场胜利", "text": "2001年10月20日，今村策骑春乌拉拉在高知1300米泥地赛获得第二名。2002年3月18日，他在黑船赏赛马日的最后一场再次策骑 Nordic Dancer 并获胜，以地方竞马7130场、709胜结束骑乘生涯。"}
+      ]}},
+      "sources": [
+        {"label": "高知赛马场 · 今村贤治退役报道", "url": "https://www.keiba.or.jp/?letter_from_goalpost=%E4%BB%8A%E6%9D%91%E8%B3%A2%E6%B2%BB%E9%A8%8E%E6%89%8B%E3%81%AE%E5%BC%95%E9%80%80"},
+        {"label": "NAR · 最后一场骑乘赛果", "url": "https://sp.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode=31&k_raceDate=2002%2F03%2F18&k_raceNo=11"},
+        {"label": "NAR · 2001年10月20日高知赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=2001%2F10%2F20&k_raceNo=3&k_babaCode=31"}
+      ]
+    },
+    "person-戸梶由則": {
+      "description": "曾在高知骑乘，代表胜利包括2000年建依别赏。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "高知重赏", "text": "户梶由则于1982年开始地方竞马骑乘，隶属高知松冈利男厩舍。2000年，他策骑 Matikanehosimaturi 赢得建依别赏。该马是高知赛马第二匹取得重赏胜利的外国生产马。"},
+        {"title": "与春乌拉拉搭档", "text": "2002年8月12日，户梶策骑春乌拉拉在高知1300米泥地赛获得第二名。同年两者又在高知搭档两次。户梶的地方竞马生涯累计8193场、854胜。"}
+      ]}},
+      "sources": [
+        {"label": "高知赛马场 · 建依别赏历届回顾", "url": "https://www.keiba.or.jp/?letter_from_goalpost=%E6%B1%BA%E6%88%A6%EF%BC%81%E3%80%80%E5%BB%BA%E4%BE%9D%E5%88%A5%E8%B3%9E"},
+        {"label": "NAR · 2002年8月12日高知赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=2002%2F08%2F12&k_raceNo=6&k_babaCode=31"}
+      ]
+    },
+    "person-川江光司": {
+      "description": "高知出身的地方竞马骑手，退役后进入中央竞马厩舍工作。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "高知骑乘", "text": "川江光司于1998年4月18日在高知初次骑乘，并于同日获得首胜。2003年7月27日，他策骑春乌拉拉在高知1300米泥地赛获得第七名。地方竞马骑乘生涯合计2908场、143胜。"},
+        {"title": "退役后的厩舍工作", "text": "2005年退役后，川江到北海道的山田育成牧场工作，并通过JRA的厩务员课程考试，转入中央竞马厩舍。"}
+      ]}},
+      "sources": [
+        {"label": "高知赛马场 · 川江光司退役后的经历", "url": "https://www.keiba.or.jp/?letter_from_goalpost=it-was-the-year-of-jockeys%EF%BC%81"},
+        {"label": "竞马Lab · 川江光司本人专访", "url": "https://www.keibalab.jp/column/keita_weekly/313/"},
+        {"label": "NAR · 2003年7月27日高知赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=2003%2F07%2F27&k_raceNo=4&k_babaCode=31"}
+      ]
+    },
+    "person-山北隆士": {
+      "description": "曾隶属高知山冈恒一厩舍，地方竞马骑手生涯取得276胜。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "高知骑乘", "text": "山北隆士于1993年10月4日初次骑乘，六天后赢得首场比赛。1999年3月21日，他在高知1300米泥地赛策骑春乌拉拉，取得第十名。其地方竞马生涯累计3349场、276胜。"}
+      ]}},
+      "sources": [{"label": "NAR · 1999年3月21日高知赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=1999%2F03%2F21&k_raceNo=2&k_babaCode=31"}]
+    },
+    "person-緒方洋介": {
+      "description": "曾隶属高知杂贺正光厩舍，地方竞马骑手生涯取得315胜。",
+      "identities": {"jockey": {"paragraphs": [
+        {"title": "高知骑乘", "text": "绪方洋介于2000年10月在高知出道，并在同月取得首胜。他曾多次与春乌拉拉搭档，2002年5月5日，两者在高知1300米泥地赛获得第三名。绪方的地方竞马生涯累计3425场、315胜。"}
+      ]}},
+      "sources": [
+        {"label": "NAR · 骑手生涯总成绩", "url": "https://sp.keiba.go.jp/KeibaWeb/DataRoom/RiderMark?k_riderLicenseNo=31025"},
+        {"label": "NAR · 2002年5月5日高知赛果", "url": "https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_raceDate=2002%2F05%2F05&k_raceNo=4&k_babaCode=31"}
+      ]
+    },
     "person-宗石大": {
       "images": [
         {
