@@ -60,7 +60,7 @@ export const template = `
       </span>
     </a>
   </div>
-  <div v-if="racingTotal && !racingLoading && !racingError" class="ui-pager">
+  <div v-if="racingPageCount>1 && !racingLoading && !racingError" class="ui-pager">
     <span>{{ (racingPage-1)*30+1 }}–{{ Math.min(racingPage*30,racingTotal) }} / {{ racingTotal }}</span>
     <div>
       <button :disabled="racingPage<=1" @click="racingSearch(racingPage-1)">上一页</button>
@@ -216,7 +216,7 @@ export const template = `
       </ui-disclosure>
       <content-state v-if="!racingContent.entrants?.length" state="uncollected" subject="赛果"></content-state>
       <ui-table-scroll v-else class="racing-result-wrap"><table class="horse-table racing-results">
-          <thead><tr><th>名次</th><th>马名</th><th>骑手</th><th>时间</th><th>着差</th><th>受欢迎度<template v-if="racingContent.popularity_market">（{{ racingContent.popularity_market }}）</template></th><th>单胜赔率</th><th>赏金</th></tr></thead>
+          <thead><tr><th>名次</th><th>马名</th><th>骑手</th><th>时间</th><th>着差</th><th>受欢迎度<template v-if="racingContent.popularity_market">（{{ racingContent.popularity_market }}）</template></th><th>{{ racingContent.odds_label || '单胜赔率' }}</th><th>赏金</th></tr></thead>
           <tbody><template v-for="row in racingContent.entrants" :key="row.horse_id || row.number">
               <tr :id="'race-row-'+row.row_id">
                 <td>{{ row.place }}</td>
@@ -319,7 +319,7 @@ export const template = `
       <template v-else>${recordTable('racingRecords')}</template>
       <content-state v-if="!racingRecords.length" :state="racingRecordsFiltered?'filtered':'uncollected'" subject="比赛记录" :clear="racingRecordsFiltered" @clear="racingClearRecords()"></content-state>
 
-      <div v-if="racingRecordFiltered.length" class="ui-pager">
+      <div v-if="racingRecordCount>1" class="ui-pager">
         <span>{{ (racingRecordPage-1)*30+1 }}–{{ Math.min(racingRecordPage*30,racingRecordFiltered.length) }} / {{ racingRecordFiltered.length }}</span>
         <div>
           <button :disabled="racingRecordPage<=1" @click="racingRecordSearch(racingRecordPage-1)">上一页</button>

@@ -36,6 +36,18 @@ def parse_result(html,url):
     weather=re.search(r'天候[:：]\s*(\S+)',heading)
     condition=re.search(r'(?:芝|ダート)[:：]\s*(\S+)',heading)
     start=re.search(r'発走\s*(\d{1,2}:\d{2})',heading)
+    published_prizes = []
+    for cell in metadata.select('td:has(.syokin)'):
+        caption = re.match(r'^(本賞金|付加賞)\s*:', unicodedata.normalize('NFKC', text(cell)))
+        if not caption or not re.search(r'万\s*円$', text(cell)):
+            continue
+        amounts = [number(re.sub(r'万$', '', text(value).strip())) for value in cell.select('.syokin')]
+        if not amounts or any(amount is None for amount in amounts):
+            continue
+        base = caption[1] == '本賞金'
+        published_prizes.append({'kind': 'base' if base else 'additional', 'title': '本赏金' if base else '付加赏',
+            'currency': 'JPY', 'unit': 10000, 'source_url': url,
+            'amounts': [{'place': place, 'amount': amount} for place, amount in enumerate(amounts, 1)]})
     entrants=[]
     for index,row in enumerate(table.find_all('tr')[1:]):
         cells=row.find_all(['td','th'],recursive=False)
@@ -63,4 +75,4 @@ def parse_result(html,url):
         'distance':int(distance[1].replace(',','')) if distance else None,'surface':'芝' if '芝' in heading else 'ダート',
         'weather':weather[1] if weather else '','condition':condition[1] if condition else '',
         'start_time':start[1] if start else '','source_url':url,'source_language':'ja','conditions':'',
-        'field':field,'entrants':entrants}
+        'field':field,'entrants':entrants,'published_prizes':published_prizes}

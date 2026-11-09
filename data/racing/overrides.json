@@ -48869,9 +48869,12 @@
       "en": "Country Farm",
       "country": "日本",
       "description": "1963年创设、2012年结束经营的历史生产牧场。",
-      "facts": [["地区", "北海道新日高町"], ["创设", "1963年"], ["历史状态", "2012年结束经营"], ["职能", "纯血马生产与育成"]],
-      "paragraphs": [{"title": "牧场沿革", "text": "乡村牧场由谷水家经营，生产与育成设施位于北海道新日高町。谷野美酒、伏特加均在这里出生。2012年2月，代表谷水雄三宣布结束经营，繁殖牧场与育成设施分别转让给冈田种马场、千代田牧场；伏特加及其子代当时仍由谷水保有。"}],
-      "sources": [{"label": "每日体育 · 牧场结束经营记者会（2012）", "url": "https://news.netkeiba.com/?no=61755&pid=news_view"}]
+      "facts": [["地区", "北海道新日高町静内丰畑"], ["创设", "1963年"], ["历史状态", "2012年结束经营"], ["职能", "纯血马生产与育成"]],
+      "paragraphs": [
+        {"title": "谷水家的生产牧场", "text": "乡村牧场由谷水家经营，生产与育成设施位于北海道新日高町。谷野美酒、伏特加均在这里出生。2012年2月，代表谷水雄三宣布结束经营。繁殖牧场与育成设施分别转让给冈田种马场和千代田牧场。伏特加及其子代当时仍由谷水保有。"},
+        {"title": "静内丰畑的旧址", "text": "2012年10月，JBBA的参访活动在接手繁殖牧场后的诺曼底牧场举行。伏特加的母亲谷野姐妹与大周的母亲谷野雅多由新牧场承接，当时在旧址公开展示。活动记录也保留了当地的墓参照片。"}
+      ],
+      "sources": [{"label": "每日体育 · 牧场结束经营记者会（2012）", "url": "https://news.netkeiba.com/?no=61755&pid=news_view"}, {"label": "JBBA · 2012年旧址参访记录", "url": "https://uma-furusato.com/topics/tour_rep2012/tour_rep2.html"}, {"label": "JBBA · 2012年旧址照片", "url": "https://uma-furusato.com/topics/tour_rep2012/tour_repgal2.html"}]
     },
     "farm-0000003589": {
       "zh": "象征牧场",
@@ -66699,7 +66702,9 @@
       }
     },
     "phalaris-1988-hollywood-turf-cup": {
+      "sources": [{"label": "洛杉矶时报 · 同期赛果报道", "url": "https://www.latimes.com/archives/la-xpm-1988-12-25-sp-1386-story.html"}],
       "entrant_updates": {
+        "phalaris-1988-hollywood-turf-cup-horse-putting": {"expected_name": "Putting", "horse": {"name": "Putting", "url": "", "born": 1983, "profile": {"性別": "セン", "毛色": "鹿毛", "産地": "法国"}}, "sire": {"name": "Kris"}, "dam": {"name": "Popaway"}, "parent_source": "https://www.jbis.jp/horse/0000409028/pedigree/broodmare/", "odds": 21, "odds_format": "to_one", "field_sources": {"odds": "https://www.latimes.com/archives/la-xpm-1988-12-25-sp-1386-story.html"}},
         "phalaris-1988-hollywood-turf-cup-horse-forlitano": {"expected_name": "Forlitano (ARG)", "horse": {"name": "Forlitano (ARG)", "url": "", "born": 1981, "profile": {"生年月日": "1981-10-28", "性別": "牡", "産地": "阿根廷"}}, "sire": {"name": "Good Manners"}, "dam": {"name": "Forlita"}, "parent_source": "https://www.studbook.org.ar/ejemplares/perfil/75190/forlitano"},
         "phalaris-1988-hollywood-turf-cup-horse-babakaram": {"expected_name": "Baba Karam", "horse": {"name": "Baba Karam", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "鹿毛"}}, "sire": {"name": "Persian Bold"}, "dam": {"name": "Lady Pavlova"}, "parent_source": "https://www.irishracing.com/horse/Bibi-Karam-IRE/184503"},
         "phalaris-1988-hollywood-turf-cup-horse-wakiriver": {"expected_name": "Waki River", "horse": {"name": "Waki River", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "法国"}}, "sire": {"name": "Miswaki"}, "dam": {"name": "River Reef"}, "parent_source": "https://en.netkeiba.com/db/horse/ped/000a0216e1/__SP_NAR_NETKEIBA__"},
@@ -66726,7 +66731,8 @@
     "report-19901017-henry-p-russell-handicap": {
       "entrant_updates": {
         "report-19901017-henry-p-russell-handicap-horse-portwashington": {"expected_name": "Port Washington", "horse": {"name": "Port Washington", "url": "", "profile": {"性別": "セン"}}, "sire": {"name": "Nasty And Bold"}, "dam": {"name": "Quit Me Not"}, "parent_source": "https://www.heritageplace.com/sales_2009/09WinterMixed/09WMX901-978.pdf"},
-        "report-19901017-henry-p-russell-handicap-horse-collegegreen": {"expected_name": "College Green", "dam": {"name": "Bold Stephanie"}, "parent_source": "https://www.raialeve.com.br/pdf/15_A_4d2c5a1d15dfe.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-collegegreen": {"expected_name": "College Green", "horse": {"name": "College Green", "url": "", "born": 1987, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国肯塔基州"}}, "sire": {"name": "Erins Isle"}, "dam": {"name": "Bold Stephanie"}, "parent_source": "https://www.pedigreequery.com/college+green", "profile_source": "https://www.raialeve.com.br/pdf/15_A_4d2c5a1d15dfe.pdf"},
+        "report-19901017-henry-p-russell-handicap-horse-malomalo": {"expected_name": "Malo Malo", "horse": {"name": "Malo Malo", "url": "", "born": 1985, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Valdez"}, "dam": {"name": "Wickedly"}, "parent_source": "https://old.hba.or.jp/sales/pdf/sep2003/135.pdf", "profile_source": "https://db.tattersalls.ie/cat/novb/2003/BFS%2003.pdf"},
         "report-19901017-henry-p-russell-handicap-horse-riverwarden": {"expected_name": "River Warden", "horse": {"name": "River Warden", "url": "", "born": 1986, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Riverman"}, "dam": {"name": "Sweet Simone"}, "parent_source": "https://www.france-sire.com/userfiles/Hunt%20%28Dispersal%29.pdf"},
         "report-19901017-henry-p-russell-handicap-horse-polarboy": {"expected_name": "Polar Boy", "horse": {"name": "Polar Boy", "url": "", "born": 1986, "profile": {"性別": "牡", "産地": "美国"}}, "sire": {"name": "Northern Baby"}, "dam": {"name": "Padelia"}, "parent_source": "https://www.tattersalls.com/cat/july/july2005.pdf"},
         "report-19901017-henry-p-russell-handicap-horse-brisque": {"expected_name": "Brisque", "horse": {"name": "Brisque", "url": "", "profile": {"性別": "牡", "産地": "澳大利亚"}}, "sire": {"name": "Full On Aces"}, "dam": {"name": "Mareega"}, "parent_source": "https://tasracingcorporate.com.au/wp-content/uploads/2012/11/12905349_78tasracingthoroughbredra.pdf"},
@@ -66762,7 +66768,9 @@
       }
     },
     "phalaris-1990-oak-tree-invitational": {
+      "sources": [{"label": "洛杉矶时报 · 同期赛果报道", "url": "https://www.latimes.com/archives/la-xpm-1990-10-07-sp-2912-story.html"}],
       "entrant_updates": {
+        "phalaris-1990-oak-tree-invitational-horse-eradicate": {"expected_name": "Eradicate", "horse": {"name": "Eradicate", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "英国"}}, "sire": {"name": "Tender King"}, "dam": {"name": "Pushkar"}, "parent_source": "https://www.thoroughbreddailynews.com/pdf/tdn/1996/tdn960619.pdf", "profile_source": "https://www.racingpost.com/results/21/goodwood/1988-07-26/92361", "odds": 6, "odds_format": "to_one", "field_sources": {"odds": "https://www.latimes.com/archives/la-xpm-1990-10-07-sp-2912-story.html"}},
         "phalaris-1990-oak-tree-invitational-horse-mehmetori": {"expected_name": "Mehmetori", "horse": {"name": "Mehmetori", "url": "", "born": 1987, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "美国"}}, "sire": {"name": "Mehmet"}, "dam": {"name": "Sonori"}, "parent_source": "https://www.jbis.jp/horse/0000385143/broodmare/info/"},
         "phalaris-1990-oak-tree-invitational-horse-softmachine": {"expected_name": "Soft Machine", "horse": {"name": "Soft Machine", "url": "", "born": 1985, "profile": {"性別": "牡", "毛色": "鹿毛", "産地": "美国"}}, "sire": {"name": "Foolish Pleasure"}, "dam": {"name": "Soft Stepper"}, "parent_source": "https://fasigtipton.com/sites/default/files/2018-07/FTKFEB2003cat.PDF"},
         "phalaris-1990-oak-tree-invitational-horse-valdali": {"expected_name": "Valdali (IRE)", "horse": {"name": "Valdali (IRE)", "url": "", "born": 1986, "profile": {"性別": "牡", "毛色": "黒鹿毛", "産地": "爱尔兰"}}, "sire": {"name": "Darshaan"}, "dam": {"name": "Val Divine"}, "parent_source": "https://www.jbis.or.jp/horse/0000336887/sire/mainall/?page=5"},
@@ -66993,6 +67001,14 @@
         "post-20081012-oak-tree-at-santa-anita-stakes-52000-horse-asperity": {"expected_name": "Asperity", "horse": {"name": "Asperity", "url": "", "born": 2004, "profile": {"生年月日": "2004-03-05", "性別": "牡", "産地": "美国"}}, "sire": {"name": "War Chant"}, "dam": {"name": "Another Storm"}, "parent_source": "https://www.equineline.com/eqlGenerateTabulatedRaceRecordPDF.cfm?page_state=GENERATE&regno=04007448"}
       }
     },
+    "phalaris-1990-hollywood-turf-h": {
+      "sources": [{"label": "洛杉矶时报 · 同期赛果与实得赏金", "url": "https://www.latimes.com/archives/la-xpm-1990-05-29-sp-36-story.html"}],
+      "entrant_updates": {
+        "phalaris-1990-hollywood-turf-h-horse-steinlen": {"expected_name": "Steinlen (GB)", "earnings": 275000, "earnings_currency": "USD", "earnings_unit": 1, "field_sources": {"earnings": "https://www.latimes.com/archives/la-xpm-1990-05-29-sp-36-story.html"}},
+        "phalaris-1990-hollywood-turf-h-horse-hawkster": {"expected_name": "Hawkster", "earnings": 100000, "earnings_currency": "USD", "earnings_unit": 1, "odds": 2.5, "odds_format": "to_one", "field_sources": {"earnings": "https://www.latimes.com/archives/la-xpm-1990-05-29-sp-36-story.html", "odds": "https://www.latimes.com/archives/la-xpm-1990-05-29-sp-36-story.html"}},
+        "phalaris-1990-hollywood-turf-h-horse-santangelo": {"expected_name": "Santangelo", "horse": {"name": "Santangelo", "url": "", "born": 1984, "profile": {"性別": "牡", "毛色": "栗毛", "産地": "阿根廷"}}, "sire": {"name": "Snow Paramount"}, "dam": {"name": "Lalinde"}, "parent_source": "https://www.pedigreequery.com/santangelo", "profile_source": "https://www.latimes.com/archives/la-xpm-1990-05-29-sp-36-story.html", "earnings": 75000, "earnings_currency": "USD", "earnings_unit": 1, "odds": 30, "odds_format": "to_one", "field_sources": {"earnings": "https://www.latimes.com/archives/la-xpm-1990-05-29-sp-36-story.html", "odds": "https://www.latimes.com/archives/la-xpm-1990-05-29-sp-36-story.html"}}
+      }
+    },
     "jbis-19701129-105-09": {
       "entrant_updates": {
         "jbis-19701129-105-09-entrant-1": {"expected_name": "メジロアサマ", "horse": {"name": "メジロアサマ", "url": "https://www.jbis.or.jp/horse/0000017015/"}}
@@ -67058,8 +67074,28 @@
       "sources": [{"label": "JBIS · 松色当出生年份与母系", "url": "https://www.jbis.or.jp/horse/0000006860/broodmare/info/"}]
     },
     "archive-saudic_2022": {
-      "entrant_updates": {"ahonoora-art_collector": {"expected_name": "Art Collector", "sex_age": "牡5"}},
+      "entrant_updates": {
+        "ahonoora-art_collector": {"expected_name": "Art Collector", "sex_age": "牡5"},
+        "ahonoora-emblem_road": {
+          "expected_name": "Emblem Road",
+          "horse": {"name": "Emblem Road", "url": "", "born": 2018, "profile": {"生年月日": "2018-04-20", "性別": "牡", "産地": "美国肯塔基州"}},
+          "sire": {"name": "Quality Road"}, "dam": {"name": "Venturini"},
+          "profile_source": "https://jcsa.sa/en/horses/H-3076",
+          "parent_source": "https://ifhaonline.org/resources/LonginesRR/10478987.pdf"
+        }
+      },
       "sources": [{"label": "netkeiba · 艺术收藏家出生日期", "url": "https://db.netkeiba.com/horse/000a01bf1e/"}]
+    },
+    "archive-prixfoy_2000": {
+      "entrant_updates": {
+        "ahonoora-commander_collins": {
+          "expected_name": "Commander Collins",
+          "horse": {"name": "Commander Collins", "url": "", "born": 1996, "profile": {"生年月日": "1996-04-08", "性別": "牡", "産地": "爱尔兰"}},
+          "sire": {"name": "Sadler's Wells"}, "dam": {"name": "Kanmary"},
+          "profile_source": "https://www.jbis.jp/horse/0000369808/",
+          "parent_source": "https://www.jbis.jp/horse/0000369808/"
+        }
+      }
     },
     "archive-dubaidf_2008": {
       "entrant_updates": {"ahonoora-bullish_luck": {"expected_name": "Bullish Luck", "sex_age": "セン9"}},

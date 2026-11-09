@@ -395,7 +395,7 @@ def result_field_supplements(primary, member):
                 continue
         if row.get('time') and other.get('time') and row['time']!=other['time']:
             continue
-        fields={key:other[key] for key in ['odds','popularity','earnings']
+        fields={key:other[key] for key in ['odds','popularity','earnings','weight']
                 if row.get(key) in (None,'') and other.get(key) not in (None,'')}
         registered = other.get('registered_id')
         if (not row.get('registered_id') and not row.get('nar_id') and not row['horse'].get('url')

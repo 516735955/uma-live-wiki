@@ -4349,13 +4349,17 @@ class RacingSourceTests(unittest.TestCase):
     def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
         header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']
         first=['1','4','9','ミスターシービー','牡','4','吉永正人','3:08.1','','松山康久','1']
-        html='<table><tr><td>1983年5回京都4日( 11月 13日) 10R <b>第44回 菊花賞</b> 3000m 芝・右外 天候：曇 芝：良</td></tr></table><table><tr>'+''.join('<th>'+v+'</th>' for v in header)+'</tr><tr>'+''.join('<td>'+v+'</td>' for v in first)+'</tr><tr><td>取消</td><td>1</td><td>2</td><td>取消馬</td><td>牡</td><td>4</td><td colspan="5"></td></tr></table>'
+        html='<table><tr><td>1983年5回京都4日( 11月 13日) 10R <b>第44回 菊花賞</b> 3000m 芝・右外 天候：曇 芝：良</td></tr><tr><td>本賞金：<span class="syokin">7000</span>、<span class="syokin">2800万</span>円</td></tr></table><table><tr>'+''.join('<th>'+v+'</th>' for v in header)+'</tr><tr>'+''.join('<td>'+v+'</td>' for v in first)+'</tr><tr><td>取消</td><td>1</td><td>2</td><td>取消馬</td><td>牡</td><td>4</td><td colspan="5"></td></tr></table>'
         race=parse_historical_result(html,'https://www.jra.go.jp/datafile/seiseki/g1/kikka/result/kikka1983.html')
         self.assertEqual(race['id'],'jbis-19831113-108-10')
         self.assertEqual(race['grade'],'')
         self.assertEqual(len(race['entrants']),2)
         self.assertEqual(race['field'],1)
         self.assertEqual(race['entrants'][1]['place'],'取消')
+        self.assertIsNone(race['entrants'][0]['earnings'])
+        schedule, = race['published_prizes']
+        self.assertEqual(schedule['unit'], 10000)
+        self.assertEqual(schedule['amounts'], [{'place': 1, 'amount': 7000}, {'place': 2, 'amount': 2800}])
 
     def test_public_archive_unclosed_cells_and_shortened_dates(self):
         html='''<table><tr><td>馬名<td>ミスターシービー<tr><td>生年月日<td>1980. 4. 7</table>

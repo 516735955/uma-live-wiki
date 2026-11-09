@@ -984,11 +984,15 @@ def build():
         race['prize_conditions']=[schedule for schedule in raw.get('published_prizes',[]) if country=='日本' or schedule['currency']!='JPY']
         member=corpus.get('netkeiba_races',{}).get(race_id)
         field_updates=result_field_supplements(raw,member) if member and member is not raw else {}
+        if country == '日本' and raw['date'] < '1986-01-01' and (
+                any('odds' in fields for fields in field_updates.values())
+                or member is raw and any(row.get('odds') is not None for row in raw['entrants'])):
+            race['odds_label'] = '单胜倍率（原载）'
         for row in race['entrants']:
             fields=field_updates.get(row.get('number'))
             if fields:
                 row.update(fields)
-                row.setdefault('field_sources', {}).update({key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','result_note','registered_id']})
+                row.setdefault('field_sources', {}).update({key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','weight','result_note','registered_id']})
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
         if field_updates:race['sources'].append({'label':'netkeiba 赛果补充','url':member['source_url']})
