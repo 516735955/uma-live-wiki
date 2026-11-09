@@ -47771,11 +47771,16 @@
       "sources": [{"label": "官方网站运营方 · 白井寿昭生涯与网站发布", "url": "https://www.value-press.com/pressrelease/164970"}]
     },
     "person-奥平真治": {
-      "identities": {"trainer": {"paragraphs": [
-        {"title": "从马房助手到训练名马", "text": "奥平真治在父亲的马房担任调教助手，1971年取得调教师资格并开业，次年赢得安田纪念，1973年再夺有马纪念。1986年，他训练的目白高峰成为日本首匹牝马三冠马。"},
-        {"title": "目白系名马与晚年", "text": "他还训练过目白阿尔丹与目白赖恩；1991年由目白赖恩赢得宝冢纪念，同年又取得菊花赏冠军。2007年因年龄届满退休，JRA生涯共816胜、重赏49胜。他于2023年7月10日去世。"}
+      "identities": {"trainer": {"description": "美浦调教师，管理日本首匹牝马三冠马目白高峰。", "paragraphs": [
+        {"title": "从马房助手到独立执教", "text": "奥平真治在父亲的马房担任调教助手，1971年取得调教师资格并开业，次年赢得安田纪念，1973年再夺有马纪念。"},
+        {"title": "目白高峰的三冠赛季", "text": "1986年，目白高峰在奥平的美浦厩舍备战牝马经典赛，从春季赢下樱花赏、优骏牝马，到秋季拿下当时三冠终站伊丽莎白女王杯。六场连胜也包含三冠各自的前哨赛。"},
+        {"title": "目白系名马与晚年", "text": "他还训练过目白阿尔丹和目白赖恩，后者赢得1991年宝冢纪念。奥平于2007年2月28日退休，中央竞马生涯取得816胜，其中重赏49胜。他于2023年7月10日去世。"}
       ]}},
-      "sources": [{"label": "日刊体育 · 调教师会发布的讣告与生涯", "url": "https://www.nikkansports.com/m/keiba/news/amp/202307120000790.html"}]
+      "sources": [
+        {"label": "日刊体育 · 调教师会发布的讣告与生涯", "url": "https://www.nikkansports.com/m/keiba/news/amp/202307120000790.html"},
+        {"label": "JRA · 目白高峰三冠生涯", "url": "https://www.jra.go.jp/gallery/3minmeiba/horse44/index.html"},
+        {"label": "JRA · 调教师退役名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}
+      ]
     },
     "person-阿部時男": {
       "images": [{"url": "/data/racing/media/abe-tokio-2001.webp", "original": "/data/racing/media/abe-tokio-2001-original.jpg", "download_url": "https://image.space.rakuten.co.jp/d/strg/ctrl/9/e4c95f07827aa70d6fd8fda32603faa704bd5844.99.9.9.3.jpeg", "label": "阿部时男 · 2001年12月1900胜纪念活动肖像", "source": "https://plaza.rakuten.co.jp/dailykeiba/diary/202205260000/", "credit": "横川典视 / 乐天竞马"}]
@@ -47985,9 +47990,13 @@
       ]
     },
     "person-h.カスティーヨjr.": {
-      "en": "Heberto Castillo Jr.",
-      "aliases": ["H.卡斯蒂略二世", "H. Castillo Jr.", "Herberto Castillo Jr."],
+      "en": "Herberto Castillo Jr.",
+      "aliases": ["H.卡斯蒂略二世", "H. Castillo Jr.", "Heberto Castillo Jr.", "Herbie Castillo Jr."],
       "description": "在美国赛场出赛的骑手，曾策骑大男孩赢得泛美让磅赛。",
+      "images": [
+        {"url": "/data/racing/media/herbie-castillo-2026.webp", "original": "/data/racing/media/herbie-castillo-2026-original.jpg", "download_url": "https://www.thoroughbreddailynews.com/wp-content/uploads/2026/07/Herbie-Castillo-Jr_photo-credit-Sara-Gordon.jpg", "label": "埃贝托·卡斯蒂略二世 · 2026年肖像", "source": "https://www.thoroughbreddailynews.com/the-road-back-retired-jockey-herbie-castillo-jr-reclaims-his-life-through-stable-recovery/", "credit": "Sara Gordon / TDN"},
+        {"url": "/data/racing/media/herbie-castillo-aqueduct-2003.webp", "original": "/data/racing/media/herbie-castillo-aqueduct-2003-original.jpg", "download_url": "https://www.thoroughbreddailynews.com/wp-content/uploads/2026/07/Herbie-Castillo-Jr-on-Randaroo-winning-the-2003-Top-Flight-Handicap-at-Aqueduct_photo-credit-Horsephotos.jpg", "label": "卡斯蒂略策骑 Randaroo 赢得2003年顶级飞行让磅赛", "source": "https://www.thoroughbreddailynews.com/the-road-back-retired-jockey-herbie-castillo-jr-reclaims-his-life-through-stable-recovery/", "credit": "Horsephotos / TDN"}
+      ],
       "facts": [["生涯胜场", "2,113场"]],
       "paragraphs": [
         {"title": "佛罗里达赛场", "text": "1990年，卡斯蒂略在湾流园策骑大男孩赢得泛美让磅赛。1993年和1994年，他两次策骑Pistols and Roses赢得唐恩让磅赛。"},
@@ -48443,7 +48452,92 @@
       "sources": [{"label": "香港赛马会 · 国际骑手锦标赛历届赛果（1998年）", "url": "https://racing.hkjc.com/image/201511/20151116_IJCresults.pdf#page=20"}]
     },
     "person-野平祐二": {
+      "identities": {
+        "jockey": {
+          "description": "两度成为日本中央竞马年度最多胜骑手，策骑速度象征连续两年赢得有马纪念。",
+          "paragraphs": [
+            {"title": "骑乘生涯", "text": "野平祐二于1944年取得骑手执照，1957和1958年蝉联中央竞马最多胜骑手。1964年，他策骑金榉接连赢得樱花赏和优骏牝马。"},
+            {"title": "速度象征与殿堂", "text": "他与速度象征赢得1967年春季天皇赏及1969、1970年有马纪念。1975年结束骑乘生涯时，中央成绩为7,280战1,339胜。2004年，JRA以其骑手生涯的贡献选他入殿堂。"}
+          ]
+        },
+        "trainer": {
+          "description": "结束骑乘生涯后在美浦执教，管理日本首匹无败经典三冠马鲁道夫象征。",
+          "paragraphs": [
+            {"title": "管理鲁道夫象征", "text": "1975年结束骑手生涯后，野平祐二转任调教师。1984年，鲁道夫象征在他的管理下以不败战绩赢得皋月赏、东京优骏和菊花赏。"},
+            {"title": "从日本杯到美国远征", "text": "1985年，鲁道夫象征又赢得春季天皇赏、日本杯和有马纪念，累计七场GI胜利。翌年野平带它远征美国，由冈部幸雄策骑出战圣路易斯雷伊锦标，取得第六。"}
+          ]
+        }
+      },
+      "sources": [
+        {"label": "JRA · 野平祐二殿堂档案", "url": "https://www.jra.go.jp/gallery/dendo/jockey01.html"},
+        {"label": "JRA · 鲁道夫象征生涯回顾", "url": "https://www.jra.go.jp/gallery/3minmeiba/horse22/"},
+        {"label": "JRA · 鲁道夫象征海外参赛记录", "url": "https://www.jra.go.jp/keiba/overseas/historia/2000.html"}
+      ],
       "images": [{"url": "/uma_tools/img/racing/people/nohira-yuji-jra.jpg", "label": "野平祐二 · JRA殿堂资料照片", "source": "https://www.jra.go.jp/keiba/rpdf/pdf/20221030-color02.pdf", "pdf_image": {"page": 4, "name": "/Im10"}}]
+    },
+    "person-松山康久": {
+      "identities": {"trainer": {
+        "description": "美浦调教师，管理过经典三冠马千明代表，中央竞马生涯取得1,001胜。",
+        "paragraphs": [
+          {"title": "经典赛成绩", "text": "松山康久于1974年取得调教师执照。1983年，千明代表在其厩舍完成经典三冠，松山当年获JRA最优秀调教师表彰。千明代表翌年又赢得秋季天皇赏。"},
+          {"title": "从日本德比到殿堂", "text": "1989年，管理马 Winners Circle 再夺日本德比。1994年松山成为中央年度最多胜调教师，翌年以真诚赢得皋月赏。2014年2月退役，同年入选JRA殿堂。"}
+        ]
+      }},
+      "sources": [
+        {"label": "JRA · 松山康久殿堂档案", "url": "https://www.jra.go.jp/gallery/dendo/trainer09.html"},
+        {"label": "JRA · 调教师退役名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}
+      ]
+    },
+    "person-瀬戸口勉": {
+      "identities": {"trainer": {
+        "description": "栗东调教师，负责小栗帽从笠松转入中央后的竞赛生涯。",
+        "paragraphs": [
+          {"title": "小栗帽转籍中央", "text": "小栗帽离开笠松后进入濑户口勉的栗东厩舍。1989年，马匹以鼻差赢得一哩冠军赛，八天后在日本杯取得亚军。1990年，小栗帽在退役战有马纪念再度夺冠。"},
+          {"title": "后期的经典赛", "text": "2003年，管理马新宇宙先后赢得皋月赏和东京优骏。濑户口勉于2007年2月28日从栗东退役。"}
+        ]
+      }},
+      "sources": [
+        {"label": "JRA · 小栗帽转籍与中央生涯", "url": "https://www.jra.go.jp/gallery/3minmeiba/horse13/"},
+        {"label": "JRA · 新宇宙登记与赛历", "url": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud002000101426%2F6D"},
+        {"label": "JRA · 调教师退役名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}
+      ]
+    },
+    "person-小原伊佐美": {
+      "identities": {"trainer": {"description": "栗东调教师，管理玉藻十字完成1988年春秋天皇赏双冠。", "paragraphs": [
+        {"title": "玉藻十字的1988赛季", "text": "小原伊佐美管理的玉藻十字于1988年先夺春季天皇赏，再赢宝冢纪念，并在秋季天皇赏击败小栗帽。玉藻十字由此成为首匹同年赢得春、秋两场天皇赏的马。"},
+        {"title": "继续管理玉藻十字后代", "text": "玉藻十字退役后，小原还训练过其子白色幸福。JRA于2001年发布的草地分级名单收录了这匹马。小原于2014年2月28日从栗东退役。"}
+      ]}},
+      "sources": [
+        {"label": "JRA · 玉藻十字登记及竞赛成绩", "url": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud001984101673%2FBF"},
+        {"label": "JRA · 2001年草地马匹评级", "url": "https://jra.jp/datafile/ranking/jpn/2001/4-siba.pdf"},
+        {"label": "JRA · 调教师退役名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}
+      ]
+    },
+    "person-伊藤修司": {
+      "identities": {"trainer": {"description": "栗东调教师，曾连续四年成为中央竞马年度最多胜调教师。", "paragraphs": [
+        {"title": "厩舍胜场与年度表彰", "text": "截至1980年，伊藤修司已连续四年成为年度最多胜调教师，并凭这项成绩获得当年的关西竞马记者俱乐部奖。"},
+        {"title": "与超级溪流的合作", "text": "伊藤管理的超级溪流于1988年赢得菊花赏，随后赢下1989年秋季天皇赏和1990年春季天皇赏。三场重赏均由武丰策骑。"}
+      ]}},
+      "sources": [
+        {"label": "JRA · 关西竞马记者俱乐部奖历届名单", "url": "https://company.jra.jp/7403/press/201812/201812281810.pdf"},
+        {"label": "JRA · 超级溪流登记及竞赛成绩", "url": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud001985104409%2FF8"}
+      ]
+    },
+    "person-武邦彦": {
+      "roles": ["trainer", "jockey"],
+      "identities": {
+        "trainer": {"description": "栗东调教师，带领青竹回忆取得安田纪念和短途马锦标胜利。", "paragraphs": [
+          {"title": "开设厩舍", "text": "武邦彦于1987年开业，管理青竹回忆赢得1989年安田纪念和1990年短途马锦标。其中央执教生涯取得375胜，其中重赏18胜，于2009年2月退役。"}
+        ]},
+        "jockey": {"status": "已退役", "description": "日本中央竞马骑手，骑乘生涯取得1,163胜。", "paragraphs": [
+          {"title": "从关西出道", "text": "武邦彦于1957年在武平三厩舍出道。其代表胜场包括策骑 Long Ace 赢得东京优骏、策骑 Take Hope 赢得菊花赏，以及策骑 Tosho Boy 赢得1976年有马纪念。1985年结束骑乘生涯。"}
+        ]}
+      },
+      "sources": [
+        {"label": "Radio NIKKEI · 骑手与调教师生涯", "url": "https://www.radionikkei.jp/keiba_article/news/post_9520.html"},
+        {"label": "每日体育 · 武邦彦骑乘及执教回顾", "url": "https://www.daily.co.jp/horse/2016/08/13/0009382179.shtml"},
+        {"label": "JRA · 调教师退役名录", "url": "https://www.jra.go.jp/datafile/meikan/retirement.html"}
+      ]
     },
     "person-野平省三": {
       "description": "曾管理速度象征的日本骑手、调教师，野平祐二之父。",
@@ -55901,7 +55995,7 @@
       ]
     },
     "event-仏ダービー": {"paragraphs":[{"title":"赛事沿革","text":"法国德比于1836年在尚蒂伊首次举行，是法国最早设立的经典赛事之一。赛事原名为“马会赏”，名称致意英国马会，并以叶森德比为参照。"},{"title":"赛程与条件变更","text":"赛距经历过多次变化，长期采用2400米，2005年缩短至2100米。战争期间部分届次曾移往凡尔赛、隆尚或特朗布莱举行。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/jockey-club-history-other-derby"}]},
-    "event-ジャックルマロワ賞": {"paragraphs":[{"title":"赛事沿革","text":"杰克莫华大赛于1921年创设，以纪念前多维尔赛马协会主席雅克·勒马鲁瓦。赛事最初只供三岁马参加，1953年起向年长马开放。"},{"title":"赛程与条件变更","text":"比赛通常使用多维尔的直线赛道。二战期间曾移至迈松拉菲特，1944年则在隆尚举行；该届也是赛事历史上一次未使用直线赛道的例外。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/jacques-le-marois-history-milers-arc"}]},
+    "event-ジャックルマロワ賞": {"en":"Prix Jacques le Marois","paragraphs":[{"title":"赛事沿革","text":"杰克莫华大赛于1921年创设，以纪念前多维尔赛马协会主席雅克·勒马鲁瓦。赛事最初只供三岁马参加，1953年起向年长马开放。"},{"title":"赛程与条件变更","text":"比赛通常使用多维尔的直线赛道。二战期间曾移至迈松拉菲特，1944年则在隆尚举行；该届也是赛事历史上一次未使用直线赛道的例外。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/fr/content/historique-du-prix-jacques-le-marois-sommet-europeen-des-milers"}]},
     "event-ムーランドロンシャン賞": {"paragraphs":[{"title":"赛事沿革","text":"隆尚磨坊大赛于1957年创设，与隆尚修道院赏共同纪念隆尚赛马场开场一百周年。比赛最初安排在凯旋门赏当天。"},{"title":"赛程与条件变更","text":"为协调欧洲一哩赛历，赛事在1974年提前至九月最后一个周日，1980年再提前至九月第一个周日。1987年起采用隆尚主赛道举行。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/moulin-de-longchamp-history-french-milers-finale"}]},
     "event-ヴェルメイユ賞": {"paragraphs":[{"title":"赛事沿革","text":"红宝锦标于1897年创设，以法国重要繁殖牝马维尔梅伊命名，长期是三岁牝马在秋季2400米路程上的重要较量。"},{"title":"赛程与条件变更","text":"赛事在2004年向四岁牝马开放，2006年再扩至三岁及以上牝马。二战期间的1943年和1944年曾移至特朗布莱举行。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/vermeille-history-ladies-arc"}]},
     "event-モーリスドゲスト賞": {"paragraphs":[{"title":"赛事沿革","text":"纪尔斯大赛于1922年创设，以法国赛马人物莫里斯·德·纪尔斯命名。比赛使用多维尔直线赛道，1966年由1400米缩短为1300米。"},{"title":"赛程与条件变更","text":"赛事直到1993年仍为让磅赛，1994年升为一级赛。1300米介于欧洲常见短途赛程之间，使纯短途马与擅长稍长距离的马有机会交锋。"}],"sources":[{"label":"France Galop 官方赛事沿革","url":"https://www.france-galop.com/en/content/maurice-de-gheest-history-longest-sprint"}]},
@@ -56455,8 +56549,8 @@
     "event-ハードウィックs": {
       "zh": "夏域锦标", "en": "Hardwicke Stakes", "description": "在雅士谷草地举行的中距离赛事。",
       "facts": [["举办地", "英国 · 雅士谷"], ["赛程（1988）", "草地12弗隆"], ["级别（1988）", "GII"]],
-      "paragraphs": [{"title": "雅士谷的十二弗隆", "text": "夏域锦标是皇家雅士谷赛期的中距离赛事。1988年的比赛采用草地十二弗隆赛程，列为二级赛。"}, {"title": "月光狂想的1988年赛季", "text": "月光狂想在约克郡杯夺冠、加冕杯获得季军后，于6月17日出战夏域锦标。它由艾夫斯策骑，在八匹马中获得季军，排在阿尔马拉德与恶名之后。"}],
-      "sources": [{"label": "irishracing · 1988年完整赛果", "url": "https://www.irishracing.com/raceresults/Fri-17th-Jun-1988/Ascot/1223"}, {"label": "优骏足迹 · 月光狂想完整赛历", "url": "https://www.ahonoora.com/moon_madness.html"}]
+      "paragraphs": [{"title": "雅士谷的十二弗隆", "text": "夏域锦标是皇家雅士谷赛期的中距离赛事。1987年和1988年的比赛均采用草地十二弗隆赛程，列为二级赛。"}, {"title": "月光狂想两获季军", "text": "1987年6月19日，夏域锦标共有四匹马出赛，奥班夺冠，All Haste 和月光狂想分获第二、第三。翌年，月光狂想在约克郡杯夺冠、加冕杯获得季军后再战夏域锦标，由艾夫斯策骑，在八匹马中排名第三，排在阿尔马拉德与恶名之后。"}],
+      "sources": [{"label": "《格拉斯哥先驱报》 · 1987年6月20日赛果", "url": "https://books.google.com/books?id=akVAAAAAIBAJ&pg=352%2C5676328&hl=en"}, {"label": "irishracing · 1988年完整赛果", "url": "https://www.irishracing.com/raceresults/Fri-17th-Jun-1988/Ascot/1223"}, {"label": "优骏足迹 · 月光狂想完整赛历", "url": "https://www.ahonoora.com/moon_madness.html"}]
     },
     "event-ジェフリーフリーアs": {
       "zh": "杰弗里弗里尔锦标", "en": "Geoffrey Freer Stakes", "description": "纽百利的长距离赛事，也是圣烈治的前哨赛之一。",
@@ -66950,6 +67044,220 @@
     }
   },
   "races": {
+    "archive-kg_2019": {
+      "sources": [
+        {
+          "label": "Sporting Life · 完整赛果与英国单胜赔率",
+          "url": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+        },
+        {
+          "label": "TDN · 同期赛果",
+          "url": "https://www.thoroughbreddailynews.com/pdf/tdn/2019/tdn190728e.pdf"
+        }
+      ],
+      "odds_label": "单胜赔率（英国 SP）",
+      "entrant_updates": {
+        "ahonoora-enable": {
+          "expected_name": "Enable",
+          "odds": 1.5333,
+          "earnings": 708875,
+          "earnings_currency": "GBP",
+          "earnings_unit": 1,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1",
+            "earnings": "https://www.thoroughbreddailynews.com/pdf/tdn/2019/tdn190728e.pdf"
+          }
+        },
+        "ahonoora-crystal_ocean": {
+          "expected_name": "Crystal Ocean",
+          "odds": 4.5,
+          "earnings": 268750,
+          "earnings_currency": "GBP",
+          "earnings_unit": 1,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1",
+            "earnings": "https://www.thoroughbreddailynews.com/pdf/tdn/2019/tdn190728e.pdf"
+          }
+        },
+        "ahonoora-waldgeist": {
+          "expected_name": "Waldgeist",
+          "odds": 13,
+          "earnings": 134500,
+          "earnings_currency": "GBP",
+          "earnings_unit": 1,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1",
+            "earnings": "https://www.thoroughbreddailynews.com/pdf/tdn/2019/tdn190728e.pdf"
+          }
+        },
+        "archive-kg_2019-entrant-4": {
+          "expected_name": "Salouen",
+          "odds": 81,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        },
+        "archive-kg_2019-entrant-5": {
+          "expected_name": "Hunting Horn",
+          "odds": 67,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        },
+        "ahonoora-cheval_grand": {
+          "expected_name": "Cheval Grand",
+          "odds": 34,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        },
+        "archive-kg_2019-entrant-7": {
+          "expected_name": "Norway",
+          "odds": 67,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        },
+        "archive-kg_2019-entrant-8": {
+          "expected_name": "Morando",
+          "odds": 67,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        },
+        "ahonoora-defoe": {
+          "expected_name": "Defoe",
+          "odds": 11,
+          "sire": {
+            "name": "Dalakhani",
+            "url": ""
+          },
+          "dam": {
+            "name": "Dulkashe",
+            "url": ""
+          },
+          "parent_source": "https://www.tjk.org/EN/YarisSevfer/Info/GetKosuPDF/GunlukYarisSonuclari?KosuId=-20152&Tarih=2019-05-31",
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        },
+        "ahonoora-anthony_van_dyck": {
+          "expected_name": "Anthony Van Dyck",
+          "odds": 8,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        },
+        "ahonoora-magic_wand": {
+          "expected_name": "Magic Wand",
+          "odds": 29,
+          "field_sources": {
+            "odds": "https://www.sportinglife.com/racing/results/2019-07-27/ascot/529665/king-george-vi-and-queen-elizabeth-qipco-stakes-group-1"
+          }
+        }
+      }
+    },
+    "archive-jmarois_1998": {
+      "en": "Prix Jacques le Marois",
+      "published_prizes": [
+        {"kind": "published", "title": "公布赏金", "currency": "FRF", "unit": 1, "amounts": [{"place": 1, "amount": 1000000}], "source_url": "https://www.yushunweb.jp/cms/wp-content/uploads/2022/12/09-1_199809.pdf"}
+      ],
+      "sources": [
+        {
+          "label": "Racing Post · 完整赛果与单胜赔率",
+          "url": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+        },
+        {
+          "label": "《优骏》· 同期报道与法郎赏金",
+          "url": "https://www.yushunweb.jp/cms/wp-content/uploads/2022/12/09-1_199809.pdf"
+        },
+        {
+          "label": "At The Races · 比赛视频",
+          "url": "https://keibana.com/movie/119506/"
+        }
+      ],
+      "odds_label": "参考单胜赔率（Racing Post）",
+      "entrant_updates": {
+        "ahonoora-taiki_shuttle": {
+          "expected_name": "Taiki Shuttle",
+          "odds": 1.3,
+          "earnings": 1000000,
+          "earnings_currency": "FRF",
+          "earnings_unit": 1,
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/",
+            "earnings": "https://www.ahonoora.com/taiki_shuttle.html"
+          }
+        },
+        "ahonoora-among_men": {
+          "expected_name": "Among Men",
+          "odds": 5.9,
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+          }
+        },
+        "ahonoora-cape_cross": {
+          "expected_name": "Cape Cross",
+          "odds": 9.2,
+          "sire": {
+            "name": "Green Desert",
+            "url": ""
+          },
+          "dam": {
+            "name": "Park Appeal",
+            "url": ""
+          },
+          "parent_source": "https://www.agakhanstuds.com/horse/199401543",
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+          }
+        },
+        "archive-jmarois_1998-entrant-4": {
+          "expected_name": "Miss Berbere",
+          "odds": 15.4,
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+          }
+        },
+        "archive-jmarois_1998-entrant-5": {
+          "expected_name": "Waky Nao",
+          "odds": 16.3,
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+          }
+        },
+        "ahonoora-lend_a_hand": {
+          "expected_name": "Lend a Hand",
+          "odds": 9.2,
+          "sire": {
+            "name": "Great Commotion",
+            "url": ""
+          },
+          "dam": {
+            "name": "Janaat",
+            "url": ""
+          },
+          "parent_source": "https://www.ahonoora.com/lend_a_hand.html",
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+          }
+        },
+        "archive-jmarois_1998-entrant-7": {
+          "expected_name": "Night Player",
+          "odds": 40,
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+          }
+        },
+        "archive-jmarois_1998-entrant-8": {
+          "expected_name": "Marathon",
+          "odds": 8.9,
+          "field_sources": {
+            "odds": "https://www.racingpost.com/results/206/deauville/1998-08-16/256351/"
+          }
+        }
+      }
+    },
     "archive-bcclassic_2025": {
       "published_prizes": [
         {"kind": "published", "title": "含差旅补贴的公布总额", "currency": "USD", "unit": 1, "amounts": [{"place": null, "amount": 7000000}, {"place": 1, "amount": 3640000}, {"place": 2, "amount": 1190000}, {"place": 3, "amount": 630000}, {"place": 4, "amount": 350000}, {"place": 5, "amount": 210000}, {"place": 6, "amount": 140000}, {"place": 7, "amount": 70000}, {"place": 8, "amount": 70000}, {"place": 9, "amount": 70000}, {"place": 10, "amount": 70000}], "source_url": "https://www1.drf.com/displayChart.do?filepath=Download%2Fsimulcastweekly%2Fcharts%2F2511%2FDMR2025110109.pdf"}
@@ -67475,6 +67783,17 @@
       "entrant_updates": {
         "jbis-19660529-105-09-entrant-27": {"expected_name": "メジロサンマン", "registered_id": "000a000a76", "profile_source": "https://www.jbis.or.jp/horse/0000011156/", "result_note": "骑手落马", "field_sources": {"result_note": "https://ahonoora.com/nderby_1966.html"}},
         "jbis-19660529-105-09-entrant-28": {"expected_name": "サンバースト", "registered_id": "1963z00110", "odds": 38.6, "profile_source": "https://db.sp.netkeiba.com/horse/1963z00110/", "result_note": "骑手落马", "field_sources": {"odds": "https://db.sp.netkeiba.com/horse/1963z00110/", "result_note": "https://ahonoora.com/nderby_1966.html"}}
+      }
+    },
+    "jbis-19680421-106-11": {
+      "entrant_updates": {
+        "ahonoora-shess_quay": {"expected_name": "シエスキイ", "registered_id": "000a000a91", "horse": {"name": "シエスキイ", "url": "https://www.ahonoora.com/shess_quay.html", "profile": {"産地": "千葉県"}}, "field_sources": {"registered_id": "https://db.sp.netkeiba.com/race/196806050111/"}},
+        "ahonoora-knit_eight": {"expected_name": "ニツトエイト", "registered_id": "000a000a94", "horse": {"name": "ニツトエイト", "url": "https://www.ahonoora.com/knit_eight.html", "profile": {"産地": "北海道虻田"}}, "field_sources": {"registered_id": "https://db.sp.netkeiba.com/race/196806050111/"}}
+      }
+    },
+    "jbis-19690511-105-10": {
+      "entrant_updates": {
+        "ahonoora-knit_eight": {"expected_name": "ニットエイト", "registered_id": "000a000a94", "horse": {"name": "ニットエイト", "url": "https://www.ahonoora.com/knit_eight.html", "profile": {"産地": "北海道虻田"}}, "field_sources": {"registered_id": "https://db.sp.netkeiba.com/race/196905030810/"}}
       }
     },
     "jbis-19841125-105-10": {
@@ -68610,6 +68929,18 @@
       }
     },
     "netkeiba_profile_corrections": {
+      "000a000a91": {
+        "name": "シェスキイ", "reported_birthday": "1963年", "birthday": "1963-03-26",
+        "parents": ["Sheshoon", "インズキー"],
+        "source": "https://www.ahonoora.com/shess_quay.html",
+        "reason": "原型马历届赛果中的同名参赛马，按有序双亲与出生年份核对到本人档案。"
+      },
+      "000a000a94": {
+        "name": "ニツトエイト", "reported_birthday": "1964年", "birthday": "1964-04-10",
+        "parents": ["ガーサント", "トモサン"],
+        "source": "https://www.jbis.jp/horse/0000012667/",
+        "reason": "JBIS本人出生日期及有序双亲核实，保留来源的旧假名表记。"
+      },
       "000a00bc00": {
         "name": "ミスホッカイエース", "reported_birthday": "1971年", "birthday": "1971-05-20",
         "parents": ["ミラルゴ", "ホツカイ"],

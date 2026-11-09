@@ -413,12 +413,27 @@ def result_field_supplements(primary, member):
             )
             if not same_spelling and not historical_kana and not bilingual_runner:
                 continue
-        if row.get('time') and other.get('time') and row['time']!=other['time']:
+        archive_source = urlsplit(primary.get('source_url', ''))
+        horse_source = urlsplit(row['horse'].get('url', ''))
+        linked_archive_runner = (
+            archive_source.hostname == horse_source.hostname == 'www.ahonoora.com'
+            and re.fullmatch(r'/[a-z0-9_]+\.html', horse_source.path)
+            and row.get('source_horse_id') == 'ahonoora-' + horse_source.path[1:-5]
+            and primary.get('distance') and primary['distance'] == member.get('distance')
+            and row.get('weight') is not None and row['weight'] == other.get('weight')
+            and bool(row.get('jockey', {}).get('name'))
+            and normalized(row['jockey']['name']) == normalized(other.get('jockey', {}).get('name'))
+        )
+        primary_time = row.get('time')
+        if linked_archive_runner and primary_time:
+            primary_time = re.sub(r'^(\d+)\.(\d{2}\.\d+)$', r'\1:\2', primary_time)
+        if primary_time and other.get('time') and primary_time != other['time']:
             continue
         fields={key:other[key] for key in ['odds','popularity','earnings','weight']
                 if row.get(key) in (None,'') and other.get(key) not in (None,'')}
         registered = other.get('registered_id')
-        if (not row.get('registered_id') and not row.get('nar_id') and not row['horse'].get('url')
+        if (not row.get('registered_id') and not row.get('nar_id')
+                and (not row['horse'].get('url') or linked_archive_runner)
                 and not row.get('profile_source') and registered and horse_key(other['horse'].get('url', '')) == registered):
             fields['registered_id'] = registered
         if other.get('result_note') and not row.get('result_note'):fields['result_note']=other['result_note']

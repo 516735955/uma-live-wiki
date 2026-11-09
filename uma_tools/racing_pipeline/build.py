@@ -1020,7 +1020,8 @@ def build():
             if row.get('nar_id'):
                 registered=nar_registered.get(row['nar_id'])
                 hid=horse_identity(originals[nar_proto].get('jbis','')) if nar_proto else registered_to_node.get(registered,'registered-'+registered) if registered else 'nar-'+row['nar_id']
-            elif registered and not row['horse']['url'] and number is not None:
+            elif registered and number is not None and (not row['horse']['url'] or
+                    row.get('source_horse_id', '').startswith('ahonoora-') and row.get('field_sources', {}).get('registered_id')):
                 old_card = row.get('source_horse_id') or race_id+'-entrant-'+str(entrant_index)
                 if old_card != hid:
                     former_cards[old_card] = (race_id, number)
@@ -1044,6 +1045,8 @@ def build():
                     nodes[hid].setdefault('parent_references',parent_names)
                     nodes[hid].setdefault('parent_names',[zh(name) for name in parent_names])
                 evidence = [row[key] for key in ['parent_source', 'profile_source'] if row.get(key)]
+                if row.get('field_sources', {}).get('registered_id') and row['horse']['url']:
+                    evidence.append(row['horse']['url'])
                 if evidence:
                     nodes[hid]['source_urls'] = list(dict.fromkeys([*nodes[hid].get('source_urls', [nodes[hid]['source_url']]), *evidence]))
                 connect_result_parents(nodes, edges, hid, row, zh)

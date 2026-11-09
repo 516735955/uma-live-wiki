@@ -1190,6 +1190,20 @@ const missing=key=>({url:url(key),destination:home,body:'HOME'});
         self.assertEqual(result_field_supplements({**primary, 'entrants': [{**old_kana, 'time': ''}]},
                                                   {**member, 'entrants': [modern_kana]}), {})
 
+    def test_linked_archive_runner_keeps_its_registration_when_the_result_agrees(self):
+        row = {'number': 5, 'place': '1', 'weight': 55, 'time': '2.05.2',
+               'jockey': {'name': '森安弘明'}, 'source_horse_id': 'ahonoora-nasuno_kotobuki',
+               'horse': {'name': 'ナスノコトブキ', 'url': 'https://www.ahonoora.com/nasuno_kotobuki.html'}}
+        primary = {'id': 'jbis-19660508-105-10', 'date': '1966-05-08', 'distance': 2000,
+                   'source_url': 'https://www.ahonoora.com/nhkhai_1966.html', 'entrants': [row]}
+        observed = {**row, 'time': '2:05.2', 'registered_id': '1963z00217',
+                    'horse': {'name': row['horse']['name'], 'url': 'https://db.sp.netkeiba.com/horse/1963z00217/'}}
+        member = {**primary, 'entrants': [observed]}
+        self.assertEqual(result_field_supplements(primary, member), {5: {'registered_id': '1963z00217'}})
+        for change in [{'time': '2:05.3'}, {'weight': 56}, {'jockey': {'name': '森安重勝'}}]:
+            with self.subTest(change=change):
+                self.assertEqual(result_field_supplements(primary, {**member, 'entrants': [{**observed, **change}]}), {})
+
     def test_existing_central_race_can_be_planned_for_missing_fields(self):
         horse={'cids':['new-character'],'netkeiba':'https://db.netkeiba.com/horse/1982103448/'}
         race={'id':'jbis-19840916-106-03','date':'1984-09-16','entrants':[
