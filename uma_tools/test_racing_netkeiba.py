@@ -1144,6 +1144,32 @@ const missing=key=>({url:url(key),destination:home,body:'HOME'});
         self.assertEqual(result_field_supplements(primary,{**primary,'entrants':[{**row,'horse':{'name':'別の馬'}}]}),{})
         self.assertEqual(result_field_supplements(primary,{**primary,'entrants':[row,row]}),{})
 
+    def test_regional_english_result_matches_japanese_purse_by_full_field_and_runner_facts(self):
+        runners = [
+            {'number': 3, 'place': '1', 'horse': {'name': 'Concert Boy(JPN)'}, 'weight': 57,
+             'time': '2:04.9', 'bodyweight': '526 (-1)'},
+            {'number': 6, 'place': '2', 'horse': {'name': 'Abukuma Poro(JPN)'}, 'weight': 57,
+             'time': '2:04.9', 'bodyweight': '471 (+1)'},
+            {'number': 8, 'place': '3', 'horse': {'name': 'Battle Line(USA)'}, 'weight': 57,
+             'time': '2:05.0', 'bodyweight': '514 (0)'},
+        ]
+        race = {'id': 'jbis-19970624-220-09', 'date': '1997-06-24', 'distance': 2000,
+                'source_url': 'https://www.jbis.jp/race/result/19970624/220/09/',
+                'source_language': 'en', 'entrants': runners}
+        first = {**runners[0], 'horse': {'name': 'コンサートボーイ'}, 'bodyweight': '526(-1)',
+                 'earnings': 7100, 'earnings_currency': 'JPY', 'earnings_unit': 10000}
+        second = {**runners[1], 'horse': {'name': 'アブクマポーロ'}}
+        third = {**runners[2], 'horse': {'name': 'バトルライン'}}
+        member = {**race, 'entrants': [first, second, third]}
+        self.assertEqual(result_field_supplements(race, member),
+                         {3: {'earnings': 7100, 'earnings_currency': 'JPY', 'earnings_unit': 10000}})
+        for change in [{'weight': 58}, {'bodyweight': '525(-1)'}, {'time': '2:05.0'}, {'place': '2'}]:
+            with self.subTest(change=change):
+                self.assertEqual(result_field_supplements(
+                    race, {**member, 'entrants': [{**first, **change}, second, third]}), {})
+        self.assertEqual(result_field_supplements(
+            race, {**member, 'entrants': [first, second, {**third, 'number': 4}]}), {})
+
     def test_result_supplement_links_unregistered_runner_to_observed_profile(self):
         row = {'number': 9, 'place': '1', 'horse': {'name': 'テイトオー', 'url': ''}, 'time': '2:31.1'}
         primary = {'id': 'jbis-19660529-105-09', 'date': '1966-05-29', 'distance': 2400, 'entrants': [row]}

@@ -376,6 +376,16 @@ def result_field_supplements(primary, member):
     counts=Counter(row.get('number') for row in other_rows)
     primary_counts=Counter(row.get('number') for row in rows)
     by_number={row['number']:row for row in other_rows if row.get('number') is not None and counts[row['number']]==1}
+    regional_starters = [row for row in rows if row['place'] not in ['取消', '除外']]
+    bilingual_regional = (
+        re.fullmatch(r'jbis-\d{8}-2\d{2}-\d{2}', primary['id'])
+        and primary.get('source_language') == 'en'
+        and urlsplit(primary.get('source_url', '')).hostname == 'www.jbis.jp'
+        and primary.get('distance') and primary['distance'] == member.get('distance')
+        and len(regional_starters) >= 3
+        and all(row.get('number') in by_number and primary_counts[row['number']] == 1
+                and row['place'] == by_number[row['number']]['place'] for row in regional_starters)
+    )
     updates={}
     for row in rows:
         number=row.get('number'); other=by_number.get(number)
@@ -391,7 +401,17 @@ def result_field_supplements(primary, member):
                                and re.fullmatch(r'[ァ-ヺー]+', primary_name)
                                and re.fullmatch(r'[ァ-ヺー]+', source_name)
                                and pedigree_name(primary_name) == pedigree_name(source_name))
-            if not same_spelling and not historical_kana:
+            bilingual_runner = (
+                bilingual_regional
+                and re.fullmatch(r"[A-Za-z][A-Za-z .’'&-]*\([A-Z]{2,3}\)", primary_name)
+                and re.search(r'[ァ-ヺー]', source_name)
+                and re.fullmatch(r'\d+:\d{2}\.\d+', row.get('time') or '')
+                and row['time'] == other.get('time')
+                and row.get('weight') is not None and row['weight'] == other.get('weight')
+                and re.fullmatch(r'\d{3,4}(?:\([+-]?\d+\))?', normalized(row.get('bodyweight') or ''))
+                and normalized(row['bodyweight']) == normalized(other.get('bodyweight') or '')
+            )
+            if not same_spelling and not historical_kana and not bilingual_runner:
                 continue
         if row.get('time') and other.get('time') and row['time']!=other['time']:
             continue
