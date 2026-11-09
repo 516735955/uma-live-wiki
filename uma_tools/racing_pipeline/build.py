@@ -979,6 +979,7 @@ def build():
                          ['场地',zh(raw.get('surface',''))],['天气',zh(raw.get('weather',''))],['场地状况',condition_label]],
                 'paragraphs':[], 'images':[], 'anime':[], 'earnings_currency':raw.get('earnings_currency') or ('JPY' if country=='日本' else ''),
                 'earnings_unit':raw.get('earnings_unit',10000 if country=='日本' else 1),'country':country,
+                **({'odds_label': raw['odds_label']} if raw.get('odds_label') else {}),
                 'hero_facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],['场地',zh(raw.get('surface',''))]],
                 'source_type':raw.get('source_type') or ('jra' if 'jra.go.jp' in raw['source_url'] else 'nar' if 'keiba.go.jp' in raw['source_url'] else 'archive' if 'ahonoora.com' in raw['source_url'] else 'jbis')}
         race['prize_conditions']=[schedule for schedule in raw.get('published_prizes',[]) if country=='日本' or schedule['currency']!='JPY']

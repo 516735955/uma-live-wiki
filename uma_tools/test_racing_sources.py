@@ -528,11 +528,12 @@ class ResultEditionTests(unittest.TestCase):
         def row(place, name, registration):
             return f'<tr><td>{place}</td><td>-</td><td></td><td><span class="racecard-table__saddle-cloth-number">{place}</span><span class="racecard-table__stall-number">({place})</span></td><td><div class="racecard-table__horse-name"><a href="/horses/{registration}">{name} (JPN)</a></div><div class="racecard-table__sire-dam"><a href="/horses/91">Sire (GB)</a><a href="/horses/92">Dam (GB)</a></div></td><td><div class="racecard-table__main-grid-item"><strong>Weight:</strong> 55.5</div><div class="racecard-table__main-grid-item"><strong>Time:</strong> 02:02:62</div></td></tr>'
         heading = '<div><h2 class="racecard__heading">Test Thoroughbred Race</h2><div class="racecard__stats-list--primary"><span class="racecard__stats-list-item">Thoroughbred</span><span class="racecard__stats-list-item">All Weather</span><span class="racecard__stats-list-item">Group 2</span><span class="racecard__stats-list-item">22:10</span></div>2000m AED 300,000</div>'
-        html = heading+'<div><table class="racecard-table__table--results"><tbody>'+row(1, 'Prototype', 11)+row(2, 'Other', 12)+'</tbody></table></div>'
+        html = heading+'<div><table class="racecard-table__table--results"><tbody>'+row(1, 'Prototype', 11)+row(2, 'Other', 'h-12')+'</tbody></table></div>'
         links = {1: 'https://emiratesracing.com/racecard/2010-03-04/1/results'}
         expected = {'date': '2010-03-04', 'track': 'メイダン', 'name': '試験競走', 'surface': 'オールウェザー', 'distance': 2000, 'field': 2, 'place': '1', 'number': 1, 'weight': 55.5}
         result = full_result(html, links, expected, {'id': 'prototype', 'en': 'Prototype'})
-        self.assertEqual([row['time'] for row in result['entrants']], ['2:02.62', ''])
+        self.assertEqual([row['time'] for row in result['entrants']], ['2:02.62', '2:02.62'])
+        self.assertEqual([row['source_horse_id'] for row in result['entrants']], ['era-11', 'era-h-12'])
         self.assertEqual(result['entrants'][0]['sire']['name'], 'Sire')
         existing = deepcopy(result)
         existing['entrants'][0].update(earnings=180000, earnings_currency='USD', sire={})
@@ -542,15 +543,31 @@ class ResultEditionTests(unittest.TestCase):
         self.assertEqual(enriched['entrants'][0]['sire']['name'], 'Sire')
         self.assertEqual(enriched['entrants'][0]['parent_source'], result['source_url'])
         self.assertEqual(existing['entrants'][0]['sire'], {})
-        for changed in [html.replace(row(2, 'Other', 12), ''), html.replace('Thoroughbred', 'Purebred Arabian')]:
+        with_prices = html.replace('<div class="racecard-table__sire-dam">', '<div>3 YO - BAY - COLT</div><div class="racecard-table__sire-dam">')
+        with_prices = with_prices.replace('<strong>Time:</strong> 02:02:62</div>', '<strong>Time:</strong> 02:02:62</div><div class="racecard-table__main-grid-item"><strong>Starting price:</strong> 2.75 fav</div>')
+        official_prices = full_result(with_prices, links, expected, {'id': 'prototype', 'en': 'Prototype'})
+        enriched = enrich_result(existing, official_prices)
+        self.assertEqual(enriched['odds_label'], '单胜赔率（ERA 原载）')
+        self.assertEqual(enriched['entrants'][0]['odds'], 2.75)
+        self.assertEqual(enriched['entrants'][0]['horse']['profile'], {'産地': 'JPN', '性別': '牡', '毛色': '鹿毛'})
+        existing['entrants'][0]['odds'] = 3
+        self.assertIsNone(enrich_result(existing, official_prices)['entrants'][1]['odds'])
+        for changed in [html.replace(row(2, 'Other', 'h-12'), ''), html.replace('Thoroughbred', 'Purebred Arabian')]:
             with self.assertRaises(ValueError): full_result(changed, links, expected, {'id': 'prototype', 'en': 'Prototype'})
-        altered = html.replace('2000m', '2,000 Metres').replace(row(2, 'Other', 12), row('Did Not Finish', 'Other', 12)+row('NR', 'Cancelled', 13))
+        altered = html.replace('2000m', '2,000 Metres').replace(row(2, 'Other', 'h-12'), row('Did Not Finish', 'Other', 'h-12')+row('NR', 'Cancelled', 13))
         statuses = full_result(altered, links, expected, {'id': 'prototype', 'en': 'Prototype'})
         self.assertEqual(statuses['distance'], 2000)
         self.assertEqual(statuses['field'], 2)
         self.assertEqual([row['place'] for row in statuses['entrants']], ['1', '中止', '取消'])
         self.assertEqual(statuses['entrants'][1]['reported_place'], 'Did Not Finish')
         self.assertEqual(len(enrich_result(statuses, statuses)['entrants']), 3)
+        no_scratches = deepcopy(statuses)
+        scratch = no_scratches['entrants'].pop()
+        statuses['entrants'][-1]['number'] = 3
+        self.assertEqual(enrich_result(no_scratches, statuses)['entrants'][-1]['place_source'], statuses['source_url'])
+        statuses['entrants'][-1]['number'] = no_scratches['entrants'][0]['number']
+        with self.assertRaises(ValueError): enrich_result(no_scratches, statuses)
+        statuses['entrants'][-1] = scratch
         existing['entrants'][1]['horse']['name'] = 'Different Horse'
         with self.assertRaises(ValueError): enrich_result(existing, result)
 

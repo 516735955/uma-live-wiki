@@ -578,7 +578,12 @@ def collect_emirates(data, originals, limit=12):
         failure_key = source+' :: '+key
         try:
             fragment, links = meeting(fetch(source), source, expected['date'], course)
-            result = full_result(fetch(fragment, html_required=False), links, expected, originals[key])
+            result_expected = expected
+            if current:
+                matches = [row for row in current['entrants'] if row.get('prototype_id') == key]
+                if len(matches) == 1 and matches[0].get('number') is not None:
+                    result_expected = {**expected, 'number': matches[0]['number']}
+            result = full_result(fetch(fragment, html_required=False), links, result_expected, originals[key])
             if current:
                 enrich_result(current, result)
                 accepted[race_id] = result

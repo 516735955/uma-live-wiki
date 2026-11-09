@@ -273,7 +273,7 @@ export function createRacing(deps) {
   }
   function racingMoney(value,currency='JPY',unit=10000) {
     if(value===null||value===undefined||value==='')return '—';
-    const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',NZD:'新西兰元',CAD:'加元',FRF:'法国法郎',DEM:'德国马克'};
+    const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',NZD:'新西兰元',CAD:'加元',FRF:'法国法郎',DEM:'德国马克',AED:'阿联酋迪拉姆'};
     const amount=Number(value)*(unit||1);
     return currency==='JPY' && amount>=10000?racingNumber(amount/10000)+' 万日元':racingNumber(amount)+' '+(labels[currency]||currency||'');
   }
