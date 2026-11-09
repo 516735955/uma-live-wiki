@@ -27628,7 +27628,7 @@
     "Beautiful Romance": "美丽浪漫",
     "Beauty Flame": "美丽之星",
     "Beauty Generation": "美丽传承",
-    "Bedtime": "就寝时间",
+    "Bedtime": "睡前时光",
     "Belbury": "贝尔伯里",
     "Belle de Crecy": "克雷西美人",
     "Bello Horizonte": "贝洛奥里藏特",
@@ -67387,9 +67387,24 @@
         "jbis-19821031-105-09-entrant-1": {"expected_name": "メジロティターン", "horse": {"name": "メジロティターン", "url": "https://www.jbis.or.jp/horse/0000110447/"}}
       }
     },
-    "jbis-19841125-105-10": {
+    "jbis-19660529-105-09": {
+      "sources": [
+        {"label": "JBIS · 目白三万马匹档案", "url": "https://www.jbis.or.jp/horse/0000011156/"},
+        {"label": "netkeiba · 太阳爆发个人赛历与单胜倍率", "url": "https://db.sp.netkeiba.com/horse/1963z00110/"},
+        {"label": "优骏足迹 · 两匹马因落马中止", "url": "https://ahonoora.com/nderby_1966.html"}
+      ],
       "entrant_updates": {
-        "jbis-19841125-105-10-entrant-2": {"expected_name": "ベッドタイム", "profile_source": "https://www.ahonoora.com/bedtime.html"},
+        "jbis-19660529-105-09-entrant-27": {"expected_name": "メジロサンマン", "registered_id": "000a000a76", "profile_source": "https://www.jbis.or.jp/horse/0000011156/", "result_note": "骑手落马", "field_sources": {"result_note": "https://ahonoora.com/nderby_1966.html"}},
+        "jbis-19660529-105-09-entrant-28": {"expected_name": "サンバースト", "registered_id": "1963z00110", "odds": 38.6, "profile_source": "https://db.sp.netkeiba.com/horse/1963z00110/", "result_note": "骑手落马", "field_sources": {"odds": "https://db.sp.netkeiba.com/horse/1963z00110/", "result_note": "https://ahonoora.com/nderby_1966.html"}}
+      }
+    },
+    "jbis-19841125-105-10": {
+      "sources": [{"label": "netkeiba · 睡前时光个人赛历与实得赏金", "url": "https://en.netkeiba.com/db/horse/1980109006/"}],
+      "published_prizes": [
+        {"kind": "published", "title": "JRA 公布本赏金", "currency": "JPY", "unit": 10000, "amounts": [{"place": 1, "amount": 7500}, {"place": 2, "amount": 3000}, {"place": 3, "amount": 1900}, {"place": 4, "amount": 1100}, {"place": 5, "amount": 750}], "source_url": "https://www.jra.go.jp/datafile/seiseki/g1/jc/result/jc1984.html"}
+      ],
+      "entrant_updates": {
+        "jbis-19841125-105-10-entrant-2": {"expected_name": "ベッドタイム", "registered_id": "1980109006", "horse": {"name": "ベッドタイム", "en": "Bedtime", "url": "", "profile": {"生年月日": "1980-04-23", "性別": "セン", "毛色": "栗毛", "産地": "英国"}}, "profile_source": "https://en.netkeiba.com/db/horse/1980109006/", "odds": 5.5, "earnings": 3000, "earnings_currency": "JPY", "earnings_unit": 10000, "field_sources": {"odds": "https://en.netkeiba.com/db/horse/1980109006/", "earnings": "https://en.netkeiba.com/db/horse/1980109006/"}},
         "jbis-19841125-105-10-entrant-4": {"expected_name": "マジェスティーズプリンス", "registered_id": "1979109006", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
         "jbis-19841125-105-10-entrant-5": {"expected_name": "ウイン", "registered_id": "1980109007", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
         "jbis-19841125-105-10-entrant-6": {"expected_name": "キーウイ", "registered_id": "1977109002", "profile_source": "https://japanracing.jp/en/japancup/news_results/news2024/pdf/241122.pdf"},
