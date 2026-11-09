@@ -116,8 +116,8 @@ export const template = `
       <div v-if="racingContent.honors?.length" class="horse-awards">
         <button v-for="honor in racingContent.honors.filter(h=>h.featured).slice(0,3)" :key="honor.id" class="horse-award-chip" @click="racingHonor(honor.id)">{{ honor.title }}</button>
       </div>
-      <div v-if="racingKind==='races' && racingSources.some(source=>/回放|视频|回顾|映像/.test(source.label))" class="hero-chip-row">
-        <template v-for="source in racingSources.filter(source=>/回放|视频|回顾|映像/.test(source.label))" :key="source.url">
+      <div v-if="racingReplaySources.length" class="hero-chip-row">
+        <template v-for="source in racingReplaySources" :key="source.url">
           <form v-if="source.method==='POST'" :action="source.url" method="post" target="_blank" class="racing-source-form">
             <input v-for="field in source.fields" :key="field[0]" type="hidden" :name="field[0]" :value="field[1]">
             <button type="submit" class="horse-link-chip">{{ source.label }} ↗</button>
@@ -515,6 +515,7 @@ bindings.push('racingSummaryOpen','racingToggleSummary');
 bindings.push('racingTargetId');
 bindings.push('racingDirectoryMeta');
 bindings.push('racingSources');
+bindings.push('racingReplaySources');
 bindings.push('racingRecordFinishInput');
 bindings.push('racingPathStep');
 bindings.push('racingFailedCover');
