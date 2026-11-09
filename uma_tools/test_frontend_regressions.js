@@ -742,13 +742,16 @@ async function racingRecoveryRegressions() {
     ['racecourses/byerleyturk?tab=records','records'],
     ['race-series/byerleyturk?tab=records','records'],
     ['racing-people/byerleyturk?role=jockey&tab=records','records'],
+    ['racing-people/byerleyturk?role=jockey&tab=images','images'],
+    ['farms/byerleyturk?tab=images','images'],
   ]) {
     location.href='http://localhost/zh-Hans/database/'+path;
     await domain.loadRacingRoute();
     assert.strictEqual(domain.racingTab.value,tab,'a supported empty section remains directly addressable: '+path);
     const eventRecords=path.startsWith('race-series/') && tab==='records';
     assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),eventRecords?null:tab);
-    assert.strictEqual(domain.racingTabs.value.some(item=>item.id===tab),eventRecords,'event editions remain the default even when empty');
+    assert.strictEqual(domain.racingTabs.value.some(item=>item.id===tab),eventRecords || ['tracks','images'].includes(tab),
+      'editions, tracks and expected media remain discoverable when empty');
   }
   const updates=[];
   const pending=deferred();

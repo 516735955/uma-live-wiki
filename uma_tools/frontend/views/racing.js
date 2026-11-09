@@ -17,6 +17,7 @@ const recordTable = rows => `
           <a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a>
           <a v-else-if="row.source_url" class="text-link" :href="row.source_url" target="_blank" rel="noopener" :aria-label="row.race+' · 外部来源'">{{ row.race }} ↗</a>
           <template v-else>{{ row.race }}</template>
+          <span v-if="racingKind==='horses' && !row.id && !row.race_id" class="racing-edition-name">全场赛果暂缺</span>
         </td>
         <td v-if="racingKind==='people'"><a class="text-link" :href="racingHref('horses',row.horse_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.horse }}</a></td>
         <td v-else-if="racingKind==='courses'">${winnerCell}</td>
@@ -25,7 +26,7 @@ const recordTable = rows => `
         <td>{{ row.distance_text || (row.distance ? racingNumber(row.distance)+' 米' : '—') }}</td>
         <td v-if="!['courses','events'].includes(racingKind)">{{ row.place }}</td>
         <td v-if="racingKind!=='people'"><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey }}</a><template v-else>{{ row.jockey }}</template></td>
-        <td v-if="racingKind==='horses'" class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit) }}</td></tr>
+        <td v-if="racingKind==='horses'" class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit,racingResultMissing(row)) }}</td></tr>
     </tbody>
   </table>
 </ui-table-scroll>
@@ -218,12 +219,12 @@ export const template = `
           <dl class="profile-facts"><div v-for="amount in schedule.amounts" :key="amount.place ?? 'total'"><dt>{{ amount.place==null?'总额':'第 '+amount.place+' 名' }}</dt><dd>{{ racingMoney(amount.amount,schedule.currency,schedule.unit) }}</dd></div></dl>
         </template>
       </ui-disclosure>
-      <content-state v-if="!racingContent.entrants?.length" state="uncollected" subject="赛果"></content-state>
+      <content-state v-if="!racingContent.entrants?.length" state="uncollected" reason="赛果暂缺"></content-state>
       <ui-table-scroll v-else class="racing-result-wrap"><table class="horse-table racing-results">
           <thead><tr><th>名次</th><th>马名</th><th>骑手</th><th>时间</th><th>着差</th><th>受欢迎度<template v-if="racingContent.popularity_market">（{{ racingContent.popularity_market }}）</template></th><th>{{ racingContent.odds_label || '单胜赔率' }}</th><th>实得赏金</th></tr></thead>
           <tbody><template v-for="row in racingContent.entrants" :key="row.row_id">
               <tr :id="'race-row-'+row.row_id">
-                <td>{{ row.place }}</td>
+                <td>{{ row.place || '暂缺' }}</td>
                 <td class="racing-horse-name">
                   <span class="racing-name-line">
                     <a v-if="row.prototype_id" class="text-link" :href="racingHref('horses',row.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.zh }}</a>
@@ -233,10 +234,10 @@ export const template = `
                   <a v-if="row.cid" class="racing-character" :href="routes.characters(row.cid)" @click="racingLink($event,$event.currentTarget.href)">
                     <img v-if="characterImage(row.cid)" v-media-src="characterImage(row.cid)" alt="">{{ characterName(row.cid) }}</a>
                 </td>
-                <td><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey_name }}</a><template v-else>{{ row.jockey_name || '—' }}</template></td>
-                <td>{{ row.time || '—' }}<template v-if="row.time_note"> · {{ row.time_note }}</template></td><td>{{ row.margin || '—' }}</td><td class="num">{{ racingNumber(row.popularity) }}</td>
-                <td class="num">{{ row.odds_format==='fractional' ? row.odds_fractional : row.odds_format==='to_one' && row.odds!=null ? racingNumber(row.odds)+':1' : racingNumber(row.odds) }}</td>
-                <td class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit) }}</td>
+                <td><a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey_name }}</a><template v-else>{{ row.jockey_name || racingResultMissing(row) }}</template></td>
+                <td>{{ row.time || racingResultMissing(row) }}<template v-if="row.time_note"> · {{ row.time_note }}</template></td><td>{{ row.margin || (row.place==='1'?'—':racingResultMissing(row)) }}</td><td class="num">{{ racingNumber(row.popularity,racingResultMissing(row)) }}</td>
+                <td class="num">{{ row.odds_format==='fractional' ? row.odds_fractional || racingResultMissing(row) : row.odds_format==='to_one' && row.odds!=null ? racingNumber(row.odds)+':1' : racingNumber(row.odds,racingResultMissing(row)) }}</td>
+                <td class="num">{{ racingMoney(row.earnings,row.earnings_currency,row.earnings_unit,racingResultMissing(row)) }}</td>
               </tr>
               <tr v-if="racingRow===String(row.row_id) && racingResultDetails[row.row_id]?.length" class="racing-row-detail"><td colspan="8"><dl class="entity-meta">
                     <div v-for="[key,label] in racingResultDetails[row.row_id]" :key="key"><dt>{{ label }}</dt><dd><a v-if="key==='trainer_name' && row.trainer_id" class="text-link" :href="racingHref('people',row.trainer_id,{role:'trainer'})" @click="racingLink($event,$event.currentTarget.href)">{{ row[key] }}</a><template v-else>{{ key==='odds_fractional'?'分数赔率':row[key] }}</template></dd></div>
@@ -369,7 +370,7 @@ export const template = `
       </div>
     </section>
     <section v-if="racingTab==='tracks'" class="entity-section">
-      <content-state v-if="!racingContent.tracks?.length" state="uncollected" subject="赛道资料">
+      <content-state v-if="!racingContent.tracks?.length" state="uncollected" reason="赛道资料暂缺">
       </content-state>
       <div v-for="track in racingContent.tracks" :key="track.name" class="racing-track">
         <div class="section-toolbar">
@@ -401,7 +402,8 @@ export const template = `
       </div>
     </section>
     <section v-if="racingTab==='images'" class="entity-section">
-      <div class="racing-gallery">
+      <content-state v-if="!racingContent.images?.length" state="uncollected" reason="图片暂缺"></content-state>
+      <div v-else class="racing-gallery">
         <figure v-for="image in racingContent.images" :key="image.url">
           <img v-if="!image.unavailable" class="image-view-trigger" :class="{'racing-logo-light':image.tone==='light'}" v-media-src="image.url" :data-original="image.original || image.url" :data-source="image.source" :alt="image.label" loading="lazy" @error="image.unavailable=true">
           <content-state v-else class="racing-image-unavailable" state="error" subject="图片" retry @retry="image.unavailable=false"></content-state>
@@ -441,21 +443,21 @@ export const template = `
       <content-state v-else-if="racingCardLoading" state="loading" subject="马匹资料">
       </content-state>
       <template v-else-if="racingCard">
-        <dl v-if="racingCard.facts.length || racingCard.parents.length" class="entity-meta">
+        <content-state v-if="!racingCard.facts.length" state="uncollected" reason="基础资料暂缺"></content-state>
+        <dl class="entity-meta">
           <div v-for="fact in racingCard.facts" :key="fact[0]">
             <dt>{{ fact[0] }}</dt>
             <dd>{{ fact[1] }}</dd>
           </div>
-          <div v-for="(parent,index) in racingCard.parents" :key="parent.label">
+          <div v-for="parent in racingCardParents" :key="parent.label">
             <dt>{{ parent.label }}</dt>
             <dd>
               <a v-if="parent.prototype_id" class="text-link" :href="racingHref('horses',parent.prototype_id)" @click="racingLink($event,$event.currentTarget.href)">{{ parent.zh }}</a>
               <button v-else-if="parent.id" class="text-link" @click="racingOpenCard(parent.id,true)">{{ parent.zh }}</button>
-              <template v-else>{{ parent.zh }}</template>
+              <template v-else>{{ parent.zh || '暂缺' }}</template>
             </dd>
           </div>
         </dl>
-        <content-state v-else state="uncollected" subject="基础资料"></content-state>
         <div v-if="racingCard.relations.length" class="section-toolbar">
           <span class="credit-role-tag">关联赛马娘</span>
         </div>
@@ -507,7 +509,7 @@ bindings.push('racingCardGroups','racingAnime');
 bindings.push('loadRacingRoute','racingFactHref','characterName');
 bindings.push('racingCardId','racingCardError','racingCardLoading','racingPedigreeError','racingFiltered','racingRecordsFiltered','racingSectionLabel','racingClearSearch','racingClearRecords');
 
-bindings.push('racingMoney');
+bindings.push('racingMoney','racingResultMissing','racingCardParents');
 bindings.push('racingPrizesOpen','racingTogglePrizes');
 bindings.push('racingSourcesOpen');
 bindings.push('racingSummaryOpen','racingToggleSummary');

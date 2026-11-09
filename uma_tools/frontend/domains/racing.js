@@ -83,14 +83,14 @@ export function createRacing(deps) {
       if (item.records?.length) tabs.push({id:'records',label:'赛绩'});
       tabs.push({id:'pedigree',label:'血统'});
     }
-    if (racingKind.value==='courses' && item.tracks?.length) tabs.push({id:'tracks',label:'赛道'});
+    if (racingKind.value==='courses') tabs.push({id:'tracks',label:'赛道'});
     if (racingKind.value==='events') tabs.unshift({id:'records',label:'历届比赛'});
     if (racingKind.value==='courses' && item.records?.length) tabs.push({id:'records',label:'相关赛事'});
     if (item.related_horses?.length && racingKind.value!=='horses' && racingKind.value!=='races') tabs.push({id:'related',label:'关联赛马娘'});
     if (racingKind.value==='people' && racingRole.value==='jockey' && item.records?.length) tabs.push({id:'records',label:'骑乘记录'});
     if (item.visits?.length) tabs.push({id:'visits',label:'见学'});
     if (item.anime?.length) tabs.push({id:'anime',label:'关联动画'});
-    if (item.images?.length) tabs.push({id:'images',label:'图片'});
+    if (item.images?.length || ['people','farms','courses','clubs'].includes(racingKind.value)) tabs.push({id:'images',label:'图片'});
     return tabs;
   });
   function racingHref(kind,id='',values={}) {
@@ -259,7 +259,10 @@ export function createRacing(deps) {
   }
   const racingPageCount=deps.computed(()=>Math.max(1,Math.ceil(racingTotal.value/30)));
   const racingPages=deps.computed(()=>deps.pagerList(racingPage.value,racingPageCount.value));
-  const racingNumber = value => value===null||value===undefined||value===''?'—':Number(value).toLocaleString('zh-CN',{maximumFractionDigits:3});
+  const racingNumber = (value,missing='—') => value===null||value===undefined||value===''?missing:Number(value).toLocaleString('zh-CN',{maximumFractionDigits:3});
+  const racingResultMissing = row => row.started===false || ['取消','除外','竞走除外','出走取消','未出赛','退赛'].includes(row.place) ? '—' : '暂缺';
+  const racingCardParents = deps.computed(() => ['父亲','母亲'].map(label =>
+    racingCard.value?.parents.find(parent=>parent.label===label) || {label}));
   const racingOriginalNames = item => [...new Set([item.ja,item.en].filter(name=>name && name!==item.zh))].join(' · ');
   function racingDirectoryMeta(item) {
     const grade=item.grade ? (item.grade_label ? item.grade_label+'：' : '')+item.grade : '';
@@ -274,8 +277,8 @@ export function createRacing(deps) {
     };
     return (fields[racingKind.value]||[item.date,item.country,item.grade,item.course_name,item.description]).filter(Boolean).join(' · ');
   }
-  function racingMoney(value,currency='JPY',unit=10000) {
-    if(value===null||value===undefined||value==='')return '—';
+  function racingMoney(value,currency='JPY',unit=10000,missing='—') {
+    if(value===null||value===undefined||value==='')return missing;
     const labels={JPY:'日元',USD:'美元',EUR:'欧元',GBP:'英镑',HKD:'港元',AUD:'澳元',NZD:'新西兰元',CAD:'加元',FRF:'法国法郎',DEM:'德国马克',AED:'阿联酋迪拉姆',SAR:'沙特里亚尔'};
     const amount=Number(value)*(unit||1);
     return currency==='JPY' && amount>=10000?racingNumber(amount/10000)+' 万日元':racingNumber(amount)+' '+(labels[currency]||currency||'');
@@ -387,7 +390,7 @@ export function createRacing(deps) {
     racingPage,racingPageCount,racingPages,racingQuery,racingTab,racingRole,racingRow,racingCard,racingCardGroups,
     racingError,racingLoading,racingFilters,racingFilter,racingLabel,racingTabs,racingPath,racingHref,
     racingIsRoute,loadRacingRoute,resetRacing,racingLink,racingSetTab,racingFactHref,racingSetRole,
-    racingToggleRow,racingResultDetails,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,
+    racingToggleRow,racingResultDetails,racingResultMissing,racingCardParents,racingOpenCard,racingCloseCard,racingSearch,racingNumber,racingMoney,racingHonor,loadRacingPedigree,
     racingRecordQuery,racingRecordHorse,racingRecordYear,racingRecordPlace,racingRecordPage,racingRecordOptions,
     racingRecordFiltered,racingRecordCount,racingRecords,racingRecordPages,racingRecordSearch,racingRecordInput,
     racingRecordFinishInput:finishRecordInput,
