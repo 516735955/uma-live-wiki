@@ -47695,8 +47695,9 @@
       ]}},
       "sources": [
         {"label": "日文维基百科 · 铃木胜太郎生平", "url": "https://ja.wikipedia.org/wiki/鈴木勝太郎"},
-        {"label": "netkeiba · 海塞克转厩与厩舍经历", "url": "https://news.sp.netkeiba.com/?cid=57930&pid=column_view&rf=related_info"},
-        {"label": "优骏足迹 · Hawaiian Image生涯", "url": "https://ahonoora.com/hawaiian_image.html"},
+        {"label": "JRA · 海塞克中央转厩纪念档案", "url": "https://www.jra.go.jp/special/event70th/pdf/memorial_book.pdf"},
+        {"label": "JRA · 夏威夷印象皋月赏正式赛果", "url": "https://www.jra.go.jp/datafile/seiseki/g1/satsuki/result/satsuki1980.html"},
+        {"label": "JRA · 彩虹琥珀赛历及调教师登记", "url": "https://www.jra.go.jp/JRADB/accessU.html?CNAME=pw01dud101986102514%2F8F"},
         {"label": "netkeiba · 调教师档案", "url": "https://db.netkeiba.com/trainer/00206/"}
       ]
     },
@@ -47954,6 +47955,20 @@
         }
       ]
     },
+    "person-alfredgibert": {
+      "en": "Alfred Gibert",
+      "description": "法国平地赛骑师，1978年以116场胜利位居法国平地骑师胜场榜首。",
+      "paragraphs": [
+        {"title": "法国赛场", "text": "1973年，吉贝尔策骑Tennyson在隆尚赢得巴黎大赛。1975年，他策骑北方风味赢得松树赏。法国骑师协会的历年统计显示，他在1978年赢得116场平地赛，居当年首位。"},
+        {"title": "杰贝尔赏三胜", "text": "吉贝尔于1981年、1984年和1987年三次赢得杰贝尔赏，后两次分别策骑Diamada和Saint Andrews。"}
+      ],
+      "sources": [
+        {"label": "法国平地骑师协会 · 历年胜场首位", "url": "https://www.asso-jockeys.com/palmares-des-jockeys-francais"},
+        {"label": "法国赛马会 · 杰贝尔赏历届冠军", "url": "https://www.france-galop.com/fr/content/historique-du-prix-djebel-tremplin-pour-les-garcons"},
+        {"label": "美国赛马会 · 巴黎大赛历届赛果", "url": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf"},
+        {"label": "优骏足迹 · 北方风味生涯赛历", "url": "https://www.ahonoora.com/northern_taste.html"}
+      ]
+    },
     "person-mauricephilipperon": {
       "en": "Maurice Philipperon",
       "description": "法国平地赛骑师，曾多次赢得法国经典赛，退役后担任法国全国骑师协会主席。",
@@ -47964,6 +47979,7 @@
       ],
       "sources": [
         {"label": "维基百科 · Maurice Philipperon生涯", "url": "https://en.wikipedia.org/wiki/Maurice_Philipperon"},
+        {"label": "法国赛马会 · 隆尚磨坊大赛历届冠军", "url": "https://www.france-galop.com/fr/content/historique-du-moulin-de-longchamp-ultime-sommet-sur-le-mile"},
         {"label": "法国参议院 · 骑师协会及行业调查", "url": "https://www.senat.fr/rap/r01-223/r01-2231.pdf"},
         {"label": "香港赛马会 · 打吡历届冠军", "url": "https://res.hkjc.com/campaigns/wp-content/uploads/sites/832/derby-media-guide-eng-2025.pdf"}
       ]
