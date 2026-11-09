@@ -56549,7 +56549,7 @@
     "event-ハードウィックs": {
       "zh": "夏域锦标", "en": "Hardwicke Stakes", "description": "在雅士谷草地举行的中距离赛事。",
       "facts": [["举办地", "英国 · 雅士谷"], ["赛程（1988）", "草地12弗隆"], ["级别（1988）", "GII"]],
-      "paragraphs": [{"title": "雅士谷的十二弗隆", "text": "夏域锦标是皇家雅士谷赛期的中距离赛事。1987年和1988年的比赛均采用草地十二弗隆赛程，列为二级赛。"}, {"title": "月光狂想两获季军", "text": "1987年6月19日，夏域锦标共有四匹马出赛，奥班夺冠，All Haste 和月光狂想分获第二、第三。翌年，月光狂想在约克郡杯夺冠、加冕杯获得季军后再战夏域锦标，由艾夫斯策骑，在八匹马中排名第三，排在阿尔马拉德与恶名之后。"}],
+      "paragraphs": [{"title": "雅士谷的十二弗隆", "text": "夏域锦标是皇家雅士谷赛期的中距离赛事。1987年和1988年的比赛均采用草地十二弗隆赛程，列为二级赛。"}, {"title": "月光狂想两获季军", "text": "1987年6月19日，夏域锦标共有四匹马出赛，奥尔班夺冠，All Haste 和月光狂想分获第二、第三。翌年，月光狂想在约克郡杯夺冠、加冕杯获得季军后再战夏域锦标，由艾夫斯策骑，在八匹马中排名第三，排在阿尔马拉德与恶名之后。"}],
       "sources": [{"label": "《格拉斯哥先驱报》 · 1987年6月20日赛果", "url": "https://books.google.com/books?id=akVAAAAAIBAJ&pg=352%2C5676328&hl=en"}, {"label": "irishracing · 1988年完整赛果", "url": "https://www.irishracing.com/raceresults/Fri-17th-Jun-1988/Ascot/1223"}, {"label": "优骏足迹 · 月光狂想完整赛历", "url": "https://www.ahonoora.com/moon_madness.html"}]
     },
     "event-ジェフリーフリーアs": {
@@ -68558,6 +68558,50 @@
       "additional_sources": [{"label":"NHK杯历届记录","url":"https://www.ahonoora.com/nhkhai.html"},{"label":"当日比赛日期与编号","url":"https://db.sp.netkeiba.com/race/198305020611/"}],
       "field_conflicts": [{"field":"date","reported_value":"1983-05-06","reported_source":"https://www.ahonoora.com/nhkhai_1983.html","accepted_value":"1983-05-08","accepted_source":"https://db.sp.netkeiba.com/race/198305020611/"},{"field":"number","reported_value":10,"reported_source":"https://www.ahonoora.com/nhkhai_1983.html","accepted_value":11,"accepted_source":"https://db.sp.netkeiba.com/race/198305020611/"}]
     },
+    "archive-arc_1987": {
+      "entrant_updates": {
+        "archive-arc_1987-entrant-6": {"expected_name": "Orban", "sex_age": "牡4", "horse": {"name": "Orban", "url": "", "profile": {"毛色": "青鹿毛", "産地": "美国"}}, "sire": {"name": "Irish River"}, "dam": {"name": "Regal Exception"}, "parent_source": "https://w2.hba.or.jp/upload/72c761b4cb17599c14e33fbd44a746cb/eddd8f785482d4df7a1e0be69331b78b.pdf"}
+      }
+    },
+    "report-19870619-hardwicke": {
+      "id": "report-19870619-hardwicke",
+      "name": "ハードウィックＳ",
+      "en": "Hardwicke Stakes",
+      "date": "1987-06-19",
+      "course": "英・アスコット",
+      "number": null,
+      "edition": null,
+      "grade": "GII",
+      "surface": "芝",
+      "distance": 2414.016,
+      "distance_text": "12 弗隆",
+      "conditions": "",
+      "condition": "重",
+      "start_time": "15:05",
+      "field": 4,
+      "stated_field": 4,
+      "source_type": "report",
+      "source_label": "《格拉斯哥先驱报》 · 赛后结果与单胜赔率",
+      "source_url": "https://books.google.com/books?id=akVAAAAAIBAJ&pg=352%2C5676328&hl=en",
+      "source_language": "en",
+      "odds_label": "单胜赔率（英国临场）",
+      "earnings_currency": "GBP",
+      "earnings_unit": 1,
+      "published_prizes": [{"kind":"published","title":"公布赏金","currency":"GBP","unit":1,"amounts":[{"place":null,"amount":40000}],"source_url":"https://books.google.com/books?id=aUVAAAAAIBAJ&pg=352%2C5401519&hl=en"}],
+      "additional_sources": [
+        {"label": "《格拉斯哥先驱报》 · 申报名单", "url": "https://books.google.com/books?id=aUVAAAAAIBAJ&pg=352%2C5401519&hl=en"},
+        {"label": "Jour de Galop · Kazaroun 第四名", "url": "https://wp-jdg.s3.eu-west-1.amazonaws.com/Docutheque/2023/NARANCO.pdf"},
+        {"label": "优骏足迹 · 月光狂想赛历", "url": "https://www.ahonoora.com/moon_madness.html"}
+      ],
+      "entrants": [
+        {"place":"1","horse":{"name":"Orban","url":"","profile":{"毛色":"青鹿毛","産地":"美国"}},"source_horse_id":"archive-arc_1987-entrant-6","sex_age":"牡4","age_system":"modern","jockey":{"name":"S.コーゼン","url":""},"trainer":"H.セシル","time":"","margin":"","odds":6.5,"odds_format":"fractional","odds_fractional":"11/2","sire":{"name":"Irish River"},"dam":{"name":"Regal Exception"},"parent_source":"https://w2.hba.or.jp/upload/72c761b4cb17599c14e33fbd44a746cb/eddd8f785482d4df7a1e0be69331b78b.pdf"},
+        {"place":"2","horse":{"name":"All Haste","url":"","profile":{"産地":"美国"}},"source_horse_id":"report-19870619-hardwicke-all-haste","sex_age":"牡4","age_system":"modern","jockey":{"name":"","url":""},"trainer":"H.セシル","time":"","margin":"4身","odds":12,"odds_format":"fractional","odds_fractional":"11/1","sire":{"name":"Alleged"},"dam":{"name":"Hasty Dawn"},"parent_source":"https://www.irishracing.com/sire/All-Haste-USA/928"},
+        {"place":"3","horse":{"name":"Moon Madness","url":"https://www.jbis.or.jp/horse/0000161737/"},"source_horse_id":"ahonoora-moon_madness","prototype_id":"moon_madness","sex_age":"牡4","age_system":"modern","weight":57,"jockey":{"name":"P.J.エデリー","url":""},"trainer":"J.ダンロップ","time":"","margin":"3 1/2身","popularity":1,"odds":1.6666666667,"odds_format":"fractional","odds_fractional":"4/6"},
+        {"place":"4","horse":{"name":"Kazaroun","url":"","profile":{"産地":"美国"}},"source_horse_id":"report-19870619-hardwicke-kazaroun","sex_age":"牡5","age_system":"modern","jockey":{"name":"","url":""},"trainer":"M.スタウト","time":"","margin":"","sire":{"name":"Alleged"},"dam":{"name":"Koblenza"},"parent_source":"https://wp-jdg.s3.eu-west-1.amazonaws.com/Docutheque/2023/NARANCO.pdf"},
+        {"place":"取消","started":false,"horse":{"name":"Verd-Antique","url":""},"source_horse_id":"report-19870619-hardwicke-verd-antique","sex_age":"牡4","age_system":"modern","jockey":{"name":"","url":""},"trainer":"H.セシル","time":"","margin":"","sire":{"name":"Shirley Heights"},"dam":{"name":"Vejana"},"parent_source":"https://www.pedigreequery.com/marengo8"},
+        {"place":"取消","started":false,"horse":{"name":"Gorgeous Strike","url":"","profile":{"毛色":"栗毛","産地":"爱尔兰"}},"source_horse_id":"report-19870619-hardwicke-gorgeous-strike","sex_age":"牡4","age_system":"modern","jockey":{"name":"","url":""},"time":"","margin":"","sire":{"name":"Hello Gorgeous"},"dam":{"name":"Embustera"},"parent_source":"https://w2.hba.or.jp/upload/42cd72e3759cf9be99878134be641c17/f4f42169abc25d271f8d3527a8749ba2.pdf"}
+      ]
+    },
     "archive-kg_1987": {
       "id": "archive-kg_1987",
       "name": "キングジョージVI世&クイーンエリザベス ダイヤモンドステークス",
@@ -68581,9 +68625,9 @@
         {"place":"4","frame":6,"number":null,"horse":{"name":"Moon Madness","url":"https://www.jbis.or.jp/horse/0000161737/"},"source_horse_id":"ahonoora-moon_madness","sex_age":"牡4","age_system":"modern","weight":60.5,"jockey":{"name":"T.アイヴス","url":""},"trainer":"J.ダンロップ","time":"","margin":"5身","popularity":7,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{},"dam":{},"prototype_id":"moon_madness"},
         {"place":"5","frame":9,"number":null,"horse":{"name":"Tony Bin","url":"https://www.jbis.or.jp/horse/0000161740/"},"source_horse_id":"ahonoora-tony_bin","sex_age":"牡4","age_system":"modern","weight":60.5,"jockey":{"name":"M.ジェローム","url":""},"trainer":"L.カミーチ","time":"","margin":"アタマ","popularity":9,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{},"dam":{},"prototype_id":"tony_bin"},
         {"place":"6","frame":3,"number":null,"horse":{"name":"Acatenango","url":"https://www.ahonoora.com/acatenango.html"},"source_horse_id":"ahonoora-acatenango","sex_age":"牡5","age_system":"modern","weight":60.5,"jockey":{"name":"C.アスムッセン","url":""},"trainer":"H.イエンチ","time":"","margin":"3/4身","popularity":6,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{},"dam":{}},
-        {"place":"7","frame":4,"number":null,"horse":{"name":"Sir Harry Lewis","url":""},"source_horse_id":"archive-kg_1987-entrant-7","sex_age":"牡3","age_system":"modern","weight":54.5,"jockey":{"name":"J.リード","url":""},"trainer":"B.ヒルズ","time":"","margin":"短頭","popularity":5,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{},"dam":{}},
-        {"place":"8","frame":2,"number":null,"horse":{"name":"Unite","url":"https://www.ahonoora.com/unite.html"},"source_horse_id":"ahonoora-unite","sex_age":"牝3","age_system":"modern","weight":53,"jockey":{"name":"W.R.スウィンバーン","url":""},"trainer":"M.スタウト","time":"","margin":"15身","popularity":4,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{},"dam":{}},
-        {"place":"9","frame":1,"number":null,"horse":{"name":"Bourbon Girl","url":""},"source_horse_id":"archive-kg_1987-entrant-9","sex_age":"牝3","age_system":"modern","weight":53,"jockey":{"name":"P.J.エデリー","url":""},"trainer":"B.ヒルズ","time":"","margin":"","popularity":8,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{},"dam":{}}
+        {"place":"7","frame":4,"number":null,"horse":{"name":"Sir Harry Lewis","url":"","profile":{"毛色":"鹿毛","産地":"美国"}},"source_horse_id":"archive-kg_1987-entrant-7","sex_age":"牡3","age_system":"modern","weight":54.5,"jockey":{"name":"J.リード","url":""},"trainer":"B.ヒルズ","time":"","margin":"短頭","popularity":5,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Alleged"},"dam":{"name":"Sue Babe"},"parent_source":"https://thaihorseracing-studbook.com/wp-content/uploads/2021/08/TSB-2-Update-2.pdf"},
+        {"place":"8","frame":2,"number":null,"horse":{"name":"Unite","url":"https://www.ahonoora.com/unite.html","profile":{"生年月日":"1984-04-03","毛色":"栗毛","産地":"爱尔兰"}},"source_horse_id":"ahonoora-unite","sex_age":"牝3","age_system":"modern","weight":53,"jockey":{"name":"W.R.スウィンバーン","url":""},"trainer":"M.スタウト","time":"","margin":"15身","popularity":4,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Kris"},"dam":{"name":"Pro Patria"},"parent_source":"https://emiratesracing.com/horses/2029332"},
+        {"place":"9","frame":1,"number":null,"horse":{"name":"Bourbon Girl","url":"","profile":{"産地":"英国"}},"source_horse_id":"archive-kg_1987-entrant-9","sex_age":"牝3","age_system":"modern","weight":53,"jockey":{"name":"P.J.エデリー","url":""},"trainer":"B.ヒルズ","time":"","margin":"","popularity":8,"odds":null,"earnings":null,"bodyweight":"","passing":"","last_3f":"","sire":{"name":"Ile de Bourbon"},"dam":{"name":"Fleet Girl"},"parent_source":"https://cms.juddmonte.com/content/uploads/2021/02/Juddmonte-Stallion-Brochure-2021-www.pdf"}
       ],
       "age_system": "modern",
       "field": 9,
