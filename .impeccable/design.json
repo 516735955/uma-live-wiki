@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-14T18:14:00+08:00",
+  "generatedAt": "2026-11-22T20:28:07+08:00",
   "title": "Design System: Uma Musume Live Wiki",
   "extensions": {
     "colorMeta": {
@@ -182,7 +182,7 @@
       "name": "Anime Detail Flow",
       "kind": "custom",
       "refersTo": "entity-hero",
-      "description": "平台图标按钮位于共享Hero；正文用途标签与折叠摘要，不重复栏目标题。共享摘要按实际封面与次要信息分配列，缺少内容不占空列；手机保留音乐用途标签，长名单展开时创建内容。",
+      "description": "共享 Hero 承载概览、观看入口、版本切换和剧集导航。作品页从剧集开始，作品和单集页依次提供角色、音乐、制作人员、剧照、相关信息。缺资料的栏目显示统一空状态。相关活动使用活动记录列表，日期保持完整，窄屏按行换位。",
       "html": "<div class=\"ds-anime-detail\"><a class=\"ds-anime-watch\" href=\"#\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m10 8 6 4-6 4Z\"/></svg>YouTube<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a><details class=\"ds-anime-staff\"><summary>原画 <span>22 位</span></summary><p><em>机构</em> 参与者　参与者</p></details></div>",
       "css": ".ds-anime-detail{font:400 14px/1.5 Microsoft YaHei,PingFang SC,sans-serif;color:#20283b}.ds-anime-watch{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #ffb881;border-radius:999px;background:#fff;color:inherit;text-decoration:none;font-weight:700}.ds-anime-watch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}.ds-anime-watch:hover{border-color:#ff7b16;color:#213aa8}.ds-anime-watch:focus-visible{outline:2px solid #ff7b16;outline-offset:3px}.ds-anime-staff{margin-top:12px;border-bottom:1px solid #dfe3ee}.ds-anime-staff summary{padding:10px 12px;font-size:15px;font-weight:700;cursor:pointer}.ds-anime-staff summary span{margin-left:16px;color:#667189;font-size:14px;font-weight:400}.ds-anime-staff p{padding:2px 12px 14px;margin:0}.ds-anime-staff em{padding:4px 10px;border:1px solid #bfcaff;border-radius:999px;font-style:normal;color:#213aa8}.ds-anime-staff summary:hover{color:#3157ed}.ds-anime-staff summary:focus-visible{outline:2px solid #ff7b16;outline-offset:2px}"
     },
@@ -228,7 +228,7 @@
       "**Do** 让所有同级目录直接从统一搜索、下拉和筛选组件开始。",
       "**Do** 延续专辑封面卡片与 `View more` hover，延续角色彩色卡和角色色头像 chip。",
       "**Do** 让动漫、活动、歌曲、专辑、角色、声优通过真实关系互相跳转，并允许返回原浏览位置。",
-      "**Do** 将概览与观看入口集中于 Hero，正文使用实际非空栏目、紧凑关系标签和共用折叠组件表达内容。",
+      "**Do** 将概览与观看入口集中于 Hero，正文使用固定栏目、紧凑关系标签和共用折叠组件表达内容。动画相关活动沿用活动记录列表。",
       "**Do** 让 Staff 的搜索、分页、作品参与和机构标签沿用已有创作者资料语言，并在数据中如实记录署名覆盖状态。",
       "**Do** 让主要资料在桌面和 390px 手机都保持清晰可读，并尊重 `prefers-reduced-motion`。"
     ],
