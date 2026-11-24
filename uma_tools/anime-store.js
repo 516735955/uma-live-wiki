@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const PRIVATE_FIELDS = new Set(['source_refs', 'source_ref', 'evidence_refs', 'source_time',
+const PRIVATE_FIELDS = new Set(['source_refs', 'source_ref', 'evidence_refs', 'mapping_evidence_refs', 'fact_source_refs', 'source_time',
   'asset_sources', 'photo_source_ref', 'profile_source_refs', 'role_raw', 'group_raw',
   'institutions_raw', 'organization_raw', 'transcribed_name', 'credited_name',
   'credited_institutions', 'staff_status', 'cast_status', 'cover_source_ref', 'note']);

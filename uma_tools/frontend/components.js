@@ -134,10 +134,13 @@ export function registerComponents(umaApp, routes) {
         return recording.label || "录音版本";
       },
       roleLabel(role, group) {
-        return this.selfCharacterId ||
-          (this.hideSingleRole && group.roles.length === 1)
-          ? ""
-          : role.label;
+        if (!this.selfCharacterId)
+          return this.hideSingleRole && group.roles.length === 1 ? "" : role.label;
+        const workLevelFilmCredit = role.scopes.some(
+          (scope) => scope.edition === "film" &&
+            !scope.units.length && !scope.institutions.length,
+        );
+        return workLevelFilmCredit ? "剧场版出演" : "";
       },
       hasScopeContent(role) {
         return role.scopes.some(
