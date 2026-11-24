@@ -71,6 +71,7 @@ export function createRouting(deps) {
   let entityRequestRevision = 0;
 
   let restoringRoute = false;
+  let appliedPath = '';
 
   async function prepareCurrentRoute() {
     const seg = deps.routeSegments();
@@ -228,6 +229,31 @@ export function createRouting(deps) {
   function applyCurrentRoute(title = '') {
     const canonicalPath = deps.routes.resolve(currentUrlPath());
     if (canonicalPath !== currentUrlPath()) history.replaceState(history.state, '', canonicalPath);
+    if (routeReady.value && !navigationPending.value && restoreEntitySection(canonicalPath)) {
+      appliedPath = currentUrlPath();
+      return Promise.resolve();
+    }
+    if (routeReady.value && !navigationPending.value && appliedPath && !deps.racingActive.value &&
+        new URL(appliedPath, window.location.origin).pathname === window.location.pathname &&
+        !routeWillBeAtomic(canonicalPath)) {
+      const revision = ++navigationRevision.value;
+      restoringRoute = true;
+      return Promise.resolve(prepareCurrentRoute()).then(prepared => {
+        if (revision === navigationRevision.value) {
+          appliedPath = currentUrlPath();
+          return syncFromUrl(prepared);
+        }
+      }).catch(() => { routeError.value = '资料暂时无法载入，请重试。'; })
+        .finally(() => { restoringRoute = false; });
+    }
+    if (routeReady.value && !navigationPending.value && appliedPath &&
+        new URL(appliedPath, window.location.origin).pathname === window.location.pathname &&
+        deps.racingActive.value) {
+      restoringRoute = true;
+      return Promise.resolve(deps.restoreRacingState()).then(() => {
+        appliedPath = currentUrlPath();
+      }).finally(() => { restoringRoute = false; });
+    }
     routeReady.value = false;
     stageRoute(canonicalPath, title);
     routeError.value = "";
@@ -265,6 +291,7 @@ export function createRouting(deps) {
         }
         return Promise.resolve(pending).then(function () {
           if (requestRevision === entityRequestRevision) {
+            appliedPath = currentUrlPath();
             routeReady.value = true;
             navigationPending.value = false;
             clampLocalPages();
@@ -273,6 +300,69 @@ export function createRouting(deps) {
         });
       }
     }
+  }
+
+  function restoreEntitySection(path) {
+    if (!appliedPath || deps.racingActive.value) return false;
+    const previous = new URL(appliedPath, window.location.origin);
+    const next = new URL(path, window.location.origin);
+    if (previous.pathname === next.pathname && /^\/zh-Hans\/events\/[^/]+(?:\/sessions\/[^/]+)?$/.test(next.pathname) && deps.eventDetail.value) {
+      const oldParams = new URLSearchParams(previous.search), newParams = new URLSearchParams(next.search);
+      oldParams.delete('section'); newParams.delete('section');
+      const section = next.searchParams.get('section') || deps.defaultEventSection.value;
+      if (oldParams.toString() === newParams.toString() && deps.routes.sections.event.includes(section)) {
+        deps.eventSection.value = section;
+        return true;
+      }
+    }
+    if (previous.pathname === next.pathname && /\/database\/anime\/[^/]+/.test(next.pathname) && deps.animeDetail.value) {
+      const oldParams = new URLSearchParams(previous.search), newParams = new URLSearchParams(next.search);
+      for (const key of ['section', 'staff', 'episodes', 'still', 'edition']) { oldParams.delete(key); newParams.delete(key); }
+      const requestedSection = next.searchParams.get('section');
+      const section = deps.routes.sections.anime.includes(requestedSection) && !(deps.animeUnitDetail.value && requestedSection === 'episodes')
+        ? requestedSection : deps.animeUnitDetail.value ? 'characters' : 'episodes';
+      if (oldParams.toString() === newParams.toString() && deps.routes.sections.anime.includes(section)) {
+        deps.animeSection.value = section;
+        deps.animeStaffQuery.value = next.searchParams.get('staff') || '';
+        deps.animeEpisodeQuery.value = next.searchParams.get('episodes') || '';
+        deps.animeStillUnit.value = next.searchParams.get('still') || '';
+        deps.animeEdition.value = deps.animeUnitDetail.value && deps.animeDetail.value.id === 'anime-rttt' ? 'web' : next.searchParams.get('edition') === 'web' ? 'web' : 'film';
+        return true;
+      }
+    }
+    const before = previous.pathname.split('/').filter(Boolean);
+    const after = next.pathname.split('/').filter(Boolean);
+    if (before.length < 4 || after.length < 4 || after.length > 5 ||
+        before.slice(0, 4).join('/') !== after.slice(0, 4).join('/')) return false;
+    if (previous.search !== next.search) {
+      if (after[1] !== 'music' || after[2] !== 'songs') return false;
+      const oldParams = new URLSearchParams(previous.search), newParams = new URLSearchParams(next.search);
+      for (const key of ['version', 'release']) { oldParams.delete(key); newParams.delete(key); }
+      if (oldParams.toString() !== newParams.toString()) return false;
+    }
+    const section = after[4] || '';
+    const sections = deps.routes.sections;
+    restoringRoute = true;
+    try {
+      if (after[1] === 'database' && after[2] === 'characters' && deps.charDetail.value && sections.character.includes(section || 'profile')) {
+        deps.setCharSection(section || 'profile'); return true;
+      }
+      if (after[1] === 'database' && after[2] === 'voice-actors' && deps.voiceDetail.value && sections.voiceActor.includes(section || 'profile')) {
+        deps.setVoiceSection(section || 'profile'); return true;
+      }
+      if (after[1] === 'music' && after[2] === 'songs' && deps.songDetail.value && sections.song.includes(section || 'releases')) {
+        deps.songSection.value = section || 'releases';
+        deps.restoreSongRecording(next);
+        return true;
+      }
+      if (after[1] === 'music' && after[2] === 'albums' && deps.albumDetail.value && sections.album.includes(section || 'tracks')) {
+        deps.albumSection.value = section || 'tracks'; return true;
+      }
+      if (after[1] === 'music' && after[2] === 'creators' && deps.creatorDetail.value && sections.creator.includes(section || 'works')) {
+        deps.creatorSection.value = section || 'works'; return true;
+      }
+      return false;
+    } finally { restoringRoute = false; }
   }
 
   function navigateTo(path, replace, title = '') {
@@ -335,6 +425,7 @@ export function createRouting(deps) {
       routeReady.value = true;
       finishRouteFeedback();
     }
+    if (routeReady.value && !navigationPending.value) appliedPath = currentUrlPath();
   }
 
   function syncFromUrl(prepared) {

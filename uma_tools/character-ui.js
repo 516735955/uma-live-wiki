@@ -240,6 +240,8 @@
       dtPedigreeStyle +
       '<script>window.PEDIGREE_SAMPLE=' + JSON.stringify(sampleId) +
       ';window.PEDIGREE_EMBEDDED=true;' +
+      'window.PEDIGREE_REAL_HORSES=' + JSON.stringify(Boolean(options && options.realHorses)) + ';' +
+      'window.HORSES=window.parent.HORSES||[];' +
       'window.UmaMedia=window.parent.UmaMedia;' +
       'window.CHAR_INDEX=window.parent.CHAR_INDEX||[];' +
       'window.PED_REL=window.parent.PED_REL||[];<\/script>' +

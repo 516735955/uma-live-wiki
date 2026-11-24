@@ -60,7 +60,7 @@ export function routeRequest(path) {
   if (area === 'events') return section ? catalog('event', { id: section }) : catalog('events', params);
   if (area !== 'database') return null;
   if (section === 'voice-actors') return catalog(section, id ? { id } : { scope: 'index' });
-  const racingKinds = { 'race-series': 'events', races: 'races', 'racing-people': 'people', farms: 'farms', clubs: 'clubs', racecourses: 'courses', jockeys: 'people', trainers: 'people' };
+  const racingKinds = { racing: 'hub', awards: 'awards', 'race-series': 'events', races: 'races', 'racing-people': 'people', farms: 'farms', clubs: 'clubs', racecourses: 'courses', jockeys: 'people', trainers: 'people' };
   const racingKind = section === 'horses' && id ? 'horses' : racingKinds[section];
   if (racingKind) {
     const page = Number(params.page);
@@ -109,16 +109,17 @@ export function createCatalogList(deps, { name, loading, error, message }) {
     cancel();
     const request = revision;
     controller = new AbortController();
+    const scopeIndex = params?.scope === 'index';
     const pathname = window.location.pathname;
     loading.value = true;
     error.value = '';
     try {
       const data = await deps.api.request(catalogPath(name, params), { signal: controller.signal });
-      if (request !== revision || pathname !== window.location.pathname) return;
+      if (request !== revision || (!scopeIndex && pathname !== window.location.pathname)) return;
       if (!Array.isArray(data?.items)) throw new Error('Invalid catalog list');
       accept(data);
     } catch (failure) {
-      if (request === revision && pathname === window.location.pathname && failure.name !== 'AbortError') error.value = message;
+      if (request === revision && (scopeIndex || pathname === window.location.pathname) && failure.name !== 'AbortError') error.value = message;
     } finally {
       if (request === revision) {
         loading.value = false;

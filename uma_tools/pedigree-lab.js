@@ -53,6 +53,10 @@
   }
 
   function characterRoute(cid) {
+    if (window.PEDIGREE_REAL_HORSES) {
+      var horse = (window.HORSES || []).find(function (row) { return row.id === cid || (row.cids || []).indexOf(cid) !== -1; });
+      return '/zh-Hans/database/horses/' + encodeURIComponent(horse ? horse.id : cid);
+    }
     return '/zh-Hans/database/characters/' + encodeURIComponent(cid);
   }
 
@@ -81,6 +85,7 @@
     var horseNode = node.horse_id && byId[node.horse_id] ? byId[node.horse_id] : node;
     var cid = charById[lookupId] ? lookupId : node.character_id;
     var character = cid ? charById[cid] : null;
+    var realHorse = window.PEDIGREE_REAL_HORSES && (window.HORSES || []).find(function (row) { return row.id === cid || (row.cids || []).indexOf(cid) !== -1; });
     var role = Boolean(character);
     var horseZh = cleanName(horseNode.real_zh || horseNode.zh || node.real_zh || node.zh ||
       horseNode.en || node.en || id);
@@ -93,7 +98,7 @@
       cid: cid || '',
       role: role,
       isCurrent: cid === rootId,
-      name: role ? cleanName(character.zh) : horseZh,
+      name: window.PEDIGREE_REAL_HORSES ? (realHorse ? realHorse.zh : horseZh) : role ? cleanName(character.zh) : horseZh,
       horseId: horseNode.cid || node.horse_id || id,
       horseZh: horseZh,
       ja: cleanName(horseNode.real || horseNode.ja || node.real || node.ja),
@@ -101,7 +106,7 @@
       sex: horseNode.sex || node.sex || '',
       born: horseNode.born || node.born || '',
       country: horseNode.country || node.country || '',
-      avatar: avatarUrl((character && character.av) || node.av || horseNode.av || (character && character.img)),
+      avatar: window.PEDIGREE_REAL_HORSES ? (realHorse ? realHorse.photo || '' : '') : avatarUrl((character && character.av) || node.av || horseNode.av || (character && character.img)),
       roleColor: safeColor(character && character.main, '#3159d9'),
       roleSubColor: safeColor(character && character.sub, '#23418f'),
       roleInk: contrastColor(character && character.main),
@@ -213,7 +218,7 @@
 
     var root = getNode(rootId, rootId);
     root.group = 'root';
-    root.tag = '当前角色';
+    root.tag = window.PEDIGREE_REAL_HORSES ? '当前原型马' : '当前角色';
     root.focusId = 'root:' + rootId;
     return {
       root: root,
@@ -283,6 +288,7 @@
       root: '当前角色', ancestor: '先代血统', sibling: '同辈角色',
       descendant: '后代角色', partner: '繁育', breeding: '繁育记录'
     };
+    if (window.PEDIGREE_REAL_HORSES) Object.assign(groupNames, {root:'当前原型马',sibling:'同辈原型马',descendant:'后代原型马'});
     information = information || detailInformation(item);
     var detailClass = (item.role ? 'is-role-detail' : 'is-horse-detail') +
       ' is-' + information.density + '-detail';
@@ -290,7 +296,7 @@
       ';--role-sub-color:' + escapeHtml(item.roleSubColor) + ';--role-ink:' + escapeHtml(item.roleInk) + '"' : '';
     var html = '<div class="inspector-card ' + detailClass + '"' + style + '>';
     html += '<div class="inspector-heading">';
-    if (item.role && item.avatar) html += '<img class="inspector-avatar" data-media-fallback="/uma_tools/img/person-placeholder.svg" src="' + escapeHtml(window.UmaMedia ? window.UmaMedia.preview(item.avatar, 160) : item.avatar) + '" alt="">';
+    if (item.role && item.avatar) html += '<img class="inspector-avatar" data-media-fallback="' + (window.PEDIGREE_REAL_HORSES ? '' : '/uma_tools/img/person-placeholder.svg') + '" src="' + escapeHtml(window.UmaMedia ? window.UmaMedia.preview(item.avatar, 160) : item.avatar) + '" alt="">';
     html += '<div class="inspector-identity"><span class="inspector-type ' + escapeHtml(item.group) + '">' +
       escapeHtml(item.tag || groupNames[item.group] || '赛马资料') + '</span>';
     html += '<h2' + (headingId ? ' id="' + escapeHtml(headingId) + '"' : '') + '>' + escapeHtml(item.name) + '</h2>';
@@ -300,7 +306,7 @@
     if (item.racingCard && !item.role) {
       var card = item.racingCard;
       if ((card.relations || []).length) {
-        html += '<div class="horse-details"><h3>关联赛马娘</h3>';
+        html += '<div class="horse-details"><h3>' + (window.PEDIGREE_REAL_HORSES ? '关联原型马' : '关联赛马娘') + '</h3>';
         card.relations.forEach(function (relation) {
           html += '<details class="racing-node-relation"><summary>' + escapeHtml(relation.zh + ' · ' + relation.relation) + '</summary><p>' + escapeHtml((relation.path || []).join(' → ')) + '</p><a class="prototype-link" href="/zh-Hans/database/horses/' + encodeURIComponent(relation.id) + '"' + (embedded ? ' target="_top"' : '') + '>原型马资料 →</a></details>';
         });
@@ -312,7 +318,7 @@
     if (item.role && !item.isCurrent) {
       html += '<a class="inspector-link character-link" href="' + characterRoute(item.cid) + '"' +
         (embedded ? ' target="_top"' : '') + '>前往' +
-        escapeHtml(item.name) + '角色页</a>';
+        escapeHtml(item.name) + (window.PEDIGREE_REAL_HORSES ? '原型马资料</a>' : '角色页</a>');
     }
     if (item.prototypeId) html += '<a class="inspector-link prototype-link" href="/zh-Hans/database/horses/' + encodeURIComponent(item.prototypeId) + '"' + (embedded ? ' target="_top"' : '') + '>原型马资料 →</a>';
     if(item.racingCard && !item.role) html += (item.racingCard.sources || []).map(function(source) {

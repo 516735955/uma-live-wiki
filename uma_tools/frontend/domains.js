@@ -100,7 +100,7 @@ export function createDomains(env) {
       domains,
       {
         environment: ["LANG_PREFIX", "ref", "routes", "watch"],
-        racing: ["racingActive", "racingDetail", "racingPath", "racingIsRoute", "loadRacingRoute", "resetRacing"],
+        racing: ["racingActive", "racingDetail", "racingPath", "racingIsRoute", "loadRacingRoute", "restoreRacingState", "resetRacing"],
         navigation: [
           "activeTab",
           "dbView",
@@ -237,6 +237,7 @@ export function createDomains(env) {
         songs: [
           "loadSongCatalog",
           "openSong",
+          "restoreSongRecording",
           "songDbPage",
           "songDbPageCount",
           "songDbQuery",
@@ -550,8 +551,8 @@ export function createDomains(env) {
   );
   domains.racing = createRacing(ports(env, domains, {
     environment: ["ref", "computed", "api", "routes"],
-    horses: ["loadPedigreeData", "pedigreeStatus", "pedigreeError"],
-    characters: ["loadCharacterIndexData"],
+    horses: ["loadPedigreeData", "pedigreeStatus", "pedigreeError", "horseVideosForCharacter", "horseIndex", "loadHorsesListData"],
+    characters: ["loadCharacterIndexData", "characterName", "characterImage", "characterColor"],
     navigation: ["pagerList"],
     routing: ["navigateTo", "pushUrl"],
   }, []));

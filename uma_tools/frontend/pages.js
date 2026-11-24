@@ -35,7 +35,7 @@ export function pageNameForPath(path) {
   if (parts[0] === 'events') return 'events';
   if (parts[0] === 'music') return parts[1] || 'albums';
   if (parts[0] === 'database') {
-    if (['race-series','races','racing-people','farms','clubs','racecourses','jockeys','trainers'].includes(parts[1]) || (parts[1] === 'horses' && parts.length === 3)) return 'racing';
+    if (['racing','awards','race-series','races','racing-people','farms','clubs','racecourses','jockeys','trainers'].includes(parts[1]) || (parts[1] === 'horses' && parts.length === 3)) return 'racing';
     return ({'voice-actors':'voice', horses:'horses'})[parts[1]] || parts[1];
   }
   if (parts[0] === 'resources') return 'links';

@@ -177,13 +177,3 @@ a:is(.album-card,.music-card-main,.creator-catalog-row,.event-catalog-row,.album
 @keyframes route-content-enter { from { opacity: .25; } to { opacity: 1; } }
 @media(max-width:600px) { .route-placeholder-hero b { font-size: 1.1rem; } }
 @media(prefers-reduced-motion:reduce) { .route-content-enter,.navigation-progress span { animation: none; } .navigation-progress span { width: 100%; transform: none; } }
-.ui-table-scroll { position:relative; min-width:0; }
-.ui-table-scroll::before,.ui-table-scroll::after { content:''; position:absolute; top:40px; bottom:0; width:16px; z-index:4; pointer-events:none; opacity:0; }
-.ui-table-scroll::before { left:0; background:linear-gradient(to right,rgba(30,49,86,.2),transparent); }
-.ui-table-scroll::after { right:0; background:linear-gradient(to left,rgba(30,49,86,.2),transparent); }
-.ui-table-scroll.can-scroll-left::before,.ui-table-scroll.can-scroll-right::after { opacity:1; }
-.ui-table-scroll-controls { display:flex; justify-content:flex-end; gap:8px; padding-bottom:8px; }
-.ui-table-scroll-control { display:grid; place-items:center; width:32px; height:32px; padding:5px; border:1px solid var(--ui-line); border-radius:4px; color:var(--ui-cobalt); background:#fff; cursor:pointer; }
-.ui-table-scroll-control:disabled { opacity:.35; cursor:default; }
-.ui-table-scroll-control svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; }
-.ui-table-scroll-control:hover { background:var(--surface-muted,#f5f7fc); }

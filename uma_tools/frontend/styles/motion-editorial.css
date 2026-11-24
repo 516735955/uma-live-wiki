@@ -380,7 +380,7 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
     }
 }
 
-:is(.album-database-grid, .song-catalog, .event-catalog, .creator-catalog, .news-list, .horse-list, .relation-song-list) > :is(.album-card, .music-card, .event-catalog-row, .creator-catalog-row, .news-row, .horse-row, .relation-song-row) {
+.route-content-enter :is(.album-database-grid, .song-catalog, .event-catalog, .creator-catalog, .news-list, .horse-list, .relation-song-list) > :is(.album-card, .music-card, .event-catalog-row, .creator-catalog-row, .news-row, .horse-row, .relation-song-row) {
     animation: umaStaggerIn 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -405,7 +405,7 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
 
 .album-card > .album-cover {
     width: 100%;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--card-cover-ratio, 1 / 1);
     flex: 0 0 auto;
 }
 
@@ -458,7 +458,7 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
 
 .album-card > .card-veil {
     inset: 0 0 auto 0;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: var(--card-cover-ratio, 1 / 1);
 }
 
 .cio-card > .card-veil {
@@ -534,6 +534,9 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
     border-radius: 18px;
     background: var(--surface-panel);
     box-shadow: var(--shadow-panel);
+}
+
+.route-content-enter .entity-section {
     animation: umaTabPanelIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -548,40 +551,50 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
     }
 }
 
-/* ZERO horizontal lines in profile facts & detail metadata — tonal soft tiles instead */
+/* Clean Full-Width Profile Facts & Detail Metadata (Stacked Key-Value: 100% Column & Row Alignment) */
 .profile-facts,
 .detail-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    width: 100%;
+    max-width: none;
     border: 0;
-    gap: 12px;
+    gap: 2px 28px;
 }
 
 .profile-facts > div,
 .detail-meta > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 3px;
     border: 0;
-    border-radius: 12px;
-    background: var(--surface-subtle);
-    padding: 14px 18px;
-    transition: background 200ms ease, transform 240ms cubic-bezier(0.22, 1.15, 0.36, 1);
+    border-bottom: 1px solid color-mix(in srgb, var(--hairline) 78%, transparent);
+    border-radius: 0;
+    background: transparent;
+    padding: 10px 0;
+    transition: border-color 180ms ease;
 }
 
 .profile-facts > div:hover,
 .detail-meta > div:hover {
-    background: var(--surface-hover);
-    transform: translateY(-1px);
+    background: transparent;
+    transform: none;
 }
 
 .profile-facts dt,
 .detail-meta dt {
     background: transparent;
     color: var(--ink-3);
-    font-weight: 700;
-    font-size: 0.84rem;
+    font-weight: 500;
+    font-size: var(--text-meta);
 }
 
 .profile-facts dd,
 .detail-meta dd {
     color: var(--ink-1);
-    font-weight: 750;
+    font-weight: 400;
 }
 
 /* Character editorial bio/quote — ZERO top horizontal line, clean left accent bar */
