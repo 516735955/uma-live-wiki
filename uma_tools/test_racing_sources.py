@@ -33,6 +33,39 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_japanese_name_exchange_keeps_separate_series_by_year(self):
+        from racing_pipeline.series_history import series_identity
+        self.assertEqual(series_identity('東海ステークス', '2024-01-21', ''), 'event-東海ステークス')
+        self.assertEqual(series_identity('プロキオンステークス', '2025-01-26', ''), 'event-東海ステークス')
+        self.assertEqual(series_identity('東海ステークス', '2025-07-27', ''), 'event-プロキオンステークス-2024')
+        self.assertEqual(series_identity('府中牝馬ステークス', '2025-06-22', ''), 'event-マーメイドステークス')
+
+    def test_verified_race_date_corrects_identity_without_replacing_the_roster(self):
+        from racing_pipeline.series_history import corrected_result_metadata
+        raw = {'id':'archive-swans_2025','name':'スワンステークス','date':'2025-10-26',
+               'source_url':'https://ahonoora.com/swans_2025.html','entrants':[{'horse':{'name':'オフトレイル'}}]}
+        evidence = {'status':'needs_correction','verified':{'name':'スワンステークス','date':'2025-10-13',
+                    'course':'京都','race_number':11,'result_url':'https://www.jra.go.jp/datafile/seiseki/replay/2025/094.html'}}
+        result = corrected_result_metadata(raw, evidence)
+        self.assertEqual(result['id'], 'jbis-20251013-108-11')
+        self.assertIs(result['entrants'], raw['entrants'])
+        self.assertEqual(raw['date'], '2025-10-26')
+        evidence['verified']['date'] = '2024-10-13'
+        self.assertIs(corrected_result_metadata(raw, evidence), raw)
+
+    def test_award_uses_its_linked_horse_when_equal_names_have_multiple_cards(self):
+        from racing_pipeline.japan_honors import connect_japan_honors
+        catalog = {'horses': {}, 'cards': {
+            'linked': {'id':'linked', 'ja':'受賞馬', 'zh':'获奖马', 'facts':[['生日','2019-01-01']],
+                       'sources':[{'url':'https://www.ahonoora.com/winner.html'}], 'parents':[]},
+            'other': {'id':'other', 'ja':'受賞馬', 'facts':[], 'sources':[], 'parents':[]}}}
+        raw = {'ja':'受賞馬','title':'年度代表馬','year':2025,'category':'award',
+               'institution':'JRA 奖','source':'https://ahonoora.com/jrasyou.html',
+               'profile_url':'https://ahonoora.com/winner.html'}
+        connect_japan_honors(catalog, {'awards':[raw]}, lambda value:value)
+        self.assertEqual(catalog['japan_honors'][0]['card_id'], 'linked')
+        self.assertEqual(len(catalog['cards']), 2)
+
     def test_invalid_wikipedia_api_cache_is_replaced_by_the_next_successful_read(self):
         import hashlib
         from pathlib import Path
@@ -118,7 +151,7 @@ class ResultEditionTests(unittest.TestCase):
         with TemporaryDirectory() as directory, patch.object(collector,'ROOT',Path(directory)), \
                 patch.object(collector,'read_json',return_value=curated), \
                 patch('sync_anime_assets.ROOT',directory), \
-                patch('horses_pipeline.transport.http_get',return_value=payload) as request:
+                patch('racing_pipeline.transport.fetch_media',return_value=payload) as request:
             preview=Path(directory)/'data/racing/media/farm.webp'
             original=Path(directory)/'data/racing/media/farm-original.jpg'
             collector.collect_curated_racing_media(data)
@@ -4479,6 +4512,18 @@ class RacingSourceTests(unittest.TestCase):
         self.assertEqual([row['place'] for row in race['entrants']],['1','2'])
         self.assertEqual([row['frame'] for row in race['entrants']],[10,6])
         self.assertTrue(all(row['number'] is None for row in race['entrants']))
+
+    def test_public_registered_field_includes_cancelled_horse_without_accepting_truncation(self):
+        html = '''<table><tr><td><big>青葉賞 (GII)</big>2022/4/30 東京11R 芝2400m</td></tr></table>
+        <table><tr><td>着順<td>馬名<td>性齢<td>タイム（着差）
+        <tr><td>1着<td>Winner<td>牡3<td>2:24.2
+        <tr><td>2着<td>Second<td>牡3<td>クビ
+        <tr><td>取消<td>Scratched<td>牡3<td>出走取消</table>（3頭）'''
+        race = parse_public_result(html, 'https://ahonoora.com/aoba_2022.html')
+        self.assertEqual((race['field'], race['stated_field']), (2, 3))
+        self.assertEqual(len(race['entrants']), 3)
+        with self.assertRaises(ValueError):
+            parse_public_result(html.replace('<tr><td>2着<td>Second<td>牡3<td>クビ', ''), 'https://ahonoora.com/aoba_2022.html')
 
     def test_public_result_closes_broken_markup_and_keeps_headline_prizes_separate(self):
         html='''<table><tr><td><big>Dubai Cup (GI) 2008/3/29 UAE・メイダン 芝1777m

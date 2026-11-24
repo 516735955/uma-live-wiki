@@ -11,6 +11,7 @@ from urllib.parse import quote, urlsplit, parse_qs
 
 from racing_pipeline.transport import wikipedia_api as api_get
 from knowledge_io import ROOT,read_json,read_window,write_text
+from racing_pipeline.catalog import with_cards
 from sync_pedigree_sources import plain
 from bs4 import BeautifulSoup
 from racing_pipeline.transport import fetch
@@ -149,7 +150,7 @@ def registered_parent_aliases(horse, profiles, registered_id=None):
 
 def collect_hkjc_names(data, candidates, aliases, approved, limit=12):
     from racing_pipeline.hkjc import declaration_links, declarations, matched_names, read_word
-    catalog = read_json(ROOT/'data/racing/catalog.json', {})
+    catalog = with_cards(read_json(ROOT/'data/racing/catalog.json', {}), ROOT/'data/racing')
     sources = read_json(ROOT/'data/racing/overrides.json', {}).get('name_sources', {}).values()
     urls = {url for url in sources if re.match(r'https://racing\.hkjc\.com/racing/overseas/chinese/\d{8}/S\d+/\d+/(?:entries|reference-odds)\.aspx\?', url)}
     urls.update(read_json(ROOT/'data/racing/overrides.json', {}).get('source_identities', {}).get('hkjc_declaration_pages', []))

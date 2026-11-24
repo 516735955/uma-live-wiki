@@ -62,6 +62,14 @@ const os = require('os');
     fs.writeFileSync(file,JSON.stringify({...value,people:{wrong:{id:'different'}}}));
     assert.strictEqual(await store.read(),accepted,'an entity keyed under another identity cannot replace accepted data');
     await assert.rejects(()=>new RacingStore(temporary).read(),/Invalid racing catalog/);
+    const cardsFile=path.join(temporary,'racing','cards.json');
+    fs.writeFileSync(cardsFile,JSON.stringify({version:1,items:{runner:{id:'runner',zh:'参赛马'}}}));
+    fs.writeFileSync(file,JSON.stringify({...value,cards_file:'cards.json',cards_version:1}));
+    const split=await store.read();
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'cards',id:'runner'}))).item.zh,'参赛马');
+    fs.writeFileSync(cardsFile,JSON.stringify({version:2,items:{runner:{id:'runner',zh:'待发布版本'}}}));
+    assert.strictEqual(await store.read(),split,'a partial two-file update keeps the accepted catalog and card pair');
+    await assert.rejects(()=>new RacingStore(temporary).read(),/Invalid racing cards version/);
   } finally {fs.rmSync(temporary,{recursive:true,force:true});}
   for (let index = 0; index < 300; index++) await anime.response('entity', 'character:absent-' + index);
   assert(anime.responses.size <= 256, 'empty arbitrary entities cannot grow the response cache');

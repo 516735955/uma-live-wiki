@@ -557,7 +557,7 @@ def result(html,url,expected_field=None):
     else:heading_text=''
     name=re.sub(r'^第\s*\d+回\s*','',(heading_text or metadata[:date.start()]).strip(' ■')).strip(' ■')
     if not name or name in ['優駿達の蹄跡']:raise ValueError('Public result name missing')
-    grade=re.search(r'\((G[IV]+|Jpn[IV]+)\)',metadata)
+    grade=re.search(r'\(((?:J[・.-]?)?G[IV]+|Jpn[IV]+)\)',metadata)
     edition=re.search(r'第(\d+)回',metadata)
     distance=re.search(r'(芝|ダート|ダ|障害|オールウェザー)\s*(\d+)(?:m|メートル)',metadata)
     imperial=re.search(r'(芝|ダート|ダ|障害|オールウェザー)\s*(\d+(?:\.\d+)?)(?:f|ハロン)(?:\s*(\d+)y)?',metadata)
@@ -607,7 +607,10 @@ def result(html,url,expected_field=None):
     if not entrants:raise ValueError('Public full result missing')
     field=re.search(r'\(\s*(\d+)\s*頭\s*\)',unicodedata.normalize('NFKC',text(soup)))
     started=sum(row['place'] not in ['取消','除外','競走除外','出走取消'] for row in entrants)
-    if (expected_field or field) and started!=int(expected_field or field[1]):
+    accepted_counts = {started}
+    if expected_field is None and started < len(entrants):
+        accepted_counts.add(len(entrants))
+    if (expected_field or field) and int(expected_field or field[1]) not in accepted_counts:
         raise ValueError('Public full result does not match the stated field size')
     announcements=re.sub(r'(\d+)着賞金\s*',r'\1着',metadata)
     headings=list(re.finditer(r'本賞金|付加賞|賞金',announcements))
@@ -632,9 +635,9 @@ def result(html,url,expected_field=None):
                 schedules.append({'kind':kind,'title':title,'currency':currency,
                                   'unit':1,'amounts':[{'place':int(rank),'amount':value} for rank,value in prizes.items() if rank_currencies[rank]==currency],
                                   'source_url':url})
-    return {'id':race_id,'name':re.sub(r'\s*\((?:G|Jpn)[IV]+\)\s*$','',name),
+    return {'id':race_id,'name':re.sub(r'\s*\((?:(?:J[・.-]?)?G|Jpn)[IV]+\)\s*$','',name),
         'date':day,'course':course,'number':race_no,'edition':int(edition[1]) if edition else None,
-        'grade':grade[1] if grade else '', 'surface':distance[1] if distance else imperial[1] if imperial else '',
+        'grade':re.sub(r'^J[・.-]?G', 'J-G', grade[1]) if grade else '', 'surface':distance[1] if distance else imperial[1] if imperial else '',
         'distance':int(distance[2]) if distance else round(float(imperial[2])*201.168+int(imperial[3] or 0)*0.9144,3) if imperial else None,
         'distance_text':f'{imperial[2]} 弗隆'+(f' {imperial[3]} 码' if imperial[3] else '') if imperial else '',
         'conditions':'','weather':'','condition':(found[1] if (found:=re.search(r'\((?:左|右|直線)\)\s*(堅良|稍重|不良|良|重|速)(?:\s|$)',metadata)) else ''),

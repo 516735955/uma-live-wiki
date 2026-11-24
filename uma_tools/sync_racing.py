@@ -18,6 +18,7 @@ from racing_pipeline.sources import parse_horse, parse_record, parse_result, hor
 from racing_pipeline.netkeiba import horse_key
 from racing_pipeline.prizes import published_prizes
 from knowledge_io import read_json, write_text
+from racing_pipeline.catalog import with_cards
 from sync_knowledge import update_lock
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -371,7 +372,7 @@ def collect_catalog(args):
     horses = json.loads(re.sub(r'^\s*window\.\w+\s*=\s*', '', raw).strip().rstrip(';'))
     if getattr(args, 'linked_jbis_only', False):
         return collect_linked_jbis(corpus, read_json(DATA/'regional_sources.json', {}),
-            read_json(DATA/'historical_sources.json', {}), read_json(DATA/'catalog.json', {}),
+            read_json(DATA/'historical_sources.json', {}), with_cards(read_json(DATA/'catalog.json', {}), DATA),
             args.limit or 80, getattr(args, 'registered_id', None) or (), getattr(args, 'plan', False))
     if getattr(args, 'ancestors_only', False):
         return collect_ancestor_profiles(horses, corpus, read_json(DATA/'regional_sources.json', {}),
@@ -411,7 +412,7 @@ def collect_catalog(args):
     collect_ancestor_profiles(horses, corpus, regional, historical, read_json(DATA/'overrides.json', {}),
         horse_ids=tuple(urls) if getattr(args, 'horse', None) or args.limit else None, workers=args.workers)
     if not getattr(args, 'horse', None) and not args.limit:
-        catalog = read_json(DATA/'catalog.json', {})
+        catalog = with_cards(read_json(DATA/'catalog.json', {}), DATA)
         collect_linked_jbis(corpus, regional, historical, catalog, 80)
         collect('entrant_records', missing_entrant_careers(corpus, regional, catalog, selected_ids), corpus, min(3, max(1, args.workers)))
 

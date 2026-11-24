@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import unicodedata
+import time
 from urllib.parse import unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
@@ -19,6 +20,8 @@ from racing_pipeline.netkeiba import result_field_supplements, horse_key, overse
 from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from racing_pipeline.race_terms import ordinary_race_title
+from racing_pipeline.japan_honors import connect_japan_honors
+from racing_pipeline.series_history import series_identity, update_current_series, corrected_result_metadata
 from racing_pipeline.jra import race_title as jra_race_title
 from build_pedigree import source_index, make_canonicalizer
 
@@ -490,7 +493,25 @@ def build():
     corpus['netkeiba_entrants'] = corrected_entrant_profiles(corpus.get('netkeiba_entrants', {}),
         overrides.get('source_identities', {}).get('netkeiba_profile_corrections', {}))
     curated_results={key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}
-    historical_races={**corpus.get('netkeiba_races',{}),**historical.get('supplemental_races',{}),**historical.get('races',{}),**curated_results}
+    editions = read_json(DATA / 'racing/editions.json', {})
+    edition_races = editions.get('races', {})
+    historical['entrant_profiles'] = {**editions.get('entrant_profiles', {}), **historical.get('entrant_profiles', {})}
+    edition_metadata = read_json(DATA / 'racing/edition_metadata.json', {}).get('corrections', {})
+    def corrected_race_sources(rows):
+        result = {}
+        for key, raw in rows.items():
+            correction = editions.get('source_identity_corrections', {}).get(raw.get('source_url'))
+            if correction:
+                raw = {**raw, 'id': correction['id'], 'number': correction['number'],
+                       'additional_sources': [*raw.get('additional_sources', []),
+                           {'label': 'JBIS · 同日场次编号核对', 'url': correction['verification_source']}]}
+                key = raw['id']
+            raw = corrected_result_metadata(raw, edition_metadata.get(raw.get('source_url'), {}))
+            key = raw['id']
+            result[key] = raw
+        return result
+    edition_races = corrected_race_sources(edition_races)
+    historical_races={**edition_races,**corrected_race_sources(corpus.get('netkeiba_races',{})),**corrected_race_sources(historical.get('supplemental_races',{})),**corrected_race_sources(historical.get('races',{})),**curated_results}
     for key, custom in overrides.get('races', {}).items():
         apply_entrant_updates(historical_races.get(key, {}), custom.get('entrant_updates', {}), custom.get('nonstarters', []))
         if key in historical_races and 'published_prizes' in custom:
@@ -568,8 +589,18 @@ def build():
 
     def grade(value):
         result=unicodedata.normalize('NFKC',str(value or '')).strip()
-        for level in ['3','2','1']:result=re.sub(r'^(Jpn|G)'+level+r'$',lambda m:m[1]+{'1':'I','2':'II','3':'III'}[level],result,flags=re.I)
+        result=re.sub(r'^J[.・·-]?\s*G', 'J-G', result, flags=re.I)
+        for level in ['3','2','1']:result=re.sub(r'^(Jpn|J-G|G)'+level+r'$',lambda m:{'jpn':'Jpn','j-g':'J-G','g':'G'}[m[1].lower()]+{'1':'I','2':'II','3':'III'}[level],result,flags=re.I)
         return {'リステッド': 'L', '重賞': '重赏'}.get(result, result)
+
+    def sourced_grade(raw):
+        explicit = grade(raw.get('grade'))
+        if explicit: return explicit
+        conditions = unicodedata.normalize('NFKC', raw.get('conditions', ''))
+        if re.search(r'新馬|未勝利|\bMAIDEN\b', conditions, re.I): return '新马·未胜利'
+        if re.search(r'\d+万円?(?:以下|下)|[123]勝(?:クラス)?', conditions): return '条件赛'
+        if re.search(r'オープン|\bOPEN\b', conditions, re.I): return 'OP'
+        return ''
 
     def organization_text(value):
         value=unicodedata.normalize('NFKC',str(value or ''))
@@ -703,7 +734,7 @@ def build():
         catalog['horses'][key]={'id':key,'kind':'horses','zh':simplified(prototype_names[key]),'ja':real.get('real_name') or h.get('ja',''),'en':real.get('real_name_en') or h.get('en',''),
             'cid':min(h['cids'],key=lambda cid:character_order.get(cid,99999)),'cids':h['cids'],'photo':h.get('photo',''),
             'facts':[[label,organization_text(value) if label in ['马主','生产者'] else origin_text(value) if label=='产地' else zh(value)] for label,value in fields if value],
-            'paragraphs':[{'title':label if i==0 else '', 'text':zh(value)} for label,field in [('简介','intro'),('竞赛生涯','career'),('退役与繁育','breeding')] for i,value in enumerate(h.get(field,[])) if not re.search(r'[\u3040-\u30ff]',value)],
+            'paragraphs':[{'title':label if i==0 else '', 'text':zh(value), 'language':'ja' if re.search(r'[\u3040-\u30ff]',value) else 'zh'} for label,field in [('简介','intro'),('竞赛生涯','career'),('退役后的生活','retirement'),('繁育记录','breeding'),('血统背景','blood')] for i,value in enumerate(h.get(field,[]))],
             'records':[],'honors':[],'images':[{'url':h['photo'],'label':simplified(prototype_names[key])+' · 资料图片','source':h.get('jbis','')}] if h.get('photo') else [],
             'sources':h.get('sources') or ([{'label':source_publisher(h['jbis'])+' 马匹资料','url':h['jbis']}] if h.get('jbis') else []),'related_horses':{},'links':{},'anime':[]}
     for row in pedigree.get('nodes',[]):
@@ -951,7 +982,8 @@ def build():
     for race_id, raw in all_races.items():
         for row in raw['entrants']:normalize_result_status(row)
         owners = records_by_race.get(race_id,{})
-        if not owners and race_id not in honor_races:
+        if (not owners and race_id not in honor_races and race_id not in edition_races
+                and raw.get('source_url') not in editions.get('source_identity_corrections', {})):
             continue
         first = next(iter(owners.values()), {})
         course_name=selected_race_course(overrides.get('races',{}).get(race_id,{}).get('course'), first.get('track'), raw.get('course'))
@@ -979,7 +1011,7 @@ def build():
         if re.fullmatch(r'(?:サラ系)?\d+歳(?:以上)?',unicodedata.normalize('NFKC',original_name)) and raw.get('conditions'):
             original_name=raw['conditions']
         series_name = race_name(raw.get('series_name') or original_name,course_name,raw['date'])
-        race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':grade(raw.get('grade')),'en':(raw.get('en') or (raw['name'] if not re.search(r'[\u3040-\u30ff]', raw['name']) else '')) if raw.get('source_language')=='en' else '', 'course_id':course_id,
+        race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':sourced_grade(raw),'en':(raw.get('en') or (raw['name'] if not re.search(r'[\u3040-\u30ff]', raw['name']) else '')) if raw.get('source_language')=='en' else '', 'course_id':course_id,
                 'course_name':course['zh'],'related_horses':{},'sources':[{'label':'JBIS 正式赛果','url':raw['source_url']}],
                 'facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],
                          ['场地',zh(raw.get('surface',''))],['天气',zh(raw.get('weather',''))],['场地状况',condition_label]],
@@ -988,6 +1020,8 @@ def build():
                 **({'odds_label': raw['odds_label']} if raw.get('odds_label') else {}),
                 'hero_facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],['场地',zh(raw.get('surface',''))]],
                 'source_type':raw.get('source_type') or ('jra' if 'jra.go.jp' in raw['source_url'] else 'nar' if 'keiba.go.jp' in raw['source_url'] else 'archive' if 'ahonoora.com' in raw['source_url'] else 'jbis')}
+        if race['grade'] and not grade(raw.get('grade')):
+            race['grade_basis'] = 'conditions'
         race['prize_conditions']=[schedule for schedule in raw.get('published_prizes',[]) if country=='日本' or schedule['currency']!='JPY']
         member=corpus.get('netkeiba_races',{}).get(race_id)
         field_updates=result_field_supplements(raw,member) if member and member is not raw else {}
@@ -1124,8 +1158,8 @@ def build():
                 'course':course['zh'],'course_id':course_id,'distance':race['distance'],'distance_text':race.get('distance_text',''),'surface':zh(race['surface']),
                 'jockey':row['jockey_name'],'jockey_id':pid,'earnings':row['earnings'],
                 'earnings_currency':row['earnings_currency'],'earnings_unit':row['earnings_unit']})
-        if not overrides.get('races',{}).get(race_id,{}).get('single_race') and (race['grade'] or re.search(r'賞|記念|特別|大賞典|ダービー|ステークス|[SＣ]$',series_name) or 'event-'+norm(series_name) in overrides.get('events',{})):
-            event_id = 'event-' + norm(series_name)
+        if not overrides.get('races',{}).get(race_id,{}).get('single_race') and (grade(raw.get('grade')) or re.search(r'賞|記念|特別|大賞典|ダービー|ステークス|[SＣ]$',series_name) or 'event-'+norm(series_name) in overrides.get('events',{})):
+            event_id = series_identity(original_name, raw['date'], 'event-' + norm(series_name))
             event = catalog['events'].setdefault(event_id,{'id':event_id,'kind':'events','zh':race_title(series_name),
                 'ja':series_name,'aliases':[],'grade':race['grade'],'surface':zh(raw['surface']),'distance':raw['distance'],'country':country,
                 'facts':[['名称',race_title(series_name)]],'paragraphs':[], 'sources':race['sources'], 'images':[], 'records':[], 'related_horses':{}, 'anime':[]})
@@ -1192,7 +1226,11 @@ def build():
             if not item.get('born'): item['born'] = profile['born']
             if not item.get('en'): item['en'] = profile['en']
             item['source_urls'] = list(dict.fromkeys([*item.get('source_urls', [item['source_url']]), profile['source_url'], *profile.get('additional_sources', [])]))
-            item.setdefault('parent_references', profile['parents'])
+            references = list(item.get('parent_references', []))
+            while len(references) < 2: references.append('')
+            for index, parent in enumerate(profile['parents'][:2]):
+                if not references[index]: references[index] = parent
+            item['parent_references'] = references
             item.setdefault('parent_names', [zh(parent) for parent in profile['parents']])
 
     registered_to_node = parent_registration_links(corpus.get('netkeiba_entrants', {}), registered_to_node, nodes, edges)
@@ -1572,8 +1610,11 @@ def build():
         if archive_counts and len(starts)==archive_counts[0] and sum(row['place']=='1' for row in starts)==archive_counts[1]:
             complete=True
             item['facts']=[[label,f'{archive_counts[0]}场{archive_counts[1]}胜' if label=='生涯成绩' and archive_counts[0]>sum(map(int,career_totals)) else value] for label,value in item['facts']]
-        item['major_wins']=[{'id':row['id'],'date':row['date'],'name':row['race'],'grade':row['grade']}
-            for row in item['records'] if row['place']=='1' and row.get('id') and (row['grade'] or row['original_name'] in ['東京優駿','皐月賞','菊花賞','桜花賞','優駿牝馬','天皇賞（春）','天皇賞（秋）','宝塚記念','有馬記念'])]
+        item['major_wins']=[{'id':row['id'],'date':row['date'],'name':row['race'],
+                            'grade':row['grade'] if not catalog['races'].get(row['id'], {}).get('grade_basis') else ''}
+            for row in item['records'] if row['place']=='1' and row.get('id') and
+            (row['grade'] and not catalog['races'].get(row['id'], {}).get('grade_basis') or
+             row['original_name'] in ['東京優駿','皐月賞','菊花賞','桜花賞','優駿牝馬','天皇賞（春）','天皇賞（秋）','宝塚記念','有馬記念'])]
         item['honors']=achievements(item['records'],complete)+annual_awards(awards,zh)
         for region,entries in official.get('overseas_hall',{}).items():
             if key not in entries:continue
@@ -1631,7 +1672,12 @@ def build():
         for key, item in catalog[kind].items():
             custom = overrides.get(kind,{}).get(key,{}) if isinstance(overrides.get(kind,{}),dict) else {}
             sources=[*item.get('sources',[]),*custom.get('sources',[])]
+            inherited_paragraphs = item.get('paragraphs', []) if kind == 'horses' else []
             item.update({field:value for field,value in custom.items() if kind!='horses' or field!='honors'})
+            if inherited_paragraphs and 'paragraphs' in custom:
+                existing = {re.sub(r'\s+', '', part.get('text', '')) for part in item['paragraphs']}
+                item['paragraphs'] = [*item['paragraphs'], *[part for part in inherited_paragraphs
+                    if re.sub(r'\s+', '', part.get('text', '')) not in existing]]
             item['sources']=sources
             if kind == 'courses':
                 if custom.get('official_url'):
@@ -2163,8 +2209,59 @@ def build():
         if facts.get('产地'):row['country']=facts['产地']
         row['aliases']=list(dict.fromkeys([base['zh'],base.get('ja',''),*(character_names.get(cid,cid) for cid in item['cids'])]))
         index.append(row)
+    for identity, biography in read_json(DATA / 'racing/biographies.json', {}).get('entities', {}).items():
+        kind, key = identity.split(':', 1)
+        item = catalog.get(kind, {}).get(key)
+        if not item: continue
+        targets = list(item.get('identities', {}).values()) if kind == 'people' else [item]
+        for target in targets:
+            current = target.setdefault('paragraphs', [])
+            seen = {part.get('text') for part in current}
+            current.extend(part for part in biography['paragraphs'] if part['text'] not in seen)
+        item['sources'].append({'label': '维基百科 · ' + biography['title'], 'url': biography['source']})
+    update_current_series(catalog, race_title)
+    for kind, entries in read_json(DATA / 'racing/presentation_overrides.json', {}).items():
+        for key, fields in entries.items():
+            if key in catalog.get(kind, {}):
+                catalog[kind][key].update(fields)
+    for kind in ['horses', 'people', 'farms', 'clubs', 'courses', 'events']:
+        for item in catalog[kind].values():
+            seen_images = set()
+            images = []
+            def image_key(value):
+                parsed = urlsplit(value or '')
+                path = unquote(parsed.path)
+                path = re.sub(r'/thumb/(.+?)/\d+px-[^/]+$', r'/\1', path)
+                path = re.sub(r'_\d+x\d+(?=\.[a-z]+$)', '', path, flags=re.I)
+                return (parsed.netloc + path).lower() if re.search(r'\.(?:jpe?g|png|webp|gif|svg)$', path, re.I) else (value or '')
+            for image in item.get('images', []):
+                if not image.get('url'): continue
+                keys = {image_key(image.get('original') or image.get('url')), image_key(image.get('url'))} - {''}
+                if keys and not keys.intersection(seen_images):
+                    images.append(image)
+                    seen_images.update(keys)
+            if 'images' in item: item['images'] = images
+            if not item.get('photo') and item.get('images'):
+                item['photo'] = next((image['url'] for image in item['images'] if image.get('url')), '')
+            if 'aliases' in item:
+                seen = {norm(item.get(field, '')) for field in ['zh', 'ja', 'en']}
+                aliases = []
+                for alias in item['aliases']:
+                    value = alias.strip()
+                    if value and norm(value) not in seen:
+                        aliases.append(value)
+                        seen.add(norm(value))
+                item['aliases'] = aliases
+    connect_japan_honors(catalog, read_json(DATA / 'racing/japan_honors.json', {}), zh)
+    for row in index:
+        row['photo'] = catalog['horses'][row['id']].get('photo', '')
     write_text(DATA/'horses_list.js','window.HORSES = '+json.dumps(index,ensure_ascii=False,separators=(',',':'))+';\n')
-    write_text(DATA/'racing/catalog.json',json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+'\n')
+    serialized = json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+'\n'
+    if len(serialized.encode('utf-8')) > 90 * 1024 * 1024:
+        version = int(time.time() * 1000)
+        write_text(DATA/'racing/cards.json', json.dumps({'version': version, 'items': catalog['cards']}, ensure_ascii=False, separators=(',', ':'))+'\n')
+        serialized = json.dumps({**catalog, 'cards': {}, 'cards_file': 'cards.json', 'cards_version': version}, ensure_ascii=False, separators=(',', ':'))+'\n'
+    write_text(DATA/'racing/catalog.json',serialized)
     print({key:len(value) for key,value in catalog.items()})
 
 

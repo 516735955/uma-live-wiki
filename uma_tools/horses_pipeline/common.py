@@ -69,7 +69,7 @@ DETAIL_PREFIX = 'window.HORSES_DETAIL = '
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
 
 
-PROXY = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy') or 'http://127.0.0.1:12000'
+PROXY = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy') or urllib.request.getproxies().get('https', '')
 
 
 WIKI_SLEEP = 0.8

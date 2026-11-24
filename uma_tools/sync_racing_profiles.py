@@ -919,7 +919,9 @@ def collect_curated_racing_media(data, entity_ids=()):
     people = [{'id': key, **person} for key, person in curated.get('people', {}).items()]
     courses = [{'id': key, **course} for key, course in curated.get('courses', {}).items()]
     failures = data.setdefault('curated_media_failures', {})
-    for entity in [*farms, *people, *courses, *curated.get('clubs', [])]:
+    presentation = read_json(ROOT/'data/racing/presentation_overrides.json', {})
+    selected = [{'id': key, **entity} for entries in presentation.values() for key, entity in entries.items()]
+    for entity in [*farms, *people, *courses, *curated.get('clubs', []), *selected]:
         if entity_ids and entity['id'] not in entity_ids: continue
         for image in entity.get('images', []):
             source = image.get('download_url', '')
@@ -929,7 +931,9 @@ def collect_curated_racing_media(data, entity_ids=()):
                 if not ((ROOT/output).is_file() and (ROOT/original).is_file()):
                     crop = image.get('pdf_crop')
                     def read_image(url):
-                        if not crop: return http_get(url, binary=True)
+                        if not crop:
+                            from racing_pipeline.transport import fetch_media
+                            return fetch_media(url)
                         payload = fetch(url, binary=True)
                         page = str(crop['page'])
                         prose = subprocess.run(['pdftotext', '-f', page, '-l', page, '-', '-'], input=payload, capture_output=True, check=True, timeout=30).stdout.decode('utf-8')

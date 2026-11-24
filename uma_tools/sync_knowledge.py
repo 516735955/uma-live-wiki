@@ -80,7 +80,7 @@ STEP_OUTPUTS = {
     'racing-ancestors': ['racing/source_records.json'],
     'racing-profiles': ['racing/official_profiles.json'],
     'racing-names': ['racing/historical_sources.json'],
-    'racing-build': ['racing/catalog.json','horses_list.js'],
+    'racing-build': ['racing/catalog.json','racing/cards.json','horses_list.js'],
     'events': ['events_data.json'], 'programs': ['events/official_programs.json'],
     'albums': ['albums.json'], 'setlists': ['live_cat_data.json', 'events/赛马娘LIVE歌单导出.csv'],
     'catalogs': ['events_catalog.json', 'song_catalog.json', 'voice_actor_profiles.json',

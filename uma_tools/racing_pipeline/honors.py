@@ -28,6 +28,10 @@ ALIASES = {'日本ダービー':'東京優駿','オークス':'優駿牝馬','�
            '优骏牝马':'優駿牝馬','秋华赏':'秋華賞','宝冢纪念':'宝塚記念','有马纪念':'有馬記念',
            '柏纪念':'かしわ記念','帝王赏':'帝王賞','东京大赏典':'東京大賞典'}
 ALIASES.update({'東京優駿(日本ダービー)':'東京優駿','東京優駿競走':'東京優駿',
+    'ARIMA KINEN (GRAND PRIX)':'有馬記念',
+    'QUEEN ELIZABETH 2 COMMEMORATIVE CUP':'エリザベス女王杯',
+    'TOKYO YUSHUN (JAPANESE DERBY)':'東京優駿',
+    'KIKUKA SHO (JAPANESE ST.LEGER)':'菊花賞',
     'クラスターC':'クラスターカップ', 'ダービーGP':'ダービーグランプリ',
     '横濱農林省賞典4歳呼馬':'皐月賞','横浜農林省賞典4歳呼馬':'皐月賞',
     '横濱農林省賞典四歳呼馬':'皐月賞','横浜農林省賞典四歳呼馬':'皐月賞',
@@ -150,7 +154,8 @@ def race_name(value,course='',day=''):
     if named_class and not re.fullmatch(r'\d+歳(?:以上)?',named_class[1]):value=named_class[1]
     value=FRENCH_RACES.get(re.sub(r'\s+', ' ', value.replace('’', "'")).upper(), value)
     value=re.sub(r'^サマー(?:スプリント|マイル|2000)シリーズ\s*','',value)
-    value=re.sub(r'^農林水産大臣賞典\s*','',value)
+    value=re.sub(r'^農林水産(?:大臣|省)賞典\s*','',value)
+    value=re.sub(r'\s*[（(][^()（）]*トライアル[)）]\s*', '', value)
     value=re.sub(r'^Road to JBC\s*','',value)
     if re.fullmatch(r'\d{4}\s*フェアウェルステークス',value):
         return 'フェアウェルステークス'

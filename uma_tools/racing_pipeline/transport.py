@@ -10,11 +10,26 @@ import sys
 import time
 import tempfile
 import json
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from horses_pipeline.common import CACHE_DIR
-from horses_pipeline.transport import http_get
+from horses_pipeline.transport import http_get, cleanup_cache
 from knowledge_io import write_text, bounded_read
+
+
+def fetch_media(url):
+    """Read bounded image bytes using the system TLS and configured proxy."""
+    from urllib.request import getproxies
+    curl = shutil.which('curl')
+    if not curl:
+        return http_get(url, binary=True)
+    command = [curl, '--fail', '--location', '--silent', '--show-error', '--max-time', '30', '--max-filesize', str(16 * 1024 * 1024)]
+    proxy = getproxies().get(urlsplit(url).scheme)
+    if proxy: command += ['--proxy', proxy]
+    result = subprocess.run([*command, url], capture_output=True, timeout=35)
+    if result.returncode: raise OSError(result.stderr.decode('utf-8', 'replace')[:180])
+    if len(result.stdout) > 16 * 1024 * 1024: raise ValueError('Image exceeds the media size limit')
+    return result.stdout
 
 
 def wikipedia_api(language,params):
@@ -83,6 +98,7 @@ def empty_access_challenge(html):
 
 
 def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None):
+    cleanup_cache()
     request_timeout = 25 if timeout is None else timeout
     # Annual official result books are larger than individual HTML result pages.
     byte_limit=(96 if binary else 16)*1024*1024
@@ -123,7 +139,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
             base,payload=url.split('?',1)
             command=[*command[:-1], '--data', 'cname='+payload.split('=',1)[1],base]
         result = subprocess.run(command, capture_output=True, timeout=curl_timeout+5)
-        if result.returncode in [5, 6, 7, 28, 35, 52, 55, 56] and not re.search(
+        if result.returncode in [5, 6, 7, 28, 35, 52, 55, 56, 60] and not re.search(
                 rb'returned error:\s*(?:401|403|429)\b|HTTP[/\s]+(?:401|403|429)\b', result.stderr, re.I) and sys.platform == 'darwin' and not any(
                 os.environ.get(key) for key in ['HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'https_proxy', 'http_proxy', 'all_proxy']):
             try:
