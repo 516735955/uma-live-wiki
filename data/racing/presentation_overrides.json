@@ -1,0 +1,529 @@
+{
+  "horses": {
+    "fujimasamarch": {
+      "photo": "/data/racing/media/march-tosho-tsunori.webp",
+      "images": [{
+        "url": "/data/racing/media/march-tosho-tsunori.webp",
+        "original": "/data/racing/media/march-tosho-tsunori-original.jpg",
+        "download_url": "https://chibatopi.jp/img/53202505041931120.jpg",
+        "label": "津乘健太早年骑乘 March Tosho 的合照",
+        "source": "https://chibatopi.jp/matome.php?id=3156",
+        "credit": "津乗健太／ちばとぴ！"
+      }]
+    }
+  },
+  "people": {
+    "person-野平省三": {
+      "ja": ""
+    },
+    "person-野平祐二": {
+      "ja": ""
+    },
+    "person-松山康久": {
+      "ja": ""
+    },
+    "person-二本柳俊夫": {
+      "ja": ""
+    },
+    "person-奥平真治": {
+      "ja": ""
+    },
+    "person-清水出美": {
+      "ja": ""
+    },
+    "person-小原伊佐美": {
+      "ja": ""
+    },
+    "person-伊藤修司": {
+      "ja": ""
+    },
+    "person-武邦彦": {
+      "ja": ""
+    },
+    "person-荻野光男": {
+      "ja": ""
+    },
+    "person-加藤修甫": {
+      "ja": ""
+    },
+    "person-伊藤雄二": {
+      "ja": ""
+    },
+    "person-池江泰郎": {
+      "ja": ""
+    },
+    "person-梅田康雄": {
+      "ja": ""
+    },
+    "person-松元省一": {
+      "ja": ""
+    },
+    "person-松永善晴": {
+      "ja": ""
+    },
+    "person-松田正弘": {
+      "ja": ""
+    },
+    "person-加藤敬二": {
+      "ja": ""
+    },
+    "person-久保田敏夫": {
+      "ja": ""
+    },
+    "person-小島太": {
+      "photo": "https://www.jra.go.jp/JRADB/tra/1013.jpg"
+    },
+    "person-中野隆良": {
+      "ja": ""
+    },
+    "person-柳田次男": {
+      "ja": ""
+    },
+    "person-坂口正大": {
+      "ja": ""
+    },
+    "person-田中清隆": {
+      "ja": ""
+    },
+    "person-森秀行": {
+      "ja": ""
+    },
+    "person-二分久男": {
+      "ja": ""
+    },
+    "person-谷八郎": {
+      "ja": ""
+    },
+    "person-大久保洋吉": {
+      "ja": ""
+    },
+    "person-白井寿昭": {
+      "ja": ""
+    },
+    "person-尾形充弘": {
+      "ja": ""
+    },
+    "person-保田一隆": {
+      "ja": ""
+    },
+    "person-岩元市三": {
+      "ja": ""
+    },
+    "person-宗石大": {
+      "ja": ""
+    },
+    "person-安田伊佐夫": {
+      "ja": ""
+    },
+    "person-大根田裕之": {
+      "ja": ""
+    },
+    "person-松田国英": {
+      "ja": ""
+    },
+    "person-藤原英昭": {
+      "ja": ""
+    },
+    "person-西浦勝一": {
+      "photo": "https://www.jra.go.jp/JRADB/tra/1016.jpg"
+    },
+    "person-石坂正": {
+      "ja": ""
+    },
+    "person-池江泰寿": {
+      "ja": ""
+    },
+    "person-安田隆行": {
+      "ja": "",
+      "photo": "https://www.jra.go.jp/JRADB/tra/0438.jpg"
+    },
+    "person-佐藤正雄": {
+      "ja": "",
+      "photo": "https://www.jra.go.jp/JRADB/tra/1025.jpg"
+    },
+    "person-松永昌博": {
+      "ja": ""
+    },
+    "person-友道康夫": {
+      "ja": ""
+    },
+    "person-村山明": {
+      "ja": ""
+    },
+    "person-堀宣行": {
+      "ja": ""
+    },
+    "person-辻野泰之": {
+      "ja": ""
+    },
+    "person-大竹正博": {
+      "ja": ""
+    },
+    "person-矢作芳人": {
+      "ja": ""
+    },
+    "person-小野幸治": {
+      "ja": ""
+    },
+    "person-中野渡清一": {
+      "ja": ""
+    },
+    "person-吉永正人": {
+      "ja": ""
+    },
+    "person-加藤和宏": {
+      "ja": ""
+    },
+    "person-柏崎正次": {
+      "ja": "",
+      "photo": ""
+    },
+    "person-野平富久": {
+      "ja": ""
+    },
+    "person-津田昭": {
+      "ja": ""
+    },
+    "person-増沢末夫": {
+      "photo": "https://www.jra.go.jp/JRADB/tra/0418.jpg"
+    },
+    "person-藤田伸二": {
+      "ja": ""
+    },
+    "person-河内洋": {
+      "ja": ""
+    },
+    "person-安田康彦": {
+      "ja": ""
+    },
+    "person-柴田善臣": {
+      "ja": ""
+    },
+    "person-横山典弘": {
+      "ja": ""
+    },
+    "person-小牧太": {
+      "ja": ""
+    },
+    "person-四位洋文": {
+      "ja": ""
+    },
+    "person-佐藤哲三": {
+      "ja": ""
+    },
+    "person-山内研二": {
+      "ja": ""
+    },
+    "person-角田晃一": {
+      "ja": ""
+    },
+    "person-幸英明": {
+      "ja": ""
+    },
+    "person-南井克巳": {
+      "ja": ""
+    },
+    "person-柴田政人": {
+      "ja": "",
+      "photo": "https://www.jra.go.jp/JRADB/tra/1007.jpg"
+    },
+    "person-岡潤一郎": {
+      "photo": ""
+    },
+    "person-村本善之": {
+      "ja": ""
+    },
+    "person-内田浩一": {
+      "ja": ""
+    },
+    "person-岸滋彦": {
+      "ja": ""
+    },
+    "person-大崎昭一": {
+      "ja": ""
+    },
+    "person-菅原泰夫": {
+      "ja": "",
+      "photo": "https://www.jra.go.jp/JRADB/tra/0415.jpg"
+    },
+    "person-上村洋行": {
+      "ja": ""
+    },
+    "person-福永祐一": {
+      "ja": ""
+    },
+    "person-武幸四郎": {
+      "ja": ""
+    },
+    "person-秋山真一郎": {
+      "ja": ""
+    },
+    "person-内田博幸": {
+      "ja": ""
+    },
+    "person-三浦皇成": {
+      "ja": ""
+    },
+    "person-川田将雅": {
+      "ja": ""
+    },
+    "person-安田富男": {
+      "ja": ""
+    },
+    "person-内山正博": {
+      "ja": ""
+    },
+    "person-武宏平": {
+      "ja": ""
+    },
+    "person-田村正光": {
+      "ja": ""
+    },
+    "person-内田国夫": {
+      "ja": ""
+    },
+    "person-加用正": {
+      "ja": ""
+    },
+    "person-上野清章": {
+      "ja": ""
+    },
+    "person-田面木博公": {
+      "ja": ""
+    },
+    "person-押田年郎": {
+      "ja": ""
+    },
+    "person-佐伯清久": {
+      "ja": ""
+    },
+    "person-横田雅博": {
+      "ja": ""
+    },
+    "person-清水英次": {
+      "ja": ""
+    },
+    "person-菅原勲": {
+      "ja": ""
+    },
+    "person-小林俊彦": {
+      "ja": ""
+    },
+    "person-坂井千明": {
+      "ja": ""
+    },
+    "person-田所秀孝": {
+      "ja": ""
+    },
+    "person-中竹和也": {
+      "ja": ""
+    },
+    "person-江田照男": {
+      "ja": ""
+    },
+    "person-小林久晃": {
+      "ja": ""
+    },
+    "person-石山繁": {
+      "ja": ""
+    },
+    "person-山北隆士": {
+      "ja": ""
+    },
+    "person-明神繁正": {
+      "ja": ""
+    },
+    "person-花本正三": {
+      "ja": ""
+    },
+    "person-上田将司": {
+      "ja": ""
+    },
+    "person-川江光司": {
+      "ja": ""
+    },
+    "person-松田大作": {
+      "ja": ""
+    },
+    "person-川原正一": {
+      "ja": ""
+    },
+    "person-小池隆生": {
+      "ja": ""
+    },
+    "person-大根田裕也": {
+      "ja": ""
+    },
+    "person-大西直宏": {
+      "ja": ""
+    },
+    "person-吉田隆二": {
+      "ja": ""
+    },
+    "person-宝来城多郎": {
+      "ja": ""
+    },
+    "person-二本柳壮": {
+      "ja": ""
+    },
+    "person-吉田稔": {
+      "ja": ""
+    },
+    "person-津村明秀": {
+      "ja": ""
+    },
+    "person-北村友一": {
+      "ja": ""
+    },
+    "person-松山弘平": {
+      "ja": ""
+    },
+    "person-横山武史": {
+      "ja": ""
+    },
+    "person-横山和生": {
+      "ja": ""
+    },
+    "person-石崎隆之": {
+      "ja": ""
+    },
+    "person-今野忠成": {
+      "ja": ""
+    },
+    "person-畠山吉宏": {
+      "ja": ""
+    },
+    "person-森泰斗": {
+      "ja": ""
+    },
+    "person-国分恭介": {
+      "ja": ""
+    },
+    "person-北村宏司": {
+      "ja": ""
+    },
+    "person-坂井瑠星": {
+      "ja": ""
+    },
+    "person-中谷雄太": {
+      "ja": ""
+    },
+    "person-田中和一郎": {
+      "ja": ""
+    },
+    "person-岩下密政": {
+      "ja": ""
+    },
+    "person-福永二三雄": {
+      "ja": ""
+    },
+    "person-原隆男": {
+      "ja": ""
+    },
+    "person-加藤一成": {
+      "ja": ""
+    },
+    "person-樋口富男": {
+      "ja": ""
+    },
+    "person-小岩英敏": {
+      "ja": ""
+    },
+    "person-小谷祐司": {
+      "ja": ""
+    },
+    "person-山中初": {
+      "ja": ""
+    },
+    "person-小野寺雅彦": {
+      "ja": ""
+    },
+    "person-阿部正太郎": {
+      "ja": ""
+    }
+  },
+  "farms": {
+    "farm-0000000701": {
+      "photo": "/data/racing/media/farm-country-oldsite-2012.webp",
+      "images": [{
+        "url": "/data/racing/media/farm-country-oldsite-2012.webp",
+        "original": "/data/racing/media/farm-country-oldsite-2012-original.jpg",
+        "download_url": "https://uma-furusato.com/compo/img/topics/tour_rep2012/121005_08_10.jpg",
+        "label": "2012年参访团到访旧乡村牧场名马墓所",
+        "source": "https://uma-furusato.com/topics/tour_rep2012/tour_repgal2.html",
+        "credit": "競走馬のふるさと案内所（JBBA）"
+      }]
+    }
+  },
+  "courses": {
+    "course-212": {
+      "photo": "/data/racing/media/kaminoyama-2003.webp"
+    },
+    "course-210-old": {
+      "photo": "/data/racing/media/morioka-oldsite.webp"
+    },
+    "course-ベルモントパーク": {
+      "photo": "/data/racing/media/belmont-park-drf.webp"
+    },
+    "course-ナドアルシバ": {
+      "photo": "/data/racing/media/nad-al-sheba-2007.webp"
+    },
+    "course-ハリウッドパーク": {
+      "photo": "/data/racing/media/hollywood-park-commons.webp"
+    },
+    "course-ローレル": {
+      "photo": "/data/racing/media/laurel-park-race.webp"
+    },
+    "course-アーリントンパーク": {
+      "photo": "/data/racing/media/arlington-park-commons.webp"
+    },
+    "course-ローズヒルガーデンズ": {
+      "photo": "/data/racing/media/rosehill-gardens-commons.webp"
+    },
+    "course-ランドウィック": {
+      "photo": "/data/racing/media/royal-randwick-commons.webp"
+    },
+    "course-コーフィールド": {
+      "photo": "/data/racing/media/caulfield-2021-commons.webp"
+    },
+    "course-キーンランド": {
+      "photo": "/data/racing/media/course-キーンランド-1.webp"
+    },
+    "course-フランクフルト": {
+      "photo": "/data/racing/media/frankfurt-niederrad-commons.webp"
+    },
+    "course-メゾンラフィット": {
+      "photo": "/data/racing/media/maisons-laffitte-commons.webp"
+    },
+    "course-キャンベラ": {
+      "photo": "https://admin.thoroughbredpark.com.au/sites/default/files/2021-08/track-Turf%20Prorper.jpeg"
+    },
+    "course-エヴリ": {
+      "photo": "/data/racing/media/evry-leparisien.webp"
+    },
+    "course-プケコヘ": {
+      "photo": "/data/racing/media/pukekohe-westbury.webp"
+    },
+    "course-ヘイスティングス": {
+      "photo": "/data/racing/media/hastings-nztr.webp"
+    },
+    "course-オタキ": {
+      "photo": "/data/racing/media/otaki-sportnation.webp"
+    },
+    "course-ワンガヌイ": {
+      "photo": "/data/racing/media/whanganui-herald.webp"
+    },
+    "course-プケクラ": {
+      "photo": "/data/racing/media/newplymouth-council.webp"
+    },
+    "course-フィラデルフィアパーク": {
+      "photo": "/data/racing/media/parx-drf.webp"
+    },
+    "course-ペンナショナル": {
+      "photo": "/data/racing/media/penn-national-bloodhorse.webp"
+    },
+    "course-エラズリー": {
+      "photo": "/data/racing/media/ellerslie-2021-commons.webp"
+    }
+  }
+}
