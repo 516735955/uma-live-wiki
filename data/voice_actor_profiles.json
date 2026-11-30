@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T11:55:03+00:00",
+  "generated_at": "2026-11-30T01:26:58+00:00",
   "voice_actors": [
     {
       "id": "va-0001",
@@ -11090,5 +11090,5 @@
       }
     }
   ],
-  "build_id": "eb5261dd1223bc051490"
+  "build_id": "34f70d142dc8174f847e"
 }
