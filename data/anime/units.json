@@ -6640,7 +6640,7 @@
       "work_id": "anime-umayuru-fullgate",
       "count": 26,
       "unit_type": "short",
-      "released_count": 7,
+      "released_count": 10,
       "date_blocks": [
         {
           "from": 1,
@@ -6900,7 +6900,15 @@
           "release_date": "2026-10-25",
           "published_at": "2026-10-25T12:00:10+00:00",
           "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
-          "dates": [{"label":"ぱかチューブっ！公开","date":"2026-10-25","display":"2026-10-25 21:00","timezone":"JST","source_url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"}],
+          "dates": [
+            {
+              "label": "ぱかチューブっ！公开",
+              "date": "2026-10-25",
+              "display": "2026-10-25 21:00",
+              "timezone": "JST",
+              "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+            }
+          ],
           "stills": [
             {
               "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e05-auto-01.webp",
@@ -6976,7 +6984,15 @@
           "release_date": "2026-11-01",
           "published_at": "2026-11-01T12:00:07+00:00",
           "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
-          "dates": [{"label":"ぱかチューブっ！公开","date":"2026-11-01","display":"2026-11-01 21:00","timezone":"JST","source_url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"}],
+          "dates": [
+            {
+              "label": "ぱかチューブっ！公开",
+              "date": "2026-11-01",
+              "display": "2026-11-01 21:00",
+              "timezone": "JST",
+              "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+            }
+          ],
           "stills": [
             {
               "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e06-auto-01.webp",
@@ -7115,6 +7131,249 @@
               "song_id": "song-samba-de76f4b524"
             }
           ]
+        },
+        "10": {
+          "title_ja": "DOLLS",
+          "summary_ja": "今は使用されていない理科準備室。\n薄暗い部屋でマンハッタンカフェが見つけたのは、ボロボロのウマ娘人形。あら？今、人形の目が―",
+          "release_date": "2026-11-29",
+          "dates": [
+            {
+              "label": "ぱかチューブっ！公开",
+              "date": "2026-11-29",
+              "display": "2026-11-29 19:55",
+              "timezone": "JST",
+              "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+            }
+          ],
+          "published_at": "2026-11-29T10:55:07+00:00",
+          "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
+          "source_refs": [
+            "official-auto-anime-umayuru-fullgate-e10",
+            "official-published-anime-umayuru-fullgate-e05",
+            "official-ending-anime-umayuru-fullgate-e10"
+          ],
+          "auto_source": true,
+          "stills": [
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-01.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ac3865cf7fb04f68902bdb543ee3b2a4/UFG_10_01.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-02.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/a1a854da0a25492fb5c9348496a9e427/UFG_10_02.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-03.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/2d052d621e2f477ba556f354e5f8274e/UFG_10_03.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-04.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/165fe1bc03634e978b4ddb5d80114905/UFG_10_04.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-05.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/d11353dc74674997ba4725dc5420a700/UFG_10_05.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-06.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fdf1ae19776345eab714f7310ef19c6f/UFG_10_06.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            }
+          ],
+          "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-01.webp",
+          "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ac3865cf7fb04f68902bdb543ee3b2a4/UFG_10_01.jpg",
+          "title_zh": "DOLLS",
+          "summary_zh": "理科准备室已经闲置许久。曼城茶座在昏暗的房间里发现了一个破旧的赛马娘人偶。咦？刚才，人偶的眼睛……",
+          "cast_status": "complete",
+          "staff_status": "complete",
+          "music_cues": [
+            {
+              "title": "ちゅみぽみYayyay",
+              "usage_type": "ending",
+              "credits": [
+                {
+                  "role": "作词／作曲／编曲",
+                  "names": [
+                    "市橋卓也"
+                  ],
+                  "institutions": [],
+                  "creator_ids": [
+                    "creator-cf49f62a1e"
+                  ]
+                }
+              ],
+              "institutions": [],
+              "source_refs": [
+                "official-ending-anime-umayuru-fullgate-e10"
+              ],
+              "source_time": 165
+            }
+          ]
+        },
+        "9": {
+          "title_ja": "ハラハラスライダー大作戦！",
+          "summary_ja": "たまには息抜きしなくちゃ！と、プールへやってきたラヴズオンリーユーたち。\nだけどウォータースライダーで、マルちゃん大ピンチ！？",
+          "release_date": "2026-11-22",
+          "dates": [
+            {
+              "label": "ぱかチューブっ！公开",
+              "date": "2026-11-22",
+              "display": "2026-11-22 21:00",
+              "timezone": "JST",
+              "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+            }
+          ],
+          "published_at": "2026-11-22T12:00:21+00:00",
+          "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
+          "source_refs": [
+            "official-auto-anime-umayuru-fullgate-e09",
+            "official-published-anime-umayuru-fullgate-e05",
+            "official-ending-anime-umayuru-fullgate-e09"
+          ],
+          "stills": [
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-01.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/1aa8666436084bfdbe663108502c3090/UFG_09_01.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-02.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/4a9a8ee4005148308f5cc40bc74ca9cc/UFG_09_02.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-03.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/f097250c95644702aece2ce13d2a35c4/UFG_09_03.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-04.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/02789eae8cc4494da8c052b7454d36af/UFG_09_04.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-05.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/c5c9eae2b6ac4b19910b280c616d00ab/UFG_09_05.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-06.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/e0d96e1ff2084eacad2b40cc4a342f7d/UFG_09_06.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+            }
+          ],
+          "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-01.webp",
+          "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/1aa8666436084bfdbe663108502c3090/UFG_09_01.jpg",
+          "title_zh": "惊险水滑梯大作战！",
+          "summary_zh": "唯独爱你一行来到泳池，打算好好放松一下。没想到，洛林军歌竟在水滑梯上遇到了麻烦！",
+          "cast_status": "complete",
+          "staff_status": "complete",
+          "music_cues": [
+            {
+              "title": "ちゅみぽみYayyay",
+              "usage_type": "ending",
+              "credits": [
+                {
+                  "role": "作词／作曲／编曲",
+                  "names": [
+                    "市橋卓也"
+                  ],
+                  "institutions": [],
+                  "creator_ids": [
+                    "creator-cf49f62a1e"
+                  ]
+                }
+              ],
+              "institutions": [],
+              "source_refs": [
+                "official-ending-anime-umayuru-fullgate-e09"
+              ],
+              "source_time": 165
+            }
+          ]
+        },
+        "8": {
+          "title_ja": "ヒーローよ、学園をPRせよ！",
+          "summary_ja": "トレセン学園のPR動画を撮影するサクラバクシンオーたち。\nそこへパール＆ウインディや、ヒーローコンビまで乱入！？PR動画の行方やいかに！",
+          "release_date": "2026-11-15",
+          "dates": [
+            {
+              "label": "ぱかチューブっ！公开",
+              "date": "2026-11-15",
+              "display": "2026-11-15 21:00",
+              "timezone": "JST",
+              "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+            }
+          ],
+          "published_at": "2026-11-15T12:00:07+00:00",
+          "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
+          "source_refs": [
+            "official-auto-anime-umayuru-fullgate-e08",
+            "official-published-anime-umayuru-fullgate-e05",
+            "official-ending-anime-umayuru-fullgate-e08"
+          ],
+          "stills": [
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-01.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/3bae64a338714c3bb1827c49f493c487/UFG_09_01.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-02.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/8c66894ad3e34d17b496f3a9ba89495e/UFG_09_02.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-03.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/7784ded5c69d4abbb0452c442c64d382/UFG_09_03.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-04.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/cca7ea1436894fc38b638229cc76d875/UFG_09_04.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-05.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/47e3c47d7e2e4ac0894ed1ff67bd6c37/UFG_09_05.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+            }
+          ],
+          "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-01.webp",
+          "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/3bae64a338714c3bb1827c49f493c487/UFG_09_01.jpg",
+          "title_zh": "英雄们，来给学园拍宣传片吧！",
+          "summary_zh": "樱花进王一行正在为特雷森学园拍宣传片，采珠和新光风突然闯进镜头，连英雄二人组也加入了。宣传片还能顺利拍完吗？",
+          "cast_status": "complete",
+          "staff_status": "complete",
+          "music_cues": [
+            {
+              "title": "ゆるゆるSAMBA",
+              "usage_type": "ending",
+              "credits": [
+                {
+                  "role": "作词／作曲／编曲",
+                  "names": [
+                    "Lucas Nainemoutou"
+                  ],
+                  "institutions": [],
+                  "creator_ids": [
+                    "creator-lucas-nainemoutou-2d8686f23a"
+                  ]
+                }
+              ],
+              "institutions": [],
+              "source_refs": [
+                "official-ending-anime-umayuru-fullgate-e08"
+              ],
+              "source_time": 169,
+              "song_id": "song-samba-de76f4b524"
+            }
+          ]
         }
       },
       "published_numbers": [
@@ -7124,7 +7383,10 @@
         4,
         5,
         6,
-        7
+        7,
+        8,
+        9,
+        10
       ]
     }
   ]

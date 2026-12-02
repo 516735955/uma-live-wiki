@@ -5,6 +5,7 @@
 # 用法: python uma_tools/auto_albums.py
 import json, os, re, sys, io, time, unicodedata, urllib.request, urllib.parse
 from album_identity import stable_album_id
+from album_artwork import store_cover
 
 if sys.version_info[0] == 2:
     sys.exit('requires python3')
@@ -275,7 +276,10 @@ def enrich_entry(ent):
     if not alb:
         return 'no_match'
     tracks = alb.get('songs') or []
-    cover = alb.get('picUrl') or alb.get('blurPicUrl') or ent.get('cover') or ''
+    cover = ent.get('cover') or ''
+    if alb.get('picUrl') and not cover.startswith('/album_covers/'):
+        cover = re.sub(r'^http://', 'https://', alb['picUrl'])
+        ent['cover'] = cover
     if not ent.get('count'):
         ent['count'] = str(len(tracks)) + u' 曲'
     fill_album_cover(ent, cover)
@@ -426,6 +430,19 @@ def main():
         if not ent.get('id'):
             ent['id'] = stable_album_id(ent)
             changed = True
+
+    remote = [album for album in albums if (album.get('cover') or '').startswith('https://')
+              and not is_placeholder_cover(album['cover'])]
+    cover_attempts = state.setdefault('cover_attempts', {})
+    remote.sort(key=lambda album: cover_attempts.get(album['id'], 0))
+    for album in remote[:MAX_ENRICH_PER_RUN]:
+        cover_attempts[album['id']] = now_ts
+        try:
+            if store_cover(ROOT, album, album['cover']):
+                cover_attempts.pop(album['id'], None)
+                changed = True
+        except (OSError, ValueError) as error:
+            log('封面稍后重试: %s (%s)' % (album['id'], type(error).__name__))
 
     if changed:
         save_atomic(ALBUMS_JSON, albums)

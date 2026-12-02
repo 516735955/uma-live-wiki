@@ -122263,6 +122263,1128 @@
           "release_id": "album-lzc-3673"
         }
       ]
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "number": 8,
+      "url": "https://www.youtube.com/watch?v=JkicR3MezYk",
+      "verified_at": "2026-12-02",
+      "staff_status": "complete",
+      "cast_status": "complete",
+      "cast": [
+        [
+          "ヒシアケボノ",
+          "松嵜麗"
+        ],
+        [
+          "ユキノビジン",
+          "山本希望"
+        ],
+        [
+          "サクラバクシンオー",
+          "三澤紗千香"
+        ],
+        [
+          "シーキングザパール",
+          "福原綾香"
+        ],
+        [
+          "シンコウウインディ",
+          "高田憂希"
+        ],
+        [
+          "ビコーペガサス",
+          "田中あいみ"
+        ],
+        [
+          "ノースフライト",
+          "指出毬亜"
+        ]
+      ],
+      "staff_groups": [
+        {
+          "role": "監督",
+          "time": 153,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "原作",
+          "time": 157,
+          "organizations": [
+            "Cygames"
+          ]
+        },
+        {
+          "role": "シナリオディレクター",
+          "time": 157,
+          "names": [
+            "三岳真希"
+          ]
+        },
+        {
+          "role": "シナリオ監修",
+          "time": 157,
+          "names": [
+            "松野芽衣子",
+            "髙橋沙織"
+          ]
+        },
+        {
+          "role": "シリーズ構成",
+          "time": 157,
+          "names": [
+            "市川十億衛門"
+          ]
+        },
+        {
+          "role": "脚本",
+          "time": 161,
+          "names": [
+            "木原梨花"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 161,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン監修",
+          "time": 161,
+          "names": [
+            "橋野翼",
+            "兼髙瑞穂"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン",
+          "time": 161,
+          "names": [
+            "宮嶋星矢",
+            "よよよ"
+          ]
+        },
+        {
+          "role": "総作画監督・色彩設計",
+          "time": 161,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "演出",
+          "time": 161,
+          "names": [
+            "渡邊智喜"
+          ]
+        },
+        {
+          "role": "作画監督・原画",
+          "time": 161,
+          "names": [
+            "金子剣"
+          ]
+        },
+        {
+          "role": "第二原画",
+          "time": 161,
+          "names": [
+            "陽江鵬",
+            "秦自立"
+          ],
+          "organizations": [
+            "スタジオグラム",
+            "STUDIO MASSKET",
+            "ラプラス・アニメーション"
+          ]
+        },
+        {
+          "role": "色指定・検査",
+          "time": 163,
+          "names": [
+            "松尾健史"
+          ]
+        },
+        {
+          "role": "動画・仕上",
+          "time": 163,
+          "organizations": [
+            "スタジオグラム",
+            "ラプラス・アニメーション"
+          ]
+        },
+        {
+          "role": "制作進行",
+          "time": 163,
+          "names": [
+            "勝又碧菜"
+          ]
+        },
+        {
+          "role": "背景",
+          "time": 163,
+          "organizations": [
+            "studio Moonriver"
+          ]
+        },
+        {
+          "role": "撮影監督",
+          "time": 163,
+          "names": [
+            "大図佑"
+          ]
+        },
+        {
+          "role": "撮影",
+          "time": 163,
+          "names": [
+            "藤井俊英"
+          ],
+          "organizations": [
+            "ペンギンキャノン"
+          ]
+        },
+        {
+          "role": "編集",
+          "time": 163,
+          "names": [
+            "早島苫"
+          ]
+        },
+        {
+          "role": "音楽プロデューサー",
+          "time": 165,
+          "names": [
+            "本田晃弘"
+          ]
+        },
+        {
+          "role": "録音・調整",
+          "time": 165,
+          "names": [
+            "沼田陽由里"
+          ]
+        },
+        {
+          "role": "録音・調整助手",
+          "time": 165,
+          "names": [
+            "小林丈晃"
+          ]
+        },
+        {
+          "role": "音響監督",
+          "time": 165,
+          "names": [
+            "神保直史"
+          ]
+        },
+        {
+          "role": "音響効果",
+          "time": 165,
+          "names": [
+            "北方将実"
+          ]
+        },
+        {
+          "role": "音響制作プロデューサー",
+          "time": 165,
+          "names": [
+            "小木曾悠太"
+          ]
+        },
+        {
+          "role": "音楽",
+          "time": 165,
+          "organizations": [
+            "うまゆる音楽製作委員会"
+          ]
+        },
+        {
+          "role": "録音スタジオ",
+          "time": 165,
+          "organizations": [
+            "美星"
+          ]
+        },
+        {
+          "role": "台本製作",
+          "time": 165,
+          "organizations": [
+            "NSP"
+          ]
+        },
+        {
+          "role": "音響制作",
+          "time": 165,
+          "organizations": [
+            "REMAX"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 171,
+          "names": [
+            "宮嶋星矢"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "原画",
+          "time": 171,
+          "names": [
+            "よよよ"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "動画・仕上げ",
+          "time": 171,
+          "organizations": [
+            "Studio ArcLine"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "背景",
+          "time": 171,
+          "organizations": [
+            "studio Moonriver"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "撮影",
+          "time": 171,
+          "names": [
+            "大図佑"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "企画協力",
+          "time": 175,
+          "organizations": [
+            "「ウマ娘 プリティーダービー」ゲーム開発・運営チーム"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 175,
+          "names": [
+            "阿部憶人"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 175,
+          "names": [
+            "久保武史"
+          ],
+          "institutions": [
+            "ゲームアディクト"
+          ]
+        },
+        {
+          "role": "プロデューサー",
+          "time": 175,
+          "names": [
+            "片田悠介"
+          ]
+        },
+        {
+          "role": "アニメーションプロデューサー",
+          "time": 177,
+          "names": [
+            "青木泰寛"
+          ]
+        },
+        {
+          "role": "アシスタントプロデューサー",
+          "time": 177,
+          "names": [
+            "渡邉杏奈"
+          ]
+        },
+        {
+          "role": "アニメーション制作",
+          "time": 177,
+          "organizations": [
+            "AtoriE"
+          ]
+        },
+        {
+          "role": "アニメーション制作協力",
+          "time": 177,
+          "organizations": [
+            "BN Pictures"
+          ]
+        },
+        {
+          "role": "製作",
+          "time": 181,
+          "organizations": [
+            "Cygames"
+          ]
+        }
+      ],
+      "music_cues": [
+        {
+          "title": "ゆるゆるSAMBA",
+          "usage_type": "ending",
+          "time": 169,
+          "role": "作詞・作曲・編曲",
+          "names": [
+            "Lucas Nainemoutou"
+          ],
+          "song_id": "song-samba-de76f4b524"
+        }
+      ],
+      "superseded_transcript": [
+        {
+          "work_id": "anime-umayuru-fullgate",
+          "unit_id": "anime-umayuru-fullgate-e08",
+          "role": "監督・キャラクターデザイン・色彩設計・総作画監督",
+          "name": "宮嶋星矢",
+          "order": 1,
+          "source_ref": "official-auto-anime-umayuru-fullgate-e08",
+          "auto_source": true,
+          "person_id": "staff-宮嶋星矢"
+        },
+        {
+          "work_id": "anime-umayuru-fullgate",
+          "unit_id": "anime-umayuru-fullgate-e08",
+          "role": "美術監督",
+          "name": "山本陽一郎",
+          "order": 7,
+          "source_ref": "official-auto-anime-umayuru-fullgate-e08",
+          "auto_source": true,
+          "person_id": "staff-山本陽一郎"
+        }
+      ]
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "number": 9,
+      "url": "https://www.youtube.com/watch?v=OL_ETOQMkKs",
+      "verified_at": "2026-12-02",
+      "staff_status": "complete",
+      "cast_status": "complete",
+      "cast": [
+        [
+          "グランアレグリア",
+          "夏目妃菜"
+        ],
+        [
+          "ラヴズオンリーユー",
+          "久保田未夢"
+        ],
+        [
+          "クロノジェネシス",
+          "真名瀬日和"
+        ],
+        [
+          "カレンブーケドール",
+          "小田杏樹"
+        ],
+        [
+          "マルシュロレーヌ",
+          "近貞月乃"
+        ]
+      ],
+      "staff_groups": [
+        {
+          "role": "監督",
+          "time": 153,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "原作",
+          "time": 157,
+          "organizations": [
+            "Cygames"
+          ]
+        },
+        {
+          "role": "シナリオディレクター",
+          "time": 157,
+          "names": [
+            "三岳真希"
+          ]
+        },
+        {
+          "role": "シナリオ監修",
+          "time": 157,
+          "names": [
+            "松野芽衣子",
+            "髙橋沙織"
+          ]
+        },
+        {
+          "role": "シリーズ構成",
+          "time": 157,
+          "names": [
+            "市川十億衛門"
+          ]
+        },
+        {
+          "role": "脚本",
+          "time": 159,
+          "names": [
+            "日高勝郎"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 159,
+          "names": [
+            "臼田美夫"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン監修",
+          "time": 159,
+          "names": [
+            "橋野翼",
+            "兼髙瑞穂"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン",
+          "time": 159,
+          "names": [
+            "宮嶋星矢",
+            "よよよ"
+          ]
+        },
+        {
+          "role": "総作画監督・色彩設計",
+          "time": 159,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "原画",
+          "time": 159,
+          "names": [
+            "よよよ",
+            "雛田ゆいち",
+            "月海充"
+          ]
+        },
+        {
+          "role": "動画・仕上",
+          "time": 159,
+          "organizations": [
+            "Studio ArcLine"
+          ]
+        },
+        {
+          "role": "背景",
+          "time": 159,
+          "organizations": [
+            "studio Moonriver"
+          ]
+        },
+        {
+          "role": "撮影監督",
+          "time": 159,
+          "names": [
+            "大図佑"
+          ]
+        },
+        {
+          "role": "編集",
+          "time": 159,
+          "names": [
+            "早島苫"
+          ]
+        },
+        {
+          "role": "音楽プロデューサー",
+          "time": 163,
+          "names": [
+            "本田晃弘"
+          ]
+        },
+        {
+          "role": "録音・調整",
+          "time": 163,
+          "names": [
+            "沼田陽由里"
+          ]
+        },
+        {
+          "role": "録音・調整助手",
+          "time": 163,
+          "names": [
+            "小林丈晃"
+          ]
+        },
+        {
+          "role": "音響監督",
+          "time": 163,
+          "names": [
+            "神保直史"
+          ]
+        },
+        {
+          "role": "音響効果",
+          "time": 163,
+          "names": [
+            "北方将実"
+          ]
+        },
+        {
+          "role": "音響制作プロデューサー",
+          "time": 163,
+          "names": [
+            "小木曾悠太"
+          ]
+        },
+        {
+          "role": "音楽",
+          "time": 163,
+          "organizations": [
+            "うまゆる音楽製作委員会"
+          ]
+        },
+        {
+          "role": "録音スタジオ",
+          "time": 163,
+          "organizations": [
+            "美星"
+          ]
+        },
+        {
+          "role": "台本製作",
+          "time": 163,
+          "organizations": [
+            "NSP"
+          ]
+        },
+        {
+          "role": "音響制作",
+          "time": 163,
+          "organizations": [
+            "REMAX"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 167,
+          "names": [
+            "宮嶋星矢"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "原画",
+          "time": 167,
+          "names": [
+            "よよよ",
+            "雛田ゆいち",
+            "月海充"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "動画・仕上げ",
+          "time": 167,
+          "organizations": [
+            "Studio ArcLine"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "背景",
+          "time": 167,
+          "organizations": [
+            "studio Moonriver"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "撮影",
+          "time": 167,
+          "names": [
+            "大図佑"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "企画協力",
+          "time": 169,
+          "organizations": [
+            "「ウマ娘 プリティーダービー」ゲーム開発・運営チーム"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 169,
+          "names": [
+            "阿部憶人"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 169,
+          "names": [
+            "久保武史"
+          ],
+          "institutions": [
+            "ゲームアディクト"
+          ]
+        },
+        {
+          "role": "プロデューサー",
+          "time": 169,
+          "names": [
+            "片田悠介"
+          ]
+        },
+        {
+          "role": "アニメーションプロデューサー",
+          "time": 169,
+          "names": [
+            "青木泰寛"
+          ]
+        },
+        {
+          "role": "アシスタントプロデューサー",
+          "time": 169,
+          "names": [
+            "渡邉杏奈"
+          ]
+        },
+        {
+          "role": "アニメーション制作",
+          "time": 169,
+          "organizations": [
+            "AtoriE"
+          ]
+        },
+        {
+          "role": "製作",
+          "time": 183,
+          "organizations": [
+            "Cygames"
+          ]
+        }
+      ],
+      "music_cues": [
+        {
+          "title": "ちゅみぽみYayyay",
+          "usage_type": "ending",
+          "time": 165,
+          "role": "作詞・作曲・編曲",
+          "names": [
+            "市橋卓也"
+          ]
+        }
+      ],
+      "superseded_transcript": [
+        {
+          "work_id": "anime-umayuru-fullgate",
+          "unit_id": "anime-umayuru-fullgate-e09",
+          "role": "監督・キャラクターデザイン・色彩設計・総作画監督",
+          "name": "宮嶋星矢",
+          "order": 1,
+          "source_ref": "official-auto-anime-umayuru-fullgate-e09",
+          "auto_source": true,
+          "person_id": "staff-宮嶋星矢"
+        },
+        {
+          "work_id": "anime-umayuru-fullgate",
+          "unit_id": "anime-umayuru-fullgate-e09",
+          "role": "美術監督",
+          "name": "山本陽一郎",
+          "order": 7,
+          "source_ref": "official-auto-anime-umayuru-fullgate-e09",
+          "auto_source": true,
+          "person_id": "staff-山本陽一郎"
+        }
+      ]
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "number": 10,
+      "url": "https://www.youtube.com/watch?v=fSXj1YVhkhQ",
+      "verified_at": "2026-12-02",
+      "staff_status": "complete",
+      "cast_status": "complete",
+      "cast": [
+        [
+          "ウオッカ",
+          "大橋彩香"
+        ],
+        [
+          "ダイワスカーレット",
+          "木村千咲"
+        ],
+        [
+          "マンハッタンカフェ",
+          "小倉唯"
+        ],
+        [
+          "アグネスタキオン",
+          "上坂すみれ"
+        ],
+        [
+          "トーセンジョーダン",
+          "鈴木絵理"
+        ],
+        [
+          "タニノギムレット",
+          "松岡美里"
+        ],
+        [
+          "ジャングルポケット",
+          "藤本侑里"
+        ],
+        [
+          "レッドディザイア",
+          "関根瞳"
+        ]
+      ],
+      "staff_groups": [
+        {
+          "role": "監督",
+          "time": 153,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "原作",
+          "time": 157,
+          "organizations": [
+            "Cygames"
+          ]
+        },
+        {
+          "role": "シナリオディレクター",
+          "time": 157,
+          "names": [
+            "三岳真希"
+          ]
+        },
+        {
+          "role": "シナリオ監修",
+          "time": 157,
+          "names": [
+            "松野芽衣子",
+            "髙橋沙織"
+          ]
+        },
+        {
+          "role": "シリーズ構成",
+          "time": 157,
+          "names": [
+            "市川十億衛門"
+          ]
+        },
+        {
+          "role": "脚本",
+          "time": 159,
+          "names": [
+            "望月清一郎"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 159,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン監修",
+          "time": 159,
+          "names": [
+            "橋野翼",
+            "兼髙瑞穂"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン",
+          "time": 159,
+          "names": [
+            "宮嶋星矢",
+            "よよよ"
+          ]
+        },
+        {
+          "role": "総作画監督・色彩設計",
+          "time": 159,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "原画",
+          "time": 159,
+          "names": [
+            "宮嶋星矢",
+            "よよよ",
+            "嶋田和晃",
+            "雛田ゆいち",
+            "茶山ふう",
+            "月海充",
+            "平岡真奈"
+          ],
+          "organizations": [
+            "所沢動画"
+          ]
+        },
+        {
+          "role": "色指定・検査",
+          "time": 161,
+          "names": [
+            "石井孝英"
+          ]
+        },
+        {
+          "role": "動画・仕上げ",
+          "time": 161,
+          "organizations": [
+            "Studio ArcLine",
+            "無錫市淏明アニメ"
+          ]
+        },
+        {
+          "role": "背景",
+          "time": 161,
+          "organizations": [
+            "studio Moonriver"
+          ]
+        },
+        {
+          "role": "撮影監督",
+          "time": 161,
+          "names": [
+            "大図佑"
+          ]
+        },
+        {
+          "role": "編集",
+          "time": 161,
+          "names": [
+            "早島苫"
+          ]
+        },
+        {
+          "role": "音楽プロデューサー",
+          "time": 163,
+          "names": [
+            "本田晃弘"
+          ]
+        },
+        {
+          "role": "録音・調整",
+          "time": 163,
+          "names": [
+            "沼田陽由里"
+          ]
+        },
+        {
+          "role": "録音・調整助手",
+          "time": 163,
+          "names": [
+            "小林丈晃"
+          ]
+        },
+        {
+          "role": "音響監督",
+          "time": 163,
+          "names": [
+            "神保直史"
+          ]
+        },
+        {
+          "role": "音響効果",
+          "time": 163,
+          "names": [
+            "北方将実"
+          ]
+        },
+        {
+          "role": "音響制作プロデューサー",
+          "time": 163,
+          "names": [
+            "小木曾悠太"
+          ]
+        },
+        {
+          "role": "音楽",
+          "time": 163,
+          "organizations": [
+            "うまゆる音楽製作委員会"
+          ]
+        },
+        {
+          "role": "録音スタジオ",
+          "time": 163,
+          "organizations": [
+            "美星"
+          ]
+        },
+        {
+          "role": "台本製作",
+          "time": 163,
+          "organizations": [
+            "NSP"
+          ]
+        },
+        {
+          "role": "音響制作",
+          "time": 163,
+          "organizations": [
+            "REMAX"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 167,
+          "names": [
+            "宮嶋星矢"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "原画",
+          "time": 167,
+          "names": [
+            "よよよ",
+            "雛田ゆいち",
+            "月海充"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "動画・仕上げ",
+          "time": 167,
+          "organizations": [
+            "Studio ArcLine"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "背景",
+          "time": 167,
+          "organizations": [
+            "studio Moonriver"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "撮影",
+          "time": 167,
+          "names": [
+            "大図佑"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "企画協力",
+          "time": 169,
+          "organizations": [
+            "「ウマ娘 プリティーダービー」ゲーム開発・運営チーム"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 169,
+          "names": [
+            "阿部憶人"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 169,
+          "names": [
+            "久保武史"
+          ],
+          "institutions": [
+            "ゲームアディクト"
+          ]
+        },
+        {
+          "role": "プロデューサー",
+          "time": 169,
+          "names": [
+            "片田悠介"
+          ]
+        },
+        {
+          "role": "アニメーションプロデューサー",
+          "time": 169,
+          "names": [
+            "青木泰寛"
+          ]
+        },
+        {
+          "role": "アシスタントプロデューサー",
+          "time": 169,
+          "names": [
+            "渡邉杏奈"
+          ]
+        },
+        {
+          "role": "アニメーション制作",
+          "time": 169,
+          "organizations": [
+            "AtoriE"
+          ]
+        },
+        {
+          "role": "製作",
+          "time": 183,
+          "organizations": [
+            "Cygames"
+          ]
+        }
+      ],
+      "music_cues": [
+        {
+          "title": "ちゅみぽみYayyay",
+          "usage_type": "ending",
+          "time": 165,
+          "role": "作詞・作曲・編曲",
+          "names": [
+            "市橋卓也"
+          ]
+        }
+      ],
+      "superseded_transcript": [
+        {
+          "work_id": "anime-umayuru-fullgate",
+          "unit_id": "anime-umayuru-fullgate-e10",
+          "role": "監督・キャラクターデザイン・色彩設計・総作画監督",
+          "name": "宮嶋星矢",
+          "order": 1,
+          "source_ref": "official-auto-anime-umayuru-fullgate-e10",
+          "auto_source": true,
+          "person_id": "staff-宮嶋星矢"
+        },
+        {
+          "work_id": "anime-umayuru-fullgate",
+          "unit_id": "anime-umayuru-fullgate-e10",
+          "role": "美術監督",
+          "name": "山本陽一郎",
+          "order": 7,
+          "source_ref": "official-auto-anime-umayuru-fullgate-e10",
+          "auto_source": true,
+          "person_id": "staff-山本陽一郎"
+        }
+      ]
     }
   ]
 }

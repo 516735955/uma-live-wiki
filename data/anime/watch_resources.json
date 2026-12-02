@@ -4166,6 +4166,63 @@
       "status": "unverified",
       "content_type": "full_episode",
       "source_ref": "official-auto-anime-umayuru-fullgate-e07"
+    },
+    {
+      "id": "watch-auto-anime-umayuru-fullgate-e10",
+      "scope": {
+        "type": "unit",
+        "id": "anime-umayuru-fullgate-e10"
+      },
+      "url": "https://www.youtube.com/watch?v=fSXj1YVhkhQ",
+      "platform": "youtube",
+      "authority": "official",
+      "status": "active",
+      "content_type": "full_episode",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e10",
+      "verified_at": "2026-12-02",
+      "availability_check": {
+        "status": "active",
+        "checked_at": "2026-12-02T15:00:00Z",
+        "evidence": "Verified public episode footage and ending credits."
+      }
+    },
+    {
+      "id": "watch-auto-anime-umayuru-fullgate-e09",
+      "scope": {
+        "type": "unit",
+        "id": "anime-umayuru-fullgate-e09"
+      },
+      "url": "https://www.youtube.com/watch?v=OL_ETOQMkKs",
+      "platform": "youtube",
+      "authority": "official",
+      "status": "active",
+      "content_type": "full_episode",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e09",
+      "verified_at": "2026-12-02",
+      "availability_check": {
+        "status": "active",
+        "checked_at": "2026-12-02T15:00:00Z",
+        "evidence": "Verified public episode footage and ending credits."
+      }
+    },
+    {
+      "id": "watch-auto-anime-umayuru-fullgate-e08",
+      "scope": {
+        "type": "unit",
+        "id": "anime-umayuru-fullgate-e08"
+      },
+      "url": "https://www.youtube.com/watch?v=JkicR3MezYk",
+      "platform": "youtube",
+      "authority": "official",
+      "status": "active",
+      "content_type": "full_episode",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e08",
+      "verified_at": "2026-12-02",
+      "availability_check": {
+        "status": "active",
+        "checked_at": "2026-12-02T15:00:00Z",
+        "evidence": "Verified public episode footage and ending credits."
+      }
     }
   ]
 }

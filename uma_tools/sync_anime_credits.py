@@ -17,7 +17,8 @@ from anime_labels import ROLES, person_name_key
 from knowledge_io import ROOT, fetch, read_json, read_window, unique_names, write_json
 from sync_anime_sources import publish_episode, source
 from public_video import yt_command, error_reason
-from video_fragment import range_source, select_video
+from contextlib import nullcontext
+from video_fragment import range_source, select_video, hls_clip
 
 DATA = ROOT / 'data/anime'
 STATE = ROOT / 'data/auto_update/anime_credits.json'
@@ -147,10 +148,17 @@ def extract(resource, directory, run=command, recognize=ocr_image):
     duration = float(metadata.get('duration') or 0)
     if duration <= 15 or metadata.get('is_live') or metadata.get('availability') in ('private','needs_auth','subscriber_only','premium_only'):
         raise ValueError('official public clip metadata is unavailable')
-    start, end = max(0, duration - min(170,max(24,duration*.25))), max(0, duration - 4)
+    start, end = max(0, duration - min(170,max(24,duration*.25))), duration
     video = select_video(metadata,end-start)
-    with range_source(video['url'],{**metadata.get('http_headers',{}),**video.get('http_headers',{})}) as local:
-        run(['ffmpeg','-nostdin','-v','error','-rw_timeout','15000000','-ss',str(start),'-i',local,
+    headers = {**metadata.get('http_headers', {}), **video.get('http_headers', {})}
+    seek = start
+    if video.get('protocol') in ('m3u8', 'm3u8_native'):
+        path, seek = hls_clip(video['url'], headers, directory, start, end)
+        stream = nullcontext(path)
+    else:
+        stream = range_source(video['url'], headers)
+    with stream as local:
+        run(['ffmpeg','-nostdin','-v','error','-rw_timeout','15000000','-ss',str(seek),'-i',local,
              '-t',str(end-start),'-an','-vf','fps=2,scale=-2:720','-frames:v','340',
              str(directory/'frame-%03d.png')],timeout=240)
     observations = []
@@ -188,11 +196,21 @@ def ending_jobs(documents, attempts, next_attempts, now):
         if detail.get('staff_status') == 'complete' and detail.get('cast_status') in (None, 'complete'):
             complete.add((work_id, number))
     jobs = [row for row in documents['watch_resources']['resources'] if row.get('authority') == 'official'
-            and row.get('content_type') == 'full_episode' and row.get('status') == 'active'
+            and row.get('content_type') == 'full_episode'
+            and (row.get('status') == 'active' or (row.get('status') == 'unverified' and row.get('platform') == 'youtube'))
             and row.get('scope',{}).get('id') in known_units and known_units[row['scope']['id']] not in complete
             and now >= next_attempts.get(row['scope']['id'], attempts.get(row['scope']['id'],0) + 86400)]
-    jobs.sort(key=lambda row:attempts.get(row['scope']['id'],0))
-    return jobs, known_units
+    # Unseen episodes share the same retry timestamp. Prefer new broadcasts
+    # within that group and only spend one slot on each episode per run.
+    def release_date(row):
+        work, number = known_units[row['scope']['id']]
+        return details[work].get(str(number), {}).get('release_date') or ''
+    jobs.sort(key=release_date, reverse=True)
+    jobs.sort(key=lambda row: attempts.get(row['scope']['id'], 0))
+    unique = {}
+    for row in jobs:
+        unique.setdefault(row['scope']['id'], row)
+    return list(unique.values()), known_units
 
 
 def main():
@@ -257,6 +275,12 @@ def main():
                     # Curated signatures are already imported; automatic evidence adds facts without replacing them.
                     previous.setdefault('automatic_evidence',[]).append({'source_ref':evidence,'frames':list(frames.values())})
                 elif previous:
+                    # A second pass may read different slates in the time budget.
+                    for field, key in [('staff', lambda r: (r['title'], r['name'])),
+                                       ('cast', tuple), ('evidence_frames', lambda r: r['image'])]:
+                        combined = {key(row): row for row in previous.get(field, [])}
+                        combined.update((key(row), row) for row in observed[field])
+                        observed[field] = list(combined.values())
                     previous.update(observed)
                 else:
                     documents['ending_credits']['episodes'].append(observed)

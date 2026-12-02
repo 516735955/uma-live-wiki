@@ -3894,6 +3894,125 @@
       "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e07-auto-06.webp",
       "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/858592ff95f440fd9e3c105c573a41e9/UFG_07_06.jpg",
       "source_ref": "official-auto-anime-umayuru-fullgate-e07"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e10",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-01.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ac3865cf7fb04f68902bdb543ee3b2a4/UFG_10_01.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e10",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-02.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/a1a854da0a25492fb5c9348496a9e427/UFG_10_02.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e10",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-03.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/2d052d621e2f477ba556f354e5f8274e/UFG_10_03.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e10",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-04.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/165fe1bc03634e978b4ddb5d80114905/UFG_10_04.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e10",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-05.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/d11353dc74674997ba4725dc5420a700/UFG_10_05.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e10",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-06.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fdf1ae19776345eab714f7310ef19c6f/UFG_10_06.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e09",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-01.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/1aa8666436084bfdbe663108502c3090/UFG_09_01.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e09",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-02.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/4a9a8ee4005148308f5cc40bc74ca9cc/UFG_09_02.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e09",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-03.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/f097250c95644702aece2ce13d2a35c4/UFG_09_03.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e09",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-04.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/02789eae8cc4494da8c052b7454d36af/UFG_09_04.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e09",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-05.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/c5c9eae2b6ac4b19910b280c616d00ab/UFG_09_05.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e09",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e09-auto-06.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/e0d96e1ff2084eacad2b40cc4a342f7d/UFG_09_06.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e09"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e08",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-01.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/3bae64a338714c3bb1827c49f493c487/UFG_09_01.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e08",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-02.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/8c66894ad3e34d17b496f3a9ba89495e/UFG_09_02.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e08",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-03.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/7784ded5c69d4abbb0452c442c64d382/UFG_09_03.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e08",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-04.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/cca7ea1436894fc38b638229cc76d875/UFG_09_04.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e08",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-05.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/47e3c47d7e2e4ac0894ed1ff67bd6c37/UFG_09_05.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e08"
     }
   ]
 }

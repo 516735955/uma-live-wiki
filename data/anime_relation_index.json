@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "build_id": "anime-cfdc7b1b09564b1b",
-  "generated_at": "2026-11-09T00:00:00+08:00",
+  "build_id": "anime-e3431c4e1cb3eff4",
+  "generated_at": "2026-12-02T00:00:00+08:00",
   "targets": {
     "event": {
       "eventernote-2018-03-25-3": [
@@ -3343,6 +3343,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-e24",
           "work_id": "anime-umayuru"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-taninogimlet-va-0096",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "タニノギムレット",
+          "voice_actor_id": "va-0096",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "chronogenesis": [
@@ -3356,6 +3367,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-prettygray-e04",
           "work_id": "anime-umayuru-prettygray"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-chronogenesis-va-0124",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "クロノジェネシス",
+          "voice_actor_id": "va-0124",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "currenchan": [
@@ -3448,6 +3470,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-prettygray-e04",
           "work_id": "anime-umayuru-prettygray"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-lovesonlyyou-va-0015",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ラヴズオンリーユー",
+          "voice_actor_id": "va-0015",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "granalegria": [
@@ -3461,6 +3494,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-prettygray-e04",
           "work_id": "anime-umayuru-prettygray"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-granalegria-va-0048",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "グランアレグリア",
+          "voice_actor_id": "va-0048",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "specialweek": [
@@ -5409,6 +5453,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e16",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-vodka-va-0051",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ウオッカ",
+          "voice_actor_id": "va-0051",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "daiwascarlet": [
@@ -6005,6 +6060,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-daiwascarlet-va-0090",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ダイワスカーレット",
+          "voice_actor_id": "va-0090",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "matikanetannhauser": [
@@ -6739,6 +6805,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-agnestachyon-va-0008",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "アグネスタキオン",
+          "voice_actor_id": "va-0008",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "anshinzawasasami": [
@@ -9042,6 +9119,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-tosenjordan-va-0167",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "トーセンジョーダン",
+          "voice_actor_id": "va-0167",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "airgroove": [
@@ -9642,6 +9730,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-yukinobijin-va-0063",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ユキノビジン",
+          "voice_actor_id": "va-0063",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "daitakuhelios": [
@@ -12209,6 +12308,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e16",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-sakurabakushino-va-0007",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "サクラバクシンオー",
+          "voice_actor_id": "va-0007",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "junglepocket": [
@@ -12233,6 +12343,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-junglepocket-va-0153",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ジャングルポケット",
+          "voice_actor_id": "va-0153",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "manhattancafe": [
@@ -12323,6 +12444,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-manhattancafe-va-0058",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "マンハッタンカフェ",
+          "voice_actor_id": "va-0058",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "dantsuflame": [
@@ -16518,6 +16650,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e14",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-hishiakebono-va-0097",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ヒシアケボノ",
+          "voice_actor_id": "va-0097",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "mejiroryan": [
@@ -17253,6 +17396,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e15",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-bikopegasus-va-0117",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ビコーペガサス",
+          "voice_actor_id": "va-0117",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "kashimotoriko": [
@@ -17430,6 +17584,84 @@
           "voice_actor_id": "va-0150",
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-fullgate-e06",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "reddesire": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-reddesire-va-0170",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "レッドディザイア",
+          "voice_actor_id": "va-0170",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "currenbouquetdor": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-currenbouquetdor-va-0062",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "カレンブーケドール",
+          "voice_actor_id": "va-0062",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "marchelorraine": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-marchelorraine-va-0159",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "マルシュロレーヌ",
+          "voice_actor_id": "va-0159",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "seekingthepearl": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-seekingthepearl-va-0132",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "シーキングザパール",
+          "voice_actor_id": "va-0132",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "shinkowindy": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-shinkowindy-va-0183",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "シンコウウインディ",
+          "voice_actor_id": "va-0183",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "northflight": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-northflight-va-0076",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ノースフライト",
+          "voice_actor_id": "va-0076",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
           "work_id": "anime-umayuru-fullgate"
         }
       ]
@@ -20354,6 +20586,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-e24",
           "work_id": "anime-umayuru"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-taninogimlet-va-0096",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "タニノギムレット",
+          "voice_actor_id": "va-0096",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0124": [
@@ -20367,6 +20610,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-prettygray-e04",
           "work_id": "anime-umayuru-prettygray"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-chronogenesis-va-0124",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "クロノジェネシス",
+          "voice_actor_id": "va-0124",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0139": [
@@ -20459,6 +20713,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-prettygray-e04",
           "work_id": "anime-umayuru-prettygray"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-lovesonlyyou-va-0015",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ラヴズオンリーユー",
+          "voice_actor_id": "va-0015",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0048": [
@@ -20472,6 +20737,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-prettygray-e04",
           "work_id": "anime-umayuru-prettygray"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-granalegria-va-0048",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "グランアレグリア",
+          "voice_actor_id": "va-0048",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0040": [
@@ -22420,6 +22696,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e16",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-vodka-va-0051",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ウオッカ",
+          "voice_actor_id": "va-0051",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0090": [
@@ -23016,6 +23303,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-daiwascarlet-va-0090",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ダイワスカーレット",
+          "voice_actor_id": "va-0090",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0161": [
@@ -23994,6 +24292,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-agnestachyon-va-0008",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "アグネスタキオン",
+          "voice_actor_id": "va-0008",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0017": [
@@ -26141,6 +26450,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-tosenjordan-va-0167",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "トーセンジョーダン",
+          "voice_actor_id": "va-0167",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0173": [
@@ -26741,6 +27061,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-yukinobijin-va-0063",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ユキノビジン",
+          "voice_actor_id": "va-0063",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0065": [
@@ -29330,6 +29661,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e16",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-sakurabakushino-va-0007",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "サクラバクシンオー",
+          "voice_actor_id": "va-0007",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0153": [
@@ -29354,6 +29696,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-junglepocket-va-0153",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ジャングルポケット",
+          "voice_actor_id": "va-0153",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0058": [
@@ -29444,6 +29797,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-movie-beginning-new-era-e01",
           "work_id": "anime-movie-beginning-new-era"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-manhattancafe-va-0058",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "マンハッタンカフェ",
+          "voice_actor_id": "va-0058",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0134": [
@@ -33639,6 +34003,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e14",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-hishiakebono-va-0097",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ヒシアケボノ",
+          "voice_actor_id": "va-0097",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0043": [
@@ -34365,6 +34740,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-s1-e15",
           "work_id": "anime-s1"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-bikopegasus-va-0117",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ビコーペガサス",
+          "voice_actor_id": "va-0117",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
         }
       ],
       "va-0092": [
@@ -34555,6 +34941,84 @@
           "voice_actor_id": "va-0168",
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-fullgate-e07",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0170": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e10-auto-cast-reddesire-va-0170",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "レッドディザイア",
+          "voice_actor_id": "va-0170",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e10",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0062": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-currenbouquetdor-va-0062",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "カレンブーケドール",
+          "voice_actor_id": "va-0062",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0159": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e09-auto-cast-marchelorraine-va-0159",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "マルシュロレーヌ",
+          "voice_actor_id": "va-0159",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e09",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0132": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-seekingthepearl-va-0132",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "シーキングザパール",
+          "voice_actor_id": "va-0132",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0183": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-shinkowindy-va-0183",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "シンコウウインディ",
+          "voice_actor_id": "va-0183",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0076": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-auto-cast-northflight-va-0076",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ノースフライト",
+          "voice_actor_id": "va-0076",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
           "work_id": "anime-umayuru-fullgate"
         }
       ]
@@ -40671,6 +41135,17 @@
           "voice_actor_id": "",
           "source_type": "anime_unit",
           "source_id": "anime-umayuru-fullgate-e07",
+          "work_id": "anime-umayuru-fullgate"
+        },
+        {
+          "relation_id": "anime-umayuru-fullgate-e08-ending-cue-song-samba-de76f4b524-ending",
+          "relation_type": "uses_song",
+          "label": "",
+          "usage_type": "ed",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e08",
           "work_id": "anime-umayuru-fullgate"
         }
       ]

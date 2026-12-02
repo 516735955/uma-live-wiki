@@ -92,7 +92,14 @@ def main():
             sources.append({"id": ref, "kind": episode.get("source_kind", "official"),
                             "label": "作品版原始片尾职员表" if work_scope else "单集原始片尾职员表", "url": episode["url"],
                             "observed_at": episode.get("verified_at") or documents["ending_credits"]["observed_at"]})
-        signatures = list(episode.get("staff", []))
+        signatures = []
+        for signature in episode.get("staff", []):
+            if "role" in signature:
+                signatures.append(signature)
+            elif signature.get("entity_type") in ("person", "organization"):
+                field = "organization" if signature["entity_type"] == "organization" else "name"
+                signatures.append({"role": signature["title"], field: signature["name"],
+                                   "time": signature["source_time"], "source_ref": episode.get("source_ref", ref)})
         for block in episode.get("staff_groups", []):
             common = {key: block[key] for key in ("role", "time", "group", "institutions", "source_ref") if key in block}
             signatures.extend({**common, "organization": name} for name in block.get("organizations", []))

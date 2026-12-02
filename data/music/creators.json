@@ -1542,7 +1542,9 @@
       ],
       "anime_music": true,
       "anime_music_roles": [
-        "composer"
+        "composer",
+        "lyricist",
+        "arranger"
       ]
     },
     {

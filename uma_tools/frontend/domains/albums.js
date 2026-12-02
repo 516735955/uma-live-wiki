@@ -438,7 +438,12 @@ export function createAlbums(deps) {
 
   function onCatalogImageError(event) {
     const image = event && event.currentTarget;
-    if (image) window.UmaMedia.fallback(image, catalogCoverFallback);
+    if (!image) return;
+    const original = image.dataset.mediaOriginal;
+    const retry = original && image.dataset.fallback !== original &&
+      (image.currentSrc || image.src) !== new URL(original, location.href).href;
+    if (retry) image.dataset.fallback = original;
+    window.UmaMedia.fallback(image, retry ? original : catalogCoverFallback);
   }
 
   function sampleCover(event, url) {
