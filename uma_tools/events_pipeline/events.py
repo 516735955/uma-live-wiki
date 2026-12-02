@@ -356,7 +356,8 @@ def add_programs(events: list[dict[str, pipeline_common.Any]], programs_doc: dic
             if char_id and char_id not in characters:
                 characters.append(char_id)
         if source.get("series_id") == "pakatube-character-program" or source.get('cast_status') == 'character_only':
-            for char_id in identities.characters_in_text((source.get("title") or "") + " " + (source.get("summary") or "")):
+            synopsis = pipeline_common.re.split(r"▼[^▼]{0,100}前回", source.get("summary") or "", maxsplit=1)[0]
+            for char_id in identities.characters_in_text((source.get("title") or "") + " " + synopsis):
                 if char_id not in characters:
                     characters.append(char_id)
             if pipeline_common.re.search(r"ぴすラジッ|ゴルシトーク|ぱかトークっ!|同時視聴", source.get("title") or "", pipeline_common.re.I):

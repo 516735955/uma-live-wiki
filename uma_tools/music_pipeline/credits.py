@@ -251,6 +251,9 @@ def credit_names(value: pipeline_common.Any) -> list[str]:
     return []
 
 
+CREDIT_NOTES = {"作者不詳": "作者不详", "不詳": "作者不详", "作者不详": "作者不详", "わらべうた": "日本传统童谣"}
+
+
 def creator_rows(credits_doc: dict[str, pipeline_common.Any], existing: dict[str, pipeline_common.Any]) -> list[dict[str, pipeline_common.Any]]:
     existing_by_key: dict[str, dict[str, pipeline_common.Any]] = {}
     existing_by_id = {row['id']: row for row in existing.get('creators') or []}
@@ -265,6 +268,10 @@ def creator_rows(credits_doc: dict[str, pipeline_common.Any], existing: dict[str
             name, affiliations = creator_identity(credit.get("name") or "")
             key = pipeline_recordings.normalized_name(name)
             if not key:
+                continue
+            if name in CREDIT_NOTES:
+                credit["credit_note"] = CREDIT_NOTES[name]
+                credit.pop("creator_id", None)
                 continue
             explicit_id = credit.get('creator_id') or ''
             existing_creator = existing_by_id.get(explicit_id) or existing_by_key.get(key)
@@ -290,6 +297,8 @@ def creator_rows(credits_doc: dict[str, pipeline_common.Any], existing: dict[str
             existing_by_key[key] = creator
             existing_by_id[creator_id] = creator
     for creator in existing.get("creators") or []:
+        if creator.get("name") in CREDIT_NOTES:
+            continue
         canonical = existing_by_key.get(pipeline_recordings.normalized_name(creator.get("name") or ""))
         if creator.get("id") not in collected and (creator.get("manual") or canonical is creator):
             collected[creator["id"]] = dict(creator)

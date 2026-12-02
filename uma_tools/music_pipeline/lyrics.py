@@ -265,6 +265,13 @@ def milliseconds(minutes: str, seconds: str, fraction: str | None) -> int:
     return (int(minutes) * 60 + int(seconds)) * 1000 + fraction_ms
 
 
+def lyric_placeholder(text: str) -> bool:
+    return bool(pipeline_common.re.fullmatch(
+        r"(?:纯音乐(?:[，,]\s*请欣赏)?|純音楽|instrumental|off\s*vocal|(?:Sorry[，,]\s*)?(?:此歌曲)?暂无(?:文本)?歌[词詞])[。.!！]?",
+        text, pipeline_common.re.I,
+    ))
+
+
 def parse_lyric(raw: str) -> tuple[list[dict[str, pipeline_common.Any]], list[dict[str, str]]]:
     timed: list[dict[str, pipeline_common.Any]] = []
     credits: list[dict[str, str]] = []
@@ -299,7 +306,7 @@ def parse_lyric(raw: str) -> tuple[list[dict[str, pipeline_common.Any]], list[di
             # Rare combined labels are kept out rather than assigning the same
             # person to roles that cannot be separated with confidence.
             continue
-        if pipeline_common.re.match(r"^(?:纯音乐|純音楽|instrumental|off\s*vocal|暂无|Sorry[，,])", text, pipeline_common.re.I):
+        if lyric_placeholder(text):
             continue
         if pipeline_common.NO_LYRIC_RE.match(text):
             continue
@@ -323,7 +330,7 @@ def parse_plain_lyric(raw: str) -> tuple[list[dict[str, pipeline_common.Any]], l
         text = source_line.strip()
         if not text or (text.startswith("[") and text.endswith("]")):
             continue
-        if pipeline_common.re.search(r"^(?:纯音乐|純音楽|暂无|Sorry[，,])", text, pipeline_common.re.I):
+        if lyric_placeholder(text):
             continue
         credit_match = pipeline_common.CREDIT_LINE_RE.match(text)
         if credit_match:
@@ -342,8 +349,6 @@ def parse_plain_lyric(raw: str) -> tuple[list[dict[str, pipeline_common.Any]], l
         if pipeline_common.COMBINED_CREDIT_RE.match(text):
             continue
         if pipeline_common.NO_LYRIC_RE.match(text):
-            continue
-        if pipeline_common.re.search(r"纯音乐|純音楽|暂无文本歌词|暂无歌词|暂无歌詞", text):
             continue
         lines.append({"text": text})
     return lines, credits

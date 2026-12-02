@@ -59,6 +59,7 @@ async function main() {
     const diskRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'uma-translation-restart-'));
     try {
       const actualCache = require('./translation-cache').TranslationCache;
+      let providerError = '';
       const makePersistentService = () => createService({
         fs, path, crypto, ROOT: diskRoot, DATA_DIR: dataDir,
         TranslationCache: actualCache, NewsContent, createTerms, loadTerms: () => [{ ja: '架空名', zh: '名称' }],
@@ -70,7 +71,7 @@ async function main() {
           request.end = () => setImmediate(() => {
             const response = new EventEmitter();
             callback(response);
-            response.emit('data', JSON.stringify({ trans_result: [{ src: '新しい説明', dst: '新增说明' }] }));
+            response.emit('data', JSON.stringify(providerError ? { error_code: providerError } : { trans_result: [{ src: '新しい説明', dst: '新增说明' }] }));
             response.emit('end');
           });
           return request;
@@ -88,6 +89,15 @@ async function main() {
       assert.strictEqual(await invalid(first), '新しい2件');
       assert.strictEqual(await invalid(makePersistentService()), '新しい2件');
       assert.strictEqual(successfulCalls, 2, 'a rejected numeric result is retained for repair without paying again for unchanged text');
+      const statusFile = path.join(dataDir, 'auto_update/translation_status.json');
+      fs.writeFileSync(statusFile, JSON.stringify({ code: '20003', blocked_until: Date.now() + 3600000 }));
+      assert.strictEqual(first.translationAvailable, true);
+      providerError = '20003';
+      const title = text => new Promise(resolve => first.translateTitle(text, resolve, new AbortController().signal));
+      assert.strictEqual(await title('原稿の確認'), '原稿の確認');
+      assert.strictEqual(first.translationBlockCode, '');
+      providerError = '';
+      assert.strictEqual(await title('記事の説明'), '新增说明');
     } finally { fs.rmSync(diskRoot, { recursive: true, force: true }); }
 
     let quotaCalls = 0;

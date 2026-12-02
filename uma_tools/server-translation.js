@@ -34,18 +34,14 @@ exports.createService = function (deps) {
   const statusFile = deps.path.join(deps.DATA_DIR, 'auto_update', 'translation_status.json');
   let blockedUntil = 0;
   let blockedCode = '';
-  try {
-    const status = JSON.parse(deps.fs.readFileSync(statusFile, 'utf8'));
-    blockedUntil = status.blocked_until || 0;
-    blockedCode = String(status.code || '');
-    if (blockedCode === '54004') blockedUntil = Infinity;
-  } catch (_) {}
+
 
   function refreshTranslationStatus() {
     try {
       const status = JSON.parse(deps.fs.readFileSync(statusFile, 'utf8'));
       blockedCode = String(status.code || '');
-      blockedUntil = blockedCode === '54004' ? Infinity : Number(status.blocked_until || 0);
+      // Older releases also paused the whole account after a content rejection.
+      blockedUntil = blockedCode === '54004' ? Infinity : blockedCode === '20003' ? 0 : Number(status.blocked_until || 0);
     } catch (error) {
       if (error.code === 'ENOENT') { blockedCode = ''; blockedUntil = 0; }
     }
@@ -97,7 +93,7 @@ exports.createService = function (deps) {
     if (!cached) return '';
     const { translationFactsMatch, untranslatedJapanese } = require('./translation-facts');
     const value = terms.normalize(cached);
-    return value && value !== source && translationFactsMatch(source, value) && !untranslatedJapanese(source, value)
+    return value && value !== source && terms.matchesSource(source, value) && translationFactsMatch(source, value) && !untranslatedJapanese(source, value)
       ? value : '';
   }
 
@@ -105,6 +101,7 @@ exports.createService = function (deps) {
     deps.path.join(__dirname, "news-overrides.json"),
     (source) => cachedTranslation(source),
     (source) => translations.get(source),
+    (source, value) => currentTerms().matchesSource(source, value),
   );
 
   let transQueue = [];
@@ -170,14 +167,9 @@ exports.createService = function (deps) {
               response.on("end", () => {
                 try {
                   const result = JSON.parse(body);
-                  if (result.error_code && !['54003', '54005', '52001', '52002'].includes(String(result.error_code))) {
-                    blockedUntil = Date.now() + 3600000;
-                    if (String(result.error_code) === '54004') {
-                      blockedCode = '54004';
-                      blockedUntil = Infinity;
-                    } else {
-                      blockedUntil = Date.now() + 3600000;
-                    }
+                  if (['54004', '52003', '54001', '58000', '58002', '90107'].includes(String(result.error_code))) {
+                    blockedCode = String(result.error_code);
+                    blockedUntil = blockedCode === '54004' ? Infinity : Date.now() + 3600000;
                     try {
                       deps.fs.mkdirSync(deps.path.dirname(statusFile), { recursive: true });
                       deps.fs.writeFileSync(statusFile + '.tmp', JSON.stringify({ blocked_until: String(result.error_code) === '54004' ? null : blockedUntil, code: String(result.error_code) }), { mode: 0o600 });
@@ -212,10 +204,14 @@ exports.createService = function (deps) {
     return result;
   }
 
-  function translateOne(text, attempt, signal, terms = currentTerms()) {
+  function translateOne(text, attempt, signal, terms = currentTerms(), failure = {}) {
     if (signal && signal.aborted) return Promise.resolve("");
     const rejectedKey = 'rejected:' + translationKeyWithTerms(text, terms);
-    if (translations.get(rejectedKey)) return Promise.resolve('');
+    const rejected = translations.get(rejectedKey);
+    if (rejected) {
+      failure.reason = JSON.parse(rejected).code || 'validation';
+      return Promise.resolve('');
+    }
     const known = terms.protect(text);
     if (known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
       return Promise.resolve(known.restore(known.text));
@@ -246,12 +242,15 @@ exports.createService = function (deps) {
               resolve(accepted ? candidate : '');
               return;
             }
-            const code = j && j.error_code;
+            const code = String(j?.error_code || 'network');
+            failure.reason = code;
+            if (code === '20003') await translations.set(rejectedKey, JSON.stringify({ code }));
+
             if ((code === "54003" || code === "54000") && (attempt || 0) < 3) {
               // rate-limited: wait and retry
               setTimeout(
                 function () {
-                  translateOne(text, (attempt || 0) + 1, signal, terms).then(resolve);
+                  translateOne(text, (attempt || 0) + 1, signal, terms, failure).then(resolve);
                 },
                 1200 * ((attempt || 0) + 1),
               );
@@ -274,14 +273,15 @@ exports.createService = function (deps) {
       // Baidu free tier is ~1 QPS; translate serially with a small delay.
       let zh = '';
       try {
-        zh = await translateOne(item.text, 0, item.signal, item.terms);
+        item.failure = {};
+        zh = await translateOne(item.text, 0, item.signal, item.terms, item.failure);
         if (zh && zh !== item.text) await translations.set(item.key, zh);
       } catch (error) { console.error('[translation]', error.message); }
       finally {
         if (titlePending.get(item.key) === item) titlePending.delete(item.key);
         item.callbacks.forEach(({ cb, signal, abort }) => {
           if (signal) signal.removeEventListener('abort', abort);
-          try { cb(signal?.aborted ? item.text : zh || item.text); }
+          try { cb(signal?.aborted ? item.text : zh || item.text, item.failure?.reason); }
           catch (error) { console.error('[translation callback]', error.message); }
         });
       }
@@ -324,13 +324,13 @@ exports.createService = function (deps) {
 
   function translateBatchLines(lines, cb, signal, attempt = 0, terms = currentTerms()) {
     let completed = false;
-    const finish = (out, dirty) => {
+    const finish = (out, dirty, reason) => {
       if (!completed) {
         completed = true;
-        cb(out, dirty);
+        cb(out, dirty, reason);
       }
     };
-    const fallback = () => finish(lines.slice(), true);
+    const fallback = (reason = 'validation') => finish(lines.slice(), true, reason);
     // translate multiple short text runs in one Baidu request (newline-joined)
     if (!lines.length) return finish([], false);
     const protectedLines = lines.map((line, index) =>
@@ -339,7 +339,8 @@ exports.createService = function (deps) {
     const text = protectedLines.map((line) => line.text).join("\n");
     if (text.length > 950 || Buffer.byteLength(text) > 5500) return fallback();
     const rejectedBatchKey = 'rejected:batch:' + deps.crypto.createHash('sha256').update(text).digest('hex');
-    if (translations.get(rejectedBatchKey)) return fallback();
+    const previous = translations.get(rejectedBatchKey);
+    if (previous) return fallback(JSON.parse(previous).code || 'validation');
     fetchTranslation(text, signal)
       .then(async (j) => {
         try {
@@ -390,7 +391,8 @@ exports.createService = function (deps) {
             }
             return finish(out, dirty);
           }
-          const code = j && j.error_code;
+          const code = String(j?.error_code || 'network');
+          if (code === '20003') await translations.set(rejectedBatchKey, JSON.stringify({ code }));
           if (
             (code === "54003" || code === "54000") &&
             attempt < 2 &&
@@ -402,7 +404,7 @@ exports.createService = function (deps) {
             );
             return;
           }
-          fallback();
+          fallback(code);
         } catch (e) {
           fallback();
         }
@@ -429,7 +431,7 @@ exports.createService = function (deps) {
     if (cached) {
       const { translationFactsMatch, untranslatedJapanese } = require('./translation-facts');
       const normalized = terms.normalize(cached);
-      cached = normalized && normalized !== src && translationFactsMatch(src, normalized) && !untranslatedJapanese(src, normalized) ? normalized : '';
+      cached = normalized && normalized !== src && terms.matchesSource(src, normalized) && translationFactsMatch(src, normalized) && !untranslatedJapanese(src, normalized) ? normalized : '';
     }
     if (cached && cached !== src) return { value: terms.normalize(cached), dirty: false };
     if (!BAIDU_APPID || !BAIDU_SECRET) return { value: '', dirty: true };
@@ -466,6 +468,7 @@ exports.createService = function (deps) {
     // Limits apply to the protected query, not to the shorter original Japanese.
     const translated = new Map();
     let dirty = false;
+    let failure = '';
     runs.forEach((run) => {
       const archived = Object.hasOwn(archivedFragments, run.text) || Object.hasOwn(archivedFragments, run.archiveText);
       let cachedFragment = archivedFragments[run.text] || archivedFragments[run.archiveText] || translations.get(
@@ -480,7 +483,7 @@ exports.createService = function (deps) {
       if (cachedFragment) {
         const { translationFactsMatch, untranslatedJapanese } = require('./translation-facts');
         const normalized = terms.normalize(cachedFragment);
-        cachedFragment = normalized && translationFactsMatch(run.text, normalized) &&
+        cachedFragment = normalized && (archived || terms.matchesSource(run.text, normalized)) && translationFactsMatch(run.text, normalized) &&
           ((archived && normalized === run.text) || (normalized !== run.text && !untranslatedJapanese(run.text, normalized))) ? normalized : '';
       }
       if (cachedFragment) translated.set(run, terms.normalize(cachedFragment));
@@ -490,6 +493,7 @@ exports.createService = function (deps) {
           translated.set(run, known.restore(known.text));
         else if (translations.get('rejected:' + translationKeyWithTerms(run.text, terms))) {
           translated.set(run, run.text);
+          failure ||= 'node ' + (run.idx + 1) + ' ' + (JSON.parse(translations.get('rejected:' + translationKeyWithTerms(run.text, terms))).code || 'validation');
           dirty = true;
         }
       }
@@ -517,36 +521,29 @@ exports.createService = function (deps) {
       cur.push(r);
     });
     if (cur.length) chunks.push(cur);
-    await Promise.all(chunks.map(chunk => new Promise(resolve => {
-      translateBatchLines(
-        chunk.map(function (r) {
-          return r.text;
-        }),
-        async function (outs, chunkDirty) {
-          if (outs === null) {
-            dirty = true;
-            chunk.forEach(function (r) {
-              translated.set(r, r.text);
-            });
-          } else {
-            if (chunkDirty) dirty = true;
-            const fragments = {};
-            outs.forEach(function (zh, k) {
-              translated.set(chunk[k], zh || chunk[k].text);
-              if (zh && zh !== chunk[k].text)
-                fragments["fragment:" + translationKeyWithTerms(chunk[k].text, terms)] = zh;
-            });
-            if (Object.keys(fragments).length) {
-              try { await translations.setMany(fragments); }
-              catch (error) { console.error('[translation cache]', error.message); }
-            }
-          }
-          resolve();
-        },
-        signal, 0, terms,
-      );
-    })));
-      if (signal && signal.aborted) return { value: '', dirty: true };
+    for (const chunk of chunks) {
+      if (signal?.aborted) return { value: '', dirty: true, failure: 'timeout' };
+      const { outs, chunkDirty, reason } = await new Promise(resolve => {
+        translateBatchLines(chunk.map(run => run.text), (outs, chunkDirty, reason) => {
+          resolve({ outs, chunkDirty, reason });
+        }, signal, 0, terms);
+      });
+      if (chunkDirty || !outs) {
+        dirty = true;
+        failure ||= 'nodes ' + (chunk[0].idx + 1) + '-' + (chunk.at(-1).idx + 1) + ' ' + (reason || 'validation');
+      }
+      const fragments = {};
+      chunk.forEach((run, index) => {
+        const zh = outs?.[index] || run.text;
+        translated.set(run, zh);
+        if (zh !== run.text) fragments['fragment:' + translationKeyWithTerms(run.text, terms)] = zh;
+      });
+      if (Object.keys(fragments).length) {
+        try { await translations.setMany(fragments); }
+        catch (error) { console.error('[translation cache]', error.message); }
+      }
+    }
+    if (signal?.aborted) return { value: '', dirty: true, failure: 'timeout' };
     runs.forEach(run => {
       if (!translated.has(run) && uniqueRuns.has(run.text))
         translated.set(run, translated.get(uniqueRuns.get(run.text)));
@@ -572,9 +569,9 @@ exports.createService = function (deps) {
         try { await translations.set(key, out); }
         catch (error) { console.error('[translation cache]', error.message); }
       }
-      return { value: out, dirty };
+    return { value: out, dirty, failure };
     };
-    return work().then(({ value, dirty }) => { cb(value, dirty); return value; }, error => {
+    return work().then(({ value, dirty, failure }) => { cb(value, dirty, failure); return value; }, error => {
       if (!signal?.aborted) console.error('[translation HTML]', error.message);
       cb('', true);
       return '';
@@ -603,7 +600,8 @@ exports.createService = function (deps) {
       if (detail.message_zh || !detail.message) return complete();
       translateHtmlMessage(
         detail.message,
-        (zh, dirty) => {
+        (zh, dirty, reason) => {
+          if (dirty) detail.translation_error ||= 'body ' + (reason || 'validation');
           detail.message_zh = zh || detail.message;
           if (
             dirty ||
@@ -619,9 +617,12 @@ exports.createService = function (deps) {
       );
     };
     if (detail.title_zh || !detail.title) { complete(); translateBody(); }
-    else translateTitle(detail.title, zh => {
+    else translateTitle(detail.title, (zh, reason) => {
       detail.title_zh = zh && !(zh === detail.title && /[\u3040-\u30ff]/.test(detail.title)) ? zh : '';
-      if (!detail.title_zh) incomplete = true;
+      if (!detail.title_zh) {
+        incomplete = true;
+        detail.translation_error = 'title ' + (reason || 'validation');
+      }
       complete();
       translateBody();
     }, signal, false, terms);
@@ -629,6 +630,6 @@ exports.createService = function (deps) {
   return { newsContent, translateTitle, translateArticle,
     translateHtmlMessage,
     get translationUsage() { return { ...translationUsage }; },
-    get translationBlockCode() { refreshTranslationStatus(); return blockedCode; },
+    get translationBlockCode() { refreshTranslationStatus(); return Date.now() < blockedUntil ? blockedCode : ''; },
     get translationAvailable() { refreshTranslationStatus(); return !!BAIDU_APPID && !!BAIDU_SECRET && blockedCode !== '54004' && Date.now() >= blockedUntil; } };
 };

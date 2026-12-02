@@ -2,6 +2,14 @@
   "schema_version": 1,
   "source": "data/events_catalog.json",
   "records": {
+    "pakatube-20261128-super-bunny-man": {
+      "title_ja": "【Super Bunny Man】ジャーニーとステゴがゲーム実況だ！",
+      "title_zh": "【Super Bunny Man】梦之旅和黄金旅程的游戏实况",
+      "title_translator": "assistant",
+      "summary_ja": "オマエら！ ジャーニーとステゴが「Super Bunny Man」をプレイするぞ！ ▼ゴルシちゃんとグラスがプレイした前回の「Super Bunny Man」も見てくれよな！ ・前編",
+      "summary_zh": "梦之旅和黄金旅程一起挑战合作游戏《Super Bunny Man》。本期视频也附有黄金船与草上飞此前游玩的前后篇及花絮。",
+      "summary_translator": "assistant"
+    },
     "official-special-20261106-title-6f3c9adfaf14": {
       "title_ja": "【ウマ娘の日常】「爽籟の日和」編",
       "title_zh": "赛马娘的日常：秋风清响",

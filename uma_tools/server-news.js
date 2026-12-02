@@ -81,7 +81,10 @@ exports.createService = function (deps) {
           const topics = await deps.matchNewsTopics?.(job.key, result);
           await archive.request('translate', { key: job.key, revision: detail.archive_revision, detail: result, translator: 'baidu', topics });
           await deps.updateNewsTopics();
-        } else await archive.request('retry', { key: job.key, revision: detail.archive_revision, delay: 3600 });
+        } else {
+          const reason = result?.translation_error || (controller.signal.aborted ? 'timeout' : 'incomplete');
+          await archive.request('retry', { key: job.key, revision: detail.archive_revision, delay: 3600, error: 'translation ' + reason });
+        }
       }
     } catch (error) { console.error('[news:translation]', error.message); }
     finally { translationRunning = false; }
@@ -551,13 +554,15 @@ exports.createService = function (deps) {
   async function archivedTitles(items) {
     items = items.filter(item => !deps.newsContent.isRemoved(item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id));
     let titles = {};
-    try { titles = await archive.request('titles', {}); }
+    try { titles = await archive.request('titles', { include_reviewed: true }); }
     catch (error) { console.error('[news:archive:titles]', error.message); }
     return items.map(item => {
       const key = item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id;
       const archived = titles[key];
-      return deps.newsContent.apply(archived?.title === item.title
-        ? { ...item, title_zh: archived.title_zh } : item);
+      if (archived?.title !== item.title) return deps.newsContent.apply(item);
+      const result = deps.newsContent.apply({ ...item, title_zh: archived.title_zh });
+      if (archived.reviewed) result.title_zh = archived.title_zh;
+      return result;
     });
   }
 
@@ -684,7 +689,7 @@ exports.createService = function (deps) {
   function applyArticleEdits(data) {
     if (!data.detail) return data;
     const detail = deps.newsContent.apply(data.detail);
-    if (detail.message) {
+    if (detail.message && !(detail.translator === 'assistant' && detail.translation_state === 'complete')) {
       const key =
         "msg_" +
         deps.crypto.createHash("md5").update(detail.message).digest("hex");

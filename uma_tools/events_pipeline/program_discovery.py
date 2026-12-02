@@ -204,7 +204,7 @@ def public_official_feed_metadata(video_id: str, expected_channel: str) -> dict:
 def public_prerecorded_feed_metadata(video_id: str, expected_channel: str) -> dict:
     """Use publication metadata only for prerecorded videos with a known format."""
     result = public_official_feed_metadata(video_id, expected_channel)
-    if not any(label in result['title'] for label in ('【ゲーム実況】', '【ウマ娘の日常】')) or pipeline_common.re.search(
+    if not any(label in result['title'] for label in ('ゲーム実況', '【ウマ娘の日常】')) or pipeline_common.re.search(
             r'生放送|生配信|ライブ配信|プレミア|(?:放送|配信|公開)(?:日時|予定)', result['title'] + result['description']):
         raise ValueError('feed publication does not establish a broadcast date')
     return result
@@ -796,14 +796,14 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
                     and source_row["source_channel"] not in channel_url.lower()
                 ):
                     reason = 'external video metadata unavailable or channel mismatch: ' + futures[future] + ': ' + METADATA_ERRORS.get(futures[future], 'unexpected channel')
-                    (metadata_rechecks if futures[future] in existing_by_video else source_errors).append(reason)
+                    metadata_rechecks.append(reason)
                     continue
             elif not metadata or metadata.get("channel_id") != pipeline_common.OFFICIAL_CHANNEL_ID:
                 reason = 'official video metadata unavailable: ' + futures[future] + ': ' + METADATA_ERRORS.get(futures[future], 'unexpected channel')
-                (metadata_rechecks if futures[future] in existing_by_video else source_errors).append(reason)
+                metadata_rechecks.append(reason)
                 continue
             if metadata.get("_metadata_stale"):
-                (metadata_rechecks if futures[future] in existing_by_video else source_errors).append("stale metadata retained after refresh failure: " + futures[future])
+                metadata_rechecks.append("stale metadata retained after refresh failure: " + futures[future])
             fetched_metadata.append(metadata)
             try:
                 metadata['_metadata_checked_at'] = (PROGRAM_METADATA_CACHE / (str(metadata['id']) + '.json')).stat().st_mtime

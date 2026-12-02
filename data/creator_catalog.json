@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T01:26:58+00:00",
+  "generated_at": "2026-12-02T12:25:04+00:00",
   "coverage": {
-    "creators": 309,
-    "credited_works": 425,
-    "credited_versions": 1502
+    "creators": 306,
+    "credited_works": 422,
+    "credited_versions": 1499
   },
   "creators": [
     {
@@ -9953,82 +9953,6 @@
       ]
     },
     {
-      "id": "creator-19a21d19bf",
-      "name": "わらべうた",
-      "aliases": [],
-      "type": "person",
-      "affiliations": [],
-      "roles": [
-        {
-          "role": "composer",
-          "label": "作曲",
-          "count": 2
-        }
-      ],
-      "work_count": 2,
-      "version_count": 2,
-      "works": [
-        {
-          "song_id": "song-73e5eac0cb",
-          "title": "ニシノフラワーのおべんとうばこのうた♪",
-          "cover": "https://p1.music.126.net/X1P9iu19o_AO6nEEqNOudA==/109951170977687189.jpg",
-          "release_date": "2025-03-05",
-          "album_name": "『ウマ娘 プリティーダービー』WINNING LIVE 25",
-          "roles": [
-            "composer"
-          ],
-          "version_ids": [
-            "song-73e5eac0cb-v-73e5eac0cb"
-          ],
-          "versions": [
-            {
-              "id": "song-73e5eac0cb-v-73e5eac0cb",
-              "title": "ニシノフラワーのおべんとうばこのうた♪",
-              "version_label": "",
-              "roles": [
-                "composer"
-              ]
-            }
-          ]
-        },
-        {
-          "song_id": "song-5e40339d93",
-          "title": "ライスシャワーのおべんとうばこのうた♪",
-          "cover": "https://p1.music.126.net/X1P9iu19o_AO6nEEqNOudA==/109951170977687189.jpg",
-          "release_date": "2025-03-05",
-          "album_name": "『ウマ娘 プリティーダービー』WINNING LIVE 25",
-          "roles": [
-            "composer"
-          ],
-          "version_ids": [
-            "song-5e40339d93-v-5e40339d93"
-          ],
-          "versions": [
-            {
-              "id": "song-5e40339d93-v-5e40339d93",
-              "title": "ライスシャワーのおべんとうばこのうた♪",
-              "version_label": "",
-              "roles": [
-                "composer"
-              ]
-            }
-          ]
-        }
-      ],
-      "collaborators": [
-        {
-          "creator_id": "creator-aa29e79c74",
-          "name": "作者不詳",
-          "shared_version_count": 2,
-          "shared_work_count": 2,
-          "shared_song_ids": [
-            "song-5e40339d93",
-            "song-73e5eac0cb"
-          ]
-        }
-      ]
-    },
-    {
       "id": "creator-4cac0cc98c",
       "name": "アオワイファイ",
       "aliases": [],
@@ -12946,55 +12870,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "creator-9d9f574dfe",
-      "name": "不詳",
-      "aliases": [],
-      "type": "person",
-      "affiliations": [],
-      "roles": [
-        {
-          "role": "lyricist",
-          "label": "作词",
-          "count": 1
-        },
-        {
-          "role": "composer",
-          "label": "作曲",
-          "count": 1
-        }
-      ],
-      "work_count": 1,
-      "version_count": 1,
-      "works": [
-        {
-          "song_id": "song-014c752072",
-          "title": "グラスワンダーの茶つみのうた",
-          "cover": "https://p1.music.126.net/mAeOFFSupkhPsWtCY8wO8w==/109951172796142741.jpg",
-          "release_date": "2026-03-25",
-          "album_name": "『ウマ娘 プリティーダービー』WINNING LIVE 32",
-          "roles": [
-            "lyricist",
-            "composer"
-          ],
-          "version_ids": [
-            "song-014c752072-v-014c752072"
-          ],
-          "versions": [
-            {
-              "id": "song-014c752072-v-014c752072",
-              "title": "グラスワンダーの茶つみのうた",
-              "version_label": "",
-              "roles": [
-                "lyricist",
-                "composer"
-              ]
-            }
-          ]
-        }
-      ],
-      "collaborators": []
     },
     {
       "id": "creator-c0f72740ae",
@@ -18405,82 +18280,6 @@
           "shared_work_count": 1,
           "shared_song_ids": [
             "song-2e51a450ee"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "creator-aa29e79c74",
-      "name": "作者不詳",
-      "aliases": [],
-      "type": "person",
-      "affiliations": [],
-      "roles": [
-        {
-          "role": "lyricist",
-          "label": "作词",
-          "count": 2
-        }
-      ],
-      "work_count": 2,
-      "version_count": 2,
-      "works": [
-        {
-          "song_id": "song-73e5eac0cb",
-          "title": "ニシノフラワーのおべんとうばこのうた♪",
-          "cover": "https://p1.music.126.net/X1P9iu19o_AO6nEEqNOudA==/109951170977687189.jpg",
-          "release_date": "2025-03-05",
-          "album_name": "『ウマ娘 プリティーダービー』WINNING LIVE 25",
-          "roles": [
-            "lyricist"
-          ],
-          "version_ids": [
-            "song-73e5eac0cb-v-73e5eac0cb"
-          ],
-          "versions": [
-            {
-              "id": "song-73e5eac0cb-v-73e5eac0cb",
-              "title": "ニシノフラワーのおべんとうばこのうた♪",
-              "version_label": "",
-              "roles": [
-                "lyricist"
-              ]
-            }
-          ]
-        },
-        {
-          "song_id": "song-5e40339d93",
-          "title": "ライスシャワーのおべんとうばこのうた♪",
-          "cover": "https://p1.music.126.net/X1P9iu19o_AO6nEEqNOudA==/109951170977687189.jpg",
-          "release_date": "2025-03-05",
-          "album_name": "『ウマ娘 プリティーダービー』WINNING LIVE 25",
-          "roles": [
-            "lyricist"
-          ],
-          "version_ids": [
-            "song-5e40339d93-v-5e40339d93"
-          ],
-          "versions": [
-            {
-              "id": "song-5e40339d93-v-5e40339d93",
-              "title": "ライスシャワーのおべんとうばこのうた♪",
-              "version_label": "",
-              "roles": [
-                "lyricist"
-              ]
-            }
-          ]
-        }
-      ],
-      "collaborators": [
-        {
-          "creator_id": "creator-19a21d19bf",
-          "name": "わらべうた",
-          "shared_version_count": 2,
-          "shared_work_count": 2,
-          "shared_song_ids": [
-            "song-5e40339d93",
-            "song-73e5eac0cb"
           ]
         }
       ]
@@ -61687,5 +61486,5 @@
       "collaborators": []
     }
   ],
-  "build_id": "34f70d142dc8174f847e"
+  "build_id": "007e36196b3658051be5"
 }

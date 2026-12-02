@@ -11064,12 +11064,12 @@
         {
           "role": "lyricist",
           "name": "不詳",
-          "creator_id": "creator-9d9f574dfe"
+          "credit_note": "作者不详"
         },
         {
           "role": "composer",
           "name": "不詳",
-          "creator_id": "creator-9d9f574dfe"
+          "credit_note": "作者不详"
         }
       ],
       "source": "utaten",
@@ -14887,12 +14887,12 @@
         {
           "role": "lyricist",
           "name": "作者不詳",
-          "creator_id": "creator-aa29e79c74"
+          "credit_note": "作者不详"
         },
         {
           "role": "composer",
           "name": "わらべうた",
-          "creator_id": "creator-19a21d19bf"
+          "credit_note": "日本传统童谣"
         }
       ],
       "source": "netease_recording_metadata",
@@ -14935,12 +14935,12 @@
         {
           "role": "lyricist",
           "name": "作者不詳",
-          "creator_id": "creator-aa29e79c74"
+          "credit_note": "作者不详"
         },
         {
           "role": "composer",
           "name": "わらべうた",
-          "creator_id": "creator-19a21d19bf"
+          "credit_note": "日本传统童谣"
         }
       ],
       "source": "netease_recording_metadata",

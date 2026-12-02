@@ -711,13 +711,6 @@
       "affiliations": []
     },
     {
-      "id": "creator-19a21d19bf",
-      "name": "わらべうた",
-      "aliases": [],
-      "type": "person",
-      "affiliations": []
-    },
-    {
       "id": "creator-4cac0cc98c",
       "name": "アオワイファイ",
       "aliases": [],
@@ -859,13 +852,6 @@
       "aliases": [
         "下 智子"
       ],
-      "type": "person",
-      "affiliations": []
-    },
-    {
-      "id": "creator-9d9f574dfe",
-      "name": "不詳",
-      "aliases": [],
       "type": "person",
       "affiliations": []
     },
@@ -1046,13 +1032,6 @@
       "affiliations": [
         "Cygames"
       ]
-    },
-    {
-      "id": "creator-aa29e79c74",
-      "name": "作者不詳",
-      "aliases": [],
-      "type": "person",
-      "affiliations": []
     },
     {
       "id": "creator-9dd245e820",

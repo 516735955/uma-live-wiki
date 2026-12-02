@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     errors = (refreshed_programs or {}).get('coverage', {}).get('source_errors', []) + profile_errors
     rechecks = (refreshed_programs or {}).get('coverage', {}).get('metadata_recheck_pending', [])
     if rechecks:
-        print(f"retained archived metadata; {len(rechecks)} existing video rechecks remain queued")
+        print(f"video metadata pending: {len(rechecks)} queued; verified records retained")
     if errors:
         print('source updates partially failed: ' + '; '.join(errors), file=pipeline_common.sys.stderr)
         return 1

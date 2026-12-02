@@ -277,7 +277,8 @@ def effective_music_metadata(
             deduped.append({
                 "role": credit["role"],
                 "role_label": pipeline_common.CREATOR_ROLE_LABELS.get(credit["role"], credit["role"]),
-                **({"organization": organization, "name": organization} if organization else {"creator_id": creator_id}),
+                **({"name": credit["credit_note"], "credit_note": True} if credit.get("credit_note") else
+                   {"organization": organization, "name": organization} if organization else {"creator_id": creator_id}),
                 **({"institution": credit["affiliation"]} if credit.get("affiliation") and not organization else {}),
             })
         deduped.sort(key=lambda row: (pipeline_common.CREATOR_ROLE_ORDER.get(row["role"], 99), row.get("creator_id") or ""))

@@ -70717,6 +70717,7 @@
           "session_id": "paka-live-tv-prime-009-session-1",
           "session_label": "本期节目",
           "evidence": [
+            "community_archive",
             "official_youtube"
           ]
         },
@@ -107987,16 +107988,6 @@
           "series_id": "numbered-live",
           "session_id": "live-numbered-6th-event-2025-05-24-session-2",
           "session_label": "DAY2"
-        },
-        {
-          "event_id": "pakatube-20250517-gqjfce5tve4",
-          "date": "2025-05-17",
-          "end_date": "2025-05-17",
-          "title": "【线上桌游实况】极峰、小林历奇、北港火山、凯旋芭蕾挑战《冒牌艺术家去纽约》",
-          "kind": "official_program",
-          "series_id": "pakatube-character-program",
-          "session_id": "pakatube-20250517-gqjfce5tve4-session-1",
-          "session_label": "本期节目"
         },
         {
           "event_id": "pakatube-20250228-6huemtjfdma",
@@ -177736,6 +177727,16 @@
     "dreamjourney": {
       "events": [
         {
+          "event_id": "pakatube-20261128-super-bunny-man",
+          "date": "2026-11-28",
+          "end_date": "2026-11-28",
+          "title": "【Super Bunny Man】梦之旅和黄金旅程的游戏实况",
+          "kind": "official_program",
+          "series_id": "pakatube-character-program",
+          "session_id": "pakatube-20261128-super-bunny-man-session-1",
+          "session_label": "本期节目"
+        },
+        {
           "event_id": "eventernote-2026-08-01-2",
           "date": "2026-08-01",
           "end_date": "2026-08-01",
@@ -182927,6 +182928,16 @@
           "series_id": "live-bluray-release",
           "session_id": "eventernote-2026-12-05-session-1",
           "session_label": "本场"
+        },
+        {
+          "event_id": "pakatube-20261128-super-bunny-man",
+          "date": "2026-11-28",
+          "end_date": "2026-11-28",
+          "title": "【Super Bunny Man】梦之旅和黄金旅程的游戏实况",
+          "kind": "official_program",
+          "series_id": "pakatube-character-program",
+          "session_id": "pakatube-20261128-super-bunny-man-session-1",
+          "session_label": "本期节目"
         },
         {
           "event_id": "live-cd-2026-09-13-winning-live-34",
@@ -188516,6 +188527,6 @@
     }
   },
   "unresolved_cast": [],
-  "generated_at": "2026-11-30T01:26:58+00:00",
-  "build_id": "34f70d142dc8174f847e"
+  "generated_at": "2026-12-02T12:25:04+00:00",
+  "build_id": "007e36196b3658051be5"
 }

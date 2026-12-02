@@ -20,10 +20,11 @@ function mergeNews(previous, incoming) {
 }
 
 class NewsContent {
-  constructor(file, translation, previousTranslation = () => '') {
+constructor(file, translation, previousTranslation = () => '', validTranslation = () => true) {
     this.file = file;
     this.translation = translation;
     this.previousTranslation = previousTranslation;
+    this.validTranslation = validTranslation;
     this.mtime = 0;
     this.checkedAt = 0;
     this.edits = { titles: {}, messages: {}, news: {} };
@@ -51,8 +52,9 @@ class NewsContent {
   }
   title(source, existing) {
     this.reload();
-    const edited = existing && existing !== this.previousTranslation(source) ? existing : '';
-    return this.edits.titles[source] || edited || this.translation(source) || existing || '';
+    const valid = existing && this.validTranslation(source, existing) ? existing : '';
+    const edited = valid && valid !== this.previousTranslation(source) ? valid : '';
+    return this.edits.titles[source] || edited || this.translation(source) || valid || '';
   }
   isRemoved(key) {
     this.reload();
@@ -70,6 +72,10 @@ class NewsContent {
         if (field === 'message_zh' && edit.source_message !== 'msg_' + crypto.createHash('md5').update(item.message || '').digest('hex')) return;
         result[field] = value;
       });
+    }
+    if (item.translator === 'assistant' && item.translation_state === 'complete') {
+      if (item.title_zh) result.title_zh = item.title_zh;
+      if (item.message_zh) result.message_zh = item.message_zh;
     }
     return result;
   }

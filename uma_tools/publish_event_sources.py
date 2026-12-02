@@ -99,7 +99,7 @@ def source_content(value, field: str = ""):
     """Compare collected content without collection clocks or presentation whitespace."""
     if isinstance(value, dict):
         return {key: source_content(item, key) for key, item in value.items()
-                if key not in {"refreshed_at", "scraped_at", "metadata_checked_at", "coverage"}}
+                if key not in {"refreshed_at", "scraped_at", "metadata_checked_at", "coverage", "source_failures"}}
     if isinstance(value, list):
         rows = [source_content(item) for item in value]
         if field == "actors":

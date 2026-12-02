@@ -74,6 +74,13 @@ function createTerms(terms) {
   }
   return {
     revision,
+    matchesSource(source, target) {
+      if (!terms.length) return true;
+      const visible = value => String(value || '').replace(/<[^>]+>|https?:\/\/[^\s<>"「」]+/g, '');
+      const translated = visible(target).normalize('NFKC').replace(/\s+/g, '');
+      return Array.from(visible(source).matchAll(pattern)).every(([name]) =>
+        translated.includes(byName.get(name).normalize('NFKC').replace(/\s+/g, '')));
+    },
     normalize(translated) {
       // Correct visible terminology without rewriting markup or Japanese URLs.
       return String(translated || '').split(/(<[^>]+>|https?:\/\/[^\s<>"“”「」]+)/g)

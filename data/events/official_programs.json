@@ -4,12 +4,9 @@
   "refreshed_at": "2026-11-30T01:26:12+00:00",
   "coverage": {
     "official_youtube_refresh": "metadata_recheck_pending",
-    "source_errors": [
-      "official video metadata unavailable: 93uysY6hnww: default: missing channel; android: missing channel; official watch page: public watch date unavailable; official prerecorded feed: feed publication does not establish a broadcast date"
-    ],
+    "source_errors": [],
     "metadata_recheck_pending": [
       "stale metadata retained after refresh failure: 402qxqFvifg",
-      "official video metadata unavailable: 93uysY6hnww: default: missing channel; android: missing channel; official watch page: public watch date unavailable; official prerecorded feed: feed publication does not establish a broadcast date",
       "stale metadata retained after refresh failure: 9AD3u2dxkMQ",
       "official video metadata unavailable: EtyMt8pfEf8: default: ERROR: [youtube] EtyMt8pfEf8: Failed to extract any player response; please report this issue on  <public source> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U; android: ERROR: [youtube] EtyMt8pfEf8: Failed to extract any player response; please report this issue on  <public source> , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U; official watch page: HTTP Error 429: Too Many Requests; official prerecorded feed: video is outside the current official feed",
       "official video metadata unavailable: F6ONB0JKO0o: default: missing channel,date; android: missing channel,date; official watch page: public watch date unavailable; official prerecorded feed: video is outside the current official feed",
@@ -149,7 +146,7 @@
       "stale metadata retained after refresh failure: zDAj4I_5B7s"
     ],
     "expected_regular_episodes": 127,
-    "records": 255,
+    "records": 256,
     "source_verified_regular_episodes": 127,
     "metadata_pending_ids": [],
     "metadata_candidate_count": 140,
@@ -167,10 +164,8 @@
       "Uk8Hi8u1KCA",
       "UeeMOxaP77I"
     ],
-    "metadata_pending_video_ids": [
-      "93uysY6hnww"
-    ],
-    "pakatube_character_programs": 91,
+    "metadata_pending_video_ids": [],
+    "pakatube_character_programs": 92,
     "official_special_programs": 31
   },
   "programs": [
@@ -13370,6 +13365,44 @@
       "published_time": "18:00",
       "published_date": "2026-10-31",
       "publication_source_url": "https://www.youtube.com/watch?v=9AD3u2dxkMQ"
+    },
+    {
+      "id": "pakatube-20261128-super-bunny-man",
+      "series_id": "pakatube-character-program",
+      "title": "【Super Bunny Man】ジャーニーとステゴがゲーム実況だ！",
+      "date": "2026-11-28",
+      "video_id": "93uysY6hnww",
+      "url": "https://www.youtube.com/watch?v=93uysY6hnww",
+      "metadata_checked_at": 1796214203.542363,
+      "thumbnail": "https://i.ytimg.com/vi/93uysY6hnww/maxresdefault.jpg",
+      "duration": 1710,
+      "cast_status": "character_only",
+      "cast": [],
+      "characters": [],
+      "published_time": "19:00",
+      "published_date": "2026-11-28",
+      "publication_source_url": "https://www.youtube.com/watch?v=93uysY6hnww",
+      "time_precision": "minute",
+      "source_time_text": "1795860002.0",
+      "summary": "オマエら！ ジャーニーとステゴが「Super Bunny Man」をプレイするぞ！ ▼ゴルシちゃんとグラスがプレイした前回の「Super Bunny Man」も見てくれよな！ ・前編 https://youtu.be/_3MjBF4L63c ・後編 https://youtu.be/3wofhqEf4h4 ・おまけ https://youtube.com/shorts/e4IjuqtqF54 ---+-----+-----+-----+-----+-----+-----+-----+--- Superチャンネル登録！ https://www.youtube.com/@UMAMUSUME_official?sub_confirmation=1 【ウマ娘 プリティーダービー 公式ポータルサイト】 https://umamusume.jp 【ウマ娘 プリティーダービー 公式X（Twitter）】 https://x.com/uma_musu 【CyStore】 https://cystore.com/ 【ぱかチューブっ!公式サイト】 https://pakatube.umamusume.jp",
+      "source_kind": "official_youtube",
+      "source_url": "https://www.youtube.com/watch?v=93uysY6hnww",
+      "media": [
+        {
+          "url": "https://www.youtube.com/watch?v=93uysY6hnww",
+          "label": "官方视频",
+          "video_id": "93uysY6hnww",
+          "duration": 1710,
+          "image": "https://i.ytimg.com/vi/93uysY6hnww/maxresdefault.jpg"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=93uysY6hnww"
+        }
+      ]
     },
     {
       "id": "sokosoko-paka-live-tv-001",

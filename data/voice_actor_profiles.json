@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T01:26:58+00:00",
+  "generated_at": "2026-12-02T12:25:04+00:00",
   "voice_actors": [
     {
       "id": "va-0001",
@@ -15,8 +15,8 @@
       },
       "profile": {
         "birthday": "6月1日",
-        "birthplace": "新潟県妙高市",
-        "agency": "アーツビジョン",
+        "birthplace": "新潟县妙高市",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14244/",
         "social": [],
         "field_status": {
@@ -70,7 +70,7 @@
       },
       "profile": {
         "birthday": "12月21日",
-        "birthplace": "静岡県",
+        "birthplace": "静冈县",
         "agency": "EARLY WING",
         "official_profile": "https://www.earlywing.co.jp/actordb/categ/talent_makiko",
         "social": [],
@@ -125,7 +125,7 @@
       },
       "profile": {
         "birthday": "3月25日",
-        "birthplace": "広島県呉市",
+        "birthplace": "广岛县吴市",
         "agency": "ボイスキット",
         "official_profile": "https://machi.co/",
         "social": [],
@@ -182,8 +182,8 @@
       },
       "profile": {
         "birthday": "12月24日",
-        "birthplace": "埼玉県",
-        "agency": "青二プロダクション",
+        "birthplace": "埼玉县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/noguchi-yuri.html",
         "social": [],
         "field_status": {
@@ -238,8 +238,8 @@
       },
       "profile": {
         "birthday": "7月6日",
-        "birthplace": "東京都",
-        "agency": "マウスプロモーション",
+        "birthplace": "东京都",
+        "agency": "Mausu Promotion",
         "official_profile": "https://mausu.net/talent/fairouz-ai.html",
         "social": [],
         "field_status": {
@@ -296,7 +296,7 @@
       "profile": {
         "birthday": "6月7日",
         "birthplace": "大阪府",
-        "agency": "ラクーンドッグ",
+        "agency": "Raccoon Dog",
         "official_profile": "https://www.raccoon-dog.co.jp/talent/r06-miyake.html",
         "social": [],
         "field_status": {
@@ -351,8 +351,8 @@
       },
       "profile": {
         "birthday": "1月13日",
-        "birthplace": "山梨県",
-        "agency": "フリー",
+        "birthplace": "山梨县",
+        "agency": "自由职业",
         "official_profile": "https://www.universal-music.co.jp/misawa-sachika/",
         "social": [],
         "field_status": {
@@ -408,7 +408,7 @@
       },
       "profile": {
         "birthday": "12月19日",
-        "birthplace": "神奈川県",
+        "birthplace": "神奈川县",
         "agency": "ボイスキット",
         "official_profile": "https://king-cr.jp/artist/uesakasumire/",
         "social": [],
@@ -465,7 +465,7 @@
       "profile": {
         "birthday": "7月29日",
         "birthplace": "京都府",
-        "agency": "青二プロダクション",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/ueda-hitomi.html",
         "social": [],
         "field_status": {
@@ -520,8 +520,8 @@
       },
       "profile": {
         "birthday": "6月4日",
-        "birthplace": "沖縄県",
-        "agency": "青二プロダクション",
+        "birthplace": "沖绳县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/shimoji-shino.html",
         "social": [],
         "field_status": {
@@ -577,7 +577,7 @@
       },
       "profile": {
         "birthday": "9月12日",
-        "birthplace": "和歌山県",
+        "birthplace": "和歌山县",
         "agency": "ビーフェクト",
         "official_profile": "https://nakashimayuki.com/",
         "social": [],
@@ -690,7 +690,7 @@
       },
       "profile": {
         "birthday": "3月24日",
-        "birthplace": "愛知県葉栗郡木曽川町（現：一宮市）",
+        "birthplace": "爱知县叶栗郡木曾川町（现：一宫市）",
         "agency": "ピクニック",
         "official_profile": "http://www.sakura-alamode.com/",
         "social": [],
@@ -746,8 +746,8 @@
       },
       "profile": {
         "birthday": "3月23日",
-        "birthplace": "東京都",
-        "agency": "アーツビジョン",
+        "birthplace": "东京都",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14294/",
         "social": [],
         "field_status": {
@@ -803,7 +803,7 @@
       },
       "profile": {
         "birthday": "1月31日",
-        "birthplace": "埼玉県秩父市",
+        "birthplace": "埼玉县秩父市",
         "agency": "",
         "official_profile": "",
         "social": [],
@@ -860,7 +860,7 @@
       },
       "profile": {
         "birthday": "2月9日",
-        "birthplace": "神奈川県",
+        "birthplace": "神奈川县",
         "agency": "オフィスアネモネ",
         "official_profile": "https://www.office-anemone.com/?page_id=3013",
         "social": [],
@@ -915,8 +915,8 @@
       },
       "profile": {
         "birthday": "9月25日",
-        "birthplace": "神奈川県横須賀市",
-        "agency": "オフィスアネモネベルベットオフィス（ナレーション部門のみ）",
+        "birthplace": "神奈川县横须贺市",
+        "agency": "オフィスアネモネベルベットオフィス（仅限旁白业务）",
         "official_profile": "https://www.manbow.com/",
         "social": [],
         "field_status": {
@@ -971,7 +971,7 @@
       },
       "profile": {
         "birthday": "9月16日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "AIR AGENCY",
         "official_profile": "https://www.air-agency.co.jp/talent/woman/haruno_inoue",
         "social": [],
@@ -1027,8 +1027,8 @@
       },
       "profile": {
         "birthday": "9月19日",
-        "birthplace": "東京都",
-        "agency": "アーツビジョン",
+        "birthplace": "东京都",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14421/",
         "social": [],
         "field_status": {
@@ -1084,7 +1084,7 @@
       },
       "profile": {
         "birthday": "10月7日",
-        "birthplace": "愛知県名古屋市",
+        "birthplace": "爱知县名古屋市",
         "agency": "CAT entertainment",
         "official_profile": "",
         "social": [],
@@ -1140,7 +1140,7 @@
       "profile": {
         "birthday": "8月5日",
         "birthplace": "大阪府",
-        "agency": "WITH LINE（最終所属）",
+        "agency": "WITH LINE（最后所属）",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -1196,8 +1196,8 @@
       },
       "profile": {
         "birthday": "1月26日",
-        "birthplace": "愛知県",
-        "agency": "アーツビジョン",
+        "birthplace": "爱知县",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14410/",
         "social": [],
         "field_status": {
@@ -1252,8 +1252,8 @@
       },
       "profile": {
         "birthday": "2月7日",
-        "birthplace": "埼玉県",
-        "agency": "ソニー・ミュージックアーティスツ",
+        "birthplace": "埼玉县",
+        "agency": "Sony Music Artists",
         "official_profile": "https://anjuinami.com/",
         "social": [],
         "field_status": {
@@ -1364,8 +1364,8 @@
       },
       "profile": {
         "birthday": "9月9日",
-        "birthplace": "埼玉県",
-        "agency": "大沢事務所",
+        "birthplace": "埼玉县",
+        "agency": "大泽事务所",
         "official_profile": "https://osawa-inc.co.jp/sayaaizawa/",
         "social": [],
         "field_status": {
@@ -1422,7 +1422,7 @@
       },
       "profile": {
         "birthday": "7月22日",
-        "birthplace": "神奈川県",
+        "birthplace": "神奈川县",
         "agency": "スワロウ",
         "official_profile": "https://swallow-p.com/actor/saeki-iori/",
         "social": [],
@@ -1477,8 +1477,8 @@
       },
       "profile": {
         "birthday": "5月2日",
-        "birthplace": "福岡県北九州市",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "福冈县北九州市",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=11916",
         "social": [],
         "field_status": {
@@ -1533,7 +1533,7 @@
       },
       "profile": {
         "birthday": "12月23日",
-        "birthplace": "新潟県",
+        "birthplace": "新潟县",
         "agency": "アミューズクリエイティブスタジオ",
         "official_profile": "",
         "social": [],
@@ -1589,8 +1589,8 @@
       },
       "profile": {
         "birthday": "8月13日",
-        "birthplace": "千葉県",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "千叶县",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=180",
         "social": [],
         "field_status": {
@@ -1645,7 +1645,7 @@
       },
       "profile": {
         "birthday": "5月8日",
-        "birthplace": "宮城県仙台市",
+        "birthplace": "宫城县仙台市",
         "agency": "アクセルワン",
         "official_profile": "http://king-cr.jp/artist/satou_satomi/sp/",
         "social": [],
@@ -1758,8 +1758,8 @@
       },
       "profile": {
         "birthday": "3月10日",
-        "birthplace": "神奈川県",
-        "agency": "ヴィムス",
+        "birthplace": "神奈川县",
+        "agency": "VIMS",
         "official_profile": "https://web.archive.org/web/20240412124152/https://kananote.net/",
         "social": [],
         "field_status": {
@@ -1815,7 +1815,7 @@
       },
       "profile": {
         "birthday": "4月25日",
-        "birthplace": "福岡県北九州市",
+        "birthplace": "福冈县北九州市",
         "agency": "アミューズクリエイティブスタジオ",
         "official_profile": "https://www.amuse.co.jp/artist/A8884/",
         "social": [],
@@ -1871,7 +1871,7 @@
       },
       "profile": {
         "birthday": "4月28日",
-        "birthplace": "福岡県",
+        "birthplace": "福冈县",
         "agency": "ステイラック",
         "official_profile": "https://stay-luck.com/talent/maeda-rena/",
         "social": [],
@@ -1928,7 +1928,7 @@
       },
       "profile": {
         "birthday": "8月13日",
-        "birthplace": "福島県福島市",
+        "birthplace": "福岛县福岛市",
         "agency": "FIRST WIND production",
         "official_profile": "https://firstwind.co.jp/talentpage/senga_hikari/",
         "social": [],
@@ -1984,7 +1984,7 @@
       },
       "profile": {
         "birthday": "10月4日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "ホーリーピーク（ - 2025年10月）",
         "official_profile": "",
         "social": [],
@@ -2042,7 +2042,7 @@
       "profile": {
         "birthday": "11月7日",
         "birthplace": "大阪府",
-        "agency": "81プロデュース",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -2097,8 +2097,8 @@
       },
       "profile": {
         "birthday": "3月16日",
-        "birthplace": "静岡県",
-        "agency": "青二プロダクション",
+        "birthplace": "静冈县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/watada-misaki.html",
         "social": [],
         "field_status": {
@@ -2154,8 +2154,8 @@
       },
       "profile": {
         "birthday": "9月8日",
-        "birthplace": "東京都",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "东京都",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://columbia.jp/wakiazumi/",
         "social": [],
         "field_status": {
@@ -2212,7 +2212,7 @@
       },
       "profile": {
         "birthday": "1月11日",
-        "birthplace": "愛知県",
+        "birthplace": "爱知县",
         "agency": "アミューズクリエイティブスタジオ",
         "official_profile": "https://www.amuse.co.jp/artist/A8990/index.html",
         "social": [],
@@ -2269,8 +2269,8 @@
       },
       "profile": {
         "birthday": "10月30日",
-        "birthplace": "東京都",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "东京都",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=12931",
         "social": [],
         "field_status": {
@@ -2326,8 +2326,8 @@
       },
       "profile": {
         "birthday": "5月9日",
-        "birthplace": "東京都",
-        "agency": "81プロデュース",
+        "birthplace": "东京都",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -2381,8 +2381,8 @@
       },
       "profile": {
         "birthday": "2月8日",
-        "birthplace": "東京都",
-        "agency": "81プロデュース",
+        "birthplace": "东京都",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -2439,8 +2439,8 @@
       },
       "profile": {
         "birthday": "9月20日",
-        "birthplace": "東京都",
-        "agency": "ヴィムス",
+        "birthplace": "东京都",
+        "agency": "VIMS",
         "official_profile": "https://horie-yui.com/",
         "social": [],
         "field_status": {
@@ -2498,7 +2498,7 @@
       "profile": {
         "birthday": "6月5日",
         "birthplace": "京都府",
-        "agency": "アイムエンタープライズ",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=165",
         "social": [],
         "field_status": {
@@ -2555,7 +2555,7 @@
       "profile": {
         "birthday": "5月1日",
         "birthplace": "大阪府",
-        "agency": "賢プロダクション",
+        "agency": "Ken Production",
         "official_profile": "https://www.kenproduction.co.jp/talent/202",
         "social": [],
         "field_status": {
@@ -2610,8 +2610,8 @@
       },
       "profile": {
         "birthday": "9月13日",
-        "birthplace": "東京都",
-        "agency": "青二プロダクション",
+        "birthplace": "东京都",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/natsume-hina.html",
         "social": [],
         "field_status": {
@@ -2666,8 +2666,8 @@
       },
       "profile": {
         "birthday": "3月23日",
-        "birthplace": "神奈川県",
-        "agency": "青二プロダクション",
+        "birthplace": "神奈川县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/ohwada-hitomi.html",
         "social": [],
         "field_status": {
@@ -2722,7 +2722,7 @@
       },
       "profile": {
         "birthday": "6月11日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "m&i",
         "official_profile": "https://mand-i.jp/talent/大坪-由佳/",
         "social": [],
@@ -2778,7 +2778,7 @@
       },
       "profile": {
         "birthday": "9月13日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "INSPIONエージェンシー",
         "official_profile": "https://ohashiayaka.com/",
         "social": [],
@@ -2836,7 +2836,7 @@
       "profile": {
         "birthday": "2月4日",
         "birthplace": "大阪府高槻市",
-        "agency": "青二プロダクション",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/ohzora-naomi.html",
         "social": [],
         "field_status": {
@@ -2891,8 +2891,8 @@
       },
       "profile": {
         "birthday": "8月6日",
-        "birthplace": "千葉県",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "千叶县",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=29",
         "social": [],
         "field_status": {
@@ -3004,8 +3004,8 @@
       },
       "profile": {
         "birthday": "7月7日",
-        "birthplace": "神奈川県",
-        "agency": "81プロデュース",
+        "birthplace": "神奈川县",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -3060,8 +3060,8 @@
       },
       "profile": {
         "birthday": "3月1日",
-        "birthplace": "岩手県盛岡市",
-        "agency": "フリー",
+        "birthplace": "岩手县盛冈市",
+        "agency": "自由职业",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -3117,8 +3117,8 @@
       },
       "profile": {
         "birthday": "12月4日",
-        "birthplace": "奈良県",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "奈良县",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=13083",
         "social": [],
         "field_status": {
@@ -3174,7 +3174,7 @@
       },
       "profile": {
         "birthday": "8月15日",
-        "birthplace": "群馬県みどり市",
+        "birthplace": "群马县绿市",
         "agency": "スタイルキューブ",
         "official_profile": "https://ogurayui-official.com/",
         "social": [],
@@ -3287,7 +3287,7 @@
       },
       "profile": {
         "birthday": "2月5日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "ホーリーピーク",
         "official_profile": "https://sp.kobayashiyu.com/",
         "social": [],
@@ -3343,7 +3343,7 @@
       },
       "profile": {
         "birthday": "2月15日",
-        "birthplace": "東京都国分寺市",
+        "birthplace": "东京都国分寺市",
         "agency": "オフィス リスタート",
         "official_profile": "https://columbia.jp/koshimizuami/",
         "social": [],
@@ -3400,7 +3400,7 @@
       },
       "profile": {
         "birthday": "1月30日",
-        "birthplace": "静岡県",
+        "birthplace": "静冈县",
         "agency": "アクセルワン",
         "official_profile": "https://www.axl-one.com/talent/oda.html",
         "social": [],
@@ -3456,8 +3456,8 @@
       },
       "profile": {
         "birthday": "8月9日",
-        "birthplace": "青森県三沢市",
-        "agency": "ヴィムス",
+        "birthplace": "青森县三泽市",
+        "agency": "VIMS",
         "official_profile": "https://www.vims.co.jp/talent/374/",
         "social": [],
         "field_status": {
@@ -3558,8 +3558,8 @@
       },
       "profile": {
         "birthday": "2月4日",
-        "birthplace": "神奈川県横浜市",
-        "agency": "青二プロダクション",
+        "birthplace": "神奈川县横滨市",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/yamane-aya.html",
         "social": [],
         "field_status": {
@@ -3614,8 +3614,8 @@
       },
       "profile": {
         "birthday": "11月22日",
-        "birthplace": "岡山県",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "冈山县",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.okasakimiho.com/",
         "social": [],
         "field_status": {
@@ -3670,7 +3670,7 @@
       },
       "profile": {
         "birthday": "4月17日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "Rush Style",
         "official_profile": "https://rushstyle.net/talent/aino_shimada/",
         "social": [],
@@ -3727,7 +3727,7 @@
       },
       "profile": {
         "birthday": "8月17日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "アクセルワン",
         "official_profile": "https://axl-one.com/talent/shimano.html",
         "social": [],
@@ -3783,8 +3783,8 @@
       },
       "profile": {
         "birthday": "12月22日",
-        "birthplace": "東京都",
-        "agency": "アイムエンタープライズ（最終所属）",
+        "birthplace": "东京都",
+        "agency": "I'm Enterprise（最后所属）",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -3839,7 +3839,7 @@
       "profile": {
         "birthday": "9月17日",
         "birthplace": "大阪府",
-        "agency": "アイムエンタープライズ",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=61",
         "social": [],
         "field_status": {
@@ -3895,8 +3895,8 @@
       },
       "profile": {
         "birthday": "3月28日",
-        "birthplace": "東京都",
-        "agency": "オスカープロモーション・青二プロダクション （2014年 - 2017年）BLACK SHIP（2021年 - 2025年 ） LINC（2025年-）",
+        "birthplace": "东京都",
+        "agency": "オスカープロモーション・青二事务所 （2014年 - 2017年）BLACK SHIP（2021年 - 2025年 ） LINC（2025年-）",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -3952,7 +3952,7 @@
       },
       "profile": {
         "birthday": "12月26日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "エイベックス・ピクチャーズ",
         "official_profile": "https://avex.jp/tokuisora/",
         "social": [],
@@ -4009,7 +4009,7 @@
       },
       "profile": {
         "birthday": "12月25日",
-        "birthplace": "兵庫県神戸市",
+        "birthplace": "兵库县神户市",
         "agency": "響",
         "official_profile": "https://aimi.info",
         "social": [],
@@ -4064,8 +4064,8 @@
       },
       "profile": {
         "birthday": "5月8日",
-        "birthplace": "東京都",
-        "agency": "フリーランス",
+        "birthplace": "东京都",
+        "agency": "自由职业",
         "official_profile": "https://hina-orihara.bitfan.id/",
         "social": [],
         "field_status": {
@@ -4126,7 +4126,7 @@
       },
       "profile": {
         "birthday": "9月20日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "WITH LINE",
         "official_profile": "https://withline.jp/talent/maria_sashide",
         "social": [],
@@ -4182,8 +4182,8 @@
       },
       "profile": {
         "birthday": "6月12日",
-        "birthplace": "埼玉県",
-        "agency": "賢プロダクション",
+        "birthplace": "埼玉县",
+        "agency": "Ken Production",
         "official_profile": "https://www.kenproduction.co.jp/talent/35",
         "social": [],
         "field_status": {
@@ -4239,8 +4239,8 @@
       },
       "profile": {
         "birthday": "7月1日",
-        "birthplace": "東京都",
-        "agency": "アーツビジョン",
+        "birthplace": "东京都",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14335/",
         "social": [],
         "field_status": {
@@ -4296,8 +4296,8 @@
       },
       "profile": {
         "birthday": "6月30日",
-        "birthplace": "千葉県",
-        "agency": "ソニー・ミュージックアーティスツ",
+        "birthplace": "千叶县",
+        "agency": "Sony Music Artists",
         "official_profile": "https://www.sma.co.jp/s/sma/artist/549",
         "social": [],
         "field_status": {
@@ -4353,7 +4353,7 @@
       },
       "profile": {
         "birthday": "10月11日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "INSPIONエージェンシー",
         "official_profile": "https://inspion-agc.co.jp/ja/talent/hibi-yuriko/",
         "social": [],
@@ -4409,7 +4409,7 @@
       },
       "profile": {
         "birthday": "7月16日",
-        "birthplace": "神奈川県",
+        "birthplace": "神奈川县",
         "agency": "i.nari（代表）",
         "official_profile": "",
         "social": [],
@@ -4466,7 +4466,7 @@
       },
       "profile": {
         "birthday": "1月2日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "アミュレート",
         "official_profile": "https://akeko.exblog.jp/",
         "social": [],
@@ -4521,8 +4521,8 @@
       },
       "profile": {
         "birthday": "12月22日",
-        "birthplace": "兵庫県",
-        "agency": "81プロデュース",
+        "birthplace": "兵库县",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -4577,7 +4577,7 @@
       },
       "profile": {
         "birthday": "10月11日",
-        "birthplace": "福岡県北九州市",
+        "birthplace": "福冈县北九州市",
         "agency": "アプトプロ",
         "official_profile": "https://aptepro.jp/talents/s_hoshiki.html",
         "social": [],
@@ -4634,8 +4634,8 @@
       },
       "profile": {
         "birthday": "1月2日",
-        "birthplace": "山梨県",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "山梨县",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=12793",
         "social": [],
         "field_status": {
@@ -4747,8 +4747,8 @@
       },
       "profile": {
         "birthday": "12月12日",
-        "birthplace": "東京都",
-        "agency": "青二プロダクション",
+        "birthplace": "东京都",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/kasuga-sakura.html",
         "social": [],
         "field_status": {
@@ -4803,8 +4803,8 @@
       },
       "profile": {
         "birthday": "3月17日",
-        "birthplace": "福岡県",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "福冈县",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=13033",
         "social": [],
         "field_status": {
@@ -4860,8 +4860,8 @@
       },
       "profile": {
         "birthday": "5月25日",
-        "birthplace": "鳥取県",
-        "agency": "賢プロダクション",
+        "birthplace": "鸟取县",
+        "agency": "Ken Production",
         "official_profile": "https://kenproduction.co.jp/talent/239",
         "social": [],
         "field_status": {
@@ -4916,7 +4916,7 @@
       },
       "profile": {
         "birthday": "8月28日",
-        "birthplace": "兵庫県",
+        "birthplace": "兵库县",
         "agency": "REBOOT",
         "official_profile": "",
         "social": [],
@@ -4971,8 +4971,8 @@
       },
       "profile": {
         "birthday": "2月4日",
-        "birthplace": "福島県",
-        "agency": "81プロデュース",
+        "birthplace": "福岛县",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -5016,7 +5016,7 @@
       },
       "profile": {
         "birthday": "1月22日",
-        "birthplace": "東京都江戸川区",
+        "birthplace": "东京都江户川区",
         "agency": "SViL",
         "official_profile": "https://www.svil.co.jp/%E6%9C%B4%E7%92%90%E7%BE%8E",
         "social": [],
@@ -5073,8 +5073,8 @@
       },
       "profile": {
         "birthday": "7月1日",
-        "birthplace": "愛知県",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "爱知县",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=39",
         "social": [],
         "field_status": {
@@ -5129,7 +5129,7 @@
       },
       "profile": {
         "birthday": "3月11日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "インテンション",
         "official_profile": "https://toyamanao.com/",
         "social": [],
@@ -5186,7 +5186,7 @@
       },
       "profile": {
         "birthday": "3月8日",
-        "birthplace": "愛知県蒲郡市",
+        "birthplace": "爱知县蒲郡市",
         "agency": "アトレイズ",
         "official_profile": "https://atrays.jp/actor/talent/matsui-eriko/",
         "social": [],
@@ -5243,8 +5243,8 @@
       },
       "profile": {
         "birthday": "3月23日",
-        "birthplace": "兵庫県",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "兵库县",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=83",
         "social": [],
         "field_status": {
@@ -5300,8 +5300,8 @@
       },
       "profile": {
         "birthday": "5月31日",
-        "birthplace": "福岡県福岡市",
-        "agency": "マウスプロモーション",
+        "birthplace": "福冈县福冈市",
+        "agency": "Mausu Promotion",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -5358,7 +5358,7 @@
       "profile": {
         "birthday": "7月17日",
         "birthplace": "大阪府高槻市",
-        "agency": "アーツビジョン",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14258/",
         "social": [],
         "field_status": {
@@ -5412,8 +5412,8 @@
       },
       "profile": {
         "birthday": "5月22日",
-        "birthplace": "茨城県",
-        "agency": "青二プロダクション",
+        "birthplace": "茨城县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/nemoto-miyari.html",
         "social": [],
         "field_status": {
@@ -5469,7 +5469,7 @@
       },
       "profile": {
         "birthday": "11月26日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "クレイジーボックス",
         "official_profile": "https://crazy-box.co.jp/talent/根本優奈/",
         "social": [],
@@ -5524,8 +5524,8 @@
       },
       "profile": {
         "birthday": "6月9日",
-        "birthplace": "大阪府東大阪市",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "大阪府东大阪市",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=25",
         "social": [],
         "field_status": {
@@ -5581,8 +5581,8 @@
       },
       "profile": {
         "birthday": "7月17日",
-        "birthplace": "長野県",
-        "agency": "ヴィムス",
+        "birthplace": "长野县",
+        "agency": "VIMS",
         "official_profile": "https://www.vims.co.jp/talent/362/",
         "social": [],
         "field_status": {
@@ -5637,8 +5637,8 @@
       },
       "profile": {
         "birthday": "9月18日",
-        "birthplace": "青森県",
-        "agency": "アーツビジョン",
+        "birthplace": "青森县",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14395/",
         "social": [],
         "field_status": {
@@ -5694,7 +5694,7 @@
       "profile": {
         "birthday": "8月28日",
         "birthplace": "北海道札幌市",
-        "agency": "アーツビジョン",
+        "agency": "ARTSVISION",
         "official_profile": "https://miz84.com/",
         "social": [],
         "field_status": {
@@ -5750,7 +5750,7 @@
       },
       "profile": {
         "birthday": "11月18日",
-        "birthplace": "福岡県",
+        "birthplace": "福冈县",
         "agency": "アトミックモンキー",
         "official_profile": "",
         "social": [],
@@ -5806,8 +5806,8 @@
       },
       "profile": {
         "birthday": "6月2日",
-        "birthplace": "東京都",
-        "agency": "青二プロダクション",
+        "birthplace": "东京都",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/sawashiro-miyuki.html",
         "social": [],
         "field_status": {
@@ -5862,8 +5862,8 @@
       },
       "profile": {
         "birthday": "9月11日",
-        "birthplace": "千葉県",
-        "agency": "ヴィムス",
+        "birthplace": "千叶县",
+        "agency": "VIMS",
         "official_profile": "https://www.vims.co.jp/talent/342/",
         "social": [],
         "field_status": {
@@ -5919,7 +5919,7 @@
       },
       "profile": {
         "birthday": "6月21日",
-        "birthplace": "山梨県",
+        "birthplace": "山梨县",
         "agency": "FIRST WIND production",
         "official_profile": "https://firstwind.co.jp/talentpage/kono_hiyori/",
         "social": [],
@@ -5975,8 +5975,8 @@
       },
       "profile": {
         "birthday": "6月8日",
-        "birthplace": "神奈川県",
-        "agency": "青二プロダクション",
+        "birthplace": "神奈川县",
+        "agency": "青二事务所",
         "official_profile": "https://ameblo.jp/00dpd/",
         "social": [],
         "field_status": {
@@ -6032,7 +6032,7 @@
       },
       "profile": {
         "birthday": "3月21日",
-        "birthplace": "福井県",
+        "birthplace": "福井县",
         "agency": "EARLY WING",
         "official_profile": "https://www.earlywing.co.jp/actordb/catea/talent_asamiharuna",
         "social": [],
@@ -6089,8 +6089,8 @@
       },
       "profile": {
         "birthday": "1月6日",
-        "birthplace": "沖縄県",
-        "agency": "マウスプロモーション",
+        "birthplace": "沖绳县",
+        "agency": "Mausu Promotion",
         "official_profile": "https://mausu.net/talent/miyumi_shuri.html",
         "social": [],
         "field_status": {
@@ -6145,7 +6145,7 @@
       },
       "profile": {
         "birthday": "",
-        "birthplace": "静岡県",
+        "birthplace": "静冈县",
         "agency": "Alibiroom、i.nari",
         "official_profile": "",
         "social": [],
@@ -6258,7 +6258,7 @@
       },
       "profile": {
         "birthday": "3月29日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "エムドーン",
         "official_profile": "https://mdawn.co.jp/keiko_watanabe.html",
         "social": [],
@@ -6315,7 +6315,7 @@
       },
       "profile": {
         "birthday": "8月17日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "トイズファクトリー",
         "official_profile": "https://www.toysfactory.co.jp/artist/momokoseto/",
         "social": [],
@@ -6370,8 +6370,8 @@
       },
       "profile": {
         "birthday": "3月7日",
-        "birthplace": "岩手県",
-        "agency": "青二プロダクション",
+        "birthplace": "岩手县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/terui-haruka.html",
         "social": [],
         "field_status": {
@@ -6426,8 +6426,8 @@
       },
       "profile": {
         "birthday": "4月28日",
-        "birthplace": "東京都、神奈川県",
-        "agency": "81プロデュース",
+        "birthplace": "东京都、神奈川县",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -6483,7 +6483,7 @@
       },
       "profile": {
         "birthday": "11月10日",
-        "birthplace": "茨城県水戸市",
+        "birthplace": "茨城县水户市",
         "agency": "INSPIONエージェンシー",
         "official_profile": "https://inspion-agc.co.jp/ja/talent/tadokoro-azusa/",
         "social": [],
@@ -6540,8 +6540,8 @@
       },
       "profile": {
         "birthday": "11月22日",
-        "birthplace": "神奈川県",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "神奈川县",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=12566",
         "social": [],
         "field_status": {
@@ -6596,7 +6596,7 @@
       },
       "profile": {
         "birthday": "5月23日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "ステイラック",
         "official_profile": "https://stay-luck.com/talent/tanabe-rui/",
         "social": [],
@@ -6652,7 +6652,7 @@
       },
       "profile": {
         "birthday": "4月8日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "トイズファクトリー",
         "official_profile": "https://www.toysfactory.co.jp/artist/harukashiraishi/",
         "social": [],
@@ -6707,8 +6707,8 @@
       },
       "profile": {
         "birthday": "8月19日",
-        "birthplace": "和歌山県",
-        "agency": "マウスプロモーション",
+        "birthplace": "和歌山县",
+        "agency": "Mausu Promotion",
         "official_profile": "https://mausu.net/talent/shirasu-saho.html",
         "social": [],
         "field_status": {
@@ -6763,7 +6763,7 @@
       },
       "profile": {
         "birthday": "9月5日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "アプトプロ",
         "official_profile": "https://www.jvcmusic.co.jp/flyingdog/-/Artist/A025341.html",
         "social": [],
@@ -6820,7 +6820,7 @@
       },
       "profile": {
         "birthday": "2月27日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "INSPIONエージェンシー",
         "official_profile": "https://inspion-agc.co.jp/ja/talent/manase-hiyori/",
         "social": [],
@@ -6876,7 +6876,7 @@
       },
       "profile": {
         "birthday": "1月11日",
-        "birthplace": "大分県",
+        "birthplace": "大分县",
         "agency": "尾木プロ THE NEXT",
         "official_profile": "https://www.oginext.com/women/mano.html",
         "social": [],
@@ -6932,8 +6932,8 @@
       },
       "profile": {
         "birthday": "3月5日",
-        "birthplace": "兵庫県",
-        "agency": "ソニー・ミュージックアーティスツ",
+        "birthplace": "兵库县",
+        "agency": "Sony Music Artists",
         "official_profile": "https://www.sma.co.jp/s/sma/artist/454#/news/0",
         "social": [],
         "field_status": {
@@ -6989,7 +6989,7 @@
       },
       "profile": {
         "birthday": "8月6日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "スタイルキューブ",
         "official_profile": "http://ishiharakaori.com/",
         "social": [],
@@ -7044,7 +7044,7 @@
       },
       "profile": {
         "birthday": "5月30日",
-        "birthplace": "兵庫県",
+        "birthplace": "兵库县",
         "agency": "amitty",
         "official_profile": "",
         "social": [],
@@ -7100,8 +7100,8 @@
       },
       "profile": {
         "birthday": "4月30日",
-        "birthplace": "埼玉県",
-        "agency": "ラクーンドッグ",
+        "birthplace": "埼玉县",
+        "agency": "Raccoon Dog",
         "official_profile": "https://www.raccoon-dog.co.jp/talent/r10-iwami.html",
         "social": [],
         "field_status": {
@@ -7156,7 +7156,7 @@
       },
       "profile": {
         "birthday": "5月26日",
-        "birthplace": "奈良県",
+        "birthplace": "奈良县",
         "agency": "アミューズクリエイティブスタジオ",
         "official_profile": "https://www.amuse.co.jp/artist/A8915/",
         "social": [],
@@ -7212,7 +7212,7 @@
       },
       "profile": {
         "birthday": "6月22日",
-        "birthplace": "兵庫県",
+        "birthplace": "兵库县",
         "agency": "アスレーベン",
         "official_profile": "https://asleben.jp/talents/sayaka-kamitani",
         "social": [],
@@ -7269,7 +7269,7 @@
       },
       "profile": {
         "birthday": "12月31日",
-        "birthplace": "鹿児島県",
+        "birthplace": "鹿儿岛县",
         "agency": "アクロスエンタテインメント",
         "official_profile": "https://across-ent.com/voice_actor/detail.html?id=181",
         "social": [],
@@ -7325,7 +7325,7 @@
       },
       "profile": {
         "birthday": "2月19日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "アトレイズ",
         "official_profile": "",
         "social": [],
@@ -7438,7 +7438,7 @@
       },
       "profile": {
         "birthday": "11月2日",
-        "birthplace": "宮城県",
+        "birthplace": "宫城县",
         "agency": "",
         "official_profile": "",
         "social": [],
@@ -7489,13 +7489,14 @@
         "kana": "あきやま みさき",
         "aliases": [
           "秋山实咲",
+          "Misaki Akiyama",
           "秋山実咲"
         ]
       },
       "profile": {
         "birthday": "8月2日",
-        "birthplace": "静岡県",
-        "agency": "青二プロダクション",
+        "birthplace": "静冈县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/akiyama-misaki.html",
         "social": [],
         "field_status": {
@@ -7552,8 +7553,8 @@
       },
       "profile": {
         "birthday": "7月24日",
-        "birthplace": "新潟県新潟市",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "新潟县新潟市",
+        "agency": "I'm Enterprise",
         "official_profile": "https://imenterprise.jp/profile.php?id=148",
         "social": [],
         "field_status": {
@@ -7608,8 +7609,8 @@
       },
       "profile": {
         "birthday": "6月14日",
-        "birthplace": "宮城県仙台市",
-        "agency": "アーツビジョン",
+        "birthplace": "宫城县仙台市",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14415/",
         "social": [],
         "field_status": {
@@ -7665,8 +7666,8 @@
       },
       "profile": {
         "birthday": "4月30日",
-        "birthplace": "熊本県",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "熊本县",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=35",
         "social": [],
         "field_status": {
@@ -7722,8 +7723,8 @@
       },
       "profile": {
         "birthday": "6月3日",
-        "birthplace": "千葉県",
-        "agency": "オフィスアネモネ（業務提携）",
+        "birthplace": "千叶县",
+        "agency": "オフィスアネモネ（业务合作）",
         "official_profile": "https://www.office-anemone.com/?page_id=7891",
         "social": [],
         "field_status": {
@@ -7778,8 +7779,8 @@
       },
       "profile": {
         "birthday": "11月8日",
-        "birthplace": "神奈川県",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "神奈川县",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=12993",
         "social": [],
         "field_status": {
@@ -7834,7 +7835,7 @@
       },
       "profile": {
         "birthday": "3月12日",
-        "birthplace": "愛知県蒲郡市",
+        "birthplace": "爱知县蒲郡市",
         "agency": "",
         "official_profile": "",
         "social": [],
@@ -7891,8 +7892,8 @@
       },
       "profile": {
         "birthday": "3月26日",
-        "birthplace": "奈良県",
-        "agency": "青二プロダクション",
+        "birthplace": "奈良县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/yomiya-hina.html",
         "social": [],
         "field_status": {
@@ -7946,8 +7947,8 @@
       },
       "profile": {
         "birthday": "2月6日",
-        "birthplace": "石川県金沢市",
-        "agency": "大沢事務所",
+        "birthplace": "石川县金泽市",
+        "agency": "大泽事务所",
         "official_profile": "https://osawa-inc.co.jp/women/notomamiko/",
         "social": [],
         "field_status": {
@@ -8001,7 +8002,7 @@
       },
       "profile": {
         "birthday": "2月8日",
-        "birthplace": "北海道千歳市",
+        "birthplace": "北海道千岁市",
         "agency": "アトレイズ",
         "official_profile": "https://atrays.jp/actor/talent/hanai-miharu/",
         "social": [],
@@ -8058,7 +8059,7 @@
       },
       "profile": {
         "birthday": "12月3日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "",
         "official_profile": "https://yu-serizawa.com/",
         "social": [],
@@ -8115,8 +8116,8 @@
       },
       "profile": {
         "birthday": "2月7日",
-        "birthplace": "福島県",
-        "agency": "賢プロダクション",
+        "birthplace": "福岛县",
+        "agency": "Ken Production",
         "official_profile": "https://www.kenproduction.co.jp/talent/254",
         "social": [],
         "field_status": {
@@ -8172,7 +8173,7 @@
       },
       "profile": {
         "birthday": "5月8日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "クレアボイス",
         "official_profile": "https://clare-voice.co.jp/talent/sayaka_kikuchi",
         "social": [],
@@ -8229,7 +8230,7 @@
       },
       "profile": {
         "birthday": "9月26日",
-        "birthplace": "愛知県",
+        "birthplace": "爱知县",
         "agency": "スワロウ",
         "official_profile": "https://swallow-p.com/actor/kanari-yui/",
         "social": [],
@@ -8285,7 +8286,7 @@
       },
       "profile": {
         "birthday": "5月2日",
-        "birthplace": "青森県",
+        "birthplace": "青森县",
         "agency": "アスレーベン",
         "official_profile": "https://asleben.jp/talents/kotomi-aihara",
         "social": [],
@@ -8342,8 +8343,8 @@
       },
       "profile": {
         "birthday": "5月8日",
-        "birthplace": "神奈川県",
-        "agency": "青二プロダクション",
+        "birthplace": "神奈川县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/fujii-yukiyo.html",
         "social": [],
         "field_status": {
@@ -8398,8 +8399,8 @@
       },
       "profile": {
         "birthday": "6月2日",
-        "birthplace": "静岡県浜松市",
-        "agency": "アーツビジョン",
+        "birthplace": "静冈县滨松市",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14398/",
         "social": [],
         "field_status": {
@@ -8455,7 +8456,7 @@
       },
       "profile": {
         "birthday": "9月11日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "FIRST WIND production",
         "official_profile": "https://firstwind.co.jp/talentpage/fujimoto_yuri",
         "social": [],
@@ -8568,8 +8569,8 @@
       },
       "profile": {
         "birthday": "12月17日",
-        "birthplace": "東京都",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "东京都",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=13153",
         "social": [],
         "field_status": {
@@ -8625,7 +8626,7 @@
       },
       "profile": {
         "birthday": "1月12日",
-        "birthplace": "茨城県",
+        "birthplace": "茨城县",
         "agency": "グリーンノート",
         "official_profile": "https://greennote-info.com/akisairenji/",
         "social": [],
@@ -8681,7 +8682,7 @@
       },
       "profile": {
         "birthday": "10月28日",
-        "birthplace": "徳島県",
+        "birthplace": "德岛县",
         "agency": "ミュージックレイン",
         "official_profile": "https://musicrayn.com/s/mra/artist/toyosaki_aki",
         "social": [],
@@ -8737,7 +8738,7 @@
       },
       "profile": {
         "birthday": "6月28日",
-        "birthplace": "神奈川県",
+        "birthplace": "神奈川县",
         "agency": "ケンユウオフィス",
         "official_profile": "https://kenyu-office.com/kondoyui/",
         "social": [],
@@ -8794,7 +8795,7 @@
       },
       "profile": {
         "birthday": "7月11日",
-        "birthplace": "神奈川県",
+        "birthplace": "神奈川县",
         "agency": "オフィスアネモネ",
         "official_profile": "https://www.office-anemone.com/?page_id=6219",
         "social": [],
@@ -8851,7 +8852,7 @@
       "profile": {
         "birthday": "11月9日",
         "birthplace": "京都府",
-        "agency": "青二プロダクション",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/shindo-naomi.html",
         "social": [],
         "field_status": {
@@ -8907,7 +8908,7 @@
       },
       "profile": {
         "birthday": "3月5日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "響",
         "official_profile": "https://hibiki-cast.jp/hibiki_f/tono_hikaru/",
         "social": [],
@@ -8963,8 +8964,8 @@
       },
       "profile": {
         "birthday": "7月6日",
-        "birthplace": "福岡県",
-        "agency": "アーツビジョン",
+        "birthplace": "福冈县",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14337/",
         "social": [],
         "field_status": {
@@ -9020,7 +9021,7 @@
       "profile": {
         "birthday": "9月11日",
         "birthplace": "北海道",
-        "agency": "東京俳優生活協同組合",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=13118",
         "social": [],
         "field_status": {
@@ -9075,8 +9076,8 @@
       },
       "profile": {
         "birthday": "2月4日",
-        "birthplace": "神奈川県",
-        "agency": "アーツビジョン",
+        "birthplace": "神奈川县",
+        "agency": "ARTSVISION",
         "official_profile": "https://www.artsvision.co.jp/talent/14408/",
         "social": [],
         "field_status": {
@@ -9132,8 +9133,8 @@
       },
       "profile": {
         "birthday": "10月1日",
-        "birthplace": "愛知県",
-        "agency": "声優：青二プロダクション歌手：クラウドナイン",
+        "birthplace": "爱知县",
+        "agency": "声优：青二事务所歌手：クラウドナイン",
         "official_profile": "https://www.aoni.co.jp/search/suzuki-minori.html",
         "social": [],
         "field_status": {
@@ -9189,8 +9190,8 @@
       },
       "profile": {
         "birthday": "2月12日",
-        "birthplace": "埼玉県",
-        "agency": "マウスプロモーション",
+        "birthplace": "埼玉县",
+        "agency": "Mausu Promotion",
         "official_profile": "https://mausu.net/talent/suzuki-hina.html",
         "social": [],
         "field_status": {
@@ -9246,8 +9247,8 @@
       },
       "profile": {
         "birthday": "6月22日",
-        "birthplace": "神奈川県{{Cite web|和書|publisher=俳協",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "神奈川县",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=12594",
         "social": [],
         "field_status": {
@@ -9304,8 +9305,8 @@
       },
       "profile": {
         "birthday": "9月28日",
-        "birthplace": "埼玉県",
-        "agency": "青二プロダクション",
+        "birthplace": "埼玉县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/nagae-rika.html",
         "social": [],
         "field_status": {
@@ -9360,8 +9361,8 @@
       },
       "profile": {
         "birthday": "5月31日",
-        "birthplace": "栃木県",
-        "agency": "ラクーンドッグ",
+        "birthplace": "栃木县",
+        "agency": "Raccoon Dog",
         "official_profile": "https://www.raccoon-dog.co.jp/talent/r11-hasegawa.html",
         "social": [],
         "field_status": {
@@ -9417,8 +9418,8 @@
       },
       "profile": {
         "birthday": "5月9日",
-        "birthplace": "東京都",
-        "agency": "アイムエンタープライズ",
+        "birthplace": "东京都",
+        "agency": "I'm Enterprise",
         "official_profile": "https://www.imenterprise.jp/profile.php?id=43",
         "social": [],
         "field_status": {
@@ -9473,8 +9474,8 @@
       },
       "profile": {
         "birthday": "5月26日",
-        "birthplace": "東京都",
-        "agency": "マウスプロモーション",
+        "birthplace": "东京都",
+        "agency": "Mausu Promotion",
         "official_profile": "https://mausu.net/talent/suyama-emiri.html",
         "social": [],
         "field_status": {
@@ -9528,8 +9529,8 @@
       },
       "profile": {
         "birthday": "5月15日",
-        "birthplace": "熊本県",
-        "agency": "81プロデュース",
+        "birthplace": "熊本县",
+        "agency": "81 Produce",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -9583,7 +9584,7 @@
       },
       "profile": {
         "birthday": "3月24日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "アスレーベン",
         "official_profile": "https://asleben.jp/talents/ruriko-aoki",
         "social": [],
@@ -9640,8 +9641,8 @@
       },
       "profile": {
         "birthday": "1月20日",
-        "birthplace": "神奈川県",
-        "agency": "東宝芸能Breathe Arts（業務提携）",
+        "birthplace": "神奈川县",
+        "agency": "東宝芸能Breathe Arts（业务合作）",
         "official_profile": "https://www.toho-ent.co.jp/actor/2080",
         "social": [],
         "field_status": {
@@ -9696,8 +9697,8 @@
       },
       "profile": {
         "birthday": "12月19日",
-        "birthplace": "大分県",
-        "agency": "ラクーンドッグ",
+        "birthplace": "大分县",
+        "agency": "Raccoon Dog",
         "official_profile": "https://www.raccoon-dog.co.jp/talent/r14-syutou.html",
         "social": [],
         "field_status": {
@@ -9753,7 +9754,7 @@
       },
       "profile": {
         "birthday": "5月25日",
-        "birthplace": "千葉県",
+        "birthplace": "千叶县",
         "agency": "AIR AGENCY",
         "official_profile": "https://www.air-agency.co.jp/talent/woman/saki_kosaka",
         "social": [],
@@ -9810,7 +9811,7 @@
       "profile": {
         "birthday": "3月13日",
         "birthplace": "大阪府",
-        "agency": "青二プロダクション",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/kori-arisa.html",
         "social": [],
         "field_status": {
@@ -9865,7 +9866,7 @@
       },
       "profile": {
         "birthday": "10月25日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "ミュージックレイン",
         "official_profile": "https://www.takagakiayahi.com/",
         "social": [],
@@ -9931,8 +9932,8 @@
       },
       "profile": {
         "birthday": "10月14日",
-        "birthplace": "千葉県",
-        "agency": "ラクーンドッグ",
+        "birthplace": "千叶县",
+        "agency": "Raccoon Dog",
         "official_profile": "https://www.raccoon-dog.co.jp/talent/r13-takayanagi.html",
         "social": [],
         "field_status": {
@@ -9989,8 +9990,8 @@
       },
       "profile": {
         "birthday": "12月20日",
-        "birthplace": "神奈川県",
-        "agency": "東京俳優生活協同組合",
+        "birthplace": "神奈川县",
+        "agency": "东京俳优生活协同组合",
         "official_profile": "https://haikyo.co.jp/profile/profile.php?ActorID=12532",
         "social": [],
         "field_status": {
@@ -10046,7 +10047,7 @@
       },
       "profile": {
         "birthday": "12月6日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "JTBエンタテインメント",
         "official_profile": "https://www.jtbnextcreation.com/jtb-ent-voice/2448/",
         "social": [],
@@ -10103,8 +10104,8 @@
       },
       "profile": {
         "birthday": "9月9日",
-        "birthplace": "神奈川県",
-        "agency": "青二プロダクション",
+        "birthplace": "神奈川县",
+        "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/takahashi-karin.html",
         "social": [],
         "field_status": {
@@ -10159,8 +10160,8 @@
       },
       "profile": {
         "birthday": "3月16日",
-        "birthplace": "福岡県北九州市",
-        "agency": "マウスプロモーション",
+        "birthplace": "福冈县北九州市",
+        "agency": "Mausu Promotion",
         "official_profile": "https://mausu.net/talent/takada-yuuki.html",
         "social": [],
         "field_status": {
@@ -10215,8 +10216,8 @@
       },
       "profile": {
         "birthday": "2月22日",
-        "birthplace": "東京都",
-        "agency": "青二プロダクション",
+        "birthplace": "东京都",
+        "agency": "青二事务所",
         "official_profile": "https://columbia.jp/kohnomarika/",
         "social": [],
         "field_status": {
@@ -10271,8 +10272,8 @@
       },
       "profile": {
         "birthday": "10月16日",
-        "birthplace": "愛知県名古屋市",
-        "agency": "ラクーンドッグ",
+        "birthplace": "爱知县名古屋市",
+        "agency": "Raccoon Dog",
         "official_profile": "https://kitoakari.com/",
         "social": [],
         "field_status": {
@@ -10328,7 +10329,7 @@
       },
       "profile": {
         "birthday": "9月25日",
-        "birthplace": "神奈川県横浜市",
+        "birthplace": "神奈川县横滨市",
         "agency": "アクロス エンタテインメント",
         "official_profile": "https://across-ent.com/voice_actor/detail.html?id=110",
         "social": [],
@@ -10384,8 +10385,8 @@
       },
       "profile": {
         "birthday": "4月21日",
-        "birthplace": "和歌山県和歌山市",
-        "agency": "賢プロダクション",
+        "birthplace": "和歌山县和歌山市",
+        "agency": "Ken Production",
         "official_profile": "https://www.kenproduction.co.jp/talent/32",
         "social": [],
         "field_status": {
@@ -10495,7 +10496,7 @@
       },
       "profile": {
         "birthday": "11月15日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "アミューズクリエイティブスタジオ",
         "official_profile": "https://www.amuse.co.jp/artist/A8701/",
         "social": [],
@@ -10551,7 +10552,7 @@
       },
       "profile": {
         "birthday": "8月6日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "VIMS",
         "official_profile": "https://www.vims.co.jp/talent/351/",
         "social": [],
@@ -10607,8 +10608,8 @@
       },
       "profile": {
         "birthday": "5月18日",
-        "birthplace": "東京都",
-        "agency": "賢プロダクション",
+        "birthplace": "东京都",
+        "agency": "Ken Production",
         "official_profile": "https://www.kenproduction.co.jp/talent/169",
         "social": [],
         "field_status": {
@@ -10662,8 +10663,8 @@
       },
       "profile": {
         "birthday": "9月14日",
-        "birthplace": "東京都",
-        "agency": "大沢事務所",
+        "birthplace": "东京都",
+        "agency": "大泽事务所",
         "official_profile": "https://osawa-inc.co.jp/women/ishigamishizuka/",
         "social": [],
         "field_status": {
@@ -10718,7 +10719,7 @@
       },
       "profile": {
         "birthday": "1月2日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "81 Produce",
         "official_profile": "https://www.81produce.co.jp/dcms_plusdb/index.php/item?id=252",
         "social": [],
@@ -10824,7 +10825,7 @@
       },
       "profile": {
         "birthday": "5月19日",
-        "birthplace": "岡山県",
+        "birthplace": "冈山县",
         "agency": "クレイジーボックス",
         "official_profile": "https://crazy-box.co.jp/talent/%E5%A4%A7%E5%A1%9A%E8%8A%B3%E5%BF%A0/",
         "social": [],
@@ -10880,7 +10881,7 @@
       },
       "profile": {
         "birthday": "2月1日",
-        "birthplace": "埼玉県",
+        "birthplace": "埼玉县",
         "agency": "ボイスキット",
         "official_profile": "https://voicekit.jp/talent/izawashiori/",
         "social": [],
@@ -10936,7 +10937,7 @@
       },
       "profile": {
         "birthday": "9月29日",
-        "birthplace": "神奈川県",
+        "birthplace": "神奈川县",
         "agency": "tomorrow jam",
         "official_profile": "https://tomorrowjam.jp/talent/hanamori-yumiri/",
         "social": [],
@@ -10991,8 +10992,8 @@
       },
       "profile": {
         "birthday": "1月14日",
-        "birthplace": "神奈川県",
-        "agency": "賢プロダクション",
+        "birthplace": "神奈川县",
+        "agency": "Ken Production",
         "official_profile": "https://yuhko-kaida.com/profile.html",
         "social": [],
         "field_status": {
@@ -11047,7 +11048,7 @@
       },
       "profile": {
         "birthday": "12月16日",
-        "birthplace": "東京都",
+        "birthplace": "东京都",
         "agency": "アプトプロ",
         "official_profile": "https://aptepro.jp/talents/a_sekine.html",
         "social": [],
@@ -11090,5 +11091,5 @@
       }
     }
   ],
-  "build_id": "34f70d142dc8174f847e"
+  "build_id": "007e36196b3658051be5"
 }

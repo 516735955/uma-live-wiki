@@ -96,6 +96,17 @@ def cast_characters_for_session(
     return character_ids
 
 
+def birthplace_zh(value: str) -> str:
+    place = value.partition("{{")[0].strip().replace("みどり市", "绿市")
+    return place.translate(str.maketrans("県岡広島呉徳愛宮葉曽現東戸歳縄沢須賀馬長鳥児浜庫", "县冈广岛吴德爱宫叶曾现东户岁绳泽须贺马长鸟儿滨库"))
+
+
+def agency_label(value: str, labels: dict[str, str]) -> str:
+    for source, target in labels.items():
+        value = value.replace(source, target)
+    return value
+
+
 class IdentityIndex:
     def __init__(self, characters: list[dict[str, pipeline_common.Any]], voice_list: list[dict[str, pipeline_common.Any]], photos: dict[str, pipeline_common.Any], overrides: dict[str, pipeline_common.Any], identity_registry: dict[str, pipeline_common.Any], details: dict[str, pipeline_common.Any] | None = None):
         self.characters = characters
@@ -259,8 +270,8 @@ class IdentityIndex:
                 "identity": {"zh": detail.get("name_zh") or record["zh"], "ja": detail.get("name_ja") or record["ja"], "kana": detail.get("kana") or "", "aliases": aliases},
                 "profile": {
                     "birthday": detail.get("birthday") or photo.get("birth") or "",
-                    "birthplace": detail.get("birthplace") or "",
-                    "agency": detail.get("agency") or "",
+                    "birthplace": birthplace_zh(detail.get("birthplace") or ""),
+                    "agency": agency_label(detail.get("agency") or "", self.overrides.get("agency_labels", {})),
                     "official_profile": detail.get("official_profile") or "",
                     "social": detail.get("social") or [],
                     "field_status": detail.get("field_status") or {},
@@ -459,15 +470,16 @@ def make_cast(items: pipeline_common.Iterable[dict[str, pipeline_common.Any]], i
             # a voice-actor identity or character relationship.  This is
             # consumed as an unresolved/guest row by the event UI and can be
             # resolved later when the canonical registry gains an alias.
+            guest = item.get("person_type") == "external_guest" or role in identities.overrides.get("guest_roles_zh", {}) or role == "[Alexandros]"
             out.append({
                 "voice_actor_id": "",
-                "name": name,
+                "name": identities.overrides.get("guest_names_zh", {}).get(name, name),
                 "character_id": "",
-                "role": role,
+                "role": identities.overrides.get("guest_roles_zh", {}).get(role, role),
                 "evidence": str(item.get("source_kind") or evidence),
                 "source_url": str(item.get("source_url") or source_url),
-                "person_type": "unresolved_cast",
-                "resolution": "unresolved",
+                "person_type": "external_guest" if guest else "unresolved_cast",
+                "resolution": "external" if guest else "unresolved",
                 **({'participation_label': item['participation_label']} if item.get('participation_label') else {}),
             })
             continue

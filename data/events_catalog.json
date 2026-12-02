@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T01:26:58+00:00",
+  "generated_at": "2026-12-02T12:25:04+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -12,17 +12,17 @@
     }
   },
   "coverage": {
-    "events": 519,
+    "events": 520,
     "by_kind": {
       "concert": 48,
-      "official_program": 272,
+      "official_program": 273,
       "onsite": 199
     },
     "by_mode": {
-      "online": 273,
+      "online": 274,
       "onsite": 246
     },
-    "official_programs": 255,
+    "official_programs": 256,
     "unresolved_cast_names": 0,
     "google_setlists": {
       "blocks": 158,
@@ -4844,18 +4844,22 @@
           ]
         },
         {
-          "voice_actor_id": "",
-          "name": "Misaki Akiyama",
-          "character_id": "",
-          "role": "Believe",
+          "voice_actor_id": "va-0136",
+          "name": "秋山实咲",
+          "character_id": "believe",
+          "role": "信念",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
           "evidence_sources": [
             {
               "kind": "community_archive",
               "url": "https://umamusu.wiki/PakaLive_TV_Dash"
+            },
+            {
+              "kind": "official_youtube",
+              "url": "https://www.youtube.com/watch?v=9yqgwmWVSlI"
             }
           ]
         },
@@ -4900,30 +4904,14 @@
           ]
         },
         {
-          "voice_actor_id": "va-0136",
-          "name": "秋山实咲",
-          "character_id": "believe",
-          "role": "信念",
-          "evidence": "official_youtube",
-          "source_url": "https://www.youtube.com/watch?v=9yqgwmWVSlI",
-          "person_type": "voice_actor",
-          "resolution": "resolved",
-          "evidence_sources": [
-            {
-              "kind": "official_youtube",
-              "url": "https://www.youtube.com/watch?v=9yqgwmWVSlI"
-            }
-          ]
-        },
-        {
           "voice_actor_id": "",
-          "name": "Reika Okabe",
+          "name": "冈部玲子",
           "character_id": "",
-          "role": "Horse Racing Caster",
+          "role": "赛马节目主持人",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -5126,6 +5114,84 @@
       "localization_state": "complete"
     },
     {
+      "id": "pakatube-20261128-super-bunny-man",
+      "title": "【Super Bunny Man】梦之旅和黄金旅程的游戏实况",
+      "date": "2026-11-28",
+      "end_date": "2026-11-28",
+      "kind": "official_program",
+      "mode": "online",
+      "series_id": "pakatube-character-program",
+      "venue": "在线播出",
+      "cast_status": "character_only",
+      "cast": [],
+      "character_ids": [
+        "dreamjourney",
+        "staygold"
+      ],
+      "sessions": [
+        {
+          "id": "pakatube-20261128-super-bunny-man-session-1",
+          "label": "本期节目",
+          "date": "2026-11-28",
+          "songs": [],
+          "character_ids": [
+            "dreamjourney",
+            "staygold"
+          ],
+          "cast": [],
+          "time_precision": "minute",
+          "source_time_text": "1795860002.0",
+          "published_time": "19:00",
+          "published_date": "2026-11-28",
+          "publication_source_url": "https://www.youtube.com/watch?v=93uysY6hnww",
+          "id_aliases": [],
+          "setlist_status": "none"
+        }
+      ],
+      "media": [
+        {
+          "url": "https://www.youtube.com/watch?v=93uysY6hnww",
+          "label": "官方视频",
+          "video_id": "93uysY6hnww",
+          "duration": 1710,
+          "image": "https://i.ytimg.com/vi/93uysY6hnww/maxresdefault.jpg"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=93uysY6hnww"
+        }
+      ],
+      "legacy_url": "",
+      "image": "https://i.ytimg.com/vi/93uysY6hnww/maxresdefault.jpg",
+      "summary": "梦之旅和黄金旅程一起挑战合作游戏《Super Bunny Man》。本期视频也附有黄金船与草上飞此前游玩的前后篇及花絮。",
+      "schedule_status": "scheduled",
+      "metadata_status": "complete",
+      "title_aliases": [],
+      "id_aliases": [],
+      "legacy_aliases": [],
+      "setlist_status": "none",
+      "venue_raw": "在线播出",
+      "venue_id": "",
+      "venue_zh": "在线播出",
+      "venue_ja": "在线播出",
+      "venue_city": "",
+      "venue_country": "",
+      "venue_aliases": [
+        "在线播出"
+      ],
+      "venue_sources": [],
+      "time_source": null,
+      "time_precision": "minute",
+      "title_ja": "【Super Bunny Man】ジャーニーとステゴがゲーム実況だ！",
+      "summary_ja": "オマエら！ ジャーニーとステゴが「Super Bunny Man」をプレイするぞ！ ▼ゴルシちゃんとグラスがプレイした前回の「Super Bunny Man」も見てくれよな！ ・前編",
+      "title_zh": "【Super Bunny Man】梦之旅和黄金旅程的游戏实况",
+      "summary_zh": "梦之旅和黄金旅程一起挑战合作游戏《Super Bunny Man》。本期视频也附有黄金船与草上飞此前游玩的前后篇及花絮。",
+      "localization_state": "complete"
+    },
+    {
       "id": "all-night-nippon-gold-004",
       "title": "赛马娘 All Night Nippon GOLD 第4期",
       "date": "2026-11-27",
@@ -5191,8 +5257,8 @@
           "role": "[Alexandros]",
           "evidence": "official_announcement",
           "source_url": "https://umamusume.jp/news/detail?id=3528",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "official_announcement",
@@ -5265,8 +5331,8 @@
               "role": "[Alexandros]",
               "evidence": "official_announcement",
               "source_url": "https://umamusume.jp/news/detail?id=3528",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "official_announcement",
@@ -8720,11 +8786,11 @@
           "voice_actor_id": "",
           "name": "M・A・O",
           "character_id": "",
-          "role": "ペコリーヌ",
+          "role": "佩可莉姆",
           "evidence": "official_external",
           "source_url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "official_external",
@@ -8736,11 +8802,11 @@
           "voice_actor_id": "",
           "name": "伊藤美来",
           "character_id": "",
-          "role": "コッコロ",
+          "role": "可可萝",
           "evidence": "official_external",
           "source_url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "official_external",
@@ -8752,11 +8818,11 @@
           "voice_actor_id": "",
           "name": "立花理香",
           "character_id": "",
-          "role": "キャル",
+          "role": "凯露",
           "evidence": "official_external",
           "source_url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "official_external",
@@ -8847,11 +8913,11 @@
               "voice_actor_id": "",
               "name": "M・A・O",
               "character_id": "",
-              "role": "ペコリーヌ",
+              "role": "佩可莉姆",
               "evidence": "official_external",
               "source_url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "official_external",
@@ -8863,11 +8929,11 @@
               "voice_actor_id": "",
               "name": "伊藤美来",
               "character_id": "",
-              "role": "コッコロ",
+              "role": "可可萝",
               "evidence": "official_external",
               "source_url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "official_external",
@@ -8879,11 +8945,11 @@
               "voice_actor_id": "",
               "name": "立花理香",
               "character_id": "",
-              "role": "キャル",
+              "role": "凯露",
               "evidence": "official_external",
               "source_url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "official_external",
@@ -11813,11 +11879,11 @@
           "voice_actor_id": "",
           "name": "浅川",
           "character_id": "",
-          "role": "Netkeiba Editorial Team writer",
+          "role": "netkeiba 编辑部撰稿人",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -13925,11 +13991,11 @@
           "voice_actor_id": "",
           "name": "松本圭太",
           "character_id": "",
-          "role": "Ramen Walker Magazine Producer",
+          "role": "《Ramen Walker》制作人",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -14063,11 +14129,11 @@
               "voice_actor_id": "",
               "name": "松本圭太",
               "character_id": "",
-              "role": "Ramen Walker Magazine Producer",
+              "role": "《Ramen Walker》制作人",
               "evidence": "community_archive",
               "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "community_archive",
@@ -14192,13 +14258,13 @@
         },
         {
           "voice_actor_id": "",
-          "name": "オーイシマサヨシ",
+          "name": "大石昌良",
           "character_id": "",
-          "role": "ゲスト",
+          "role": "嘉宾",
           "evidence": "official_youtube",
           "source_url": "https://www.youtube.com/watch?v=k66w0hd_6Ms",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "official_youtube",
@@ -14266,13 +14332,13 @@
             },
             {
               "voice_actor_id": "",
-              "name": "オーイシマサヨシ",
+              "name": "大石昌良",
               "character_id": "",
-              "role": "ゲスト",
+              "role": "嘉宾",
               "evidence": "official_youtube",
               "source_url": "https://www.youtube.com/watch?v=k66w0hd_6Ms",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "official_youtube",
@@ -15472,11 +15538,11 @@
           "voice_actor_id": "",
           "name": "近藤智樹",
           "character_id": "",
-          "role": "Ramen Walker Magazine Editor-in-Chief",
+          "role": "《Ramen Walker》总编辑",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -15610,11 +15676,11 @@
               "voice_actor_id": "",
               "name": "近藤智樹",
               "character_id": "",
-              "role": "Ramen Walker Magazine Editor-in-Chief",
+              "role": "《Ramen Walker》总编辑",
               "evidence": "community_archive",
               "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "community_archive",
@@ -19977,11 +20043,11 @@
           "voice_actor_id": "",
           "name": "福原直英",
           "character_id": "",
-          "role": "Former FujiTV Color Commentator",
+          "role": "富士电视台前赛事解说",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -20115,11 +20181,11 @@
               "voice_actor_id": "",
               "name": "福原直英",
               "character_id": "",
-              "role": "Former FujiTV Color Commentator",
+              "role": "富士电视台前赛事解说",
               "evidence": "community_archive",
               "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "community_archive",
@@ -21282,11 +21348,11 @@
           "voice_actor_id": "",
           "name": "角田晃一",
           "character_id": "",
-          "role": "Jockey for Fuji Kiseki and Jungle Pocket",
+          "role": "富士奇石、森林宝穴的骑手",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -21420,11 +21486,11 @@
               "voice_actor_id": "",
               "name": "角田晃一",
               "character_id": "",
-              "role": "Jockey for Fuji Kiseki and Jungle Pocket",
+              "role": "富士奇石、森林宝穴的骑手",
               "evidence": "community_archive",
               "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "community_archive",
@@ -22943,11 +23009,11 @@
           "voice_actor_id": "",
           "name": "板津雄志",
           "character_id": "",
-          "role": "Sankei Sports Journalist",
+          "role": "《产经体育》记者",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -23081,11 +23147,11 @@
               "voice_actor_id": "",
               "name": "板津雄志",
               "character_id": "",
-              "role": "Sankei Sports Journalist",
+              "role": "《产经体育》记者",
               "evidence": "community_archive",
               "source_url": "https://umamusu.wiki/PakaLive_TV_Dash",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "community_archive",
@@ -46589,7 +46655,6 @@
       "cast_status": "character_only",
       "cast": [],
       "character_ids": [
-        "goldship",
         "verxina",
         "hokkotarumae",
         "copanorickey",
@@ -46602,7 +46667,6 @@
           "date": "2025-05-17",
           "songs": [],
           "character_ids": [
-            "goldship",
             "verxina",
             "hokkotarumae",
             "copanorickey",
@@ -47402,8 +47466,8 @@
           "role": "[Alexandros]",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -47413,13 +47477,13 @@
         },
         {
           "voice_actor_id": "",
-          "name": "白井眞輝",
+          "name": "白井真辉",
           "character_id": "",
           "role": "[Alexandros]",
           "evidence": "community_archive",
           "source_url": "https://umamusu.wiki/PakaLive_TV",
-          "person_type": "unresolved_cast",
-          "resolution": "unresolved",
+          "person_type": "external_guest",
+          "resolution": "external",
           "evidence_sources": [
             {
               "kind": "community_archive",
@@ -47601,8 +47665,8 @@
               "role": "[Alexandros]",
               "evidence": "community_archive",
               "source_url": "https://umamusu.wiki/PakaLive_TV",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "community_archive",
@@ -47612,13 +47676,13 @@
             },
             {
               "voice_actor_id": "",
-              "name": "白井眞輝",
+              "name": "白井真辉",
               "character_id": "",
               "role": "[Alexandros]",
               "evidence": "community_archive",
               "source_url": "https://umamusu.wiki/PakaLive_TV",
-              "person_type": "unresolved_cast",
-              "resolution": "unresolved",
+              "person_type": "external_guest",
+              "resolution": "external",
               "evidence_sources": [
                 {
                   "kind": "community_archive",
@@ -192462,5 +192526,5 @@
       "localization_state": "complete"
     }
   ],
-  "build_id": "34f70d142dc8174f847e"
+  "build_id": "007e36196b3658051be5"
 }

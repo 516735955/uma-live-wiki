@@ -3021,7 +3021,46 @@
     "official-special-20240724-tif-presents-one-song-fes": "live-other-2024-07-25-tif-presents-one-song-fes",
     "live-other-2025-04-27-tv-vol-52": "paka-live-tv-052"
   },
+  "agency_labels": {
+    "青二プロダクション": "青二事务所",
+    "アーツビジョン": "ARTSVISION",
+    "東京俳優生活協同組合": "东京俳优生活协同组合",
+    "アイムエンタープライズ": "I'm Enterprise",
+    "81プロデュース": "81 Produce",
+    "マウスプロモーション": "Mausu Promotion",
+    "賢プロダクション": "Ken Production",
+    "ラクーンドッグ": "Raccoon Dog",
+    "ヴィムス": "VIMS",
+    "大沢事務所": "大泽事务所",
+    "ソニー・ミュージックアーティスツ": "Sony Music Artists",
+    "フリーランス": "自由职业",
+    "フリー": "自由职业",
+    "業務提携": "业务合作",
+    "最終所属": "最后所属",
+    "ナレーション部門のみ": "仅限旁白业务",
+    "声優：": "声优："
+  },
+  "guest_names_zh": {
+    "Reika Okabe": "冈部玲子",
+    "オーイシマサヨシ": "大石昌良",
+    "白井眞輝": "白井真辉"
+  },
+  "guest_roles_zh": {
+    "Horse Racing Caster": "赛马节目主持人",
+    "Netkeiba Editorial Team writer": "netkeiba 编辑部撰稿人",
+    "Ramen Walker Magazine Producer": "《Ramen Walker》制作人",
+    "Ramen Walker Magazine Editor-in-Chief": "《Ramen Walker》总编辑",
+    "Former FujiTV Color Commentator": "富士电视台前赛事解说",
+    "Jockey for Fuji Kiseki and Jungle Pocket": "富士奇石、森林宝穴的骑手",
+    "Sankei Sports Journalist": "《产经体育》记者",
+    "ゲスト": "嘉宾",
+    "アシスタント": "助理主持",
+    "ペコリーヌ": "佩可莉姆",
+    "コッコロ": "可可萝",
+    "キャル": "凯露"
+  },
   "voice_aliases": {
+    "Misaki Akiyama": "秋山实咲",
     "佐伯伊織(NU-KO)": "佐伯伊織",
     "高橋未奈美": "髙橋ミナミ",
     "⻑江里加": "長江里加",
@@ -4418,6 +4457,7 @@
     "シオン": "winvariation",
     "オルフェ": "orfevre",
     "ジャーニー": "dreamjourney",
+    "ステゴ": "staygold",
     "ゴルシ": "goldship",
     "ゴルシちゃん": "goldship"
   },

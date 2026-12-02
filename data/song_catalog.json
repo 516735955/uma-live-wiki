@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T01:26:58+00:00",
+  "generated_at": "2026-12-02T12:25:04+00:00",
   "coverage": {
     "songs": 1044,
     "versions": 2175,
@@ -177885,17 +177885,17 @@
             {
               "role": "lyricist",
               "role_label": "作词",
-              "creator_id": "creator-9d9f574dfe"
+              "name": "作者不详",
+              "credit_note": true
             },
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-9d9f574dfe"
+              "name": "作者不详",
+              "credit_note": true
             }
           ],
-          "creator_ids": [
-            "creator-9d9f574dfe"
-          ],
+          "creator_ids": [],
           "lyrics_ref": "song-014c752072-v-014c752072",
           "has_lyrics": true,
           "has_timing": false
@@ -177905,9 +177905,7 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-014c752072-v-014c752072",
-      "creator_ids": [
-        "creator-9d9f574dfe"
-      ],
+      "creator_ids": [],
       "has_lyrics": true
     },
     {
@@ -198103,18 +198101,17 @@
             {
               "role": "lyricist",
               "role_label": "作词",
-              "creator_id": "creator-aa29e79c74"
+              "name": "作者不详",
+              "credit_note": true
             },
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-19a21d19bf"
+              "name": "日本传统童谣",
+              "credit_note": true
             }
           ],
-          "creator_ids": [
-            "creator-19a21d19bf",
-            "creator-aa29e79c74"
-          ],
+          "creator_ids": [],
           "lyrics_ref": "song-73e5eac0cb-v-73e5eac0cb",
           "has_lyrics": true,
           "has_timing": false
@@ -198124,10 +198121,7 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-73e5eac0cb-v-73e5eac0cb",
-      "creator_ids": [
-        "creator-19a21d19bf",
-        "creator-aa29e79c74"
-      ],
+      "creator_ids": [],
       "has_lyrics": true
     },
     {
@@ -206357,18 +206351,17 @@
             {
               "role": "lyricist",
               "role_label": "作词",
-              "creator_id": "creator-aa29e79c74"
+              "name": "作者不详",
+              "credit_note": true
             },
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-19a21d19bf"
+              "name": "日本传统童谣",
+              "credit_note": true
             }
           ],
-          "creator_ids": [
-            "creator-19a21d19bf",
-            "creator-aa29e79c74"
-          ],
+          "creator_ids": [],
           "lyrics_ref": "song-5e40339d93-v-5e40339d93",
           "has_lyrics": true,
           "has_timing": false
@@ -206378,10 +206371,7 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-5e40339d93-v-5e40339d93",
-      "creator_ids": [
-        "creator-19a21d19bf",
-        "creator-aa29e79c74"
-      ],
+      "creator_ids": [],
       "has_lyrics": true
     },
     {
@@ -261325,5 +261315,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "34f70d142dc8174f847e"
+  "build_id": "007e36196b3658051be5"
 }
