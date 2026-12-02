@@ -216,7 +216,7 @@ exports.createService = function (deps) {
     if (known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
       return Promise.resolve(known.restore(known.text));
     return new Promise((resolve) => {
-      const protectedText = terms.protect(text);
+      const protectedText = terms.forTranslation(text);
       fetchTranslation(protectedText.text, signal)
         .then(async (j) => {
           try {
@@ -334,7 +334,7 @@ exports.createService = function (deps) {
     // translate multiple short text runs in one Baidu request (newline-joined)
     if (!lines.length) return finish([], false);
     const protectedLines = lines.map((line, index) =>
-      terms.protect(line, String(index).padStart(4, "0")),
+      terms.forTranslation(line, String(index)),
     );
     const text = protectedLines.map((line) => line.text).join("\n");
     if (text.length > 950 || Buffer.byteLength(text) > 5500) return fallback();
@@ -508,7 +508,7 @@ exports.createService = function (deps) {
       const query = cur
         .concat(r)
         .map(
-            (run, index) => terms.protect(run.text, String(index)).text,
+            (run, index) => terms.forTranslation(run.text, String(index)).text,
         )
         .join("\n");
       if (

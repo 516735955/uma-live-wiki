@@ -79,6 +79,12 @@ async function main() {
     const namedFacts = await article('<p>・架空名 2026/11/16 12:00</p>', null);
     assert.strictEqual(namedFacts.queries.length, 0, 'known names and dates need no provider request');
     assert.strictEqual(namedFacts.data.message_zh, '<p>・名称 2026/11/16 12:00</p>');
+    const numbers = '<p>架空名は3月に12回登場します。</p>';
+    const natural = await article(numbers, '名称在3月登场12次。');
+    assert.deepStrictEqual(natural.queries, ['名称は3月に12回登場します。']);
+    assert.strictEqual(natural.data.translation_state, 'complete');
+    assert.strictEqual((await article(numbers, '名称在3月登场2次。')).data.translation_state, 'partial');
+    assert.strictEqual((await article(numbers, '某人在3月登场12次。')).data.translation_state, 'partial');
     const failed = await article('<p>お知らせ</p>', null);
     const repeated = await article('<p>お知らせ</p><p>お知らせ</p>', '通知');
     assert.deepStrictEqual(repeated.queries, ['お知らせ'], 'repeated article paragraphs consume one provider translation');

@@ -66,7 +66,7 @@ function createTerms(terms) {
   const pattern = new RegExp(terms.map((term) => term.ja.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
   const facts = '(?:\\d{4}/)?\\d{1,2}/\\d{1,2}\\s+\\d{1,2}:\\d{2}|[+-]?\\d+(?:[,./:]\\d+)*';
   const protectedPattern = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source + '|' + facts, 'g');
-  const revision = crypto.createHash('sha256').update('alphabetic-facts-v3:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
+  const revision = crypto.createHash('sha256').update('numeric-prose-v4:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
   function letters(number) {
     let result = '';
     do { result = String.fromCharCode(65 + number % 26) + result; number = Math.floor(number / 26) - 1; } while (number >= 0);
@@ -87,6 +87,16 @@ function createTerms(terms) {
         .map(part => part.startsWith('<') || /^https?:\/\//.test(part)
           ? part : part.replace(pattern, name => byName.get(name)))
         .join('');
+    },
+    forTranslation(source, namespace = '') {
+      const protectedText = this.protect(source, namespace);
+      if (protectedText.count < 2 || !/\d/.test(source) || /https?:\/\//i.test(source)) return protectedText;
+      // In numeric prose consecutive placeholders get merged or dropped by the provider.
+      const text = this.normalize(source);
+      return {
+        text,
+        restore: result => this.matchesSource(source, result) ? result : null,
+      };
     },
     protect(source, namespace = '') {
       const replacements = [];
