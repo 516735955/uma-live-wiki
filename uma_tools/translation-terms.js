@@ -66,7 +66,8 @@ function createTerms(terms) {
   const pattern = new RegExp(terms.map((term) => term.ja.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
   const facts = '(?:\\d{4}/)?\\d{1,2}/\\d{1,2}\\s+\\d{1,2}:\\d{2}|[+-]?\\d+(?:[,./:]\\d+)*';
   const protectedPattern = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source + '|' + facts, 'g');
-  const revision = crypto.createHash('sha256').update('numeric-prose-v4:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
+  const namesAndUrls = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source, 'g');
+  const revision = crypto.createHash('sha256').update('numeric-prose-v5:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
   function letters(number) {
     let result = '';
     do { result = String.fromCharCode(65 + number % 26) + result; number = Math.floor(number / 26) - 1; } while (number >= 0);
@@ -92,15 +93,11 @@ function createTerms(terms) {
       const protectedText = this.protect(source, namespace);
       if (protectedText.count < 2 || !/\d/.test(source) || /https?:\/\//i.test(source)) return protectedText;
       // In numeric prose consecutive placeholders get merged or dropped by the provider.
-      const text = this.normalize(source);
-      return {
-        text,
-        restore: result => this.matchesSource(source, result) ? result : null,
-      };
+      return this.protect(source, namespace, false);
     },
-    protect(source, namespace = '') {
+    protect(source, namespace = '', protectNumbers = true) {
       const replacements = [];
-      const text = String(source).replace(protectedPattern, (name) => {
+      const text = String(source).replace(protectNumbers ? protectedPattern : namesAndUrls, (name) => {
         // Numeric identifiers lose repeated zeroes in real long-form translations.
         const prefix = namespace === '' ? '' : letters(Number(namespace)) + 'Z';
         const token = 'ZXQNAME' + prefix + letters(replacements.length) + 'QXZ';
