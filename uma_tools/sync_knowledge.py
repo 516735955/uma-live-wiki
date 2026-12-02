@@ -163,6 +163,7 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
             'event-images': {'catalogs'},
             'entity-localization': {'characters', 'horse-profiles', 'anime', 'anime-build'},
             'music-build': {'catalogs', 'music-metadata', 'voice-profiles'},
+            'anime-watch': {'anime'}, 'anime-credits': {'anime', 'anime-watch'},
             'anime-build': {'anime', 'anime-watch', 'anime-credits', 'music-build'},
             'search-pronunciations': {'catalogs', 'event-localization', 'entity-localization', 'music-build', 'anime-build'},
         }
