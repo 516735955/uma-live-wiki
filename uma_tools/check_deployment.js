@@ -105,9 +105,24 @@ async function main() {
 
   const missingAsset = await request('/__deployment_missing__.js');
   check(missingAsset.status === 404, '不存在的静态资源未返回 404', 'HTTP ' + missingAsset.status);
-  for (const route of ['/zh-Hans/music/songs', '/zh-Hans/music/albums', '/zh-Hans/database/characters']) {
+  for (const route of ['/zh-Hans/music/songs', '/zh-Hans/database/characters']) {
     const result = await request(route);
     check(result.status === 200 && result.body === page.body, '直链未返回当前页面入口', route + ' HTTP ' + result.status);
+  }
+  const albumPage = await request('/zh-Hans/music/albums');
+  check(albumPage.status === 200 && albumPage.body.includes('name="uma-release" content="' + commit + '"') &&
+    /id=["']app["']/.test(albumPage.body) && albumPage.body.includes(stylesheet) &&
+    albumPage.body.includes(manifest.assets['/uma_tools/app.js']),
+    '专辑直链未返回当前页面入口', 'HTTP ' + albumPage.status);
+  if (page.body.includes('<!-- album directory bootstrap -->')) {
+    const embedded = /<script type="application\/json" id="uma-album-entry">(.*?)<\/script>/s.exec(albumPage.body);
+    try {
+      const albums = JSON.parse(embedded?.[1] || 'null');
+      check(albums?.page === 1 && albums.items?.length > 0 &&
+        albumPage.body.includes('data-album-entry'), '专辑首屏缺少可直接显示的目录数据');
+    } catch (_) {
+      check(false, '专辑首屏目录数据格式无效');
+    }
   }
   await checkJson('/api/home-summary', (payload) => payload.stats && payload.stats.songs > 0);
   for (const domain of ['events', 'songs', 'albums', 'creators']) {
