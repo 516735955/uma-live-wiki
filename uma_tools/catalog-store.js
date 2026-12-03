@@ -438,6 +438,8 @@ function albumSummary(album) {
     name: album.name,
     count: album.count,
     cover: album.cover,
+    cover_previews: album.cover_previews,
+    cover_tint: album.cover_tint,
     release: album.release,
     company: album.company,
     catalog: album.catalog,
@@ -458,12 +460,15 @@ class CatalogStore {
 
   async fileSignature() {
     if (this.signatureCheckedAt && Date.now() - this.signatureCheckedAt < 100) return this.checkedSignature;
-    const stats = await Promise.all(CATALOG_FILES.concat(MUSIC_SOURCE_FILES, CHARACTER_INDEX_FILE).map((name) => fs.promises.stat(path.join(this.dataDir, name))));
-    const pending = await fs.promises.stat(path.join(this.dataDir, 'auto_update/catalog_pending.json')).catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
-    const eventImages = await fs.promises.stat(path.join(this.dataDir, EVENT_IMAGE_MAP)).catch(() => null);
-    const venueProfiles = await fs.promises.stat(path.join(this.dataDir, VENUE_PROFILE_FILE)).catch(() => null);
-    const venueLocalizations = await fs.promises.stat(path.join(this.dataDir, VENUE_LOCALIZATION_FILE)).catch(() => null);
-    const anime = await fs.promises.stat(path.join(this.dataDir, 'anime_catalog.json')).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
+    const required = CATALOG_FILES.concat(MUSIC_SOURCE_FILES, CHARACTER_INDEX_FILE);
+    const optional = ['auto_update/catalog_pending.json', EVENT_IMAGE_MAP, VENUE_PROFILE_FILE, VENUE_LOCALIZATION_FILE, 'anime_catalog.json'];
+    const [stats, [pending, eventImages, venueProfiles, venueLocalizations, anime]] = await Promise.all([
+      Promise.all(required.map(name => fs.promises.stat(path.join(this.dataDir, name)))),
+      Promise.all(optional.map(name => fs.promises.stat(path.join(this.dataDir, name)).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+        return null;
+      })))
+    ]);
     this.checkedSignature = stats.map((stat) => stat.size + ':' + stat.mtimeMs).join('|') + ':' + (pending ? pending.mtimeMs + ':' + pending.size : 'published') + ':' + (eventImages ? eventImages.mtimeMs + ':' + eventImages.size : 'no-event-images');
     this.checkedSignature += ':' + (venueProfiles ? venueProfiles.mtimeMs + ':' + venueProfiles.size : 'no-venue-profiles');
     this.checkedSignature += ':' + (venueLocalizations ? venueLocalizations.mtimeMs + ':' + venueLocalizations.size : 'no-venue-localizations');
@@ -515,19 +520,26 @@ class CatalogStore {
     const voicesDoc = JSON.parse(texts[5]);
     const albums = JSON.parse(texts[6]);
     const musicCreatorsDoc = JSON.parse(texts[7]);
-    const lyricsDoc = JSON.parse(texts[8]);
-    const timingsDoc = JSON.parse(texts[9]);
-    const animeText = await fs.promises.readFile(path.join(this.dataDir, 'anime_catalog.json'), 'utf8').catch(error => { if (error.code === 'ENOENT') return '{}'; throw error; });
-    const venueProfileText = await fs.promises.readFile(path.join(this.dataDir, VENUE_PROFILE_FILE), 'utf8').catch(error => { if (error.code === 'ENOENT') return '{}'; throw error; });
-    const venueProfiles = (JSON.parse(venueProfileText).profiles) || {};
-    const venueLocalizationText = await fs.promises.readFile(path.join(this.dataDir, VENUE_LOCALIZATION_FILE), 'utf8').catch(error => { if (error.code === 'ENOENT') return '{}'; throw error; });
-    const venueLocalizations = JSON.parse(venueLocalizationText).records || {};
-    const classifyAlbum = createClassification(JSON.parse(animeText), songsDoc.songs || [], albumWork);
+    const readOptional = file => fs.promises.readFile(path.join(this.dataDir, file), 'utf8').catch(error => {
+      if (error.code === 'ENOENT') return '{}';
+      throw error;
+    });
+    let animeText = await readOptional('anime_relation_index.json');
+    let classification = JSON.parse(animeText).music_classification;
+    if (!classification) {
+      animeText = await readOptional('anime_catalog.json');
+      classification = JSON.parse(animeText);
+    }
+    let lyricsDoc, timingsDoc;
+    const [venueProfileText, venueLocalizationText] = await Promise.all([
+      readOptional(VENUE_PROFILE_FILE), readOptional(VENUE_LOCALIZATION_FILE)
+    ]);
+    const classifyAlbum = createClassification(classification, songsDoc.songs || [], albumWork);
     const music = {
       creatorsById: new Map((musicCreatorsDoc.creators || []).map((creator) => [String(creator.id), creator])),
-      lyrics: lyricsDoc.versions || {},
-      lyricDocuments: lyricsDoc.documents || {},
-      timings: timingsDoc.versions || {}
+      get lyrics() { return (lyricsDoc ||= JSON.parse(texts[8])).versions || {}; },
+      get lyricDocuments() { return (lyricsDoc ||= JSON.parse(texts[8])).documents || {}; },
+      get timings() { return (timingsDoc ||= JSON.parse(texts[9])).versions || {}; }
     };
     const buildIds = new Set([
       eventsDoc.build_id,
@@ -616,18 +628,25 @@ class CatalogStore {
         character_ids: song.released_character_ids || [...new Set(vocalists.map(row => row.character_id).filter(Boolean))],
         voice_actor_ids: song.released_voice_actor_ids || [...new Set(vocalists.map(row => row.voice_actor_id).filter(Boolean))]
       }, music);
-      const search = searchText.fields([songSearchText(song, music), song.title, song.aliases, song.artists, ...summary.character_ids.map(id => charactersById.get(id)), ...summary.voice_actor_ids.map(id => actorsById.get(id)?.identity)]);
+      let search;
       summary.artist_names = summary.voice_actor_ids.map((id) => {
         const actor = actorsById.get(id);
         return actor && actor.identity && (actor.identity.zh || actor.identity.ja);
       }).filter(Boolean);
-      return { data: song, summary, search };
+      return { data: song, summary, get search() {
+        return (search ||= searchText.fields([
+          songSearchText(song, music), song.title, song.aliases, song.artists,
+          ...summary.character_ids.map(id => charactersById.get(id)),
+          ...summary.voice_actor_ids.map(id => actorsById.get(id)?.identity)
+        ]));
+      } };
     });
     const creatorRows = creators.map((creator) => {
       const search = searchText.fields([creatorSearchText(creator), creator.name, creator.aliases]);
       return { data: creator, summary: creatorSummary(creator, search), search };
     });
     const albumRowsIndexed = albumRows.map((album) => ({ data: album, summary: { ...albumSummary(album), ...classifyAlbum(album, stableAlbumId(album)) } }));
+    let venueIndex;
     const snapshot = {
       buildId: manifest.build_id + '-api' + CATALOG_RESPONSE_SCHEMA + '-' + sourceRevision,
       manifest,
@@ -644,7 +663,10 @@ class CatalogStore {
       }))),
       charactersById,
       eventRows,
-      venueIndex: venuesFromRows(eventRows, presentation.rawById, venueProfiles, venueLocalizations),
+      get venueIndex() {
+        return (venueIndex ||= venuesFromRows(eventRows, presentation.rawById,
+          JSON.parse(venueProfileText).profiles || {}, JSON.parse(venueLocalizationText).records || {}));
+      },
       songRows,
       creatorRows,
       music,

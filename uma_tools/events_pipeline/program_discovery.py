@@ -286,7 +286,7 @@ def discover_channel_feed(feed: str, limit: int) -> list[dict[str, pipeline_comm
         saved = pipeline_common.read_json(cache)
     except (OSError, ValueError):
         saved = {}
-    if saved.get('rows') and pipeline_common.time.time() < saved.get('next_at', 0):
+    if saved.get('rows') and saved.get('limit', 0) >= limit and pipeline_common.time.time() < saved.get('next_at', 0):
         recent = recent_channel_feed(feed)
         return DiscoveryRows({str(row['id']): row for row in [*saved['rows'], *recent]}.values(), recent.errors)
     command = yt_command(["--flat-playlist", "--playlist-end", str(limit), "--no-warnings", "--socket-timeout", "12", "--dump-json", url])
@@ -308,12 +308,13 @@ def discover_channel_feed(feed: str, limit: int) -> list[dict[str, pipeline_comm
         errors.append('official channel ' + feed + ': ' + error_reason(pipeline_common.subprocess.CalledProcessError(result.returncode, command, stderr=result.stderr)))
     if not rows:
         rows.extend(recent_channel_feed(feed))
-    if rows:
-        pipeline_common.atomic_json(cache, {'rows': rows, 'next_at': pipeline_common.time.time() + (6 * 3600 if errors else 7 * 86400),
-                                           'listing_warnings': errors})
-    elif saved.get('rows'):
-        return DiscoveryRows(saved['rows'], errors)
-    return DiscoveryRows(rows, errors if not rows else [])
+    if errors:
+        previous = saved.get('rows') or []
+        rows = list({str(row['id']): row for row in [*previous, *rows] if row.get('id')}.values())
+    elif rows:
+        pipeline_common.atomic_json(cache, {'rows': rows, 'limit': limit,
+                                           'next_at': pipeline_common.time.time() + 7 * 86400})
+    return DiscoveryRows(rows, errors)
 
 
 def recent_channel_feed(feed):

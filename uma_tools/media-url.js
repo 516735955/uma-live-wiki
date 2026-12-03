@@ -17,11 +17,12 @@
   }
   function url(value) {
     if (!value) return value;
-    const revision = document.querySelector('meta[name="uma-release"]')?.content || 'local';
+
     try {
       const target = new URL(value, location.href);
       if (target.origin !== location.origin || !/^\/(?:data|uma_tools\/img|album_covers|uma_avatars|uma_moe|uma_official|uma_va|video_thumbs)\//.test(target.pathname)) return value;
-      target.searchParams.set('v', revision);
+      if (!document.querySelector('meta[name="uma-release"]') && !target.searchParams.has('v'))
+        target.searchParams.set('v', 'local');
       return target.pathname + target.search + target.hash;
     } catch { return value; }
   }

@@ -92,7 +92,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-01/"
   ],
-  "cover_source": "https://p2.music.126.net/NY9mDi616DjmE0BsFu9G2w==/109951170973866055.jpg"
+  "cover_source": "https://p2.music.126.net/NY9mDi616DjmE0BsFu9G2w==/109951170973866055.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/9fca5f8d9ce94297831f-160.webp",
+   "320": "/album_covers/previews/9fca5f8d9ce94297831f-320.webp",
+   "480": "/album_covers/previews/9fca5f8d9ce94297831f-480.webp"
+  },
+  "cover_tint": "179,128,134"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 02",
@@ -182,7 +188,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-02/"
   ],
-  "cover_source": "https://p1.music.126.net/RZgaCnRGb93shYit-lLZ7Q==/109951170973854829.jpg"
+  "cover_source": "https://p1.music.126.net/RZgaCnRGb93shYit-lLZ7Q==/109951170973854829.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/1dbc6be55008626f1c92-160.webp",
+   "320": "/album_covers/previews/1dbc6be55008626f1c92-320.webp",
+   "480": "/album_covers/previews/1dbc6be55008626f1c92-480.webp"
+  },
+  "cover_tint": "205,137,147"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 03",
@@ -279,7 +291,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-03/"
   ],
-  "cover_source": "https://p1.music.126.net/ZpqU0PAXIQF7e59_Zlqm_Q==/109951170973790880.jpg"
+  "cover_source": "https://p1.music.126.net/ZpqU0PAXIQF7e59_Zlqm_Q==/109951170973790880.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/df975e8d85c0e349efa0-160.webp",
+   "320": "/album_covers/previews/df975e8d85c0e349efa0-320.webp",
+   "480": "/album_covers/previews/df975e8d85c0e349efa0-480.webp"
+  },
+  "cover_tint": "146,88,103"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 04",
@@ -383,7 +401,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-04/"
   ],
-  "cover_source": "https://p2.music.126.net/Xq0-ZspY3r_7nA2fM-4sQA==/109951170973794250.jpg"
+  "cover_source": "https://p2.music.126.net/Xq0-ZspY3r_7nA2fM-4sQA==/109951170973794250.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/afa510fc0455488a1c47-160.webp",
+   "320": "/album_covers/previews/afa510fc0455488a1c47-320.webp",
+   "480": "/album_covers/previews/afa510fc0455488a1c47-480.webp"
+  },
+  "cover_tint": "57,57,67"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 05",
@@ -448,7 +472,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-05/"
   ],
-  "cover_source": "https://p1.music.126.net/jiN0KbQYg0tH6Tp28PD_XQ==/109951170973792765.jpg"
+  "cover_source": "https://p1.music.126.net/jiN0KbQYg0tH6Tp28PD_XQ==/109951170973792765.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/e419777f8eb2f594a981-160.webp",
+   "320": "/album_covers/previews/e419777f8eb2f594a981-320.webp",
+   "480": "/album_covers/previews/e419777f8eb2f594a981-480.webp"
+  },
+  "cover_tint": "192,135,125"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 06",
@@ -1202,7 +1232,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-06/"
   ],
-  "cover_source": "https://p2.music.126.net/imVuGJY4lKGhFNadbhDbSg==/109951170973879475.jpg"
+  "cover_source": "https://p2.music.126.net/imVuGJY4lKGhFNadbhDbSg==/109951170973879475.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/501027735666f774d829-160.webp",
+   "320": "/album_covers/previews/501027735666f774d829-320.webp",
+   "480": "/album_covers/previews/501027735666f774d829-480.webp"
+  },
+  "cover_tint": "224,210,195"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 07",
@@ -1273,7 +1309,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-07/"
   ],
-  "cover_source": "https://p2.music.126.net/5SYwvzdrQ4xrhfvEQgssgQ==/109951170973786852.jpg"
+  "cover_source": "https://p2.music.126.net/5SYwvzdrQ4xrhfvEQgssgQ==/109951170973786852.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/10197c1807a2450ba4d9-160.webp",
+   "320": "/album_covers/previews/10197c1807a2450ba4d9-320.webp",
+   "480": "/album_covers/previews/10197c1807a2450ba4d9-480.webp"
+  },
+  "cover_tint": "135,91,116"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 08",
@@ -1362,7 +1404,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-08/"
   ],
-  "cover_source": "https://p1.music.126.net/u61WHBLZempoMXt2knYkWw==/109951170973797158.jpg"
+  "cover_source": "https://p1.music.126.net/u61WHBLZempoMXt2knYkWw==/109951170973797158.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/8b1221354a90775a15ee-160.webp",
+   "320": "/album_covers/previews/8b1221354a90775a15ee-320.webp",
+   "480": "/album_covers/previews/8b1221354a90775a15ee-480.webp"
+  },
+  "cover_tint": "210,150,146"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 09",
@@ -1441,7 +1489,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-09/"
   ],
-  "cover_source": "https://p2.music.126.net/3g-MUjUaUVPXNc3Nazplcg==/109951170973792144.jpg"
+  "cover_source": "https://p2.music.126.net/3g-MUjUaUVPXNc3Nazplcg==/109951170973792144.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/5a0a3a2709cac5de4f5f-160.webp",
+   "320": "/album_covers/previews/5a0a3a2709cac5de4f5f-320.webp",
+   "480": "/album_covers/previews/5a0a3a2709cac5de4f5f-480.webp"
+  },
+  "cover_tint": "200,114,126"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 10",
@@ -1512,7 +1566,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-10/"
   ],
-  "cover_source": "https://p1.music.126.net/-gEh8VoeZJ4byfekn1cGOg==/109951170973798054.jpg"
+  "cover_source": "https://p1.music.126.net/-gEh8VoeZJ4byfekn1cGOg==/109951170973798054.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/99746aa388a7d72dfba0-160.webp",
+   "320": "/album_covers/previews/99746aa388a7d72dfba0-320.webp",
+   "480": "/album_covers/previews/99746aa388a7d72dfba0-480.webp"
+  },
+  "cover_tint": "65,129,214"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 11",
@@ -1583,7 +1643,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-11/"
   ],
-  "cover_source": "https://p2.music.126.net/xd8sIoxJozBR7F21UdF9BQ==/109951170973801108.jpg"
+  "cover_source": "https://p2.music.126.net/xd8sIoxJozBR7F21UdF9BQ==/109951170973801108.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/308996b964ae5297a6de-160.webp",
+   "320": "/album_covers/previews/308996b964ae5297a6de-320.webp",
+   "480": "/album_covers/previews/308996b964ae5297a6de-480.webp"
+  },
+  "cover_tint": "209,156,118"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 12",
@@ -2593,7 +2659,13 @@
    "https://umamusume.lantis.jp/discography/winning-live-12/",
    "https://music.apple.com/us/album/pitch-dark-magician/1813833905?i=1813833906&uo=4"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/47/67/b2/4767b258-e681-b2fd-9ccb-ad1aada07725/4540774909759.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/47/67/b2/4767b258-e681-b2fd-9ccb-ad1aada07725/4540774909759.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/ebeb6a0d489609625d8e-160.webp",
+   "320": "/album_covers/previews/ebeb6a0d489609625d8e-320.webp",
+   "480": "/album_covers/previews/ebeb6a0d489609625d8e-480.webp"
+  },
+  "cover_tint": "192,132,111"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 13",
@@ -2670,7 +2742,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-13/"
   ],
-  "cover_source": "https://p2.music.126.net/B1HXc8DqJ2yNhl0YJjZhGQ==/109951170973793892.jpg"
+  "cover_source": "https://p2.music.126.net/B1HXc8DqJ2yNhl0YJjZhGQ==/109951170973793892.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/ed7aabfa1d5452f8667b-160.webp",
+   "320": "/album_covers/previews/ed7aabfa1d5452f8667b-320.webp",
+   "480": "/album_covers/previews/ed7aabfa1d5452f8667b-480.webp"
+  },
+  "cover_tint": "139,144,181"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 14",
@@ -2747,7 +2825,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-14/"
   ],
-  "cover_source": "https://p2.music.126.net/qf0Ll58ax8GNhmjlArJAxw==/109951170973796351.jpg"
+  "cover_source": "https://p2.music.126.net/qf0Ll58ax8GNhmjlArJAxw==/109951170973796351.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/c6cc41a3cf6a960bf904-160.webp",
+   "320": "/album_covers/previews/c6cc41a3cf6a960bf904-320.webp",
+   "480": "/album_covers/previews/c6cc41a3cf6a960bf904-480.webp"
+  },
+  "cover_tint": "103,82,101"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 15",
@@ -2812,7 +2896,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-15/"
   ],
-  "cover_source": "https://p2.music.126.net/GpPtFSVaUcM2_ovVWMdf3A==/109951170973799225.jpg"
+  "cover_source": "https://p2.music.126.net/GpPtFSVaUcM2_ovVWMdf3A==/109951170973799225.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/2567072f1ec33519ad3c-160.webp",
+   "320": "/album_covers/previews/2567072f1ec33519ad3c-320.webp",
+   "480": "/album_covers/previews/2567072f1ec33519ad3c-480.webp"
+  },
+  "cover_tint": "238,214,198"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 16",
@@ -2877,7 +2967,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-16/"
   ],
-  "cover_source": "https://p2.music.126.net/GOOu53Ej2TkynKgSI6lrkw==/109951170973796314.jpg"
+  "cover_source": "https://p2.music.126.net/GOOu53Ej2TkynKgSI6lrkw==/109951170973796314.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/9f54332ebef4f179a686-160.webp",
+   "320": "/album_covers/previews/9f54332ebef4f179a686-320.webp",
+   "480": "/album_covers/previews/9f54332ebef4f179a686-480.webp"
+  },
+  "cover_tint": "177,130,125"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 17",
@@ -3626,7 +3722,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-17/"
   ],
-  "cover_source": "https://p1.music.126.net/fN-FEjL_EL8pukL9meyBDw==/109951170973959036.jpg"
+  "cover_source": "https://p1.music.126.net/fN-FEjL_EL8pukL9meyBDw==/109951170973959036.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/6cae0287114a2810529d-160.webp",
+   "320": "/album_covers/previews/6cae0287114a2810529d-320.webp",
+   "480": "/album_covers/previews/6cae0287114a2810529d-480.webp"
+  },
+  "cover_tint": "186,147,169"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 18",
@@ -3697,7 +3799,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-18/"
   ],
-  "cover_source": "https://p2.music.126.net/h4bjFbFtCvlQtDqW0-i4Sg==/109951170973801735.jpg"
+  "cover_source": "https://p2.music.126.net/h4bjFbFtCvlQtDqW0-i4Sg==/109951170973801735.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/890a02e30b02af899b1e-160.webp",
+   "320": "/album_covers/previews/890a02e30b02af899b1e-320.webp",
+   "480": "/album_covers/previews/890a02e30b02af899b1e-480.webp"
+  },
+  "cover_tint": "217,183,152"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 19",
@@ -3780,7 +3888,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-19/"
   ],
-  "cover_source": "https://p1.music.126.net/jLzwIn67sw4fGOn2a_olPQ==/109951170973803859.jpg"
+  "cover_source": "https://p1.music.126.net/jLzwIn67sw4fGOn2a_olPQ==/109951170973803859.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/c7840f726d1701c47384-160.webp",
+   "320": "/album_covers/previews/c7840f726d1701c47384-320.webp",
+   "480": "/album_covers/previews/c7840f726d1701c47384-480.webp"
+  },
+  "cover_tint": "126,92,119"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 20",
@@ -3857,7 +3971,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-20/"
   ],
-  "cover_source": "https://p1.music.126.net/mTr_JIWs0bJx2o5Frqsl4w==/109951170977395828.jpg"
+  "cover_source": "https://p1.music.126.net/mTr_JIWs0bJx2o5Frqsl4w==/109951170977395828.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/5d76a5b7daa04ad09b63-160.webp",
+   "320": "/album_covers/previews/5d76a5b7daa04ad09b63-320.webp",
+   "480": "/album_covers/previews/5d76a5b7daa04ad09b63-480.webp"
+  },
+  "cover_tint": "108,122,89"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 21",
@@ -3916,7 +4036,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-21/"
   ],
-  "cover_source": "https://p1.music.126.net/wlHpmhViAHGU-Le21_l9oA==/109951170977402596.jpg"
+  "cover_source": "https://p1.music.126.net/wlHpmhViAHGU-Le21_l9oA==/109951170977402596.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a10c14e8f66b09a71c25-160.webp",
+   "320": "/album_covers/previews/a10c14e8f66b09a71c25-320.webp",
+   "480": "/album_covers/previews/a10c14e8f66b09a71c25-480.webp"
+  },
+  "cover_tint": "170,143,160"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 22",
@@ -3981,7 +4107,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-22/"
   ],
-  "cover_source": "https://p1.music.126.net/YOquKGKi8HVMcW5FV7LcDA==/109951170977401411.jpg"
+  "cover_source": "https://p1.music.126.net/YOquKGKi8HVMcW5FV7LcDA==/109951170977401411.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/1d87e68eca133468c560-160.webp",
+   "320": "/album_covers/previews/1d87e68eca133468c560-320.webp",
+   "480": "/album_covers/previews/1d87e68eca133468c560-480.webp"
+  },
+  "cover_tint": "35,26,47"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 23",
@@ -4046,7 +4178,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-23/"
   ],
-  "cover_source": "https://p2.music.126.net/rzJxJxj2l9cTKs1XE5ICrg==/109951170977404427.jpg"
+  "cover_source": "https://p2.music.126.net/rzJxJxj2l9cTKs1XE5ICrg==/109951170977404427.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/243c022fabadcb1fa20d-160.webp",
+   "320": "/album_covers/previews/243c022fabadcb1fa20d-320.webp",
+   "480": "/album_covers/previews/243c022fabadcb1fa20d-480.webp"
+  },
+  "cover_tint": "60,95,129"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 24",
@@ -4122,7 +4260,13 @@
    "https://music.amazon.co.jp/albums/B0DVGL2QTX",
    "https://music.apple.com/us/album/%E3%82%A6%E3%83%9E%E5%A8%98-%E3%83%97%E3%83%AA%E3%83%86%E3%82%A3%E3%83%BC%E3%83%80%E3%83%BC%E3%83%93%E3%83%BC-winning-live-24/1793495826"
   ],
-  "cover_source": "https://p1.music.126.net/NK8jWG3RBgprmM1skUE9cQ==/109951170653203583.jpg"
+  "cover_source": "https://p1.music.126.net/NK8jWG3RBgprmM1skUE9cQ==/109951170653203583.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/c70864890d27d59016bf-160.webp",
+   "320": "/album_covers/previews/c70864890d27d59016bf-320.webp",
+   "480": "/album_covers/previews/c70864890d27d59016bf-480.webp"
+  },
+  "cover_tint": "176,189,211"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 25",
@@ -5318,7 +5462,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-25/"
   ],
-  "cover_source": "https://p1.music.126.net/X1P9iu19o_AO6nEEqNOudA==/109951170977687189.jpg"
+  "cover_source": "https://p1.music.126.net/X1P9iu19o_AO6nEEqNOudA==/109951170977687189.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/6fdce1b630c41fb5fc27-160.webp",
+   "320": "/album_covers/previews/6fdce1b630c41fb5fc27-320.webp",
+   "480": "/album_covers/previews/6fdce1b630c41fb5fc27-480.webp"
+  },
+  "cover_tint": "100,164,183"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 26",
@@ -5407,7 +5557,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-26/"
   ],
-  "cover_source": "https://p1.music.126.net/1hm1e57NGKWRIjJ2D3m9Tw==/109951170977500618.jpg"
+  "cover_source": "https://p1.music.126.net/1hm1e57NGKWRIjJ2D3m9Tw==/109951170977500618.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/ed5f5b9897d549ea5298-160.webp",
+   "320": "/album_covers/previews/ed5f5b9897d549ea5298-320.webp",
+   "480": "/album_covers/previews/ed5f5b9897d549ea5298-480.webp"
+  },
+  "cover_tint": "85,118,149"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 27",
@@ -5505,7 +5661,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-27/"
   ],
-  "cover_source": "https://p2.music.126.net/eGNhlQToops0qTK2FQ0F1w==/109951170977508114.jpg"
+  "cover_source": "https://p2.music.126.net/eGNhlQToops0qTK2FQ0F1w==/109951170977508114.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/3cb5d0828b5afa69e3c1-160.webp",
+   "320": "/album_covers/previews/3cb5d0828b5afa69e3c1-320.webp",
+   "480": "/album_covers/previews/3cb5d0828b5afa69e3c1-480.webp"
+  },
+  "cover_tint": "110,128,150"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 28",
@@ -5570,7 +5732,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-28/"
   ],
-  "cover_source": "https://p1.music.126.net/pgumnlpQJLiV29DmyE3KHQ==/109951171287321171.jpg"
+  "cover_source": "https://p1.music.126.net/pgumnlpQJLiV29DmyE3KHQ==/109951171287321171.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/f357cbd1b8731b713cfe-160.webp",
+   "320": "/album_covers/previews/f357cbd1b8731b713cfe-320.webp",
+   "480": "/album_covers/previews/f357cbd1b8731b713cfe-480.webp"
+  },
+  "cover_tint": "143,160,178"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 29",
@@ -5641,7 +5809,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/%e3%82%a6%e3%83%9e%e5%a8%98-%e3%83%97%e3%83%aa%e3%83%86%e3%82%a3%e3%83%bc%e3%83%80%e3%83%bc%e3%83%93%e3%83%bc-winning-live-29/"
   ],
-  "cover_source": "https://p2.music.126.net/3u5CCOCELrr5pqfHdBr9gQ==/109951171584239863.jpg"
+  "cover_source": "https://p2.music.126.net/3u5CCOCELrr5pqfHdBr9gQ==/109951171584239863.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/d13556342ea03d5b5db6-160.webp",
+   "320": "/album_covers/previews/d13556342ea03d5b5db6-320.webp",
+   "480": "/album_covers/previews/d13556342ea03d5b5db6-480.webp"
+  },
+  "cover_tint": "248,167,197"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 30",
@@ -5730,7 +5904,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-30%e3%80%90%e9%80%9a%e5%b8%b8%e7%9b%a4%e3%80%91/"
   ],
-  "cover_source": "https://p1.music.126.net/6rgaQBj6YQYzAkgp9__Aqg==/109951172128766054.jpg"
+  "cover_source": "https://p1.music.126.net/6rgaQBj6YQYzAkgp9__Aqg==/109951172128766054.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/6dca972b96f6f8fa1d2a-160.webp",
+   "320": "/album_covers/previews/6dca972b96f6f8fa1d2a-320.webp",
+   "480": "/album_covers/previews/6dca972b96f6f8fa1d2a-480.webp"
+  },
+  "cover_tint": "203,133,114"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 31",
@@ -5795,7 +5975,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-31%e3%80%90%e9%80%9a%e5%b8%b8%e7%9b%a4%e3%80%91/"
   ],
-  "cover_source": "https://p2.music.126.net/3BaKCjUy0oBK3ni3LZgAvw==/109951172792476061.jpg"
+  "cover_source": "https://p2.music.126.net/3BaKCjUy0oBK3ni3LZgAvw==/109951172792476061.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/37443085cac0de18c30f-160.webp",
+   "320": "/album_covers/previews/37443085cac0de18c30f-320.webp",
+   "480": "/album_covers/previews/37443085cac0de18c30f-480.webp"
+  },
+  "cover_tint": "201,158,163"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 32",
@@ -6619,7 +6805,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-32/"
   ],
-  "cover_source": "https://p1.music.126.net/mAeOFFSupkhPsWtCY8wO8w==/109951172796142741.jpg"
+  "cover_source": "https://p1.music.126.net/mAeOFFSupkhPsWtCY8wO8w==/109951172796142741.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/815af936c616e2529092-160.webp",
+   "320": "/album_covers/previews/815af936c616e2529092-320.webp",
+   "480": "/album_covers/previews/815af936c616e2529092-480.webp"
+  },
+  "cover_tint": "219,173,119"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 33",
@@ -6696,7 +6888,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-33/"
   ],
-  "cover_source": "https://p1.music.126.net/MlOdcrnxNmPsMzoM-6VK9g==/109951172895228512.jpg"
+  "cover_source": "https://p1.music.126.net/MlOdcrnxNmPsMzoM-6VK9g==/109951172895228512.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/c175eadf94cb1a0c2400-160.webp",
+   "320": "/album_covers/previews/c175eadf94cb1a0c2400-320.webp",
+   "480": "/album_covers/previews/c175eadf94cb1a0c2400-480.webp"
+  },
+  "cover_tint": "178,70,114"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 34",
@@ -6773,7 +6971,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-34%e3%80%90%e9%80%9a%e5%b8%b8%e7%9b%a4%e3%80%91/"
   ],
-  "cover_source": "https://p2.music.126.net/1nK7g7Larj4DkSLAEK4oWw==/109951173537000972.jpg"
+  "cover_source": "https://p2.music.126.net/1nK7g7Larj4DkSLAEK4oWw==/109951173537000972.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/166c015ffb80c8135336-160.webp",
+   "320": "/album_covers/previews/166c015ffb80c8135336-320.webp",
+   "480": "/album_covers/previews/166c015ffb80c8135336-480.webp"
+  },
+  "cover_tint": "173,174,177"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 01 (2021 Remastered Version)",
@@ -6825,7 +7029,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72814/"
   ],
-  "cover_source": "https://p1.music.126.net/ZYJl_dMZR2qKVEh2TAP7Ug==/109951170973803342.jpg"
+  "cover_source": "https://p1.music.126.net/ZYJl_dMZR2qKVEh2TAP7Ug==/109951170973803342.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a0099071535df3903b58-160.webp",
+   "320": "/album_covers/previews/a0099071535df3903b58-320.webp",
+   "480": "/album_covers/previews/a0099071535df3903b58-480.webp"
+  },
+  "cover_tint": "50,78,72"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 02 (2021 Remastered Version)",
@@ -6877,7 +7087,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72815/"
   ],
-  "cover_source": "https://p2.music.126.net/3c-DI_s_GP7KLJN0U8L4ig==/109951170973802480.jpg"
+  "cover_source": "https://p2.music.126.net/3c-DI_s_GP7KLJN0U8L4ig==/109951170973802480.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/316850b8c84f8f06467f-160.webp",
+   "320": "/album_covers/previews/316850b8c84f8f06467f-320.webp",
+   "480": "/album_covers/previews/316850b8c84f8f06467f-480.webp"
+  },
+  "cover_tint": "68,46,33"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 03 (2021 Remastered Version)",
@@ -6929,7 +7145,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72816/"
   ],
-  "cover_source": "https://p1.music.126.net/T55jAA9OYbYuYFZnl3nkHA==/109951170973813057.jpg"
+  "cover_source": "https://p1.music.126.net/T55jAA9OYbYuYFZnl3nkHA==/109951170973813057.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/f4e070b5ac4c30e1e9e4-160.webp",
+   "320": "/album_covers/previews/f4e070b5ac4c30e1e9e4-320.webp",
+   "480": "/album_covers/previews/f4e070b5ac4c30e1e9e4-480.webp"
+  },
+  "cover_tint": "93,111,135"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 04 (2021 Remastered Version)",
@@ -6981,7 +7203,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72817/"
   ],
-  "cover_source": "https://p1.music.126.net/BIctsbPve46T-jMJXwg7mw==/109951170973810157.jpg"
+  "cover_source": "https://p1.music.126.net/BIctsbPve46T-jMJXwg7mw==/109951170973810157.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/eb0ef92fdb4fcfff721e-160.webp",
+   "320": "/album_covers/previews/eb0ef92fdb4fcfff721e-320.webp",
+   "480": "/album_covers/previews/eb0ef92fdb4fcfff721e-480.webp"
+  },
+  "cover_tint": "220,181,153"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 05 (2021 Remastered Version)",
@@ -7033,7 +7261,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72818/"
   ],
-  "cover_source": "https://p1.music.126.net/xd7V_gw01yK6Tp8xCOpVJA==/109951170973804373.jpg"
+  "cover_source": "https://p1.music.126.net/xd7V_gw01yK6Tp8xCOpVJA==/109951170973804373.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/f4e0c728ff0ae4cf6058-160.webp",
+   "320": "/album_covers/previews/f4e0c728ff0ae4cf6058-320.webp",
+   "480": "/album_covers/previews/f4e0c728ff0ae4cf6058-480.webp"
+  },
+  "cover_tint": "219,188,174"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 06 (2021 Remastered Version)",
@@ -7085,7 +7319,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72819/"
   ],
-  "cover_source": "https://p1.music.126.net/i9oCv73zr7OCuWizFET9xg==/109951170973808888.jpg"
+  "cover_source": "https://p1.music.126.net/i9oCv73zr7OCuWizFET9xg==/109951170973808888.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/9df8700f00def5f7369f-160.webp",
+   "320": "/album_covers/previews/9df8700f00def5f7369f-320.webp",
+   "480": "/album_covers/previews/9df8700f00def5f7369f-480.webp"
+  },
+  "cover_tint": "78,74,97"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 07 (2021 Remastered Version)",
@@ -7137,7 +7377,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72820/"
   ],
-  "cover_source": "https://p1.music.126.net/0cQvWsZrxracwNwv0xK2sQ==/109951170973806366.jpg"
+  "cover_source": "https://p1.music.126.net/0cQvWsZrxracwNwv0xK2sQ==/109951170973806366.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/5d797bfa2de2ac46c24e-160.webp",
+   "320": "/album_covers/previews/5d797bfa2de2ac46c24e-320.webp",
+   "480": "/album_covers/previews/5d797bfa2de2ac46c24e-480.webp"
+  },
+  "cover_tint": "201,186,183"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 08 (2021 Remastered Version)",
@@ -7189,7 +7435,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72821/"
   ],
-  "cover_source": "https://p1.music.126.net/j5YGtm_HVzLV-ZW6sxRETw==/109951170973814144.jpg"
+  "cover_source": "https://p1.music.126.net/j5YGtm_HVzLV-ZW6sxRETw==/109951170973814144.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/c496b7dafd440ea4013a-160.webp",
+   "320": "/album_covers/previews/c496b7dafd440ea4013a-320.webp",
+   "480": "/album_covers/previews/c496b7dafd440ea4013a-480.webp"
+  },
+  "cover_tint": "196,207,204"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 09 (2021 Remastered Version)",
@@ -7241,7 +7493,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72822/"
   ],
-  "cover_source": "https://p1.music.126.net/pYjM7hgqXNb0XpF0BKM10Q==/109951170973812747.jpg"
+  "cover_source": "https://p1.music.126.net/pYjM7hgqXNb0XpF0BKM10Q==/109951170973812747.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/9d0338b6c647ddbdb27d-160.webp",
+   "320": "/album_covers/previews/9d0338b6c647ddbdb27d-320.webp",
+   "480": "/album_covers/previews/9d0338b6c647ddbdb27d-480.webp"
+  },
+  "cover_tint": "201,162,143"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 10 (2021 Remastered Version)",
@@ -7293,7 +7551,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72823/"
   ],
-  "cover_source": "https://p1.music.126.net/fKaYXGFomCbHvVMXsubr4Q==/109951170973808938.jpg"
+  "cover_source": "https://p1.music.126.net/fKaYXGFomCbHvVMXsubr4Q==/109951170973808938.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/eb250f1582a8e32d40f8-160.webp",
+   "320": "/album_covers/previews/eb250f1582a8e32d40f8-320.webp",
+   "480": "/album_covers/previews/eb250f1582a8e32d40f8-480.webp"
+  },
+  "cover_tint": "201,123,111"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 11 (2021 Remastered Version)",
@@ -7345,7 +7609,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72824/"
   ],
-  "cover_source": "https://p1.music.126.net/XgCiIhHtR5YeewGDPgHZDA==/109951170973810888.jpg"
+  "cover_source": "https://p1.music.126.net/XgCiIhHtR5YeewGDPgHZDA==/109951170973810888.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/20bb553cbe7c53e82334-160.webp",
+   "320": "/album_covers/previews/20bb553cbe7c53e82334-320.webp",
+   "480": "/album_covers/previews/20bb553cbe7c53e82334-480.webp"
+  },
+  "cover_tint": "228,215,206"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE 12 (2021 Remastered Version)",
@@ -7397,7 +7667,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72825/"
   ],
-  "cover_source": "https://p1.music.126.net/KOOG1aTTjGhRCrrL23wdYw==/109951170973813865.jpg"
+  "cover_source": "https://p1.music.126.net/KOOG1aTTjGhRCrrL23wdYw==/109951170973813865.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/ba54e07d02c6eab18f56-160.webp",
+   "320": "/album_covers/previews/ba54e07d02c6eab18f56-320.webp",
+   "480": "/album_covers/previews/ba54e07d02c6eab18f56-480.webp"
+  },
+  "cover_tint": "219,187,173"
  },
  {
   "name": "アニメ「ウマ娘 プリティーダービー ROAD TO THE TOP」アルバム",
@@ -7842,7 +8118,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/%e3%82%a2%e3%83%ab%e3%83%90%e3%83%a0/"
   ],
-  "cover_source": "https://p2.music.126.net/gMoIlo6I6FL4pYhoZ6ueNw==/109951170973923429.jpg"
+  "cover_source": "https://p2.music.126.net/gMoIlo6I6FL4pYhoZ6ueNw==/109951170973923429.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/d362cc0be0910c9f7b9c-160.webp",
+   "320": "/album_covers/previews/d362cc0be0910c9f7b9c-320.webp",
+   "480": "/album_covers/previews/d362cc0be0910c9f7b9c-480.webp"
+  },
+  "cover_tint": "54,17,20"
  },
  {
   "name": "劇場版『ウマ娘 プリティーダービー 新時代の扉』オリジナル・サウンドトラック",
@@ -8078,7 +8360,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/%e3%82%aa%e3%83%aa%e3%82%b8%e3%83%8a%e3%83%ab%e3%83%bb%e3%82%b5%e3%82%a6%e3%83%b3%e3%83%89%e3%83%88%e3%83%a9%e3%83%83%e3%82%af/"
   ],
-  "cover_source": "https://p2.music.126.net/3NaL-e9sz32F4v2zHOmgfw==/109951170973880546.jpg"
+  "cover_source": "https://p2.music.126.net/3NaL-e9sz32F4v2zHOmgfw==/109951170973880546.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/16d0a310ab16da2dd227-160.webp",
+   "320": "/album_covers/previews/16d0a310ab16da2dd227-320.webp",
+   "480": "/album_covers/previews/16d0a310ab16da2dd227-480.webp"
+  },
+  "cover_tint": "129,165,173"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 00 ENDLESS DREAM!! (2021 Remastered Version)",
@@ -8129,7 +8417,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72826/"
   ],
-  "cover_source": "https://p2.music.126.net/y971mf8vB0Zi3k8QWdcSPg==/109951170973812872.jpg"
+  "cover_source": "https://p2.music.126.net/y971mf8vB0Zi3k8QWdcSPg==/109951170973812872.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/6fe2fd3bef19cd6f1221-160.webp",
+   "320": "/album_covers/previews/6fe2fd3bef19cd6f1221-320.webp",
+   "480": "/album_covers/previews/6fe2fd3bef19cd6f1221-480.webp"
+  },
+  "cover_tint": "102,148,71"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 01 Make debut! (2021 Remastered Version)",
@@ -8174,7 +8468,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72827/"
   ],
-  "cover_source": "https://p2.music.126.net/I9OAqaytb0aLwNqQqeSw3w==/109951170973810920.jpg"
+  "cover_source": "https://p2.music.126.net/I9OAqaytb0aLwNqQqeSw3w==/109951170973810920.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/40dae4223b7008e8ce9c-160.webp",
+   "320": "/album_covers/previews/40dae4223b7008e8ce9c-320.webp",
+   "480": "/album_covers/previews/40dae4223b7008e8ce9c-480.webp"
+  },
+  "cover_tint": "65,68,91"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 02 グロウアップ・シャイン！ (2021 Remastered Version)",
@@ -8219,7 +8519,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72828/"
   ],
-  "cover_source": "https://p1.music.126.net/SK88t6ct3opvMTERLFYREg==/109951170973813795.jpg"
+  "cover_source": "https://p1.music.126.net/SK88t6ct3opvMTERLFYREg==/109951170973813795.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/7ce2458b42615165c899-160.webp",
+   "320": "/album_covers/previews/7ce2458b42615165c899-320.webp",
+   "480": "/album_covers/previews/7ce2458b42615165c899-480.webp"
+  },
+  "cover_tint": "119,166,48"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 03 Special Record! / Find My Only Way (2021 Remastered Version)",
@@ -8270,7 +8576,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72829/"
   ],
-  "cover_source": "https://p2.music.126.net/smvBInF11sMHH8qg2uMHlQ==/109951170973819467.jpg"
+  "cover_source": "https://p2.music.126.net/smvBInF11sMHH8qg2uMHlQ==/109951170973819467.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a11d1e99dba9b740aff2-160.webp",
+   "320": "/album_covers/previews/a11d1e99dba9b740aff2-320.webp",
+   "480": "/album_covers/previews/a11d1e99dba9b740aff2-480.webp"
+  },
+  "cover_tint": "19,38,61"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 04 Original Soundtrack (2021 Remastered Version)",
@@ -8829,7 +9141,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72830/"
   ],
-  "cover_source": "https://p1.music.126.net/Dmq4mnz1pLdUoY4iFuzUIQ==/109951170973901646.jpg"
+  "cover_source": "https://p1.music.126.net/Dmq4mnz1pLdUoY4iFuzUIQ==/109951170973901646.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/1418b853af1e7df905c8-160.webp",
+   "320": "/album_covers/previews/1418b853af1e7df905c8-320.webp",
+   "480": "/album_covers/previews/1418b853af1e7df905c8-480.webp"
+  },
+  "cover_tint": "136,86,55"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 05 (2021 Remastered Version)",
@@ -8905,7 +9223,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72832/"
   ],
-  "cover_source": "https://p1.music.126.net/qzbpn5OpLK4fD8u4vsIAsg==/109951170973837154.jpg"
+  "cover_source": "https://p1.music.126.net/qzbpn5OpLK4fD8u4vsIAsg==/109951170973837154.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/908b30f18b8ff390ca32-160.webp",
+   "320": "/album_covers/previews/908b30f18b8ff390ca32-320.webp",
+   "480": "/album_covers/previews/908b30f18b8ff390ca32-480.webp"
+  },
+  "cover_tint": "176,67,90"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 06 (2021 Remastered Version)",
@@ -8982,7 +9306,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72833/"
   ],
-  "cover_source": "https://p1.music.126.net/prAthVLeow7U__gh7gC8hA==/109951170973832796.jpg"
+  "cover_source": "https://p1.music.126.net/prAthVLeow7U__gh7gC8hA==/109951170973832796.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/cac204026bc034d68f74-160.webp",
+   "320": "/album_covers/previews/cac204026bc034d68f74-320.webp",
+   "480": "/album_covers/previews/cac204026bc034d68f74-480.webp"
+  },
+  "cover_tint": "108,91,109"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 07 (2021 Remastered Version)",
@@ -9059,7 +9389,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72834/"
   ],
-  "cover_source": "https://p2.music.126.net/ke0Cg0ugmgZBSsLS38o6aQ==/109951170973832848.jpg"
+  "cover_source": "https://p2.music.126.net/ke0Cg0ugmgZBSsLS38o6aQ==/109951170973832848.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/3ee1951971f0a4675965-160.webp",
+   "320": "/album_covers/previews/3ee1951971f0a4675965-320.webp",
+   "480": "/album_covers/previews/3ee1951971f0a4675965-480.webp"
+  },
+  "cover_tint": "163,68,93"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY Season 2 vol.1「ユメヲカケル！」",
@@ -9104,7 +9440,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-season-2-vol-1%e3%80%8c%e3%83%a6%e3%83%a1%e3%83%b2%e3%82%ab%e3%82%b1%e3%83%ab%ef%bc%81%e3%80%8d/"
   ],
-  "cover_source": "https://p2.music.126.net/Fpz9Rdsyj2VShKVFwQEJFw==/109951170973838563.jpg"
+  "cover_source": "https://p2.music.126.net/Fpz9Rdsyj2VShKVFwQEJFw==/109951170973838563.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/3cbb602b835e7f851661-160.webp",
+   "320": "/album_covers/previews/3cbb602b835e7f851661-320.webp",
+   "480": "/album_covers/previews/3cbb602b835e7f851661-480.webp"
+  },
+  "cover_tint": "218,187,182"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY Season 2 vol.2「木漏れ日のエール」",
@@ -9149,7 +9491,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-season-2-vol-2%e3%80%8c%e6%9c%a8%e6%bc%8f%e3%82%8c%e6%97%a5%e3%81%ae%e3%82%a8%e3%83%bc%e3%83%ab%e3%80%8d/"
   ],
-  "cover_source": "https://p1.music.126.net/oagI-i_gjgNlxeWy8kAjWA==/109951170973839128.jpg"
+  "cover_source": "https://p1.music.126.net/oagI-i_gjgNlxeWy8kAjWA==/109951170973839128.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/df781c535a77febeb4ea-160.webp",
+   "320": "/album_covers/previews/df781c535a77febeb4ea-320.webp",
+   "480": "/album_covers/previews/df781c535a77febeb4ea-480.webp"
+  },
+  "cover_tint": "50,55,47"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY Season 2 vol.3 Original Sound Track",
@@ -9459,7 +9807,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-season2-vol-3-original-sound-track/"
   ],
-  "cover_source": "https://p1.music.126.net/KMJIHnnnWd8KrT8-BTv6cg==/109951170973880598.jpg"
+  "cover_source": "https://p1.music.126.net/KMJIHnnnWd8KrT8-BTv6cg==/109951170973880598.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/f9eab5772531f0c68906-160.webp",
+   "320": "/album_covers/previews/f9eab5772531f0c68906-320.webp",
+   "480": "/album_covers/previews/f9eab5772531f0c68906-480.webp"
+  },
+  "cover_tint": "100,125,179"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY Season 3 vol.1「ソシテミンナノ」",
@@ -9511,7 +9865,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-season-3-vol-1%e3%80%8c%e3%82%bd%e3%82%b7%e3%83%86%e3%83%9f%e3%83%b3%e3%83%8a%e3%83%8e%e3%80%8d/"
   ],
-  "cover_source": "https://p1.music.126.net/44XIyIxgRko5GoxycVxgsw==/109951170973839178.jpg"
+  "cover_source": "https://p1.music.126.net/44XIyIxgRko5GoxycVxgsw==/109951170973839178.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/8acdd1c8686ed8f35ec2-160.webp",
+   "320": "/album_covers/previews/8acdd1c8686ed8f35ec2-320.webp",
+   "480": "/album_covers/previews/8acdd1c8686ed8f35ec2-480.webp"
+  },
+  "cover_tint": "178,149,135"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY Season 3 vol.2「アコガレChallenge Dash!!」",
@@ -9563,7 +9923,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-season-3-vol-2%e3%80%8c%e3%82%a2%e3%82%b3%e3%82%ac%e3%83%acchallenge-dash%e3%80%8d/"
   ],
-  "cover_source": "https://p2.music.126.net/2iNupSOVU7lkhtiUOJpElA==/109951170973842035.jpg"
+  "cover_source": "https://p2.music.126.net/2iNupSOVU7lkhtiUOJpElA==/109951170973842035.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/283c9a285047ddec5146-160.webp",
+   "320": "/album_covers/previews/283c9a285047ddec5146-320.webp",
+   "480": "/album_covers/previews/283c9a285047ddec5146-480.webp"
+  },
+  "cover_tint": "172,162,193"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY Season 3 vol.3 Original Sound Track",
@@ -9962,7 +10328,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-season-3-vol-3-original-sound-track/"
   ],
-  "cover_source": "https://p2.music.126.net/OnQuwlpFAeqFbRwB_omC6A==/109951170973890892.jpg"
+  "cover_source": "https://p2.music.126.net/OnQuwlpFAeqFbRwB_omC6A==/109951170973890892.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/e5b0a3e82f3d84d1d771-160.webp",
+   "320": "/album_covers/previews/e5b0a3e82f3d84d1d771-320.webp",
+   "480": "/album_covers/previews/e5b0a3e82f3d84d1d771-480.webp"
+  },
+  "cover_tint": "80,45,38"
  },
  {
   "name": "アニメ『ウマ娘 シンデレラグレイ』第2クールエンディング主題歌 : 「ふたり」",
@@ -10023,7 +10395,13 @@
   "sources": [
    "https://store.universal-music.co.jp/products/umcs50001"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/47/cb/28/47cb287b-b7e0-116d-e3a6-5cb054a1a382/25UM1IM54670.rgb.jpg/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/47/cb/28/47cb287b-b7e0-116d-e3a6-5cb054a1a382/25UM1IM54670.rgb.jpg/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/2b1f00777da0fefb9b2a-160.webp",
+   "320": "/album_covers/previews/2b1f00777da0fefb9b2a-320.webp",
+   "480": "/album_covers/previews/2b1f00777da0fefb9b2a-480.webp"
+  },
+  "cover_tint": "234,212,204"
  },
  {
   "name": "超える",
@@ -10060,7 +10438,13 @@
   "sources": [
    "https://www.universal-music.co.jp/alexandros/products/up1as-02572/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b5/f1/69/b5f16951-7a2f-c4c0-684f-1619766f0aa3/25UMGIM43340.rgb.jpg/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/b5/f1/69/b5f16951-7a2f-c4c0-684f-1619766f0aa3/25UMGIM43340.rgb.jpg/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/981c533706ad6c8a689d-160.webp",
+   "320": "/album_covers/previews/981c533706ad6c8a689d-320.webp",
+   "480": "/album_covers/previews/981c533706ad6c8a689d-480.webp"
+  },
+  "cover_tint": "185,184,187"
  },
  {
   "name": "アニメ『ウマ娘 シンデレラグレイ』第1クールエンディング主題歌 : 「∞」",
@@ -10113,7 +10497,13 @@
   "sources": [
    "https://store.universal-music.co.jp/products/upch6039"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/76/6b/eb766b24-bb40-1daa-e050-f53993c2455f/25UMGIM43629.rgb.jpg/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/eb/76/6b/eb766b24-bb40-1daa-e050-f53993c2455f/25UMGIM43629.rgb.jpg/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/7225efcda3609a2e5e3d-160.webp",
+   "320": "/album_covers/previews/7225efcda3609a2e5e3d-320.webp",
+   "480": "/album_covers/previews/7225efcda3609a2e5e3d-480.webp"
+  },
+  "cover_tint": "255,255,255"
  },
  {
   "name": "アニメ『うまよん』ミニアルバム",
@@ -10322,7 +10712,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/%e3%83%9f%e3%83%8b%e3%82%a2%e3%83%ab%e3%83%90%e3%83%a0/"
   ],
-  "cover_source": "https://p1.music.126.net/YblKqoAykpAkk47yVqHvAA==/109951170973869528.jpg"
+  "cover_source": "https://p1.music.126.net/YblKqoAykpAkk47yVqHvAA==/109951170973869528.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/644080655fd3ca1f877c-160.webp",
+   "320": "/album_covers/previews/644080655fd3ca1f877c-320.webp",
+   "480": "/album_covers/previews/644080655fd3ca1f877c-480.webp"
+  },
+  "cover_tint": "217,222,219"
  },
  {
   "name": "アニメ『うまゆる』アルバム",
@@ -10722,7 +11118,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/%e3%82%a2%e3%83%ab%e3%83%90%e3%83%a0-2/"
   ],
-  "cover_source": "https://p2.music.126.net/JmobsJ7sENihQGtc8Atz0Q==/109951170973909368.jpg"
+  "cover_source": "https://p2.music.126.net/JmobsJ7sENihQGtc8Atz0Q==/109951170973909368.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
+   "320": "/album_covers/previews/0bb17e690406c4b29237-320.webp",
+   "480": "/album_covers/previews/0bb17e690406c4b29237-480.webp"
+  },
+  "cover_tint": "244,214,204"
  },
  {
   "name": "アニメ『ウマ娘 シンデレラグレイ』オリジナル・サウンドトラック",
@@ -11398,7 +11800,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/%e3%82%a2%e3%83%8b%e3%83%a1%e3%80%8e%e3%82%a6%e3%83%9e%e5%a8%98-%e3%82%b7%e3%83%b3%e3%83%87%e3%83%ac%e3%83%a9%e3%82%b0%e3%83%ac%e3%82%a4%e3%80%8f%e3%82%aa%e3%83%aa%e3%82%b8%e3%83%8a%e3%83%ab%e3%83%bb/"
   ],
-  "cover_source": "https://p1.music.126.net/neIGDJXFsYbsZGrQCrPfiA==/109951172374016304.jpg"
+  "cover_source": "https://p1.music.126.net/neIGDJXFsYbsZGrQCrPfiA==/109951172374016304.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a008458221f95950d2d0-160.webp",
+   "320": "/album_covers/previews/a008458221f95950d2d0-320.webp",
+   "480": "/album_covers/previews/a008458221f95950d2d0-480.webp"
+  },
+  "cover_tint": "191,154,143"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE Remix ALBUM「ぱか☆アゲ↑ミックス」Vol.1",
@@ -11479,7 +11887,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-remix-album%e3%80%8c%e3%81%b1%e3%81%8b%e2%98%86%e3%82%a2%e3%82%b2%e2%86%91%e3%83%9f%e3%83%83%e3%82%af%e3%82%b9%e3%80%8dvol-1/"
   ],
-  "cover_source": "https://p2.music.126.net/8k4CWjP4INGOC23dxXjOSA==/109951170973848485.jpg"
+  "cover_source": "https://p2.music.126.net/8k4CWjP4INGOC23dxXjOSA==/109951170973848485.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/86e83c7d324ca04b45e7-160.webp",
+   "320": "/album_covers/previews/86e83c7d324ca04b45e7-320.webp",
+   "480": "/album_covers/previews/86e83c7d324ca04b45e7-480.webp"
+  },
+  "cover_tint": "32,51,110"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE Remix ALBUM「ぱか☆アゲ↑ミックス」Vol.2",
@@ -11576,7 +11990,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-remix-album%e3%80%8c%e3%81%b1%e3%81%8b%e2%98%86%e3%82%a2%e3%82%b2%e2%86%91%e3%83%9f%e3%83%83%e3%82%af%e3%82%b9%e3%80%8dvol-2/"
   ],
-  "cover_source": "https://p2.music.126.net/giN4mvL8QY7hzXWCaHoXog==/109951170973856784.jpg"
+  "cover_source": "https://p2.music.126.net/giN4mvL8QY7hzXWCaHoXog==/109951170973856784.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/559379f8b2ad66309c84-160.webp",
+   "320": "/album_covers/previews/559379f8b2ad66309c84-320.webp",
+   "480": "/album_covers/previews/559379f8b2ad66309c84-480.webp"
+  },
+  "cover_tint": "156,38,81"
  },
  {
   "name": "『ウマ娘 プリティーダービー』STARTING GATE Unit Song Collection",
@@ -11669,7 +12089,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-unit-song-collection/"
   ],
-  "cover_source": "https://p1.music.126.net/fLN5GTIH9G7waU_fsHqHeA==/109951170973858325.jpg"
+  "cover_source": "https://p1.music.126.net/fLN5GTIH9G7waU_fsHqHeA==/109951170973858325.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/3ee959d434e26e36b55d-160.webp",
+   "320": "/album_covers/previews/3ee959d434e26e36b55d-320.webp",
+   "480": "/album_covers/previews/3ee959d434e26e36b55d-480.webp"
+  },
+  "cover_tint": "230,217,218"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 01",
@@ -11739,7 +12165,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-01/"
   ],
-  "cover_source": "https://p2.music.126.net/iJ5Ik6aemj1tkkx4ngtnig==/18533367999280220.jpg"
+  "cover_source": "https://p2.music.126.net/iJ5Ik6aemj1tkkx4ngtnig==/18533367999280220.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/abdeb216e0d6bfa7d684-160.webp",
+   "320": "/album_covers/previews/abdeb216e0d6bfa7d684-320.webp",
+   "480": "/album_covers/previews/abdeb216e0d6bfa7d684-480.webp"
+  },
+  "cover_tint": "155,161,175"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 02",
@@ -11803,7 +12235,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-02/"
   ],
-  "cover_source": "https://p1.music.126.net/8hzpZHqfTHo5_eKro1LqaQ==/109951166739971199.jpg"
+  "cover_source": "https://p1.music.126.net/8hzpZHqfTHo5_eKro1LqaQ==/109951166739971199.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/4bbf2dd29a577f4c676c-160.webp",
+   "320": "/album_covers/previews/4bbf2dd29a577f4c676c-320.webp",
+   "480": "/album_covers/previews/4bbf2dd29a577f4c676c-480.webp"
+  },
+  "cover_tint": "175,160,154"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 03",
@@ -11867,7 +12305,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-03/"
   ],
-  "cover_source": "https://p1.music.126.net/yLTDtjtNw_wXmNjcxh5Dcw==/109951166739972720.jpg"
+  "cover_source": "https://p1.music.126.net/yLTDtjtNw_wXmNjcxh5Dcw==/109951166739972720.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/0f671962d9eeebb1a8a9-160.webp",
+   "320": "/album_covers/previews/0f671962d9eeebb1a8a9-320.webp",
+   "480": "/album_covers/previews/0f671962d9eeebb1a8a9-480.webp"
+  },
+  "cover_tint": "136,149,161"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 04",
@@ -11938,7 +12382,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-04/"
   ],
-  "cover_source": "https://p2.music.126.net/xCJ0uU8KlIoKbHftFMjJRA==/109951166739978238.jpg"
+  "cover_source": "https://p2.music.126.net/xCJ0uU8KlIoKbHftFMjJRA==/109951166739978238.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/0000de5b628b938459f6-160.webp",
+   "320": "/album_covers/previews/0000de5b628b938459f6-320.webp",
+   "480": "/album_covers/previews/0000de5b628b938459f6-480.webp"
+  },
+  "cover_tint": "167,139,136"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 05",
@@ -12002,7 +12452,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-05/"
   ],
-  "cover_source": "https://p1.music.126.net/OQf2J7TtshUcZymama3pTw==/109951166739984735.jpg"
+  "cover_source": "https://p1.music.126.net/OQf2J7TtshUcZymama3pTw==/109951166739984735.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/26a52f74cd64a7c67801-160.webp",
+   "320": "/album_covers/previews/26a52f74cd64a7c67801-320.webp",
+   "480": "/album_covers/previews/26a52f74cd64a7c67801-480.webp"
+  },
+  "cover_tint": "241,220,193"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 06",
@@ -12062,7 +12518,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-06/"
   ],
-  "cover_source": "https://p2.music.126.net/XjhzudbEBqNULGBZP76i5A==/109951166739993111.jpg"
+  "cover_source": "https://p2.music.126.net/XjhzudbEBqNULGBZP76i5A==/109951166739993111.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/3b0c27092c9ced2ed2c3-160.webp",
+   "320": "/album_covers/previews/3b0c27092c9ced2ed2c3-320.webp",
+   "480": "/album_covers/previews/3b0c27092c9ced2ed2c3-480.webp"
+  },
+  "cover_tint": "124,133,176"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 07",
@@ -12115,7 +12577,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-07/"
   ],
-  "cover_source": "https://p2.music.126.net/VZnzLji5uYC3naqzjmRKCQ==/109951163133378108.jpg"
+  "cover_source": "https://p2.music.126.net/VZnzLji5uYC3naqzjmRKCQ==/109951163133378108.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/e7cd3b25a893b74e6e99-160.webp",
+   "320": "/album_covers/previews/e7cd3b25a893b74e6e99-320.webp",
+   "480": "/album_covers/previews/e7cd3b25a893b74e6e99-480.webp"
+  },
+  "cover_tint": "212,158,136"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 08",
@@ -12228,7 +12696,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-08/"
   ],
-  "cover_source": "https://p2.music.126.net/Fpw-VcnZ-aNMPR9IFjqUCw==/109951166739988466.jpg"
+  "cover_source": "https://p2.music.126.net/Fpw-VcnZ-aNMPR9IFjqUCw==/109951166739988466.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/2683713b6c6a51211ec9-160.webp",
+   "320": "/album_covers/previews/2683713b6c6a51211ec9-320.webp",
+   "480": "/album_covers/previews/2683713b6c6a51211ec9-480.webp"
+  },
+  "cover_tint": "216,183,182"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 09",
@@ -12341,7 +12815,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/67733/"
   ],
-  "cover_source": "https://p2.music.126.net/6l4QiLMr2WvxjB4OnzVQNA==/109951166740008127.jpg"
+  "cover_source": "https://p2.music.126.net/6l4QiLMr2WvxjB4OnzVQNA==/109951166740008127.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/5e5e06edda9033ca6851-160.webp",
+   "320": "/album_covers/previews/5e5e06edda9033ca6851-320.webp",
+   "480": "/album_covers/previews/5e5e06edda9033ca6851-480.webp"
+  },
+  "cover_tint": "156,122,129"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 10",
@@ -12454,7 +12934,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-10/"
   ],
-  "cover_source": "https://p1.music.126.net/YR5nQMGFDi-vIZjIxzCVyQ==/109951163288618546.jpg"
+  "cover_source": "https://p1.music.126.net/YR5nQMGFDi-vIZjIxzCVyQ==/109951163288618546.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a7b77ce5293d69105308-160.webp",
+   "320": "/album_covers/previews/a7b77ce5293d69105308-320.webp",
+   "480": "/album_covers/previews/a7b77ce5293d69105308-480.webp"
+  },
+  "cover_tint": "170,155,173"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 11",
@@ -12567,7 +13053,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-11/"
   ],
-  "cover_source": "https://p2.music.126.net/GiuiSQy-_KNoIN-k0hBxjw==/109951166740004901.jpg"
+  "cover_source": "https://p2.music.126.net/GiuiSQy-_KNoIN-k0hBxjw==/109951166740004901.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/687a0e85a705258a8ed5-160.webp",
+   "320": "/album_covers/previews/687a0e85a705258a8ed5-320.webp",
+   "480": "/album_covers/previews/687a0e85a705258a8ed5-480.webp"
+  },
+  "cover_tint": "179,136,145"
  },
  {
   "name": "ウマ娘 プリティーダービー STARTING GATE 12",
@@ -12680,7 +13172,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/starting-gate-12/"
   ],
-  "cover_source": "https://p2.music.126.net/Pip6wtIyOxE1iQueR-MoOA==/109951166740013775.jpg"
+  "cover_source": "https://p2.music.126.net/Pip6wtIyOxE1iQueR-MoOA==/109951166740013775.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/df1ac757b9add6cf39b3-160.webp",
+   "320": "/album_covers/previews/df1ac757b9add6cf39b3-320.webp",
+   "480": "/album_covers/previews/df1ac757b9add6cf39b3-480.webp"
+  },
+  "cover_tint": "131,104,106"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 00 ENDLESS DREAM!!",
@@ -12722,7 +13220,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/endless-dream%e3%80%90%e9%80%9a%e5%b8%b8%e7%9b%a4%e3%80%91/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a9/5d/75/a95d75a2-023d-23fe-5fab-bd7148000849/4540774730759.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a9/5d/75/a95d75a2-023d-23fe-5fab-bd7148000849/4540774730759.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a8e18b2f9a449d538a48-160.webp",
+   "320": "/album_covers/previews/a8e18b2f9a449d538a48-320.webp",
+   "480": "/album_covers/previews/a8e18b2f9a449d538a48-480.webp"
+  },
+  "cover_tint": "102,148,71"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 01 Make debut!",
@@ -12770,7 +13274,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/make-debut/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/40/94/f3/4094f3c8-2916-7596-75eb-1eb349f4776b/4540774730766.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/40/94/f3/4094f3c8-2916-7596-75eb-1eb349f4776b/4540774730766.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/26b4b96e15ea3ade82ca-160.webp",
+   "320": "/album_covers/previews/26b4b96e15ea3ade82ca-320.webp",
+   "480": "/album_covers/previews/26b4b96e15ea3ade82ca-480.webp"
+  },
+  "cover_tint": "65,68,91"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 02 グロウアップ・シャイン！",
@@ -12818,7 +13328,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/%e3%82%b0%e3%83%ad%e3%82%a6%e3%82%a2%e3%83%83%e3%83%97%e3%83%bb%e3%82%b7%e3%83%a3%e3%82%a4%e3%83%b3%ef%bc%81/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/28/2c/4f/282c4f20-0c71-75b4-6227-7eec243d59e8/4540774730773.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/28/2c/4f/282c4f20-0c71-75b4-6227-7eec243d59e8/4540774730773.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/0903f1cdab50490e36b5-160.webp",
+   "320": "/album_covers/previews/0903f1cdab50490e36b5-320.webp",
+   "480": "/album_covers/previews/0903f1cdab50490e36b5-480.webp"
+  },
+  "cover_tint": "119,166,48"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 03 Special Record!/Find My Only Way",
@@ -12873,7 +13389,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-03-special-record%ef%bc%8ffind-my-only-way/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/aa/0b/5a/aa0b5acf-ab55-3a59-7e79-4f97e8f8903e/4540774730780.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/aa/0b/5a/aa0b5acf-ab55-3a59-7e79-4f97e8f8903e/4540774730780.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/21b36e22361933c9affa-160.webp",
+   "320": "/album_covers/previews/21b36e22361933c9affa-320.webp",
+   "480": "/album_covers/previews/21b36e22361933c9affa-480.webp"
+  },
+  "cover_tint": "230,223,230"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 04 Original Soundtrack",
@@ -13434,7 +13956,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-04-original-soundtrack/"
   ],
-  "cover_source": "https://p1.music.126.net/_EsUkruFrWJafjHC-GQrBA==/109951163534524267.jpg"
+  "cover_source": "https://p1.music.126.net/_EsUkruFrWJafjHC-GQrBA==/109951163534524267.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/977b08dd0c48a22f7bdc-160.webp",
+   "320": "/album_covers/previews/977b08dd0c48a22f7bdc-320.webp",
+   "480": "/album_covers/previews/977b08dd0c48a22f7bdc-480.webp"
+  },
+  "cover_tint": "177,114,66"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 05",
@@ -13518,7 +14046,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-05/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/08/99/9d/08999dc4-6237-08af-dd90-8ffe3fc04b7d/4540774730803.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/08/99/9d/08999dc4-6237-08af-dd90-8ffe3fc04b7d/4540774730803.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/351135ae3da1f77dc2d5-160.webp",
+   "320": "/album_covers/previews/351135ae3da1f77dc2d5-320.webp",
+   "480": "/album_covers/previews/351135ae3da1f77dc2d5-480.webp"
+  },
+  "cover_tint": "254,252,252"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 06",
@@ -13598,7 +14132,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-06/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/25/93/15/259315c6-be32-48f8-ceaf-3cf221f0864e/4540774730810.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/25/93/15/259315c6-be32-48f8-ceaf-3cf221f0864e/4540774730810.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/978e0368094ac81dbb05-160.webp",
+   "320": "/album_covers/previews/978e0368094ac81dbb05-320.webp",
+   "480": "/album_covers/previews/978e0368094ac81dbb05-480.webp"
+  },
+  "cover_tint": "108,91,109"
  },
  {
   "name": "TVアニメ『ウマ娘 プリティーダービー』ANIMATION DERBY 07",
@@ -13678,7 +14218,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/animation-derby-07/"
   ],
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c5/ec/e9/c5ece9b5-5024-1375-6324-57ebccd3a0a8/4540774730827.png/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c5/ec/e9/c5ece9b5-5024-1375-6324-57ebccd3a0a8/4540774730827.png/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a955b67afaa4aa783b01-160.webp",
+   "320": "/album_covers/previews/a955b67afaa4aa783b01-320.webp",
+   "480": "/album_covers/previews/a955b67afaa4aa783b01-480.webp"
+  },
+  "cover_tint": "164,68,93"
  },
  {
   "name": "3rd EVENT WINNING DREAM STAGE Solo Vocal Tracks Vol.1",
@@ -13832,7 +14378,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/69609/"
   ],
-  "cover_source": "https://media.vgm.io/albums/61/111816/111816-791e926fb8eb.jpg"
+  "cover_source": "https://media.vgm.io/albums/61/111816/111816-791e926fb8eb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/0d8e283dc6efee454c61-160.webp",
+   "320": "/album_covers/previews/0d8e283dc6efee454c61-320.webp",
+   "480": "/album_covers/previews/0d8e283dc6efee454c61-480.webp"
+  },
+  "cover_tint": "156,107,117"
  },
  {
   "name": "3rd EVENT WINNING DREAM STAGE Solo Vocal Tracks Vol.2",
@@ -13920,7 +14472,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/69610/"
   ],
-  "cover_source": "https://media.vgm.io/albums/81/111818/111818-0f4bf734537b.jpg"
+  "cover_source": "https://media.vgm.io/albums/81/111818/111818-0f4bf734537b.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/aed80273be9a3f20cbec-160.webp",
+   "320": "/album_covers/previews/aed80273be9a3f20cbec-320.webp",
+   "480": "/album_covers/previews/aed80273be9a3f20cbec-480.webp"
+  },
+  "cover_tint": "191,158,154"
  },
  {
   "name": "『ウマ娘 プリティーダービー』Solo Vocal Tracks Vol.3 －4th EVENT SPECIAL DREAMERS!!－",
@@ -14086,7 +14644,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/69973/"
   ],
-  "cover_source": "https://media.vgm.io/albums/14/117141/117141-8614b573a226.png"
+  "cover_source": "https://media.vgm.io/albums/14/117141/117141-8614b573a226.png",
+  "cover_previews": {
+   "160": "/album_covers/previews/7522615001a906fd17fa-160.webp",
+   "320": "/album_covers/previews/7522615001a906fd17fa-320.webp",
+   "480": "/album_covers/previews/7522615001a906fd17fa-480.webp"
+  },
+  "cover_tint": "214,9,85"
  },
  {
   "name": "『ウマ娘 プリティーダービー』Solo Vocal Tracks Vol.4 －4th EVENT SPECIAL DREAMERS!!－",
@@ -14288,7 +14852,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/70100/"
   ],
-  "cover_source": "https://media.vgm.io/albums/11/121711/121711-d0dafe8982ac.png"
+  "cover_source": "https://media.vgm.io/albums/11/121711/121711-d0dafe8982ac.png",
+  "cover_previews": {
+   "160": "/album_covers/previews/43d5e01f005794e844b3-160.webp",
+   "320": "/album_covers/previews/43d5e01f005794e844b3-320.webp",
+   "480": "/album_covers/previews/43d5e01f005794e844b3-480.webp"
+  },
+  "cover_tint": "153,30,33"
  },
  {
   "name": "『ウマ娘 プリティーダービー』Solo Vocal Tracks Vol.5 －4th EVENT SPECIAL DREAMERS!! EXTRA STAGE－",
@@ -14772,7 +15342,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/70364/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10116-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10116-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/4561f3dd47e868583993-160.webp",
+   "320": "/album_covers/previews/4561f3dd47e868583993-320.webp",
+   "480": "/album_covers/previews/4561f3dd47e868583993-480.webp"
+  },
+  "cover_tint": "255,255,255"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.6 5th EVENT ARENA TOUR GO BEYOND -WISH-",
@@ -15154,7 +15730,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/70741/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10171-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10171-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a728dff0e9eb40e5da6d-160.webp",
+   "320": "/album_covers/previews/a728dff0e9eb40e5da6d-320.webp",
+   "480": "/album_covers/previews/a728dff0e9eb40e5da6d-480.webp"
+  },
+  "cover_tint": "236,223,214"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.7 5th EVENT ARENA TOUR GO BEYOND -GAZE-",
@@ -15572,7 +16154,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/70887/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10175-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10175-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/2988b7b1f44279eca0fd-160.webp",
+   "320": "/album_covers/previews/2988b7b1f44279eca0fd-320.webp",
+   "480": "/album_covers/previews/2988b7b1f44279eca0fd-480.webp"
+  },
+  "cover_tint": "49,64,67"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.8 5th EVENT ARENA TOUR GO BEYOND -YELL-",
@@ -16014,7 +16602,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/71359/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10184-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10184-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/c7b25b69a82ae40c936f-160.webp",
+   "320": "/album_covers/previews/c7b25b69a82ae40c936f-320.webp",
+   "480": "/album_covers/previews/c7b25b69a82ae40c936f-480.webp"
+  },
+  "cover_tint": "123,83,93"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.9 5th EVENT ARENA TOUR GO BEYOND -NEW GATE-",
@@ -16402,7 +16996,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/71366/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10187-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10187-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/77c0a5587d72b19ac0d8-160.webp",
+   "320": "/album_covers/previews/77c0a5587d72b19ac0d8-320.webp",
+   "480": "/album_covers/previews/77c0a5587d72b19ac0d8-480.webp"
+  },
+  "cover_tint": "115,89,93"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.10 Twinkle Circle! in HAKODATE",
@@ -16592,7 +17192,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/71888/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10226-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10226-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/c528a62b38860faaaa0c-160.webp",
+   "320": "/album_covers/previews/c528a62b38860faaaa0c-320.webp",
+   "480": "/album_covers/previews/c528a62b38860faaaa0c-480.webp"
+  },
+  "cover_tint": "224,216,221"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.11 Twinkle Circle! in AICHI",
@@ -16812,7 +17418,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/71949/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10229-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10229-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/b3287e31761cb8c27a31-160.webp",
+   "320": "/album_covers/previews/b3287e31761cb8c27a31-320.webp",
+   "480": "/album_covers/previews/b3287e31761cb8c27a31-480.webp"
+  },
+  "cover_tint": "249,208,222"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.12 Twinkle Circle! in MAKUHARI",
@@ -16996,7 +17608,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/71994/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10232-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10232-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/f84036439a4836991001-160.webp",
+   "320": "/album_covers/previews/f84036439a4836991001-320.webp",
+   "480": "/album_covers/previews/f84036439a4836991001-480.webp"
+  },
+  "cover_tint": "217,234,235"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.13 Twinkle Circle! in OSAKA",
@@ -17192,7 +17810,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72033/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10240-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10240-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/94e89af675a07e73aa78-160.webp",
+   "320": "/album_covers/previews/94e89af675a07e73aa78-320.webp",
+   "480": "/album_covers/previews/94e89af675a07e73aa78-480.webp"
+  },
+  "cover_tint": "194,203,232"
  },
  {
   "name": "『ウマ娘 プリティーダービー』 Solo Vocal Tracks Vol.14 Twinkle Circle! in FUKUOKA",
@@ -17388,7 +18012,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72122/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10241-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/05/LACZ-10241-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/154d7e44787ba6dfed72-160.webp",
+   "320": "/album_covers/previews/154d7e44787ba6dfed72-320.webp",
+   "480": "/album_covers/previews/154d7e44787ba6dfed72-480.webp"
+  },
+  "cover_tint": "206,202,221"
  },
  {
   "name": "『ウマ娘 プリティーダービー』Solo Vocal Tracks ＆ Talk 6th EVENT The New Frontier",
@@ -17681,7 +18311,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/72402/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2025/08/LACZ-10288-1-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2025/08/LACZ-10288-1-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/588c7242ea2ecc277bee-160.webp",
+   "320": "/album_covers/previews/588c7242ea2ecc277bee-320.webp",
+   "480": "/album_covers/previews/588c7242ea2ecc277bee-480.webp"
+  },
+  "cover_tint": "13,8,3"
  },
  {
   "name": "『ウマ娘 プリティーダービー』Solo Vocal Tracks ＆ Talk 6th EVENT The New Frontier Vol.2",
@@ -17999,7 +18635,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/84989/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2025/12/LACZ-10312-scaled.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2025/12/LACZ-10312-scaled.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/9c8c7c2afdf4d149497d-160.webp",
+   "320": "/album_covers/previews/9c8c7c2afdf4d149497d-320.webp",
+   "480": "/album_covers/previews/9c8c7c2afdf4d149497d-480.webp"
+  },
+  "cover_tint": "190,163,143"
  },
  {
   "name": "『ウマ娘 プリティーダービー』Solo Vocal Tracks 7th EVENT WORLD TOUR「THE STAGE」in TOKYO【A Ver.】",
@@ -18273,7 +18915,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/solo-vocal-tracks-7th-event-world-tour%e3%80%8cthe-stage%e3%80%8din-tokyo-2/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/06/LACZ-10368.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/06/LACZ-10368.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/8cb7e8f1b7a65eebfde3-160.webp",
+   "320": "/album_covers/previews/8cb7e8f1b7a65eebfde3-320.webp",
+   "480": "/album_covers/previews/8cb7e8f1b7a65eebfde3-480.webp"
+  },
+  "cover_tint": "145,106,86"
  },
  {
   "name": "『ウマ娘 プリティーダービー』Solo Vocal Tracks 7th EVENT WORLD TOUR「THE STAGE」in TOKYO【B Ver.】",
@@ -18547,7 +19195,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/solo-vocal-tracks-7th-event-world-tour%e3%80%8cthe-stage%e3%80%8din-tokyo/"
   ],
-  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/06/LACZ-10370.jpg"
+  "cover_source": "https://catalog.bandainamcomusiclive.co.jp/wp-content/uploads/2026/06/LACZ-10370.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/8661d739def868aae47e-160.webp",
+   "320": "/album_covers/previews/8661d739def868aae47e-320.webp",
+   "480": "/album_covers/previews/8661d739def868aae47e-480.webp"
+  },
+  "cover_tint": "95,44,48"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 35",
@@ -18614,7 +19268,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-35/"
   ],
-  "cover_source": "https://p1.music.126.net/L6L3GR6iPtqKBt-G0Sy1aA==/109951173885999309.jpg"
+  "cover_source": "https://p1.music.126.net/L6L3GR6iPtqKBt-G0Sy1aA==/109951173885999309.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/453261e7ca83442df4bb-160.webp",
+   "320": "/album_covers/previews/453261e7ca83442df4bb-320.webp",
+   "480": "/album_covers/previews/453261e7ca83442df4bb-480.webp"
+  },
+  "cover_tint": "205,220,204"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 36",
@@ -18681,7 +19341,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-36/"
   ],
-  "cover_source": "https://p1.music.126.net/gfUiWRscbkK-uw-PgZQdmQ==/109951174116727618.jpg"
+  "cover_source": "https://p1.music.126.net/gfUiWRscbkK-uw-PgZQdmQ==/109951174116727618.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/09a8d2ecd5e9669bb1aa-160.webp",
+   "320": "/album_covers/previews/09a8d2ecd5e9669bb1aa-320.webp",
+   "480": "/album_covers/previews/09a8d2ecd5e9669bb1aa-480.webp"
+  },
+  "cover_tint": "83,134,160"
  },
  {
   "name": "『ウマ娘 プリティーダービー』WINNING LIVE 37",
@@ -18777,7 +19443,13 @@
   "sources": [
    "https://umamusume.lantis.jp/discography/winning-live-37/"
   ],
-  "cover_source": "https://p2.music.126.net/m416FSQcNfWei9UxGEXfZw==/109951174276607838.jpg"
+  "cover_source": "https://p2.music.126.net/m416FSQcNfWei9UxGEXfZw==/109951174276607838.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/ae12adfa0360374a7672-160.webp",
+   "320": "/album_covers/previews/ae12adfa0360374a7672-320.webp",
+   "480": "/album_covers/previews/ae12adfa0360374a7672-480.webp"
+  },
+  "cover_tint": "214,102,66"
  },
  {
   "name": "Umapyoi Legend (English ver.)",
@@ -18804,7 +19476,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/84144/"
   ],
-  "cover_source": "https://p2.music.126.net/or0VRDhuU8gcdH_KxQj-oQ==/109951171457611168.jpg"
+  "cover_source": "https://p2.music.126.net/or0VRDhuU8gcdH_KxQj-oQ==/109951171457611168.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/475ad9e7eb4bcf27d1ab-160.webp",
+   "320": "/album_covers/previews/475ad9e7eb4bcf27d1ab-320.webp",
+   "480": "/album_covers/previews/475ad9e7eb4bcf27d1ab-480.webp"
+  },
+  "cover_tint": "211,225,240"
  },
  {
   "id": "album-lzc-3651",
@@ -18845,7 +19523,13 @@
   "sources": [
    "https://catalog.bandainamcomusiclive.co.jp/release/94612/"
   ],
-  "cover_source": "https://p2.music.126.net/NCIj8WtS4XeUkuv4ULbPDw==/109951173991128534.jpg"
+  "cover_source": "https://p2.music.126.net/NCIj8WtS4XeUkuv4ULbPDw==/109951173991128534.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/8890209c9c87c105e4d4-160.webp",
+   "320": "/album_covers/previews/8890209c9c87c105e4d4-320.webp",
+   "480": "/album_covers/previews/8890209c9c87c105e4d4-480.webp"
+  },
+  "cover_tint": "131,99,104"
  },
  {
   "id": "album-lzc-3673",
@@ -18893,7 +19577,13 @@
    "https://music.apple.com/jp/album/6815901557"
   ],
   "neteaseAlbumId": "405131532",
-  "cover_source": "https://p1.music.126.net/UpTMBFXbG0vcy8Y3xYhlvA==/109951174143880859.jpg"
+  "cover_source": "https://p1.music.126.net/UpTMBFXbG0vcy8Y3xYhlvA==/109951174143880859.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/611381c57eb35aa7587b-160.webp",
+   "320": "/album_covers/previews/611381c57eb35aa7587b-320.webp",
+   "480": "/album_covers/previews/611381c57eb35aa7587b-480.webp"
+  },
+  "cover_tint": "148,124,131"
  },
  {
   "id": "album-10feet-spurt",
@@ -18924,7 +19614,13 @@
    "https://www.universal-music.co.jp/10-feet/products/uu1as-02597/"
   ],
   "neteaseAlbumId": "287722912",
-  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/48/54/9d/48549dbe-3579-a2fc-a8aa-6fbddabb9105/25UM1IM40420.rgb.jpg/3000x3000bb.jpg"
+  "cover_source": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/48/54/9d/48549dbe-3579-a2fc-a8aa-6fbddabb9105/25UM1IM40420.rgb.jpg/3000x3000bb.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/a263b0de924ffd97c0bd-160.webp",
+   "320": "/album_covers/previews/a263b0de924ffd97c0bd-320.webp",
+   "480": "/album_covers/previews/a263b0de924ffd97c0bd-480.webp"
+  },
+  "cover_tint": "87,73,44"
  },
  {
   "name": "STARTING FORCE",
@@ -18969,6 +19665,12 @@
    }
   ],
   "id": "album-c0c6c398c494",
-  "cover_source": "https://p1.music.126.net/_bnyZRcTzv6ht_t8LA2HDw==/109951170977448757.jpg"
+  "cover_source": "https://p1.music.126.net/_bnyZRcTzv6ht_t8LA2HDw==/109951170977448757.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/b3d46db9158c0a61570a-160.webp",
+   "320": "/album_covers/previews/b3d46db9158c0a61570a-320.webp",
+   "480": "/album_covers/previews/b3d46db9158c0a61570a-480.webp"
+  },
+  "cover_tint": "148,117,113"
  }
 ]

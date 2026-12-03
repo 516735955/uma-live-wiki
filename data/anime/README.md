@@ -17,7 +17,7 @@
 - `episode_cast.json`：公开逐集配音转录，按具体单集保存，来源性质独立标注。
 - `excluded_extra_cast.json`：已排除的泛称龙套原始记录，不进入正式角色或声优关系。
 - `overrides.json`：人工覆盖与已确认的角色排除名单，所有角色和逐集导入遵循相同范围。
-- `source_snapshots/` 与 `update_candidates.json`：自动观测层；采集器只能更新这两处，不能覆盖上述主数据。
+- `source_snapshots/` 与 `update_candidates.json` 保存来源观测。正式采集器把核验过的新剧集、关系和制作资料发布到对应主数据文件。
 
 单集官方观测快照的 `field_status` 逐字段记录 `observed`（来源返回内容）、
 `confirmed_empty`（来源明确完成该字段核查且为空）或 `unknown`（来源未返回该字段、解析器未覆盖

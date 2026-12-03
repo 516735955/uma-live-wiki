@@ -47,11 +47,11 @@ exports.createService = function (deps) {
         });
         res.on("end", () => {
           const body = Buffer.concat(chunks).toString("utf8");
-          let json = null;
+          let json;
           try {
             json = JSON.parse(body);
-          } catch (e) {
-            /* keep null */
+          } catch (error) {
+            return done(new Error('Upstream returned invalid JSON', { cause: error }), null, body);
           }
           done(null, json, body);
         });

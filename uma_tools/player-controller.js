@@ -7,6 +7,7 @@
   'use strict';
 
   const STORAGE_KEY = 'uma-live-player-v2';
+  const PROGRESS_KEY = STORAGE_KEY + '-progress';
   const PLAYING_STATES = new Set(['playing', 'buffering']);
   const PLAYBACK_MODES = ['list', 'one', 'shuffle'];
 
@@ -75,15 +76,19 @@
         index = queue.findIndex(function (track) { return track.id === current.id; });
       }
       if (current && index < 0) {
-        queue.splice(0, queue.length, current);
+        queue.unshift(current);
         index = 0;
       }
       if (!current) index = -1;
+      let progress;
+      try { progress = JSON.parse(storage.getItem(PROGRESS_KEY) || 'null'); }
+      catch (_) {}
       return {
         current: current,
         queue: queue,
         queueIndex: index,
-        currentTime: Math.max(0, Number(parsed.currentTime) || 0),
+        currentTime: Math.max(0, Number(progress && progress.savedAt === parsed.savedAt && progress.id === current?.id
+          ? progress.time : parsed.currentTime) || 0),
         contextLabel: String(parsed.contextLabel || ''),
         visible: parsed.visible !== false,
         playbackMode: PLAYBACK_MODES.includes(parsed.playbackMode) ? parsed.playbackMode : 'list',
@@ -137,6 +142,7 @@
     let boundAudio = null;
     let handlers = [];
     let lastPersistSecond = -1;
+    let savedAt = 0;
     let shuffleHistory = [];
     let prefetchAudio = null;
     let sourceGeneration = 0;
@@ -183,7 +189,13 @@
       if (!force && second === lastPersistSecond) return;
       lastPersistSecond = second;
       try {
+        if (!force && savedAt) {
+          storage.setItem(PROGRESS_KEY, JSON.stringify({ savedAt, id: state.current?.id, time: state.currentTime }));
+          return;
+        }
+        savedAt = Math.max(Date.now(), savedAt + 1);
         storage.setItem(STORAGE_KEY, JSON.stringify({
+          savedAt,
           current: state.current,
           queue: state.queue,
           queueIndex: state.queueIndex,
@@ -662,20 +674,16 @@
       resetRecovery();
       shuffleHistory = [];
       if (storage) {
-        try { storage.removeItem(STORAGE_KEY); }
+        try {
+          storage.removeItem(STORAGE_KEY);
+          storage.removeItem(PROGRESS_KEY);
+        }
         catch (error) {}
       }
     }
 
     function moveQueueItem(index, direction) {
-      const target = index + direction;
-      if (index < 0 || target < 0 || index >= state.queue.length || target >= state.queue.length) return;
-      const currentId = state.current && state.current.id;
-      const row = state.queue.splice(index, 1)[0];
-      state.queue.splice(target, 0, row);
-      state.queueIndex = state.queue.findIndex(function (track) { return currentId && track.id === currentId; });
-      shuffleHistory = [];
-      persist(true);
+      moveQueueItemTo(index, index + direction);
     }
 
     function moveQueueItemTo(index, target) {

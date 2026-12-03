@@ -503,7 +503,7 @@ export function createDomains(env) {
           "creatorAnimeStaff",
         ],
         environment: ["api", "computed", "reactive", "ref", "routes", "watch"],
-        characters: ["charDetail", "characterName"],
+        characters: ["charDetail", "characterName", "loadCharacterIndexData"],
         creators: ["creatorDetail"],
         routing: [
           "currentUrlPath",
@@ -516,7 +516,7 @@ export function createDomains(env) {
         ],
         events: ["eventDetail", "eventsAll"],
         songs: ["findSong", "mergeSong", "songDetail"],
-        voices: ["voiceDetail", "voiceName"],
+        voices: ["voiceDetail", "voiceName", "loadVoiceData"],
       },
     ),
   );

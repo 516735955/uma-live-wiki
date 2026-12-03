@@ -11,6 +11,7 @@ import urllib.request
 import urllib.parse
 
 from PIL import Image
+from knowledge_io import bounded_read
 
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -33,7 +34,7 @@ def fetch(url):
     for attempt in range(4):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
-                return response.read()
+                return bounded_read(response)
         except Exception as caught:
             error = caught
             if attempt < 3:

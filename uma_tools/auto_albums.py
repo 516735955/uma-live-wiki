@@ -5,7 +5,7 @@
 # 用法: python uma_tools/auto_albums.py
 import json, os, re, sys, io, time, unicodedata, urllib.request, urllib.parse
 from album_identity import stable_album_id
-from album_artwork import store_cover
+from album_artwork import prepare_preview, store_cover
 
 if sys.version_info[0] == 2:
     sys.exit('requires python3')
@@ -54,12 +54,16 @@ def http_json(url, headers, tries=3, sleep_base=4.0):
             code = j.get('code') if isinstance(j, dict) else None
             if code in (405, -462, 429):
                 log('  rate-limit code=%s sleep %ss' % (code, sleep_base * (i + 1)))
-                time.sleep(sleep_base * (i + 1))
+                if i + 1 < tries:
+                    time.sleep(sleep_base * (i + 1))
                 continue
             return j
         except Exception as e:
             log('  http err %r sleep' % (e,))
-            time.sleep(sleep_base)
+            if isinstance(e, urllib.error.HTTPError) and e.code not in (408, 425, 429, 500, 502, 503, 504):
+                raise
+            if i + 1 < tries:
+                time.sleep(sleep_base)
     return None
 
 
@@ -434,15 +438,21 @@ def main():
     remote = [album for album in albums if (album.get('cover') or '').startswith('https://')
               and not is_placeholder_cover(album['cover'])]
     cover_attempts = state.setdefault('cover_attempts', {})
+    prepared_covers = set()
     remote.sort(key=lambda album: cover_attempts.get(album['id'], 0))
     for album in remote[:MAX_ENRICH_PER_RUN]:
         cover_attempts[album['id']] = now_ts
         try:
             if store_cover(ROOT, album, album['cover']):
                 cover_attempts.pop(album['id'], None)
+                prepared_covers.add(album['id'])
                 changed = True
         except (OSError, ValueError) as error:
             log('封面稍后重试: %s (%s)' % (album['id'], type(error).__name__))
+
+    for album in albums:
+        if not album.get('cover_previews') or album['id'] in prepared_covers:
+            changed = prepare_preview(ROOT, album) or changed
 
     if changed:
         save_atomic(ALBUMS_JSON, albums)

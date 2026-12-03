@@ -64,7 +64,9 @@ export function routeRequest(path) {
     return id ? catalog(section === 'venues' ? 'venue' : 'horse', { id }) : catalog(section, params);
   }
   if (section === 'anime' || section === 'staff') {
-    const scope = section === 'staff' ? (id ? 'person' : 'people') : (unit ? 'unit' : id ? 'work' : 'index');
+    const defaultEpisodes = id && id !== 'anime-rttt' && (!params.section || params.section === 'episodes');
+    const scope = section === 'staff' ? (id ? 'person' : 'people') :
+      (unit ? 'unit' : defaultEpisodes ? 'work-episodes' : id ? 'work' : 'index');
     return catalog('anime', { scope, id: unit || id });
   }
   return null;

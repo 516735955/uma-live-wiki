@@ -72,12 +72,19 @@ STEP_OUTPUTS = {
 }
 
 
-def output_contents(name):
+def output_contents(name, cache=None):
     """Compare published inputs, excluding refresh bookkeeping, within one run."""
     import json
+    cache = {} if cache is None else cache
     contents = {}
     for pattern in STEP_OUTPUTS.get(name, []):
         for path in (ROOT / 'data').glob(pattern):
+            stat = path.stat()
+            signature = (stat.st_ino, stat.st_size, stat.st_mtime_ns)
+            previous = cache.get(path)
+            if previous and previous[0] == signature:
+                contents[str(path)] = previous[1]
+                continue
             raw = path.read_bytes()
             if path.suffix == '.json':
                 try:
@@ -87,6 +94,7 @@ def output_contents(name):
                     raw = value
                 except ValueError:
                     pass
+            cache[path] = (signature, raw)
             contents[str(path)] = raw
     return contents
 
@@ -173,7 +181,8 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
             continue
         started = clock()
         ran.append(name)
-        before = output_contents(name)
+        output_cache = {}
+        before = output_contents(name, output_cache)
         try:
             # Activity translation belongs to Actions. News and entity
             # descriptions share the production archive/cache owner.
@@ -194,7 +203,7 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
         except (OSError, subprocess.TimeoutExpired) as error:
             ok, message = False, type(error).__name__
         finished = clock()
-        changed = output_contents(name) != before
+        changed = output_contents(name, output_cache) != before
         entry = {'status': 'ok' if ok else 'failed', 'started_at': started,
                  'finished_at': finished, 'next_at': next_daily_run(finished, github_owner) if ok else finished + RETRY,
                  'last_success_at': finished if ok else previous.get('last_success_at'), 'message': message,

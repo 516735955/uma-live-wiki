@@ -71,7 +71,7 @@ export function createRouting(deps) {
 
   let restoringRoute = false;
 
-  function prepareCurrentRoute() {
+  async function prepareCurrentRoute() {
     const seg = deps.routeSegments();
     if (!seg.length) return Promise.resolve();
     const first = (seg[0] || "").toLowerCase();
@@ -129,8 +129,16 @@ export function createRouting(deps) {
     if (sub === "anime") {
       const animePath = (seg[2] || "").toLowerCase();
       if (!animePath) return deps.loadAnimeCatalog();
+      const section = new URL(window.location.href).searchParams.get('section');
+      const episodesOnly = !seg[4] && animePath !== 'anime-rttt' && (!section || section === 'episodes');
+      if (episodesOnly) {
+        const data = await deps.loadAnimeCatalog('work-episodes', animePath);
+        const work = data.works.find(item => item.id === animePath);
+        if (!['movie', 'special'].includes(work?.format)) return data;
+      }
       return Promise.all([
-        deps.loadAnimeRelatedMedia(animePath),
+        ['music', 'related'].includes(section) ? deps.loadAnimeRelatedMedia(animePath) :
+          deps.loadAnimeCatalog(seg[4] ? 'unit' : 'work', seg[4] || animePath),
         deps.loadCharacterIndexData(),
         deps.loadVoiceData(),
       ]);

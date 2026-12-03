@@ -116,6 +116,7 @@ services.application = require("./server-application").createService({
   isInsideRoot: services.static.isInsideRoot,
   MIME: services.static.MIME,
   serveFile: services.static.serveFile,
+  requestAcceptsGzip: services.static.requestAcceptsGzip,
   get INDEX_FILE() {
     return services.static.INDEX_FILE;
   },

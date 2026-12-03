@@ -3558,27 +3558,6 @@
       "source_ref": "official-story-anime-umayuru-e24"
     },
     {
-      "unit_id": "anime-movie-beginning-new-era-e01",
-      "source_url": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-450741524393a3a9ff00d57704fe74d6-1920x799.jpg",
-      "output": "uma_tools/img/anime/episodes/anime-movie-beginning-new-era-e01.webp",
-      "mode": "episode",
-      "source_ref": "official-toho-film-release"
-    },
-    {
-      "unit_id": "anime-umayuru-fullgate-e02",
-      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fa77f2f1650f4b77821a4e6484e493ce/UFG_02_01.jpg",
-      "output": "uma_tools/img/anime/episodes/anime-umayuru-fullgate-e02.webp",
-      "mode": "episode",
-      "source_ref": "official-story-anime-umayuru-fullgate-e02"
-    },
-    {
-      "unit_id": "anime-umayuru-fullgate-e03",
-      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/cd2b9de7f50e42b193ea391b6d017d03/UFG_03_01.jpg",
-      "output": "uma_tools/img/anime/episodes/anime-umayuru-fullgate-e03.webp",
-      "mode": "episode",
-      "source_ref": "official-story-anime-umayuru-fullgate-e03"
-    },
-    {
       "source_url": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-15c826b2ec8068124d305a29ddc122d1-1920x1080.jpg",
       "output": "uma_tools/img/anime/stills/anime-rttt-01.webp",
       "mode": "episode",

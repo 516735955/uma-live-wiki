@@ -126,11 +126,17 @@ class AnimeStore {
       payload.works = data.works.filter(row => workIds.has(row.id)).map(workSummary);
       payload.units = data.units.filter(row => workIds.has(row.work_id)).map(unit => ({ ...unitSummary(unit),
         ...(creatorCues.get(unit.id)?.length ? { music_cues: displayData(creatorCues.get(unit.id)) } : {}) }));
-    } else if (scope === 'work') {
+    } else if (scope === 'work' || scope === 'work-episodes') {
       const work = data.works.find(row => row.id === id);
       if (!work) return null;
       payload.works = [displayData(work)];
-      payload.units = displayData(data.units.filter(unit => unit.work_id === id));
+      const units = data.units.filter(unit => unit.work_id === id);
+      const episodesOnly = scope === 'work-episodes' && !['movie', 'special'].includes(work.format);
+      payload.units = episodesOnly ? units.map(unitSummary) : displayData(units);
+      if (episodesOnly) {
+        payload.watch_resources = displayData(data.watch_resources.filter(row => row.scope.type === 'work' && row.scope.id === id));
+        return payload;
+      }
       const unitIds = new Set(payload.units.map(unit => unit.id));
       payload.relations = displayData(data.relations.filter(row => row.source_type === 'anime_work'
         ? row.source_id === id : unitIds.has(row.source_id)));
@@ -148,13 +154,15 @@ class AnimeStore {
       payload.staff = this.staffByPerson.get(person.id) || [];
       const workIds = new Set(payload.staff.map(row => row.work_id));
       payload.works = data.works.filter(row => workIds.has(row.id)).map(workSummary);
-      payload.units = data.units.filter(row => workIds.has(row.work_id)).map(unitSummary);
+      const unitIds = new Set(payload.staff.map(row => row.unit_id).filter(Boolean));
+      payload.units = data.units.filter(row => unitIds.has(row.id)).map(unitSummary);
     } else {
       throw new Error('Unknown anime scope');
     }
-    if (this.responses.size >= 256) this.responses.delete(this.responses.keys().next().value);
-    if (scope !== 'entity' || payload.relations.length || payload.staff.length || payload.units.some(unit => unit.music_cues?.length))
+    if (scope !== 'entity' || payload.relations.length || payload.staff.length || payload.units.some(unit => unit.music_cues?.length)) {
+      if (this.responses.size >= 256) this.responses.delete(this.responses.keys().next().value);
       this.responses.set(key, payload);
+    }
     return payload;
   }
 }

@@ -33,6 +33,11 @@ def publish_catalog(outputs, built, atomic_json):
         if pending.exists():
             previous = json.loads(pending.read_text(encoding='utf-8'))
         else:
+            manifest = next((path for path in outputs.values() if path.name == 'catalog_manifest.json'), None)
+            if manifest and all(path.is_file() for path in outputs.values()):
+                current_id = json.loads(manifest.read_text(encoding='utf-8')).get('build_id')
+                if current_id and all(document.get('build_id') == current_id for document in built.values()):
+                    return
             previous = {path.name: json.loads(path.read_text(encoding='utf-8'))
                         for path in outputs.values() if path.exists()}
         ids = {value.get('build_id') for value in previous.values()}

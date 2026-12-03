@@ -8,9 +8,10 @@
   let catalogBuild = '', catalogGeneration = 0;
   const musicCatalog = path => /^\/api\/catalog\/(?:songs?|albums?|creators?|events?|venues?|voice-actors|appearance|anime-media)(?:\?|$)/.test(path);
   function retain(key, data, maxAge) {
-    const size = JSON.stringify(data).length * 2;
     resolved.delete(key);
-    if (size > cacheBytes || maxAge <= 0) return;
+    if (maxAge <= 0) return;
+    const size = JSON.stringify(data).length * 2;
+    if (size > cacheBytes) return;
     resolved.set(key, { at: Date.now(), expiresAt: Date.now() + maxAge, data, size });
     let total = Array.from(resolved.values()).reduce((sum, entry) => sum + entry.size, 0);
     while (resolved.size > cacheCapacity || total > cacheBytes) {
@@ -24,18 +25,24 @@
     const search = new URLSearchParams();
     Object.keys(params || {}).forEach(function (key) {
       const value = params[key];
-      if (value !== undefined && value !== null && value !== '' && value !== 'all') search.set(key, value);
+      if (value !== undefined && value !== null && value !== '' && (value !== 'all' || key === 'q' || key === 'id')) search.set(key, value);
     });
     const text = search.toString();
     return text ? '?' + text : '';
   }
 
+  function requestKey(path) {
+    const queryAt = path.indexOf('?');
+    if (queryAt < 0) return path;
+    const search = new URLSearchParams(path.slice(queryAt + 1));
+    search.sort();
+    return path.slice(0, queryAt) + '?' + search;
+  }
+
   function request(path, options) {
     const settings = options || {};
-    const queryAt = path.indexOf('?');
-    const search = new URLSearchParams(queryAt < 0 ? '' : path.slice(queryAt + 1));
-    search.sort();
-    const cacheKey = settings.cacheKey || (queryAt < 0 ? path : path.slice(0, queryAt) + '?' + search);
+    const pathKey = requestKey(path);
+    const cacheKey = settings.cacheKey || pathKey;
     const maxAge = Number.isFinite(settings.maxAge) ? settings.maxAge : 5 * 60 * 1000;
     const now = Date.now();
     if (settings.signal && settings.signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
@@ -54,15 +61,30 @@
     }
     const controller = new AbortController();
     const startedGeneration = catalogGeneration;
-    const cancel = function () { controller.abort(); };
-    const timer = setTimeout(cancel, 25000);
+    const timeout = new DOMException('Request timed out', 'TimeoutError');
+    const timer = setTimeout(() => controller.abort(timeout), 25000);
     const entry = { controller: controller, subscribers: 0, settled: false, promise: null, prefetch: !!settings.prefetch };
     const fetchPath = settings.prefetch ? path + (path.includes('?') ? '&' : '?') + 'prefetch=1' : path;
-    const promise = fetch(fetchPath, {
-      headers: { Accept: 'application/json' },
-      cache: settings.fresh || musicCatalog(path) || /^\/api\/(?:news-detail|lantis-detail)(?:\?|$)/.test(path) ? 'no-cache' : 'default',
-      signal: controller.signal
-    }).then(function (response) {
+    const initial = window.UmaInitialRequest;
+    const matchingInitial = initial && requestKey(initial.path) === pathKey;
+    if (matchingInitial && !settings.prefetch) delete window.UmaInitialRequest;
+    const embedded = !settings.fresh && !settings.prefetch &&
+      pathKey === '/api/catalog/albums?page=1&page_size=30&sort=newest'
+      ? document.getElementById?.('uma-album-entry') : null;
+    const responsePromise = embedded
+      ? Promise.resolve({ ok: true, json: () => JSON.parse(embedded.textContent) })
+      : !settings.fresh && !settings.prefetch && matchingInitial
+        ? initial.response.then(response => response || fetchResponse())
+        : fetchResponse();
+    if (embedded) embedded.remove();
+    function fetchResponse() {
+      return fetch(fetchPath, {
+        headers: { Accept: 'application/json' },
+        cache: settings.fresh || musicCatalog(path) || /^\/api\/(?:news-detail|lantis-detail)(?:\?|$)/.test(path) ? 'no-cache' : 'default',
+        signal: controller.signal
+      });
+    }
+    const promise = responsePromise.then(function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.json();
     }).then(function (data) {
@@ -125,5 +147,11 @@
     });
   }
 
-  window.UmaApi = Object.freeze({ request: request, query: query, invalidate: invalidate });
+  window.UmaApi = Object.freeze({
+    request, query, invalidate,
+    hasRequested(path) {
+      const key = requestKey(path);
+      return pending.has(key) || resolved.has(key);
+    }
+  });
 })();

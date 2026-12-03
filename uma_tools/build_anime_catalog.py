@@ -49,6 +49,7 @@ def atomic_json(path: Path, payload: Any, *, indent: int = 2) -> None:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, ensure_ascii=False, indent=indent)
             handle.write("\n")
+        os.chmod(temporary, 0o644)
         os.replace(temporary, path)
     except Exception:
         try:
@@ -392,6 +393,10 @@ def build() -> tuple[dict[str, Any], dict[str, Any]]:
         "build_id": build_id,
         "generated_at": generated_at,
         "targets": {kind: dict(rows) for kind, rows in target_index.items()},
+        "music_classification": {
+            "units": [{"id": unit["id"], "work_id": unit["work_id"]} for unit in units],
+            "relations": [row for row in relations if row["target_type"] in ("song", "album")],
+        },
     }
     return catalog, relation_index
 

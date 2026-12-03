@@ -414,10 +414,7 @@ export function createAlbums(deps) {
   });
 
 
-  const coverTint = deps.reactive({});
 
-  const tintSet = new Set();
-  const tintPending = new Set();
 
   const catalogCoverFallback = "/uma_tools/img/album-placeholder.svg";
 
@@ -446,65 +443,27 @@ export function createAlbums(deps) {
     window.UmaMedia.fallback(image, retry ? original : catalogCoverFallback);
   }
 
+  function albumCoverSet(album) {
+    return Object.entries(album.cover_previews || {}).map(([width, url]) => url + ' ' + width + 'w').join(', ');
+  }
+
+  const sampledTints = deps.reactive({});
   function sampleCover(event, url) {
-    if (!url || tintSet.has(url) || tintPending.has(url)) return;
-    const shown = event && event.currentTarget;
-    if (!shown?.naturalWidth) return;
-    if (!window.Image) return;
-    const img = new window.Image();
-    tintPending.add(url);
-    // Same-origin preview responses are readable without CORS. Only request
-    // anonymous cross-origin pixels for sources that cannot be proxied.
-    img.onerror = () => { tintPending.delete(url); };
-    img.onload = () => {
-    if (!img || !img.naturalWidth) return;
+    if (!url || sampledTints[url]) return;
+    const image = event.currentTarget;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
     try {
-      const c = document.createElement("canvas");
-      const s = 40;
-      c.width = s;
-      c.height = s;
-      const ctx = c.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0, s, s);
-      const d = ctx.getImageData(0, 0, s, s).data;
-      let r = 0,
-        g = 0,
-        b = 0,
-        n = 0;
-      const colours = new Map();
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] < 128) continue;
-        r += d[i];
-        g += d[i + 1];
-        b += d[i + 2];
-        n++;
-        const highest = Math.max(d[i], d[i + 1], d[i + 2]);
-        const lowest = Math.min(d[i], d[i + 1], d[i + 2]);
-        if (highest - lowest < 28 || highest < 60 || lowest > 225) continue;
-        const key = [d[i], d[i + 1], d[i + 2]].map(value => value >> 5).join(',');
-        const colour = colours.get(key) || { sum: [0, 0, 0], count: 0 };
-        colour.count++;
-        colour.sum = colour.sum.map((value, channel) => value + d[i + channel]);
-        colours.set(key, colour);
-      }
-      const dominant = [...colours.values()].sort((a, b) => b.count - a.count)[0];
-      coverTint[url] = dominant
-        ? dominant.sum.map(value => Math.round(value / dominant.count)).join(',')
-        : n ? [r, g, b].map(value => Math.round(value / n)).join(',') : '49,87,237';
-      tintSet.add(url);
-    } catch (e) {
-      /* keep fallback tint */
-    } finally { tintPending.delete(url); }
-    };
-    const source = shown.src.includes(catalogCoverFallback) ? catalogCoverFallback : coverThumb(url, 160);
-    const sampled = window.UmaMedia ? window.UmaMedia.preview(source, 160) : source;
-    try {
-      if (new URL(sampled, location.href).origin !== location.origin) img.crossOrigin = 'anonymous';
-    } catch (_) {}
-    img.src = sampled;
+      const context = canvas.getContext('2d');
+      context.drawImage(image, 0, 0, 1, 1);
+      sampledTints[url] = Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3)).join(',');
+    } catch (_) {
+      sampledTints[url] = '22,26,41';
+    }
   }
 
   function coverStyle(album) {
-    const tint = coverTint[album.cover] || "22,26,41";
+    const tint = album.cover_tint || sampledTints[album.cover] || "22,26,41";
     const [red, green, blue] = tint.split(",").map(Number);
     return {
       "--card-accent": "rgb(" + tint + ")",
@@ -638,6 +597,7 @@ export function createAlbums(deps) {
     relationSong,
     relationSongVersions,
     releaseSingerLabel,
+    albumCoverSet,
     sampleCover,
     statAlbums,
   };

@@ -1,4 +1,5 @@
 """Store one high-resolution master per release, shared by its track listings."""
+from hashlib import sha256
 from io import BytesIO
 import os
 from pathlib import Path
@@ -7,6 +8,42 @@ import tempfile
 import urllib.request
 
 from PIL import Image, ImageOps
+
+
+def prepare_preview(root, album):
+    cover = album.get('cover') or ''
+    if not cover.startswith('/album_covers/'):
+        return False
+    source = Path(root, cover.lstrip('/'))
+    if not source.is_file():
+        return False
+    raw = source.read_bytes()
+    name = sha256(raw).hexdigest()[:20]
+    previews = {}
+    with Image.open(BytesIO(raw)) as image:
+        image = image.convert('RGB')
+        sample = image.resize((24, 24))
+        colors = sample.quantize(colors=10).convert('RGB').getcolors()
+        tint = ','.join(map(str, max(colors)[1]))
+        for width in (160, 320, 480):
+            output = Path(root, 'album_covers', 'previews', f'{name}-{width}.webp')
+            previews[str(width)] = '/album_covers/previews/' + output.name
+            if output.is_file():
+                continue
+            output.parent.mkdir(parents=True, exist_ok=True)
+            preview = image.copy()
+            preview.thumbnail((width, width), Image.Resampling.LANCZOS)
+            with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
+                path = Path(temporary.name)
+            try:
+                preview.save(path, 'WEBP', quality=76, method=5)
+                path.chmod(0o644)
+                path.replace(output)
+            finally:
+                path.unlink(missing_ok=True)
+    changed = album.get('cover_previews') != previews or album.get('cover_tint') != tint
+    album.update(cover_previews=previews, cover_tint=tint)
+    return changed
 
 
 def store_cover(root, album, source):

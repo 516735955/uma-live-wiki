@@ -78,6 +78,7 @@ export function createViewModel(domains, routes) {
     loadMusicPeople: domains.voices.loadMusicPeople,
     musicPeopleError: domains.voices.musicPeopleError,
     coverStyle: domains.albums.coverStyle,
+    albumCoverSet: domains.albums.albumCoverSet,
     coverThumb: domains.albums.coverThumb,
     onCatalogImageError: domains.albums.onCatalogImageError,
     sampleCover: domains.albums.sampleCover,

@@ -2,6 +2,8 @@
 
 const fs = require('fs');
 const path = require('path');
+
+const { writeJournal } = require('./write-journal');
 const vm = require('vm');
 const { isDeepStrictEqual: equal } = require('util');
 
@@ -161,7 +163,7 @@ function publish(candidateRoot, liveRoot, backupRoot) {
     fs.mkdirSync(path.dirname(backup), { recursive: true });
     fs.copyFileSync(live, backup);
     changes.push({ name, existed: true });
-    fs.writeFileSync(path.join(backupRoot, 'changes.json'), JSON.stringify(changes));
+    writeJournal(backupRoot, changes);
     fs.unlinkSync(live);
   }
   for (const name of files(candidateRoot)) {
@@ -171,7 +173,7 @@ function publish(candidateRoot, liveRoot, backupRoot) {
     const backup = path.join(backupRoot, name);
     if (fs.existsSync(live)) { fs.mkdirSync(path.dirname(backup), { recursive: true }); fs.copyFileSync(live, backup); }
     changes.push({ name, existed: fs.existsSync(live) });
-    fs.writeFileSync(path.join(backupRoot, 'changes.json'), JSON.stringify(changes));
+    writeJournal(backupRoot, changes);
     fs.mkdirSync(path.dirname(live), { recursive: true });
     fs.copyFileSync(candidate, live + '.deploy.tmp');
     fs.renameSync(live + '.deploy.tmp', live);

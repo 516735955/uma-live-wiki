@@ -7,7 +7,7 @@ export const template = `
                     <svg class="link-card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
                 </a>
                 <a class="link-card" href="https://genchi.top/" target="_blank" rel="noopener noreferrer">
-                    <img class="link-logo" v-media-src="'/uma_tools/img/genchi_logo.svg'" alt="genchi.top" loading="lazy">
+                    <img class="link-logo" v-media-src="'/uma_tools/img/genchi_favicon.svg'" alt="genchi.top" loading="lazy">
                     <div class="link-card-copy"><h2>genchi.top</h2><p>日本 Live 远征攻略导航</p></div>
                     <svg class="link-card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
                 </a>

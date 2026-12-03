@@ -36,13 +36,17 @@ class ImageJobs {
       this.jobs.set(key, job);
       this.waiting.push(job);
     }
-    const abort = () => {
-      if (job.listeners.every(row => row.signal?.aborted)) job.controller.abort(new Error('image cancelled'));
-    };
-    job.listeners.push({ signal, abort });
-    signal?.addEventListener('abort', abort, { once: true });
+    const result = new Promise((resolve, reject) => {
+      const abort = () => {
+        reject(new Error('image cancelled', { cause: signal.reason }));
+        if (job.listeners.every(row => row.signal?.aborted)) job.controller.abort(new Error('image cancelled'));
+      };
+      job.listeners.push({ signal, abort });
+      signal?.addEventListener('abort', abort, { once: true });
+      job.promise.then(resolve, reject);
+    });
     this.pump();
-    return job.promise;
+    return result;
   }
   pump() {
     while (this.active < this.concurrency && this.waiting.length) {

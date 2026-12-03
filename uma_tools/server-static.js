@@ -98,8 +98,9 @@ exports.createService = function (deps) {
           : isMedia
             ? (/^[a-f0-9]{40}$/.test(requestUrl.searchParams.get('v') || '') ? "public, max-age=2592000" : "no-cache")
               : "no-cache";
+      const shouldCompress = st2.size >= 1024 && COMPRESSIBLE_EXTENSIONS.has(ext) && requestAcceptsGzip(req);
       const headers = {
-        "ETag": '"' + st2.size.toString(16) + '-' + st2.mtimeMs.toString(16) + '"',
+        "ETag": '"' + st2.size.toString(16) + '-' + st2.mtimeMs.toString(16) + (shouldCompress ? '-gzip"' : '"'),
         "Content-Type": MIME[ext] || "application/octet-stream",
         "Cache-Control": cacheControl,
         "Last-Modified": st2.mtime.toUTCString(),
@@ -111,17 +112,13 @@ exports.createService = function (deps) {
       if (
         req.headers['if-none-match']
           ? req.headers['if-none-match'].split(',').map(value => value.trim().replace(/^W\//, '')).some(value => value === '*' || value === headers.ETag)
-          : !isNaN(ifModifiedSince) && st2.mtimeMs <= ifModifiedSince
+          : !isNaN(ifModifiedSince) && Math.floor(st2.mtimeMs / 1000) * 1000 <= ifModifiedSince
       ) {
         deps.fs.close(fd, () => {});
         res.writeHead(304, headers);
         res.end();
         return;
       }
-      const shouldCompress =
-        st2.size >= 1024 &&
-        COMPRESSIBLE_EXTENSIONS.has(ext) &&
-        requestAcceptsGzip(req);
       if (shouldCompress) {
         headers["Content-Encoding"] = "gzip";
         headers.Vary = "Accept-Encoding";

@@ -169,9 +169,5 @@ def read_json(path: Path, fallback: Any) -> Any:
 
 
 def write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(path.suffix + ".tmp")
-    with temp.open("w", encoding="utf-8", newline="\n") as stream:
-        json.dump(value, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
-    os.replace(temp, path)
+    from knowledge_io import write_json as write_atomic_json
+    write_atomic_json(path, value)

@@ -543,8 +543,17 @@ export function createAnime(deps) {
   function setAnimeSection(section) {
     animeSection.value = section;
     deps.pushUrl(true);
-    if (section === "music" && animeDetail.value)
-      loadAnimeRelatedMedia(animeDetail.value.id, false, "music").catch(() => {});
+    if (!animeDetail.value || section === 'episodes') return;
+    const workId = animeDetail.value.id;
+    if (section === 'music' || section === 'related') {
+      loadAnimeRelatedMedia(workId, false, section === 'music' ? 'music' : 'events').catch(() => {});
+      return;
+    }
+    Promise.all([
+      loadAnimeCatalog(animeUnitDetail.value ? 'unit' : 'work', animeUnitDetail.value?.id || workId),
+      deps.loadCharacterIndexData(),
+      deps.loadVoiceData()
+    ]).catch(() => {});
   }
 
   const animeDates = deps.computed(() => {

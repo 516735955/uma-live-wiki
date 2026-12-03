@@ -11,12 +11,18 @@ def clean_text(value: pipeline_common.Any) -> str:
         def __init__(self):
             super().__init__(convert_charrefs=True)
             self.parts = []
+            self.hidden = False
         def handle_data(self, data):
-            self.parts.append(data)
+            if not self.hidden:
+                self.parts.append(data)
         def handle_starttag(self, tag, attrs):
+            if tag in {'script', 'style'}:
+                self.hidden = True
             if tag.lower() in {'br', 'p', 'div', 'li', 'tr', 'td', 'dd', 'dt'}:
                 self.parts.append('\n')
         def handle_endtag(self, tag):
+            if tag in {'script', 'style'}:
+                self.hidden = False
             if tag.lower() in {'p', 'div', 'li', 'tr', 'td', 'dd', 'dt'}:
                 self.parts.append('\n')
     parser = _VisibleText()
@@ -48,46 +54,41 @@ def fold_name(value: str) -> str:
 
 
 def first_date(value: pipeline_common.Any) -> str:
-    match = pipeline_common.DATE_RE.search(str(value or ""))
-    if not match:
-        return ""
-    try:
-        return pipeline_common.dt.date(*(int(part) for part in match.groups())).isoformat()
-    except ValueError:
-        return ""
+    return next(iter(all_dates(value)), "")
 
 
 def all_dates(value: pipeline_common.Any) -> list[str]:
     current_year = None
-    out = []
-    for match in pipeline_common.re.finditer(r"(?:(20\d{2})年)?(\d{1,2})月(\d{1,2})日", str(value or "")):
-        if match.group(1):
-            current_year = int(match.group(1))
-        if current_year is None:
+    previous_month = None
+    dates = []
+    pattern = r"(20\d{2})[.年/-](\d{1,2})[.月/-](\d{1,2})|\b(\d{1,2})月(\d{1,2})日"
+    for match in pipeline_common.re.finditer(pattern, str(value or "")):
+        year, month, day, short_month, short_day = match.groups()
+        if not year and current_year is None:
             continue
+        month = int(month or short_month)
+        day = int(day or short_day)
+        year = int(year) if year else current_year + int(month == 1 and previous_month in (10, 11, 12))
         try:
-            if not match.group(1) and out and int(match.group(2)) == 1 and out[-1][5:7] == '12':
-                current_year += 1
-            parsed = pipeline_common.dt.date(current_year, int(match.group(2)), int(match.group(3))).isoformat()
+            date = pipeline_common.dt.date(year, month, day).isoformat()
         except ValueError:
             continue
-        if parsed not in out:
-            out.append(parsed)
-    return out
+        current_year, previous_month = year, month
+        if date not in dates:
+            dates.append(date)
+    return dates
 
 
 def event_date_for_day(value: pipeline_common.Any, offset: int) -> str:
-    text = str(value or '')
-    explicit = list(dict.fromkeys([*all_dates(text), *(first_date(match.group(0)) for match in pipeline_common.DATE_RE.finditer(text))]))
-    if len(explicit) > offset and len(explicit) > 1:
-        return explicit[offset]
-    base = first_date(value)
-    if not base:
+    dates = all_dates(value)
+    if 0 <= offset < len(dates):
+        return dates[offset]
+    if not dates:
         return ""
     try:
-        return (pipeline_common.dt.date.fromisoformat(base) + pipeline_common.dt.timedelta(days=offset)).isoformat()
-    except ValueError:
-        return base
+        return (pipeline_common.dt.date.fromisoformat(dates[0]) + pipeline_common.dt.timedelta(days=offset)).isoformat()
+    except OverflowError:
+        return dates[0]
 
 
 def venue_from_date_text(value: pipeline_common.Any) -> str:

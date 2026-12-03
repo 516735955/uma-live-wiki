@@ -10,12 +10,18 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
   const entry = path.join(root, '赛马娘LIVE相关.html');
   const assets = {};
   const visiting = new Set();
-  const pattern = /\/uma_tools\/[\w./-]+\.(?:js|css)(?:\?v=[\w.-]+)?/g;
+  const pattern = /\/uma_tools\/[\w./-]+\.(?:js|css)(?:\?v=[\w.-]+)?(?![\w./-])/g;
   const output = path.join(root, 'assets');
   fs.mkdirSync(output, { recursive: true });
   const rewrite = (text) => text.replace(pattern, (url) => build(url.split('?')[0])).replace(
     /\/uma_tools\/img\/[\w./-]+\.(?:png|jpe?g|webp|avif|gif|svg|ico)(?:\?v=[\w.-]+)?/g,
-    url => url.split('?')[0] + '?v=' + commit,
+    url => {
+      const pathname = url.split('?')[0];
+      const file = path.join(root, pathname.slice(1));
+      if (!fs.existsSync(file)) return pathname;
+      const version = crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex');
+      return pathname + '?v=' + version;
+    },
   );
   function build(url) {
     if (assets[url]) return assets[url];

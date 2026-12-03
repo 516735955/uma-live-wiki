@@ -6,13 +6,14 @@ export function installUiMotion() {
   if (typeof window === "undefined" || typeof document === "undefined") return () => {};
 
   let rafId = 0;
+  let clickTimer;
 
   function syncTabInkBars(scrollActiveIntoView = false) {
     const navs = document.querySelectorAll(".entity-tabs");
     for (const nav of navs) {
       const active = nav.querySelector("button.active");
       if (!active) {
-        nav.classList.remove("has-ink-bar");
+        if (nav.classList.contains("has-ink-bar")) nav.classList.remove("has-ink-bar");
         continue;
       }
       if (scrollActiveIntoView && nav.scrollWidth > nav.clientWidth + 4) {
@@ -22,7 +23,7 @@ export function installUiMotion() {
       const w = Math.max(24, active.offsetWidth - 20);
       nav.style.setProperty("--tab-x", `${Math.round(x)}px`);
       nav.style.setProperty("--tab-w", `${Math.round(w)}px`);
-      nav.classList.add("has-ink-bar");
+      if (!nav.classList.contains("has-ink-bar")) nav.classList.add("has-ink-bar");
     }
   }
 
@@ -41,7 +42,8 @@ export function installUiMotion() {
   function onClick(event) {
     if (event.target && event.target.closest && event.target.closest(".entity-tabs button")) {
       scheduleSync(true);
-      setTimeout(() => scheduleSync(false), 60);
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => scheduleSync(false), 60);
     }
   }
 
@@ -54,15 +56,19 @@ export function installUiMotion() {
   });
 
   window.addEventListener("scroll", syncScrollDepth, { passive: true });
-  window.addEventListener("resize", () => scheduleSync(false), { passive: true });
-  window.addEventListener("uma-page-rendered", () => scheduleSync(false));
+  const syncLayout = () => scheduleSync(false);
+  window.addEventListener("resize", syncLayout, { passive: true });
+  window.addEventListener("uma-page-rendered", syncLayout);
   document.addEventListener("click", onClick, true);
   syncScrollDepth();
   scheduleSync(false);
 
   return () => {
     if (rafId) cancelAnimationFrame(rafId);
+    clearTimeout(clickTimer);
     observer.disconnect();
+    window.removeEventListener("resize", syncLayout);
+    window.removeEventListener("uma-page-rendered", syncLayout);
     window.removeEventListener("scroll", syncScrollDepth);
     document.removeEventListener("click", onClick, true);
   };

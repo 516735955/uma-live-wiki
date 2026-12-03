@@ -51,6 +51,7 @@ exports.createService = function (deps) {
             "graph",
             "people",
             "work",
+            "work-episodes",
             "person",
             "unit",
             "entity",
@@ -95,13 +96,12 @@ exports.createService = function (deps) {
         const eventRows = await Promise.all(
           Array.from(events, (id) => deps.catalogStore.event(id, undefined, snapshot)),
         );
-        if (songRows.some((row) => !row) || eventRows.some((row) => !row))
-          throw new Error("Missing anime media");
+
         result = {
           anime_build_id: work.build_id,
           music_build_id: snapshot.buildId,
-          songs: songRows.map((row) => row.song),
-          events: eventRows.map((row) => row.event),
+          songs: songRows.filter(Boolean).map((row) => row.song),
+          events: eventRows.filter(Boolean).map((row) => row.event),
           albums: albumRows,
         };
       } else if (urlPath === "/api/catalog/events")

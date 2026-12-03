@@ -69,7 +69,10 @@ async function main() {
       assert.strictEqual(new URL(local.searchParams.get('path'), location.href).searchParams.get('v'), 'local', 'local previews bypass the former unversioned cached URL');
       global.document = { querySelector: () => ({ content: 'a'.repeat(40) }) };
       const release = new URL(media.preview('/uma_avatars/领衔.png', 160), location.href);
-      assert.strictEqual(new URL(release.searchParams.get('path'), location.href).searchParams.get('v'), 'a'.repeat(40), 'published previews retain their actual release version');
+      const publishedPath = new URL(release.searchParams.get('path'), location.href);
+      assert.strictEqual(publishedPath.searchParams.get('v'), null, 'publishing unrelated code keeps mutable image URLs stable');
+      const versioned = media.url('/uma_avatars/example.png?v=' + 'b'.repeat(40));
+      assert.strictEqual(new URL(versioned, location.href).searchParams.get('v'), 'b'.repeat(40), 'content versions are retained');
     } finally { global.document = priorDocument; global.location = priorLocation; }
     console.log('real image resizing, proportional dimensions, shared cache and restricted sources passed');
   } finally { fs.rmSync(directory, {recursive: true, force: true}); }

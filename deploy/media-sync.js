@@ -1,6 +1,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+
+const { writeJournal } = require('./write-journal');
 const MEDIA = ['album_covers', 'uma_avatars', 'uma_moe', 'uma_official', 'uma_va', 'video_thumbs', 'uma_tools/img', 'data/anime/credit_evidence'];
 
 function images(root) {
@@ -27,6 +29,7 @@ function different(first, second) {
 const RETIRED = '.media-retired.json';
 function references(root, names) {
   const referenced = new Set();
+  if (!names.length) return referenced;
   function visit(directory) {
     if (!fs.existsSync(directory)) return;
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -89,7 +92,7 @@ function publish(candidate, live, backup) {
     const existed = fs.existsSync(targetManifest);
     if (existed) copy(targetManifest, path.join(backup, RETIRED));
     changes.push({ name: RETIRED, existed });
-    fs.writeFileSync(path.join(backup, 'changes.json'), JSON.stringify(changes));
+    writeJournal(backup, changes);
     copy(manifest, targetManifest);
   }
   const deletedFile = candidate + '.media-deleted.json';
@@ -99,7 +102,7 @@ function publish(candidate, live, backup) {
     if (!fs.existsSync(target)) continue;
     copy(target, path.join(backup, name));
     changes.push({ name, existed: true });
-    fs.writeFileSync(path.join(backup, 'changes.json'), JSON.stringify(changes));
+    writeJournal(backup, changes);
     fs.unlinkSync(target);
   }
   for (const name of images(candidate)) {
@@ -108,7 +111,7 @@ function publish(candidate, live, backup) {
     const existed = fs.existsSync(target);
     if (existed) copy(target, path.join(backup, name));
     changes.push({ name, existed });
-    fs.writeFileSync(path.join(backup, 'changes.json'), JSON.stringify(changes));
+    writeJournal(backup, changes);
     copy(source, target);
   }
   return changes.length;

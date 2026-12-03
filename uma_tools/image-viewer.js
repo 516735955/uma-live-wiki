@@ -22,8 +22,8 @@ function eligible(img) {
   const value = img.getAttribute('src') || '';
   return value && !/^(data:|blob:)|placeholder|\.svg(?:[?#]|$)/i.test(value) && !img.closest('.pswp');
 }
-function decorate() {
-  document.querySelectorAll(selector).forEach(img => {
+function decorate(images = document.querySelectorAll(selector)) {
+  images.forEach(img => {
     const button = img.closest('button, a') || img;
     if (!eligible(img)) {
       if (button === img) {
@@ -42,7 +42,7 @@ function decorate() {
 }
 function openViewer(img) {
   if (activeViewer || !eligible(img)) return;
-  const gallery = img.closest('.anime-stills, .news-detail');
+  const gallery = img.closest('.anime-stills, .news-detail-body');
   const images = gallery ? Array.from(gallery.querySelectorAll('img')).filter(eligible) : [img];
   const trigger = img.closest('button, a') || img;
   const data = images.map(element => ({
@@ -247,7 +247,7 @@ function openViewer(img) {
 document.addEventListener('click', event=>{
   if(event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const img=event.target.closest(selector) || event.target.closest('.image-view-trigger')?.querySelector('img');
-  if(!img || !eligible(img)) return;
+  if(!img || !eligible(img) || img.closest('.news-detail-body a[href]')) return;
   event.preventDefault();openViewer(img);
 });
 document.addEventListener('keydown', event=>{
@@ -255,9 +255,23 @@ document.addEventListener('keydown', event=>{
     event.preventDefault();openViewer(event.target);
   }
 });
-let pending=false;
-new MutationObserver(()=>{
-  if(pending)return;pending=true;
-  requestAnimationFrame(()=>{pending=false;if(activeViewer && activeTrigger && !activeTrigger.isConnected)activeViewer.close();decorate()});
-}).observe(document.getElementById('app') || document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src','data-original']});
+let pending = false;
+const changedImages = new Set();
+new MutationObserver(records => {
+  for (const record of records) {
+    const elements = record.type === 'attributes' ? [record.target] : record.addedNodes;
+    for (const element of elements) {
+      if (element.matches?.(selector)) changedImages.add(element);
+      element.querySelectorAll?.(selector).forEach(image => changedImages.add(image));
+    }
+  }
+  if (pending || (!changedImages.size && !activeViewer)) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    if (activeViewer && activeTrigger && !activeTrigger.isConnected) activeViewer.close();
+    decorate([...changedImages].filter(image => image.isConnected));
+    changedImages.clear();
+  });
+}).observe(document.getElementById('app') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'data-original'] });
 decorate();

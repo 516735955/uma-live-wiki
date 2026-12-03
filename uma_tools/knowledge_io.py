@@ -1,5 +1,6 @@
 """Small atomic I/O helpers for incremental public-source updates."""
 
+from email.utils import parsedate_to_datetime
 import json
 import os
 import re
@@ -108,7 +109,17 @@ def fetch(url, *, binary=False, timeout=25):
         except urllib.error.HTTPError as error:
             if error.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
                 raise
-            time.sleep(min(2 * (attempt + 1), max(0, deadline - time.monotonic())))
+            delay = 2 * (attempt + 1)
+            retry_after = error.headers.get('Retry-After') if error.headers else None
+            if retry_after:
+                try:
+                    delay = max(delay, int(retry_after) if retry_after.isdigit()
+                                else parsedate_to_datetime(retry_after).timestamp() - time.time())
+                except (TypeError, ValueError, OverflowError):
+                    pass
+            if delay >= deadline - time.monotonic():
+                raise
+            time.sleep(delay)
         except (OSError, urllib.error.URLError):
             if attempt == 2:
                 raise

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build_id": "anime-e3431c4e1cb3eff4",
+  "build_id": "anime-252220f5db7864f9",
   "generated_at": "2026-12-02T00:00:00+08:00",
   "coverage": {
     "works": 11,
@@ -920,7 +920,7 @@
             "song_id": "song-prismatic-spurt-5d848409a4"
           }
         ],
-        "cover": "/uma_tools/img/anime/episodes/anime-movie-beginning-new-era-e01.webp",
+        "cover": "/uma_tools/img/anime/stills/anime-movie-beginning-new-era-e01-01.webp",
         "cover_original": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-450741524393a3a9ff00d57704fe74d6-1920x799.jpg",
         "cover_source_ref": "official-toho-film-release",
         "title_zh": "新时代之门",
@@ -5898,7 +5898,7 @@
           "song_id": "song-prismatic-spurt-5d848409a4"
         }
       ],
-      "cover": "/uma_tools/img/anime/episodes/anime-movie-beginning-new-era-e01.webp",
+      "cover": "/uma_tools/img/anime/stills/anime-movie-beginning-new-era-e01-01.webp",
       "cover_original": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-450741524393a3a9ff00d57704fe74d6-1920x799.jpg",
       "cover_source_ref": "official-toho-film-release",
       "title_zh": "新时代之门",
@@ -8468,7 +8468,7 @@
         }
       ],
       "staff_status": "complete",
-      "cover": "/uma_tools/img/anime/episodes/anime-umayuru-fullgate-e02.webp",
+      "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e02-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fa77f2f1650f4b77821a4e6484e493ce/UFG_02_01.jpg",
       "cover_source_ref": "official-story-anime-umayuru-fullgate-e02"
     },
@@ -8526,7 +8526,7 @@
         }
       ],
       "staff_status": "complete",
-      "cover": "/uma_tools/img/anime/episodes/anime-umayuru-fullgate-e03.webp",
+      "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e03-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/cd2b9de7f50e42b193ea391b6d017d03/UFG_03_01.jpg",
       "cover_source_ref": "official-story-anime-umayuru-fullgate-e03"
     },

@@ -1,4 +1,8 @@
 // application service. Dependencies are explicit live ports.
+const { albumEntry } = require('./album-entry');
+const { gzip } = require('node:zlib');
+const { promisify } = require('node:util');
+const gzipHtml = promisify(gzip);
 exports.createService = function (deps) {
   let server;
 
@@ -36,7 +40,7 @@ exports.createService = function (deps) {
         return deps.handleNewsIndex(res, params);
       if (req.method === "GET" && urlPath === "/api/home-summary")
         return deps.handleHomeSummary(res);
-      if (req.method === "GET" && urlPath.startsWith("/api/catalog/"))
+      if (["GET", "HEAD"].includes(req.method) && urlPath.startsWith("/api/catalog/"))
         return deps.handleCatalogApi(req, res, urlPath, params);
       if (req.method === "GET" && urlPath === "/api/news-detail")
         return deps.handleNewsDetail(req, res, params);
@@ -113,6 +117,23 @@ exports.createService = function (deps) {
         });
         res.end();
         return;
+      }
+      if (req.method === 'GET' && urlPath === '/zh-Hans/music/albums' && !urlObj.search && typeof deps.catalogStore?.albums === 'function') {
+        return (async () => {
+          const index = deps.path.join(deps.ROOT, deps.INDEX_FILE);
+          try {
+            const template = await deps.fs.promises.readFile(index, 'utf8');
+            const html = await albumEntry(template, deps.catalogStore);
+            const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
+            const body = deps.requestAcceptsGzip?.(req) ? await gzipHtml(html) : html;
+            if (Buffer.isBuffer(body)) headers['Content-Encoding'] = 'gzip';
+            res.writeHead(200, headers);
+            res.end(body);
+          } catch (error) {
+            if (!res.headersSent && !res.destroyed) deps.serveFile(index, req, res);
+            else res.destroy(error);
+          }
+        })();
       }
       let filePath = deps.path.normalize(deps.path.join(deps.ROOT, urlPath));
       if (!deps.isInsideRoot(filePath)) {
