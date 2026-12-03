@@ -6,6 +6,10 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        #app-boot[data-album-entry] ~ #app {
+            display: none;
+        }
+
         .albums-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
             gap: 18px; min-height: 70vh; align-content: start; padding-bottom: 84px;

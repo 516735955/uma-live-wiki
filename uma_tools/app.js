@@ -32,7 +32,18 @@ const umaApp = createApp({
   },
   mounted() {
     const boot = document.getElementById("app-boot");
-    if (boot) boot.remove();
+    if (boot?.hasAttribute('data-album-entry')) {
+      const removeBoot = () => {
+        clearTimeout(timeout);
+        window.removeEventListener('uma-page-rendered', whenReady);
+        boot.remove();
+      };
+      const whenReady = () => {
+        if (document.querySelector('#app .album-database-grid .album-card')) removeBoot();
+      };
+      const timeout = setTimeout(removeBoot, 8000);
+      window.addEventListener('uma-page-rendered', whenReady);
+    } else boot?.remove();
     this.bindAudio();
     const self = this;
     window.__uma_app = this;
