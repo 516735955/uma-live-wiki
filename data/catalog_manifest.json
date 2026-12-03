@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "build_id": "007e36196b3658051be5",
-  "generated_at": "2026-12-02T12:25:04+00:00",
+  "build_id": "a68a33a52b24673777a9",
+  "generated_at": "2026-12-03T13:35:47+00:00",
   "home_stats": {
     "songs": 1044,
     "albums": 117,
-    "live": 61,
-    "performances": 47,
+    "live": 60,
+    "performances": 46,
     "characters": 191,
     "voiceActors": 197,
     "events": 520
