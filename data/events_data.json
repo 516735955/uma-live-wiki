@@ -2,8 +2,8 @@
  "_meta": {
   "source": "https://www.eventernote.com/actors/%E3%82%A6%E3%83%9E%E5%A8%98%20%E3%83%97%E3%83%AA%E3%83%86%E3%82%A3%E3%83%BC%E3%83%80%E3%83%BC%E3%83%93%E3%83%BC(gal%E2%80%99up!)/22274/events",
   "actor": "ウマ娘 プリティーダービー(gal’up!)",
-  "count": 255,
-  "scraped_at": "2026-12-03",
+  "count": 256,
+  "scraped_at": "2026-12-04",
   "source_failures": []
  },
  "events": [
@@ -50,13 +50,13 @@
   },
   {
    "date": "2027-01-21",
-   "date_zh": "2027-01-21 (木)",
+   "date_zh": "2027-01-21 (木)",
    "title": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY2",
    "link": "https://www.eventernote.com/events/499848",
    "img": "https://eventernote.s3.amazonaws.com/images/events/499848_s.jpg",
    "venue": "Eventim Apollo",
    "venue_link": "https://www.eventernote.com/places/26525",
-   "times": "開場 03:00 開演 04:00 終演 07:00 ※終演時間はあくまでも目安になります",
+   "times": "開場 03:00 開演 04:00 終演 07:00",
    "actors": [
     {
      "name": "ウマ娘 プリティーダービー(gal’up!)",
@@ -123,13 +123,13 @@
   },
   {
    "date": "2027-01-20",
-   "date_zh": "2027-01-20 (水)",
+   "date_zh": "2027-01-20 (水)",
    "title": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY1",
    "link": "https://www.eventernote.com/events/499847",
    "img": "https://eventernote.s3.amazonaws.com/images/events/499847_s.jpg",
    "venue": "Eventim Apollo",
    "venue_link": "https://www.eventernote.com/places/26525",
-   "times": "開場 03:00 開演 04:00 終演 07:00 ※終演時間はあくまでも目安になります",
+   "times": "開場 03:00 開演 04:00 終演 07:00",
    "actors": [
     {
      "name": "ウマ娘 プリティーダービー(gal’up!)",
@@ -195,6 +195,351 @@
    "live": ""
   },
   {
+   "date": "2026-12-31",
+   "date_zh": "2026-12-31 (木)",
+   "title": "第10回 ももいろ歌合戦",
+   "link": "https://www.eventernote.com/events/501983",
+   "img": "https://eventernote.s3.amazonaws.com/images/events/501983_s.jpg",
+   "venue": "有明アリーナ",
+   "venue_link": "https://www.eventernote.com/places/11572",
+   "times": "開場 11:30 開演 13:00 終演 20:30 ※終演時間はあくまでも目安になります",
+   "actors": [
+    {
+     "name": "ももいろクローバーZ",
+     "url": "https://www.eventernote.com/actors/%E3%82%82%E3%82%82%E3%81%84%E3%82%8D%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%90%E3%83%BCZ/2749"
+    },
+    {
+     "name": "百田夏菜子",
+     "url": "https://www.eventernote.com/actors/%E7%99%BE%E7%94%B0%E5%A4%8F%E8%8F%9C%E5%AD%90/10195"
+    },
+    {
+     "name": "玉井詩織",
+     "url": "https://www.eventernote.com/actors/%E7%8E%89%E4%BA%95%E8%A9%A9%E7%B9%94/12244"
+    },
+    {
+     "name": "佐々木彩夏",
+     "url": "https://www.eventernote.com/actors/%E4%BD%90%E3%80%85%E6%9C%A8%E5%BD%A9%E5%A4%8F/8735"
+    },
+    {
+     "name": "高城れに",
+     "url": "https://www.eventernote.com/actors/%E9%AB%98%E5%9F%8E%E3%82%8C%E3%81%AB/13096"
+    },
+    {
+     "name": "飯塚悟志(東京03)",
+     "url": "https://www.eventernote.com/actors/%E9%A3%AF%E5%A1%9A%E6%82%9F%E5%BF%97%28%E6%9D%B1%E4%BA%AC03%29/33416"
+    },
+    {
+     "name": "愛来",
+     "url": "https://www.eventernote.com/actors/%E6%84%9B%E6%9D%A5/34730"
+    },
+    {
+     "name": "いぎなり東北産",
+     "url": "https://www.eventernote.com/actors/%E3%81%84%E3%81%8E%E3%81%AA%E3%82%8A%E6%9D%B1%E5%8C%97%E7%94%A3/14719"
+    },
+    {
+     "name": "伊勢大貴",
+     "url": "https://www.eventernote.com/actors/%E4%BC%8A%E5%8B%A2%E5%A4%A7%E8%B2%B4/8552"
+    },
+    {
+     "name": "一条ゆう",
+     "url": "https://www.eventernote.com/actors/%E4%B8%80%E6%9D%A1%E3%82%86%E3%81%86/96242"
+    },
+    {
+     "name": "ウマ娘 プリティーダービー(gal’up!)",
+     "url": "https://www.eventernote.com/actors/%E3%82%A6%E3%83%9E%E5%A8%98%20%E3%83%97%E3%83%AA%E3%83%86%E3%82%A3%E3%83%BC%E3%83%80%E3%83%BC%E3%83%93%E3%83%BC%28gal%E2%80%99up%21%29/22274"
+    },
+    {
+     "name": "EBiDAN NEXT",
+     "url": "https://www.eventernote.com/actors/EBiDAN%20NEXT/66290"
+    },
+    {
+     "name": "エレガント桐生",
+     "url": "https://www.eventernote.com/actors/%E3%82%A8%E3%83%AC%E3%82%AC%E3%83%B3%E3%83%88%E6%A1%90%E7%94%9F/96243"
+    },
+    {
+     "name": "オーイシマサヨシ(大石昌良)",
+     "url": "https://www.eventernote.com/actors/%E3%82%AA%E3%83%BC%E3%82%A4%E3%82%B7%E3%83%9E%E3%82%B5%E3%83%A8%E3%82%B7%28%E5%A4%A7%E7%9F%B3%E6%98%8C%E8%89%AF%29/11076"
+    },
+    {
+     "name": "大江裕",
+     "url": "https://www.eventernote.com/actors/%E5%A4%A7%E6%B1%9F%E8%A3%95/19632"
+    },
+    {
+     "name": "大原櫻子",
+     "url": "https://www.eventernote.com/actors/%E5%A4%A7%E5%8E%9F%E6%AB%BB%E5%AD%90/11659"
+    },
+    {
+     "name": "オラキオ",
+     "url": "https://www.eventernote.com/actors/%E3%82%AA%E3%83%A9%E3%82%AD%E3%82%AA/29778"
+    },
+    {
+     "name": "かが屋",
+     "url": "https://www.eventernote.com/actors/%E3%81%8B%E3%81%8C%E5%B1%8B/52061"
+    },
+    {
+     "name": "かりゆし58",
+     "url": "https://www.eventernote.com/actors/%E3%81%8B%E3%82%8A%E3%82%86%E3%81%9758/6767"
+    },
+    {
+     "name": "氣志團",
+     "url": "https://www.eventernote.com/actors/%E6%B0%A3%E5%BF%97%E5%9C%98/5435"
+    },
+    {
+     "name": "きゅるりんってしてみて",
+     "url": "https://www.eventernote.com/actors/%E3%81%8D%E3%82%85%E3%82%8B%E3%82%8A%E3%82%93%E3%81%A3%E3%81%A6%E3%81%97%E3%81%A6%E3%81%BF%E3%81%A6/59464"
+    },
+    {
+     "name": "くまま",
+     "url": "https://www.eventernote.com/actors/%E3%81%8F%E3%81%BE%E3%81%BE/96244"
+    },
+    {
+     "name": "CiON(C;ON)",
+     "url": "https://www.eventernote.com/actors/CiON%28C%3BON%29/27767"
+    },
+    {
+     "name": "しなこ",
+     "url": "https://www.eventernote.com/actors/%E3%81%97%E3%81%AA%E3%81%93/77992"
+    },
+    {
+     "name": "ジョー・力一",
+     "url": "https://www.eventernote.com/actors/%E3%82%B8%E3%83%A7%E3%83%BC%E3%83%BB%E5%8A%9B%E4%B8%80/51180"
+    },
+    {
+     "name": "私立恵比寿中学",
+     "url": "https://www.eventernote.com/actors/%E7%A7%81%E7%AB%8B%E6%81%B5%E6%AF%94%E5%AF%BF%E4%B8%AD%E5%AD%A6/2787"
+    },
+    {
+     "name": "スタープラネットアイドルアカデミー",
+     "url": "https://www.eventernote.com/actors/%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%97%E3%83%A9%E3%83%8D%E3%83%83%E3%83%88%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%82%A2%E3%82%AB%E3%83%87%E3%83%9F%E3%83%BC/96245"
+    },
+    {
+     "name": "Straight Angeli",
+     "url": "https://www.eventernote.com/actors/Straight%20Angeli/88026"
+    },
+    {
+     "name": "田中れいな",
+     "url": "https://www.eventernote.com/actors/%E7%94%B0%E4%B8%AD%E3%82%8C%E3%81%84%E3%81%AA/6852"
+    },
+    {
+     "name": "ちぃたん☆",
+     "url": "https://www.eventernote.com/actors/%E3%81%A1%E3%81%83%E3%81%9F%E3%82%93%E2%98%86/62197"
+    },
+    {
+     "name": "DXTEEN",
+     "url": "https://www.eventernote.com/actors/DXTEEN/71996"
+    },
+    {
+     "name": "東京ホテイソン",
+     "url": "https://www.eventernote.com/actors/%E6%9D%B1%E4%BA%AC%E3%83%9B%E3%83%86%E3%82%A4%E3%82%BD%E3%83%B3/44977"
+    },
+    {
+     "name": "土佐兄弟",
+     "url": "https://www.eventernote.com/actors/%E5%9C%9F%E4%BD%90%E5%85%84%E5%BC%9F/22249"
+    },
+    {
+     "name": "Night Tempo",
+     "url": "https://www.eventernote.com/actors/Night%20Tempo/67661"
+    },
+    {
+     "name": "仲村宗悟",
+     "url": "https://www.eventernote.com/actors/%E4%BB%B2%E6%9D%91%E5%AE%97%E6%82%9F/13134"
+    },
+    {
+     "name": "≒JOY",
+     "url": "https://www.eventernote.com/actors/%E2%89%92JOY/65863"
+    },
+    {
+     "name": "Not Found",
+     "url": "https://www.eventernote.com/actors/Not%20Found/96246"
+    },
+    {
+     "name": "野々村真",
+     "url": "https://www.eventernote.com/actors/%E9%87%8E%E3%80%85%E6%9D%91%E7%9C%9F/53649"
+    },
+    {
+     "name": "のんふぃく！",
+     "url": "https://www.eventernote.com/actors/%E3%81%AE%E3%82%93%E3%81%B5%E3%81%83%E3%81%8F%EF%BC%81/60677"
+    },
+    {
+     "name": "by standard",
+     "url": "https://www.eventernote.com/actors/by%20standard/96247"
+    },
+    {
+     "name": "VIBY",
+     "url": "https://www.eventernote.com/actors/VIBY/91594"
+    },
+    {
+     "name": "ばってん少女隊",
+     "url": "https://www.eventernote.com/actors/%E3%81%B0%E3%81%A3%E3%81%A6%E3%82%93%E5%B0%91%E5%A5%B3%E9%9A%8A/14503"
+    },
+    {
+     "name": "花柳糸之社中",
+     "url": "https://www.eventernote.com/actors/%E8%8A%B1%E6%9F%B3%E7%B3%B8%E4%B9%8B%E7%A4%BE%E4%B8%AD/42404"
+    },
+    {
+     "name": "パンダドラゴン",
+     "url": "https://www.eventernote.com/actors/%E3%83%91%E3%83%B3%E3%83%80%E3%83%89%E3%83%A9%E3%82%B4%E3%83%B3/53410"
+    },
+    {
+     "name": "ヒダノ修一",
+     "url": "https://www.eventernote.com/actors/%E3%83%92%E3%83%80%E3%83%8E%E4%BF%AE%E4%B8%80/78894"
+    },
+    {
+     "name": "一彩",
+     "url": "https://www.eventernote.com/actors/%E4%B8%80%E5%BD%A9/96248"
+    },
+    {
+     "name": "BEYOOOOONDS",
+     "url": "https://www.eventernote.com/actors/BEYOOOOONDS/42358"
+    },
+    {
+     "name": "僕が見たかった青空",
+     "url": "https://www.eventernote.com/actors/%E5%83%95%E3%81%8C%E8%A6%8B%E3%81%9F%E3%81%8B%E3%81%A3%E3%81%9F%E9%9D%92%E7%A9%BA/72538"
+    },
+    {
+     "name": "ポムポムプリン",
+     "url": "https://www.eventernote.com/actors/%E3%83%9D%E3%83%A0%E3%83%9D%E3%83%A0%E3%83%97%E3%83%AA%E3%83%B3/31254"
+    },
+    {
+     "name": "MyM",
+     "url": "https://www.eventernote.com/actors/MyM/89027"
+    },
+    {
+     "name": "MADAMADA",
+     "url": "https://www.eventernote.com/actors/MADAMADA/96249"
+    },
+    {
+     "name": "松崎しげる",
+     "url": "https://www.eventernote.com/actors/%E6%9D%BE%E5%B4%8E%E3%81%97%E3%81%92%E3%82%8B/15013"
+    },
+    {
+     "name": "松本明子",
+     "url": "https://www.eventernote.com/actors/%E6%9D%BE%E6%9C%AC%E6%98%8E%E5%AD%90/42405"
+    },
+    {
+     "name": "松本梨香",
+     "url": "https://www.eventernote.com/actors/%E6%9D%BE%E6%9C%AC%E6%A2%A8%E9%A6%99/43"
+    },
+    {
+     "name": "MISS MERCY",
+     "url": "https://www.eventernote.com/actors/MISS%20MERCY/65279"
+    },
+    {
+     "name": "南野陽子",
+     "url": "https://www.eventernote.com/actors/%E5%8D%97%E9%87%8E%E9%99%BD%E5%AD%90/14090"
+    },
+    {
+     "name": "三山ひろし",
+     "url": "https://www.eventernote.com/actors/%E4%B8%89%E5%B1%B1%E3%81%B2%E3%82%8D%E3%81%97/16437"
+    },
+    {
+     "name": "森口博子",
+     "url": "https://www.eventernote.com/actors/%E6%A3%AE%E5%8F%A3%E5%8D%9A%E5%AD%90/3024"
+    },
+    {
+     "name": "ヤバイTシャツ屋さん",
+     "url": "https://www.eventernote.com/actors/%E3%83%A4%E3%83%90%E3%82%A4T%E3%82%B7%E3%83%A3%E3%83%84%E5%B1%8B%E3%81%95%E3%82%93/15749"
+    },
+    {
+     "name": "#らぶしっく",
+     "url": "https://www.eventernote.com/actors/%23%E3%82%89%E3%81%B6%E3%81%97%E3%81%A3%E3%81%8F/93208"
+    },
+    {
+     "name": "蓮ノ空女学院スクールアイドルクラブ",
+     "url": "https://www.eventernote.com/actors/%E8%93%AE%E3%83%8E%E7%A9%BA%E5%A5%B3%E5%AD%A6%E9%99%A2%E3%82%B9%E3%82%AF%E3%83%BC%E3%83%AB%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%82%AF%E3%83%A9%E3%83%96/70475"
+    },
+    {
+     "name": "楡井希実",
+     "url": "https://www.eventernote.com/actors/%E6%A5%A1%E4%BA%95%E5%B8%8C%E5%AE%9F/70645"
+    },
+    {
+     "name": "野中ここな",
+     "url": "https://www.eventernote.com/actors/%E9%87%8E%E4%B8%AD%E3%81%93%E3%81%93%E3%81%AA/65936"
+    },
+    {
+     "name": "菅叶和",
+     "url": "https://www.eventernote.com/actors/%E8%8F%85%E5%8F%B6%E5%92%8C/42828"
+    },
+    {
+     "name": "櫻井陽菜",
+     "url": "https://www.eventernote.com/actors/%E6%AB%BB%E4%BA%95%E9%99%BD%E8%8F%9C/77722"
+    },
+    {
+     "name": "葉山風花",
+     "url": "https://www.eventernote.com/actors/%E8%91%89%E5%B1%B1%E9%A2%A8%E8%8A%B1/77723"
+    },
+    {
+     "name": "来栖りん",
+     "url": "https://www.eventernote.com/actors/%E6%9D%A5%E6%A0%96%E3%82%8A%E3%82%93/30577"
+    },
+    {
+     "name": "三宅美羽",
+     "url": "https://www.eventernote.com/actors/%E4%B8%89%E5%AE%85%E7%BE%8E%E7%BE%BD/83049"
+    },
+    {
+     "name": "進藤あまね",
+     "url": "https://www.eventernote.com/actors/%E9%80%B2%E8%97%A4%E3%81%82%E3%81%BE%E3%81%AD/41349"
+    },
+    {
+     "name": "RE-GE",
+     "url": "https://www.eventernote.com/actors/RE-GE/90174"
+    },
+    {
+     "name": "@onefive",
+     "url": "https://www.eventernote.com/actors/%40onefive/64367"
+    },
+    {
+     "name": "ONE LOVE ONE HEART",
+     "url": "https://www.eventernote.com/actors/ONE%20LOVE%20ONE%20HEART/66291"
+    },
+    {
+     "name": "小山璃奈(小山リーナ)",
+     "url": "https://www.eventernote.com/actors/%E5%B0%8F%E5%B1%B1%E7%92%83%E5%A5%88%28%E5%B0%8F%E5%B1%B1%E3%83%AA%E3%83%BC%E3%83%8A%29/25144"
+    },
+    {
+     "name": "国松真梨華",
+     "url": "https://www.eventernote.com/actors/%E5%9B%BD%E6%9D%BE%E7%9C%9F%E6%A2%A8%E8%8F%AF/91468"
+    },
+    {
+     "name": "臼井萌音",
+     "url": "https://www.eventernote.com/actors/%E8%87%BC%E4%BA%95%E8%90%8C%E9%9F%B3/52886"
+    },
+    {
+     "name": "後藤萌咲",
+     "url": "https://www.eventernote.com/actors/%E5%BE%8C%E8%97%A4%E8%90%8C%E5%92%B2/26210"
+    },
+    {
+     "name": "ちばひなの",
+     "url": "https://www.eventernote.com/actors/%E3%81%A1%E3%81%B0%E3%81%B2%E3%81%AA%E3%81%AE/83747"
+    },
+    {
+     "name": "中村茉稟",
+     "url": "https://www.eventernote.com/actors/%E4%B8%AD%E6%9D%91%E8%8C%89%E7%A8%9F/82157"
+    },
+    {
+     "name": "梶川愛美",
+     "url": "https://www.eventernote.com/actors/%E6%A2%B6%E5%B7%9D%E6%84%9B%E7%BE%8E/57755"
+    },
+    {
+     "name": "本堂環稀",
+     "url": "https://www.eventernote.com/actors/%E6%9C%AC%E5%A0%82%E7%92%B0%E7%A8%80/91469"
+    },
+    {
+     "name": "福田桃芭",
+     "url": "https://www.eventernote.com/actors/%E7%A6%8F%E7%94%B0%E6%A1%83%E8%8A%AD/91470"
+    },
+    {
+     "name": "飯島優花",
+     "url": "https://www.eventernote.com/actors/%E9%A3%AF%E5%B3%B6%E5%84%AA%E8%8A%B1/69304"
+    },
+    {
+     "name": "杏莉",
+     "url": "https://www.eventernote.com/actors/%E6%9D%8F%E8%8E%89/91471"
+    }
+   ],
+   "live": ""
+  },
+  {
    "date": "2026-12-12",
    "date_zh": "2026-12-12 (土)",
    "title": "『ウマ娘 プリティーダービー』WINNING LIVE 36発売記念イベント",
@@ -241,13 +586,13 @@
   },
   {
    "date": "2026-12-05",
-   "date_zh": "2026-12-05 (土)",
+   "date_zh": "2026-12-05 (土)",
    "title": "ウマ娘 プリティーダービー 6th EVENT The New Frontier Blu-ray 発売記念上映イベント",
    "link": "https://www.eventernote.com/events/494412",
    "img": "https://eventernote.s3.amazonaws.com/images/events/494412_s.jpg",
    "venue": "ユナイテッド・シネマ アクアシティお台場",
    "venue_link": "https://www.eventernote.com/places/6561",
-   "times": "開場 16:30 開演 17:00 終演 19:00",
+   "times": "開場 16:30 開演 17:00 終演 19:00 ※終演時間はあくまでも目安になります",
    "actors": [
     {
      "name": "ウマ娘 プリティーダービー(gal’up!)",
