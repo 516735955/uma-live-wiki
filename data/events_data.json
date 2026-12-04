@@ -535,6 +535,54 @@
     {
      "name": "杏莉",
      "url": "https://www.eventernote.com/actors/%E6%9D%8F%E8%8E%89/91471"
+    },
+    {
+     "name": "逢田珠里依",
+     "url": "https://www.eventernote.com/actors/%E9%80%A2%E7%94%B0%E7%8F%A0%E9%87%8C%E4%BE%9D/65865"
+    },
+    {
+     "name": "天野香乃愛",
+     "url": "https://www.eventernote.com/actors/%E5%A4%A9%E9%87%8E%E9%A6%99%E4%B9%83%E6%84%9B/65866"
+    },
+    {
+     "name": "市原愛弓",
+     "url": "https://www.eventernote.com/actors/%E5%B8%82%E5%8E%9F%E6%84%9B%E5%BC%93/36675"
+    },
+    {
+     "name": "江角怜音",
+     "url": "https://www.eventernote.com/actors/%E6%B1%9F%E8%A7%92%E6%80%9C%E9%9F%B3/65867"
+    },
+    {
+     "name": "大信田美月",
+     "url": "https://www.eventernote.com/actors/%E5%A4%A7%E4%BF%A1%E7%94%B0%E7%BE%8E%E6%9C%88/65868"
+    },
+    {
+     "name": "大西葵",
+     "url": "https://www.eventernote.com/actors/%E5%A4%A7%E8%A5%BF%E8%91%B5/65869"
+    },
+    {
+     "name": "小澤愛実",
+     "url": "https://www.eventernote.com/actors/%E5%B0%8F%E6%BE%A4%E6%84%9B%E5%AE%9F/32574"
+    },
+    {
+     "name": "髙橋舞(≒JOY)",
+     "url": "https://www.eventernote.com/actors/%E9%AB%99%E6%A9%8B%E8%88%9E%28%E2%89%92JOY%29/65870"
+    },
+    {
+     "name": "藤沢莉子",
+     "url": "https://www.eventernote.com/actors/%E8%97%A4%E6%B2%A2%E8%8E%89%E5%AD%90/65871"
+    },
+    {
+     "name": "村山結香",
+     "url": "https://www.eventernote.com/actors/%E6%9D%91%E5%B1%B1%E7%B5%90%E9%A6%99/65872"
+    },
+    {
+     "name": "山田杏佳",
+     "url": "https://www.eventernote.com/actors/%E5%B1%B1%E7%94%B0%E6%9D%8F%E4%BD%B3/65873"
+    },
+    {
+     "name": "山野愛月",
+     "url": "https://www.eventernote.com/actors/%E5%B1%B1%E9%87%8E%E6%84%9B%E6%9C%88/65874"
     }
    ],
    "live": ""
@@ -586,13 +634,13 @@
   },
   {
    "date": "2026-12-05",
-   "date_zh": "2026-12-05 (土)",
+   "date_zh": "2026-12-05 (土)",
    "title": "ウマ娘 プリティーダービー 6th EVENT The New Frontier Blu-ray 発売記念上映イベント",
    "link": "https://www.eventernote.com/events/494412",
    "img": "https://eventernote.s3.amazonaws.com/images/events/494412_s.jpg",
    "venue": "ユナイテッド・シネマ アクアシティお台場",
    "venue_link": "https://www.eventernote.com/places/6561",
-   "times": "開場 16:30 開演 17:00 終演 19:00 ※終演時間はあくまでも目安になります",
+   "times": "開場 16:30 開演 17:00 終演 19:00",
    "actors": [
     {
      "name": "ウマ娘 プリティーダービー(gal’up!)",
