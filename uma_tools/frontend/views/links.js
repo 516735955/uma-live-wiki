@@ -26,5 +26,10 @@ export const template = `
                     <div class="link-card-copy"><h2>MapuMap</h2><p>赛马娘与现实赛马的血统关系图谱</p></div>
                     <svg class="link-card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
                 </a>
+                <a class="link-card" href="https://girlsbands.com/" target="_blank" rel="noopener noreferrer">
+                    <img class="link-logo" v-media-src="'/uma_tools/img/girlsbands_logo.png'" alt="girlsbands.com" loading="lazy">
+                    <div class="link-card-copy"><h2>girlsbands.com</h2><p>少女乐队资讯站：BanG Dream! / GIRLS BAND CRY 等</p></div>
+                    <svg class="link-card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+                </a>
             </div>
         `;
