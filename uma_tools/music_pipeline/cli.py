@@ -68,7 +68,10 @@ def main(argv: list[str] | None = None) -> int:
             str(credit.get("creator_id") or "")
             for row in (credits.get("versions") or {}).values()
             for credit in row.get("credits") or []
-            if not credit.get("creator_id") or str(credit.get("creator_id")) not in creator_id_set
+            # Placeholder credits ("作者不詳", "わらべうた", …) intentionally
+            # carry a note instead of a creator record.
+            if not credit.get("credit_note")
+            and (not credit.get("creator_id") or str(credit.get("creator_id")) not in creator_id_set)
         })
         if missing_creator_ids:
             raise RuntimeError("music credits reference unknown creators: " + ", ".join(missing_creator_ids[:10]))
