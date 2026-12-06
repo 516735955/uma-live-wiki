@@ -104257,6 +104257,302 @@
           "line_id": "lyric-line-a79d26177e1b"
         }
       ]
+    },
+    "song-yayyay-368eb887a2-v-368eb887a2": {
+      "source": "netease_recording_metadata",
+      "source_track_id": "3462862089",
+      "recording_id": "song-yayyay-368eb887a2-v-368eb887a2",
+      "lyric_document_id": "song-yayyay-368eb887a2-lyrics",
+      "alignment": "complete",
+      "lines": [
+        {
+          "start_ms": 2900,
+          "line_id": "lyric-line-508b57944a5e"
+        },
+        {
+          "start_ms": 5400,
+          "line_id": "lyric-line-c51cc455ae4f"
+        },
+        {
+          "start_ms": 7980,
+          "line_id": "lyric-line-d4d52508ec8f"
+        },
+        {
+          "start_ms": 15140,
+          "line_id": "lyric-line-c0accacd0336"
+        },
+        {
+          "start_ms": 18720,
+          "line_id": "lyric-line-91fb56e18c0c"
+        },
+        {
+          "start_ms": 21760,
+          "line_id": "lyric-line-59f11c8283c2"
+        },
+        {
+          "start_ms": 25300,
+          "line_id": "lyric-line-b6a8d479c5b1"
+        },
+        {
+          "start_ms": 32330,
+          "line_id": "lyric-line-fff0f82d6da2"
+        },
+        {
+          "start_ms": 39440,
+          "line_id": "lyric-line-dd28c3e0fe2b"
+        },
+        {
+          "start_ms": 41190,
+          "line_id": "lyric-line-413b6656a9ca"
+        },
+        {
+          "start_ms": 42970,
+          "line_id": "lyric-line-4ec6dcaf00d6",
+          "source_text": "大好きなあなたが来たら……！"
+        },
+        {
+          "start_ms": 46800,
+          "line_id": "lyric-line-d1adef82f1e2"
+        },
+        {
+          "start_ms": 48220,
+          "line_id": "lyric-line-1c369e0c5bd8"
+        },
+        {
+          "start_ms": 48680,
+          "line_id": "lyric-line-9b2df3923e22"
+        },
+        {
+          "start_ms": 52240,
+          "line_id": "lyric-line-982b3041f977"
+        },
+        {
+          "start_ms": 55720,
+          "line_id": "lyric-line-3e273295c7d4"
+        },
+        {
+          "start_ms": 59280,
+          "line_id": "lyric-line-5169f59406c7"
+        },
+        {
+          "start_ms": 62580,
+          "line_id": "lyric-line-3d803ee39b22"
+        },
+        {
+          "start_ms": 64600,
+          "line_id": "lyric-line-cb0a4a501dae"
+        },
+        {
+          "start_ms": 66360,
+          "line_id": "lyric-line-8f6fdd2a2252"
+        },
+        {
+          "start_ms": 67260,
+          "line_id": "lyric-line-91537b7c5d14",
+          "source_text": "by your side（クスクス……）"
+        },
+        {
+          "start_ms": 68100,
+          "line_id": "lyric-line-d8a56e4c11e7"
+        },
+        {
+          "start_ms": 69880,
+          "line_id": "lyric-line-1057b265cace"
+        },
+        {
+          "start_ms": 70760,
+          "line_id": "lyric-line-65ea045ad3d4"
+        },
+        {
+          "start_ms": 71630,
+          "line_id": "lyric-line-425e760c9cd4"
+        },
+        {
+          "start_ms": 73450,
+          "line_id": "lyric-line-bef59e9d97e1"
+        },
+        {
+          "start_ms": 74300,
+          "line_id": "lyric-line-bd87f005a126"
+        },
+        {
+          "start_ms": 75180,
+          "line_id": "lyric-line-2b79d4a35dc5"
+        },
+        {
+          "start_ms": 76020,
+          "line_id": "lyric-line-f9302dd1259e"
+        },
+        {
+          "start_ms": 78660,
+          "line_id": "lyric-line-e34ce8c3c774"
+        },
+        {
+          "start_ms": 85740,
+          "line_id": "lyric-line-9569eecf6766"
+        },
+        {
+          "start_ms": 92840,
+          "line_id": "lyric-line-06b63e50cba9"
+        },
+        {
+          "start_ms": 94590,
+          "line_id": "lyric-line-4b2795c30cd7"
+        },
+        {
+          "start_ms": 96350,
+          "line_id": "lyric-line-d67c98708a48"
+        },
+        {
+          "start_ms": 100320,
+          "line_id": "lyric-line-158b7ea5783e"
+        },
+        {
+          "start_ms": 101620,
+          "line_id": "lyric-line-830396c57c60"
+        },
+        {
+          "start_ms": 102060,
+          "line_id": "lyric-line-3d51c3cf7980"
+        },
+        {
+          "start_ms": 105630,
+          "line_id": "lyric-line-b8d8210fb404"
+        },
+        {
+          "start_ms": 109100,
+          "line_id": "lyric-line-780280f824cf"
+        },
+        {
+          "start_ms": 112660,
+          "line_id": "lyric-line-016c77047d7a"
+        },
+        {
+          "start_ms": 115980,
+          "line_id": "lyric-line-3a0c34465a54"
+        },
+        {
+          "start_ms": 125050,
+          "line_id": "lyric-line-bf0eec839de4",
+          "source_text": "「遠くても、一緒に歩いてくれる人……」"
+        },
+        {
+          "start_ms": 126800,
+          "line_id": "lyric-line-4d52c73ba3a0",
+          "source_text": "「物語を見届けて欲しいです……！」"
+        },
+        {
+          "start_ms": 128570,
+          "line_id": "lyric-line-01fde8112dbd"
+        },
+        {
+          "start_ms": 130290,
+          "line_id": "lyric-line-455b51ef17e3",
+          "source_text": "「共に、焚火を見つめてくださる方……」"
+        },
+        {
+          "start_ms": 132080,
+          "line_id": "lyric-line-ef14a97e904c"
+        },
+        {
+          "start_ms": 133570,
+          "line_id": "lyric-line-07d4de6a560b",
+          "source_text": "「私の世界を……壊さずにいてくれる人」"
+        },
+        {
+          "start_ms": 135540,
+          "line_id": "lyric-line-ef497acc718e"
+        },
+        {
+          "start_ms": 137300,
+          "line_id": "lyric-line-360971bf99a4"
+        },
+        {
+          "start_ms": 152840,
+          "line_id": "lyric-line-a3c3805aed6f"
+        },
+        {
+          "start_ms": 154590,
+          "line_id": "lyric-line-7a6953885a42"
+        },
+        {
+          "start_ms": 156360,
+          "line_id": "lyric-line-c8b399f65589"
+        },
+        {
+          "start_ms": 162080,
+          "line_id": "lyric-line-25de5ef3a976"
+        },
+        {
+          "start_ms": 163790,
+          "line_id": "lyric-line-fbb5dac4cf64"
+        },
+        {
+          "start_ms": 165620,
+          "line_id": "lyric-line-65edcda573e6"
+        },
+        {
+          "start_ms": 169120,
+          "line_id": "lyric-line-022be9aec445"
+        },
+        {
+          "start_ms": 172660,
+          "line_id": "lyric-line-601626a04b16"
+        },
+        {
+          "start_ms": 175950,
+          "line_id": "lyric-line-b743ad8f99bb"
+        },
+        {
+          "start_ms": 177980,
+          "line_id": "lyric-line-7e7c9ef35520"
+        },
+        {
+          "start_ms": 179750,
+          "line_id": "lyric-line-f33eb6dc9dfe"
+        },
+        {
+          "start_ms": 180630,
+          "line_id": "lyric-line-63ac13ce730a",
+          "source_text": "by your side（クスクス……）"
+        },
+        {
+          "start_ms": 181500,
+          "line_id": "lyric-line-5cdbcfac4438"
+        },
+        {
+          "start_ms": 183250,
+          "line_id": "lyric-line-a114313dff1a"
+        },
+        {
+          "start_ms": 184160,
+          "line_id": "lyric-line-d550f1c3dc9a"
+        },
+        {
+          "start_ms": 185000,
+          "line_id": "lyric-line-f04179ea9c05"
+        },
+        {
+          "start_ms": 186820,
+          "line_id": "lyric-line-535bf6f48127"
+        },
+        {
+          "start_ms": 187670,
+          "line_id": "lyric-line-f8879ab9ab29"
+        },
+        {
+          "start_ms": 188560,
+          "line_id": "lyric-line-2479259f2616"
+        },
+        {
+          "start_ms": 189420,
+          "line_id": "lyric-line-db0ddfb82deb"
+        },
+        {
+          "start_ms": 191120,
+          "line_id": "lyric-line-15ac8cb246a6"
+        }
+      ]
     }
   }
 }

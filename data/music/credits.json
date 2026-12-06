@@ -15003,6 +15003,38 @@
       ],
       "source": "netease_recording_metadata",
       "source_track_id": "3461009057"
+    },
+    "song-yayyay-368eb887a2-v-368eb887a2": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        },
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "3462862089"
+    },
+    "song-yayyay-368eb887a2-v-48d2800b53": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        },
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "3462862090"
     }
   }
 }

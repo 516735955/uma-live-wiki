@@ -19672,5 +19672,59 @@
    "480": "/album_covers/previews/b3d46db9158c0a61570a-480.webp"
   },
   "cover_tint": "148,117,113"
+ },
+ {
+  "id": "album-lzc-3788",
+  "catalog": "LZC-3788",
+  "name": "アニメ『うまゆる ふるげ～と！』第3弾主題歌「ちゅみぽみYayyay」",
+  "release": "2026-11-23",
+  "company": "Lantis",
+  "type": "单曲",
+  "count": "3 曲",
+  "cover": "/album_covers/LZC-3788.webp",
+  "source_url": "https://lnk.to/LZC-3788",
+  "songs": [
+   {
+    "name": "ちゅみぽみYayyay",
+    "artist": "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏",
+    "pic": "/album_covers/LZC-3788.webp",
+    "netease_id": "3462862089",
+    "duration_ms": 194908,
+    "url": "/api/audio?track=3462862089"
+   },
+   {
+    "name": "ちゅみぽみYayyay (Off Vocal)",
+    "artist": "Instrumental",
+    "pic": "/album_covers/LZC-3788.webp",
+    "netease_id": "3462864812",
+    "duration_ms": 194908,
+    "url": "/api/audio?track=3462864812"
+   },
+   {
+    "name": "ちゅみぽみYayyay (Anime Size)",
+    "artist": "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏",
+    "pic": "/album_covers/LZC-3788.webp",
+    "netease_id": "3462862090",
+    "duration_ms": 31342,
+    "url": "/api/audio?track=3462862090"
+   }
+  ],
+  "neteaseAlbumId": "410596740",
+  "works": [
+   "fullgate"
+  ],
+  "release_series": "other",
+  "release_medium": "digital",
+  "sources": [
+   "https://prtimes.jp/main/html/rd/p/000001334.000005593.html",
+   "https://umamusume.jp/contents/anime/umayuru-fullgate/"
+  ],
+  "cover_source": "https://p1.music.126.net/fC-lLqlJvq1XpAYIQe-fYg==/109951174305834797.jpg",
+  "cover_previews": {
+   "160": "/album_covers/previews/96da6325e971c5a5a3d3-160.webp",
+   "320": "/album_covers/previews/96da6325e971c5a5a3d3-320.webp",
+   "480": "/album_covers/previews/96da6325e971c5a5a3d3-480.webp"
+  },
+  "cover_tint": "209,123,72"
  }
 ]

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T19:47:04+00:00",
+  "generated_at": "2026-12-06T14:21:27+00:00",
   "coverage": {
     "creators": 306,
-    "credited_works": 422,
-    "credited_versions": 1499
+    "credited_works": 423,
+    "credited_versions": 1502
   },
   "creators": [
     {
@@ -31526,12 +31526,12 @@
         {
           "role": "lyricist",
           "label": "作词",
-          "count": 32
+          "count": 35
         },
         {
           "role": "composer",
           "label": "作曲",
-          "count": 45
+          "count": 48
         },
         {
           "role": "arranger",
@@ -31539,8 +31539,8 @@
           "count": 47
         }
       ],
-      "work_count": 22,
-      "version_count": 55,
+      "work_count": 23,
+      "version_count": 58,
       "works": [
         {
           "song_id": "song-eb8499138b",
@@ -32426,6 +32426,51 @@
               "id": "song-o-light-o-0864ec7338-v-0864ec7338",
               "title": "O-Light-O",
               "version_label": "",
+              "roles": [
+                "lyricist",
+                "composer"
+              ]
+            }
+          ]
+        },
+        {
+          "song_id": "song-yayyay-368eb887a2",
+          "title": "ちゅみぽみYayyay",
+          "cover": "/album_covers/LZC-3788.webp",
+          "release_date": "2026-11-23",
+          "album_name": "アニメ『うまゆる ふるげ～と！』第3弾主題歌「ちゅみぽみYayyay」",
+          "roles": [
+            "lyricist",
+            "composer"
+          ],
+          "version_ids": [
+            "song-yayyay-368eb887a2-v-368eb887a2",
+            "song-yayyay-368eb887a2-v-48d2800b53",
+            "song-yayyay-368eb887a2-v-a834322dfa"
+          ],
+          "versions": [
+            {
+              "id": "song-yayyay-368eb887a2-v-368eb887a2",
+              "title": "ちゅみぽみYayyay",
+              "version_label": "",
+              "roles": [
+                "lyricist",
+                "composer"
+              ]
+            },
+            {
+              "id": "song-yayyay-368eb887a2-v-48d2800b53",
+              "title": "ちゅみぽみYayyay (Anime Size)",
+              "version_label": "Anime Size",
+              "roles": [
+                "lyricist",
+                "composer"
+              ]
+            },
+            {
+              "id": "song-yayyay-368eb887a2-v-a834322dfa",
+              "title": "ちゅみぽみYayyay (Off Vocal)",
+              "version_label": "Off Vocal",
               "roles": [
                 "lyricist",
                 "composer"
@@ -61486,5 +61531,5 @@
       "collaborators": []
     }
   ],
-  "build_id": "f937ee621f29e7dac697"
+  "build_id": "ee25d68d8df3d4fecaf9"
 }

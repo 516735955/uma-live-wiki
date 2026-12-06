@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T19:47:04+00:00",
+  "generated_at": "2026-12-06T14:21:27+00:00",
   "coverage": {
-    "songs": 1044,
-    "versions": 2175,
-    "albums": 117,
-    "release_tracks": 2256,
+    "songs": 1045,
+    "versions": 2178,
+    "albums": 118,
+    "release_tracks": 2259,
     "live_performances": 1275,
-    "credited_songs": 425,
-    "lyric_songs": 256,
-    "credited_versions": 1502,
-    "lyric_versions": 531
+    "credited_songs": 426,
+    "lyric_songs": 257,
+    "credited_versions": 1505,
+    "lyric_versions": 533
   },
   "songs": [
     {
@@ -159497,6 +159497,444 @@
       "has_lyrics": false
     },
     {
+      "id": "song-yayyay-368eb887a2",
+      "title": "ちゅみぽみYayyay",
+      "aliases": [
+        "ちゅみぽみYayyay",
+        "ちゅみぽみYayyay (Anime Size)",
+        "ちゅみぽみYayyay (Off Vocal)"
+      ],
+      "legacy_ids": [],
+      "artists": [
+        "Instrumental",
+        "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏"
+      ],
+      "character_ids": [
+        "daringtact",
+        "lovesonlyyou",
+        "manhattancafe",
+        "marchelorraine",
+        "reddesire",
+        "tapdancecity",
+        "winmarilyn",
+        "zennorobroy"
+      ],
+      "voice_actor_ids": [
+        "va-0015",
+        "va-0058",
+        "va-0116",
+        "va-0140",
+        "va-0143",
+        "va-0159",
+        "va-0170",
+        "va-auto-7580e073385d"
+      ],
+      "released_character_ids": [
+        "daringtact",
+        "lovesonlyyou",
+        "manhattancafe",
+        "marchelorraine",
+        "reddesire",
+        "tapdancecity",
+        "winmarilyn",
+        "zennorobroy"
+      ],
+      "released_voice_actor_ids": [
+        "va-0015",
+        "va-0058",
+        "va-0116",
+        "va-0140",
+        "va-0143",
+        "va-0159",
+        "va-0170",
+        "va-auto-7580e073385d"
+      ],
+      "performed_character_ids": [],
+      "performed_voice_actor_ids": [],
+      "cover": "/album_covers/LZC-3788.webp",
+      "release_date": "2026-11-23",
+      "versions": [
+        {
+          "id": "song-yayyay-368eb887a2-v-368eb887a2",
+          "title": "ちゅみぽみYayyay",
+          "version_label": "",
+          "artists": [
+            "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏"
+          ],
+          "releases": [
+            {
+              "album_id": "album-lzc-3788",
+              "album_name": "アニメ『うまゆる ふるげ～と！』第3弾主題歌「ちゅみぽみYayyay」",
+              "release_date": "2026-11-23",
+              "catalog": "LZC-3788",
+              "type": "单曲",
+              "cover": "/album_covers/LZC-3788.webp",
+              "track_number": 1,
+              "disc_number": null,
+              "disc_track_number": null,
+              "artist": "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏",
+              "audio_url": "/api/audio?track=3462862089",
+              "image": "/album_covers/LZC-3788.webp",
+              "instrumental": false,
+              "vocalists": [
+                {
+                  "voice_actor_id": "va-0058",
+                  "voice_actor_name": "小仓唯",
+                  "character_id": "manhattancafe",
+                  "character": {
+                    "id": "manhattancafe",
+                    "name": "曼城茶座",
+                    "name_ja": "マンハッタンカフェ",
+                    "name_en": "Manhattan Cafe",
+                    "image": "/uma_official/manhattancafe.png",
+                    "color_main": "#494541",
+                    "color_sub": "#E8DD4C"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0116",
+                  "voice_actor_name": "照井春佳",
+                  "character_id": "zennorobroy",
+                  "character": {
+                    "id": "zennorobroy",
+                    "name": "荒漠英雄",
+                    "name_ja": "ゼンノロブロイ",
+                    "name_en": "Zenno Rob Roy",
+                    "image": "/uma_official/zennorobroy.png",
+                    "color_main": "#5F9B26",
+                    "color_sub": "#F3EA5D"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0143",
+                  "voice_actor_name": "羊宫妃那",
+                  "character_id": "daringtact",
+                  "character": {
+                    "id": "daringtact",
+                    "name": "谋勇兼备",
+                    "name_ja": "デアリングタクト",
+                    "name_en": "Daring Tact",
+                    "image": "/uma_official/daringtact.png",
+                    "color_main": "#79c6db",
+                    "color_sub": "#6c5953"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0140",
+                  "voice_actor_name": "篠田南",
+                  "character_id": "tapdancecity",
+                  "character": {
+                    "id": "tapdancecity",
+                    "name": "跳舞城",
+                    "name_ja": "タップダンスシチー",
+                    "name_en": "Tap Dance City",
+                    "image": "/uma_official/tapdancecity.png",
+                    "color_main": "#d44853",
+                    "color_sub": "#4840ad"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0015",
+                  "voice_actor_name": "久保田未梦",
+                  "character_id": "lovesonlyyou",
+                  "character": {
+                    "id": "lovesonlyyou",
+                    "name": "唯独爱你",
+                    "name_ja": "ラヴズオンリーユー",
+                    "name_en": "Loves Only You",
+                    "image": "/uma_official/lovesonlyyou.png",
+                    "color_main": "#424840",
+                    "color_sub": "#268745"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0170",
+                  "voice_actor_name": "关根瞳",
+                  "character_id": "reddesire",
+                  "character": {
+                    "id": "reddesire",
+                    "name": "红色梦想",
+                    "name_ja": "レッドディザイア",
+                    "name_en": "Red Desire",
+                    "image": "/uma_official/reddesire.png",
+                    "color_main": "#cb3a43",
+                    "color_sub": "#802f2d"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0159",
+                  "voice_actor_name": "近贞月乃",
+                  "character_id": "marchelorraine",
+                  "character": {
+                    "id": "marchelorraine",
+                    "name": "洛林军歌",
+                    "name_ja": "マルシュロレーヌ",
+                    "name_en": "Marche Lorraine",
+                    "image": "/uma_official/marchelorraine.png",
+                    "color_main": "#8b1538",
+                    "color_sub": "#e9a2b2"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-auto-7580e073385d",
+                  "voice_actor_name": "广濑千夏",
+                  "character_id": "winmarilyn",
+                  "character": {
+                    "id": "winmarilyn",
+                    "name": "玛莲必胜",
+                    "name_ja": "ウインマリリン",
+                    "name_en": "Win Marilyn",
+                    "image": "/uma_official/winmarilyn.png",
+                    "color_main": "#b9214a",
+                    "color_sub": "#283640"
+                  }
+                }
+              ]
+            }
+          ],
+          "performances": [],
+          "release_count": 1,
+          "performance_count": 0,
+          "instrumental": false,
+          "credits": [
+            {
+              "role": "lyricist",
+              "role_label": "作词",
+              "creator_id": "creator-cf49f62a1e"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
+          "lyrics_ref": "song-yayyay-368eb887a2-v-368eb887a2",
+          "has_lyrics": true,
+          "has_timing": true
+        },
+        {
+          "id": "song-yayyay-368eb887a2-v-48d2800b53",
+          "title": "ちゅみぽみYayyay (Anime Size)",
+          "version_label": "Anime Size",
+          "artists": [
+            "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏"
+          ],
+          "releases": [
+            {
+              "album_id": "album-lzc-3788",
+              "album_name": "アニメ『うまゆる ふるげ～と！』第3弾主題歌「ちゅみぽみYayyay」",
+              "release_date": "2026-11-23",
+              "catalog": "LZC-3788",
+              "type": "单曲",
+              "cover": "/album_covers/LZC-3788.webp",
+              "track_number": 3,
+              "disc_number": null,
+              "disc_track_number": null,
+              "artist": "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏",
+              "audio_url": "/api/audio?track=3462862090",
+              "image": "/album_covers/LZC-3788.webp",
+              "instrumental": false,
+              "vocalists": [
+                {
+                  "voice_actor_id": "va-0058",
+                  "voice_actor_name": "小仓唯",
+                  "character_id": "manhattancafe",
+                  "character": {
+                    "id": "manhattancafe",
+                    "name": "曼城茶座",
+                    "name_ja": "マンハッタンカフェ",
+                    "name_en": "Manhattan Cafe",
+                    "image": "/uma_official/manhattancafe.png",
+                    "color_main": "#494541",
+                    "color_sub": "#E8DD4C"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0116",
+                  "voice_actor_name": "照井春佳",
+                  "character_id": "zennorobroy",
+                  "character": {
+                    "id": "zennorobroy",
+                    "name": "荒漠英雄",
+                    "name_ja": "ゼンノロブロイ",
+                    "name_en": "Zenno Rob Roy",
+                    "image": "/uma_official/zennorobroy.png",
+                    "color_main": "#5F9B26",
+                    "color_sub": "#F3EA5D"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0143",
+                  "voice_actor_name": "羊宫妃那",
+                  "character_id": "daringtact",
+                  "character": {
+                    "id": "daringtact",
+                    "name": "谋勇兼备",
+                    "name_ja": "デアリングタクト",
+                    "name_en": "Daring Tact",
+                    "image": "/uma_official/daringtact.png",
+                    "color_main": "#79c6db",
+                    "color_sub": "#6c5953"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0140",
+                  "voice_actor_name": "篠田南",
+                  "character_id": "tapdancecity",
+                  "character": {
+                    "id": "tapdancecity",
+                    "name": "跳舞城",
+                    "name_ja": "タップダンスシチー",
+                    "name_en": "Tap Dance City",
+                    "image": "/uma_official/tapdancecity.png",
+                    "color_main": "#d44853",
+                    "color_sub": "#4840ad"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0015",
+                  "voice_actor_name": "久保田未梦",
+                  "character_id": "lovesonlyyou",
+                  "character": {
+                    "id": "lovesonlyyou",
+                    "name": "唯独爱你",
+                    "name_ja": "ラヴズオンリーユー",
+                    "name_en": "Loves Only You",
+                    "image": "/uma_official/lovesonlyyou.png",
+                    "color_main": "#424840",
+                    "color_sub": "#268745"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0170",
+                  "voice_actor_name": "关根瞳",
+                  "character_id": "reddesire",
+                  "character": {
+                    "id": "reddesire",
+                    "name": "红色梦想",
+                    "name_ja": "レッドディザイア",
+                    "name_en": "Red Desire",
+                    "image": "/uma_official/reddesire.png",
+                    "color_main": "#cb3a43",
+                    "color_sub": "#802f2d"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-0159",
+                  "voice_actor_name": "近贞月乃",
+                  "character_id": "marchelorraine",
+                  "character": {
+                    "id": "marchelorraine",
+                    "name": "洛林军歌",
+                    "name_ja": "マルシュロレーヌ",
+                    "name_en": "Marche Lorraine",
+                    "image": "/uma_official/marchelorraine.png",
+                    "color_main": "#8b1538",
+                    "color_sub": "#e9a2b2"
+                  }
+                },
+                {
+                  "voice_actor_id": "va-auto-7580e073385d",
+                  "voice_actor_name": "广濑千夏",
+                  "character_id": "winmarilyn",
+                  "character": {
+                    "id": "winmarilyn",
+                    "name": "玛莲必胜",
+                    "name_ja": "ウインマリリン",
+                    "name_en": "Win Marilyn",
+                    "image": "/uma_official/winmarilyn.png",
+                    "color_main": "#b9214a",
+                    "color_sub": "#283640"
+                  }
+                }
+              ]
+            }
+          ],
+          "performances": [],
+          "release_count": 1,
+          "performance_count": 0,
+          "instrumental": false,
+          "credits": [
+            {
+              "role": "lyricist",
+              "role_label": "作词",
+              "creator_id": "creator-cf49f62a1e"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
+          "lyrics_ref": "song-yayyay-368eb887a2-v-48d2800b53",
+          "has_lyrics": true,
+          "has_timing": false
+        },
+        {
+          "id": "song-yayyay-368eb887a2-v-a834322dfa",
+          "title": "ちゅみぽみYayyay (Off Vocal)",
+          "version_label": "Off Vocal",
+          "artists": [
+            "Instrumental"
+          ],
+          "releases": [
+            {
+              "album_id": "album-lzc-3788",
+              "album_name": "アニメ『うまゆる ふるげ～と！』第3弾主題歌「ちゅみぽみYayyay」",
+              "release_date": "2026-11-23",
+              "catalog": "LZC-3788",
+              "type": "单曲",
+              "cover": "/album_covers/LZC-3788.webp",
+              "track_number": 2,
+              "disc_number": null,
+              "disc_track_number": null,
+              "artist": "Instrumental",
+              "audio_url": "/api/audio?track=3462864812",
+              "image": "/album_covers/LZC-3788.webp",
+              "instrumental": true,
+              "vocalists": []
+            }
+          ],
+          "performances": [],
+          "release_count": 1,
+          "performance_count": 0,
+          "instrumental": true,
+          "credits": [
+            {
+              "role": "lyricist",
+              "role_label": "作词",
+              "creator_id": "creator-cf49f62a1e"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
+          "lyrics_ref": "",
+          "has_lyrics": false,
+          "has_timing": false
+        }
+      ],
+      "version_count": 3,
+      "release_count": 3,
+      "performance_count": 0,
+      "original_version_id": "song-yayyay-368eb887a2-v-368eb887a2",
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
+      "has_lyrics": true
+    },
+    {
       "id": "song-7d143234cb",
       "title": "ちょっとだけの勇気。",
       "aliases": [
@@ -261315,5 +261753,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "f937ee621f29e7dac697"
+  "build_id": "ee25d68d8df3d4fecaf9"
 }
