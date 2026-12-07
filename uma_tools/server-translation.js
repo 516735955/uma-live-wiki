@@ -524,6 +524,37 @@ exports.createService = function (deps) {
         }
       }
     });
+    // Send short runs separated only by inline markup as one sentence. Keep
+    // the original tags and accept a contextual result only if every boundary
+    // survives in order, so links and emphasis keep their original scope.
+    const inlineMarkup = /^(?:\s*<\/?(?:a|abbr|b|em|i|small|span|strong|u)\b[^>]*>\s*)+$/i;
+    for (let start = 0; start < runs.length && !signal?.aborted;) {
+      const first = runs[start++];
+      if (translated.has(first)) continue;
+      const group = [first];
+      let size = first.text.length;
+      while (start < runs.length && group.length < 6) {
+        const next = runs[start];
+        const previous = group.at(-1);
+        if (translated.has(next) || next.idx !== previous.idx + 2 ||
+            !inlineMarkup.test(tokens[previous.idx + 1]?.markup || '') || size + next.text.length > 360) break;
+        size += next.text.length;
+        group.push(next);
+        start++;
+      }
+      if (group.length < 2) continue;
+      const markers = group.slice(1).map((_, index) => 'ZXQINLINE' + String.fromCharCode(65 + index) + 'QXZ');
+      const sentence = group.map((run, index) => index ? markers[index - 1] + run.text : run.text).join('');
+      if (group.some(run => /ZXQINLINE[A-Z]QXZ/.test(run.text))) continue;
+      const value = await new Promise(resolve => {
+        translateBatchLines([sentence], (out, failed) => resolve(failed ? '' : out?.[0] || ''), signal, 0, terms);
+      });
+      const found = value.match(/ZXQINLINE[A-Z]QXZ/g) || [];
+      if (found.join(' ') !== markers.join(' ')) continue;
+      const parts = value.split(/ZXQINLINE[A-Z]QXZ/).map(part => part.trim());
+      if (parts.some(part => !part)) continue;
+      group.forEach((run, index) => translated.set(run, parts[index]));
+    }
     const chunks = [];
     const uniqueRuns = new Map();
     let cur = [];
