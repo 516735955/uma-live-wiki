@@ -266,6 +266,24 @@ def accepted_staff(credits: list[dict[str, Any]], episodes: list[dict[str, Any]]
                     credit.get("source_ref") == "official-auto-" + credit["unit_id"])]
 
 
+def accepted_relations(relations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def cast_identity(row: dict[str, Any]) -> tuple:
+        return (row["source_id"], row["target_type"], row["target_id"],
+                row.get("voice_actor_id"), row.get("role_name") or "")
+
+    def automatic_cast(row: dict[str, Any]) -> bool:
+        return row["id"].startswith(row["source_id"] + "-auto-cast-")
+
+    episode_cast = [row for row in relations
+                    if row.get("source_type") == "anime_unit" and row.get("relation_type") == "credited_cast"]
+    verified_cast = {cast_identity(row) for row in episode_cast
+                     if not automatic_cast(row) and "official-ending-" + row["source_id"] in row.get("evidence_refs", [])}
+    # Keep automatic credits for episodes where they are the only available record.
+    duplicates = {row["id"] for row in episode_cast
+                  if automatic_cast(row) and cast_identity(row) in verified_cast}
+    return [row for row in relations if row["id"] not in duplicates]
+
+
 def build() -> tuple[dict[str, Any], dict[str, Any]]:
     documents = {name: read_json(SOURCE_DIR / name) for name in SOURCE_FILES}
     works = list(documents["works.json"].get("works") or [])
@@ -274,12 +292,12 @@ def build() -> tuple[dict[str, Any], dict[str, Any]]:
     units = [{**unit, "music_cues": [{**cue, "usage_type": music_usage(cue.get("usage_type"))}
               for cue in unit["music_cues"]]} if unit.get("music_cues") else unit for unit in units]
     resources = list(documents["watch_resources.json"].get("resources") or [])
-    relations = list(documents["relations.json"].get("relations") or [])
+    endings = documents["ending_credits.json"].get("episodes") or []
+    relations = accepted_relations(documents["relations.json"].get("relations") or [])
     relations = [{**row, "usage_type_raw": row["usage_type"], "usage_type": music_usage(row["usage_type"])}
                  if row.get("relation_type") == "uses_song" and row.get("usage_type") != music_usage(row.get("usage_type"))
                  else row for row in relations]
-    staff = accepted_staff(list(documents["staff.json"].get("credits") or []),
-                           documents["ending_credits.json"].get("episodes") or [])
+    staff = accepted_staff(documents["staff.json"].get("credits") or [], endings)
     people = list(documents["people.json"].get("people") or [])
     sources = list(documents["source_registry.json"].get("sources") or [])
     validate(works, units, resources, relations, staff, sources)
