@@ -20,12 +20,11 @@ export const template = `
                         <div v-for="i in 8" :key="'album-load-'+i" class="archive-card-skeleton" aria-hidden="true"><span></span><span></span></div>
                     </template>
                     <a v-for="(album,index) in relPaged" :key="album.name" class="album-card" :style="coverStyle(album)" :href="routes.albums(album.id)" @click="internalLink($event, () => openAlbumFromDb(album))">
-                            <img class="album-cover" :src="album.cover_previews?.['320'] || coverThumb(album.cover,320)" :srcset="albumCoverSet(album)" sizes="(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 280px" :data-media-original="album.cover" :alt="album.name" :loading="index < 2 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'" decoding="async" @error="onCatalogImageError($event)">
+                            <img class="album-cover" :src="album.cover_previews?.['320'] || coverThumb(album.cover,320)" :srcset="albumCoverSet(album)" :sizes="routes.albumCoverSizes" :data-media-original="album.cover" :alt="album.name" :loading="index < 2 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'" decoding="async" @error="onCatalogImageError($event)">
                         <div class="album-info">
                             <div class="album-name">{{ album.name }}</div>
                             <div class="album-count">{{ album.release || '日期待补' }}　{{ album.type }}</div>
                         </div>
-                        <div class="card-veil"><p>View more</p><span class="card-veil-arrow" aria-hidden="true">&gt;</span></div>
                     </a>
                     <content-state v-if="!albumsError && !albumsLoading && !relFiltered.length" :state="(relQuery || relFilter || relWork || relSeries || relYear) ? 'filtered' : 'uncollected'" subject="专辑" :clear="Boolean(relQuery || relFilter || relWork || relSeries || relYear)" @clear="relQuery='';relFilter='';relWork='';relSeries='';relYear='';relPage=1"></content-state>
                 </div>

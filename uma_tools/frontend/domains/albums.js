@@ -444,7 +444,7 @@ export function createAlbums(deps) {
   }
 
   function albumCoverSet(album) {
-    return Object.entries(album.cover_previews || {}).map(([width, url]) => url + ' ' + width + 'w').join(', ');
+    return window.UmaRoutes.albumCoverSrcset(album);
   }
 
   const sampledTints = deps.reactive({});

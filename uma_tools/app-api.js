@@ -72,7 +72,12 @@
       pathKey === '/api/catalog/albums?page=1&page_size=30&sort=newest'
       ? document.getElementById?.('uma-album-entry') : null;
     const responsePromise = embedded
-      ? Promise.resolve({ ok: true, json: () => JSON.parse(embedded.textContent) })
+      ? Promise.resolve().then(() => {
+        let data;
+        try { data = JSON.parse(embedded.textContent); } catch (_) {}
+        return data?.page === 1 && Array.isArray(data.items) && data.build_id
+          ? { ok: true, json: () => data } : fetchResponse();
+      })
       : !settings.fresh && !settings.prefetch && matchingInitial
         ? initial.response.then(response => response || fetchResponse())
         : fetchResponse();

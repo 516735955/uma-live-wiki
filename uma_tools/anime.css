@@ -25,7 +25,7 @@
 .anime-stills button:hover img { transform: scale(1.03); }
 .anime-episode-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 20px; margin: 12px 0; }
 .anime-episode-list a { display: flex; gap: 12px; align-items: center; padding: 12px 0; }
-.anime-episode-list img { width: 100px; aspect-ratio: 16/9; object-fit: contain; }
+.anime-episode-list img { display: block; flex: 0 0 100px; width: 100px; height: 56.25px; aspect-ratio: 16/9; object-fit: contain; }
 .anime-episode-list a > span { min-width: 0; flex: 1; }
 .anime-episode-list b { display: block; margin-top: 6px; line-height: 1.5; }
 .anime-episode-list a:hover b { color: var(--ui-cobalt); }

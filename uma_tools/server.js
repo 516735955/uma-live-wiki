@@ -102,7 +102,7 @@ services.scheduler = require("./server-scheduler").createService({
   publishLantisMerge: services.news.publishLantisMerge,
 });
 services.application = require("./server-application").createService({
-  http, path, ROOT, fs, crypto, loadNewsImage, loadRemoteImage, previewImage, loadLocalPreview, PORT, catalogStore, releaseInfo,
+  http, path, ROOT, fs, crypto, loadNewsImage, loadRemoteImage, previewImage, loadLocalPreview, PORT, catalogStore, animeStore, releaseInfo,
   AUTO_CRAWL_DISABLED: NO_AUTO_CRAWL,
   sendJson: services.transport.sendJson,
   handleNewsIndex: services.news.handleNewsIndex,

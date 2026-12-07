@@ -2,9 +2,46 @@
 const { albumEntry } = require('./album-entry');
 const { gzip } = require('node:zlib');
 const { promisify } = require('node:util');
+const routes = require('./route-utils');
 const gzipHtml = promisify(gzip);
 exports.createService = function (deps) {
   let server;
+  let albumPage;
+
+  async function serveAlbumPage(req, res) {
+    const index = deps.path.join(deps.ROOT, deps.INDEX_FILE);
+    try {
+      const [stat, data] = await Promise.all([
+        deps.fs.promises.stat(index),
+        deps.catalogStore.albums(new URLSearchParams({ page: '1', page_size: '30', sort: 'newest' }))
+      ]);
+      const revision = stat.mtimeMs + ':' + stat.size + ':' + data.build_id;
+      if (albumPage?.revision !== revision) {
+        const body = deps.fs.promises.readFile(index, 'utf8').then(html => Buffer.from(albumEntry(html, data)));
+        albumPage = { revision, body, gzip: undefined };
+        const current = albumPage;
+        body.catch(() => { if (albumPage === current) albumPage = undefined; });
+      }
+      const current = albumPage;
+      const compressed = !!deps.requestAcceptsGzip?.(req);
+      const tag = deps.crypto.createHash('sha256').update(revision).digest('hex').slice(0, 20);
+      const etag = '"' + tag + (compressed ? '-gzip' : '') + '"';
+      const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding', ETag: etag };
+      if (String(req.headers['if-none-match'] || '').split(',').some(value => ['*', etag].includes(value.trim().replace(/^W\//, '')))) {
+        res.writeHead(304, headers);
+        return res.end();
+      }
+      const body = compressed ? await (current.gzip ||= current.body.then(gzipHtml)) : await current.body;
+      if (res.destroyed) return;
+      headers['Content-Length'] = body.length;
+      if (compressed) headers['Content-Encoding'] = 'gzip';
+      res.writeHead(200, headers);
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    } catch (error) {
+      if (!res.headersSent && !res.destroyed) return deps.serveFile(index, req, res);
+      if (!res.destroyed) res.destroy(error);
+    }
+  }
 
   function start() {
     server = deps.http.createServer((req, res) => {
@@ -30,7 +67,14 @@ exports.createService = function (deps) {
       }
 
       if (req.method === "GET" && urlPath === "/api/release")
-        return deps.sendJson(
+        return params.get('data') === '1' ? Promise.allSettled([
+          deps.catalogStore.get().then(snapshot => snapshot.buildId),
+          deps.animeStore.load().then(snapshot => snapshot.build_id)
+        ]).then(([catalog, anime]) => deps.sendJson(res, 200, {
+          commit: deps.releaseInfo.commit,
+          catalog_build_id: catalog.status === 'fulfilled' ? catalog.value : null,
+          anime_build_id: anime.status === 'fulfilled' ? anime.value : null
+        }, { cacheControl: 'no-store' })) : deps.sendJson(
           res,
           200,
           { commit: deps.releaseInfo.commit },
@@ -118,22 +162,10 @@ exports.createService = function (deps) {
         res.end();
         return;
       }
-      if (req.method === 'GET' && urlPath === '/zh-Hans/music/albums' && !urlObj.search && typeof deps.catalogStore?.albums === 'function') {
-        return (async () => {
-          const index = deps.path.join(deps.ROOT, deps.INDEX_FILE);
-          try {
-            const template = await deps.fs.promises.readFile(index, 'utf8');
-            const html = await albumEntry(template, deps.catalogStore);
-            const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
-            const body = deps.requestAcceptsGzip?.(req) ? await gzipHtml(html) : html;
-            if (Buffer.isBuffer(body)) headers['Content-Encoding'] = 'gzip';
-            res.writeHead(200, headers);
-            res.end(body);
-          } catch (error) {
-            if (!res.headersSent && !res.destroyed) deps.serveFile(index, req, res);
-            else res.destroy(error);
-          }
-        })();
+      if (urlPath.replace(/\/+$/, '') === routes.albums() &&
+          [...params].every(([key, value]) => (key === 'sort' && value === 'newest') || (key === 'page' && value === '1')) &&
+          typeof deps.catalogStore?.albums === 'function') {
+        return serveAlbumPage(req, res);
       }
       let filePath = deps.path.normalize(deps.path.join(deps.ROOT, urlPath));
       if (!deps.isInsideRoot(filePath)) {
@@ -147,8 +179,7 @@ exports.createService = function (deps) {
           // Localized client routes may contain dots in entity names and IDs.
           // Serve the SPA for that namespace, including direct opens and refreshes.
           if (urlPath.startsWith("/zh-Hans/") || !deps.path.extname(urlPath)) {
-            filePath = deps.path.join(deps.ROOT, deps.INDEX_FILE);
-            return deps.serveFile(filePath, req, res);
+            return deps.serveFile(deps.path.join(deps.ROOT, deps.INDEX_FILE), req, res, routes.isPagePath(urlPath) ? 200 : 404);
           }
           res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
           res.end("404 Not Found: " + urlPath);

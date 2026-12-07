@@ -22,10 +22,11 @@ export function routeWillBeAtomic(path) {
 
 export function pendingLayout(path) {
   if (!path) return "entity";
-  const [, , area, section, id] = new URL(path, window.location.origin).pathname.split("/");
+  const [, , area, section, id, subroute, unit] = new URL(path, window.location.origin).pathname.split("/");
   if (area === "news") return section ? "article" : "news";
   if (area === "events") return section ? "event" : "rows";
   if (area === "database" && section === "venues") return id ? "venue" : "venues";
+  if (area === "database" && section === "anime" && id) return subroute === 'episodes' && unit ? 'anime-episode' : 'anime-work';
   if (routeWillBeAtomic(path)) return "entity";
   if (area === "music" && ["songs", "albums"].includes(section)) return section;
   return area === "music" && section === "creators" ? "rows" : "plain";

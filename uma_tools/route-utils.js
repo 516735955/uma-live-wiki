@@ -107,7 +107,42 @@
     return suffix ? path + '?' + suffix : path;
   }
 
+  function albumCoverPreviews(album) {
+    return Object.entries(album?.cover_previews || {}).filter(([width, url]) =>
+      /^(160|320|480)$/.test(width) && /^\/album_covers\/previews\/[a-f0-9]{20}-(160|320|480)\.webp$/.test(url) &&
+      url.endsWith('-' + width + '.webp'));
+  }
+
+  function isPagePath(path) {
+    const clean = path.replace(/\/+$/, '');
+    if (clean === prefix) return true;
+    if (!clean.startsWith(prefix + '/')) return false;
+    const [area, group, id, section, unit, ...extra] = clean.slice(prefix.length + 1).split('/');
+    if (extra.length || !area) return false;
+    if (area === 'links') return !group;
+    if (area === 'news') return !id;
+    if (area === 'events') return !id || id === 'sessions' && !!section && !unit;
+    if (area === 'music') return !!sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]] &&
+      (!section || !unit && sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]].includes(section));
+    if (area === 'database' && group === 'anime') return !section || section === 'episodes' && !!unit;
+    if (area === 'database' && ['characters', 'voice-actors'].includes(group)) {
+      const allowed = sections[group === 'characters' ? 'character' : 'voiceActor'];
+      return !section || !unit && allowed.includes(normalizeSection(section));
+    }
+    if (area === 'database') return ['venues', 'horses', 'jockeys', 'staff', 'other', 'relationships'].includes(group) && !section;
+    if (area === 'resources') return group === 'videos' && !id;
+    if (area === 'contribute') return ['contact', 'fix'].includes(group) && !id;
+    if (area === 'legal') return ['privacy', 'terms'].includes(group) && !id;
+    return ['live', 'database', 'video'].includes(area) && !unit;
+  }
+
   return Object.freeze({
+    isPagePath,
+    albumCoverSizes: '(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 280px',
+    albumCoverPreviews,
+    albumCoverSrcset(album) {
+      return albumCoverPreviews(album).map(([width, url]) => url + ' ' + width + 'w').join(', ');
+    },
     language: language,
     prefix: prefix,
     sections: sections,

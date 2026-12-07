@@ -435,7 +435,8 @@ function albumSummary(album) {
   const tracks = (album.songs || []).map((song) => [song.name, song.artist].filter(Boolean).join(' '));
   return {
     id: stableAlbumId(album),
-    name: album.name,
+    name: album.name_zh || album.name,
+    name_ja: album.name_zh ? album.name : undefined,
     count: album.count,
     cover: album.cover,
     cover_previews: album.cover_previews,
@@ -446,7 +447,7 @@ function albumSummary(album) {
     type: album.type,
     neteaseAlbumId: album.neteaseAlbumId,
     work: albumWork(album.name),
-    search_text: musicSearchText([album.name, album.catalog, ...tracks].join(' '))
+    search_text: musicSearchText([album.name, album.name_zh, ...(album.aliases || []), album.catalog, ...tracks].join(' '))
   };
 }
 
@@ -461,8 +462,8 @@ class CatalogStore {
   async fileSignature() {
     if (this.signatureCheckedAt && Date.now() - this.signatureCheckedAt < 100) return this.checkedSignature;
     const required = CATALOG_FILES.concat(MUSIC_SOURCE_FILES, CHARACTER_INDEX_FILE);
-    const optional = ['auto_update/catalog_pending.json', EVENT_IMAGE_MAP, VENUE_PROFILE_FILE, VENUE_LOCALIZATION_FILE, 'anime_catalog.json'];
-    const [stats, [pending, eventImages, venueProfiles, venueLocalizations, anime]] = await Promise.all([
+    const optional = ['auto_update/catalog_pending.json', EVENT_IMAGE_MAP, VENUE_PROFILE_FILE, VENUE_LOCALIZATION_FILE, 'anime_catalog.json', 'anime_relation_index.json'];
+    const [stats, [pending, eventImages, venueProfiles, venueLocalizations, anime, animeIndex]] = await Promise.all([
       Promise.all(required.map(name => fs.promises.stat(path.join(this.dataDir, name)))),
       Promise.all(optional.map(name => fs.promises.stat(path.join(this.dataDir, name)).catch(error => {
         if (error.code !== 'ENOENT') throw error;
@@ -472,6 +473,7 @@ class CatalogStore {
     this.checkedSignature = stats.map((stat) => stat.size + ':' + stat.mtimeMs).join('|') + ':' + (pending ? pending.mtimeMs + ':' + pending.size : 'published') + ':' + (eventImages ? eventImages.mtimeMs + ':' + eventImages.size : 'no-event-images');
     this.checkedSignature += ':' + (venueProfiles ? venueProfiles.mtimeMs + ':' + venueProfiles.size : 'no-venue-profiles');
     this.checkedSignature += ':' + (venueLocalizations ? venueLocalizations.mtimeMs + ':' + venueLocalizations.size : 'no-venue-localizations');
+    this.checkedSignature += ':' + (animeIndex ? animeIndex.mtimeMs + ':' + animeIndex.size : 'no-anime-index');
     this.checkedSignature += ':' + (anime ? anime.mtimeMs + ':' + anime.size : 'no-anime');
     this.signatureCheckedAt = Date.now();
     return this.checkedSignature;
@@ -967,7 +969,7 @@ class CatalogStore {
     const years = Array.from(new Set(store.albums.map((album) => releaseYear(album.release)))).sort().reverse();
     return {
       build_id: store.buildId,
-      items: rows.slice((page - 1) * pageSize, page * pageSize).map((row) => row.summary),
+      items: rows.slice((page - 1) * pageSize, page * pageSize).map(({ summary: { search_text, ...summary } }) => summary),
       types,
       years,
       total,
@@ -991,7 +993,8 @@ class CatalogStore {
         releases: (version.releases || []).filter(release => release.album_id === stableAlbumId(album))
       })).filter(version => version.releases.length) } : null;
     }).filter(Boolean);
-    return { build_id: store.buildId, album, catalog_songs: Array.from(new Map(songs.map((song) => [song.id, song])).values()) };
+    const displayedAlbum = album.name_zh ? { ...album, name_ja: album.name, name: album.name_zh } : album;
+    return { build_id: store.buildId, album: displayedAlbum, catalog_songs: Array.from(new Map(songs.map((song) => [song.id, song])).values()) };
   }
 
   async albumSummaries(ids, snapshot) {

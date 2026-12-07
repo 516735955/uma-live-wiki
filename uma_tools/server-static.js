@@ -52,7 +52,7 @@ exports.createService = function (deps) {
 
   let INDEX_FILE = "index.html";
 
-  function serveFile(filePath, req, res) {
+  function serveFile(filePath, req, res, status = 200) {
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' });
       res.end();
@@ -109,11 +109,11 @@ exports.createService = function (deps) {
       const ifModifiedSince = Date.parse(
         req.headers["if-modified-since"] || "",
       );
-      if (
+      if (status === 200 && (
         req.headers['if-none-match']
           ? req.headers['if-none-match'].split(',').map(value => value.trim().replace(/^W\//, '')).some(value => value === '*' || value === headers.ETag)
           : !isNaN(ifModifiedSince) && Math.floor(st2.mtimeMs / 1000) * 1000 <= ifModifiedSince
-      ) {
+      )) {
         deps.fs.close(fd, () => {});
         res.writeHead(304, headers);
         res.end();
@@ -125,7 +125,7 @@ exports.createService = function (deps) {
       } else {
         headers["Content-Length"] = st2.size;
       }
-      res.writeHead(200, headers);
+      res.writeHead(status, headers);
       if (req.method === "HEAD") {
         deps.fs.close(fd, () => {});
         res.end();
