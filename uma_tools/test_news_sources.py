@@ -1,0 +1,56 @@
+"""Regression cases for automatic supplemental news decisions."""
+
+import unittest
+from dataclasses import replace
+
+from news_source_adapters import Candidate, global_portal
+from news_source_rules import canonical_url, editorial
+from sync_news_sources import duplicate
+
+
+def item(title, body='', source='cygames-press', language='ja'):
+    return Candidate(source, '1', title, 'https://example.org/article/1?utm_source=feed',
+                     '2026-11-21', body=body, language=language)
+
+
+class EditorialRulesTest(unittest.TestCase):
+    def test_event_substance_and_routine_ticket_suppression(self):
+        for title, expected in (
+            ('『ウマ娘』ロンドン公演の詳細を発表！', 'event'),
+            ('『ウマ娘』公演中止・払い戻しのお知らせ', 'event'),
+            ('『ウマ娘』公演チケット先着販売と追加席のお知らせ', 'rejected'),
+            ('『ウマ娘 シンデレラグレイ』第18話 WEB予告・先行カット・あらすじ公開！', 'rejected'),
+            ('『ウマ娘 シンデレラグレイ』Blu-ray 7発売延期のお知らせ', 'anime'),
+            ('『ウマ娘』新CMを公開', 'rejected'),
+            ('別作品のアニメ化決定', 'rejected'),
+        ):
+            with self.subTest(title=title):
+                self.assertEqual(editorial(item(title))[0], expected)
+
+    def test_specialist_sources_need_relevant_subject_and_specific_content(self):
+        row = item('ウマ娘とF1のファウンディングパートナーに就任', '特設ブースの出展を予定しています。')
+        self.assertEqual(editorial(row)[0], 'exhibit')
+        self.assertEqual(editorial(replace(row, body='パートナー就任のお知らせです。'))[0], 'review')
+        magazine = item('『ウマ娘』ウイニングライブの実装と演出に込めた工夫', source='cygames-magazine')
+        self.assertEqual(editorial(magazine)[0], 'behind')
+        self.assertEqual(editorial(replace(magazine, title='別作品の舞台裏', body='ウマ娘との比較'))[0], 'rejected')
+        english = item('Umamusume Grand Concert Celebration Event', language='en')
+        self.assertEqual(editorial(english)[0], 'rejected')
+        radio = item('第4回はウマ娘の出演声優が登場！番組グッズも受注『ウマ娘のオールナイトニッポンGOLD』',
+                     source='nippon-broadcast')
+        self.assertEqual(editorial(radio)[0], 'programme')
+
+    def test_dedup_is_conservative_and_preserves_semantic_article_ids(self):
+        self.assertEqual(canonical_url('https://example.org/news?id=3&utm_source=a'), 'https://example.org/news?id=3')
+        row = item('Cancellation of the 7th EVENT WORLD TOUR in LOS ANGELES', language='en')
+        rule = {'cygames-press:1': 'official-3503'}
+        self.assertEqual(duplicate(row, {}, {}, rule, lambda key: key == 'official-3503'), 'official-3503')
+        self.assertIsNone(duplicate(row, {}, {}, rule, lambda key: False))
+
+    def test_invalid_global_feed_is_not_a_valid_empty_index(self):
+        with self.assertRaises(ValueError):
+            global_portal('{"response_code":200}', {'id': 'global-portal'})
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -38,7 +38,7 @@ function loadFrontend(context) {
   const venueMapSource = read(path.join(directory, 'venue-map.js')).replace('export const VenueMap', 'const VenueMap');
   context.VenueMap = vm.runInContext('(function(){' + venueMapSource + ';return VenueMap;})()', context, { filename: 'venue-map.js' });
   const topicSource = read(path.join(directory, 'news-topics.js')).replace(/export const /g, 'const ');
-  Object.assign(context, vm.runInContext('(function(){' + topicSource + ';return {NewsTopics,RelatedNews,NewsSchedule};})()', context));
+  Object.assign(context, vm.runInContext('(function(){' + topicSource + ';return {NewsTopics,RelatedNews};})()', context));
   const newsTypes = read(path.join(directory, 'news-taxonomy.js')).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + newsTypes + ';return {newsTypeOptions,newsTypeOf,newsTypeLabel};})()', context));
   const activitySource = read(path.join(directory, 'activity-components.js')).replace(/export (const|function) /g, '$1 ');

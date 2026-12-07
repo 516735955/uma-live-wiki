@@ -1,6 +1,14 @@
 {
   "schema_version": 1,
   "articles": {
+    "update-cygames-magazine-1103335181": {"date":"2024-05-31","event":["live-numbered-5th-event-2023-07-15","live-numbered-5th-event-2023-09-16","live-numbered-5th-event-2024-02-03","live-numbered-5th-event-2024-03-22"],"character":["kitasanblack"]},
+    "update-cygames-magazine-52448162": {"date":"2023-12-01","event":["live-numbered-5th-event-2023-07-15","live-numbered-5th-event-2023-09-16"]},
+    "update-cygames-press-1257": {"date":"2026-04-28","story":"all-night-nippon-gold","event":["all-night-nippon-gold-001"]},
+    "update-cygames-press-1273": {"date":"2026-06-26","story":"all-night-nippon-gold","event":["all-night-nippon-gold-002"]},
+    "update-cygames-press-1323": {"date":"2026-11-10","event":["live-numbered-7th-event-2027-01-19"]},
+    "update-global-portal-1115": {"date":"2026-10-19","character":["copanorickey","hokkotarumae","wonderacute"]},
+    "update-nippon-broadcast-552260": {"date":"2026-08-22","story":"all-night-nippon-gold","event":["all-night-nippon-gold-003"]},
+    "update-nippon-broadcast-555551": {"date":"2026-10-24","story":"all-night-nippon-gold","event":["all-night-nippon-gold-004"],"anime":["anime-cinderella-gray"]},
     "official-3538": {"date":"2026-11-04","title":"金镇之光育成事件问题公告","character":["calstonelighto"]},
     "official-3535": {"date":"2026-11-10","title":"全新育成赛马娘及支援卡登场，精选招募开启！","character":["yukinobijin","noreason","staygold"]},
     "official-3536": {"date":"2026-11-10","title":"自选精选印章表招募开启！","character":["tokaiteio","goldship","airgroove","agnesdigital","finemotion","matikanefukukitaru","mrcb","meishodoto","nicenature","matikanetannhauser","satonodiamond","sakurachiyonoo","daringtact","astonmachan","tapdancecity","daringheart","admiregroove","fenomeno","almondeye","granalegria","staygold","kiseki","foreveryoung","marchelorraine","efforia"]},

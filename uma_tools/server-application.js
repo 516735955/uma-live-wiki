@@ -90,8 +90,6 @@ exports.createService = function (deps) {
         return deps.handleNewsDetail(req, res, params);
       if (req.method === "GET" && urlPath === "/api/news-topics")
         return deps.handleNewsTopics(res, params);
-      if (req.method === "GET" && ["/api/news-calendar", "/api/news-calendar.ics"].includes(urlPath))
-        return deps.handleNewsCalendar(res, params, urlPath.endsWith('.ics'));
       if (req.method === "GET" && ["/api/news-image", "/api/image"].includes(urlPath)) {
         const controller = new AbortController();
         const cancel = () => { if (!res.writableEnded) controller.abort(); };

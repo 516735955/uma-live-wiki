@@ -2,6 +2,7 @@
 exports.createService = function (deps) {
   const SearchText = require('./search-text');
   const archive = new (require('./news-archive').NewsArchive)(deps.DATA_DIR);
+  const sourceNames = Object.fromEntries(require('../data/news_sources.json').sources.map(row => [row.id, row.name]));
   const archiveLoads = new Map();
   let archiveRefreshRunning = false;
   let translationRunning = false;
@@ -556,12 +557,12 @@ exports.createService = function (deps) {
     return cached;
   }
 
-  async function archivedTitles(items) {
+  async function archivedTitles(items, includeSupplemental = true) {
     let titles = {};
     let additional = [];
     try {
       [titles, additional] = await Promise.all([
-        archive.request('titles', { include_reviewed: true }), archive.request('source_index'),
+        archive.request('titles', { include_reviewed: true }), includeSupplemental ? archive.request('source_index') : [],
       ]);
     }
     catch (error) { console.error('[news:archive:titles]', error.message); }
@@ -719,7 +720,7 @@ exports.createService = function (deps) {
     if (result.detail && deps.articleNewsTopics) {
       try {
         const [topics, sources] = await Promise.all([
-          deps.articleNewsTopics(key), archive.request('source_links', { key }),
+          deps.articleNewsTopics(key), archive.request('source_links', { key, names: sourceNames }),
         ]);
         result.detail.news_topics = topics;
         if (sources?.length) result.detail.source_links = [...new Map(
@@ -728,9 +729,10 @@ exports.createService = function (deps) {
       }
       catch (error) { console.error('[news:topics]', error.message); }
     }
-    if (result.detail?.story_id) {
+    const peers = result.detail && deps.articleNewsStory?.(key);
+    if (peers?.length) {
       try {
-        const updates = await archive.request('source_story', { story_id: result.detail.story_id, except: key });
+        const updates = await archive.request('source_story', { keys: peers });
         result.detail.story_updates = updates.filter(item => !deps.newsContent.isRemoved(articleKey(item)));
       }
       catch (error) { console.error('[news:story]', error.message); }
@@ -788,7 +790,7 @@ exports.createService = function (deps) {
     reloadLantisIfNewer();
     ensureLantisFresh();
     // Serve the last complete CD snapshot immediately (same shape as the news index).
-    const items = await archivedTitles(lantisNewsItems());
+    const items = await archivedTitles(lantisNewsItems(), false);
     deps.sendJson(
       res,
       200,

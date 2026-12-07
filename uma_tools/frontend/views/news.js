@@ -1,4 +1,4 @@
-export const bindings = ["newsItems","newsError","newsLoading","newsRange","newsType","newsQuery","newsFiltered","newsHero","newsDetail","newsDetailBody","newsDetailLoading","newsLanguage","setNewsLanguage","newsImage","newsDate","newsTypeOf","newsTypeLabel","newsTitle","openNews","newsHeroCover","newsPage","newsPaged","newsPageCount","newsPageStart","newsPageEnd","newsPageList","setNewsPage","goNewsPage","loadNews","newsLink","routes"];
+export const bindings = ["newsItems","newsError","newsLoading","newsRange","newsType","newsTypeOptions","newsQuery","newsFiltered","newsHero","newsDetail","newsDetailBody","newsDetailLoading","newsLanguage","setNewsLanguage","newsImage","newsDate","newsTypeOf","newsTypeLabel","newsTitle","openNews","newsHeroCover","newsPage","newsPaged","newsPageCount","newsPageStart","newsPageEnd","newsPageList","setNewsPage","goNewsPage","loadNews","newsLink","routes"];
 export const template = `
             <div v-if="newsDetail" class="news-detail">
                 <div v-if="newsDetail.image_big" class="news-detail-cover-wrap">
@@ -6,12 +6,13 @@ export const template = `
                 </div>
                 <div class="news-detail-meta">
                     <div class="news-detail-date"><time>{{ newsDetail.post_at }}</time>
+                        <span v-if="newsDetail.region==='Global'">国际服</span>
                         <a :href="newsDetail.url || (newsDetail.source==='lantis' ? 'https://umamusume.lantis.jp/' : 'https://umamusume.jp/news/detail?id=' + newsDetail.announce_id)" target="_blank" rel="noopener noreferrer">{{ newsDetail.source_name || '查看原文' }}</a>
                         <a v-for="source in newsDetail.source_links || []" :key="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
                     </div>
                     <button type="button" class="news-language" role="switch" aria-label="显示原文" :aria-checked="newsLanguage==='ja'" @click="setNewsLanguage(newsLanguage==='zh'?'ja':'zh')">
                         <span class="news-language-thumb" :class="{'is-ja':newsLanguage==='ja'}" aria-hidden="true"></span>
-                        <span :class="{active:newsLanguage==='zh'}" aria-hidden="true">中文</span>
+                        <span :class="{active:newsLanguage==='zh'}" aria-hidden="true">{{ newsDetail.excerpt ? '摘要' : '中文' }}</span>
                         <span :class="{active:newsLanguage==='ja'}" aria-hidden="true">{{ newsDetail.source==='supplemental' ? '原文' : '日文' }}</span>
                     </button>
                 </div>

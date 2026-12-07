@@ -57,6 +57,7 @@ services.news = require("./server-news").createService({
   path, DATA_DIR, fs, mergeNews, crypto,
   updateNewsTopics: () => services.newsTopics.update(),
   articleNewsTopics: key => services.newsTopics.article(key),
+  articleNewsStory: key => services.newsTopics.story(key),
   matchNewsTopics: (key, detail) => services.newsTopics.matchArticle(key, detail),
   AUTO_CRAWL_DISABLED: NO_AUTO_CRAWL,
   get translationAvailable() { return services.translation.translationAvailable; },
@@ -80,9 +81,6 @@ services.newsTopics = require("./news-topics").createNewsTopics({
   DATA_DIR, catalogStore, animeStore, newsContent: services.translation.newsContent,
   sendJson: services.transport.sendJson, archiveRequest: services.news.archiveRequest,
 });
-services.newsCalendar = require('./news-calendar').createNewsCalendar({
-  catalogStore, archiveRequest: services.news.archiveRequest, sendJson: services.transport.sendJson,
-});
 services.audio = require("./server-audio").createService({
   http, https, pipeline,
   catalogAudioTrack: async id => (await catalogStore.get()).audioTracks.get(id),
@@ -96,6 +94,7 @@ services.scheduler = require("./server-scheduler").createService({
   get NO_AUTO_CRAWL() { return autoCrawlDisabled(); },
   LANTIS_CRAWL_TIMEOUT: services.news.LANTIS_CRAWL_TIMEOUT,
   translateArchivedNews: services.news.translateArchivedNews,
+  updateNewsTopics: services.newsTopics.update,
   reloadLantis: services.news.reloadLantis,
   get lantisAt() {
     return services.news.lantisAt;
@@ -111,7 +110,6 @@ services.application = require("./server-application").createService({
   sendJson: services.transport.sendJson,
   handleNewsIndex: services.news.handleNewsIndex,
   handleNewsTopics: services.newsTopics.handle,
-  handleNewsCalendar: services.newsCalendar,
   handleHomeSummary: services.catalog.handleHomeSummary,
   handleCatalogApi: services.catalog.handleCatalogApi,
   handleNewsDetail: services.news.handleNewsDetail,

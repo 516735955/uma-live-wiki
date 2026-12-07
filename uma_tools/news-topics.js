@@ -77,7 +77,8 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
 
   async function articleTopics(key) {
     if (newsContent.isRemoved(key)) return [];
-    if (!Object.hasOwn(source(), key)) await refreshAutomatic(key.startsWith('update-') && !Object.hasOwn(automatic, key));
+    const supplemental = key.startsWith('update-');
+    if (supplemental || !Object.hasOwn(source(), key)) await refreshAutomatic(supplemental && !Object.hasOwn(automatic, key));
     const [store, anime] = await Promise.all([catalogStore.get(), animeStore.load()]);
     return makeIndex(store, anime).articles.get(key) || [];
   }
@@ -119,8 +120,9 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     }
 
     for (const [key, row] of Object.entries({ ...automatic, ...source() })) {
+      if (key.startsWith('update-') && !Object.hasOwn(automatic, key)) continue;
       const id = key.replace(/^official-/, '');
-      const metadata = { key, id, title: row.title, date: row.date, href: routes.news(id) };
+      const metadata = { key, id, title: row.title || automatic[key]?.title, date: row.date, href: routes.news(id) };
       const topics = new Map();
       for (const type of fields) {
         for (const id of row[type] || []) {
@@ -166,7 +168,13 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     }
   }
 
-  return { handle, update, article: articleTopics, matchArticle };
+  function story(key) {
+    const records = source();
+    const group = records[key]?.story;
+    return group ? Object.keys(records).filter(other => other !== key && records[other].story === group) : [];
+  }
+
+  return { handle, update, article: articleTopics, matchArticle, story };
 }
 
 module.exports = { createNewsTopics };

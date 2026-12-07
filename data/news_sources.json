@@ -1,0 +1,56 @@
+{
+  "sources": [
+    {
+      "id": "cygames-press",
+      "name": "Cygames 官方发布",
+      "adapter": "prtimes",
+      "url": "https://prtimes.jp/companyrdf.php?company_id=5593",
+      "interval_minutes": 60,
+      "detail_budget": 12
+    },
+    {
+      "id": "cygames-magazine",
+      "name": "Cygames Magazine",
+      "adapter": "magazine",
+      "url": "https://magazine.cygames.co.jp/data/prd/ja/list/articles.json",
+      "interval_minutes": 360,
+      "categories": ["behind"]
+    },
+    {
+      "id": "nippon-broadcast",
+      "name": "日本放送 NEWS ONLINE",
+      "adapter": "radio",
+      "url": "https://news.1242.com/?s=%E3%82%A6%E3%83%9E%E5%A8%98",
+      "interval_minutes": 120,
+      "max_pages": 4,
+      "categories": ["programme", "behind"]
+    },
+    {
+      "id": "global-portal",
+      "name": "赛马娘英文官网",
+      "adapter": "global",
+      "url": "https://umamusume.com/api/ajax/pr_info_index?format=json",
+      "interval_minutes": 60,
+      "max_pages": 6,
+      "region": "Global"
+    },
+    {
+      "id": "new-era-movie",
+      "name": "《新时代之门》官网",
+      "adapter": "film",
+      "url": "https://movie-umamusume.jp/assets/js/data/posts.mod.json",
+      "interval_minutes": 720,
+      "topics": { "anime": ["anime-movie-beginning-new-era"] }
+    },
+    {
+      "id": "cingray-exhibition",
+      "name": "芦毛灰姑娘原画展官网",
+      "adapter": "exhibition",
+      "url": "https://cinderellagray-gengaten.event-tenjikai.com/",
+      "subject_label": "ウマ娘 シンデレラグレイ原画展",
+      "interval_minutes": 360,
+      "categories": ["exhibit"],
+      "topics": { "anime": ["anime-cinderella-gray"] }
+    }
+  ]
+}

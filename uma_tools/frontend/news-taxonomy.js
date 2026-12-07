@@ -1,8 +1,11 @@
 export const newsTypeOptions = Object.entries({
   all: '全部',
-  event: '演出与票务',
+  event: '演出动态',
   cd: '音乐发行',
   anime: '动画与配信',
+  manga: '漫画与出版',
+  programme: '官方节目',
+  behind: '专访与幕后',
   exhibit: '展览与联动',
   game: '游戏公告',
   media: '企划动态',
@@ -15,8 +18,9 @@ export function newsTypeOf(item) {
   const title = item.title || '';
   if (/展覧会|原画展|展示会|コラボ|联动|聯動|快闪/.test(title)) return 'exhibit';
   if (/WORLD TOUR|THE STAGE|ライブイベント|公演|舞台挨拶|チケット|抽選|上演|见面会|售票/.test(title)) return 'event';
-  if (/アニメ|劇場版|Blu-ray|配信|ぱかライブTV|PakaLive TV/i.test(title)) return 'anime';
+  if (/番組|ぱかライブ\s*TV|PakaLive\s*TV/i.test(title)) return 'programme';
   if (/WINNING LIVE|サウンドトラック|楽曲.*配信|CD.*発売/i.test(title)) return 'cd';
+  if (/アニメ|劇場版|Blu-ray/i.test(title)) return 'anime';
   return 'media';
 }
 

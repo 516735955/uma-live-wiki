@@ -35,8 +35,9 @@ async function main() {
   const previous = [process.env.BAIDU_APPID, process.env.BAIDU_SECRET];
   process.env.BAIDU_APPID = process.env.BAIDU_SECRET = 'fixture';
   try {
-    async function article(message, destination, { fragments = {}, seed = {}, title = 'ニュース', title_zh = '新闻' } = {}) {
+    async function article(message, destination, { fragments = {}, seed = {}, title = 'ニュース', title_zh = '新闻', language = 'ja' } = {}) {
       const queries = [];
+      const languages = [];
       class Cache {
         constructor() { this.values = { ...seed }; }
         get(key) { return this.values[key]; }
@@ -58,6 +59,7 @@ async function main() {
           request.end = body => setImmediate(() => {
             const source = new URLSearchParams(body).get('q');
             queries.push(source);
+            languages.push(new URLSearchParams(body).get('from'));
             const response = new EventEmitter(); callback(response);
             response.emit('data', JSON.stringify(destination === null ? {} : { trans_result: [{ src: source, dst: destination }] }));
             response.emit('end');
@@ -67,10 +69,10 @@ async function main() {
       });
       const data = await new Promise((resolve, reject) => {
         const deadline = setTimeout(() => reject(new Error('article callback missing')), 5000);
-        service.translateArticle({ title, title_zh, message, archive_fragments: fragments },
+        service.translateArticle({ title, title_zh, message, archive_fragments: fragments, original_language: language },
           new AbortController().signal, (status, result) => { clearTimeout(deadline); resolve(result.detail); });
       });
-      return { data, queries };
+      return { data, queries, languages };
     }
     const raw = '<p title="補足 > 詳細">&#12362;&#30693;&#12425;&#12379; &amp; &lt;NEW&gt;</p><script>非表示です</script>';
     const translated = await article(raw, '通知 & <NEW>');
@@ -109,6 +111,12 @@ async function main() {
     const repaired = await article(message, '通知', { seed: { [oldKey]: '<p>broken old markup</p>' } });
     assert.strictEqual(repaired.queries.length, 1, 'obsolete machine HTML cache cannot bypass the corrected parser');
     assert.strictEqual(repaired.data.message_zh, '<p>通知</p>');
+    const english = await article('<p>A concert encore is coming.</p>', '演出将追加一场安可。', { language: 'en' });
+    assert.deepStrictEqual(english.languages, ['en']);
+    assert.strictEqual(english.data.message_zh, '<p>演出将追加一场安可。</p>');
+    assert.strictEqual(english.data.translation_state, 'complete');
+    const untranslated = await article('<p>A concert encore is coming.</p>', 'A concert encore is coming.', { language: 'en' });
+    assert.strictEqual(untranslated.data.translation_state, 'partial');
     console.log('HTML translation, literal text and reviewed fragment regressions passed');
   } finally {
     for (const [index, name] of ['BAIDU_APPID', 'BAIDU_SECRET'].entries()) {

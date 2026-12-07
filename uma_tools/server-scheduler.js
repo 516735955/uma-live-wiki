@@ -38,13 +38,16 @@ exports.createService = function (deps) {
     if (newsSourcesRunning || deps.NO_AUTO_CRAWL) return;
     newsSourcesRunning = true;
     execFile(deps.PYTHON_BIN, [deps.path.join(__dirname, 'sync_news_sources.py')], {
-      windowsHide: true, timeout: 90000,
+      windowsHide: true, timeout: 180000,
       env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
-    }, (error, stdout) => {
+    }, (error, stdout, stderr) => {
       newsSourcesRunning = false;
       if (stdout.trim()) console.log('[news:sources]\n' + stdout.trim());
+      if (stderr.trim()) console.error('[news:sources]', stderr.trim().slice(0, 1200));
       if (error) console.error('[news:sources] refresh incomplete');
-      else if (stdout.trim()) deps.translateArchivedNews();
+      else if (stdout.trim()) deps.updateNewsTopics()
+        .then(deps.translateArchivedNews)
+        .catch(failure => console.error('[news:sources]', failure.message));
     });
   }
 

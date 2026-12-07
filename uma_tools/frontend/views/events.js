@@ -4,7 +4,6 @@ export const template = `
             <content-state v-if="eventsError" state="error" subject="活动" :retry="true" @retry="loadEvents()"></content-state>
 
             <template v-if="liveView==='eventHub'">
-                <news-schedule></news-schedule>
                 <div class="archive-toolbar">
                     <label class="ui-search">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -157,7 +156,6 @@ export const template = `
                         </div>
                         <content-state v-else state="uncollected" subject="相关影像"></content-state>
                     </section>
-                    <news-schedule :event-id="eventDetail.id" :session-id="selectedEventSessionId"></news-schedule>
                     <related-news type="event" :entity-id="!eventDetail.sessions?.length || selectedEventSessionId === eventDetail.sessions[0].id ? eventDetail.id : ''"></related-news>
                     </template>
                 </article>

@@ -8,7 +8,7 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
 
-function loadTerms(root) {
+function loadTerms(root, options = {}) {
   const names = new Map([
     ['ウマ娘 プリティーダービー', '赛马娘 Pretty Derby'],
     ['ウマ娘', '赛马娘'],
@@ -37,6 +37,7 @@ function loadTerms(root) {
   const index = fs.readFileSync(path.join(root, 'data/character_index_data.js'), 'utf8');
   JSON.parse(index.slice(index.indexOf('['), index.lastIndexOf(']') + 1)).forEach((item) => {
     add(item.ja, item.zh);
+    if (options.english) add(item.en, item.zh);
     if (item.ja && item.zh) add(item.ja + '号', item.zh);
   });
   const voices = readJson(path.join(root, 'data/voice_actor_profiles.json'));
@@ -45,6 +46,10 @@ function loadTerms(root) {
   events.series.forEach((item) => add(item.name_ja, item.name));
   const works = readJson(path.join(root, 'data/anime/works.json'));
   works.works.forEach((item) => add(item.title_ja, item.title_zh));
+  if (options.english) {
+    add('Umamusume: Pretty Derby', '赛马娘 Pretty Derby');
+    add('Umamusume', '赛马娘');
+  }
   // Published translations used these spellings before sharing the event glossary.
   for (const [ja, zh] of [
     ['そこそこぱか直播TV', 'SokoSoko PakaLive TV'],

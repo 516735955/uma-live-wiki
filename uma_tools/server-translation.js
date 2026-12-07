@@ -88,10 +88,11 @@ exports.createService = function (deps) {
     return translationKeyWithTerms(source, terms);
   }
 
-  function translationKeyWithTerms(source, terms) {
-    return terms.protect(source).count
+  function translationKeyWithTerms(source, terms, lang = "jp") {
+    const key = terms.protect(source).count
       ? "terms_" + terms.revision + ":" + source
       : source;
+    return lang === "jp" ? key : lang + ":" + key;
   }
 
   function cachedTranslation(source) {
@@ -130,7 +131,7 @@ exports.createService = function (deps) {
   let nextTranslationAt = 0;
   const translationUsage = { requests: 0, characters: 0 };
 
-  function fetchTranslation(text, signal) {
+  function fetchTranslation(text, signal, lang = "jp") {
     refreshTranslationStatus();
     if (Date.now() < blockedUntil) return Promise.resolve(null);
     const result = translationScheduler.run(
@@ -150,7 +151,7 @@ exports.createService = function (deps) {
             .digest("hex");
           const form = new URLSearchParams({
             q: text,
-            from: "jp",
+            from: lang,
             to: "zh",
             appid: BAIDU_APPID,
             salt,
@@ -219,20 +220,20 @@ exports.createService = function (deps) {
     return result;
   }
 
-  function translateOne(text, attempt, signal, terms = currentTerms(), failure = {}) {
+  function translateOne(text, attempt, signal, terms = currentTerms(), failure = {}, lang = "jp") {
     if (signal && signal.aborted) return Promise.resolve("");
-    const rejectedKey = 'rejected:' + translationKeyWithTerms(text, terms);
+    const rejectedKey = 'rejected:' + translationKeyWithTerms(text, terms, lang);
     const rejected = rejection(rejectedKey);
     if (rejected) {
       failure.reason = rejected.code || 'validation';
       return Promise.resolve('');
     }
     const known = terms.protect(text);
-    if (known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
+    if (lang === "jp" && known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
       return Promise.resolve(known.restore(known.text));
     return new Promise((resolve) => {
       const protectedText = terms.forTranslation(text);
-      fetchTranslation(protectedText.text, signal)
+      fetchTranslation(protectedText.text, signal, lang)
         .then(async (j) => {
           try {
             if (j && j.trans_result && j.trans_result.length) {
@@ -265,7 +266,7 @@ exports.createService = function (deps) {
               // rate-limited: wait and retry
               setTimeout(
                 function () {
-                  translateOne(text, (attempt || 0) + 1, signal, terms, failure).then(resolve);
+                  translateOne(text, (attempt || 0) + 1, signal, terms, failure, lang).then(resolve);
                 },
                 1200 * ((attempt || 0) + 1),
               );
@@ -289,7 +290,7 @@ exports.createService = function (deps) {
       let zh = '';
       try {
         item.failure = {};
-        zh = await translateOne(item.text, 0, item.signal, item.terms, item.failure);
+        zh = await translateOne(item.text, 0, item.signal, item.terms, item.failure, item.lang);
         if (zh && zh !== item.text) await translations.set(item.key, zh);
       } catch (error) { console.error('[translation]', error.message); }
       finally {
@@ -304,24 +305,20 @@ exports.createService = function (deps) {
     } } finally { transRunning = false; }
   }
 
-  function translateTitle(text, cb, signal, background = false, articleTerms = null) {
+  function translateTitle(text, cb, signal, background = false, articleTerms = null, lang = "jp") {
     if (!text) return cb(text || "");
     const terms = articleTerms || currentTerms();
-    const cached = terms.normalize(newsContent.title(text));
+    const key = translationKeyWithTerms(text, terms, lang);
+    const cached = terms.normalize(lang === "jp" ? newsContent.title(text) : translations.get(key) || "");
     if (cached) return cb(cached);
     if (!BAIDU_APPID || !BAIDU_SECRET) return cb(text);
     if (signal?.aborted) return cb(text);
-    const key = terms.protect
-      ? (terms.protect(text).count
-      ? "terms_" + terms.revision + ":" + text
-      : text)
-      : text;
     let item = titlePending.get(key);
     if (item?.signal.aborted) item = null;
     const duplicate = !!item;
     if (!item) {
       const controller = new AbortController();
-      item = { text, key, terms, controller, signal: controller.signal, callbacks: [] };
+      item = { text, key, terms, lang, controller, signal: controller.signal, callbacks: [] };
       titlePending.set(key, item);
     }
     const abort = () => { if (item.callbacks.every(row => row.signal?.aborted)) item.controller.abort(); };
@@ -337,7 +334,7 @@ exports.createService = function (deps) {
     return /[ぁ-ゖァ-ヺ\u3400-\u4dbf\u4e00-\u9fff]/.test(s);
   }
 
-  function translateBatchLines(lines, cb, signal, attempt = 0, terms = currentTerms()) {
+  function translateBatchLines(lines, cb, signal, attempt = 0, terms = currentTerms(), lang = "jp") {
     let completed = false;
     const finish = (out, dirty, reason) => {
       if (!completed) {
@@ -353,18 +350,19 @@ exports.createService = function (deps) {
     );
     const text = protectedLines.map((line) => line.text).join("\n");
     if (text.length > 950 || Buffer.byteLength(text) > 5500) return fallback();
-    const rejectedBatchKey = 'rejected:batch:' + deps.crypto.createHash('sha256').update(terms.revision + ':' + text).digest('hex');
+    const batchKey = terms.revision + ':' + text;
+    const rejectedBatchKey = 'rejected:batch:' + deps.crypto.createHash('sha256').update(lang === 'jp' ? batchKey : lang + ':' + batchKey).digest('hex');
     async function splitBatch(reason) {
       if (lines.length < 2 || signal?.aborted) return fallback(reason);
       const middle = Math.ceil(lines.length / 2);
-      const retry = group => new Promise(resolve => translateBatchLines(group, (out, dirty) => resolve({ out, dirty }), signal, 0, terms));
+      const retry = group => new Promise(resolve => translateBatchLines(group, (out, dirty) => resolve({ out, dirty }), signal, 0, terms, lang));
       const left = await retry(lines.slice(0, middle));
       const right = await retry(lines.slice(middle));
       return finish(left.out.concat(right.out), left.dirty || right.dirty, reason);
     }
     const previous = rejection(rejectedBatchKey);
     if (previous) return splitBatch(previous.code || 'validation');
-    fetchTranslation(text, signal)
+    fetchTranslation(text, signal, lang)
       .then(async (j) => {
         try {
           if (j && j.trans_result && j.trans_result.length) {
@@ -406,7 +404,7 @@ exports.createService = function (deps) {
                 }
               }
               if (!value) {
-                await retainRejection('rejected:' + translationKeyWithTerms(lines[i], terms), { source: lines[i], candidate: j.trans_result[i].dst });
+                await retainRejection('rejected:' + translationKeyWithTerms(lines[i], terms, lang), { source: lines[i], candidate: j.trans_result[i].dst });
                 value = lines[i];
                 dirty = true;
               }
@@ -425,7 +423,7 @@ exports.createService = function (deps) {
             !(signal && signal.aborted)
           ) {
             setTimeout(
-              () => translateBatchLines(lines, finish, signal, attempt + 1, terms),
+              () => translateBatchLines(lines, finish, signal, attempt + 1, terms, lang),
               1200 * (attempt + 1),
             );
             return;
@@ -438,7 +436,7 @@ exports.createService = function (deps) {
       .catch(() => fallback());
   }
 
-  function translateHtmlMessage(html, cb, signal, archivedFragments = {}, articleTerms = null) {
+  function translateHtmlMessage(html, cb, signal, archivedFragments = {}, articleTerms = null, lang = "jp") {
     const { splitHtmlText, escapeText } = require('./html-text');
     const work = async () => {
     const src = String(html || "");
@@ -447,11 +445,12 @@ exports.createService = function (deps) {
     const terms = articleTerms || currentTerms();
     const hash = deps.crypto.createHash("md5").update(src).digest("hex");
     const originalKey = "msg_" + hash;
-    const key = terms.protect(src).count
+    const baseKey = terms.protect(src).count
       ? "msg_html2_terms_" + terms.revision + "_" + hash
       : "msg_html2_" + hash;
+    const key = lang === "jp" ? baseKey : lang + ":" + baseKey;
     let cached = newsContent.message(originalKey) || translations.get(key);
-    if (!cached && terms.protect(src).count && typeof translations.findBySuffix === 'function') {
+    if (!cached && lang === "jp" && terms.protect(src).count && typeof translations.findBySuffix === 'function') {
       cached = translations.findBySuffix('_' + hash, 'msg_html2_terms_');
     }
     if (cached) {
@@ -464,7 +463,7 @@ exports.createService = function (deps) {
     const tokens = await splitHtmlText(src, signal);
     const runs = []; // Each text node retains its index and ordered fragments.
     tokens.forEach(function (tok, i) {
-      if (tok.text && hasCjk(tok.text) && tok.text.trim()) {
+      if (tok.text && (lang === "en" ? /[A-Za-z]/.test(tok.text) : hasCjk(tok.text)) && tok.text.trim()) {
         const text = tok.text.trim().replace(/\s*\r?\n\s*/g, " ");
         for (let start = 0; start < text.length;) {
           let end = Math.min(start + 600, text.length);
@@ -498,14 +497,12 @@ exports.createService = function (deps) {
     runs.forEach((run) => {
       const archived = Object.hasOwn(archivedFragments, run.text) || Object.hasOwn(archivedFragments, run.archiveText);
       let cachedFragment = archivedFragments[run.text] || archivedFragments[run.archiveText] || translations.get(
-        "fragment:" + (terms.protect(run.text).count
-          ? "terms_" + terms.revision + ":" + run.text
-          : run.text),
+        "fragment:" + translationKeyWithTerms(run.text, terms, lang),
       );
-      if (!cachedFragment && terms.protect(run.text).count && typeof translations.findBySuffix === 'function') {
+      if (!cachedFragment && lang === "jp" && terms.protect(run.text).count && typeof translations.findBySuffix === 'function') {
         cachedFragment = translations.findBySuffix(':' + run.text, 'fragment:terms_');
       }
-      if (!cachedFragment) cachedFragment = cachedTranslation(run.text);
+      if (!cachedFragment && lang === "jp") cachedFragment = cachedTranslation(run.text);
       if (cachedFragment) {
         const { translationFactsMatch, untranslatedJapanese } = require('./translation-facts');
         const normalized = terms.normalize(cachedFragment);
@@ -515,11 +512,11 @@ exports.createService = function (deps) {
       if (cachedFragment) translated.set(run, terms.normalize(cachedFragment));
       else {
         const known = terms.protect(run.text);
-        if (known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
+        if (lang === "jp" && known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
           translated.set(run, known.restore(known.text));
-        else if (rejection('rejected:' + translationKeyWithTerms(run.text, terms))) {
+        else if (rejection('rejected:' + translationKeyWithTerms(run.text, terms, lang))) {
           translated.set(run, run.text);
-          failure ||= 'node ' + (run.idx + 1) + ' ' + (rejection('rejected:' + translationKeyWithTerms(run.text, terms))?.code || 'validation');
+          failure ||= 'node ' + (run.idx + 1) + ' ' + (rejection('rejected:' + translationKeyWithTerms(run.text, terms, lang))?.code || 'validation');
           dirty = true;
         }
       }
@@ -547,7 +544,7 @@ exports.createService = function (deps) {
       const sentence = group.map((run, index) => index ? markers[index - 1] + run.text : run.text).join('');
       if (group.some(run => /ZXQINLINE[A-Z]QXZ/.test(run.text))) continue;
       const value = await new Promise(resolve => {
-        translateBatchLines([sentence], (out, failed) => resolve(failed ? '' : out?.[0] || ''), signal, 0, terms);
+        translateBatchLines([sentence], (out, failed) => resolve(failed ? '' : out?.[0] || ''), signal, 0, terms, lang);
       });
       const found = value.match(/ZXQINLINE[A-Z]QXZ/g) || [];
       if (found.join(' ') !== markers.join(' ')) continue;
@@ -583,7 +580,7 @@ exports.createService = function (deps) {
       const { outs, chunkDirty, reason } = await new Promise(resolve => {
         translateBatchLines(chunk.map(run => run.text), (outs, chunkDirty, reason) => {
           resolve({ outs, chunkDirty, reason });
-        }, signal, 0, terms);
+        }, signal, 0, terms, lang);
       });
       if (chunkDirty || !outs) {
         dirty = true;
@@ -593,7 +590,7 @@ exports.createService = function (deps) {
       chunk.forEach((run, index) => {
         const zh = outs?.[index] || run.text;
         translated.set(run, zh);
-        if (zh !== run.text) fragments['fragment:' + translationKeyWithTerms(run.text, terms)] = zh;
+        if (zh !== run.text) fragments['fragment:' + translationKeyWithTerms(run.text, terms, lang)] = zh;
       });
       if (Object.keys(fragments).length) {
         try { await translations.setMany(fragments); }
@@ -637,8 +634,12 @@ exports.createService = function (deps) {
 
   function translateArticle(detail, signal, finish) {
     Object.assign(detail, newsContent.apply(detail));
+    const lang = detail.original_language === "en" ? "en" : "jp";
     let terms = currentTerms();
-    if (/ぱかライブ|PakaLive/.test(detail.title || '') || /公式生配信番組/.test(detail.message || '')) {
+    if (lang === 'en') {
+      if (!terms.english) terms.english = deps.createTerms(deps.loadTerms(deps.ROOT, { english: true }));
+      terms = terms.english;
+    } else if (/ぱかライブ|PakaLive/.test(detail.title || '') || /公式生配信番組/.test(detail.message || '')) {
       if (!terms.broadcast) terms.broadcast = deps.createTerms([
         ...deps.loadTerms(deps.ROOT), { ja: '出走者', zh: '出演阵容' },
         { ja: '参赛者', zh: '出演阵容' }, { ja: '扭蛋更新', zh: '招募更新' },
@@ -663,7 +664,8 @@ exports.createService = function (deps) {
           if (
             dirty ||
             !zh ||
-            (zh === detail.message && /[\u3040-\u30ff]/.test(detail.message))
+            (zh === detail.message && (lang === "en" || /[\u3040-\u30ff]/.test(detail.message))) ||
+            (lang === "en" && !/[\u3400-\u9fff]/.test(zh))
           )
             incomplete = true;
           complete();
@@ -671,18 +673,20 @@ exports.createService = function (deps) {
         signal,
         detail.archive_fragments,
         terms,
+        lang,
       );
     };
     if (detail.title_zh || !detail.title) { complete(); translateBody(); }
     else translateTitle(detail.title, (zh, reason) => {
-      detail.title_zh = zh && !(zh === detail.title && /[\u3040-\u30ff]/.test(detail.title)) ? zh : '';
+      detail.title_zh = zh && (lang === "en" ? /[\u3400-\u9fff]/.test(zh) :
+        !(zh === detail.title && /[\u3040-\u30ff]/.test(detail.title))) ? zh : '';
       if (!detail.title_zh) {
         incomplete = true;
         detail.translation_error = 'title ' + (reason || 'validation');
       }
       complete();
       translateBody();
-    }, signal, false, terms);
+    }, signal, false, terms, lang);
   }
   return { newsContent, translateTitle, translateArticle,
     translateHtmlMessage,
