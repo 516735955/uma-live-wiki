@@ -297,7 +297,7 @@ class AnimeIngestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(credits,'range_source',return_value=nullcontext('http://127.0.0.1/video')):
             rows=credits.extract({'url':'https://example.test/official'},Path(directory),run=run,recognize=lambda path:[{'text':'監督 山本健','confidence':99}])
             self.assertEqual([row[0] for row in rows],[150,150.5])
-        self.assertIn('fps=2,scale=-2:720', calls[1])
+        self.assertIn('fps=2,scale=-2:720,showinfo', calls[1])
         self.assertIn('-ss',calls[1])
         self.assertIn('-t',calls[1])
         self.assertEqual(list(Path(directory).glob('*')),[])

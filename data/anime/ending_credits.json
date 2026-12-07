@@ -122987,7 +122987,16 @@
           "role": "作詞・作曲・編曲",
           "names": [
             "市橋卓也"
-          ]
+          ],
+          "song_id": "song-yayyay-368eb887a2"
+        }
+      ],
+      "music_uses": [
+        {
+          "song_id": "song-yayyay-368eb887a2",
+          "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+          "release_id": "album-lzc-3788",
+          "usage_type": "ending"
         }
       ],
       "superseded_transcript": [
@@ -123360,7 +123369,16 @@
           "role": "作詞・作曲・編曲",
           "names": [
             "市橋卓也"
-          ]
+          ],
+          "song_id": "song-yayyay-368eb887a2"
+        }
+      ],
+      "music_uses": [
+        {
+          "song_id": "song-yayyay-368eb887a2",
+          "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+          "release_id": "album-lzc-3788",
+          "usage_type": "ending"
         }
       ],
       "superseded_transcript": [
@@ -123383,6 +123401,417 @@
           "source_ref": "official-auto-anime-umayuru-fullgate-e10",
           "auto_source": true,
           "person_id": "staff-山本陽一郎"
+        }
+      ]
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "number": 11,
+      "url": "https://www.youtube.com/watch?v=VWBUUK5plE4",
+      "verified_at": "2026-12-07",
+      "staff_status": "complete",
+      "cast_status": "complete",
+      "cast": [
+        [
+          "アグネスデジタル",
+          "鈴木みのり"
+        ],
+        [
+          "エアシャカール",
+          "津田美波"
+        ],
+        [
+          "ゼンノロブロイ",
+          "照井春佳"
+        ],
+        [
+          "スティルインラブ",
+          "宮下早紀"
+        ],
+        [
+          "ネオユニヴァース",
+          "白石晴香"
+        ],
+        [
+          "タップダンスシチー",
+          "篠田みなみ"
+        ],
+        [
+          "アドマイヤグルーヴ",
+          "鈴木日菜"
+        ]
+      ],
+      "staff_groups": [
+        {
+          "role": "監督",
+          "time": 153,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "原作",
+          "time": 157,
+          "organizations": [
+            "Cygames"
+          ]
+        },
+        {
+          "role": "シナリオディレクター",
+          "time": 157,
+          "names": [
+            "三岳真希"
+          ]
+        },
+        {
+          "role": "シナリオ監修",
+          "time": 157,
+          "names": [
+            "松野芽衣子",
+            "髙橋沙織"
+          ]
+        },
+        {
+          "role": "シリーズ構成",
+          "time": 157,
+          "names": [
+            "市川十億衛門"
+          ]
+        },
+        {
+          "role": "脚本",
+          "time": 159,
+          "names": [
+            "市川十億衛門"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 159,
+          "names": [
+            "臼田美夫"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン監修",
+          "time": 159,
+          "names": [
+            "橋野翼",
+            "兼髙瑞穂"
+          ]
+        },
+        {
+          "role": "キャラクターデザイン",
+          "time": 159,
+          "names": [
+            "宮嶋星矢",
+            "よよよ"
+          ]
+        },
+        {
+          "role": "総作画監督・色彩設計",
+          "time": 159,
+          "names": [
+            "宮嶋星矢"
+          ]
+        },
+        {
+          "role": "演出",
+          "time": 159,
+          "names": [
+            "阿保鬼申"
+          ]
+        },
+        {
+          "role": "作画監督",
+          "time": 159,
+          "names": [
+            "余凪白",
+            "富野アカネ",
+            "曾慶琦"
+          ]
+        },
+        {
+          "role": "原画",
+          "time": 159,
+          "names": [
+            "近藤アユミ",
+            "前田理子",
+            "齊藤香子",
+            "鈴木克弥",
+            "北岡真実"
+          ]
+        },
+        {
+          "role": "第二原画",
+          "time": 160,
+          "names": [
+            "鈴木克弥",
+            "丁志偉",
+            "曾凡亮",
+            "黒豆",
+            "羽央",
+            "艾維影歌",
+            "艾巳稲",
+            "高能正餐",
+            "山檬茶包"
+          ]
+        },
+        {
+          "role": "動画検査",
+          "time": 160,
+          "names": [
+            "佐々木瑞樹"
+          ]
+        },
+        {
+          "role": "動画",
+          "time": 160,
+          "names": [
+            "王鑫",
+            "陳思語",
+            "栗敦月",
+            "文钰婕",
+            "董安琪",
+            "熊志雄"
+          ]
+        },
+        {
+          "role": "仕上げ",
+          "time": 161,
+          "names": [
+            "呉城",
+            "倪志傑",
+            "龔静",
+            "錢小敏",
+            "李瑞傑"
+          ]
+        },
+        {
+          "role": "制作進行",
+          "time": 161,
+          "names": [
+            "畑田裕太"
+          ]
+        },
+        {
+          "role": "背景",
+          "time": 161,
+          "organizations": [
+            "studio Moonriver"
+          ]
+        },
+        {
+          "role": "撮影監督",
+          "time": 161,
+          "names": [
+            "大図佑"
+          ]
+        },
+        {
+          "role": "編集",
+          "time": 161,
+          "names": [
+            "早島苫"
+          ]
+        },
+        {
+          "role": "音楽",
+          "time": 163,
+          "organizations": [
+            "うまゆる音楽製作委員会"
+          ]
+        },
+        {
+          "role": "音楽プロデューサー",
+          "time": 163,
+          "names": [
+            "本田晃弘"
+          ]
+        },
+        {
+          "role": "録音・調整",
+          "time": 163,
+          "names": [
+            "沼田陽由里"
+          ]
+        },
+        {
+          "role": "録音・調整助手",
+          "time": 163,
+          "names": [
+            "小林丈晃"
+          ]
+        },
+        {
+          "role": "音響監督",
+          "time": 163,
+          "names": [
+            "神保直史"
+          ]
+        },
+        {
+          "role": "音響効果",
+          "time": 163,
+          "names": [
+            "北方将実"
+          ]
+        },
+        {
+          "role": "録音スタジオ",
+          "time": 163,
+          "organizations": [
+            "美星"
+          ]
+        },
+        {
+          "role": "台本製作",
+          "time": 163,
+          "organizations": [
+            "NSP"
+          ]
+        },
+        {
+          "role": "音響制作プロデューサー",
+          "time": 163,
+          "names": [
+            "小木曾悠太"
+          ]
+        },
+        {
+          "role": "音響制作",
+          "time": 163,
+          "organizations": [
+            "REMAX"
+          ]
+        },
+        {
+          "role": "絵コンテ",
+          "time": 167,
+          "names": [
+            "宮嶋星矢"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "原画",
+          "time": 167,
+          "names": [
+            "よよよ",
+            "雛田ゆいち",
+            "月海充"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "動画・仕上げ",
+          "time": 167,
+          "organizations": [
+            "Studio ArcLine"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "背景",
+          "time": 167,
+          "organizations": [
+            "studio Moonriver"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "撮影",
+          "time": 167,
+          "names": [
+            "大図佑"
+          ],
+          "group": "エンディングアニメーション制作"
+        },
+        {
+          "role": "アニメーションプロデューサー",
+          "time": 169,
+          "names": [
+            "青木泰寛"
+          ]
+        },
+        {
+          "role": "アシスタントプロデューサー",
+          "time": 169,
+          "names": [
+            "渡邉杏奈"
+          ]
+        },
+        {
+          "role": "アニメーション制作",
+          "time": 169,
+          "organizations": [
+            "AtoriE"
+          ]
+        },
+        {
+          "role": "アニメーション制作協力",
+          "time": 169,
+          "organizations": [
+            "スタジオてくてく"
+          ]
+        },
+        {
+          "role": "企画協力",
+          "time": 169,
+          "organizations": [
+            "「ウマ娘 プリティーダービー」ゲーム開発・運営チーム"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 169,
+          "names": [
+            "阿部憶人"
+          ]
+        },
+        {
+          "role": "協力",
+          "time": 169,
+          "names": [
+            "久保武史"
+          ],
+          "institutions": [
+            "ゲームアディクト"
+          ]
+        },
+        {
+          "role": "プロデューサー",
+          "time": 169,
+          "names": [
+            "片田悠介"
+          ]
+        },
+        {
+          "role": "製作",
+          "time": 183,
+          "organizations": [
+            "Cygames"
+          ]
+        }
+      ],
+      "music_cues": [
+        {
+          "title": "ちゅみぽみYayyay",
+          "usage_type": "ending",
+          "time": 165,
+          "role": "作詞・作曲・編曲",
+          "names": [
+            "市橋卓也"
+          ],
+          "song_id": "song-yayyay-368eb887a2"
+        }
+      ],
+      "music_uses": [
+        {
+          "song_id": "song-yayyay-368eb887a2",
+          "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+          "release_id": "album-lzc-3788",
+          "usage_type": "ending"
         }
       ]
     }

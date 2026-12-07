@@ -96,11 +96,8 @@ def choose_candidate(recording: dict[str, pipeline_common.Any], fetched: dict[st
     for source_track in recording["tracks"]:
         payload = fetched.get(source_track) or {}
         raw = ((payload.get("lrc") or {}).get("lyric") or "") if isinstance(payload, dict) else ""
-        lines, credits = pipeline_lyrics.parse_lyric(raw)
-        timed = bool(lines)
-        if not lines:
-            lines, plain_credits = pipeline_lyrics.parse_plain_lyric(raw)
-            credits.extend(plain_credits)
+        lines, credits = pipeline_lyrics.parse_lyric(raw, include_untimed=True)
+        timed = any('start_ms' in line for line in lines)
         expected_artists = [normalized_name(name) for name in recording.get('artists', [])]
         def is_performer_credit(line):
             text = line['text'].strip()

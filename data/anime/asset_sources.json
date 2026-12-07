@@ -3992,6 +3992,41 @@
       "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e08-auto-05.webp",
       "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/47e3c47d7e2e4ac0894ed1ff67bd6c37/UFG_09_05.jpg",
       "source_ref": "official-auto-anime-umayuru-fullgate-e08"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-01.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dd7a02ff9d8445aab74fb2d83d9d991e/UFG_11_01.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-02.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/8bb1f001b90f4fd5a7d85500d46b952a/UFG_11_02.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-03.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fc18dae42a794af09e6806dbc616cd0b/UFG_11_03.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-04.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/2e1a752f04784b07a75ccc4ec1ae517b/UFG_11_04.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+    },
+    {
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "mode": "still",
+      "output": "uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-05.webp",
+      "source_url": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/4b9fe3cea11f4c5f92a9afc944cdbd2b/UFG_11_05.jpg",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e11"
     }
   ]
 }

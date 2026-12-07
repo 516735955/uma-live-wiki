@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T08:13:48+00:00",
+  "generated_at": "2026-12-07T08:27:07+00:00",
   "coverage": {
     "songs": 1045,
     "versions": 2178,
@@ -159500,6 +159500,7 @@
       "id": "song-yayyay-368eb887a2",
       "title": "ちゅみぽみYayyay",
       "aliases": [
+        "Chu Me Poemy Yay",
         "ちゅみぽみYayyay",
         "ちゅみぽみYayyay (Anime Size)",
         "ちゅみぽみYayyay (Off Vocal)"
@@ -159706,6 +159707,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-cf49f62a1e"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-cf49f62a1e"
             }
           ],
           "creator_ids": [
@@ -159867,6 +159873,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-cf49f62a1e"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-cf49f62a1e"
             }
           ],
           "creator_ids": [
@@ -159914,6 +159925,11 @@
             {
               "role": "composer",
               "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
               "creator_id": "creator-cf49f62a1e"
             }
           ],
@@ -261753,5 +261769,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "754d5757b1d8eb0f7afb"
+  "build_id": "762086d0d61bfe49b1e1"
 }

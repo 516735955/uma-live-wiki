@@ -321,7 +321,7 @@ def apply_source_times(events: list[dict]) -> list[dict]:
             child.update(manual)
             own_source = next((item for item in child.get("sources") or [] if item.get("kind") == "eventernote"), None)
             own_archive = archived_by_link.get(str(own_source.get("url"))) if own_source else None
-            text = " ".join([str(child.get("source_time_text") or ""), str((own_archive or {}).get("times") or ""), "" if multiple else source_text])
+            text = str(child.get("source_time_text") or (own_archive or {}).get("times") or ("" if multiple else source_text))
             filled = False
             for field, pattern in patterns.items():
                 match = pattern.search(text)

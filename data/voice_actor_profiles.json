@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T08:13:48+00:00",
+  "generated_at": "2026-12-07T08:27:07+00:00",
   "voice_actors": [
     {
       "id": "va-0001",
@@ -520,7 +520,7 @@
       },
       "profile": {
         "birthday": "6月4日",
-        "birthplace": "沖绳县",
+        "birthplace": "冲绳县",
         "agency": "青二事务所",
         "official_profile": "https://www.aoni.co.jp/search/shimoji-shino.html",
         "social": [],
@@ -916,7 +916,7 @@
       "profile": {
         "birthday": "9月25日",
         "birthplace": "神奈川县横须贺市",
-        "agency": "オフィスアネモネベルベットオフィス（仅限旁白业务）",
+        "agency": "Office Anemone；Velvet Office（仅限旁白业务）",
         "official_profile": "https://www.manbow.com/",
         "social": [],
         "field_status": {
@@ -3896,7 +3896,7 @@
       "profile": {
         "birthday": "3月28日",
         "birthplace": "东京都",
-        "agency": "オスカープロモーション・青二事务所 （2014年 - 2017年）BLACK SHIP（2021年 - 2025年 ） LINC（2025年-）",
+        "agency": "Oscar Promotion；青二事务所（2014–2017 年）；BLACK SHIP（2021–2025 年）；LINC（2025 年起）",
         "official_profile": "",
         "social": [],
         "field_status": {
@@ -6089,7 +6089,7 @@
       },
       "profile": {
         "birthday": "1月6日",
-        "birthplace": "沖绳县",
+        "birthplace": "冲绳县",
         "agency": "Mausu Promotion",
         "official_profile": "https://mausu.net/talent/miyumi_shuri.html",
         "social": [],
@@ -9134,7 +9134,7 @@
       "profile": {
         "birthday": "10月1日",
         "birthplace": "爱知县",
-        "agency": "声优：青二事务所歌手：クラウドナイン",
+        "agency": "声优：青二事务所；歌手：Cloud Nine",
         "official_profile": "https://www.aoni.co.jp/search/suzuki-minori.html",
         "social": [],
         "field_status": {
@@ -11091,5 +11091,5 @@
       }
     }
   ],
-  "build_id": "754d5757b1d8eb0f7afb"
+  "build_id": "762086d0d61bfe49b1e1"
 }

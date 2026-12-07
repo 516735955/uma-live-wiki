@@ -4223,6 +4223,20 @@
         "checked_at": "2026-12-02T15:00:00Z",
         "evidence": "Verified public episode footage and ending credits."
       }
+    },
+    {
+      "id": "watch-auto-anime-umayuru-fullgate-e11",
+      "scope": {
+        "type": "unit",
+        "id": "anime-umayuru-fullgate-e11"
+      },
+      "url": "https://www.youtube.com/watch?v=VWBUUK5plE4",
+      "platform": "youtube",
+      "authority": "official",
+      "status": "active",
+      "verified_at": "2026-12-07",
+      "content_type": "full_episode",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e11"
     }
   ]
 }

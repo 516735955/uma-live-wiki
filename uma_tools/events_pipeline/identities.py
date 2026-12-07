@@ -97,11 +97,15 @@ def cast_characters_for_session(
 
 
 def birthplace_zh(value: str) -> str:
-    place = value.partition("{{")[0].strip().replace("みどり市", "绿市")
+    place = value.partition("{{")[0].strip()
+    for source, target in {"沖縄県": "冲绳县", "栃木県": "栃木县", "みどり市": "绿市"}.items():
+        place = place.replace(source, target)
     return place.translate(str.maketrans("県岡広島呉徳愛宮葉曽現東戸歳縄沢須賀馬長鳥児浜庫", "县冈广岛吴德爱宫叶曾现东户岁绳泽须贺马长鸟儿滨库"))
 
 
 def agency_label(value: str, labels: dict[str, str]) -> str:
+    if value in labels:
+        return labels[value]
     for source, target in labels.items():
         value = value.replace(source, target)
     return value

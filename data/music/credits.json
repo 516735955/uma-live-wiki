@@ -15005,6 +15005,7 @@
       "source_track_id": "3461009057"
     },
     "song-yayyay-368eb887a2-v-368eb887a2": {
+      "manual": true,
       "credits": [
         {
           "role": "lyricist",
@@ -15015,12 +15016,21 @@
           "role": "composer",
           "name": "市橋卓也",
           "creator_id": "creator-cf49f62a1e"
+        },
+        {
+          "role": "arranger",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
         }
       ],
-      "source": "netease_recording_metadata",
-      "source_track_id": "3462862089"
+      "source": "verified_ending_credits",
+      "source_track_id": "3462862089",
+      "sources": [
+        "https://www.youtube.com/watch?v=OL_ETOQMkKs&t=165s"
+      ]
     },
     "song-yayyay-368eb887a2-v-48d2800b53": {
+      "manual": true,
       "credits": [
         {
           "role": "lyricist",
@@ -15031,10 +15041,53 @@
           "role": "composer",
           "name": "市橋卓也",
           "creator_id": "creator-cf49f62a1e"
+        },
+        {
+          "role": "arranger",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
         }
       ],
-      "source": "netease_recording_metadata",
-      "source_track_id": "3462862090"
+      "source": "verified_ending_credits",
+      "source_track_id": "3462862090",
+      "sources": [
+        "https://www.youtube.com/watch?v=OL_ETOQMkKs&t=165s"
+      ],
+      "supplemental_sources": [
+        {
+          "source": "official_ending",
+          "source_url": "https://www.youtube.com/watch?v=OL_ETOQMkKs"
+        },
+        {
+          "source": "official_ending",
+          "source_url": "https://www.youtube.com/watch?v=fSXj1YVhkhQ"
+        },
+        {
+          "source": "official_ending",
+          "source_url": "https://www.youtube.com/watch?v=VWBUUK5plE4"
+        }
+      ]
+    },
+    "song-yayyay-368eb887a2-v-a834322dfa": {
+      "manual": true,
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        },
+        {
+          "role": "arranger",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "verified_ending_credits",
+      "source_track_id": "3462864812",
+      "sources": [
+        "https://catalog.bandainamcomusiclive.co.jp/release/94790/",
+        "https://www.youtube.com/watch?v=OL_ETOQMkKs&t=165s"
+      ]
     }
   }
 }

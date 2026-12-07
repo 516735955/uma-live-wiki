@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from . import common as pipeline_common
+from .lyrics import parse_lyric
 from knowledge_io import bounded_read
 
 
@@ -25,7 +26,7 @@ def _fetch_lyric(url: str, tries: int) -> tuple[dict[str, pipeline_common.Any] |
 def fetch_track(track: str, tries: int = 3) -> tuple[str, dict[str, pipeline_common.Any] | None, str]:
     quoted = pipeline_common.urllib.parse.quote(track)
     payload, error = _fetch_lyric(pipeline_common.LYRIC_URL.format(track_id=quoted), tries)
-    if payload and not (payload.get('lrc') or {}).get('lyric'):
+    if payload and not parse_lyric((payload.get('lrc') or {}).get('lyric'), include_untimed=True)[0]:
         # Timed lyrics are absent; some NetEase tracks expose plain lyrics only
         # on the lv=-1 endpoint, so try it before reporting no lyric.
         plain, plain_error = _fetch_lyric(pipeline_common.LYRIC_PLAIN_URL.format(track_id=quoted), tries)

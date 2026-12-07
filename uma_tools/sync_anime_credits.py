@@ -22,6 +22,7 @@ from video_fragment import range_source, select_video, hls_clip
 
 DATA = ROOT / 'data/anime'
 STATE = ROOT / 'data/auto_update/anime_credits.json'
+CHECKPOINT = ROOT / 'data/auto_update/anime_credits_pending.json'
 EVIDENCE = DATA / 'credit_evidence'
 TEMP = ROOT / 'data/auto_update/credit_tmp'
 MODEL = ROOT / 'data/auto_update/tessdata_best/jpn.traineddata'
@@ -118,9 +119,16 @@ def frame_signatures(lines, roles, people, organizations, characters, voices):
                 continue
             kind = 'person' if key in people else 'organization' if key in organizations else 'unresolved'
             result.append({'kind':'staff','title':row['title'],'name':name.strip(), 'entity_type':kind})
-    # Role and voice must both occur on a single high-confidence line. A voice
-    # name alone never creates a character appearance or a guessed role.
-    for line in accepted:
+    # Pair separate OCR blocks only when their rows align closely.
+    cast_lines = accepted[:]
+    positioned = [line for line in lines if line['confidence'] >= 85 and 'top' in line and 'bottom' in line]
+    for left in positioned:
+        for right in positioned:
+            overlap = min(left['bottom'], right['bottom']) - max(left['top'], right['top'])
+            height = min(left['bottom'] - left['top'], right['bottom'] - right['top'])
+            if height > 0 and overlap >= height * .7 and left['left'] < right['left']:
+                cast_lines.append(left['text'] + ' ' + right['text'])
+    for line in cast_lines:
         key = person_name_key(line)
         cast = [(name, row) for name, row in characters.items() if name and name in key]
         actors = [(name, row) for name, row in voices.items() if name and name in key]
@@ -158,15 +166,16 @@ def extract(resource, directory, run=command, recognize=ocr_image):
     else:
         stream = range_source(video['url'], headers)
     with stream as local:
-        run(['ffmpeg','-nostdin','-v','error','-rw_timeout','15000000','-ss',str(seek),'-i',local,
-             '-t',str(end-start),'-an','-vf','fps=2,scale=-2:720','-frames:v','340',
+        result = run(['ffmpeg','-nostdin','-nostats','-v','info','-rw_timeout','15000000','-ss',str(seek),'-i',local,
+             '-t',str(end-start),'-an','-vf','fps=2,scale=-2:720,showinfo','-frames:v','340',
              str(directory/'frame-%03d.png')],timeout=240)
+    pts = [float(value) for value in re.findall(r'\bpts_time:(-?\d+(?:\.\d+)?)', getattr(result, 'stderr', '') or '')]
     observations = []
     for index, frame in enumerate(sorted(directory.glob('frame-*.png'))):
         if time.monotonic() - started >= 480:
             break
         try:
-            observations.append((start + index * .5, frame, recognize(frame)))
+            observations.append((start + (pts[index] if index < len(pts) else index * .5), frame, recognize(frame)))
         except subprocess.TimeoutExpired:
             continue
     return observations
@@ -179,9 +188,9 @@ def cleanup_interrupted():
             shutil.rmtree(directory)
 
 
-def ending_jobs(documents, attempts, next_attempts, now):
+def ending_jobs(documents, attempts, next_attempts, now, *, targets=(), source_urls=None, all_sources=False):
     complete = {(row['work_id'],int(row['number'])) for row in documents['ending_credits']['episodes']
-                if row.get('staff_status') == 'complete' and row.get('cast_status') in (None, 'complete')}
+                if row.get('staff_status') == 'complete' and row.get('cast_status') in ((None, 'complete') if not targets else ('complete',))}
     # Legacy curated full rolls predate cast_status. Missing cast metadata stays
     # available for review; it does not justify downloading the same full roll again.
     known_units = {f"{series['work_id']}-e{int(number):02d}":(series['work_id'],int(number))
@@ -193,13 +202,18 @@ def ending_jobs(documents, attempts, next_attempts, now):
     for unit_id in known_units.keys() & staff_units & cast_units:
         work_id, number = known_units[unit_id]
         detail = details[work_id].get(str(number), {})
-        if detail.get('staff_status') == 'complete' and detail.get('cast_status') in (None, 'complete'):
+        if detail.get('staff_status') == 'complete' and detail.get('cast_status') in ((None, 'complete') if not targets else ('complete',)):
             complete.add((work_id, number))
+    source_urls = source_urls or {}
+    def due(resource):
+        uid = resource['scope']['id']
+        return (not targets or uid in targets) and (source_urls.get(uid, resource.get('url')) != resource.get('url') or
+            now >= next_attempts.get(uid, attempts.get(uid, 0) + 86400))
     jobs = [row for row in documents['watch_resources']['resources'] if row.get('authority') == 'official'
             and row.get('content_type') == 'full_episode'
             and (row.get('status') == 'active' or (row.get('status') == 'unverified' and row.get('platform') == 'youtube'))
             and row.get('scope',{}).get('id') in known_units and known_units[row['scope']['id']] not in complete
-            and now >= next_attempts.get(row['scope']['id'], attempts.get(row['scope']['id'],0) + 86400)]
+            and due(row)]
     # Unseen episodes share the same retry timestamp. Prefer new broadcasts
     # within that group and only spend one slot on each episode per run.
     def release_date(row):
@@ -207,6 +221,8 @@ def ending_jobs(documents, attempts, next_attempts, now):
         return details[work].get(str(number), {}).get('release_date') or ''
     jobs.sort(key=release_date, reverse=True)
     jobs.sort(key=lambda row: attempts.get(row['scope']['id'], 0))
+    if all_sources:
+        return jobs, known_units
     unique = {}
     for row in jobs:
         unique.setdefault(row['scope']['id'], row)
@@ -216,14 +232,41 @@ def ending_jobs(documents, attempts, next_attempts, now):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--list', action='store_true', help='List eligible sources and legacy cast gaps without downloading or writing.')
+    parser.add_argument('--unit', action='append', default=[], help='Limit this run to a published unit ID. Repeat to select more than one.')
     parser.add_argument('--limit', type=int, default=2)
     args = parser.parse_args()
     names = ('works','units','relations','staff','people','source_registry','watch_resources','asset_sources','ending_credits')
+    def apply_checkpoint(pending):
+        for name, change in pending['documents'].items():
+            target = DATA / (name + '.json')
+            current = read_json(target)
+            if current not in (change['before'], change['after']):
+                raise RuntimeError('ending credit checkpoint conflicts with a later edit to ' + name)
+        for name, change in pending['documents'].items():
+            write_json(DATA / (name + '.json'), change['after'])
+        write_json(STATE, pending['state'])
+        CHECKPOINT.unlink()
+
+    if not args.list and not args.dry_run and CHECKPOINT.is_file():
+        apply_checkpoint(read_json(CHECKPOINT))
     documents = {name:read_json(DATA / (name+'.json')) for name in names}
     state = read_json(STATE, {'attempted_at':{}})
     attempts = state.setdefault('attempted_at', {})
     next_attempts = state.setdefault('next_attempt_at', {})
-    jobs, known_units = ending_jobs(documents, attempts, next_attempts, time.time())
+    source_urls = state.setdefault('source_urls', {})
+    jobs, known_units = ending_jobs(documents, attempts, next_attempts, time.time(),
+                                   targets=args.unit, source_urls=source_urls, all_sources=True)
+    if set(args.unit) - known_units.keys():
+        parser.error('unknown published unit: ' + ', '.join(sorted(set(args.unit) - known_units.keys())))
+    if args.list:
+        complete_staff = {f"{row['work_id']}-e{int(row['number']):02d}" for row in documents['ending_credits']['episodes']
+                          if row.get('staff_status') == 'complete' and row.get('cast_status') is None}
+        for uid in sorted(complete_staff & set(args.unit or known_units)):
+            print(uid, 'cast verification scope unknown')
+        for resource in jobs:
+            print(resource['scope']['id'], resource['url'])
+        return 0
     if jobs and any(not shutil.which(tool) for tool in ('yt-dlp','ffmpeg','tesseract')):
         raise RuntimeError('ending collector requires yt-dlp, ffmpeg and tesseract')
     roles = set(ROLES) | {row['role'] for row in documents['staff']['credits']}
@@ -232,20 +275,31 @@ def main():
     characters = unique_names(read_window(ROOT / 'data/character_index_data.js'), lambda row:[person_name_key(row.get('ja',''))])
     voices = unique_names(read_json(ROOT / 'data/voice_actor_profiles.json')['voice_actors'],lambda row:[person_name_key(row['identity'].get('ja',''))])
     cleanup_interrupted()
-    failures = []
+    failures, selected, completed = set(), set(), set()
     youtube_unavailable = False
     def checkpoint():
         if not args.dry_run:
+            changes = {}
             for name in names:
-                write_json(DATA / (name+'.json'), documents[name])
-            write_json(STATE, state)
-    for resource in jobs[:args.limit]:
+                before = read_json(DATA / (name + '.json'))
+                if before != documents[name]:
+                    changes[name] = {'before': before, 'after': documents[name]}
+            if not changes:
+                write_json(STATE, state)
+                return
+            pending = {'documents': changes, 'state': state}
+            write_json(CHECKPOINT, pending)
+            apply_checkpoint(pending)
+    for resource in jobs:
         uid = resource['scope']['id']; work_id, number = known_units[uid]
+        is_youtube = resource.get('platform') == 'youtube' or bool(re.search(r'youtube\.com|youtu\.be', resource['url']))
+        if uid in completed or uid not in selected and len(selected) >= args.limit or youtube_unavailable and is_youtube:
+            continue
+        selected.add(uid)
+        source_urls[uid] = resource['url']
         attempts[uid] = time.time()
         next_attempts[uid] = attempts[uid] + 86400
         try:
-            if youtube_unavailable and re.search(r'youtube\.com|youtu\.be', resource['url']):
-                raise ValueError('YouTube unavailable in this update; retry later')
             with tempfile.TemporaryDirectory(prefix='job-',dir=TEMP) as directory:
                 observations = extract(resource, Path(directory))
                 signatures = consensus([(position,frame,frame_signatures(lines,roles,people,organizations,characters,voices))
@@ -266,11 +320,20 @@ def main():
                 evidence = source(documents,'official-auto-ending-'+uid,resource['url'],'公开官方片尾，本地 OCR 重复核对')['id']
                 detail = next(series for series in documents['units']['series'] if series['work_id']==work_id).get('details',{}).get(str(number),{})
                 publish_episode({'work_id':work_id,'number':number,'title_ja':detail.get('title_ja') or uid,
-                                 'source_url':resource['url'],'staff':staff,'cast':cast},documents,characters,voices,save_image=lambda asset:None)
+                                 'source_url':resource['url'],'staff':[row for row in staff if row['entity_type'] != 'unresolved'],
+                                 'cast':cast},documents,characters,voices,save_image=lambda asset:None)
                 previous = next((row for row in documents['ending_credits']['episodes'] if row.get('work_id')==work_id and row.get('number')==number), None)
+                from anime_credit_text import music_rows
+                music = {}
+                for position, _, lines in observations:
+                    text = [line['text'] for line in lines if line['confidence'] >= 85]
+                    for cue in music_rows('\n'.join(text + [a + ' ' + b for a, b in zip(text, text[1:])])):
+                        music.setdefault((cue['usage_type'], cue['title']), {**cue, 'time': position})
                 observed = {'work_id':work_id,'number':number,'url':resource['url'],'source_ref':evidence,
                             'staff_status':'partial','cast_status':'partial','staff':staff,'cast':[[row['title'],row['name']] for row in cast],
                             'evidence_frames':list(frames.values()),'automatic_ocr':True}
+                if music:
+                    observed['music_candidates'] = list(music.values())
                 if previous and not previous.get('automatic_ocr'):
                     # Curated signatures are already imported; automatic evidence adds facts without replacing them.
                     previous.setdefault('automatic_evidence',[]).append({'source_ref':evidence,'frames':list(frames.values())})
@@ -284,17 +347,19 @@ def main():
                     previous.update(observed)
                 else:
                     documents['ending_credits']['episodes'].append(observed)
+                completed.add(uid)
+                failures.discard(uid)
         except (OSError,ValueError,subprocess.SubprocessError) as error:
-            failures.append(uid)
+            failures.add(uid)
             next_attempts[uid] = time.time() + 3600
             reason = error_reason(error)
-            if ('network' in reason or 'bot challenge' in reason) and re.search(r'youtube\.com|youtu\.be', resource['url']):
+            if ('network' in reason or 'bot challenge' in reason) and is_youtube:
                 youtube_unavailable = True
             print('ending source retryable:',uid,type(error).__name__,reason,flush=True)
         checkpoint()
     if not jobs:
         checkpoint()
-    print('ending collector: %d selected, %d retryable; temporary media removed' % (min(len(jobs),args.limit),len(failures)))
+    print('ending collector: %d selected, %d retryable; temporary media removed' % (len(selected),len(failures)))
     if TEMP.exists() and not any(TEMP.iterdir()):
         TEMP.rmdir()
     return bool(failures)

@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "build_id": "anime-252220f5db7864f9",
-  "generated_at": "2026-12-02T00:00:00+08:00",
+  "build_id": "anime-03574a16c0156ec8",
+  "generated_at": "2026-12-07T00:00:00+08:00",
   "coverage": {
     "works": 11,
-    "units": 133,
-    "released_units": 133,
+    "units": 134,
+    "released_units": 134,
     "scheduled_units": 0,
-    "watch_resources": 140,
-    "relations": 2102,
-    "staff_credits": 25753,
-    "staff_people": 2934
+    "watch_resources": 141,
+    "relations": 2113,
+    "staff_credits": 25826,
+    "staff_people": 2943
   },
   "works": [
     {
@@ -1205,72 +1205,66 @@
         }
       ],
       "cover_original": "https://umamusu.wiki/w/images/2/21/UmayuruFullGate-AnimePromoCover.png",
-      "unit_count": 10,
-      "released_count": 10,
+      "unit_count": 11,
+      "released_count": 11,
       "latest_unit": {
-        "id": "anime-umayuru-fullgate-e10",
+        "id": "anime-umayuru-fullgate-e11",
         "work_id": "anime-umayuru-fullgate",
-        "number": 10,
-        "label": "第 10 话",
+        "number": 11,
+        "label": "第 11 话",
         "unit_type": "short",
-        "summary_zh": "理科准备室已经闲置许久。曼城茶座在昏暗的房间里发现了一个破旧的赛马娘人偶。咦？刚才，人偶的眼睛……",
-        "release_date": "2026-11-29",
+        "summary_zh": "为了找到传说中的宝藏，跳舞城带着同伴踏上寻宝之旅。跑过秘密迷宫后，等待大家的是……",
+        "release_date": "2026-12-06",
         "status": "released",
         "stills": [
           {
-            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-01.webp",
-            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ac3865cf7fb04f68902bdb543ee3b2a4/UFG_10_01.jpg",
-            "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-01.webp",
+            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dd7a02ff9d8445aab74fb2d83d9d991e/UFG_11_01.jpg",
+            "source_ref": "official-auto-anime-umayuru-fullgate-e11"
           },
           {
-            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-02.webp",
-            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/a1a854da0a25492fb5c9348496a9e427/UFG_10_02.jpg",
-            "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-02.webp",
+            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/8bb1f001b90f4fd5a7d85500d46b952a/UFG_11_02.jpg",
+            "source_ref": "official-auto-anime-umayuru-fullgate-e11"
           },
           {
-            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-03.webp",
-            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/2d052d621e2f477ba556f354e5f8274e/UFG_10_03.jpg",
-            "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-03.webp",
+            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fc18dae42a794af09e6806dbc616cd0b/UFG_11_03.jpg",
+            "source_ref": "official-auto-anime-umayuru-fullgate-e11"
           },
           {
-            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-04.webp",
-            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/165fe1bc03634e978b4ddb5d80114905/UFG_10_04.jpg",
-            "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-04.webp",
+            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/2e1a752f04784b07a75ccc4ec1ae517b/UFG_11_04.jpg",
+            "source_ref": "official-auto-anime-umayuru-fullgate-e11"
           },
           {
-            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-05.webp",
-            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/d11353dc74674997ba4725dc5420a700/UFG_10_05.jpg",
-            "source_ref": "official-auto-anime-umayuru-fullgate-e10"
-          },
-          {
-            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-06.webp",
-            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fdf1ae19776345eab714f7310ef19c6f/UFG_10_06.jpg",
-            "source_ref": "official-auto-anime-umayuru-fullgate-e10"
+            "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-05.webp",
+            "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/4b9fe3cea11f4c5f92a9afc944cdbd2b/UFG_11_05.jpg",
+            "source_ref": "official-auto-anime-umayuru-fullgate-e11"
           }
         ],
         "source_refs": [
-          "official-auto-anime-umayuru-fullgate-e10",
+          "official-auto-anime-umayuru-fullgate-e11",
           "official-published-anime-umayuru-fullgate-e05",
-          "official-ending-anime-umayuru-fullgate-e10"
+          "official-ending-anime-umayuru-fullgate-e11"
         ],
-        "title_ja": "DOLLS",
-        "summary_ja": "今は使用されていない理科準備室。\n薄暗い部屋でマンハッタンカフェが見つけたのは、ボロボロのウマ娘人形。あら？今、人形の目が―",
+        "title_ja": "トレセン学園トレジャーハンティング！",
+        "title_zh": "特雷森学园寻宝记！",
+        "summary_ja": "伝説の秘宝を求め、タップダンスシチーが仲間を連れて動き出す！\n秘密のダンジョンを駆け回り、たどり着いた先に待っていたものは―",
         "dates": [
           {
             "label": "ぱかチューブっ！公开",
-            "date": "2026-11-29",
-            "display": "2026-11-29 19:55",
+            "date": "2026-12-06",
+            "display": "2026-12-06 21:00",
             "timezone": "JST",
             "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
           }
         ],
-        "published_at": "2026-11-29T10:55:07+00:00",
+        "published_at": "2026-12-06T12:00:10+00:00",
         "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
         "auto_source": true,
-        "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e10-auto-01.webp",
-        "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ac3865cf7fb04f68902bdb543ee3b2a4/UFG_10_01.jpg",
-        "title_zh": "DOLLS",
-        "cast_status": "complete",
+        "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-01.webp",
+        "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dd7a02ff9d8445aab74fb2d83d9d991e/UFG_11_01.jpg",
         "staff_status": "complete",
         "music_cues": [
           {
@@ -1290,11 +1284,13 @@
             ],
             "institutions": [],
             "source_refs": [
-              "official-ending-anime-umayuru-fullgate-e10"
+              "official-ending-anime-umayuru-fullgate-e11"
             ],
-            "source_time": 165
+            "source_time": 165,
+            "song_id": "song-yayyay-368eb887a2"
           }
-        ]
+        ],
+        "cast_status": "complete"
       },
       "next_unit": null,
       "main_character_ids": []
@@ -8770,7 +8766,7 @@
       "number": 7,
       "label": "第 7 话",
       "unit_type": "short",
-      "summary_zh": "为了迎接生日的奶奶，为选择礼物而烦恼的梅吉罗家的各位。回顾回忆，大家选择的礼物是？",
+      "summary_zh": "奶奶的生日就要到了，目白家的大家正在为选礼物发愁。回想起共同度过的时光，大家最终挑了什么礼物？",
       "release_date": "2026-11-08",
       "status": "released",
       "stills": [
@@ -8823,7 +8819,7 @@
       "auto_source": true,
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e07-auto-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/46ef606f8e1b40b1b86ad42b846562e2/UFG_07_01.jpg",
-      "title_zh": "去奶奶家",
+      "title_zh": "致奶奶",
       "staff_status": "complete",
       "music_cues": [
         {
@@ -9018,7 +9014,8 @@
           "source_refs": [
             "official-ending-anime-umayuru-fullgate-e09"
           ],
-          "source_time": 165
+          "source_time": 165,
+          "song_id": "song-yayyay-368eb887a2"
         }
       ]
     },
@@ -9107,9 +9104,95 @@
           "source_refs": [
             "official-ending-anime-umayuru-fullgate-e10"
           ],
-          "source_time": 165
+          "source_time": 165,
+          "song_id": "song-yayyay-368eb887a2"
         }
       ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11",
+      "work_id": "anime-umayuru-fullgate",
+      "number": 11,
+      "label": "第 11 话",
+      "unit_type": "short",
+      "summary_zh": "为了找到传说中的宝藏，跳舞城带着同伴踏上寻宝之旅。跑过秘密迷宫后，等待大家的是……",
+      "release_date": "2026-12-06",
+      "status": "released",
+      "stills": [
+        {
+          "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-01.webp",
+          "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dd7a02ff9d8445aab74fb2d83d9d991e/UFG_11_01.jpg",
+          "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+        },
+        {
+          "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-02.webp",
+          "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/8bb1f001b90f4fd5a7d85500d46b952a/UFG_11_02.jpg",
+          "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+        },
+        {
+          "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-03.webp",
+          "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fc18dae42a794af09e6806dbc616cd0b/UFG_11_03.jpg",
+          "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+        },
+        {
+          "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-04.webp",
+          "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/2e1a752f04784b07a75ccc4ec1ae517b/UFG_11_04.jpg",
+          "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+        },
+        {
+          "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-05.webp",
+          "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/4b9fe3cea11f4c5f92a9afc944cdbd2b/UFG_11_05.jpg",
+          "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+        }
+      ],
+      "source_refs": [
+        "official-auto-anime-umayuru-fullgate-e11",
+        "official-published-anime-umayuru-fullgate-e05",
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "title_ja": "トレセン学園トレジャーハンティング！",
+      "title_zh": "特雷森学园寻宝记！",
+      "summary_ja": "伝説の秘宝を求め、タップダンスシチーが仲間を連れて動き出す！\n秘密のダンジョンを駆け回り、たどり着いた先に待っていたものは―",
+      "dates": [
+        {
+          "label": "ぱかチューブっ！公开",
+          "date": "2026-12-06",
+          "display": "2026-12-06 21:00",
+          "timezone": "JST",
+          "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+        }
+      ],
+      "published_at": "2026-12-06T12:00:10+00:00",
+      "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
+      "auto_source": true,
+      "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-01.webp",
+      "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dd7a02ff9d8445aab74fb2d83d9d991e/UFG_11_01.jpg",
+      "staff_status": "complete",
+      "music_cues": [
+        {
+          "title": "ちゅみぽみYayyay",
+          "usage_type": "ed",
+          "credits": [
+            {
+              "role": "作词／作曲／编曲",
+              "names": [
+                "市橋卓也"
+              ],
+              "institutions": [],
+              "creator_ids": [
+                "creator-cf49f62a1e"
+              ]
+            }
+          ],
+          "institutions": [],
+          "source_refs": [
+            "official-ending-anime-umayuru-fullgate-e11"
+          ],
+          "source_time": 165,
+          "song_id": "song-yayyay-368eb887a2"
+        }
+      ],
+      "cast_status": "complete"
     }
   ],
   "watch_resources": [
@@ -13335,6 +13418,20 @@
         "checked_at": "2026-12-02T15:00:00Z",
         "evidence": "Verified public episode footage and ending credits."
       }
+    },
+    {
+      "id": "watch-auto-anime-umayuru-fullgate-e11",
+      "scope": {
+        "type": "unit",
+        "id": "anime-umayuru-fullgate-e11"
+      },
+      "url": "https://www.youtube.com/watch?v=VWBUUK5plE4",
+      "platform": "youtube",
+      "authority": "official",
+      "status": "active",
+      "verified_at": "2026-12-07",
+      "content_type": "full_episode",
+      "source_ref": "official-auto-anime-umayuru-fullgate-e11"
     }
   ],
   "relations": [
@@ -18672,6 +18769,19 @@
         "official-fullgate-music"
       ],
       "display_order": 20
+    },
+    {
+      "id": "fullgate-single-lzc-3788",
+      "source_type": "anime_work",
+      "source_id": "anime-umayuru-fullgate",
+      "relation_type": "theme_release",
+      "target_type": "album",
+      "target_id": "album-lzc-3788",
+      "label": "第 3 首主题曲单曲",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e09"
+      ],
+      "display_order": 21
     },
     {
       "id": "anime-umayuru-e13-ed-song-rap-24bd84173c-v-d95a63dfa3",
@@ -47220,6 +47330,162 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-fullgate-e08"
       ],
+      "usage_type_raw": "ending"
+    },
+    {
+      "id": "anime-umayuru-fullgate-e09-ending-cue-song-yayyay-368eb887a2-ending",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e09",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-yayyay-368eb887a2",
+      "usage_type": "ed",
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e09"
+      ],
+      "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+      "release_id": "album-lzc-3788",
+      "version_label": "Anime Size",
+      "usage_type_raw": "ending"
+    },
+    {
+      "id": "anime-umayuru-fullgate-e10-ending-cue-song-yayyay-368eb887a2-ending",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e10",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-yayyay-368eb887a2",
+      "usage_type": "ed",
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e10"
+      ],
+      "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+      "release_id": "album-lzc-3788",
+      "version_label": "Anime Size",
+      "usage_type_raw": "ending"
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-00",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "agnesdigital",
+      "voice_actor_id": "va-0165",
+      "signature": "アグネスデジタル",
+      "display_order": 0,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-01",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "airshakur",
+      "voice_actor_id": "va-0109",
+      "signature": "エアシャカール",
+      "display_order": 1,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-02",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "zennorobroy",
+      "voice_actor_id": "va-0116",
+      "signature": "ゼンノロブロイ",
+      "display_order": 2,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-03",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "stillinlove",
+      "voice_actor_id": "va-0057",
+      "signature": "スティルインラブ",
+      "display_order": 3,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-04",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "neouniverse",
+      "voice_actor_id": "va-0121",
+      "signature": "ネオユニヴァース",
+      "display_order": 4,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-05",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "tapdancecity",
+      "voice_actor_id": "va-0140",
+      "signature": "タップダンスシチー",
+      "display_order": 5,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-06",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "admiregroove",
+      "voice_actor_id": "va-0166",
+      "signature": "アドマイヤグルーヴ",
+      "display_order": 6,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-ending-cue-song-yayyay-368eb887a2-ending",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-yayyay-368eb887a2",
+      "usage_type": "ed",
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+      "release_id": "album-lzc-3788",
+      "version_label": "Anime Size",
       "usage_type_raw": "ending"
     }
   ],
@@ -534943,6 +535209,1182 @@
         "出品"
       ],
       "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 0,
+      "role": "导演",
+      "group": "",
+      "name": "宮嶋星矢",
+      "source_time": 153,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-宮嶋星矢",
+      "role_raw": "監督",
+      "roles": [
+        "导演"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 1,
+      "role": "原作",
+      "group": "",
+      "name": "Cygames",
+      "source_time": 157,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "Cygames",
+      "role_raw": "原作",
+      "roles": [
+        "原作"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 2,
+      "role": "剧本总监",
+      "group": "",
+      "name": "三岳真希",
+      "source_time": 157,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-三岳真希",
+      "role_raw": "シナリオディレクター",
+      "roles": [
+        "剧本总监"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 3,
+      "role": "剧本监修",
+      "group": "",
+      "name": "松野芽衣子",
+      "source_time": 157,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-松野芽衣子",
+      "role_raw": "シナリオ監修",
+      "roles": [
+        "剧本监修"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 4,
+      "role": "剧本监修",
+      "group": "",
+      "name": "髙橋沙織",
+      "source_time": 157,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-髙橋沙織",
+      "role_raw": "シナリオ監修",
+      "roles": [
+        "剧本监修"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 5,
+      "role": "系列构成",
+      "group": "",
+      "name": "市川十億衛門",
+      "source_time": 157,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-市川十億衛門",
+      "role_raw": "シリーズ構成",
+      "roles": [
+        "系列构成"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 6,
+      "role": "脚本",
+      "group": "",
+      "name": "市川十億衛門",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-市川十億衛門",
+      "role_raw": "脚本",
+      "roles": [
+        "脚本"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 7,
+      "role": "分镜",
+      "group": "",
+      "name": "臼田美夫",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-臼田美夫",
+      "role_raw": "絵コンテ",
+      "roles": [
+        "分镜"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 8,
+      "role": "角色设计监修",
+      "group": "",
+      "name": "橋野翼",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-橋野翼",
+      "role_raw": "キャラクターデザイン監修",
+      "roles": [
+        "角色设计监修"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 9,
+      "role": "角色设计监修",
+      "group": "",
+      "name": "兼髙瑞穂",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-兼髙瑞穂",
+      "role_raw": "キャラクターデザイン監修",
+      "roles": [
+        "角色设计监修"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 10,
+      "role": "角色设计",
+      "group": "",
+      "name": "宮嶋星矢",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-宮嶋星矢",
+      "role_raw": "キャラクターデザイン",
+      "roles": [
+        "角色设计"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 11,
+      "role": "角色设计",
+      "group": "",
+      "name": "よよよ",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-よよよ",
+      "role_raw": "キャラクターデザイン",
+      "roles": [
+        "角色设计"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 12,
+      "role": "总作画监督／色彩设计",
+      "group": "",
+      "name": "宮嶋星矢",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-宮嶋星矢",
+      "role_raw": "総作画監督・色彩設計",
+      "roles": [
+        "总作画监督",
+        "色彩设计"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 13,
+      "role": "动画演出",
+      "group": "",
+      "name": "阿保鬼申",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-阿保鬼申",
+      "role_raw": "演出",
+      "roles": [
+        "动画演出"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 14,
+      "role": "作画监督",
+      "group": "",
+      "name": "余凪白",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-余凪白",
+      "role_raw": "作画監督",
+      "roles": [
+        "作画监督"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 15,
+      "role": "作画监督",
+      "group": "",
+      "name": "富野アカネ",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-富野アカネ",
+      "role_raw": "作画監督",
+      "roles": [
+        "作画监督"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 16,
+      "role": "作画监督",
+      "group": "",
+      "name": "曾慶琦",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-曾慶琦",
+      "role_raw": "作画監督",
+      "roles": [
+        "作画监督"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 17,
+      "role": "原画",
+      "group": "",
+      "name": "近藤アユミ",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-近藤アユミ",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 18,
+      "role": "原画",
+      "group": "",
+      "name": "前田理子",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-前田理子",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 19,
+      "role": "原画",
+      "group": "",
+      "name": "齊藤香子",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-齊藤香子",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 20,
+      "role": "原画",
+      "group": "",
+      "name": "鈴木克弥",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-鈴木克弥",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 21,
+      "role": "原画",
+      "group": "",
+      "name": "北岡真実",
+      "source_time": 159,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-北岡真実",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 22,
+      "role": "第二原画",
+      "group": "",
+      "name": "鈴木克弥",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-鈴木克弥",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 23,
+      "role": "第二原画",
+      "group": "",
+      "name": "丁志偉",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-丁志偉",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 24,
+      "role": "第二原画",
+      "group": "",
+      "name": "曾凡亮",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-曾凡亮",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 25,
+      "role": "第二原画",
+      "group": "",
+      "name": "黒豆",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-黒豆",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 26,
+      "role": "第二原画",
+      "group": "",
+      "name": "羽央",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-羽央",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 27,
+      "role": "第二原画",
+      "group": "",
+      "name": "艾維影歌",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-艾維影歌",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 28,
+      "role": "第二原画",
+      "group": "",
+      "name": "艾巳稲",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-艾巳稲",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 29,
+      "role": "第二原画",
+      "group": "",
+      "name": "高能正餐",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-高能正餐",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 30,
+      "role": "第二原画",
+      "group": "",
+      "name": "山檬茶包",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-山檬茶包",
+      "role_raw": "第二原画",
+      "roles": [
+        "第二原画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 31,
+      "role": "中间动画检查",
+      "group": "",
+      "name": "佐々木瑞樹",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-佐々木瑞樹",
+      "role_raw": "動画検査",
+      "roles": [
+        "中间动画检查"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 32,
+      "role": "中间动画",
+      "group": "",
+      "name": "王鑫",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-王鑫",
+      "role_raw": "動画",
+      "roles": [
+        "中间动画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 33,
+      "role": "中间动画",
+      "group": "",
+      "name": "陳思語",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-陳思語",
+      "role_raw": "動画",
+      "roles": [
+        "中间动画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 34,
+      "role": "中间动画",
+      "group": "",
+      "name": "栗敦月",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-栗敦月",
+      "role_raw": "動画",
+      "roles": [
+        "中间动画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 35,
+      "role": "中间动画",
+      "group": "",
+      "name": "文钰婕",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-文钰婕",
+      "role_raw": "動画",
+      "roles": [
+        "中间动画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 36,
+      "role": "中间动画",
+      "group": "",
+      "name": "董安琪",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-董安琪",
+      "role_raw": "動画",
+      "roles": [
+        "中间动画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 37,
+      "role": "中间动画",
+      "group": "",
+      "name": "熊志雄",
+      "source_time": 160,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-熊志雄",
+      "role_raw": "動画",
+      "roles": [
+        "中间动画"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 38,
+      "role": "上色",
+      "group": "",
+      "name": "呉城",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-呉城",
+      "role_raw": "仕上げ",
+      "roles": [
+        "上色"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 39,
+      "role": "上色",
+      "group": "",
+      "name": "倪志傑",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-倪志傑",
+      "role_raw": "仕上げ",
+      "roles": [
+        "上色"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 40,
+      "role": "上色",
+      "group": "",
+      "name": "龔静",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-龔静",
+      "role_raw": "仕上げ",
+      "roles": [
+        "上色"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 41,
+      "role": "上色",
+      "group": "",
+      "name": "錢小敏",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-錢小敏",
+      "role_raw": "仕上げ",
+      "roles": [
+        "上色"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 42,
+      "role": "上色",
+      "group": "",
+      "name": "李瑞傑",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-李瑞傑",
+      "role_raw": "仕上げ",
+      "roles": [
+        "上色"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 43,
+      "role": "制作统筹",
+      "group": "",
+      "name": "畑田裕太",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-畑田裕太",
+      "role_raw": "制作進行",
+      "roles": [
+        "制作统筹"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 44,
+      "role": "背景",
+      "group": "",
+      "name": "studio Moonriver",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "studio Moonriver",
+      "role_raw": "背景",
+      "roles": [
+        "背景"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 45,
+      "role": "摄影监督",
+      "group": "",
+      "name": "大図佑",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-大図佑",
+      "role_raw": "撮影監督",
+      "roles": [
+        "摄影监督"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 46,
+      "role": "剪辑",
+      "group": "",
+      "name": "早島苫",
+      "source_time": 161,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-早島苫",
+      "role_raw": "編集",
+      "roles": [
+        "剪辑"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 47,
+      "role": "音乐",
+      "group": "",
+      "name": "うまゆる音楽製作委員会",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "うまゆる音楽製作委員会",
+      "role_raw": "音楽",
+      "roles": [
+        "音乐"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 48,
+      "role": "音乐制片人",
+      "group": "",
+      "name": "本田晃弘",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-本田晃弘",
+      "role_raw": "音楽プロデューサー",
+      "roles": [
+        "音乐制片人"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 49,
+      "role": "录音／调音",
+      "group": "",
+      "name": "沼田陽由里",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-沼田陽由里",
+      "role_raw": "録音・調整",
+      "roles": [
+        "录音",
+        "调音"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 50,
+      "role": "录音助理／调音助理",
+      "group": "",
+      "name": "小林丈晃",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-小林丈晃",
+      "role_raw": "録音・調整助手",
+      "roles": [
+        "录音助理",
+        "调音助理"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 51,
+      "role": "音响监督",
+      "group": "",
+      "name": "神保直史",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-神保直史",
+      "role_raw": "音響監督",
+      "roles": [
+        "音响监督"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 52,
+      "role": "音响效果",
+      "group": "",
+      "name": "北方将実",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-北方将実",
+      "role_raw": "音響効果",
+      "roles": [
+        "音响效果"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 53,
+      "role": "录音室",
+      "group": "",
+      "name": "美星",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "美星",
+      "role_raw": "録音スタジオ",
+      "roles": [
+        "录音室"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 54,
+      "role": "台本制作",
+      "group": "",
+      "name": "NSP",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "NSP",
+      "role_raw": "台本製作",
+      "roles": [
+        "台本制作"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 55,
+      "role": "音响制作制片人",
+      "group": "",
+      "name": "小木曽悠太",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-小木曽悠太",
+      "credited_name": "小木曾悠太",
+      "role_raw": "音響制作プロデューサー",
+      "roles": [
+        "音响制作制片人"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 56,
+      "role": "音响制作",
+      "group": "",
+      "name": "REMAX",
+      "source_time": 163,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "REMAX",
+      "role_raw": "音響制作",
+      "roles": [
+        "音响制作"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 57,
+      "role": "分镜",
+      "group": "片尾动画",
+      "name": "宮嶋星矢",
+      "source_time": 167,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-宮嶋星矢",
+      "role_raw": "絵コンテ",
+      "roles": [
+        "分镜"
+      ],
+      "group_raw": "エンディングアニメーション制作"
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 58,
+      "role": "原画",
+      "group": "片尾动画",
+      "name": "よよよ",
+      "source_time": 167,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-よよよ",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": "エンディングアニメーション制作"
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 59,
+      "role": "原画",
+      "group": "片尾动画",
+      "name": "雛田ゆいち",
+      "source_time": 167,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-雛田ゆいち",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": "エンディングアニメーション制作"
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 60,
+      "role": "原画",
+      "group": "片尾动画",
+      "name": "月海充",
+      "source_time": 167,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-月海充",
+      "role_raw": "原画",
+      "roles": [
+        "原画"
+      ],
+      "group_raw": "エンディングアニメーション制作"
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 61,
+      "role": "中间动画／上色",
+      "group": "片尾动画",
+      "name": "Studio ArcLine",
+      "source_time": 167,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "Studio ArcLine",
+      "role_raw": "動画・仕上げ",
+      "roles": [
+        "中间动画",
+        "上色"
+      ],
+      "group_raw": "エンディングアニメーション制作"
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 62,
+      "role": "背景",
+      "group": "片尾动画",
+      "name": "studio Moonriver",
+      "source_time": 167,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "studio Moonriver",
+      "role_raw": "背景",
+      "roles": [
+        "背景"
+      ],
+      "group_raw": "エンディングアニメーション制作"
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 63,
+      "role": "摄影",
+      "group": "片尾动画",
+      "name": "大図佑",
+      "source_time": 167,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-大図佑",
+      "role_raw": "撮影",
+      "roles": [
+        "摄影"
+      ],
+      "group_raw": "エンディングアニメーション制作"
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 64,
+      "role": "动画制片人",
+      "group": "",
+      "name": "青木泰寛",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-青木泰寛",
+      "role_raw": "アニメーションプロデューサー",
+      "roles": [
+        "动画制片人"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 65,
+      "role": "助理制片人",
+      "group": "",
+      "name": "渡邉杏奈",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-渡邉杏奈",
+      "role_raw": "アシスタントプロデューサー",
+      "roles": [
+        "助理制片人"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 66,
+      "role": "动画制作",
+      "group": "",
+      "name": "AtoriE",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "AtoriE",
+      "role_raw": "アニメーション制作",
+      "roles": [
+        "动画制作"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 67,
+      "role": "动画制作协力",
+      "group": "",
+      "name": "スタジオてくてく",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "スタジオてくてく",
+      "role_raw": "アニメーション制作協力",
+      "roles": [
+        "动画制作协力"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 68,
+      "role": "企划协力",
+      "group": "",
+      "name": "「ウマ娘 プリティーダービー」ゲーム開発・運営チーム",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "「ウマ娘 プリティーダービー」ゲーム開発・運営チーム",
+      "role_raw": "企画協力",
+      "roles": [
+        "企划协力"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 69,
+      "role": "协力",
+      "group": "",
+      "name": "阿部憶人",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-阿部憶人",
+      "role_raw": "協力",
+      "roles": [
+        "协力"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 70,
+      "role": "协力",
+      "group": "",
+      "name": "久保武史",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-久保武史",
+      "institutions": [
+        "ゲームアディクト"
+      ],
+      "role_raw": "協力",
+      "roles": [
+        "协力"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 71,
+      "role": "制片人",
+      "group": "",
+      "name": "片田悠介",
+      "source_time": 169,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "person_id": "staff-片田悠介",
+      "role_raw": "プロデューサー",
+      "roles": [
+        "制片人"
+      ],
+      "group_raw": ""
+    },
+    {
+      "work_id": "anime-umayuru-fullgate",
+      "source_ref": "official-ending-anime-umayuru-fullgate-e11",
+      "order": 72,
+      "role": "出品",
+      "group": "",
+      "name": "Cygames",
+      "source_time": 183,
+      "unit_id": "anime-umayuru-fullgate-e11",
+      "organization": "Cygames",
+      "role_raw": "製作",
+      "roles": [
+        "出品"
+      ],
+      "group_raw": ""
     }
   ],
   "people": [
@@ -537449,14 +538891,15 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "脚本",
         "剧本监修"
       ],
       "work_count": 3,
-      "unit_count": 13
+      "unit_count": 14
     },
     {
       "id": "staff-境宗久",
@@ -538118,13 +539561,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "剧本总监"
       ],
       "work_count": 2,
-      "unit_count": 14
+      "unit_count": 15
     },
     {
       "id": "staff-梶﨑聖賀",
@@ -538238,13 +539682,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "角色设计监修"
       ],
       "work_count": 3,
-      "unit_count": 37
+      "unit_count": 38
     },
     {
       "id": "staff-白佐木和馬",
@@ -538345,7 +539790,8 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "creator_id": "creator-eaf94340d3",
       "roles": [
@@ -538353,7 +539799,7 @@
         "音乐"
       ],
       "work_count": 3,
-      "unit_count": 38
+      "unit_count": 39
     },
     {
       "id": "staff-神保直史",
@@ -538398,13 +539844,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "音响监督"
       ],
       "work_count": 3,
-      "unit_count": 38
+      "unit_count": 39
     },
     {
       "id": "staff-宮嶋星矢",
@@ -538470,7 +539917,8 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "导演",
@@ -538484,7 +539932,7 @@
         "作画监督"
       ],
       "work_count": 3,
-      "unit_count": 58
+      "unit_count": 59
     },
     {
       "id": "staff-髙橋沙織",
@@ -538501,13 +539949,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "剧本监修"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-市川十億衛門",
@@ -538524,14 +539973,15 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "系列构成",
         "脚本"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-兼髙瑞穂",
@@ -538548,13 +539998,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "角色设计监修"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-大図佑",
@@ -538619,7 +540070,8 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "摄影监督",
@@ -538628,7 +540080,7 @@
         "背景"
       ],
       "work_count": 3,
-      "unit_count": 58
+      "unit_count": 59
     },
     {
       "id": "staff-加藤慶久",
@@ -538693,13 +540145,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "音响效果"
       ],
       "work_count": 3,
-      "unit_count": 38
+      "unit_count": 39
     },
     {
       "id": "staff-小島明日香",
@@ -565241,7 +566694,8 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "alias_ids": [
         "staff-阿部億人"
@@ -565250,7 +566704,7 @@
         "协力"
       ],
       "work_count": 9,
-      "unit_count": 93
+      "unit_count": 94
     },
     {
       "id": "staff-久保武史",
@@ -565352,13 +566806,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "协力"
       ],
       "work_count": 9,
-      "unit_count": 93
+      "unit_count": 94
     },
     {
       "id": "staff-山中一孝",
@@ -565892,14 +567347,15 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "角色设计",
         "原画"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-早島苫",
@@ -565915,13 +567371,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "剪辑"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-沼田陽由里",
@@ -565937,14 +567394,15 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "录音",
         "调音"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-小林丈晃",
@@ -565960,14 +567418,15 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "录音助理",
         "调音助理"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-小木曽悠太",
@@ -566016,14 +567475,15 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "音响制作制片人",
         "音响制作负责"
       ],
       "work_count": 3,
-      "unit_count": 38
+      "unit_count": 39
     },
     {
       "id": "staff-雛田ゆいち",
@@ -566077,7 +567537,8 @@
         "verified-ending-copy-anime-umayuru-fullgate-e05",
         "verified-ending-copy-anime-umayuru-fullgate-e06",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "原画",
@@ -566088,7 +567549,7 @@
         "上色"
       ],
       "work_count": 3,
-      "unit_count": 48
+      "unit_count": 49
     },
     {
       "id": "staff-片田悠介",
@@ -566132,7 +567593,8 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "制片人",
@@ -566140,7 +567602,7 @@
         "联机剪辑管理"
       ],
       "work_count": 3,
-      "unit_count": 38
+      "unit_count": 39
     },
     {
       "id": "staff-青木泰寛",
@@ -566204,14 +567666,15 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "动画制片人",
         "助理制片人"
       ],
       "work_count": 3,
-      "unit_count": 58
+      "unit_count": 59
     },
     {
       "id": "staff-渡邉杏奈",
@@ -566227,13 +567690,14 @@
         "verified-ending-copy-anime-umayuru-fullgate-e07",
         "official-ending-anime-umayuru-fullgate-e08",
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "助理制片人"
       ],
       "work_count": 1,
-      "unit_count": 10
+      "unit_count": 11
     },
     {
       "id": "staff-長野新平",
@@ -592369,79 +593833,87 @@
       "name": "佐々木瑞樹",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "动画演出",
         "中间动画检查"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-余凪白",
       "name": "余凪白",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "作画监督"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-齊藤香子",
       "name": "齊藤香子",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "作画监督"
+        "作画监督",
+        "原画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-阿保鬼申",
       "name": "阿保鬼申",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "作画监督"
+        "作画监督",
+        "动画演出"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-近藤アユミ",
       "name": "近藤アユミ",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "原画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-前田理子",
       "name": "前田理子",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "原画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-宮原光明",
@@ -592461,39 +593933,43 @@
       "name": "鈴木克弥",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "原画"
+        "原画",
+        "第二原画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-北岡真実",
       "name": "北岡真実",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "原画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-丁志偉",
       "name": "丁志偉",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "第二原画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-楊彪",
@@ -592513,13 +593989,14 @@
       "name": "曾凡亮",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "第二原画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-艾己稲",
@@ -592539,26 +594016,28 @@
       "name": "王鑫",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "中间动画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-陳思語",
       "name": "陳思語",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "中间动画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-粟敦月",
@@ -592578,117 +594057,131 @@
       "name": "文钰婕",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "中间动画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-董安琪",
       "name": "董安琪",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "中间动画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-熊志雄",
       "name": "熊志雄",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "中间动画"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-呉城",
       "name": "呉城",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "仕上"
+        "仕上",
+        "上色"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-倪志傑",
       "name": "倪志傑",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "仕上"
+        "仕上",
+        "上色"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-龔静",
       "name": "龔静",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "仕上"
+        "仕上",
+        "上色"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-錢小敏",
       "name": "錢小敏",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "仕上"
+        "仕上",
+        "上色"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-李瑞傑",
       "name": "李瑞傑",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
-        "仕上"
+        "仕上",
+        "上色"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-畑田裕太",
       "name": "畑田裕太",
       "aliases": [],
       "source_refs": [
-        "verified-ending-copy-anime-umayuru-fullgate-e07"
+        "verified-ending-copy-anime-umayuru-fullgate-e07",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "制作统筹"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-渡邊智喜",
@@ -592774,13 +594267,14 @@
       "name": "臼田美夫",
       "aliases": [],
       "source_refs": [
-        "official-ending-anime-umayuru-fullgate-e09"
+        "official-ending-anime-umayuru-fullgate-e09",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "分镜"
       ],
       "work_count": 1,
-      "unit_count": 1
+      "unit_count": 2
     },
     {
       "id": "staff-月海充",
@@ -592788,13 +594282,14 @@
       "aliases": [],
       "source_refs": [
         "official-ending-anime-umayuru-fullgate-e09",
-        "official-ending-anime-umayuru-fullgate-e10"
+        "official-ending-anime-umayuru-fullgate-e10",
+        "official-ending-anime-umayuru-fullgate-e11"
       ],
       "roles": [
         "原画"
       ],
       "work_count": 1,
-      "unit_count": 2
+      "unit_count": 3
     },
     {
       "id": "staff-嶋田和晃",
@@ -592845,6 +594340,123 @@
       "roles": [
         "色彩指定",
         "检查"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-富野アカネ",
+      "name": "富野アカネ",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "作画监督"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-曾慶琦",
+      "name": "曾慶琦",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "作画监督"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-黒豆",
+      "name": "黒豆",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "第二原画"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-羽央",
+      "name": "羽央",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "第二原画"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-艾維影歌",
+      "name": "艾維影歌",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "第二原画"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-艾巳稲",
+      "name": "艾巳稲",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "第二原画"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-高能正餐",
+      "name": "高能正餐",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "第二原画"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-山檬茶包",
+      "name": "山檬茶包",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "第二原画"
+      ],
+      "work_count": 1,
+      "unit_count": 1
+    },
+    {
+      "id": "staff-栗敦月",
+      "name": "栗敦月",
+      "aliases": [],
+      "source_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "roles": [
+        "中间动画"
       ],
       "work_count": 1,
       "unit_count": 1
@@ -596630,6 +598242,20 @@
       "label": "单集原始片尾职员表",
       "url": "https://www.youtube.com/watch?v=fSXj1YVhkhQ",
       "observed_at": "2026-12-02"
+    },
+    {
+      "id": "official-auto-anime-umayuru-fullgate-e11",
+      "url": "https://umamusume.jp/contents/anime/umayuru-fullgate/episodes/11/",
+      "label": "官方剧集资料",
+      "kind": "official",
+      "observed_at": "2026-12-07"
+    },
+    {
+      "id": "official-ending-anime-umayuru-fullgate-e11",
+      "kind": "official",
+      "label": "单集原始片尾职员表",
+      "url": "https://www.youtube.com/watch?v=VWBUUK5plE4",
+      "observed_at": "2026-12-07"
     }
   ]
 }

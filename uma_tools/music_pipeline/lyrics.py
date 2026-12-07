@@ -272,86 +272,53 @@ def lyric_placeholder(text: str) -> bool:
     ))
 
 
-def parse_lyric(raw: str) -> tuple[list[dict[str, pipeline_common.Any]], list[dict[str, str]]]:
-    timed: list[dict[str, pipeline_common.Any]] = []
+def parse_lyric(raw: str, *, include_untimed: bool = False) -> tuple[list[dict[str, pipeline_common.Any]], list[dict[str, str]]]:
+    lines: list[dict[str, pipeline_common.Any]] = []
     credits: list[dict[str, str]] = []
-    seen_credits: set[tuple[str, str]] = set()
-    offset_match = pipeline_common.re.search(r'\[offset:\s*([+-]?\d+)\]', str(raw or ''), pipeline_common.re.I)
+    seen: set[tuple[str, str]] = set()
+    source = str(raw or "").lstrip("\ufeff").replace("\r", "")
+    offset_match = pipeline_common.re.search(r'\[offset:\s*([+-]?\d+)\]', source, pipeline_common.re.I)
     offset = int(offset_match.group(1)) if offset_match else 0
-    # UTF-8 BOMs are occasionally present in downloaded LRC files.  Treat the
-    # marker as transport metadata so the first timestamp is not discarded.
-    for source_line in str(raw or "").lstrip("\ufeff").replace("\r", "").split("\n"):
-        match = pipeline_common.TIMED_LINE_RE.match(source_line.strip())
-        if not match:
+    timestamp = r'\[(\d+):(\d{1,2})(?:[.:](\d+))?\]'
+    for raw_line in source.split("\n"):
+        raw_line = raw_line.strip()
+        prefix = pipeline_common.re.match(rf'(?:{timestamp})+', raw_line)
+        if not prefix and pipeline_common.re.match(r'^\[\d+:\d+', raw_line):
             continue
-        stamps = list(pipeline_common.re.finditer(r'\[(\d+):(\d{1,2})(?:[.:](\d+))?\]', source_line))
-        text = source_line[stamps[-1].end():].strip() if stamps else match.group(4).strip()
-        if not text:
+        text = raw_line[prefix.end():].strip() if prefix else raw_line
+        if not text or text.startswith('[') and text.endswith(']'):
             continue
-        credit_match = pipeline_common.CREDIT_LINE_RE.match(text)
-        if credit_match:
-            role = pipeline_common.ROLE_LABELS.get(credit_match.group(1).lower(), pipeline_common.ROLE_LABELS.get(credit_match.group(1), ""))
-            for raw_name in pipeline_credits.split_creators(credit_match.group(2)):
-                name, affiliations = pipeline_credits.creator_identity(raw_name)
-                key = (role, pipeline_recordings.normalized_name(name))
-                if not role or not name or key in seen_credits:
-                    continue
-                seen_credits.add(key)
-                credit = {"role": role, "name": name}
-                if affiliations:
-                    credit["affiliation"] = affiliations[0]
-                credits.append(credit)
+        credit = pipeline_common.CREDIT_LINE_RE.match(text)
+        compound = pipeline_common.COMBINED_CREDIT_RE.match(text)
+        if credit or compound:
+            labels, names = pipeline_common.re.split(r'[:：]', text, maxsplit=1)
+            labels = pipeline_common.re.split(r'\s*[・/&、]\s*', labels.strip()) if compound else [labels.strip()]
+            for label in labels:
+                role = pipeline_common.ROLE_LABELS.get(label.lower(), "")
+                for raw_name in pipeline_credits.split_creators(names.strip()):
+                    name, affiliations = pipeline_credits.creator_identity(raw_name)
+                    key = (role, pipeline_recordings.normalized_name(name))
+                    if not role or not name or key in seen:
+                        continue
+                    seen.add(key)
+                    credits.append({"role": role, "name": name, **({"affiliation": affiliations[0]} if affiliations else {})})
             continue
-        if pipeline_common.COMBINED_CREDIT_RE.match(text):
-            # Rare combined labels are kept out rather than assigning the same
-            # person to roles that cannot be separated with confidence.
+        if lyric_placeholder(text) or pipeline_common.NO_LYRIC_RE.match(text):
             continue
-        if lyric_placeholder(text):
-            continue
-        if pipeline_common.NO_LYRIC_RE.match(text):
-            continue
-        for stamp in stamps:
-            timed.append({"start_ms": max(0, milliseconds(*stamp.groups()) - offset), "text": text})
-    timed.sort(key=lambda row: row['start_ms'])
-    return timed, credits
+        if prefix:
+            for stamp in pipeline_common.re.finditer(timestamp, prefix.group()):
+                lines.append({"start_ms": max(0, milliseconds(*stamp.groups()) - offset), "text": text})
+        elif include_untimed:
+            lines.append({"text": text})
+    if all("start_ms" in line for line in lines):
+        lines.sort(key=lambda line: line["start_ms"])
+    return lines, credits
 
 
 def parse_plain_lyric(raw: str) -> tuple[list[dict[str, pipeline_common.Any]], list[dict[str, str]]]:
-    """Parse untimed lyrics (NetEase lv=-1) into text-only line rows."""
-    source = str(raw or "").lstrip("\ufeff").replace("\r", "")
-    # A response that still carries timestamps is a malformed LRC file rather
-    # than plain lyrics; treating its credit headers as sung lines creates junk.
-    if pipeline_common.re.search(r"\[\d+:\d+", source):
-        return [], []
-    lines: list[dict[str, pipeline_common.Any]] = []
-    credits: list[dict[str, str]] = []
-    seen_credits: set[tuple[str, str]] = set()
-    for source_line in source.split("\n"):
-        text = source_line.strip()
-        if not text or (text.startswith("[") and text.endswith("]")):
-            continue
-        if lyric_placeholder(text):
-            continue
-        credit_match = pipeline_common.CREDIT_LINE_RE.match(text)
-        if credit_match:
-            role = pipeline_common.ROLE_LABELS.get(credit_match.group(1).lower(), pipeline_common.ROLE_LABELS.get(credit_match.group(1), ""))
-            for raw_name in pipeline_credits.split_creators(credit_match.group(2)):
-                name, affiliations = pipeline_credits.creator_identity(raw_name)
-                key = (role, pipeline_recordings.normalized_name(name))
-                if not role or not name or key in seen_credits:
-                    continue
-                seen_credits.add(key)
-                credit = {"role": role, "name": name}
-                if affiliations:
-                    credit["affiliation"] = affiliations[0]
-                credits.append(credit)
-            continue
-        if pipeline_common.COMBINED_CREDIT_RE.match(text):
-            continue
-        if pipeline_common.NO_LYRIC_RE.match(text):
-            continue
-        lines.append({"text": text})
-    return lines, credits
+    """Read complete text even when only some lines have timestamps."""
+    lines, credits = parse_lyric(raw, include_untimed=True)
+    return [{"text": row["text"]} for row in lines], credits
 
 
 def clean_wiki_lyric_cell(value: str) -> list[str]:

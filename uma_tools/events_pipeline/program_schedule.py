@@ -103,7 +103,7 @@ def extract_metadata_time(metadata: dict[str, Any] | None) -> dict[str, str] | N
             value = _datetime.datetime.fromtimestamp(float(raw), _datetime.timezone.utc).astimezone(JST)
     except (TypeError, ValueError, OverflowError, OSError):
         return None
-    return {"broadcast_time": value.strftime("%H:%M"), "broadcast_date": value.date().isoformat(), "source_time_text": str(raw), "broadcast_time_zone": "Asia/Tokyo", "broadcast_time_kind": "metadata",
+    return {"broadcast_time": value.strftime("%H:%M"), "broadcast_date": value.date().isoformat(), "source_time_text": value.isoformat(timespec="seconds"), "broadcast_time_zone": "Asia/Tokyo", "broadcast_time_kind": "metadata",
             "time_precision": "minute", **({"time_source_url": str(metadata.get("webpage_url") or metadata.get("source_url"))} if metadata.get("webpage_url") or metadata.get("source_url") else {})}
 
 

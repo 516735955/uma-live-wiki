@@ -27,7 +27,7 @@ def build_documents(
         inferred = pipeline_credits.inferred_remix_credit(recording.get("version_title") or "")
         if inferred and not any(row.get("role") == "remixer" for row in credit_rows):
             credit_rows.append(inferred)
-        if credit_rows and (version_id not in credit_versions or version_id in refresh):
+        if credit_rows and not (credit_versions.get(version_id) or {}).get("manual") and (version_id not in credit_versions or version_id in refresh):
             credit_versions[version_id] = {
                 "credits": credit_rows,
                 "source": "netease_recording_metadata",
@@ -42,9 +42,10 @@ def build_documents(
                 "source": "netease_recording_metadata",
                 "source_track_id": source_track,
             }
-            if all(isinstance(line.get("start_ms"), int) for line in lines):
+            timed_lines = [line for line in lines if isinstance(line.get("start_ms"), int)]
+            if timed_lines:
                 timing_versions[version_id] = {
-                    "lines": lines,
+                    "lines": timed_lines,
                     "source": "netease_recording_metadata",
                     "source_track_id": source_track,
                 }

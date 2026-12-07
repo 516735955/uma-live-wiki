@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T08:13:48+00:00",
+  "generated_at": "2026-12-07T08:27:07+00:00",
   "coverage": {
     "creators": 306,
     "credited_works": 423,
@@ -31536,7 +31536,7 @@
         {
           "role": "arranger",
           "label": "编曲",
-          "count": 47
+          "count": 50
         }
       ],
       "work_count": 23,
@@ -32441,7 +32441,8 @@
           "album_name": "アニメ『うまゆる ふるげ～と！』第3弾主題歌「ちゅみぽみYayyay」",
           "roles": [
             "lyricist",
-            "composer"
+            "composer",
+            "arranger"
           ],
           "version_ids": [
             "song-yayyay-368eb887a2-v-368eb887a2",
@@ -32455,7 +32456,8 @@
               "version_label": "",
               "roles": [
                 "lyricist",
-                "composer"
+                "composer",
+                "arranger"
               ]
             },
             {
@@ -32464,7 +32466,8 @@
               "version_label": "Anime Size",
               "roles": [
                 "lyricist",
-                "composer"
+                "composer",
+                "arranger"
               ]
             },
             {
@@ -32473,7 +32476,8 @@
               "version_label": "Off Vocal",
               "roles": [
                 "lyricist",
-                "composer"
+                "composer",
+                "arranger"
               ]
             }
           ]
@@ -61531,5 +61535,5 @@
       "collaborators": []
     }
   ],
-  "build_id": "754d5757b1d8eb0f7afb"
+  "build_id": "762086d0d61bfe49b1e1"
 }

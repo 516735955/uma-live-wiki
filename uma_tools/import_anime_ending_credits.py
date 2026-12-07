@@ -270,6 +270,8 @@ def main():
             series = next(s for s in documents["units"]["series"] if s["work_id"] == work)
             detail = series.setdefault("details", {}).setdefault(str(episode["number"]), {})
             detail["staff_status"] = episode["staff_status"]
+            if episode.get("cast_status"):
+                detail["cast_status"] = episode["cast_status"]
             detail["source_refs"] = list(dict.fromkeys([*detail.get("source_refs", []), ref]))
         for cue in episode.get("music_cues", []):
             usage = cue.get("usage_type") or ("fanfare" if "ファンファーレ" in cue["title"] else "insert")

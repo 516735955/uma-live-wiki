@@ -6640,7 +6640,7 @@
       "work_id": "anime-umayuru-fullgate",
       "count": 26,
       "unit_type": "short",
-      "released_count": 10,
+      "released_count": 11,
       "date_blocks": [
         {
           "from": 1,
@@ -7104,8 +7104,8 @@
           ],
           "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e07-auto-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/46ef606f8e1b40b1b86ad42b846562e2/UFG_07_01.jpg",
-          "title_zh": "去奶奶家",
-          "summary_zh": "为了迎接生日的奶奶，为选择礼物而烦恼的梅吉罗家的各位。回顾回忆，大家选择的礼物是？",
+          "title_zh": "致奶奶",
+          "summary_zh": "奶奶的生日就要到了，目白家的大家正在为选礼物发愁。回想起共同度过的时光，大家最终挑了什么礼物？",
           "staff_status": "complete",
           "music_cues": [
             {
@@ -7211,7 +7211,8 @@
               "source_refs": [
                 "official-ending-anime-umayuru-fullgate-e10"
               ],
-              "source_time": 165
+              "source_time": 165,
+              "song_id": "song-yayyay-368eb887a2"
             }
           ]
         },
@@ -7293,7 +7294,8 @@
               "source_refs": [
                 "official-ending-anime-umayuru-fullgate-e09"
               ],
-              "source_time": 165
+              "source_time": 165,
+              "song_id": "song-yayyay-368eb887a2"
             }
           ]
         },
@@ -7374,6 +7376,85 @@
               "song_id": "song-samba-de76f4b524"
             }
           ]
+        },
+        "11": {
+          "title_ja": "トレセン学園トレジャーハンティング！",
+          "title_zh": "特雷森学园寻宝记！",
+          "summary_ja": "伝説の秘宝を求め、タップダンスシチーが仲間を連れて動き出す！\n秘密のダンジョンを駆け回り、たどり着いた先に待っていたものは―",
+          "summary_zh": "为了找到传说中的宝藏，跳舞城带着同伴踏上寻宝之旅。跑过秘密迷宫后，等待大家的是……",
+          "release_date": "2026-12-06",
+          "dates": [
+            {
+              "label": "ぱかチューブっ！公开",
+              "date": "2026-12-06",
+              "display": "2026-12-06 21:00",
+              "timezone": "JST",
+              "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+            }
+          ],
+          "published_at": "2026-12-06T12:00:10+00:00",
+          "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
+          "source_refs": [
+            "official-auto-anime-umayuru-fullgate-e11",
+            "official-published-anime-umayuru-fullgate-e05",
+            "official-ending-anime-umayuru-fullgate-e11"
+          ],
+          "auto_source": true,
+          "stills": [
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-01.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dd7a02ff9d8445aab74fb2d83d9d991e/UFG_11_01.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-02.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/8bb1f001b90f4fd5a7d85500d46b952a/UFG_11_02.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-03.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fc18dae42a794af09e6806dbc616cd0b/UFG_11_03.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-04.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/2e1a752f04784b07a75ccc4ec1ae517b/UFG_11_04.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+            },
+            {
+              "url": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-05.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/4b9fe3cea11f4c5f92a9afc944cdbd2b/UFG_11_05.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e11"
+            }
+          ],
+          "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e11-auto-01.webp",
+          "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dd7a02ff9d8445aab74fb2d83d9d991e/UFG_11_01.jpg",
+          "staff_status": "complete",
+          "music_cues": [
+            {
+              "title": "ちゅみぽみYayyay",
+              "usage_type": "ending",
+              "credits": [
+                {
+                  "role": "作词／作曲／编曲",
+                  "names": [
+                    "市橋卓也"
+                  ],
+                  "institutions": [],
+                  "creator_ids": [
+                    "creator-cf49f62a1e"
+                  ]
+                }
+              ],
+              "institutions": [],
+              "source_refs": [
+                "official-ending-anime-umayuru-fullgate-e11"
+              ],
+              "source_time": 165,
+              "song_id": "song-yayyay-368eb887a2"
+            }
+          ],
+          "cast_status": "complete"
         }
       },
       "published_numbers": [
@@ -7386,7 +7467,8 @@
         7,
         8,
         9,
-        10
+        10,
+        11
       ]
     }
   ]

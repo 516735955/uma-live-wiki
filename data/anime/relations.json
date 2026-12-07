@@ -5337,6 +5337,19 @@
       "display_order": 20
     },
     {
+      "id": "fullgate-single-lzc-3788",
+      "source_type": "anime_work",
+      "source_id": "anime-umayuru-fullgate",
+      "relation_type": "theme_release",
+      "target_type": "album",
+      "target_id": "album-lzc-3788",
+      "label": "第 3 首主题曲单曲",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e09"
+      ],
+      "display_order": 21
+    },
+    {
       "id": "anime-umayuru-e13-ed-song-rap-24bd84173c-v-d95a63dfa3",
       "source_type": "anime_unit",
       "source_id": "anime-umayuru-e13",
@@ -33875,6 +33888,159 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-fullgate-e08"
       ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e09-ending-cue-song-yayyay-368eb887a2-ending",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e09",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-yayyay-368eb887a2",
+      "usage_type": "ending",
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e09"
+      ],
+      "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+      "release_id": "album-lzc-3788",
+      "version_label": "Anime Size"
+    },
+    {
+      "id": "anime-umayuru-fullgate-e10-ending-cue-song-yayyay-368eb887a2-ending",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e10",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-yayyay-368eb887a2",
+      "usage_type": "ending",
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e10"
+      ],
+      "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+      "release_id": "album-lzc-3788",
+      "version_label": "Anime Size"
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-00",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "agnesdigital",
+      "voice_actor_id": "va-0165",
+      "signature": "アグネスデジタル",
+      "display_order": 0,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-01",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "airshakur",
+      "voice_actor_id": "va-0109",
+      "signature": "エアシャカール",
+      "display_order": 1,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-02",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "zennorobroy",
+      "voice_actor_id": "va-0116",
+      "signature": "ゼンノロブロイ",
+      "display_order": 2,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-03",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "stillinlove",
+      "voice_actor_id": "va-0057",
+      "signature": "スティルインラブ",
+      "display_order": 3,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-04",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "neouniverse",
+      "voice_actor_id": "va-0121",
+      "signature": "ネオユニヴァース",
+      "display_order": 4,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-05",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "tapdancecity",
+      "voice_actor_id": "va-0140",
+      "signature": "タップダンスシチー",
+      "display_order": 5,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-official-ending-cast-06",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "credited_cast",
+      "target_type": "character",
+      "target_id": "admiregroove",
+      "voice_actor_id": "va-0166",
+      "signature": "アドマイヤグルーヴ",
+      "display_order": 6,
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ]
+    },
+    {
+      "id": "anime-umayuru-fullgate-e11-ending-cue-song-yayyay-368eb887a2-ending",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayuru-fullgate-e11",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-yayyay-368eb887a2",
+      "usage_type": "ending",
+      "label": "",
+      "evidence_refs": [
+        "official-ending-anime-umayuru-fullgate-e11"
+      ],
+      "version_id": "song-yayyay-368eb887a2-v-48d2800b53",
+      "release_id": "album-lzc-3788",
+      "version_label": "Anime Size"
     }
   ]
 }

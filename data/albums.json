@@ -19677,6 +19677,8 @@
   "id": "album-lzc-3788",
   "catalog": "LZC-3788",
   "name": "アニメ『うまゆる ふるげ～と！』第3弾主題歌「ちゅみぽみYayyay」",
+  "name_zh": "动画《摇曳马娘 Full Gate!》第 3 首主题曲《ちゅみぽみYayyay》",
+  "aliases": ["Chu Me Poemy Yay"],
   "release": "2026-11-23",
   "company": "Lantis",
   "type": "单曲",
@@ -19686,6 +19688,7 @@
   "songs": [
    {
     "name": "ちゅみぽみYayyay",
+    "aliases": ["Chu Me Poemy Yay"],
     "artist": "小倉唯、照井春佳、羊宮妃那、篠田みなみ、久保田未夢、関根瞳、近貞月乃、廣瀬千夏",
     "pic": "/album_covers/LZC-3788.webp",
     "netease_id": "3462862089",

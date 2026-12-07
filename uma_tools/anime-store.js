@@ -21,7 +21,11 @@ function select(row, keys) {
 
 function unitSummary(unit) {
   return select(unit, ['id', 'work_id', 'number', 'label', 'unit_type', 'title_zh', 'title_ja',
-    'release_date', 'status', 'cover']);
+    'release_date', 'status', 'cover', 'staff_status', 'cast_status']);
+}
+
+function displayUnit(unit) {
+  return { ...displayData(unit), ...select(unit, ['staff_status', 'cast_status']) };
 }
 
 function workSummary(work) {
@@ -100,7 +104,7 @@ class AnimeStore {
       if (!unit) return null;
       const work = data.works.find(row => row.id === unit.work_id);
       payload.works = [displayData(work)];
-      payload.units = data.units.filter(row => row.work_id === unit.work_id).map(row => row.id === id ? displayData(row) : unitSummary(row));
+      payload.units = data.units.filter(row => row.work_id === unit.work_id).map(row => row.id === id ? displayUnit(row) : unitSummary(row));
       payload.relations = displayData(data.relations.filter(row => row.source_id === id ||
         (row.source_id === unit.work_id && row.relation_type === 'related_event')));
       payload.watch_resources = displayData(data.watch_resources.filter(row => row.scope.id === id || row.scope.id === unit.work_id));
@@ -132,11 +136,10 @@ class AnimeStore {
       payload.works = [displayData(work)];
       const units = data.units.filter(unit => unit.work_id === id);
       const episodesOnly = scope === 'work-episodes' && !['movie', 'special'].includes(work.format);
-      payload.units = episodesOnly ? units.map(unitSummary) : displayData(units);
+      payload.units = episodesOnly ? units.map(unitSummary) : units.map(displayUnit);
       if (episodesOnly) {
         payload.watch_resources = displayData(data.watch_resources.filter(row => row.scope.type === 'work' && row.scope.id === id));
-        return payload;
-      }
+      } else {
       const unitIds = new Set(payload.units.map(unit => unit.id));
       payload.relations = displayData(data.relations.filter(row => row.source_type === 'anime_work'
         ? row.source_id === id : unitIds.has(row.source_id)));
@@ -147,6 +150,7 @@ class AnimeStore {
       payload.staff = this.staffByWork.get(id) || [];
       const people = new Set(payload.staff.map(row => row.person_id).filter(Boolean));
       payload.people = displayData(data.people.filter(row => people.has(row.id)));
+      }
     } else if (scope === 'person') {
       const person = data.people.find(row => row.id === id || (row.alias_ids || []).includes(id));
       if (!person) return null;
