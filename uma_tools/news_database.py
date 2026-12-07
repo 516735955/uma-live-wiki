@@ -440,8 +440,8 @@ class NewsDatabase:
             return self.put(args['key'], args['data'], args.get('owner', 'baidu'), args.get('track_topics', False))
         if operation == 'topic_queue':
             return [{'key': row['article_key'], 'cursor': row['cursor'], 'detail': json.loads(row['original'])['detail'],
-                     'text': row['japanese_text']} for row in self.db.execute('''
-                SELECT t.article_key,t.rowid AS cursor,v.original,v.japanese_text FROM automatic_news_topics t
+                     'text': row['japanese_text'], 'localizedTitle': row['translated_title']} for row in self.db.execute('''
+                SELECT t.article_key,t.rowid AS cursor,v.original,v.japanese_text,v.translated_title FROM automatic_news_topics t
                 JOIN articles a ON a.key=t.article_key
                 JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
                 WHERE (t.topics IS NULL OR ?) AND t.rowid>?

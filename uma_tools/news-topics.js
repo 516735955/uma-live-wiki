@@ -55,7 +55,8 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
       if (!queued.length) break;
       await archiveRequest('topic_complete', { rows: queued.map(row => {
         const date = String(row.detail.post_at || '').slice(0, 10).replace(/[./]/g, '-');
-        const topics = date && !Object.hasOwn(manual, row.key) && !newsContent.isRemoved(row.key) ? match(row) : {};
+        const reviewed = Object.hasOwn(manual, row.key) && !row.key.startsWith('update-');
+        const topics = date && !reviewed && !newsContent.isRemoved(row.key) ? match(row) : {};
         return { key: row.key, topics: Object.keys(topics).length ? { date, ...topics } : {} };
       }) });
       after = queued[queued.length - 1].cursor;
@@ -67,11 +68,13 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
   }
 
   async function matchArticle(key, detail) {
-    if (Object.hasOwn(source(), key) || newsContent.isRemoved(key)) return undefined;
+    if ((!key.startsWith('update-') && Object.hasOwn(source(), key)) || newsContent.isRemoved(key)) return undefined;
     const [store, anime, tokens] = await Promise.all([catalogStore.get(), animeStore.load(),
       require('./html-text').splitHtmlText(detail.message || '')]);
+    const text = tokens.map(token => token.text ?? (/<\/?(?:p|div|li|br|section|article|tr|h[1-6]|blockquote)\b/i.test(token.markup)
+      ? '\n' : '')).join('').split('\n').map(line => line.trim()).filter(Boolean).join('\n');
     const topics = createTopicMatcher(store, anime)({ key, detail,
-      text: tokens.filter(token => token.text).map(token => token.text).join('\n'), localizedTitle: detail.title_zh || '' });
+      text, localizedTitle: detail.title_zh || '' });
     return Object.keys(topics).length ? { date: String(detail.post_at || '').slice(0, 10).replace(/[./]/g, '-'), ...topics } : {};
   }
 
@@ -119,8 +122,11 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
       return { type, id: row.id, title: row.title_zh || row.title, image: row.image_preview || row.image, color: eventColors[row.kind], href: routes.events(row.id) };
     }
 
-    for (const [key, row] of Object.entries({ ...automatic, ...source() })) {
-      if (key.startsWith('update-') && !Object.hasOwn(automatic, key)) continue;
+    const manual = source();
+    for (const [key, reviewed] of Object.entries({ ...automatic, ...manual })) {
+      const supplemental = key.startsWith('update-');
+      if (supplemental && !Object.hasOwn(automatic, key)) continue;
+      const row = supplemental ? { ...automatic[key], ...reviewed } : reviewed;
       const id = key.replace(/^official-/, '');
       const metadata = { key, id, title: row.title || automatic[key]?.title, date: row.date, href: routes.news(id) };
       const topics = new Map();

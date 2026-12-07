@@ -4,8 +4,9 @@ const fold = value => String(value || '').normalize('NFKC').toLowerCase().replac
 const compact = value => fold(value).replace(/[^\p{L}\p{N}]+/gu, '');
 const stripBrand = value => fold(value).replace(/ウマ娘\s*プリティーダービー|赛马娘\s*pretty\s*derby/g, '');
 const releaseNumber = value => fold(value).match(/(?:winning\s*live|starting\s*gate|animation\s*derby(?:\s*season\s*\d)?(?:\s*vol\.?\s*)?)\s*\d+/g) || [];
-const castHeading = /^(?:[■●◆▼▽◎◇【\s]*)(?:出演(?:者|声優|キャスト)?|出走者|キャスト|歌唱者|登場キャラクター)(?:[】：:\s]|$)/;
-const roleCredit = /\bCV[.：:\s]|[（(][^）)]{1,24}役[）)]/i;
+const castHeading = /^(?:[■●◆▼▽◎◇【\s]*)(?:出演(?:者|声優|キャスト)?|出走者|登壇者|キャスト|歌唱者|登場キャラクター)(?:[】)：:(（\s]|$)/;
+const castTitle = /出演|出走|声優|キャスト|ゲスト|登壇|インタビュー|声优|饰演|访谈|阵容/;
+const songCredit = /(?:楽曲|テーマソング|主題歌|挿入歌|新曲)(?:は|が)?\s*「([^」]+)」/g;
 const characterContext = /育成|ウマ娘|赛马娘|ガチャ|卡池|サポート|支援卡|主人公|漫画|コミック|キャラクター/;
 const musicContext = /楽曲|主題歌|挿入歌|新曲|曲名|収録|配信|音源|ストリーミング|单曲|主题曲|原声带|mv/i;
 const fields = ['event', 'character', 'voice', 'album', 'song', 'anime'];
@@ -74,7 +75,8 @@ function createTopicMatcher(store, anime) {
   const works = distinctNames(anime.works.map(row =>
     [row.id, [row.title_ja, row.title_zh, ...(row.aliases || [])]]));
   const characters = distinctNames([...store.charactersById].map(([id, row]) => [id, [row.ja, row.zh]]));
-  const voices = distinctNames(store.voicesDoc.voice_actors.map(row => [row.id, [row.identity.ja, row.identity.zh]]));
+  const voices = distinctNames(store.voicesDoc.voice_actors.map(row =>
+    [row.id, [row.identity.ja, row.identity.zh, ...(row.identity.aliases || [])]]));
 
   return function match({ key, detail, text, localizedTitle = '' }) {
     const sourceTitle = String(detail.title || '');
@@ -132,10 +134,6 @@ function createTopicMatcher(store, anime) {
     }
     if (musicContext.test(title) || /楽曲「|テーマソング「/.test(text || '')) {
       for (const name of quoted) if (songs.has(name)) selected.song.add(songs.get(name));
-      for (const name of (text || '').matchAll(/(?:楽曲|テーマソング|主題歌)「([^」]+)」/g)) {
-        const song = compact(name[1]);
-        if (songs.has(song) && inTitle(song)) selected.song.add(songs.get(song));
-      }
     }
     for (const name of (text || '').matchAll(/(?:楽曲「([^」]+)」を追加|正[）)]\s*([^\n]+)|「([^」]+)」\s*MVを公開)/g)) {
       const id = songs.get(compact(name[1] || name[2] || name[3]));
@@ -143,30 +141,49 @@ function createTopicMatcher(store, anime) {
     }
     for (const [name, id] of characters) {
       if (quoted.has(name) || (name.length >= 4 && [...quoted].some(quote => quote.startsWith(name + 'の'))) ||
-          (name.length >= 4 && characterContext.test(title) && inTitle(name))) selected.character.add(id);
+          (name.length >= 4 && (titleKeys.some(value => value.includes(name + '役')) ||
+            (characterContext.test(title) && inTitle(name))))) selected.character.add(id);
     }
     for (const [name, id] of voices) {
-      if (quoted.has(name) || (name.length >= 4 && /出演|声優|ゲスト|登壇/.test(title) && inTitle(name))) selected.voice.add(id);
+      if (quoted.has(name) || (name.length >= 4 && castTitle.test(title) && inTitle(name)) ||
+          titleKeys.some(value => value.includes('役' + name + 'さん'))) selected.voice.add(id);
     }
     let remainingCastLines = 0;
     for (const line of String(text || '').split('\n')) {
+      if (/^[【■\s]*(?:TV)?アニメ.{0,65}作品(?:概要|情報)[】\s]*$/.test(line)) break;
       if (castHeading.test(line)) remainingCastLines = 12;
       else if (/^[■●◆▼◎◇]|^【[^】]+】$/.test(line)) remainingCastLines = 0;
-      const credit = roleCredit.test(line);
       const lineKey = compact(line);
-      const creditLine = line.normalize('NFKC');
+      const creditLine = fold(line);
+      const castTokens = new Set(creditLine.split(/[()「」『』【】、,：:・]/).map(compact));
+      const listedRoles = [...creditLine.matchAll(/([^()、,：:・。]+?)役[・はの：:]([^()、,：:・。]+)/g)]
+        .map(([, role, person]) => [compact(role), compact(person)]);
+      const parentheticalCredits = [...creditLine.matchAll(/([^()]+)\(([^()]+)\)/g)]
+        .map(([, before, inside]) => [compact(before), compact(inside)]);
+      const roleNames = characters.filter(([name]) => parentheticalCredits.some(([before, inside]) =>
+        inside === name + '役' || (inside.startsWith('cv') && before.endsWith(name))) ||
+        listedRoles.some(([role]) => role.endsWith(name)));
+      for (const [, id] of roleNames) selected.character.add(id);
+      for (const [name, id] of voices) {
+        if (parentheticalCredits.some(([before, inside]) =>
+          inside === 'cv' + name || (inside.endsWith('役') && (before.endsWith(name) || before.endsWith(name + 'さん')))) ||
+          lineKey.includes('cvは' + name + 'さん') || listedRoles.some(([, person]) =>
+            person === name || person.startsWith(name + 'さん')) ||
+          (remainingCastLines > 0 && (castTokens.has(name) || castTokens.has(name + 'さん')))) selected.voice.add(id);
+      }
+      if (remainingCastLines > 0) {
+        for (const [name, id] of characters) if (castTokens.has(name) || castTokens.has(name + '役')) selected.character.add(id);
+      }
       if (/^[■▼・\s]*\[?(?:★{1,3}[1-3]?|SSR|SR)/i.test(creditLine) ||
           (/育成|覚醒|ガチャ|卡池/.test(title) && /^・\[[^\]]+\][^。]+$/.test(creditLine)) ||
           /サポートカード「\[[^\]]+\][^」]+」$/.test(creditLine)) {
         const match = characters.filter(([name]) => lineKey.endsWith(name)).sort((a, b) => b[0].length - a[0].length)[0];
         if (match) selected.character.add(match[1]);
       }
-      if (credit || remainingCastLines > 0) {
-        const tokens = new Set(fold(line).split(/[()「」『』、,：:\s・]/).map(compact));
-        for (const [type, entries] of [['character', characters], ['voice', voices]]) {
-          for (const [name, id] of entries) {
-            if (tokens.has(name) || tokens.has(name + '役') || (credit && name.length >= 5 && lineKey.includes(name))) selected[type].add(id);
-          }
+      if (musicContext.test(title) || /主題歌|挿入歌/.test(line)) {
+        for (const [, value] of line.matchAll(songCredit)) {
+          const id = songs.get(compact(value));
+          if (id) selected.song.add(id);
         }
       }
       remainingCastLines--;

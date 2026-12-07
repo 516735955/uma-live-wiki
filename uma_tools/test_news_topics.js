@@ -2,6 +2,7 @@
 
 const assert = require('assert');
 const { createNewsTopics } = require('./news-topics');
+const { createTopicMatcher } = require('./news-topic-matches');
 
 async function main() {
   const event = { id: 'program-1', title: '第1回公式番組', kind: 'official_program', sessions: [],
@@ -33,6 +34,21 @@ async function main() {
   assert.deepStrictEqual(first.event, ['program-1']);
   assert.deepStrictEqual(first.character, ['character-1']);
   assert.deepStrictEqual(first.voice, ['voice-1']);
+  const interviewStore = { ...base,
+    charactersById: new Map([['kitasanblack', { ja: 'キタサンブラック', zh: '北部玄驹' }]]),
+    voicesDoc: { voice_actors: [
+      { id: 'guest', identity: { ja: '矢野妃菜喜', zh: '矢野妃菜喜' } },
+      { id: 'other', identity: { ja: '別の担当', zh: '其他演员' } },
+    ] },
+    songsById: new Map([['theme', { title: 'Ready!! Steady!! Derby!!' }]]),
+  };
+  const match = createTopicMatcher(interviewStore, anime);
+  assert.deepStrictEqual(match({ key: 'update-interview',
+    detail: { title: 'キタサンブラック役・矢野妃菜喜さんとライブ演出を振り返る' }, text: '',
+  }), { character: ['kitasanblack'], voice: ['guest'] });
+  assert.deepStrictEqual(match({ key: 'update-article', detail: { title: '新情報' },
+    text: 'キタサンブラック（CV.矢野 妃菜喜）\n劇場版の主題歌が「Ready!! Steady!! Derby!!」に決定！\n【アニメ『作品』作品概要】\nキタサンブラック（CV：別の担当）',
+  }), { character: ['kitasanblack'], voice: ['guest'], song: ['theme'] });
   console.log('first-translation topics and late catalog relationship regressions passed');
 }
 
