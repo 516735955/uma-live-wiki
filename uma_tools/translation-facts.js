@@ -8,6 +8,7 @@ function numericFacts(value) {
   const normalized = visible(value)
     .replace(/[−﹣]/g, '-')
     .replace(/(?<=\d)[,，](?=\d{3}(?:\D|$))/g, '')
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})(?![\d-])/g, '$1/$2/$3')
     .replace(/(?:(\d{4})年\s*)?(\d{1,2})月\s*(\d{1,2})日/g, (_, year, month, day) =>
       (year ? year + '/' : '') + month + '/' + day + ' ')
     .replace(/(?<!\d)(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})(?![\d/])/g, (_, year, month, day) =>
