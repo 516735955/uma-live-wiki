@@ -128,10 +128,6 @@ class NewsDatabase:
                 PRIMARY KEY(source, external_id)
             );
             CREATE INDEX IF NOT EXISTS news_source_item_article ON news_source_items(article_key);
-            CREATE VIEW IF NOT EXISTS published_news_source_articles AS
-                SELECT s.article_key, MAX(v.revision) AS revision
-                FROM news_source_articles s JOIN versions v ON v.article_key=s.article_key
-                WHERE v.state='complete' GROUP BY s.article_key;
         ''')
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
@@ -184,6 +180,14 @@ class NewsDatabase:
                     repaired.add(row['key'])
                 self.db.execute("UPDATE articles SET owner='assistant' WHERE EXISTS (SELECT 1 FROM versions v WHERE v.article_key=articles.key AND v.revision=articles.revision AND v.state='complete' AND v.translator='assistant')")
                 self.db.execute('PRAGMA user_version=3')
+            if self.db.execute('PRAGMA user_version').fetchone()[0] < 4:
+                self.db.execute('DROP VIEW IF EXISTS published_news_source_articles')
+                self.db.execute('''CREATE VIEW published_news_source_articles AS
+                    SELECT s.article_key, MAX(v.revision) AS revision
+                    FROM news_source_articles s JOIN versions v ON v.article_key=s.article_key
+                    WHERE v.state='complete' AND COALESCE(json_extract(v.original,'$.detail.excerpt'),0)=0
+                    GROUP BY s.article_key''')
+                self.db.execute('PRAGMA user_version=4')
 
     def store_fragments(self, key, original, translated):
         self.db.execute('DELETE FROM fragments WHERE article_key=?', (key,))
@@ -232,7 +236,7 @@ class NewsDatabase:
                 LEFT JOIN versions v ON v.article_key=a.key AND v.revision=a.revision WHERE a.key=?''', (key,)).fetchone()
             revision = current['revision'] if current else 0
             previous = json.loads(current['original'])['detail'] if current and current['original'] else {}
-            changed = not current or not current['original'] or any(previous.get(field, '') != detail.get(field, '') for field in ('title', 'message'))
+            changed = not current or not current['original'] or any(previous.get(field, '') != detail.get(field, '') for field in ('title', 'message', 'excerpt'))
             translation_incomplete = False
             if changed:
                 revision += 1
@@ -242,13 +246,16 @@ class NewsDatabase:
                     old = json.loads(current['translated'])
                     if html.unescape(previous.get('title', '')) == html.unescape(detail.get('title', '')):
                         reused['title_zh'] = old.get('title_zh', '')
-                    body = reframe_html(previous.get('message'), old.get('message_zh'), detail.get('message'))
+                    body = None if previous.get('excerpt') else reframe_html(
+                        previous.get('message'), old.get('message_zh'), detail.get('message'))
                     if body:
                         reused['message_zh'] = body
                     # A changed node shape cannot be aligned safely; invalidate
                     # only projections whose source node disappeared. Unique
                     # nodes that remain in the new body stay reusable.
-                    if len(text_nodes(previous.get('message'))) != len(text_nodes(detail.get('message'))):
+                    if previous.get('excerpt'):
+                        self.db.execute('DELETE FROM fragments WHERE article_key=?', (key,))
+                    elif len(text_nodes(previous.get('message'))) != len(text_nodes(detail.get('message'))):
                         surviving = sorted({re.sub(r'\s*\r?\n\s*', ' ', node.strip())
                                             for node in text_nodes(detail.get('message'))})
                         if surviving:

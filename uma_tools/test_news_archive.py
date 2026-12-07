@@ -13,6 +13,22 @@ from archive_news import source_article
 
 
 class NewsArchiveTest(unittest.TestCase):
+    def test_supplemental_excerpt_does_not_publish_or_supply_full_translation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            key = 'update-exhibit-announcement'
+            detail = {'announce_id': key, 'title': '展覧会', 'message': '<p>開催概要</p>',
+                      'post_at': '2026-12-06', 'source': 'supplemental'}
+            archive.put(key, {'detail': dict(detail, excerpt=True)}, published_topics={})
+            archive.translate(key, 1, dict(detail, title_zh='展览', message_zh='<p>摘要</p>'), 'assistant')
+            self.assertIsNone(archive.dispatch('get_published_source_article', {'key': key}))
+            stored = archive.put(key, {'detail': detail}, published_topics={})['detail']
+            self.assertEqual(stored['title_zh'], '展览')
+            self.assertFalse(stored['message_zh'])
+            self.assertEqual(stored['translation_state'], 'pending')
+            self.assertEqual(archive.dispatch('source_index', {}), [])
+            archive.db.close()
+
     def test_supplemental_publish_uses_last_complete_revision_in_all_readers(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = NewsDatabase(Path(directory) / 'news.sqlite')

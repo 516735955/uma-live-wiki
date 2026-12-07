@@ -12,7 +12,7 @@ export const template = `
                     </div>
                     <button type="button" class="news-language" role="switch" aria-label="显示原文" :aria-checked="newsLanguage==='ja'" @click="setNewsLanguage(newsLanguage==='zh'?'ja':'zh')">
                         <span class="news-language-thumb" :class="{'is-ja':newsLanguage==='ja'}" aria-hidden="true"></span>
-                        <span :class="{active:newsLanguage==='zh'}" aria-hidden="true">{{ newsDetail.excerpt ? '摘要' : '中文' }}</span>
+                        <span :class="{active:newsLanguage==='zh'}" aria-hidden="true">中文</span>
                         <span :class="{active:newsLanguage==='ja'}" aria-hidden="true">{{ newsDetail.source==='supplemental' ? '原文' : '日文' }}</span>
                     </button>
                 </div>
@@ -44,7 +44,7 @@ export const template = `
                             <img class="news-hero-cover" v-media-src="newsHeroCover(n)" :alt="n.title" :loading="i === 0 ? 'eager' : 'lazy'" :fetchpriority="i === 0 ? 'high' : 'auto'" decoding="async">
                             <div class="news-hero-body">
                                 <div class="news-hero-meta">
-                                    <span class="news-hero-tag" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
+                                    <span class="news-category" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
                                     <span class="news-hero-date">{{ newsDate(n.post_at) }}</span>
                                 </div>
                                 <div class="news-hero-title">{{ newsTitle(n) }}</div>
@@ -72,13 +72,13 @@ export const template = `
 
                 <div v-if="!newsError && newsFiltered.length && !newsLoading" id="news-list-top" class="news-rows">
                     <div class="news-row news-row-head">
-                        <span class="nw-d">时间</span>
-                        <span class="nw-t">类型</span>
-                        <span class="nw-title">标题</span>
+                        <span>时间</span>
+                        <span>类型</span>
+                        <span>标题</span>
                     </div>
                     <a v-for="n in newsPaged" :key="n.announce_id" class="news-row" :href="routes.news(n.announce_id)" @click="newsLink($event,n.announce_id)" style="color:inherit;text-decoration:none">
                         <span class="nw-d">{{ newsDate(n.post_at) }}</span>
-                        <span class="nw-t" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
+                        <span class="news-category" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
                         <span class="nw-title">{{ newsTitle(n) }}</span>
                     </a>
                 </div>

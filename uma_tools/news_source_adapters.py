@@ -1,4 +1,4 @@
-"""Read public publisher indexes and extract bounded article excerpts."""
+"""Read public publisher indexes and preserve their article bodies."""
 
 from dataclasses import dataclass
 from datetime import date
@@ -8,7 +8,7 @@ from urllib.parse import urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from news_source_rules import BOOK_DIGEST, BOILERPLATE, BRAND, canonical_url, clean, title_key
+from news_source_rules import BOILERPLATE, BRAND, canonical_url, clean, title_key
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,7 @@ class Candidate:
     evidence: str = ''
     distinct_url: bool = True
     reference_only: bool = False
+    body_html: str = ''
 
 
 @dataclass(frozen=True)
@@ -48,6 +49,54 @@ def excerpt(markup, max_chars=420):
         end = max(text.rfind(mark, max_chars // 3, max_chars) for mark in '。！？.!?')
         text = text[:end + 1] if end > 0 else text[:max_chars].rstrip() + '…'
     return text
+
+
+ARTICLE_TAGS = frozenset(('a p br div span strong b em i u s ul ol li dl dt dd '
+                          'blockquote h1 h2 h3 h4 h5 h6 hr '
+                          'table thead tbody tfoot tr th td figure figcaption img iframe').split())
+NUMERIC_ATTRS = ('width', 'height', 'colspan', 'rowspan', 'start', 'value')
+
+
+def article_html(markup, url):
+    root = soup(markup)
+    for node in root.select('script,style,object,embed,form,template,noscript,svg'):
+        node.decompose()
+    for node in list(root.find_all()):
+        if node.name == 'del' or 'line-through' in node.get('style', ''):
+            deleted = root.new_tag('s')
+            node.wrap(deleted)
+            if node.name == 'del':
+                node.unwrap()
+                continue
+        if node.name not in ARTICLE_TAGS:
+            node.unwrap()
+            continue
+        attrs = node.attrs
+        node.attrs = {key: attrs[key] for key in ('id', 'alt', 'title') if attrs.get(key)}
+        for key in NUMERIC_ATTRS:
+            if re.fullmatch(r'\d{1,5}', attrs.get(key, '')):
+                node[key] = attrs[key]
+        attr = 'href' if node.name == 'a' else 'src' if node.name in ('img', 'iframe') else None
+        if not attr:
+            continue
+        value = attrs.get(attr, '')
+        if node.name == 'img':
+            value = attrs.get('data-src') or attrs.get('data-original') or value
+        value = value.strip()
+        target = urljoin(url, value)
+        parsed = urlsplit(target)
+        safe = value and parsed.scheme in ('http', 'https') and parsed.hostname and not parsed.username
+        if node.name == 'iframe':
+            safe = (safe and parsed.scheme == 'https' and parsed.hostname in
+                    ('youtube.com', 'www.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com')
+                    and parsed.path.startswith('/embed/'))
+        if safe:
+            node[attr] = value if attr == 'href' and value.startswith('#') else target
+        elif node.name in ('img', 'iframe'):
+            node.decompose()
+    if not any((root.get_text(strip=True), root.select_one('img,iframe'))):
+        return ''
+    return root.decode_contents(formatter='minimal').strip()
 
 
 def iso_day(value):
@@ -87,39 +136,40 @@ def press_detail(body, row, source):
     title = root.find('meta', property='og:title')
     if not title or title_key(title.get('content', '')) != title_key(row.title):
         raise ValueError('Press release title does not match index')
-    # Keep substantive paragraphs, excluding the company attribution and boilerplate.
-    content = article.select_one('#press-release-body') or article
-    paragraphs = [clean(p.get_text(' ', strip=True)) for p in content.select('p') if p.get_text(strip=True)]
-    if BOOK_DIGEST.search(row.title):
-        paragraphs = [p for p in paragraphs if BRAND.search(p)]
-    if re.search(r'ファウンディングパートナー|オフィシャルイベントパートナー', row.title):
-        activation = [p for p in paragraphs if re.search(r'特設ブース|スペシャルステージ|ステージイベント|'
-                                                        r'ウマ娘.*フォトスポット|ウマ娘.*チェッカーフラッグ', p)]
-        if activation:
-            paragraphs = activation
-    body_text = excerpt(''.join('<p>' + escape_text(p) + '</p>' for p in paragraphs
-                                if p and not BOILERPLATE.match(p)))
-    if len(body_text) < 35:
-        body_text = excerpt(escape_text(clean(content.get_text(' ', strip=True))))
-    if len(body_text) < 35:
-        raise ValueError('Press release excerpt missing')
-    return body_text
+    content = article.select_one('#press-release-body')
+    if content is None:
+        raise ValueError('Press release body missing')
+    return content.decode_contents()
 
 
-def escape_text(value):
-    from html import escape
-    return escape(value, quote=False)
-
-
-def magazine(body, source):
+def magazine(body, source, subject_tags=()):
     rows = []
     for item in json.loads(body):
         if not item.get('_id') or not item.get('_published_at') or not item.get('description') or not item.get('title'):
             continue
         key = item['_id']
+        lead = excerpt(item['description'])
+        tags = {str((item.get('tag') or {}).get('_id')) for item in item.get('tags', ())}
+        assigned = bool(tags.intersection(subject_tags) and BRAND.search(re.split(r'[。！？]', lead, maxsplit=1)[0]))
         rows.append(candidate(source, key, item['title'], f'https://magazine.cygames.co.jp/ja/archives/{key}',
-                              item['_published_at'], body=excerpt(item['description'])))
+                              item['_published_at'], body=lead, assigned=assigned))
     return rows
+
+
+def magazine_pages(source, fetch, previous, since):
+    body, headers = fetch(source['url'], previous)
+    tag_data, _ = fetch(urljoin(source['url'], '../object/tag.json'))
+    tags = {key for key, tag in json.loads(tag_data).items() if BRAND.search(tag.get('name', ''))}
+    return magazine(body, source, tags), headers
+
+
+def magazine_detail(row, source, fetch):
+    endpoint = urljoin(source['url'], '../detail/articles/' + row.external_id + '.json')
+    body, _ = fetch(endpoint)
+    article = json.loads(body)
+    if str(article.get('_id')) != row.external_id or title_key(article.get('title')) != title_key(row.title):
+        raise ValueError('Magazine article does not match index')
+    return article.get('body', '')
 
 
 def radio(body, source):
@@ -144,8 +194,9 @@ def film(body, source):
         key = item['id']
         url = f'https://movie-umamusume.jp/news/article/index.html?post_id={key}'
         title = soup(item['title']['rendered']).get_text(' ', strip=True)
+        markup = item['content']['rendered']
         rows.append(candidate(source, key, title, url, item['date'], assigned=True,
-                              updated=iso_day(item['modified']), body=excerpt(item['content']['rendered'])))
+                              updated=iso_day(item['modified']), body=excerpt(markup), body_html=markup))
     return rows
 
 
@@ -173,7 +224,15 @@ def html_archive_detail(body, row, source):
     content = soup(body).select_one(source['html']['body'])
     if content is None:
         raise ValueError('Official news article body missing')
-    return excerpt(str(content))
+    return content.decode_contents()
+
+
+def radio_detail(row, source, fetch):
+    body, _ = fetch(row.url)
+    content = soup(body).select_one('.entry_main')
+    if content is None:
+        raise ValueError('Radio article body missing')
+    return content.decode_contents()
 
 
 def exhibition(body, source):
@@ -194,10 +253,9 @@ def exhibition(body, source):
             # The organizer's index uses anchors for distinct content areas.
             links = [link.get('href', '') for link in update.select('a[href]')]
             suffix = next((link.lstrip('#').rstrip('/') for link in links if re.fullmatch(r'[#a-z]+/?', link)), 'update')
-        details = '　'.join(clean(fields[label].get_text(' ', strip=True)) for label in ('会期', '会場'))
         rows.append(candidate(source, day + '-' + suffix, source['subject_label'] + ' ' + title,
                               source['url'] + '#' + suffix if suffix in {'map', 'ticket'} else source['url'],
-                              day, assigned=True, distinct_url=False, body=title + '　' + details))
+                              day, assigned=True, distinct_url=False, body=title, body_html=str(update)))
     return rows
 
 
@@ -209,11 +267,22 @@ def global_portal(body, source):
     for item in page['information_list']:
         key = item['announce_id']
         markup = item.get('message', '')
-        rows.append(candidate(source, key, item['title'], f'https://umamusume.com/news/{key}/',
+        title = soup(item['title']).get_text(' ', strip=True)
+        rows.append(candidate(source, key, title, f'https://umamusume.com/news/{key}/',
                               item['post_at'], body=excerpt(markup), assigned=True, language='en',
                               evidence=clean(soup(markup).get_text(' ', strip=True))[:2500],
                               updated=iso_day(item['update_at']) if item.get('update_at') else ''))
     return rows, bool(page.get('show_more_button'))
+
+
+def global_detail(row, source, fetch):
+    endpoint = urljoin(source['url'], 'pr_info_detail?format=json')
+    body, _ = fetch(endpoint, payload={'announce_id': int(row.external_id)})
+    response = json.loads(body)
+    article = response.get('detail') or {}
+    if response.get('response_code') != 1 or str(article.get('announce_id')) != row.external_id:
+        raise ValueError('English portal article does not match index')
+    return article.get('message', '')
 
 
 def html_next_page(body, source):
@@ -286,12 +355,19 @@ def global_pages(source, fetch, previous, since):
     return list(found.values()), {}
 
 
+def html_detail(read):
+    def load(row, source, fetch):
+        body, _ = fetch(row.url)
+        return read(body, row, source)
+    return load
+
+
 ADAPTERS = {
-    'prtimes': Adapter(prtimes_pages, press_detail),
-    'magazine': Adapter(single_page(magazine)),
-    'radio': Adapter(radio_pages),
+    'prtimes': Adapter(prtimes_pages, html_detail(press_detail)),
+    'magazine': Adapter(magazine_pages, magazine_detail),
+    'radio': Adapter(radio_pages, radio_detail),
     'film': Adapter(single_page(film)),
-    'html-archive': Adapter(single_page(html_archive), html_archive_detail),
+    'html-archive': Adapter(single_page(html_archive), html_detail(html_archive_detail)),
     'exhibition': Adapter(single_page(exhibition)),
-    'global': Adapter(global_pages),
+    'global': Adapter(global_pages, global_detail),
 }

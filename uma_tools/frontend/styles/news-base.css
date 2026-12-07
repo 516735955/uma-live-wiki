@@ -27,15 +27,17 @@
         .news-hero-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #ecebf3; }
         .news-hero-body { flex: 1; padding: 13px 16px 15px; }
         .news-hero-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-        .news-hero-tag {
-            display: inline-block; padding: 2px 9px; border-radius: 999px;
-            font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #fff;
+        .news-category {
+            --category-accent: var(--brand);
+            display: inline-block; justify-self: start;
+            padding: 2px 9px; border-radius: 999px;
+            border: 1px solid color-mix(in srgb, var(--category-accent) 34%, var(--card));
+            background: color-mix(in srgb, var(--category-accent) 13%, var(--card));
+            color: var(--text); white-space: nowrap;
+            font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em;
         }
-        .news-hero-tag.media,
-        .news-hero-tag.event, .news-hero-tag.anime, .news-hero-tag.exhibit,
-        .news-hero-tag.manga, .news-hero-tag.programme, .news-hero-tag.behind { background: var(--brand); }
-        .news-hero-tag.game { background: #5b7bd5; }
-        .news-hero-tag.cd { background: #2a9d8f; }
+        .news-category.game, .news-category.anime, .news-category.programme { --category-accent: #5b7bd5; }
+        .news-category.cd, .news-category.exhibit, .news-category.behind { --category-accent: #2a9d8f; }
         .news-hero-date { font-size: 0.74em; color: var(--text-3); font-variant-numeric: tabular-nums; margin-bottom: 5px; }
         .news-hero-title {
             font-size: 1em; font-weight: 700; color: var(--text); line-height: 1.45;
@@ -68,22 +70,13 @@
             cursor: default; padding-top: 4px; padding-bottom: 8px;
             border-bottom: 1px solid var(--border-strong);
             font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;
-            color: var(--text-3); text-transform: uppercase;
+            color: var(--text-2); text-transform: uppercase;
         }
         .news-row-head:hover { background: transparent; }
         .nw-d {
             font-size: 0.78rem; color: var(--text-3);
             font-variant-numeric: tabular-nums; white-space: nowrap;
         }
-        .nw-t {
-            display: inline-block; justify-self: start;
-            padding: 2px 10px; border-radius: 999px;
-            font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #fff;
-            white-space: nowrap;
-        }
-        .nw-t.media { background: var(--brand); }
-        .nw-t.game { background: #5b7bd5; }
-        .nw-t.cd { background: #2a9d8f; }
         .nw-title {
             font-size: 0.95rem; font-weight: 600; color: var(--text);
             line-height: 1.45; min-width: 0;
@@ -98,7 +91,7 @@
             }
             .news-row-head { display: none; }
             .nw-d { flex: 0 0 auto; }
-            .nw-t { flex: 0 0 auto; }
+            .news-category { flex: 0 0 auto; }
             .nw-title { flex: 1 1 100%; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; margin-top: 2px; }
         }
 

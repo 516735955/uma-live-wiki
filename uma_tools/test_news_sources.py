@@ -3,7 +3,7 @@
 import unittest
 from dataclasses import replace
 
-from news_source_adapters import Candidate, global_portal, read_offsets
+from news_source_adapters import Candidate, article_html, global_portal, read_offsets
 from news_source_rules import canonical_url, editorial
 from sync_news_sources import duplicate
 
@@ -14,6 +14,16 @@ def item(title, body='', source='cygames-press', language='ja'):
 
 
 class EditorialRulesTest(unittest.TestCase):
+    def test_source_body_keeps_original_order_and_absolutizes_article_links(self):
+        markup = ('<div class="article"><h3>日程</h3><p>18:40<br>出演者</p>'
+                  '<ul><li><a href="../cast/">詳細</a></li></ul>'
+                  '<table><tr><td colspan="2">会場</td></tr></table>'
+                  '<script>placeholder()</script></div>')
+        self.assertEqual(article_html(markup, 'https://example.org/news/article/'),
+                         '<div><h3>日程</h3><p>18:40<br/>出演者</p>'
+                         '<ul><li><a href="https://example.org/news/cast/">詳細</a></li></ul>'
+                         '<table><tr><td colspan="2">会場</td></tr></table></div>')
+
     def test_event_substance_and_routine_ticket_suppression(self):
         for title, expected in (
             ('『ウマ娘』ロンドン公演の詳細を発表！', 'event'),

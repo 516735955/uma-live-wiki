@@ -7,7 +7,6 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from hashlib import sha256
-from html import escape
 import json
 import os
 from pathlib import Path
@@ -19,7 +18,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from news_database import NewsDatabase
-from news_source_adapters import ADAPTERS, iso_day
+from news_source_adapters import ADAPTERS, article_html, iso_day, soup
 from news_source_rules import canonical_url, editorial, nearby_day, title_key
 
 
@@ -135,35 +134,43 @@ def remember_state(archive, row, status, reason='', key=None):
             (row.source, row.external_id, row.url, row.title, row.published, row.updated, status, reason, key, time.time()))
 
 
-def archive_article(archive, row, source, category, overrides):
+def reviewed_translation(detail, entry):
+    source = detail['message']
+    translated = entry.get('message_zh', '')
+    revision = sha256((detail['title'] + '\n' + source).encode('utf-8')).hexdigest()
+    if (entry.get('source_revision') == revision and entry.get('title_zh') and translated
+            and re.findall(r'<[^>]+>', source) == re.findall(r'<[^>]+>', translated)):
+        return {'title_zh': entry['title_zh'], 'message_zh': translated}
+    return None
+
+
+def archive_article(archive, row, source, category, translations=None):
     key = identity(row)
     detail = {'announce_id': key, 'source': 'supplemental', 'post_at': row.published,
-              'title': row.title, 'message': '<p>' + escape(row.body, quote=False) + '</p>',
+              'title': row.title, 'message': row.body_html,
               'url': row.url, 'category': category, 'source_name': source['name'],
-              'original_language': row.language, 'excerpt': True}
+              'original_language': row.language}
     if source.get('region'):
         detail['region'] = source['region']
     if row.updated:
         detail['update_at'] = row.updated
-    translated = overrides.get(row.source + ':' + row.external_id, {})
-    reviewed = None
-    source_revision = sha256((row.title + '\n' + row.body).encode('utf-8')).hexdigest()
-    if translated.get('source_revision') == source_revision:
-        reviewed = {'title_zh': translated['title_zh'], 'message_zh': '<p>' + escape(translated['summary_zh'], quote=False) + '</p>'}
+    reviewed = reviewed_translation(detail, (translations or {}).get(key, {}))
     previous = (archive.get(key) or {}).get('detail', {})
     complete = previous.get('translation_state') == 'complete'
     if (previous and previous.get('translation_owner') not in ('merged', 'source_hold')
-            and all(previous.get(field) == value for field, value in detail.items()) and (complete or not reviewed)):
+            and not previous.get('excerpt') and all(previous.get(field) == value for field, value in detail.items())):
+        if reviewed and any(previous.get(field) != value for field, value in reviewed.items()):
+            archive.translate(key, previous['archive_revision'], {**detail, **reviewed}, 'assistant')
+            return key, 'published', True
         return key, 'published' if complete else 'accepted', False
-    data = archive.put(key, {'detail': detail}, owner='assistant' if reviewed else 'baidu',
-                       track_topics=True, published_topics={'date': row.published, **source.get('topics', {})},
-                       reviewed=reviewed)
-    if reviewed and data['detail']['translation_state'] != 'complete':
+    data = archive.put(key, {'detail': detail}, owner='assistant' if reviewed else 'baidu', reviewed=reviewed, track_topics=True,
+                       published_topics={'date': row.published, **source.get('topics', {})})
+    if reviewed and any(data['detail'].get(field) != value for field, value in reviewed.items()):
         data = archive.translate(key, data['detail']['archive_revision'], {**detail, **reviewed}, 'assistant')
     return key, 'published' if data['detail']['translation_state'] == 'complete' else 'accepted', True
 
 
-def process_source(archive, source, rows, since, aliases, indexes, reviewed, backfill, force):
+def process_source(archive, source, rows, since, aliases, indexes, backfill, force, translations):
     counts = Counter()
     urls, titles, remember = indexes
     selected = []
@@ -185,10 +192,12 @@ def process_source(archive, source, rows, since, aliases, indexes, reviewed, bac
     categories = source.get('categories', ())
     for row in selected:
         old = stored.get(row.external_id)
-        kind, reason = editorial(row, categories)
-        # A headline without a lead may become eligible after checking the publisher's article.
+        previous = (archive.get(identity(row)) or {}).get('detail', {}) if old and old['article_key'] == identity(row) else {}
+        legacy = (old and old['state'] in ('published', 'failed') and previous.get('excerpt')
+                  and previous.get('title') == row.title)
+        kind, reason = (previous['category'], '') if legacy else editorial(row, categories)
         needs_body = detail_reader and kind != 'rejected'
-        if needs_body and not (force or not old or old['state'] == 'failed' or
+        if needs_body and not (force or legacy or not old or old['state'] == 'failed' or
                                (old['state'] == 'review' and kind != 'review') or
                                old['title'] != row.title or old['published'] != row.published or
                                checked - old['checked_at'] >= 7 * 86400):
@@ -199,23 +208,29 @@ def process_source(archive, source, rows, since, aliases, indexes, reviewed, bac
                 counts['deferred'] += 1
                 continue
             details.append(row)
-        run.append((row, kind, reason, needs_body))
+        run.append((row, kind, reason, needs_body, legacy))
     with ThreadPoolExecutor(max_workers=3) as pool:
-        loads = {row.external_id: pool.submit(fetch, row.url) for row in details}
-        for row, kind, reason, needs_body in run:
+        loads = {row.external_id: pool.submit(detail_reader, row, source, fetch) for row in details}
+        for row, kind, reason, needs_body, legacy in run:
             old = stored.get(row.external_id)
-            if needs_body:
-                try:
-                    body, _ = loads[row.external_id].result()
-                    row = replace(row, body=detail_reader(body, row, source))
-                    kind, reason = editorial(row, categories)
-                except (OSError, ValueError) as error:
-                    remember_state(archive, row, 'failed', str(error)[:160], old['article_key'] if old else None)
+            if kind != 'rejected':
+                if needs_body:
+                    try:
+                        row = replace(row, body_html=loads[row.external_id].result())
+                    except (OSError, ValueError, TypeError, AttributeError) as error:
+                        remember_state(archive, row, 'failed', str(error)[:160], old['article_key'] if old else None)
+                        counts['failed'] += 1
+                        continue
+                markup = article_html(row.body_html, row.url)
+                if not markup:
+                    remember_state(archive, row, 'failed', '来源未提供可验证的正文', old['article_key'] if old else None)
                     counts['failed'] += 1
                     continue
-            if kind in ('rejected', 'review') or len(row.body) < 24:
-                if kind not in ('rejected', 'review'):
-                    kind, reason = 'review', '摘要信息不足'
+                body = soup(markup).get_text(' ', strip=True)
+                row = replace(row, body=body, evidence=body, body_html=markup)
+                if not legacy:
+                    kind, reason = editorial(row, categories)
+            if kind in ('rejected', 'review'):
                 remember_state(archive, row, kind, reason, old['article_key'] if old else None)
                 counts[kind] += 1
                 continue
@@ -227,7 +242,7 @@ def process_source(archive, source, rows, since, aliases, indexes, reviewed, bac
                 status = 'linked'
                 changed = not old or old['state'] != status or old['article_key'] != target
             else:
-                target, status, changed = archive_article(archive, row, source, kind, reviewed)
+                target, status, changed = archive_article(archive, row, source, kind, translations)
             remember_state(archive, row, status, key=target)
             remember(target, row.title, row.published, row.url)
             counts[status if changed else 'unchanged'] += 1
@@ -240,7 +255,7 @@ def save_source(archive, key, state):
                            (key, json.dumps(state, ensure_ascii=False)))
 
 
-def sync(archive, config, curation, reviewed, runtime, wanted, backfill, force):
+def sync(archive, config, curation, runtime, wanted, backfill, force, translations):
     now = datetime.now(timezone.utc)
     since = (now.date() - timedelta(days=45)).isoformat()
     states = {row['id']: json.loads(row['state']) for row in archive.db.execute('SELECT * FROM news_source_pages')}
@@ -264,8 +279,7 @@ def sync(archive, config, curation, reviewed, runtime, wanted, backfill, force):
             rows, headers = adapter.read(source, fetch, validators, floor)
             if not rows:
                 raise ValueError('Publisher index returned no recognizable articles')
-            counts = process_source(archive, source, rows, floor, curation['same_news'], indexes,
-                                    reviewed, historical, force)
+            counts = process_source(archive, source, rows, floor, curation['same_news'], indexes, historical, force, translations)
             totals.update(counts)
             stamp = time.time()
             incomplete = counts['failed'] or counts['deferred']
@@ -311,13 +325,13 @@ def main():
                                          'error': state.get('error'), 'backfill_pending': state.get('backfill_pending', False)},
                                         ensure_ascii=False))
         for row in archive.db.execute("""SELECT source, external_id, published, state, reason, title, url
-               FROM news_source_items WHERE state IN ('review','failed') ORDER BY published DESC LIMIT 45"""):
+               FROM news_source_items WHERE state IN ('review','failed') ORDER BY state,published DESC"""):
             print(' | '.join(row))
     else:
         curation = json.loads((DATA / 'news_source_curation.json').read_text(encoding='utf-8'))
         file = DATA / 'news_source_translations.json'
-        reviewed = json.loads(file.read_text(encoding='utf-8')) if file.is_file() else {}
-        counts = sync(archive, config, curation, reviewed, runtime, args.source, args.backfill, args.force)
+        translations = json.loads(file.read_text(encoding='utf-8')) if file.is_file() else {}
+        counts = sync(archive, config, curation, runtime, args.source, args.backfill, args.force, translations)
         return bool(counts['source_error'] or (args.backfill and counts['failed']))
     return 0
 
