@@ -6,20 +6,22 @@ if (route && !document.getElementById('uma-album-entry') && window.UmaApi?.hasRe
     headers: { Accept: 'application/json' },
     cache: 'no-cache',
     signal: AbortSignal.timeout(8000)
-  }).then(async result => {
+  }).then(result => {
     if (!result.ok) return null;
-    if (route.path.startsWith('/api/catalog/albums?')) {
-      const data = await result.clone().json();
-      const previews = data.items?.[0]?.cover_previews;
-      if (previews) {
-        const preload = document.createElement('link');
-        preload.rel = 'preload';
-        preload.as = 'image';
-        preload.href = previews['320'];
-        preload.imageSrcset = Object.entries(previews).map(([width, url]) => url + ' ' + width + 'w').join(', ');
-        preload.imageSizes = '(max-width: 600px) 46vw, (max-width: 1024px) 31vw, 280px';
-        document.head.append(preload);
-      }
+    if (route.path.startsWith('/api/catalog/anime?') && new URLSearchParams(route.path.split('?')[1]).get('scope') === 'work-episodes') {
+      result.clone().json().then(data => {
+        const cover = data.works?.[0]?.cover;
+        if (!/^\/uma_tools\/img\/anime\/[\w/-]+\.(?:png|jpe?g|webp)$/.test(cover || '')) return;
+        const asset = cover + (document.querySelector('meta[name="uma-release"]') ? '' : '?v=local');
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.fetchPriority = 'high';
+        link.imageSrcset = [160, 480, 960, 1440].map(width =>
+          '/api/image?path=' + encodeURIComponent(asset) + '&w=' + width + ' ' + width + 'w').join(', ');
+        link.imageSizes = '(max-width: 700px) 240px, (max-width: 1280px) 30vw, 400px';
+        document.head.append(link);
+      }).catch(() => {});
     }
     return result;
   }).catch(() => null);
