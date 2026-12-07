@@ -9,6 +9,7 @@ const roleCredit = /\bCV[.：:\s]|[（(][^）)]{1,24}役[）)]/i;
 const characterContext = /育成|ウマ娘|赛马娘|ガチャ|卡池|サポート|支援卡|主人公|漫画|コミック|キャラクター/;
 const musicContext = /楽曲|主題歌|挿入歌|新曲|曲名|収録|配信|音源|ストリーミング|单曲|主题曲|原声带|mv/i;
 const fields = ['event', 'character', 'voice', 'album', 'song', 'anime'];
+const programmeOrdinal = /(?:第\s*(\d+)\s*(?:回|期)|(?:\bvol\.?|#)\s*(\d+))/gi;
 
 function distinctNames(rows) {
   const found = new Map();
@@ -43,6 +44,20 @@ function createTopicMatcher(store, anime) {
   const eventSources = new Map();
   const events = distinctNames([...store.eventsById.values()].map(row => [eventId(row.id), [row.title_ja, row.title].filter(Boolean)
     .flatMap(name => [stripBrand(name), stripBrand(name).replace(/\s*day\s*\d+.*$/i, '')])]));
+  const numberedProgrammes = new Map();
+  for (const row of store.eventsById.values()) {
+    if (row.kind !== 'official_program') continue;
+    for (const title of [row.title_ja, row.title]) {
+      const name = fold(title);
+      const ordinal = [...name.matchAll(programmeOrdinal)][0];
+      if (!ordinal) continue;
+      const series = compact(name.slice(0, ordinal.index));
+      if (series.length < 6) continue;
+      const key = series + ':' + Number(ordinal[1] || ordinal[2]);
+      if (!numberedProgrammes.has(key)) numberedProgrammes.set(key, new Set());
+      numberedProgrammes.get(key).add(eventId(row.id));
+    }
+  }
   for (const row of store.eventsDoc.events) {
     for (const source of row.sources || []) {
       if (!['official_announcement','official_youtube','eventernote'].includes(source.kind)) continue;
@@ -82,6 +97,18 @@ function createTopicMatcher(store, anime) {
     const eventNames = events.filter(([name]) => name.length >= 8 && inTitle(name));
     for (const [name, id] of eventNames) {
       if (!eventNames.some(([other, otherId]) => id !== otherId && other.length > name.length && other.includes(name))) selected.event.add(id);
+    }
+    if (!selected.event.size) {
+      const episodeNumbers = new Set([...fold(title).matchAll(programmeOrdinal)].map(match => Number(match[1] || match[2])));
+      if (episodeNumbers.size === 1) {
+        const number = [...episodeNumbers][0];
+        const matches = new Set();
+        for (const [key, ids] of numberedProgrammes) {
+          const [series, ordinal] = key.split(':');
+          if (Number(ordinal) === number && inTitle(series)) for (const id of ids) matches.add(id);
+        }
+        if (matches.size === 1) selected.event.add([...matches][0]);
+      }
     }
     if (/開催|公演|出走|出演|\bevent\b|イベント/i.test(sourceTitle)) {
       for (const match of String(detail.message || '').matchAll(/<a\s[^>]*\bhref\s*=\s*["']([^"']+)["']/gi)) {

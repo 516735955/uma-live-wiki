@@ -4,8 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 import json
 import re
-from urllib.parse import parse_qs, urljoin, urlsplit
-from xml.etree import ElementTree
+from urllib.parse import urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -25,6 +24,7 @@ class Candidate:
     language: str = 'ja'
     evidence: str = ''
     distinct_url: bool = True
+    reference_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -61,21 +61,25 @@ def candidate(source, key, title, url, published, **extra):
     return Candidate(source['id'], str(key), clean(title), canonical_url(url), iso_day(published), **extra)
 
 
-def prtimes(body, source):
-    root = ElementTree.fromstring(body)
-    company = int(parse_qs(urlsplit(source['url']).query)['company_id'][0])
+def prtimes_page(body, source, offset):
+    response = json.loads(body)
+    data = response.get('data')
+    if response.get('status') != 200 or not isinstance(data, dict) or not isinstance(data.get('data'), list):
+        raise ValueError('Invalid PR TIMES publisher response')
+    total = int(data['total'])
+    items = data['data']
+    if not items and offset < total:
+        raise ValueError('PR TIMES publisher page ended before its reported total')
     rows = []
-    for item in root.findall('{http://purl.org/rss/1.0/}item'):
-        item_url = item.findtext('{http://purl.org/rss/1.0/}link', '')
-        title = item.findtext('{http://purl.org/rss/1.0/}title', '')
-        stamp = item.findtext('{http://purl.org/dc/elements/1.1/}date', '')
-        press_id = re.fullmatch(r'https://prtimes\.jp/main/html/rd/p/0*(\d+)\.0*(\d+)\.html/?', item_url)
-        if press_id and int(press_id[2]) == company and title and stamp:
-            rows.append(candidate(source, press_id[1], title, item_url, stamp))
-    return rows
+    for item in items:
+        url = urljoin(source['url'], item['url'])
+        if urlsplit(url).hostname != urlsplit(source['url']).hostname:
+            raise ValueError('Unexpected PR TIMES publisher link')
+        rows.append(candidate(source, item['id'], item['title'], url, item['release_comple_date']))
+    return rows, offset + len(items) < total
 
 
-def press_detail(body, row):
+def press_detail(body, row, source):
     root = soup(body)
     article = root.select_one('article')
     if not article:
@@ -84,7 +88,8 @@ def press_detail(body, row):
     if not title or title_key(title.get('content', '')) != title_key(row.title):
         raise ValueError('Press release title does not match index')
     # Keep substantive paragraphs, excluding the company attribution and boilerplate.
-    paragraphs = [clean(p.get_text(' ', strip=True)) for p in article.select('p')]
+    content = article.select_one('#press-release-body') or article
+    paragraphs = [clean(p.get_text(' ', strip=True)) for p in content.select('p') if p.get_text(strip=True)]
     if BOOK_DIGEST.search(row.title):
         paragraphs = [p for p in paragraphs if BRAND.search(p)]
     if re.search(r'ファウンディングパートナー|オフィシャルイベントパートナー', row.title):
@@ -94,6 +99,8 @@ def press_detail(body, row):
             paragraphs = activation
     body_text = excerpt(''.join('<p>' + escape_text(p) + '</p>' for p in paragraphs
                                 if p and not BOILERPLATE.match(p)))
+    if len(body_text) < 35:
+        body_text = excerpt(escape_text(clean(content.get_text(' ', strip=True))))
     if len(body_text) < 35:
         raise ValueError('Press release excerpt missing')
     return body_text
@@ -140,6 +147,33 @@ def film(body, source):
         rows.append(candidate(source, key, title, url, item['date'], assigned=True,
                               updated=iso_day(item['modified']), body=excerpt(item['content']['rendered'])))
     return rows
+
+
+def html_archive(body, source):
+    rules = source['html']
+    rows = []
+    for item in soup(body).select(rules['entry']):
+        link = item if item.name == 'a' else item.select_one(rules['link'])
+        stamp = item.select_one(rules['date'])
+        title = item.select_one(rules['title'])
+        if not link or not link.get('href') or not stamp or not title:
+            continue
+        url = urljoin(source['url'], link['href'])
+        if urlsplit(url).hostname != urlsplit(source['url']).hostname:
+            continue
+        slug = urlsplit(url).path.rstrip('/').rsplit('/', 1)[-1]
+        key = re.sub(r'[^a-z0-9]+', '-', slug.removesuffix('.html').lower()).strip('-')
+        reference_only = not urlsplit(url).path.startswith(urlsplit(source['url']).path)
+        rows.append(candidate(source, key, title.get_text(' ', strip=True), url, stamp.get_text(' ', strip=True),
+                              assigned=True, reference_only=reference_only))
+    return rows
+
+
+def html_archive_detail(body, row, source):
+    content = soup(body).select_one(source['html']['body'])
+    if content is None:
+        raise ValueError('Official news article body missing')
+    return excerpt(str(content))
 
 
 def exhibition(body, source):
@@ -192,47 +226,72 @@ def html_next_page(body, source):
 
 
 def single_page(parse):
-    def read(source, fetch, previous, since, pages):
+    def read(source, fetch, previous, since):
         body, headers = fetch(source['url'], previous)
         return parse(body, source), headers
     return read
 
 
-def radio_pages(source, fetch, previous, since, pages):
+def radio_pages(source, fetch, previous, since):
     url = source['url']
     body, headers = fetch(url, previous)
     rows = radio(body, source)
     seen = {url}
-    while len(seen) < pages and (not rows or min(row.published for row in rows) >= since):
+    page_rows = rows
+    while not since or not page_rows or max(row.published for row in page_rows) >= since:
         target = html_next_page(body, source)
-        if not target or target in seen:
+        if not target:
             break
+        if target in seen:
+            raise ValueError('Search pagination repeats a previously read page')
         seen.add(target)
         body, _ = fetch(target)
-        rows.extend(radio(body, source))
+        page_rows = radio(body, source)
+        if not page_rows:
+            raise ValueError('Search pagination returned no recognizable articles')
+        rows.extend(page_rows)
     return rows, headers
 
 
-def global_pages(source, fetch, previous, since, pages):
-    found = []
-    for label, page_limit in ((3, pages), (0, min(pages, 2))):
-        for page in range(page_limit):
-            body, headers = fetch(source['url'], payload={'announce_label': label, 'limit': 50, 'offset': 50 * page})
-            rows, has_next = global_portal(body, source)
-            if label == 0:
-                rows = [row for row in rows if re.search(r'World Tour|collaboration|Concert|exhibition|Anime|'
-                                                        r'cancell?ation|cancell?ed|official broadcast', row.title, re.I)]
-            found.extend(rows)
-            if not has_next:
-                break
-    return found, headers
+def read_offsets(read_page, since):
+    results = []
+    seen = set()
+    offset = 0
+    while True:
+        rows, has_next = read_page(offset)
+        if has_next and not any(row.external_id not in seen for row in rows):
+            raise ValueError('Publisher pagination stopped returning new articles')
+        results.extend(rows)
+        seen.update(row.external_id for row in rows)
+        if not has_next or (since and rows and max(max(row.published, row.updated) for row in rows) < since):
+            return results
+        offset += len(rows)
+
+
+def prtimes_pages(source, fetch, previous, since):
+    def read_page(offset):
+        url = source['url'] + '?' + urlencode({'limit': 40, 'skip': offset})
+        body, _ = fetch(url)
+        return prtimes_page(body, source, offset)
+    return read_offsets(read_page, since), {}
+
+
+def global_pages(source, fetch, previous, since):
+    found = {}
+    for label in source['labels']:
+        def read_page(offset):
+            body, _ = fetch(source['url'], payload={'announce_label': label, 'limit': 50, 'offset': offset})
+            return global_portal(body, source)
+        found.update((row.external_id, row) for row in read_offsets(read_page, since))
+    return list(found.values()), {}
 
 
 ADAPTERS = {
-    'prtimes': Adapter(single_page(prtimes), press_detail),
+    'prtimes': Adapter(prtimes_pages, press_detail),
     'magazine': Adapter(single_page(magazine)),
     'radio': Adapter(radio_pages),
     'film': Adapter(single_page(film)),
+    'html-archive': Adapter(single_page(html_archive), html_archive_detail),
     'exhibition': Adapter(single_page(exhibition)),
     'global': Adapter(global_pages),
 }

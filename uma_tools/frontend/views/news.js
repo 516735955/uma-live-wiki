@@ -38,7 +38,7 @@ export const template = `
             <div v-else class="news-list">
                 <content-state v-if="newsError" state="error" subject="新闻" :retry="true" @retry="loadNews(true)"></content-state>
 
-                <div v-if="!newsError && (newsItems.length || newsLoading)" class="news-hero-grid">
+                <div v-if="!newsError && newsRange==='all' && newsType==='all' && !newsQuery && (newsItems.length || newsLoading)" class="news-hero-grid">
                     <template v-if="newsItems.length">
                         <a v-for="(n,i) in newsHero" :key="n.announce_id" class="news-hero-card" :href="routes.news(n.announce_id)" @click="newsLink($event,n.announce_id)" style="color:inherit;text-decoration:none">
                             <img class="news-hero-cover" v-media-src="newsHeroCover(n)" :alt="n.title" :loading="i === 0 ? 'eager' : 'lazy'" :fetchpriority="i === 0 ? 'high' : 'auto'" decoding="async">
@@ -65,7 +65,7 @@ export const template = `
                 <div v-if="!newsError" class="archive-toolbar">
                     <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="newsQuery" aria-label="搜索新闻标题或已归档正文" placeholder="搜索新闻标题或正文" autocomplete="off"><button v-if="newsQuery" type="button" @click.prevent="newsQuery=''" aria-label="清空搜索">×</button></label>
                     <div class="archive-controls">
-                        <ui-select v-model="newsRange" label="时间" :options="[{value:'all',label:'全部'},{value:'7',label:'7天内'},{value:'30',label:'30天内'},{value:'90',label:'90天内'}]"></ui-select>
+                        <ui-select v-model="newsRange" label="时间" :options="newsRangeOptions"></ui-select>
                         <ui-select v-model="newsType" label="类型" :options="newsTypeOptions"></ui-select>
                     </div>
                 </div>
@@ -101,4 +101,4 @@ export const template = `
                 </div>
             </div>
         `;
-bindings.push("newsTypeOptions");
+bindings.push("newsRangeOptions");

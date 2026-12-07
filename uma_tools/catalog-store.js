@@ -7,7 +7,7 @@ const catalogModel = require('./catalog-model');
 const crypto = require('crypto');
 const businessDate = require('./business-date');
 const searchText = require('./search-text');
-const { createClassification } = require('./music-classification');
+const { createClassification, albumWork } = require('./music-classification');
 const { projectEvents } = require('./event-presentation');
 const { neteaseTrackId } = require('./netease-audio');
 
@@ -85,22 +85,6 @@ function stableAlbumId(album) {
   const catalog = String((album && album.catalog) || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (catalog) return 'album-' + catalog;
   return 'album-' + crypto.createHash('sha1').update(normalize(album && album.name).replace(/ /g, '')).digest('hex').slice(0, 12);
-}
-
-function albumWork(name) {
-  const value = String(name || '');
-  if (/ANIMATION DERBY Season 2/.test(value)) return 's2';
-  if (/ANIMATION DERBY Season 3/.test(value)) return 's3';
-  if (/ANIMATION DERBY/.test(value)) return 's1';
-  if (/ROAD TO THE TOP/.test(value)) return 'rttp';
-  if (/新時代の扉/.test(value)) return 'movie';
-  if (/シンデレラグレイ|^超える$/.test(value)) return 'cinderella';
-  if (/うまよん/.test(value)) return 'yon';
-  if (/うまゆる/.test(value)) return 'yuru';
-  if (/STARTING GATE/.test(value)) return 'starting-gate';
-  if (/Solo Vocal Tracks/.test(value)) return 'solo-vocal';
-  if (/WINNING LIVE/.test(value)) return 'winning-live';
-  return 'other';
 }
 
 function albumType(value) {
@@ -446,7 +430,7 @@ function albumSummary(album) {
     catalog: album.catalog,
     type: album.type,
     neteaseAlbumId: album.neteaseAlbumId,
-    work: albumWork(album.name),
+    work: albumWork(album),
     search_text: musicSearchText([album.name, album.name_zh, ...(album.aliases || []), album.catalog, ...tracks].join(' '))
   };
 }
@@ -536,7 +520,7 @@ class CatalogStore {
     const [venueProfileText, venueLocalizationText] = await Promise.all([
       readOptional(VENUE_PROFILE_FILE), readOptional(VENUE_LOCALIZATION_FILE)
     ]);
-    const classifyAlbum = createClassification(classification, songsDoc.songs || [], albumWork);
+    const classifyAlbum = createClassification(classification, songsDoc.songs || []);
     const music = {
       creatorsById: new Map((musicCreatorsDoc.creators || []).map((creator) => [String(creator.id), creator])),
       get lyrics() { return (lyricsDoc ||= JSON.parse(texts[8])).versions || {}; },

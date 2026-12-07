@@ -866,7 +866,10 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
         # The committed snapshot remains authoritative when the supplementary
         # archive is temporarily unavailable.
         source_errors.append('supplementary program archive: ' + type(error).__name__)
-    programs.extend(pipeline_archives.official_radio_programs(existing_programs))
+    try:
+        programs.extend(pipeline_archives.official_radio_programs(existing_programs))
+    except (OSError, ValueError) as error:
+        source_errors.append('broadcaster news index: ' + type(error).__name__)
     character_metadata = [metadata for metadata in fetched_metadata if is_pakatube_character_program(metadata.get("title") or "")]
     character_groups: dict[str, list[dict[str, pipeline_common.Any]]] = pipeline_common.defaultdict(list)
     for metadata in character_metadata:

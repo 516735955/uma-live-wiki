@@ -79,7 +79,7 @@ GitHub `event-sync` 负责活动与官方节目的上游采集，北京时间 03
 
 新闻详情只读取 SQLite 中的日文原文和中文译文；页面中日切换不改变 URL，每次打开默认中文。历史文章由助手翻译后通过 `archive_news.py --import-translations` 导入。后续新增、修改的文章在后台翻译成功后固化，未变内容、同文段和仅图片或版式变化复用已完成译文。百度余额不足会持久暂停，其他临时错误按退避状态重试；访客访问不会调用百度。来源暂时不可达时保留已有完整归档。
 
-新闻补充源由现有 news 调度器调用 `uma_tools/sync_news_sources.py`，复用新闻 SQLite 和翻译队列。来源配置见 `data/news_sources.json`，同文来源和重点历史公告见 `data/news_source_curation.json`，人工确认的实体关系沿用 `data/news_topics.json`。使用 `python3 uma_tools/sync_news_sources.py --database /tmp/uma-news.sqlite --source cygames-press --backfill --force` 核对近 12 个月样本。使用同一数据库和 `--report` 检查来源状态及待判定候选。
+新闻补充源由现有 news 调度器调用 `uma_tools/sync_news_sources.py`，复用新闻 SQLite 和翻译队列。常规运行增量采集，`--backfill` 沿各来源的公开归档读到末页。使用 `python3 uma_tools/sync_news_sources.py --database /tmp/uma-news.sqlite --backfill` 回补全部已配置来源，可用 `--source` 重跑指定来源。使用同一数据库和 `--report` 核对覆盖日期、条数、失败项和待判定候选。来源配置见 `data/news_sources.json`，确认的同文关系见 `data/news_source_curation.json`，已维护的话题见 `data/news_topics.json`。
 
 百度凭据从环境变量 `BAIDU_APPID`、`BAIDU_SECRET` 或服务器本地 `uma_tools/baidu.conf.json` 读取；合作者在本地配置，或经 SSH 执行服务器更新命令。配置文件、SQLite、WAL/SHM 和运行状态不提供 HTTP 下载。`smoke_translation.js` 默认使用离线检查，只有显式传入 `--live` 才调用百度。
 

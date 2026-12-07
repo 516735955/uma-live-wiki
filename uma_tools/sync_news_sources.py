@@ -120,12 +120,13 @@ def duplicate(row, urls, titles, explicit, current):
 
 def remember_state(archive, row, status, reason='', key=None):
     with archive.db:
-        if status == 'linked':
+        if status in ('linked', 'rejected', 'review'):
             own = identity(row)
             published = archive.db.execute('SELECT 1 FROM published_news_source_articles WHERE article_key=?', (own,)).fetchone()
             if not published:
-                archive.db.execute('UPDATE articles SET owner=? WHERE key=?', ('merged', own))
-                archive.db.execute('DELETE FROM news_source_articles WHERE article_key=?', (own,))
+                archive.db.execute('UPDATE articles SET owner=? WHERE key=?', ('merged' if status == 'linked' else 'source_hold', own))
+                if status == 'linked':
+                    archive.db.execute('DELETE FROM news_source_articles WHERE article_key=?', (own,))
         archive.db.execute('''INSERT INTO news_source_items(source, external_id, url, title, published, source_updated,
             state, reason, article_key, checked_at) VALUES(?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(source,external_id) DO UPDATE SET url=excluded.url,title=excluded.title,
@@ -151,7 +152,7 @@ def archive_article(archive, row, source, category, overrides):
         reviewed = {'title_zh': translated['title_zh'], 'message_zh': '<p>' + escape(translated['summary_zh'], quote=False) + '</p>'}
     previous = (archive.get(key) or {}).get('detail', {})
     complete = previous.get('translation_state') == 'complete'
-    if (previous and previous.get('translation_owner') != 'merged'
+    if (previous and previous.get('translation_owner') not in ('merged', 'source_hold')
             and all(previous.get(field) == value for field, value in detail.items()) and (complete or not reviewed)):
         return key, 'published' if complete else 'accepted', False
     data = archive.put(key, {'detail': detail}, owner='assistant' if reviewed else 'baidu',
@@ -162,7 +163,7 @@ def archive_article(archive, row, source, category, overrides):
     return key, 'published' if data['detail']['translation_state'] == 'complete' else 'accepted', True
 
 
-def process_source(archive, source, rows, history, since, aliases, indexes, reviewed, backfill, force):
+def process_source(archive, source, rows, since, aliases, indexes, reviewed, backfill, force):
     counts = Counter()
     urls, titles, remember = indexes
     selected = []
@@ -171,7 +172,7 @@ def process_source(archive, source, rows, history, since, aliases, indexes, revi
         if not ARTICLE_ID.fullmatch(row.external_id) or row.external_id in seen or not row.title:
             continue
         seen.add(row.external_id)
-        if max(row.published, row.updated) < since and row.external_id not in history:
+        if since and max(row.published, row.updated) < since:
             continue
         selected.append(row)
     stored = {row['external_id']: row for row in archive.db.execute(
@@ -179,7 +180,7 @@ def process_source(archive, source, rows, history, since, aliases, indexes, revi
     checked = time.time()
     details = []
     run = []
-    budget = source.get('detail_budget', 12) * (4 if backfill else 1)
+    budget = None if backfill else source.get('detail_budget', 12)
     detail_reader = ADAPTERS[source['adapter']].detail
     categories = source.get('categories', ())
     for row in selected:
@@ -188,12 +189,13 @@ def process_source(archive, source, rows, history, since, aliases, indexes, revi
         # A headline without a lead may become eligible after checking the publisher's article.
         needs_body = detail_reader and kind != 'rejected'
         if needs_body and not (force or not old or old['state'] == 'failed' or
+                               (old['state'] == 'review' and kind != 'review') or
                                old['title'] != row.title or old['published'] != row.published or
                                checked - old['checked_at'] >= 7 * 86400):
             counts['unchanged'] += 1
             continue
         if needs_body:
-            if len(details) >= budget:
+            if budget is not None and len(details) >= budget:
                 counts['deferred'] += 1
                 continue
             details.append(row)
@@ -205,7 +207,7 @@ def process_source(archive, source, rows, history, since, aliases, indexes, revi
             if needs_body:
                 try:
                     body, _ = loads[row.external_id].result()
-                    row = replace(row, body=detail_reader(body, row))
+                    row = replace(row, body=detail_reader(body, row, source))
                     kind, reason = editorial(row, categories)
                 except (OSError, ValueError) as error:
                     remember_state(archive, row, 'failed', str(error)[:160], old['article_key'] if old else None)
@@ -240,7 +242,7 @@ def save_source(archive, key, state):
 
 def sync(archive, config, curation, reviewed, runtime, wanted, backfill, force):
     now = datetime.now(timezone.utc)
-    since = (now.date() - timedelta(days=365 if backfill else 45)).isoformat()
+    since = (now.date() - timedelta(days=45)).isoformat()
     states = {row['id']: json.loads(row['state']) for row in archive.db.execute('SELECT * FROM news_source_pages')}
     indexes = archive_indexes(archive, runtime)
     totals = Counter()
@@ -250,28 +252,29 @@ def sync(archive, config, curation, reviewed, runtime, wanted, backfill, force):
             continue
         previous = states.get(key, {})
         first = not previous.get('last_success')
-        historical = backfill or first or previous.get('backfill_pending', False)
+        historical = backfill or previous.get('backfill_pending', False)
         if not (force or backfill or first or previous.get('next_at', 0) <= time.time()):
             continue
-        floor = (now.date() - timedelta(days=365)).isoformat() if historical else since
+        floor = None if historical else since
         interval = source['interval_minutes'] * 60
-        history = {str(item) for item in curation['key_history'].get(key, [])}
         adapter = ADAPTERS[source['adapter']]
         check_again = previous.get('detail_check_at', 0) <= time.time() and adapter.detail is not None
         validators = None if force or historical or previous.get('retry_items') or check_again else previous
         try:
-            pages = source.get('max_pages', 1)
-            rows, headers = adapter.read(source, fetch, validators, floor, pages if historical else min(3, pages))
-            minimum = previous.get('index_count', 0) * 0.4 if historical or not previous.get('historical') else 0
-            if not rows or len(rows) < minimum:
-                raise ValueError(f'Source index unexpectedly shrank to {len(rows)} rows')
-            counts = process_source(archive, source, rows, history, floor, curation['same_news'], indexes,
+            rows, headers = adapter.read(source, fetch, validators, floor)
+            if not rows:
+                raise ValueError('Publisher index returned no recognizable articles')
+            counts = process_source(archive, source, rows, floor, curation['same_news'], indexes,
                                     reviewed, historical, force)
             totals.update(counts)
             stamp = time.time()
             incomplete = counts['failed'] or counts['deferred']
+            history_result = previous.get('history')
+            if historical and not incomplete:
+                history_result = {'oldest': min(row.published for row in rows), 'newest': max(row.published for row in rows),
+                                  'count': len({row.external_id for row in rows}), 'completed_at': stamp}
             save_source(archive, key, {**headers, 'last_success': stamp, 'next_at': stamp + min(interval, 900) if incomplete
-                        else stamp + interval, 'index_count': len(rows), 'historical': historical,
+                        else stamp + interval, 'index_count': len(rows), 'history': history_result,
                         'detail_check_at': stamp + 86400 if check_again else previous.get('detail_check_at', 0),
                         'retry_items': bool(incomplete), 'backfill_pending': bool(incomplete and historical),
                         'counts': dict(counts)})
@@ -283,7 +286,8 @@ def sync(archive, config, curation, reviewed, runtime, wanted, backfill, force):
                 continue
             failures = previous.get('failures', 0) + 1
             next_at = max(time.time() + min(86400, interval * 2 ** min(failures, 6)), retry_after(error))
-            save_source(archive, key, {**previous, 'next_at': next_at, 'failures': failures, 'error': str(error)[:200]})
+            save_source(archive, key, {**previous, 'next_at': next_at, 'failures': failures, 'error': str(error)[:200],
+                                       'backfill_pending': historical})
             totals['source_error'] += 1
             print(f'{key}: {error}', file=sys.stderr)
     return totals
@@ -294,7 +298,7 @@ def main():
     config = json.loads((DATA / 'news_sources.json').read_text(encoding='utf-8'))
     parser.add_argument('--database', default=os.environ.get('NEWS_ARCHIVE_FILE', DATA / 'auto_update' / 'news.sqlite'))
     parser.add_argument('--source', action='append', choices=[row['id'] for row in config['sources']])
-    parser.add_argument('--backfill', action='store_true', help='Scan the last 12 months and named historical items')
+    parser.add_argument('--backfill', action='store_true', help='Scan each selected source through its oldest available page')
     parser.add_argument('--force', action='store_true', help='Check now without conditional request validators')
     parser.add_argument('--report', action='store_true', help='Show existing source status and candidates needing review')
     args = parser.parse_args()
@@ -303,7 +307,9 @@ def main():
     if args.report:
         for row in archive.db.execute('SELECT id,state FROM news_source_pages ORDER BY id'):
             state = json.loads(row['state'])
-            print(row['id'], state.get('error') or json.dumps(state.get('counts', {}), ensure_ascii=False))
+            print(row['id'], json.dumps({'history': state.get('history'), 'counts': state.get('counts', {}),
+                                         'error': state.get('error'), 'backfill_pending': state.get('backfill_pending', False)},
+                                        ensure_ascii=False))
         for row in archive.db.execute("""SELECT source, external_id, published, state, reason, title, url
                FROM news_source_items WHERE state IN ('review','failed') ORDER BY published DESC LIMIT 45"""):
             print(' | '.join(row))
@@ -311,9 +317,10 @@ def main():
         curation = json.loads((DATA / 'news_source_curation.json').read_text(encoding='utf-8'))
         file = DATA / 'news_source_translations.json'
         reviewed = json.loads(file.read_text(encoding='utf-8')) if file.is_file() else {}
-        sync(archive, config, curation, reviewed, runtime, args.source, args.backfill, args.force)
-    archive.db.close()
+        counts = sync(archive, config, curation, reviewed, runtime, args.source, args.backfill, args.force)
+        return bool(counts['source_error'] or (args.backfill and counts['failed']))
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

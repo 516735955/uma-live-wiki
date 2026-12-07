@@ -100,6 +100,7 @@ def observe_cingray(observed_at: str) -> dict[str, Any]:
     from collect_anime_official import collect_cingray
 
     rows = [with_field_status({
+        "work_id": item["work_id"],
         "number": item["number"],
         "title_ja": item["title_ja"],
         "summary_ja": item["summary_ja"],
@@ -172,16 +173,30 @@ def candidates(portal: dict[str, Any], cingray: dict[str, Any], fullgate: dict[s
     return _append_source_field_changes(out, cingray, fullgate)
 
 
+def observed_work_id(document: dict[str, Any], unit: dict[str, Any], works: list[dict[str, Any]]) -> str:
+    if unit.get("work_id") or document.get("work_id"):
+        return unit.get("work_id") or document["work_id"]
+    url = str(document.get("source_url") or "").rstrip("/")
+    locations = [(str(work.get("official_url") or "").rstrip("/"), work["id"]) for work in works]
+    candidates = [(location, work_id) for location, work_id in locations if location and
+                  (url == location or url.startswith(location + "/"))]
+    if not candidates:
+        return ""
+    longest = max(len(location) for location, _ in candidates)
+    matches = {work_id for location, work_id in candidates if len(location) == longest}
+    return next(iter(matches)) if len(matches) == 1 else ""
+
+
 def _append_source_field_changes(out: list[dict[str, Any]], cingray: dict[str, Any], fullgate: dict[str, Any] | None) -> list[dict[str, Any]]:
     """Compare current source payloads with the prior snapshots without applying them."""
     previous = {
         "anime-cinderella-gray": _read_snapshot_units("cingray_story.json"),
         "anime-umayuru-fullgate": _read_snapshot_units("fullgate_story.json"),
     }
+    works = read_json(ANIME_DIR / "works.json").get("works") or []
     for document in (cingray, fullgate or {}):
-        default_work = "anime-cinderella-gray" if document is cingray else "anime-umayuru-fullgate"
         for unit in document.get("units") or []:
-            work_id = unit.get("work_id") or default_work
+            work_id = observed_work_id(document, unit, works)
             number = int(unit.get("number") or 0)
             old = previous.get(work_id, {}).get(number)
             if not old:
@@ -391,10 +406,12 @@ def _candidate_key(row: dict[str, Any]) -> tuple[Any, ...]:
 
 def _unknown_source_keys(*documents: dict[str, Any]) -> set[tuple[Any, ...]]:
     keys = set()
+    works = read_json(ANIME_DIR / "works.json").get("works") or []
     for document in documents:
-        default_work = "anime-cinderella-gray" if document.get("source_url", "").find("cinderella") >= 0 else "anime-umayuru-fullgate"
         for unit in document.get("units") or []:
-            work_id = unit.get("work_id") or default_work
+            work_id = observed_work_id(document, unit, works)
+            if not work_id:
+                continue
             number = int(unit.get("number") or 0)
             for field, status in (unit.get("field_status") or {}).items():
                 if status == "unknown":

@@ -12,7 +12,7 @@ function loadFrontend(context) {
   context.installUiMotion = () => () => {};
   const directory = path.join(__dirname, "frontend");
   const campaignSource = read(path.join(directory, "hero-campaign.js")).replace(/export (const|function) /g, '$1 ');
-  Object.assign(context, vm.runInContext('(function(){' + campaignSource + ';return {DARING_TACT_HERO_CONFIG,isDaringTactHeroActive,getDaringTactCrowned,setDaringTactCrowned,syncDaringTactBodyTheme,syncDaringTactRouteTheme,triggerDaringTactTransition};})()', context));
+  Object.assign(context, vm.runInContext('(function(){' + campaignSource + ';return {DARING_TACT_HERO_CONFIG,daringTactCharacterHref,isDaringTactHeroActive,getDaringTactCrowned,setDaringTactCrowned,syncDaringTactBodyTheme,syncDaringTactRouteTheme,triggerDaringTactTransition};})()', context));
   const shaderSource = read(path.join(directory, "campaigns", "daring-tact-shaders.js")).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + shaderSource + ';return {VERT_QUAD,FRAG_FLOW,FRAG_MAIN,createGlyphAtlasCanvas,createLoreAtlasCanvas,createProgram,createTexture,createFlowFbo};})()', context));
   const particleSource = read(path.join(directory, "campaigns", "daring-tact-particles.js")).replace(/export (const|function) /g, '$1 ');
@@ -40,7 +40,7 @@ function loadFrontend(context) {
   const topicSource = read(path.join(directory, 'news-topics.js')).replace(/export const /g, 'const ');
   Object.assign(context, vm.runInContext('(function(){' + topicSource + ';return {NewsTopics,RelatedNews};})()', context));
   const newsTypes = read(path.join(directory, 'news-taxonomy.js')).replace(/export (const|function) /g, '$1 ');
-  Object.assign(context, vm.runInContext('(function(){' + newsTypes + ';return {newsTypeOptions,newsTypeOf,newsTypeLabel};})()', context));
+  Object.assign(context, vm.runInContext('(function(){' + newsTypes + ';return {isNewsArchiveYear,recentNewsRanges,normalizeNewsRange,newsTypeOptions,newsTypeOf,newsTypeLabel};})()', context));
   const activitySource = read(path.join(directory, 'activity-components.js')).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + activitySource + ';return {ActivityTime,ActivityHistory};})()', context, { filename: 'activity-components.js' }));
   const routingUrlSource = read(path.join(directory, 'domains', 'routing-url.js')).replace(/export (const|function) /g, '$1 ');

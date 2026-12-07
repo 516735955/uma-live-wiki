@@ -37,8 +37,6 @@ python3 uma_tools/sync_anime_assets.py --check
 python3 uma_tools/update_anime.py --check
 python3 uma_tools/update_anime.py --observe
 python3 uma_tools/update_anime.py --observe --check-links
-python3 uma_tools/complete_anime_music_relations.py --write
-python3 uma_tools/reconcile_anime_music_recordings.py --write
 python3 uma_tools/complete_anime_horse_profiles.py --refresh-major --write
 ```
 
@@ -51,6 +49,8 @@ HTTP 可达性，并将结果区分为可达、需要登录或可能受地区/�
 HTTP 200 不代表完整播放可用，也不会因为检查结果自动删除观看入口。
 
 ## 资料口径
+
+逐集用曲存放在 `relations.json`，独立片中配乐记录存放在 `units.json`。版本信息以核实过的专辑曲目与录音关系为准，作词、作曲和编曲存放在 `../music/credits.json`。
 
 作品 Cast 与逐集 Cast 分开保存。逐集 Cast 只接受官方明确披露的当集署名，不能把作品总 Cast 复制到每一集。职员表按本次署名保存人物、职务和机构；机构没有独立人物页，也不表示人物的永久所属。作品级制作人员和逐集片尾署名分别呈现。
 

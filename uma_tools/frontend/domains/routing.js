@@ -1,5 +1,5 @@
 import { preloadPage } from "/uma_tools/frontend/pages.js";
-import { newsTypeOptions } from "/uma_tools/frontend/news-taxonomy.js";
+import { newsTypeOptions, normalizeNewsRange } from "/uma_tools/frontend/news-taxonomy.js";
 import { syncDaringTactRouteTheme } from "/uma_tools/frontend/hero-campaign.js";
 import {
   buildCanonicalRoutePath,
@@ -385,11 +385,7 @@ export function createRouting(deps) {
         if (seg[1]) return deps.openNews(decodeURIComponent(seg[1]));
         else {
           deps.newsQuery.value = url.searchParams.get("q") || "";
-          deps.newsRange.value = ["7", "30", "90"].includes(
-            url.searchParams.get("range"),
-          )
-            ? url.searchParams.get("range")
-            : "all";
+          deps.newsRange.value = normalizeNewsRange(url.searchParams.get("range"));
           deps.newsType.value = newsTypeOptions.some(option => option.value === url.searchParams.get("type"))
             ? url.searchParams.get("type")
             : "all";

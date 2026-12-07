@@ -439,9 +439,12 @@ export const DaringTactHero = {
         this.pointerDownPos = null;
         if (dx * dx + dy * dy > 49) return;
       }
-      triggerDaringTactTransition(() => {
-        this.$emit("open-character", DARING_TACT_HERO_CONFIG.characterId);
-      });
+      this.openCharacter();
+    },
+
+    openCharacter() {
+      if (this.isBanner) return;
+      triggerDaringTactTransition(() => this.$emit("open-character", DARING_TACT_HERO_CONFIG.characterId));
     },
 
     onStarEnter(star, index, event) {
@@ -506,8 +509,8 @@ export const DaringTactHero = {
       @pointermove="onPointerMove"
       @pointerdown="onPointerDown"
       @click="onStageClick"
-      @keydown.enter.self="!isBanner && $emit('open-character', 'daringtact')"
-      @keydown.space.self.prevent="!isBanner && $emit('open-character', 'daringtact')"
+      @keydown.enter.self="openCharacter"
+      @keydown.space.self.prevent="openCharacter"
     >
       <canvas ref="glCanvas" class="dt-hero-gl" aria-hidden="true"></canvas>
       <canvas ref="particlesCanvas" class="dt-hero-particles" aria-hidden="true"></canvas>

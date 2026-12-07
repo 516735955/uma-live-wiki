@@ -1,8 +1,9 @@
 (function (root, factory) {
-  const routes = factory();
-  if (typeof module === 'object' && module.exports) module.exports = routes;
+  const commonJS = typeof module === 'object' && module.exports;
+  const routes = factory(commonJS ? require('../data/album_work_filters') : root.UmaAlbumWorkFilters);
+  if (commonJS) module.exports = routes;
   if (root) root.UmaRoutes = routes;
-})(typeof window !== 'undefined' ? window : globalThis, function () {
+})(typeof window !== 'undefined' ? window : globalThis, function (albumWorkFilters) {
   'use strict';
 
   const language = 'zh-Hans';
@@ -17,13 +18,7 @@
     voiceActor: ['profile', 'songs', 'anime', 'events', 'news']
   });
   const sectionAliases = Object.freeze({ appearances: 'events' });
-  const albumWorks = [
-    {key:'s1',label:'动画 Season 1'}, {key:'s2',label:'动画 Season 2'}, {key:'s3',label:'动画 Season 3'},
-    {key:'rttp',label:'ROAD TO THE TOP'}, {key:'movie',label:'新時代の扉'}, {key:'cinderella',label:'芦毛灰姑娘'},
-    {key:'yon',label:'赛马娘四格'}, {key:'yuru',label:'摇曳马娘'},
-    {key:'pretty-gray',label:'摇曳马娘 Pretty Gray'}, {key:'fullgate',label:'摇曳马娘 Full Gate!'},
-    {key:'anniversary',label:'周年特别动画'}, {key:'game',label:'游戏'}, {key:'independent',label:'其他作品'},
-  ];
+  const albumWorks = (albumWorkFilters || []).map(({ key, label }) => ({ key, label }));
   const albumSeries = [
     {key:'starting-gate',label:'STARTING GATE'}, {key:'winning-live',label:'WINNING LIVE'},
     {key:'solo-vocal',label:'Solo Vocal Tracks'}, {key:'animation-derby',label:'ANIMATION DERBY'},

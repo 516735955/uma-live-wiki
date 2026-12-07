@@ -1,4 +1,239 @@
 {
+  "anime-season-one:20180420-04": {
+    "source_revision": "27ec9f1cdbf62eb603af29220f4c817bde2acfaea0a6a357620e43b5c75b229b",
+    "title_zh": "《赛马娘》将参加德岛 Machi★Asobi Vol.20",
+    "summary_zh": "现场将举行《Paka Radio！》动画版公开录音、声优谈话和动画第 5 话应援上映。公开录音安排在 2018 年 5 月 5 日。"
+  },
+  "anime-season-one:20180825-01": {
+    "source_revision": "30fca93260fb2a5366229de1d0e0b474bce478a184937946ae15f6d743c73c93",
+    "title_zh": "《赛马娘 Abema Stakes》第 6 期将介绍 2nd EVENT",
+    "summary_zh": "节目于 9 月 14 日在 AbemaTV 播出，由 2nd EVENT「Sound Fanfare！」的出演声优介绍这场 10 月 14 日公演。"
+  },
+  "cygames-magazine:1037631925": {
+    "source_revision": "085fb05ecf6635dcb61833820040d831eb33bc4487f9a18d18579a2c5cbaa79f",
+    "title_zh": "Cygames 动作捕捉团队介绍《赛马娘》的制作实例",
+    "summary_zh": "文章介绍 Cygames 自建动作捕捉工作室的由来、录制流程和团队分工，并以《赛马娘》说明动作捕捉如何用于游戏制作。"
+  },
+  "anime-season-one:20180309-01": {
+    "source_revision": "43699f83aa621822acfe81e612207695c69cbe1fb663de433979e4571606676a",
+    "title_zh": "《赛马娘》第一季公布电视和网络播出时间",
+    "summary_zh": "TOKYO MX、BS11 将于 4 月 1 日 24:00（日本时间）播出首集特辑，连续放映第 1、2 话。官网同时公布关西电视台、佐贺电视台及 AbemaTV 的播出安排。"
+  },
+  "anime-season-one:20180309-02": {
+    "source_revision": "5d9f456eb2362ec4f209f015225ac9f413a198b372ba7add10ec9e7fd6d9597f",
+    "title_zh": "《赛马娘》第一季主要声优谈作品看点",
+    "summary_zh": "和气杏未、高野麻里佳、Machico 等主要声优和训练员的配音演员冲野晃司，分享了他们希望观众留意的内容及开播前寄语。"
+  },
+  "anime-season-one:20180317-04": {
+    "source_revision": "9d114c67b7d56bb80c4b13f166490d8834458f23069b89002e3b5c18f39a3392",
+    "title_zh": "AT-X 确认播出《赛马娘》第一季",
+    "summary_zh": "AT-X 从 4 月 2 日 23:30（日本时间）起播。首播为一小时特辑，连续播出第 1、2 话。"
+  },
+  "anime-season-one:20180324-02": {
+    "source_revision": "9f3b36cf6199504544464115dddcf61bb16ec0fa36cc3ad2ffd9756bb3445805",
+    "title_zh": "《赛马娘》第一季公开特别周、无声铃鹿和东海帝王的角色海报",
+    "summary_zh": "三张角色海报均配有各自的宣传语。"
+  },
+  "anime-season-one:20180324-03": {
+    "source_revision": "221a30bb39846a7d851c10f6564e0a048fe87a97e494a497f10ac4e414da36b5",
+    "title_zh": "《赛马娘》第一季公开神鹰、草上飞和青云天空的角色海报",
+    "summary_zh": "三张角色海报均配有各自的宣传语。"
+  },
+  "anime-season-one:20180331-02": {
+    "source_revision": "53cc00248f7475c0cfbc3539ff94804cc435d26b9b9519a3a96e6aebe6d43076",
+    "title_zh": "《赛马娘》开播前在佐贺竞马场举办冠名赛",
+    "summary_zh": "2018 年 3 月 31 日，和气杏未、高野麻里佳和 Machico 到访佐贺竞马场，并与企划制作人石原章弘一起参加颁奖仪式。"
+  },
+  "anime-season-one:20180404-02": {
+    "source_revision": "d91946725a98964e3c60061d6fdb9f202b732320a025ce4df3c25f07a9bb98b9",
+    "title_zh": "《赛马娘》第一季公开伏特加、大和赤骥、黄金船和目白麦昆的角色海报",
+    "summary_zh": "这批海报以四位角色奔跑的画面搭配各自的宣传语。"
+  },
+  "anime-season-one:20180415-01": {
+    "source_revision": "7d9bb9e8d58f1548b19539ed7cc24be2863d87547d3622aa9ff66e6047ce9a69",
+    "title_zh": "《赛马娘》第一季公开无字幕片头与片尾",
+    "summary_zh": "官网公开了片头曲《Make debut!》和片尾曲《グロウアップ・シャイン！》的无字幕动画影像。"
+  },
+  "anime-season-one:20180914-06": {
+    "source_revision": "cdaf22793937d5008bd83ebe36214797e6e440e8361c64da0ecf44c09667c8fa",
+    "title_zh": "2nd EVENT「Sound Fanfare！」公开全部出场角色的主视觉",
+    "summary_zh": "继 Spica 队七人之后，官方公布本场活动其余出场角色的插画。"
+  },
+  "cygames-magazine:700658920": {
+    "source_revision": "92dc907deb1f4c9f622cf6368bd9b3cbb8d2e26a6415b14ba9128954ebaef653",
+    "title_zh": "《赛马娘》美术总监谈如何让角色显得真实",
+    "summary_zh": "Cygames Magazine 采访游戏美术总监，谈团队如何表现赛马娘的角色魅力，以及制作组希望如何呈现赛马这项运动。"
+  },
+  "cygames-press:570": {
+    "source_revision": "aa69afd55ed3d7d02d6e783b45b01a68aaf653feba9674e31e4685ae1da40785",
+    "title_zh": "《赛马娘》宣布首场巨蛋公演，4th EVENT EXTRA STAGE 于 11 月举行",
+    "summary_zh": "4th EVENT「SPECIAL DREAMERS!! EXTRA STAGE」定于 2022 年 11 月 5 日和 6 日举行。官方预告将采用新舞台和演出设计，并公开特别影像。"
+  },
+  "cygames-press:580": {
+    "source_revision": "264e31da3b6ee646f70def12016ffeaafe62999f692ca1ab270c04ecbac9369c",
+    "title_zh": "4th EVENT EXTRA STAGE 公开新插画和第二批出演阵容",
+    "summary_zh": "继此前的东京、横滨公演之后，首场巨蛋公演公布第二批出演者和新绘插画，并预告新的舞台布景和演出设计。"
+  },
+  "cygames-press:603": {
+    "source_revision": "adb36eda168cdabaecaac5c18f9a1e5e5a972bb0d69f63e865e4650e5ae6faf4",
+    "title_zh": "短篇动画《摇曳马娘》公布配信日期与主视觉",
+    "summary_zh": "短篇描写赛马娘的轻松日常，定于 2022 年 10 月 16 日在「ぱかチューブっ！」配信。制作团队为本作准备了多首新主题曲。"
+  },
+  "cygames-press:626": {
+    "source_revision": "2d39cf9b83d46a3efd943434c53a5bcf2237807f090a0948b4d8f07503b81d8a",
+    "title_zh": "武丰和李慕华为 4th EVENT EXTRA STAGE 送上寄语",
+    "summary_zh": "《赛马娘》首场巨蛋公演在西武巨蛋举行，武丰与克里斯托夫·李慕华录制了寄语影片，官方同日公开公演展区的新消息。"
+  },
+  "cygames-press:727": {
+    "source_revision": "fbbf4bc84cf86d6938eca387eb243161993960f226172a5c897f0406d71756ac",
+    "title_zh": "《赛马娘 ROAD TO THE TOP》在官方 YouTube 首播",
+    "summary_zh": "作品从 2023 年 4 月 16 日起在官方 YouTube 免费配信，讲述成田路、爱慕织姬与好歌剧围绕经典三冠展开的竞争。"
+  },
+  "cygames-press:816": {
+    "source_revision": "e972aa6b27de0036a99ad010a133651b2bfbdad9578d07dcf4e24f04e44b1453",
+    "title_zh": "5th EVENT 名古屋站 GAZE DAY2 官方演出报道",
+    "summary_zh": "DAY2 以《DRAMATIC JOURNEY》开场，饰演骏川手纲的藤井雪代担任惊喜嘉宾。报道记录了出演者的台上互动和部分演出曲目。"
+  },
+  "anime-season-one:20180225-03": {
+    "source_revision": "e8d3fdba4bfb3335d9abde35ce823e5841fa0ca05bfcb5bb57e37b9fb84ad229",
+    "title_zh": "《赛马娘》将在 AnimeJapan 2018 的 TOHO animation 展位举行特别舞台",
+    "summary_zh": "和气杏未、高野麻里佳与 Machico 将于 3 月 25 日在 TOHO animation 展位参加访谈和小型演出。现场计划公开动画片头曲。"
+  },
+  "anime-season-one:20180225-04": {
+    "source_revision": "428d7163035f04c65ef4957f59d34dd78dfe5b0af302e1af787edb7d38736fe2",
+    "title_zh": "《赛马娘》第一季第 1、2 话将举办先行上映会",
+    "summary_zh": "3 月 25 日，TOHO CINEMAS 六本木 Hills 将先行放映动画第 1、2 话，和气杏未、高野麻里佳、Machico 等主要声优将参加映后谈话。"
+  },
+  "anime-season-one:20180317-01": {
+    "source_revision": "648bffa9d7c49d25730c9cf253988aa58757bf4973c638397e26a84d08a7a126",
+    "title_zh": "藤井雪代确认出演 AnimeJapan 2018《赛马娘》特别舞台",
+    "summary_zh": "饰演骏川手纲的藤井雪代将于 3 月 25 日登上 AnimeJapan 的 YELLOW 舞台，参加动画开播前的特别节目。"
+  },
+  "anime-season-one:20180325-01": {
+    "source_revision": "6a2c0ebcb517415bd3b018e9bf4242b639a60124c2a6cfe4ab81a21dbaab256b",
+    "title_zh": "AnimeJapan 2018《赛马娘》开播特别舞台现场报道",
+    "summary_zh": "动画开播前的特别舞台在东京国际展示场举行。和气杏未、高野麻里佳、Machico、大桥彩香、木村千咲、上田瞳、大西沙织和藤井雪代登台。"
+  },
+  "anime-season-one:20180402-01": {
+    "source_revision": "d13610314f24680f9272a191cb301ceaf8caf8cd2ce3ea4488d6932d20592b5e",
+    "title_zh": "《赛马娘》第一季公开第三张主视觉",
+    "summary_zh": "新主视觉以动画中的比赛场景为构图，描绘特别周、无声铃鹿、东海帝王、伏特加、大和赤骥、黄金船、目白麦昆、神鹰、草上飞和青云天空一同奔跑。"
+  },
+  "anime-season-one:20180402-02": {
+    "source_revision": "603addb8958ccbaa571dbb2d2c40a26546213057cc34d0325b98b9e0e3ba302d",
+    "title_zh": "《赛马娘》第一季宣布发行《ウマ箱》Blu-ray 套装",
+    "summary_zh": "第一卷定于 2018 年 7 月 18 日发售，封面采用全新绘制的原作插图。"
+  },
+  "anime-season-one:20180420-03": {
+    "source_revision": "2186a3ded2bdbb1b246a33924737dfc9888c9bbedfda21afb04ab4cb426b765a",
+    "title_zh": "《赛马娘》第一季片头曲和片尾曲联合发售活动公布出演阵容",
+    "summary_zh": "7 月 8 日的活动在日テレ らんらんホール举行。第一季主要声优出演，高桥未奈美、鬼头明里和前田玲奈担任谈话环节嘉宾。"
+  },
+  "anime-season-one:20180525-01": {
+    "source_revision": "0d954ae79e198a9f7a133e285f43caf83fd1c76e1b10f39d4a1d7b9d82b890b6",
+    "title_zh": "《赛马娘 Abema Stakes》第 4 期将回顾动画第一季并公布新消息",
+    "summary_zh": "节目于 6 月 20 日在 AbemaTV 播出，动画声优将回顾第一季，同时介绍游戏和企划的最新消息。"
+  },
+  "anime-season-one:20180525-02": {
+    "source_revision": "c5e09058f3ae85ab790f585e0a427e9710487890a32c1d08c0e5d50bff2ad6bf",
+    "title_zh": "《赛马娘》第一季前 11 话将在 Niconico 分两天回放",
+    "summary_zh": "Niconico 生放送安排 6 月 9 日回放第 1 至 5 话，6 月 10 日回放第 6 至 11 话。"
+  },
+  "anime-season-one:20180525-03": {
+    "source_revision": "2c24702d109c4b1e50dc2430bb01cc00f8fe09e353106322a9bba1445ba6c62d",
+    "title_zh": "《赛马娘》将在安田纪念设置特别展位",
+    "summary_zh": "2018 年 6 月 3 日，东京竞马场正门前将设置《赛马娘》展位，与当天举行的安田纪念联动。"
+  },
+  "anime-season-one:20180702-01": {
+    "source_revision": "9b3475075f3ab3301cf73cead9ede607b74f0559405ce55dbc8e9eba62d936dc",
+    "title_zh": "《Paka Radio！赛马娘宣传部》与《サラブレ》读者栏目联动",
+    "summary_zh": "广播节目和赛马杂志《サラブレ》的读者投稿栏目「ますざぶ」共同征集关于动画后续剧情的创意，入选作品将在广播、杂志和动画官网公布。"
+  },
+  "anime-season-one:20180719-02": {
+    "source_revision": "6a40e116de8a47f2f5abacd51d353176fd571205e9c61bb13dd98bc1fdf304d2",
+    "title_zh": "《赛马娘》第一季 Blu-ray 第三卷公开封面",
+    "summary_zh": "第三卷新绘封面为黄金船与目白麦昆，计划于 2018 年 10 月 17 日发售。随附特典册收录角色设计插画、短篇小说、声优对谈和动画设定资料。"
+  },
+  "anime-season-one:20180801-01": {
+    "source_revision": "c410451e9d64f5cec6f909b4bfe8714c6df72449e5219416f14539ad6e5594d8",
+    "title_zh": "《赛马娘》第一季 Blu-ray 第四卷延期发售",
+    "summary_zh": "东宝宣布，原定 2018 年 11 月 14 日发售的《ウマ箱》第四卷延期，租赁版的发行时间照原安排。"
+  },
+  "anime-season-one:20180914-01": {
+    "source_revision": "70b643dfaae0311768db74523a941f68d59a05c0a5e1caa89ec0778dfc686895",
+    "title_zh": "新作动画《BNW 的誓言》将在日比谷先行上映",
+    "summary_zh": "《ウマ箱》第四卷收录的新作将于 11 月 4 日在 TOHO CINEMAS 日比谷先行放映，两场放映后均安排声优见面会。"
+  },
+  "anime-season-one:20180914-02": {
+    "source_revision": "09c798c548deb0c28fa68cbaa6b1595cc132afd9017f0f2a9c790eae393ec594",
+    "title_zh": "《赛马娘》第一季 Blu-ray 第四卷公开封面及特典",
+    "summary_zh": "第四卷封面为东海帝王与鲁道夫象征，定于 2018 年 12 月 19 日发售，收录新作动画《BNW 的誓言》。"
+  },
+  "anime-season-one:20181104-01": {
+    "source_revision": "db94250acb25b60624a3eb06c80665a8bcf67578b20e75908ef5f42f9b3047f6",
+    "title_zh": "《BNW 的誓言》先行上映，七位声优登台谈新作",
+    "summary_zh": "《BNW 的誓言》于 11 月 4 日在 TOHO CINEMAS 日比谷先行放映。七位声优在映后谈及这部收录于《ウマ箱》第四卷的新作。"
+  },
+  "anime-season-one:20181116-01": {
+    "source_revision": "021242662900f100c103a5782da867374b4e7a5c02d04f29adfc1807de6f45bb",
+    "title_zh": "CygamesFes 2018 公开两天的《赛马娘》特别演出安排",
+    "summary_zh": "CygamesFes 2018 主舞台公布节目表，《赛马娘》将在 12 月 15 日和 16 日分别举行特别演出。"
+  },
+  "anime-season-two:detail-1679": {
+    "source_revision": "1ab02d0670c6dc557cf09ba33271bbdad21c7225f56ccb02ecf536c29972e2d1",
+    "title_zh": "《赛马娘》动画前两季将在 ABEMA 连播 33 小时",
+    "summary_zh": "为纪念游戏上线一周年及 4th EVENT 举办，ABEMA 自 2 月 23 日起安排第一季和第二季连播。"
+  },
+  "anime-season-two:detail-1689": {
+    "source_revision": "c5db8951316be35d84569bb5c15b463185857c1e86a980af0a3293e92068af86",
+    "title_zh": "ABEMA 配合 4th EVENT 横滨公演重播动画前两季",
+    "summary_zh": "为纪念 4th EVENT「SPECIAL DREAMERS!!」横滨公演，ABEMA 自 5 月 2 日起重播《赛马娘》动画第一季和第二季。"
+  },
+  "cygames-press:1108": {
+    "source_revision": "43708761f1c43f8a82c154eb6f2b71c72f4a141043d67a8688ceea77772ea51f",
+    "title_zh": "《赛马娘 芦毛灰姑娘》公开中央篇新主视觉和角色阵容",
+    "summary_zh": "笠松篇结束后，故事转入中央。新主视觉和宣传片介绍八重无敌、樱花千代王、目白阿尔丹、超级溪流及 Dicta Striker，后者由花守由美里配音。"
+  },
+  "cygames-press:1169": {
+    "source_revision": "b7f452b70e4dd0cfb1f94b6a6bbb06d4d09f879f734ab188c16914c92ae01a6c",
+    "title_zh": "6th EVENT 秋公演公布三组嘉宾艺人",
+    "summary_zh": "10 月 18 日 DAY1 由［Alexandros］与大石昌良出演，10 月 19 日 DAY2 由影山浩宣出演。这是编号公演首次邀请嘉宾艺人。"
+  },
+  "cygames-press:732": {
+    "source_revision": "8004f917f5705a84b338c63dd6ef4d0887f952bb1427147624a2672fd570ab54",
+    "title_zh": "《赛马娘》首次体育馆巡演公开四站主题",
+    "summary_zh": "5th EVENT 将依次在横滨、名古屋、东京和大阪举办，四站主题为 WISH、GAZE、YELL 和 NEW GATE。首站于 7 月 15 日、16 日在横滨 Pia Arena MM 举行。"
+  },
+  "cygames-press:765": {
+    "source_revision": "8a75d943bcb3521b35b443599eb0443d9c5d5a10535a8276e49a1f2e5fa2f1b7",
+    "title_zh": "赛马娘美食番外漫画《うまむすめし》推出纸质单行本第 1 卷",
+    "summary_zh": "浅草九十九绘制、Cygames 原作的官方番外以料理为主题，描写赛马娘在比赛之外的日常。"
+  },
+  "cygames-press:832": {
+    "source_revision": "efd8696acae5c7f5681b6b1f13ffddf152a4620190573d76e6e50f9a6b74daa6",
+    "title_zh": "黄金船担任主角的新漫画公布正式标题",
+    "summary_zh": "《ウマ娘 ピスピス☆スピスピ ゴルシちゃん》预计于 2023 年 11 月下旬在《周刊 CoroCoro Comic》开始连载，讲述成为幼儿园小朋友的黄金船的故事。"
+  },
+  "cygames-press:842": {
+    "source_revision": "2ffe41ff710449434449090ee9e771e4a4b69366380eff940119c7eb9263481f",
+    "title_zh": "5th EVENT 公开东京站 YELL 和大阪站 NEW GATE 的出演阵容",
+    "summary_zh": "继横滨 WISH、名古屋 GAZE 后，东京站和大阪站将分别以 YELL 和 NEW GATE 为主题。企划公开两站主视觉、概念图与出演阵容。"
+  },
+  "cygames-press:904": {
+    "source_revision": "99d61a1ea3e35b3a3f7d0caf1ac5a0a02317f6705e93f37be229d5061c13cd26",
+    "title_zh": "赛马娘美食番外漫画《うまむすめし》第 3 卷推出电子版",
+    "summary_zh": "Cygames 公布《うまむすめし》第 3 卷电子版发行消息，并确认该官方番外系列累计发行量已突破 10 万册。"
+  },
+  "global-portal:1048": {
+    "source_revision": "2893aad87f8eece5f2f5af3ac5635d024d8056399641918a841157890fdd61fa",
+    "title_zh": "赛马娘国际服的胜利演出点唱机已加入歌单和新曲",
+    "summary_zh": "训练员可通过新功能按歌单播放歌曲，并查看每首曲目的登场角色。公告列出了此次新增的歌单和歌曲。"
+  },
+  "new-era-movie:9": {
+    "source_revision": "07bb0f3a9f095346819d3679e30dd1a461b422af3fecdc17bd31f566e15c42dd",
+    "title_zh": "《赛马娘》首部剧场版公布，森林宝穴担任主角",
+    "summary_zh": "首部电影《赛马娘 Pretty Derby 新时代之门》公开以森林宝穴为中心的先导视觉与特报。爱丽速子和曼城茶座也在影像中亮相。"
+  },
   "cingray-exhibition:2026-10-21-site": {
     "source_revision": "f91d052b582d56f811f428e7813ab5f7d21929a7f8160a1d9f93e987d1faac56",
     "title_zh": "《赛马娘 芦毛灰姑娘》原画展官网公开",
@@ -75,7 +310,7 @@
     "summary_zh": "首期播出后，日本放送确认节目将追加播出。第 2 期于 2026 年 7 月 24 日 22:00（日本时间）直播，由剧场版《新时代之门》的声优担任主持。"
   },
   "cygames-press:1305": {
-    "source_revision": "b8cd416c2e5364075c57d59f8ca2d4104f6a00ba11abf21573f73d436c8009c2",
+    "source_revision": "2a88bee08c88f4eaf9fc56a7823bf85d67960d55892f670dbd551f29db53186a",
     "title_zh": "《赛马娘》联动 MotoGP 日本大奖赛，高柳知叶将挥动终点方格旗",
     "summary_zh": "联动将在赛道附近展示描绘伏特加等八位赛马娘的 155 米长画面，并在会场设置合影点。小栗帽的声优高柳知叶将于 2026 年 10 月 4 日为 Moto2、Moto3 比赛挥动终点方格旗。"
   },

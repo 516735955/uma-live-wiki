@@ -3,7 +3,7 @@
 import unittest
 from dataclasses import replace
 
-from news_source_adapters import Candidate, global_portal
+from news_source_adapters import Candidate, global_portal, read_offsets
 from news_source_rules import canonical_url, editorial
 from sync_news_sources import duplicate
 
@@ -50,6 +50,17 @@ class EditorialRulesTest(unittest.TestCase):
     def test_invalid_global_feed_is_not_a_valid_empty_index(self):
         with self.assertRaises(ValueError):
             global_portal('{"response_code":200}', {'id': 'global-portal'})
+
+    def test_full_history_walk_reaches_the_last_page(self):
+        rows = [replace(item('『ウマ娘』公演のお知らせ'), external_id=str(number), published=f'{2026 - number}-01-01')
+                for number in range(9)]
+        def read(offset):
+            return rows[offset:offset + 2], offset + 2 < len(rows)
+
+        self.assertEqual(read_offsets(read, None), rows)
+        self.assertEqual(read_offsets(read, '2024-02-01'), rows[:4])
+        with self.assertRaisesRegex(ValueError, 'stopped returning new articles'):
+            read_offsets(lambda offset: (rows[:2], True), None)
 
 
 if __name__ == '__main__':

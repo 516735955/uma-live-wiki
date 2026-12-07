@@ -4,7 +4,7 @@
       "id": "cygames-press",
       "name": "Cygames 官方发布",
       "adapter": "prtimes",
-      "url": "https://prtimes.jp/companyrdf.php?company_id=5593",
+      "url": "https://prtimes.jp/api/company_content.php/companies/5593/press_releases",
       "interval_minutes": 60,
       "detail_budget": 12
     },
@@ -14,7 +14,7 @@
       "adapter": "magazine",
       "url": "https://magazine.cygames.co.jp/data/prd/ja/list/articles.json",
       "interval_minutes": 360,
-      "categories": ["behind"]
+      "categories": ["behind", "exhibit", "media"]
     },
     {
       "id": "nippon-broadcast",
@@ -22,7 +22,6 @@
       "adapter": "radio",
       "url": "https://news.1242.com/?s=%E3%82%A6%E3%83%9E%E5%A8%98",
       "interval_minutes": 120,
-      "max_pages": 4,
       "categories": ["programme", "behind"]
     },
     {
@@ -31,7 +30,7 @@
       "adapter": "global",
       "url": "https://umamusume.com/api/ajax/pr_info_index?format=json",
       "interval_minutes": 60,
-      "max_pages": 6,
+      "labels": [0, 3],
       "region": "Global"
     },
     {
@@ -41,6 +40,35 @@
       "url": "https://movie-umamusume.jp/assets/js/data/posts.mod.json",
       "interval_minutes": 720,
       "topics": { "anime": ["anime-movie-beginning-new-era"] }
+    },
+    {
+      "id": "anime-season-one",
+      "name": "动画第一季官网",
+      "adapter": "html-archive",
+      "url": "https://anime-umamusume.jp/archive/1st/news/",
+      "interval_minutes": 1440,
+      "topics": { "anime": ["anime-s1"] },
+      "html": {
+        "entry": "#news article li dl",
+        "link": "dd a",
+        "title": "dd a",
+        "date": "dt",
+        "body": "#newsArticleIn"
+      }
+    },
+    {
+      "id": "anime-season-two",
+      "name": "动画第二季官网",
+      "adapter": "html-archive",
+      "url": "https://anime-umamusume.jp/archive/2nd/news/",
+      "interval_minutes": 1440,
+      "topics": { "anime": ["anime-s2"] },
+      "html": {
+        "entry": ".news__list li > a",
+        "title": ".info",
+        "date": "time",
+        "body": ".news__contents"
+      }
     },
     {
       "id": "cingray-exhibition",

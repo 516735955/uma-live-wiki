@@ -277,7 +277,7 @@ class NewsDatabase:
                 ON CONFLICT(key) DO UPDATE SET revision=excluded.revision, checked_at=excluded.checked_at,
                 next_at=CASE WHEN articles.revision!=excluded.revision THEN 0 ELSE articles.next_at END,
                 lease_until=CASE WHEN articles.revision!=excluded.revision THEN 0 ELSE articles.lease_until END,
-                owner=CASE WHEN (articles.revision!=excluded.revision AND ?) OR (articles.owner='merged' AND ?)
+                owner=CASE WHEN (articles.revision!=excluded.revision AND ?) OR (articles.owner IN ('merged','source_hold') AND ?)
                     THEN excluded.owner ELSE articles.owner END''',
                 (key, revision, owner, time.time(), bool(current and current['state'] == 'complete' and translation_incomplete),
                  published_topics is not None))
@@ -323,6 +323,7 @@ class NewsDatabase:
             current = self.db.execute('SELECT revision FROM articles WHERE key=?', (key,)).fetchone()
             if current and current['revision'] == revision:
                 self.store_fragments(key, source.get('message'), detail['message_zh'])
+                self.db.execute("UPDATE news_source_items SET state='published' WHERE article_key=? AND state='accepted'", (key,))
                 if topics is not None:
                     self.store_topics(key, topics)
         return self.get(key)

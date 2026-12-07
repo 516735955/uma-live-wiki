@@ -1,5 +1,5 @@
 import { newsIndexPath, newsDetailPath } from "/uma_tools/frontend/requests.js";
-import { newsTypeOf, newsTypeLabel, newsTypeOptions } from "/uma_tools/frontend/news-taxonomy.js";
+import { isNewsArchiveYear, recentNewsRanges, newsTypeOf, newsTypeLabel, newsTypeOptions } from "/uma_tools/frontend/news-taxonomy.js";
 
 /* news state and behavior; external dependencies are explicit live ports. */
 export function createNews(deps) {
@@ -18,6 +18,12 @@ export function createNews(deps) {
 
   const newsRange = deps.ref("all");
   const newsNow = deps.ref(Date.now());
+  const yearOf = item => String(item.post_at || '').slice(0, 4);
+  const newsRangeOptions = deps.computed(() => {
+    const years = new Set(newsItems.value.map(yearOf).filter(isNewsArchiveYear));
+    if (isNewsArchiveYear(newsRange.value)) years.add(newsRange.value);
+    return [...recentNewsRanges, ...[...years].sort().reverse().map(value => ({ value, label: value + ' 年' }))];
+  });
 
   const newsType = deps.ref("all");
   const newsQuery = deps.ref("");
@@ -81,7 +87,9 @@ export function createNews(deps) {
 
   const newsFiltered = deps.computed(function () {
     let out = newsItems.value;
-    if (newsRange.value !== "all") {
+    if (isNewsArchiveYear(newsRange.value)) {
+      out = out.filter(item => yearOf(item) === newsRange.value);
+    } else if (newsRange.value !== "all") {
       const days = parseInt(newsRange.value, 10);
       const cut = newsNow.value - days * 86400000;
       out = out.filter(function (n) {
@@ -692,6 +700,7 @@ export function createNews(deps) {
     newsPaged,
     newsQuery,
     newsRange,
+    newsRangeOptions,
     newsTitle,
     newsLink,
     newsType,

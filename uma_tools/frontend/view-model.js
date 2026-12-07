@@ -1,4 +1,4 @@
-import { DARING_TACT_HERO_CONFIG, isDaringTactHeroActive, getDaringTactCrowned } from "/uma_tools/frontend/hero-campaign.js";
+import { DARING_TACT_HERO_CONFIG, daringTactCharacterHref, isDaringTactHeroActive, getDaringTactCrowned } from "/uma_tools/frontend/hero-campaign.js";
 
 export function createViewModel(domains, routes) {
   const daringTactHeroActive = Vue.ref(isDaringTactHeroActive());
@@ -28,6 +28,8 @@ export function createViewModel(domains, routes) {
   }
   return {
     daringTactHeroActive,
+    daringTactCharacterId: DARING_TACT_HERO_CONFIG.characterId,
+    daringTactHref: () => daringTactCharacterHref(routes),
     daringTactCrowned: () => crowned.value,
     audio: domains.player.audio,
     albums: domains.albums.albums,
@@ -121,6 +123,7 @@ export function createViewModel(domains, routes) {
     newsError: domains.news.newsError,
     newsLoading: domains.news.newsLoading,
     newsRange: domains.news.newsRange,
+    newsRangeOptions: domains.news.newsRangeOptions,
     newsType: domains.news.newsType,
     newsFiltered: domains.news.newsFiltered,
     newsHero: domains.news.newsHero,

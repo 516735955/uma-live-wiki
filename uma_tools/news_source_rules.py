@@ -9,35 +9,54 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 BRAND = re.compile(r'ウマ娘|うまゆる|うまよん|うまむすめし|シンデレラグレイ|ぱかライブ|ぱかチューブ|'
                    r'UMAMUSUME|UMA MUSUME|赛马娘|賽馬娘', re.I)
-INTERVIEW = re.compile(r'インタビュー|制作秘話|制作背景|対談|舞台裏|演出に込め|実装と演出|背景美術|'
+INTERVIEW = re.compile(r'インタビュー|制作秘話|制作背景|制作事例|対談|座談会|舞台裏|演出に込め|実装と演出|背景美術|'
+                       r'できるまで|制作チーム|ディレクターが語る|担当者に.*聞く|スクリプター.*仕事|体験レポート|'
+                       r'(?:制作|開発|動画配信).{0,5}事例|イベントリポート|見どころ.{0,5}ダイジェスト|'
                        r'(?:制作担当者|ライブ演出).{0,6}振り返る|'
                        r'interview|behind.the.scenes', re.I)
 PRODUCTION = re.compile(r'アニメ|楽曲|ライブ|制作|演出|収録|ステージ|サウンド|作品|映像|美術|'
                         r'anime|music|production|recording|performance|concert', re.I)
-BOOK_DIGEST = re.compile(r'(?:紙書籍|単行本|コミックス).{0,8}(?:情報|予定)|刊行.*一覧')
+BOOK_DIGEST = re.compile(r'(?:紙書籍|電子書籍|単行本|コミックス).{0,14}(?:情報|予定|タイトル発売)|刊行.*一覧')
 
 KINDS = (
-    ('event', r'公演中止|イベント中止|開催延期|開催決定|追加公演|出演決定|出演者発表|出走者|公演.*詳細を発表|World Tour|appearance|concert|lineup|cancell?ed'),
-    ('cd', r'主題歌|サウンドトラック|新曲|楽曲|WINNING LIVE|CD情報|ミュージックビデオ|soundtrack|theme song|music video|new songs'),
-    ('manga', r'漫画|マンガ|コミックス|単行本|連載|最終巻|うまむすめし|manga'),
-    ('anime', r'アニメ|劇場版|上映|Blu.ray|放送開始|ティザーPV|配信スタート|配信開始|anime|trailer|streaming'),
-    ('programme', r'オールナイトニッポン|番組|ラジオ|ぱかライブ|生放送|broadcast|livestream'),
-    ('exhibit', r'原画展|展示会|特設ブース|コラボレーションイベント|コラボ.*(?:開催|実施)|エキシビション|exhibition|collaboration event'),
+    ('event', r'公演|舞台挨拶|トークショー|リアルイベント|イベント開催決定|出演のイベント|アリーナツアー|出走者|\b\d+(?:st|nd|rd|th)\s+EVENT|'
+              r'World Tour|appearance|concert|lineup|cancell?ed'),
+    ('cd', r'主題歌|サウンドトラック|新曲|楽曲|アルバム情報|WINNING LIVE|CD情報|ミュージックビデオ|'
+           r'ストリーミング認定|soundtrack|theme song|music video|new songs'),
+    ('manga', r'漫画|マンガ|コミック|コミカライズ|単行本|連載|最終巻|ノベライズ|うまむすめし|manga'),
+    ('anime', r'アニメ|劇場版|上映|Blu.ray|放送開始|予告映像|キービジュアル|ティザーPV|キャスト公開|'
+              r'キャラクターポスター|ノンテロップ|anime|trailer|streaming'),
+    ('programme', r'オールナイトニッポン|番組|特番|ラジオ|ぱかライブ|生放送|broadcast|livestream'),
+    ('exhibit', r'原画展|展示会|企画展|特設ブース|リアル脱出ゲーム|コラボレーションイベント|コラボ.*(?:開催|実施)|エキシビション|exhibition|collaboration event'),
 )
 RULES = [(key, re.compile(rule, re.I)) for key, rule in KINDS]
 SUBSTANTIVE = re.compile(r'発売|発表|決定|出演|追加|延期|中止|公開|放送|配信|開催|開始|'
-                         r'解禁|上映|変更|連載|完結|発行|スタート|実施|announce|release|cancel|premier|broadcast|'
-                         r'launch|perform|showcase|opening|exhibit|coming|latest details', re.I)
+                         r'解禁|上映|変更|連載|完結|発行|スタート|実施|受賞|認定|開催|announce|release|cancel|premier|broadcast|'
+                         r'launch|perform|showcase|opening|exhibit|coming|latest details|award', re.I)
 ROUTINE = re.compile(r'新着グッズ|グッズページ|グッズ情報|通常販売|事後通販|在庫|再入荷|購入特典|受注|'
                      r'不具合|メンテナンス|ガチャ|ログインボーナス|リセマラ|クーポン|'
                      r'maintenance|scout|gacha|merchandise|restock|login bonus|discount', re.I)
-TICKETS = re.compile(r'チケット|抽選|追加席|一般販売|先着|払い戻し|返金|'
+TICKETS = re.compile(r'チケット|前売券|抽選|追加席|一般販売|先着|払い戻し|返金|'
                      r'ticket|presale|refund|reimbursement|seat availability', re.I)
-IMPORTANT_EVENT = re.compile(r'出演決定|出演者発表|キャスト発表|開催決定|公演中止|開催延期|'
+IMPORTANT_EVENT = re.compile(r'出演決定|出演者発表|キャスト発表|開催決定|公演中止|開催延期|劇場公開決定|'
                              r'公演.*詳細を発表|出走者.*発表|ラインナップ|lineup|cancell?ed|postponed', re.I)
 MAJOR_ANIME = re.compile(r'Blu.ray|シーズン|クール|劇場版|主題歌|メインPV|ティザーPV|新作|最終回|'
                          r'放送開始|配信開始|延期|cast|premiere|season', re.I)
-BOILERPLATE = re.compile(r'^(?:株式会社|ゲームの企画・開発|お問い合わせ|会社概要|©|※画像|https?://)')
+BOILERPLATE = re.compile(r'^(?:株式会社|ゲームの企画・開発|お問い合わせ|会社概要|©|※画像|https?://|'
+                         r'このプレスリリース|メディアユーザー登録|メディア関係者|※内容はプレスリリース)')
+EPISODE_PREVIEW = re.compile(r'第\s*\d+\s*話|episode\s*\d+', re.I)
+PREVIEW_ONLY = re.compile(r'あらすじ|先行カット|WEB予告|synopsis|preview', re.I)
+STORE_ONLY = re.compile(r'入場者(?:プレゼント|特典)|店舗特典|封入シリアルコード|物販|一般販売|アイコン配布|'
+                        r'カウントダウンイラスト|メディア露出情報|スタンプラリー|LINEスタンプ|対象店|'
+                        r'グッズ販売情報|限定ショップ|ポップアップストア|プレゼントキャンペーン|コンセッション|'
+                        r'公式X開設|採用セミナー|放送時間変更のお知らせ|'
+                        r'WebStore|bonus star piece|racing carnival|transfer requests|champions meeting|'
+                        r'legend race|race rally|career scenario|known issues|connection issues|error code|'
+                        r'celebration \w+ now|regarding .+ skill|update announcement|the story event|'
+                        r'issue with|followers on X|members on the official Discord|(?:周年|holiday|off|割引).*セール|タイアップキャンペーン', re.I)
+PLATFORM_LAUNCH = re.compile(r'(?:ゲーム|PC版|簡体字版|繁体字版|Steam|Google Play|App Store|Nintendo Switch|PlayStation).{0,40}'
+                              r'(?:正式サービス開始|配信(?:開始|を開始)|リリース決定|発売決定|配信が決定)|'
+                              r'(?:download|launch|available on).{0,42}(?:Steam|App Store|Google Play)', re.I)
 
 
 def clean(value):
@@ -66,10 +85,18 @@ def nearby_day(left, right):
 def classify(row):
     title, body = row.title, row.body
     evidence = row.evidence or body
+    if row.reference_only:
+        return 'rejected', '索引仅链接至作品资料或商品页面'
     if not row.assigned and not BRAND.search(title):
         return 'rejected', '标题主体没有明确指向赛马娘'
     if TICKETS.search(title) and not IMPORTANT_EVENT.search(title):
         return 'rejected', '仅票务信息'
+    if PLATFORM_LAUNCH.search(title):
+        return 'game', ''
+    if STORE_ONLY.search(title) and not re.search(r'劇場公開決定|上映決定|初公開|公演中止|ライブ.*開催決定|会場.*出演者.*決定', title):
+        return 'rejected', '商品、观众特典或例行更新'
+    if EPISODE_PREVIEW.search(title) and PREVIEW_ONLY.search(title) and not re.search(r'最終回|初回放送決定|受賞', title):
+        return 'rejected', '单集例行前瞻'
     if row.language == 'en' and re.search(r'celebration event|support event|giveaway|regarding player|latest updates|guidelines', title, re.I):
         return 'rejected', '地区服游戏活动、抽奖或常规公告'
     if re.search(r'new\b[^.!?]{0,35}\bsongs\b|\bsongs\b.{0,25}\b(?:coming|added|release)', title, re.I) and re.search('new songs|set list|track list', body, re.I):
@@ -80,9 +107,9 @@ def classify(row):
         return 'event', ''
     if row.language == 'en' and re.search(r'in.game collaboration event|giveaway event', evidence, re.I):
         return 'rejected', '地区服游戏活动或抽奖'
-    if re.search(r'新CM|新テレビCM', title) and not re.search(r'コラボイベント開催|主題歌|制作秘話', title):
+    if re.search(r'(?:新[^！。]*|TVCM|特別)\s*[CＣ][MＭ]|新テレビCM', title) and not re.search(r'コラボイベント開催|主題歌|制作秘話', title):
         return 'rejected', '游戏广告'
-    if INTERVIEW.search(title) and (PRODUCTION.search(title) or PRODUCTION.search(body)):
+    if INTERVIEW.search(title) and (PRODUCTION.search(title) or PRODUCTION.search(body) or re.search(r'舞台|イベント', title)):
         return 'behind', ''
     if re.search(r'オールナイトニッポン|ぱかライブ|PakaLive|生放送|特別番組', title, re.I) and (
         re.search(r'お届け|登場|詳細|出演|放送|配信|時間変更|休止', title)
@@ -90,16 +117,26 @@ def classify(row):
         return 'programme', ''
     if ROUTINE.search(title) and not IMPORTANT_EVENT.search(title) and not MAJOR_ANIME.search(title):
         return 'rejected', '商品或游戏常规动态'
-    if re.search(r'第\s*\d+\s*話.*(?:あらすじ|先行カット|WEB予告)', title) and not MAJOR_ANIME.search(title):
-        return 'rejected', '单集例行前瞻'
     if re.search(r'(?<![A-Za-z])map(?![A-Za-z])|会場マップ', title, re.I) and re.search(r'更新|update', title, re.I) and not SUBSTANTIVE.search(title):
         return 'rejected', '会场页面局部变更'
     if re.search(r'ファウンディングパートナー|企業協賛|ネーミングライツ|オフィシャルイベントパートナー', title):
         return ('exhibit', '') if re.search(r'特設ブース|ステージイベント|スペシャルステージ|コラボイベント|'
                                             r'ウマ娘.*フォトスポット|ウマ娘.*チェッカーフラッグ', body) \
             else ('review', '合作公告需确认有赛马娘企划内容')
-    if re.search(r'原画展|コラボイベント開催|collaboration event', title, re.I) and SUBSTANTIVE.search(title):
+    if re.search(r'原画展|企画展|特設ブース|展示ゾーン|コラボイベント開催|collaboration event', title, re.I) and (
+        SUBSTANTIVE.search(title) or re.search(r'展示.*登場', title)
+    ):
         return 'exhibit', ''
+    if re.search(r'プロモーター.*就任|(?:大賞|(?:game|anime) awards).*(?:受賞|年間)', title, re.I):
+        return 'media', ''
+    if re.search(r'主題歌.*アルバム情報', title):
+        return 'cd', ''
+    if re.search(r'映画化|新キャラクター.{0,24}(?:情報|キャスト)|(?:放送|配信)情報|最新予告映像|'
+                 r'放送スケジュール|放送局.*追加|本編冒頭映像|独占.*(?:配信|レンタル)|先行上映|'
+                 r'完成披露プレミア|メインキャスト.*コメント|本人役.*本編.*登場', title) and (
+        row.assigned or re.search(r'アニメ|映画|劇場版', title)
+    ):
+        return 'anime', ''
     for kind, rule in RULES:
         if rule.search(title) and (SUBSTANTIVE.search(title) or kind == 'manga' and BOOK_DIGEST.search(title)):
             return kind, ''

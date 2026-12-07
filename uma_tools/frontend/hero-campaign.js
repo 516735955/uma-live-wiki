@@ -1,6 +1,7 @@
 export const DARING_TACT_HERO_CONFIG = Object.freeze({
   id: "daring-tact-2026",
   characterId: "daringtact",
+  queryAliases: ["daring-tact", "1075"],
   imageUrl: "/uma_tools/img/daring_tact_stand_107501.png",
   // Seven days in Asia/Shanghai, with an exclusive end.
   startIso: "2026-11-19T00:00:00+08:00",
@@ -12,7 +13,7 @@ export function isDaringTactHeroActive(now = new Date(), search = typeof window 
   try {
     const params = new URLSearchParams(search || "");
     const override = (params.get("hero") || "").trim().toLowerCase();
-    if (override === "daring-tact" || override === "daringtact" || override === "1075") {
+    if (override === DARING_TACT_HERO_CONFIG.characterId || DARING_TACT_HERO_CONFIG.queryAliases.includes(override)) {
       return true;
     }
     if (override === "default" || override === "off" || override === "none") {
@@ -25,6 +26,12 @@ export function isDaringTactHeroActive(now = new Date(), search = typeof window 
   const start = Date.parse(DARING_TACT_HERO_CONFIG.startIso);
   const end = Date.parse(DARING_TACT_HERO_CONFIG.endIso);
   return Number.isFinite(ts) && ts >= start && ts < end;
+}
+
+export function daringTactCharacterHref(routes, search = typeof window !== "undefined" ? window.location.search : "") {
+  const href = routes.characters(DARING_TACT_HERO_CONFIG.characterId);
+  const override = new URLSearchParams(search).get("hero");
+  return override ? href + "?" + new URLSearchParams({ hero: override }) : href;
 }
 
 export function preloadHomeHero() {
@@ -101,8 +108,9 @@ export function syncDaringTactRouteTheme() {
   }
   const path = window.location.pathname.replace(/\/$/, "");
   const active = isDaringTactHeroActive();
+  const character = path.match(/^\/zh-Hans\/database\/characters\/([^/]+)(?:\/|$)/i)?.[1];
   const mode = !active ? "none" : ["", "/zh-Hans"].includes(path) ? "home"
-    : /^\/zh-Hans\/database\/characters\/daringtact(?:\/|$)/i.test(path) ? "detail" : "none";
+    : character?.toLowerCase() === DARING_TACT_HERO_CONFIG.characterId ? "detail" : "none";
   syncDaringTactBodyTheme(mode);
 }
 

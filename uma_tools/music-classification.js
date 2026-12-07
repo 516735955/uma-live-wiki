@@ -1,12 +1,18 @@
 'use strict';
 
-const WORK_KEYS = {
-  'anime-s1':'s1', 'anime-s2':'s2', 'anime-s3':'s3', 'anime-rttt':'rttp',
-  'anime-movie-beginning-new-era':'movie', 'anime-cinderella-gray':'cinderella',
-  'anime-umayon':'yon', 'anime-umayuru':'yuru',
-  'anime-umayuru-prettygray':'pretty-gray', 'anime-umayuru-fullgate':'fullgate',
-  'anime-1st-anniversary':'anniversary',
-};
+const workFilters = require('../data/album_work_filters');
+const workKeys = new Map(workFilters.filter(row => row.workId).map(row => [row.workId, row.key]));
+const albumTitlePatterns = workFilters.filter(row => row.titlePattern)
+  .map(row => [new RegExp(row.titlePattern), row.key]);
+
+function albumWork(album) {
+  if (Array.isArray(album.works) && album.works.length) return album.works[0];
+  const title = String(album.name || '');
+  const match = albumTitlePatterns.find(([pattern]) => pattern.test(title));
+  if (match) return match[1];
+  const series = releaseSeries(album);
+  return series === 'animation-derby' ? 'other' : series;
+}
 
 function releaseSeries(album) {
   const title = String(album.name || '');
@@ -17,15 +23,15 @@ function releaseSeries(album) {
   return 'other';
 }
 
-function createClassification(anime = {}, songs = [], fallbackWork = () => '') {
+function createClassification(anime = {}, songs = []) {
   const unitWork = new Map((anime.units || []).map(row => [row.id, row.work_id]));
   const worksByAlbum = new Map();
   const recordings = new Map();
   for (const song of songs) for (const version of song.versions || []) recordings.set(version.id, version);
   function add(album, work) {
-    if (!album || !WORK_KEYS[work]) return;
+    if (!album || !workKeys.has(work)) return;
     if (!worksByAlbum.has(album)) worksByAlbum.set(album, new Set());
-    worksByAlbum.get(album).add(WORK_KEYS[work]);
+    worksByAlbum.get(album).add(workKeys.get(work));
   }
   for (const relation of anime.relations || []) {
     const work = relation.source_type === 'anime_unit' ? unitWork.get(relation.source_id) : relation.source_id;
@@ -42,11 +48,11 @@ function createClassification(anime = {}, songs = [], fallbackWork = () => '') {
       return { works: [...new Set(album.works)], release_series: series };
     }
     const works = new Set(worksByAlbum.get(id) || []);
-    const fallback = fallbackWork(album.name);
+    const fallback = albumWork(album);
     if (!works.size && !['other','winning-live','starting-gate','solo-vocal'].includes(fallback)) works.add(fallback);
     if (!works.size) works.add(['winning-live','starting-gate','solo-vocal'].includes(series) ? 'game' : 'independent');
     return { works: [...works], release_series: series };
   };
 }
 
-module.exports = { createClassification, releaseSeries };
+module.exports = { createClassification, releaseSeries, albumWork };
