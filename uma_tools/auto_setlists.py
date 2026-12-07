@@ -430,6 +430,7 @@ def print_status():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sheet-xlsx", type=Path, help="Use a local workbook instead of downloading")
+    parser.add_argument("--save-workbook", type=Path, help="Save the validated input for retrying the same refresh")
     parser.add_argument("--live-cat", type=Path, default=LIVE_CAT)
     parser.add_argument("--report", type=Path, default=REPORT)
     parser.add_argument("--dry-run", action="store_true")
@@ -452,6 +453,8 @@ def main():
         blocks = parse_sheet(data)
         if not blocks:
             raise ValueError("Google sheet has no setlists; refusing to update curated data")
+        if args.save_workbook and not args.dry_run:
+            args.save_workbook.write_bytes(data)
         if not args.dry_run:
             import csv
             # The checked-in Google export is the primary, portable setlist source.

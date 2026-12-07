@@ -287,7 +287,7 @@ def discover_channel_feed(feed: str, limit: int) -> list[dict[str, pipeline_comm
     except (OSError, ValueError):
         saved = {}
     if saved.get('rows') and saved.get('limit', 0) >= limit and pipeline_common.time.time() < saved.get('next_at', 0):
-        recent = recent_channel_feed(feed)
+        recent = recent_channel_feed(feed) if url.endswith('/videos') else DiscoveryRows([])
         return DiscoveryRows({str(row['id']): row for row in [*saved['rows'], *recent]}.values(), recent.errors)
     command = yt_command(["--flat-playlist", "--playlist-end", str(limit), "--no-warnings", "--socket-timeout", "12", "--dump-json", url])
     try:
@@ -306,8 +306,10 @@ def discover_channel_feed(feed: str, limit: int) -> list[dict[str, pipeline_comm
     if result.returncode:
         from public_video import error_reason
         errors.append('official channel ' + feed + ': ' + error_reason(pipeline_common.subprocess.CalledProcessError(result.returncode, command, stderr=result.stderr)))
-    if not rows:
-        rows.extend(recent_channel_feed(feed))
+    if (not rows or errors) and url.endswith('/videos'):
+        recent = recent_channel_feed(feed)
+        rows = list({str(row['id']): row for row in [*rows, *recent] if row.get('id')}.values())
+        errors.extend(recent.errors)
     if errors:
         previous = saved.get('rows') or []
         rows = list({str(row['id']): row for row in [*previous, *rows] if row.get('id')}.values())
@@ -1030,6 +1032,7 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
         interval = min(30 * 86400, 86400 * 2 ** min(failures_count - 1, 5)) if video_id in existing_video_ids else min(86400, 3600 * 2 ** min(failures_count - 1, 5))
         rechecks[video_id] = {
             "reason": reason,
+            "first_pending_at": previous.get('first_pending_at') or attempted_at,
             "last_attempt_at": attempted_at,
             "last_success_at": (existing_by_video.get(video_id) or {}).get("metadata_checked_at"),
             "failures": failures_count,
@@ -1045,6 +1048,8 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
             "official_youtube_refresh": ("metadata_recheck_pending" if metadata_rechecks else "verified") if channel_entries else ("tool_unavailable" if not youtube_available else "source_unavailable"),
             "source_errors": source_errors,
             "metadata_recheck_pending": metadata_rechecks,
+            "metadata_recheck_count": len(rechecks),
+            "metadata_oldest_pending_at": min((row["first_pending_at"] for row in rechecks.values() if row.get("first_pending_at")), default=None),
             "expected_regular_episodes": len(expected_ids),
             "records": len(ordered),
             "source_verified_regular_episodes": len(found_ids),

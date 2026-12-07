@@ -3,6 +3,7 @@
 import argparse
 from contextlib import contextmanager
 import datetime as dt
+import re
 import os
 import subprocess
 import sys
@@ -210,9 +211,14 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
                  'changed': changed}
         if ok and name == 'programs':
             coverage = read_json(ROOT/'data/events/official_programs.json', {}).get('coverage', {})
-            entry['pending_rechecks'] = len(coverage.get('metadata_recheck_pending', []))
+            messages = coverage.get('metadata_recheck_pending', [])
+            video_ids = {match.group(1) for row in messages if (match := re.search(r': ([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])', row))}
+            entry['pending_rechecks'] = len(messages)
+            entry['pending_video_count'] = coverage.get('metadata_recheck_count', len(video_ids))
+            entry['oldest_pending_at'] = coverage.get('metadata_oldest_pending_at')
             if entry['pending_rechecks']:
                 entry['status'] = 'partial'
+                entry['next_at'] = min(entry['next_at'], finished + RETRY)
         state['steps'][name] = entry
         if ok:
             pending_dependencies.discard(name)

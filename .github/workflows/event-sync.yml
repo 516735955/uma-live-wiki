@@ -59,6 +59,12 @@ jobs:
       - name: Build the published search dictionary
         run: |
           npm run --prefix uma_tools build:search-pronunciations
+      - name: Validate event data and generated catalogs
+        run: |
+          python -m unittest discover -s uma_tools -p 'test_program_schedule.py'
+          python -m unittest discover -s uma_tools -p 'test_event_localization.py'
+          python -m unittest discover -s uma_tools -p 'test_event_enrichment.py'
+          node uma_tools/test_catalog_store.js
       - name: Publish verified source changes to main
         env:
           GH_TOKEN: ${{ github.token }}
