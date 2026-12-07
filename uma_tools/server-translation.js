@@ -51,6 +51,17 @@ exports.createService = function (deps) {
     TRANS_CACHE_FILE,
     deps.path.join(__dirname, "trans_cache.json"),
   );
+  function rejection(key) {
+    try {
+      const row = JSON.parse(translations.get(key) || 'null');
+      return row?.retryAt > Date.now() ? row : null;
+    } catch (_) { return null; }
+  }
+
+  function retainRejection(key, row) {
+    const days = row.code === '20003' ? 1 : 7;
+    return translations.set(key, JSON.stringify({ ...row, retryAt: Date.now() + days * 86400000 }));
+  }
 
   let termStamp = "",
     translationTerms;
@@ -101,7 +112,11 @@ exports.createService = function (deps) {
     deps.path.join(__dirname, "news-overrides.json"),
     (source) => cachedTranslation(source),
     (source) => translations.get(source),
-    (source, value) => currentTerms().matchesSource(source, value),
+    (source, value) => {
+      const { translationFactsMatch, starFactsMatch, untranslatedJapanese } = require('./translation-facts');
+      return currentTerms().matchesSource(source, value) && translationFactsMatch(source, value) &&
+        starFactsMatch(source, value) && !untranslatedJapanese(source, value);
+    },
   );
 
   let transQueue = [];
@@ -207,9 +222,9 @@ exports.createService = function (deps) {
   function translateOne(text, attempt, signal, terms = currentTerms(), failure = {}) {
     if (signal && signal.aborted) return Promise.resolve("");
     const rejectedKey = 'rejected:' + translationKeyWithTerms(text, terms);
-    const rejected = translations.get(rejectedKey);
+    const rejected = rejection(rejectedKey);
     if (rejected) {
-      failure.reason = JSON.parse(rejected).code || 'validation';
+      failure.reason = rejected.code || 'validation';
       return Promise.resolve('');
     }
     const known = terms.protect(text);
@@ -226,7 +241,7 @@ exports.createService = function (deps) {
                   return x.dst;
                 })
                 .join("");
-              const restored = protectedText.restore(t);
+              const restored = protectedText.restore(require('./translation-facts').restoreDateBoundaries(protectedText.text, t));
               const rating = text.match(/^★+/);
               const candidate = restored && (rating ? restored.replace(/^★+/, rating[0]) : restored);
               const {
@@ -238,13 +253,13 @@ exports.createService = function (deps) {
                   translationFactsMatch(protectedText.text, t) &&
                   starFactsMatch(text, candidate) &&
                   !untranslatedJapanese(protectedText.text, t);
-              if (!accepted) await translations.set(rejectedKey, JSON.stringify({ source: text, candidate: restored || t }));
+              if (!accepted) await retainRejection(rejectedKey, { source: text, candidate: restored || t });
               resolve(accepted ? candidate : '');
               return;
             }
             const code = String(j?.error_code || 'network');
             failure.reason = code;
-            if (code === '20003') await translations.set(rejectedKey, JSON.stringify({ code }));
+            if (code === '20003') await retainRejection(rejectedKey, { code });
 
             if ((code === "54003" || code === "54000") && (attempt || 0) < 3) {
               // rate-limited: wait and retry
@@ -338,16 +353,24 @@ exports.createService = function (deps) {
     );
     const text = protectedLines.map((line) => line.text).join("\n");
     if (text.length > 950 || Buffer.byteLength(text) > 5500) return fallback();
-    const rejectedBatchKey = 'rejected:batch:' + deps.crypto.createHash('sha256').update(text).digest('hex');
-    const previous = translations.get(rejectedBatchKey);
-    if (previous) return fallback(JSON.parse(previous).code || 'validation');
+    const rejectedBatchKey = 'rejected:batch:' + deps.crypto.createHash('sha256').update(terms.revision + ':' + text).digest('hex');
+    async function splitBatch(reason) {
+      if (lines.length < 2 || signal?.aborted) return fallback(reason);
+      const middle = Math.ceil(lines.length / 2);
+      const retry = group => new Promise(resolve => translateBatchLines(group, (out, dirty) => resolve({ out, dirty }), signal, 0, terms));
+      const left = await retry(lines.slice(0, middle));
+      const right = await retry(lines.slice(middle));
+      return finish(left.out.concat(right.out), left.dirty || right.dirty, reason);
+    }
+    const previous = rejection(rejectedBatchKey);
+    if (previous) return splitBatch(previous.code || 'validation');
     fetchTranslation(text, signal)
       .then(async (j) => {
         try {
           if (j && j.trans_result && j.trans_result.length) {
             if (j.trans_result.length !== lines.length) {
-              await translations.set(rejectedBatchKey, JSON.stringify({ sources: lines, candidates: j.trans_result }));
-              return fallback();
+              await retainRejection(rejectedBatchKey, { sources: lines, candidates: j.trans_result });
+              return splitBatch('validation');
             }
             const out = [];
             let dirty = false;
@@ -355,7 +378,7 @@ exports.createService = function (deps) {
               let value = "";
               if (j.trans_result[i].src === protectedLines[i].text) {
                   const restored = protectedLines[i].restore(
-                  j.trans_result[i].dst,
+                    require('./translation-facts').restoreDateBoundaries(protectedLines[i].text, j.trans_result[i].dst),
                 );
                 if (restored) {
                   // Ratings are facts. Baidu sometimes adds a star to a leading ★★★.
@@ -383,7 +406,7 @@ exports.createService = function (deps) {
                 }
               }
               if (!value) {
-                await translations.set('rejected:' + translationKeyWithTerms(lines[i], terms), JSON.stringify({ source: lines[i], candidate: j.trans_result[i].dst }));
+                await retainRejection('rejected:' + translationKeyWithTerms(lines[i], terms), { source: lines[i], candidate: j.trans_result[i].dst });
                 value = lines[i];
                 dirty = true;
               }
@@ -392,7 +415,10 @@ exports.createService = function (deps) {
             return finish(out, dirty);
           }
           const code = String(j?.error_code || 'network');
-          if (code === '20003') await translations.set(rejectedBatchKey, JSON.stringify({ code }));
+          if (code === '20003') {
+            await retainRejection(rejectedBatchKey, { code });
+            return splitBatch(code);
+          }
           if (
             (code === "54003" || code === "54000") &&
             attempt < 2 &&
@@ -491,9 +517,9 @@ exports.createService = function (deps) {
         const known = terms.protect(run.text);
         if (known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
           translated.set(run, known.restore(known.text));
-        else if (translations.get('rejected:' + translationKeyWithTerms(run.text, terms))) {
+        else if (rejection('rejected:' + translationKeyWithTerms(run.text, terms))) {
           translated.set(run, run.text);
-          failure ||= 'node ' + (run.idx + 1) + ' ' + (JSON.parse(translations.get('rejected:' + translationKeyWithTerms(run.text, terms))).code || 'validation');
+          failure ||= 'node ' + (run.idx + 1) + ' ' + (rejection('rejected:' + translationKeyWithTerms(run.text, terms))?.code || 'validation');
           dirty = true;
         }
       }

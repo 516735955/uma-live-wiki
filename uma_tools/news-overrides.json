@@ -2,6 +2,9 @@
   "removed": [
     "official-1568"
   ],
+  "list_duplicates": {
+    "lantis-386": "lantis-335"
+  },
   "titles": {
     "「ぱかライブTV Vol.34」は10月28日20時に放送！次回のガチャ更新などゲーム最新情報をお届け！": "PakaLive TV Vol.34将于10月28日20:00播出",
     "週刊コロコロコミックで新規コミカライズが連載決定！ゴールドシップが主人公の新たなプロジェクトが始動！": "黄金船主角新漫画确定连载",
@@ -35,6 +38,76 @@
     "msg_256a9467371a42f27ee20e7669ff104d": "<p>预定于2026年10月21日（星期三）发售的「『赛马娘 Pretty Derby』WINNING LIVE 36」店铺购买特典已公布！</p><p>■各店铺购买特典（店铺：特典内容）<br />Amazon.co.jp：大尺寸封面卡（メガジャケ）<br /> <picture><source type=\"image/webp\" srcset=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/26092801-umamusume.webp\"><img fetchpriority=\"high\" decoding=\"async\" src=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/26092801-umamusume.jpg\" alt=\"Amazon.co.jp 大尺寸封面卡\" width=\"250\" height=\"250\" class=\"alignnone size-full wp-image-1417\" /></picture></p><p>Seven Net Shopping：L尺寸照片卡<br /> <picture><source type=\"image/webp\" srcset=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/26092802-umamusume.webp\"><img decoding=\"async\" src=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/26092802-umamusume.jpg\" alt=\"Seven Net Shopping L尺寸照片卡\" width=\"250\" height=\"356\" class=\"alignnone size-full wp-image-1418\" /></picture></p><p>※特典供应详情请向各店铺确认。<br />※特典送完即止，敬请谅解。</p><p>■对象商品<br />发售日：2026年10月21日（星期三）<br />标题：『赛马娘 Pretty Derby』WINNING LIVE 36<br />演唱：赛马娘 Pretty Derby<br />商品编号：LACA-25304<br />价格：¥2,970（含10%税）/¥2,700（不含税）</p></div>"
   },
   "news": {
+    "3516": {
+      "source_title": "育成シナリオ「朋、史解き　―午式駿大祭―」公開！",
+      "source_message": "msg_c219f8213c3e9686e386245767e5a74a",
+      "title_zh": "育成剧本《与友解史 ―午式骏大祭―》公开！",
+      "message_zh": "10/26 12:00起，育成剧本《与友解史 ―午式骏大祭―》已公开！<br><br>《与友解史 ―午式骏大祭―》是全新的育成剧本，可通过与以往不同的故事和系统培养赛马娘。<br><br>从主界面的[育成]进入剧本选择画面，选择《与友解史 ―午式骏大祭―》即可开始育成。<br><h2 class=\"heading\">故事概要</h2><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">十二年一度的祭典“午式骏大祭”。</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">数位赛马娘被任命担任祭典中的</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">特殊职责——神驹。祭典的巫女说道：</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">“为了赛马娘与人类之间的羁绊。”即将</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">展开的，是连接远古与——未来的故事。</span><br><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">采用全新系统的育成剧本登场！</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">“吾等，为何与人同在。”人类与赛马娘的故事，此刻娓娓道来。</span><br><h2 class=\"heading\">登场人物介绍</h2><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3516/Header/banner_SC_20261026_002.png?c=20261130122336\"></figure><h2 class=\"heading\">其他事项</h2><span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">・在育成剧本《</span>与友解史 ―午式骏大祭―<span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">》中，追加了参加比赛的赛马娘。</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\"><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">・本剧本的结局演唱会《繚乱縁舞》将以穿着指定服装的状态播放。</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">※在演唱会剧场播放《繚乱縁舞》时，也可选择本服装。</span></span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">・在马娘歌曲点唱机追加了歌曲《</span>繚乱縁舞<span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">》。</span><br><span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">・后续预计将在“摄影棚”中追加本育成剧本专用的部分演出，归入演出分类“</span><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">午式骏大祭节目</span><span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">”及训练分类“</span><span data-renderer-mark=\"true\" data-text-custom-color=\"#bf2600\">节目排练</span><span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">”。</span><br><h2 class=\"heading\">注意事项</h2>1. <span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">关于育成剧本的详情，请查看[帮助与术语集]＞[育成]中的[</span>与友解史 ―午式骏大祭―<span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">]，或剧本选择画面“</span>与友解史 ―午式骏大祭―<span data-renderer-mark=\"true\" data-text-custom-color=\"#172b4d\">”的[育成剧本详情]中的[玩法]。</span>&nbsp;<br>2. 育成剧本的内容可能未经预告变更。<br><br>【10/29 19:08补充】<br>已更新[帮助与术语表]中[与友解史 ―午式骏大祭―]下的[节目负责人]内容。<br><br>【11/30 12:23补充】<br>已更新[帮助与术语集]中[与友解史　―午式骏大祭―]下的[URA决赛期间]内容。 ",
+      "reviewed": true
+    },
+    "3562": {
+      "source_title": "★3確定クリスマスガチャ開催！",
+      "source_message": "msg_49137cfdb5234462aa6b87db275ee355",
+      "title_zh": "★3 必得圣诞招募开启",
+      "message_zh": "11/30 12:00起，举办每位用户限抽1次的必得★3圣诞招募。<br>每次使用1500个付费宝石即可抽取。<br>十连的第 10 抽必得★3育成赛马娘！<h2 class=\"heading\">举办期间</h2>11/30 12:00 ～ 12/11 11:59<h2 class=\"heading\">育成赛马娘</h2><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3562/Header/gacha_banner_50253.png?c=20261124114741\"></figure>★3育成赛马娘将从截至2026/10/31已在招募中推出、主要身穿圣诞节相关服装的育成赛马娘中出现。<br>详情请查看卡池页面右上角的[卡池详情]与[育成赛马娘详情]。<h2 class=\"heading\">注意事项</h2>1.十连的第 1 至 10 抽若抽到 ★3 育成赛马娘，均只会出现本招募指定的对象。<br>2.“必得★3圣诞招募”不会获得“育成赛马娘兑换Pt”。<br>3.★1育成赛马娘和★2育成赛马娘将从截至2026/10/31已在招募中推出的育成赛马娘中出现。<br>4. 关于继承技能的详情，请从招募画面右上方的[育成赛马娘详情]＞[技能详情]确认。<br>5. 举办期间及内容可能会不经预告发生变更。",
+      "reviewed": true
+    },
+    "3569": {
+      "source_title": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ開催！",
+      "source_message": "msg_c1d066efc5cb36ab04bf323971c4a607",
+      "title_zh": "Twinkle Collection 育成赛马娘招募及 SSR 力量支援卡必得招募开启",
+      "message_zh": "12/1 12:00 起，Twinkle Collection 育成赛马娘招募及 SSR 力量支援卡必得招募开启！<br>“Twinkle Collection 育成赛马娘招募”中，出现的★3育成赛马娘仅限下方列出的8位对象。<br><br>“Twinkle Collection 育成赛马娘招募”中，每人限用1次，可消耗1500颗付费宝石进行“付费十连抽”。<br>付费十连的第 10 抽必得★3育成赛马娘！<br><br>此外，也可消耗50颗付费宝石进行“每日限抽1次”，消耗150颗付费或免费宝石、或育成赛马娘招募券进行“单抽”，以及消耗1500颗付费或免费宝石进行“普通十连抽”。<br>※“普通十连抽”即使用付费宝石，第 10 抽也不保证获得★3育成赛马娘。<br><br>“SSR必得力量卡池”每人限抽1次，使用1500个付费宝石即可抽取。<br>十连的第 10 抽必得 SSR 支援卡！<h2 class=\"heading\">举办期间</h2>12/1 12:00 ～ 1/4 11:59<br><h2 class=\"heading\">育成赛马娘</h2><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3569/Header/gacha_banner_30488.png?c=20261124120616\"></figure>■对象赛马娘<br>★★★ [苍炎之誉]草上飞<br>★★★ [Inlaid Stories]荒漠英雄<br>★★★ [Highkey☆Hallowed]东瀛佐敦<br>★★★ [祝祭游乐]中山庆典<br>★★★ [绚烂花道上的歌舞者]千明代表<br>★★★ [赤心的驯鹿小姐]目白善信<br>★★★ [夏凪海军蓝水滴]高尚骏逸<br>★★★ [梦途所依]梦之旅<h2 class=\"heading\">支援卡</h2><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3569/Header/gacha_banner_50255.png?c=20261124120616\"></figure>SSR支援卡仅会出现2024/1/1至2026/10/31期间举办的招募中推出的力量类型支援卡。<br>R支援卡和SR支援卡将从截至2026/11/30期间举办的招募中推出的支援卡中出现。<br>详情请确认招募画面右上方的[招募详情]、[支援卡详情]。<h2 class=\"heading\">注意事项</h2>1. ★3育成赛马娘和SSR支援卡的在十连的第 1 至 10 抽中，若抽到相应稀有度，均只会出现各招募指定的对象。<br>2. “SSR必得力量卡池”不提供“支援卡交换Pt”。<br>3. “Twinkle Collection 育成赛马娘招募”获得的“育成赛马娘交换Pt”不能继承到同期其他招募或之后的招募。<br>4. “Twinkle Collection 育成赛马娘招募”结束后，未使用且不足200Pt的“育成赛马娘交换Pt”将自动转换为“四叶草”。<br>5. “Twinkle Collection 育成赛马娘招募”中，进行“付费十连抽”同样可获得“育成赛马娘交换Pt”。<br>6. 招募详情、出现概率及其他注意事项，请查看招募页面上方的[招募详情]。<br>7. 继承技能详情可通过招募页面右上角的[育成赛马娘详情]＞[技能详情]确认。<br>8. 举办期间及内容可能未经预告而变更。",
+      "reviewed": true
+    },
+    "3576": {
+      "source_title": "12月～5月対戦レースイベント",
+      "source_message": "msg_94054638b74064897e5d934f0e141b58",
+      "title_zh": "12 月至次年 5 月对战赛事安排",
+      "message_zh": "以下是 12 月至次年 5 月的对战赛事活动安排。<h2 class=\"heading\">举办内容</h2>12/21：冠军集会 LONG<br>中山 草地 2500 米（长距离） 右转内圈 冬 晴 良 白天<br><br>1月下旬：冠军集会 CLASSIC<br>东京 草地 2400 米（中距离） 左 冬 晴 良 白天<br><br>2月中旬：英雄联赛<br>船桥 沙地 2400 米（中距离） 左 冬 白天<br><br>3月下旬：冠军集会 MILE<br>草地（英里赛）<br>特殊规则：禁用减益技能<br><br>4月下旬：冠军集会 CLASSIC<br>草地（中距离）<br><br>5月下旬：英雄联赛<br>草地（长距离）<br><br>预计在各活动举办约2个月前加入训练员指南。<br><br>正式举办时间及详细内容确定后，将通过公告通知。<h2 class=\"heading\">特殊规则</h2>3月的冠军集会 MILE 将采用“特殊规则：禁用减益技能”。<br>在此规则下，下列技能不会发动。<br>※固有技能及进化技能不受限制，即使包含降低其他赛马娘速度、使其更易疲劳等减益效果，仍可发动。<h3 class=\"subheading\">受限技能</h3>慧眼<br>观察局势<br>令人着迷的计谋<br>计谋（前方）<br>计谋（后方）<br>领跑心理战<br>前列心理战<br>居中心理战<br>后追心理战<br>领跑牵制<br>领跑焦躁<br>领跑迟疑<br>前列牵制<br>前列焦躁<br>前列迟疑<br>居中牵制<br>居中焦躁<br>居中迟疑<br>后追牵制<br>后追焦躁<br>后追迟疑<br>迷魂术<br>后方钉死<br>禁止抢跑<br>速度吞噬者<br>布阵<br>布局<br>独占力<br>束缚<br>魅惑的低语<br>低语<br>耐力贪欲<br>耐力吞噬者<br>魔术师<br>障眼法<br>重新起步<br>幻惑扰乱<br>扰乱<br>八方凝视<br>锐利目光<br>炽热凝视<br>凝视<br>狂暴旋风<br>倾注气魄<br>尘土飞扬<br>压迫感<br>威风堂堂<br>施压<br>瓦解攻势<br>气势逼人<br>追逐着你（继承技能）<br>至高无上（继承技能）<br>Adventure of 564（继承技能）<br>Drain for Rose（继承技能）<br>Spooky-Scary-Happy（继承技能）<h2 class=\"heading\">注意事项</h2>1. 各对战赛事详情请查看日后发布的公告及帮助页面。<br>2. 各对战赛事中部分技能的发动规则，请查看[帮助与术语]＞[赛马娘]＞[技能]。<br>3. 活动举办时间及内容可能未经预告而变更。",
+      "reviewed": true
+    },
+    "3577": {
+      "source_title": "レジェンドレース開催決定！",
+      "source_message": "msg_83d019bf35b7646a69b8d208dfdc2ca0",
+      "title_zh": "传奇赛事将于 12/6 开启",
+      "message_zh": "传奇赛事将于 12/6 12:00 开始。<br>传奇赛事是挑战LEGEND赛马娘，获得豪华报酬的活动。<br>你只需参赛就能获得报酬。培养符合条件的赛马娘，挑战LEGEND赛马娘吧！<br><h2 class=\"heading\">举办期间</h2>12/6 12:00 ～ 12/9 4:59<br><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3577/Header/banner_EV_20261205_022.png?c=20261125155641\"></figure>12/9 5:00 ～ 12/12 4:59<br><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3577/Header/banner_EV_20261205_023.png?c=20261125155641\"></figure><h2 class=\"heading\">目标比赛</h2>有马纪念 · 中山 · 草地 2500 米（长距离）· 右转内圈 · 冬季 · 晴 · 良 · 白天<br><h2 class=\"heading\">注意事项</h2>1.传奇赛事的详细情况，请确认比赛召开后刊登的通知和帮助内的[比赛]&gt;[传奇赛事]。<br>2.与 LEGEND 赛马娘为同一角色的殿堂赛马娘无法参赛。<br>3.传奇赛事的举办期间及内容可能会在没有预告的情况下变更。",
+      "reviewed": true
+    },
+    "3578": {
+      "source_title": "レジェンドレース開催！",
+      "source_message": "msg_756113a80db1cbcdb5fad7d676cf0833",
+      "title_zh": "传奇赛事现已开启！",
+      "message_zh": "12/6 12:00 起，传奇赛事现已开启！挑战 LEGEND 赛马娘即可获得丰厚奖励，仅参赛也能获得奖励。培养符合条件的赛马娘来挑战吧！<br><h2 class=\"heading\">举办期间</h2>12/6 12:00 ～ 12/9 4:59<figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3578/Header/banner_EV_20261205_022.png?c=20261125193104\"></figure>12/9 5:00 ～ 12/12 4:59<figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3578/Header/banner_EV_20261205_023.png?c=20261125193104\"></figure><br><h2 class=\"heading\">目标比赛</h2>有马纪念 · 中山 · 草地 2500 米（长距离）· 右转内圈 · 冬季 · 晴 · 良 · 白天<br><h2 class=\"heading\">主要奖励</h2>・[花形・弥荣之翠]里见光钻的碎片<br>・[真打・庆鹤之志]北部玄驹的碎片<br>・虹之结晶碎片<br>・金之结晶碎片<br>・宝石<br>其他奖励请在传奇赛事页面查看。<br><h2 class=\"heading\">参赛次数</h2>参加一场比赛需消耗 1 张传奇赛事门票。首日门票于 12/6 12:00 发放，此后每天 5:00 最多获得 3 张。若 5:00 时仍持有 1 张，则会补发 2 张。<br><h2 class=\"heading\">注意事项</h2>1. 详见帮助中的［比赛］＞［传奇赛事］。<br>2. 与 LEGEND 赛马娘为同一角色的殿堂赛马娘无法参赛。<br>3. 跨过 5:00 参赛时，有可能无法完成比赛。<br>4. 奖励中没有对手的其他服装版本碎片。<br>5. 「VS 里见光钻」和「VS 北部玄驹」今后可能再次举办，日期待定。<br>6. 举办时间及内容可能未经预告变更。",
+      "reviewed": true
+    },
+    "3588": {
+      "source_title": "『「ウマ娘 プリティーダービー」×「Number」コラボキャンペーン第3弾』開催決定！",
+      "source_message": "msg_cc71c69bdb82610c239f89b3bc434873",
+      "title_zh": "《赛马娘 Pretty Derby》×《Number》第 3 弹联动即将开启",
+      "message_zh": "与文艺春秋发行的综合体育杂志《Sports Graphic Number》的第 3 弹联动活动即将开启！<br><h2 class=\"heading\">联动期间</h2>12/10 12:00 ～ 12/28 11:59。活动期间，主界面等处会出现手持特别杂志的赛马娘。<br><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3588/Header/header_CP_20261210_005.png?c=20261201125218\"></figure><h2 class=\"heading\">第 3 弹联动纪念登录奖励</h2>12/10 12:00 ～ 12/28 4:59。期间登录可领取 500 颗宝石，活动期间限领 1 次。12/10 当天如已在游戏内，请在活动开始后返回标题画面重新进入游戏领取。活动期间未登录将无法领取。<br><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3588/Header/header_CP_20261210_006.png?c=20261201125218\"></figure><h2 class=\"heading\">联动纪念特别主界面</h2>12/10 12:00 ～ 12/28 11:59。纪念主界面会出现手持特别杂志的赛马娘。<br><h2 class=\"heading\">注意事项</h2>详情请查看活动开始后的公告。活动时间和内容可能未经预告变更。",
+      "reviewed": true
+    },
+    "3590": {
+      "source_title": "アップデートのお知らせ【12/4 11:00公開】",
+      "source_message": "msg_94446c2a5630744be71a8d1048eaf81c",
+      "title_zh": "更新公告（12/4 11:00）",
+      "message_zh": "游戏已于 12/4 11:00 更新。<br>※强制更新预定在12/9 11:00左右进行。<br>更新内容的详细情况如下。 <h3 class=\"subheading\">已修复的问题</h3>・修复了在特定条件下进入商店的限时促销时显示异常，以及此时进行特定操作后可能无法继续的问题。<br>・修正了在“强化编成”中，如果进行特定的操作，游戏可能无法进行的问题。<br>・在DMM GAMES版及Steam版中，修正了在赛马娘或支援卡的名字检索文本框中，在选择了文字的状态下使用鼠标滚轮滚动画面时，可能会出现无意显示的问题。<br>・修正了在实时剧场的“成员选择”以及简介赛马娘设定的“赛马娘选择”中进行名字检索后，选择赛马娘图标的边界附近的话，行为会变得不想要的问题。<br>・修正了从“育成赛马娘一览・解放”移动到训练员笔记后，进行特定操作后选择“返回”时，会发生“错误代码：205”而移动到标题画面的问题。<br>・修正了在“进入殿堂赛马娘一览”画面中选择[转会]按钮后显示“赛马娘详细情况”时，如果进行特定的操作，赛马娘图标可能会成为不想要的显示的问题。<br>・修正了在育成剧本“Make a new track！！～高潮开幕～”中，获得条件“学习家”时，不能使用培养商品“博学帽”的问题。<br>・在育成剧本“Beyond Dreams 一同向前，一同闪耀”中，修正了进行特定操作后，在训练中能够获得的参数的显示变得没有意图的问题。<br>・在育成剧本“与友解史 ―午式骏大祭―”的进度发表会画面上，修正了不希望显示开始按钮的问题。<br>・修正了在育成剧本“与友解史 ―午式骏大祭―”的进度发表会画面中，一部分终端的显示可能会崩溃的问题。<br>・修正了在继承赛马娘选择画面的[赛马娘]选项卡上，在显示设定的[排序]中有时会显示“跟踪顺序”的问题。<br>・修正了在委托育成中，计划详细显示的优先技能的顺序可能会更换的问题。<br>・修正了在一部分终端执行训练时，在一部分演出中显示会崩溃的问题。<br>・修正了轻微的问题。<br><br>给使用的客人带来了麻烦，非常抱歉。<h3 class=\"subheading\">注意事项</h3>1.更新信息反映到商店可能需要很长时间。<br>2.由于终端主机内暂时保存数据的积蓄，有不能更新的情况。<br>无法更新时，请切断终端主机的电源，等待1~2分钟后重新启动终端主机，并从商店进行更新。",
+      "reviewed": true
+    },
+    "3591": {
+      "source_title": "「第10回 ももいろ歌合戦」にウマ娘の出走が決定！",
+      "source_message": "msg_37e7877cc24a5a9f041d8c6c6f922a74",
+      "title_zh": "赛马娘将参加第10回桃色歌合战",
+      "message_zh": "赛马娘将参加桃色幸运草Z主办的第10回桃色歌合战。活动定于2026年12月31日（星期四）在有明体育馆举行。<br>ABEMA 计划在活动当天免费直播现场实况。<br><br><figure><img src=\"https://prd-info-umamusume.akamaized.net/announce/3591/Header/2026_momoiro10_KV.png?c=20261204151240\"></figure><br><h3 class=\"subheading\">活动概况</h3><strong>■活动名</strong><br>第10回桃色歌合战<br><br><br><strong>■举办时间</strong><br>2026年12月31日（星期四）开场11:30预定/开演13:00预定/结束20:30预定<br><br><br><strong>■举办场所</strong><br>有明体育馆<exclusion-game>（<a href=\"https://ariake-arena.tokyo/access/\" target=\"_blank\">https://ariake-arena.tokyo/access/</a>）</exclusion-game> <exclusion-game><br> <br> <br><strong>■售票URL</strong><br>【预售受理（Eplus・抽签）】 <br><a href=\"https://eplus.jp/momoiroutagassen_10/\" target=\"_blank\">https://eplus.jp/momoiroutagassen_10/</a><br> <br>受理时间：2026年12月4日（周五）15:00～12月8日（周二）23:59 <br> <br><span style=\"font-size: 12px;\">※请仔细阅读门票受理网站上记载的注意事项并申请。</span></exclusion-game><span style=\"font-size: 12px;\"><br></span><br><br><strong>■直播信息</strong><br>・ABEMA:12月31日（周四）11:30〜 <exclusion-game><br> <br>【ABEMA视听页面】 <br><a href=\"https://abema.tv/channels/abema-special/slots/91MzCRtoMFbnXq\" target=\"_blank\">https://abema.tv/channels/abema-special/slots/91MzCRtoMFbnXq</a></exclusion-game><br><br><br>详情请查看「第10回桃色歌合战」特设网站<exclusion-game>（<a href=\"https://www.momoclo.net/momoiroutagassen_10/\" target=\"_blank\">https://www.momoclo.net/momoiroutagassen_10/</a>）</exclusion-game>。<br><br><br><span style=\"font-size: 12px;\">※本通知内发表的内容，可能会在没有预告的情况下变更。</span>",
+      "reviewed": true
+    },
+    "lantis-1454": {
+      "source_title": "『ウマ娘 プリティーダービー』WINNING LIVE 36 発売記念イベントグッズ会場販売決定！",
+      "source_message": "msg_6e139f5ee2d84cda71059157fbf7d086",
+      "title_zh": "WINNING LIVE 36 发售纪念活动现场周边销售公告",
+      "message_zh": "《赛马娘 Pretty Derby》WINNING LIVE 36 发售纪念活动将于 2026 年 12 月 12 日（周六）举行，活动现场将销售周边。<br><h2 class=\"heading\">商品一览</h2><picture><source type=\"image/webp\" srcset=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-uma_WL36_goods.webp\"><img decoding=\"async\"  src=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-uma_WL36_goods.jpg\" alt=\"\" width=\"\" height=\"\" class=\"alignnone size-full wp-image-1455\" srcset=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-uma_WL36_goods.jpg 1200w, https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-uma_WL36_goods-768x1086.jpg 768w, https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-uma_WL36_goods-1086x1536.jpg 1086w\" sizes=\"(max-width: 1200px) 100vw, 1200px\" /></picture><br><h2 class=\"heading\">销售时段</h2>① 13:00～16:00。② 开放入场后至开演前。活动结束后计划继续销售约 30 分钟。销售时段可能根据当天情况调整，散场后的销售也可能提早结束或取消。<br><h2 class=\"heading\">购买资格与限购</h2>仅限持有本场门票的观众购买。每人每笔结账限购：发售纪念周边每款 3 件，有尺码的商品按全部尺码合计；官方随机胜负靴亚克力钥匙扣 10 件；活动周边每款 2 件；角色周边每款 1 件。限购数量可能临时调整。<br><h2 class=\"heading\">支付方式</h2>支持现金及下图所列的信用卡、电子货币、二维码支付方式。<picture><source type=\"image/webp\" srcset=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-shiharai.webp\"><img fetchpriority=\"high\" decoding=\"async\"  src=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-shiharai.jpg\" alt=\"\" width=\"800\" height=\"566\" class=\"alignnone size-full wp-image-1456\" srcset=\"https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-shiharai.jpg 800w, https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/post/261204-shiharai-768x543.jpg 768w\" sizes=\"(max-width: 800px) 100vw, 800px\" /></picture>现场无法充值，请事先查询余额或充值。信用卡须一次付清，一笔交易不可混用支付方式。网络情况可能影响无现金支付。<br><h2 class=\"heading\">现场须知</h2>请遵从工作人员指引。活动前一天及当天请勿在场馆或周边通宵占位、等候。商品及特典数量有限，可能售罄。离开柜台前请确认数量和种类。现场禁止交换商品。非质量问题概不退换，销售柜台不提供购物袋。",
+      "reviewed": true
+    },
     "3553": {
       "source_title": "「ぱかライブTV' #9」は11月29日20時に放送！次回のガチャ更新などゲーム最新情報をお届け！",
       "source_message": "msg_d43ad7396926911760c946d286347f60",

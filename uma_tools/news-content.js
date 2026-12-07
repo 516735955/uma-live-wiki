@@ -20,7 +20,7 @@ function mergeNews(previous, incoming) {
 }
 
 class NewsContent {
-constructor(file, translation, previousTranslation = () => '', validTranslation = () => true) {
+  constructor(file, translation, previousTranslation = () => '', validTranslation = () => true) {
     this.file = file;
     this.translation = translation;
     this.previousTranslation = previousTranslation;
@@ -60,20 +60,34 @@ constructor(file, translation, previousTranslation = () => '', validTranslation 
     this.reload();
     return (this.edits.removed || []).includes(key);
   }
+  isListDuplicate(key) {
+    this.reload();
+    return Object.hasOwn(this.edits.list_duplicates || {}, key);
+  }
+  reviewedTitle(item) {
+    this.reload();
+    const row = this.edits.news[String(item.announce_id)];
+    return row?.reviewed && row.source_title === item.title ? row.title_zh : '';
+  }
   apply(item) {
     this.reload();
     const edit = this.edits.news[String(item.announce_id)];
     const result = { ...item, title_zh: this.title(item.title, item.title_zh) };
+    const sourceMessage = () => 'msg_' + crypto.createHash('md5').update(item.message || '').digest('hex');
+    const reviewed = edit?.reviewed && edit.source_title === item.title && edit.source_message === sourceMessage();
     if (edit) {
       if (edit.image) result.image_source = 'manual';
       Object.entries(edit).forEach(([field, value]) => {
-        if (field === 'source_title' || field === 'source_message') return;
+        if (field === 'source_title' || field === 'source_message' || field === 'reviewed') return;
         if (field === 'title_zh' && edit.source_title !== item.title) return;
-        if (field === 'message_zh' && edit.source_message !== 'msg_' + crypto.createHash('md5').update(item.message || '').digest('hex')) return;
+        if (field === 'message_zh' && edit.source_message !== sourceMessage()) return;
         result[field] = value;
       });
     }
-    if (item.translator === 'assistant' && item.translation_state === 'complete') {
+    if (reviewed && result.title_zh && result.message_zh) {
+      result.translation_state = 'complete';
+      result.translator = 'assistant';
+    } else if (item.translator === 'assistant' && item.translation_state === 'complete') {
       if (item.title_zh) result.title_zh = item.title_zh;
       if (item.message_zh) result.message_zh = item.message_zh;
     }

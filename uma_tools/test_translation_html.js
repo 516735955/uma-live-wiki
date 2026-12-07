@@ -18,6 +18,16 @@ async function main() {
   assert(!translationFactsMatch('11/11 11:59', '11/11:59'), 'an omitted hour or day is still rejected');
   assert(translationFactsMatch('2026/11/16 12:00', '2026/11/1612:00'), 'a full source date keeps its time boundary');
   assert(!translationFactsMatch('2026/11/16 12:00', '2026/11/1612:01'), 'changed minutes in a full date are rejected');
+  assert(translationFactsMatch('2026年12月6日', '2026/12/06'));
+  for (const [source, target] of [
+    ['最大50個', '至少50个'],
+    ['1回限り', '1次不限'],
+    ['5,000円', '5000美元'],
+    ['10%アップ', '10%下调'],
+    ['12:00 JST', '12:00 北京时间']
+  ]) assert(!translationFactsMatch(source, target), source + ' must retain its meaning');
+  assert(!createTerms([{ja: 'ウマ娘', zh: '赛马娘'}]).matchesSource('ウマ娘、ウマ娘', '赛马娘'));
+  assert.strictEqual(createTerms([]).normalize('本文'), '本文');
   const protectedFacts = createTerms([{ ja: 'デアリングタクト', zh: '谋勇兼备' }]).protect('2026/11/16 12:00から、デアリングタクトを1名、50,000円。');
   assert(!/\d/.test(protectedFacts.text), 'dates, quantities and money are protected before translation');
   assert.strictEqual(protectedFacts.restore(protectedFacts.text), '2026/11/16 12:00から、谋勇兼备を1名、50,000円。');

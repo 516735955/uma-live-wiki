@@ -67,7 +67,7 @@ function createTerms(terms) {
   const facts = '(?:\\d{4}/)?\\d{1,2}/\\d{1,2}\\s+\\d{1,2}:\\d{2}|[+-]?\\d+(?:[,./:]\\d+)*';
   const protectedPattern = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source + '|' + facts, 'g');
   const namesAndUrls = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source, 'g');
-  const revision = crypto.createHash('sha256').update('numeric-prose-v5:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
+  const revision = crypto.createHash('sha256').update('numeric-prose-v6:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
   function letters(number) {
     let result = '';
     do { result = String.fromCharCode(65 + number % 26) + result; number = Math.floor(number / 26) - 1; } while (number >= 0);
@@ -79,10 +79,15 @@ function createTerms(terms) {
       if (!terms.length) return true;
       const visible = value => String(value || '').replace(/<[^>]+>|https?:\/\/[^\s<>"「」]+/g, '');
       const translated = visible(target).normalize('NFKC').replace(/\s+/g, '');
-      return Array.from(visible(source).matchAll(pattern)).every(([name]) =>
-        translated.includes(byName.get(name).normalize('NFKC').replace(/\s+/g, '')));
+      const counts = new Map();
+      for (const [name] of visible(source).matchAll(pattern)) {
+        const expected = byName.get(name).normalize('NFKC').replace(/\s+/g, '');
+        counts.set(expected, (counts.get(expected) || 0) + 1);
+      }
+      return [...counts].every(([name, count]) => translated.split(name).length - 1 >= count);
     },
     normalize(translated) {
+      if (!terms.length) return String(translated || '');
       // Correct visible terminology without rewriting markup or Japanese URLs.
       return String(translated || '').split(/(<[^>]+>|https?:\/\/[^\s<>"“”「」]+)/g)
         .map(part => part.startsWith('<') || /^https?:\/\//.test(part)
@@ -96,6 +101,7 @@ function createTerms(terms) {
       return this.protect(source, namespace, false);
     },
     protect(source, namespace = '', protectNumbers = true) {
+      if (!terms.length) return { text: String(source), count: 0, restore: value => String(value || '') };
       const replacements = [];
       const text = String(source).replace(protectNumbers ? protectedPattern : namesAndUrls, (name) => {
         // Numeric identifiers lose repeated zeroes in real long-form translations.

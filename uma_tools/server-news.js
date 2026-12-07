@@ -552,17 +552,22 @@ exports.createService = function (deps) {
   }
 
   async function archivedTitles(items) {
-    items = items.filter(item => !deps.newsContent.isRemoved(item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id));
+    items = items.filter(item => {
+      const key = item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id;
+      return !deps.newsContent.isRemoved(key) && !deps.newsContent.isListDuplicate?.(key);
+    });
     let titles = {};
     try { titles = await archive.request('titles', { include_reviewed: true }); }
     catch (error) { console.error('[news:archive:titles]', error.message); }
     return items.map(item => {
       const key = item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id;
       const archived = titles[key];
-      if (archived?.title !== item.title) return deps.newsContent.apply(item);
+      const { decodeEntities } = require('./html-text');
+      const title = decodeEntities(item.title);
+      if (!archived || decodeEntities(archived.title) !== title) return { ...deps.newsContent.apply(item), title };
       const result = deps.newsContent.apply({ ...item, title_zh: archived.title_zh });
-      if (archived.reviewed) result.title_zh = archived.title_zh;
-      return result;
+      if (archived.reviewed) result.title_zh = deps.newsContent.reviewedTitle?.(item) || archived.title_zh;
+      return { ...result, title, title_zh: decodeEntities(result.title_zh) };
     });
   }
 
@@ -602,7 +607,7 @@ exports.createService = function (deps) {
       for (const row of archived || []) {
         const key = String(row.key || '');
         const id = key.replace(/^official-/, '');
-        if (!id || known.has(id) || deps.newsContent.isRemoved(key)) continue;
+        if (!id || known.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key)) continue;
         copy.information_list.push(indexed.get(id) || {
           announce_id: id,
           title: row.original_title || id,

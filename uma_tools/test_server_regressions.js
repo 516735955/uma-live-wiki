@@ -83,6 +83,8 @@ async function main() {
     crypto, BAIDU_APPID: 'test', BAIDU_SECRET: 'test',
     currentTerms: () => emptyTerms,
     translationKeyWithTerms: source => source,
+    rejection: () => null,
+    retainRejection: async () => {},
     translations: { get() { return ''; }, async set() {} },
     fetchTranslation: async () => { requestCount += 1; return { error_code: '20003' }; },
     https: { get(url, options, callback) {
@@ -140,6 +142,8 @@ async function main() {
     } }
   });
   translation.translations = { get: (key) => translation.transCache[key], set: (key, value) => { translation.transCache[key] = value; }, setMany: entries => Object.assign(translation.transCache, entries) };
+  translation.rejection = key => translation.transCache[key] || null;
+  translation.retainRejection = async (key, row) => { translation.transCache[key] = row; };
   vm.runInContext(section('function translateBatchLines(', 'function httpsGet('), translation);
   let callbacks = 0;
   translation.translateBatchLines(['原文'], () => { callbacks += 1; });
