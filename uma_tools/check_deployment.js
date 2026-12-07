@@ -105,6 +105,8 @@ async function main() {
 
   const missingAsset = await request('/__deployment_missing__.js');
   check(missingAsset.status === 404, '不存在的静态资源未返回 404', 'HTTP ' + missingAsset.status);
+  const missingPage = await request('/zh-Hans/__deployment_missing_page__');
+  check(missingPage.status === 404, '不存在的页面未返回 404', 'HTTP ' + missingPage.status);
   for (const route of ['/zh-Hans/music/songs', '/zh-Hans/database/characters']) {
     const result = await request(route);
     check(result.status === 200 && result.body === page.body, '直链未返回当前页面入口', route + ' HTTP ' + result.status);
@@ -122,6 +124,11 @@ async function main() {
         albumPage.body.includes('data-album-entry'), '专辑首屏缺少可直接显示的目录数据');
     } catch (_) {
       check(false, '专辑首屏目录数据格式无效');
+    }
+    for (const route of ['/zh-Hans/music/albums/', '/zh-Hans/music/albums/?sort=newest']) {
+      const variant = await request(route);
+      check(variant.status === 200 && variant.body === albumPage.body,
+        '专辑直链变体缺少首屏目录', route + ' HTTP ' + variant.status);
     }
   }
   await checkJson('/api/home-summary', (payload) => payload.stats && payload.stats.songs > 0);
