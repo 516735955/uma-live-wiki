@@ -111,30 +111,39 @@ async function main() {
     const result = await request(route);
     check(result.status === 200 && result.body === page.body, '直链未返回当前页面入口', route + ' HTTP ' + result.status);
   }
-  const albumPage = await request('/zh-Hans/music/albums');
-  check(albumPage.status === 200 && albumPage.body.includes('name="uma-release" content="' + commit + '"') &&
-    /id=["']app["']/.test(albumPage.body) && albumPage.body.includes(stylesheet) &&
-    albumPage.body.includes(manifest.assets['/uma_tools/app.js']),
-    '专辑直链未返回当前页面入口', 'HTTP ' + albumPage.status);
-  if (page.body.includes('<!-- album directory bootstrap -->')) {
+  for (const route of ['/zh-Hans/music/albums', '/zh-Hans/music/albums/', '/zh-Hans/music/albums/?sort=newest']) {
+    const albumPage = await request(route);
+    check(albumPage.status === 200 && albumPage.body.includes('name="uma-release" content="' + commit + '"') &&
+      /id=["']app["']/.test(albumPage.body) && albumPage.body.includes(stylesheet) &&
+      albumPage.body.includes(manifest.assets['/uma_tools/app.js']),
+      '专辑直链未返回当前页面入口', route + ' HTTP ' + albumPage.status);
+    if (!page.body.includes('<!-- album directory bootstrap -->')) continue;
     const embedded = /<script type="application\/json" id="uma-album-entry">(.*?)<\/script>/s.exec(albumPage.body);
     try {
       const albums = JSON.parse(embedded?.[1] || 'null');
       check(albums?.page === 1 && albums.items?.length > 0 &&
-        albumPage.body.includes('data-album-entry'), '专辑首屏缺少可直接显示的目录数据');
+        albumPage.body.includes('data-album-entry'), '专辑首屏缺少可直接显示的目录数据', route);
     } catch (_) {
-      check(false, '专辑首屏目录数据格式无效');
-    }
-    for (const route of ['/zh-Hans/music/albums/', '/zh-Hans/music/albums/?sort=newest']) {
-      const variant = await request(route);
-      check(variant.status === 200 && variant.body === albumPage.body,
-        '专辑直链变体缺少首屏目录', route + ' HTTP ' + variant.status);
+      check(false, '专辑首屏目录数据格式无效', route);
     }
   }
   await checkJson('/api/home-summary', (payload) => payload.stats && payload.stats.songs > 0);
   for (const domain of ['events', 'songs', 'albums', 'creators']) {
     await checkJson('/api/catalog/' + domain + '?page_size=1',
       (payload) => payload.build_id && Array.isArray(payload.items) && payload.items.length > 0);
+  }
+  const anime = await request('/api/catalog/anime?scope=index');
+  if (anime.status === 200) {
+    const recentStill = JSON.parse(anime.body).units
+      .filter(unit => unit.status === 'released' && /^\/uma_tools\/img\/anime\/stills\/.+\.webp$/.test(unit.cover))
+      .sort((a, b) => String(b.release_date).localeCompare(String(a.release_date)))[0];
+    if (recentStill) {
+      const still = await request(recentStill.cover);
+      check(still.status === 200 && header(still, 'content-type').startsWith('image/'),
+        '动画剧照不可用', recentStill.cover + ' HTTP ' + still.status);
+    }
+  } else {
+    check(false, '动画目录 API 不可用', 'HTTP ' + anime.status);
   }
 
   const news = await request('/api/news-index');

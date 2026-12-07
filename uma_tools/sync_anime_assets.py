@@ -75,6 +75,7 @@ def write_cover(asset, *, fetch_image=fetch):
     os.close(fd)
     try:
         cover.save(temp_path, format="WEBP", quality=88, method=6)
+        os.chmod(temp_path, 0o644)
         os.replace(temp_path, output_path)
     except Exception:
         try:
