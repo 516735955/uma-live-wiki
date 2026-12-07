@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T14:21:27+00:00",
+  "generated_at": "2026-12-07T08:13:48+00:00",
   "voice_actors": [
     {
       "id": "va-0001",
@@ -445,7 +445,7 @@
       ],
       "stats": {
         "events": 12,
-        "concerts": 6,
+        "concerts": 7,
         "programs": 3,
         "songs": 19
       }
@@ -2306,7 +2306,7 @@
       ],
       "stats": {
         "events": 27,
-        "concerts": 11,
+        "concerts": 12,
         "programs": 9,
         "songs": 13
       }
@@ -2815,7 +2815,7 @@
       ],
       "stats": {
         "events": 35,
-        "concerts": 17,
+        "concerts": 18,
         "programs": 11,
         "songs": 24
       }
@@ -3211,7 +3211,7 @@
       ],
       "stats": {
         "events": 27,
-        "concerts": 10,
+        "concerts": 11,
         "programs": 11,
         "songs": 16
       }
@@ -3989,7 +3989,7 @@
       ],
       "stats": {
         "events": 55,
-        "concerts": 16,
+        "concerts": 17,
         "programs": 26,
         "songs": 23
       }
@@ -4671,7 +4671,7 @@
       ],
       "stats": {
         "events": 32,
-        "concerts": 9,
+        "concerts": 10,
         "programs": 14,
         "songs": 14
       }
@@ -4727,7 +4727,7 @@
       ],
       "stats": {
         "events": 38,
-        "concerts": 11,
+        "concerts": 12,
         "programs": 12,
         "songs": 8
       }
@@ -4953,7 +4953,7 @@
       ],
       "stats": {
         "events": 55,
-        "concerts": 16,
+        "concerts": 17,
         "programs": 16,
         "songs": 23
       }
@@ -6913,7 +6913,7 @@
       ],
       "stats": {
         "events": 22,
-        "concerts": 8,
+        "concerts": 9,
         "programs": 7,
         "songs": 9
       }
@@ -7306,7 +7306,7 @@
       ],
       "stats": {
         "events": 6,
-        "concerts": 2,
+        "concerts": 3,
         "programs": 2,
         "songs": 9
       }
@@ -7419,7 +7419,7 @@
       ],
       "stats": {
         "events": 41,
-        "concerts": 6,
+        "concerts": 7,
         "programs": 10,
         "songs": 8
       }
@@ -8493,7 +8493,7 @@
       ],
       "stats": {
         "events": 54,
-        "concerts": 8,
+        "concerts": 9,
         "programs": 20,
         "songs": 9
       }
@@ -8606,7 +8606,7 @@
       ],
       "stats": {
         "events": 25,
-        "concerts": 12,
+        "concerts": 13,
         "programs": 6,
         "songs": 18
       }
@@ -9170,7 +9170,7 @@
       ],
       "stats": {
         "events": 14,
-        "concerts": 7,
+        "concerts": 8,
         "programs": 3,
         "songs": 10
       }
@@ -11091,5 +11091,5 @@
       }
     }
   ],
-  "build_id": "ee25d68d8df3d4fecaf9"
+  "build_id": "754d5757b1d8eb0f7afb"
 }

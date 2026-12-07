@@ -424,17 +424,25 @@ def add_programs(events: list[dict[str, pipeline_common.Any]], programs_doc: dic
 def apply_overrides(events: list[dict[str, pipeline_common.Any]], overrides: dict[str, pipeline_common.Any], identities: pipeline_identities.IdentityIndex) -> list[dict[str, pipeline_common.Any]]:
     patches = overrides.get("event_patches") or {}
     aliases = overrides.get("event_aliases") or {}
+    source_ids = overrides.get("event_source_ids") or {}
     hidden = set(overrides.get("hidden_event_ids") or [])
     for event in events:
-        canonical = aliases.get(event["id"], event["id"])
+        canonical = next((source_ids[row.get("url")] for row in event.get("sources", [])
+                          if row.get("url") in source_ids), aliases.get(event["id"], event["id"]))
         if canonical != event["id"]:
             event.setdefault("id_aliases", []).append(event["id"])
+            for index, session in enumerate(event.get("sessions") or [], 1):
+                if session.get("id") == f'{event["id"]}-session-{index}':
+                    session.setdefault("id_aliases", []).append(session["id"])
+                    session["id"] = f'{canonical}-session-{index}'
         event["id"] = canonical
         patch = patches.get(canonical)
         if patch:
+            if patch.get("id_aliases"):
+                event["id_aliases"] = list(dict.fromkeys([*event.get("id_aliases", []), *patch["id_aliases"]]))
             if patch.get('title') and patch['title'] != event['title']:
                 event.setdefault('title_aliases', []).append(event['title'])
-            event.update({key: value for key, value in patch.items() if key not in ("cast_add", "sources_add")})
+            event.update({key: value for key, value in patch.items() if key not in ("cast_add", "sources_add", "id_aliases")})
             if "character_ids" in patch:
                 allowed_characters = set(patch.get("character_ids") or [])
                 event["cast"] = [

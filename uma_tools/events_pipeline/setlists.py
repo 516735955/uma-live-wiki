@@ -4,7 +4,7 @@ import html
 import re
 import unicodedata
 
-from auto_setlists import ALL_CAST_RE, normalized_title, canonical_match, canonical_session_label, parse_rows, session_label, song_table
+from auto_setlists import ALL_CAST_RE, normalized_title, canonical_match, canonical_session_label, parse_rows, part_key, session_label, song_table
 from . import identities as identity_tools
 from .event_enrichment import default_event_session
 from .song_identity import clean_song, fold_song_key, table_performances, split_song_version
@@ -183,8 +183,9 @@ def apply_sheet(events, blocks, identities, eventernote=None, report=None):
         sessions = [session for session in event.get('sessions', []) if session.get('date') == block['date']]
         if can_create_session(event):
             sessions = event['sessions'] = [default_event_session(event)]
-        if len(sessions) > 1:
-            sessions = [session for session in sessions if canonical_session_label(session.get('label')) == canonical_session_label(session_label(block['title']))]
+        part = part_key(block['title'])
+        if len(sessions) > 1 or part != part_key(''):
+            sessions = [session for session in sessions if part_key(event.get('title_ja') or event['title'], session.get('label')) == part]
         if len(sessions) != 1:
             review(block, 'session_not_found' if not sessions else 'ambiguous_session', len(sessions))
             continue

@@ -1,22 +1,22 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T19:47:04+00:00",
+  "generated_at": "2026-12-07T08:13:48+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
       "preserved": true
     },
     "live_cat_data.json": {
-      "sha256": "ed4c04d5613c1682954ee0afdfa84e831068d9b016771495185ed51643cb0325",
+      "sha256": "a3c1b4d3b6a7a98ada0243d31f46bdec453aa194e3f7961c1bef49e93ea76c5e",
       "preserved": true
     }
   },
   "coverage": {
     "events": 521,
     "by_kind": {
-      "concert": 48,
+      "concert": 49,
       "official_program": 273,
-      "onsite": 200
+      "onsite": 199
     },
     "by_mode": {
       "online": 274,
@@ -505,31 +505,36 @@
       "source_identity": {},
       "members": [
         {
-          "event_id": "eventernote-2027-01-19",
+          "event_id": "eventernote-2027-01-20",
           "role": "child",
           "label": "DAY1",
           "source_urls": []
         },
         {
-          "event_id": "eventernote-2027-01-20",
+          "event_id": "eventernote-2027-01-21",
           "role": "child",
           "label": "DAY2",
           "source_urls": []
         }
       ],
-      "missing_event_ids": [
-        "eventernote-2027-01-19"
-      ],
+      "missing_event_ids": [],
       "children": [
         {
           "event_id": "eventernote-2027-01-20",
+          "label": "DAY1",
+          "date": "2027-01-19",
+          "date_end": "2027-01-19",
+          "image": "/uma_tools/img/event-covers/numbered/7th.png"
+        },
+        {
+          "event_id": "eventernote-2027-01-21",
           "label": "DAY2",
           "date": "2027-01-20",
           "date_end": "2027-01-20",
           "image": "/uma_tools/img/event-covers/numbered/7th.png"
         }
       ],
-      "date_start": "2027-01-20",
+      "date_start": "2027-01-19",
       "date_end": "2027-01-20",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "image_strategy": "default_session"
@@ -3107,11 +3112,11 @@
     {
       "id": "eventernote-2027-01-21",
       "title": "7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY2",
-      "date": "2027-01-21",
-      "end_date": "2027-01-21",
-      "kind": "onsite",
+      "date": "2027-01-20",
+      "end_date": "2027-01-20",
+      "kind": "concert",
       "mode": "onsite",
-      "series_id": "",
+      "series_id": "numbered-live",
       "venue": "Eventim Apollo",
       "cast_status": "verified",
       "cast": [
@@ -3344,8 +3349,8 @@
       "sessions": [
         {
           "id": "eventernote-2027-01-21-session-1",
-          "label": "本场",
-          "date": "2027-01-21",
+          "label": "DAY2",
+          "date": "2027-01-20",
           "songs": [],
           "character_ids": [],
           "cast": [
@@ -3575,14 +3580,17 @@
             }
           ],
           "setlist_status": "none",
-          "doors_time": "03:00",
-          "start_time": "04:00",
-          "end_time": "07:00",
+          "timezone": "Europe/London",
+          "doors_time": "18:00",
+          "start_time": "19:00",
+          "end_time": "22:00",
           "end_time_estimated": true,
-          "time_source": "eventernote",
+          "time_source": "official_announcement",
+          "time_source_url": "https://prtimes.jp/main/html/rd/p/000001323.000005593.html/",
           "time_precision": "minute",
-          "source_time_text": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY2    開場 03:00 開演 04:00 終演 07:00 開場 03:00 開演 04:00 終演 07:00",
-          "time_source_url": "https://www.eventernote.com/events/499848"
+          "source_time_text": "開場 18:00 / 開演 19:00（GMT）",
+          "end_time_source_url": "https://www.eventernote.com/events/499848",
+          "schedule_note": "伦敦当地时间（GMT）"
         }
       ],
       "media": [],
@@ -3591,10 +3599,20 @@
           "kind": "eventernote",
           "label": "Eventernote",
           "url": "https://www.eventernote.com/events/499848"
+        },
+        {
+          "kind": "official_announcement",
+          "label": "Cygames 公演公告",
+          "url": "https://prtimes.jp/main/html/rd/p/000001323.000005593.html/"
+        },
+        {
+          "kind": "official_venue",
+          "label": "Eventim Apollo 公演页面",
+          "url": "https://www.eventimapollo.com/events/umamusume/"
         }
       ],
       "legacy_url": "",
-      "image": "https://eventernote.s3.amazonaws.com/images/events/499848_s.jpg",
+      "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
       "source_time_text": "開場 03:00 開演 04:00 終演 07:00",
       "title_aliases": [
@@ -3603,6 +3621,14 @@
       "id_aliases": [],
       "legacy_aliases": [],
       "setlist_status": "none",
+      "group_id": "live-numbered-7th-event-2027-01-19",
+      "group_ids": [
+        "live-numbered-7th-event-2027-01-19"
+      ],
+      "group_role": "child",
+      "group_label": "DAY2",
+      "group_date_start": "",
+      "group_date_end": "",
       "venue_raw": "Eventim Apollo",
       "venue_id": "venue-eventim-apollo",
       "venue_zh": "Eventim Apollo",
@@ -3625,7 +3651,7 @@
           "url": "https://www.eventernote.com/places/26525"
         }
       ],
-      "time_source": "eventernote",
+      "time_source": "official_announcement",
       "time_precision": "minute",
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY2",
       "summary_ja": "",
@@ -3635,8 +3661,8 @@
     {
       "id": "eventernote-2027-01-20",
       "title": "7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY1",
-      "date": "2027-01-20",
-      "end_date": "2027-01-20",
+      "date": "2027-01-19",
+      "end_date": "2027-01-19",
       "kind": "concert",
       "mode": "onsite",
       "series_id": "numbered-live",
@@ -3872,8 +3898,8 @@
       "sessions": [
         {
           "id": "eventernote-2027-01-20-session-1",
-          "label": "本场",
-          "date": "2027-01-20",
+          "label": "DAY1",
+          "date": "2027-01-19",
           "songs": [],
           "character_ids": [],
           "cast": [
@@ -4103,6 +4129,7 @@
             }
           ],
           "setlist_status": "none",
+          "timezone": "Europe/London",
           "doors_time": "18:00",
           "start_time": "19:00",
           "end_time": "22:00",
@@ -4111,7 +4138,7 @@
           "time_source_url": "https://prtimes.jp/main/html/rd/p/000001323.000005593.html/",
           "time_precision": "minute",
           "source_time_text": "開場 18:00 / 開演 19:00（GMT）",
-          "end_time_source_url": "https://www.eventernote.com/events/499848",
+          "end_time_source_url": "https://www.eventernote.com/events/499847",
           "schedule_note": "伦敦当地时间（GMT）"
         }
       ],
@@ -4137,10 +4164,12 @@
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
       "source_time_text": "開場 03:00 開演 04:00 終演 07:00",
+      "id_aliases": [
+        "eventernote-2027-01-19"
+      ],
       "title_aliases": [
         "赛马娘 Pretty Derby 7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY1"
       ],
-      "id_aliases": [],
       "legacy_aliases": [],
       "setlist_status": "none",
       "group_id": "live-numbered-7th-event-2027-01-19",
@@ -4148,7 +4177,7 @@
         "live-numbered-7th-event-2027-01-19"
       ],
       "group_role": "child",
-      "group_label": "DAY2",
+      "group_label": "DAY1",
       "group_date_start": "",
       "group_date_end": "",
       "venue_raw": "Eventim Apollo",
@@ -6031,6 +6060,9 @@
       "image": "/uma_tools/img/event-covers/concert.svg",
       "summary": "ANIMAX MUSIX 2026 第二日演出，赛马娘参加在横滨体育馆举行的动画歌曲音乐节。",
       "source_time_text": "開場 13:00 開演 14:30 終演 21:15",
+      "id_aliases": [
+        "live-other-source-466b8b448422"
+      ],
       "image_source": {
         "kind": "unresolved",
         "rejected_url": "https://eventernote.s3.amazonaws.com/images/events/466254_s.jpg",
@@ -6038,7 +6070,6 @@
         "reviewed_at": "2026-10-25"
       },
       "title_aliases": [],
-      "id_aliases": [],
       "legacy_aliases": [],
       "setlist_status": "verified",
       "venue_raw": "横浜アリーナ",
@@ -73848,8 +73879,7 @@
             "sheet_title": "TIF presents ONE SONG FES.@FCGビル(東京・港区)【無観客】"
           },
           "id_aliases": [
-            "official-special-20240724-tif-presents-one-song-fes-session-1",
-            "live-other-2024-07-25-tif-presents-one-song-fes-session-2"
+            "official-special-20240724-tif-presents-one-song-fes-session-1"
           ],
           "broadcast_time": "02:10",
           "time_source_url": "https://umamusume.jp/news/detail?id=2024",
@@ -192571,5 +192601,5 @@
       "localization_state": "complete"
     }
   ],
-  "build_id": "ee25d68d8df3d4fecaf9"
+  "build_id": "754d5757b1d8eb0f7afb"
 }

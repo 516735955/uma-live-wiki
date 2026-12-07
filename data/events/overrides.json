@@ -345,16 +345,22 @@
     "/zh-Hans/live/other/64": "live-other-2025-05-25-6th-event-the-new-frontier-day2"
   },
   "event_patches": {
-    "eventernote-2027-01-19": {
+    "eventernote-2027-01-20": {
       "kind": "concert",
       "series_id": "numbered-live",
+      "id_aliases": ["eventernote-2027-01-19"],
+      "date": "2027-01-19",
+      "end_date": "2027-01-19",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "sources_add": [
         {"kind": "official_announcement", "label": "Cygames 公演公告", "url": "https://prtimes.jp/main/html/rd/p/000001323.000005593.html/"},
         {"kind": "official_venue", "label": "Eventim Apollo 公演页面", "url": "https://www.eventimapollo.com/events/umamusume/"}
       ],
       "session_patches": {
-        "eventernote-2027-01-19-session-1": {
+        "eventernote-2027-01-20-session-1": {
+          "date": "2027-01-19",
+          "timezone": "Europe/London",
+          "label": "DAY1",
           "doors_time": "18:00",
           "start_time": "19:00",
           "end_time": "22:00",
@@ -368,16 +374,21 @@
         }
       }
     },
-    "eventernote-2027-01-20": {
+    "eventernote-2027-01-21": {
       "kind": "concert",
       "series_id": "numbered-live",
+      "date": "2027-01-20",
+      "end_date": "2027-01-20",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "sources_add": [
         {"kind": "official_announcement", "label": "Cygames 公演公告", "url": "https://prtimes.jp/main/html/rd/p/000001323.000005593.html/"},
         {"kind": "official_venue", "label": "Eventim Apollo 公演页面", "url": "https://www.eventimapollo.com/events/umamusume/"}
       ],
       "session_patches": {
-        "eventernote-2027-01-20-session-1": {
+        "eventernote-2027-01-21-session-1": {
+          "date": "2027-01-20",
+          "timezone": "Europe/London",
+          "label": "DAY2",
           "doors_time": "18:00",
           "start_time": "19:00",
           "end_time": "22:00",
@@ -2552,6 +2563,7 @@
       ]
     },
     "eventernote-2026-11-21": {
+      "id_aliases": ["live-other-source-466b8b448422"],
       "sources_add": [
         {
           "kind": "official_announcement",
@@ -3016,10 +3028,15 @@
     }
   },
   "event_aliases": {
+    "eventernote-2027-01-19": "eventernote-2027-01-20",
     "official-special-20240316-venue101": "live-other-2024-03-16-venue101",
     "official-special-20240303-venue101": "live-other-2024-03-16-venue101",
     "official-special-20240724-tif-presents-one-song-fes": "live-other-2024-07-25-tif-presents-one-song-fes",
     "live-other-2025-04-27-tv-vol-52": "paka-live-tv-052"
+  },
+  "event_source_ids": {
+    "https://www.eventernote.com/events/499847": "eventernote-2027-01-20",
+    "https://www.eventernote.com/events/499848": "eventernote-2027-01-21"
   },
   "agency_labels": {
     "青二プロダクション": "青二事务所",

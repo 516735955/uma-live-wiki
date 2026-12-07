@@ -59,8 +59,8 @@ def identity_title(value):
 def part_key(title, label=None):
     """Generic session labels defer the part to the title; explicit labels win."""
     if label not in (None, '', '本公演', '本场'):
-        return re.sub(r"\s+", "", label).lower()
-    return re.sub(r"\s+", "", session_label(title)).lower()
+        return canonical_session_label(label)
+    return canonical_session_label(session_label(title))
 
 
 def event_date(value):
@@ -82,10 +82,15 @@ def numbered_match(block, events):
     number = numbered_key(block['title'])
     if number is None:
         return None
+    part = part_key(block['title'])
     matches = [event for event in events
                if (event.get('series_id') == 'numbered-live' or event.get('id', '').startswith('live-numbered-'))
                and numbered_key(event.get('title')) == number
-               and block['date'] in {event.get('date'), *(session.get('date') for session in event.get('sessions', []))}]
+               and block['date'] in {event.get('date'), *(session.get('date') for session in event.get('sessions', []))}
+               and (part == part_key('') or part == part_key(event.get('title')) or any(
+                   (session.get('date') or event.get('date')) == block['date']
+                   and part == part_key(event.get('title'), session.get('label'))
+                   for session in event.get('sessions', [])))]
     primary = [event for event in matches if event.get('series_id') == 'numbered-live']
     matches = primary or matches
     return matches[0] if len(matches) == 1 else None
@@ -113,7 +118,7 @@ def canonical_match(block, events):
 
 
 def session_label(title):
-    match = re.search(r"(?:DAY\s*\d+|[1-3]部|第[一二三四]部|アフターパート|昼公演|夜公演|昼の部|夜の部)", title or "", re.I)
+    match = re.search(r"(?:DAY\s*\d+|[1-3]部|第[一二三四]部|アフターパート|昼公演|夜公演|昼の部|夜の部)", unicodedata.normalize('NFKC', title or ''), re.I)
     return match.group(0) if match else "本公演"
 
 
