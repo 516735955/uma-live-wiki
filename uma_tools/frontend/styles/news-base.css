@@ -1,7 +1,7 @@
 
         /* ===== NEWS ===== */
         .news-detail-meta { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-        .news-detail-meta .news-detail-date { flex: 1; min-width: 0; margin: 4px 0 0; }
+        .news-detail-meta .news-detail-date { flex: 1; min-width: 0; margin: 4px 0 0; flex-wrap: wrap; justify-content: flex-start; gap: 6px 12px; }
         .news-language { position: relative; flex: 0 0 76px; display: grid; grid-template-columns: 1fr 1fr; height: 28px; padding: 2px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-2); color: var(--text-2); font: inherit; font-size: 11px; line-height: 22px; cursor: pointer; }
         .news-language > span:not(.news-language-thumb) { position: relative; z-index: 1; text-align: center; }
         .news-language .active { color: var(--text); font-weight: 600; }
@@ -31,7 +31,8 @@
             display: inline-block; padding: 2px 9px; border-radius: 999px;
             font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: #fff;
         }
-        .news-hero-tag.media { background: var(--brand); }
+        .news-hero-tag.media,
+        .news-hero-tag.event, .news-hero-tag.anime, .news-hero-tag.exhibit { background: var(--brand); }
         .news-hero-tag.game { background: #5b7bd5; }
         .news-hero-tag.cd { background: #2a9d8f; }
         .news-hero-date { font-size: 0.74em; color: var(--text-3); font-variant-numeric: tabular-nums; margin-bottom: 5px; }
@@ -220,4 +221,11 @@
 :is(.news-topics,.related-news) .section-toolbar h2 { margin: 0; }
 .related-news .history-list > a { grid-template-columns: 102px minmax(0,1fr); }
 .related-news .history-list strong { min-width: 0; overflow-wrap: anywhere; }
+.news-schedule time span { display: block; margin-top: 3px; }
+.news-schedule .history-list > a { grid-template-columns: 120px minmax(0, 1fr) auto; }
+.news-schedule-actions { margin-top: 12px; }
+@media (max-width: 540px) {
+  .news-schedule .history-list > a { grid-template-columns: 100px minmax(0, 1fr); gap: 8px; }
+  .news-schedule .history-list > a > em { grid-column: 2; }
+}
 .related-news .ui-pager { margin-top: 12px; }

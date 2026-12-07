@@ -1,4 +1,5 @@
 import { preloadPage } from "/uma_tools/frontend/pages.js";
+import { newsTypeOptions } from "/uma_tools/frontend/news-taxonomy.js";
 import { syncDaringTactRouteTheme } from "/uma_tools/frontend/hero-campaign.js";
 import {
   buildCanonicalRoutePath,
@@ -389,9 +390,7 @@ export function createRouting(deps) {
           )
             ? url.searchParams.get("range")
             : "all";
-          deps.newsType.value = ["media", "game", "cd"].includes(
-            url.searchParams.get("type"),
-          )
+          deps.newsType.value = newsTypeOptions.some(option => option.value === url.searchParams.get("type"))
             ? url.searchParams.get("type")
             : "all";
           deps.newsPage.value = Math.max(

@@ -80,6 +80,9 @@ services.newsTopics = require("./news-topics").createNewsTopics({
   DATA_DIR, catalogStore, animeStore, newsContent: services.translation.newsContent,
   sendJson: services.transport.sendJson, archiveRequest: services.news.archiveRequest,
 });
+services.newsCalendar = require('./news-calendar').createNewsCalendar({
+  catalogStore, archiveRequest: services.news.archiveRequest, sendJson: services.transport.sendJson,
+});
 services.audio = require("./server-audio").createService({
   http, https, pipeline,
   catalogAudioTrack: async id => (await catalogStore.get()).audioTracks.get(id),
@@ -92,6 +95,7 @@ services.scheduler = require("./server-scheduler").createService({
   path, PYTHON_BIN,
   get NO_AUTO_CRAWL() { return autoCrawlDisabled(); },
   LANTIS_CRAWL_TIMEOUT: services.news.LANTIS_CRAWL_TIMEOUT,
+  translateArchivedNews: services.news.translateArchivedNews,
   reloadLantis: services.news.reloadLantis,
   get lantisAt() {
     return services.news.lantisAt;
@@ -107,6 +111,7 @@ services.application = require("./server-application").createService({
   sendJson: services.transport.sendJson,
   handleNewsIndex: services.news.handleNewsIndex,
   handleNewsTopics: services.newsTopics.handle,
+  handleNewsCalendar: services.newsCalendar,
   handleHomeSummary: services.catalog.handleHomeSummary,
   handleCatalogApi: services.catalog.handleCatalogApi,
   handleNewsDetail: services.news.handleNewsDetail,
@@ -126,6 +131,7 @@ services.application = require("./server-application").createService({
   },
   refreshNewsIndex: services.news.refreshNewsIndex,
   runCatalogRefresh: services.scheduler.runCatalogRefresh,
+  runNewsSourceRefresh: services.scheduler.runNewsSourceRefresh,
   ensureLantisFresh: services.news.ensureLantisFresh,
 });
 for (const service of Object.values(services)) service.start?.();

@@ -115,6 +115,16 @@ class NewsDatabase:
             CREATE TABLE IF NOT EXISTS automatic_news_topics (
                 article_key TEXT PRIMARY KEY, topics TEXT
             );
+            CREATE TABLE IF NOT EXISTS news_source_pages (
+                id TEXT PRIMARY KEY, state TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS news_source_articles (
+                article_key TEXT PRIMARY KEY
+            );
+            CREATE VIEW IF NOT EXISTS published_news_source_articles AS
+                SELECT s.article_key, MAX(v.revision) AS revision
+                FROM news_source_articles s JOIN versions v ON v.article_key=s.article_key
+                WHERE v.state='complete' GROUP BY s.article_key;
         ''')
         with self.db:
             self.db.execute('BEGIN IMMEDIATE')
@@ -183,8 +193,8 @@ class NewsDatabase:
                             (key, source, '' if ambiguous else next(iter(choices)), ambiguous))
 
     def get(self, key, revision=None):
-        row = self.db.execute('''SELECT a.*, v.original, v.translated, v.state, v.translator
-            FROM articles a JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
+        row = self.db.execute('''SELECT a.*, v.revision AS source_revision, v.original, v.translated, v.state, v.translator
+            FROM articles a JOIN versions v ON v.article_key=a.key
             WHERE a.key=? AND v.revision=COALESCE(?, a.revision)''', (key, revision)).fetchone()
         if not row:
             return None
@@ -196,7 +206,7 @@ class NewsDatabase:
         detail['translation_state'] = row['state']
         if row['state'] != 'complete' and row['error'].startswith('translation '):
             detail['translation_state'] = 'review_required'
-        detail['archive_revision'] = row['revision']
+        detail['archive_revision'] = row['source_revision']
         detail['translation_owner'] = row['owner']
         detail['translator'] = row['translator'] or ''
         detail['archive_checked_at'] = row['checked_at']
@@ -204,7 +214,7 @@ class NewsDatabase:
             detail['archive_fragments'] = dict(self.db.execute('SELECT source,target FROM fragments WHERE article_key=? AND ambiguous=0', (key,)))
         return result
 
-    def put(self, key, data, owner='baidu', track_topics=False):
+    def put(self, key, data, owner='baidu', track_topics=False, published_topics=None, reviewed=None):
         detail = dict(data['detail'])
         for name in ('title_zh', 'message_zh', 'translation_state', 'archive_revision', 'translation_owner', 'translator', 'archive_checked_at', 'archive_fragments'):
             detail.pop(name, None)
@@ -241,6 +251,9 @@ class NewsDatabase:
                         else:
                             self.db.execute('DELETE FROM fragments WHERE article_key=?', (key,))
                     translator = current['translator']
+                if reviewed and not reused.get('message_zh'):
+                    reused = reviewed
+                    translator = 'assistant'
                 complete = bool(reused.get('title_zh') and reused.get('message_zh'))
                 translation_incomplete = not complete
                 translated = dict(detail, **reused) if reused else None
@@ -262,6 +275,12 @@ class NewsDatabase:
             self.db.execute('DELETE FROM source_failures WHERE key=?', (key,))
             if current is None and track_topics:
                 self.db.execute('INSERT OR IGNORE INTO automatic_news_topics(article_key) VALUES(?)', (key,))
+            if published_topics is not None:
+                self.db.execute('INSERT OR IGNORE INTO news_source_articles(article_key) VALUES(?)', (key,))
+                if current is None and published_topics:
+                    self.store_topics(key, published_topics)
+                if reviewed and changed and complete:
+                    self.store_fragments(key, detail['message'], reused['message_zh'])
         return self.get(key)
 
     def store_topics(self, key, topics):
@@ -324,6 +343,29 @@ class NewsDatabase:
             return True
         if operation == 'get':
             return self.get(args['key'])
+        if operation == 'get_published_source_article':
+            row = self.db.execute('SELECT revision FROM published_news_source_articles WHERE article_key=?',
+                                  (args['key'],)).fetchone()
+            return self.get(args['key'], row['revision']) if row else None
+        if operation == 'source_calendar':
+            return [node for row in self.db.execute('SELECT state FROM news_source_pages ORDER BY id')
+                    for node in json.loads(row['state']).get('nodes', [])]
+        if operation == 'source_links':
+            return list({node['url']: {'url': node['url'], 'label': node['source_name']}
+                         for node in self.dispatch('source_calendar', {})
+                         if node.get('news_id') == args['key'] and node.get('source_name')}.values())
+        if operation in ('source_index', 'source_story'):
+            items = []
+            for row in self.db.execute('''SELECT v.original,v.translated_title FROM published_news_source_articles s
+                JOIN versions v ON v.article_key=s.article_key AND v.revision=s.revision'''):
+                detail = json.loads(row['original'])['detail']
+                if operation == 'source_story' and (detail.get('story_id') != args['story_id'] or
+                                                      detail['announce_id'] == args['except']):
+                    continue
+                items.append({**{key: detail[key] for key in ('announce_id', 'title', 'post_at', 'source',
+                    'url', 'category', 'update_at', 'image', 'source_name') if key in detail},
+                    'title_zh': row['translated_title']})
+            return sorted(items, key=lambda item: (item['post_at'], item['announce_id']), reverse=True)
         if operation == 'titles':
             return {row['key']: {'title': row['original_title'], 'title_zh': row['translated_title'],
                                  **({'reviewed': row['translator'] == 'assistant' and row['state'] == 'complete'}
@@ -332,16 +374,18 @@ class NewsDatabase:
                         FROM articles a JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
                         WHERE v.translated_title!='' ''')}
         if operation == 'search_documents':
-            rows = self.db.execute('''SELECT a.key,a.revision,v.original_title,v.translated_title,v.state,
+            rows = self.db.execute('''SELECT a.key,v.revision,v.original_title,v.translated_title,v.state,
                     v.japanese_text,v.chinese_text,v.original
-                FROM articles a JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
+                FROM articles a LEFT JOIN news_source_articles s ON s.article_key=a.key
+                LEFT JOIN published_news_source_articles p ON p.article_key=a.key
+                JOIN versions v ON v.article_key=a.key AND v.revision=CASE WHEN s.article_key IS NULL THEN a.revision ELSE p.revision END
                 WHERE a.key > ? ORDER BY a.key LIMIT ?''',
                 (str(args.get('after', '')), min(256, max(1, int(args.get('limit', 128)))))).fetchall()
             documents = []
             for row in rows:
                 item = dict(row)
                 detail = json.loads(item.pop('original')).get('detail') or {}
-                item['metadata'] = {key: detail.get(key, '') for key in ('post_at', 'update_at', 'image', 'type')}
+                item['metadata'] = {key: detail.get(key, '') for key in ('post_at', 'update_at', 'image', 'type', 'source', 'url', 'source_name', 'category')}
                 documents.append(item)
             return documents
         if operation == 'search':
@@ -394,7 +438,9 @@ class NewsDatabase:
                     for row in self.db.execute('''
                 SELECT t.article_key,t.topics,v.original_title,v.translated_title FROM automatic_news_topics t
                 JOIN articles a ON a.key=t.article_key
-                JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
+                LEFT JOIN news_source_articles s ON s.article_key=a.key
+                LEFT JOIN published_news_source_articles p ON p.article_key=a.key
+                JOIN versions v ON v.article_key=a.key AND v.revision=CASE WHEN s.article_key IS NULL THEN a.revision ELSE p.revision END
                 WHERE t.topics IS NOT NULL AND t.topics!='{}' ''')}
         if operation == 'translate':
             return self.translate(args['key'], args['revision'], args['detail'], args['translator'], args.get('topics'))

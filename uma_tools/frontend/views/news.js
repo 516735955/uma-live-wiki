@@ -5,11 +5,14 @@ export const template = `
                     <img class="news-detail-cover" v-media-src="newsImage(newsDetail.image_big)" :data-original="newsDetail.image_big" :alt="newsDetail.title_zh || newsDetail.title">
                 </div>
                 <div class="news-detail-meta">
-                    <div class="news-detail-date">{{ newsDetail.post_at }}<a v-if="newsDetail.source === 'lantis'" :href="newsDetail.url || 'https://umamusume.lantis.jp/'" target="_blank" rel="noopener noreferrer">查看原文</a><a v-else :href="'https://umamusume.jp/news/detail?id=' + newsDetail.announce_id" target="_blank" rel="noopener noreferrer">查看原文</a></div>
-                    <button type="button" class="news-language" role="switch" aria-label="新闻语言：日文" :aria-checked="newsLanguage==='ja'" @click="setNewsLanguage(newsLanguage==='zh'?'ja':'zh')">
+                    <div class="news-detail-date"><time>{{ newsDetail.post_at }}</time>
+                        <a :href="newsDetail.url || (newsDetail.source==='lantis' ? 'https://umamusume.lantis.jp/' : 'https://umamusume.jp/news/detail?id=' + newsDetail.announce_id)" target="_blank" rel="noopener noreferrer">{{ newsDetail.source_name || '查看原文' }}</a>
+                        <a v-for="source in newsDetail.source_links || []" :key="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
+                    </div>
+                    <button type="button" class="news-language" role="switch" aria-label="显示原文" :aria-checked="newsLanguage==='ja'" @click="setNewsLanguage(newsLanguage==='zh'?'ja':'zh')">
                         <span class="news-language-thumb" :class="{'is-ja':newsLanguage==='ja'}" aria-hidden="true"></span>
                         <span :class="{active:newsLanguage==='zh'}" aria-hidden="true">中文</span>
-                        <span :class="{active:newsLanguage==='ja'}" aria-hidden="true">日文</span>
+                        <span :class="{active:newsLanguage==='ja'}" aria-hidden="true">{{ newsDetail.source==='supplemental' ? '原文' : '日文' }}</span>
                     </button>
                 </div>
                 <h2 class="news-detail-title">{{ newsLanguage === 'ja' ? newsDetail.title : (newsDetail.title_zh || newsDetail.title) }}</h2>
@@ -19,8 +22,16 @@ export const template = `
                 <content-state v-else-if="newsLanguage==='zh' && !newsDetail.message_zh && newsDetail.translation_state==='review_required'" state="not_published" subject="中文译文" reason="中文译文待校对"></content-state>
                 <content-state v-else-if="newsLanguage==='zh' && !newsDetail.message_zh && newsDetail.translation_state==='pending'" state="loading" subject="中文译文"></content-state>
                 <content-state v-else-if="newsLanguage==='zh' && !newsDetail.message_zh" state="uncollected" subject="中文译文"></content-state>
-                <div class="news-detail-body" :lang="newsLanguage==='ja'?'ja':'zh-Hans'" v-html="newsDetailBody"></div>
+                <div class="news-detail-body" :lang="newsLanguage==='ja'?(newsDetail.original_language || 'ja'):'zh-Hans'" v-html="newsDetailBody"></div>
                 <news-topics :article-id="String(newsDetail.announce_id || '')" :items="newsDetail.news_topics" :loading="newsDetailLoading || newsDetail.archive_state==='pending'"></news-topics>
+                <section v-if="newsDetail.story_updates?.length" class="entity-section related-news">
+                    <div class="section-toolbar"><h2 class="credit-role-tag">相关进展</h2></div>
+                    <div class="history-list">
+                        <a v-for="item in newsDetail.story_updates" :key="item.announce_id" :href="routes.news(item.announce_id)" @click="newsLink($event,item.announce_id)">
+                            <time :datetime="item.post_at">{{ newsDate(item.post_at) }}</time><strong>{{ newsTitle(item) }}</strong>
+                        </a>
+                    </div>
+                </section>
             </div>
 
             <div v-else class="news-list">
@@ -54,7 +65,7 @@ export const template = `
                     <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="newsQuery" aria-label="搜索新闻标题或已归档正文" placeholder="搜索新闻标题或正文" autocomplete="off"><button v-if="newsQuery" type="button" @click.prevent="newsQuery=''" aria-label="清空搜索">×</button></label>
                     <div class="archive-controls">
                         <ui-select v-model="newsRange" label="时间" :options="[{value:'all',label:'全部'},{value:'7',label:'7天内'},{value:'30',label:'30天内'},{value:'90',label:'90天内'}]"></ui-select>
-                        <ui-select v-model="newsType" label="类型" :options="[{value:'all',label:'全部'},{value:'media',label:'MEDIA'},{value:'game',label:'GAME'},{value:'cd',label:'CD相关'}]"></ui-select>
+                        <ui-select v-model="newsType" label="类型" :options="newsTypeOptions"></ui-select>
                     </div>
                 </div>
 
@@ -89,3 +100,4 @@ export const template = `
                 </div>
             </div>
         `;
+bindings.push("newsTypeOptions");

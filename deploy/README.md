@@ -79,6 +79,8 @@ GitHub `event-sync` 负责活动与官方节目的上游采集，北京时间 03
 
 新闻详情只读取 SQLite 中的日文原文和中文译文；页面中日切换不改变 URL，每次打开默认中文。历史文章由助手翻译后通过 `archive_news.py --import-translations` 导入。后续新增、修改的文章在后台翻译成功后固化，未变内容、同文段和仅图片或版式变化复用已完成译文。百度余额不足会持久暂停，其他临时错误按退避状态重试；访客访问不会调用百度。来源暂时不可达时保留已有完整归档。
 
+新闻补充源由运行中的新闻调度器调用 `uma_tools/sync_news_sources.py`。来源、采集频率、解析和实体关联都维护在该脚本中，运行状态、文章来源和日程节点使用同一份新闻 SQLite。使用 `python3 uma_tools/sync_news_sources.py --database /tmp/uma-news.sqlite --source cingray-exhibition --force` 可独立验证一个来源。放行新增来源前核对原文、场次、时间和重复发布情况。订阅地址为 `/api/news-calendar.ics`。
+
 百度凭据从环境变量 `BAIDU_APPID`、`BAIDU_SECRET` 或服务器本地 `uma_tools/baidu.conf.json` 读取；合作者在本地配置，或经 SSH 执行服务器更新命令。配置文件、SQLite、WAL/SHM 和运行状态不提供 HTTP 下载。`smoke_translation.js` 默认使用离线检查，只有显式传入 `--live` 才调用百度。
 
 `shared/data/auto_update` 保存最近一次执行状态和来源进度，跨发布保留；它不是审阅台。全流程只使用免费公开来源与本地解析，不调用付费模型。已有非空资料与人工订正保留，无法确定的字段留空；来源未披露的内容、无法唯一匹配的身份和未解析的新网站结构不编造补齐。图片只保存页面需要的本地版本，视频与音频保留来源链接。

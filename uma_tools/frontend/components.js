@@ -2,7 +2,7 @@ import { ContentState } from "/uma_tools/frontend/content-state.js";
 import { ActivityTime, ActivityHistory } from "/uma_tools/frontend/activity-components.js";
 import { CastChip, PerformanceCast } from "/uma_tools/frontend/performer-groups.js";
 import { VenueMap } from "/uma_tools/frontend/venue-map.js";
-import { NewsTopics, RelatedNews } from "/uma_tools/frontend/news-topics.js";
+import { NewsSchedule, NewsTopics, RelatedNews } from "/uma_tools/frontend/news-topics.js";
 import { DaringTactHero } from "/uma_tools/frontend/daring-tact-hero.js";
 
 export function registerComponents(umaApp, routes) {
@@ -20,6 +20,7 @@ export function registerComponents(umaApp, routes) {
   umaApp.component("venue-map", VenueMap);
   umaApp.component("news-topics", NewsTopics);
   umaApp.component("related-news", RelatedNews);
+  umaApp.component("news-schedule", NewsSchedule);
   umaApp.component("song-credit-ledger", {
     props: { groups: Array },
     methods: {

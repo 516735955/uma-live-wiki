@@ -13,6 +13,25 @@ from archive_news import source_article
 
 
 class NewsArchiveTest(unittest.TestCase):
+    def test_supplemental_publish_uses_last_complete_revision_in_all_readers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            key = 'update-exhibit-ticket'
+            detail = {'announce_id': key, 'title': '前売券', 'message': '<p>12月19日</p>',
+                      'post_at': '2026-12-06', 'source': 'supplemental'}
+            topics = {'date': detail['post_at'], 'anime': ['anime-cinderella-gray']}
+            archive.put(key, {'detail': detail}, published_topics=topics)
+            self.assertEqual(archive.dispatch('source_index', {}), [])
+            self.assertEqual(archive.dispatch('topic_records', {}), {})
+            archive.translate(key, 1, dict(detail, title_zh='预售票', message_zh='<p>12 月 19 日</p>'), 'assistant')
+            archive.put(key, {'detail': dict(detail, message='<p>12月20日</p>')}, published_topics=topics)
+            published = archive.dispatch('get_published_source_article', {'key': key})['detail']
+            self.assertEqual(published['archive_revision'], 1)
+            self.assertEqual(archive.dispatch('source_index', {})[0]['title_zh'], '预售票')
+            self.assertEqual(archive.dispatch('topic_records', {})[key]['anime'], topics['anime'])
+            self.assertIn('19', archive.dispatch('search_documents', {})[0]['japanese_text'])
+            archive.db.close()
+
     def test_topics_commit_with_first_translation_and_preserve_existing_topics(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = NewsDatabase(Path(directory) / 'news.sqlite')

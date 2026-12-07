@@ -133,6 +133,7 @@ export function createViewModel(domains, routes) {
     newsDate: domains.news.newsDate,
     newsTypeOf: domains.news.newsTypeOf,
     newsTypeLabel: domains.news.newsTypeLabel,
+    newsTypeOptions: domains.news.newsTypeOptions,
     newsTitle: domains.news.newsTitle,
     newsLink: domains.news.newsLink,
     openNews: domains.news.openNews,

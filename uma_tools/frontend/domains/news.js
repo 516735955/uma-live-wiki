@@ -1,4 +1,5 @@
 import { newsIndexPath, newsDetailPath } from "/uma_tools/frontend/requests.js";
+import { newsTypeOf, newsTypeLabel, newsTypeOptions } from "/uma_tools/frontend/news-taxonomy.js";
 
 /* news state and behavior; external dependencies are explicit live ports. */
 export function createNews(deps) {
@@ -71,9 +72,9 @@ export function createNews(deps) {
     const cd = [];
     newsItems.value.forEach(function (n) {
       const t = newsTypeOf(n);
-      if (t === "media") media.push(n);
-      else if (t === "game") game.push(n);
+      if (t === "game") game.push(n);
       else if (t === "cd") cd.push(n);
+      else media.push(n);
     });
     return [pick(media), pick(cd), pick(game)].filter(Boolean).slice(0, 3);
   });
@@ -161,20 +162,6 @@ export function createNews(deps) {
     if (!s) return "";
     const time = newsTimestamp(s);
     return Number.isFinite(time) ? newsDateFormatter.format(time) : s;
-  }
-
-  function newsTypeOf(n) {
-    if (n.announce_label === 4) return "cd";
-    return n.announce_label === 3 ? "media" : "game";
-  }
-
-  function newsTypeLabel(n) {
-    if (!n) return "";
-    const t = newsTypeOf(n);
-    if (t === "media") return "MEDIA";
-    if (t === "game") return "GAME";
-    if (t === "cd") return "CD相关";
-    return "";
   }
 
   function newsTitle(n) {
@@ -710,6 +697,7 @@ export function createNews(deps) {
     newsType,
     newsTypeLabel,
     newsTypeOf,
+    newsTypeOptions,
     openNews,
     setNewsPage,
   };

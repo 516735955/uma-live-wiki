@@ -90,6 +90,8 @@ exports.createService = function (deps) {
         return deps.handleNewsDetail(req, res, params);
       if (req.method === "GET" && urlPath === "/api/news-topics")
         return deps.handleNewsTopics(res, params);
+      if (req.method === "GET" && ["/api/news-calendar", "/api/news-calendar.ics"].includes(urlPath))
+        return deps.handleNewsCalendar(res, params, urlPath.endsWith('.ics'));
       if (req.method === "GET" && ["/api/news-image", "/api/image"].includes(urlPath)) {
         const controller = new AbortController();
         const cancel = () => { if (!res.writableEnded) controller.abort(); };
@@ -218,6 +220,10 @@ exports.createService = function (deps) {
       refreshNews();
       setTimeout(() => deps.runCatalogRefresh("startup"), 60 * 1000);
       setTimeout(() => deps.ensureLantisFresh(), 5 * 1000);
+      if (deps.runNewsSourceRefresh) {
+        setTimeout(deps.runNewsSourceRefresh, 10000);
+        setInterval(deps.runNewsSourceRefresh, 15 * 60 * 1000);
+      }
       // The persistent runner selects daily jobs and retries only failed sources.
       setInterval(() => deps.runCatalogRefresh("scheduled"), 60 * 60 * 1000);
       // 定时自愈：访客触发之外每 30 分钟主动刷一次新闻/CD相关，挂死/失败也能自行恢复

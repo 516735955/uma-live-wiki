@@ -8,6 +8,11 @@ exports.createService = function (deps) {
   let indexRepresentation;
   let archiveSearchIndex;
 
+  function articleKey(item) {
+    return ['lantis', 'supplemental'].includes(item.source)
+      ? String(item.announce_id) : 'official-' + item.announce_id;
+  }
+
   function archiveSignature() {
     return [archive.file, archive.file + '-wal'].map(file => {
       try { const stat = deps.fs.statSync(file); return stat.mtimeMs + ':' + stat.size; }
@@ -56,7 +61,7 @@ exports.createService = function (deps) {
   async function serveArchivedOnly(key, res) {
     try {
       if (deps.newsContent.isRemoved(key)) return deps.sendJson(res, 404, {error:'news not found'});
-      const data = await archive.request('get', {key});
+      const data = await archive.request(key.startsWith('update-') ? 'get_published_source_article' : 'get', {key});
       deps.sendJson(res, data ? 200 : 404, data ? await withArticleTopics(key, data) : {error:'news not archived'}, {cacheControl:'no-store'});
     } catch (_) { deps.sendJson(res, 503, {error:'news archive unavailable'}); }
   }
@@ -95,10 +100,10 @@ exports.createService = function (deps) {
     archiveRefreshRunning = true;
     try {
       await deps.updateNewsTopics().catch(error => console.error('[news:topic-update]', error.message));
-      const rows = (newsIndexCache.data?.information_list || []).filter(item => !deps.newsContent.isRemoved(item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id));
+      const rows = (newsIndexCache.data?.information_list || []).filter(item => !deps.newsContent.isRemoved(articleKey(item)));
       for (let index = 0; index < rows.length; index += 3) {
         await Promise.all(rows.slice(index, index + 3).map(async item => {
-          const key = item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id;
+          const key = articleKey(item);
           const data = await archive.request('get', { key });
           if (data && Date.now() / 1000 - data.detail.archive_checked_at < 86400 &&
             (data.detail.update_at || data.detail.post_at) === (item.update_at || item.post_at)) return;
@@ -552,15 +557,19 @@ exports.createService = function (deps) {
   }
 
   async function archivedTitles(items) {
-    items = items.filter(item => {
-      const key = item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id;
-      return !deps.newsContent.isRemoved(key) && !deps.newsContent.isListDuplicate?.(key);
-    });
     let titles = {};
-    try { titles = await archive.request('titles', { include_reviewed: true }); }
+    let additional = [];
+    try {
+      [titles, additional] = await Promise.all([
+        archive.request('titles', { include_reviewed: true }), archive.request('source_index'),
+      ]);
+    }
     catch (error) { console.error('[news:archive:titles]', error.message); }
-    return items.map(item => {
-      const key = item.source === 'lantis' ? String(item.announce_id) : 'official-' + item.announce_id;
+    return [...items, ...additional].filter(item => {
+      const key = articleKey(item);
+      return !deps.newsContent.isRemoved(key) && !deps.newsContent.isListDuplicate?.(key);
+    }).map(item => {
+      const key = articleKey(item);
       const archived = titles[key];
       const { decodeEntities } = require('./html-text');
       const title = decodeEntities(item.title);
@@ -607,12 +616,13 @@ exports.createService = function (deps) {
       for (const row of archived || []) {
         const key = String(row.key || '');
         const id = key.replace(/^official-/, '');
-        if (!id || known.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key)) continue;
+        if (!id || known.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key) ||
+            (key.startsWith('update-') && !indexed.has(id))) continue;
         copy.information_list.push(indexed.get(id) || {
           announce_id: id,
           title: row.original_title || id,
           title_zh: row.translated_title || '',
-          ...row.metadata, source: key.startsWith('official-') ? 'official' : 'lantis',
+          ...row.metadata, source: row.metadata.source || (key.startsWith('official-') ? 'official' : 'lantis'),
           archive_state: row.state || 'complete'
         });
         known.add(id);
@@ -707,14 +717,30 @@ exports.createService = function (deps) {
   async function withArticleTopics(key, data) {
     const result = applyArticleEdits(data);
     if (result.detail && deps.articleNewsTopics) {
-      try { result.detail.news_topics = await deps.articleNewsTopics(key); }
+      try {
+        const [topics, sources] = await Promise.all([
+          deps.articleNewsTopics(key), archive.request('source_links', { key }),
+        ]);
+        result.detail.news_topics = topics;
+        if (sources?.length) result.detail.source_links = [...new Map(
+          [...(result.detail.source_links || []), ...sources].map(source => [source.url, source]),
+        ).values()];
+      }
       catch (error) { console.error('[news:topics]', error.message); }
+    }
+    if (result.detail?.story_id) {
+      try {
+        const updates = await archive.request('source_story', { story_id: result.detail.story_id, except: key });
+        result.detail.story_updates = updates.filter(item => !deps.newsContent.isRemoved(articleKey(item)));
+      }
+      catch (error) { console.error('[news:story]', error.message); }
     }
     return result;
   }
 
   function handleNewsDetail(req, res, params) {
     const rawId = params.get("id") || "";
+    if (/^update-[a-z0-9-]{1,120}$/.test(rawId)) return serveArchivedOnly(rawId, res);
     const id = /^[1-9]\d*$/.test(rawId) && Number.isSafeInteger(Number(rawId)) ? Number(rawId) : 0;
     if (!id) {
       deps.sendJson(res, 400, { error: "missing id" });
@@ -857,6 +883,7 @@ exports.createService = function (deps) {
   return {
     start,
     archiveRequest: (operation, args) => archive.request(operation, args),
+    translateArchivedNews,
     close() { archive.close(); },
     handleNewsIndex,
     handleNewsDetail,

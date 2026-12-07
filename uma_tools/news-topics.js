@@ -30,9 +30,9 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     return records;
   }
 
-  function refreshAutomatic() {
+  function refreshAutomatic(force = false) {
     if (automaticLoad) return automaticLoad;
-    if (Date.now() - automaticChecked < 30000) return Promise.resolve();
+    if (!force && Date.now() - automaticChecked < 30000) return Promise.resolve();
     automaticChecked = Date.now();
     automaticLoad = archiveRequest('topic_records').then(rows => {
       if (JSON.stringify(rows) !== JSON.stringify(automatic)) {
@@ -77,7 +77,7 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
 
   async function articleTopics(key) {
     if (newsContent.isRemoved(key)) return [];
-    if (!Object.hasOwn(source(), key)) await refreshAutomatic();
+    if (!Object.hasOwn(source(), key)) await refreshAutomatic(key.startsWith('update-') && !Object.hasOwn(automatic, key));
     const [store, anime] = await Promise.all([catalogStore.get(), animeStore.load()]);
     return makeIndex(store, anime).articles.get(key) || [];
   }
@@ -146,7 +146,7 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
   async function handle(res, params) {
     const id = params.get('id') || '';
     const type = params.get('type') || '';
-    const article = !type && /^(?:\d+|lantis-[\w-]+)$/.test(id);
+    const article = !type && /^(?:\d+|(?:lantis|update)-[\w-]+)$/.test(id);
     if (!article && (!fields.includes(type) || !/^[\w-]+$/.test(id))) {
       return sendJson(res, 400, { error: 'invalid news topic' });
     }

@@ -122,6 +122,7 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
             <span class="hu-meta"><span>{{ eventDateLabel(nextUpcomingEvent) }}</span><span v-if="nextUpcomingEvent.venue" class="hu-venue">{{ nextUpcomingEvent.venue }}</span></span>
             <span class="hu-link">查看活动详情 →</span>
         </a>
+        <news-schedule :limit="4"></news-schedule>
     </div>
 
     <header v-if="!home" class="sub-header">
