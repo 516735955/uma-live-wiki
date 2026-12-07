@@ -15,13 +15,15 @@ def item(title, body='', source='cygames-press', language='ja'):
 
 class EditorialRulesTest(unittest.TestCase):
     def test_source_body_keeps_original_order_and_absolutizes_article_links(self):
-        markup = ('<div class="article"><h3>日程</h3><p>18:40<br>出演者</p>'
+        markup = ('<div class="article" id="wrapper-123"><h3 id="schedule">日程</h3><p>18:40<br>出演者</p>'
                   '<ul><li><a href="../cast/">詳細</a></li></ul>'
+                  '<a href="#schedule">日程</a><a href="#footer">連絡先</a>'
                   '<table><tr><td colspan="2">会場</td></tr></table>'
                   '<script>placeholder()</script></div>')
         self.assertEqual(article_html(markup, 'https://example.org/news/article/'),
-                         '<div><h3>日程</h3><p>18:40<br/>出演者</p>'
+                         '<div><h3 id="schedule">日程</h3><p>18:40<br/>出演者</p>'
                          '<ul><li><a href="https://example.org/news/cast/">詳細</a></li></ul>'
+                         '<a href="#schedule">日程</a><a href="https://example.org/news/article/#footer">連絡先</a>'
                          '<table><tr><td colspan="2">会場</td></tr></table></div>')
 
     def test_event_substance_and_routine_ticket_suppression(self):

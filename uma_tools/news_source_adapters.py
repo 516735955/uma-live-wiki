@@ -61,6 +61,9 @@ def article_html(markup, url):
     root = soup(markup)
     for node in root.select('script,style,object,embed,form,template,noscript,svg'):
         node.decompose()
+    fragments = {node['href'][1:] for node in root.select('a[href^="#"]') if len(node['href']) > 1}
+    anchors = {node['id'] for node in root.find_all(id=True)
+               if node.name in ARTICLE_TAGS and node['id'] in fragments}
     for node in list(root.find_all()):
         if node.name == 'del' or 'line-through' in node.get('style', ''):
             deleted = root.new_tag('s')
@@ -71,8 +74,13 @@ def article_html(markup, url):
         if node.name not in ARTICLE_TAGS:
             node.unwrap()
             continue
+        if node.name in ('br', 'hr', 'img'):
+            for child in reversed(node.contents[:]):
+                node.insert_after(child.extract())
         attrs = node.attrs
-        node.attrs = {key: attrs[key] for key in ('id', 'alt', 'title') if attrs.get(key)}
+        node.attrs = {key: attrs[key] for key in ('alt', 'title') if attrs.get(key)}
+        if attrs.get('id') in anchors:
+            node['id'] = attrs['id']
         for key in NUMERIC_ATTRS:
             if re.fullmatch(r'\d{1,5}', attrs.get(key, '')):
                 node[key] = attrs[key]
@@ -91,7 +99,7 @@ def article_html(markup, url):
                     ('youtube.com', 'www.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com')
                     and parsed.path.startswith('/embed/'))
         if safe:
-            node[attr] = value if attr == 'href' and value.startswith('#') else target
+            node[attr] = value if attr == 'href' and value.startswith('#') and value[1:] in anchors else target
         elif node.name in ('img', 'iframe'):
             node.decompose()
     if not any((root.get_text(strip=True), root.select_one('img,iframe'))):
