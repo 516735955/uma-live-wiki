@@ -1,6 +1,6 @@
 (function (root, factory) {
   const commonJS = typeof module === 'object' && module.exports;
-  const routes = factory(commonJS ? require('../data/album_work_filters') : root.UmaAlbumWorkFilters);
+  const routes = factory(commonJS ? require('./album-work-filters') : root.UmaAlbumWorkFilters);
   if (commonJS) module.exports = routes;
   if (root) root.UmaRoutes = routes;
 })(typeof window !== 'undefined' ? window : globalThis, function (albumWorkFilters) {

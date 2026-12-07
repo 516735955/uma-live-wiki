@@ -1,6 +1,6 @@
 'use strict';
 
-const workFilters = require('../data/album_work_filters');
+const workFilters = require('./album-work-filters');
 const workKeys = new Map(workFilters.filter(row => row.workId).map(row => [row.workId, row.key]));
 const albumTitlePatterns = workFilters.filter(row => row.titlePattern)
   .map(row => [new RegExp(row.titlePattern), row.key]);
