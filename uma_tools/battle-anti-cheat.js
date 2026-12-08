@@ -16,9 +16,24 @@ function shuffle(items) {
   return copies;
 }
 
-function createDeck(rows, config, dual) {
+function playbackWindow(row, config) {
+  const durationSec = config.timeLimit + 2;
+  let startSec = 0;
+  const sample = (first, last) => first + (last - first) * randomInt(1_000_000) / 1_000_000;
+  if (config.mode === 'chara-solo') {
+    const [first, last] = row.activeSegments[randomInt(row.activeSegments.length)];
+    startSec = sample(first, last - Math.min(durationSec, (last - first) / 2));
+  } else if (config.mode === 'song') {
+    const first = Math.max(0, Number(row.firstAudibleSec) || 0);
+    const end = row.durationSec || (row.lyrics.at(-1)?.t ?? 0);
+    startSec = sample(first, Math.max(first, end - config.timeLimit - 3));
+  }
+  return { startSec: Math.round(startSec * 1000) / 1000, durationSec };
+}
+
+function createDeck(rows, config) {
   const answers = [...new Map(rows.map(({ id, label }) => [id, { id, label }])).values()];
-  if (answers.length < (config.answerMode === 'choice' ? 4 : dual ? 2 : 1)) fail(409, 'pool_unavailable');
+  if (answers.length < (config.answerMode === 'choice' ? 4 : 1)) fail(409, 'pool_unavailable');
   const groups = new Map();
   const groupKey = row => config.mode === 'chara-solo' ? row.group || row.id : '';
   for (const row of rows) {
@@ -26,20 +41,15 @@ function createDeck(rows, config, dual) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
-  const sourceKey = row => row.source.track ?? row.source.file;
   const groupOf = row => groups.get(groupKey(row));
-  const pool = dual ? rows.filter(row => groupOf(row).some(other =>
-    other.id !== row.id && sourceKey(other) !== sourceKey(row))) : rows;
-  if (!pool.length) fail(409, 'dual_pool_unavailable');
   let bag = [];
   let previous = null;
   return () => {
-    if (!bag.length) bag = shuffle(pool);
+    if (!bag.length) bag = shuffle(rows);
     const different = bag.findIndex(row => row.id !== previous);
     const [first] = bag.splice(Math.max(0, different), 1);
     previous = first.id;
-    const picked = dual ? shuffle([first, shuffle(groupOf(first).filter(row =>
-      row.id !== first.id && sourceKey(row) !== sourceKey(first)))[0]]) : [first];
+    const picked = [first];
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
     const distractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
     if (config.mode === 'chara-solo' && config.answerMode === 'choice') {
@@ -47,7 +57,7 @@ function createDeck(rows, config, dual) {
       distractors.sort((a, b) => Number(sameSong.has(b.id)) - Number(sameSong.has(a.id)));
     }
     return {
-      id: randomUUID(), picked, correct,
+      id: randomUUID(), picked, correct, ...playbackWindow(first, config),
       options: config.answerMode === 'choice' ? shuffle([...correct, ...distractors.slice(0, 4 - correct.length)]) : [],
     };
   };
@@ -83,22 +93,22 @@ function createGuard({ now, audit }) {
     }
   }
 
-  function mint(round, source, required, replay = false) {
+  function mint(round, source, required, replay = false, startSec = round.question.startSec) {
     const key = randomId();
-    capabilities.set(key, { round, source, required, replay,
-      expires: (replay ? now() : round.issuedAt) + tokenLifetime });
+    capabilities.set(key, { round, source, required, replay, startSec,
+      durationSec: replay ? Math.max(8, round.question.durationSec) : round.question.durationSec,
+      expires: now() + tokenLifetime });
     if (!replay) round.capabilities.set(required, key);
     return key + '.' + sign(key);
   }
 
   function reveal(round, detail) {
     if (!round.consumed) fail(409, 'round_still_open');
-    return detail(round.config.mode, round.question, source => mint(round, source, null, true));
+    return detail(round.config.mode, round.question, (source, startSec) => mint(round, source, null, true, startSec));
   }
 
-  function issue(question, config, owner, nonce) {
-    const issuedAt = now();
-    const round = { question, config, owner, nonce, issuedAt, anchors: new Map(), capabilities: new Map(),
+  function issue(question, config, owner, nonce, dormant = false) {
+    const round = { question, config, owner, nonce, issuedAt: null, anchors: new Map(), capabilities: new Map(),
       renewed: new Set(), consumed: false };
     const audioTokens = question.picked.map((row, index) => mint(round, row.source, index));
     const okeToken = question.picked.find(row => row.oke)?.oke;
@@ -106,8 +116,19 @@ function createGuard({ now, audit }) {
       questionId: question.id, roundNonce: nonce, options: question.options,
       answerCount: question.correct.length, audioToken: audioTokens[0], audioTokens,
       ...(okeToken ? { okeToken: mint(round, okeToken, null) } : {}),
-      segment: config.segment, issuedAt, deadlineAt: hardDeadline(round),
+      startSec: question.startSec, durationSec: question.durationSec,
     };
+    if (!dormant) activate(round);
+    return round;
+  }
+
+  function activate(round) {
+    round.issuedAt = now();
+    for (const key of round.capabilities.values()) {
+      const grant = capabilities.get(key);
+      if (grant) grant.expires = round.issuedAt + tokenLifetime;
+    }
+    Object.assign(round.public, { issuedAt: round.issuedAt, deadlineAt: hardDeadline(round) });
     return round;
   }
 
@@ -139,7 +160,7 @@ function createGuard({ now, audit }) {
     return { audioToken };
   }
 
-  function claim(token, owner) {
+  function claim(token, owner, { prefetch, play, buffered } = {}) {
     if (limited('stream:' + owner.ip, 360, 60_000)) fail(429, 'rate_limited');
     if (!/^[\w-]{24}\.[\w-]{43}$/.test(token ?? '')) {
       flag(owner, 'invalid_audio_token');
@@ -157,10 +178,24 @@ function createGuard({ now, audit }) {
       flag(owner, 'expired_audio_token');
       fail(403, 'expired_audio_token');
     }
-    if (!grant.replay) capabilities.delete(key);
+    const dormant = grant.round.issuedAt === null;
+    if (play && dormant) fail(409, 'round_not_running');
+    const loadingAhead = !grant.replay && (prefetch || dormant);
+    if (loadingAhead) {
+      if (grant.prefetchRequested) fail(403, 'invalid_audio_token');
+      grant.prefetchRequested = true;
+    } else if (!grant.replay) {
+      capabilities.delete(key);
+    }
     return {
       source: grant.source,
+      startSec: grant.startSec, durationSec: grant.durationSec,
+      buffered: !loadingAhead && play && buffered && grant.prefetched,
       onFirstByte() {
+        if (loadingAhead) {
+          grant.prefetched = true;
+          return;
+        }
         if (grant.required !== null && !grant.round.consumed && !grant.round.anchors.has(grant.required)) {
           grant.round.anchors.set(grant.required, now());
         }
@@ -211,7 +246,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { issue, claim, submit, reveal, flag, revoke, renew, sweep, limited };
+  return { issue, activate, claim, submit, reveal, flag, revoke, renew, sweep, limited };
 }
 
 module.exports = { createGuard, createDeck, shuffle, randomId };

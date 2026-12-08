@@ -1,0 +1,92 @@
+const storeName = 'assets';
+const capacity = 120 * 1024 * 1024;
+const cacheable = url => /\.(?:glb|umac)(?:[?#]|$)/i.test(url) || /\/api\/battle\/model\?id=/.test(url);
+const now = () => performance.timeOrigin + performance.now();
+
+function openDatabase(indexedDB) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('uma-battle-3d', 1);
+    request.onupgradeneeded = () => {
+      const store = request.result.createObjectStore(storeName, { keyPath: 'url' });
+      store.createIndex('lastUsed', ['lastUsed', 'size']);
+    };
+    request.onsuccess = () => {
+      request.result.onversionchange = () => request.result.close();
+      resolve(request.result);
+    };
+    request.onerror = () => reject(request.error);
+    request.onblocked = () => reject(new Error('3D 资源缓存暂不可用'));
+  });
+}
+
+export class BattleAssetCache {
+  constructor({ indexedDB, fetcher = globalThis.fetch?.bind(globalThis), maxBytes = capacity } = {}) {
+    this.indexedDB = indexedDB;
+    this.fetcher = fetcher;
+    this.maxBytes = maxBytes;
+  }
+
+  async transaction(work) {
+    this.database ??= openDatabase(this.indexedDB ?? globalThis.indexedDB);
+    const db = await this.database;
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(storeName, 'readwrite');
+      const store = transaction.objectStore(storeName);
+      let result;
+      work(store, value => { result = value; });
+      transaction.oncomplete = () => resolve(result);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  get(url) {
+    if (!cacheable(url)) return Promise.resolve(null);
+    return this.transaction((store, finish) => {
+      const request = store.get(url);
+      request.onsuccess = () => {
+        const entry = request.result;
+        if (!entry) return finish(null);
+        store.put({ ...entry, lastUsed: now() });
+        finish(entry.buffer);
+      };
+    }).catch(() => null);
+  }
+
+  put(url, buffer) {
+    if (!cacheable(url) || !(buffer instanceof ArrayBuffer) || buffer.byteLength > this.maxBytes) return Promise.resolve();
+    return this.transaction(store => {
+      const index = store.index('lastUsed');
+      const request = index.openKeyCursor(null, 'prev');
+      // Scan newest first and reserve space for the replacement.
+      let total = buffer.byteLength;
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) {
+          store.put({ url, buffer, size: buffer.byteLength, lastUsed: now() });
+          return;
+        }
+        if (cursor.primaryKey !== url) {
+          total += cursor.key[1];
+          if (total > this.maxBytes) store.delete(cursor.primaryKey);
+        }
+        cursor.continue();
+      };
+    }).catch(() => {});
+  }
+
+  async load(url, { signal } = {}) {
+    const key = String(url);
+    signal?.throwIfAborted();
+    const cached = await this.get(key);
+    signal?.throwIfAborted();
+    if (cached) return cached;
+    const response = await this.fetcher(url, { signal });
+    if (!response.ok) throw new Error('3D 资源加载失败');
+    const buffer = await response.arrayBuffer();
+    void this.put(key, buffer);
+    return buffer;
+  }
+}
+
+const battleAssetCache = new BattleAssetCache();
+export const loadBattleAsset = (url, options) => battleAssetCache.load(url, options);

@@ -4,12 +4,13 @@ const { pipeline } = require('node:stream');
 const { createStore, configFrom, assetPath, assetTypes, fail } = require('./battle-store');
 const { createGuard, createDeck, randomId } = require('./battle-anti-cheat');
 const { createRooms, nickname } = require('./battle-rooms');
+const { sliceAudio, sendSlice } = require('./battle-audio-slice');
 
 const bodyLimit = 64 * 1024;
 const runLifetime = 30 * 60_000;
 const messages = {
   invalid_config: '比赛设置无效', invalid_filters: '筛选条件无效', pool_unavailable: '当前题库不足',
-  dual_pool_unavailable: '当前题库缺少可配对的音轨', rate_limited: '操作过于频繁，请稍后重试',
+  rate_limited: '操作过于频繁，请稍后重试',
   invalid_audio_token: '音频令牌无效或已使用', expired_audio_token: '音频令牌已过期',
   audio_unavailable: '音频暂不可用', invalid_audio_track: '音轨不存在', audio_required: '请先播放本题音频',
   answer_too_fast: '答题用时过短，本题不计分', answer_late: '本题答题时间已结束',
@@ -19,10 +20,10 @@ const messages = {
   invalid_room_config: '房间设置无效', room_not_found: '房间不存在或已关闭',
   room_membership_required: '请先加入房间', room_closed_or_full: '房间已关闭空位或人数已满',
   players_not_ready: '请等队友准备', not_enough_players: '参赛人数不足',
-  teams_incomplete: '两队人数未满', host_required: '当前操作仅房主可用',
+  host_required: '当前操作仅房主可用',
   player_not_found: '找不到该成员', room_not_waiting: '当前房间无法调整设置',
   invalid_room_capacity: '无法调整到该房间容量', invalid_role: '房间身份无效',
-  invalid_ready: '准备状态无效', invalid_team: '阵营无效', team_full: '该阵营已满',
+  invalid_ready: '准备状态无效', account_required: '请先登录账号',
   unknown_room_action: '房间操作无效', round_not_running: '当前没有可作答的回合',
   body_too_large: '请求内容不能超过64KB', json_required: '请使用JSON提交',
   invalid_json: '请求内容须为JSON对象', cross_site_request: '请从本站发起请求',
@@ -65,7 +66,7 @@ function readBody(req) {
   });
 }
 
-function clientContext(req, res, resolveAccount) {
+async function clientContext(req, res, resolveAccount) {
   const address = req.socket.remoteAddress ?? '';
   const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address);
   const ip = loopback && process.env.NODE_ENV === 'production' ? req.headers['x-uma-battle-ip'] || address : address;
@@ -77,10 +78,15 @@ function clientContext(req, res, resolveAccount) {
       (secure ? '; Secure' : ''));
   }
   const guestId = createHash('sha256').update(cookie).digest('base64url').slice(0, 24);
-  const accountId = resolveAccount?.(req)?.id ?? null;
-  return { key: guestId, guestId, accountId, ip };
+  const account = await resolveAccount?.(req);
+  return { key: guestId, guestId, account, accountId: account?.id == null ? null : String(account.id), ip };
 }
 
+function identityFor(owner) {
+  return { kind: owner.accountId ? 'account' : 'guest', account_id: owner.accountId, guest_id: owner.guestId,
+    nickname: owner.account?.nickname ?? '', avatarUrl: owner.account?.avatarUrl ?? '',
+    favoriteCharacterId: owner.account?.favoriteCharacterId ?? null };
+}
 function serveAsset(req, res, asset, onFirstByte) {
   if (!asset) fail(404, 'audio_unavailable');
   const { file, size, type } = asset;
@@ -125,12 +131,15 @@ function createService(options) {
   const now = options.now ?? Date.now;
   const store = createStore(options.DATA_DIR, options);
   const guard = createGuard({ now, audit: row => store.audit(row) });
-  const rooms = createRooms({ store, guard, now, random: options.random });
+  const rooms = createRooms({ store, guard, now });
   const runs = new Map();
   const active = new Map();
 
   function next(run) {
-    run.round = guard.issue(run.deck(), run.config, run.owner, run.played + 1);
+    run.round = run.prefetch ? guard.activate(run.prefetch) :
+      guard.issue(run.deck(), run.config, run.owner, run.played + 1);
+    const hasNext = run.lives !== null || run.played + 1 < run.config.count;
+    run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
   }
 
   function runView(run) {
@@ -139,10 +148,15 @@ function createService(options) {
       elapsedMs: run.elapsedMs, correctElapsedMs: run.correctElapsedMs,
       livesLeft: run.lives, ranked: run.ranked, status: run.done ? 'finished' : 'running',
       question: run.done ? null : run.round.public, lastResult: run.lastResult ?? null,
+      nextPrefetch: run.prefetch ? {
+        audioTokens: run.prefetch.public.audioTokens, okeToken: run.prefetch.public.okeToken ?? null,
+      } : null,
     };
   }
 
   function complete(run) {
+    guard.revoke(run.prefetch);
+    run.prefetch = null;
     run.done = true;
     run.finishedAt = now();
     if (active.get(run.owner.key) === run.id) active.delete(run.owner.key);
@@ -151,18 +165,19 @@ function createService(options) {
   function startSolo(input, owner) {
     if (guard.limited('solo-create:' + owner.ip, 40, 60_000) || runs.size >= 3000) fail(429, 'rate_limited');
     const config = configFrom(input);
-    const deck = createDeck(store.pool(config), config, config.play === 'race');
+    const deck = createDeck(store.pool(config), config);
     const old = runs.get(active.get(owner.key));
     if (old && now() - old.touchedAt <= runLifetime) {
       guard.flag(owner, 'parallel_session', {}, old);
       guard.revoke(old.round);
+      guard.revoke(old.prefetch);
       runs.delete(old.id);
     }
     const sameNetwork = [...active.values()].filter(id => runs.get(id)?.owner.ip === owner.ip).length;
     const ranked = !old && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
-      name: nickname(input.nickname), ranked, touchedAt: now() };
+      name: nickname(owner.account?.nickname || input.nickname), ranked, touchedAt: now() };
     if (!ranked && !old) guard.flag(owner, 'multi_session_rate');
     next(run);
     runs.set(run.id, run);
@@ -216,8 +231,9 @@ function createService(options) {
   }
 
   const get = {
-    bootstrap: (input, owner) => ({ ...store.bootstrap(), identity: { account_id: owner.accountId, guest_id: owner.guestId,
-      kind: owner.accountId ? 'account' : 'guest' }, roomTypes: ['race', 'relay', 'duel'], serverTime: now() }),
+    bootstrap: (input, owner) => ({ ...store.bootstrap(), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
+    profile: (input, owner) => owner.accountId ?
+      { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     rooms: () => ({ rooms: rooms.list() }),
     room: (input, owner) => rooms.get(input.room, owner),
     leaderboard(input) {
@@ -231,7 +247,12 @@ function createService(options) {
   };
   const post = {
     'solo/start': startSolo, 'solo/answer': answerSolo, 'solo/finish': finishSolo,
-    'rooms/create': rooms.create, 'rooms/join': rooms.join, 'rooms/action': rooms.action, 'duel/match': rooms.match,
+    'rooms/create': rooms.create, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
+    'profile/sync': (input, owner) => {
+      if (!owner.accountId) fail(401, 'account_required');
+      if (input.accountId != null && String(input.accountId) !== owner.accountId) fail(409, 'account_required');
+      return { kind: 'account', account_id: owner.accountId, ...store.syncProfile(owner.accountId, input) };
+    },
     'stream/token': (input, owner) => input.room ? rooms.renew(input, owner) : guard.renew(soloRun(input, owner).round, input),
   };
 
@@ -243,16 +264,30 @@ function createService(options) {
       catch { fail(403, 'cross_site_request'); }
       if (req.headers['sec-fetch-site'] === 'cross-site' ||
           (req.headers.origin && origin?.host !== req.headers.host)) fail(403, 'cross_site_request');
-      const owner = clientContext(req, res, options.resolveAccount);
+      const owner = await clientContext(req, res, options.resolveAccount);
       if (req.method === 'GET') {
         if (endpoint === 'model') return serveAsset(req, res, store.model(params.get('id')));
+        if (endpoint.startsWith('stage/')) return serveAsset(req, res, store.stageAsset(endpoint.slice('stage/'.length)));
         if (endpoint === 'stream') {
-          const grant = guard.claim(params.get('tok'), owner);
+          const grant = guard.claim(params.get('tok'), owner, {
+            prefetch: params.get('prefetch') === '1', play: params.get('play') === '1', buffered: params.get('buffered') === '1',
+          });
+          if (grant.buffered) {
+            grant.onFirstByte();
+            res.writeHead(204, { 'Cache-Control': 'no-store' });
+            return res.end();
+          }
+          res.setHeader('X-Battle-Start-Sec', grant.startSec);
+          const trySlice = req.headers.range ? undefined : input => sliceAudio(input, res, grant);
+          const sliced = bytes => sendSlice(res, bytes, grant.startSec, grant.onFirstByte);
           if (grant.source.track) {
             return await options.handleAudioProxy(req, res, new URLSearchParams({ track: grant.source.track }),
-              { privateStream: true, onFirstByte: grant.onFirstByte });
+              { privateStream: true, onFirstByte: grant.onFirstByte, trySlice, sliced });
           }
-          return serveAsset(req, res, assetPath(store.assetsDir, grant.source.file), grant.onFirstByte);
+          const asset = assetPath(store.assetsDir, grant.source.file);
+          const bytes = asset && await trySlice?.({ file: asset.file });
+          if (res.destroyed) return;
+          return bytes ? sliced(bytes) : serveAsset(req, res, asset, grant.onFirstByte);
         }
         if (endpoint === 'room/stream' || endpoint === 'rooms/stream') {
           return rooms.subscribe(params.get('room'), owner, params.get('clientId'), res);
@@ -288,6 +323,7 @@ function createService(options) {
     for (const [id, run] of runs) {
       if (now() - run.touchedAt <= runLifetime) continue;
       guard.revoke(run.round);
+      guard.revoke(run.prefetch);
       runs.delete(id);
       if (active.get(run.owner.key) === id) active.delete(run.owner.key);
     }

@@ -102,6 +102,7 @@ services.audio = require("./server-audio").createService({
 });
 services.battle = require("./server-battle").createService({
   DATA_DIR, handleAudioProxy: services.audio.handleAudioProxy,
+  resolveAccount: services.account.resolveAccount,
   devAssets: process.env.NODE_ENV !== 'production',
 });
 services.scheduler = require("./server-scheduler").createService({

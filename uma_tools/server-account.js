@@ -244,7 +244,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     const { id, zh, image, color } = oshi || {};
     const avatar = avatarKind === 'upload' && avatarFilename.test(avatarValue) ? API + '/avatar/' + avatarValue
       : avatarKind === 'character' ? characterFor(characters, avatarValue)?.image || '' : '';
-    return { email: user.email, maintainer: config.maintainers.has(user.email), hasPassword: user.has_password,
+    return { id: user.id, email: user.email, maintainer: config.maintainers.has(user.email), hasPassword: user.has_password,
       avatar, avatarKind, avatarValue, oshi: oshi ? { id, zh, image, color } : null };
   }
 
@@ -274,6 +274,12 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       .filter(part => part.startsWith(cookieName + '=')).map(part => part.slice(cookieName.length + 1));
     return values.length === 1 && /^[a-zA-Z0-9_-]{43}$/.test(values[0]) ? values[0] : '';
   };
+  async function resolveAccount(req) {
+    const user = store?.userForToken(tokenFor(req));
+    if (!user) return null;
+    const details = await profile(user);
+    return { id: user.id, nickname: user.nickname ?? '', avatarUrl: details.avatar, favoriteCharacterId: details.oshi?.id ?? null };
+  }
   const cookie = (token, seconds) => cookieName + '=' + token + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + seconds +
     (config.secure ? '; Secure' : '');
 
@@ -560,7 +566,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       return send(503, { error: '账号服务暂时不可用，请稍后重试。' });
     }
   }
-  return { handle, editorial, close: () => store?.close() };
+  return { handle, editorial, resolveAccount, close: () => store?.close() };
 }
 
 module.exports = { accountConfig, createAccountService, renderVerificationEmail, defaultMaintainers, solveAccountChallenge, parseAtomicTarget };

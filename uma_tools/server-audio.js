@@ -160,6 +160,7 @@ exports.createService = function (deps) {
     }
     const candidates = selected ? [target] : metingCandidates(target);
     let idx = 0;
+    let trySlice = options.trySlice;
     let activeUpstream = null;
     let activeResponse = null;
     let clientClosed = false;
@@ -190,7 +191,7 @@ exports.createService = function (deps) {
       audioFetchOnce(
         url,
         headers,
-        (err, r, pref) => {
+        async (err, r, pref) => {
           if (clientClosed) {
             try {
               if (pref) pref.destroy();
@@ -217,6 +218,25 @@ exports.createService = function (deps) {
             } catch (e) {}
             tryNext();
             return;
+          }
+          if (trySlice) {
+            const attempt = trySlice({ stream: r });
+            if (attempt) {
+              activeResponse = r;
+              pref.setTimeout(20000);
+              const bytes = await attempt;
+              if (clientClosed) return;
+              activeResponse = null;
+              pref.destroy();
+              if (bytes) {
+                clearTimeout(deadline);
+                return options.sliced(bytes);
+              }
+              // The slicer consumed the upstream. Reopen the same recording for the original response.
+              trySlice = null;
+              idx--;
+              return tryNext();
+            }
           }
           const h = {
             ...(options.privateStream ? { "Cross-Origin-Resource-Policy": "same-origin" } : { "Access-Control-Allow-Origin": "*" }),

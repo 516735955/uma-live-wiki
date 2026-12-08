@@ -1,3 +1,5 @@
+import { prefetchBattleAudio } from './audio-engine.js';
+
 export class BattleApiError extends Error {
   constructor(status, data) {
     super(data?.message ?? '听音大作战请求失败');
@@ -30,8 +32,16 @@ export class BattleApiClient {
   }
 
   bootstrap(signal) { return this.request('bootstrap', { signal }); }
-  startSolo(body) { return this.request('solo/start', { body }); }
-  answerSolo(body) { return this.request('solo/answer', { body }); }
+  profile(signal) { return this.request('profile', { signal }); }
+  syncProfile(body, accountId) { return this.request('profile/sync', { body: { ...body, accountId } }); }
+  async soloRound(path, body) {
+    const data = await this.request(path, { body });
+    const next = data.nextPrefetch;
+    if (next) prefetchBattleAudio([...next.audioTokens, next.okeToken].filter(Boolean).map(token => this.audioUrl(token)));
+    return data;
+  }
+  startSolo(body) { return this.soloRound('solo/start', body); }
+  answerSolo(body) { return this.soloRound('solo/answer', body); }
   finishSolo(body) { return this.request('solo/finish', { body }); }
   audioUrl(tok) { return this.url('stream', { tok }); }
   renewAudio(body) { return this.request('stream/token', { body }); }
@@ -40,7 +50,6 @@ export class BattleApiClient {
   createRoom(body) { return this.request('rooms/create', { body }); }
   joinRoom(body) { return this.request('rooms/join', { body }); }
   roomAction(body) { return this.request('rooms/action', { body }); }
-  matchDuel(body) { return this.request('duel/match', { body }); }
   leaderboard(query, signal) { return this.request('leaderboard', { query, signal }); }
 
   subscribeRoom({ room, clientId, onState, onError = () => {}, onRemoved = () => {}, pollMs = 2000 }) {

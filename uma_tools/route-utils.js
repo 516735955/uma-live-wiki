@@ -117,6 +117,7 @@
     if (area === 'links') return !group;
     if (area === 'news') return !id;
     if (area === 'events') return !id || id === 'sessions' && !!section && !unit;
+    if (area === 'music' && group === 'battle') return id === undefined;
     if (area === 'music') return !!sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]] &&
       (!section || !unit && sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]].includes(section));
     if (area === 'database' && group === 'anime') return !section || section === 'episodes' && !!unit;

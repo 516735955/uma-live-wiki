@@ -1,9 +1,15 @@
-function timeBlocks(buffer, blockSeconds) {
+let activeEngine;
+
+export function prefetchBattleAudio(urls) {
+  activeEngine?.prefetch(urls);
+}
+
+function timeBlocks(buffer, blockSeconds, start) {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
   const samples = Math.max(1, Math.round(buffer.sampleRate * blockSeconds));
   const blocks = [];
   let peak = 0;
-  for (let offset = 0; offset < buffer.length; offset += samples) {
+  for (let offset = start; offset < buffer.length; offset += samples) {
     const end = Math.min(buffer.length, offset + samples);
     let energy = 0;
     for (const channel of channels) {
@@ -18,11 +24,13 @@ function timeBlocks(buffer, blockSeconds) {
   return { blocks, threshold: Math.max(1e-7, peak * 0.05), step: samples / buffer.sampleRate };
 }
 
-export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', random = Math.random } = {}) {
+export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', random = Math.random, startSec = 0 } = {}) {
   if (!buffers.length || !Number.isFinite(seconds) || seconds <= 0) throw new Error('音频片段时长无效');
-  const duration = Math.min(...buffers.map(buffer => buffer.duration));
+  const end = Math.min(...buffers.map(buffer => buffer.duration));
+  const start = startSec >= 0 && startSec < end ? startSec : 0;
+  const duration = end - start;
   const step = 0.025;
-  const channels = buffers.map(buffer => timeBlocks(buffer, step));
+  const channels = buffers.map(buffer => timeBlocks(buffer, step, Math.floor(start * buffer.sampleRate)));
   const audible = Array.from({ length: Math.ceil(duration / step) }, (_, index) => channels.every(track =>
     (track.blocks[Math.floor((index + 0.5) * step / track.step)] ?? 0) >= track.threshold));
   const maxPause = Math.round(0.15 / step);
@@ -44,7 +52,7 @@ export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', 
   const minimum = segment === 'random' ? requested : Math.min(requested, Math.ceil(0.4 / step));
   const sufficient = offsets.filter(row => row.length >= Math.min(minimum, longest)).reverse();
   const selected = segment === 'random' ? sufficient[Math.floor(random() * sufficient.length)] ?? sufficient[0] : sufficient[0];
-  return { offset: selected.offset, duration: Math.min(seconds, selected.length * step, duration - selected.offset) };
+  return { offset: start + selected.offset, duration: Math.min(seconds, selected.length * step, duration - selected.offset) };
 }
 
 export class BattleAudioEngine {
@@ -60,6 +68,7 @@ export class BattleAudioEngine {
     this.playing = null;
     this.okeVolume = 0;
     this.revision = 0;
+    activeEngine = this;
   }
 
   ensureContext() {
@@ -88,7 +97,11 @@ export class BattleAudioEngine {
     this.cache.delete(key);
   }
 
-  load(url) {
+  prefetch(urls) {
+    for (const url of urls) void this.load(url, true).catch(() => {});
+  }
+
+  load(url, prefetch = false) {
     const cached = this.cache.get(url);
     if (cached?.pending || cached?.expires > Date.now()) {
       this.cache.delete(url);
@@ -97,13 +110,18 @@ export class BattleAudioEngine {
     }
     this.evict(url);
     const controller = new AbortController();
-    const entry = { controller, pending: true, bytes: 0 };
+    const entry = { controller, pending: true, bytes: 0, prefetched: prefetch };
     if ([...this.cache.values()].filter(value => value.pending).length >= Math.max(3, this.maxEntries)) {
       return Promise.reject(new Error('正在加载的音轨过多，请稍后重试'));
     }
-    entry.promise = this.fetcher(url, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
+    entry.promise = this.fetcher(prefetch ? url + '&prefetch=1' : url, {
+      credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+    })
       .then(async response => {
         if (!response.ok) throw new Error('音频加载失败');
+        const start = response.headers?.get('X-Battle-Start-Sec') ?? null;
+        entry.startSec = start === null ? null : Number(start);
+        entry.sliced = response.headers?.get('X-Battle-Sliced') === '1';
         return this.ensureContext().decodeAudioData(await response.arrayBuffer());
       })
       .then(buffer => {
@@ -128,6 +146,26 @@ export class BattleAudioEngine {
     return entry.promise;
   }
 
+  async playbackTrack(url) {
+    const wasPrefetched = this.cache.get(url)?.prefetched;
+    let buffer;
+    try { buffer = await this.load(url); }
+    catch (error) {
+      if (wasPrefetched && !this.cache.has(url)) buffer = await this.load(url);
+      else throw error;
+    }
+    const entry = this.cache.get(url);
+    if (entry?.prefetched) {
+      entry.activation ??= this.fetcher(url + '&play=1&buffered=1', {
+        credentials: 'same-origin', cache: 'no-store', signal: entry.controller.signal,
+      }).then(async response => {
+        if (!response.ok) throw new Error('无法开始播放本题音频');
+        if (response.status !== 204) await response.body?.cancel();
+      });
+    }
+    return { buffer, signedStart: entry?.startSec, sliced: entry?.sliced, activation: entry?.activation };
+  }
+
   async play({ tracks, oke, seconds = 5, segment = 'intro', random } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
     this.stop();
@@ -135,20 +173,28 @@ export class BattleAudioEngine {
     const context = this.ensureContext();
     await this.resume();
     if (revision !== this.revision) return null;
-    const [buffers, accompaniment] = await Promise.all([
-      Promise.all(tracks.map(track => typeof track === 'string' ? this.load(track) : track)),
-      typeof oke === 'string' ? this.load(oke).catch(() => undefined) : oke,
+    const [audio, backing] = await Promise.all([
+      Promise.all(tracks.map(track => typeof track === 'string' ? this.playbackTrack(track) : { buffer: track })),
+      typeof oke === 'string' ? this.playbackTrack(oke).catch(() => undefined) : { buffer: oke },
     ]);
     if (revision !== this.revision) return null;
-    const { offset, duration } = selectAudibleSegment(buffers, { seconds, segment, random });
+    const buffers = audio.map(track => track.buffer);
+    const primary = audio[0];
+    const startSec = primary.sliced ? 0 : primary.signedStart ?? 0;
+    const { offset, duration } = selectAudibleSegment(buffers, {
+      seconds, segment: primary.signedStart == null ? segment : 'intro', random, startSec,
+    });
+    // Playback can start from the decoded buffer while the server acknowledges activation.
+    const activation = Promise.all([...audio.map(track => track.activation), backing?.activation?.catch(() => {})]);
+    void activation.catch(() => {});
     const sources = [];
     const nodes = [];
     const when = context.currentTime + 0.02;
-    const add = (buffer, destination, length) => {
+    const add = (buffer, destination, length, from = offset) => {
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.connect(destination);
-      source.start(when, offset, length);
+      source.start(when, from, length);
       sources.push(source);
     };
     for (const [index, buffer] of buffers.entries()) {
@@ -161,15 +207,23 @@ export class BattleAudioEngine {
       } else add(buffer, this.analyser, duration);
     }
     let okeGain;
-    if (accompaniment?.duration > offset) {
+    const accompaniment = backing?.buffer;
+    const backingOffset = Math.max(0, offset + (primary.sliced ? primary.signedStart ?? 0 : 0) -
+      (backing?.sliced ? backing.signedStart ?? 0 : 0));
+    if (accompaniment?.duration > backingOffset) {
       okeGain = context.createGain();
       okeGain.gain.value = this.okeVolume;
       okeGain.connect(this.analyser);
       nodes.push(okeGain);
-      add(accompaniment, okeGain, Math.min(duration, accompaniment.duration - offset));
+      add(accompaniment, okeGain, Math.min(duration, accompaniment.duration - backingOffset), backingOffset);
     }
     this.playing = { sources, nodes, okeGain };
     sources[0].onended = () => { if (revision === this.revision) this.stop(); };
+    try { await activation; }
+    catch (error) {
+      if (revision === this.revision) this.stop();
+      throw error;
+    }
     return { offset, duration, startsAt: when };
   }
 
@@ -210,6 +264,7 @@ export class BattleAudioEngine {
   }
 
   async dispose() {
+    if (activeEngine === this) activeEngine = null;
     this.stop();
     this.clearCache();
     this.analyser?.disconnect();

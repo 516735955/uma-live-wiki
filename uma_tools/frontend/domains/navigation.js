@@ -197,7 +197,6 @@ export function createNavigation(deps) {
         { key: "songs", label: "歌曲", path: deps.routes.songs() },
         { key: "albums", label: "专辑", path: deps.routes.albums() },
         { key: "creators", label: "创作者", path: deps.routes.creators() },
-        { key: "battle", label: "听音大作战", path: deps.routes.battle() },
       ],
     },
     {

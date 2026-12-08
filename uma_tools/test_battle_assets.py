@@ -22,7 +22,10 @@ class SongPoolTests(unittest.TestCase):
         catalog = read_json(DATA / "song_catalog.json")["songs"]
         characters_by_id = {row["id"] for row in characters()}
         expected = build_pool(catalog, read_json(DATA / "albums.json"), read_json(DATA / "music/lyrics.json"),
-                              read_json(DATA / "music/lyric_timings.json")["versions"], characters_by_id)
+                              read_json(DATA / "music/lyric_timings.json")["versions"], characters_by_id,
+                              durations={row["track_id"]: row["duration_sec"] for row in pool["songs"]},
+                              creators=read_json(DATA / "creator_catalog.json")["creators"],
+                              events=read_json(DATA / "events_catalog.json")["events"])
         self.assertEqual(pool["songs"], expected)
         self.assertEqual(pool["count"], len(pool["songs"]))
         self.assertGreater(pool["count"], 200)
@@ -43,11 +46,11 @@ class SongPoolTests(unittest.TestCase):
                 self.assertTrue(any(r["audio_url"] == row["audio_url"] for r in original["releases"]))
                 self.assertRegex(row["track_id"], r"^[0-9]+$")
                 self.assertEqual(row["track_id"], track_id(row["audio_url"]))
-                self.assertEqual(row["intro_start_sec"], 0.0)
-                if row["lyric_snippets"]:
-                    self.assertEqual(row["chorus_start_sec"], row["lyric_snippets"][0]["t"])
-                else:
-                    self.assertEqual(row["chorus_start_sec"], 35.0)
+                self.assertEqual(row["first_audible_sec"], 0.0)
+                self.assertGreater(row["duration_sec"], 0)
+                starts = [line["t"] for line in row["timed_lyrics"]]
+                self.assertEqual(starts, sorted(starts))
+                self.assertLessEqual(len(row["live_events"]), 4)
                 if key(row["title"]) == REMASTER:
                     remasters.append(row)
         self.assertEqual([row["title"] for row in remasters], ["帝笑歌劇～讃えよ永久に～"])
@@ -92,7 +95,7 @@ class VoiceTests(unittest.TestCase):
         for parent in ("bgm_live", "SONG", "vocal"):
             self.assert_rejected("singing", audio_path=f"1001/{parent}/42.mp3")
         self.assert_rejected("singing", japanese="明日も♪一緒に♫走りましょう♪")
-        self.assertTrue(is_valid_quiz_voice({**self.voice, "japanese": "明日も♪一緒に♫走りましょう"}, self.names))
+        self.assert_rejected("singing", japanese="明日も♪一緒に♫走りましょう")
         self.assertTrue(is_valid_quiz_voice({**self.voice, "japanese": "明日も走る"}, self.names))
         self.assertTrue(is_valid_quiz_voice({**self.voice, "duration_sec": None}, self.names))
         self.assertTrue(is_valid_quiz_voice({**self.voice, "japanese": "私は走るのが好きです"}, self.names))

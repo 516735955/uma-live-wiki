@@ -1,10 +1,13 @@
-const storageKey = 'uma.battle.profile.v1';
-const clone = value => JSON.parse(JSON.stringify(value));
+import { account, openAccountModal } from '../account-state.js';
+import { BattleApiClient } from './api-client.js';
 
-function blank() {
-  return { nickname: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
-    stageModel: null, best: {}, stats: {}, mergedAccounts: [] };
-}
+const storageKey = 'uma.battle.profile.v1';
+const shared = ['achievements', 'collection', 'confusion', 'best', 'stats'];
+const fields = [...shared, 'nickname', 'mistakes', 'stageModel'];
+const copy = value => JSON.parse(JSON.stringify(value));
+const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, copy(value[key])]));
+const blank = () => ({ nickname: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
+  stageModel: null, best: {}, stats: {} });
 
 function browserStorage() {
   try { return globalThis.localStorage; }
@@ -12,35 +15,68 @@ function browserStorage() {
 }
 
 export class BattleIdentityAdapter {
-  constructor({ storage = browserStorage(), account = () => globalThis.window?.__uma_account,
-    merge } = {}) {
+  constructor({ storage = browserStorage(), api = new BattleApiClient() } = {}) {
     this.storage = storage;
-    this.getAccount = account;
-    this.merge = merge;
-    this.pendingMerges = new Map();
-    this.profile = blank();
+    this.api = api;
+    this.profile = Vue.reactive(blank());
+    this.currentId = null;
+    this.pending = new Map();
+    this.versions = new Map();
+    this.guest = this.read(storageKey);
+    Object.assign(this.profile, this.guest);
+    this.stopWatching = Vue.watch(() => account.user?.id, id => {
+      this.currentId = id == null ? null : String(id);
+      const value = this.currentId ? this.read(this.key(this.currentId)) : this.guest;
+      Object.assign(this.profile, blank(), value);
+      if (this.currentId) {
+        this.changed(this.currentId);
+        void this.mergeGuestDataToAccount().catch(() => {});
+      }
+    }, { immediate: true, flush: 'sync' });
+    if (Vue.getCurrentScope?.()) Vue.onScopeDispose(this.stopWatching);
+  }
+
+  key(id) { return storageKey + '.account.' + id; }
+
+  read(key) {
     try {
-      const saved = JSON.parse(storage?.getItem(storageKey) ?? 'null');
-      if (saved && typeof saved === 'object' && !Array.isArray(saved)) Object.assign(this.profile, saved);
-    } catch { /* A blocked or unreadable local store leaves an in-memory profile. */ }
+      const saved = JSON.parse(this.storage?.getItem(key) ?? 'null');
+      return saved && typeof saved === 'object' ? pick(saved, [...fields, 'mergedAccounts']) : {};
+    } catch { return {}; }
+  }
+
+  write(key, value) {
+    try { this.storage?.setItem(key, JSON.stringify(value)); }
+    catch { /* An unavailable store leaves the active profile in memory. */ }
   }
 
   identity(server = {}) {
-    const account = this.getAccount();
-    return { kind: server.account_id ? 'account' : 'guest', account_id: server.account_id ?? null,
-      guest_id: server.guest_id ?? null, nickname: this.profile.nickname,
-      accountAvailable: Boolean(account?.id ?? account?.account_id) };
+    const user = account.user;
+    return {
+      kind: user ? 'account' : 'guest', account_id: user?.id == null ? null : String(user.id),
+      guest_id: server.guest_id ?? null, nickname: user?.nickname || this.profile.nickname,
+      avatarUrl: user?.avatar ?? '', favoriteCharacterId: user?.oshi?.id ?? null,
+      accountAvailable: account.enabled,
+    };
   }
 
-  load() {
-    return clone(this.profile);
-  }
+  openAccount() { openAccountModal(); }
+
+  load() { return this.profile; }
+
+  changed(id) { this.versions.set(id, (this.versions.get(id) ?? 0) + 1); }
 
   save(changes) {
-    for (const key of ['nickname', 'achievements', 'collection', 'confusion', 'mistakes', 'stageModel', 'best', 'stats']) {
-      if (Object.hasOwn(changes, key)) this.profile[key] = clone(changes[key]);
+    const values = pick(changes, fields);
+    Object.assign(this.profile, values);
+    if (this.currentId) {
+      this.changed(this.currentId);
+      this.write(this.key(this.currentId), pick(this.profile, fields));
+      if (shared.some(key => Object.hasOwn(values, key))) void this.mergeGuestDataToAccount().catch(() => {});
+    } else {
+      Object.assign(this.guest, values);
+      this.write(storageKey, this.guest);
     }
-    this.persist();
     return this.load();
   }
 
@@ -50,28 +86,34 @@ export class BattleIdentityAdapter {
     return nickname;
   }
 
-  persist() {
-    try { this.storage?.setItem(storageKey, JSON.stringify(this.profile)); }
-    catch { /* The current tab still retains the profile. */ }
+  mergeGuestDataToAccount() {
+    const id = this.currentId;
+    if (!id) return Promise.resolve({ status: 'guest' });
+    if (!this.pending.has(id)) {
+      const work = this.sync(id).finally(() => this.pending.delete(id));
+      this.pending.set(id, work);
+    }
+    return this.pending.get(id);
   }
 
-  async mergeGuestDataToAccount() {
-    const account = this.getAccount();
-    const accountId = account?.id ?? account?.account_id;
-    if (accountId == null) return { status: 'guest' };
-    const id = String(accountId);
-    if (this.profile.mergedAccounts.includes(id)) return { status: 'already_merged' };
-    const merge = this.merge ?? account.mergeGuestDataToAccount?.bind(account);
-    if (!merge) return { status: 'unavailable' };
-    if (!this.pendingMerges.has(id)) {
-      const { mergedAccounts, ...data } = this.load();
-      this.pendingMerges.set(id, Promise.resolve().then(() => merge(data, { accountId: id })).then(result => {
-        if (result === false || result?.ok === false) return { status: 'rejected' };
-        this.profile.mergedAccounts.push(id);
-        this.persist();
-        return { status: 'merged' };
-      }).finally(() => this.pendingMerges.delete(id)));
+  async sync(id) {
+    while (this.currentId === id) {
+      const version = this.versions.get(id);
+      if (!this.guest.mergedAccounts?.includes(id)) {
+        const merged = await this.api.syncProfile(pick(this.guest, shared), id);
+        if (merged.account_id !== id) return { status: 'rejected' };
+        this.guest.mergedAccounts = [...(this.guest.mergedAccounts ?? []), id];
+        this.write(storageKey, this.guest);
+        if (this.currentId !== id) return { status: 'switched' };
+      }
+      const merged = await this.api.syncProfile(pick(this.profile, shared), id);
+      if (merged.account_id !== id) return { status: 'rejected' };
+      if (this.currentId !== id) return { status: 'switched' };
+      if (version !== this.versions.get(id)) continue;
+      Object.assign(this.profile, pick(merged, shared));
+      this.write(this.key(id), pick(this.profile, fields));
+      return { status: 'merged' };
     }
-    return this.pendingMerges.get(id);
+    return { status: 'switched' };
   }
 }
