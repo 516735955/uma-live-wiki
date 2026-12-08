@@ -1,8 +1,745 @@
 {
   "schema_version": 1,
-  "build_id": "anime-03574a16c0156ec8",
+  "build_id": "anime-d475955fb532e6fa",
   "generated_at": "2026-12-07T00:00:00+08:00",
   "targets": {
+    "race": {
+      "jbis-19991031-105-11": [
+        {
+          "relation_id": "anime-s1-e10-race-19991031",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e10",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-19980712-109-11": [
+        {
+          "relation_id": "anime-s1-e06-race-19980712",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e06",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-19990711-109-11": [
+        {
+          "relation_id": "anime-s1-e08-race-19990711",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e08",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-19930919-106-11": [
+        {
+          "relation_id": "anime-s2-e10-race-19930919",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e10",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19980308-106-11": [
+        {
+          "relation_id": "anime-s1-e03-race-19980308",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e03",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-19980419-106-11": [
+        {
+          "relation_id": "anime-s1-e03-race-19980419",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e03",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-20150531-105-10": [
+        {
+          "relation_id": "anime-s3-e01-race-20150531",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e01",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20151025-108-11": [
+        {
+          "relation_id": "anime-s3-e02-race-20151025",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e02",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20160417-106-11": [
+        {
+          "relation_id": "anime-s3-e04-race-20160417",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e04",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20160501-108-11": [
+        {
+          "relation_id": "anime-s3-e04-race-20160501",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e04",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-19981011-105-11": [
+        {
+          "relation_id": "anime-s1-e06-race-19981011",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e06",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-19981101-105-11": [
+        {
+          "relation_id": "anime-s1-e07-race-19981101",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e07",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-19991128-105-10": [
+        {
+          "relation_id": "anime-s1-e12-race-19991128",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e12",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-20161023-108-11": [
+        {
+          "relation_id": "anime-s3-e06-race-20161023",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e06",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20170402-109-11": [
+        {
+          "relation_id": "anime-s3-e09-race-20170402",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e09",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20170430-108-11": [
+        {
+          "relation_id": "anime-s3-e09-race-20170430",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e09",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20170625-109-11": [
+        {
+          "relation_id": "anime-s3-e10-race-20170625",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e10",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20171029-105-11": [
+        {
+          "relation_id": "anime-s3-e11-race-20171029",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e11",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20171126-105-11": [
+        {
+          "relation_id": "anime-s3-e12-race-20171126",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e12",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20001223-109-11": [
+        {
+          "relation_id": "anime-movie-beginning-new-era-e01-race-20001223",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-movie-beginning-new-era-e01",
+          "work_id": "anime-movie-beginning-new-era"
+        }
+      ],
+      "jbis-20010204-105-11": [
+        {
+          "relation_id": "anime-movie-beginning-new-era-e01-race-20010204",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-movie-beginning-new-era-e01",
+          "work_id": "anime-movie-beginning-new-era"
+        }
+      ],
+      "jbis-20010304-106-11": [
+        {
+          "relation_id": "anime-movie-beginning-new-era-e01-race-20010304",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-movie-beginning-new-era-e01",
+          "work_id": "anime-movie-beginning-new-era"
+        }
+      ],
+      "jbis-20010415-106-11": [
+        {
+          "relation_id": "anime-movie-beginning-new-era-e01-race-20010415",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-movie-beginning-new-era-e01",
+          "work_id": "anime-movie-beginning-new-era"
+        }
+      ],
+      "jbis-20010527-105-09": [
+        {
+          "relation_id": "anime-movie-beginning-new-era-e01-race-20010527",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-movie-beginning-new-era-e01",
+          "work_id": "anime-movie-beginning-new-era"
+        }
+      ],
+      "jbis-20011125-105-10": [
+        {
+          "relation_id": "anime-movie-beginning-new-era-e01-race-20011125",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-movie-beginning-new-era-e01",
+          "work_id": "anime-movie-beginning-new-era"
+        }
+      ],
+      "jbis-19980607-105-09": [
+        {
+          "relation_id": "anime-s1-e05-race-19980607",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s1-e05",
+          "work_id": "anime-s1"
+        }
+      ],
+      "jbis-19910526-105-09": [
+        {
+          "relation_id": "anime-s2-e01-race-19910526",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e01",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19920315-109-11": [
+        {
+          "relation_id": "anime-s2-e03-race-19920315",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e03",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19920419-106-10": [
+        {
+          "relation_id": "anime-s2-e04-race-19920419",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e04",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19920426-108-10": [
+        {
+          "relation_id": "anime-s2-e05-race-19920426",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e05",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19921108-108-10": [
+        {
+          "relation_id": "anime-s2-e06-race-19921108",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e06",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19930425-108-10": [
+        {
+          "relation_id": "anime-s2-e08-race-19930425",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e08",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19930530-105-09": [
+        {
+          "relation_id": "anime-s2-e09-race-19930530",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e09",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19931107-108-10": [
+        {
+          "relation_id": "anime-s2-e12-race-19931107",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e12",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-19931226-106-09": [
+        {
+          "relation_id": "anime-s2-e13-race-19931226",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s2-e13",
+          "work_id": "anime-s2"
+        }
+      ],
+      "jbis-20150419-106-11": [
+        {
+          "relation_id": "anime-s3-e01-race-20150419",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e01",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20151227-106-10": [
+        {
+          "relation_id": "anime-s3-e03-race-20151227",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e03",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20160626-109-11": [
+        {
+          "relation_id": "anime-s3-e05-race-20160626",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e05",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20161225-106-10": [
+        {
+          "relation_id": "anime-s3-e07-race-20161225",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e07",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-20171224-106-11": [
+        {
+          "relation_id": "anime-s3-e13-race-20171224",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-s3-e13",
+          "work_id": "anime-s3"
+        }
+      ],
+      "jbis-19870519-223-01": [
+        {
+          "relation_id": "anime-cinderella-gray-e02-race-19870519",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e02",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19871004-223-10": [
+        {
+          "relation_id": "anime-cinderella-gray-e04-race-19871004",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e04",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19871014-225-09": [
+        {
+          "relation_id": "anime-cinderella-gray-e05-race-19871014",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e05",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19880110-223-08": [
+        {
+          "relation_id": "anime-cinderella-gray-e06-race-19880110",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e06",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19880306-109-11": [
+        {
+          "relation_id": "anime-cinderella-gray-e08-race-19880306",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e08",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19880612-109-10": [
+        {
+          "relation_id": "anime-cinderella-gray-e10-race-19880612",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e10",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19881009-105-10": [
+        {
+          "relation_id": "anime-cinderella-gray-e11-race-19881009",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e11",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19881030-105-10": [
+        {
+          "relation_id": "anime-cinderella-gray-e12-race-19881030",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e12",
+          "work_id": "anime-cinderella-gray"
+        },
+        {
+          "relation_id": "anime-cinderella-gray-e13-race-19881030",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e13",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19881106-108-10": [
+        {
+          "relation_id": "anime-cinderella-gray-e15-race-19881106",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e15",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19881127-105-10": [
+        {
+          "relation_id": "anime-cinderella-gray-e17-race-19881127",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e17",
+          "work_id": "anime-cinderella-gray"
+        },
+        {
+          "relation_id": "anime-cinderella-gray-e18-race-19881127",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e18",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "jbis-19881225-106-09": [
+        {
+          "relation_id": "anime-cinderella-gray-e21-race-19881225",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e21",
+          "work_id": "anime-cinderella-gray"
+        },
+        {
+          "relation_id": "anime-cinderella-gray-e22-race-19881225",
+          "relation_type": "depicts_race",
+          "label": "",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e22",
+          "work_id": "anime-cinderella-gray"
+        }
+      ],
+      "199906030811": [
+        {
+          "relation_id": "rttt-race-199906030811",
+          "relation_type": "depicts_race",
+          "label": "关联比赛",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-rttt-e01",
+          "work_id": "anime-rttt"
+        }
+      ],
+      "199905030609": [
+        {
+          "relation_id": "rttt-race-199905030609",
+          "relation_type": "depicts_race",
+          "label": "关联比赛",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-rttt-e02",
+          "work_id": "anime-rttt"
+        }
+      ],
+      "199908050211": [
+        {
+          "relation_id": "rttt-race-199908050211",
+          "relation_type": "depicts_race",
+          "label": "关联比赛",
+          "usage_type": "",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-rttt-e04",
+          "work_id": "anime-rttt"
+        }
+      ]
+    },
     "event": {
       "eventernote-2018-03-25-3": [
         {
@@ -41488,47 +42225,6 @@
           "source_type": "anime_work",
           "source_id": "anime-umayon",
           "work_id": "anime-umayon"
-        }
-      ]
-    },
-    "race": {
-      "199906030811": [
-        {
-          "relation_id": "rttt-race-199906030811",
-          "relation_type": "depicts_race",
-          "label": "关联比赛",
-          "usage_type": "",
-          "signature": "",
-          "voice_actor_id": "",
-          "source_type": "anime_unit",
-          "source_id": "anime-rttt-e01",
-          "work_id": "anime-rttt"
-        }
-      ],
-      "199905030609": [
-        {
-          "relation_id": "rttt-race-199905030609",
-          "relation_type": "depicts_race",
-          "label": "关联比赛",
-          "usage_type": "",
-          "signature": "",
-          "voice_actor_id": "",
-          "source_type": "anime_unit",
-          "source_id": "anime-rttt-e02",
-          "work_id": "anime-rttt"
-        }
-      ],
-      "199908050211": [
-        {
-          "relation_id": "rttt-race-199908050211",
-          "relation_type": "depicts_race",
-          "label": "关联比赛",
-          "usage_type": "",
-          "signature": "",
-          "voice_actor_id": "",
-          "source_type": "anime_unit",
-          "source_id": "anime-rttt-e04",
-          "work_id": "anime-rttt"
         }
       ]
     }

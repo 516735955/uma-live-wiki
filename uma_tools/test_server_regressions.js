@@ -46,12 +46,14 @@ async function main() {
     setTimeout(callback) { timers.push(callback); return timers.length; }, clearTimeout() {},
     fetchNewsPageRetry(page, callback) { pages.push(callback); },
     persistNewsSnapshot(data) { saved.push(data); },
-    mergeLantis() {}, backfillNewsImages(rows, callback) { images.push({ rows, callback }); },
+    mergeLantis() {}, lantisNewsItems: () => [], lantisList: [], editorial: null,
+    backfillNewsImages(rows, callback) { images.push({ rows, callback }); },
     translateTitle() {}, reloadNewsSnapshotIfNewer() {}, reloadLantisIfNewer() {},
-    archive: { request: async () => ({}) },
+    archive: { request: async operation => operation === 'source_index' ? [] : ({}) },
     console: { log() {}, error() {} }, crypto, require,
     sendJson(res, status, body, options) { res.body = body; res.options = options; }
   });
+  vm.runInContext(section('function articleKey(', 'function archiveSignature('), context);
   vm.runInContext(section('function refreshNewsIndex()', 'function handleNewsDetail('), context);
   const abandoned = context.refreshNewsIndex();
   const failed = abandoned.catch(() => {});
@@ -106,7 +108,7 @@ async function main() {
   const titleQueue = vm.createContext({
     titlePending: new Map(), transQueue: [], transRunning: false,
     AbortController, BAIDU_APPID: 'test', BAIDU_SECRET: 'test',
-    translationKey: text => text, currentTerms: () => ({normalize: value => value}),
+    translationKeyWithTerms: text => text, currentTerms: () => ({normalize: value => value}),
     newsContent: {title: () => ''}, console: {error() {}},
     setTimeout(callback) { queueMicrotask(callback); },
     translations: {set() { throw new Error('cache write failed'); }},

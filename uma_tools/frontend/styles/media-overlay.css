@@ -93,66 +93,32 @@ details.ui-native-details {
     padding: 4px 6px;
 }
 
-/* --- 2. Global Clean Full-Width Editorial Metadata Grids (Stacked Key-Value: 100% Column & Row Alignment) --- */
+/* --- 2. Uniform Non-Zebra Metadata Grids & Spacious Data Tables --- */
 .entity-detail .entity-meta,
 .horse-meta {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-    gap: 2px 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
     border: 0;
-    width: 100%;
-    max-width: none;
 }
 
 .entity-detail .entity-meta > div,
 .horse-meta > div {
     border: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--hairline) 78%, transparent);
-    border-radius: 0;
-    background: transparent !important;
-    padding: 10px 0 !important;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: 3px;
-    transition: border-color 180ms ease;
+    border-radius: 12px;
+    background: var(--surface-subtle) !important;
+    padding: 13px 18px !important;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 14px;
+    transition: background 180ms ease, transform 220ms cubic-bezier(0.22, 1.15, 0.36, 1);
 }
 
 .entity-detail .entity-meta > div:hover,
 .horse-meta > div:hover {
-    background: transparent !important;
-    transform: none;
-}
-
-.entity-detail .entity-meta dt,
-.entity-detail .entity-meta dd,
-.horse-meta dt,
-.horse-meta dd,
-.profile-facts dt,
-.profile-facts dd,
-.detail-meta dt,
-.detail-meta dd {
-    padding: 0;
-    margin: 0;
-}
-
-.entity-detail .entity-meta dt,
-.horse-meta dt,
-.profile-facts dt,
-.detail-meta dt {
-    font-size: var(--text-meta);
-    line-height: 1.35;
-    font-weight: 500;
-}
-
-.entity-detail .entity-meta dd,
-.horse-meta dd,
-.profile-facts dd,
-.detail-meta dd {
-    font-size: var(--text-body);
-    line-height: 1.45;
-    font-weight: 500;
+    background: var(--surface-hover) !important;
+    transform: translateY(-1px);
 }
 
 .horse-table th,
