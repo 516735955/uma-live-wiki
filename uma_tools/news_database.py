@@ -380,9 +380,15 @@ class NewsDatabase:
                 query += ' WHERE s.article_key IN (' + ','.join('?' for _ in keys) + ')'
             for row in self.db.execute(query, keys):
                 detail = json.loads(row['original'])['detail']
-                items.append({**{key: detail[key] for key in ('announce_id', 'title', 'post_at', 'source',
-                    'url', 'category', 'update_at', 'image', 'source_name', 'region') if key in detail},
-                    'title_zh': row['translated_title']})
+                item = {key: detail[key] for key in ('announce_id', 'title', 'post_at', 'source',
+                        'url', 'category', 'update_at', 'image', 'source_name', 'region') if key in detail}
+                if not item.get('image'):
+                    for tag in re.findall(r'<img\b[^>]*>', detail.get('message', ''), re.I):
+                        image = re.search(r'\bsrc="(https://[^"]+)"', tag, re.I)
+                        if image and not re.search(r'(?:icon|logo|banner|spacer|tracking|pixel)[_.-]', image[1], re.I):
+                            item['image'] = html.unescape(image[1])
+                            break
+                items.append({**item, 'title_zh': row['translated_title']})
             return sorted(items, key=lambda item: (item['post_at'], item['announce_id']), reverse=True)
         if operation == 'titles':
             return {row['key']: {'title': row['original_title'], 'title_zh': row['translated_title'],
@@ -452,9 +458,12 @@ class NewsDatabase:
                     self.store_topics(row['key'], row['topics'])
             return True
         if operation == 'topic_records':
-            return {row['article_key']: dict(json.loads(row['topics']), title=row['translated_title'] or row['original_title'])
+            return {row['article_key']: dict(json.loads(row['topics']), title=row['translated_title'] or row['original_title'],
+                                              source_name=row['source_name'] or '', category=row['category'] or '')
                     for row in self.db.execute('''
-                SELECT t.article_key,t.topics,v.original_title,v.translated_title FROM automatic_news_topics t
+                SELECT t.article_key,t.topics,v.original_title,v.translated_title,
+                       json_extract(v.original,'$.detail.source_name') AS source_name,
+                       json_extract(v.original,'$.detail.category') AS category FROM automatic_news_topics t
                 JOIN articles a ON a.key=t.article_key
                 LEFT JOIN news_source_articles s ON s.article_key=a.key
                 LEFT JOIN published_news_source_articles p ON p.article_key=a.key

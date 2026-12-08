@@ -27,6 +27,20 @@ export function createNews(deps) {
 
   const newsType = deps.ref("all");
   const newsQuery = deps.ref("");
+  const newsTitleOnly = deps.ref(false);
+  function clearNewsFilters() {
+    if (newsQuery.value) newsQuery.value = '';
+    else {
+      newsRange.value = 'all';
+      newsType.value = 'all';
+    }
+  }
+  function excerptParts(text) {
+    const query = newsQuery.value.trim();
+    const at = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
+    if (at < 0) return [text, '', ''];
+    return [text.slice(0, at), text.slice(at, at + query.length), text.slice(at + query.length)];
+  }
 
   const newsDetail = deps.ref(null);
 
@@ -38,8 +52,16 @@ export function createNews(deps) {
   }
   function setNewsLanguage(language) {
     if (!['zh', 'ja'].includes(language)) return;
+    const blocks = () => [...document.querySelectorAll('.news-detail-body :is(p,h2,h3,li,figure)')];
+    const current = blocks();
+    const index = current.findIndex(el => el.getBoundingClientRect().bottom > 100);
+    const top = current[index]?.getBoundingClientRect().top;
     newsLanguage.value = language;
     renderNewsBody();
+    if (index >= 0 && top < 150) requestAnimationFrame(() => {
+      const next = blocks()[index];
+      if (next) window.scrollBy(0, next.getBoundingClientRect().top - top);
+    });
   }
 
   const newsDetailLoading = deps.ref(false);
@@ -48,7 +70,7 @@ export function createNews(deps) {
 
   const newsPerPage = 20;
 
-  const newsDefaultCover = "/uma_tools/img/news-card-default.webp";
+
 
   let newsLoadPromise = null;
   let newsLoadQuery = null;
@@ -59,30 +81,16 @@ export function createNews(deps) {
   let newsTranslationRequest = null;
   let newsSearchTimer = 0;
 
-  const newsHero = deps.computed(function () {
-    function timeOf(n) {
-      const s = n.post_at || n.update_at || "";
-      const t = newsTimestamp(s);
-      if (!isNaN(t)) return t;
-      return -1;
-    }
-    function pick(list) {
-      let best = null;
-      list.forEach(function (n) {
-        if (!best || timeOf(n) > timeOf(best)) best = n;
-      });
-      return best;
-    }
-    const media = [];
-    const game = [];
-    const cd = [];
-    newsItems.value.forEach(function (n) {
-      const t = newsTypeOf(n);
-      if (t === "game") game.push(n);
-      else if (t === "cd") cd.push(n);
-      else media.push(n);
-    });
-    return [pick(media), pick(cd), pick(game)].filter(Boolean).slice(0, 3);
+  const newsHero = deps.computed(() => {
+    const rows = newsItems.value.slice().sort((a, b) => newsTimestamp(b.post_at) - newsTimestamp(a.post_at));
+    const latest = rows[0];
+    const depth = rows.filter(row => row !== latest && newsTypeOf(row) === 'behind');
+    const feature = depth.find(row => row.image) || depth[0];
+    const earlier = rows.filter(row => row !== feature && row !== latest && newsTimestamp(row.post_at) < newsNow.value - 365 * 86400000);
+    const week = Math.floor(newsNow.value / (7 * 86400000));
+    const archive = earlier.length ? earlier[week % earlier.length] : null;
+    return [[feature, '深度阅读'], [latest, '最新动态'], [archive, '档案回看']]
+      .filter(([item]) => item).map(([item, slot]) => ({ ...item, slot }));
   });
 
   const newsFiltered = deps.computed(function () {
@@ -102,6 +110,7 @@ export function createNews(deps) {
         return newsTypeOf(n) === newsType.value;
       });
     }
+    if (newsQuery.value) return out;
     // Sort by original publish time (post_at) newest-first so the list always shows
     // the latest-posted news on top regardless of server update_at ordering.
     out = out.slice().sort(function (a, b) {
@@ -356,6 +365,33 @@ export function createNews(deps) {
         el.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
       }
     });
+    const headings = Array.from(doc.body.querySelectorAll('h2')).filter(node => node.textContent.trim());
+    if (headings.length >= 3) {
+      const contents = doc.createElement('details');
+      contents.className = 'news-contents';
+      const summary = doc.createElement('summary');
+      summary.textContent = '文章目录';
+      const links = doc.createElement('ol');
+      headings.forEach((node, index) => {
+        const anchor = doc.createElement('span');
+        anchor.id = 'news-chapter-' + (index + 1);
+        node.prepend(anchor);
+        const link = doc.createElement('a');
+        link.href = '#' + anchor.id;
+        link.textContent = node.textContent;
+        const item = doc.createElement('li');
+        item.append(link);
+        links.append(item);
+      });
+      contents.append(summary, links);
+      doc.body.prepend(contents);
+    }
+    doc.body.querySelectorAll('table').forEach(table => {
+      const wrapper = doc.createElement('div');
+      wrapper.className = 'news-table-scroll';
+      table.replaceWith(wrapper);
+      wrapper.append(table);
+    });
     return doc.body.innerHTML;
   }
 
@@ -371,6 +407,7 @@ export function createNews(deps) {
       .then(function (d) {
         if (serial !== newsLoadSerial) return;
         newsItems.value = (d && d.information_list) || [];
+        newsTitleOnly.value = d?.search_scope === 'titles';
         newsLoading.value = false;
       })
       .catch(function () {
@@ -388,8 +425,7 @@ export function createNews(deps) {
   }
 
   function newsHeroCover(n) {
-    if (!n) return newsDefaultCover;
-    return newsImage(n.image || newsDefaultCover);
+    return n?.image ? newsImage(n.image) : '';
   }
 
   function newsImage(value) {
@@ -687,6 +723,9 @@ export function createNews(deps) {
     },
     newsError,
     newsFiltered,
+    newsTitleOnly,
+    excerptParts,
+    clearNewsFilters,
     newsHero,
     newsHeroCover,
     newsImage,

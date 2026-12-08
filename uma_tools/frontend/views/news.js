@@ -25,26 +25,28 @@ export const template = `
                 <content-state v-else-if="newsLanguage==='zh' && !newsDetail.message_zh" state="uncollected" subject="中文译文"></content-state>
                 <div class="news-detail-body" :lang="newsLanguage==='ja'?(newsDetail.original_language || 'ja'):'zh-Hans'" v-html="newsDetailBody"></div>
                 <news-topics :article-id="String(newsDetail.announce_id || '')" :items="newsDetail.news_topics" :loading="newsDetailLoading || newsDetail.archive_state==='pending'"></news-topics>
-                <section v-if="newsDetail.story_updates?.length" class="entity-section related-news">
-                    <div class="section-toolbar"><h2 class="credit-role-tag">相关进展</h2></div>
-                    <div class="history-list">
-                        <a v-for="item in newsDetail.story_updates" :key="item.announce_id" :href="routes.news(item.announce_id)" @click="newsLink($event,item.announce_id)">
-                            <time :datetime="item.post_at">{{ newsDate(item.post_at) }}</time><strong>{{ newsTitle(item) }}</strong>
-                        </a>
-                    </div>
-                </section>
+                <related-news v-if="newsDetail.related_news?.length" :items="newsDetail.related_news"></related-news>
             </div>
 
             <div v-else class="news-list">
                 <content-state v-if="newsError" state="error" subject="新闻" :retry="true" @retry="loadNews(true)"></content-state>
 
+                <p v-if="newsQuery && newsTitleOnly && !newsLoading" role="status">正文检索暂不可用，当前仅显示标题匹配结果。</p>
+                <div v-if="!newsError" class="archive-toolbar">
+                    <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="newsQuery" aria-label="搜索新闻标题或已归档正文" placeholder="搜索新闻标题或正文" autocomplete="off"><button v-if="newsQuery" type="button" @click.prevent="newsQuery=''" aria-label="清空搜索">×</button></label>
+                    <div class="archive-controls">
+                        <ui-select v-model="newsRange" label="时间" :options="newsRangeOptions"></ui-select>
+                        <ui-select v-model="newsType" label="类型" :options="newsTypeOptions"></ui-select>
+                    </div>
+                </div>
+
                 <div v-if="!newsError && newsRange==='all' && newsType==='all' && !newsQuery && (newsItems.length || newsLoading)" class="news-hero-grid">
                     <template v-if="newsItems.length">
                         <a v-for="(n,i) in newsHero" :key="n.announce_id" class="news-hero-card" :href="routes.news(n.announce_id)" @click="newsLink($event,n.announce_id)" style="color:inherit;text-decoration:none">
-                            <img class="news-hero-cover" v-media-src="newsHeroCover(n)" :alt="n.title" :loading="i === 0 ? 'eager' : 'lazy'" :fetchpriority="i === 0 ? 'high' : 'auto'" decoding="async">
+                            <img v-if="newsHeroCover(n)" class="news-hero-cover" v-media-src="newsHeroCover(n)" alt="" :loading="i === 0 ? 'eager' : 'lazy'" :fetchpriority="i === 0 ? 'high' : 'auto'" decoding="async">
                             <div class="news-hero-body">
                                 <div class="news-hero-meta">
-                                    <span class="news-category" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
+                                    <span class="news-category" :class="newsTypeOf(n)">{{ n.slot }}</span>
                                     <span class="news-hero-date">{{ newsDate(n.post_at) }}</span>
                                 </div>
                                 <div class="news-hero-title">{{ newsTitle(n) }}</div>
@@ -62,14 +64,6 @@ export const template = `
                     </template>
                 </div>
 
-                <div v-if="!newsError" class="archive-toolbar">
-                    <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="newsQuery" aria-label="搜索新闻标题或已归档正文" placeholder="搜索新闻标题或正文" autocomplete="off"><button v-if="newsQuery" type="button" @click.prevent="newsQuery=''" aria-label="清空搜索">×</button></label>
-                    <div class="archive-controls">
-                        <ui-select v-model="newsRange" label="时间" :options="newsRangeOptions"></ui-select>
-                        <ui-select v-model="newsType" label="类型" :options="newsTypeOptions"></ui-select>
-                    </div>
-                </div>
-
                 <div v-if="!newsError && newsFiltered.length && !newsLoading" id="news-list-top" class="news-rows">
                     <div class="news-row news-row-head">
                         <span>时间</span>
@@ -79,11 +73,11 @@ export const template = `
                     <a v-for="n in newsPaged" :key="n.announce_id" class="news-row" :href="routes.news(n.announce_id)" @click="newsLink($event,n.announce_id)" style="color:inherit;text-decoration:none">
                         <span class="nw-d">{{ newsDate(n.post_at) }}</span>
                         <span class="news-category" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
-                        <span class="nw-title">{{ newsTitle(n) }}</span>
+                        <span class="nw-title">{{ newsTitle(n) }}<small v-if="newsQuery && n.match_excerpt" class="news-excerpt"><template v-for="(part,i) in excerptParts(n.match_excerpt)" :key="i"><mark v-if="i===1 && part">{{ part }}</mark><template v-else>{{ part }}</template></template></small></span>
                     </a>
                 </div>
                 <content-state v-if="!newsError && newsLoading" state="loading" subject="新闻"></content-state>
-                <content-state v-else-if="!newsError && newsItems.length && !newsFiltered.length" state="filtered" subject="新闻" :clear="true" @clear="newsRange='all';newsType='all'"></content-state>
+                <content-state v-else-if="!newsError && !newsFiltered.length && (newsQuery || newsRange!=='all' || newsType!=='all')" state="filtered" subject="新闻" :reason="newsQuery ? '没有找到与「'+newsQuery+'」匹配的新闻' : '当前时间和类型下没有新闻'" :clear="true" @clear="clearNewsFilters"></content-state>
                 <content-state v-else-if="!newsError && !newsLoading && !newsItems.length" state="uncollected" subject="新闻"></content-state>
 
                 <div v-if="!newsError && newsFiltered.length && !newsLoading" class="news-pager">
@@ -101,4 +95,4 @@ export const template = `
                 </div>
             </div>
         `;
-bindings.push("newsRangeOptions");
+bindings.push("newsRangeOptions", "newsTitleOnly", "excerptParts", "clearNewsFilters");

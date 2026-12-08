@@ -553,8 +553,9 @@ exports.createService = function (deps) {
     reloadNewsSnapshotIfNewer();
     reloadLantisIfNewer();
     if (!newsIndexCache.data) return null;
-    const cached = JSON.parse(JSON.stringify(newsIndexCache.data));
-    return cached;
+    return { ...newsIndexCache.data,
+      information_list: deps.mergeNews(newsIndexCache.data.information_list || [], lantisNewsItems()),
+    };
   }
 
   async function archivedTitles(items, includeSupplemental = true) {
@@ -611,24 +612,36 @@ exports.createService = function (deps) {
         })();
         archiveSearchIndex = { signature, pending };
       }
-      const archived = (await archiveSearchIndex.pending).filter(row => SearchText.matchesIndex(row.search, query));
+      const documents = await archiveSearchIndex.pending;
+      const topics = await deps.searchNewsTopics?.(query) || new Map();
       const indexed = new Map((data.information_list || []).map(item => [String(item.announce_id), item]));
-      const known = new Set(copy.information_list.map(item => String(item.announce_id)));
-      for (const row of archived || []) {
-        const key = String(row.key || '');
-        const id = key.replace(/^official-/, '');
-        if (!id || known.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key) ||
-            (key.startsWith('update-') && !indexed.has(id))) continue;
-        copy.information_list.push(indexed.get(id) || {
-          announce_id: id,
-          title: row.original_title || id,
-          title_zh: row.translated_title || '',
-          ...row.metadata, source: row.metadata.source || (key.startsWith('official-') ? 'official' : 'lantis'),
-          archive_state: row.state || 'complete'
-        });
-        known.add(id);
+      const hits = new Map(copy.information_list.map(item => [String(item.announce_id), { ...item, rank: 0 }]));
+      for (const [id, name] of topics) {
+        if (!hits.has(id) && indexed.has(id)) hits.set(id, { ...indexed.get(id), rank: 1, match_excerpt: '关联话题 · ' + name });
       }
-    } catch (error) { archiveSearchIndex = null; console.error('[news:archive:search]', error.message); }
+      for (const row of documents) {
+        if (!SearchText.matchesIndex(row.search, query)) continue;
+        const key = row.key;
+        const id = key.replace(/^official-/, '');
+        if (hits.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key) ||
+            (key.startsWith('update-') && !indexed.has(id))) continue;
+        const item = indexed.get(id) || { announce_id: id, title: row.original_title, title_zh: row.translated_title, ...row.metadata };
+        let excerpt = '';
+        for (const [body, prefix] of [[row.chinese_text, ''], [row.japanese_text, '原文 · ']]) {
+          const line = (body || '').split(/[\n。！？]/u).find(line => line && SearchText.includes([line], query));
+          if (!line) continue;
+          const at = Math.max(0, line.toLowerCase().indexOf(query.toLowerCase()) - 30);
+          excerpt = prefix + (at ? '…' : '') + line.slice(at, at + 115).trim() + (line.length > at + 115 ? '…' : '');
+          break;
+        }
+        hits.set(id, { ...item, rank: 2, match_excerpt: excerpt });
+      }
+      copy.information_list = [...hits.values()].sort((a,b) => a.rank - b.rank || String(b.post_at).localeCompare(String(a.post_at)));
+    } catch (error) {
+      archiveSearchIndex = null;
+      copy.search_scope = 'titles';
+      console.error('[news:archive:search]', error.message);
+    }
     return copy;
   }
 
@@ -736,6 +749,20 @@ exports.createService = function (deps) {
         result.detail.story_updates = updates.filter(item => !deps.newsContent.isRemoved(articleKey(item)));
       }
       catch (error) { console.error('[news:story]', error.message); }
+    }
+    if (result.detail && deps.relatedNewsArticles) {
+      try {
+        const updates = (result.detail.story_updates || []).map(item => ({
+          id: String(item.announce_id), title: item.title_zh || item.title, date: item.post_at, source_name: item.source_name,
+        }));
+        const recommendations = await deps.relatedNewsArticles(key);
+        const seen = new Set();
+        result.detail.related_news = [...updates, ...recommendations].filter(row => {
+          if (seen.has(row.id)) return false;
+          seen.add(row.id);
+          return true;
+        }).slice(0, Math.max(3, updates.length)).map(({id, date, title, source_name}) => ({id, date, title, source_name}));
+      } catch (error) { console.error('[news:related]', error.message); }
     }
     return result;
   }

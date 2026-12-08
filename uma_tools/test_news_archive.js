@@ -22,7 +22,7 @@ async function main() {
       detail: { ...lantis.detail, title_zh: '发售新闻', message_zh: '<p>发售正文</p>' } });
     fs.writeFileSync(path.join(directory, 'news_snapshot.json'), JSON.stringify({ generated_at: new Date().toISOString(), information_list: [{ announce_id: 1, title: source.detail.title, title_zh: '旧标题' }] }));
     fs.writeFileSync(path.join(directory, 'lantis_news.json'), JSON.stringify([{id: 'lantis-2', title: lantis.detail.title}]));
-    const serviceOptions = { DATA_DIR: directory, path, fs, crypto,
+    const serviceOptions = { DATA_DIR: directory, path, fs, crypto, mergeNews: require('./news-content').mergeNews,
       NO_AUTO_CRAWL: true, newsContent: { isRemoved: key => key === 'official-1568', apply: item => item, message: () => '', title: (_, existing) => existing || '' },
       httpsGet() { sourceCalls++; throw new Error('Visitor requested upstream source'); },
       httpsGetHtml(url, callback) { callback(null, lantisHtml); },
@@ -34,6 +34,7 @@ async function main() {
     await service.handleNewsIndex(index);
     await service.handleLantisNews(cd);
     assert.strictEqual(index.data.information_list[0].title_zh, '新闻');
+    assert.deepStrictEqual(index.data.information_list.filter(row => row.announce_id === 'lantis-2').map(row => row.title_zh), ['发售新闻']);
     assert.strictEqual(cd.data.information_list[0].title_zh, '发售新闻');
     const removed = {};
     await service.handleNewsDetail(null, removed, new URLSearchParams('id=1568'));

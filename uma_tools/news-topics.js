@@ -128,7 +128,10 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
       if (supplemental && !Object.hasOwn(automatic, key)) continue;
       const row = supplemental ? { ...automatic[key], ...reviewed } : reviewed;
       const id = key.replace(/^official-/, '');
-      const metadata = { key, id, title: row.title || automatic[key]?.title, date: row.date, href: routes.news(id) };
+      const archived = automatic[key];
+      const sourceName = archived?.source_name || (supplemental ? '' : key.startsWith('lantis-') ? 'Lantis' : '赛马娘官网');
+      const metadata = { key, id, title: row.title || archived?.title, date: row.date, href: routes.news(id),
+        source_name: sourceName, category: archived?.category || '' };
       const topics = new Map();
       for (const type of fields) {
         for (const id of row[type] || []) {
@@ -147,7 +150,30 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     }
     indexedSnapshot = store;
     indexedAnime = anime;
-    index = { articles, related };
+    const aliases = new Map();
+    const normalize = require('./search-text').normalize;
+    function addNames(type, id, title, names) {
+      for (const name of names.flat().filter(value => typeof value === 'string' && value.trim().length >= 2)) {
+        const token = normalize(name);
+        const existing = aliases.get(token);
+        const key = type + ':' + id;
+        if (!aliases.has(token)) aliases.set(token, { key, title });
+        else if (existing?.key !== key) aliases.set(token, null);
+      }
+    }
+    for (const [id, row] of store.charactersById)
+      addNames('character', id, row.zh || row.ja, [row.zh, row.ja, row.en, row.aliases || []]);
+    for (const [id, row] of voices)
+      addNames('voice', id, row.identity.zh || row.identity.ja, [row.identity.zh, row.identity.ja, row.identity.aliases || []]);
+    for (const [id, row] of works) addNames('anime', id, row.title_zh || row.title_ja,
+      [row.title_zh, row.title_ja, row.title_en, row.aliases || []]);
+    for (const [id, row] of store.albumsById) addNames('album', id, row.name, [row.name, row.aliases || []]);
+    for (const [id, row] of store.songsById) addNames('song', id, row.title, [row.title, row.aliases || []]);
+    for (const [id, row] of store.eventsById) {
+      const entity = topic('event', id);
+      if (entity) addNames('event', entity.id, entity.title, [row.title, row.title_zh, row.aliases || []]);
+    }
+    index = { articles, related, aliases };
     return index;
   }
 
@@ -174,13 +200,45 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     }
   }
 
+  async function topicSearch(query) {
+    await refreshAutomatic();
+    const [store, anime] = await Promise.all([catalogStore.get(), animeStore.load()]);
+    const view = makeIndex(store, anime);
+    const matched = view.aliases.get(require('./search-text').normalize(query));
+    if (!matched) return new Map();
+    return new Map((view.related.get(matched.key) || []).map(row => [row.id, matched.title]));
+  }
+
+  async function relatedArticles(key) {
+    const groups = await articleTopics(key);
+    const found = new Map();
+    let current;
+    for (const item of groups.filter(item => item.type === 'event' || item.type === 'album')) {
+      for (const peer of index.related.get(item.type + ':' + item.id) || []) {
+        if (peer.key === key) current = peer;
+        else if (peer.title && !newsContent.isRemoved(peer.key)) {
+          const entry = found.get(peer.key) || { peer, shared: 0 };
+          entry.shared++;
+          found.set(peer.key, entry);
+        }
+      }
+    }
+    function rank({ peer, shared }) {
+      const coverage = peer.category === 'behind' || /现场报道|演出报道|公演报道|演出报告|ライブレポート/.test(peer.title);
+      return Number(coverage) * 8 + Number(peer.source_name !== current?.source_name) * 2 + Math.min(3, shared);
+    }
+    const ranked = [...found.values()].sort((a, b) => rank(b) - rank(a)
+      || b.peer.date.localeCompare(a.peer.date) || a.peer.key.localeCompare(b.peer.key));
+    return ranked.map(entry => entry.peer);
+  }
+
   function story(key) {
     const records = source();
     const group = records[key]?.story;
     return group ? Object.keys(records).filter(other => other !== key && records[other].story === group) : [];
   }
 
-  return { handle, update, article: articleTopics, matchArticle, story };
+  return { handle, update, article: articleTopics, relatedArticles, topicSearch, matchArticle, story };
 }
 
 module.exports = { createNewsTopics };
