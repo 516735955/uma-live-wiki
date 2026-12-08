@@ -606,19 +606,6 @@ def list_directories(catalog):
     return directories
 
 
-def race_search_directory(catalog):
-    filters = ('type','grade','grades','surface','surfaces','distance','country','region','status')
-    fields = ('id','kind','zh','ja','en','aliases','search_names','date','event_id','number', *filters)
-    years, options = {}, {}
-    for key, item in catalog['races'].items():
-        years.setdefault(item['date'][:4], {})[key] = {f:item[f] for f in fields if f in item}
-        values = {f:item[f] for f in filters if item.get(f)}
-        options[json.dumps(values, sort_keys=True)] = values
-    events = {key:{f:item[f] for f in ('zh','ja','en','aliases') if f in item}
-              for key,item in catalog['events'].items()}
-    return {'years':years, 'events':events, 'filter_rows':list(options.values())}
-
-
 def connect_archive_pedigrees(nodes, edges, pedigrees, careers, legacy_to_node, translate):
     archive_nodes = {urlsplit(row['source_url']).path: legacy_to_node[key] for key, row in careers.items()
                      if row.get('source_url') and legacy_to_node.get(key) in nodes}
@@ -2546,8 +2533,6 @@ def build():
         write_text(DATA/'racing/card_index.json', json.dumps(card_index, ensure_ascii=False, separators=(',', ':'))+'\n')
         write_text(DATA/'racing/detail_index.json', json.dumps(detail_index, ensure_ascii=False, separators=(',', ':'))+'\n')
         write_text(DATA/'racing/directory_index.json', json.dumps({'version':version, 'lists':list_directories(catalog)},
-                   ensure_ascii=False, separators=(',', ':'))+'\n')
-        write_text(DATA/'racing/race_search_index.json', json.dumps({'version':version, 'lists':race_search_directory(catalog)},
                    ensure_ascii=False, separators=(',', ':'))+'\n')
     write_text(DATA/'racing/catalog.json',serialized)
     print({key:len(value) for key,value in catalog.items()})

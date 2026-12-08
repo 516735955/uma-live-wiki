@@ -112,7 +112,7 @@ exports.createService = function (deps) {
             /^\/zh-Hans\/database\/(?:race-series|races)\/?$/.test(requestUrl.pathname)) {
           const {routeRequest} = await import('./frontend/requests.js');
           const first = routeRequest(requestUrl.pathname + requestUrl.search);
-          if (first?.path.includes('view=directory')) {
+          if (first && new URL(first.path, 'https://uma.invalid').searchParams.has('year')) {
             headers.Link += ', <' + first.path + '>; rel=preload; as=fetch; crossorigin=anonymous';
           }
         }

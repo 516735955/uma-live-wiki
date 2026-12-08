@@ -80,7 +80,7 @@ STEP_OUTPUTS = {
     'racing-ancestors': ['racing/source_records.json'],
     'racing-profiles': ['racing/official_profiles.json'],
     'racing-names': ['racing/historical_sources.json'],
-    'racing-build': ['racing/catalog.json','racing/cards.json','racing/detail_index.json','racing/card_index.json','racing/directory_index.json','racing/race_search_index.json','horses_list.js'],
+    'racing-build': ['racing/catalog.json','racing/cards.json','racing/detail_index.json','racing/card_index.json','racing/directory_index.json','horses_list.js'],
     'events': ['events_data.json'], 'programs': ['events/official_programs.json'],
     'albums': ['albums.json'], 'setlists': ['live_cat_data.json', 'events/赛马娘LIVE歌单导出.csv'],
     'catalogs': ['events_catalog.json', 'song_catalog.json', 'voice_actor_profiles.json',
@@ -181,6 +181,13 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
                 state['pending_dependencies'] = sorted(pending_dependencies)
                 write_json(STATE,state)
                 continue
+        if name.startswith('racing-') and not github_owner and (ROOT/'release.json').exists() and not only:
+            state['steps'][name] = {**previous, 'status': 'ok', 'changed': False,
+                                    'message': 'Published racing archive reused from the release.'}
+            pending_dependencies.discard(name)
+            state['pending_dependencies'] = sorted(pending_dependencies)
+            write_json(STATE, state)
+            continue
         if name == 'search-pronunciations' and not github_owner and (ROOT/'release.json').exists() and not only:
             outputs = [ROOT/'uma_tools/search-pronunciations.json',ROOT/'uma_tools/search-pronunciations-ui.js']
             if all(file.is_file() and file.stat().st_size>2 for file in outputs):

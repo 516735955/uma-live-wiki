@@ -138,7 +138,6 @@ if ! timeout 120 python3 "$RELEASE/uma_tools/sync_event_images.py" --missing-onl
 fi
 python3 "$RELEASE/uma_tools/build_anime_catalog.py"
 python3 "$RELEASE/uma_tools/build_pedigree.py"
-python3 "$RELEASE/uma_tools/build_racing.py"
 mkdir -p "$ROOT/shared/assets" "$ROOT/shared/backups"
 cp -a "$RELEASE/assets/." "$ROOT/shared/assets/"
 rm -rf "$RELEASE/assets"

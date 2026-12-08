@@ -48,7 +48,7 @@ export function racingRequestPath(kind, params = {}) {
   const dated = /(?:^|[^\d])((?:18|19|20)\d{2})(?!\d|\s*(?:米|メートル|m\b|坚尼|堅尼|ギニー|guineas))/i.exec(q.normalize('NFKC'));
   const filters = Object.fromEntries(['country','region','grade','surface','distance','type','status','affiliation'].map(key => [key,params[key]]));
   return catalogPath('racing', {...filters, kind:kind === 'events' && dated ? 'races' : kind, role, q, page,
-    ...(kind === 'events' && dated ? {year:dated[1], view:'directory'} : {})});
+    ...(kind === 'events' && dated ? {year:dated[1]} : {})});
 }
 
 export function routeRequest(path) {

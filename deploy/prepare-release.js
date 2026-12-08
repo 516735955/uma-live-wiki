@@ -4,9 +4,16 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
+const { racingRuntimePath } = require('./data-sync');
 
 function prepareRelease(root, commit, ancestors = [], compiler) {
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('A full Git commit is required');
+  const racing = path.join(root, 'data/racing');
+  if (fs.existsSync(racing)) {
+    for (const name of fs.readdirSync(racing)) {
+      if (!racingRuntimePath('racing/' + name)) fs.rmSync(path.join(racing, name), { recursive: true, force: true });
+    }
+  }
   const entry = path.join(root, '赛马娘LIVE相关.html');
   const assets = {};
   const visiting = new Set();
