@@ -204,9 +204,10 @@ function createService(options) {
     } else if (run.lives !== null) run.lives--;
     run.score = run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
     const { id, correct } = run.round.question;
+    const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
     run.lastResult = { questionId: id, ...result,
-      ...(result.rejection ? { message: messages[result.rejection] } : result.answers.length ?
-        { expected: correct, detail: guard.reveal(run.round, store.detail) } : {}) };
+      ...(result.rejection ? { message: messages[result.rejection] } : {}),
+      ...(canReveal ? { expected: correct, detail: guard.reveal(run.round, store.detail) } : {}) };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
     else next(run);
     return runView(run);

@@ -2,6 +2,7 @@ import * as THREE from '/uma_tools/vendor/three/three.module.min.js';
 import { GLTFLoader } from '/uma_tools/vendor/three/GLTFLoader.js';
 import { OrbitControls } from '/uma_tools/vendor/three/OrbitControls.js';
 import { mergeVertices } from '/uma_tools/vendor/three/BufferGeometryUtils.js';
+import { loadBattleAsset } from '/uma_tools/frontend/battle/asset-cache.js';
 
 export const EXPRESSIONS = [
   { id: 'normal', label: '自然', eye: [0, 0], mouth: [0, 0], brow: [0, 0] },
@@ -10,16 +11,14 @@ export const EXPRESSIONS = [
   { id: 'think', label: '思考', eye: [0, 0.25], mouth: [0, 0.25], brow: [0.25, 0.25] },
   { id: 'surprised', label: '惊讶', eye: [0.75, 0], mouth: [0.75, 0], brow: [0.5, 0] },
   { id: 'dizzy', label: '晕眩', eye: [0.5, 0.25], mouth: [0.25, 0.25], brow: [0.5, 0.25] },
-  { id: 'proud', label: '得意', eye: [0.25, 0.25], mouth: [0.5, 0.25], brow: [0, 0.25] },
   { id: 'cheer', label: '欢呼', eye: [0.75, 0.25], mouth: [0.75, 0.25], brow: [0.25, 0] },
 ];
 
-export const FORMATIONS = {
-  podium: [[0, 0.14, 0.1], [-0.95, 0.04, -0.1], [0.95, 0, -0.12], [-1.75, -0.06, -0.35], [1.75, -0.06, -0.35]],
-  line: [[0, 0, 0], [-0.85, 0, 0], [0.85, 0, 0], [-1.7, 0, 0], [1.7, 0, 0]],
-  vee: [[0, 0, 0.35], [-0.82, 0, -0.05], [0.82, 0, -0.05], [-1.62, 0, -0.45], [1.62, 0, -0.45]],
-  circle: [[0, 0, 0.55], [-0.95, 0, 0.12], [0.95, 0, 0.12], [-0.62, 0, -0.62], [0.62, 0, -0.62]],
-};
+const TROPHY_SLOTS = [
+  [0, 0, 0.12],
+  [-0.92, -0.02, -0.14],
+  [0.92, -0.02, -0.14],
+];
 
 const clipCache = new Map();
 
@@ -40,13 +39,12 @@ function parseUmac(buffer) {
     const times = new Float32Array(track.count);
     for (let i = 0; i < track.count; i++) times[i] = i / fps;
     const values = new Float32Array(floats.subarray(track.offset, track.offset + valLen));
-    const trackName = `${track.bone}.${track.path}`;
     const TrackClass = track.path === 'quaternion'
       ? THREE.QuaternionKeyframeTrack
       : track.path === 'position' || track.path === 'scale'
         ? THREE.VectorKeyframeTrack
         : THREE.NumberKeyframeTrack;
-    tracks.push(new TrackClass(trackName, times, values));
+    tracks.push(new TrackClass(`${track.bone}.${track.path}`, times, values));
   }
   return tracks.length ? new THREE.AnimationClip(header.name || 'umac', header.duration || -1, tracks) : null;
 }
@@ -74,7 +72,7 @@ function addCelOutline(root, stencilId) {
       geo.dispose();
       merged.computeVertexNormals();
       const outlineMat = new THREE.MeshBasicMaterial({
-        color: 0x242d4c,
+        color: 0x263156,
         side: THREE.BackSide,
         stencilWrite: false,
         stencilRef: stencilId,
@@ -83,15 +81,14 @@ function addCelOutline(root, stencilId) {
       outlineMat.onBeforeCompile = shader => {
         shader.vertexShader = shader.vertexShader.replace(
           '#include <begin_vertex>',
-          '#include <begin_vertex>\ntransformed += normalize(objectNormal) * 0.0055;'
+          '#include <begin_vertex>\ntransformed += normalize(objectNormal) * 0.005;'
         );
       };
       const hull = new THREE.SkinnedMesh(merged, outlineMat);
       hull.bind(mesh.skeleton, mesh.bindMatrix);
-      hull.name = mesh.name + '_outline';
       hull.frustumCulled = false;
       mesh.parent?.add(hull);
-    } catch { /* Skip outline on non-standard mesh geometry. */ }
+    } catch { /* Non-standard geometry skips outline cleanly. */ }
   }
 }
 
@@ -110,122 +107,95 @@ function disposeObject(root) {
   });
 }
 
-function createPedestal() {
-  const group = new THREE.Group();
-  const baseGeo = new THREE.CylinderGeometry(1.55, 1.72, 0.14, 48);
-  const baseMat = new THREE.MeshStandardMaterial({ color: 0xf7f9fe, roughness: 0.35, metalness: 0.08 });
-  const base = new THREE.Mesh(baseGeo, baseMat);
-  base.position.y = -0.07;
-  base.receiveShadow = true;
-  group.add(base);
-
-  const ringGeo = new THREE.TorusGeometry(1.56, 0.028, 12, 64);
-  const ringMat = new THREE.MeshStandardMaterial({ color: 0x3157ed, roughness: 0.25, metalness: 0.35 });
-  const ring = new THREE.Mesh(ringGeo, ringMat);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = 0.004;
-  group.add(ring);
-
-  const accentGeo = new THREE.TorusGeometry(1.38, 0.014, 10, 64, Math.PI * 0.65);
-  const accentMat = new THREE.MeshStandardMaterial({ color: 0xff7b16, roughness: 0.28, metalness: 0.25 });
-  const accent = new THREE.Mesh(accentGeo, accentMat);
-  accent.rotation.x = Math.PI / 2;
-  accent.rotation.z = -Math.PI * 0.32;
-  accent.position.y = 0.012;
-  group.add(accent);
-
-  return { group, ringMat, accentMat };
-}
-
-function createRecordSleeve() {
-  const group = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(0.68, 0.68, 0.05),
-    new THREE.MeshStandardMaterial({ color: 0x1e2b58, roughness: 0.35, metalness: 0.18 })
+function createSoftShadowDisc(radius = 0.65) {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
+  g.addColorStop(0, 'rgba(22, 36, 92, 0.22)');
+  g.addColorStop(0.65, 'rgba(49, 87, 237, 0.06)');
+  g.addColorStop(1, 'rgba(49, 87, 237, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(radius * 2, radius * 2),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
   );
-  const coverMat = new THREE.MeshBasicMaterial({ color: 0x3157ed });
-  const cover = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), coverMat);
-  cover.position.z = 0.027;
-  const backMat = new THREE.MeshBasicMaterial({ color: 0xff7b16 });
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), backMat);
-  back.rotation.y = Math.PI;
-  back.position.z = -0.027;
-  group.add(body, cover, back);
-  group.position.set(1.05, 0.52, -0.15);
-  group.rotation.y = -0.32;
-  return { group, coverMat, backMat };
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = 0.004;
+  return mesh;
 }
 
 export class BattleStage3D {
-  constructor(container, { mode = 'arena', onTap } = {}) {
+  constructor(container, { mode = 'pet', onTap } = {}) {
     this.container = container;
-    this.mode = mode;
+    this.mode = mode; // 'pet' (borderless fixed companion) | 'trophy' (frameless orbitable showcase)
     this.onTap = onTap;
     this.actors = [];
-    this.frozen = false;
     this.disposed = false;
     this.pointer = { x: 0, y: 0 };
     this.energy = 0;
-    this.jukebox = null;
-    this.recordSleeve = null;
     this.loader = new GLTFLoader();
-    this.texLoader = new THREE.TextureLoader();
-    this.texLoader.setCrossOrigin('anonymous');
     this.clock = new THREE.Clock();
     this.stencilCounter = 1;
+    this.loadSeq = 0;
     this.initScene();
   }
 
   initScene() {
-    const w = Math.max(240, this.container.clientWidth || 420);
-    const h = Math.max(200, this.container.clientHeight || 300);
+    const w = Math.max(140, this.container.clientWidth || 220);
+    const h = Math.max(140, this.container.clientHeight || 260);
     this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(30, w / h, 0.1, 40);
-    this.camera.position.set(0, 1.05, this.mode === 'trophy' ? 4.4 : 3.25);
+    this.camera = new THREE.PerspectiveCamera(this.mode === 'trophy' ? 28 : 26, w / h, 0.1, 30);
+    this.camera.position.set(0, this.mode === 'trophy' ? 0.92 : 0.78, this.mode === 'trophy' ? 3.55 : 2.75);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: this.mode === 'trophy' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.setSize(w, h);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.container.replaceChildren(this.renderer.domElement);
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0xc7d2f0, 1.35);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xd8e2f8, 1.45);
     hemi.position.set(0, 6, 0);
-    const key = new THREE.DirectionalLight(0xfff9f2, 1.15);
-    key.position.set(2.5, 4.5, 3.2);
-    const rim = new THREE.DirectionalLight(0x6d8cff, 0.55);
-    rim.position.set(-2.5, 2.2, -2.5);
+    const key = new THREE.DirectionalLight(0xfffaf2, 1.08);
+    key.position.set(2.2, 4.2, 3.0);
+    const rim = new THREE.DirectionalLight(0x6d8cff, 0.45);
+    rim.position.set(-2.2, 2.0, -2.2);
     this.scene.add(hemi, key, rim);
 
-    this.pedestal = createPedestal();
-    this.scene.add(this.pedestal.group);
-    if (this.mode === 'arena') {
-      this.recordSleeve = createRecordSleeve();
-      this.recordSleeve.group.visible = false;
-      this.scene.add(this.recordSleeve.group);
+    // Subtle ground contact shadow only — zero opaque box/pedestal!
+    this.shadowDisc = createSoftShadowDisc(this.mode === 'trophy' ? 1.55 : 0.62);
+    this.scene.add(this.shadowDisc);
+
+    if (this.mode === 'trophy') {
+      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+      this.controls.enableDamping = true;
+      this.controls.dampingFactor = 0.08;
+      this.controls.enablePan = false;
+      this.controls.minDistance = 2.1;
+      this.controls.maxDistance = 5.4;
+      this.controls.maxPolarAngle = Math.PI * 0.54;
+      this.controls.target.set(0, 0.56, 0);
+      this.controls.update();
+    } else {
+      this.camera.lookAt(0, 0.56, 0);
     }
 
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.08;
-    this.controls.enablePan = this.mode === 'trophy';
-    this.controls.minDistance = 1.8;
-    this.controls.maxDistance = 7.5;
-    this.controls.maxPolarAngle = Math.PI * 0.54;
-    this.controls.target.set(0, 0.58, 0);
-    this.controls.update();
-
     this.onPointerMove = event => {
-      const rect = this.renderer.domElement.getBoundingClientRect();
-      this.pointer.x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-      this.pointer.y = -(((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+      const wWin = Math.max(1, window.innerWidth);
+      const hWin = Math.max(1, window.innerHeight);
+      this.pointer.x = (event.clientX / wWin) * 2 - 1;
+      this.pointer.y = -(event.clientY / hWin) * 2 + 1;
     };
     this.onClick = () => {
       if (!this.actors.length) return;
       for (const actor of this.actors) actor.hop = 1;
       this.onTap?.();
     };
-    this.renderer.domElement.addEventListener('pointermove', this.onPointerMove, { passive: true });
+    window.addEventListener('pointermove', this.onPointerMove, { passive: true });
     this.renderer.domElement.addEventListener('click', this.onClick);
 
     if (window.ResizeObserver) {
@@ -237,59 +207,27 @@ export class BattleStage3D {
 
   resize() {
     if (this.disposed || !this.container) return;
-    const w = Math.max(200, this.container.clientWidth || 320);
-    const h = Math.max(180, this.container.clientHeight || 260);
+    const w = Math.max(120, this.container.clientWidth || 200);
+    const h = Math.max(120, this.container.clientHeight || 220);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
   }
 
-  async loadJukebox(url) {
-    if (!url || this.jukebox || this.disposed) return;
-    try {
-      const gltf = await this.loader.loadAsync(url);
-      if (this.disposed) { disposeObject(gltf.scene); return; }
-      const box = new THREE.Box3().setFromObject(gltf.scene);
-      const size = box.getSize(new THREE.Vector3());
-      const scale = size.y > 0 ? 0.92 / size.y : 1;
-      gltf.scene.scale.setScalar(scale);
-      gltf.scene.position.set(1.06, 0, -0.25);
-      gltf.scene.rotation.y = -0.35;
-      this.jukebox = gltf.scene;
-      this.scene.add(this.jukebox);
-    } catch { /* Jukebox prop is optional. */ }
+  async parseGlbUrl(url) {
+    const buffer = await loadBattleAsset(url);
+    return new Promise((resolve, reject) => {
+      this.loader.parse(buffer.slice(0), '', resolve, reject);
+    });
   }
 
-  setSongProp(visible, coverUrl = '', revealed = false) {
-    if (this.jukebox) this.jukebox.visible = visible;
-    if (!this.recordSleeve) return;
-    this.recordSleeve.group.visible = visible;
-    this.recordSleeve.targetSpin = revealed ? Math.PI * 2 : 0;
-    if (coverUrl && revealed) {
-      this.texLoader.load(coverUrl, texture => {
-        if (this.disposed) { texture.dispose(); return; }
-        texture.colorSpace = THREE.SRGBColorSpace;
-        this.recordSleeve.coverMat.map?.dispose?.();
-        this.recordSleeve.coverMat.map = texture;
-        this.recordSleeve.coverMat.color.setHex(0xffffff);
-        this.recordSleeve.coverMat.needsUpdate = true;
-      }, undefined, () => {});
-    } else if (!revealed) {
-      this.recordSleeve.coverMat.map?.dispose?.();
-      this.recordSleeve.coverMat.map = null;
-      this.recordSleeve.coverMat.color.setHex(0x3157ed);
-      this.recordSleeve.coverMat.needsUpdate = true;
-    }
-  }
-
-  async setActors(specs, formation = 'podium') {
-    this.clearActors();
-    const slots = FORMATIONS[formation] || FORMATIONS.podium;
-    const loaded = await Promise.all(specs.slice(0, 5).map(async (spec, index) => {
-      if (!spec?.modelUrl) return null;
+  async setActors(specs) {
+    const seq = ++this.loadSeq;
+    const list = (specs || []).filter(s => s?.modelUrl).slice(0, this.mode === 'trophy' ? 3 : 2);
+    const loaded = await Promise.all(list.map(async (spec, index) => {
       try {
-        const gltf = await this.loader.loadAsync(spec.modelUrl);
-        if (this.disposed) { disposeObject(gltf.scene); return null; }
+        const gltf = await this.parseGlbUrl(spec.modelUrl);
+        if (this.disposed || seq !== this.loadSeq) { disposeObject(gltf.scene); return null; }
         const root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
         const size = box.getSize(new THREE.Vector3());
@@ -297,12 +235,17 @@ export class BattleStage3D {
         root.scale.setScalar(scale);
         box.setFromObject(root);
         root.position.y -= box.min.y;
-        const [sx, sy, sz] = specs.length === 1 ? [0, 0, 0] : (slots[index] || [0, 0, 0]);
+
+        const [sx, sy, sz] = list.length === 1
+          ? [0, 0, 0]
+          : this.mode === 'trophy'
+            ? (TROPHY_SLOTS[index] || [0, 0, 0])
+            : [index === 0 ? -0.44 : 0.44, 0, 0];
+
         const wrapper = new THREE.Group();
         wrapper.position.set(sx, sy, sz);
         wrapper.add(root);
-        const stencilId = (this.stencilCounter++ % 250) + 1;
-        addCelOutline(root, stencilId);
+        addCelOutline(root, (this.stencilCounter++ % 250) + 1);
 
         let head = null;
         const uvMats = { eye: [], mouth: [], brow: [] };
@@ -336,6 +279,7 @@ export class BattleStage3D {
             }
           }
         });
+
         const mixer = new THREE.AnimationMixer(root);
         const actor = {
           id: spec.id || String(index),
@@ -348,20 +292,25 @@ export class BattleStage3D {
           mixer,
           action: null,
           baseY: sy,
-          hop: 0,
+          hop: 0.7,
           mood: spec.expression || 'normal',
-          phase: index * 1.1,
+          phase: index * 1.15,
         };
         this.applyExpression(actor, actor.mood);
         if (spec.animUrl) await this.applyAnimation(actor, spec.animUrl);
-        this.scene.add(wrapper);
         return actor;
       } catch {
         return null;
       }
     }));
-    if (this.disposed) return;
+
+    if (this.disposed || seq !== this.loadSeq) {
+      for (const a of loaded) if (a) disposeObject(a.wrapper);
+      return;
+    }
+    this.clearActors();
     this.actors = loaded.filter(Boolean);
+    for (const actor of this.actors) this.scene.add(actor.wrapper);
   }
 
   async applyAnimation(actor, animUrl) {
@@ -369,67 +318,37 @@ export class BattleStage3D {
     try {
       let clip = clipCache.get(animUrl);
       if (!clip) {
-        const res = await fetch(animUrl);
-        if (!res.ok) return;
-        clip = parseUmac(await res.arrayBuffer());
+        const buf = await loadBattleAsset(animUrl);
+        clip = parseUmac(buf);
         if (clip) clipCache.set(animUrl, clip);
       }
       if (!clip || this.disposed) return;
-      actor.action?.fadeOut(0.18);
+      actor.action?.fadeOut(0.2);
       actor.action = actor.mixer.clipAction(clip);
-      actor.action.reset().fadeIn(0.18).play();
-    } catch { /* Fallback to procedural idle. */ }
+      actor.action.reset().fadeIn(0.2).play();
+    } catch { /* Graceful procedural idle fallback. */ }
   }
 
   applyExpression(actor, exprId) {
     const expr = EXPRESSIONS.find(item => item.id === exprId) || EXPRESSIONS[0];
     actor.mood = expr.id;
-    const showCheek = ['happy', 'starry', 'cheer', 'proud'].includes(expr.id);
-    for (const mat of (actor.cheekMats || [])) mat.opacity = showCheek ? 0.72 : 0;
+    const showCheek = ['happy', 'starry', 'cheer'].includes(expr.id);
+    for (const mat of actor.cheekMats) mat.opacity = showCheek ? 0.68 : 0;
     for (const map of actor.uvMats.eye) map.offset.set(expr.eye[0], expr.eye[1]);
     for (const map of actor.uvMats.mouth) map.offset.set(expr.mouth[0], expr.mouth[1]);
     for (const map of actor.uvMats.brow) map.offset.set(expr.brow[0], expr.brow[1]);
   }
 
-  setActorExpression(actorId, exprId) {
-    const actor = this.actors.find(a => a.id === actorId);
-    if (actor) this.applyExpression(actor, exprId);
-  }
-
-  setActorAnimation(actorId, animUrl) {
-    const actor = this.actors.find(a => a.id === actorId);
-    if (actor) this.applyAnimation(actor, animUrl);
-  }
-
   setMood(moodId, animUrl) {
     for (const actor of this.actors) {
       this.applyExpression(actor, moodId);
-      if (moodId === 'happy' || moodId === 'starry' || moodId === 'cheer') actor.hop = 1;
-      if (animUrl) this.applyAnimation(actor, animUrl);
+      if (['happy', 'starry', 'cheer'].includes(moodId)) actor.hop = 1;
+      if (animUrl) void this.applyAnimation(actor, animUrl);
     }
-  }
-
-  setFormation(formation) {
-    const slots = FORMATIONS[formation] || FORMATIONS.podium;
-    this.actors.forEach((actor, index) => {
-      const [sx, sy, sz] = this.actors.length === 1 ? [0, 0, 0] : (slots[index] || [0, 0, 0]);
-      actor.wrapper.position.set(sx, sy, sz);
-      actor.baseY = sy;
-    });
   }
 
   setEnergy(level) {
     this.energy = Math.min(1, Math.max(0, Number(level) || 0));
-  }
-
-  setFrozen(flag) {
-    this.frozen = Boolean(flag);
-  }
-
-  resetCamera() {
-    this.camera.position.set(0, 1.05, this.mode === 'trophy' ? 4.4 : 3.25);
-    this.controls.target.set(0, 0.58, 0);
-    this.controls.update();
   }
 
   captureDataUrl() {
@@ -449,38 +368,29 @@ export class BattleStage3D {
   animate() {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(() => this.animate());
+    if (document.hidden) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
-    this.controls.update();
+    this.controls?.update();
 
-    if (!this.frozen) {
-      for (const actor of this.actors) {
-        actor.mixer.update(dt);
-        const beat = 1 + this.energy * 0.04;
-        actor.wrapper.scale.set(1, beat, 1);
-        if (actor.hop > 0) {
-          actor.hop = Math.max(0, actor.hop - dt * 2.6);
-          actor.wrapper.position.y = actor.baseY + Math.sin(actor.hop * Math.PI) * 0.16;
-        } else {
-          actor.wrapper.position.y = actor.baseY + Math.sin(t * 2.2 + actor.phase) * 0.012;
-        }
-        if (!actor.action) {
-          actor.wrapper.rotation.y = Math.sin(t * 1.4 + actor.phase) * (0.06 + this.energy * 0.08);
-        }
-        if (actor.head && actor.headBase) {
-          const targetYaw = THREE.MathUtils.clamp(this.pointer.x * 0.42, -0.55, 0.55);
-          const targetPitch = THREE.MathUtils.clamp(-this.pointer.y * 0.22, -0.3, 0.3);
-          actor.head.rotation.y += (actor.headBase.y + targetYaw - actor.head.rotation.y) * 0.12;
-          actor.head.rotation.x += (actor.headBase.x + targetPitch - actor.head.rotation.x) * 0.12;
-        }
+    for (const actor of this.actors) {
+      actor.mixer.update(dt);
+      const beatScale = 1 + this.energy * 0.045;
+      actor.wrapper.scale.set(1, beatScale, 1);
+      if (actor.hop > 0) {
+        actor.hop = Math.max(0, actor.hop - dt * 2.5);
+        actor.wrapper.position.y = actor.baseY + Math.sin(actor.hop * Math.PI) * 0.15;
+      } else {
+        actor.wrapper.position.y = actor.baseY + Math.sin(t * 2.2 + actor.phase) * 0.01;
       }
-      if (this.recordSleeve?.group.visible) {
-        this.recordSleeve.group.position.y = 0.52 + Math.sin(t * 2.6) * 0.03 + this.energy * 0.04;
-        const targetY = -0.32 + (this.recordSleeve.targetSpin || 0);
-        this.recordSleeve.group.rotation.y += (targetY - this.recordSleeve.group.rotation.y) * 0.1;
+      if (!actor.action) {
+        actor.wrapper.rotation.y = Math.sin(t * 1.4 + actor.phase) * (0.06 + this.energy * 0.09);
       }
-      if (this.pedestal) {
-        this.pedestal.accentMat.emissive?.setHex(this.energy > 0.15 ? 0x552200 : 0x000000);
+      if (actor.head && actor.headBase) {
+        const targetYaw = THREE.MathUtils.clamp(this.pointer.x * 0.36, -0.45, 0.45);
+        const targetPitch = THREE.MathUtils.clamp(-this.pointer.y * 0.18, -0.25, 0.25);
+        actor.head.rotation.y += (actor.headBase.y + targetYaw - actor.head.rotation.y) * 0.1;
+        actor.head.rotation.x += (actor.headBase.x + targetPitch - actor.head.rotation.x) * 0.1;
       }
     }
     this.renderer.render(this.scene, this.camera);
@@ -490,14 +400,12 @@ export class BattleStage3D {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.resizeObserver?.disconnect();
-    this.renderer.domElement.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.removeEventListener('click', this.onClick);
     this.clearActors();
-    if (this.jukebox) { this.scene.remove(this.jukebox); disposeObject(this.jukebox); }
-    if (this.recordSleeve) { this.scene.remove(this.recordSleeve.group); disposeObject(this.recordSleeve.group); }
-    this.scene.remove(this.pedestal.group);
-    disposeObject(this.pedestal.group);
-    this.controls.dispose();
+    this.scene.remove(this.shadowDisc);
+    disposeObject(this.shadowDisc);
+    this.controls?.dispose();
     this.renderer.dispose();
   }
 }

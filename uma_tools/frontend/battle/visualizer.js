@@ -1,3 +1,7 @@
+/* Frameless Daylight Acoustic Chronograph & Fluid FFT Visualizer
+ * Renders a smooth cubic-interpolated 64-bin real WebAudio FFT ring,
+ * dual-track vocal/accompaniment ribbon, and frozen voiceprint cadence bar.
+ */
 export class BattleVisualizer {
   constructor(canvas, audioEngine, { onEnergy } = {}) {
     this.canvas = canvas;
@@ -12,14 +16,13 @@ export class BattleVisualizer {
       answerProgress: 0,
       remainingSec: 0,
       okeVolume: 0,
-      accentPrimary: '#3157ed',
-      accentSecondary: '#ff7b16',
     };
+    this.smoothBins = new Float32Array(64);
     this.envelopeSamples = [];
     this.freqBuf = new Uint8Array(1024);
     this.waveBuf = new Uint8Array(2048);
     this.disposed = false;
-    this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.resize();
     if (window.ResizeObserver) {
       this.ro = new ResizeObserver(() => requestAnimationFrame(() => this.resize()));
@@ -31,8 +34,8 @@ export class BattleVisualizer {
   resize() {
     if (this.disposed || !this.canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(220, this.canvas.clientWidth || 360);
-    const h = Math.max(120, this.canvas.clientHeight || 160);
+    const w = Math.max(220, this.canvas.clientWidth || 380);
+    const h = Math.max(180, this.canvas.clientHeight || 250);
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.w = w;
@@ -42,7 +45,7 @@ export class BattleVisualizer {
 
   setMode(mode) {
     this.mode = mode;
-    if (mode === 'envelope') this.envelopeSamples = [];
+    this.envelopeSamples = [];
   }
 
   resetEnvelope() {
@@ -56,7 +59,7 @@ export class BattleVisualizer {
   sampleAudio() {
     const hasAnalyser = Boolean(this.audio?.analyser);
     if (!hasAnalyser || !this.state.active) {
-      this.freqBuf.fill(0);
+      for (let i = 0; i < 64; i++) this.smoothBins[i] *= 0.86;
       this.waveBuf.fill(128);
       return 0;
     }
@@ -69,170 +72,158 @@ export class BattleVisualizer {
     this.audio.getFrequencyData(this.freqBuf);
     this.audio.getWaveformData(this.waveBuf);
     let sum = 0;
-    const bins = Math.min(64, this.freqBuf.length);
-    for (let i = 0; i < bins; i++) sum += this.freqBuf[i];
-    const energy = bins ? sum / (bins * 255) : 0;
+    for (let i = 0; i < 64; i++) {
+      const target = (this.freqBuf[i * 2] || 0) / 255;
+      this.smoothBins[i] += (target - this.smoothBins[i]) * 0.28;
+      sum += this.smoothBins[i];
+    }
+    const energy = sum / 64;
     if (this.mode === 'envelope' && this.state.phase === 'listen') {
-      this.envelopeSamples.push(Math.max(0.06, energy));
-      if (this.envelopeSamples.length > 96) this.envelopeSamples.shift();
+      this.envelopeSamples.push(Math.max(0.08, energy * 1.4));
+      if (this.envelopeSamples.length > 72) this.envelopeSamples.shift();
     }
     return energy;
   }
 
-  drawRadial(ctx, w, h) {
-    const cx = w / 2;
-    const cy = h / 2;
-    const radius = Math.min(w, h) * 0.36;
-    const isDark = document.body.classList.contains('ui-theme-dark');
-    const trackBg = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(22,31,61,0.08)';
-    const ink = isDark ? '#eef2ff' : '#161f3d';
-    const inkSub = isDark ? '#98a6c9' : '#525f7d';
+  drawConcentricRing(ctx, cx, cy, r) {
+    const start = -Math.PI / 2;
 
-    // Base chronograph ring
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = trackBg;
+    // Hairline precision racing ticks (60 ticks)
+    for (let i = 0; i < 60; i++) {
+      const a = start + (i / 60) * Math.PI * 2;
+      const major = i % 5 === 0;
+      const r0 = r - (major ? 7 : 4);
+      const r1 = r - 1;
+      ctx.strokeStyle = major ? 'rgba(22, 31, 61, 0.22)' : 'rgba(22, 31, 61, 0.09)';
+      ctx.lineWidth = major ? 1.5 : 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.stroke();
+    }
+
+    // Fluid smooth FFT corona outside the ring
+    if (!this.reduced) {
+      ctx.beginPath();
+      for (let i = 0; i <= 64; i++) {
+        const idx = i % 64;
+        const a = start + (idx / 64) * Math.PI * 2;
+        const amp = this.smoothBins[idx];
+        const rad = r + 7 + amp * (r * 0.34);
+        const x = cx + Math.cos(a) * rad;
+        const y = cy + Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      const grad = ctx.createRadialGradient(cx, cy, r + 4, cx, cy, r * 1.42);
+      grad.addColorStop(0, 'rgba(49, 87, 237, 0.16)');
+      grad.addColorStop(0.65, 'rgba(255, 123, 22, 0.10)');
+      grad.addColorStop(1, 'rgba(255, 123, 22, 0)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(49, 87, 237, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    // Subtle track base ring
+    ctx.lineWidth = 4.5;
+    ctx.strokeStyle = 'rgba(22, 31, 61, 0.08)';
     ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Listen arc (Stage Orange) & Answer arc (Cobalt)
-    const start = -Math.PI / 2;
+    // Listen Orange Arc & Answer Cobalt Arc
+    ctx.lineCap = 'round';
     if (this.state.listenProgress > 0) {
-      ctx.strokeStyle = this.state.accentSecondary;
-      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ff7b16';
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius, start, start + Math.PI * 2 * Math.min(1, this.state.listenProgress));
+      ctx.arc(cx, cy, r, start, start + Math.PI * 2 * Math.min(1, this.state.listenProgress));
       ctx.stroke();
     }
     if (this.state.answerProgress > 0) {
-      ctx.strokeStyle = this.state.accentPrimary;
+      ctx.strokeStyle = '#3157ed';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius - 9, start, start + Math.PI * 2 * Math.min(1, this.state.answerProgress));
+      ctx.arc(cx, cy, r - 9, start, start + Math.PI * 2 * Math.min(1, this.state.answerProgress));
       ctx.stroke();
     }
-
-    // 64-bin real FFT radial bars
-    const bars = 64;
-    for (let i = 0; i < bars; i++) {
-      const val = this.reducedMotion ? 0.1 : (this.freqBuf[i * 2] || 0) / 255;
-      const angle = start + (i / bars) * Math.PI * 2;
-      const inner = radius + 8;
-      const len = 4 + val * (radius * 0.42);
-      ctx.strokeStyle = i % 4 === 0 ? this.state.accentSecondary : this.state.accentPrimary;
-      ctx.globalAlpha = 0.25 + val * 0.75;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
-      ctx.lineTo(cx + Math.cos(angle) * (inner + len), cy + Math.sin(angle) * (inner + len));
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-
-    // Tabular chronograph readout
-    ctx.fillStyle = ink;
-    ctx.font = '700 22px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const label = this.state.phase === 'reveal'
-      ? '揭晓'
-      : this.state.remainingSec > 0
-        ? this.state.remainingSec.toFixed(2) + 's'
-        : '准备';
-    ctx.fillText(label, cx, cy - 6);
-    ctx.fillStyle = inkSub;
-    ctx.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
-    const phaseText = { idle: '等待出题', listen: '聆听窗口', answer: '作答窗口', reveal: '核对答案' }[this.state.phase] || '';
-    ctx.fillText(phaseText, cx, cy + 16);
   }
 
-  drawDual(ctx, w, h) {
-    const isDark = document.body.classList.contains('ui-theme-dark');
-    const pad = 16;
-    const midY = h / 2;
-    const vocalY = h * 0.32;
-    const okeY = h * 0.72;
+  drawDualRibbon(ctx, w, yBase, height) {
+    const pad = Math.max(24, w * 0.1);
+    const span = w - pad * 2;
+    const step = Math.max(1, Math.floor(this.waveBuf.length / span));
 
-    ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(22,31,61,0.08)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(pad, midY);
-    ctx.lineTo(w - pad, midY);
-    ctx.stroke();
-
-    // Vocal track (Stage Orange)
-    ctx.strokeStyle = this.state.accentSecondary;
+    // Vocal track ribbon (Stage Orange)
+    ctx.strokeStyle = '#ff7b16';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
-    const step = Math.max(1, Math.floor(this.waveBuf.length / (w - pad * 2)));
-    for (let x = 0; x < w - pad * 2; x++) {
-      const sample = ((this.waveBuf[x * step] ?? 128) - 128) / 128;
-      const y = vocalY + sample * (h * 0.22);
+    for (let x = 0; x <= span; x += 2) {
+      const s = ((this.waveBuf[x * step] ?? 128) - 128) / 128;
+      const y = yBase + s * (height * 0.45);
       if (x === 0) ctx.moveTo(pad + x, y);
       else ctx.lineTo(pad + x, y);
     }
     ctx.stroke();
 
-    // Accompaniment / Stereo track (Cobalt)
-    const okeScale = Math.max(0.12, this.state.okeVolume || 0.35);
-    ctx.strokeStyle = this.state.accentPrimary;
-    ctx.globalAlpha = 0.35 + okeScale * 0.65;
-    ctx.lineWidth = 2;
+    // Accompaniment / second channel ribbon (Cobalt)
+    const scale = Math.max(0.2, this.state.okeVolume || 0.4);
+    ctx.strokeStyle = 'rgba(49, 87, 237, 0.72)';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    for (let x = 0; x < w - pad * 2; x++) {
-      const idx = Math.min(this.waveBuf.length - 1, x * step + 12);
-      const sample = ((this.waveBuf[idx] ?? 128) - 128) / 128;
-      const y = okeY - sample * (h * 0.18 * okeScale);
+    for (let x = 0; x <= span; x += 2) {
+      const idx = Math.min(this.waveBuf.length - 1, x * step + 14);
+      const s = ((this.waveBuf[idx] ?? 128) - 128) / 128;
+      const y = yBase - s * (height * 0.36 * scale);
       if (x === 0) ctx.moveTo(pad + x, y);
       else ctx.lineTo(pad + x, y);
     }
     ctx.stroke();
-    ctx.globalAlpha = 1;
-
-    ctx.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = this.state.accentSecondary;
-    ctx.fillText('人声干轨', pad, 18);
-    ctx.fillStyle = this.state.accentPrimary;
-    ctx.fillText(this.state.okeVolume > 0 ? '伴奏混音' : '立体声参考', pad, midY + 18);
   }
 
-  drawEnvelope(ctx, w, h) {
-    const isDark = document.body.classList.contains('ui-theme-dark');
-    const pad = 16;
-    const bars = 64;
+  drawVoiceCadence(ctx, w, yBase, height) {
+    const pad = Math.max(24, w * 0.12);
+    const bars = 56;
     const innerW = w - pad * 2;
-    const barW = Math.max(2, innerW / bars - 2);
-    const midY = h / 2;
+    const barW = Math.max(2.5, innerW / bars - 2.5);
     const samples = this.envelopeSamples;
     for (let i = 0; i < bars; i++) {
       const idx = samples.length ? Math.floor((i / bars) * samples.length) : -1;
-      const val = idx >= 0 ? samples[idx] : 0.08;
-      const barH = Math.max(6, val * (h * 0.72));
-      ctx.fillStyle = i / bars <= this.state.listenProgress ? this.state.accentSecondary : (isDark ? 'rgba(130,155,230,0.28)' : 'rgba(49,87,237,0.22)');
+      const val = idx >= 0 ? Math.min(1, samples[idx]) : 0.1;
+      const bh = Math.max(5, val * height);
+      ctx.fillStyle = i / bars <= this.state.listenProgress ? '#ff7b16' : 'rgba(49, 87, 237, 0.24)';
       const x = pad + i * (innerW / bars);
       ctx.beginPath();
-      ctx.roundRect(x, midY - barH / 2, barW, barH, 3);
+      ctx.roundRect(x, yBase - bh / 2, barW, bh, 2);
       ctx.fill();
     }
-    ctx.fillStyle = isDark ? '#98a6c9' : '#525f7d';
-    ctx.font = '600 11px "PingFang SC","Microsoft YaHei",sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('声纹包络', pad, 16);
   }
 
   loop() {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(() => this.loop());
+    if (document.hidden) return;
     const energy = this.sampleAudio();
     this.onEnergy?.(energy);
+
     const ctx = this.ctx;
+    const w = this.w;
+    const h = this.h;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
-    ctx.clearRect(0, 0, this.w, this.h);
-    if (this.mode === 'dual') this.drawDual(ctx, this.w, this.h);
-    else if (this.mode === 'envelope') this.drawEnvelope(ctx, this.w, this.h);
-    else this.drawRadial(ctx, this.w, this.h);
+    ctx.clearRect(0, 0, w, h);
+
+    const hasBottomStrip = this.mode === 'dual' || this.mode === 'envelope';
+    const cy = hasBottomStrip ? h * 0.42 : h * 0.5;
+    const r = Math.min(w * 0.28, (hasBottomStrip ? h * 0.33 : h * 0.36));
+    this.drawConcentricRing(ctx, w / 2, cy, r);
+
+    if (this.mode === 'dual') this.drawDualRibbon(ctx, w, h * 0.84, h * 0.22);
+    else if (this.mode === 'envelope') this.drawVoiceCadence(ctx, w, h * 0.84, h * 0.2);
+
     ctx.restore();
   }
 

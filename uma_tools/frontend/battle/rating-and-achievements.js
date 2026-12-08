@@ -60,10 +60,10 @@ export const achievements = [
   hard('challenge-30', '耐力试炼', '3命挑战赛答对至少30题', 1, runCount(run => run.play === 'challenge' && run.lives === 3 && run.correct >= 30)),
   hard('duet-10', '两道声线', '合唱赛累计全中10题', 10, at('chorusCorrect')),
   hard('race-win', '率先冲线', '首次获得冲线赛第一', 1, at('raceWins')),
-  hard('relay-win', '接棒得胜', '首次赢得团队接力赛', 1, at('relayWins')),
-  hard('duel-win', '双声道胜者', '首次赢得双声道对决', 1, at('duelWins')),
-  hard('duel-sweep', '直落四局', '双声道对决以4比0获胜', 1, at('duelSweeps')),
-  hard('ace-meters', '领跑王牌', '以王牌身份累计推进500米', 500, at('aceMeters')),
+  hard('race-wins-5', '冲线常胜', '累计获得5次冲线赛第一', 5, at('raceWins')),
+  hard('chorus-perfect', '双声共鸣', '合唱赛单局全对', 1, runCount(run => run.mode === 'chara-solo' && run.play === 'race' && run.played >= 10 && run.correct === run.played)),
+  hard('blind-perfect', '盲听神耳', '盲选常规赛10题全对', 1, runCount(run => run.play === 'standard' && run.answerMode === 'blind' && perfect(run, 10))),
+  hard('short-perfect', '两秒制霸', '2秒限时常规赛10题全对', 1, runCount(run => run.play === 'standard' && run.timeLimit === 2 && perfect(run, 10))),
   hard('rating-s', 'S级听音', '听音评级指数达到700', 700, best('ratingIndex')),
   hard('rating-ue', 'UE级听音', '听音评级指数达到970', 970, best('ratingIndex')),
   hard('collect-30', '图鉴收藏家', '图鉴解锁30个条目', 30, setSize('collected')),
@@ -78,12 +78,12 @@ export const achievements = [
   fun('first-exit', '开场即退场', '1命挑战赛首题失误', 1, runCount(run => run.play === 'challenge' && run.lives === 1 && run.played === 1 && run.correct === 0)),
   fun('pair-3', '又把你俩认反了', '同一对声线误认3次', 3, pairCount),
   fun('pair-10', '听成了老熟人', '同一对声线误认10次', 10, pairCount),
-  fun('model', '看板到位', '首次设置看板小人', 1, at('modelSelections')),
+  fun('trophy-poster', '荣誉留念', '首次导出纪念海报', 1, at('trophyPosters')),
   fun('spectator', '看台观众', '首次观战', 1, at('spectated')),
   fun('spectator-5', '看台常客', '累计观战5场', 5, at('spectated')),
   fun('room-host', '训练赛召集人', '首次创建房间', 1, at('roomsHosted')),
   fun('last-place', '压轴登场', '首次获得冲线赛末位', 1, at('lastPlaces')),
-  fun('draw', '难分高下', '首次在对决中打平', 1, at('duelDraws')),
+  fun('voice-solo-dual', '双修耳力', '同时答对Solo与语音题', 2, stats => Number((stats.soloCorrect ?? 0) > 0) + Number((stats.voiceCorrect ?? 0) > 0)),
   fun('all-modes', '题库巡游', '体验3种题库', 3, setSize('modesPlayed')),
 ];
 
@@ -124,8 +124,8 @@ export function recordListeningRun(stats = {}, run) {
   const previous = stats.runs ?? [];
   if (!run.runId || run.status !== 'finished' || previous.some(item => item.id === run.runId)) return stats;
   const ratingIndex = rateListening({ ...run, ...run.config }).index;
-  const { mode, play, lives } = run.config;
-  const result = { id: run.runId, ratingIndex, mode, play, lives, played: run.played, correct: run.correct };
+  const { mode, play, lives, answerMode, timeLimit } = run.config;
+  const result = { id: run.runId, ratingIndex, mode, play, lives, answerMode, timeLimit, played: run.played, correct: run.correct };
   return { ...stats, runs: [...previous, result].slice(-200) };
 }
 

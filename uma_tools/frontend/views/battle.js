@@ -10,568 +10,460 @@ export const component = {
     return ctrl;
   },
   template: `
-<section class="battle-shell" :class="{ 'is-fullscreen': fullscreen }">
-  <header class="battle-topbar">
-    <nav class="battle-tabs" aria-label="听音大作战板块" v-if="screen === 'lobby'">
-      <button type="button" :class="{ active: tab === 'solo' }" @click="tab = 'solo'">单人挑战</button>
-      <button type="button" :class="{ active: tab === 'multi' }" @click="tab = 'multi'">联机对战</button>
-      <button type="button" :class="{ active: tab === 'rank' }" @click="tab = 'rank'">排行榜</button>
+<section class="bg-root" :class="{ 'is-fullscreen': fullscreen }">
+  <canvas ref="ambientEl" class="bg-ambient" aria-hidden="true"></canvas>
+
+  <!-- Minimal top bar: 4 clean tabs + ONE refined fullscreen icon button -->
+  <header class="bg-header">
+    <nav v-if="screen === 'lobby'" class="bg-nav" aria-label="听音大作战">
+      <button type="button" :class="{ active: tab === 'solo' }" @click="tab = 'solo'">单人</button>
+      <button type="button" :class="{ active: tab === 'multi' }" @click="tab = 'multi'">联机</button>
+      <button type="button" :class="{ active: tab === 'rank' }" @click="tab = 'rank'">排行</button>
       <button type="button" :class="{ active: tab === 'achievements' }" @click="tab = 'achievements'">我的成就</button>
     </nav>
-    <div class="battle-topbar-title" v-else>
-      <button type="button" class="battle-ghost-btn" @click="screen === 'room' ? sendRoomAction('leave') : exitSoloGame()">返回大厅</button>
-      <strong v-if="screen === 'arena'">{{ activeMode === 'song' ? '猜歌曲' : activeMode === 'chara-solo' ? '猜角色Solo音轨' : '猜角色语音' }}</strong>
-      <strong v-else-if="screen === 'room'">特雷森模拟赛 {{ roomState?.code }}</strong>
-      <strong v-else>赛后复盘</strong>
+    <div v-else class="bg-backbar">
+      <button type="button" class="bg-icon-pill" @click="screen === 'room' ? sendRoomAction('leave') : exitSoloGame()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>返回</span>
+      </button>
+      <span class="bg-stage-title">
+        {{ screen === 'room' ? ('特雷森冲线赛 ' + (roomState?.code || '')) : screen === 'result' ? '赛后复盘' : (activeMode === 'song' ? '猜歌曲' : activeMode === 'chara-solo' ? '猜角色Solo音轨' : '猜角色语音') }}
+      </span>
     </div>
-    <div class="battle-tools">
-      <button type="button" class="battle-tool-btn" v-if="modelCatalog.length" @click="showMascotPicker = !showMascotPicker">看板小人</button>
-      <button type="button" class="battle-tool-btn" @click="show3d = !show3d">{{ show3d ? '隐藏3D' : '开启3D' }}</button>
-      <button type="button" class="battle-tool-btn" @click="toggleTheme">{{ darkMode ? '日间蓝橙' : '舞台夜色' }}</button>
-      <button type="button" class="battle-tool-btn is-primary" @click="toggleFullscreen">{{ fullscreen ? '退出全屏' : '全屏沉浸' }}</button>
-    </div>
+
+    <button type="button" class="bg-fs-btn" :title="fullscreen ? '退出全屏' : '全屏模式'" :aria-label="fullscreen ? '退出全屏' : '全屏模式'" @click="toggleFullscreen">
+      <svg v-if="!fullscreen" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+    </button>
   </header>
 
-  <div v-if="toast" class="battle-toast" role="status">{{ toast }}</div>
-  <div v-if="errorMsg" class="battle-alert" role="alert">
+  <div v-if="toast" class="bg-toast" role="status">{{ toast }}</div>
+  <div v-if="errorMsg" class="bg-error" role="alert">
     <span>{{ errorMsg }}</span>
     <button type="button" @click="errorMsg = ''">关闭</button>
   </div>
 
-  <!-- Mascot picker popover -->
-  <div v-if="showMascotPicker" class="battle-modal-backdrop" @click.self="showMascotPicker = false">
-    <div class="battle-modal">
-      <div class="battle-modal-head">
-        <h2>选择看板3D小人</h2>
-        <button type="button" class="battle-ghost-btn" @click="showMascotPicker = false">关闭</button>
-      </div>
-      <div class="battle-mascot-grid">
-        <button v-for="m in modelCatalog" :key="m.id" type="button" class="battle-mascot-chip"
-          :class="{ active: profile.stageModel === m.id }" @click="selectMascot(m)">
-          <img v-if="charInfo(m.characterId)?.av" :src="charInfo(m.characterId).av" :alt="m.label">
-          <span>{{ m.label }}</span>
-        </button>
+  <!-- Guest nickname / login modal for multiplayer -->
+  <div v-if="nicknamePrompt" class="bg-modal-mask" @click.self="nicknamePrompt = false">
+    <div class="bg-modal">
+      <h3>进入特雷森冲线赛</h3>
+      <input class="bg-input" v-model="nicknameDraft" maxlength="24" placeholder="输入临时训练员昵称" @keyup.enter="confirmNickname">
+      <div class="bg-modal-actions">
+        <button v-if="userIdentity.accountAvailable" type="button" class="bg-soft-btn" @click="openSiteLogin">登录站内账号</button>
+        <button type="button" class="bg-start-btn is-sm" @click="confirmNickname">进入</button>
       </div>
     </div>
   </div>
 
-  <!-- Nickname prompt for guest multiplayer -->
-  <div v-if="nicknamePrompt" class="battle-modal-backdrop" @click.self="nicknamePrompt = false">
-    <div class="battle-modal battle-modal-sm">
-      <div class="battle-modal-head"><h2>设置对战昵称</h2></div>
-      <input class="battle-input" v-model="nicknameDraft" maxlength="24" placeholder="输入训练员昵称" @keyup.enter="confirmNickname">
-      <div class="battle-modal-actions">
-        <button type="button" class="battle-ghost-btn" @click="nicknamePrompt = false">取消</button>
-        <button type="button" class="battle-cta-btn" @click="confirmNickname">确认进入</button>
-      </div>
-    </div>
-  </div>
+  <main class="bg-stage">
+    <div v-if="loading" class="bg-loading">正在准备舞台</div>
 
-  <div v-if="loading" class="battle-loading">正在载入听音大作战资料</div>
-
-  <!-- ==================== P1: LOBBY ==================== -->
-  <template v-else-if="screen === 'lobby'">
-    <!-- SOLO TAB -->
-    <div v-if="tab === 'solo'" class="battle-lobby-grid">
-      <div class="battle-panel battle-config-panel">
-        <div class="battle-mode-switch" role="tablist">
+    <!-- ==================== LOBBY ==================== -->
+    <template v-else-if="screen === 'lobby'">
+      <!-- SOLO -->
+      <section v-if="tab === 'solo'" class="bg-lobby">
+        <div class="bg-hero-switch" role="tablist">
           <button type="button" :class="{ active: track === 'chara' }" @click="track = 'chara'; soloCfg.play = 'standard'">猜角色</button>
           <button type="button" :class="{ active: track === 'song' }" @click="track = 'song'; soloCfg.play = 'standard'">猜歌曲</button>
         </div>
 
-        <!-- Front-loaded audio source switch for 猜角色 -->
-        <div v-if="track === 'chara'" class="battle-field">
-          <span class="battle-label">听音来源</span>
-          <div class="battle-pill-row">
-            <button type="button" class="battle-pill" :class="{ active: charaSource === 'chara-solo' }" @click="charaSource = 'chara-solo'">听Solo音轨</button>
-            <button type="button" class="battle-pill" :class="{ active: charaSource === 'chara-voice' }" @click="charaSource = 'chara-voice'; if (soloCfg.play === 'race') soloCfg.play = 'standard'">听角色语音</button>
+        <div v-if="track === 'chara'" class="bg-source-switch">
+          <button type="button" :class="{ active: charaSource === 'chara-solo' }" @click="charaSource = 'chara-solo'">听Solo音轨</button>
+          <button type="button" :class="{ active: charaSource === 'chara-voice' }" @click="charaSource = 'chara-voice'; if (soloCfg.play === 'race') soloCfg.play = 'standard'">听角色语音</button>
+        </div>
+
+        <div class="bg-play-row" :class="{ 'is-three': track === 'chara' && charaSource === 'chara-solo' }">
+          <button type="button" class="bg-play-btn" :class="{ active: soloCfg.play === 'standard' }" @click="soloCfg.play = 'standard'">常规赛</button>
+          <button type="button" class="bg-play-btn" :class="{ active: soloCfg.play === 'challenge' }" @click="soloCfg.play = 'challenge'">挑战赛</button>
+          <button v-if="track === 'chara' && charaSource === 'chara-solo'" type="button" class="bg-play-btn" :class="{ active: soloCfg.play === 'race' }" @click="soloCfg.play = 'race'">合唱赛</button>
+        </div>
+
+        <div class="bg-opts-bar">
+          <div class="bg-opt-group" v-if="soloCfg.play !== 'challenge'">
+            <button v-for="n in [10, 30, 50]" :key="n" type="button" :class="{ active: soloCfg.count === n }" @click="soloCfg.count = n">{{ n }}题</button>
+          </div>
+          <div class="bg-opt-group" v-else>
+            <button type="button" :class="{ active: soloCfg.lives === 1 }" @click="soloCfg.lives = 1">1命</button>
+            <button type="button" :class="{ active: soloCfg.lives === 3 }" @click="soloCfg.lives = 3">3命</button>
+          </div>
+
+          <div class="bg-opt-group">
+            <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'">四选一</button>
+            <button type="button" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'">盲选</button>
+          </div>
+
+          <div class="bg-opt-group">
+            <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: soloCfg.timeLimit === sec }" @click="soloCfg.timeLimit = sec">{{ sec }}秒</button>
           </div>
         </div>
 
-        <!-- Play mode cards -->
-        <div class="battle-field">
-          <span class="battle-label">比赛形式</span>
-          <div class="battle-play-grid">
-            <button type="button" class="battle-play-card" :class="{ active: soloCfg.play === 'standard' }" @click="soloCfg.play = 'standard'">
-              <strong>常规赛</strong>
-              <span>固定题数计分评级</span>
-            </button>
-            <button type="button" class="battle-play-card" :class="{ active: soloCfg.play === 'challenge' }" @click="soloCfg.play = 'challenge'">
-              <strong>挑战赛</strong>
-              <span>无尽连胜直到生命归零</span>
-            </button>
-            <button v-if="track === 'chara' && charaSource === 'chara-solo'" type="button" class="battle-play-card" :class="{ active: soloCfg.play === 'race' }" @click="soloCfg.play = 'race'">
-              <strong>合唱赛</strong>
-              <span>双人Solo同播辨识两人</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="battle-config-rows">
-          <div class="battle-field" v-if="soloCfg.play !== 'challenge'">
-            <span class="battle-label">题数</span>
-            <div class="battle-pill-row">
-              <button v-for="n in [10, 30, 50]" :key="n" type="button" class="battle-pill" :class="{ active: soloCfg.count === n }" @click="soloCfg.count = n">{{ n }}题</button>
-            </div>
-          </div>
-
-          <div class="battle-field" v-if="soloCfg.play === 'challenge'">
-            <span class="battle-label">生命数</span>
-            <div class="battle-pill-row">
-              <button type="button" class="battle-pill" :class="{ active: soloCfg.lives === 1 }" @click="soloCfg.lives = 1">1命可上榜</button>
-              <button type="button" class="battle-pill" :class="{ active: soloCfg.lives === 3 }" @click="soloCfg.lives = 3">3命练手</button>
-            </div>
-          </div>
-
-          <div class="battle-field">
-            <span class="battle-label">作答方式</span>
-            <div class="battle-pill-row">
-              <button type="button" class="battle-pill" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'">四选一</button>
-              <button type="button" class="battle-pill" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'">盲选直填</button>
-            </div>
-          </div>
-
-          <div class="battle-field">
-            <span class="battle-label">答题限时</span>
-            <div class="battle-pill-row">
-              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" class="battle-pill" :class="{ active: soloCfg.timeLimit === sec }" @click="soloCfg.timeLimit = sec">{{ sec }}秒</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Collapsible extra filters on mobile -->
-        <button type="button" class="battle-filter-toggle" @click="mobileFilterOpen = !mobileFilterOpen">
-          {{ mobileFilterOpen ? '收起题库筛选' : '展开题库筛选' }}
-        </button>
-        <div class="battle-extra-filters" :class="{ open: mobileFilterOpen }">
-          <template v-if="track === 'song'">
-            <div class="battle-field">
-              <span class="battle-label">起播片段</span>
-              <div class="battle-pill-row">
-                <button type="button" class="battle-pill" :class="{ active: soloCfg.segment === 'intro' }" @click="soloCfg.segment = 'intro'">前奏有声段</button>
-                <button type="button" class="battle-pill" :class="{ active: soloCfg.segment === 'random' }" @click="soloCfg.segment = 'random'">随机有声段</button>
-              </div>
-            </div>
-            <div class="battle-field">
-              <span class="battle-label">发行系列</span>
-              <div class="battle-pill-row">
-                <button type="button" class="battle-pill" :class="{ active: soloCfg.series === '' }" @click="soloCfg.series = ''">全部</button>
-                <button v-for="(label, key) in SERIES_LABELS" :key="key" type="button" class="battle-pill" :class="{ active: soloCfg.series === key }" @click="soloCfg.series = key">{{ label }}</button>
-              </div>
-            </div>
-            <div class="battle-field">
-              <span class="battle-label">编制层级</span>
-              <div class="battle-pill-row">
-                <button type="button" class="battle-pill" :class="{ active: soloCfg.tier === '' }" @click="soloCfg.tier = ''">全部</button>
-                <button v-for="(label, key) in TIER_LABELS" :key="key" type="button" class="battle-pill" :class="{ active: soloCfg.tier === key }" @click="soloCfg.tier = key">{{ label }}</button>
-              </div>
-            </div>
-          </template>
-          <template v-else-if="charaSource === 'chara-solo'">
-            <div class="battle-field">
-              <span class="battle-label">Solo听感</span>
-              <div class="battle-pill-row">
-                <button type="button" class="battle-pill" :class="{ active: !soloCfg.okeEnabled }" @click="soloCfg.okeEnabled = false">纯干声清唱</button>
-                <button type="button" class="battle-pill" :class="{ active: soloCfg.okeEnabled }" @click="soloCfg.okeEnabled = true">伴奏混音</button>
-              </div>
-            </div>
-          </template>
-          <template v-else>
-            <div class="battle-field">
-              <span class="battle-label">语音场景</span>
-              <div class="battle-pill-row">
-                <button type="button" class="battle-pill" :class="{ active: soloCfg.voiceCategory === '' }" @click="soloCfg.voiceCategory = ''">全场景</button>
-                <button v-for="c in VOICE_CATS" :key="c.key" type="button" class="battle-pill" :class="{ active: soloCfg.voiceCategory === c.key }" @click="soloCfg.voiceCategory = c.key">{{ c.label }}</button>
-              </div>
-            </div>
-          </template>
-        </div>
-
-        <div class="battle-start-bar">
-          <div class="battle-pool-meta">当前可用题池 <strong>{{ activePoolCount }}</strong></div>
-          <button type="button" class="battle-cta-btn" :disabled="busy || activePoolCount === 0" @click="startSoloGame">
-            {{ busy ? '正在准备' : activePoolCount === 0 ? '题池资源待同步' : '开始比赛' }}
+        <div class="bg-launch">
+          <button type="button" class="bg-start-btn" :disabled="busy || activePoolCount === 0" @click="startSoloGame">
+            {{ busy ? '正在载入' : activePoolCount === 0 ? '音频同步中' : '开始' }}
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Right 3D Mascot Stage -->
-      <aside class="battle-panel battle-mascot-stage" v-if="show3d">
-        <div ref="lobbyStageEl" class="battle-stage-canvas"></div>
-        <div class="battle-stage-caption">
-          <span>{{ modelCatalog.find(m => m.id === profile.stageModel)?.label || modelCatalog[0]?.label || '3D展台' }}</span>
-          <span class="battle-stage-stat">已解锁成就{{ unlockedAchievements.length }}/{{ achievementList.length }}</span>
-        </div>
-      </aside>
-    </div>
-
-    <!-- MULTIPLAYER TAB (特雷森模拟赛) -->
-    <div v-else-if="tab === 'multi'" class="battle-multi-grid">
-      <div class="battle-panel">
-        <h2 class="battle-sec-head">创建特雷森模拟赛</h2>
-        <div class="battle-field">
-          <span class="battle-label">联机模式</span>
-          <div class="battle-play-grid">
-            <button type="button" class="battle-play-card" :class="{ active: roomCreate.kind === 'race' }" @click="roomCreate.kind = 'race'; roomCreate.capacity = 6">
-              <strong>特雷森冲线赛</strong>
-              <span>2至8人实时竞速冲线</span>
-            </button>
-            <button type="button" class="battle-play-card" :class="{ active: roomCreate.kind === 'relay' }" @click="roomCreate.kind = 'relay'; roomCreate.capacity = 4">
-              <strong>团队接力赛</strong>
-              <span>红蓝阵营总里程王牌倍率</span>
-            </button>
-            <button type="button" class="battle-play-card" :class="{ active: roomCreate.kind === 'duel' }" @click="roomCreate.kind = 'duel'; roomCreate.capacity = 2">
-              <strong>1v1双声道对决</strong>
-              <span>双轨辨音7局4胜</span>
-            </button>
-          </div>
-        </div>
-        <div class="battle-config-rows">
-          <div class="battle-field">
-            <span class="battle-label">题库模式</span>
-            <div class="battle-pill-row">
-              <button type="button" class="battle-pill" :class="{ active: track === 'song' }" @click="track = 'song'">猜歌曲</button>
-              <button type="button" class="battle-pill" :class="{ active: track === 'chara' && charaSource === 'chara-solo' }" @click="track = 'chara'; charaSource = 'chara-solo'">猜角色Solo</button>
-              <button type="button" class="battle-pill" :class="{ active: track === 'chara' && charaSource === 'chara-voice' }" @click="track = 'chara'; charaSource = 'chara-voice'">猜角色语音</button>
+      <!-- MULTIPLAYER (特雷森冲线赛 ONLY) -->
+      <section v-else-if="tab === 'multi'" class="bg-multi">
+        <div class="bg-card">
+          <div class="bg-card-head">
+            <h2>特雷森冲线赛</h2>
+            <div class="bg-opt-group">
+              <button type="button" :class="{ active: track === 'chara' && charaSource === 'chara-solo' }" @click="track = 'chara'; charaSource = 'chara-solo'">Solo</button>
+              <button type="button" :class="{ active: track === 'chara' && charaSource === 'chara-voice' }" @click="track = 'chara'; charaSource = 'chara-voice'">语音</button>
+              <button type="button" :class="{ active: track === 'song' }" @click="track = 'song'">歌曲</button>
             </div>
           </div>
-          <div class="battle-field" v-if="roomCreate.kind === 'relay'">
-            <span class="battle-label">AI补位</span>
-            <div class="battle-pill-row">
-              <button type="button" class="battle-pill" :class="{ active: roomCreate.aiFill }" @click="roomCreate.aiFill = true">开启特雷森AI</button>
-              <button type="button" class="battle-pill" :class="{ active: !roomCreate.aiFill }" @click="roomCreate.aiFill = false">仅真人满员</button>
+
+          <div class="bg-opts-bar is-compact">
+            <div class="bg-opt-group">
+              <button v-for="n in [10, 30]" :key="n" type="button" :class="{ active: roomCreate.count === n }" @click="roomCreate.count = n">{{ n }}题</button>
+            </div>
+            <div class="bg-opt-group">
+              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'">四选一</button>
+              <button type="button" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'">盲选</button>
+            </div>
+            <div class="bg-opt-group">
+              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: soloCfg.timeLimit === sec }" @click="soloCfg.timeLimit = sec">{{ sec }}秒</button>
+            </div>
+          </div>
+
+          <div class="bg-multi-actions">
+            <button type="button" class="bg-start-btn is-sm" @click="createRaceRoom">创建赛局</button>
+            <div class="bg-join-inline">
+              <input class="bg-input" v-model="roomJoinCode" maxlength="8" placeholder="6位房间码" @keyup.enter="joinRoomByCode()">
+              <button type="button" class="bg-soft-btn" @click="joinRoomByCode()">加入</button>
+              <button type="button" class="bg-soft-btn" @click="joinRoomByCode(roomJoinCode, true)">观战</button>
             </div>
           </div>
         </div>
-        <div class="battle-start-bar">
-          <button type="button" class="battle-ghost-btn" @click="quickMatchDuel">1v1快速匹配</button>
-          <button type="button" class="battle-cta-btn" @click="createMultiRoom">创建房间</button>
-        </div>
-      </div>
 
-      <div class="battle-panel">
-        <div class="battle-row-between">
-          <h2 class="battle-sec-head">公开赛局与房码直进</h2>
-          <button type="button" class="battle-ghost-btn" @click="loadPublicRooms">刷新</button>
-        </div>
-        <div class="battle-join-bar">
-          <input class="battle-input" v-model="roomJoinCode" maxlength="8" placeholder="输入6位房间码" @keyup.enter="joinRoomByCode()">
-          <button type="button" class="battle-cta-btn" @click="joinRoomByCode()">加入</button>
-          <button type="button" class="battle-ghost-btn" @click="joinRoomByCode(roomJoinCode, true)">观战</button>
-        </div>
-        <div v-if="!publicRooms.length" class="battle-empty">当前暂无公开房间，可直接创建一场特雷森模拟赛</div>
-        <div v-else class="battle-room-list">
-          <div v-for="r in publicRooms" :key="r.code" class="battle-room-item">
-            <div>
-              <strong>{{ r.code }} {{ r.kind === 'race' ? '冲线赛' : r.kind === 'relay' ? '团队接力' : '1v1对决' }}</strong>
-              <span class="battle-meta">{{ r.players }}/{{ r.capacity }}人 观战{{ r.spectators }}</span>
+        <div class="bg-card">
+          <div class="bg-card-head">
+            <h3>公开赛局</h3>
+            <button type="button" class="bg-soft-btn" @click="loadPublicRooms">刷新</button>
+          </div>
+          <div v-if="!publicRooms.length" class="bg-empty">暂无公开赛局</div>
+          <div v-else class="bg-room-list">
+            <div v-for="r in publicRooms" :key="r.code" class="bg-room-row">
+              <span class="num bg-room-code">{{ r.code }}</span>
+              <span class="bg-room-meta">{{ r.players }}/{{ r.capacity }}人</span>
+              <button type="button" class="bg-start-btn is-xs" @click="joinRoomByCode(r.code)">加入</button>
             </div>
-            <button type="button" class="battle-pill active" @click="joinRoomByCode(r.code)">加入</button>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- LEADERBOARD TAB -->
-    <div v-else-if="tab === 'rank'" class="battle-panel">
-      <div class="battle-rank-filters">
-        <div class="battle-pill-row">
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.mode === 'song' }" @click="rankQuery.mode = 'song'; loadLeaderboard()">猜歌曲</button>
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.mode === 'chara-solo' }" @click="rankQuery.mode = 'chara-solo'; loadLeaderboard()">猜角色Solo</button>
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.mode === 'chara-voice' }" @click="rankQuery.mode = 'chara-voice'; loadLeaderboard()">猜角色语音</button>
+      <!-- LEADERBOARD -->
+      <section v-else-if="tab === 'rank'" class="bg-card">
+        <div class="bg-rank-bar">
+          <div class="bg-opt-group">
+            <button type="button" :class="{ active: rankQuery.mode === 'chara-solo' }" @click="rankQuery.mode = 'chara-solo'; loadLeaderboard()">Solo</button>
+            <button type="button" :class="{ active: rankQuery.mode === 'chara-voice' }" @click="rankQuery.mode = 'chara-voice'; loadLeaderboard()">语音</button>
+            <button type="button" :class="{ active: rankQuery.mode === 'song' }" @click="rankQuery.mode = 'song'; loadLeaderboard()">歌曲</button>
+          </div>
+          <div class="bg-opt-group">
+            <button type="button" :class="{ active: rankQuery.play === 'standard' }" @click="rankQuery.play = 'standard'; loadLeaderboard()">常规赛</button>
+            <button type="button" :class="{ active: rankQuery.play === 'challenge' }" @click="rankQuery.play = 'challenge'; loadLeaderboard()">挑战赛</button>
+            <button type="button" :class="{ active: rankQuery.play === 'race' }" @click="rankQuery.play = 'race'; loadLeaderboard()">冲线赛</button>
+          </div>
+          <div class="bg-opt-group">
+            <button v-for="s in [10, 5, 2]" :key="s" type="button" :class="{ active: rankQuery.timeLimit === s }" @click="rankQuery.timeLimit = s; loadLeaderboard()">{{ s }}秒</button>
+            <button type="button" :class="{ active: rankQuery.answerMode === 'choice' }" @click="rankQuery.answerMode = 'choice'; loadLeaderboard()">四选一</button>
+            <button type="button" :class="{ active: rankQuery.answerMode === 'blind' }" @click="rankQuery.answerMode = 'blind'; loadLeaderboard()">盲选</button>
+          </div>
         </div>
-        <div class="battle-pill-row">
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.play === 'standard' }" @click="rankQuery.play = 'standard'; loadLeaderboard()">常规赛</button>
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.play === 'challenge' }" @click="rankQuery.play = 'challenge'; loadLeaderboard()">挑战赛</button>
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.play === 'race' }" @click="rankQuery.play = 'race'; loadLeaderboard()">冲线赛</button>
-        </div>
-        <div class="battle-pill-row">
-          <button v-for="s in [10, 5, 2]" :key="s" type="button" class="battle-pill" :class="{ active: rankQuery.timeLimit === s }" @click="rankQuery.timeLimit = s; loadLeaderboard()">{{ s }}秒</button>
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.answerMode === 'choice' }" @click="rankQuery.answerMode = 'choice'; loadLeaderboard()">四选一</button>
-          <button type="button" class="battle-pill" :class="{ active: rankQuery.answerMode === 'blind' }" @click="rankQuery.answerMode = 'blind'; loadLeaderboard()">盲选</button>
-        </div>
-      </div>
-      <div v-if="rankLoading" class="battle-empty">正在载入榜单</div>
-      <div v-else-if="!rankRows.length" class="battle-empty">当前分区暂无上榜成绩</div>
-      <table v-else class="battle-table">
-        <thead><tr><th>名次</th><th>训练员</th><th>得分</th><th>命中</th><th>用时</th></tr></thead>
-        <tbody>
-          <tr v-for="row in rankRows" :key="row.rank">
-            <td class="num">{{ row.rank }}</td>
-            <td>{{ row.nickname }}</td>
-            <td class="num"><strong>{{ row.score }}</strong></td>
-            <td class="num">{{ row.correct }}/{{ row.played }}</td>
-            <td class="num">{{ (row.elapsedMs / 1000).toFixed(2) }}s</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <div v-if="rankLoading" class="bg-empty">载入中</div>
+        <div v-else-if="!rankRows.length" class="bg-empty">暂无上榜记录</div>
+        <table v-else class="bg-table">
+          <thead><tr><th>名次</th><th>训练员</th><th>得分</th><th>命中</th><th>耗时</th></tr></thead>
+          <tbody>
+            <tr v-for="row in rankRows" :key="row.rank">
+              <td class="num">{{ row.rank }}</td>
+              <td>{{ row.nickname }}</td>
+              <td class="num"><strong>{{ row.score }}</strong></td>
+              <td class="num">{{ row.correct }}/{{ row.played }}</td>
+              <td class="num">{{ (row.elapsedMs / 1000).toFixed(2) }}s</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
 
-    <!-- MY ACHIEVEMENTS & 3D TROPHY ROOM TAB -->
-    <div v-else-if="tab === 'achievements'" class="battle-trophy-layout">
-      <div class="battle-panel battle-trophy-stage-wrap" v-if="show3d">
-        <div class="battle-row-between">
-          <h2 class="battle-sec-head">3D成就展台（{{ trophySlots.length }}/5）</h2>
-          <div class="battle-pill-row">
-            <button v-for="f in [['podium','领奖台'],['line','一字'],['vee','V字'],['circle','环绕']]" :key="f[0]"
-              type="button" class="battle-pill" :class="{ active: trophyFormation === f[0] }" @click="updateTrophyFormation(f[0])">{{ f[1] }}</button>
-            <button type="button" class="battle-ghost-btn" @click="toggleTrophyFreeze">{{ trophyFrozen ? '继续动画' : '冻结姿势' }}</button>
-            <button type="button" class="battle-cta-btn" @click="exportCurrentTrophy">导出展台海报</button>
-          </div>
-        </div>
-        <div ref="trophyStageEl" class="battle-trophy-canvas"></div>
-        <div v-if="trophySlots.length" class="battle-trophy-controls">
-          <div v-for="slot in trophySlots" :key="slot.id" class="battle-trophy-slot">
-            <strong>{{ slot.label }}</strong>
-            <select class="battle-mini-select" :value="slot.expression" @change="updateTrophyActorExpr(slot.id, $event.target.value)">
-              <option v-for="ex in EXPRESSIONS" :key="ex.id" :value="ex.id">{{ ex.label }}</option>
-            </select>
-            <select v-if="sampleAnims.length" class="battle-mini-select" :value="slot.animUrl" @change="updateTrophyActorAnim(slot.id, $event.target.value)">
-              <option v-for="(au, idx) in sampleAnims" :key="au" :value="au">{{ animLabel(au, idx) }}</option>
-            </select>
-            <button type="button" class="battle-link-chip" @click="removeTrophyActor(slot.id)">移下</button>
-          </div>
-        </div>
-        <div class="battle-trophy-roster">
-          <button v-for="m in modelCatalog" :key="m.id" type="button" class="battle-mascot-chip"
-            :class="{ active: trophySlots.some(s => s.id === m.id) }"
-            @click="trophySlots.some(s => s.id === m.id) ? removeTrophyActor(m.id) : addTrophyActor(m)">
-            <img v-if="charInfo(m.characterId)?.av" :src="charInfo(m.characterId).av" :alt="m.label">
-            <span>{{ m.label }}</span>
+      <!-- MY ACHIEVEMENTS (Frameless 3D Showcase + Clean Badge Wall) -->
+      <section v-else-if="tab === 'achievements'" class="bg-ach-page">
+        <div class="bg-trophy-hero">
+          <div ref="trophyStageEl" class="bg-trophy-canvas"></div>
+          <img class="bg-trophy-rank" :src="rankIconFor(highestRankLevel)" :alt="highestRankLevel">
+          <button type="button" class="bg-cam-btn" title="导出纪念海报" aria-label="导出纪念海报" @click="exportCurrentTrophy">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </button>
         </div>
-      </div>
 
-      <div class="battle-panel">
-        <div class="battle-row-between">
-          <h2 class="battle-sec-head">我的成就（{{ unlockedAchievements.length }}/{{ achievementList.length }}）</h2>
-        </div>
-        <div class="battle-ach-grid">
-          <div v-for="a in achievementList" :key="a.id" class="battle-ach-card" :class="{ unlocked: a.unlocked, fun: a.kind === 'fun' }">
-            <div class="battle-ach-head">
+        <div class="bg-ach-grid">
+          <div v-for="a in achievementList" :key="a.id" class="bg-ach-card" :class="{ unlocked: a.unlocked, fun: a.kind === 'fun' }">
+            <div class="bg-ach-top">
               <strong>{{ a.name }}</strong>
-              <span class="battle-ach-tag">{{ a.kind === 'hardcore' ? '硬核' : '趣味' }}</span>
+              <span class="num">{{ a.progress }}/{{ a.target }}</span>
             </div>
             <p>{{ a.desc }}</p>
-            <div class="battle-ach-bar"><i :style="{ width: Math.min(100, (a.progress / a.target) * 100) + '%' }"></i></div>
-            <span class="battle-ach-num num">{{ a.progress }}/{{ a.target }}</span>
+            <div class="bg-ach-bar"><i :style="{ width: Math.min(100, (a.progress / a.target) * 100) + '%' }"></i></div>
           </div>
         </div>
-      </div>
-    </div>
-  </template>
+      </section>
+    </template>
 
-  <!-- ==================== P2: ACTIVE ARENA ==================== -->
-  <div v-else-if="screen === 'arena' && run" class="battle-arena">
-    <div class="battle-hud">
-      <div class="battle-hud-item"><span>进度</span><strong class="num">{{ run.played + (phase === 'reveal' ? 0 : 1) }}{{ run.config.play === 'challenge' ? '' : '/' + run.config.count }}</strong></div>
-      <div class="battle-hud-item" v-if="run.livesLeft !== null"><span>生命</span><strong class="num">{{ run.livesLeft }}</strong></div>
-      <div class="battle-hud-item"><span>得分</span><strong class="num">{{ run.score }}</strong></div>
-      <div class="battle-hud-item"><span>命中</span><strong class="num">{{ run.correct }}</strong></div>
-      <div class="battle-hud-actions">
-        <label v-if="run.config.mode === 'chara-solo' && soloCfg.okeEnabled" class="battle-slider-wrap">
-          <span>伴奏</span>
-          <input type="range" min="0" max="1" step="0.05" :value="soloCfg.okeVolume" @input="setOkeMix($event.target.value)">
-        </label>
-        <button type="button" class="battle-ghost-btn" :disabled="audioLoading || phase === 'reveal'" @click="replayQuestionAudio">重播</button>
-      </div>
-    </div>
-
-    <div class="battle-stage-dual">
-      <div v-if="show3d" ref="arenaStageEl" class="battle-arena-3d"></div>
-      <div class="battle-viz-card">
-        <canvas ref="vizCanvasEl" class="battle-viz-canvas"></canvas>
-        <div v-if="audioLoading" class="battle-viz-status">正在缓冲音频</div>
-      </div>
-    </div>
-
-    <!-- Answer controls -->
-    <div v-if="phase !== 'reveal' && run.question" class="battle-answer-box">
-      <div v-if="run.config.answerMode === 'choice'" class="battle-options-grid">
-        <button v-for="(opt, idx) in run.question.options" :key="opt.id" type="button" class="battle-option-btn"
-          :class="{ selected: selectedIds.includes(opt.id) }" @click="toggleOption(opt.id)">
-          <span class="battle-opt-key num">{{ idx + 1 }}</span>
-          <img v-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="battle-opt-av"
-            :src="charInfo(opt.id).av" :style="{ borderColor: charInfo(opt.id).main }" :alt="opt.label">
-          <span class="battle-opt-label">{{ opt.label }}</span>
-        </button>
-      </div>
-      <div v-else class="battle-blind-box">
-        <input class="battle-input" v-model="blindQuery" placeholder="输入中文名、日文名或拼音检索" autocomplete="off">
-        <div v-if="blindCandidates.length" class="battle-blind-list">
-          <button v-for="c in blindCandidates" :key="c.id" type="button" class="battle-blind-item" @click="pickBlindCandidate(c)">
-            <img v-if="c.av" :src="c.av" :alt="c.label">
-            <strong>{{ c.label }}</strong>
-            <span v-if="c.sub">{{ c.sub }}</span>
+    <!-- ==================== ACTIVE ARENA ==================== -->
+    <section v-else-if="screen === 'arena' && run" class="bg-arena">
+      <div class="bg-hud">
+        <span class="num"><strong>{{ run.played + (phase === 'reveal' ? 0 : 1) }}</strong>{{ run.config.play === 'challenge' ? '题' : '/' + run.config.count }}</span>
+        <span v-if="run.livesLeft !== null" class="num">生命<strong>{{ run.livesLeft }}</strong></span>
+        <span class="num">得分<strong>{{ run.score }}</strong></span>
+        <div class="bg-hud-right">
+          <button v-if="run.config.mode === 'chara-solo'" type="button" class="bg-mini-icon" :class="{ active: soloCfg.okeEnabled }" :title="soloCfg.okeEnabled ? '切纯干声' : '开启伴奏'" @click="toggleOkeMix">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </button>
+          <button type="button" class="bg-mini-icon" :disabled="audioLoading || phase === 'reveal'" title="重播(R)" @click="replayQuestionAudio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
           </button>
         </div>
       </div>
-    </div>
 
-    <!-- Reveal card -->
-    <div v-else-if="phase === 'reveal' && lastReveal" class="battle-reveal-card" :class="lastReveal.correct ? 'is-hit' : 'is-miss'">
-      <div class="battle-reveal-head">
-        <strong>{{ lastReveal.correct ? '回答正确' : (lastReveal.message || '回答错误') }}</strong>
-        <span class="num">{{ (lastReveal.elapsedMs / 1000).toFixed(2) }}s</span>
+      <!-- Frameless Integrated Acoustic Chronograph Centerpiece -->
+      <div class="bg-viz-stage">
+        <canvas ref="vizCanvasEl" class="bg-viz-canvas"></canvas>
+        <div class="bg-viz-core">
+          <img v-if="centerVisual.kind === 'cover' && centerVisual.src" :src="centerVisual.src" class="bg-core-cover" :alt="centerVisual.title">
+          <img v-else-if="centerVisual.kind === 'avatar' && centerVisual.src" :src="centerVisual.src" class="bg-core-av" :style="{ borderColor: centerVisual.color }" :alt="centerVisual.title">
+          <div v-else class="bg-core-timer">
+            <strong class="num">{{ audioLoading ? '…' : remainingSec > 0 ? remainingSec.toFixed(2) : '0.00' }}</strong>
+            <span>{{ phase === 'listen' ? '聆听' : phase === 'answer' ? '作答' : '' }}</span>
+          </div>
+        </div>
       </div>
-      <div class="battle-reveal-answers" v-if="lastReveal.expected?.length">
-        <div v-for="ans in lastReveal.expected" :key="ans.id" class="battle-reveal-entity">
-          <img v-if="run.config.mode === 'song' && (lastReveal.detail?.cover || songInfo(ans.id)?.cover)" :src="lastReveal.detail?.cover || songInfo(ans.id)?.cover" class="battle-reveal-cover" :alt="ans.label">
-          <img v-else-if="charInfo(ans.id)?.av" :src="charInfo(ans.id).av" class="battle-reveal-av" :alt="ans.label">
-          <div class="battle-reveal-copy">
+
+      <!-- Answer Area: 4-choice (with Uma avatars!) or Zero-Hint Pinyin Blind Input -->
+      <div v-if="phase !== 'reveal' && run.question" class="bg-answer-wrap">
+        <div v-if="run.config.answerMode === 'choice'" class="bg-choices">
+          <button v-for="(opt, idx) in run.question.options" :key="opt.id" type="button" class="bg-choice"
+            :class="{ selected: selectedIds.includes(opt.id) }" @click="toggleOption(opt.id)">
+            <span class="bg-choice-key num">{{ idx + 1 }}</span>
+            <img v-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av"
+              :src="charInfo(opt.id).av" :style="{ borderColor: charInfo(opt.id).main }" :alt="opt.label">
+            <span class="bg-choice-name">{{ opt.label }}</span>
+            <span v-if="run.config.mode !== 'song' && charInfo(opt.id)?.main" class="bg-choice-bar" :style="{ background: charInfo(opt.id).main }"></span>
+          </button>
+        </div>
+
+        <div v-else class="bg-blind">
+          <div class="bg-blind-field">
+            <span v-for="sid in selectedIds" :key="sid" class="bg-blind-chip" @click="toggleOption(sid)">
+              <img v-if="charInfo(sid)?.av" :src="charInfo(sid).av" :alt="charName(sid)">
+              {{ run.config.mode === 'song' ? (songInfo(sid)?.title || sid) : charName(sid) }} ×
+            </span>
+            <input ref="blindInputEl" class="bg-blind-input" v-model="blindQuery"
+              :placeholder="run.config.mode === 'song' ? '输入曲名或拼音首字母' : '输入马娘中文名、日文名、拼音或声优'"
+              autocomplete="off" @keydown="onBlindKeydown">
+          </div>
+          <div v-if="blindCandidates.length" class="bg-blind-menu">
+            <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
+              :class="{ focused: i === blindCursor }" @click="pickBlindCandidate(c)">
+              <img v-if="c.av" :src="c.av" :style="{ borderColor: c.color || '#3157ed' }" :alt="c.label">
+              <strong>{{ c.label }}</strong>
+              <span v-if="c.sub">{{ c.sub }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editorial Reveal -->
+      <div v-else-if="phase === 'reveal' && lastReveal" class="bg-reveal" :class="lastReveal.correct ? 'hit' : 'miss'">
+        <div class="bg-reveal-top">
+          <strong>{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : (lastReveal.message || '答错')) }}</strong>
+          <span class="num">{{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
+          <button type="button" class="bg-start-btn is-xs" @click="advanceNextSoloRound">{{ run.status === 'finished' ? '复盘' : '下一题' }}</button>
+        </div>
+
+        <div class="bg-reveal-body" v-if="lastReveal.expected?.length">
+          <div v-for="ans in lastReveal.expected" :key="ans.id" class="bg-reveal-who">
             <strong>{{ ans.label }}</strong>
-            <span v-if="run.config.mode === 'song' && (lastReveal.detail?.album_name || songInfo(ans.id)?.album_name)">{{ lastReveal.detail?.album_name || songInfo(ans.id)?.album_name }}</span>
-            <span v-else-if="run.config.mode === 'chara-solo' && lastReveal.detail?.song_title">演唱曲目：{{ lastReveal.detail.song_title }}</span>
-            <span v-else-if="run.config.mode === 'chara-voice' && lastReveal.detail?.category">语音场景：{{ VOICE_CATS.find(c => c.key === lastReveal.detail.category)?.label || lastReveal.detail.category }}</span>
+            <span v-if="run.config.mode === 'song' && lastReveal.detail?.album_name">{{ lastReveal.detail.album_name }}</span>
+            <span v-else-if="run.config.mode === 'chara-solo' && lastReveal.detail?.song_title">{{ lastReveal.detail.song_title }}</span>
+            <span v-else-if="run.config.mode === 'chara-voice' && lastReveal.detail?.category">{{ voiceCatLabel(lastReveal.detail.category) }}</span>
+          </div>
+          <p v-if="run.config.mode === 'song' && lastReveal.detail?.lyric_snippet" class="bg-reveal-lyric">{{ lastReveal.detail.lyric_snippet }}</p>
+          <div v-if="run.config.mode === 'chara-voice' && (lastReveal.detail?.japanese || lastReveal.detail?.chinese)" class="bg-reveal-voice">
+            <p v-if="lastReveal.detail.japanese">{{ lastReveal.detail.japanese }}</p>
+            <p v-if="lastReveal.detail.chinese" class="zh">{{ lastReveal.detail.chinese }}</p>
+            <button v-if="lastReveal.detail.replayToken" type="button" class="bg-soft-btn" @click="playCompareToken(lastReveal.detail.replayToken, '原声')">重听原声</button>
+          </div>
+          <div v-if="run.config.mode === 'chara-solo' && lastReveal.detail?.compareOptions?.length" class="bg-compare">
+            <button v-for="c in lastReveal.detail.compareOptions" :key="c.id" type="button" class="bg-soft-btn" @click="playCompareToken(c.audioToken, c.label)">
+              <img v-if="charInfo(c.id)?.av" :src="charInfo(c.id).av" :alt="c.label">
+              {{ c.label }}
+            </button>
+          </div>
+          <div class="bg-rv-links bg-reveal-links">
+            <template v-if="run.config.mode === 'song'">
+              <button v-for="ans in lastReveal.expected" :key="'rs-'+ans.id" type="button" class="bg-chip" @click="openEntity('song', ans.id)">歌曲详情</button>
+              <button v-if="lastReveal.detail?.album_id" type="button" class="bg-chip" @click="openEntity('album', lastReveal.detail.album_id)">专辑</button>
+              <button v-for="ev in (lastReveal.detail?.live_events || []).slice(0, 2)" :key="'re-'+ev.id" type="button" class="bg-chip" @click="openEntity('event', ev.id)">{{ ev.title }}</button>
+              <button v-for="cr in (lastReveal.detail?.creators || []).slice(0, 2)" :key="'rc-'+cr.id" type="button" class="bg-chip" @click="openEntity('creator', cr.id)">{{ cr.name }}</button>
+              <button v-for="cid in (lastReveal.detail?.character_ids || []).slice(0, 3)" :key="'rch-'+cid" type="button" class="bg-chip" @click="openEntity('character', cid)">
+                <img v-if="charInfo(cid)?.av" :src="charInfo(cid).av" :alt="charName(cid)">{{ charName(cid) }}
+              </button>
+            </template>
+            <template v-else>
+              <button v-for="ans in lastReveal.expected" :key="'rch-'+ans.id" type="button" class="bg-chip" @click="openEntity('character', ans.id)">角色档案</button>
+              <button v-if="lastReveal.detail?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', lastReveal.detail.voice_actor_id)">声优{{ lastReveal.detail.voice_actor_name || '' }}</button>
+              <button v-if="lastReveal.detail?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', lastReveal.detail.horse_id)">原型马</button>
+              <button v-if="lastReveal.detail?.song_id" type="button" class="bg-chip" @click="openEntity('song', lastReveal.detail.song_id)">{{ lastReveal.detail.song_title || '原曲' }}</button>
+            </template>
           </div>
         </div>
       </div>
-      <!-- Song lyric snippet highlight -->
-      <blockquote v-if="run.config.mode === 'song' && lastReveal.detail?.lyric_snippet" class="battle-reveal-quote">
-        {{ lastReveal.detail.lyric_snippet }}
-      </blockquote>
-      <!-- Voice bilingual transcript + replay -->
-      <div v-if="run.config.mode === 'chara-voice' && (lastReveal.detail?.japanese || lastReveal.detail?.chinese)" class="battle-reveal-voice">
-        <p v-if="lastReveal.detail.japanese">{{ lastReveal.detail.japanese }}</p>
-        <p v-if="lastReveal.detail.chinese" class="zh">{{ lastReveal.detail.chinese }}</p>
-        <button v-if="lastReveal.detail.replayToken" type="button" class="battle-ghost-btn" @click="playCompareToken(lastReveal.detail.replayToken, '原声语音')">重听原声</button>
-      </div>
-      <!-- Solo 4-option voice comparison strip -->
-      <div v-if="run.config.mode === 'chara-solo' && lastReveal.detail?.compareOptions?.length" class="battle-compare-strip">
-        <span class="battle-label">同曲声线对比试听</span>
-        <div class="battle-pill-row">
-          <button v-for="c in lastReveal.detail.compareOptions" :key="c.id" type="button" class="battle-pill" @click="playCompareToken(c.audioToken, c.label)">{{ c.label }}</button>
-        </div>
-      </div>
-      <button type="button" class="battle-cta-btn" @click="advanceNextSoloRound">{{ run.status === 'finished' ? '查看复盘' : '下一题' }}</button>
-    </div>
-  </div>
+    </section>
 
-  <!-- ==================== P3: MULTIPLAYER ROOM (特雷森冲线赛) ==================== -->
-  <div v-else-if="screen === 'room' && roomState" class="battle-panel battle-room-panel">
-    <div class="battle-row-between">
-      <div>
-        <h2 class="battle-sec-head">房间{{ roomState.code }}（{{ roomState.kind === 'race' ? '特雷森冲线赛' : roomState.kind === 'relay' ? '团队接力赛' : '1v1双声道对决' }}）</h2>
-        <span class="battle-meta">第{{ roomState.round }}/{{ roomState.roundCount }}题</span>
-      </div>
-      <div class="battle-pill-row">
-        <button type="button" class="battle-ghost-btn" @click="copyRoomInvite">复制邀请链接</button>
-        <button type="button" class="battle-ghost-btn" @click="spectatorMuted = !spectatorMuted">{{ spectatorMuted ? '解除静音' : '观战静音' }}</button>
-      </div>
-    </div>
-
-    <!-- Live Race Track Strip -->
-    <div class="battle-track-board">
-      <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="battle-lane">
-        <div class="battle-lane-info">
-          <span class="battle-place num">{{ lane.place }}着</span>
-          <strong>{{ lane.name }}</strong>
-          <span v-if="lane.ace" class="battle-ace-badge">王牌×1.5</span>
-          <span v-if="lane.team" class="battle-team-dot" :class="lane.team">{{ lane.team === 'red' ? '红队' : '蓝队' }}</span>
-          <span class="battle-lane-meters num">{{ roomState.kind === 'duel' ? lane.wins + '胜' : Math.round(lane.meters) + 'm' }}</span>
-        </div>
-        <div class="battle-lane-rail">
-          <div class="battle-lane-fill" :class="lane.team || ''" :style="{ width: Math.min(100, (lane.meters / Math.max(200, roomState.roundCount * 180)) * 100) + '%' }"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Waiting room actions -->
-    <div v-if="roomState.status === 'waiting'" class="battle-start-bar">
-      <button v-if="roomState.kind === 'relay'" type="button" class="battle-ghost-btn" @click="sendRoomAction('team', { team: 'red' })">加入红队</button>
-      <button v-if="roomState.kind === 'relay'" type="button" class="battle-ghost-btn" @click="sendRoomAction('team', { team: 'blue' })">加入蓝队</button>
-      <button v-if="roomState.hostId !== roomState.clientId" type="button" class="battle-cta-btn" @click="sendRoomAction('ready', { ready: true })">准备就绪</button>
-      <button v-if="roomState.hostId === roomState.clientId" type="button" class="battle-cta-btn" @click="sendRoomAction('start')">开始模拟赛</button>
-    </div>
-
-    <!-- Running room question -->
-    <div v-else-if="roomState.status === 'running' && roomState.question" class="battle-options-grid">
-      <button v-for="(opt, idx) in roomState.question.options" :key="opt.id" type="button" class="battle-option-btn"
-        @click="sendRoomAction('answer', { questionId: roomState.question.questionId, roundNonce: roomState.question.roundNonce, answers: [opt.id] })">
-        <span class="battle-opt-key num">{{ idx + 1 }}</span>
-        <span class="battle-opt-label">{{ opt.label }}</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== P4: RESULTS & TELEMETRY ==================== -->
-  <div v-else-if="screen === 'result' && resultSummary" class="battle-results">
-    <div class="battle-panel battle-result-hero">
-      <div class="battle-rating-badge">
-        <strong class="num">{{ resultSummary.ratingLevel }}</strong>
-        <span class="num">评定{{ resultSummary.ratingIndex }}</span>
-        <button type="button" class="battle-info-btn" aria-label="评级公式说明" @click="showFormula = !showFormula">i</button>
-      </div>
-      <div class="battle-result-metrics">
-        <div><span>总分</span><strong class="num">{{ resultSummary.score }}</strong></div>
-        <div><span>命中</span><strong class="num">{{ resultSummary.correct }}/{{ resultSummary.played }}</strong></div>
-        <div><span>均耗时</span><strong class="num">{{ resultSummary.averageMs ? (resultSummary.averageMs / 1000).toFixed(2) + 's' : '--' }}</strong></div>
-        <div><span>最高连击</span><strong class="num">{{ resultSummary.bestStreak }}</strong></div>
-      </div>
-      <div class="battle-result-actions">
-        <button type="button" class="battle-cta-btn" @click="startSoloGame">再来一局</button>
-        <button type="button" class="battle-ghost-btn" @click="exportCurrentResult">导出成绩单PNG</button>
-        <button type="button" class="battle-ghost-btn" @click="copyResultText">复制文字战绩</button>
-        <button v-if="run.config.mode === 'song'" type="button" class="battle-ghost-btn" @click="queueMistakesToPlayer">错题加入播放队列</button>
-      </div>
-    </div>
-
-    <div v-if="showFormula" class="battle-panel battle-formula-box">
-      <strong>听音评级公式（满分1000）</strong>
-      <span>准确率分{{ resultSummary.rated.points.accuracy }}/500 + 速度分{{ resultSummary.rated.points.speed }}/300 + 难度加成{{ resultSummary.rated.points.difficulty }}/200 = {{ resultSummary.ratingIndex }}</span>
-    </div>
-
-    <!-- 2 Practical Zero-AI-Taste Visualizations -->
-    <div class="battle-telemetry-grid">
-      <div class="battle-panel">
-        <h3 class="battle-sec-head">单局节奏与耗时分布</h3>
-        <div class="battle-timing-bars">
-          <div v-for="row in roundHistory" :key="row.index" class="battle-tbar" :class="row.correct ? 'hit' : 'miss'"
-            :title="'第' + row.index + '题 ' + (row.elapsedMs / 1000).toFixed(2) + 's'">
-            <i :style="{ height: Math.max(14, Math.min(100, (row.elapsedMs / (run.config.timeLimit * 1000)) * 100)) + '%' }"></i>
-            <span class="num">{{ row.index }}</span>
+    <!-- ==================== MULTIPLAYER ROOM: 特雷森冲线赛 ==================== -->
+    <section v-else-if="screen === 'room' && roomState" class="bg-race-room">
+      <div class="bg-card">
+        <div class="bg-card-head">
+          <span class="num">第{{ roomState.round }}/{{ roomState.roundCount }}题</span>
+          <div class="bg-row-gap">
+            <button type="button" class="bg-soft-btn" @click="copyRoomInvite">复制邀请</button>
+            <button type="button" class="bg-soft-btn" @click="spectatorMuted = !spectatorMuted">{{ spectatorMuted ? '取消静音' : '观战静音' }}</button>
           </div>
         </div>
-      </div>
 
-      <div class="battle-panel">
-        <h3 class="battle-sec-head">声线混淆记录</h3>
-        <div v-if="!confusionPairs.length" class="battle-empty">暂无声线混淆记录</div>
-        <div v-else class="battle-confusion-list">
-          <div v-for="p in confusionPairs" :key="p.actualId + '-' + p.pickedId" class="battle-confusion-row">
-            <button type="button" class="battle-link-chip" @click="openEntity('character', p.actualId)">{{ p.actualName }}</button>
-            <span>误认为</span>
-            <button type="button" class="battle-link-chip" @click="openEntity('character', p.pickedId)">{{ p.pickedName }}</button>
-            <strong class="num">{{ p.count }}次</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Deep Wiki Archive Review List -->
-    <div class="battle-panel">
-      <h3 class="battle-sec-head">逐题复盘与资料库联动</h3>
-      <div class="battle-review-list">
-        <div v-for="row in roundHistory" :key="row.index" class="battle-review-row" :class="row.correct ? 'hit' : 'miss'">
-          <span class="battle-review-no num">{{ row.index }}</span>
-          <div class="battle-review-main">
-            <div v-for="ans in row.expected" :key="ans.id" class="battle-review-entity">
-              <strong>{{ ans.label }}</strong>
-              <template v-if="run.config.mode === 'song' && songInfo(ans.id)">
-                <button type="button" class="battle-link-chip" @click="openEntity('song', ans.id)">歌曲详情</button>
-                <button v-if="songInfo(ans.id).album_id" type="button" class="battle-link-chip" @click="openEntity('album', songInfo(ans.id).album_id)">收录专辑</button>
-                <button v-for="cid in (songInfo(ans.id).character_ids || []).slice(0, 3)" :key="cid" type="button" class="battle-link-chip" @click="openEntity('character', cid)">{{ charName(cid) }}</button>
-              </template>
-              <template v-else-if="charInfo(ans.id)">
-                <button type="button" class="battle-link-chip" @click="openEntity('character', ans.id)">角色档案</button>
-              </template>
+        <div class="bg-turf">
+          <div class="bg-turf-ruler"><span>START</span><span>500m</span><span>FINAL</span><span>GOAL</span></div>
+          <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-turf-lane" :class="{ spurt: lane.spurt }">
+            <div class="bg-turf-gate num">{{ lane.place }}着</div>
+            <div class="bg-turf-track">
+              <div class="bg-turf-bar" :style="{ width: Math.min(100, (lane.meters / Math.max(240, roomState.roundCount * 175)) * 100) + '%' }">
+                <span class="bg-turf-runner">
+                  <img v-if="lane.avatarUrl" :src="lane.avatarUrl" :alt="lane.name">
+                  <b>{{ lane.name }}</b>
+                </span>
+              </div>
+            </div>
+            <div class="bg-turf-stat num">
+              <strong>{{ Math.round(lane.meters) }}m</strong>
+              <span v-if="lane.behindLengths > 0">-{{ lane.behindLengths.toFixed(1) }}马身</span>
+              <em v-if="lane.spurt">末脚</em>
             </div>
           </div>
-          <span class="battle-review-time num">{{ (row.elapsedMs / 1000).toFixed(2) }}s</span>
+        </div>
+
+        <div v-if="roomState.status === 'waiting'" class="bg-launch">
+          <button v-if="roomState.hostId !== roomState.clientId" type="button" class="bg-start-btn is-sm" @click="sendRoomAction('ready', { ready: true })">准备</button>
+          <button v-if="roomState.hostId === roomState.clientId" type="button" class="bg-start-btn is-sm" @click="sendRoomAction('start')">出闸开跑</button>
+        </div>
+
+        <div v-else-if="roomState.status === 'running' && roomState.question" class="bg-choices">
+          <button v-for="(opt, idx) in roomState.question.options" :key="opt.id" type="button" class="bg-choice"
+            @click="sendRoomAction('answer', { questionId: roomState.question.questionId, roundNonce: roomState.question.roundNonce, answers: [opt.id] })">
+            <span class="bg-choice-key num">{{ idx + 1 }}</span>
+            <img v-if="roomState.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" :style="{ borderColor: charInfo(opt.id).main }" :alt="opt.label">
+            <span class="bg-choice-name">{{ opt.label }}</span>
+          </button>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- ==================== RESULTS & DEEP WIKI LINKS ==================== -->
+    <section v-else-if="screen === 'result' && resultSummary" class="bg-results">
+      <div class="bg-card bg-res-hero">
+        <div class="bg-rank-wrap">
+          <img class="bg-rank-img" :src="resultSummary.rankIconUrl" :alt="resultSummary.ratingLevel">
+          <span class="num bg-rank-idx">评定{{ resultSummary.ratingIndex }}</span>
+          <button type="button" class="bg-formula-i" aria-label="评级公式" @click="showFormula = !showFormula">i</button>
+        </div>
+        <div class="bg-res-stats">
+          <div><span>得分</span><strong class="num">{{ resultSummary.score }}</strong></div>
+          <div><span>命中</span><strong class="num">{{ resultSummary.correct }}/{{ resultSummary.played }}</strong></div>
+          <div><span>均耗时</span><strong class="num">{{ resultSummary.averageMs ? (resultSummary.averageMs / 1000).toFixed(2) + 's' : '--' }}</strong></div>
+          <div><span>最高连击</span><strong class="num">{{ resultSummary.bestStreak }}</strong></div>
+        </div>
+        <div class="bg-res-actions">
+          <button type="button" class="bg-start-btn is-sm" @click="startSoloGame">再来一局</button>
+          <button type="button" class="bg-soft-btn" @click="exportCurrentResult">导出成绩单</button>
+          <button type="button" class="bg-soft-btn" @click="copyResultText">复制战绩</button>
+          <button v-if="run.config.mode === 'song'" type="button" class="bg-soft-btn" @click="queueMistakesToPlayer">错题入列</button>
+        </div>
+      </div>
+
+      <div v-if="showFormula" class="bg-card bg-formula-card">
+        准确率分{{ resultSummary.rated.points.accuracy }}/500 + 速度分{{ resultSummary.rated.points.speed }}/300 + 难度加成{{ resultSummary.rated.points.difficulty }}/200 = {{ resultSummary.ratingIndex }}
+      </div>
+
+      <div class="bg-res-viz-grid">
+        <div class="bg-card">
+          <h3>耗时分布</h3>
+          <div class="bg-bars">
+            <div v-for="row in roundHistory" :key="row.index" class="bg-bar" :class="row.correct ? 'hit' : 'miss'" :title="(row.elapsedMs / 1000).toFixed(2) + 's'">
+              <i :style="{ height: Math.max(14, Math.min(100, (row.elapsedMs / (run.config.timeLimit * 1000)) * 100)) + '%' }"></i>
+              <span class="num">{{ row.index }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-card">
+          <h3>声线混淆</h3>
+          <div v-if="!confusionPairs.length" class="bg-empty">暂无混淆记录</div>
+          <div v-else class="bg-conf-list">
+            <div v-for="p in confusionPairs" :key="p.actualId + p.pickedId" class="bg-conf-row">
+              <button type="button" class="bg-chip" @click="openEntity('character', p.actualId)">
+                <img v-if="p.actualAv" :src="p.actualAv" :alt="p.actualName">{{ p.actualName }}
+              </button>
+              <span class="bg-conf-sep">→</span>
+              <button type="button" class="bg-chip" @click="openEntity('character', p.pickedId)">
+                <img v-if="p.pickedAv" :src="p.pickedAv" :alt="p.pickedName">{{ p.pickedName }}
+              </button>
+              <strong class="num">{{ p.count }}次</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-card">
+        <h3>复盘与资料库</h3>
+        <div class="bg-review-list">
+          <div v-for="row in roundHistory" :key="row.index" class="bg-review-item" :class="row.correct ? 'hit' : 'miss'">
+            <span class="num bg-rv-idx">{{ row.index }}</span>
+            <div class="bg-rv-body">
+              <div v-for="ans in row.expected" :key="ans.id" class="bg-rv-head">
+                <strong>{{ ans.label }}</strong>
+                <span class="num bg-rv-time">{{ (row.elapsedMs / 1000).toFixed(2) }}s</span>
+              </div>
+              <p v-if="row.detail?.lyric_snippet" class="bg-rv-sub">{{ row.detail.lyric_snippet }}</p>
+              <p v-else-if="row.detail?.chinese" class="bg-rv-sub">{{ row.detail.chinese }}</p>
+              <div class="bg-rv-links">
+                <template v-if="run.config.mode === 'song'">
+                  <button v-for="ans in row.expected" :key="'s-'+ans.id" type="button" class="bg-chip" @click="openEntity('song', ans.id)">歌曲</button>
+                  <button v-if="row.detail?.album_id" type="button" class="bg-chip" @click="openEntity('album', row.detail.album_id)">专辑</button>
+                  <button v-for="ev in (row.detail?.live_events || []).slice(0, 2)" :key="'e-'+ev.id" type="button" class="bg-chip" @click="openEntity('event', ev.id)">{{ ev.title }}</button>
+                  <button v-for="cr in (row.detail?.creators || []).slice(0, 2)" :key="'c-'+cr.id" type="button" class="bg-chip" @click="openEntity('creator', cr.id)">{{ cr.name }}</button>
+                  <button v-for="cid in (row.detail?.character_ids || []).slice(0, 3)" :key="'ch-'+cid" type="button" class="bg-chip" @click="openEntity('character', cid)">
+                    <img v-if="charInfo(cid)?.av" :src="charInfo(cid).av" :alt="charName(cid)">{{ charName(cid) }}
+                  </button>
+                </template>
+                <template v-else>
+                  <button v-for="ans in row.expected" :key="'ch-'+ans.id" type="button" class="bg-chip" @click="openEntity('character', ans.id)">角色档案</button>
+                  <button v-if="row.detail?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', row.detail.voice_actor_id)">声优{{ row.detail.voice_actor_name || '' }}</button>
+                  <button v-if="row.detail?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', row.detail.horse_id)">原型马</button>
+                  <button v-if="row.detail?.song_id" type="button" class="bg-chip" @click="openEntity('song', row.detail.song_id)">{{ row.detail.song_title || '原曲' }}</button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom-Right Frameless Transparent 3D Q-Version Pet (Desktop) / Compact Arena Companion (Mobile) -->
+  <div v-show="tab !== 'achievements' || screen !== 'lobby'" ref="petStageEl" class="bg-pet" :class="{ 'is-arena': screen === 'arena' }" aria-hidden="true"></div>
 </section>
   `,
 };
