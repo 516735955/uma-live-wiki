@@ -7,6 +7,7 @@ const links = [
   ["https://uma.0xcjy.top/","/uma_tools/img/umavoice_logo.svg","UMA Voice Archive","赛马娘角色语音与台词检索"],
   ["https://mapumap.top/","/uma_tools/img/mapumap_logo.svg","MapuMap","赛马娘与现实赛马的血统关系图谱"],
   ["https://girlsbands.com/","/uma_tools/img/girlsbands_logo.png","girlsbands.com","少女乐队资讯站，涵盖 BanG Dream! 和 GIRLS BAND CRY 等作品"],
+  ["https://hikawayo.site/","/uma_tools/img/hikawayo_logo.svg","氷川よ","BanG Dream! 资料站：音乐档案、卡面图鉴、角色声优 Wiki 等"],
 ];
 
 export const template = '<div class="links-list">' + links.map(([url, logo, name, description]) => `
