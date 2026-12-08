@@ -370,7 +370,7 @@ export function registerAccountControls(app, routes) {
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5"/></svg>
               </button>
             </div>
-            <div class="account-auth-switch" role="tablist" aria-label="登录方式">
+            <div v-if="account.emailLogin" class="account-auth-switch" role="tablist" aria-label="登录方式">
               <button type="button" role="tab" :aria-selected="authMode==='password'" :class="{active:authMode==='password'}" @click="switchAuthMode('password')">密码登录</button>
               <button type="button" role="tab" :aria-selected="authMode==='code'" :class="{active:authMode==='code'}" @click="switchAuthMode('code')">验证码登录</button>
             </div>
@@ -380,7 +380,7 @@ export function registerAccountControls(app, routes) {
             <p v-if="!account.ready" class="account-muted" role="status">正在连接…</p>
             <p v-else-if="!account.enabled && !account.sessionError" class="account-muted">账号服务暂未开放</p>
             <template v-else>
-              <form v-if="authMode==='password'" class="account-form" @submit.prevent="loginWithPassword">
+              <form v-if="authMode==='password' || !account.emailLogin" class="account-form" @submit.prevent="loginWithPassword">
                 <div class="account-field">
                   <label class="account-label" for="modal-login-email">邮箱</label>
                   <input id="modal-login-email" class="account-input" v-model.trim="email" type="email" placeholder="name@example.com" autocomplete="email" required maxlength="254">

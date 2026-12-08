@@ -13,13 +13,12 @@ const { createEditorial, schema, validatePatch } = require('./editorial-override
 
 const API = '/api/account';
 const maxBody = 96 * 1024;
-const avatarBody = 4 * 1024 * 1024;
 const avatarRaw = 3 * 1024 * 1024;
+const avatarBody = Math.ceil(avatarRaw / 3) * 4 + 1024;
 const avatarFilename = /^[a-f0-9]{32}\.webp$/;
 const reviewStatuses = new Set(['received', 'checking', 'needs_info', 'accepted', 'closed']);
 const categories = new Set(['k1', 'k2', 'k3', 'k4', 'k5', 'k6']);
 const defaultMaintainers = ['516735955@qq.com', 'alaemiryoung@163.com'];
-const defaultAdminPassword = process.env.UMA_ACCOUNT_DEFAULT_ADMIN_PASSWORD || '123456';
 
 class AccountError extends Error {
   constructor(status, message) {
@@ -187,6 +186,7 @@ function accountConfig(env, root) {
     secret: env.UMA_ACCOUNT_SECRET,
     mailKey: env.UMA_ACCOUNT_MAIL_KEY,
     from: env.UMA_ACCOUNT_MAIL_FROM,
+    initialMaintainerPassword: env.NODE_ENV === 'production' ? '' : env.UMA_ACCOUNT_DEFAULT_ADMIN_PASSWORD || '',
     turnstileSiteKey: env.UMA_ACCOUNT_TURNSTILE_SITE_KEY || '',
     turnstileSecret: env.UMA_ACCOUNT_TURNSTILE_SECRET || '',
     maintainers: new Set([
@@ -200,9 +200,11 @@ function accountConfig(env, root) {
   const secure = url?.protocol === 'https:';
   const local = url?.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname);
   if (Boolean(config.turnstileSiteKey) !== Boolean(config.turnstileSecret)) throw new Error('Turnstile requires both site key and secret');
+  if (Boolean(config.mailKey) !== Boolean(config.from)) throw new Error('Account mail requires both the API key and sender');
   if (url?.origin !== config.origin || !(secure || !config.production && local) ||
-      !config.file || !path.isAbsolute(config.file) || !config.secret || Buffer.byteLength(config.secret) < 32 ||
-      !config.mailKey || !config.from) throw new Error('Account service configuration is incomplete');
+      !config.file || !path.isAbsolute(config.file) || !config.secret || Buffer.byteLength(config.secret) < 32) {
+    throw new Error('Account service configuration is incomplete');
+  }
   fs.mkdirSync(path.dirname(config.file), { recursive: true, mode: 0o700 });
   const filePath = path.join(fs.realpathSync(path.dirname(config.file)), path.basename(config.file));
   const relative = path.relative(root, fs.existsSync(filePath) ? fs.realpathSync(filePath) : filePath);
@@ -216,11 +218,11 @@ function accountConfig(env, root) {
 function createAccountService({ config, catalogStore, animeStore, horseStore, dataDir, loadNews, sendCode,
   clock = () => Math.floor(Date.now() / 1000) }) {
   const store = config ? openAccountStore(config.file, config.secret, clock) : null;
-  if (store) store.seedAccounts(defaultMaintainers, defaultAdminPassword);
+  if (store) store.seedAccounts(defaultMaintainers, config.initialMaintainerPassword);
   const editorial = createEditorial({ store, dataDir, catalogStore, animeStore, horseStore, loadNews });
   const challenges = store && accountChallenges(config.secret, clock, store.consumeChallenge);
   const catalog = config ? createAccountCatalog({ catalogStore, editorial }) : null;
-  const deliver = sendCode || (config && createCodeMailer(config.mailKey, config.from));
+  const deliver = sendCode || (config?.mailKey && createCodeMailer(config.mailKey, config.from));
   const cookieName = config?.secure ? '__Host-uma_session' : 'uma_local_session';
   const avatarDir = config && path.join(path.dirname(config.file), 'avatars');
   const character = row => ({
@@ -297,12 +299,16 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, da
       const token = tokenFor(req);
       const method = req.method;
       if (route === '/session' && method === 'GET') return send(200, {
-        enabled: !!store, user: await profile(store?.userForToken(token)), turnstileSiteKey: config?.turnstileSiteKey || '',
+        enabled: !!store, emailLogin: Boolean(deliver), user: await profile(store?.userForToken(token)),
+        turnstileSiteKey: config?.turnstileSiteKey || '',
       });
       if (route === '/editorial/all' && method === 'GET') {
         return send(200, { overrides: editorial.snapshot().rows });
       }
       check(store, 503, '登录功能暂未开放。');
+      if (method === 'POST' && (route === '/send-code' || route === '/verify')) {
+        check(deliver, 503, '邮箱验证码登录暂未开放。');
+      }
       if (method === 'GET' && route === '/characters') {
         const { charactersById } = await catalogStore.get();
         const state = editorial.snapshot();

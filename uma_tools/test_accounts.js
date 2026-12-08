@@ -108,7 +108,9 @@ async function startServer(db, options = {}) {
       UMA_ACCOUNT_TEST_STARTED: String(fixtureStarted),
       UMA_ACCOUNT_TEST_OFFSET: String(options.offset || 0),
       UMA_ACCOUNT_ORIGIN: origin, UMA_ACCOUNT_DB: db, UMA_ACCOUNT_SECRET: fixtureSecret,
-      UMA_ACCOUNT_MAIL_KEY: 'offline-test', UMA_ACCOUNT_MAIL_FROM: 'wiki@example.invalid',
+      UMA_ACCOUNT_MAIL_KEY: options.noMail ? '' : 'offline-test',
+      UMA_ACCOUNT_MAIL_FROM: options.noMail ? '' : 'wiki@example.invalid',
+      UMA_ACCOUNT_DEFAULT_ADMIN_PASSWORD: '123456',
       UMA_ACCOUNT_MAINTAINERS: adminEmail,
       UMA_ACCOUNT_TURNSTILE_SITE_KEY: options.turnstile ? 'test-turnstile-site' : '',
       UMA_ACCOUNT_TURNSTILE_SECRET: options.turnstile ? 'test-turnstile-secret' : '',
@@ -295,8 +297,11 @@ async function apiTest(dir) {
     const first = await start(db);
     const other = await start(db);
     const off = await start(path.join(dir, 'disabled.sqlite'), { disabled: true });
-    assert.deepEqual((await off.request('/session')).data, { enabled: false, user: null, turnstileSiteKey: '' });
+    assert.deepEqual((await off.request('/session')).data, { enabled: false, emailLogin: false, user: null, turnstileSiteKey: '' });
     assert.equal((await off.requestPublic(characterPath)).status, 200);
+    const passwordOnly = await start(path.join(dir, 'password-only.sqlite'), { noMail: true });
+    assert.equal((await passwordOnly.request('/session')).data.emailLogin, false);
+    await passwordOnly.request('/send-code', { method: 'POST', prove: false, body: { email: userEmail }, code: 503 });
     await first.request('/state', { code: 401 });
     await first.request('/send-code', { method: 'POST', body: { email: userEmail }, requestOrigin: 'https://other.example.invalid', code: 403 });
     const challenge = (await first.request('/challenge')).data;
@@ -549,12 +554,17 @@ async function apiTest(dir) {
     assert.equal((await other.request('/review', admin)).data.items.length, 0);
     assert.equal((await other.requestPublic('/shared/private/accounts.sqlite')).status, 404);
 
-    // Seeded maintainer accounts (516735955@qq.com & alaemiryoung@163.com, initial password 123456)
+    // Production pre-creates maintainers without enabling the test password.
     const { renderVerificationEmail, defaultMaintainers } = require('./server-account');
+    const { openAccountStore } = require('./account-store');
     const htmlMail = renderVerificationEmail('849201');
     assert.ok(htmlMail.includes('赛马娘演出综合站') && htmlMail.includes('#3157ed') && htmlMail.includes('849201'));
     for (const seededEmail of defaultMaintainers) {
-      await other.request('/login-password', { method: 'POST', body: { email: seededEmail, password: 'wrong' }, code: 401 });
+      await other.request('/login-password', { method: 'POST', body: { email: seededEmail, password: '123456' }, code: 401 });
+    }
+    const provisioning = openAccountStore(db, fixtureSecret, () => Math.floor(Date.now() / 1000));
+    try { provisioning.seedAccounts(defaultMaintainers, '123456'); } finally { provisioning.close(); }
+    for (const seededEmail of defaultMaintainers) {
       const seeded = await other.request('/login-password', { method: 'POST', body: { email: seededEmail, password: '123456' } });
       assert.equal(seeded.data.user.email, seededEmail);
       assert.equal(seeded.data.user.maintainer, true);

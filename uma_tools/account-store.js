@@ -171,7 +171,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     return { token, user: publicUser(user) };
   }
 
-  function seedAccounts(emails, initialPassword) {
+  function seedAccounts(emails, initialPassword = '') {
     const now = clock();
     transaction(() => {
       for (const raw of emails) {
@@ -179,8 +179,9 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
         if (!email) continue;
         const existing = sql('SELECT id, password_hash FROM users WHERE email=?').get(email);
         if (!existing) {
-          sql('INSERT INTO users(email,created,password_hash) VALUES (?,?,?)').run(email, now, hashPassword(initialPassword));
-        } else if (!existing.password_hash) {
+          sql('INSERT INTO users(email,created,password_hash) VALUES (?,?,?)')
+            .run(email, now, initialPassword ? hashPassword(initialPassword) : '');
+        } else if (initialPassword && !existing.password_hash) {
           sql('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(initialPassword), existing.id);
         }
       }

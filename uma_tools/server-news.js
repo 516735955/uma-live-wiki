@@ -671,7 +671,7 @@ exports.createService = function (deps) {
 
   function newsIndexOptions(data, params, options) {
     if (!deps.editorial && !params?.get('q')) return options;
-    return { ...options, ...(deps.editorial && { cacheControl: 'public, no-cache' }),
+    return { ...options, ...(deps.editorial && { cacheControl: 'public, max-age=0, must-revalidate' }),
       etag: '"news-' + deps.crypto.createHash('sha1').update(JSON.stringify(data)).digest('hex').slice(0, 12) + '"' };
   }
 

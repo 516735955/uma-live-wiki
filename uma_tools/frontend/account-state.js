@@ -11,7 +11,7 @@ function savedEditMode() {
 }
 
 export const account = Vue.reactive({
-  enabled: false, user: null, ready: false, sessionError: '',
+  enabled: false, emailLogin: false, user: null, ready: false, sessionError: '',
   items: [], notifications: [],
   loading: false, dataError: '', message: '', turnstileSiteKey: '',
   editMode: savedEditMode(),
@@ -148,6 +148,7 @@ export async function refreshSession() {
     const session = await accountRequest('/session');
     if (ticket !== sessionRevision) return;
     account.enabled = session.enabled;
+    account.emailLogin = session.emailLogin;
     account.turnstileSiteKey = session.turnstileSiteKey || '';
     setUser(session.user);
     account.sessionError = '';
