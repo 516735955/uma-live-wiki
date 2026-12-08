@@ -77,7 +77,7 @@
     .sub-header { display: block; padding-top: env(safe-area-inset-top); }
     .sub-brand { width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid rgba(255,255,255,.25); transform: none; }
     .sub-brand > span { transform: none; }
-    .site-nav-sub { display: grid; width: 100%; grid-template-columns: repeat(5,minmax(0,1fr)); overflow: visible; }
+    .site-nav-sub { display: grid; width: 100%; grid-template-columns: repeat(4,minmax(0,1fr)); overflow: visible; }
     .site-nav-sub .site-nav-item,
     .site-nav-sub .site-nav-item.active { min-width: 0; transform: none; box-shadow: none; }
     .site-nav-sub .site-nav-trigger { min-height: 48px; gap: 3px; padding-inline: 5px; font-size: .8rem; white-space: nowrap; }

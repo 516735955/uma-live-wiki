@@ -1,14 +1,46 @@
 // catalog service. Dependencies are explicit live ports.
 exports.createService = function (deps) {
+  const editorial = deps.editorial;
+  const listKinds = {
+    events: 'event', venues: 'venue', songs: 'song', albums: 'album', horses: 'horse', 'voice-actors': 'voice',
+  };
+  const collections = { works: 'anime', songs: 'song', catalog_songs: 'song', events: 'event', albums: 'album', voice_actors: 'voice' };
+  function applyEditorial(path, result, state) {
+    if (!result || !state?.rows.length) return result;
+    const apply = (kind, row) => editorial.apply(kind, row, row?.id, state);
+    const output = { ...result };
+    const name = path.split('/').at(-1);
+    const kind = listKinds[name];
+    if (kind && Array.isArray(output.items)) output.items = output.items.map(row => apply(kind, row));
+    if (['event', 'venue', 'song', 'album', 'horse'].includes(name) && output[name]) output[name] = apply(name, output[name]);
+    for (const [key, type] of Object.entries(collections)) {
+      if (Array.isArray(output[key])) output[key] = output[key].map(row => apply(type, row));
+    }
+    if (output.appearance) {
+      output.appearance = { ...output.appearance, events: (output.appearance.events || []).map(row =>
+        editorial.apply('event', row, row.event_id || row.id, state)) };
+    }
+    return output;
+  }
+
+  async function albumListing(params) {
+    const raw = await deps.catalogStore.albums(params);
+    const state = editorial?.snapshot();
+    const data = applyEditorial('/api/catalog/albums', raw, state);
+    return { data, revision: state?.revision || '' };
+  }
+
   function handleHomeSummary(res) {
     deps.catalogStore
       .home()
-      .then((data) =>
-        deps.sendJson(res, 200, data, {
-          cacheControl: "public, max-age=60, stale-while-revalidate=600",
-          etag: catalogEtag(data.build_id, "home:" + (data.business_date || require('./business-date').today())),
-        }),
-      )
+      .then(data => {
+        const state = editorial?.snapshot();
+        const nextEvent = editorial?.apply('event', data.nextEvent, data.nextEvent?.id, state) || data.nextEvent;
+        deps.sendJson(res, 200, { ...data, nextEvent }, {
+          cacheControl: editorial ? 'public, no-cache' : "public, max-age=60, stale-while-revalidate=600",
+          etag: catalogEtag(data.build_id, "home:" + (data.business_date || require('./business-date').today()) + (state?.revision || '')),
+        });
+      })
       .catch(() =>
         deps.sendJson(res, 500, { error: "home summary unavailable" }),
       );
@@ -23,16 +55,16 @@ exports.createService = function (deps) {
     return '"catalog-' + buildId + "-" + digest + '"';
   }
 
-  function sendCatalogResult(req, res, result, scope) {
+  function sendCatalogResult(req, res, result, scope, editorialRevision = '') {
     if (!result) {
       deps.sendJson(res, 404, { error: "catalog entry not found" });
       return;
     }
     deps.sendJson(res, 200, result, {
-      cacheControl: "public, max-age=300, stale-while-revalidate=300",
+      cacheControl: editorial ? 'public, no-cache' : "public, max-age=300, stale-while-revalidate=300",
       etag: catalogEtag(
         result.build_id || [result.anime_build_id, result.music_build_id].filter(Boolean).join(':'),
-        scope +
+        scope + ':' + editorialRevision +
           (req.url.startsWith("/api/catalog/events")
             ? ":" + (result.business_date || require('./business-date').today())
             : ""),
@@ -150,10 +182,11 @@ exports.createService = function (deps) {
         deps.sendJson(res, 404, { error: "unknown catalog endpoint" });
         return;
       }
-      sendCatalogResult(req, res, result, req.url);
+      const state = editorial?.snapshot();
+      sendCatalogResult(req, res, applyEditorial(urlPath, result, state), req.url, state?.revision);
     } catch (error) {
       deps.sendJson(res, 503, { error: "catalog temporarily unavailable" });
     }
   }
-  return { handleHomeSummary, handleCatalogApi };
+  return { handleHomeSummary, handleCatalogApi, albumListing };
 };

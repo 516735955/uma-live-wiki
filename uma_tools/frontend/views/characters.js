@@ -15,6 +15,7 @@ export const template = `
                     <div v-if="charDetail.img" class="entity-cover character-cover"><img v-media-src="charDetail.img" :alt="charDetail.zh" fetchpriority="high"></div>
                     <div class="entity-intro">
                         <span class="entity-kind">角色</span><h1>{{ charDetail.zh }}</h1>
+                        <account-actions kind="character" :entity="charDetail.id" :title="charDetail.zh"></account-actions>
                         <p class="entity-reading">{{ charDetail.ja }}<template v-if="charDetail.en">　{{ charDetail.en }}</template></p>
                         <div v-if="charDetail.cv_zh || horseUrlForCharacter(charDetail.id)" class="hero-chip-row">
                             <a v-if="voiceHrefByName(charDetail.cv_zh)" class="performer-chip voice-chip" :style="{'--chip-color':charDetail.main}" :href="voiceHrefByName(charDetail.cv_zh)" @click="animeLink($event,voiceHrefByName(charDetail.cv_zh))"><img v-if="voicePhotoByName(charDetail.cv_zh)" v-media-src="voicePhotoByName(charDetail.cv_zh)" alt=""><span>{{ charDetail.cv_zh }}</span></a>

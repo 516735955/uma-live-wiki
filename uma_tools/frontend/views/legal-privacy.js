@@ -3,7 +3,7 @@ export const template = `
                 <article class="entity-section information-document">
                 <div class="legal-section">
                     <div class="legal-sec-head"><span class="legal-sec-no">一、</span><span class="legal-sec-title">浏览与账户</span></div>
-                    <p class="legal-text">浏览本站无需注册或登录。本站目前不提供访问者账户，也不会要求您提供姓名或联系方式才能查看公开资料。</p>
+                    <p class="legal-text">浏览公开资料无需注册或登录。启用账号功能时，您可以使用邮箱验证码或密码登录。本站保存邮箱、自定义头像、本命马娘以及您主动保存的收藏、提醒已读状态与修订记录，用于跨设备同步和反馈处理。登录验证码由 Resend 代为发送。</p>
                 </div>
 
                 <div class="legal-section">
@@ -14,13 +14,13 @@ export const template = `
 
                 <div class="legal-section">
                     <div class="legal-sec-head"><span class="legal-sec-no">三、</span><span class="legal-sec-title">Cookie 与本地存储</span></div>
-                    <p class="legal-text">本站浏览公开内容无需 Cookie，也不会建立访问者画像或接入第三方广告追踪。本站仅会在浏览器本地存储中保存音频播放队列、音量及期间限定纪念主题的互动状态，所有数据均留在您的本地设备，不会上传至服务器。</p>
-                    <p class="legal-text">您可随时通过浏览器设置清除站点数据；清除后，播放队列或纪念互动状态将恢复默认。</p>
+                    <p class="legal-text">登录后，本站使用会话 Cookie 保持登录。播放队列、音量及界面主题偏好保存在浏览器本地。</p>
+                    <p class="legal-text">清除浏览器站点数据会清除本地播放偏好，并退出当前浏览器的登录。</p>
                 </div>
 
                 <div class="legal-section">
                     <div class="legal-sec-head"><span class="legal-sec-no">四、</span><span class="legal-sec-title">用户主动提交的内容</span></div>
-                    <p class="legal-text">若您提交资料订正，页面 URL、问题描述、依据链接及您自愿填写的联系方式会通过 FormSubmit 转发到两位维护者的邮箱，用于核实与回复。表单内容不会自动发布。FormSubmit 作为第三方服务会处理这些字段；其公开文档说明提交记录可在其归档中保留 30 天。邮件副本的保留取决于维护者所用邮箱服务及处理需要。</p>
+                    <p class="legal-text">登录后提交的订正、补充说明与处理状态保存在本站，供您和维护者查看。游客表单的页面地址、问题描述、依据链接及自愿填写的联系方式通过 FormSubmit 转发给两位维护者。其公开文档说明提交记录可在其归档中保留 30 天。邮件副本的保留取决于维护者使用的邮箱及处理需要。订正内容由维护者核实后决定是否采用。</p>
                     <p class="legal-text">请勿在表单或邮件中提交他人的非公开个人信息。若希望查询、更正或删除您提交的内容，请通过下方邮箱说明提交时间与相关内容。</p>
                 </div>
 
@@ -36,7 +36,7 @@ export const template = `
 
                 <div class="legal-section">
                     <div class="legal-sec-head"><span class="legal-sec-no">七、</span><span class="legal-sec-title">访问、更正与删除请求</span></div>
-                    <p class="legal-text">本站不出售提交内容，也不将其用于广告。若您希望查询、更正或删除您向本站提交的信息，请通过下方邮箱联系我们。维护者会核对请求所指内容，并在能够控制的范围内处理；第三方服务保存的数据可能还需依其政策另行申请。</p>
+                    <p class="legal-text">若希望查询、更正或删除您的账号记录及提交内容，请通过下方邮箱联系维护者。备份副本将随备份轮换自动清理；第三方服务保存的数据适用其各自的保存方式。</p>
                 </div>
 
                 <div class="legal-section">
@@ -46,7 +46,7 @@ export const template = `
 
                 <div class="legal-section">
                     <div class="legal-sec-head"><span class="legal-sec-no">九、</span><span class="legal-sec-title">联系方式</span></div>
-                    <p class="legal-text">联系邮箱：<span class="email-inline-list"><a v-for="email in contactEmails" :key="email" class="email-chip" :href="'mailto:'+email">{{ email }}</a></span>。资料订正也可直接使用页脚的资料订正与联系入口。</p>
+                    <p class="legal-text">联系邮箱：<span class="email-inline-list"><a v-for="email in contactEmails" :key="email" class="email-chip" :href="'mailto:'+email">{{ email }}</a></span>。资料订正也可直接使用页脚的「参与共建」入口。</p>
                     <p class="legal-text">本政策可能随站点功能与实际服务变化而更新；变更会在本页注明日期。</p>
                 </div>
 

@@ -35,12 +35,17 @@ const DATA_DIR = path.join(ROOT, "data");
 const catalogStore = new CatalogStore(DATA_DIR);
 const animeStore = new AnimeStore(DATA_DIR);
 const horseStore = new (require("./horse-store").HorseStore)(DATA_DIR);
+const { accountConfig, createAccountService } = require('./server-account');
+const accountOptions = accountConfig(process.env, ROOT);
 const loadNewsImage = imageStore(path.join(DATA_DIR, "news_image_cache"));
 const loadRemoteImage = imageStore(path.join(DATA_DIR, 'news_image_cache'), { validateUrl: require('./media-url').remoteImage });
 const { previewStore, localImageLoader } = require('./image-previews');
 const previewImage = previewStore(path.join(DATA_DIR, 'news_image_cache', 'previews'), PYTHON_BIN);
 const loadLocalPreview = localImageLoader(ROOT, previewImage);
 const services = {};
+services.account = createAccountService({ config: accountOptions, catalogStore, animeStore, horseStore,
+  dataDir: DATA_DIR, loadNews: key => services.news.editorialBase(key) });
+const editorial = accountOptions ? services.account.editorial : undefined;
 services.static = require("./server-static").createService({
   path, ROOT, fs, zlib, pipeline,
 });
@@ -51,10 +56,10 @@ services.translation = require("./server-translation").createService({
   path, ROOT, fs, TranslationCache, DATA_DIR, createTerms, loadTerms, NewsContent, crypto, https,
 });
 services.catalog = require("./server-catalog").createService({
-  catalogStore, crypto, horseStore, animeStore, sendJson: services.transport.sendJson,
+  catalogStore, crypto, horseStore, animeStore, editorial, sendJson: services.transport.sendJson,
 });
 services.news = require("./server-news").createService({
-  path, DATA_DIR, fs, mergeNews, crypto,
+  path, DATA_DIR, fs, mergeNews, crypto, editorial,
   updateNewsTopics: () => services.newsTopics.update(),
   articleNewsTopics: key => services.newsTopics.article(key),
   articleNewsStory: key => services.newsTopics.story(key),
@@ -111,6 +116,10 @@ services.application = require("./server-application").createService({
   http, path, ROOT, fs, crypto, loadNewsImage, loadRemoteImage, previewImage, loadLocalPreview, PORT, catalogStore, animeStore, releaseInfo,
   AUTO_CRAWL_DISABLED: NO_AUTO_CRAWL,
   sendJson: services.transport.sendJson,
+  handleAccount: services.account.handle,
+  characterScript: editorial?.characterScript,
+  albumListing: services.catalog.albumListing,
+  bindHost: accountOptions?.production ? '127.0.0.1' : undefined,
   handleNewsIndex: services.news.handleNewsIndex,
   handleNewsTopics: services.newsTopics.handle,
   handleHomeSummary: services.catalog.handleHomeSummary,

@@ -721,6 +721,8 @@ export function createRouting(deps) {
         deps.activeTab.value = "database";
         deps.dbView.value = "other";
         deps.otherSection.value = "videos";
+      } else if (first === 'account' && deps.routes.isPagePath(url.pathname)) {
+        deps.activeTab.value = 'account';
       } else if (
         first === "contribute" &&
         (seg[1] === "fix" || seg[1] === "contact") &&

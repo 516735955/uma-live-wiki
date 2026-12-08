@@ -53,7 +53,8 @@ exports.createService = function (deps) {
       if (failure && failure.next_at > Date.now() / 1000)
         return deps.sendJson(res, 503, { error: 'news source temporarily unavailable' });
       fillArchive(key, load);
-      deps.sendJson(res, 202, { detail: { ...item, message: '', message_zh: '', archive_state: 'pending' } });
+      const detail = deps.editorial?.apply('news', item, key) || item;
+      deps.sendJson(res, 202, { detail: { ...detail, message: '', message_zh: '', archive_state: 'pending' } });
     } catch (error) {
       console.error('[news:archive]', error.message);
       deps.sendJson(res, 503, { error: 'news archive unavailable' });
@@ -587,6 +588,9 @@ exports.createService = function (deps) {
   }
 
   async function filterNewsIndex(data, params) {
+    const edits = deps.editorial?.snapshot();
+    const apply = (item, key = articleKey(item)) => deps.editorial.apply('news', item, key, edits);
+    if (edits?.rows.length) data = { ...data, information_list: data.information_list.map(item => apply(item)) };
     const query = params && params.get('q');
     if (!query) return data;
     const copy = { ...data };
@@ -642,7 +646,8 @@ exports.createService = function (deps) {
         const id = key.replace(/^official-/, '');
         if (hits.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key) ||
             (key.startsWith('update-') && !indexed.has(id))) continue;
-        const item = indexed.get(id) || { announce_id: id, title: row.original_title, title_zh: row.translated_title, ...row.metadata };
+        const archived = { announce_id: id, title: row.original_title, title_zh: row.translated_title, ...row.metadata };
+        const item = indexed.get(id) || (edits?.rows.length ? apply(archived, key) : archived);
         let excerpt = '';
         for (const [body, prefix] of [[row.chinese_text, ''], [row.japanese_text, '原文：']]) {
           const lines = (body || '').split(/[\n。！？]/u);
@@ -665,8 +670,9 @@ exports.createService = function (deps) {
   }
 
   function newsIndexOptions(data, params, options) {
-    if (!params || !params.get('q')) return options;
-    return { ...options, etag: '"news-' + deps.crypto.createHash('sha1').update(JSON.stringify(data)).digest('hex').slice(0, 12) + '"' };
+    if (!deps.editorial && !params?.get('q')) return options;
+    return { ...options, ...(deps.editorial && { cacheControl: 'public, no-cache' }),
+      etag: '"news-' + deps.crypto.createHash('sha1').update(JSON.stringify(data)).digest('hex').slice(0, 12) + '"' };
   }
 
   async function handleNewsIndex(res, params) {
@@ -785,7 +791,19 @@ exports.createService = function (deps) {
         }).slice(0, Math.max(3, updates.length)).map(({id, date, title, source_name}) => ({id, date, title, source_name}));
       } catch (error) { console.error('[news:related]', error.message); }
     }
+    if (result.detail && deps.editorial) result.detail = deps.editorial.apply('news', result.detail, key);
     return result;
+  }
+
+  async function editorialBase(key) {
+    if (!/^(?:(?:official|lantis)-[1-9]\d*|update-[a-z0-9-]{1,120})$/.test(key) || deps.newsContent.isRemoved(key)) return null;
+    const data = await archive.request(key.startsWith('update-') ? 'get_published_source_article' : 'get', { key });
+    if (data?.detail) return applyArticleEdits(data).detail;
+    reloadNewsSnapshotIfNewer();
+    reloadLantisIfNewer();
+    const listed = newsIndexCache.data?.information_list.find(item => articleKey(item) === key) ||
+      lantisNewsItems().find(item => articleKey(item) === key);
+    return listed && deps.newsContent.apply(listed);
   }
 
   function handleNewsDetail(req, res, params) {
@@ -838,13 +856,15 @@ exports.createService = function (deps) {
     reloadLantisIfNewer();
     ensureLantisFresh();
     // Serve the last complete CD snapshot immediately (same shape as the news index).
-    const items = await archivedTitles(lantisNewsItems(), false);
+    const listed = await archivedTitles(lantisNewsItems(), false);
+    const edits = deps.editorial?.snapshot();
+    const items = edits?.rows.length ? listed.map(item => deps.editorial.apply('news', item, articleKey(item), edits)) : listed;
     deps.sendJson(
       res,
       200,
       { response_code: 1, information_list: items },
       {
-        cacheControl: "public, max-age=60, stale-while-revalidate=300",
+        cacheControl: deps.editorial ? 'public, no-cache' : "public, max-age=60, stale-while-revalidate=300",
         etag:
           '"lantis-' +
           deps.crypto
@@ -936,7 +956,7 @@ exports.createService = function (deps) {
     translateArchivedNews,
     close() { archive.close(); },
     handleNewsIndex,
-    handleNewsDetail,
+    handleNewsDetail, editorialBase,
     handleLantisNews,
     handleLantisDetail,
     reloadLantis,

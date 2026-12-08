@@ -567,3 +567,46 @@ body.ui-theme-dark .news-excerpt mark {
 body.ui-theme-dark .related-news .related-news-source {
     color: var(--ink-3);
 }
+
+/* Account surfaces & controls in night campaign theme */
+body.ui-theme-dark .account-modal-dialog,
+body.ui-theme-dark .hub-main,
+body.ui-theme-dark .account-sheet-handle,
+body.ui-theme-dark .contribute-surface,
+body.ui-theme-dark .contribute-contact-card,
+body.ui-theme-dark .editorial-drawer,
+body.ui-theme-dark .editorial-sub-bar {
+    background: var(--surface-panel);
+    box-shadow: var(--shadow-panel);
+}
+body.ui-theme-dark .hub-sidebar,
+body.ui-theme-dark .settings-list,
+body.ui-theme-dark .account-fav-card,
+body.ui-theme-dark .account-notice-card,
+body.ui-theme-dark .account-submission-card {
+    background: var(--surface-subtle);
+}
+body.ui-theme-dark .hub-nav button.active,
+body.ui-theme-dark .account-auth-switch button.active {
+    background: var(--surface-panel);
+    color: var(--ink-1);
+}
+body.ui-theme-dark .editorial-bar {
+    background: var(--surface-glass);
+    border-color: var(--hairline-strong);
+}
+body.ui-theme-dark .account-type {
+    background: var(--surface-raised);
+    color: var(--accent-primary);
+}
+body.ui-theme-dark .account-type.status-unread {
+    background: color-mix(in srgb, var(--accent-secondary) 22%, transparent);
+    color: var(--accent-secondary-end);
+}
+body.ui-theme-dark .account-status {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+}
+body.ui-theme-dark .account-danger {
+    color: var(--accent-secondary-end);
+}

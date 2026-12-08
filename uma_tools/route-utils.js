@@ -127,6 +127,7 @@
     if (area === 'database') return ['venues', 'horses', 'jockeys', 'staff', 'other', 'relationships'].includes(group) && !section;
     if (area === 'resources') return group === 'videos' && !id;
     if (area === 'contribute') return ['contact', 'fix'].includes(group) && !id;
+    if (area === 'account') return (!group || ['login', 'progress', 'follows', 'notifications', 'submissions', 'settings', 'review'].includes(group)) && !id;
     if (area === 'legal') return ['privacy', 'terms'].includes(group) && !id;
     return ['live', 'database', 'video'].includes(area) && !unit;
   }
@@ -146,6 +147,7 @@
     normalizeSection: normalizeSection,
     resolve: resolve,
     home: function () { return prefix + '/'; },
+    account: function (section) { return prefix + '/account' + (section ? '/' + part(section) : ''); },
     news: function (id) { return prefix + '/news' + (id ? '/' + part(id) : ''); },
     events: function (id, sessionId) {
       const base = prefix + '/events' + (id ? '/' + part(id) : '');

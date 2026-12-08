@@ -12,6 +12,7 @@ export const template = `
                     <div v-if="voiceDetail.photo" class="entity-cover portrait-cover"><img v-media-src="voiceDetail.photo" :alt="voiceDetail.zh" fetchpriority="high"></div>
                     <div class="entity-intro">
                         <span class="entity-kind">声优</span><h1>{{ voiceDetail.zh }}</h1><p class="entity-reading">{{ voiceDetail.ja }}</p>
+                        <account-actions kind="voice" :entity="voiceDetail.id" :title="voiceDetail.zh"></account-actions>
                         <div class="performer-chip-list">
                             <a v-for="role in voiceDetail.roles" :key="role.id" class="performer-chip character-chip" :style="{'--chip-color':role.main}" :href="routes.characters(role.id)" @click="internalLink($event, () => openCharacter(role.id))"><img v-if="role.img" v-media-src="role.img" alt=""><span>{{ role.zh }}</span></a>
                         </div>

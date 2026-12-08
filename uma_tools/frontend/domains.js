@@ -27,7 +27,7 @@ export function createDomains(env) {
           "relPageCount",
         ],
         anime: ["animeDetail", "animeSection", "animeUnitDetail"],
-        environment: ["api", "computed", "reactive", "ref", "routes", "watch"],
+        environment: ["accountFeatures", "api", "computed", "reactive", "ref", "routes", "watch"],
         routing: [
           "beginEntityNavigation",
           "clearEntityDetails",

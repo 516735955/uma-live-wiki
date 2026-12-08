@@ -30,6 +30,7 @@ export const template = `
                     <div class="entity-intro">
                         <span class="entity-kind">歌曲</span>
                         <h1>{{ songDetail.title }}</h1>
+                        <account-actions kind="song" :entity="songDetail.id" :title="songDetail.title"></account-actions>
                         <entity-actions v-if="playableSongRelease(songDetail)" size="hero" :playing="isActive(playableSongRelease(songDetail).release.audio_url)" play-label="播放这首歌" add-label="加入播放列表" @play="playSongPrimary" @add="addSongPrimary"></entity-actions>
                     </div>
                 </div>

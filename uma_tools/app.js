@@ -4,6 +4,8 @@ import { registerPages } from "/uma_tools/frontend/pages.js";
 import { createDomains } from "/uma_tools/frontend/domains.js";
 import { installNavigationPrefetch } from '/uma_tools/frontend/navigation-prefetch.js';
 import { installUiMotion } from '/uma_tools/frontend/ui-motion.js';
+import * as accountFeatures from '/uma_tools/frontend/account-state.js';
+import { registerAccountControls } from '/uma_tools/frontend/account-controls.js';
 
 const { createApp, ref, reactive, computed, watch } = Vue;
 const api = window.UmaApi;
@@ -16,6 +18,7 @@ const umaApp = createApp({
       Vue,
       api,
       routes,
+      accountFeatures,
       LANG_PREFIX,
       ref,
       reactive,
@@ -26,11 +29,13 @@ const umaApp = createApp({
   },
   provide() {
     return {
+      umaAccount: accountFeatures,
       animeArtwork: this.animeArtwork,
       animePeople: () => this.animeCatalog.people,
     };
   },
   mounted() {
+    accountFeatures.startAccount();
     const boot = document.getElementById("app-boot");
     if (boot?.hasAttribute('data-album-entry')) {
       const removeBoot = () => {
@@ -143,6 +148,7 @@ const umaApp = createApp({
   beforeUnmount() { this.stopNavigationPrefetch?.(); this.stopUiMotion?.(); },
 });
 registerComponents(umaApp, routes);
+registerAccountControls(umaApp, routes);
 umaApp.directive('media-src', {
   mounted(element, binding) { window.UmaMedia.apply(element, binding.value); },
   beforeUpdate(element, binding) {

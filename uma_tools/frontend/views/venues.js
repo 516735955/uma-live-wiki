@@ -56,6 +56,7 @@ export const template = `
                 <div v-if="venueHeroLinks(venueDetail).length" class="hero-chip-row venue-hero-links">
                     <a v-for="link in venueHeroLinks(venueDetail)" :key="link.label" class="horse-link-chip" :href="link.url" :title="link.title" target="_blank" rel="noopener"><img v-if="link.icon" class="venue-link-logo" :src="link.icon" alt="" aria-hidden="true">{{ link.label }}${externalIcon}</a>
                 </div>
+                <account-actions kind="venue" :entity="venueDetail.id" :title="venueLabel(venueDetail)"></account-actions>
             </div>
         </div>
         <section v-if="venueDetail.localization?.description_zh || venueDetail.localization?.notes_zh || venueCapacityLabel(venueDetail) || venueEnglishName(venueDetail) || venueAliasRows(venueDetail).length || venueNameHistory(venueDetail).length || venueDetail.profile?.screen_count" class="entity-section venue-section">

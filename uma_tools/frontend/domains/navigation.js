@@ -220,12 +220,6 @@ export function createNavigation(deps) {
         { key: "other", label: "其他", path: deps.routes.other() },
       ],
     },
-    {
-      key: "links",
-      label: "友链",
-      icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6M7.5 17.5l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0M16.5 6.5l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"/></svg>',
-      path: deps.routes.links(),
-    },
   ];
 
   const historyKindOptions = [
@@ -268,12 +262,16 @@ export function createNavigation(deps) {
   const fixDone = deps.ref(false);
 
   const fixSendState = deps.ref("");
+  const fixError = deps.ref('');
+  let signedDraft = '';
+  let signedKey = '';
   let fixAutoPage = '';
   const homeSummaryError = deps.ref('');
   function resetFixState() {
     if (fixSendState.value === 'sending') return;
     fixDone.value = false;
     fixSendState.value = '';
+    fixError.value = '';
   }
   deps.watch(fix, function () {
     if (fixSendState.value === 'ok') resetFixState();
@@ -287,6 +285,7 @@ export function createNavigation(deps) {
       const url = new URL(anchor.href, window.location.href);
       const path = url.pathname + url.search;
       if (url.origin === window.location.origin && path.startsWith('/zh-Hans/') && path !== window.location.pathname + window.location.search) {
+        if (path === deps.routes.contribute('fix')) captureFixPage();
         closeNavGroup();
         const title = anchor.querySelector('.music-card-copy b,.news-hero-title,.news-item-title')?.textContent.trim() || '';
         return deps.navigateTo(path, false, title);
@@ -337,7 +336,34 @@ export function createNavigation(deps) {
       fixSendState.value === "ok"
     )
       return;
+    const account = deps.accountFeatures?.account;
+    if (!account?.user && fixError.value && signedDraft) {
+      fixError.value = '请重新登录后继续提交这条订正。';
+      return;
+    }
     fixSendState.value = "sending";
+    fixError.value = '';
+    if (account?.user) {
+      const submittedDraft = JSON.stringify(fix);
+      const identity = account.user.email + '\0' + submittedDraft;
+      if (identity !== signedDraft) {
+        signedDraft = identity;
+        signedKey = crypto.randomUUID();
+      }
+      return deps.accountFeatures.accountRequest('/submissions', {
+        method: 'POST',
+        body: { key: signedKey, page: fix.page, category: fix.kind || 'k6',
+          entry: [fix.title, fix.entry].filter(Boolean).join(' · ').slice(0, 250), field: fix.field,
+          description: fix.body, source: fix.src, agree: fix.agree },
+      }).then(() => {
+        fixDone.value = JSON.stringify(fix) === submittedDraft;
+        fixSendState.value = fixDone.value ? 'ok' : '';
+      }).catch(error => {
+        fixDone.value = false;
+        fixError.value = error.message;
+        fixSendState.value = 'error';
+      });
+    }
     const k = {
       k1: "资料错误",
       k2: "缺少资料",
@@ -392,11 +418,15 @@ export function createNavigation(deps) {
       }).finally(() => clearTimeout(deadline));
   }
 
-  function goContributeFix() {
+  function captureFixPage() {
     if (isAtomicView() && (!fix.page || fix.page === fixAutoPage)) {
       fix.page = window.location.href;
       fixAutoPage = fix.page;
     }
+  }
+
+  function goContributeFix() {
+    captureFixPage();
     deps.beginEntityNavigation();
     resetFixState();
     home.value = false;
@@ -523,14 +553,12 @@ export function createNavigation(deps) {
 
   const breadcrumbItems = deps.computed(function () {
     const items = [{ label: "首页", path: deps.routes.home() }];
-    if (activeTab.value === "contribute")
-      return items.concat([{ label: "参与共建" }, { label: "资料订正" }]);
-    if (activeTab.value === "contribute-contact")
-      return items.concat([{ label: "参与共建" }, { label: "联系我们" }]);
-    if (activeTab.value === "legal-privacy")
-      return items.concat([{ label: "法律告知" }, { label: "隐私政策" }]);
-    if (activeTab.value === "legal-terms")
-      return items.concat([{ label: "法律告知" }, { label: "使用条款" }]);
+    if (activeTab.value === "links")
+      return items.concat([{ label: "友情链接" }]);
+    if (activeTab.value === "contribute" || activeTab.value === "contribute-contact")
+      return items.concat([{ label: "参与共建" }]);
+    if (activeTab.value === "legal-privacy" || activeTab.value === "legal-terms")
+      return items.concat([{ label: "法律声明" }]);
     if (!isAtomicView()) return [];
     if (deps.newsDetail.value)
       return items.concat([
@@ -805,7 +833,7 @@ export function createNavigation(deps) {
                 other:
                   deps.otherSection.value === "horses" ? "原型马" : "资料库",
               }[dbView.value]
-            : { news: "新闻", live: "活动", links: "友链" }[activeTab.value];
+            : { news: "新闻", live: "活动", links: "友情链接" }[activeTab.value];
         return home.value
           ? "赛马娘演出综合站"
           : [entity || directory, entity && section, "赛马娘演出综合站"]
@@ -858,6 +886,7 @@ export function createNavigation(deps) {
     fixDone,
     fixMailto,
     fixSendState,
+    fixError,
     fixTitleOptions,
     goContributeContact,
     goContributeFix,

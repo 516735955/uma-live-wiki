@@ -11,11 +11,12 @@ exports.createService = function (deps) {
   async function serveAlbumPage(req, res) {
     const index = deps.path.join(deps.ROOT, deps.INDEX_FILE);
     try {
-      const [stat, data] = await Promise.all([
+      const params = new URLSearchParams({ page: '1', page_size: '30', sort: 'newest' });
+      const [stat, { data, revision: editorialRevision }] = await Promise.all([
         deps.fs.promises.stat(index),
-        deps.catalogStore.albums(new URLSearchParams({ page: '1', page_size: '30', sort: 'newest' }))
+        deps.albumListing ? deps.albumListing(params) : deps.catalogStore.albums(params).then(data => ({ data, revision: '' })),
       ]);
-      const revision = stat.mtimeMs + ':' + stat.size + ':' + data.build_id;
+      const revision = stat.mtimeMs + ':' + stat.size + ':' + data.build_id + ':' + editorialRevision;
       if (albumPage?.revision !== revision) {
         const body = deps.fs.promises.readFile(index, 'utf8').then(html => Buffer.from(albumEntry(html, data)));
         albumPage = { revision, body, gzip: undefined };
@@ -80,6 +81,8 @@ exports.createService = function (deps) {
           { commit: deps.releaseInfo.commit },
           { cacheControl: "no-store" },
         );
+      if (deps.handleAccount && urlPath.startsWith('/api/account/'))
+        return deps.handleAccount(req, res, urlPath, params);
       if (req.method === "GET" && urlPath === "/api/news-index")
         return deps.handleNewsIndex(res, params);
       if (req.method === "GET" && urlPath === "/api/home-summary")
@@ -145,6 +148,16 @@ exports.createService = function (deps) {
         res.writeHead(405, { Allow: 'GET, HEAD' });
         return res.end();
       }
+      if (deps.characterScript && /^\/data\/character_(?:index|detail)_data\.js$/.test(urlPath)) {
+        return deps.characterScript(deps.path.basename(urlPath)).then(body => {
+          if (body === null) return deps.serveFile(deps.path.join(deps.ROOT, urlPath), req, res);
+          res.writeHead(200, {
+            'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache',
+            'X-Content-Type-Options': 'nosniff', 'Content-Length': Buffer.byteLength(body),
+          });
+          res.end(req.method === 'HEAD' ? undefined : body);
+        });
+      }
 
       if (urlPath === "/") {
         res.writeHead(302, {
@@ -194,7 +207,7 @@ exports.createService = function (deps) {
         deps.sendJson(res, 503, { error: 'request temporarily unavailable' });
       });
     });
-    server.listen(deps.PORT, () => {
+    server.listen(deps.PORT, deps.bindHost, () => {
       console.log(
         "Serving " + deps.ROOT + "  ->  http://localhost:" + deps.PORT + "/",
       );

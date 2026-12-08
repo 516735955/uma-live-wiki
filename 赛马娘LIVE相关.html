@@ -78,6 +78,7 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
 <link rel="stylesheet" href="/uma_tools/frontend/styles/media-overlay.css">
 <link rel="stylesheet" href="/uma_tools/frontend/styles/responsive-mobile.css">
 <link rel="stylesheet" href="/uma_tools/frontend/styles/theme-night.css">
+<link rel="stylesheet" href="/uma_tools/frontend/styles/account.css">
 <script defer src="/uma_tools/context-navigation.js"></script>
 </head>
 <body>
@@ -114,6 +115,7 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
                 </div>
             </nav>
         </div>
+        <account-nav class="account-nav-home" :route-ready="routeReady && !navigationPending"></account-nav>
         <div class="home-hero" :class="{ 'home-hero-daring-tact': daringTactHeroActive }">
             <daring-tact-hero v-if="daringTactHeroActive" @open-character="navNavigate(daringTactHref())"></daring-tact-hero>
         </div>
@@ -138,6 +140,7 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
                 </div>
             </div>
         </nav>
+        <account-nav class="account-nav-sub" :route-ready="routeReady && !navigationPending"></account-nav>
     </header>
 
     <div class="container" v-if="!home">
@@ -238,6 +241,10 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
             <contribute-fix-page></contribute-fix-page>
         </div>
 
+        <div v-if="activeTab==='account'" id="tab-account" class="tab-content active">
+            <account-page :key="routeReady && !navigationPending ? navigatePath() : ''"></account-page>
+        </div>
+
         <div id="tab-contribute-contact" v-if="activeTab==='contribute-contact'" class="tab-content active">
             <contribute-contact-page></contribute-contact-page>
         </div>
@@ -247,7 +254,7 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
                 <header class="entity-hero music-archive-hero entity-hero-text info-hero">
                     <div class="entity-intro">
                         <span class="entity-kind">法律声明</span>
-                        <h1>使用条款与隐私政策</h1>
+                        <h1>法律声明</h1>
                     </div>
                 </header>
                 <nav class="entity-tabs" aria-label="法律文档切换">
@@ -271,15 +278,10 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
                     <div class="footer-brand-sub">UMAMUSUME LIVE WIKI</div>
                     <p>由同好共同维护的非官方演出与音乐资料库</p>
                 </div>
-                <div class="footer-cols">
-                <div class="footer-col">
-                    <div class="footer-col-title">参与共建</div>
-                    <a class="footer-link" href="/zh-Hans/contribute/fix" @click="internalLink($event, goContributeFix)">资料订正与联系</a>
-                </div>
-                <div class="footer-col">
-                    <div class="footer-col-title">法律声明</div>
-                    <a class="footer-link" href="/zh-Hans/legal/terms" @click="internalLink($event, () => goLegal('terms'))">使用条款与隐私政策</a>
-                </div>
+                <div class="footer-cols footer-pages">
+                    <a class="footer-page-link" href="/zh-Hans/links" @click="internalLink($event, () => navNavigate('/zh-Hans/links'))">友情链接</a>
+                    <a class="footer-page-link" href="/zh-Hans/contribute/fix" @click="internalLink($event, goContributeFix)">参与共建</a>
+                    <a class="footer-page-link" href="/zh-Hans/legal/terms" @click="internalLink($event, () => goLegal('terms'))">法律声明</a>
                 </div>
                 <div class="footer-community">
                     <span>同好交流</span>
@@ -301,6 +303,8 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
         @cycle-mode="cyclePlayerMode" @dismiss="dismissPlayer" @retry="retryPlayer"
         @remove-item="removeQueueItem" @move-item="moveQueueItem" @clear="clearQueue" @open-voice="openVoice" @open-song="openPlayerSong"></audio-dock>
     <button v-if="backTopVisible && !home" class="back-to-top" type="button" @click="backToTop" aria-label="返回顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+    <account-modal></account-modal>
+    <editorial-dock></editorial-dock>
 
 </div>
 

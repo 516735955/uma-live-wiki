@@ -1,0 +1,557 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFile } = require('node:child_process');
+const { createHash, randomUUID } = require('node:crypto');
+const { isIP } = require('node:net');
+const routes = require('./route-utils');
+const { openAccountStore, sessionSeconds } = require('./account-store');
+const { createAccountCatalog, validEntity, validEntityId } = require('./account-catalog');
+const { accountChallenges, solveAccountChallenge } = require('./account-challenge');
+const { createEditorial, schema, validatePatch } = require('./editorial-overrides');
+
+const API = '/api/account';
+const maxBody = 96 * 1024;
+const avatarBody = 4 * 1024 * 1024;
+const avatarRaw = 3 * 1024 * 1024;
+const avatarFilename = /^[a-f0-9]{32}\.webp$/;
+const reviewStatuses = new Set(['received', 'checking', 'needs_info', 'accepted', 'closed']);
+const categories = new Set(['k1', 'k2', 'k3', 'k4', 'k5', 'k6']);
+const defaultMaintainers = ['516735955@qq.com', 'alaemiryoung@163.com'];
+const defaultAdminPassword = process.env.UMA_ACCOUNT_DEFAULT_ADMIN_PASSWORD || '123456';
+
+class AccountError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function check(condition, status, message) {
+  if (!condition) throw new AccountError(status, message);
+}
+
+function clean(value, max) {
+  check(value == null || typeof value === 'string' && value.length <= max && !value.includes('\0'), 400, '请检查填写内容和长度。');
+  return value?.trim() || '';
+}
+
+function emailAddress(value) {
+  const email = clean(value, 254).toLowerCase();
+  check(/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email), 400, '请填写有效的邮箱地址。');
+  return email;
+}
+
+function sourceLink(value) {
+  const raw = clean(value, 1000);
+  if (!raw) return '';
+  let url;
+  try { url = new URL(raw); } catch {}
+  check(url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password, 400, '来源请填写完整的网页链接。');
+  return url.href;
+}
+
+function sitePage(value, origin) {
+  const raw = clean(value, 1500);
+  let url;
+  try { url = new URL(raw, origin); } catch {}
+  check(raw && url && url.origin === origin && (routes.isPagePath(url.pathname) || parseAtomicTarget(url.pathname)) &&
+    !url.username && !url.password && !url.pathname.startsWith('/zh-Hans/account'),
+  400, '请填写本站的相关资料页面地址。');
+  return url.pathname + url.search + url.hash;
+}
+
+const atomicKinds = {
+  'database/characters': 'character', 'database/voice-actors': 'voice',
+  'music/songs': 'song', 'music/albums': 'album', events: 'event',
+  'database/anime': 'anime', 'database/horses': 'horse', 'database/venues': 'venue', news: 'news',
+};
+
+function parseAtomicTarget(pagePath) {
+  if (typeof pagePath !== 'string' || !pagePath.startsWith('/') || pagePath.startsWith('//')) return null;
+  const pathname = pagePath.split(/[?#]/, 1)[0].replace(/\/+$/, '');
+  const localized = pathname.startsWith(routes.prefix + '/') ? pathname : routes.prefix + pathname;
+  const segments = localized.slice(routes.prefix.length + 1).split('/');
+  const groupSize = ['database', 'music'].includes(segments[0]) ? 2 : 1;
+  const group = segments.slice(0, groupSize).join('/');
+  const kind = Object.hasOwn(atomicKinds, group) ? atomicKinds[group] : null;
+  if (!kind || !segments[groupSize] || !routes.isPagePath(localized)) return null;
+  let entity;
+  try { entity = decodeURIComponent(segments[groupSize]); } catch { return null; }
+  return validEntityId(entity) ? { kind, entity } : null;
+}
+
+function withTargets(rows) {
+  return rows.map(row => ({ ...row, target: parseAtomicTarget(row.page) }));
+}
+
+function clientKey(value) {
+  check(typeof value === 'string' && /^[a-f0-9-]{36}$/i.test(value), 400, '请重新提交表单。');
+  return value;
+}
+
+async function jsonBody(req, limit = maxBody, overflowStatus = 413) {
+  check(req.headers['content-type']?.split(';')[0].trim() === 'application/json', 415, '请使用本站表单提交。');
+  check(Number(req.headers['content-length'] || 0) <= limit, overflowStatus, '提交内容过长。');
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    bytes += chunk.length;
+    if (bytes > limit) {
+      req.resume();
+      throw new AccountError(overflowStatus, '提交内容过长。');
+    }
+    chunks.push(chunk);
+  }
+  let body;
+  try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch {}
+  check(body && typeof body === 'object' && !Array.isArray(body), 400, '请求内容格式错误。');
+  return body;
+}
+
+async function normalizeAvatar(image) {
+  const match = typeof image === 'string' && /^data:image\/[a-z0-9.+-]+;base64,([a-z0-9+/]+={0,2})$/i.exec(image);
+  check(match, 400, '请选择有效的图片。');
+  const bytes = Buffer.from(match[1], 'base64');
+  check(bytes.length && bytes.length <= avatarRaw && bytes.toString('base64') === match[1],
+    400, '请选择不超过 3 MB 的有效图片。');
+  const filename = createHash('sha256').update(bytes).digest('hex').slice(0, 32) + '.webp';
+  const webp = await new Promise((resolve, reject) => {
+    const child = execFile('python3', [path.join(__dirname, 'account-avatar.py')],
+      { encoding: 'buffer', timeout: 10000, maxBuffer: 512 * 1024 }, (error, stdout) => {
+        if (!error) resolve(stdout);
+        else reject(error.code === 2 ? new AccountError(400, '请选择有效的图片。') : error);
+      });
+    child.stdin.on('error', () => {});
+    child.stdin.end(bytes);
+  });
+  return { filename, webp };
+}
+
+function renderVerificationEmail(code) {
+  return `<!doctype html>
+<html lang="zh-Hans">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:28px 16px;background:#f3f5fb;font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,-apple-system,sans-serif;color:#161f3d;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e1e6f4;box-shadow:0 12px 32px rgba(22,36,92,0.08);">
+    <tr>
+      <td style="padding:22px 28px;background:linear-gradient(135deg,#3157ed 0%,#213aa8 100%);color:#ffffff;">
+        <div style="font-size:17px;font-weight:800;letter-spacing:0.08em;line-height:1.25;">赛马娘演出综合站</div>
+        <div style="margin-top:4px;font-size:11px;font-weight:700;letter-spacing:0.18em;color:rgba(255,255,255,0.82);">UMAMUSUME LIVE WIKI</div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 28px 24px;">
+        <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#edf2fc;color:#213aa8;font-size:12px;font-weight:700;">邮箱安全验证</div>
+        <h1 style="margin:14px 0 8px;font-size:21px;font-weight:700;color:#161f3d;line-height:1.35;">你的登录验证码</h1>
+        <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#525f7d;">请在页面中输入以下 6 位数字验证码完成登录或首次注册。验证码将在 <strong style="color:#161f3d;">10 分钟</strong> 内有效。</p>
+        <div style="padding:20px 16px;border-radius:14px;background:#f7f9fe;border:1px solid #d5dff8;text-align:center;">
+          <span style="font-size:34px;font-weight:800;letter-spacing:10px;color:#3157ed;font-variant-numeric:tabular-nums;padding-left:10px;">${code}</span>
+        </div>
+        <p style="margin:20px 0 0;font-size:13px;line-height:1.65;color:#7b87a3;">请勿向任何人转发此验证码。若非本人操作，直接忽略本邮件即可，你的账号安全不受影响。</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:14px 28px 18px;border-top:1px solid #eef1f8;background:#fafbfe;font-size:12px;color:#7b87a3;text-align:center;">
+        赛马娘演出综合站 · 非官方演出与音乐资料库
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function createCodeMailer(key, from) {
+  return async (email, code) => {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST', redirect: 'error',
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from, to: [email], subject: '赛马娘演出综合站 · 登录验证码',
+        html: renderVerificationEmail(code),
+        text: '你的赛马娘演出综合站登录验证码是 ' + code + '，10 分钟内有效。若非本人操作，可忽略本邮件。',
+      }),
+      signal: AbortSignal.timeout(9000),
+    });
+    if (response.body) await response.body.cancel();
+    if (!response.ok) throw new Error('mail delivery unavailable');
+  };
+}
+
+function accountConfig(env, root) {
+  if (env.UMA_ACCOUNT_ENABLED !== '1') return null;
+  const config = {
+    origin: env.UMA_ACCOUNT_ORIGIN,
+    file: env.UMA_ACCOUNT_DB,
+    secret: env.UMA_ACCOUNT_SECRET,
+    mailKey: env.UMA_ACCOUNT_MAIL_KEY,
+    from: env.UMA_ACCOUNT_MAIL_FROM,
+    turnstileSiteKey: env.UMA_ACCOUNT_TURNSTILE_SITE_KEY || '',
+    turnstileSecret: env.UMA_ACCOUNT_TURNSTILE_SECRET || '',
+    maintainers: new Set([
+      ...defaultMaintainers,
+      ...(env.UMA_ACCOUNT_MAINTAINERS || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean),
+    ]),
+    production: env.NODE_ENV === 'production',
+  };
+  let url;
+  try { url = new URL(config.origin); } catch {}
+  const secure = url?.protocol === 'https:';
+  const local = url?.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname);
+  if (Boolean(config.turnstileSiteKey) !== Boolean(config.turnstileSecret)) throw new Error('Turnstile requires both site key and secret');
+  if (url?.origin !== config.origin || !(secure || !config.production && local) ||
+      !config.file || !path.isAbsolute(config.file) || !config.secret || Buffer.byteLength(config.secret) < 32 ||
+      !config.mailKey || !config.from) throw new Error('Account service configuration is incomplete');
+  fs.mkdirSync(path.dirname(config.file), { recursive: true, mode: 0o700 });
+  const filePath = path.join(fs.realpathSync(path.dirname(config.file)), path.basename(config.file));
+  const relative = path.relative(root, fs.existsSync(filePath) ? fs.realpathSync(filePath) : filePath);
+  if (!relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)) {
+    throw new Error('Account database must be outside the public site tree');
+  }
+  if (fs.existsSync(filePath) && fs.lstatSync(filePath).isSymbolicLink()) throw new Error('Account database must not be a symlink');
+  return { ...config, file: filePath, secure };
+}
+
+function createAccountService({ config, catalogStore, animeStore, horseStore, dataDir, loadNews, sendCode,
+  clock = () => Math.floor(Date.now() / 1000) }) {
+  const store = config ? openAccountStore(config.file, config.secret, clock) : null;
+  if (store) store.seedAccounts(defaultMaintainers, defaultAdminPassword);
+  const editorial = createEditorial({ store, dataDir, catalogStore, animeStore, horseStore, loadNews });
+  const challenges = store && accountChallenges(config.secret, clock, store.consumeChallenge);
+  const catalog = config ? createAccountCatalog({ catalogStore, editorial }) : null;
+  const deliver = sendCode || (config && createCodeMailer(config.mailKey, config.from));
+  const cookieName = config?.secure ? '__Host-uma_session' : 'uma_local_session';
+  const avatarDir = config && path.join(path.dirname(config.file), 'avatars');
+  const character = row => ({
+    id: row.id, zh: row.zh || '', ja: row.ja || '', image: row.av || row.img || '', color: row.main || '',
+  });
+  const characterFor = (characters, id) => {
+    const row = characters.get(id);
+    return row && character(editorial.apply('character', row));
+  };
+  async function profile(user) {
+    if (!user) return null;
+    const avatarKind = user.avatar_kind;
+    const avatarValue = user.avatar_value;
+    const characters = user.oshi_character || avatarKind === 'character' ? (await catalogStore.get()).charactersById : null;
+    const oshi = characters && characterFor(characters, user.oshi_character);
+    const { id, zh, image, color } = oshi || {};
+    const avatar = avatarKind === 'upload' && avatarFilename.test(avatarValue) ? API + '/avatar/' + avatarValue
+      : avatarKind === 'character' ? characterFor(characters, avatarValue)?.image || '' : '';
+    return { email: user.email, maintainer: config.maintainers.has(user.email), hasPassword: user.has_password,
+      avatar, avatarKind, avatarValue, oshi: oshi ? { id, zh, image, color } : null };
+  }
+
+  function cleanupAvatar(filename) {
+    if (!avatarFilename.test(filename)) return;
+    try {
+      store.removeUnusedAvatar(filename, () => fs.rmSync(path.join(avatarDir, filename), { force: true }));
+    } catch (error) {
+      console.error('[account] avatar cleanup unavailable', error.code || 'error');
+    }
+  }
+
+  function publishAvatar(filename, webp) {
+    fs.mkdirSync(avatarDir, { recursive: true, mode: 0o700 });
+    const destination = path.join(avatarDir, filename);
+    if (fs.existsSync(destination)) return;
+    const temporary = path.join(avatarDir, '.' + randomUUID());
+    try {
+      fs.writeFileSync(temporary, webp, { mode: 0o600, flag: 'wx' });
+      fs.renameSync(temporary, destination);
+    } finally {
+      fs.rmSync(temporary, { force: true });
+    }
+  }
+  const tokenFor = req => {
+    const values = (req.headers.cookie || '').split(';').map(part => part.trim())
+      .filter(part => part.startsWith(cookieName + '=')).map(part => part.slice(cookieName.length + 1));
+    return values.length === 1 && /^[a-zA-Z0-9_-]{43}$/.test(values[0]) ? values[0] : '';
+  };
+  const cookie = (token, seconds) => cookieName + '=' + token + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + seconds +
+    (config.secure ? '; Secure' : '');
+
+  async function personalState(user) {
+    const rows = store.personal(user.id);
+    if (!rows.length) return { items: [], notifications: [] };
+    const data = await catalog.snapshot();
+    return {
+      items: rows.map(row => ({ ...row, ...(data.find(row.kind, row.entity) || { title: '资料已调整', href: '', image: '', subtitle: '' }) })),
+      notifications: data.notices(rows, store.reads(user.id), new Date(clock() * 1000)),
+    };
+  }
+
+  async function handle(req, res, pathname, query) {
+    const route = pathname.slice(API.length);
+    const send = (status, data) => {
+      if (res.destroyed) return;
+      res.writeHead(status, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(JSON.stringify(data));
+    };
+    try {
+      const token = tokenFor(req);
+      const method = req.method;
+      if (route === '/session' && method === 'GET') return send(200, {
+        enabled: !!store, user: await profile(store?.userForToken(token)), turnstileSiteKey: config?.turnstileSiteKey || '',
+      });
+      if (route === '/editorial/all' && method === 'GET') {
+        return send(200, { overrides: editorial.snapshot().rows });
+      }
+      check(store, 503, '登录功能暂未开放。');
+      if (method === 'GET' && route === '/characters') {
+        const { charactersById } = await catalogStore.get();
+        const state = editorial.snapshot();
+        return send(200, { items: [...charactersById.values()].map(row =>
+          character(editorial.apply('character', row, row.id, state))) });
+      }
+      if (method === 'GET' && route.startsWith('/avatar/')) {
+        const filename = route.slice('/avatar/'.length);
+        check(filename.length === 37 && avatarFilename.test(filename), 404, '头像不存在。');
+        let webp;
+        try { webp = await fs.promises.readFile(path.join(avatarDir, filename)); } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+          throw new AccountError(404, '头像不存在。');
+        }
+        res.writeHead(200, {
+          'Content-Type': 'image/webp',
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'",
+        });
+        return res.end(webp);
+      }
+      const forwarded = req.headers['x-real-ip'];
+      const peer = config.production && ['127.0.0.1', '::ffff:127.0.0.1', '::1'].includes(req.socket.remoteAddress) &&
+        typeof forwarded === 'string' && isIP(forwarded) ? forwarded : req.socket.remoteAddress || 'unknown';
+      if (method === 'GET' && route === '/challenge') return send(200, challenges.issue(peer));
+      let body = {};
+      if (method !== 'GET') {
+        check(req.headers.origin === config.origin &&
+          (req.headers['sec-fetch-site'] === undefined || req.headers['sec-fetch-site'] === 'same-origin'), 403, '请从本站页面提交。');
+        if (method === 'POST' && route === '/avatar') {
+          check(store.userForToken(token), 401, '请先登录。');
+          body = await jsonBody(req, avatarBody, 400);
+        } else {
+          body = await jsonBody(req);
+        }
+      }
+      if (method === 'POST' && ['/send-code', '/verify', '/login-password'].includes(route)) {
+        check(challenges.verify(body.proof, peer), 400, '安全验证未通过或已过期，请重试。');
+        if (config.turnstileSecret) {
+          const response = body.turnstileToken;
+          check(typeof response === 'string' && response.length > 0 && response.length <= 2048, 400, '请完成安全验证。');
+          let result;
+          try {
+            const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+              method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
+              body: new URLSearchParams({ secret: config.turnstileSecret, response, remoteip: peer }),
+            });
+            if (!verification.ok) throw new Error('Siteverify unavailable');
+            result = await verification.json();
+          } catch {
+            throw new AccountError(503, '安全验证暂时不可用，请稍后重试。');
+          }
+          check(result?.success === true && result.hostname === new URL(config.origin).hostname, 400, '安全验证未通过，请重试。');
+        }
+      }
+      if (method === 'POST' && route === '/send-code') {
+        const email = emailAddress(body.email);
+        const issue = store.issueCode(email, peer);
+        check(issue, 429, '请求过于频繁，请稍后再试。');
+        try { await deliver(email, issue.code); } catch {
+          store.invalidateCode(issue);
+          throw new AccountError(503, '验证码暂时无法发送，请稍后重试。');
+        }
+        return send(200, { sent: true });
+      }
+      if (method === 'POST' && route === '/verify') {
+        const email = emailAddress(body.email);
+        check(typeof body.code === 'string' && /^\d{6}$/.test(body.code), 400, '请输入六位验证码。');
+        check(body.password == null || typeof body.password === 'string', 400, '密码格式不正确。');
+        const initialPassword = body.password ?? '';
+        if (initialPassword) check(initialPassword.length >= 6 && initialPassword.length <= 128 && !initialPassword.includes('\0'), 400, '密码长度需在 6 到 128 位之间。');
+        const result = store.verifyCode(email, body.code, peer, token, initialPassword);
+        check(!result?.limited, 429, '请求过于频繁，请稍后再试。');
+        check(result, 400, '验证码错误、已过期或已用过。');
+        res.setHeader('Set-Cookie', cookie(result.token, sessionSeconds));
+        return send(200, { user: await profile(result.user) });
+      }
+      if (method === 'POST' && route === '/login-password') {
+        const email = emailAddress(body.email);
+        const password = typeof body.password === 'string' ? body.password : '';
+        check(password.length >= 1 && password.length <= 128 && !password.includes('\0'), 400, '请输入密码。');
+        const result = store.loginWithPassword(email, password, peer, token);
+        if (result?.retryAfter) res.setHeader('Retry-After', result.retryAfter);
+        check(!result?.limited, 429, '密码尝试次数过多，请稍后再试。');
+        check(result, 401, '邮箱或密码不正确。');
+        res.setHeader('Set-Cookie', cookie(result.token, sessionSeconds));
+        return send(200, { user: await profile(result.user) });
+      }
+      if (method === 'POST' && route === '/logout') {
+        store.revoke(token);
+        res.setHeader('Set-Cookie', cookie('', 0));
+        return send(200, { ok: true });
+      }
+      const user = store.userForToken(token);
+      check(user, 401, '请先登录。');
+      if (route === '/editorial' || route.startsWith('/editorial/')) {
+        check(config.maintainers.has(user.email), 403, '仅维护者可以编辑。');
+        if (method === 'GET' && route === '/editorial/schema') return send(200, schema);
+        if (route === '/editorial' && ['GET', 'PUT'].includes(method)) {
+          const kind = method === 'GET' ? query.get('kind') : body.kind;
+          const rawEntity = method === 'GET' ? query.get('entity') : body.entity;
+          check(typeof kind === 'string' && Object.hasOwn(schema, kind) && validEntityId(rawEntity), 400, '资料条目无效。');
+          const entity = kind === 'news' && /^[1-9]\d*$/.test(rawEntity) ? 'official-' + rawEntity : rawEntity;
+          if (method === 'GET') {
+            const baseRow = await editorial.base(kind, entity);
+            return send(200, {
+              kind, entity, allowedFields: schema[kind],
+              base: editorial.baseValues(kind, baseRow),
+              ...store.editorialState(kind, entity),
+            });
+          }
+          check(validatePatch(kind, body.patch), 400, '请检查字段、文字格式和长度。');
+          let resolution;
+          if (Object.hasOwn(body, 'resolveSubmissionId')) {
+            const id = body.resolveSubmissionId;
+            check(Number.isSafeInteger(id) && id > 0, 400, '订正记录编号无效。');
+            resolution = { id, reply: clean(body.resolveReply, 2000) };
+          }
+          const base = await editorial.base(kind, entity);
+          check(base, 404, '该资料条目不存在。');
+          check(store.userForToken(token), 401, '请先登录。');
+          const edited = store.editEditorial(kind, entity, body.patch, editorial.baseValues(kind, base), user.email, resolution);
+          check(edited, 404, '订正记录不存在。');
+          return send(200, { ok: true, ...edited });
+        }
+        if (method === 'POST' && route === '/editorial/revert') {
+          check(Number.isSafeInteger(body.auditId) && body.auditId > 0, 400, '历史记录编号无效。');
+          const row = store.auditEntry(body.auditId);
+          check(row, 404, '历史记录不存在。');
+          check(schema[row.kind]?.some(field => field.key === row.field), 400, '该字段已停止编辑。');
+          const base = await editorial.base(row.kind, row.entity);
+          check(store.userForToken(token), 401, '请先登录。');
+          return send(200, { ok: true, ...store.revertEditorial(row, editorial.baseValues(row.kind, base), user.email) });
+        }
+      }
+      if (method === 'POST' && route === '/password') {
+        const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+        const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+        check(newPassword.length >= 6 && newPassword.length <= 128 && !newPassword.includes('\0'), 400, '新密码长度需在 6 到 128 位之间。');
+        check(currentPassword.length <= 128 && !currentPassword.includes('\0'), 400, '当前密码不正确。');
+        const result = store.setPassword(user.id, token, currentPassword, newPassword);
+        check(result !== 'mismatch', 400, '当前密码不正确。');
+        check(result, 401, '请先登录。');
+        res.setHeader('Set-Cookie', cookie(result.token, sessionSeconds));
+        return send(200, { ok: true, hasPassword: true });
+      }
+      if (method === 'GET' && route === '/state') return send(200, await personalState(user));
+      if (method === 'PUT' && route === '/profile') {
+        const patch = {};
+        const { charactersById } = await catalogStore.get();
+        for (const field of ['oshi', 'avatarCharacter']) {
+          if (!Object.hasOwn(body, field)) continue;
+          const id = body[field];
+          check(id === null || typeof id === 'string' && charactersById.has(id), 400, '角色不存在。');
+          if (field === 'oshi') patch.oshi_character = id ?? '';
+          else Object.assign(patch, { avatar_kind: id === null ? '' : 'character', avatar_value: id ?? '' });
+        }
+        check(store.userForToken(token), 401, '请先登录。');
+        const updated = store.updateProfile(user.id, patch);
+        check(updated, 401, '请先登录。');
+        cleanupAvatar(updated.previousUpload);
+        return send(200, { user: await profile(updated.user) });
+      }
+      if (method === 'POST' && route === '/avatar') {
+        const { filename, webp } = await normalizeAvatar(body.image);
+        check(store.userForToken(token), 401, '请先登录。');
+        const updated = store.updateProfile(user.id, { avatar_kind: 'upload', avatar_value: filename },
+          () => publishAvatar(filename, webp));
+        check(updated, 401, '请先登录。');
+        cleanupAvatar(updated.previousUpload);
+        return send(200, { user: await profile(updated.user) });
+      }
+      if (method === 'DELETE' && route === '/profile') {
+        check(emailAddress(body.email) === user.email, 400, '请填写当前账号的邮箱确认删除。');
+        cleanupAvatar(store.removeAccount(user));
+        res.setHeader('Set-Cookie', cookie('', 0));
+        return send(200, { ok: true });
+      }
+      if (method === 'GET' && route === '/export') {
+        res.setHeader('Content-Disposition', 'attachment; filename="uma-account-data.json"');
+        return send(200, { schema: 1, email: user.email, created: user.created, items: store.personal(user.id),
+          readNotifications: store.reads(user.id), submissions: store.submissions(user.id) });
+      }
+      if (method === 'PUT' && route === '/item') {
+        const { kind, entity, field, value } = body;
+        check(validEntity(kind, entity), 400, '资料条目无效。');
+        check(field === 'favorite' && typeof value === 'boolean' && !Object.hasOwn(body, 'follow') &&
+          !Object.hasOwn(body, 'progress'), 400, '此条目不支持该操作。');
+        if (value) {
+          const data = await catalog.snapshot();
+          check(data.find(kind, entity), 404, '该资料条目已调整。');
+        }
+        check(store.updateFavorite(user.id, kind, entity, value),
+          409, '个人资料已达上限，请先移除不需要的条目。');
+        return send(200, { ok: true });
+      }
+      if (method === 'POST' && route === '/notifications/read') {
+        const { notifications } = await personalState(user);
+        const matches = notifications.filter(item => body.all === true && !item.read || item.id === body.id && item.version === body.version);
+        store.markRead(user.id, matches);
+        return send(200, { ok: true });
+      }
+      if (method === 'GET' && route === '/submissions') return send(200, { items: withTargets(store.submissions(user.id)) });
+      if (method === 'POST' && route === '/submissions') {
+        const description = clean(body.description, 2000);
+        check(description && body.agree === true && categories.has(body.category), 400, '请描述订正并勾选使用条款。');
+        const id = store.submit(user.id, { key: clientKey(body.key), page: sitePage(body.page, config.origin),
+          category: body.category, entry: clean(body.entry, 250), field: clean(body.field, 250),
+          description, source: sourceLink(body.source) });
+        check(id, 429, '提交数量已达上限，请稍后再试。');
+        return send(201, { id });
+      }
+      const evidence = route.match(/^\/submissions\/(\d{1,14})\/evidence$/);
+      if (method === 'POST' && evidence) {
+        const description = clean(body.description, 2000);
+        const source = sourceLink(body.source);
+        check(description || source, 400, '请填写补充说明或来源链接。');
+        const status = store.addEvidence(user.id, Number(evidence[1]), { key: clientKey(body.key), description, source });
+        check(status !== 'missing', 404, '订正记录不存在。');
+        check(status !== 'closed', 409, '此条订正已经结案。');
+        check(status !== 'limited', 429, '此条订正的补充记录已达上限。');
+        return send(201, { ok: true });
+      }
+      if (route.startsWith('/review')) {
+        check(config.maintainers.has(user.email), 403, '仅维护者可以查看。');
+        if (method === 'GET' && route === '/review') {
+          const status = query.get('status') || '';
+          check(!status || reviewStatuses.has(status), 400, '筛选状态无效。');
+          const before = Number(query.get('before') || Number.MAX_SAFE_INTEGER);
+          check(Number.isSafeInteger(before) && before > 0, 400, '分页位置无效。');
+          const queue = store.queue(status, before);
+          return send(200, { ...queue, items: withTargets(queue.items) });
+        }
+        const review = route.match(/^\/review\/(\d{1,14})$/);
+        if (method === 'PUT' && review) {
+          check(reviewStatuses.has(body.status), 400, '处理状态无效。');
+          check(store.review(Number(review[1]), body.status, clean(body.reply, 2000)), 404, '订正记录不存在。');
+          return send(200, { ok: true });
+        }
+      }
+      return send(404, { error: '此账号操作不存在。' });
+    } catch (error) {
+      if (error instanceof AccountError) return send(error.status, { error: error.message });
+      console.error('[account] request unavailable', error.code || 'error');
+      return send(503, { error: '账号服务暂时不可用，请稍后重试。' });
+    }
+  }
+  return { handle, editorial, close: () => store?.close() };
+}
+
+module.exports = { accountConfig, createAccountService, renderVerificationEmail, defaultMaintainers, solveAccountChallenge, parseAtomicTarget };

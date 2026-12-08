@@ -18,14 +18,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
       - run: npm ci --prefix uma_tools --include=dev --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install Pillow
       - name: Core catalog, server, and release checks
         run: |
           node uma_tools/test_catalog_store.js
           npm --prefix uma_tools run test:routes
           node uma_tools/test_frontend_regressions.js
           node uma_tools/test_api_regressions.js
+          node uma_tools/test_accounts.js
           node deploy/test_release.js
           node deploy/test_data_sync.js
           bash -n deploy/update.sh

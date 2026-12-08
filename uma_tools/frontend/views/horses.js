@@ -52,6 +52,7 @@ export const template = `
                         <div class="entity-intro">
                             <span class="entity-kind">原型马　{{ horseSexLabel(horseDetail) }}</span>
                             <h1>{{ horseDetail.zh }}</h1>
+                            <account-actions kind="horse" :entity="horseDetail.id" :title="horseDetail.zh"></account-actions>
                             <p class="entity-reading">{{ horseDetail.ja }}<template v-if="horseDetail.en">　{{ horseDetail.en }}</template></p>
                             <p class="horse-badge-line">
                                 <span v-if="horseDetail.born" class="horse-badge">出生 {{ horseDetail.birthdate || horseDetail.born + ' 年' }}</span>
