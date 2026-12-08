@@ -34,6 +34,15 @@ const os = require('os');
   assert.strictEqual(await horses.detail('__proto__'), null);
   assert.strictEqual(await horses.detail('constructor'), null);
   const racing=new RacingStore(directory);
+  const horseParams = new URLSearchParams({kind:'horses',id:'naritatoproad'});
+  const directPrototype = await racing.query(horseParams);
+  const prototypeProse = directPrototype.item.paragraphs.map(part => part.text).join('\n');
+  assert(prototypeProse.includes('佐佐木牧场'), 'the detailed early life remains');
+  assert(prototypeProse.includes('春季天皇赏均获第三名'), 'the editorial race results remain');
+  assert(prototypeProse.includes('膀胱结石'), 'the detailed retirement remains');
+  assert(!prototypeProse.includes('成田路活跃于中长距离路线'), 'the duplicate synopsis is omitted');
+  assert.deepStrictEqual(directPrototype.item.paragraphs.map(part => part.title).filter(Boolean),
+    ['简介', '竞赛生涯', '退役后的生活', '繁育记录', '血统背景']);
   const raceId = 'jbis-19991107-108-11';
   const directRace = await racing.query(new URLSearchParams({kind:'races',id:raceId}));
   assert.strictEqual(directRace.item.id,raceId);
@@ -57,6 +66,20 @@ const os = require('os');
   assert.deepStrictEqual((await racing.query(emptyYear)).filters, dated.filters);
   assert.strictEqual(racing.snapshot,null,'searching and filtering directories do not require the full catalog');
   const fullRace = await racing.read();
+  assert.deepStrictEqual(directPrototype.item, fullRace.value.horses.naritatoproad,
+    'cold indexed prototype detail contains the same paragraphs as the full catalog');
+  for (const kind of ['horses','people','events','races','courses','farms','clubs']) {
+    for (const item of Object.values(fullRace.value[kind])) {
+      for (const profile of [item, ...Object.values(item.identities || {})]) {
+        const paragraphs = profile.paragraphs || [];
+        const titles = paragraphs.map(part => part.title?.trim()).filter(Boolean);
+        assert.strictEqual(new Set(titles).size, titles.length, kind + '/' + item.id + ' has duplicate headings');
+        const texts = paragraphs.map(part => typeof part === 'string' ? part : part.text)
+          .filter(Boolean).map(text => text.normalize('NFKC').replace(/[\s\p{P}]/gu, ''));
+        assert.strictEqual(new Set(texts).size, texts.length, kind + '/' + item.id + ' has duplicate prose');
+      }
+    }
+  }
   assert.deepStrictEqual(await racing.query(datedParams), dated);
   const nodeStore = new RacingStore(directory);
   for (const prototype of [true,false]) {

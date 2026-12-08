@@ -35,6 +35,42 @@ def norm(value):
                   unicodedata.normalize('NFKC', str(value or '')), flags=re.I).casefold()
 
 
+def prose_key(value):
+    return re.sub(r'[\W_]+', '', unicodedata.normalize('NFKC', value)).casefold()
+
+
+def merge_horse_prose(detailed, editorial):
+    """Keep complete sections in source order and add editorial material within them."""
+    retirement_titles = {'退役与繁育', '退役与养老', '退役与纪念'}
+    sections = {}
+    seen = set()
+    detailed_texts = [prose_key(part['text']) for part in detailed]
+    for source, is_editorial in ((detailed, False), (editorial, True)):
+        title = ''
+        for part in source:
+            if part.get('title'):
+                title = part['title'].strip()
+                if title in retirement_titles:
+                    title = '退役后的生活'
+            text = part['text']
+            if is_editorial:
+                kept = []
+                for sentence in re.findall(r'[^。！？]+[。！？]*', text):
+                    key = prose_key(sentence)
+                    if key and not any(key in body for body in detailed_texts):
+                        kept.append(sentence)
+                text = ''.join(kept).strip()
+            key = prose_key(text)
+            if key and key not in seen:
+                section = sections.setdefault(title, [])
+                section.append({**part, 'title': '' if section else title, 'text': text})
+                seen.add(key)
+    order = ['简介', '竞赛生涯', '两岁与三岁赛季', '四岁赛季', '五岁赛季',
+             '生涯终点', '退役后的生活', '繁育记录', '血统背景']
+    ordered_titles = sorted(sections, key=lambda title: order.index(title) if title in order else len(order))
+    return [part for title in ordered_titles for part in sections[title]]
+
+
 def merge_person_identity(profile, updates, shared_facts=()):
     """Keep shared biography and role facts when a manual update changes one field."""
     facts = dict([*shared_facts, *profile.get('facts', []), *updates.get('facts', [])])
@@ -1914,10 +1950,8 @@ def build():
             sources=[*item.get('sources',[]),*custom.get('sources',[])]
             inherited_paragraphs = item.get('paragraphs', []) if kind == 'horses' else []
             item.update({field:value for field,value in custom.items() if kind!='horses' or field!='honors'})
-            if inherited_paragraphs and 'paragraphs' in custom:
-                existing = {re.sub(r'\s+', '', part.get('text', '')) for part in item['paragraphs']}
-                item['paragraphs'] = [*item['paragraphs'], *[part for part in inherited_paragraphs
-                    if re.sub(r'\s+', '', part.get('text', '')) not in existing]]
+            if kind == 'horses':
+                item['paragraphs'] = merge_horse_prose(inherited_paragraphs, custom.get('paragraphs', []))
             item['sources']=sources
             if kind == 'courses':
                 if custom.get('official_url'):
