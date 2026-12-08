@@ -7,7 +7,7 @@ import re
 
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 from news_source_rules import BOILERPLATE, BRAND, canonical_url, clean, title_key
 
@@ -58,6 +58,88 @@ ARTICLE_TAGS = frozenset(('a p br div span strong b em i u s ul ol li dl dt dd '
 NUMERIC_ATTRS = ('width', 'height', 'colspan', 'rowspan', 'start', 'value')
 
 
+TOC_LABELS = frozenset(('目次', '文章目录', '目录', 'table of contents', 'contents', 'index'))
+PROMO_URL = re.compile(r'cgworld\.jp/special/subscription-plan|subscription-plan_banner', re.I)
+
+
+def _is_toc_list(node, page_url):
+    if not node or node.name not in ('ul', 'ol'):
+        return False
+    items = node.find_all('li', recursive=False)
+    if not items:
+        return True
+    base = urlsplit(page_url)
+    base_prefix = base.path.rstrip('/')
+    for item in items:
+        links = item.find_all('a', href=True)
+        if not links:
+            if item.get_text(strip=True):
+                return False
+            continue
+        href = links[0]['href'].strip()
+        if href.startswith('#'):
+            continue
+        parsed = urlsplit(urljoin(page_url, href))
+        if parsed.fragment and parsed.hostname == base.hostname and (
+                not base_prefix or parsed.path.startswith(base_prefix)):
+            continue
+        return False
+    return True
+
+
+def _strip_article_noise(root, page_url):
+    for comment in root.find_all(string=lambda text: isinstance(text, Comment)):
+        comment.extract()
+    for node in list(root.select('figure, div, p')):
+        if not node.parent:
+            continue
+        links = node.find_all('a', href=True)
+        imgs = node.find_all('img', src=True)
+        if (any(PROMO_URL.search(a.get('href', '')) for a in links)
+                or any(PROMO_URL.search(img.get('src', '')) for img in imgs)):
+            if not node.get_text(strip=True):
+                node.decompose()
+                continue
+    for node in list(root.find_all(['div', 'p', 'h2', 'h3', 'h4'])):
+        if not node.parent:
+            continue
+        label = re.sub(r'\s+', ' ', node.get_text(' ', strip=True)).strip().lower()
+        if label not in TOC_LABELS or node.find(['img', 'iframe']):
+            continue
+        # Case 1: label + list inside the same wrapper div
+        parent = node.parent
+        sibling = node.find_next_sibling()
+        if sibling and sibling.name in ('ul', 'ol') and _is_toc_list(sibling, page_url):
+            prev = node.find_previous_sibling()
+            if prev and prev.name == 'hr':
+                prev.decompose()
+            node.decompose()
+            sibling.decompose()
+            continue
+        if parent and parent.name == 'div':
+            nested_list = parent.find(['ul', 'ol'])
+            other_text = re.sub(r'\s+', ' ', parent.get_text(' ', strip=True)).strip().lower()
+            if nested_list and _is_toc_list(nested_list, page_url) and other_text == label:
+                parent.decompose()
+                continue
+    for _ in range(3):
+        changed = False
+        for li in list(root.find_all('li')):
+            if not li.get_text(strip=True) and not li.find(['img', 'iframe']):
+                li.decompose()
+                changed = True
+        for lst in list(root.find_all(['ul', 'ol'])):
+            if not lst.find('li'):
+                lst.decompose()
+                changed = True
+        for block in list(root.find_all(['p', 'div', 'figure'])):
+            if not block.get_text(strip=True) and not block.find(['img', 'iframe', 'hr', 'table']):
+                block.decompose()
+                changed = True
+        if not changed:
+            break
+
+
 def article_html(markup, url):
     root = soup(markup)
     for node in root.select('script,style,object,embed,form,template,noscript,svg'):
@@ -103,6 +185,7 @@ def article_html(markup, url):
             node[attr] = value if attr == 'href' and value.startswith('#') and value[1:] in anchors else target
         elif node.name in ('img', 'iframe'):
             node.decompose()
+    _strip_article_noise(root, url)
     if not any((root.get_text(strip=True), root.select_one('img,iframe'))):
         return ''
     return root.decode_contents(formatter='minimal').strip()

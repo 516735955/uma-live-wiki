@@ -630,7 +630,7 @@ exports.createService = function (deps) {
       const indexed = new Map((data.information_list || []).map(item => [String(item.announce_id), item]));
       const hits = new Map(copy.information_list.map(item => [String(item.announce_id), { ...item, rank: 0 }]));
       for (const [id, name] of topics) {
-        if (!hits.has(id) && indexed.has(id)) hits.set(id, { ...indexed.get(id), rank: 1, match_excerpt: '关联话题 · ' + name });
+        if (!hits.has(id) && indexed.has(id)) hits.set(id, { ...indexed.get(id), rank: 1, match_excerpt: '关联话题：' + name });
       }
       for (const row of documents) {
         if (!matches(row.search) && !matches(row.titleSearch)) {
@@ -644,7 +644,7 @@ exports.createService = function (deps) {
             (key.startsWith('update-') && !indexed.has(id))) continue;
         const item = indexed.get(id) || { announce_id: id, title: row.original_title, title_zh: row.translated_title, ...row.metadata };
         let excerpt = '';
-        for (const [body, prefix] of [[row.chinese_text, ''], [row.japanese_text, '原文 · ']]) {
+        for (const [body, prefix] of [[row.chinese_text, ''], [row.japanese_text, '原文：']]) {
           const lines = (body || '').split(/[\n。！？]/u);
           const line = lines.find(line => line && matches(SearchText.normalize(line))) ||
             (row.phoneticSearch && lines.find(line => line && SearchText.includes([line], query)));

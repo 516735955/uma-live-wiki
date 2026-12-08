@@ -183,9 +183,9 @@ body.subpage-bg {
 }
 .route-breadcrumb a,
 .route-breadcrumb em { overflow: hidden; border: 0; background: transparent; color: inherit; font: inherit; font-style: normal; text-overflow: ellipsis; }
-.route-breadcrumb a { text-decoration: none; cursor: pointer; transition: color 160ms ease; }
+.route-breadcrumb a { flex: 0 0 auto; text-decoration: none; cursor: pointer; transition: color 160ms ease; }
 .route-breadcrumb a:hover { color: var(--ui-orange-deep); }
-.route-breadcrumb em:last-child { color: var(--ui-navy); }
+.route-breadcrumb em:last-child { flex: 1 1 auto; min-width: 0; color: var(--ui-navy); }
 .context-back {
     position: fixed;
     bottom: 22px;

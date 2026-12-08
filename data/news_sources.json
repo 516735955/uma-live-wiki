@@ -40,7 +40,7 @@
       "html": {
         "entry": "a.list_article_link", "title": ".list_article_title", "date": "time",
         "next": "a.pager_next", "body": ".article_detail.article-body",
-        "omit": ".ranking, .article_related, .bnr, .article-ad"
+        "omit": ".ranking, .article_related, .bnr, .article-ad, .article_index, .article_img_link, .article_sns, .sns, .share"
       }
     },
     {

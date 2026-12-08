@@ -92,8 +92,10 @@ export const RelatedNews = {
       <content-state v-else-if="pending && !shown" state="loading" subject="相关新闻"></content-state>
       <content-state v-else-if="!shown?.items.length" state="uncollected" subject="相关新闻"></content-state>
       <div v-if="shown?.items.length" class="history-list">
-        <a v-for="item in shown.items" :key="item.id" :href="item.href" @click="navigate($event,item.href)">
-          <time :datetime="item.date">{{ item.date }}</time><strong>{{ item.title }}</strong><span v-if="item.source_name">{{ item.source_name }}</span>
+        <a v-for="item in shown.items" :key="item.id" :href="item.href" class="related-news-row" @click="navigate($event,item.href)">
+          <time :datetime="item.date">{{ item.date }}</time>
+          <strong class="related-news-title">{{ item.title }}</strong>
+          <span v-if="item.source_name" class="related-news-source">{{ item.source_name }}</span>
         </a>
       </div>
       <div v-if="shown?.page_count>1" class="ui-pager">

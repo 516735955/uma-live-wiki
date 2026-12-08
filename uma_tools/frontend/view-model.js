@@ -142,6 +142,7 @@ export function createViewModel(domains, routes) {
     newsTypeOptions: domains.news.newsTypeOptions,
     newsTitle: domains.news.newsTitle,
     newsLink: domains.news.newsLink,
+    onNewsBodyClick: domains.news.onNewsBodyClick,
     openNews: domains.news.openNews,
     newsQuery: domains.news.newsQuery,
     loadNews: domains.news.loadNews,

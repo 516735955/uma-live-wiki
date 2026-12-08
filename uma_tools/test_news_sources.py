@@ -81,6 +81,26 @@ class EditorialRulesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'stopped returning new articles'):
             read_offsets(lambda offset: (rows[:2], True), None)
 
+    def test_article_html_strips_embedded_toc_empty_lists_and_promo_banners(self):
+        raw = (
+            '<p>Lead paragraph.</p>'
+            '<div><div>文章目录</div><div><ul></ul></div></div><!-- /article_index -->'
+            '<div><ul><li> </li><li></li></ul></div>'
+            '<figure><a href="https://cgworld.jp/special/subscription-plan/">'
+            '<img src="https://cgworld.jp/article/web_cgw_subscription-plan_banner_640-150.jpg"></a></figure>'
+            '<hr/><p><i></i>目录</p>'
+            '<ul><li><a href="#i-1">Part 1</a></li>'
+            '<li><a href="https://news.denfaminicogamer.jp/kikakuthetower/240325b/2/#i-1">Part 2</a></li></ul>'
+            '<h2 id="i-1">Part 1</h2><p>Body text.</p>'
+        )
+        cleaned = article_html(raw, 'https://news.denfaminicogamer.jp/kikakuthetower/240325b')
+        self.assertIn('Lead paragraph.', cleaned)
+        self.assertIn('Body text.', cleaned)
+        self.assertNotIn('文章目录', cleaned)
+        self.assertNotIn('subscription-plan', cleaned)
+        self.assertNotIn('<li>', cleaned)
+        self.assertNotIn('目录', cleaned)
+
 
 if __name__ == '__main__':
     unittest.main()

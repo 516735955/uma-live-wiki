@@ -19,11 +19,7 @@ export function createNews(deps) {
   const newsRange = deps.ref("all");
   const newsNow = deps.ref(Date.now());
   const yearOf = item => String(item.post_at || '').slice(0, 4);
-  const newsRangeOptions = deps.computed(() => {
-    const years = new Set(newsItems.value.map(yearOf).filter(isNewsArchiveYear));
-    if (isNewsArchiveYear(newsRange.value)) years.add(newsRange.value);
-    return [...recentNewsRanges, ...[...years].sort().reverse().map(value => ({ value, label: value + ' 年' }))];
-  });
+  const newsRangeOptions = deps.computed(() => recentNewsRanges);
 
   const newsType = deps.ref("all");
   const newsQuery = deps.ref("");
@@ -48,11 +44,11 @@ export function createNews(deps) {
   const newsLanguage = deps.ref('zh');
   function renderNewsBody() {
     const detail = newsDetail.value;
-    newsDetailBody.value = detail ? cleanNewsBody(newsLanguage.value === 'ja' ? detail.message : detail.message_zh) : '';
+    newsDetailBody.value = detail ? cleanNewsBody(newsLanguage.value === 'ja' ? detail.message : detail.message_zh, detail.url) : '';
   }
   function setNewsLanguage(language) {
     if (!['zh', 'ja'].includes(language)) return;
-    const blocks = () => [...document.querySelectorAll('.news-detail-body :is(p,h2,h3,li,figure)')];
+    const blocks = () => [...document.querySelectorAll('.news-detail-body :is(p,h2,h3,li,figure)')].filter(el => !el.closest('.news-contents'));
     const current = blocks();
     const index = current.findIndex(el => el.getBoundingClientRect().bottom > 100);
     const top = current[index]?.getBoundingClientRect().top;
@@ -194,7 +190,21 @@ export function createNews(deps) {
     return openNews(id);
   }
 
-  function cleanNewsBody(html) {
+  function onNewsBodyClick(event) {
+    const link = event.target?.closest?.('a[href^="#"]');
+    if (!link) return;
+    const raw = (link.getAttribute('href') || '').slice(1);
+    if (!raw) return;
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch (_) {}
+    const anchor = document.getElementById(id);
+    if (!anchor) return;
+    const target = anchor.closest('h1,h2,h3,h4,h5,h6') || anchor;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+
+  function cleanNewsBody(html, articleUrl) {
     if (!html) return "";
     const doc = new DOMParser().parseFromString(String(html), "text/html");
     const allowedTags = new Set([
@@ -367,20 +377,117 @@ export function createNews(deps) {
         el.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
       }
     });
+    // Strip publisher-embedded TOC blocks, promo banners, and empty lists left by source markup.
+    const tocLabels = new Set(['目次', '文章目录', '目录', 'table of contents', 'contents', 'index']);
+    const promoPattern = /cgworld\.jp\/special\/subscription-plan|subscription-plan_banner/i;
+    let articleOrigin = '';
+    let articlePath = '';
+    if (articleUrl) {
+      try {
+        const parsed = new URL(articleUrl);
+        articleOrigin = parsed.origin;
+        articlePath = parsed.pathname.replace(/\/+$/, '');
+      } catch (_) {}
+    }
+    function isEmbeddedTocList(listEl) {
+      if (!listEl || !['UL', 'OL'].includes(listEl.tagName)) return false;
+      const items = Array.from(listEl.children).filter(c => c.tagName === 'LI');
+      if (!items.length) return true;
+      return items.every(li => {
+        const link = li.querySelector('a[href]');
+        if (!link) return !li.textContent.trim();
+        const href = (link.getAttribute('href') || '').trim();
+        if (href.startsWith('#')) return true;
+        if (articleOrigin) {
+          try {
+            const target = new URL(href, articleUrl);
+            if (target.hash && target.origin === articleOrigin && (!articlePath || target.pathname.startsWith(articlePath))) {
+              return true;
+            }
+          } catch (_) {}
+        }
+        return false;
+      });
+    }
+    Array.from(doc.body.querySelectorAll('figure, div, p')).forEach(el => {
+      if (!el.isConnected) return;
+      const hasPromo = Array.from(el.querySelectorAll('a[href], img[src], img[data-original]')).some(n =>
+        promoPattern.test(n.getAttribute('href') || n.getAttribute('src') || n.getAttribute('data-original') || '')
+      );
+      if (hasPromo && !el.textContent.trim()) el.remove();
+    });
+    Array.from(doc.body.querySelectorAll('div, p, h2, h3, h4')).forEach(el => {
+      if (!el.isConnected) return;
+      const label = el.textContent.replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!tocLabels.has(label) || el.querySelector('img, iframe')) return;
+      const next = el.nextElementSibling;
+      if (next && isEmbeddedTocList(next)) {
+        const prev = el.previousElementSibling;
+        if (prev && prev.tagName === 'HR') prev.remove();
+        el.remove();
+        next.remove();
+        return;
+      }
+      const parent = el.parentElement;
+      if (parent && parent.tagName === 'DIV') {
+        const nestedList = parent.querySelector('ul, ol');
+        if (nestedList && isEmbeddedTocList(nestedList) && parent.textContent.replace(/\s+/g, ' ').trim().toLowerCase() === label) {
+          parent.remove();
+        }
+      }
+    });
+    for (let pass = 0; pass < 3; pass++) {
+      let changed = false;
+      doc.body.querySelectorAll('li').forEach(li => {
+        if (!li.textContent.trim() && !li.querySelector('img, iframe, picture')) { li.remove(); changed = true; }
+      });
+      doc.body.querySelectorAll('ul, ol').forEach(list => {
+        if (!list.querySelector('li')) { list.remove(); changed = true; }
+      });
+      doc.body.querySelectorAll('p, div, figure').forEach(block => {
+        if (!block.textContent.trim() && !block.querySelector('img, iframe, picture, hr, table')) { block.remove(); changed = true; }
+      });
+      if (!changed) break;
+    }
+
     const headings = Array.from(doc.body.querySelectorAll('h2')).filter(node => node.textContent.trim());
     if (headings.length >= 3) {
       const contents = doc.createElement('details');
       contents.className = 'news-contents';
+      if (typeof window !== 'undefined' && window.innerWidth > 700) {
+        contents.setAttribute('open', '');
+      }
       const summary = doc.createElement('summary');
-      summary.textContent = '文章目录';
+      summary.className = 'news-contents-toggle';
+      const titleGroup = doc.createElement('span');
+      titleGroup.className = 'news-contents-title';
+      const headingText = doc.createElement('span');
+      headingText.className = 'news-contents-heading';
+      headingText.textContent = '文章目录';
+      const countBadge = doc.createElement('span');
+      countBadge.className = 'news-contents-count';
+      countBadge.textContent = headings.length + ' 节';
+      titleGroup.append(headingText, countBadge);
+      const chevronWrap = doc.createElement('span');
+      chevronWrap.className = 'news-contents-chevron';
+      chevronWrap.setAttribute('aria-hidden', 'true');
+      chevronWrap.innerHTML = '<svg viewBox="0 0 20 20" fill="none"><path d="M5.5 7.75 10 12.25l4.5-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      summary.append(titleGroup, chevronWrap);
       const links = doc.createElement('ol');
+      links.className = 'news-contents-list';
       headings.forEach((node, index) => {
         const anchor = doc.createElement('span');
         anchor.id = 'news-chapter-' + (index + 1);
         node.prepend(anchor);
         const link = doc.createElement('a');
         link.href = '#' + anchor.id;
-        link.textContent = node.textContent;
+        const num = doc.createElement('span');
+        num.className = 'news-contents-index';
+        num.textContent = String(index + 1).padStart(2, '0');
+        const text = doc.createElement('span');
+        text.className = 'news-contents-label';
+        text.textContent = node.textContent;
+        link.append(num, text);
         const item = doc.createElement('li');
         item.append(link);
         links.append(item);
@@ -744,6 +851,7 @@ export function createNews(deps) {
     newsRangeOptions,
     newsTitle,
     newsLink,
+    onNewsBodyClick,
     newsType,
     newsTypeLabel,
     newsTypeOf,

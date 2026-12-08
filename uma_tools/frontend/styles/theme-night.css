@@ -540,3 +540,30 @@ body.ui-theme-dark .not-found-page {
 body.ui-theme-dark .not-found-page p {
     color: var(--ink-2);
 }
+
+/* News surfaces & editorial reading in night campaign theme */
+body.ui-theme-dark .news-article-surface {
+    background: var(--surface-panel);
+    box-shadow: var(--shadow-panel);
+}
+body.ui-theme-dark .news-contents {
+    background: var(--surface-subtle);
+    border-color: var(--hairline-strong);
+}
+body.ui-theme-dark .news-contents-count,
+body.ui-theme-dark .news-region-badge {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary);
+}
+body.ui-theme-dark .news-category {
+    color: var(--ink-1);
+    background: color-mix(in srgb, var(--category-accent) 22%, var(--surface-panel));
+    border-color: color-mix(in srgb, var(--category-accent) 42%, transparent);
+}
+body.ui-theme-dark .news-excerpt mark {
+    background: color-mix(in srgb, var(--accent-secondary) 28%, transparent);
+    color: var(--ink-1);
+}
+body.ui-theme-dark .related-news .related-news-source {
+    color: var(--ink-3);
+}

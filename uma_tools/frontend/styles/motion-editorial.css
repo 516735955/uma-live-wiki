@@ -243,7 +243,7 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
 
 .event-catalog-row,
 .creator-catalog-row,
-.news-row,
+.news-row:not(.news-row-head),
 .horse-row,
 .relation-song-row {
     position: relative;
@@ -257,7 +257,7 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
 
 .event-catalog-row::before,
 .creator-catalog-row::before,
-.news-row::before,
+.news-row:not(.news-row-head)::before,
 .horse-row::before {
     content: "";
     position: absolute;
@@ -275,14 +275,14 @@ body.is-scrolled .sub-header { box-shadow: 0 12px 32px rgba(18, 32, 86, 0.24); }
 
 .event-catalog-row:hover::before,
 .creator-catalog-row:hover::before,
-.news-row:hover::before,
+.news-row:not(.news-row-head):hover::before,
 .horse-row:hover::before {
     transform: scaleY(1);
 }
 
 .event-catalog-row:hover,
 .creator-catalog-row:hover,
-.news-row:hover,
+.news-row:not(.news-row-head):hover,
 .horse-row:hover {
     background: var(--surface-hover);
     box-shadow: none;

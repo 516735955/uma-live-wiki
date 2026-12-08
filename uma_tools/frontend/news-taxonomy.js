@@ -12,8 +12,8 @@ export const newsTypeOptions = Object.entries({
 }).map(([value, label]) => ({ value, label }));
 
 export const recentNewsRanges = [
-  {value:'all',label:'全部'}, {value:'7',label:'7天内'},
-  {value:'30',label:'30天内'}, {value:'90',label:'90天内'},
+  {value:'all',label:'全部'}, {value:'7',label:'一周内'},
+  {value:'30',label:'一月内'}, {value:'365',label:'一年内'},
 ];
 
 export function isNewsArchiveYear(value) {
