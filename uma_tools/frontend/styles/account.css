@@ -408,7 +408,7 @@ body.account-modal-open { overflow: hidden; }
     padding: 13px 15px; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface-subtle);
 }
 .account-notice-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.account-notice-card.is-unread { background: var(--surface-panel); border-color: color-mix(in srgb, var(--accent-secondary) 32%, var(--hairline)); box-shadow: inset 3px 0 0 var(--accent-secondary); }
+.account-notice-card.is-unread { background: var(--surface-panel); border-color: color-mix(in srgb, var(--accent-secondary) 32%, var(--hairline)); }
 .account-notice-body { display: grid; gap: 5px; min-width: 0; }
 .account-notice-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .account-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
