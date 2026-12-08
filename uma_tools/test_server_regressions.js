@@ -46,12 +46,14 @@ async function main() {
     setTimeout(callback) { timers.push(callback); return timers.length; }, clearTimeout() {},
     fetchNewsPageRetry(page, callback) { pages.push(callback); },
     persistNewsSnapshot(data) { saved.push(data); },
-    mergeLantis() {}, backfillNewsImages(rows, callback) { images.push({ rows, callback }); },
+    mergeLantis() {}, lantisNewsItems: () => [], lantisList: [], editorial: null,
+    backfillNewsImages(rows, callback) { images.push({ rows, callback }); },
     translateTitle() {}, reloadNewsSnapshotIfNewer() {}, reloadLantisIfNewer() {},
-    archive: { request: async () => ({}) },
+    archive: { request: async operation => operation === 'source_index' ? [] : ({}) },
     console: { log() {}, error() {} }, crypto, require,
     sendJson(res, status, body, options) { res.body = body; res.options = options; }
   });
+  vm.runInContext(section('function articleKey(', 'function archiveSignature('), context);
   vm.runInContext(section('function refreshNewsIndex()', 'function handleNewsDetail('), context);
   const abandoned = context.refreshNewsIndex();
   const failed = abandoned.catch(() => {});
@@ -106,7 +108,7 @@ async function main() {
   const titleQueue = vm.createContext({
     titlePending: new Map(), transQueue: [], transRunning: false,
     AbortController, BAIDU_APPID: 'test', BAIDU_SECRET: 'test',
-    translationKey: text => text, currentTerms: () => ({normalize: value => value}),
+    translationKeyWithTerms: text => text, currentTerms: () => ({normalize: value => value}),
     newsContent: {title: () => ''}, console: {error() {}},
     setTimeout(callback) { queueMicrotask(callback); },
     translations: {set() { throw new Error('cache write failed'); }},
@@ -223,7 +225,34 @@ async function main() {
   titleDone('ニュース');
   assert.strictEqual(articleResult.status, 200, 'an untranslated title falls back to the original');
   assert.strictEqual(articleResult.data.detail.title_zh, '');
+  await racingMetadataDescriptors();
   console.log('server regressions passed');
+}
+
+async function racingMetadataDescriptors() {
+  const os=require('os'),path=require('path'),zlib=require('zlib');
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),'uma-racing-html-'));
+  const file=path.join(directory,'index.html');
+  fs.writeFileSync(file,'<html><head><title>站点</title></head><body>内容</body></html>');
+  try {
+    for(const failed of [false,true]) {
+      let closes=0,status,body;
+      const closed=new Promise(resolve=>{
+        const service=require('./server-static').createService({path,ROOT:directory,zlib,
+          fs:{...fs,readFile(fd,encoding,callback){
+            assert.strictEqual(typeof fd,'number','metadata reads the already opened file descriptor');
+            if(failed)callback(new Error('read failed'));else fs.readFile(fd,encoding,callback);
+          },close(fd,callback){closes++;fs.close(fd,error=>{callback(error);resolve();});}},
+          racingStore:{metadata:async()=>({title:'具体比赛',description:'赛果',url:'https://example.test/race'})}});
+        service.serveFile(file,{method:'GET',url:'/zh-Hans/database/races/test',headers:{}},{
+          writeHead(code){status=code;},end(value){body=value;}});
+      });
+      await closed;
+      assert.strictEqual(closes,1,'metadata success and failure both close the opened descriptor');
+      assert.strictEqual(status,failed?500:200);
+      if(!failed)assert(String(body).includes('<title>具体比赛</title>'));
+    }
+  } finally {fs.rmSync(directory,{recursive:true,force:true});}
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

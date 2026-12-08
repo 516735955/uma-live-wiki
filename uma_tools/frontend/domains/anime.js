@@ -803,7 +803,12 @@ export function createAnime(deps) {
       return deps.routes.anime(relation.target_id);
     if (relation.target_type === "horse")
       return deps.routes.horses(relation.target_id);
-    if (relation.target_type === "race") return relation.url || "";
+    if (relation.target_type === "race") {
+      const id=String(relation.target_id||'');
+      return /^\d{12}$/.test(id) && relation.date
+        ? deps.routes.racing('races','jbis-'+relation.date.replace(/-/g,'')+'-'+(100+Number(id.slice(4,6)))+'-'+id.slice(-2))
+        : /^(?:jbis-|archive-|fr-|us-)/.test(id) ? deps.routes.racing('races',id) : relation.url || "";
+    }
     if (relation.target_type === "album")
       return deps.routes.albums(relation.target_id);
     return relation.url || "";

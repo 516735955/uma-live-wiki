@@ -32,6 +32,18 @@ STEPS = [
     ('pedigree-source', ['sync_pedigree_sources.py']),
     ('horse-profiles', ['crawl_horses.py', '--missing', '--localize-photos']),
     ('pedigree-build', ['build_pedigree.py']),
+    ('racing-jbis', ['sync_racing.py', '--managed', '--workers', '3']),
+    ('racing-central', ['sync_racing_jra.py', '--managed', '--workers', '3']),
+    ('racing-regional', ['sync_racing_regional.py', '--managed']),
+    ('racing-history', ['sync_racing_history.py']),
+    ('racing-archive', ['sync_racing_public_archive.py']),
+    ('racing-galopp', ['sync_racing_galopp.py', '--managed']),
+    ('racing-france-galop', ['sync_racing_france_galop.py', '--managed']),
+    ('racing-netkeiba', ['sync_racing_netkeiba.py', '--managed', '--fields']),
+    ('racing-tables', ['sync_racing_public_archive.py', '--tables-only']),
+    ('racing-ancestors', ['sync_racing.py', '--managed', '--ancestors-only']),
+    ('racing-profiles', ['sync_racing_profiles.py']),
+    ('racing-names', ['sync_racing_names.py', '--managed']),
     ('events', ['crawl_events.py']),
     ('programs', ['crawl_official_programs.py']),
     ('albums', ['auto_albums.py']),
@@ -46,6 +58,7 @@ STEPS = [
     ('anime-watch', ['sync_anime_watch.py']),
     ('anime-credits', ['sync_anime_credits.py']),
     ('anime-build', ['build_anime_catalog.py']),
+    ('racing-build', ['build_racing.py']),
     ('entity-localization', ['localize_entities.js']),
     ('search-pronunciations', ['build_search_pronunciations.js']),
 ]
@@ -55,6 +68,19 @@ STEP_OUTPUTS = {
     'pedigree-source': ['pedigree_source.json'],
     'horse-profiles': ['horses_details.js', 'horses_list.js'],
     'pedigree-build': ['pedigree_data.js', 'character_pedigree_meta.js'],
+    'racing-central': ['racing/source_records.json'],
+    'racing-jbis': ['racing/source_records.json'],
+    'racing-regional': ['racing/regional_sources.json'],
+    'racing-history': ['racing/historical_sources.json'],
+    'racing-archive': ['racing/historical_sources.json'],
+    'racing-galopp': ['racing/historical_sources.json'],
+    'racing-france-galop': ['racing/historical_sources.json'],
+    'racing-netkeiba': ['racing/source_records.json'],
+    'racing-tables': ['racing/historical_sources.json'],
+    'racing-ancestors': ['racing/source_records.json'],
+    'racing-profiles': ['racing/official_profiles.json'],
+    'racing-names': ['racing/historical_sources.json'],
+    'racing-build': ['racing/catalog.json','racing/cards.json','racing/detail_index.json','racing/card_index.json','racing/directory_index.json','horses_list.js'],
     'events': ['events_data.json'], 'programs': ['events/official_programs.json'],
     'albums': ['albums.json'], 'setlists': ['live_cat_data.json', 'events/赛马娘LIVE歌单导出.csv'],
     'catalogs': ['events_catalog.json', 'song_catalog.json', 'voice_actor_profiles.json',
@@ -101,10 +127,10 @@ def output_contents(name, cache=None):
 
 
 @contextmanager
-def update_lock():
+def update_lock(name='.lock'):
     """One process owns source updates, including manually started runs."""
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    with open(STATE.parent / '.lock', 'a+b') as handle:
+    with open(STATE.parent / name, 'a+b') as handle:
         if os.name == 'nt':
             import msvcrt
             handle.seek(0)
@@ -155,6 +181,13 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
                 state['pending_dependencies'] = sorted(pending_dependencies)
                 write_json(STATE,state)
                 continue
+        if name.startswith('racing-') and not github_owner and (ROOT/'release.json').exists() and not only:
+            state['steps'][name] = {**previous, 'status': 'ok', 'changed': False,
+                                    'message': 'Published racing archive reused from the release.'}
+            pending_dependencies.discard(name)
+            state['pending_dependencies'] = sorted(pending_dependencies)
+            write_json(STATE, state)
+            continue
         if name == 'search-pronunciations' and not github_owner and (ROOT/'release.json').exists() and not only:
             outputs = [ROOT/'uma_tools/search-pronunciations.json',ROOT/'uma_tools/search-pronunciations-ui.js']
             if all(file.is_file() and file.stat().st_size>2 for file in outputs):
@@ -167,6 +200,19 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
         dependencies = {
             'pedigree-source': {'characters'}, 'horse-profiles': {'pedigree-source'},
             'pedigree-build': {'characters', 'pedigree-source'}, 'voice-profiles': {'characters'},
+            'racing-central': {'horse-profiles'},
+            'racing-jbis': {'horse-profiles'},
+            'racing-regional': {'horse-profiles'},
+            'racing-history': {'horse-profiles'},
+            'racing-archive': {'horse-profiles', 'racing-central', 'racing-regional', 'racing-history'},
+            'racing-galopp': {'horse-profiles', 'racing-archive'},
+            'racing-france-galop': {'horse-profiles', 'pedigree-source', 'racing-archive'},
+            'racing-netkeiba': {'horse-profiles', 'racing-jbis', 'racing-central', 'racing-regional', 'racing-history', 'racing-archive', 'racing-galopp', 'racing-france-galop'},
+            'racing-tables': {'horse-profiles', 'racing-netkeiba', 'racing-archive', 'racing-galopp', 'racing-france-galop'},
+            'racing-ancestors': {'horse-profiles', 'racing-jbis', 'racing-central', 'racing-regional', 'racing-history', 'racing-archive', 'racing-galopp', 'racing-france-galop', 'racing-netkeiba', 'racing-tables'},
+            'racing-profiles': {'racing-central'},
+            'racing-names': {'horse-profiles', 'pedigree-source', 'racing-central', 'racing-regional', 'racing-archive', 'racing-galopp', 'racing-france-galop', 'racing-netkeiba', 'racing-tables', 'racing-ancestors'},
+            'racing-build': {'characters', 'horse-profiles', 'pedigree-source', 'racing-jbis', 'racing-central', 'racing-regional', 'racing-history', 'racing-archive', 'racing-galopp', 'racing-france-galop', 'racing-netkeiba', 'racing-tables', 'racing-ancestors', 'racing-profiles', 'racing-names', 'anime', 'anime-credits', 'anime-build'},
             'catalogs': {'characters', 'events', 'programs', 'albums', 'setlists'},
             'event-localization': {'catalogs'},
             'event-images': {'catalogs'},

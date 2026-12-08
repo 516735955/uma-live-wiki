@@ -4,6 +4,9 @@ const path = require('path');
 const {AnimeStore} = require('./anime-store');
 const {CatalogStore} = require('./catalog-store');
 const {HorseStore} = require('./horse-store');
+const {RacingStore} = require('./racing-store');
+const fs = require('fs');
+const os = require('os');
 
 (async () => {
   const directory = path.join(__dirname, '..', 'data');
@@ -30,6 +33,107 @@ const {HorseStore} = require('./horse-store');
   assert.strictEqual(await horses.detail('not-a-horse'), null);
   assert.strictEqual(await horses.detail('__proto__'), null);
   assert.strictEqual(await horses.detail('constructor'), null);
+  const racing=new RacingStore(directory);
+  const horseParams = new URLSearchParams({kind:'horses',id:'naritatoproad'});
+  const directPrototype = await racing.query(horseParams);
+  const prototypeProse = directPrototype.item.paragraphs.map(part => part.text).join('\n');
+  assert(prototypeProse.includes('佐佐木牧场'), 'the detailed early life remains');
+  assert(prototypeProse.includes('春季天皇赏均获第三名'), 'the editorial race results remain');
+  assert(prototypeProse.includes('膀胱结石'), 'the detailed retirement remains');
+  assert(!prototypeProse.includes('成田路活跃于中长距离路线'), 'the duplicate synopsis is omitted');
+  assert.deepStrictEqual(directPrototype.item.paragraphs.map(part => part.title).filter(Boolean),
+    ['简介', '竞赛生涯', '退役后的生活', '繁育记录', '血统背景']);
+  const raceId = 'jbis-19991107-108-11';
+  const directRace = await racing.query(new URLSearchParams({kind:'races',id:raceId}));
+  assert.strictEqual(directRace.item.id,raceId);
+  const runner = directRace.item.entrants.find(row => row.horse_id && !row.prototype_id);
+  const directCard = await racing.query(new URLSearchParams({kind:'cards',id:runner.horse_id}));
+  assert.strictEqual(directCard.item.id,runner.horse_id);
+  const awardCard = await racing.query(new URLSearchParams({kind:'cards',id:'japan-award-ダブルシャープ'}));
+  assert.strictEqual(awardCard.item.ja,'ダブルシャープ','an old award link resolves to the registered runner');
+  const hubParams = new URLSearchParams({kind:'hub'}), awardParams = new URLSearchParams({kind:'awards',category:'hall'});
+  const hub = await racing.query(hubParams), awards = await racing.query(awardParams);
+  const corrected = await racing.query(new URLSearchParams({kind:'races',id:'jbis-20100502-108-11'}));
+  assert.strictEqual(corrected.item.id,'jbis-20100502-108-10','an old spring Tenno Sho link opens the correct 10th race');
+  assert.strictEqual(racing.snapshot,null,'a direct race URL reads one result without parsing both catalogs');
+  const directoryQueries = ['kind=races&page=2','kind=races&q=1999+菊花赏','kind=events&grade=GI',
+    'kind=people&role=trainer','kind=courses&surface=草地','kind=farms&sort=name','kind=clubs'];
+  const lists = await Promise.all(directoryQueries.map(query => racing.query(new URLSearchParams(query))));
+  const datedParams = new URLSearchParams({kind:'races',view:'directory',q:'1999 菊花赏',year:'1999'});
+  const dated = await racing.query(datedParams);
+  assert.deepStrictEqual(dated.items.map(r => r.id), ['jbis-19991107-108-11']);
+  const emptyYear = new URLSearchParams({kind:'races',view:'directory',year:'1800'});
+  assert.deepStrictEqual((await racing.query(emptyYear)).filters, dated.filters);
+  assert.strictEqual(racing.snapshot,null,'searching and filtering directories do not require the full catalog');
+  const fullRace = await racing.read();
+  assert.deepStrictEqual(directPrototype.item, fullRace.value.horses.naritatoproad,
+    'cold indexed prototype detail contains the same paragraphs as the full catalog');
+  for (const kind of ['horses','people','events','races','courses','farms','clubs']) {
+    for (const item of Object.values(fullRace.value[kind])) {
+      for (const profile of [item, ...Object.values(item.identities || {})]) {
+        const paragraphs = profile.paragraphs || [];
+        const titles = paragraphs.map(part => part.title?.trim()).filter(Boolean);
+        assert.strictEqual(new Set(titles).size, titles.length, kind + '/' + item.id + ' has duplicate headings');
+        const texts = paragraphs.map(part => typeof part === 'string' ? part : part.text)
+          .filter(Boolean).map(text => text.normalize('NFKC').replace(/[\s\p{P}]/gu, ''));
+        assert.strictEqual(new Set(texts).size, texts.length, kind + '/' + item.id + ' has duplicate prose');
+      }
+    }
+  }
+  assert.deepStrictEqual(await racing.query(datedParams), dated);
+  const nodeStore = new RacingStore(directory);
+  for (const prototype of [true,false]) {
+    const [node] = Object.entries(fullRace.value.lookup).find(([,v]) =>
+      Boolean(v.prototype_id) === prototype && (prototype || Object.hasOwn(fullRace.value.cards,v.horse_id)));
+    const params = new URLSearchParams({kind:'cards',node});
+    assert.deepStrictEqual(await nodeStore.query(params),await racing.query(params));
+  }
+  assert.strictEqual(nodeStore.snapshot,null,'old pedigree links also use the small index');
+  for (const [index, query] of directoryQueries.entries()) {
+    assert.deepStrictEqual(lists[index], await racing.query(new URLSearchParams(query)), query);
+  }
+  assert.deepStrictEqual(hub,await racing.query(hubParams),'all portal covers, featured horses and counts are preserved');
+  assert.deepStrictEqual(awards,await racing.query(awardParams),'all years, organizations and honors are preserved');
+  assert.deepStrictEqual(directRace.item,fullRace.value.races[raceId],'byte ranges retain the entire Unicode result');
+  assert.deepStrictEqual(directCard.item,fullRace.value.cards[runner.horse_id],'opening a runner card preserves its full pedigree');
+  assert.strictEqual(directRace.build_id,fullRace.signature);
+  assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',id:'person-takahisatezuka'}))).item.id,'person-手塚貴久');
+  assert.strictEqual((await racing.query(new URLSearchParams({kind:'events',id:'event-ミモザ賞1勝クラス'}))).item.id,'event-ミモザ賞');
+  for(const kind of ['events','races','people','farms','clubs','courses','cards','horses']) {
+    for(const id of ['constructor','__proto__','toString'])assert.strictEqual(await racing.query(new URLSearchParams({kind,id})),null);
+  }
+  assert.strictEqual(await racing.metadata('/zh-Hans/database/races/constructor'),null);
+  assert.strictEqual(await racing.query(new URLSearchParams({kind:'cards',node:'constructor'})),null);
+  const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'uma-racing-catalog-'));
+  try {
+    fs.mkdirSync(path.join(temporary,'racing'));
+    const file=path.join(temporary,'racing','catalog.json');
+    const value=Object.fromEntries(['events','races','people','farms','clubs','courses','cards','horses'].map(kind=>[kind,{}]));
+    value.people.rider={id:'rider',zh:'骑手甲',en:'O’Brien・A',ja:'レーン'};
+    value.courses.course={id:'course',zh:'东京赛马场',ja:'東京'};
+    fs.writeFileSync(file,JSON.stringify(value));
+    const store=new RacingStore(temporary), accepted=await store.read();
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'people',q:"O'BRIEN·A"}))).total,1);
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'people',q:'騎手甲'}))).total,1);
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'people',q:'騎師'}))).total,1);
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'courses',q:'競馬場'}))).total,1);
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'courses',q:'tokyo'}))).total,1);
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'courses',q:'Tōkyō'}))).total,1);
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'people',q:'ren'}))).total,1);
+    fs.writeFileSync(file,JSON.stringify({...value,people:[]}));
+    assert.strictEqual(await store.read(),accepted,'a corrupt but parseable refresh keeps the last usable catalog');
+    fs.writeFileSync(file,JSON.stringify({...value,people:{wrong:{id:'different'}}}));
+    assert.strictEqual(await store.read(),accepted,'an entity keyed under another identity cannot replace accepted data');
+    await assert.rejects(()=>new RacingStore(temporary).read(),/Invalid racing catalog/);
+    const cardsFile=path.join(temporary,'racing','cards.json');
+    fs.writeFileSync(cardsFile,JSON.stringify({version:1,items:{runner:{id:'runner',zh:'参赛马'}}}));
+    fs.writeFileSync(file,JSON.stringify({...value,cards_file:'cards.json',cards_version:1}));
+    const split=await store.read();
+    assert.strictEqual((await store.query(new URLSearchParams({kind:'cards',id:'runner'}))).item.zh,'参赛马');
+    fs.writeFileSync(cardsFile,JSON.stringify({version:2,items:{runner:{id:'runner',zh:'待发布版本'}}}));
+    assert.strictEqual(await store.read(),split,'a partial two-file update keeps the accepted catalog and card pair');
+    await assert.rejects(()=>new RacingStore(temporary).read(),/Invalid racing cards version/);
+  } finally {fs.rmSync(temporary,{recursive:true,force:true});}
   for (let index = 0; index < 300; index++) await anime.response('entity', 'character:absent-' + index);
   assert(anime.responses.size <= 256, 'empty arbitrary entities cannot grow the response cache');
   const snapshot = await catalog.get();

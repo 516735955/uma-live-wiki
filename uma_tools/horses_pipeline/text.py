@@ -47,7 +47,7 @@ def extract_template(wikitext, name):
 
 
 def infobox_fields(wikitext):
-    infobox = extract_template(wikitext, 'Infobox racehorse')
+    infobox = extract_template(wikitext, 'Infobox racehorse') or extract_template(wikitext, '競走馬')
     if not infobox:
         return {}
     fields = {}
@@ -120,6 +120,18 @@ def collapse_templates(text):
 
 def _collapse_simple(match):
     inner = match.group(0)[2:-2]
+    parts = [part.strip() for part in inner.split('|')]
+    name = parts[0].casefold()
+    if name in ['生年月日', '生年月日と馬齢', 'birth date', 'birth date and age', 'bda',
+                '死亡年月日', '死亡年月日と没馬齢', '死亡年月日と没年齢', 'death date', 'death date and age']:
+        values = [part for part in parts[1:] if '=' not in part]
+        values = values[-3:] if name.startswith('死亡年月日') else values[:3]
+        if len(values) == 3 and all(pipeline_common.re.fullmatch(r'\d+', value) for value in values):
+            from datetime import date
+            try:
+                return date(*map(int, values)).isoformat()
+            except ValueError:
+                return ''
     if '|' in inner:
         return inner.split('|', 1)[1].split('|', 1)[0].strip()
     return inner.strip()

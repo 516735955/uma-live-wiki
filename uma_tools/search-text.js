@@ -18,7 +18,8 @@
     '無':'无','別':'别','週':'周','驹':'驹','駒':'驹','誠':'诚','愛':'爱','麗':'丽','葉':'叶',
     '華':'华','織':'织','紗':'纱','緒':'绪','紀':'纪','綾':'绫','穗':'穗','稻':'稻','夢':'梦',
     '雲':'云','氣':'气','飛':'飞','鷹':'鹰','櫪':'枥','濤':'涛','勝':'胜','榮':'荣','亞':'亚',
-    '譽':'誉','輝':'辉','鑽':'钻','寶':'宝','魯':'鲁','齊':'齐','蘭':'兰','諾':'诺','達':'达'
+    '譽':'誉','輝':'辉','鑽':'钻','寶':'宝','魯':'鲁','齊':'齐','蘭':'兰','諾':'诺','達':'达',
+    '騎':'骑','師':'师','調':'调','訓':'训','練':'练','賞':'赏','競':'竞'
   };
   // Small, offline terminology dictionary for the site's confirmed Chinese names.
   // Unknown Hanzi are deliberately left untouched instead of guessed.
@@ -94,16 +95,24 @@
     }
     add(values);
     var out = [];
+    function addRomaji(value) {
+      out.push(value);
+      // Accept common spellings without long-vowel marks alongside the full
+      // reading, for example Tokyo / Tookyoo and Ren / Reen.
+      var short = value.replace(/aa|ii|uu|ee|oo|ou/g, function (vowel) { return vowel[0]; });
+      if (short !== value) out.push(short);
+    }
     list.forEach(function (value) {
       if (value == null || value === '') return;
       var text = normalize(value); out.push(text);
-      var roman = kanaToRomaji(text), reading = pronunciationEntry(text); if (roman && roman !== text) out.push(roman); if (reading && reading.romaji) out.push(reading.romaji);
+      var roman = kanaToRomaji(text), reading = pronunciationEntry(text); if (roman && roman !== text) addRomaji(roman); if (reading && reading.romaji) addRomaji(reading.romaji);
       var py = pinyin(text); if (py) { out.push(py); out.push(initials(text)); }
     });
     return out.map(function (text) { return text + ' ' + text.replace(/[\s·'\-]/g, ''); }).join(' ');
   }
   function variants(value) {
     var text = normalize(value), roman = kanaToRomaji(text), reading = pronunciationEntry(text), out = text ? [text] : [];
+    if (/^[a-z\s'·-]+$/.test(text)) out.push(text.replace(/aa|ii|uu|ee|oo|ou/g, function (vowel) { return vowel[0]; }));
     if (roman && roman !== text) out.push(roman);
     if (reading && reading.romaji && out.indexOf(reading.romaji) === -1) out.push(reading.romaji);
     return Array.from(new Set(out.concat(out.map(function (item) { return item.replace(/[\s·'\-]/g, ''); }))));

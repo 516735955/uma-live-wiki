@@ -498,6 +498,8 @@ export function createSongs(deps) {
 
   function restoreSongRecording(url) {
     const versions = (songDetail.value || {}).versions || [];
+    songLinkVersion.value = '';
+    songLinkRelease.value = '';
     const release = url.searchParams.get("release");
     let version = versions.find(
       (row) => row.id === url.searchParams.get("version"),
@@ -512,7 +514,12 @@ export function createSongs(deps) {
       );
       if (candidates.length === 1) version = candidates[0];
     }
-    if (!version) return;
+    if (!version) {
+      const fallback = versions.find(row => row.id === songDetail.value?.original_version_id && row.lyrics) || versions.find(row => row.lyrics);
+      songLyricVersionId.value = fallback?.id || '';
+      expandedSongReleaseId.value = (window.UmaCatalog.playableRecording(songDetail.value)?.version || versions.find(row => row.releases?.length))?.id || '';
+      return;
+    }
     songLinkVersion.value = version.id;
     songLinkRelease.value = (version.releases || []).some(
       (row) => row.album_id === release,
@@ -736,6 +743,7 @@ export function createSongs(deps) {
     songDetailReleaseVersions,
     songLinkRelease,
     songLinkVersion,
+    restoreSongRecording,
     songLyricTranslation,
     songLyricVersionId,
     songLyricVersionOptions,

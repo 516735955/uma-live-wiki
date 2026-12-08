@@ -6,12 +6,14 @@ const path = require('path');
 const vm = require('vm');
 const { CatalogStore } = require('./catalog-store');
 const { AnimeStore } = require('./anime-store');
+const { RacingStore } = require('./racing-store');
 const source = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
 const deferred = () => { let resolve; const promise = new Promise((done) => { resolve = done; }); return { promise, resolve }; };
 
 async function main() {
   const store = new CatalogStore(path.join(__dirname, '..', 'data'));
   const animeStore = new AnimeStore(path.join(__dirname, '..', 'data'));
+  const racingStore = new RacingStore(path.join(__dirname, '..', 'data'));
   let animeFailure = '';
   let delayedGraph = null;
   const calls = [];
@@ -53,6 +55,11 @@ async function main() {
         return { information_list: Array.from({ length: 50 }, (_, i) => ({ announce_id: i + 1, title: 'Item', announce_label: 3, post_at: '2026-10-08' })) };
       }
       if (parsed.pathname === '/api/catalog/songs') return store.songs(parsed.searchParams);
+      if (parsed.pathname === '/api/catalog/racing') return racingStore.query(parsed.searchParams);
+      if (parsed.pathname === '/api/catalog/horse') {
+        const data = await racingStore.query(new URLSearchParams({kind:'horses',id:parsed.searchParams.get('id')}));
+        return {racing:data?.item};
+      }
       if (parsed.pathname === '/api/catalog/events') return store.events(parsed.searchParams);
       if (parsed.pathname === '/api/catalog/venues') return store.venues(parsed.searchParams);
       if (parsed.pathname === '/api/catalog/venue') return store.venue(parsed.searchParams.get('id'));
@@ -247,6 +254,16 @@ async function main() {
   assert(location.pathname.includes('/sessions/'), 'a default event session has its canonical URL');
   assert.strictEqual(history.pushes.length, initialPushes, 'restoring a default session never inserts a new history entry');
   assert.strictEqual(app.showContextBack.value, false, 'direct events do not invent a context return');
+  const retainedEvent = app.eventDetail.value;
+  const eventLoads = calls.filter(url => url.startsWith('/api/catalog/event?')).length;
+  const eventPath = location.href;
+  location.href = eventPath + (eventPath.includes('?') ? '&' : '?') + 'section=related';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.eventDetail.value,retainedEvent,'same-session section history retains event detail');
+  assert.strictEqual(app.eventSection.value,'related');
+  assert.strictEqual(calls.filter(url => url.startsWith('/api/catalog/event?')).length,eventLoads,'event tab restoration does not request the event again');
+  location.href = eventPath;
+  await app.applyCurrentRoute();
   location.href = 'http://localhost/zh-Hans/database/anime/anime-movie-beginning-new-era';
   await app.openEvent(premiere);
   assert.strictEqual(history.pushes.length, initialPushes + 1, 'choosing an event creates one navigation entry');
@@ -545,7 +562,324 @@ async function main() {
   await app.applyCurrentRoute();
   await context.Vue.nextTick();
   assert.strictEqual(calls.filter(url => url === '/api/home-summary').length, summariesBefore + 2, 'history restoration loads the same home statistics');
+  const editions=await racingStore.query(new URLSearchParams({kind:'races',q:'1999 菊花赏'}));
+  const ascotEdition=await racingStore.query(new URLSearchParams({kind:'races',q:'2019 King George'}));
+  assert(ascotEdition.items.some(item=>item.id==='archive-kg_2019'), 'editions are searchable by the series original name');
+  assert(editions.items.length>0,'a year and event name find concrete races');
+  assert(editions.items.every(item=>item.date.startsWith('1999') && /菊花/.test(item.zh)));
+  for(const q of ['1999年菊花赏','菊花赏1999']) {
+    const matches=await racingStore.query(new URLSearchParams({kind:'races',q}));
+    assert.deepStrictEqual(matches.items.map(item=>item.id),editions.items.map(item=>item.id),'year search accepts natural name order and spacing');
+  }
+  const series=Object.values((await racingStore.read()).value.events).find(item=>item.zh==='菊花赏');
+  location.href='http://localhost/zh-Hans/database/race-series/'+encodeURIComponent(series.id);
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingTab.value,'records','event entry opens editions');
+  app.racingSetTab('profile');
+  assert.strictEqual(new URL(app.racingPath.value,location).searchParams.get('tab'),'profile','profile remains an explicit deep link');
+  const retainedSeries = app.racingDetail.value;
+  const seriesLoads = calls.filter(url => url.includes('/api/catalog/racing') && url.includes('kind=events')).length;
+  location.href='http://localhost/zh-Hans/database/race-series/'+encodeURIComponent(series.id)+'?tab=records';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingDetail.value,retainedSeries,'same-page history preserves the mounted racing entity');
+  assert.strictEqual(app.racingTab.value,'records');
+  assert.strictEqual(calls.filter(url => url.includes('/api/catalog/racing') && url.includes('kind=events')).length,seriesLoads,'tab restoration does not reload the detail');
+  const expandedHonor = {open:false,scrollIntoView(){this.scrolled=true;}};
+  context.document.getElementById = id => id==='honor-complete-triple-1986'?expandedHonor:null;
+  location.href = 'http://localhost/zh-Hans/database/horses/mejiroramonu?honor=complete-triple-1986';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingContent.value.id, 'mejiroramonu');
+  assert.strictEqual(new URL(app.racingPath.value, location).searchParams.get('honor'), 'complete-triple-1986');
+  await context.Vue.nextTick();
+  assert(expandedHonor.open && expandedHonor.scrolled, 'route loading expands and locates the requested honor after its data arrives');
+  app.racingSetTab('records');
+  assert(!new URL(location).searchParams.has('honor'), 'switching columns clears the hidden honor position');
+  app.racingHonor('complete-triple-1986');
+  await context.Vue.nextTick();
+  assert.strictEqual(new URL(location).searchParams.get('honor'), 'complete-triple-1986', 'hero honor clicks can be restored from the address bar');
+  location.href = 'http://localhost/zh-Hans/database/horses/mejiroramonu?honor=unknown';
+  await app.applyCurrentRoute();
+  assert(!new URL(app.racingPath.value, location).searchParams.has('honor'), 'unknown honor positions do not persist');
+  location.href = 'http://localhost/zh-Hans/database/horses/specialweek?tab=records&summary=1';
+  await app.applyCurrentRoute();
+  assert(app.racingSummaryOpen.value, 'annual summaries restore their expanded state');
+  assert.strictEqual(app.racingTab.value, 'records');
+  app.racingToggleSummary();
+  assert(!new URL(location).searchParams.has('summary'), 'closing the summary updates the address bar');
+  location.href = 'http://localhost/zh-Hans/database/races/jbis-19410518-105-09';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingFactHref('赛事'), '/zh-Hans/database/race-series/event-%E6%9D%B1%E4%BA%AC%E5%84%AA%E9%A7%BF');
+  assert(app.racingContent.value.hero_facts.some(fact => fact[0]==='赛事' && fact[1]==='东京优骏'), 'historical results expose the accepted series in the shared facts');
+  for (const [role,label] of [['jockey','骑手'],['trainer','调教师']]) {
+    location.href = 'http://localhost/zh-Hans/database/racing-people/'+encodeURIComponent('person-和田竜二')+'?role='+role;
+    await app.applyCurrentRoute();
+    const directory = app.breadcrumbItems.value.find(item => item.label===label);
+    assert.strictEqual(new URL(directory.path,location).searchParams.get('role'),role);
+    location.href = new URL(directory.path,location).href;
+    await app.applyCurrentRoute();
+    assert.strictEqual(app.racingRole.value,role,'the person breadcrumb returns to its corresponding role directory');
+    assert(app.racingList.value.every(item => item.roles.includes(role)));
+  }
+  const historicalDubai = (await racingStore.read()).value;
+  assert.strictEqual(historicalDubai.races['archive-jebelhatta_2009'].course_id, 'course-ナドアルシバ');
+  assert.strictEqual(historicalDubai.horses.vodka.records.find(row => row.date==='2009-03-05').course_id, 'course-ナドアルシバ');
+  assert(historicalDubai.courses['course-ナドアルシバ'].records.some(row => row.id==='archive-jebelhatta_2009'), 'historical course corrections reach reverse race records');
+  assert(!historicalDubai.courses['course-メイダン'].records.some(row => row.id==='archive-jebelhatta_2009'), 'the modern venue does not inherit the old course result');
+  const singleRace = Object.values((await racingStore.read()).value.races).find(race => !race.event_id);
+  location.href = 'http://localhost/zh-Hans/database/races/'+singleRace.id;
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.racingFactHref('赛事'), '', 'ordinary races do not link to an invented series');
+  location.href = 'http://localhost/zh-Hans/database/races/jbis-19991107-108-11?row=5';
+  await app.applyCurrentRoute();
+  const correctionPage = location.href;
+  await app.internalLink({
+    preventDefault() {},
+    currentTarget: { closest: () => ({ href: 'http://localhost/zh-Hans/contribute/fix', querySelector: () => null }) },
+  }, app.goContributeFix);
+  assert.strictEqual(app.fix.page, correctionPage, 'the real footer route captures the source page before navigation');
+  assert.strictEqual(app.fix.title, '赛事');
+  assert.strictEqual(app.fix.entry, '1999-11-07 菊花赏');
+  assert.strictEqual(app.fix.field, '赛果 淘气铃鹿 马号 5');
+  location.href = 'http://localhost/zh-Hans/database/horses/not-a-horse';
+  await app.applyCurrentRoute();
+  const failedPage = location.href;
+  await app.internalLink({
+    preventDefault() {},
+    currentTarget: { closest: () => ({ href: 'http://localhost/zh-Hans/contribute/fix', querySelector: () => null }) },
+  }, app.goContributeFix);
+  assert.strictEqual(app.fix.page, failedPage, 'a failed target still supplies its URL for correction');
+  assert.strictEqual(app.fix.entry, 'not-a-horse');
+  assert.strictEqual(app.fix.field, '', 'a failed target cannot retain the preceding race row');
+  await app.openSong('c');
+  const songCorrectionPage = location.href;
+  app.goContributeFix();
+  assert.strictEqual(app.fix.page, songCorrectionPage);
+  assert.strictEqual(app.fix.title, '', 'a different entity cannot inherit the racing correction context');
+  assert.strictEqual(app.fix.entry, '');
+  app.fix.page = 'https://example.com/manually-chosen-page';
+  app.fix.entry = '手工填写的条目';
+  await app.openSong('c');
+  app.goContributeFix();
+  assert.strictEqual(app.fix.page, 'https://example.com/manually-chosen-page');
+  assert.strictEqual(app.fix.entry, '手工填写的条目', 'explicit correction drafts remain owned by the user');
+  await app.openSong('music', 'lyrics');
+  const retainedMusic = app.songDetail.value;
+  const recordingRequests = calls.filter(url => url.startsWith('/api/catalog/song?')).length;
+  location.href = 'http://localhost/zh-Hans/music/songs/music/lyrics?version=alternate';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.songDetail.value,retainedMusic,'recording history retains the loaded song');
+  assert.strictEqual(app.songLinkVersion.value,'alternate');
+  assert.strictEqual(calls.filter(url => url.startsWith('/api/catalog/song?')).length,recordingRequests,'recording selection does not reload the song');
+  location.href = 'http://localhost/zh-Hans/music/songs/music/lyrics';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.songLinkVersion.value,'','returning to the default recording clears the URL selection');
+  const episodePath = 'http://localhost/zh-Hans/database/anime/anime-rttt/episodes/anime-rttt-e01';
+  location.href = episodePath + '?section=episodes&edition=web';
+  await app.applyCurrentRoute();
+  const retainedEpisode = app.animeUnitDetail.value;
+  location.href = episodePath + '?section=music&edition=web';
+  await app.applyCurrentRoute();
+  location.href = episodePath + '?section=episodes&edition=web';
+  await app.applyCurrentRoute();
+  assert.strictEqual(app.animeUnitDetail.value,retainedEpisode,'episode history retains the loaded unit');
+  assert.strictEqual(app.animeSection.value,'characters','episode history never restores an unavailable work-only episodes tab');
+  await racingRecoveryRegressions();
   console.log('frontend regressions passed');
+}
+
+async function racingRecoveryRegressions() {
+  const location=new URL('http://localhost/zh-Hans/database/races/race?tab=anime&rp=1.5');
+  const supplementary=deferred(), card=deferred();
+  let cardResponse=card.promise;
+  const context=vm.createContext({URL,URLSearchParams,setTimeout,clearTimeout,document:{activeElement:null,querySelector:()=>null},window:{location,scrollX:0,scrollY:0,scrollTo(){}},Vue:{nextTick:callback=>Promise.resolve().then(callback)}});
+  vm.runInContext(source('frontend/domains/racing-card-graph.js').replace(/export (const|function) /g,'$1 '),context);
+  vm.runInContext(source('frontend/requests.js').replace(/export function /g,'function '),context);
+  const create=vm.runInContext(source('frontend/domains/racing.js').replace(/^import[\s\S]*?;\n/gm,'').replace('export function createRacing','function createRacing')+'\ncreateRacing',context);
+  const domain=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
+    routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+id,query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},
+    loadCharacterIndexData:()=>supplementary.promise,
+    api:{request:async url=>{
+      assert(url.startsWith('/api/catalog/racing?'),'racing details do not depend on the legacy horse catalog');
+      const id=new URL(url,location).searchParams.get('id');
+      return url.includes('kind=cards')?cardResponse:{item:{id,records:id==='byerleyturk'?[]:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}};
+    }},
+    pagerList:()=>[],navigateTo(){},pushUrl(){}});
+  let loaded=false;
+  const loading=domain.loadRacingRoute().then(()=>{loaded=true;});
+  for(let i=0;i<10;i++)await Promise.resolve();
+  assert(loaded,'supplementary character data cannot block the core racing detail');
+  await loading;
+  supplementary.resolve();
+  assert.strictEqual(domain.racingTab.value,'anime','an absent supplementary section keeps its requested deep link');
+  assert(new URL(domain.racingPath.value,location).searchParams.get('tab')==='anime');
+  assert.strictEqual(domain.racingRecordPage.value,1,'fractional pages cannot slice away records');
+  domain.racingRecordQuery.value="a'b·c";
+  assert.strictEqual(domain.racingRecords.value.length,1,'equivalent width and punctuation match records');
+  context.window.UmaSearch=require('./search-text');
+  context.window.UmaUi={searchText:context.window.UmaSearch.fields};
+  domain.racingDetail.value={records:[
+    {date:'1999-11-07',race:'菊花赏',horse:'好歌剧'},
+    {date:'2000-11-26',race:'日本杯',horse:'好歌剧'},
+  ]};
+  for(const query of ['菊花','juhua']) {
+    domain.racingRecordQuery.value=query;
+    assert.deepStrictEqual(Array.from(domain.racingRecords.value,row=>row.race),['菊花赏'],
+      'the shipped search library matches a partial title or its pinyin without expanding the query into an index');
+  }
+  domain.racingRecordQuery.value='';
+  assert.strictEqual(domain.racingRecords.value.length,2,'clearing the shipped search restores records');
+  const opening=domain.racingOpenCard('late');
+  assert(domain.racingCardLoading.value);
+  domain.racingCloseCard();
+  card.resolve({item:{id:'late'}});
+  await opening;
+  assert.strictEqual(domain.racingCard.value,null,'a closed card cannot reopen after its request returns');
+  const abandoned=deferred();cardResponse=abandoned.promise;
+  const oldOpening=domain.racingOpenCard('old-page');
+  await domain.loadRacingRoute();
+  abandoned.resolve({item:{id:'old-page'}});
+  await oldOpening;
+  assert.strictEqual(domain.racingCard.value,null,'an old page cannot publish its card onto a new page');
+  cardResponse=Promise.reject(new Error('offline'));
+  let restored=0;
+  context.document.activeElement={isConnected:true,focus(){restored++;}};
+  await domain.racingOpenCard('retry');
+  assert(domain.racingCardError.value);
+  assert.strictEqual(domain.racingError.value,'','card failure leaves the race page usable');
+  assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('card'),'retry');
+  cardResponse=Promise.resolve({item:{id:'retry'}});
+  context.document.activeElement={isConnected:false};
+  await domain.racingOpenCard('retry');
+  assert.strictEqual(domain.racingCard.value.id,'retry');
+  assert.strictEqual(domain.racingCardError.value,'');
+  domain.racingCloseCard();
+  await Promise.resolve();
+  assert.strictEqual(restored,1,'retry keeps the original card trigger for focus restoration');
+  location.href='http://localhost/zh-Hans/database/horses/prototype';
+  await domain.loadRacingRoute();
+  assert.strictEqual(domain.racingKind.value,'horses');
+  assert.strictEqual(domain.racingDetail.value.id,'prototype');
+  for(const [path,tab] of [
+    ['horses/byerleyturk?tab=records','profile'],
+    ['horses/prototype?tab=records','records'],
+    ['races/race?tab=unknown','results'],
+    ['races/race?tab=pedigree','results'],
+    ['races/race?tab=anime','anime'],
+    ['races/race?tab=tracks','results'],
+    ['racecourses/course?tab=anime','profile'],
+    ['racing-people/person?role=jockey&tab=anime','profile'],
+    ['racing-people/byerleyturk?role=trainer&tab=records','profile'],
+    ['racing-people/person?role=trainer&tab=related','related'],
+    ['farms/farm?tab=visits','visits'],
+  ]) {
+    location.href='http://localhost/zh-Hans/database/'+path;
+    await domain.loadRacingRoute();
+    assert.strictEqual(domain.racingTab.value,tab,'only unsupported sections fall back: '+path);
+    if(tab!=='profile' && tab!=='results')assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),tab);
+  }
+  for(const [path,tab] of [
+    ['racecourses/byerleyturk?tab=tracks','tracks'],
+    ['racecourses/byerleyturk?tab=records','records'],
+    ['race-series/byerleyturk?tab=records','records'],
+    ['racing-people/byerleyturk?role=jockey&tab=records','records'],
+  ]) {
+    location.href='http://localhost/zh-Hans/database/'+path;
+    await domain.loadRacingRoute();
+    assert.strictEqual(domain.racingTab.value,tab,'a supported empty section remains directly addressable: '+path);
+    const eventRecords=path.startsWith('race-series/') && tab==='records';
+    assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),eventRecords?null:tab);
+    assert.strictEqual(domain.racingTabs.value.some(item=>item.id===tab),eventRecords || ['tracks','images'].includes(tab),
+      'editions, tracks and expected media remain discoverable when empty');
+  }
+  const updates=[];
+  const pending=deferred();
+  let requestResult=Promise.resolve({item:{id:'course',records:[
+    {id:'a',date:'2020-01-01',race:'Old',event_id:'series',event_name:'Series'},
+    {id:'b',date:'2022-01-01',race:'New',event_id:'series',event_name:'Series'},
+    {id:'c',date:'2021-01-01',race:'Single'},
+  ]}});
+  const state=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
+    routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+(id||''),query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},
+    loadCharacterIndexData:()=>Promise.resolve(),api:{request:()=>requestResult},pagerList:()=>[],navigateTo(){},pushUrl:replace=>updates.push(Boolean(replace))});
+  location.href='http://localhost/zh-Hans/database/racecourses/course?tab=records';
+  await state.loadRacingRoute();
+  assert.deepStrictEqual(Array.from(state.racingCourseGroups.value[0].rows,row=>row.id),['b','a']);
+  assert.strictEqual(state.racingCourseSingles.value[0].id,'c');
+  state.racingToggleCourseGroup('series');
+  assert.strictEqual(new URL(state.racingPath.value,location).searchParams.get('groups'),'series');
+  state.racingRecordPage.value=3;
+  state.racingRecordQuery.value='N'; state.racingRecordInput();
+  state.racingRecordQuery.value='Ne'; state.racingRecordInput();
+  assert.strictEqual(state.racingRecordPage.value,1,'live input resets pagination');
+  assert.deepStrictEqual(updates.slice(-2),[false,true],'continuous input replaces the current filter history entry');
+  state.racingRecordFinishInput();
+  state.racingRecordInput();
+  assert.strictEqual(updates.at(-1),false,'a new input focus session preserves the preceding filter state');
+  assert.strictEqual(state.racingCourseGroups.value[0].rows.length,1,'course groups use the applied filter');
+  state.racingToggleCourseGroup('series');
+  state.racingRecordQuery.value='New'; state.racingRecordInput();
+  assert.deepStrictEqual(updates.slice(-2),[false,false],'a group action separates consecutive filter history entries');
+  requestResult=Promise.resolve({item:{id:'course',records:Array.from({length:35},(_,index)=>({
+    id:'course-race-'+index,date:'2022-01-01',race:index<32?'京都2岁锦标':'普通赛',
+    ...(index<32?{event_id:'kyoto-two',event_name:'京都两岁锦标'}:{}),
+  }))}});
+  location.href='http://localhost/zh-Hans/database/racecourses/course?tab=records';
+  await state.loadRacingRoute();
+  const visibleCourseIds=()=>[...state.racingCourseGroups.value.flatMap(group=>group.rows),...state.racingCourseSingles.value].map(row=>row.id);
+  const firstCoursePage=visibleCourseIds();
+  assert.strictEqual(firstCoursePage.length,30,'course groups and ordinary races share the thirty-race page limit');
+  assert.strictEqual(state.racingCourseGroups.value[0].total,32,'partial groups retain the full filtered count');
+  state.racingRecordSearch(2);
+  assert.strictEqual(visibleCourseIds().length,5);
+  assert.strictEqual(new Set([...firstCoursePage,...visibleCourseIds()]).size,35,'course pagination neither drops nor duplicates races');
+  state.racingRecordQuery.value='京都两岁锦标';state.racingRecordInput();
+  assert.strictEqual(state.racingRecordFiltered.value.length,32,'the displayed event title finds differently named editions');
+  assert.strictEqual(state.racingRecordPage.value,1);
+  assert.strictEqual(state.racingCourseSingles.value.length,0);
+  requestResult=Promise.resolve({item:{id:'rider',roles:['jockey'],records:[
+    {date:'2020-01-01',place:1}, {date:'2020-01-02',place:12},
+    {date:'2020-01-03',place:'取消'}, {date:'2020-01-04',place:'中止'},
+    {date:'2020-01-05',place:'除外'}, {date:'2020-01-06',place:null},
+  ]}});
+  for(const path of ['racing-people/rider?role=jockey','horses/rider?']) {
+    location.href='http://localhost/zh-Hans/database/'+path+'&tab=records&result=1';
+    await state.loadRacingRoute();
+    const options=Array.from(state.racingRecordOptions.value.result,option=>option.value);
+    assert.deepStrictEqual(options.slice(0,2),['1','12']);
+    assert.deepStrictEqual(new Set(options.slice(2)),new Set(['取消','中止','除外']));
+    assert.strictEqual(state.racingRecords.value.length,1,'existing result=1 links still select first place');
+    state.racingRecordPlace.value='取消';
+    state.racingRecordSearch();
+    assert.strictEqual(state.racingRecords.value[0].place,'取消');
+    assert.strictEqual(new URL(state.racingPath.value,location).searchParams.get('result'),'取消');
+  }
+  requestResult=pending.promise;
+  location.href='http://localhost/zh-Hans/database/racecourses/next';
+  const next=state.loadRacingRoute();
+  assert.strictEqual(state.racingDetail.value,null,'a pending destination cannot show the previous entity');
+  pending.resolve({});
+  await next;
+  assert(state.racingError.value && !state.racingDetail.value,'a failed destination cannot show the previous entity');
+  let backs=0;
+  let jumped=0;
+  context.window.history={state:{},replaceState(value){this.state=value;},back(){backs++;},go(delta){jumped=delta;}};
+  requestResult=Promise.resolve({item:{id:'card'}});
+  await state.racingOpenCard('card-a');
+  await state.racingOpenCard('card-b');
+  assert.deepStrictEqual(updates.slice(-2),[false,true],'switching cards replaces the current card history entry');
+  state.racingCloseCard();
+  assert.strictEqual(backs,1,'closing an opened card returns to the entry before the card');
+  context.window.history.state={};
+  await state.racingOpenCard('card-a');
+  await state.racingOpenCard('parent',true);
+  assert.deepStrictEqual(updates.slice(-2),[false,false],'following a parent preserves the previous card in browser history');
+  state.racingCloseCard();
+  assert.strictEqual(jumped,-2,'closing the parent card returns directly to the underlying race');
+  context.window.history.state={};
+  await state.racingOpenCard('direct');
+  context.window.history.state={};
+  state.racingCloseCard();
+  assert.strictEqual(updates.at(-1),true,'closing a direct card link replaces its URL');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });

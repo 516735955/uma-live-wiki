@@ -124,7 +124,11 @@
       const allowed = sections[group === 'characters' ? 'character' : 'voiceActor'];
       return !section || !unit && allowed.includes(normalizeSection(section));
     }
-    if (area === 'database') return ['venues', 'horses', 'jockeys', 'staff', 'other', 'relationships'].includes(group) && !section;
+    if (area === 'database') {
+      if (['racing', 'awards'].includes(group)) return !id;
+      return ['venues', 'horses', 'jockeys', 'staff', 'other', 'relationships',
+        'race-series', 'races', 'racing-people', 'trainers', 'farms', 'clubs', 'racecourses'].includes(group) && !section;
+    }
     if (area === 'resources') return group === 'videos' && !id;
     if (area === 'contribute') return ['contact', 'fix'].includes(group) && !id;
     if (area === 'account') return (!group || ['login', 'progress', 'follows', 'notifications', 'submissions', 'settings', 'review'].includes(group)) && !id;
@@ -167,6 +171,10 @@
     horses: function (id) { return prefix + '/database/horses' + (id ? '/' + part(id) : ''); },
     venues: function (id) { return prefix + '/database/venues' + (id ? '/' + part(id) : ''); },
     jockeys: function (id) { return prefix + '/database/jockeys' + (id ? '/' + part(id) : ''); },
+    racing: function (kind, id) {
+      const paths = {hub:'racing',awards:'awards',events:'race-series',races:'races',people:'racing-people',farms:'farms',clubs:'clubs',courses:'racecourses',horses:'horses'};
+      return prefix + '/database/' + (paths[kind] || 'racing') + (id ? '/' + part(id) : '');
+    },
     relationships: function () { return prefix + '/database/relationships'; },
     videos: function () { return prefix + '/resources/videos'; },
     links: function () { return prefix + '/links'; },

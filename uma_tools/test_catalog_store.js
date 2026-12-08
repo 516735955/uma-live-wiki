@@ -14,20 +14,17 @@ const os = require('os');
 const path = require('path');
 const { CatalogStore, stableAlbumId } = require('./catalog-store');
 
-function copyDir(from, to) {
-  const stack = [[from, to]];
-  while (stack.length) {
-    const [src, dst] = stack.pop();
-    fs.mkdirSync(dst, { recursive: true });
-    for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-      if (entry.name === 'auto_update' || entry.name === 'horses_cache' || entry.name === 'news_image_cache') continue;
-      const s = path.join(src, entry.name);
-      const d = path.join(dst, entry.name);
-      if (entry.isDirectory()) stack.push([s, d]);
-      else {
-        try { fs.copyFileSync(s, d); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-      }
-    }
+function copyCatalogInputs(from, to) {
+  const files = [
+    'catalog_manifest.json', 'events_catalog.json', 'song_catalog.json',
+    'creator_catalog.json', 'appearance_index.json', 'voice_actor_profiles.json',
+    'albums.json', 'character_index_data.js',
+    'music/creators.json', 'music/lyrics.json', 'music/lyric_timings.json'
+  ];
+  for (const name of files) {
+    const destination = path.join(to, name);
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.copyFileSync(path.join(from, name), destination);
   }
 }
 
@@ -167,7 +164,7 @@ async function main() {
   // batch ID stays the same; otherwise removed actors remain visible.
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'uma-catalog-profile-'));
   try {
-    copyDir(path.join(__dirname, '..', 'data'), temporary);
+    copyCatalogInputs(path.join(__dirname, '..', 'data'), temporary);
     const manifestFile = path.join(temporary, 'catalog_manifest.json');
     const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
     const expectedHome = await store.home();

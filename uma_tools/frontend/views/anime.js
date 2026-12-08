@@ -39,6 +39,7 @@ export const template = `
                             <a class="horse-link-chip" :href="animeEpisodeDirectoryHref" @click="animeLink($event,animeEpisodeDirectoryHref)"><svg class="anime-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>全部剧集</a>
                             <a v-if="animeAdjacentUnits.next" class="horse-link-chip" :href="animeUnitHref(animeAdjacentUnits.next)" @click="animeLink($event,$event.currentTarget.href)" :aria-label="'下一话：'+animeAdjacentUnits.next.label">{{ animeAdjacentUnits.next.label }}<svg class="anime-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></a>
                         </nav>
+                        <nav v-if="animeUsefulRelations.length" class="anime-context-links anime-hero-relations" aria-label="相关内容"><a v-for="relation in animeUsefulRelations" :key="relation.id" class="racing-chip-link" :href="animeRelationHref(relation)" @click="animeLink($event,animeRelationHref(relation))" rel="noopener"><span class="racing-meta-tag">{{ relation.label }}</span><span>{{ animeRelationTargetLabel(relation) }}</span><svg class="racing-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></nav>
                     </div>
                 </div>
                 <div class="media-content">
@@ -73,7 +74,7 @@ export const template = `
                     <template v-if="animeSection==='related'">
                         <section class="entity-section">
                             <div class="section-toolbar"><span class="credit-role-tag">相关赛事</span></div>
-                    <nav v-if="animeUsefulRelations.length" class="anime-context-links" aria-label="相关内容"><a v-for="relation in animeUsefulRelations" :key="relation.id" class="horse-link-chip" :href="animeRelationHref(relation)" @click="relation.target_type==='race' ? null : animeLink($event,animeRelationHref(relation))" :target="relation.target_type==='race'?'_blank':null" rel="noopener"><span class="credit-role-tag">{{ relation.label }}</span>{{ animeRelationTargetLabel(relation) }}<svg class="anime-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="relation.target_type==='race'?'M7 17 17 7M7 7h10v10':'M5 12h14m-6-6 6 6-6 6'"/></svg></a></nav>
+                            <nav v-if="animeUsefulRelations.length" class="anime-context-links" aria-label="相关内容"><a v-for="relation in animeUsefulRelations" :key="relation.id" class="horse-link-chip" :href="animeRelationHref(relation)" @click="animeLink($event,animeRelationHref(relation))" rel="noopener"><span v-if="relation.label" class="credit-role-tag">{{ relation.label }}</span><span>{{ animeRelationTargetLabel(relation) }}</span><svg class="racing-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a></nav>
                             <content-state v-if="!animeUsefulRelations.length" :state="animeError ? 'error' : animeLoading ? 'loading' : 'uncollected'" subject="相关赛事" :retry="!!animeError" @retry="retryAnime"></content-state>
                         </section>
                         <section class="entity-section" aria-label="相关活动">

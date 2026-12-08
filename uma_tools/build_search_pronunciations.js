@@ -21,11 +21,11 @@ catch (error) {
 
 const root = path.resolve(__dirname, '..');
 const inputFiles = [
-  'data/character_index_data.js', 'data/voice_actor_profiles.json',
+  'data/character_index_data.js', 'data/voice_actor_profiles.json', 'data/horses_list.js',
   'data/events_catalog.json', 'data/events/venues.json', 'data/events/groupings.json',
   'data/song_catalog.json', 'data/albums.json', 'data/creator_catalog.json',
   'data/anime/works.json', 'data/anime/units.json', 'data/news_snapshot.json',
-  'data/lantis_news.json'
+  'data/lantis_news.json', 'data/racing/catalog.json'
 ];
 const values = new Set();
 const uiTexts = new Set();
@@ -63,7 +63,12 @@ function collectUi(value, key, target = uiTexts) {
 function readValue(file) {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
   if (file.endsWith('.js')) return JSON.parse(source.replace(/^window\.\w+\s*=\s*/, '').replace(/;\s*$/, ''));
-  return JSON.parse(source);
+  const value=JSON.parse(source);
+  if (file === 'data/racing/catalog.json') return Object.fromEntries(
+    ['events','people','farms','clubs','courses'].map(kind=>[kind,Object.values(value[kind]||{}).map(item=>({
+      name:item.zh,ja:item.ja,en:item.en,aliases:item.aliases||[]
+    }))]));
+  return value;
 }
 async function main() {
 for (const file of inputFiles) {
@@ -71,7 +76,7 @@ for (const file of inputFiles) {
     if (fs.existsSync(path.join(root, file))) {
       const data = readValue(file);
       collect(data);
-      if (['data/song_catalog.json','data/albums.json','data/character_index_data.js','data/voice_actor_profiles.json','data/anime/works.json','data/anime/units.json'].includes(file)) collectJapanese(data);
+      if (['data/song_catalog.json','data/albums.json','data/character_index_data.js','data/voice_actor_profiles.json','data/horses_list.js','data/anime/works.json','data/anime/units.json','data/racing/catalog.json'].includes(file)) collectJapanese(data);
     }
   }
   catch (error) { console.warn('[search-pronunciations] skipped', file, error.message); }
@@ -104,7 +109,10 @@ for (const text of values) {
       if (reading) item.romaji = reading;
     }
   }
-  if ((item.pinyin && /[a-z]/.test(item.pinyin)) || item.romaji) items[normalizeKey(text)] = item;
+  if ((item.pinyin && /[a-z]/.test(item.pinyin)) || item.romaji) {
+    const key=normalizeKey(text), previous=items[key];
+    items[key]={...previous,...item,...(previous?.romaji&&!item.romaji?{romaji:previous.romaji}:{})};
+  }
 }
 // Person names use the maintained kana reading, not dictionary guesses about
 // individual kanji. Aliases retain their existing Chinese pronunciations.

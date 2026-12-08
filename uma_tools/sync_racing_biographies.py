@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Preserve sourced encyclopedic prose for real people and racing facilities."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
+import re
+from urllib.parse import unquote, urlsplit, quote
+
+from knowledge_io import ROOT, read_json, write_text
+from racing_pipeline.transport import wikipedia_api
+
+DESTINATION = ROOT / 'data/racing/biographies.json'
+
+
+def paragraphs(extract, language):
+    title = '人物与沿革资料'
+    output = []
+    excluded = False
+    for block in re.split(r'\n\s*\n', extract.strip()):
+        heading = re.fullmatch(r'\s*=+\s*(.*?)\s*=+\s*', block)
+        if heading:
+            title = heading[1]
+            excluded = bool(re.search(r'脚注|参考文献|関連項目|外部リンク|出典|参考资料|外部連結|References|External links|See also', title, re.I))
+        elif not excluded and len(block.strip()) >= 35:
+            output.append({'title': title, 'text': block.strip(), 'language': language})
+            title = ''
+    return output
+
+
+def collect(limit):
+    catalog = read_json(ROOT / 'data/racing/catalog.json', {})
+    data = read_json(DESTINATION, {'entities': {}, 'failures': {}})
+    pending = []
+    for kind in ['people', 'farms', 'clubs', 'courses']:
+        for key, item in catalog[kind].items():
+            identity = kind + ':' + key
+            if identity in data['entities']:
+                continue
+            if kind == 'people' and any(part.get('title') != '人物资料' for role in item.get('identities', {}).values() for part in role.get('paragraphs', [])):
+                continue
+            sources = [row['url'] for row in item.get('sources', []) if re.fullmatch(r'(ja|zh|en)\.wikipedia\.org', urlsplit(row['url']).hostname or '') and '/wiki/' in row['url']]
+            discovered = not sources
+            if not sources and item.get('ja'):
+                sources = ['https://ja.wikipedia.org/wiki/' + quote(re.sub(r'\s+', '', item['ja']))]
+            if not sources and item.get('en'):
+                sources = ['https://en.wikipedia.org/wiki/' + quote(item['en'])]
+            if sources:
+                pending.append((identity, sources[0], discovered))
+    if limit: pending = pending[:limit]
+    def read(identity, source, discovered):
+        url = urlsplit(source)
+        language = url.hostname.split('.')[0]
+        title = unquote(url.path.split('/wiki/', 1)[1])
+        response = wikipedia_api(language, {'action': 'query', 'format': 'json', 'formatversion': 2,
+            'prop': 'extracts', 'explaintext': 1, 'redirects': 1, 'titles': title})
+        pages = response.get('query', {}).get('pages', [])
+        if len(pages) != 1 or pages[0].get('missing') or not pages[0].get('extract'):
+            raise ValueError('Linked encyclopedia page has no article extract')
+        if discovered:
+            lead = pages[0]['extract'].split('\n')[0]
+            vocabulary = {'people': r'騎手|調教師|jockey|trainer', 'farms': r'牧場|farm|stud',
+                          'clubs': r'競馬|クラブ|レーシング|racing', 'courses': r'競馬場|racecourse|racetrack'}
+            if not re.search(vocabulary[identity.split(':', 1)[0]], lead, re.I):
+                raise ValueError('Discovered article lead does not identify the requested entity type')
+        prose = paragraphs(pages[0]['extract'], language)
+        if not prose: raise ValueError('Linked article has no biographical prose')
+        return {'source': source, 'title': pages[0]['title'], 'paragraphs': prose}
+    print({'pending': len(pending)}, flush=True)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        tasks = {pool.submit(read, identity, source, discovered): (identity, source) for identity, source, discovered in pending}
+        for count, future in enumerate(as_completed(tasks), 1):
+            identity, source = tasks[future]
+            try:
+                data['entities'][identity] = future.result()
+                data['failures'].pop(identity, None)
+            except Exception as error:
+                data['failures'][identity] = {'source': source, 'error': str(error)[:180]}
+            if count % 10 == 0:
+                write_text(DESTINATION, json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+                print({'checked': count, 'accepted': len(data['entities']), 'failures': len(data['failures'])}, flush=True)
+    write_text(DESTINATION, json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+    print({'accepted': len(data['entities']), 'failures': len(data['failures'])})
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--limit', type=int, default=0)
+    collect(parser.parse_args().limit)

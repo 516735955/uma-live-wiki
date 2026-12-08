@@ -69,5 +69,8 @@
   new MutationObserver(schedule).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['class','src']});
   addEventListener('resize', () => { current=null;schedule(); });
   addEventListener('scroll', schedule, {passive:true});
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--context-navigation-height', bar.offsetHeight + 'px');
+  }).observe(bar);
   schedule();
 })();

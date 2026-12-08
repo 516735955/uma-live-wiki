@@ -1,0 +1,843 @@
+/* ===== RACING ARCHIVE SYSTEM (#14 v3.0 — Impeccable Editorial Edition) =====
+ * 100% aligned with main's classic .entity-hero, .albums-grid, .album-card,
+ * .event-catalog-row, .data-table, .horse-grade, .horse-win-medal,
+ * .performer-chip, .text-link, and pedigree-lab .inspector-card grammar.
+ */
+
+.racing-num,
+.racing-detail .num,
+.racing-detail td.num,
+.racing-detail th.num { font-variant-numeric: tabular-nums; }
+
+.racing-muted { color: var(--ink-3); }
+.racing-alt-gap { margin-left: 12px; }
+.racing-chevron { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-3); transition: transform var(--dur-fast) var(--spring-pop), color var(--dur-fast) var(--ease-uma); }
+.racing-catalog-row:hover .racing-chevron { color: var(--accent-primary); transform: translateX(3px); }
+
+/* --- 1. Magazine Racing Hub (/database/racing) --- */
+.racing-hub-showcase { display: flex; flex-direction: column; gap: var(--space-5); padding-block: var(--space-1) var(--space-6); }
+
+.racing-hub-masthead,
+.racing-awards-masthead {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: 22px 28px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+  isolation: isolate;
+}
+.racing-hub-masthead::before,
+.racing-awards-masthead::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(218deg, rgba(49, 87, 237, 0.10) 0 11%, transparent 11.2%),
+    linear-gradient(218deg, rgba(255, 123, 22, 0.14) 0 15.5%, transparent 15.7%);
+  pointer-events: none;
+}
+.racing-awards-masthead::before {
+  background:
+    linear-gradient(218deg, rgba(217, 119, 6, 0.14) 0 11%, transparent 11.2%),
+    linear-gradient(218deg, rgba(49, 87, 237, 0.09) 0 15.5%, transparent 15.7%);
+}
+.racing-hub-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent-primary);
+  margin-bottom: 4px;
+}
+.racing-awards-masthead .racing-hub-eyebrow { color: #b45309; }
+.racing-hub-brand h1,
+.racing-awards-masthead-copy h1 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  color: var(--ink-1);
+  line-height: 1.2;
+}
+.racing-hub-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+}
+.racing-hub-kpis > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 22px;
+  border-left: 1px solid var(--hairline);
+}
+.racing-hub-kpis > div:first-child { border-left: 0; padding-left: 0; }
+.racing-hub-kpis > div:last-child { padding-right: 0; }
+.racing-hub-kpis dt { margin: 0; font-size: var(--text-meta); color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+.racing-hub-kpis dd { margin: 0; font-size: 1.28rem; font-weight: 800; color: var(--ink-1); line-height: 1.15; white-space: nowrap; }
+
+.racing-marquee {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  padding: var(--space-2) 0;
+  mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+}
+.racing-marquee-track {
+  display: flex;
+  gap: var(--space-4);
+  width: max-content;
+  animation: racing-marquee-scroll 48s linear infinite;
+}
+.racing-marquee:hover .racing-marquee-track { animation-play-state: paused; }
+@keyframes racing-marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.racing-showcase-card {
+  position: relative;
+  flex: 0 0 260px;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-panel);
+  text-decoration: none;
+  transition: transform var(--dur-pop) var(--spring-pop), box-shadow var(--dur-base) var(--ease-uma);
+}
+.racing-showcase-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+.racing-showcase-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 420ms var(--ease-uma); }
+.racing-showcase-card:hover img { transform: scale(1.05); }
+.racing-showcase-veil {
+  position: absolute; inset: auto 0 0 0;
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 28px 14px 12px;
+  background: linear-gradient(to top, rgba(16, 24, 48, 0.86) 0%, rgba(16, 24, 48, 0.36) 65%, transparent 100%);
+  color: #fff;
+}
+.racing-showcase-tag { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.82); letter-spacing: 0.03em; }
+.racing-showcase-name { font-size: var(--text-body); font-weight: 700; color: #fff; line-height: 1.25; }
+
+.racing-portal-primary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.racing-portal-secondary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-4); }
+.racing-portal-card { --card-cover-ratio: 16 / 10; position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius-card); overflow: hidden; }
+.racing-portal-card.is-feature { --card-cover-ratio: 16 / 9; aspect-ratio: 16 / 9; }
+.racing-portal-card > .album-cover { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.racing-portal-card.is-person-portal > .album-cover { object-position: center 18%; }
+.racing-portal-card.is-logo-card > .album-cover { object-fit: contain; padding: 18px 22px 52px; box-sizing: border-box; background: var(--surface-panel); }
+.racing-portal-card > .card-veil { inset: 0; aspect-ratio: auto; }
+.racing-portal-overlay {
+  position: absolute; inset: auto 0 0 0; z-index: 3;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2);
+  padding: 40px 16px 14px;
+  background: linear-gradient(to top, rgba(14, 22, 46, 0.90) 0%, rgba(14, 22, 46, 0.46) 62%, transparent 100%);
+  color: #fff;
+  pointer-events: none;
+}
+.racing-portal-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.racing-portal-title { font-size: var(--text-body); font-weight: 700; color: #fff; line-height: 1.25; }
+.racing-portal-sub { font-size: 12px; color: rgba(255, 255, 255, 0.78); font-weight: 500; line-height: 1.3; }
+.racing-portal-card.is-feature .racing-portal-title { font-size: 1.15rem; }
+.racing-portal-count { font-size: var(--text-meta); font-weight: 700; color: rgba(255, 255, 255, 0.92); white-space: nowrap; }
+
+/* --- 2. Unified View more Card Directories (CSS Subgrid: 100% Row & Column Alignment) --- */
+.racing-visual-grid.is-busy,
+.racing-list-catalog.is-busy { opacity: 0.56; transition: opacity 160ms ease; pointer-events: none; }
+
+.racing-visual-grid { row-gap: 0; }
+.albums-grid.racing-visual-grid > .album-card.racing-visual-card {
+  --card-cover-ratio: 16 / 10;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  margin-bottom: var(--space-4);
+}
+.albums-grid.racing-visual-grid > .album-card.racing-visual-card > .album-info { display: contents; }
+.albums-grid.racing-visual-grid > .album-card.racing-visual-card .album-name { padding: 12px 14px 0; align-self: start; justify-self: stretch; }
+.albums-grid.racing-visual-grid > .album-card.racing-visual-card .racing-card-alt { padding: 4px 14px 0; align-self: start; justify-self: stretch; min-height: 1.4em; }
+.albums-grid.racing-visual-grid > .album-card.racing-visual-card .racing-card-tags { padding: 8px 14px 14px; margin-top: 0; align-self: start; justify-self: stretch; justify-content: flex-start; }
+.racing-visual-card > .album-cover { aspect-ratio: 16 / 10; object-fit: cover; }
+.albums-grid.racing-visual-grid > .album-card.racing-visual-card.is-portrait-card { --card-cover-ratio: 3 / 4; }
+.racing-visual-card.is-portrait-card > .album-cover { aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; }
+.racing-visual-card > .album-cover.racing-fallback-cover { object-fit: cover; padding: 0; }
+.racing-visual-card.is-logo-card > .album-cover { object-fit: contain; padding: 18px; background: var(--surface-panel); }
+.racing-visual-card.is-logo-light > .album-cover { background: #182136; }
+
+.racing-horse-grid { row-gap: 0; }
+.albums-grid.racing-horse-grid > .album-card.racing-horse-card {
+  --card-cover-ratio: 4 / 3;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  margin-bottom: var(--space-4);
+}
+.albums-grid.racing-horse-grid > .album-card.racing-horse-card > .album-info { display: contents; }
+.albums-grid.racing-horse-grid > .album-card.racing-horse-card .album-name { padding: 12px 14px 0; align-self: start; justify-self: stretch; }
+.albums-grid.racing-horse-grid > .album-card.racing-horse-card .racing-card-alt { padding: 4px 14px 0; align-self: start; justify-self: stretch; min-height: 1.4em; }
+.albums-grid.racing-horse-grid > .album-card.racing-horse-card .racing-card-tags { padding: 8px 14px 14px; margin-top: 0; align-self: start; justify-self: stretch; justify-content: flex-start; }
+.racing-horse-card > .album-cover { aspect-ratio: 4 / 3; object-fit: cover; }
+.racing-horse-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px 14px; margin-top: 0; align-self: end; justify-self: stretch; min-height: 30px; }
+.racing-horse-card-foot .racing-card-tags { margin-top: 0; }
+.racing-card-avatars { display: flex; align-items: center; }
+.racing-card-avatars img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-primary); margin-left: -6px; background: var(--surface-panel); }
+.racing-card-avatars img:first-child { margin-left: 0; }
+
+.racing-card-alt { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: var(--text-meta); color: var(--ink-3); line-height: 1.4; }
+.racing-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.racing-card-tags .horse-badge { padding: 2px 8px; font-weight: 500; }
+
+.racing-list-catalog .racing-catalog-row { grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: var(--space-4); }
+.racing-list-catalog .racing-event-row { grid-template-columns: 108px minmax(0, 1fr) 264px 16px; }
+.racing-row-grade-slot { width: 108px; display: flex; align-items: center; justify-content: flex-start; }
+.event-catalog-row .event-catalog-main > .racing-alt-line,
+.racing-alt-line { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--text-meta); color: var(--ink-3); font-weight: 400; white-space: normal; }
+.racing-row-facts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.racing-event-facts { display: grid; grid-template-columns: 76px 92px 80px; align-items: center; gap: 8px; }
+.racing-ef-col { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
+.racing-ef-col .horse-badge { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.archive-controls .horse-link-chip { min-height: 40px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--surface-panel); box-shadow: var(--shadow-control); }
+
+/* --- 3. Museum-Grade Annual Awards & Hall of Fame (/database/awards) --- */
+.racing-awards-page { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.racing-decade-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.racing-decade-bar button {
+  min-height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-control);
+  color: var(--ink-2);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-uma), color var(--dur-fast) var(--ease-uma), transform var(--dur-fast) var(--spring-pop);
+}
+.racing-decade-bar button:hover { color: var(--accent-primary-deep); transform: translateY(-1px); }
+.racing-decade-bar button.active { background: linear-gradient(135deg, var(--accent-primary-deep), var(--accent-primary)); color: var(--ink-inverse); }
+.racing-decade-bar button > span { margin-left: 4px; opacity: 0.78; font-weight: 500; }
+.racing-record-decades { margin-bottom: var(--space-3); }
+
+/* Progressive Load-More Footer for 72-Year Annual Awards */
+.racing-awards-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0 var(--space-2);
+}
+.racing-awards-more-btn {
+  min-height: 40px;
+  padding: 0 22px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-control);
+  color: var(--ink-1);
+  font-size: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-pop) var(--spring-pop), border-color var(--dur-fast) var(--ease-uma), color var(--dur-fast) var(--ease-uma);
+}
+.racing-awards-more-btn:hover { transform: translateY(-1px); border-color: var(--accent-primary); color: var(--accent-primary-deep); }
+.racing-awards-all-btn { font-size: var(--text-meta); }
+
+/* Tab 2: JRA Hall of Fame 4-Col Subgrid Gallery (39/39 Official Photos) */
+.racing-hall-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  row-gap: 0;
+}
+.albums-grid.racing-hall-grid > .album-card.racing-hall-card {
+  --card-cover-ratio: 4 / 3;
+  position: relative;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  margin-bottom: var(--space-4);
+}
+.albums-grid.racing-hall-grid > .album-card.racing-hall-card > .album-info { display: contents; }
+.albums-grid.racing-hall-grid > .album-card.racing-hall-card .album-name { padding: 12px 14px 0; align-self: start; justify-self: stretch; font-size: 1rem; }
+.albums-grid.racing-hall-grid > .album-card.racing-hall-card .racing-card-alt { padding: 3px 14px 0; align-self: start; justify-self: stretch; min-height: 1.4em; }
+.albums-grid.racing-hall-grid > .album-card.racing-hall-card .racing-card-tags { padding: 8px 14px 14px; margin-top: 0; align-self: start; justify-self: stretch; justify-content: flex-start; }
+.racing-hall-card > .album-cover { aspect-ratio: 4 / 3; object-fit: cover; }
+.racing-hall-year {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(180, 83, 9, 0.92), rgba(217, 119, 6, 0.94));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
+  pointer-events: none;
+}
+
+/* Tab 1: Structured Japanese Annual Awards Timeline */
+.racing-awards-timeline { display: flex; flex-direction: column; gap: var(--space-6); }
+.racing-award-year-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--hairline);
+}
+.racing-award-year-row:last-child { border-bottom: 0; }
+.racing-award-year-col { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 4px; }
+.racing-award-year { font-size: 1.65rem; font-weight: 800; color: var(--accent-primary-deep); line-height: 1.05; letter-spacing: -0.02em; }
+.racing-award-year-count { font-size: var(--text-meta); color: var(--ink-3); font-weight: 500; }
+.racing-award-year-body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* Grand Champion Spotlight Cards (年度代表马) */
+.racing-award-spotlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.racing-spotlight-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  border-left: 3px solid #d97706;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.11), var(--surface-panel) 62%);
+  box-shadow: var(--shadow-panel);
+  color: var(--ink-1);
+  text-decoration: none;
+  transition: transform var(--dur-pop) var(--spring-pop), box-shadow var(--dur-base) var(--ease-uma);
+}
+.racing-spotlight-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.racing-spotlight-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.racing-spotlight-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.racing-spotlight-horse { font-size: 1.12rem; font-weight: 800; color: var(--ink-1); line-height: 1.25; }
+.racing-spotlight-sub { font-size: var(--text-meta); color: var(--ink-3); line-height: 1.3; min-height: 1.3em; }
+.racing-spotlight-photo { width: 92px; height: 66px; flex: none; border-radius: var(--radius-control); overflow: hidden; background: var(--surface-subtle); }
+.racing-spotlight-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Departmental Awards Ledger (3-Col CSS Subgrid, Zero Empty Placeholders) */
+.racing-award-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-3);
+  row-gap: 0;
+}
+.racing-ledger-card {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  margin-bottom: var(--space-3);
+  padding: 13px 15px;
+  border-radius: var(--radius-card);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-panel);
+  color: var(--ink-1);
+  text-decoration: none;
+  transition: transform var(--dur-pop) var(--spring-pop), box-shadow var(--dur-base) var(--ease-uma);
+}
+a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.racing-ledger-card.is-vacant {
+  background: var(--surface-subtle);
+  box-shadow: none;
+  border: 1px dashed var(--hairline-strong);
+  opacity: 0.68;
+}
+.racing-ledger-head { display: flex; align-items: flex-start; gap: 7px; padding-bottom: 8px; }
+.racing-ledger-title { font-size: var(--text-meta); font-weight: 600; color: var(--ink-2); line-height: 1.4; }
+.racing-ledger-horse { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
+.racing-ledger-name { font-size: var(--text-body); font-weight: 700; color: var(--ink-1); line-height: 1.3; }
+.racing-ledger-card.is-vacant .racing-ledger-name { font-weight: 500; color: var(--ink-3); }
+.racing-ledger-thumb { width: 42px; height: 30px; flex: none; border-radius: 6px; object-fit: cover; background: var(--surface-subtle); }
+.racing-ledger-alt { font-size: 12px; color: var(--ink-3); line-height: 1.35; padding-top: 3px; min-height: 1.35em; }
+
+/* Semantic Organization Pills */
+.racing-org-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 7px;
+  border-radius: var(--radius-badge);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  user-select: none;
+}
+.racing-org-pill.is-jra { background: var(--accent-primary-soft); color: var(--accent-primary-deep); }
+.racing-org-pill.is-nar { background: rgba(13, 148, 136, 0.12); color: #0f766e; }
+.racing-org-pill.is-yushun { background: rgba(109, 40, 217, 0.12); color: #6d28d9; }
+.racing-org-pill.is-keishu { background: var(--surface-raised); color: var(--ink-2); }
+
+.racing-award-badge { align-self: flex-start; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--accent-primary-deep); font-size: var(--text-meta); font-weight: 600; white-space: nowrap; }
+.racing-award-badge.is-gold { background: linear-gradient(125deg, #d97706, #f59e0b); color: #fff; }
+.racing-award-avatar { width: 24px; height: 24px; flex: none; border-radius: 50%; object-fit: cover; object-position: top center; border: 2px solid var(--accent-primary); background: var(--surface-subtle); }
+.racing-row-avatar { width: 22px; height: 22px; flex: none; border-radius: 50%; object-fit: cover; object-position: top center; border: 1.5px solid var(--accent-primary); background: var(--surface-subtle); display: block; }
+.racing-podium-avatar-link { display: inline-flex; flex: none; }
+.racing-award-alias { font-size: var(--text-meta); color: var(--ink-3); font-weight: 500; white-space: nowrap; }
+
+/* --- 4. Semantic Visual Encoding Tags (Full Grade Coverage) --- */
+.horse-grade { display: inline-flex; align-items: center; justify-content: center; padding: 2px 9px; border-radius: var(--radius-pill); font-size: var(--text-meta); font-weight: 600; line-height: 1.35; white-space: nowrap; user-select: none; }
+.horse-grade-listed { background: rgba(109, 40, 217, 0.13); color: #6d28d9; }
+.horse-grade-open { background: rgba(14, 116, 144, 0.12); color: #0e7490; }
+.horse-grade-other { background: var(--surface-raised); color: var(--ink-2); }
+
+.racing-place-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--text-meta); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.35; white-space: nowrap; user-select: none; }
+.racing-place-badge.is-gold { background: linear-gradient(125deg, #d97706, #f59e0b); color: #fff; }
+.racing-place-badge.is-silver { background: var(--accent-primary-soft); color: var(--accent-primary-deep); }
+.racing-place-badge.is-bronze { background: var(--accent-secondary-soft); color: #b45309; }
+.racing-place-badge.is-board { background: var(--surface-raised); color: var(--ink-2); }
+.racing-place-badge.is-status { background: rgba(185, 28, 28, 0.10); color: #b91c1c; }
+.racing-place-badge.is-plain { color: var(--ink-2); font-weight: 400; }
+.racing-place-badge.is-mini { min-width: 0; padding: 1px 6px; }
+
+.racing-surface-turf { background: rgba(22, 163, 74, 0.12); color: #15803d; }
+.racing-surface-dirt { background: rgba(180, 83, 9, 0.12); color: #9a3412; }
+.racing-surface-jump { background: rgba(124, 58, 237, 0.12); color: #6d28d9; }
+
+.racing-margin-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-badge); font-size: var(--text-meta); font-weight: 500; white-space: nowrap; }
+.racing-margin-badge.is-photo { background: rgba(234, 88, 12, 0.12); color: #c2410c; }
+.racing-margin-badge.is-close { background: var(--surface-raised); color: var(--ink-2); }
+.racing-margin-badge.is-wide { background: var(--accent-primary-soft); color: var(--accent-primary-deep); }
+
+.horse-badge.is-fav { background: var(--accent-secondary-soft); color: #c2410c; }
+.racing-money-tag { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.racing-money-tag em { font-style: normal; font-size: var(--text-meta); color: var(--ink-3); }
+
+/* --- 5. Classic Detail Hero Adaptation & Flat Honors --- */
+.racing-detail.horse-entity-detail > .entity-hero.entity-hero-text { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 28px clamp(24px, 4vw, 46px); }
+.racing-detail.horse-entity-detail > .entity-hero.entity-hero-text::before {
+  background:
+    linear-gradient(218deg, var(--entity-accent) 0 8.5%, transparent 8.7%),
+    linear-gradient(218deg, var(--entity-sub) 0 12.5%, transparent 12.7%);
+}
+.racing-detail .racing-logo-cover { aspect-ratio: 16 / 10; background: var(--surface-panel); }
+.racing-detail .racing-logo-cover img { object-fit: contain; padding: 12px; box-sizing: border-box; }
+.racing-detail .racing-logo-cover.racing-logo-light,
+.racing-inline-gallery-item.racing-logo-light { background: #182136; }
+.racing-hero-badges { margin-bottom: var(--space-2); }
+.racing-hero-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.racing-hero-title-row > h1 { margin: 0; }
+.racing-hero-title-row > .account-actions { margin-top: 0; }
+
+/* --- 5b. Editorial Dossier Profile Architecture (Facts + Silks + Trophies + Chapters) --- */
+.racing-profile-section { display: flex; flex-direction: column; gap: var(--space-5); }
+.racing-dossier-label {
+  display: inline-block;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  margin-bottom: var(--space-2);
+}
+.racing-dossier-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.racing-dossier-top.has-silks { grid-template-columns: minmax(0, 1fr) auto; }
+.racing-silk-showcase {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 144px;
+  padding: 14px 18px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  background: var(--surface-subtle);
+}
+.racing-silk-showcase > .racing-dossier-label { margin-bottom: 10px; }
+.racing-silk-list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+.racing-silk-card { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.racing-silk-card img { width: 64px; height: 74px; object-fit: contain; display: block; cursor: zoom-in; transition: transform var(--dur-fast) var(--spring-pop); }
+.racing-silk-card img:hover { transform: scale(1.06); }
+.racing-silk-owner { font-size: var(--text-meta); font-weight: 600; color: var(--ink-1); text-align: center; }
+
+.racing-dossier-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid color-mix(in srgb, var(--hairline) 75%, transparent);
+}
+.racing-dossier-band:first-child { padding-top: 0; border-top: 0; }
+.racing-dossier-band > .racing-dossier-label { margin-bottom: 2px; }
+.racing-dossier-band .racing-major-wins { margin: 0; }
+.racing-dossier-band .racing-flat-honors { margin-bottom: 0; }
+
+/* Editorial Magazine Chapters (Left Heading Rail + Comfortable 72ch Reading Column) */
+.racing-editorial-chapters {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-2);
+  border-top: 1px solid color-mix(in srgb, var(--hairline) 85%, transparent);
+}
+.racing-editorial-chapters:first-child { padding-top: 0; border-top: 0; }
+.racing-chapter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 74ch);
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 68%, transparent);
+}
+.racing-chapter-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.racing-editorial-chapters.has-headings .racing-chapter-row { grid-template-columns: 128px minmax(0, 1fr); }
+.racing-chapter-heading {
+  margin: 3px 0 0;
+  padding-left: 10px;
+  border-left: 2.5px solid var(--accent-primary);
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--ink-1);
+  line-height: 1.4;
+  align-self: start;
+}
+.racing-chapter-heading.is-empty { border-left: 0; padding-left: 0; }
+.racing-chapter-body { max-width: 74ch; min-width: 0; }
+.racing-chapter-body .horse-paragraph { margin: 0 0 12px; color: var(--ink-1); font-size: 0.94rem; line-height: 1.88; }
+.racing-chapter-body .horse-paragraph:last-child { margin-bottom: 0; }
+.racing-chapter-body .racing-inline-photo { margin: var(--space-3) 0; }
+.racing-major-wins { margin-bottom: var(--space-5); }
+.racing-major-wins a { text-decoration: none; transition: transform var(--dur-fast) var(--spring-pop), filter var(--dur-fast) var(--ease-uma); }
+.racing-major-wins a:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.racing-para-toolbar { margin-top: var(--space-5); }
+.racing-action-row { margin-top: var(--space-4); }
+.racing-action-btn { display: inline-flex; align-items: center; min-height: 38px; padding: 0 18px; border: 0; border-radius: var(--radius-pill); background: linear-gradient(135deg, var(--accent-secondary), var(--accent-secondary-end)); color: var(--ink-inverse); font-size: var(--text-meta); font-weight: 600; text-decoration: none; cursor: pointer; user-select: none; transition: transform var(--dur-pop) var(--spring-pop), filter var(--dur-fast) var(--ease-uma); }
+.racing-action-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.racing-source-form { display: contents; }
+
+/* Natural Inline Photos (Zero Captions, Zero Source Links) */
+.racing-inline-photo { margin: var(--space-4) 0 var(--space-5); max-width: 720px; }
+.racing-inline-photo img { display: block; width: 100%; max-height: 440px; border-radius: var(--radius-card); object-fit: contain; background: var(--surface-subtle); cursor: zoom-in; }
+.racing-inline-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--space-3); margin: var(--space-5) 0; }
+.racing-inline-gallery-item { border-radius: var(--radius-card); background: var(--surface-subtle); overflow: hidden; aspect-ratio: 16 / 10; }
+.racing-inline-gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; transition: transform 320ms var(--ease-uma); }
+.racing-inline-gallery-item:hover img { transform: scale(1.04); }
+.racing-inline-gallery.is-diagram-gallery .racing-inline-gallery-item { aspect-ratio: 16 / 11; background: var(--surface-panel); border: 1px solid var(--hairline); padding: 8px; box-sizing: border-box; }
+.racing-inline-gallery.is-diagram-gallery .racing-inline-gallery-item img { object-fit: contain; }
+.racing-inline-gallery.is-diagram-gallery .racing-inline-gallery-item:hover img { transform: scale(1.02); }
+
+/* Flat Honors (Replaces Silly 1-Line Accordions) */
+.racing-flat-honors { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+.racing-honor-pill-card { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--radius-pill); background: var(--surface-subtle); color: var(--ink-1); text-decoration: none; font-size: var(--text-body); transition: background var(--dur-fast) var(--ease-uma), transform var(--dur-fast) var(--spring-pop); }
+a.racing-honor-pill-card:hover { background: var(--surface-hover); transform: translateY(-1px); color: var(--accent-primary-deep); }
+.racing-honor-pill-title { font-weight: 600; }
+.racing-detail-honors { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-3); }
+.racing-honor-card { padding: var(--space-4) var(--space-5); border-radius: var(--radius-card); background: var(--surface-subtle); display: flex; flex-direction: column; gap: var(--space-2); }
+.racing-honor-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.racing-honor-card-title { font-size: var(--text-body); font-weight: 600; color: var(--ink-1); }
+.racing-honor-def { margin: 0; color: var(--ink-2); font-size: var(--text-meta); line-height: 1.65; }
+.racing-honor-anchor { scroll-margin-top: 132px; }
+
+/* --- 6. Visual Modules: Podium Strip, Career Bar & Track Bars --- */
+.racing-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-5); }
+.racing-podium-card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface-subtle); transition: transform var(--dur-pop) var(--spring-pop); }
+.racing-podium-card.is-rank-1 { background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--surface-subtle) 68%); }
+.racing-podium-card:hover { transform: translateY(-2px); }
+.racing-podium-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 24px; }
+.racing-podium-horse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; }
+.racing-podium-name { font-size: var(--text-body); font-weight: 600; }
+.racing-podium-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 24px; margin-top: auto; font-size: var(--text-meta); color: var(--ink-2); }
+
+.racing-career-visual { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-4); }
+.racing-career-stats { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.racing-career-bar { display: flex; height: 10px; border-radius: var(--radius-pill); overflow: hidden; background: var(--surface-raised); gap: 2px; }
+.racing-career-bar .seg-gold { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.racing-career-bar .seg-silver { background: var(--accent-primary); }
+.racing-career-bar .seg-bronze { background: var(--accent-secondary); }
+.racing-career-bar .seg-other { background: var(--hairline-strong); }
+
+.racing-track-metric { display: flex; flex-direction: column; gap: 5px; }
+.racing-track-bar { display: block; width: 100%; max-width: 180px; height: 5px; border-radius: var(--radius-pill); background: var(--surface-raised); overflow: hidden; }
+.racing-track-bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--accent-primary-deep), var(--accent-primary)); }
+.racing-track + .racing-track, .racing-visit + .racing-visit { margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--hairline); }
+.racing-track-image { display: block; max-width: 100%; max-height: 520px; margin: 0 auto; border-radius: var(--radius-card); cursor: zoom-in; }
+
+/* --- 7. Zero-Horizontal-Scroll Editorial Tables --- */
+.racing-responsive-table { width: 100%; min-width: 0; border-collapse: collapse; }
+.racing-responsive-table th.col-center, .racing-responsive-table td.col-center { text-align: center; }
+.racing-responsive-table th.num, .racing-responsive-table td.num { text-align: right; }
+.racing-responsive-table td { font-weight: 400; color: var(--ink-1); vertical-align: middle; }
+.racing-responsive-table .text-link { font-weight: 500; }
+.racing-name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.racing-inline-expand { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border: 0; border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--ink-2); font-size: var(--text-meta); cursor: pointer; user-select: none; transition: background var(--dur-fast) var(--ease-uma), color var(--dur-fast) var(--ease-uma); }
+.racing-inline-expand:hover, .racing-inline-expand.open { background: var(--accent-primary-soft); color: var(--accent-primary-deep); }
+.racing-inline-expand .racing-chevron { width: 12px; height: 12px; transform: rotate(90deg); }
+.racing-inline-expand.open .racing-chevron { transform: rotate(-90deg); }
+.racing-row-uma { margin-top: 6px; }
+.racing-time-note { margin-left: 4px; font-size: var(--text-meta); color: var(--ink-3); }
+.racing-edition-name { display: block; margin-top: 2px; font-size: var(--text-meta); color: var(--ink-3); }
+.racing-results-table tr.is-expanded > td { background: var(--surface-hover); }
+.racing-results-table .racing-row-detail td { padding: var(--space-3) var(--space-4); background: var(--surface-subtle); animation: racing-reveal var(--dur-base) var(--ease-uma); }
+@keyframes racing-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+.racing-silks { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: var(--space-3) 0; }
+.racing-silk-item { display: flex; align-items: center; gap: var(--space-3); }
+.racing-silk-item img { width: 56px; height: 72px; object-fit: contain; cursor: zoom-in; }
+.racing-pedigree { display: block; width: 100%; min-height: 760px; border: 0; border-radius: var(--radius-card); }
+.racing-related-row { grid-template-columns: 168px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4); }
+.racing-related-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.racing-rep-races { margin-top: 6px; }
+.racing-course-event { margin-bottom: var(--space-3); }
+
+/* --- 8. Entrant Sheet (Centered-on-Subject Pedigree-Lab Graph + Progressive Disclosure) --- */
+.racing-sheet { position: fixed; inset: 0; z-index: 1500; display: grid; place-items: center; padding: var(--space-4); }
+.racing-sheet-backdrop { position: fixed; inset: 0; background: rgba(10, 16, 34, 0.44); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.racing-sheet .sheet-panel { position: relative; z-index: 1; width: min(760px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-panel); box-shadow: var(--shadow-float); }
+.racing-sheet .sheet-panel.is-wide-sheet { width: min(980px, calc(100vw - 32px)); }
+.racing-inspector-card { display: flex; flex-direction: column; max-height: inherit; overflow: hidden; }
+.racing-inspector-heading { flex: none; position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6); overflow: hidden; color: #fff; background: linear-gradient(135deg, #20283b, #364568); }
+.racing-inspector-heading::after { content: ''; position: absolute; right: -26px; bottom: -48px; width: 132px; height: 132px; border: 18px solid rgba(255, 255, 255, 0.08); border-radius: 50%; pointer-events: none; }
+.racing-inspector-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: 6px; }
+.racing-inspector-heading .inspector-type { display: inline-flex; padding: 2px 8px; border-radius: var(--radius-badge); background: rgba(255, 255, 255, 0.16); color: #fff; font-size: var(--text-meta); font-weight: 600; user-select: none; }
+.racing-inspector-heading h2 { margin: 0; font-size: var(--text-display); font-weight: 700; color: #fff; line-height: 1.25; }
+.racing-inspector-reading { margin: 4px 0 0; font-size: var(--text-meta); color: rgba(255, 255, 255, 0.78); }
+.racing-inspector-heading .detail-sex { display: inline-flex; margin-top: 8px; padding: 2px 10px; border-radius: var(--radius-pill); background: rgba(49, 87, 237, 0.55); color: #fff; font-size: var(--text-meta); font-weight: 600; user-select: none; }
+.racing-inspector-heading .detail-sex.is-female { background: rgba(182, 52, 93, 0.72); }
+.racing-sheet-back { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 6px; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.18); color: #fff; font-size: var(--text-meta); font-weight: 500; cursor: pointer; transition: background var(--dur-fast) var(--ease-uma); }
+.racing-sheet-back:hover { background: rgba(255, 255, 255, 0.28); }
+.racing-sheet-back svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.racing-inspector-heading .sheet-close { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.14); color: #fff; cursor: pointer; transition: background var(--dur-fast) var(--ease-uma); }
+.racing-inspector-heading .sheet-close:hover { background: rgba(255, 255, 255, 0.26); }
+.racing-inspector-heading .sheet-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.racing-inspector-body { overflow-y: auto; padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+.racing-inspector-facts { margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+/* Centered-on-Subject Pedigree-Lab Graph Canvas */
+.racing-ped-board { display: flex; flex-direction: column; gap: var(--space-3); }
+.racing-ped-board-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.racing-ped-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.racing-ped-filters button { min-height: 30px; padding: 0 11px; border: 0; border-radius: var(--radius-pill); background: var(--surface-subtle); color: var(--ink-2); font-size: var(--text-meta); font-weight: 500; cursor: pointer; transition: background var(--dur-fast) var(--ease-uma), color var(--dur-fast) var(--ease-uma); }
+.racing-ped-filters button.active { background: linear-gradient(135deg, var(--accent-primary-deep), var(--accent-primary)); color: var(--ink-inverse); font-weight: 600; }
+
+.racing-ped-viewport {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-card);
+  background-color: var(--surface-subtle);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--hairline-strong) 85%, transparent) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.racing-ped-stage { position: relative; margin: 0 auto; }
+.racing-ped-stage > svg { position: absolute; inset: 0; z-index: 1; overflow: visible; pointer-events: none; }
+
+.racing-ped-edge-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; transition: opacity 150ms ease, stroke-width 150ms ease; }
+.racing-ped-edge-line.ancestor { stroke: #7c63b9; opacity: 0.58; }
+.racing-ped-edge-line.sibling { stroke: #237c81; opacity: 0.62; }
+.racing-ped-edge-line.descendant { stroke: #c2570a; opacity: 0.64; }
+.racing-ped-edge-line.breeding { stroke: #9b6c19; stroke-dasharray: 5 5; opacity: 0.72; }
+.racing-ped-stage.has-hover-path .racing-ped-edge-line:not(.is-path-edge) { opacity: 0.12; }
+.racing-ped-edge-line.is-path-edge { opacity: 1; stroke-width: 2.6; stroke-dasharray: none; }
+
+.racing-ped-node {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--hairline-strong) 90%, transparent);
+  border-radius: 12px;
+  background: var(--surface-panel);
+  color: var(--ink-1);
+  text-decoration: none;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(24, 34, 68, 0.08);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms var(--spring-pop), opacity 150ms ease;
+}
+a.racing-ped-node, button.racing-ped-node { cursor: pointer; }
+a.racing-ped-node:hover, button.racing-ped-node:hover,
+a.racing-ped-node:focus-visible, button.racing-ped-node:focus-visible {
+  z-index: 12;
+  border-color: var(--accent-primary);
+  box-shadow: 0 8px 20px rgba(49, 87, 237, 0.18);
+  transform: translateY(-2px);
+}
+.racing-ped-stage.has-hover-path .racing-ped-node:not(.is-path-node) { opacity: 0.30; }
+.racing-ped-stage.has-hover-path .racing-ped-node.is-path-node { z-index: 11; border-color: var(--accent-secondary); box-shadow: 0 8px 22px rgba(230, 117, 16, 0.22); }
+
+.racing-ped-node.is-root {
+  justify-content: center;
+  padding: 8px 28px 8px 14px;
+  border: 2px solid #ff8c1a;
+  background: linear-gradient(145deg, var(--surface-panel) 0%, color-mix(in srgb, #ff8c1a 10%, var(--surface-panel)) 100%);
+  box-shadow: 0 10px 26px rgba(230, 117, 16, 0.18), 0 0 0 4px rgba(255, 140, 26, 0.09);
+}
+.racing-ped-node.is-root .racing-ped-name { font-size: 14px; font-weight: 800; text-align: center; }
+
+.racing-ped-node.is-role { justify-content: flex-start; padding: 6px 10px 6px 8px; }
+.racing-ped-node.is-horse { justify-content: center; padding: 6px 10px; }
+.racing-ped-node.is-foal {
+  justify-content: center;
+  padding: 5px 9px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, #9b6c19 52%, transparent);
+  background: color-mix(in srgb, #9b6c19 6%, var(--surface-panel));
+}
+.racing-ped-avatar { width: 32px; height: 32px; flex: none; border-radius: 50%; object-fit: cover; object-position: top center; border: 2px solid var(--chip-color, var(--accent-primary)); background: var(--surface-subtle); }
+.racing-ped-name { font-size: 12px; font-weight: 700; line-height: 1.25; color: var(--ink-1); overflow-wrap: anywhere; }
+.racing-ped-node.is-foal .racing-ped-name { font-size: 11px; font-weight: 600; color: var(--ink-2); text-align: center; }
+
+.racing-ped-sex {
+  position: absolute; top: 6px; right: 6px;
+  display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center;
+  border-radius: 6px; color: #fff; font-size: 9px; font-weight: 800; background: #3159d9;
+}
+.racing-ped-sex.female { background: #b6345d; }
+.racing-ped-sex.gelding { background: #667085; }
+
+.racing-ped-stage .ped-tag {
+  position: absolute; top: -10px; left: 8px;
+  display: inline-flex; padding: 1.5px 6px;
+  border-radius: 6px; background: #7c63b9; color: #fff;
+  font-size: 10px; font-weight: 700; line-height: 1.3;
+  box-shadow: 0 2px 5px rgba(30, 38, 68, 0.14);
+  user-select: none; white-space: nowrap;
+}
+.racing-ped-stage .ped-tag.sibling { background: #237c81; }
+.racing-ped-stage .ped-tag.descendant { background: #c2570a; }
+.racing-ped-stage .ped-tag.breeding { background: #9b6c19; }
+
+.racing-ped-disclosures { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.racing-ped-mobile-hint { display: none; margin: 0; text-align: center; font-size: 12px; color: var(--ink-3); }
+
+.racing-sheet-enter-active, .racing-sheet-leave-active { transition: opacity var(--dur-base) var(--ease-uma); }
+.racing-sheet-enter-active .sheet-panel, .racing-sheet-leave-active .sheet-panel { transition: transform var(--dur-base) var(--ease-uma), opacity var(--dur-base) var(--ease-uma); }
+.racing-sheet-enter-from, .racing-sheet-leave-to { opacity: 0; }
+.racing-sheet-enter-from .sheet-panel, .racing-sheet-leave-to .sheet-panel { opacity: 0; transform: translateY(12px) scale(0.97); }
+
+/* --- 9. Database Other Layout Refinement & Cross-Links --- */
+.other-section { min-width: 0; max-width: 100%; overflow-x: clip; }
+.other-relationships-section { display: flex; flex-direction: column; gap: var(--space-7); }
+.other-block { display: flex; flex-direction: column; gap: var(--space-3); }
+.other-books-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: var(--space-4) !important; }
+.other-books-grid a, .video-library a { display: flex; flex-direction: column; }
+.other-books-grid a > span, .video-library a > span { margin-top: auto; }
+.other-roommate-frame { border-radius: var(--radius-card); overflow: hidden; background: var(--surface-subtle); }
+.other-roommate-frame .roommate-image { margin-top: 0; border-radius: 0; cursor: zoom-in; }
+
+.anime-hero-relations { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
+.char-proto-entry { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+
+/* --- 10. Night Theme Native Polish --- */
+body.ui-theme-dark .racing-action-btn { color: #0c142a; }
+body.ui-theme-dark .horse-grade-listed { background: rgba(192, 132, 252, 0.18); color: #d8b4fe; }
+body.ui-theme-dark .horse-grade-open { background: rgba(103, 232, 249, 0.16); color: #67e8f9; }
+body.ui-theme-dark .racing-surface-turf { background: rgba(74, 222, 128, 0.16); color: #86efac; }
+body.ui-theme-dark .racing-surface-dirt { background: rgba(251, 146, 60, 0.16); color: #fdba74; }
+body.ui-theme-dark .racing-surface-jump { background: rgba(192, 132, 252, 0.16); color: #d8b4fe; }
+body.ui-theme-dark .racing-margin-badge.is-photo { background: rgba(251, 146, 60, 0.18); color: #fdba74; }
+body.ui-theme-dark .racing-place-badge.is-bronze { color: #fdba74; }
+body.ui-theme-dark .racing-place-badge.is-status { background: rgba(248, 113, 113, 0.18); color: #fca5a5; }
+body.ui-theme-dark .racing-portal-card.is-logo-card > .album-cover,
+body.ui-theme-dark .racing-visual-card.is-logo-card > .album-cover,
+body.ui-theme-dark .racing-detail .racing-logo-cover { background: rgba(255, 255, 255, 0.92); }
+body.ui-theme-dark .racing-visual-card.is-logo-light > .album-cover,
+body.ui-theme-dark .racing-detail .racing-logo-cover.racing-logo-light { background: rgba(9, 16, 36, 0.92); }
+body.ui-theme-dark .racing-inspector-heading { background: linear-gradient(135deg, #111c38, #1e315c); }
+body.ui-theme-dark .racing-sheet-backdrop { background: rgba(2, 5, 16, 0.72); }
+body.ui-theme-dark .racing-ped-edge-line.ancestor { stroke: #b79eff; }
+body.ui-theme-dark .racing-ped-edge-line.sibling { stroke: #5eead4; }
+body.ui-theme-dark .racing-ped-edge-line.descendant { stroke: #fb923c; }
+body.ui-theme-dark .racing-ped-edge-line.breeding { stroke: #fbbf24; }
+body.ui-theme-dark .racing-ped-node { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+body.ui-theme-dark .racing-ped-node.is-root { background: linear-gradient(145deg, var(--surface-panel) 0%, rgba(255, 140, 26, 0.16) 100%); }
+body.ui-theme-dark .racing-awards-masthead .racing-hub-eyebrow { color: #fbbf24; }
+body.ui-theme-dark .racing-org-pill.is-nar { background: rgba(45, 212, 191, 0.16); color: #5eead4; }
+body.ui-theme-dark .racing-org-pill.is-yushun { background: rgba(192, 132, 252, 0.16); color: #d8b4fe; }
+body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), var(--surface-panel) 62%); }
+
+/* --- 11. Responsive Breakpoints (Zero Horizontal Table Scroll!) --- */
+@media (max-width: 1024px) {
+  .racing-portal-primary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .racing-portal-secondary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .racing-hall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .racing-award-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .other-books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+@media (max-width: 900px) {
+  .racing-podium { grid-template-columns: minmax(0, 1fr); }
+  .racing-award-year-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .racing-award-year-col { position: static; flex-direction: row; align-items: baseline; gap: 10px; }
+  .racing-award-spotlights { grid-template-columns: minmax(0, 1fr); }
+  .racing-ped-mobile-hint { display: block; }
+}
+
+@media (max-width: 700px) {
+  .racing-hub-masthead, .racing-awards-masthead { padding: 18px; }
+  .racing-hub-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px 16px; }
+  .racing-hub-kpis > div { border-left: 0; padding: 0; }
+  .racing-hall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .racing-award-ledger { grid-template-columns: minmax(0, 1fr); }
+  .racing-dossier-top.has-silks { grid-template-columns: minmax(0, 1fr); }
+  .racing-silk-showcase { align-items: flex-start; }
+  .racing-editorial-chapters.has-headings .racing-chapter-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .racing-chapter-heading.is-empty { display: none; }
+  .racing-portal-primary { grid-template-columns: minmax(0, 1fr); }
+  .racing-portal-primary .racing-portal-card.is-feature { aspect-ratio: 16 / 8.5; }
+  .racing-portal-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .racing-portal-secondary > .racing-portal-card:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
+  .racing-list-catalog .racing-catalog-row,
+  .racing-list-catalog .racing-event-row { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-3); }
+  .racing-row-facts,
+  .racing-event-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+  .racing-ef-col { justify-content: flex-start; }
+  .racing-catalog-row .racing-chevron { display: none; }
+  .racing-related-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .racing-inspector-facts { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+  .racing-responsive-table,
+  .racing-responsive-table tbody { display: flex; flex-direction: column; gap: var(--space-3); }
+  .racing-responsive-table thead { display: none; }
+  .racing-responsive-table tbody tr:not(.racing-row-detail) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+    padding: var(--space-3) var(--space-4); border-radius: var(--radius-card);
+    background: var(--surface-subtle);
+  }
+  .racing-responsive-table tbody tr:not(.racing-row-detail) td {
+    display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; text-align: left; font-size: var(--text-meta);
+  }
+  .racing-responsive-table tbody tr:not(.racing-row-detail) td.racing-cell-rank { order: -2; }
+  .racing-responsive-table tbody tr:not(.racing-row-detail) td.racing-cell-primary { order: -1; flex: 1 1 calc(100% - 64px); flex-direction: column; align-items: flex-start; font-size: var(--text-body); }
+  .racing-responsive-table tbody tr:not(.racing-row-detail) td:not(.racing-cell-rank):not(.racing-cell-primary)::before {
+    content: attr(data-label); color: var(--ink-3); font-size: var(--text-meta);
+  }
+  .racing-responsive-table tbody tr.racing-row-detail { display: block; margin-top: -8px; }
+  .racing-responsive-table tbody tr.racing-row-detail td { display: block; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+
+  .racing-sheet { align-items: end; padding: 0; }
+  .racing-sheet .sheet-panel { width: 100%; max-height: 88dvh; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+  .racing-sheet-enter-active .sheet-panel, .racing-sheet-leave-active .sheet-panel { transition: transform var(--dur-drag) var(--spring-drag); }
+  .racing-sheet-enter-from .sheet-panel, .racing-sheet-leave-to .sheet-panel { transform: translateY(100%); opacity: 1; }
+  .racing-inspector-heading { padding: var(--space-4); }
+  .racing-inspector-body { padding: var(--space-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .racing-marquee-track,
+  .racing-sheet-enter-active, .racing-sheet-leave-active, .racing-sheet-enter-active .sheet-panel, .racing-sheet-leave-active .sheet-panel, .racing-results-table .racing-row-detail td { transition: none; animation: none; }
+}

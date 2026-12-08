@@ -150,6 +150,30 @@ class KnowledgeTests(unittest.TestCase):
             runner.run_updates(run=execute, clock=lambda:4000)
             self.assertEqual(calls, ['a.py', 'b.py'])
 
+    def test_new_full_field_collects_ancestors_before_names_and_build_in_same_update(self):
+        names = ['racing-tables', 'racing-ancestors', 'racing-names', 'racing-build']
+        steps = [(name, args) for name, args in runner.STEPS if name in names]
+        self.assertEqual([name for name, _ in steps], names)
+        with tempfile.TemporaryDirectory() as folder, patch.object(runner, 'ROOT', Path(folder)), \
+             patch.object(runner, 'STATE', Path(folder) / 'state.json'), patch.object(runner, 'STEPS', steps):
+            data = Path(folder) / 'data' / 'racing'; data.mkdir(parents=True)
+            runner.STATE.write_text(json.dumps({'steps': {name: {'next_at': 99999} for name in names[1:]}}))
+            calls = []
+            def execute(command, **kwargs):
+                calls.append(command)
+                if '--tables-only' in command:
+                    (data / 'historical_sources.json').write_text('{"races":{"new":{"entrants":[{"horse":{"url":"https://www.jbis.or.jp/horse/0000000001/"}}]}}}')
+                elif '--ancestors-only' in command:
+                    (data / 'source_records.json').write_text('{"horses":{"0000000001":{"name":"New parent"}}}')
+                return subprocess.CompletedProcess(command, 0, 'updated', '')
+            self.assertEqual(runner.run_updates(run=execute, clock=lambda:100), 0)
+            self.assertEqual(len(calls), 4)
+            self.assertIn('--ancestors-only', calls[1])
+            self.assertIn('--managed', calls[1])
+            calls.clear()
+            runner.run_updates(run=execute, clock=lambda:200)
+            self.assertEqual(calls, [])
+
     def test_curated_pedigree_missing_parent_is_filled_without_changing_known_facts(self):
         source = {'nodes': [{'id': 'known', 'ja': '新馬', 'zh': '人工名称', 'parents': {'dam': 'old-dam'}}, {'id': 'father', 'ja': '父馬'}], 'character_mappings': {}, 'horse_pages': []}
         facts = {'ja': '新馬', 'zh': '自动名称', 'sire_name': '父馬', 'source_url': 'https://example.test/source'}

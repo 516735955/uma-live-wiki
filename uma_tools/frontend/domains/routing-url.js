@@ -13,7 +13,7 @@ export function routeWillBeAtomic(path) {
     /^\/news\/[^/]+$/.test(clean) ||
     /^\/events\/[^/]+(?:\/sessions\/[^/]+)?$/.test(clean) ||
     /^\/music\/(?:songs|albums|creators)\/[^/]+(?:\/[^/]+)?$/.test(clean) ||
-    /^\/database\/(?:characters|voice-actors|horses|venues|staff)\/[^/]+(?:\/[^/]+)?$/.test(
+    /^\/database\/(?:characters|voice-actors|horses|venues|staff|race-series|races|racing-people|farms|clubs|racecourses|jockeys|trainers)\/[^/]+(?:\/[^/]+)?$/.test(
       clean,
     ) ||
     /^\/database\/anime\/[^/]+(?:\/episodes\/[^/]+)?$/.test(clean)
@@ -171,6 +171,7 @@ export function buildCanonicalRoutePath(deps) {
       });
     }
     if (deps.dbView.value === "other") {
+      if (deps.racingActive.value) return deps.racingPath.value;
       if (!deps.horseDetail.value && deps.otherSection.value === "relationships") {
         return deps.routes.other();
       }

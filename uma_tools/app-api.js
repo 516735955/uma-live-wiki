@@ -7,6 +7,7 @@
   const cacheBytes = 16 * 1024 * 1024;
   let catalogBuild = '', catalogGeneration = 0;
   const musicCatalog = path => /^\/api\/catalog\/(?:songs?|albums?|creators?|events?|venues?|voice-actors|appearance|anime-media)(?:\?|$)/.test(path);
+  const racingCatalog = path => /^\/api\/catalog\/(?:racing|horse)(?:\?|$)/.test(path);
   function retain(key, data, maxAge) {
     resolved.delete(key);
     if (maxAge <= 0) return;
@@ -85,7 +86,7 @@
     function fetchResponse() {
       return fetch(fetchPath, {
         headers: { Accept: 'application/json' },
-        cache: settings.fresh || musicCatalog(path) || /^\/api\/(?:news-detail|lantis-detail)(?:\?|$)/.test(path) ? 'no-cache' : 'default',
+        cache: settings.fresh || musicCatalog(path) || racingCatalog(path) || /^\/api\/(?:news-detail|lantis-detail)(?:\?|$)/.test(path) ? 'no-cache' : 'default',
         signal: controller.signal
       });
     }

@@ -1,6 +1,234 @@
 {
   "schema_version": 1,
   "relations": [
+    {"id":"anime-s1-e10-race-19991031","source_type":"anime_unit","source_id":"anime-s1-e10","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19991031-105-11","title":"1999 秋季天皇赏","date":"1999-10-31","display_order":10,"mapping_evidence_refs":["official-story-anime-s1-e10","s1-e10-takahashi-202203"],"fact_source_refs":["race-fact-jbis-19991031-105-11"],"evidence_refs":["official-story-anime-s1-e10","s1-e10-takahashi-202203","race-fact-jbis-19991031-105-11"]},
+    {"id":"anime-s1-e06-race-19980712","source_type":"anime_unit","source_id":"anime-s1-e06","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19980712-109-11","title":"1998 宝冢纪念","date":"1998-07-12","display_order":10,"mapping_evidence_refs":["official-story-anime-s1-e06","s1-e06-boomapp"],"fact_source_refs":["race-fact-jbis-19980712-109-11"],"evidence_refs":["official-story-anime-s1-e06","s1-e06-boomapp","race-fact-jbis-19980712-109-11"]},
+    {"id":"anime-s1-e08-race-19990711","source_type":"anime_unit","source_id":"anime-s1-e08","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19990711-109-11","title":"1999 宝冢纪念","date":"1999-07-11","display_order":10,"mapping_evidence_refs":["official-story-anime-s1-e08","s1-e08-famitsu-20210627"],"fact_source_refs":["race-fact-jbis-19990711-109-11"],"evidence_refs":["official-story-anime-s1-e08","s1-e08-famitsu-20210627","race-fact-jbis-19990711-109-11"]},
+    {"id":"anime-s2-e10-race-19930919","source_type":"anime_unit","source_id":"anime-s2-e10","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19930919-106-11","title":"1993 产经赏","date":"1993-09-19","display_order":10,"mapping_evidence_refs":["official-story-anime-s2-e10","s2-e10-oricon-20230916"],"fact_source_refs":["race-fact-jbis-19930919-106-11"],"evidence_refs":["official-story-anime-s2-e10","s2-e10-oricon-20230916","race-fact-jbis-19930919-106-11"]},
+    {"id":"anime-s1-e03-race-19980308","source_type":"anime_unit","source_id":"anime-s1-e03","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19980308-106-11","title":"1998 弥生赏","date":"1998-03-08","display_order":10,"mapping_evidence_refs":["official-story-anime-s1-e03","s1-e03-boomapp"],"fact_source_refs":["race-fact-jbis-19980308-106-11"],"evidence_refs":["official-story-anime-s1-e03","s1-e03-boomapp","race-fact-jbis-19980308-106-11"]},
+    {"id":"anime-s1-e03-race-19980419","source_type":"anime_unit","source_id":"anime-s1-e03","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19980419-106-11","title":"1998 皋月赏","date":"1998-04-19","display_order":20,"mapping_evidence_refs":["official-story-anime-s1-e03","s1-e03-boomapp"],"fact_source_refs":["race-fact-jbis-19980419-106-11"],"evidence_refs":["official-story-anime-s1-e03","s1-e03-boomapp","race-fact-jbis-19980419-106-11"]},
+    {"id":"anime-s3-e01-race-20150531","source_type":"anime_unit","source_id":"anime-s3-e01","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20150531-105-10","title":"2015 东京优骏","date":"2015-05-31","display_order":20,"mapping_evidence_refs":["official-story-anime-s3-e01","s3-e01-dengeki-20231005"],"fact_source_refs":["race-fact-jbis-20150531-105-10"],"evidence_refs":["official-story-anime-s3-e01","s3-e01-dengeki-20231005","race-fact-jbis-20150531-105-10"]},
+    {"id":"anime-s3-e02-race-20151025","source_type":"anime_unit","source_id":"anime-s3-e02","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20151025-108-11","title":"2015 菊花赏","date":"2015-10-25","display_order":10,"mapping_evidence_refs":["official-story-anime-s3-e02","s3-e02-number-20231020"],"fact_source_refs":["race-fact-jbis-20151025-108-11"],"evidence_refs":["official-story-anime-s3-e02","s3-e02-number-20231020","race-fact-jbis-20151025-108-11"]},
+    {"id":"anime-s3-e04-race-20160417","source_type":"anime_unit","source_id":"anime-s3-e04","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20160417-106-11","title":"2016 皋月赏","date":"2016-04-17","display_order":10,"mapping_evidence_refs":["official-story-anime-s3-e04","s3-e04-dengeki-20231026"],"fact_source_refs":["race-fact-jbis-20160417-106-11"],"evidence_refs":["official-story-anime-s3-e04","s3-e04-dengeki-20231026","race-fact-jbis-20160417-106-11"]},
+    {"id":"anime-s3-e04-race-20160501","source_type":"anime_unit","source_id":"anime-s3-e04","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20160501-108-11","title":"2016 春季天皇赏","date":"2016-05-01","display_order":20,"mapping_evidence_refs":["official-story-anime-s3-e04","s3-e04-dengeki-20231026"],"fact_source_refs":["race-fact-jbis-20160501-108-11"],"evidence_refs":["official-story-anime-s3-e04","s3-e04-dengeki-20231026","race-fact-jbis-20160501-108-11"]},
+    {"id":"anime-s1-e06-race-19981011","source_type":"anime_unit","source_id":"anime-s1-e06","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19981011-105-11","title":"1998 每日王冠","date":"1998-10-11","display_order":20,"mapping_evidence_refs":["official-story-anime-s1-e06","production-s1-toho-20180619"],"fact_source_refs":["race-fact-jbis-19981011-105-11"],"evidence_refs":["official-story-anime-s1-e06","production-s1-toho-20180619","race-fact-jbis-19981011-105-11"]},
+    {"id":"anime-s1-e07-race-19981101","source_type":"anime_unit","source_id":"anime-s1-e07","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19981101-105-11","title":"1998 秋季天皇赏","date":"1998-11-01","display_order":10,"mapping_evidence_refs":["official-story-anime-s1-e07","production-s1-toho-20180619"],"fact_source_refs":["race-fact-jbis-19981101-105-11"],"evidence_refs":["official-story-anime-s1-e07","production-s1-toho-20180619","race-fact-jbis-19981101-105-11"]},
+    {"id":"anime-s1-e12-race-19991128","source_type":"anime_unit","source_id":"anime-s1-e12","relation_type":"depicts_race","target_type":"race","target_id":"jbis-19991128-105-10","title":"1999 日本杯","date":"1999-11-28","display_order":10,"mapping_evidence_refs":["official-story-anime-s1-e12","production-s1-toho-20180619"],"fact_source_refs":["race-fact-jbis-19991128-105-10"],"evidence_refs":["official-story-anime-s1-e12","production-s1-toho-20180619","race-fact-jbis-19991128-105-10"]},
+    {"id":"anime-s3-e06-race-20161023","source_type":"anime_unit","source_id":"anime-s3-e06","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20161023-108-11","title":"2016 菊花赏","date":"2016-10-23","display_order":10,"mapping_evidence_refs":["official-story-anime-s3-e06","s3-e06-dengeki-20231109"],"fact_source_refs":["race-fact-jbis-20161023-108-11"],"evidence_refs":["official-story-anime-s3-e06","s3-e06-dengeki-20231109","race-fact-jbis-20161023-108-11"]},
+    {"id":"anime-s3-e09-race-20170402","source_type":"anime_unit","source_id":"anime-s3-e09","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20170402-109-11","title":"2017 大阪杯","date":"2017-04-02","display_order":10,"mapping_evidence_refs":["official-story-anime-s3-e09","s3-e09-dengeki-20231130"],"fact_source_refs":["race-fact-jbis-20170402-109-11"],"evidence_refs":["official-story-anime-s3-e09","s3-e09-dengeki-20231130","race-fact-jbis-20170402-109-11"]},
+    {"id":"anime-s3-e09-race-20170430","source_type":"anime_unit","source_id":"anime-s3-e09","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20170430-108-11","title":"2017 春季天皇赏","date":"2017-04-30","display_order":20,"mapping_evidence_refs":["official-story-anime-s3-e09","s3-e09-dengeki-20231130"],"fact_source_refs":["race-fact-jbis-20170430-108-11"],"evidence_refs":["official-story-anime-s3-e09","s3-e09-dengeki-20231130","race-fact-jbis-20170430-108-11"]},
+    {"id":"anime-s3-e10-race-20170625","source_type":"anime_unit","source_id":"anime-s3-e10","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20170625-109-11","title":"2017 宝冢纪念","date":"2017-06-25","display_order":10,"mapping_evidence_refs":["official-story-anime-s3-e10","s3-e10-dengeki-20231207"],"fact_source_refs":["race-fact-jbis-20170625-109-11"],"evidence_refs":["official-story-anime-s3-e10","s3-e10-dengeki-20231207","race-fact-jbis-20170625-109-11"]},
+    {"id":"anime-s3-e11-race-20171029","source_type":"anime_unit","source_id":"anime-s3-e11","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20171029-105-11","title":"2017 秋季天皇赏","date":"2017-10-29","display_order":10,"mapping_evidence_refs":["official-story-anime-s3-e11","s3-e11-tospo-20231220"],"fact_source_refs":["race-fact-jbis-20171029-105-11"],"evidence_refs":["official-story-anime-s3-e11","s3-e11-tospo-20231220","race-fact-jbis-20171029-105-11"]},
+    {"id":"anime-s3-e12-race-20171126","source_type":"anime_unit","source_id":"anime-s3-e12","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20171126-105-11","title":"2017 日本杯","date":"2017-11-26","display_order":10,"mapping_evidence_refs":["official-story-anime-s3-e12","s3-e12-tospo-20231227"],"fact_source_refs":["race-fact-jbis-20171126-105-11"],"evidence_refs":["official-story-anime-s3-e12","s3-e12-tospo-20231227","race-fact-jbis-20171126-105-11"]},
+    {"id":"anime-movie-beginning-new-era-e01-race-20001223","source_type":"anime_unit","source_id":"anime-movie-beginning-new-era-e01","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20001223-109-11","title":"2000 短波电台杯3岁锦标","date":"2000-12-23","display_order":10,"mapping_evidence_refs":["official-new-era","movie-new-era-realsound-20240610-1"],"fact_source_refs":["race-fact-jbis-20001223-109-11"],"evidence_refs":["official-new-era","movie-new-era-realsound-20240610-1","race-fact-jbis-20001223-109-11"]},
+    {"id":"anime-movie-beginning-new-era-e01-race-20010204","source_type":"anime_unit","source_id":"anime-movie-beginning-new-era-e01","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20010204-105-11","title":"2001 共同通信杯","date":"2001-02-04","display_order":20,"mapping_evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2"],"fact_source_refs":["race-fact-jbis-20010204-105-11"],"evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2","race-fact-jbis-20010204-105-11"]},
+    {"id":"anime-movie-beginning-new-era-e01-race-20010304","source_type":"anime_unit","source_id":"anime-movie-beginning-new-era-e01","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20010304-106-11","title":"2001 报知杯弥生赏","date":"2001-03-04","display_order":30,"mapping_evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2"],"fact_source_refs":["race-fact-jbis-20010304-106-11"],"evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2","race-fact-jbis-20010304-106-11"]},
+    {"id":"anime-movie-beginning-new-era-e01-race-20010415","source_type":"anime_unit","source_id":"anime-movie-beginning-new-era-e01","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20010415-106-11","title":"2001 皋月赏","date":"2001-04-15","display_order":40,"mapping_evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2"],"fact_source_refs":["race-fact-jbis-20010415-106-11"],"evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2","race-fact-jbis-20010415-106-11"]},
+    {"id":"anime-movie-beginning-new-era-e01-race-20010527","source_type":"anime_unit","source_id":"anime-movie-beginning-new-era-e01","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20010527-105-09","title":"2001 东京优骏","date":"2001-05-27","display_order":50,"mapping_evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2"],"fact_source_refs":["race-fact-jbis-20010527-105-09"],"evidence_refs":["official-new-era","movie-new-era-realsound-20240610-2","race-fact-jbis-20010527-105-09"]},
+    {"id":"anime-movie-beginning-new-era-e01-race-20011125","source_type":"anime_unit","source_id":"anime-movie-beginning-new-era-e01","relation_type":"depicts_race","target_type":"race","target_id":"jbis-20011125-105-10","title":"2001 日本杯","date":"2001-11-25","display_order":60,"mapping_evidence_refs":["official-new-era","movie-new-era-umafuri-34923"],"fact_source_refs":["race-fact-jbis-20011125-105-10"],"evidence_refs":["official-new-era","movie-new-era-umafuri-34923","race-fact-jbis-20011125-105-10"]},
+    {
+      "id": "anime-s1-e05-race-19980607", "source_type": "anime_unit", "source_id": "anime-s1-e05",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19980607-105-09",
+      "title": "1998 东京优骏", "date": "1998-06-07", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s1-e05"], "fact_source_refs": ["race-fact-jbis-19980607-105-09"],
+      "evidence_refs": ["official-story-anime-s1-e05", "race-fact-jbis-19980607-105-09"]
+    },
+    {
+      "id": "anime-s2-e01-race-19910526", "source_type": "anime_unit", "source_id": "anime-s2-e01",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19910526-105-09",
+      "title": "1991 东京优骏", "date": "1991-05-26", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e01"], "fact_source_refs": ["race-fact-jbis-19910526-105-09"],
+      "evidence_refs": ["official-story-anime-s2-e01", "race-fact-jbis-19910526-105-09"]
+    },
+    {
+      "id": "anime-s2-e03-race-19920315", "source_type": "anime_unit", "source_id": "anime-s2-e03",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19920315-109-11",
+      "title": "1992 阪神大赏典", "date": "1992-03-15", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e03"], "fact_source_refs": ["race-fact-jbis-19920315-109-11"],
+      "evidence_refs": ["official-story-anime-s2-e03", "race-fact-jbis-19920315-109-11"]
+    },
+    {
+      "id": "anime-s2-e04-race-19920419", "source_type": "anime_unit", "source_id": "anime-s2-e04",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19920419-106-10",
+      "title": "1992 皋月赏", "date": "1992-04-19", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e04"], "fact_source_refs": ["race-fact-jbis-19920419-106-10"],
+      "evidence_refs": ["official-story-anime-s2-e04", "race-fact-jbis-19920419-106-10"]
+    },
+    {
+      "id": "anime-s2-e05-race-19920426", "source_type": "anime_unit", "source_id": "anime-s2-e05",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19920426-108-10",
+      "title": "1992 春季天皇赏", "date": "1992-04-26", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e05"], "fact_source_refs": ["race-fact-jbis-19920426-108-10"],
+      "evidence_refs": ["official-story-anime-s2-e05", "race-fact-jbis-19920426-108-10"]
+    },
+    {
+      "id": "anime-s2-e06-race-19921108", "source_type": "anime_unit", "source_id": "anime-s2-e06",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19921108-108-10",
+      "title": "1992 菊花赏", "date": "1992-11-08", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e06"], "fact_source_refs": ["race-fact-jbis-19921108-108-10"],
+      "evidence_refs": ["official-story-anime-s2-e06", "race-fact-jbis-19921108-108-10"]
+    },
+    {
+      "id": "anime-s2-e08-race-19930425", "source_type": "anime_unit", "source_id": "anime-s2-e08",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19930425-108-10",
+      "title": "1993 春季天皇赏", "date": "1993-04-25", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e08"], "fact_source_refs": ["race-fact-jbis-19930425-108-10"],
+      "evidence_refs": ["official-story-anime-s2-e08", "race-fact-jbis-19930425-108-10"]
+    },
+    {
+      "id": "anime-s2-e09-race-19930530", "source_type": "anime_unit", "source_id": "anime-s2-e09",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19930530-105-09",
+      "title": "1993 东京优骏", "date": "1993-05-30", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e09"], "fact_source_refs": ["race-fact-jbis-19930530-105-09"],
+      "evidence_refs": ["official-story-anime-s2-e09", "race-fact-jbis-19930530-105-09"]
+    },
+    {
+      "id": "anime-s2-e12-race-19931107", "source_type": "anime_unit", "source_id": "anime-s2-e12",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19931107-108-10",
+      "title": "1993 菊花赏", "date": "1993-11-07", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e12"], "fact_source_refs": ["race-fact-jbis-19931107-108-10"],
+      "evidence_refs": ["official-story-anime-s2-e12", "race-fact-jbis-19931107-108-10"]
+    },
+    {
+      "id": "anime-s2-e13-race-19931226", "source_type": "anime_unit", "source_id": "anime-s2-e13",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19931226-106-09",
+      "title": "1993 有马纪念", "date": "1993-12-26", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s2-e13"], "fact_source_refs": ["race-fact-jbis-19931226-106-09"],
+      "evidence_refs": ["official-story-anime-s2-e13", "race-fact-jbis-19931226-106-09"]
+    },
+    {
+      "id": "anime-s3-e01-race-20150419", "source_type": "anime_unit", "source_id": "anime-s3-e01",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-20150419-106-11",
+      "title": "2015 皋月赏", "date": "2015-04-19", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s3-e01"], "fact_source_refs": ["race-fact-jbis-20150419-106-11"],
+      "evidence_refs": ["official-story-anime-s3-e01", "race-fact-jbis-20150419-106-11"]
+    },
+    {
+      "id": "anime-s3-e03-race-20151227", "source_type": "anime_unit", "source_id": "anime-s3-e03",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-20151227-106-10",
+      "title": "2015 有马纪念", "date": "2015-12-27", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s3-e03"], "fact_source_refs": ["race-fact-jbis-20151227-106-10"],
+      "evidence_refs": ["official-story-anime-s3-e03", "race-fact-jbis-20151227-106-10"]
+    },
+    {
+      "id": "anime-s3-e05-race-20160626", "source_type": "anime_unit", "source_id": "anime-s3-e05",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-20160626-109-11",
+      "title": "2016 宝冢纪念", "date": "2016-06-26", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s3-e05"], "fact_source_refs": ["race-fact-jbis-20160626-109-11"],
+      "evidence_refs": ["official-story-anime-s3-e05", "race-fact-jbis-20160626-109-11"]
+    },
+    {
+      "id": "anime-s3-e07-race-20161225", "source_type": "anime_unit", "source_id": "anime-s3-e07",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-20161225-106-10",
+      "title": "2016 有马纪念", "date": "2016-12-25", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s3-e07"], "fact_source_refs": ["race-fact-jbis-20161225-106-10"],
+      "evidence_refs": ["official-story-anime-s3-e07", "race-fact-jbis-20161225-106-10"]
+    },
+    {
+      "id": "anime-s3-e13-race-20171224", "source_type": "anime_unit", "source_id": "anime-s3-e13",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-20171224-106-11",
+      "title": "2017 有马纪念", "date": "2017-12-24", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-s3-e13"], "fact_source_refs": ["race-fact-jbis-20171224-106-11"],
+      "evidence_refs": ["official-story-anime-s3-e13", "race-fact-jbis-20171224-106-11"]
+    },
+    {
+      "id": "anime-cinderella-gray-e02-race-19870519", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e02",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19870519-223-01",
+      "title": "1987 笠松新马赛", "date": "1987-05-19", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e02"], "fact_source_refs": ["race-fact-jbis-19870519-223-01"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e02", "race-fact-jbis-19870519-223-01"]
+    },
+    {
+      "id": "anime-cinderella-gray-e04-race-19871004", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e04",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19871004-223-10",
+      "title": "1987 幼驹王冠", "date": "1987-10-04", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e04"], "fact_source_refs": ["race-fact-jbis-19871004-223-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e04", "race-fact-jbis-19871004-223-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e05-race-19871014", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e05",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19871014-225-09",
+      "title": "1987 中京杯", "date": "1987-10-14", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e05"], "fact_source_refs": ["race-fact-jbis-19871014-225-09"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e05", "race-fact-jbis-19871014-225-09"]
+    },
+    {
+      "id": "anime-cinderella-gray-e06-race-19880110", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e06",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19880110-223-08",
+      "title": "1988 黄金幼驹赛", "date": "1988-01-10", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e06"], "fact_source_refs": ["race-fact-jbis-19880110-223-08"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e06", "race-fact-jbis-19880110-223-08"]
+    },
+    {
+      "id": "anime-cinderella-gray-e08-race-19880306", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e08",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19880306-109-11",
+      "title": "1988 飞马锦标", "date": "1988-03-06", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e08"], "fact_source_refs": ["race-fact-jbis-19880306-109-11"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e08", "race-fact-jbis-19880306-109-11"]
+    },
+    {
+      "id": "anime-cinderella-gray-e10-race-19880612", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e10",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19880612-109-10",
+      "title": "1988 宝冢纪念", "date": "1988-06-12", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e10"], "fact_source_refs": ["race-fact-jbis-19880612-109-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e10", "race-fact-jbis-19880612-109-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e11-race-19881009", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e11",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881009-105-10",
+      "title": "1988 每日王冠", "date": "1988-10-09", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e11"], "fact_source_refs": ["race-fact-jbis-19881009-105-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e11", "race-fact-jbis-19881009-105-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e12-race-19881030", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e12",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881030-105-10",
+      "title": "1988 秋季天皇赏", "date": "1988-10-30", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e12"], "fact_source_refs": ["race-fact-jbis-19881030-105-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e12", "race-fact-jbis-19881030-105-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e13-race-19881030", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e13",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881030-105-10",
+      "title": "1988 秋季天皇赏", "date": "1988-10-30", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e13"], "fact_source_refs": ["race-fact-jbis-19881030-105-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e13", "race-fact-jbis-19881030-105-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e15-race-19881106", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e15",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881106-108-10",
+      "title": "1988 菊花赏", "date": "1988-11-06", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e15"], "fact_source_refs": ["race-fact-jbis-19881106-108-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e15", "race-fact-jbis-19881106-108-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e17-race-19881127", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e17",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881127-105-10",
+      "title": "1988 日本杯", "date": "1988-11-27", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e17"], "fact_source_refs": ["race-fact-jbis-19881127-105-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e17", "race-fact-jbis-19881127-105-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e18-race-19881127", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e18",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881127-105-10",
+      "title": "1988 日本杯", "date": "1988-11-27", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e18"], "fact_source_refs": ["race-fact-jbis-19881127-105-10"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e18", "race-fact-jbis-19881127-105-10"]
+    },
+    {
+      "id": "anime-cinderella-gray-e21-race-19881225", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e21",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881225-106-09",
+      "title": "1988 有马纪念", "date": "1988-12-25", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e21"], "fact_source_refs": ["race-fact-jbis-19881225-106-09"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e21", "race-fact-jbis-19881225-106-09"]
+    },
+    {
+      "id": "anime-cinderella-gray-e22-race-19881225", "source_type": "anime_unit", "source_id": "anime-cinderella-gray-e22",
+      "relation_type": "depicts_race", "target_type": "race", "target_id": "jbis-19881225-106-09",
+      "title": "1988 有马纪念", "date": "1988-12-25", "display_order": 10,
+      "mapping_evidence_refs": ["official-story-anime-cinderella-gray-e22"], "fact_source_refs": ["race-fact-jbis-19881225-106-09"],
+      "evidence_refs": ["official-story-anime-cinderella-gray-e22", "race-fact-jbis-19881225-106-09"]
+    },
     {
       "id": "s1-event-first-screening",
       "source_type": "anime_work",

@@ -502,6 +502,9 @@ button:focus-visible, a:focus-visible {
   box-shadow: none;
 }
 .sheet-panel .inspector-actions { align-items: stretch; }
+.racing-node-relation { grid-column:1 / -1; padding:10px 0; border-bottom:1px solid #e7eaf2; }
+.racing-node-relation summary { cursor:pointer; font-weight:600; }
+.racing-node-relation p { padding:10px 0; line-height:1.7; }
 .sheet-grip { display: none; }
 .sheet-close {
   position: absolute;

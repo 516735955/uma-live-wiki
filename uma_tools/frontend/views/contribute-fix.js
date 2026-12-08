@@ -41,6 +41,16 @@ export const template = `
                                 placeholder="附上官方公告或出处链接">
                         </div>
 
+                        <div v-if="fix.racingContext" class="fix-row">
+                            <label class="fix-label" for="fixEntry">条目</label>
+                            <input class="fix-input" id="fixEntry" v-model.trim="fix.entry" maxlength="250">
+                        </div>
+
+                        <div v-if="fix.racingContext" class="fix-row">
+                            <label class="fix-label" for="fixField">字段／比赛记录</label>
+                            <input class="fix-input" id="fixField" v-model.trim="fix.field" maxlength="250">
+                        </div>
+
                         <div class="fix-row contribute-span-2">
                             <label class="fix-label" for="fixBody">修订内容<span class="req">*</span></label>
                             <textarea class="fix-textarea" id="fixBody" v-model.trim="fix.body" maxlength="2000"

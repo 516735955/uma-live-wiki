@@ -5,6 +5,7 @@ import crawl_events
 import update_events
 import crawl_horses
 from horses_pipeline import transport, common as horse_config
+from horses_pipeline.text import infobox_fields, field_match, valid_date
 from pathlib import Path
 import hashlib
 import os
@@ -51,6 +52,19 @@ class AlbumImportTests(unittest.TestCase):
         for changes in [{'duration': 190}, {'artistName': 'Other'}, {'albumName': 'Album Remix'}]:
             self.assertIsNone(match([dict(item, **changes)]))
         self.assertIsNone(match([item, dict(item, id=2)]))
+
+    def test_japanese_horse_dates_keep_death_after_birth_in_nested_templates(self):
+        raw = '''{{競走馬
+| 生 = {{生年月日|p=0|2009|2|20}}<ref>登録資料</ref>
+| 死 = {{死亡年月日と没馬齢|p=0|2009|02|20|2025|11|25}}
+| 父 = [[ディープインパクト (競走馬)|ディープインパクト]]
+}}'''
+        fields = infobox_fields(raw)
+        self.assertEqual(valid_date(field_match(fields, horse_config.FIELD_ALIASES['foaled'])), '2009-02-20')
+        self.assertEqual(valid_date(field_match(fields, horse_config.FIELD_ALIASES['death'])), '2025-11-25')
+        self.assertEqual(field_match(fields, horse_config.FIELD_ALIASES['sire']), 'ディープインパクト')
+        english = infobox_fields('{{Infobox racehorse\n| death_date = {{death date and age|2025|11|25|2009|2|20}}\n}}')
+        self.assertEqual(valid_date(field_match(english, horse_config.FIELD_ALIASES['death'])), '2025-11-25')
 
     def test_horse_source_cache_rechecks_expired_pages(self):
         url='https://example.test/horse'

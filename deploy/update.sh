@@ -81,9 +81,11 @@ if (!incoming.ancestors.includes(process.argv[3])) {
 }
 NODE
 OLD="$(readlink -f "$ROOT/current")"
-if ! python3 -c 'import PIL, bs4, openpyxl' >/dev/null 2>&1 || ! command -v yt-dlp >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1 || ! command -v tesseract >/dev/null 2>&1; then
-  DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get update
-  DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y --no-install-recommends python3-pil python3-bs4 python3-openpyxl yt-dlp ffmpeg tesseract-ocr tesseract-ocr-jpn
+if ! python3 -c 'import PIL, bs4, openpyxl, lxml, html5lib, opencc, importlib.util, shutil; opencc.OpenCC("t2s"); assert shutil.which("pdftotext") or importlib.util.find_spec("pypdf")' >/dev/null 2>&1 || ! command -v yt-dlp >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1 || ! command -v tesseract >/dev/null 2>&1; then
+  if command -v apt-get >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get update
+    DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y --no-install-recommends python3-pil python3-bs4 python3-openpyxl python3-lxml python3-html5lib python3-opencc poppler-utils yt-dlp ffmpeg tesseract-ocr tesseract-ocr-jpn
+  else python3 -m pip install Pillow beautifulsoup4 openpyxl lxml html5lib opencc-python-reimplemented pypdf yt-dlp; fi
 fi
 timeout 15 yt-dlp --help > "$WORK/yt-dlp-help"
 if ! grep -q -- '--js-runtimes' "$WORK/yt-dlp-help"; then

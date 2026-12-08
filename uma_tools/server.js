@@ -35,6 +35,7 @@ const DATA_DIR = path.join(ROOT, "data");
 const catalogStore = new CatalogStore(DATA_DIR);
 const animeStore = new AnimeStore(DATA_DIR);
 const horseStore = new (require("./horse-store").HorseStore)(DATA_DIR);
+const racingStore = new (require("./racing-store").RacingStore)(DATA_DIR);
 const { accountConfig, createAccountService } = require('./server-account');
 const accountOptions = accountConfig(process.env, ROOT);
 const loadNewsImage = imageStore(path.join(DATA_DIR, "news_image_cache"));
@@ -43,11 +44,13 @@ const { previewStore, localImageLoader } = require('./image-previews');
 const previewImage = previewStore(path.join(DATA_DIR, 'news_image_cache', 'previews'), PYTHON_BIN);
 const loadLocalPreview = localImageLoader(ROOT, previewImage);
 const services = {};
-services.account = createAccountService({ config: accountOptions, catalogStore, animeStore, horseStore,
+services.account = createAccountService({ config: accountOptions, catalogStore, animeStore, horseStore, racingStore,
   dataDir: DATA_DIR, loadNews: key => services.news.editorialBase(key) });
 const editorial = accountOptions ? services.account.editorial : undefined;
+racingStore.editorial = editorial;
 services.static = require("./server-static").createService({
   path, ROOT, fs, zlib, pipeline,
+  racingStore,
 });
 services.transport = require("./server-transport").createService({
   https, zlib, requestAcceptsGzip: services.static.requestAcceptsGzip,
@@ -56,7 +59,7 @@ services.translation = require("./server-translation").createService({
   path, ROOT, fs, TranslationCache, DATA_DIR, createTerms, loadTerms, NewsContent, crypto, https,
 });
 services.catalog = require("./server-catalog").createService({
-  catalogStore, crypto, horseStore, animeStore, editorial, sendJson: services.transport.sendJson,
+  catalogStore, crypto, horseStore, animeStore, racingStore, editorial, sendJson: services.transport.sendJson,
 });
 services.news = require("./server-news").createService({
   path, DATA_DIR, fs, mergeNews, crypto, editorial,

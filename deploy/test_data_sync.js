@@ -5,6 +5,21 @@ const os = require('os');
 const path = require('path');
 const data = require('./data-sync');
 const media = require('./media-sync');
+const previousResult = {entrants: [
+  {source_horse_id: 'ahonoora-golden_horn', number: 1, place: '1', horse: {name: 'Golden Horn'}, trainer: 'old trainer', earnings: 2857000},
+  {source_horse_id: 'ahonoora-flintshire', number: 2, place: '2', horse: {name: 'Flintshire'}, earnings: 1143000},
+]};
+const incomingResult = structuredClone(previousResult);
+incomingResult.entrants.forEach(row => { row.earnings = null; });
+const liveResult = structuredClone(previousResult);
+liveResult.entrants[0].trainer = 'live corrected trainer';
+const mergedResult = data.merge(previousResult, incomingResult, liveResult);
+assert.strictEqual(mergedResult.entrants.length, 2, 'an updated result and a live correction keep one row per source horse');
+assert.deepStrictEqual(mergedResult.entrants.map(row => [row.source_horse_id, row.number, row.place, row.earnings]), [
+  ['ahonoora-golden_horn', 1, '1', null], ['ahonoora-flintshire', 2, '2', null],
+]);
+assert.strictEqual(mergedResult.entrants[0].trainer, 'live corrected trainer', 'an unchanged Git field retains the live trainer correction');
+assert.deepStrictEqual(data.merge(incomingResult, incomingResult, mergedResult), mergedResult, 'repeated publication preserves the merged result');
 assert.deepStrictEqual(data.merge([{name:'Song',artist:'A',url:''}], [{name:'Song',artist:'A',url:'new'}], [{name:'Song',artist:'B',url:''}]),
   [{name:'Song',artist:'B',url:'new'}], 'a link update and a live singer correction merge into one track');
 assert.deepStrictEqual(data.merge(

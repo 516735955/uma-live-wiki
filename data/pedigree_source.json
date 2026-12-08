@@ -7379,7 +7379,7 @@
     },
     {
       "id": "ハーツクライ",
-      "zh": "心之哭泣",
+      "zh": "真心呼唤",
       "ja": "ハーツクライ",
       "en": "Heart's Cry",
       "parents": {
@@ -8127,7 +8127,7 @@
     },
     {
       "id": "トウショウボーイ",
-      "zh": "图书少年",
+      "zh": "东商男孩",
       "ja": "トウショウボーイ",
       "en": "Tosho Boy",
       "parents": {
@@ -8552,13 +8552,13 @@
     },
     {
       "id": "ハロウェー",
-      "zh": "ハロウェー",
+      "zh": "哈罗韦",
       "ja": "ハロウェー",
       "en": ""
     },
     {
       "id": "スタイルパッチ",
-      "zh": "スタイルパッチ",
+      "zh": "斯泰尔帕奇",
       "ja": "スタイルパッチ",
       "en": ""
     },
@@ -8615,7 +8615,7 @@
     },
     {
       "id": "consentid",
-      "zh": "Consentid",
+      "zh": "康森蒂德",
       "ja": "",
       "en": "Consentid"
     },
@@ -9037,15 +9037,9 @@
     },
     {
       "id": "tee_key",
-      "zh": "Tee Key",
+      "zh": "缇基",
       "ja": "",
       "en": "Tee Key"
-    },
-    {
-      "id": "'''サンデーサイレンス'''",
-      "zh": "'''サンデーサイレンス'''",
-      "ja": "'''サンデーサイレンス'''",
-      "en": ""
     },
     {
       "id": "オリエンタルアート",
@@ -9868,7 +9862,7 @@
     },
     {
       "id": "la_millo",
-      "zh": "La Millo",
+      "zh": "拉米洛",
       "ja": "",
       "en": "La Millo"
     },
@@ -10970,7 +10964,7 @@
       "metadata_source_url": "https://db.netkeiba.com/horse/000a00097b/",
       "parents": {
         "sire": "nearco",
-        "dam": "skylarking",
+        "dam": "skylarking_1947",
         "source": "netkeiba",
         "source_url": "https://db.netkeiba.com/horse/ped/000a00097b/"
       }
@@ -11086,13 +11080,49 @@
       "sex": "female",
       "born": 1950,
       "country": "GB",
-      "metadata_source_url": "https://db.netkeiba.com/horse/000a007a5c/",
+      "metadata_source_url": "https://db.netkeiba.com/horse/000a007f04/",
       "parents": {
         "sire": "netkeiba_000a000fbf",
         "dam": "netkeiba_000a007e69",
         "source": "netkeiba",
         "source_url": "https://db.netkeiba.com/horse/ped/000a007f04/"
       }
+    },
+    {
+      "id": "skylarking_1947",
+      "zh": "嬉戏",
+      "ja": "Skylarking",
+      "en": "Skylarking",
+      "profile_url": "https://db.netkeiba.com/horse/000a007a5c/",
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a007a5c/",
+      "sex": "female",
+      "born": 1947,
+      "parents": {
+        "sire": "netkeiba_000a00147b",
+        "dam": "netkeiba_000a007fde",
+        "source": "netkeiba",
+        "source_url": "https://db.sp.netkeiba.com/horse/000a007a5c/"
+      }
+    },
+    {
+      "id": "netkeiba_000a00147b",
+      "zh": "米尔扎",
+      "ja": "Mirza",
+      "en": "Mirza",
+      "profile_url": "https://db.netkeiba.com/horse/000a00147b/",
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a00147b/",
+      "sex": "male",
+      "born": 1935
+    },
+    {
+      "id": "netkeiba_000a007fde",
+      "zh": "珍妮",
+      "ja": "Jennie",
+      "en": "Jennie",
+      "profile_url": "https://db.netkeiba.com/horse/000a007fde/",
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a007fde/",
+      "sex": "female",
+      "born": 1936
     },
     {
       "id": "beau_son",
@@ -11554,7 +11584,7 @@
     },
     {
       "id": "barbantia",
-      "zh": "Barbantia",
+      "zh": "巴班蒂娅",
       "ja": "",
       "en": "Barbantia"
     },
@@ -11968,7 +11998,7 @@
     },
     {
       "id": "pashamina",
-      "zh": "Pashamina",
+      "zh": "帕沙米娜",
       "ja": "",
       "en": "Pashamina"
     },
@@ -12304,7 +12334,7 @@
     },
     {
       "id": "マサリュウ",
-      "zh": "マサリュウ",
+      "zh": "正龙",
       "ja": "マサリュウ",
       "en": ""
     },
@@ -12944,7 +12974,7 @@
     },
     {
       "id": "ティズリー",
-      "zh": "ティズリー",
+      "zh": "蒂兹利",
       "ja": "ティズリー",
       "en": ""
     },
@@ -13493,12 +13523,6 @@
       }
     },
     {
-      "id": "fmff",
-      "zh": "メジロマックイーン|fmff=メジロティターン",
-      "ja": "",
-      "en": "メジロマックイーン|fmff=メジロティターン"
-    },
-    {
       "id": "distorted_humor",
       "zh": "扭曲幽默",
       "ja": "ディストーテッドヒューモア",
@@ -13908,7 +13932,7 @@
     },
     {
       "id": "アテナトウショウ",
-      "zh": "雅典娜藤翔",
+      "zh": "雅典娜东商",
       "ja": "アテナトウショウ",
       "en": "Athena Tosho",
       "parents": {
@@ -13925,7 +13949,7 @@
     },
     {
       "id": "グレイトウショウ",
-      "zh": "灰色图书",
+      "zh": "灰色东商",
       "ja": "グレイトウショウ",
       "en": "Grey Tosho",
       "profile_url": "https://db.netkeiba.com/horse/1955107196/",
@@ -14009,7 +14033,7 @@
     },
     {
       "id": "ローズトウショウ",
-      "zh": "玫瑰东上",
+      "zh": "玫瑰东商",
       "ja": "ローズトウショウ",
       "en": "Roozutoushou",
       "profile_url": "https://db.netkeiba.com/horse/1955100448/",
@@ -14128,7 +14152,7 @@
     },
     {
       "id": "スターロッチ",
-      "zh": "スターロッチ",
+      "zh": "星洛奇",
       "ja": "スターロッチ",
       "en": ""
     },
@@ -14931,7 +14955,7 @@
     },
     {
       "id": "war_batsy",
-      "zh": "War Batsy",
+      "zh": "战争巴茨",
       "ja": "",
       "en": "War Batsy"
     },
@@ -15284,7 +15308,7 @@
     },
     {
       "id": "deleriosa",
-      "zh": "Deleriosa",
+      "zh": "德莱里奥萨",
       "ja": "",
       "en": "Deleriosa"
     },
@@ -16468,7 +16492,7 @@
     },
     {
       "id": "bussion_ardent",
-      "zh": "Bussion Ardent",
+      "zh": "烈焰灌木",
       "ja": "",
       "en": "Bussion Ardent"
     },
@@ -16491,7 +16515,7 @@
     },
     {
       "id": "センジュウ",
-      "zh": "センジュウ",
+      "zh": "森珠",
       "ja": "センジュウ",
       "en": ""
     },
@@ -16684,7 +16708,7 @@
     },
     {
       "id": "シャダイマイン",
-      "zh": "シャダイマイン",
+      "zh": "社台矿脉",
       "ja": "シャダイマイン",
       "en": ""
     },
@@ -17513,7 +17537,7 @@
     },
     {
       "id": "sraffa",
-      "zh": "Sraffa",
+      "zh": "斯拉法",
       "ja": "",
       "en": "Sraffa"
     },
@@ -17768,7 +17792,7 @@
     },
     {
       "id": "asterntia",
-      "zh": "Asterntia",
+      "zh": "阿斯特恩蒂娅",
       "ja": "",
       "en": "Asterntia"
     },
@@ -18505,7 +18529,7 @@
     },
     {
       "id": "ディックミドリ",
-      "zh": "ディックミドリ",
+      "zh": "迪克翠",
       "ja": "ディックミドリ",
       "en": ""
     },
@@ -19316,7 +19340,7 @@
     },
     {
       "id": "タバサトウショウ",
-      "zh": "田拔田东照",
+      "zh": "塔巴莎东商",
       "ja": "タバサトウショウ",
       "en": "Tabatha Tosho",
       "parents": {
@@ -19333,7 +19357,7 @@
     },
     {
       "id": "サマンサトウショウ",
-      "zh": "萨曼莎图书",
+      "zh": "萨曼莎东商",
       "ja": "サマンサトウショウ",
       "en": "Samantha Tosho",
       "profile_url": "https://db.netkeiba.com/horse/1985100827/",
@@ -19350,7 +19374,7 @@
     },
     {
       "id": "マーブルトウショウ",
-      "zh": "大理石托肖",
+      "zh": "大理石东商",
       "ja": "マーブルトウショウ",
       "en": "Marble Tosho",
       "profile_url": "https://db.netkeiba.com/horse/1978104485/",
@@ -20349,7 +20373,7 @@
     },
     {
       "id": "トウカイナチュラル",
-      "zh": "东海天然而",
+      "zh": "东海自然",
       "ja": "トウカイナチュラル",
       "en": "Tokai Natural",
       "parents": {
@@ -20519,7 +20543,7 @@
     },
     {
       "id": "ザテトラーク",
-      "zh": "ザテトラーク",
+      "zh": "四领主",
       "ja": "ザテトラーク",
       "en": ""
     },
@@ -21042,7 +21066,7 @@
     },
     {
       "id": "fabarge",
-      "zh": "フアバージ / Fabarge",
+      "zh": "法巴治",
       "ja": "フアバージ",
       "en": "Fabarge"
     },
@@ -21083,7 +21107,7 @@
     {
       "id": "trevise_fr",
       "alias_of": "trevise",
-      "zh": "Trevise (FR)",
+      "zh": "特雷维斯",
       "ja": "",
       "en": "Trevise (FR)"
     },
@@ -21240,7 +21264,7 @@
     },
     {
       "id": "エナジートウショウ",
-      "zh": "能源藤翔",
+      "zh": "能量东商",
       "ja": "エナジートウショウ",
       "en": "Energy Tosho",
       "profile_url": "https://db.netkeiba.com/horse/1987106667/",
@@ -21264,7 +21288,7 @@
     },
     {
       "id": "コーニストウショウ",
-      "zh": "檐角东翔",
+      "zh": "檐饰东商",
       "ja": "コーニストウショウ",
       "en": "Cornice Tosho",
       "profile_url": "https://db.netkeiba.com/horse/1977106216/",
@@ -22265,25 +22289,25 @@
     },
     {
       "id": "paypal",
-      "zh": "PayPal",
+      "zh": "派帕尔",
       "ja": "ペイパール",
       "en": "PayPal"
     },
     {
       "id": "mussorgskys_dream",
-      "zh": "Mussorgsky's Dream",
+      "zh": "穆索尔斯基之梦",
       "ja": "",
       "en": "Mussorgsky's Dream"
     },
     {
       "id": "buckskin",
-      "zh": "Buckskin",
+      "zh": "鹿皮",
       "ja": "",
       "en": "Buckskin"
     },
     {
       "id": "saint_baroness",
-      "zh": "Saint Baroness",
+      "zh": "圣巴罗内斯",
       "ja": "",
       "en": "Saint Baroness"
     },
@@ -22552,7 +22576,7 @@
     },
     {
       "id": "bulldog",
-      "zh": "Bulldog",
+      "zh": "斗牛犬",
       "ja": "ブルドッグ",
       "en": "Bulldog",
       "parents": {
@@ -22563,7 +22587,7 @@
     },
     {
       "id": "rover",
-      "zh": "Rover",
+      "zh": "漫游者",
       "ja": "ローバー",
       "en": "Rover",
       "parents": {
@@ -22574,13 +22598,13 @@
     },
     {
       "id": "dontconceal",
-      "zh": "Don't Conceal",
+      "zh": "不掩饰",
       "ja": "ドントシール",
       "en": "Don't Conceal"
     },
     {
       "id": "donatello",
-      "zh": "Donatello",
+      "zh": "多纳泰罗",
       "ja": "ドナテッロ",
       "en": "Donatello",
       "parents": {
@@ -22591,19 +22615,19 @@
     },
     {
       "id": "derringola",
-      "zh": "Derringola",
+      "zh": "德林戈拉",
       "ja": "デリンゴラ",
       "en": "Derringola"
     },
     {
       "id": "tour_d_argent",
-      "zh": "Tour d'Argent",
+      "zh": "银塔",
       "ja": "トゥールダルジャン",
       "en": "Tour d'Argent"
     },
     {
       "id": "sampler",
-      "zh": "Sampler",
+      "zh": "桑普勒",
       "ja": "サンプラー",
       "en": "Sampler"
     },
@@ -22919,7 +22943,7 @@
     },
     {
       "id": "クサノ",
-      "zh": "クサノ / Kusano",
+      "zh": "草野",
       "ja": "クサノ",
       "en": "Kusano"
     },
@@ -23305,7 +23329,7 @@
     },
     {
       "id": "source_sucree",
-      "zh": "Source Sucree",
+      "zh": "甜蜜之源",
       "ja": "",
       "en": "Source Sucree"
     },
@@ -23390,20 +23414,22 @@
       "zh": "嘉年华",
       "ja": "ファンフェア",
       "en": "Fun Fair",
+      "profile_url": "https://db.netkeiba.com/horse/000a001419/",
       "sex": "male",
       "born": 1940,
       "country": "GB",
-      "metadata_source_url": "https://www.jbis.jp/horse/0000388621/"
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a001419/"
     },
     {
       "id": "cora_deans",
       "zh": "科拉·迪恩斯",
       "ja": "コラディーンズ",
       "en": "Cora Deans",
+      "profile_url": "https://db.netkeiba.com/horse/000a00744f/",
       "sex": "female",
       "born": 1932,
       "country": "GB",
-      "metadata_source_url": "https://www.jbis.jp/horse/0000388621/"
+      "metadata_source_url": "https://db.sp.netkeiba.com/horse/000a00744f/"
     },
     {
       "id": "mourne",
@@ -23451,37 +23477,37 @@
     },
     {
       "id": "blue_swords",
-      "zh": "Blue Swords",
+      "zh": "蓝剑",
       "ja": "",
       "en": "Blue Swords"
     },
     {
       "id": "galla_colors",
-      "zh": "Galla Colors",
+      "zh": "加拉色彩",
       "ja": "",
       "en": "Galla Colors"
     },
     {
       "id": "imperatrice",
-      "zh": "Imperatrice",
+      "zh": "皇后",
       "ja": "",
       "en": "Imperatrice"
     },
     {
       "id": "teddy",
-      "zh": "Teddy",
+      "zh": "泰迪",
       "ja": "",
       "en": "Teddy"
     },
     {
       "id": "plucky_liege",
-      "zh": "Plucky Liege",
+      "zh": "勇敢领主",
       "ja": "",
       "en": "Plucky Liege"
     },
     {
       "id": "gentle_play",
-      "zh": "Gentle Play",
+      "zh": "温柔游戏",
       "ja": "",
       "en": "Gentle Play"
     },
@@ -23829,13 +23855,13 @@
     },
     {
       "id": "blenheim",
-      "zh": "Blenheim",
+      "zh": "布伦海姆",
       "ja": "",
       "en": "Blenheim"
     },
     {
       "id": "delleana",
-      "zh": "Delleana",
+      "zh": "德莱安娜",
       "ja": "",
       "en": "Delleana"
     },
@@ -23951,7 +23977,7 @@
     },
     {
       "id": "vertencia",
-      "zh": "Vertencia",
+      "zh": "韦尔滕西娅",
       "ja": "ヴェルテンシア",
       "en": "Vertencia",
       "country": "FR"

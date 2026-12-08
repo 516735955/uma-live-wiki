@@ -6,7 +6,8 @@
   "devDependencies": {
     "esbuild": "0.25.5",
     "kuromoji": "^0.1.2",
-    "pinyin-pro": "3.29.5"
+    "pinyin-pro": "3.29.5",
+    "playwright": "1.62.1"
   },
   "scripts": {
     "serve": "node server.js --no-crawl",

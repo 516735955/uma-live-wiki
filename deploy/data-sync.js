@@ -7,11 +7,20 @@ const { writeJournal } = require('./write-journal');
 const vm = require('vm');
 const { isDeepStrictEqual: equal } = require('util');
 
+const RACING_CATALOGS = [
+  'racing/catalog.json', 'racing/cards.json', 'racing/directory_index.json',
+  'racing/detail_index.json', 'racing/card_index.json',
+];
+const RACING_GENERATION = [...RACING_CATALOGS, 'horses_list.js'];
+const racingRuntimePath = name => name === 'racing' || name === 'racing/media' ||
+  name.startsWith('racing/media/') || RACING_CATALOGS.includes(name);
+
 const GENERATED = new Set([
   'events_catalog.json', 'song_catalog.json', 'creator_catalog.json',
   'appearance_index.json', 'voice_actor_profiles.json', 'catalog_manifest.json',
   'anime_catalog.json', 'anime_relation_index.json', 'pedigree_data.js',
   'character_pedigree_meta.js',
+  ...RACING_GENERATION,
 ]);
 const RUNTIME = new Set(['news_snapshot.json', 'lantis_news.json', 'music/source_status.json']);
 
@@ -21,6 +30,7 @@ function files(root) {
     if (!fs.existsSync(directory)) return;
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
       const name = prefix + entry.name;
+      if (name.startsWith('racing/') && !racingRuntimePath(name)) continue;
       if (entry.isDirectory() && !/^(?:auto_update|horses_cache|news_image_cache|anime\/source_snapshots)(?:\/|$)/.test(name)) {
         visit(path.join(directory, entry.name), name + '/');
       } else if (entry.isFile() && (/\.(?:json|js)$/.test(name) || name === 'events/赛马娘LIVE歌单导出.csv')) result.push(name);
@@ -52,7 +62,7 @@ function read(file) {
 
 function identity(row, ambiguousTitles = new Set()) {
   if (!row || typeof row !== 'object' || Array.isArray(row)) return JSON.stringify(row);
-  for (const key of ['id', 'cid', 'announce_id', 'output', 'version_id', 'catalog', 'link']) {
+  for (const key of ['id', 'cid', 'announce_id', 'output', 'version_id', 'catalog', 'link', 'source_horse_id']) {
     if (row[key] !== undefined && row[key] !== '') return key + ':' + row[key];
   }
   if (row.track_number !== undefined) return 'track:' + String(row.disc_number || row.disc || 1) + ':' + row.track_number;
@@ -132,8 +142,26 @@ function write(file, document) {
 }
 
 function stage(incomingRoot, previousRoot, liveRoot, candidateRoot) {
-  fs.cpSync(fs.realpathSync(liveRoot), candidateRoot, { recursive: true });
+  const liveData = fs.realpathSync(liveRoot);
+  fs.cpSync(liveData, candidateRoot, {
+    recursive: true,
+    filter: file => {
+      const name = path.relative(liveData, file).split(path.sep).join('/');
+      return !name.startsWith('racing/') || racingRuntimePath(name);
+    },
+  });
   const removed = [];
+  // Keep the byte offsets and their matching catalogs from the same release.
+  if (fs.existsSync(path.join(incomingRoot, RACING_CATALOGS[0]))) {
+    for (const name of RACING_GENERATION) {
+      if (!fs.existsSync(path.join(incomingRoot, name))) throw new Error('Incomplete racing data: ' + name);
+    }
+    for (const name of RACING_GENERATION) {
+      const destination = path.join(candidateRoot, name);
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.copyFileSync(path.join(incomingRoot, name), destination);
+    }
+  }
   for (const name of new Set([...files(previousRoot), ...files(incomingRoot)])) {
     if (GENERATED.has(name) || RUNTIME.has(name) || name.startsWith('anime/source_snapshots/')) continue;
     const incoming = read(path.join(incomingRoot, name));
@@ -190,7 +218,7 @@ function rollback(liveRoot, backupRoot) {
   }
 }
 
-module.exports = { merge, stage, publish, rollback, files, GENERATED };
+module.exports = { merge, stage, publish, rollback, files, GENERATED, racingRuntimePath };
 if (require.main === module) {
   const [operation, ...arguments_] = process.argv.slice(2);
   if (operation === 'stage') stage(...arguments_);

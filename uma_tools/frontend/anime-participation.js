@@ -92,14 +92,14 @@ export function createAnimeParticipation(deps) {
         }
         if (
           row.unit &&
-          !["movie", "special"].includes(row.work.format) &&
+          row.work.format !== "special" &&
           !scope.units.some((unit) => unit.id === row.unit.id)
         )
           scope.units.push(row.unit);
       });
       if (
         row.unit &&
-        !["movie", "special"].includes(row.work.format) &&
+        row.work.format !== "special" &&
         !role.units.some((unit) => unit.id === row.unit.id)
       )
         role.units.push(row.unit);

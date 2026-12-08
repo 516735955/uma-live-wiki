@@ -8,6 +8,7 @@ import { DaringTactHero } from "/uma_tools/frontend/daring-tact-hero.js";
 export function registerComponents(umaApp, routes) {
   umaApp.component("daring-tact-hero", DaringTactHero);
   umaApp.component("ui-select", window.UmaUi.UiSelect);
+  umaApp.component("ui-table-scroll", window.UmaUi.UiTableScroll);
   umaApp.component("ui-disclosure", window.UmaUi.UiDisclosure);
   umaApp.component("entity-actions", window.UmaUi.EntityActions);
   umaApp.component("creator-network", window.UmaCreatorNetwork.CreatorNetwork);
@@ -133,10 +134,13 @@ export function registerComponents(umaApp, routes) {
         return recording.label || "录音版本";
       },
       roleLabel(role, group) {
-        return this.selfCharacterId ||
-          (this.hideSingleRole && group.roles.length === 1)
-          ? ""
-          : role.label;
+        if (!this.selfCharacterId)
+          return this.hideSingleRole && group.roles.length === 1 ? "" : role.label;
+        const workLevelFilmCredit = role.scopes.some(
+          (scope) => scope.edition === "film" &&
+            !scope.units.length && !scope.institutions.length,
+        );
+        return workLevelFilmCredit ? "剧场版出演" : "";
       },
       hasScopeContent(role) {
         return role.scopes.some(

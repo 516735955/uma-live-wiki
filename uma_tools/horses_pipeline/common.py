@@ -69,7 +69,7 @@ DETAIL_PREFIX = 'window.HORSES_DETAIL = '
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36'
 
 
-PROXY = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy') or 'http://127.0.0.1:12000'
+PROXY = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy') or urllib.request.getproxies().get('https', '')
 
 
 WIKI_SLEEP = 0.8
@@ -116,8 +116,8 @@ FIELD_ALIASES = {
     'damsire': ('damsire', '母父'),
     'dam': ('dam', '母'),
     'sex': ('sex', '性別', '性别'),
-    'foaled': ('foaled', '生年月日', '诞生', '诞辰'),
-    'death': ('death_date', '死没', '死亡'),
+    'foaled': ('foaled', '生年月日', '生', '诞生', '诞辰'),
+    'death': ('death_date', '死没', '死亡', '死'),
     'colour': ('colour', '毛色'),
     'breeder': ('breeder', '生産者', '繁殖者', '生产牧场', '生產者'),
     'farm': ('生産牧場', '生產牧場'),

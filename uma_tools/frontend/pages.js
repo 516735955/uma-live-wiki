@@ -11,6 +11,7 @@ const pages = {
   staff: "/uma_tools/frontend/views/staff.js",
   horses: "/uma_tools/frontend/views/horses.js",
   venues: "/uma_tools/frontend/views/venues.js",
+  racing: "/uma_tools/frontend/views/racing.js",
   links: "/uma_tools/frontend/views/links.js",
   "contribute-fix": "/uma_tools/frontend/views/contribute-fix.js",
   "contribute-contact": "/uma_tools/frontend/views/contribute-contact.js",
@@ -33,7 +34,10 @@ export function pageNameForPath(path) {
   if (parts[0] === 'zh-Hans') parts.shift();
   if (parts[0] === 'events') return 'events';
   if (parts[0] === 'music') return parts[1] || 'albums';
-  if (parts[0] === 'database') return ({'voice-actors':'voice', horses:'horses'})[parts[1]] || parts[1];
+  if (parts[0] === 'database') {
+    if (['racing','awards','race-series','races','racing-people','farms','clubs','racecourses','jockeys','trainers'].includes(parts[1]) || (parts[1] === 'horses' && parts.length === 3)) return 'racing';
+    return ({'voice-actors':'voice', horses:'horses'})[parts[1]] || parts[1];
+  }
   if (parts[0] === 'resources') return 'links';
   if (parts[0] === 'contribute' || parts[0] === 'legal') return parts.slice(0,2).join('-');
   return parts[0];
@@ -73,6 +77,7 @@ export function registerPages(app) {
           template: page.template,
           mounted() {
             this.$nextTick(() => window.dispatchEvent(new CustomEvent('uma-page-rendered')));
+            if (name === 'racing') this.$root.racingRestoreLocation();
             if (name === 'characters') {
               window.UmaCharacterUi?.init();
               this.$root.renderCharBlood();
