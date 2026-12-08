@@ -1,0 +1,43 @@
+# Battle资源同步
+
+在仓库根目录运行。脚本使用Python 3.9+标准库。WAV等格式转MP3、多声部拼合及读取MP3时长需要可选的`ffmpeg`。默认清单写入`data/battle/`，音频、模型与下载缓存写入`data/battle_assets/`。清单里的资源路径均相对于`--out-dir`。
+
+## 生产同步
+
+将`BATTLE_SOURCE`设为已解包的音频及元数据目录。服务器通过`UMA_BATTLE_ASSETS_DIR`读取共享资源目录。
+
+```sh
+BATTLE_SOURCE=/path/to/decoded-battle-source
+BATTLE_ASSETS=/var/www/umamusume/shared/assets/battle
+python3 uma_tools/battle_assets/build_song_pool.py &&
+python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode all --source-dir "$BATTLE_SOURCE" --out-dir "$BATTLE_ASSETS" &&
+python3 uma_tools/battle_assets/sync_umadle_3d.py --all --out-dir "$BATTLE_ASSETS"
+```
+
+可用`--manifest-dir`指定清单目录。脚本复用已下载的资源，HTTP支持Range时从`.part`续传。批量同步遇到下载失败会返回非零状态，重跑时复用已成功完成的文件。
+
+## Live与语音数据
+
+- `--source-dir`接收已解码的WAV/MP3和已导出的分轨与歌词表。支持识别`snd_bgm_live_<live_id>_oke_01[波形编号].wav`、`snd_bgm_live_<live_id>_chara_<chara_num_id>_01[波形编号].wav`、提取器导出的`<live_id>/bgm_01_0.wav`和`<live_id>/chara_<chara_num_id>/chara_<wave_id>.wav`，以及`m<live_id>_part.csv`、`m<live_id>_lyrics.csv`。Unity包和ACB/AWB需要先用解包工具导出音频和表。
+- 可提供`live_catalog.json`补充曲名、站内歌曲ID及路径，或用`--live-catalog`指定文件。也支持通过`--source-url`从同结构的HTTP镜像读取。清单为`{"songs":[...]}`，每首记录包含`live_id`、`title`或`song_id`、`oke_path`、可选`duration_sec`、`part`、`lyrics`和`singers`。两张表可使用内嵌数组或CSV相对路径，`time`为毫秒。角色记录含`chara_num_id`、`audio_path`或波形编号到路径的`waves`字典，`slot`默认`center`。分轨表的正整数对应从1起算的波形，0代表未开口；空歌词会关闭该区间。自动发现的本地曲目没有标题时保留Live编号，站内歌曲ID留空。
+- 语音源使用`voice_text_translations.jsonl`，一行一条，字段为`id`、`chara_num_id`、`category`、`audio_path`、`japanese`、`chinese`和可选`duration_sec`。同目录`name.txt`可用`1001|スペシャルウィーク|特别周|小特`格式补充名称和简称。没有本地语音索引时，可从公开语音目录分页读取。清洗依据时长、双语台词和资源路径，正式同步时会补测源数据未标注的时长。
+- 默认公开Live目录可提供分轨、歌词和曲目映射。镜像没有提供音频时长时，索引保留`duration_sec: null`，区间止于最后一个已知时间点。公开语音索引也可能没有时长。抽查的Live伴奏和干声可下载，角色语音CDN抽查返回HTTP 403。可用本地解包目录完成语音同步。 [公开Live曲目目录](https://uma.0xcjy.top/data/live/catalog.json) [公开语音目录](https://uma.0xcjy.top/api/characters)
+
+```sh
+python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode solo --bootstrap-manifest
+python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode voice --bootstrap-manifest --limit 200
+python3 uma_tools/battle_assets/sync_solo_and_voice.py --build-from-jsonl /path/to/voice_text_translations.jsonl
+```
+
+`--bootstrap-manifest`和`--build-from-jsonl`只写索引，清单标记`index_only: true`。`--limit`分别限制Live曲目数和语音原始记录数，可配合`--manifest-dir`写入独立的验证目录。题库用定时歌词估计副歌开头，缺时间轴时取35秒；前端可用`intro_start_sec`作为跳过前奏静音的起点。
+
+## 3D资源与Three.js
+
+```sh
+python3 uma_tools/battle_assets/sync_umadle_3d.py --sample 8
+python3 -m unittest uma_tools/test_battle_assets.py
+```
+
+模型清单保留站内全部角色。通过模型名称和游戏、语音角色目录核对`chara_num_id`，没有可验证编号的角色留空。样板模式同步前8位角色的默认模型、12个动作及点唱机。`--all`同步所有公开Q版服装和动作。各资源的`downloaded`字段以输出目录实际文件为准。 [Umadle公开模型目录](https://umadle.me/models/index.json) [游戏角色编号](https://umapyoi.net/api/v1/character/list) [语音角色编号](https://uma.0xcjy.top/api/characters)
+
+`uma_tools/vendor/three/`包含Three.js r169核心、GLTFLoader、OrbitControls、BufferGeometryUtils及MIT许可证。三个扩展模块使用相对入口，并压缩空白以满足文件行数限制。浏览器可直接用ES模块导入。 [Three.js r169](https://github.com/mrdoob/three.js/tree/r169)
