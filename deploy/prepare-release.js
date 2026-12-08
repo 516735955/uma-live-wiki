@@ -30,13 +30,21 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
       return pathname + '?v=' + version;
     },
   );
+  const resolveRelative = (text, fromUrl) => {
+    const dir = path.posix.dirname(fromUrl);
+    return text.replace(/(\b(?:from|import)\s*\(?\s*['"])(\.\.?\/[^'"]+\.js)(['"])/g, (_, pre, rel, suf) => {
+      const resolved = path.posix.normalize(path.posix.join(dir, rel));
+      return resolved.startsWith('/uma_tools/') ? pre + resolved + suf : pre + rel + suf;
+    });
+  };
   function build(url) {
     if (assets[url]) return assets[url];
     if (visiting.has(url)) throw new Error('Circular asset dependency: ' + url);
     visiting.add(url);
     const file = path.join(root, url.slice(1));
     const source = fs.readFileSync(file, 'utf8');
-    const transformed = rewrite(source).replace(/(\/data\/[\w./-]+\.js)\?v=[\w.-]+/g, '$1');
+    const normalized = file.endsWith('.js') ? resolveRelative(source, url) : source;
+    const transformed = rewrite(normalized).replace(/(\/data\/[\w./-]+\.js)\?v=[\w.-]+/g, '$1');
     const digest = crypto.createHash('sha256').update(transformed).digest('hex').slice(0, 16);
     const target = digest + path.extname(file);
     fs.writeFileSync(path.join(output, target), transformed);

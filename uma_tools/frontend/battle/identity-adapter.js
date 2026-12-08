@@ -15,16 +15,18 @@ function browserStorage() {
 }
 
 export class BattleIdentityAdapter {
-  constructor({ storage = browserStorage(), api = new BattleApiClient() } = {}) {
+  constructor({ storage = browserStorage(), api = new BattleApiClient(), accountState = account, openAccount = openAccountModal } = {}) {
     this.storage = storage;
     this.api = api;
+    this.account = accountState || account;
+    this._openAccount = openAccount || openAccountModal;
     this.profile = Vue.reactive(blank());
     this.currentId = null;
     this.pending = new Map();
     this.versions = new Map();
     this.guest = this.read(storageKey);
     Object.assign(this.profile, this.guest);
-    this.stopWatching = Vue.watch(() => account.user?.id, id => {
+    this.stopWatching = Vue.watch(() => this.account.user?.id, id => {
       this.currentId = id == null ? null : String(id);
       const value = this.currentId ? this.read(this.key(this.currentId)) : this.guest;
       Object.assign(this.profile, blank(), value);
@@ -51,16 +53,16 @@ export class BattleIdentityAdapter {
   }
 
   identity(server = {}) {
-    const user = account.user;
+    const user = this.account.user;
     return {
       kind: user ? 'account' : 'guest', account_id: user?.id == null ? null : String(user.id),
       guest_id: server.guest_id ?? null, nickname: user?.nickname || this.profile.nickname,
       avatarUrl: user?.avatar ?? '', favoriteCharacterId: user?.oshi?.id ?? null,
-      accountAvailable: account.enabled,
+      accountAvailable: this.account.enabled,
     };
   }
 
-  openAccount() { openAccountModal(); }
+  openAccount() { this._openAccount(); }
 
   load() { return this.profile; }
 

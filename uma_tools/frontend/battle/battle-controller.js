@@ -30,9 +30,14 @@ function matchesSearch(query, fields) {
 }
 
 export function useBattleController(root) {
+  const umaAccount = Vue.inject?.('umaAccount', null);
   const api = new BattleApiClient();
   const audio = new BattleAudioEngine();
-  const identity = new BattleIdentityAdapter({ api });
+  const identity = new BattleIdentityAdapter({
+    api,
+    accountState: umaAccount?.account,
+    openAccount: umaAccount?.openAccountModal,
+  });
 
   const tab = ref('solo'); // 'solo' | 'multi' | 'rank' | 'achievements'
   const screen = ref('lobby'); // 'lobby' | 'arena' | 'result' | 'room'
