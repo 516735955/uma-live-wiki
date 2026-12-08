@@ -37,7 +37,7 @@ export const heroTemplate = `
         <button v-for="role in racingContent.roles" :key="role" :aria-pressed="racingRole===role" :class="{active:racingRole===role}" @click="racingSetRole(role)">{{ role==='jockey'?'骑手':'调教师' }}</button>
       </div>
       <div v-if="racingKind==='horses' && racingContent.cids?.length" class="performer-chip-list compact">
-        <a v-for="cid in racingContent.cids" :key="cid" class="performer-chip character-chip" :style="{'--chip-color':characterColor(cid)}" :href="racingHref('horses',racingContent.id)" @click="racingLink($event,$event.currentTarget.href)">
+        <a v-for="cid in racingContent.cids" :key="cid" class="performer-chip character-chip" :style="{'--chip-color':characterColor(cid)}" :href="routes.characters(cid)" @click="racingLink($event,$event.currentTarget.href)">
           <img v-media-src="characterImage(cid)" alt="">
           <span>{{ characterName(cid) }}</span>
         </a>
@@ -63,90 +63,41 @@ export const heroTemplate = `
 `;
 
 export const profileTabTemplate = `
-    <section v-if="racingTab==='profile'" class="entity-section">
-      <dl v-if="racingProfileFacts.length" class="profile-facts">
-        <div v-for="fact in racingProfileFacts" :key="fact[0]">
-          <dt>{{ fact[0] }}</dt>
-          <dd class="racing-num">
-            <a v-if="racingFactHref(fact[0])" class="text-link" :href="racingFactHref(fact[0])" @click="racingLink($event,$event.currentTarget.href)">{{ fact[1] }}</a>
-            <template v-else>{{ fact[1] }}</template>
-          </dd>
-        </div>
-      </dl>
+    <section v-if="racingTab==='profile'" class="entity-section racing-profile-section">
+      <!-- Zone 1: Structured Dossier Facts + Owner Silks Showcase -->
+      <div v-if="racingProfileFacts.length || racingContent.silks?.length" class="racing-dossier-top" :class="{'has-silks': racingContent.silks?.length}">
+        <dl v-if="racingProfileFacts.length" class="profile-facts">
+          <div v-for="fact in racingProfileFacts" :key="fact[0]">
+            <dt>{{ fact[0] }}</dt>
+            <dd class="racing-num">
+              <a v-if="racingFactHref(fact[0])" class="text-link" :href="racingFactHref(fact[0])" @click="racingLink($event,$event.currentTarget.href)">{{ fact[1] }}</a>
+              <template v-else>{{ fact[1] }}</template>
+            </dd>
+          </div>
+        </dl>
+        <aside v-if="racingContent.silks?.length" class="racing-silk-showcase" aria-label="胜负服">
+          <span class="racing-dossier-label">胜负服</span>
+          <div class="racing-silk-list">
+            <div v-for="silk in racingContent.silks" :key="silk.url" class="racing-silk-card">
+              <img class="image-view-trigger" v-media-src="silk.url" :data-original="silk.url" :data-source="silk.source" :alt="(silk.owner || racingContent.zh)+'的胜负服'">
+              <span v-if="silk.owner" class="racing-silk-owner">{{ silk.owner }}</span>
+            </div>
+          </div>
+        </aside>
+      </div>
 
-      <template v-if="racingContent.major_wins?.length">
-        <div class="section-toolbar"><span class="credit-role-tag">主要胜利</span></div>
+      <!-- Zone 2: Major Wins, Honors & Facilities Band (Structured Highlights Above Biography) -->
+      <div v-if="racingContent.major_wins?.length" class="racing-dossier-band">
+        <span class="racing-dossier-label">主要胜利</span>
         <div class="horse-wins racing-major-wins">
           <a v-for="win in racingContent.major_wins" :key="win.id" class="horse-win-medal" :class="win.grade ? 'horse-win-'+String(win.grade).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^gi$/,'g1').replace(/^gii$/,'g2').replace(/^giii$/,'g3') : 'horse-win-g1'" :href="racingHref('races',win.id)" @click="racingLink($event,$event.currentTarget.href)">
             <span class="racing-num">{{ win.date.slice(0,4) }}</span> {{ win.name }}
           </a>
         </div>
-      </template>
-
-      <template v-for="(section,index) in racingProfileParagraphs" :key="index">
-        <div v-if="section.title" class="section-toolbar racing-para-toolbar"><span class="credit-role-tag">{{ section.title }}</span></div>
-        <p class="horse-paragraph">{{ section.text || section }}</p>
-        <div v-if="racingProfileImages[index]" class="racing-inline-photo">
-          <img v-if="!racingProfileImages[index].unavailable" class="image-view-trigger" v-media-src="racingProfileImages[index].url" :data-original="racingProfileImages[index].original || racingProfileImages[index].url" :data-source="racingProfileImages[index].source" :alt="racingProfileImages[index].label || racingContent.zh" loading="lazy" @error="racingProfileImages[index].unavailable=true">
-        </div>
-      </template>
-
-      <!-- Curated Related Prototype Horses Preview for People without Long Prose Biographies -->
-      <template v-if="racingKind==='people' && racingProfileParagraphs.length <= 1 && racingContent.related_horses?.length">
-        <div class="section-toolbar racing-para-toolbar">
-          <span class="credit-role-tag">主要合作原型马</span>
-          <button v-if="racingContent.related_horses.length > 6" type="button" class="text-link racing-num" @click="racingSetTab('related')">查看全部 {{ racingContent.related_horses.length }} 匹</button>
-        </div>
-        <div class="racing-people-preview-grid">
-          <a v-for="horse in racingContent.related_horses.slice(0, 6)" :key="horse.id" class="racing-people-preview-card" :href="racingHref('horses', horse.id)" @click="racingLink($event, $event.currentTarget.href)">
-            <img v-if="horse.photo || racingHorseImage(horse.id)" class="racing-people-preview-thumb" v-media-src="horse.photo || racingHorseImage(horse.id)" :alt="horse.zh" loading="lazy">
-            <img v-else class="racing-people-preview-thumb" :src="racingThumbFallback(horse.zh, 'horse')" :alt="horse.zh" loading="lazy">
-            <div class="racing-people-preview-copy">
-              <span class="racing-people-preview-name">{{ horse.zh }}</span>
-              <span class="racing-people-preview-meta">
-                <span v-if="horse.relation" class="horse-badge">{{ horse.relation }}</span>
-                <span v-if="horse.period" class="horse-badge racing-num">{{ horse.period }}</span>
-                <span v-else-if="horse.years?.length" class="horse-badge racing-num">{{ horse.years.slice(0, 3).join('、') }}</span>
-              </span>
-            </div>
-          </a>
-        </div>
-      </template>
-
-      <!-- Natural integration of remaining deduplicated photos (no captions, no source links; lightbox handles original link) -->
-      <div v-if="racingProfileExtraImages.length" class="racing-inline-gallery" :class="{'is-diagram-gallery': racingKind==='courses'}">
-        <div v-for="image in racingProfileExtraImages" :key="image.url" class="racing-inline-gallery-item" :class="{'racing-logo-light': image.tone==='light'}">
-          <img v-if="!image.unavailable" class="image-view-trigger" v-media-src="image.url" :data-original="image.original || image.url" :data-source="image.source" :alt="image.label || racingContent.zh" loading="lazy" @error="image.unavailable=true">
-        </div>
       </div>
 
-      <template v-if="racingContent.facilities?.length">
-        <div class="section-toolbar"><span class="credit-role-tag">繁育与养老设施</span></div>
-        <div class="event-catalog racing-list-catalog">
-          <a v-for="facility in racingContent.facilities" :key="facility.id" class="event-catalog-row racing-catalog-row" :href="racingHref('farms',facility.id)" @click="racingLink($event,$event.currentTarget.href)">
-            <span class="event-catalog-main"><b>{{ facility.zh }}</b></span>
-            <span class="event-catalog-facts racing-row-facts">
-              <span v-if="facility.relation" class="horse-badge">{{ facility.relation }}</span>
-              <span v-if="facility.period" class="horse-badge racing-num">{{ facility.period }}</span>
-            </span>
-            ${CHEVRON_SVG}
-          </a>
-        </div>
-      </template>
-
-      <template v-if="racingContent.silks?.length">
-        <div class="section-toolbar"><span class="credit-role-tag">胜负服</span></div>
-        <div class="racing-silks">
-          <div v-for="silk in racingContent.silks" :key="silk.url" class="racing-silk-item">
-            <img class="image-view-trigger" v-media-src="silk.url" :data-original="silk.url" :data-source="silk.source" :alt="silk.owner+'的胜负服'">
-            <span v-if="silk.owner">{{ silk.owner }}</span>
-          </div>
-        </div>
-      </template>
-
-      <!-- Clean Flat Honors (eliminates silly 1-line accordions like Figure 3) -->
-      <template v-if="racingContent.honors?.length">
-        <div class="section-toolbar"><span class="credit-role-tag">荣誉与表彰</span></div>
+      <div v-if="racingContent.honors?.length" class="racing-dossier-band">
+        <span class="racing-dossier-label">荣誉与表彰</span>
         <div v-if="racingSimpleHonors.length" class="racing-flat-honors">
           <component v-for="honor in racingSimpleHonors" :key="honor.id" :id="'honor-'+honor.id" :is="honor.races?.[0]?.id ? 'a' : 'div'" class="racing-honor-pill-card racing-honor-anchor" :href="honor.races?.[0]?.id ? racingHref('races', honor.races[0].id) : undefined" @click="honor.races?.[0]?.id && racingLink($event, $event.currentTarget.href)">
             <span class="racing-honor-pill-title">{{ honor.title }}</span>
@@ -165,10 +116,24 @@ export const profileTabTemplate = `
             </div>
           </div>
         </div>
-      </template>
+      </div>
 
-      <template v-if="racingContent.combinations?.length">
-        <div class="section-toolbar"><span class="credit-role-tag">赛事组合</span></div>
+      <div v-if="racingContent.facilities?.length" class="racing-dossier-band">
+        <span class="racing-dossier-label">繁育与养老设施</span>
+        <div class="event-catalog racing-list-catalog">
+          <a v-for="facility in racingContent.facilities" :key="facility.id" class="event-catalog-row racing-catalog-row" :href="racingHref('farms',facility.id)" @click="racingLink($event,$event.currentTarget.href)">
+            <span class="event-catalog-main"><b>{{ facility.zh }}</b></span>
+            <span class="event-catalog-facts racing-row-facts">
+              <span v-if="facility.relation" class="horse-badge">{{ facility.relation }}</span>
+              <span v-if="facility.period" class="horse-badge racing-num">{{ facility.period }}</span>
+            </span>
+            ${CHEVRON_SVG}
+          </a>
+        </div>
+      </div>
+
+      <div v-if="racingContent.combinations?.length" class="racing-dossier-band">
+        <span class="racing-dossier-label">赛事组合</span>
         <div class="racing-detail-honors">
           <div v-for="combination in racingContent.combinations" :key="combination.title+combination.events.map(e=>e.id).join(',')" class="racing-honor-card">
             <div class="racing-honor-card-head">
@@ -180,6 +145,29 @@ export const profileTabTemplate = `
             </div>
           </div>
         </div>
-      </template>
+      </div>
+
+      <!-- Zone 3: Editorial Magazine Chapters Biography -->
+      <div v-if="racingProfileChapters.length" class="racing-editorial-chapters" :class="{'has-headings': racingProfileChapters.some(c => c.title)}">
+        <section v-for="(chapter, cIdx) in racingProfileChapters" :key="cIdx" class="racing-chapter-row">
+          <h2 v-if="chapter.title" class="racing-chapter-heading">{{ chapter.title }}</h2>
+          <div v-else-if="racingProfileChapters.some(c => c.title)" class="racing-chapter-heading is-empty" aria-hidden="true"></div>
+          <div class="racing-chapter-body">
+            <template v-for="(item, pIdx) in chapter.items" :key="pIdx">
+              <p v-if="item.text" class="horse-paragraph">{{ item.text }}</p>
+              <div v-if="item.image" class="racing-inline-photo">
+                <img v-if="!item.image.unavailable" class="image-view-trigger" v-media-src="item.image.url" :data-original="item.image.original || item.image.url" :data-source="item.image.source" :alt="item.image.label || racingContent.zh" loading="lazy" @error="item.image.unavailable=true">
+              </div>
+            </template>
+          </div>
+        </section>
+      </div>
+
+      <!-- Natural integration of remaining deduplicated photos (no captions, no source links; lightbox handles original link) -->
+      <div v-if="racingProfileExtraImages.length" class="racing-inline-gallery" :class="{'is-diagram-gallery': racingKind==='courses'}">
+        <div v-for="image in racingProfileExtraImages" :key="image.url" class="racing-inline-gallery-item" :class="{'racing-logo-light': image.tone==='light'}">
+          <img v-if="!image.unavailable" class="image-view-trigger" v-media-src="image.url" :data-original="image.original || image.url" :data-source="image.source" :alt="image.label || racingContent.zh" loading="lazy" @error="image.unavailable=true">
+        </div>
+      </div>
     </section>
 `;

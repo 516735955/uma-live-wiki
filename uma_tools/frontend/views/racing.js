@@ -34,7 +34,7 @@ export const bindings = [
   'racingDirectoryTags', 'racingOriginalNameList',
   'racingThumbFallback', 'racingTrackModel', 'racingReplaySources',
   'racingRecordFinishInput', 'racingFailedCover', 'racingCover',
-  'racingHeroFacts', 'racingProfileFacts', 'racingProfileParagraphs', 'racingProfileImages',
+  'racingHeroFacts', 'racingProfileFacts', 'racingProfileParagraphs', 'racingProfileChapters',
   'pedigreeStatus', 'pedigreeError',
 ];
 

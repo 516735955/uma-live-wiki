@@ -441,34 +441,79 @@ a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shad
 .racing-hero-title-row > h1 { margin: 0; }
 .racing-hero-title-row > .account-actions { margin-top: 0; }
 
-/* Curated Related Prototype Horses Preview Grid for People without Long Prose Bios */
-.racing-people-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: var(--space-3);
-  row-gap: 0;
-  margin-top: var(--space-3);
+/* --- 5b. Editorial Dossier Profile Architecture (Facts + Silks + Trophies + Chapters) --- */
+.racing-profile-section { display: flex; flex-direction: column; gap: var(--space-5); }
+.racing-dossier-label {
+  display: inline-block;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  margin-bottom: var(--space-2);
 }
-.racing-people-preview-card {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+.racing-dossier-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.racing-dossier-top.has-silks { grid-template-columns: minmax(0, 1fr) auto; }
+.racing-silk-showcase {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  padding: 10px 12px;
+  min-width: 144px;
+  padding: 14px 18px;
   border-radius: var(--radius-card);
-  background: var(--surface-panel);
-  box-shadow: var(--shadow-panel);
-  color: var(--ink-1);
-  text-decoration: none;
-  transition: transform var(--dur-pop) var(--spring-pop), box-shadow var(--dur-base) var(--ease-uma);
+  border: 1px solid var(--hairline);
+  background: var(--surface-subtle);
 }
-.racing-people-preview-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-.racing-people-preview-thumb { width: 76px; height: 56px; border-radius: var(--radius-control); object-fit: cover; background: var(--surface-subtle); display: block; }
-.racing-people-preview-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.racing-people-preview-name { font-size: var(--text-body); font-weight: 700; color: var(--ink-1); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.racing-people-preview-meta { display: flex; flex-wrap: wrap; gap: 4px; }
-.racing-people-preview-meta .horse-badge { padding: 1px 7px; font-weight: 500; }
+.racing-silk-showcase > .racing-dossier-label { margin-bottom: 10px; }
+.racing-silk-list { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); }
+.racing-silk-card { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.racing-silk-card img { width: 64px; height: 74px; object-fit: contain; display: block; cursor: zoom-in; transition: transform var(--dur-fast) var(--spring-pop); }
+.racing-silk-card img:hover { transform: scale(1.06); }
+.racing-silk-owner { font-size: var(--text-meta); font-weight: 600; color: var(--ink-1); text-align: center; }
+
+.racing-dossier-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid color-mix(in srgb, var(--hairline) 75%, transparent);
+}
+.racing-dossier-band:first-child { padding-top: 0; border-top: 0; }
+.racing-dossier-band > .racing-dossier-label { margin-bottom: 2px; }
+.racing-dossier-band .racing-major-wins { margin: 0; }
+.racing-dossier-band .racing-flat-honors { margin-bottom: 0; }
+
+/* Editorial Magazine Chapters (Left Heading Rail + Comfortable 72ch Reading Column) */
+.racing-editorial-chapters {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-2);
+  border-top: 1px solid color-mix(in srgb, var(--hairline) 85%, transparent);
+}
+.racing-editorial-chapters:first-child { padding-top: 0; border-top: 0; }
+.racing-chapter-row {
+  display: grid;
+  grid-template-columns: minmax(0, 74ch);
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 68%, transparent);
+}
+.racing-chapter-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.racing-editorial-chapters.has-headings .racing-chapter-row { grid-template-columns: 128px minmax(0, 1fr); }
+.racing-chapter-heading {
+  margin: 3px 0 0;
+  padding-left: 10px;
+  border-left: 2.5px solid var(--accent-primary);
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--ink-1);
+  line-height: 1.4;
+  align-self: start;
+}
+.racing-chapter-heading.is-empty { border-left: 0; padding-left: 0; }
+.racing-chapter-body { max-width: 74ch; min-width: 0; }
+.racing-chapter-body .horse-paragraph { margin: 0 0 12px; color: var(--ink-1); font-size: 0.94rem; line-height: 1.88; }
+.racing-chapter-body .horse-paragraph:last-child { margin-bottom: 0; }
+.racing-chapter-body .racing-inline-photo { margin: var(--space-3) 0; }
 .racing-major-wins { margin-bottom: var(--space-5); }
 .racing-major-wins a { text-decoration: none; transition: transform var(--dur-fast) var(--spring-pop), filter var(--dur-fast) var(--ease-uma); }
 .racing-major-wins a:hover { transform: translateY(-1px); filter: brightness(1.06); }
@@ -731,7 +776,6 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
   .racing-portal-secondary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .racing-hall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .racing-award-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .racing-people-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .other-books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
@@ -749,7 +793,10 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
   .racing-hub-kpis > div { border-left: 0; padding: 0; }
   .racing-hall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .racing-award-ledger { grid-template-columns: minmax(0, 1fr); }
-  .racing-people-preview-grid { grid-template-columns: minmax(0, 1fr); }
+  .racing-dossier-top.has-silks { grid-template-columns: minmax(0, 1fr); }
+  .racing-silk-showcase { align-items: flex-start; }
+  .racing-editorial-chapters.has-headings .racing-chapter-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .racing-chapter-heading.is-empty { display: none; }
   .racing-portal-primary { grid-template-columns: minmax(0, 1fr); }
   .racing-portal-primary .racing-portal-card.is-feature { aspect-ratio: 16 / 8.5; }
   .racing-portal-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }

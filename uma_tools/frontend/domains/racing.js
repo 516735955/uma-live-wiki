@@ -215,26 +215,28 @@ export function createRacing(deps) {
     return desc ? [{ text: desc }] : [];
   });
 
-  /* Natural integration of deduplicated images into profile (zero cover dupes, zero separate gallery tab) */
-  const racingProfileImages = deps.computed(() => {
-    const imgs = racingContent.value?.images || [];
-    const heroPhoto = racingContent.value?.photo || '';
-    const used = new Set();
-    if (heroPhoto) used.add(heroPhoto);
-    return racingProfileParagraphs.value.map(section => {
-      if (!section.image) return null;
-      const found = imgs.find(image => [image.url, image.download_url].includes(section.image));
-      if (!found || used.has(found.url)) return null;
-      used.add(found.url);
-      return found;
-    });
+  const racingProfileChapters = deps.computed(() => {
+    const imgs = racingContent.value?.images || [], heroPhoto = racingContent.value?.photo || '', used = new Set(heroPhoto ? [heroPhoto] : []);
+    const chapters = [];
+    for (const raw of racingProfileParagraphs.value) {
+      const title = typeof raw === 'object' ? String(raw.title || '').trim() : '';
+      const text = typeof raw === 'object' ? String(raw.text || '').trim() : String(raw || '').trim();
+      let image = null;
+      if (typeof raw === 'object' && raw.image) {
+        const found = imgs.find(img => [img.url, img.download_url].includes(raw.image));
+        if (found && !used.has(found.url)) { used.add(found.url); image = found; }
+      }
+      if (!text && !image) continue;
+      if (title || !chapters.length) chapters.push({ title, items: [{ text, image }] });
+      else chapters[chapters.length - 1].items.push({ text, image });
+    }
+    return chapters;
   });
 
   const racingProfileExtraImages = deps.computed(() => {
-    const imgs = racingContent.value?.images || [];
-    const heroPhoto = racingContent.value?.photo || '';
-    const inlineUrls = new Set(racingProfileImages.value.filter(Boolean).map(i => i.url));
-    if (heroPhoto) inlineUrls.add(heroPhoto);
+    const imgs = racingContent.value?.images || [], heroPhoto = racingContent.value?.photo || '';
+    const inlineUrls = new Set(heroPhoto ? [heroPhoto] : []);
+    for (const ch of racingProfileChapters.value) for (const it of ch.items) if (it.image?.url) inlineUrls.add(it.image.url);
     return imgs.filter(img => img?.url && !inlineUrls.has(img.url));
   });
 
@@ -966,7 +968,7 @@ export function createRacing(deps) {
     racingCardPedigreeFilter, racingToggleCardPedigreeExpand,
     racingCardGraph, racingCardHoverKey, racingCardActiveNodeSet, racingCardEdgeActive,
     racingCardSex, racingCardCoreFacts,
-    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileImages, racingReplaySources,
+    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileChapters, racingReplaySources,
     racingDirectoryTags, racingOriginalNameList, racingThumbFallback, racingTrackModel,
     racingCardId, racingCardError, racingCardLoading, racingCardStack, racingCardBack,
     racingPedigreeError, racingFiltered, racingRecordsFiltered, racingSectionLabel, racingClearQuery, racingClearSearch, racingClearRecords,
