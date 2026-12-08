@@ -1,4 +1,5 @@
 const storageKey = 'uma.battle.profile.v1';
+const clone = value => JSON.parse(JSON.stringify(value));
 
 function blank() {
   return { nickname: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
@@ -32,12 +33,12 @@ export class BattleIdentityAdapter {
   }
 
   load() {
-    return structuredClone(this.profile);
+    return clone(this.profile);
   }
 
   save(changes) {
     for (const key of ['nickname', 'achievements', 'collection', 'confusion', 'mistakes', 'stageModel', 'best', 'stats']) {
-      if (Object.hasOwn(changes, key)) this.profile[key] = structuredClone(changes[key]);
+      if (Object.hasOwn(changes, key)) this.profile[key] = clone(changes[key]);
     }
     this.persist();
     return this.load();

@@ -290,8 +290,17 @@ function createStore(dataDir, options = {}) {
       return [mode, { recordings: rows.length, answers: answers.sort((a, b) => a.label.localeCompare(b.label)),
         filters: Object.fromEntries(Object.entries(filters).map(([key, set]) => [key, [...set].sort()])) }];
     }));
-    return { modes, plays, timeLimits, answerModes, pools, models: load('models').map(({ id, label, characterId, outfit }) =>
-      ({ id, label, characterId, outfit, assetUrl: '/api/battle/model?id=' + encodeURIComponent(id) })) };
+    let animations = [];
+    let jukebox = '';
+    try {
+      const m = JSON.parse(fs.readFileSync(path.join(directory, 'model_manifest.json'), 'utf8'));
+      animations = (m.animations || []).filter(a => a.downloaded && a.path).map(a => '/assets/battle/' + a.path);
+      const jb = (m.props || []).find(p => p.id === 'jukebox' && p.downloaded && p.path);
+      if (jb) jukebox = '/assets/battle/' + jb.path;
+    } catch { /* Optional 3D animation manifest. */ }
+    return { modes, plays, timeLimits, answerModes, pools, animations, jukebox,
+      models: load('models').map(({ id, label, characterId, outfit }) =>
+        ({ id, label, characterId, outfit, assetUrl: '/api/battle/model?id=' + encodeURIComponent(id) })) };
   }
   return {
     assetsDir, pool, bootstrap, detail,
