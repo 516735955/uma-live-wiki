@@ -83,8 +83,7 @@ def archived_episode(work: str, number: int) -> dict:
             "stills": list(dict.fromkeys(images)), "staff_text": staff}
 
 
-def collect_cingray() -> list[dict]:
-    rows = []
+def cingray_collection(endpoint: str) -> dict:
     # Public read configuration is extracted at runtime from each official
     # site's shipped browser bundle. No browser configuration is persisted.
     site = "https://anime-cinderellagray.com"
@@ -103,7 +102,12 @@ def collect_cingray() -> list[dict]:
     key_symbol = next(name for name, alias in exports.items() if alias == "k")
     domain = json.loads(re.search(r'\b' + re.escape(domain_symbol) + r'=("[^\"]+")', config).group(1))
     key = json.loads(re.search(r'\b' + re.escape(key_symbol) + r'=("[^\"]+")', config).group(1))
-    for item in cms(domain, key, "story")["contents"]:
+    return cms(domain, key, endpoint)
+
+
+def collect_cingray() -> list[dict]:
+    rows = []
+    for item in cingray_collection("story")["contents"]:
         rows.append({"work_id": "anime-cinderella-gray", "number": item["num"],
                      "title_ja": item["title"], "summary_ja": item.get("story", ""),
                      "staff_text": item.get("staff", ""),
@@ -112,12 +116,16 @@ def collect_cingray() -> list[dict]:
     return rows
 
 
-def collect_season3() -> list[dict]:
-    rows = []
+def season3_collection(endpoint: str) -> dict:
     html = fetch("https://anime-umamusume.jp/story/")
     domain = re.search(r'serviceDomain:"([^\"]+)"', html).group(1)
     key = re.search(r'apiKey:"([^\"]+)"', html).group(1)
-    for item in cms(domain, key, "story")["contents"]:
+    return cms(domain, key, endpoint)
+
+
+def collect_season3() -> list[dict]:
+    rows = []
+    for item in season3_collection("story")["contents"]:
         rows.append({"work_id": "anime-s3", "number": item["episode_id"],
                      "title_ja": item["title"], "summary_ja": item.get("story", ""),
                      "staff_text": item.get("staff", ""), "stills": [image["url"] for image in item.get("images", [])],

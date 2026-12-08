@@ -7,6 +7,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from hashlib import sha256
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -18,7 +19,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from news_database import NewsDatabase
-from news_source_adapters import ADAPTERS, article_html, iso_day, soup
+from news_source_adapters import ADAPTERS, article_html, candidate, iso_day, soup
 from news_source_rules import canonical_url, editorial, nearby_day, title_key
 
 
@@ -48,11 +49,19 @@ def fetch(url, previous=None, payload=None):
         url_parts = urlsplit(url)
         origin = f'{url_parts.scheme}://{url_parts.netloc}'
         headers.update({'Content-Type': 'application/json', 'Origin': origin, 'Referer': origin + '/'})
-    with build_opener(SameHostRedirects()).open(Request(url, headers=headers, data=data), timeout=10) as response:
-        body = response.read(MAX_BYTES + 1)
-        if len(body) > MAX_BYTES:
-            raise ValueError('Source exceeded response size limit')
-        return body, {'etag': response.headers.get('ETag'), 'modified': response.headers.get('Last-Modified')}
+    for attempt in range(3):
+        try:
+            with build_opener(SameHostRedirects()).open(Request(url, headers=headers, data=data), timeout=12) as response:
+                body = response.read(MAX_BYTES + 1)
+                if len(body) > MAX_BYTES:
+                    raise ValueError('Source exceeded response size limit')
+                return body, {'etag': response.headers.get('ETag'), 'modified': response.headers.get('Last-Modified')}
+        except HTTPError:
+            raise
+        except (HTTPException, OSError) as exc:
+            if attempt == 2:
+                raise OSError(f'Incomplete response from {url}: {exc}') from exc
+            time.sleep(1 + attempt)
 
 
 def retry_after(error):
@@ -195,10 +204,10 @@ def process_source(archive, source, rows, since, aliases, indexes, backfill, for
         previous = (archive.get(identity(row)) or {}).get('detail', {}) if old and old['article_key'] == identity(row) else {}
         legacy = (old and old['state'] in ('published', 'failed') and previous.get('excerpt')
                   and previous.get('title') == row.title)
-        kind, reason = (previous['category'], '') if legacy else editorial(row, categories)
+        kind, reason = (previous['category'], '') if legacy else editorial(row, categories, source.get('original_formats', ()))
         needs_body = detail_reader and kind != 'rejected'
         if needs_body and not (force or legacy or not old or old['state'] == 'failed' or
-                               (old['state'] == 'review' and kind != 'review') or
+                               (old['state'] in ('review', 'rejected') and kind != old['state']) or
                                old['title'] != row.title or old['published'] != row.published or
                                checked - old['checked_at'] >= 7 * 86400):
             counts['unchanged'] += 1
@@ -229,7 +238,7 @@ def process_source(archive, source, rows, since, aliases, indexes, backfill, for
                 body = soup(markup).get_text(' ', strip=True)
                 row = replace(row, body=body, evidence=body, body_html=markup)
                 if not legacy:
-                    kind, reason = editorial(row, categories)
+                    kind, reason = editorial(row, categories, source.get('original_formats', ()))
             if kind in ('rejected', 'review'):
                 remember_state(archive, row, kind, reason, old['article_key'] if old else None)
                 counts[kind] += 1
@@ -277,14 +286,14 @@ def sync(archive, config, curation, runtime, wanted, backfill, force, translatio
         validators = None if force or historical or previous.get('retry_items') or check_again else previous
         try:
             rows, headers = adapter.read(source, fetch, validators, floor)
-            if not rows:
+            if not rows and not headers.pop('checked_listing', False):
                 raise ValueError('Publisher index returned no recognizable articles')
             counts = process_source(archive, source, rows, floor, curation['same_news'], indexes, historical, force, translations)
             totals.update(counts)
             stamp = time.time()
             incomplete = counts['failed'] or counts['deferred']
             history_result = previous.get('history')
-            if historical and not incomplete:
+            if historical and rows and not incomplete:
                 history_result = {'oldest': min(row.published for row in rows), 'newest': max(row.published for row in rows),
                                   'count': len({row.external_id for row in rows}), 'completed_at': stamp}
             save_source(archive, key, {**headers, 'last_success': stamp, 'next_at': stamp + min(interval, 900) if incomplete
@@ -307,6 +316,35 @@ def sync(archive, config, curation, runtime, wanted, backfill, force, translatio
     return totals
 
 
+def import_history(archive, path, runtime):
+    """Import individually reviewed articles without scheduling their publishers."""
+    urls, titles, remember = archive_indexes(archive, runtime)
+    prepared = []
+    for entry in json.loads(path.read_text(encoding='utf-8')):
+        url = canonical_url(entry['url'])
+        key = sha256(url.encode()).hexdigest()[:20]
+        source = {'id': 'history', 'name': entry['source_name']}
+        original = article_html(entry['message'], url)
+        translated = article_html(entry['message_zh'], url)
+        row = candidate(source, key, entry['title'], url, entry['published'], body_html=original,
+                        language=entry.get('original_language', 'ja'))
+        review = {'source_revision': sha256((row.title + '\n' + original).encode()).hexdigest(),
+                  'title_zh': entry['title_zh'], 'message_zh': translated}
+        if not reviewed_translation({'title': row.title, 'message': original}, review):
+            raise ValueError(f'Historical translation differs from source structure: {url}')
+        prepared.append((source, row, entry['category'], review))
+    for source, row, category, review in prepared:
+        key = identity(row)
+        target = duplicate(row, urls, titles, {}, lambda other: archive.get(other))
+        if target:
+            remember_state(archive, row, 'linked', key=target)
+            continue
+        _, state, _ = archive_article(archive, row, source, category, {key: review})
+        remember_state(archive, row, state, key=key)
+        remember(key, row.title, row.published, row.url)
+    return len(prepared)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     config = json.loads((DATA / 'news_sources.json').read_text(encoding='utf-8'))
@@ -315,9 +353,13 @@ def main():
     parser.add_argument('--backfill', action='store_true', help='Scan each selected source through its oldest available page')
     parser.add_argument('--force', action='store_true', help='Check now without conditional request validators')
     parser.add_argument('--report', action='store_true', help='Show existing source status and candidates needing review')
+    parser.add_argument('--import-history', type=Path, help='Import a reviewed historical collection once')
     args = parser.parse_args()
     runtime = Path(os.environ.get('NEWS_RUNTIME_DIR', DATA))
     archive = NewsDatabase(args.database)
+    if args.import_history:
+        print(f'{import_history(archive, args.import_history, runtime)} historical articles checked')
+        return 0
     if args.report:
         for row in archive.db.execute('SELECT id,state FROM news_source_pages ORDER BY id'):
             state = json.loads(row['state'])

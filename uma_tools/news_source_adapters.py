@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from datetime import date
 import json
 import re
-from urllib.parse import urlencode, urljoin, urlsplit
+
+from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -222,7 +223,8 @@ def html_archive(body, source):
             continue
         slug = urlsplit(url).path.rstrip('/').rsplit('/', 1)[-1]
         key = re.sub(r'[^a-z0-9]+', '-', slug.removesuffix('.html').lower()).strip('-')
-        reference_only = not urlsplit(url).path.startswith(urlsplit(source['url']).path)
+        reference_only = (urlsplit(url).path.rstrip('/') == urlsplit(source['url']).path.rstrip('/') or
+                          not urlsplit(url).path.startswith(urlsplit(source['url']).path))
         rows.append(candidate(source, key, title.get_text(' ', strip=True), url, stamp.get_text(' ', strip=True),
                               assigned=True, reference_only=reference_only))
     return rows
@@ -232,7 +234,119 @@ def html_archive_detail(body, row, source):
     content = soup(body).select_one(source['html']['body'])
     if content is None:
         raise ValueError('Official news article body missing')
+    if source['html'].get('omit'):
+        for node in content.select(source['html']['omit']):
+            node.decompose()
     return content.decode_contents()
+
+
+def editorial_pages(source, fetch, previous, since):
+    rules = source['html']
+    base = source['url']
+    first, headers = fetch(base, previous)
+    page = soup(first)
+    host = urlsplit(base).hostname
+    queue = [(base, page)]
+    if 'months' in rules:
+        months = set()
+        for link in page.select(rules['months']):
+            target = urljoin(base, link['href'])
+            stamp = re.search(r'index(\d{4})(\d\d)\.html$', target)
+            if stamp and urlsplit(target).hostname == host and stamp[1] >= '2016':
+                if not since or (stamp[1] + '-' + stamp[2]) >= since[:7]:
+                    months.add(target)
+        if not months:
+            raise ValueError('Monthly article archive is missing')
+        queue = [(url, None) for url in sorted(months, reverse=True)]
+    result = {}
+    visited = set()
+    while queue:
+        url, listing = queue.pop(0)
+        if url in visited:
+            raise ValueError('Publisher index pagination repeats')
+        visited.add(url)
+        if listing is None:
+            listing = soup(fetch(url)[0])
+        entries = listing.select(rules['entry'])
+        if not entries:
+            raise ValueError(f'Publisher article index is missing at {url}')
+        days = []
+        for item in entries:
+            title, date_node = item.select_one(rules['title']), item.select_one(rules['date'])
+            if not title or not date_node:
+                continue
+            stamp = re.search(r'\d{4}[-./年]\d{1,2}[-./月]\d{1,2}', date_node.get_text(strip=True))
+            if not stamp:
+                continue
+            day = iso_day(stamp[0])
+            days.append(day)
+            label = title.get_text(' ', strip=True)
+            if not BRAND.search(label):
+                continue
+            link = item if item.name == 'a' else title
+            target = urljoin(url, link['href'])
+            parsed = urlsplit(target)
+            if parsed.hostname != host or parsed.scheme not in ('http', 'https'):
+                continue
+            target = parsed._replace(scheme='https').geturl()
+            native = parse_qs(parsed.query).get('id', [parsed.path.split('/')[-1].removesuffix('.html')])[0]
+            key = re.sub(r'[^a-z0-9-]+', '-', native.lower()).strip('-')
+            result[key] = candidate(source, key, label, target, day)
+        if not days:
+            raise ValueError('Publisher index dates are missing')
+        if rules.get('next') and (not since or min(days) >= since):
+            link = listing.select_one(rules['next'])
+            if link:
+                target = urljoin(url, link['href'])
+                if urlsplit(target).hostname != host:
+                    raise ValueError('Invalid next index page')
+                queue.append((target, None))
+    return list(result.values()), {**headers, 'checked_listing': True}
+
+
+def editorial_detail(row, source, fetch):
+    rules = source['html']
+    documents = []
+    pages = {1: row.url}
+    index = 1
+    while index in pages:
+        url = pages[index]
+        page = soup(fetch(url)[0])
+        parts = page.select(rules['body'])
+        if not parts:
+            raise ValueError('Publisher article body missing')
+        if rules.get('article_pages'):
+            base = urlsplit(row.url)
+            key = rules['page_parameter']
+            for link in page.select(rules['article_pages']):
+                href = urlsplit(urljoin(url, link.get('href', '')))
+                params = parse_qs(href.query)
+                number = params.pop(key, ['1'])[0]
+                if (number.isdecimal() and href.hostname == base.hostname and href.path == base.path
+                        and params == parse_qs(base.query) and int(number) > 1):
+                    pages[int(number)] = href.geturl()
+        for part in parts:
+            for redundant in part.select(rules['omit']):
+                redundant.decompose()
+            documents.append(part.decode_contents())
+        index += 1
+    if len(pages) != index - 1:
+        raise ValueError('Publisher article pagination is incomplete')
+    return '\n'.join(documents)
+
+
+def anime_news_pages(source, fetch, previous, since):
+    from collect_anime_official import cingray_collection, season3_collection
+    readers = {'cingray': cingray_collection, 'season3': season3_collection}
+    items = readers[source['collection']]('news')['contents']
+    rows = []
+    for item in items:
+        key = item['id']
+        markup = item.get('text', '')
+        rows.append(candidate(source, key.replace('_', '-'), item['title'], source['article_url'].format(id=key),
+                              item['date'], assigned=True, updated=iso_day(item['updatedAt']),
+                              body=excerpt(markup), body_html=markup))
+    return rows, {}
 
 
 def radio_detail(row, source, fetch):
@@ -375,6 +489,8 @@ ADAPTERS = {
     'magazine': Adapter(magazine_pages, magazine_detail),
     'radio': Adapter(radio_pages, radio_detail),
     'film': Adapter(single_page(film)),
+    'anime-news': Adapter(anime_news_pages),
+    'editorial-index': Adapter(editorial_pages, editorial_detail),
     'html-archive': Adapter(single_page(html_archive), html_detail(html_archive_detail)),
     'exhibition': Adapter(single_page(exhibition)),
     'global': Adapter(global_pages, global_detail),

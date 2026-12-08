@@ -1,6 +1,77 @@
 {
   "sources": [
     {
+      "id": "animate-times",
+      "name": "Animate Times",
+      "adapter": "editorial-index",
+      "url": "https://www.animatetimes.com/tag/details.php?id=6670",
+      "interval_minutes": 720,
+      "categories": ["behind"],
+      "original_formats": ["interview","performance"],
+      "html": {
+        "entry": "a[name='times_tag-news']", "title": ".c-headline-text", "date": ".c-headline-date",
+        "next": "a.c-pagination__side--next", "body": ".news-content",
+        "article_pages": ".news-content .c-pagination a", "page_parameter": "p",
+        "omit": ".c-banner-common, .nextpage-lead, .c-pagination, .related-article, .related-articles"
+      }
+    },
+    {
+      "id": "game-watch",
+      "name": "GAME Watch",
+      "adapter": "editorial-index",
+      "url": "https://game.watch.impress.co.jp/backno/top/",
+      "interval_minutes": 720,
+      "categories": ["behind"],
+      "original_formats": ["performance"],
+      "html": {
+        "months": "a[href^='index20'][href$='.html']", "entry": "li.item:has(p.title):has(p.date)",
+        "title": "p.title a", "date": "p.date", "body": "article .contents-lead, article .mainContents",
+        "omit": ".ad, .affiliate, .related, .related-links, .social-bookmark, .AD, .recommend"
+      }
+    },
+    {
+      "id": "cgworld",
+      "name": "CGWORLD",
+      "adapter": "editorial-index",
+      "url": "https://cgworld.jp/article/",
+      "interval_minutes": 1440,
+      "categories": ["behind"],
+      "original_formats": ["production"],
+      "html": {
+        "entry": "a.list_article_link", "title": ".list_article_title", "date": "time",
+        "next": "a.pager_next", "body": ".article_detail.article-body",
+        "omit": ".ranking, .article_related, .bnr, .article-ad"
+      }
+    },
+    {
+      "id": "anime-season-three",
+      "name": "动画第三季官网",
+      "adapter": "anime-news",
+      "collection": "season3",
+      "url": "https://anime-umamusume.jp/news",
+      "article_url": "https://anime-umamusume.jp/news/detail?i={id}",
+      "interval_minutes": 1440,
+      "topics": { "anime": ["anime-s3"] }
+    },
+    {
+      "id": "anime-cingray",
+      "name": "《芦毛灰姑娘》动画官网",
+      "adapter": "anime-news",
+      "collection": "cingray",
+      "url": "https://anime-cinderellagray.com/news/",
+      "article_url": "https://anime-cinderellagray.com/news/{id}",
+      "interval_minutes": 720,
+      "topics": { "anime": ["anime-cinderella-gray"] }
+    },
+    {
+      "id": "sprinters-stage",
+      "name": "Sprinters’ Story 舞台剧官网",
+      "adapter": "html-archive",
+      "url": "https://umamusume-stage.com/news/",
+      "interval_minutes": 1440,
+      "html": { "entry": "a.news_box", "title": ".title", "date": ".date", "body": ".news_single_box", "omit": ":scope > .date, :scope > .h_title" }
+    },
+    {
       "id": "cygames-press",
       "name": "Cygames 官方发布",
       "adapter": "prtimes",

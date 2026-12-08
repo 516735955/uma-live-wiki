@@ -37,6 +37,7 @@ function loadTerms(root, options = {}) {
   const index = fs.readFileSync(path.join(root, 'data/character_index_data.js'), 'utf8');
   JSON.parse(index.slice(index.indexOf('['), index.lastIndexOf(']') + 1)).forEach((item) => {
     add(item.ja, item.zh);
+    if (item.ja && item.zh) add(item.ja + '役', '饰演' + item.zh);
     if (options.english) add(item.en, item.zh);
     if (item.ja && item.zh) add(item.ja + '号', item.zh);
   });
@@ -44,6 +45,13 @@ function loadTerms(root, options = {}) {
   voices.voice_actors.forEach((item) => add(item.identity.ja, item.identity.zh));
   const events = readJson(path.join(root, 'data/events_catalog.json'));
   events.series.forEach((item) => add(item.name_ja, item.name));
+  const albums = readJson(path.join(root, 'data/albums.json'));
+  for (const album of albums) {
+    for (const track of album.songs || []) {
+      const title = track.name?.trim();
+      if (title && /[ぁ-ヿ一-龥]/u.test(title)) add('「' + title + '」', '《' + title + '》');
+    }
+  }
   const works = readJson(path.join(root, 'data/anime/works.json'));
   works.works.forEach((item) => add(item.title_ja, item.title_zh));
   if (options.english) {
@@ -72,7 +80,12 @@ function createTerms(terms) {
   const facts = '(?:\\d{4}/)?\\d{1,2}/\\d{1,2}\\s+\\d{1,2}:\\d{2}|[+-]?\\d+(?:[,./:]\\d+)*';
   const protectedPattern = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source + '|' + facts, 'g');
   const namesAndUrls = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source, 'g');
-  const revision = crypto.createHash('sha256').update('numeric-prose-v6:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
+  const revision = crypto.createHash('sha256').update('editorial-date-v7:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
+  const weekdays = { 月: '一', 火: '二', 水: '三', 木: '四', 金: '五', 土: '六', 日: '日' };
+  function formatDates(value) {
+    return value.replace(/(\d{1,2}\s*月\s*\d{1,2}\s*日|\d{1,2}\/\d{1,2})\s*[（(]([月火水木金土日])(?:曜日)?[）)]/g,
+      (_, date, day) => date + '（周' + weekdays[day] + '）');
+  }
   function letters(number) {
     let result = '';
     do { result = String.fromCharCode(65 + number % 26) + result; number = Math.floor(number / 26) - 1; } while (number >= 0);
@@ -96,7 +109,7 @@ function createTerms(terms) {
       // Correct visible terminology without rewriting markup or Japanese URLs.
       return String(translated || '').split(/(<[^>]+>|https?:\/\/[^\s<>"“”「」]+)/g)
         .map(part => part.startsWith('<') || /^https?:\/\//.test(part)
-          ? part : part.replace(pattern, name => byName.get(name)))
+          ? part : formatDates(part.replace(pattern, name => byName.get(name))))
         .join('');
     },
     forTranslation(source, namespace = '') {
@@ -123,7 +136,7 @@ function createTerms(terms) {
             if (value.split(replacement.token).length !== 2) return null;
             value = value.replace(replacement.token, replacement.value);
           }
-          return /ZXQNAME[A-Z0-9]+QXZ/i.test(value) ? null : value;
+          return /ZXQNAME[A-Z0-9]+QXZ/i.test(value) ? null : formatDates(value);
         }
       };
     }

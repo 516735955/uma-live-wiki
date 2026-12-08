@@ -13,7 +13,8 @@ INTERVIEW = re.compile(r'インタビュー|制作秘話|制作背景|制作事�
                        r'できるまで|制作チーム|ディレクターが語る|担当者に.*聞く|スクリプター.*仕事|体験レポート|'
                        r'(?:制作|開発|動画配信).{0,5}事例|イベントリポート|見どころ.{0,5}ダイジェスト|'
                        r'(?:制作担当者|ライブ演出).{0,6}振り返る|'
-                       r'interview|behind.the.scenes', re.I)
+                       r'(?:ライブ|公演|イベント|取材|現地).{0,5}(?:レポート|リポート)|DAY\s*\d+.{0,5}レポート|'
+                       r'スタッフが語る|メイキング|CG制作|CGワーク|(?:制作|開発)の裏側|interview|behind.the.scenes', re.I)
 PRODUCTION = re.compile(r'アニメ|楽曲|ライブ|制作|演出|収録|ステージ|サウンド|作品|映像|美術|'
                         r'anime|music|production|recording|performance|concert', re.I)
 BOOK_DIGEST = re.compile(r'(?:紙書籍|電子書籍|単行本|コミックス).{0,14}(?:情報|予定|タイトル発売)|刊行.*一覧')
@@ -114,6 +115,21 @@ def classify(row):
         return 'rejected', '地区服游戏活动或抽奖'
     if re.search(r'(?:新[^！。]*|TVCM|特別)\s*[CＣ][MＭ]|新テレビCM', title) and not re.search(r'コラボイベント開催|主題歌|制作秘話', title):
         return 'rejected', '游戏广告'
+    if row.assigned:
+        if re.search(r'(?:挿入歌|主題歌|テーマ曲).{0,55}(?:配信|発売|リリース)', title):
+            return 'cd', ''
+        if re.search(r'(?:設定画|勝負服ビジュアル|クールイントロダクション).{0,12}(?:公開|解禁)|放送が決定', title):
+            return 'anime', ''
+        if re.search(r'(?:ED|OP)テーマ|CD収録|リリースイベント', title, re.I):
+            return ('event' if 'イベント' in title else 'cd'), ''
+        if re.search(r'配信(?:開始|決定)', title) and re.search(r'楽曲|主題歌|歌唱|シングル|挿入歌|各音楽サービス', body):
+            return 'cd', ''
+        if re.search(r'公演再開|公演に関する重要|レンタル配信', title) and '舞台' in title:
+            return 'event', ''
+        if re.search(r'キャスト(?:情報|コメント)|キャラクタービジュアル|(?:衣装|幼少期).*設定画|クール.*ビジュアル', title):
+            return 'anime', ''
+        if re.search(r'ドキュメンタリ\s*ー', title):
+            return 'behind', ''
     if INTERVIEW.search(title) and (PRODUCTION.search(title) or PRODUCTION.search(body) or re.search(r'舞台|イベント', title)):
         return 'behind', ''
     if re.search(r'オールナイトニッポン|ぱかライブ|PakaLive|生放送|特別番組', title, re.I) and (
@@ -150,7 +166,22 @@ def classify(row):
     return 'review', '没有可确认的新闻类型或事实变更'
 
 
-def editorial(row, categories=()):
+ORIGINAL_FORMATS = {
+    'performance': re.compile(r'(?=.*(?:公演|ライブ|舞台|EVENT|イベント|上映|トークショー|原画展|展示|展覧会|EXHIBITION))'
+                              r'(?=.*(?:レポート|リポート|現地取材|現地から|密着|会場の模様))', re.I),
+    'interview': re.compile(r'インタビュー|対談|鼎談|座談会|キャストに聞|監督に聞|制作陣に聞'),
+    'production': re.compile(r'CG制作|CGワーク|プリビズ|メイキング|(?:制作|開発)の裏側|スタッフが語る|制作秘話|制作事例'),
+}
+
+
+def editorial(row, categories=(), formats=()):
+    if categories == ['behind'] and re.search(r'公式(?:ライブ)?レポート(?:が|を)到着|'
+                                              r'インタビュー(?:など)?を収録.{0,40}特典', row.title):
+        return 'rejected', '转发官方稿或介绍其他出版物，非独立报道'
+    if formats:
+        if not BRAND.search(row.title) or not any(ORIGINAL_FORMATS[form].search(row.title) for form in formats):
+            return 'rejected', '不属于本站收录的原创采访、现场报道或制作专题'
+        return 'behind', ''
     kind, reason = classify(row)
     if categories and kind not in ('rejected', 'review') and kind not in categories:
         return 'rejected', '超出该来源的收录类型'

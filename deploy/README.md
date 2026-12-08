@@ -81,6 +81,8 @@ GitHub `event-sync` 负责活动与官方节目的上游采集，北京时间 03
 
 新闻补充源由现有 news 调度器调用 `uma_tools/sync_news_sources.py`，复用新闻 SQLite 和翻译队列。常规运行增量采集，`--backfill` 沿各来源的公开归档读到末页。使用 `python3 uma_tools/sync_news_sources.py --database /tmp/uma-news.sqlite --backfill` 回补全部已配置来源，可用 `--source` 重跑指定来源。使用同一数据库和 `--report` 核对覆盖日期、条数、失败项和待判定候选。来源配置见 `data/news_sources.json`，确认的同文关系见 `data/news_source_curation.json`，已维护的话题见 `data/news_topics.json`。
 
+六个固定来源（动画第三季、《芦毛灰姑娘》、Sprinters’ Story、Animate Times、GAME Watch、CGWORLD）通过同一调度器更新。其他媒体经过逐篇核对的历史新闻使用 `python3 uma_tools/sync_news_sources.py --import-history data/news_historical_articles.json` 导入对应新闻库；可重复执行。该文件保存各稿的原发布地址、日期、正文与译文，发布者不加入定时采集。
+
 百度凭据从环境变量 `BAIDU_APPID`、`BAIDU_SECRET` 或服务器本地 `uma_tools/baidu.conf.json` 读取；合作者在本地配置，或经 SSH 执行服务器更新命令。配置文件、SQLite、WAL/SHM 和运行状态不提供 HTTP 下载。`smoke_translation.js` 默认使用离线检查，只有显式传入 `--live` 才调用百度。
 
 `shared/data/auto_update` 保存最近一次执行状态和来源进度，跨发布保留；它不是审阅台。全流程只使用免费公开来源与本地解析，不调用付费模型。已有非空资料与人工订正保留，无法确定的字段留空；来源未披露的内容、无法唯一匹配的身份和未解析的新网站结构不编造补齐。图片只保存页面需要的本地版本，视频与音频保留来源链接。
