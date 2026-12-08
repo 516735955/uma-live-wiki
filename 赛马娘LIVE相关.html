@@ -200,6 +200,9 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
             <events-page></events-page>
         </div>
 
+        <div id="tab-db-battle" v-if="activeTab==='database' && dbView==='battle'" class="tab-content active archive-surface">
+            <battle-page></battle-page>
+        </div>
         <div id="tab-db-songs" v-if="activeTab==='database' && dbView==='songs'" class="tab-content active archive-surface">
             <songs-page></songs-page>
         </div>

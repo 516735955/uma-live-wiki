@@ -158,6 +158,7 @@
       return id && sessionId ? base + '/sessions/' + part(sessionId) : base;
     },
     songs: function (id, section) { return entity('/music/songs', id, section, sections.song, 'releases'); },
+    battle: function () { return prefix + '/music/battle'; },
     albums: function (id, section) { return entity('/music/albums', id, section, sections.album, 'tracks'); },
     creators: function (id, section) { return entity('/music/creators', id, section, sections.creator, 'works'); },
     characters: function (id, section) { return entity('/database/characters', id, section, sections.character, 'profile'); },

@@ -100,6 +100,10 @@ services.audio = require("./server-audio").createService({
       (process.env.NEWS_RUNTIME_DIR && path.join(process.env.NEWS_RUNTIME_DIR, 'netease-audio-session'))
   })
 });
+services.battle = require("./server-battle").createService({
+  DATA_DIR, handleAudioProxy: services.audio.handleAudioProxy,
+  devAssets: process.env.NODE_ENV !== 'production',
+});
 services.scheduler = require("./server-scheduler").createService({
   path, PYTHON_BIN,
   get NO_AUTO_CRAWL() { return autoCrawlDisabled(); },
@@ -131,6 +135,8 @@ services.application = require("./server-application").createService({
   handleLantisNews: services.news.handleLantisNews,
   handleLantisDetail: services.news.handleLantisDetail,
   handleAudioProxy: services.audio.handleAudioProxy,
+  handleBattle: services.battle.handle,
+  serveBattleAsset: services.battle.staticAsset,
   isInsideRoot: services.static.isInsideRoot,
   MIME: services.static.MIME,
   serveFile: services.static.serveFile,

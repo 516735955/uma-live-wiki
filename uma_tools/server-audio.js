@@ -121,7 +121,7 @@ exports.createService = function (deps) {
     return pref;
   }
 
-  async function handleAudioProxy(req, res, params) {
+  async function handleAudioProxy(req, res, params, options = {}) {
     let target = params.get("url");
     let selected = null;
     if (params.has('track')) {
@@ -219,11 +219,11 @@ exports.createService = function (deps) {
             return;
           }
           const h = {
-            "Access-Control-Allow-Origin": "*",
-            "Cache-Control": selected ? "private, no-store" : "private, max-age=3600",
+            ...(options.privateStream ? { "Cross-Origin-Resource-Policy": "same-origin" } : { "Access-Control-Allow-Origin": "*" }),
+            "Cache-Control": selected || options.privateStream ? "private, no-store" : "private, max-age=3600",
           };
           if (r.headers["content-type"])
-            h["Content-Type"] = r.headers["content-type"];
+            h["Content-Type"] = options.privateStream ? ct.split(';', 1)[0] : r.headers["content-type"];
           else h["Content-Type"] = "application/octet-stream";
           h["Accept-Ranges"] = r.headers["accept-ranges"] || "bytes";
           if (r.headers["content-length"])
@@ -235,6 +235,7 @@ exports.createService = function (deps) {
             pref.setTimeout(20000);
             res.writeHead(r.statusCode || 200, h);
             activeResponse = r;
+            if (options.onFirstByte) r.once("data", options.onFirstByte);
             deps.pipeline(r, res, function (streamError) {
               activeResponse = null;
               if (streamError && !clientClosed && !res.writableEnded) {

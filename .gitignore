@@ -39,6 +39,7 @@ __pycache__/
 data/events/sheet_apply_report.json
 data/events/program_refresh_report.json
 data/auto_update/
+/data/battle/battle_runtime.*
 /data/battle_assets/
 .impeccable/config.json
 
