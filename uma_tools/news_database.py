@@ -140,6 +140,9 @@ class NewsDatabase:
                     translated = json.loads(row['translated']) if row['translated'] else {}
                     self.db.execute('UPDATE versions SET original_title=?,translated_title=? WHERE article_key=? AND revision=?',
                         (original.get('title', ''), translated.get('title_zh', ''), row['article_key'], row['revision']))
+            topic_columns = {row['name'] for row in self.db.execute('PRAGMA table_info(automatic_news_topics)')}
+            if 'matched_revision' not in topic_columns:
+                self.db.execute('ALTER TABLE automatic_news_topics ADD COLUMN matched_revision INTEGER')
             fragment_columns = {row['name'] for row in self.db.execute('PRAGMA table_info(fragments)')}
             if 'ambiguous' not in fragment_columns:
                 self.db.execute('ALTER TABLE fragments ADD COLUMN ambiguous INTEGER NOT NULL DEFAULT 0')
@@ -333,6 +336,7 @@ class NewsDatabase:
                 self.db.execute("UPDATE news_source_items SET state='published' WHERE article_key=? AND state='accepted'", (key,))
                 if topics is not None:
                     self.store_topics(key, topics)
+                    self.db.execute('UPDATE automatic_news_topics SET matched_revision=? WHERE article_key=?', (revision, key))
         return self.get(key)
 
     def jobs(self, owner, limit=10, claim=False):
@@ -445,17 +449,21 @@ class NewsDatabase:
         if operation == 'put':
             return self.put(args['key'], args['data'], args.get('owner', 'baidu'), args.get('track_topics', False))
         if operation == 'topic_queue':
-            return [{'key': row['article_key'], 'cursor': row['cursor'], 'detail': json.loads(row['original'])['detail'],
+            return [{'key': row['article_key'], 'revision': row['revision'], 'cursor': row['cursor'], 'detail': json.loads(row['original'])['detail'],
                      'text': row['japanese_text'], 'localizedTitle': row['translated_title']} for row in self.db.execute('''
-                SELECT t.article_key,t.rowid AS cursor,v.original,v.japanese_text,v.translated_title FROM automatic_news_topics t
+                SELECT t.article_key,t.rowid AS cursor,v.revision,v.original,v.japanese_text,v.translated_title FROM automatic_news_topics t
                 JOIN articles a ON a.key=t.article_key
                 JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
-                WHERE (t.topics IS NULL OR ?) AND t.rowid>?
+                WHERE (t.matched_revision IS NOT v.revision OR ?) AND t.rowid>?
                 ORDER BY t.rowid LIMIT 20''', (bool(args.get('recheck')), args.get('after', 0)))]
         if operation == 'topic_complete':
             with self.db:
                 for row in args['rows']:
-                    self.store_topics(row['key'], row['topics'])
+                    current = self.db.execute('SELECT revision FROM articles WHERE key=?', (row['key'],)).fetchone()
+                    if current and row.get('revision', current['revision']) == current['revision']:
+                        revision = current['revision']
+                        self.store_topics(row['key'], row['topics'])
+                        self.db.execute('UPDATE automatic_news_topics SET matched_revision=? WHERE article_key=?', (revision, row['key']))
             return True
         if operation == 'topic_records':
             return {row['article_key']: dict(json.loads(row['topics']), title=row['translated_title'] or row['original_title'],

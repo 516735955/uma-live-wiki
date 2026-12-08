@@ -561,9 +561,11 @@ exports.createService = function (deps) {
   async function archivedTitles(items, includeSupplemental = true) {
     let titles = {};
     let additional = [];
+    let groups = new Map();
     try {
-      [titles, additional] = await Promise.all([
+      [titles, additional, groups] = await Promise.all([
         archive.request('titles', { include_reviewed: true }), includeSupplemental ? archive.request('source_index') : [],
+        deps.newsFeatureGroups?.() || groups,
       ]);
     }
     catch (error) { console.error('[news:archive:titles]', error.message); }
@@ -573,6 +575,7 @@ exports.createService = function (deps) {
     }).map(item => {
       const key = articleKey(item);
       const archived = titles[key];
+      if (groups.has(key)) item = { ...item, feature_groups: groups.get(key) };
       const { decodeEntities } = require('./html-text');
       const title = decodeEntities(item.title);
       if (!archived || decodeEntities(archived.title) !== title) return { ...deps.newsContent.apply(item), title };
@@ -613,7 +616,9 @@ exports.createService = function (deps) {
         archiveSearchIndex = { signature, pending };
       }
       const documents = await archiveSearchIndex.pending;
-      const topics = await deps.searchNewsTopics?.(query) || new Map();
+      let topics = new Map();
+      try { if (deps.searchNewsTopics) topics = await deps.searchNewsTopics(query); }
+      catch (error) { console.error('[news:topics:search]', error.message); }
       const indexed = new Map((data.information_list || []).map(item => [String(item.announce_id), item]));
       const hits = new Map(copy.information_list.map(item => [String(item.announce_id), { ...item, rank: 0 }]));
       for (const [id, name] of topics) {

@@ -57,7 +57,7 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
         const date = String(row.detail.post_at || '').slice(0, 10).replace(/[./]/g, '-');
         const reviewed = Object.hasOwn(manual, row.key) && !row.key.startsWith('update-');
         const topics = date && !reviewed && !newsContent.isRemoved(row.key) ? match(row) : {};
-        return { key: row.key, topics: Object.keys(topics).length ? { date, ...topics } : {} };
+        return { key: row.key, revision: row.revision, topics: Object.keys(topics).length ? { date, ...topics } : {} };
       }) });
       after = queued[queued.length - 1].cursor;
     }
@@ -232,13 +232,24 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     return ranked.map(entry => entry.peer);
   }
 
+  async function featureGroups() {
+    await refreshAutomatic();
+    const groups = new Map();
+    for (const [key, entry] of Object.entries({ ...automatic, ...source() })) {
+      const events = entry.event || automatic[key]?.event || [];
+      const values = [...(entry.story ? ['story:' + entry.story] : []), ...events.map(id => 'event:' + id)];
+      if (values.length) groups.set(key, values);
+    }
+    return groups;
+  }
+
   function story(key) {
     const records = source();
     const group = records[key]?.story;
     return group ? Object.keys(records).filter(other => other !== key && records[other].story === group) : [];
   }
 
-  return { handle, update, article: articleTopics, relatedArticles, topicSearch, matchArticle, story };
+  return { handle, update, article: articleTopics, relatedArticles, topicSearch, matchArticle, story, featureGroups };
 }
 
 module.exports = { createNewsTopics };

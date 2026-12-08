@@ -84,9 +84,11 @@ export function createNews(deps) {
   const newsHero = deps.computed(() => {
     const rows = newsItems.value.slice().sort((a, b) => newsTimestamp(b.post_at) - newsTimestamp(a.post_at));
     const latest = rows[0];
-    const depth = rows.filter(row => row !== latest && newsTypeOf(row) === 'behind');
+    const distinct = (row, chosen) => !chosen.some(other => other && (row === other ||
+      (row.feature_groups || []).some(group => other.feature_groups?.includes(group))));
+    const depth = rows.filter(row => distinct(row, [latest]) && newsTypeOf(row) === 'behind');
     const feature = depth.find(row => row.image) || depth[0];
-    const earlier = rows.filter(row => row !== feature && row !== latest && newsTimestamp(row.post_at) < newsNow.value - 365 * 86400000);
+    const earlier = rows.filter(row => distinct(row, [latest, feature]) && newsTimestamp(row.post_at) < newsNow.value - 365 * 86400000);
     const week = Math.floor(newsNow.value / (7 * 86400000));
     const archive = earlier.length ? earlier[week % earlier.length] : null;
     return [[feature, '深度阅读'], [latest, '最新动态'], [archive, '档案回看']]

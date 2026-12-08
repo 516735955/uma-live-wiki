@@ -37,10 +37,16 @@ class NewsArchiveTest(unittest.TestCase):
                       'post_at': '2026-12-06', 'source': 'supplemental'}
             topics = {'date': detail['post_at'], 'anime': ['anime-cinderella-gray']}
             archive.put(key, {'detail': detail}, published_topics=topics)
+            first = archive.dispatch('topic_queue', {})[0]
+            self.assertEqual(first['key'], key)
+            archive.dispatch('topic_complete', {'rows': [{'key': key, 'revision': first['revision'], 'topics': {}}]})
+            self.assertEqual(archive.dispatch('topic_queue', {}), [])
             self.assertEqual(archive.dispatch('source_index', {}), [])
             self.assertEqual(archive.dispatch('topic_records', {}), {})
             archive.translate(key, 1, dict(detail, title_zh='预售票', message_zh='<p>12 月 19 日</p>'), 'assistant')
             archive.put(key, {'detail': dict(detail, message='<p>12月20日</p>')}, published_topics=topics)
+            archive.dispatch('topic_complete', {'rows': [{'key': key, 'revision': first['revision'], 'topics': {'event': ['stale']}}]})
+            self.assertEqual(archive.dispatch('topic_queue', {})[0]['revision'], 2)
             published = archive.dispatch('get_published_source_article', {'key': key})['detail']
             self.assertEqual(published['archive_revision'], 1)
             self.assertEqual(archive.dispatch('source_index', {})[0]['title_zh'], '预售票')

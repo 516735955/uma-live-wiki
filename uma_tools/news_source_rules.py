@@ -116,6 +116,12 @@ def classify(row):
     if re.search(r'(?:新[^！。]*|TVCM|特別)\s*[CＣ][MＭ]|新テレビCM', title) and not re.search(r'コラボイベント開催|主題歌|制作秘話', title):
         return 'rejected', '游戏广告'
     if row.assigned:
+        if re.search(r'発売延期|発売日変更', title) and re.search(r'Blu-ray|ブルーレイ|収録話|映像特典', title + ' ' + body, re.I):
+            return 'anime', ''
+        if re.search(r'コラボ(?:動画)?企画|コラボ(?:決定|ビジュアル)', title) and re.search(r'競馬|番組|ドラマ|劇場', title) and re.search(r'放送|テレビ|番組|配信|ドラマ|動画|TVアニメ', title + ' ' + body):
+            return 'programme', ''
+        if re.search(r'表紙.*巻頭特集', title):
+            return 'media', ''
         if re.search(r'(?:挿入歌|主題歌|テーマ曲).{0,55}(?:配信|発売|リリース)', title):
             return 'cd', ''
         if re.search(r'(?:設定画|勝負服ビジュアル|クールイントロダクション).{0,12}(?:公開|解禁)|放送が決定', title):

@@ -60,6 +60,7 @@ services.news = require("./server-news").createService({
   articleNewsStory: key => services.newsTopics.story(key),
   relatedNewsArticles: key => services.newsTopics.relatedArticles(key),
   searchNewsTopics: query => services.newsTopics.topicSearch(query),
+  newsFeatureGroups: () => services.newsTopics.featureGroups(),
   matchNewsTopics: (key, detail) => services.newsTopics.matchArticle(key, detail),
   AUTO_CRAWL_DISABLED: NO_AUTO_CRAWL,
   get translationAvailable() { return services.translation.translationAvailable; },

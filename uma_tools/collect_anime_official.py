@@ -112,7 +112,7 @@ def collect_cingray() -> list[dict]:
                      "title_ja": item["title"], "summary_ja": item.get("story", ""),
                      "staff_text": item.get("staff", ""),
                      "stills": [scene["image"]["url"] for scene in item.get("scene", []) if scene.get("image")],
-                     "source_url": site + "/story/?ep=" + str(item["num"])})
+                     "source_url": "https://anime-cinderellagray.com/story/?ep=" + str(item["num"])})
     return rows
 
 

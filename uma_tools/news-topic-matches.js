@@ -156,7 +156,7 @@ function createTopicMatcher(store, anime) {
       const lineKey = compact(line);
       const creditLine = fold(line);
       const castTokens = new Set(creditLine.split(/[()「」『』【】、,：:・]/).map(compact));
-      const listedRoles = [...creditLine.matchAll(/([^()、,：:・。]+?)役[・はの：:]([^()、,：:・。]+)/g)]
+      const listedRoles = [...creditLine.matchAll(/([^()、,：:・。]+?)役(?:[・はの：:]|(?=[^\s()、,：:・。]{1,24}さん))([^()、,：:・。]+)/g)]
         .map(([, role, person]) => [compact(role), compact(person)]);
       const parentheticalCredits = [...creditLine.matchAll(/([^()]+)\(([^()]+)\)/g)]
         .map(([, before, inside]) => [compact(before), compact(inside)]);
