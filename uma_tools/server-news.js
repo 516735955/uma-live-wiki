@@ -8,6 +8,7 @@ exports.createService = function (deps) {
   let translationRunning = false;
   let indexRepresentation;
   let archiveSearchIndex;
+  const searchableTitles = new WeakMap();
 
   function articleKey(item) {
     return ['lantis', 'supplemental'].includes(item.source)
@@ -589,12 +590,17 @@ exports.createService = function (deps) {
     const query = params && params.get('q');
     if (!query) return data;
     const copy = { ...data };
-    copy.information_list = (data.information_list || []).filter(item =>
-      SearchText.includes([
-        item.title, item.title_zh, item.title_ja, item.source,
-        item.post_at, item.update_at, item.type, item.announce_id
-      ], query)
-    );
+    const terms = SearchText.variants(query).filter(Boolean);
+    const matches = text => terms.some(term => text.includes(term));
+    copy.information_list = (data.information_list || []).filter(item => {
+      let title = searchableTitles.get(item);
+      if (title === undefined) {
+        title = SearchText.fields([item.title, item.title_zh, item.title_ja, item.source,
+          item.post_at, item.update_at, item.type, item.announce_id]);
+        searchableTitles.set(item, title);
+      }
+      return matches(title);
+    });
     // Search the persisted bilingual archive as well. This is read-only: it
     // never fetches an article or starts translation work.
     try {
@@ -606,9 +612,11 @@ exports.createService = function (deps) {
           for (;;) {
             const batch = await archive.request('search_documents', { after, limit: 128 });
             if (!batch.length) break;
-            documents.push(...batch.map(row => ({ ...row, search: SearchText.fields([
-              row.original_title, row.translated_title, row.japanese_text, row.chinese_text
-            ]) })));
+            for (const row of batch) {
+              const body = SearchText.normalize([row.japanese_text, row.chinese_text].join('\n'));
+              documents.push({ ...row, search: body + ' ' + body.replace(/[\s·'-]/g, ''),
+                titleSearch: SearchText.fields([row.original_title, row.translated_title]) });
+            }
             after = batch[batch.length - 1].key;
           }
           return documents;
@@ -625,7 +633,11 @@ exports.createService = function (deps) {
         if (!hits.has(id) && indexed.has(id)) hits.set(id, { ...indexed.get(id), rank: 1, match_excerpt: '关联话题 · ' + name });
       }
       for (const row of documents) {
-        if (!SearchText.matchesIndex(row.search, query)) continue;
+        if (!matches(row.search) && !matches(row.titleSearch)) {
+          if (!/[a-z\u3040-\u30ff]/i.test(query)) continue;
+          row.phoneticSearch ??= SearchText.fields([row.japanese_text, row.chinese_text]);
+          if (!matches(row.phoneticSearch)) continue;
+        }
         const key = row.key;
         const id = key.replace(/^official-/, '');
         if (hits.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key) ||
@@ -633,7 +645,9 @@ exports.createService = function (deps) {
         const item = indexed.get(id) || { announce_id: id, title: row.original_title, title_zh: row.translated_title, ...row.metadata };
         let excerpt = '';
         for (const [body, prefix] of [[row.chinese_text, ''], [row.japanese_text, '原文 · ']]) {
-          const line = (body || '').split(/[\n。！？]/u).find(line => line && SearchText.includes([line], query));
+          const lines = (body || '').split(/[\n。！？]/u);
+          const line = lines.find(line => line && matches(SearchText.normalize(line))) ||
+            (row.phoneticSearch && lines.find(line => line && SearchText.includes([line], query)));
           if (!line) continue;
           const at = Math.max(0, line.toLowerCase().indexOf(query.toLowerCase()) - 30);
           excerpt = prefix + (at ? '…' : '') + line.slice(at, at + 115).trim() + (line.length > at + 115 ? '…' : '');
@@ -660,8 +674,10 @@ exports.createService = function (deps) {
     reloadLantisIfNewer();
     const signature = archiveSignature();
     const now = Date.now();
+    deps.newsContent.reload?.();
     if (indexRepresentation && indexRepresentation.source === newsIndexCache.data &&
-        indexRepresentation.signature === signature && now - indexRepresentation.at < 1000) {
+        indexRepresentation.lantis === lantisList && indexRepresentation.edits === deps.newsContent.edits &&
+        indexRepresentation.signature === signature && now - indexRepresentation.at < 15000) {
       const filtered = await filterNewsIndex(indexRepresentation.data, params);
       deps.sendJson(res, 200, filtered, newsIndexOptions(filtered, params, indexRepresentation.options));
       return;
@@ -681,7 +697,7 @@ exports.createService = function (deps) {
             .slice(0, 12) +
           '"',
       };
-      indexRepresentation = { source, signature, at: now, data: cached, options };
+      indexRepresentation = { source, signature, at: now, data: cached, options, lantis: lantisList, edits: deps.newsContent.edits };
       const filtered = await filterNewsIndex(cached, params);
       deps.sendJson(res, 200, filtered, newsIndexOptions(filtered, params, options));
       if (!deps.NO_AUTO_CRAWL && params?.get('prefetch') !== '1') {

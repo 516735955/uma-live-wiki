@@ -128,5 +128,5 @@
     if (list.some(function (value) { return value.includes(q); })) return 2;
     return includes(values, query) ? 3 : 4;
   }
-  return { normalize: normalize, kanaToRomaji: kanaToRomaji, fields: fields, includes: includes, matchesIndex: matchesIndex, rank: rank };
+  return { normalize: normalize, kanaToRomaji: kanaToRomaji, fields: fields, variants: variants, includes: includes, matchesIndex: matchesIndex, rank: rank };
 });
