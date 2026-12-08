@@ -311,7 +311,12 @@ def editorial_detail(row, source, fetch):
     index = 1
     while index in pages:
         url = pages[index]
-        page = soup(fetch(url)[0])
+        body = fetch(url)[0]
+        if isinstance(body, bytes):
+            body = body.decode('utf-8')
+        # Some embeds close the enclosing block without closing the empty frame first.
+        body = re.sub(r'(<iframe\b[^>]*>)(\s*)(?=</(?:div|figure|p)>)', r'\1</iframe>\2', body, flags=re.I)
+        page = soup(body)
         parts = page.select(rules['body'])
         if not parts:
             raise ValueError('Publisher article body missing')

@@ -3,7 +3,7 @@
 import unittest
 from dataclasses import replace
 
-from news_source_adapters import Candidate, article_html, global_portal, read_offsets
+from news_source_adapters import Candidate, article_html, editorial_detail, global_portal, read_offsets
 from news_source_rules import canonical_url, editorial
 from sync_news_sources import duplicate
 
@@ -14,6 +14,13 @@ def item(title, body='', source='cygames-press', language='ja'):
 
 
 class EditorialRulesTest(unittest.TestCase):
+    def test_embed_without_closing_frame_keeps_following_caption_and_video(self):
+        row = item('動画')
+        html = '<article><div><iframe src="/first"></div><p>原画</p><iframe src="/next"></iframe></article>'
+        result = editorial_detail(row, {'html': {'body': 'article', 'omit': '.ad'}}, lambda url: (html, {}))
+        self.assertIn('<iframe src="/first"></iframe></div><p>原画</p>', result)
+        self.assertIn('<iframe src="/next"></iframe>', result)
+
     def test_source_body_keeps_original_order_and_absolutizes_article_links(self):
         markup = ('<div class="article" id="wrapper-123"><h3 id="schedule">日程</h3><p>18:40<br>出演者</p>'
                   '<ul><li><a href="../cast/">詳細</a></li></ul>'

@@ -169,6 +169,17 @@ def classify(row):
     for kind, rule in RULES:
         if rule.search(title) and (SUBSTANTIVE.search(title) or kind == 'manga' and BOOK_DIGEST.search(title)):
             return kind, ''
+    if row.assigned:
+        if re.search(r'応援(?:コメント|メッセージ)', title) and re.search(r'就任|騎手|オーナー', body):
+            return 'media', ''
+        if 'プロジェクト' in title and re.search(r'ラッピング(?:電車|列車)|企画展', body):
+            return 'exhibit', ''
+        if re.search(r'POP\s*UP\s*SHOP|ご利用案内|販売|発売決定|入荷|くじ|グッズ|ジャケット|展開図|商品化|'
+                     r'予約開始|キャンペーン|先行受付|スポットCM|楽しみ方動画|応援イラスト|カウントダウン動画|'
+                     r'公式TikTok開設|第\d+話は.{1,30}放送|コラボ(?:詳細|追加情報)', title, re.I):
+            return 'rejected', '例行宣传、零售或观众服务'
+        if 'コラボ決定' in title and re.search(r'グッズ|店舗|用品店|入浴|商品|購入|詳細は特設ページ', body):
+            return 'rejected', '门店合作或商品促销'
     return 'review', '没有可确认的新闻类型或事实变更'
 
 
