@@ -16,6 +16,7 @@ const pages = {
   "contribute-contact": "/uma_tools/frontend/views/contribute-contact.js",
   "legal-privacy": "/uma_tools/frontend/views/legal-privacy.js",
   "legal-terms": "/uma_tools/frontend/views/legal-terms.js",
+  account: "/uma_tools/frontend/views/account.js",
 };
 const modules = new Map();
 const failures = new Map();
@@ -80,13 +81,14 @@ export function registerPages(app) {
           updated() { window.dispatchEvent(new CustomEvent('uma-page-rendered')); },
           setup() {
             const view = Vue.getCurrentInstance().proxy.$root;
-            return Object.fromEntries(page.bindings.map(name => [
+            const bindings = Object.fromEntries(page.bindings.map(name => [
               name,
               Vue.computed({
                 get: () => view[name],
                 set: value => { view[name] = value; },
               }),
             ]));
+            return { ...bindings, ...page.setup?.(view) };
           },
         };
       },

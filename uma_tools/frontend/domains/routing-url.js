@@ -193,6 +193,7 @@ export function buildCanonicalRoutePath(deps) {
   }
 
   if (deps.activeTab.value === "contribute") return deps.routes.contribute("fix");
+  if (deps.activeTab.value === 'account') return currentUrlPath();
   if (deps.activeTab.value === "contribute-contact") return deps.routes.contribute("contact");
   if (deps.activeTab.value === "legal-privacy") return deps.routes.legal("privacy");
   if (deps.activeTab.value === "legal-terms") return deps.routes.legal("terms");

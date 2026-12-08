@@ -10,6 +10,8 @@ function loadFrontend(context) {
   context.preloadPage = async () => {};
   context.installNavigationPrefetch = () => () => {};
   context.installUiMotion = () => () => {};
+  context.accountFeatures = { account: { user: null } };
+  context.registerAccountControls = () => {};
   const directory = path.join(__dirname, "frontend");
   const campaignSource = read(path.join(directory, "hero-campaign.js")).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + campaignSource + ';return {DARING_TACT_HERO_CONFIG,daringTactCharacterHref,isDaringTactHeroActive,getDaringTactCrowned,setDaringTactCrowned,syncDaringTactBodyTheme,syncDaringTactRouteTheme,triggerDaringTactTransition};})()', context));

@@ -17,6 +17,7 @@ export const template = `
                             </button>
                         </div>
                         <h1 class="news-detail-title">{{ newsLanguage === 'ja' ? newsDetail.title : (newsDetail.title_zh || newsDetail.title) }}</h1>
+                        <account-actions kind="news" :entity="String(newsDetail.announce_id || '')" :title="newsDetail.title_zh || newsDetail.title"></account-actions>
                     </header>
                     <div v-if="newsDetail.image_big" class="news-detail-cover-wrap">
                         <img class="news-detail-cover" v-media-src="newsImage(newsDetail.image_big)" :data-original="newsDetail.image_big" :alt="newsDetail.title_zh || newsDetail.title">

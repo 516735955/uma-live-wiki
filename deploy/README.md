@@ -98,12 +98,28 @@ Python 依赖为 Pillow、beautifulsoup4 与 openpyxl；片尾还需要 FFmpeg�
 
 GitHub 的 `sheet-sync` 工作流读取 Google 歌单表并将导出发布到 main。线上例行采集复用随版本发布的导出，Google 来源失败由该工作流报告；本地仍可显式运行 `--only setlists` 刷新。只补唯一匹配且出演角色映射一致的空歌单，已有歌单、日期和名单保持原样。
 
+## 账户服务
+
+启用账户前，将正式站点的 Node.js 升至受支持的 Node.js 24 LTS。两个实例通过同一份 systemd 环境文件读取账户配置。环境文件仅供服务管理读取，放在网站目录之外。
+
+- `UMA_ACCOUNT_ENABLED=1` 开启账户服务。公共目录可由游客浏览，收藏需登录。
+- `UMA_ACCOUNT_ORIGIN` 填本站 HTTPS origin，末尾无斜杠。正式实例开启账户后监听回环地址，Nginx 以实际连接地址设置 `X-Real-IP`。
+- `UMA_ACCOUNT_DB` 填发布目录外的绝对路径，例如 `/var/www/umamusume/shared/private/accounts.sqlite`。两套 Node 实例和回滚后的账号版本使用同一文件。
+- `UMA_ACCOUNT_SECRET` 使用至少 32 字节的独立随机值。验证码验证和请求限流使用它。实例切换时读取同一份值。
+- `UMA_ACCOUNT_MAIL_KEY` 和 `UMA_ACCOUNT_MAIL_FROM` 分别为 Resend 的发信密钥与已验证域名下的发件地址。两项均未配置时仅开放密码登录，启用邮箱通道后验证实际收信。
+- `UMA_ACCOUNT_MAINTAINERS` 可配置额外维护者邮箱，多个地址以逗号分隔。两位初始维护者账号由服务预建，生产环境通过邮箱验明身份后设置密码，或由服务器管理员单独配置初始凭据。
+
+Nginx 对 `/api/account/` 禁用代理缓存，头像上传代理上限为 6 MiB，应用将原始图片限制在 3 MiB。账号 JSON 响应返回 `Cache-Control: private, no-store`，各实例从同一账户库读取会话。发布和代码回滚沿用已有流程，先验证公开页，再验证登录会话、收藏和订正状态仍可读取。
+
+在线备份可用 `node deploy/backup-accounts.js <在线账户库> <新备份路径>`。脚本验证 SQLite 快照并拒绝覆盖已有备份。备份目录采用与在线库相同的访问限制，备份与站点发布包分开保存。恢复前先把备份复制到新的数据库路径，用隔离实例验证数据，再停止所有正在访问需恢复文件的实例并切换到已验证路径。
+
 ## 验证
 
 ```bash
 node deploy/test_release.js
 node deploy/test_data_sync.js
 node deploy/test_deployment_state.js
+node uma_tools/test_accounts.js
 node uma_tools/check_deployment.js https://umamusumelivewiki.top <完整提交号>
 systemctl is-active umamusume@8080 umamusume@8081
 ```
