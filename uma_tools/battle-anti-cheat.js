@@ -42,6 +42,10 @@ function createDeck(rows, config, dual) {
       row.id !== first.id && sourceKey(row) !== sourceKey(first)))[0]]) : [first];
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
     const distractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
+    if (config.mode === 'chara-solo' && config.answerMode === 'choice') {
+      const sameSong = new Set(groupOf(first).map(row => row.id));
+      distractors.sort((a, b) => Number(sameSong.has(b.id)) - Number(sameSong.has(a.id)));
+    }
     return {
       id: randomUUID(), picked, correct,
       options: config.answerMode === 'choice' ? shuffle([...correct, ...distractors.slice(0, 4 - correct.length)]) : [],
@@ -79,11 +83,17 @@ function createGuard({ now, audit }) {
     }
   }
 
-  function mint(round, source, required) {
+  function mint(round, source, required, replay = false) {
     const key = randomId();
-    capabilities.set(key, { round, source, required, expires: round.issuedAt + tokenLifetime });
-    round.capabilities.set(required, key);
+    capabilities.set(key, { round, source, required, replay,
+      expires: (replay ? now() : round.issuedAt) + tokenLifetime });
+    if (!replay) round.capabilities.set(required, key);
     return key + '.' + sign(key);
+  }
+
+  function reveal(round, detail) {
+    if (!round.consumed) fail(409, 'round_still_open');
+    return detail(round.config.mode, round.question, source => mint(round, source, null, true));
   }
 
   function issue(question, config, owner, nonce) {
@@ -142,11 +152,12 @@ function createGuard({ now, audit }) {
     }
     const grant = capabilities.get(key);
     if (!grant || grant.round.owner.key !== owner.key) fail(403, 'invalid_audio_token');
-    capabilities.delete(key);
-    if (now() >= grant.expires || grant.round.consumed) {
+    if (now() >= grant.expires || (!grant.replay && grant.round.consumed)) {
+      capabilities.delete(key);
       flag(owner, 'expired_audio_token');
       fail(403, 'expired_audio_token');
     }
+    if (!grant.replay) capabilities.delete(key);
     return {
       source: grant.source,
       onFirstByte() {
@@ -200,7 +211,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { issue, claim, submit, flag, revoke, renew, sweep, limited };
+  return { issue, claim, submit, reveal, flag, revoke, renew, sweep, limited };
 }
 
 module.exports = { createGuard, createDeck, shuffle, randomId };

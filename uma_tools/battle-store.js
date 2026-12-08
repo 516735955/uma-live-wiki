@@ -10,7 +10,12 @@ const answerModes = ['choice', 'blind'];
 const audioTypes = { '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav',
   '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac', '.webm': 'audio/webm' };
 const assetTypes = { ...audioTypes, '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json',
-  '.bin': 'application/octet-stream', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+  '.bin': 'application/octet-stream', '.umac': 'application/octet-stream',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const songDetailFields = [
+  'cover', 'album_id', 'album_name', 'release_series', 'tier', 'year', 'character_ids',
+  'voice_actor_ids', 'creator_ids', 'performance_count', 'audio_url',
+];
 
 function fail(status, code) {
   throw Object.assign(new Error(code), { status, code });
@@ -59,13 +64,32 @@ function assetPath(root, name, types = audioTypes) {
   } catch { return null; }
 }
 
+function resultMetadata(mode, row, id, track) {
+  if (mode === 'song') {
+    const lyrics = Array.isArray(row.lyric_snippets) ? row.lyric_snippets : [];
+    return {
+      ...Object.fromEntries(songDetailFields.map(key => [key, row[key] ?? null])),
+      track_id: track || null,
+      lyric_snippet: lyrics.map(line => typeof line === 'string' ? line : line?.text)
+        .filter(line => typeof line === 'string' && line.trim()).slice(0, 2).join('\n'),
+    };
+  }
+  if (mode === 'chara-solo') {
+    return { live_id: row.live_id ?? row.group ?? null, song_id: row.song_id ?? row.songId ?? null,
+      song_title: row.song_title ?? null };
+  }
+  return { japanese: row.japanese ?? '', chinese: row.chinese ?? '',
+    category: row.category ?? null, character_id: id };
+}
+
 function parseManifest(raw, mode, root, names) {
   const rows = Array.isArray(raw) ? raw : raw?.items ?? raw?.entries ?? raw?.tracks ?? raw?.songs ?? raw?.voices ?? raw?.models;
   if (!Array.isArray(rows)) return [];
   const entries = rows.flatMap(row => {
     if (mode === 'chara-solo' && Array.isArray(row?.singers)) {
       return row.singers.map(singer => ({
-        ...singer, song_id: row.song_id, group: row.live_id || row.song_id, oke: row.oke_path,
+        ...singer, live_id: row.live_id, song_id: row.song_id, song_title: row.title ?? row.song_title,
+        group: row.live_id || row.song_id, oke: row.oke_path,
       }));
     }
     if (mode === 'models' && Array.isArray(row?.variants)) {
@@ -100,6 +124,7 @@ function parseManifest(raw, mode, root, names) {
       id, label, source, group: group == null ? '' : String(group),
       oke: oke && assetPath(root, oke) ? { file: oke } : undefined,
       filters: { ...filters, ...row.filters },
+      detail: resultMetadata(mode, row, id, track),
     }];
   });
 }
@@ -235,6 +260,21 @@ function createStore(dataDir, options = {}) {
     return load(config.mode).filter(item => Object.entries(config.filters).every(([key, value]) =>
       Object.hasOwn(item.filters, key) && [].concat(item.filters[key]).map(String).includes(value)));
   }
+  function detail(mode, { picked: [answer], options }, mint) {
+    if (mode === 'chara-voice') return { ...answer.detail, replayToken: mint(answer.source) };
+    if (mode !== 'chara-solo') return answer.detail;
+    const sameSong = new Map();
+    if (answer.group) {
+      for (const row of load(mode)) {
+        if (row.group === answer.group && !sameSong.has(row.id)) sameSong.set(row.id, row.source);
+      }
+    }
+    const compareOptions = options.flatMap(({ id, label }) => {
+      const source = sameSong.get(id);
+      return source ? [{ id, label, audioToken: mint(source) }] : [];
+    });
+    return { ...answer.detail, compareOptions };
+  }
   function bootstrap() {
     const pools = Object.fromEntries(modes.map(mode => {
       const rows = load(mode);
@@ -254,7 +294,7 @@ function createStore(dataDir, options = {}) {
       ({ id, label, characterId, outfit, assetUrl: '/api/battle/model?id=' + encodeURIComponent(id) })) };
   }
   return {
-    assetsDir, pool, bootstrap,
+    assetsDir, pool, bootstrap, detail,
     model(id) {
       const item = load('models').find(model => model.id === id);
       return item ? assetPath(assetsDir, item.asset, assetTypes) : null;

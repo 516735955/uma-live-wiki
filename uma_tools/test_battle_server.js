@@ -45,17 +45,30 @@ function seed() {
     const track = 'voice-secret-' + n + '.wav';
     fs.writeFileSync(path.join(assets, track), character + ':private-audio');
     solo.push({ character_id: character, name: '角色' + n, audio_path: track, filters: { group: 'A' } });
-    voice.push({ character_id: character, label: '角色' + n, audio_path: track, category: 'story' });
+    voice.push({ character_id: character, label: '角色' + n, audio_path: track, category: 'story',
+      japanese: '台詞' + n, chinese: '台词' + n });
     const songFile = 'song-secret-' + n + '.wav';
     fs.writeFileSync(path.join(assets, songFile), 's' + n + ':private-audio');
-    song.push({ song_id: 's' + n, title: '歌曲' + n, file: songFile });
-    recordedSongs.push({ song_id: 's' + n, title: '歌曲' + n, track_id: '999' + n });
+    const metadata = { song_id: 's' + n, title: '歌曲' + n, cover: '/cover.jpg', album_id: 'album1',
+      album_name: '专辑', release_series: 'single', tier: 'solo', year: '2024',
+      character_ids: [character], voice_actor_ids: ['va1'], creator_ids: ['creator1'], performance_count: 2,
+      lyric_snippets: [{ text: '歌詞その一' }, { text: '歌詞その二' }, { text: '歌詞その三' }] };
+    song.push({ ...metadata, file: songFile });
+    recordedSongs.push({ ...metadata, track_id: '999' + n, audio_url: '/api/audio?track=999' + n });
   }
   fs.writeFileSync(path.join(assets, 'oke.wav'), 'accompaniment');
   fs.writeFileSync(path.join(assets, 'model.glb'), 'glTF');
+  for (const [file, data] of [
+    ['3d/anims/dance.umac', 'UMAC-test'], ['3d/props/jukebox.glb', 'glTF-test'],
+    ['solo/1001/oke.mp3', 'ID3-accompaniment'], ['voice/1001/story/v-1001-1.mp3', 'ID3-dialogue'],
+  ]) {
+    const dest = path.join(assets, file);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, data);
+  }
   const input = {
     song_pool: { songs: song },
-    solo_manifest: { songs: [{ live_id: '1001', song_id: 'secret-song', oke_path: 'oke.wav', singers: solo }] },
+    solo_manifest: { songs: [{ live_id: '1001', song_id: 'secret-song', title: '测试曲', oke_path: 'oke.wav', singers: solo }] },
     voice_manifest: { voices: voice },
     model_manifest: { models: [{ character_id: 'c1', variants: [{ path: 'model.glb', outfit: '决胜服' }] }] },
   };
@@ -102,7 +115,11 @@ function assertPublic(question, count, blind = false) {
   assert.equal(new Set(question.options.map(option => option.id)).size, question.options.length);
   for (const token of question.audioTokens) assert.match(token, /^[\w-]{24}\.[\w-]{43}$/);
   assert.equal(question.audioToken, question.audioTokens[0]);
-  assert.doesNotMatch(JSON.stringify(question), /secret|track_id|999[1-4]|\.wav|correct|expected|picked|source/i);
+  const fields = ['questionId', 'roundNonce', 'options', 'answerCount', 'audioToken', 'audioTokens',
+    'segment', 'issuedAt', 'deadlineAt'];
+  if (question.okeToken) fields.push('okeToken');
+  assert.deepEqual(Object.keys(question).sort(), fields.sort());
+  for (const option of question.options) assert.deepEqual(Object.keys(option).sort(), ['id', 'label']);
 }
 
 async function identify(who, question) {
@@ -136,6 +153,22 @@ async function testRoutesAndPools(recordedSongs) {
   const dev = await who.raw('/assets/battle/voice-secret-1.wav', { headers: { Range: 'bytes=0-1' } });
   assert.equal(dev.status, 206);
   assert.equal(await dev.text(), 'c1');
+  for (const [file, type, prefix] of [
+    ['3d/anims/dance.umac', 'application/octet-stream', 'UMAC'],
+    ['3d/props/jukebox.glb', 'model/gltf-binary', 'glTF'],
+    ['solo/1001/oke.mp3', 'audio/mpeg', 'ID3-'],
+    ['voice/1001/story/v-1001-1.mp3', 'audio/mpeg', 'ID3-'],
+  ]) {
+    const route = '/assets/battle/' + file;
+    for (const headers of [{}, { Range: 'bytes=0-3' }]) {
+      const asset = await who.raw(route, { headers });
+      assert.equal(asset.status, headers.Range ? 206 : 200);
+      assert.equal(asset.headers.get('content-type'), type);
+      assert.equal(asset.headers.get('accept-ranges'), 'bytes');
+      const bytes = await asset.text();
+      assert.equal(headers.Range ? bytes : bytes.slice(0, 4), prefix);
+    }
+  }
   for (const route of ['/data/battle/song_pool.json', '/data/battle_assets/voice-secret-1.wav']) {
     const response = await who.raw(route);
     assert.equal(response.status, 404);
@@ -155,9 +188,17 @@ async function testRoutesAndPools(recordedSongs) {
   assert.equal((await who.request('bootstrap')).pools.song.recordings, 0);
   fs.writeFileSync(file, JSON.stringify(recordedSongs));
   const run = await who.request('solo/start', { mode: 'song' });
+  assert.equal(run.lastResult, null);
   const answers = await identify(who, run.question);
   tick();
-  await soloAnswer(who, run, answers);
+  const { lastResult } = await soloAnswer(who, run, answers);
+  const suffix = answers[0].slice(1);
+  assert.deepEqual(lastResult.detail, {
+    cover: '/cover.jpg', album_id: 'album1', album_name: '专辑', release_series: 'single', tier: 'solo',
+    year: '2024', character_ids: ['c' + suffix], voice_actor_ids: ['va1'], creator_ids: ['creator1'],
+    performance_count: 2, lyric_snippet: '歌詞その一\n歌詞その二', audio_url: '/api/audio?track=999' + suffix,
+    track_id: '999' + suffix,
+  });
   await who.request('solo/finish', { runId: run.runId, abandon: true });
   assert.equal(upstreamCalls, 1);
 }
@@ -195,6 +236,15 @@ async function testSolo() {
       const answers = await identify(who, run.question);
       tick();
       run = await soloAnswer(who, run, round ? [opposite(answers[0])] : answers);
+      if (!round) {
+        const { replayToken, ...detail } = run.lastResult.detail;
+        const suffix = answers[0].slice(1);
+        assert.deepEqual(detail, { japanese: '台詞' + suffix, chinese: '台词' + suffix,
+          category: 'story', character_id: answers[0] });
+        await client().audio(replayToken, {}, 403);
+        assert.equal((await who.audio(replayToken, { Range: 'bytes=0-1' }, 206)).bytes.toString(), answers[0]);
+        assert.equal((await who.audio(replayToken)).bytes.toString(), answers[0] + ':private-audio');
+      }
       assert.equal(run.livesLeft, lives - round);
     }
     assert.equal(run.status, 'finished');
@@ -206,16 +256,30 @@ async function testSolo() {
   for (let round = 0; round < 10; round++) {
     assertPublic(chorus.question, 2);
     assert.ok(chorus.question.okeToken);
+    const options = chorus.question.options;
     const answers = await identify(who, chorus.question);
     assert.equal(new Set(answers).size, 2);
     tick();
     chorus = await soloAnswer(who, chorus, answers.reverse());
+    const { compareOptions, ...detail } = chorus.lastResult.detail;
+    assert.deepEqual(detail, { live_id: '1001', song_id: 'secret-song', song_title: '测试曲' });
+    assert.deepEqual(compareOptions.map(({ id, label }) => ({ id, label })), options);
+    if (!round) {
+      for (const { id, audioToken } of compareOptions) {
+        assert.equal((await who.audio(audioToken)).bytes.toString(), id + ':private-audio');
+      }
+    }
   }
   assert.equal(chorus.correct, 10);
   assert.equal((await who.request('solo/finish', { runId: chorus.runId })).recorded, true);
   const reload = createStore(dataDir, { dbPath });
   assert.equal(reload.leaderboard({ mode: 'song', play: 'standard', timeLimit: 10, answerMode: 'choice' }, 10).length, 3);
   reload.close();
+  const comparison = chorus.lastResult.detail.compareOptions[0].audioToken;
+  tick(119_999);
+  await who.audio(comparison);
+  tick(1);
+  await who.audio(comparison, {}, 403);
 }
 
 async function testGuard() {
@@ -230,6 +294,7 @@ async function testGuard() {
   const absent = await soloAnswer(who, run, [run.question.options[0].id]);
   assert.equal(absent.lastResult.rejection, 'audio_required');
   assert.equal(absent.lastResult.expected, undefined);
+  assert.equal(absent.lastResult.detail, undefined);
   assert.equal(absent.ranked, false);
   const sample = await who.audio(absent.question.audioToken, { Range: 'bytes=0-1' }, 206);
   assert.match(sample.res.headers.get('content-range'), /^bytes 0-1\/\d+$/);
@@ -325,9 +390,16 @@ async function testRace() {
       tick(500);
       const pending = await submit(host, state, firstAnswers);
       assert.equal(pending.lastRound?.round ?? 0, round - 1);
+      assert.notEqual(pending.lastResult?.questionId, state.question.questionId);
       tick(100);
       await submit(guest, second, [opposite(secondAnswers[0])]);
       state = await poll(host, room.code);
+      assert.equal(state.lastResult.detail.character_id, firstAnswers[0]);
+      if (round === 1) {
+        const token = state.lastResult.detail.replayToken;
+        await guest.audio(token, {}, 403);
+        assert.equal((await host.audio(token)).bytes.toString(), firstAnswers[0] + ':private-audio');
+      }
       assert.equal(state.lastRound.outcomes.find(item => item.id === room.clientId).meters, round >= 3 ? 231 : 196);
       assert.equal(state.lanes[0].place, 1);
       assert.equal(state.lanes[1].behindLengths, state.lanes[0].meters / 2.5);

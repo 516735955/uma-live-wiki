@@ -218,7 +218,9 @@ function createRooms({ store, guard, now, random = Math.random }) {
       if (!person.ai) {
         person.lastResult = {
           questionId: room.question.id, ...result,
-          ...(result.answers?.length && !result.rejection ? { expected: room.question.correct } : {}),
+          ...(result.answers?.length && !result.rejection ? {
+            expected: room.question.correct, detail: guard.reveal(person.round, store.detail),
+          } : {}),
         };
       }
       person.streak = result.correct ? person.streak + 1 : 0;
