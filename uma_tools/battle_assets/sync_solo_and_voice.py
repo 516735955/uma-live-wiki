@@ -9,13 +9,14 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import wave
 from bisect import bisect_right
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 
 if __package__:
@@ -48,6 +49,7 @@ ALIASES = {
     "daiwascarlet": ("スカーレット", "赤骥", "赤驥"), "kitasanblack": ("キタちゃん", "北黑"),
     "satonodiamond": ("ダイヤちゃん", "光钻", "光鑽"),
 }
+MIRROR_NAMES = {"秋川理事长": "akikawayayoi", "美丽安心泽": "anshinzawasasami"}
 SLOTS = ("center", "left", "right", "left2", "right2", "left3", "right3")
 STEM_NAME = re.compile(r"snd_bgm_live_(\d+)_(oke|chara_(\d+))_01(?:[_-](\d+))?\.(mp3|wav)", re.I)
 
@@ -83,7 +85,7 @@ def voice_rejection(record, chara_names):
     japanese, chinese = voice_text(record)
     text = f"{japanese}\n{chinese}"
     path = unquote(f"{voice_path(record)} {record.get('audio_url') or ''}").casefold()
-    if any(token in path for token in ("bgm_live", "song", "vocal")) or sum(text.count(n) for n in "♪♫") > 2:
+    if any(token in path for token in ("bgm_live", "song", "vocal")) or any(note in text for note in "♪♫"):
         return "singing"
     if isinstance(chara_names, str):
         chara_names = [chara_names]
@@ -139,7 +141,15 @@ def mirror_voice_records(base, roster):
         page = 1
         seen = 0
         while seen < int(row["voiceCount"]):
-            data = source_json(f"{base}/api/characters/{number}/voices?page={page}&limit=100")
+            url = f"{base}/api/characters/{number}/voices?page={page}&limit=300"
+            for attempt in range(4):
+                try:
+                    data = source_json(url)
+                    break
+                except (URLError, TimeoutError) as error:
+                    if attempt == 3 or isinstance(error, HTTPError) and error.code < 500 and error.code != 429:
+                        raise
+                    time.sleep(2 ** attempt)
             voices = data["voices"]
             if not voices:
                 raise ValueError(f"角色{number}语音分页提前结束")
@@ -600,21 +610,22 @@ def main():
                 for row in mirror:
                     number = int(row["id"])
                     label = row["name"]
-                    identity = names_idx.get(key(label))
+                    identity = names_idx.get(key(label)) or MIRROR_NAMES.get(label)
                     if identity and numbers.get(number, identity) != identity:
                         raise ValueError(f"公开语音目录的角色编号冲突 {number} / {identity}")
                     if identity:
                         numbers[number] = identity
                     names.setdefault(number, []).append(label)
                 audio_root = args.voice_audio_base or f"{base}/data/audio"
-            if not location and args.voice_ids and args.limit is None:
+            if not location and args.limit is None:
                 def build_character(row):
                     records = mirror_voice_records(base, [row])
-                    return build_voices(args, roster, numbers, names, audio_root, records, single_character=True)
+                    return build_voices(args, roster, numbers, names, audio_root, records,
+                                        single_character=bool(args.voice_per_character))
 
                 stats, voices = Counter(), []
                 with ThreadPoolExecutor(max_workers=args.jobs) as executor:
-                    chosen = [row for row in mirror if int(row["id"]) in args.voice_ids]
+                    chosen = [row for row in mirror if not args.voice_ids or int(row["id"]) in args.voice_ids]
                     for counts, rows in executor.map(build_character, chosen):
                         stats.update(counts)
                         voices.extend(rows)

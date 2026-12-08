@@ -9,12 +9,14 @@
 ```sh
 BATTLE_SOURCE=/path/to/decoded-battle-source
 BATTLE_ASSETS=/var/www/umamusume/shared/assets/battle
-python3 uma_tools/battle_assets/build_song_pool.py &&
-python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode all --source-dir "$BATTLE_SOURCE" --out-dir "$BATTLE_ASSETS" &&
+python3 uma_tools/battle_assets/build_song_pool.py --refresh-durations &&
+python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode all --source-dir "$BATTLE_SOURCE" --out-dir "$BATTLE_ASSETS" --jobs 4 &&
 python3 uma_tools/battle_assets/sync_umadle_3d.py --all --out-dir "$BATTLE_ASSETS"
 ```
 
 可用`--manifest-dir`指定清单目录。脚本复用已下载的资源，HTTP支持Range时从`.part`续传。批量同步遇到下载失败会返回非零状态，重跑时复用已成功完成的文件。
+
+使用公开镜像时省略`--source-dir "$BATTLE_SOURCE"`。生产同步用音频时长剔除不足 1.2 秒的录音。公开语音目录缺失时长的条目在纯索引里保留为空，落盘时补测。
 
 ## 本地试玩包
 
@@ -35,11 +37,13 @@ python3 uma_tools/battle_assets/sync_umadle_3d.py --sample 16
 
 ```sh
 python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode solo --bootstrap-manifest
-python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode voice --bootstrap-manifest --limit 200
+python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode voice --bootstrap-manifest --jobs 8
 python3 uma_tools/battle_assets/sync_solo_and_voice.py --build-from-jsonl /path/to/voice_text_translations.jsonl
 ```
 
-`--bootstrap-manifest`和`--build-from-jsonl`只写索引，清单标记`index_only: true`。`--limit`分别限制Live曲目数和语音原始记录数，可配合`--manifest-dir`写入独立的验证目录。题库用定时歌词估计副歌开头，缺时间轴时取35秒；前端可用`intro_start_sec`作为跳过前奏静音的起点。
+`--bootstrap-manifest`和`--build-from-jsonl`只写索引，清单标记`index_only: true`。`--limit`分别限制Live曲目数和语音原始记录数，可配合`--manifest-dir`写入独立的验证目录。歌曲起播点在发行录音有效时长内随机采样，Solo 起播点由分轨和歌词相交的区间决定。前端用 RMS 检测跳过片段开头的静音。
+
+评级图标来自公开的游戏评级图集，按来源提供的坐标保留原始像素和透明通道。 [UmaTools 游戏评级图集](https://beta.daftuyda.moe/assets/Rank_tex.png)
 
 ## 3D资源与Three.js
 
