@@ -6,7 +6,7 @@ import { entrantSheetTemplate } from "/uma_tools/frontend/views/racing/entrant-s
 
 export const bindings = [
   'racingHorseImage', 'racingHorseId', 'racingAwardLink', 'racingAwardYears', 'racingAwardHref', 'racingUpdateAwardUrl',
-  'racingActive', 'racingKind', 'racingDetail', 'racingContent', 'racingList', 'racingTotal',
+  'racingActive', 'racingKind', 'racingAccountKind', 'racingDetail', 'racingContent', 'racingList', 'racingTotal',
   'racingPage', 'racingPageCount', 'racingPages', 'racingQuery', 'racingQueryInput', 'racingTab',
   'racingRole', 'racingRow', 'racingCard', 'racingError', 'racingLoading', 'racingFilters',
   'racingFilter', 'racingLabel', 'racingTabs', 'racingHref', 'racingLink', 'racingSetTab',

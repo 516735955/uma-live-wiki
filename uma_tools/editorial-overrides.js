@@ -4,6 +4,18 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { decodeEntities, escapeText } = require('./html-text');
 
+const racingKinds = {
+  horses: 'horse', events: 'racing_event', people: 'racing_person',
+  farms: 'racing_farm', clubs: 'racing_club', courses: 'racing_course',
+};
+const racingDirectories = Object.fromEntries(Object.entries(racingKinds).map(([key, kind]) => [kind, key]));
+const racingNames = [
+  ['name_zh', '中文名', 'zh'], ['name_ja', '日文名', 'ja'], ['name_en', '英文名', 'en'],
+  ['description', '简介', 'description', true],
+];
+const racingLocation = [['country', '国家／地区', 'country'], ['region', '地区', 'region']];
+const racingStatus = ['status', '状态', 'status'];
+
 // Each definition names the persisted API key, its editor label, and the base data path.
 const fields = {
   character: [
@@ -52,6 +64,11 @@ const fields = {
     ['facts_country', '资料产地', 'facts.country'],
     ['summary', '简介', 'intro', true], ['career', '生涯', 'career', true], ['retirement', '退役／繁育／纪念', 'retirement', true],
   ],
+  racing_event: [...racingNames, ...racingLocation],
+  racing_person: [...racingNames, ...racingLocation, racingStatus],
+  racing_farm: [...racingNames, ...racingLocation, racingStatus],
+  racing_club: [...racingNames, ...racingLocation],
+  racing_course: [...racingNames, ...racingLocation, racingStatus],
   venue: [
     ['name', '原场馆名', 'localization.name_original'], ['name_zh', '中文场馆名', 'name_zh'],
     ['name_en', '英文名', 'name_en'], ['country', '国家或地区', 'country'], ['prefecture', '城市或都道府县', 'city'],
@@ -83,6 +100,7 @@ const schema = Object.fromEntries(Object.entries(fields).map(([kind, definitions
   definitions.map(([key, label, , multiline = false]) => ({ key, label, multiline, maxLength: multiline ? 4000 : 300 }))]));
 
 function validatePatch(kind, patch) {
+  if (!Object.hasOwn(schema, kind)) return false;
   if (!patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length) return false;
   return Object.entries(patch).every(([key, value]) => {
     const field = schema[kind].find(row => row.key === key);
@@ -114,8 +132,124 @@ function shiftAnimeStart(channels, previous, next) {
   });
 }
 
+const horseFacts = {
+  sex: ['性别'], birth_year: ['出生年份'], birthdate: ['生日'], coat: ['毛色'],
+  country: ['产地'], facts_country: ['产地'], death: ['去世'],
+  sire: ['父亲', '父'], dam: ['母亲', '母'], damsire: ['外祖父', '母父'],
+  owner: ['马主'], breeder: ['生产者', '生产牧场'], farm: ['牧场'], trainer: ['调教师', '练马师'],
+  stable: ['厩舍／训练基地', '厩舍'], record: ['生涯成绩', '战绩'],
+  earnings: ['总赏金', '赏金'], registration: ['JRA 登记注销', '登记'],
+};
+const horseSections = {
+  summary: /^简介$/, career: /^竞赛生涯$/, retirement: /^退役/,
+};
+const sexLabels = { male: '牡马', female: '牝马', gelding: '阉马' };
+const archiveFacts = {
+  country: ['国家／地区', '国家', '国籍'], region: ['地区', '活动地区', '所在地'],
+  status: ['状态', '经营状态', '历史状态', '场地状态'],
+};
+const paragraphText = paragraph => typeof paragraph === 'string' ? paragraph : paragraph?.text;
+const factValue = (row, labels) => (row.facts || []).find(([label]) => labels.includes(label))?.[1];
+
+function updateFact(facts, labels, value, add = true) {
+  const index = facts.findIndex(([label]) => labels.includes(label));
+  if (index < 0) return value && add ? [...facts, [labels[0], value]] : facts;
+  return value ? facts.map((fact, i) => i === index ? [fact[0], value] : fact) : facts.filter((_, i) => i !== index);
+}
+
+function sectionRange(paragraphs, key) {
+  const index = paragraphs.findIndex(part => horseSections[key].test(part?.title));
+  if (index === -1) {
+    return key === 'summary' ? [0, paragraphs.length && !paragraphs[0]?.title ? 1 : 0] : [paragraphs.length, 0];
+  }
+  const next = paragraphs.findIndex((part, i) => i > index && part?.title);
+  return [index, (next === -1 ? paragraphs.length : next) - index];
+}
+
+function horseArchiveValue(row, key, value) {
+  if (horseSections[key]) {
+    const parts = row.paragraphs || [];
+    const [start, length] = sectionRange(parts, key);
+    return parts.slice(start, start + length).map(paragraphText).filter(Boolean).join('\n') ||
+      (key === 'summary' ? row.description : '');
+  }
+  if (!horseFacts[key]) return value;
+  const fact = factValue(row, horseFacts[key]);
+  if (key === 'sex') return value || Object.keys(sexLabels).find(sex => sexLabels[sex] === fact);
+  if (key === 'birth_year') return value || String(fact || factValue(row, horseFacts.birthdate) || '').match(/\d{4}/)?.[0];
+  if (key === 'birthdate') return value || (/^\d{4}(?:\s*年)?$/.test(fact || '') ? '' : fact);
+  return fact ?? value;
+}
+
+function applyHorseArchive(base, patch) {
+  const row = { ...base };
+  const has = key => Object.hasOwn(patch, key);
+  for (const [key, , target] of fields.horse) {
+    if (!has(key)) continue;
+    if (key === 'facts_country' && has('country')) continue;
+    if (horseSections[key]) {
+      const parts = row.paragraphs || [];
+      const [start, length] = sectionRange(parts, key);
+      const title = (length && parts[start]?.title) || ({ summary: '简介', career: '竞赛生涯', retirement: '退役与繁育' }[key]);
+      row.paragraphs = [...parts.slice(0, start), ...lines(patch[key]).map((text, index) =>
+        ({ title: index ? '' : title, text })), ...parts.slice(start + length)];
+      if (key === 'summary') row.description = lines(patch[key])[0] || '';
+    } else {
+      if (!target.startsWith('facts.')) row[target] = patch[key];
+      if (horseFacts[key] && !['birth_year', 'birthdate'].includes(key)) {
+        const value = key === 'sex' ? sexLabels[patch[key]] : patch[key];
+        row.facts = updateFact(row.facts || [], horseFacts[key], value);
+        if (key === 'facts_country') row.country = value;
+      }
+    }
+  }
+  if (has('birth_year') || has('birthdate')) {
+    if (!has('birth_year') && /^\d{4}/.test(row.birthdate)) row.born = row.birthdate.slice(0, 4);
+    if (!has('birthdate')) {
+      const previous = horseArchiveValue(base, 'birthdate', base.birthdate);
+      row.birthdate = /^\d{4}$/.test(row.born) && /^\d{4}/.test(previous) ? previous.replace(/^\d{4}/, row.born) : '';
+    }
+    row.born ??= horseArchiveValue(base, 'birth_year', base.born) || '';
+    row.facts = updateFact(row.facts || [], horseFacts.birthdate, row.birthdate || (row.born && row.born + ' 年'));
+    row.facts = updateFact(row.facts, horseFacts.birth_year, row.born, false);
+  }
+  return row;
+}
+
+function racingIntro(row) {
+  const profile = Object.values(row.identities || {})[0];
+  return paragraphText(row.paragraphs?.[0]) || row.description || paragraphText(profile?.paragraphs?.[0]) || profile?.description;
+}
+
+function applyRacingProfile(base, patch, sharedIntro = racingIntro(base)) {
+  const row = { ...base };
+  for (const [key, , target] of racingNames) {
+    if (Object.hasOwn(patch, key)) row[target] = patch[key];
+  }
+  if (Object.hasOwn(patch, 'description') && Array.isArray(base.paragraphs)) {
+    const first = base.paragraphs[0];
+    const replacesFirst = paragraphText(first) === sharedIntro;
+    const rest = replacesFirst ? base.paragraphs.slice(1) : base.paragraphs;
+    const intro = replacesFirst && typeof first === 'object' ? { ...first, text: row.description } : { text: row.description };
+    row.paragraphs = row.description ? [intro, ...rest] : rest;
+  }
+  for (const [key, labels] of Object.entries(archiveFacts)) {
+    if (!Object.hasOwn(patch, key)) continue;
+    row[key] = patch[key];
+    if (base.facts) row.facts = updateFact(row.facts, labels, row[key]);
+    if (base.hero_facts) row.hero_facts = updateFact(row.hero_facts, labels, row[key], false);
+  }
+  if (base.identities) {
+    row.identities = Object.fromEntries(Object.entries(base.identities).map(([role, profile]) =>
+      [role, applyRacingProfile(profile, patch, sharedIntro)]));
+  }
+  return row;
+}
+
 function applyFields(kind, base, patch) {
   if (!patch) return base;
+  if (kind === 'horse' && base.kind === 'horses') return applyHorseArchive(base, patch);
+  if (kind !== 'horse' && Object.hasOwn(racingDirectories, kind)) return applyRacingProfile(base, patch);
   const row = { ...base };
   for (const [key, , target] of fields[kind]) {
     if (!Object.hasOwn(patch, key)) continue;
@@ -224,7 +358,7 @@ function renderCharacterDetail(detail, patch) {
 
 const empty = { revision: '', rows: [], entities: new Map() };
 
-function createEditorial({ store, dataDir, catalogStore, animeStore, horseStore, loadNews }) {
+function createEditorial({ store, dataDir, catalogStore, animeStore, horseStore, racingStore, loadNews }) {
   const snapshot = () => store?.editorialSnapshot() || empty;
   const sources = new Map();
   async function characterSource(file) {
@@ -243,6 +377,10 @@ function createEditorial({ store, dataDir, catalogStore, animeStore, horseStore,
 
   async function base(kind, id) {
     if (kind === 'anime') return (await animeStore.load()).works.find(row => row.id === id);
+    if (Object.hasOwn(racingDirectories, kind) && racingStore) {
+      const result = await racingStore.query(new URLSearchParams({ kind: racingDirectories[kind], id }), { editorial: null });
+      if (result?.item || kind !== 'horse') return result?.item;
+    }
     if (kind === 'horse') return (await horseStore.detail(id))?.horse;
     if (kind === 'news') return loadNews(id);
     const catalog = await catalogStore.get();
@@ -271,6 +409,13 @@ function createEditorial({ store, dataDir, catalogStore, animeStore, horseStore,
   function baseValues(kind, row) {
     return Object.fromEntries(fields[kind].map(([key, , target]) => {
       let value = target.split('.').reduce((obj, part) => obj?.[part], row);
+      if (kind === 'horse' && row?.kind === 'horses') value = horseArchiveValue(row, key, value);
+      if (kind !== 'horse' && Object.hasOwn(racingDirectories, kind) && row) {
+        const profile = Object.values(row.identities || {})[0];
+        if (key === 'description') value = racingIntro(row);
+        if (archiveFacts[key]) value ||= factValue(row, archiveFacts[key]) || profile?.[key] ||
+          (profile && factValue(profile, archiveFacts[key]));
+      }
       if (kind === 'venue') {
         if (key === 'name_zh') value = row?.display_name || value || row?.name;
         if (key === 'name' && !value) value = row?.name_ja || row?.name_en || row?.name_raw;
@@ -328,4 +473,4 @@ function createEditorial({ store, dataDir, catalogStore, animeStore, horseStore,
   return { snapshot, apply, base, baseValues, characterScript };
 }
 
-module.exports = { schema, validatePatch, createEditorial };
+module.exports = { schema, validatePatch, createEditorial, racingKinds };

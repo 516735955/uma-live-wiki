@@ -49,6 +49,7 @@ export function registerAccountControls(app, routes) {
   app.component('account-actions', {
     props: { kind: String, entity: String, title: String },
     setup(props) {
+      const root = Vue.getCurrentInstance().proxy.$root;
       const canFavorite = Vue.computed(() => favoriteKinds.has(props.kind));
       const canEdit = Vue.computed(() => Boolean(account.user?.maintainer && account.editMode));
       const current = Vue.computed(() => canFavorite.value ? accountItem(props.kind, props.entity) : null);
@@ -71,7 +72,8 @@ export function registerAccountControls(app, routes) {
       function checkPendingEdit() {
         const pending = editorialState.pendingTarget;
         if (!pending || !account.user?.maintainer) return;
-        if (pending.kind === props.kind && String(pending.entity) === String(props.entity)) {
+        const isRacingTarget = root.racingAccountKind === props.kind && root.racingTargetId === pending.entity;
+        if (pending.kind === props.kind && (String(pending.entity) === String(props.entity) || isRacingTarget)) {
           editorialState.pendingTarget = null;
           setEditMode(true);
           void openEditorial(props.kind, props.entity, props.title, pending.submission || null);

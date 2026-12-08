@@ -65,6 +65,9 @@ const atomicKinds = {
   'database/characters': 'character', 'database/voice-actors': 'voice',
   'music/songs': 'song', 'music/albums': 'album', events: 'event',
   'database/anime': 'anime', 'database/horses': 'horse', 'database/venues': 'venue', news: 'news',
+  'database/race-series': 'racing_event', 'database/racing-people': 'racing_person',
+  'database/jockeys': 'racing_person', 'database/trainers': 'racing_person',
+  'database/farms': 'racing_farm', 'database/clubs': 'racing_club', 'database/racecourses': 'racing_course',
 };
 
 function parseAtomicTarget(pagePath) {
@@ -215,11 +218,11 @@ function accountConfig(env, root) {
   return { ...config, file: filePath, secure };
 }
 
-function createAccountService({ config, catalogStore, animeStore, horseStore, dataDir, loadNews, sendCode,
+function createAccountService({ config, catalogStore, animeStore, horseStore, racingStore, dataDir, loadNews, sendCode,
   clock = () => Math.floor(Date.now() / 1000) }) {
   const store = config ? openAccountStore(config.file, config.secret, clock) : null;
   if (store) store.seedAccounts(defaultMaintainers, config.initialMaintainerPassword);
-  const editorial = createEditorial({ store, dataDir, catalogStore, animeStore, horseStore, loadNews });
+  const editorial = createEditorial({ store, dataDir, catalogStore, animeStore, horseStore, racingStore, loadNews });
   const challenges = store && accountChallenges(config.secret, clock, store.consumeChallenge);
   const catalog = config ? createAccountCatalog({ catalogStore, editorial }) : null;
   const deliver = sendCode || (config?.mailKey && createCodeMailer(config.mailKey, config.from));
@@ -412,12 +415,13 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, da
           const kind = method === 'GET' ? query.get('kind') : body.kind;
           const rawEntity = method === 'GET' ? query.get('entity') : body.entity;
           check(typeof kind === 'string' && Object.hasOwn(schema, kind) && validEntityId(rawEntity), 400, '资料条目无效。');
-          const entity = kind === 'news' && /^[1-9]\d*$/.test(rawEntity) ? 'official-' + rawEntity : rawEntity;
+          const requested = kind === 'news' && /^[1-9]\d*$/.test(rawEntity) ? 'official-' + rawEntity : rawEntity;
+          const base = await editorial.base(kind, requested);
+          const entity = kind.startsWith('racing_') || base?.kind === 'horses' ? base?.id || requested : requested;
           if (method === 'GET') {
-            const baseRow = await editorial.base(kind, entity);
             return send(200, {
               kind, entity, allowedFields: schema[kind],
-              base: editorial.baseValues(kind, baseRow),
+              base: editorial.baseValues(kind, base),
               ...store.editorialState(kind, entity),
             });
           }
@@ -428,7 +432,6 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, da
             check(Number.isSafeInteger(id) && id > 0, 400, '订正记录编号无效。');
             resolution = { id, reply: clean(body.resolveReply, 2000) };
           }
-          const base = await editorial.base(kind, entity);
           check(base, 404, '该资料条目不存在。');
           check(store.userForToken(token), 401, '请先登录。');
           const edited = store.editEditorial(kind, entity, body.patch, editorial.baseValues(kind, base), user.email, resolution);

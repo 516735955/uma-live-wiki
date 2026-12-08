@@ -363,6 +363,8 @@ export const tabsTemplate = `
       <div v-else id="racing-pedigree"></div>
     </section>
 
+    <related-news v-if="racingTab==='news' && racingKind==='horses' && racingContent.cid" type="character" :entity-id="racingContent.cid"></related-news>
+
     <section v-if="racingTab==='anime'" class="entity-section">
       <div class="event-catalog racing-list-catalog">
         <a v-for="anime in racingAnime" :key="anime.unit_id+':'+(anime.edition||'')" class="event-catalog-row racing-catalog-row" :href="routes.anime(anime.work_id,anime.unit_id)" @click="racingLink($event,$event.currentTarget.href)">

@@ -3,6 +3,8 @@ import { racingRequestPath } from "/uma_tools/frontend/requests.js";
 
 const paths = { hub: 'racing', awards: 'awards', events: 'race-series', races: 'races', people: 'racing-people', farms: 'farms', clubs: 'clubs', courses: 'racecourses', horses: 'horses' };
 const labels = { hub: '赛场', awards: '年度表彰', events: '赛事', races: '赛事', people: '人物', farms: '牧场', clubs: '俱乐部', courses: '赛马场', horses: '原型马' };
+const accountKinds = { horses: 'horse', events: 'racing_event', people: 'racing_person',
+  farms: 'racing_farm', clubs: 'racing_club', courses: 'racing_course' };
 const defaultTab = kind => kind === 'races' ? 'results' : kind === 'events' ? 'records' : 'profile';
 const isRaceReplay = source => /回放|视频|映像/.test(source.label || '');
 
@@ -67,7 +69,7 @@ export function createRacing(deps) {
   const searchText = value => (window.UmaSearch?.normalize ? window.UmaSearch.normalize(value) : String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()).replace(/[‘’]/g, "'").replace(/[‐‑‒–—−－]/g, '-').replace(/・/g, '·');
   const racingFiltered = deps.computed(() => Boolean(racingQuery.value || Object.values(racingFilter.value).some(Boolean)));
   const racingRecordsFiltered = deps.computed(() => Boolean(racingRecordQuery.value || racingRecordHorse.value || racingRecordYear.value || racingRecordPlace.value));
-  const racingSectionLabel = deps.computed(() => ({ profile: '资料', results: '赛果', records: '比赛记录', pedigree: '血统资料', tracks: '赛道资料', related: '关联原型马', visits: '见学资料', anime: '关联动画' }[racingTab.value] || '栏目资料'));
+  const racingSectionLabel = deps.computed(() => ({ profile: '资料', results: '赛果', records: '比赛记录', pedigree: '血统资料', tracks: '赛道资料', related: '关联原型马', visits: '见学资料', anime: '关联动画', news: '相关新闻' }[racingTab.value] || '栏目资料'));
   const racingNode = deps.ref(''), racingHonorId = deps.ref('');
   const racingPrizesOpen = deps.ref(false), racingSummaryOpen = deps.ref(false);
   const racingFailedCover = deps.ref('');
@@ -97,6 +99,7 @@ export function createRacing(deps) {
   }
   const racingIsCardDirectory = deps.computed(() => ['people', 'farms', 'clubs', 'courses'].includes(racingKind.value));
   const racingLabel = deps.computed(() => racingKind.value === 'people' && racingRole.value ? (racingRole.value === 'trainer' ? '调教师' : '骑手') : labels[racingKind.value]);
+  const racingAccountKind = deps.computed(() => accountKinds[racingKind.value] || '');
 
   const racingContent = deps.computed(() => {
     const item = racingDetail.value;
@@ -434,6 +437,7 @@ export function createRacing(deps) {
     if (racingKind.value === 'people' && racingRole.value === 'jockey' && item.records?.length) tabs.push({ id: 'records', label: '骑乘记录' });
     if (item.visits?.length) tabs.push({ id: 'visits', label: '见学' });
     if (item.anime?.length) tabs.push({ id: 'anime', label: '关联动画' });
+    if (racingKind.value === 'horses' && item.cid) tabs.push({ id: 'news', label: '相关新闻' });
     return tabs;
   });
 
@@ -997,7 +1001,7 @@ export function createRacing(deps) {
     racingCardId, racingCardError, racingCardLoading, racingCardStack, racingCardBack,
     racingOpenHonors, racingToggleHonor, racingPedigreeError, racingFiltered, racingRecordsFiltered, racingSectionLabel, racingClearQuery, racingClearSearch, racingClearRecords,
     racingSummaryOpen, racingToggleSummary, racingPrizesOpen, racingTogglePrizes,
-    racingActive, racingKind, racingDetail, racingTargetId, racingContent, racingCover, racingAnime, racingList, racingTotal,
+    racingActive, racingKind, racingAccountKind, racingDetail, racingTargetId, racingContent, racingCover, racingAnime, racingList, racingTotal,
     racingPage, racingPageCount, racingPages, racingQuery, racingQueryInput, racingTab, racingRole, racingRow, racingCard, racingCardGroups,
     racingError, racingLoading, racingFilters, racingFilter, racingLabel, racingTabs, racingPath, racingHref,
     racingIsRoute, loadRacingRoute, restoreRacingState, resetRacing, racingLink, racingSetTab, racingFactHref, racingSetRole,

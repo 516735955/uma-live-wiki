@@ -44,9 +44,10 @@ const { previewStore, localImageLoader } = require('./image-previews');
 const previewImage = previewStore(path.join(DATA_DIR, 'news_image_cache', 'previews'), PYTHON_BIN);
 const loadLocalPreview = localImageLoader(ROOT, previewImage);
 const services = {};
-services.account = createAccountService({ config: accountOptions, catalogStore, animeStore, horseStore,
+services.account = createAccountService({ config: accountOptions, catalogStore, animeStore, horseStore, racingStore,
   dataDir: DATA_DIR, loadNews: key => services.news.editorialBase(key) });
 const editorial = accountOptions ? services.account.editorial : undefined;
+racingStore.editorial = editorial;
 services.static = require("./server-static").createService({
   path, ROOT, fs, zlib, pipeline,
   racingStore,

@@ -32,11 +32,6 @@ const directSelectors = {
     ['format', '.anime-entity-detail .entity-kind'],
     ['synopsis', '.anime-entity-detail .anime-summary'],
   ],
-  horse: [
-    ['name_zh', '.horse-entity-detail h1'],
-    ['name_ja', '.horse-entity-detail .entity-reading'],
-    ['sex', '.horse-entity-detail .entity-kind'],
-  ],
   venue: [
     ['name_zh', '.venue-entity-detail h1'],
     ['name', '.venue-entity-detail .entity-reading'],
@@ -69,14 +64,6 @@ const factBindings = {
     container: '.anime-entity-detail .entity-meta',
     map: { '片长': 'duration' },
   },
-  horse: {
-    container: '.horse-entity-detail .horse-meta',
-    map: {
-      '父': 'sire', '母': 'dam', '外祖父': 'damsire', '马主': 'owner', '育马者': 'breeder',
-      '产地': 'facts_country', '牧场': 'farm', '练马师': 'trainer', '马房': 'stable',
-      '战绩': 'record', '赏金': 'earnings', '登录': 'registration',
-    },
-  },
   venue: {
     container: '.venue-entity-detail dl',
     map: {
@@ -86,6 +73,26 @@ const factBindings = {
     },
   },
 };
+
+const racingSelectors = [
+  ['name_zh', '.racing-detail h1'],
+  ['name_ja', '.racing-detail .entity-reading [lang="ja"]'],
+  ['name_en', '.racing-detail .entity-reading [lang="en"]'],
+  ['description', '.racing-detail .entity-section > .horse-paragraph:first-of-type'],
+];
+const racingFactBindings = {
+  container: '.racing-detail dl:is(.entity-meta, .profile-facts)',
+  map: {
+    '生日': 'birthdate', '出生年份': 'birth_year', '毛色': 'coat', '产地': 'country', '去世': 'death',
+    '父亲': 'sire', '母亲': 'dam', '外祖父': 'damsire', '马主': 'owner', '生产者': 'breeder',
+    '牧场': 'farm', '调教师': 'trainer', '厩舍／训练基地': 'stable', '生涯成绩': 'record',
+    '总赏金': 'earnings', 'JRA 登记注销': 'registration',
+    '国家／地区': 'country', '国家': 'country', '国籍': 'country', '地区': 'region',
+    '所在地': 'region', '活动地区': 'region', '状态': 'status', '经营状态': 'status',
+    '历史状态': 'status', '场地状态': 'status',
+  },
+};
+const isRacing = kind => kind === 'horse' || kind.startsWith('racing_');
 
 let boundNodes = [];
 
@@ -136,7 +143,7 @@ function bindInlineNodes(kind, fields) {
   unbindInlineNodes(false);
   const fieldMap = new Map(fields.map(f => [f.key, f]));
 
-  for (const [key, selector] of directSelectors[kind] || []) {
+  for (const [key, selector] of (isRacing(kind) ? racingSelectors : directSelectors[kind]) || []) {
     const field = fieldMap.get(key);
     if (!field) continue;
     const el = document.querySelector('.container ' + selector);
@@ -145,7 +152,7 @@ function bindInlineNodes(kind, fields) {
     attachEditableNode(el, field);
   }
 
-  const factSpec = factBindings[kind];
+  const factSpec = isRacing(kind) ? racingFactBindings : factBindings[kind];
   if (factSpec) {
     document.querySelectorAll('.container ' + factSpec.container + ' dt').forEach(dt => {
       const label = (dt.textContent || '').trim();
@@ -178,6 +185,8 @@ export async function openEditorial(kind, entity, title, submission = null) {
   try {
     const params = new URLSearchParams({ kind, entity: String(entity) });
     const data = await accountRequest('/editorial?' + params);
+    if (!editorialState.open || editorialState.kind !== kind || editorialState.entity !== String(entity) ||
+        editorialState.path !== location.pathname) return;
     editorialState.fields = data.allowedFields || [];
     editorialState.base = data.base || {};
     editorialState.overrides = data.overrides || {};
@@ -215,6 +224,7 @@ export function registerEditorialDock(app) {
           root.eventDetail?.id,
           root.animeDetail?.id,
           root.horseDetail?.id,
+          root.racingContent?.id,
           root.venueDetail?.id,
           root.newsDetail?.announce_id,
         ],
@@ -225,6 +235,11 @@ export function registerEditorialDock(app) {
           }
         },
       );
+      Vue.watch(() => [root.racingTab, root.racingRole], () => {
+        if (editorialState.open && !editorialState.loading && isRacing(editorialState.kind)) {
+          bindInlineNodes(editorialState.kind, editorialState.fields);
+        }
+      }, { flush: 'post' });
 
       const dirtyKeys = Vue.computed(() => {
         const changed = [];

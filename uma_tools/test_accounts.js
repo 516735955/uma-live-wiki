@@ -185,7 +185,8 @@ async function startServer(db, options = {}) {
       }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10_000),
     });
     const data = await response.json();
-    assert.equal(response.status, code, method + ' ' + endpoint + ' ' + JSON.stringify(data).slice(0, 220));
+    assert.equal(response.status, code, method + ' ' + endpoint + ' ' + JSON.stringify(data).slice(0, 220) +
+      (response.status >= 500 ? '\n' + stderr : ''));
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
     return { data, cookie: response.headers.get('set-cookie')?.split(';')[0], headers: response.headers };
   }
@@ -454,6 +455,13 @@ async function apiTest(dir) {
     };
     const venues = await get('/api/catalog/venues');
     const venueId = venues.items[0].id;
+    const racingTargets = [
+      ['racing_event', 'events', 'race-series', 'event-ミモザ賞'],
+      ['racing_person', 'people', 'racing-people', 'person-手塚貴久'],
+      ['racing_farm', 'farms', 'farms', 'farm-0000001016'],
+      ['racing_club', 'clubs', 'clubs', 'yushun'],
+      ['racing_course', 'courses', 'racecourses', 'course-105'],
+    ];
     const routeTargets = [
       ['character', 'specialweek', '/database/characters/specialweek/songs'],
       ['voice', 'va-0020', '/database/voice-actors/va-0020'],
@@ -464,6 +472,7 @@ async function apiTest(dir) {
       ['horse', 'saintlite', '/database/horses/saintlite'],
       ['venue', venueId, '/database/venues/' + encodeURIComponent(venueId)],
       ['news', '155', '/news/155'],
+      ...racingTargets.map(([kind, , route, id]) => [kind, id, '/database/' + route + '/' + encodeURIComponent(id)]),
     ];
     for (const [kind, entity, pathname] of routeTargets) {
       assert.deepEqual(parseAtomicTarget(pathname + '/?test=1#fragment'), { kind, entity });
@@ -495,6 +504,54 @@ async function apiTest(dir) {
       for (const { id: auditId } of edited.history) await rollback(auditId);
       assert.deepEqual((await readEdit(kind, id)).overrides, {}, kind);
       assert.deepEqual(select(await get(endpoint)), original, kind);
+    }
+    const racingEndpoint = (kind, args) => '/api/catalog/racing?' + new URLSearchParams({ kind, ...args });
+    const horseEndpoint = racingEndpoint('horses', { id: 'saintlite' });
+    const horseOriginal = (await get(horseEndpoint)).item;
+    const horseEditor = await readEdit('horse', horseOriginal.id);
+    assert.equal(horseEditor.base.birthdate, new Map(horseOriginal.facts).get('生日'));
+    assert.ok(horseEditor.base.summary);
+    const horsePatch = { name_zh: '原型马修订样本', birthdate: '1940-04-03', sex: 'gelding', coat: '栗毛',
+      country: '测试产地', death: '1965-10-01', summary: '简介修订\n第二段' };
+    const horseSaved = (await editEntity('horse', horseOriginal.id, horsePatch)).data;
+    const horseEdited = (await get(horseEndpoint)).item;
+    const horseFacts = new Map(horseEdited.facts);
+    assert.equal(horseEdited.born, '1940');
+    assert.equal(horseFacts.get('生日'), horsePatch.birthdate);
+    assert.equal(horseFacts.get('性别'), '阉马');
+    assert.equal(horseFacts.get('毛色'), horsePatch.coat);
+    assert.equal(horseFacts.get('产地'), horsePatch.country);
+    assert.equal(horseFacts.get('去世'), horsePatch.death);
+    assert.equal(horseEdited.paragraphs.find(row => row.title === '简介').text, '简介修订');
+    assert.deepEqual(horseEdited.records, horseOriginal.records);
+    const horseIndex = await get('/api/catalog/horses?' + new URLSearchParams({ q: horsePatch.name_zh }));
+    assert.equal(horseIndex.items[0].id, horseOriginal.id);
+    for (const { id } of horseSaved.history.filter(row => Object.hasOwn(horsePatch, row.field)).slice(0, Object.keys(horsePatch).length)) await rollback(id);
+    assert.deepEqual((await get(horseEndpoint)).item, horseOriginal);
+
+    for (const [kind, directory, route, id] of racingTargets) {
+      const endpoint = racingEndpoint(directory, { id });
+      const original = await get(endpoint);
+      const before = await other.requestPublic(endpoint);
+      const patch = { name_zh: '赛场修订样本', name_ja: '編集名', name_en: 'Archive edit', description: '档案首段修订', country: '测试地区' };
+      assert.equal((await readEdit(kind, id)).base.name_zh, original.item.zh);
+      await editEntity(kind, id, { records: '禁止编辑的赛果' }, { code: 400 });
+      const edited = (await editEntity(kind, id, patch)).data;
+      const response = await other.requestPublic(endpoint, { headers: { 'If-None-Match': before.headers.get('etag') } });
+      assert.equal(response.status, 200, kind);
+      const { item } = await response.json();
+      assert.deepEqual([item.zh, item.ja, item.en, item.description, item.country],
+        [patch.name_zh, patch.name_ja, patch.name_en, patch.description, patch.country], kind);
+      assert.deepEqual(item.records, original.item.records, kind);
+      const list = await get(racingEndpoint(directory, { q: patch.name_zh, country: patch.country }));
+      assert.equal(list.items[0].id, id, kind);
+      const page = await other.requestPublic('/zh-Hans/database/' + route + '/' + encodeURIComponent(id));
+      assert.equal(page.status, 200, kind);
+      assert.match(await page.text(), /赛场修订样本/, kind);
+      for (const { id } of edited.history) await rollback(id);
+      assert.deepEqual((await get(endpoint)).item, original.item, kind);
+      const refreshed = await get(racingEndpoint(directory, { q: patch.name_zh }));
+      assert.equal(refreshed.total, 0, kind);
     }
     await editEntity('song', songId, { title_zh: '测试歌曲' });
     const overwritten = (await editEntity('song', songId, { title_zh: '第二次修改' })).data;
@@ -594,7 +651,7 @@ async function apiTest(dir) {
     const later = await start(db, { offset: 301_000 });
     assert.equal((await passwordLogin(later, 'alaemiryoung@163.com', 'newpass99')).data.user.email, 'alaemiryoung@163.com');
     await passwordLogin(later, 'alaemiryoung@163.com', 'wrong', 401);
-    console.log('Account API: authentication, profile migration, avatar processing and cleanup, review counts and targets, nine editorial kinds, export/delete, snapshot and restore passed.');
+    console.log('Account API: authentication, profiles, review, editorial overrides and racing index refresh, export/delete, snapshot and restore passed.');
   } finally { await Promise.all(handles.map(server => server.close())); }
 }
 

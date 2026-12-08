@@ -16,8 +16,9 @@ export const heroTemplate = `
         </template>
       </div>
       <h1>{{ racingKind==='races' && racingContent.date ? racingContent.date.slice(0,4)+'年 '+racingContent.zh : racingContent.zh }}</h1>
+      <account-actions v-if="racingAccountKind" :kind="racingAccountKind" :entity="racingContent.id" :title="racingContent.zh"></account-actions>
       <p v-if="racingOriginalNameList(racingContent).length" class="entity-reading">
-        <span v-for="(alt,idx) in racingOriginalNameList(racingContent)" :key="alt" :class="{'racing-alt-gap': idx>0}">{{ alt }}</span>
+        <span v-for="(alt,idx) in racingOriginalNameList(racingContent)" :key="alt" :class="{'racing-alt-gap': idx>0}" :lang="alt===String(racingContent.ja || '').trim() ? 'ja' : 'en'">{{ alt }}</span>
       </p>
 
       <dl v-if="racingHeroFacts.length" class="entity-meta">

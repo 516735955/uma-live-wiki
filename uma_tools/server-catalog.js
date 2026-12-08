@@ -2,7 +2,7 @@
 exports.createService = function (deps) {
   const editorial = deps.editorial;
   const listKinds = {
-    events: 'event', venues: 'venue', songs: 'song', albums: 'album', horses: 'horse', 'voice-actors': 'voice',
+    events: 'event', venues: 'venue', songs: 'song', albums: 'album', 'voice-actors': 'voice',
   };
   const collections = { works: 'anime', songs: 'song', catalog_songs: 'song', events: 'event', albums: 'album', voice_actors: 'voice' };
   function applyEditorial(path, result, state) {
@@ -74,6 +74,7 @@ exports.createService = function (deps) {
 
   async function handleCatalogApi(req, res, urlPath, params) {
     try {
+      const state = editorial?.snapshot();
       let result;
       if (urlPath === "/api/catalog/anime") {
         const scope = params.get("scope") || "index";
@@ -165,16 +166,16 @@ exports.createService = function (deps) {
       else if (urlPath === "/api/catalog/voice-actors")
         result = await deps.catalogStore.voices(params);
       else if (urlPath === "/api/catalog/horses")
-        result = await deps.horseStore.index(params);
+        result = await deps.horseStore.index(params, editorial && (row => editorial.apply('horse', row, row.id, state)));
       else if (urlPath === "/api/catalog/horse") {
         result = await deps.horseStore.detail(params.get("id"));
         if (result && deps.racingStore) {
-          const racing=await deps.racingStore.query(new URLSearchParams({kind:'horses',id:params.get('id')})).catch(()=>null);
+          const racing=await deps.racingStore.query(new URLSearchParams({kind:'horses',id:params.get('id')}), { editorial, state }).catch(()=>null);
           if(racing) result={...result,racing:racing.item,card_id:racing.card_id,race_id:racing.race_id,build_id:result.build_id+':'+racing.build_id};
         }
       }
       else if (urlPath === "/api/catalog/racing")
-        result = await deps.racingStore.query(params);
+        result = await deps.racingStore.query(params, { editorial, state });
       else if (urlPath === "/api/catalog/appearance") {
         const type = params.get("type");
         if (type !== "character" && type !== "voice_actor") {
@@ -189,7 +190,6 @@ exports.createService = function (deps) {
         deps.sendJson(res, 404, { error: "unknown catalog endpoint" });
         return;
       }
-      const state = editorial?.snapshot();
       sendCatalogResult(req, res, applyEditorial(urlPath, result, state), req.url, state?.revision);
     } catch (error) {
       deps.sendJson(res, 503, { error: "catalog temporarily unavailable" });

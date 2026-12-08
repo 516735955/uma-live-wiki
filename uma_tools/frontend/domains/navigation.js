@@ -256,6 +256,7 @@ export function createNavigation(deps) {
     title: "",
     entry: "",
     field: "",
+    racingContext: false,
     body: "",
     src: "",
     contact: "",
@@ -429,18 +430,22 @@ export function createNavigation(deps) {
     if (fix.page && fix.page !== fixAutoPage) return;
     const racingTarget = deps.racingActive.value && deps.racingTargetId.value;
     const detail = deps.racingDetail.value;
+    const awards = deps.racingActive.value && deps.racingKind.value === 'awards';
+    fix.racingContext = Boolean(detail || racingTarget || awards);
     if (detail || racingTarget) {
       fix.entry=[detail?.date,detail?.zh || racingTarget].filter(Boolean).join(' ');
-      fix.title=deps.racingLabel.value;
+      fix.title=deps.racingKind.value === 'people' && !deps.racingRole.value ? '骑手' : deps.racingLabel.value;
       const row=deps.racingContent.value?.entrants?.find(row=>row.row_id===deps.racingRow.value);
       if (!detail) fix.field='';
       else if (deps.racingCard.value) fix.field='参赛马资料 '+deps.racingCard.value.zh;
       else if (row) fix.field=['赛果', row.zh, row.number!=null ? '马号 '+row.number : ''].filter(Boolean).join(' ');
-      else fix.field={profile:'资料',records:'比赛记录',pedigree:'血统',images:'图片',anime:'关联动画',visits:'见学',tracks:'赛道',related:'关联赛马娘',results:'赛果'}[deps.racingTab.value];
+      else fix.field={profile:'资料',records:'比赛记录',pedigree:'血统',images:'图片',anime:'关联动画',visits:'见学',tracks:'赛道',related:'关联赛马娘',results:'赛果',news:'相关新闻'}[deps.racingTab.value] || '';
+    } else if (awards) {
+      fix.entry=''; fix.title='年度表彰'; fix.field='';
     } else if (isAtomicView()) {
       fix.entry=''; fix.title=''; fix.field='';
     }
-    if (isAtomicView() || racingTarget) {
+    if (isAtomicView() || racingTarget || awards) {
       fix.page = window.location.href;
       fixAutoPage = fix.page;
     }

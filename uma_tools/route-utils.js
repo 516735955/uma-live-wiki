@@ -124,7 +124,11 @@
       const allowed = sections[group === 'characters' ? 'character' : 'voiceActor'];
       return !section || !unit && allowed.includes(normalizeSection(section));
     }
-    if (area === 'database') return ['venues', 'horses', 'jockeys', 'staff', 'other', 'relationships'].includes(group) && !section;
+    if (area === 'database') {
+      if (['racing', 'awards'].includes(group)) return !id;
+      return ['venues', 'horses', 'jockeys', 'staff', 'other', 'relationships',
+        'race-series', 'races', 'racing-people', 'trainers', 'farms', 'clubs', 'racecourses'].includes(group) && !section;
+    }
     if (area === 'resources') return group === 'videos' && !id;
     if (area === 'contribute') return ['contact', 'fix'].includes(group) && !id;
     if (area === 'account') return (!group || ['login', 'progress', 'follows', 'notifications', 'submissions', 'settings', 'review'].includes(group)) && !id;

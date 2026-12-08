@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const SearchText = require('./search-text');
+const { racingKinds } = require('./editorial-overrides');
 const KINDS = new Set(['events','races','people','farms','clubs','courses','cards','horses']);
 const DIRECTORY_KINDS = new Set(['events','races','people','farms','clubs','courses']);
 const GRADE_ORDER = ['GI','GII','GIII','JpnI','JpnII','JpnIII','L','地方重赏','OP','特别赛','条件赛','新马·未胜利'];
@@ -96,7 +97,7 @@ async function loadRacingIndex(file, cardsFile, cardFile, indexName) {
 
 class RacingStore {
   constructor(directory) { this.file = path.join(directory,'racing','catalog.json'); this.cardsFile = path.join(directory,'racing','cards.json'); this.snapshot = null; this.loading = null; }
-  async indexedDetail(kind, id, node = null, raceSearch = false) {
+  async indexedDetail(kind, id, node = null) {
     const overview = kind === 'hub' || kind === 'awards';
     const directory = !id && DIRECTORY_KINDS.has(kind);
     if (this.snapshot || (!directory && !overview && ((!id && !node) || !KINDS.has(kind)))) return null;
@@ -106,10 +107,10 @@ class RacingStore {
       if (kind === 'cards') cardFile = await fs.promises.open(this.cardsFile, 'r');
       const [catalog, cards] = await Promise.all([file.stat(), cardFile ? cardFile.stat() : fs.promises.stat(this.cardsFile)]);
       const signature = [catalog.mtimeMs,catalog.size,cards.mtimeMs,cards.size].join(':');
-      const slot = raceSearch ? 'raceSearchIndex' : directory ? 'directoryIndex' : cardFile ? 'cardIndex' : 'detailIndex';
+      const slot = directory ? 'directoryIndex' : cardFile ? 'cardIndex' : 'detailIndex';
       let cache = this[slot];
       if (cache?.signature !== signature) {
-        const name = raceSearch ? 'race_search_index.json' : directory ? 'directory_index.json' : cardFile ? 'card_index.json' : 'detail_index.json';
+        const name = directory ? 'directory_index.json' : cardFile ? 'card_index.json' : 'detail_index.json';
         cache = this[slot] = {signature, pending:loadRacingIndex(file, this.cardsFile, cardFile, name)};
       }
       let index;
@@ -118,20 +119,6 @@ class RacingStore {
         throw error;
       }
       if (directory) {
-        if (raceSearch) {
-          const lists = index?.lists;
-          if (!isMap(lists?.years) || !isMap(lists.events) || !Array.isArray(lists.filter_rows)) return null;
-          cache.years ??= new Map();
-          cache.facets ??= new Map();
-          let snapshot = cache.years.get(raceSearch);
-          if (!snapshot) {
-            const races = own(lists.years, raceSearch);
-            snapshot = {signature, value:{events:lists.events, races:races || {}}, facetRows:lists.filter_rows,
-              directories:new Map(), facets:cache.facets, searchFields:new WeakMap()};
-            if (races) cache.years.set(raceSearch, snapshot);
-          }
-          return snapshot;
-        }
         if (!cache.snapshot && index && [...DIRECTORY_KINDS].every(key => isMap(index.lists?.[key]))) {
           cache.snapshot = {signature, value:index.lists, searchFields:new WeakMap(), facets:new Map(), directories:new Map()};
         }
@@ -197,18 +184,40 @@ class RacingStore {
       try{return await pending.promise;}finally{if(this.loading===pending)this.loading=null;}
     } catch (error) { if (this.snapshot) return this.snapshot; throw error; }
   }
-  async query(params) {
+  editedDirectory(snapshot, editorial, state) {
+    const rows = state?.rows.filter(row => Object.values(racingKinds).includes(row.kind));
+    if (!rows?.length) return snapshot;
+    if (snapshot.edited?.revision === state.revision) return snapshot.edited;
+    const value = { ...snapshot.value };
+    for (const [kind, entityKind] of Object.entries(racingKinds)) {
+      const ids = new Set(rows.filter(row => row.kind === entityKind).map(row => row.entity));
+      if (!ids.size || !isMap(value[kind])) continue;
+      const edited = { ...value[kind] };
+      for (const id of ids) {
+        const item = own(edited, id);
+        if (item) edited[id] = editorial.apply(entityKind, item, id, state);
+      }
+      value[kind] = edited;
+    }
+    return snapshot.edited = { value, signature: snapshot.signature, revision: state.revision,
+      searchFields: new WeakMap(), facets: new Map(), directories: new Map() };
+  }
+
+  async query(params, { editorial = this.editorial, state = editorial?.snapshot() } = {}) {
     const kind = params.get('kind') || 'events';
     const year = kind === 'races' && /^\d{4}$/.test(params.get('year')) ? params.get('year') : '';
-    const raceSearch = Boolean(year && params.get('view') === 'directory' && !params.get('id') && !params.get('role'));
-    const direct = await this.indexedDetail(kind, params.get('id'), kind === 'cards' ? params.get('node') : null, raceSearch && year);
+    const entityKind = own(racingKinds, kind);
+    const prepareItem = item => {
+      const edited = entityKind ? editorial?.apply(entityKind, item, item.id, state) : null;
+      const detail = dedupeItemImages(edited || item);
+      return kind === 'events' && !detail.grade ? { ...detail, grade: inferEventGrade(detail) } : detail;
+    };
+    const direct = await this.indexedDetail(kind, params.get('id'), kind === 'cards' ? params.get('node') : null);
     if (direct?.prototype_id) return direct;
-    if (direct?.item) {
-      direct.item = dedupeItemImages(direct.item);
-      if (kind === 'events' && !direct.item.grade) direct.item.grade = inferEventGrade(direct.item);
-      return direct;
-    }
-    const {value,signature,searchFields,facets,directories} = direct || await this.read();
+    if (direct?.item) return { ...direct, item: prepareItem(direct.item) };
+    const snapshot = direct || await this.read();
+    const {value,signature,searchFields,facets,directories} = !params.get('id') && DIRECTORY_KINDS.has(kind)
+      ? this.editedDirectory(snapshot, editorial, state) : snapshot;
 
     if (kind === 'hub') {
       const horses = Object.values(value.horses || {});
@@ -317,12 +326,8 @@ class RacingStore {
       const node=own(value.lookup,id);
       if(kind==='cards' && node?.prototype_id)return {build_id:signature,prototype_id:node.prototype_id};
       const aliasMaps={cards:value.card_aliases,people:value.people_aliases,events:value.event_aliases,races:value.race_aliases};
-      let item=own(all,id) || own(all,own(aliasMaps[kind],id));
-      if(item) {
-        item = dedupeItemImages(item);
-        if (kind === 'events' && !item.grade) item = { ...item, grade: inferEventGrade(item) };
-        return {build_id:signature,item};
-      }
+      const item=own(all,id) || own(all,own(aliasMaps[kind],id));
+      if (item) return {build_id:signature,item:prepareItem(item)};
       if(kind==='horses' && own(value.legacy_cards,id))return {build_id:signature,...own(value.legacy_cards,id)};
       return null;
     }
@@ -382,10 +387,6 @@ class RacingStore {
     const total = rows.length, pageSize = Math.min(100,Math.max(1,parseInt(params.get('page_size'),10)||30));
     const page = Math.min(Math.max(1,Math.ceil(total/pageSize)),Math.max(1,parseInt(params.get('page'),10)||1));
     const items = rows.slice((page-1)*pageSize,page*pageSize).map(item => {
-      if (raceSearch) {
-        return Object.fromEntries(['id','kind','zh','ja','en','date','grade','surface','distance','country']
-          .map(key => [key,item[key]]).filter(([,value]) => value !== undefined));
-      }
       const {records,entrants,honors,achievements,combinations,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,...summary} = item;
       const profile = identities?.[role] || item;
       const selectedFacts = profile.facts || facts || [];
@@ -406,7 +407,7 @@ class RacingStore {
     const facetKey = JSON.stringify([kind,role || '']);
     let options = facets.get(facetKey);
     if (!options) {
-      const candidates = direct?.facetRows || (role ? directory.filter(item => (item.roles || []).includes(role)) : directory);
+      const candidates = role ? directory.filter(item => (item.roles || []).includes(role)) : directory;
       options = Object.fromEntries(filters.map(key => [key,sortFilterValues(key,[...new Set(candidates.flatMap(item=>fieldValues(item,key)))])]));
       if (candidates.length) facets.set(facetKey, options);
     }
