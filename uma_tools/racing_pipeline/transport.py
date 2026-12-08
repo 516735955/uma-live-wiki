@@ -9,6 +9,7 @@ import shlex
 import sys
 import time
 import tempfile
+import threading
 import json
 from urllib.parse import urlencode, urlsplit
 
@@ -97,7 +98,34 @@ def empty_access_challenge(html):
     return '_incapsula_resource' in html.lower() and not visible
 
 
-def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None):
+_public_connections = threading.local()
+
+
+def public_result_html(url, timeout=12):
+    """Reuse a worker's connection for batches of public race and entrant pages."""
+    try:
+        import requests
+        from urllib3.exceptions import HTTPError
+    except ImportError:
+        return fetch(url, cache_html=False, timeout=timeout)
+    if not hasattr(_public_connections, 'session'):
+        _public_connections.session = requests.Session()
+    with _public_connections.session.get(url, stream=True, timeout=timeout) as response:
+        response.raise_for_status()
+        response.raw.decode_content = True
+        try:
+            payload = bounded_read(response.raw, limit=16*1024*1024, deadline=time.monotonic()+timeout)
+        except HTTPError as error:
+            raise OSError('Interrupted public source response: ' + url) from error
+    html = decode_html(payload)
+    if empty_access_challenge(html):
+        raise OSError('Public source requested access verification: '+url)
+    if '<html' not in html.lower():
+        raise ValueError('Public source did not return an accessible result: '+url)
+    return html
+
+
+def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None, cache_html=True):
     cleanup_cache()
     request_timeout = 25 if timeout is None else timeout
     # Annual official result books are larger than individual HTML result pages.
@@ -124,7 +152,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
             raise ValueError('Source returned an empty access verification page: '+url)
         if (html_required and '<html' not in html.lower()) or 'class="cover_error"' in html:
             raise ValueError('NAR public source unavailable: '+url)
-        write_text(cached,html)
+        if cache_html: write_text(cached, html)
         return html
     # The same public JBIS page accepts curl while its urllib response is 403.
     # Use the platform's ordinary HTTP client; retain urllib on hosts without it.
@@ -175,7 +203,7 @@ def fetch(url, *, html_required=True, binary=False, refresh=False, timeout=None)
             raise ValueError('JBIS source did not return HTML: ' + url)
         if 'パラメータエラー' in html:
             raise ValueError('JRA source parameter error: '+url)
-        write_text(cached, html)
+        if cache_html: write_text(cached, html)
         return html
     if binary:
         from urllib.request import urlopen

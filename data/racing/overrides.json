@@ -45361,6 +45361,8 @@
     "秋の鞍": "秋之鞍",
     "ドンカスター": "唐卡斯特",
     "Peter Pan Stakes": "彼得潘锦标",
+    "Dorking Stakes": "多尔金锦标",
+    "Soham House Stakes": "索厄姆庄园锦标",
     "ピーターパンステークス": "彼得潘锦标",
     "ピーターパンＳ": "彼得潘锦标",
     "むかわ": "鹉川",
@@ -47994,6 +47996,7 @@
     },
     "person-alfredgibert": {
       "en": "Alfred Gibert",
+      "images": [{"url": "/data/racing/media/saint-martin-jockeys.webp", "original": "/data/racing/media/saint-martin-jockeys-original.jpg", "download_url": "https://www.france-sire.com/article-image-0-14975.jpg", "label": "吉贝尔、德桑等四位骑师举起伊夫·圣马丁庆祝", "source": "https://www.france-sire.com/article-grand_destin-10420-l_arc_dans_3_semaines_l_heure_des_montes_a_sonne.php", "credit": "France Sire"}],
       "description": "法国平地赛骑师，1978年以116场胜利位居法国平地骑师胜场榜首。",
       "paragraphs": [
         {"title": "法国赛场", "text": "1973年，吉贝尔策骑Tennyson在隆尚赢得巴黎大赛。1975年，他策骑北方风味赢得松树赏。法国骑师协会的历年统计显示，他在1978年赢得116场平地赛，居当年首位。"},
@@ -48006,8 +48009,13 @@
         {"label": "优骏足迹 · 北方风味生涯赛历", "url": "https://www.ahonoora.com/northern_taste.html"}
       ]
     },
+    "person-j.c.ドサン": {
+      "en": "Jean-Claude Desaint",
+      "images": [{"url": "/data/racing/media/saint-martin-jockeys.webp", "original": "/data/racing/media/saint-martin-jockeys-original.jpg", "download_url": "https://www.france-sire.com/article-image-0-14975.jpg", "label": "德桑、吉贝尔等四位骑师举起伊夫·圣马丁庆祝", "source": "https://www.france-sire.com/article-grand_destin-10420-l_arc_dans_3_semaines_l_heure_des_montes_a_sonne.php", "credit": "France Sire"}]
+    },
     "person-mauricephilipperon": {
       "en": "Maurice Philipperon",
+      "images": [{"url": "/data/racing/media/maurice-philipperon.webp", "original": "/data/racing/media/maurice-philipperon-original.jpg", "download_url": "https://www.france-sire.com/article-image-0-69463.jpg", "label": "莫里斯·菲利珀龙", "source": "https://www.france-sire.com/article-actualites-41475-le_destin_particulier_de_ludovic_philipperon_double_laureat_du_prix_cambaceres.php", "credit": "France Sire"}],
       "description": "法国平地赛骑师，曾多次赢得法国经典赛，退役后担任法国全国骑师协会主席。",
       "facts": [["生日", "1945-03-20"]],
       "paragraphs": [
@@ -48322,6 +48330,7 @@
       "sources": [{"label": "JBIS · 人物专访", "url": "https://enjoy.jbis.or.jp/method/04"}, {"label": "中山马主协会 · 2014年9月人物追忆", "url": "https://www.nakayama-racehorseowners.or.jp/main/teion/list/2014/9"}, {"label": "Daily Sports · 川岛正行生涯", "url": "https://www.daily.co.jp/horse/2014/09/08/0007310013.shtml"}]
     },
     "person-徳留康豊": {
+      "images": [{"url":"/data/racing/media/tokudome-yasutoyo.webp","original":"/data/racing/media/tokudome-yasutoyo-original.jpg","download_url":"https://image.space.rakuten.co.jp/lg01/32/0000177332/74/img69e7706by3p2z3.jpeg","label":"德留康丰在金泽赛马场，摄于退役前","source":"https://plaza.rakuten.co.jp/morimon111/diary/200611210000/","credit":"morimon111 · 2006年11月21日刊载"}],
       "description": "曾在名古屋、高知与金泽骑乘，六度获得高知年度胜场榜首。",
       "identities": {"jockey": {"paragraphs": [
         {"title": "从名古屋到高知", "text": "德留康丰于1977年在名古屋开始骑乘，1986年转往高知。自1986年度起，他连续四年位居高知胜场榜首，1991年度重夺榜首，次年又与北野真弘并列第一。"},
@@ -49181,6 +49190,7 @@
       "sources": [{"label": "JBBA 出口牧场采访（2012）", "url": "https://uma-furusato.com/winner_info/69520.html"}, {"label": "JBBA 生产者采访（2015）", "url": "https://uma-furusato.com/news/83744.html"}]
     },
     "farm-0000001016": {
+      "images": [{"url": "/data/racing/media/takeda-haiseiko.webp", "original": "/data/racing/media/takeda-haiseiko-original.jpg", "download_url": "https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageMFG3W4PR6AXJS/x1.jpg", "label": "武田牧场放牧地上的幼年海塞克（右）与 Oka Prince（左）", "source": "https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageindices/index25.html", "credit": "家の光协会提供，JRA《优骏》刊载"}],
       "zh": "武田牧场",
       "country": "日本",
       "description": "位于北海道新冠町，海塞克诞生的历史生产牧场。",
@@ -50502,6 +50512,7 @@
     },
     "farm-0000000266": {
       "zh": "社台牧场（旧社台农场）",
+      "images": [{"url": "/data/racing/media/shadai-tomisato-monument.webp", "original": "/data/racing/media/shadai-tomisato-monument-original.jpg", "download_url": "https://www.city.tomisato.lg.jp/cmsfiles/contents/0000016/16492/DSC_3017.JPG", "label": "千叶县富里市的旧牧场遗址，2025 年揭幕的吉田善哉与北方风味铜像", "source": "https://www.city.tomisato.lg.jp/0000016492.html", "credit": "富里市"}],
       "description": "1994 年社台集团分拆前的生产牧场名义。",
       "facts": [
         [
@@ -52667,6 +52678,10 @@
       "official_url": "https://playmeadowlands.com/",
       "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "美国赛马会 · 2022年版纯血马场地资料",
       "description": "东卢瑟福的赛马设施，除快步马赛事外，也举办纯血马草地赛期。",
+      "historical_tracks": [
+        {"name":"主赛道","period":"1980年场地调查","facts":[["周长","1英里"],["快步马赛表层","压实石灰岩"],["纯血马赛表层","加铺砂质壤土"]],"source":"https://nysga-online.org/wp-content/uploads/2019/06/NYSGA-1980-11-Environmental-Geology-Of-The-Hackensack-Meadowlands.pdf#page=12"},
+        {"name":"纯血马草地内环","period":"1980年场地调查","facts":[["周长","7/8英里"],["位置","主赛道内侧"]],"source":"https://nysga-online.org/wp-content/uploads/2019/06/NYSGA-1980-11-Environmental-Geology-Of-The-Hackensack-Meadowlands.pdf#page=12"}
+      ],
       "facts": [["所在地", "美国 · 新泽西州东卢瑟福"], ["设施开场", "1976年9月"], ["纯血马赛道", "草地"]],
       "paragraphs": [{"title": "两类赛马的场地", "text": "梅多兰兹于1976年9月开场，以快步马赛闻名，纯血马赛事另有赛期安排。场内纯血马草地环道周长七弗隆，与快步马比赛所用环道分开。大男孩在1980年代的美国生涯中曾多次到此出赛。"}],
       "sources": [{"label": "运营方 · 场地历史", "url": "https://playmeadowlands.com/news_post/the-big-m-almost-50-years-of-game-changing-action/"}, {"label": "运营方 · 2026年草地赛期", "url": "https://playmeadowlands.com/racing-dates/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
@@ -52725,6 +52740,9 @@
       "official_url": "https://www.nyra.com/aqueduct/",
       "track_source": "https://www.jockeyclub.com/factbook/Chronicle/2022_Chronicle.pdf", "track_period": "停用前布局 · 美国赛马会2022年版年鉴",
       "description": "纽约市的历史赛马场，通称“大A”，2026年6月28日结束现场比赛。",
+      "historical_tracks": [
+        {"name":"冬季内圈泥地赛道","period":"1975年改建后至2017年改为草地前","facts":[["周长","1英里"],["表面","泥地"],["用途","冬季赛期"]],"source":"https://www.nyra.com/uploads/wysiwyg/assets/uploads/2017_MediaGuide-History.pdf#page=9"}
+      ],
       "facts": [["所在地", "美国 · 纽约市"], ["重建后重开", "1959年9月14日"], ["最后比赛日", "2026年6月28日"], ["场地状态", "停用"]],
       "paragraphs": [{"title": "大A的比赛历史", "text": "雅佳特在1959年完成重建后重新开场，长期承接纽约秋季至翌年春季的赛期，曾举办1985年育马者杯。大男孩在1988年的美国赛历中曾到此出赛。"}, {"title": "结束比赛与历史布局", "text": "纽约赛马协会于2026年6月28日结束这里的现场比赛。停用前的场地包括一又八分之一英里主环道、一英里草地外环及七弗隆草地内环。"}],
       "sources": [{"label": "纽约赛马协会 · 最后赛期与停用公告", "url": "https://www.nyra.com/aqueduct/"}, {"label": "纽约赛马协会 · 告别赛期", "url": "https://prodv2.nyra.com/aqueduct/visit/farewell/"}, {"label": "优骏足迹 · 大男孩赛绩", "url": "https://www.ahonoora.com/my_big_boy.html"}]
@@ -52870,6 +52888,9 @@
       "country": "新西兰", "region": "奥克兰", "status": "使用中", "surfaces": ["草地"],
       "official_url": "https://www.aucklandracing.co.nz/ellerslie/",
       "description": "奥克兰的主要纯血马赛场，也是碎骨机取得多场重要胜利及安葬的地方。",
+      "historical_tracks": [
+        {"name":"艾沙妮草地赛道","period":"NZTR 1989年12月28日赛会档案所列参数，测量年份未载","facts":[["周长","1876米"],["终点前直线","382米"],["转向","右回"]],"source":"https://loveracing.nz/RaceInfo/13893/Meeting-Overview.aspx"}
+      ],
       "facts": [["所在地", "新西兰 · 奥克兰雷穆埃拉"], ["运营方", "奥克兰纯血马赛马协会"], ["场地", "草地"]],
       "paragraphs": [
         {"title": "奥克兰的赛马场", "text": "艾沙妮由奥克兰纯血马赛马协会运营，举办冠军日、圣诞赛期和卡拉卡百万赛等活动。赛场经过约22个月的草地改建工程，于2024年初重新开放，采用StrathAyr草地系统。"},
@@ -52935,6 +52956,7 @@
       "tracks": [
         {"name": "泥地赛道", "period": "现行官方场地介绍，2026年11月核对", "facts": [["周长", "1又1/8英里"]], "source": "https://www.gulfstreampark.com/events/"},
         {"name": "草地与Tapeta合成赛道", "period": "2024/25官方年鉴", "facts": [["场地类型", "草地与Tapeta合成跑道分别设场、分别记录赛道纪录"]], "source": "https://www.gulfstreampark.com/assets/71tzd15sgbj0/1lhvHtNdloQ91wkf4OqJVO/127db0aecfa5912fb256622b6aec9ba5/GulfstreamMediaGuide2024_5_SEC1_General_FINAL.pdf"},
+        {"name": "历史主赛道与草地", "period": "1973/74赛季 · 佛罗里达州赛马年报", "facts": [["主圈周长", "1英里"], ["主圈终点直线", "952英尺"], ["主圈宽度", "90英尺"], ["草地周长", "4702英尺"]], "source": "https://flgaming.gov/pmw/annual-reports/docs/AnnualReport-1973-1974--43rd.pdf#page=79"},
         {"name": "改建前赛道", "period": "2005年改建前", "facts": [["泥地椭圆周长", "1英里"], ["草地椭圆周长", "7弗隆"]], "source": "https://www.xpressbet.com/gulfstream-park"}
       ],
       "photo": "https://images.ctfassets.net/71tzd15sgbj0/2YqyoCjK3GNMWVHIC4FTdy/a72254a1921d10ac56e767e143c2c5ab/hero-flderby-.jpg",
@@ -52979,7 +53001,10 @@
     },
     "course-フランクフルト": {
       "images": [{"url": "/data/racing/media/frankfurt-niederrad-commons.webp", "original": "/data/racing/media/frankfurt-niederrad-commons-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/8/89/Frankfurt-Niederrad%2C_entrance_to_the_racecourse.JPG", "label": "法兰克福旧赛马场 · 2012年11月17日入口实景", "source": "https://commons.wikimedia.org/wiki/File:Frankfurt-Niederrad,_entrance_to_the_racecourse.JPG", "credit": "Dguendel · CC BY 3.0"}],
-      "tracks": [{"name": "历史草地赛道", "period": "旧赛场使用末期 · 2015年场地介绍", "facts": [["转向", "左回"], ["终点位置", "看台前方"]], "description": "比赛草地赛道与内侧的草地、沙地训练跑道分别使用。", "source": "https://www.gg-online.de/html/galopprennbahn_niederrad.htm"}],
+      "tracks": [
+        {"name": "比赛跑道", "period": "2006年 · 法兰克福市新闻办公室专访", "facts": [["跑道长度", "1600米"]], "source": "https://haraldille.de/galopprennbahn"},
+        {"name": "历史草地赛道", "period": "旧赛场使用末期 · 2015年场地介绍", "facts": [["转向", "左回"], ["终点位置", "看台前方"]], "description": "比赛草地赛道与内侧的草地、沙地训练跑道分别使用。", "source": "https://www.gg-online.de/html/galopprennbahn_niederrad.htm"}
+      ],
       "aliases": ["Frankfurt", "Frankfurt-Niederrad"],
       "en": "Frankfurt · Niederrad", "country": "德国", "region": "黑森州法兰克福", "status": "已停用", "surfaces": ["草地"],
       "description": "法兰克福城市森林旁的历史赛场，旧址后来改建为足球训练中心与公共公园。",
@@ -53059,7 +53084,8 @@
         {"name": "主泥地赛道 · 扩建前", "period": "1984年首届育马者杯改建前", "facts": [["周长", "1英里"], ["场地", "泥地"]], "source": "https://www.washingtonpost.com/archive/sports/1987/11/25/40-million-mistake-for-hollywood-park/bdcb1930-b45d-4f35-bdba-c887c6df5f20/"},
         {"name": "主泥地赛道 · 扩建后", "period": "1984年扩建后 · 2002年年报口径", "facts": [["周长", "1又1/8英里"], ["场地", "泥地"]], "source": "https://www.sec.gov/Archives/edgar/data/20212/000002021203000005/f10k2002.htm"},
         {"name": "草地赛道", "period": "运营公司2002年年报列示的历史布局", "facts": [["周长", "1英里"], ["场地", "草地"]], "source": "https://www.sec.gov/Archives/edgar/data/20212/000002021203000005/f10k2002.htm"},
-        {"name": "主赛道 · Cushion Track时期", "period": "2006年安装后—2013年关闭", "facts": [["场地", "人工赛道"]], "source": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}
+        {"name": "主赛道 · Cushion Track时期", "period": "2013年春夏赛季 · TwinSpires场地指南", "facts": [["场地", "人工赛道"], ["周长", "1又1/8英里"], ["引出线", "7又1/2弗隆"], ["终点直线", "991英尺"], ["直线宽度", "92英尺"], ["弯道横坡", "6%"]], "source": "https://www.twinspires.com/hollywood-park-spring-summer-meet/"},
+        {"name": "草地赛道 · 最后赛季", "period": "2013年春夏赛季 · TwinSpires场地指南", "facts": [["周长", "1英里又165英尺"], ["终点直线", "990英尺"], ["直线宽度", "64英尺"], ["弯道横坡", "6%"]], "source": "https://www.twinspires.com/hollywood-park-spring-summer-meet/"}
       ],
       "sources": [{"label": "英格尔伍德市 城市历史", "url": "https://new.iaminglewood.org/about/milestones/"}, {"label": "加州赛马管理委员会 关闭与赛期调整", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=COMMITTEEPCKG&DocumentID=3496&SubCategory="}, {"label": "加州赛马管理委员会 人工赛道安装记录（2006）", "url": "https://www.chrb.ca.gov/DocumentRequestor2.aspx?Category=REPORTS&DocumentID=40712&SubCategory=ANNUAL"}, {"label": "洛杉矶时报 1984年泥地扩建", "url": "https://www.latimes.com/archives/la-xpm-1985-02-15-sp-3155-story.html"}, {"label": "华盛顿邮报 1984年主圈与终点调整", "url": "https://www.washingtonpost.com/archive/sports/1987/11/25/40-million-mistake-for-hollywood-park/bdcb1930-b45d-4f35-bdba-c887c6df5f20/"}]
     },
@@ -53263,8 +53289,8 @@
     "course-ナドアルシバ": {
       "images": [{"url": "/data/racing/media/nad-al-sheba-2007.webp", "original": "/data/racing/media/nad-al-sheba-2007-original.jpg", "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Nad_Al_Sheba_on_1_May_2007.jpg", "label": "纳德谢巴赛马场 · 2007年5月1日航拍", "source": "https://commons.wikimedia.org/wiki/File:Nad_Al_Sheba_on_1_May_2007.jpg", "credit": "Imre Solt · CC BY-SA 3.0"}],
       "tracks": [
-        {"name": "历史泥地环道", "period": "2009年关闭前的旧场布局 · 英文百科历史资料", "facts": [["周长", "2200米"], ["转向", "左回"]], "source": "https://en.wikipedia.org/wiki/Nad_Al_Sheba_Racecourse"},
-        {"name": "历史草地环道", "period": "2009年关闭前的旧场布局 · 英文百科历史资料", "facts": [["周长", "2200米"], ["转向", "左回"]], "source": "https://en.wikipedia.org/wiki/Nad_Al_Sheba_Racecourse"},
+        {"name": "历史泥地环道", "period": "2008年 · 阿联酋赛马协会场地资料", "facts": [["周长", "2254米"], ["宽度", "20米"], ["转向", "左回"], ["引出线", "1200、1600、2000米起点"]], "source": "https://gulfnews.com/uae/and-off-they-go-at-dubais-nad-al-sheba-race-track-1.104243"},
+        {"name": "历史草地环道", "period": "2008年 · 阿联酋赛马协会场地资料", "facts": [["周长", "2121米"], ["宽度", "20米"], ["转向", "左回"], ["草种", "杂交百慕大草"]], "source": "https://gulfnews.com/uae/and-off-they-go-at-dubais-nad-al-sheba-race-track-1.104243"},
         {"name": "直线泥地赛道", "period": "纳德谢巴时期；2002、2009年金莎轩锦标资料", "facts": [["赛道结构", "直线"], ["金莎轩锦标赛程", "1200米"]], "source": "https://world.jra-van.jp/race/dubai/2021/goldenshaheen/japanesehistory/"}
       ],
       "photo_wikipedia": "https://en.wikipedia.org/wiki/Nad_Al_Sheba_Racecourse",
@@ -54463,6 +54489,25 @@
     "event-香港国際カップ": "event-香港カップ"
   },
   "events": {
+    "event-フェデリコテシオ賞": {
+      "en": "Premio Federico Tesio",
+      "aliases": ["Premio Federico Tesio", "费德里科·特西奥赏"],
+      "description": "米兰圣西罗赛马场的秋季草地赛事，1988年东来兵在此获胜。",
+      "paragraphs": [
+        {"title":"赛程","text":"圣西罗将这场比赛安排在秋季。2026年的参赛条件为三岁及以上马匹，在大赛道上跑2200米。"},
+        {"title":"东来兵的1988年","text":"9月25日，约翰·里德策骑东来兵，以2分16秒8赢得比赛。Jung获亚军，Damascus Regal和Duca di Busted分列第三、第四。"}
+      ],
+      "sources": [{"label":"圣西罗赛马场 · 赛程与参赛条件","url":"https://www.ippodromisnai.it/116785/"},{"label":"Racing Post · 1988年全场赛果","url":"https://www.racingpost.com/results/243/san-siro/1988-09-25/93549/"}]
+    },
+    "event-ジョッキークラブ大賞": {
+      "en": "Gran Premio del Jockey Club e Coppa d’Oro",
+      "aliases": ["Gran Premio del Jockey Club", "Gran Premio del Jockey Club e Coppa d'Oro", "意大利赛马会大赏"],
+      "description":"米兰圣西罗赛马场的秋季长途赛事。东来兵在1987年夺冠，1988年再度出赛，获得亚军。",
+      "paragraphs": [
+        {"title":"东来兵的两次出赛","text":"东来兵在1987年赢得赛马会大赏。次年10月16日，这场2400米一级赛在重地举行。Roakarad领先一个马身击败东来兵，颂诗堂再落后两个马身获第三。"}
+      ],
+      "sources": [{"label":"Racing Post · 1988年全场赛果","url":"https://www.racingpost.com/results/243/san-siro/1988-10-16/93894/"},{"label":"优骏足迹 · 东来兵生涯赛历","url":"https://www.ahonoora.com/tony_bin.html"}]
+    },
     "event-ミモザ賞": {
       "description": "在中山赛马场举行的3岁牝马草地赛事。2020年赛事以2000米举行，玛莲必胜在这一年取胜。",
       "paragraphs": [
@@ -61469,6 +61514,10 @@
       ]
     },
     "dancing_brave": {
+      "career_updates": {
+        "1985-10-14": {"name": "Dorking Stakes (分割1)", "source": "https://www.timeform.com/horse-racing/features/top-horses/greatest-racehorses-dancing-brave-2252020"},
+        "1985-11-01": {"name": "Soham House Stakes", "source": "https://www.timeform.com/horse-racing/features/top-horses/greatest-racehorses-dancing-brave-2252020"}
+      },
       "description": "勇舞者于 1983 年 5 月 11 日出生，是美国生产、英国训练的竞走马与种牡马。1986 年赢得英国二千坚尼、日蚀大赛、英皇锦标和凯旋门赏。",
       "paragraphs": [
         {
@@ -64344,7 +64393,9 @@
       ],
       "fact_overrides": {
         "产地": "新西兰",
-        "去世": "2015年",
+        "去世": "2015年6月10日",
+        "生产者": "R. W. Punch",
+        "厩舍／训练基地": "新西兰 · 塔卡尼尼（Takanini）",
         "纪念地点": "艾沙妮赛马场",
         "总赏金": "67 万 4225 新西兰元；167 万 9495 澳元"
       },
@@ -64362,6 +64413,14 @@
         {"id": "award-au-horse-of-the-year-1987", "category": "award", "title": "澳大利亚年度代表马", "years": [1987], "period": "1986/87 赛季", "definition": "澳大利亚赛马年鉴列碎骨机和普莱西德方舟为该赛季两套评选的获奖马。", "races": [], "sources": [{"label": "澳大利亚赛马年鉴 · 历年获奖名单", "url": "https://www.racingaustralia.horse/fact-book/Page_1_27_ARB.pdf"}], "featured": true}
       ],
       "sources": [
+        {
+          "label": "NZTR · 碎骨机登记与死亡日期",
+          "url": "https://loveracing.nz/Breeding/5222/Bonecrusher-NZ-1982.aspx"
+        },
+        {
+          "label": "NZTR · 逐场参赛与奖金",
+          "url": "https://loveracing.nz/Common/SystemTemplates/Modal/EntryDetail.aspx?DisplayContext=Modal&HorseID=5222"
+        },
         {
           "label": "新西兰纯血马育种协会 · 殿堂与生涯统计",
           "url": "https://www.nzthoroughbred.co.nz/blog/post/96312/Hall-of-Fame-Inductees-2010-5-March-2010/"
@@ -67090,7 +67149,60 @@
       }
     }
   },
+  "edition_corrections": {
+    "jbis-19890122-106-11": {"id":"jbis-19890122-106-10","date":"1989-01-22","course":"中山","number":10,"distance":2200,"archive":"https://ahonoora.com/ajcc_1989.html","source":"https://db.sp.netkeiba.com/race/198906010810/"},
+    "jbis-19891203-109-11": {"id":"jbis-19891203-109-10","date":"1989-12-03","course":"阪神","number":10,"distance":2500,"archive":"https://ahonoora.com/naruok_1989.html","source":"https://db.sp.netkeiba.com/race/198909050210/"},
+    "jbis-19900218-105-11": {"id":"jbis-19900218-105-10","date":"1990-02-18","course":"東京","number":10,"distance":2500,"archive":"https://ahonoora.com/megurok_1990.html","source":"https://db.sp.netkeiba.com/race/199005010810/"},
+    "jbis-19901202-108-11": {"id":"jbis-19901202-108-10","date":"1990-12-02","course":"京都","number":10,"distance":2400,"archive":"https://ahonoora.com/naruok_1990.html","source":"https://db.sp.netkeiba.com/race/199008050210/"},
+    "jbis-19940506-105-11": {"id":"jbis-19940508-105-11","date":"1994-05-08","course":"東京","number":11,"distance":2000,"archive":"https://ahonoora.com/nhkhai_1994.html","source":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005199402061119940508%2F30"},
+    "jbis-19950305-109-11": {"id":"jbis-19950305-108-11","date":"1995-03-05","course":"京都","number":11,"distance":1600,"archive":"https://ahonoora.com/milersc_1995.html","source":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008199503041119950305%2F33"},
+    "jbis-19951015-105-11": {"id":"jbis-19951015-105-11","date":"1995-10-15","course":"東京","number":11,"distance":1600,"archive":"https://ahonoora.com/fuchuh_1995.html","source":"https://app.jra.jp/JRADB/accessS.html?CNAME=sw01sde1005199504041119951015%2F14"},
+    "jbis-19951208-109-11": {"id":"jbis-19951209-109-11","date":"1995-12-09","course":"阪神","number":11,"distance":2500,"archive":"https://ahonoora.com/naruok_1995.html","source":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1009199501031119951209%2F39"},
+    "jbis-19961207-109-11": {"id":"jbis-19961207-109-10","date":"1996-12-07","course":"阪神","number":10,"distance":2500,"archive":"https://ahonoora.com/naruok_1996.html","source":"https://db.sp.netkeiba.com/race/199609050310/"},
+    "jbis-19991024-108-10": {"id":"jbis-19991024-108-11","date":"1999-10-24","course":"京都","number":11,"distance":2000,"archive":"https://ahonoora.com/syuka_1999.html","source":"https://db.sp.netkeiba.com/race/199908040611/"},
+    "jbis-20010504-108-11": {"id":"jbis-20010504-108-11","date":"2001-05-04","course":"京都","number":11,"distance":2000,"archive":"https://ahonoora.com/kyotos_2001.html","source":"https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008200103051120010504%2F8C"},
+    "jbis-20080921-109-11": {"id":"jbis-20080921-109-10","date":"2008-09-21","course":"阪神","number":10,"distance":1800,"archive":"https://ahonoora.com/roses_2008.html","source":"https://db.sp.netkeiba.com/race/200809040410/"},
+    "jbis-20080928-109-11": {"id":"jbis-20080928-109-10","date":"2008-09-28","course":"阪神","number":10,"distance":2400,"archive":"https://ahonoora.com/kobe_2008.html","source":"https://db.sp.netkeiba.com/race/200809040610/"},
+    "jbis-20090411-109-11": {"id":"jbis-20090411-109-10","date":"2009-04-11","course":"阪神","number":10,"distance":1400,"archive":"https://ahonoora.com/hansinh_2009.html","source":"https://db.sp.netkeiba.com/race/200909020510/"},
+    "jbis-20090418-109-11": {"id":"jbis-20090418-109-10","date":"2009-04-18","course":"阪神","number":10,"distance":1600,"archive":"https://ahonoora.com/milersc_2009.html","source":"https://db.sp.netkeiba.com/race/200909020710/"},
+    "jbis-20090530-107-11": {"id":"jbis-20090530-107-10","date":"2009-05-30","course":"中京","number":10,"distance":2000,"archive":"https://ahonoora.com/kinko_2009.html","source":"https://db.sp.netkeiba.com/race/200907030310/"},
+    "jbis-20090614-107-11": {"id":"jbis-20090614-107-10","date":"2009-06-14","course":"中京","number":10,"distance":1200,"archive":"https://ahonoora.com/cbc_2009.html","source":"https://db.sp.netkeiba.com/race/200907030810/"},
+    "jbis-20090927-109-11": {"id":"jbis-20090927-109-10","date":"2009-09-27","course":"阪神","number":10,"distance":2400,"archive":"https://ahonoora.com/kobe_2009.html","source":"https://db.sp.netkeiba.com/race/200909040610/"},
+    "jbis-20100410-109-11": {"id":"jbis-20100410-109-10","date":"2010-04-10","course":"阪神","number":10,"distance":1400,"archive":"https://ahonoora.com/hansinh_2010.html","source":"https://db.sp.netkeiba.com/race/201009020510/"},
+    "jbis-20100411-109-11": {"id":"jbis-20100411-109-10","date":"2010-04-11","course":"阪神","number":10,"distance":1600,"archive":"https://ahonoora.com/ouka_2010.html","source":"https://db.sp.netkeiba.com/race/201009020610/"},
+    "jbis-20100417-109-11": {"id":"jbis-20100417-109-10","date":"2010-04-17","course":"阪神","number":10,"distance":1600,"archive":"https://ahonoora.com/milersc_2010.html","source":"https://db.sp.netkeiba.com/race/201009020710/"},
+    "jbis-20100502-108-11": {"id":"jbis-20100502-108-10","date":"2010-05-02","course":"京都","number":10,"distance":3200,"archive":"https://ahonoora.com/haruten_2010.html","source":"https://db.sp.netkeiba.com/race/201008030410/"},
+    "jbis-20100508-108-11": {"id":"jbis-20100508-108-10","date":"2010-05-08","course":"京都","number":10,"distance":2200,"archive":"https://ahonoora.com/kyotos_2010.html","source":"https://db.sp.netkeiba.com/race/201008030510/"},
+    "jbis-20100529-108-11": {"id":"jbis-20100529-108-10","date":"2010-05-29","course":"京都","number":10,"distance":2000,"archive":"https://ahonoora.com/kinko_2010.html","source":"https://db.sp.netkeiba.com/race/201008040310/"},
+    "jbis-20100613-108-11": {"id":"jbis-20100613-108-10","date":"2010-06-13","course":"京都","number":10,"distance":1200,"archive":"https://ahonoora.com/cbc_2010.html","source":"https://db.sp.netkeiba.com/race/201008040810/"},
+    "jbis-20100919-109-11": {"id":"jbis-20100919-109-10","date":"2010-09-19","course":"阪神","number":10,"distance":1800,"archive":"https://ahonoora.com/roses_2010.html","source":"https://db.sp.netkeiba.com/race/201009040310/"}
+  },
   "races": {
+    "netkeiba-2023F3110404": {
+      "sources": [{"label":"育马者杯官方 · Equibase 实得奖金","url":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}],
+      "entrant_updates": {
+        "registered-000a01bf09": {"expected_name":"Inspiral","earnings":1040000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01fa71": {"expected_name":"Warm Heart","earnings":340000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01fadd": {"expected_name":"Moira","earnings":180000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-2017101431": {"expected_name":"ウインマリリン","earnings":100000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01ec90": {"expected_name":"In Italian","earnings":60000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01ce90": {"expected_name":"Lumiere Rock","earnings":40000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01d976": {"expected_name":"With The Moonlight","earnings":20000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01fae1": {"expected_name":"Lindy","earnings":20000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01fae3": {"expected_name":"State Occasion","earnings":20000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}},
+        "registered-000a01faec": {"expected_name":"Didia","earnings":20000,"earnings_unit":1,"earnings_currency":"USD","field_sources":{"earnings":"https://assets.contentstack.io/v3/assets/blt9b0ea57b1efe7a70/blt9f31c27af66d74a5/65a0050e96b1f6bcbffe85e4/FillyandMareTurfRaceResults.pdf"}}
+      }
+    },
+    "archive-teio_1991": {
+      "weather":"晴", "condition":"良",
+      "sources": [{"label":"netkeiba · 第八名参赛记录","url":"https://db.sp.netkeiba.com/race/199144a00110/"}],
+      "entrant_updates": {
+        "ahonoora-mr_toujin": {
+          "expected_name":"ミスタートウジン", "time":"2:06.2", "bodyweight":"506(-14)",
+          "field_sources":{"time":"https://db.sp.netkeiba.com/race/199144a00110/","bodyweight":"https://db.sp.netkeiba.com/race/199144a00110/"}
+        }
+      }
+    },
     "archive-kg_2019": {
       "sources": [
         {
@@ -68318,8 +68430,16 @@
     "jbis-20030928-231-03": {"single_race": true},
     "jbis-20030907-231-04": {"single_race": true},
     "jbis-19410518-105-09": {
+      "weather": "曇", "condition": "重",
+      "published_prizes": [
+        {"kind":"base","title":"日本竞马会赏","currency":"JPY","unit":1,"amounts":[{"place":1,"amount":10000},{"place":2,"amount":3500},{"place":3,"amount":2000},{"place":4,"amount":1300},{"place":5,"amount":700}],"source_url":"https://ryoso-b.jp/wp-content/themes/chiba-thoroughbred/pdf/umanoayumi_vol2.pdf#page=8"},
+        {"kind":"supplemental","title":"副赏","currency":"JPY","unit":1,"amounts":[{"place":1,"amount":10000},{"place":2,"amount":3500},{"place":3,"amount":2000},{"place":4,"amount":1300},{"place":5,"amount":700}],"source_url":"https://ryoso-b.jp/wp-content/themes/chiba-thoroughbred/pdf/umanoayumi_vol2.pdf#page=8"},
+        {"kind":"breeder","title":"生产者赏","currency":"JPY","unit":1,"amounts":[{"place":1,"amount":1000}],"source_url":"https://ryoso-b.jp/wp-content/themes/chiba-thoroughbred/pdf/umanoayumi_vol2.pdf#page=8"},
+        {"kind":"trainer","title":"调教师赏","currency":"JPY","unit":1,"amounts":[{"place":1,"amount":500}],"source_url":"https://ryoso-b.jp/wp-content/themes/chiba-thoroughbred/pdf/umanoayumi_vol2.pdf#page=8"},
+        {"kind":"jockey","title":"骑手赏","currency":"JPY","unit":1,"amounts":[{"place":1,"amount":500}],"source_url":"https://ryoso-b.jp/wp-content/themes/chiba-thoroughbred/pdf/umanoayumi_vol2.pdf#page=8"}
+      ],
       "images": [{"url": "https://ryoso-b.jp/wp-content/uploads/2024/12/vol2_sec-6_3-1024x684.jpg", "label": "1941年日本德比：圣烈特与骑手小西喜藏", "source": "https://ryoso-b.jp/horse-history/volume2/"}],
-      "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"}]
+      "sources": [{"label": "千叶县两总马匹农业协同组合 · 历史资料", "url": "https://ryoso-b.jp/horse-history/volume2/"},{"label":"1941年春季《日本竞马名鉴》· 第482号成绩表影印","url":"https://ryoso-b.jp/wp-content/themes/chiba-thoroughbred/pdf/umanoayumi_vol2.pdf#page=8"}]
     },
     "jbis-19821003-109-08": {
       "id": "jbis-19821003-109-08",
@@ -69520,6 +69640,7 @@
       "F T RITCHIE": "F.T.リッチー",
       "Frank Ritchie": "F.T.リッチー",
       "Luigi Camici": "L.カミーチ",
+      "L Camici": "L.カミーチ",
       "F. PALMER": "F.パーマー", "JL. DUNLOP": "John Dunlop",
       "J.L.Dunlop": "John Dunlop", "J.L.ダンロップ": "John Dunlop", "J.ダンロップ": "John Dunlop",
       "KOICHI YAMAOKA": "山岡恒一",

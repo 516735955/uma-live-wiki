@@ -33,6 +33,40 @@ from racing_pipeline.breednet import full_result as breednet_result, histories a
 
 
 class ResultEditionTests(unittest.TestCase):
+    def test_duplicate_horse_numbers_require_the_same_finishing_order_and_winner_time(self):
+        from copy import deepcopy
+        from racing_pipeline.netkeiba import repair_archive_numbers
+        source = {'id':'race', 'date':'2013-01-20', 'distance':2200, 'source_url':'https://ahonoora.com/result.html',
+                  'entrants':[{'place':str(i), 'number':n, 'horse':{'name':name}, 'weight':56, 'time':'2:13.0'}
+                              for i, (n, name) in enumerate([(3,'Alpha'),(2,'Beta'),(3,'Gamma')], 1)]}
+        other = deepcopy(source)
+        other['source_url'] = 'https://db.netkeiba.com/race/201306010711/'
+        other['entrants'][0]['number'] = 1
+        other['entrants'][0]['time'] = '2:11.0'
+        repair_archive_numbers(source, other)
+        self.assertEqual([r['number'] for r in source['entrants']], [3,2,3])
+        other['entrants'][0]['time'] = '2:13.0'
+        repair_archive_numbers(source, other)
+        self.assertEqual([r['number'] for r in source['entrants']], [1,2,3])
+        self.assertEqual(source['entrants'][0]['legacy_row_id'], 'h-1')
+        self.assertEqual(source['entrants'][0]['field_sources']['number'], other['source_url'])
+
+    def test_archive_pedigree_uses_only_confirmed_first_generation_links(self):
+        from racing_pipeline.public_archive import linked_archive_parents
+        from racing_pipeline.build import connect_archive_pedigrees
+        source = 'https://ahonoora.com/child.html'
+        expected = {'born':1967, 'parents':['Infatuation', 'Kurigen']}
+        html = '<table><tr><td rowspan="8"><a href="sire.html">Infatuation</a> 1951</td><td rowspan="4"><a href="ancestor.html">Else</a></td></tr><tr><td rowspan="8">Kurigen 1960</td></tr></table>'
+        result = linked_archive_parents(html, source, expected)
+        self.assertEqual(result, [{'name':'Infatuation','born':1951,'url':'https://ahonoora.com/sire.html'},None])
+        with self.assertRaises(ValueError):
+            linked_archive_parents(html, source, {**expected,'parents':['Other','Kurigen']})
+        nodes = {'ahonoora-child':{'parent_references':expected['parents']}}
+        edges = {'ahonoora-child':['','previous-dam']}
+        connect_archive_pedigrees(nodes, edges, {'/child.html':result}, {}, {}, str)
+        self.assertEqual(edges['ahonoora-child'], ['ahonoora-sire', 'previous-dam'])
+        self.assertEqual(nodes['ahonoora-sire']['source_url'], result[0]['url'])
+
     def test_japanese_name_exchange_keeps_separate_series_by_year(self):
         from racing_pipeline.series_history import series_identity
         self.assertEqual(series_identity('東海ステークス', '2024-01-21', ''), 'event-東海ステークス')
@@ -3146,6 +3180,17 @@ class ResultEditionTests(unittest.TestCase):
 
 
 class FrenchArchiveTests(unittest.TestCase):
+    def test_native_career_prize_retains_reported_zero_and_euro_units(self):
+        from racing_pipeline.france_galop import native_career_earnings
+        def prize(amount, year=2015):
+            return native_career_earnings({'date':f'{year}-10-01', 'reported_earnings':amount})
+        self.assertEqual(prize('285.500'), 285500)
+        self.assertEqual(prize('12.345,50'), 12345.50)
+        self.assertEqual(prize('0'), 0)
+        for value in ('', '-', '12.34'):
+            self.assertIsNone(prize(value))
+        self.assertIsNone(prize('91.469', 2000))
+
     def test_retirement_announcement_matches_the_jockey_age_dates_and_named_photo(self):
         source = 'https://www.france-galop.com/en/node/123'
         html = '''<h1>Le jockey Jean Petit qui prend sa retraite ce jeudi 25 avril 2024</h1>
@@ -4046,6 +4091,23 @@ class PedigreeIdentityTests(unittest.TestCase):
         raw['profile']['生年月日']='1941.03.01'
         self.assertEqual(shared_pedigree_ids({},root,lambda key:key,{'raw':raw}),{})
 
+    def test_search_pedigrees_require_consistent_registered_identity(self):
+        from racing_pipeline.build import connect_search_pedigrees
+        url = 'https://db.sp.netkeiba.com/horse/'
+        record = {'name':'競走馬','year':1997,'sex':'牝','url':url+'1997100001/',
+                  'sire':{'name':'父馬','url':url+'1990100001/'}, 'dam':{'name':'母馬','url':url+'1991100001/'},
+                  'profile':{'生年月日':'1997年3月8日'}}
+        def apply(node):
+            graph, edges = {'runner':node}, {}
+            connect_search_pedigrees(graph, edges, {'runner':record}, {'1991100001':'existing-dam'}, str)
+            return graph,edges
+        nodes, edges = apply({'ja':'競走馬', 'born':1997})
+        self.assertEqual(edges['runner'], ['registered-1990100001','existing-dam'])
+        self.assertEqual(nodes['runner']['profile'], record['profile'])
+        for update in [{'born':1996}, {'profile':{'性別':'牡'}}, {'profile':{'生年月日':'1997年3月9日'}},
+                       {'source_url':url+'1997100002/'}, {'parent_references':['別馬','']}]:
+            self.assertEqual(apply({'ja':'競走馬','born':1997, **update})[1], {})
+
     def test_result_parent_links_create_cards_without_inventing_or_overwriting_facts(self):
         from racing_pipeline.build import connect_result_parents
         existing={'id':'0000333790','ja':'existing','zh':'绿山','source_url':'existing-source',
@@ -4444,6 +4506,21 @@ class RacingSourceTests(unittest.TestCase):
         self.assertNotEqual(race_name('毎日放送賞京都4歳特別'), race_name('京都新聞杯'))
         self.assertEqual(race_name('彩の国浦和記念'), race_name('浦和記念'))
         self.assertNotEqual(race_name('TCK女王盃'), race_name('兵庫女王盃'))
+
+    def test_jra_edition_fields_keep_grouped_columns_and_runner_identity(self):
+        from racing_pipeline.history import official_edition_fields
+        race = {'date':'2003-10-26','course':'京都','distance':3000,'entrants':[
+            {'number':8,'place':'1','horse':{'name':'ザッツザプレンティ'}},
+            {'number':2,'place':'2','horse':{'name':'別馬'}}]}
+        html = """2003年4回京都6日( 10月 26日) 11R 3000m 芝・右 発走 15:40 天候:晴 芝:良
+            <table><tr><th>着順</th><th>馬番</th><th>馬名</th><th>タイム</th><th colspan="2">馬体重</th><th>単勝 人気</th></tr>
+            <tr><td>1</td><td>8</td><td>ザッツザプレンティ</td><td>3:04.8</td><td>492Kg</td><td>0</td><td>5</td></tr>
+            <tr><td>2</td><td>2</td><td>他馬</td><td>3:05.0</td><td>502Kg</td><td>-2</td><td>4</td></tr></table>"""
+        conditions, rows = official_edition_fields(html, race)
+        self.assertEqual(conditions, {'start_time':'15:40','weather':'晴','condition':'良'})
+        self.assertEqual(rows, [(race['entrants'][0], {'time':'3:04.8','bodyweight':'492(0)','popularity':5})])
+        self.assertEqual(official_edition_fields(html, {**race,'distance':2000}), ({},[]))
+        self.assertEqual(official_edition_fields(html.replace('ザッツザプレンティ','別馬'),race), ({},[]))
 
     def test_historical_pre_grade_race_keeps_cancelled_entrant(self):
         header=['着順','枠','馬番','馬名','性','齢','騎手','タイム','着差','調教師','単勝 人気']

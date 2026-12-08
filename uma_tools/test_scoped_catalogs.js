@@ -34,6 +34,46 @@ const os = require('os');
   assert.strictEqual(await horses.detail('__proto__'), null);
   assert.strictEqual(await horses.detail('constructor'), null);
   const racing=new RacingStore(directory);
+  const raceId = 'jbis-19991107-108-11';
+  const directRace = await racing.query(new URLSearchParams({kind:'races',id:raceId}));
+  assert.strictEqual(directRace.item.id,raceId);
+  const runner = directRace.item.entrants.find(row => row.horse_id && !row.prototype_id);
+  const directCard = await racing.query(new URLSearchParams({kind:'cards',id:runner.horse_id}));
+  assert.strictEqual(directCard.item.id,runner.horse_id);
+  const awardCard = await racing.query(new URLSearchParams({kind:'cards',id:'japan-award-ダブルシャープ'}));
+  assert.strictEqual(awardCard.item.ja,'ダブルシャープ','an old award link resolves to the registered runner');
+  const hubParams = new URLSearchParams({kind:'hub'}), awardParams = new URLSearchParams({kind:'awards',category:'hall'});
+  const hub = await racing.query(hubParams), awards = await racing.query(awardParams);
+  const corrected = await racing.query(new URLSearchParams({kind:'races',id:'jbis-20100502-108-11'}));
+  assert.strictEqual(corrected.item.id,'jbis-20100502-108-10','an old spring Tenno Sho link opens the correct 10th race');
+  assert.strictEqual(racing.snapshot,null,'a direct race URL reads one result without parsing both catalogs');
+  const directoryQueries = ['kind=races&page=2','kind=races&q=1999+菊花赏','kind=events&grade=GI',
+    'kind=people&role=trainer','kind=courses&surface=草地','kind=farms&sort=name','kind=clubs'];
+  const lists = await Promise.all(directoryQueries.map(query => racing.query(new URLSearchParams(query))));
+  const datedParams = new URLSearchParams({kind:'races',view:'directory',q:'1999 菊花赏',year:'1999'});
+  const dated = await racing.query(datedParams);
+  assert.deepStrictEqual(dated.items.map(r => r.id), ['jbis-19991107-108-11']);
+  const emptyYear = new URLSearchParams({kind:'races',view:'directory',year:'1800'});
+  assert.deepStrictEqual((await racing.query(emptyYear)).filters, dated.filters);
+  assert.strictEqual(racing.snapshot,null,'searching and filtering directories do not require the full catalog');
+  const fullRace = await racing.read();
+  assert.deepStrictEqual(await racing.query(datedParams), dated);
+  const nodeStore = new RacingStore(directory);
+  for (const prototype of [true,false]) {
+    const [node] = Object.entries(fullRace.value.lookup).find(([,v]) =>
+      Boolean(v.prototype_id) === prototype && (prototype || Object.hasOwn(fullRace.value.cards,v.horse_id)));
+    const params = new URLSearchParams({kind:'cards',node});
+    assert.deepStrictEqual(await nodeStore.query(params),await racing.query(params));
+  }
+  assert.strictEqual(nodeStore.snapshot,null,'old pedigree links also use the small index');
+  for (const [index, query] of directoryQueries.entries()) {
+    assert.deepStrictEqual(lists[index], await racing.query(new URLSearchParams(query)), query);
+  }
+  assert.deepStrictEqual(hub,await racing.query(hubParams),'all portal covers, featured horses and counts are preserved');
+  assert.deepStrictEqual(awards,await racing.query(awardParams),'all years, organizations and honors are preserved');
+  assert.deepStrictEqual(directRace.item,fullRace.value.races[raceId],'byte ranges retain the entire Unicode result');
+  assert.deepStrictEqual(directCard.item,fullRace.value.cards[runner.horse_id],'opening a runner card preserves its full pedigree');
+  assert.strictEqual(directRace.build_id,fullRace.signature);
   assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',id:'person-takahisatezuka'}))).item.id,'person-手塚貴久');
   assert.strictEqual((await racing.query(new URLSearchParams({kind:'events',id:'event-ミモザ賞1勝クラス'}))).item.id,'event-ミモザ賞');
   for(const kind of ['events','races','people','farms','clubs','courses','cards','horses']) {

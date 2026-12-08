@@ -6,6 +6,68 @@ from racing_pipeline.sources import text,number
 
 COURSES={'札幌':101,'函館':102,'福島':103,'新潟':104,'東京':105,'中山':106,'中京':107,'京都':108,'阪神':109,'小倉':110}
 
+def official_edition_fields(html, race):
+    """Read JRA's historical and current result layouts, including grouped weight columns."""
+    from racing_pipeline.sources import pedigree_name
+    soup = BeautifulSoup(html, 'html.parser')
+    clean = lambda value: unicodedata.normalize('NFKC', value).strip()
+    page = clean(' '.join(soup.stripped_strings))
+    year, month, day = map(int, race['date'].split('-'))
+    date = re.search(rf'{year}年(?:\s*\d+回[^()\s]+\d+日\s*\()?\s*{month}月\s*{day}日', page)
+    if not date or not race.get('distance') or race.get('course') not in COURSES:
+        return {}, []
+    header = page[date.start():date.end()+550]
+    distance = re.search(r'([\d,]+)\s*(?:メートル|m)\b', header)
+    if not distance or int(distance[1].replace(',', '')) != race['distance'] or race['course'] not in header:
+        return {}, []
+    for tr in soup.select('tr'):
+        cells = tr.find_all(['td','th'], recursive=False)
+        names = [re.sub(r'\s+', '', clean(text(c))) for c in cells]
+        if not {'馬名','馬番','着順','タイム'}.issubset(names):
+            continue
+        headers = [name for name,c in zip(names,cells) for _ in range(int(c.get('colspan',1)))]
+        table = tr.find_parent('table')
+        break
+    else:
+        return {}, []
+    observed = {}
+    for tr in table.find_all('tr'):
+        if tr.find_parent('table') is not table: continue
+        values = [clean(text(c)) for c in tr.find_all('td',recursive=False) for _ in range(int(c.get('colspan',1)))]
+        if len(values) != len(headers): continue
+        row = {}
+        for key,val in zip(headers,values):
+            if val: row[key] = (row.get(key,'')+' '+val).strip()
+        if not row.get('馬番','').isdigit() or not row.get('着順','').isdigit(): continue
+        ident = (int(row['馬番']), row['着順'], pedigree_name(row.get('馬名','')))
+        observed[ident] = row
+    def identity(row):
+        return (row.get('number'), str(row['place']), pedigree_name(row['horse']['name']))
+    if not any(str(r['place']) == '1' and identity(r) in observed for r in race['entrants']):
+        return {}, []
+    conditions = {}
+    for key,pattern in [('weather',r'天候\s*:?\s*(小雨|小雪|晴|曇|雨|雪)'),('condition',r'(?:芝|ダート)\s*:?\s*(稍重|不良|良|重)')]:
+        match = re.search(pattern, header)
+        if match and not race.get(key): conditions[key] = match[1]
+    start = re.search(r'発走(?:時刻)?\s*:?\s*(\d{1,2})[:時](\d{2})', header)
+    if start and not race.get('start_time'): conditions['start_time'] = f'{int(start[1]):02}:{start[2]}'
+    updates = []
+    for runner in race['entrants']:
+        source = observed.get(identity(runner))
+        if not source: continue
+        fields = {}
+        for key,title,pattern in [('time','タイム',r'\d+:\d{2}\.\d+'),('last_3f','推定上り',r'\d{2}\.\d+'),
+                                  ('passing','コーナー通過順位',r'\d+(?:[-\s]+\d+)*'),('popularity','単勝人気',r'\d+')]:
+            v = source.get(title,'')
+            if runner.get(key) in (None,'','-','---') and re.fullmatch(pattern,v):
+                fields[key] = int(v) if key == 'popularity' else v
+        weight = source.get('馬体重(増減)',source.get('馬体重',''))
+        body = re.fullmatch(r'(\d{3,4})(?:kg)?(?:\s*\(?([+-]?\d+)\)?)?',weight,re.I)
+        if body and runner.get('bodyweight') in (None,'','-','---'):
+            fields['bodyweight'] = body[1] + (f'({body[2]})' if body[2] is not None else '')
+        if fields: updates.append((runner,fields))
+    return conditions, updates
+
 def parse_result(html,url):
     soup=BeautifulSoup(html,'html.parser')
     table=None;headers=[]

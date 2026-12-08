@@ -41,6 +41,16 @@ export function newsDetailPath(id) {
   return requestPath(id.startsWith('lantis-') ? '/api/lantis-detail' : '/api/news-detail', { id });
 }
 
+export function racingRequestPath(kind, params = {}) {
+  if (kind === 'hub' || kind === 'awards') return catalogPath('racing', {kind});
+  const {id, role, q = '', page = 1} = params;
+  if (id) return catalogPath('racing', {kind,id,role});
+  const dated = /(?:^|[^\d])((?:18|19|20)\d{2})(?!\d|\s*(?:米|メートル|m\b|坚尼|堅尼|ギニー|guineas))/i.exec(q.normalize('NFKC'));
+  const filters = Object.fromEntries(['country','region','grade','surface','distance','type','status','affiliation'].map(key => [key,params[key]]));
+  return catalogPath('racing', {...filters, kind:kind === 'events' && dated ? 'races' : kind, role, q, page,
+    ...(kind === 'events' && dated ? {year:dated[1], view:'directory'} : {})});
+}
+
 export function routeRequest(path) {
   const url = new URL(path, 'https://uma.invalid');
   const parts = url.pathname.split('/').filter(Boolean).slice(1);
@@ -61,18 +71,11 @@ export function routeRequest(path) {
   if (area !== 'database') return null;
   if (section === 'voice-actors') return catalog(section, id ? { id } : { scope: 'index' });
   const racingKinds = { racing: 'hub', awards: 'awards', 'race-series': 'events', races: 'races', 'racing-people': 'people', farms: 'farms', clubs: 'clubs', racecourses: 'courses', jockeys: 'people', trainers: 'people' };
-  const racingKind = section === 'horses' && id ? 'horses' : racingKinds[section];
+  const racingKind = section === 'horses' && id ? 'horses' : section === 'races' && !id ? 'events' : racingKinds[section];
   if (racingKind) {
     const page = Number(params.page);
-    const query = id ? { kind: racingKind, id } : {
-      kind: racingKind,
-      q: params.q || '',
-      page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-      ...Object.fromEntries(['country', 'region', 'grade', 'surface', 'distance', 'type', 'status', 'affiliation'].map(key => [key, params[key] || ''])),
-    };
     const role = params.role || (section === 'trainers' ? 'trainer' : section === 'jockeys' ? 'jockey' : '');
-    if (role) query.role = role;
-    return catalog('racing', query);
+    return {path:racingRequestPath(racingKind, {...params,id,role,page:Number.isSafeInteger(page) && page > 0 ? page : 1})};
   }
   if (section === 'venues' || section === 'horses') {
     return id ? catalog(section === 'venues' ? 'venue' : 'horse', { id }) : catalog(section, params);

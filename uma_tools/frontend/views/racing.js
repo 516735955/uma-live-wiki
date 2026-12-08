@@ -5,7 +5,7 @@ import { tabsTemplate } from "/uma_tools/frontend/views/racing/tables-and-tabs.j
 import { entrantSheetTemplate } from "/uma_tools/frontend/views/racing/entrant-sheet.js";
 
 export const bindings = [
-  'racingHorseImage', 'racingHorseId', 'racingAwardLink', 'racingAwardYears',
+  'racingHorseImage', 'racingHorseId', 'racingAwardLink', 'racingAwardYears', 'racingAwardHref', 'racingUpdateAwardUrl',
   'racingActive', 'racingKind', 'racingDetail', 'racingContent', 'racingList', 'racingTotal',
   'racingPage', 'racingPageCount', 'racingPages', 'racingQuery', 'racingQueryInput', 'racingTab',
   'racingRole', 'racingRow', 'racingCard', 'racingError', 'racingLoading', 'racingFilters',
@@ -13,7 +13,7 @@ export const bindings = [
   'racingSetRole', 'racingToggleRow', 'racingResultDetails', 'racingOpenCard', 'racingCloseCard',
   'racingSearch', 'racingNumber', 'racingHonor', 'loadRacingPedigree', 'characterImage', 'characterName',
   'characterColor', 'routes', 'racingHubSections', 'racingHubData',
-  'racingAwardsData', 'racingAwardTab', 'racingAwardYear', 'racingAwardTitle', 'racingAwardQuery', 'racingAwardFiltered', 'racingAwardGroups',
+  'racingAwardsData', 'racingAwardTab', 'racingAwardYear', 'racingAwardTitle', 'racingAwardOrg', 'racingAwardDecade', 'racingAwardDecades', 'racingAwardOrgClass', 'racingAwardQuery', 'racingAwardFiltered', 'racingAwardGroups',
   'racingIsCardDirectory', 'racingListBusy', 'racingCheckPhoto',
   'racingGradeClass', 'racingPlaceKind', 'racingSurfaceKind', 'racingMarginKind', 'racingMoneyParts',
   'racingPodium', 'racingCareerBar', 'racingHeroBadges', 'racingHorseVideos',

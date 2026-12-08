@@ -106,9 +106,27 @@ exports.createService = function (deps) {
         "Last-Modified": st2.mtime.toUTCString(),
         "Vary": "Accept-Encoding",
       };
+      if (isHtml && /^\/zh-Hans\/database\/(?:racing|awards|race-series|races|racing-people|jockeys|trainers|farms|clubs|racecourses|horses\/[^/]+)(?:\/|$)/.test(requestUrl.pathname)) {
+        headers.Link = '</uma_tools/frontend/views/racing.js>; rel=modulepreload';
+        if (req.method === 'GET' && requestUrl.searchParams.has('q') && requestUrl.search.length < 1500 &&
+            /^\/zh-Hans\/database\/(?:race-series|races)\/?$/.test(requestUrl.pathname)) {
+          const {routeRequest} = await import('./frontend/requests.js');
+          const first = routeRequest(requestUrl.pathname + requestUrl.search);
+          if (first?.path.includes('view=directory')) {
+            headers.Link += ', <' + first.path + '>; rel=preload; as=fetch; crossorigin=anonymous';
+          }
+        }
+      }
       const metadata=isHtml && deps.racingStore ? await deps.racingStore.metadata(req.url).catch(()=>null) : null;
       if(metadata) {
         try {
+          const variant = require('node:crypto').createHash('sha256').update(JSON.stringify(metadata)).digest('hex').slice(0,24);
+          headers.ETag = 'W/' + headers.ETag.slice(0,-1) + '-' + variant + '"';
+          delete headers['Last-Modified'];
+          const validators = String(req.headers['if-none-match'] || '').split(',').map(value => value.trim().replace(/^W\//,''));
+          if (validators.includes('*') || validators.includes(headers.ETag.slice(2))) {
+            res.writeHead(304, headers); res.end(); return;
+          }
           const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
           let content=await new Promise((resolve,reject)=>deps.fs.readFile(fd,'utf8',(error,text)=>error?reject(error):resolve(text)));
           content=content.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+escape(metadata.title)+'</title>');
@@ -116,8 +134,10 @@ exports.createService = function (deps) {
           if(metadata.image) tags.push(['property','og:image',new URL(metadata.image,metadata.url).href]);
           content=content.replace('</head>',tags.map(([attribute,key,value])=>'<meta '+attribute+'="'+key+'" content="'+escape(value)+'">').join('\n')+'\n</head>');
           let body=Buffer.from(content);
-          delete headers['Last-Modified'];
-          if(requestAcceptsGzip(req)){body=deps.zlib.gzipSync(body);headers['Content-Encoding']='gzip';headers.Vary='Accept-Encoding';}
+          if(requestAcceptsGzip(req)){
+            body=await new Promise((resolve,reject)=>deps.zlib.gzip(body,(error,result)=>error?reject(error):resolve(result)));
+            headers['Content-Encoding']='gzip';
+          }
           headers['Content-Length']=body.length;
           res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:body);return;
         } catch(error) {

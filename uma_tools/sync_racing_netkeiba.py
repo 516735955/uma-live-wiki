@@ -11,12 +11,12 @@ from urllib.parse import parse_qs, urlsplit
 from bs4 import BeautifulSoup
 
 from knowledge_io import ROOT, read_json, read_window, write_text
-from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, jra_local_reference, normalized
+from racing_pipeline.netkeiba import career, result, horse_key, horse_profile, finishing_status, overseas_local_reference, jra_local_reference, normalized, published_start_prize
 from racing_pipeline.netkeiba import (registered_parent_pair_matches, registered_profile_identity_matches,
                                        corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role)
 from racing_pipeline.honors import race_name
 from racing_pipeline.sources import horse_identity, corrected_career_record, profile_identity, pedigree_name
-from racing_pipeline.transport import fetch
+from racing_pipeline.transport import fetch, public_result_html
 from horses_pipeline.common import CACHE_DIR
 from sync_knowledge import update_lock
 
@@ -365,6 +365,99 @@ def collect_entrant_profiles(corpus, args):
     return error
 
 
+def collect_public_fields(limit, workers, regional=False):
+    """Follow the public meeting index and verify each complete domestic result against its winner."""
+    from concurrent.futures import ThreadPoolExecutor
+    from collections import defaultdict
+    from racing_pipeline.netkeiba import result_field_supplements, race_conditions_supplement, confirmed_public_roster
+    archive_path = DESTINATION.with_name('historical_sources.json')
+    archive = read_json(archive_path)
+    saved = archive.setdefault('edition_field_results', {})
+    covered = set(read_json(DESTINATION)['netkeiba_races']) | set(saved)
+    by_day = defaultdict(list)
+    for key,race in read_json(DESTINATION.with_name('catalog.json'))['races'].items():
+        if key in covered: continue
+        if regional:
+            if not re.fullmatch(r'course-2\d{2}(?:-old)?', race.get('course_id','')): continue
+        elif not re.fullmatch(r'jbis-\d{8}-1(?:0[1-9]|10)-\d{2}', key): continue
+        if not race.get('distance'): continue
+        if any(str(row['place']).isdigit() and (row.get('odds') is None or
+               int(row['place']) <= 5 and row.get('earnings') is None) for row in race['entrants']):
+            by_day[race['date']].append(race)
+    days = sorted(by_day,reverse=True)[:limit]
+    print('Public result dates:',len(days),'races:',sum(len(by_day[d]) for d in days),flush=True)
+    def read(day):
+        html = fetch('https://db.netkeiba.com/race/list/'+day.replace('-','')+'/',cache_html=False,timeout=12)
+        page = BeautifulSoup(html,'lxml')
+        ids = {m[1]:a.get_text(strip=True) for a in page.select('a[href]') if a.get_text(strip=True) and (m:=re.fullmatch(
+            r'(?:https?://db(?:\.sp)?\.netkeiba\.com)?/race/(\d{12})/',a['href']))}
+        accepted = []
+        incomplete = False
+        for race in by_day[day]:
+            primary = race
+            if regional:
+                title = pedigree_name(re.split(r'[(（]',race['name'])[0])
+                def same_title(name):
+                    display = pedigree_name(re.split(r'[(（]',name)[0])
+                    return display == title or len(display) >= 7 and title.startswith(display)
+                candidates = [key for key,name in ids.items() if key[6:10]==day[5:].replace('-','') and same_title(name)]
+                if len(candidates) == 1:
+                    code = race['course_id'].split('-')[1]
+                    primary = {**race,'id':'jbis-'+day.replace('-','')+'-'+code+'-'+candidates[0][-2:]}
+            else:
+                _,stamp,code,num = race['id'].split('-')
+                candidates = [key for key in ids if key[:4] == stamp[:4] and key[4:6] == code[-2:] and key[-2:] == num]
+            winner = next((r for r in race['entrants'] if r['place']=='1'),None)
+            if len(candidates)!=1 or not winner: continue
+            url = 'https://db.sp.netkeiba.com/race/'+candidates[0]+'/'
+            starters = sum(r['place'] not in ('取消','除外','出走取消','競走除外') and r.get('started') is not False for r in race['entrants'])
+            html = public_result_html(url)
+            expected = {'date':day,'field':starters,'winner':winner}
+            if regional: expected.update(race_id=primary['id'], track=race.get('course') or race.get('course_name', ''))
+            try:
+                match = result(html,url,expected)
+            except ValueError as error:
+                if 'winner does not match' not in str(error):
+                    incomplete = True
+                    continue
+                try: match = result(html,url,{**expected,'public_primary':primary})
+                except ValueError:
+                    incomplete = True
+                    continue
+            if match['id'] != primary['id'] or match['distance'] != race['distance']: continue
+            if regional and not confirmed_public_roster(primary,match): continue
+            fields = result_field_supplements(primary,match)
+            if not fields and not race_conditions_supplement(primary,match): continue
+            # Keep the numbered field for identity checks when rebuilding against future catalog revisions.
+            keep = ('number','place','horse','registered_id','weight','time','jockey','odds','popularity',
+                    'earnings','earnings_currency','earnings_unit','passing','bodyweight','last_3f','margin','result_note')
+            match['entrants'] = [{k:r[k] for k in keep if r.get(k) not in (None,'')} for r in match['entrants']]
+            entry = {k:match[k] for k in ('id','date','distance','source_url','entrants','weather','condition','start_time')}
+            if primary['id'] != race['id']: entry['edition_id'] = race['id']
+            accepted.append(entry)
+        return accepted, incomplete
+    failed = added = 0
+    with ThreadPoolExecutor(max_workers=max(1,min(workers,5))) as pool:
+        for offset in range(0,len(days),25):
+            futures = [pool.submit(read,day) for day in days[offset:offset+25]]
+            modified = False
+            denied = 0
+            for future in futures:
+                try:
+                    results, incomplete = future.result()
+                    failed += int(incomplete)
+                    for race in results:
+                        saved[race.get('edition_id',race['id'])] = race
+                        added += 1
+                        modified = True
+                except (OSError,ValueError) as error:
+                    failed += 1
+                    if re.search(r'\b(?:401|403|429)\b|access verification',str(error),re.I): denied += 1
+            if modified: write_text(archive_path,json.dumps(archive,ensure_ascii=False,separators=(',',':'))+'\n')
+            print('Dates checked',offset+len(futures),'accepted races',added,'unreadable or conflicting dates',failed,flush=True)
+            if denied == len(futures): break
+
+
 def collect(args):
     originals = read_window(ROOT/'data/horses_details.js')
     corpus = read_json(DESTINATION,{})
@@ -497,6 +590,14 @@ def collect(args):
             record['race_id'] = race_ids.get(record['source_race_id'],'')
             if record['race_id'] or record.get('place') in ['取消','除外']:
                 failures.pop(record['source_url'],None)
+    for key, records in corpus.get('netkeiba_records', {}).items():
+        registered = corpus.get('netkeiba_horses', {}).get(key, {}).get('registered_id')
+        for record in records:
+            if record.get('race_id') or record.get('earnings') is not None: continue
+            html = cached(record['source_url'])
+            if not html: continue
+            amount = published_start_prize(html, record['source_url'], record, registered)
+            if amount is not None: record.update(earnings=amount, earnings_currency='JPY', earnings_unit=10000)
     profile_error = '' if getattr(args,'results_only',False) else collect_entrant_profiles(corpus, args)
     browser_error = browser_error or profile_error
     failed_request = re.search(r'netkeiba browser stopped \((?:timeout|transport error); (https://db\.sp\.netkeiba\.com/(?:horse|race)/[\da-z/]+/)', browser_error, re.I)
@@ -517,6 +618,9 @@ def main():
     parser.add_argument('--profiles-only',action='store_true',help='Incrementally collect result entrants and their linked ancestors')
     parser.add_argument('--profiles-browser',action='store_true',help='Collect entrant profiles in batches through the configured member browser')
     parser.add_argument('--results-only',action='store_true',help='Collect race results without starting an entrant profile batch')
+    parser.add_argument('--public-fields',action='store_true',help='Read complete public result pages for existing domestic races')
+    parser.add_argument('--regional-fields',action='store_true',help='Follow dated regional meeting links and match the complete published roster')
+    parser.add_argument('--workers',type=int,default=2)
     parser.add_argument('--fields',action='store_true',help='Also fill missing odds, popularity and actual earnings in established Japanese results')
     parser.add_argument('--refresh',action='store_true')
     parser.add_argument('--limit',type=int,default=12,help='Maximum new pages per incremental source batch')
@@ -526,7 +630,11 @@ def main():
         parser.error('--results-only cannot be combined with a profile-only mode')
     if args.limit < 1:
         parser.error('--limit must be positive')
-    if args.login:
+    if args.public_fields or args.regional_fields:
+        with update_lock() as owned:
+            if not owned: raise RuntimeError('A source updater is already running')
+            collect_public_fields(args.limit,args.workers,args.regional_fields)
+    elif args.login:
         with update_lock() as owned:
             if not owned:
                 raise RuntimeError('A source updater is already running')

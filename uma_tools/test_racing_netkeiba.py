@@ -1136,6 +1136,24 @@ const missing=key=>({url:url(key),destination:home,body:'HOME'});
         self.assertEqual(result_field_supplements(primary,{**member,'distance':2400}),{})
         self.assertIsNone(primary['entrants'][0]['odds'])
 
+        archive = {**primary, 'source_url':'https://ahonoora.com/kikka_1999.html',
+                   'entrants':[{**primary['entrants'][0], 'time':'R3:07.6'}]}
+        self.assertEqual(result_field_supplements(archive, member), updates)
+        self.assertEqual(archive['entrants'][0]['time'], 'R3:07.6')
+
+    def test_partial_result_prize_requires_matching_horse_date_place_and_reported_amount(self):
+        from racing_pipeline.netkeiba import published_start_prize
+        registered = '1980101425'
+        record = {'source_race_id':'198208060710', 'source_url':self.url, 'date':'1982-11-27', 'place':'2'}
+        html = ('1982年11月27日<table><tr><th>着順</th><th>馬名</th><th>賞金(万円)</th></tr>'
+                '<tr><td>2</td><td><a href="/horse/1980101425/">馬</a></td><td>290</td></tr></table>')
+        self.assertEqual(published_start_prize(html, self.url, record, registered), 290)
+        self.assertEqual(published_start_prize(html.replace('290','0'), self.url, record, registered), 0)
+        for change in [{'place':'1'}, {'date':'1982-11-28'}, {'source_race_id':'another'}]:
+            self.assertIsNone(published_start_prize(html, self.url, {**record, **change}, registered))
+        self.assertIsNone(published_start_prize(html, self.url, record, '1980101426'))
+        self.assertIsNone(published_start_prize(html.replace('290',''), self.url, record, registered))
+
     def test_result_supplement_uses_unique_numbers_and_full_registered_identity(self):
         primary={'id':'jbis-19991107-108-11','date':'1999-11-07','entrants':[
             {'number':1,'horse':{'name':'ナリタトップロード'},'place':'1','odds':None}]}

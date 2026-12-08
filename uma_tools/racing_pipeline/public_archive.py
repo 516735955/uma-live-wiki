@@ -5,7 +5,7 @@ from copy import copy
 from datetime import date as calendar_date
 from pathlib import PurePosixPath
 from urllib.parse import urljoin,urlparse,urlsplit
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, SoupStrainer
 from racing_pipeline.sources import text,number
 from racing_pipeline.history import COURSES
 
@@ -489,6 +489,31 @@ def distance_value(value):
         label=match[2]+' 弗隆'+(' '+match[4]+' 码' if match[4] else '')
     else:distance=float(match[2]);label=''
     return surface,distance,label
+
+def linked_archive_parents(html, source, expected):
+    """Read links on the two first-generation cells of an already identified horse."""
+    page = BeautifulSoup(html, 'lxml', parse_only=SoupStrainer('td', rowspan='8'))
+    cells = page.select('td[rowspan="8"]')
+    if len(cells) != 2 or len(expected.get('parents', [])) != 2:
+        raise ValueError('No unique two-parent pedigree')
+    result = []
+    for cell, parent in zip(cells, expected['parents']):
+        name = re.split(r'\d{4}', text(cell))[0].strip().lstrip('*')
+        # Imported horses can have an asterisk before either language's name.
+        if name.replace('*', '') != parent.replace('*', ''):
+            raise ValueError('Parent names differ from the verified profile')
+        anchor = cell.find('a', href=True)
+        url = urljoin(source, anchor['href']) if anchor else ''
+        year = re.search(r'\b(\d{4})\b', text(cell))
+        born = int(year[1]) if year else None
+        if (not anchor or text(anchor).strip().lstrip('*') != name or not born or born >= expected['born']
+                or urlsplit(url).hostname not in ('ahonoora.com', 'www.ahonoora.com')
+                or not re.fullmatch(r'/[\w-]+\.html', urlsplit(url).path) or urlsplit(source).path == urlsplit(url).path):
+            result.append(None)
+        else:
+            result.append({'name':name, 'born':born, 'url':url})
+    return result
+
 
 def profile(html,url):
     soup=BeautifulSoup(html,'lxml')

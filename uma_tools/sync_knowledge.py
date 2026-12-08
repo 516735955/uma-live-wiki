@@ -80,7 +80,7 @@ STEP_OUTPUTS = {
     'racing-ancestors': ['racing/source_records.json'],
     'racing-profiles': ['racing/official_profiles.json'],
     'racing-names': ['racing/historical_sources.json'],
-    'racing-build': ['racing/catalog.json','racing/cards.json','horses_list.js'],
+    'racing-build': ['racing/catalog.json','racing/cards.json','racing/detail_index.json','racing/card_index.json','racing/directory_index.json','racing/race_search_index.json','horses_list.js'],
     'events': ['events_data.json'], 'programs': ['events/official_programs.json'],
     'albums': ['albums.json'], 'setlists': ['live_cat_data.json', 'events/赛马娘LIVE歌单导出.csv'],
     'catalogs': ['events_catalog.json', 'song_catalog.json', 'voice_actor_profiles.json',
@@ -127,10 +127,10 @@ def output_contents(name, cache=None):
 
 
 @contextmanager
-def update_lock():
+def update_lock(name='.lock'):
     """One process owns source updates, including manually started runs."""
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    with open(STATE.parent / '.lock', 'a+b') as handle:
+    with open(STATE.parent / name, 'a+b') as handle:
         if os.name == 'nt':
             import msvcrt
             handle.seek(0)

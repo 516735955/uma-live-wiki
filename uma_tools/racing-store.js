@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const SearchText = require('./search-text');
 const KINDS = new Set(['events','races','people','farms','clubs','courses','cards','horses']);
+const DIRECTORY_KINDS = new Set(['events','races','people','farms','clubs','courses']);
 const GRADE_ORDER = ['GI','GII','GIII','JpnI','JpnII','JpnIII','L','地方重赏','OP','特别赛','条件赛','新马·未胜利'];
 const normalize = value => SearchText.normalize(value).replace(/骑师/g,'骑手').replace(/竞马场/g,'赛马场').replace(/(?:经营)?集团/g,'经营集团');
 const own = (map, key) => map && typeof key === 'string' && Object.hasOwn(map,key) ? map[key] : null;
@@ -79,8 +80,98 @@ function inferEventGrade(item) {
   return '';
 }
 
+async function loadRacingIndex(file, cardsFile, cardFile, indexName) {
+  const prefix = Buffer.alloc(64);
+  await file.read(prefix, 0, prefix.length, 0);
+  const version = /^\{"detail_version":(\d+),/.exec(prefix.toString())?.[1];
+  if (!version) return null;
+  const handle = cardFile || await fs.promises.open(cardsFile, 'r');
+  try {
+    await handle.read(prefix, 0, prefix.length, 0);
+    if (!prefix.toString().startsWith('{"version":' + version + ',')) return null;
+    const index = JSON.parse(await fs.promises.readFile(path.join(path.dirname(cardsFile), indexName), 'utf8'));
+    return String(index.version) === version ? index : null;
+  } finally { if (!cardFile) await handle.close(); }
+}
+
 class RacingStore {
   constructor(directory) { this.file = path.join(directory,'racing','catalog.json'); this.cardsFile = path.join(directory,'racing','cards.json'); this.snapshot = null; this.loading = null; }
+  async indexedDetail(kind, id, node = null, raceSearch = false) {
+    const overview = kind === 'hub' || kind === 'awards';
+    const directory = !id && DIRECTORY_KINDS.has(kind);
+    if (this.snapshot || (!directory && !overview && ((!id && !node) || !KINDS.has(kind)))) return null;
+    let file, cardFile;
+    try {
+      file = await fs.promises.open(this.file, 'r');
+      if (kind === 'cards') cardFile = await fs.promises.open(this.cardsFile, 'r');
+      const [catalog, cards] = await Promise.all([file.stat(), cardFile ? cardFile.stat() : fs.promises.stat(this.cardsFile)]);
+      const signature = [catalog.mtimeMs,catalog.size,cards.mtimeMs,cards.size].join(':');
+      const slot = raceSearch ? 'raceSearchIndex' : directory ? 'directoryIndex' : cardFile ? 'cardIndex' : 'detailIndex';
+      let cache = this[slot];
+      if (cache?.signature !== signature) {
+        const name = raceSearch ? 'race_search_index.json' : directory ? 'directory_index.json' : cardFile ? 'card_index.json' : 'detail_index.json';
+        cache = this[slot] = {signature, pending:loadRacingIndex(file, this.cardsFile, cardFile, name)};
+      }
+      let index;
+      try { index = await cache.pending; } catch (error) {
+        if (this[slot] === cache) delete this[slot];
+        throw error;
+      }
+      if (directory) {
+        if (raceSearch) {
+          const lists = index?.lists;
+          if (!isMap(lists?.years) || !isMap(lists.events) || !Array.isArray(lists.filter_rows)) return null;
+          cache.years ??= new Map();
+          cache.facets ??= new Map();
+          let snapshot = cache.years.get(raceSearch);
+          if (!snapshot) {
+            const races = own(lists.years, raceSearch);
+            snapshot = {signature, value:{events:lists.events, races:races || {}}, facetRows:lists.filter_rows,
+              directories:new Map(), facets:cache.facets, searchFields:new WeakMap()};
+            if (races) cache.years.set(raceSearch, snapshot);
+          }
+          return snapshot;
+        }
+        if (!cache.snapshot && index && [...DIRECTORY_KINDS].every(key => isMap(index.lists?.[key]))) {
+          cache.snapshot = {signature, value:index.lists, searchFields:new WeakMap(), facets:new Map(), directories:new Map()};
+        }
+        return cache.snapshot || null;
+      }
+      if (kind === 'hub') return index?.hub ? {value:index.hub,signature} : null;
+      if (kind === 'awards' && cache.awards) return {value:cache.awards,signature};
+      if (kind === 'cards') {
+        const entry = own(index?.lookup, node || id);
+        if (entry?.prototype_id) return {build_id:signature, prototype_id:entry.prototype_id};
+        if (node && !entry?.horse_id) return null;
+        if (node) id = entry.horse_id;
+      }
+      const aliases = cardFile ? index?.aliases : own(index?.aliases, kind);
+      const canonical = own(aliases, id) || id;
+      const range = kind === 'awards' ? index?.sections?.awards : own(own(index?.ranges, kind), canonical);
+      if (!Array.isArray(range) || range.length !== 2 || !range.every(Number.isSafeInteger)) return null;
+      const [start, length] = range;
+      const source = cardFile || file;
+      if (start < 0 || length <= 0 || length > 8 * 1024 * 1024 || start + length > (cardFile ? cards : catalog).size) return null;
+      const buffer = Buffer.alloc(length);
+      let count = 0;
+      while (count < length) {
+        const {bytesRead} = await source.read(buffer, count, length-count, start+count);
+        if (!bytesRead) return null;
+        count += bytesRead;
+      }
+      const item = JSON.parse(buffer.toString('utf8'));
+      if (kind === 'awards') {
+        if (!Array.isArray(item) || !item.length) return null;
+        const value = {japan_honors:item};
+        cache.awards = value;
+        return {value,signature};
+      }
+      return item?.id === canonical && (kind === 'cards' || item.kind === kind) ? {build_id:signature,item} : null;
+    } catch { return null; } finally {
+      if (cardFile) await cardFile.close();
+      if (file) await file.close();
+    }
+  }
   async read() {
     try {
       const stat = await fs.promises.stat(this.file);
@@ -98,7 +189,7 @@ class RacingStore {
           value.cards = cards.items;
         }
         if (!isMap(value) || ![...KINDS].every(kind => isMap(value[kind]) && Object.entries(value[kind]).every(([id,row]) => isMap(row) && row.id === id))) throw new Error('Invalid racing catalog');
-        const snapshot={signature,value};
+        const snapshot={signature,value,searchFields:new WeakMap(),facets:new Map(),directories:new Map()};
         if(this.loading===pending || !this.snapshot)this.snapshot=snapshot;
         return snapshot;
       });
@@ -108,22 +199,36 @@ class RacingStore {
   }
   async query(params) {
     const kind = params.get('kind') || 'events';
-    const {value,signature} = await this.read();
+    const year = kind === 'races' && /^\d{4}$/.test(params.get('year')) ? params.get('year') : '';
+    const raceSearch = Boolean(year && params.get('view') === 'directory' && !params.get('id') && !params.get('role'));
+    const direct = await this.indexedDetail(kind, params.get('id'), kind === 'cards' ? params.get('node') : null, raceSearch && year);
+    if (direct?.prototype_id) return direct;
+    if (direct?.item) {
+      direct.item = dedupeItemImages(direct.item);
+      if (kind === 'events' && !direct.item.grade) direct.item.grade = inferEventGrade(direct.item);
+      return direct;
+    }
+    const {value,signature,searchFields,facets,directories} = direct || await this.read();
 
     if (kind === 'hub') {
       const horses = Object.values(value.horses || {});
-      const events = Object.values(value.events || {});
+      const eventsCount = value.counts?.events ?? Object.keys(value.events || {}).length;
+      const racesCount = value.counts?.races ?? Object.keys(value.races || {}).length;
       const people = Object.values(value.people || {});
       const farms = Object.values(value.farms || {});
       const clubs = Object.values(value.clubs || {});
       const courses = Object.values(value.courses || {});
       const jockeys = people.filter(p => (p.roles || []).includes('jockey'));
       const trainers = people.filter(p => (p.roles || []).includes('trainer'));
-      let awardsTotal = 0;
-      for (const h of horses) {
-        for (const hn of (h.honors || [])) if (hn.category === 'award' || hn.category === 'hall') awardsTotal++;
+      const honorsList = value.japan_honors || [];
+      let awardsTotal = honorsList.length;
+      let awardsOnly = honorsList.filter(x => x.category === 'award').length;
+      let hallsCount = honorsList.filter(x => x.category === 'hall').length;
+      if (!awardsTotal) {
+        for (const h of horses) {
+          for (const hn of (h.honors || [])) if (hn.category === 'award' || hn.category === 'hall') awardsTotal++;
+        }
       }
-      if (value.japan_honors?.length) awardsTotal = value.japan_honors.length;
       const showcase = [
         ...horses.filter(h => h.photo && (h.honors || []).some(x => x.featured)).slice(0, 8).map(h => ({
           kind: 'horses', id: h.id, zh: h.zh, photo: h.photo, tag: h.honors.find(x => x.featured)?.title || '名马档案', cid: h.cid || '',
@@ -141,8 +246,11 @@ class RacingStore {
         showcase,
         counts: {
           horses: horses.length,
-          events: events.length,
+          events: eventsCount,
+          races: racesCount,
           awards: awardsTotal,
+          awards_only: awardsOnly || awardsTotal,
+          halls: hallsCount,
           jockeys: jockeys.length,
           trainers: trainers.length,
           courses: courses.length,
@@ -187,7 +295,15 @@ class RacingStore {
       entries.sort((a, b) => (b.year || 0) - (a.year || 0) || (a.title === '年度代表马' ? -1 : b.title === '年度代表马' ? 1 : 0) || a.horse_zh.localeCompare(b.horse_zh, 'zh-Hans'));
       const years = [...new Set(entries.filter(e => e.category === (params.get('category') || 'award')).map(e => e.year).filter(Boolean))].sort((a, b) => b - a);
       const titles = [...new Set(entries.filter(e => e.category === 'award').map(e => e.title))].sort((a, b) => a.localeCompare(b, 'zh-Hans'));
-      return { build_id: signature, items: entries, total: entries.length, years, titles };
+      const orgOrder = ['JRA 奖', 'NAR 大奖', '优骏奖', '启众社奖'];
+      const orgs = [...new Set(entries.filter(e => e.category === 'award').map(e => e.organization).filter(Boolean))]
+        .sort((a, b) => (orgOrder.indexOf(a) + 1 || 99) - (orgOrder.indexOf(b) + 1 || 99));
+      const counts = {
+        award: entries.filter(e => e.category === 'award').length,
+        hall: entries.filter(e => e.category === 'hall').length,
+        years: new Set(entries.filter(e => e.category === 'award').map(e => e.year).filter(Boolean)).size,
+      };
+      return { build_id: signature, items: entries, total: entries.length, years, titles, orgs, counts };
     }
 
     if (!KINDS.has(kind)) return null;
@@ -212,7 +328,7 @@ class RacingStore {
     }
     if (kind === 'cards' || kind === 'horses') return null;
     const q = normalize(params.get('q'));
-    const queryTerms=(kind==='races'?q.replace(/(\d{4})年?/g,' $1 '):q).trim().split(/\s+/);
+    const queryTerms=(kind==='races'?q.replace(/(\d{4})年?/g,' $1 '):q).trim().split(/\s+/).map(SearchText.variants);
     const role = params.get('role');
     const filters = ['country','region','grade','surface','distance','type','status','affiliation'];
     const surfaceAliases = {'芝':'草地','TURF':'草地','ダ':'泥地','ダート':'泥地','DIRT':'泥地','障':'障碍','オールウェザー':'人工赛道','全天候':'人工赛道'};
@@ -229,22 +345,47 @@ class RacingStore {
         .flatMap(([,profile])=>(profile.facts||item.facts||[]).filter(([label])=>label==='所属').map(([,value])=>value));
       return item[key]?[item[key]]:[];
     };
+    const indexedNames = new Map();
     const matchesQuery = item => {
       if (!q) return true;
-      const series = kind === 'races' ? own(value.events,item.event_id) : null;
-      const names = [item.zh,item.ja,item.en,item.date,item.type,series?.zh,series?.ja,series?.en,
-        ...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),
-        ...(item.aliases||[]),...(series?.aliases||[]),...(item.search_names||[])].map(normalize);
-      return queryTerms.every(term=>SearchText.includes(names,term));
+      let index = searchFields.get(item);
+      if (index === undefined) {
+        const series = kind === 'races' ? own(value.events,item.event_id) : null;
+        const names = [item.zh,item.ja,item.en,item.date,item.type,series?.zh,series?.ja,series?.en,
+          ...(item.roles||[]).map(role=>role==='jockey'?'骑手':'调教师'),
+          ...(item.aliases||[]),...(series?.aliases||[]),...(item.search_names||[])];
+        index = names.filter(Boolean).map(name => {
+          if (!indexedNames.has(name)) indexedNames.set(name, SearchText.fields(normalize(name)));
+          return indexedNames.get(name);
+        }).filter(Boolean).join(' ');
+        searchFields.set(item, index);
+      }
+      return queryTerms.every(variants => variants.some(term => term && index.includes(term)));
     };
-    let rows = Object.values(all).filter(item => matchesQuery(item) &&
-      (!role || (item.roles||[]).includes(role)) && filters.every(key => !params.get(key) || fieldValues(item,key).some(value=>String(value)===(key==='surface'?(surfaceAliases[params.get(key)]||params.get(key)):params.get(key)))));
-    const sort = params.get('sort');
-    if (kind === 'races') rows.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (a.number||0)-(b.number||0));
-    else rows.sort((a,b) => sort === 'name' ? String(a.zh).localeCompare(String(b.zh),'zh-Hans') : (a.order??99999)-(b.order??99999) || String(a.zh).localeCompare(String(b.zh),'zh-Hans'));
+    const byName = kind !== 'races' && params.get('sort') === 'name';
+    const sortKey = kind + (byName ? ':name' : '');
+    let directory = directories.get(sortKey);
+    if (!directory) {
+      directory = Object.values(all);
+      const collator = new Intl.Collator('zh-Hans');
+      if (kind === 'races') directory.sort((a,b) => String(b.date).localeCompare(String(a.date)) || (a.number||0)-(b.number||0));
+      else directory.sort((a,b) => (byName ? 0 : (a.order??99999)-(b.order??99999)) || collator.compare(String(a.zh),String(b.zh)));
+      directories.set(sortKey, directory);
+    }
+    const activeFilters = filters.filter(key => params.get(key)).map(key => {
+      const selected = params.get(key);
+      return [key, key === 'surface' && Object.hasOwn(surfaceAliases,selected) ? surfaceAliases[selected] : selected];
+    });
+    const rows = q || year || role || activeFilters.length ? directory.filter(item => (!year || item.date?.startsWith(year+'-')) && matchesQuery(item) &&
+      (!role || (item.roles||[]).includes(role)) && activeFilters.every(([key,selected]) =>
+        fieldValues(item,key).some(value => String(value) === selected))) : directory;
     const total = rows.length, pageSize = Math.min(100,Math.max(1,parseInt(params.get('page_size'),10)||30));
     const page = Math.min(Math.max(1,Math.ceil(total/pageSize)),Math.max(1,parseInt(params.get('page'),10)||1));
     const items = rows.slice((page-1)*pageSize,page*pageSize).map(item => {
+      if (raceSearch) {
+        return Object.fromEntries(['id','kind','zh','ja','en','date','grade','surface','distance','country']
+          .map(key => [key,item[key]]).filter(([,value]) => value !== undefined));
+      }
       const {records,entrants,honors,achievements,combinations,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,...summary} = item;
       const profile = identities?.[role] || item;
       const selectedFacts = profile.facts || facts || [];
@@ -262,16 +403,23 @@ class RacingStore {
       if (key === 'grade') return vals.sort((a, b) => (GRADE_ORDER.indexOf(a) + 1 || 99) - (GRADE_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b, 'zh-Hans'));
       return vals.sort();
     };
-    return {build_id:signature,items,total,page,page_size:pageSize,filters:Object.fromEntries(filters.map(key => [key,sortFilterValues(key,[...new Set(Object.values(all).filter(item=>!role||(item.roles||[]).includes(role)).flatMap(item=>fieldValues(item,key)))])]))};
+    const facetKey = JSON.stringify([kind,role || '']);
+    let options = facets.get(facetKey);
+    if (!options) {
+      const candidates = direct?.facetRows || (role ? directory.filter(item => (item.roles || []).includes(role)) : directory);
+      options = Object.fromEntries(filters.map(key => [key,sortFilterValues(key,[...new Set(candidates.flatMap(item=>fieldValues(item,key)))])]));
+      if (candidates.length) facets.set(facetKey, options);
+    }
+    return {build_id:signature,items,total,page,page_size:pageSize,filters:options};
   }
   async metadata(pathname) {
     const url=new URL(pathname,'https://umamusumelivewiki.top');
     const match=url.pathname.match(/^\/zh-Hans\/database\/(race-series|races|racing-people|farms|clubs|racecourses|horses|jockeys|trainers)\/([^/]+)\/?$/);
     if(!match)return null;
     const kinds={'race-series':'events',races:'races','racing-people':'people',farms:'farms',clubs:'clubs',racecourses:'courses',horses:'horses',jockeys:'people',trainers:'people'};
-    const kind=kinds[match[1]], {value}=await this.read(),id=decodeURIComponent(match[2]);
-    const aliases={people:value.people_aliases,races:value.race_aliases,events:value.event_aliases};
-    const item=own(value[kind],id) || own(value[kind],own(aliases[kind],id));
+    const kind=kinds[match[1]], id=decodeURIComponent(match[2]);
+    const result = await this.query(new URLSearchParams({kind,id}));
+    const item = result?.item;
     if(!item)return null;
     const role=url.searchParams.get('role')||(match[1]==='trainers'?'trainer':match[1]==='jockeys'?'jockey':'');
     const profile=item.identities?.[role]?{...item,...item.identities[role]}:item;

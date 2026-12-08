@@ -57,6 +57,14 @@ def retired_jockey(html, url, expected_name, birthday):
             'retired': retirement, 'image': image, 'credit': credit[0] if len(credit)==1 else '', 'source': url}
 
 
+def native_career_earnings(row):
+    """France Galop reports current and historical prizes in euros."""
+    amount = row.get('reported_earnings', '')
+    if row.get('date', '') < '2002-01-01' or not re.fullmatch(r'(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?', amount):
+        return None
+    return float(amount.replace('.', '').replace(',', '.'))
+
+
 def search(html, name, born):
     matches = []
     for link in BeautifulSoup(html, 'html.parser').select('a.nom-cheval[href]'):

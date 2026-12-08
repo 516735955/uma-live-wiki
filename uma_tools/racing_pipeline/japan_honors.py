@@ -100,6 +100,14 @@ def connect_japan_honors(catalog, source, translate):
                      horse_zh=horse.get('zh') or entry['horse_zh'], cid=horse.get('cid', ''),
                      photo=entry.get('photo') or horse.get('photo', ''))
     used_cards = {entry['card_id'] for entry in entries if entry['card_id']}
+    award_targets = defaultdict(set)
+    for entry in entries:
+        award_targets['japan-award-' + name_key(entry['horse_ja'])].add(entry['card_id'])
+    for legacy_id, targets in award_targets.items():
+        if len(targets) == 1:
+            target = next(iter(targets))
+            if target and target != legacy_id:
+                catalog.setdefault('card_aliases', {})[legacy_id] = target
     for key in list(catalog['cards']):
         if key.startswith('japan-award-') and key not in used_cards:
             del catalog['cards'][key]

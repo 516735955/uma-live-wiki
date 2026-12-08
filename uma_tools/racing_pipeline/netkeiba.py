@@ -362,6 +362,69 @@ def finishing_status(value):
     return {'取':'取消','除':'除外','中':'中止','失':'失格'}.get(value,value),{}
 
 
+def confirmed_public_roster(primary, member):
+    if (primary.get('id') != member.get('id') or primary.get('date') != member.get('date')
+            or not primary.get('distance') or primary['distance'] != member.get('distance')):
+        return False
+    field = lambda race: [row for row in race['entrants'] if row.get('started') is not False
+                          and row['place'] not in ('取消','除外','出走取消','競走除外')]
+    left, right = field(primary), field(member)
+    if len(left) < 3 or len(left) != len(right): return False
+    def clock(row):
+        value = re.sub(r'^(\d+)\.(\d{2}\.)', r'\1:\2', normalized(row.get('time')).lstrip('r'))
+        return value if re.fullmatch(r'\d+:\d{2}\.\d+', value) else ''
+    a = next((row for row in left if row['place'] == '1'), {})
+    b = next((row for row in right if row['place'] == '1'), {})
+    if not clock(a) or clock(a) != clock(b) or not a.get('weight') or a['weight'] != b.get('weight'): return False
+    def identity(row):
+        return row['place'], pedigree_name(re.sub(r'\([A-Z]{2,3}\)$', '', row['horse']['name']))
+    if Counter(map(identity, left)) == Counter(map(identity, right)): return True
+    if primary.get('source_language') != 'en' or urlsplit(primary.get('source_url', '')).hostname != 'www.jbis.jp': return False
+    numbered = {row['number']:row for row in right}
+    if None in numbered or len(numbered) != len(right) or {row.get('number') for row in left} != numbered.keys(): return False
+    for row in left:
+        other = numbered[row['number']]
+        if (row['place'] != other['place'] or not row.get('weight') or row['weight'] != other.get('weight')
+                or (str(row['place']).isdigit() and not clock(row)) or clock(row) != clock(other) or not normalized(row.get('bodyweight'))
+                or normalized(row['bodyweight']) != normalized(other.get('bodyweight'))): return False
+    return True
+
+
+def race_conditions_supplement(primary, member):
+    """Use the dated domestic race and its winner to verify the reported conditions."""
+    if (not re.fullmatch(r'jbis-\d{8}-(?:1(?:0[1-9]|10)|2\d{2})-\d{2}', primary.get('id', ''))
+            or primary['id'] != member.get('id') or primary['date'] != member.get('date')
+            or not primary.get('distance') or primary['distance'] != member.get('distance')):
+        return {}
+    winners = [row for row in member['entrants'] if row['place'] == '1']
+    if not any(row['place'] == '1' and row.get('number') is not None
+               and row['number'] == winner.get('number')
+               and normalized(row['horse']['name']) == normalized(winner['horse']['name'])
+               for row in primary['entrants'] for winner in winners) and not confirmed_public_roster(primary, member):
+        return {}
+    return {key: member[key] for key in ('start_time', 'weather', 'condition')
+            if not primary.get(key) and member.get(key)}
+
+
+def repair_archive_numbers(primary, member):
+    if urlsplit(primary.get('source_url', '')).hostname not in ('ahonoora.com', 'www.ahonoora.com'): return
+    counts = Counter(row.get('number') for row in primary['entrants'])
+    if None not in counts and max(counts.values(), default=0) <= 1: return
+    if not confirmed_public_roster(primary, member): return
+    def identity(row):
+        return row['place'], pedigree_name(row['horse']['name'])
+    numbers = {identity(row): row.get('number') for row in member['entrants']}
+    if len(numbers) != len(member['entrants']) or len(set(numbers.values())) != len(numbers) or None in numbers.values(): return
+    for i, row in enumerate(primary['entrants'], 1):
+        old = row.get('number')
+        if old is not None and counts[old] == 1: continue
+        new = numbers.get(identity(row))
+        if new is None or new != old and counts[new] == 1: continue
+        row.setdefault('legacy_row_id', 'h-' + str(i))
+        row.update(number=new, reported_number=old)
+        row.setdefault('field_sources', {})['number'] = member['source_url']
+
+
 def result_field_supplements(primary, member):
     """Fill Japanese result gaps only after matching the race and individual runner."""
     if primary.get('id') != member.get('id') or primary.get('date') != member.get('date'):
@@ -377,7 +440,7 @@ def result_field_supplements(primary, member):
     primary_counts=Counter(row.get('number') for row in rows)
     by_number={row['number']:row for row in other_rows if row.get('number') is not None and counts[row['number']]==1}
     regional_starters = [row for row in rows if row['place'] not in ['取消', '除外']]
-    bilingual_regional = (
+    bilingual_field = (
         re.fullmatch(r'jbis-\d{8}-2\d{2}-\d{2}', primary['id'])
         and primary.get('source_language') == 'en'
         and urlsplit(primary.get('source_url', '')).hostname == 'www.jbis.jp'
@@ -386,6 +449,7 @@ def result_field_supplements(primary, member):
         and all(row.get('number') in by_number and primary_counts[row['number']] == 1
                 and row['place'] == by_number[row['number']]['place'] for row in regional_starters)
     )
+    bilingual_field = bilingual_field or (primary.get('source_language') == 'en' and confirmed_public_roster(primary, member))
     updates={}
     for row in rows:
         number=row.get('number'); other=by_number.get(number)
@@ -396,13 +460,13 @@ def result_field_supplements(primary, member):
         else:
             primary_name = row['horse']['name']
             source_name = other['horse']['name']
-            same_spelling = normalized(primary_name) == normalized(source_name)
+            same_spelling = normalized(re.sub(r'\([A-Z]{2,3}\)$', '', primary_name)) == normalized(source_name)
             historical_kana = (row.get('time') and row['time'] == other.get('time')
                                and re.fullmatch(r'[ァ-ヺー]+', primary_name)
                                and re.fullmatch(r'[ァ-ヺー]+', source_name)
                                and pedigree_name(primary_name) == pedigree_name(source_name))
             bilingual_runner = (
-                bilingual_regional
+                bilingual_field
                 and re.fullmatch(r"[A-Za-z][A-Za-z .’'&-]*\([A-Z]{2,3}\)", primary_name)
                 and re.search(r'[ァ-ヺー]', source_name)
                 and re.fullmatch(r'\d+:\d{2}\.\d+', row.get('time') or '')
@@ -416,7 +480,8 @@ def result_field_supplements(primary, member):
         archive_source = urlsplit(primary.get('source_url', ''))
         horse_source = urlsplit(row['horse'].get('url', ''))
         linked_archive_runner = (
-            archive_source.hostname == horse_source.hostname == 'www.ahonoora.com'
+            archive_source.hostname in ('ahonoora.com','www.ahonoora.com')
+            and horse_source.hostname in ('ahonoora.com','www.ahonoora.com')
             and re.fullmatch(r'/[a-z0-9_]+\.html', horse_source.path)
             and row.get('source_horse_id') == 'ahonoora-' + horse_source.path[1:-5]
             and primary.get('distance') and primary['distance'] == member.get('distance')
@@ -425,12 +490,20 @@ def result_field_supplements(primary, member):
             and normalized(row['jockey']['name']) == normalized(other.get('jockey', {}).get('name'))
         )
         primary_time = row.get('time')
-        if linked_archive_runner and primary_time:
+        if primary_time and archive_source.hostname in ('ahonoora.com','www.ahonoora.com'):
+            primary_time = re.sub(r'^R(?=\d+[:.]\d{2}\.\d+$)', '', primary_time)
             primary_time = re.sub(r'^(\d+)\.(\d{2}\.\d+)$', r'\1:\2', primary_time)
         if primary_time and other.get('time') and primary_time != other['time']:
             continue
         fields={key:other[key] for key in ['odds','popularity','earnings','weight']
                 if row.get(key) in (None,'') and other.get(key) not in (None,'')}
+        if str(row['place']).isdigit():
+            for key, pattern in [('time', r'\d+:\d{2}\.\d+'), ('passing', r'\d+(?:[-\s]+\d+)*'),
+                                 ('bodyweight', r'\d{3,4}(?:\s*\([+-]?\d+\))?'), ('last_3f', r'\d{2}\.\d+')]:
+                if row.get(key) in (None, '', '-', '---') and re.fullmatch(pattern, str(other.get(key) or '')):
+                    fields[key] = other[key]
+            if row['place'] != '1' and not row.get('margin') and other.get('margin') not in (None, '', '-', '---'):
+                fields['margin'] = other['margin']
         registered = other.get('registered_id')
         if (not row.get('registered_id') and not row.get('nar_id')
                 and (not row['horse'].get('url') or linked_archive_runner)
@@ -513,6 +586,28 @@ def career(html, url, expected_name, aliases=()):
             'records':sorted(records.values(),key=lambda row:(row['date'],row['source_race_id']))}
 
 
+def published_start_prize(html, url, record, registered):
+    if not registered or race_key(url) != record.get('source_race_id') or url != record.get('source_url'): return None
+    soup = BeautifulSoup(html, 'lxml')
+    day = re.search(r'(\d{4})[年/](\d{1,2})[月/](\d{1,2})', unicodedata.normalize('NFKC', text(soup)))
+    if not day or f'{day[1]}-{int(day[2]):02}-{int(day[3]):02}' != record['date']: return None
+    for table in soup.select('table'):
+        rows = table.find_all('tr')
+        if not rows: continue
+        headers = [normalized(text(cell)) for cell in rows[0].find_all(['th','td'])]
+        if not {'馬名','着順','賞金(万円)'}.issubset(headers): continue
+        amounts = []
+        for row in rows[1:]:
+            cells = dict(zip(headers, row.find_all('td', recursive=False)))
+            if text(cells.get('着順')) != str(record['place']): continue
+            horse = cells['馬名'].find('a', href=True) if '馬名' in cells else None
+            if not horse or horse_key(urljoin(url, horse['href'])) != registered: continue
+            amount = text(cells.get('賞金(万円)')).replace(',', '')
+            if re.fullmatch(r'\d+(?:\.\d+)?', amount): amounts.append(float(amount))
+        if len(amounts) == 1: return amounts[0]
+    return None
+
+
 def result(html, url, expected):
     soup = BeautifulSoup(html,'lxml')
     if PREVIEW.search(text(soup)):
@@ -593,10 +688,16 @@ def result(html, url, expected):
     field = expected.get('field')
     if not field or started != int(field):
         raise ValueError('netkeiba full result does not match the career field size')
-    target = next((row for row in entrants if row['registered_id']==expected['registered_id']),None)
-    if not target or expected.get('place') and target['place']!=str(expected['place']):
-        raise ValueError('netkeiba prototype finish does not match the established career')
-    target['prototype_id'] = expected['prototype_id']
+    if 'winner' in expected and not expected.get('public_primary'):
+        winner = expected['winner']
+        if not any(row['place'] == '1' and row['number'] == winner['number']
+                   and normalized(row['horse']['name']) == normalized(winner['horse']['name']) for row in entrants):
+            raise ValueError('netkeiba winner does not match the established result')
+    elif 'winner' not in expected:
+        target = next((row for row in entrants if row['registered_id']==expected['registered_id']),None)
+        if not target or expected.get('place') and target['place']!=str(expected['place']):
+            raise ValueError('netkeiba prototype finish does not match the established career')
+        target['prototype_id'] = expected['prototype_id']
     course,code = COURSES.get(source_id[4:6],('',''))
     regional=re.fullmatch(r'jbis-'+day.replace('-','')+r'-(2\d{2})-(\d{2})',expected.get('race_id',''))
     if not code and regional and source_id[-2:]==regional[2]:
@@ -616,7 +717,7 @@ def result(html, url, expected):
     start = re.search(r'(\d{1,2}:\d{2})発走',visible)
     conditions = text(soup.select_one('.RaceHeader_Value_Others > span'))
     conditions = re.sub(r'^.*?日目\s*','',unicodedata.normalize('NFKC',conditions))
-    return {'id':identifier,'source_race_id':source_id,'date':day,'name':name,
+    output = {'id':identifier,'source_race_id':source_id,'date':day,'name':name,
         'course':course,'number':number_value,'grade':grade[1] if grade else '',
         'surface':distance[1] if distance else expected.get('surface',''),
         'distance':int(distance[2]) if distance else expected.get('distance'),
@@ -625,3 +726,6 @@ def result(html, url, expected):
         'field':started,'entrants':entrants,'earnings_currency':'JPY' if code else '', 'earnings_unit':10000 if code else 1,
         'source_url':url,'source_type':'netkeiba','source_label':'netkeiba 完整赛果','source_language':'ja',
         **({'additional_sources': list(correction_sources.values())} if correction_sources else {})}
+    if expected.get('public_primary') and not confirmed_public_roster(expected['public_primary'], output):
+        raise ValueError('Public source roster does not match the established edition')
+    return output

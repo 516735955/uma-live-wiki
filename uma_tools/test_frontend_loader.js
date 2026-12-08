@@ -24,7 +24,7 @@ function loadFrontend(context) {
     .replace("export const DaringTactHero", "const DaringTactHero");
   context.DaringTactHero = vm.runInContext('(function(){' + heroSource + ';return DaringTactHero;})()', context);
   const requestSource = read(path.join(directory, 'requests.js')).replace(/export function /g, 'function ');
-  Object.assign(context, vm.runInContext('(function(){' + requestSource + ';return {catalogPath,catalogPageSize,createCatalogList,newsIndexPath,newsDetailPath};})()', context));
+  Object.assign(context, vm.runInContext('(function(){' + requestSource + ';return {catalogPath,catalogPageSize,createCatalogList,newsIndexPath,newsDetailPath,racingRequestPath};})()', context));
   const performers = read(path.join(directory, 'performer-groups.js')).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + performers + ';return {castGroups,performanceGroups,groupSetlistPerformers,CastChip,PerformanceCast};})()', context));
   const wiring = read(path.join(directory, "domains.js"));

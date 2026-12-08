@@ -39,14 +39,12 @@ export const template = `
                         <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(horse.zh, 'horse')" :alt="horse.zh" loading="lazy">
                         <div class="album-info">
                             <div class="album-name">{{ horse.zh }}</div>
-                            <div class="racing-horse-card-foot">
-                                <div class="racing-card-tags">
-                                    <span v-if="horseSexLabel(horse)" class="horse-badge">{{ horseSexLabel(horse) }}</span>
-                                    <span v-if="horse.born" class="horse-badge racing-num">{{ horse.born }}</span>
-                                </div>
-                                <div v-if="horse.photo" class="racing-card-avatars">
-                                    <img v-media-src="horse.photo" :alt="horse.zh">
-                                </div>
+                            <div class="racing-card-alt">
+                                <span v-if="horse.ja && horse.ja !== horse.zh">{{ horse.ja }}</span>
+                            </div>
+                            <div class="racing-card-tags">
+                                <span v-if="horseSexLabel(horse)" class="horse-badge">{{ horseSexLabel(horse) }}</span>
+                                <span v-if="horse.born" class="horse-badge racing-num">{{ horse.born }}</span>
                             </div>
                         </div>
                         <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>

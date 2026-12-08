@@ -135,13 +135,39 @@ def reparse_headings():
     if updated:save(data)
     print('NAR cached headings updated',updated,flush=True)
 
+def collect_edition_profiles():
+    from racing_pipeline.transport import public_result_html
+    data = read_json(DESTINATION)
+    profiles = data.setdefault('horses', {})
+    requests = {}
+    for race in read_json(DESTINATION.with_name('editions.json'))['races'].values():
+        for row in race['entrants']:
+            url = row.get('parent_source', '')
+            if not url.startswith(BASE + '/KeibaWeb/DataRoom/RaceHorseInfo?'): continue
+            key = parse_qs(urlsplit(url).query).get('k_lineageLoginCode', [''])[0]
+            if key and key not in profiles: requests[key] = (url, row['horse']['name'])
+    def read(item):
+        key, (url, name) = item
+        try: profile = parse_horse(public_result_html(url), url)
+        except (OSError,ValueError): return None
+        return profile if profile['id'] == key and normalize(profile['name']) == normalize(name) else None
+    items = sorted(requests.items())
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for start in range(0, len(items), 100):
+            profiles.update((r['id'],r) for r in pool.map(read,items[start:start+100]) if r)
+            save(data)
+    print('NAR edition profiles',sum(k in profiles for k in requests),'of',len(requests),flush=True)
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--browser',action='store_true')
     parser.add_argument('--reparse-headings',action='store_true',help='Reparse race title, grades and eligibility from local snapshots only')
     parser.add_argument('--managed',action='store_true')
+    parser.add_argument('--edition-profiles',action='store_true')
     args=parser.parse_args()
     def collect():
+        if args.edition_profiles: return collect_edition_profiles()
         return reparse_headings() if args.reparse_headings else run(args.browser)
     if args.managed:collect()
     else:

@@ -6,6 +6,7 @@ from copy import deepcopy
 from datetime import date as calendar_date
 from decimal import Decimal
 from functools import lru_cache
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -16,7 +17,7 @@ from urllib.parse import unquote, urlsplit
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, horse_profile_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record, supplement_entrant_records
 from racing_pipeline.honors import achievements, annual_awards, race_name, ramonu_complete_triple, connect_achievements, included_achievement
-from racing_pipeline.netkeiba import result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
+from racing_pipeline.netkeiba import race_conditions_supplement, repair_archive_numbers, result_field_supplements, horse_key, overseas_local_reference, jra_local_reference, parent_registration_links
 from racing_pipeline.netkeiba import registered_parent_pair_matches, corrected_entrant_profiles, parent_birth_precedes_child, parent_sex_matches_role
 from racing_pipeline.prizes import native_totals, format_native_totals, career_summary
 from racing_pipeline.race_terms import ordinary_race_title
@@ -89,6 +90,60 @@ def connect_result_parents(nodes, edges, hid, row, translate):
         nodes.setdefault(pid, {'id':pid, 'ja':name, 'zh':translate(name), 'source_url':url, 'profile':{}})
         if not parents[index]: parents[index] = pid
     if any(parents): edges[hid] = parents
+
+
+def connect_search_pedigrees(nodes, edges, profiles, registered_to_node, translate):
+    for key, record in profiles.items():
+        node = nodes.get(key)
+        if not node or pedigree_name(node.get('ja')) != pedigree_name(record['name']): continue
+        profile = node.setdefault('profile', {})
+        incoming = record.get('profile', {})
+        dates = [re.findall(r'\d+', v) for v in (profile.get('生年月日',''), incoming.get('生年月日',''))]
+        if all(len(parts) == 3 for parts in dates) and list(map(int,dates[0])) != list(map(int,dates[1])): continue
+        year = re.match(r'\d{4}', str(profile.get('生年月日') or node.get('born') or ''))
+        if not year or int(year[0]) != record['year']: continue
+        if (profile.get('性別') in ('牝','牡','セ','セン','騸')
+                and (profile['性別'] == '牝') != (record['sex'] == '牝')): continue
+        jbis = horse_profile_identity(record['url'])
+        child = jbis or horse_key(record['url'])
+        if not child: continue
+        identity = horse_profile_identity if jbis else horse_key
+        registered = identity(node.get('source_url', ''))
+        if registered and registered != child: continue
+        if not jbis and key.startswith('registered-') and key != 'registered-'+child: continue
+        parents = [record['sire'], record['dam']]
+        if any(identity(parent.get('url','')) in (key, child) for parent in parents): continue
+        registered_parents = [identity(parent.get('url','')) for parent in parents]
+        if registered_parents[0] and registered_parents[0] == registered_parents[1]: continue
+        refs, previous = node.get('parent_references', []), edges.get(key, [])
+        for i, parent in enumerate(parents):
+            registration = registered_parents[i]
+            pid = registration if jbis else registered_to_node.get(registration, 'registered-'+registration)
+            candidate = nodes.get(pid, {})
+            if registration and (pid == key or not parent_birth_precedes_child(node,candidate)
+                                 or not parent_sex_matches_role(candidate, ('父','母')[i])): break
+            known = nodes.get(previous[i], {}) if i < len(previous) else {}
+            if i < len(refs) and refs[i] and pedigree_name(refs[i]) != pedigree_name(parent['name']): break
+            if known and known.get('id') != identity(parent.get('url','')) and pedigree_name(known.get('ja')) != pedigree_name(parent['name']): break
+        else:
+            if jbis:
+                connect_result_parents(nodes, edges, key, record, translate)
+            else:
+                linked = list(previous) + [''] * (2-len(previous))
+                for i, parent in enumerate(parents):
+                    registration = horse_key(parent.get('url', ''))
+                    if not registration or linked[i]: continue
+                    pid = registered_to_node.get(registration, 'registered-'+registration)
+                    if pid == key: continue
+                    nodes.setdefault(pid, {'id':pid, 'ja':parent['name'], 'zh':translate(parent['name']),
+                                           'source_url':parent['url'], 'profile':{}})
+                    linked[i] = pid
+                if any(linked): edges[key] = linked
+            node['parent_references'] = [parent['name'] for parent in parents]
+            for field, value in incoming.items():
+                if not profile.get(field) or (field == '生年月日' and len(dates[0]) < len(dates[1])): profile[field] = value
+            node['source_urls'] = list(dict.fromkeys([*node.get('source_urls', [node['source_url']] if node.get('source_url') else []), record['url'],
+                                                      *(record[field] for field in ('search_url','profile_source') if record.get(field))]))
 
 
 def connect_jra_registration_dates(horses, profiles):
@@ -425,10 +480,14 @@ def apply_entrant_updates(race, updates, nonstarters=()):
     if not race.get('entrants'): return
     for row in race.get('entrants', []):
         change = updates.get(row.get('source_horse_id'), {})
+        if not change and row.get('registered_id'):
+            change = updates.get('registered-'+row['registered_id'], {})
         expected = change.get('expected_name')
         if expected is not None and norm(row.get('horse', {}).get('name', '')) != norm(expected):
             continue
-        row.update({key: value for key, value in change.items() if key != 'expected_name'})
+        row.update({key: value for key, value in change.items() if key not in ('expected_name','field_sources')})
+        if change.get('field_sources'):
+            row.setdefault('field_sources', {}).update(change['field_sources'])
     numbers = {row.get('number') for row in race['entrants']}
     for row in nonstarters:
         if (row.get('place') in ['取消', '除外'] and row.get('number') is not None
@@ -482,6 +541,111 @@ def remove_anachronistic_parent_links(nodes, edges):
     return removed
 
 
+def serialize_racing_details(catalog, version, version_key='detail_version', indexed_keys=('events', 'races', 'people', 'farms', 'clubs', 'courses', 'horses')):
+    """Record byte ranges while writing the same JSON that other catalog readers consume."""
+    output = BytesIO()
+    offsets = {}
+    sections = {}
+    def encode(value):
+        return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    output.write(b'{' + encode(version_key) + b':' + encode(version))
+    for kind, items in catalog.items():
+        output.write(b',' + encode(kind) + b':')
+        if kind not in indexed_keys:
+            body = encode(items)
+            if kind == 'japan_honors' and items:
+                sections['awards'] = [output.tell(), len(body)]
+            output.write(body)
+            continue
+        ranges = offsets[kind] = {}
+        output.write(b'{')
+        for index, (key, item) in enumerate(items.items()):
+            if index: output.write(b',')
+            output.write(encode(key) + b':')
+            body = encode(item)
+            ranges[key] = [output.tell(), len(body)]
+            output.write(body)
+        output.write(b'}')
+    output.write(b'}\n')
+    index = {'version': version, 'ranges': offsets}
+    if sections: index['sections'] = sections
+    return output.getvalue().decode('utf-8'), index
+
+
+def hub_directory(catalog):
+    fields = {'horses': ('id', 'zh', 'cid', 'photo'), 'people': ('id', 'roles', 'photo'),
+              'courses': ('id', 'zh', 'country', 'photo'), 'clubs': ('id', 'photo'), 'farms': ('id', 'photo')}
+    hub = {kind: [{key: item[key] for key in keys if key in item} for item in catalog[kind].values()]
+           for kind, keys in fields.items()}
+    for row, horse in zip(hub['horses'], catalog['horses'].values()):
+        row['honors'] = [{key: honor[key] for key in ('featured', 'category', 'title') if key in honor}
+                         for honor in horse.get('honors', []) if honor.get('featured') or not catalog.get('japan_honors')]
+    hub['counts'] = {kind: len(catalog[kind]) for kind in ('events', 'races')}
+    hub['japan_honors'] = [{'category': entry['category']} for entry in catalog.get('japan_honors', [])]
+    return hub
+
+
+def list_directories(catalog):
+    """Keep the list API's summary fields and the facts used for filtering."""
+    omitted = {'records','entrants','honors','achievements','combinations','relations','pedigree','visits',
+               'images','sources','paragraphs','related_horses','identities','major_wins','links'}
+    def names(item):
+        return [{'zh':horse['zh']} for horse in item.get('related_horses', [])]
+    directories = {}
+    for kind in ('events','races','people','farms','clubs','courses'):
+        rows = directories[kind] = {}
+        for key, item in catalog[kind].items():
+            row = rows[key] = {field:value for field,value in item.items() if field not in omitted}
+            row['related_horses'] = names(item)
+            if kind == 'events' and not item.get('grade'):
+                row['records'] = [{field:r.get(field) for field in ('grade','date')} for r in item.get('records', [])]
+            if 'identities' in item:
+                row['identities'] = {role:{**{k:profile[k] for k in ('facts','status') if k in profile},
+                                           **({'related_horses':names(profile)} if 'related_horses' in profile else {})}
+                                     for role,profile in item['identities'].items()}
+    return directories
+
+
+def race_search_directory(catalog):
+    filters = ('type','grade','grades','surface','surfaces','distance','country','region','status')
+    fields = ('id','kind','zh','ja','en','aliases','search_names','date','event_id','number', *filters)
+    years, options = {}, {}
+    for key, item in catalog['races'].items():
+        years.setdefault(item['date'][:4], {})[key] = {f:item[f] for f in fields if f in item}
+        values = {f:item[f] for f in filters if item.get(f)}
+        options[json.dumps(values, sort_keys=True)] = values
+    events = {key:{f:item[f] for f in ('zh','ja','en','aliases') if f in item}
+              for key,item in catalog['events'].items()}
+    return {'years':years, 'events':events, 'filter_rows':list(options.values())}
+
+
+def connect_archive_pedigrees(nodes, edges, pedigrees, careers, legacy_to_node, translate):
+    archive_nodes = {urlsplit(row['source_url']).path: legacy_to_node[key] for key, row in careers.items()
+                     if row.get('source_url') and legacy_to_node.get(key) in nodes}
+    def node_id(path):
+        return archive_nodes.get(path) or 'ahonoora-' + path.rsplit('/', 1)[-1].removesuffix('.html')
+    for path, parents in pedigrees.items():
+        child_id = node_id(path)
+        child = nodes.get(child_id)
+        if not child or len(parents) != 2: continue
+        previous = list(edges.get(child_id, []))
+        pair = (previous + ['', ''])[:2]
+        names = child.get('parent_references', [])
+        for index, parent in enumerate(parents):
+            if pair[index] or not parent or index >= len(names) or pedigree_name(names[index]) != pedigree_name(parent['name']): continue
+            parent_id = node_id(urlsplit(parent['url']).path)
+            if parent_id == child_id or parent_id in pair: continue
+            existing = nodes.get(parent_id, {})
+            birth = re.search(r'\d{4}', existing.get('profile', {}).get('生年月日', ''))
+            known_year = int(birth[0]) if birth else existing.get('born')
+            if known_year and known_year != parent['born']: continue
+            if not parent_sex_matches_role(existing, '父' if index == 0 else '母'): continue
+            nodes.setdefault(parent_id, {'id':parent_id, 'ja':parent['name'], 'zh':translate(parent['name']),
+                             'born':parent['born'], 'profile':{'性別':'牡' if index == 0 else '牝'}, 'source_url':parent['url']})
+            pair[index] = parent_id
+        if any(pair) and pair != previous: edges[child_id] = pair
+
+
 def build():
     from opencc import OpenCC
     simplified = OpenCC('t2s').convert
@@ -490,10 +654,10 @@ def build():
     regional=read_json(DATA/'racing/regional_sources.json',{})
     historical=read_json(DATA/'racing/historical_sources.json',{})
     overrides = read_json(DATA / 'racing/overrides.json', {})
-    corpus['netkeiba_entrants'] = corrected_entrant_profiles(corpus.get('netkeiba_entrants', {}),
+    editions = read_json(DATA / 'racing/editions.json', {})
+    corpus['netkeiba_entrants'] = corrected_entrant_profiles({**editions.get('registered_profiles', {}), **corpus.get('netkeiba_entrants', {})},
         overrides.get('source_identities', {}).get('netkeiba_profile_corrections', {}))
     curated_results={key:race for key,race in overrides.get('races',{}).items() if race.get('entrants')}
-    editions = read_json(DATA / 'racing/editions.json', {})
     edition_races = editions.get('races', {})
     historical['entrant_profiles'] = {**editions.get('entrant_profiles', {}), **historical.get('entrant_profiles', {})}
     edition_metadata = read_json(DATA / 'racing/edition_metadata.json', {}).get('corrections', {})
@@ -511,6 +675,22 @@ def build():
             result[key] = raw
         return result
     edition_races = corrected_race_sources(edition_races)
+    corrected_edition_ids = {}
+    corrected_edition_cards = {}
+    for previous_id, correction in overrides.get('edition_corrections', {}).items():
+        raw = edition_races.get(previous_id)
+        if not raw or raw['source_url'] != correction['archive']: continue
+        target = correction['id']
+        if target != previous_id and target in edition_races: raise ValueError('Conflicting corrected edition: ' + target)
+        del edition_races[previous_id]
+        edition_races[target] = {**raw, **{field:correction[field] for field in ('id','date','course','number','distance')},
+                                 'additional_sources':[*raw.get('additional_sources', []),
+                                     {'label':'当届比赛资料核对', 'url':correction['source']}]}
+        if target != previous_id:
+            corrected_edition_ids[previous_id] = target
+            for i, entrant in enumerate(raw['entrants'], 1):
+                previous_card = entrant.get('source_horse_id') or previous_id + '-entrant-' + str(i)
+                if entrant.get('number') is not None: corrected_edition_cards[previous_card] = (target, entrant['number'])
     historical_races={**edition_races,**corrected_race_sources(corpus.get('netkeiba_races',{})),**corrected_race_sources(historical.get('supplemental_races',{})),**corrected_race_sources(historical.get('races',{})),**curated_results}
     for key, custom in overrides.get('races', {}).items():
         apply_entrant_updates(historical_races.get(key, {}), custom.get('entrant_updates', {}), custom.get('nonstarters', []))
@@ -685,6 +865,7 @@ def build():
     prototype_by_registered = {registered:key for key,h in originals.items()
         if h.get('cids') and (registered:=horse_key(h.get('netkeiba','')))}
     prototype_by_nar={lineage:entry['prototype_id'] for lineage,entry in regional.get('identities',{}).items()}
+    regional_profiles_by_url = {p['source_url']:p for p in regional.get('horses', {}).values() if p.get('source_url')}
     def parent_name(value):return norm(value).translate(str.maketrans('ぁぃぅぇぉっゃゅょァィゥェォッャュョ','あいうえおつやゆよアイウエオツヤユヨ'))
     def profile_key(name,profile):
         return profile_identity(name,profile)
@@ -819,6 +1000,13 @@ def build():
             item['facts'].append(['所属',person_label(affiliation)])
         return key, item
 
+    from racing_pipeline.france_galop import native_career_earnings
+    french_prizes = {}
+    for horse, registered in historical.get('france_galop_horses', {}).items():
+        for start in registered['records']:
+            amount = native_career_earnings(start)
+            if amount is not None and start.get('race_id'):
+                french_prizes[horse,start['race_id']] = start, amount, registered['source_url']
     records_by_race = defaultdict(dict)
     for key, rows in corpus.get('records', {}).items():
         if key not in originals or not originals[key].get('cids'):
@@ -936,7 +1124,9 @@ def build():
     for race_id, result in historical.get('hkjc_local_races', {}).items():
         if race_id in all_races:
             apply_local_result(all_races[race_id], result, historical.get('hkjc_local_profiles', {}))
-    race_aliases, former_cards = {}, {}
+    race_aliases = {old: target for old, target in corrected_edition_ids.items() if old not in all_races}
+    former_cards = corrected_edition_cards
+    archive_registrations = defaultdict(set)
     primary_by_day = defaultdict(list)
     honor_races = {race['id'] for horse in overrides.get('horses', {}).values()
                    for honor in horse.get('honors', []) for race in honor.get('races', [])}
@@ -980,6 +1170,10 @@ def build():
         del all_races[old_id]
     zh.cache_clear()
     for race_id, raw in all_races.items():
+        correction = overrides.get('races', {}).get(race_id, {})
+        for field in ('weather','condition'):
+            source_value = correction.get(field)
+            if source_value and not raw.get(field): raw[field] = source_value
         for row in raw['entrants']:normalize_result_status(row)
         owners = records_by_race.get(race_id,{})
         if (not owners and race_id not in honor_races and race_id not in edition_races
@@ -999,6 +1193,15 @@ def build():
         course_id = 'course-' + code
         country='日本' if code in ['224-old','210-old'] or code.isdigit() and 101<=int(code)<=299 or 'jra.go.jp' in raw['source_url'] or 'keiba.go.jp' in raw['source_url'] else region_country
         country=country or overrides.get('courses',{}).get(course_id,{}).get('country','')
+        member = corpus.get('netkeiba_races', {}).get(race_id) or historical.get('edition_field_results', {}).get(race_id)
+        field_primary = raw
+        if member and member.get('edition_id') == race_id and member['id'].startswith('jbis-'+raw['date'].replace('-','')+'-'+code.split('-')[0]+'-'):
+            field_primary = {**raw, 'id':member['id']}
+        if member and member is not raw: repair_archive_numbers(field_primary, member)
+        conditions = race_conditions_supplement(field_primary, member) if member and member is not raw else {}
+        if conditions:
+            raw = {**raw, **conditions, 'field_sources': {**raw.get('field_sources', {}),
+                   **dict.fromkeys(conditions, member['source_url'])}}
         condition_label=zh(raw.get('condition',''))
         if country=='日本':
             condition_label={'FAST':'良','MUDDY':'重','SLOPPY':'不良'}.get(str(raw.get('condition','')).upper(),condition_label)
@@ -1023,8 +1226,7 @@ def build():
         if race['grade'] and not grade(raw.get('grade')):
             race['grade_basis'] = 'conditions'
         race['prize_conditions']=[schedule for schedule in raw.get('published_prizes',[]) if country=='日本' or schedule['currency']!='JPY']
-        member=corpus.get('netkeiba_races',{}).get(race_id)
-        field_updates=result_field_supplements(raw,member) if member and member is not raw else {}
+        field_updates=result_field_supplements(field_primary,member) if member and member is not raw else {}
         if country == '日本' and raw['date'] < '1986-01-01' and (
                 any('odds' in fields for fields in field_updates.values())
                 or member is raw and any(row.get('odds') is not None for row in raw['entrants'])):
@@ -1033,10 +1235,10 @@ def build():
             fields=field_updates.get(row.get('number'))
             if fields:
                 row.update(fields)
-                row.setdefault('field_sources', {}).update({key:member['source_url'] for key in fields if key in ['odds','popularity','earnings','weight','result_note','registered_id']})
+                row.setdefault('field_sources', {}).update({key:member['source_url'] for key in fields if key not in ('earnings_currency','earnings_unit')})
         race['sources'][0]['label']=raw.get('source_label') or {'jra':'JRA 正式赛果','nar':'NAR 正式赛果','jbis':'JBIS 正式赛果','archive':'优骏足迹 · 赛果资料'}.get(race['source_type'],'赛果资料')
         race['sources']+=raw.get('additional_sources',[])
-        if field_updates:race['sources'].append({'label':'netkeiba 赛果补充','url':member['source_url']})
+        if field_updates or conditions:race['sources'].append({'label':'netkeiba 赛果补充','url':member['source_url']})
         race['hero_facts'] += [[label,zh(value)] for label,value in [('届次',quantity(raw['edition'])+' 届' if raw.get('edition') else ''),('场次',quantity(raw['number'])+'R' if raw.get('number') else ''),('级别',race['grade']),('天气',raw.get('weather')),('场地状况',condition_label),('发走（当地时间）',raw.get('start_time')),('出走数量',quantity(sum(row['place'] not in ['取消','除外','競走除外','出走取消'] and row.get('started') is not False for row in raw['entrants'])))] if value]
         numbers=Counter(row.get('number') for row in race['entrants'] if row.get('number') is not None)
         for entrant_index,row in enumerate(race['entrants'],1):
@@ -1050,6 +1252,20 @@ def build():
                     if supplement.get(label):row[label]=supplement[label]
             registered=row.get('registered_id')
             hid = horse_identity(row['horse']['url']) or (registered_to_node.get(registered,'registered-'+registered) if registered else row.get('source_horse_id','')) or race_id+'-entrant-'+str(entrant_index)
+            if (race_id not in corpus.get('netkeiba_races', {}) and row.get('field_sources', {}).get('registered_id')
+                    and row.get('source_horse_id','').startswith('ahonoora-')
+                    and row['horse'].get('url') in historical.get('entrant_profiles', {})):
+                # Preserve the existing card address and attach corroborated registration links to its pedigree.
+                hid = row['source_horse_id']
+                archive_registrations[hid].add(registered)
+            regional_profile = regional_profiles_by_url.get(row.get('parent_source'))
+            if regional_profile and (pedigree_name(regional_profile['name']) != pedigree_name(row['horse']['name'])
+                    or any(pedigree_name(regional_profile['profile'].get(role)) != pedigree_name((row.get(field) or {}).get('name'))
+                           for role,field in [('父','sire'),('母','dam')])):
+                regional_profile = None
+            if regional_profile and not registered and not row.get('prototype_id') and hid.startswith(race_id+'-entrant-') and number is not None:
+                former_cards[hid] = (race_id, number)
+                row['nar_id'] = regional_profile['id']
             nar_proto=prototype_by_nar.get(row.get('nar_id'))
             if row.get('nar_id'):
                 registered=nar_registered.get(row['nar_id'])
@@ -1073,12 +1289,18 @@ def build():
                 if row['horse'].get('born'):nodes[hid].setdefault('born',row['horse']['born'])
                 for field,value in row['horse'].get('profile',{}).items():
                     if field in ['生年月日','性別','毛色','産地'] and value:nodes[hid].setdefault('profile',{}).setdefault(field,value)
+                if regional_profile:
+                    for field,value in regional_profile['profile'].items():
+                        if field in ('生年月日','性別','毛色','産地') and value:
+                            nodes[hid].setdefault('profile',{}).setdefault(field,value)
                 if name_source:nodes[hid].update(zh=row['zh'],name_source=name_source)
                 parent_names = [(row.get(label) or {}).get('name', '') for label in ['sire','dam']]
                 if any(parent_names):
                     nodes[hid].setdefault('parent_references',parent_names)
                     nodes[hid].setdefault('parent_names',[zh(name) for name in parent_names])
                 evidence = [row[key] for key in ['parent_source', 'profile_source'] if row.get(key)]
+                if row.get('field_sources', {}).get('registered_id'):
+                    evidence.append(row['field_sources']['registered_id'])
                 if row.get('field_sources', {}).get('registered_id') and row['horse']['url']:
                     evidence.append(row['horse']['url'])
                 if evidence:
@@ -1130,6 +1352,14 @@ def build():
                     row['jockey_name'] = person_label(row['jockey'].get('name',''))
                 elif norm(source_row.get('jockey',{}).get('name',''))==norm(row['jockey'].get('name','')) and not row['jockey'].get('url'):
                     row['jockey']['url']=source_row['jockey'].get('url','')
+            french_prize = french_prizes.get((proto,race_id))
+            if row.get('earnings') is None and french_prize:
+                start, amount, url = french_prize
+                if (start['date'],start['place'],start['distance']) == (race['date'],row['place'],race['distance']):
+                    row.update(earnings=amount,earnings_currency='EUR',earnings_unit=1)
+                    row.setdefault('field_sources', {})['earnings'] = url
+                    if not any(s['url'] == url for s in race['sources']):
+                        race['sources'].append({'label':'France Galop · 马匹登记赛绩与奖金','url':url})
             if row.get('earnings') is None and country == '日本':
                 imported=next((record for record in originals[proto].get('races',[]) if record.get('date','').replace('.','-')==race['date']),{})
                 prize=re.fullmatch(r'([\d,.]+)万円',imported.get('prize',''))
@@ -1257,6 +1487,21 @@ def build():
             index = 0 if parent['role'] == '父' else 1
             if not parents[index] and parent_id != hid: parents[index] = parent_id
         if any(parents): edges[hid] = parents
+    for hid, registrations in archive_registrations.items():
+        if len(registrations) != 1: continue
+        registered = next(iter(registrations))
+        profile = corpus.get('netkeiba_entrants', {}).get(registered)
+        item = nodes[hid]
+        references = item.get('parent_references', [])
+        if not profile or len(references) != 2 or not all(references): continue
+        if pedigree_name(profile['name']) != pedigree_name(item['ja']): continue
+        if not registered_parent_pair_matches(dict(zip(('父','母'),references)), profile.get('parents', []),
+                                              corpus['netkeiba_entrants'], overrides.get('source_identities', {}).get('netkeiba_profile_aliases', {})): continue
+        verified = edges.get(registered_to_node.get(registered, 'registered-' + registered), [])
+        if len(verified) == 2 and all(verified) and hid not in verified:
+            existing = edges.get(hid, [])
+            edges[hid] = [existing[i] if i < len(existing) and existing[i] else parent for i, parent in enumerate(verified)]
+            item['source_urls'] = list(dict.fromkeys([*item.get('source_urls',[item['source_url']]), profile['source_url']]))
     for registered,raw in corpus.get('jra_entrants',{}).items():
         hid=registered_to_node.get(registered,'registered-'+registered)
         p=raw.get('profile',{})
@@ -1283,6 +1528,8 @@ def build():
         label,name_source=horse_name(item['ja'],'nar-'+lineage)
         if name_source:item.update(zh=label,name_source=name_source)
     edges.update(maternal_pedigree_edges([*corpus.get('jra_entrants',{}).values(),*corpus.get('jra_horses',{}).values()],registered_to_node,nodes,edges))
+    connect_archive_pedigrees(nodes, edges, read_json(DATA/'racing/archive_parent_links.json', {}),
+                             historical.get('careers', {}), legacy_to_node, zh)
     # A reported name remains readable without implying a registered identity.
     for hid,node in nodes.items():
         if re.search(r'[\u3040-\u30ff]', node.get('zh', '')) or not re.search(r'[\u3400-\u9fff]',node.get('zh','')):
@@ -1292,6 +1539,8 @@ def build():
         if not node.get('profile',{}).get('性別') and len(observed_sexes[hid])==1:node.setdefault('profile',{})['性別']=next(iter(observed_sexes[hid]))
     apply_parent_link_corrections(nodes, edges,
         overrides.get('source_identities', {}).get('parent_link_corrections', {}))
+    for publisher in ('jbis','netkeiba'):
+        connect_search_pedigrees(nodes, edges, read_json(DATA/f'racing/{publisher}_entrant_pedigrees.json', {}), registered_to_node, zh)
     for node in nodes.values():
         if node.get('parent_references'):
             node['parent_names'] = [horse_name(parent)[0] for parent in node['parent_references']]
@@ -1574,6 +1823,10 @@ def build():
                 'course':catalog['courses'][linked_course]['zh'] if linked_course else zh(row.get('track','')),
                 **({'course_id': linked_course} if linked_course else {}), 'distance':row.get('distance'),'surface':zh(row.get('surface','')),
                 'distance_text':row.get('distance_text',''),
+                **{field: row[field] for field in ('field', 'weight', 'popularity', 'odds')
+                   if isinstance(row.get(field), (int, float)) and row[field] > 0},
+                **({'time': row['time']} if re.fullmatch(r'R?(?:\d+[:.])?\d{1,2}\.\d+', str(row.get('time', ''))) else {}),
+                **({'condition': zh(row['condition'])} if row.get('condition') and re.search(r'\w', row['condition']) else {}),
                 'jockey':zh(jockey.get('name','')),'jockey_id':pid,'earnings':earnings,
                 'earnings_currency':row.get('earnings_currency','JPY'),'earnings_unit':row.get('earnings_unit',10000),
                 'source_url':row.get('source_url') or row.get('record_source') or originals[key].get('jbis',''),
@@ -1702,6 +1955,7 @@ def build():
                     if not custom.get('tracks'):
                         item['tracks'] = [{**track, 'period': custom.get('track_periods', {}).get(track['name']) or track.get('period') or official_course['period']}
                                           for track in official_course.get('tracks', [])]
+                    item['tracks'].extend(custom.get('historical_tracks', []))
                     for track in item.get('tracks', []):
                         if track.get('image') and not any(image['url'] == track['image'] for image in item.get('images', [])):
                             item.setdefault('images', []).append({'url': track['image'], 'label': item['zh']+' · '+track['name'],
@@ -2116,10 +2370,26 @@ def build():
            if registered_to_node.get(registered,'registered-'+registered) in catalog['cards']},
         **{'registered-'+registered:hid for registered,hid in registered_to_node.items()
         if hid in catalog['cards'] and hid!='registered-'+registered}}
+    # Some older result rows still open a card keyed by the JRA registration.
+    # Reuse the verified pedigree on that card as well as on its JBIS address.
+    for registered, hid in registered_to_node.items():
+        alias = catalog['cards'].get('registered-' + registered)
+        canonical = catalog['cards'].get(hid)
+        if not alias or alias['parents'] or not canonical or not canonical['parents']: continue
+        name = pedigree_name(alias['ja'])
+        spellings = {pedigree_name(canonical[field]) for field in ('ja','en') if canonical.get(field)}
+        if name not in spellings:
+            registered_profile = corpus.get('netkeiba_entrants', {}).get(registered, {})
+            registry_names = {pedigree_name(registered_profile[field]) for field in ('name','en') if registered_profile.get(field)}
+            if not name or name not in registry_names or not registry_names.intersection(spellings): continue
+        alias['parents'] = canonical['parents']
+        alias['sources'] = list({source['url']: source for source in [*canonical['sources'], *alias['sources']]}.values())
     for old_card, (race_id, number) in former_cards.items():
         row = next((row for row in catalog['races'].get(race_id, {}).get('entrants', []) if row['number'] == number), None)
         if row and old_card not in catalog['cards'] and row['horse_id'] in catalog['cards']:
             catalog['card_aliases'][old_card] = row['horse_id']
+        if row and row.get('prototype_id') and old_card not in catalog['cards']:
+            catalog['lookup'].setdefault(old_card, {'horse_id':row['horse_id'], 'prototype_id':row['prototype_id']})
     catalog['race_aliases'] = race_aliases
     catalog['legacy_cards']={}
     for key,horse in originals.items():
@@ -2259,8 +2529,26 @@ def build():
     serialized = json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+'\n'
     if len(serialized.encode('utf-8')) > 90 * 1024 * 1024:
         version = int(time.time() * 1000)
-        write_text(DATA/'racing/cards.json', json.dumps({'version': version, 'items': catalog['cards']}, ensure_ascii=False, separators=(',', ':'))+'\n')
-        serialized = json.dumps({**catalog, 'cards': {}, 'cards_file': 'cards.json', 'cards_version': version}, ensure_ascii=False, separators=(',', ':'))+'\n'
+        cards_json, card_index = serialize_racing_details({'items': catalog['cards']}, version, 'version', ('items',))
+        write_text(DATA/'racing/cards.json', cards_json)
+        del cards_json
+        serialized, detail_index = serialize_racing_details({**catalog, 'cards': {}, 'cards_file': 'cards.json', 'cards_version': version}, version)
+        detail_index['hub'] = hub_directory(catalog)
+        detail_index['aliases'] = {kind: {alias: key for alias, key in catalog[field].items()
+                                         if alias not in catalog[kind] and key in catalog[kind]}
+                                   for kind, field in [('races','race_aliases'), ('people','people_aliases'), ('events','event_aliases')]}
+        # Prototype redirects take priority over cards with the same address.
+        card_ranges = {key: span for key, span in card_index['ranges']['items'].items()
+                       if not catalog['lookup'].get(key, {}).get('prototype_id')}
+        card_aliases = {alias: target for alias, target in catalog['card_aliases'].items()
+                        if target in card_ranges and alias not in catalog['cards'] and not catalog['lookup'].get(alias, {}).get('prototype_id')}
+        card_index = {'version': version, 'ranges': {'cards': card_ranges}, 'aliases': card_aliases, 'lookup':catalog['lookup']}
+        write_text(DATA/'racing/card_index.json', json.dumps(card_index, ensure_ascii=False, separators=(',', ':'))+'\n')
+        write_text(DATA/'racing/detail_index.json', json.dumps(detail_index, ensure_ascii=False, separators=(',', ':'))+'\n')
+        write_text(DATA/'racing/directory_index.json', json.dumps({'version':version, 'lists':list_directories(catalog)},
+                   ensure_ascii=False, separators=(',', ':'))+'\n')
+        write_text(DATA/'racing/race_search_index.json', json.dumps({'version':version, 'lists':race_search_directory(catalog)},
+                   ensure_ascii=False, separators=(',', ':'))+'\n')
     write_text(DATA/'racing/catalog.json',serialized)
     print({key:len(value) for key,value in catalog.items()})
 
