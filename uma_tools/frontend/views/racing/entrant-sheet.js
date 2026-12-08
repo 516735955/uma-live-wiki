@@ -90,6 +90,7 @@ export const entrantSheetTemplate = `
                   </template>
                 </div>
               </div>
+              <p class="racing-ped-mobile-hint">左右滑动查看完整血缘关系</p>
 
               <div v-if="racingCardGraph.hidden.sibling || racingCardGraph.hidden.descendant || racingCardGraph.hidden.breeding || racingCardGraph.expanded.sibling || racingCardGraph.expanded.descendant || racingCardGraph.expanded.breeding" class="racing-ped-disclosures">
                 <button v-if="racingCardGraph.hidden.sibling || racingCardGraph.expanded.sibling" type="button" class="horse-link-chip" @click="racingToggleCardPedigreeExpand('sibling')">

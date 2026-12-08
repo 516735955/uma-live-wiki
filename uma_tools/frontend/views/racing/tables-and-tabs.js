@@ -17,7 +17,7 @@ export const recordTable = rows => `
   </thead>
   <tbody>
     <tr v-for="row in ${rows}" :key="row.id || row.race_id || row.record_id">
-      <td data-label="日期" class="num">
+      <td data-label="日期" class="racing-num">
         <template v-if="racingKind==='events'">
           <a class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.date }}</a>
           <span v-if="row.race && row.race!==racingContent.zh" class="racing-edition-name">{{ row.race }}</span>
@@ -25,9 +25,12 @@ export const recordTable = rows => `
         <template v-else>{{ row.date }}</template>
       </td>
       <td v-if="racingKind==='events'" data-label="冠军" class="racing-cell-primary">
-        <a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
-        <button v-else-if="row.winner_card_id" type="button" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
-        <template v-else>{{ row.winner }}</template>
+        <span class="racing-name-line">
+          <img v-if="row.winner_id && racingHorseImage(row.winner_id)" class="racing-row-avatar" v-media-src="racingHorseImage(row.winner_id)" alt="" loading="lazy">
+          <a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
+          <button v-else-if="row.winner_card_id" type="button" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
+          <template v-else>{{ row.winner }}</template>
+        </span>
       </td>
       <td v-if="racingKind!=='events'" data-label="比赛" class="racing-cell-primary">
         <a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a>
@@ -39,9 +42,12 @@ export const recordTable = rows => `
         <a class="text-link" :href="racingHref('horses',row.horse_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.horse }}</a>
       </td>
       <td v-else-if="racingKind==='courses'" data-label="冠军">
-        <a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
-        <button v-else-if="row.winner_card_id" type="button" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
-        <template v-else>{{ row.winner }}</template>
+        <span class="racing-name-line">
+          <img v-if="row.winner_id && racingHorseImage(row.winner_id)" class="racing-row-avatar" v-media-src="racingHorseImage(row.winner_id)" alt="" loading="lazy">
+          <a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
+          <button v-else-if="row.winner_card_id" type="button" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
+          <template v-else>{{ row.winner }}</template>
+        </span>
       </td>
       <td v-else data-label="赛马场">
         <a v-if="row.course_id" class="text-link" :href="racingHref('courses',row.course_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.course }}</a>
@@ -207,7 +213,7 @@ export const tabsTemplate = `
           </thead>
           <tbody>
             <tr v-for="year in racingContent.career_summary" :key="year.year+year.scope">
-              <td data-label="年份" class="num racing-cell-primary">{{ year.year }}</td>
+              <td data-label="年份" class="racing-num racing-cell-primary">{{ year.year }}</td>
               <td data-label="范围">{{ year.scope }}</td>
               <td data-label="出赛" class="num">{{ year.starts }}</td>
               <td data-label="1着" class="num">{{ year.wins }}</td>
@@ -248,6 +254,10 @@ export const tabsTemplate = `
           <button v-if="racingRecordsFiltered" type="button" class="horse-link-chip" @click="racingClearRecords()">重置</button>
         </div>
       </form>
+      <div v-if="racingKind==='events' && racingRecordDecades.length > 1" class="racing-decade-bar racing-record-decades" role="group" aria-label="按年代筛选历届比赛">
+        <button type="button" :class="{active: !racingRecordDecade}" @click="racingRecordDecade='';racingRecordYear='';racingRecordSearch(1)">全部届次</button>
+        <button v-for="dec in racingRecordDecades" :key="dec" type="button" class="racing-num" :class="{active: String(racingRecordDecade)===String(dec)}" @click="racingRecordDecade=String(dec);racingRecordYear='';racingRecordSearch(1)">{{ dec }}s</button>
+      </div>
       <template v-if="racingKind==='courses'">
         <ui-disclosure v-for="group in racingCourseGroups" :key="group.id" :open="racingCourseGroupOpen(group.id)" @toggle="racingToggleCourseGroup(group.id)">
           <template #title><span>{{ group.title }}</span></template>

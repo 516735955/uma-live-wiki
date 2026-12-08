@@ -30,7 +30,7 @@ export const awardsTemplate = `
       <ui-select v-if="racingAwardTab==='award' && racingAwardsData.orgs?.length" v-model="racingAwardOrg" @update:modelValue="racingUpdateAwardUrl()" label="机构" :options="[{value:'',label:'全部'},...racingAwardsData.orgs.map(o=>({value:o,label:o}))]"></ui-select>
       <ui-select v-if="racingAwardYears.length" v-model="racingAwardYear" @update:modelValue="racingUpdateAwardUrl()" label="年份" :options="[{value:'',label:'全部'},...racingAwardYears.map(y=>({value:String(y),label:String(y)+' 年'}))]"></ui-select>
       <ui-select v-if="racingAwardTab==='award' && racingAwardsData.titles?.length" v-model="racingAwardTitle" @update:modelValue="racingUpdateAwardUrl()" label="奖项" :options="[{value:'',label:'全部'},...racingAwardsData.titles.map(t=>({value:t,label:t}))]"></ui-select>
-      <button v-if="racingAwardQuery || racingAwardYear || (racingAwardTab==='award' && (racingAwardTitle || racingAwardOrg || racingAwardDecade))" type="button" class="horse-link-chip" @click="racingAwardQuery='';racingAwardYear='';racingAwardTitle='';racingAwardOrg='';racingAwardDecade='';racingUpdateAwardUrl()">重置</button>
+      <button v-if="racingAwardQuery || racingAwardYear || (racingAwardTab==='award' && (racingAwardTitle || racingAwardOrg || racingAwardDecade)) || (racingAwardTab==='hall' && racingHallScope!=='all')" type="button" class="horse-link-chip" @click="racingAwardQuery='';racingAwardYear='';racingAwardTitle='';racingAwardOrg='';racingAwardDecade='';racingHallScope='all';racingUpdateAwardUrl()">重置</button>
     </div>
   </form>
 
@@ -40,8 +40,15 @@ export const awardsTemplate = `
     <button v-for="dec in racingAwardDecades" :key="dec" type="button" class="racing-num" :class="{active: String(racingAwardDecade)===String(dec)}" @click="racingAwardDecade=String(dec);racingAwardYear='';racingUpdateAwardUrl()">{{ dec }}s</button>
   </div>
 
+  <!-- Scope Filter Strip for JRA Hall of Fame (39 Horses: Prototype vs Historical Legend) -->
+  <div v-if="racingAwardTab==='hall' && racingHallCounts.all > 0" class="racing-decade-bar racing-hall-scope-bar" role="group" aria-label="按档案范围筛选">
+    <button type="button" :class="{active: racingHallScope==='all'}" @click="racingHallScope='all'">全部显彰马 <span class="racing-num">{{ racingHallCounts.all }}</span></button>
+    <button type="button" :class="{active: racingHallScope==='prototype'}" @click="racingHallScope='prototype'">原型马档案 <span class="racing-num">{{ racingHallCounts.prototype }}</span></button>
+    <button type="button" :class="{active: racingHallScope==='legend'}" @click="racingHallScope='legend'">历史名马 <span class="racing-num">{{ racingHallCounts.legend }}</span></button>
+  </div>
+
   <content-state v-if="racingLoading && !racingAwardsData.items?.length" state="loading" subject="年度表彰"></content-state>
-  <content-state v-else-if="!racingAwardFiltered.length" state="filtered" subject="表彰记录" :clear="true" @clear="racingAwardQuery='';racingAwardYear='';racingAwardTitle='';racingAwardOrg='';racingAwardDecade='';racingUpdateAwardUrl()"></content-state>
+  <content-state v-else-if="!racingAwardFiltered.length" state="filtered" subject="表彰记录" :clear="true" @clear="racingAwardQuery='';racingAwardYear='';racingAwardTitle='';racingAwardOrg='';racingAwardDecade='';racingHallScope='all';racingUpdateAwardUrl()"></content-state>
 
   <!-- TAB 2: Museum-Grade JRA Hall of Fame Portrait Gallery (39/39 Official Photos, 4-Col CSS Subgrid) -->
   <div v-else-if="racingAwardTab==='hall'" class="albums-grid album-database-grid racing-hall-grid">
@@ -57,15 +64,16 @@ export const awardsTemplate = `
         <div class="racing-card-tags">
           <span class="racing-award-badge is-gold">JRA 显彰马</span>
           <span v-if="item.horse_id" class="horse-badge">原型马档案</span>
+          <span v-else-if="item.card_id" class="horse-badge">马匹资料卡</span>
         </div>
       </div>
       <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
     </a>
   </div>
 
-  <!-- TAB 1: Structured Japanese Annual Awards Timeline (Year Spotlight + Aligned 3-Col Departmental Ledger) -->
+  <!-- TAB 1: Structured Japanese Annual Awards Timeline (Progressive 10-Year Window + Aligned 3-Col Ledger) -->
   <div v-else class="racing-awards-timeline">
-    <section v-for="group in racingAwardGroups" :key="group.year" class="racing-award-year-row">
+    <section v-for="group in racingAwardVisibleGroups" :key="group.year" class="racing-award-year-row">
       <div class="racing-award-year-col">
         <span class="racing-award-year racing-num">{{ group.year }}</span>
         <span class="racing-award-year-count racing-num">{{ group.items.length }} 项</span>
@@ -109,6 +117,10 @@ export const awardsTemplate = `
         </div>
       </div>
     </section>
+    <div v-if="racingAwardMoreCount > 0" class="racing-awards-more">
+      <button type="button" class="racing-awards-more-btn" @click="racingAwardShowMore(false)">加载更早年份（其余 <span class="racing-num">{{ racingAwardMoreCount }}</span> 届）</button>
+      <button type="button" class="text-link racing-awards-all-btn" @click="racingAwardShowMore(true)">展开全部年份</button>
+    </div>
   </div>
 </section>
 `;

@@ -52,7 +52,7 @@ export const hubTemplate = `
 
   <div class="racing-portal-secondary">
     <a v-for="entry in racingHubSections.slice(3)" :key="entry.key" class="album-card racing-portal-card" :class="{'is-logo-card': entry.key==='clubs', 'is-person-portal': entry.kind==='people'}" :href="racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="lazy">
+      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager">
       <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(entry.label, entry.kind==='people'?'person':'place')" :alt="entry.label">
       <div class="racing-portal-overlay">
         <span class="racing-portal-title">{{ entry.label }}</span>
@@ -105,7 +105,7 @@ export const directoryTemplate = `
         <span class="horse-grade" :class="racingGradeClass(item.grade)">{{ item.grade || '未分级／待核实' }}</span>
       </span>
       <span class="event-catalog-main">
-        <b>{{ item.date ? item.date + ' · ' : '' }}{{ item.zh }}</b>
+        <b>{{ item.date ? item.date + ' ' : '' }}{{ item.zh }}</b>
         <span v-if="racingOriginalNameList(item).length" class="racing-alt-line">
           <span v-for="alt in racingOriginalNameList(item)" :key="alt">{{ alt }}</span>
         </span>

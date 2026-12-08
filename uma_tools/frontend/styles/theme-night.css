@@ -357,16 +357,17 @@ body.ui-theme-dark .route-placeholder :is(i, .route-placeholder-lines > span) {
     background: var(--surface-raised);
 }
 
-/* High-contrast borderless tonal profile facts & editorial bio under night theme */
+/* High-contrast editorial hairline profile facts & bio under night theme */
 body.ui-theme-dark .profile-facts > div,
 body.ui-theme-dark .detail-meta > div {
-    background: var(--surface-subtle);
+    background: transparent;
     border: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--hairline) 82%, transparent);
 }
 
 body.ui-theme-dark .profile-facts > div:hover,
 body.ui-theme-dark .detail-meta > div:hover {
-    background: var(--surface-hover);
+    background: transparent;
 }
 
 body.ui-theme-dark .profile-facts dt,

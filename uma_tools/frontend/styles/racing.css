@@ -231,6 +231,33 @@
 }
 .racing-decade-bar button:hover { color: var(--accent-primary-deep); transform: translateY(-1px); }
 .racing-decade-bar button.active { background: linear-gradient(135deg, var(--accent-primary-deep), var(--accent-primary)); color: var(--ink-inverse); }
+.racing-decade-bar button > span { margin-left: 4px; opacity: 0.78; font-weight: 500; }
+.racing-record-decades { margin-bottom: var(--space-3); }
+
+/* Progressive Load-More Footer for 72-Year Annual Awards */
+.racing-awards-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0 var(--space-2);
+}
+.racing-awards-more-btn {
+  min-height: 40px;
+  padding: 0 22px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-control);
+  color: var(--ink-1);
+  font-size: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--dur-pop) var(--spring-pop), border-color var(--dur-fast) var(--ease-uma), color var(--dur-fast) var(--ease-uma);
+}
+.racing-awards-more-btn:hover { transform: translateY(-1px); border-color: var(--accent-primary); color: var(--accent-primary-deep); }
+.racing-awards-all-btn { font-size: var(--text-meta); }
 
 /* Tab 2: JRA Hall of Fame 4-Col Subgrid Gallery (39/39 Official Photos) */
 .racing-hall-grid {
@@ -410,6 +437,38 @@ a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shad
 .racing-detail .racing-logo-cover.racing-logo-light,
 .racing-inline-gallery-item.racing-logo-light { background: #182136; }
 .racing-hero-badges { margin-bottom: var(--space-2); }
+.racing-hero-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.racing-hero-title-row > h1 { margin: 0; }
+.racing-hero-title-row > .account-actions { margin-top: 0; }
+
+/* Curated Related Prototype Horses Preview Grid for People without Long Prose Bios */
+.racing-people-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-3);
+  row-gap: 0;
+  margin-top: var(--space-3);
+}
+.racing-people-preview-card {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-panel);
+  color: var(--ink-1);
+  text-decoration: none;
+  transition: transform var(--dur-pop) var(--spring-pop), box-shadow var(--dur-base) var(--ease-uma);
+}
+.racing-people-preview-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.racing-people-preview-thumb { width: 76px; height: 56px; border-radius: var(--radius-control); object-fit: cover; background: var(--surface-subtle); display: block; }
+.racing-people-preview-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.racing-people-preview-name { font-size: var(--text-body); font-weight: 700; color: var(--ink-1); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.racing-people-preview-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+.racing-people-preview-meta .horse-badge { padding: 1px 7px; font-weight: 500; }
 .racing-major-wins { margin-bottom: var(--space-5); }
 .racing-major-wins a { text-decoration: none; transition: transform var(--dur-fast) var(--spring-pop), filter var(--dur-fast) var(--ease-uma); }
 .racing-major-wins a:hover { transform: translateY(-1px); filter: brightness(1.06); }
@@ -426,6 +485,9 @@ a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shad
 .racing-inline-gallery-item { border-radius: var(--radius-card); background: var(--surface-subtle); overflow: hidden; aspect-ratio: 16 / 10; }
 .racing-inline-gallery-item img { display: block; width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; transition: transform 320ms var(--ease-uma); }
 .racing-inline-gallery-item:hover img { transform: scale(1.04); }
+.racing-inline-gallery.is-diagram-gallery .racing-inline-gallery-item { aspect-ratio: 16 / 11; background: var(--surface-panel); border: 1px solid var(--hairline); padding: 8px; box-sizing: border-box; }
+.racing-inline-gallery.is-diagram-gallery .racing-inline-gallery-item img { object-fit: contain; }
+.racing-inline-gallery.is-diagram-gallery .racing-inline-gallery-item:hover img { transform: scale(1.02); }
 
 /* Flat Honors (Replaces Silly 1-Line Accordions) */
 .racing-flat-honors { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
@@ -525,6 +587,8 @@ a.racing-honor-pill-card:hover { background: var(--surface-hover); transform: tr
   width: 100%;
   overflow-x: auto;
   overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   padding: var(--space-3) var(--space-2);
   border-radius: var(--radius-card);
   background-color: var(--surface-subtle);
@@ -613,6 +677,7 @@ a.racing-ped-node:focus-visible, button.racing-ped-node:focus-visible {
 .racing-ped-stage .ped-tag.breeding { background: #9b6c19; }
 
 .racing-ped-disclosures { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.racing-ped-mobile-hint { display: none; margin: 0; text-align: center; font-size: 12px; color: var(--ink-3); }
 
 .racing-sheet-enter-active, .racing-sheet-leave-active { transition: opacity var(--dur-base) var(--ease-uma); }
 .racing-sheet-enter-active .sheet-panel, .racing-sheet-leave-active .sheet-panel { transition: transform var(--dur-base) var(--ease-uma), opacity var(--dur-base) var(--ease-uma); }
@@ -666,6 +731,7 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
   .racing-portal-secondary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .racing-hall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .racing-award-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .racing-people-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .other-books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
 
@@ -674,6 +740,7 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
   .racing-award-year-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .racing-award-year-col { position: static; flex-direction: row; align-items: baseline; gap: 10px; }
   .racing-award-spotlights { grid-template-columns: minmax(0, 1fr); }
+  .racing-ped-mobile-hint { display: block; }
 }
 
 @media (max-width: 700px) {
@@ -682,8 +749,11 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
   .racing-hub-kpis > div { border-left: 0; padding: 0; }
   .racing-hall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .racing-award-ledger { grid-template-columns: minmax(0, 1fr); }
-  .racing-portal-primary,
+  .racing-people-preview-grid { grid-template-columns: minmax(0, 1fr); }
+  .racing-portal-primary { grid-template-columns: minmax(0, 1fr); }
+  .racing-portal-primary .racing-portal-card.is-feature { aspect-ratio: 16 / 8.5; }
   .racing-portal-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .racing-portal-secondary > .racing-portal-card:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
   .racing-list-catalog .racing-catalog-row,
   .racing-list-catalog .racing-event-row { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-3); }
   .racing-row-facts,

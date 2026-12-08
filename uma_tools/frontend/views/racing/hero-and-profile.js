@@ -15,8 +15,10 @@ export const heroTemplate = `
           <span v-else class="horse-badge" :class="badge.cls">{{ badge.label }}</span>
         </template>
       </div>
-      <h1>{{ racingKind==='races' && racingContent.date ? racingContent.date.slice(0,4)+'年 '+racingContent.zh : racingContent.zh }}</h1>
-      <account-actions v-if="racingAccountKind" :kind="racingAccountKind" :entity="racingContent.id" :title="racingContent.zh"></account-actions>
+      <div class="racing-hero-title-row">
+        <h1>{{ racingKind==='races' && racingContent.date ? racingContent.date.slice(0,4)+'年 '+racingContent.zh : racingContent.zh }}</h1>
+        <account-actions v-if="racingAccountKind" :kind="racingAccountKind" :entity="racingContent.id" :title="racingContent.zh"></account-actions>
+      </div>
       <p v-if="racingOriginalNameList(racingContent).length" class="entity-reading">
         <span v-for="(alt,idx) in racingOriginalNameList(racingContent)" :key="alt" :class="{'racing-alt-gap': idx>0}" :lang="alt===String(racingContent.ja || '').trim() ? 'ja' : 'en'">{{ alt }}</span>
       </p>
@@ -89,8 +91,30 @@ export const profileTabTemplate = `
         </div>
       </template>
 
+      <!-- Curated Related Prototype Horses Preview for People without Long Prose Biographies -->
+      <template v-if="racingKind==='people' && racingProfileParagraphs.length <= 1 && racingContent.related_horses?.length">
+        <div class="section-toolbar racing-para-toolbar">
+          <span class="credit-role-tag">主要合作原型马</span>
+          <button v-if="racingContent.related_horses.length > 6" type="button" class="text-link racing-num" @click="racingSetTab('related')">查看全部 {{ racingContent.related_horses.length }} 匹</button>
+        </div>
+        <div class="racing-people-preview-grid">
+          <a v-for="horse in racingContent.related_horses.slice(0, 6)" :key="horse.id" class="racing-people-preview-card" :href="racingHref('horses', horse.id)" @click="racingLink($event, $event.currentTarget.href)">
+            <img v-if="horse.photo || racingHorseImage(horse.id)" class="racing-people-preview-thumb" v-media-src="horse.photo || racingHorseImage(horse.id)" :alt="horse.zh" loading="lazy">
+            <img v-else class="racing-people-preview-thumb" :src="racingThumbFallback(horse.zh, 'horse')" :alt="horse.zh" loading="lazy">
+            <div class="racing-people-preview-copy">
+              <span class="racing-people-preview-name">{{ horse.zh }}</span>
+              <span class="racing-people-preview-meta">
+                <span v-if="horse.relation" class="horse-badge">{{ horse.relation }}</span>
+                <span v-if="horse.period" class="horse-badge racing-num">{{ horse.period }}</span>
+                <span v-else-if="horse.years?.length" class="horse-badge racing-num">{{ horse.years.slice(0, 3).join('、') }}</span>
+              </span>
+            </div>
+          </a>
+        </div>
+      </template>
+
       <!-- Natural integration of remaining deduplicated photos (no captions, no source links; lightbox handles original link) -->
-      <div v-if="racingProfileExtraImages.length" class="racing-inline-gallery">
+      <div v-if="racingProfileExtraImages.length" class="racing-inline-gallery" :class="{'is-diagram-gallery': racingKind==='courses'}">
         <div v-for="image in racingProfileExtraImages" :key="image.url" class="racing-inline-gallery-item" :class="{'racing-logo-light': image.tone==='light'}">
           <img v-if="!image.unavailable" class="image-view-trigger" v-media-src="image.url" :data-original="image.original || image.url" :data-source="image.source" :alt="image.label || racingContent.zh" loading="lazy" @error="image.unavailable=true">
         </div>
