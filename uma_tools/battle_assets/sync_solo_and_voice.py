@@ -11,6 +11,8 @@ import subprocess
 import sys
 import wave
 from bisect import bisect_right
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
 from urllib.error import HTTPError
@@ -24,7 +26,6 @@ else:
                         read_json, source_at, source_json, write_manifest)
 
 VOICE_MIRROR = "https://uma.0xcjy.top"
-VOICE_AUDIO = "https://uma0xcjy.b-cdn.net/cdn-download"
 LIVE_MIRROR = "https://uma.0xcjy.top"
 CATEGORIES = {"home", "training", "race", "other", "outgame", "team", "live", "story"}
 RULES = ("short_or_grunt", "self_intro", "singing")
@@ -213,16 +214,23 @@ def sync_mp3(source, destination):
         decoded.unlink()
 
 
-def build_voices(args, roster, numbers, names_by_number, audio_root, records):
+def build_voices(args, roster, numbers, names_by_number, audio_root, records, single_character=False):
     stats = {"raw": 0, "kept": 0, **{f"dropped_{rule}": 0 for rule in RULES},
              "dropped_unmapped": 0, "dropped_duplicate": 0, "dropped_missing_audio": 0}
+    if args.voice_ids:
+        stats["dropped_missing_translation"] = 0
     voices = []
     seen = set()
+    kept_by_number = Counter()
     index = name_index(roster)
     local = {row["id"]: row for row in roster}
     for record in islice(records, args.limit):
         stats["raw"] += 1
         number = number_from(record)
+        if args.voice_ids and number not in args.voice_ids:
+            continue
+        if args.voice_per_character and kept_by_number[number] >= args.voice_per_character:
+            continue
         identity = numbers.get(number)
         explicit = record.get("character_id")
         if explicit in local and identity not in (None, explicit):
@@ -241,6 +249,10 @@ def build_voices(args, roster, numbers, names_by_number, audio_root, records):
         reason = voice_rejection(record, names)
         if reason:
             stats[f"dropped_{reason}"] += 1
+            continue
+        japanese, chinese = voice_text(record)
+        if args.voice_ids and not (japanese and chinese):
+            stats["dropped_missing_translation"] += 1
             continue
         raw_path = voice_path(record) or record.get("audio_url")
         if not raw_path:
@@ -266,10 +278,12 @@ def build_voices(args, roster, numbers, names_by_number, audio_root, records):
                 target.unlink()
                 stats["dropped_short_or_grunt"] += 1
                 continue
-        japanese, chinese = voice_text(record)
         voices.append({"id": identifier, "chara_num_id": number, "character_id": identity,
                        "category": category, "audio_path": path, "duration_sec": duration,
                        "japanese": japanese, "chinese": chinese})
+        kept_by_number[number] += 1
+        if single_character and kept_by_number[number] == args.voice_per_character:
+            break
     stats["kept"] = len(voices)
     return stats, voices
 
@@ -345,9 +359,10 @@ def discover_live(root):
     return list(songs.values())
 
 
-def mirror_live_records(base, limit):
+def mirror_live_records(base, limit, live_ids):
     catalog = source_json(source_at(base, "data/live/catalog.json"))
-    for stub in islice(catalog["songs"], limit):
+    selected = (stub for stub in catalog["songs"] if not live_ids or str(stub["musicId"]) in live_ids)
+    for stub in islice(selected, limit):
         if not stub.get("hasPart") or not stub.get("hasLyrics"):
             continue
         song = source_json(source_at(base, stub["detail"]))
@@ -417,7 +432,8 @@ def build_solo(args, root, songs, numbers):
             by_title[name] = song if name not in by_title or by_title[name] is song else None
     rows = []
     seen = set()
-    for song in islice(songs, args.limit):
+    selected_songs = (song for song in songs if not args.live_ids or str(song["live_id"]) in args.live_ids)
+    for song in islice(selected_songs, args.limit):
         live_id = file_id(song["live_id"])
         if live_id in seen:
             raise ValueError(f"Live曲目编号重复 {live_id}")
@@ -439,6 +455,7 @@ def build_solo(args, root, songs, numbers):
         if not boundary or (not duration and not args.bootstrap_manifest):
             raise ValueError(f"Live曲目{live_id}缺少有效时长")
         singers = []
+        downloads = []
         seen_singers = set()
         for singer in song["singers"]:
             number = int(singer["chara_num_id"])
@@ -460,14 +477,30 @@ def build_solo(args, root, songs, numbers):
                 continue
             path = f"solo/{live_id}/chara_{number}.mp3"
             if not args.bootstrap_manifest:
-                sync_solo_track(root, args.out_dir / path, tracks)
+                downloads.append((args.out_dir / path, tracks))
             singers.append({"chara_num_id": number, "character_id": identity,
                             "audio_path": path, "active_segments": union_segments(tracks)})
+            if args.solo_per_song and len(singers) >= args.solo_per_song:
+                break
+        if downloads:
+            def download(item):
+                return sync_solo_track(root, *item)
+
+            with ThreadPoolExecutor(max_workers=args.jobs) as executor:
+                for _ in executor.map(download, downloads):
+                    pass
         if singers:
             rows.append({"live_id": live_id, "song_id": selected["id"] if selected else None,
                          "title": selected["title"] if selected else song.get("title") or live_id,
                          "oke_path": oke_path, "duration_sec": duration, "singers": singers})
     return rows
+
+
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("数值必须大于0")
+    return number
 
 
 def main():
@@ -480,11 +513,16 @@ def main():
     parser.add_argument("--live-catalog", help="Live清单的本地路径或URL")
     parser.add_argument("--live-mirror", default=LIVE_MIRROR, help="公开Live镜像站点")
     parser.add_argument("--voice-mirror", default=VOICE_MIRROR)
-    parser.add_argument("--voice-audio-base", default=VOICE_AUDIO)
+    parser.add_argument("--voice-audio-base", help="语音资源地址，默认使用语音镜像的/data/audio")
     parser.add_argument("--build-from-jsonl", help="语音JSONL的本地路径或URL")
     parser.add_argument("--names", help="角色名称文件的本地路径或URL")
     parser.add_argument("--bootstrap-manifest", action="store_true", help="只构建索引和统计")
     parser.add_argument("--limit", type=int, help="Solo曲目数和语音原始记录数的上限")
+    parser.add_argument("--live-ids", nargs="+", help="仅同步指定Live编号")
+    parser.add_argument("--solo-per-song", type=positive, help="每首Live的干声数上限")
+    parser.add_argument("--voice-ids", nargs="+", type=positive, help="仅同步指定角色有双语文本的语音")
+    parser.add_argument("--voice-per-character", type=positive, help="每位角色保留的语音数上限")
+    parser.add_argument("--jobs", type=positive, default=1, help="并行同步任务数")
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit必须大于0")
@@ -537,12 +575,13 @@ def main():
                 songs = discover_live(args.source_dir)
             else:
                 live_root = args.live_mirror.rstrip("/")
-                songs = mirror_live_records(live_root, args.limit)
+                songs = mirror_live_records(live_root, args.limit, args.live_ids)
             rows = build_solo(args, live_root, songs, numbers)
             if not rows:
                 raise ValueError("Live清单中没有可映射且含演唱时间轴的曲目")
             write_manifest(args.manifest_dir / "solo_manifest.json",
-                           index_only=args.bootstrap_manifest, limited=args.limit is not None, songs=rows)
+                           index_only=args.bootstrap_manifest,
+                           limited=bool(args.limit or args.live_ids or args.solo_per_song), songs=rows)
             print(f"Solo曲目{len(rows)}首，角色干声{sum(len(row['singers']) for row in rows)}条")
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             print(f"Solo同步未完成：{error}", file=sys.stderr)
@@ -567,11 +606,25 @@ def main():
                     if identity:
                         numbers[number] = identity
                     names.setdefault(number, []).append(label)
-                records = mirror_voice_records(base, mirror)
-                audio_root = args.voice_audio_base
-            stats, voices = build_voices(args, roster, numbers, names, audio_root, records)
+                audio_root = args.voice_audio_base or f"{base}/data/audio"
+            if not location and args.voice_ids and args.limit is None:
+                def build_character(row):
+                    records = mirror_voice_records(base, [row])
+                    return build_voices(args, roster, numbers, names, audio_root, records, single_character=True)
+
+                stats, voices = Counter(), []
+                with ThreadPoolExecutor(max_workers=args.jobs) as executor:
+                    chosen = [row for row in mirror if int(row["id"]) in args.voice_ids]
+                    for counts, rows in executor.map(build_character, chosen):
+                        stats.update(counts)
+                        voices.extend(rows)
+            else:
+                if not location:
+                    records = mirror_voice_records(base, mirror)
+                stats, voices = build_voices(args, roster, numbers, names, audio_root, records)
             write_manifest(args.manifest_dir / "voice_manifest.json", index_only=args.bootstrap_manifest,
-                           limited=args.limit is not None, cleaning_stats=stats, voices=voices)
+                           limited=bool(args.limit or args.voice_ids or args.voice_per_character),
+                           cleaning_stats=stats, voices=voices)
             print(f"语音清洗统计 {json.dumps(stats)}")
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             print(f"语音同步未完成：{error}", file=sys.stderr)

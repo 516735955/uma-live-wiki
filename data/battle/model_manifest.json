@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T11:10:48+00:00",
+  "generated_at": "2026-12-08T12:07:28+00:00",
   "catalog_status": "online",
   "source_url": "https://umadle.me",
   "characters": [
@@ -1534,7 +1534,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1009 Daiwa Scarlet - Starting Future.glb",
           "source_url": "https://umadle.me/models/1009%20Daiwa%20Scarlet%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
@@ -1630,7 +1630,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1010 Taiki Shuttle - Starting Future.glb",
           "source_url": "https://umadle.me/models/1010%20Taiki%20Shuttle%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
@@ -1726,7 +1726,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1011 Grass Wonder - Starting Future.glb",
           "source_url": "https://umadle.me/models/1011%20Grass%20Wonder%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
@@ -1822,7 +1822,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1012 Hishi Amazon - Starting Future.glb",
           "source_url": "https://umadle.me/models/1012%20Hishi%20Amazon%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
@@ -1912,7 +1912,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1013 Mejiro McQueen - Starting Future.glb",
           "source_url": "https://umadle.me/models/1013%20Mejiro%20McQueen%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
@@ -2008,7 +2008,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1014 El Condor Pasa - Starting Future.glb",
           "source_url": "https://umadle.me/models/1014%20El%20Condor%20Pasa%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
@@ -2098,7 +2098,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1015 T.M. Opera O - Starting Future.glb",
           "source_url": "https://umadle.me/models/1015%20T.M.%20Opera%20O%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
@@ -2188,7 +2188,7 @@
           "outfit": "Starting Future",
           "path": "3d/models/1016 Narita Brian - Starting Future.glb",
           "source_url": "https://umadle.me/models/1016%20Narita%20Brian%20-%20Starting%20Future.glb",
-          "downloaded": false
+          "downloaded": true
         },
         {
           "outfit": "5.5th Anniversary Outfit",
