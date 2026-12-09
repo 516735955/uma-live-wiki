@@ -1,5 +1,7 @@
 /* ===== 听音大作战 v4.0 · 独立现代游戏视觉（正常明亮底色 + 透明无框3D Pet） ===== */
 .bg-root {
+  --ease-uma: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-pop: cubic-bezier(0.22, 1.2, 0.36, 1);
   position: relative;
   min-height: calc(100vh - 96px);
   width: 100%;
@@ -7,6 +9,12 @@
   color: var(--ink-1);
   overflow-x: clip;
   box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .bg-root {
+    padding-right: clamp(16px, calc(224px - (100vw - 880px) / 2), 216px);
+  }
 }
 
 .bg-root *, .bg-root *::before, .bg-root *::after { box-sizing: border-box; }
@@ -391,7 +399,8 @@ body.battle-fullscreen .container {
   height: 100%;
   object-fit: cover;
   border-radius: 50%;
-  animation: bgPopIn 320ms var(--spring-pop) both;
+  display: block;
+  animation: bgPopIn 280ms cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
 }
 
 .bg-core-av { border: 4px solid #3157ed; }
@@ -407,8 +416,8 @@ body.battle-fullscreen .container {
 .bg-core-timer span { font-size: 12px; font-weight: 700; color: var(--ink-2); margin-top: 2px; }
 
 @keyframes bgPopIn {
-  from { opacity: 0; transform: scale(0.84) rotateY(70deg); }
-  to { opacity: 1; transform: scale(1) rotateY(0); }
+  from { opacity: 0.01; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 /* 4-Choice Cards with Uma Avatars & Canonical Dual Colors */
@@ -554,9 +563,10 @@ body.battle-fullscreen .container {
 .bg-reveal-who strong { font-size: 17px; }
 .bg-reveal-who span { font-size: 13px; color: var(--ink-2); }
 .bg-reveal-lyric { margin: 0; padding: 8px 12px; border-radius: 10px; background: rgba(49, 87, 237, 0.06); font-size: 14px; color: var(--ink-1); }
-.bg-reveal-voice { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.bg-reveal-voice { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; }
 .bg-reveal-voice p { margin: 0; }
 .bg-reveal-voice p.zh { color: var(--ink-2); }
+.bg-reveal-voice .bg-soft-btn { margin-top: 6px; }
 .bg-compare { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .bg-compare img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 .bg-reveal-links { margin-top: 2px; padding-top: 8px; border-top: 1px solid rgba(22, 31, 61, 0.06); }
@@ -735,10 +745,10 @@ body.battle-fullscreen .container {
 /* Fixed Bottom-Right Frameless Transparent 3D Q-Version Pet (Desktop) */
 .bg-pet {
   position: fixed;
-  right: 18px;
-  bottom: 14px;
-  width: 210px;
-  height: 250px;
+  right: 12px;
+  bottom: 10px;
+  width: 196px;
+  height: 234px;
   z-index: 20;
   pointer-events: none;
 }
@@ -753,7 +763,7 @@ body.battle-fullscreen .container {
 
 /* ==================== 3-Tier Mobile Native-Game Adaptation ==================== */
 @media (max-width: 1220px) {
-  .bg-pet { width: 165px; height: 196px; right: 8px; bottom: 10px; }
+  .bg-pet { width: 172px; height: 206px; right: 8px; bottom: 10px; }
 }
 
 @media (max-width: 767px) {
@@ -763,7 +773,7 @@ body.battle-fullscreen .container {
   .bg-lobby { padding: 18px 14px 22px; gap: 14px; border-radius: 20px; }
   .bg-play-row.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .bg-play-btn { min-height: 52px; font-size: 14px; }
-  .bg-viz-stage { height: 220px; }
+  .bg-viz-stage { height: 210px; }
   .bg-viz-core { width: 104px; height: 104px; }
   .bg-core-timer strong { font-size: 24px; }
   .bg-choices { grid-template-columns: 1fr; gap: 10px; }
@@ -772,9 +782,9 @@ body.battle-fullscreen .container {
   .bg-res-actions { margin-left: 0; width: 100%; }
   .bg-trophy-hero { height: 230px; }
   .bg-turf-ruler { padding: 0 56px 4px 36px; }
-  /* On mobile, keep 3D Pet compact & frameless at bottom-right or tucked neatly during lobby/arena */
-  .bg-pet { width: 118px; height: 142px; right: 6px; bottom: 8px; }
-  .bg-pet.is-arena { top: 116px; bottom: auto; right: 8px; width: 106px; height: 128px; }
+  /* On mobile, keep 3D Pet compact & frameless tucked neatly above thumb-zone choices */
+  .bg-pet { width: 112px; height: 136px; right: 6px; bottom: 8px; }
+  .bg-pet.is-arena { top: 152px; bottom: auto; right: 6px; width: 92px; height: 112px; }
 }
 
 @media (max-width: 430px) {

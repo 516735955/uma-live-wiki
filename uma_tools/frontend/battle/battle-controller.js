@@ -348,20 +348,45 @@ export function useBattleController(root) {
     visualizer.setMode(mode);
   }
 
+  function ensureCharIndex() {
+    if (Array.isArray(window.CHAR_INDEX) && window.CHAR_INDEX.length) return Promise.resolve();
+    if (root?.loadDataScript) {
+      return root.loadDataScript('/data/character_index_data.js', 'CHAR_INDEX').catch(() => {});
+    }
+    return new Promise(resolve => {
+      const existing = document.querySelector('script[data-battle-char-index]');
+      if (existing) { existing.addEventListener('load', () => resolve(), { once: true }); setTimeout(resolve, 2500); return; }
+      const s = document.createElement('script');
+      s.src = '/data/character_index_data.js';
+      s.async = true;
+      s.dataset.battleCharIndex = '1';
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.head.appendChild(s);
+    });
+  }
+
+  function uniqueCreators(list) {
+    const seen = new Set();
+    return (list || []).filter(c => {
+      const key = c?.id || c?.name;
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 2);
+  }
+
   async function loadMetadata() {
     loading.value = true;
     errorMsg.value = '';
     try {
-      const boot = await api.bootstrap();
+      const [boot] = await Promise.all([api.bootstrap(), ensureCharIndex()]);
       bootstrap.value = boot;
       rankIcons.value = boot.rankIcons || {};
       modelCatalog.value = (boot.models || []).map(m => ({ ...m }));
       sampleAnims.value = boot.animations || [];
       for (const s of (boot.pools?.song?.answers || [])) {
         songMetaMap.set(s.id, { id: s.id, title: s.label, aliases: [s.label] });
-      }
-      if (!window.CHAR_INDEX && root?.loadDataScript) {
-        await root.loadDataScript('/data/character_index_data.js', 'CHAR_INDEX').catch(() => {});
       }
       for (const c of (window.CHAR_INDEX || [])) charMetaMap.set(c.id, c);
       // Default to playable track if solo/voice pool is still syncing
@@ -847,7 +872,7 @@ export function useBattleController(root) {
     publicRooms, roomJoinCode, roomState, spectatorMuted, roomCreate, nicknameDraft, nicknamePrompt,
     rankQuery, rankRows, rankLoading,
     ambientEl, petStageEl, trophyStageEl, vizCanvasEl,
-    rankIconFor, charInfo, charName, songInfo, voiceCatLabel,
+    rankIconFor, charInfo, charName, songInfo, voiceCatLabel, uniqueCreators,
     toggleFullscreen, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken,
     toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
     queueMistakesToPlayer, openEntity, openSiteLogin, confirmNickname,

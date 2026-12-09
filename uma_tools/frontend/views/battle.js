@@ -308,13 +308,15 @@ export const component = {
               <button v-for="ans in lastReveal.expected" :key="'rs-'+ans.id" type="button" class="bg-chip" @click="openEntity('song', ans.id)">歌曲详情</button>
               <button v-if="lastReveal.detail?.album_id" type="button" class="bg-chip" @click="openEntity('album', lastReveal.detail.album_id)">专辑</button>
               <button v-for="ev in (lastReveal.detail?.live_events || []).slice(0, 2)" :key="'re-'+ev.id" type="button" class="bg-chip" @click="openEntity('event', ev.id)">{{ ev.title }}</button>
-              <button v-for="cr in (lastReveal.detail?.creators || []).slice(0, 2)" :key="'rc-'+cr.id" type="button" class="bg-chip" @click="openEntity('creator', cr.id)">{{ cr.name }}</button>
+              <button v-for="cr in uniqueCreators(lastReveal.detail?.creators)" :key="'rc-'+cr.id" type="button" class="bg-chip" @click="openEntity('creator', cr.id)">{{ cr.name }}</button>
               <button v-for="cid in (lastReveal.detail?.character_ids || []).slice(0, 3)" :key="'rch-'+cid" type="button" class="bg-chip" @click="openEntity('character', cid)">
                 <img v-if="charInfo(cid)?.av" :src="charInfo(cid).av" :alt="charName(cid)">{{ charName(cid) }}
               </button>
             </template>
             <template v-else>
-              <button v-for="ans in lastReveal.expected" :key="'rch-'+ans.id" type="button" class="bg-chip" @click="openEntity('character', ans.id)">角色档案</button>
+              <button v-for="ans in lastReveal.expected" :key="'rch-'+ans.id" type="button" class="bg-chip" @click="openEntity('character', ans.id)">
+                <img v-if="charInfo(ans.id)?.av" :src="charInfo(ans.id).av" :alt="ans.label">{{ lastReveal.expected.length > 1 ? ans.label + '档案' : '角色档案' }}
+              </button>
               <button v-if="lastReveal.detail?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', lastReveal.detail.voice_actor_id)">声优{{ lastReveal.detail.voice_actor_name || '' }}</button>
               <button v-if="lastReveal.detail?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', lastReveal.detail.horse_id)">原型马</button>
               <button v-if="lastReveal.detail?.song_id" type="button" class="bg-chip" @click="openEntity('song', lastReveal.detail.song_id)">{{ lastReveal.detail.song_title || '原曲' }}</button>
@@ -443,13 +445,15 @@ export const component = {
                   <button v-for="ans in row.expected" :key="'s-'+ans.id" type="button" class="bg-chip" @click="openEntity('song', ans.id)">歌曲</button>
                   <button v-if="row.detail?.album_id" type="button" class="bg-chip" @click="openEntity('album', row.detail.album_id)">专辑</button>
                   <button v-for="ev in (row.detail?.live_events || []).slice(0, 2)" :key="'e-'+ev.id" type="button" class="bg-chip" @click="openEntity('event', ev.id)">{{ ev.title }}</button>
-                  <button v-for="cr in (row.detail?.creators || []).slice(0, 2)" :key="'c-'+cr.id" type="button" class="bg-chip" @click="openEntity('creator', cr.id)">{{ cr.name }}</button>
+                  <button v-for="cr in uniqueCreators(row.detail?.creators)" :key="'c-'+cr.id" type="button" class="bg-chip" @click="openEntity('creator', cr.id)">{{ cr.name }}</button>
                   <button v-for="cid in (row.detail?.character_ids || []).slice(0, 3)" :key="'ch-'+cid" type="button" class="bg-chip" @click="openEntity('character', cid)">
                     <img v-if="charInfo(cid)?.av" :src="charInfo(cid).av" :alt="charName(cid)">{{ charName(cid) }}
                   </button>
                 </template>
                 <template v-else>
-                  <button v-for="ans in row.expected" :key="'ch-'+ans.id" type="button" class="bg-chip" @click="openEntity('character', ans.id)">角色档案</button>
+                  <button v-for="ans in row.expected" :key="'ch-'+ans.id" type="button" class="bg-chip" @click="openEntity('character', ans.id)">
+                    <img v-if="charInfo(ans.id)?.av" :src="charInfo(ans.id).av" :alt="ans.label">{{ row.expected.length > 1 ? ans.label + '档案' : '角色档案' }}
+                  </button>
                   <button v-if="row.detail?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', row.detail.voice_actor_id)">声优{{ row.detail.voice_actor_name || '' }}</button>
                   <button v-if="row.detail?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', row.detail.horse_id)">原型马</button>
                   <button v-if="row.detail?.song_id" type="button" class="bg-chip" @click="openEntity('song', row.detail.song_id)">{{ row.detail.song_title || '原曲' }}</button>
