@@ -298,6 +298,7 @@ export function useBattleController(root) {
   function charName(id) { const c = charMetaMap.get(id); return c ? (c.zh || c.ja || id) : id; }
   function songInfo(id) { return songMetaMap.get(id) || null; }
   function voiceCatLabel(cat) { return VOICE_CAT_LABEL[cat] || cat || '语音'; }
+  function formatLyric(text) { return String(text || '').replace(/\s*\n+\s*/g, ' / '); }
 
   function uniqueCreators(list) {
     const seen = new Set();
@@ -962,7 +963,7 @@ export function useBattleController(root) {
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, spectatorMuted,
     roomCreate, nicknameDraft, nicknamePrompt, rankQuery, rankRows, rankLoading,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
-    rankIconFor, charInfo, charName, songInfo, voiceCatLabel, uniqueCreators, optionStateClass,
+    rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, uniqueCreators, optionStateClass,
     toggleTheme, toggleSfx, toggleFullscreen, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken,
     toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,

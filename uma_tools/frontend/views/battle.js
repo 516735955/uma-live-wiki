@@ -355,7 +355,7 @@ export const component = {
                   <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }} · {{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
                   <strong class="bg-rev-title bg-ellipsis" :title="lastReveal.expected?.[0]?.label">{{ lastReveal.expected?.[0]?.label }}</strong>
                 </div>
-                <p v-if="lastReveal.detail?.lyric_snippet" class="bg-rev-quote bg-ellipsis" :title="lastReveal.detail.lyric_snippet">♪ {{ lastReveal.detail.lyric_snippet.replace(/\n/g, ' / ') }}</p>
+                <p v-if="lastReveal.detail?.lyric_snippet" class="bg-rev-quote bg-ellipsis" :title="lastReveal.detail.lyric_snippet">♪ {{ formatLyric(lastReveal.detail.lyric_snippet) }}</p>
                 <p v-else-if="lastReveal.detail?.album_name" class="bg-rev-sub bg-ellipsis">{{ lastReveal.detail.album_name }}</p>
                 <div class="bg-rev-links">
                   <button v-for="ans in lastReveal.expected" :key="'s-'+ans.id" type="button" class="bg-chip" @click="openEntity('song', ans.id)">歌曲详情 ↗</button>
