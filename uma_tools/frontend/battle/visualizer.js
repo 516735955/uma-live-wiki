@@ -1,6 +1,6 @@
-/* Frameless Daylight Acoustic Chronograph & Fluid FFT Visualizer
- * Renders a smooth cubic-interpolated 64-bin real WebAudio FFT ring,
- * dual-track vocal/accompaniment ribbon, and frozen voiceprint cadence bar.
+/* Theme-Aware High-Craft Acoustic Equalizer & Waveform Visualizer
+ * Renders crisp real-time Web Audio FFT bars + dual-track vocal/oke ribbon
+ * synchronized to the active light (Tracen Daylight) / dark (Concert Night) theme.
  */
 export class BattleVisualizer {
   constructor(canvas, audioEngine, { onEnergy } = {}) {
@@ -11,13 +11,13 @@ export class BattleVisualizer {
     this.mode = 'radial'; // 'radial' | 'dual' | 'envelope'
     this.state = {
       active: false,
-      phase: 'idle', // 'idle' | 'listen' | 'answer' | 'reveal'
+      phase: 'idle',
       listenProgress: 0,
       answerProgress: 0,
       remainingSec: 0,
       okeVolume: 0,
     };
-    this.smoothBins = new Float32Array(64);
+    this.smoothBins = new Float32Array(40);
     this.envelopeSamples = [];
     this.freqBuf = new Uint8Array(1024);
     this.waveBuf = new Uint8Array(2048);
@@ -34,8 +34,8 @@ export class BattleVisualizer {
   resize() {
     if (this.disposed || !this.canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(220, this.canvas.clientWidth || 380);
-    const h = Math.max(180, this.canvas.clientHeight || 250);
+    const w = Math.max(120, this.canvas.clientWidth || 260);
+    const h = Math.max(60, this.canvas.clientHeight || 110);
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.w = w;
@@ -59,145 +59,119 @@ export class BattleVisualizer {
   sampleAudio() {
     const hasAnalyser = Boolean(this.audio?.analyser);
     if (!hasAnalyser || !this.state.active) {
-      for (let i = 0; i < 64; i++) this.smoothBins[i] *= 0.86;
+      for (let i = 0; i < this.smoothBins.length; i++) this.smoothBins[i] *= 0.84;
       this.waveBuf.fill(128);
       return 0;
     }
-    if (this.freqBuf.length !== this.audio.analyser.frequencyBinCount) {
-      this.freqBuf = new Uint8Array(this.audio.analyser.frequencyBinCount);
-    }
-    if (this.waveBuf.length !== this.audio.analyser.fftSize) {
-      this.waveBuf = new Uint8Array(this.audio.analyser.fftSize);
-    }
-    this.audio.getFrequencyData(this.freqBuf);
-    this.audio.getWaveformData(this.waveBuf);
+    this.audio.analyser.getByteFrequencyData(this.freqBuf);
+    this.audio.analyser.getByteTimeDomainData(this.waveBuf);
     let sum = 0;
-    for (let i = 0; i < 64; i++) {
-      const target = (this.freqBuf[i * 2] || 0) / 255;
-      this.smoothBins[i] += (target - this.smoothBins[i]) * 0.28;
+    const n = this.smoothBins.length;
+    for (let i = 0; i < n; i++) {
+      const idx = Math.floor(Math.pow(i / n, 1.35) * 200);
+      const raw = (this.freqBuf[idx] || 0) / 255;
+      this.smoothBins[i] = this.smoothBins[i] * 0.65 + raw * 0.35;
       sum += this.smoothBins[i];
     }
-    const energy = sum / 64;
+    const avg = sum / n;
     if (this.mode === 'envelope' && this.state.phase === 'listen') {
-      this.envelopeSamples.push(Math.max(0.08, energy * 1.4));
-      if (this.envelopeSamples.length > 72) this.envelopeSamples.shift();
+      let peak = 0;
+      for (let i = 0; i < this.waveBuf.length; i += 16) {
+        peak = Math.max(peak, Math.abs(this.waveBuf[i] - 128) / 128);
+      }
+      if (this.envelopeSamples.length < 48) this.envelopeSamples.push(peak);
     }
-    return energy;
+    return avg;
   }
 
-  drawConcentricRing(ctx, cx, cy, r) {
-    const start = -Math.PI / 2;
+  palette() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return dark
+      ? { a: '#38e08d', b: '#ffbe3b', c: '#ff5ca0', track: 'rgba(255,255,255,0.08)' }
+      : { a: '#1ca35a', b: '#e59812', c: '#257be8', track: 'rgba(29,35,51,0.08)' };
+  }
 
-    // Hairline precision racing ticks (60 ticks)
-    for (let i = 0; i < 60; i++) {
-      const a = start + (i / 60) * Math.PI * 2;
-      const major = i % 5 === 0;
-      const r0 = r - (major ? 7 : 4);
-      const r1 = r - 1;
-      ctx.strokeStyle = major ? 'rgba(22, 31, 61, 0.22)' : 'rgba(22, 31, 61, 0.09)';
-      ctx.lineWidth = major ? 1.5 : 1;
+  drawSpectrumBars(ctx, w, h, pal) {
+    const count = 28;
+    const gap = 4;
+    const barW = Math.max(3, (w - gap * (count - 1)) / count);
+    const maxH = h * 0.78;
+    const baseY = h * 0.88;
+    const grad = ctx.createLinearGradient(0, baseY - maxH, 0, baseY);
+    grad.addColorStop(0, pal.b);
+    grad.addColorStop(0.55, pal.a);
+    grad.addColorStop(1, pal.c);
+
+    for (let i = 0; i < count; i++) {
+      const mirrorIdx = Math.abs(i - (count - 1) / 2) / ((count - 1) / 2);
+      const binIdx = Math.min(this.smoothBins.length - 1, Math.floor(mirrorIdx * 24));
+      const v = this.reduced ? 0.2 : Math.max(0.08, this.smoothBins[binIdx]);
+      const bh = Math.max(4, v * maxH);
+      const x = i * (barW + gap);
+      ctx.fillStyle = this.state.active ? grad : pal.track;
       ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
-      ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-      ctx.stroke();
+      ctx.roundRect(x, baseY - bh, barW, bh, barW / 2);
+      ctx.fill();
     }
+  }
 
-    // Fluid smooth FFT corona outside the ring
-    if (!this.reduced) {
+  drawDualWave(ctx, w, h, pal) {
+    const midY = h * 0.52;
+    const amp = h * 0.36;
+    const pts = 72;
+
+    if (this.state.okeVolume > 0.02) {
       ctx.beginPath();
-      for (let i = 0; i <= 64; i++) {
-        const idx = i % 64;
-        const a = start + (idx / 64) * Math.PI * 2;
-        const amp = this.smoothBins[idx];
-        const rad = r + 7 + amp * (r * 0.34);
-        const x = cx + Math.cos(a) * rad;
-        const y = cy + Math.sin(a) * rad;
+      for (let i = 0; i <= pts; i++) {
+        const t = i / pts;
+        const x = t * w;
+        const s = (this.waveBuf[Math.floor(t * (this.waveBuf.length - 1))] - 128) / 128;
+        const y = midY + s * amp * 0.55 * (0.4 + this.state.okeVolume);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.closePath();
-      const grad = ctx.createRadialGradient(cx, cy, r + 4, cx, cy, r * 1.42);
-      grad.addColorStop(0, 'rgba(49, 87, 237, 0.16)');
-      grad.addColorStop(0.65, 'rgba(255, 123, 22, 0.10)');
-      grad.addColorStop(1, 'rgba(255, 123, 22, 0)');
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(49, 87, 237, 0.45)';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = pal.c;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 2;
       ctx.stroke();
+      ctx.globalAlpha = 1;
     }
 
-    // Subtle track base ring
-    ctx.lineWidth = 4.5;
-    ctx.strokeStyle = 'rgba(22, 31, 61, 0.08)';
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, pal.a);
+    grad.addColorStop(0.5, pal.b);
+    grad.addColorStop(1, pal.a);
 
-    // Listen Orange Arc & Answer Cobalt Arc
+    ctx.beginPath();
+    for (let i = 0; i <= pts; i++) {
+      const t = i / pts;
+      const x = t * w;
+      const s = (this.waveBuf[Math.floor(t * (this.waveBuf.length - 1))] - 128) / 128;
+      const env = Math.sin(t * Math.PI);
+      const y = midY + s * amp * (0.35 + env * 0.85);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = this.state.active ? grad : pal.track;
+    ctx.lineWidth = 2.6;
     ctx.lineCap = 'round';
-    if (this.state.listenProgress > 0) {
-      ctx.strokeStyle = '#ff7b16';
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, start, start + Math.PI * 2 * Math.min(1, this.state.listenProgress));
-      ctx.stroke();
-    }
-    if (this.state.answerProgress > 0) {
-      ctx.strokeStyle = '#3157ed';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r - 9, start, start + Math.PI * 2 * Math.min(1, this.state.answerProgress));
-      ctx.stroke();
-    }
-  }
-
-  drawDualRibbon(ctx, w, yBase, height) {
-    const pad = Math.max(24, w * 0.1);
-    const span = w - pad * 2;
-    const step = Math.max(1, Math.floor(this.waveBuf.length / span));
-
-    // Vocal track ribbon (Stage Orange)
-    ctx.strokeStyle = '#ff7b16';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let x = 0; x <= span; x += 2) {
-      const s = ((this.waveBuf[x * step] ?? 128) - 128) / 128;
-      const y = yBase + s * (height * 0.45);
-      if (x === 0) ctx.moveTo(pad + x, y);
-      else ctx.lineTo(pad + x, y);
-    }
-    ctx.stroke();
-
-    // Accompaniment / second channel ribbon (Cobalt)
-    const scale = Math.max(0.2, this.state.okeVolume || 0.4);
-    ctx.strokeStyle = 'rgba(49, 87, 237, 0.72)';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    for (let x = 0; x <= span; x += 2) {
-      const idx = Math.min(this.waveBuf.length - 1, x * step + 14);
-      const s = ((this.waveBuf[idx] ?? 128) - 128) / 128;
-      const y = yBase - s * (height * 0.36 * scale);
-      if (x === 0) ctx.moveTo(pad + x, y);
-      else ctx.lineTo(pad + x, y);
-    }
     ctx.stroke();
   }
 
-  drawVoiceCadence(ctx, w, yBase, height) {
-    const pad = Math.max(24, w * 0.12);
-    const bars = 56;
-    const innerW = w - pad * 2;
-    const barW = Math.max(2.5, innerW / bars - 2.5);
-    const samples = this.envelopeSamples;
-    for (let i = 0; i < bars; i++) {
-      const idx = samples.length ? Math.floor((i / bars) * samples.length) : -1;
-      const val = idx >= 0 ? Math.min(1, samples[idx]) : 0.1;
-      const bh = Math.max(5, val * height);
-      ctx.fillStyle = i / bars <= this.state.listenProgress ? '#ff7b16' : 'rgba(49, 87, 237, 0.24)';
-      const x = pad + i * (innerW / bars);
+  drawVoiceEnvelope(ctx, w, h, pal) {
+    const slots = 40;
+    const gap = 3;
+    const barW = Math.max(2.5, (w - gap * (slots - 1)) / slots);
+    const midY = h * 0.52;
+    for (let i = 0; i < slots; i++) {
+      const idx = Math.floor((i / slots) * Math.max(1, this.envelopeSamples.length));
+      const v = i < this.envelopeSamples.length ? this.envelopeSamples[idx] : 0;
+      const bh = Math.max(4, v * h * 0.78);
+      const x = i * (barW + gap);
+      const filled = i / slots <= (this.state.listenProgress || 0);
+      ctx.fillStyle = filled ? (v > 0.35 ? pal.b : pal.a) : pal.track;
       ctx.beginPath();
-      ctx.roundRect(x, yBase - bh / 2, barW, bh, 2);
+      ctx.roundRect(x, midY - bh / 2, barW, bh, barW / 2);
       ctx.fill();
     }
   }
@@ -205,24 +179,19 @@ export class BattleVisualizer {
   loop() {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(() => this.loop());
-    if (document.hidden) return;
     const energy = this.sampleAudio();
     this.onEnergy?.(energy);
 
     const ctx = this.ctx;
-    const w = this.w;
-    const h = this.h;
+    if (!ctx) return;
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
-    ctx.clearRect(0, 0, w, h);
+    ctx.clearRect(0, 0, this.w, this.h);
 
-    const hasBottomStrip = this.mode === 'dual' || this.mode === 'envelope';
-    const cy = hasBottomStrip ? h * 0.42 : h * 0.5;
-    const r = Math.min(w * 0.28, (hasBottomStrip ? h * 0.33 : h * 0.36));
-    this.drawConcentricRing(ctx, w / 2, cy, r);
-
-    if (this.mode === 'dual') this.drawDualRibbon(ctx, w, h * 0.84, h * 0.22);
-    else if (this.mode === 'envelope') this.drawVoiceCadence(ctx, w, h * 0.84, h * 0.2);
+    const pal = this.palette();
+    if (this.mode === 'dual') this.drawDualWave(ctx, this.w, this.h, pal);
+    else if (this.mode === 'envelope') this.drawVoiceEnvelope(ctx, this.w, this.h, pal);
+    else this.drawSpectrumBars(ctx, this.w, this.h, pal);
 
     ctx.restore();
   }

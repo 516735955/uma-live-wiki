@@ -1,13 +1,142 @@
-:root {
-  --ink-1: #20283b;
-  --ink-2: #47536b;
-  --ink-3: #5b6680;
-  --surface-subtle: #f1f2f7;
-  color: var(--ink-1);
-  background: #f5f4f9;
-  font-family: system-ui, sans-serif;
+/* 赛马娘听音大作战 v6.0 · 独立轻量游戏应用双主题设计系统（晴日特雷森 / 星夜Live） */
+:root,
+html[data-theme="light"] {
+  --bg-page: #f7f4ec;
+  --bg-dot: #e2d9c8;
+  --bg-card: #fffef9;
+  --bg-card-2: #f3efe4;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 254, 249, 0.88);
+
+  --ink-1: #1d2333;
+  --ink-2: #525c73;
+  --ink-3: #838da3;
+
+  --edge: #ded6c4;
+  --edge-strong: #c8bea7;
+  --bevel: #dfd6c1;
+
+  /* Tracen Turf Emerald & Championship Gold */
+  --turf: #1ca35a;
+  --turf-deep: #137641;
+  --turf-hi: #48d688;
+  --turf-soft: #e3f7ec;
+  --turf-ring: rgba(28, 163, 90, 0.24);
+
+  --gold: #e59812;
+  --gold-deep: #b37308;
+  --gold-soft: #fef4db;
+
+  --sky: #257be8;
+  --sky-deep: #195ab0;
+  --sky-soft: #e6f1fe;
+
+  --sakura: #e0467e;
+  --sakura-deep: #ae2b5c;
+  --sakura-soft: #fce8f0;
+
+  --ok: #16a360;
+  --ok-soft: #dff7eb;
+  --bad: #e03e5a;
+  --bad-soft: #fde8ec;
+
+  --k1: #e8487f;
+  --k2: #2b88f0;
+  --k3: #ea980e;
+  --k4: #1ca35a;
+
+  --ease-uma: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-pop: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --shadow-card: 0 3px 0 var(--bevel), 0 10px 24px rgba(34, 38, 56, 0.06);
+  --shadow-float: 0 12px 30px rgba(24, 30, 52, 0.14);
+
+  color-scheme: light;
 }
 
-body { margin: 0; }
-button, input, select { font: inherit; }
-#battle-app > [role="status"] { padding: 1rem; }
+html[data-theme="dark"] {
+  --bg-page: #131020;
+  --bg-dot: #2b2342;
+  --bg-card: #1e1930;
+  --bg-card-2: #282240;
+  --bg-elevated: #251f3b;
+  --bg-glass: rgba(30, 25, 48, 0.88);
+
+  --ink-1: #f7f3ff;
+  --ink-2: #b8add0;
+  --ink-3: #83789e;
+
+  --edge: #3d335c;
+  --edge-strong: #56487d;
+  --bevel: #0d0a17;
+
+  --turf: #2ed47d;
+  --turf-deep: #198c50;
+  --turf-hi: #6cf0a8;
+  --turf-soft: #17372b;
+  --turf-ring: rgba(46, 212, 125, 0.28);
+
+  --gold: #ffba3b;
+  --gold-deep: #b87a0e;
+  --gold-soft: #362a16;
+
+  --sky: #5aa7ff;
+  --sky-deep: #2464b5;
+  --sky-soft: #1c2e4a;
+
+  --sakura: #ff5fa0;
+  --sakura-deep: #b52d68;
+  --sakura-soft: #3b1e33;
+
+  --ok: #38e08d;
+  --ok-soft: #17392b;
+  --bad: #ff5e7b;
+  --bad-soft: #3e1d2b;
+
+  --k1: #ff5ca0;
+  --k2: #4ea3ff;
+  --k3: #ffbe3b;
+  --k4: #36dc89;
+
+  --shadow-card: 0 3px 0 var(--bevel), 0 12px 28px rgba(0, 0, 0, 0.34);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.48);
+
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-page) radial-gradient(var(--bg-dot) 0.95px, transparent 0.95px) 0 0 / 12px 12px;
+  color: var(--ink-1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+#battle-app {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.bg-boot-msg {
+  height: 100dvh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink-2);
+}

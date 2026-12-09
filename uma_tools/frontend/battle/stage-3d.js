@@ -205,10 +205,23 @@ export class BattleStage3D {
     this.animate();
   }
 
+  reparent(newContainer) {
+    if (!newContainer || this.disposed || this.container === newContainer) return;
+    this.ro?.disconnect();
+    this.container = newContainer;
+    newContainer.innerHTML = '';
+    newContainer.appendChild(this.renderer.domElement);
+    if (window.ResizeObserver) {
+      this.ro = new ResizeObserver(() => this.resize());
+      this.ro.observe(newContainer);
+    }
+    this.resize();
+  }
+
   resize() {
     if (this.disposed || !this.container) return;
-    const w = Math.max(120, this.container.clientWidth || 200);
-    const h = Math.max(120, this.container.clientHeight || 220);
+    const w = Math.max(96, this.container.clientWidth || 200);
+    const h = Math.max(96, this.container.clientHeight || 220);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
@@ -223,7 +236,7 @@ export class BattleStage3D {
 
   async setActors(specs) {
     const seq = ++this.loadSeq;
-    const list = (specs || []).filter(s => s?.modelUrl).slice(0, this.mode === 'trophy' ? 3 : 2);
+    const list = (specs || []).filter(s => s?.modelUrl).slice(0, this.mode === 'trophy' ? 3 : 1);
     const loaded = await Promise.all(list.map(async (spec, index) => {
       try {
         const gltf = await this.parseGlbUrl(spec.modelUrl);
