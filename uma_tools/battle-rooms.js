@@ -147,7 +147,8 @@ function createRooms({ store, guard, now }) {
     const lineup = players(room);
     if (lineup.length < 2) fail(409, 'not_enough_players');
     if (lineup.some(person => person.id !== room.members.get(room.host)?.id && !person.ready)) fail(409, 'players_not_ready');
-    room.deck = createDeck(store.pool(room.config), room.config);
+    const extra = room.config.mode === 'song' ? [] : store.umaAnswers();
+    room.deck = createDeck(store.pool(room.config), { ...room.config, play: 'standard' }, extra);
     room.status = 'running';
     nextRound(room);
   }

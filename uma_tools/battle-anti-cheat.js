@@ -31,9 +31,21 @@ function playbackWindow(row, config) {
   return { startSec: Math.round(startSec * 1000) / 1000, durationSec };
 }
 
-function createDeck(rows, config) {
-  const answers = [...new Map(rows.map(({ id, label }) => [id, { id, label }])).values()];
-  if (answers.length < (config.answerMode === 'choice' ? 4 : 1)) fail(409, 'pool_unavailable');
+function overlapSegments(a = [], b = []) {
+  const out = [];
+  for (const [a0, a1] of a) {
+    for (const [b0, b1] of b) {
+      const start = Math.max(a0, b0), end = Math.min(a1, b1);
+      if (end - start >= 3) out.push([start, end]);
+    }
+  }
+  return out;
+}
+
+function createDeck(rows, config, extraAnswers = []) {
+  const answers = [...new Map([...extraAnswers, ...rows.map(({ id, label }) => ({ id, label }))].map(a => [a.id, a])).values()];
+  const need = config.mode === 'chara-solo' && config.play === 'race' ? 2 : 1;
+  if (answers.length < (config.answerMode === 'choice' ? 4 : need)) fail(409, 'pool_unavailable');
   const groups = new Map();
   const groupKey = row => config.mode === 'chara-solo' ? row.group || row.id : '';
   for (const row of rows) {
@@ -41,23 +53,32 @@ function createDeck(rows, config) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
-  const groupOf = row => groups.get(groupKey(row));
+  const groupOf = row => groups.get(groupKey(row)) ?? [];
+  const chorusEligible = need === 2 ? rows.filter(row => groupOf(row).some(peer => peer.id !== row.id)) : rows;
+  const sourceRows = chorusEligible.length ? chorusEligible : rows;
+  if (need === 2 && !chorusEligible.length) fail(409, 'pool_unavailable');
   let bag = [];
   let previous = null;
   return () => {
-    if (!bag.length) bag = shuffle(rows);
+    if (!bag.length) bag = shuffle(sourceRows);
     const different = bag.findIndex(row => row.id !== previous);
     const [first] = bag.splice(Math.max(0, different), 1);
     previous = first.id;
     const picked = [first];
+    let windowRow = first;
+    if (need === 2) {
+      const peers = shuffle(groupOf(first).filter(row => row.id !== first.id));
+      const second = peers.find(peer => overlapSegments(first.activeSegments, peer.activeSegments).length) || peers[0];
+      if (second) {
+        picked.push(second);
+        const shared = overlapSegments(first.activeSegments, second.activeSegments);
+        if (shared.length) windowRow = { ...first, activeSegments: shared };
+      }
+    }
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
     const distractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
-    if (config.mode === 'chara-solo' && config.answerMode === 'choice') {
-      const sameSong = new Set(groupOf(first).map(row => row.id));
-      distractors.sort((a, b) => Number(sameSong.has(b.id)) - Number(sameSong.has(a.id)));
-    }
     return {
-      id: randomUUID(), picked, correct, ...playbackWindow(first, config),
+      id: randomUUID(), picked, correct, ...playbackWindow(windowRow, config),
       options: config.answerMode === 'choice' ? shuffle([...correct, ...distractors.slice(0, 4 - correct.length)]) : [],
     };
   };

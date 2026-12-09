@@ -81,7 +81,20 @@ function resultMetadata(mode, row, id, track) {
     category: row.category ?? null, character_id: id };
 }
 
+function fastAssetCheck(resolvedRoot, name, types = audioTypes) {
+  if (typeof name !== 'string' || !name || /[\\:\0]/.test(name)) return false;
+  const parts = name.split('/');
+  if (parts.some(part => !part || part === '.' || part === '..' || part.startsWith('.'))) return false;
+  if (!types[path.extname(name).toLowerCase()]) return false;
+  try {
+    const stat = fs.lstatSync(path.join(resolvedRoot, name));
+    return !stat.isSymbolicLink() && stat.isFile() && stat.size > 0;
+  } catch { return false; }
+}
+
 function parseManifest(raw, mode, root, characters) {
+  let resolvedRoot = '';
+  try { if (root && fs.existsSync(root)) resolvedRoot = fs.realpathSync(root); } catch { resolvedRoot = ''; }
   const rows = Array.isArray(raw) ? raw : raw?.items ?? raw?.entries ?? raw?.tracks ?? raw?.songs ?? raw?.voices ?? raw?.models ?? raw?.characters;
   if (!Array.isArray(rows)) return [];
   const entries = rows.flatMap(row => {
@@ -107,12 +120,12 @@ function parseManifest(raw, mode, root, characters) {
     if (!id || typeof label !== 'string' || !label || label.length > 180 || id.length > 180) return [];
     if (mode === 'models') {
       const asset = row.asset ?? row.file ?? row.path;
-      if (!assetPath(root, asset, assetTypes)) return [];
+      if (!resolvedRoot || !fastAssetCheck(resolvedRoot, asset, assetTypes)) return [];
       return [{ id: String(row.id ?? id), characterId: id, label, asset, outfit: row.outfit ?? '' }];
     }
     const track = String(row.trackId ?? row.track_id ?? '');
     const file = row.file ?? row.path ?? row.asset ?? row.audio_path;
-    const source = mode === 'song' && /^\d{1,16}$/.test(track) ? { track } : file && assetPath(root, file) ? { file } : null;
+    const source = mode === 'song' && /^\d{1,16}$/.test(track) ? { track } : (resolvedRoot && file && fastAssetCheck(resolvedRoot, file)) ? { file } : null;
     if (!source) return [];
     const oke = row.oke ?? row.oke_file;
     const group = row.group ?? row.songId ?? row.song_id;
@@ -334,15 +347,16 @@ function createStore(dataDir, options = {}) {
       voice_actor_name: character?.voice_actor_name ?? null, horse_id: character?.horse_id ?? null };
     if (mode === 'chara-voice') return { ...answer.detail, ...identity, replayToken: mint(answer.source, startSec) };
     const sameSong = new Map();
-    if (answer.group) {
-      for (const row of load(mode)) {
-        if (row.group === answer.group && !sameSong.has(row.id)) sameSong.set(row.id, row);
-      }
+    const anySolo = new Map();
+    for (const row of load(mode)) {
+      if (answer.group && row.group === answer.group && !sameSong.has(row.id)) sameSong.set(row.id, row);
+      if (!anySolo.has(row.id)) anySolo.set(row.id, row);
     }
     const compareOptions = options.flatMap(({ id, label }) => {
-      const row = sameSong.get(id);
+      const row = sameSong.get(id) || anySolo.get(id);
       if (!row) return [];
-      const active = row.activeSegments.find(([begin, end]) => startSec >= begin && startSec < end);
+      const same = sameSong.has(id);
+      const active = same && row.activeSegments.find(([begin, end]) => startSec >= begin && startSec < end);
       return [{ id, label, audioToken: mint(row.source, active ? startSec : row.activeSegments[0][0]) }];
     });
     return { ...answer.detail, ...identity, compareOptions };
@@ -372,6 +386,9 @@ function createStore(dataDir, options = {}) {
   }
   return {
     assetsDir, pool, bootstrap, detail,
+    umaAnswers() {
+      return [...characterCatalog()].filter(([, row]) => row.isUma).map(([id, row]) => ({ id, label: row.label }));
+    },
     randomCharacter() {
       const options = [...characterCatalog()].filter(([, row]) => row.isUma);
       return options.length ? options[randomInt(options.length)][0] : null;

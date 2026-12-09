@@ -322,13 +322,13 @@ async function testSolo() {
   let chorus = await who.request('solo/start', { mode: 'chara-solo', play: 'race', timeLimit: 2,
     filters: { group: 'A' }, segment: 'random' });
   for (let round = 0; round < 10; round++) {
-    assertPublic(chorus.question, 1);
+    assertPublic(chorus.question, 2);
     assert.ok([[5, 15], [30, 39]].some(([begin, end]) => chorus.question.startSec >= begin && chorus.question.startSec < end));
     assert.ok(chorus.question.okeToken);
     const options = chorus.question.options;
     const answers = await identify(who, chorus.question);
     tick();
-    chorus = await soloAnswer(who, chorus, answers.reverse());
+    chorus = await soloAnswer(who, chorus, [...answers].reverse());
     const { compareOptions, ...detail } = chorus.lastResult.detail;
     assert.deepEqual(detail, { live_id: '1001', song_id: 'secret-song', song_title: '测试曲',
       character_id: answers[0], voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1' });

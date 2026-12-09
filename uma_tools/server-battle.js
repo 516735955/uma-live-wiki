@@ -165,7 +165,8 @@ function createService(options) {
   function startSolo(input, owner) {
     if (guard.limited('solo-create:' + owner.ip, 40, 60_000) || runs.size >= 3000) fail(429, 'rate_limited');
     const config = configFrom(input);
-    const deck = createDeck(store.pool(config), config);
+    const extra = config.mode === 'song' ? [] : store.umaAnswers();
+    const deck = createDeck(store.pool(config), config, extra);
     const old = runs.get(active.get(owner.key));
     if (old && now() - old.touchedAt <= runLifetime) {
       guard.flag(owner, 'parallel_session', {}, old);
