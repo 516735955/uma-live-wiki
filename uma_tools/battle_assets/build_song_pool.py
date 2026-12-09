@@ -1,6 +1,8 @@
 """Build the battle song pool from the local music catalog."""
 
 import argparse
+from functools import lru_cache
+from hashlib import sha256
 import json
 import re
 from pathlib import Path
@@ -13,7 +15,8 @@ else:
 
 SHORT_OR_VARIANT = re.compile(
     r"\b(?:(?:game|anime|tv|short)\s*(?:size|ver(?:sion)?)|solo\s*(?:ver(?:sion)?|vocal))\b"
-    r"|ワンコーラス|(?:ゲーム|アニメ)サイズ|ソロ(?:ver|バージョン)", re.I,
+    r"|ワンコーラス|(?:ゲーム|アニメ)サイズ|ソロ(?:ver|バージョン)"
+    r"|[\s\-‐–—－(（\[［【~～]+[^\s]*セリフ[^\n]*$|^セリフ", re.I,
 )
 SERIES = {"winning-live", "starting-gate", "animation-derby"}
 REMASTER = key("帝笑歌劇～讃えよ永久に～")
@@ -39,8 +42,8 @@ def quiz_version(song):
                           for row in (song, version)):
         return None
     label = version.get("version_label", "")
-    if label.casefold() == "english ver." or SHORT_OR_VARIANT.search(
-        f"{song['title']} {version['title']} {label}"
+    if label.casefold() == "english ver." or any(
+        SHORT_OR_VARIANT.search(value) for value in (song["title"], version["title"], label)
     ):
         return None
     if key(song["title"]) == REMASTER and label != "2021 Remastered Version":
@@ -80,15 +83,32 @@ def live_by_song(events):
     return {song_id: rows[:4] for song_id, rows in result.items()}
 
 
+@lru_cache(maxsize=512)
+def cover_preview(cover):
+    if not cover.startswith("/album_covers/"):
+        return cover
+    root = DATA.parent
+    source = root / cover.lstrip("/")
+    if source.is_file():
+        name = sha256(source.read_bytes()).hexdigest()[:20]
+        for width in (160, 320, 480):
+            preview = f"/album_covers/previews/{name}-{width}.webp"
+            if (root / preview.lstrip("/")).is_file():
+                return preview
+    return cover
+
+
 def build_pool(songs, albums, lyrics, timelines, character_ids, durations=None, creators=(), events=()):
     albums_by_id = {a["id"]: a for a in albums}
     durations = durations or {}
     creators_by_id = {c["id"]: c["name"] for c in creators}
     performances = live_by_song(events)
     result = {}
+    titles = set()
     for song in songs:
         version = quiz_version(song)
-        if not version or song["id"] in result:
+        title_key = key(song["title"])
+        if not version or song["id"] in result or title_key in titles:
             continue
         releases = [
             r for r in version["releases"] if r.get("album_id")
@@ -117,23 +137,28 @@ def build_pool(songs, albums, lyrics, timelines, character_ids, durations=None, 
                        for row in song.get("performances", []) if row.get("event_id") or row.get("id")]
         date = release.get("release_date") or album.get("release") or song.get("release_date") or ""
         vocalists = release.get("vocalists", [])
+        singers = sorted({v["character_id"] for v in vocalists if v.get("character_id") in character_ids})
+        if not singers:
+            continue
+        cover = release.get("cover") or album.get("cover") or song.get("cover") or ""
         size = len(vocalists)
         series = album.get("release_series")
         result[song["id"]] = {
             "id": song["id"], "title": song["title"], "aliases": list(dict.fromkeys(song["aliases"])),
-            "cover": release.get("cover") or album.get("cover") or song.get("cover") or "",
+            "cover": cover, "cover_preview": cover_preview(cover),
             "release_date": date, "year": date[:4], "album_id": release["album_id"],
             "album_name": album.get("name") or release.get("album_name") or "",
             "release_series": series if series in SERIES else "other",
             "works": sorted({work for r in releases for work in albums_by_id.get(r["album_id"], {}).get("works", [])}),
             "tier": "ensemble" if size >= 5 else "unit" if size > 1 else "solo" if size else "other",
             "performance_count": song["performance_count"],
-            "character_ids": sorted({v["character_id"] for v in vocalists if v.get("character_id") in character_ids}),
+            "character_ids": singers,
             "voice_actor_ids": sorted({v["voice_actor_id"] for v in vocalists if v.get("voice_actor_id")}),
             "creator_ids": version["creator_ids"], "creators": credits,
             "live_events": live_events[:4] or performances.get(song["id"], []), "track_id": track, "audio_url": url,
             "first_audible_sec": 0.0, "duration_sec": durations.get(track), "timed_lyrics": lines,
         }
+        titles.add(title_key)
     return sorted(result.values(), key=lambda row: (row["title"].casefold(), row["id"]))
 
 
@@ -160,7 +185,7 @@ def main():
     inputs = (
         read_json(DATA / "song_catalog.json")["songs"], read_json(DATA / "albums.json"),
         read_json(DATA / "music/lyrics.json"), read_json(DATA / "music/lyric_timings.json")["versions"],
-        {row["id"] for row in characters()},
+        {row["id"] for row in characters() if row.get("role_type") == "uma"},
     )
     catalogs = {"creators": read_json(DATA / "creator_catalog.json")["creators"],
                 "events": read_json(DATA / "events_catalog.json")["events"]}

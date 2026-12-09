@@ -17,7 +17,6 @@ export function createNavigation(deps) {
     initialFirst === "music" ? (initialSegments[1] || "").toLowerCase() : "";
 
   const initialDatabaseView =
-    initialMusicSection === "battle" ? "battle" :
     ["artist", "songs"].indexOf(initialFirst) >= 0 ||
     initialMusicSection === "songs"
       ? "songs"
@@ -500,7 +499,7 @@ export function createNavigation(deps) {
     if (key === "music")
       return (
         activeTab.value === "database" &&
-        ["songs", "albums", "creators", "battle"].includes(dbView.value)
+        ["songs", "albums", "creators"].includes(dbView.value)
       );
     if (key === "project")
       return (
@@ -886,7 +885,6 @@ export function createNavigation(deps) {
                 songs: "歌曲",
                 albums: "专辑",
                 creators: "创作者",
-                battle: "听音大作战",
                 anime: "动漫",
                 staff: "制作人员",
                 venues: "会场",

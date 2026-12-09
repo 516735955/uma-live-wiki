@@ -108,7 +108,13 @@
       url.endsWith('-' + width + '.webp'));
   }
 
+  function isBattlePath(path) {
+    const clean = path.replace(/\/+$/, '');
+    return clean === '/battle' || clean === prefix + '/music/battle';
+  }
+
   function isPagePath(path) {
+    if (isBattlePath(path)) return true;
     const clean = path.replace(/\/+$/, '');
     if (clean === prefix) return true;
     if (!clean.startsWith(prefix + '/')) return false;
@@ -117,7 +123,6 @@
     if (area === 'links') return !group;
     if (area === 'news') return !id;
     if (area === 'events') return !id || id === 'sessions' && !!section && !unit;
-    if (area === 'music' && group === 'battle') return id === undefined;
     if (area === 'music') return !!sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]] &&
       (!section || !unit && sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]].includes(section));
     if (area === 'database' && group === 'anime') return !section || section === 'episodes' && !!unit;
@@ -160,6 +165,7 @@
     },
     songs: function (id, section) { return entity('/music/songs', id, section, sections.song, 'releases'); },
     battle: function () { return prefix + '/music/battle'; },
+    isBattlePath: isBattlePath,
     albums: function (id, section) { return entity('/music/albums', id, section, sections.album, 'tracks'); },
     creators: function (id, section) { return entity('/music/creators', id, section, sections.creator, 'works'); },
     characters: function (id, section) { return entity('/database/characters', id, section, sections.character, 'profile'); },

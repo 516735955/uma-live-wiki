@@ -3,7 +3,6 @@ const pages = {
   news: "/uma_tools/frontend/views/news.js",
   events: "/uma_tools/frontend/views/events.js",
   songs: "/uma_tools/frontend/views/songs.js",
-  battle: "/uma_tools/frontend/views/battle.js",
   creators: "/uma_tools/frontend/views/creators.js",
   voice: "/uma_tools/frontend/views/voice.js",
   albums: "/uma_tools/frontend/views/albums.js",

@@ -31,6 +31,7 @@ export const component = {
       </span>
     </div>
 
+    <button type="button" class="bg-soft-btn" :aria-pressed="sfxMuted" @click="toggleSfx">{{ sfxMuted ? '开启音效' : '静音音效' }}</button>
     <button type="button" class="bg-fs-btn" :title="fullscreen ? '退出全屏' : '全屏模式'" :aria-label="fullscreen ? '退出全屏' : '全屏模式'" @click="toggleFullscreen">
       <svg v-if="!fullscreen" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
       <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
@@ -223,7 +224,7 @@ export const component = {
           <button v-if="run.config.mode === 'chara-solo'" type="button" class="bg-mini-icon" :class="{ active: soloCfg.okeEnabled }" :title="soloCfg.okeEnabled ? '切纯干声' : '开启伴奏'" @click="toggleOkeMix">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           </button>
-          <button type="button" class="bg-mini-icon" :disabled="audioLoading || phase === 'reveal'" title="重播(R)" @click="replayQuestionAudio">
+          <button type="button" class="bg-mini-icon" :disabled="audioLoading || replayLoading || phase === 'reveal'" title="重播(R)" @click="replayQuestionAudio">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
           </button>
         </div>
@@ -250,7 +251,8 @@ export const component = {
             <span class="bg-choice-key num">{{ idx + 1 }}</span>
             <img v-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av"
               :src="charInfo(opt.id).av" :style="{ borderColor: charInfo(opt.id).main }" :alt="opt.label">
-            <span class="bg-choice-name">{{ opt.label }}</span>
+            <img v-else-if="opt.cover" class="bg-choice-av" :src="opt.cover" alt="">
+            <span class="bg-choice-name">{{ opt.label }}<small v-if="opt.album_name"><br>{{ opt.album_name }}</small></span>
             <span v-if="run.config.mode !== 'song' && charInfo(opt.id)?.main" class="bg-choice-bar" :style="{ background: charInfo(opt.id).main }"></span>
           </button>
         </div>
@@ -314,11 +316,13 @@ export const component = {
               </button>
             </template>
             <template v-else>
-              <button v-for="ans in lastReveal.expected" :key="'rch-'+ans.id" type="button" class="bg-chip" @click="openEntity('character', ans.id)">
-                <img v-if="charInfo(ans.id)?.av" :src="charInfo(ans.id).av" :alt="ans.label">{{ lastReveal.expected.length > 1 ? ans.label + '档案' : '角色档案' }}
-              </button>
-              <button v-if="lastReveal.detail?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', lastReveal.detail.voice_actor_id)">声优{{ lastReveal.detail.voice_actor_name || '' }}</button>
-              <button v-if="lastReveal.detail?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', lastReveal.detail.horse_id)">原型马</button>
+              <template v-for="ans in lastReveal.detail?.characters" :key="ans.character_id">
+                <button type="button" class="bg-chip" @click="openEntity('character', ans.character_id)">
+                  <img v-if="ans.av" :src="ans.av" :style="{ borderColor: ans.main }" alt="">{{ ans.label }}档案
+                </button>
+                <button v-if="ans.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', ans.voice_actor_id)">声优{{ ans.voice_actor_name || '' }}</button>
+                <button v-if="ans.horse_id" type="button" class="bg-chip" @click="openEntity('horse', ans.horse_id)">{{ ans.label }}原型马</button>
+              </template>
               <button v-if="lastReveal.detail?.song_id" type="button" class="bg-chip" @click="openEntity('song', lastReveal.detail.song_id)">{{ lastReveal.detail.song_title || '原曲' }}</button>
             </template>
           </div>
@@ -367,7 +371,8 @@ export const component = {
             @click="sendRoomAction('answer', { questionId: roomState.question.questionId, roundNonce: roomState.question.roundNonce, answers: [opt.id] })">
             <span class="bg-choice-key num">{{ idx + 1 }}</span>
             <img v-if="roomState.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" :style="{ borderColor: charInfo(opt.id).main }" :alt="opt.label">
-            <span class="bg-choice-name">{{ opt.label }}</span>
+            <img v-else-if="opt.cover" class="bg-choice-av" :src="opt.cover" alt="">
+            <span class="bg-choice-name">{{ opt.label }}<small v-if="opt.album_name"><br>{{ opt.album_name }}</small></span>
           </button>
         </div>
       </div>
@@ -391,7 +396,6 @@ export const component = {
           <button type="button" class="bg-start-btn is-sm" @click="startSoloGame">再来一局</button>
           <button type="button" class="bg-soft-btn" @click="exportCurrentResult">导出成绩单</button>
           <button type="button" class="bg-soft-btn" @click="copyResultText">复制战绩</button>
-          <button v-if="run.config.mode === 'song'" type="button" class="bg-soft-btn" @click="queueMistakesToPlayer">错题入列</button>
         </div>
       </div>
 

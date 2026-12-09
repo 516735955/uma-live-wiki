@@ -1,11 +1,12 @@
 const { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } = require('node:crypto');
-const { fail } = require('./battle-store');
+const { fail, songAnswer } = require('./battle-store');
 
 const tokenLifetime = 120_000;
 const networkGrace = 750;
 const audioLoadGrace = 8000;
 const minimumAnswerMs = 180;
 const randomId = () => randomBytes(18).toString('base64url');
+const answerLimit = config => config.timeLimit + (config.answerMode === 'blind' ? 10 : 0);
 
 function shuffle(items) {
   const copies = [...items];
@@ -27,6 +28,8 @@ function playbackWindow(row, config) {
     const first = Math.max(0, Number(row.firstAudibleSec) || 0);
     const end = row.durationSec || (row.lyrics.at(-1)?.t ?? 0);
     startSec = sample(first, Math.max(first, end - config.timeLimit - 3));
+  } else if (config.mode === 'chara-voice' && row.durationSec > config.timeLimit + 0.5) {
+    startSec = sample(0, row.durationSec - config.timeLimit - 0.3);
   }
   return { startSec: Math.round(startSec * 1000) / 1000, durationSec };
 }
@@ -44,6 +47,8 @@ function overlapSegments(a = [], b = []) {
 
 function createDeck(rows, config, extraAnswers = []) {
   const answers = [...new Map([...extraAnswers, ...rows.map(({ id, label }) => ({ id, label }))].map(a => [a.id, a])).values()];
+  const songOptions = new Map(config.mode === 'song' && config.answerMode === 'choice' ?
+    rows.map(row => [row.id, songAnswer(row)]) : []);
   const need = config.mode === 'chara-solo' && config.play === 'race' ? 2 : 1;
   if (answers.length < (config.answerMode === 'choice' ? 4 : need)) fail(409, 'pool_unavailable');
   const groups = new Map();
@@ -77,9 +82,11 @@ function createDeck(rows, config, extraAnswers = []) {
     }
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
     const distractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
+    const options = config.answerMode === 'choice' ? shuffle([...correct, ...distractors.slice(0, 4 - correct.length)]) : [];
+    const publicOptions = config.mode === 'song' ? options.map(option => songOptions.get(option.id) ?? option) : options;
     return {
       id: randomUUID(), picked, correct, ...playbackWindow(windowRow, config),
-      options: config.answerMode === 'choice' ? shuffle([...correct, ...distractors.slice(0, 4 - correct.length)]) : [],
+      options: publicOptions,
     };
   };
 }
@@ -130,12 +137,13 @@ function createGuard({ now, audit }) {
 
   function issue(question, config, owner, nonce, dormant = false) {
     const round = { question, config, owner, nonce, issuedAt: null, anchors: new Map(), capabilities: new Map(),
-      renewed: new Set(), consumed: false };
+      renewals: 0, consumed: false, answerLimitMs: answerLimit(config) * 1000 };
     const audioTokens = question.picked.map((row, index) => mint(round, row.source, index));
     const okeToken = question.picked.find(row => row.oke)?.oke;
     round.public = {
       questionId: question.id, roundNonce: nonce, options: question.options,
       answerCount: question.correct.length, audioToken: audioTokens[0], audioTokens,
+      answerLimitSec: round.answerLimitMs / 1000,
       ...(okeToken ? { okeToken: mint(round, okeToken, null) } : {}),
       startSec: question.startSec, durationSec: question.durationSec,
     };
@@ -154,7 +162,7 @@ function createGuard({ now, audit }) {
   }
 
   function hardDeadline(round) {
-    return round.issuedAt + audioLoadGrace + round.config.timeLimit * 1000 + networkGrace;
+    return round.issuedAt + audioLoadGrace + round.answerLimitMs + networkGrace;
   }
 
   function revoke(round) {
@@ -163,22 +171,26 @@ function createGuard({ now, audit }) {
   }
 
   function renew(round, input) {
-    if (!round || round.consumed || now() > hardDeadline(round) ||
+    if (!round || round.issuedAt === null || round.consumed || now() > hardDeadline(round) ||
         input.questionId !== round.question.id || input.roundNonce !== round.nonce) fail(409, 'stale_round');
+    const sources = new Map(round.question.picked.map((row, index) => [index, row.source]));
+    const backing = round.question.picked.find(row => row.oke)?.oke;
+    if (backing) sources.set(null, backing);
+    const all = input.track === 'all';
     const index = input.track === 'oke' ? null : input.track ?? 0;
-    const source = index === null ? round.question.picked.find(row => row.oke)?.oke :
-      Number.isInteger(index) && round.question.picked[index]?.source;
-    if (!source) fail(400, 'invalid_audio_track');
-    if (round.renewed.has(index)) fail(429, 'rate_limited');
-    round.renewed.add(index);
-    capabilities.delete(round.capabilities.get(index));
-    const audioToken = mint(round, source, index);
-    if (index === null) round.public.okeToken = audioToken;
-    else {
-      round.public.audioTokens[index] = audioToken;
-      round.public.audioToken = round.public.audioTokens[0];
+    if (!all && !sources.has(index)) fail(400, 'invalid_audio_track');
+    if (round.renewals >= 2) fail(429, 'rate_limited');
+    round.renewals++;
+    for (const track of all ? sources.keys() : [index]) {
+      capabilities.delete(round.capabilities.get(track));
+      const token = mint(round, sources.get(track), track);
+      if (track === null) round.public.okeToken = token;
+      else round.public.audioTokens[track] = token;
     }
-    return { audioToken };
+    const { audioTokens, okeToken } = round.public;
+    round.public.audioToken = audioTokens[0];
+    return { audioToken: all ? audioTokens[0] : index === null ? okeToken : audioTokens[index],
+      audioTokens, okeToken: okeToken ?? null };
   }
 
   function claim(token, owner, { prefetch, play, buffered } = {}) {
@@ -244,8 +256,8 @@ function createGuard({ now, audit }) {
 
     const anchored = round.anchors.size === round.question.correct.length;
     const audioAt = anchored ? Math.max(...round.anchors.values()) : 0;
-    const elapsedMs = anchored ? Math.max(0, at - audioAt) : round.config.timeLimit * 1000;
-    const expired = at > hardDeadline(round) || (anchored && elapsedMs > round.config.timeLimit * 1000 + networkGrace);
+    const elapsedMs = anchored ? Math.max(0, at - audioAt) : round.answerLimitMs;
+    const expired = at > hardDeadline(round) || (anchored && elapsedMs > round.answerLimitMs + networkGrace);
     if (!picked.length && !expired) fail(409, 'round_still_open');
     round.consumed = true;
     revoke(round);
@@ -270,4 +282,4 @@ function createGuard({ now, audit }) {
   return { issue, activate, claim, submit, reveal, flag, revoke, renew, sweep, limited };
 }
 
-module.exports = { createGuard, createDeck, shuffle, randomId };
+module.exports = { createGuard, createDeck, shuffle, randomId, answerLimit };

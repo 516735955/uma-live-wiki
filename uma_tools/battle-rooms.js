@@ -1,6 +1,6 @@
 const { randomInt } = require('node:crypto');
 const { configFrom, fail } = require('./battle-store');
-const { createDeck, randomId } = require('./battle-anti-cheat');
+const { createDeck, randomId, answerLimit } = require('./battle-anti-cheat');
 
 const idleRoomMs = 30 * 60_000;
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -174,9 +174,10 @@ function createRooms({ store, guard, now }) {
 
   function settle(room) {
     const lineup = players(room);
+    const limit = answerLimit(room.config);
     const outcomes = lineup.map(person => {
       guard.revoke(person.round);
-      const result = person.result ?? { correct: false, elapsedMs: room.config.timeLimit * 1000 };
+      const result = person.result ?? { correct: false, elapsedMs: limit * 1000 };
       person.lastResult = {
         questionId: room.question.id, ...result,
         ...(result.answers?.length && !result.rejection ? {
@@ -185,7 +186,7 @@ function createRooms({ store, guard, now }) {
       };
       person.streak = result.correct ? person.streak + 1 : 0;
       person.spurt = person.streak >= 3;
-      person.deltaMeters = distanceFor(result.correct, result.elapsedMs, room.config.timeLimit, person.streak);
+      person.deltaMeters = distanceFor(result.correct, result.elapsedMs, limit, person.streak);
       person.meters += person.deltaMeters;
       return { id: person.id, correct: result.correct, elapsedMs: result.elapsedMs,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };

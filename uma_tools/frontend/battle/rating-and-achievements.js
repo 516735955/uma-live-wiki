@@ -8,7 +8,7 @@ const bounded = (value, max = 1) => Math.min(max, Math.max(0, Number.isFinite(va
 export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctElapsedMs,
   timeLimit = 10, answerMode = 'choice', mode = 'song', play = 'standard' } = {}) {
   const limit = [2, 5, 10].includes(timeLimit) ? timeLimit : 10;
-  const limitMs = limit * 1000;
+  const limitMs = (limit + (answerMode === 'blind' ? 10 : 0)) * 1000;
   const accuracy = played > 0 ? bounded(correct / played) : 0;
   const averageMs = correct > 0 ? (correctElapsedMs ?? elapsedMs) / correct : null;
   const speed = averageMs == null ? 0 : accuracy * (1 - bounded(averageMs / limitMs));

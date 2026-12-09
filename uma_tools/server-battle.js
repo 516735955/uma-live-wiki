@@ -197,11 +197,12 @@ function createService(options) {
     const run = soloRun(input, owner);
     const result = guard.submit(run.round, input, owner, run);
     run.played++;
-    run.elapsedMs += Math.min(run.config.timeLimit * 1000, result.elapsedMs);
+    const limitMs = run.round.answerLimitMs;
+    run.elapsedMs += Math.min(limitMs, result.elapsedMs);
     if (result.correct) {
       run.correct++;
       run.correctElapsedMs += result.elapsedMs;
-      run.points += 500 + Math.round(500 * Math.max(0, 1 - result.elapsedMs / (run.config.timeLimit * 1000)));
+      run.points += 500 + Math.round(500 * Math.max(0, 1 - result.elapsedMs / limitMs));
     } else if (run.lives !== null) run.lives--;
     run.score = run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
     const { id, correct } = run.round.question;

@@ -1,0 +1,13 @@
+:root {
+  --ink-1: #20283b;
+  --ink-2: #47536b;
+  --ink-3: #5b6680;
+  --surface-subtle: #f1f2f7;
+  color: var(--ink-1);
+  background: #f5f4f9;
+  font-family: system-ui, sans-serif;
+}
+
+body { margin: 0; }
+button, input, select { font: inherit; }
+#battle-app > [role="status"] { padding: 1rem; }

@@ -86,6 +86,28 @@ async function main() {
   check(running.status === 200 && /^[a-f0-9]{40}$/.test(commit), '缺少运行版本');
   check(commit === manifest.commit && (!expectedCommit || commit === expectedCommit), '运行版本与发布包不一致', commit + ' / ' + manifest.commit + ' / ' + expectedCommit);
   check(page.body.includes('name="uma-release" content="' + commit + '"'), 'HTML 与服务版本不一致');
+  const battlePaths = ['/zh-Hans/music/battle', '/battle'];
+  const battlePages = await Promise.all(battlePaths.map(request));
+  battlePages.forEach((result, index) => {
+    const route = battlePaths[index];
+    check(result.status === 200 && /id="battle-app"/.test(result.body) && result.body === battlePages[0].body &&
+      result.body.includes('name="uma-release" content="' + commit + '"'), '听音大作战独立入口未发布', route);
+    check(/no-cache|no-store/.test(header(result, 'cache-control')), '独立入口缺少即时校验缓存策略', route);
+  });
+  for (const path of ['/uma_tools/battle/boot.js', '/uma_tools/battle/battle.css', '/uma_tools/img/battle/ranks/s.png']) {
+    const url = manifest.assets[path];
+    check(url && battlePages[0].body.includes(url) && !page.body.includes(url), '游戏资源未独立版本化', path);
+  }
+  const pwaPath = '/uma_tools/battle/manifest.webmanifest';
+  const pwa = await request(pwaPath);
+  check(pwa.status === 200 && /^application\/manifest\+json/.test(header(pwa, 'content-type')) &&
+    /no-cache|no-store/.test(header(pwa, 'cache-control')), '游戏清单的内容类型或缓存策略有误', pwaPath);
+  try {
+    const { name, start_url: startUrl, display } = JSON.parse(pwa.body);
+    check(name === '赛马娘听音大作战' && startUrl === battlePaths[0] && display === 'standalone', '游戏清单内容有误', pwaPath);
+  } catch {
+    check(false, '游戏清单响应不是 JSON', pwaPath);
+  }
   const assetMatches = Array.from(page.body.matchAll(/(?:href|src)=["'](\/assets\/[a-f0-9]{16}\.(?:css|js))["']/g));
   const assets = Array.from(new Set(assetMatches.map((match) => match[1])));
   const stylesheet = manifest.assets['/uma_tools/bundle.css'] || manifest.assets['/uma_tools/frontend/styles/foundation.css'];
@@ -99,7 +121,8 @@ async function main() {
     const cacheControl = header(result, 'cache-control');
     check(result.status === 200, '静态资源不可用', asset + ' HTTP ' + result.status);
     check(!/text\/html/.test(header(result, 'content-type')), '静态资源错误返回页面 HTML', asset);
-    if (Buffer.byteLength(result.body) >= 1024) check(header(result, 'content-encoding') === 'gzip', '静态资源未 gzip', asset);
+    if (/\.(?:js|css)$/.test(asset) && Buffer.byteLength(result.body) >= 1024)
+      check(header(result, 'content-encoding') === 'gzip', '静态资源未 gzip', asset);
     check(/max-age=31536000/.test(cacheControl) && /immutable/.test(cacheControl), '版本化资源未长期缓存', asset + ' ' + (cacheControl || '无 Cache-Control'));
   }
 

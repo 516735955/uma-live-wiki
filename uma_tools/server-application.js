@@ -162,6 +162,10 @@ exports.createService = function (deps) {
       }
       if (urlPath.startsWith("/assets/battle/") && deps.serveBattleAsset)
         return deps.serveBattleAsset(req, res, urlPath);
+      if (routes.isBattlePath(urlPath))
+        return deps.serveFile(deps.path.join(deps.ROOT, 'uma_tools/battle/index.html'), req, res);
+      if (urlPath === '/data/pinyin_dict.js')
+        return deps.serveFile(deps.path.join(deps.ROOT, 'uma_tools/search-pronunciations-ui.js'), req, res);
 
       if (urlPath === "/") {
         res.writeHead(302, {

@@ -15,6 +15,7 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
     }
   }
   const entry = path.join(root, '赛马娘LIVE相关.html');
+  const battleEntry = path.join(root, 'uma_tools/battle/index.html');
   const assets = {};
   const visiting = new Set();
   const pattern = /\/uma_tools\/[\w./-]+\.(?:js|css)(?:\?v=[\w.-]+)?(?![\w./-])/g;
@@ -37,6 +38,16 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
       return resolved.startsWith('/uma_tools/') ? pre + resolved + suf : pre + rel + suf;
     });
   };
+  function publish(url, source) {
+    const digest = crypto.createHash('sha256').update(source).digest('hex').slice(0, 16);
+    const target = digest + path.extname(url);
+    fs.writeFileSync(path.join(output, target), source);
+    return assets[url] = '/assets/' + target;
+  }
+  function buildBattleImage(url) {
+    const pathname = url.split('?')[0];
+    return assets[pathname] || publish(pathname, fs.readFileSync(path.join(root, pathname.slice(1))));
+  }
   function build(url) {
     if (assets[url]) return assets[url];
     if (visiting.has(url)) throw new Error('Circular asset dependency: ' + url);
@@ -45,12 +56,9 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
     const source = fs.readFileSync(file, 'utf8');
     const normalized = file.endsWith('.js') ? resolveRelative(source, url) : source;
     const transformed = rewrite(normalized).replace(/(\/data\/[\w./-]+\.js)\?v=[\w.-]+/g, '$1');
-    const digest = crypto.createHash('sha256').update(transformed).digest('hex').slice(0, 16);
-    const target = digest + path.extname(file);
-    fs.writeFileSync(path.join(output, target), transformed);
-    assets[url] = '/assets/' + target;
+    const target = publish(url, transformed);
     visiting.delete(url);
-    return assets[url];
+    return target;
   }
   let html = rewrite(fs.readFileSync(entry, 'utf8'));
   if (assets['/uma_tools/app.js']) {
@@ -95,6 +103,14 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
   const preloads = critical.filter(url => assets[url]).map(url => '<link rel="modulepreload" href="' + assets[url] + '">').join('\n');
   html = html.replace('</head>', preloads + '\n<meta name="uma-release" content="' + commit + '">\n</head>');
   fs.writeFileSync(entry, html);
+  if (fs.existsSync(battleEntry)) {
+    const battleHtml = fs.readFileSync(battleEntry, 'utf8').replace(
+      /\/(?:uma_tools|album_covers|uma_avatars)\/[\w./-]+\.(?:png|jpe?g|webp|avif|gif|svg|ico)(?:\?v=[\w.-]+)?/g,
+      buildBattleImage,
+    );
+    fs.writeFileSync(battleEntry, rewrite(battleHtml).replace('</head>',
+      '<meta name="uma-release" content="' + commit + '">\n</head>'));
+  }
   fs.writeFileSync(path.join(root, 'release.json'), JSON.stringify({ commit, ancestors, assets }, null, 2) + '\n');
   return { commit, assets };
 }

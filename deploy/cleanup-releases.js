@@ -34,5 +34,6 @@ for (const release of fs.readdirSync(path.join(root, 'releases'))) {
 }
 for (const asset of fs.readdirSync(path.join(root, 'shared/assets'))) {
   const file = path.join(root, 'shared/assets', asset);
-  if (/^[a-f0-9]{16}\.(js|css)$/.test(asset) && !assets.has(asset) && Date.now() - fs.statSync(file).mtimeMs > 30 * 86400000) fs.unlinkSync(file);
+  if (/^[a-f0-9]{16}\.(js|css|png|jpe?g|webp|avif|gif|svg|ico)$/.test(asset) &&
+      !assets.has(asset) && Date.now() - fs.statSync(file).mtimeMs > 30 * 86400000) fs.unlinkSync(file);
 }

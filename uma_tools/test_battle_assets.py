@@ -11,7 +11,7 @@ import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from uma_tools.battle_assets.build_song_pool import REMASTER, build_pool, track_id
+from uma_tools.battle_assets.build_song_pool import REMASTER, build_pool, cover_preview, quiz_version, track_id
 from uma_tools.battle_assets.common import DATA, MANIFESTS, ROOT, characters, fetch_file, key, read_json
 from uma_tools.battle_assets.sync_solo_and_voice import active_segments, is_valid_quiz_voice, voice_rejection
 
@@ -20,7 +20,7 @@ class SongPoolTests(unittest.TestCase):
     def test_generated_pool_matches_current_catalog_and_excludes_variants(self):
         pool = read_json(MANIFESTS / "song_pool.json")
         catalog = read_json(DATA / "song_catalog.json")["songs"]
-        characters_by_id = {row["id"] for row in characters()}
+        characters_by_id = {row["id"] for row in characters() if row.get("role_type") == "uma"}
         expected = build_pool(catalog, read_json(DATA / "albums.json"), read_json(DATA / "music/lyrics.json"),
                               read_json(DATA / "music/lyric_timings.json")["versions"], characters_by_id,
                               durations={row["track_id"]: row["duration_sec"] for row in pool["songs"]},
@@ -43,6 +43,12 @@ class SongPoolTests(unittest.TestCase):
                                  "2021 Remastered Version" if key(row["title"]) == REMASTER else "")
                 self.assertNotRegex(original["title"], r"(?i)game.size|short.ver|tv.size|solo.ver|instrumental")
                 self.assertNotEqual(row["title"], "Umapyoi Legend")
+                self.assertNotIn("セリフ", original["title"])
+                self.assertTrue(row["character_ids"])
+                self.assertTrue(set(row["character_ids"]).issubset(characters_by_id))
+                self.assertTrue(row["cover"])
+                self.assertTrue((ROOT / row["cover_preview"].lstrip("/")).is_file())
+                self.assertRegex(row["cover_preview"], r"^/album_covers/previews/[a-f0-9]{20}-160\.webp$")
                 self.assertTrue(any(r["audio_url"] == row["audio_url"] for r in original["releases"]))
                 self.assertRegex(row["track_id"], r"^[0-9]+$")
                 self.assertEqual(row["track_id"], track_id(row["audio_url"]))
@@ -54,6 +60,12 @@ class SongPoolTests(unittest.TestCase):
                 if key(row["title"]) == REMASTER:
                     remasters.append(row)
         self.assertEqual([row["title"] for row in remasters], ["帝笑歌劇～讃えよ永久に～"])
+
+    def test_dialogue_suffix_and_missing_thumbnail(self):
+        for title in ("原曲 -セリフハナイヤツダロン-", "原曲（セリフなし）", "原曲 [セリフ入り]"):
+            song = {"title": title, "original_version_id": "test", "versions": [{"id": "test", "title": title}]}
+            self.assertIsNone(quiz_version(song))
+        self.assertEqual(cover_preview("/album_covers/missing.webp"), "/album_covers/missing.webp")
 
     def test_proxy_and_netease_id_parsing(self):
         self.assertEqual(track_id("/api/audio?track=1234"), "1234")

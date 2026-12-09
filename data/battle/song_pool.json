@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T17:16:19+00:00",
-  "count": 255,
+  "generated_at": "2026-12-09T09:52:01+00:00",
+  "count": 250,
   "songs": [
     {
       "id": "song-rap-24bd84173c",
@@ -12,6 +12,7 @@
         "#ウマRAP (Off Vocal)"
       ],
       "cover": "/album_covers/album-laca-9973.webp",
+      "cover_preview": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-laca-9973",
@@ -71,6 +72,7 @@
         "#カワイイって言って？"
       ],
       "cover": "/album_covers/album-laca-25156.webp",
+      "cover_preview": "/album_covers/previews/3cb5d0828b5afa69e3c1-160.webp",
       "release_date": "2025-06-04",
       "year": "2025",
       "album_id": "album-laca-25156",
@@ -369,6 +371,7 @@
         "Absolute Faith"
       ],
       "cover": "/album_covers/album-laca-25151.webp",
+      "cover_preview": "/album_covers/previews/ed5f5b9897d549ea5298-160.webp",
       "release_date": "2025-04-09",
       "year": "2025",
       "album_id": "album-laca-25151",
@@ -694,6 +697,7 @@
         "Air Race (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15712.webp",
+      "cover_preview": "/album_covers/previews/df1ac757b9add6cf39b3-160.webp",
       "release_date": "2018-06-13",
       "year": "2018",
       "album_id": "album-laca-15712",
@@ -963,6 +967,7 @@
         "Ambitious World（Beyond The Promise Ver.）"
       ],
       "cover": "/album_covers/album-laca-15938.webp",
+      "cover_preview": "/album_covers/previews/afa510fc0455488a1c47-160.webp",
       "release_date": "2022-03-16",
       "year": "2022",
       "album_id": "album-laca-15938",
@@ -1258,6 +1263,7 @@
         "AmpReFire"
       ],
       "cover": "/album_covers/album-laca-25177.webp",
+      "cover_preview": "/album_covers/previews/d13556342ea03d5b5db6-160.webp",
       "release_date": "2025-09-10",
       "year": "2025",
       "album_id": "album-laca-25177",
@@ -1676,6 +1682,7 @@
         "A・NO・NE(Remix Ver.)"
       ],
       "cover": "/album_covers/LACA-15708.webp",
+      "cover_preview": "/album_covers/previews/2683713b6c6a51211ec9-160.webp",
       "release_date": "2018-02-14",
       "year": "2018",
       "album_id": "album-laca-15708",
@@ -2014,6 +2021,7 @@
         "Beyond (Game Size)"
       ],
       "cover": "/album_covers/album-laca-25294.webp",
+      "cover_preview": "/album_covers/previews/453261e7ca83442df4bb-160.webp",
       "release_date": "2026-09-09",
       "year": "2026",
       "album_id": "album-laca-25294",
@@ -2357,6 +2365,7 @@
         "Beyond the Finale"
       ],
       "cover": "/album_covers/album-laca-25098.webp",
+      "cover_preview": "/album_covers/previews/16d0a310ab16da2dd227-160.webp",
       "release_date": "2024-05-24",
       "year": "2024",
       "album_id": "album-laca-25098",
@@ -2626,6 +2635,7 @@
         "BLAZE (Game Size)"
       ],
       "cover": "/album_covers/album-laca-15879.webp",
+      "cover_preview": "/album_covers/previews/1dbc6be55008626f1c92-160.webp",
       "release_date": "2021-09-22",
       "year": "2021",
       "album_id": "album-laca-15879",
@@ -3079,6 +3089,7 @@
         "BLOW my GALE（Blasting The Noise Ver.）"
       ],
       "cover": "/album_covers/album-laca-15938.webp",
+      "cover_preview": "/album_covers/previews/afa510fc0455488a1c47-160.webp",
       "release_date": "2022-03-16",
       "year": "2022",
       "album_id": "album-laca-15938",
@@ -3435,6 +3446,7 @@
         "BoC-izm（GOLD Remix）"
       ],
       "cover": "/album_covers/album-laca-25151.webp",
+      "cover_preview": "/album_covers/previews/ed5f5b9897d549ea5298-160.webp",
       "release_date": "2025-04-09",
       "year": "2025",
       "album_id": "album-laca-25151",
@@ -4174,6 +4186,7 @@
         "Bright Melody (Off Vocal)"
       ],
       "cover": "/album_covers/album-laca-9973.webp",
+      "cover_preview": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-laca-9973",
@@ -4452,6 +4465,7 @@
         "BRIGHTEST HEART (Off Vocal)"
       ],
       "cover": "/album_covers/album-upch-6039.webp",
+      "cover_preview": "/album_covers/previews/7225efcda3609a2e5e3d-160.webp",
       "release_date": "2025-05-21",
       "year": "2025",
       "album_id": "album-upch-6039",
@@ -4790,6 +4804,7 @@
         "CAN'T STOP ワル上等！"
       ],
       "cover": "/album_covers/album-laca-25294.webp",
+      "cover_preview": "/album_covers/previews/453261e7ca83442df4bb-160.webp",
       "release_date": "2026-09-09",
       "year": "2026",
       "album_id": "album-laca-25294",
@@ -5100,6 +5115,7 @@
         "CATCH THE VICTORY!（The Glory Revision）"
       ],
       "cover": "/album_covers/LACA-15623.webp",
+      "cover_preview": "/album_covers/previews/0f671962d9eeebb1a8a9-160.webp",
       "release_date": "2017-01-25",
       "year": "2017",
       "album_id": "album-laca-15623",
@@ -5504,6 +5520,7 @@
         "Close my eyes"
       ],
       "cover": "/album_covers/album-laca-25268.webp",
+      "cover_preview": "/album_covers/previews/37443085cac0de18c30f-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-25268",
@@ -5897,6 +5914,7 @@
         "Comeback Story V"
       ],
       "cover": "/album_covers/album-laca-25080.webp",
+      "cover_preview": "/album_covers/previews/2567072f1ec33519ad3c-160.webp",
       "release_date": "2024-01-24",
       "year": "2024",
       "album_id": "album-laca-25080",
@@ -6393,6 +6411,7 @@
         "Confident"
       ],
       "cover": "/album_covers/album-laca-25083.webp",
+      "cover_preview": "/album_covers/previews/9f54332ebef4f179a686-160.webp",
       "release_date": "2024-03-06",
       "year": "2024",
       "album_id": "album-laca-25083",
@@ -6785,6 +6804,7 @@
         "Dance 2 Endless Beat (Off Vocal)"
       ],
       "cover": "/album_covers/album-laca-9973.webp",
+      "cover_preview": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-laca-9973",
@@ -6798,7 +6818,6 @@
       "character_ids": [
         "airshakur",
         "daiwascarlet",
-        "happymeek",
         "maruzensky",
         "twinturbo"
       ],
@@ -7001,6 +7020,7 @@
         "DANCE！DANCE！\"ROMAN\""
       ],
       "cover": "/album_covers/album-laca-25069.webp",
+      "cover_preview": "/album_covers/previews/c6cc41a3cf6a960bf904-160.webp",
       "release_date": "2023-09-13",
       "year": "2023",
       "album_id": "album-laca-25069",
@@ -7379,6 +7399,7 @@
         "Dear My Dream"
       ],
       "cover": "/album_covers/album-laca-25135.webp",
+      "cover_preview": "/album_covers/previews/243c022fabadcb1fa20d-160.webp",
       "release_date": "2024-12-11",
       "year": "2024",
       "album_id": "album-laca-25135",
@@ -7643,6 +7664,7 @@
         "Destroy for Dasein（Do or Die(MIX)）"
       ],
       "cover": "/album_covers/album-laca-25034.webp",
+      "cover_preview": "/album_covers/previews/99746aa388a7d72dfba0-160.webp",
       "release_date": "2023-02-08",
       "year": "2023",
       "album_id": "album-laca-25034",
@@ -7971,6 +7993,7 @@
         "DRAMATIC JOURNEY (Off Vocal)"
       ],
       "cover": "/album_covers/album-lacm-24348.webp",
+      "cover_preview": "/album_covers/previews/308996b964ae5297a6de-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-lacm-24348",
@@ -8381,6 +8404,7 @@
         "DREAM JACK (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15622.webp",
+      "cover_preview": "/album_covers/previews/4bbf2dd29a577f4c676c-160.webp",
       "release_date": "2017-01-11",
       "year": "2017",
       "album_id": "album-laca-15622",
@@ -8708,6 +8732,7 @@
         "EMPRESS GAME (2021 Remastered Version)"
       ],
       "cover": "/album_covers/album-laca-15626.webp",
+      "cover_preview": "/album_covers/previews/3b0c27092c9ced2ed2c3-160.webp",
       "release_date": "2017-05-03",
       "year": "2017",
       "album_id": "album-laca-15626",
@@ -8931,6 +8956,7 @@
         "ENDLESS DREAM!! (トウカイテイオー ver.) (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACM-14688.webp",
+      "cover_preview": "/album_covers/previews/a8e18b2f9a449d538a48-160.webp",
       "release_date": "2017-11-22",
       "year": "2017",
       "album_id": "album-lacm-14688",
@@ -9224,6 +9250,7 @@
         "Enjoy and Join"
       ],
       "cover": "/album_covers/album-laca-9814.webp",
+      "cover_preview": "/album_covers/previews/f9eab5772531f0c68906-160.webp",
       "release_date": "2021-03-31",
       "year": "2021",
       "album_id": "album-laca-9814",
@@ -9597,6 +9624,7 @@
         "Everlasting BEATS -Piano Ver-"
       ],
       "cover": "/album_covers/album-lacm-24348.webp",
+      "cover_preview": "/album_covers/previews/308996b964ae5297a6de-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-lacm-24348",
@@ -9823,6 +9851,7 @@
         "EXCEED"
       ],
       "cover": "/album_covers/album-laca-25083.webp",
+      "cover_preview": "/album_covers/previews/9f54332ebef4f179a686-160.webp",
       "release_date": "2024-03-06",
       "year": "2024",
       "album_id": "album-laca-25083",
@@ -10171,6 +10200,7 @@
         "Excellent Condition"
       ],
       "cover": "/album_covers/album-laca-25055.webp",
+      "cover_preview": "/album_covers/previews/ed7aabfa1d5452f8667b-160.webp",
       "release_date": "2023-09-06",
       "year": "2023",
       "album_id": "album-laca-25055",
@@ -10416,6 +10446,7 @@
         "Exercise the Right（Remix Ver.）"
       ],
       "cover": "/album_covers/album-laca-15930.webp",
+      "cover_preview": "/album_covers/previews/df975e8d85c0e349efa0-160.webp",
       "release_date": "2022-02-09",
       "year": "2022",
       "album_id": "album-laca-15930",
@@ -10724,6 +10755,7 @@
         "Fanfare for Future! ※Short ver."
       ],
       "cover": "/album_covers/LACA-15621.webp",
+      "cover_preview": "/album_covers/previews/abdeb216e0d6bfa7d684-160.webp",
       "release_date": "2016-11-30",
       "year": "2016",
       "album_id": "album-laca-15621",
@@ -11084,6 +11116,7 @@
         "Find My Only Way（Acoustic Ver.）"
       ],
       "cover": "/album_covers/LACM-14779.webp",
+      "cover_preview": "/album_covers/previews/21b36e22361933c9affa-160.webp",
       "release_date": "2018-07-25",
       "year": "2018",
       "album_id": "album-lacm-14779",
@@ -11325,6 +11358,7 @@
         "Forever gold"
       ],
       "cover": "/album_covers/album-laca-9983.webp",
+      "cover_preview": "/album_covers/previews/d362cc0be0910c9f7b9c-160.webp",
       "release_date": "2023-05-10",
       "year": "2023",
       "album_id": "album-laca-9983",
@@ -11603,6 +11637,7 @@
         "GALACTIC PLAYER"
       ],
       "cover": "/album_covers/album-laca-25069.webp",
+      "cover_preview": "/album_covers/previews/c6cc41a3cf6a960bf904-160.webp",
       "release_date": "2023-09-13",
       "year": "2023",
       "album_id": "album-laca-25069",
@@ -11902,6 +11937,7 @@
         "Gaze on Me! -Ver Inst Melody-"
       ],
       "cover": "/album_covers/album-laca-25014.webp",
+      "cover_preview": "/album_covers/previews/8b1221354a90775a15ee-160.webp",
       "release_date": "2022-09-28",
       "year": "2022",
       "album_id": "album-laca-25014",
@@ -12339,6 +12375,7 @@
         "GIRLS' LEGEND U（The Infinite Ver.）"
       ],
       "cover": "/album_covers/album-laca-15859.webp",
+      "cover_preview": "/album_covers/previews/9fca5f8d9ce94297831f-160.webp",
       "release_date": "2021-03-17",
       "year": "2021",
       "album_id": "album-laca-15859",
@@ -12858,6 +12895,7 @@
         "Glorious Moment！(Fateful Showdown Ver.)"
       ],
       "cover": "/album_covers/album-laca-9983.webp",
+      "cover_preview": "/album_covers/previews/d362cc0be0910c9f7b9c-160.webp",
       "release_date": "2023-05-10",
       "year": "2023",
       "album_id": "album-laca-9983",
@@ -13270,6 +13308,7 @@
         "Glory Eyes"
       ],
       "cover": "/album_covers/album-laca-25151.webp",
+      "cover_preview": "/album_covers/previews/ed5f5b9897d549ea5298-160.webp",
       "release_date": "2025-04-09",
       "year": "2025",
       "album_id": "album-laca-25151",
@@ -13593,6 +13632,7 @@
         "Go This Way (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15712.webp",
+      "cover_preview": "/album_covers/previews/df1ac757b9add6cf39b3-160.webp",
       "release_date": "2018-06-13",
       "year": "2018",
       "album_id": "album-laca-15712",
@@ -13930,6 +13970,7 @@
         "Goal To My SHIP (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15623.webp",
+      "cover_preview": "/album_covers/previews/0f671962d9eeebb1a8a9-160.webp",
       "release_date": "2017-01-25",
       "year": "2017",
       "album_id": "album-laca-15623",
@@ -14374,6 +14415,7 @@
         "GOCHISO様 (PV Size)（ヒシアマゾン）"
       ],
       "cover": "/album_covers/album-laca-25100.webp",
+      "cover_preview": "/album_covers/previews/5d76a5b7daa04ad09b63-160.webp",
       "release_date": "2024-07-31",
       "year": "2024",
       "album_id": "album-laca-25100",
@@ -14787,6 +14829,7 @@
         "Gold-Recollection"
       ],
       "cover": "/album_covers/album-laca-25276.webp",
+      "cover_preview": "/album_covers/previews/166c015ffb80c8135336-160.webp",
       "release_date": "2026-07-15",
       "year": "2026",
       "album_id": "album-laca-25276",
@@ -15081,6 +15124,7 @@
         "Gold-Triumph (MV Size)"
       ],
       "cover": "/album_covers/album-laca-25276.webp",
+      "cover_preview": "/album_covers/previews/166c015ffb80c8135336-160.webp",
       "release_date": "2026-07-15",
       "year": "2026",
       "album_id": "album-laca-25276",
@@ -15152,6 +15196,7 @@
         "GSK☆ (PV Size)（メジロパーマー）"
       ],
       "cover": "/album_covers/album-laca-25069.webp",
+      "cover_preview": "/album_covers/previews/c6cc41a3cf6a960bf904-160.webp",
       "release_date": "2023-09-13",
       "year": "2023",
       "album_id": "album-laca-25069",
@@ -15698,6 +15743,7 @@
         "Hat on your Head！ (PV Size)"
       ],
       "cover": "/album_covers/album-laca-25055.webp",
+      "cover_preview": "/album_covers/previews/ed7aabfa1d5452f8667b-160.webp",
       "release_date": "2023-09-06",
       "year": "2023",
       "album_id": "album-laca-25055",
@@ -16169,6 +16215,7 @@
         "I Can't Choose to Give Up!"
       ],
       "cover": "/album_covers/album-laca-25119.webp",
+      "cover_preview": "/album_covers/previews/1d87e68eca133468c560-160.webp",
       "release_date": "2024-10-16",
       "year": "2024",
       "album_id": "album-laca-25119",
@@ -16442,6 +16489,7 @@
         "Joyful Jamboree!"
       ],
       "cover": "/album_covers/album-laca-19087.webp",
+      "cover_preview": "/album_covers/previews/6fdce1b630c41fb5fc27-160.webp",
       "release_date": "2025-03-05",
       "year": "2025",
       "album_id": "album-laca-19087",
@@ -16476,6 +16524,7 @@
         "Just a little bit"
       ],
       "cover": "/album_covers/album-laca-15930.webp",
+      "cover_preview": "/album_covers/previews/df975e8d85c0e349efa0-160.webp",
       "release_date": "2022-02-09",
       "year": "2022",
       "album_id": "album-laca-15930",
@@ -16756,6 +16805,7 @@
         "KIRARI MAGIC SHOW (Game Size)（ワンダーアキュート）"
       ],
       "cover": "/album_covers/album-laca-25032.webp",
+      "cover_preview": "/album_covers/previews/5a0a3a2709cac5de4f5f-160.webp",
       "release_date": "2022-12-28",
       "year": "2022",
       "album_id": "album-laca-25032",
@@ -17084,6 +17134,7 @@
         "L'Arc de gloire (Game Size)（ヴィクトワールピサ）"
       ],
       "cover": "/album_covers/album-laca-25069.webp",
+      "cover_preview": "/album_covers/previews/c6cc41a3cf6a960bf904-160.webp",
       "release_date": "2023-09-13",
       "year": "2023",
       "album_id": "album-laca-25069",
@@ -17308,6 +17359,7 @@
         "L’s Surprise!!"
       ],
       "cover": "/album_covers/LACA-15625.webp",
+      "cover_preview": "/album_covers/previews/26a52f74cd64a7c67801-160.webp",
       "release_date": "2017-04-05",
       "year": "2017",
       "album_id": "album-laca-15625",
@@ -17548,6 +17600,7 @@
         "LADY G DONNA"
       ],
       "cover": "/album_covers/album-laca-25109.webp",
+      "cover_preview": "/album_covers/previews/a10c14e8f66b09a71c25-160.webp",
       "release_date": "2024-09-04",
       "year": "2024",
       "album_id": "album-laca-25109",
@@ -18033,6 +18086,7 @@
         "Legend-Changer ※Short ver."
       ],
       "cover": "/album_covers/album-laca-25151.webp",
+      "cover_preview": "/album_covers/previews/ed5f5b9897d549ea5298-160.webp",
       "release_date": "2025-04-09",
       "year": "2025",
       "album_id": "album-laca-25151",
@@ -18533,6 +18587,7 @@
         "Lightning Fast"
       ],
       "cover": "/album_covers/album-laca-25304.webp",
+      "cover_preview": "/album_covers/previews/09a8d2ecd5e9669bb1aa-160.webp",
       "release_date": "2026-10-21",
       "year": "2026",
       "album_id": "album-laca-25304",
@@ -18615,6 +18670,7 @@
         "Like a Shooting Star"
       ],
       "cover": "/album_covers/album-laca-9983.webp",
+      "cover_preview": "/album_covers/previews/d362cc0be0910c9f7b9c-160.webp",
       "release_date": "2023-05-10",
       "year": "2023",
       "album_id": "album-laca-9983",
@@ -18939,6 +18995,7 @@
         "LIKE THE WIND(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-25014.webp",
+      "cover_preview": "/album_covers/previews/8b1221354a90775a15ee-160.webp",
       "release_date": "2022-09-28",
       "year": "2022",
       "album_id": "album-laca-25014",
@@ -19217,6 +19274,7 @@
         "Logue"
       ],
       "cover": "/album_covers/album-laca-25235.webp",
+      "cover_preview": "/album_covers/previews/6dca972b96f6f8fa1d2a-160.webp",
       "release_date": "2025-11-12",
       "year": "2025",
       "album_id": "album-laca-25235",
@@ -19509,6 +19567,7 @@
         "Love Will Come Through"
       ],
       "cover": "/album_covers/album-laca-25109.webp",
+      "cover_preview": "/album_covers/previews/a10c14e8f66b09a71c25-160.webp",
       "release_date": "2024-09-04",
       "year": "2024",
       "album_id": "album-laca-25109",
@@ -19669,6 +19728,7 @@
         "Lucky Comes True!（運 or むん(MIX)）"
       ],
       "cover": "/album_covers/album-laca-15707.webp",
+      "cover_preview": "/album_covers/previews/e7cd3b25a893b74e6e99-160.webp",
       "release_date": "2018-01-17",
       "year": "2018",
       "album_id": "album-laca-15707",
@@ -19962,6 +20022,7 @@
         "Make debut!（Remix Ver.）"
       ],
       "cover": "/album_covers/LACM-14741.webp",
+      "cover_preview": "/album_covers/previews/26b4b96e15ea3ade82ca-160.webp",
       "release_date": "2018-04-25",
       "year": "2018",
       "album_id": "album-lacm-14741",
@@ -20307,6 +20368,7 @@
         "Mile×Rule Star"
       ],
       "cover": "/album_covers/album-laca-25156.webp",
+      "cover_preview": "/album_covers/previews/3cb5d0828b5afa69e3c1-160.webp",
       "release_date": "2025-06-04",
       "year": "2025",
       "album_id": "album-laca-25156",
@@ -20702,6 +20764,7 @@
         "Ms. VICTORIA（The Legends Ver.）"
       ],
       "cover": "/album_covers/album-laca-25032.webp",
+      "cover_preview": "/album_covers/previews/5a0a3a2709cac5de4f5f-160.webp",
       "release_date": "2022-12-28",
       "year": "2022",
       "album_id": "album-laca-25032",
@@ -21092,6 +21155,7 @@
         "My Against Fight (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15710.webp",
+      "cover_preview": "/album_covers/previews/a7b77ce5293d69105308-160.webp",
       "release_date": "2018-04-18",
       "year": "2018",
       "album_id": "album-laca-15710",
@@ -21480,6 +21544,7 @@
         "Mystery × Chemistry"
       ],
       "cover": "/album_covers/album-laca-25099.webp",
+      "cover_preview": "/album_covers/previews/c7840f726d1701c47384-160.webp",
       "release_date": "2024-06-26",
       "year": "2024",
       "album_id": "album-laca-25099",
@@ -21806,6 +21871,7 @@
         "Never Looking Back（Remix Ver.）"
       ],
       "cover": "/album_covers/album-laca-15879.webp",
+      "cover_preview": "/album_covers/previews/1dbc6be55008626f1c92-160.webp",
       "release_date": "2021-09-22",
       "year": "2021",
       "album_id": "album-laca-15879",
@@ -22071,6 +22137,7 @@
         "NEXT FRONTIER ※Short ver."
       ],
       "cover": "/album_covers/album-laca-15859.webp",
+      "cover_preview": "/album_covers/previews/9fca5f8d9ce94297831f-160.webp",
       "release_date": "2021-03-17",
       "year": "2021",
       "album_id": "album-laca-15859",
@@ -22477,6 +22544,7 @@
         "O - ロライズ ※Game size"
       ],
       "cover": "/album_covers/album-laca-25135.webp",
+      "cover_preview": "/album_covers/previews/243c022fabadcb1fa20d-160.webp",
       "release_date": "2024-12-11",
       "year": "2024",
       "album_id": "album-laca-25135",
@@ -22491,7 +22559,6 @@
         "airshakur",
         "biwahayahide",
         "naritataishin",
-        "sugarlights",
         "symbolikriss",
         "taninogimlet"
       ],
@@ -22795,6 +22862,7 @@
         "O-Light-O"
       ],
       "cover": "/album_covers/album-laca-25276.webp",
+      "cover_preview": "/album_covers/previews/166c015ffb80c8135336-160.webp",
       "release_date": "2026-07-15",
       "year": "2026",
       "album_id": "album-laca-25276",
@@ -23168,6 +23236,7 @@
         "ONCE MORE, I CAN"
       ],
       "cover": "/album_covers/album-laca-9983.webp",
+      "cover_preview": "/album_covers/previews/d362cc0be0910c9f7b9c-160.webp",
       "release_date": "2023-05-10",
       "year": "2023",
       "album_id": "album-laca-9983",
@@ -23451,6 +23520,7 @@
         "Over a Tiara"
       ],
       "cover": "/album_covers/album-laca-25086.webp",
+      "cover_preview": "/album_covers/previews/890a02e30b02af899b1e-160.webp",
       "release_date": "2024-04-17",
       "year": "2024",
       "album_id": "album-laca-25086",
@@ -23656,6 +23726,7 @@
         "Overrunner!（舞台剧中曲）"
       ],
       "cover": "/album_covers/album-laca-25034.webp",
+      "cover_preview": "/album_covers/previews/99746aa388a7d72dfba0-160.webp",
       "release_date": "2023-02-08",
       "year": "2023",
       "album_id": "album-laca-25034",
@@ -23994,6 +24065,7 @@
         "Play Again"
       ],
       "cover": "/album_covers/album-laca-25034.webp",
+      "cover_preview": "/album_covers/previews/99746aa388a7d72dfba0-160.webp",
       "release_date": "2023-02-08",
       "year": "2023",
       "album_id": "album-laca-25034",
@@ -24200,6 +24272,7 @@
         "Precious Star Dreamer (Game Size)（ライスシャワー）"
       ],
       "cover": "/album_covers/album-laca-25014.webp",
+      "cover_preview": "/album_covers/previews/8b1221354a90775a15ee-160.webp",
       "release_date": "2022-09-28",
       "year": "2022",
       "album_id": "album-laca-25014",
@@ -24487,6 +24560,7 @@
         "PRESENT MARCH♪ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/album-laca-15707.webp",
+      "cover_preview": "/album_covers/previews/e7cd3b25a893b74e6e99-160.webp",
       "release_date": "2018-01-17",
       "year": "2018",
       "album_id": "album-laca-15707",
@@ -24835,6 +24909,7 @@
         "PRISMATIC SPURT!!!! (Anime Size)（マンハッタンカフェ）"
       ],
       "cover": "/album_covers/album-laca-25098.webp",
+      "cover_preview": "/album_covers/previews/16d0a310ab16da2dd227-160.webp",
       "release_date": "2024-05-24",
       "year": "2024",
       "album_id": "album-laca-25098",
@@ -25139,6 +25214,7 @@
         "QueenBee"
       ],
       "cover": "/album_covers/album-laca-25086.webp",
+      "cover_preview": "/album_covers/previews/890a02e30b02af899b1e-160.webp",
       "release_date": "2024-04-17",
       "year": "2024",
       "album_id": "album-laca-25086",
@@ -25521,6 +25597,7 @@
         "Ready!! Steady!! Derby!! (Anime Size)（メイショウドトウ）"
       ],
       "cover": "/album_covers/album-laca-25098.webp",
+      "cover_preview": "/album_covers/previews/16d0a310ab16da2dd227-160.webp",
       "release_date": "2024-05-24",
       "year": "2024",
       "album_id": "album-laca-25098",
@@ -26093,6 +26170,7 @@
         "Ring Ring ダイアリー (TV Size)"
       ],
       "cover": "/album_covers/album-laca-15873.webp",
+      "cover_preview": "/album_covers/previews/644080655fd3ca1f877c-160.webp",
       "release_date": "2021-06-16",
       "year": "2021",
       "album_id": "album-laca-15873",
@@ -26636,6 +26714,7 @@
         "Rising Girl (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15623.webp",
+      "cover_preview": "/album_covers/previews/0f671962d9eeebb1a8a9-160.webp",
       "release_date": "2017-01-25",
       "year": "2017",
       "album_id": "album-laca-15623",
@@ -26936,6 +27015,7 @@
         "RUN×RUN！ (Off Vocal)"
       ],
       "cover": "/album_covers/album-lacm-24249.webp",
+      "cover_preview": "/album_covers/previews/e419777f8eb2f594a981-160.webp",
       "release_date": "2022-04-27",
       "year": "2022",
       "album_id": "album-lacm-24249",
@@ -27484,6 +27564,7 @@
         "Secret GRADUATION (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15624.webp",
+      "cover_preview": "/album_covers/previews/0000de5b628b938459f6-160.webp",
       "release_date": "2017-02-22",
       "year": "2017",
       "album_id": "album-laca-15624",
@@ -27708,6 +27789,7 @@
         "Seeking The Pearl ～真珠を探して～"
       ],
       "cover": "/album_covers/album-laca-25268.webp",
+      "cover_preview": "/album_covers/previews/37443085cac0de18c30f-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-25268",
@@ -28194,6 +28276,7 @@
         "SEVEN (TV Edit) (2021 Remastered Version)"
       ],
       "cover": "/album_covers/album-laca-15626.webp",
+      "cover_preview": "/album_covers/previews/3b0c27092c9ced2ed2c3-160.webp",
       "release_date": "2017-05-03",
       "year": "2017",
       "album_id": "album-laca-15626",
@@ -28423,6 +28506,7 @@
         "Shake The World!!"
       ],
       "cover": "/album_covers/album-laca-25156.webp",
+      "cover_preview": "/album_covers/previews/3cb5d0828b5afa69e3c1-160.webp",
       "release_date": "2025-06-04",
       "year": "2025",
       "album_id": "album-laca-25156",
@@ -28920,6 +29004,7 @@
         "SHAKEROCK (Game Size)"
       ],
       "cover": "/album_covers/album-laca-25156.webp",
+      "cover_preview": "/album_covers/previews/3cb5d0828b5afa69e3c1-160.webp",
       "release_date": "2025-06-04",
       "year": "2025",
       "album_id": "album-laca-25156",
@@ -29581,6 +29666,7 @@
         "Silent Star (TV Size) (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15621.webp",
+      "cover_preview": "/album_covers/previews/abdeb216e0d6bfa7d684-160.webp",
       "release_date": "2016-11-30",
       "year": "2016",
       "album_id": "album-laca-15621",
@@ -29904,6 +29990,7 @@
         "Special Record！ (Game Size)（アドマイヤグルーヴ）"
       ],
       "cover": "/album_covers/LACM-14779.webp",
+      "cover_preview": "/album_covers/previews/21b36e22361933c9affa-160.webp",
       "release_date": "2018-07-25",
       "year": "2018",
       "album_id": "album-lacm-14779",
@@ -30219,6 +30306,7 @@
         "STARTING FORCE (Off Vocal)"
       ],
       "cover": "/album_covers/album-c0c6c398c494.webp",
+      "cover_preview": "/album_covers/previews/b3d46db9158c0a61570a-160.webp",
       "release_date": "2025-02-25",
       "year": "2025",
       "album_id": "album-c0c6c398c494",
@@ -30322,6 +30410,7 @@
         "TAILWIND（運 or むん(MIX)）"
       ],
       "cover": "/album_covers/album-laca-25055.webp",
+      "cover_preview": "/album_covers/previews/ed7aabfa1d5452f8667b-160.webp",
       "release_date": "2023-09-06",
       "year": "2023",
       "album_id": "album-laca-25055",
@@ -30702,6 +30791,7 @@
         "THE SUPER STRONG S（Do or Die(MIX)）"
       ],
       "cover": "/album_covers/album-laca-25034.webp",
+      "cover_preview": "/album_covers/previews/99746aa388a7d72dfba0-160.webp",
       "release_date": "2023-02-08",
       "year": "2023",
       "album_id": "album-laca-25034",
@@ -30985,6 +31075,7 @@
         "transforming (Game Size)（マチカネフクキタル）"
       ],
       "cover": "/album_covers/album-laca-15930.webp",
+      "cover_preview": "/album_covers/previews/df975e8d85c0e349efa0-160.webp",
       "release_date": "2022-02-09",
       "year": "2022",
       "album_id": "album-laca-15930",
@@ -31245,6 +31336,7 @@
         "U.M.A. NEW WORLD!! ※Short ver."
       ],
       "cover": "/album_covers/album-laca-25083.webp",
+      "cover_preview": "/album_covers/previews/9f54332ebef4f179a686-160.webp",
       "release_date": "2024-03-06",
       "year": "2024",
       "album_id": "album-laca-25083",
@@ -31990,6 +32082,7 @@
         "UMA IN TOKYO"
       ],
       "cover": "/album_covers/album-laca-25269.webp",
+      "cover_preview": "/album_covers/previews/c175eadf94cb1a0c2400-160.webp",
       "release_date": "2026-04-15",
       "year": "2026",
       "album_id": "album-laca-25269",
@@ -32486,6 +32579,7 @@
         "UMA Summer ※うまぴょいSummerとして披露"
       ],
       "cover": "/album_covers/album-laca-25119.webp",
+      "cover_preview": "/album_covers/previews/1d87e68eca133468c560-160.webp",
       "release_date": "2024-10-16",
       "year": "2024",
       "album_id": "album-laca-25119",
@@ -33273,6 +33367,7 @@
         "unbreakable (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15757.webp",
+      "cover_preview": "/album_covers/previews/a955b67afaa4aa783b01-160.webp",
       "release_date": "2018-10-10",
       "year": "2018",
       "album_id": "album-laca-15757",
@@ -33647,6 +33742,7 @@
         "Unite!!"
       ],
       "cover": "/album_covers/album-laca-25099.webp",
+      "cover_preview": "/album_covers/previews/c7840f726d1701c47384-160.webp",
       "release_date": "2024-06-26",
       "year": "2024",
       "album_id": "album-laca-25099",
@@ -33962,6 +34058,7 @@
         "UNLIMITED IMPACT(Remix Ver.)"
       ],
       "cover": "/album_covers/LACA-15622.webp",
+      "cover_preview": "/album_covers/previews/4bbf2dd29a577f4c676c-160.webp",
       "release_date": "2017-01-11",
       "year": "2017",
       "album_id": "album-laca-15622",
@@ -34211,6 +34308,7 @@
         "VOLTAGE (Game Size)（ラッキーライラック）"
       ],
       "cover": "/album_covers/album-laca-25268.webp",
+      "cover_preview": "/album_covers/previews/37443085cac0de18c30f-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-25268",
@@ -34635,6 +34733,7 @@
         "Waiting for Tomorrow (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15625.webp",
+      "cover_preview": "/album_covers/previews/26a52f74cd64a7c67801-160.webp",
       "release_date": "2017-04-05",
       "year": "2017",
       "album_id": "album-laca-15625",
@@ -34942,6 +35041,7 @@
         "We are DREAMERS!! ※Short ver."
       ],
       "cover": "/album_covers/album-lacm-24249.webp",
+      "cover_preview": "/album_covers/previews/e419777f8eb2f594a981-160.webp",
       "release_date": "2022-04-27",
       "year": "2022",
       "album_id": "album-lacm-24249",
@@ -35354,6 +35454,7 @@
         "Wild-Dirt"
       ],
       "cover": "/album_covers/album-laca-25308.webp",
+      "cover_preview": "/album_covers/previews/ae12adfa0360374a7672-160.webp",
       "release_date": "2026-11-18",
       "year": "2026",
       "album_id": "album-laca-25308",
@@ -35425,6 +35526,7 @@
         "WINnin' 5 -ウイニング☆ファイヴ- (Game Size)（ライスシャワー）"
       ],
       "cover": "/album_covers/album-laca-15930.webp",
+      "cover_preview": "/album_covers/previews/df975e8d85c0e349efa0-160.webp",
       "release_date": "2022-02-09",
       "year": "2022",
       "album_id": "album-laca-15930",
@@ -35774,6 +35876,7 @@
         "WINNING MELODY（The Vivid Revision）"
       ],
       "cover": "/album_covers/LACA-15711.webp",
+      "cover_preview": "/album_covers/previews/687a0e85a705258a8ed5-160.webp",
       "release_date": "2018-05-16",
       "year": "2018",
       "album_id": "album-laca-15711",
@@ -36049,6 +36152,7 @@
         "winning the soul（Remix Ver.）"
       ],
       "cover": "/album_covers/album-lacm-24083.webp",
+      "cover_preview": "/album_covers/previews/3cbb602b835e7f851661-160.webp",
       "release_date": "2021-02-24",
       "year": "2021",
       "album_id": "album-lacm-24083",
@@ -36326,6 +36430,7 @@
         "You know me"
       ],
       "cover": "/album_covers/album-laca-25069.webp",
+      "cover_preview": "/album_covers/previews/c6cc41a3cf6a960bf904-160.webp",
       "release_date": "2023-09-13",
       "year": "2023",
       "album_id": "album-laca-25069",
@@ -36640,6 +36745,7 @@
         "You! Aim! A!!"
       ],
       "cover": "/album_covers/album-laca-25304.webp",
+      "cover_preview": "/album_covers/previews/09a8d2ecd5e9669bb1aa-160.webp",
       "release_date": "2026-10-21",
       "year": "2026",
       "album_id": "album-laca-25304",
@@ -36708,6 +36814,7 @@
         "ZOKZOK"
       ],
       "cover": "/album_covers/album-laca-25135.webp",
+      "cover_preview": "/album_covers/previews/243c022fabadcb1fa20d-160.webp",
       "release_date": "2024-12-11",
       "year": "2024",
       "album_id": "album-laca-25135",
@@ -36976,6 +37083,7 @@
         "∞ (Off Vocal)"
       ],
       "cover": "/album_covers/album-upch-6039.webp",
+      "cover_preview": "/album_covers/previews/7225efcda3609a2e5e3d-160.webp",
       "release_date": "2025-05-21",
       "year": "2025",
       "album_id": "album-upch-6039",
@@ -37203,6 +37311,7 @@
         "▷▷▷▶ぶっとび かっとび 全開エンジン！"
       ],
       "cover": "/album_covers/album-laca-25055.webp",
+      "cover_preview": "/album_covers/previews/ed7aabfa1d5452f8667b-160.webp",
       "release_date": "2023-09-06",
       "year": "2023",
       "album_id": "album-laca-25055",
@@ -37592,6 +37701,7 @@
         "【おやすみ配信】みんなとラヴ補充した～い (配信BGM用♡)"
       ],
       "cover": "/album_covers/album-laca-25269.webp",
+      "cover_preview": "/album_covers/previews/c175eadf94cb1a0c2400-160.webp",
       "release_date": "2026-04-15",
       "year": "2026",
       "album_id": "album-laca-25269",
@@ -37659,6 +37769,7 @@
         "ありがとう、神様 (off vocal)"
       ],
       "cover": "/album_covers/LACM-14742.webp",
+      "cover_preview": "/album_covers/previews/0903f1cdab50490e36b5-160.webp",
       "release_date": "2018-05-09",
       "year": "2018",
       "album_id": "album-lacm-14742",
@@ -37898,6 +38009,7 @@
         "うまぴょい伝説（どんどこみっくす）"
       ],
       "cover": "/album_covers/LACA-15621.webp",
+      "cover_preview": "/album_covers/previews/abdeb216e0d6bfa7d684-160.webp",
       "release_date": "2016-11-30",
       "year": "2016",
       "album_id": "album-laca-15621",
@@ -38454,6 +38566,7 @@
         "うまゆるラップでプチョヘンザ"
       ],
       "cover": "/album_covers/album-laca-9973.webp",
+      "cover_preview": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-laca-9973",
@@ -38521,6 +38634,7 @@
         "けっぱれ！輝きストレート"
       ],
       "cover": "/album_covers/album-laca-25032.webp",
+      "cover_preview": "/album_covers/previews/5a0a3a2709cac5de4f5f-160.webp",
       "release_date": "2022-12-28",
       "year": "2022",
       "album_id": "album-laca-25032",
@@ -38749,6 +38863,7 @@
         "ご注文はお決まりですか？"
       ],
       "cover": "/album_covers/album-laca-25276.webp",
+      "cover_preview": "/album_covers/previews/166c015ffb80c8135336-160.webp",
       "release_date": "2026-07-15",
       "year": "2026",
       "album_id": "album-laca-25276",
@@ -38791,6 +38906,7 @@
         "ささやかな祈り (TV Size)"
       ],
       "cover": "/album_covers/album-lacm-24087.webp",
+      "cover_preview": "/album_covers/previews/df781c535a77febeb4ea-160.webp",
       "release_date": "2021-03-10",
       "year": "2021",
       "album_id": "album-lacm-24087",
@@ -39005,6 +39121,7 @@
         "しゃぼん玉"
       ],
       "cover": "/album_covers/album-laca-19026.webp",
+      "cover_preview": "/album_covers/previews/6cae0287114a2810529d-160.webp",
       "release_date": "2024-03-06",
       "year": "2024",
       "album_id": "album-laca-19026",
@@ -39095,6 +39212,7 @@
         "ちゅみぽみYayyay (Off Vocal)"
       ],
       "cover": "/album_covers/LZC-3788.webp",
+      "cover_preview": "/album_covers/previews/96da6325e971c5a5a3d3-160.webp",
       "release_date": "2026-11-23",
       "year": "2026",
       "album_id": "album-lzc-3788",
@@ -39510,6 +39628,7 @@
         "ちょっとだけの勇気。"
       ],
       "cover": "/album_covers/album-laca-25269.webp",
+      "cover_preview": "/album_covers/previews/c175eadf94cb1a0c2400-160.webp",
       "release_date": "2026-04-15",
       "year": "2026",
       "album_id": "album-laca-25269",
@@ -39571,6 +39690,7 @@
         "ときめきスクランブル"
       ],
       "cover": "/album_covers/album-laca-25001.webp",
+      "cover_preview": "/album_covers/previews/10197c1807a2450ba4d9-160.webp",
       "release_date": "2022-08-17",
       "year": "2022",
       "album_id": "album-laca-25001",
@@ -39899,6 +40019,7 @@
         "どこまで走れば"
       ],
       "cover": "/album_covers/album-laca-25119.webp",
+      "cover_preview": "/album_covers/previews/1d87e68eca133468c560-160.webp",
       "release_date": "2024-10-16",
       "year": "2024",
       "album_id": "album-laca-25119",
@@ -40166,6 +40287,7 @@
         "どどっと優勝！大感謝祭！！！"
       ],
       "cover": "/album_covers/album-laca-25109.webp",
+      "cover_preview": "/album_covers/previews/a10c14e8f66b09a71c25-160.webp",
       "release_date": "2024-09-04",
       "year": "2024",
       "album_id": "album-laca-25109",
@@ -40183,7 +40305,6 @@
         "elcondorpasa",
         "goldship",
         "grasswonder",
-        "happymeek",
         "kinghalo",
         "kitasanblack",
         "matikanefukukitaru",
@@ -40748,6 +40869,7 @@
         "はじまりのSignal (Game Size)"
       ],
       "cover": "/album_covers/album-laca-15859.webp",
+      "cover_preview": "/album_covers/previews/9fca5f8d9ce94297831f-160.webp",
       "release_date": "2021-03-17",
       "year": "2021",
       "album_id": "album-laca-15859",
@@ -41055,6 +41177,7 @@
         "はちみーのうた"
       ],
       "cover": "/album_covers/album-laca-9814.webp",
+      "cover_preview": "/album_covers/previews/f9eab5772531f0c68906-160.webp",
       "release_date": "2021-03-31",
       "year": "2021",
       "album_id": "album-laca-9814",
@@ -41146,6 +41269,7 @@
         "ぱかチューブっ！ですが、何か？"
       ],
       "cover": "/album_covers/album-laca-9885.webp",
+      "cover_preview": "/album_covers/previews/501027735666f774d829-160.webp",
       "release_date": "2022-04-27",
       "year": "2022",
       "album_id": "album-laca-9885",
@@ -41513,6 +41637,7 @@
         "ひたむきマイノート(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-15938.webp",
+      "cover_preview": "/album_covers/previews/afa510fc0455488a1c47-160.webp",
       "release_date": "2022-03-16",
       "year": "2022",
       "album_id": "album-laca-15938",
@@ -41874,6 +41999,7 @@
         "ぴょいっと♪はれるや！ (TV Size)"
       ],
       "cover": "/album_covers/album-laca-15873.webp",
+      "cover_preview": "/album_covers/previews/644080655fd3ca1f877c-160.webp",
       "release_date": "2021-06-16",
       "year": "2021",
       "album_id": "album-laca-15873",
@@ -42341,6 +42467,7 @@
         "ふたり (Off Vocal)"
       ],
       "cover": "/album_covers/album-umcs-50001.webp",
+      "cover_preview": "/album_covers/previews/2b1f00777da0fefb9b2a-160.webp",
       "release_date": "2025-11-26",
       "year": "2025",
       "album_id": "album-umcs-50001",
@@ -42572,6 +42699,7 @@
         "ふんわりSlowly (2021 Remastered Version)"
       ],
       "cover": "/album_covers/album-laca-15707.webp",
+      "cover_preview": "/album_covers/previews/e7cd3b25a893b74e6e99-160.webp",
       "release_date": "2018-01-17",
       "year": "2018",
       "album_id": "album-laca-15707",
@@ -42746,6 +42874,7 @@
         "ぼくらのブルーバードデイズ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15623.webp",
+      "cover_preview": "/album_covers/previews/0f671962d9eeebb1a8a9-160.webp",
       "release_date": "2017-01-25",
       "year": "2017",
       "album_id": "album-laca-15623",
@@ -43175,6 +43304,7 @@
         "めにしゅき♡ラッシュっしゅ！ (Game Size)（ヴィルシーナ）"
       ],
       "cover": "/album_covers/album-laca-25177.webp",
+      "cover_preview": "/album_covers/previews/d13556342ea03d5b5db6-160.webp",
       "release_date": "2025-09-10",
       "year": "2025",
       "album_id": "album-laca-25177",
@@ -43730,6 +43860,7 @@
         "やっぱあたし天才じゃんねっ♡"
       ],
       "cover": "/album_covers/album-laca-25294.webp",
+      "cover_preview": "/album_covers/previews/453261e7ca83442df4bb-160.webp",
       "release_date": "2026-09-09",
       "year": "2026",
       "album_id": "album-laca-25294",
@@ -44276,6 +44407,7 @@
         "ゆこまロマン純情派 (Game Size)（ファインモーション）"
       ],
       "cover": "/album_covers/album-laca-25235.webp",
+      "cover_preview": "/album_covers/previews/6dca972b96f6f8fa1d2a-160.webp",
       "release_date": "2025-11-12",
       "year": "2025",
       "album_id": "album-laca-25235",
@@ -44811,6 +44943,7 @@
         "ゆるゆるSAMBA (Off Vocal)"
       ],
       "cover": "/album_covers/LZC-3673.webp",
+      "cover_preview": "/album_covers/previews/611381c57eb35aa7587b-160.webp",
       "release_date": "2026-10-26",
       "year": "2026",
       "album_id": "album-lzc-3673",
@@ -45169,6 +45302,7 @@
         "ゆるパカHAPPY DAYS！ (Off Vocal)"
       ],
       "cover": "/album_covers/album-laca-9973.webp",
+      "cover_preview": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-laca-9973",
@@ -45250,6 +45384,7 @@
         "ゆーてネタだかんね♡"
       ],
       "cover": "/album_covers/album-laca-25100.webp",
+      "cover_preview": "/album_covers/previews/5d76a5b7daa04ad09b63-160.webp",
       "release_date": "2024-07-31",
       "year": "2024",
       "album_id": "album-laca-25100",
@@ -45661,6 +45796,7 @@
         "私の印は大本命◎"
       ],
       "cover": "/album_covers/LACA-15621.webp",
+      "cover_preview": "/album_covers/previews/abdeb216e0d6bfa7d684-160.webp",
       "release_date": "2016-11-30",
       "year": "2016",
       "album_id": "album-laca-15621",
@@ -45956,6 +46092,7 @@
         "アウト・オブ・トライアングル(Remix Ver.)"
       ],
       "cover": "/album_covers/LACA-15712.webp",
+      "cover_preview": "/album_covers/previews/df1ac757b9add6cf39b3-160.webp",
       "release_date": "2018-06-13",
       "year": "2018",
       "album_id": "album-laca-15712",
@@ -46206,6 +46343,7 @@
         "アコガレChallenge Dash!! (TV Size)（メジロマックイーン）"
       ],
       "cover": "/album_covers/album-lacm-24453.webp",
+      "cover_preview": "/album_covers/previews/283c9a285047ddec5146-160.webp",
       "release_date": "2023-11-01",
       "year": "2023",
       "album_id": "album-lacm-24453",
@@ -46584,6 +46722,7 @@
         "アストンマーちゃんのいとまきのうた"
       ],
       "cover": "/album_covers/album-laca-19165.webp",
+      "cover_preview": "/album_covers/previews/815af936c616e2529092-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-19165",
@@ -46631,6 +46770,7 @@
         "イチバン星が駆ける空 (Anime Size)"
       ],
       "cover": "/album_covers/album-laca-9983.webp",
+      "cover_preview": "/album_covers/previews/d362cc0be0910c9f7b9c-160.webp",
       "release_date": "2023-05-10",
       "year": "2023",
       "album_id": "album-laca-9983",
@@ -46939,6 +47079,7 @@
         "ウマすぎ！グルメパレード (Game Size)（ライスシャワー）"
       ],
       "cover": "/album_covers/album-laca-25100.webp",
+      "cover_preview": "/album_covers/previews/5d76a5b7daa04ad09b63-160.webp",
       "release_date": "2024-07-31",
       "year": "2024",
       "album_id": "album-laca-25100",
@@ -47244,6 +47385,7 @@
         "エース、すなわち"
       ],
       "cover": "/album_covers/album-laca-25235.webp",
+      "cover_preview": "/album_covers/previews/6dca972b96f6f8fa1d2a-160.webp",
       "release_date": "2025-11-12",
       "year": "2025",
       "album_id": "album-laca-25235",
@@ -47552,6 +47694,7 @@
         "オペラ劇場・『嗚呼それが我が宿命』 (Off Vocal)"
       ],
       "cover": "/album_covers/album-laca-15873.webp",
+      "cover_preview": "/album_covers/previews/644080655fd3ca1f877c-160.webp",
       "release_date": "2021-06-16",
       "year": "2021",
       "album_id": "album-laca-15873",
@@ -47609,6 +47752,7 @@
         "ガブッと！"
       ],
       "cover": "/album_covers/album-laca-25308.webp",
+      "cover_preview": "/album_covers/previews/ae12adfa0360374a7672-160.webp",
       "release_date": "2026-11-18",
       "year": "2026",
       "album_id": "album-laca-25308",
@@ -47683,6 +47827,7 @@
         "ギフト -新生・チーム＜アスケラ＞ Ver-"
       ],
       "cover": "/album_covers/album-laca-25177.webp",
+      "cover_preview": "/album_covers/previews/d13556342ea03d5b5db6-160.webp",
       "release_date": "2025-09-10",
       "year": "2025",
       "album_id": "album-laca-25177",
@@ -48048,6 +48193,7 @@
         "グラスワンダーの茶つみのうた"
       ],
       "cover": "/album_covers/album-laca-19165.webp",
+      "cover_preview": "/album_covers/previews/815af936c616e2529092-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-19165",
@@ -48086,6 +48232,7 @@
         "グロウアップ・シャイン！ (TV Size) (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACM-14742.webp",
+      "cover_preview": "/album_covers/previews/0903f1cdab50490e36b5-160.webp",
       "release_date": "2018-05-09",
       "year": "2018",
       "album_id": "album-lacm-14742",
@@ -48458,6 +48605,7 @@
         "ゴルシでラップ -It's むりむり-（Remix Ver.）"
       ],
       "cover": "/album_covers/album-laca-9975.webp",
+      "cover_preview": "/album_covers/previews/ebeb6a0d489609625d8e-160.webp",
       "release_date": "2023-04-26",
       "year": "2023",
       "album_id": "album-laca-9975",
@@ -48520,6 +48668,7 @@
         "ゴルシンゴルシンゴルシンシン"
       ],
       "cover": "/album_covers/album-laca-9885.webp",
+      "cover_preview": "/album_covers/previews/501027735666f774d829-160.webp",
       "release_date": "2022-04-27",
       "year": "2022",
       "album_id": "album-laca-9885",
@@ -48553,6 +48702,7 @@
         "シティプリンセス！"
       ],
       "cover": "/album_covers/LACA-15708.webp",
+      "cover_preview": "/album_covers/previews/2683713b6c6a51211ec9-160.webp",
       "release_date": "2018-02-14",
       "year": "2018",
       "album_id": "album-laca-15708",
@@ -48813,6 +48963,7 @@
         "シャドーロールの誓い (2021 Remastered Version)"
       ],
       "cover": "/album_covers/album-laca-15626.webp",
+      "cover_preview": "/album_covers/previews/3b0c27092c9ced2ed2c3-160.webp",
       "release_date": "2017-05-03",
       "year": "2017",
       "album_id": "album-laca-15626",
@@ -49060,59 +49211,13 @@
       ]
     },
     {
-      "id": "song-42bd0bc92d",
-      "title": "スパートシンドローマー",
-      "aliases": [
-        "スパートシンドローマー"
-      ],
-      "cover": "/album_covers/10FEET-spurt.webp",
-      "release_date": "2025-10-08",
-      "year": "2025",
-      "album_id": "album-10feet-spurt",
-      "album_name": "スパートシンドローマー",
-      "release_series": "other",
-      "works": [
-        "cinderella"
-      ],
-      "tier": "other",
-      "performance_count": 1,
-      "character_ids": [],
-      "voice_actor_ids": [],
-      "creator_ids": [
-        "creator-takuma-a015fe0b54"
-      ],
-      "creators": [
-        {
-          "id": "creator-takuma-a015fe0b54",
-          "name": "TAKUMA",
-          "role": "lyricist"
-        },
-        {
-          "id": "creator-takuma-a015fe0b54",
-          "name": "TAKUMA",
-          "role": "composer"
-        }
-      ],
-      "live_events": [
-        {
-          "id": "live-numbered-6th-event-2025-10-18",
-          "title": "6th EVENT「The New Frontier」—秋季公演",
-          "date": "2025-10-18"
-        }
-      ],
-      "track_id": "2753523793",
-      "audio_url": "/api/audio?track=2753523793",
-      "first_audible_sec": 0.0,
-      "duration_sec": 224.865,
-      "timed_lyrics": []
-    },
-    {
       "id": "song-11cbfce7df",
       "title": "ゼッタイトナリ…！",
       "aliases": [
         "ゼッタイトナリ…！"
       ],
       "cover": "/album_covers/album-laca-9983.webp",
+      "cover_preview": "/album_covers/previews/d362cc0be0910c9f7b9c-160.webp",
       "release_date": "2023-05-10",
       "year": "2023",
       "album_id": "album-laca-9983",
@@ -49464,6 +49569,7 @@
         "ソシテミンナノ（Breaking The Limit Ver.）"
       ],
       "cover": "/album_covers/album-lacm-24452.webp",
+      "cover_preview": "/album_covers/previews/8acdd1c8686ed8f35ec2-160.webp",
       "release_date": "2023-11-01",
       "year": "2023",
       "album_id": "album-lacm-24452",
@@ -50000,6 +50106,7 @@
         "タッカー's スキルアップアイランド (Game Size)（ヤエノムテキ）"
       ],
       "cover": "/album_covers/album-laca-25163.webp",
+      "cover_preview": "/album_covers/previews/f357cbd1b8731b713cfe-160.webp",
       "release_date": "2025-07-09",
       "year": "2025",
       "album_id": "album-laca-25163",
@@ -50015,8 +50122,7 @@
         "inesfujin",
         "mejiroryan",
         "sakurachiyonoo",
-        "tamamocross",
-        "tuckerbryne"
+        "tamamocross"
       ],
       "voice_actor_ids": [
         "va-0043",
@@ -50438,6 +50544,7 @@
         "チヨノオーのお悩み相談室のうた"
       ],
       "cover": "/album_covers/album-laca-9975.webp",
+      "cover_preview": "/album_covers/previews/ebeb6a0d489609625d8e-160.webp",
       "release_date": "2023-04-26",
       "year": "2023",
       "album_id": "album-laca-9975",
@@ -50509,6 +50616,7 @@
         "テイオーテイオーテイテイオー"
       ],
       "cover": "/album_covers/album-laca-9885.webp",
+      "cover_preview": "/album_covers/previews/501027735666f774d829-160.webp",
       "release_date": "2022-04-27",
       "year": "2022",
       "album_id": "album-laca-9885",
@@ -50626,6 +50734,7 @@
         "トウカイテイオーのおばけなんてないさのうた"
       ],
       "cover": "/album_covers/album-laca-19165.webp",
+      "cover_preview": "/album_covers/previews/815af936c616e2529092-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-19165",
@@ -50673,6 +50782,7 @@
         "トレセンラーメン列伝 (Game Size)"
       ],
       "cover": "/album_covers/album-laca-25276.webp",
+      "cover_preview": "/album_covers/previews/166c015ffb80c8135336-160.webp",
       "release_date": "2026-07-15",
       "year": "2026",
       "album_id": "album-laca-25276",
@@ -51059,6 +51169,7 @@
         "トレセン体操"
       ],
       "cover": "/album_covers/album-laca-25034.webp",
+      "cover_preview": "/album_covers/previews/99746aa388a7d72dfba0-160.webp",
       "release_date": "2023-02-08",
       "year": "2023",
       "album_id": "album-laca-25034",
@@ -51777,6 +51888,7 @@
         "トレセン音頭（どんどこみっくす）"
       ],
       "cover": "/album_covers/album-laca-25055.webp",
+      "cover_preview": "/album_covers/previews/ed7aabfa1d5452f8667b-160.webp",
       "release_date": "2023-09-06",
       "year": "2023",
       "album_id": "album-laca-25055",
@@ -52395,6 +52507,7 @@
         "ニシノフラワーのおべんとうばこのうた♪"
       ],
       "cover": "/album_covers/album-laca-19087.webp",
+      "cover_preview": "/album_covers/previews/6fdce1b630c41fb5fc27-160.webp",
       "release_date": "2025-03-05",
       "year": "2025",
       "album_id": "album-laca-19087",
@@ -52427,6 +52540,7 @@
         "ハルウララの幸せなら手をたたこうのうた"
       ],
       "cover": "/album_covers/album-laca-19165.webp",
+      "cover_preview": "/album_covers/previews/815af936c616e2529092-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-19165",
@@ -52474,6 +52588,7 @@
         "ハロー・ポラリス (Game Size)"
       ],
       "cover": "/album_covers/album-laca-25269.webp",
+      "cover_preview": "/album_covers/previews/c175eadf94cb1a0c2400-160.webp",
       "release_date": "2026-04-15",
       "year": "2026",
       "album_id": "album-laca-25269",
@@ -52733,6 +52848,7 @@
         "バクシンバクシンバクシンシン (やるきVer.)"
       ],
       "cover": "/album_covers/album-laca-9885.webp",
+      "cover_preview": "/album_covers/previews/501027735666f774d829-160.webp",
       "release_date": "2022-04-27",
       "year": "2022",
       "album_id": "album-laca-9885",
@@ -52850,6 +52966,7 @@
         "パラ・シエンプレ"
       ],
       "cover": "/album_covers/album-laca-25163.webp",
+      "cover_preview": "/album_covers/previews/f357cbd1b8731b713cfe-160.webp",
       "release_date": "2025-07-09",
       "year": "2025",
       "album_id": "album-laca-25163",
@@ -53159,6 +53276,7 @@
         "ピスピス☆スピスピ ゴルシちゃんのうた"
       ],
       "cover": "/album_covers/album-laca-25100.webp",
+      "cover_preview": "/album_covers/previews/5d76a5b7daa04ad09b63-160.webp",
       "release_date": "2024-07-31",
       "year": "2024",
       "album_id": "album-laca-25100",
@@ -53526,6 +53644,7 @@
         "ピヨっピヨにしてやんよッ！"
       ],
       "cover": "/album_covers/album-laca-25135.webp",
+      "cover_preview": "/album_covers/previews/243c022fabadcb1fa20d-160.webp",
       "release_date": "2024-12-11",
       "year": "2024",
       "album_id": "album-laca-25135",
@@ -53855,6 +53974,7 @@
         "ホメメテオ (MV Size)"
       ],
       "cover": "/album_covers/album-laca-25304.webp",
+      "cover_preview": "/album_covers/previews/09a8d2ecd5e9669bb1aa-160.webp",
       "release_date": "2026-10-21",
       "year": "2026",
       "album_id": "album-laca-25304",
@@ -53915,6 +54035,7 @@
         "マリンブルー・マジック♡"
       ],
       "cover": "/album_covers/album-laca-25119.webp",
+      "cover_preview": "/album_covers/previews/1d87e68eca133468c560-160.webp",
       "release_date": "2024-10-16",
       "year": "2024",
       "album_id": "album-laca-25119",
@@ -54339,6 +54460,7 @@
         "マーベラスサンデータイム☆★(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-25001.webp",
+      "cover_preview": "/album_covers/previews/10197c1807a2450ba4d9-160.webp",
       "release_date": "2022-08-17",
       "year": "2022",
       "album_id": "album-laca-25001",
@@ -54775,6 +54897,7 @@
         "ミッドナイト・エピローグ(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-9973.webp",
+      "cover_preview": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-laca-9973",
@@ -55012,6 +55135,7 @@
         "メイショウドトウのこぶたぬきつねこのうた"
       ],
       "cover": "/album_covers/album-laca-19165.webp",
+      "cover_preview": "/album_covers/previews/815af936c616e2529092-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-19165",
@@ -55058,6 +55182,7 @@
         "メジロ讃歌(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-25001.webp",
+      "cover_preview": "/album_covers/previews/10197c1807a2450ba4d9-160.webp",
       "release_date": "2022-08-17",
       "year": "2022",
       "album_id": "album-laca-25001",
@@ -55225,59 +55350,6 @@
       ]
     },
     {
-      "id": "song-5fcd96ba46",
-      "title": "ヤマヲカケル！",
-      "aliases": [
-        "ヤマヲカケル！"
-      ],
-      "cover": "/album_covers/album-laca-9973.webp",
-      "release_date": "2023-03-29",
-      "year": "2023",
-      "album_id": "album-laca-9973",
-      "album_name": "アニメ『うまゆる』アルバム",
-      "release_series": "other",
-      "works": [
-        "yuru"
-      ],
-      "tier": "other",
-      "performance_count": 0,
-      "character_ids": [],
-      "voice_actor_ids": [],
-      "creator_ids": [
-        "creator-69641a01cd",
-        "creator-a8e068c1f5",
-        "creator-fb9599021b"
-      ],
-      "creators": [
-        {
-          "id": "creator-a8e068c1f5",
-          "name": "櫻木咲子",
-          "role": "lyricist"
-        },
-        {
-          "id": "creator-69641a01cd",
-          "name": "土屋裕一",
-          "role": "composer"
-        },
-        {
-          "id": "creator-69641a01cd",
-          "name": "土屋裕一",
-          "role": "arranger"
-        },
-        {
-          "id": "creator-fb9599021b",
-          "name": "秋田真典",
-          "role": "arranger"
-        }
-      ],
-      "live_events": [],
-      "track_id": "2703867300",
-      "audio_url": "https://api.injahow.cn/meting/?server=netease&type=url&id=2703867300",
-      "first_audible_sec": 0.0,
-      "duration_sec": 145.573,
-      "timed_lyrics": []
-    },
-    {
       "id": "song-f8c596bfef",
       "title": "ユメゾラ",
       "aliases": [
@@ -55285,6 +55357,7 @@
         "ユメゾラ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15710.webp",
+      "cover_preview": "/album_covers/previews/a7b77ce5293d69105308-160.webp",
       "release_date": "2018-04-18",
       "year": "2018",
       "album_id": "album-laca-15710",
@@ -55619,6 +55692,7 @@
         "ユメヲカケル！（メジロマックイーン）"
       ],
       "cover": "/album_covers/album-lacm-24083.webp",
+      "cover_preview": "/album_covers/previews/3cbb602b835e7f851661-160.webp",
       "release_date": "2021-02-24",
       "year": "2021",
       "album_id": "album-lacm-24083",
@@ -56010,6 +56084,7 @@
         "ユースフルアイズ (detch Remix)"
       ],
       "cover": "/album_covers/album-laca-25001.webp",
+      "cover_preview": "/album_covers/previews/10197c1807a2450ba4d9-160.webp",
       "release_date": "2022-08-17",
       "year": "2022",
       "album_id": "album-laca-25001",
@@ -56328,6 +56403,7 @@
         "ライスシャワーのおべんとうばこのうた♪"
       ],
       "cover": "/album_covers/album-laca-19087.webp",
+      "cover_preview": "/album_covers/previews/6fdce1b630c41fb5fc27-160.webp",
       "release_date": "2025-03-05",
       "year": "2025",
       "album_id": "album-laca-19087",
@@ -56360,6 +56436,7 @@
         "ライトレス"
       ],
       "cover": "/album_covers/album-laca-15930.webp",
+      "cover_preview": "/album_covers/previews/df975e8d85c0e349efa0-160.webp",
       "release_date": "2022-02-09",
       "year": "2022",
       "album_id": "album-laca-15930",
@@ -56618,6 +56695,7 @@
         "ラキハピファンタスティック(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-25032.webp",
+      "cover_preview": "/album_covers/previews/5a0a3a2709cac5de4f5f-160.webp",
       "release_date": "2022-12-28",
       "year": "2022",
       "album_id": "album-laca-25032",
@@ -56944,6 +57022,7 @@
         "ロストシャイン (TV Size) [1話EDテーマ]"
       ],
       "cover": "/album_covers/album-lacm-24452.webp",
+      "cover_preview": "/album_covers/previews/8acdd1c8686ed8f35ec2-160.webp",
       "release_date": "2023-11-01",
       "year": "2023",
       "album_id": "album-lacm-24452",
@@ -57224,6 +57303,7 @@
         "一撃入魂☆ペガサスパンチ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15710.webp",
+      "cover_preview": "/album_covers/previews/a7b77ce5293d69105308-160.webp",
       "release_date": "2018-04-18",
       "year": "2018",
       "album_id": "album-laca-15710",
@@ -57437,6 +57517,7 @@
         "七色の景色 (TV Edit) (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACM-14741.webp",
+      "cover_preview": "/album_covers/previews/26b4b96e15ea3ade82ca-160.webp",
       "release_date": "2018-04-25",
       "year": "2018",
       "album_id": "album-lacm-14741",
@@ -57706,6 +57787,7 @@
         "世界は僕らの言いなりさ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15625.webp",
+      "cover_preview": "/album_covers/previews/26a52f74cd64a7c67801-160.webp",
       "release_date": "2017-04-05",
       "year": "2017",
       "album_id": "album-laca-15625",
@@ -58068,6 +58150,7 @@
         "今日もウララかケセラセラ！ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/album-laca-15707.webp",
+      "cover_preview": "/album_covers/previews/e7cd3b25a893b74e6e99-160.webp",
       "release_date": "2018-01-17",
       "year": "2018",
       "album_id": "album-laca-15707",
@@ -58297,6 +58380,7 @@
         "仰げば尊Mission!"
       ],
       "cover": "/album_covers/album-laca-25163.webp",
+      "cover_preview": "/album_covers/previews/f357cbd1b8731b713cfe-160.webp",
       "release_date": "2025-07-09",
       "year": "2025",
       "album_id": "album-laca-25163",
@@ -58584,6 +58668,7 @@
         "僕が憧れた青"
       ],
       "cover": "/album_covers/album-laca-25083.webp",
+      "cover_preview": "/album_covers/previews/9f54332ebef4f179a686-160.webp",
       "release_date": "2024-03-06",
       "year": "2024",
       "album_id": "album-laca-25083",
@@ -58939,6 +59024,7 @@
         "僕らの帰り道 -アカペラ Ver-"
       ],
       "cover": "/album_covers/album-laca-25235.webp",
+      "cover_preview": "/album_covers/previews/6dca972b96f6f8fa1d2a-160.webp",
       "release_date": "2025-11-12",
       "year": "2025",
       "album_id": "album-laca-25235",
@@ -59175,6 +59261,7 @@
         "光の後ろ姿 (TV Size) [12話挿入歌]"
       ],
       "cover": "/album_covers/album-laca-19014.webp",
+      "cover_preview": "/album_covers/previews/e5b0a3e82f3d84d1d771-160.webp",
       "release_date": "2024-01-10",
       "year": "2024",
       "album_id": "album-laca-19014",
@@ -59426,6 +59513,7 @@
         "全速！前進！ウマドルパワー☆ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15709.webp",
+      "cover_preview": "/album_covers/previews/5e5e06edda9033ca6851-160.webp",
       "release_date": "2018-03-14",
       "year": "2018",
       "album_id": "album-laca-15709",
@@ -59720,6 +59808,7 @@
         "十帰りの花"
       ],
       "cover": "/album_covers/album-laca-25086.webp",
+      "cover_preview": "/album_covers/previews/890a02e30b02af899b1e-160.webp",
       "release_date": "2024-04-17",
       "year": "2024",
       "album_id": "album-laca-25086",
@@ -59998,6 +60087,7 @@
         "埋火の英雄"
       ],
       "cover": "/album_covers/album-laca-25080.webp",
+      "cover_preview": "/album_covers/previews/2567072f1ec33519ad3c-160.webp",
       "release_date": "2024-01-24",
       "year": "2024",
       "album_id": "album-laca-25080",
@@ -60426,6 +60516,7 @@
         "夢のこたえ (TV Size) [6話EDテーマ]"
       ],
       "cover": "/album_covers/album-laca-19014.webp",
+      "cover_preview": "/album_covers/previews/e5b0a3e82f3d84d1d771-160.webp",
       "release_date": "2024-01-10",
       "year": "2024",
       "album_id": "album-laca-19014",
@@ -60712,6 +60803,7 @@
         "大好きのタカラバコ ※Short ver."
       ],
       "cover": "/album_covers/album-laca-15626.webp",
+      "cover_preview": "/album_covers/previews/3b0c27092c9ced2ed2c3-160.webp",
       "release_date": "2017-05-03",
       "year": "2017",
       "album_id": "album-laca-15626",
@@ -61102,6 +61194,7 @@
         "奇跡を信じて！ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15624.webp",
+      "cover_preview": "/album_covers/previews/0000de5b628b938459f6-160.webp",
       "release_date": "2017-02-22",
       "year": "2017",
       "album_id": "album-laca-15624",
@@ -61471,6 +61564,7 @@
         "宇宙走娘＜コスモピュエラ＞ 銀河冒険譚 -セリフハナイヤツダロン- (MV Size)"
       ],
       "cover": "/album_covers/album-laca-25099.webp",
+      "cover_preview": "/album_covers/previews/c7840f726d1701c47384-160.webp",
       "release_date": "2024-06-26",
       "year": "2024",
       "album_id": "album-laca-25099",
@@ -61925,287 +62019,13 @@
       ]
     },
     {
-      "id": "song-64a7e59f07",
-      "title": "宇宙走娘＜コスモピュエラ＞ 銀河冒険譚 -セリフハナイヤツダロン-",
-      "aliases": [
-        "宇宙走娘＜コスモピュエラ＞ 銀河冒険譚 -セリフハナイヤツダロン-"
-      ],
-      "cover": "/album_covers/album-laca-25099.webp",
-      "release_date": "2024-06-26",
-      "year": "2024",
-      "album_id": "album-laca-25099",
-      "album_name": "『ウマ娘 プリティーダービー』WINNING LIVE 19",
-      "release_series": "winning-live",
-      "works": [
-        "game"
-      ],
-      "tier": "ensemble",
-      "performance_count": 0,
-      "character_ids": [
-        "admirevega",
-        "agnestachyon",
-        "mihonobourbon",
-        "neouniverse",
-        "vivlos"
-      ],
-      "voice_actor_ids": [
-        "va-0008",
-        "va-0025",
-        "va-0042",
-        "va-0121",
-        "va-0169"
-      ],
-      "creator_ids": [
-        "creator-6a67bd9755",
-        "creator-8a468db22c"
-      ],
-      "creators": [
-        {
-          "id": "creator-8a468db22c",
-          "name": "椎名宇伊",
-          "role": "lyricist"
-        },
-        {
-          "id": "creator-6a67bd9755",
-          "name": "多田彰文",
-          "role": "composer"
-        },
-        {
-          "id": "creator-6a67bd9755",
-          "name": "多田彰文",
-          "role": "arranger"
-        }
-      ],
-      "live_events": [],
-      "track_id": "2608072691",
-      "audio_url": "https://api.injahow.cn/meting/?server=netease&type=url&id=2608072691",
-      "first_audible_sec": 0.0,
-      "duration_sec": 282.173,
-      "timed_lyrics": [
-        {
-          "t": 43.503,
-          "text": "星のチカラが　明日を導く",
-          "zh": ""
-        },
-        {
-          "t": 50.591,
-          "text": "U・M・A",
-          "zh": ""
-        },
-        {
-          "t": 52.528,
-          "text": "さあ走り出せ",
-          "zh": ""
-        },
-        {
-          "t": 54.432,
-          "text": "―宇宙へ。",
-          "zh": ""
-        },
-        {
-          "t": 72.352,
-          "text": "流星を追いかけ",
-          "zh": ""
-        },
-        {
-          "t": 76.09,
-          "text": "にんじん座の先へ",
-          "zh": ""
-        },
-        {
-          "t": 79.923,
-          "text": "土星の第3コーナー",
-          "zh": ""
-        },
-        {
-          "t": 87.027,
-          "text": "無限大のワクワク　超新星スペクタクル",
-          "zh": ""
-        },
-        {
-          "t": 95.212,
-          "text": "わっ！星の裏　発掘！　スペースジャーニー！？",
-          "zh": ""
-        },
-        {
-          "t": 102.831,
-          "text": "パカラリポン　ケロケロターン",
-          "zh": ""
-        },
-        {
-          "t": 106.171,
-          "text": "ペコリッポン　ニョキニョキ",
-          "zh": ""
-        },
-        {
-          "t": 108.588,
-          "text": "ユーマピョイン　ダッチ",
-          "zh": ""
-        },
-        {
-          "t": 110.951,
-          "text": "わからなーい！！！",
-          "zh": ""
-        },
-        {
-          "t": 112.423,
-          "text": "わからなーい！！！",
-          "zh": ""
-        },
-        {
-          "t": 114.284,
-          "text": "アンドロモウダメダ",
-          "zh": ""
-        },
-        {
-          "t": 117.554,
-          "text": "走れ　輝け　星と歌え",
-          "zh": ""
-        },
-        {
-          "t": 121.89,
-          "text": "時空を超えて",
-          "zh": ""
-        },
-        {
-          "t": 125.221,
-          "text": "フカシギな引力に　惹かれ合ったGalloxy",
-          "zh": ""
-        },
-        {
-          "t": 132.849,
-          "text": "幾千光年先でキラリ",
-          "zh": ""
-        },
-        {
-          "t": 137.124,
-          "text": "希望の航路さ",
-          "zh": ""
-        },
-        {
-          "t": 140.471,
-          "text": "一番星を目指して",
-          "zh": ""
-        },
-        {
-          "t": 144.627,
-          "text": "次の目的地-ゴール-へ",
-          "zh": ""
-        },
-        {
-          "t": 156.18,
-          "text": "太陽が遠のき",
-          "zh": ""
-        },
-        {
-          "t": 159.891,
-          "text": "危険なシグナル",
-          "zh": ""
-        },
-        {
-          "t": 163.739,
-          "text": "大穴ブラックホール",
-          "zh": ""
-        },
-        {
-          "t": 170.813,
-          "text": "恐れないでプラズマ　立ち向かうんだユニヴァース",
-          "zh": ""
-        },
-        {
-          "t": 178.996,
-          "text": "わっ！緊急の通信　エーテル念力！？",
-          "zh": ""
-        },
-        {
-          "t": 186.655,
-          "text": "パカトレポーン　カラカラノーン",
-          "zh": ""
-        },
-        {
-          "t": 189.915,
-          "text": "ピカリッカン　ワチャワチャ",
-          "zh": ""
-        },
-        {
-          "t": 192.361,
-          "text": "ユーエムエー　ガッツ",
-          "zh": ""
-        },
-        {
-          "t": 194.776,
-          "text": "わかりそーう！",
-          "zh": ""
-        },
-        {
-          "t": 196.223,
-          "text": "わかりたーい！",
-          "zh": ""
-        },
-        {
-          "t": 198.148,
-          "text": "ノゾミハアルタイル？",
-          "zh": ""
-        },
-        {
-          "t": 209.551,
-          "text": "ああこの果てしない",
-          "zh": ""
-        },
-        {
-          "t": 213.248,
-          "text": "世界の限界へ",
-          "zh": ""
-        },
-        {
-          "t": 217.094,
-          "text": "全力で進むさ",
-          "zh": ""
-        },
-        {
-          "t": 232.333,
-          "text": "走れ　戦え　星を救え",
-          "zh": ""
-        },
-        {
-          "t": 236.622,
-          "text": "希望を乗せて",
-          "zh": ""
-        },
-        {
-          "t": 239.991,
-          "text": "不可能な運命も　超えてみせるGalloxy",
-          "zh": ""
-        },
-        {
-          "t": 247.601,
-          "text": "遥か君のほしで光る",
-          "zh": ""
-        },
-        {
-          "t": 251.82,
-          "text": "宇宙記録-スペースレコード-",
-          "zh": ""
-        },
-        {
-          "t": 255.204,
-          "text": "一番星繋いだら",
-          "zh": ""
-        },
-        {
-          "t": 259.354,
-          "text": "コスモピュエラ座！",
-          "zh": ""
-        }
-      ]
-    },
-    {
       "id": "song-405777870e",
       "title": "将者必勝の所以",
       "aliases": [
         "将者必勝の所以"
       ],
       "cover": "/album_covers/album-laca-25308.webp",
+      "cover_preview": "/album_covers/previews/ae12adfa0360374a7672-160.webp",
       "release_date": "2026-11-18",
       "year": "2026",
       "album_id": "album-laca-25308",
@@ -62256,6 +62076,7 @@
         "希望よ永遠に"
       ],
       "cover": "/album_covers/album-laca-25268.webp",
+      "cover_preview": "/album_covers/previews/37443085cac0de18c30f-160.webp",
       "release_date": "2026-03-25",
       "year": "2026",
       "album_id": "album-laca-25268",
@@ -62494,6 +62315,7 @@
         "希望ディスカバリー (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15709.webp",
+      "cover_preview": "/album_covers/previews/5e5e06edda9033ca6851-160.webp",
       "release_date": "2018-03-14",
       "year": "2018",
       "album_id": "album-laca-15709",
@@ -62755,6 +62577,7 @@
         "帝笑歌劇～讃えよ永久に～(Remix Ver.)"
       ],
       "cover": "/album_covers/album-lzc-1975.webp",
+      "cover_preview": "/album_covers/previews/3ee1951971f0a4675965-160.webp",
       "release_date": "2021-08-16",
       "year": "2021",
       "album_id": "album-lzc-1975",
@@ -63104,6 +62927,7 @@
         "平凡、時にミラクル"
       ],
       "cover": "/album_covers/album-laca-25080.webp",
+      "cover_preview": "/album_covers/previews/2567072f1ec33519ad3c-160.webp",
       "release_date": "2024-01-24",
       "year": "2024",
       "album_id": "album-laca-25080",
@@ -63415,6 +63239,7 @@
         "彩 Phantasia (YMCK Remix)"
       ],
       "cover": "/album_covers/album-laca-15879.webp",
+      "cover_preview": "/album_covers/previews/1dbc6be55008626f1c92-160.webp",
       "release_date": "2021-09-22",
       "year": "2021",
       "album_id": "album-laca-15879",
@@ -63747,6 +63572,7 @@
         "忘却にて"
       ],
       "cover": "/album_covers/album-laca-25014.webp",
+      "cover_preview": "/album_covers/previews/8b1221354a90775a15ee-160.webp",
       "release_date": "2022-09-28",
       "year": "2022",
       "album_id": "album-laca-25014",
@@ -63970,6 +63796,7 @@
         "恋する世界 (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15709.webp",
+      "cover_preview": "/album_covers/previews/5e5e06edda9033ca6851-160.webp",
       "release_date": "2018-03-14",
       "year": "2018",
       "album_id": "album-laca-15709",
@@ -64201,6 +64028,7 @@
         "恋はダービー☆ (TV Edit) (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15621.webp",
+      "cover_preview": "/album_covers/previews/abdeb216e0d6bfa7d684-160.webp",
       "release_date": "2016-11-30",
       "year": "2016",
       "album_id": "album-laca-15621",
@@ -64631,6 +64459,7 @@
         "悠々閑々"
       ],
       "cover": "/album_covers/album-laca-25032.webp",
+      "cover_preview": "/album_covers/previews/5a0a3a2709cac5de4f5f-160.webp",
       "release_date": "2022-12-28",
       "year": "2022",
       "album_id": "album-laca-25032",
@@ -64834,6 +64663,7 @@
         "愛舞い、喰らい。"
       ],
       "cover": "/album_covers/album-laca-25109.webp",
+      "cover_preview": "/album_covers/previews/a10c14e8f66b09a71c25-160.webp",
       "release_date": "2024-09-04",
       "year": "2024",
       "album_id": "album-laca-25109",
@@ -65162,6 +64992,7 @@
         "感情ノ黎明 (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15711.webp",
+      "cover_preview": "/album_covers/previews/687a0e85a705258a8ed5-160.webp",
       "release_date": "2018-05-16",
       "year": "2018",
       "album_id": "album-laca-15711",
@@ -65452,6 +65283,7 @@
         "手綱と絆 (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15711.webp",
+      "cover_preview": "/album_covers/previews/687a0e85a705258a8ed5-160.webp",
       "release_date": "2018-05-16",
       "year": "2018",
       "album_id": "album-laca-15711",
@@ -65744,230 +65576,6 @@
       ]
     },
     {
-      "id": "song-1aba5caa02",
-      "title": "新笠松音頭",
-      "aliases": [
-        "新笠松音頭"
-      ],
-      "cover": "/album_covers/album-laca-19146.webp",
-      "release_date": "2025-12-24",
-      "year": "2025",
-      "album_id": "album-laca-19146",
-      "album_name": "アニメ『ウマ娘 シンデレラグレイ』オリジナル・サウンドトラック",
-      "release_series": "other",
-      "works": [
-        "cinderella"
-      ],
-      "tier": "other",
-      "performance_count": 0,
-      "character_ids": [],
-      "voice_actor_ids": [],
-      "creator_ids": [
-        "creator-9e7f43f4b6",
-        "creator-a0e3fa73d1",
-        "creator-fa71a7a3f7"
-      ],
-      "creators": [
-        {
-          "id": "creator-9e7f43f4b6",
-          "name": "堀 悦二",
-          "role": "lyricist"
-        },
-        {
-          "id": "creator-fa71a7a3f7",
-          "name": "池田一馬",
-          "role": "composer"
-        },
-        {
-          "id": "creator-a0e3fa73d1",
-          "name": "南雲一廣",
-          "role": "arranger"
-        }
-      ],
-      "live_events": [],
-      "track_id": "3320361821",
-      "audio_url": "https://api.injahow.cn/meting/?server=netease&type=url&id=3320361821",
-      "first_audible_sec": 0.0,
-      "duration_sec": 292.32,
-      "timed_lyrics": [
-        {
-          "t": 18.452,
-          "text": "ハァー",
-          "zh": ""
-        },
-        {
-          "t": 23.709,
-          "text": "美濃の笠松　チョイト絵になる姿",
-          "zh": ""
-        },
-        {
-          "t": 32.566,
-          "text": "西は伊吹よ　東は木曽路",
-          "zh": ""
-        },
-        {
-          "t": 41.438,
-          "text": "私しゃ木曽路の　流れに育ち",
-          "zh": ""
-        },
-        {
-          "t": 45.943,
-          "text": "踊り上手で　花ならつぼみ",
-          "zh": ""
-        },
-        {
-          "t": 52.662,
-          "text": "サアサ　唄えや踊れや",
-          "zh": ""
-        },
-        {
-          "t": 56.76,
-          "text": "心そろえて ソレ ソレ ソレ 笠松音頭でシャン シャン シャン",
-          "zh": ""
-        },
-        {
-          "t": 65.708,
-          "text": "ハァー",
-          "zh": ""
-        },
-        {
-          "t": 70.375,
-          "text": "咲いた開いた　チョイト奈良津の桜",
-          "zh": ""
-        },
-        {
-          "t": 79.351,
-          "text": "肩にさくらの　枝垂をくゞり",
-          "zh": ""
-        },
-        {
-          "t": 88.265,
-          "text": "燃える想いを　魂生さまに",
-          "zh": ""
-        },
-        {
-          "t": 92.882,
-          "text": "願いかけましょ　この手を合わせ",
-          "zh": ""
-        },
-        {
-          "t": 99.581,
-          "text": "サアサ　唄えや踊れや",
-          "zh": ""
-        },
-        {
-          "t": 104.226,
-          "text": "心そろえて ソレ ソレ ソレ 笠松音頭でシャン シャン シャン",
-          "zh": ""
-        },
-        {
-          "t": 116.961,
-          "text": "ハァー",
-          "zh": ""
-        },
-        {
-          "t": 121.955,
-          "text": "祭りゆかしや　チョイト笠松まつり",
-          "zh": ""
-        },
-        {
-          "t": 130.71,
-          "text": "見やれ奴っ子も　毛槍をかざし",
-          "zh": ""
-        },
-        {
-          "t": 139.484,
-          "text": "大名行列　天下をわかす",
-          "zh": ""
-        },
-        {
-          "t": 143.825,
-          "text": "花のみこしもやんれ　はずみがち",
-          "zh": ""
-        },
-        {
-          "t": 150.944,
-          "text": "サアサ　唄えや踊れや",
-          "zh": ""
-        },
-        {
-          "t": 155.378,
-          "text": "心そろえて ソレ ソレ ソレ 笠松音頭でシャン シャン シャン",
-          "zh": ""
-        },
-        {
-          "t": 163.616,
-          "text": "ハァー",
-          "zh": ""
-        },
-        {
-          "t": 168.3,
-          "text": "夏の涼みは　チョイトボートを浮かべ",
-          "zh": ""
-        },
-        {
-          "t": 177.504,
-          "text": "好きなあなたと　木曽川下り",
-          "zh": ""
-        },
-        {
-          "t": 185.922,
-          "text": "恋は櫓まかせ　しぶきに濡れて",
-          "zh": ""
-        },
-        {
-          "t": 190.645,
-          "text": "夢も楽しや　恋風しのぶ",
-          "zh": ""
-        },
-        {
-          "t": 197.409,
-          "text": "サアサ　唄えや踊れや",
-          "zh": ""
-        },
-        {
-          "t": 202.017,
-          "text": "心そろえて ソレ ソレ ソレ 笠松音頭でシャン シャン シャン",
-          "zh": ""
-        },
-        {
-          "t": 214.595,
-          "text": "ハァー",
-          "zh": ""
-        },
-        {
-          "t": 219.506,
-          "text": "月もおぼろな　チョイト星月灯り",
-          "zh": ""
-        },
-        {
-          "t": 228.843,
-          "text": "恋の笠松　肩よせ歩きゃ",
-          "zh": ""
-        },
-        {
-          "t": 237.463,
-          "text": "露地の裏まで　人情の花が",
-          "zh": ""
-        },
-        {
-          "t": 241.848,
-          "text": "咲いてこぼれる　光を浴びて",
-          "zh": ""
-        },
-        {
-          "t": 248.722,
-          "text": "サアサ　唄えや踊れや",
-          "zh": ""
-        },
-        {
-          "t": 253.194,
-          "text": "心そろえて ソレ ソレ ソレ 笠松音頭でシャン シャン シャン",
-          "zh": ""
-        }
-      ]
-    },
-    {
       "id": "song-blue-d4b4826cc5",
       "title": "春空BLUE",
       "aliases": [
@@ -65975,6 +65583,7 @@
         "春空BLUE (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15711.webp",
+      "cover_preview": "/album_covers/previews/687a0e85a705258a8ed5-160.webp",
       "release_date": "2018-05-16",
       "year": "2018",
       "album_id": "album-laca-15711",
@@ -66248,6 +65857,7 @@
         "最強ROARING"
       ],
       "cover": "/album_covers/album-laca-25099.webp",
+      "cover_preview": "/album_covers/previews/c7840f726d1701c47384-160.webp",
       "release_date": "2024-06-26",
       "year": "2024",
       "album_id": "album-laca-25099",
@@ -66741,6 +66351,7 @@
         "朝露は大河の夢を見る -アメリカンオークス Ver-"
       ],
       "cover": "/album_covers/album-laca-25086.webp",
+      "cover_preview": "/album_covers/previews/890a02e30b02af899b1e-160.webp",
       "release_date": "2024-04-17",
       "year": "2024",
       "album_id": "album-laca-25086",
@@ -66948,6 +66559,7 @@
         "木漏れ日のエール（メジロマックイーン）"
       ],
       "cover": "/album_covers/album-lacm-24087.webp",
+      "cover_preview": "/album_covers/previews/df781c535a77febeb4ea-160.webp",
       "release_date": "2021-03-10",
       "year": "2021",
       "album_id": "album-lacm-24087",
@@ -67219,6 +66831,7 @@
         "本能スピード（舞台剧中曲）"
       ],
       "cover": "/album_covers/album-laca-15859.webp",
+      "cover_preview": "/album_covers/previews/9fca5f8d9ce94297831f-160.webp",
       "release_date": "2021-03-17",
       "year": "2021",
       "album_id": "album-laca-15859",
@@ -67498,6 +67111,7 @@
         "楽園 (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15712.webp",
+      "cover_preview": "/album_covers/previews/df1ac757b9add6cf39b3-160.webp",
       "release_date": "2018-06-13",
       "year": "2018",
       "album_id": "album-laca-15712",
@@ -67751,6 +67365,7 @@
         "武名疾走！"
       ],
       "cover": "/album_covers/album-laca-15938.webp",
+      "cover_preview": "/album_covers/previews/afa510fc0455488a1c47-160.webp",
       "release_date": "2022-03-16",
       "year": "2022",
       "album_id": "album-laca-15938",
@@ -67955,6 +67570,7 @@
         "気まぐれTuning Heart (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15708.webp",
+      "cover_preview": "/album_covers/previews/2683713b6c6a51211ec9-160.webp",
       "release_date": "2018-02-14",
       "year": "2018",
       "album_id": "album-laca-15708",
@@ -68387,6 +68003,7 @@
         "永遠の色彩 -Ver Inst Melody-"
       ],
       "cover": "/album_covers/album-laca-9973.webp",
+      "cover_preview": "/album_covers/previews/0bb17e690406c4b29237-160.webp",
       "release_date": "2023-03-29",
       "year": "2023",
       "album_id": "album-laca-9973",
@@ -68653,6 +68270,7 @@
         "涙ひかって明日になれ！ (Game Size)（ビワハヤヒデ）"
       ],
       "cover": "/album_covers/album-laca-15879.webp",
+      "cover_preview": "/album_covers/previews/1dbc6be55008626f1c92-160.webp",
       "release_date": "2021-09-22",
       "year": "2021",
       "album_id": "album-laca-15879",
@@ -68941,6 +68559,7 @@
         "灰のmemoire (Short Size)"
       ],
       "cover": "/album_covers/album-laca-25156.webp",
+      "cover_preview": "/album_covers/previews/3cb5d0828b5afa69e3c1-160.webp",
       "release_date": "2025-06-04",
       "year": "2025",
       "album_id": "album-laca-25156",
@@ -69363,6 +68982,7 @@
         "爆熱マイソウル (Game Size)（ワンダーアキュート）"
       ],
       "cover": "/album_covers/album-laca-25086.webp",
+      "cover_preview": "/album_covers/previews/890a02e30b02af899b1e-160.webp",
       "release_date": "2024-04-17",
       "year": "2024",
       "album_id": "album-laca-25086",
@@ -69734,6 +69354,7 @@
         "猪突猛進爆進中!! (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15710.webp",
+      "cover_preview": "/album_covers/previews/a7b77ce5293d69105308-160.webp",
       "release_date": "2018-04-18",
       "year": "2018",
       "album_id": "album-laca-15710",
@@ -70125,6 +69746,7 @@
         "直感ノープロブレム！ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15624.webp",
+      "cover_preview": "/album_covers/previews/0000de5b628b938459f6-160.webp",
       "release_date": "2017-02-22",
       "year": "2017",
       "album_id": "album-laca-15624",
@@ -70370,6 +69992,7 @@
         "硝子のエトワール"
       ],
       "cover": "/album_covers/album-laca-15938.webp",
+      "cover_preview": "/album_covers/previews/afa510fc0455488a1c47-160.webp",
       "release_date": "2022-03-16",
       "year": "2022",
       "album_id": "album-laca-15938",
@@ -70603,6 +70226,7 @@
         "確信的⇔Supernova"
       ],
       "cover": "/album_covers/album-laca-25294.webp",
+      "cover_preview": "/album_covers/previews/453261e7ca83442df4bb-160.webp",
       "release_date": "2026-09-09",
       "year": "2026",
       "album_id": "album-laca-25294",
@@ -70927,6 +70551,7 @@
         "禁断Burning Heart（Remix Ver.）"
       ],
       "cover": "/album_covers/LACA-15622.webp",
+      "cover_preview": "/album_covers/previews/4bbf2dd29a577f4c676c-160.webp",
       "release_date": "2017-01-11",
       "year": "2017",
       "album_id": "album-laca-15622",
@@ -71245,6 +70870,7 @@
         "私が主役じゃダメですか？"
       ],
       "cover": "/album_covers/album-laca-25099.webp",
+      "cover_preview": "/album_covers/previews/c7840f726d1701c47384-160.webp",
       "release_date": "2024-06-26",
       "year": "2024",
       "album_id": "album-laca-25099",
@@ -71572,6 +71198,7 @@
         "稲荷ノ華"
       ],
       "cover": "/album_covers/album-laca-25235.webp",
+      "cover_preview": "/album_covers/previews/6dca972b96f6f8fa1d2a-160.webp",
       "release_date": "2025-11-12",
       "year": "2025",
       "album_id": "album-laca-25235",
@@ -71903,6 +71530,7 @@
         "空のほほえみ方 (TV Size) [4話EDテーマ]"
       ],
       "cover": "/album_covers/album-lacm-24453.webp",
+      "cover_preview": "/album_covers/previews/283c9a285047ddec5146-160.webp",
       "release_date": "2023-11-01",
       "year": "2023",
       "album_id": "album-lacm-24453",
@@ -72212,6 +71840,7 @@
         "立ち位置ゼロ番！順位は一番！ (PV Size)"
       ],
       "cover": "/album_covers/album-laca-25014.webp",
+      "cover_preview": "/album_covers/previews/8b1221354a90775a15ee-160.webp",
       "release_date": "2022-09-28",
       "year": "2022",
       "album_id": "album-laca-25014",
@@ -72661,6 +72290,7 @@
         "笑っちゃお！(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-25014.webp",
+      "cover_preview": "/album_covers/previews/8b1221354a90775a15ee-160.webp",
       "release_date": "2022-09-28",
       "year": "2022",
       "album_id": "album-laca-25014",
@@ -72997,6 +72627,7 @@
         "笑顔の宝物 -Beyond The Future!- (invisible manners Remix)"
       ],
       "cover": "/album_covers/album-laca-25001.webp",
+      "cover_preview": "/album_covers/previews/10197c1807a2450ba4d9-160.webp",
       "release_date": "2022-08-17",
       "year": "2022",
       "album_id": "album-laca-25001",
@@ -73373,6 +73004,7 @@
         "素顔のココロ (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15708.webp",
+      "cover_preview": "/album_covers/previews/2683713b6c6a51211ec9-160.webp",
       "release_date": "2018-02-14",
       "year": "2018",
       "album_id": "album-laca-15708",
@@ -73673,6 +73305,7 @@
         "繚乱縁舞 (Game Size)"
       ],
       "cover": "/album_covers/album-laca-25308.webp",
+      "cover_preview": "/album_covers/previews/ae12adfa0360374a7672-160.webp",
       "release_date": "2026-11-18",
       "year": "2026",
       "album_id": "album-laca-25308",
@@ -73684,7 +73317,6 @@
       "tier": "ensemble",
       "performance_count": 0,
       "character_ids": [
-        "azuma",
         "blastonepiece",
         "daiwascarlet",
         "goldcity",
@@ -73756,6 +73388,7 @@
         "胡蝶蘭は結ぶ"
       ],
       "cover": "/album_covers/album-laca-25304.webp",
+      "cover_preview": "/album_covers/previews/09a8d2ecd5e9669bb1aa-160.webp",
       "release_date": "2026-10-21",
       "year": "2026",
       "album_id": "album-laca-25304",
@@ -73814,6 +73447,7 @@
         "芝生えるわ～ (Off Vocal)"
       ],
       "cover": "/album_covers/LZC-3651.webp",
+      "cover_preview": "/album_covers/previews/8890209c9c87c105e4d4-160.webp",
       "release_date": "2026-09-28",
       "year": "2026",
       "album_id": "album-lzc-3651",
@@ -74271,6 +73905,7 @@
         "誇りをこの手に"
       ],
       "cover": "/album_covers/album-laca-25100.webp",
+      "cover_preview": "/album_covers/previews/5d76a5b7daa04ad09b63-160.webp",
       "release_date": "2024-07-31",
       "year": "2024",
       "album_id": "album-laca-25100",
@@ -74498,6 +74133,7 @@
         "豪快突破☆プリンセス！"
       ],
       "cover": "/album_covers/album-laca-25177.webp",
+      "cover_preview": "/album_covers/previews/d13556342ea03d5b5db6-160.webp",
       "release_date": "2025-09-10",
       "year": "2025",
       "album_id": "album-laca-25177",
@@ -74824,6 +74460,7 @@
         "走れウマ娘（どんどこみっくす）"
       ],
       "cover": "/album_covers/album-laca-9885.webp",
+      "cover_preview": "/album_covers/previews/501027735666f774d829-160.webp",
       "release_date": "2022-04-27",
       "year": "2022",
       "album_id": "album-laca-9885",
@@ -74835,9 +74472,7 @@
       "tier": "ensemble",
       "performance_count": 10,
       "character_ids": [
-        "akasakamisato",
         "goldship",
-        "hayakawatazuna",
         "silencesuzuka",
         "specialweek",
         "tamamocross",
@@ -75222,300 +74857,6 @@
       ]
     },
     {
-      "id": "song-82faef5370",
-      "title": "超える",
-      "aliases": [
-        "超える",
-        "超える (Instrumental)",
-        "超える (Off Vocal)",
-        "超える (オグリキャップ&タマモクロス)",
-        "超える (オグリキャップ)",
-        "超える ※Short ver.",
-        "超える(feat.オグリキャップ)"
-      ],
-      "cover": "/album_covers/album-up1as-02572.webp",
-      "release_date": "2025-04-06",
-      "year": "2025",
-      "album_id": "album-up1as-02572",
-      "album_name": "超える",
-      "release_series": "other",
-      "works": [
-        "cinderella"
-      ],
-      "tier": "other",
-      "performance_count": 5,
-      "character_ids": [],
-      "voice_actor_ids": [],
-      "creator_ids": [
-        "creator-0c7880053b"
-      ],
-      "creators": [
-        {
-          "id": "creator-0c7880053b",
-          "name": "川上洋平",
-          "role": "lyricist"
-        },
-        {
-          "id": "creator-0c7880053b",
-          "name": "川上洋平",
-          "role": "composer"
-        }
-      ],
-      "live_events": [
-        {
-          "id": "live-numbered-6th-event-2025-10-18",
-          "title": "6th EVENT「The New Frontier」—秋季公演",
-          "date": "2025-10-18"
-        },
-        {
-          "id": "live-numbered-6th-event-2025-05-24",
-          "title": "6th EVENT「The New Frontier」—春季公演",
-          "date": "2025-05-24"
-        },
-        {
-          "id": "paka-live-tv-052",
-          "title": "PakaLive TV Vol.52",
-          "date": "2025-04-27"
-        }
-      ],
-      "track_id": "2691794459",
-      "audio_url": "/api/audio?track=2691794459",
-      "first_audible_sec": 0.0,
-      "duration_sec": 242.466,
-      "timed_lyrics": [
-        {
-          "t": 18.873,
-          "text": "And I miss you",
-          "zh": ""
-        },
-        {
-          "t": 21.299,
-          "text": "Bright old days",
-          "zh": ""
-        },
-        {
-          "t": 23.641,
-          "text": "遠くなって",
-          "zh": ""
-        },
-        {
-          "t": 25.927,
-          "text": "灯りは無常",
-          "zh": ""
-        },
-        {
-          "t": 28.363,
-          "text": "昔はいつも",
-          "zh": ""
-        },
-        {
-          "t": 30.892,
-          "text": "眩しくて",
-          "zh": ""
-        },
-        {
-          "t": 33.255,
-          "text": "遠くなって",
-          "zh": ""
-        },
-        {
-          "t": 35.556,
-          "text": "私は無音",
-          "zh": ""
-        },
-        {
-          "t": 38.691,
-          "text": "心、揺らいでる",
-          "zh": ""
-        },
-        {
-          "t": 43.504,
-          "text": "もう、嘘は聞こえなくて",
-          "zh": ""
-        },
-        {
-          "t": 58.316,
-          "text": "想像の先端に立って",
-          "zh": ""
-        },
-        {
-          "t": 63.285,
-          "text": "戻らない、と笑った",
-          "zh": ""
-        },
-        {
-          "t": 67.914,
-          "text": "そうだ 震えていた声は",
-          "zh": ""
-        },
-        {
-          "t": 72.024,
-          "text": "武者震いの訪れ",
-          "zh": ""
-        },
-        {
-          "t": 76.508,
-          "text": "物語の手綱を解いて",
-          "zh": ""
-        },
-        {
-          "t": 81.629,
-          "text": "生きとし生けるものは浮かべる",
-          "zh": ""
-        },
-        {
-          "t": 86.054,
-          "text": "青みがかりのハレの舞台で",
-          "zh": ""
-        },
-        {
-          "t": 91.175,
-          "text": "私が私を追い抜き去っていく絵",
-          "zh": ""
-        },
-        {
-          "t": 105.311,
-          "text": "And I miss you",
-          "zh": ""
-        },
-        {
-          "t": 107.571,
-          "text": "While I wander",
-          "zh": ""
-        },
-        {
-          "t": 110.011,
-          "text": "遠くなって",
-          "zh": ""
-        },
-        {
-          "t": 112.336,
-          "text": "痛みは無言",
-          "zh": ""
-        },
-        {
-          "t": 114.778,
-          "text": "未来はいつも",
-          "zh": ""
-        },
-        {
-          "t": 117.306,
-          "text": "眩しくて",
-          "zh": ""
-        },
-        {
-          "t": 119.665,
-          "text": "遠くなって",
-          "zh": ""
-        },
-        {
-          "t": 121.932,
-          "text": "私は向かう",
-          "zh": ""
-        },
-        {
-          "t": 125.104,
-          "text": "瞼、塞いでる",
-          "zh": ""
-        },
-        {
-          "t": 129.816,
-          "text": "もう、嘘は溢れなくて",
-          "zh": ""
-        },
-        {
-          "t": 141.16,
-          "text": "物語の幕が開いて",
-          "zh": ""
-        },
-        {
-          "t": 146.426,
-          "text": "生きとし生けるものははばかる",
-          "zh": ""
-        },
-        {
-          "t": 150.788,
-          "text": "割れんばかりのハレの舞台で",
-          "zh": ""
-        },
-        {
-          "t": 155.988,
-          "text": "私が私を超えていく",
-          "zh": ""
-        },
-        {
-          "t": 160.487,
-          "text": "I want it more and more and",
-          "zh": ""
-        },
-        {
-          "t": 163.522,
-          "text": "more than I could ever ask for",
-          "zh": ""
-        },
-        {
-          "t": 166.777,
-          "text": "to fill my greedy wallet",
-          "zh": ""
-        },
-        {
-          "t": 168.903,
-          "text": "Now I know I know",
-          "zh": ""
-        },
-        {
-          "t": 171.569,
-          "text": "I know it's not my bank account",
-          "zh": ""
-        },
-        {
-          "t": 174.036,
-          "text": "that need to be loaded",
-          "zh": ""
-        },
-        {
-          "t": 176.119,
-          "text": "when I need to be up there",
-          "zh": ""
-        },
-        {
-          "t": 193.197,
-          "text": "武者震いよ、訪れ",
-          "zh": ""
-        },
-        {
-          "t": 197.701,
-          "text": "物語の手綱を解いて",
-          "zh": ""
-        },
-        {
-          "t": 202.785,
-          "text": "生きとし生けるものは浮かべる",
-          "zh": ""
-        },
-        {
-          "t": 207.268,
-          "text": "青みがかりのハレの舞台で",
-          "zh": ""
-        },
-        {
-          "t": 212.399,
-          "text": "私が私を追い抜き去っていく絵",
-          "zh": ""
-        },
-        {
-          "t": 226.502,
-          "text": "And I miss you",
-          "zh": ""
-        },
-        {
-          "t": 228.923,
-          "text": "Bright old days",
-          "zh": ""
-        }
-      ]
-    },
-    {
       "id": "song-fallin-love-9a20ebe280",
       "title": "逃げ切りっ！Fallin' Love",
       "aliases": [
@@ -75526,6 +74867,7 @@
         "逃げ切りっ！Fallin' Love(Remix Ver.)"
       ],
       "cover": "/album_covers/album-laca-15873.webp",
+      "cover_preview": "/album_covers/previews/644080655fd3ca1f877c-160.webp",
       "release_date": "2021-06-16",
       "year": "2021",
       "album_id": "album-laca-15873",
@@ -75851,6 +75193,7 @@
         "銀河系フィロソフィー"
       ],
       "cover": "/album_covers/album-laca-25080.webp",
+      "cover_preview": "/album_covers/previews/2567072f1ec33519ad3c-160.webp",
       "release_date": "2024-01-24",
       "year": "2024",
       "album_id": "album-laca-25080",
@@ -76065,6 +75408,7 @@
         "限界までPom Pon！！ (MV Size)"
       ],
       "cover": "/album_covers/album-laca-25235.webp",
+      "cover_preview": "/album_covers/previews/6dca972b96f6f8fa1d2a-160.webp",
       "release_date": "2025-11-12",
       "year": "2025",
       "album_id": "album-laca-25235",
@@ -76871,6 +76215,7 @@
         "雪解けの日のこと"
       ],
       "cover": "/album_covers/album-laca-25308.webp",
+      "cover_preview": "/album_covers/previews/ae12adfa0360374a7672-160.webp",
       "release_date": "2026-11-18",
       "year": "2026",
       "album_id": "album-laca-25308",
@@ -77093,6 +76438,7 @@
         "青春が待ってる (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15709.webp",
+      "cover_preview": "/album_covers/previews/5e5e06edda9033ca6851-160.webp",
       "release_date": "2018-03-14",
       "year": "2018",
       "album_id": "album-laca-15709",
@@ -77366,6 +76712,7 @@
         "願いのカタチ（Strings Ver.）"
       ],
       "cover": "/album_covers/album-laca-9814.webp",
+      "cover_preview": "/album_covers/previews/f9eab5772531f0c68906-160.webp",
       "release_date": "2021-03-31",
       "year": "2021",
       "album_id": "album-laca-9814",
@@ -77659,6 +77006,7 @@
         "魔法がなくちゃはじまらないでしょ？"
       ],
       "cover": "/album_covers/album-laca-25177.webp",
+      "cover_preview": "/album_covers/previews/d13556342ea03d5b5db6-160.webp",
       "release_date": "2025-09-10",
       "year": "2025",
       "album_id": "album-laca-25177",
@@ -77939,6 +77287,7 @@
         "鳥かごのロンリーバード (2021 Remastered Version)"
       ],
       "cover": "/album_covers/LACA-15624.webp",
+      "cover_preview": "/album_covers/previews/0000de5b628b938459f6-160.webp",
       "release_date": "2017-02-22",
       "year": "2017",
       "album_id": "album-laca-15624",
@@ -78138,6 +77487,7 @@
         "黎明に咲く華"
       ],
       "cover": "/album_covers/album-laca-25163.webp",
+      "cover_preview": "/album_covers/previews/f357cbd1b8731b713cfe-160.webp",
       "release_date": "2025-07-09",
       "year": "2025",
       "album_id": "album-laca-25163",
