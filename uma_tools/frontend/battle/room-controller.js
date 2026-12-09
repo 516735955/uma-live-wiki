@@ -150,7 +150,7 @@ export function createRoomController({
     if (!roomState.value?.question || roomSubmitted.value) return;
     roomSubmitted.value = true;
     playBattleSfx('tap');
-    await sendRoomAction('answer', {
+    await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,
       roundNonce: roomState.value.question.roundNonce,
       answers,
@@ -163,7 +163,7 @@ export function createRoomController({
       const data = await api.roomAction({
         room: roomState.value.code,
         clientId: roomState.value.clientId,
-        type,
+        action: type,
         ...extra,
       });
       if (type === 'leave') {

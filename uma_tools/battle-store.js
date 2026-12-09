@@ -71,6 +71,7 @@ function resultMetadata(mode, row, id, track) {
   if (mode === 'song') {
     return {
       ...Object.fromEntries(songDetailFields.map(key => [key, row[key] ?? null])),
+      ...(row.cover_preview ? { cover_preview: row.cover_preview } : {}),
       track_id: track || null,
     };
   }

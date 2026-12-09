@@ -586,18 +586,18 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   grid-template-columns: minmax(0, 1fr) 210px;
   gap: 14px;
   align-items: stretch;
-  height: 212px;
+  height: 224px;
   flex-shrink: 0;
 }
 
 .bg-stage-deck {
   position: relative;
-  height: 212px;
+  height: 224px;
   border-radius: 16px;
   border: 2px solid var(--turf);
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
-  padding: 16px 18px 18px;
+  padding: 14px 18px 16px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -826,16 +826,29 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
 .bg-verdict-pill.ok { background: var(--ok-soft); color: var(--ok); }
 .bg-verdict-pill.bad { background: var(--bad-soft); color: var(--bad); }
 
-.bg-compare-bar,
+.bg-compare-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
 .bg-rev-links {
   display: flex;
   align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 .bg-compare-bar::-webkit-scrollbar,
 .bg-rev-links::-webkit-scrollbar { display: none; }
+.bg-deck-reveal .bg-chip {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+}
 .bg-compare-tag {
   font-size: 11px;
   font-weight: 900;
@@ -874,42 +887,53 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
 }
 
 .bg-arena-pet {
-  height: 212px;
+  height: 224px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Judgment Sprite Burst */
+/* Judgment Sprite Burst — Top-Center Floating Arcade Badge (Never Occludes Reveal Text!) */
 .bg-burst {
   position: absolute;
-  inset: 0;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 8;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  gap: 8px;
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--edge);
+  box-shadow: var(--shadow-float);
   pointer-events: none;
-  animation: bgBurst 1200ms var(--spring-pop) forwards;
+  animation: bgBurst 920ms var(--spring-pop) forwards;
 }
 .bg-burst-grade {
-  font-size: 42px;
+  font-size: 20px;
   font-weight: 950;
-  letter-spacing: 0.04em;
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.25), 0 0 22px currentColor;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
 }
+.bg-burst.g-perfect { border-color: var(--gold); }
+.bg-burst.g-great { border-color: var(--turf); }
+.bg-burst.g-good { border-color: var(--sky); }
+.bg-burst.g-bad,
+.bg-burst.g-miss { border-color: var(--bad); }
 .bg-burst.g-perfect .bg-burst-grade { color: var(--gold); }
 .bg-burst.g-great .bg-burst-grade { color: var(--turf); }
 .bg-burst.g-good .bg-burst-grade { color: var(--sky); }
 .bg-burst.g-bad .bg-burst-grade,
 .bg-burst.g-miss .bg-burst-grade { color: var(--bad); }
 .bg-burst-combo {
-  padding: 3px 12px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: linear-gradient(90deg, #ff7a2f, #ff2f6d);
   color: #fff;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 900;
+  white-space: nowrap;
 }
 

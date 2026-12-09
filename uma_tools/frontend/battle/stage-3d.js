@@ -107,15 +107,15 @@ function disposeObject(root) {
   });
 }
 
-function createSoftShadowDisc(radius = 0.65) {
+function createSoftShadowDisc(radius = 0.48) {
   const c = document.createElement('canvas');
   c.width = 128;
   c.height = 128;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
-  g.addColorStop(0, 'rgba(22, 36, 92, 0.22)');
-  g.addColorStop(0.65, 'rgba(49, 87, 237, 0.06)');
-  g.addColorStop(1, 'rgba(49, 87, 237, 0)');
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 54);
+  g.addColorStop(0, 'rgba(20, 26, 36, 0.16)');
+  g.addColorStop(0.58, 'rgba(20, 26, 36, 0.04)');
+  g.addColorStop(1, 'rgba(20, 26, 36, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 128, 128);
   const tex = new THREE.CanvasTexture(c);
@@ -167,7 +167,7 @@ export class BattleStage3D {
     this.scene.add(hemi, key, rim);
 
     // Subtle ground contact shadow only — zero opaque box/pedestal!
-    this.shadowDisc = createSoftShadowDisc(this.mode === 'trophy' ? 1.55 : 0.62);
+    this.shadowDisc = createSoftShadowDisc(this.mode === 'trophy' ? 1.35 : 0.48);
     this.scene.add(this.shadowDisc);
 
     if (this.mode === 'trophy') {
@@ -345,8 +345,8 @@ export class BattleStage3D {
   applyExpression(actor, exprId) {
     const expr = EXPRESSIONS.find(item => item.id === exprId) || EXPRESSIONS[0];
     actor.mood = expr.id;
-    const showCheek = ['happy', 'starry', 'cheer'].includes(expr.id);
-    for (const mat of actor.cheekMats) mat.opacity = showCheek ? 0.68 : 0;
+    // Keep cheek overlay planes disabled so light-background cheek textures never show as pale rectangles
+    for (const mat of actor.cheekMats) mat.opacity = 0;
     for (const map of actor.uvMats.eye) map.offset.set(expr.eye[0], expr.eye[1]);
     for (const map of actor.uvMats.mouth) map.offset.set(expr.mouth[0], expr.mouth[1]);
     for (const map of actor.uvMats.brow) map.offset.set(expr.brow[0], expr.brow[1]);

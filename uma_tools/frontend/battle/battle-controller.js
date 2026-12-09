@@ -173,8 +173,9 @@ export function useBattleController(root) {
   const confusionPairs = computed(() => {
     const rows = [];
     for (const [actualId, targets] of Object.entries(profile.confusion || {})) {
+      if (!charMetaMap.has(actualId)) continue;
       for (const [pickedId, count] of Object.entries(targets || {})) {
-        if (count > 0) {
+        if (count > 0 && charMetaMap.has(pickedId)) {
           rows.push({
             actualId, pickedId, count,
             actualName: charName(actualId), pickedName: charName(pickedId),
@@ -183,7 +184,7 @@ export function useBattleController(root) {
         }
       }
     }
-    return rows.sort((a, b) => b.count - a.count).slice(0, 5);
+    return rows.sort((a, b) => b.count - a.count).slice(0, 3);
   });
 
   const roomCtrl = createRoomController({
@@ -218,6 +219,15 @@ export function useBattleController(root) {
       }
     }
     return scored.sort((a, b) => a.rank - b.rank).slice(0, 7);
+  });
+
+  const revealSongCover = computed(() => {
+    const rev = lastReveal.value;
+    if (!rev) return '';
+    if (rev.detail?.cover_preview) return rev.detail.cover_preview;
+    const firstId = rev.expected?.[0]?.id;
+    const optCover = displayQuestion.value?.options?.find(o => o.id === firstId)?.cover;
+    return optCover || songMetaMap.get(firstId)?.cover || rev.detail?.cover || '';
   });
 
   const revealCharacters = computed(() => {
@@ -368,7 +378,6 @@ export function useBattleController(root) {
   function petSpecFor(characterId, expression = 'normal', animIndex = 0) {
     const entry = modelEntryFor(characterId);
     if (!entry) return null;
-    activePetCharId.value = entry.characterId;
     return {
       id: entry.id,
       characterId: entry.characterId,
@@ -396,7 +405,10 @@ export function useBattleController(root) {
     const desired = forceCharId || activePetCharId.value || userIdentity.value.favoriteCharacterId || 'specialweek';
     if (forceCharId || !petStage.actors.length) {
       const spec = petSpecFor(desired, expression, animIndex);
-      if (spec) await petStage.setActors([spec]);
+      if (spec) {
+        activePetCharId.value = spec.characterId;
+        await petStage.setActors([spec]);
+      }
     }
   }
 
@@ -603,7 +615,7 @@ export function useBattleController(root) {
       const inListen = elapsed < listenMs && !audioEnded.value;
       if (!inListen && phase.value === 'listen') {
         phase.value = 'answer';
-        audio.stop();
+        audio.stop({ keepPrefetch: true });
       }
       const rem = Math.max(0, (answerMs - elapsed) / 1000);
       remainingSec.value = rem;
@@ -710,13 +722,13 @@ export function useBattleController(root) {
       grade = 'BAD';
     }
     judgeBurst.value = { grade, streak };
-    burstTimer = window.setTimeout(() => { judgeBurst.value = null; }, 1250);
+    burstTimer = window.setTimeout(() => { judgeBurst.value = null; }, 950);
   }
 
   async function submitSoloAnswer(answers) {
     if (!run.value || phase.value === 'reveal' || busy.value) return;
     clearTimers();
-    audio.stop();
+    audio.stop({ keepPrefetch: true });
     busy.value = true;
     const prevQuestion = displayQuestion.value || run.value.question;
     try {
@@ -769,7 +781,10 @@ export function useBattleController(root) {
         : (res.detail?.character_ids || []).find(cid => charMetaMap.has(cid)) || null;
       if (targetCharId) {
         const spec = petSpecFor(targetCharId, res.correct ? 'starry' : 'dizzy', res.correct ? 1 : 2);
-        if (spec) petStage?.setActors([spec]);
+        if (spec) {
+          activePetCharId.value = spec.characterId;
+          petStage?.setActors([spec]);
+        }
       } else {
         petStage?.setMood(res.correct ? 'starry' : 'dizzy', pickAnim(res.correct ? 1 : 2));
       }
@@ -958,7 +973,7 @@ export function useBattleController(root) {
     profile, userIdentity, soloCfg, activeMode, activePoolCount, songTotalCount, umaTotalCount,
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, petBubble, confusionPairs,
     run, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
-    roundHistory, lastReveal, revealCharacters, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
+    roundHistory, lastReveal, revealSongCover, revealCharacters, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, spectatorMuted,
     roomCreate, nicknameDraft, nicknamePrompt, rankQuery, rankRows, rankLoading,

@@ -349,16 +349,16 @@ export class BattleAudioEngine {
     return target;
   }
 
-  stop() {
-    this.resetPlayback();
+  stop({ keepPrefetch = false } = {}) {
+    this.resetPlayback(new Set(), keepPrefetch);
   }
 
-  resetPlayback(keep = new Set()) {
+  resetPlayback(keep = new Set(), keepPrefetch = keep.size > 0) {
     this.revision++;
     for (const controller of this.activations) controller.abort();
     this.activations.clear();
     for (const [key, entry] of this.cache) {
-      if (!entry.pending || keep.has(key) || (keep.size && entry.prefetched)) continue;
+      if (!entry.pending || keep.has(key) || (keepPrefetch && entry.prefetched)) continue;
       entry.controller.abort();
       this.evict(key);
     }

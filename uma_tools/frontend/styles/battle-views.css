@@ -382,7 +382,8 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-chart-idx { font-size: 10px; color: var(--ink-3); }
 
 .bg-conf-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
-.bg-conf-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 4px 8px; border-radius: 7px; background: var(--bg-card-2); }
+.bg-conf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 4px 8px; border-radius: 7px; background: var(--bg-card-2); }
+.bg-conf-row strong { white-space: nowrap; flex-shrink: 0; color: var(--ink-1); }
 
 .bg-review-panel { flex: 1; min-height: 0; padding: 12px 14px; }
 .bg-review-panel h3 { font-size: 13px; margin: 0 0 8px; }
@@ -450,15 +451,27 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 @keyframes bgCoverIn { from { opacity: 0; transform: scale(0.76) rotate(-10deg); } to { opacity: 1; transform: scale(1) rotate(-2.5deg); } }
 @keyframes bgOkPulse { 0% { box-shadow: 0 0 0 0 rgba(22, 163, 96, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(22, 163, 96, 0); } }
 @keyframes bgShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
-@keyframes bgBurst { 0% { opacity: 0; transform: scale(0.6); } 22% { opacity: 1; transform: scale(1.06); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08) translateY(-10px); } }
+@keyframes bgBurst { 0% { opacity: 0; transform: translate(-50%, -8px) scale(0.82); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.04); } 78% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -10px) scale(0.96); } }
 
 /* ==================== MOBILE NATIVE APP (<= 768px, FIXED 100DVH!) ==================== */
 @media (max-width: 768px) {
-  .bg-topbar { height: 48px; padding: 0 10px; gap: 6px; }
-  .bg-brand strong, .bg-fs-hide-sm, .bg-user-name { display: none; }
-  .bg-pill-btn { height: 32px; padding: 0 9px 0 7px; font-size: 12px; }
-  .bg-icon-btn { width: 32px; height: 32px; }
-  .bg-user-chip { height: 32px; padding: 0 4px; }
+  .bg-topbar { height: 48px; padding: 0 8px; gap: 5px; }
+  .bg-top-left, .bg-top-right { gap: 5px; }
+  .bg-brand strong, .bg-fs-hide-sm, .bg-user-name, .bg-exit-label { display: none; }
+  .bg-pill-btn { height: 30px; padding: 0 9px 0 7px; font-size: 12px; }
+  .bg-exit-btn { width: 30px; padding: 0; justify-content: center; flex-shrink: 0; }
+  .bg-icon-btn { width: 30px; height: 30px; }
+  .bg-icon-btn svg { width: 15px; height: 15px; }
+  .bg-user-chip { height: 30px; padding: 0 3px; }
+  .bg-stage-badge { gap: 5px; overflow: hidden; }
+  .bg-gate-pill { height: 26px; padding: 0 7px; font-size: 11.5px; flex-shrink: 0; }
+  .bg-mode-tag { font-size: 12px; min-width: 0; }
+  .bg-chorus-tag { height: 24px; padding: 0 6px; font-size: 11px; flex-shrink: 0; }
+  .bg-lives-tag { font-size: 11.5px; flex-shrink: 0; }
+  .bg-hud-scores { gap: 4px; }
+  .bg-stat-box { height: 28px; padding: 0 7px; gap: 3px; border-radius: 8px; }
+  .bg-stat-box span { font-size: 10px; }
+  .bg-stat-box strong { font-size: 13px; }
   .bg-tabs { position: fixed; left: 10px; right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 40; width: auto; }
   .bg-tabs button { height: 40px; font-size: 12.5px; }
 
@@ -468,19 +481,20 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-app:has(.bg-result-grid) .bg-viewport,
   .bg-app:has(.bg-room-shell) .bg-viewport { padding-bottom: 10px; }
 
-  /* Mobile Lobby: Compact Oshi Header + Fixed Console */
+  /* Mobile Lobby: Balanced 3D Oshi Stage + Crisp Console Card */
   .bg-lobby-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: 132px minmax(0, 1fr);
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
     align-items: stretch;
   }
-  .bg-oshi-stage { order: -1; height: 132px; flex-direction: row; justify-content: center; }
-  .bg-oshi-halo { width: 130px; height: 130px; }
-  .bg-oshi-plaque { bottom: 2px; left: 6px; padding: 3px 10px; font-size: 11.5px; }
-  .bg-console-card { padding: 14px; gap: 10px; justify-content: space-between; }
+  .bg-oshi-stage { order: -1; flex: 1; min-height: 152px; max-height: 224px; height: auto; justify-content: center; }
+  .bg-oshi-halo { width: 156px; height: 156px; }
+  .bg-oshi-plaque { bottom: 2px; left: 50%; transform: translateX(-50%); padding: 3px 12px; font-size: 11.5px; }
+  .bg-console-card { flex: 0 0 auto; padding: 14px; gap: 10px; justify-content: flex-start; }
   .bg-kicker { display: none; }
-  .bg-hero-switch button { height: 38px; font-size: 14.5px; }
+  .bg-hero-switch button { height: 40px; font-size: 14.5px; }
   .bg-sub-slot { height: 34px; }
   .bg-source-pills button, .bg-song-note { height: 34px; font-size: 12.5px; }
   .bg-play-row, .bg-play-card { height: 46px; font-size: 14px; }
@@ -488,25 +502,37 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-set-row { height: 32px; }
   .bg-btn-primary { height: 46px; font-size: 15px; }
 
-  /* Mobile Arena: Compact Stage + 4 Thumb-Zone Cards (Zero Scroll, Zero Occlusion!) */
-  .bg-arena-shell { gap: 10px; justify-content: space-between; }
-  .bg-arena-upper { grid-template-columns: minmax(0, 1fr) 88px; gap: 8px; height: 168px; }
-  .bg-stage-deck { height: 168px; padding: 10px 12px 14px; }
-  .bg-arena-pet { height: 168px; }
-  .bg-disc-ring { width: 72px; height: 72px; padding: 4px; }
-  .bg-disc-core { width: 42px; height: 42px; }
-  .bg-disc-core strong { font-size: 15px; }
-  .bg-listen-status strong { font-size: 13px; }
-  .bg-listen-status span { display: none; }
-  .bg-viz-canvas { height: 54px; }
-  .bg-tool-pill { height: 30px; padding: 0 9px; font-size: 11.5px; }
+  /* Mobile Arena: 3D Companion Above Full-Width Stage Deck + 4 Thumb-Zone Cards (Zero Dead Space!) */
+  .bg-arena-shell { justify-content: center; gap: 12px; }
+  .bg-arena-upper { display: flex; flex-direction: column-reverse; gap: 6px; height: auto; }
+  .bg-arena-pet { width: 100%; height: 148px; flex-shrink: 0; }
+  .bg-stage-deck { width: 100%; height: 186px; padding: 11px 13px 14px; }
+  .bg-disc-ring { width: 78px; height: 78px; padding: 4px; }
+  .bg-disc-core { width: 44px; height: 44px; }
+  .bg-disc-core strong { font-size: 15.5px; }
+  .bg-listen-status strong { font-size: 13.5px; }
+  .bg-listen-status span { font-size: 11px; }
+  .bg-viz-canvas { height: 56px; }
+  .bg-tool-pill { height: 30px; padding: 0 10px; font-size: 11.5px; }
 
-  .bg-deck-reveal { flex-wrap: wrap; gap: 8px; align-content: space-between; }
-  .bg-rev-cover { width: 64px; height: 64px; }
-  .bg-dlg-avatar { width: 54px; height: 54px; }
-  .bg-rev-title { font-size: 14px; }
-  .bg-dlg-jp, .bg-dlg-zh { font-size: 11.5px; }
-  .bg-next-btn { width: 100%; height: 34px; font-size: 13px; }
+  .bg-deck-reveal {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 10px;
+  }
+  .bg-rev-cover { width: 68px; height: 68px; }
+  .bg-dlg-avatar { width: 58px; height: 58px; }
+  .bg-rev-portraits.dual .bg-dlg-avatar { width: 50px; height: 50px; }
+  .bg-rev-main, .bg-dlg-box { overflow: hidden; gap: 4px; }
+  .bg-rev-title { font-size: 14.5px; }
+  .bg-rev-quote { padding: 4px 8px; font-size: 12px; }
+  .bg-dlg-lines { padding: 5px 8px; }
+  .bg-dlg-jp { font-size: 12px; }
+  .bg-dlg-zh { font-size: 11px; }
+  .bg-rev-links { flex-wrap: nowrap; overflow-x: auto; }
+  .bg-next-btn { grid-column: 1 / -1; width: 100%; height: 36px; font-size: 13.5px; }
 
   .bg-choices { grid-template-columns: 1fr; gap: 8px; }
   .bg-choice { height: 56px; padding: 0 11px; gap: 9px; }
@@ -527,4 +553,11 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-rank-badge img { width: 48px; height: 48px; }
   .bg-rank-filters { gap: 5px; }
   .bg-seg button { padding: 0 8px; font-size: 11.5px; }
+}
+
+@media (max-width: 768px) and (max-height: 740px) {
+  .bg-oshi-stage { min-height: 110px; max-height: 140px; }
+  .bg-arena-pet { height: 104px; }
+  .bg-stage-deck { height: 170px; }
+  .bg-choice { height: 50px; }
 }

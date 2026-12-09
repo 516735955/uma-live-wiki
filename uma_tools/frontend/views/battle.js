@@ -18,9 +18,9 @@ export const component = {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         <span>返回主站</span>
       </a>
-      <button v-else type="button" class="bg-pill-btn" @click="screen === 'room' ? sendRoomAction('leave') : exitSoloGame()">
+      <button v-else type="button" class="bg-pill-btn bg-exit-btn" aria-label="退出" @click="screen === 'room' ? sendRoomAction('leave') : exitSoloGame()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        <span>退出</span>
+        <span class="bg-exit-label">退出</span>
       </button>
 
       <div v-if="screen === 'lobby'" class="bg-brand">
@@ -31,14 +31,14 @@ export const component = {
         <span v-if="screen === 'arena' && run" class="bg-gate-pill num">
           {{ String(run.played + (phase === 'reveal' ? 0 : 1)).padStart(2, '0') }}{{ run.config.play === 'challenge' ? '题' : '/' + String(run.config.count).padStart(2, '0') }}
         </span>
-        <span class="bg-mode-tag">
+        <span class="bg-mode-tag bg-ellipsis">
           {{ screen === 'room' ? ('特雷森冲线赛 ' + (roomState?.code || '')) : screen === 'result' ? '赛后复盘' : (run?.config?.play === 'race' ? '合唱赛' : activeMode === 'song' ? '猜歌曲' : activeMode === 'chara-solo' ? '猜角色Solo' : '猜角色语音') }}
         </span>
         <span v-if="screen === 'arena' && run?.config?.play === 'race'" class="bg-chorus-tag num">
           选2人 {{ selectedIds.length }}/2
         </span>
         <span v-if="screen === 'arena' && run?.livesLeft !== null" class="bg-lives-tag num">
-          生命 {{ '♥'.repeat(Math.max(0, run.livesLeft)) }}
+          生命 {{ run.livesLeft > 0 ? '♥'.repeat(run.livesLeft) : '0' }}
         </span>
       </div>
     </div>
@@ -349,7 +349,7 @@ export const component = {
           <div v-else-if="lastReveal" class="bg-deck-reveal">
             <!-- 1. SONG REVEAL -->
             <template v-if="run.config.mode === 'song'">
-              <img v-if="lastReveal.detail?.cover_preview || lastReveal.detail?.cover" class="bg-rev-cover" :src="lastReveal.detail.cover_preview || lastReveal.detail.cover" :alt="lastReveal.expected?.[0]?.label || ''">
+              <img v-if="revealSongCover" class="bg-rev-cover" :src="revealSongCover" :alt="lastReveal.expected?.[0]?.label || ''">
               <div class="bg-rev-main">
                 <div class="bg-rev-head">
                   <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }} · {{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
