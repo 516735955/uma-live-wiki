@@ -347,8 +347,20 @@ export const component = {
 
           <!-- IN-PLACE REVEAL CONTENT (0PX HEIGHT JUMP!) -->
           <div v-else-if="lastReveal" class="bg-deck-reveal">
+            <!-- 0. ANTI-CHEAT REJECTED ANSWER (NO BLANK CARD!) -->
+            <template v-if="lastReveal.rejection && !lastReveal.expected?.length">
+              <div class="bg-rev-warn-icon" aria-hidden="true">!</div>
+              <div class="bg-rev-main">
+                <div class="bg-rev-head">
+                  <span class="bg-verdict-pill bad">作答无效 · {{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
+                  <strong class="bg-rev-title bg-ellipsis">{{ lastReveal.message || '本题作答未通过有效校验' }}</strong>
+                </div>
+                <p class="bg-rev-sub bg-ellipsis">请待音频响起并听清后再作答，点击右侧按钮继续下一题</p>
+              </div>
+            </template>
+
             <!-- 1. SONG REVEAL -->
-            <template v-if="run.config.mode === 'song'">
+            <template v-else-if="run.config.mode === 'song'">
               <img v-if="revealSongCover" class="bg-rev-cover" :src="revealSongCover" :alt="lastReveal.expected?.[0]?.label || ''">
               <div class="bg-rev-main">
                 <div class="bg-rev-head">
@@ -385,9 +397,9 @@ export const component = {
                 </div>
                 <div class="bg-rev-links">
                   <button v-if="lastReveal.detail?.replayToken" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === 'voice-replay' }" @click="playCompareToken(lastReveal.detail.replayToken, '原声', 'voice-replay')">
-                    ▶ {{ playingCompareId === 'voice-replay' ? '播放中…' : '重听原声' }}
+                    ▶ {{ playingCompareId === 'voice-replay' ? '播放中' : '重听' }}<span v-if="playingCompareId !== 'voice-replay'" class="bg-hide-sm">原声</span>
                   </button>
-                  <button v-if="revealCharacters[0]" type="button" class="bg-chip" @click="openEntity('character', revealCharacters[0].character_id)">角色档案 ↗</button>
+                  <button v-if="revealCharacters[0]" type="button" class="bg-chip" @click="openEntity('character', revealCharacters[0].character_id)"><span class="bg-hide-sm">角色</span>档案 ↗</button>
                   <button v-if="revealCharacters[0]?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', revealCharacters[0].voice_actor_id)">CV {{ revealCharacters[0].voice_actor_name }} ↗</button>
                   <button v-if="revealCharacters[0]?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', revealCharacters[0].horse_id)">原型马 ↗</button>
                 </div>

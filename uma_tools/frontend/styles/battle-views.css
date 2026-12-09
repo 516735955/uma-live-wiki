@@ -457,7 +457,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 @media (max-width: 768px) {
   .bg-topbar { height: 48px; padding: 0 8px; gap: 5px; }
   .bg-top-left, .bg-top-right { gap: 5px; }
-  .bg-brand strong, .bg-fs-hide-sm, .bg-user-name, .bg-exit-label { display: none; }
+  .bg-brand strong, .bg-fs-hide-sm, .bg-user-name, .bg-exit-label, .bg-hide-sm { display: none; }
   .bg-pill-btn { height: 30px; padding: 0 9px 0 7px; font-size: 12px; }
   .bg-exit-btn { width: 30px; padding: 0; justify-content: center; flex-shrink: 0; }
   .bg-icon-btn { width: 30px; height: 30px; }
@@ -503,10 +503,12 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-btn-primary { height: 46px; font-size: 15px; }
 
   /* Mobile Arena: 3D Companion Above Full-Width Stage Deck + 4 Thumb-Zone Cards (Zero Dead Space!) */
-  .bg-arena-shell { justify-content: center; gap: 12px; }
+  .bg-arena-shell { justify-content: center; gap: 11px; }
   .bg-arena-upper { display: flex; flex-direction: column-reverse; gap: 6px; height: auto; }
-  .bg-arena-pet { width: 100%; height: 148px; flex-shrink: 0; }
-  .bg-stage-deck { width: 100%; height: 186px; padding: 11px 13px 14px; }
+  .bg-arena-pet { width: 100%; height: 126px; flex-shrink: 0; }
+  .bg-stage-deck { width: 100%; height: 206px; padding: 14px 12px 14px; }
+  .bg-burst { top: -15px; padding: 1px 12px; }
+  .bg-burst-grade { font-size: 16px; }
   .bg-disc-ring { width: 78px; height: 78px; padding: 4px; }
   .bg-disc-core { width: 44px; height: 44px; }
   .bg-disc-core strong { font-size: 15.5px; }
@@ -522,16 +524,19 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
     align-items: center;
     gap: 8px 10px;
   }
-  .bg-rev-cover { width: 68px; height: 68px; }
-  .bg-dlg-avatar { width: 58px; height: 58px; }
-  .bg-rev-portraits.dual .bg-dlg-avatar { width: 50px; height: 50px; }
+  .bg-rev-cover { width: 64px; height: 64px; }
+  .bg-rev-warn-icon { width: 52px; height: 52px; font-size: 24px; }
+  .bg-dlg-avatar { width: 56px; height: 56px; }
+  .bg-rev-portraits.dual .bg-dlg-avatar { width: 48px; height: 48px; }
   .bg-rev-main, .bg-dlg-box { overflow: hidden; gap: 4px; }
-  .bg-rev-title { font-size: 14.5px; }
-  .bg-rev-quote { padding: 4px 8px; font-size: 12px; }
+  .bg-rev-head { flex-wrap: wrap; gap: 3px 6px; }
+  .bg-rev-title { font-size: 14px; width: 100%; }
+  .bg-rev-quote { padding: 4px 8px; font-size: 11.5px; }
   .bg-dlg-lines { padding: 5px 8px; }
-  .bg-dlg-jp { font-size: 12px; }
+  .bg-dlg-jp { font-size: 11.5px; }
   .bg-dlg-zh { font-size: 11px; }
-  .bg-rev-links { flex-wrap: nowrap; overflow-x: auto; }
+  .bg-rev-links { flex-wrap: wrap; overflow: visible; gap: 4px; }
+  .bg-deck-reveal .bg-chip { height: 22px; padding: 0 7px; font-size: 10.5px; }
   .bg-next-btn { grid-column: 1 / -1; width: 100%; height: 36px; font-size: 13.5px; }
 
   .bg-choices { grid-template-columns: 1fr; gap: 8px; }

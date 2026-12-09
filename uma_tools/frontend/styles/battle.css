@@ -600,7 +600,7 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   padding: 14px 18px 16px;
   display: flex;
   align-items: center;
-  overflow: hidden;
+  overflow: visible;
   transition: border-color 180ms ease;
 }
 .bg-stage-deck.is-hit { border-color: var(--ok); }
@@ -612,6 +612,8 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   right: 0;
   bottom: 0;
   height: 5px;
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
   background: var(--bg-card-2);
 }
 .bg-deck-progress i {
@@ -728,6 +730,20 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   transform: rotate(-2.5deg);
   flex-shrink: 0;
   animation: bgCoverIn 360ms var(--spring-pop) forwards;
+}
+
+.bg-rev-warn-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--bad-soft);
+  border: 2px solid var(--bad);
+  color: var(--bad);
+  font-size: 30px;
+  font-weight: 950;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .bg-rev-portraits {
@@ -893,10 +909,10 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   justify-content: center;
 }
 
-/* Judgment Sprite Burst — Top-Center Floating Arcade Badge (Never Occludes Reveal Text!) */
+/* Judgment Sprite Burst — Straddles Top Border of Stage Deck (Zero Overlap on Desktop & Mobile!) */
 .bg-burst {
   position: absolute;
-  top: 8px;
+  top: -16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 8;

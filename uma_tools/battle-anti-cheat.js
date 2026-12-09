@@ -171,7 +171,10 @@ function createGuard({ now, audit }) {
   }
 
   function renew(round, input) {
-    if (!round || round.issuedAt === null || round.consumed || now() > hardDeadline(round) ||
+    const at = now();
+    const anchored = round?.anchors.size === round?.question.correct.length;
+    const anchorExpired = anchored && (at - Math.max(...round.anchors.values())) > round.answerLimitMs + networkGrace;
+    if (!round || round.issuedAt === null || round.consumed || at > round.issuedAt + tokenLifetime || anchorExpired ||
         input.questionId !== round.question.id || input.roundNonce !== round.nonce) fail(409, 'stale_round');
     const sources = new Map(round.question.picked.map((row, index) => [index, row.source]));
     const backing = round.question.picked.find(row => row.oke)?.oke;
@@ -257,7 +260,7 @@ function createGuard({ now, audit }) {
     const anchored = round.anchors.size === round.question.correct.length;
     const audioAt = anchored ? Math.max(...round.anchors.values()) : 0;
     const elapsedMs = anchored ? Math.max(0, at - audioAt) : round.answerLimitMs;
-    const expired = at > hardDeadline(round) || (anchored && elapsedMs > round.answerLimitMs + networkGrace);
+    const expired = anchored ? elapsedMs > round.answerLimitMs + networkGrace : at > hardDeadline(round);
     if (!picked.length && !expired) fail(409, 'round_still_open');
     round.consumed = true;
     revoke(round);
