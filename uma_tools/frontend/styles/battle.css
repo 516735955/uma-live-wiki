@@ -782,9 +782,9 @@ body.battle-fullscreen .container {
   .bg-res-actions { margin-left: 0; width: 100%; }
   .bg-trophy-hero { height: 230px; }
   .bg-turf-ruler { padding: 0 56px 4px 36px; }
-  /* On mobile, keep 3D Pet compact & frameless tucked neatly above thumb-zone choices */
+  /* On mobile, keep 3D Pet compact & frameless tucked neatly beside visualizer, clear of HUD & choices */
   .bg-pet { width: 112px; height: 136px; right: 6px; bottom: 8px; }
-  .bg-pet.is-arena { top: 152px; bottom: auto; right: 6px; width: 92px; height: 112px; }
+  .bg-pet.is-arena { top: 238px; bottom: auto; right: 2px; width: 88px; height: 106px; }
 }
 
 @media (max-width: 430px) {
