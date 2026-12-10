@@ -55,6 +55,7 @@ export class BattleApiClient {
   listRooms(signal) { return this.request('rooms', { signal }); }
   getRoom(room, signal, release = this.sessionRelease) { return this.request('room', { query: { room }, signal, release }); }
   createRoom(body) { return this.request('rooms/create', { body, begin: true }); }
+  createPracticeRoom(body) { return this.request('rooms/practice', { body, begin: true }); }
   joinRoom(body) { return this.request('rooms/join', { body, begin: true }); }
   roomAction(body) { return this.request('rooms/action', { body, release: this.sessionRelease }); }
   leaderboard(query, signal) { return this.request('leaderboard', { query, signal }); }

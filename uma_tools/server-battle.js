@@ -297,7 +297,7 @@ function createService(options) {
   };
   const post = {
     'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
-    'rooms/create': rooms.create, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
+    'rooms/create': rooms.create, 'rooms/practice': rooms.createPractice, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {
       if (!owner.accountId) fail(401, 'account_required');
       if (input.accountId != null && String(input.accountId) !== owner.accountId) fail(409, 'account_required');

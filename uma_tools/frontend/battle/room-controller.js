@@ -262,6 +262,20 @@ export function createRoomController({
     });
   }
 
+  function createPracticeRoom() {
+    ensureIdentityThen(async () => {
+      try {
+        await audio.resume();
+        const data = await api.createPracticeRoom({
+          kind: 'race', mode: activeMode.value, count: roomCreate.count,
+          answerMode: roomCreate.answerMode, timeLimit: roomCreate.timeLimit,
+          nickname: userIdentity.value.nickname || '训练员',
+        });
+        attachRoom(data);
+      } catch (e) { showToast(e.message || '创建陪练房失败'); }
+    });
+  }
+
   function joinRoomByCode(code, spectate = false) {
     const clean = String(code || roomJoinCode.value || '').trim().toUpperCase();
     if (!clean) return showToast('请输入房间码');
@@ -340,6 +354,6 @@ export function createRoomController({
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady,
     spectatorMuted, roomCreate, nicknameDraft, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, dispose,
+    createRaceRoom, createPracticeRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, dispose,
   };
 }
