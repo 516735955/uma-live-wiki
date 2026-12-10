@@ -73,6 +73,7 @@ export function registerPages(app) {
       errorComponent: { template: failure.template, methods: { retry() { revision++; reload(); } } },
       async loader() {
         const page = await loadPage(url, revision);
+        if (page.component) return page.component;
         return {
           template: page.template,
           mounted() {

@@ -1,0 +1,305 @@
+const { randomInt } = require('node:crypto');
+const { configFrom, fail } = require('./battle-store');
+const { createDeck, randomId, answerLimit } = require('./battle-anti-cheat');
+
+const idleRoomMs = 30 * 60_000;
+const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+function nickname(value) {
+  return (typeof value === 'string' ? value.trim().replace(/[\p{Cc}\p{Cf}]/gu, '') : '').slice(0, 24) || '训练员';
+}
+
+function distanceFor(correct, elapsedMs, limit, streak) {
+  if (!correct) return 0;
+  const speed = Math.round(80 * Math.max(0, 1 - elapsedMs / (limit * 1000)));
+  return 120 + speed + (streak >= 3 ? 35 : 0);
+}
+
+function createRooms({ store, guard, now }) {
+  const rooms = new Map();
+  const membership = new Map();
+
+  function roomSettings(input, base = {}) {
+    const kind = input.kind ?? 'race';
+    const capacity = input.capacity ?? base.capacity ?? 8;
+    if (kind !== 'race' || !Number.isInteger(capacity) || capacity < 2 || capacity > 8) {
+      fail(400, 'invalid_room_config');
+    }
+    for (const key of ['listed', 'open']) {
+      if (input[key] !== undefined && typeof input[key] !== 'boolean') fail(400, 'invalid_room_config');
+    }
+    const config = configFrom({ ...input, play: 'race' }, base.config);
+    if (![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
+    return { kind, capacity, config, listed: input.listed ?? base.listed ?? true,
+      open: input.open ?? base.open ?? true };
+  }
+
+  const players = room => [...room.members.values()].filter(member => member.role === 'player');
+
+  function summary(room) {
+    return { code: room.code, kind: room.kind, capacity: room.capacity, config: room.config, status: room.status,
+      listed: room.listed, open: room.open, players: players(room).length,
+      spectators: room.members.size - players(room).length };
+  }
+
+  function snapshot(room, owner) {
+    const self = room.members.get(owner.key);
+    const standings = players(room).sort((a, b) => b.meters - a.meters);
+    const people = [...standings, ...[...room.members.values()].filter(person => person.role === 'spectator')];
+    return {
+      ...summary(room), version: room.version, hostId: room.members.get(room.host)?.id ?? null, clientId: self.id,
+      round: room.index, roundCount: room.config.count, deadlineAt: room.deadline ?? null,
+      lanes: people.map((person, index) => ({
+        id: person.id, name: person.name, role: person.role, ready: person.ready,
+        avatarUrl: person.avatarUrl, favoriteCharacterId: person.favoriteCharacterId, characterId: person.characterId,
+        meters: person.meters, streak: person.streak, deltaMeters: person.deltaMeters, spurt: person.spurt,
+        place: person.role === 'player' ? index + 1 : null,
+        behindLengths: person.role === 'player' ? (standings[0].meters - person.meters) / 2.5 : null,
+        answered: room.status === 'running' && Boolean(person.result),
+      })),
+      question: room.status === 'running' && !self.result ? self.round?.public ?? null : null,
+      answerStatus: self.result?.rejection ?? null,
+      lastResult: self.lastResult ?? null,
+      lastRound: room.lastRound ?? null, winner: room.winner ?? null,
+    };
+  }
+
+  function publish(room) {
+    room.version++;
+    for (const [response, owner] of room.listeners) {
+      if (!room.members.has(owner.key)) {
+        response.end('event: removed\ndata: {}\n\n');
+        room.listeners.delete(response);
+      } else if (response.writableLength < 128 * 1024) {
+        response.write('id: ' + room.version + '\nevent: room\ndata: ' + JSON.stringify(snapshot(room, owner)) + '\n\n');
+      } else {
+        response.destroy();
+      }
+    }
+  }
+
+  function get(code, owner) {
+    const room = rooms.get(String(code ?? '').trim().toUpperCase());
+    if (!room) fail(404, 'room_not_found');
+    if (!room.members.has(owner.key)) fail(403, 'room_membership_required');
+    room.touchedAt = now();
+    return room;
+  }
+
+  function create(input, owner) {
+    if (membership.has(owner.key)) fail(409, 'already_in_room');
+    if (rooms.size >= 500 || guard.limited('room-create:' + owner.ip, 20, 60_000)) fail(429, 'rate_limited');
+    const settings = roomSettings(input);
+    let code;
+    do { code = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join(''); }
+    while (rooms.has(code));
+    const room = { ...settings, code, host: owner.key, members: new Map(), listeners: new Map(), status: 'waiting',
+      version: 0, index: 0, touchedAt: now() };
+    rooms.set(code, room);
+    addMember(room, owner, input.nickname, 'player');
+    return room;
+  }
+
+  function addMember(room, owner, name, role) {
+    const { avatarUrl = '', favoriteCharacterId = null } = owner.account || {};
+    const member = {
+      id: randomId(), owner, name: nickname(owner.account?.nickname || name), role, ready: false,
+      avatarUrl, favoriteCharacterId, characterId: favoriteCharacterId ?? store.randomCharacter(),
+      meters: 0, deltaMeters: 0, spurt: false, streak: 0, ranked: true,
+    };
+    room.members.set(owner.key, member);
+    membership.set(owner.key, room.code);
+    publish(room);
+  }
+
+  function join(input, owner) {
+    if (guard.limited('room-join:' + owner.ip, 60, 60_000)) fail(429, 'rate_limited');
+    const room = rooms.get(String(input.room ?? '').trim().toUpperCase());
+    if (!room) fail(404, 'room_not_found');
+    if (room.members.has(owner.key)) return room;
+    if (membership.has(owner.key)) fail(409, 'already_in_room');
+    const role = input.spectator === true ? 'spectator' : 'player';
+    if (!room.open || (role === 'player' && (room.status !== 'waiting' || players(room).length >= room.capacity)) ||
+        (role === 'spectator' && room.members.size - players(room).length >= 4)) fail(409, 'room_closed_or_full');
+    addMember(room, owner, input.nickname, role);
+    room.touchedAt = now();
+    return room;
+  }
+
+  function remove(room, key) {
+    const person = room.members.get(key);
+    guard.revoke(person.round);
+    room.members.delete(key);
+    membership.delete(key);
+    if (room.host === key) room.host = [...room.members].find(([, member]) => member.role === 'player')?.[0] ??
+      room.members.keys().next().value;
+    if (!room.host) {
+      for (const member of room.members.values()) guard.revoke(member.round);
+      rooms.delete(room.code);
+    } else if (room.status === 'running' && person.role === 'player') {
+      if (players(room).length < 2) finish(room, players(room)[0]?.id ?? null);
+      else if (players(room).every(member => member.result)) settle(room);
+    }
+    publish(room);
+  }
+
+  function start(room) {
+    const lineup = players(room);
+    if (lineup.length < 2) fail(409, 'not_enough_players');
+    if (lineup.some(person => person.id !== room.members.get(room.host)?.id && !person.ready)) fail(409, 'players_not_ready');
+    const extra = room.config.mode === 'song' ? [] : store.umaAnswers();
+    room.deck = createDeck(store.pool(room.config), { ...room.config, play: 'standard' }, extra);
+    room.status = 'running';
+    nextRound(room);
+  }
+
+  function nextRound(room) {
+    const question = room.deck();
+    room.question = question;
+    room.index++;
+    for (const person of players(room)) {
+      person.result = null;
+      person.round = guard.issue(question, room.config, person.owner, room.index);
+    }
+    room.deadline = Math.max(...players(room).map(person => person.round.public.deadlineAt));
+    publish(room);
+  }
+
+  function finish(room, winner) {
+    room.status = 'finished';
+    room.winner = winner;
+    room.deadline = null;
+    for (const member of players(room)) guard.revoke(member.round);
+  }
+
+  function settle(room) {
+    const lineup = players(room);
+    const limit = answerLimit(room.config);
+    const outcomes = lineup.map(person => {
+      guard.revoke(person.round);
+      const result = person.result ?? { correct: false, elapsedMs: limit * 1000 };
+      person.lastResult = {
+        questionId: room.question.id, ...result,
+        ...(result.answers?.length && !result.rejection ? {
+          expected: room.question.correct, detail: guard.reveal(person.round, store.detail),
+        } : {}),
+      };
+      person.streak = result.correct ? person.streak + 1 : 0;
+      person.spurt = person.streak >= 3;
+      person.deltaMeters = distanceFor(result.correct, result.elapsedMs, limit, person.streak);
+      person.meters += person.deltaMeters;
+      return { id: person.id, correct: result.correct, elapsedMs: result.elapsedMs,
+        meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
+    });
+    room.lastRound = { round: room.index, outcomes };
+    if (room.index < room.config.count) return nextRound(room);
+    const [first, second] = lineup.sort((a, b) => b.meters - a.meters);
+    finish(room, first && first.meters !== second?.meters ? first.id : null);
+    publish(room);
+  }
+
+  function advance(room) {
+    if (room.status !== 'running') return;
+    if (now() > room.deadline) settle(room);
+  }
+
+  function action(input, owner) {
+    const room = get(input.room, owner);
+    const member = room.members.get(owner.key);
+    const isHost = room.host === owner.key;
+    advance(room);
+    switch (input.action) {
+      case 'leave':
+        remove(room, owner.key);
+        return { left: true };
+      case 'submit': {
+        if (room.status !== 'running' || member.role !== 'player') fail(409, 'round_not_running');
+        member.result = guard.submit(member.round, input, owner, member);
+        if (players(room).every(person => person.result)) settle(room);
+        else publish(room);
+        return snapshot(room, owner);
+      }
+      case 'open':
+        if (!isHost || typeof input.open !== 'boolean') fail(403, 'host_required');
+        room.open = input.open;
+        break;
+      case 'kick': {
+        if (!isHost) fail(403, 'host_required');
+        const target = [...room.members].find(([key, person]) => key !== owner.key && person.id === input.clientId);
+        if (!target) fail(404, 'player_not_found');
+        remove(room, target[0]);
+        return snapshot(room, owner);
+      }
+      default:
+        if (room.status !== 'waiting') fail(409, 'room_not_waiting');
+        if (input.action === 'configure') {
+          if (!isHost) fail(403, 'host_required');
+          const settings = roomSettings(input, room);
+          if (settings.capacity < players(room).length) fail(409, 'invalid_room_capacity');
+          Object.assign(room, settings);
+          for (const person of players(room)) person.ready = false;
+        } else if (input.action === 'start') {
+          if (!isHost) fail(403, 'host_required');
+          start(room);
+          return snapshot(room, owner);
+        } else if (input.action === 'spectate') {
+          if (typeof input.spectator !== 'boolean') fail(400, 'invalid_role');
+          if (input.spectator && member.role === 'player') {
+            if (room.members.size - players(room).length >= 4) fail(409, 'room_closed_or_full');
+            Object.assign(member, { role: 'spectator', ready: false });
+          } else if (!input.spectator && member.role === 'spectator') {
+            if (players(room).length >= room.capacity || (!room.open && !isHost)) fail(409, 'room_closed_or_full');
+            Object.assign(member, { role: 'player', ready: false });
+          }
+        } else if (input.action === 'ready') {
+          if (member.role !== 'player' || typeof input.ready !== 'boolean') fail(400, 'invalid_ready');
+          member.ready = input.ready;
+        } else fail(400, 'unknown_room_action');
+    }
+    publish(room);
+    return snapshot(room, owner);
+  }
+
+  function subscribe(code, owner, requestedClient, response) {
+    const room = get(code, owner);
+    const state = snapshot(room, owner);
+    if (requestedClient && requestedClient !== state.clientId) fail(403, 'room_membership_required');
+    if ([...room.listeners.values()].filter(viewer => viewer.key === owner.key).length >= 2) fail(429, 'rate_limited');
+    response.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store, no-transform',
+      'X-Accel-Buffering': 'no' });
+    response.write('retry: 2000\nid: ' + room.version + '\nevent: room\ndata: ' + JSON.stringify(state) + '\n\n');
+    room.listeners.set(response, owner);
+    response.on('close', () => room.listeners.delete(response));
+  }
+
+  function tick(heartbeat = false) {
+    const at = now();
+    for (const room of rooms.values()) {
+      advance(room);
+      if (room.status !== 'running' && at - room.touchedAt > idleRoomMs) {
+        for (const response of room.listeners.keys()) response.end('event: removed\ndata: {}\n\n');
+        for (const key of room.members.keys()) membership.delete(key);
+        rooms.delete(room.code);
+      } else if (heartbeat) {
+        for (const response of room.listeners.keys()) response.write(': heartbeat\n\n');
+      }
+    }
+  }
+
+  return {
+    create: (input, owner) => snapshot(create(input, owner), owner),
+    join: (input, owner) => snapshot(join(input, owner), owner),
+    get(code, owner) { const room = get(code, owner); advance(room); return snapshot(room, owner); },
+    renew(input, owner) {
+      const room = get(input.room, owner);
+      advance(room);
+      if (room.status !== 'running') fail(409, 'round_not_running');
+      return guard.renew(room.members.get(owner.key).round, input);
+    },
+    list: () => [...rooms.values()].filter(room => room.listed && room.status !== 'finished').map(summary),
+    action, subscribe, tick,
+    close() { for (const room of rooms.values()) for (const response of room.listeners.keys()) response.end(); },
+  };
+}
+
+module.exports = { createRooms, distanceFor, nickname };

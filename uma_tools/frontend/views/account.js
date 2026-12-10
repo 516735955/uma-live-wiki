@@ -1,11 +1,18 @@
+import { safeReturn } from '../account-state.js';
+
 export const bindings = ['routes', 'internalLink', 'navNavigate'];
 
 export function setup(view) {
   const { account, openAccountModal } = Vue.inject('umaAccount');
   const pane = decodeURIComponent(location.pathname.split('/').filter(Boolean)[2] || '');
+  const next = safeReturn(new URLSearchParams(location.search).get('next'));
+  const battleLogin = pane === 'login' && view.routes.isBattlePath(new URL(next, location.origin).pathname);
   Vue.onMounted(() => {
-    openAccountModal(pane);
+    if (!battleLogin || !account.user) openAccountModal(pane);
   });
+  if (battleLogin) Vue.watch(() => account.user, user => {
+    if (user) location.replace(next);
+  }, { immediate: true });
   return { account, pane, open: () => openAccountModal(pane), goHome: (e) => view.internalLink(e, () => view.navNavigate(view.routes.home())) };
 }
 

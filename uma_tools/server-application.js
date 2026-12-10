@@ -60,7 +60,7 @@ exports.createService = function (deps) {
       }
       const params = urlObj.searchParams;
       if (/(?:^|\/)(?:\.[^/]+|baidu\.conf\.json)(?:\/|$)/i.test(urlPath) ||
-          /^\/data\/(?:auto_update|horses_cache|news_image_cache)(?:\/|$)/i.test(urlPath) ||
+          /^\/data\/(?:auto_update|horses_cache|news_image_cache|battle|battle_assets)(?:\/|$)/i.test(urlPath) ||
           /\.(?:sqlite3?|db)(?:-wal|-shm)?$/i.test(urlPath)) {
         res.writeHead(404, { "Cache-Control": "no-store" });
         res.end("Not Found");
@@ -141,6 +141,8 @@ exports.createService = function (deps) {
         return deps.handleLantisDetail(req, res, params);
       if (req.method === "GET" && urlPath === "/api/audio")
         return deps.handleAudioProxy(req, res, params);
+      if (urlPath.startsWith("/api/battle/") && deps.handleBattle)
+        return deps.handleBattle(req, res, urlPath, params);
       if (urlPath.startsWith("/api/"))
         return deps.sendJson(res, 404, { error: "unknown api endpoint" });
 
@@ -158,6 +160,12 @@ exports.createService = function (deps) {
           res.end(req.method === 'HEAD' ? undefined : body);
         });
       }
+      if (urlPath.startsWith("/assets/battle/") && deps.serveBattleAsset)
+        return deps.serveBattleAsset(req, res, urlPath);
+      if (routes.isBattlePath(urlPath))
+        return deps.serveFile(deps.path.join(deps.ROOT, 'uma_tools/battle/index.html'), req, res);
+      if (urlPath === '/data/pinyin_dict.js')
+        return deps.serveFile(deps.path.join(deps.ROOT, 'uma_tools/search-pronunciations-ui.js'), req, res);
 
       if (urlPath === "/") {
         res.writeHead(302, {

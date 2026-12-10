@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f7f4ec">
+  <title>赛马娘听音大作战</title>
+  <link rel="icon" href="/uma_tools/img/battle/ranks/s.png" type="image/png">
+  <link rel="apple-touch-icon" href="/uma_tools/img/battle/ranks/s.png">
+  <link rel="manifest" href="/uma_tools/battle/manifest.webmanifest">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('uma.battle.theme');
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#131020' : '#f7f4ec');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/uma_tools/battle/battle.css">
+  <link rel="stylesheet" href="/uma_tools/frontend/styles/battle.css">
+  <link rel="stylesheet" href="/uma_tools/frontend/styles/battle-views.css">
+  <script defer src="/uma_tools/vendor/vue.global.prod.js"></script>
+  <script defer src="/data/pinyin_dict.js"></script>
+  <script defer src="/uma_tools/search-text.js"></script>
+  <script defer src="/uma_tools/album-work-filters.js"></script>
+  <script defer src="/uma_tools/route-utils.js"></script>
+  <script type="module" src="/uma_tools/battle/boot.js"></script>
+</head>
+<body>
+  <div id="battle-app"><p class="bg-boot-msg" role="status">正在前往特雷森舞台…</p></div>
+  <noscript>请启用JavaScript进入赛马娘听音大作战。</noscript>
+</body>
+</html>

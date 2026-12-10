@@ -1,0 +1,467 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomInt, randomUUID } = require('node:crypto');
+const { mergeProfile } = require('./battle-profile');
+
+const manifestNames = { song: 'song_pool', 'chara-solo': 'solo_manifest', 'chara-voice': 'voice_manifest', models: 'model_manifest' };
+const modes = ['chara-solo', 'chara-voice', 'song'];
+const plays = ['standard', 'challenge', 'race'];
+const timeLimits = [10, 5, 2];
+const answerModes = ['choice', 'blind'];
+const audioTypes = { '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac', '.webm': 'audio/webm' };
+const assetTypes = { ...audioTypes, '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream', '.umac': 'application/octet-stream',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const stageTypes = { '.glb': assetTypes['.glb'], '.umac': assetTypes['.umac'] };
+const modelTypes = { '.glb': assetTypes['.glb'], '.gltf': assetTypes['.gltf'] };
+const songDetailFields = [
+  'cover', 'album_id', 'album_name', 'release_series', 'tier', 'year', 'character_ids',
+  'voice_actor_ids', 'creator_ids', 'performance_count', 'audio_url', 'creators', 'live_events',
+];
+const ranks = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'UG', 'UF', 'UE'];
+
+function fail(status, code) {
+  throw Object.assign(new Error(code), { status, code });
+}
+
+function enumValue(values, value, fallback) {
+  if (value === undefined) return fallback;
+  if (!values.includes(value)) fail(400, 'invalid_config');
+  return value;
+}
+
+function configFrom(input, base = {}) {
+  const config = {
+    mode: enumValue(modes, input.mode, base.mode ?? 'song'),
+    play: enumValue(plays, input.play, base.play ?? 'standard'),
+    timeLimit: enumValue(timeLimits, input.timeLimit, base.timeLimit ?? 10),
+    answerMode: enumValue(answerModes, input.answerMode, base.answerMode ?? 'choice'),
+    count: enumValue([10, 30, 50], input.count, base.count ?? 10),
+    lives: enumValue([1, 3], input.lives, base.lives ?? 1),
+  };
+  const filters = input.filters === undefined ? base.filters ?? {} : input.filters;
+  if (!filters || typeof filters !== 'object' || Array.isArray(filters) ||
+      Object.entries(filters).length > 8 || Object.entries(filters).some(([k, v]) =>
+        !/^[a-z][a-z0-9_-]{0,31}$/i.test(k) || typeof v !== 'string' || v.length > 80)) fail(400, 'invalid_filters');
+  config.filters = Object.fromEntries(Object.entries(filters).sort(([a], [b]) => a.localeCompare(b)));
+  return config;
+}
+
+function partition(config) {
+  return [config.mode, config.play, config.timeLimit, config.answerMode].join(':');
+}
+
+function assetPath(root, name, types = audioTypes) {
+  if (typeof name !== 'string' || !name || /[\\:\0]/.test(name) ||
+      name.split('/').some(part => !part || part.startsWith('.'))) return null;
+  const type = types[path.extname(name).toLowerCase()];
+  if (!type) return null;
+  try {
+    const base = fs.realpathSync(root);
+    const file = fs.realpathSync(path.join(base, name));
+    const relative = path.relative(base, file);
+    if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) return null;
+    const stat = fs.statSync(file);
+    return stat.isFile() && stat.size > 0 ? { file, size: stat.size, type } : null;
+  } catch { return null; }
+}
+
+function resultMetadata(mode, row, id, track) {
+  if (mode === 'song') {
+    return {
+      ...Object.fromEntries(songDetailFields.map(key => [key, row[key] ?? null])),
+      ...(row.cover_preview ? { cover_preview: row.cover_preview } : {}),
+      track_id: track || null,
+    };
+  }
+  if (mode === 'chara-solo') {
+    return { live_id: row.live_id ?? row.group ?? null, song_id: row.song_id ?? row.songId ?? null,
+      song_title: row.song_title ?? null };
+  }
+  return { japanese: row.japanese ?? '', chinese: row.chinese ?? '',
+    category: row.category ?? null, character_id: id };
+}
+
+function validAssetName(name, types) {
+  if (typeof name !== 'string' || !name || /[\\:\0]/.test(name)) return false;
+  const parts = name.split('/');
+  if (parts.some(part => !part || part === '.' || part === '..' || part.startsWith('.'))) return false;
+  return Object.hasOwn(types, path.extname(name).toLowerCase());
+}
+
+function fastAssetCheck(resolvedRoot, name, types = audioTypes) {
+  if (!validAssetName(name, types)) return false;
+  try {
+    const stat = fs.lstatSync(path.join(resolvedRoot, name));
+    return !stat.isSymbolicLink() && stat.isFile() && stat.size > 0;
+  } catch { return false; }
+}
+
+function modelRows(raw) {
+  const rows = Array.isArray(raw) ? raw : raw?.models ?? raw?.items ?? raw?.entries ?? raw?.characters;
+  return Array.isArray(rows) ? rows : [];
+}
+
+function modelAsset(row) {
+  return row?.asset ?? row?.file ?? row?.path;
+}
+
+function songAnswer({ id, label, detail, coverPreview }) {
+  return { id, label, cover: coverPreview || detail.cover, album_name: detail.album_name };
+}
+
+function parseManifest(raw, mode, root, characters) {
+  let resolvedRoot = '';
+  try { if (root && fs.existsSync(root)) resolvedRoot = fs.realpathSync(root); } catch { resolvedRoot = ''; }
+  const rows = mode === 'models' ? modelRows(raw) :
+    Array.isArray(raw) ? raw : raw?.items ?? raw?.entries ?? raw?.tracks ?? raw?.songs ?? raw?.voices;
+  if (!Array.isArray(rows)) return [];
+  const entries = rows.flatMap(row => {
+    if (mode === 'chara-solo' && Array.isArray(row?.singers)) {
+      return row.singers.map(singer => ({
+        ...singer, live_id: row.live_id, song_id: row.song_id, song_title: row.title ?? row.song_title,
+        group: row.live_id || row.song_id, oke: row.oke_path,
+      }));
+    }
+    if (mode === 'models' && Array.isArray(row?.variants)) {
+      return row.variants.map((variant, index) => ({
+        ...variant, id: row.character_id + ':' + (index + 1), characterId: row.character_id,
+      }));
+    }
+    return [row];
+  });
+  return entries.flatMap(row => {
+    if (!row || typeof row !== 'object') return [];
+    const ans = row.answerId ?? (mode === 'song' ? row.songId ?? row.song_id : row.characterId ?? row.character_id) ?? row.id;
+    const id = ['string', 'number'].includes(typeof ans) ? String(ans) : '';
+    const label = row.label ?? row.title ?? row.characterName ?? row.character_name ?? row.name ??
+      (mode === 'song' ? id : characters.get(id)?.label ?? id);
+    if (!id || typeof label !== 'string' || !label || label.length > 180 || id.length > 180) return [];
+    if (mode === 'models') {
+      const asset = modelAsset(row);
+      if (!resolvedRoot || !fastAssetCheck(resolvedRoot, asset, modelTypes)) return [];
+      return [{ id: String(row.id ?? id), characterId: id, label, asset, outfit: row.outfit ?? '' }];
+    }
+    const track = String(row.trackId ?? row.track_id ?? '');
+    const file = row.file ?? row.path ?? row.asset ?? row.audio_path;
+    const source = mode === 'song' && /^\d{1,16}$/.test(track) ? { track } : (resolvedRoot && file && fastAssetCheck(resolvedRoot, file)) ? { file } : null;
+    if (!source) return [];
+    const oke = row.oke ?? row.oke_file;
+    const group = row.group ?? row.songId ?? row.song_id;
+    const dimensions = mode === 'song' ? ['year', 'release_series', 'works', 'tier', 'character_ids'] :
+      mode === 'chara-voice' ? ['category', 'character_id'] : ['character_id'];
+    const filters = Object.fromEntries(dimensions.filter(key => row[key] != null).map(key => [key, row[key]]));
+    const activeSegments = (Array.isArray(row.active_segments) ? row.active_segments : []).filter(segment =>
+      Array.isArray(segment) && segment.length === 2 && segment.every(Number.isFinite) &&
+      segment[0] >= 0 && segment[1] > segment[0]);
+    if (mode === 'chara-solo' && !activeSegments.length) return [];
+    return [{
+      id, label, source, group: group == null ? '' : String(group),
+      oke: oke && assetPath(root, oke) ? { file: oke } : undefined,
+      filters: { ...filters, ...row.filters },
+      detail: resultMetadata(mode, row, id, track),
+      firstAudibleSec: row.first_audible_sec ?? row.firstAudibleSec ?? 0,
+      durationSec: mode === 'chara-voice' ? Number(row.duration_sec) || null : row.duration_sec ?? row.durationSec,
+      ...(mode === 'song' ? { coverPreview: row.cover_preview } : {}),
+      activeSegments, lyrics: row.timed_lyrics ?? [],
+    }];
+  });
+}
+
+function compareScores(a, b) {
+  return b.score - a.score || b.correct - a.correct ||
+    a.elapsedMs - b.elapsedMs || a.finishedAt - b.finishedAt;
+}
+
+function jsonRuntime(file) {
+  function read() {
+    try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      return { scores: [], audits: [] };
+    }
+  }
+  function update(fn) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const lockPath = file + '.lock';
+    const lock = fs.openSync(lockPath, 'wx', 0o600);
+    const temp = file + '.' + randomUUID() + '.tmp';
+    try {
+      const data = read();
+      fn(data);
+      fs.writeFileSync(temp, JSON.stringify(data), { mode: 0o600, flag: 'wx', flush: true });
+      fs.renameSync(temp, file);
+    } finally {
+      fs.closeSync(lock);
+      fs.rmSync(lockPath, { force: true });
+      fs.rmSync(temp, { force: true });
+    }
+  }
+  return {
+    addScore(runId, key, row) {
+      update(data => {
+        if (data.scores.some(item => item.runId === runId)) return;
+        const best = [...data.scores.filter(item => item.key === key), { runId, key, ...row }]
+          .sort(compareScores).slice(0, 1000);
+        data.scores = [...data.scores.filter(item => item.key !== key), ...best];
+      });
+    },
+    addAudit(row) {
+      update(data => { data.audits = [...data.audits.slice(-4999), row]; });
+    },
+    top(key, limit) { return read().scores.filter(row => row.key === key).sort(compareScores).slice(0, limit); },
+    profile(id) { return mergeProfile(read().profiles?.[id]); },
+    syncProfile(id, incoming) {
+      let profile;
+      update(data => {
+        data.profiles ??= {};
+        profile = data.profiles[id] = mergeProfile(data.profiles[id], incoming);
+      });
+      return profile;
+    },
+  };
+}
+
+function sqliteRuntime(file, DatabaseSync) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec(`
+    PRAGMA busy_timeout = 3000;
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS battle_scores (
+      run_id TEXT PRIMARY KEY, partition TEXT NOT NULL, score INTEGER NOT NULL,
+      correct INTEGER NOT NULL, elapsed_ms INTEGER NOT NULL, finished_at INTEGER NOT NULL,
+      account_id TEXT, guest_id TEXT, payload TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS battle_scores_partition ON battle_scores
+      (partition, score DESC, correct DESC, elapsed_ms, finished_at);
+    CREATE TABLE IF NOT EXISTS battle_audits (
+      id INTEGER PRIMARY KEY, at INTEGER NOT NULL, event TEXT NOT NULL,
+      account_id TEXT, guest_id TEXT, payload TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS battle_profiles (
+      account_id TEXT PRIMARY KEY, achievements TEXT NOT NULL, stats TEXT NOT NULL,
+      confusion TEXT NOT NULL, collection TEXT NOT NULL, best TEXT NOT NULL
+    );
+  `);
+  const score = db.prepare('INSERT OR IGNORE INTO battle_scores VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  const top = db.prepare(`SELECT payload FROM battle_scores WHERE partition = ?
+    ORDER BY score DESC, correct DESC, elapsed_ms, finished_at LIMIT ?`);
+  const audit = db.prepare('INSERT INTO battle_audits (at, event, account_id, guest_id, payload) VALUES (?, ?, ?, ?, ?)');
+  const trim = db.prepare('DELETE FROM battle_audits WHERE id <= ?');
+  const readProfile = db.prepare('SELECT achievements, stats, confusion, collection, best FROM battle_profiles WHERE account_id = ?');
+  const writeProfile = db.prepare(`INSERT INTO battle_profiles VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(account_id) DO UPDATE SET achievements = excluded.achievements, stats = excluded.stats,
+      confusion = excluded.confusion, collection = excluded.collection, best = excluded.best`);
+  function profile(id) {
+    const row = readProfile.get(id);
+    return row ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, JSON.parse(value)])) : mergeProfile();
+  }
+  return {
+    addScore(runId, key, row) {
+      score.run(runId, key, row.score, row.correct, row.elapsedMs, row.finishedAt, row.account_id, row.guest_id, JSON.stringify(row));
+    },
+    addAudit(row) {
+      const { lastInsertRowid } = audit.run(row.at, row.event, row.account_id, row.guest_id, JSON.stringify(row));
+      trim.run(Number(lastInsertRowid) - 5000);
+    },
+    top(key, limit) { return top.all(key, limit).map(row => JSON.parse(row.payload)); },
+    profile,
+    syncProfile(id, incoming) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const merged = mergeProfile(profile(id), incoming);
+        writeProfile.run(id, ...Object.values(merged).map(value => JSON.stringify(value)));
+        db.exec('COMMIT');
+        return merged;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+    close() { db.close(); },
+  };
+}
+
+function createStore(dataDir, options = {}) {
+  const directory = path.join(dataDir, 'battle');
+  const runtimeDir = options.runtimeDir ?? (process.env.NEWS_RUNTIME_DIR ?
+    path.join(process.env.NEWS_RUNTIME_DIR, 'battle') : directory);
+  const assetsDir = options.assetsDir ?? process.env.UMA_BATTLE_ASSETS_DIR ?? path.join(dataDir, 'battle_assets');
+  const dbPath = options.dbPath ?? process.env.UMA_BATTLE_DB_PATH;
+  const cache = new Map();
+  let characters;
+  let runtime;
+  let modelCatalog;
+  function readCatalog(file, fallback) {
+    try {
+      const source = fs.readFileSync(path.join(dataDir, file), 'utf8');
+      return JSON.parse(file.endsWith('.js') ? source.slice(source.indexOf('=') + 1).trim().replace(/;$/, '') : source);
+    } catch { return fallback; }
+  }
+  function characterCatalog() {
+    if (characters) return characters;
+    const actors = new Map();
+    for (const voice of readCatalog('voice_actor_profiles.json', {}).voice_actors ?? []) {
+      for (const role of voice.roles ?? []) if (!role.former) actors.set(role.character_id, voice);
+    }
+    const horses = new Map(readCatalog('horses_list.js', []).flatMap(horse => (horse.cids ?? []).map(id => [id, horse.id])));
+    characters = new Map(readCatalog('character_index_data.js', []).map(row => {
+      const actor = actors.get(row.id);
+      return [row.id, {
+        label: row.zh || row.ja || row.en || row.id, isUma: row.role_type === 'uma',
+        roster: { id: row.id, zh: row.zh ?? '', ja: row.ja ?? '', en: row.en ?? '',
+          cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
+        voice_actor_id: actor?.id ?? null, voice_actor_name: actor?.identity?.zh || actor?.identity?.ja || row.cv_zh || row.cv || null,
+        horse_id: horses.get(row.id) ?? null,
+      }];
+    }));
+    return characters;
+  }
+  function modelMembership() {
+    const file = path.join(directory, 'model_manifest.json');
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
+    const stamp = stat && [stat.mtimeMs, stat.size, stat.ino].join(':');
+    if (modelCatalog && modelCatalog.stamp === stamp) return modelCatalog;
+    const raw = readCatalog('battle/model_manifest.json', {}) ?? {};
+    const rows = modelRows(raw);
+    // The catalog defines eligibility even when the deployment has synced only some models.
+    const hasModel = new Set(rows.filter(row =>
+      (Array.isArray(row?.variants) ? row.variants : [row]).some(variant =>
+        validAssetName(modelAsset(variant), modelTypes))).map(row =>
+      String(row.answerId ?? row.characterId ?? row.character_id ?? row.id ?? '')));
+    const fixtureFallback = options.allowSmallModelCatalog && hasModel.size < 4;
+    const umaWithModel = new Map([...characterCatalog()].filter(([id, row]) =>
+      row.isUma && (hasModel.has(id) || fixtureFallback)));
+    modelCatalog = { stamp, raw, umaWithModel };
+    return modelCatalog;
+  }
+  function persist() {
+    if (runtime) return runtime;
+    let DatabaseSync;
+    if (!dbPath?.endsWith('.json')) {
+      try { ({ DatabaseSync } = require('node:sqlite')); }
+      catch (error) { if (error.code !== 'ERR_UNKNOWN_BUILTIN_MODULE') throw error; }
+    }
+    if (dbPath && !dbPath.endsWith('.json') && !DatabaseSync) fail(503, 'sqlite_unavailable');
+    runtime = DatabaseSync ? sqliteRuntime(dbPath ?? path.join(runtimeDir, 'battle_runtime.sqlite'), DatabaseSync) :
+      jsonRuntime(dbPath ?? path.join(runtimeDir, 'battle_runtime.json'));
+    return runtime;
+  }
+  function load(mode) {
+    if (mode !== 'song' && !fs.existsSync(assetsDir)) return [];
+    const membership = mode === 'song' ? null : modelMembership();
+    const file = path.join(directory, manifestNames[mode] + '.json');
+    try {
+      const stat = fs.statSync(file);
+      const stamp = [stat.mtimeMs, stat.size, stat.ino].join(':');
+      const cached = cache.get(mode);
+      if (cached?.stamp === stamp && cached.membership === membership) return cached.items;
+      const raw = mode === 'models' ? membership.raw : JSON.parse(fs.readFileSync(file, 'utf8').trim() || '[]');
+      const items = parseManifest(raw, mode, assetsDir, characterCatalog()).filter(row =>
+        !membership || membership.umaWithModel.has(mode === 'models' ? row.characterId : row.id));
+      cache.set(mode, { stamp, membership, items });
+      return items;
+    } catch (error) {
+      if (error.code === 'ENOENT') cache.delete(mode);
+      const cached = cache.get(mode);
+      return cached?.membership === membership ? cached.items : [];
+    }
+  }
+  function pool(config) {
+    return load(config.mode).filter(item =>
+      (config.mode !== 'chara-voice' || !(item.durationSec > 0) || item.durationSec >= config.timeLimit) &&
+      Object.entries(config.filters).every(([key, value]) =>
+        Object.hasOwn(item.filters, key) && [].concat(item.filters[key]).map(String).includes(value)));
+  }
+  function stageFiles() {
+    const manifest = modelMembership().raw;
+    return Object.fromEntries([...(manifest.animations ?? []), ...(manifest.props ?? [])].flatMap(item => {
+      const extension = typeof item.path === 'string' ? path.extname(item.path) : '';
+      return item.downloaded && /^[a-zA-Z0-9_-]+$/.test(item.id ?? '') && Object.hasOwn(stageTypes, extension) ?
+        [[item.id + extension, item.path]] : [];
+    }));
+  }
+  function detail(mode, { picked, options, startSec, durationSec }, mint) {
+    const [answer] = picked;
+    if (mode === 'song') {
+      const lines = answer.lyrics.filter(line => line.t >= startSec && line.t <= startSec + durationSec);
+      const previous = answer.lyrics.findLast(line => line.t < startSec && startSec - line.t <= 4);
+      if (previous) lines.unshift(previous);
+      return { ...answer.detail, lyric_snippet: lines.slice(0, 2).map(line => line.text).join('\n') };
+    }
+    const characters = picked.map(({ id, label }) => {
+      const character = characterCatalog().get(id);
+      return { character_id: id, label, av: character?.roster.av ?? '', main: character?.roster.main ?? '',
+        sub: character?.roster.sub ?? '', voice_actor_id: character?.voice_actor_id ?? null,
+        voice_actor_name: character?.voice_actor_name ?? null, horse_id: character?.horse_id ?? null };
+    });
+    const identity = { ...characters[0], characters };
+    if (mode === 'chara-voice') return { ...answer.detail, ...identity, replayToken: mint(answer.source, startSec) };
+    const sameSong = new Map();
+    const anySolo = new Map();
+    for (const row of load(mode)) {
+      if (answer.group && row.group === answer.group && !sameSong.has(row.id)) sameSong.set(row.id, row);
+      if (!anySolo.has(row.id)) anySolo.set(row.id, row);
+    }
+    const compareOptions = options.flatMap(({ id, label }) => {
+      const row = sameSong.get(id) || anySolo.get(id);
+      if (!row) return [];
+      const same = sameSong.has(id);
+      const active = same && row.activeSegments.find(([begin, end]) => startSec >= begin && startSec < end);
+      return [{ id, label, audioToken: mint(row.source, active ? startSec : row.activeSegments[0][0]) }];
+    });
+    return { ...answer.detail, ...identity, compareOptions };
+  }
+  function bootstrap() {
+    const pools = Object.fromEntries(modes.map(mode => {
+      const rows = load(mode);
+      const answers = mode === 'song' ? [...new Map(rows.map(row => [row.id, songAnswer(row)])).values()] : umaAnswers();
+      const filters = Object.create(null);
+      for (const { filters: values } of rows) {
+        for (const [key, entries] of Object.entries(values)) {
+          if (!/^[a-z][a-z0-9_-]{0,31}$/i.test(key) || ['constructor', 'prototype'].includes(key)) continue;
+          filters[key] ??= new Set();
+          [].concat(entries).forEach(value => filters[key].add(String(value)));
+        }
+      }
+      return [mode, { recordings: rows.length, answers: answers.sort((a, b) => a.label.localeCompare(b.label)),
+        filters: Object.fromEntries(Object.entries(filters).map(([key, set]) => [key, [...set].sort()])) }];
+    }));
+    const stage = Object.entries(stageFiles()).filter(([, file]) => assetPath(assetsDir, file, stageTypes)).map(([id]) => id);
+    const animations = stage.filter(id => id.endsWith('.umac')).map(id => '/api/battle/stage/' + id);
+    const jukebox = stage.includes('jukebox.glb') ? '/api/battle/stage/jukebox.glb' : '';
+    const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/uma_tools/img/battle/ranks/' + rank.toLowerCase() + '.png']));
+    return { modes, plays, timeLimits, answerModes, pools, animations, jukebox, rankIcons,
+      umaRoster: [...modelMembership().umaWithModel.values()].map(row => row.roster),
+      models: load('models').map(({ id, label, characterId, outfit }) =>
+        ({ id, label, characterId, outfit, assetUrl: '/api/battle/model?id=' + encodeURIComponent(id) })) };
+  }
+  function umaAnswers() {
+    return [...modelMembership().umaWithModel].map(([id, row]) => ({ id, label: row.label }));
+  }
+  return {
+    assetsDir, pool, bootstrap, detail, umaAnswers,
+    randomCharacter() {
+      const options = umaAnswers();
+      return options.length ? options[randomInt(options.length)].id : null;
+    },
+    model(id) {
+      const item = load('models').find(model => model.id === id);
+      return item ? assetPath(assetsDir, item.asset, assetTypes) : null;
+    },
+    stageAsset(id) {
+      const files = stageFiles();
+      return Object.hasOwn(files, id) ? assetPath(assetsDir, files[id], stageTypes) : null;
+    },
+    addScore: (runId, config, row) => persist().addScore(runId, partition(config), row),
+    audit: row => persist().addAudit(row),
+    leaderboard: (config, limit) => persist().top(partition(config), limit),
+    profile: id => persist().profile(id),
+    syncProfile: (id, input) => persist().syncProfile(id, input),
+    close: () => runtime?.close?.(),
+  };
+}
+
+module.exports = { createStore, configFrom, assetPath, assetTypes, modes, fail, songAnswer };

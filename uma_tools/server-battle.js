@@ -1,0 +1,351 @@
+const fs = require('node:fs');
+const { randomUUID, createHash } = require('node:crypto');
+const { pipeline } = require('node:stream');
+const { createStore, configFrom, assetPath, assetTypes, fail } = require('./battle-store');
+const { createGuard, createDeck, randomId } = require('./battle-anti-cheat');
+const { createRooms, nickname } = require('./battle-rooms');
+const { sliceAudio, sendSlice } = require('./battle-audio-slice');
+
+const bodyLimit = 64 * 1024;
+const runLifetime = 30 * 60_000;
+const messages = {
+  invalid_config: '比赛设置无效', invalid_filters: '筛选条件无效', pool_unavailable: '当前题库不足',
+  rate_limited: '操作过于频繁，请稍后重试',
+  invalid_audio_token: '音频令牌无效或已使用', expired_audio_token: '音频令牌已过期',
+  audio_unavailable: '音频暂不可用', invalid_audio_track: '音轨不存在', audio_required: '请先播放本题音频',
+  answer_too_fast: '答题用时过短，本题不计分', answer_late: '本题答题时间已结束',
+  stale_round: '本题已提交或已切换', invalid_answers: '答案格式无效',
+  round_still_open: '本题仍可作答', run_not_found: '对局不存在或已过期',
+  run_not_finished: '请完成当前对局', already_in_room: '请先退出当前房间',
+  invalid_room_config: '房间设置无效', room_not_found: '房间不存在或已关闭',
+  room_membership_required: '请先加入房间', room_closed_or_full: '房间已关闭空位或人数已满',
+  players_not_ready: '请等队友准备', not_enough_players: '参赛人数不足',
+  host_required: '当前操作仅房主可用',
+  player_not_found: '找不到该成员', room_not_waiting: '当前房间无法调整设置',
+  invalid_room_capacity: '无法调整到该房间容量', invalid_role: '房间身份无效',
+  invalid_ready: '准备状态无效', account_required: '请先登录账号',
+  unknown_room_action: '房间操作无效', round_not_running: '当前没有可作答的回合',
+  body_too_large: '请求内容不能超过64KB', json_required: '请使用JSON提交',
+  invalid_json: '请求内容须为JSON对象', cross_site_request: '请从本站发起请求',
+  method_not_allowed: '请求方法不受支持', unknown_endpoint: '接口不存在',
+};
+
+function json(res, status, data, headers = {}) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
+  res.end(JSON.stringify(data));
+}
+
+function readBody(req) {
+  if (Number(req.headers['content-length']) > bodyLimit) {
+    req.resume();
+    fail(413, 'body_too_large');
+  }
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] ?? '')) {
+    req.resume();
+    fail(415, 'json_required');
+  }
+  return new Promise((resolve, reject) => {
+    let length = 0;
+    const chunks = [];
+    req.on('data', chunk => {
+      length += chunk.length;
+      if (length > bodyLimit) {
+        chunks.length = 0;
+        reject(Object.assign(new Error('body_too_large'), { status: 413, code: 'body_too_large' }));
+      } else chunks.push(chunk);
+    });
+    req.once('error', reject);
+    req.once('end', () => {
+      if (length > bodyLimit) return;
+      try {
+        const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        if (!data || typeof data !== 'object' || Array.isArray(data)) fail(400, 'invalid_json');
+        resolve(data);
+      } catch { reject(Object.assign(new Error('invalid_json'), { status: 400, code: 'invalid_json' })); }
+    });
+  });
+}
+
+async function clientContext(req, res, resolveAccount) {
+  const address = req.socket.remoteAddress ?? '';
+  const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(address);
+  const ip = loopback && process.env.NODE_ENV === 'production' ? req.headers['x-uma-battle-ip'] || address : address;
+  const secure = req.socket.encrypted || (loopback && req.headers['x-forwarded-proto'] === 'https');
+  let cookie = /(?:^|;\s*)uma_battle_guest=([\w-]{24})(?=;|$)/.exec(req.headers.cookie ?? '')?.[1];
+  if (!cookie) {
+    cookie = randomId();
+    res.setHeader('Set-Cookie', 'uma_battle_guest=' + cookie + '; Path=/api/battle; HttpOnly; SameSite=Lax; Max-Age=31536000' +
+      (secure ? '; Secure' : ''));
+  }
+  const guestId = createHash('sha256').update(cookie).digest('base64url').slice(0, 24);
+  const account = await resolveAccount?.(req);
+  return { key: guestId, guestId, account, accountId: account?.id == null ? null : String(account.id), ip };
+}
+
+function identityFor(owner) {
+  return { kind: owner.accountId ? 'account' : 'guest', account_id: owner.accountId, guest_id: owner.guestId,
+    nickname: owner.account?.nickname ?? '', avatarUrl: owner.account?.avatarUrl ?? '',
+    favoriteCharacterId: owner.account?.favoriteCharacterId ?? null };
+}
+function serveAsset(req, res, asset, onFirstByte) {
+  if (!asset) fail(404, 'audio_unavailable');
+  const { file, size, type } = asset;
+  const headers = { 'Content-Type': type, 'Cache-Control': 'private, no-store', 'Accept-Ranges': 'bytes',
+    'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' };
+  let start = 0;
+  let end = size - 1;
+  const range = req.headers.range;
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match?.[1]) {
+      start = Number(match[1]);
+      if (match[2]) end = Math.min(end, Number(match[2]));
+    } else if (match?.[2] && Number(match[2]) > 0) {
+      start = Math.max(0, size - Number(match[2]));
+    } else start = size;
+    if (start > end) {
+      res.writeHead(416, { ...headers, 'Content-Range': 'bytes */' + size });
+      return res.end();
+    }
+    headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + size;
+  }
+  headers['Content-Length'] = end - start + 1;
+  if (req.method === 'HEAD') {
+    res.writeHead(range ? 206 : 200, headers);
+    return res.end();
+  }
+  const source = fs.createReadStream(file, { start, end });
+  res.once('close', () => source.destroy());
+  source.once('error', () => {
+    if (!res.headersSent && !res.destroyed) json(res, 404, { error: 'audio_unavailable', message: messages.audio_unavailable });
+  });
+  source.once('open', () => {
+    if (res.destroyed) return source.destroy();
+    res.writeHead(range ? 206 : 200, headers);
+    if (onFirstByte) source.once('data', onFirstByte);
+    pipeline(source, res, () => {});
+  });
+}
+
+function createService(options) {
+  const now = options.now ?? Date.now;
+  const store = createStore(options.DATA_DIR, options);
+  const guard = createGuard({ now, audit: row => store.audit(row) });
+  const rooms = createRooms({ store, guard, now });
+  const runs = new Map();
+  const active = new Map();
+
+  function next(run) {
+    run.round = run.prefetch ? guard.activate(run.prefetch) :
+      guard.issue(run.deck(), run.config, run.owner, run.played + 1);
+    const hasNext = run.lives !== null || run.played + 1 < run.config.count;
+    run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
+  }
+
+  function runView(run) {
+    return {
+      runId: run.id, config: run.config, played: run.played, correct: run.correct, score: run.score,
+      elapsedMs: run.elapsedMs, correctElapsedMs: run.correctElapsedMs,
+      livesLeft: run.lives, ranked: run.ranked, status: run.done ? 'finished' : 'running',
+      question: run.done ? null : run.round.public, lastResult: run.lastResult ?? null,
+      nextPrefetch: run.prefetch ? {
+        audioTokens: run.prefetch.public.audioTokens, okeToken: run.prefetch.public.okeToken ?? null,
+      } : null,
+    };
+  }
+
+  function complete(run) {
+    guard.revoke(run.prefetch);
+    run.prefetch = null;
+    run.done = true;
+    run.finishedAt = now();
+    if (active.get(run.owner.key) === run.id) active.delete(run.owner.key);
+  }
+
+  function startSolo(input, owner) {
+    if (guard.limited('solo-create:' + owner.ip, 40, 60_000) || runs.size >= 3000) fail(429, 'rate_limited');
+    const config = configFrom(input);
+    const extra = config.mode === 'song' ? [] : store.umaAnswers();
+    const deck = createDeck(store.pool(config), config, extra);
+    const old = runs.get(active.get(owner.key));
+    if (old && now() - old.touchedAt <= runLifetime) {
+      guard.flag(owner, 'parallel_session', {}, old);
+      guard.revoke(old.round);
+      guard.revoke(old.prefetch);
+      runs.delete(old.id);
+    }
+    const sameNetwork = [...active.values()].filter(id => runs.get(id)?.owner.ip === owner.ip).length;
+    const ranked = !old && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
+    const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
+      correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
+      name: nickname(owner.account?.nickname || input.nickname), ranked, touchedAt: now() };
+    if (!ranked && !old) guard.flag(owner, 'multi_session_rate');
+    next(run);
+    runs.set(run.id, run);
+    active.set(owner.key, run.id);
+    return runView(run);
+  }
+
+  function soloRun(input, owner) {
+    const run = runs.get(input.runId);
+    if (!run || run.owner.key !== owner.key || now() - run.touchedAt > runLifetime) fail(404, 'run_not_found');
+    run.touchedAt = now();
+    return run;
+  }
+
+  function answerSolo(input, owner) {
+    const run = soloRun(input, owner);
+    const result = guard.submit(run.round, input, owner, run);
+    run.played++;
+    const limitMs = run.round.answerLimitMs;
+    run.elapsedMs += Math.min(limitMs, result.elapsedMs);
+    if (result.correct) {
+      run.correct++;
+      run.correctElapsedMs += result.elapsedMs;
+      run.points += 500 + Math.round(500 * Math.max(0, 1 - result.elapsedMs / limitMs));
+    } else if (run.lives !== null) run.lives--;
+    run.score = run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
+    const { id, correct } = run.round.question;
+    const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
+    run.lastResult = { questionId: id, ...result,
+      ...(result.rejection ? { message: messages[result.rejection] } : {}),
+      ...(canReveal ? { expected: correct, detail: guard.reveal(run.round, store.detail) } : {}) };
+    if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
+    else next(run);
+    return runView(run);
+  }
+
+  function finishSolo(input, owner) {
+    const run = soloRun(input, owner);
+    if (!run.done) {
+      if (input.abandon !== true) fail(409, 'run_not_finished');
+      guard.revoke(run.round);
+      run.ranked = false;
+      complete(run);
+    }
+    if (run.ranked && !run.recorded && run.correct > 0) {
+      store.addScore(run.id, run.config, {
+        account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
+        score: run.score, correct: run.correct, played: run.played, elapsedMs: run.elapsedMs, finishedAt: run.finishedAt,
+      });
+      run.recorded = true;
+    }
+    return { ...runView(run), recorded: Boolean(run.recorded) };
+  }
+
+  const get = {
+    bootstrap: (input, owner) => ({ ...store.bootstrap(), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
+    profile: (input, owner) => owner.accountId ?
+      { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
+    rooms: () => ({ rooms: rooms.list() }),
+    room: (input, owner) => rooms.get(input.room, owner),
+    leaderboard(input) {
+      const config = configFrom({ ...input, timeLimit: input.timeLimit === undefined ? undefined : Number(input.timeLimit) });
+      const limit = Math.min(100, Math.max(1, parseInt(input.limit, 10) || 20));
+      return { rows: store.leaderboard(config, limit).map((row, index) => ({
+        rank: index + 1, nickname: row.nickname, score: row.score, correct: row.correct, played: row.played,
+        elapsedMs: row.elapsedMs, finishedAt: row.finishedAt,
+      })) };
+    },
+  };
+  const post = {
+    'solo/start': startSolo, 'solo/answer': answerSolo, 'solo/finish': finishSolo,
+    'rooms/create': rooms.create, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
+    'profile/sync': (input, owner) => {
+      if (!owner.accountId) fail(401, 'account_required');
+      if (input.accountId != null && String(input.accountId) !== owner.accountId) fail(409, 'account_required');
+      return { kind: 'account', account_id: owner.accountId, ...store.syncProfile(owner.accountId, input) };
+    },
+    'stream/token': (input, owner) => input.room ? rooms.renew(input, owner) : guard.renew(soloRun(input, owner).round, input),
+  };
+
+  async function handle(req, res, urlPath, params) {
+    try {
+      const endpoint = urlPath.slice('/api/battle/'.length);
+      let origin;
+      try { if (req.headers.origin) origin = new URL(req.headers.origin); }
+      catch { fail(403, 'cross_site_request'); }
+      if (req.headers['sec-fetch-site'] === 'cross-site' ||
+          (req.headers.origin && origin?.host !== req.headers.host)) fail(403, 'cross_site_request');
+      const owner = await clientContext(req, res, options.resolveAccount);
+      if (req.method === 'GET') {
+        if (endpoint === 'model') return serveAsset(req, res, store.model(params.get('id')));
+        if (endpoint.startsWith('stage/')) return serveAsset(req, res, store.stageAsset(endpoint.slice('stage/'.length)));
+        if (endpoint === 'stream') {
+          const grant = guard.claim(params.get('tok'), owner, {
+            prefetch: params.get('prefetch') === '1', play: params.get('play') === '1', buffered: params.get('buffered') === '1',
+          });
+          if (grant.buffered) {
+            grant.onFirstByte();
+            res.writeHead(204, { 'Cache-Control': 'no-store' });
+            return res.end();
+          }
+          res.setHeader('X-Battle-Start-Sec', grant.startSec);
+          const trySlice = req.headers.range ? undefined : input => sliceAudio(input, res, grant);
+          const sliced = bytes => sendSlice(res, bytes, grant.startSec, grant.onFirstByte);
+          if (grant.source.track) {
+            return await options.handleAudioProxy(req, res, new URLSearchParams({ track: grant.source.track }),
+              { privateStream: true, onFirstByte: grant.onFirstByte, trySlice, sliced });
+          }
+          const asset = assetPath(store.assetsDir, grant.source.file);
+          const bytes = asset && await trySlice?.({ file: asset.file });
+          if (res.destroyed) return;
+          return bytes ? sliced(bytes) : serveAsset(req, res, asset, grant.onFirstByte);
+        }
+        if (endpoint === 'room/stream' || endpoint === 'rooms/stream') {
+          return rooms.subscribe(params.get('room'), owner, params.get('clientId'), res);
+        }
+        if (Object.hasOwn(get, endpoint)) return json(res, 200, get[endpoint](Object.fromEntries(params), owner));
+      }
+      if (req.method === 'POST' && Object.hasOwn(post, endpoint)) {
+        const input = await readBody(req);
+        if (!res.destroyed) return json(res, 200, post[endpoint](input, owner));
+        return;
+      }
+      const methods = Object.hasOwn(post, endpoint) ? 'POST' :
+        Object.hasOwn(get, endpoint) || ['model', 'stream', 'rooms/stream', 'room/stream'].includes(endpoint) ? 'GET' : null;
+      if (methods) return json(res, 405, { error: 'method_not_allowed', message: messages.method_not_allowed }, { Allow: methods });
+      fail(404, 'unknown_endpoint');
+    } catch (error) {
+      if (res.destroyed || res.writableEnded) return;
+      if (res.headersSent) return res.destroy();
+      if (!error.status) {
+        console.error('[battle] request failed', error.code ?? error.name);
+        return json(res, 503, { error: 'service_unavailable', message: '听音大作战暂不可用' });
+      }
+      if (error.status === 413) res.setHeader('Connection', 'close');
+      return json(res, error.status, { error: error.code, message: messages[error.code] ?? '服务暂不可用' });
+    }
+  }
+
+  let ticks = 0;
+  const timer = setInterval(() => {
+    rooms.tick(++ticks % 60 === 0);
+    if (ticks % 60 !== 0) return;
+    guard.sweep();
+    for (const [id, run] of runs) {
+      if (now() - run.touchedAt <= runLifetime) continue;
+      guard.revoke(run.round);
+      guard.revoke(run.prefetch);
+      runs.delete(id);
+      if (active.get(run.owner.key) === id) active.delete(run.owner.key);
+    }
+  }, 250);
+  timer.unref();
+  return {
+    handle,
+    staticAsset(req, res, urlPath) {
+      try {
+        const asset = options.devAssets && assetPath(store.assetsDir, urlPath.slice('/assets/battle/'.length), assetTypes);
+        if (!asset) return json(res, 404, { error: 'asset_not_found', message: '资源不存在' });
+        return serveAsset(req, res, asset);
+      } catch (error) {
+        if (!res.headersSent) json(res, error.status ?? 503, { error: 'asset_unavailable', message: '资源暂不可用' });
+        else res.destroy();
+      }
+    },
+    close() { clearInterval(timer); rooms.close(); store.close(); },
+  };
+}
+
+module.exports = { createService };

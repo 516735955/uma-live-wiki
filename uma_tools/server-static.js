@@ -4,6 +4,7 @@ exports.createService = function (deps) {
     ".html": "text/html; charset=utf-8",
     ".htm": "text/html; charset=utf-8",
     ".json": "application/json; charset=utf-8",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
     ".mjs": "text/javascript; charset=utf-8",
     ".css": "text/css; charset=utf-8",
@@ -75,7 +76,7 @@ exports.createService = function (deps) {
       }
       const ext = deps.path.extname(filePath).toLowerCase();
       const requestUrl = new URL(req.url, "http://x");
-      const versioned = /^\/assets\/[a-f0-9]{16}\.(?:js|css)$/.test(
+      const versioned = /^\/assets\/[a-f0-9]{16}\.(?:js|css|png|jpe?g|webp|avif|gif|svg|ico)$/.test(
         requestUrl.pathname,
       );
       const isHtml = ext === ".html" || ext === ".htm";

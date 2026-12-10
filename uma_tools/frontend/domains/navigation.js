@@ -499,9 +499,7 @@ export function createNavigation(deps) {
     if (key === "music")
       return (
         activeTab.value === "database" &&
-        (dbView.value === "songs" ||
-          dbView.value === "albums" ||
-          dbView.value === "creators")
+        ["songs", "albums", "creators"].includes(dbView.value)
       );
     if (key === "project")
       return (

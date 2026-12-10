@@ -69,6 +69,7 @@ export function buildCanonicalRoutePath(deps) {
   }
 
   if (deps.activeTab.value === "database") {
+    if (deps.dbView.value === "battle") return deps.routes.battle();
     if (deps.dbView.value === "characters") {
       return deps.charDetail.value
         ? deps.routes.characters(deps.charDetail.value.id, deps.charSection.value)

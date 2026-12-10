@@ -121,7 +121,7 @@ exports.createService = function (deps) {
     return pref;
   }
 
-  async function handleAudioProxy(req, res, params) {
+  async function handleAudioProxy(req, res, params, options = {}) {
     let target = params.get("url");
     let selected = null;
     if (params.has('track')) {
@@ -160,6 +160,7 @@ exports.createService = function (deps) {
     }
     const candidates = selected ? [target] : metingCandidates(target);
     let idx = 0;
+    let trySlice = options.trySlice;
     let activeUpstream = null;
     let activeResponse = null;
     let clientClosed = false;
@@ -190,7 +191,7 @@ exports.createService = function (deps) {
       audioFetchOnce(
         url,
         headers,
-        (err, r, pref) => {
+        async (err, r, pref) => {
           if (clientClosed) {
             try {
               if (pref) pref.destroy();
@@ -218,12 +219,31 @@ exports.createService = function (deps) {
             tryNext();
             return;
           }
+          if (trySlice) {
+            const attempt = trySlice({ stream: r });
+            if (attempt) {
+              activeResponse = r;
+              pref.setTimeout(20000);
+              const bytes = await attempt;
+              if (clientClosed) return;
+              activeResponse = null;
+              pref.destroy();
+              if (bytes) {
+                clearTimeout(deadline);
+                return options.sliced(bytes);
+              }
+              // The slicer consumed the upstream. Reopen the same recording for the original response.
+              trySlice = null;
+              idx--;
+              return tryNext();
+            }
+          }
           const h = {
-            "Access-Control-Allow-Origin": "*",
-            "Cache-Control": selected ? "private, no-store" : "private, max-age=3600",
+            ...(options.privateStream ? { "Cross-Origin-Resource-Policy": "same-origin" } : { "Access-Control-Allow-Origin": "*" }),
+            "Cache-Control": selected || options.privateStream ? "private, no-store" : "private, max-age=3600",
           };
           if (r.headers["content-type"])
-            h["Content-Type"] = r.headers["content-type"];
+            h["Content-Type"] = options.privateStream ? ct.split(';', 1)[0] : r.headers["content-type"];
           else h["Content-Type"] = "application/octet-stream";
           h["Accept-Ranges"] = r.headers["accept-ranges"] || "bytes";
           if (r.headers["content-length"])
@@ -235,6 +255,7 @@ exports.createService = function (deps) {
             pref.setTimeout(20000);
             res.writeHead(r.statusCode || 200, h);
             activeResponse = r;
+            if (options.onFirstByte) r.once("data", options.onFirstByte);
             deps.pipeline(r, res, function (streamError) {
               activeResponse = null;
               if (streamError && !clientClosed && !res.writableEnded) {

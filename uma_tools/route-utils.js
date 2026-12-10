@@ -108,7 +108,13 @@
       url.endsWith('-' + width + '.webp'));
   }
 
+  function isBattlePath(path) {
+    const clean = path.replace(/\/+$/, '');
+    return clean === '/battle' || clean === prefix + '/music/battle';
+  }
+
   function isPagePath(path) {
+    if (isBattlePath(path)) return true;
     const clean = path.replace(/\/+$/, '');
     if (clean === prefix) return true;
     if (!clean.startsWith(prefix + '/')) return false;
@@ -158,6 +164,8 @@
       return id && sessionId ? base + '/sessions/' + part(sessionId) : base;
     },
     songs: function (id, section) { return entity('/music/songs', id, section, sections.song, 'releases'); },
+    battle: function () { return prefix + '/music/battle'; },
+    isBattlePath: isBattlePath,
     albums: function (id, section) { return entity('/music/albums', id, section, sections.album, 'tracks'); },
     creators: function (id, section) { return entity('/music/creators', id, section, sections.creator, 'works'); },
     characters: function (id, section) { return entity('/database/characters', id, section, sections.character, 'profile'); },

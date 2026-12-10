@@ -82,6 +82,7 @@ export function createRouting(deps) {
     }
     if (first === "music") {
       const musicSection = (seg[1] || "").toLowerCase();
+      if (musicSection === "battle") return Promise.resolve();
       if (musicSection === "creators")
         return Promise.all([
           seg.length > 2 ? Promise.resolve() : deps.loadCreatorCatalog(deps.listParamsFromUrl()),
@@ -534,6 +535,9 @@ export function createRouting(deps) {
             parseInt(url.searchParams.get("page") || "1", 10) || 1,
           );
         }
+      } else if (first === "music" && seg[1] === "battle" && seg.length === 2) {
+        deps.activeTab.value = "database";
+        deps.dbView.value = "battle";
       } else if (first === "music" && seg[1] === "songs" && seg.length <= 4) {
         deps.activeTab.value = "database";
         deps.dbView.value = "songs";
