@@ -863,6 +863,25 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
 }
 .bg-compare-bar::-webkit-scrollbar,
 .bg-rev-links::-webkit-scrollbar { display: none; }
+
+.bg-character-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.bg-character-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.bg-character-link-row .bg-chip img {
+  width: 18px;
+  height: 18px;
+  object-fit: cover;
+  object-position: center 35%;
+}
 .bg-deck-reveal .bg-chip {
   height: 24px;
   padding: 0 8px;

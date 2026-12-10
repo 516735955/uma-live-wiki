@@ -424,12 +424,16 @@ export const component = {
                     <img v-if="charInfo(c.id)?.av" :src="charInfo(c.id).av" alt="">{{ c.label }}
                   </button>
                 </div>
-                <div class="bg-rev-links">
-                  <template v-for="ch in revealCharacters" :key="'link-'+ch.character_id">
-                    <button type="button" class="bg-chip" @click="openEntity('character', ch.character_id)">{{ ch.label }}档案 ↗</button>
-                    <button v-if="ch.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', ch.voice_actor_id)">{{ ch.voice_actor_name }} ↗</button>
-                    <button v-if="ch.horse_id" type="button" class="bg-chip" @click="openEntity('horse', ch.horse_id)">{{ revealCharacters.length > 1 ? ch.label : '' }}原型马 ↗</button>
-                  </template>
+                <div class="bg-character-links">
+                  <div v-for="ch in revealCharacters" :key="'link-'+ch.character_id" class="bg-character-link-row">
+                    <button type="button" class="bg-chip" @click="openEntity('character', ch.character_id)">
+                      <img v-if="ch.av" :src="ch.av" :alt="ch.label">{{ ch.label }}档案 ↗
+                    </button>
+                    <button v-if="ch.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', ch.voice_actor_id)">
+                      <img v-if="ch.voice_actor_avatar" :src="ch.voice_actor_avatar" :alt="ch.voice_actor_name">{{ ch.voice_actor_name }} ↗
+                    </button>
+                    <button v-if="ch.horse_id" type="button" class="bg-chip" @click="openEntity('horse', ch.horse_id)">{{ ch.label }}原型马 ↗</button>
+                  </div>
                   <button v-if="lastReveal.detail?.song_id" type="button" class="bg-chip" @click="openEntity('song', lastReveal.detail.song_id)">原曲 ↗</button>
                 </div>
               </div>
