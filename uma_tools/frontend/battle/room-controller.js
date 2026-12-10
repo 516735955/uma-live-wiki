@@ -101,11 +101,11 @@ export function createRoomController({
             ? audio.prepare(payload)
             : audio.play(payload));
           if (!sameRoomQuestion(state)) return false;
-          if (typeof audio.play === 'function' && typeof audio.prepare === 'function') {
-            await audio.play({ ...payload, prepared: true });
-          }
-          roomAudio.status = 'ready';
+          roomAudio.status = 'prepared';
           await announceRoomReady(state);
+          if (roomState.value?.round === state.round && roomState.value.phase === 'playing') {
+            await playPreparedRoomRound(roomState.value);
+          }
           return true;
         } catch {
           // Keep the same round nonce for the bounded retry.
@@ -145,6 +145,21 @@ export function createRoomController({
     }
   }
 
+  async function playPreparedRoomRound(state) {
+    if (!sameRoomQuestion(state) || roomAudio.status === 'playing' || roomAudio.status === 'ready') return;
+    roomAudio.status = 'playing';
+    try {
+      await audio.play({ ...questionAudio(state.question, state.config),
+        ...(typeof audio.prepare === 'function' ? { prepared: true } : {}) });
+      if (!sameRoomQuestion(state)) return;
+      roomAudio.status = 'ready';
+      if (state.question.deadlineAt) startRoomCountdown(state);
+    } catch {
+      roomAudio.status = 'error';
+      await recoverRoomRound(state);
+    }
+  }
+
   async function prepareRoomRound(next) {
     if (!next?.question || isRoomSpectator.value && spectatorMuted.value) return;
     const questionId = next.question.questionId;
@@ -161,15 +176,12 @@ export function createRoomController({
     try {
       if (typeof audio.prepare === 'function') await audio.prepare(payload);
       if (!sameRoomQuestion(next)) return;
-      roomAudio.status = 'playing';
-      await audio.play({ ...payload, ...(typeof audio.prepare === 'function' ? { prepared: true } : {}) });
-      if (!sameRoomQuestion(next)) return;
-      roomAudio.status = 'ready';
+      roomAudio.status = 'prepared';
       await announceRoomReady(next);
-      // The server assigns the shared deadline only after the ready quorum.
-      // A reconnect may deliver that snapshot after playback has started.
-      if (roomState.value?.round === next.round && roomState.value.question?.deadlineAt) {
-        startRoomCountdown(roomState.value);
+      // The server starts the shared round only after every player is ready.
+      // Do not let the first client hear the question before that barrier.
+      if (roomState.value?.round === next.round && roomState.value.phase === 'playing') {
+        await playPreparedRoomRound(roomState.value);
       }
     } catch {
       roomAudio.status = 'error';
@@ -198,6 +210,8 @@ export function createRoomController({
           // start the clock.  Never infer it from receipt time.
           if (sameRoomQuestion(next) && roomAudio.status === 'ready' && next.question.deadlineAt) {
             startRoomCountdown(next);
+          } else if (sameRoomQuestion(next) && roomAudio.status === 'prepared' && next.phase === 'playing') {
+            void playPreparedRoomRound(next);
           } else if (!sameRoomQuestion(next) && (!spectatorMuted.value || !isRoomSpectator.value)) {
             void prepareRoomRound(next);
           }
