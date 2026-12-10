@@ -60,7 +60,7 @@ export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', 
   const duration = end - start;
   // A listening mode is a fixed playback window. Silence inside a line must not
   // shorten the question, otherwise the UI timer and the actual audio diverge.
-  if (segment === 'window' || segment === 'intro') {
+  if (segment === 'window') {
     if (duration < seconds - 0.02) throw new Error('音频片段不足当前试听时长');
     return { offset: start, duration: seconds };
   }

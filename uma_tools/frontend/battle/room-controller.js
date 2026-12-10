@@ -92,9 +92,17 @@ export function createRoomController({
           roomSubmitted.value = false;
           blindQuery.value = '';
           blindOpen.value = false;
-          startRoomCountdown(next);
           if (!spectatorMuted.value || !isRoomSpectator.value) {
-            audio.play(questionAudio(next.question, next.config)).catch(() => {});
+            // Do not start the visible clock until this round has decoded and
+            // actually begun. A failed room track must never become a silent
+            // timeout or an answer submission.
+            void audio.play(questionAudio(next.question, next.config))
+              .then(() => {
+                if (roomState.value?.round === next.round) startRoomCountdown(next);
+              })
+              .catch(() => showToast('本轮音频准备失败，正在等待下一轮'));
+          } else {
+            startRoomCountdown(next);
           }
         } else if (next.status === 'finished') {
           clearInterval(roomTimer);

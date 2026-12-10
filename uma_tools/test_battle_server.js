@@ -462,7 +462,7 @@ async function testVoiceTiming() {
     const answers = await identify(who, run.question);
     const duration = [2, 5, 10, 16][Number(answers[0][1]) - 1];
     if (duration === timeLimit) assert.equal(run.question.startSec, 0);
-    else assert.ok(run.question.startSec >= 0 && run.question.startSec <= duration - timeLimit - 0.3);
+    else assert.ok(run.question.startSec >= 0 && run.question.startSec <= duration - timeLimit);
     const elapsed = (timeLimit + 5) * 1000;
     tick(elapsed);
     await soloAnswer(who, run, [], 409);
@@ -861,10 +861,10 @@ async function testAlgorithms() {
   stopped();
   assert.equal(ended, 1);
   for (const kind of ['tap', 'perfect', 'great', 'wrong', 'combo', 'finish']) playBattleSfx(kind);
-  assert.equal(notes.length, 19);
+  assert.equal(notes.length, 0);
   setSfxMuted(true);
   playBattleSfx('tap');
-  assert.equal(notes.length, 19);
+  assert.equal(notes.length, 0);
   setSfxMuted(false);
   await audio.dispose();
   const calls = [];

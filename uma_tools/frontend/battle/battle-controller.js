@@ -537,7 +537,7 @@ export function useBattleController(root) {
       tracks: (tokens.audioTokens || [tokens.audioToken]).filter(Boolean).map(t => api.audioUrl(t)),
       oke: tokens.okeToken ? api.audioUrl(tokens.okeToken) : undefined,
       seconds: config.timeLimit,
-      segment: config.mode === 'chara-voice' ? 'window' : 'intro',
+      segment: 'window',
     };
   }
 
@@ -815,14 +815,23 @@ export function useBattleController(root) {
       playBattleSfx(res.correct ? (currentStreak.value >= 3 ? 'combo' : res.elapsedMs <= 1600 ? 'perfect' : 'great') : 'wrong');
 
       // Morph 3D companion smoothly to answered Uma character
-      const targetCharId = data.config.mode !== 'song'
-        ? res.expected?.[0]?.id
-        : (res.detail?.character_ids || []).find(cid => charMetaMap.has(cid)) || null;
-      if (targetCharId) {
+      const revealedIds = data.config.mode !== 'song'
+        ? (res.expected || []).map(item => item.id)
+        : (res.detail?.character_ids || []).filter(cid => charMetaMap.has(cid));
+      const targetCharId = revealedIds[0] || null;
+      if (revealedIds.length > 1 && petStage) {
+        // Chorus questions reveal both singers together. stage-3d supports a
+        // bounded two-actor mode with the same normalized world height.
+        petStage.mode = 'duo';
+        const specs = revealedIds.slice(0, 2).map((id, index) =>
+          petSpecFor(id, res.correct ? 'starry' : 'dizzy', res.correct ? index + 1 : 2)).filter(Boolean);
+        if (specs.length) void petStage.setActors(specs);
+      } else if (targetCharId) {
+        petStage && (petStage.mode = 'pet');
         const spec = petSpecFor(targetCharId, res.correct ? 'starry' : 'dizzy', res.correct ? 1 : 2);
         if (spec) {
           activePetCharId.value = spec.characterId;
-          petStage?.setActors([spec]);
+          void petStage?.setActors([spec]);
         }
       } else {
         petStage?.setMood(res.correct ? 'starry' : 'dizzy', pickAnim(res.correct ? 1 : 2));
