@@ -16,13 +16,23 @@ def paragraphs(extract, language):
     title = '人物与沿革资料'
     output = []
     excluded = False
-    for block in re.split(r'\n\s*\n', extract.strip()):
-        heading = re.fullmatch(r'\s*=+\s*(.*?)\s*=+\s*', block)
+    for line in extract.splitlines():
+        heading = re.fullmatch(r'\s*=+\s*(.*?)\s*=+\s*', line.strip())
         if heading:
             title = heading[1]
             excluded = bool(re.search(r'脚注|参考文献|関連項目|外部リンク|出典|参考资料|外部連結|References|External links|See also', title, re.I))
-        elif not excluded and len(block.strip()) >= 35:
-            output.append({'title': title, 'text': block.strip(), 'language': language})
+            continue
+        if excluded or not line.strip():
+            continue
+        text = re.sub(r'\s+', ' ', line).strip()
+        if len(text) < 8:
+            continue
+        # A source extract may contain wiki heading markers inline when the
+        # API has flattened a section. Keep the heading text instead of
+        # swallowing the following sentence or a nested subsection.
+        text = re.sub(r'={2,6}\s*([^=\n]+?)\s*={2,6}', r'\1。', text).strip()
+        if text:
+            output.append({'title': title, 'text': text, 'language': language})
             title = ''
     return output
 
@@ -56,12 +66,16 @@ def collect(limit):
         pages = response.get('query', {}).get('pages', [])
         if len(pages) != 1 or pages[0].get('missing') or not pages[0].get('extract'):
             raise ValueError('Linked encyclopedia page has no article extract')
-        if discovered:
-            lead = pages[0]['extract'].split('\n')[0]
-            vocabulary = {'people': r'騎手|調教師|jockey|trainer', 'farms': r'牧場|farm|stud',
-                          'clubs': r'競馬|クラブ|レーシング|racing', 'courses': r'競馬場|racecourse|racetrack'}
-            if not re.search(vocabulary[identity.split(':', 1)[0]], lead, re.I):
-                raise ValueError('Discovered article lead does not identify the requested entity type')
+        lead = pages[0]['extract'].split('\n', 1)[0]
+        entity_kind = identity.split(':', 1)[0]
+        vocabulary = {
+            'people': r'騎手|調教師|jockey|trainer|rider',
+            'farms': r'牧場|ファーム|farm|stud|breeding',
+            'clubs': r'競馬|クラブ|レーシング|racing|horse',
+            'courses': r'競馬場|レースコース|racecourse|racetrack|horse racing track',
+        }
+        if not re.search(vocabulary[entity_kind], lead, re.I):
+            raise ValueError('Linked article lead does not identify the requested entity type')
         prose = paragraphs(pages[0]['extract'], language)
         if not prose: raise ValueError('Linked article has no biographical prose')
         return {'source': source, 'title': pages[0]['title'], 'paragraphs': prose}
