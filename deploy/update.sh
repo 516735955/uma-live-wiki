@@ -170,6 +170,12 @@ for name in album_covers uma_avatars uma_moe uma_official uma_va video_thumbs um
 node "$SRC/deploy/media-sync.js" stage "$SRC" "$PREVIOUS_SOURCE" "$ROOT/shared" "$RELEASE"
 python3 "$RELEASE/uma_tools/update_events.py"
 python3 "$RELEASE/uma_tools/battle_assets/build_song_pool.py"
+python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" "$RELEASE/data/battle/song_pool.json" \
+  "$ROOT/shared/assets/battle" --origin "http://127.0.0.1:$OLD_PORT" || {
+    result=$?
+    if [ "$result" != 2 ]; then exit "$result"; fi
+    echo 'Only verified local song recordings will be used by the game.'
+  }
 if [ ! -f "$RELEASE/data/auto_update/entity_localizations.json" ]; then
   node "$RELEASE/uma_tools/localize_entities.js" --initialize --no-api
 fi
