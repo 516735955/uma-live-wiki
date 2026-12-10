@@ -162,7 +162,8 @@ function horseDetailChapters(horse, paragraphs) {
   const subchapters = {
     '出身与血统': 'blood', '出生与育成': 'intro', '幼年与育成': 'intro',
     '晚年': 'retirement', '生前评价与追思': 'retirement', '纪念活动': 'retirement',
-    '纪念赛事': 'retirement', '纪念资料': 'retirement',
+    '纪念赛事': 'retirement', '纪念资料': 'retirement', '生涯终点': 'retirement',
+    '两岁与三岁赛季': 'career', '四岁赛季': 'career', '五岁赛季': 'career', '资料说明': 'career',
   };
   let section = 'intro';
   for (const part of paragraphs) {
