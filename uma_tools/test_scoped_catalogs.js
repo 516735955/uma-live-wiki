@@ -73,12 +73,21 @@ const os = require('os');
   assert.strictEqual(hub.counts.trainers, people.filter(person => person.identities.trainer?.related_horses.length).length);
   for (const person of people) {
     assert.deepStrictEqual(person.roles, Object.keys(person.identities));
-    if (person.roles.includes('jockey')) assert(person.records.length, person.id + ' needs a prototype ride');
+    if (person.roles.includes('jockey')) assert(person.records.some(row => row.started !== false &&
+      !['取消','除外','未出赛','退赛','出走取消'].includes(row.place)), person.id + ' needs a prototype ride');
     if (person.roles.includes('trainer')) assert(person.identities.trainer.related_horses.length, person.id + ' needs a trained prototype');
   }
   assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'jockey',q:'铃木胜太郎'}))).total, 0);
   assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'trainer',q:'铃木胜太郎'}))).items[0].id, 'person-鈴木勝太郎');
   assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'trainer',q:'和田龙二'}))).total, 0);
+  const oldTrainerUrl = await racing.metadata('/zh-Hans/database/trainers/person-和田竜二');
+  assert(oldTrainerUrl.title.includes(' · 骑手 · '));
+  assert(new URL(oldTrainerUrl.url).searchParams.get('role') === 'jockey');
+  assert.strictEqual(await racing.query(new URLSearchParams({kind:'people',id:'person-山中初'})), null);
+  const withdrawal = await racing.query(new URLSearchParams({kind:'races',id:'jbis-19951126-212-08'}));
+  const withdrawnHorse = withdrawal.item.entrants.find(row => row.prototype_id === 'twinturbo');
+  assert.strictEqual(withdrawnHorse.jockey_name, '山中初');
+  assert(!withdrawnHorse.jockey_id, 'the scheduled rider remains named without a published profile link');
   const redirects = new RacingStore(directory);
   for (const [id, expected] of Object.entries(fullRace.value.legacy_cards)) {
     const result = await redirects.query(new URLSearchParams({kind:'horses',id}));

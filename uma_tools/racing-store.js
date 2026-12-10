@@ -470,12 +470,15 @@ class RacingStore {
     const result = await this.query(new URLSearchParams({kind,id}));
     const item = result?.item;
     if(!item)return null;
-    const role=url.searchParams.get('role')||(match[1]==='trainers'?'trainer':match[1]==='jockeys'?'jockey':'');
+    const requestedRole=url.searchParams.get('role')||(match[1]==='trainers'?'trainer':match[1]==='jockeys'?'jockey':'');
+    const acceptedRoles=kind==='people' ? item.roles || [] : [];
+    const role=acceptedRoles.includes(requestedRole) ? requestedRole : acceptedRoles[0] || '';
     const profile=item.identities?.[role]?{...item,...item.identities[role]}:item;
+    const canonicalPath=kind==='people' ? '/zh-Hans/database/racing-people/'+encodeURIComponent(item.id) : url.pathname;
     const labels={events:'赛事',races:'比赛',people:role==='trainer'?'调教师':role==='jockey'?'骑手':'人物',farms:'牧场',clubs:'俱乐部',courses:'赛马场',horses:'原型马'};
     return {title:[kind==='races'?item.date:'',item.zh,labels[kind],'赛马娘演出综合站'].filter(Boolean).join(' · '),
       description:profile.description || (profile.facts||[]).slice(0,5).map(row=>row.join('：')).join('；'),
-      image:profile.photo || profile.images?.[0]?.url || '',url:url.origin+url.pathname+(role?'?role='+encodeURIComponent(role):'')};
+      image:profile.photo || profile.images?.[0]?.url || '',url:url.origin+canonicalPath+(role?'?role='+encodeURIComponent(role):'')};
   }
 }
 module.exports = {RacingStore};

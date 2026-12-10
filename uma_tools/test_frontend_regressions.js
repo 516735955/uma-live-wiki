@@ -611,7 +611,7 @@ async function main() {
   assert.strictEqual(app.racingFactHref('赛事'), '/zh-Hans/database/race-series/event-%E6%9D%B1%E4%BA%AC%E5%84%AA%E9%A7%BF');
   assert(app.racingContent.value.hero_facts.some(fact => fact[0]==='赛事' && fact[1]==='东京优骏'), 'historical results expose the accepted series in the shared facts');
   for (const [role,label] of [['jockey','骑手'],['trainer','调教师']]) {
-    location.href = 'http://localhost/zh-Hans/database/racing-people/'+encodeURIComponent('person-和田竜二')+'?role='+role;
+    location.href = 'http://localhost/zh-Hans/database/racing-people/'+encodeURIComponent('person-野平祐二')+'?role='+role;
     await app.applyCurrentRoute();
     const directory = app.breadcrumbItems.value.find(item => item.label===label);
     assert.strictEqual(new URL(directory.path,location).searchParams.get('role'),role);

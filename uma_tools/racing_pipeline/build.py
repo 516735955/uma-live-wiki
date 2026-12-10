@@ -2179,8 +2179,11 @@ def build():
                 trained_prototype = any(
                     '管理调教师' in horse.get('relations', [horse['relation']])
                     for horse in item.get('related_horses', {}).values())
+                rode_prototype = any(record.get('started') is not False and
+                                     record.get('place') not in {'取消', '除外', '未出赛', '退赛', '出走取消'}
+                                     for record in item.get('records', []))
                 item['roles'] = [role for role, linked in
-                                 [('jockey', bool(item.get('records'))), ('trainer', trained_prototype)] if linked]
+                                 [('jockey', rode_prototype), ('trainer', trained_prototype)] if linked]
                 established_roles = set(item['roles'])
                 jra_profiles = official.get('people', {}).get(key, {})
                 encyclopedia_profile = official.get('wikipedia_people', {}).get(key, {})
@@ -2347,6 +2350,8 @@ def build():
                             if fact[0] in ['生日', '出身', '去世'] and not any(known[0] == fact[0] for known in values):
                                 values.append(list(fact))
                     for role, fields in encyclopedia_profile['identities'].items():
+                        if role not in role_data:
+                            continue
                         current = role_data[role]
                         values = current.setdefault('facts', list(item['facts']))
                         for label, field in [('首次获照', '初免許年'), ('退役', '引退年月日')]:
@@ -2408,7 +2413,14 @@ def build():
             if item.get('records'):
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
-    catalog['people'] = {key: item for key, item in catalog['people'].items() if item['roles']}
+    people = catalog['people']
+    published_jockeys = {key for key, item in people.items() if 'jockey' in item['roles']}
+    catalog['people'] = {key: item for key, item in people.items() if item['roles']}
+    for kind, field in [('horses', 'records'), ('events', 'records'), ('courses', 'records'), ('races', 'entrants')]:
+        for item in catalog[kind].values():
+            for row in item.get(field, []):
+                if row.get('jockey_id') and row['jockey_id'] not in published_jockeys:
+                    row['jockey_id'] = ''
     connect_jra_registration_dates(catalog['horses'],corpus.get('jra_horses',{}))
     connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference,
                               overrides.get('source_identities', {}).get('memorial_sites', {}))
@@ -2518,7 +2530,7 @@ def build():
             if alias!=item['ja'] and alias not in item['aliases']:item['aliases'].append(alias)
             alias_id='person-'+norm(alias)
             if alias_id!=target_id and alias_id not in catalog['people']:person_alias_ids[alias_id]=target_id
-    catalog['people_aliases']=person_alias_ids
+    catalog['people_aliases'] = {alias: key for alias, key in person_alias_ids.items() if key in catalog['people']}
     event_aliases=defaultdict(set)
     for event in catalog['events'].values():
         for alias in event['aliases']:
