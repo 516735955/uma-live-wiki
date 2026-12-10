@@ -12,8 +12,7 @@ from racing_pipeline.transport import wikipedia_api
 DESTINATION = ROOT / 'data/racing/biographies.json'
 
 
-def paragraphs(extract, language):
-    title = '人物与沿革资料'
+def paragraphs(extract, language, title='人物与沿革资料'):
     output = []
     excluded_level = None
     marker = re.compile(r'(?<![=])(={2,6})(?![=])\s*([^=\n]+?)\s*\1(?![=])')
@@ -78,7 +77,8 @@ def collect(limit):
         }
         if not re.search(vocabulary[entity_kind], lead, re.I):
             raise ValueError('Linked article lead does not identify the requested entity type')
-        prose = paragraphs(pages[0]['extract'], language)
+        lead_titles = {'people': '人物与沿革资料', 'farms': '牧场概况', 'courses': '赛场概况', 'clubs': '俱乐部概况'}
+        prose = paragraphs(pages[0]['extract'], language, lead_titles[entity_kind])
         if not prose: raise ValueError('Linked article has no biographical prose')
         return {'source': source, 'title': pages[0]['title'], 'paragraphs': prose}
     print({'pending': len(pending)}, flush=True)
