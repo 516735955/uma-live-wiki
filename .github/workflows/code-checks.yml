@@ -35,6 +35,7 @@ jobs:
           node uma_tools/test_server_regressions.js
           node uma_tools/test_accounts.js
           node uma_tools/test_battle_server.js
+          node uma_tools/test_battle_rooms_flow.js
           python3 -m unittest uma_tools.test_battle_assets
           node uma_tools/test_brand_tokens.js
           node uma_tools/test_deployment_checker.js
