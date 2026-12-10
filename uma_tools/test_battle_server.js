@@ -283,6 +283,8 @@ async function testRoutesAndPools(recordedSongs) {
     year: '2024', character_ids: ['c' + suffix], voice_actor_ids: ['va1'], creator_ids: ['creator1'],
     performance_count: 2, lyric_snippet: '歌詞 ' + (Math.ceil(run.question.startSec) - 1) + '\n歌詞 ' + Math.ceil(run.question.startSec),
     audio_url: '/api/audio?track=999' + suffix,
+    characters: [{ character_id: 'c' + suffix, label: '角色' + suffix, av: '/avatars/c' + suffix + '.png',
+      main: '', sub: '', voice_actor_id: 'va1', voice_actor_name: '声优' }],
     creators: [{ id: 'creator1', name: '作家', role: 'composer' }],
     live_events: [{ id: 'event1', title: '演出', date: '2024-01-01' }],
     track_id: '999' + suffix,
@@ -371,6 +373,8 @@ async function testSolo() {
       assert.equal((await who.audio(chorus.question.okeToken)).bytes.toString(), 'accompaniment');
     }
     const options = chorus.question.options;
+    // Choice rounds must be drawn from a four-way common audible window.
+    assert.equal(options.length, 4);
     const answers = await identify(who, chorus.question);
     tick();
     chorus = await soloAnswer(who, chorus, [...answers].reverse());

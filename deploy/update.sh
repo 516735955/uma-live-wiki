@@ -179,7 +179,8 @@ python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" "$RELEASE/data/
 if [ -f "$RELEASE/data/battle/solo_manifest.json" ]; then
   if ! timeout 1800 python3 "$RELEASE/uma_tools/battle_assets/refresh_audible_segments.py" \
       "$RELEASE/data/battle/solo_manifest.json" "$ROOT/shared/assets/battle"; then
-    echo 'Solo vocal acoustic measurement incomplete; retaining the manifest generated for this release.'
+    echo 'Solo vocal acoustic measurement incomplete; refusing to publish the candidate release.' >&2
+    exit 1
   fi
 fi
 if [ ! -f "$RELEASE/data/auto_update/entity_localizations.json" ]; then

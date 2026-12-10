@@ -161,7 +161,12 @@ class SoloTests(unittest.TestCase):
             solo = read_json(manifests / "solo_manifest.json")["songs"][0]
             # MP3 frame padding is reported differently by different FFmpeg builds.
             self.assertAlmostEqual(solo["duration_sec"], 4.0, delta=0.25)
-            self.assertEqual(solo["singers"][0]["active_segments"], [[1.0, 3.0]])
+            measured = solo["singers"][0]["active_segments"]
+            self.assertEqual(len(measured), 1)
+            # MP3 encoder delay/padding shifts the measured boundaries slightly;
+            # selection only needs a conservative audible interval, not exact frames.
+            self.assertAlmostEqual(measured[0][0], 1.0, delta=0.1)
+            self.assertAlmostEqual(measured[0][1], 3.0, delta=0.1)
             voice = read_json(manifests / "voice_manifest.json")["voices"][0]
             targets = [out / path for path in (solo["oke_path"], solo["singers"][0]["audio_path"], voice["audio_path"])]
             previous = [path.stat().st_mtime_ns for path in targets]
