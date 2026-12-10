@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T08:27:07+00:00",
+  "generated_at": "2026-12-10T08:22:18+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -285,6 +285,7 @@
       "kind": "official_program",
       "cover": "https://www.allnightnippon.com/wp/assets/uploads/2026/04/0db77b4f6fba8a23caaf2f92d512ea5a.jpg",
       "cover_source": "https://www.allnightnippon.com/umamusume/",
+      "broadcaster_news_source": "nippon-broadcast",
       "primary": "#9B6B20",
       "secondary": "#F2C84B"
     },
@@ -3611,11 +3612,13 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
-      "source_time_text": "開場 03:00 開演 04:00 終演 07:00",
+      "source_time_text": "開場 18:00 開演 19:00 終演 22:00",
+      "id_aliases": [
+        "eventernote-2027-01-20"
+      ],
       "title_aliases": [
         "赛马娘 Pretty Derby 7th EVENT WORLD TOUR “THE STAGE” in LONDON DAY2"
       ],
-      "id_aliases": [],
       "legacy_aliases": [],
       "setlist_status": "none",
       "group_id": "live-numbered-7th-event-2027-01-19",
@@ -4160,7 +4163,7 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
-      "source_time_text": "開場 03:00 開演 04:00 終演 07:00",
+      "source_time_text": "開場 18:00 開演 19:00 終演 22:00",
       "id_aliases": [
         "eventernote-2027-01-19"
       ],
@@ -192593,5 +192596,5 @@
       "localization_state": "complete"
     }
   ],
-  "build_id": "762086d0d61bfe49b1e1"
+  "build_id": "9f0c628703e9a8e7c021"
 }
