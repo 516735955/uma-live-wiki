@@ -177,7 +177,7 @@ function createRooms({ store, guard, now }) {
     for (const person of room.members.values()) {
       guard.revoke(person.round);
       person.result = null;
-      person.mediaReady = false;
+      person.mediaReady = person.bot;
       person.mediaFailed = false;
       person.round = person.bot ? null : guard.issue(question, room.config, person.owner, room.index, preparing);
     }

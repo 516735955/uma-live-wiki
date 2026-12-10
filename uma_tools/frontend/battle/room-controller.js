@@ -22,6 +22,7 @@ export function createRoomController({
   let unsubscribeRoom = null;
   let roomTimer = 0;
   let roomFinishTimer = 0;
+  let creatingPractice = false;
   // A room round is not live merely because its question has arrived.  Keep
   // the client-side media handshake separate from the server snapshot so a
   // reconnect cannot restart audio or the clock by accident.
@@ -285,7 +286,9 @@ export function createRoomController({
   }
 
   function createPracticeRoom() {
-    ensureIdentityThen(async () => {
+    if (creatingPractice) return;
+    creatingPractice = true;
+    (async () => {
       try {
         await audio.resume();
         const data = await api.createPracticeRoom({
@@ -294,8 +297,10 @@ export function createRoomController({
           nickname: userIdentity.value.nickname || '游客',
         });
         attachRoom(data);
+        await sendRoomAction('start');
       } catch (e) { showToast(e.message || '创建陪练房失败'); }
-    });
+      finally { creatingPractice = false; }
+    })();
   }
 
   function joinRoomByCode(code, spectate = false) {
