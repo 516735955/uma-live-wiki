@@ -210,13 +210,33 @@ function createService(options) {
     run.score = run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
     const { id, correct } = run.round.question;
     const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
-    run.lastResult = { questionId: id, ...result,
+    let revealedDetail;
+    let replayTokens;
+    if (canReveal) {
+      revealedDetail = guard.reveal(run.round, store.detail);
+      replayTokens = revealedDetail.replayTokens || (revealedDetail.replayToken ? [revealedDetail.replayToken] : []);
+      delete revealedDetail.replayTokens;
+      // Keep the established live-reveal voice token for compatibility; the
+      // complete replay set lives on the result and is copied into history.
+      if (run.config.mode !== 'chara-voice') delete revealedDetail.replayToken;
+      (run.replayRounds ??= new Map()).set(id + ':' + run.round.nonce, run.round);
+    }
+    run.lastResult = { questionId: id, roundNonce: run.round.nonce, ...result,
       ...(result.rejection ? { message: messages[result.rejection] } : {}),
-      ...(canReveal ? { expected: correct, detail: guard.reveal(run.round, store.detail) } : {}) };
+      ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
     else next(run, !run.readyProtocol);
     return runView(run);
+  }
+
+  function replaySolo(input, owner) {
+    const run = soloRun(input, owner);
+    if (guard.limited('replay:' + owner.key, 120, 60_000)) fail(429, 'rate_limited');
+    const key = String(input.questionId || '') + ':' + String(input.roundNonce || '');
+    const round = run.replayRounds?.get(key);
+    if (!round) fail(409, 'stale_round');
+    return guard.replay(round, input);
   }
 
   function stateSolo(input, owner) {
@@ -296,7 +316,7 @@ function createService(options) {
     },
   };
   const post = {
-    'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
+    'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
     'rooms/create': rooms.create, 'rooms/practice': rooms.createPractice, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {
       if (!owner.accountId) fail(401, 'account_required');

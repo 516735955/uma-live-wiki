@@ -257,6 +257,16 @@ function createGuard({ now, audit }) {
     for (const key of round.capabilities.values()) capabilities.delete(key);
   }
 
+  // Re-issue only already-revealed source tracks. Replay grants do not affect
+  // answer timing or the consumed round.
+  function replay(round, input = {}) {
+    if (!round || !round.consumed || input.questionId !== round.question.id || input.roundNonce !== round.nonce) {
+      fail(409, 'stale_round');
+    }
+    const tokens = round.question.picked.map(row => mint(round, row.source, null, true, round.question.startSec));
+    return { audioToken: tokens[0], audioTokens: tokens };
+  }
+
   function renew(round, input) {
     const at = now();
     const anchored = round?.anchors.size === round?.question.correct.length;
@@ -381,7 +391,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { issue, activate, activatePrepared, prepared, ready, claim, submit, reveal, flag, revoke, renew, sweep, limited };
+  return { issue, activate, activatePrepared, prepared, ready, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
 }
 
 module.exports = { createGuard, createDeck, shuffle, randomId, answerLimit };

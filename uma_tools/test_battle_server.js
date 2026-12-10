@@ -520,6 +520,17 @@ async function testGuard() {
   await who.audio(late.question.audioToken, {}, 403);
   run = await soloAnswer(who, late, []);
   assert.equal(run.lastResult.timedOut, true);
+  const refreshedReplay = await who.request('solo/replay', {
+    runId: run.runId, questionId: late.question.questionId, roundNonce: late.question.roundNonce,
+  });
+  assert.equal(refreshedReplay.audioTokens.length, 1);
+  await who.audio(refreshedReplay.audioToken);
+  await who.request('solo/replay', {
+    runId: run.runId, questionId: run.question.questionId, roundNonce: run.question.roundNonce,
+  }, 409);
+  await client().request('solo/replay', {
+    runId: run.runId, questionId: late.question.questionId, roundNonce: late.question.roundNonce,
+  }, 404);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
 
   let bot = await who.request('solo/start', { mode: 'chara-voice' });
