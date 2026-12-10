@@ -5617,10 +5617,18 @@
           "role": "composer",
           "name": "佐伯高志",
           "creator_id": "creator-28646fea7b"
+        },
+        {
+          "role": "arranger",
+          "name": "佐伯高志",
+          "creator_id": "creator-28646fea7b"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "1918915926"
+      "source_track_id": "1918915926",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-unlimited-impact-3293fdf81d-v-e159ac610c": {
       "credits": [
@@ -6096,10 +6104,19 @@
           "name": "本田晃弘",
           "affiliation": "Cygames",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "553544024"
+      "source_track_id": "553544024",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-246a1190de": {
       "credits": [
@@ -13252,6 +13269,7 @@
       "source_track_id": "2703854715"
     },
     "song-unlimited-impact-3293fdf81d-v-3293fdf81d": {
+      "source_track_id": "452804955",
       "credits": [
         {
           "role": "lyricist",
@@ -13262,10 +13280,17 @@
           "role": "composer",
           "name": "佐伯高志",
           "creator_id": "creator-28646fea7b"
+        },
+        {
+          "role": "arranger",
+          "name": "佐伯高志",
+          "creator_id": "creator-28646fea7b"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "452804955"
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-winning-the-soul-7eddcf2b7f-v-7eddcf2b7f": {
       "credits": [
@@ -13423,10 +13448,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "1830409083"
+      "source_track_id": "1830409083",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-9df554bdf7": {
       "credits": [
@@ -13439,10 +13473,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "1902905781"
+      "source_track_id": "1902905781",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-0ee8c3ef76": {
       "credits": [
@@ -13455,10 +13498,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "1918915940"
+      "source_track_id": "1918915940",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-2f0474c00f": {
       "credits": [
@@ -13492,10 +13544,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "1929090417"
+      "source_track_id": "1929090417",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-33c3dbd97d": {
       "credits": [
@@ -13508,10 +13569,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2119695392"
+      "source_track_id": "2119695392",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-be7dd32f32": {
       "credits": [
@@ -13598,10 +13668,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2012090614"
+      "source_track_id": "2012090614",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-2abbe06fff": {
       "credits": [
@@ -13630,10 +13709,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2703852844"
+      "source_track_id": "2703852844",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-1ad24eb74f": {
       "credits": [
@@ -13662,10 +13750,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2162858407"
+      "source_track_id": "2162858407",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-55f25346c6": {
       "credits": [
@@ -13731,10 +13828,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2703852874"
+      "source_track_id": "2703852874",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-bb35fac8ce": {
       "credits": [
@@ -13785,10 +13891,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2616558776"
+      "source_track_id": "2616558776",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-aedf0807f8": {
       "credits": [
@@ -13817,10 +13932,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2648922737"
+      "source_track_id": "2648922737",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-7602b1cd37": {
       "credits": [
@@ -13849,10 +13973,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2672428980"
+      "source_track_id": "2672428980",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-5dd43c059f": {
       "credits": [
@@ -13881,10 +14014,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2704242833"
+      "source_track_id": "2704242833",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-e9831068eb": {
       "credits": [
@@ -13913,10 +14055,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2704243985"
+      "source_track_id": "2704243985",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-d81b462592": {
       "credits": [
@@ -13945,10 +14096,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2713937358"
+      "source_track_id": "2713937358",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-25d9f2bc30": {
       "credits": [
@@ -13993,10 +14153,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "1942413125"
+      "source_track_id": "1942413125",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-c00a418854": {
       "credits": [
@@ -14025,10 +14194,19 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2703851025"
+      "source_track_id": "2703851025",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-4106e390e4": {
       "credits": [
@@ -14299,10 +14477,19 @@
           "name": "本田晃弘",
           "affiliation": "Cygames",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "utaten",
-      "source_url": "https://utaten.com/lyric/ac18050701/"
+      "source_url": "https://utaten.com/lyric/ac18050701/",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-06947febdc": {
       "credits": [
@@ -14717,10 +14904,20 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "2732038284"
+      "source_catalog": "LACA-25177",
+      "source_track_id": "2732038284",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-aa2ae6bc00": {
       "credits": [
@@ -14765,10 +14962,20 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "3359711037"
+      "source_catalog": "LACA-25269",
+      "source_track_id": "3359711037",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-5ff7c9d283": {
       "credits": [
@@ -14797,10 +15004,20 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "3431550459"
+      "source_catalog": "LACA-25294",
+      "source_track_id": "3431550459",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-fe2600c490": {
       "credits": [
@@ -14813,10 +15030,20 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "3449097873"
+      "source_catalog": "LACA-25304",
+      "source_track_id": "3449097873",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-228f943b49-v-134ebed700": {
       "credits": [
@@ -14829,10 +15056,20 @@
           "role": "composer",
           "name": "本田晃弘",
           "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
         }
       ],
       "source": "netease_recording_metadata",
-      "source_track_id": "3461009055"
+      "source_catalog": "LACA-25308",
+      "source_track_id": "3461009055",
+      "supplemental_sources": [
+        "official_lantis_catalog"
+      ]
     },
     "song-slowly-6ed058ab53-v-beedbb10dd": {
       "credits": [
@@ -15088,6 +15325,2297 @@
         "https://catalog.bandainamcomusiclive.co.jp/release/94790/",
         "https://www.youtube.com/watch?v=OL_ETOQMkKs&t=165s"
       ]
+    },
+    "song-228f943b49-v-1b36f4dd40": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "official_lantis_catalog",
+      "source_catalog": "LACA-25109"
+    },
+    "song-228f943b49-v-58443cc55c": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "official_lantis_catalog",
+      "source_catalog": "LACA-25099"
+    },
+    "song-228f943b49-v-861e45772c": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "official_lantis_catalog",
+      "source_catalog": "LACM-24453"
+    },
+    "song-228f943b49-v-fe813262d8": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "official_lantis_catalog",
+      "source_catalog": "LACA-25055"
+    },
+    "song-228f943b49-v-9d736d1ab8": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "official_lantis_catalog",
+      "source_catalog": "LACA-15710"
+    },
+    "song-228f943b49-v-a46be45447": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        },
+        {
+          "role": "arranger",
+          "name": "本田晃弘",
+          "affiliation": "Cygames",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "official_lantis_catalog",
+      "source_catalog": "LACA-15622"
+    },
+    "song-dj-time-mixed-by-monad-51feecd5b5-v-51feecd5b5": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149686"
+    },
+    "song-kfc-ver-30b2b61678-v-30b2b61678": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "畑田浩孝",
+          "creator_id": "creator-c49c6037fc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264867"
+    },
+    "song-roulette-rock-derby-d5d94a7009-v-d5d94a7009": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "淺田美咲",
+          "creator_id": "creator-a6966e5b7a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264080"
+    },
+    "song-u-a-f-show-down-d134c37162-v-d134c37162": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264842"
+    },
+    "song-461a69a0f5-v-461a69a0f5": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751474"
+    },
+    "song-0f13c5651a-v-0f13c5651a": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264097"
+    },
+    "song-3951c836f0-v-3951c836f0": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703867303"
+    },
+    "song-03419d914b-v-03419d914b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "小高光太郎",
+          "creator_id": "creator-26d314f2c8"
+        },
+        {
+          "role": "composer",
+          "name": "藤井亮太",
+          "creator_id": "creator-640f4b359c"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264065"
+    },
+    "song-1d7887fdd6-v-1d7887fdd6": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149683"
+    },
+    "song-0160c95538-v-0160c95538": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "松尾早人",
+          "creator_id": "creator-0b07e3069a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264101"
+    },
+    "song-4bfe85c283-v-f000d56bc9": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149687"
+    },
+    "song-121a8aa8c6-v-121a8aa8c6": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264060"
+    },
+    "song-5d4d7e2fb7-v-5d4d7e2fb7": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "小林启树",
+          "creator_id": "creator-e5820c57bd"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708161"
+    },
+    "song-f158fa648f-v-f158fa648f": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "三好啓太",
+          "creator_id": "creator-6f5b36ad80"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753453"
+    },
+    "song-c51e3c275d-v-c51e3c275d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "加藤慶久",
+          "creator_id": "creator-0a12f443ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703864018"
+    },
+    "song-abd36a0e4b-v-abd36a0e4b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "植田能平",
+          "creator_id": "creator-75bb212e99"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264108"
+    },
+    "song-0528c10536-v-0528c10536": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264109"
+    },
+    "song-30ccd5d0ae-v-30ccd5d0ae": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "滝澤俊輔",
+          "creator_id": "creator-27a7191e7e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712706"
+    },
+    "song-ef17b8776f-v-ef17b8776f": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "三好啓太",
+          "creator_id": "creator-6f5b36ad80"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751480"
+    },
+    "song-42a1c31ebf-v-42a1c31ebf": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "多田彰文",
+          "creator_id": "creator-6a67bd9755"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708148"
+    },
+    "song-95c4bd2489-v-95c4bd2489": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753469"
+    },
+    "song-6e4d54bd32-v-6e4d54bd32": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753457"
+    },
+    "song-4daf9fd059-v-4daf9fd059": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753464"
+    },
+    "song-8bfe686dcc-v-8bfe686dcc": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "斎木達彦",
+          "creator_id": "creator-db2ecb54ba"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751477"
+    },
+    "song-2a84c77bf1-v-c81c9f2b85": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860058"
+    },
+    "song-4f970f802e-v-4f970f802e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149037"
+    },
+    "song-957b636a64-v-957b636a64": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "加藤慶久",
+          "creator_id": "creator-0a12f443ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264059"
+    },
+    "song-dramatic-journey-60664c4bb2-v-58ecdbc255": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "内田哲也",
+          "creator_id": "creator-9be9261917"
+        },
+        {
+          "role": "composer",
+          "name": "大熊淳生",
+          "creator_id": "creator-13d17e7497"
+        },
+        {
+          "role": "composer",
+          "name": "滝澤俊輔",
+          "creator_id": "creator-27a7191e7e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703852790"
+    },
+    "song-find-my-only-way-46f68c23ae-v-7e7528e03c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "新田目翔",
+          "creator_id": "creator-cbf38be636"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703856275"
+    },
+    "song-santa-lucia-cde14c73a9-v-873776ce35": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "作者不詳",
+          "credit_note": "作者不详"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264121"
+    },
+    "song-shi-n-me-ga-ke-a7d69c49c9-v-a7d69c49c9": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "康 貞蘭",
+          "creator_id": "creator-90ee476c0a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149060"
+    },
+    "song-unlimited-impact-3293fdf81d-v-3fb84de87c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "佐伯高志",
+          "creator_id": "creator-28646fea7b"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264113"
+    },
+    "song-5a46d2dc9e-v-5a46d2dc9e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "中土智博",
+          "creator_id": "creator-c0f72740ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264082"
+    },
+    "song-72e33cadb9-v-72e33cadb9": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119695375"
+    },
+    "song-671ff6c475-v-671ff6c475": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119695382"
+    },
+    "song-d517604932-v-98dcf95540": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863840"
+    },
+    "song-e4bb3a580a-v-ef0f0cdc87": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860066"
+    },
+    "song-38b6ee4af8-v-774567de86": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863827"
+    },
+    "song-409a010363-v-1e4af83d2a": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863831"
+    },
+    "song-b8349de929-v-b8349de929": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "小半大",
+          "creator_id": "creator-eb4fbbffa7"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149066"
+    },
+    "song-43f62227cc-v-43f62227cc": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        },
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264092"
+    },
+    "song-l-arc-d6c2b79b1c-v-d6c2b79b1c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "加藤慶久",
+          "creator_id": "creator-0a12f443ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264828"
+    },
+    "song-9c0d7ea754-v-9c0d7ea754": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "塚越廉",
+          "creator_id": "creator-55633887c2"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264115"
+    },
+    "song-vtr-44823e7575-v-44823e7575": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "池田健仁",
+          "creator_id": "creator-14a2ce8737"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2053147919"
+    },
+    "song-9699df5c0c-v-9699df5c0c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264853"
+    },
+    "song-a36f086346-v-a36f086346": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264104"
+    },
+    "song-74fbd5a865-v-74fbd5a865": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "長田健吾",
+          "creator_id": "creator-6dd460b377"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712688"
+    },
+    "song-fcf61cc2ee-v-bb3b1a2808": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119694341"
+    },
+    "song-6c7e279050-v-6c7e279050": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "多田彰文",
+          "creator_id": "creator-6a67bd9755"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264099"
+    },
+    "song-1e648b1a7d-v-1e648b1a7d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119695380"
+    },
+    "song-25dac2a02b-v-a5b5b57e48": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863818"
+    },
+    "song-a3b85c2f13-v-a3b85c2f13": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149055"
+    },
+    "song-25a8f172fa-v-25a8f172fa": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "康 貞蘭",
+          "creator_id": "creator-90ee476c0a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751476"
+    },
+    "song-leap-into-a-new-world-26ccd59993-v-26ccd59993": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "内田哲也",
+          "creator_id": "creator-9be9261917"
+        },
+        {
+          "role": "composer",
+          "name": "大熊淳生",
+          "creator_id": "creator-13d17e7497"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264821"
+    },
+    "song-run-to-the-starry-road-3b5ee5f928-v-cfc5fc4b1b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "本多友紀",
+          "creator_id": "creator-0762b2227d"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753465"
+    },
+    "song-transforming-f87b23dbda-v-f87b23dbda": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田中秀和",
+          "creator_id": "creator-d6ffd6ef42"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149029"
+    },
+    "song-42eb418642-v-46a690ce43": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863837"
+    },
+    "song-9dd32e966c-v-9dd32e966c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708129"
+    },
+    "song-d464e10fcc-v-d464e10fcc": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "西木康智",
+          "creator_id": "creator-81f0c8dcf2"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712692"
+    },
+    "song-cf92a809fe-v-cf92a809fe": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264816"
+    },
+    "song-eeb4275c0f-v-eeb4275c0f": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "中町友洋",
+          "creator_id": "creator-a558bf7304"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264846"
+    },
+    "song-f8ef3cf05e-v-17ae79b845": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860057"
+    },
+    "song-b13c3638e2-v-297a968f2f": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863820"
+    },
+    "song-ver-925f49596a-v-925f49596a": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "丸橋怜那",
+          "creator_id": "creator-805fcfcc26"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264118"
+    },
+    "song-fd659958bb-v-59573f8a4b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860078"
+    },
+    "song-cf816b4554-v-cf816b4554": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "椎名豪",
+          "creator_id": "creator-2fe5af8610"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708162"
+    },
+    "song-7adb7e79a9-v-7adb7e79a9": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753467"
+    },
+    "song-eb7a6a9676-v-eb7a6a9676": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        },
+        {
+          "role": "composer",
+          "name": "康 貞蘭",
+          "creator_id": "creator-90ee476c0a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149679"
+    },
+    "song-df5b960ea0-v-df5b960ea0": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "加藤慶久",
+          "creator_id": "creator-0a12f443ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751463"
+    },
+    "song-8905fcda16-v-8905fcda16": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264068"
+    },
+    "song-57a15a34ee-v-57a15a34ee": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264820"
+    },
+    "song-197c25651e-v-197c25651e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "坪田修平",
+          "creator_id": "creator-9df1809a60"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708149"
+    },
+    "song-3757d69a10-v-3757d69a10": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119694333"
+    },
+    "song-cf41bc4c7a-v-cf41bc4c7a": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149677"
+    },
+    "song-8b17ba4d8c-v-8b17ba4d8c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "加藤慶久",
+          "creator_id": "creator-0a12f443ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264085"
+    },
+    "song-gi-ura-9c0ae03c9b-v-9c0ae03c9b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "加藤慶久",
+          "creator_id": "creator-0a12f443ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712700"
+    },
+    "song-kirari-snow-magic-show-ce99e6d8c4-v-ce99e6d8c4": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Taishi",
+          "creator_id": "creator-taishi-2bc539d68c"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264064"
+    },
+    "song-run-to-the-starry-road-3b5ee5f928-v-56d5659ec1": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "本多友紀",
+          "creator_id": "creator-0762b2227d"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751470"
+    },
+    "song-silent-star-950febe87e-v-950febe87e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田中秀和",
+          "creator_id": "creator-d6ffd6ef42"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149673"
+    },
+    "song-ura-1a4200452e-v-1a4200452e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712673"
+    },
+    "song-77d255fd95-v-e5e6898618": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "梯 拓哉",
+          "creator_id": "creator-6d35eb906e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "3359711039"
+    },
+    "song-9dd5a10756-v-9e62f52523": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860075"
+    },
+    "song-8afe5eda32-v-d178021b6f": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2053146989"
+    },
+    "song-afd96da13c-v-b781b2ec8b": {
+      "credits": [
+        {
+          "role": "lyricist",
+          "name": "淺田美咲",
+          "creator_id": "creator-a6966e5b7a"
+        },
+        {
+          "role": "lyricist",
+          "name": "碓井雅隆",
+          "creator_id": "creator-d5ab77589e"
+        },
+        {
+          "role": "composer",
+          "name": "淺田美咲",
+          "creator_id": "creator-a6966e5b7a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708168"
+    },
+    "song-v-bba8b3528e-v-bba8b3528e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "池田健仁",
+          "creator_id": "creator-14a2ce8737"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2053147923"
+    },
+    "song-c78792c0c8-v-c78792c0c8": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149048"
+    },
+    "song-e913003a13-v-e913003a13": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "IM.Lab",
+          "creator_id": "creator-im-lab-7fb4195f55"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264827"
+    },
+    "song-7c92200b76-v-7c92200b76": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708132"
+    },
+    "song-06114186ee-v-2adf80e7ad": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "三好啓太",
+          "creator_id": "creator-6f5b36ad80"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753460"
+    },
+    "song-f10b578e45-v-f10b578e45": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264084"
+    },
+    "song-23e90bcfc6-v-23e90bcfc6": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264832"
+    },
+    "song-264e4fb9f8-v-264e4fb9f8": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1833819295"
+    },
+    "song-1913da8a03-v-1913da8a03": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753456"
+    },
+    "song-496f508d38-v-ffe5568a9a": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "本多友紀",
+          "creator_id": "creator-0762b2227d"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703864031"
+    },
+    "song-67cfcb4827-v-67cfcb4827": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "丸橋怜那",
+          "creator_id": "creator-805fcfcc26"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264868"
+    },
+    "song-a0e9b9b737-v-a0e9b9b737": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "長谷部翔",
+          "creator_id": "creator-8ba66086c5"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751481"
+    },
+    "song-0f2dac248c-v-0f2dac248c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "三好啓太",
+          "creator_id": "creator-6f5b36ad80"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751473"
+    },
+    "song-470139cec3-v-470139cec3": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264836"
+    },
+    "song-challenge-dash-b7a5610844-v-827a55c278": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "桑原 聖",
+          "creator_id": "creator-4f0b2872a5"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2104657155"
+    },
+    "song-b4dabacd20-v-1495af0ce8": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863834"
+    },
+    "song-9099cd5e75-v-9099cd5e75": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "下智子",
+          "creator_id": "creator-751e2deff4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149703"
+    },
+    "song-3ec02ef7c4-v-3ec02ef7c4": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "多田彰文",
+          "creator_id": "creator-6a67bd9755"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708139"
+    },
+    "song-09dbff1006-v-09dbff1006": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "淺田美咲",
+          "creator_id": "creator-a6966e5b7a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264807"
+    },
+    "song-step-it-f5400b7e86-v-147fe2e50d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863828"
+    },
+    "song-019d6403f5-v-019d6403f5": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119694337"
+    },
+    "song-e0b785ddf5-v-c437b40411": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863815"
+    },
+    "song-ver-9486db8a52-v-9486db8a52": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "丸橋怜那",
+          "creator_id": "creator-805fcfcc26"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264865"
+    },
+    "song-d93255d843-v-d93255d843": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2053147924"
+    },
+    "song-0f3ad84ef3-v-0f3ad84ef3": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "兼松衆",
+          "creator_id": "creator-5caa86b58a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149032"
+    },
+    "song-ba94ed7744-v-ba94ed7744": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "高田龙一",
+          "affiliation": "MONACA",
+          "creator_id": "creator-ff7b158325"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708159"
+    },
+    "song-a053319938-v-a053319938": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "淺田美咲",
+          "creator_id": "creator-a6966e5b7a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712689"
+    },
+    "song-e2bfea7bd5-v-87d8413418": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863830"
+    },
+    "song-e4786e891e-v-e4786e891e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264860"
+    },
+    "song-fallin-love-9a20ebe280-v-5ed8662b95": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "lull",
+          "creator_id": "creator-lull-08096c4bf8"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2053147929"
+    },
+    "song-cafe-sweet-memories-253294058e-v-253294058e": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "戸田信子",
+          "creator_id": "creator-a50daef52d"
+        },
+        {
+          "role": "composer",
+          "name": "陣内一真",
+          "creator_id": "creator-5fe0c81649"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264067"
+    },
+    "song-reach-for-the-stars-l-arc-377777c686-v-377777c686": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264824"
+    },
+    "song-run-toward-summer-b66a2feb10-v-b66a2feb10": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "中土智博",
+          "creator_id": "creator-c0f72740ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264834"
+    },
+    "song-shall-we-e5313416f7-v-e5313416f7": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "下智子",
+          "creator_id": "creator-751e2deff4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703867307"
+    },
+    "song-umapyoi-celebrity-a90d742131-v-a90d742131": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Cygames",
+          "creator_id": "creator-cygames-f5bc529953"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264095"
+    },
+    "song-uma-summer-d7e35f6a48-v-9f41e343aa": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Cygames",
+          "creator_id": "creator-cygames-f5bc529953"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264857"
+    },
+    "song-53431256f5-v-333b1151b2": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863822"
+    },
+    "song-686825b436-v-4af4b4ec8c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860072"
+    },
+    "song-1fc2106472-v-1fc2106472": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1833817499"
+    },
+    "song-5c79492dbb-v-5c79492dbb": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "多田彰文",
+          "creator_id": "creator-6a67bd9755"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708140"
+    },
+    "song-6b2bc2abdb-v-6b2bc2abdb": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        },
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264072"
+    },
+    "song-f0e24d9a56-v-f0e24d9a56": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149062"
+    },
+    "song-26f08b88db-v-26f08b88db": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "中村 博",
+          "creator_id": "creator-2734455151"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264814"
+    },
+    "song-6efc5e2f00-v-6efc5e2f00": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264111"
+    },
+    "song-11e8ec54eb-v-11e8ec54eb": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264855"
+    },
+    "song-00a819f321-v-00a819f321": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        },
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703864017"
+    },
+    "song-81e4117df1-v-81e4117df1": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "多田彰文",
+          "creator_id": "creator-6a67bd9755"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264098"
+    },
+    "song-284c0906bd-v-284c0906bd": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264112"
+    },
+    "song-bd297fdbbe-v-bd297fdbbe": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "多田彰文",
+          "creator_id": "creator-6a67bd9755"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708141"
+    },
+    "song-6df3df7e8c-v-6df3df7e8c": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "滝澤俊輔",
+          "creator_id": "creator-27a7191e7e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708165"
+    },
+    "song-e29519f158-v-e29519f158": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "三好啓太",
+          "creator_id": "creator-6f5b36ad80"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751467"
+    },
+    "song-dc9a83fcf8-v-1f9138eb82": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "佐藤厚仁",
+          "creator_id": "creator-6bda92a2cb"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2104657156"
+    },
+    "song-d6a034c0ac-v-d6a034c0ac": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753468"
+    },
+    "song-everlasting-beats-3a805703a6-v-fe30bf76ba": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "伊藤和馬",
+          "creator_id": "creator-86d7862c5b"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264089"
+    },
+    "song-girls-steam-p-u-nk-c0151707bb-v-c0151707bb": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149057"
+    },
+    "song-g-3dd4d12d84-v-3dd4d12d84": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703867305"
+    },
+    "song-special-record-c828cf2dc0-v-2d85536b6d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "新田目駿",
+          "creator_id": "creator-6ed889314c"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703856274"
+    },
+    "song-f579545254-v-f579545254": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "塚越廉",
+          "creator_id": "creator-55633887c2"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264849"
+    },
+    "song-18aa53485d-v-88fe9f30ec": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "成本智美",
+          "creator_id": "creator-dcb0bf35b0"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1833817384"
+    },
+    "song-9ec71c146d-v-7c18f57c87": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860071"
+    },
+    "song-4af29e51b1-v-4af29e51b1": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149030"
+    },
+    "song-de771d359f-v-f9cb25c0ac": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "長谷部翔",
+          "creator_id": "creator-8ba66086c5"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "3353041665"
+    },
+    "song-177a1a990b-v-177a1a990b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149700"
+    },
+    "song-12e1caee5d-v-12e1caee5d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "下智子",
+          "creator_id": "creator-751e2deff4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149033"
+    },
+    "song-8953e28fa4-v-8953e28fa4": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "小野寺祐輔",
+          "creator_id": "creator-f9793d78a0"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264066"
+    },
+    "song-dae47b9693-v-dae47b9693": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "IM.Lab",
+          "creator_id": "creator-im-lab-7fb4195f55"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264077"
+    },
+    "song-4cf5e63ff7-v-4cf5e63ff7": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        },
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264094"
+    },
+    "song-4c4763192d-v-4c4763192d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264830"
+    },
+    "song-027d99b846-v-3263eef0b3": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860067"
+    },
+    "song-2b897daf9e-v-3dbdae7075": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860076"
+    },
+    "song-957bf9f007-v-e99c9b5019": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860061"
+    },
+    "song-7517080424-v-7517080424": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119695373"
+    },
+    "song-9a73dda67a-v-9a73dda67a": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "塚越廉",
+          "creator_id": "creator-55633887c2"
+        },
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264069"
+    },
+    "song-1217d78538-v-1217d78538": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149054"
+    },
+    "song-3ce4cbef51-v-3ce4cbef51": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119694336"
+    },
+    "song-4b48d34f58-v-4b48d34f58": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264110"
+    },
+    "song-86df58f576-v-86df58f576": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "長谷部翔",
+          "creator_id": "creator-8ba66086c5"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264100"
+    },
+    "song-danser-le-pr-sent-cdeb0629f3-v-cdeb0629f3": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264074"
+    },
+    "song-endless-dream-eabbcc4d12-v-925179b1d8": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "内田哲也",
+          "creator_id": "creator-9be9261917"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703854433"
+    },
+    "song-let-s-go-start-ff6c468d0d-v-ff6c468d0d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "永井正道",
+          "creator_id": "creator-4f527d5f6f"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712676"
+    },
+    "song-mag-c-number-ceba6167db-v-ceba6167db": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149035"
+    },
+    "song-p-o-p-new-world-2bb0d1f176-v-2bb0d1f176": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "伊禮 完",
+          "creator_id": "creator-c436f537bf"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264114"
+    },
+    "song-road-to-the-top-1238061810-v-1238061810": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "下智子",
+          "creator_id": "creator-751e2deff4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047751468"
+    },
+    "song-u-a-f-test-stage-faa27d014a-v-faa27d014a": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "伊禮 完",
+          "creator_id": "creator-c436f537bf"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264091"
+    },
+    "song-47784f3d39-v-47784f3d39": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119695377"
+    },
+    "song-6c020e32be-v-6c020e32be": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "永井正道",
+          "creator_id": "creator-4f527d5f6f"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942708136"
+    },
+    "song-0b9876e9d9-v-0b9876e9d9": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "1942712695"
+    },
+    "song-8eba552cec-v-8eba552cec": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2119695388"
+    },
+    "song-21ee521a94-v-21ee521a94": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "守谷勇人",
+          "creator_id": "creator-648b8ab7cc"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703864021"
+    },
+    "song-3e7637a882-v-3e7637a882": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264063"
+    },
+    "song-890ed50701-v-890ed50701": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "加藤慶久",
+          "creator_id": "creator-0a12f443ae"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264850"
+    },
+    "song-4c0a8e9a15-v-214c55427b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860063"
+    },
+    "song-9d9239c389-v-9d9239c389": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "市橋卓也",
+          "creator_id": "creator-cf49f62a1e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2047753455"
+    },
+    "song-62742a9e8d-v-62742a9e8d": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "東大路憲太",
+          "creator_id": "creator-647bf144a4"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149689"
+    },
+    "song-01e1755b00-v-01e1755b00": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264107"
+    },
+    "song-03a61a4bfe-v-b724474611": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703863821"
+    },
+    "song-6104598fc9-v-6104598fc9": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264825"
+    },
+    "song-4ec20014c7-v-4ec20014c7": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "塚越廉",
+          "creator_id": "creator-55633887c2"
+        },
+        {
+          "role": "composer",
+          "name": "田山里奈",
+          "creator_id": "creator-f8ce711c54"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2147149680"
+    },
+    "song-a80d4bd856-v-a80d4bd856": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "久保早瑠菜",
+          "creator_id": "creator-70bf07a860"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703864016"
+    },
+    "song-0b939f790b-v-0b939f790b": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "坪田修平",
+          "creator_id": "creator-9df1809a60"
+        },
+        {
+          "role": "composer",
+          "name": "滝澤俊輔",
+          "creator_id": "creator-27a7191e7e"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703864013"
+    },
+    "song-17ff3b7565-v-17ff3b7565": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "Lucas Nainemoutou",
+          "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+        },
+        {
+          "role": "composer",
+          "name": "千葉 梓",
+          "creator_id": "creator-3e35bf54dc"
+        },
+        {
+          "role": "composer",
+          "name": "本田晃弘",
+          "creator_id": "creator-eaf94340d3"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2704264844"
+    },
+    "song-f624721638-v-1e89b3dc59": {
+      "credits": [
+        {
+          "role": "composer",
+          "name": "UTAMARO Movement",
+          "creator_id": "creator-utamaro-movement-8aea75f239"
+        }
+      ],
+      "source": "netease_recording_metadata",
+      "source_track_id": "2703860068"
     }
   }
 }

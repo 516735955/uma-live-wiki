@@ -54,7 +54,8 @@ def build(programs_override: dict[str, pipeline_common.Any] | None = None, detai
         elif event.get("character_ids"):
             event["cast_status"] = "character_only"
         elif event.get("cast_status") != "announced_tba":
-            event["cast_status"] = "partial"
+            # An empty partial payload is not evidence of partial casting.
+            event["cast_status"] = "announced_tba"
     series_by_id = pipeline_events.series_lookup(series)
     for event in events:
         event.pop("image_fallback", None)

@@ -1,4 +1,4 @@
-export const bindings = ["albumSection","setAlbumSection","albumTrackCredits","creditRoleGroups","albums","albumsError","albumsLoading","albumDetail","player","openAlbumFromDb","coverStyle","coverThumb","onCatalogImageError","albumCoverSet","isActive","playAlbumTrack","addAlbumTrack","playAlbum","enqueueAlbum","albumPlayableCount","openSong","albumTrackVocalists","albumTrackSecondary","albumTrackSongId","openVoice","animeError","albumAnimeRelations","retryAnime","albumAnimeWorks","relFilter","relTypeList","relYearList","relWorkList","relQuery","relWork","relSort","relYear","relPage","relFiltered","relPaged","relPageCount","relPageStart","relPageEnd","relPageList","setRelPage","goRelPage","albumSortOptions","albumsTotal","loadAlbums","internalLink","routes"];
+export const bindings = ["albumSection","setAlbumSection","albumTrackCredits","creditRoleGroups","albums","albumsError","albumsLoading","albumDetail","player","openAlbumFromDb","coverStyle","coverThumb","onCatalogImageError","albumCoverSet","isActive","playAlbumTrack","addAlbumTrack","playAlbum","enqueueAlbum","albumPlayableCount","openSong","albumTrackVocalists","albumTrackSecondary","albumTrackSongId","albumTrackSongHref","openVoice","animeError","albumAnimeRelations","retryAnime","albumAnimeWorks","relFilter","relTypeList","relYearList","relWorkList","relQuery","relWork","relSort","relYear","relPage","relFiltered","relPaged","relPageCount","relPageStart","relPageEnd","relPageList","setRelPage","goRelPage","albumSortOptions","albumsTotal","loadAlbums","internalLink","routes"];
 bindings.push("musicPeopleError", "loadMusicPeople");
 bindings.push("relSeries", "relSeriesList");
 bindings.push("albumHeading");
@@ -48,13 +48,13 @@ export const template = `
                             <div v-for="(song,index) in albumDetail.songs" :key="song.name+'-'+index">
                                 <span>{{ String(index+1).padStart(2,'0') }}</span>
                                 <div class="album-track-main">
-                                    <a class="text-link" :href="routes.songs(albumTrackSongId(song,index))" @click="internalLink($event, () => openSong(albumTrackSongId(song,index)))"><b>{{ song.name }}</b></a>
+                                    <a class="text-link" :href="albumTrackSongHref(song,index)" @click="internalLink($event, () => openSong(albumTrackSongId(song,index)))"><b>{{ song.name }}</b></a>
                                     <div v-if="albumTrackVocalists(song,index).length" class="performer-chip-list compact">
                                         <a v-for="vocalist in albumTrackVocalists(song,index)" :key="vocalist.voice_actor_id" class="performer-chip voice-chip" :style="{'--chip-color':vocalist.color}" :href="routes.voiceActors(vocalist.voice_actor_id)" @click="internalLink($event, () => openVoice(vocalist.voice_actor_id))"><img v-media-src="vocalist.image" alt=""><span>{{ vocalist.name }}</span></a>
                                     </div>
                                     <span v-else-if="albumTrackSecondary(song)" class="secondary-line">{{ albumTrackSecondary(song) }}</span>
                                 </div>
-                                <entity-actions v-if="song.url" size="compact" :playing="isActive(song.url)" @play="playAlbumTrack(albumDetail,index)" @add="addAlbumTrack(albumDetail,index)"></entity-actions>
+                                <entity-actions v-if="song.url" size="compact" :playing="isActive(song.url)" @play="playAlbumTrack(albumDetail,index)" @add="addAlbumTrack(albumDetail,index)"></entity-actions><span v-else class="secondary-line">音源未收录</span>
                             </div>
                         </div>
                         <content-state v-else :state="(albumDetail.data.content_status && albumDetail.data.content_status.tracks && albumDetail.data.content_status.tracks.state) || 'uncollected'" subject="曲目"></content-state>
@@ -64,7 +64,7 @@ export const template = `
                             <div v-for="(song,index) in albumDetail.songs" :key="song.name+'-'+index">
                                 <span>{{ String(index+1).padStart(2,'0') }}</span>
                                 <div class="album-track-main">
-                                    <a class="text-link" :href="routes.songs(albumTrackSongId(song,index))" @click="internalLink($event, () => openSong(albumTrackSongId(song,index)))"><b>{{ song.name }}</b></a>
+                                    <a class="text-link" :href="albumTrackSongHref(song,index)" @click="internalLink($event, () => openSong(albumTrackSongId(song,index)))"><b>{{ song.name }}</b></a>
                                     <song-credit-ledger v-if="albumTrackCredits(song,index).length" :groups="creditRoleGroups({credits:albumTrackCredits(song,index)})"></song-credit-ledger>
                                     <content-state v-else state="uncollected" subject="创作信息"></content-state>
                                 </div>

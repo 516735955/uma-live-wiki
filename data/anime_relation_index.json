@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "build_id": "anime-d475955fb532e6fa",
-  "generated_at": "2026-12-07T00:00:00+08:00",
+  "build_id": "anime-e08fec0ec964ba0d",
+  "generated_at": "2026-12-10T00:00:00+08:00",
   "targets": {
     "race": {
       "jbis-19991031-105-11": [
@@ -41971,6 +41971,17 @@
           "source_type": "anime_unit",
           "source_id": "anime-cinderella-gray-e03",
           "work_id": "anime-cinderella-gray"
+        },
+        {
+          "relation_id": "anime-cinderella-gray-e03-auto-music-song-1aba5caa02-v-1aba5caa02-insert",
+          "relation_type": "uses_song",
+          "label": "",
+          "usage_type": "insert",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-cinderella-gray-e03",
+          "work_id": "anime-cinderella-gray"
         }
       ],
       "song-brightest-heart-dd824b4715": [
@@ -45548,7 +45559,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e13",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45567,7 +45579,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e14",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45586,7 +45599,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e16",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45605,7 +45619,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e17",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45624,7 +45639,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e18",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45643,7 +45659,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e19",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45662,7 +45679,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e20",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45681,7 +45699,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e21",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -45700,7 +45719,8 @@
         "evidence_refs": [
           "official-ending-anime-umayuru-e23",
           "official-umayuru-music",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ]
       },
       {
@@ -48536,7 +48556,8 @@
         "usage_type": "ed",
         "evidence_refs": [
           "official-ost-anime-umayuru",
-          "moegirl-umayuru-episode-music"
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas"
         ],
         "display_order": 20
       },
@@ -50060,11 +50081,16 @@
         "relation_type": "uses_song",
         "target_type": "song",
         "target_id": "song-cdf2727e54",
+        "version_id": "song-cdf2727e54-v-37d066fbc9",
+        "release_id": "album-laca-15873",
+        "version_label": "TV Size",
         "usage_type": "ed",
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayon-episode-music"
+          "moegirl-umayon-episode-music",
+          "episode-music-umayon-oto-atlas",
+          "episode-music-umayon-syoboi"
         ]
       },
       {
@@ -50074,11 +50100,16 @@
         "relation_type": "uses_song",
         "target_type": "song",
         "target_id": "song-cdf2727e54",
+        "version_id": "song-cdf2727e54-v-37d066fbc9",
+        "release_id": "album-laca-15873",
+        "version_label": "TV Size",
         "usage_type": "ed",
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayon-episode-music"
+          "moegirl-umayon-episode-music",
+          "episode-music-umayon-oto-atlas",
+          "episode-music-umayon-syoboi"
         ]
       },
       {
@@ -50124,11 +50155,16 @@
         "relation_type": "uses_song",
         "target_type": "song",
         "target_id": "song-ring-ring-c9bdb0e414",
+        "version_id": "song-ring-ring-c9bdb0e414-v-088800b80a",
+        "release_id": "album-laca-15873",
+        "version_label": "TV Size",
         "usage_type": "ed",
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayon-episode-music"
+          "moegirl-umayon-episode-music",
+          "episode-music-umayon-oto-atlas",
+          "episode-music-umayon-syoboi"
         ]
       },
       {
@@ -50250,8 +50286,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e02-ed-song-happy-days-01845306a9",
@@ -50264,8 +50305,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e03-ed-song-happy-days-01845306a9",
@@ -50278,8 +50324,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e04-ed-song-happy-days-01845306a9",
@@ -50292,8 +50343,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e05-ed-song-f4ab00a70a",
@@ -50306,8 +50362,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-f4ab00a70a-v-8beae374d4",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e06-ed-song-f4ab00a70a",
@@ -50320,8 +50381,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-f4ab00a70a-v-8beae374d4",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e07-ed-song-f4ab00a70a",
@@ -50334,8 +50400,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-f4ab00a70a-v-8beae374d4",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e08-ed-song-f4ab00a70a",
@@ -50348,8 +50419,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-f4ab00a70a-v-8beae374d4",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e09-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -50362,8 +50438,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e10-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -50376,8 +50457,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e11-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -50390,8 +50476,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e12-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -50404,8 +50495,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e15-ed-song-rap-24bd84173c",
@@ -50418,8 +50514,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-rap-24bd84173c-v-d95a63dfa3",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-umayuru-e22-ed-song-496f508d38",
@@ -50432,8 +50533,13 @@
         "label": "片尾曲",
         "display_order": 20,
         "evidence_refs": [
-          "moegirl-umayuru-episode-music"
-        ]
+          "moegirl-umayuru-episode-music",
+          "episode-music-umayuru-oto-atlas",
+          "official-umayuru-music"
+        ],
+        "version_id": "song-496f508d38-v-339cf450c6",
+        "release_id": "album-laca-9973",
+        "version_label": "Anime Size"
       },
       {
         "id": "anime-cinderella-gray-e03-insert-song-1aba5caa02",
@@ -50447,6 +50553,22 @@
         "display_order": 20,
         "evidence_refs": [
           "moegirl-cingray-episode-music",
+          "official-ending-anime-cinderella-gray-e03"
+        ]
+      },
+      {
+        "id": "anime-cinderella-gray-e03-auto-music-song-1aba5caa02-v-1aba5caa02-insert",
+        "source_type": "anime_unit",
+        "source_id": "anime-cinderella-gray-e03",
+        "relation_type": "uses_song",
+        "target_type": "song",
+        "target_id": "song-1aba5caa02",
+        "version_id": "song-1aba5caa02-v-1aba5caa02",
+        "release_id": "album-laca-19146",
+        "usage_type": "insert",
+        "label": "",
+        "display_order": 20,
+        "evidence_refs": [
           "official-ending-anime-cinderella-gray-e03"
         ]
       },

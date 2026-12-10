@@ -2745,6 +2745,8 @@
             "official-story-anime-rttt-e01",
             "official-ending-anime-rttt-e01"
           ],
+          "summary_ja": "クラシック三冠の初戦、皐月賞が近づく。注目を集めるナリタトップロードとアドマイヤベガが準備を進めるなか、テイエムオペラオーも初めての大舞台に向けて闘志を燃やす。",
+          "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
           "summary_zh": "经典三冠赛的首战皋月赏即将到来。被看好的成田路和爱慕织姬做好了准备，而好歌剧也燃起了对首次大赛的斗志。",
           "stills": [
             {
@@ -2769,6 +2771,8 @@
           "cover_source_ref": "official-story-anime-rttt-e01"
         },
         "2": {
+          "summary_ja": "皐月賞を制したのはテイエムオペラオーだった。日本ダービーまで残された時間は六週間。亡き妹の願いを胸に走るアドマイヤベガ、力を示そうとするテイエムオペラオー、トレーナーとの約束を胸に挑み続けるナリタトップロードの夏が始まる。",
+          "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
           "summary_zh": "皋月赏由好歌剧夺冠。距离日本德比还有六周，爱慕织姬把亡妹的愿望牢记在心；好歌剧期盼展现自己，成田路则带着对训练员的约定继续挑战。",
           "source_refs": [
             "official-story-anime-rttt-e02",
@@ -2804,6 +2808,8 @@
           "cover_source_ref": "official-story-anime-rttt-e02"
         },
         "3": {
+          "summary_ja": "夏合宿を迎えても、ナリタトップロードはダービーでの敗戦から自信を失ったままだった。トレーナーは彼女を立ち直らせようと試み、三人のライバルはそれぞれに走り続ける理由を探していく。",
+          "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
           "summary_zh": "夏季集训中，成田路仍因德比落败而失去自信。训练员试着让她重新振作，三位劲敌各自寻找继续奔跑的理由。",
           "source_refs": [
             "official-story-anime-rttt-e03",
@@ -2839,6 +2845,8 @@
           "cover_source_ref": "official-story-anime-rttt-e03"
         },
         "4": {
+          "summary_ja": "夏合宿のなかで、ナリタトップロードは再び自信を取り戻していく。秋の菊花賞が迫るなか、仲間たちの支えを受けて三冠最後の一戦へ挑む。",
+          "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
           "summary_zh": "成田路在集训中重新找回信心。秋天的菊花赏临近，伙伴们的支持伴随她走上赛场，向三冠赛的最后一战发起挑战。",
           "source_refs": [
             "official-story-anime-rttt-e04",
@@ -3030,7 +3038,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e01-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/e35b2391bd124f0bbf66e761aebf1abc/%231-1.png",
           "cover_source_ref": "official-story-anime-s3-e01",
-          "title_zh": "憧憬的景色"
+          "title_zh": "憧憬的景色",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-10-05",
+              "display": "2023-10-05 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "2": {
           "summary_ja": "ドゥラメンテに惨敗してしまったキタサンは、自信を失い落ち込んだ日々を過ごしていた。\nテイオーのようなキラキラ輝くウマ娘になれないかもしれない……そんな気持ちを抱いたまま、トレーニングを続けるキタサン。\nそんなある日、キタサンの耳にあるニュースが飛び込む。\n",
@@ -3119,7 +3136,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e02-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/589a5ef534da4558bd5cbd4ffae279a5/%232-1.png",
           "cover_source_ref": "official-story-anime-s3-e02",
-          "title_zh": "起跑线"
+          "title_zh": "起跑线",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-10-12",
+              "display": "2023-10-12 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "3": {
           "summary_ja": "菊花賞に勝ったキタサンは有マ記念に出走することに。\n憧れのレースに出られると喜ぶその一方で、ゴールドシップは柄にもなく思いつめた様子でいた。\nレースも差し迫った冬のある日、突如記者会見を開いたゴールドシップは驚きの発表をする。",
@@ -3210,7 +3236,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e03-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4def86a78cdc4b43a04690f1cc0031ac/%233-1.png",
           "cover_source_ref": "official-story-anime-s3-e03",
-          "title_zh": "梦想不会终结"
+          "title_zh": "梦想不会终结",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-10-19",
+              "display": "2023-10-19 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "4": {
           "summary_ja": "直近のレースで２着、３着と惜敗の続いたキタサン。\n自分にはレースに勝ち切るための何かが足りないと思い悩み、ナイスネイチャに相談していると、ひょんなことから自分の長所は丈夫な体だと気付く。\n早速トレーナーに頼み込み、キタサンはかつてない猛特訓を始めるが……",
@@ -3276,7 +3311,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e04-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4da58080fb1349b2ae255edd9a00c56d/%234-1.png",
           "cover_source_ref": "official-story-anime-s3-e04",
-          "title_zh": "只属于我的光芒"
+          "title_zh": "只属于我的光芒",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-10-26",
+              "display": "2023-10-26 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "5": {
           "summary_ja": "天皇賞（春）に勝利し、少しずつ自信を持ち始めたキタサン。\nしかし、次走の宝塚記念にドゥラメンテも出走するというニュースを耳にし、せっかくの自信が揺らいでしまう。\n＜スピカ＞のメンバーに背中を押され、前向きな気持ちを取り戻すキタサンだったが、ドゥラメンテとばったり鉢合わせてしまい――",
@@ -3365,7 +3409,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e05-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/a6e6aed2951543f3a511916f1057079a/%235-1.png",
           "cover_source_ref": "official-story-anime-s3-e05",
-          "title_zh": "证明自己"
+          "title_zh": "证明自己",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-11-02",
+              "display": "2023-11-02 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "6": {
           "summary_ja": "サトノ家の悲願、ＧⅠ勝利……その期待を背負うウマ娘・サトノダイヤモンドは、十分な素質と実力を持ちながらも、あと少しのところで勝ちきれないレースが続いていた。\n『サトノのウマ娘はＧⅠに勝てない』――そんな言葉に抗おうと、ダイヤはジンクス破りの特訓を始める。",
@@ -3454,7 +3507,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e06-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/0f1409912aea4f36a9e2e329b517c803/%236-1.png",
           "cover_source_ref": "official-story-anime-s3-e06",
-          "title_zh": "钻石"
+          "title_zh": "钻石",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-11-09",
+              "display": "2023-11-09 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "7": {
           "summary_ja": "有マ記念のファン投票に選ばれたキタサンとダイヤ。\nふたりは幼い頃に見たトウカイテイオーの有マ記念に感動し、いつかこんな大きなレースで一緒に走ろうと約束していた。\nお互い強い思いを胸に、運命のレースのゲートが開く。",
@@ -3546,7 +3608,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e07-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/30a209ef7bc2423d8544005498f59415/%237-1.png",
           "cover_source_ref": "official-story-anime-s3-e07",
-          "title_zh": "属于我们的有马纪念"
+          "title_zh": "属于我们的有马纪念",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-11-16",
+              "display": "2023-11-16 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "8": {
           "summary_ja": "新年を迎え、ダイヤと初詣に出かけたキタサン。\nダイヤの願いが、凱旋門賞に勝利して日本のウマ娘界に貢献したいというものと知る。\nそんなダイヤに、いつかのドゥラメンテの姿を重ね見るキタサン。\n勝利の先にあるものを見ているふたりと、目標を持てないでいる自分との差に落ち込むキタサンだったが……",
@@ -3612,7 +3683,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e08-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4fcdb4ec52c741a685322b1625d33d8a/%238-1.png",
           "cover_source_ref": "official-story-anime-s3-e08",
-          "title_zh": "一直存在之物"
+          "title_zh": "一直存在之物",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-11-23",
+              "display": "2023-11-23 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "9": {
           "summary_ja": "ある朝突然、キタサンはダイヤを誘って旅に出る。\nじゃんけんで行先を決めながらの目的地のない旅。\n道中で観光をしたり、おやつを食べたりとあてのない旅を楽しんだふたりは、最後に夕日の沈む灯台へとたどり着く。\n茜色に染まる岬でキタサンはダイヤに、胸に抱えたある思いを告白する。",
@@ -3701,7 +3781,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e09-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4f42ca59b3a2485ab6b0882749f66a83/%239-1.png",
           "cover_source_ref": "official-story-anime-s3-e09",
-          "title_zh": "被迫近的热浪推动"
+          "title_zh": "被迫近的热浪推动",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-11-30",
+              "display": "2023-11-30 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "10": {
           "summary_ja": "地域と学園の合同イベントの実行委員長となったキタサン。\n人々の賑わいと沢山の笑顔に包まれた光景を目にして喜んでいたキタサンは、学園の一角でドゥラメンテと出会う。\nドゥラメンテとの語らいの中、キタサンの胸にある感情が芽生え始める。",
@@ -3790,7 +3879,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e10-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/e5b6c1bce5214343bc36c0462fa9c340/%2310-1.png",
           "cover_source_ref": "official-story-anime-s3-e10",
-          "title_zh": "祭典"
+          "title_zh": "祭典",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-12-07",
+              "display": "2023-12-07 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "11": {
           "summary_ja": "凱旋門賞に向けてフランスに旅立つダイヤ。\n見送りに行ったキタサンはどこか上の空。\nその理由は、宝塚記念以来、自分の体がイメージ通りに動かないという戸惑いからだった。\n大丈夫だと自分に言い聞かせながら、トレーニングを続けるキタサンだったが……",
@@ -3880,7 +3978,16 @@
           ],
           "cover": "/uma_tools/img/anime/stills/anime-s3-e11-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/b1eb01a62e8e44acb16c9bbcd1f48409/%2311-1.png",
-          "cover_source_ref": "official-story-anime-s3-e11"
+          "cover_source_ref": "official-story-anime-s3-e11",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-12-14",
+              "display": "2023-12-14 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "12": {
           "summary_ja": "マスコミを集めて会見を開いたキタサンはある決意を発表する。\n多くのファンやウマ娘たちが驚きながらも、そのことを受け入れていく中、キタサンの同期であるシュヴァルグランは消化できない複雑な思いを抱えていた。",
@@ -3971,7 +4078,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e12-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/0de1560b04ef4676bede7ebc93f758c1/%2312-1.png",
           "cover_source_ref": "official-story-anime-s3-e12",
-          "title_zh": "北部玄驹"
+          "title_zh": "北部玄驹",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-12-21",
+              "display": "2023-12-21 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         },
         "13": {
           "summary_ja": "ラストランの有マ記念を目前にしたキタサンは激しいトレーニングを続けていた。\n必死に走るキタサンの姿は、周囲のウマ娘の心にも火をつけていく。\n仲間たちに見送られ、多くのファンの興奮と熱気に包まれる中での最後の有マ記念。\n全力で走り続けてきた先に、キタサンが見た景色は――\n",
@@ -4062,7 +4178,16 @@
           "cover": "/uma_tools/img/anime/stills/anime-s3-e13-01.webp",
           "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/6c003990d7e94f0c9845016b33eb0509/%2313-1.png",
           "cover_source_ref": "official-story-anime-s3-e13",
-          "title_zh": "然后，属于你的……"
+          "title_zh": "然后，属于你的……",
+          "dates": [
+            {
+              "label": "TOKYO MX・BS11放送",
+              "date": "2023-12-28",
+              "display": "2023-12-28 24:00",
+              "timezone": "JST"
+            }
+          ],
+          "dates_provenance": "official_episode_story_and_broadcast_schedule"
         }
       }
     },
@@ -6843,7 +6968,6 @@
           "summary_zh": "樱花桂冠为了万圣节的变装大赛干劲十足。另一方面，为如何享受万圣节而烦恼的樱花千岁王，四处参观大家的准备情况。",
           "duration": "",
           "source_refs": [
-            "runtime-entity-localizations-anime-umayuru-fullgate-e04",
             "official-auto-anime-umayuru-fullgate-e04",
             "official-fullgate-premiere",
             "official-ending-anime-umayuru-fullgate-e04"

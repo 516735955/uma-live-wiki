@@ -291,9 +291,22 @@ def build() -> tuple[dict[str, Any], dict[str, Any]]:
     units = expand_units(list(documents["units.json"].get("series") or []), works_by_id)
     units = [{**unit, "music_cues": [{**cue, "usage_type": music_usage(cue.get("usage_type"))}
               for cue in unit["music_cues"]]} if unit.get("music_cues") else unit for unit in units]
+    relations = accepted_relations(documents["relations.json"].get("relations") or [])
+    episodes_with_credited_music = {row["source_id"] for row in relations
+                                    if row.get("source_type") == "anime_unit" and row.get("relation_type") == "uses_song"}
+    # Keep absence explicit in the catalog. An empty field is not proof that
+    # no Japanese synopsis or music exists; these states tell the UI and
+    # later editorial passes what still needs source-backed collection.
+    units = [{**unit,
+              **({"summary_ja_status": "unavailable"}
+                 if unit.get("status") == "released" and unit.get("summary_zh") and not unit.get("summary_ja") else {}),
+              **({"dates_status": "inferred_from_release_date"}
+                 if unit.get("status") == "released" and unit.get("release_date") and not unit.get("dates") else {}),
+              **({"music_cues_status": "credited_tracks" if unit["id"] in episodes_with_credited_music else "uncollected"}
+                 if unit.get("status") == "released" and not unit.get("music_cues") else {})}
+             for unit in units]
     resources = list(documents["watch_resources.json"].get("resources") or [])
     endings = documents["ending_credits.json"].get("episodes") or []
-    relations = accepted_relations(documents["relations.json"].get("relations") or [])
     relations = [{**row, "usage_type_raw": row["usage_type"], "usage_type": music_usage(row["usage_type"])}
                  if row.get("relation_type") == "uses_song" and row.get("usage_type") != music_usage(row.get("usage_type"))
                  else row for row in relations]

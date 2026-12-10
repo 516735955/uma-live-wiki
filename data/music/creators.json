@@ -2497,6 +2497,41 @@
       "aliases": [],
       "type": "person",
       "affiliations": []
+    },
+    {
+      "id": "creator-im-lab-7fb4195f55",
+      "name": "IM.Lab",
+      "aliases": [],
+      "type": "person",
+      "affiliations": []
+    },
+    {
+      "id": "creator-utamaro-movement-8aea75f239",
+      "name": "UTAMARO Movement",
+      "aliases": [],
+      "type": "person",
+      "affiliations": []
+    },
+    {
+      "id": "creator-2734455151",
+      "name": "中村 博",
+      "aliases": [],
+      "type": "person",
+      "affiliations": []
+    },
+    {
+      "id": "creator-db2ecb54ba",
+      "name": "斎木達彦",
+      "aliases": [],
+      "type": "person",
+      "affiliations": []
+    },
+    {
+      "id": "creator-6dd460b377",
+      "name": "長田健吾",
+      "aliases": [],
+      "type": "person",
+      "affiliations": []
     }
   ]
 }

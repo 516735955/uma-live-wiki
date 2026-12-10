@@ -611,7 +611,11 @@ export function createEvents(deps) {
 
   function onEventImageError(ev, event) {
     const image = ev && ev.target;
-    if (image) window.UmaMedia.fallback(image, '/uma_tools/img/event-covers/onsite.svg');
+    const fallback = event?.image_fallback || '/uma_tools/img/event-covers/onsite.svg';
+    if (image && image.dataset.eventFallback !== fallback) {
+      image.dataset.eventFallback = fallback;
+      window.UmaMedia.fallback(image, fallback);
+    }
   }
 
   function loadEvents(params) {

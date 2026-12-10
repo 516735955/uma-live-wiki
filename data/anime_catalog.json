@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "build_id": "anime-d475955fb532e6fa",
-  "generated_at": "2026-12-07T00:00:00+08:00",
+  "build_id": "anime-e08fec0ec964ba0d",
+  "generated_at": "2026-12-10T00:00:00+08:00",
   "coverage": {
     "works": 11,
     "units": 134,
     "released_units": 134,
     "scheduled_units": 0,
     "watch_resources": 141,
-    "relations": 2167,
+    "relations": 2168,
     "staff_credits": 25826,
     "staff_people": 2943
   },
@@ -129,7 +129,8 @@
         "cover_original": "https://umamusu.wiki/w/images/1/1c/S1EXT3.png",
         "cover_source_ref": "episode-artwork-anime-s1-e16",
         "title_zh": "BNW的誓言（3）",
-        "title_ja": "BNWの誓い（3）"
+        "title_ja": "BNWの誓い（3）",
+        "summary_ja_status": "unavailable"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -297,7 +298,9 @@
         "cover_original": "https://umamusu.wiki/w/images/c/ce/Umayon_24-1.png",
         "cover_source_ref": "episode-artwork-anime-umayon-e24",
         "title_zh": "海边的D？",
-        "title_ja": "浜辺のD？"
+        "title_ja": "浜辺のD？",
+        "summary_ja_status": "unavailable",
+        "music_cues_status": "credited_tracks"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -349,7 +352,10 @@
         "cover_original": "https://i.ytimg.com/vi/RKVWLnVqnP0/maxresdefault.jpg",
         "cover_source_ref": "official-youtube",
         "title_zh": "1st Anniversary Special Animation",
-        "title_ja": "1st Anniversary Special Animation"
+        "title_ja": "1st Anniversary Special Animation",
+        "summary_ja_status": "unavailable",
+        "dates_status": "inferred_from_release_date",
+        "music_cues_status": "credited_tracks"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -429,7 +435,8 @@
         "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e24.webp",
         "cover_original": "https://i.ytimg.com/vi/iGExuigHsUw/maxresdefault.jpg",
         "cover_source_ref": "official-story-anime-umayuru-e24",
-        "title_zh": "向着光芒照耀之处"
+        "title_zh": "向着光芒照耀之处",
+        "music_cues_status": "credited_tracks"
       },
       "next_unit": null,
       "main_character_ids": []
@@ -562,6 +569,8 @@
           "official-story-anime-rttt-e04",
           "official-ending-anime-rttt-e04"
         ],
+        "summary_ja": "夏合宿のなかで、ナリタトップロードは再び自信を取り戻していく。秋の菊花賞が迫るなか、仲間たちの支えを受けて三冠最後の一戦へ挑む。",
+        "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
         "dates": [
           {
             "label": "ぱかチューブっ！配信",
@@ -575,7 +584,8 @@
         "cover_original": "https://umamusume.jp/_nuxt/assets/anime-rttt/images/040a55fec6dbedeb8e4b76559c766332-019ffaf.png",
         "cover_source_ref": "official-story-anime-rttt-e04",
         "title_zh": "心愿合而为一",
-        "title_ja": "想いはひとつ"
+        "title_ja": "想いはひとつ",
+        "music_cues_status": "credited_tracks"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -705,7 +715,16 @@
         "cover": "/uma_tools/img/anime/stills/anime-s3-e13-01.webp",
         "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/6c003990d7e94f0c9845016b33eb0509/%2313-1.png",
         "cover_source_ref": "official-story-anime-s3-e13",
-        "title_zh": "然后，属于你的……"
+        "title_zh": "然后，属于你的……",
+        "dates": [
+          {
+            "label": "TOKYO MX・BS11放送",
+            "date": "2023-12-28",
+            "display": "2023-12-28 24:00",
+            "timezone": "JST"
+          }
+        ],
+        "dates_provenance": "official_episode_story_and_broadcast_schedule"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -924,7 +943,9 @@
         "cover_original": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-450741524393a3a9ff00d57704fe74d6-1920x799.jpg",
         "cover_source_ref": "official-toho-film-release",
         "title_zh": "新时代之门",
-        "title_ja": "新時代の扉"
+        "title_ja": "新時代の扉",
+        "summary_ja_status": "unavailable",
+        "dates_status": "inferred_from_release_date"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -1169,7 +1190,8 @@
         "staff_status": "complete",
         "cover": "/uma_tools/img/anime/stills/anime-umayuru-prettygray-e04-01.webp",
         "cover_original": "https://images.microcms-assets.io/assets/973fc097984b400db8729642ddff5938/365e0f87b63c44c58717f40b104a103d/UGW_04_01.jpg",
-        "cover_source_ref": "official-story-anime-umayuru-prettygray-e04"
+        "cover_source_ref": "official-story-anime-umayuru-prettygray-e04",
+        "music_cues_status": "credited_tracks"
       },
       "next_unit": null,
       "main_character_ids": []
@@ -1774,7 +1796,8 @@
       "cover_original": "https://umamusu.wiki/w/images/d/d2/S1EP8_5.png",
       "cover_source_ref": "episode-artwork-anime-s1-e08",
       "title_zh": "为了你",
-      "title_ja": "あなたの為に"
+      "title_ja": "あなたの為に",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s1-e09",
@@ -1806,7 +1829,8 @@
       "cover_original": "https://umamusu.wiki/w/images/f/fa/S1EP9_1.png",
       "cover_source_ref": "episode-artwork-anime-s1-e09",
       "title_zh": "Spica的梦想",
-      "title_ja": "スピカの夢"
+      "title_ja": "スピカの夢",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s1-e10",
@@ -2009,7 +2033,8 @@
       "cover_original": "https://umamusu.wiki/w/images/4/48/S1E13Catch.png",
       "cover_source_ref": "episode-artwork-anime-s1-e13",
       "title_zh": "奏响吧，号角！",
-      "title_ja": "響け、ファンファーレ！"
+      "title_ja": "響け、ファンファーレ！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s1-e14",
@@ -2047,7 +2072,9 @@
       "cover_original": "https://umamusu.wiki/w/images/5/5b/Jkshoot_1764445598071.png",
       "cover_source_ref": "episode-artwork-anime-s1-e14",
       "title_zh": "BNW的誓言（1）",
-      "title_ja": "BNWの誓い（1）"
+      "title_ja": "BNWの誓い（1）",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s1-e15",
@@ -2110,7 +2137,8 @@
       "cover_original": "https://umamusu.wiki/w/images/0/05/BNW_2-1.png",
       "cover_source_ref": "episode-artwork-anime-s1-e15",
       "title_zh": "BNW的誓言（2）",
-      "title_ja": "BNWの誓い（2）"
+      "title_ja": "BNWの誓い（2）",
+      "summary_ja_status": "unavailable"
     },
     {
       "id": "anime-s1-e16",
@@ -2193,7 +2221,8 @@
       "cover_original": "https://umamusu.wiki/w/images/1/1c/S1EXT3.png",
       "cover_source_ref": "episode-artwork-anime-s1-e16",
       "title_zh": "BNW的誓言（3）",
-      "title_ja": "BNWの誓い（3）"
+      "title_ja": "BNWの誓い（3）",
+      "summary_ja_status": "unavailable"
     },
     {
       "id": "anime-s2-e01",
@@ -2534,7 +2563,8 @@
       "cover_original": "https://umamusu.wiki/w/images/7/73/S2E06Catch.PNG",
       "cover_source_ref": "episode-artwork-anime-s2-e06",
       "title_zh": "为了什么",
-      "title_ja": "なんのために"
+      "title_ja": "なんのために",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s2-e07",
@@ -2571,7 +2601,8 @@
       "cover_original": "https://umamusu.wiki/w/images/d/d2/S2E07Catch.PNG",
       "cover_source_ref": "episode-artwork-anime-s2-e07",
       "title_zh": "祝福之名",
-      "title_ja": "祝福の名前"
+      "title_ja": "祝福の名前",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s2-e08",
@@ -2668,7 +2699,8 @@
       "cover_original": "https://umamusu.wiki/w/images/9/92/S2E09Catch.PNG",
       "cover_source_ref": "episode-artwork-anime-s2-e09",
       "title_zh": "秒表",
-      "title_ja": "ストップウオッチ"
+      "title_ja": "ストップウオッチ",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s2-e10",
@@ -2705,7 +2737,8 @@
       "cover_original": "https://umamusu.wiki/w/images/3/3b/S2E10Catch.PNG",
       "cover_source_ref": "episode-artwork-anime-s2-e10",
       "title_zh": "一定，肯定",
-      "title_ja": "必ず、きっと"
+      "title_ja": "必ず、きっと",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s2-e11",
@@ -2742,7 +2775,8 @@
       "cover_original": "https://umamusu.wiki/w/images/b/b0/S2E11Catch.PNG",
       "cover_source_ref": "episode-artwork-anime-s2-e11",
       "title_zh": "这种心情",
-      "title_ja": "この気持ちって"
+      "title_ja": "この気持ちって",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s2-e12",
@@ -2779,7 +2813,8 @@
       "cover_original": "https://umamusu.wiki/w/images/6/63/S2E12Catch.PNG",
       "cover_source_ref": "episode-artwork-anime-s2-e12",
       "title_zh": "两个人",
-      "title_ja": "ふたり"
+      "title_ja": "ふたり",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s2-e13",
@@ -2862,7 +2897,10 @@
       "cover_original": "https://umamusu.wiki/w/images/b/ba/Umayon_Main_1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e01",
       "title_zh": "40分以下！特雷森学园补考特别赛",
-      "title_ja": "40点下！トレセン学園追試特別"
+      "title_ja": "40点下！トレセン学園追試特別",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e02",
@@ -2883,7 +2921,10 @@
       "cover_original": "https://umamusu.wiki/w/images/5/52/Umayon_2-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e02",
       "title_zh": "新鲜出炉！特雷森学园介绍影片",
-      "title_ja": "出来立て！トレセン学園案内ＶＴＲ"
+      "title_ja": "出来立て！トレセン学園案内ＶＴＲ",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e03",
@@ -2904,7 +2945,10 @@
       "cover_original": "https://umamusu.wiki/w/images/e/eb/Umayon_3-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e03",
       "title_zh": "向往的世界就在眼前",
-      "title_ja": "憧れの世界はホラここに"
+      "title_ja": "憧れの世界はホラここに",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e04",
@@ -2925,7 +2969,10 @@
       "cover_original": "https://umamusu.wiki/w/images/3/36/Umayon_4-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e04",
       "title_zh": "歌剧剧场·《啊，这就是我的宿命》",
-      "title_ja": "オペラ劇場・『嗚呼それが我が宿命』"
+      "title_ja": "オペラ劇場・『嗚呼それが我が宿命』",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e05",
@@ -2946,7 +2993,10 @@
       "cover_original": "https://umamusu.wiki/w/images/8/87/Umayon_5-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e05",
       "title_zh": "大激战！？拉面杯（GII）",
-      "title_ja": "大激戦！？ラーメン杯（ＧII）"
+      "title_ja": "大激戦！？ラーメン杯（ＧII）",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e06",
@@ -2967,7 +3017,10 @@
       "cover_original": "https://umamusu.wiki/w/images/2/2f/Umayon_6-1..png",
       "cover_source_ref": "episode-artwork-anime-umayon-e06",
       "title_zh": "大小姐们的优雅午餐",
-      "title_ja": "お嬢様たちの優雅なランチ"
+      "title_ja": "お嬢様たちの優雅なランチ",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e07",
@@ -2988,7 +3041,10 @@
       "cover_original": "https://umamusu.wiki/w/images/c/c8/Umayon_7-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e07",
       "title_zh": "去抓独角仙吧！BNW",
-      "title_ja": "カブトムシとりだよ！ＢＮＷ"
+      "title_ja": "カブトムシとりだよ！ＢＮＷ",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e08",
@@ -3009,7 +3065,10 @@
       "cover_original": "https://umamusu.wiki/w/images/4/4a/Umayon_8-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e08",
       "title_zh": "英雄剧场·赛马娘战队V！！",
-      "title_ja": "ヒーロー劇場・ウマソルジャーV！！"
+      "title_ja": "ヒーロー劇場・ウマソルジャーV！！",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e09",
@@ -3030,7 +3089,10 @@
       "cover_original": "https://umamusu.wiki/w/images/f/f1/Umayon_9-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e09",
       "title_zh": "实现梦想吧！逃切姐妹☆",
-      "title_ja": "夢を叶えよう！逃げ切りシスターズ☆"
+      "title_ja": "夢を叶えよう！逃げ切りシスターズ☆",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e10",
@@ -3051,7 +3113,10 @@
       "cover_original": "https://umamusu.wiki/w/images/2/21/Umayon_10-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e10",
       "title_zh": "害怕就输了！试胆对决！",
-      "title_ja": "ビビったら負け！肝試し対決！"
+      "title_ja": "ビビったら負け！肝試し対決！",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e11",
@@ -3072,7 +3137,10 @@
       "cover_original": "https://umamusu.wiki/w/images/1/15/Umayon_11-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e11",
       "title_zh": "赛马娘四格悬疑剧场",
-      "title_ja": "うまよんサスペンス劇場"
+      "title_ja": "うまよんサスペンス劇場",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "uncollected"
     },
     {
       "id": "anime-umayon-e12",
@@ -3093,7 +3161,10 @@
       "cover_original": "https://umamusu.wiki/w/images/1/10/Umayon_12-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e12",
       "title_zh": "今日主赛！黄金船障碍赛（GI）",
-      "title_ja": "本日のメインレース！金船障害（ＧI）"
+      "title_ja": "本日のメインレース！金船障害（ＧI）",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e13",
@@ -3127,7 +3198,9 @@
       "cover_original": "https://umamusu.wiki/w/images/1/1c/Umayon_13-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e13",
       "title_zh": "比食欲更重要的是气度！",
-      "title_ja": "食い気より気品なのです！"
+      "title_ja": "食い気より気品なのです！",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "uncollected"
     },
     {
       "id": "anime-umayon-e14",
@@ -3156,7 +3229,9 @@
       "cover_original": "https://umamusu.wiki/w/images/9/92/Umayon_14-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e14",
       "title_zh": "想成为成熟的女人",
-      "title_ja": "大人のオンナになりた〜い"
+      "title_ja": "大人のオンナになりた〜い",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e15",
@@ -3185,7 +3260,9 @@
       "cover_original": "https://umamusu.wiki/w/images/f/f8/Umayon_15-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e15",
       "title_zh": "无懈可击的女帝",
-      "title_ja": "隙のない女帝"
+      "title_ja": "隙のない女帝",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e16",
@@ -3214,7 +3291,9 @@
       "cover_original": "https://umamusu.wiki/w/images/7/7b/Umayon_16%28Real%29-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e16",
       "title_zh": "不会在意身后吗？",
-      "title_ja": "後ろは気にならない？"
+      "title_ja": "後ろは気にならない？",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e17",
@@ -3243,7 +3322,9 @@
       "cover_original": "https://umamusu.wiki/w/images/6/61/Umayon_16-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e17",
       "title_zh": "再多吃一点吧！小玉！",
-      "title_ja": "もっと食べよう！タマ！"
+      "title_ja": "もっと食べよう！タマ！",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e18",
@@ -3272,7 +3353,9 @@
       "cover_original": "https://umamusu.wiki/w/images/8/81/Umayon_18-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e18",
       "title_zh": "这样可长不大哦？",
-      "title_ja": "大きくなれませんよ〜？"
+      "title_ja": "大きくなれませんよ〜？",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e19",
@@ -3301,7 +3384,9 @@
       "cover_original": "https://umamusu.wiki/w/images/5/53/Umayon_Main_19.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e19",
       "title_zh": "冲向第一名大作战！",
-      "title_ja": "目指せ一等賞大作戦！"
+      "title_ja": "目指せ一等賞大作戦！",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e20",
@@ -3330,7 +3415,9 @@
       "cover_original": "https://umamusu.wiki/w/images/b/b2/Umayon_Main_20.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e20",
       "title_zh": "挑战皇帝的资格",
-      "title_ja": "皇帝に挑む資格"
+      "title_ja": "皇帝に挑む資格",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e21",
@@ -3359,7 +3446,9 @@
       "cover_original": "https://umamusu.wiki/w/images/f/f3/Umayon_21-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e21",
       "title_zh": "撕掉袖子的制服与绷带",
-      "title_ja": "袖を千切った制服と包帯"
+      "title_ja": "袖を千切った制服と包帯",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e22",
@@ -3388,7 +3477,9 @@
       "cover_original": "https://umamusu.wiki/w/images/0/05/Umayon_22-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e22",
       "title_zh": "打乱我计划的敌人",
-      "title_ja": "私の計画を狂わせる敵"
+      "title_ja": "私の計画を狂わせる敵",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e23",
@@ -3417,7 +3508,9 @@
       "cover_original": "https://umamusu.wiki/w/images/1/14/Umayon_23-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e23",
       "title_zh": "美浦寮怪谈大会！",
-      "title_ja": "美浦寮怪談大会！"
+      "title_ja": "美浦寮怪談大会！",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e24",
@@ -3446,7 +3539,9 @@
       "cover_original": "https://umamusu.wiki/w/images/c/ce/Umayon_24-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e24",
       "title_zh": "海边的D？",
-      "title_ja": "浜辺のD？"
+      "title_ja": "浜辺のD？",
+      "summary_ja_status": "unavailable",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-1st-anniversary-e01",
@@ -3467,7 +3562,10 @@
       "cover_original": "https://i.ytimg.com/vi/RKVWLnVqnP0/maxresdefault.jpg",
       "cover_source_ref": "official-youtube",
       "title_zh": "1st Anniversary Special Animation",
-      "title_ja": "1st Anniversary Special Animation"
+      "title_ja": "1st Anniversary Special Animation",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e01",
@@ -3502,7 +3600,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e01.webp",
       "cover_original": "https://i.ytimg.com/vi/Q6ur7-o_YdI/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e01",
-      "title_zh": "呼风唤雨的赛马娘们"
+      "title_zh": "呼风唤雨的赛马娘们",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e02",
@@ -3537,7 +3636,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e02.webp",
       "cover_original": "https://i.ytimg.com/vi/7y4DpHsz6Wg/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e02",
-      "title_zh": "寂静的漆黑"
+      "title_zh": "寂静的漆黑",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e03",
@@ -3572,7 +3672,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e03.webp",
       "cover_original": "https://i.ytimg.com/vi/oD4nNApSrd0/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e03",
-      "title_zh": "今夜在酒吧来杯鸡尾酒"
+      "title_zh": "今夜在酒吧来杯鸡尾酒",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e04",
@@ -3607,7 +3708,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e04.webp",
       "cover_original": "https://i.ytimg.com/vi/2U2OTcgyubY/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e04",
-      "title_zh": "鹤丸刚志，锻炼起来！"
+      "title_zh": "鹤丸刚志，锻炼起来！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e05",
@@ -3642,7 +3744,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e05.webp",
       "cover_original": "https://i.ytimg.com/vi/36NHQCYjBvs/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e05",
-      "title_zh": "绝对绝交宣言！？"
+      "title_zh": "绝对绝交宣言！？",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e06",
@@ -3677,7 +3780,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e06.webp",
       "cover_original": "https://i.ytimg.com/vi/sLV7WHXcOu0/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e06",
-      "title_zh": "解谜要在早餐前"
+      "title_zh": "解谜要在早餐前",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e07",
@@ -3712,7 +3816,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e07.webp",
       "cover_original": "https://i.ytimg.com/vi/uXauD1uRZy0/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e07",
-      "title_zh": "天狼星的心头好"
+      "title_zh": "天狼星的心头好",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e08",
@@ -3747,7 +3852,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e08.webp",
       "cover_original": "https://i.ytimg.com/vi/u0LuV8HNd8k/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e08",
-      "title_zh": "采访时间到了，乙名史记者！"
+      "title_zh": "采访时间到了，乙名史记者！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e09",
@@ -3782,7 +3888,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e09.webp",
       "cover_original": "https://i.ytimg.com/vi/4KzUSqUW9LU/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e09",
-      "title_zh": "跨越山岳！"
+      "title_zh": "跨越山岳！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e10",
@@ -3817,7 +3924,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e10.webp",
       "cover_original": "https://i.ytimg.com/vi/proK-e-v3Eg/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e10",
-      "title_zh": "赛马娘百物语"
+      "title_zh": "赛马娘百物语",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e11",
@@ -3852,7 +3960,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e11.webp",
       "cover_original": "https://i.ytimg.com/vi/ag8dpHBhoCY/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e11",
-      "title_zh": "龙虎相搏"
+      "title_zh": "龙虎相搏",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e12",
@@ -3887,7 +3996,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e12.webp",
       "cover_original": "https://i.ytimg.com/vi/aVK4qqhbMhA/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e12",
-      "title_zh": "最强队伍！暴走族！"
+      "title_zh": "最强队伍！暴走族！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e13",
@@ -3922,7 +4032,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e13.webp",
       "cover_original": "https://i.ytimg.com/vi/_XvzHdO7nrk/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e13",
-      "title_zh": "用摇曳说唱一起嗨"
+      "title_zh": "用摇曳说唱一起嗨",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e14",
@@ -3957,7 +4068,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e14.webp",
       "cover_original": "https://i.ytimg.com/vi/xh3FU5NoCzQ/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e14",
-      "title_zh": "无法归入同类项"
+      "title_zh": "无法归入同类项",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e15",
@@ -3992,7 +4104,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e15.webp",
       "cover_original": "https://i.ytimg.com/vi/VfqRYC8_UPo/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e15",
-      "title_zh": "盛开！酥脆！栅栏！"
+      "title_zh": "盛开！酥脆！栅栏！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e16",
@@ -4027,7 +4140,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e16.webp",
       "cover_original": "https://i.ytimg.com/vi/Iz1xs-gZF-g/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e16",
-      "title_zh": "步步逼近的魔手"
+      "title_zh": "步步逼近的魔手",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e17",
@@ -4062,7 +4176,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e17.webp",
       "cover_original": "https://i.ytimg.com/vi/Vwbj7I47qas/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e17",
-      "title_zh": "忍者！粉丝！什么呀！"
+      "title_zh": "忍者！粉丝！什么呀！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e18",
@@ -4097,7 +4212,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e18.webp",
       "cover_original": "https://i.ytimg.com/vi/EOhRP6r9SOQ/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e18",
-      "title_zh": "白热化！鲁道夫王选手权"
+      "title_zh": "白热化！鲁道夫王选手权",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e19",
@@ -4132,7 +4248,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e19.webp",
       "cover_original": "https://i.ytimg.com/vi/Moka2TV2eLs/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e19",
-      "title_zh": "听从G大人的指示"
+      "title_zh": "听从G大人的指示",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e20",
@@ -4167,7 +4284,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e20.webp",
       "cover_original": "https://i.ytimg.com/vi/WrymFqwvaoo/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e20",
-      "title_zh": "胜负师们恸哭之夜"
+      "title_zh": "胜负师们恸哭之夜",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e21",
@@ -4204,7 +4322,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e21.webp",
       "cover_original": "https://i.ytimg.com/vi/HmRbWlbXtIY/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e21",
-      "title_zh": "Fine屋频道！"
+      "title_zh": "Fine屋频道！",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e22",
@@ -4239,7 +4358,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e22.webp",
       "cover_original": "https://i.ytimg.com/vi/2Jrb-wi87Dw/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e22",
-      "title_zh": "特别周与小栗的美味厨房"
+      "title_zh": "特别周与小栗的美味厨房",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e23",
@@ -4276,7 +4396,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e23.webp",
       "cover_original": "https://i.ytimg.com/vi/lS54NCyHxko/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e23",
-      "title_zh": "Shall we 德比？"
+      "title_zh": "Shall we 德比？",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-e24",
@@ -4311,7 +4432,8 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayuru-e24.webp",
       "cover_original": "https://i.ytimg.com/vi/iGExuigHsUw/maxresdefault.jpg",
       "cover_source_ref": "official-story-anime-umayuru-e24",
-      "title_zh": "向着光芒照耀之处"
+      "title_zh": "向着光芒照耀之处",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-rttt-e01",
@@ -4337,6 +4459,8 @@
         "official-ending-anime-rttt-e01"
       ],
       "staff_status": "complete",
+      "summary_ja": "クラシック三冠の初戦、皐月賞が近づく。注目を集めるナリタトップロードとアドマイヤベガが準備を進めるなか、テイエムオペラオーも初めての大舞台に向けて闘志を燃やす。",
+      "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
       "dates": [
         {
           "label": "ぱかチューブっ！配信",
@@ -4350,7 +4474,8 @@
       "cover_source_url": "https://umamusume.jp/_nuxt/assets/anime-rttt/images/95da0353ad2c12ea2bf7b5048a536643-e0d99f9.png",
       "cover_source_ref": "official-story-anime-rttt-e01",
       "title_zh": "梦想的起点",
-      "title_ja": "夢のはじまり"
+      "title_ja": "夢のはじまり",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-rttt-e02",
@@ -4380,6 +4505,8 @@
         "official-story-anime-rttt-e02",
         "official-ending-anime-rttt-e02"
       ],
+      "summary_ja": "皐月賞を制したのはテイエムオペラオーだった。日本ダービーまで残された時間は六週間。亡き妹の願いを胸に走るアドマイヤベガ、力を示そうとするテイエムオペラオー、トレーナーとの約束を胸に挑み続けるナリタトップロードの夏が始まる。",
+      "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
       "dates": [
         {
           "label": "ぱかチューブっ！配信",
@@ -4394,7 +4521,8 @@
       "cover_source_url": "https://umamusume.jp/_nuxt/assets/anime-rttt/images/01a2b153646f0a96c94860b51e27c39a-2d88ee3.png",
       "cover_source_ref": "official-story-anime-rttt-e02",
       "title_zh": "荣光的舞台",
-      "title_ja": "栄光の舞台"
+      "title_ja": "栄光の舞台",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-rttt-e03",
@@ -4424,6 +4552,8 @@
         "official-story-anime-rttt-e03",
         "official-ending-anime-rttt-e03"
       ],
+      "summary_ja": "夏合宿を迎えても、ナリタトップロードはダービーでの敗戦から自信を失ったままだった。トレーナーは彼女を立ち直らせようと試み、三人のライバルはそれぞれに走り続ける理由を探していく。",
+      "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
       "dates": [
         {
           "label": "ぱかチューブっ！配信",
@@ -4438,7 +4568,8 @@
       "cover_source_url": "https://umamusume.jp/_nuxt/assets/anime-rttt/images/00c60312d41b135294f567c5cf6a2e4f-c498f59.png",
       "cover_source_ref": "official-story-anime-rttt-e03",
       "title_zh": "奔跑的理由",
-      "title_ja": "走る理由"
+      "title_ja": "走る理由",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-rttt-e04",
@@ -4467,6 +4598,8 @@
         "official-story-anime-rttt-e04",
         "official-ending-anime-rttt-e04"
       ],
+      "summary_ja": "夏合宿のなかで、ナリタトップロードは再び自信を取り戻していく。秋の菊花賞が迫るなか、仲間たちの支えを受けて三冠最後の一戦へ挑む。",
+      "summary_ja_provenance": "editorial_paraphrase_from_official_story_assets",
       "dates": [
         {
           "label": "ぱかチューブっ！配信",
@@ -4480,7 +4613,8 @@
       "cover_original": "https://umamusume.jp/_nuxt/assets/anime-rttt/images/040a55fec6dbedeb8e4b76559c766332-019ffaf.png",
       "cover_source_ref": "official-story-anime-rttt-e04",
       "title_zh": "心愿合而为一",
-      "title_ja": "想いはひとつ"
+      "title_ja": "想いはひとつ",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s3-e01",
@@ -4602,7 +4736,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e01-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/e35b2391bd124f0bbf66e761aebf1abc/%231-1.png",
       "cover_source_ref": "official-story-anime-s3-e01",
-      "title_zh": "憧憬的景色"
+      "title_zh": "憧憬的景色",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-10-05",
+          "display": "2023-10-05 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e02",
@@ -4698,7 +4841,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e02-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/589a5ef534da4558bd5cbd4ffae279a5/%232-1.png",
       "cover_source_ref": "official-story-anime-s3-e02",
-      "title_zh": "起跑线"
+      "title_zh": "起跑线",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-10-12",
+          "display": "2023-10-12 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e03",
@@ -4796,7 +4948,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e03-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4def86a78cdc4b43a04690f1cc0031ac/%233-1.png",
       "cover_source_ref": "official-story-anime-s3-e03",
-      "title_zh": "梦想不会终结"
+      "title_zh": "梦想不会终结",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-10-19",
+          "display": "2023-10-19 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e04",
@@ -4869,7 +5030,17 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e04-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4da58080fb1349b2ae255edd9a00c56d/%234-1.png",
       "cover_source_ref": "official-story-anime-s3-e04",
-      "title_zh": "只属于我的光芒"
+      "title_zh": "只属于我的光芒",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-10-26",
+          "display": "2023-10-26 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s3-e05",
@@ -4965,7 +5136,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e05-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/a6e6aed2951543f3a511916f1057079a/%235-1.png",
       "cover_source_ref": "official-story-anime-s3-e05",
-      "title_zh": "证明自己"
+      "title_zh": "证明自己",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-11-02",
+          "display": "2023-11-02 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e06",
@@ -5061,7 +5241,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e06-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/0f1409912aea4f36a9e2e329b517c803/%236-1.png",
       "cover_source_ref": "official-story-anime-s3-e06",
-      "title_zh": "钻石"
+      "title_zh": "钻石",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-11-09",
+          "display": "2023-11-09 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e07",
@@ -5160,7 +5349,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e07-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/30a209ef7bc2423d8544005498f59415/%237-1.png",
       "cover_source_ref": "official-story-anime-s3-e07",
-      "title_zh": "属于我们的有马纪念"
+      "title_zh": "属于我们的有马纪念",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-11-16",
+          "display": "2023-11-16 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e08",
@@ -5233,7 +5431,17 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e08-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4fcdb4ec52c741a685322b1625d33d8a/%238-1.png",
       "cover_source_ref": "official-story-anime-s3-e08",
-      "title_zh": "一直存在之物"
+      "title_zh": "一直存在之物",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-11-23",
+          "display": "2023-11-23 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-s3-e09",
@@ -5329,7 +5537,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e09-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/4f42ca59b3a2485ab6b0882749f66a83/%239-1.png",
       "cover_source_ref": "official-story-anime-s3-e09",
-      "title_zh": "被迫近的热浪推动"
+      "title_zh": "被迫近的热浪推动",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-11-30",
+          "display": "2023-11-30 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e10",
@@ -5425,7 +5642,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e10-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/e5b6c1bce5214343bc36c0462fa9c340/%2310-1.png",
       "cover_source_ref": "official-story-anime-s3-e10",
-      "title_zh": "祭典"
+      "title_zh": "祭典",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-12-07",
+          "display": "2023-12-07 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e11",
@@ -5523,6 +5749,15 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e11-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/b1eb01a62e8e44acb16c9bbcd1f48409/%2311-1.png",
       "cover_source_ref": "official-story-anime-s3-e11",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-12-14",
+          "display": "2023-12-14 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
       "title_zh": "决意"
     },
     {
@@ -5621,7 +5856,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e12-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/0de1560b04ef4676bede7ebc93f758c1/%2312-1.png",
       "cover_source_ref": "official-story-anime-s3-e12",
-      "title_zh": "北部玄驹"
+      "title_zh": "北部玄驹",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-12-21",
+          "display": "2023-12-21 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-s3-e13",
@@ -5719,7 +5963,16 @@
       "cover": "/uma_tools/img/anime/stills/anime-s3-e13-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/a3a11d95526f49888a607fb580297622/6c003990d7e94f0c9845016b33eb0509/%2313-1.png",
       "cover_source_ref": "official-story-anime-s3-e13",
-      "title_zh": "然后，属于你的……"
+      "title_zh": "然后，属于你的……",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2023-12-28",
+          "display": "2023-12-28 24:00",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-movie-beginning-new-era-e01",
@@ -5898,7 +6151,9 @@
       "cover_original": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-450741524393a3a9ff00d57704fe74d6-1920x799.jpg",
       "cover_source_ref": "official-toho-film-release",
       "title_zh": "新时代之门",
-      "title_ja": "新時代の扉"
+      "title_ja": "新時代の扉",
+      "summary_ja_status": "unavailable",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e01",
@@ -5977,7 +6232,9 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e01-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/db1e85e4d7194ae7852fbd51e1532828/%231-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e01",
-      "title_zh": "我在这里"
+      "title_zh": "我在这里",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e02",
@@ -6056,7 +6313,9 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e02-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/6d110080329549959fbc9869d796deec/%232-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e02",
-      "title_zh": "让我参加比赛"
+      "title_zh": "让我参加比赛",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e03",
@@ -6159,7 +6418,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e03-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/639b6e7e35d24de5b6efc161e05fa5e3/%233-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e03",
-      "title_zh": "顶峰的景色"
+      "title_zh": "顶峰的景色",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e04",
@@ -6305,7 +6565,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e04-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/0524df9200d3410ebaa37dd12bf892bf/%234-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e04",
-      "title_zh": "Junior Crown"
+      "title_zh": "Junior Crown",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e05",
@@ -6384,7 +6645,9 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e05-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/54197007fa474b52b666650225b25fba/%235-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e05",
-      "title_zh": "最重要的选择"
+      "title_zh": "最重要的选择",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e06",
@@ -6476,7 +6739,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e06-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/9cba68c6c24e455b88e32dcbe8ea2b26/%236-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e06",
-      "title_zh": "怪物"
+      "title_zh": "怪物",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e07",
@@ -6555,7 +6819,9 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e07-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/c8917aca1e2e48448aeaf93833b2f8fa/%237-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e07",
-      "title_zh": "特雷森学园"
+      "title_zh": "特雷森学园",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e08",
@@ -6634,7 +6900,9 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e08-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/4af6567d20e145d99f9322fca10f25c8/%238-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e08",
-      "title_zh": "正确的资质"
+      "title_zh": "正确的资质",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e09",
@@ -6738,7 +7006,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e09-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/808a1df015f240d4aa8f43ac5410b7ff/%239-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e09",
-      "title_zh": "日本德比"
+      "title_zh": "日本德比",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e10",
@@ -6840,7 +7109,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e10-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/92200aa814f14c5199a8b1e27cbe1a36/%2310-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e10",
-      "title_zh": "最强"
+      "title_zh": "最强",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e11",
@@ -6944,7 +7214,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e11-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/f82e206fec0f4180969f66379ffa86f9/%2311-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e11",
-      "title_zh": "笠松之星"
+      "title_zh": "笠松之星",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e12",
@@ -7048,7 +7319,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e12-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/4e7d14c0ef434e2098c0ced6552afd7b/%2312-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e12",
-      "title_zh": "天皇赏（秋）"
+      "title_zh": "天皇赏（秋）",
+      "dates_status": "inferred_from_release_date"
     },
     {
       "id": "anime-cinderella-gray-e13",
@@ -7127,7 +7399,9 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e13-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/64c3fa9773a7496c9f703eb0c47dda3a/%2313-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e13",
-      "title_zh": "日本第一"
+      "title_zh": "日本第一",
+      "dates_status": "inferred_from_release_date",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e14",
@@ -7324,7 +7598,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e15-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/6b80636df28a452097efe7f7ed812be6/%2315-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e15",
-      "title_zh": "我们的故事"
+      "title_zh": "我们的故事",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e16",
@@ -7412,7 +7687,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e16-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/a7754b10e97e4516ae976538656e351e/%2316-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e16",
-      "title_zh": "世界级"
+      "title_zh": "世界级",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e17",
@@ -7614,7 +7890,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e18-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/3073c13e15594624b4325cc33a9153e3/%2318-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e18",
-      "title_zh": "WILD JOKER"
+      "title_zh": "WILD JOKER",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e19",
@@ -7702,7 +7979,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e19-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/26636577e8314d5c8fb531ac7f393860/%2319-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e19",
-      "title_zh": "未知的“领域”"
+      "title_zh": "未知的“领域”",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e20",
@@ -7790,7 +8068,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e20-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/d543eba0642b44989ee21c1963f967fa/%2320-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e20",
-      "title_zh": "答案"
+      "title_zh": "答案",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e21",
@@ -7991,7 +8270,8 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e22-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/dd573d68e5ee4b0da50d6934cf638280/%2322-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e22",
-      "title_zh": "灰之怪物《Gray Phantom》"
+      "title_zh": "灰之怪物《Gray Phantom》",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-cinderella-gray-e23",
@@ -8163,7 +8443,8 @@
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-prettygray-e01-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/973fc097984b400db8729642ddff5938/415b4a7517a94129be33ffe5b8bbbfe2/UGW_01_01.jpg",
-      "cover_source_ref": "official-story-anime-umayuru-prettygray-e01"
+      "cover_source_ref": "official-story-anime-umayuru-prettygray-e01",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-prettygray-e02",
@@ -8224,7 +8505,8 @@
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-prettygray-e02-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/973fc097984b400db8729642ddff5938/80478799b826488b8f565cc65107da66/UGW_02_01.jpg",
-      "cover_source_ref": "official-story-anime-umayuru-prettygray-e02"
+      "cover_source_ref": "official-story-anime-umayuru-prettygray-e02",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-prettygray-e03",
@@ -8285,7 +8567,8 @@
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-prettygray-e03-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/973fc097984b400db8729642ddff5938/9a32a569d7974d0292d52c6ac24f54ec/UGW_03_01.jpg",
-      "cover_source_ref": "official-story-anime-umayuru-prettygray-e03"
+      "cover_source_ref": "official-story-anime-umayuru-prettygray-e03",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-prettygray-e04",
@@ -8346,7 +8629,8 @@
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-prettygray-e04-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/973fc097984b400db8729642ddff5938/365e0f87b63c44c58717f40b104a103d/UGW_04_01.jpg",
-      "cover_source_ref": "official-story-anime-umayuru-prettygray-e04"
+      "cover_source_ref": "official-story-anime-umayuru-prettygray-e04",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-fullgate-e01",
@@ -8408,7 +8692,8 @@
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e01-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/dda58ed623c14dd0b5810444df08d5af/UFG_01_01.jpg",
-      "cover_source_ref": "official-story-anime-umayuru-fullgate-e01"
+      "cover_source_ref": "official-story-anime-umayuru-fullgate-e01",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-fullgate-e02",
@@ -8466,7 +8751,8 @@
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e02-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/fa77f2f1650f4b77821a4e6484e493ce/UFG_02_01.jpg",
-      "cover_source_ref": "official-story-anime-umayuru-fullgate-e02"
+      "cover_source_ref": "official-story-anime-umayuru-fullgate-e02",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-fullgate-e03",
@@ -8524,7 +8810,8 @@
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e03-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/cd2b9de7f50e42b193ea391b6d017d03/UFG_03_01.jpg",
-      "cover_source_ref": "official-story-anime-umayuru-fullgate-e03"
+      "cover_source_ref": "official-story-anime-umayuru-fullgate-e03",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-fullgate-e04",
@@ -8563,7 +8850,6 @@
         }
       ],
       "source_refs": [
-        "runtime-entity-localizations-anime-umayuru-fullgate-e04",
         "official-auto-anime-umayuru-fullgate-e04",
         "official-fullgate-premiere",
         "official-ending-anime-umayuru-fullgate-e04"
@@ -8582,7 +8868,8 @@
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/stills/anime-umayuru-fullgate-e04-auto-01.webp",
-      "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/3aedef5a60f04c0487a7619c5dae672a/UFG_04_01.jpg"
+      "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/3aedef5a60f04c0487a7619c5dae672a/UFG_04_01.jpg",
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayuru-fullgate-e05",
@@ -19983,7 +20270,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e13",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20002,7 +20290,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e14",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20021,7 +20310,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e16",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20040,7 +20330,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e17",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20059,7 +20350,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e18",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20078,7 +20370,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e19",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20097,7 +20390,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e20",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20116,7 +20410,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e21",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -20135,7 +20430,8 @@
       "evidence_refs": [
         "official-ending-anime-umayuru-e23",
         "official-umayuru-music",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ]
     },
     {
@@ -22971,7 +23267,8 @@
       "usage_type": "ed",
       "evidence_refs": [
         "official-ost-anime-umayuru",
-        "moegirl-umayuru-episode-music"
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas"
       ],
       "display_order": 20
     },
@@ -43534,11 +43831,16 @@
       "relation_type": "uses_song",
       "target_type": "song",
       "target_id": "song-cdf2727e54",
+      "version_id": "song-cdf2727e54-v-37d066fbc9",
+      "release_id": "album-laca-15873",
+      "version_label": "TV Size",
       "usage_type": "ed",
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayon-episode-music"
+        "moegirl-umayon-episode-music",
+        "episode-music-umayon-oto-atlas",
+        "episode-music-umayon-syoboi"
       ]
     },
     {
@@ -43548,11 +43850,16 @@
       "relation_type": "uses_song",
       "target_type": "song",
       "target_id": "song-cdf2727e54",
+      "version_id": "song-cdf2727e54-v-37d066fbc9",
+      "release_id": "album-laca-15873",
+      "version_label": "TV Size",
       "usage_type": "ed",
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayon-episode-music"
+        "moegirl-umayon-episode-music",
+        "episode-music-umayon-oto-atlas",
+        "episode-music-umayon-syoboi"
       ]
     },
     {
@@ -43598,11 +43905,16 @@
       "relation_type": "uses_song",
       "target_type": "song",
       "target_id": "song-ring-ring-c9bdb0e414",
+      "version_id": "song-ring-ring-c9bdb0e414-v-088800b80a",
+      "release_id": "album-laca-15873",
+      "version_label": "TV Size",
       "usage_type": "ed",
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayon-episode-music"
+        "moegirl-umayon-episode-music",
+        "episode-music-umayon-oto-atlas",
+        "episode-music-umayon-syoboi"
       ]
     },
     {
@@ -43724,8 +44036,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e02-ed-song-happy-days-01845306a9",
@@ -43738,8 +44055,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e03-ed-song-happy-days-01845306a9",
@@ -43752,8 +44074,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e04-ed-song-happy-days-01845306a9",
@@ -43766,8 +44093,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-happy-days-01845306a9-v-629ab795ae",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e05-ed-song-f4ab00a70a",
@@ -43780,8 +44112,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-f4ab00a70a-v-8beae374d4",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e06-ed-song-f4ab00a70a",
@@ -43794,8 +44131,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-f4ab00a70a-v-8beae374d4",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e07-ed-song-f4ab00a70a",
@@ -43808,8 +44150,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-f4ab00a70a-v-8beae374d4",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e08-ed-song-f4ab00a70a",
@@ -43822,8 +44169,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-f4ab00a70a-v-8beae374d4",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e09-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -43836,8 +44188,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e10-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -43850,8 +44207,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e11-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -43864,8 +44226,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e12-ed-song-dance-2-endless-beat-8c6c92b99d",
@@ -43878,8 +44245,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-dance-2-endless-beat-8c6c92b99d-v-2520e68566",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e15-ed-song-rap-24bd84173c",
@@ -43892,8 +44264,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-rap-24bd84173c-v-d95a63dfa3",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-umayuru-e22-ed-song-496f508d38",
@@ -43906,8 +44283,13 @@
       "label": "片尾曲",
       "display_order": 20,
       "evidence_refs": [
-        "moegirl-umayuru-episode-music"
-      ]
+        "moegirl-umayuru-episode-music",
+        "episode-music-umayuru-oto-atlas",
+        "official-umayuru-music"
+      ],
+      "version_id": "song-496f508d38-v-339cf450c6",
+      "release_id": "album-laca-9973",
+      "version_label": "Anime Size"
     },
     {
       "id": "anime-cinderella-gray-e03-insert-song-1aba5caa02",
@@ -43921,6 +44303,22 @@
       "display_order": 20,
       "evidence_refs": [
         "moegirl-cingray-episode-music",
+        "official-ending-anime-cinderella-gray-e03"
+      ]
+    },
+    {
+      "id": "anime-cinderella-gray-e03-auto-music-song-1aba5caa02-v-1aba5caa02-insert",
+      "source_type": "anime_unit",
+      "source_id": "anime-cinderella-gray-e03",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-1aba5caa02",
+      "version_id": "song-1aba5caa02-v-1aba5caa02",
+      "release_id": "album-laca-19146",
+      "usage_type": "insert",
+      "label": "",
+      "display_order": 20,
+      "evidence_refs": [
         "official-ending-anime-cinderella-gray-e03"
       ]
     },
@@ -562881,7 +563279,6 @@
       "name": "楊烈駿",
       "aliases": [],
       "source_refs": [
-        "identity-bangumi-yang-liejun",
         "staff-transcript-anime-movie-beginning-new-era",
         "official-ending-anime-movie-beginning-new-era-e01",
         "official-ending-anime-rttt-film"
@@ -597372,6 +597769,20 @@
       "observed_at": "2026-10-04"
     },
     {
+      "id": "episode-music-umayon-oto-atlas",
+      "kind": "reference",
+      "url": "https://oto-atlas.com/ja/works/work-syobocal-5709/",
+      "label": "おとアトラス · うまよん各话片尾曲编排",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "episode-music-umayon-syoboi",
+      "kind": "reference",
+      "url": "https://cal.syoboi.jp/titlehistory/5709?showall=1",
+      "label": "しょぼいカレンダー · うまよん播出履历",
+      "observed_at": "2026-12-10"
+    },
+    {
       "id": "moegirl-rttt-music",
       "kind": "moegirl",
       "url": "https://moegirl.uk/赛马娘_Pretty_Derby_巅峰之路",
@@ -599916,6 +600327,13 @@
       "label": "单集原始片尾职员表",
       "url": "https://www.youtube.com/watch?v=VWBUUK5plE4",
       "observed_at": "2026-12-07"
+    },
+    {
+      "id": "episode-music-umayuru-oto-atlas",
+      "kind": "reference",
+      "url": "https://oto-atlas.com/ja/works/work-syobocal-6512/",
+      "label": "うまゆる 各话片尾曲使用范围",
+      "observed_at": "2026-12-10"
     }
   ]
 }

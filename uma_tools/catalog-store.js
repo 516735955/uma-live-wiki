@@ -10,8 +10,9 @@ const searchText = require('./search-text');
 const { createClassification, albumWork } = require('./music-classification');
 const { projectEvents } = require('./event-presentation');
 const { neteaseTrackId } = require('./netease-audio');
+const { remoteImage } = require('./media-url');
 
-const CATALOG_RESPONSE_SCHEMA = 13;
+const CATALOG_RESPONSE_SCHEMA = 14;
 
 const CATALOG_FILES = [
   'catalog_manifest.json',
@@ -240,10 +241,12 @@ function eventSummary(event, searchText, image) {
     series_id: event.series_id,
     venue: event.venue,
     cast_count: (event.cast || []).length,
+    cast_status: event.cast_status || '',
     character_count: (event.character_ids || []).length,
     session_count: Math.max(1, (event.sessions || []).length),
     song_count: eventSongCount(event),
     image: image || event.image,
+    image_fallback: event.image_fallback,
     summary: event.summary,
     summary_zh: event.summary_zh || '',
     summary_ja: event.summary_ja || '',
@@ -571,8 +574,6 @@ class CatalogStore {
       .digest('hex')
       .slice(0, 12);
     const fallbackImage = (event) => {
-      const mapped = eventImages[String(event.id || '')];
-      if (mapped && mapped.image_url) return mapped.image_url;
       if (String(event.image || '').startsWith('/')) return event.image;
       const series = seriesById.get(event.series_id) || {};
       if (String(series.cover || '').startsWith('/')) return series.cover;
@@ -580,7 +581,12 @@ class CatalogStore {
     };
     const sourceEvents = (Array.isArray(eventsDoc.events) ? eventsDoc.events : []).map((event) => {
       const mapped = eventImages[String(event.id || '')] || {};
-      return { ...event, image: fallbackImage(event), image_preview: mapped.image_url || fallbackImage(event), image_original: mapped.original_url || mapped.source_image || event.source_image || (String(event.image || '').startsWith('http') ? event.image : ''), source_image: mapped.source_image || event.source_image || (String(event.image || '').startsWith('http') ? event.image : '') };
+      const original = mapped.source_image || event.source_image || (String(event.image || '').startsWith('https://') ? event.image : '');
+      const fallback = fallbackImage(event);
+      const scheduledCover = !String(event.image || '').startsWith('/') && remoteImage(original);
+      const image = mapped.image_url || scheduledCover?.href || fallback;
+      return { ...event, image, image_preview: image, image_original: mapped.original_url || original,
+        image_fallback: fallback, source_image: original };
     });
     const groups = (eventsDoc.event_groups || []).map(group => {
       const mapped = eventImages[String(group.id)] || {};

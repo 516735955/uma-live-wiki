@@ -34,7 +34,9 @@ export const template = `
                         <span class="event-catalog-facts">
                             <em v-if="event.schedule_status==='cancelled'" class="event-status-cancelled">已取消</em>
                             <i>{{ eventKindLabel(event.kind) }}</i>
-                            <b v-if="event.cast_count">{{ event.cast_count }} 位{{ event.schedule_status==='cancelled' ? '原定出演' : '出演' }}</b>
+                            <b v-if="event.cast_count">{{ event.cast_count }} 位{{ event.schedule_status==='cancelled' ? '原定出演' : event.cast_status==='character_only' ? '角色关联' : event.cast_status==='partial' ? '已确认出演' : '出演' }}</b>
+                            <b v-else-if="event.cast_status==='announced_tba'">出演待公布</b>
+                            <b v-else-if="event.cast_status==='character_only'">仅有关联角色</b>
                             <b v-if="eventSongCount(event)">{{ eventSongCount(event) }} 首曲目</b>
                         </span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-10T08:22:18+00:00",
+  "generated_at": "2026-12-10T14:14:22+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -3084,13 +3084,13 @@
       "venue_raw": "NEW PIER HALL(ニューピアホール)",
       "venue_id": "venue-new-pier-hall",
       "venue_zh": "NEW PIER HALL（新码头大厅）",
-      "venue_ja": "NEW PIER HALL(ニューピアホール)",
+      "venue_ja": "NEW PIER HALL",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "NEW PIER HALL(ニューピアホール)",
-        "NEW PIER HALL（新码头大厅）",
-        "NEW PIER HALL"
+        "NEW PIER HALL",
+        "NEW PIER HALL（新码头大厅）"
       ],
       "venue_sources": [
         {
@@ -3104,7 +3104,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 37 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 37 发售纪念活动"
     },
     {
@@ -4218,7 +4218,7 @@
       "mode": "onsite",
       "series_id": "momoiro-uta-gassen",
       "venue": "有明体育馆",
-      "cast_status": "partial",
+      "cast_status": "announced_tba",
       "cast": [],
       "character_ids": [],
       "sessions": [
@@ -4581,7 +4581,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 36 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 36 发售纪念活动"
     },
     {
@@ -4823,7 +4823,7 @@
       "summary_ja": "",
       "title_zh": "6th EVENT The New Frontier Blu-ray 发售纪念上映活动",
       "summary_zh": "为第6次大型演唱会《The New Frontier》Blu-ray 发售举办的谈话与放映活动，高柳知叶、奥野香耶、佳原萌枝、真名濑日和及松田飒水出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-prime-009",
@@ -5461,10 +5461,10 @@
       "time_source": null,
       "time_precision": "minute",
       "title_ja": "ウマ娘のオールナイトニッポンGOLD 第4回",
-      "summary_ja": "2026年11月27日（周五）22:00～24:00将直播《赛马娘的 All Night Nippon GOLD》第4期。高柳知叶（小栗帽）、濑户桃子（崭新光辉）、优木加奈（超级溪流）担任主持，并邀请[Alexandros]的川上洋平担任嘉宾。节目以日本放送为核心台，在全国19家电台联播。",
+      "summary_ja": "",
       "title_zh": "赛马娘 All Night Nippon GOLD 第4期",
       "summary_zh": "2026年11月27日（周五）22:00～24:00将直播《赛马娘的 All Night Nippon GOLD》第4期。高柳知叶（小栗帽）、濑户桃子（崭新光辉）、优木加奈（超级溪流）担任主持，并邀请[Alexandros]的川上洋平担任嘉宾。节目以日本放送为核心台，在全国19家电台联播。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-11-21",
@@ -6094,7 +6094,7 @@
       "summary_ja": "",
       "title_zh": "东武铁道 presents ANIMAX MUSIX 2026 supported by Lemino【DAY2】",
       "summary_zh": "ANIMAX MUSIX 2026 第二日演出，赛马娘参加在横滨体育馆举行的动画歌曲音乐节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-11-07",
@@ -6517,13 +6517,13 @@
       "venue_raw": "NEW PIER HALL(ニューピアホール)",
       "venue_id": "venue-new-pier-hall",
       "venue_zh": "NEW PIER HALL（新码头大厅）",
-      "venue_ja": "NEW PIER HALL(ニューピアホール)",
+      "venue_ja": "NEW PIER HALL",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "NEW PIER HALL(ニューピアホール)",
-        "NEW PIER HALL（新码头大厅）",
-        "NEW PIER HALL"
+        "NEW PIER HALL",
+        "NEW PIER HALL（新码头大厅）"
       ],
       "venue_sources": [
         {
@@ -6537,7 +6537,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 35 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 35 发售纪念活动"
     },
     {
@@ -8500,7 +8500,7 @@
       "summary_ja": "",
       "title_zh": "7th EVENT THE STAGE 洛杉矶公演",
       "summary_zh": "第7次大型演唱会世界巡演的洛杉矶站，原定在 Peacock Theater 举行；官方已宣布取消本场公演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20261021-gang-beasts-e-4",
@@ -9389,7 +9389,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场(2026年9月27日)",
       "summary_zh": "短途锦标赛当日的中山马主协会 Winners Lady 联动，今泉里绪菜与井上穗乃花参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-prime-007",
@@ -10124,7 +10124,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动 2场(2026年9月20日)",
       "summary_zh": "带广赛马联动谈话活动，由佐伯伊织、小岛菜菜惠、佳原萌枝及石原夏织出演，舞台设于赛马场南侧活动广场。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-09-20",
@@ -10339,7 +10339,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动 1场(2026年9月20日)",
       "summary_zh": "带广赛马联动谈话活动，由佐伯伊织、小岛菜菜惠、佳原萌枝及石原夏织出演，舞台设于赛马场南侧活动广场。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2026-09-19-2026",
@@ -10669,7 +10669,7 @@
       "summary_ja": "",
       "title_zh": "长野 Aniera Festa 2026",
       "summary_zh": "在长野县佐久市驹场公园举行的 Aniera Festa 2026，赛马娘参加首日的动画歌曲舞台演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-20260917-title-670bcc41f03c",
@@ -11199,7 +11199,9 @@
       "venue_aliases": [
         "THE GRAND HALL",
         "THE GRAND HALL（大堂）",
-        "品川グランドホール"
+        "品川グランドホール",
+        "品川大堂",
+        "品川大礼堂（THE GRAND HALL）"
       ],
       "venue_sources": [
         {
@@ -11213,7 +11215,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 34 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 34 发售纪念活动"
     },
     {
@@ -12780,7 +12782,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 33 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 33 发售纪念活动"
     },
     {
@@ -13252,7 +13254,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 31 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 31 发售纪念活动"
     },
     {
@@ -13638,7 +13640,7 @@
       "summary_ja": "",
       "title_zh": "TOKYO IDOL FESTIVAL 2026 第3日",
       "summary_zh": "赛马娘参加 TOKYO IDOL FESTIVAL 2026 第三日演出，活动在东京台场、青海周边区域举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-08-01-2",
@@ -13788,7 +13790,7 @@
       "summary_ja": "",
       "title_zh": "Northern Masters Horse Show 特别节目谈话活动②",
       "summary_zh": "赛马娘出演声优与马术运动员交流，以初学者的问题介绍比赛看点、人与马的相处及马术运动的魅力。两场分别安排在主竞技场和 Palazzo Vega 小马表演馆。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-08-01",
@@ -13937,7 +13939,7 @@
       "summary_ja": "",
       "title_zh": "Northern Masters Horse Show 特别节目谈话活动①",
       "summary_zh": "赛马娘出演声优与马术运动员交流，以初学者的问题介绍比赛看点、人与马的相处及马术运动的魅力。两场分别安排在主竞技场和 Palazzo Vega 小马表演馆。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-prime-005",
@@ -14268,10 +14270,10 @@
       "time_source": null,
       "time_precision": "hour",
       "title_ja": "ぱかライブTV' #5",
-      "summary_ja": "介绍下一次卡池更新及夏季活动等游戏最新情报。",
+      "summary_ja": "",
       "title_zh": "PakaLive TV' #5",
       "summary_zh": "介绍下一次卡池更新及夏季活动等游戏最新情报。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "all-night-nippon-gold-002",
@@ -15135,13 +15137,14 @@
       "venue_raw": "幕張メッセ国際展示場",
       "venue_id": "venue-幕張メッセ-国際展示場ホ-ル",
       "venue_zh": "幕张国际展览馆",
-      "venue_ja": "幕張メッセ国際展示場",
+      "venue_ja": "幕張メッセ 国際展示場ホール",
       "venue_city": "千叶",
       "venue_country": "日本",
       "venue_aliases": [
         "幕張メッセ国際展示場",
-        "幕张国际展览馆",
-        "幕張メッセ 国際展示場ホール"
+        "幕張メッセ 国際展示場ホール",
+        "幕张国际展览馆大厅",
+        "幕张国际展览馆"
       ],
       "venue_sources": [
         {
@@ -15155,7 +15158,7 @@
       "summary_ja": "",
       "title_zh": "Animelo Summer Live 2026 -Messenger- 第3日",
       "summary_zh": "赛马娘参加以「Messenger」为主题的 Animelo Summer Live 2026 第三日演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20260711-overcooked-4",
@@ -15815,10 +15818,10 @@
       "time_source": null,
       "time_precision": "hour",
       "title_ja": "ぱかライブTV' #4",
-      "summary_ja": "介绍新育成剧本详情等游戏最新情报。",
+      "summary_ja": "",
       "title_zh": "PakaLive TV' #4",
       "summary_zh": "介绍新育成剧本详情等游戏最新情报。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-numbered-7th-event-2026-06-20",
@@ -19740,7 +19743,7 @@
       "summary_ja": "",
       "title_zh": "7th EVENT THE STAGE 东京公演",
       "summary_zh": "第7次大型演唱会世界巡演《THE STAGE》的东京站，在有明体育馆连续两日举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-20260619-title-c46c83f42650",
@@ -20320,10 +20323,10 @@
       "time_source": null,
       "time_precision": "hour",
       "title_ja": "ぱかライブTV' #3",
-      "summary_ja": "介绍新育成剧本等游戏最新情报。",
+      "summary_ja": "",
       "title_zh": "PakaLive TV' #3",
       "summary_zh": "介绍新育成剧本等游戏最新情报。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-20260522-title-844e004f3003",
@@ -20549,13 +20552,15 @@
       "venue_raw": "アニメイト池袋本店 9F animate hall BLACK",
       "venue_id": "venue-animate-hall-black",
       "venue_zh": "Animate池袋本店北馆 9F BLACK 活动厅",
-      "venue_ja": "アニメイト池袋本店 9F animate hall BLACK",
+      "venue_ja": "animate hall BLACK",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "アニメイト池袋本店 9F animate hall BLACK",
+        "animate hall BLACK",
+        "animate hall BLACK（池袋）",
         "Animate 池袋本店 9F animate hall BLACK",
-        "animate hall BLACK"
+        "Animate池袋本店北馆 9F BLACK 活动厅"
       ],
       "venue_sources": [
         {
@@ -20569,7 +20574,7 @@
       "summary_ja": "",
       "title_zh": "《赛马娘 Cinderella Gray》Blu-ray 发售纪念活动 第3赛 Animate杯",
       "summary_zh": "《芦毛灰姑娘》Blu-ray 发售纪念活动第三赛，由高柳知叶、大空直美及优木加奈出演，包括第21、22话应援上映、谈话与礼品抽选。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "all-night-nippon-gold-001",
@@ -20912,7 +20917,7 @@
       "summary_ja": "",
       "title_zh": "「Thoroughbred Horse Show：第二人生」特别节目谈话活动 4.30",
       "summary_zh": "Thoroughbred Horse Show 的特别谈话活动，骑手武丰与亚咲花、紫月杏朱彩、岛野花登台，由福原直英担任特别主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-04-29-2",
@@ -21112,7 +21117,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》×笠松赛马场联动谈话活动",
       "summary_zh": "《芦毛灰姑娘》与笠松赛马场联动，高柳知叶、濑户桃子、大空直美及石上静香在末场比赛结束后进行谈话活动；当天另设作品联动冠名比赛。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-04-29",
@@ -21294,7 +21299,7 @@
       "summary_ja": "",
       "title_zh": "「Thoroughbred Horse Show：第二人生」特别节目谈话活动 4.29",
       "summary_zh": "Thoroughbred Horse Show 的特别谈话活动，调教师福永祐一、骑手川田将雅与亚咲花、紫月杏朱彩、佐藤榛夏登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-prime-002",
@@ -21625,10 +21630,10 @@
       "time_source": null,
       "time_precision": "hour",
       "title_ja": "ぱかライブTV' #2",
-      "summary_ja": "介绍黄金周活动与游戏最新情报。",
+      "summary_ja": "",
       "title_zh": "PakaLive TV' #2",
       "summary_zh": "介绍黄金周活动与游戏最新情报。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2026-04-25-2026",
@@ -22139,7 +22144,7 @@
       "summary_ja": "",
       "title_zh": "海风偶像祭2026",
       "summary_zh": "赛马娘与 STU48、Devil ANTHEM. 等组合共同参加海风偶像祭2026的舞台演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-04-19",
@@ -22241,7 +22246,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场(2026年4月19日)",
       "summary_zh": "中山马主协会 Winners Lady 联动，德井青空、MAKIKO 与岛野花参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-20260418-doubles",
@@ -22651,7 +22656,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Northern Horse Park 联动活动 Part3 赛马娘 Pretty Derby出演者 谈话活动③",
       "summary_zh": "Northern Horse Park 第三次赛马娘联动中的声优谈话活动，在园内 Backyard Grill 分三回举行，每回约30分钟。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-03-28",
@@ -22803,7 +22808,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Northern Horse Park 联动活动 Part3 赛马娘 Pretty Derby出演者 谈话活动②",
       "summary_zh": "Northern Horse Park 第三次赛马娘联动中的声优谈话活动，在园内 Backyard Grill 分三回举行，每回约30分钟。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-03-28-2",
@@ -22955,7 +22960,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Northern Horse Park 联动活动 Part3 赛马娘 Pretty Derby出演者 谈话活动①",
       "summary_zh": "Northern Horse Park 第三次赛马娘联动中的声优谈话活动，在园内 Backyard Grill 分三回举行，每回约30分钟。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-prime-001",
@@ -23286,10 +23291,10 @@
       "time_source": null,
       "time_precision": "hour",
       "title_ja": "ぱかライブTV' #1",
-      "summary_ja": "介绍下一次卡池更新等游戏最新情报。",
+      "summary_ja": "",
       "title_zh": "PakaLive TV' #1",
       "summary_zh": "介绍下一次卡池更新等游戏最新情报。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20260322-worm-up-4",
@@ -23701,7 +23706,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×浦和赛马场 联动活动 赛马娘出演者到场活动",
       "summary_zh": "夏目妃菜、久保田未梦与真名濑日和参加浦和赛马场联动，内容包括赛马入场广播，以及末场比赛结束后的现场谈话。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-062",
@@ -24543,7 +24548,7 @@
       "summary_ja": "",
       "title_zh": "《赛马娘 Cinderella Gray 怪物的蹄迹展》纪念谈话活动与特别放映 第2场",
       "summary_zh": "纪念《芦毛灰姑娘：怪物的蹄迹展》举办的谈话与特别放映活动，由小栗帽声优高柳知叶及崭新光辉声优濑户桃子出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-02-08-2",
@@ -24688,7 +24693,7 @@
       "summary_ja": "",
       "title_zh": "《赛马娘 Cinderella Gray 怪物的蹄迹展》纪念谈话活动与特别放映 第1场",
       "summary_zh": "纪念《芦毛灰姑娘：怪物的蹄迹展》举办的谈话与特别放映活动，由小栗帽声优高柳知叶及崭新光辉声优濑户桃子出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20260201-golf-world-4",
@@ -24912,13 +24917,15 @@
       "venue_raw": "アニメイト池袋本店 9F animate hall BLACK",
       "venue_id": "venue-animate-hall-black",
       "venue_zh": "Animate池袋本店北馆 9F BLACK 活动厅",
-      "venue_ja": "アニメイト池袋本店 9F animate hall BLACK",
+      "venue_ja": "animate hall BLACK",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "アニメイト池袋本店 9F animate hall BLACK",
+        "animate hall BLACK",
+        "animate hall BLACK（池袋）",
         "Animate 池袋本店 9F animate hall BLACK",
-        "animate hall BLACK"
+        "Animate池袋本店北馆 9F BLACK 活动厅"
       ],
       "venue_sources": [
         {
@@ -24932,7 +24939,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》第2季度片尾主题曲特别谈话活动 第2场",
       "summary_zh": "《芦毛灰姑娘》第二季度片尾主题曲纪念谈话活动，由高柳知叶与大空直美出演；官方明确本活动不含演唱环节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2026-01-31-2",
@@ -25063,13 +25070,15 @@
       "venue_raw": "アニメイト池袋本店 9F animate hall BLACK",
       "venue_id": "venue-animate-hall-black",
       "venue_zh": "Animate池袋本店北馆 9F BLACK 活动厅",
-      "venue_ja": "アニメイト池袋本店 9F animate hall BLACK",
+      "venue_ja": "animate hall BLACK",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "アニメイト池袋本店 9F animate hall BLACK",
+        "animate hall BLACK",
+        "animate hall BLACK（池袋）",
         "Animate 池袋本店 9F animate hall BLACK",
-        "animate hall BLACK"
+        "Animate池袋本店北馆 9F BLACK 活动厅"
       ],
       "venue_sources": [
         {
@@ -25083,7 +25092,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》第2季度片尾主题曲特别谈话活动 第1场",
       "summary_zh": "《芦毛灰姑娘》第二季度片尾主题曲纪念谈话活动，由高柳知叶与大空直美出演；官方明确本活动不含演唱环节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20260131-golf-world-4",
@@ -25665,7 +25674,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 30 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 30 发售纪念活动"
     },
     {
@@ -26011,7 +26020,7 @@
       "mode": "online",
       "series_id": "official-special",
       "venue": "在线播出",
-      "cast_status": "partial",
+      "cast_status": "announced_tba",
       "cast": [],
       "character_ids": [],
       "sessions": [
@@ -26713,7 +26722,7 @@
       "summary_ja": "",
       "title_zh": "第9届桃色歌合战",
       "summary_zh": "桃色幸运草Z主办的第9届桃色歌合战在日本武道馆举行，赛马娘参加除夕的跨艺人音乐演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-12-28",
@@ -26813,7 +26822,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 2025年12月28日",
       "summary_zh": "中山马主协会 Winners Lady 联动，高柳知叶、大空直美及优木加奈在优胜者圈参加纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-051",
@@ -27126,7 +27135,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 2025年12月27日",
       "summary_zh": "中山马主协会 Winners Lady 联动，真野美月、衣川里佳及星谷美绪在优胜者圈参加纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-060",
@@ -27439,7 +27448,7 @@
       "mode": "online",
       "series_id": "official-special",
       "venue": "在线播出",
-      "cast_status": "partial",
+      "cast_status": "announced_tba",
       "cast": [],
       "character_ids": [],
       "sessions": [
@@ -27671,7 +27680,7 @@
       "summary_ja": "",
       "title_zh": "《赛马娘 Cinderella Gray》Blu-ray 发售纪念活动 第2赛 Gamers杯 第2场",
       "summary_zh": "《芦毛灰姑娘》Blu-ray 发售纪念活动第二赛，在秋叶原 Gamers 本店举行，由高柳知叶、濑户桃子及大空直美出演，内容为谈话与礼品抽选。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-12-06-2",
@@ -27848,7 +27857,7 @@
       "summary_ja": "",
       "title_zh": "《赛马娘 Cinderella Gray》Blu-ray 发售纪念活动 第2赛 Gamers杯 第1场",
       "summary_zh": "《芦毛灰姑娘》Blu-ray 发售纪念活动第二赛，在秋叶原 Gamers 本店举行，由高柳知叶、濑户桃子及大空直美出演，内容为谈话与礼品抽选。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-11-30-2",
@@ -28061,7 +28070,7 @@
       "summary_ja": "",
       "title_zh": "『佐贺赛马场presents 赛马娘 Pretty Derby×佐贺偶像是传奇 联动活动』谈话活动②",
       "summary_zh": "佐贺赛马场举办赛马娘与《佐贺偶像是传奇：梦银河乐园》的联动谈话活动，双方作品的出演声优同台交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-11-30",
@@ -28274,7 +28283,7 @@
       "summary_ja": "",
       "title_zh": "『佐贺赛马场presents 赛马娘 Pretty Derby×佐贺偶像是传奇 联动活动』谈话活动①",
       "summary_zh": "佐贺赛马场举办赛马娘与《佐贺偶像是传奇：梦银河乐园》的联动谈话活动，双方作品的出演声优同台交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-059",
@@ -29400,7 +29409,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 29 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 29 发售纪念活动"
     },
     {
@@ -30144,7 +30153,7 @@
       "summary_ja": "",
       "title_zh": "ANIMAX MUSIX 2025 YOKOHAMA",
       "summary_zh": "赛马娘参加 ANIMAX MUSIX 2025 横滨公演，与其他动画歌曲艺人共同登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-050",
@@ -30757,13 +30766,15 @@
       "venue_raw": "品川グランドホール",
       "venue_id": "venue-the-grand-hall",
       "venue_zh": "品川大礼堂（THE GRAND HALL）",
-      "venue_ja": "品川グランドホール",
+      "venue_ja": "THE GRAND HALL",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "品川グランドホール",
+        "THE GRAND HALL",
+        "THE GRAND HALL（大堂）",
         "品川大堂",
-        "THE GRAND HALL"
+        "品川大礼堂（THE GRAND HALL）"
       ],
       "venue_sources": [
         {
@@ -30777,7 +30788,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 28 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 28 发售纪念活动"
     },
     {
@@ -35254,8 +35265,9 @@
       "venue_country": "日本",
       "venue_aliases": [
         "さいたまスーパーアリーナ",
-        "埼玉超级竞技场",
-        "GMOアリーナさいたま"
+        "GMOアリーナさいたま",
+        "GMO 埼玉竞技场",
+        "埼玉超级竞技场"
       ],
       "venue_sources": [
         {
@@ -35604,7 +35616,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×金泽赛马联动活动「赛马娘 Pretty Derby声优 谈话活动」②",
       "summary_zh": "夏吉优子与奥野香耶参加金泽赛马场联动谈话活动，舞台设于看台前，由耳目社铃木播报员主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-10-12",
@@ -35751,7 +35763,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×金泽赛马联动活动「赛马娘 Pretty Derby声优 谈话活动」①",
       "summary_zh": "夏吉优子与奥野香耶参加金泽赛马场联动谈话活动，舞台设于看台前，由耳目社铃木播报员主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-10-11-2",
@@ -35928,7 +35940,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》Blu-ray 发售纪念活动 第1赛 乐天Books杯 第2场",
       "summary_zh": "《芦毛灰姑娘》Blu-ray 发售纪念活动第一赛，安排动画应援上映、出演声优谈话及抽选手递活动，高柳知叶与小西克幸出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-10-11",
@@ -36105,7 +36117,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》Blu-ray 发售纪念活动 第1赛 乐天Books杯 第1场",
       "summary_zh": "《芦毛灰姑娘》Blu-ray 发售纪念活动第一赛，安排动画应援上映、出演声优谈话及抽选手递活动，高柳知叶与小西克幸出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20251009-4",
@@ -36283,7 +36295,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场(2025年9月28日)",
       "summary_zh": "短途锦标赛当日的中山马主协会 Winners Lady 联动，秋山实咲、望月由美子及野木奏参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-057",
@@ -36716,7 +36728,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动②(2025年9月14日)",
       "summary_zh": "带广赛马联动谈话活动，由上田瞳、杉浦栞、吉冈茉祐及野木奏出演，舞台设于赛马场南侧活动广场。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-09-14-2",
@@ -36926,7 +36938,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动①(2025年9月14日)",
       "summary_zh": "带广赛马联动谈话活动，由上田瞳、杉浦栞、吉冈茉祐及野木奏出演，舞台设于赛马场南侧活动广场。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-048",
@@ -37586,7 +37598,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 27 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 27 发售纪念活动"
     },
     {
@@ -38059,7 +38071,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 26 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 26 发售纪念活动"
     },
     {
@@ -39103,7 +39115,7 @@
       "summary_ja": "",
       "title_zh": "TOKYO IDOL FESTIVAL 2025 第2日",
       "summary_zh": "赛马娘参加 TOKYO IDOL FESTIVAL 2025 第二日演出，活动在东京台场、青海周边区域举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-055",
@@ -39631,7 +39643,9 @@
       "venue_aliases": [
         "animate hall BLACK",
         "animate hall BLACK（池袋）",
-        "アニメイト池袋本店 9F animate hall BLACK"
+        "アニメイト池袋本店 9F animate hall BLACK",
+        "Animate 池袋本店 9F animate hall BLACK",
+        "Animate池袋本店北馆 9F BLACK 活动厅"
       ],
       "venue_sources": [
         {
@@ -39645,7 +39659,7 @@
       "summary_ja": "",
       "title_zh": "动画《芦毛灰姑娘》第一季度片尾曲《∞》发售纪念活动 第2回",
       "summary_zh": "《芦毛灰姑娘》第一季度片尾曲《∞》发售纪念活动，由高柳知叶与濑户桃子进行谈话，迷你演唱环节仅由高柳知叶演唱。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-cd-2025-07-26-1-1",
@@ -39871,7 +39885,9 @@
       "venue_aliases": [
         "animate hall BLACK",
         "animate hall BLACK（池袋）",
-        "アニメイト池袋本店 9F animate hall BLACK"
+        "アニメイト池袋本店 9F animate hall BLACK",
+        "Animate 池袋本店 9F animate hall BLACK",
+        "Animate池袋本店北馆 9F BLACK 活动厅"
       ],
       "venue_sources": [
         {
@@ -39885,7 +39901,7 @@
       "summary_ja": "",
       "title_zh": "动画《芦毛灰姑娘》第一季度片尾曲《∞》发售纪念活动 第1回",
       "summary_zh": "《芦毛灰姑娘》第一季度片尾曲《∞》发售纪念活动，由高柳知叶与濑户桃子进行谈话，迷你演唱环节仅由高柳知叶演唱。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2025-07-24-atc-special-stage-pretty-derby",
@@ -40297,7 +40313,7 @@
       "summary_ja": "",
       "title_zh": "ATC Special Stage 賽馬娘Pretty Derby 聲優見面會",
       "summary_zh": "台湾漫画博览会中的赛马娘声优见面会，包含谈话与迷你演唱，纪念繁体中文版游戏三周年。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-07-24",
@@ -40498,7 +40514,7 @@
       "summary_ja": "",
       "title_zh": "2025第24届 台湾漫画博览会 开幕式",
       "summary_zh": "赛马娘声优作为台湾漫画博览会开幕嘉宾登台，并表演《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-07-24-2",
@@ -40699,7 +40715,7 @@
       "summary_ja": "",
       "title_zh": "2025年第24届台湾漫画博览会 Cygames展台迷你谈话活动",
       "summary_zh": "台湾漫画博览会见面会后的 Cygames 展台活动，出演声优参加媒体拍摄，并在角色等身立牌上签名。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-20250706-title-c9fd71d65c11",
@@ -41389,7 +41405,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 24 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 24 发售纪念活动"
     },
     {
@@ -42122,7 +42138,7 @@
       "summary_ja": "",
       "title_zh": "5th EVENT YELL & NEW GATE Blu-ray 纪念上映",
       "summary_zh": "第5次巡演 YELL 与 NEW GATE 公演 Blu-ray 的发售纪念活动，由德井青空、夏吉优子、藤本侑里、秋奈及小岛菜菜惠参加谈话与放映。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-045",
@@ -46702,8 +46718,9 @@
       "venue_country": "日本",
       "venue_aliases": [
         "さいたまスーパーアリーナ",
-        "埼玉超级竞技场",
-        "GMOアリーナさいたま"
+        "GMOアリーナさいたま",
+        "GMO 埼玉竞技场",
+        "埼玉超级竞技场"
       ],
       "venue_sources": [
         {
@@ -47409,7 +47426,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》×笠松赛马场联动谈话活动",
       "summary_zh": "《芦毛灰姑娘》与笠松赛马场联动，高柳知叶、濑户桃子、涩谷彩乃及大空直美在末场比赛结束后参加现场谈话。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-052",
@@ -48429,10 +48446,10 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "アニメ『ウマ娘 シンデレラグレイ』先行上映会＆トークショー",
-      "summary_ja": "第1、2话先行上映及出演声优谈话。第1部12:00开演，第2部14:20开演；时间为官方公告所列计划。",
+      "summary_ja": "",
       "title_zh": "动画『赛马娘 Cinderella Gray』提前放映会＆谈话活动",
       "summary_zh": "第1、2话先行上映及出演声优谈话。第1部12:00开演，第2部14:20开演；时间为官方公告所列计划。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-03-30-2",
@@ -48646,7 +48663,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》提前放映会与谈话活动 第2场",
       "summary_zh": "《芦毛灰姑娘》第1、2话先行上映及出演声优谈话活动，围绕小栗帽在笠松展开的故事与动画制作内容进行交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2025-03-30",
@@ -48860,7 +48877,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Cinderella Gray》提前放映会与谈话活动 第1场",
       "summary_zh": "《芦毛灰姑娘》第1、2话先行上映及出演声优谈话活动，围绕小栗帽在笠松展开的故事与动画制作内容进行交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-051",
@@ -49532,7 +49549,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×浦和赛马场联动 醒目飞鹰声优大和田仁美到场活动",
       "summary_zh": "醒目飞鹰声优大和田仁美参加浦和赛马场联动，负责比赛入场广播，并在颁奖环节献花。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-050",
@@ -50689,7 +50706,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 23 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 23 发售纪念活动"
     },
     {
@@ -51742,7 +51759,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 22 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 22 发售纪念活动"
     },
     {
@@ -52591,7 +52608,7 @@
       "summary_ja": "",
       "title_zh": "第8届桃色歌合战：爱的除夕",
       "summary_zh": "桃色幸运草Z主办的第8届桃色歌合战，以「爱的除夕」为主题在日本武道馆举行，赛马娘参与跨艺人的音乐演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20241229-party-animals-4",
@@ -52758,7 +52775,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 2024年12月28日",
       "summary_zh": "希望锦标赛当日的中山马主协会 Winners Lady 联动，福岛晴菜与藤本侑里参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20241228-party-animals-4",
@@ -53291,7 +53308,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 2024年12月22日",
       "summary_zh": "有马纪念当日的中山马主协会 Winners Lady 联动，高柳知叶与春川芽生参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-12-21",
@@ -53382,7 +53399,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 2024年12月21日",
       "summary_zh": "中山大障碍当日的中山马主协会 Winners Lady 联动，宫下早纪与小岛菜菜惠参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-12-15-twinkle-circle",
@@ -54428,7 +54445,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 福冈公演 日间公演",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-12-15-twinkle-circle-2",
@@ -55473,7 +55490,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 福冈公演 夜公演",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-040",
@@ -55933,7 +55950,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×东京Mega Illumi 联动 赛马娘出演者谈话活动",
       "summary_zh": "东京 Mega Illumi 灯光活动与赛马娘联动，高柳知叶、德井青空、塚田悠衣、藤本侑里、宫下早纪及芹泽优参加 Twinkle Stage 的谈话活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-12-01",
@@ -56166,7 +56183,7 @@
       "summary_ja": "",
       "title_zh": "5th EVENT WISH & GAZE Blu-ray 纪念上映",
       "summary_zh": "第5次巡演 WISH 与 GAZE 公演 Blu-ray 的发售纪念活动，安排出演声优谈话与演唱会影像放映。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-047",
@@ -57101,7 +57118,7 @@
       "summary_ja": "",
       "title_zh": "Lemino presents ANIMAX MUSIX 2024 FALL",
       "summary_zh": "ANIMAX MUSIX 15周年秋季公演在横滨体育馆举行，赛马娘参加包含原创歌曲、翻唱与艺人合作企划的动画歌曲音乐节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-11-17-twinkle-circle-day2",
@@ -58129,7 +58146,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 大阪公演 Day2",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-11-16-twinkle-circle-day1",
@@ -59158,7 +59175,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 大阪公演 Day1",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-039",
@@ -59804,13 +59821,15 @@
       "venue_raw": "品川グランドホール",
       "venue_id": "venue-the-grand-hall",
       "venue_zh": "品川大礼堂（THE GRAND HALL）",
-      "venue_ja": "品川グランドホール",
+      "venue_ja": "THE GRAND HALL",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "品川グランドホール",
+        "THE GRAND HALL",
+        "THE GRAND HALL（大堂）",
         "品川大堂",
-        "THE GRAND HALL"
+        "品川大礼堂（THE GRAND HALL）"
       ],
       "venue_sources": [
         {
@@ -59824,7 +59843,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 21 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 21 发售纪念活动"
     },
     {
@@ -60308,7 +60327,7 @@
       "summary_ja": "",
       "title_zh": "IDOL SQUARE 6",
       "summary_zh": "赛马娘参加 IDOL SQUARE 第6次公演，与同场偶像组合共同登台演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-046",
@@ -61056,7 +61075,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 20 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 20 发售纪念活动"
     },
     {
@@ -62086,7 +62105,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 幕张公演 Day2 2部",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-10-20-twinkle-circle-day2-1",
@@ -63115,7 +63134,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 幕张公演 Day2 1部",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-10-19-twinkle-circle-day1",
@@ -64145,7 +64164,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 幕张公演 Day1",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-10-13-2",
@@ -64330,7 +64349,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×金泽赛马「赛马娘 Pretty Derby声优 谈话活动」②",
       "summary_zh": "石见舞菜香、首藤志奈与佐伯伊织参加金泽赛马场联动谈话，舞台设于看台前，由耳目社铃木播报员主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-10-13",
@@ -64515,7 +64534,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×金泽赛马「赛马娘 Pretty Derby声优 谈话活动」①",
       "summary_zh": "石见舞菜香、首藤志奈与佐伯伊织参加金泽赛马场联动谈话，舞台设于看台前，由耳目社铃木播报员主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-038",
@@ -65697,7 +65716,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 爱知公演 Day2 2部",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-09-29-twinkle-circle-day2-1",
@@ -66690,7 +66709,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 爱知公演 Day2 1部",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-09-28-twinkle-circle-day1",
@@ -67684,7 +67703,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 爱知公演 Day1",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-045",
@@ -68631,7 +68650,7 @@
       "summary_ja": "",
       "title_zh": "稻妻摇滚音乐节 2024 第2日",
       "summary_zh": "赛马娘参加稻妻摇滚音乐节2024第二日演出，歌单包含《GIRLS' LEGEND U》《UMA Summer》及《ユメヲカケル！》等曲目。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20240922-gang-beasts-2-4",
@@ -69017,7 +69036,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动 2场(2024年9月15日)",
       "summary_zh": "带广赛马联动谈话活动，由草野仁主持，大空直美、天海由梨奈、春川芽生及佐藤榛夏在南侧活动广场登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-09-15",
@@ -69227,7 +69246,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动 1场(2024年9月15日)",
       "summary_zh": "带广赛马联动谈话活动，由草野仁主持，大空直美、天海由梨奈、春川芽生及佐藤榛夏在南侧活动广场登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-037",
@@ -70433,7 +70452,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 函馆公演 Day2",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-twinkle-2024-08-31-twinkle-circle-day1",
@@ -71419,7 +71438,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Circle! 函馆公演 Day1",
       "summary_zh": "Twinkle Circle! 以赛马娘与训练员之间的羁绊为主题，结合出演声优谈话、综艺互动和现场演唱。各城市公演分别保留本场出演阵容与歌单。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-044",
@@ -72579,7 +72598,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 19 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 19 发售纪念活动"
     },
     {
@@ -72970,7 +72989,7 @@
       "summary_ja": "",
       "title_zh": "TOKYO IDOL FESTIVAL 2024 第2日 HEAT GARAGE",
       "summary_zh": "赛马娘参加 TOKYO IDOL FESTIVAL 2024 第二日 HEAT GARAGE 舞台演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-cd-2024-07-27-winning-live-18",
@@ -73459,7 +73478,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 18 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 18 发售纪念活动"
     },
     {
@@ -74655,7 +74674,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×园田赛马场联动 大和田仁美、塚田悠衣、秋奈谈话活动 第2场",
       "summary_zh": "大和田仁美、塚田悠衣与秋奈参加园田赛马场联动，在东侧舞台分两回进行谈话。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-06-28",
@@ -74843,7 +74862,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×园田赛马场联动 大和田仁美、塚田悠衣、秋奈谈话活动 第1场",
       "summary_zh": "大和田仁美、塚田悠衣与秋奈参加园田赛马场联动，在东侧舞台分两回进行谈话。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-06-25",
@@ -75049,7 +75068,7 @@
       "summary_ja": "",
       "title_zh": "剧场版《赛马娘 Pretty Derby 新时代之门》大热致谢见面会 附应援上映",
       "summary_zh": "《新时代之门》大热致谢见面会与应援上映，藤本侑里、福岛晴菜及松井惠理子登台，本泉莉奈主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-042",
@@ -75830,7 +75849,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 16 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 16 发售纪念活动"
     },
     {
@@ -76003,10 +76022,10 @@
       "time_source": "eventernote",
       "time_precision": "minute",
       "title_ja": "『TIF2024事前PR番組』番組観覧 その１",
-      "summary_ja": "《TIF presents ONE SONG FES.》第1期的现场录制。",
+      "summary_ja": "",
       "title_zh": "TIF 2024预热宣传节目现场观览 第1场",
       "summary_zh": "《TIF presents ONE SONG FES.》第1期的现场录制。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-06-14-2",
@@ -76142,7 +76161,7 @@
       "summary_ja": "",
       "title_zh": "剧场版《新时代之门》札幌见面会 16:30场上映前登台",
       "summary_zh": "《新时代之门》札幌见面会，由森林宝穴声优藤本侑里与烈焰快驹声优福岛晴菜登台，配合电影上映与观众交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-06-14",
@@ -76278,7 +76297,7 @@
       "summary_ja": "",
       "title_zh": "剧场版《新时代之门》札幌见面会 13:00场上映后登台",
       "summary_zh": "《新时代之门》札幌见面会，由森林宝穴声优藤本侑里与烈焰快驹声优福岛晴菜登台，配合电影上映与观众交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-06-14-3",
@@ -76414,7 +76433,7 @@
       "summary_ja": "",
       "title_zh": "剧场版《新时代之门》札幌见面会 11:45场上映后登台",
       "summary_zh": "《新时代之门》札幌见面会，由森林宝穴声优藤本侑里与烈焰快驹声优福岛晴菜登台，配合电影上映与观众交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-034",
@@ -76804,7 +76823,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘剧场版 F VILLAGE联动夜间棒球赛",
       "summary_zh": "《新时代之门》与北海道 F VILLAGE 联动的日本火腿对中日龙棒球赛，藤本侑里、福岛晴菜及小仓唯参加开球和局间特别节目。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-06-13",
@@ -76973,7 +76992,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘剧场版 F VILLAGE特别谈话活动",
       "summary_zh": "《新时代之门》与北海道 F VILLAGE 联动中的特别谈话活动，由剧场版出演声优登台，与同日联动棒球赛共同组成合作企划。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20240531-granblue-fantasy-relink",
@@ -77616,7 +77635,7 @@
       "summary_ja": "",
       "title_zh": "剧场版《赛马娘 Pretty Derby 新时代之门》上映首日见面会",
       "summary_zh": "《新时代之门》上映首日见面会，电影放映后由出演声优与应援队长登台，本泉莉奈主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20240523-pico-park-4",
@@ -78224,13 +78243,15 @@
       "venue_raw": "品川グランドホール",
       "venue_id": "venue-the-grand-hall",
       "venue_zh": "品川大礼堂（THE GRAND HALL）",
-      "venue_ja": "品川グランドホール",
+      "venue_ja": "THE GRAND HALL",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "品川グランドホール",
+        "THE GRAND HALL",
+        "THE GRAND HALL（大堂）",
         "品川大堂",
-        "THE GRAND HALL"
+        "品川大礼堂（THE GRAND HALL）"
       ],
       "venue_sources": [
         {
@@ -78244,7 +78265,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 15 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 15 发售纪念活动"
     },
     {
@@ -78803,7 +78824,7 @@
       "summary_ja": "",
       "title_zh": "剧场版《赛马娘 Pretty Derby 新时代之门》完成纪念首映礼",
       "summary_zh": "《新时代之门》完成纪念首映礼，由藤本侑里、上坂堇、小仓唯及福岛晴菜登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2024-04-29",
@@ -78895,7 +78916,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×笠松赛马 ＜谈话活动＞",
       "summary_zh": "笠松赛马场联动谈话活动，小栗帽声优高柳知叶与高尚骏逸声优夏吉优子在末场比赛结束后登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-040",
@@ -85744,7 +85765,7 @@
       "summary_ja": "",
       "title_zh": "台场!! 超次元音乐祭 冬季音乐节2024 第1日",
       "summary_zh": "赛马娘参加超次元音乐祭冬季音乐节2024首日演出，活动在横滨 Pia Arena MM 举行，由香蕉人担任主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-038",
@@ -86743,7 +86764,7 @@
       "summary_ja": "",
       "title_zh": "ANIMATION DERBY Season 3 Vol.1&2 发售纪念活动",
       "summary_zh": "动画第三季片头曲《ソシテミンナノ》与片尾曲《アコガレChallenge Dash!!》联合发售纪念活动，提供唱片购买者观看的直播及抽选现场观览。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20240215-8on-r5eeomk",
@@ -92456,7 +92477,7 @@
       "summary_ja": "",
       "title_zh": "第7届桃色歌合战 2023→2024",
       "summary_zh": "桃色幸运草Z主办的第7届桃色歌合战在横滨体育馆举行，赛马娘参加从2023年除夕延续至新年的音乐演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-28",
@@ -92600,7 +92621,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月28日(木)",
       "summary_zh": "希望锦标赛当日的中山马主协会 Winners Lady 联动，铃木实里与咲咲木瞳参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-036",
@@ -93046,7 +93067,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月24日(日)",
       "summary_zh": "有马纪念当日的中山马主协会 Winners Lady 联动，春川芽生与夏吉优子参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-23",
@@ -93190,7 +93211,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月23日(土)",
       "summary_zh": "中山大障碍当日的中山马主协会 Winners Lady 联动，大和田仁美与野口百合参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-029",
@@ -93522,7 +93543,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马联动 欢迎舞台",
       "summary_zh": "佐贺赛马场12月联动第二日的欢迎舞台，作为当天赛马娘特别活动的开场环节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-17-3",
@@ -93668,7 +93689,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马 「特别节目谈话活动」12/17 ②17時台",
       "summary_zh": "佐贺赛马场12月联动的特别谈话活动，大和田仁美与菊池纱矢香出演；同一联动另设欢迎、欢送舞台及场内活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-17-2",
@@ -93814,7 +93835,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马 「特别节目谈话活动」12/17 ①16時台",
       "summary_zh": "佐贺赛马场12月联动的特别谈话活动，大和田仁美与菊池纱矢香出演；同一联动另设欢迎、欢送舞台及场内活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-16-3",
@@ -93958,7 +93979,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马联动 欢送舞台",
       "summary_zh": "佐贺赛马场12月联动首日的欢送舞台，作为当天赛马娘特别活动的收尾环节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-16-2",
@@ -94104,7 +94125,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马 「特别节目谈话活动」12/16 ②18時台",
       "summary_zh": "佐贺赛马场12月联动的特别谈话活动，大和田仁美与菊池纱矢香出演；同一联动另设欢迎、欢送舞台及场内活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-16",
@@ -94250,7 +94271,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马 「特别节目谈话活动」12/16 ①15時台",
       "summary_zh": "佐贺赛马场12月联动的特别谈话活动，大和田仁美与菊池纱矢香出演；同一联动另设欢迎、欢送舞台及场内活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-09",
@@ -94382,7 +94403,7 @@
       "summary_ja": "",
       "title_zh": "4th EVENT EXTRA STAGE Blu-ray 纪念上映",
       "summary_zh": "第4次大型演唱会 EXTRA STAGE Blu-ray 的发售纪念活动，由和气杏未、Lynn、高柳知叶、上田瞳及春川芽生参加谈话与放映。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2023-12-06-2023-fns-1",
@@ -94783,7 +94804,7 @@
       "summary_ja": "",
       "title_zh": "2023 FNS歌謡祭 第1夜",
       "summary_zh": "赛马娘参加富士电视台2023 FNS歌谣祭第一夜，并表演《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-12-02",
@@ -94989,7 +95010,7 @@
       "summary_ja": "",
       "title_zh": "东京Mega Illumi 联动纪念 第2回赛马娘出演者 谈话活动",
       "summary_zh": "东京 Mega Illumi 灯光活动联动的第二回谈话活动，由高柳知叶、井上遥乃、立花日菜及矢野妃菜喜在 Twinkle Stage 登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-035",
@@ -96281,7 +96302,7 @@
       "summary_ja": "",
       "title_zh": "ANIMAX MUSIX 2023",
       "summary_zh": "赛马娘参加在横滨体育馆举行的 ANIMAX MUSIX 2023 动画歌曲音乐节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-11-11",
@@ -96513,7 +96534,7 @@
       "summary_ja": "",
       "title_zh": "东京Mega Illumi 联动纪念 赛马娘出演者 谈话活动",
       "summary_zh": "东京 Mega Illumi 灯光活动联动谈话，由井上遥乃、大和田仁美、稻垣好、菊池纱矢香及须藤叶希在 Twinkle Stage 登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-cd-2023-11-05-winning-live-13-14",
@@ -97044,7 +97065,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 13&14 发售纪念活动",
       "summary_zh": "WINNING LIVE 13 与14的联合发售纪念活动，由上田瞳、下地紫野、远野光、田泽茉纯、花井美春及篠田南出演。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 13&14 发售纪念活动"
     },
     {
@@ -97516,7 +97537,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×金泽赛马联动活动 「赛马娘 Pretty Derby声优 谈话活动」②第7场赛后",
       "summary_zh": "上田瞳、大和田仁美与香坂咲参加金泽赛马场联动谈话，当天亦播出三人的场内广播，并设置角色相关冠名比赛。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-10-22-2",
@@ -97692,7 +97713,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×金泽赛马联动活动 「赛马娘 Pretty Derby声优 谈话活动」①第4场赛后",
       "summary_zh": "上田瞳、大和田仁美与香坂咲参加金泽赛马场联动谈话，当天亦播出三人的场内广播，并设置角色相关冠名比赛。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20231013-tv-3-1",
@@ -98451,7 +98472,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动 2场",
       "summary_zh": "带广赛马联动谈话活动，由草野仁主持，德井青空、咲咲木瞳及中村栞奈在南侧活动广场登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-09-24",
@@ -98635,7 +98656,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×带广赛马联动活动 谈话活动 1场",
       "summary_zh": "带广赛马联动谈话活动，由草野仁主持，德井青空、咲咲木瞳及中村栞奈在南侧活动广场登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-numbered-5th-event-2023-09-16",
@@ -103629,7 +103650,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Pretty Derby ROAD TO THE TOP》专辑发售纪念活动",
       "summary_zh": "《ROAD TO THE TOP》动画专辑发售纪念活动，由中村栞奈、咲咲木瞳、德井青空及和多田美咲参加谈话与迷你演唱会。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-025",
@@ -103914,7 +103935,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×金泽赛马联动 香坂咲谈话活动",
       "summary_zh": "黄金城市声优香坂咲参加金泽赛马场联动谈话，并录制场内广播，由耳目社铃木播报员主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-031",
@@ -109524,7 +109545,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 11 发售纪念活动",
       "summary_zh": "WINNING LIVE 11 与《摇曳马娘》动画专辑的联合发售纪念活动，内容包括出演声优谈话与迷你演唱会。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 11 发售纪念活动"
     },
     {
@@ -109666,7 +109687,7 @@
       "summary_ja": "",
       "title_zh": "笠松赛马场「赛马娘 Pretty Derby」联动活动 谈话活动",
       "summary_zh": "笠松赛马场联动谈话活动，小栗帽声优高柳知叶与稻荷一声优井上遥乃在末场比赛结束后登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-028",
@@ -110043,7 +110064,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场",
       "summary_zh": "中山大跳跃比赛当日的 Winners Lady 特别联动，高柳知叶与木村千咲参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-022",
@@ -110370,7 +110391,7 @@
       "summary_ja": "",
       "title_zh": "4th EVENT SPECIAL DREAMERS!! Blu-ray发售纪念活动",
       "summary_zh": "第4次大型演唱会 Blu-ray 发售纪念活动，在影院进行演唱会特别剪辑版的应援上映，并安排出演声优登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20230404-vg5vsxyikf4",
@@ -111059,7 +111080,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 10 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 10 发售纪念活动"
     },
     {
@@ -112379,7 +112400,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马联动 特别谈话活动 第2场",
       "summary_zh": "佐贺赛马场联动特别谈话活动，由真机伶声优篠原侑与醒目飞鹰声优大和田仁美出演；同一联动另设拍照点与电子集章活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-02-12-2",
@@ -112479,7 +112500,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×佐贺赛马联动 特别谈话活动 第1场",
       "summary_zh": "佐贺赛马场联动特别谈话活动，由真机伶声优篠原侑与醒目飞鹰声优大和田仁美出演；同一联动另设拍照点与电子集章活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2023-02-12-2023-2",
@@ -113100,7 +113121,7 @@
       "summary_ja": "",
       "title_zh": "台场超次元音乐祭：横滨情人节音乐节2023 第2日",
       "summary_zh": "赛马娘作为特别出演参加横滨情人节音乐节2023第二日，在 Pia Arena MM 登台演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2023-02-12",
@@ -113255,7 +113276,8 @@
       "venue_aliases": [
         "幕張メッセ 国際展示場ホール",
         "幕张国际展览馆大厅",
-        "幕張メッセ国際展示場"
+        "幕張メッセ国際展示場",
+        "幕张国际展览馆"
       ],
       "venue_sources": [
         {
@@ -113269,7 +113291,7 @@
       "summary_ja": "",
       "title_zh": "Wonder Festival 2023冬 WONDERFUL HOBBY LIFE FOR YOU!! 36展台赛马娘舞台",
       "summary_zh": "Wonder Festival 2023冬的赛马娘手办主题谈话活动，由长谷川育美、石见舞菜香及花井美春介绍新作手办，鹫崎健主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-cd-2023-02-12-winning-live-09",
@@ -113814,7 +113836,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 09 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 09 发售纪念活动"
     },
     {
@@ -117391,7 +117413,7 @@
       "mode": "onsite",
       "series_id": "stage-sprinters-story",
       "venue": "品川王子大饭店 Stella Ball",
-      "cast_status": "partial",
+      "cast_status": "announced_tba",
       "cast": [],
       "character_ids": [],
       "sessions": [
@@ -117628,10 +117650,10 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "舞台《Sprinters’ Story》取消公演",
-      "summary_ja": "由于公演相关人员身体不适及新冠感染，1月16日至17日的3场、1月19日至26日的12场演出取消。保留原定日期与开演时刻。",
+      "summary_ja": "",
       "title_zh": "舞台《Sprinters’ Story》取消公演",
       "summary_zh": "由于公演相关人员身体不适及新冠感染，1月16日至17日的3场、1月19日至26日的12场演出取消。保留原定日期与开演时刻。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2023-01-15-1-15-18-00",
@@ -119851,7 +119873,7 @@
       "summary_ja": "",
       "title_zh": "第6届桃色歌合战 2022→2023",
       "summary_zh": "桃色幸运草Z主办的第6届桃色歌合战，赛马娘第二次参加该除夕音乐活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-12-28",
@@ -119959,7 +119981,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月28日",
       "summary_zh": "中山马主协会 Winners Lady 联动，赛马娘出演声优身着联动服装，参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-024",
@@ -120352,7 +120374,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月25日",
       "summary_zh": "中山马主协会 Winners Lady 联动，赛马娘出演声优身着联动服装，参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-12-24",
@@ -120428,7 +120450,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月24日",
       "summary_zh": "中山马主协会 Winners Lady 联动，赛马娘出演声优身着联动服装，参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-018",
@@ -120681,7 +120703,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月17日",
       "summary_zh": "中山马主协会 Winners Lady 联动，赛马娘出演声优身着联动服装，参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-12-11",
@@ -120757,7 +120779,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月11日",
       "summary_zh": "中山马主协会 Winners Lady 联动，赛马娘出演声优身着联动服装，参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-12-03",
@@ -120833,7 +120855,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘×Winners Lady联动 in 中山赛马场 12月3日",
       "summary_zh": "中山马主协会 Winners Lady 联动，赛马娘出演声优身着联动服装，参加优胜者圈内的纪念合影。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-20221130-tv-extra-stage",
@@ -121612,7 +121634,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 08 发售纪念活动",
       "summary_zh": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 08 发售纪念活动"
     },
     {
@@ -122041,7 +122063,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘× 金泽赛马场联动活动 「上田瞳×大和田仁美 谈话活动」②第8场赛后",
       "summary_zh": "上田瞳与大和田仁美参加金泽赛马场联动谈话，舞台设于看台前，由耳目社铃木播报员主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-11-20",
@@ -122184,7 +122206,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘× 金泽赛马场联动活动 「上田瞳×大和田仁美 谈话活动」①第4场赛后",
       "summary_zh": "上田瞳与大和田仁美参加金泽赛马场联动谈话，舞台设于看台前，由耳目社铃木播报员主持。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2022-11-19-animax-musix-2022",
@@ -122780,7 +122802,7 @@
       "summary_ja": "",
       "title_zh": "ANIMAX MUSIX 2022",
       "summary_zh": "赛马娘参加 ANIMAX MUSIX 2022。原定出演的春川芽生因新冠检测阳性取消登台，其余演出照常安排。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-numbered-4th-event-extra-2022-11-05",
@@ -128759,7 +128781,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 07 发售纪念活动",
       "summary_zh": "WINNING LIVE 07发售纪念线上活动，通过 MixBox 向唱片购买者提供声优谈话与迷你演唱会。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 07 发售纪念活动"
     },
     {
@@ -128903,7 +128925,7 @@
       "summary_ja": "",
       "title_zh": "了解挽马与挽曳赛马：谈话活动 第2场 15:55",
       "summary_zh": "Machico、上田瞳与主持人草野仁一起介绍挽马及挽曳赛马，在带广赛马场南侧活动广场分两回进行谈话。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-09-19",
@@ -129046,7 +129068,7 @@
       "summary_ja": "",
       "title_zh": "了解挽马与挽曳赛马：谈话活动 第1场 14:00",
       "summary_zh": "Machico、上田瞳与主持人草野仁一起介绍挽马及挽曳赛马，在带广赛马场南侧活动广场分两回进行谈话。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-016",
@@ -130116,7 +130138,8 @@
       "venue_aliases": [
         "GMOアリーナさいたま",
         "GMO 埼玉竞技场",
-        "さいたまスーパーアリーナ"
+        "さいたまスーパーアリーナ",
+        "埼玉超级竞技场"
       ],
       "venue_sources": [
         {
@@ -130130,7 +130153,7 @@
       "summary_ja": "",
       "title_zh": "Animelo Summer Live 2022 -Sparkle-",
       "summary_zh": "赛马娘参加 Animelo Summer Live 2022「Sparkle」第二日的动画歌曲演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-015",
@@ -131213,7 +131236,7 @@
       "summary_ja": "",
       "title_zh": "TOKYO IDOL FESTIVAL 2022",
       "summary_zh": "赛马娘参加 TOKYO IDOL FESTIVAL 2022，在台场偶像音乐节登台演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-08-06",
@@ -131381,7 +131404,7 @@
       "summary_ja": "",
       "title_zh": "Smile Fest 2022赛马娘 Pretty Derby舞台",
       "summary_zh": "Good Smile Company 主办的 Smile Fest 2022 赛马娘舞台，出演声优参加谈话并介绍手办最新情报，同时安排线上直播。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-019",
@@ -132075,7 +132098,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 05&06 发售纪念活动",
       "summary_zh": "WINNING LIVE 05与06联合发售纪念线上活动，安排声优谈话与迷你演唱会；开播时间由原定18:30调整为16:00。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 05&06 发售纪念活动"
     },
     {
@@ -132717,7 +132740,7 @@
       "summary_ja": "",
       "title_zh": "BILIBILI MACRO LINK - STAR PHASE 2022",
       "summary_zh": "赛马娘参加 BILIBILI MACRO LINK - STAR PHASE 2022，与同场动画歌曲艺人共同演出。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2022-07-16-2022",
@@ -133158,7 +133181,7 @@
       "summary_ja": "",
       "title_zh": "音乐之日2022",
       "summary_zh": "赛马娘参加《音乐之日2022》，表演《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-014",
@@ -134201,7 +134224,7 @@
       "summary_ja": "",
       "title_zh": "V-Carnival VOL.2 第2日",
       "summary_zh": "赛马娘参加 V-Carnival VOL.2 第二日线上演出，并表演《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20220530-2022",
@@ -134961,7 +134984,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 04 发售纪念活动",
       "summary_zh": "WINNING LIVE 04发售纪念线上活动，衣川里佳、大空直美、野口瑠璃子、日原步美等参加谈话与迷你演唱会。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 04 发售纪念活动"
     },
     {
@@ -139060,13 +139083,14 @@
       "venue_raw": "幕張メッセ国際展示場",
       "venue_id": "venue-幕張メッセ-国際展示場ホ-ル",
       "venue_zh": "幕张国际展览馆",
-      "venue_ja": "幕張メッセ国際展示場",
+      "venue_ja": "幕張メッセ 国際展示場ホール",
       "venue_city": "千叶",
       "venue_country": "日本",
       "venue_aliases": [
         "幕張メッセ国際展示場",
-        "幕张国际展览馆",
-        "幕張メッセ 国際展示場ホール"
+        "幕張メッセ 国際展示場ホール",
+        "幕张国际展览馆大厅",
+        "幕张国际展览馆"
       ],
       "venue_sources": [
         {
@@ -139080,7 +139104,7 @@
       "summary_ja": "",
       "title_zh": "VTuber Fes Japan 2022",
       "summary_zh": "赛马娘参加 VTuber Fes Japan 2022 第二日演出，活动设于幕张展览馆的 Niconico 超会议特别舞台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-016",
@@ -139653,7 +139677,7 @@
       "summary_ja": "",
       "title_zh": "名古屋赛马场开业活动 安藤胜己与高柳知叶谈话活动 15:00场",
       "summary_zh": "名古屋赛马场开业纪念谈话，曾骑乘小栗帽的前骑手安藤胜己与小栗帽声优高柳知叶同台交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2022-04-10",
@@ -139764,7 +139788,7 @@
       "summary_ja": "",
       "title_zh": "名古屋赛马场开业活动 安藤胜己与高柳知叶谈话活动 11:00场",
       "summary_zh": "名古屋赛马场开业纪念谈话，曾骑乘小栗帽的前骑手安藤胜己与小栗帽声优高柳知叶同台交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-cd-2022-04-02-cd-winning-live-03",
@@ -140163,7 +140187,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 03 发售纪念活动",
       "summary_zh": "WINNING LIVE 03发售纪念线上活动，演出包含《WINnin' 5》《Just a little bit》及《Exercise the Right》等歌曲。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 03 发售纪念活动"
     },
     {
@@ -141019,7 +141043,7 @@
       "summary_ja": "",
       "title_zh": "Anison! Premium! 赛马娘×赛马特别节目",
       "summary_zh": "NHK《Anison! Premium!》的赛马娘与赛马专题，结合出演声优、骑手访谈及赛马娘歌曲舞台，介绍作品与赛马的联系。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20220317-ixoha1g0r7q",
@@ -146084,7 +146108,7 @@
       "summary_ja": "",
       "title_zh": "台场!! 超次元音乐祭——来自横滨的快乐情人节音乐节2022",
       "summary_zh": "赛马娘参加超次元音乐祭横滨情人节音乐节2022演出，活动在横滨连续两日举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20220131-2022",
@@ -147245,7 +147269,7 @@
       "summary_ja": "",
       "title_zh": "CDTV特别篇：跨年Premium Live 2021→2022",
       "summary_zh": "赛马娘参加 CDTV 2021→2022跨年特别节目，并表演《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2021-12-31-z-5",
@@ -148022,7 +148046,7 @@
       "summary_ja": "",
       "title_zh": "桃色幸运草Z 第5届桃色歌合战：传递！希望的彼方",
       "summary_zh": "桃色幸运草Z主办的第5届桃色歌合战，以「传递！希望的彼方」为主题，赛马娘首次参加该除夕音乐活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20211227-wnfiw4nx3bg",
@@ -149187,7 +149211,7 @@
       "summary_ja": "",
       "title_zh": "2021 FNS歌謡祭",
       "summary_zh": "赛马娘参加2021 FNS歌谣祭，表演动画第二季片头曲《ユメヲカケル！》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2021-11-21-nhk-world-japan-presents-songs-of-tokyo-festival",
@@ -149745,7 +149769,7 @@
       "summary_ja": "",
       "title_zh": "NHK WORLD JAPAN presents SONGS OF TOKYO Festival 2021",
       "summary_zh": "赛马娘参加 NHK WORLD JAPAN《SONGS OF TOKYO Festival 2021》，演出包括《GIRLS' LEGEND U》《ユメヲカケル！》及《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2021-11-20-animax-musix-2021-yokohama-part2",
@@ -150448,7 +150472,7 @@
       "summary_ja": "",
       "title_zh": "ANIMAX MUSIX 2021 YOKOHAMA Part2",
       "summary_zh": "赛马娘参加 ANIMAX MUSIX 2021 横滨公演第二部，与动画歌曲艺人共同登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-011",
@@ -151426,7 +151450,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 02 发售纪念活动",
       "summary_zh": "WINNING LIVE 02发售纪念线上活动，由Lynn、松井惠理子、高柳知叶、近藤唯、渡部惠子及渡部优衣参加谈话与迷你演唱会；内容与同日的 STARTING GATE 活动分别编排。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 02 发售纪念活动"
     },
     {
@@ -151833,7 +151857,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE Unit Song Collection 发售纪念直播活动",
       "summary_zh": "STARTING GATE Unit Song Collection发售纪念线上活动，由Lynn、松井惠理子、高柳知叶、近藤唯、渡部惠子及渡部优衣参加谈话与迷你演唱会。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20211028-87vpnk5vrc0",
@@ -152761,7 +152785,7 @@
       "summary_ja": "",
       "title_zh": "涩谷之音 and more FES.2021",
       "summary_zh": "赛马娘参加《涩谷之音 and more FES.2021》，表演《GIRLS' LEGEND U》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2021-10-06-fns",
@@ -153202,7 +153226,7 @@
       "summary_ja": "",
       "title_zh": "FNS歌谣祭 秋：想再次欣赏的名曲与名演",
       "summary_zh": "赛马娘参加 FNS歌谣祭秋季特别节目，表演《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-004",
@@ -157657,7 +157681,7 @@
       "summary_ja": "",
       "title_zh": "动画「四格马娘」发售纪念 直播活动",
       "summary_zh": "《四格马娘》迷你专辑发售纪念线上活动，由和气杏未、香坂咲、佐伯伊织、高桥未奈美及前田玲奈参加谈话与迷你演唱会。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-002",
@@ -158271,7 +158295,7 @@
       "summary_ja": "",
       "title_zh": "涩谷之音",
       "summary_zh": "赛马娘参加《涩谷之音》，表演《うまぴょい伝説》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2021-07-11-twinkle-holiday",
@@ -159087,7 +159111,7 @@
       "summary_ja": "",
       "title_zh": "Twinkle Holiday",
       "summary_zh": "动画第二季 Blu-ray《赛马箱2》第1卷购买者限定特别活动，以线上直播为主，并抽选部分观众到场观看。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "sokosoko-paka-live-tv-001",
@@ -159528,7 +159552,7 @@
       "mode": "online",
       "series_id": "official-special",
       "venue": "在线播出",
-      "cast_status": "partial",
+      "cast_status": "announced_tba",
       "cast": [],
       "character_ids": [],
       "sessions": [
@@ -160256,7 +160280,7 @@
       "summary_ja": "",
       "title_zh": "WINNING LIVE 01 发售纪念活动",
       "summary_zh": "WINNING LIVE 01发售纪念线上活动，由和气杏未、Machico、木村千咲、上田瞳、佐伯伊织及新田日和参加谈话与迷你演唱会。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "WINNING LIVE 01 发售纪念活动"
     },
     {
@@ -160667,7 +160691,7 @@
       "summary_ja": "",
       "title_zh": "ANIMATION DERBY Season 2 Vol.1&2 直播活动",
       "summary_zh": "动画第二季 ANIMATION DERBY Vol.1与Vol.2联合发售纪念线上活动，由出演声优参加谈话，并演唱《木漏れ日のエール》及《ユメヲカケル！》。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "paka-live-tv-005",
@@ -164144,7 +164168,7 @@
       "summary_ja": "",
       "title_zh": "Paka Radio：赛马娘宣传部 平成最后的Precious Pretty Party公开录音 第2部",
       "summary_zh": "《Paka Radio：赛马娘宣传部》的公开录音活动，以「平成最后的 Precious Pretty Party」为主题，在横滨 Landmark Hall 分两部举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2019-04-14-1",
@@ -164729,7 +164753,7 @@
       "summary_ja": "",
       "title_zh": "Paka Radio：赛马娘宣传部 平成最后的Precious Pretty Party公开录音 第1部",
       "summary_zh": "《Paka Radio：赛马娘宣传部》的公开录音活动，以「平成最后的 Precious Pretty Party」为主题，在横滨 Landmark Hall 分两部举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20190311-frmiigfoeqo",
@@ -165641,7 +165665,7 @@
       "summary_ja": "",
       "title_zh": "ANIMAX MUSIX 2019 OSAKA",
       "summary_zh": "赛马娘参加 ANIMAX MUSIX 2019 大阪公演，演唱《うまぴょい伝説》《Make debut!》，并参与《おジャ魔女カーニバル!!》的表演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20190107-gjpdvdmr-ge",
@@ -166651,13 +166675,14 @@
       "venue_raw": "幕張メッセ国際展示場",
       "venue_id": "venue-幕張メッセ-国際展示場ホ-ル",
       "venue_zh": "幕张国际展览馆",
-      "venue_ja": "幕張メッセ国際展示場",
+      "venue_ja": "幕張メッセ 国際展示場ホール",
       "venue_city": "千叶",
       "venue_country": "日本",
       "venue_aliases": [
         "幕張メッセ国際展示場",
-        "幕张国际展览馆",
-        "幕張メッセ 国際展示場ホール"
+        "幕張メッセ 国際展示場ホール",
+        "幕张国际展览馆大厅",
+        "幕张国际展览馆"
       ],
       "venue_sources": [
         {
@@ -166671,7 +166696,7 @@
       "summary_ja": "",
       "title_zh": "CygamesFes2018 2日 赛马娘Pretty DerbySPECIAL LIVE DAY2",
       "summary_zh": "CygamesFes2018第二日的赛马娘特别演唱会，作为当天压轴舞台，由出演声优表演 Winning Live 曲目。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-12-16",
@@ -167292,7 +167317,8 @@
       "venue_aliases": [
         "幕張メッセ 国際展示場ホール",
         "幕张国际展览馆大厅",
-        "幕張メッセ国際展示場"
+        "幕張メッセ国際展示場",
+        "幕张国际展览馆"
       ],
       "venue_sources": [
         {
@@ -167303,10 +167329,10 @@
       "time_source": "eventernote",
       "time_precision": "minute",
       "title_ja": "CygamesFes2018 2日目 エンディングステージ",
-      "summary_ja": "CygamesFes 2018 第二日的闭幕舞台邀请主持人与多部作品的嘉宾共同登台，赛马娘 Special LIVE DAY2 的出演者也参与最终环节。",
+      "summary_ja": "",
       "title_zh": "CygamesFes 2018 第2日闭幕舞台",
       "summary_zh": "CygamesFes 2018 第二日的闭幕舞台邀请主持人与多部作品的嘉宾共同登台，赛马娘 Special LIVE DAY2 的出演者也参与最终环节。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2018-12-15-cygamesfes2018-1-special-live-day1",
@@ -167918,13 +167944,14 @@
       "venue_raw": "幕張メッセ国際展示場",
       "venue_id": "venue-幕張メッセ-国際展示場ホ-ル",
       "venue_zh": "幕张国际展览馆",
-      "venue_ja": "幕張メッセ国際展示場",
+      "venue_ja": "幕張メッセ 国際展示場ホール",
       "venue_city": "千叶",
       "venue_country": "日本",
       "venue_aliases": [
         "幕張メッセ国際展示場",
-        "幕张国际展览馆",
-        "幕張メッセ 国際展示場ホール"
+        "幕張メッセ 国際展示場ホール",
+        "幕张国际展览馆大厅",
+        "幕张国际展览馆"
       ],
       "venue_sources": [
         {
@@ -167938,7 +167965,7 @@
       "summary_ja": "",
       "title_zh": "CygamesFes2018 1日 赛马娘Pretty DerbySPECIAL LIVE DAY1",
       "summary_zh": "CygamesFes2018首日的赛马娘特别演唱会，由出演声优在现场表演作品歌曲。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20181126-part2",
@@ -168576,7 +168603,7 @@
       "summary_ja": "",
       "title_zh": "罗森×麒麟饮料限定活动",
       "summary_zh": "罗森与麒麟饮料联动的限定活动，通过购买商品积点抽选邀请观众，赛马娘出演声优在读卖乐园 RanRan Hall 登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20181105-g5sr82dhzgk",
@@ -168950,7 +168977,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Pretty Derby》全新篇章《BNW的誓言》提前放映会 第2场",
       "summary_zh": "《赛马箱》第4卷收录的新作动画《BNW的誓言》先行上映，每场放映结束后安排出演声优见面会。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-11-04",
@@ -169254,7 +169281,7 @@
       "summary_ja": "",
       "title_zh": "动画《赛马娘 Pretty Derby》全新篇章《BNW的誓言》提前放映会 第1场",
       "summary_zh": "《赛马箱》第4卷收录的新作动画《BNW的誓言》先行上映，每场放映结束后安排出演声优见面会。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20181024-2nd-event-sound-fanfare",
@@ -171112,13 +171139,13 @@
       "venue_raw": "幕張メッセ・イベントホール",
       "venue_id": "venue-makuhari-event-hall",
       "venue_zh": "幕张展览馆活动大厅",
-      "venue_ja": "幕張メッセ・イベントホール",
+      "venue_ja": "幕張メッセイベントホール",
       "venue_city": "千叶",
       "venue_country": "日本",
       "venue_aliases": [
         "幕張メッセ・イベントホール",
-        "幕张展览馆活动大厅",
-        "幕張メッセイベントホール"
+        "幕張メッセイベントホール",
+        "幕张展览馆活动大厅"
       ],
       "venue_sources": [
         {
@@ -171635,7 +171662,8 @@
       "venue_aliases": [
         "眉山林間ステージ",
         "眉山林间舞台",
-        "眉山林間ステージ(眉山山頂林間駐車場)"
+        "眉山林間ステージ(眉山山頂林間駐車場)",
+        "眉山林间舞台（眉山山顶林间停车场）"
       ],
       "venue_sources": [
         {
@@ -171649,7 +171677,7 @@
       "summary_ja": "",
       "title_zh": "Machiasobi Vol.21 CLIMAX RUN 3日「Paka Radio～赛马娘宣传部～」外景特别版in德岛",
       "summary_zh": "Machi Asobi Vol.21 的《Paka Radio》德岛外景特别版，包含出演声优谈话与现场演唱。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-10-08",
@@ -171659,7 +171687,7 @@
       "kind": "onsite",
       "mode": "onsite",
       "series_id": "",
-      "venue": "眉山林间舞台（眉山山顶林间停车场）",
+      "venue": "眉山林间舞台",
       "cast_status": "verified",
       "cast": [
         {
@@ -171867,14 +171895,15 @@
       "setlist_status": "none",
       "venue_raw": "眉山林間ステージ(眉山山頂林間駐車場)",
       "venue_id": "venue-眉山林間ステ-ジ",
-      "venue_zh": "眉山林间舞台（眉山山顶林间停车场）",
-      "venue_ja": "眉山林間ステージ(眉山山頂林間駐車場)",
+      "venue_zh": "眉山林间舞台",
+      "venue_ja": "眉山林間ステージ",
       "venue_city": "德岛",
       "venue_country": "日本",
       "venue_aliases": [
         "眉山林間ステージ(眉山山頂林間駐車場)",
-        "眉山林间舞台（眉山山顶林间停车场）",
-        "眉山林間ステージ"
+        "眉山林間ステージ",
+        "眉山林间舞台",
+        "眉山林间舞台（眉山山顶林间停车场）"
       ],
       "venue_sources": [
         {
@@ -171888,7 +171917,7 @@
       "summary_ja": "",
       "title_zh": "Machiasobi Vol.21 CLIMAX RUN 3日 闭幕式",
       "summary_zh": "Machi Asobi Vol.21 的闭幕式，在眉山林间舞台举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-abema-stakes-06",
@@ -173401,7 +173430,8 @@
       "venue_aliases": [
         "GMOアリーナさいたま",
         "GMO 埼玉竞技场",
-        "さいたまスーパーアリーナ"
+        "さいたまスーパーアリーナ",
+        "埼玉超级竞技场"
       ],
       "venue_sources": [
         {
@@ -173415,7 +173445,7 @@
       "summary_ja": "",
       "title_zh": "Animelo Summer Live 2018 “OK!” 2日",
       "summary_zh": "赛马娘参加 Animelo Summer Live 2018「OK!」第二日演出，舞台设于埼玉超级竞技场。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2018-07-29-2018-tv",
@@ -173860,13 +173890,14 @@
       "venue_raw": "幕張メッセ国際展示場",
       "venue_id": "venue-幕張メッセ-国際展示場ホ-ル",
       "venue_zh": "幕张国际展览馆",
-      "venue_ja": "幕張メッセ国際展示場",
+      "venue_ja": "幕張メッセ 国際展示場ホール",
       "venue_city": "千叶",
       "venue_country": "日本",
       "venue_aliases": [
         "幕張メッセ国際展示場",
-        "幕张国际展览馆",
-        "幕張メッセ 国際展示場ホール"
+        "幕張メッセ 国際展示場ホール",
+        "幕张国际展览馆大厅",
+        "幕张国际展览馆"
       ],
       "venue_sources": [
         {
@@ -173880,7 +173911,7 @@
       "summary_ja": "",
       "title_zh": "Wonder Festival 2018夏 WONDERFUL HOBBY LIFE FOR YOU展台赛马娘动画舞台",
       "summary_zh": "Wonder Festival 2018夏的赛马娘动画舞台，在 WONDERFUL HOBBY LIFE FOR YOU 展区介绍作品及最新黏土人手办情报。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "pakatube-20180723-cznozznlxwu",
@@ -174847,7 +174878,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 11&12 发售纪念活动",
       "summary_zh": "STARTING GATE 11与12的联合发售纪念活动，在东京科学技术馆 Science Hall 举行，观众通过唱片申请凭证报名抽选。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 11&12 发售纪念活动"
     },
     {
@@ -175516,7 +175547,7 @@
       "summary_ja": "",
       "title_zh": "「赛马娘 Pretty Derby 动画OP＆ED主题曲」发售纪念活动",
       "summary_zh": "动画第一季片头曲《Make debut!》与片尾曲的联合发售纪念活动，由和气杏未、高野麻里佳、Machico、上田瞳、木村千咲等出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-07-01",
@@ -175685,7 +175716,7 @@
       "summary_ja": "",
       "title_zh": "漫画《STARTING GATE！赛马娘 Pretty Derby》第3卷发售纪念手递活动",
       "summary_zh": "《STARTING GATE！》漫画第3卷发售纪念谈话与手递活动，由和气杏未、Machico及青木瑠璃子出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-abema-stakes-04",
@@ -176673,7 +176704,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 09&10 发售纪念活动",
       "summary_zh": "STARTING GATE 09与10的联合发售纪念活动，通过两张唱片首批附带的申请凭证抽选邀请观众。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 09&10 发售纪念活动"
     },
     {
@@ -177111,7 +177142,7 @@
       "summary_ja": "",
       "title_zh": "Machiasobi Vol.20 赛马娘 Pretty Derby Paka Radio动画版 公开录音 in德岛",
       "summary_zh": "配合电视动画播出的《Paka Radio》公开录音，围绕赛马娘的日常及作品信息与现场观众交流。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-05-05",
@@ -177350,10 +177381,10 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "マチ★アソビ vol.20 2日目 ウマ娘 プリティーダービー 「キャストサイン入り色紙」お渡し会 in マチ★アソビ",
-      "summary_ja": "Machi Asobi Vol.20 的 Cygames 展位举行声优签名色纸赠送会，面向在现场购买《Make debut!》CD并取得兑换券的前200名观众。",
+      "summary_ja": "",
       "title_zh": "Machi Asobi Vol.20 第2日 赛马娘声优签名色纸赠送会",
       "summary_zh": "Machi Asobi Vol.20 的 Cygames 展位举行声优签名色纸赠送会，面向在现场购买《Make debut!》CD并取得兑换券的前200名观众。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-abema-stakes-03",
@@ -177754,7 +177785,7 @@
       "summary_ja": "",
       "title_zh": "赛马娘大热祈愿赛跑",
       "summary_zh": "在电视动画开播前举行的佐贺赛马场冠名比赛，和气杏未、高野麻里佳、Machico及制作人石原章弘参加赛后颁奖仪式。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-03-31-2",
@@ -177928,7 +177959,7 @@
       "summary_ja": "",
       "title_zh": "『2018明治安田生命J1联赛第5轮 鸟栖砂岩 vs 名古屋鲸鱼』赛前仪式",
       "summary_zh": "鸟栖砂岩对名古屋鲸鱼的 Cygames 特别比赛，赛马娘出演声优参加赛前谈话及开球仪式。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-03-25-3",
@@ -178256,7 +178287,7 @@
       "summary_ja": "",
       "title_zh": "「赛马娘 Pretty Derby」动画第1、2话提前放映会",
       "summary_zh": "电视动画第一季第1、2话先行上映，并安排主要出演声优参加谈话活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-03-25-2",
@@ -178412,13 +178443,14 @@
       "venue_raw": "東京ビッグサイト(東京国際展示場)",
       "venue_id": "venue-東京ビッグサイト",
       "venue_zh": "东京国际展示场",
-      "venue_ja": "東京ビッグサイト(東京国際展示場)",
+      "venue_ja": "東京ビッグサイト",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "東京ビッグサイト(東京国際展示場)",
-        "东京国际展示场（东京 Big Sight）",
-        "東京ビッグサイト"
+        "東京ビッグサイト",
+        "东京国际展示场",
+        "东京国际展示场（东京 Big Sight）"
       ],
       "venue_sources": [
         {
@@ -178432,7 +178464,7 @@
       "summary_ja": "",
       "title_zh": "AnimeJapan 2018 赛马娘特别舞台",
       "summary_zh": "AnimeJapan 2018 TOHO animation 五周年展台中的赛马娘动画特别舞台，作为参展作品活动的一部分举行。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2018-03-25",
@@ -178747,13 +178779,14 @@
       "venue_raw": "東京ビッグサイト(東京国際展示場)",
       "venue_id": "venue-東京ビッグサイト",
       "venue_zh": "东京国际展示场",
-      "venue_ja": "東京ビッグサイト(東京国際展示場)",
+      "venue_ja": "東京ビッグサイト",
       "venue_city": "东京",
       "venue_country": "日本",
       "venue_aliases": [
         "東京ビッグサイト(東京国際展示場)",
-        "东京国际展示场（东京 Big Sight）",
-        "東京ビッグサイト"
+        "東京ビッグサイト",
+        "东京国际展示场",
+        "东京国际展示场（东京 Big Sight）"
       ],
       "venue_sources": [
         {
@@ -178767,7 +178800,7 @@
       "summary_ja": "",
       "title_zh": "AnimeJapan 2018 第2日YELLOW-3 赛马娘动画开播前特别舞台",
       "summary_zh": "AnimeJapan 2018 的动画开播前特别舞台，介绍动画、游戏最新情报，并围绕赛马娘角色展开谈话。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-abema-stakes-02",
@@ -179813,7 +179846,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 07&08 发售纪念活动",
       "summary_zh": "STARTING GATE 07与08的联合发售纪念活动，和气杏未、高野麻里佳、Machico及两张唱片相关角色的出演声优共同登台。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 07&08 发售纪念活动"
     },
     {
@@ -179983,7 +180016,7 @@
       "summary_ja": "",
       "title_zh": "漫画《STARTING GATE！赛马娘 Pretty Derby》第2卷发售纪念谈话与手递活动",
       "summary_zh": "《STARTING GATE！》漫画第2卷发售纪念谈话与手递活动，由漫画家S.浓杉及和气杏未、高野麻里佳、木村千咲出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "official-special-abema-stakes-01",
@@ -181249,7 +181282,7 @@
       "summary_ja": "",
       "title_zh": "2017年终活动与动画新情报发布会：有明纪念",
       "summary_zh": "赛马娘2017年终活动「有明纪念」，由出演声优登台并发布电视动画的新情报。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2017-10-08-vol-19-2-in-vol-2",
@@ -181691,7 +181724,7 @@
       "summary_ja": "",
       "title_zh": "Machiasobi vol.19 2日 Paka Radio公开录音in德岛 vol.2",
       "summary_zh": "Machi Asobi Vol.19 的《Paka Radio》德岛公开录音第二回，包含广播录制与现场演唱。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2017-10-08",
@@ -181961,7 +181994,7 @@
       "summary_ja": "",
       "title_zh": "Machiasobi Vol.19 STARTING GATE！签名色纸赠送会",
       "summary_zh": "Machi Asobi Vol.19 Cygames 展台的漫画第1卷发售纪念活动，购买漫画的观众可参加抽选，获奖者领取声优签名色纸。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2017-09-09-hibiki-radio-station-cygames-re-dive",
@@ -182316,7 +182349,7 @@
       "summary_ja": "",
       "title_zh": "HiBiKi Radio Station×Cygames公开录音祭 Paka Radio赛马娘宣传部与公主连结频道Re:Dive",
       "summary_zh": "HiBiKi Radio Station 与 Cygames 举办的联合公开录音，由《Paka Radio：赛马娘宣传部》及《公主连结频道Re:Dive》共同参加。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "eventernote-2017-09-02",
@@ -182458,7 +182491,7 @@
       "summary_ja": "",
       "title_zh": "Cycomi创刊暨漫画《STARTING GATE！赛马娘 Pretty Derby》第1卷发售纪念谈话与手递活动",
       "summary_zh": "纪念 Cycomi 漫画品牌创刊及《STARTING GATE！》第1卷发售，由漫画家与出演声优参加谈话和手递活动。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-numbered-1st-event-2017-07-01",
@@ -184411,7 +184444,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 06 发售纪念活动 第2回",
       "summary_zh": "STARTING GATE 06发售纪念活动，相坂优歌、田所梓、青木瑠璃子与和气杏未、高野麻里佳、Machico共同出演。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 06 发售纪念活动"
     },
     {
@@ -184904,7 +184937,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 06 发售纪念活动 第1回",
       "summary_zh": "STARTING GATE 06发售纪念活动，相坂优歌、田所梓、青木瑠璃子与和气杏未、高野麻里佳、Machico共同出演。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 06 发售纪念活动"
     },
     {
@@ -185137,7 +185170,7 @@
       "summary_ja": "",
       "title_zh": "Machiasobi vol.18 3日 赛马娘CD特典签名色纸赠送会",
       "summary_zh": "Machi Asobi Vol.18 Cygames 展台的唱片特典手递活动，购买 STARTING GATE 05或06的观众可领取出演者签名色纸。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2017-05-07-vol-18-3-in",
@@ -185530,7 +185563,7 @@
       "summary_ja": "",
       "title_zh": "Machiasobi vol.18 3日 Paka Radio公开录音in德岛",
       "summary_zh": "《Paka Radio》在 Machi Asobi Vol.18 东公园舞台公开录音，和气杏未、高野麻里佳、Machico等出演声优参加。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-cd-2017-04-29-starting-gate-05-2",
@@ -185931,7 +185964,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 05 发售纪念活动 第2回",
       "summary_zh": "STARTING GATE 05发售纪念活动，面向持唱片申请凭证并抽选中选的观众举办，当天分两回举行。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 05 发售纪念活动"
     },
     {
@@ -186334,7 +186367,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 05 发售纪念活动 第1回",
       "summary_zh": "STARTING GATE 05发售纪念活动，面向持唱片申请凭证并抽选中选的观众举办，当天分两回举行。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 05 发售纪念活动"
     },
     {
@@ -186826,7 +186859,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 04 发售纪念活动 第2回",
       "summary_zh": "STARTING GATE 04发售纪念活动，大坪由佳、前田玲奈、巽悠衣子与和气杏未、高野麻里佳、Machico共同出演。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 04 发售纪念活动"
     },
     {
@@ -187319,7 +187352,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 04 发售纪念活动 第1回",
       "summary_zh": "STARTING GATE 04发售纪念活动，大坪由佳、前田玲奈、巽悠衣子与和气杏未、高野麻里佳、Machico共同出演。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 04 发售纪念活动"
     },
     {
@@ -187695,7 +187728,8 @@
       "venue_aliases": [
         "東京ビッグサイト",
         "东京国际展示场",
-        "東京ビッグサイト(東京国際展示場)"
+        "東京ビッグサイト(東京国際展示場)",
+        "东京国际展示场（东京 Big Sight）"
       ],
       "venue_sources": [
         {
@@ -187709,7 +187743,7 @@
       "summary_ja": "",
       "title_zh": "AnimeJapan 2017 Cygames展位情报发布会",
       "summary_zh": "AnimeJapan 2017 Cygames 展台的赛马娘情报发布会，由出演声优介绍游戏及作品新消息。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-cd-2017-03-18-starting-gate-03-2",
@@ -188153,7 +188187,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 03 发售纪念活动 第2回",
       "summary_zh": "STARTING GATE 03发售纪念活动，面向唱片购买者抽选邀请观众，当天分两回举行。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 03 发售纪念活动"
     },
     {
@@ -188599,7 +188633,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 03 发售纪念活动 第1回",
       "summary_zh": "STARTING GATE 03发售纪念活动，面向唱片购买者抽选邀请观众，当天分两回举行。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 03 发售纪念活动"
     },
     {
@@ -188997,7 +189031,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 02 发售纪念活动 第2回",
       "summary_zh": "STARTING GATE 02发售纪念活动，面向唱片购买者抽选邀请观众，当天分两回举行。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 02 发售纪念活动"
     },
     {
@@ -189396,7 +189430,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 02 发售纪念活动 第1回",
       "summary_zh": "STARTING GATE 02发售纪念活动，面向唱片购买者抽选邀请观众，当天分两回举行。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 02 发售纪念活动"
     },
     {
@@ -189781,7 +189815,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 01 发售纪念活动 第2回",
       "summary_zh": "STARTING GATE 首张唱片的发售纪念活动，由特别周、无声铃鹿与东海帝王的出演声优和气杏未、高野麻里佳、Machico登台。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 01 发售纪念活动"
     },
     {
@@ -190167,7 +190201,7 @@
       "summary_ja": "",
       "title_zh": "STARTING GATE 01 发售纪念活动 第1回",
       "summary_zh": "STARTING GATE 首张唱片的发售纪念活动，由特别周、无声铃鹿与东海帝王的出演声优和气杏未、高野麻里佳、Machico登台。",
-      "localization_state": "complete",
+      "localization_state": "zh_only",
       "display_title": "STARTING GATE 01 发售纪念活动"
     },
     {
@@ -190625,7 +190659,7 @@
       "summary_ja": "",
       "title_zh": "Machi Asobi Vol.17 CLIMAX RUN 第2日 赛马娘德岛第2R进阶赛",
       "summary_zh": "赛马娘第二次参加 Machi Asobi，和气杏未、高野麻里佳、Machico、上田瞳、高柳知叶及木村千咲六位声优登台。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2016-08-21-cygames-next-2016-3",
@@ -191305,7 +191339,7 @@
       "summary_ja": "",
       "title_zh": "Cygames NEXT 2016 第3部『赛马娘 Pretty Derby』",
       "summary_zh": "Cygames NEXT 2016 中的赛马娘舞台，配合公司新作情报发布，以迷你演唱会形式披露新曲。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2016-05-04-vol-16-2-1r",
@@ -191604,7 +191638,7 @@
       "summary_ja": "",
       "title_zh": "Machi Asobi Vol.16 第2日 赛马娘德岛第1R出道赛",
       "summary_zh": "赛马娘在 Machi Asobi Vol.16 首次登台，由和气杏未、高野麻里佳及松井惠理子参加现场演唱。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2016-03-27-animejapan-2016",
@@ -191966,7 +192000,8 @@
       "venue_aliases": [
         "東京ビッグサイト",
         "东京国际展示场",
-        "東京ビッグサイト(東京国際展示場)"
+        "東京ビッグサイト(東京国際展示場)",
+        "东京国际展示场（东京 Big Sight）"
       ],
       "venue_sources": [
         {
@@ -191980,7 +192015,7 @@
       "summary_ja": "",
       "title_zh": "AnimeJapan 2016演唱与谈话活动",
       "summary_zh": "AnimeJapan 2016 的赛马娘谈话与演唱活动，由和气杏未、高野麻里佳、伊波杏树、青木瑠璃子及高桥未奈美出演。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-other-2016-03-26-animejapan-2016",
@@ -192246,7 +192281,8 @@
       "venue_aliases": [
         "東京ビッグサイト",
         "东京国际展示场",
-        "東京ビッグサイト(東京国際展示場)"
+        "東京ビッグサイト(東京国際展示場)",
+        "东京国际展示场（东京 Big Sight）"
       ],
       "venue_sources": [
         {
@@ -192260,7 +192296,7 @@
       "summary_ja": "",
       "title_zh": "AnimeJapan 2016 Cygames新项目发布会",
       "summary_zh": "Cygames 在 AnimeJapan 2016 发表赛马娘新企划，和气杏未、高野麻里佳及伊波杏树参加发布、谈话与演唱。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "all-night-nippon-gold-006",
@@ -192318,9 +192354,9 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "ウマ娘のオールナイトニッポンGOLD 第6回",
-      "summary_ja": "官方已宣布第6期计划于2027年3月播出；具体日期、时刻与出演阵容尚未公布。",
+      "summary_ja": "",
       "title_zh": "赛马娘 All Night Nippon GOLD 第6期",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "all-night-nippon-gold-005",
@@ -192378,9 +192414,9 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "ウマ娘のオールナイトニッポンGOLD 第5回",
-      "summary_ja": "官方已宣布第5期计划于2027年1月播出；具体日期、时刻与出演阵容尚未公布。",
+      "summary_ja": "",
       "title_zh": "赛马娘 All Night Nippon GOLD 第5期",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-numbered-7th-event-4",
@@ -192448,10 +192484,10 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR「THE STAGE」-SEOUL",
-      "summary_ja": "首尔站已由官方宣布，日期、场馆与出演阵容尚未公布。",
+      "summary_ja": "",
       "title_zh": "7th EVENT THE STAGE 首尔公演",
       "summary_zh": "首尔站已由官方宣布，日期、场馆与出演阵容尚未公布。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-numbered-7th-event-5",
@@ -192519,10 +192555,10 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR「THE STAGE」-YOKOHAMA",
-      "summary_ja": "横滨站已由官方宣布，日期、场馆与出演阵容尚未公布。",
+      "summary_ja": "",
       "title_zh": "7th EVENT THE STAGE 横滨公演",
       "summary_zh": "横滨站已由官方宣布，日期、场馆与出演阵容尚未公布。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     },
     {
       "id": "live-numbered-7th-event-3",
@@ -192590,11 +192626,11 @@
       "time_source": null,
       "time_precision": null,
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR「THE STAGE」-LONDON",
-      "summary_ja": "伦敦站已由官方宣布，日期、场馆与出演阵容尚未公布。",
+      "summary_ja": "",
       "title_zh": "7th EVENT THE STAGE 伦敦公演",
       "summary_zh": "伦敦站已由官方宣布，日期、场馆与出演阵容尚未公布。",
-      "localization_state": "complete"
+      "localization_state": "zh_only"
     }
   ],
-  "build_id": "9f0c628703e9a8e7c021"
+  "build_id": "c5b8d8d286e0dea1d28c"
 }

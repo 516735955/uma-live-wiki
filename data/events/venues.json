@@ -11,7 +11,10 @@
       "country": "日本",
       "kind": "venue",
       "normalization_status": "reviewed_display",
-      "aliases": ["名鉄岐阜", "Meitetsu Gifu Station"],
+      "aliases": [
+        "名鉄岐阜",
+        "Meitetsu Gifu Station"
+      ],
       "sources": [
         "https://www.meitetsu.co.jp/pr/meitetsu_umamusume/",
         "https://www.meitetsu.co.jp/train/station_info/line01/station/1253.html"
@@ -27,8 +30,12 @@
       "country": "日本",
       "kind": "venue",
       "normalization_status": "reviewed_display",
-      "aliases": ["ノーザンホースパーク メインアリーナ"],
-      "sources": ["https://www.northern-horsepark.jp/northernm_hs/nm-event/451961/"]
+      "aliases": [
+        "ノーザンホースパーク メインアリーナ"
+      ],
+      "sources": [
+        "https://www.northern-horsepark.jp/northernm_hs/nm-event/451961/"
+      ]
     },
     {
       "id": "venue-northern-horsepark-pony-hall",
@@ -40,8 +47,12 @@
       "country": "日本",
       "kind": "venue",
       "normalization_status": "reviewed_display",
-      "aliases": ["ノーザンホースパーク パラッツォ・ベガ"],
-      "sources": ["https://www.northern-horsepark.jp/northernm_hs/nm-event/451961/"]
+      "aliases": [
+        "ノーザンホースパーク パラッツォ・ベガ"
+      ],
+      "sources": [
+        "https://www.northern-horsepark.jp/northernm_hs/nm-event/451961/"
+      ]
     },
     {
       "id": "venue-国内外各所-ライブビュ-イング等",
@@ -54,7 +65,8 @@
       "kind": "region",
       "aliases": [
         "!_国内外各所 (ライブビューイング等)"
-      ]
+      ],
+      "sources": []
     },
     {
       "id": "venue-東京都内某所",
@@ -67,7 +79,8 @@
       "kind": "region",
       "aliases": [
         "!_東京都内某所"
-      ]
+      ],
+      "sources": []
     },
     {
       "id": "venue-関東近郊",
@@ -80,7 +93,8 @@
       "kind": "region",
       "aliases": [
         "!_関東近郊"
-      ]
+      ],
+      "sources": []
     },
     {
       "id": "venue-akihabaraゲ-マ-ズ本店",
@@ -183,7 +197,8 @@
       "aliases": [
         "GMOアリーナさいたま",
         "GMO 埼玉竞技场",
-        "さいたまスーパーアリーナ"
+        "さいたまスーパーアリーナ",
+        "埼玉超级竞技场"
       ],
       "country": "日本",
       "sources": [
@@ -225,29 +240,6 @@
       "address_ja": "〒105-0022 東京都港区海岸1丁目11-1 ニューピア竹芝ノースタワー1F"
     },
     {
-      "id": "venue-new-pier-hall",
-      "raw": "NEW PIER HALL(ニューピアホール)",
-      "display": "NEW PIER HALL（新码头大厅）",
-      "name_zh": "NEW PIER HALL（新码头大厅）",
-      "name_ja": "NEW PIER HALL(ニューピアホール)",
-      "city": "东京",
-      "normalization_status": "reviewed_display",
-      "kind": "venue",
-      "aliases": [
-        "NEW PIER HALL(ニューピアホール)",
-        "NEW PIER HALL（新码头大厅）",
-        "NEW PIER HALL"
-      ],
-      "address_ja": "〒105-0022 東京都港区海岸1丁目11-1 ニューピア竹芝ノースタワー1F",
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_directory",
-          "url": "https://www.eventernote.com/places/1286"
-        }
-      ]
-    },
-    {
       "id": "venue-nhkホ-ル",
       "raw": "NHKホール",
       "display": "NHK 音乐厅",
@@ -278,10 +270,20 @@
       "country": "英国",
       "normalization_status": "reviewed_display",
       "kind": "venue",
-      "aliases": ["Hammersmith Apollo", "Hammersmith Odeon", "Gaumont Palace"],
+      "aliases": [
+        "Hammersmith Apollo",
+        "Hammersmith Odeon",
+        "Gaumont Palace"
+      ],
       "sources": [
-        {"kind": "venue_reference", "url": "https://www.eventimapollo.com/venue-info/venue-history/"},
-        {"kind": "eventernote", "url": "https://www.eventernote.com/places/26525"}
+        {
+          "kind": "venue_reference",
+          "url": "https://www.eventimapollo.com/venue-info/venue-history/"
+        },
+        {
+          "kind": "eventernote",
+          "url": "https://www.eventernote.com/places/26525"
+        }
       ]
     },
     {
@@ -358,7 +360,9 @@
       "aliases": [
         "THE GRAND HALL",
         "THE GRAND HALL（大堂）",
-        "品川グランドホール"
+        "品川グランドホール",
+        "品川大堂",
+        "品川大礼堂（THE GRAND HALL）"
       ],
       "address_ja": "〒108-0075 東京都港区港南2丁目16-4 品川グランドセントラルタワー3F 品川ザ・グランドホール",
       "country": "日本",
@@ -598,7 +602,9 @@
       "aliases": [
         "animate hall BLACK",
         "animate hall BLACK（池袋）",
-        "アニメイト池袋本店 9F animate hall BLACK"
+        "アニメイト池袋本店 9F animate hall BLACK",
+        "Animate 池袋本店 9F animate hall BLACK",
+        "Animate池袋本店北馆 9F BLACK 活动厅"
       ],
       "country": "日本",
       "sources": [
@@ -627,36 +633,6 @@
         {
           "kind": "venue_reference",
           "url": "https://www.city.yokosuka.kanagawa.jp/5820/sisetu/fc00000441.html"
-        }
-      ]
-    },
-    {
-      "id": "venue-さいたまス-パ-アリ-ナ",
-      "raw": "さいたまスーパーアリーナ",
-      "display": "埼玉超级竞技场",
-      "name_zh": "埼玉超级竞技场",
-      "name_ja": "さいたまスーパーアリーナ",
-      "city": "埼玉",
-      "normalization_status": "reviewed_display",
-      "kind": "venue",
-      "aliases": [
-        "さいたまスーパーアリーナ",
-        "埼玉超级竞技场",
-        "GMOアリーナさいたま"
-      ],
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_reference",
-          "url": "https://group.gmo/en/news/article/849/"
-        }
-      ],
-      "display_history": [
-        {
-          "before": "2026-04-01",
-          "display": "埼玉超级竞技场",
-          "name_ja": "さいたまスーパーアリーナ",
-          "source_url": "https://group.gmo/en/news/article/849/"
         }
       ]
     },
@@ -723,32 +699,6 @@
         {
           "kind": "venue_directory",
           "url": "https://www.eventernote.com/places/152"
-        }
-      ]
-    },
-    {
-      "id": "venue-animate-hall-black",
-      "raw": "アニメイト池袋本店 9F animate hall BLACK",
-      "display": "Animate池袋本店北馆 9F BLACK 活动厅",
-      "name_zh": "Animate池袋本店北馆 9F BLACK 活动厅",
-      "name_ja": "アニメイト池袋本店 9F animate hall BLACK",
-      "city": "东京",
-      "normalization_status": "reviewed_display",
-      "id_aliases": [
-        "venue-アニメイト池袋本店-9f-animate-hall-black"
-      ],
-      "kind": "venue",
-      "aliases": [
-        "アニメイト池袋本店 9F animate hall BLACK",
-        "Animate 池袋本店 9F animate hall BLACK",
-        "animate hall BLACK"
-      ],
-      "address_ja": "〒170-0013 東京都豊島区東池袋1丁目20-7 アニメイト池袋本店 北館9F",
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_directory",
-          "url": "https://www.eventernote.com/places/13860"
         }
       ]
     },
@@ -860,29 +810,6 @@
         }
       ],
       "address_ja": "〒359-1196 埼玉県所沢市上山口2135 西武ドーム"
-    },
-    {
-      "id": "venue-belluna-dome",
-      "raw": "ベルーナドーム(西武ドーム)",
-      "display": "Belluna Dome（西武巨蛋）",
-      "name_zh": "Belluna Dome（西武巨蛋）",
-      "name_ja": "ベルーナドーム(西武ドーム)",
-      "city": "所泽",
-      "normalization_status": "reviewed_display",
-      "kind": "venue",
-      "aliases": [
-        "ベルーナドーム(西武ドーム)",
-        "Belluna Dome（西武巨蛋）",
-        "ベルーナドーム"
-      ],
-      "address_ja": "〒359-1196 埼玉県所沢市上山口2135 西武ドーム",
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_directory",
-          "url": "https://www.eventernote.com/places/38"
-        }
-      ]
     },
     {
       "id": "venue-ポ-トメッセなごや",
@@ -1131,32 +1058,6 @@
       ]
     },
     {
-      "id": "venue-the-grand-hall",
-      "raw": "品川グランドホール",
-      "display": "品川大礼堂（THE GRAND HALL）",
-      "name_zh": "品川大礼堂（THE GRAND HALL）",
-      "name_ja": "品川グランドホール",
-      "city": "东京",
-      "normalization_status": "reviewed_display",
-      "id_aliases": [
-        "venue-品川グランドホ-ル"
-      ],
-      "kind": "venue",
-      "aliases": [
-        "品川グランドホール",
-        "品川大堂",
-        "THE GRAND HALL"
-      ],
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_directory",
-          "url": "https://www.eventernote.com/places/650"
-        }
-      ],
-      "address_ja": "〒108-0075 東京都港区港南2丁目16-4 品川グランドセントラルタワー3F 品川ザ・グランドホール"
-    },
-    {
       "id": "venue-品川プリンスホテル-ステラボ-ル",
       "raw": "品川プリンスホテル ステラボール",
       "display": "品川王子大饭店 Stella Ball",
@@ -1211,7 +1112,8 @@
       "kind": "channel",
       "aliases": [
         "在线播出"
-      ]
+      ],
+      "sources": []
     },
     {
       "id": "venue-大井競馬場",
@@ -1335,7 +1237,8 @@
       "aliases": [
         "幕張メッセ 国際展示場ホール",
         "幕张国际展览馆大厅",
-        "幕張メッセ国際展示場"
+        "幕張メッセ国際展示場",
+        "幕张国际展览馆"
       ],
       "address_ja": "〒261-0023 千葉県千葉市美浜区中瀬2丁目1",
       "country": "日本",
@@ -1367,54 +1270,6 @@
           "url": "https://www.m-messe.co.jp/access/"
         }
       ]
-    },
-    {
-      "id": "venue-makuhari-event-hall",
-      "raw": "幕張メッセ・イベントホール",
-      "display": "幕张展览馆活动大厅",
-      "name_zh": "幕张展览馆活动大厅",
-      "name_ja": "幕張メッセ・イベントホール",
-      "city": "千叶",
-      "normalization_status": "reviewed_display",
-      "kind": "venue",
-      "aliases": [
-        "幕張メッセ・イベントホール",
-        "幕张展览馆活动大厅",
-        "幕張メッセイベントホール"
-      ],
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_reference",
-          "url": "https://www.m-messe.co.jp/access/"
-        }
-      ]
-    },
-    {
-      "id": "venue-幕張メッセ-国際展示場ホ-ル",
-      "raw": "幕張メッセ国際展示場",
-      "display": "幕张国际展览馆",
-      "name_zh": "幕张国际展览馆",
-      "name_ja": "幕張メッセ国際展示場",
-      "city": "千叶",
-      "normalization_status": "reviewed_display",
-      "id_aliases": [
-        "venue-幕張メッセ国際展示場"
-      ],
-      "kind": "venue",
-      "aliases": [
-        "幕張メッセ国際展示場",
-        "幕张国际展览馆",
-        "幕張メッセ 国際展示場ホール"
-      ],
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_directory",
-          "url": "https://www.eventernote.com/places/43"
-        }
-      ],
-      "address_ja": "〒261-0023 千葉県千葉市美浜区中瀬2丁目1"
     },
     {
       "id": "venue-恵比寿ガ-デンホ-ル",
@@ -1624,7 +1479,8 @@
       "aliases": [
         "東京ビッグサイト",
         "东京国际展示场",
-        "東京ビッグサイト(東京国際展示場)"
+        "東京ビッグサイト(東京国際展示場)",
+        "东京国际展示场（东京 Big Sight）"
       ],
       "country": "日本",
       "sources": [
@@ -1634,32 +1490,6 @@
         }
       ],
       "address_ja": "〒135-0063 東京都江東区有明3丁目11-1"
-    },
-    {
-      "id": "venue-東京ビッグサイト",
-      "raw": "東京ビッグサイト(東京国際展示場)",
-      "display": "东京国际展示场",
-      "name_zh": "东京国际展示场",
-      "name_ja": "東京ビッグサイト(東京国際展示場)",
-      "city": "东京",
-      "normalization_status": "reviewed_display",
-      "id_aliases": [
-        "venue-東京ビッグサイト-東京国際展示場"
-      ],
-      "kind": "venue",
-      "aliases": [
-        "東京ビッグサイト(東京国際展示場)",
-        "东京国际展示场（东京 Big Sight）",
-        "東京ビッグサイト"
-      ],
-      "address_ja": "〒135-0063 東京都江東区有明3丁目11-1",
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_directory",
-          "url": "https://www.eventernote.com/places/438"
-        }
-      ]
     },
     {
       "id": "venue-東京国際フォ-ラム-ホ-ルc",
@@ -1844,7 +1674,8 @@
       "aliases": [
         "眉山林間ステージ",
         "眉山林间舞台",
-        "眉山林間ステージ(眉山山頂林間駐車場)"
+        "眉山林間ステージ(眉山山頂林間駐車場)",
+        "眉山林间舞台（眉山山顶林间停车场）"
       ],
       "country": "日本",
       "sources": [
@@ -1854,32 +1685,6 @@
         }
       ],
       "address_ja": "〒770-0908 徳島県徳島市眉山町茂助ケ原20 眉山駐車場"
-    },
-    {
-      "id": "venue-眉山林間ステ-ジ",
-      "raw": "眉山林間ステージ(眉山山頂林間駐車場)",
-      "display": "眉山林间舞台（眉山山顶林间停车场）",
-      "name_zh": "眉山林间舞台（眉山山顶林间停车场）",
-      "name_ja": "眉山林間ステージ(眉山山頂林間駐車場)",
-      "city": "德岛",
-      "normalization_status": "reviewed_display",
-      "id_aliases": [
-        "venue-眉山林間ステ-ジ-眉山山頂林間駐車場"
-      ],
-      "kind": "venue",
-      "aliases": [
-        "眉山林間ステージ(眉山山頂林間駐車場)",
-        "眉山林间舞台（眉山山顶林间停车场）",
-        "眉山林間ステージ"
-      ],
-      "address_ja": "〒770-0908 徳島県徳島市眉山町茂助ケ原20 眉山駐車場",
-      "country": "日本",
-      "sources": [
-        {
-          "kind": "venue_directory",
-          "url": "https://www.eventernote.com/places/843"
-        }
-      ]
     },
     {
       "id": "venue-科学技術館サイエンスホ-ル",
@@ -1993,4 +1798,3 @@
     }
   ]
 }
-

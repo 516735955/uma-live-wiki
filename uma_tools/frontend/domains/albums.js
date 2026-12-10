@@ -143,6 +143,20 @@ export function createAlbums(deps) {
     return song ? song.id : track.name;
   }
 
+  // Keep the exact recording scope when an album contains multiple versions
+  // of the same song (for example a TV Size and a full recording).
+  function albumTrackSongHref(track, trackIndex) {
+    const album = albumDetail.value && albumDetail.value.data;
+    const song = findAlbumTrackSong(track, trackIndex, album);
+    if (!song) return deps.routes.songs(track.name);
+    const number = Number(trackIndex) + 1;
+    const matches = (song.versions || []).flatMap(version => (version.releases || [])
+      .filter(release => matchesAlbum(release, album) && Number(release.track_number) === number)
+      .map(release => ({ version: version.id, release: release.album_id })));
+    if (matches.length !== 1) return deps.routes.songs(song.id);
+    return deps.routes.query(deps.routes.songs(song.id), matches[0]);
+  }
+
   function albumTrackVocalists(track, trackIndex) {
     const album = albumDetail.value && albumDetail.value.data;
     const song = findAlbumTrackSong(track, trackIndex, album);
@@ -558,6 +572,7 @@ export function createAlbums(deps) {
     albumSortOptions,
     albumTrackSecondary,
     albumTrackSongId,
+    albumTrackSongHref,
     albumTrackVocalists,
     albums,
     albumYears,

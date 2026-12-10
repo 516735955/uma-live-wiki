@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-10T08:22:18+00:00",
+  "generated_at": "2026-12-10T14:14:22+00:00",
   "coverage": {
     "songs": 1045,
     "versions": 2178,
     "albums": 118,
     "release_tracks": 2259,
     "live_performances": 1275,
-    "credited_songs": 426,
+    "credited_songs": 594,
     "lyric_songs": 257,
-    "credited_versions": 1505,
+    "credited_versions": 1697,
     "lyric_versions": 533
   },
   "songs": [
@@ -7773,8 +7773,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-5fe0c81649"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-a50daef52d"
+            }
+          ],
+          "creator_ids": [
+            "creator-5fe0c81649",
+            "creator-a50daef52d"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -7784,7 +7798,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-cafe-sweet-memories-253294058e-v-253294058e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-5fe0c81649",
+        "creator-a50daef52d"
+      ],
       "has_lyrics": false
     },
     {
@@ -10535,8 +10552,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -10546,7 +10571,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-danser-le-pr-sent-cdeb0629f3-v-cdeb0629f3",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc"
+      ],
       "has_lyrics": false
     },
     {
@@ -11699,8 +11726,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -11710,7 +11745,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-dj-time-mixed-by-monad-51feecd5b5-v-51feecd5b5",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -21302,20 +21339,17 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-13d17e7497",
-              "institution": "Arte Refact"
+              "creator_id": "creator-13d17e7497"
             },
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-27a7191e7e",
-              "institution": "TRYTONELABO"
+              "creator_id": "creator-27a7191e7e"
             },
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-9be9261917",
-              "institution": "Cygames"
+              "creator_id": "creator-9be9261917"
             },
             {
               "role": "arranger",
@@ -23562,8 +23596,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-9be9261917",
-              "institution": "Cygames"
+              "creator_id": "creator-9be9261917"
             },
             {
               "role": "arranger",
@@ -26511,8 +26544,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-86d7862c5b",
-              "institution": "Arte Refact"
+              "creator_id": "creator-86d7862c5b"
             },
             {
               "role": "arranger",
@@ -35877,8 +35909,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0a12f443ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-0a12f443ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -35888,7 +35928,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-gi-ura-9c0ae03c9b-v-9c0ae03c9b",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0a12f443ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -39531,8 +39573,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            }
+          ],
+          "creator_ids": [
+            "creator-eaf94340d3"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -39542,7 +39592,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-girls-steam-p-u-nk-c0151707bb-v-c0151707bb",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-eaf94340d3"
+      ],
       "has_lyrics": false
     },
     {
@@ -43694,8 +43746,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860",
+            "creator-eaf94340d3"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -43705,7 +43771,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-g-3dd4d12d84-v-3dd4d12d84",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860",
+        "creator-eaf94340d3"
+      ],
       "has_lyrics": false
     },
     {
@@ -45638,8 +45707,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-c49c6037fc"
+            }
+          ],
+          "creator_ids": [
+            "creator-c49c6037fc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -45649,7 +45726,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-kfc-ver-30b2b61678-v-30b2b61678",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-c49c6037fc"
+      ],
       "has_lyrics": false
     },
     {
@@ -47402,8 +47481,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-taishi-2bc539d68c"
+            }
+          ],
+          "creator_ids": [
+            "creator-taishi-2bc539d68c"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -47413,7 +47500,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-kirari-snow-magic-show-ce99e6d8c4-v-ce99e6d8c4",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-taishi-2bc539d68c"
+      ],
       "has_lyrics": false
     },
     {
@@ -49887,8 +49976,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-13d17e7497"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-9be9261917"
+            }
+          ],
+          "creator_ids": [
+            "creator-13d17e7497",
+            "creator-9be9261917"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -49898,7 +50001,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-leap-into-a-new-world-26ccd59993-v-26ccd59993",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-13d17e7497",
+        "creator-9be9261917"
+      ],
       "has_lyrics": false
     },
     {
@@ -51867,8 +51973,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-4f527d5f6f"
+            }
+          ],
+          "creator_ids": [
+            "creator-4f527d5f6f"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -51878,7 +51992,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-let-s-go-start-ff6c468d0d-v-ff6c468d0d",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-4f527d5f6f"
+      ],
       "has_lyrics": false
     },
     {
@@ -53313,8 +53429,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -53324,7 +53448,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-mag-c-number-ceba6167db-v-ceba6167db",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -71724,8 +71850,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-c436f537bf"
+            }
+          ],
+          "creator_ids": [
+            "creator-c436f537bf"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -71735,7 +71869,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-p-o-p-new-world-2bb0d1f176-v-2bb0d1f176",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-c436f537bf"
+      ],
       "has_lyrics": false
     },
     {
@@ -74562,8 +74698,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -74573,7 +74717,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-reach-for-the-stars-l-arc-377777c686-v-377777c686",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -77285,8 +77431,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-751e2deff4"
+            }
+          ],
+          "creator_ids": [
+            "creator-751e2deff4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -77296,7 +77450,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-road-to-the-top-1238061810-v-1238061810",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-751e2deff4"
+      ],
       "has_lyrics": false
     },
     {
@@ -77347,8 +77503,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-a6966e5b7a"
+            }
+          ],
+          "creator_ids": [
+            "creator-a6966e5b7a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -77358,7 +77522,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-roulette-rock-derby-d5d94a7009-v-d5d94a7009",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-a6966e5b7a"
+      ],
       "has_lyrics": false
     },
     {
@@ -77410,8 +77576,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0762b2227d"
+            }
+          ],
+          "creator_ids": [
+            "creator-0762b2227d"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -77445,8 +77619,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0762b2227d"
+            }
+          ],
+          "creator_ids": [
+            "creator-0762b2227d"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -77456,7 +77638,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-run-to-the-starry-road-3b5ee5f928-v-56d5659ec1",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0762b2227d"
+      ],
       "has_lyrics": false
     },
     {
@@ -77507,8 +77691,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-c0f72740ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-c0f72740ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -77518,7 +77710,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-run-toward-summer-b66a2feb10-v-b66a2feb10",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-c0f72740ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -78231,7 +78425,14 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "name": "作者不详",
+              "credit_note": true
+            }
+          ],
           "creator_ids": [],
           "lyrics_ref": "",
           "has_lyrics": false,
@@ -80519,8 +80720,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-751e2deff4"
+            }
+          ],
+          "creator_ids": [
+            "creator-751e2deff4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -80530,7 +80739,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-shall-we-e5313416f7-v-e5313416f7",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-751e2deff4"
+      ],
       "has_lyrics": false
     },
     {
@@ -80581,8 +80792,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-90ee476c0a"
+            }
+          ],
+          "creator_ids": [
+            "creator-90ee476c0a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -80592,7 +80811,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-shi-n-me-ga-ke-a7d69c49c9-v-a7d69c49c9",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-90ee476c0a"
+      ],
       "has_lyrics": false
     },
     {
@@ -81206,8 +81427,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-d6ffd6ef42"
+            }
+          ],
+          "creator_ids": [
+            "creator-d6ffd6ef42"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -81217,7 +81446,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-silent-star-950febe87e-v-950febe87e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-d6ffd6ef42"
+      ],
       "has_lyrics": false
     },
     {
@@ -90962,8 +91193,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-d6ffd6ef42"
+            }
+          ],
+          "creator_ids": [
+            "creator-d6ffd6ef42"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -90973,7 +91212,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-transforming-f87b23dbda-v-f87b23dbda",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-d6ffd6ef42"
+      ],
       "has_lyrics": false
     },
     {
@@ -91495,8 +91736,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -91506,7 +91755,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-u-a-f-show-down-d134c37162-v-d134c37162",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -91557,8 +91808,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-c436f537bf"
+            }
+          ],
+          "creator_ids": [
+            "creator-c436f537bf"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -91568,7 +91827,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-u-a-f-test-stage-faa27d014a-v-faa27d014a",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-c436f537bf"
+      ],
       "has_lyrics": false
     },
     {
@@ -95612,7 +95873,14 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "organization": "Cygames",
+              "name": "Cygames"
+            }
+          ],
           "creator_ids": [],
           "lyrics_ref": "",
           "has_lyrics": false,
@@ -98736,44 +99004,8 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-0a12f443ae",
-              "institution": "Cygames"
-            },
-            {
-              "role": "composer",
-              "role_label": "作曲",
-              "creator_id": "creator-14a2ce8737",
-              "institution": "Cygames"
-            },
-            {
-              "role": "composer",
-              "role_label": "作曲",
-              "creator_id": "creator-1fd3665ecb",
-              "institution": "Cygames"
-            },
-            {
-              "role": "composer",
-              "role_label": "作曲",
-              "creator_id": "creator-5eec074d92",
-              "institution": "Cygames"
-            },
-            {
-              "role": "composer",
-              "role_label": "作曲",
-              "creator_id": "creator-64c2eb10ff",
-              "institution": "Cygames"
-            },
-            {
-              "role": "composer",
-              "role_label": "作曲",
-              "creator_id": "creator-8a468db22c",
-              "institution": "Cygames"
-            },
-            {
-              "role": "composer",
-              "role_label": "作曲",
-              "creator_id": "creator-8ba66086c5",
-              "institution": "Cygames"
+              "organization": "Cygames",
+              "name": "Cygames"
             },
             {
               "role": "arranger",
@@ -98783,13 +99015,7 @@
             }
           ],
           "creator_ids": [
-            "creator-0a12f443ae",
-            "creator-14a2ce8737",
-            "creator-1fd3665ecb",
             "creator-3c16a7a644",
-            "creator-5eec074d92",
-            "creator-64c2eb10ff",
-            "creator-8a468db22c",
             "creator-8ba66086c5",
             "creator-a5f18f01b1"
           ],
@@ -100449,6 +100675,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-28646fea7b"
             }
           ],
           "creator_ids": [
@@ -100600,6 +100831,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-28646fea7b"
             }
           ],
           "creator_ids": [
@@ -100706,6 +100942,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-28646fea7b"
             }
           ],
           "creator_ids": [
@@ -100769,6 +101010,11 @@
             {
               "role": "composer",
               "role_label": "作曲",
+              "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
               "creator_id": "creator-28646fea7b"
             }
           ],
@@ -100834,6 +101080,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-28646fea7b"
             }
           ],
           "creator_ids": [
@@ -100898,6 +101149,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-28646fea7b"
             }
           ],
           "creator_ids": [
@@ -100961,6 +101217,11 @@
             {
               "role": "composer",
               "role_label": "作曲",
+              "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
               "creator_id": "creator-28646fea7b"
             }
           ],
@@ -101115,6 +101376,11 @@
               "role": "composer",
               "role_label": "作曲",
               "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
+              "creator_id": "creator-28646fea7b"
             }
           ],
           "creator_ids": [
@@ -101220,6 +101486,11 @@
             {
               "role": "composer",
               "role_label": "作曲",
+              "creator_id": "creator-28646fea7b"
+            },
+            {
+              "role": "arranger",
+              "role_label": "编曲",
               "creator_id": "creator-28646fea7b"
             }
           ],
@@ -101416,8 +101687,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-647bf144a4"
+            }
+          ],
+          "creator_ids": [
+            "creator-647bf144a4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -101427,7 +101706,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-ura-1a4200452e-v-1a4200452e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-647bf144a4"
+      ],
       "has_lyrics": false
     },
     {
@@ -118150,8 +118431,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-6d35eb906e",
-              "institution": "Cygames"
+              "creator_id": "creator-6d35eb906e"
             },
             {
               "role": "arranger",
@@ -118430,8 +118710,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -118465,8 +118753,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -118476,7 +118772,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-53431256f5-v-333b1151b2",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -118666,8 +118964,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -118677,7 +118983,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-461a69a0f5-v-461a69a0f5",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -119514,8 +119822,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -119549,8 +119865,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -119560,7 +119884,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-42eb418642-v-46a690ce43",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -119737,8 +120063,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -119772,8 +120106,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -119783,7 +120125,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-686825b436-v-4af4b4ec8c",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -119834,8 +120178,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-55633887c2"
+            }
+          ],
+          "creator_ids": [
+            "creator-55633887c2"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -119845,7 +120197,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-f579545254-v-f579545254",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-55633887c2"
+      ],
       "has_lyrics": false
     },
     {
@@ -120221,8 +120575,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-c0f72740ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-c0f72740ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -120232,7 +120594,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-5a46d2dc9e-v-5a46d2dc9e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-c0f72740ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -156703,8 +157067,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -156714,7 +157086,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-0f13c5651a-v-0f13c5651a",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -157524,8 +157898,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -157535,7 +157917,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-72e33cadb9-v-72e33cadb9",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -158098,8 +158482,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -158109,7 +158501,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-47784f3d39-v-47784f3d39",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -158160,8 +158554,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -158171,7 +158573,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-3951c836f0-v-3951c836f0",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -158358,8 +158762,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-dcb0bf35b0",
-              "institution": "SUPA LOVE"
+              "creator_id": "creator-dcb0bf35b0"
             },
             {
               "role": "arranger",
@@ -158736,8 +159139,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-4f527d5f6f"
+            }
+          ],
+          "creator_ids": [
+            "creator-4f527d5f6f"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -158747,7 +159158,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-6c020e32be-v-6c020e32be",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-4f527d5f6f"
+      ],
       "has_lyrics": false
     },
     {
@@ -158798,8 +159211,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -158809,7 +159230,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-671ff6c475-v-671ff6c475",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -158961,8 +159384,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -158996,8 +159427,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -159007,7 +159446,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-9ec71c146d-v-7c18f57c87",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -159197,8 +159638,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-26d314f2c8"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-640f4b359c"
+            }
+          ],
+          "creator_ids": [
+            "creator-26d314f2c8",
+            "creator-640f4b359c"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -159208,7 +159663,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-03419d914b-v-03419d914b",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-26d314f2c8",
+        "creator-640f4b359c"
+      ],
       "has_lyrics": false
     },
     {
@@ -159259,8 +159717,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -159270,7 +159736,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-1fc2106472-v-1fc2106472",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -160312,8 +160780,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -160347,8 +160823,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -160358,7 +160842,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-d517604932-v-98dcf95540",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -161585,8 +162071,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -161620,8 +162114,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -161631,7 +162133,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-e4bb3a580a-v-ef0f0cdc87",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -161907,8 +162411,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -161942,8 +162454,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -161953,7 +162473,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-9dd5a10756-v-9e62f52523",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -167094,8 +167616,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6a67bd9755"
+            }
+          ],
+          "creator_ids": [
+            "creator-6a67bd9755"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -167105,7 +167635,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-5c79492dbb-v-5c79492dbb",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6a67bd9755"
+      ],
       "has_lyrics": false
     },
     {
@@ -167290,8 +167822,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -167325,8 +167865,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -167336,7 +167884,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-38b6ee4af8-v-774567de86",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -168262,8 +168812,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            }
+          ],
+          "creator_ids": [
+            "creator-eaf94340d3"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -168273,7 +168831,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-4af29e51b1-v-4af29e51b1",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-eaf94340d3"
+      ],
       "has_lyrics": false
     },
     {
@@ -171372,8 +171932,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc",
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -171383,7 +171957,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-6b2bc2abdb-v-6b2bc2abdb",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc",
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -171936,8 +172513,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-4f0b2872a5",
-              "institution": "Arte Refact"
+              "creator_id": "creator-4f0b2872a5"
             },
             {
               "role": "arranger",
@@ -172987,8 +173563,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -172998,7 +173582,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-9dd32e966c-v-9dd32e966c",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -174021,8 +174607,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -174056,8 +174650,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -174067,7 +174669,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-b4dabacd20-v-1495af0ce8",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -175831,8 +176435,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -175866,8 +176478,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -175877,7 +176497,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-409a010363-v-1e4af83d2a",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -176677,8 +177299,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-70bf07a860",
-              "institution": "Cygames"
+              "creator_id": "creator-70bf07a860"
             },
             {
               "role": "arranger",
@@ -176816,8 +177437,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -176827,7 +177456,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-0b9876e9d9-v-0b9876e9d9",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -178087,8 +178718,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-8ba66086c5",
-              "institution": "Cygames"
+              "creator_id": "creator-8ba66086c5"
             },
             {
               "role": "arranger",
@@ -178472,8 +179102,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -178483,7 +179121,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-177a1a990b-v-177a1a990b",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -178720,8 +179360,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eb4fbbffa7"
+            }
+          ],
+          "creator_ids": [
+            "creator-eb4fbbffa7"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -178731,7 +179379,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-b8349de929-v-b8349de929",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-eb4fbbffa7"
+      ],
       "has_lyrics": false
     },
     {
@@ -180562,8 +181212,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-751e2deff4"
+            }
+          ],
+          "creator_ids": [
+            "creator-751e2deff4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -180573,7 +181231,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-9099cd5e75-v-9099cd5e75",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-751e2deff4"
+      ],
       "has_lyrics": false
     },
     {
@@ -181503,8 +182163,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6a67bd9755"
+            }
+          ],
+          "creator_ids": [
+            "creator-6a67bd9755"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -181514,7 +182182,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-3ec02ef7c4-v-3ec02ef7c4",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6a67bd9755"
+      ],
       "has_lyrics": false
     },
     {
@@ -182008,8 +182678,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -182019,7 +182697,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-8eba552cec-v-8eba552cec",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -182256,8 +182936,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-751e2deff4"
+            }
+          ],
+          "creator_ids": [
+            "creator-751e2deff4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -182267,7 +182955,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-12e1caee5d-v-12e1caee5d",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-751e2deff4"
+      ],
       "has_lyrics": false
     },
     {
@@ -186092,8 +186782,28 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc",
+            "creator-eaf94340d3",
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -186103,7 +186813,11 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-43f62227cc-v-43f62227cc",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc",
+        "creator-eaf94340d3",
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -196049,8 +196763,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -196060,7 +196782,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-1d7887fdd6-v-1d7887fdd6",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -199240,8 +199964,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -199251,7 +199983,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-f0e24d9a56-v-f0e24d9a56",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -199488,20 +200222,17 @@
             {
               "role": "lyricist",
               "role_label": "作词",
-              "creator_id": "creator-a6966e5b7a",
-              "institution": "Cygames"
+              "creator_id": "creator-a6966e5b7a"
             },
             {
               "role": "lyricist",
               "role_label": "作词",
-              "creator_id": "creator-d5ab77589e",
-              "institution": "Cygames"
+              "creator_id": "creator-d5ab77589e"
             },
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-a6966e5b7a",
-              "institution": "Cygames"
+              "creator_id": "creator-a6966e5b7a"
             },
             {
               "role": "arranger",
@@ -199717,8 +200448,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-81f0c8dcf2"
+            }
+          ],
+          "creator_ids": [
+            "creator-81f0c8dcf2"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -199728,7 +200467,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-d464e10fcc-v-d464e10fcc",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-81f0c8dcf2"
+      ],
       "has_lyrics": false
     },
     {
@@ -200070,8 +200811,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-14a2ce8737"
+            }
+          ],
+          "creator_ids": [
+            "creator-14a2ce8737"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -200081,7 +200830,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-v-bba8b3528e-v-bba8b3528e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-14a2ce8737"
+      ],
       "has_lyrics": false
     },
     {
@@ -200600,8 +201351,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-648b8ab7cc"
+            }
+          ],
+          "creator_ids": [
+            "creator-648b8ab7cc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -200611,7 +201370,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-21ee521a94-v-21ee521a94",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-648b8ab7cc"
+      ],
       "has_lyrics": false
     },
     {
@@ -200957,8 +201718,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0a12f443ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-0a12f443ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -200968,7 +201737,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-l-arc-d6c2b79b1c-v-d6c2b79b1c",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0a12f443ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -201751,8 +202522,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0b07e3069a"
+            }
+          ],
+          "creator_ids": [
+            "creator-0b07e3069a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -201762,7 +202541,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-0160c95538-v-0160c95538",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0b07e3069a"
+      ],
       "has_lyrics": false
     },
     {
@@ -202120,8 +202901,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f9793d78a0"
+            }
+          ],
+          "creator_ids": [
+            "creator-f9793d78a0"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -202131,7 +202920,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-8953e28fa4-v-8953e28fa4",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f9793d78a0"
+      ],
       "has_lyrics": false
     },
     {
@@ -202821,8 +203612,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -202832,7 +203631,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-c78792c0c8-v-c78792c0c8",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc"
+      ],
       "has_lyrics": false
     },
     {
@@ -203944,8 +204745,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-647bf144a4"
+            }
+          ],
+          "creator_ids": [
+            "creator-647bf144a4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -203955,7 +204764,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-cf92a809fe-v-cf92a809fe",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-647bf144a4"
+      ],
       "has_lyrics": false
     },
     {
@@ -207483,8 +208294,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-647bf144a4"
+            }
+          ],
+          "creator_ids": [
+            "creator-647bf144a4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -207494,7 +208313,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-3e7637a882-v-3e7637a882",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-647bf144a4"
+      ],
       "has_lyrics": false
     },
     {
@@ -207545,8 +208366,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-a6966e5b7a"
+            }
+          ],
+          "creator_ids": [
+            "creator-a6966e5b7a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -207556,7 +208385,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-09dbff1006-v-09dbff1006",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-a6966e5b7a"
+      ],
       "has_lyrics": false
     },
     {
@@ -207607,8 +208438,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -207618,7 +208457,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-121a8aa8c6-v-121a8aa8c6",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -207855,8 +208696,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-a558bf7304"
+            }
+          ],
+          "creator_ids": [
+            "creator-a558bf7304"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -207866,7 +208715,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-eeb4275c0f-v-eeb4275c0f",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-a558bf7304"
+      ],
       "has_lyrics": false
     },
     {
@@ -208732,8 +209583,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-im-lab-7fb4195f55"
+            }
+          ],
+          "creator_ids": [
+            "creator-im-lab-7fb4195f55"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -208743,7 +209602,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-e913003a13-v-e913003a13",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-im-lab-7fb4195f55"
+      ],
       "has_lyrics": false
     },
     {
@@ -208856,8 +209717,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-im-lab-7fb4195f55"
+            }
+          ],
+          "creator_ids": [
+            "creator-im-lab-7fb4195f55"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -208867,7 +209736,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-dae47b9693-v-dae47b9693",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-im-lab-7fb4195f55"
+      ],
       "has_lyrics": false
     },
     {
@@ -209042,8 +209913,28 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc",
+            "creator-eaf94340d3",
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -209053,7 +209944,11 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-4cf5e63ff7-v-4cf5e63ff7",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc",
+        "creator-eaf94340d3",
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -212201,8 +213096,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-e5820c57bd"
+            }
+          ],
+          "creator_ids": [
+            "creator-e5820c57bd"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -212212,7 +213115,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-5d4d7e2fb7-v-5d4d7e2fb7",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-e5820c57bd"
+      ],
       "has_lyrics": false
     },
     {
@@ -212265,8 +213170,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -212300,8 +213213,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -212311,7 +213232,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-step-it-f5400b7e86-v-147fe2e50d",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -212503,8 +213426,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-2734455151"
+            }
+          ],
+          "creator_ids": [
+            "creator-2734455151"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -212514,7 +213445,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-26f08b88db-v-26f08b88db",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-2734455151"
+      ],
       "has_lyrics": false
     },
     {
@@ -212565,8 +213498,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6f5b36ad80"
+            }
+          ],
+          "creator_ids": [
+            "creator-6f5b36ad80"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -212576,7 +213517,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-f158fa648f-v-f158fa648f",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6f5b36ad80"
+      ],
       "has_lyrics": false
     },
     {
@@ -213814,8 +214757,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0a12f443ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-0a12f443ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -213825,7 +214776,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-c51e3c275d-v-c51e3c275d",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0a12f443ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -214017,8 +214970,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -214028,7 +214989,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-019d6403f5-v-019d6403f5",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -215249,8 +216212,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-55633887c2"
+            }
+          ],
+          "creator_ids": [
+            "creator-55633887c2"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -215260,7 +216231,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-9c0d7ea754-v-9c0d7ea754",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-55633887c2"
+      ],
       "has_lyrics": false
     },
     {
@@ -215760,8 +216733,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -215771,7 +216752,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-4c4763192d-v-4c4763192d",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -215822,8 +216805,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-14a2ce8737"
+            }
+          ],
+          "creator_ids": [
+            "creator-14a2ce8737"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -215833,7 +216824,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-vtr-44823e7575-v-44823e7575",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-14a2ce8737"
+      ],
       "has_lyrics": false
     },
     {
@@ -216030,8 +217023,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216065,8 +217066,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216076,7 +217085,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-f8ef3cf05e-v-17ae79b845",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -216251,8 +217262,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216262,7 +217281,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-7c92200b76-v-7c92200b76",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -216717,8 +217738,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216752,8 +217781,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216763,7 +217800,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-b13c3638e2-v-297a968f2f",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -216814,8 +217853,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6f5b36ad80"
+            }
+          ],
+          "creator_ids": [
+            "creator-6f5b36ad80"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216825,7 +217872,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-06114186ee-v-2adf80e7ad",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6f5b36ad80"
+      ],
       "has_lyrics": false
     },
     {
@@ -216878,8 +217927,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216913,8 +217970,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -216924,7 +217989,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-e0b785ddf5-v-c437b40411",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -217385,8 +218452,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-75bb212e99"
+            }
+          ],
+          "creator_ids": [
+            "creator-75bb212e99"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -217396,7 +218471,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-abd36a0e4b-v-abd36a0e4b",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-75bb212e99"
+      ],
       "has_lyrics": false
     },
     {
@@ -217447,8 +218524,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-647bf144a4"
+            }
+          ],
+          "creator_ids": [
+            "creator-647bf144a4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -217458,7 +218543,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-6efc5e2f00-v-6efc5e2f00",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-647bf144a4"
+      ],
       "has_lyrics": false
     },
     {
@@ -217509,8 +218596,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-647bf144a4"
+            }
+          ],
+          "creator_ids": [
+            "creator-647bf144a4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -217520,7 +218615,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-11e8ec54eb-v-11e8ec54eb",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-647bf144a4"
+      ],
       "has_lyrics": false
     },
     {
@@ -217695,8 +218792,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -217706,7 +218811,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-9699df5c0c-v-9699df5c0c",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -217819,8 +218926,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -217830,7 +218945,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-0528c10536-v-0528c10536",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -218153,8 +219270,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0a12f443ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-0a12f443ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218164,7 +219289,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-890ed50701-v-890ed50701",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0a12f443ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -218215,8 +219342,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc",
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218226,7 +219367,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-00a819f321-v-00a819f321",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc",
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -218277,8 +219421,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            }
+          ],
+          "creator_ids": [
+            "creator-eaf94340d3"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218288,7 +219440,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-f10b578e45-v-f10b578e45",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-eaf94340d3"
+      ],
       "has_lyrics": false
     },
     {
@@ -218339,8 +219493,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6a67bd9755"
+            }
+          ],
+          "creator_ids": [
+            "creator-6a67bd9755"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218350,7 +219512,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-81e4117df1-v-81e4117df1",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6a67bd9755"
+      ],
       "has_lyrics": false
     },
     {
@@ -218475,8 +219639,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218510,8 +219682,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218521,7 +219701,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-027d99b846-v-3263eef0b3",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -218830,8 +220012,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-805fcfcc26"
+            }
+          ],
+          "creator_ids": [
+            "creator-805fcfcc26"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218841,7 +220031,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-ver-925f49596a-v-925f49596a",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-805fcfcc26"
+      ],
       "has_lyrics": false
     },
     {
@@ -218892,8 +220084,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-805fcfcc26"
+            }
+          ],
+          "creator_ids": [
+            "creator-805fcfcc26"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218903,7 +220103,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-ver-9486db8a52-v-9486db8a52",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-805fcfcc26"
+      ],
       "has_lyrics": false
     },
     {
@@ -218954,8 +220156,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -218965,7 +220175,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-23e90bcfc6-v-23e90bcfc6",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -219366,8 +220578,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -219401,8 +220621,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -219412,7 +220640,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-fd659958bb-v-59573f8a4b",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -219525,8 +220755,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -219536,7 +220774,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-d93255d843-v-d93255d843",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc"
+      ],
       "has_lyrics": false
     },
     {
@@ -219740,8 +220980,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -219775,8 +221023,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -219786,7 +221042,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-2b897daf9e-v-3dbdae7075",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -221163,8 +222421,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -221174,7 +222440,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-284c0906bd-v-284c0906bd",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -221289,8 +222557,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -221324,8 +222600,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -221335,7 +222619,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-4c0a8e9a15-v-214c55427b",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -221823,8 +223109,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -221834,7 +223128,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-264e4fb9f8-v-264e4fb9f8",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -222780,8 +224076,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6a67bd9755"
+            }
+          ],
+          "creator_ids": [
+            "creator-6a67bd9755"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -222791,7 +224095,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-bd297fdbbe-v-bd297fdbbe",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6a67bd9755"
+      ],
       "has_lyrics": false
     },
     {
@@ -223535,8 +224841,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-2fe5af8610"
+            }
+          ],
+          "creator_ids": [
+            "creator-2fe5af8610"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -223546,7 +224860,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-cf816b4554-v-cf816b4554",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-2fe5af8610"
+      ],
       "has_lyrics": false
     },
     {
@@ -223659,8 +224975,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-5caa86b58a"
+            }
+          ],
+          "creator_ids": [
+            "creator-5caa86b58a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -223670,7 +224994,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-0f3ad84ef3-v-0f3ad84ef3",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-5caa86b58a"
+      ],
       "has_lyrics": false
     },
     {
@@ -223723,8 +225049,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -223758,8 +225092,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -223769,7 +225111,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-957bf9f007-v-e99c9b5019",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -225050,8 +226394,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -225061,7 +226413,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-9d9239c389-v-9d9239c389",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -225572,8 +226926,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -225583,7 +226945,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-a36f086346-v-a36f086346",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc"
+      ],
       "has_lyrics": false
     },
     {
@@ -225840,8 +227204,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -225851,7 +227223,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-7adb7e79a9-v-7adb7e79a9",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -229321,8 +230695,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-647bf144a4"
+            }
+          ],
+          "creator_ids": [
+            "creator-647bf144a4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -229332,7 +230714,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-62742a9e8d-v-62742a9e8d",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-647bf144a4"
+      ],
       "has_lyrics": false
     },
     {
@@ -231220,8 +232604,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -231231,7 +232623,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-01e1755b00-v-01e1755b00",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -231637,8 +233031,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -231648,7 +233050,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-1913da8a03-v-1913da8a03",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -231888,8 +233292,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6dd460b377"
+            }
+          ],
+          "creator_ids": [
+            "creator-6dd460b377"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -231899,7 +233311,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-74fbd5a865-v-74fbd5a865",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6dd460b377"
+      ],
       "has_lyrics": false
     },
     {
@@ -232522,8 +233936,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -232557,8 +233979,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -232568,7 +233998,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-03a61a4bfe-v-b724474611",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -233283,8 +234715,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-90ee476c0a"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860",
+            "creator-90ee476c0a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -233294,7 +234740,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-eb7a6a9676-v-eb7a6a9676",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860",
+        "creator-90ee476c0a"
+      ],
       "has_lyrics": false
     },
     {
@@ -237047,8 +238496,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-27a7191e7e"
+            }
+          ],
+          "creator_ids": [
+            "creator-27a7191e7e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -237058,7 +238515,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-30ccd5d0ae-v-30ccd5d0ae",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-27a7191e7e"
+      ],
       "has_lyrics": false
     },
     {
@@ -237295,8 +238754,17 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-ff7b158325",
+              "institution": "MONACA"
+            }
+          ],
+          "creator_ids": [
+            "creator-ff7b158325"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -237306,7 +238774,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-ba94ed7744-v-ba94ed7744",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-ff7b158325"
+      ],
       "has_lyrics": false
     },
     {
@@ -238963,8 +240433,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -238974,7 +240452,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-7517080424-v-7517080424",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -239377,8 +240857,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -239388,7 +240876,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-6104598fc9-v-6104598fc9",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -239475,8 +240965,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -239486,7 +240984,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-fcf61cc2ee-v-fcf61cc2ee",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -241609,8 +243109,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6a67bd9755"
+            }
+          ],
+          "creator_ids": [
+            "creator-6a67bd9755"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -241620,7 +243128,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-6c7e279050-v-6c7e279050",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6a67bd9755"
+      ],
       "has_lyrics": false
     },
     {
@@ -243375,8 +244885,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-805fcfcc26"
+            }
+          ],
+          "creator_ids": [
+            "creator-805fcfcc26"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -243386,7 +244904,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-67cfcb4827-v-67cfcb4827",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-805fcfcc26"
+      ],
       "has_lyrics": false
     },
     {
@@ -243809,8 +245329,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0a12f443ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-0a12f443ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -243820,7 +245348,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-df5b960ea0-v-df5b960ea0",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0a12f443ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -244163,8 +245693,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-a6966e5b7a"
+            }
+          ],
+          "creator_ids": [
+            "creator-a6966e5b7a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -244174,7 +245712,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-a053319938-v-a053319938",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-a6966e5b7a"
+      ],
       "has_lyrics": false
     },
     {
@@ -244607,8 +246147,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-55633887c2"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-55633887c2",
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -244618,7 +246172,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-4ec20014c7-v-4ec20014c7",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-55633887c2",
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -244669,8 +246226,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -244680,7 +246245,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-8905fcda16-v-8905fcda16",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -244731,8 +246298,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -244742,7 +246317,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-57a15a34ee-v-57a15a34ee",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -244793,8 +246370,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-55633887c2"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-cf49f62a1e"
+            }
+          ],
+          "creator_ids": [
+            "creator-55633887c2",
+            "creator-cf49f62a1e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -244804,7 +246395,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-9a73dda67a-v-9a73dda67a",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-55633887c2",
+        "creator-cf49f62a1e"
+      ],
       "has_lyrics": false
     },
     {
@@ -244855,8 +246449,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -244866,7 +246468,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-1217d78538-v-1217d78538",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc"
+      ],
       "has_lyrics": false
     },
     {
@@ -245241,8 +246845,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -245252,7 +246864,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-3ce4cbef51-v-3ce4cbef51",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -245303,8 +246917,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6f5b36ad80"
+            }
+          ],
+          "creator_ids": [
+            "creator-6f5b36ad80"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -245314,7 +246936,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-ef17b8776f-v-ef17b8776f",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6f5b36ad80"
+      ],
       "has_lyrics": false
     },
     {
@@ -245668,8 +247292,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -245679,7 +247311,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-e2bfea7bd5-v-87d8413418",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -246312,8 +247946,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-27a7191e7e"
+            }
+          ],
+          "creator_ids": [
+            "creator-27a7191e7e"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -246323,7 +247965,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-6df3df7e8c-v-6df3df7e8c",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-27a7191e7e"
+      ],
       "has_lyrics": false
     },
     {
@@ -246374,8 +248018,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6a67bd9755"
+            }
+          ],
+          "creator_ids": [
+            "creator-6a67bd9755"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -246385,7 +248037,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-42a1c31ebf-v-42a1c31ebf",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6a67bd9755"
+      ],
       "has_lyrics": false
     },
     {
@@ -246436,8 +248090,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-9df1809a60"
+            }
+          ],
+          "creator_ids": [
+            "creator-9df1809a60"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -246447,7 +248109,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-197c25651e-v-197c25651e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-9df1809a60"
+      ],
       "has_lyrics": false
     },
     {
@@ -246826,8 +248490,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -246837,7 +248509,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-95c4bd2489-v-95c4bd2489",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -246888,8 +248562,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -246899,7 +248581,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-3757d69a10-v-3757d69a10",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -246950,8 +248634,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-8ba66086c5"
+            }
+          ],
+          "creator_ids": [
+            "creator-8ba66086c5"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -246961,7 +248653,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-a0e9b9b737-v-a0e9b9b737",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-8ba66086c5"
+      ],
       "has_lyrics": false
     },
     {
@@ -247012,8 +248706,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -247023,7 +248725,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-1e648b1a7d-v-1e648b1a7d",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -247426,8 +249130,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6f5b36ad80"
+            }
+          ],
+          "creator_ids": [
+            "creator-6f5b36ad80"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -247437,7 +249149,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-e29519f158-v-e29519f158",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6f5b36ad80"
+      ],
       "has_lyrics": false
     },
     {
@@ -247621,8 +249335,7 @@
             {
               "role": "composer",
               "role_label": "作曲",
-              "creator_id": "creator-6bda92a2cb",
-              "institution": "Dream Monster"
+              "creator_id": "creator-6bda92a2cb"
             },
             {
               "role": "arranger",
@@ -248149,8 +249862,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -248160,7 +249881,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-a80d4bd856-v-a80d4bd856",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -250463,8 +252186,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -250474,7 +252205,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-6e4d54bd32-v-6e4d54bd32",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -250525,8 +252258,22 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-27a7191e7e"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-9df1809a60"
+            }
+          ],
+          "creator_ids": [
+            "creator-27a7191e7e",
+            "creator-9df1809a60"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -250536,7 +252283,10 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-0b939f790b-v-0b939f790b",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-27a7191e7e",
+        "creator-9df1809a60"
+      ],
       "has_lyrics": false
     },
     {
@@ -251344,8 +253094,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -251379,8 +253137,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -251390,7 +253156,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-25dac2a02b-v-a5b5b57e48",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -252391,8 +254159,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -252402,7 +254178,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-d6a034c0ac-v-d6a034c0ac",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -252587,8 +254365,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-70bf07a860"
+            }
+          ],
+          "creator_ids": [
+            "creator-70bf07a860"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -252598,7 +254384,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-a3b85c2f13-v-a3b85c2f13",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-70bf07a860"
+      ],
       "has_lyrics": false
     },
     {
@@ -252649,8 +254437,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -252660,7 +254456,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-4daf9fd059-v-4daf9fd059",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -252773,8 +254571,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -252784,7 +254590,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-cf41bc4c7a-v-cf41bc4c7a",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc"
+      ],
       "has_lyrics": false
     },
     {
@@ -252907,8 +254715,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -252918,7 +254734,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-4b48d34f58-v-4b48d34f58",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -253160,8 +254978,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-db2ecb54ba"
+            }
+          ],
+          "creator_ids": [
+            "creator-db2ecb54ba"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -253171,7 +254997,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-8bfe686dcc-v-8bfe686dcc",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-db2ecb54ba"
+      ],
       "has_lyrics": false
     },
     {
@@ -253370,8 +255198,28 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-3e35bf54dc"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            },
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-lucas-nainemoutou-2d8686f23a"
+            }
+          ],
+          "creator_ids": [
+            "creator-3e35bf54dc",
+            "creator-eaf94340d3",
+            "creator-lucas-nainemoutou-2d8686f23a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -253381,7 +255229,11 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-17ff3b7565-v-17ff3b7565",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-3e35bf54dc",
+        "creator-eaf94340d3",
+        "creator-lucas-nainemoutou-2d8686f23a"
+      ],
       "has_lyrics": false
     },
     {
@@ -253839,8 +255691,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-647bf144a4"
+            }
+          ],
+          "creator_ids": [
+            "creator-647bf144a4"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -253850,7 +255710,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-e4786e891e-v-e4786e891e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-647bf144a4"
+      ],
       "has_lyrics": false
     },
     {
@@ -255875,8 +257737,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -255910,8 +257780,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -255921,7 +257799,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-2a84c77bf1-v-c81c9f2b85",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -256034,8 +257914,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-f8ce711c54"
+            }
+          ],
+          "creator_ids": [
+            "creator-f8ce711c54"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -256045,7 +257933,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-4f970f802e-v-4f970f802e",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-f8ce711c54"
+      ],
       "has_lyrics": false
     },
     {
@@ -256976,8 +258866,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -257011,8 +258909,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-utamaro-movement-8aea75f239"
+            }
+          ],
+          "creator_ids": [
+            "creator-utamaro-movement-8aea75f239"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -257022,7 +258928,9 @@
       "release_count": 2,
       "performance_count": 0,
       "original_version_id": "song-f624721638-v-1e89b3dc59",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-utamaro-movement-8aea75f239"
+      ],
       "has_lyrics": false
     },
     {
@@ -257850,8 +259758,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-8ba66086c5"
+            }
+          ],
+          "creator_ids": [
+            "creator-8ba66086c5"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -257861,7 +259777,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-86df58f576-v-86df58f576",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-8ba66086c5"
+      ],
       "has_lyrics": false
     },
     {
@@ -257912,8 +259830,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0a12f443ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-0a12f443ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -257923,7 +259849,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-957b636a64-v-957b636a64",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0a12f443ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -258677,8 +260605,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-0a12f443ae"
+            }
+          ],
+          "creator_ids": [
+            "creator-0a12f443ae"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -258688,7 +260624,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-8b17ba4d8c-v-8b17ba4d8c",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-0a12f443ae"
+      ],
       "has_lyrics": false
     },
     {
@@ -259106,8 +261044,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-90ee476c0a"
+            }
+          ],
+          "creator_ids": [
+            "creator-90ee476c0a"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -259117,7 +261063,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-25a8f172fa-v-25a8f172fa",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-90ee476c0a"
+      ],
       "has_lyrics": false
     },
     {
@@ -259168,8 +261116,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-6f5b36ad80"
+            }
+          ],
+          "creator_ids": [
+            "creator-6f5b36ad80"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -259179,7 +261135,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-0f2dac248c-v-0f2dac248c",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-6f5b36ad80"
+      ],
       "has_lyrics": false
     },
     {
@@ -260579,8 +262537,16 @@
           "release_count": 1,
           "performance_count": 0,
           "instrumental": true,
-          "credits": [],
-          "creator_ids": [],
+          "credits": [
+            {
+              "role": "composer",
+              "role_label": "作曲",
+              "creator_id": "creator-eaf94340d3"
+            }
+          ],
+          "creator_ids": [
+            "creator-eaf94340d3"
+          ],
           "lyrics_ref": "",
           "has_lyrics": false,
           "has_timing": false
@@ -260590,7 +262556,9 @@
       "release_count": 1,
       "performance_count": 0,
       "original_version_id": "song-470139cec3-v-470139cec3",
-      "creator_ids": [],
+      "creator_ids": [
+        "creator-eaf94340d3"
+      ],
       "has_lyrics": false
     },
     {
@@ -261769,5 +263737,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "9f0c628703e9a8e7c021"
+  "build_id": "c5b8d8d286e0dea1d28c"
 }

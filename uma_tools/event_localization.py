@@ -38,6 +38,17 @@ def apply_localizations(events: list[dict], data_dir: Path) -> None:
             event["title"] = event["title_zh"] = title_zh
         if summary_zh:
             event["summary"] = event["summary_zh"] = summary_zh
+        # A Chinese copy must never be published as Japanese source text. If
+        # the two fields are identical and the value has no Japanese script,
+        # retain the Chinese copy but make the unavailable Japanese source
+        # explicit for downstream audits and translators.
+        if event.get("summary_ja") and event.get("summary_zh") == event.get("summary_ja") and not re.search(r"[\u3040-\u30ff]", event["summary_ja"]):
+            event["summary_ja"] = ""
+            event["localization_state"] = "zh_only"
+            continue
+        if not event.get("summary_ja") and event.get("summary_zh"):
+            event["localization_state"] = "zh_only"
+            continue
         event["localization_state"] = "complete" if (
             (title_zh or not re.search(r"[\u3040-\u30ff]", original_title))
             and (summary_zh or not re.search(r"[\u3040-\u30ff]", original_summary))
