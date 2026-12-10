@@ -133,12 +133,13 @@ export function createRoomController({
     if (!state?.question || roomAudio.readySent || !sameRoomQuestion(state)) return null;
     roomAudio.readySent = true;
     try {
-      const data = await sendRoomAction('media-ready', {
+      const accepted = await sendRoomAction('media-ready', {
         questionId: state.question.questionId,
         roundNonce: state.question.roundNonce,
         clock: 'ready',
       });
-      return data;
+      if (!accepted) throw new Error('room_media_ready_failed');
+      return accepted;
     } catch (error) {
       roomAudio.readySent = false;
       throw error;
@@ -297,6 +298,7 @@ export function createRoomController({
         room: roomState.value.code,
         clientId: roomState.value.clientId,
         action: type,
+        ...(type === 'start' ? { clock: 'ready' } : {}),
         ...extra,
       });
       if (type === 'leave') {
