@@ -1,4 +1,4 @@
-export const bindings = ["characterImage","characterColor","openCharDetail","otherSection","setOtherSection","curatedVideos","horseFacts","horsesListError","horseDetail","horseQuery","horseSex","horseSexOptions","horseSort","horseSortOptions","horsePage","horseFiltered","horsePaged","horsePageCount","horsePageStart","horsePageEnd","horsePageList","setHorsePage","goHorsePage","horseSexLabel","horseChars","onHorseImageError","retryHorses","routes","horsesTotal","internalLink","racingHref","racingLink","racingThumbFallback"];
+export const bindings = ["characterImage","characterColor","openCharDetail","otherSection","setOtherSection","curatedVideos","horseFacts","horsesListError","horseDetail","horseQuery","horseSex","horseSexOptions","horseSort","horseSortOptions","horsePage","horseFiltered","horsePaged","horsePageCount","horsePageStart","horsePageEnd","horsePageList","setHorsePage","goHorsePage","horseSexLabel","horseChars","onHorseImageError","retryHorses","routes","horsesTotal","internalLink","racingHref","racingLink","racingThumbFallback","coverStyle","sampleCover"];
 export const template = `
             <nav v-if="!['horses','jockeys'].includes(otherSection)" class="entity-tabs" aria-label="其他栏目"><button :class="{active:otherSection==='relationships'}" @click="setOtherSection('relationships')">角色设定相关</button><button v-if="curatedVideos.length" :class="{active:otherSection==='videos'}" @click="setOtherSection('videos')">精选推荐视频</button></nav>
             <section v-if="otherSection==='relationships'" class="entity-section other-section other-relationships-section">
@@ -34,9 +34,12 @@ export const template = `
                 </div>
                 <content-state v-if="horsesListError" state="error" subject="原型马资料" :retry="true" @retry="retryHorses"></content-state>
                 <div v-else-if="horsePaged.length" class="albums-grid album-database-grid racing-horse-grid">
-                    <a v-for="(horse,index) in horsePaged" :key="horse.id" class="album-card racing-horse-card" :href="routes.horses(horse.id)" @click="internalLink($event, () => openHorse(horse.id))">
-                        <img v-if="horse.photo" class="album-cover" v-media-src="horse.photo" :alt="horse.zh" :loading="index < 4 ? 'eager' : 'lazy'" decoding="async" @error="horse.photo=''">
-                        <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(horse.zh, 'horse')" :alt="horse.zh" loading="lazy">
+                    <a v-for="(horse,index) in horsePaged" :key="horse.id" class="album-card racing-horse-card" :style="horse.photo ? coverStyle({cover:horse.photo, cover_tint:horse.cover_tint}) : undefined" :href="routes.horses(horse.id)" @click="internalLink($event, () => openHorse(horse.id))">
+                        <div class="racing-card-art">
+                            <img v-if="horse.photo" class="album-cover" v-media-src="horse.photo" :alt="horse.zh" :loading="index < 4 ? 'eager' : 'lazy'" decoding="async" @load="sampleCover($event, horse.photo)" @error="horse.photo=''">
+                            <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(horse.zh, 'horse')" :alt="horse.zh" loading="lazy">
+                            <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
+                        </div>
                         <div class="album-info">
                             <div class="album-name">{{ horse.zh }}</div>
                             <div class="racing-card-alt">
@@ -47,7 +50,6 @@ export const template = `
                                 <span v-if="horse.born" class="horse-badge racing-num">{{ horse.born }}</span>
                             </div>
                         </div>
-                        <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
                     </a>
                 </div>
                 <content-state v-else state="filtered" subject="原型马" :clear="true" @clear="horseQuery='';horseSex='';setHorsePage(1)"></content-state>

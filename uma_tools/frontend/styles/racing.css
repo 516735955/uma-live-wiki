@@ -182,6 +182,8 @@
   aspect-ratio: auto;
 }
 .racing-card-art > .album-cover { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.racing-card-art > .card-veil { opacity: 0; }
+:is(.racing-visual-card, .racing-horse-card, .racing-hall-card):is(:hover, :focus-visible) .racing-card-art > .card-veil { opacity: 1; }
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card.is-portrait-card { --card-cover-ratio: 3 / 4; }
 .racing-visual-card.is-portrait-card > .album-cover { aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; }
 .racing-visual-card > .album-cover.racing-fallback-cover { object-fit: cover; padding: 0; }
@@ -200,7 +202,7 @@
 .albums-grid.racing-horse-grid > .album-card.racing-horse-card .album-name { padding: 12px 14px 0; align-self: start; justify-self: stretch; }
 .albums-grid.racing-horse-grid > .album-card.racing-horse-card .racing-card-alt { padding: 4px 14px 0; align-self: start; justify-self: stretch; min-height: 1.4em; }
 .albums-grid.racing-horse-grid > .album-card.racing-horse-card .racing-card-tags { padding: 8px 14px 14px; margin-top: 0; align-self: start; justify-self: stretch; justify-content: flex-start; }
-.racing-horse-card > .album-cover { aspect-ratio: 4 / 3; object-fit: cover; }
+.racing-horse-card .racing-card-art { grid-row: 1; aspect-ratio: 4 / 3; }
 .racing-horse-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px 14px; margin-top: 0; align-self: end; justify-self: stretch; min-height: 30px; }
 .racing-horse-card-foot .racing-card-tags { margin-top: 0; }
 .racing-card-avatars { display: flex; align-items: center; }
@@ -290,7 +292,7 @@
 .albums-grid.racing-hall-grid > .album-card.racing-hall-card .album-name { padding: 12px 14px 0; align-self: start; justify-self: stretch; font-size: 1rem; }
 .albums-grid.racing-hall-grid > .album-card.racing-hall-card .racing-card-alt { padding: 3px 14px 0; align-self: start; justify-self: stretch; min-height: 1.4em; }
 .albums-grid.racing-hall-grid > .album-card.racing-hall-card .racing-card-tags { padding: 8px 14px 14px; margin-top: 0; align-self: start; justify-self: stretch; justify-content: flex-start; }
-.racing-hall-card > .album-cover { aspect-ratio: 4 / 3; object-fit: cover; }
+.racing-hall-card .racing-card-art { grid-row: 1; aspect-ratio: 4 / 3; }
 .racing-hall-year {
   position: absolute;
   top: 10px;
