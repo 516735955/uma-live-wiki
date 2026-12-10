@@ -6,7 +6,7 @@
 
 ## 更新
 
-`umamusume-update.timer` 每小时北京时间第07、22、37、52分钟检查 main。作业开始时解析 GitHub main 的完整提交；没有新提交就立即退出。有新提交时使用现有双实例发布流程，因此 GitHub 定时采集延迟结束也能在下一个检查时段上线。服务器不需要 Git 工作区，下载确定提交的来源包完成发布。立即执行相同流程：
+`umamusume-update.timer` 每小时北京时间第 07、22、37、52 分钟检查 main。作业解析完整提交号，确认对应的 GitHub Code checks 已通过，再用双实例流程发布。自动采集推送后的检查由采集工作流触发。服务器通过确定提交的来源包发布。立即执行相同流程：
 
 ```bash
 sudo systemctl start umamusume-update.service
@@ -27,11 +27,11 @@ node deploy/package-release.js HEAD /tmp/uma-release.tgz
 sudo bash update.sh /var/www/umamusume /tmp/uma-release.tgz
 ```
 
-服务器下载 GitHub 来源缓慢时，可在本地用 `package-release.js <线上提交号> /tmp/uma-previous-release.tgz` 打包上一版，并与新包一起上传。把旧包作为更新脚本的第三个参数传入；脚本核对旧包提交号与运行版本一致，再执行同样的字段和图片同步。发布成功后删除上传的临时包。文件下载中断时最多尝试三次并续传；依赖安装只报告待重启服务，本站重启由发布流程统一执行。
+服务器缓存当前版本的来源包，供下一次字段和图片同步复用。首次发布或缓存缺失时，可用 `package-release.js <线上提交号> /tmp/uma-previous-release.tgz` 打包上一版，将旧包作为更新脚本的第三个参数。脚本核对上一版的提交号与运行版本一致。发布成功后可删除手动上传的临时包。文件下载中断时最多尝试三次并续传。服务器按 Node 版本和锁文件复用构建依赖。
 
 发布串行执行，旧提交不能覆盖已上线的新提交。GitHub compare 判断完整提交关系，不局限于最近 100 个提交。发布器等待已有来源采集结束，最长六小时，期间旧站正常服务。它将 Git 真正改动的字段应用到独立的完整资料副本，保留线上新增记录与未改动字段，重建目录后启动备用实例。候选 API、入口和资源检查通过后，原子切换资料指针、代码指针和后台任务所有者，再平滑重载 nginx。来源、构建或检查失败时旧站继续服务；切换后公网验收失败，恢复旧站并保留运行时新闻和译文。
 
-旧实例最多保留 30 分钟，让现有音频连接继续传输；新请求进入新实例。只有正式实例能启动后台采集和翻译，SQLite 翻译任务还使用事务领取。保留当前、上一版及端口仍引用的代码和完整资料目录；旧页面引用的其他内容版本资源至少保留 30 天。在线 SQLite 备份保留最近七份。首次迁移的旧新闻来源会在旧实例停止后合并，不能把旧快照直接覆盖到较新的归档上。
+旧实例最多保留 30 分钟，继续传输已有音频连接，并处理带原版本号的听音对战续局请求。新游戏进入正式实例。只有正式实例能启动后台采集和翻译，SQLite 翻译任务还使用事务领取。保留当前、上一版及端口仍引用的代码和完整资料目录；旧页面引用的其他内容版本资源至少保留 30 天。在线 SQLite 备份保留最近七份。首次迁移的旧新闻来源在旧实例停止后合并，保留较新的归档版本。
 
 恢复上一版代码并继续使用当前资料、新闻及译文：
 
@@ -94,7 +94,7 @@ python3 uma_tools/sync_knowledge.py --status
 python3 uma_tools/sync_knowledge.py --force --only characters pedigree-source pedigree-build
 ```
 
-Python 依赖为 Pillow、beautifulsoup4 与 openpyxl；片尾还需要 FFmpeg、Tesseract 与支持当前公开视频协议的 yt-dlp。发布脚本会检查并安装，旧发行包的 yt-dlp 会用官方发行版更新。日文模型免费按需缓存。普通本地预览仍使用 `--no-crawl`，不会后台修改源数据。
+主机运行依赖包括 Python 的 Pillow、beautifulsoup4、openpyxl、lxml、html5lib、OpenCC，以及 `pdftotext` 或 pypdf。另需 FFmpeg、Tesseract（片尾识别使用日文模型）及支持 `--js-runtimes` 的 yt-dlp。由部署维护者预装和更新这些依赖，发布脚本检查就绪状态。普通本地预览用 `--no-crawl`，不会后台修改源数据。
 
 GitHub 的 `sheet-sync` 工作流读取 Google 歌单表并将导出发布到 main。线上例行采集复用随版本发布的导出，Google 来源失败由该工作流报告；本地仍可显式运行 `--only setlists` 刷新。只补唯一匹配且出演角色映射一致的空歌单，已有歌单、日期和名单保持原样。
 

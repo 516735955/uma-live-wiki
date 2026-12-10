@@ -27,6 +27,7 @@ GENERATED = ["data/" + name for name in (
     "anime_catalog.json", "anime_relation_index.json",
 )]
 GENERATED += ["uma_tools/search-pronunciations.json", "uma_tools/search-pronunciations-ui.js"]
+GENERATED.append("data/battle/song_pool.json")
 
 
 def git(*args: str, capture: bool = True) -> str:
@@ -158,6 +159,7 @@ def main() -> int:
             report_pending_localizations()
             return 0
         subprocess.run([sys.executable, str(ROOT / "uma_tools/update_events.py")], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, str(ROOT / "uma_tools/battle_assets/build_song_pool.py")], cwd=ROOT, check=True)
         subprocess.run([sys.executable, str(ROOT / "uma_tools/build_anime_catalog.py")], cwd=ROOT, check=True)
         subprocess.run(["node", str(ROOT / "uma_tools/build_search_pronunciations.js")], cwd=ROOT, check=True)
         group_images = [str(file.relative_to(ROOT)) for file in sorted((ROOT / "uma_tools/img/event-groups").glob("*.svg"))]

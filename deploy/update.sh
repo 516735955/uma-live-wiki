@@ -49,31 +49,70 @@ fetch_file() {
   done
   return 1
 }
+verify_checks() {
+  local commit="$1" conclusion
+  conclusion="$(fetch "https://api.github.com/repos/516735955/uma-live-wiki/commits/$commit/check-runs?check_name=checks&filter=latest" |
+    node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{const job=JSON.parse(s).check_runs.find(row=>row.name==="checks"&&row.app?.slug==="github-actions");console.log(job?.conclusion||job?.status||"missing")})')"
+  if [ "$conclusion" != success ]; then
+    echo "Waiting for successful Code checks for $commit (status: $conclusion); current release retained."
+    return 1
+  fi
+}
+prepare_node_dependencies() {
+  local cache="$ROOT/deploy/build-deps" node_version
+  node_version="$(node --version)"
+  if ! { [ -x "$cache/node_modules/.bin/esbuild" ] &&
+      cmp -s "$SRC/uma_tools/package-lock.json" "$cache/package-lock.json" &&
+      cmp -s "$SRC/uma_tools/package.json" "$cache/package.json" &&
+      [ "$(cat "$cache/node-version" 2>/dev/null)" = "$node_version" ]; }; then
+    local next
+    next="$(mktemp -d "$ROOT/deploy/build-deps.XXXXXX")"
+    cp "$SRC/uma_tools/package.json" "$SRC/uma_tools/package-lock.json" "$next/"
+    if ! npm ci --prefix "$next" --include=dev --no-audit --no-fund; then rm -rf "$next"; return 1; fi
+    printf '%s\n' "$node_version" > "$next/node-version"
+    rm -rf "$cache"
+    mv "$next" "$cache"
+  fi
+  ln -s "$cache/node_modules" "$SRC/uma_tools/node_modules"
+}
 RUNNING="$(node -p 'require(process.argv[1]).commit' "$ROOT/current/release.json")"
+SOURCE_CACHE="$ROOT/deploy/source-cache"
+mkdir -p "$SOURCE_CACHE"
 if [ -n "$ARCHIVE" ]; then
   [ -f "$ARCHIVE" ] || { echo 'Release archive not found'; exit 1; }
   mkdir "$WORK/source"
   tar -xzf "$ARCHIVE" -C "$WORK/source"
   SRC="$WORK/source"
+  SOURCE_ARCHIVE="$ARCHIVE"
+  SOURCE_FORMAT=prepared
 else
   SHA="$(fetch https://api.github.com/repos/516735955/uma-live-wiki/commits/main | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).sha))')"
   [[ "$SHA" =~ ^[a-f0-9]{40}$ ]] || { echo 'Cannot resolve main commit'; exit 1; }
   if [ "$SHA" = "$RUNNING" ]; then echo "Already serving latest main $SHA"; COMPLETE=1; exit 0; fi
-  fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$SHA" "$WORK/source.tgz"
-  mkdir "$WORK/source"
-  tar -xzf "$WORK/source.tgz" -C "$WORK/source" --strip-components=1
-  SRC="$WORK/source"
+  verify_checks "$SHA" || { COMPLETE=1; exit 0; }
   STATUS="$(fetch "https://api.github.com/repos/516735955/uma-live-wiki/compare/$RUNNING...$SHA" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).status))')"
   [ "$STATUS" = ahead ] || { echo 'Refusing an older or unrelated main commit'; exit 1; }
+  SOURCE_FORMAT=raw
+  SOURCE_ARCHIVE="$WORK/source.tgz"
+  fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$SHA" "$SOURCE_ARCHIVE"
+  mkdir "$WORK/source"
+  tar -xzf "$SOURCE_ARCHIVE" -C "$WORK/source" --strip-components=1
+  SRC="$WORK/source"
   printf '%s\n' "$RUNNING" > "$WORK/ancestors"
-  npm ci --prefix "$SRC/uma_tools" --include=dev --no-audit --no-fund
+  prepare_node_dependencies
   node "$SRC/deploy/prepare-release.js" "$SRC" "$SHA" "$WORK/ancestors"
-  rm -rf "$SRC/uma_tools/node_modules"
+  unlink "$SRC/uma_tools/node_modules"
 fi
 [ -f "$SRC/release.json" ] || { echo 'Use: node deploy/package-release.js HEAD /tmp/uma-release.tgz'; exit 1; }
 SHA="$(node -p 'require(process.argv[1]).commit' "$SRC/release.json")"
 [[ "$SHA" =~ ^[a-f0-9]{40}$ ]] || { echo 'Invalid release commit'; exit 1; }
 if [ "$SHA" = "$RUNNING" ]; then echo "Already serving $SHA"; COMPLETE=1; exit 0; fi
+if [ -n "$ARCHIVE" ]; then
+  verify_checks "$SHA" || exit 1
+  MAIN_STATUS="$(fetch "https://api.github.com/repos/516735955/uma-live-wiki/compare/$SHA...main" |
+    node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).status))')"
+  [[ "$MAIN_STATUS" = identical || "$MAIN_STATUS" = ahead ]] || { echo 'Release commit is outside main'; exit 1; }
+fi
 node - "$SRC/release.json" "$RUNNING" <<'NODE'
 const incoming = require(process.argv[2]);
 if (!incoming.ancestors.includes(process.argv[3])) {
@@ -81,27 +120,26 @@ if (!incoming.ancestors.includes(process.argv[3])) {
 }
 NODE
 OLD="$(readlink -f "$ROOT/current")"
-if ! python3 -c 'import PIL, bs4, openpyxl, lxml, html5lib, opencc, importlib.util, shutil; opencc.OpenCC("t2s"); assert shutil.which("pdftotext") or importlib.util.find_spec("pypdf")' >/dev/null 2>&1 || ! command -v yt-dlp >/dev/null 2>&1 || ! command -v ffmpeg >/dev/null 2>&1 || ! command -v tesseract >/dev/null 2>&1; then
-  if command -v apt-get >/dev/null 2>&1; then
-    DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get update
-    DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l apt-get install -y --no-install-recommends python3-pil python3-bs4 python3-openpyxl python3-lxml python3-html5lib python3-opencc poppler-utils yt-dlp ffmpeg tesseract-ocr tesseract-ocr-jpn
-  else python3 -m pip install Pillow beautifulsoup4 openpyxl lxml html5lib opencc-python-reimplemented pypdf yt-dlp; fi
-fi
-timeout 15 yt-dlp --help > "$WORK/yt-dlp-help"
-if ! grep -q -- '--js-runtimes' "$WORK/yt-dlp-help"; then
-  fetch_file https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp "$WORK/yt-dlp"
-  chmod 0755 "$WORK/yt-dlp"
-  timeout 15 "$WORK/yt-dlp" --version
-  install -m 0755 "$WORK/yt-dlp" /usr/local/bin/yt-dlp
+if ! python3 -c 'import PIL, bs4, openpyxl, lxml, html5lib, opencc, importlib.util, shutil; opencc.OpenCC("t2s"); assert shutil.which("pdftotext") or importlib.util.find_spec("pypdf")' ||
+    ! command -v ffmpeg >/dev/null || ! command -v tesseract >/dev/null ||
+    ! timeout 15 yt-dlp --help > "$WORK/yt-dlp-help" || ! grep -q -- '--js-runtimes' "$WORK/yt-dlp-help"; then
+  echo 'Provision the documented runtime dependencies before deploying; current release retained.'
+  exit 1
 fi
 PREVIOUS_SOURCE="$WORK/previous-source"
 mkdir "$PREVIOUS_SOURCE"
-if [ -n "$PREVIOUS_ARCHIVE" ]; then
-  tar -xzf "$PREVIOUS_ARCHIVE" -C "$PREVIOUS_SOURCE"
+PREVIOUS_PREPARED="${PREVIOUS_ARCHIVE:-$SOURCE_CACHE/$RUNNING.prepared.tgz}"
+if [ -f "$PREVIOUS_PREPARED" ]; then
+  tar -xzf "$PREVIOUS_PREPARED" -C "$PREVIOUS_SOURCE"
   [ "$(node -p 'require(process.argv[1]).commit' "$PREVIOUS_SOURCE/release.json")" = "$RUNNING" ] || { echo 'Previous source archive mismatch'; exit 1; }
 else
-  fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$RUNNING" "$WORK/previous-source.tgz"
-  tar -xzf "$WORK/previous-source.tgz" -C "$PREVIOUS_SOURCE" --strip-components=1
+  [ -z "$PREVIOUS_ARCHIVE" ] || { echo 'Previous source archive not found'; exit 1; }
+  PREVIOUS_RAW="$SOURCE_CACHE/$RUNNING.raw.tgz"
+  if [ ! -f "$PREVIOUS_RAW" ]; then
+    PREVIOUS_RAW="$WORK/previous-source.tgz"
+    fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$RUNNING" "$PREVIOUS_RAW"
+  fi
+  tar -xzf "$PREVIOUS_RAW" -C "$PREVIOUS_SOURCE" --strip-components=1
 fi
 echo 'Waiting for source updates; the old site remains available.'
 mkdir -p "$ROOT/shared/data/auto_update"
@@ -110,6 +148,7 @@ flock -w 21600 8 || { echo 'Source lock remains busy after six hours; current si
 node "$SRC/deploy/deployment-state.js" initialize "$ROOT" > "$WORK/previous-state.json"
 PORT="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).active.port===8080?8081:8080' "$WORK/previous-state.json")"
 OLD_SERVICE="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).active.service' "$WORK/previous-state.json")"
+OLD_PORT="$(node -p 'require(process.argv[1]).active.port' "$WORK/previous-state.json")"
 SERVICE="umamusume@$PORT.service"
 systemctl stop "$SERVICE" 2>/dev/null || true
 RELEASE="$ROOT/releases/$SHA"
@@ -130,6 +169,7 @@ done
 for name in album_covers uma_avatars uma_moe uma_official uma_va video_thumbs uma_tools/img; do mkdir -p "$ROOT/shared/$name"; done
 node "$SRC/deploy/media-sync.js" stage "$SRC" "$PREVIOUS_SOURCE" "$ROOT/shared" "$RELEASE"
 python3 "$RELEASE/uma_tools/update_events.py"
+python3 "$RELEASE/uma_tools/battle_assets/build_song_pool.py"
 if [ ! -f "$RELEASE/data/auto_update/entity_localizations.json" ]; then
   node "$RELEASE/uma_tools/localize_entities.js" --initialize --no-api
 fi
@@ -176,7 +216,10 @@ for name in album_covers uma_avatars uma_moe uma_official uma_va video_thumbs um
 done
 chown -R "$UMA_USER:$UMA_USER" "$ROOT/shared"
 cp "$ROOT/deploy/nginx-uma-live-wiki.conf" "$WORK/previous-nginx.conf"
-sed -e "s|root /var/www/umamusume/current;|root $RELEASE;|" -e "s|127.0.0.1:8080|127.0.0.1:$PORT|" "$RELEASE/deploy/nginx-uma-live-wiki.conf" > "$ROOT/deploy/nginx-uma-live-wiki.conf.next"
+sed -e "s|root /var/www/umamusume/current;|root $RELEASE;|" \
+    -e "s|127.0.0.1:8080|127.0.0.1:$PORT|" \
+    -e "s|UMA_DRAIN_COMMIT|$RUNNING|" -e "s|UMA_DRAIN_ADDRESS|127.0.0.1:$OLD_PORT|" \
+    "$RELEASE/deploy/nginx-uma-live-wiki.conf" > "$ROOT/deploy/nginx-uma-live-wiki.conf.next"
 mv -f "$ROOT/deploy/nginx-uma-live-wiki.conf.next" "$ROOT/deploy/nginx-uma-live-wiki.conf"
 ACTIVATED=1
 nginx -t
@@ -206,4 +249,14 @@ node "$RELEASE/deploy/cleanup-releases.js" "$ROOT" "$SHA" "$OLD"
 ACTIVATED=0
 MEDIA_PUBLISHED=0
 COMPLETE=1
+CACHE_TARGET="$SOURCE_CACHE/$SHA.$SOURCE_FORMAT.tgz"
+CACHE_NEXT="$SOURCE_CACHE/.next.tgz"
+if { [ "$SOURCE_FORMAT" = raw ] && mv -f "$SOURCE_ARCHIVE" "$CACHE_NEXT"; } ||
+    { [ "$SOURCE_FORMAT" = prepared ] && cp "$SOURCE_ARCHIVE" "$CACHE_NEXT"; }; then
+  mv -f "$CACHE_NEXT" "$CACHE_TARGET"
+  find "$SOURCE_CACHE" -maxdepth 1 -type f -name '*.tgz' ! -path "$CACHE_TARGET" -delete
+else
+  rm -f "$CACHE_NEXT"
+  echo 'Source package cache could not be saved; the current version is already published.'
+fi
 echo "Published $SHA on $PORT. Previous streams drain for up to 30 minutes; new main commits are checked every 15 minutes."

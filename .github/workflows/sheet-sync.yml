@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: sheet-sync
@@ -43,6 +44,7 @@ jobs:
           if git status --porcelain -- data/live_cat_data.json 'data/events/赛马娘LIVE歌单导出.csv' | grep -q .; then
             echo "Sheet sync changed sources; rebuilding catalog..."
             python uma_tools/update_events.py
+            python uma_tools/battle_assets/build_song_pool.py
           else
             echo "No setlist changes; skipping rebuild."
           fi
@@ -60,8 +62,10 @@ jobs:
           node uma_tools/test_catalog_store.js
 
       - name: Commit generated data (if changed)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git add 'data/events/赛马娘LIVE歌单导出.csv' data/live_cat_data.json data/events_catalog.json data/events_data.json data/song_catalog.json data/creator_catalog.json data/appearance_index.json data/catalog_manifest.json data/voice_actor_profiles.json
+          git add 'data/events/赛马娘LIVE歌单导出.csv' data/live_cat_data.json data/events_catalog.json data/events_data.json data/song_catalog.json data/creator_catalog.json data/appearance_index.json data/catalog_manifest.json data/voice_actor_profiles.json data/battle/song_pool.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
             echo "No setlist changes to publish; no empty commit created." >> "$GITHUB_STEP_SUMMARY"
@@ -72,6 +76,7 @@ jobs:
             for attempt in 1 2 3; do
               if git push origin HEAD:main; then
                 echo "Published setlist data: $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+                gh workflow run code-checks.yml --ref main
                 exit 0
               fi
               # Reapply the source refresh on the collaborator's latest main;
@@ -81,10 +86,12 @@ jobs:
               git switch -c "sheet-sync-retry-$attempt" origin/main
               python uma_tools/auto_setlists.py --sheet-xlsx "$RUNNER_TEMP/uma-setlists.xlsx"
               python uma_tools/update_events.py
+              python uma_tools/battle_assets/build_song_pool.py
               node uma_tools/test_catalog_store.js
-              git add 'data/events/赛马娘LIVE歌单导出.csv' data/live_cat_data.json data/events_catalog.json data/events_data.json data/song_catalog.json data/creator_catalog.json data/appearance_index.json data/catalog_manifest.json data/voice_actor_profiles.json
+              git add 'data/events/赛马娘LIVE歌单导出.csv' data/live_cat_data.json data/events_catalog.json data/events_data.json data/song_catalog.json data/creator_catalog.json data/appearance_index.json data/catalog_manifest.json data/voice_actor_profiles.json data/battle/song_pool.json
               if git diff --cached --quiet; then exit 0; fi
               git commit -m "chore(events): auto sync sheet setlists $(date -u +%Y-%m-%d)"
             done
             git push origin HEAD:main
+            gh workflow run code-checks.yml --ref main
           fi

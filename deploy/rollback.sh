@@ -46,14 +46,19 @@ for attempt in {1..30}; do
   if curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/release" >/dev/null; then break; fi
   sleep 1
 done
-node "$ROOT/deploy/check_deployment.js" "http://127.0.0.1:$PORT" "$SHA"
-sed -e "s|root /var/www/umamusume/current;|root $RELEASE;|" -e "s|127.0.0.1:8080|127.0.0.1:$PORT|" "$ROOT/deploy/nginx-template.conf" > "$ROOT/deploy/nginx-uma-live-wiki.conf.next"
+node "$RELEASE/uma_tools/check_deployment.js" "http://127.0.0.1:$PORT" "$SHA"
+DRAIN_COMMIT="$(node -p 'require(process.argv[1]).active.commit' "$WORK/original-state.json")"
+DRAIN_PORT="$(node -p 'require(process.argv[1]).active.port' "$WORK/original-state.json")"
+sed -e "s|root /var/www/umamusume/current;|root $RELEASE;|" \
+    -e "s|127.0.0.1:8080|127.0.0.1:$PORT|" \
+    -e "s|UMA_DRAIN_COMMIT|$DRAIN_COMMIT|" -e "s|UMA_DRAIN_ADDRESS|127.0.0.1:$DRAIN_PORT|" \
+    "$ROOT/deploy/nginx-template.conf" > "$ROOT/deploy/nginx-uma-live-wiki.conf.next"
 mv -f "$ROOT/deploy/nginx-uma-live-wiki.conf.next" "$ROOT/deploy/nginx-uma-live-wiki.conf"
 SWITCHED=1
 nginx -t
 node "$ROOT/deploy/deployment-state.js" restore "$ROOT" "$WORK/target-state.json"
 systemctl reload nginx
-node "$ROOT/deploy/check_deployment.js" "${UMA_PUBLIC_URL:-https://umamusumelivewiki.top}" "$SHA"
+node "$RELEASE/uma_tools/check_deployment.js" "${UMA_PUBLIC_URL:-https://umamusumelivewiki.top}" "$SHA"
 systemctl enable "$SERVICE"
 OLD_SERVICE="$(node -p 'require(process.argv[1]).active.service' "$WORK/original-state.json")"
 systemctl disable "$OLD_SERVICE" 2>/dev/null || true

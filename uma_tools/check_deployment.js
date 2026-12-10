@@ -128,8 +128,11 @@ async function main() {
 
   const missingAsset = await request('/__deployment_missing__.js');
   check(missingAsset.status === 404, '不存在的静态资源未返回 404', 'HTTP ' + missingAsset.status);
-  const missingPage = await request('/zh-Hans/__deployment_missing_page__');
-  check(missingPage.status === 404, '不存在的页面未返回 404', 'HTTP ' + missingPage.status);
+  for (const route of ['/__deployment_missing_page__', '/zh-Hans/__deployment_missing_page__',
+    '/zh-Hans/database/horses/__deployment_missing_horse__']) {
+    const missingPage = await request(route);
+    check(missingPage.status === 404, '不存在的页面未返回 404', route + ' HTTP ' + missingPage.status);
+  }
   for (const route of ['/zh-Hans/music/songs', '/zh-Hans/database/characters']) {
     const result = await request(route);
     check(result.status === 200 && result.body === page.body, '直链未返回当前页面入口', route + ' HTTP ' + result.status);
@@ -185,6 +188,10 @@ async function main() {
   } catch (error) {
     check(false, '新闻 API 响应不是 JSON', error.message);
   }
+  await checkJson('/api/news-index?page=1&page_size=20', payload =>
+    payload.page === 1 && payload.page_size === 20 &&
+    Array.isArray(payload.information_list) && payload.information_list.length > 0 &&
+    payload.information_list.length <= 20 && payload.total >= payload.information_list.length);
 
   if (findings.length) {
     console.error('部署检查失败：');

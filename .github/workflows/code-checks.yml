@@ -1,6 +1,7 @@
 name: Code checks
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 permissions:
@@ -24,13 +25,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install Pillow
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
       - name: Core catalog, server, and release checks
         run: |
           node uma_tools/test_catalog_store.js
           npm --prefix uma_tools run test:routes
           node uma_tools/test_frontend_regressions.js
           node uma_tools/test_api_regressions.js
+          node uma_tools/test_server_regressions.js
           node uma_tools/test_accounts.js
+          node uma_tools/test_battle_server.js
+          python3 -m unittest uma_tools.test_battle_assets
+          node uma_tools/test_brand_tokens.js
+          node uma_tools/test_deployment_checker.js
           node deploy/test_release.js
           node deploy/test_data_sync.js
           bash -n deploy/update.sh

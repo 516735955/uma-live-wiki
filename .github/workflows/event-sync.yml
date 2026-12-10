@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: event-sync
@@ -71,7 +72,11 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          before="$(git rev-parse HEAD)"
           python uma_tools/publish_event_sources.py
+          if [ "$before" != "$(git rev-parse HEAD)" ]; then
+            gh workflow run code-checks.yml --ref main
+          fi
       - name: Retain successful downloads even when another source failed
         if: always()
         uses: actions/cache/save@v4
