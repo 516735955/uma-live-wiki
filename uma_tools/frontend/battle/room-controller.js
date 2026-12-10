@@ -12,6 +12,7 @@ export function createRoomController({
   const roomSubmitted = ref(false);
   const roomRemainingSec = ref(0);
   const roomFinishIntro = ref(false);
+  const roomNeedsGesture = ref(false);
   const spectatorMuted = ref(false);
   const roomCreate = reactive({ capacity: 6, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
@@ -205,6 +206,12 @@ export function createRoomController({
         revealMs ? new Promise(resolve => setTimeout(resolve, revealMs)) : undefined,
       ]);
       if (!sameRoomQuestion(next)) return;
+      if (audio.context?.state === 'suspended') {
+        roomNeedsGesture.value = true;
+        roomAudio.status = 'awaiting-gesture';
+        showToast('点击“恢复声音”后继续本轮');
+        return;
+      }
       roomAudio.status = 'prepared';
       await announceRoomReady(next);
       // The server starts the shared round only after every player is ready.
@@ -270,6 +277,16 @@ export function createRoomController({
         syncPetMount();
       },
     });
+  }
+
+  async function resumeRoomAudio() {
+    if (!roomState.value?.question) return;
+    try {
+      await audio.resume();
+      roomNeedsGesture.value = false;
+      roomAudio.status = 'idle';
+      await prepareRoomRound(roomState.value);
+    } catch { showToast('浏览器仍未允许播放声音'); }
   }
 
   async function restoreRoomFromUrl(code) {
@@ -376,6 +393,7 @@ export function createRoomController({
         clearInterval(roomTimer);
         audio.stop();
         roomState.value = null;
+        roomNeedsGesture.value = false;
         screen.value = 'lobby';
         roomUrl('');
         syncPetMount();
@@ -406,10 +424,10 @@ export function createRoomController({
   }
 
   return {
-    publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady,
+    publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
+    createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
   };
 }

@@ -218,11 +218,11 @@ export function useBattleController(root) {
     screen, blindQuery, blindOpen, questionAudio, showToast, syncPetMount,
   });
   const {
-    publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady,
+    publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
+    createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
   } = roomCtrl;
 
   const blindCandidates = computed(() => {

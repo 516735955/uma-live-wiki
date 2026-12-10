@@ -539,6 +539,7 @@ export const component = {
       </div>
 
       <div class="bg-room-action">
+        <button v-if="roomNeedsGesture && !isRoomSpectator" type="button" class="bg-btn-primary" @click="resumeRoomAudio">恢复声音，继续本轮</button>
         <div v-if="roomState.status === 'running' && roomState.phase === 'preparing' && roomState.lastRound?.round === roomState.round - 1" class="bg-room-reveal">
           <span class="bg-room-reveal-label">上一题揭晓</span>
           <battle-relations :detail="roomState.lastRound.detail || roomState.lastResult?.detail" :expected="roomState.lastRound.expected || roomState.lastResult?.expected" :mode="roomState.config.mode" @open="openEntity" />
