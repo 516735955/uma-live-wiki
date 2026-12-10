@@ -40,8 +40,6 @@ const quantitativeTerms = [
   [/ドル|美元|USD/gi, 'USD'],
   [/ポンド|英镑|GBP/gi, 'GBP'],
   [/ユーロ|欧元|EUR/gi, 'EUR'],
-  [/%\s*(?:アップ|上调|提高|提升|増加|增加|上昇)|(?:提高|提升|上调|增加|上涨|上升)\s*\d+(?:\.\d+)?\s*%/gi, 'percent-up'],
-  [/%\s*(?:ダウン|下调|降低|減少|减少|低下)|(?:降低|下降|下调|减少)\s*\d+(?:\.\d+)?\s*%/gi, 'percent-down'],
   [/日本時間|日本时间|\bJST\b|(?:UTC|GMT)\+0?9\b/gi, 'UTC+9'],
   [/北京时间|北京時間|(?:UTC|GMT)\+0?8\b/gi, 'UTC+8'],
   [/(?<![A-Za-z])(?:UTC|GMT)(?!\s*[+-]?\d|[A-Za-z])/gi, 'UTC'],
@@ -82,11 +80,23 @@ function bounds(value) {
   return facts.join('|');
 }
 
+function percentageChanges(value) {
+  const text = visible(value);
+  return Array.from(text.matchAll(/\d+(?:\.\d+)?\s*%/g), match => {
+    const before = text.slice(0, match.index).trimEnd();
+    const after = text.slice(match.index + match[0].length).trimStart();
+    if (/^(?:アップ|増加|上昇|上调|提高|提升|增加)/.test(after) || /(?:提高|提升|上调|增加|上涨|上升)$/.test(before)) return 'up';
+    if (/^(?:ダウン|減少|低下|下调|降低|减少)/.test(after) || /(?:降低|下降|下调|减少)$/.test(before)) return 'down';
+    return '';
+  }).join('|');
+}
+
 function translationFactsMatch(source, translated) {
   const candidate = restoreDateBoundaries(source, translated);
   if (numericFacts(source) !== numericFacts(candidate)) return false;
   if (quantities(source) !== quantities(candidate)) return false;
   if (bounds(source) !== bounds(candidate)) return false;
+  if (percentageChanges(source) !== percentageChanges(candidate)) return false;
   if (!/\d|[千万萬億亿]|ZXQNAME/i.test(visible(source))) return true;
   const signature = value => quantitativeTerms.flatMap(([pattern, kind]) =>
     Array.from(visible(value).matchAll(pattern), () => kind)).sort().join('|');

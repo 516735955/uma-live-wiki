@@ -35,6 +35,7 @@ async function main() {
     ['1回限り', '1次不限'],
     ['5,000円', '5000美元'],
     ['10%アップ', '10%下调'],
+    ['勝率10%アップ、費用5%ダウン', '胜率下降10%，费用上涨5%'],
     ['12:00 JST', '12:00 北京时间']
   ]) assert(!translationFactsMatch(source, target), source + ' must retain its meaning');
   assert(!createTerms([{ja: 'ウマ娘', zh: '赛马娘'}]).matchesSource('ウマ娘、ウマ娘', '赛马娘'));
