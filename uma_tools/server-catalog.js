@@ -172,7 +172,7 @@ exports.createService = function (deps) {
       else if (urlPath === "/api/catalog/horse") {
         result = await deps.horseStore.detail(params.get("id"));
         if (result && deps.racingStore) {
-          const racing=await deps.racingStore.query(new URLSearchParams({kind:'horses',id:params.get('id')}), { editorial, state }).catch(()=>null);
+          const racing = await deps.racingStore.query(new URLSearchParams({kind:'horses',id:params.get('id')}), { editorial, state });
           if (racing) result = {
             ...result, horse: horseDetailChapters(result.horse, racing.item?.paragraphs),
             racing: racing.item, card_id: racing.card_id, race_id: racing.race_id,

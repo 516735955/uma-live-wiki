@@ -157,7 +157,7 @@ const paragraphText = paragraph => typeof paragraph === 'string' ? paragraph : p
 const factValue = (row, labels) => (row.facts || []).find(([label]) => labels.includes(label))?.[1];
 
 function horseDetailChapters(horse, paragraphs) {
-  if (!paragraphs?.length) return horse;
+  if (!Array.isArray(paragraphs)) return horse;
   const chapters = { intro: [], career: [], retirement: [], breeding: [], blood: [] };
   let section = 'intro';
   for (const part of paragraphs) {
@@ -168,7 +168,17 @@ function horseDetailChapters(horse, paragraphs) {
     const text = paragraphText(part);
     if (text) chapters[section].push(text);
   }
-  return { ...horse, ...chapters };
+  const result = { ...horse, ...chapters };
+  for (const [field, rows] of Object.entries(chapters)) {
+    // An edited chapter can combine several source paragraphs. Only expose parallel
+    // translation arrays when their indices refer to the displayed chapter.
+    if (Array.isArray(horse[field + '_zh'])) result[field + '_zh'] = rows;
+    const previous = horse[field] || [];
+    if (previous.length !== rows.length || rows.some((row, i) => row !== previous[i])) {
+      delete result[field + '_ja'];
+    }
+  }
+  return result;
 }
 
 function updateFact(facts, labels, value, add = true) {
