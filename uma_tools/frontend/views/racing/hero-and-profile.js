@@ -2,7 +2,7 @@ import { CHEVRON_SVG } from "/uma_tools/frontend/views/racing/hub-and-directory.
 
 /* Strictly reuses site's classic .entity-hero (zero custom invented Hero) + Prototype Horse Video Aside + Flat Honors */
 export const heroTemplate = `
-  <div class="entity-hero" :class="{'entity-hero-text': !racingContent.photo}">
+  <div class="entity-hero" :class="{'entity-hero-text': !racingContent.photo, 'racing-horse-hero': racingKind==='horses', 'racing-has-video': racingHorseVideos.length>0}">
     <div v-if="racingContent.photo" class="entity-cover horse-cover" :class="{'portrait-cover':racingKind==='people','event-cover':racingKind==='courses'||racingKind==='farms','racing-logo-cover':racingContent.image_type==='logo','racing-logo-light':racingContent.image_tone==='light'}">
       <img v-if="racingFailedCover!==racingContent.photo" v-media-src="racingContent.photo" :alt="racingCover.label" :data-original="racingCover.original" :data-source="racingCover.source" fetchpriority="high" @load="racingCheckPhoto($event, racingContent)" @error="racingFailedCover=racingContent.photo">
       <button v-else class="text-link racing-cover-retry" @click="racingFailedCover=''">重新加载图片</button>

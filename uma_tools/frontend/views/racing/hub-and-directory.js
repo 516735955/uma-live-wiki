@@ -83,8 +83,11 @@ export const directoryTemplate = `
   <!-- Unified View more Card Gallery for People (Jockeys/Trainers) & Places (Farms/Clubs/Racecourses) -->
   <div v-else-if="!racingError && racingIsCardDirectory" class="albums-grid album-database-grid racing-visual-grid" :class="{'is-portrait-grid': racingKind==='people', 'is-busy': racingListBusy}">
     <a v-for="(item,index) in racingList" :key="item.id" class="album-card racing-visual-card" :class="{'is-portrait-card': racingKind==='people', 'is-logo-card': item.image_type==='logo', 'is-logo-light': item.image_tone==='light'}" :style="item.photo ? coverStyle({cover:item.photo, cover_tint:item.cover_tint}) : undefined" :href="racingHref(racingKind, item.id, { role: racingRole })" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="item.photo" class="album-cover" v-media-src="item.photo" :alt="item.zh" :loading="index < 5 ? 'eager' : 'lazy'" decoding="async" @load="racingCheckPhoto($event, item); sampleCover($event, item.photo)" @error="item.photo=''">
-      <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(item.zh, racingKind==='people'?'person':'place')" :alt="item.zh" loading="lazy">
+      <div class="racing-card-art">
+        <img v-if="item.photo" class="album-cover" v-media-src="item.photo" :alt="item.zh" :loading="index < 5 ? 'eager' : 'lazy'" decoding="async" @load="racingCheckPhoto($event, item); sampleCover($event, item.photo)" @error="item.photo=''">
+        <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(item.zh, racingKind==='people'?'person':'place')" :alt="item.zh" loading="lazy">
+        <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
+      </div>
       <div class="album-info">
         <div class="album-name">{{ item.zh }}</div>
         <div class="racing-card-alt">
@@ -94,7 +97,6 @@ export const directoryTemplate = `
           <span v-for="tag in racingDirectoryTags(item).slice(0,3)" :key="tag.label" class="horse-badge" :class="tag.cls">{{ tag.label }}</span>
         </div>
       </div>
-      <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
     </a>
   </div>
 
