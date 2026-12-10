@@ -55,6 +55,7 @@ def resolve_wikipedia(horse):
             names.append(value)
     seen = set()
     candidates = []
+    year = pipeline_common.re.search(r'\d{4}', str(horse.get('born') or ''))
     for lang in ('zh', 'ja'):
         for name in names:
             base = normalize_title(name)
@@ -63,6 +64,8 @@ def resolve_wikipedia(horse):
             if not pipeline_common.re.search(r'[\u4e00-\u9fff\u30a0-\u30ff]', name):
                 continue
             seen.add((lang, base))
+            if year and lang == 'ja':
+                candidates.append((lang, name + ' (' + year.group() + '年生の競走馬)'))
             # 带 (競走馬)/(赛马) 消歧后缀的标题优先于裸名（裸名常被歌曲/游戏占用）
             for suffix in (' (競走馬)', ' (赛马)', ' (賽馬)'):
                 candidates.append((lang, name + suffix))
@@ -77,6 +80,9 @@ def resolve_wikipedia(horse):
         if 'missing' in page or 'invalid' in page:
             continue
         real = page.get('title') or title
+        qualified = pipeline_common.re.search(r'(\d{4})年生の競走馬', real)
+        if qualified and year and qualified.group(1) != year.group():
+            continue
         score = page_score(lang, real)
         if score == 2:
             return {'lang': lang, 'title': real}
