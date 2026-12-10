@@ -42,22 +42,27 @@ def prose_key(value):
 def translated_horse_chapters(horse, simplify):
     """Use paired translations or existing Chinese copy for horses awaiting an edited profile."""
     paragraphs = []
+    def entries(field):
+        value = horse.get(field)
+        if isinstance(value, str):
+            return [value]
+        return value if isinstance(value, list) else []
+
     for title, field in [('简介', 'intro'), ('竞赛生涯', 'career'), ('退役后的生活', 'retirement'),
                          ('繁育记录', 'breeding'), ('血统背景', 'blood')]:
-        source = horse.get(field) or []
-        if isinstance(source, str):
-            source = [source]
-        originals = horse.get(field + '_ja') or []
-        translated = horse.get(field + '_zh') or []
+        source = entries(field)
+        originals = entries(field + '_ja')
+        translated = entries(field + '_zh')
         chapter = []
         for index, text in enumerate(source):
             pair = translated[index] if index < len(translated) else None
             if pair and (text == pair or (index < len(originals) and text == originals[index])):
                 text = pair
-            else:
-                prose = re.sub(r'[（(][^（）()]*[）)]', '', text)
-                if re.search(r'[ぁ-ヺ]', prose) or not re.search(r'[一-鿿]', prose):
-                    continue
+            if not isinstance(text, str):
+                continue
+            prose = re.sub(r'[（(][^（）()]*[）)]', '', text)
+            if re.search(r'[ぁ-ヺ]', prose) or not re.search(r'[一-鿿]', prose):
+                continue
             text = simplify(text).strip()
             if text and text not in chapter:
                 chapter.append(text)

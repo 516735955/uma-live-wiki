@@ -37,10 +37,12 @@ class HorseExtractTests(unittest.TestCase):
         from racing_pipeline.build import translated_horse_chapters
         horse = {'intro': ['太平洋战争期间出生。', '这匹马（アオ）在京都出道。'],
                  'career': ['競走馬である。', 'この競走を制した。'],
-                 'career_ja': ['', 'この競走を制した。'], 'career_zh': ['另一匹马的旧译文', '它在这场比赛中夺冠。']}
+                 'career_ja': ['', 'この競走を制した。'], 'career_zh': ['另一匹马的旧译文', '它在这场比赛中夺冠。'],
+                 'retirement': '引退した。', 'retirement_ja': '引退した。', 'retirement_zh': '退役后回到牧场。',
+                 'blood': ['競走馬である。'], 'blood_zh': ['競走馬である。']}
         parts = translated_horse_chapters(horse, lambda s: s)
-        self.assertEqual([p['text'] for p in parts], [*horse['intro'], '它在这场比赛中夺冠。'])
-        self.assertEqual([p['title'] for p in parts], ['简介', '', '竞赛生涯'])
+        self.assertEqual([p['text'] for p in parts], [*horse['intro'], '它在这场比赛中夺冠。', '退役后回到牧场。'])
+        self.assertEqual([p['title'] for p in parts], ['简介', '', '竞赛生涯', '退役后的生活'])
 
     def test_nested_race_report_keeps_parent_chapter_and_entire_paragraph(self):
         from horses_pipeline.common import JA_PATTERNS
