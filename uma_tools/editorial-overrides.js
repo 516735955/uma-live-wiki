@@ -159,11 +159,17 @@ const factValue = (row, labels) => (row.facts || []).find(([label]) => labels.in
 function horseDetailChapters(horse, paragraphs) {
   if (!Array.isArray(paragraphs)) return horse;
   const chapters = { intro: [], career: [], retirement: [], breeding: [], blood: [] };
+  const subchapters = {
+    '出身与血统': 'blood', '出生与育成': 'intro', '幼年与育成': 'intro',
+    '晚年': 'retirement', '生前评价与追思': 'retirement', '纪念活动': 'retirement',
+    '纪念赛事': 'retirement', '纪念资料': 'retirement',
+  };
   let section = 'intro';
   for (const part of paragraphs) {
     if (part.title) {
       const match = Object.entries(horseSections).find(([, pattern]) => pattern.test(part.title));
       if (match) section = match[0] === 'summary' ? 'intro' : match[0];
+      else if (Object.hasOwn(subchapters, part.title)) section = subchapters[part.title];
     }
     const text = paragraphText(part);
     if (text) chapters[section].push(text);
