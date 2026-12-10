@@ -68,7 +68,6 @@ def resolve_wikipedia(horse):
                 candidates.append((lang, name + suffix))
             candidates.append((lang, name))
 
-    resolved = []
     for lang, title in candidates:
         data = api_get(lang, {
             'action': 'query', 'format': 'json', 'formatversion': '2',
@@ -81,12 +80,6 @@ def resolve_wikipedia(horse):
         score = page_score(lang, real)
         if score == 2:
             return {'lang': lang, 'title': real}
-        resolved.append({'lang': lang, 'title': real, 'score': score})
-    # 优先明确赛马词条，其次不确定项；明确非赛马丢弃
-    for target in (2, 0):
-        for item in resolved:
-            if item['score'] == target:
-                return {'lang': item['lang'], 'title': item['title']}
 
     # 兜底：ja 维基全文搜索，要求命中名等于日文名（防子串误配歌曲标题）
     ja = horse.get('ja') or ''
@@ -99,7 +92,7 @@ def resolve_wikipedia(horse):
         for result in data['query']['search']:
             title = result['title']
             score = page_score('ja', title)
-            if score == 1:
+            if score != 2:
                 continue
             # 仅接受与马名同名/消歧形式的命中
             if normalize_title(title) != expected and normalize_title(title) != expected + normalize_title('(競走馬)'):

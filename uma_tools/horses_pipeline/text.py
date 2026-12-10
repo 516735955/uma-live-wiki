@@ -180,14 +180,18 @@ def parse_medals(infobox):
     return out
 
 
-def split_extract_sections(extract):
+def split_extract_sections(extract, *, nested=False):
     sections = {}
-    current = ''
+    headings = []
+    current = () if nested else ''
     for line in extract.splitlines():
         match = pipeline_common.re.match(r'^(=+)\s*(.*?)\s*\1\s*$', line.strip())
         if match:
-            current = match.group(2).strip()
-            sections[current] = sections.get(current, [])
+            depth = len(match.group(1))
+            while headings and headings[-1][0] >= depth:
+                headings.pop()
+            headings.append((depth, match.group(2).strip()))
+            current = tuple(title for _, title in headings) if nested else headings[-1][1]
         elif line.strip():
             parts = sections.setdefault(current, [])
             parts.append(line.strip())
@@ -195,6 +199,10 @@ def split_extract_sections(extract):
 
 
 def bucket_for_header(header, patterns):
+    if header in ('記念', '纪念', '紀念'):
+        return 'retirement'
+    if header in ('引退レース', '退役战', '退役戰'):
+        return 'career'
     for bucket, needles in patterns.items():
         for needle in needles:
             if needle in header:
@@ -205,15 +213,18 @@ def bucket_for_header(header, patterns):
 def collect_paragraphs(sections, patterns):
     result = {'intro': [], 'career': [], 'retirement': [], 'breeding': [],
               'blood': [], 'origins': []}
-    for header, paragraphs in sections.items():
-        if header and any(skip in header for skip in pipeline_common.SKIP_HEADERS):
+    for path, paragraphs in sections.items():
+        headers = path if isinstance(path, tuple) else ((path,) if path else ())
+        if any(skip in header for header in headers for skip in pipeline_common.SKIP_HEADERS):
             continue
-        if not header:
+        if not headers:
             result['intro'].extend(paragraphs)
             continue
-        bucket = bucket_for_header(header, patterns)
-        if bucket:
-            result[bucket].extend(paragraphs)
+        for header in reversed(headers):
+            bucket = bucket_for_header(header, patterns)
+            if bucket:
+                result[bucket].extend(paragraphs)
+                break
     return result
 
 

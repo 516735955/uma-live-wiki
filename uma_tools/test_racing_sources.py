@@ -32,6 +32,25 @@ from racing_pipeline.race_terms import ordinary_race_title, nar_history, nar_int
 from racing_pipeline.breednet import full_result as breednet_result, histories as breednet_histories
 
 
+class HorseExtractTests(unittest.TestCase):
+    def test_nested_race_report_keeps_parent_chapter_and_entire_paragraph(self):
+        from horses_pipeline.common import JA_PATTERNS
+        from horses_pipeline.text import collect_paragraphs, split_extract_sections
+        paragraph = '当日の競走について。' * 70
+        extract = f"概要。\n== 競走成績 ==\n=== 有馬記念 ===\n{paragraph}\n== 引退後 ==\n余生。\n== 出典 ==\n=== 競走成績 ===\n文献。"
+        parts = collect_paragraphs(split_extract_sections(extract, nested=True), JA_PATTERNS)
+        self.assertEqual(parts['career'], [paragraph])
+        self.assertEqual(parts['retirement'], ['余生。'])
+        self.assertEqual(parts['intro'], ['概要。'])
+
+    def test_mentioning_a_race_does_not_identify_a_horse(self):
+        from horses_pipeline.wikipedia import page_score
+        with patch('horses_pipeline.wikipedia.wiki_wikitext', return_value='歌曲で、有馬記念で演奏された。'):
+            self.assertNotEqual(page_score('ja', 'フリオーソ'), 2)
+        with patch('horses_pipeline.wikipedia.wiki_wikitext', return_value='{{Infobox racehorse|name=馬}}'):
+            self.assertEqual(page_score('ja', 'フリオーソ (競走馬)'), 2)
+
+
 class ResultEditionTests(unittest.TestCase):
     def test_duplicate_horse_numbers_require_the_same_finishing_order_and_winner_time(self):
         from copy import deepcopy

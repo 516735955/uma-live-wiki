@@ -99,14 +99,13 @@ def fetch_horse(horse, use_wiki=True, use_jbis=True):
             record['wins'] = pipeline_text.parse_medals(infobox)
 
         paragraphs = pipeline_text.collect_paragraphs(
-            pipeline_text.split_extract_sections(info['extract']),
+            pipeline_text.split_extract_sections(info['extract'], nested=True),
             pipeline_common.JA_PATTERNS if lang == 'ja' else pipeline_common.ZH_PATTERNS,
         )
-        record['intro'] = pipeline_text.trim_paragraphs(paragraphs['intro'], 2, 320)
-        record['career'] = pipeline_text.trim_paragraphs(paragraphs['career'], 14, 500)
-        record['retirement'] = pipeline_text.trim_paragraphs(paragraphs['retirement'], 10, 420)
-        record['breeding'] = pipeline_text.trim_paragraphs(paragraphs['breeding'], 8, 420)
-        record['blood'] = pipeline_text.trim_paragraphs(paragraphs['blood'], 8, 420)
+        for section, passages in paragraphs.items():
+            if section == 'origins':
+                passages = [*record[section], *passages]
+            record[section] = list(dict.fromkeys(passages))
 
     # ---- JBIS ----
     if use_jbis and not (record['jbis'] and 'jbis.or.jp' in record['jbis']):
