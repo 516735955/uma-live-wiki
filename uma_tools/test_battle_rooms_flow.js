@@ -156,6 +156,12 @@ async function run(count) {
         (item) => item.id === lane.id,
       );
       assert.equal(lane.meters - before.get(lane.id), outcome.deltaMeters);
+      if (i === 3) {
+        assert.equal(outcome.timedOut, true);
+        assert.equal(outcome.deltaMeters, 0);
+        assert.ok(room.lastRound.expected.length);
+        assert.ok(room.lastRound.detail.characters.length);
+      }
     }
     if (i < count) {
       assert.equal(room.status, "running");

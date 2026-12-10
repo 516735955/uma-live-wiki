@@ -1,4 +1,3 @@
-import { playBattleSfx } from '/uma_tools/frontend/battle/audio-engine.js';
 import { evaluateAchievements } from '/uma_tools/frontend/battle/rating-and-achievements.js';
 
 const { ref, reactive, computed, watch } = Vue;
@@ -97,7 +96,7 @@ export function createRoomController({
   }
 
   function sameRoomQuestion(state, audioState = roomAudio) {
-    return Boolean(state?.question && audioState.round === state.round &&
+    return Boolean(roomState.value?.code === state?.code && screen.value === 'room' && state?.question && audioState.round === state.round &&
       audioState.questionId === state.question.questionId);
   }
 
@@ -194,7 +193,11 @@ export function createRoomController({
     roomAudio = { round: next.round, questionId, status: 'preparing', attempts: 0, readySent: false, recovering: false };
     const payload = questionAudio(next.question, next.config);
     try {
-      if (typeof audio.prepare === 'function') await audio.prepare(payload);
+      const revealMs = next.phase === 'preparing' && next.lastRound?.round === next.round - 1 ? 2000 : 0;
+      await Promise.all([
+        typeof audio.prepare === 'function' ? audio.prepare(payload) : undefined,
+        revealMs ? new Promise(resolve => setTimeout(resolve, revealMs)) : undefined,
+      ]);
       if (!sameRoomQuestion(next)) return;
       roomAudio.status = 'prepared';
       await announceRoomReady(next);
@@ -209,6 +212,37 @@ export function createRoomController({
     }
   }
 
+  function applyRoomSnapshot(next) {
+    const previous = roomState.value;
+    if (!previous || next.code !== previous.code || next.version < previous.version) return;
+    const prevRound = previous.round;
+    roomState.value = next;
+    if (next.status === 'running' && next.question && next.round !== prevRound) {
+      roomSubmitted.value = false;
+      blindQuery.value = '';
+      blindOpen.value = false;
+      void prepareRoomRound(next);
+    } else if (next.status === 'running' && next.question) {
+      // Shared start/reconnect update: only a server-issued deadline can
+      // start the clock.  Never infer it from receipt time.
+      if (sameRoomQuestion(next) && roomAudio.status === 'ready' && next.question.deadlineAt) {
+        startRoomCountdown(next);
+      } else if (sameRoomQuestion(next) && roomAudio.status === 'prepared' && next.phase === 'playing') {
+        void playPreparedRoomRound(next);
+      } else if (!sameRoomQuestion(next) && (!spectatorMuted.value || !isRoomSpectator.value)) {
+        void prepareRoomRound(next);
+      }
+    } else if (next.status === 'finished' && previous.status !== 'finished') {
+      clearInterval(roomTimer);
+      audio.stop();
+
+      roomFinishIntro.value = true;
+      clearTimeout(roomFinishTimer);
+      roomFinishTimer = window.setTimeout(() => { roomFinishIntro.value = false; }, 1100);
+      roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
+    }
+  }
+
   function attachRoom(room) {
     roomState.value = room;
     roomSubmitted.value = false;
@@ -217,34 +251,7 @@ export function createRoomController({
     unsubscribeRoom = api.subscribeRoom({
       room: room.code,
       clientId: room.clientId,
-      onState: next => {
-        const prevRound = roomState.value?.round;
-        roomState.value = next;
-        if (next.status === 'running' && next.question && next.round !== prevRound) {
-          roomSubmitted.value = false;
-          blindQuery.value = '';
-          blindOpen.value = false;
-          void prepareRoomRound(next);
-        } else if (next.status === 'running' && next.question) {
-          // Shared start/reconnect update: only a server-issued deadline can
-          // start the clock.  Never infer it from receipt time.
-          if (sameRoomQuestion(next) && roomAudio.status === 'ready' && next.question.deadlineAt) {
-            startRoomCountdown(next);
-          } else if (sameRoomQuestion(next) && roomAudio.status === 'prepared' && next.phase === 'playing') {
-            void playPreparedRoomRound(next);
-          } else if (!sameRoomQuestion(next) && (!spectatorMuted.value || !isRoomSpectator.value)) {
-            void prepareRoomRound(next);
-          }
-        } else if (next.status === 'finished') {
-          clearInterval(roomTimer);
-          audio.stop();
-          playBattleSfx('finish');
-        roomFinishIntro.value = true;
-        clearTimeout(roomFinishTimer);
-        roomFinishTimer = window.setTimeout(() => { roomFinishIntro.value = false; }, 1100);
-          roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
-        }
-      },
+      onState: applyRoomSnapshot,
       onRemoved: () => {
         clearInterval(roomTimer);
         audio.stop();
@@ -325,9 +332,9 @@ export function createRoomController({
   }
 
   async function submitRoomAnswer(answers) {
-    if (!roomState.value?.question || roomSubmitted.value) return;
+    if (!roomState.value?.question || roomState.value.phase !== 'playing' || roomSubmitted.value) return;
     roomSubmitted.value = true;
-    playBattleSfx('tap');
+
     const accepted = await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,
       roundNonce: roomState.value.question.roundNonce,
@@ -354,7 +361,7 @@ export function createRoomController({
         screen.value = 'lobby';
         syncPetMount();
       } else if (data?.code) {
-        roomState.value = data;
+        applyRoomSnapshot(data);
       }
       return true;
     } catch (e) { showToast(e.message || '操作失败'); return false; }

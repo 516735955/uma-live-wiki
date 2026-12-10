@@ -84,7 +84,7 @@ async function clientContext(req, res, resolveAccount) {
 
 function identityFor(owner) {
   return { kind: owner.accountId ? 'account' : 'guest', account_id: owner.accountId, guest_id: owner.guestId,
-    nickname: owner.account?.nickname ?? '', avatarUrl: owner.account?.avatarUrl ?? '',
+    nickname: owner.account?.nickname || '游客', avatarUrl: owner.account?.avatarUrl ?? '',
     favoriteCharacterId: owner.account?.favoriteCharacterId ?? null };
 }
 function serveAsset(req, res, asset, onFirstByte) {

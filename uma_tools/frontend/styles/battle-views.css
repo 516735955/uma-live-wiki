@@ -206,7 +206,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-room-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
 .bg-room-finish-intro { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; gap: 8px; border: 0; color: #fff; background: rgba(12, 16, 32, .78); backdrop-filter: blur(5px); cursor: pointer; }
 .bg-room-finish-intro strong { font-size: clamp(28px, 5vw, 56px); letter-spacing: .08em; }
-.bg-room-finish-intro span:last-child { color: var(--ink-2); font-size: 12px; }
+.bg-room-finish-intro span:last-child { color: var(--ink-2); font-size: 14px; }
 .bg-room-finish-track { width: min(360px, 60vw); height: 5px; overflow: hidden; background: rgba(255,255,255,.18); border-radius: 99px; }
 .bg-room-finish-track i { display: block; width: 100%; height: 100%; background: var(--turf-hi); transform-origin: left; animation: bg-room-finish-progress 1.1s linear both; }
 @keyframes bg-room-finish-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -459,7 +459,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-modal { width: min(360px, 100%); padding: 18px; border-radius: 16px; border: 2px solid var(--edge); background: var(--bg-card); box-shadow: var(--shadow-float); display: flex; flex-direction: column; gap: 12px; }
 .bg-modal-head { display: flex; align-items: center; justify-content: space-between; }
 .bg-modal-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
-.bg-modal-error { margin: -4px 0 0; color: #ff6b88; font-size: 13px; line-height: 1.4; }
+.bg-modal-error { margin: -4px 0 0; color: #ff6b88; font-size: 14px; line-height: 1.4; }
 .bg-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* Animations */
@@ -677,3 +677,21 @@ html[data-theme="dark"] .bg-seg button.active, html[data-theme="dark"] .bg-launc
 @media (prefers-reduced-motion: reduce) {
   .bg-track-runner, .bg-track-runner img { animation: none !important; transition: none; }
 }
+
+.bg-turf { background: linear-gradient(100deg,var(--bg-card-2),var(--bg-card)); }
+.bg-turf-lane { grid-template-columns: minmax(55px, 15%) minmax(0,1fr) minmax(50px,12%); gap: 12px; min-height: 52px; }
+.bg-turf-person { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.bg-turf-person .bg-turf-gate { background: transparent; color: var(--ink-2); display: block; height: auto; }
+.bg-turf-track { position: relative; overflow: visible; height: 4px; border: 0; padding: 0; background: var(--edge); }
+.bg-turf-bar { position: relative; padding: 0; min-width: 0; }
+.bg-turf-runner { position: absolute; right: 0; bottom: 2px; width: 38px; max-width: none; height: 38px; transform: translateX(50%); }
+.bg-turf-runner img { width: 100%; height: 100%; border: 0; border-radius: 0; object-fit: contain; }
+.bg-turf-ruler { padding: 0; margin: 0 calc(12% + 12px) 0 calc(15% + 12px); }
+.bg-room-meta-row { flex-wrap: wrap; }
+.bg-room-shell { min-height: max-content; }
+.bg-room-top { flex: 0 0 auto; }
+
+.bg-modal-mask { overflow-y: auto; align-items: safe center; }
+.bg-modal .bg-input { width: 100%; min-height: 46px; padding: 0 12px; font-size: 16px; }
+.bg-modal-actions { align-items: center; justify-content: space-between; }
+.bg-modal-actions .bg-btn-primary { min-height: 42px; margin-left: auto; padding: 0 24px; }

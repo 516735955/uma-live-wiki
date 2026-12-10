@@ -95,6 +95,7 @@ export function useBattleController(root) {
 
   // Active solo round state
   const run = ref(null);
+  const soloHasOke = computed(() => run.value?.config?.mode === 'chara-solo' && Boolean(run.value?.question?.okeToken));
   const displayQuestion = ref(null); // stays populated during reveal so 4 choices stay in place!
   const phase = ref('idle'); // 'idle' | 'listen' | 'answer' | 'reveal' | 'finish'
   const finishPhase = ref(false);
@@ -139,7 +140,9 @@ export function useBattleController(root) {
   const vizCanvasEl = ref(null);
   const guestCompanion = window.umaLobbyCompanion || 'specialweek';
   const lobbyCompanion = computed(() => userIdentity.value.favoriteCharacterId || guestCompanion);
-  const companionFrame = id => '/uma_tools/img/battle/companions/' + encodeURIComponent(id) + '.webp';
+  const companionFrame = id => window.umaCompanionRoster?.includes(id)
+    ? '/uma_tools/img/battle/companions/' + encodeURIComponent(id) + '.webp'
+    : charInfo(id)?.av || undefined;
   const lobbyActorReady = ref(false);
   const trophyIds = ref([]);
   const trophyReady = ref(false);
@@ -152,7 +155,7 @@ export function useBattleController(root) {
     const step = endless || total === 10 ? 5 : 10;
     const marks = [];
     for (let i = 0; i <= total; i += step) marks.push({ label: start + i, position: i / total * 100 });
-    return { total, marks, percent: Math.min(100, (n - start) * 100 / total) };
+    return { start, total, marks, percent: Math.min(100, (n - start) * 100 / total) };
   });
   const activePetCharId = ref(null);
   let petStage = null;
@@ -209,23 +212,6 @@ export function useBattleController(root) {
   });
 
   const isUrgent = computed(() => phase.value !== 'reveal' && !audioLoading.value && remainingSec.value > 0 && remainingSec.value <= 2.5);
-
-  const confusionPairs = computed(() => {
-    const rows = [];
-    for (const [actualId, targets] of Object.entries(profile.confusion || {})) {
-      if (!charMetaMap.has(actualId)) continue;
-      for (const [pickedId, count] of Object.entries(targets || {})) {
-        if (count > 0 && charMetaMap.has(pickedId)) {
-          rows.push({
-            actualId, pickedId, count,
-            actualName: charName(actualId), pickedName: charName(pickedId),
-            actualAv: charInfo(actualId)?.av || '', pickedAv: charInfo(pickedId)?.av || '',
-          });
-        }
-      }
-    }
-    return rows.sort((a, b) => b.count - a.count).slice(0, 3);
-  });
 
   const roomCtrl = createRoomController({
     api, audio, identity, profile, userIdentity, activeMode, soloCfg,
@@ -859,12 +845,14 @@ export function useBattleController(root) {
       roundHistory.value.push({
         index: roundHistory.value.length + 1,
         questionId: res.questionId,
+        roundNonce: res.roundNonce,
         correct: Boolean(res.correct),
         timedOut: Boolean(res.timedOut),
         elapsedMs: res.elapsedMs || 0,
         expected: res.expected || [],
         answers: res.answers || [],
         detail: res.detail || null,
+        replayTokens: res.replayTokens || (res.detail?.replayToken ? [res.detail.replayToken] : []),
         rejection: res.rejection || null,
       });
 
@@ -1002,6 +990,14 @@ export function useBattleController(root) {
     }
   }
 
+  async function replayRound(row) {
+    if (!row?.questionId || !row.roundNonce || !run.value) return;
+    try {
+      const data = await api.replaySolo({ runId: run.value.runId, questionId: row.questionId, roundNonce: row.roundNonce });
+      await playCompareToken(data.audioTokens || data.audioToken, '原声', 'review-' + row.index);
+    } catch { showToast('重听已过期，请稍后重试'); }
+  }
+
   function openEntity(kind, id) {
     if (!id) return;
     const r = root?.routes || window.UmaRoutes;
@@ -1009,7 +1005,7 @@ export function useBattleController(root) {
       song: () => r?.songs?.(id) || `/zh-Hans/music/songs/${encodeURIComponent(id)}`,
       album: () => r?.albums?.(id) || `/zh-Hans/music/albums/${encodeURIComponent(id)}`,
       character: () => r?.characters?.(id) || `/zh-Hans/database/characters/${encodeURIComponent(id)}`,
-      voice: () => r?.voiceActors?.(id) || `/zh-Hans/database/voice/${encodeURIComponent(id)}`,
+      voice: () => r?.voiceActors?.(id) || `/zh-Hans/database/voice-actors/${encodeURIComponent(id)}`,
     };
     const path = map[kind]?.();
     if (path) window.open(path, '_blank', 'noopener');
@@ -1051,7 +1047,7 @@ export function useBattleController(root) {
 
   async function exportCurrentResult() {
     if (!resultSummary.value) return;
-    try { await exportResultPoster(resultSummary.value); }
+    try { await exportResultPoster({ ...resultSummary.value, companionUrl: companionFrame(lobbyCompanion.value) }); }
     catch { showToast('成绩单未能保存，请重试'); return; }
     showToast('已导出成绩单PNG');
   }
@@ -1137,15 +1133,15 @@ export function useBattleController(root) {
   return {
     theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, activeMode, activePoolCount,
-    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, lobbyActorReady, lobbyCompanion, companionFrame, frameReaction, greetCompanion, trophyIds, trophyReady, trophyFocus, race, confusionPairs,
-    run, displayQuestion, phase, finishPhase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
+    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, lobbyActorReady, lobbyCompanion, companionFrame, frameReaction, greetCompanion, trophyIds, trophyReady, trophyFocus, race,
+    run, soloHasOke, displayQuestion, phase, finishPhase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, audioError, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, spectatorMuted,
     roomCreate, nicknameDraft, nicknameError, nicknamePrompt, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl, pendingPortraits,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass,
-    toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken,
+    toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken, replayRound,
     toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
     finalizeSoloRun, showFinishedResult,
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,

@@ -58,7 +58,7 @@ export const component = {
         <div class="bg-stat-box"><span>得分</span><strong class="num">{{ run.score }}</strong></div>
         <div class="bg-stat-box" :class="{ hot: currentStreak >= 3 }"><span>连对</span><strong class="num">{{ currentStreak }}</strong></div>
       </div>
-      <button v-else-if="screen === 'lobby'" type="button" class="bg-user-chip" @click="userIdentity.kind === 'account' ? openSiteLogin() : (nicknamePrompt = true)">
+      <button v-else-if="screen === 'lobby'" type="button" class="bg-user-chip" @click="userIdentity.kind === 'account' ? openSiteLogin() : (nicknameError = '', nicknameDraft = userIdentity.nickname || '', nicknamePrompt = true)">
         <img v-if="userIdentity.avatarUrl" :src="userIdentity.avatarUrl" alt="">
         <span v-else class="bg-user-dot">{{ (userIdentity.nickname || '游')[0] }}</span>
         <span class="bg-user-name">{{ userIdentity.nickname || '游客' }}</span>
@@ -79,17 +79,16 @@ export const component = {
 
   <!-- Nickname / Login Modal -->
   <div v-if="nicknamePrompt" class="bg-modal-mask" @click.self="closeNicknameModal">
-    <div class="bg-modal" role="dialog" aria-modal="true">
+    <div class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="game-nickname-title">
       <div class="bg-modal-head">
-        <h3>游戏昵称</h3>
+        <h3 id="game-nickname-title">游戏昵称</h3>
         <button type="button" class="bg-icon-btn is-sm" aria-label="关闭" @click="closeNicknameModal">✕</button>
       </div>
-      <input class="bg-input" v-model="nicknameDraft" maxlength="8" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keyup.enter="confirmNickname">
+      <input class="bg-input" v-model="nicknameDraft" aria-label="游戏昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="8" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keyup.enter="confirmNickname">
       <p v-if="nicknameError" class="bg-modal-error" role="alert">{{ nicknameError }}</p>
       <div class="bg-modal-actions">
         <button v-if="userIdentity.accountAvailable" type="button" class="bg-btn-soft" @click="openSiteLogin">登录站内账号</button>
-        <button type="button" class="bg-btn-soft" @click="closeNicknameModal">取消</button>
-        <button type="button" class="bg-btn-primary is-sm" @click="confirmNickname">确认</button>
+        <button type="button" class="bg-btn-primary is-sm" @click="confirmNickname">保存</button>
       </div>
     </div>
   </div>
@@ -316,8 +315,8 @@ export const component = {
     <section v-else-if="screen === 'arena' && run && displayQuestion" class="bg-arena-shell">
       <!-- Top Row: Fixed-Height Stage Deck + Dedicated 3D Companion Seat -->
       <div class="bg-solo-track" :class="{ 'is-finished': phase === 'finish' }" :aria-label="'已答 ' + roundHistory.length + ' 题'">
-        <div class="bg-track-bed">
-          <span v-for="mark in race.marks" :key="mark.label" class="bg-milepost" :style="{ left: mark.position + '%' }">{{ mark.label }}</span>
+        <div :key="race.start" class="bg-track-bed">
+          <span v-for="mark in race.marks" :key="mark.label" class="bg-milepost" :class="{ major: mark.label % 10 === 0 }" :style="{ left: mark.position + '%' }">{{ mark.label }}</span>
           <div class="bg-track-runner" :style="{ left: race.percent + '%' }"><img :key="roundHistory.length" :class="{ stumble: lastReveal && !lastReveal.correct, stride: lastReveal?.correct }" :src="companionFrame(lobbyCompanion)" alt=""></div>
         </div>
         <strong>{{ roundHistory.length }}{{ run.config.play === 'challenge' ? ' 题' : ' / ' + race.total }}</strong>
@@ -354,7 +353,7 @@ export const component = {
             </div>
 
             <div class="bg-listen-tools">
-              <button v-if="run.config.mode === 'chara-solo'" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
+              <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
                 <span class="bg-switch-track" aria-hidden="true"></span>伴奏
               </button>
               <button type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">
@@ -522,15 +521,12 @@ export const component = {
         </div>
 
         <div class="bg-turf">
-          <div class="bg-turf-ruler"><span>START</span><span>500m</span><span>FINAL</span><span>GOAL</span></div>
+          <div class="bg-turf-ruler"><span>0 m</span><span>{{ Math.round(roomState.goalMeters / 2) }} m</span><span>{{ roomState.goalMeters }} m</span></div>
           <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-turf-lane" :class="{ spurt: lane.spurt }">
-            <div class="bg-turf-gate num" :class="'p-' + lane.place">{{ lane.place }}着</div>
+            <div class="bg-turf-person"><strong>{{ lane.name }}</strong><span class="bg-turf-gate num" :class="'p-' + lane.place">第 {{ lane.place }} 名</span></div>
             <div class="bg-turf-track">
               <div class="bg-turf-bar" :style="{ width: Math.min(100, Math.max(0, (lane.meters / Math.max(1, roomState.goalMeters || roomState.roundCount * 235)) * 100)) + '%' }">
-                <span class="bg-turf-runner">
-                  <img v-if="lane.avatarUrl" :src="lane.avatarUrl" alt="">
-                  <b class="bg-ellipsis">{{ lane.name }}</b>
-                </span>
+                <span class="bg-turf-runner"><img v-if="lane.characterId" :src="companionFrame(lane.characterId)" alt=""></span>
               </div>
             </div>
             <div class="bg-turf-stat num">
@@ -544,16 +540,16 @@ export const component = {
       </div>
 
       <div class="bg-room-action">
-        <div v-if="roomState.lastResult?.detail && roomState.lastResult?.expected" class="bg-room-reveal">
+        <div v-if="roomState.status === 'running' && roomState.phase === 'preparing' && roomState.lastRound?.round === roomState.round - 1" class="bg-room-reveal">
           <span class="bg-room-reveal-label">上一题揭晓</span>
-          <battle-relations :detail="roomState.lastResult.detail" :expected="roomState.lastResult.expected" :mode="roomState.config.mode" @open="openEntity" />
+          <battle-relations :detail="roomState.lastRound.detail || roomState.lastResult?.detail" :expected="roomState.lastRound.expected || roomState.lastResult?.expected" :mode="roomState.config.mode" @open="openEntity" />
         </div>
         <div v-if="roomState.status === 'waiting'" class="bg-room-wait">
           <button v-if="roomState.hostId !== roomState.clientId && !isRoomSpectator" type="button" class="bg-btn-primary" @click="sendRoomAction('ready', { ready: !roomReady })">{{ roomReady ? '取消准备' : '准备就绪' }}</button>
           <button v-if="roomState.hostId === roomState.clientId" type="button" class="bg-btn-primary" @click="sendRoomAction('start')">出闸开跑 →</button>
         </div>
 
-        <div v-else-if="roomState.status === 'running' && roomState.question && !isRoomSpectator" class="bg-answer-deck">
+        <div v-else-if="roomState.status === 'running' && roomState.phase === 'playing' && roomState.question && !isRoomSpectator" class="bg-answer-deck">
           <div v-if="roomState.config.answerMode === 'choice'" class="bg-choices">
             <button v-for="(opt, idx) in roomState.question.options" :key="opt.id" type="button"
               class="bg-choice" :class="'k-' + (idx + 1)" :disabled="roomSubmitted" @click="submitRoomAnswer([opt.id])">
@@ -593,10 +589,10 @@ export const component = {
             <h4>逐题复盘</h4>
             <div v-for="round in roomState.roundHistory" :key="'room-review-'+round.round" class="bg-room-review-round">
               <span class="bg-rv-no num">#{{ round.round }}</span>
+              <battle-relations v-if="round.detail && round.expected" :detail="round.detail" :expected="round.expected" :mode="roomState.config.mode" @open="openEntity" />
               <div v-for="outcome in round.outcomes" :key="outcome.id" class="bg-room-review-row">
                 <strong>{{ roomState.lanes.find(l => l.id === outcome.id)?.name || '选手' }}</strong>
                 <span>{{ outcome.correct ? '答对' : (outcome.timedOut ? '超时' : '答错') }}</span>
-                <battle-relations v-if="outcome.detail && outcome.expected" :detail="outcome.detail" :expected="outcome.expected" :mode="roomState.config.mode" @open="openEntity" />
               </div>
             </div>
           </div>
@@ -675,9 +671,9 @@ export const component = {
                   <div class="bg-rv-title bg-ellipsis">{{ (row.expected || []).map(e => e.label).join(' & ') }}</div>
                   <battle-relations :detail="row.detail" :expected="row.expected" :mode="run.config.mode" @open="openEntity" />
                 </div>
-                <button v-if="row.detail?.replayTokens?.length || row.detail?.replayToken" type="button" class="bg-chip is-play"
+                <button v-if="row.replayTokens?.length || row.detail?.replayToken" type="button" class="bg-chip is-play"
                   :class="{ playing: playingCompareId === 'review-' + row.index }"
-                  @click="playCompareToken(row.detail.replayTokens || row.detail.replayToken, '原声', 'review-' + row.index)">
+                  @click="replayRound(row)">
                   ▶ {{ playingCompareId === 'review-' + row.index ? '播放中' : '重听' }}
                 </button>
                 <span class="bg-verdict-pill" :class="row.correct ? 'ok' : 'bad'">{{ row.correct ? '答对' : (row.timedOut ? '超时' : '答错') }}</span>

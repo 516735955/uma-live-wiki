@@ -430,13 +430,17 @@ function createStore(dataDir, options = {}) {
     const { picked, options, startSec, durationSec } = question;
     const [answer] = picked;
     if (mode === 'song') {
-      const credited = (answer.detail?.character_ids ?? []).filter(id => characterCatalog().has(id));
-      const seed = [...String(question.id ?? ''), ...String(answer.id ?? '')]
-        .reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
-      const sampled = [...credited].sort((left, right) => {
-        const score = id => (seed ^ [...String(id)].reduce((v, char) => (v * 33 + char.charCodeAt(0)) >>> 0, 13)) >>> 0;
-        return score(left) - score(right) || left.localeCompare(right);
-      }).slice(0, 2).map(id => {
+      const credited = [...new Set(answer.detail?.character_ids ?? [])].filter(id => characterCatalog().has(id));
+      if (!question.stageSingers) {
+        if (credited.length > 2) {
+          for (let i = 0; i < 2; i++) {
+            const other = randomInt(i, credited.length);
+            [credited[i], credited[other]] = [credited[other], credited[i]];
+          }
+        }
+        question.stageSingers = credited.slice(0, 2);
+      }
+      const sampled = question.stageSingers.map(id => {
         const character = characterCatalog().get(id);
         return { character_id: id, label: character?.label ?? id,
           av: character?.roster.av ?? '', main: character?.roster.main ?? '',
@@ -444,22 +448,26 @@ function createStore(dataDir, options = {}) {
           voice_actor_name: character?.voice_actor_name ?? null,
           ...(character?.voice_actor_avatar ? { voice_actor_avatar: character.voice_actor_avatar } : {}) };
       });
-      if (answer.excerpt === true) return { ...answer.detail, characters: sampled, lyric_snippet: '', lyrics: [] };
+      const replayToken = mint(answer.source, startSec);
+      if (answer.excerpt === true) return { ...answer.detail, characters: sampled, lyric_snippet: '', lyrics: [], replayToken, replayTokens: [replayToken] };
       const lines = answer.lyrics.filter(line => line.t >= startSec && line.t <= startSec + durationSec);
       const previous = answer.lyrics.findLast(line => line.t < startSec && startSec - line.t <= 4);
       if (previous) lines.unshift(previous);
-      return { ...answer.detail, characters: sampled, lyric_snippet: lines.slice(0, 2).map(line => line.text).join('\n') };
+      return { ...answer.detail, characters: sampled, lyric_snippet: lines.slice(0, 2).map(line => line.text).join('\n'), replayToken, replayTokens: [replayToken] };
     }
     const characters = picked.map(({ id, label }) => {
       const character = characterCatalog().get(id);
       return { character_id: id, label, av: character?.roster.av ?? '', main: character?.roster.main ?? '',
         sub: character?.roster.sub ?? '', voice_actor_id: character?.voice_actor_id ?? null,
-      voice_actor_name: character?.voice_actor_name ?? null,
-      ...(character?.voice_actor_avatar ? { voice_actor_avatar: character.voice_actor_avatar } : {}),
+        voice_actor_name: character?.voice_actor_name ?? null,
+        ...(character?.voice_actor_avatar ? { voice_actor_avatar: character.voice_actor_avatar } : {}),
         horse_id: character?.horse_id ?? null };
     });
     const identity = { ...characters[0], characters };
-    if (mode === 'chara-voice') return { ...answer.detail, ...identity, replayToken: mint(answer.source, startSec) };
+    if (mode === 'chara-voice') {
+      const replayToken = mint(answer.source, startSec);
+      return { ...answer.detail, ...identity, replayToken, replayTokens: [replayToken] };
+    }
     const sameSong = new Map();
     for (const row of load(mode)) {
       if (answer.group && row.group === answer.group && !sameSong.has(row.id)) sameSong.set(row.id, row);
@@ -473,7 +481,8 @@ function createStore(dataDir, options = {}) {
       if (!active) return [];
       return [{ id, label, audioToken: mint(row.source, startSec) }];
     });
-    return { ...answer.detail, ...identity, compareOptions };
+    const replayTokens = picked.map(row => mint(row.source, startSec));
+    return { ...answer.detail, ...identity, compareOptions, replayToken: replayTokens[0], replayTokens };
   }
   function bootstrap({ compact = false } = {}) {
     const characters = compact ? null : umaAnswers();

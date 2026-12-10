@@ -230,18 +230,22 @@ function createRooms({ store, guard, now }) {
     // If nobody obtained playable media, do not publish a meaningless zero
     // point round. Re-draw the question while keeping the round number
     // stable from the players' perspective.
-    if (lineup.length && mediaFailures.length === lineup.length) {
+    if (mediaFailures.length && lineup.every(person => person.bot || person.result?.rejection === 'audio_unavailable')) {
       room.index--;
       return nextRound(room, room.readyProtocol === true);
     }
     const limit = answerLimit(room.config);
+    // Each settled question has a single public reveal, including a round where nobody answered.
+    const raw = store.detail(room.config.mode, room.question, () => null);
+    const historyDetail = { song_id: raw.song_id ?? null, album_id: raw.album_id ?? null, characters: raw.characters };
     const outcomes = lineup.map(person => {
       if (!person.bot) guard.revoke(person.round);
-      const result = person.result ?? { correct: false, elapsedMs: limit * 1000 };
+      const result = person.result ?? { correct: false, elapsedMs: limit * 1000, timedOut: true, answers: [] };
       person.lastResult = {
         questionId: room.question.id, ...result,
         ...(!person.bot && !result.rejection && (result.answers?.length || result.timedOut) ? {
-          expected: room.question.correct, detail: guard.reveal(person.round, store.detail),
+          expected: room.question.correct,
+          detail: person.result ? guard.reveal(person.round, store.detail) : historyDetail,
         } : {}),
       };
       const mediaFailed = result.rejection === 'audio_unavailable';
@@ -250,10 +254,9 @@ function createRooms({ store, guard, now }) {
       person.deltaMeters = mediaFailed ? 0 : distanceFor(result.correct, result.elapsedMs, limit, person.streak);
       person.meters += person.deltaMeters;
       return { id: person.id, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
-        expected: room.question.correct, detail: person.lastResult.detail ?? null,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
     });
-    room.lastRound = { round: room.index, outcomes };
+    room.lastRound = { round: room.index, expected: room.question.correct, detail: historyDetail, outcomes };
     room.history.push(room.lastRound);
     if (room.index < room.config.count) return nextRound(room, room.readyProtocol === true);
     const [first, second] = lineup.sort((a, b) => b.meters - a.meters);

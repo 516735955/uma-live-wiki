@@ -1,6 +1,5 @@
 import * as THREE from '/uma_tools/vendor/three/three.module.min.js';
 import { GLTFLoader } from '/uma_tools/vendor/three/GLTFLoader.js';
-import { mergeVertices } from '/uma_tools/vendor/three/BufferGeometryUtils.js';
 import { loadBattleAsset } from '/uma_tools/frontend/battle/asset-cache.js';
 
 export const EXPRESSIONS = [
@@ -46,49 +45,6 @@ function parseUmac(buffer) {
     tracks.push(new TrackClass(`${track.bone}.${track.path}`, times, values));
   }
   return tracks.length ? new THREE.AnimationClip(header.name || 'umac', header.duration || -1, tracks) : null;
-}
-
-function addCelOutline(root, stencilId) {
-  const meshes = [];
-  root.traverse(obj => { if (obj.isMesh && obj.geometry) meshes.push(obj); });
-  for (const mesh of meshes) {
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    const matNames = materials.map(m => (m?.name || '').toLowerCase()).join(' ');
-    const isFace = /face|eye|mouth|mayu|brow|cheek/.test((mesh.name || '').toLowerCase() + ' ' + matNames);
-    for (const mat of materials) {
-      if (!mat) continue;
-      mat.stencilWrite = true;
-      mat.stencilRef = stencilId;
-      mat.stencilFunc = THREE.AlwaysStencilFunc;
-      mat.stencilZPass = THREE.ReplaceStencilOp;
-    }
-    if (isFace || !mesh.isSkinnedMesh) continue;
-    try {
-      const geo = mesh.geometry.clone();
-      const pos = geo.attributes.position;
-      if (!pos || pos.count > 25000) { geo.dispose(); continue; }
-      const merged = mergeVertices(geo, 1e-4);
-      geo.dispose();
-      merged.computeVertexNormals();
-      const outlineMat = new THREE.MeshBasicMaterial({
-        color: 0x263156,
-        side: THREE.BackSide,
-        stencilWrite: false,
-        stencilRef: stencilId,
-        stencilFunc: THREE.NotEqualStencilFunc,
-      });
-      outlineMat.onBeforeCompile = shader => {
-        shader.vertexShader = shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\ntransformed += normalize(objectNormal) * 0.005;'
-        );
-      };
-      const hull = new THREE.SkinnedMesh(merged, outlineMat);
-      hull.bind(mesh.skeleton, mesh.bindMatrix);
-      hull.frustumCulled = false;
-      mesh.parent?.add(hull);
-    } catch { /* Non-standard geometry skips outline cleanly. */ }
-  }
 }
 
 function disposeObject(root) {
@@ -139,7 +95,6 @@ export class BattleStage3D {
     this.energy = 0;
     this.loader = new GLTFLoader();
     this.clock = new THREE.Clock();
-    this.stencilCounter = 1;
     this.loadSeq = 0;
     this.initScene();
   }
@@ -149,7 +104,6 @@ export class BattleStage3D {
     const h = Math.max(140, this.container.clientHeight || 260);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(this.mode === 'trophy' ? 28 : 26, w / h, 0.1, 30);
-    this.camera.position.set(0, this.mode === 'trophy' ? 0.92 : 0.78, this.mode === 'trophy' ? 3.55 : 2.75);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: this.mode === 'trophy' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -282,7 +236,6 @@ export class BattleStage3D {
         const wrapper = new THREE.Group();
         wrapper.position.set(sx, sy, sz);
         wrapper.add(root);
-        if (this.mode !== 'pet' && this.mode !== 'duo') addCelOutline(root, (this.stencilCounter++ % 250) + 1);
 
         let head = null;
         const uvMats = { eye: [], mouth: [], brow: [] };

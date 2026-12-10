@@ -90,14 +90,18 @@ export async function exportResultPoster(summary) {
   const footerY = 370 + rows * 19;
   const sheet = createPoster(footerY + 147);
   const { ctx, p } = sheet;
-  const rank = await loadImage(summary.rankIconUrl);
+  const [rank, companion] = await Promise.all([loadImage(summary.rankIconUrl), loadImage(summary.companionUrl)]);
   label(ctx, '听音大作战', 30, 51, p.ink, 28, 850);
   label(ctx, summary.dateText || '', 360, 48, p.muted, 15, 650);
   box(ctx, 22, 74, 496, 245, 19, p.card);
   label(ctx, summary.title, 42, 115, p.ink, 23, 800, 354);
   label(ctx, '得分', 44, 156, p.muted, 14);
   label(ctx, summary.score ?? 0, 38, 220, p.turf, 70, 900, 290);
-  if (rank) ctx.drawImage(rank, 360, 138, 108, 108);
+  if (companion) ctx.drawImage(companion, 310, 87, 154, 154);
+  if (rank) {
+    const size = companion ? 60 : 108;
+    ctx.drawImage(rank, companion ? 432 : 360, companion ? 167 : 138, size, size);
+  }
   else label(ctx, summary.ratingLevel || '', 376, 222, p.gold, 62, 900);
   const metrics = [
     ['命中', (summary.correct ?? 0) + '/' + (summary.played ?? 0)],
@@ -106,7 +110,7 @@ export async function exportResultPoster(summary) {
   ];
   metrics.forEach(([name, value], index) => {
     const x = 44 + 149 * index;
-    label(ctx, name, x, 261, p.muted, 13);
+    label(ctx, name, x, 261, p.muted, 14);
     label(ctx, value, x, 293, p.ink, 24, 800, 132);
   });
   label(ctx, '逐题战绩', 32, 348, p.ink, 16, 750);

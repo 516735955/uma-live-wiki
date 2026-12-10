@@ -49,6 +49,7 @@ export class BattleApiClient {
   skipSolo(body) { return this.soloRound('solo/skip', body); }
   soloState(runId) { return this.request('solo/state', { query: { runId }, release: this.sessionRelease }); }
   answerSolo(body) { return this.soloRound('solo/answer', body); }
+  replaySolo(body) { return this.soloRound('solo/replay', body); }
   finishSolo(body) { return this.request('solo/finish', { body, release: this.sessionRelease }); }
   audioUrl(tok) { return this.url('stream', { tok, battle_release: this.sessionRelease }); }
   renewAudio(body) { return this.request('stream/token', { body, release: this.sessionRelease }); }
