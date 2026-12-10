@@ -130,10 +130,10 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       if (!userColumns.has(column)) db.exec("ALTER TABLE users ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''");
     }
     // Give legacy accounts a non-sensitive, editable display name immediately; users can replace it in settings.
-    db.exec("UPDATE users SET nickname='用户' || id WHERE nickname='' ");
+    db.exec("UPDATE users SET nickname='用户' || substr(CAST(id AS TEXT), -6) WHERE nickname=''");
   });
 
-  const defaultNickname = id => '用户' + String(id);
+  const defaultNickname = id => '用户' + String(id).slice(-6);
 
   function publicUser(row) {
     const { id, email, created, password_hash, nickname, game_nickname, oshi_character, avatar_kind, avatar_value } = row;

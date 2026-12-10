@@ -363,8 +363,8 @@ export const AccountSettingsPanel = {
       <template v-else-if="sub === 'names'">
         <div class="settings-sub-head"><button type="button" class="settings-back-btn" @click="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg><span>编辑名称</span></button></div>
         <form class="settings-password-form" @submit.prevent="saveNames">
-          <div class="account-field"><label class="account-label" for="account-nickname">主站用户名</label><input id="account-nickname" class="account-input" v-model="accountNickname" maxlength="8" autocomplete="nickname" required><span class="account-field-hint">1–8 个中文、字母或数字，不含空格和符号</span></div>
-          <div class="account-field"><label class="account-label" for="game-nickname">游戏昵称（可选）</label><input id="game-nickname" class="account-input" v-model="gameNickname" maxlength="8" autocomplete="off" placeholder="留空使用主站用户名"><span class="account-field-hint">只在听音大作战中显示，可跨设备同步</span></div>
+          <div class="account-field"><label class="account-label" for="account-nickname">主站用户名</label><input id="account-nickname" class="account-input" v-model="accountNickname" maxlength="16" autocomplete="nickname" required><span class="account-field-hint">1–8 个中文、字母或数字，不含空格和符号</span></div>
+          <div class="account-field"><label class="account-label" for="game-nickname">游戏昵称（可选）</label><input id="game-nickname" class="account-input" v-model="gameNickname" maxlength="16" autocomplete="off" placeholder="留空使用主站用户名"><span class="account-field-hint">只在听音大作战中显示，可跨设备同步</span></div>
           <p v-if="error" class="account-inline-error" role="alert">{{ error }}</p><p v-if="message" class="account-status" role="status">{{ message }}</p>
           <div class="settings-password-actions"><button type="button" class="account-button" :disabled="saving" @click="back">取消</button><button type="submit" class="account-primary" :disabled="saving">{{ saving ? '保存中…' : '保存' }}</button></div>
         </form>

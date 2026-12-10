@@ -84,7 +84,7 @@ export const component = {
         <h3 id="game-nickname-title">游戏昵称</h3>
         <button type="button" class="bg-icon-btn is-sm" aria-label="关闭" @click="closeNicknameModal">✕</button>
       </div>
-      <input class="bg-input" v-model="nicknameDraft" aria-label="游戏昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="8" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keyup.enter="confirmNickname">
+      <input class="bg-input" v-model="nicknameDraft" aria-label="游戏昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="16" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keyup.enter="confirmNickname">
       <p v-if="nicknameError" class="bg-modal-error" role="alert">{{ nicknameError }}</p>
       <div class="bg-modal-actions">
         <button v-if="userIdentity.accountAvailable" type="button" class="bg-btn-soft" @click="openSiteLogin">登录站内账号</button>
