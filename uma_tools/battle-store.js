@@ -318,12 +318,20 @@ function createStore(dataDir, options = {}) {
       for (const role of voice.roles ?? []) if (!role.former) actors.set(role.character_id, voice);
     }
     const horses = new Map(readCatalog('horses_list.js', []).flatMap(horse => (horse.cids ?? []).map(id => [id, horse.id])));
+    const battleAvatarDir = path.join(dataDir, '..', 'uma_tools', 'img', 'battle', 'avatars');
+    const battleAvatarFor = id => {
+      const filename = String(id || '').toLowerCase() + '.png';
+      return fastAssetCheck(battleAvatarDir, filename, { '.png': 'image/png' })
+        ? '/uma_tools/img/battle/avatars/' + encodeURIComponent(filename)
+        : '';
+    };
     characters = new Map(readCatalog('character_index_data.js', []).map(row => {
       const actor = actors.get(row.id);
+      const battleAvatar = battleAvatarFor(row.id);
       return [row.id, {
         label: row.zh || row.ja || row.en || row.id, isUma: row.role_type === 'uma',
         roster: { id: row.id, zh: row.zh ?? '', ja: row.ja ?? '', en: row.en ?? '',
-          cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
+          cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: battleAvatar || row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
         voice_actor_id: actor?.id ?? null, voice_actor_name: actor?.identity?.zh || actor?.identity?.ja || row.cv_zh || row.cv || null,
         voice_actor_avatar: actor?.photo?.url ?? '',
         horse_id: horses.get(row.id) ?? null,
