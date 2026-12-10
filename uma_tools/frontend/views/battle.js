@@ -505,16 +505,13 @@ export const component = {
 
     <!-- ==================== MULTIPLAYER ROOM: 特雷森冲线赛 ==================== -->
     <section v-else-if="screen === 'room' && roomState" class="bg-room-shell">
-      <button v-if="roomFinishIntro" type="button" class="bg-room-finish-intro" @click="skipRoomFinish">
-        <span class="bg-room-finish-track"><i></i></span>
-        <strong>冲线完成</strong><span>点击跳过</span>
-      </button>
       <div class="bg-panel bg-room-top">
         <div class="bg-room-meta-row">
           <span class="bg-gate-pill num">第{{ roomState.round }}/{{ roomState.roundCount }}题</span>
           <span class="bg-rule-pill">{{ roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} · {{ roomState.config.answerMode === 'blind' ? '盲选' : '四选一' }} · {{ roomState.config.timeLimit }}秒</span>
           <span v-if="roomState.status === 'running'" class="bg-room-clock num">{{ roomRemainingSec.toFixed(1) }}秒</span>
           <div class="bg-room-btns">
+            <button v-if="roomFinishIntro" type="button" class="bg-btn-soft is-xs" @click="skipRoomFinish">跳过冲线</button>
             <button type="button" class="bg-btn-soft is-xs" @click="copyRoomInvite">复制邀请</button>
             <button v-if="isRoomSpectator" type="button" class="bg-btn-soft is-xs" @click="spectatorMuted = !spectatorMuted">{{ spectatorMuted ? '取消静音' : '观战静音' }}</button>
           </div>
@@ -526,7 +523,9 @@ export const component = {
             <div class="bg-turf-person"><strong>{{ lane.name }}</strong><span class="bg-turf-gate num" :class="'p-' + lane.place">第 {{ lane.place }} 名</span></div>
             <div class="bg-turf-track">
               <div class="bg-turf-bar" :style="{ width: Math.min(100, Math.max(0, (lane.meters / Math.max(1, roomState.goalMeters || roomState.roundCount * 235)) * 100)) + '%' }">
-                <span class="bg-turf-runner"><img v-if="lane.characterId" :src="companionFrame(lane.characterId)" alt=""></span>
+                <span class="bg-turf-runner"><img v-if="lane.characterId" :key="roomState.lastRound?.round || 0"
+                  :class="{ stride: lane.deltaMeters > 0, stumble: roomState.lastRound?.outcomes.some(o => o.id === lane.id && !o.correct && !o.rejection) }"
+                  :src="companionFrame(lane.characterId)" alt=""></span>
               </div>
             </div>
             <div class="bg-turf-stat num">
@@ -576,7 +575,7 @@ export const component = {
           </div>
         </div>
 
-        <div v-else-if="roomState.status === 'finished'" class="bg-panel bg-podium">
+        <div v-else-if="roomState.status === 'finished' && !roomFinishIntro" class="bg-panel bg-podium">
           <h3>{{ roomState.practice ? '陪练结算' : '冲线赛终点排名' }}</h3>
           <div class="bg-podium-list">
             <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="'fin-'+lane.id" class="bg-podium-row">
@@ -592,7 +591,7 @@ export const component = {
               <battle-relations v-if="round.detail && round.expected" :detail="round.detail" :expected="round.expected" :mode="roomState.config.mode" @open="openEntity" />
               <div v-for="outcome in round.outcomes" :key="outcome.id" class="bg-room-review-row">
                 <strong>{{ roomState.lanes.find(l => l.id === outcome.id)?.name || '选手' }}</strong>
-                <span>{{ outcome.correct ? '答对' : (outcome.timedOut ? '超时' : '答错') }}</span>
+                <span>{{ outcome.rejection === 'audio_unavailable' ? '音频未就绪' : outcome.correct ? '答对' : (outcome.timedOut ? '超时' : '答错') }}</span>
               </div>
             </div>
           </div>
