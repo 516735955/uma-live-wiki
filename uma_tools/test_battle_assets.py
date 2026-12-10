@@ -1,5 +1,6 @@
 import functools
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -133,7 +134,9 @@ class SoloTests(unittest.TestCase):
             for file in ("ok.wav", "lead0.wav", "lead1.wav", "voice.wav"):
                 with wave.open(str(source / file), "wb") as audio:
                     audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
-                    audio.writeframes(b"\x00\x10" * 32000)
+                    period = b"".join(int(4096 * math.sin(2 * math.pi * n / 20)).to_bytes(2, "little", signed=True)
+                                      for n in range(20))
+                    audio.writeframes(period * 1600)
             with wave.open(str(source / "short.wav"), "wb") as audio:
                 audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
                 audio.writeframes(b"\x00\x10" * 4800)
@@ -162,11 +165,15 @@ class SoloTests(unittest.TestCase):
             # MP3 frame padding is reported differently by different FFmpeg builds.
             self.assertAlmostEqual(solo["duration_sec"], 4.0, delta=0.25)
             measured = solo["singers"][0]["active_segments"]
-            self.assertEqual(len(measured), 1)
-            # MP3 encoder delay/padding shifts the measured boundaries slightly;
-            # selection only needs a conservative audible interval, not exact frames.
-            self.assertAlmostEqual(measured[0][0], 1.0, delta=0.1)
-            self.assertAlmostEqual(measured[0][1], 3.0, delta=0.1)
+            # Some FFmpeg versions include an extra partial frame in the MP3 container
+            # duration after the last decoded sample. That tail cannot be selected.
+            tone = [(begin, end) for begin, end in measured if begin < 3.8]
+            self.assertEqual(len(tone), 1, measured)
+            self.assertAlmostEqual(tone[0][0], 1.0, delta=0.1)
+            self.assertAlmostEqual(tone[0][1], 3.0, delta=0.1)
+            for begin, end in measured:
+                if begin >= 3.8:
+                    self.assertLessEqual(end - begin, 0.25)
             voice = read_json(manifests / "voice_manifest.json")["voices"][0]
             targets = [out / path for path in (solo["oke_path"], solo["singers"][0]["audio_path"], voice["audio_path"])]
             previous = [path.stat().st_mtime_ns for path in targets]
