@@ -198,6 +198,29 @@ def audio_duration(path):
     return int(match[1]) * 3600 + int(match[2]) * 60 + float(match[3])
 
 
+def measured_audible_segments(path, duration, noise="-35dB", minimum_silence=0.5):
+    """Measure audible intervals on the final delivered singer file."""
+    result = subprocess.run(
+        [ffmpeg(), "-hide_banner", "-nostdin", "-i", str(path),
+         "-af", f"silencedetect=noise={noise}:d={minimum_silence}",
+         "-f", "null", "-"],
+        capture_output=True, check=True, text=True,
+    )
+    starts = [float(value) for value in re.findall(r"silence_start: ([0-9.]+)", result.stderr)]
+    ends = [float(value) for value in re.findall(r"silence_end: ([0-9.]+)", result.stderr)]
+    audible = []
+    cursor = 0.0
+    for index, start in enumerate(starts):
+        end = ends[index] if index < len(ends) else duration
+        start, end = max(0.0, start), min(duration, end)
+        if start > cursor:
+            audible.append([round(cursor, 3), round(start, 3)])
+        cursor = max(cursor, end)
+    if cursor < duration:
+        audible.append([round(cursor, 3), round(duration, 3)])
+    return [segment for segment in audible if segment[1] > segment[0]]
+
+
 def is_mp3(path):
     with path.open("rb") as handle:
         marker = handle.read(3)
@@ -525,6 +548,12 @@ def build_solo(args, root, songs, numbers):
             with ThreadPoolExecutor(max_workers=args.jobs) as executor:
                 for _ in executor.map(download, downloads):
                     pass
+        if not args.bootstrap_manifest:
+            for singer in singers:
+                final_path = args.out_dir / singer["audio_path"]
+                singer["active_segments"] = measured_audible_segments(
+                    final_path, audio_duration(final_path),
+                )
         if singers:
             rows.append({"live_id": live_id, "song_id": selected["id"] if selected else None,
                          "title": selected["title"] if selected else song.get("title") or live_id,

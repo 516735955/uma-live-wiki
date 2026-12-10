@@ -430,11 +430,25 @@ function createStore(dataDir, options = {}) {
     const { picked, options, startSec, durationSec } = question;
     const [answer] = picked;
     if (mode === 'song') {
-      if (answer.excerpt === true) return { ...answer.detail, lyric_snippet: '', lyrics: [] };
+      const credited = (answer.detail?.character_ids ?? []).filter(id => characterCatalog().has(id));
+      const seed = [...String(question.id ?? ''), ...String(answer.id ?? '')]
+        .reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
+      const sampled = [...credited].sort((left, right) => {
+        const score = id => (seed ^ [...String(id)].reduce((v, char) => (v * 33 + char.charCodeAt(0)) >>> 0, 13)) >>> 0;
+        return score(left) - score(right) || left.localeCompare(right);
+      }).slice(0, 2).map(id => {
+        const character = characterCatalog().get(id);
+        return { character_id: id, label: character?.label ?? id,
+          av: character?.roster.av ?? '', main: character?.roster.main ?? '',
+          sub: character?.roster.sub ?? '', voice_actor_id: character?.voice_actor_id ?? null,
+          voice_actor_name: character?.voice_actor_name ?? null,
+          ...(character?.voice_actor_avatar ? { voice_actor_avatar: character.voice_actor_avatar } : {}) };
+      });
+      if (answer.excerpt === true) return { ...answer.detail, characters: sampled, lyric_snippet: '', lyrics: [] };
       const lines = answer.lyrics.filter(line => line.t >= startSec && line.t <= startSec + durationSec);
       const previous = answer.lyrics.findLast(line => line.t < startSec && startSec - line.t <= 4);
       if (previous) lines.unshift(previous);
-      return { ...answer.detail, lyric_snippet: lines.slice(0, 2).map(line => line.text).join('\n') };
+      return { ...answer.detail, characters: sampled, lyric_snippet: lines.slice(0, 2).map(line => line.text).join('\n') };
     }
     const characters = picked.map(({ id, label }) => {
       const character = characterCatalog().get(id);

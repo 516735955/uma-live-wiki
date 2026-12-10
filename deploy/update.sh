@@ -176,6 +176,12 @@ python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" "$RELEASE/data/
     if [ "$result" != 2 ]; then exit "$result"; fi
     echo 'Only verified local song recordings will be used by the game.'
   }
+if [ -f "$RELEASE/data/battle/solo_manifest.json" ]; then
+  if ! timeout 1800 python3 "$RELEASE/uma_tools/battle_assets/refresh_audible_segments.py" \
+      "$RELEASE/data/battle/solo_manifest.json" "$ROOT/shared/assets/battle"; then
+    echo 'Solo vocal acoustic measurement incomplete; retaining the manifest generated for this release.'
+  fi
+fi
 if [ ! -f "$RELEASE/data/auto_update/entity_localizations.json" ]; then
   node "$RELEASE/uma_tools/localize_entities.js" --initialize --no-api
 fi
