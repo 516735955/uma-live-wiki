@@ -61804,7 +61804,10 @@
           "language": "zh"
         }
       ],
-      "sources": [{"label": "千叶县两总马匹农业协同组合 · 吾妻与下总御料牧场", "url": "https://ryoso-b.jp/horse-history/volume2/"}]
+      "sources": [
+        {"label": "千叶县两总马匹农业协同组合 · 吾妻与下总御料牧场", "url": "https://ryoso-b.jp/horse-history/volume2/"},
+        {"label": "成田市立图书馆 · 吾妻纪念碑档案", "url": "https://www.library.city.narita.lg.jp/display/2023/20231107_s-4.pdf"}
+      ]
     },
     "winmarilyn": {
       "description": "2022年香港瓶冠军，生涯出赛22场、取得6胜。",
@@ -66591,7 +66594,10 @@
           "language": "zh"
         }
       ],
-      "sources": [{"label": "JBIS · 繁殖牝马与子代资料", "url": "https://www.jbis.or.jp/horse/0000176854/broodmare/info/"}]
+      "sources": [
+        {"label": "JBIS · 繁殖牝马与子代资料", "url": "https://www.jbis.or.jp/horse/0000176854/broodmare/info/"},
+        {"label": "日本地方竞马全国协会 · 笠松胜绩", "url": "https://www.keiba.go.jp/KeibaWeb/DataRoom/JyusyoRaceWinhorse?k_babaCode=23&k_raceNo=845"}
+      ]
     },
     "fujimasamarch": {
       "paragraphs": [
@@ -66633,6 +66639,9 @@
           "text": "光辉致意1996年7月在小仓出道，此后参加中央新马赛和未胜利赛。翌年继续在西日本的赛马场出赛，最后一战为1997年8月在小仓举行的未胜利赛。现役期间共出赛18次，未取得胜利。",
           "language": "zh"
         }
+      ],
+      "sources": [
+        {"label": "JBIS · 月光玫瑰血统与赛绩", "url": "https://www.jbis.or.jp/horse/0000278269/"}
       ]
     },
     "kawakamiprincess": {
