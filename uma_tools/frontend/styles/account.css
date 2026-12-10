@@ -97,6 +97,10 @@ body.account-modal-open { overflow: hidden; }
     --accent-primary-deep: var(--turf-deep);
     --accent-primary-soft: var(--turf-soft);
 }
+#battle-app .account-modal-backdrop,
+#battle-app .account-modal-backdrop *,
+#battle-app .account-modal-backdrop *::before,
+#battle-app .account-modal-backdrop *::after { box-sizing: border-box; }
 
 .account-modal-backdrop {
     position: fixed;
@@ -542,6 +546,7 @@ body.account-modal-open { overflow: hidden; }
 
 /* Clean Password Sub-view */
 .settings-password-form { display: grid; gap: 14px; max-width: 380px; }
+.account-field-hint { display: block; margin-top: 5px; color: var(--ink-3); font-size: .78rem; line-height: 1.35; }
 .settings-password-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
 /* Edit Mode Switch */

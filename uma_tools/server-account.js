@@ -36,6 +36,15 @@ function clean(value, max) {
   return value?.trim() || '';
 }
 
+// Display names are deliberately narrow: Unicode letters/numbers (including Han), 1–8 code points.
+// Whitespace, punctuation, emoji and control characters are rejected instead of silently rewritten.
+const displayNamePattern = /^[\p{L}\p{N}]{1,8}$/u;
+function displayName(value, { optional = false } = {}) {
+  if (optional && value === '') return '';
+  check(typeof value === 'string' && displayNamePattern.test(value), 400, '名称需为 1 到 8 个中文、字母或数字，不能包含空格或符号。');
+  return value;
+}
+
 function emailAddress(value) {
   const email = clean(value, 254).toLowerCase();
   check(/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email), 400, '请填写有效的邮箱地址。');
@@ -244,7 +253,8 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     const { id, zh, image, color } = oshi || {};
     const avatar = avatarKind === 'upload' && avatarFilename.test(avatarValue) ? API + '/avatar/' + avatarValue
       : avatarKind === 'character' ? characterFor(characters, avatarValue)?.image || '' : '';
-    return { id: user.id, email: user.email, maintainer: config.maintainers.has(user.email), hasPassword: user.has_password,
+    return { id: user.id, email: user.email, nickname: user.nickname || '', gameNickname: user.game_nickname || '',
+      maintainer: config.maintainers.has(user.email), hasPassword: user.has_password,
       avatar, avatarKind, avatarValue, oshi: oshi ? { id, zh, image, color } : null };
   }
 
@@ -278,7 +288,8 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     const user = store?.userForToken(tokenFor(req));
     if (!user) return null;
     const details = await profile(user);
-    return { id: user.id, nickname: user.nickname ?? '', avatarUrl: details.avatar, favoriteCharacterId: details.oshi?.id ?? null };
+    return { id: user.id, nickname: details.gameNickname || details.nickname || '', accountNickname: details.nickname || '',
+      gameNickname: details.gameNickname || '', avatarUrl: details.avatar, favoriteCharacterId: details.oshi?.id ?? null };
   }
   const cookie = (token, seconds) => cookieName + '=' + token + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + seconds +
     (config.secure ? '; Secure' : '');
@@ -469,6 +480,8 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       if (method === 'PUT' && route === '/profile') {
         const patch = {};
         const { charactersById } = await catalogStore.get();
+        if (Object.hasOwn(body, 'nickname')) patch.nickname = displayName(body.nickname);
+        if (Object.hasOwn(body, 'gameNickname')) patch.game_nickname = displayName(body.gameNickname, { optional: true });
         for (const field of ['oshi', 'avatarCharacter']) {
           if (!Object.hasOwn(body, field)) continue;
           const id = body[field];

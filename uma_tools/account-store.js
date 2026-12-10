@@ -9,7 +9,7 @@ const sessionSeconds = 30 * day;
 const codeSeconds = 10 * 60;
 const dummyPassword = 'scrypt:' + randomBytes(16).toString('hex') + ':' + '0'.repeat(128);
 const favoriteFilter = "favorite=1 AND kind IN ('character','voice','song','album')";
-const profileColumns = ['oshi_character', 'avatar_kind', 'avatar_value'];
+const profileColumns = ['nickname', 'game_nickname', 'oshi_character', 'avatar_kind', 'avatar_value'];
 const submissionStatuses = ['received', 'checking', 'needs_info', 'accepted', 'closed'];
 const queries = {
   favorites: "SELECT kind, entity, favorite FROM personal WHERE user_id=? AND " + favoriteFilter + " ORDER BY updated DESC, kind, entity",
@@ -50,7 +50,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     PRAGMA busy_timeout=1000;
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, created INTEGER NOT NULL,
-      password_hash TEXT NOT NULL DEFAULT ''
+      password_hash TEXT NOT NULL DEFAULT '', nickname TEXT NOT NULL DEFAULT '', game_nickname TEXT NOT NULL DEFAULT ''
     );
     CREATE TABLE IF NOT EXISTS sessions (
       digest TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -129,11 +129,16 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     for (const column of ['password_hash', ...profileColumns]) {
       if (!userColumns.has(column)) db.exec("ALTER TABLE users ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''");
     }
+    // Give legacy accounts a non-sensitive, editable display name immediately; users can replace it in settings.
+    db.exec("UPDATE users SET nickname='用户' || id WHERE nickname='' ");
   });
 
+  const defaultNickname = id => '用户' + String(id);
+
   function publicUser(row) {
-    const { id, email, created, password_hash, oshi_character, avatar_kind, avatar_value } = row;
-    return { id, email, created, has_password: Boolean(password_hash), oshi_character, avatar_kind, avatar_value };
+    const { id, email, created, password_hash, nickname, game_nickname, oshi_character, avatar_kind, avatar_value } = row;
+    return { id, email, created, has_password: Boolean(password_hash), nickname: nickname || '', game_nickname: game_nickname || '',
+      oshi_character, avatar_kind, avatar_value };
   }
 
   function spend(key, limit, seconds, now) {
@@ -181,6 +186,8 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
         if (!existing) {
           sql('INSERT INTO users(email,created,password_hash) VALUES (?,?,?)')
             .run(email, now, initialPassword ? hashPassword(initialPassword) : '');
+          const created = sql('SELECT id FROM users WHERE email=?').get(email);
+          sql('UPDATE users SET nickname=? WHERE id=?').run(defaultNickname(created.id), created.id);
         } else if (initialPassword && !existing.password_hash) {
           sql('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(initialPassword), existing.id);
         }
@@ -204,6 +211,10 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       sql('INSERT INTO users(email,created,password_hash) VALUES (?,?,?) ON CONFLICT(email) DO NOTHING')
         .run(email, now, initialPassword ? hashPassword(initialPassword) : '');
       let user = sql('SELECT * FROM users WHERE email=?').get(email);
+      if (!user.nickname) {
+        sql('UPDATE users SET nickname=? WHERE id=?').run(defaultNickname(user.id), user.id);
+        user = { ...user, nickname: defaultNickname(user.id) };
+      }
       if (initialPassword && !user.password_hash) {
         const nextHash = hashPassword(initialPassword);
         sql('UPDATE users SET password_hash=? WHERE id=?').run(nextHash, user.id);
@@ -264,10 +275,10 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     return transaction(() => {
       const existing = sql('SELECT * FROM users WHERE id=?').get(userId);
       if (!existing) return null;
-      const [oshi, kind, value] = profileColumns.map(column => patch[column] ?? existing[column]);
+      const [nickname, gameNickname, oshi, kind, value] = profileColumns.map(column => patch[column] ?? existing[column]);
       publishAvatar?.();
-      const row = sql(`UPDATE users SET oshi_character=?, avatar_kind=?, avatar_value=? WHERE id=? RETURNING *`)
-        .get(oshi, kind, value, userId);
+      const row = sql(`UPDATE users SET nickname=?, game_nickname=?, oshi_character=?, avatar_kind=?, avatar_value=? WHERE id=? RETURNING *`)
+        .get(nickname, gameNickname, oshi, kind, value, userId);
       const previousUpload = existing.avatar_kind === 'upload' && (kind !== 'upload' || value !== existing.avatar_value)
         ? existing.avatar_value : '';
       return { user: publicUser(row), previousUpload };

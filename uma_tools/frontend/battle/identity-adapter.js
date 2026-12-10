@@ -1,4 +1,4 @@
-import { account, openAccountModal } from '../account-state.js';
+import { account, openAccountModal, updateAccountProfile } from '../account-state.js';
 import { BattleApiClient } from './api-client.js';
 
 const storageKey = 'uma.battle.profile.v1';
@@ -8,6 +8,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, copy(value[key])]));
 const blank = () => ({ nickname: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
   stageModel: null, best: {}, stats: {} });
+const nicknamePattern = /^[\p{L}\p{N}]{1,8}$/u;
 
 function browserStorage() {
   try { return globalThis.localStorage; }
@@ -56,7 +57,9 @@ export class BattleIdentityAdapter {
     const user = this.account.user;
     return {
       kind: user ? 'account' : 'guest', account_id: user?.id == null ? null : String(user.id),
-      guest_id: server.guest_id ?? null, nickname: user?.nickname || this.profile.nickname,
+      guest_id: server.guest_id ?? null,
+      nickname: user?.gameNickname || user?.nickname || this.profile.nickname,
+      accountNickname: user?.nickname || '', gameNickname: user?.gameNickname || '',
       avatarUrl: user?.avatar ?? '', favoriteCharacterId: user?.oshi?.id ?? null,
       accountAvailable: this.account.enabled,
     };
@@ -83,10 +86,14 @@ export class BattleIdentityAdapter {
   }
 
   setNickname(value) {
-    const nickname = String(value ?? '').trim().replace(/[\p{Cc}\p{Cf}]/gu, '').slice(0, 24);
+    const nickname = String(value ?? '').trim();
+    if (nickname && !nicknamePattern.test(nickname)) return '';
     this.save({ nickname });
+    if (this.account.user) void updateAccountProfile({ gameNickname: nickname }).catch(() => {});
     return nickname;
   }
+
+  validateNickname(value) { return !value || nicknamePattern.test(String(value)); }
 
   mergeGuestDataToAccount() {
     const id = this.currentId;

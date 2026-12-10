@@ -198,3 +198,10 @@ export async function updateItem(kind, entity, title, field, value) {
   await accountRequest('/item', { method: 'PUT', body: { kind, entity, field, value } });
   await refreshAccount();
 }
+
+export async function updateAccountProfile(patch) {
+  if (!account.user) throw new Error('请先登录。');
+  const data = await accountRequest('/profile', { method: 'PUT', body: patch });
+  setUser(data.user);
+  return data.user;
+}

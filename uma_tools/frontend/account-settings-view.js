@@ -51,6 +51,8 @@ export const AccountSettingsPanel = {
     const saving = Vue.ref(false);
     const error = Vue.ref('');
     const message = Vue.ref('');
+    const accountNickname = Vue.ref('');
+    const gameNickname = Vue.ref('');
 
     // Password sub-view
     const currentPassword = Vue.ref('');
@@ -90,6 +92,10 @@ export const AccountSettingsPanel = {
       query.value = '';
       destroyCropper();
       sub.value = name;
+      if (name === 'names') {
+        accountNickname.value = account.user?.nickname || '';
+        gameNickname.value = account.user?.gameNickname || '';
+      }
       if (name === 'avatar' || name === 'oshi') {
         void loadAccountCharacters().catch(err => { error.value = err.message; });
       }
@@ -134,6 +140,23 @@ export const AccountSettingsPanel = {
       } finally {
         saving.value = false;
       }
+    }
+
+    async function saveNames() {
+      if (saving.value) return;
+      const pattern = /^[\p{L}\p{N}]{1,8}$/u;
+      if (!pattern.test(accountNickname.value)) { error.value = '主站用户名需为 1 到 8 个中文、字母或数字。'; return; }
+      if (gameNickname.value && !pattern.test(gameNickname.value)) { error.value = '游戏昵称需为 1 到 8 个中文、字母或数字，留空则使用主站用户名。'; return; }
+      saving.value = true;
+      error.value = '';
+      try {
+        const res = await accountRequest('/profile', { method: 'PUT', body: {
+          nickname: accountNickname.value, gameNickname: gameNickname.value,
+        } });
+        acceptSession(res.user);
+        message.value = '名称已保存';
+      } catch (err) { error.value = err.message; }
+      finally { saving.value = false; }
     }
 
     async function onFilePicked(event) {
@@ -252,9 +275,10 @@ export const AccountSettingsPanel = {
 
     return {
       account, sub, avatarTab, query, filteredCharacters, saving, error, message, uploadError,
+      accountNickname, gameNickname,
       currentPassword, newPassword, confirmPassword, showCurrent, showNew,
       fileInput, cropImg, previewUrl,
-      openSub, back, setEditMode, selectCharacterAvatar, selectOshi,
+      openSub, back, setEditMode, selectCharacterAvatar, selectOshi, saveNames,
       onFilePicked, zoom, resetCrop, saveCroppedAvatar, savePassword,
       emitLogout: () => emit('logout'),
     };
@@ -264,6 +288,13 @@ export const AccountSettingsPanel = {
       <!-- Root Overview (Progressive Disclosure) -->
       <template v-if="!sub">
         <div class="settings-list">
+          <div class="settings-row">
+            <div class="settings-row-lead">
+              <span class="settings-icon-box" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c.7-3 2.7-4.5 6-4.5s5.3 1.5 6 4.5"/></svg></span>
+              <div class="settings-row-text"><span class="settings-row-label">名称</span><span class="settings-row-val">{{ account.user.nickname || '未设置主站用户名' }}</span></div>
+            </div>
+            <button type="button" class="settings-action-btn" @click="openSub('names')">编辑</button>
+          </div>
           <div class="settings-row">
             <div class="settings-row-lead">
               <span class="settings-avatar-preview" :style="account.user.oshi?.color ? { '--oshi-ring': account.user.oshi.color } : null">
@@ -326,6 +357,17 @@ export const AccountSettingsPanel = {
         <div class="settings-mobile-logout">
           <button type="button" class="settings-logout-row" :disabled="busy" @click="emitLogout">退出登录</button>
         </div>
+      </template>
+
+      <!-- Sub-panel: Avatar Picker & Cropper.js Upload -->
+      <template v-else-if="sub === 'names'">
+        <div class="settings-sub-head"><button type="button" class="settings-back-btn" @click="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg><span>编辑名称</span></button></div>
+        <form class="settings-password-form" @submit.prevent="saveNames">
+          <div class="account-field"><label class="account-label" for="account-nickname">主站用户名</label><input id="account-nickname" class="account-input" v-model="accountNickname" maxlength="8" autocomplete="nickname" required><span class="account-field-hint">1–8 个中文、字母或数字，不含空格和符号</span></div>
+          <div class="account-field"><label class="account-label" for="game-nickname">游戏昵称（可选）</label><input id="game-nickname" class="account-input" v-model="gameNickname" maxlength="8" autocomplete="off" placeholder="留空使用主站用户名"><span class="account-field-hint">只在听音大作战中显示，可跨设备同步</span></div>
+          <p v-if="error" class="account-inline-error" role="alert">{{ error }}</p><p v-if="message" class="account-status" role="status">{{ message }}</p>
+          <div class="settings-password-actions"><button type="button" class="account-button" :disabled="saving" @click="back">取消</button><button type="submit" class="account-primary" :disabled="saving">{{ saving ? '保存中…' : '保存' }}</button></div>
+        </form>
       </template>
 
       <!-- Sub-panel: Avatar Picker & Cropper.js Upload -->
