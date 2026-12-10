@@ -2689,48 +2689,43 @@ def build():
                               for label, value in facts)
         if has_full_birth:
             item['facts'] = [fact for fact in facts if fact[0] != '出生年份']
-    for hid, roles in overrides.get('source_identities', {}).get('parent_link_removals', {}).items():
-        card = catalog.get('cards', {}).get(hid)
-        if card:
-            removed = {'父亲' if role == '父' else '母亲' if role == '母' else role
-                       for role in (roles if isinstance(roles, list) else [roles])}
-            card['parents'] = [parent for parent in card.get('parents', []) if parent.get('label') not in removed]
     connect_japan_honors(catalog, read_json(DATA / 'racing/japan_honors.json', {}), zh)
-    # Honors can append late-created cards; apply the same collision guard to them.
     for hid, roles in overrides.get('source_identities', {}).get('parent_link_removals', {}).items():
-        card = catalog.get('cards', {}).get(hid)
-        if card:
-            removed = {'父亲' if role == '父' else '母亲' if role == '母' else role
-                       for role in (roles if isinstance(roles, list) else [roles])}
-            card['parents'] = [parent for parent in card.get('parents', []) if parent.get('label') not in removed]
+        card = catalog['cards'].get(hid)
+        if not card:
+            continue
+        unlinked = {'父亲' if role == '父' else '母亲' if role == '母' else role for role in roles}
+        for parent in card.get('parents', []):
+            if parent.get('label') in unlinked:
+                parent.pop('id', None)
+                parent.pop('prototype_id', None)
     for row in index:
         row['photo'] = catalog['horses'][row['id']].get('photo', '')
     write_text(DATA/'horses_list.js','window.HORSES = '+json.dumps(index,ensure_ascii=False,separators=(',',':'))+';\n')
     serialized = json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+'\n'
-    if len(serialized.encode('utf-8')) > 90 * 1024 * 1024:
-        # Content-derived version keeps split assets cacheable and builds reproducible.
-        version = int(hashlib.sha256(serialized.encode('utf-8')).hexdigest()[:12], 16)
-        cards_json, card_index = serialize_racing_details({'items': catalog['cards']}, version, 'version', ('items',))
-        write_text(DATA/'racing/cards.json', cards_json)
-        del cards_json
-        serialized, detail_index = serialize_racing_details({**catalog, 'cards': {}, 'cards_file': 'cards.json', 'cards_version': version}, version)
-        detail_index['hub'] = hub_directory(catalog)
-        detail_index['aliases'] = {kind: {alias: key for alias, key in catalog[field].items()
-                                         if alias not in catalog[kind] and key in catalog[kind]}
-                                   for kind, field in [('races','race_aliases'), ('people','people_aliases'), ('events','event_aliases')]}
-        # Prototype redirects take priority over cards with the same address.
-        card_ranges = {key: span for key, span in card_index['ranges']['items'].items()
-                       if not catalog['lookup'].get(key, {}).get('prototype_id')}
-        card_aliases = {alias: target for alias, target in catalog['card_aliases'].items()
-                        if target in card_ranges and alias not in catalog['cards'] and not catalog['lookup'].get(alias, {}).get('prototype_id')}
-        card_index = {'version': version, 'ranges': {'cards': card_ranges}, 'aliases': card_aliases, 'lookup':catalog['lookup']}
-        write_text(DATA/'racing/card_index.json', json.dumps(card_index, ensure_ascii=False, separators=(',', ':'))+'\n')
-        directory_json, directory_index = serialize_racing_details(
-            {'lists': list_directories(catalog)}, version, 'version', ('lists',))
-        detail_index['directories'] = directory_index['ranges']['lists']
-        detail_index['legacy_cards'] = catalog.get('legacy_cards', {})
-        write_text(DATA/'racing/directory_index.json', directory_json)
-        write_text(DATA/'racing/detail_index.json', json.dumps(detail_index, ensure_ascii=False, separators=(',', ':'))+'\n')
+    # Content-derived version keeps split assets cacheable and builds reproducible.
+    version = int(hashlib.sha256(serialized.encode('utf-8')).hexdigest()[:12], 16)
+    cards_json, card_index = serialize_racing_details({'items': catalog['cards']}, version, 'version', ('items',))
+    write_text(DATA/'racing/cards.json', cards_json)
+    del cards_json
+    serialized, detail_index = serialize_racing_details({**catalog, 'cards': {}, 'cards_file': 'cards.json', 'cards_version': version}, version)
+    detail_index['hub'] = hub_directory(catalog)
+    detail_index['aliases'] = {kind: {alias: key for alias, key in catalog[field].items()
+                                     if alias not in catalog[kind] and key in catalog[kind]}
+                               for kind, field in [('races','race_aliases'), ('people','people_aliases'), ('events','event_aliases')]}
+    # Prototype redirects take priority over cards with the same address.
+    card_ranges = {key: span for key, span in card_index['ranges']['items'].items()
+                   if not catalog['lookup'].get(key, {}).get('prototype_id')}
+    card_aliases = {alias: target for alias, target in catalog['card_aliases'].items()
+                    if target in card_ranges and alias not in catalog['cards'] and not catalog['lookup'].get(alias, {}).get('prototype_id')}
+    card_index = {'version': version, 'ranges': {'cards': card_ranges}, 'aliases': card_aliases, 'lookup':catalog['lookup']}
+    write_text(DATA/'racing/card_index.json', json.dumps(card_index, ensure_ascii=False, separators=(',', ':'))+'\n')
+    directory_json, directory_index = serialize_racing_details(
+        {'lists': list_directories(catalog)}, version, 'version', ('lists',))
+    detail_index['directories'] = directory_index['ranges']['lists']
+    detail_index['legacy_cards'] = catalog.get('legacy_cards', {})
+    write_text(DATA/'racing/directory_index.json', directory_json)
+    write_text(DATA/'racing/detail_index.json', json.dumps(detail_index, ensure_ascii=False, separators=(',', ':'))+'\n')
     write_text(DATA/'racing/catalog.json',serialized)
     print({key:len(value) for key,value in catalog.items()})
 
