@@ -19,6 +19,10 @@ export function createRoomController({
   let pendingRoomAction = null;
   let unsubscribeRoom = null;
   let roomTimer = 0;
+  // A room round is not live merely because its question has arrived.  Keep
+  // the client-side media handshake separate from the server snapshot so a
+  // reconnect cannot restart audio or the clock by accident.
+  let roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
 
   const isRoomSpectator = computed(() => {
     if (!roomState.value) return false;
@@ -77,6 +81,102 @@ export function createRoomController({
     roomTimer = window.setInterval(update, 80);
   }
 
+  function sameRoomQuestion(state, audioState = roomAudio) {
+    return Boolean(state?.question && audioState.round === state.round &&
+      audioState.questionId === state.question.questionId);
+  }
+
+  async function recoverRoomRound(state) {
+    if (roomAudio.recovering || !state?.question || roomAudio.attempts >= 2) return false;
+    roomAudio.recovering = true;
+    try {
+      // A transient decode/network failure is retried locally first.  If it
+      // remains unavailable, ask the room to advance without scoring this
+      // member; this keeps a failed round from becoming a phantom timeout.
+      while (roomAudio.attempts < 2 && sameRoomQuestion(state)) {
+        roomAudio.attempts++;
+        try {
+          const payload = questionAudio(state.question, state.config);
+          await (typeof audio.prepare === 'function'
+            ? audio.prepare(payload)
+            : audio.play(payload));
+          if (!sameRoomQuestion(state)) return false;
+          if (typeof audio.play === 'function' && typeof audio.prepare === 'function') {
+            await audio.play({ ...payload, prepared: true });
+          }
+          roomAudio.status = 'ready';
+          await announceRoomReady(state);
+          return true;
+        } catch {
+          // Keep the same round nonce for the bounded retry.
+        }
+      }
+      if (sameRoomQuestion(state)) {
+        try {
+          await sendRoomAction('skip', {
+            questionId: state.question.questionId,
+            roundNonce: state.question.roundNonce,
+            reason: 'audio_unavailable',
+          });
+          showToast('本轮音频不可用，已无损换题');
+        } catch {
+          showToast('本轮音频准备失败，等待房间恢复');
+        }
+      }
+      return false;
+    } finally {
+      roomAudio.recovering = false;
+    }
+  }
+
+  async function announceRoomReady(state) {
+    if (!state?.question || roomAudio.readySent || !sameRoomQuestion(state)) return null;
+    roomAudio.readySent = true;
+    try {
+      const data = await sendRoomAction('ready', {
+        questionId: state.question.questionId,
+        roundNonce: state.question.roundNonce,
+        clock: 'ready',
+      });
+      return data;
+    } catch (error) {
+      roomAudio.readySent = false;
+      throw error;
+    }
+  }
+
+  async function prepareRoomRound(next) {
+    if (!next?.question || isRoomSpectator.value && spectatorMuted.value) return;
+    const questionId = next.question.questionId;
+    if (roomAudio.round === next.round && roomAudio.questionId === questionId &&
+        ['preparing', 'ready', 'playing'].includes(roomAudio.status)) {
+      if (roomAudio.status === 'ready' && next.question.deadlineAt) startRoomCountdown(next);
+      return;
+    }
+    audio.stop();
+    clearInterval(roomTimer);
+    roomRemainingSec.value = 0;
+    roomAudio = { round: next.round, questionId, status: 'preparing', attempts: 0, readySent: false, recovering: false };
+    const payload = questionAudio(next.question, next.config);
+    try {
+      if (typeof audio.prepare === 'function') await audio.prepare(payload);
+      if (!sameRoomQuestion(next)) return;
+      roomAudio.status = 'playing';
+      await audio.play({ ...payload, ...(typeof audio.prepare === 'function' ? { prepared: true } : {}) });
+      if (!sameRoomQuestion(next)) return;
+      roomAudio.status = 'ready';
+      await announceRoomReady(next);
+      // The server assigns the shared deadline only after the ready quorum.
+      // A reconnect may deliver that snapshot after playback has started.
+      if (roomState.value?.round === next.round && roomState.value.question?.deadlineAt) {
+        startRoomCountdown(roomState.value);
+      }
+    } catch {
+      roomAudio.status = 'error';
+      await recoverRoomRound(next);
+    }
+  }
+
   function attachRoom(room) {
     roomState.value = room;
     roomSubmitted.value = false;
@@ -92,27 +192,26 @@ export function createRoomController({
           roomSubmitted.value = false;
           blindQuery.value = '';
           blindOpen.value = false;
-          if (!spectatorMuted.value || !isRoomSpectator.value) {
-            // Do not start the visible clock until this round has decoded and
-            // actually begun. A failed room track must never become a silent
-            // timeout or an answer submission.
-            void audio.play(questionAudio(next.question, next.config))
-              .then(() => {
-                if (roomState.value?.round === next.round) startRoomCountdown(next);
-              })
-              .catch(() => showToast('本轮音频准备失败，正在等待下一轮'));
-          } else {
+          void prepareRoomRound(next);
+        } else if (next.status === 'running' && next.question) {
+          // Shared start/reconnect update: only a server-issued deadline can
+          // start the clock.  Never infer it from receipt time.
+          if (sameRoomQuestion(next) && roomAudio.status === 'ready' && next.question.deadlineAt) {
             startRoomCountdown(next);
+          } else if (!sameRoomQuestion(next) && (!spectatorMuted.value || !isRoomSpectator.value)) {
+            void prepareRoomRound(next);
           }
         } else if (next.status === 'finished') {
           clearInterval(roomTimer);
           audio.stop();
           playBattleSfx('finish');
+          roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
         }
       },
       onRemoved: () => {
         clearInterval(roomTimer);
         audio.stop();
+        roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
         roomState.value = null;
         screen.value = 'lobby';
         showToast('已离开赛局');
