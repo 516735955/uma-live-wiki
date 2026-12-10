@@ -106,7 +106,9 @@ function createDeck(rows, config, extraAnswers = []) {
     .filter(([, windows]) => windows.length).map(([group]) => group));
   const sourceRows = config.mode === 'chara-solo'
     ? rows.filter(row => eligibleGroups.has(groupKey(row)))
-    : rows.filter(row => playbackWindow(row, config));
+    : rows.filter(row => config.mode === 'chara-voice'
+      ? (row.durationSec == null || row.durationSec > config.timeLimit)
+      : playbackWindow(row, config));
   if (!sourceRows.length) fail(409, 'pool_unavailable');
   let bag = [];
   let previous = null;
@@ -334,8 +336,14 @@ function createGuard({ now, audit }) {
 
     const anchored = round.anchors.size === round.question.correct.length;
     const audioAt = anchored ? Math.max(...round.anchors.values()) : 0;
-    const elapsedMs = anchored ? Math.max(0, at - audioAt) : round.answerLimitMs;
-    const expired = anchored ? elapsedMs > round.answerLimitMs + networkGrace : at > hardDeadline(round);
+    const measuredMs = anchored ? Math.max(0, at - audioAt) : round.answerLimitMs;
+    // An empty answer is the timer's timeout signal. Once the listening
+    // window itself has elapsed, accept it immediately and record the exact
+    // configured duration; transport grace applies only to answer packets.
+    const expired = !picked.length
+      ? (anchored ? measuredMs >= round.answerLimitMs : at >= round.issuedAt + round.answerLimitMs)
+      : (anchored ? measuredMs > round.answerLimitMs + networkGrace : at > hardDeadline(round));
+    const elapsedMs = !picked.length && expired ? round.answerLimitMs : measuredMs;
     if (!picked.length && !expired) fail(409, 'round_still_open');
     round.consumed = true;
     revoke(round);

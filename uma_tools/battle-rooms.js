@@ -205,6 +205,14 @@ function createRooms({ store, guard, now }) {
 
   function settle(room) {
     const lineup = players(room);
+    const mediaFailures = lineup.filter(person => person.result?.rejection === 'audio_unavailable');
+    // If nobody obtained playable media, do not publish a meaningless zero
+    // point round. Re-draw the question while keeping the round number
+    // stable from the players' perspective.
+    if (lineup.length && mediaFailures.length === lineup.length) {
+      room.index--;
+      return nextRound(room, room.readyProtocol === true);
+    }
     const limit = answerLimit(room.config);
     const outcomes = lineup.map(person => {
       guard.revoke(person.round);
@@ -215,9 +223,10 @@ function createRooms({ store, guard, now }) {
           expected: room.question.correct, detail: guard.reveal(person.round, store.detail),
         } : {}),
       };
-      person.streak = result.correct ? person.streak + 1 : 0;
+      const mediaFailed = result.rejection === 'audio_unavailable';
+      if (!mediaFailed) person.streak = result.correct ? person.streak + 1 : 0;
       person.spurt = person.streak >= 3;
-      person.deltaMeters = distanceFor(result.correct, result.elapsedMs, limit, person.streak);
+      person.deltaMeters = mediaFailed ? 0 : distanceFor(result.correct, result.elapsedMs, limit, person.streak);
       person.meters += person.deltaMeters;
       return { id: person.id, correct: result.correct, elapsedMs: result.elapsedMs,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
