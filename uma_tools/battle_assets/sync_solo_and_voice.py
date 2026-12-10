@@ -230,6 +230,7 @@ def build_voices(args, roster, numbers, names_by_number, audio_root, records, si
     if args.voice_ids:
         stats["dropped_missing_translation"] = 0
     voices = []
+    measured_short = []
     seen = set()
     kept_by_number = Counter()
     index = name_index(roster)
@@ -278,24 +279,49 @@ def build_voices(args, roster, numbers, names_by_number, audio_root, records, si
         category = category if category in CATEGORIES else "other"
         path = f"voice/{number}/{category}/{identifier}.mp3"
         duration = voice_duration(record)
+        voice = {"id": identifier, "chara_num_id": number, "character_id": identity,
+                 "category": category, "audio_path": path, "duration_sec": duration,
+                 "japanese": japanese, "chinese": chinese}
         if not args.bootstrap_manifest:
             source = source_at(audio_root, record.get("audio_url") or raw_path)
             target = args.out_dir / path
             sync_mp3(source, target)
             if duration is None:
                 duration = audio_duration(target)
+                voice["duration_sec"] = duration
             if duration < 1.2:
                 target.unlink()
+                measured_short.append(voice)
                 stats["dropped_short_or_grunt"] += 1
                 continue
-        voices.append({"id": identifier, "chara_num_id": number, "character_id": identity,
-                       "category": category, "audio_path": path, "duration_sec": duration,
-                       "japanese": japanese, "chinese": chinese})
+        voices.append(voice)
         kept_by_number[number] += 1
         if single_character and kept_by_number[number] == args.voice_per_character:
             break
     stats["kept"] = len(voices)
-    return stats, voices
+    return stats, voices, measured_short
+
+
+def voice_identity(voice):
+    return voice["id"], voice["audio_path"], voice.get("japanese")
+
+
+def reuse_measured_voice_data(stats, voices, previous):
+    durations = {voice_identity(row): row["duration_sec"] for row in previous.get("voices", [])
+                 if isinstance(row.get("duration_sec"), (int, float)) and row["duration_sec"] >= 1.2}
+    short = {voice_identity(row): row.get("duration_sec") for row in previous.get("measured_short", [])}
+    playable, excluded = [], []
+    for voice in voices:
+        identity = voice_identity(voice)
+        if voice["duration_sec"] is None and identity in short:
+            excluded.append({**voice, "duration_sec": short[identity]})
+            continue
+        if voice["duration_sec"] is None:
+            voice["duration_sec"] = durations.get(identity)
+        playable.append(voice)
+    stats["dropped_short_or_grunt"] += len(excluded)
+    stats["kept"] = len(playable)
+    return playable, excluded
 
 
 def table(root, value):
@@ -623,29 +649,23 @@ def main():
                     return build_voices(args, roster, numbers, names, audio_root, records,
                                         single_character=bool(args.voice_per_character))
 
-                stats, voices = Counter(), []
+                stats, voices, measured_short = Counter(), [], []
                 with ThreadPoolExecutor(max_workers=args.jobs) as executor:
                     chosen = [row for row in mirror if not args.voice_ids or int(row["id"]) in args.voice_ids]
-                    for counts, rows in executor.map(build_character, chosen):
+                    for counts, rows, excluded in executor.map(build_character, chosen):
                         stats.update(counts)
                         voices.extend(rows)
+                        measured_short.extend(excluded)
             else:
                 if not location:
                     records = mirror_voice_records(base, mirror)
-                stats, voices = build_voices(args, roster, numbers, names, audio_root, records)
+                stats, voices, measured_short = build_voices(args, roster, numbers, names, audio_root, records)
             manifest = args.manifest_dir / "voice_manifest.json"
             if args.bootstrap_manifest and manifest.is_file():
-                previous = {
-                    (row["id"], row["audio_path"], row.get("japanese")): row["duration_sec"]
-                    for row in read_json(manifest).get("voices", [])
-                    if isinstance(row.get("duration_sec"), (int, float)) and row["duration_sec"] >= 1.2
-                }
-                for row in voices:
-                    if row["duration_sec"] is None:
-                        row["duration_sec"] = previous.get((row["id"], row["audio_path"], row.get("japanese")))
+                voices, measured_short = reuse_measured_voice_data(stats, voices, read_json(manifest))
             write_manifest(manifest, index_only=args.bootstrap_manifest,
                            limited=bool(args.limit or args.voice_ids or args.voice_per_character),
-                           cleaning_stats=stats, voices=voices)
+                           cleaning_stats=stats, voices=voices, measured_short=measured_short)
             print(f"语音清洗统计 {json.dumps(stats)}")
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             print(f"语音同步未完成：{error}", file=sys.stderr)

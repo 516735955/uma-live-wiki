@@ -16,7 +16,7 @@ python3 uma_tools/battle_assets/sync_umadle_3d.py --all --out-dir "$BATTLE_ASSET
 
 可用`--manifest-dir`指定清单目录。脚本复用已下载的资源，HTTP支持Range时从`.part`续传。批量同步遇到下载失败会返回非零状态，重跑时复用已成功完成的文件。
 
-使用公开镜像时省略`--source-dir "$BATTLE_SOURCE"`。生产同步用音频时长剔除不足 1.2 秒的录音。公开语音目录缺失时长的条目在纯索引里保留为空，落盘时补测。
+使用公开镜像时省略`--source-dir "$BATTLE_SOURCE"`。生产同步剔除不足 1.2 秒的录音，保留由实际音频筛出的短录音记录到 `measured_short`。重新生成纯索引时，同一条音频复用已知时长和测长筛选结果。新出现且缺少时长的录音要等落盘后补测。
 
 ## 本地试玩包
 

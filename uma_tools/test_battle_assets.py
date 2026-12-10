@@ -134,6 +134,9 @@ class SoloTests(unittest.TestCase):
                 with wave.open(str(source / file), "wb") as audio:
                     audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
                     audio.writeframes(b"\x00\x10" * 32000)
+            with wave.open(str(source / "short.wav"), "wb") as audio:
+                audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                audio.writeframes(b"\x00\x10" * 4800)
             (source / "live_catalog.json").write_text(json.dumps({"songs": [{
                 "live_id": "1001", "title": "うまぴょい伝説", "oke_path": "ok.wav",
                 "part": [{"time": 0, "center": 1}, {"time": 2000, "center": 2}],
@@ -144,8 +147,9 @@ class SoloTests(unittest.TestCase):
             voice = {"id": "42", "chara_num_id": 1001, "category": "home",
                      "japanese": "明日も一緒に走ろう", "audio_path": "voice.wav"}
             jsonl = source / "voice_text_translations.jsonl"
-            jsonl.write_text(json.dumps(voice) + "\n" + json.dumps({**voice, "id": "43", "chinese": "大家好，我叫小特"}) + "\n",
-                             encoding="utf-8")
+            voice_rows = [voice, {**voice, "id": "43", "chinese": "大家好，我叫小特"},
+                          {**voice, "id": "44", "audio_path": "short.wav"}]
+            jsonl.write_text("".join(json.dumps(row) + "\n" for row in voice_rows), encoding="utf-8")
             run = functools.partial(subprocess.run, check=True, capture_output=True, text=True)
             command = [sys.executable, str(script), "--out-dir", str(out), "--manifest-dir", str(manifests)]
             run([*command, "--build-from-jsonl", str(jsonl)])
@@ -163,6 +167,11 @@ class SoloTests(unittest.TestCase):
             previous = [path.stat().st_mtime_ns for path in targets]
             run([*command, "--source-dir", str(source)])
             self.assertEqual(previous, [path.stat().st_mtime_ns for path in targets])
+            run([*command, "--build-from-jsonl", str(jsonl)])
+            rebuilt = read_json(manifests / "voice_manifest.json")
+            self.assertEqual(rebuilt["voices"], [voice])
+            self.assertEqual(rebuilt["cleaning_stats"]["dropped_short_or_grunt"], 1)
+            self.assertEqual([row["id"] for row in rebuilt["measured_short"]], ["v-1001-44"])
 
 
 class ResourceTests(unittest.TestCase):
