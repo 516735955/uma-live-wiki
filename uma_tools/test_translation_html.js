@@ -19,7 +19,18 @@ async function main() {
   assert(translationFactsMatch('2026/11/16 12:00', '2026/11/1612:00'), 'a full source date keeps its time boundary');
   assert(!translationFactsMatch('2026/11/16 12:00', '2026/11/1612:01'), 'changed minutes in a full date are rejected');
   assert(translationFactsMatch('2026年12月6日', '2026/12/06'));
+  assert(translationFactsMatch('10円以上', '至少10日元'));
+  assert(translationFactsMatch('1時間30分', '1小时30分钟'));
+  const { untranslatedJapanese } = require('./translation-facts');
+  assert(untranslatedJapanese('東京で勝利した。', '东京で胜利した。'));
+  assert(!untranslatedJapanese('「夢のため」を発表しました。', '发布了《夢のため》。'));
   for (const [source, target] of [
+    ['100万円', '100日元'],
+    ['5分', '5小时'],
+    ['10頭', '10位骑手'],
+    ['100円を10人に', '100人各10日元'],
+    ['売上が20%増加', '销量下降20%'],
+    ['約10人', '正好10人'],
     ['最大50個', '至少50个'],
     ['1回限り', '1次不限'],
     ['5,000円', '5000美元'],

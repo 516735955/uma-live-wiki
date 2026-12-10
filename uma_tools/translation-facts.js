@@ -32,27 +32,64 @@ function restoreDateBoundaries(source, translated) {
 }
 
 const quantitativeTerms = [
-  [/最大|上限|最多|不超过|(?<=\d)以下/g, 'maximum'],
-  [/最小|最低|至少|不低于|(?<=\d)以上/g, 'minimum'],
+  [/最大|上限|最多|不超过|以下/g, 'maximum'],
+  [/最小|最低|至少|不低于|以上/g, 'minimum'],
   [/回限り|回限定|次为限|次限定|限(?:抽|购|用)?\s*(?=\d)|(?<=\d)次为止/g, 'limit'],
   [/不限(?:次数)?|無制限|制限なし/g, 'unlimited'],
   [/円|日[元圆]|JPY/gi, 'JPY'],
   [/ドル|美元|USD/gi, 'USD'],
   [/ポンド|英镑|GBP/gi, 'GBP'],
   [/ユーロ|欧元|EUR/gi, 'EUR'],
-  [/%\s*(?:アップ|上调|提高|提升|增加)|(?:提高|提升|上调|增加)\s*\d+(?:\.\d+)?\s*%/gi, 'percent-up'],
-  [/%\s*(?:ダウン|下调|降低|减少)|(?:降低|下调|减少)\s*\d+(?:\.\d+)?\s*%/gi, 'percent-down'],
+  [/%\s*(?:アップ|上调|提高|提升|増加|增加|上昇)|(?:提高|提升|上调|增加|上涨|上升)\s*\d+(?:\.\d+)?\s*%/gi, 'percent-up'],
+  [/%\s*(?:ダウン|下调|降低|減少|减少|低下)|(?:降低|下降|下调|减少)\s*\d+(?:\.\d+)?\s*%/gi, 'percent-down'],
   [/日本時間|日本时间|\bJST\b|(?:UTC|GMT)\+0?9\b/gi, 'UTC+9'],
   [/北京时间|北京時間|(?:UTC|GMT)\+0?8\b/gi, 'UTC+8'],
   [/(?<![A-Za-z])(?:UTC|GMT)(?!\s*[+-]?\d|[A-Za-z])/gi, 'UTC'],
 ];
 
+// Compare the unit attached to each written quantity, including currency multipliers.
+const units = [
+  ['日[元圆圓]|円|JPY', 'JPY'], ['ドル|美元|USD', 'USD'], ['ユーロ|欧元|EUR', 'EUR'],
+  ['ポンド|英镑|GBP', 'GBP'], ['頭|头|匹', 'horse'], ['人|名|位', 'person'],
+  ['時間|小时|小時', 'hour'], ['分間|分钟|分鐘|分(?!之)', 'minute'], ['秒間|秒', 'second'],
+  ['キロメートル|公里|千米|km\\b', 'km'], ['メートル|米|m\\b', 'm'],
+  ['着|名次', 'placing'], ['回|次', 'times'], ['個|个', 'item'],
+];
+const unitsPattern = units.map(([pattern]) => '(' + pattern + ')').join('|');
+const quantityPattern = new RegExp('(\\d+(?:[.,]\\d+)*)\\s*([千万萬億亿]?)\\s*(?:' + unitsPattern + ')', 'gi');
+
+function quantities(value) {
+  const text = visible(value).replace(/(?<=\d)[,，](?=\d{3}(?:\D|$))/g, '');
+  return Array.from(text.matchAll(quantityPattern), match => {
+    const unit = units[match.slice(3).findIndex(Boolean)][1];
+    const scale = match[2].replace('萬', '万').replace('億', '亿');
+    // Chinese places take the ordinal 第, as in 第1名.
+    const place = unit === 'person' && text[match.index - 1] === '第';
+    return [match[1], scale, place ? 'placing' : unit].join(':');
+  }).join('|');
+}
+
+function bounds(value) {
+  const text = visible(value).replace(/(?<=\d)[,，](?=\d{3}(?:\D|$))/g, '');
+  const facts = [];
+  for (const match of text.matchAll(/\d+(?:\.\d+)?/g)) {
+    const before = text.slice(0, match.index);
+    const after = text.slice(match.index + match[0].length).replace(/^\s*(?:万円|万日元|日元|円|元|個|个|頭|匹|人|名|回|次|歳|岁|%|件|枚|张)?\s*/, '');
+    if (/(?:最多|最大|上限(?:为)?|不超过)\s*$/.test(before) || /^以下/.test(after)) facts.push('max:' + match[0]);
+    if (/(?:至少|最少|最低|不低于)\s*$/.test(before) || /^以上/.test(after)) facts.push('min:' + match[0]);
+    if (/(?:约|約|大约|大概)\s*$/.test(before) || /^(?:程度|左右)/.test(after)) facts.push('approx:' + match[0]);
+  }
+  return facts.join('|');
+}
+
 function translationFactsMatch(source, translated) {
   const candidate = restoreDateBoundaries(source, translated);
   if (numericFacts(source) !== numericFacts(candidate)) return false;
-  if (!/\d|ZXQNAME/i.test(visible(source))) return true;
+  if (quantities(source) !== quantities(candidate)) return false;
+  if (bounds(source) !== bounds(candidate)) return false;
+  if (!/\d|[千万萬億亿]|ZXQNAME/i.test(visible(source))) return true;
   const signature = value => quantitativeTerms.flatMap(([pattern, kind]) =>
-    Array.from(visible(value).matchAll(pattern), match => [match.index, kind])).sort((x, y) => x[0] - y[0]).map(x => x[1]).join('|');
+    Array.from(visible(value).matchAll(pattern), () => kind)).sort().join('|');
   return signature(source) === signature(candidate);
 }
 function starFactsMatch(source, translated) {
@@ -63,8 +100,11 @@ function starFactsMatch(source, translated) {
 }
 
 function untranslatedJapanese(source, translated) {
-  return (source === translated && /[\u3040-\u30ff]/.test(source)) ||
-    /ございます|いたします|ください|されます|しました|となります|のとおり|お知らせ|において|について|により|のため/.test(visible(translated));
+  // A retained Japanese work title may include particles or a verb ending.
+  const text = visible(translated).replace(/[《「『]([^》」』]+)[》」』]/g, (whole, name) =>
+    String(source).includes(name) ? '' : whole);
+  return (source === translated && /[\u3040-\u30ff]/.test(text)) ||
+    /ございます|いたします|ください|されます|しました|となります|のとおり|お知らせ|において|について|により|のため|[ぁ-ん一-龯](?:した|された|している|である|だった)(?=[。！？、\s]|$)/.test(text);
 }
 
 module.exports = { translationFactsMatch, restoreDateBoundaries, starFactsMatch, untranslatedJapanese };

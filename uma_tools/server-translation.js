@@ -639,6 +639,11 @@ exports.createService = function (deps) {
     if (lang === 'en') {
       if (!terms.english) terms.english = deps.createTerms(deps.loadTerms(deps.ROOT, { english: true }));
       terms = terms.english;
+    } else if (/シンデレラグレイ/.test(detail.title || '') && /クール/.test((detail.title || '') + (detail.message || ''))) {
+      if (!terms.cinderellaGray) terms.cinderellaGray = deps.createTerms([
+        ...deps.loadTerms(deps.ROOT), { ja: '第1クール', zh: '上半季' }, { ja: '第2クール', zh: '下半季' },
+      ].sort((a, b) => b.ja.length - a.ja.length));
+      terms = terms.cinderellaGray;
     } else if (/ぱかライブ|PakaLive/.test(detail.title || '') || /公式生配信番組/.test(detail.message || '')) {
       if (!terms.broadcast) terms.broadcast = deps.createTerms([
         ...deps.loadTerms(deps.ROOT), { ja: '出走者', zh: '出演阵容' },

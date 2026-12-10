@@ -14,6 +14,7 @@ const {run} = require('./localize_events');
     fs.mkdirSync(path.join(root, 'data'), {recursive:true});
     fs.writeFileSync(path.join(root, 'data/character_index_data.js'), 'window.CHAR_INDEX = [];');
     write('anime/works.json', {works:[]});
+    write('albums.json', []);
     write('voice_actor_profiles.json', {voice_actors:[]});
     write('events_catalog.json', {series:[], events:[
       {id:'reviewed', title_ja:'番組の紹介', summary_ja:'紹介です'},
