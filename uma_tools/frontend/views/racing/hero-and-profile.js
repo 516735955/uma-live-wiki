@@ -54,8 +54,8 @@ export const heroTemplate = `
           <a v-else class="racing-action-btn" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </template>
       </div>
-      <div v-if="racingSources.length && racingKind!=='races'" class="hero-chip-row racing-action-row racing-reference-sources">
-        <a v-for="source in racingSources" :key="source.url" class="racing-action-btn" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
+      <div v-if="racingReferenceSources.length" class="hero-chip-row racing-action-row racing-reference-sources">
+        <a v-for="source in racingReferenceSources" :key="source.url" class="racing-action-btn" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
       </div>
     </div>
     <aside v-if="racingHorseVideos.length" class="hero-video-aside">

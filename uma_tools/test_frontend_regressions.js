@@ -873,13 +873,15 @@ async function racingRecoveryRegressions() {
   for(const path of ['racing-people/rider?role=jockey','horses/rider?']) {
     location.href='http://localhost/zh-Hans/database/'+path+'&tab=records&result=1';
     await state.loadRacingRoute();
+    const riding = path.startsWith('racing-people');
     const options=Array.from(state.racingRecordOptions.value.result,option=>option.value);
     assert.deepStrictEqual(options.slice(0,2),['1','12']);
-    assert.deepStrictEqual(new Set(options.slice(2)),new Set(['取消','中止','除外']));
+    assert.deepStrictEqual(new Set(options.slice(2)),new Set(riding ? ['中止'] : ['取消','中止','除外']));
     assert.strictEqual(state.racingRecords.value.length,1,'existing result=1 links still select first place');
     state.racingRecordPlace.value='取消';
     state.racingRecordSearch();
-    assert.strictEqual(state.racingRecords.value[0].place,'取消');
+    if (riding) assert.strictEqual(state.racingRecords.value.length, 0, 'a withdrawal cannot appear as a ride');
+    else assert.strictEqual(state.racingRecords.value[0].place,'取消');
     assert.strictEqual(new URL(state.racingPath.value,location).searchParams.get('result'),'取消');
   }
   requestResult=pending.promise;

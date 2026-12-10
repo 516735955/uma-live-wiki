@@ -32,7 +32,7 @@ export const bindings = [
   'racingMoney', 'racingResultMissing', 'racingCardParents', 'racingPrizesOpen', 'racingTogglePrizes',
   'racingSummaryOpen', 'racingToggleSummary', 'racingTargetId',
   'racingDirectoryTags', 'racingOriginalNameList',
-  'racingThumbFallback', 'racingTrackModel', 'racingReplaySources',
+  'racingThumbFallback', 'racingTrackModel', 'racingReplaySources', 'racingReferenceSources',
   'racingRecordFinishInput', 'racingFailedCover', 'racingCover',
   'racingHeroFacts', 'racingProfileFacts', 'racingProfileParagraphs', 'racingProfileChapters',
   'pedigreeStatus', 'pedigreeError',

@@ -321,6 +321,8 @@ export function createRacing(deps) {
     return sources;
   });
   const racingReplaySources = deps.computed(() => racingKind.value === 'races' ? racingSources.value.filter(isRaceReplay) : []);
+  const racingReferenceSources = deps.computed(() => racingSources.value.filter(source =>
+    racingKind.value !== 'races' || !isRaceReplay(source)));
 
   const racingAnime = deps.computed(() => {
     const groups = new Map();
@@ -607,9 +609,8 @@ export function createRacing(deps) {
       }
       if (id && !data.item) throw new Error('未找到这条资料');
       if (data.item?.roles?.length && !data.item.roles.includes(racingRole.value)) racingRole.value = data.item.roles[0];
-      racingRecordDecade.value = '';
       if (racingKind.value === 'people' && racingRole.value !== 'jockey') {
-        racingRecordQuery.value = ''; racingRecordHorse.value = ''; racingRecordYear.value = ''; racingRecordPlace.value = ''; racingRecordPage.value = 1;
+        racingRecordQuery.value = ''; racingRecordHorse.value = ''; racingRecordYear.value = ''; racingRecordDecade.value = ''; racingRecordPlace.value = ''; racingRecordPage.value = 1;
       }
       if (data.item) normalizeDetailTab();
       if (racingKind.value !== 'horses' || racingTab.value !== 'profile' || !data.item?.honors?.some(honor => honor.id === racingHonorId.value)) racingHonorId.value = '';
@@ -886,10 +887,16 @@ export function createRacing(deps) {
     return { columns, rows, plain };
   }
 
+  const racingRecordSource = deps.computed(() => {
+    const rows = racingContent.value?.records || [];
+    if (racingKind.value !== 'people' || racingRole.value !== 'jockey') return rows;
+    return rows.filter(row => row.started !== false &&
+      !['取消', '除外', '竞走除外', '出走取消', '未出赛', '退赛'].includes(String(row.place || '').trim()));
+  });
   const racingRecordOptions = deps.computed(() => ({
-    year: [...new Set((racingContent.value?.records || []).map(row => (row.date || '').slice(0, 4)).filter(Boolean))].sort().reverse(),
-    horse: [...new Map((racingContent.value?.records || []).filter(row => row.horse_id).map(row => [row.horse_id, { value: row.horse_id, label: row.horse }])).values()],
-    result: [...new Set((racingContent.value?.records || []).map(row => String(row.place ?? '').trim()).filter(value => value && !['-', '—'].includes(value)))].sort((a, b) => {
+    year: [...new Set(racingRecordSource.value.map(row => (row.date || '').slice(0, 4)).filter(Boolean))].sort().reverse(),
+    horse: [...new Map(racingRecordSource.value.filter(row => row.horse_id).map(row => [row.horse_id, { value: row.horse_id, label: row.horse }])).values()],
+    result: [...new Set(racingRecordSource.value.map(row => String(row.place ?? '').trim()).filter(value => value && !['-', '—'].includes(value)))].sort((a, b) => {
       const an = /^\d+$/.test(a), bn = /^\d+$/.test(b);
       return an && bn ? Number(a) - Number(b) : an ? -1 : bn ? 1 : a.localeCompare(b, 'zh-Hans');
     }).map(value => ({ value, label: /^\d+$/.test(value) ? `第 ${value} 名` : value })),
@@ -897,9 +904,7 @@ export function createRacing(deps) {
   const racingRecordDecades = deps.computed(() => [...new Set(racingRecordOptions.value.year.map(y => Math.floor(Number(y) / 10) * 10).filter(Boolean))].sort((a, b) => b - a));
   const racingRecordFiltered = deps.computed(() => {
     const dec = racingRecordDecade.value ? Number(racingRecordDecade.value) : 0;
-    return (racingContent.value?.records || []).filter(row => {
-      if (racingKind.value === 'people' && racingRole.value === 'jockey' &&
-          (row.started === false || ['取消', '除外', '竞走除外', '出走取消', '未出赛', '退赛'].includes(String(row.place || '').trim()))) return false;
+    return racingRecordSource.value.filter(row => {
       const yr = Number((row.date || '').slice(0, 4)) || 0;
       return (!searchText(racingRecordQuery.value) || (window.UmaSearch?.includes
         ? window.UmaSearch.includes([row.race, row.event_name, row.horse, row.winner, row.course, row.jockey].map(searchText), searchText(racingRecordQuery.value))
@@ -1004,7 +1009,7 @@ export function createRacing(deps) {
     racingCardPedigreeFilter, racingToggleCardPedigreeExpand,
     racingCardGraph, racingCardHoverKey, racingCardActiveNodeSet, racingCardEdgeActive,
     racingCardSex, racingCardCoreFacts,
-    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileChapters, racingSources, racingReplaySources,
+    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileChapters, racingSources, racingReplaySources, racingReferenceSources,
     racingDirectoryTags, racingOriginalNameList, racingThumbFallback, racingTrackModel,
     racingCardId, racingCardError, racingCardLoading, racingCardStack, racingCardBack,
     racingPedigreeError, racingFiltered, racingRecordsFiltered, racingSectionLabel, racingClearQuery, racingClearSearch, racingClearRecords,
