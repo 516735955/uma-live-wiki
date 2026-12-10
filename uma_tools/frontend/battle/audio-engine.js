@@ -145,6 +145,18 @@ export class BattleAudioEngine {
     for (const url of urls) void this.load(url, true).catch(() => {});
   }
 
+  async prepare({ tracks, oke, seconds }, onProgress) {
+    const urls = [...tracks, ...(oke ? [oke] : [])];
+    let ready = 0;
+    await Promise.all(urls.map(async url => {
+      const buffer = await this.load(url, true);
+      const entry = this.cache.get(url);
+      const offset = entry?.sliced ? 0 : entry?.startSec || 0;
+      if (!entry || buffer.duration - offset < seconds - 0.02) throw new Error('试听片段不完整');
+      onProgress?.(++ready / urls.length);
+    }));
+  }
+
   load(url, prefetch = false) {
     const cached = this.cache.get(url);
     if (cached?.pending || cached?.expires > Date.now()) {
@@ -162,6 +174,7 @@ export class BattleAudioEngine {
       if (stale) stale[1].controller.abort();
       else return Promise.reject(new Error('音频正在准备，请稍候'));
     }
+    const timeout = setTimeout(() => controller.abort(), 12000);
     entry.promise = this.fetcher(prefetch ? url + '&prefetch=1' : url, {
       credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
     })
@@ -193,12 +206,17 @@ export class BattleAudioEngine {
       }).catch(error => {
         if (this.cache.get(url) === entry) this.evict(url);
         throw error;
-      });
+      }).finally(() => clearTimeout(timeout));
     this.cache.set(url, entry);
     return entry.promise;
   }
 
-  async playbackTrack(url, revision) {
+  async playbackTrack(url, revision, prepared = false) {
+    if (prepared) {
+      const entry = this.cache.get(url);
+      if (!entry || entry.pending) throw new Error('试听需要重新准备');
+      return { buffer: await entry.promise, signedStart: entry.startSec, sliced: entry.sliced };
+    }
     const wasPrefetched = this.cache.get(url)?.prefetched;
     let buffer;
     try { buffer = await this.load(url); }
@@ -224,7 +242,7 @@ export class BattleAudioEngine {
     return { buffer, signedStart: entry?.startSec, sliced: entry?.sliced, activation: entry?.activation };
   }
 
-  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded } = {}) {
+  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded, prepared = false } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
     this.resetPlayback(new Set([...tracks, oke]));
     const revision = this.revision;
@@ -234,8 +252,8 @@ export class BattleAudioEngine {
     let audio, backing;
     try {
       [audio, backing] = await Promise.all([
-        Promise.all(tracks.map(track => typeof track === 'string' ? this.playbackTrack(track, revision) : { buffer: track })),
-        typeof oke === 'string' ? this.playbackTrack(oke, revision).catch(() => undefined) : { buffer: oke },
+        Promise.all(tracks.map(track => typeof track === 'string' ? this.playbackTrack(track, revision, prepared) : { buffer: track })),
+        typeof oke === 'string' ? this.playbackTrack(oke, revision, prepared) : { buffer: oke },
       ]);
     } catch (error) {
       if (revision !== this.revision) return null;

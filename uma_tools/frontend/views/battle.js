@@ -319,7 +319,6 @@ export const component = {
           <!-- LISTENING / ANSWERING CONTENT -->
           <div v-if="phase === 'finish'" class="bg-deck-finish" role="status" aria-live="polite">
             <strong>冲线完成！</strong>
-            <span>正在整理本局战绩…</span>
             <button type="button" class="bg-btn-primary" @click="showFinishedResult">跳过冲线，查看复盘 →</button>
           </div>
 
@@ -451,7 +450,7 @@ export const component = {
             </template>
 
             <button type="button" class="bg-btn-primary bg-next-btn" @click="advanceNextSoloRound">
-              {{ run.status === 'finished' ? (run.config.play === 'race' ? '跳过冲线，查看复盘 →' : '查看复盘 →') : '下一题 →' }}
+              {{ run.status === 'finished' ? '冲线 →' : '下一题 →' }}
             </button>
           </div>
 
@@ -463,12 +462,15 @@ export const component = {
 
         <!-- Dedicated 3D Companion Seat (Right of Stage Deck, Never Overlaps Choices!) -->
         <aside class="bg-arena-pet" :class="{ 'bg-solo-finish': phase === 'finish' }">
-          <div ref="arenaPetEl" class="bg-pet-canvas" :class="{ 'is-finish-run': phase === 'finish' || (run?.status === 'finished' && run?.config?.play === 'race') }"></div>
+          <div ref="arenaPetEl" class="bg-pet-canvas" :class="{ 'is-finish-run': phase === 'finish' }" :style="{ visibility: pendingPortraits.length ? 'hidden' : 'visible' }"></div>
+          <div v-if="pendingPortraits.length" class="bg-pet-portraits" :class="{ 'is-finish-run': phase === 'finish' }">
+            <img v-for="ch in pendingPortraits" :key="ch.id" :src="ch.av" :alt="ch.zh || ch.ja">
+          </div>
         </aside>
       </div>
 
       <!-- Bottom Row: Answer Deck (STAYS IN PLACE ON REVEAL!) -->
-      <div class="bg-answer-deck">
+      <div v-if="phase !== 'finish'" class="bg-answer-deck">
         <div v-if="run.config.answerMode === 'choice'" class="bg-choices" :class="{ 'is-loading': audioLoading }">
           <button v-for="(opt, idx) in displayQuestion.options" :key="opt.id" type="button"
             class="bg-choice" :class="['k-' + (idx + 1), optionStateClass(opt.id)]"

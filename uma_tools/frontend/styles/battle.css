@@ -925,11 +925,21 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
 }
 
 .bg-arena-pet {
+  position: relative;
   height: 224px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+.bg-pet-portraits {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.bg-pet-portraits img { width: min(40%, 98px); aspect-ratio: 1; border-radius: 50%; }
 
 .bg-audio-recovery {
   position: absolute;
@@ -950,7 +960,7 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
 .bg-deck-finish { min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
 .bg-deck-finish strong { font-size: clamp(22px, 3vw, 34px); color: var(--turf); }
 .bg-deck-finish span { color: var(--ink-2); font-size: 13px; }
-.bg-pet-canvas.is-finish-run {
+.bg-arena-pet .is-finish-run {
   animation: bgFinishRun 1100ms cubic-bezier(.2,.75,.2,1) both;
 }
 .bg-solo-finish { position: relative; overflow: hidden; }

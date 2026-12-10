@@ -254,6 +254,11 @@ export class BattleStage3D {
     const seq = ++this.loadSeq;
     const actorLimit = this.mode === 'trophy' ? 3 : this.mode === 'duo' ? 2 : 1;
     const list = (specs || []).filter(s => s?.modelUrl).slice(0, actorLimit);
+    if (list.length && this.mode !== 'trophy' && list.length === this.actors.length &&
+        list.every((spec, index) => spec.id === this.actors[index].id)) {
+      this.setMood(list[0].expression, list[0].animUrl);
+      return;
+    }
     const loaded = await Promise.all(list.map(async (spec, index) => {
       try {
         const gltf = await this.parseGlbUrl(spec.modelUrl);
