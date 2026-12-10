@@ -1,6 +1,5 @@
 import * as THREE from '/uma_tools/vendor/three/three.module.min.js';
 import { GLTFLoader } from '/uma_tools/vendor/three/GLTFLoader.js';
-import { OrbitControls } from '/uma_tools/vendor/three/OrbitControls.js';
 import { mergeVertices } from '/uma_tools/vendor/three/BufferGeometryUtils.js';
 import { loadBattleAsset } from '/uma_tools/frontend/battle/asset-cache.js';
 
@@ -155,7 +154,7 @@ export class BattleStage3D {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: this.mode === 'trophy' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.setSize(w, h);
+    this.renderer.setSize(w, h, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.container.replaceChildren(this.renderer.domElement);
 
@@ -171,32 +170,29 @@ export class BattleStage3D {
     this.shadowDisc = createSoftShadowDisc(this.mode === 'trophy' ? 1.35 : 0.48);
     this.scene.add(this.shadowDisc);
 
-    if (this.mode === 'trophy') {
-      this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-      this.controls.enableDamping = true;
-      this.controls.dampingFactor = 0.08;
-      this.controls.enablePan = false;
-      this.controls.minDistance = 2.1;
-      this.controls.maxDistance = 5.4;
-      this.controls.maxPolarAngle = Math.PI * 0.54;
-      this.controls.target.set(0, 0.56, 0);
-      this.controls.update();
-    } else {
-      this.camera.lookAt(0, 0.56, 0);
-    }
-
+    this.focused = null;
+    this.ray = new THREE.Raycaster();
     this.onPointerMove = event => {
-      const wWin = Math.max(1, window.innerWidth);
-      const hWin = Math.max(1, window.innerHeight);
-      this.pointer.x = (event.clientX / wWin) * 2 - 1;
-      this.pointer.y = -(event.clientY / hWin) * 2 + 1;
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      this.pointer.x = THREE.MathUtils.clamp((event.clientX - rect.left) / rect.width * 2 - 1, -1, 1);
+      this.pointer.y = THREE.MathUtils.clamp(1 - (event.clientY - rect.top) / rect.height * 2, -1, 1);
     };
-    this.onClick = () => {
-      if (!this.actors.length) return;
-      for (const actor of this.actors) actor.hop = 1;
-      this.onTap?.();
+    this.onClick = event => {
+      this.onPointerMove(event);
+      this.ray.setFromCamera(this.pointer, this.camera);
+      const hit = this.ray.intersectObjects(this.actors.map(actor => actor.root), true)[0];
+      let target = hit?.object;
+      while (target && !target.userData.battleActor) target = target.parent;
+      const actor = target?.userData.battleActor;
+      if (this.mode === 'trophy') {
+        this.focused = actor === this.focused ? null : actor || null;
+        this.resize();
+      }
+      if (actor) { actor.hop = 1; this.onTap?.(actor.id); }
     };
-    window.addEventListener('pointermove', this.onPointerMove, { passive: true });
+    this.resize();
+    this.renderer.domElement.addEventListener('pointermove', this.onPointerMove, { passive: true });
     this.renderer.domElement.addEventListener('click', this.onClick);
 
     if (window.ResizeObserver) {
@@ -239,14 +235,20 @@ export class BattleStage3D {
     const w = Math.max(96, this.container.clientWidth || 200);
     const h = Math.max(96, this.container.clientHeight || 220);
     this.camera.aspect = w / h;
+    const count = this.focused ? 1 : Math.max(1, this.actors.length);
+    const halfWidth = count === 3 ? 1.48 : count === 2 ? 1.04 : 0.60;
+    const distance = Math.max(0.77, halfWidth / this.camera.aspect) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) + 0.16;
+    const x = this.focused?.wrapper.position.x || 0;
+    this.camera.position.set(x, 0.72, distance);
+    this.camera.lookAt(x, 0.64, 0);
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
+    this.renderer.setSize(w, h, false);
   }
 
   async parseGlbUrl(url) {
     const buffer = await loadBattleAsset(url);
     return new Promise((resolve, reject) => {
-      this.loader.parse(buffer.slice(0), '', resolve, reject);
+      this.loader.parse(buffer, '', resolve, reject);
     });
   }
 
@@ -261,7 +263,7 @@ export class BattleStage3D {
     }
     const loaded = await Promise.all(list.map(async (spec, index) => {
       try {
-        const gltf = await this.parseGlbUrl(spec.modelUrl);
+        const [gltf] = await Promise.all([this.parseGlbUrl(spec.modelUrl), spec.animUrl && this.loadClip(spec.animUrl)]);
         if (this.disposed || seq !== this.loadSeq) { disposeObject(gltf.scene); return null; }
         const root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
@@ -316,7 +318,10 @@ export class BattleStage3D {
         });
 
         const mixer = new THREE.AnimationMixer(root);
+        const limbs = ['Thigh_L', 'Thigh_R', 'Knee_L', 'Knee_R', 'Arm_L', 'Arm_R'].map(name => root.getObjectByName(name));
         const actor = {
+          characterId: spec.characterId,
+          limbs, previousPose: limbs.map(() => 0),
           id: spec.id || String(index),
           wrapper,
           root,
@@ -333,6 +338,7 @@ export class BattleStage3D {
           mood: spec.expression || 'normal',
           phase: index * 1.15,
         };
+        wrapper.userData.battleActor = actor;
         this.applyExpression(actor, actor.mood);
         if (spec.animUrl) await this.applyAnimation(actor, spec.animUrl);
         return actor;
@@ -346,19 +352,27 @@ export class BattleStage3D {
       return;
     }
     this.clearActors();
+    this.focused = null;
     this.actors = loaded.filter(Boolean);
+    this.resize();
     for (const actor of this.actors) this.scene.add(actor.wrapper);
+    if (!this.disposed) this.renderer.render(this.scene, this.camera);
+  }
+
+  loadClip(url) {
+    if (!clipCache.has(url)) {
+      clipCache.set(url, loadBattleAsset(url).then(parseUmac).catch(() => {
+        clipCache.delete(url);
+        return null;
+      }));
+    }
+    return clipCache.get(url);
   }
 
   async applyAnimation(actor, animUrl) {
     if (!actor || !animUrl) return;
     try {
-      let clip = clipCache.get(animUrl);
-      if (!clip) {
-        const buf = await loadBattleAsset(animUrl);
-        clip = parseUmac(buf);
-        if (clip) clipCache.set(animUrl, clip);
-      }
+      const clip = await this.loadClip(animUrl);
       if (!clip || this.disposed) return;
       actor.action?.fadeOut(0.2);
       actor.action = actor.mixer.clipAction(clip);
@@ -369,6 +383,7 @@ export class BattleStage3D {
   applyExpression(actor, exprId) {
     const expr = EXPRESSIONS.find(item => item.id === exprId) || EXPRESSIONS[0];
     actor.mood = expr.id;
+    actor.motionStart = this.clock.elapsedTime;
     // Keep cheek overlay planes disabled so light-background cheek textures never show as pale rectangles
     for (const mat of actor.cheekMats) mat.opacity = 0;
     for (const map of actor.uvMats.eye) map.offset.set(expr.eye[0], expr.eye[1]);
@@ -408,10 +423,22 @@ export class BattleStage3D {
     if (document.hidden) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
-    this.controls?.update();
+
 
     for (const actor of this.actors) {
+      actor.limbs.forEach((bone, i) => { if (bone) bone.rotation.x -= actor.previousPose[i]; });
       actor.mixer.update(dt);
+      const age = t - (actor.motionStart ?? t);
+      actor.motionStart ??= t;
+      const stumble = actor.mood === 'dizzy' ? Math.sin(Math.PI * Math.min(1, age / 1.1)) : 0;
+      const stride = actor.mood === 'cheer' ? Math.sin(age * 15) : 0;
+      const offsets = [stride * 0.48 - stumble * 0.55, -stride * 0.48 - stumble * 0.55,
+        Math.max(0, -stride) * 0.45 + stumble * 0.7, Math.max(0, stride) * 0.45 + stumble * 0.7,
+        -stride * 0.36 - stumble * 0.65, stride * 0.36 - stumble * 0.65];
+      actor.limbs.forEach((bone, i) => { if (bone) bone.rotation.x += offsets[i]; });
+      actor.previousPose = offsets;
+      actor.wrapper.rotation.z = stumble * 0.30;
+      actor.wrapper.rotation.x = stumble * 0.34;
       const beatScale = 1 + this.energy * 0.045;
       actor.wrapper.scale.set(1, beatScale, 1);
       if (actor.hop > 0) {
@@ -438,12 +465,12 @@ export class BattleStage3D {
     cancelAnimationFrame(this.raf);
     this.resizeObserver?.disconnect();
     this.visibilityObserver?.disconnect();
-    window.removeEventListener('pointermove', this.onPointerMove);
+    this.renderer.domElement.removeEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.removeEventListener('click', this.onClick);
     this.clearActors();
     this.scene.remove(this.shadowDisc);
     disposeObject(this.shadowDisc);
-    this.controls?.dispose();
+
     this.renderer.dispose();
     this.renderer.forceContextLoss?.();
   }

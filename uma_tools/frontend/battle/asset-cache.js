@@ -58,9 +58,10 @@ export class BattleAssetCache {
       request.onsuccess = () => {
         const entry = request.result;
         if (!entry) return finish(null);
+        if (now() - entry.lastUsed > 60 * 60_000) store.put({ ...entry, lastUsed: now() });
         finish(entry.buffer);
       };
-    }).catch(() => null);
+    }, 'readwrite').catch(() => null);
   }
 
   put(url, buffer) {

@@ -1,8 +1,7 @@
 /* 赛马娘听音大作战 v6.0 · 独立轻量游戏应用双主题设计系统（晴日特雷森 / 星夜Live） */
 :root,
 html[data-theme="light"] {
-  --bg-page: #f7f4ec;
-  --bg-dot: #e2d9c8;
+  --bg-page: #f5f3ee;
   --bg-card: #fffef9;
   --bg-card-2: #f3efe4;
   --bg-elevated: #ffffff;
@@ -54,24 +53,23 @@ html[data-theme="light"] {
 }
 
 html[data-theme="dark"] {
-  --bg-page: #131020;
-  --bg-dot: #2b2342;
-  --bg-card: #1e1930;
-  --bg-card-2: #282240;
-  --bg-elevated: #251f3b;
+  --bg-page: #101927;
+  --bg-card: #172334;
+  --bg-card-2: #213044;
+  --bg-elevated: #203044;
   --bg-glass: rgba(30, 25, 48, 0.88);
 
   --ink-1: #f7f3ff;
-  --ink-2: #b8add0;
-  --ink-3: #83789e;
+  --ink-2: #b7c8d5;
+  --ink-3: #92a7b9;
 
-  --edge: #3d335c;
-  --edge-strong: #56487d;
+  --edge: #36465a;
+  --edge-strong: #54687c;
   --bevel: #0d0a17;
 
-  --turf: #2ed47d;
-  --turf-deep: #198c50;
-  --turf-hi: #6cf0a8;
+  --turf: #64d5c4;
+  --turf-deep: #197d77;
+  --turf-hi: #a2eee1;
   --turf-soft: #17372b;
   --turf-ring: rgba(46, 212, 125, 0.28);
 
@@ -110,7 +108,8 @@ body {
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: var(--bg-page) radial-gradient(var(--bg-dot) 0.95px, transparent 0.95px) 0 0 / 12px 12px;
+  background: radial-gradient(ellipse at 78% 28%, color-mix(in srgb, var(--sky) 9%, transparent), transparent 54%),
+    linear-gradient(140deg, transparent 36%, color-mix(in srgb, var(--gold) 5%, transparent) 69%, transparent 86%), var(--bg-page);
   color: var(--ink-1);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   -webkit-font-smoothing: antialiased;

@@ -586,6 +586,48 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-seg button { padding: 0 8px; font-size: 14px; }
 }
 
+.bg-trophy-frames button { border: 0; padding: 0; width: 33.333%; height: 100%; background: transparent; cursor: pointer; }
+.bg-trophy-frames button.focused { width: 80%; }
+.bg-trophy-frames button img { width: 100%; height: 100%; object-fit: contain; }
+
+.bg-lobby-title { margin: 0 0 10px; font: 850 clamp(32px, 4.1vw, 62px)/1.1 system-ui, sans-serif; letter-spacing: -.045em; }
+.bg-lobby-grid .bg-console-card { background: transparent; border: 0; box-shadow: none; padding-inline: clamp(4px, 2.8vw, 38px); }
+.bg-console-head .bg-hero-switch { border: 0; border-radius: 0; padding: 0; background: none; border-bottom: 1px solid var(--edge-strong); gap: 0; }
+.bg-console-head .bg-hero-switch button { border: 0; border-radius: 0; box-shadow: none; background: transparent; text-align: start; padding-inline: 4px; font-size: 18px; }
+.bg-console-head .bg-hero-switch button.active { color: var(--ink-1); box-shadow: inset 0 -3px var(--turf); }
+.bg-console-card .bg-play-card, .bg-console-card .bg-source-pills button { box-shadow: none; }
+.bg-console-card .bg-settings-box { border: 0; border-left: 2px solid var(--edge-strong); border-radius: 0 12px 12px 0; background: color-mix(in srgb,var(--bg-card) 64%,transparent); }
+html[data-theme="dark"] .bg-seg button.active, html[data-theme="dark"] .bg-launch-cta:not(:disabled) { color: #122a30; }
+.bg-launch-cta:not(:disabled) { box-shadow: 0 5px 16px var(--turf-ring); }
+.bg-oshi-stage::before { border-left-color: var(--turf); }
+.bg-oshi-stage::after { border-bottom-color: var(--gold); }
+@media(min-width:721px) {
+  .bg-lobby-grid { grid-template-columns: minmax(0,1.12fr) minmax(250px,1fr); }
+  .bg-viewport:has(.bg-lobby-grid) { width: min(1220px,100%); }
+  .bg-oshi-stage { height: min(450px,58vh); }
+  .bg-oshi-stage::before { width: 78%; height: 29%; }
+}
+@media(max-width:720px) {
+  .bg-lobby-grid { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto; gap: 0; }
+  .bg-lobby-grid .bg-console-card { grid-area: 2/1; padding: 4px 5px 18px; }
+  .bg-lobby-grid .bg-oshi-stage { grid-area: 1/1; width: 100%; }
+  .bg-lobby-title { margin: 0 0 4px; font-size: 34px; }
+  .bg-console-head .bg-hero-switch button { min-height: 42px; }
+}
+
+.bg-companion-first { z-index: 1; padding: 0; border: 0; background: transparent; pointer-events: auto; cursor: pointer; }
+.bg-companion-first img { width: 100%; height: 100%; object-fit: contain; }
+.bg-companion-first img.greeting { animation: battleGreeting 460ms var(--ease-uma); }
+@keyframes battleGreeting { 40% { transform: translateY(-6%) rotate(-5deg); } 74% { transform: rotate(3deg); } }
+.bg-res-top-pair { grid-template-columns: minmax(0,1fr); }
+.bg-chart-col { max-width: none; }
+@media (max-width: 720px) {
+  .bg-topbar:has(.bg-user-chip) .bg-user-chip { max-width: min(46vw, 160px); padding-inline: 3px 8px; width: auto; }
+  .bg-topbar .bg-user-name { display: inline; text-overflow: ellipsis; overflow: hidden; }
+  .bg-oshi-stage { min-height: clamp(148px,24vh,228px); }
+}
+@media (prefers-reduced-motion: reduce) { .bg-companion-first img.greeting { animation: none; } }
+
 @media (max-width: 720px) {
   .bg-listen-status { flex-wrap: wrap; gap: 2px 7px; }
   .bg-deck-listen { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px 12px; }

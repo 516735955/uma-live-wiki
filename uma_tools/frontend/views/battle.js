@@ -1,6 +1,9 @@
 import { useBattleController } from '/uma_tools/frontend/battle/battle-controller.js';
 
+import { BattleRelations } from '/uma_tools/frontend/battle/relations.js';
+
 export const component = {
+  components: { BattleRelations },
   setup() {
     const instance = Vue.getCurrentInstance();
     const ctrl = useBattleController(instance?.proxy?.$root);
@@ -10,7 +13,7 @@ export const component = {
     return ctrl;
   },
   template: `
-<div class="bg-app" :class="{ 'is-fullscreen': fullscreen }">
+<div class="bg-app">
   <!-- ==================== COMPACT GAME TOP BAR ==================== -->
   <header class="bg-topbar">
     <div class="bg-top-left">
@@ -23,13 +26,13 @@ export const component = {
         <span class="bg-exit-label">退出</span>
       </button>
 
-      <div v-if="screen === 'lobby'" class="bg-brand">
+      <div v-if="screen === 'lobby' && tab !== 'solo'" class="bg-brand">
         <span class="bg-brand-mark" aria-hidden="true">♪</span>
         <strong>听音大作战</strong>
       </div>
-      <div v-else class="bg-stage-badge">
+      <div v-else-if="screen !== 'lobby'" class="bg-stage-badge">
         <span v-if="screen === 'arena' && run" class="bg-gate-pill num">
-          {{ String(run.played + (phase === 'reveal' ? 0 : 1)).padStart(2, '0') }}{{ run.config.play === 'challenge' ? '题' : '/' + String(run.config.count).padStart(2, '0') }}
+          {{ String(run.played + (phase === 'reveal' || run.status === 'finished' ? 0 : 1)).padStart(2, '0') }}{{ run.config.play === 'challenge' ? '题' : '/' + String(run.config.count).padStart(2, '0') }}
         </span>
         <span class="bg-mode-tag bg-ellipsis">
           {{ screen === 'room' ? ('特雷森冲线赛 ' + (roomState?.code || '')) : screen === 'result' ? '赛后复盘' : (run?.config?.play === 'race' ? '合唱赛' : activeMode === 'song' ? '猜歌曲' : activeMode === 'chara-solo' ? '猜角色Solo' : '猜角色语音') }}
@@ -57,8 +60,8 @@ export const component = {
       </div>
       <button v-else-if="screen === 'lobby'" type="button" class="bg-user-chip" @click="userIdentity.kind === 'account' ? openSiteLogin() : (nicknamePrompt = true)">
         <img v-if="userIdentity.avatarUrl" :src="userIdentity.avatarUrl" alt="">
-        <span v-else class="bg-user-dot">{{ (userIdentity.nickname || '训')[0] }}</span>
-        <span class="bg-user-name">{{ userIdentity.nickname || '训练员' }}</span>
+        <span v-else class="bg-user-dot">{{ (userIdentity.nickname || '游')[0] }}</span>
+        <span class="bg-user-name">{{ userIdentity.nickname || '游客' }}</span>
       </button>
 
       <button type="button" class="bg-icon-btn" :aria-label="theme === 'dark' ? '切换亮色' : '切换暗色'" @click="toggleTheme">
@@ -78,10 +81,11 @@ export const component = {
   <div v-if="nicknamePrompt" class="bg-modal-mask" @click.self="closeNicknameModal">
     <div class="bg-modal" role="dialog" aria-modal="true">
       <div class="bg-modal-head">
-        <h3>训练员名牌</h3>
+        <h3>游戏昵称</h3>
         <button type="button" class="bg-icon-btn is-sm" aria-label="关闭" @click="closeNicknameModal">✕</button>
       </div>
-      <input class="bg-input" v-model="nicknameDraft" maxlength="24" placeholder="输入临时训练员昵称" @keyup.enter="confirmNickname">
+      <input class="bg-input" v-model="nicknameDraft" maxlength="8" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keyup.enter="confirmNickname">
+      <p v-if="nicknameError" class="bg-modal-error" role="alert">{{ nicknameError }}</p>
       <div class="bg-modal-actions">
         <button v-if="userIdentity.accountAvailable" type="button" class="bg-btn-soft" @click="openSiteLogin">登录站内账号</button>
         <button type="button" class="bg-btn-soft" @click="closeNicknameModal">取消</button>
@@ -98,7 +102,7 @@ export const component = {
     <section v-else-if="screen === 'lobby' && tab === 'solo'" class="bg-lobby-grid">
       <div class="bg-console-card">
         <div class="bg-console-head">
-          <div class="bg-kicker">TRACEN LISTENING ARENA</div>
+          <h1 class="bg-lobby-title">听音大作战</h1>
           <div class="bg-hero-switch" role="tablist">
             <button type="button" :class="{ active: track === 'chara' }" @click="track = 'chara'; soloCfg.play = 'standard'">猜角色</button>
             <button type="button" :class="{ active: track === 'song' }" @click="track = 'song'; soloCfg.play = 'standard'">猜歌曲</button>
@@ -106,12 +110,11 @@ export const component = {
         </div>
 
         <!-- Fixed-height sub-slot: never shifts card height! -->
-        <div class="bg-sub-slot">
-          <div v-if="track === 'chara'" class="bg-source-pills">
+        <div v-if="track === 'chara'" class="bg-sub-slot">
+          <div class="bg-source-pills">
             <button type="button" :class="{ active: charaSource === 'chara-solo' }" @click="charaSource = 'chara-solo'">听Solo音轨</button>
             <button type="button" :class="{ active: charaSource === 'chara-voice' }" @click="charaSource = 'chara-voice'; if (soloCfg.play === 'race') soloCfg.play = 'standard'">听角色语音</button>
           </div>
-          <div v-else class="bg-song-note">原版人声曲库 · 选项附专辑封面</div>
         </div>
 
         <!-- Fixed-height play cards -->
@@ -158,13 +161,10 @@ export const component = {
       <!-- Dedicated 3D Self-Oshi Spotlight Stage (Zero Overlap!) -->
       <aside class="bg-oshi-stage">
         <div class="bg-oshi-halo" :style="{ '--oshi-color': activePetInfo.main }"></div>
-        <div v-if="petBubble" class="bg-pet-bubble">{{ petBubble }}</div>
+        <button v-if="!lobbyActorReady && lobbyCompanion" type="button" class="bg-companion-first" aria-label="和小马互动" @click="greetCompanion">
+          <img :key="frameReaction" :class="{ greeting: frameReaction > 0 }" :src="companionFrame(lobbyCompanion)" alt="">
+        </button>
         <div ref="lobbyPetEl" class="bg-pet-canvas"></div>
-        <div class="bg-oshi-plaque" :style="{ '--oshi-color': activePetInfo.main }">
-          <span class="bg-oshi-dot"></span>
-          <strong>{{ activePetInfo.name }}</strong>
-          <span v-if="activePetInfo.isOshi" class="bg-oshi-tag">自推</span>
-        </div>
       </aside>
     </section>
 
@@ -200,7 +200,10 @@ export const component = {
             </div>
           </div>
         </div>
-        <button type="button" class="bg-btn-primary bg-launch-cta" @click="createRaceRoom">创建冲线赛房间 →</button>
+        <div class="bg-room-launches">
+          <button type="button" class="bg-btn-primary bg-launch-cta" @click="createRaceRoom">创建冲线赛房间 →</button>
+          <button type="button" class="bg-btn-soft bg-launch-cta" @click="createPracticeRoom">与陪练开一局</button>
+        </div>
       </div>
 
       <div class="bg-panel bg-scroll-panel">
@@ -285,8 +288,12 @@ export const component = {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </button>
         </div>
-        <div ref="trophyStageEl" class="bg-trophy-canvas"></div>
-        <span class="bg-trophy-hint">拖动旋转 · 点击小人互动</span>
+        <div class="bg-trophy-scene">
+          <div v-if="!trophyReady" class="bg-trophy-frames" @click.self="trophyFocus = null">
+            <button v-for="id in trophyIds" v-show="!trophyFocus || trophyFocus === id" :key="id" type="button" :aria-label="charName(id)" :class="{ focused: trophyFocus === id }" @click="trophyFocus = trophyFocus === id ? null : id"><img :src="companionFrame(id)" alt=""></button>
+          </div>
+          <div ref="trophyStageEl" class="bg-trophy-canvas" :style="{ visibility: trophyReady ? 'visible' : 'hidden' }"></div>
+        </div>
       </div>
 
       <div class="bg-panel bg-scroll-panel">
@@ -308,6 +315,13 @@ export const component = {
     <!-- ==================== ACTIVE ARENA (FIXED ONE-SCREEN, 0PX JUMP!) ==================== -->
     <section v-else-if="screen === 'arena' && run && displayQuestion" class="bg-arena-shell">
       <!-- Top Row: Fixed-Height Stage Deck + Dedicated 3D Companion Seat -->
+      <div class="bg-solo-track" :class="{ 'is-finished': phase === 'finish' }" :aria-label="'已答 ' + roundHistory.length + ' 题'">
+        <div class="bg-track-bed">
+          <span v-for="mark in race.marks" :key="mark.label" class="bg-milepost" :style="{ left: mark.position + '%' }">{{ mark.label }}</span>
+          <div class="bg-track-runner" :style="{ left: race.percent + '%' }"><img :key="roundHistory.length" :class="{ stumble: lastReveal && !lastReveal.correct, stride: lastReveal?.correct }" :src="companionFrame(lobbyCompanion)" alt=""></div>
+        </div>
+        <strong>{{ roundHistory.length }}{{ run.config.play === 'challenge' ? ' 题' : ' / ' + race.total }}</strong>
+      </div>
       <div class="bg-arena-upper">
         <div class="bg-stage-deck" :class="{ 'is-reveal': phase === 'reveal', 'is-hit': phase === 'reveal' && lastReveal?.correct, 'is-miss': phase === 'reveal' && lastReveal && !lastReveal.correct }">
           <!-- Judgment Burst Overlay -->
@@ -318,8 +332,7 @@ export const component = {
 
           <!-- LISTENING / ANSWERING CONTENT -->
           <div v-if="phase === 'finish'" class="bg-deck-finish" role="status" aria-live="polite">
-            <strong>冲线完成！</strong>
-            <button type="button" class="bg-btn-primary" @click="showFinishedResult">跳过冲线，查看复盘 →</button>
+            <button type="button" class="bg-btn-primary" @click="showFinishedResult">查看复盘 →</button>
           </div>
 
           <div v-else-if="phase !== 'reveal'" class="bg-deck-listen">
@@ -378,14 +391,7 @@ export const component = {
                 </div>
                 <p v-if="lastReveal.detail?.lyric_snippet" class="bg-rev-quote">♪ {{ formatLyric(lastReveal.detail.lyric_snippet) }}</p>
                 <p v-else-if="lastReveal.detail?.album_name" class="bg-rev-sub bg-ellipsis">{{ lastReveal.detail.album_name }}</p>
-                <div class="bg-rev-links">
-                  <button v-for="ans in lastReveal.expected" :key="'s-'+ans.id" type="button" class="bg-chip" @click="openEntity('song', ans.id)">歌曲详情 ↗</button>
-                  <button v-if="lastReveal.detail?.album_id" type="button" class="bg-chip" @click="openEntity('album', lastReveal.detail.album_id)">专辑 ↗</button>
-                  <button v-for="cr in uniqueCreators(lastReveal.detail?.creators)" :key="'c-'+cr.id" type="button" class="bg-chip" @click="openEntity('creator', cr.id)">{{ cr.name }} ↗</button>
-                  <button v-for="cid in (lastReveal.detail?.character_ids || []).slice(0, 2)" :key="'ch-'+cid" type="button" class="bg-chip" @click="openEntity('character', cid)">
-                    <img v-if="charInfo(cid)?.av" :src="charInfo(cid).av" alt="">{{ charName(cid) }}
-                  </button>
-                </div>
+                <battle-relations :detail="lastReveal.detail" :expected="lastReveal.expected" :mode="run.config.mode" @open="openEntity" />
               </div>
             </template>
 
@@ -408,9 +414,7 @@ export const component = {
                   <button v-if="lastReveal.detail?.replayToken" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === 'voice-replay' }" @click="playCompareToken(lastReveal.detail.replayToken, '原声', 'voice-replay')">
                     ▶ {{ playingCompareId === 'voice-replay' ? '播放中' : '重听' }}<span v-if="playingCompareId !== 'voice-replay'" class="bg-hide-sm">原声</span>
                   </button>
-                  <button v-if="revealCharacters[0]" type="button" class="bg-chip" @click="openEntity('character', revealCharacters[0].character_id)"><img v-if="revealCharacters[0].av" :src="revealCharacters[0].av" :alt="revealCharacters[0].label"><span class="bg-hide-sm">角色</span>档案 ↗</button>
-                  <button v-if="revealCharacters[0]?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', revealCharacters[0].voice_actor_id)"><img v-if="revealCharacters[0].voice_actor_avatar" :src="revealCharacters[0].voice_actor_avatar" :alt="revealCharacters[0].voice_actor_name">CV {{ revealCharacters[0].voice_actor_name }} ↗</button>
-                  <button v-if="revealCharacters[0]?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', revealCharacters[0].horse_id)">原型马 ↗</button>
+                  <battle-relations :detail="lastReveal.detail" :expected="lastReveal.expected" :mode="run.config.mode" @open="openEntity" />
                 </div>
               </div>
             </template>
@@ -434,18 +438,7 @@ export const component = {
                     <img v-if="charInfo(c.id)?.av" :src="charInfo(c.id).av" alt="">{{ c.label }}
                   </button>
                 </div>
-                <div class="bg-character-links">
-                  <div v-for="ch in revealCharacters" :key="'link-'+ch.character_id" class="bg-character-link-row">
-                    <button type="button" class="bg-chip" @click="openEntity('character', ch.character_id)">
-                      <img v-if="ch.av" :src="ch.av" :alt="ch.label">{{ ch.label }}档案 ↗
-                    </button>
-                    <button v-if="ch.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', ch.voice_actor_id)">
-                      <img v-if="ch.voice_actor_avatar" :src="ch.voice_actor_avatar" :alt="ch.voice_actor_name">{{ ch.voice_actor_name }} ↗
-                    </button>
-                    <button v-if="ch.horse_id" type="button" class="bg-chip" @click="openEntity('horse', ch.horse_id)">{{ ch.label }}原型马 ↗</button>
-                  </div>
-                  <button v-if="lastReveal.detail?.song_id" type="button" class="bg-chip" @click="openEntity('song', lastReveal.detail.song_id)">原曲 ↗</button>
-                </div>
+                <battle-relations :detail="lastReveal.detail" :expected="lastReveal.expected" :mode="run.config.mode" @open="openEntity" />
               </div>
             </template>
 
@@ -462,9 +455,9 @@ export const component = {
 
         <!-- Dedicated 3D Companion Seat (Right of Stage Deck, Never Overlaps Choices!) -->
         <aside class="bg-arena-pet" :class="{ 'bg-solo-finish': phase === 'finish' }">
-          <div ref="arenaPetEl" class="bg-pet-canvas" :class="{ 'is-finish-run': phase === 'finish' }" :style="{ visibility: pendingPortraits.length ? 'hidden' : 'visible' }"></div>
+          <div ref="arenaPetEl" class="bg-pet-canvas" :class="{ 'is-finish-run': phase === 'finish' }" :style="{ opacity: pendingPortraits.length ? 0 : 1 }"></div>
           <div v-if="pendingPortraits.length" class="bg-pet-portraits" :class="{ 'is-finish-run': phase === 'finish' }">
-            <img v-for="ch in pendingPortraits" :key="ch.id" :src="ch.av" :alt="ch.zh || ch.ja">
+            <img v-for="ch in pendingPortraits" :key="ch.id" :src="companionFrame(ch.id)" alt="">
           </div>
         </aside>
       </div>
@@ -481,7 +474,7 @@ export const component = {
             <img v-else-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" :style="{ borderColor: charInfo(opt.id).main }" :alt="opt.label">
             <div class="bg-choice-text">
               <span class="bg-choice-title bg-ellipsis">{{ opt.label }}</span>
-              <span v-if="run.config.mode === 'song' && opt.album_name" class="bg-choice-sub bg-ellipsis">{{ opt.album_name }}</span>
+              <span v-if="run.config.mode === 'song' && opt.album_name && opt.album_name !== opt.label" class="bg-choice-sub bg-ellipsis">{{ opt.album_name }}</span>
             </div>
             <span v-if="run.config.mode !== 'song' && charInfo(opt.id)?.main" class="bg-choice-bar" :style="{ background: charInfo(opt.id).main }"></span>
           </button>
@@ -513,6 +506,10 @@ export const component = {
 
     <!-- ==================== MULTIPLAYER ROOM: 特雷森冲线赛 ==================== -->
     <section v-else-if="screen === 'room' && roomState" class="bg-room-shell">
+      <button v-if="roomFinishIntro" type="button" class="bg-room-finish-intro" @click="skipRoomFinish">
+        <span class="bg-room-finish-track"><i></i></span>
+        <strong>冲线完成</strong><span>点击跳过</span>
+      </button>
       <div class="bg-panel bg-room-top">
         <div class="bg-room-meta-row">
           <span class="bg-gate-pill num">第{{ roomState.round }}/{{ roomState.roundCount }}题</span>
@@ -529,7 +526,7 @@ export const component = {
           <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-turf-lane" :class="{ spurt: lane.spurt }">
             <div class="bg-turf-gate num" :class="'p-' + lane.place">{{ lane.place }}着</div>
             <div class="bg-turf-track">
-              <div class="bg-turf-bar" :style="{ width: Math.min(100, Math.max(12, (lane.meters / Math.max(240, roomState.roundCount * 175)) * 100)) + '%' }">
+              <div class="bg-turf-bar" :style="{ width: Math.min(100, Math.max(0, (lane.meters / Math.max(1, roomState.goalMeters || roomState.roundCount * 235)) * 100)) + '%' }">
                 <span class="bg-turf-runner">
                   <img v-if="lane.avatarUrl" :src="lane.avatarUrl" alt="">
                   <b class="bg-ellipsis">{{ lane.name }}</b>
@@ -538,6 +535,7 @@ export const component = {
             </div>
             <div class="bg-turf-stat num">
               <strong>{{ Math.round(lane.meters) }}m</strong>
+              <em v-if="lane.deltaMeters > 0" class="bg-turf-delta">+{{ Math.round(lane.deltaMeters) }}m</em>
               <em v-if="lane.spurt">末脚</em>
               <span v-else-if="lane.behindLengths > 0">-{{ lane.behindLengths.toFixed(1) }}身</span>
             </div>
@@ -546,6 +544,10 @@ export const component = {
       </div>
 
       <div class="bg-room-action">
+        <div v-if="roomState.lastResult?.detail && roomState.lastResult?.expected" class="bg-room-reveal">
+          <span class="bg-room-reveal-label">上一题揭晓</span>
+          <battle-relations :detail="roomState.lastResult.detail" :expected="roomState.lastResult.expected" :mode="roomState.config.mode" @open="openEntity" />
+        </div>
         <div v-if="roomState.status === 'waiting'" class="bg-room-wait">
           <button v-if="roomState.hostId !== roomState.clientId && !isRoomSpectator" type="button" class="bg-btn-primary" @click="sendRoomAction('ready', { ready: !roomReady })">{{ roomReady ? '取消准备' : '准备就绪' }}</button>
           <button v-if="roomState.hostId === roomState.clientId" type="button" class="bg-btn-primary" @click="sendRoomAction('start')">出闸开跑 →</button>
@@ -579,12 +581,23 @@ export const component = {
         </div>
 
         <div v-else-if="roomState.status === 'finished'" class="bg-panel bg-podium">
-          <h3>冲线赛终点排名</h3>
+          <h3>{{ roomState.practice ? '陪练结算' : '冲线赛终点排名' }}</h3>
           <div class="bg-podium-list">
             <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="'fin-'+lane.id" class="bg-podium-row">
               <span class="bg-turf-gate num" :class="'p-' + lane.place">{{ lane.place }}着</span>
               <strong class="bg-ellipsis">{{ lane.name }}</strong>
               <span class="num">{{ Math.round(lane.meters) }}m</span>
+            </div>
+          </div>
+          <div v-if="roomState.roundHistory?.length" class="bg-room-review">
+            <h4>逐题复盘</h4>
+            <div v-for="round in roomState.roundHistory" :key="'room-review-'+round.round" class="bg-room-review-round">
+              <span class="bg-rv-no num">#{{ round.round }}</span>
+              <div v-for="outcome in round.outcomes" :key="outcome.id" class="bg-room-review-row">
+                <strong>{{ roomState.lanes.find(l => l.id === outcome.id)?.name || '选手' }}</strong>
+                <span>{{ outcome.correct ? '答对' : (outcome.timedOut ? '超时' : '答错') }}</span>
+                <battle-relations v-if="outcome.detail && outcome.expected" :detail="outcome.detail" :expected="outcome.expected" :mode="roomState.config.mode" @open="openEntity" />
+              </div>
             </div>
           </div>
           <button type="button" class="bg-btn-primary is-sm" @click="sendRoomAction('leave')">返回大厅</button>
@@ -598,7 +611,6 @@ export const component = {
         <div class="bg-share-card">
           <div class="bg-share-head">
             <div>
-              <div class="bg-share-kicker">TRACEN LISTENING RESULT</div>
               <h2 class="bg-ellipsis">{{ resultSummary.title }}</h2>
             </div>
             <div class="bg-rank-badge">
@@ -661,16 +673,13 @@ export const component = {
                 <img v-else-if="run.config.mode !== 'song' && charInfo(row.expected?.[0]?.id)?.av" class="bg-rv-av" :src="charInfo(row.expected[0].id).av" alt="">
                 <div class="bg-rv-info">
                   <div class="bg-rv-title bg-ellipsis">{{ (row.expected || []).map(e => e.label).join(' & ') }}</div>
-                  <div class="bg-rv-links">
-                    <template v-if="run.config.mode === 'song'">
-                      <button v-for="ans in row.expected" :key="'rs-'+ans.id" type="button" class="bg-chip is-xs" @click="openEntity('song', ans.id)">歌曲 ↗</button>
-                      <button v-if="row.detail?.album_id" type="button" class="bg-chip is-xs" @click="openEntity('album', row.detail.album_id)">专辑 ↗</button>
-                    </template>
-                    <template v-else>
-                      <button v-for="ans in row.expected" :key="'rc-'+ans.id" type="button" class="bg-chip is-xs" @click="openEntity('character', ans.id)">{{ ans.label }}档案 ↗</button>
-                    </template>
-                  </div>
+                  <battle-relations :detail="row.detail" :expected="row.expected" :mode="run.config.mode" @open="openEntity" />
                 </div>
+                <button v-if="row.detail?.replayTokens?.length || row.detail?.replayToken" type="button" class="bg-chip is-play"
+                  :class="{ playing: playingCompareId === 'review-' + row.index }"
+                  @click="playCompareToken(row.detail.replayTokens || row.detail.replayToken, '原声', 'review-' + row.index)">
+                  ▶ {{ playingCompareId === 'review-' + row.index ? '播放中' : '重听' }}
+                </button>
                 <span class="bg-verdict-pill" :class="row.correct ? 'ok' : 'bad'">{{ row.correct ? '答对' : (row.timedOut ? '超时' : '答错') }}</span>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { BattleApiClient } from '/uma_tools/frontend/battle/api-client.js';
-import { BattleAudioEngine, playBattleSfx, setSfxMuted } from '/uma_tools/frontend/battle/audio-engine.js';
+import { BattleAudioEngine } from '/uma_tools/frontend/battle/audio-engine.js';
 import { BattleIdentityAdapter } from '/uma_tools/frontend/battle/identity-adapter.js';
 import {
   rateListening,
@@ -8,7 +8,7 @@ import {
   recordListeningRun,
   recordVoiceConfusion,
 } from '/uma_tools/frontend/battle/rating-and-achievements.js';
-import { BattleStage3D } from '/uma_tools/frontend/battle/stage-3d.js';
+const loadStage = () => import('/uma_tools/frontend/battle/stage-3d.js');
 import { BattleVisualizer } from '/uma_tools/frontend/battle/visualizer.js';
 import { exportResultPoster, exportTrophyPoster, formatShareText } from '/uma_tools/frontend/battle/poster-export.js';
 import { createRoomController } from '/uma_tools/frontend/battle/room-controller.js';
@@ -20,13 +20,6 @@ const VOICE_CAT_LABEL = {
   outgame: '日常', team: '队伍', live: '演唱会', story: '剧情',
 };
 
-const PET_LINES = [
-  '准备好出闸了吗？',
-  '集中精神听声音哦！',
-  '加油，冲击UE评级！',
-  '这首歌我超喜欢！',
-  '特雷森舞台已就绪！',
-];
 
 function searchRank(query, fields) {
   if (!query) return 99;
@@ -71,8 +64,6 @@ export function useBattleController(root) {
   const screen = ref('lobby'); // 'lobby' | 'arena' | 'result' | 'room'
   const track = ref('chara'); // 'chara' | 'song'
   const charaSource = ref('chara-solo'); // 'chara-solo' | 'chara-voice'
-  const fullscreen = ref(false);
-  const sfxMuted = ref(localStorage.getItem('uma.battle.sfx-muted') === '1');
   const showFormula = ref(false);
   const toast = ref('');
   const loading = ref(true);
@@ -146,14 +137,36 @@ export function useBattleController(root) {
   const arenaPetEl = ref(null);
   const trophyStageEl = ref(null);
   const vizCanvasEl = ref(null);
-  const petBubble = ref('');
+  const guestCompanion = window.umaLobbyCompanion || 'specialweek';
+  const lobbyCompanion = computed(() => userIdentity.value.favoriteCharacterId || guestCompanion);
+  const companionFrame = id => '/uma_tools/img/battle/companions/' + encodeURIComponent(id) + '.webp';
+  const lobbyActorReady = ref(false);
+  const trophyIds = ref([]);
+  const trophyReady = ref(false);
+  const trophyFocus = ref(null);
+  const race = computed(() => {
+    const n = roundHistory.value.length;
+    const endless = run.value?.config.play === 'challenge';
+    const total = endless ? 10 : (run.value?.config.count || 10);
+    const start = endless ? Math.max(0, Math.floor((n - 1) / 5) * 5 - 5) : 0;
+    const step = endless || total === 10 ? 5 : 10;
+    const marks = [];
+    for (let i = 0; i <= total; i += step) marks.push({ label: start + i, position: i / total * 100 });
+    return { total, marks, percent: Math.min(100, (n - start) * 100 / total) };
+  });
   const activePetCharId = ref(null);
   let petStage = null;
+  let gpuAvailable = true;
   const pendingPortraits = ref([]);
   let actorRequest = 0;
+  let idleTimer = 0;
+  const frameReaction = ref(0);
+  function greetCompanion() {
+    frameReaction.value++;
+    petStage?.setMood('happy', pickAnim(1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1))));
+  }
   let trophyStage = null;
   let visualizer = null;
-  let bubbleTimer = 0;
 
   // ---- Computed helpers ----
   const activeMode = computed(() => (track.value === 'song' ? 'song' : charaSource.value));
@@ -220,9 +233,10 @@ export function useBattleController(root) {
   });
   const {
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady,
-    spectatorMuted, roomCreate, nicknameDraft, nicknamePrompt,
+    roomFinishIntro,
+    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite,
+    createRaceRoom, createPracticeRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
   } = roomCtrl;
 
   const blindCandidates = computed(() => {
@@ -299,7 +313,7 @@ export function useBattleController(root) {
     const maxSec = Math.max(cfg.timeLimit, ...roundHistory.value.map(r => (r.elapsedMs || 0) / 1000));
     return {
       title: `${modeLabel} · ${playLabel}`,
-      nickname: userIdentity.value.nickname || '训练员',
+      nickname: userIdentity.value.nickname || '游客',
       dateText: new Date().toLocaleDateString('zh-CN'),
       score: run.value.score,
       correct: run.value.correct,
@@ -322,12 +336,6 @@ export function useBattleController(root) {
     setTimeout(() => { if (toast.value === msg) toast.value = ''; }, 2400);
   }
 
-  function sayPet(text) {
-    petBubble.value = text;
-    clearTimeout(bubbleTimer);
-    bubbleTimer = window.setTimeout(() => { petBubble.value = ''; }, 2600);
-  }
-
   function rankIconFor(level) {
     return rankIcons.value[level] || `/uma_tools/img/battle/ranks/${String(level || 'g').toLowerCase()}.png`;
   }
@@ -338,16 +346,6 @@ export function useBattleController(root) {
   function voiceCatLabel(cat) { return VOICE_CAT_LABEL[cat] || cat || '语音'; }
   function formatLyric(text) { return String(text || '').replace(/\s*\n+\s*/g, ' / '); }
 
-  function uniqueCreators(list) {
-    const seen = new Set();
-    return (list || []).filter(c => {
-      const key = c?.id || c?.name;
-      if (!key || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    }).slice(0, 2);
-  }
-
   function toggleTheme() {
     const next = theme.value === 'dark' ? 'light' : 'dark';
     theme.value = next;
@@ -355,27 +353,6 @@ export function useBattleController(root) {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', next === 'dark' ? '#131020' : '#f7f4ec');
     try { localStorage.setItem('uma.battle.theme', next); } catch {}
-    playBattleSfx('tap');
-  }
-
-  function toggleSfx() {
-    sfxMuted.value = !sfxMuted.value;
-    setSfxMuted(sfxMuted.value);
-    try { localStorage.setItem('uma.battle.sfx-muted', sfxMuted.value ? '1' : '0'); } catch {}
-    if (!sfxMuted.value) playBattleSfx('tap');
-    showToast(sfxMuted.value ? '已静音游戏音效' : '已开启游戏音效');
-  }
-
-  async function toggleFullscreen() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen?.();
-      else await document.documentElement.requestFullscreen?.();
-      fullscreen.value = Boolean(document.fullscreenElement);
-    } catch { showToast('无法切换全屏'); }
-  }
-
-  function onFullscreenChange() {
-    fullscreen.value = Boolean(document.fullscreenElement);
   }
 
   function optionStateClass(optId) {
@@ -426,27 +403,37 @@ export function useBattleController(root) {
 
   async function mountPetIn(targetEl, forceCharId = null, expression = 'normal', animIndex = 0) {
     if (!targetEl || !modelCatalog.value.length) return;
+    const inLobby = targetEl === lobbyPetEl.value;
+    const desired = forceCharId || lobbyCompanion.value;
+    if (inLobby) lobbyActorReady.value = petStage?.actors[0]?.characterId === desired && petStage.actors.length === 1;
+    else if (petStage?.actors.length !== 1 || petStage.actors[0]?.characterId !== desired) pendingPortraits.value = [{ id: desired }];
     if (!petStage) {
-      petStage = new BattleStage3D(targetEl, {
-        mode: 'pet',
-        onTap: () => {
-          playBattleSfx('tap');
-          petStage?.setMood('happy', pickAnim(Math.floor(Math.random() * Math.max(1, sampleAnims.value.length))));
-          sayPet(PET_LINES[Math.floor(Math.random() * PET_LINES.length)]);
-        },
-      });
+      if (!gpuAvailable) return;
+      try {
+        const { BattleStage3D } = await loadStage();
+        if (!targetEl.isConnected) return;
+        petStage ??= new BattleStage3D(targetEl, {
+          mode: 'pet',
+          onTap: greetCompanion,
+        });
+      } catch { gpuAvailable = false; return; }
     } else {
       petStage.reparent(targetEl);
     }
-    const desired = forceCharId || activePetCharId.value || userIdentity.value.favoriteCharacterId || 'specialweek';
-    if (forceCharId || !petStage.actors.length) {
+    if (forceCharId || inLobby || petStage.actors.length !== 1 || petStage.actors[0]?.characterId !== desired) {
+      const request = ++actorRequest;
+      petStage.mode = 'pet';
       const spec = petSpecFor(desired, expression, animIndex);
       if (spec) {
         activePetCharId.value = spec.characterId;
         await petStage.setActors([spec]);
+        if (request !== actorRequest) return;
+        if (inLobby) lobbyActorReady.value = Boolean(petStage.actors.length);
+        else if (petStage.actors.length) pendingPortraits.value = [];
       } else if (forceCharId) {
         activePetCharId.value = forceCharId;
         await petStage.setActors([]);
+        if (!inLobby) pendingPortraits.value = [{ id: desired }];
       }
     }
   }
@@ -463,7 +450,7 @@ export function useBattleController(root) {
   async function revealActors(ids, mood, animation) {
     const request = ++actorRequest;
     const wanted = ids.slice(0, 2);
-    pendingPortraits.value = wanted.map(charInfo).filter(Boolean);
+    pendingPortraits.value = wanted.map(id => ({ id }));
     if (!petStage || !wanted.length) return;
     activePetCharId.value = wanted[0];
     petStage.mode = wanted.length === 2 ? 'duo' : 'pet';
@@ -478,16 +465,20 @@ export function useBattleController(root) {
   async function mountTrophyStage() {
     await nextTick();
     if (!trophyStageEl.value || !modelCatalog.value.length) return;
-    if (!trophyStage) {
-      trophyStage = new BattleStage3D(trophyStageEl.value, {
+    const container = trophyStageEl.value;
+    if (!trophyStage && gpuAvailable) {
+      try {
+        const { BattleStage3D } = await loadStage();
+        if (!container.isConnected) return;
+        trophyStage = new BattleStage3D(container, {
         mode: 'trophy',
         onTap: () => {
-          playBattleSfx('combo');
           trophyStage?.setMood('cheer', pickAnim(1));
         },
-      });
+        });
+      } catch { gpuAvailable = false; }
     } else {
-      trophyStage.reparent(trophyStageEl.value);
+      trophyStage?.reparent(container);
     }
     const pickedIds = [];
     if (userIdentity.value.favoriteCharacterId && modelEntryFor(userIdentity.value.favoriteCharacterId)) {
@@ -506,12 +497,17 @@ export function useBattleController(root) {
       if (!pickedIds.includes(m.characterId)) pickedIds.push(m.characterId);
     }
     const specs = pickedIds.slice(0, 3).map((cid, idx) => petSpecFor(cid, idx === 0 ? 'starry' : 'happy', idx)).filter(Boolean);
-    await trophyStage.setActors(specs);
+    trophyFocus.value = null;
+    trophyIds.value = specs.map(s => s.characterId);
+    trophyReady.value = false;
+    await trophyStage?.setActors(specs);
+    trophyReady.value = trophyStage?.actors.length === specs.length && specs.length > 0;
   }
 
   function mountVisualizer() {
-    if (!vizCanvasEl.value) return;
     visualizer?.dispose();
+    visualizer = null;
+    if (!vizCanvasEl.value) return;
     visualizer = new BattleVisualizer(vizCanvasEl.value, audio, {
       onEnergy: e => { petStage?.setEnergy(e); },
     });
@@ -519,6 +515,7 @@ export function useBattleController(root) {
     visualizer.setMode(mode);
   }
 
+  watch(vizCanvasEl, mountVisualizer, { flush: 'post' });
   // ---- Initial Bootstrap ----
   async function loadMetadata() {
     loading.value = true;
@@ -547,14 +544,14 @@ export function useBattleController(root) {
       loading.value = false;
       await nextTick();
       if (tab.value === 'achievements') mountTrophyStage();
-      else syncPetMount(userIdentity.value.favoriteCharacterId || 'specialweek');
+      else syncPetMount(lobbyCompanion.value);
     }
   }
 
   // Watch oshi changes when /api/account/me resolves asynchronously after page boot
   watch(() => userIdentity.value.favoriteCharacterId, oshiId => {
-    if (oshiId && screen.value === 'lobby' && tab.value === 'solo' && modelCatalog.value.length) {
-      syncPetMount(oshiId);
+    if (screen.value === 'lobby' && tab.value === 'solo' && modelCatalog.value.length) {
+      syncPetMount(oshiId || guestCompanion);
     }
   });
 
@@ -574,7 +571,6 @@ export function useBattleController(root) {
     errorMsg.value = '';
     audioError.value = '';
     finishError.value = '';
-    playBattleSfx('tap');
     try {
       await audio.resume();
       if (soloCfg.answerMode === 'blind') await ensurePinyinSearch();
@@ -586,7 +582,7 @@ export function useBattleController(root) {
         lives: soloCfg.lives,
         answerMode: soloCfg.answerMode,
         timeLimit: soloCfg.timeLimit,
-        nickname: userIdentity.value.nickname || '训练员',
+        nickname: userIdentity.value.nickname || '游客',
       });
       run.value = data;
       displayQuestion.value = data.question;
@@ -596,8 +592,6 @@ export function useBattleController(root) {
       judgeBurst.value = null;
       screen.value = 'arena';
       await nextTick();
-      mountVisualizer();
-      void syncPetMount();
       await playCurrentQuestion(data.question, data.config);
     } catch (e) {
       errorMsg.value = e.message || '无法开始对局';
@@ -616,6 +610,10 @@ export function useBattleController(root) {
     clearTimers();
     audio.stop({ keepPrefetch: true });
     displayQuestion.value = question;
+    for (const option of config.mode === 'song' ? [] : question.options || []) {
+      if (window.umaCompanionRoster?.includes(option.id)) new Image().src = companionFrame(option.id);
+    }
+    if (arenaPetEl.value) void mountPetIn(arenaPetEl.value, lobbyCompanion.value, 'think', Math.floor(Math.random() * sampleAnims.value.length));
     selectedIds.value = [];
     blindQuery.value = '';
     blindCursor.value = 0;
@@ -640,7 +638,7 @@ export function useBattleController(root) {
 
     visualizer?.resetEnvelope();
     visualizer?.updateState({ active: false, phase: 'listen', listenProgress: 0 });
-    petStage?.setMood('think', pickAnim(0));
+
     if (document.activeElement && document.activeElement !== document.body) {
       document.activeElement.blur?.();
     }
@@ -731,7 +729,6 @@ export function useBattleController(root) {
     const seq = playSeq;
     replayLoading.value = true;
     audioError.value = '';
-    playBattleSfx('tap');
     try {
       const q = run.value.question;
       audioEnded.value = false;
@@ -756,13 +753,11 @@ export function useBattleController(root) {
     soloCfg.okeEnabled = !soloCfg.okeEnabled;
     audio.setOkeVolume(soloCfg.okeEnabled ? 0.65 : 0);
     visualizer?.updateState({ okeVolume: audio.okeVolume });
-    playBattleSfx('tap');
     showToast(soloCfg.okeEnabled ? '已开启伴奏混音' : '已切换纯干声');
   }
 
   function toggleOption(optionId) {
     if (audioLoading.value || busy.value || !['listen', 'answer'].includes(phase.value)) return;
-    playBattleSfx('tap');
     const need = displayQuestion.value?.answerCount || 1;
     if (need === 1) {
       selectedIds.value = [optionId];
@@ -800,7 +795,6 @@ export function useBattleController(root) {
         pickBlindCandidate(list[blindCursor.value] || list[0]);
       } else if (blindQuery.value.trim()) {
         blindShake.value = true;
-        playBattleSfx('wrong');
         showToast('未找到匹配项，请换关键字或拼音');
         setTimeout(() => { blindShake.value = false; }, 380);
       }
@@ -889,18 +883,21 @@ export function useBattleController(root) {
       updated = recordVoiceConfusion(updated, res, { mode: data.config.mode });
       identity.save(updated);
 
-      playBattleSfx(res.correct ? (currentStreak.value >= 3 ? 'combo' : res.elapsedMs <= 1600 ? 'perfect' : 'great') : 'wrong');
 
       // Morph 3D companion smoothly to answered Uma character
       const revealedIds = data.config.mode !== 'song'
         ? (res.expected || []).map(item => item.id)
-        : (res.detail?.character_ids || []).filter(cid => charMetaMap.has(cid));
+        : (res.detail?.characters || []).map(ch => ch.character_id);
       if (revealedIds.length) {
         void revealActors(revealedIds, res.correct ? 'starry' : 'dizzy', res.correct ? 1 : 2);
       } else {
         petStage?.setMood(res.correct ? 'starry' : 'dizzy', pickAnim(res.correct ? 1 : 2));
       }
-      // Manual Reveal ONLY: player clicks 下一题 or presses Space/Enter!
+      if (data.status === 'finished') {
+        finishTimer = window.setTimeout(() => {
+          if (seq === playSeq && phase.value === 'reveal') void finalizeSoloRun();
+        }, 1800);
+      }
     } catch (e) {
       if (seq !== playSeq) return;
       audioError.value = '本题答案尚未确认，可重新提交。';
@@ -912,7 +909,6 @@ export function useBattleController(root) {
 
   function advanceNextSoloRound() {
     if (!run.value || phase.value !== 'reveal') return;
-    playBattleSfx('tap');
     audio.stop({ keepPrefetch: true });
     playingCompareId.value = '';
     errorMsg.value = '';
@@ -938,13 +934,12 @@ export function useBattleController(root) {
       identity.save({ stats: nextStats, achievements: achMap });
       // Every solo game gets the same one-run finish beat.  If the final
       // reveal was a chorus, collapse it to one actor for the finish line.
-      const runner = activePetCharId.value || userIdentity.value.favoriteCharacterId || 'specialweek';
-      void revealActors([runner], 'happy', 1);
+      const runner = lobbyCompanion.value;
+      void revealActors([runner], 'cheer', 1);
       screen.value = 'arena';
       phase.value = 'finish';
       finishPhase.value = true;
       finishTimer = window.setTimeout(showFinishedResult, 1250);
-      playBattleSfx('finish');
     } catch (e) {
       if (seq !== playSeq) return;
       errorMsg.value = e.message || '结算失败';
@@ -986,16 +981,17 @@ export function useBattleController(root) {
     replayLoading.value = false;
     playingCompareId.value = '';
     if (abandoned?.status === 'running') await api.finishSolo({ runId: abandoned.runId, abandon: true }).catch(() => {});
-    syncPetMount(userIdentity.value.favoriteCharacterId || 'specialweek');
+    syncPetMount(lobbyCompanion.value);
   }
 
   async function playCompareToken(audioToken, label, id = '') {
-    if (!audioToken) return;
+    const tokens = (Array.isArray(audioToken) ? audioToken : [audioToken]).filter(Boolean);
+    if (!tokens.length) return;
     const key = id || label || audioToken;
     playingCompareId.value = key;
     try {
       await audio.play({
-        tracks: [api.audioUrl(audioToken)],
+        tracks: tokens.map(token => api.audioUrl(token)),
         seconds: run.value?.config?.timeLimit || 5,
         segment: 'window',
         onEnded: () => { if (playingCompareId.value === key) playingCompareId.value = ''; },
@@ -1012,11 +1008,8 @@ export function useBattleController(root) {
     const map = {
       song: () => r?.songs?.(id) || `/zh-Hans/music/songs/${encodeURIComponent(id)}`,
       album: () => r?.albums?.(id) || `/zh-Hans/music/albums/${encodeURIComponent(id)}`,
-      event: () => r?.events?.(id) || `/zh-Hans/events/${encodeURIComponent(id)}`,
-      creator: () => r?.creators?.(id) || `/zh-Hans/music/creators/${encodeURIComponent(id)}`,
       character: () => r?.characters?.(id) || `/zh-Hans/database/characters/${encodeURIComponent(id)}`,
       voice: () => r?.voiceActors?.(id) || `/zh-Hans/database/voice/${encodeURIComponent(id)}`,
-      horse: () => r?.horses?.(id) || `/zh-Hans/database/horses/${encodeURIComponent(id)}`,
     };
     const path = map[kind]?.();
     if (path) window.open(path, '_blank', 'noopener');
@@ -1035,10 +1028,11 @@ export function useBattleController(root) {
   }
 
   async function exportCurrentTrophy() {
-    if (!trophyStage) return;
+    if (!trophyIds.value.length) return;
     try {
-      await exportTrophyPoster(trophyStage.captureDataUrl(), {
-        nickname: userIdentity.value.nickname || '训练员',
+      await exportTrophyPoster(trophyReady.value ? trophyStage.captureDataUrl() : null, {
+        nickname: userIdentity.value.nickname || '游客',
+        companionFrames: trophyIds.value.map(companionFrame),
         unlockedCount: unlockedAchievements.value.length,
         totalCount: achievementList.value.length,
         rankIconUrl: rankIconFor(highestRankLevel.value),
@@ -1090,8 +1084,6 @@ export function useBattleController(root) {
     if (e.isComposing || e.keyCode === 229) return;
     if (nicknamePrompt.value && e.key === 'Escape') { closeNicknameModal(); return; }
     if (e.target?.closest?.('input, textarea, select, button, a, [contenteditable="true"]')) return;
-    if (e.key === 'f' || e.key === 'F') { toggleFullscreen(); return; }
-    if (e.key === 'Escape' && fullscreen.value) { toggleFullscreen(); return; }
     if (screen.value !== 'arena') return;
     if (['1', '2', '3', '4'].includes(e.key) && ['listen', 'answer'].includes(phase.value) && !audioLoading.value) {
       const opt = displayQuestion.value?.options?.[Number(e.key) - 1];
@@ -1105,7 +1097,6 @@ export function useBattleController(root) {
   }
 
   watch(tab, nextTab => {
-    playBattleSfx('tap');
     if (nextTab === 'multi') loadPublicRooms();
     else if (nextTab === 'rank') loadLeaderboard();
     else if (nextTab === 'achievements') mountTrophyStage();
@@ -1117,20 +1108,25 @@ export function useBattleController(root) {
   });
 
   onMounted(() => {
+    let idleMotion = Math.floor(Math.random() * 11);
+    idleTimer = window.setInterval(() => {
+      if (document.hidden || screen.value !== 'lobby' || tab.value !== 'solo' || !petStage?.visible) return;
+      idleMotion += 1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1));
+      petStage.setMood('normal', pickAnim(idleMotion));
+    }, 8500);
     window.addEventListener('keydown', onKeydown);
     window.addEventListener('pointerdown', onGlobalPointerDown);
     window.addEventListener('online', resumePendingRound);
-    document.addEventListener('fullscreenchange', onFullscreenChange);
     loadMetadata();
   });
 
   onBeforeUnmount(() => {
+    clearInterval(idleTimer);
     playSeq++;
     clearTimers();
     window.removeEventListener('keydown', onKeydown);
     window.removeEventListener('pointerdown', onGlobalPointerDown);
     window.removeEventListener('online', resumePendingRound);
-    document.removeEventListener('fullscreenchange', onFullscreenChange);
     roomCtrl.dispose();
     petStage?.dispose();
     trophyStage?.dispose();
@@ -1139,21 +1135,22 @@ export function useBattleController(root) {
   });
 
   return {
-    theme, tab, screen, track, charaSource, fullscreen, sfxMuted, showFormula, toast, loading, busy, errorMsg, finishError,
+    theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, activeMode, activePoolCount,
-    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, petBubble, confusionPairs,
+    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, lobbyActorReady, lobbyCompanion, companionFrame, frameReaction, greetCompanion, trophyIds, trophyReady, trophyFocus, race, confusionPairs,
     run, displayQuestion, phase, finishPhase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, audioError, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, spectatorMuted,
-    roomCreate, nicknameDraft, nicknamePrompt, rankQuery, rankRows, rankLoading, rankError, roomReady,
+    roomCreate, nicknameDraft, nicknameError, nicknamePrompt, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl, pendingPortraits,
-    rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, uniqueCreators, optionStateClass,
-    toggleTheme, toggleSfx, toggleFullscreen, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken,
+    rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass,
+    toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken,
     toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
     finalizeSoloRun, showFinishedResult,
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,
-    loadPublicRooms, createRaceRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite,
+    loadPublicRooms, createRaceRoom, createPracticeRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
+    roomFinishIntro,
     loadLeaderboard, exportCurrentTrophy, exportCurrentResult, copyResultText,
   };
 }

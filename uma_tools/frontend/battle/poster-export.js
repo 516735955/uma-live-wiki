@@ -35,13 +35,15 @@ function createPoster(height) {
   const color = key => style.getPropertyValue('--' + key).trim();
   const palette = {
     page: color('bg-page'), card: color('bg-card'), tint: color('bg-card-2'),
-    ink: color('ink-1'), muted: color('ink-2'), dot: color('bg-dot'),
+    ink: color('ink-1'), muted: color('ink-2'),
     edge: color('edge'), turf: color('turf'), miss: color('bad'), gold: color('gold'),
   };
   box(ctx, 0, 0, width, height, 0, palette.page);
-  for (let y = 6; y < height; y += 12) {
-    for (let x = 6; x < width; x += 12) box(ctx, x, y, 1.5, 1.5, 0, palette.dot);
-  }
+  const light = ctx.createRadialGradient(width * .8, 80, 0, width * .8, 80, width * .76);
+  light.addColorStop(0, palette.tint);
+  light.addColorStop(1, palette.page);
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, width, height);
   return { canvas, ctx, p: palette };
 }
 
@@ -112,12 +114,12 @@ export async function exportResultPoster(summary) {
     box(ctx, 32 + i % columns * 24, 360 + Math.floor(i / columns) * 19,
       19, 13, 4, r.correct ? p.turf : p.miss);
   });
-  await footer(sheet, footerY, summary.nickname || '训练员');
+  await footer(sheet, footerY, summary.nickname || '游客');
   await download(sheet.canvas, '听音战绩-' + (summary.ratingLevel || '成绩单'));
 }
 
-export async function exportTrophyPoster(stageUrl, { nickname = '训练员', unlockedCount = 0,
-  totalCount = 45, rankIconUrl = '', featured = [] } = {}) {
+export async function exportTrophyPoster(stageUrl, { nickname = '游客', unlockedCount = 0,
+  totalCount = 45, rankIconUrl = '', featured = [], companionFrames = [] } = {}) {
   const [stage, rank] = await Promise.all([loadImage(stageUrl), loadImage(rankIconUrl)]);
   const badges = unlockedCount > 0 ? featured.slice(0, 4) : [];
   const badgeHeight = Math.ceil(badges.length / 2) * 49;
@@ -135,6 +137,10 @@ export async function exportTrophyPoster(stageUrl, { nickname = '训练员', unl
     const scale = Math.min(279 / stage.width, 220 / stage.height);
     const w = stage.width * scale, h = stage.height * scale;
     ctx.drawImage(stage, 223 + (279 - w) / 2, 94 + (220 - h) / 2, w, h);
+  } else {
+    const frames = (await Promise.all(companionFrames.map(loadImage))).filter(Boolean);
+    const size = Math.min(185, 282 / Math.max(1, frames.length) * 1.35);
+    frames.forEach((img, i) => ctx.drawImage(img, 220 + (i + 0.5) * 282 / frames.length - size / 2, 210 - size / 2, size, size));
   }
   badges.forEach((badge, i) => {
     const x = 24 + i % 2 * 248;
