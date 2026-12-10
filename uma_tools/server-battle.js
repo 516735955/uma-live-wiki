@@ -191,6 +191,7 @@ function createService(options) {
   function answerSolo(input, owner) {
     const run = soloRun(input, owner);
     const result = guard.submit(run.round, input, owner, run);
+    if (result.replayed) return runView(run);
     run.played++;
     const limitMs = run.round.answerLimitMs;
     run.elapsedMs += Math.min(limitMs, result.elapsedMs);

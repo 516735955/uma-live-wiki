@@ -451,7 +451,7 @@ function testModelRoster() {
 async function testVoiceTiming() {
   tick(130_000);
   const store = createStore(dataDir, { assetsDir: assets, allowSmallModelCatalog: true });
-  for (const [timeLimit, durations] of [[2, [2, 5, 10, 16]], [5, [5, 10, 16]], [10, [10, 16]]]) {
+  for (const [timeLimit, durations] of [[2, [5, 10, 16]], [5, [10, 16]], [10, [16]]]) {
     assert.deepEqual(store.pool({ mode: 'chara-voice', timeLimit, filters: {} }).map(row => row.durationSec), durations);
   }
   const who = client();

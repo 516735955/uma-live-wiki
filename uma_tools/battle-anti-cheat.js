@@ -19,19 +19,24 @@ function shuffle(items) {
 
 function playbackWindow(row, config) {
   const durationSec = config.timeLimit + 2;
+  const listenSec = config.timeLimit;
   let startSec = 0;
   const sample = (first, last) => first + (last - first) * randomInt(1_000_000) / 1_000_000;
   if (config.mode === 'chara-solo') {
-    const [first, last] = row.activeSegments[randomInt(row.activeSegments.length)];
-    startSec = sample(first, last - Math.min(durationSec, (last - first) / 2));
+    const candidates = (row.activeSegments || []).filter(([first, last]) => last - first > listenSec);
+    if (!candidates.length) return null;
+    const [first, last] = candidates[randomInt(candidates.length)];
+    startSec = sample(first, last - listenSec);
   } else if (config.mode === 'song') {
     const first = Math.max(0, Number(row.firstAudibleSec) || 0);
     const end = row.durationSec || (row.lyrics.at(-1)?.t ?? 0);
+    if (!(end - first > listenSec)) return null;
     startSec = sample(first, Math.max(first, end - config.timeLimit - 3));
-  } else if (config.mode === 'chara-voice' && row.durationSec > config.timeLimit + 0.5) {
-    startSec = sample(0, row.durationSec - config.timeLimit - 0.3);
+  } else if (config.mode === 'chara-voice') {
+    if (!(row.durationSec > listenSec)) return null;
+    startSec = sample(0, row.durationSec - listenSec);
   }
-  return { startSec: Math.round(startSec * 1000) / 1000, durationSec };
+  return { startSec: Math.round(startSec * 1000) / 1000, durationSec, listenSec };
 }
 
 function overlapSegments(a = [], b = []) {
@@ -39,7 +44,7 @@ function overlapSegments(a = [], b = []) {
   for (const [a0, a1] of a) {
     for (const [b0, b1] of b) {
       const start = Math.max(a0, b0), end = Math.min(a1, b1);
-      if (end - start >= 3) out.push([start, end]);
+      if (end > start) out.push([start, end]);
     }
   }
   return out;
@@ -59,8 +64,11 @@ function createDeck(rows, config, extraAnswers = []) {
     groups.get(key).push(row);
   }
   const groupOf = row => groups.get(groupKey(row)) ?? [];
-  const chorusEligible = need === 2 ? rows.filter(row => groupOf(row).some(peer => peer.id !== row.id)) : rows;
-  const sourceRows = chorusEligible.length ? chorusEligible : rows;
+  const chorusEligible = need === 2 ? rows.filter(row => groupOf(row).some(peer =>
+    peer.id !== row.id && overlapSegments(row.activeSegments, peer.activeSegments)
+      .some(([start, end]) => end - start > config.timeLimit))) : rows;
+  const sourceRows = (chorusEligible.length ? chorusEligible : rows)
+    .filter(row => playbackWindow(row, config));
   if (need === 2 && !chorusEligible.length) fail(409, 'pool_unavailable');
   let bag = [];
   let previous = null;
@@ -73,19 +81,23 @@ function createDeck(rows, config, extraAnswers = []) {
     let windowRow = first;
     if (need === 2) {
       const peers = shuffle(groupOf(first).filter(row => row.id !== first.id));
-      const second = peers.find(peer => overlapSegments(first.activeSegments, peer.activeSegments).length) || peers[0];
+      const second = peers.find(peer => overlapSegments(first.activeSegments, peer.activeSegments)
+        .some(([start, end]) => end - start > config.timeLimit));
       if (second) {
         picked.push(second);
-        const shared = overlapSegments(first.activeSegments, second.activeSegments);
+        const shared = overlapSegments(first.activeSegments, second.activeSegments)
+          .filter(([start, end]) => end - start > config.timeLimit);
         if (shared.length) windowRow = { ...first, activeSegments: shared };
       }
     }
+    const window = playbackWindow(windowRow, config);
+    if (!window) return null;
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
     const distractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
     const options = config.answerMode === 'choice' ? shuffle([...correct, ...distractors.slice(0, 4 - correct.length)]) : [];
     const publicOptions = config.mode === 'song' ? options.map(option => songOptions.get(option.id) ?? option) : options;
     return {
-      id: randomUUID(), picked, correct, ...playbackWindow(windowRow, config),
+      id: randomUUID(), picked, correct, ...window,
       options: publicOptions,
     };
   };
@@ -240,6 +252,9 @@ function createGuard({ now, audit }) {
   }
 
   function submit(round, input, owner, run) {
+    if (round?.consumed && round.result && input.questionId === round.question.id && input.roundNonce === round.nonce) {
+      return { ...round.result, replayed: true };
+    }
     const at = now();
     const clientLimited = limited('client-submit:' + owner.key, 25, 10_000);
     const networkLimited = limited('ip-submit:' + owner.ip, 120, 10_000);
@@ -273,8 +288,10 @@ function createGuard({ now, audit }) {
         flag(owner, 'mechanical_timing', { elapsedMs }, run);
       }
     }
-    const correct = Boolean(picked.length && !rejection && round.question.correct.every(answer => picked.includes(answer.id)));
-    return { correct, elapsedMs, rejection, answers: picked, timedOut: expired && !picked.length };
+    const result = { correct: Boolean(picked.length && !rejection && round.question.correct.every(answer => picked.includes(answer.id))),
+      elapsedMs, rejection, answers: picked, timedOut: expired && !picked.length };
+    round.result = result;
+    return result;
   }
 
   function sweep() {

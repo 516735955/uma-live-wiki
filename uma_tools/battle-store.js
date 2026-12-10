@@ -146,7 +146,9 @@ function parseManifest(raw, mode, root, characters) {
     }
     const track = String(row.trackId ?? row.track_id ?? '');
     const file = row.file ?? row.path ?? row.asset ?? row.audio_path;
-    const source = mode === 'song' && /^\d{1,16}$/.test(track) ? { track } : (resolvedRoot && file && fastAssetCheck(resolvedRoot, file)) ? { file } : null;
+    const source = mode === 'song' && resolvedRoot && file && fastAssetCheck(resolvedRoot, file) ? { file } :
+      mode === 'song' && /^\d{1,16}$/.test(track) ? { track } :
+      (resolvedRoot && file && fastAssetCheck(resolvedRoot, file)) ? { file } : null;
     if (!source) return [];
     const oke = row.oke ?? row.oke_file;
     const group = row.group ?? row.songId ?? row.song_id;
@@ -322,6 +324,7 @@ function createStore(dataDir, options = {}) {
         roster: { id: row.id, zh: row.zh ?? '', ja: row.ja ?? '', en: row.en ?? '',
           cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
         voice_actor_id: actor?.id ?? null, voice_actor_name: actor?.identity?.zh || actor?.identity?.ja || row.cv_zh || row.cv || null,
+        voice_actor_avatar: actor?.photo?.url ?? '',
         horse_id: horses.get(row.id) ?? null,
       }];
     }));
@@ -363,10 +366,32 @@ function createStore(dataDir, options = {}) {
     const file = path.join(directory, manifestNames[mode] + '.json');
     try {
       const stat = fs.statSync(file);
-      const stamp = [stat.mtimeMs, stat.size, stat.ino].join(':');
+      const localIndex = mode === 'song' ? path.join(assetsDir, 'song', 'index.json') : '';
+      const indexStat = localIndex && fs.statSync(localIndex, { throwIfNoEntry: false });
+      const stamp = [stat.mtimeMs, stat.size, stat.ino, indexStat?.mtimeMs, indexStat?.size].join(':');
       const cached = cache.get(mode);
       if (cached?.stamp === stamp && cached.membership === membership) return cached.items;
-      const raw = mode === 'models' ? membership.raw : JSON.parse(fs.readFileSync(file, 'utf8').trim() || '[]');
+      let raw = mode === 'models' ? membership.raw : JSON.parse(fs.readFileSync(file, 'utf8').trim() || '[]');
+      if (mode === 'song') {
+        const localIndexPath = path.join(assetsDir, 'song', 'index.json');
+        try {
+          const localIndex = JSON.parse(fs.readFileSync(localIndexPath, 'utf8'));
+          const tracks = localIndex?.tracks;
+          if (tracks && typeof tracks === 'object') {
+            const sourceRows = Array.isArray(raw) ? raw : raw?.songs ?? [];
+            raw = sourceRows.flatMap(row => {
+              const track = String(row.trackId ?? row.track_id ?? '');
+              const local = tracks[track];
+              if (!local || typeof local.file !== 'string' ||
+                  !fastAssetCheck(fs.realpathSync(assetsDir), local.file)) return [];
+              return [{ ...row, file: local.file, duration_sec: Number(local.duration_sec),
+                first_audible_sec: Number(local.first_audible_sec) || 0 }];
+            });
+          }
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+        }
+      }
       const items = parseManifest(raw, mode, assetsDir, characterCatalog()).filter(row =>
         !membership || membership.umaWithModel.has(mode === 'models' ? row.characterId : row.id));
       cache.set(mode, { stamp, membership, items });
@@ -379,7 +404,7 @@ function createStore(dataDir, options = {}) {
   }
   function pool(config) {
     return load(config.mode).filter(item =>
-      (config.mode !== 'chara-voice' || !(item.durationSec > 0) || item.durationSec >= config.timeLimit) &&
+      (config.mode !== 'chara-voice' || !(item.durationSec > 0) || item.durationSec > config.timeLimit) &&
       Object.entries(config.filters).every(([key, value]) =>
         Object.hasOwn(item.filters, key) && [].concat(item.filters[key]).map(String).includes(value)));
   }
@@ -391,7 +416,8 @@ function createStore(dataDir, options = {}) {
         [[item.id + extension, item.path]] : [];
     }));
   }
-  function detail(mode, { picked, options, startSec, durationSec }, mint) {
+  function detail(mode, question, mint) {
+    const { picked, options, startSec, durationSec } = question;
     const [answer] = picked;
     if (mode === 'song') {
       const lines = answer.lyrics.filter(line => line.t >= startSec && line.t <= startSec + durationSec);
@@ -403,22 +429,24 @@ function createStore(dataDir, options = {}) {
       const character = characterCatalog().get(id);
       return { character_id: id, label, av: character?.roster.av ?? '', main: character?.roster.main ?? '',
         sub: character?.roster.sub ?? '', voice_actor_id: character?.voice_actor_id ?? null,
-        voice_actor_name: character?.voice_actor_name ?? null, horse_id: character?.horse_id ?? null };
+      voice_actor_name: character?.voice_actor_name ?? null,
+      ...(character?.voice_actor_avatar ? { voice_actor_avatar: character.voice_actor_avatar } : {}),
+        horse_id: character?.horse_id ?? null };
     });
     const identity = { ...characters[0], characters };
     if (mode === 'chara-voice') return { ...answer.detail, ...identity, replayToken: mint(answer.source, startSec) };
     const sameSong = new Map();
-    const anySolo = new Map();
     for (const row of load(mode)) {
       if (answer.group && row.group === answer.group && !sameSong.has(row.id)) sameSong.set(row.id, row);
-      if (!anySolo.has(row.id)) anySolo.set(row.id, row);
     }
     const compareOptions = options.flatMap(({ id, label }) => {
-      const row = sameSong.get(id) || anySolo.get(id);
+      const row = sameSong.get(id);
       if (!row) return [];
-      const same = sameSong.has(id);
-      const active = same && row.activeSegments.find(([begin, end]) => startSec >= begin && startSec < end);
-      return [{ id, label, audioToken: mint(row.source, active ? startSec : row.activeSegments[0][0]) }];
+      const compareDuration = question.listenSec ?? Math.max(1, durationSec - 2);
+      const active = row.activeSegments.find(([begin, end]) =>
+        startSec >= begin && startSec + compareDuration <= end);
+      if (!active) return [];
+      return [{ id, label, audioToken: mint(row.source, startSec) }];
     });
     return { ...answer.detail, ...identity, compareOptions };
   }
