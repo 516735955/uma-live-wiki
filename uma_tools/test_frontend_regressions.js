@@ -761,6 +761,10 @@ async function racingRecoveryRegressions() {
   assert.strictEqual(domain.racingDetail.value.id,'prototype');
   assert.strictEqual(domain.racingMarginKind('1/2'),'close','a fractional close margin is not widened by its numerator');
   assert.strictEqual(domain.racingMarginKind('2'),'wide','a two-length margin is wide');
+  assert.strictEqual(domain.racingMarginKind('11⁄2 马身'),'close');
+  assert.strictEqual(domain.racingMarginKind('2¾'),'wide');
+  assert.strictEqual(domain.racingMarginKind('并列'),'photo');
+  assert.strictEqual(domain.racingMarginKind('2位失格'),'');
   assert.strictEqual(domain.racingGradeClass('Jpn I'),'horse-grade-g1','Jpn grade I maps to the G1 visual token');
   for(const [path,tab] of [
     ['horses/byerleyturk?tab=records','records'],

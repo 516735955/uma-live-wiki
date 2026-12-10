@@ -115,17 +115,19 @@ export function createRacing(deps) {
     return /草|芝|turf/i.test(s) ? 'turf' : /泥|ダ|dirt|砂|全天候/i.test(s) ? 'dirt' : /障|jump|hurdle|steeple/i.test(s) ? 'jump' : 'neutral';
   }
   function racingMarginKind(margin) {
-    const s = String(margin || '').normalize('NFKC').trim();
+    const s = String(margin || '').normalize('NFKC').trim()
+      .replace(/^(\d+)([13])⁄([24])/, '$1 $2/$3').replace(/⁄/g, '/')
+      .replace(/\s*马?身$/, '').trimEnd();
     if (!s || s === '—' || s === '-' || s === '暂缺') return '';
-    if (/鼻|头|頭|颈|頸|ハナ|アタマ|クビ|同着|nose|head|neck|shd|nk/i.test(s)) return 'photo';
-    if (/大差|dist/i.test(s)) return 'wide';
-    const fraction = s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)/);
+    if (/^(?:短)?(?:鼻|头|頭|颈|頸|首)(?:差)?$|^(?:ハナ|アタマ|クビ|同着|并列|dead heat|nose|head|neck|shd|nk)$/i.test(s)) return 'photo';
+    if (/^(?:大差?|dist(?:ance)?)$/i.test(s)) return 'wide';
+    const fraction = s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*([1-9]\d*)$/);
     if (fraction) {
       const amount = Number(fraction[1] || 0) + Number(fraction[2]) / Number(fraction[3]);
       return amount >= 2 ? 'wide' : 'close';
     }
-    const amount = Number((s.match(/^\d+(?:\.\d+)?/) || [])[0]);
-    return Number.isFinite(amount) && amount >= 2 ? 'wide' : 'close';
+    if (!/^\d+(?:\.\d+)?$/.test(s)) return '';
+    return Number(s) >= 2 ? 'wide' : 'close';
   }
   function racingWinClass(grade) {
     const gradeClass = racingGradeClass(grade);
