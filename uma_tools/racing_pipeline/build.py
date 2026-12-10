@@ -39,36 +39,31 @@ def prose_key(value):
     return re.sub(r'[\W_]+', '', unicodedata.normalize('NFKC', value)).casefold()
 
 
-def merge_horse_prose(detailed, editorial):
-    """Keep complete sections in source order and add editorial material within them."""
-    retirement_titles = {'退役与繁育', '退役与养老', '退役与纪念'}
-    sections = {}
-    seen = set()
-    detailed_texts = [prose_key(part['text']) for part in detailed]
-    for source, is_editorial in ((detailed, False), (editorial, True)):
-        title = ''
-        for part in source:
-            if part.get('title'):
-                title = part['title'].strip()
-                if title in retirement_titles:
-                    title = '退役后的生活'
-            text = part['text']
-            if is_editorial:
-                kept = []
-                for sentence in re.findall(r'[^。！？]+[。！？]*', text):
-                    key = prose_key(sentence)
-                    if key and not any(key in body for body in detailed_texts):
-                        kept.append(sentence)
-                text = ''.join(kept).strip()
-            key = prose_key(text)
-            if key and key not in seen:
-                section = sections.setdefault(title, [])
-                section.append({**part, 'title': '' if section else title, 'text': text})
-                seen.add(key)
-    order = ['简介', '竞赛生涯', '两岁与三岁赛季', '四岁赛季', '五岁赛季',
-             '生涯终点', '退役后的生活', '繁育记录', '血统背景']
-    ordered_titles = sorted(sections, key=lambda title: order.index(title) if title in order else len(order))
-    return [part for title in ordered_titles for part in sections[title]]
+def translated_horse_chapters(horse, simplify):
+    """Use paired translations or existing Chinese copy for horses awaiting an edited profile."""
+    paragraphs = []
+    for title, field in [('简介', 'intro'), ('竞赛生涯', 'career'), ('退役后的生活', 'retirement'),
+                         ('繁育记录', 'breeding'), ('血统背景', 'blood')]:
+        source = horse.get(field) or []
+        if isinstance(source, str):
+            source = [source]
+        originals = horse.get(field + '_ja') or []
+        translated = horse.get(field + '_zh') or []
+        chapter = []
+        for index, text in enumerate(source):
+            pair = translated[index] if index < len(translated) else None
+            if pair and (text == pair or (index < len(originals) and text == originals[index])):
+                text = pair
+            else:
+                prose = re.sub(r'[（(][^（）()]*[）)]', '', text)
+                if re.search(r'[ぁ-ヺ]', prose) or not re.search(r'[一-鿿]', prose):
+                    continue
+            text = simplify(text).strip()
+            if text and text not in chapter:
+                chapter.append(text)
+        paragraphs.extend({'title': title if i == 0 else '', 'text': text, 'language': 'zh'}
+                          for i, text in enumerate(chapter))
+    return paragraphs
 
 
 def merge_person_identity(profile, updates, shared_facts=()):
@@ -787,7 +782,8 @@ def build():
         for original,chinese in [('関','关'),('栄','荣'),('斉','齐'),('済','济'),('芸','艺'),('渓','溪'),('鉄','铁'),('亀','龟'),('応','应'),('専','专'),('帯','带'),('団','团'),('楽','乐'),('転','转'),('稲','稻'),('歳','岁'),('実','实'),('経','经'),('黒','黑'),('渋','涩'),('戸','户'),('亜','亚'),('塩','盐'),('脇','胁')]:
             result=result.replace(original,chinese)
         result=re.sub(r'([\u3400-\u9fff])々', r'\1\1', result)
-        result=result.replace('万円','万日元').replace('戦','场').replace('竞马场','赛马场').replace('骑师','骑手').replace('日圆','日元').replace('现・','现为')
+        result=re.sub(r'(?<=\d)[戦戰战](?=\s*\d+勝|\s*\d+胜|$)', '场', result)
+        result=result.replace('万円','万日元').replace('戦','战').replace('竞马场','赛马场').replace('骑师','骑手').replace('日圆','日元').replace('现・','现为')
         return result
 
     def grade(value):
@@ -938,7 +934,7 @@ def build():
         catalog['horses'][key]={'id':key,'kind':'horses','zh':simplified(prototype_names[key]),'ja':real.get('real_name') or h.get('ja',''),'en':real.get('real_name_en') or h.get('en',''),
             'cid':min(h['cids'],key=lambda cid:character_order.get(cid,99999)),'cids':h['cids'],'photo':h.get('photo',''),
             'facts':[[label,organization_text(value) if label in ['马主','生产者'] else origin_text(value) if label=='产地' else zh(value)] for label,value in fields if value],
-            'paragraphs':[{'title':label if i==0 else '', 'text':zh(value), 'language':'ja' if re.search(r'[\u3040-\u30ff]',value) else 'zh'} for label,field in [('简介','intro'),('竞赛生涯','career'),('退役后的生活','retirement'),('繁育记录','breeding'),('血统背景','blood')] for i,value in enumerate(h.get(field,[]))],
+            'paragraphs': translated_horse_chapters(h, simplified),
             'records':[],'honors':[],'images':[{'url':h['photo'],'label':simplified(prototype_names[key])+' · 资料图片','source':h.get('jbis','')}] if h.get('photo') else [],
             'sources':h.get('sources') or ([{'label':source_publisher(h['jbis'])+' 马匹资料','url':h['jbis']}] if h.get('jbis') else []),'related_horses':{},'links':{},'anime':[]}
     for row in pedigree.get('nodes',[]):
@@ -1950,8 +1946,8 @@ def build():
             sources=[*item.get('sources',[]),*custom.get('sources',[])]
             inherited_paragraphs = item.get('paragraphs', []) if kind == 'horses' else []
             item.update({field:value for field,value in custom.items() if kind!='horses' or field!='honors'})
-            if kind == 'horses':
-                item['paragraphs'] = merge_horse_prose(inherited_paragraphs, custom.get('paragraphs', []))
+            if kind == 'horses' and not custom.get('paragraphs'):
+                item['paragraphs'] = inherited_paragraphs
             item['sources']=sources
             if kind == 'courses':
                 if custom.get('official_url'):
