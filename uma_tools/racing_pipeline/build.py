@@ -660,7 +660,7 @@ def serialize_racing_details(catalog, version, version_key='detail_version', ind
 def hub_directory(catalog):
     fields = {'horses': ('id', 'zh', 'cid', 'photo'), 'people': ('id', 'roles', 'photo'),
               'courses': ('id', 'zh', 'country', 'photo'), 'clubs': ('id', 'photo'), 'farms': ('id', 'photo')}
-    hub = {kind: [{key: item[key] for key in keys if key in item} for item in catalog[kind].values()]
+    hub = {kind: [{key: item[key] for key in (*keys, 'cover_tint') if key in item} for item in catalog[kind].values()]
            for kind, keys in fields.items()}
     for row, horse in zip(hub['horses'], catalog['horses'].values()):
         row['honors'] = [{key: honor[key] for key in ('featured', 'category', 'title') if key in honor}
@@ -2575,6 +2575,8 @@ def build():
         for key, fields in entries.items():
             if key in catalog.get(kind, {}):
                 catalog[kind][key].update(fields)
+    # Remote images with no CORS permission cannot be sampled by a browser canvas.
+    cover_tints = read_json(DATA / 'racing/cover_tints.json', {})
     for kind in ['horses', 'people', 'farms', 'clubs', 'courses', 'events']:
         for item in catalog[kind].values():
             seen_images = set()
@@ -2594,6 +2596,8 @@ def build():
             if 'images' in item: item['images'] = images
             if not item.get('photo') and item.get('images'):
                 item['photo'] = next((image['url'] for image in item['images'] if image.get('url')), '')
+            if tint := cover_tints.get(item.get('photo')):
+                item['cover_tint'] = tint
             if 'aliases' in item:
                 seen = {norm(item.get(field, '')) for field in ['zh', 'ja', 'en']}
                 aliases = []

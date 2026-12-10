@@ -295,8 +295,18 @@ class RacingStore {
         })),
       ];
       const coverOf = (list, preferIds = []) => {
-        for (const id of preferIds) { const found = list.find(x => x.id === id && x.photo); if (found) return found.photo; }
-        return list.find(x => x.photo)?.photo || '';
+        for (const id of preferIds) { const found = list.find(x => x.id === id && x.photo); if (found) return found; }
+        return list.find(x => x.photo);
+      };
+      const coverRows = {
+        horses: coverOf(horses, ['naritatoproad', 'tokaiteio', 'oguricap']),
+        events: coverOf(courses, ['course-105', 'course-108', 'course-106']),
+        awards: coverOf(horses, ['symbolirudolf', 'deepimpact', 'mejiroramonu']),
+        jockeys: coverOf(jockeys, ['person-武豊', 'person-C.ルメール']),
+        trainers: coverOf(trainers, ['person-藤沢和雄', 'person-矢作芳人']),
+        courses: coverOf(courses, ['course-108', 'course-105']),
+        farms: coverOf(farms, ['farm-0000002856', 'lake-villa']),
+        clubs: coverOf(clubs, ['silk', 'sunday', 'carrot']),
       };
       return {
         build_id: signature,
@@ -314,16 +324,9 @@ class RacingStore {
           farms: farms.length,
           clubs: clubs.length,
         },
-        covers: {
-          horses: coverOf(horses, ['naritatoproad', 'tokaiteio', 'oguricap']),
-          events: coverOf(courses, ['course-105', 'course-108', 'course-106']),
-          awards: coverOf(horses, ['symbolirudolf', 'deepimpact', 'mejiroramonu']),
-          jockeys: coverOf(jockeys, ['person-武豊', 'person-C.ルメール']),
-          trainers: coverOf(trainers, ['person-藤沢和雄', 'person-矢作芳人']),
-          courses: coverOf(courses, ['course-108', 'course-105']),
-          farms: coverOf(farms, ['farm-0000002856', 'lake-villa']),
-          clubs: coverOf(clubs, ['silk', 'sunday', 'carrot']),
-        },
+        covers: Object.fromEntries(Object.entries(coverRows).map(([key, row]) => [key, row?.photo || ''])),
+        cover_tints: Object.fromEntries(Object.entries(coverRows).filter(([, row]) => row?.cover_tint)
+          .map(([key, row]) => [key, row.cover_tint])),
       };
     }
 

@@ -61,6 +61,8 @@ const os = require('os');
   const directoryQueries = ['kind=races&page=2','kind=races&q=1999+菊花赏','kind=events&grade=GI',
     'kind=people&role=trainer','kind=people&role=jockey','kind=courses&surface=草地','kind=farms&sort=name','kind=clubs'];
   const lists = await Promise.all(directoryQueries.map(query => racing.query(new URLSearchParams(query))));
+  const park = await racing.query(new URLSearchParams({kind:'farms',q:'北方马匹公园'}));
+  assert.match(park.items[0].cover_tint, /^\d+,\d+,\d+$/, 'external photographs keep their sampled palette on directory cards');
   const datedParams = new URLSearchParams({kind:'races',view:'directory',q:'1999 菊花赏',year:'1999'});
   const dated = await racing.query(datedParams);
   assert.deepStrictEqual(dated.items.map(r => r.id), ['jbis-19991107-108-11']);
