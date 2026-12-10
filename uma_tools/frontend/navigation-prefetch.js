@@ -10,7 +10,7 @@ export function installNavigationPrefetch(api) {
   const connection = navigator.connection;
   const slow = () => connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '');
   function enqueue(anchor) {
-    if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+    if (slow() || !anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
     const url = new URL(anchor.href, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith('/zh-Hans/')) return;
     const path = url.pathname + url.search;
@@ -21,6 +21,10 @@ export function installNavigationPrefetch(api) {
     pump();
   }
   function pump() {
+    if (slow()) {
+      for (const path of waiting.splice(0)) queued.delete(path);
+      return;
+    }
     while (active < 2 && waiting.length) {
       const path = waiting.shift(); active++;
       const request = prefetchRequest(path);
@@ -35,7 +39,7 @@ export function installNavigationPrefetch(api) {
     if (!slow()) hoverTimer = setTimeout(() => enqueue(link(event)), 90);
   };
   const cancelHover = () => clearTimeout(hoverTimer);
-  const focus = event => { if (!slow()) enqueue(link(event)); };
+  const focus = event => enqueue(link(event));
   const touch = event => { if (event.pointerType === 'touch') enqueue(link(event)); };
   document.addEventListener('pointerover', hover);
   document.addEventListener('pointerout', cancelHover);

@@ -343,87 +343,28 @@ export function createNavigation(deps) {
     )
       return;
     const account = deps.accountFeatures?.account;
-    if (!account?.user && fixError.value && signedDraft) {
-      fixError.value = '请重新登录后继续提交这条订正。';
-      return;
-    }
+    if (!account?.user) return;
     fixSendState.value = "sending";
     fixError.value = '';
-    if (account?.user) {
-      const submittedDraft = JSON.stringify(fix);
-      const identity = account.user.email + '\0' + submittedDraft;
-      if (identity !== signedDraft) {
-        signedDraft = identity;
-        signedKey = crypto.randomUUID();
-      }
-      return deps.accountFeatures.accountRequest('/submissions', {
-        method: 'POST',
-        body: { key: signedKey, page: fix.page, category: fix.kind || 'k6',
-          entry: [fix.title, fix.entry].filter(Boolean).join(' · ').slice(0, 250), field: fix.field,
-          description: fix.body, source: fix.src, agree: fix.agree },
-      }).then(() => {
-        fixDone.value = JSON.stringify(fix) === submittedDraft;
-        fixSendState.value = fixDone.value ? 'ok' : '';
-      }).catch(error => {
-        fixDone.value = false;
-        fixError.value = error.message;
-        fixSendState.value = 'error';
-      });
-    }
-    const k = {
-      k1: "资料错误",
-      k2: "缺少资料",
-      k3: "翻译问题",
-      k4: "图片问题",
-      k5: "链接问题",
-      k6: "其他",
-    };
-    const kindText = k[fix.kind] || "其他";
-    const subject = "【资料订正】" + (fix.title || "未分类") + " - " + kindText;
     const submittedDraft = JSON.stringify(fix);
-    const controller = new AbortController();
-    const deadline = setTimeout(() => controller.abort(), 20000);
-    return fetch("https://formsubmit.co/ajax/" + contactEmails[0], {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        _subject: subject,
-        _cc: contactEmails[1],
-        _template: "table",
-        _captcha: "false",
-        "页面 URL": fix.page,
-        问题类型: kindText,
-        条目类型: fix.title || "未选择",
-        条目: fix.entry || "（无）",
-        "字段／记录": fix.field || "（无）",
-        正确内容应为: fix.body,
-        "来源 / 依据 URL": fix.src || "（无）",
-        联系方式: fix.contact || "（无）",
-      }),
-    })
-      .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .then(function (result) {
-        if (
-          !result ||
-          result.success === false ||
-          result.success === "false" ||
-          !result.success
-        )
-          throw new Error("FormSubmit rejected the request");
-        fixDone.value = JSON.stringify(fix) === submittedDraft;
-        fixSendState.value = fixDone.value ? "ok" : "";
-      })
-      .catch(function () {
-        fixDone.value = false;
-        fixSendState.value = "error";
-      }).finally(() => clearTimeout(deadline));
+    const identity = account.user.email + '\0' + submittedDraft;
+    if (identity !== signedDraft) {
+      signedDraft = identity;
+      signedKey = crypto.randomUUID();
+    }
+    return deps.accountFeatures.accountRequest('/submissions', {
+      method: 'POST',
+      body: { key: signedKey, page: fix.page, category: fix.kind || 'k6',
+        entry: [fix.title, fix.entry].filter(Boolean).join(' · ').slice(0, 250), field: fix.field,
+        description: fix.body, source: fix.src, agree: fix.agree },
+    }).then(() => {
+      fixDone.value = JSON.stringify(fix) === submittedDraft;
+      fixSendState.value = fixDone.value ? 'ok' : '';
+    }).catch(error => {
+      fixDone.value = false;
+      fixError.value = error.message;
+      fixSendState.value = 'error';
+    });
   }
 
   function captureFixPage() {

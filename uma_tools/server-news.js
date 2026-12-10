@@ -1,6 +1,7 @@
 // news service. Dependencies are explicit live ports.
 exports.createService = function (deps) {
   const SearchText = require('./search-text');
+  const { newsTimestamp, newsTypeOf, newsTypeOptions, normalizeNewsRange, isNewsArchiveYear } = require('./frontend/news-taxonomy.js');
   const archive = new (require('./news-archive').NewsArchive)(deps.DATA_DIR);
   const sourceNames = Object.fromEntries(require('../data/news_sources.json').sources.map(row => [row.id, row.name]));
   const archiveLoads = new Map();
@@ -67,6 +68,27 @@ exports.createService = function (deps) {
       const data = await archive.request(key.startsWith('update-') ? 'get_published_source_article' : 'get', {key});
       deps.sendJson(res, data ? 200 : 404, data ? await withArticleTopics(key, data) : {error:'news not archived'}, {cacheControl:'no-store'});
     } catch (_) { deps.sendJson(res, 503, {error:'news archive unavailable'}); }
+  }
+
+  async function serveArticleStatus(key, res) {
+    const options = { cacheControl: 'no-store' };
+    const send = (status, data) => deps.sendJson(res, status, data, options);
+    if (deps.newsContent.isRemoved(key)) return send(404, { error: 'news not found' });
+    try {
+      const status = await archive.request('article_status', { key });
+      if (status) return send(200, status);
+      reloadNewsSnapshotIfNewer();
+      reloadLantisIfNewer();
+      const inIndex = newsIndexCache.data?.information_list.some(row => articleKey(row) === key) ||
+        (key.startsWith('lantis-') && lantisList.some(row => row.id === key));
+      if (!inIndex) return send(404, { error: 'news not found' });
+      const failure = await archive.request('source_status', { key });
+      if (failure && failure.next_at > Date.now() / 1000) return send(503, { error: 'news source temporarily unavailable' });
+      return send(202, { archive_state: 'pending' });
+    } catch (error) {
+      console.error('[news:archive:status]', error.message);
+      return send(503, { error: 'news archive unavailable' });
+    }
   }
 
   async function translateArchivedNews() {
@@ -206,6 +228,8 @@ exports.createService = function (deps) {
   }
 
   let newsIndexCache = { at: 0, data: null };
+  let newsRetryAfter = 0;
+  let lantisRetryAfter = 0;
 
   let newsRefreshPromise = null;
 
@@ -224,7 +248,7 @@ exports.createService = function (deps) {
       JSON.stringify(newsIndexCache.data.information_list) !== JSON.stringify(snapshot.information_list);
     if (!newsIndexCache.data || incomingAt > currentAt || sameTimestampChanged) {
       newsIndexCache = {
-        at: Math.max(newsIndexCache.at || 0, incomingAt),
+        at: Math.max(newsIndexCache.at || 0, Date.parse(snapshot.official_generated_at || '') || incomingAt),
         data: snapshot,
       };
       return true;
@@ -252,31 +276,31 @@ exports.createService = function (deps) {
     }
   }
 
-  function fetchNewsPage(page, cb) {
+  function fetchNewsPage(page, cb, signal) {
     deps.httpsGet(NEWS_INDEX_URL + "&page=" + page, (err, json) => {
       if (err || !json || json.response_code !== 1) {
         cb(err || new Error("bad page"));
         return;
       }
       cb(null, json);
-    });
+    }, signal);
   }
 
-  function fetchNewsPageRetry(page, cb, attempt) {
+  function fetchNewsPageRetry(page, cb, signal, attempt = 0) {
+    if (signal.aborted) return;
     fetchNewsPage(page, (err, json) => {
+      if (signal.aborted) return;
       if (!err) {
         cb(null, json);
         return;
       }
-      if ((attempt || 0) < 2) {
-        setTimeout(
-          () => fetchNewsPageRetry(page, cb, (attempt || 0) + 1),
-          800 * ((attempt || 0) + 1),
-        );
+      if (attempt < 2) {
+        require('node:timers/promises').setTimeout(800 * (attempt + 1), undefined, { signal })
+          .then(() => fetchNewsPageRetry(page, cb, signal, attempt + 1), () => {});
         return;
       }
       cb(new Error("page " + page + ": " + ((err && err.message) || err)));
-    });
+    }, signal);
   }
 
   function extractFirstImage(html) {
@@ -372,6 +396,7 @@ exports.createService = function (deps) {
       return false;
     const data = Object.assign({}, current, {
       information_list: merged,
+      official_generated_at: current.official_generated_at || current.generated_at,
       generated_at: new Date().toISOString(),
     });
     newsIndexCache = { at: newsIndexCache.at, data };
@@ -402,33 +427,19 @@ exports.createService = function (deps) {
 
   function refreshNewsIndex() {
     if (newsRefreshPromise) return newsRefreshPromise;
+    if (Date.now() < newsRetryAfter) return Promise.reject(new Error('upstream news refresh in backoff'));
     const revision = ++newsRefreshRevision;
-    // 看门狗：即使底层挂死，也在 3 分钟后强制落地并释放 promise，
-    // 否则一次挂死会永久挡住所有后续刷新（且不留任何日志）。
-    let rejectRef = null;
-    const watchdog = setTimeout(() => {
-      if (rejectRef) {
-        newsRefreshRevision += 1;
-        newsIndexCache = { at: Date.now(), data: newsIndexCache.data };
-        console.error("[news] refresh watchdog fired (180s), aborting");
-        const reject = rejectRef;
-        rejectRef = null;
-        reject(new Error("refresh watchdog (180s)"));
-      }
-    }, 180000);
+    const controller = new AbortController();
+    let watchdog;
     const refresh = new Promise((resolve, reject) => {
-      // On failure, push the freshness marker forward so visitor traffic cannot
-      // hammer the upstream while it is down (retry at most once per NEWS_TTL).
       const fail = (err) => {
         if (revision !== newsRefreshRevision) return;
-        newsIndexCache = { at: Date.now(), data: newsIndexCache.data };
-        if (rejectRef) {
-          const r = rejectRef;
-          rejectRef = null;
-          r(err);
-        }
+        newsRefreshRevision += 1;
+        newsRetryAfter = Date.now() + NEWS_TTL;
+        controller.abort();
+        reject(err);
       };
-      rejectRef = reject;
+      watchdog = setTimeout(() => fail(new Error('news refresh watchdog (180s)')), 180000);
       fetchNewsPageRetry(1, (err, first) => {
         if (revision !== newsRefreshRevision) return;
         if (err) {
@@ -466,7 +477,7 @@ exports.createService = function (deps) {
                 return;
               }
               publish();
-            });
+            }, controller.signal);
           }
         }
 
@@ -502,6 +513,7 @@ exports.createService = function (deps) {
             total_page_count: total,
             generated_at: new Date().toISOString(),
           };
+          data.official_generated_at = data.generated_at;
           newsIndexCache = { at: Date.now(), data };
           persistNewsSnapshot(data);
           console.log(
@@ -542,7 +554,7 @@ exports.createService = function (deps) {
           // Titles are translated with their archived article by the background worker.
         }
         pump();
-      });
+      }, controller.signal);
     }).finally(() => {
       clearTimeout(watchdog);
       if (newsRefreshPromise === refresh) newsRefreshPromise = null;
@@ -670,9 +682,46 @@ exports.createService = function (deps) {
   }
 
   function newsIndexOptions(data, params, options) {
-    if (!deps.editorial && !params?.get('q')) return options;
+    if (!deps.editorial && !params?.get('q') && !params?.has('page')) return options;
     return { ...options, ...(deps.editorial && { cacheControl: 'public, max-age=0, must-revalidate' }),
       etag: '"news-' + deps.crypto.createHash('sha1').update(JSON.stringify(data)).digest('hex').slice(0, 12) + '"' };
+  }
+
+  function newsListing(data, params, now) {
+    if (!params?.has('page')) return data;
+    const type = params.get('type') || 'all';
+    const range = normalizeNewsRange(params.get('range'));
+    const query = params.get('q');
+    const byDate = (a, b) => (newsTimestamp(b.post_at) || 0) - (newsTimestamp(a.post_at) || 0);
+    let rows = data.information_list;
+    if (range !== 'all') {
+      const year = isNewsArchiveYear(range);
+      const cutoff = now - Number(range) * 86400000;
+      rows = rows.filter(item => year ? String(item.post_at).startsWith(range) : newsTimestamp(item.post_at) >= cutoff);
+    }
+    if (type !== 'all' && newsTypeOptions.some(option => option.value === type)) {
+      rows = rows.filter(item => newsTypeOf(item) === type);
+    }
+    if (!query) rows = rows.slice().sort(byDate);
+    const hero = [];
+    if (!query && range === 'all' && type === 'all') {
+      const latest = rows[0];
+      const distinct = (item, ...others) => !others.some(other => other &&
+        (item === other || item.feature_groups?.some(group => other.feature_groups?.includes(group))));
+      const depth = rows.filter(item => distinct(item, latest) && newsTypeOf(item) === 'behind');
+      const feature = depth.find(item => item.image) || depth[0];
+      const earlier = rows.filter(item => distinct(item, latest, feature) && newsTimestamp(item.post_at) < now - 365 * 86400000);
+      const archive = earlier[Math.floor(now / (7 * 86400000)) % earlier.length];
+      for (const [item, slot] of [[feature, '深度阅读'], [latest, '最新动态'], [archive, '档案回看']]) {
+        if (item) hero.push({ ...item, slot });
+      }
+    }
+    const total = rows.length;
+    const size = Math.max(1, Math.min(50, parseInt(params.get('page_size'), 10) || 20));
+    const pages = Math.max(1, Math.ceil(total / size));
+    const page = Math.min(pages, Math.max(1, parseInt(params.get('page'), 10) || 1));
+    return { ...data, information_list: rows.slice((page - 1) * size, page * size),
+      total, page, page_size: size, total_page_count: pages, hero };
   }
 
   async function handleNewsIndex(res, params) {
@@ -684,7 +733,7 @@ exports.createService = function (deps) {
     if (indexRepresentation && indexRepresentation.source === newsIndexCache.data &&
         indexRepresentation.lantis === lantisList && indexRepresentation.edits === deps.newsContent.edits &&
         indexRepresentation.signature === signature && now - indexRepresentation.at < 15000) {
-      const filtered = await filterNewsIndex(indexRepresentation.data, params);
+      const filtered = newsListing(await filterNewsIndex(indexRepresentation.data, params), params, now);
       deps.sendJson(res, 200, filtered, newsIndexOptions(filtered, params, indexRepresentation.options));
       return;
     }
@@ -704,12 +753,12 @@ exports.createService = function (deps) {
           '"',
       };
       indexRepresentation = { source, signature, at: now, data: cached, options, lantis: lantisList, edits: deps.newsContent.edits };
-      const filtered = await filterNewsIndex(cached, params);
+      const filtered = newsListing(await filterNewsIndex(cached, params), params, now);
       deps.sendJson(res, 200, filtered, newsIndexOptions(filtered, params, options));
       if (!deps.NO_AUTO_CRAWL && params?.get('prefetch') !== '1') {
         // CD相关 与官网新闻各自按需 TTL 补抓，互不牵制。
         ensureLantisFresh();
-        if (Date.now() - newsIndexCache.at >= NEWS_TTL) {
+        if (Date.now() - newsIndexCache.at >= NEWS_TTL && Date.now() >= newsRetryAfter) {
           refreshNewsIndex().catch((error) => {
             console.error(
               "[news] background refresh failed:",
@@ -728,7 +777,7 @@ exports.createService = function (deps) {
       .then(async (data) => {
         const listed = await archivedTitles(data.information_list || []);
         const response = { ...data, information_list: listed };
-        const filtered = await filterNewsIndex(response, params);
+        const filtered = newsListing(await filterNewsIndex(response, params), params, now);
         deps.sendJson(res, 200, filtered, newsIndexOptions(filtered, params, {
           cacheControl: "public, max-age=60, stale-while-revalidate=300",
         }));
@@ -808,12 +857,14 @@ exports.createService = function (deps) {
 
   function handleNewsDetail(req, res, params) {
     const rawId = params.get("id") || "";
-    if (/^update-[a-z0-9-]{1,120}$/.test(rawId)) return serveArchivedOnly(rawId, res);
+    if (/^update-[a-z0-9-]{1,120}$/.test(rawId))
+      return params.get('status') === '1' ? serveArticleStatus(rawId, res) : serveArchivedOnly(rawId, res);
     const id = /^[1-9]\d*$/.test(rawId) && Number.isSafeInteger(Number(rawId)) ? Number(rawId) : 0;
     if (!id) {
       deps.sendJson(res, 400, { error: "missing id" });
       return;
     }
+    if (params.get('status') === '1') return serveArticleStatus('official-' + id, res);
     const serve = res.archiveLoad ? (key, response, load) => fillArchive(key, load) : params.get('prefetch') === '1' ? serveArchivedOnly : serveArchivedArticle;
     serve(
       "official-" + id,
@@ -848,8 +899,19 @@ exports.createService = function (deps) {
 
   function ensureLantisFresh() {
     if (deps.NO_AUTO_CRAWL || deps.lantisRunning) return;
-    if (Date.now() - lantisAt < LANTIS_TTL) return;
+    if (Date.now() - lantisAt < LANTIS_TTL || Date.now() < lantisRetryAfter) return;
     deps.runLantisCrawl("auto");
+  }
+
+  function lantisCrawlFinished(success) {
+    if (success) {
+      reloadLantis();
+      lantisAt = Date.now();
+      lantisRetryAfter = 0;
+      publishLantisMerge();
+    } else {
+      lantisRetryAfter = Date.now() + LANTIS_TTL;
+    }
   }
 
   async function handleLantisNews(res) {
@@ -885,6 +947,7 @@ exports.createService = function (deps) {
       deps.sendJson(res, 400, { error: "missing id" });
       return;
     }
+    if (params.get('status') === '1') return serveArticleStatus('lantis-' + digits, res);
     const it = lantisList.find(function (x) {
       return x.id === "lantis-" + digits || x.id === raw;
     });
@@ -960,6 +1023,7 @@ exports.createService = function (deps) {
     handleLantisNews,
     handleLantisDetail,
     reloadLantis,
+    lantisCrawlFinished,
     refreshNewsIndex,
     ensureLantisFresh,
     LANTIS_CRAWL_TIMEOUT,

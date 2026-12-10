@@ -1,4 +1,4 @@
-export const bindings = ["newsItems","newsError","newsLoading","newsRange","newsType","newsTypeOptions","newsQuery","newsFiltered","newsHero","newsDetail","newsDetailBody","newsDetailLoading","newsLanguage","setNewsLanguage","newsImage","newsDate","newsTypeOf","newsTypeLabel","newsTitle","openNews","newsHeroCover","newsPage","newsPaged","newsPageCount","newsPageStart","newsPageEnd","newsPageList","setNewsPage","goNewsPage","loadNews","newsLink","routes"];
+export const bindings = ["newsItems","newsError","newsLoading","newsRange","newsType","newsTypeOptions","newsQuery","newsTotal","newsHero","newsDetail","newsDetailBody","newsDetailLoading","newsLanguage","setNewsLanguage","newsImage","newsDate","newsTypeOf","newsTypeLabel","newsTitle","openNews","newsHeroCover","newsPage","newsPageCount","newsPageStart","newsPageEnd","newsPageList","setNewsPage","goNewsPage","loadNews","newsLink","routes"];
 export const template = `
             <div v-if="newsDetail" class="news-detail">
                 <article class="news-article-surface">
@@ -72,24 +72,24 @@ export const template = `
                     </template>
                 </div>
 
-                <div v-if="!newsError && newsFiltered.length && !newsLoading" id="news-list-top" class="news-rows">
+                <div v-if="!newsError && newsItems.length && !newsLoading" id="news-list-top" class="news-rows">
                     <div class="news-row news-row-head">
                         <span>时间</span>
                         <span>类型</span>
                         <span>标题</span>
                     </div>
-                    <a v-for="n in newsPaged" :key="n.announce_id" class="news-row" :href="routes.news(n.announce_id)" @click="newsLink($event,n.announce_id)">
+                    <a v-for="n in newsItems" :key="n.announce_id" class="news-row" :href="routes.news(n.announce_id)" @click="newsLink($event,n.announce_id)">
                         <span class="nw-d">{{ newsDate(n.post_at) }}</span>
                         <span class="news-category" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
                         <span class="nw-title">{{ newsTitle(n) }}<small v-if="newsQuery && n.match_excerpt" class="news-excerpt"><template v-for="(part,i) in excerptParts(n.match_excerpt)" :key="i"><mark v-if="i===1 && part">{{ part }}</mark><template v-else>{{ part }}</template></template></small></span>
                     </a>
                 </div>
                 <content-state v-if="!newsError && newsLoading" state="loading" subject="新闻"></content-state>
-                <content-state v-else-if="!newsError && !newsFiltered.length && (newsQuery || newsRange!=='all' || newsType!=='all')" state="filtered" subject="新闻" :reason="newsQuery ? '没有找到与「'+newsQuery+'」匹配的新闻' : '当前时间和类型下没有新闻'" :clear="true" @clear="clearNewsFilters"></content-state>
+                <content-state v-else-if="!newsError && !newsItems.length && (newsQuery || newsRange!=='all' || newsType!=='all')" state="filtered" subject="新闻" :reason="newsQuery ? '没有找到与「'+newsQuery+'」匹配的新闻' : '当前时间和类型下没有新闻'" :clear="true" @clear="clearNewsFilters"></content-state>
                 <content-state v-else-if="!newsError && !newsLoading && !newsItems.length" state="uncollected" subject="新闻"></content-state>
 
-                <div v-if="!newsError && newsFiltered.length && !newsLoading" class="news-pager">
-                    <div class="news-pager-count">显示 {{ newsPageStart }}-{{ newsPageEnd }} 共 {{ newsFiltered.length }} 条</div>
+                <div v-if="!newsError && newsItems.length && !newsLoading" class="news-pager">
+                    <div class="news-pager-count">显示 {{ newsPageStart }}-{{ newsPageEnd }} 共 {{ newsTotal }} 条</div>
                     <div class="news-pager-btns">
                         <button type="button" class="news-pager-btn" aria-label="第一页" :disabled="newsPage<=1" @click="setNewsPage(1)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 4.25 5.75 8l3.75 3.75M13 4.25 9.25 8 13 11.75"/></svg></button>
                         <button type="button" class="news-pager-btn" aria-label="上一页" :disabled="newsPage<=1" @click="goNewsPage(-1)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.75 4.25 6 8l3.75 3.75"/></svg></button>

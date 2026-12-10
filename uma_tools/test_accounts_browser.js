@@ -96,16 +96,13 @@ async function browserTest(dir, startServer) {
     await regular.getByText('已提交', { exact: true }).waitFor();
 
     const guest = track(await (await browser.newContext()).newPage());
-    await guest.route('https://formsubmit.co/**', route => route.fulfill({
-      status: 200, headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
-      body: JSON.stringify({ success: true }),
-    }));
     await visit(guest, first, '/zh-Hans/contribute/fix');
     await guest.locator('#fixPage').fill(first.base + characterPath);
     await guest.locator('#fixBody').fill('本地游客流程测试。');
     await guest.locator('.fix-check input').check();
-    await guest.getByRole('button', { name: '提交修订', exact: true }).click();
-    await guest.getByText(/^已收到你的修订/).waitFor();
+    const draft = await guest.getByRole('link', { name: '打开邮件草稿', exact: true }).getAttribute('href');
+    assert(draft.startsWith('mailto:') && decodeURIComponent(draft).includes('本地游客流程测试。'));
+    assert.equal(await guest.getByText(/^已收到你的修订/).count(), 0);
     assert.deepEqual(errors, [], 'browser JavaScript and Vue warnings');
     console.log('Browser: public routes, authenticated favorites, email login, correction submission, evidence supplement and guest path passed.');
   } finally {

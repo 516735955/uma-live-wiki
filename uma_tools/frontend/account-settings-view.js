@@ -4,22 +4,36 @@ import {
 
 let cropperReady = null;
 function ensureCropper() {
+  if (!document.querySelector('link[data-uma-cropper]')) {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = '/uma_tools/frontend/vendor/cropperjs/cropper.min.css';
+    link.dataset.umaCropper = '1';
+    link.onerror = () => link.remove();
+    document.head.appendChild(link);
+  }
   if (window.Cropper) return Promise.resolve(window.Cropper);
   if (cropperReady) return cropperReady;
+  const script = document.createElement('script');
   cropperReady = new Promise((resolve, reject) => {
-    if (!document.querySelector('link[data-uma-cropper]')) {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = '/uma_tools/frontend/vendor/cropperjs/cropper.min.css';
-      link.dataset.umaCropper = '1';
-      document.head.appendChild(link);
-    }
-    const script = document.createElement('script');
+    const failed = () => reject(new Error('裁剪组件加载失败'));
+    const timeout = setTimeout(failed, 12000);
+    script.onload = () => {
+      clearTimeout(timeout);
+      if (window.Cropper) resolve(window.Cropper);
+      else failed();
+    };
+    script.onerror = () => {
+      clearTimeout(timeout);
+      failed();
+    };
     script.src = '/uma_tools/frontend/vendor/cropperjs/cropper.min.js';
     script.async = true;
-    script.onload = () => window.Cropper ? resolve(window.Cropper) : reject(new Error('裁剪组件加载失败'));
-    script.onerror = () => reject(new Error('裁剪组件加载失败'));
     document.head.appendChild(script);
+  }).catch(error => {
+    script.remove();
+    cropperReady = null;
+    throw error;
   });
   return cropperReady;
 }

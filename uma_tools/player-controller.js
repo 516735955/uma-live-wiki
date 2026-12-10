@@ -671,6 +671,10 @@
       state.error = '';
       intendedPlay = false;
       sourceGeneration += 1;
+      if (typeof navigator !== 'undefined' && navigator.mediaSession) {
+        navigator.mediaSession.metadata = null;
+        try { navigator.mediaSession.setPositionState?.(); } catch (_) {}
+      }
       resetRecovery();
       shuffleHistory = [];
       if (storage) {

@@ -10,19 +10,25 @@ async function main() {
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
   try {
-    let indexCalls = 0, detailCalls = 0;
+    let indexCalls = 0, detailCalls = 0, statusCalls = 0;
     await page.route('**/api/news-index*', route => {indexCalls++; return route.abort();});
     await page.route('**/api/news-detail*', route => {
+      if (new URL(route.request().url()).searchParams.get('status') === '1') {
+        statusCalls++;
+        if (statusCalls === 1) return route.fulfill({status:202,json:{archive_state:'pending'}});
+        return route.fulfill({json:{ archive_revision:1, translation_state:statusCalls === 2 ? 'pending' : 'complete' }});
+      }
       detailCalls++;
       const detail = {announce_id:3377,title:'日本語の長い見出し'.repeat(6), title_zh:'测试新闻',post_at:'2026-10-17 12:00:00'};
       if (detailCalls === 1) Object.assign(detail,{archive_state:'pending',message:'',message_zh:''});
-      else Object.assign(detail,{translation_state:detailCalls === 2 ? 'pending' : 'complete', message:'<p>日本語</p>',message_zh:detailCalls === 2 ? '' : '<p>已完成译文</p>'});
+      else Object.assign(detail,{archive_revision:1,translation_state:detailCalls === 2 ? 'pending' : 'complete', message:'<p>日本語</p>',message_zh:detailCalls === 2 ? '' : '<p>已完成译文</p>'});
       return route.fulfill({status:detailCalls === 1 ? 202 : 200,json:{detail}});
     });
     await page.goto(base+'/zh-Hans/news/3377');
     await page.locator('.news-detail-body').filter({hasText:'已完成译文'}).waitFor();
     assert.strictEqual(indexCalls,0,'a detail link does not wait for the news index');
-    assert.strictEqual(detailCalls,3,'archive and translation stages both poll');
+    assert.strictEqual(detailCalls,3,'fetch complete articles only when archive or translation state changes');
+    assert.strictEqual(statusCalls,3,'an unchanged poll fetches only the article status');
     assert.strictEqual(await page.locator('.news-detail .ui-state-loading').count(),0);
     const before = await page.locator('.news-language').boundingBox(), url = page.url();
     await page.locator('.news-language').click();
@@ -99,10 +105,10 @@ async function main() {
     await page.waitForFunction(() => [...document.querySelectorAll('.event-catalog-cover img')].slice(0,3)
       .every(img => img.complete && img.naturalWidth > 0));
     await page.goto(base+'/zh-Hans/database/horses?page=2');
-    await page.locator('.horse-row').first().waitFor();
+    await page.locator('.racing-horse-card').first().waitFor();
     assert(!/\/\s*30\b/.test(await page.locator('.ui-pager').innerText()));
     await page.evaluate(() => {
-      const anchor = document.querySelector('.horse-row');
+      const anchor = document.querySelector('.racing-horse-card');
       window.modifiedPrevented = null;
       anchor.addEventListener('click', event => { window.modifiedPrevented = event.defaultPrevented; event.preventDefault(); }, {once:true});
       anchor.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,ctrlKey:true}));
@@ -120,35 +126,16 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('#vaGrid')?.children.length > 100);
     assert(await page.evaluate(() => document.querySelector('#vaGrid a') === window.firstVoiceCard));
 
-    await page.route('https://formsubmit.co/**', route => route.fulfill({json:{success:true}}));
     await page.goto(base+'/zh-Hans/contribute/fix');
     await page.locator('#fixPage').fill(base+'/zh-Hans/news/3377');
-    await page.locator('#fixBody').fill('本地拦截测试，不发送真实反馈');
+    await page.locator('#fixBody').fill('本地邮件草稿测试');
     await page.locator('.fix-check input').check();
-    await page.locator('.fix-submit').click();
-    await page.locator('.fix-feedback.success').waitFor();
-    await page.locator('#fixBody').fill('修改后可以继续提交');
-    assert(await page.locator('.fix-submit').isEnabled());
-    await page.route('https://formsubmit.co/**', route => route.abort());
-    await page.locator('.fix-submit').click();
-    await page.locator('.fix-feedback.error').waitFor();
-    assert.strictEqual(await page.locator('#fixBody').inputValue(),'修改后可以继续提交');
-    await page.route('https://formsubmit.co/**', () => {});
-    await page.clock.install();
-    await page.locator('.fix-submit').click();
-    await page.clock.runFor(20001);
-    await page.locator('.fix-feedback.error').waitFor();
-    assert(await page.locator('.fix-submit').isEnabled(),'a stalled submission stops waiting');
-    await page.clock.resume();
-    let pendingSubmission;
-    const submitted = new Promise(resolve => { pendingSubmission = resolve; });
-    await page.route('https://formsubmit.co/**', route => pendingSubmission(route));
-    await page.locator('.fix-submit').click();
-    const submission = await submitted;
-    await page.locator('#fixBody').fill('发送途中编辑的草稿仍可提交');
-    await submission.fulfill({json:{success:true}});
-    await page.waitForFunction(() => window.__uma_app.fixSendState === '');
-    assert(await page.locator('.fix-submit').isEnabled(),'an earlier success does not lock the newer draft');
+    const guestDraft = page.getByRole('link', { name: '打开邮件草稿' });
+    await guestDraft.waitFor();
+    assert(decodeURIComponent(await guestDraft.getAttribute('href')).includes('本地邮件草稿测试'));
+    await page.locator('#fixBody').fill('修改后更新邮件草稿');
+    assert(decodeURIComponent(await guestDraft.getAttribute('href')).includes('修改后更新邮件草稿'));
+    assert.strictEqual(await page.locator('.fix-feedback.success').count(), 0);
 
     let homeFailed = true;
     await page.route('**/api/home-summary', route => homeFailed ? route.abort() : route.continue());
@@ -162,13 +149,13 @@ async function main() {
     let horseFailed = false;
     await page.route('**/api/catalog/horses?*', route => horseFailed ? route.abort() : route.continue());
     await page.goto(base+'/zh-Hans/database/horses');
-    await page.locator('.horse-row').first().waitFor();
+    await page.locator('.racing-horse-card').first().waitFor();
     horseFailed = true;
     await page.locator('input[type=search]').fill('a');
     await page.locator('.content-state-error').filter({hasText:'原型马资料'}).waitFor();
     horseFailed = false;
     await page.locator('.content-state-error').filter({hasText:'原型马资料'}).getByRole('button',{name:'重试'}).click();
-    await page.locator('.horse-row').first().waitFor();
+    await page.locator('.racing-horse-card').first().waitFor();
     assert.strictEqual(await page.locator('.content-state-error').count(),0);
 
     let characterFailed = true;

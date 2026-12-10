@@ -73,11 +73,7 @@ exports.createService = function (deps) {
           );
         else
           console.log(tag, "done in " + (((Date.now() - t0) / 1000) | 0) + "s");
-        deps.reloadLantis();
-        // 失败同样推进 TTL 标记（与新闻 fail() 相同的退避）：上游挂掉时最多每个 TTL 重试一次。
-        deps.lantisAt = Date.now();
-        // 抓取结果直接合并进 news_snapshot.json，不再重抓官网新闻来完成合并。
-        if (!err) deps.publishLantisMerge();
+        deps.lantisCrawlFinished(!err);
       },
     );
   }

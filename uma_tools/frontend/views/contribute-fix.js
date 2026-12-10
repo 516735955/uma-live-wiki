@@ -73,11 +73,13 @@ export const template = `
                     </div>
 
                     <div class="contribute-actions">
-                        <button class="account-primary contribute-submit" type="submit" :disabled="!account.ready || !fix.page || !fix.body || !fix.agree || fixSendState==='sending' || fixSendState==='ok'">
+                        <button v-if="account.user" class="account-primary contribute-submit" type="submit" :disabled="!account.ready || !fix.page || !fix.body || !fix.agree || fixSendState==='sending' || fixSendState==='ok'">
                             {{ fixSendState==='sending' ? '提交中…' : '提交修订' }}
                         </button>
+                        <a v-else-if="account.ready && fix.page && fix.body && fix.agree" class="account-primary contribute-submit" :href="fixMailto">打开邮件草稿</a>
+                        <button v-else class="account-primary contribute-submit" type="button" disabled>打开邮件草稿</button>
                     </div>
-                    <div v-if="fixSendState==='error'" class="fix-feedback error" role="alert">{{ fixError || '未能确认提交成功，内容仍保留在表单中' }}<button type="button" class="info-inline-action" @click="submitFix()">重试</button><a v-if="!fixError" :href="fixMailto">改用邮件</a></div>
+                    <div v-if="fixSendState==='error'" class="fix-feedback error" role="alert">{{ fixError || '未能确认提交成功，内容仍保留在表单中' }}<button v-if="account.user" type="button" class="info-inline-action" @click="submitFix()">重试</button></div>
                     <div v-if="fixDone" class="fix-feedback success" role="status">已收到你的修订，感谢参与共建！<a v-if="account.user" class="account-inline-link" :href="routes.account('submissions')" @click.prevent="openAccountModal('submissions')">查看修订记录</a></div>
                 </form>
 

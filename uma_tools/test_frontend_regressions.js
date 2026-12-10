@@ -52,7 +52,10 @@ async function main() {
       if (parsed.pathname === '/api/news-index') {
         newsCalls += 1;
         if (pendingNewsIndex) return pendingNewsIndex.promise;
-        return { information_list: Array.from({ length: 50 }, (_, i) => ({ announce_id: i + 1, title: 'Item', announce_label: 3, post_at: '2026-10-08' })) };
+        const size = Number(parsed.searchParams.get('page_size')) || 20;
+        const page = Math.min(Math.ceil(50 / size), Number(parsed.searchParams.get('page')) || 1);
+        const rows = Array.from({ length: 50 }, (_, i) => ({ announce_id: i + 1, title: 'Item', announce_label: 3, post_at: '2026-10-08' }));
+        return { total: rows.length, page, information_list: rows.slice((page - 1) * size, page * size) };
       }
       if (parsed.pathname === '/api/catalog/songs') return store.songs(parsed.searchParams);
       if (parsed.pathname === '/api/catalog/racing') return racingStore.query(parsed.searchParams);
@@ -329,7 +332,8 @@ async function main() {
   location.href = 'http://localhost/zh-Hans/news?type=media&page=2';
   await app.applyCurrentRoute();
   assert.strictEqual(app.newsType.value, 'media');
-  assert.strictEqual(app.newsPage.value, 2, 'restoring filters must not reset a restored page: ' + location.href + ' count=' + app.newsFiltered.value.length);
+  assert.strictEqual(app.newsPage.value, 2, 'restoring filters must not reset a restored page: ' + location.href);
+  assert.strictEqual(app.newsItems.value[0]?.announce_id, 21, 'deep links fetch the requested news page from the API');
   const pendingNews = app.openNews(1);
   assert.strictEqual(app.newsDetailLoading.value, true, 'news loading is visible instead of an empty article');
   location.href = 'http://localhost/zh-Hans/music/albums?sort=name&page=2';
@@ -693,7 +697,7 @@ async function racingRecoveryRegressions() {
   let cardResponse=card.promise;
   const context=vm.createContext({URL,URLSearchParams,setTimeout,clearTimeout,document:{activeElement:null,querySelector:()=>null},window:{location,scrollX:0,scrollY:0,scrollTo(){}},Vue:{nextTick:callback=>Promise.resolve().then(callback)}});
   vm.runInContext(source('frontend/domains/racing-card-graph.js').replace(/export (const|function) /g,'$1 '),context);
-  vm.runInContext(source('frontend/requests.js').replace(/export function /g,'function '),context);
+  vm.runInContext(source('frontend/requests.js').replace(/export (const|function) /g,'$1 '),context);
   const create=vm.runInContext(source('frontend/domains/racing.js').replace(/^import[\s\S]*?;\n/gm,'').replace('export function createRacing','function createRacing')+'\ncreateRacing',context);
   const domain=create({ref:value=>({value}),computed:get=>({get value(){return get();}}),
     routes:{racing:(kind,id)=>'/zh-Hans/database/'+kind+'/'+id,query:(path,values)=>path+'?'+new URLSearchParams(Object.entries(values).filter(([,value])=>value!=='' && value!==undefined))},

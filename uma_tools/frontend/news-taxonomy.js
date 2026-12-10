@@ -40,3 +40,10 @@ export function newsTypeOf(item) {
 export function newsTypeLabel(item) {
   return item ? newsTypeOptions.find(row => row.value === newsTypeOf(item)).label : '';
 }
+
+// Official and Lantis timestamps without an offset are published in Japan.
+export function newsTimestamp(value) {
+  const text = String(value || '').replace(' ', 'T');
+  return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(text) ? text + 'T00:00:00+09:00'
+    : /(?:Z|[+-]\d{2}:?\d{2})$/i.test(text) ? text : text + '+09:00');
+}

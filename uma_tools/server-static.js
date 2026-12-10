@@ -29,6 +29,8 @@ exports.createService = function (deps) {
     ".css",
     ".svg",
   ]);
+  const racingModule = '/uma_tools/frontend/views/racing.js';
+  const metadataBodies = new Map();
 
   function requestAcceptsGzip(req) {
     const values = new Map(String(req.headers['accept-encoding'] || '').split(',').map(entry => {
@@ -108,7 +110,7 @@ exports.createService = function (deps) {
         "Vary": "Accept-Encoding",
       };
       if (isHtml && /^\/zh-Hans\/database\/(?:racing|awards|race-series|races|racing-people|jockeys|trainers|farms|clubs|racecourses|horses\/[^/]+)(?:\/|$)/.test(requestUrl.pathname)) {
-        headers.Link = '</uma_tools/frontend/views/racing.js>; rel=modulepreload';
+        headers.Link = '<' + (deps.releaseAssets?.[racingModule] || racingModule) + '>; rel=modulepreload';
         if (req.method === 'GET' && requestUrl.searchParams.has('q') && requestUrl.search.length < 1500 &&
             /^\/zh-Hans\/database\/(?:race-series|races)\/?$/.test(requestUrl.pathname)) {
           const {routeRequest} = await import('./frontend/requests.js');
@@ -118,7 +120,18 @@ exports.createService = function (deps) {
           }
         }
       }
-      const metadata=isHtml && deps.racingStore ? await deps.racingStore.metadata(req.url).catch(()=>null) : null;
+      const isRacingAtom = isHtml && deps.racingStore &&
+        /^\/zh-Hans\/database\/(?:race-series|races|racing-people|farms|clubs|racecourses|horses|jockeys|trainers)\/[^/]+\/?$/.test(requestUrl.pathname);
+      let metadata;
+      try {
+        metadata = isRacingAtom ? await deps.racingStore.metadata(req.url) : null;
+        if (isRacingAtom && !metadata) status = 404;
+      } catch (error) {
+        deps.fs.close(fd, () => {});
+        res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Page unavailable');
+        return;
+      }
       if(metadata) {
         try {
           const variant = require('node:crypto').createHash('sha256').update(JSON.stringify(metadata)).digest('hex').slice(0,24);
@@ -128,17 +141,19 @@ exports.createService = function (deps) {
           if (validators.includes('*') || validators.includes(headers.ETag.slice(2))) {
             res.writeHead(304, headers); res.end(); return;
           }
-          const escape=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-          let content=await new Promise((resolve,reject)=>deps.fs.readFile(fd,'utf8',(error,text)=>error?reject(error):resolve(text)));
-          content=content.replace(/<title>[\s\S]*?<\/title>/i,'<title>'+escape(metadata.title)+'</title>');
-          const tags=[['name','description',metadata.description],['property','og:title',metadata.title],['property','og:description',metadata.description],['property','og:url',metadata.url],['property','og:type','article']];
-          if(metadata.image) tags.push(['property','og:image',new URL(metadata.image,metadata.url).href]);
-          content=content.replace('</head>',tags.map(([attribute,key,value])=>'<meta '+attribute+'="'+key+'" content="'+escape(value)+'">').join('\n')+'\n</head>');
-          let body=Buffer.from(content);
-          if(requestAcceptsGzip(req)){
-            body=await new Promise((resolve,reject)=>deps.zlib.gzip(body,(error,result)=>error?reject(error):resolve(result)));
-            headers['Content-Encoding']='gzip';
+          const key = filePath + ':' + headers.ETag;
+          let representation = metadataBodies.get(key);
+          metadataBodies.delete(key);
+          if (!representation) {
+            representation = metadataBody(fd, metadata, shouldCompress).catch(error => {
+              if (metadataBodies.get(key) === representation) metadataBodies.delete(key);
+              throw error;
+            });
           }
+          metadataBodies.set(key, representation);
+          if (metadataBodies.size > 64) metadataBodies.delete(metadataBodies.keys().next().value);
+          const body = await representation;
+          if (shouldCompress) headers['Content-Encoding'] = 'gzip';
           headers['Content-Length']=body.length;
           res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:body);return;
         } catch(error) {
@@ -179,6 +194,27 @@ exports.createService = function (deps) {
       });
       });
     });
+  }
+  async function metadataBody(fd, metadata, gzip) {
+    const escape = value => String(value || '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[char]);
+    let content = await new Promise((resolve, reject) =>
+      deps.fs.readFile(fd, 'utf8', (error, html) => error ? reject(error) : resolve(html)));
+    content = content.replace(/<title>[\s\S]*?<\/title>/i, () => '<title>' + escape(metadata.title) + '</title>');
+    const tags = [
+      ['name', 'description', metadata.description], ['property', 'og:title', metadata.title],
+      ['property', 'og:description', metadata.description], ['property', 'og:url', metadata.url],
+      ['property', 'og:type', 'article'],
+    ];
+    if (metadata.image) tags.push(['property', 'og:image', new URL(metadata.image, metadata.url).href]);
+    const markup = tags.map(([attribute, key, value]) =>
+      '<meta ' + attribute + '="' + key + '" content="' + escape(value) + '">').join('\n');
+    content = content.replace('</head>', () => markup + '\n</head>');
+    const body = Buffer.from(content);
+    return gzip
+      ? new Promise((resolve, reject) => deps.zlib.gzip(body, (error, result) => error ? reject(error) : resolve(result)))
+      : body;
   }
   function start() {
     try {

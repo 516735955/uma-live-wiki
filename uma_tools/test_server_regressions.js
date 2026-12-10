@@ -35,22 +35,23 @@ async function main() {
   assert.strictEqual(headline, 'A & B 🐎', 'online Lantis headings decode numeric entities like the archive parser');
   const timers = [];
   const pages = [];
+  const pageSignals = [];
   const images = [];
   const saved = [];
   const context = vm.createContext({
-    newsRefreshPromise: null, newsRefreshRevision: 0, indexRepresentation: null,
+    newsRefreshPromise: null, newsRefreshRevision: 0, newsRetryAfter: 0, indexRepresentation: null,
     archiveSignature: () => String(Object.keys(context.transCache).length),
     newsIndexCache: { at: 0, data: { information_list: [] } }, transCache: {},
     mergeNews, newsContent: { isRemoved: () => false, apply: (item) => ({ ...item, title_zh: item.title_zh || context.transCache[item.title] || '' }), title: () => '' },
     NEWS_MAX_CONC: 3, NEWS_TTL: 900000, NO_AUTO_CRAWL: true,
     setTimeout(callback) { timers.push(callback); return timers.length; }, clearTimeout() {},
-    fetchNewsPageRetry(page, callback) { pages.push(callback); },
+    fetchNewsPageRetry(page, callback, signal) { pages.push(callback); pageSignals.push(signal); },
     persistNewsSnapshot(data) { saved.push(data); },
     mergeLantis() {}, lantisNewsItems: () => [], lantisList: [], editorial: null,
     backfillNewsImages(rows, callback) { images.push({ rows, callback }); },
     translateTitle() {}, reloadNewsSnapshotIfNewer() {}, reloadLantisIfNewer() {},
     archive: { request: async operation => operation === 'source_index' ? [] : ({}) },
-    console: { log() {}, error() {} }, crypto, require,
+    console: { log() {}, error() {} }, crypto, require, AbortController,
     sendJson(res, status, body, options) { res.body = body; res.options = options; }
   });
   vm.runInContext(section('function articleKey(', 'function archiveSignature('), context);
@@ -59,6 +60,10 @@ async function main() {
   const failed = abandoned.catch(() => {});
   timers[0]();
   await failed;
+  assert(pageSignals[0].aborted, 'watchdog cancels the outstanding source request');
+  assert.equal(context.newsIndexCache.at, 0, 'a failed attempt does not refresh the snapshot timestamp');
+  await assert.rejects(context.refreshNewsIndex(), /backoff/);
+  context.newsRetryAfter = 0;
   context.newsIndexCache.data = { information_list: [{ announce_id: 2, title: 'new', image: 'manual.webp', title_zh: '人工译文' }] };
   const replacement = context.refreshNewsIndex();
   pages[1](null, { total_page_count: 1, information_list: [{ announce_id: 2, title: 'new', post_at: '2026-10-08' }] });

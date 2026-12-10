@@ -20,7 +20,7 @@ export const template = `
 
                 <div class="legal-section">
                     <div class="legal-sec-head"><span class="legal-sec-no">四、</span><span class="legal-sec-title">用户主动提交的内容</span></div>
-                    <p class="legal-text">登录后提交的订正、补充说明与处理状态保存在本站，供您和维护者查看。游客表单的页面地址、问题描述、依据链接及自愿填写的联系方式通过 FormSubmit 转发给两位维护者。其公开文档说明提交记录可在其归档中保留 30 天。邮件副本的保留取决于维护者使用的邮箱及处理需要。订正内容由维护者核实后决定是否采用。</p>
+                    <p class="legal-text">登录后提交的订正、补充说明与处理状态保存在本站，供您和维护者查看。游客可以在自己的邮件客户端打开表单草稿，核对内容后自行发送。邮件副本的保留取决于维护者使用的邮箱及处理需要。订正内容由维护者核实后决定是否采用。</p>
                     <p class="legal-text">请勿在表单或邮件中提交他人的非公开个人信息。若希望查询、更正或删除您提交的内容，请通过下方邮箱说明提交时间与相关内容。</p>
                 </div>
 

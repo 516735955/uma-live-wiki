@@ -23,8 +23,8 @@ function loadFrontend(context) {
     .replace(/^import[\s\S]*?from "[^"]+";\n/gm, "")
     .replace("export const DaringTactHero", "const DaringTactHero");
   context.DaringTactHero = vm.runInContext('(function(){' + heroSource + ';return DaringTactHero;})()', context);
-  const requestSource = read(path.join(directory, 'requests.js')).replace(/export function /g, 'function ');
-  Object.assign(context, vm.runInContext('(function(){' + requestSource + ';return {catalogPath,catalogPageSize,createCatalogList,newsIndexPath,newsDetailPath,racingRequestPath};})()', context));
+  const requestSource = read(path.join(directory, 'requests.js')).replace(/export (const|function) /g, '$1 ');
+  Object.assign(context, vm.runInContext('(function(){' + requestSource + ';return {catalogPath,catalogPageSize,createCatalogList,newsIndexPath,newsDetailPath,newsPageSize,racingRequestPath};})()', context));
   const performers = read(path.join(directory, 'performer-groups.js')).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + performers + ';return {castGroups,performanceGroups,groupSetlistPerformers,CastChip,PerformanceCast};})()', context));
   const wiring = read(path.join(directory, "domains.js"));
@@ -42,7 +42,7 @@ function loadFrontend(context) {
   const topicSource = read(path.join(directory, 'news-topics.js')).replace(/export const /g, 'const ');
   Object.assign(context, vm.runInContext('(function(){' + topicSource + ';return {NewsTopics,RelatedNews};})()', context));
   const newsTypes = read(path.join(directory, 'news-taxonomy.js')).replace(/export (const|function) /g, '$1 ');
-  Object.assign(context, vm.runInContext('(function(){' + newsTypes + ';return {isNewsArchiveYear,recentNewsRanges,normalizeNewsRange,newsTypeOptions,newsTypeOf,newsTypeLabel};})()', context));
+  Object.assign(context, vm.runInContext('(function(){' + newsTypes + ';return {isNewsArchiveYear,recentNewsRanges,normalizeNewsRange,newsTimestamp,newsTypeOptions,newsTypeOf,newsTypeLabel};})()', context));
   const activitySource = read(path.join(directory, 'activity-components.js')).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + activitySource + ';return {ActivityTime,ActivityHistory};})()', context, { filename: 'activity-components.js' }));
   const routingUrlSource = read(path.join(directory, 'domains', 'routing-url.js')).replace(/export (const|function) /g, '$1 ');

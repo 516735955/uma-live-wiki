@@ -1,24 +1,18 @@
-import { newsIndexPath, newsDetailPath } from "/uma_tools/frontend/requests.js";
-import { isNewsArchiveYear, recentNewsRanges, newsTypeOf, newsTypeLabel, newsTypeOptions } from "/uma_tools/frontend/news-taxonomy.js";
+import { newsIndexPath, newsDetailPath, newsPageSize } from "/uma_tools/frontend/requests.js";
+import { recentNewsRanges, newsTimestamp, newsTypeOf, newsTypeLabel, newsTypeOptions } from "/uma_tools/frontend/news-taxonomy.js";
 
 /* news state and behavior; external dependencies are explicit live ports. */
 export function createNews(deps) {
   const newsDateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' });
-  // Official and Lantis timestamps without an offset are published in Japan.
-  function newsTimestamp(value) {
-    const text = String(value || '').replace(' ', 'T');
-    return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(text) ? text + 'T00:00:00+09:00'
-      : /(?:Z|[+-]\d{2}:?\d{2})$/i.test(text) ? text : text + '+09:00');
-  }
   const newsItems = deps.ref([]);
+  const newsTotal = deps.ref(0);
+  const newsHero = deps.ref([]);
 
   const newsError = deps.ref("");
 
   const newsLoading = deps.ref(false);
 
   const newsRange = deps.ref("all");
-  const newsNow = deps.ref(Date.now());
-  const yearOf = item => String(item.post_at || '').slice(0, 4);
   const newsRangeOptions = deps.computed(() => recentNewsRanges);
 
   const newsType = deps.ref("all");
@@ -64,12 +58,8 @@ export function createNews(deps) {
 
   const newsPage = deps.ref(1);
 
-  const newsPerPage = 20;
-
-
-
   let newsLoadPromise = null;
-  let newsLoadQuery = null;
+  let newsLoadPath = null;
   let newsLoadSerial = 0;
 
   let newsDetailRequest = null;
@@ -77,69 +67,9 @@ export function createNews(deps) {
   let newsTranslationRequest = null;
   let newsSearchTimer = 0;
 
-  const newsHero = deps.computed(() => {
-    const rows = newsItems.value.slice().sort((a, b) => newsTimestamp(b.post_at) - newsTimestamp(a.post_at));
-    const latest = rows[0];
-    const distinct = (row, chosen) => !chosen.some(other => other && (row === other ||
-      (row.feature_groups || []).some(group => other.feature_groups?.includes(group))));
-    const depth = rows.filter(row => distinct(row, [latest]) && newsTypeOf(row) === 'behind');
-    const feature = depth.find(row => row.image) || depth[0];
-    const earlier = rows.filter(row => distinct(row, [latest, feature]) && newsTimestamp(row.post_at) < newsNow.value - 365 * 86400000);
-    const week = Math.floor(newsNow.value / (7 * 86400000));
-    const archive = earlier.length ? earlier[week % earlier.length] : null;
-    return [[feature, '深度阅读'], [latest, '最新动态'], [archive, '档案回看']]
-      .filter(([item]) => item).map(([item, slot]) => ({ ...item, slot }));
-  });
-
-  const newsFiltered = deps.computed(function () {
-    let out = newsItems.value;
-    if (isNewsArchiveYear(newsRange.value)) {
-      out = out.filter(item => yearOf(item) === newsRange.value);
-    } else if (newsRange.value !== "all") {
-      const days = parseInt(newsRange.value, 10);
-      const cut = newsNow.value - days * 86400000;
-      out = out.filter(function (n) {
-        var t = newsTimestamp(n.post_at);
-        return !isNaN(t) && t >= cut;
-      });
-    }
-    if (newsType.value !== "all") {
-      out = out.filter(function (n) {
-        return newsTypeOf(n) === newsType.value;
-      });
-    }
-    if (newsQuery.value) return out;
-    // Sort by original publish time (post_at) newest-first so the list always shows
-    // the latest-posted news on top regardless of server update_at ordering.
-    out = out.slice().sort(function (a, b) {
-      const ta = newsTimestamp(a.post_at);
-      const tb = newsTimestamp(b.post_at);
-      if (!isNaN(ta) && !isNaN(tb)) return tb - ta;
-      if (!isNaN(ta)) return -1;
-      if (!isNaN(tb)) return 1;
-      return 0;
-    });
-    return out;
-  });
-
-  const newsPageCount = deps.computed(function () {
-    return Math.max(1, Math.ceil(newsFiltered.value.length / newsPerPage));
-  });
-
-  const newsPaged = deps.computed(function () {
-    const s = (newsPage.value - 1) * newsPerPage;
-    return newsFiltered.value.slice(s, s + newsPerPage);
-  });
-
-  const newsPageStart = deps.computed(function () {
-    if (!newsFiltered.value.length) return 0;
-    return (newsPage.value - 1) * newsPerPage + 1;
-  });
-
-  const newsPageEnd = deps.computed(function () {
-    if (!newsFiltered.value.length) return 0;
-    return Math.min(newsFiltered.value.length, newsPage.value * newsPerPage);
-  });
+  const newsPageCount = deps.computed(() => Math.max(1, Math.ceil(newsTotal.value / newsPageSize)));
+  const newsPageStart = deps.computed(() => newsTotal.value ? (newsPage.value - 1) * newsPageSize + 1 : 0);
+  const newsPageEnd = deps.computed(() => Math.min(newsTotal.value, newsPage.value * newsPageSize));
 
   const newsPageList = deps.computed(function () {
     const total = newsPageCount.value;
@@ -158,13 +88,15 @@ export function createNews(deps) {
     return pages;
   });
 
-  function setNewsPage(p) {
+  async function setNewsPage(p) {
     if (p === "…") return;
     const n = parseInt(p, 10);
     if (isNaN(n)) return;
     if (n < 1 || n > newsPageCount.value) return;
     newsPage.value = n;
     deps.pushUrl();
+    await loadNews(false);
+    await Vue.nextTick();
     const el = document.getElementById("news-list-top");
     if (el) el.scrollIntoView({ behavior: window.UmaUi.scrollBehavior(), block: "start" });
   }
@@ -504,18 +436,23 @@ export function createNews(deps) {
     return doc.body.innerHTML;
   }
 
-  function loadNews(fresh, routeQuery) {
-    const requestedQuery = String(routeQuery === undefined ? newsQuery.value || '' : routeQuery).trim();
-    if (newsLoadPromise && newsLoadQuery === requestedQuery) return newsLoadPromise;
+  function loadNews(fresh, routeParams) {
+    const params = routeParams || {
+      q: newsQuery.value, range: newsRange.value, type: newsType.value, page: newsPage.value,
+    };
+    const path = newsIndexPath(params.q, params);
+    if (newsLoadPromise && newsLoadPath === path) return newsLoadPromise;
     const serial = ++newsLoadSerial;
-    newsLoadQuery = requestedQuery;
+    newsLoadPath = path;
     newsError.value = "";
     newsLoading.value = true;
     newsLoadPromise = deps.api
-      .request(newsIndexPath(requestedQuery), { fresh: !!fresh })
+      .request(path, { fresh: !!fresh })
       .then(function (d) {
         if (serial !== newsLoadSerial) return;
         newsItems.value = (d && d.information_list) || [];
+        newsTotal.value = d?.total ?? newsItems.value.length;
+        newsHero.value = d?.hero || [];
         newsTitleOnly.value = d?.search_scope === 'titles';
         newsLoading.value = false;
       })
@@ -527,7 +464,7 @@ export function createNews(deps) {
       .finally(function () {
         if (serial === newsLoadSerial) {
           newsLoadPromise = null;
-          newsLoadQuery = null;
+          newsLoadPath = null;
         }
       });
     return newsLoadPromise;
@@ -577,6 +514,7 @@ export function createNews(deps) {
     const controller = new AbortController();
     newsTranslationRequest = controller;
     const endpoint = newsDetailPath(String(request.key));
+    const statusEndpoint = newsDetailPath(String(request.key), true);
     const deadline = setTimeout(() => controller.abort(), 120000);
     try {
       while (
@@ -593,10 +531,17 @@ export function createNews(deps) {
           controller.signal.addEventListener("abort", done, { once: true });
         });
         if (controller.signal.aborted) break;
-        const response = await fetch(
-          endpoint,
+        const statusResponse = await fetch(
+          statusEndpoint,
           { cache: "no-cache", signal: controller.signal },
         );
+        if (!statusResponse.ok) break;
+        const status = await statusResponse.json();
+        const current = newsDetail.value;
+        if (!current) break;
+        if (['archive_state', 'translation_state', 'archive_revision'].every(key => !status[key] && !current[key] || status[key] === current[key]))
+          continue;
+        const response = await fetch(endpoint, { cache: "no-cache", signal: controller.signal });
         if (!response.ok) break;
         const data = await response.json();
         if (
@@ -770,15 +715,13 @@ export function createNews(deps) {
     return request.promise;
   }
   function start() {
-    const timer = window.setInterval?.(() => { newsNow.value = Date.now(); }, 60000);
-    timer?.unref?.();
-    window.addEventListener?.('pageshow', () => { newsNow.value = Date.now(); });
     deps.watch(
       newsRange,
       function () {
         if (!deps.restoringRoute) {
           newsPage.value = 1;
           deps.pushUrl(true);
+          loadNews(false);
         }
       },
       { flush: "sync" },
@@ -789,6 +732,7 @@ export function createNews(deps) {
         if (!deps.restoringRoute) {
           newsPage.value = 1;
           deps.pushUrl(true);
+          loadNews(false);
         }
       },
       { flush: "sync" },
@@ -831,7 +775,7 @@ export function createNews(deps) {
       newsDetailRequest = value;
     },
     newsError,
-    newsFiltered,
+    newsTotal,
     newsTitleOnly,
     excerptParts,
     clearNewsFilters,
@@ -845,7 +789,6 @@ export function createNews(deps) {
     newsPageEnd,
     newsPageList,
     newsPageStart,
-    newsPaged,
     newsQuery,
     newsRange,
     newsRangeOptions,

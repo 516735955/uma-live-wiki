@@ -50,7 +50,7 @@ const editorial = accountOptions ? services.account.editorial : undefined;
 racingStore.editorial = editorial;
 services.static = require("./server-static").createService({
   path, ROOT, fs, zlib, pipeline,
-  racingStore,
+  racingStore, releaseAssets: releaseInfo.assets,
 });
 services.transport = require("./server-transport").createService({
   https, zlib, requestAcceptsGzip: services.static.requestAcceptsGzip,
@@ -102,6 +102,7 @@ services.audio = require("./server-audio").createService({
 });
 services.battle = require("./server-battle").createService({
   DATA_DIR, handleAudioProxy: services.audio.handleAudioProxy,
+  release: releaseInfo.commit,
   resolveAccount: services.account.resolveAccount,
   devAssets: process.env.NODE_ENV !== 'production',
 });
@@ -111,14 +112,7 @@ services.scheduler = require("./server-scheduler").createService({
   LANTIS_CRAWL_TIMEOUT: services.news.LANTIS_CRAWL_TIMEOUT,
   translateArchivedNews: services.news.translateArchivedNews,
   updateNewsTopics: services.newsTopics.update,
-  reloadLantis: services.news.reloadLantis,
-  get lantisAt() {
-    return services.news.lantisAt;
-  },
-  set lantisAt(value) {
-    services.news.lantisAt = value;
-  },
-  publishLantisMerge: services.news.publishLantisMerge,
+  lantisCrawlFinished: services.news.lantisCrawlFinished,
 });
 services.application = require("./server-application").createService({
   http, path, ROOT, fs, crypto, loadNewsImage, loadRemoteImage, previewImage, loadLocalPreview, PORT, catalogStore, animeStore, releaseInfo,

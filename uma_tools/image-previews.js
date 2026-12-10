@@ -72,7 +72,8 @@ function localImageLoader(root, preview) {
   return async (value, width, options) => {
     const url = new URL(value, 'http://local');
     const pathname = decodeURIComponent(url.pathname);
-    if (url.origin !== 'http://local' || !/^\/(?:uma_tools\/img|album_covers|uma_avatars|uma_moe|uma_official|uma_va|video_thumbs)\/.+\.(?:png|jpe?g|webp)$/i.test(pathname)) throw new Error('unsupported preview image');
+    if (pathname !== path.posix.normalize(pathname) || pathname.includes('\\')) throw new Error('unsupported preview image');
+    if (url.origin !== 'http://local' || !/^\/(?:uma_tools\/img|album_covers|uma_avatars|uma_moe|uma_official|uma_va|video_thumbs|data\/racing\/media)\/.+\.(?:png|jpe?g|webp)$/i.test(pathname)) throw new Error('unsupported preview image');
     const file = path.resolve(root, '.' + pathname);
     if (!file.startsWith(root + path.sep)) throw new Error('unsupported preview image');
     const handle = await fs.promises.open(file, 'r');

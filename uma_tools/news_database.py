@@ -364,6 +364,19 @@ class NewsDatabase:
             return True
         if operation == 'get':
             return self.get(args['key'])
+        if operation == 'article_status':
+            key = args['key']
+            revision = ('(SELECT revision FROM published_news_source_articles WHERE article_key=a.key)'
+                        if key.startswith('update-') else 'a.revision')
+            row = self.db.execute(f'''SELECT v.revision, v.state, a.error
+                FROM articles a JOIN versions v ON v.article_key=a.key AND v.revision={revision}
+                WHERE a.key=?''', (key,)).fetchone()
+            if row:
+                state = row['state']
+                if state != 'complete' and row['error'].startswith('translation '):
+                    state = 'review_required'
+                return {'archive_revision': row['revision'], 'translation_state': state}
+            return None
         if operation == 'get_published_source_article':
             row = self.db.execute('SELECT revision FROM published_news_source_articles WHERE article_key=?',
                                   (args['key'],)).fetchone()

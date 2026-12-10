@@ -1,3 +1,5 @@
+export const newsPageSize = 20;
+
 const lists = {
   songs: { size: 30, fields: [] },
   albums: { size: 30, fields: ['type', 'work', 'release_series', 'year', 'sort'], defaults: { sort: 'newest' } },
@@ -33,19 +35,23 @@ export function catalogPath(name, params = {}) {
   return requestPath(path, values);
 }
 
-export function newsIndexPath(query) {
-  return requestPath('/api/news-index', { q: String(query || '').trim() });
+export function newsIndexPath(query, { page, range, type } = {}) {
+  return requestPath('/api/news-index', {
+    q: String(query || '').trim(), page: Math.max(1, parseInt(page, 10) || 1),
+    page_size: newsPageSize, range, type,
+  });
 }
 
-export function newsDetailPath(id) {
-  return requestPath(id.startsWith('lantis-') ? '/api/lantis-detail' : '/api/news-detail', { id });
+export function newsDetailPath(id, statusOnly = false) {
+  return requestPath(id.startsWith('lantis-') ? '/api/lantis-detail' : '/api/news-detail', { id, status: statusOnly ? '1' : '' });
 }
 
 export function racingRequestPath(kind, params = {}) {
   if (kind === 'hub' || kind === 'awards') return catalogPath('racing', {kind});
   const {id, role, q = '', page = 1} = params;
   if (id) return catalogPath('racing', {kind,id,role});
-  const dated = /(?:^|[^\d])((?:18|19|20)\d{2})(?!\d|\s*(?:米|メートル|m\b|坚尼|堅尼|ギニー|guineas))/i.exec(q.normalize('NFKC'));
+  const text = q.normalize('NFKC');
+  const dated = /(?:^|[^\d.,])((?:18|19|20)\d{2})(?![\d.,]|[\s-]*(?:米|メートル|m\b|met(?:er|re)s?\b|坚尼|堅尼|畿尼|几内亚|畿內亞|ギニ(?:ー|ーズ)|guineas\b))/i.exec(text);
   const filters = Object.fromEntries(['country','region','grade','surface','distance','type','status','affiliation'].map(key => [key,params[key]]));
   return catalogPath('racing', {...filters, kind:kind === 'events' && dated ? 'races' : kind, role, q, page,
     ...(kind === 'events' && dated ? {year:dated[1]} : {})});
@@ -63,7 +69,7 @@ export function routeRequest(path) {
   const params = Object.fromEntries(url.searchParams);
   const [area] = parts;
   const catalog = (name, query) => ({ path: catalogPath(name, query) });
-  if (area === 'news') return { path: section ? newsDetailPath(section) : newsIndexPath(params.q), news: true };
+  if (area === 'news') return { path: section ? newsDetailPath(section) : newsIndexPath(params.q, params), news: true };
   if (area === 'music' && ['songs', 'albums', 'creators'].includes(section)) {
     return id ? catalog({ songs: 'song', albums: 'album', creators: 'creator' }[section], { id }) : catalog(section, params);
   }
