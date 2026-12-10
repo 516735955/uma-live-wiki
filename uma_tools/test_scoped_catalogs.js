@@ -70,8 +70,15 @@ const os = require('os');
   const fullRace = await racing.read();
   const people = Object.values(fullRace.value.people);
   assert.strictEqual(hub.counts.jockeys, people.filter(person => person.roles.includes('jockey') && person.records.length).length);
+  assert.strictEqual(hub.counts.trainers, people.filter(person => person.identities.trainer?.related_horses.length).length);
+  for (const person of people) {
+    assert.deepStrictEqual(person.roles, Object.keys(person.identities));
+    if (person.roles.includes('jockey')) assert(person.records.length, person.id + ' needs a prototype ride');
+    if (person.roles.includes('trainer')) assert(person.identities.trainer.related_horses.length, person.id + ' needs a trained prototype');
+  }
   assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'jockey',q:'铃木胜太郎'}))).total, 0);
   assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'trainer',q:'铃木胜太郎'}))).items[0].id, 'person-鈴木勝太郎');
+  assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'trainer',q:'和田龙二'}))).total, 0);
   const redirects = new RacingStore(directory);
   for (const [id, expected] of Object.entries(fullRace.value.legacy_cards)) {
     const result = await redirects.query(new URLSearchParams({kind:'horses',id}));

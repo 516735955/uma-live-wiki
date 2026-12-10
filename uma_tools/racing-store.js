@@ -10,8 +10,6 @@ const GRADE_ORDER = ['GI','GII','GIII','JpnI','JpnII','JpnIII','L','地方重赏
 const normalize = value => SearchText.normalize(value).replace(/骑师/g,'骑手').replace(/竞马场/g,'赛马场').replace(/(?:经营)?集团/g,'经营集团');
 const own = (map, key) => map && typeof key === 'string' && Object.hasOwn(map,key) ? map[key] : null;
 const isMap = value => value && typeof value === 'object' && !Array.isArray(value);
-const matchesRole = (person, role) => !role || ((person.roles || []).includes(role) && (role !== 'jockey' ||
-  (person.has_riding_records ?? ((person.records?.length ?? person.identities?.jockey?.related_horses?.length) !== 0))));
 
 function canonicalImageKey(url) {
   if (!url) return '';
@@ -277,8 +275,8 @@ class RacingStore {
       const farms = Object.values(value.farms || {});
       const clubs = Object.values(value.clubs || {});
       const courses = Object.values(value.courses || {});
-      const jockeys = people.filter(p => matchesRole(p, 'jockey'));
-      const trainers = people.filter(p => matchesRole(p, 'trainer'));
+      const jockeys = people.filter(p => (p.roles || []).includes('jockey'));
+      const trainers = people.filter(p => (p.roles || []).includes('trainer'));
       const honorsList = value.japan_honors || [];
       let awardsTotal = honorsList.length;
       let awardsOnly = honorsList.filter(x => x.category === 'award').length;
@@ -432,16 +430,13 @@ class RacingStore {
       return [key, key === 'surface' && Object.hasOwn(surfaceAliases,selected) ? surfaceAliases[selected] : selected];
     });
     const rows = q || year || role || activeFilters.length ? directory.filter(item => (!year || item.date?.startsWith(year+'-')) && matchesQuery(item) &&
-      matchesRole(item, role) && activeFilters.every(([key,selected]) =>
+      (!role || (item.roles||[]).includes(role)) && activeFilters.every(([key,selected]) =>
         fieldValues(item,key).some(value => String(value) === selected))) : directory;
     const total = rows.length, pageSize = Math.min(100,Math.max(1,parseInt(params.get('page_size'),10)||30));
     const page = Math.min(Math.max(1,Math.ceil(total/pageSize)),Math.max(1,parseInt(params.get('page'),10)||1));
     const items = rows.slice((page-1)*pageSize,page*pageSize).map(item => {
-      const {records,entrants,honors,achievements,combinations,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,has_riding_records,...summary} = item;
+      const {records,entrants,honors,achievements,combinations,relations,pedigree,visits,images,sources,facts,paragraphs,related_horses,identities,major_wins,links,...summary} = item;
       const profile = identities?.[role] || item;
-      const relatedNames = (profile.related_horses || related_horses || []).map(horse => horse.zh);
-      if (role === 'trainer')
-        relatedNames.push(...(identities?.jockey?.related_horses || []).map(horse => horse.zh));
       const selectedFacts = profile.facts || facts || [];
       const effectiveGrade = kind === 'events' ? inferEventGrade(item) : (summary.grade || '');
       return {...summary,
@@ -450,7 +445,7 @@ class RacingStore {
         function:selectedFacts.find(([label])=>label==='职能')?.[1] || '',
         grade_label:selectedFacts.find(([label,value])=>/^级别/.test(label) && value===item.grade)?.[0] || '',
         status:profile.status || summary.status || '',
-        related_names:[...new Set(relatedNames)],
+        related_names:(profile.related_horses || related_horses || []).map(horse=>horse.zh),
       };
     });
     const sortFilterValues = (key, vals) => {
@@ -460,7 +455,7 @@ class RacingStore {
     const facetKey = JSON.stringify([kind,role || '']);
     let options = facets.get(facetKey);
     if (!options) {
-      const candidates = role ? directory.filter(item => matchesRole(item, role)) : directory;
+      const candidates = role ? directory.filter(item => (item.roles || []).includes(role)) : directory;
       options = Object.fromEntries(filters.map(key => [key,sortFilterValues(key,[...new Set(candidates.flatMap(item=>fieldValues(item,key)))])]));
       if (candidates.length) facets.set(facetKey, options);
     }

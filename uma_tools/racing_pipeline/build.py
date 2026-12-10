@@ -662,8 +662,6 @@ def hub_directory(catalog):
               'courses': ('id', 'zh', 'country', 'photo'), 'clubs': ('id', 'photo'), 'farms': ('id', 'photo')}
     hub = {kind: [{key: item[key] for key in keys if key in item} for item in catalog[kind].values()]
            for kind, keys in fields.items()}
-    for row, person in zip(hub['people'], catalog['people'].values()):
-        row['has_riding_records'] = bool(person.get('records'))
     for row, horse in zip(hub['horses'], catalog['horses'].values()):
         row['honors'] = [{key: honor[key] for key in ('featured', 'category', 'title') if key in honor}
                          for honor in horse.get('honors', []) if honor.get('featured') or not catalog.get('japan_honors')]
@@ -683,8 +681,6 @@ def list_directories(catalog):
         rows = directories[kind] = {}
         for key, item in catalog[kind].items():
             row = rows[key] = {field:value for field,value in item.items() if field not in omitted}
-            if kind == 'people':
-                row['has_riding_records'] = bool(item.get('records'))
             row['related_horses'] = names(item)
             if kind == 'events' and not item.get('grade'):
                 row['records'] = [{field:r.get(field) for field in ('grade','date')} for r in item.get('records', [])]
@@ -2178,18 +2174,15 @@ def build():
             if kind=='clubs' and not item.get('photo') and item.get('images'):
                 item['photo']=item['images'][0]['url']
             if kind=='people':
+                # Public roles are tied to a documented connection with a prototype.
+                # Licences and biography sources enrich the roles with established links.
+                trained_prototype = any(
+                    '管理调教师' in horse.get('relations', [horse['relation']])
+                    for horse in item.get('related_horses', {}).values())
+                item['roles'] = [role for role, linked in
+                                 [('jockey', bool(item.get('records'))), ('trainer', trained_prototype)] if linked]
                 established_roles = set(item['roles'])
                 jra_profiles = official.get('people', {}).get(key, {})
-                known_births = {date_text(value) for label, value in [*item['facts'], *(fact for identity in item.get('identities', {}).values() for fact in identity.get('facts', []))] if label == '生日'}
-                known_births.update(date_text(birth) for role in established_roles
-                                    if (birth := jra_profiles.get(role, {}).get('fields', {}).get('生年月日')))
-                for role, endpoint in [('jockey', 'accessK'), ('trainer', 'accessC')]:
-                    profile = jra_profiles.get(role, {})
-                    birthday = date_text(profile.get('fields', {}).get('生年月日', ''))
-                    if (role not in established_roles and re.fullmatch(r'\d{4}-\d{2}-\d{2}', birthday)
-                            and known_births == {birthday} and norm(profile.get('name')) == norm(item['ja'])
-                            and profile.get('retrieval_url', '').startswith('https://www.jra.go.jp/JRADB/'+endpoint+'.html?CNAME=')):
-                        item['roles'].append(role)
                 encyclopedia_profile = official.get('wikipedia_people', {}).get(key, {})
                 encyclopedia_names = [item['ja'], *item.get('aliases', [])]
                 for entry in official.get('nar_people', {}).values():
@@ -2200,10 +2193,7 @@ def build():
                 if encyclopedia_profile.get('language') == 'en':
                     from racing_pipeline.hkjc import person_key
                     encyclopedia_matches = person_key(encyclopedia_profile['name']) in {person_key(value) for value in [item.get('en', ''), *item.get('aliases', [])] if value}
-                if encyclopedia_matches:
-                    item['roles'] = list(dict.fromkeys([*item['roles'], *encyclopedia_profile['identities']]))
-                else: encyclopedia_profile = {}
-                item['roles'].sort(key=lambda role:0 if role=='jockey' else 1)
+                if not encyclopedia_matches: encyclopedia_profile = {}
                 role_data={}
                 shared_profiles = [profile for role, profile in jra_profiles.items() if role in item['roles']]
                 international_profiles = [official.get('wasj_people', {}).get(key, {}), *official.get('japancup_people', {}).get(key, {}).values()]
@@ -2366,8 +2356,6 @@ def build():
                         retired_now = retired <= calendar_date.today().isoformat() if re.fullmatch(r'\d{4}-\d{2}-\d{2}', retired) else bool(retired and int(retired[:4]) <= calendar_date.today().year)
                         if retired_now:
                             current.setdefault('status', '已退役')
-                        elif role not in established_roles:
-                            current.setdefault('status', '')
                     if not item.get('photo') and encyclopedia_profile.get('image'):
                         item['images'].append({'url': encyclopedia_profile['image'], 'label': item['zh']+' · 人物照片',
                             'source': encyclopedia_profile.get('image_source') or encyclopedia_profile['source'],
@@ -2420,6 +2408,7 @@ def build():
             if item.get('records'):
                 item['records'].sort(key=lambda row:(row.get('number') or int((row.get('race_id') or row.get('id','0')).split('-')[-1]) if re.search(r'-\d+$',row.get('race_id') or row.get('id','')) else row.get('number') or 0,row.get('race_id') or row.get('id','')))
                 item['records'].sort(key=lambda row:row['date'],reverse=kind!='horses')
+    catalog['people'] = {key: item for key, item in catalog['people'].items() if item['roles']}
     connect_jra_registration_dates(catalog['horses'],corpus.get('jra_horses',{}))
     connect_retired_facilities(catalog, official.get('retired_horses', {}), originals, reference,
                               overrides.get('source_identities', {}).get('memorial_sites', {}))
