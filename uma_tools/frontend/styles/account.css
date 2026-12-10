@@ -86,6 +86,18 @@
 /* ===== FIXED-SIZE MODERN UNIFIED MODAL ===== */
 body.account-modal-open { overflow: hidden; }
 
+#battle-app .account-modal-backdrop {
+    --surface-panel: var(--bg-card);
+    --surface-raised: var(--bg-card-2);
+    --surface-subtle: var(--bg-page);
+    --surface-canvas: var(--bg-page);
+    --hairline: var(--edge);
+    --hairline-strong: var(--edge-strong);
+    --accent-primary: var(--turf-deep);
+    --accent-primary-deep: var(--turf-deep);
+    --accent-primary-soft: var(--turf-soft);
+}
+
 .account-modal-backdrop {
     position: fixed;
     inset: 0;
