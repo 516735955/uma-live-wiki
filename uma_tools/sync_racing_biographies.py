@@ -25,7 +25,10 @@ def paragraphs(extract, language):
         if excluded or not line.strip():
             continue
         text = re.sub(r'\s+', ' ', line).strip()
-        if len(text) < 8:
+        # Short factual sentences (for example a single-date achievement)
+        # are still valid biography content; only blank/punctuation-only
+        # fragments are noise.
+        if not re.search(r'[一-鿿ぁ-ヺA-Za-z0-9]', text):
             continue
         # A source extract may contain wiki heading markers inline when the
         # API has flattened a section. Keep the heading text instead of

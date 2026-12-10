@@ -77,6 +77,52 @@ def merge_person_identity(profile, updates, shared_facts=()):
     return {**profile, **updates, 'facts': [[label, value] for label, value in facts.items()]}
 
 
+def clean_sourced_biography(kind, item, biography):
+    """Accept only entity-matching prose and normalize flattened wiki extracts."""
+    source = str(biography.get('source', ''))
+    title = str(biography.get('title', ''))
+    # These two records are known disambiguation/city and race-article pages,
+    # respectively. Their catalog entries already have sourced course prose.
+    if kind == 'courses' and (title in {'ドンカスター', 'Race of the Century (horse racing)'} or
+                              'Race_of_the_Century' in source):
+        return []
+    excluded = re.compile(r'参考|出典|脚注|外部|関連項目|see also|references|external links', re.I)
+    accepted = []
+    seen = set()
+    current_title = ''
+    last_title = None
+    # Keep the fetched source paragraphs for provenance, while preferring the
+    # reviewed Chinese copy when one is present.  This lets the UI remain
+    # Chinese without destroying the original material used for retranslation.
+    if 'paragraphs_zh' in biography:
+        source_parts = biography.get('paragraphs_zh') or []
+    elif all(part.get('language') == 'zh' for part in biography.get('paragraphs', [])):
+        source_parts = biography.get('paragraphs', [])
+    else:
+        # Never put an untranslated fetched article back into the public
+        # catalog while a Chinese review is pending.
+        source_parts = []
+    for raw in source_parts:
+        text = re.sub(r'={2,6}\s*[^=\n]+\s*={2,6}', '', str(raw.get('text', '')))
+        text = re.sub(r'\s+', ' ', text).strip()
+        heading = str(raw.get('title', '')).strip()
+        if heading and excluded.search(heading):
+            current_title = ''
+            continue
+        if heading:
+            current_title = heading
+        # Keep concise but meaningful sourced facts; reject only empty or
+        # punctuation-only fragments.
+        if not text or not re.search(r'[一-鿿ぁ-ヺA-Za-z0-9]', text):
+            continue
+        key = prose_key(text)
+        if key and key not in seen:
+            accepted.append({**raw, 'title': current_title if current_title != last_title else '', 'text': text})
+            seen.add(key)
+            last_title = current_title
+    return accepted
+
+
 def prototype_nodes(originals, legacy_to_node, canonical_pedigree):
     """Connect character prototypes to their explicitly maintained pedigree nodes."""
     result = {horse_identity(horse.get('jbis', '')): key for key, horse in originals.items()
@@ -283,6 +329,8 @@ def source_publisher(url):
                   ('emiratesracing.com', '阿联酋赛马管理局'),
                   ('irishracing.com', 'irishracing'),
                   ('gulfstreampark.com', '湾流园赛马场')]
+    publishers.extend([('thevalley.com.au', 'The Valley'),
+                       ('doncaster-racecourse.co.uk', 'Doncaster Racecourse')])
     return next((label for domain, label in publishers if host == domain or host.endswith('.' + domain)), '来源')
 
 
@@ -2505,12 +2553,19 @@ def build():
         kind, key = identity.split(':', 1)
         item = catalog.get(kind, {}).get(key)
         if not item: continue
-        targets = list(item.get('identities', {}).values()) if kind == 'people' else [item]
+        parts = clean_sourced_biography(kind, item, biography)
+        if not parts: continue
+        # A sourced encyclopedia article describes the person, not each role.
+        # Keep one shared copy on the entity so jockey/trainer tabs do not
+        # render the same biography twice. Role-specific paragraphs remain
+        # attached to their identity profiles.
+        targets = [item]
         for target in targets:
             current = target.setdefault('paragraphs', [])
             seen = {part.get('text') for part in current}
-            current.extend(part for part in biography['paragraphs'] if part['text'] not in seen)
-        item['sources'].append({'label': '维基百科 · ' + biography['title'], 'url': biography['source']})
+            current.extend(part for part in parts if part['text'] not in seen)
+        item['sources'].append({'label': source_publisher(biography['source']) + ' · ' + biography['title'],
+                                'url': biography['source']})
     update_current_series(catalog, race_title)
     for kind, entries in read_json(DATA / 'racing/presentation_overrides.json', {}).items():
         for key, fields in entries.items():
