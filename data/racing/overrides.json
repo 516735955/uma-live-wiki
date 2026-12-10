@@ -48991,7 +48991,105 @@
     }
   },
   "farms": {
+    "shimofusa-imperial-stud": {
+      "visits": [
+        {
+          "name": "三里塚御料牧场纪念馆",
+          "type": "旧址展馆开放",
+          "url": "https://www.city.narita.chiba.jp/shisetsu/page0252_00004.html",
+          "source_label": "查看成田市参观信息",
+          "paragraphs": [
+            "成田市在旧牧场事务所所在位置建设了纪念馆，可参观原牧场的历史展品。"
+          ],
+          "facts": [
+            [
+              "地址",
+              "千叶县成田市三里塚御料1-34"
+            ],
+            [
+              "开馆",
+              "09:00–16:30；周一休馆，遇祝日顺延至周二；12月29日至1月3日休馆"
+            ],
+            [
+              "门票",
+              "免费"
+            ],
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ]
+    },
+    "lex-stud": {
+      "visits": [
+        {
+          "name": "雷克斯种马场",
+          "type": "本年度结束",
+          "url": "https://uma-furusato.com/search_farm/1512.html",
+          "source_label": "查看案内所见学公告",
+          "paragraphs": [
+            "2026年度见学已结束，2027年度安排暂未确定。请以案内所最新公布为准，勿直接致电或上门。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ]
+    },
+    "big-red-farm": {
+      "visits": [
+        {
+          "name": "大红牧场明和场区",
+          "type": "工作日开放",
+          "url": "https://uma-furusato.com/search_farm/1447.html",
+          "source_label": "查看案内所的最新开放安排",
+          "paragraphs": [
+            "开放日可直接到场，入场需登记。周末、节假日及指定长假休止，天气或马匹状况也可能影响开放。乘巴士团体到访须先向案内所确认。"
+          ],
+          "facts": [
+            [
+              "参观时段",
+              "13:30–15:30"
+            ],
+            [
+              "年末年初休止",
+              "2026年12月26日至2027年1月11日"
+            ],
+            [
+              "现场规则",
+              "游客可在指定区域观看；照片与视频限私人使用"
+            ],
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ]
+    },
     "farm-0000000858": {
+      "visits": [
+        {
+          "name": "Cosmo View 牧场",
+          "type": "限会员项目",
+          "url": "https://www.win-rc.co.jp/site/service/ranch/map_cvf.html",
+          "source_label": "查看 Win Racing Club 会员见学指南",
+          "paragraphs": [
+            "Win Racing Club 提供会员见学指南。适用范围和开放时间以俱乐部通知为准。暂未查到一般游客的公开预约安排。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "Cosmo View牧场",
       "en": "Cosmo View Farm",
       "country": "日本",
@@ -49009,9 +49107,27 @@
       "description": "位于北海道新冠町、玉藻十字出生的历史生产牧场。",
       "facts": [["地区", "北海道新冠郡新冠町"], ["职能", "历史纯血马生产牧场"], ["经营状态", "已停业"]],
       "paragraphs": [{"title": "牧场与历史", "text": "锦野牧场位于北海道新冠町，由锦野昌章经营。玉藻十字于1984年5月23日在这里出生，母亲为绿色别墅。牧场于1987年结束经营，玉藻十字随后在赛场上持续获胜，并于1988年成为年度代表马。"}],
-      "sources": [{"label": "优骏 · 玉藻十字生产资料", "url": "https://www.yushunweb.jp/story/story39/1924/"}, {"label": "日刊竞马 · 锦野牧场经营者与停业记录", "url": "https://www.nikkankeiba.com/smartphone/meiba/44/44.html"}]
+      "sources": [{"label": "优骏 · 玉藻十字生产资料", "url": "https://www.yushunweb.jp/story/story39/1924/"}, {"label": "日刊竞马 · 锦野牧场经营者与停业记录", "url": "https://www.nikkankeiba.com/smartphone/meiba/44/44.html"}],
+      "visits": [{"name":"见学信息","type":"历史／不开放","url":"https://www.yushunweb.jp/story/story39/1924/","paragraphs":["锦野牧场已于历史时期结束经营，现址不提供牧场见学。"],"facts":[["核验日期","2026-12-10"]]}]
     },
     "farm-0000000295": {
+      "visits": [
+        {
+          "name": "荻伏牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000295/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道浦河町、第一红宝石的生产牧场。",
       "facts": [["地区", "北海道浦河郡浦河町"], ["职能", "纯血马生产与繁殖"]],
@@ -49019,6 +49135,23 @@
       "sources": [{"label": "JRA-VAN 第一红宝石生产与母系资料", "url": "https://jra-van.jp/fun/memorial/1987100260.html"}, {"label": "JBIS 荻伏牧场生产登记", "url": "https://www.jbis.or.jp/breeder/0000000295/"}]
     },
     "farm-9090058980": {
+      "visits": [
+        {
+          "name": "塚尾牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/9090058980/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "en": "Tsukao Farm",
       "country": "美国",
       "description": "以Tsukao Farm之名登记的美国纯血马生产者，凯斯奇迹的生产牧场。",
@@ -49027,6 +49160,23 @@
       "sources": [{"label": "JBIS 凯斯奇迹生产与出身资料", "url": "https://www.jbis.or.jp/horse/0000214541/"}, {"label": "JRA 凯斯奇迹登记", "url": "https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude101988107943%2F48"}]
     },
     "farm-0000002631": {
+      "visits": [
+        {
+          "name": "萨姆森牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000002631/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道旧门别町、大森逊的生产牧场。",
       "facts": [["地区", "北海道沙流郡日高町（旧门别町）"], ["职能", "纯血马生产与繁殖"]],
@@ -49034,6 +49184,23 @@
       "sources": [{"label": "JBBA 大森逊生产资料", "url": "https://uma-furusato.com/search_horse/0000245182.html"}, {"label": "JBIS 萨姆森牧场登记", "url": "https://www.jbis.or.jp/breeder/0000002631/"}]
     },
     "farm-0000002434": {
+      "visits": [
+        {
+          "name": "钉田牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000002434/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "en": "Kugita Farm",
       "country": "日本",
       "description": "位于鹿儿岛县、月光玫瑰的生产牧场。",
@@ -49042,6 +49209,23 @@
       "sources": [{"label": "JBIS 月光玫瑰生产登记", "url": "https://www.jbis.or.jp/horse/0000278269/"}, {"label": "JRA 月光玫瑰生产者、马主与产地", "url": "https://sp.jra.jp/JRADB/accessU.html?CNAME=sj01ude101994100030%2FD8"}]
     },
     "farm-0000000422": {
+      "visits": [
+        {
+          "name": "大冢牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000422/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道三石地区、菱钻奇宝的生产牧场。",
       "facts": [["地区", "北海道日高郡新日高町三石地区"], ["职能", "纯血马生产与繁殖"]],
@@ -49049,6 +49233,23 @@
       "sources": [{"label": "JBBA 菱钻奇宝生产资料", "url": "https://uma-furusato.com/search_horse/0000617546.html?column="}, {"label": "新日高町 · 本地生产马资料（2008）", "url": "https://www.shinhidaka-hokkaido.jp/hotnews/files/00001200/00001252/20161125165224.pdf"}]
     },
     "farm-9090054410": {
+      "visits": [
+        {
+          "name": "克洛韦利牧场",
+          "type": "历史档案",
+          "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/ky/ky0300/ky0358/data/ky0358data.pdf",
+          "source_label": "查看美国国会图书馆历史档案",
+          "paragraphs": [
+            "此处登记为肯塔基州列克星敦的历史赛马生产者。尚未查到该牧场现在面向公众的参观安排。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "美国",
       "description": "位于美国肯塔基州列克星敦的历史生产牧场，管家侍从的出生地。",
       "facts": [["地区", "美国肯塔基州列克星敦"], ["职能", "历史纯血马生产牧场"]],
@@ -49061,6 +49262,23 @@
       "sources": [{"label": "TDN 牧场出售与更名报道（2011）", "url": "https://www.thoroughbreddailynews.com/pdf/tdn/2011/tdn111229.pdf"}, {"label": "JBIS 管家侍从生产登记", "url": "https://www.jbis.or.jp/horse/0000171988/"}, {"label": "美国历史建筑调查 · 克洛韦利牧场历史地块", "url": "https://tile.loc.gov/storage-services/master/pnp/habshaer/ky/ky0300/ky0358/data/ky0358data.pdf"}]
     },
     "farm-9090067450": {
+      "visits": [
+        {
+          "name": "大树牧场（美国）见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/9090067450/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "大树牧场（美国）",
       "en": "Taiki Farm",
       "country": "美国",
@@ -49071,6 +49289,23 @@
       "sources": [{"label": "TDN 大树快车生产地记录（1997）", "url": "https://www.thoroughbreddailynews.com/pdf/tdn/1997/tdn971028.pdf"}, {"label": "JRA 大树快车生产者与马主登记（1998）", "url": "https://www.jra.go.jp/datafile/seiseki/g1/mile/result/mile1998.html"}, {"label": "JBIS 大树快车资料", "url": "https://www.jbis.or.jp/horse/0000287925/"}]
     },
     "farm-0000000944": {
+      "visits": [
+        {
+          "name": "秋田牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000944/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道新冠町朝日、坐落在纯血马银座地区的生产牧场。",
       "facts": [["地区", "北海道新冠郡新冠町朝日"], ["职能", "纯血马生产与繁殖"]],
@@ -49078,6 +49313,23 @@
       "sources": [{"label": "秋田牧场官方网站", "url": "https://gattyadatteva.wixsite.com/akitabokujo"}, {"label": "HBA 拍卖目录中的生产与寄养登记（2015）", "url": "https://old.hba.or.jp/autumn_2015/bt3.pdf"}]
     },
     "farm-0000000093": {
+      "visits": [
+        {
+          "name": "信成牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000093/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道浦河町杵臼，待兼福来的生产牧场。",
       "facts": [["地区", "北海道浦河郡浦河町杵臼"], ["职能", "纯血马生产与繁殖"]],
@@ -49085,6 +49337,23 @@
       "sources": [{"label": "功劳马资料 · 待兼福来的生产者与母马所有者", "url": "https://www.meiba.jp/horses/view/1994100530/news/5"}, {"label": "JBIS 信成牧场生产记录", "url": "https://www.jbis.or.jp/breeder/0000000093/mainall/"}, {"label": "HBA 信成牧场所在地与销售登记（2015）", "url": "https://old.hba.or.jp/summer_2015/pdf/bt4.pdf"}]
     },
     "farm-0000000543": {
+      "visits": [
+        {
+          "name": "信田牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000543/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道新日高町三石歌笛，春乌拉拉的生产牧场。",
       "facts": [["地区", "北海道日高郡新日高町三石歌笛"], ["职能", "纯血马生产与繁殖"]],
@@ -49092,6 +49361,23 @@
       "sources": [{"label": "JBIS 春乌拉拉生产登记", "url": "https://www.jbis.or.jp/horse/0000307965/"}, {"label": "HBA 信田牧场所在地与生产登记（2024）", "url": "https://w2.hba.or.jp/upload/5a3c94321983759c4d44c1e742146e87/f2928618cbb35becb94c24e4aca11ccb.pdf"}, {"label": "JBBA 三石生产者年度表彰（2022）", "url": "https://uma-furusato.com/news/entry-59470.html"}]
     },
     "farm-0000000810": {
+      "visits": [
+        {
+          "name": "东商牧场",
+          "type": "已停业",
+          "url": "https://rha.or.jp/data/media/20240303/media/npo_rha/page/about/doc/2015/2015activityreport.pdf",
+          "source_label": "查看引退马协会2015年活动报告",
+          "paragraphs": [
+            "东商牧场于2015年停业。其所育马匹后续的安置与探访安排需按具体马匹查询。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "images": [
         {"url": "/data/racing/media/tosho-pasture-2013.webp", "original": "/data/racing/media/tosho-pasture-2013-original.jpg", "download_url": "https://uma-furusato.com/compo/img/topics/tour_rep2013/130927_03_05.jpg", "label": "东商牧场放牧地与东商变革母子 · 2013年9月27日", "source": "https://uma-furusato.com/topics/tour_rep2013/tour_rep2.html", "credit": "竞走马故乡案内所 / JBBA"},
         {"url": "/data/racing/media/tosho-boy-memorial-2004.webp", "original": "/data/racing/media/tosho-boy-memorial-2004-original.jpg", "download_url": "https://uma-furusato.com/archives/011/202103/7fa29bd7af0bd41ff29fdb68b8453fbd8b36480df039dc13ec016c079be8c7b3.jpg", "label": "东商牧场内的东商男孩墓碑 · 2004年报道所载", "source": "https://uma-furusato.com/winner_info/36739.html", "credit": "竞走马故乡案内所 / JBBA"}
@@ -49106,6 +49392,23 @@
       "horse_history": [{"prototype_id": "sweeptosho", "relation": "历史繁殖牝马", "period": "2007年退役后，后转往北方牧场"}]
     },
     "farm-0000001178": {
+      "visits": [
+        {
+          "name": "柏台牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000001178/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道旧门别町、曾实践昼夜放牧的纯血马生产牧场。",
       "facts": [["地区", "北海道沙流郡日高町（旧门别町）"], ["职能", "纯血马生产与繁殖"]],
@@ -49113,6 +49416,23 @@
       "sources": [{"label": "优骏 · 牧场主、昼夜放牧与生产环境", "url": "https://www.yushunweb.jp/story/story68/2554/"}, {"label": "优骏 · 柏台牧场场长回忆", "url": "https://www.yushunweb.jp/story/story68/2557/"}]
     },
     "farm-0000001544": {
+      "visits": [
+        {
+          "name": "新井牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000001544/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道鹉川町、重视顺应马匹节奏与身心养育的家族牧场。",
       "images": [{"url": "https://uma-furusato.com/archives/011/202103/copy_4l-0cce7b9a9c695f8d45ef4d5ee8523c42c5172ab5ae2ce0e11963ca121ad891a9.jpg", "label": "新井牧场景观 · 2010年", "source": "https://uma-furusato.com/winner_info/54744.html"}, {"url": "https://uma-furusato.com/archives/011/202103/copy_4l-b76737d5c6ce4ff716eaef86b77c07598f6d0f93a31aed656485f6051a646d0f.jpg", "label": "新井牧场手制招牌 · 2010年", "source": "https://uma-furusato.com/winner_info/54744.html"}],
@@ -49121,6 +49441,23 @@
       "sources": [{"label": "JBBA 新井夫妇与养育方式采访（2010）", "url": "https://uma-furusato.com/winner_info/54744.html"}, {"label": "JBBA 自有与受托繁殖资料（2009）", "url": "https://uma-furusato.com/winner_info/36430.html"}]
     },
     "farm-0000002063": {
+      "visits": [
+        {
+          "name": "早田牧场新冠支场",
+          "type": "已停业",
+          "url": "https://uma-furusato.com/winner_info/36571.html",
+          "source_label": "查看日本轻种马协会资料",
+          "paragraphs": [
+            "这处历史生产牧场已结束经营，目前无该牧场的参观安排。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道新冠町、现已停业的历史生产牧场，曾培育成田白仁、琵琶晨光与美丽周日。",
       "facts": [["地区", "北海道新冠郡新冠町"], ["职能", "历史纯血马生产牧场"], ["经营状态", "已停业"]],
@@ -49128,6 +49465,23 @@
       "sources": [{"label": "JBBA 早田牧场原工作人员采访（2004）", "url": "https://uma-furusato.com/winner_info/36571.html"}, {"label": "JBBA 新冠支场停业与繁殖牝马去向（2006）", "url": "https://uma-furusato.com/winner_info/36957.html"}]
     },
     "farm-0000001214": {
+      "visits": [
+        {
+          "name": "佐佐木牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000001214/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "images": [{"url": "/data/racing/media/sasaki-farm-entrance.webp", "original": "/data/racing/media/sasaki-farm-entrance-original.jpg", "download_url": "https://meiba.jp/img/farm/713/1000082_3.JPG", "label": "佐佐木牧场入口与设施 · 拍摄时期未注明", "source": "https://meiba.jp/horses/view/1991104935/news/3", "credit": "meiba.jp · 引退名马"}],
       "country": "日本",
       "description": "位于北海道旧门别町、由佐佐木家延续经营的纯血马生产牧场。",
@@ -49136,6 +49490,23 @@
       "sources": [{"label": "优骏 · 佐佐木牧场与成田路的出生", "url": "https://www.yushunweb.jp/story/story62/2527/"}, {"label": "JBIS 成田路生产登记", "url": "https://www.jbis.or.jp/horse/0000304230/"}]
     },
     "farm-0000000285": {
+      "visits": [
+        {
+          "name": "市川牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000285/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "country": "日本",
       "description": "位于北海道浦河町荻伏地区，由市川家经营的纯血马生产牧场。",
       "images": [{"url": "https://kurashigoto.hokkaido.jp/assets_c/2018/12/ichikawa01-thumb-900xauto-7182.jpg", "label": "市川牧场的日常照护 · 2018年采访照片", "source": "https://kurashigoto.hokkaido.jp/life/20181214100000.php"}],
@@ -49147,6 +49518,23 @@
       "sources": [{"label": "北海道くらしごと · 市川家原始采访（2018）", "url": "https://kurashigoto.hokkaido.jp/life/20181214100000.php"}, {"label": "JBBA 市川牧场生产规模采访（2013）", "url": "https://uma-furusato.com/winner_info/74579.html"}]
     },
     "farm-0000003555": {
+      "visits": [
+        {
+          "name": "桥本牧场（新冠）见学",
+          "type": "未查到开放安排",
+          "url": "https://www.hashimoto-farm.jp/guide.html",
+          "source_label": "查看桥本牧场官网",
+          "paragraphs": [
+            "牧场官网提供新冠町场址和业务简介，目前未列普通游客的见学时间或预约方式。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "桥本牧场（新冠）",
       "ja": "ハシモトファーム",
       "en": "Hashimoto Farm",
@@ -49158,6 +49546,23 @@
       "sources": [{"label": "JBBA 牧场创设资料（2016）", "url": "https://uma-furusato.com/topics/tour_rep2016/tour_rep2.html"}, {"label": "JBBA 生产者采访（2011）", "url": "https://uma-furusato.com/winner_info/59144.html"}, {"label": "JBBA 牧场放牧地与经营资料（2012）", "url": "https://uma-furusato.com/winner_info/62752.html"}]
     },
     "farm-0000000640": {
+      "visits": [
+        {
+          "name": "三石川上牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000640/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "三石川上牧场",
       "country": "日本",
       "description": "位于北海道新日高町三石川上，兼营自有马的家族生产牧场。",
@@ -49166,6 +49571,23 @@
       "sources": [{"label": "JBBA 牧场经营采访（2006）", "url": "https://uma-furusato.com/winner_info/37144.html"}, {"label": "JBBA 川上公主回归牧场（2009）", "url": "https://uma-furusato.com/news/50901.html"}, {"label": "JBBA 川上公主繁殖资料（2012）", "url": "https://uma-furusato.com/news/67308.html"}]
     },
     "farm-0000001345": {
+      "visits": [
+        {
+          "name": "长谷川牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000001345/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "长谷川牧场",
       "country": "日本",
       "description": "位于北海道日高町丰乡，以家族经营方式生产纯血马的牧场。",
@@ -49174,6 +49596,23 @@
       "sources": [{"label": "JBBA 牧场育马采访（2020）", "url": "https://uma-furusato.com/winner_info/102815.html"}, {"label": "JBBA 牧场经营采访（2010）", "url": "https://uma-furusato.com/winner_info/37158.html"}, {"label": "JBBA 生产牧场与育成牧场资料", "url": "https://uma-furusato.com/news/102872.html"}]
     },
     "farm-0000001505": {
+      "visits": [
+        {
+          "name": "清水牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000001505/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "清水牧场",
       "country": "日本",
       "description": "1967年创设于北海道平取町，以培育健康、强健的纯血马为目标的生产牧场。",
@@ -49182,6 +49621,23 @@
       "sources": [{"label": "牧场官方介绍", "url": "https://shimizubokujooo1.my.canva.site/"}, {"label": "JBBA 牧场历史与经营采访（2015）", "url": "https://uma-furusato.com/news/80836.html"}]
     },
     "farm-0000001290": {
+      "visits": [
+        {
+          "name": "出口牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000001290/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "出口牧场",
       "country": "日本",
       "description": "位于北海道日高町，黄金船的生产牧场。",
@@ -49196,9 +49652,27 @@
       "description": "位于北海道新冠町，海塞克诞生的历史生产牧场。",
       "facts": [["地区", "北海道新冠町"], ["纯血马生产开始", "1950年"], ["职能", "赛马生产与繁殖"]],
       "paragraphs": [{"title": "牧场沿革", "text": "武田牧场早年兼营农业与育马，1950年开始生产纯血马，1960年前后转为专营赛马生产。海塞克于1970年在这里出生；当时牧场约有30公顷土地，饲养约10匹繁殖牝马。"}],
-      "sources": [{"label": "JRA 殿堂马册 · 海塞克", "url": "https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageindices/index2.html"}]
+      "sources": [{"label": "JRA 殿堂马册 · 海塞克", "url": "https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageindices/index2.html"}],
+      "visits": [{"name":"见学信息","type":"尚未公布","url":"https://www.jra.go.jp/gallery/dendo/horse11/11_haiseiko_denshi/book/pageindices/index2.html","paragraphs":["目前未查到该牧场对外公布的一般见学安排；牧场生产设施并非旅游设施，请勿直接到访，后续安排应以牧场或赛马故乡向导的最新公告为准。"],"facts":[["核验日期","2026-12-10"]]}]
     },
     "farm-0000001038": {
+      "visits": [
+        {
+          "name": "长滨牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000001038/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "长滨牧场",
       "country": "日本",
       "description": "北海道新冠町的家族经营牧场，东海帝王的出生地。",
@@ -49218,6 +49692,23 @@
       "sources": [{"label": "赛马故乡向导 · 牧场与墓参", "url": "https://uma-furusato.com/search_farm/entry-64715.html"}, {"label": "JBBA 北方飞翔牧场采访（2007）", "url": "https://uma-furusato.com/column/33630.html"}, {"label": "JBBA · 2010年大北牧场厩舍与场内景观", "url": "https://uma-furusato.com/winner_info/55877.html"}]
     },
     "farm-0000001363": {
+      "visits": [
+        {
+          "name": "日高大洋牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.hidakataiyo-f.com/",
+          "source_label": "查看日高大洋牧场官网",
+          "paragraphs": [
+            "牧场官网介绍生产、育成和训练业务，未列普通游客的见学时段或预约规则。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "日高大洋牧场",
       "en": "Hidaka Taiyo Farm",
       "country": "日本",
@@ -49237,6 +49728,23 @@
       "sources": [{"label": "牧场发布的基本资料", "url": "https://pacalla.com/kineusufarm/about/"}, {"label": "牧场官方动态", "url": "https://pacalla.com/kineusufarm/"}, {"label": "赛马故乡向导 · 牧场景观报道（2026）", "url": "https://uma-furusato.com/winner_info/entry-67661.html"}]
     },
     "farm-0000003696": {
+      "visits": [
+        {
+          "name": "福田牧场见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000003696/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "福田牧场",
       "ja": "フクダファーム",
       "en": "Fukuda Farm",
@@ -49248,6 +49756,23 @@
       "sources": [{"label": "JBBA 牧场采访（2014）", "url": "https://uma-furusato.com/winner_info/77628.html"}, {"label": "JBBA 牧场采访（2015）", "url": "https://uma-furusato.com/winner_info/81067.html"}, {"label": "JBBA 三石清濑地区与牧场资料", "url": "https://uma-furusato.com/column/62253.html"}]
     },
     "farm-0000000701": {
+      "visits": [
+        {
+          "name": "乡村牧场",
+          "type": "已停业",
+          "url": "https://uma-furusato.com/topics/tour_rep2012/tour_rep2.html",
+          "source_label": "查看停业前的牧场见学记录",
+          "paragraphs": [
+            "乡村牧场于2012年结束经营。案内所记录的2012年参观属于历史活动。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "乡村牧场",
       "ja": "カントリー牧場",
       "en": "Country Farm",
@@ -49261,6 +49786,23 @@
       "sources": [{"label": "每日体育 · 牧场结束经营记者会（2012）", "url": "https://news.netkeiba.com/?no=61755&pid=news_view"}, {"label": "JBBA · 2012年旧址参访记录", "url": "https://uma-furusato.com/topics/tour_rep2012/tour_rep2.html"}, {"label": "JBBA · 2012年旧址照片", "url": "https://uma-furusato.com/topics/tour_rep2012/tour_repgal2.html"}]
     },
     "farm-0000003589": {
+      "visits": [
+        {
+          "name": "象征牧场内的会员马见学",
+          "type": "限会员项目",
+          "url": "https://turfight.co.jp/info/10080/",
+          "source_label": "查看 Turfight 会员见学通知",
+          "paragraphs": [
+            "Turfight 曾发布象征牧场内 Blast Horse Stable 的会员马预约见学通知，适用对象为该俱乐部指定马匹。一般游客的参观安排目前未查到。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "象征牧场",
       "en": "Symboli Stud",
       "country": "日本",
@@ -49312,6 +49854,23 @@
       ]
     },
     "farm-0000002184": {
+      "visits": [
+        {
+          "name": "白老牧场",
+          "type": "不开放",
+          "url": "https://uma-furusato.com/search_farm/1493.html",
+          "source_label": "查看案内所白老牧场条目",
+          "paragraphs": [
+            "日本轻种马协会的案内所将白老牧场列为谢绝见学。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "images": [{"url": "https://shadai-ss.com/wp/wp-content/themes/shadai/images/corporation_shadaigp3.jpg", "label": "白老牧场官方资料照片。", "source": "https://shadai-ss.com/aboutus/"}],
       "zh": "白老牧场",
       "en": "Shiraoi Farm",
@@ -49357,6 +49916,23 @@
       ]
     },
     "farm-0000003351": {
+      "visits": [
+        {
+          "name": "北山牧场（新冠）",
+          "type": "本年度结束",
+          "url": "https://uma-furusato.com/search_farm/1480.html",
+          "source_label": "查看案内所开放公告",
+          "paragraphs": [
+            "2026年度见学已结束，2027年度安排暂未确定。以案内所最新公告为准。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "北山牧场",
       "ja": "ノースヒルズ",
       "en": "North Hills",
@@ -49379,6 +49955,23 @@
       ]
     },
     "farm-0000001645": {
+      "visits": [
+        {
+          "name": "旧目白牧场",
+          "type": "历史牧场",
+          "url": "https://www.lakevillafarm.com/about/history/",
+          "source_label": "查看 Lake Villa 牧场沿革",
+          "paragraphs": [
+            "目白牧场于2011年结束经营。Lake Villa 牧场承接了旧牧场的土地和部分繁殖母马，原址的现行参观安排请查阅 Lake Villa 牧场的见学信息。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "目白牧场",
       "country": "日本",
       "description": "曾位于北海道的赛马生产与育成牧场。",
@@ -49740,7 +50333,23 @@
       "facts": [["地区", "北海道浦河郡浦河町"], ["职能", "纯血马生产与繁殖"]],
       "paragraphs": [{"title": "牧场资料", "text": "宫村牧场位于北海道浦河町，八重无敌于1985年在这里出生。引退名马档案同时将牧场记为其生产者与母马所有者。"}],
       "sources": [{"label": "引退名马档案 · 生产者与所在地", "url": "https://www.meiba.jp/horses/view/1985104215/news/8"}],
-      "visits": []
+      "visits": [
+        {
+          "name": "宫村牧场（浦河）见学",
+          "type": "未查到开放安排",
+          "url": "https://www.jbis.or.jp/breeder/0000000382/",
+          "source_label": "查看 JBIS 生产者登记",
+          "paragraphs": [
+            "目前未查到面向普通游客的公开见学时间或预约方式。计划前往前，请先向赛马故乡日高案内所（0146-43-2121）确认。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ]
     },
     "farm-0000000270": {
       "country": "日本",
@@ -50511,6 +51120,23 @@
       ]
     },
     "farm-0000000266": {
+      "visits": [
+        {
+          "name": "旧社台农场",
+          "type": "历史登记",
+          "url": "https://shadai-jobs.jp/company/",
+          "source_label": "查看社台集团沿革",
+          "paragraphs": [
+            "这里记录的是1994年集团分拆前的生产者名义。现行参观安排应按具体牧场与场址查询。"
+          ],
+          "facts": [
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "社台牧场（旧社台农场）",
       "images": [{"url": "/data/racing/media/shadai-tomisato-monument.webp", "original": "/data/racing/media/shadai-tomisato-monument-original.jpg", "download_url": "https://www.city.tomisato.lg.jp/cmsfiles/contents/0000016/16492/DSC_3017.JPG", "label": "千叶县富里市的旧牧场遗址，2025 年揭幕的吉田善哉与北方风味铜像", "source": "https://www.city.tomisato.lg.jp/0000016492.html", "credit": "富里市"}],
       "description": "1994 年社台集团分拆前的生产牧场名义。",
@@ -50550,6 +51176,35 @@
       ]
     },
     "farm-0000001432": {
+      "visits": [
+        {
+          "name": "梁川牧场富滨分场",
+          "type": "分场预约",
+          "url": "https://uma-furusato.com/search_farm/1026.html",
+          "source_label": "查看富滨分场的预约规则",
+          "paragraphs": [
+            "富滨分场仅开放预约探访指定在养马 Sunrise Bacchus。请先向日高案内所咨询联系方式，获得许可后到访。梁川牧场本场的公众见学安排暂未查到。"
+          ],
+          "facts": [
+            [
+              "开放季",
+              "4月1日至11月30日"
+            ],
+            [
+              "参观时段",
+              "11:00–16:00"
+            ],
+            [
+              "预约",
+              "提前7天至前一天联系"
+            ],
+            [
+              "核验日期",
+              "2026-12-10"
+            ]
+          ]
+        }
+      ],
       "zh": "梁川牧场",
       "ja": "ヤナガワ牧場",
       "en": "Yanagawa Farm",
@@ -61557,12 +62212,12 @@
       "paragraphs": [
         {
           "title": "简介",
-          "text": "海塞克于1970年出生，2000年去世，是从大井地方赛马转入中央赛马的赛马。它在20世纪70年代的日本拥有足以称为社会现象的人气，是全民偶像赛马，也是日本第一次赛马热潮的推动者之一。1984年入选日本中央竞马会赛马殿堂。下文沿用当时的日本旧制马龄，马驹出生时计一岁。",
+          "text": "海塞克于1970年出生，2000年去世，是从大井地方赛马转入中央赛马的赛马。它在20世纪70年代的日本拥有足以称为社会现象的人气，是全民偶像赛马，也是日本第一次赛马热潮的推动者之一。1984年入选日本中央竞马会赛马殿堂。",
           "language": "zh"
         },
         {
           "title": "竞赛生涯",
-          "text": "1970年（昭和45年），海塞克出生于北海道日高支厅新冠町的武田牧场。由于体格高大、四肢和蹄子健壮，牧场工作人员甚至煮红豆饭庆祝它的诞生。牧场场长武田隆雄表示，它从出生时起体格就很大，是格外引人注目的马；与其他马成群奔跑时，总是冲在最前面。武田从它一岁时便认为，即使前往中央竞马会也完全具备竞争实力；到夏天，他开始向周围人宣扬：“我不敢说它能赢得德比，但我觉得它具备足以参加德比的天赋。”它还被寄予“自1957年赢得天皇赏（春）的北方王以来武田牧场的杰作”的厚望，在新冠町声名鹊起；到2岁时，已经获得“新冠第一马”的称誉。",
+          "text": "1970年（昭和45年），海塞克出生于北海道日高支厅新冠町的武田牧场。由于体格高大、四肢和蹄子健壮，牧场工作人员甚至煮红豆饭庆祝它的诞生。牧场场长武田隆雄表示，它从出生时起体格就很大，是格外引人注目的马；与其他马成群奔跑时，总是冲在最前面。武田早在它还是幼驹时就认为，即使前往中央竞马会也完全具备竞争实力；到夏天，他开始向周围人宣扬：“我不敢说它能赢得德比，但我觉得它具备足以参加德比的天赋。”它还被寄予“自1957年赢得天皇赏（春）的北方王以来武田牧场的杰作”的厚望，在新冠町声名鹊起；出生后的第二年，它已获得“新冠第一马”的称誉。",
           "language": "zh"
         },
         {
@@ -61849,7 +62504,7 @@
       "paragraphs": [
         {
           "title": "简介",
-          "text": "天狼星象征（シリウスシンボリ，Sirius Symboli，1982年3月26日—2012年4月8日）是日本赛马和种牡马，主要胜绩为1985年东京优骏（日本德比）。1985年至1987年间，他曾赴欧洲参赛，海外竞赛生涯持续约两年。以下马龄采用旧表记。",
+          "text": "天狼星象征（シリウスシンボリ，Sirius Symboli，1982年3月26日—2012年4月8日）是日本赛马和种牡马，主要胜绩为1985年东京优骏（日本德比）。1985年至1987年间，他曾赴欧洲参赛，海外竞赛生涯持续约两年。",
           "language": "zh"
         },
         {
@@ -61971,7 +62626,7 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "黄金城市出生于北海道门别町田中茂邦牧场，由清水出美训练。其父Viceregal在它出生13天后去世，黄金城市继承了父亲金色鬃毛和尾巴的特征，是一匹“尾花栗毛”；它体格出众，牧场主田中茂邦称其“浑身散发着一看就很能跑的气息”，但性格也像父亲一样暴躁。由于拥有金色鬃毛，它被命名为“黄金城市”；其中“City”是友骏赛马俱乐部的冠名。1986年春达到赛马年龄后，它成为清水出美的训练马，当时清水刚在滋贺县栗东训练中心开设马房。清水回忆，黄金城市要么取得非常出色的成绩，要么很快结束赛马生涯，性格会向好或坏的方向发展将决定它的一生；入厩时甚至有人说，如果它不太能跑，就捐给迪士尼乐园作为骑乘马。1987年，它参加经典三冠路线，在皋月赏和菊花赏中均获亚军。相关内容依据netkeiba.com及JBIS Search整理。",
+          "text": "黄金城市出生于北海道门别町田中茂邦牧场，由清水出美训练。其父Viceregal在它出生13天后去世，黄金城市继承了父亲金色鬃毛和尾巴的特征，是一匹“尾花栗毛”；它体格出众，牧场主田中茂邦称其“浑身散发着一看就很能跑的气息”，但性格也像父亲一样暴躁。由于拥有金色鬃毛，它被命名为“黄金城市”；其中“City”是友骏赛马俱乐部的冠名。1986年春达到赛马年龄后，它成为清水出美的训练马，当时清水刚在滋贺县栗东训练中心开设马房。清水回忆，黄金城市要么取得非常出色的成绩，要么很快结束赛马生涯，性格会向好或坏的方向发展将决定它的一生；入厩时甚至有人说，如果它不太能跑，就捐给迪士尼乐园作为骑乘马。1987年，它参加经典三冠路线，在皋月赏和菊花赏中均获亚军。",
           "language": "zh"
         },
         {
@@ -62051,7 +62706,7 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "樱花千代王出生于北海道静内町谷冈牧场，由境胜太郎训练、小岛太骑乘。其母樱四轮车于1972年在谷冈牧场出生，取得包括1976年中山雌马锦标（OP）在内的6场胜利后成为繁殖母马。牧场主谷冈幸一非常看重丸善斯基，在丸善斯基赢得朝日杯三岁锦标后不久，便向马主交涉购买其种公马联合会股份，并让丸善斯基与樱四轮车配种。两者的第三胎樱花东光赢得1983年函馆三岁锦标；谷冈看到其活跃表现后，决定再次让丸善斯基配种。1985年2月19日，谷冈牧场诞生了一匹栗毛幼驹，它是樱花东光的同父同母弟弟，也是第七胎，后来被命名为樱花千代王。第七胎与此前许多丸善斯基后代不同，腿部并不弯曲，躯干也比哥哥樱花东光更长，谷冈因此认为它或许能够适应长距离比赛。负责训练樱花东光的境胜太郎到牧场后，对这匹幼驹给予高度评价；出生数日后，由以“樱花”为冠名而闻名的马主全演植所有、由境马房训练、由小岛太骑乘等安排基本确定。它最终结合冠名与横纲千代富士的名字，被命名为“樱花千代王”。樱花千代王两岁时接受育成训练，年末进入美浦训练中心的境马房。出道前，马主全演植与小岛太处于不和状态；原本两人应搭档骑乘樱花明星王参加1987年四岁经典赛，但组合解散，改由东信二骑乘。调教助手松本重春劝小岛太与马主和解，并称樱花千代王会成就一番大事业；最终双方和解，樱花千代王按计划由小岛太骑乘。相关内容依据netkeiba.com及JBIS Search整理。",
+          "text": "樱花千代王出生于北海道静内町谷冈牧场，由境胜太郎训练、小岛太骑乘。其母樱四轮车于1972年在谷冈牧场出生，取得包括1976年中山雌马锦标（OP）在内的6场胜利后成为繁殖母马。牧场主谷冈幸一非常看重丸善斯基，在丸善斯基赢得朝日杯三岁锦标后不久，便向马主交涉购买其种公马联合会股份，并让丸善斯基与樱四轮车配种。两者的第三胎樱花东光赢得1983年函馆三岁锦标；谷冈看到其活跃表现后，决定再次让丸善斯基配种。1985年2月19日，谷冈牧场诞生了一匹栗毛幼驹，它是樱花东光的同父同母弟弟，也是第七胎，后来被命名为樱花千代王。第七胎与此前许多丸善斯基后代不同，腿部并不弯曲，躯干也比哥哥樱花东光更长，谷冈因此认为它或许能够适应长距离比赛。负责训练樱花东光的境胜太郎到牧场后，对这匹幼驹给予高度评价；出生数日后，由以“樱花”为冠名而闻名的马主全演植所有、由境马房训练、由小岛太骑乘等安排基本确定。它最终结合冠名与横纲千代富士的名字，被命名为“樱花千代王”。樱花千代王两岁时接受育成训练，年末进入美浦训练中心的境马房。出道前，马主全演植与小岛太处于不和状态；原本两人应搭档骑乘樱花明星王参加1987年四岁经典赛，但组合解散，改由东信二骑乘。调教助手松本重春劝小岛太与马主和解，并称樱花千代王会成就一番大事业；最终双方和解，樱花千代王按计划由小岛太骑乘。",
           "language": "zh"
         },
         {
@@ -62222,7 +62877,7 @@
       "paragraphs": [
         {
           "title": "简介",
-          "text": "艾尼斯风神（英文名：Ines Fujin，1987年4月10日—2004年4月5日）是日本赛马。1989年和1990年分别获得JRA奖最优秀3岁牡马和最优秀4岁牡马，年龄名称采用旧制。1990年，它赢得东京优骏（日本德比，GI），并因领放表现被称为“灵魂的逃亡者”。",
+          "text": "艾尼斯风神（英文名：Ines Fujin，1987年4月10日—2004年4月5日）是日本赛马。1989年和1990年分别获得JRA当年颁发的最优秀3岁牡马奖和最优秀4岁牡马奖。1990年，它赢得东京优骏（日本德比，GI），并因领放表现被称为“灵魂的逃亡者”。",
           "language": "zh"
         },
         {
@@ -62287,7 +62942,7 @@
       "paragraphs": [
         {
           "title": "简介",
-          "text": "第一红宝石（Daiichi Ruby，1987年4月15日—2007年4月26日）是日本赛马。1991年赢得安田纪念（GI）、短途马锦标（GI）、京王杯春季杯（GII）及京都牝马特别赛（GIII），同年获得JRA奖最优秀5岁以上牝马和最优秀短途马，年龄采用旧制。",
+          "text": "第一红宝石（Daiichi Ruby，1987年4月15日—2007年4月26日）是日本赛马。1991年赢得安田纪念（GI）、短途马锦标（GI）、京王杯春季杯（GII）及京都牝马特别赛（GIII），同年获JRA最优秀5岁以上牝马奖和最优秀短途马奖。",
           "language": "zh"
         },
         {
@@ -62302,7 +62957,7 @@
         },
         {
           "title": "",
-          "text": "1992年，第一红宝石6岁时仍继续现役，但它出现发情期，已经想成为母马。据伊藤所说，它失去了斗志，脸也变成了“温柔的脸”。它在这种状态下于迈尔斯杯（GII）复出，虽然再次与大拓太阳神交锋并成为第一人气，却还背负58千克负重，最终获得第六名。之后在京王杯春季杯（GII）中同样成为第一人气，却以第五名收场。5月17日的安田纪念中，它获得第四人气，但被也文摄辉拉开1.6秒，排名第十五。第一红宝石原本的目标之一，是实现高松宫杯三代同一重赏冠军。",
+          "text": "第一红宝石在1992年满五岁的赛季继续参赛，但它出现发情期，已经想成为母马。据伊藤所说，它失去了斗志，脸也变成了“温柔的脸”。它在这种状态下于迈尔斯杯（GII）复出，虽然再次与大拓太阳神交锋并成为第一人气，却还背负58千克负重，最终获得第六名。之后在京王杯春季杯（GII）中同样成为第一人气，却以第五名收场。5月17日的安田纪念中，它获得第四人气，但被也文摄辉拉开1.6秒，排名第十五。第一红宝石原本的目标之一，是实现高松宫杯三代同一重赏冠军。",
           "language": "zh"
         },
         {
@@ -62891,7 +63546,7 @@
       "paragraphs": [
         {
           "title": "简介",
-          "text": "西野花（Nishino Flower）是日本纯种竞赛马，1989年4月19日出生于北海道鹉川町（今新鹉川町）西山牧场，由牧场负责人西山正行拥有。它活跃于短途至一哩赛场，1991年赢得阪神三岁牝马锦标，1992年赢得樱花赏和短途马锦标；同年获选为最优秀4岁牝马和最优秀短途马，年龄采用当时的旧制。",
+          "text": "西野花（Nishino Flower）是日本纯种竞赛马，1989年4月19日出生于北海道鹉川町（今新鹉川町）西山牧场，由牧场负责人西山正行拥有。它活跃于短途至一哩赛场，1991年赢得阪神三岁牝马锦标，1992年赢得樱花赏和短途马锦标；同年获JRA最优秀4岁牝马奖和最优秀短途马奖。",
           "language": "zh"
         },
         {
@@ -63047,7 +63702,7 @@
       "paragraphs": [
         {
           "title": "简介",
-          "text": "樱花千岁王（英文名：Sakura Chitose O，1990年5月11日—2014年1月30日）是日本竞赛马和种牡马。它于1995年赢得秋季天皇赏，并获选JRA最优秀五岁以上雄马；此处年龄采用旧制。",
+          "text": "樱花千岁王（英文名：Sakura Chitose O，1990年5月11日—2014年1月30日）是日本竞赛马和种牡马。它于1995年赢得秋季天皇赏，并获JRA最优秀五岁以上雄马奖。",
           "language": "zh"
         },
         {
@@ -63449,7 +64104,7 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "本文马龄统一采用旧表记，即按虚岁计算。1994年9月，真诚进入松山康久马房。赛前为训练而骑乘它的冈部幸雄曾评论其“令人震撼”，相关人士对它评价很高。1994年出道后，1995年由冈部幸雄策骑赢得皋月赏；同年东京优骏和秋季天皇赏均获得第二名。1996年转战一哩冠军赛取得第二场GI胜利，翌年又在安田纪念获得第二名、秋季天皇赏获得第三名。训练师松山康久称，它幼年时骨架很大，具有与其他马明显不同的特征。",
+          "text": "1994年9月，真诚进入松山康久马房。赛前为训练而骑乘它的冈部幸雄曾评论其“令人震撼”，相关人士对它评价很高。1994年出道后，1995年由冈部幸雄策骑赢得皋月赏；同年东京优骏和秋季天皇赏均获得第二名。1996年转战一哩冠军赛取得第二场GI胜利，翌年又在安田纪念获得第二名、秋季天皇赏获得第三名。训练师松山康久称，它幼年时骨架很大，具有与其他马明显不同的特征。",
           "language": "zh"
         },
         {
@@ -63955,7 +64610,7 @@
         },
         {
           "title": "",
-          "text": "高度评价黄金旅程种牡马价值的Big Red Farm代表冈田繁幸认为，黄金旅程的优点在于“步伐周转良好的步法”以及支撑这种步法的柔韧肌肉。针对民间流传的“黄金旅程是长距离马”这一评价，冈田以香港瓶为例提出异议：“那种惊人的瞬发力，与其说是长距离马，不如说它更像中距离马吧。我认为它是一匹非常典型的周日宁静后代。不过，黄金旅程也有耐力，所以即使跑长距离，也能保留那种瞬发力；而且它起步并不算出色，所以马房方面只是没有让它参加中距离比赛而已。”另一方面，武丰将2000年秋季天皇赏败于第7名的原因归结为选位失误以及距离不合适，并说道：“我从根本上也觉得2000米在距离上是不是太短了。它不适合节奏紧凑的比赛，是一匹天生的长距离马。”资料中的格式说明称，粗体字表示GI、JpnI赛事。",
+          "text": "高度评价黄金旅程种牡马价值的Big Red Farm代表冈田繁幸认为，黄金旅程的优点在于“步伐周转良好的步法”以及支撑这种步法的柔韧肌肉。针对民间流传的“黄金旅程是长距离马”这一评价，冈田以香港瓶为例提出异议：“那种惊人的瞬发力，与其说是长距离马，不如说它更像中距离马吧。我认为它是一匹非常典型的周日宁静后代。不过，黄金旅程也有耐力，所以即使跑长距离，也能保留那种瞬发力；而且它起步并不算出色，所以马房方面只是没有让它参加中距离比赛而已。”另一方面，武丰将2000年秋季天皇赏败于第7名的原因归结为选位失误以及距离不合适，并说道：“我从根本上也觉得2000米在距离上是不是太短了。它不适合节奏紧凑的比赛，是一匹天生的长距离马。”",
           "language": "zh"
         },
         {
@@ -64407,7 +65062,7 @@
         },
         {
           "title": "血统背景",
-          "text": "20世纪90年代进口到日本的外国培育马总体上较早熟、擅长短距离。其父银幕之鹰虽被评价为全能型种公马，但总体以培育晚成、擅长中长距离的子嗣而闻名，因此有观点认为草上飞的早熟性和速度能力受到母系父马丹齐格的影响。第四代母马翱翔的血统在美国发展壮大，培育出魔鬼之袋、圣徒芭拉德、光荣之歌、拉伊、歌剧魅影等国际知名赛马和繁殖马。由菲菲女孩分支延续至草上飞的这一支系，在其中属于相对旁支。相关内容依据JBIS查询和netkeiba.com整理。",
+          "text": "20世纪90年代进口到日本的外国培育马总体上较早熟、擅长短距离。其父银幕之鹰虽被评价为全能型种公马，但总体以培育晚成、擅长中长距离的子嗣而闻名，因此有观点认为草上飞的早熟性和速度能力受到母系父马丹齐格的影响。第四代母马翱翔的血统在美国发展壮大，培育出魔鬼之袋、圣徒芭拉德、光荣之歌、拉伊、歌剧魅影等国际知名赛马和繁殖马。由菲菲女孩分支延续至草上飞的这一支系，在其中属于相对旁支。",
           "language": "zh"
         }
       ]
@@ -64478,7 +65133,7 @@
         },
         {
           "title": "繁育记录",
-          "text": "梦幻摇摆（父：百万圆盘，2018年MRO金赏）。以上为截至2013年末的记录。",
+          "text": "梦幻摇摆（父：百万圆盘，2018年MRO金赏）。",
           "language": "zh"
         },
         {
@@ -64538,7 +65193,7 @@
       "paragraphs": [
         {
           "title": "简介",
-          "text": "蝴蝶兰（Phalaenopsis）是日本赛马和繁殖母马，名字取自蝴蝶兰属的拉丁学名。她曾赢得1998年的樱花赏、秋华赏以及2000年的伊丽莎白女王杯。她获得1998年度JRA奖最佳4岁雌马和2000年度JRA奖最佳5岁以上雌马，年龄均采用当年旧制。",
+          "text": "蝴蝶兰（Phalaenopsis）是日本赛马和繁殖母马，名字取自蝴蝶兰属的拉丁学名。她曾赢得1998年的樱花赏、秋华赏以及2000年的伊丽莎白女王杯。她分别获得1998年度JRA最佳4岁雌马奖和2000年度JRA最佳5岁以上雌马奖。",
           "language": "zh"
         },
         {
@@ -65767,7 +66422,7 @@
         },
         {
           "title": "",
-          "text": "2004年12月，西沙里奥赢得新马赛；2005年连胜寒竹赏和花赏（チューリップ赏），樱花赏获得第二名，随后赢得优骏牝马。她远征美国好莱坞园，在美国橡树邀请锦标中取胜。她共出赛6场、取得5胜，最后一战正是这场美国一级赛。相关内容依据netkeiba、JBIS Search和Equibase整理。",
+          "text": "2004年12月，西沙里奥赢得新马赛；2005年连胜寒竹赏和花赏（チューリップ赏），樱花赏获得第二名，随后赢得优骏牝马。她远征美国好莱坞园，在美国橡树邀请锦标中取胜。她共出赛6场、取得5胜，最后一战正是这场美国一级赛。",
           "language": "zh"
         },
         {
@@ -65862,7 +66517,7 @@
         },
         {
           "title": "",
-          "text": "与她同年在社台牧场出生的马匹还有秋华赏冠军Air Messiah、中山大障碍冠军Maruka Rascal、新加坡航空国际杯冠军Shadow Gate、东京盃冠军Agnes Jedi，以及零岁时以当时世界纪录价格3亿5000万日元被拍卖的Tosen Dance等。相关内容依据JBIS Search及netkeiba.com整理。",
+          "text": "与她同年在社台牧场出生的马匹还有秋华赏冠军Air Messiah、中山大障碍冠军Maruka Rascal、新加坡航空国际杯冠军Shadow Gate、东京盃冠军Agnes Jedi，以及零岁时以当时世界纪录价格3亿5000万日元被拍卖的Tosen Dance等。",
           "language": "zh"
         },
         {
@@ -65893,7 +66548,7 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "莱茵力量于2004年从新马赛和梦幻锦标两连胜起步，在阪神两岁牝马锦标获得第三名。2005年连赢报知杯牝马赛、樱花赏和NHK一哩杯，秋华赏获得第二名，一哩冠军赛获得第三名。2006年高松宫纪念获得第二名，随后赢得阪神牝马锦标，最后出赛为同年维多利亚一哩赛。她的生涯最终为13场6胜。相关内容依据netkeiba.com及JBIS Search整理。",
+          "text": "莱茵力量于2004年从新马赛和梦幻锦标两连胜起步，在阪神两岁牝马锦标获得第三名。2005年连赢报知杯牝马赛、樱花赏和NHK一哩杯，秋华赏获得第二名，一哩冠军赛获得第三名。2006年高松宫纪念获得第二名，随后赢得阪神牝马锦标，最后出赛为同年维多利亚一哩赛。她的生涯最终为13场6胜。",
           "language": "zh"
         },
         {
@@ -66646,7 +67301,7 @@
         },
         {
           "title": "竞赛生涯",
-          "text": "2009年末出道获第二名，2010年取得未胜利赛首胜，并再赢萌黄赏和潮骚特别赛。2011年从山城锦标起连赢五场比赛，其中包括阪神牝马锦标、函馆短途锦标、坚兰杯和短途马锦标（GI）。2012年赢得高松宫纪念（GI），秋季短途马锦标获第二名，以年末香港短途锦标结束现役生涯。相关内容依据JBIS Search及netkeiba.com的信息整理。",
+          "text": "2009年末出道获第二名，2010年取得未胜利赛首胜，并再赢萌黄赏和潮骚特别赛。2011年从山城锦标起连赢五场比赛，其中包括阪神牝马锦标、函馆短途锦标、坚兰杯和短途马锦标（GI）。2012年赢得高松宫纪念（GI），秋季短途马锦标获第二名，以年末香港短途锦标结束现役生涯。",
           "language": "zh"
         },
         {
