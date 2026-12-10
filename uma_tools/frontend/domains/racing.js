@@ -59,7 +59,7 @@ export function createRacing(deps) {
   const searchText = value => (window.UmaSearch?.normalize ? window.UmaSearch.normalize(value) : String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()).replace(/[‘’]/g, "'").replace(/[‐‑‒–—−－]/g, '-').replace(/・/g, '·');
   const racingFiltered = deps.computed(() => Boolean(racingQuery.value || Object.values(racingFilter.value).some(Boolean)));
   const racingRecordsFiltered = deps.computed(() => Boolean(racingRecordQuery.value || racingRecordHorse.value || racingRecordYear.value || racingRecordDecade.value || racingRecordPlace.value));
-  const racingSectionLabel = deps.computed(() => ({ profile: '资料', results: '赛果', records: '比赛记录', pedigree: '血统资料', tracks: '赛道资料', related: '关联原型马', visits: '见学资料', anime: '关联动画', news: '相关新闻' }[racingTab.value] || '栏目资料'));
+  const racingSectionLabel = deps.computed(() => ({ profile: '资料', results: '赛果', records: racingKind.value === 'horses' ? '赛绩' : '比赛记录', pedigree: '血统资料', tracks: '赛道资料', related: '关联原型马', visits: '见学资料', anime: '关联动画', news: '相关新闻' }[racingTab.value] || '栏目资料'));
   const racingNode = deps.ref(''), racingHonorId = deps.ref(''), racingPrizesOpen = deps.ref(false), racingSummaryOpen = deps.ref(false), racingFailedCover = deps.ref('');
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({}), racingCourseOpen = deps.ref([]);
   const racingRecordQuery = deps.ref(''), racingRecordHorse = deps.ref(''), racingRecordYear = deps.ref(''), racingRecordDecade = deps.ref(''), racingRecordPlace = deps.ref(''), racingRecordPage = deps.ref(1);
@@ -115,9 +115,21 @@ export function createRacing(deps) {
     return /草|芝|turf/i.test(s) ? 'turf' : /泥|ダ|dirt|砂|全天候/i.test(s) ? 'dirt' : /障|jump|hurdle|steeple/i.test(s) ? 'jump' : 'neutral';
   }
   function racingMarginKind(margin) {
-    const s = String(margin || '').trim();
+    const s = String(margin || '').normalize('NFKC').trim();
     if (!s || s === '—' || s === '-' || s === '暂缺') return '';
-    return /鼻|头|頭|颈|頸|ハナ|アタマ|クビ|同着|nose|head|neck|shd|nk/i.test(s) ? 'photo' : /大差|dist|[2-9]|1\d/i.test(s) ? 'wide' : 'close';
+    if (/鼻|头|頭|颈|頸|ハナ|アタマ|クビ|同着|nose|head|neck|shd|nk/i.test(s)) return 'photo';
+    if (/大差|dist/i.test(s)) return 'wide';
+    const fraction = s.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)/);
+    if (fraction) {
+      const amount = Number(fraction[1] || 0) + Number(fraction[2]) / Number(fraction[3]);
+      return amount >= 2 ? 'wide' : 'close';
+    }
+    const amount = Number((s.match(/^\d+(?:\.\d+)?/) || [])[0]);
+    return Number.isFinite(amount) && amount >= 2 ? 'wide' : 'close';
+  }
+  function racingWinClass(grade) {
+    const gradeClass = racingGradeClass(grade);
+    return ({ 'horse-grade-g1': 'horse-win-g1', 'horse-grade-g2': 'horse-win-g2', 'horse-grade-g3': 'horse-win-g3' }[gradeClass] || 'horse-win-other');
   }
   function racingMoneyParts(value, currency = 'JPY', unit = 10000, missing = '—') {
     if (value === null || value === undefined || value === '') return { text: missing, amount: '', unit: '', empty: true };
@@ -252,7 +264,7 @@ export function createRacing(deps) {
     if (racingKind.value !== 'races') return [];
     const entrants = racingContent.value?.entrants || [];
     const top = entrants.filter(r => ['1', '2', '3'].includes(String(r.place || '').trim()));
-    return top.length >= 2 ? top.slice(0, 3) : [];
+    return top.length >= 2 ? top : [];
   });
 
   const racingCareerBar = deps.computed(() => {
@@ -404,8 +416,9 @@ export function createRacing(deps) {
     if (!item) return [];
     const tabs = racingKind.value === 'races' ? [{ id: 'results', label: '赛果' }] : [{ id: 'profile', label: '资料' }];
     if (racingKind.value === 'horses') {
-      if (item.records?.length) tabs.push({ id: 'records', label: '赛绩' });
+      tabs.push({ id: 'records', label: '赛绩' });
       tabs.push({ id: 'pedigree', label: '血统' });
+      return tabs;
     }
     if (racingKind.value === 'courses') tabs.push({ id: 'tracks', label: '赛道' });
     if (racingKind.value === 'events') tabs.unshift({ id: 'records', label: '历届比赛' });
@@ -466,6 +479,17 @@ export function createRacing(deps) {
     } finally {
       if (current === request) racingListBusy.value = false;
     }
+  }
+
+  function normalizeDetailTab() {
+    if (racingTabs.value.some(item => item.id === racingTab.value)) return;
+    const kind = racingKind.value;
+    const tab = racingTab.value;
+    const supported = (tab === 'anime' && ['events', 'races'].includes(kind)) ||
+      (tab === 'related' && !['horses', 'races'].includes(kind)) ||
+      (tab === 'visits' && kind === 'farms') || (tab === 'tracks' && kind === 'courses') ||
+      (tab === 'records' && (['events', 'courses'].includes(kind) || (kind === 'people' && racingRole.value === 'jockey')));
+    if (!supported) racingTab.value = defaultTab(kind);
   }
 
   async function loadRacingRoute() {
@@ -563,14 +587,7 @@ export function createRacing(deps) {
       if (racingKind.value === 'people' && racingRole.value !== 'jockey') {
         racingRecordQuery.value = ''; racingRecordHorse.value = ''; racingRecordYear.value = ''; racingRecordPlace.value = ''; racingRecordPage.value = 1;
       }
-      const supplementaryTab =
-        (racingTab.value === 'anime' && ['horses', 'events', 'races'].includes(racingKind.value)) ||
-        (racingTab.value === 'related' && !['horses', 'races'].includes(racingKind.value)) ||
-        (racingTab.value === 'visits' && racingKind.value === 'farms') ||
-        (racingTab.value === 'tracks' && racingKind.value === 'courses') ||
-        (racingTab.value === 'records' && (['events', 'courses'].includes(racingKind.value) ||
-          (racingKind.value === 'people' && racingRole.value === 'jockey')));
-      if (data.item && !supplementaryTab && !racingTabs.value.some(tab => tab.id === racingTab.value)) racingTab.value = defaultTab(racingKind.value);
+      if (data.item) normalizeDetailTab();
       if (racingKind.value !== 'horses' || racingTab.value !== 'profile' || !data.item?.honors?.some(honor => honor.id === racingHonorId.value)) racingHonorId.value = '';
       racingRecordPage.value = Math.min(racingRecordPage.value, racingRecordCount.value);
       const card = url.searchParams.get('card');
@@ -621,14 +638,7 @@ export function createRacing(deps) {
       racingRecordPlace.value = params.get('result') || '';
       racingRecordPage.value = positivePage(params.get('rp'));
       racingCourseOpen.value = (params.get('groups') || '').split(',').filter(Boolean);
-      const supplementaryTab =
-        (racingTab.value === 'anime' && ['horses', 'events', 'races'].includes(racingKind.value)) ||
-        (racingTab.value === 'related' && !['horses', 'races'].includes(racingKind.value)) ||
-        (racingTab.value === 'visits' && racingKind.value === 'farms') ||
-        (racingTab.value === 'tracks' && racingKind.value === 'courses') ||
-        (racingTab.value === 'records' && (['events', 'courses'].includes(racingKind.value) ||
-          (racingKind.value === 'people' && racingRole.value === 'jockey')));
-      if (!supplementaryTab && !racingTabs.value.some(tab => tab.id === racingTab.value)) racingTab.value = defaultTab(racingKind.value);
+      normalizeDetailTab();
       racingRecordPage.value = Math.min(racingRecordPage.value, racingRecordCount.value);
     }
     const card = params.get('card') || '';
@@ -688,13 +698,13 @@ export function createRacing(deps) {
   function racingTogglePrizes() { finishRecordInput(); racingPrizesOpen.value = !racingPrizesOpen.value; deps.pushUrl(); }
   function racingToggleSummary() { finishRecordInput(); racingSummaryOpen.value = !racingSummaryOpen.value; deps.pushUrl(); }
 
-  function loadRacingIndexes() {
+  function loadRacingIndexes(options = {}) {
     Promise.resolve().then(() => deps.loadCharacterIndexData()).catch(() => {});
-    Promise.resolve().then(() => deps.loadHorsesListData?.({ scope: 'index' })).catch(() => {});
+    if (options.horses) Promise.resolve().then(() => deps.loadHorsesListData?.({ scope: 'index' })).catch(() => {});
   }
 
   async function racingLoadCard(id) {
-    loadRacingIndexes();
+    loadRacingIndexes({ horses: true });
     const current = ++cardRequest, pageRequest = request;
     const isCurrent = () => current === cardRequest && pageRequest === request && racingActive.value;
     racingCardId.value = id; racingCard.value = null; racingCardError.value = ''; racingCardLoading.value = true;
@@ -962,7 +972,7 @@ export function createRacing(deps) {
     racingHorseImage, racingHorseId, racingAwardLink, racingAwardHref, racingUpdateAwardUrl: () => Vue.nextTick(() => deps.pushUrl(true)),
     racingHubSections, racingHubData, racingAwardsData, racingAwardTab, racingAwardYear, racingAwardTitle, racingAwardOrg, racingAwardDecade, racingAwardDecades, racingAwardOrgClass, racingAwardQuery, racingAwardFiltered, racingAwardGroups, racingAwardVisibleGroups, racingAwardMoreCount, racingAwardShowMore, racingHallScope, racingHallCounts, racingAwardYears,
     racingIsCardDirectory, racingListBusy, racingCheckPhoto,
-    racingGradeClass, racingPlaceKind, racingSurfaceKind, racingMarginKind, racingMoneyParts,
+    racingGradeClass, racingWinClass, racingPlaceKind, racingSurfaceKind, racingMarginKind, racingMoneyParts,
     racingPodium, racingCareerBar, racingHeroBadges, racingHorseVideos,
     racingSimpleHonors, racingDetailedHonors, racingProfileExtraImages,
     racingCardPedigreeFilter, racingToggleCardPedigreeExpand,

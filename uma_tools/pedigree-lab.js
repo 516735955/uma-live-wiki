@@ -305,8 +305,8 @@
     html += '<dl class="horse-details">' + information.html + '</dl>';
     if (item.racingCard && !item.role) {
       var card = item.racingCard;
-      if ((card.relations || []).length) {
-        html += '<div class="horse-details"><h3>' + (window.PEDIGREE_REAL_HORSES ? '关联原型马' : '关联赛马娘') + '</h3>';
+      if (!window.PEDIGREE_REAL_HORSES && (card.relations || []).length) {
+        html += '<div class="horse-details"><h3>关联赛马娘</h3>';
         card.relations.forEach(function (relation) {
           html += '<details class="racing-node-relation"><summary>' + escapeHtml(relation.zh + ' · ' + relation.relation) + '</summary><p>' + escapeHtml((relation.path || []).join(' → ')) + '</p><a class="prototype-link" href="/zh-Hans/database/horses/' + encodeURIComponent(relation.id) + '"' + (embedded ? ' target="_top"' : '') + '>原型马资料 →</a></details>';
         });

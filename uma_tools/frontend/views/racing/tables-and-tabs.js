@@ -79,7 +79,7 @@ export const recordTable = rows => `
 export const tabsTemplate = `
     <section v-if="racingTab==='results'" class="entity-section racing-results-section">
       <div v-if="racingPodium.length" class="racing-podium">
-        <div v-for="row in racingPodium" :key="row.row_id" class="racing-podium-card" :class="'is-rank-'+row.place">
+        <div v-for="(row, podiumIndex) in racingPodium" :key="row.row_id || row.horse_id || row.prototype_id || row.cid || row.zh || podiumIndex" class="racing-podium-card" :class="'is-rank-'+row.place">
           <div class="racing-podium-top">
             <span class="racing-place-badge" :class="'is-'+racingPlaceKind(row.place)">第 {{ row.place }} 名</span>
             <span v-if="row.margin && row.place!=='1'" class="racing-margin-badge" :class="'is-'+racingMarginKind(row.margin)">{{ row.margin }}</span>

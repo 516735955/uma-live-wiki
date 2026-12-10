@@ -15,7 +15,7 @@ export const bindings = [
   'characterColor', 'routes', 'racingHubSections', 'racingHubData',
   'racingAwardsData', 'racingAwardTab', 'racingAwardYear', 'racingAwardTitle', 'racingAwardOrg', 'racingAwardDecade', 'racingAwardDecades', 'racingAwardOrgClass', 'racingAwardQuery', 'racingAwardFiltered', 'racingAwardGroups', 'racingAwardVisibleGroups', 'racingAwardMoreCount', 'racingAwardShowMore', 'racingHallScope', 'racingHallCounts',
   'racingIsCardDirectory', 'racingListBusy', 'racingCheckPhoto',
-  'racingGradeClass', 'racingPlaceKind', 'racingSurfaceKind', 'racingMarginKind', 'racingMoneyParts',
+  'racingGradeClass', 'racingWinClass', 'racingPlaceKind', 'racingSurfaceKind', 'racingMarginKind', 'racingMoneyParts',
   'racingPodium', 'racingCareerBar', 'racingHeroBadges', 'racingHorseVideos',
   'racingSimpleHonors', 'racingDetailedHonors', 'racingProfileExtraImages',
   'racingCardPedigreeFilter', 'racingToggleCardPedigreeExpand',

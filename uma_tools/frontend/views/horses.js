@@ -1,4 +1,4 @@
-export const bindings = ["characterImage","characterColor","openCharDetail","otherSection","setOtherSection","curatedVideos","horseFacts","horseMajorRows","horseMajorExpanded","horseMajorTotal","toggleHorseMajor","horsesListError","horseDetail","horseQuery","horseSex","horseSexOptions","horseSort","horseSortOptions","horsePage","horseFiltered","horsePaged","horsePageCount","horsePageStart","horsePageEnd","horsePageList","setHorsePage","goHorsePage","openHorse","horseSexLabel","horseChars","onHorseImageError","retryHorses","routes","horsesTotal","internalLink","racingHref","racingLink","racingThumbFallback"];
+export const bindings = ["characterImage","characterColor","openCharDetail","otherSection","setOtherSection","curatedVideos","horseFacts","horsesListError","horseDetail","horseQuery","horseSex","horseSexOptions","horseSort","horseSortOptions","horsePage","horseFiltered","horsePaged","horsePageCount","horsePageStart","horsePageEnd","horsePageList","setHorsePage","goHorsePage","horseSexLabel","horseChars","onHorseImageError","retryHorses","routes","horsesTotal","internalLink","racingHref","racingLink","racingThumbFallback"];
 export const template = `
             <nav v-if="!['horses','jockeys'].includes(otherSection)" class="entity-tabs" aria-label="其他栏目"><button :class="{active:otherSection==='relationships'}" @click="setOtherSection('relationships')">角色设定相关</button><button v-if="curatedVideos.length" :class="{active:otherSection==='videos'}" @click="setOtherSection('videos')">精选推荐视频</button></nav>
             <section v-if="otherSection==='relationships'" class="entity-section other-section other-relationships-section">
@@ -50,7 +50,7 @@ export const template = `
                         <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
                     </a>
                 </div>
-                <content-state v-else state="filtered" subject="原型马" :clear="true" @clear="horseQuery='';setHorsePage(1)"></content-state>
+                <content-state v-else state="filtered" subject="原型马" :clear="true" @clear="horseQuery='';horseSex='';setHorsePage(1)"></content-state>
                 <div v-if="horsePaged.length" class="ui-pager">
                     <span class="racing-num">{{ horsePageStart }}–{{ horsePageEnd }} / {{ horsesTotal }}</span>
                     <div>

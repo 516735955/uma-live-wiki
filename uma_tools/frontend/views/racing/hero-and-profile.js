@@ -90,7 +90,7 @@ export const profileTabTemplate = `
       <div v-if="racingContent.major_wins?.length" class="racing-dossier-band">
         <span class="racing-dossier-label">主要胜利</span>
         <div class="horse-wins racing-major-wins">
-          <a v-for="win in racingContent.major_wins" :key="win.id" class="horse-win-medal" :class="win.grade ? 'horse-win-'+String(win.grade).toLowerCase().replace(/[^a-z0-9]/g,'').replace(/^gi$/,'g1').replace(/^gii$/,'g2').replace(/^giii$/,'g3') : 'horse-win-g1'" :href="racingHref('races',win.id)" @click="racingLink($event,$event.currentTarget.href)">
+          <a v-for="win in racingContent.major_wins" :key="win.id" class="horse-win-medal" :class="racingWinClass(win.grade)" :href="racingHref('races',win.id)" @click="racingLink($event,$event.currentTarget.href)">
             <span class="racing-num">{{ win.date.slice(0,4) }}</span> {{ win.name }}
           </a>
         </div>

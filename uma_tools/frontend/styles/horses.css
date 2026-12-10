@@ -98,6 +98,7 @@
 .horse-win-g1 { background: linear-gradient(105deg, #a84515, #e08a3c); color: #fff; }
 .horse-win-g2 { background: linear-gradient(105deg, #23439c, #4d6fd8); color: #fff; }
 .horse-win-g3 { background: linear-gradient(105deg, #2e7d46, #5aa976); color: #fff; }
+.horse-win-other { background: linear-gradient(105deg, #596579, #8792a5); color: #fff; }
 .horse-paragraph { margin: 0 0 10px; color: var(--ui-navy); font-size: .92rem; line-height: 1.85; overflow-wrap: anywhere; }
 .horse-table-wrap { overflow-x: auto; }
 .horse-table {

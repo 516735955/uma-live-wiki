@@ -759,9 +759,15 @@ async function racingRecoveryRegressions() {
   await domain.loadRacingRoute();
   assert.strictEqual(domain.racingKind.value,'horses');
   assert.strictEqual(domain.racingDetail.value.id,'prototype');
+  assert.strictEqual(domain.racingMarginKind('1/2'),'close','a fractional close margin is not widened by its numerator');
+  assert.strictEqual(domain.racingMarginKind('2'),'wide','a two-length margin is wide');
+  assert.strictEqual(domain.racingGradeClass('Jpn I'),'horse-grade-g1','Jpn grade I maps to the G1 visual token');
   for(const [path,tab] of [
-    ['horses/byerleyturk?tab=records','profile'],
+    ['horses/byerleyturk?tab=records','records'],
     ['horses/prototype?tab=records','records'],
+    ['horses/prototype?tab=anime','profile'],
+    ['horses/prototype?tab=news','profile'],
+    ['horses/prototype?tab=related','profile'],
     ['races/race?tab=unknown','results'],
     ['races/race?tab=pedigree','results'],
     ['races/race?tab=anime','anime'],

@@ -228,7 +228,10 @@
     var lens = document.createElement('section');
     lens.className = 'c-pedigree-lens';
     var frame = document.createElement('iframe');
-    var displayName = relation.zh || root;
+    var realHorse = options && options.realHorses && (window.HORSES || []).find(function (row) {
+      return row.id === root || (row.cids || []).indexOf(root) !== -1;
+    });
+    var displayName = (realHorse && realHorse.zh) || relation.zh || root;
     var sampleId = String(root).replace(/[^a-z0-9_]/gi, '');
     frame.className = 'c-pedigree-lens-frame';
     frame.dataset.pedigreeSample = root;
