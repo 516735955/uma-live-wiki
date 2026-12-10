@@ -118,6 +118,7 @@ export function useBattleController(root) {
   const totalAnswerSec = ref(10);
   const listenProgress = ref(0);
   const audioLoading = ref(false);
+  const audioError = ref('');
   const audioEnded = ref(false);
   const replayLoading = ref(false);
   const playingCompareId = ref('');
@@ -495,6 +496,7 @@ export function useBattleController(root) {
   async function loadMetadata() {
     loading.value = true;
     errorMsg.value = '';
+    audioError.value = '';
     try {
       const boot = await api.bootstrap();
       bootstrap.value = boot;
@@ -543,6 +545,7 @@ export function useBattleController(root) {
     if (busy.value) return;
     busy.value = true;
     errorMsg.value = '';
+    audioError.value = '';
     finishError.value = '';
     playBattleSfx('tap');
     try {
@@ -590,6 +593,7 @@ export function useBattleController(root) {
     playingCompareId.value = '';
     phase.value = 'listen';
     audioLoading.value = true;
+    audioError.value = '';
     audioEnded.value = false;
     replayLoading.value = false;
 
@@ -622,7 +626,10 @@ export function useBattleController(root) {
       });
     } catch (e) {
       if (seq !== playSeq) return;
-      errorMsg.value = e.message || '音频缓冲异常，可点击重播';
+      audioError.value = e.message || '音频准备失败，请点击重播';
+      phase.value = 'listen';
+      audioEnded.value = false;
+      return;
     } finally {
       if (seq !== playSeq) return;
       audioLoading.value = false;
@@ -667,6 +674,7 @@ export function useBattleController(root) {
   async function replayQuestionAudio() {
     if (!run.value?.question || audioLoading.value || replayLoading.value || phase.value === 'reveal') return;
     replayLoading.value = true;
+    audioError.value = '';
     playBattleSfx('tap');
     try {
       const q = run.value.question;
@@ -674,6 +682,7 @@ export function useBattleController(root) {
       audioEnded.value = false;
       await audio.play({
         ...questionAudio(res, run.value.config),
+        segment: 'window',
         onEnded: () => {
           audioEnded.value = true;
           visualizer?.updateState({ active: false });
@@ -681,6 +690,7 @@ export function useBattleController(root) {
       });
       visualizer?.updateState({ active: true });
     } catch (e) {
+      audioError.value = e.message || '音频准备失败，请稍后重试';
       showToast(e.message || '本题已达重播次数上限');
     } finally {
       replayLoading.value = false;
@@ -825,8 +835,8 @@ export function useBattleController(root) {
       } else {
         errorMsg.value = e.message || '提交失败';
         phase.value = 'answer';
-        const retryMs = Math.max(250, Math.min(3500, (prevQuestion.deadlineAt || 0) - Date.now() + 120));
-        phaseTimer = window.setTimeout(() => submitSoloAnswer([]), retryMs);
+        // A transport or rate-limit error must not become a second automatic
+        // empty answer. Let the user retry while preserving this round.
       }
     } finally {
       busy.value = false;
@@ -838,6 +848,8 @@ export function useBattleController(root) {
     playBattleSfx('tap');
     audio.stop();
     playingCompareId.value = '';
+    errorMsg.value = '';
+    audioError.value = '';
     if (run.value.status === 'finished') return finalizeSoloRun();
     playCurrentQuestion(run.value.question, run.value.config);
   }
@@ -888,6 +900,7 @@ export function useBattleController(root) {
       await audio.play({
         tracks: [api.audioUrl(audioToken)],
         seconds: 6,
+        segment: 'window',
         onEnded: () => { if (playingCompareId.value === key) playingCompareId.value = ''; },
       });
     } catch {
@@ -1019,7 +1032,7 @@ export function useBattleController(root) {
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, petBubble, confusionPairs,
     run, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
-    audioLoading, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
+    audioLoading, audioError, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, spectatorMuted,
     roomCreate, nicknameDraft, nicknamePrompt, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,

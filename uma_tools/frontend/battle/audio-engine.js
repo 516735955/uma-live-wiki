@@ -1,44 +1,10 @@
 let activeEngine;
-let sfxMuted = false;
-let sfxContext;
-const sfxNotes = {
-  tap: [660], perfect: [523, 659, 784, 1047], great: [440, 659, 880],
-  wrong: [330, 247], combo: [659, 784, 988, 1319], finish: [523, 659, 784, 1047, 1319],
-};
 
-export function setSfxMuted(muted) {
-  sfxMuted = Boolean(muted);
-  sfxContext?.sfxGain?.gain.setValueAtTime(sfxMuted ? 0 : 1, sfxContext.context.currentTime);
-  activeEngine?.sfxGain?.gain.setValueAtTime(sfxMuted ? 0 : 1, activeEngine.context.currentTime);
-}
-
-export function playBattleSfx(kind) {
-  if (sfxMuted || !Object.hasOwn(sfxNotes, kind)) return;
-  const AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-  const engine = activeEngine ?? (AudioContext ? (sfxContext ??= { context: new AudioContext() }) : null);
-  const context = activeEngine?.ensureContext() ?? engine?.context;
-  if (!context) return;
-  if (context.state === 'suspended') void context.resume().catch(() => {});
-  if (!engine.sfxGain) {
-    engine.sfxGain = context.createGain();
-    engine.sfxGain.connect(engine.compressor ?? context.destination);
-  }
-  for (const [index, pitch] of sfxNotes[kind].entries()) {
-    const when = context.currentTime + index * 0.055;
-    const oscillator = context.createOscillator();
-    const envelope = context.createGain();
-    oscillator.type = 'triangle';
-    oscillator.frequency.value = pitch;
-    envelope.gain.setValueAtTime(0, when);
-    envelope.gain.linearRampToValueAtTime(0.08, when + 0.008);
-    envelope.gain.exponentialRampToValueAtTime(0.001, when + 0.13);
-    oscillator.connect(envelope);
-    envelope.connect(engine.sfxGain);
-    oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
-    oscillator.start(when);
-    oscillator.stop(when + 0.14);
-  }
-}
+// Kept as compatibility no-ops for older callers. The game deliberately has no
+// generated UI sound effects. Music, voice and optional accompaniment still use
+// the normal audio graph below.
+export function setSfxMuted() {}
+export function playBattleSfx() {}
 
 export function normalizationGain(buffer) {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
@@ -92,6 +58,12 @@ export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', 
   const end = Math.min(...buffers.map(buffer => buffer.duration));
   const start = startSec >= 0 && startSec < end ? startSec : 0;
   const duration = end - start;
+  // A listening mode is a fixed playback window. Silence inside a line must not
+  // shorten the question, otherwise the UI timer and the actual audio diverge.
+  if (segment === 'window' || segment === 'intro') {
+    if (duration < seconds - 0.02) throw new Error('音频片段不足当前试听时长');
+    return { offset: start, duration: seconds };
+  }
   const step = 0.025;
   const channels = buffers.map(buffer => timeBlocks(buffer, step, Math.floor(start * buffer.sampleRate)));
   const audible = Array.from({ length: Math.ceil(duration / step) }, (_, index) => channels.every(track =>
@@ -120,7 +92,7 @@ export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', 
 
 export class BattleAudioEngine {
   constructor({ context, fetcher = globalThis.fetch?.bind(globalThis), maxBytes = 64 * 1024 * 1024,
-    maxEntries = 6, ttlMs = 60_000 } = {}) {
+    maxEntries = 12, ttlMs = 60_000 } = {}) {
     this.context = context;
     this.fetcher = fetcher;
     this.maxBytes = maxBytes;
@@ -183,8 +155,12 @@ export class BattleAudioEngine {
     this.evict(url);
     const controller = new AbortController();
     const entry = { controller, pending: true, bytes: 0, prefetched: prefetch };
-    if ([...this.cache.values()].filter(value => value.pending).length >= Math.max(3, this.maxEntries)) {
-      return Promise.reject(new Error('正在加载的音轨过多，请稍后重试'));
+    // Keep a bounded queue. A prefetch must never turn into a user-facing
+    // "try again later" error merely because another request is decoding.
+    if ([...this.cache.values()].filter(value => value.pending).length >= this.maxEntries) {
+      const stale = [...this.cache.entries()].find(([, value]) => value.pending && value.prefetched);
+      if (stale) stale[1].controller.abort();
+      else return Promise.reject(new Error('音频正在准备，请稍候'));
     }
     entry.promise = this.fetcher(prefetch ? url + '&prefetch=1' : url, {
       credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
