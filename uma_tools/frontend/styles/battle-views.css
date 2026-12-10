@@ -507,7 +507,8 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-viewport { overflow-y: auto; }
   .bg-arena-shell { justify-content: flex-start; gap: 11px; min-height: max-content; }
   .bg-arena-upper { display: flex; flex-direction: column-reverse; gap: 6px; height: auto; }
-  .bg-arena-pet { width: 100%; height: 126px; flex: 0 0 126px; }
+  .bg-app { --pet-height: 126px; }
+  .bg-arena-pet { width: 100%; flex: 0 0 var(--pet-height); }
   .bg-stage-deck { width: 100%; height: auto; min-height: 206px; padding: 14px 12px 14px; }
   .bg-burst { top: -15px; padding: 1px 12px; }
   .bg-burst-grade { font-size: 16px; }
@@ -570,7 +571,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 
 @media (max-width: 768px) and (max-height: 740px) {
   .bg-oshi-stage { min-height: 110px; max-height: 140px; }
-  .bg-arena-pet { height: 104px; flex-basis: 104px; }
+  .bg-app { --pet-height: 104px; }
   .bg-stage-deck { min-height: 170px; }
   .bg-choice { height: 50px; }
 }
