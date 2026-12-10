@@ -59,7 +59,7 @@ const os = require('os');
   assert.strictEqual(corrected.item.id,'jbis-20100502-108-10','an old spring Tenno Sho link opens the correct 10th race');
   assert.strictEqual(racing.snapshot,null,'a direct race URL reads one result without parsing both catalogs');
   const directoryQueries = ['kind=races&page=2','kind=races&q=1999+菊花赏','kind=events&grade=GI',
-    'kind=people&role=trainer','kind=courses&surface=草地','kind=farms&sort=name','kind=clubs'];
+    'kind=people&role=trainer','kind=people&role=jockey','kind=courses&surface=草地','kind=farms&sort=name','kind=clubs'];
   const lists = await Promise.all(directoryQueries.map(query => racing.query(new URLSearchParams(query))));
   const datedParams = new URLSearchParams({kind:'races',view:'directory',q:'1999 菊花赏',year:'1999'});
   const dated = await racing.query(datedParams);
@@ -68,6 +68,10 @@ const os = require('os');
   assert.deepStrictEqual((await racing.query(emptyYear)).filters, dated.filters);
   assert.strictEqual(racing.snapshot,null,'searching and filtering directories do not require the full catalog');
   const fullRace = await racing.read();
+  const people = Object.values(fullRace.value.people);
+  assert.strictEqual(hub.counts.jockeys, people.filter(person => person.roles.includes('jockey') && person.records.length).length);
+  assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'jockey',q:'铃木胜太郎'}))).total, 0);
+  assert.strictEqual((await racing.query(new URLSearchParams({kind:'people',role:'trainer',q:'铃木胜太郎'}))).items[0].id, 'person-鈴木勝太郎');
   const redirects = new RacingStore(directory);
   for (const [id, expected] of Object.entries(fullRace.value.legacy_cards)) {
     const result = await redirects.query(new URLSearchParams({kind:'horses',id}));

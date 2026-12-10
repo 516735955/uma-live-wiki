@@ -662,6 +662,8 @@ def hub_directory(catalog):
               'courses': ('id', 'zh', 'country', 'photo'), 'clubs': ('id', 'photo'), 'farms': ('id', 'photo')}
     hub = {kind: [{key: item[key] for key in keys if key in item} for item in catalog[kind].values()]
            for kind, keys in fields.items()}
+    for row, person in zip(hub['people'], catalog['people'].values()):
+        row['has_riding_records'] = bool(person.get('records'))
     for row, horse in zip(hub['horses'], catalog['horses'].values()):
         row['honors'] = [{key: honor[key] for key in ('featured', 'category', 'title') if key in honor}
                          for honor in horse.get('honors', []) if honor.get('featured') or not catalog.get('japan_honors')]
@@ -681,6 +683,8 @@ def list_directories(catalog):
         rows = directories[kind] = {}
         for key, item in catalog[kind].items():
             row = rows[key] = {field:value for field,value in item.items() if field not in omitted}
+            if kind == 'people':
+                row['has_riding_records'] = bool(item.get('records'))
             row['related_horses'] = names(item)
             if kind == 'events' and not item.get('grade'):
                 row['records'] = [{field:r.get(field) for field in ('grade','date')} for r in item.get('records', [])]
