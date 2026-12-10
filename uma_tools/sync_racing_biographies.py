@@ -15,14 +15,18 @@ DESTINATION = ROOT / 'data/racing/biographies.json'
 def paragraphs(extract, language):
     title = '人物与沿革资料'
     output = []
-    excluded = False
-    for line in extract.splitlines():
-        heading = re.fullmatch(r'\s*=+\s*(.*?)\s*=+\s*', line.strip())
+    excluded_level = None
+    marker = re.compile(r'(?<![=])(={2,6})(?![=])\s*([^=\n]+?)\s*\1(?![=])')
+    for line in marker.sub(r'\n\g<0>\n', extract).splitlines():
+        heading = marker.fullmatch(line.strip())
         if heading:
-            title = heading[1]
-            excluded = bool(re.search(r'脚注|参考文献|関連項目|外部リンク|出典|参考资料|外部連結|References|External links|See also', title, re.I))
+            level = len(heading[1])
+            if excluded_level is not None and level > excluded_level:
+                continue
+            title = heading[2].strip()
+            excluded_level = level if re.search(r'脚注|参考文献|関連項目|外部リンク|出典|参考资料|外部[連链]接|外部連結|References|External links|See also', title, re.I) else None
             continue
-        if excluded or not line.strip():
+        if excluded_level is not None or not line.strip():
             continue
         text = re.sub(r'\s+', ' ', line).strip()
         # Short factual sentences (for example a single-date achievement)
@@ -30,13 +34,8 @@ def paragraphs(extract, language):
         # fragments are noise.
         if not re.search(r'[一-鿿ぁ-ヺA-Za-z0-9]', text):
             continue
-        # A source extract may contain wiki heading markers inline when the
-        # API has flattened a section. Keep the heading text instead of
-        # swallowing the following sentence or a nested subsection.
-        text = re.sub(r'={2,6}\s*([^=\n]+?)\s*={2,6}', r'\1。', text).strip()
-        if text:
-            output.append({'title': title, 'text': text, 'language': language})
-            title = ''
+        output.append({'title': title, 'text': text, 'language': language})
+        title = ''
     return output
 
 

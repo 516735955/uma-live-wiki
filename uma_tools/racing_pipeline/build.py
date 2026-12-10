@@ -91,6 +91,7 @@ def clean_sourced_biography(kind, item, biography):
     seen = set()
     current_title = ''
     last_title = None
+    skip_section = False
     # Keep the fetched source paragraphs for provenance, while preferring the
     # reviewed Chinese copy when one is present.  This lets the UI remain
     # Chinese without destroying the original material used for retranslation.
@@ -106,11 +107,11 @@ def clean_sourced_biography(kind, item, biography):
         text = re.sub(r'={2,6}\s*[^=\n]+\s*={2,6}', '', str(raw.get('text', '')))
         text = re.sub(r'\s+', ' ', text).strip()
         heading = str(raw.get('title', '')).strip()
-        if heading and excluded.search(heading):
-            current_title = ''
-            continue
         if heading:
             current_title = heading
+            skip_section = bool(excluded.search(heading))
+        if skip_section:
+            continue
         # Keep concise but meaningful sourced facts; reject only empty or
         # punctuation-only fragments.
         if not text or not re.search(r'[一-鿿ぁ-ヺA-Za-z0-9]', text):
@@ -2559,11 +2560,9 @@ def build():
         # Keep one shared copy on the entity so jockey/trainer tabs do not
         # render the same biography twice. Role-specific paragraphs remain
         # attached to their identity profiles.
-        targets = [item]
-        for target in targets:
-            current = target.setdefault('paragraphs', [])
-            seen = {part.get('text') for part in current}
-            current.extend(part for part in parts if part['text'] not in seen)
+        current = item.setdefault('paragraphs', [])
+        seen = {part.get('text') for part in current}
+        current.extend(part for part in parts if part['text'] not in seen)
         item['sources'].append({'label': source_publisher(biography['source']) + ' · ' + biography['title'],
                                 'url': biography['source']})
     update_current_series(catalog, race_title)
