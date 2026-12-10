@@ -14,7 +14,7 @@ export const bindings = [
   'racingSearch', 'racingNumber', 'racingHonor', 'loadRacingPedigree', 'characterImage', 'characterName',
   'characterColor', 'routes', 'racingHubSections', 'racingHubData',
   'racingAwardsData', 'racingAwardTab', 'racingAwardYear', 'racingAwardTitle', 'racingAwardOrg', 'racingAwardDecade', 'racingAwardDecades', 'racingAwardOrgClass', 'racingAwardQuery', 'racingAwardFiltered', 'racingAwardGroups', 'racingAwardVisibleGroups', 'racingAwardMoreCount', 'racingAwardShowMore', 'racingHallScope', 'racingHallCounts',
-  'racingIsCardDirectory', 'racingListBusy', 'racingCheckPhoto',
+  'racingIsCardDirectory', 'racingListBusy', 'racingCheckPhoto', 'coverStyle', 'sampleCover',
   'racingGradeClass', 'racingWinClass', 'racingPlaceKind', 'racingSurfaceKind', 'racingMarginKind', 'racingMoneyParts',
   'racingPodium', 'racingCareerBar', 'racingHeroBadges', 'racingHorseVideos',
   'racingSimpleHonors', 'racingDetailedHonors', 'racingProfileExtraImages',
@@ -46,7 +46,7 @@ ${awardsTemplate}
 ${directoryTemplate}
 <article v-else-if="racingDetail && !racingLoading && !racingError" class="entity-detail horse-entity-detail racing-detail" :class="{'racing-race-detail':racingKind==='races'}">
   ${heroTemplate}
-  <nav v-if="racingKind!=='races' || racingTabs.length>1" class="entity-tabs" aria-label="资料栏目">
+  <nav class="entity-tabs" aria-label="资料栏目">
     <button v-for="tab in racingTabs" :key="tab.id" :class="{active:racingTab===tab.id}" @click="racingSetTab(tab.id)">{{ tab.label }}</button>
   </nav>
   <content-state v-if="!racingTabs.some(tab=>tab.id===racingTab)" state="uncollected" :subject="racingSectionLabel"></content-state>

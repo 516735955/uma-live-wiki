@@ -701,7 +701,8 @@ async function racingRecoveryRegressions() {
     api:{request:async url=>{
       assert(url.startsWith('/api/catalog/racing?'),'racing details do not depend on the legacy horse catalog');
       const id=new URL(url,location).searchParams.get('id');
-      return url.includes('kind=cards')?cardResponse:{item:{id,records:id==='byerleyturk'?[]:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}};
+      const roles = id === 'rider-only' ? ['jockey'] : id === 'trainer-only' ? ['trainer'] : undefined;
+      return url.includes('kind=cards')?cardResponse:{item:{id,roles,records:id==='byerleyturk'?[]:[{date:'2000-01-01',race:'Ａ’Ｂ・Ｃ',place:1}]}};
     }},
     pagerList:()=>[],navigateTo(){},pushUrl(){}});
   let loaded=false;
@@ -773,6 +774,12 @@ async function racingRecoveryRegressions() {
   };
   assert.deepStrictEqual(Array.from(domain.racingContent.value.paragraphs, p => p.text),
     ['执教经历', '共同简介', '人物生平'], 'role tabs retain the shared biography once');
+  location.href='http://localhost/zh-Hans/database/racing-people/trainer-only?role=jockey';
+  await domain.loadRacingRoute();
+  assert.deepStrictEqual(Array.from(domain.racingTabs.value, entry => entry.label), ['资料', '相关赛马']);
+  location.href='http://localhost/zh-Hans/database/racing-people/rider-only?role=trainer';
+  await domain.loadRacingRoute();
+  assert.deepStrictEqual(Array.from(domain.racingTabs.value, entry => entry.label), ['资料', '骑乘记录']);
   for(const [path,tab] of [
     ['horses/byerleyturk?tab=records','records'],
     ['horses/prototype?tab=records','records'],
@@ -785,6 +792,7 @@ async function racingRecoveryRegressions() {
     ['races/race?tab=tracks','results'],
     ['racecourses/course?tab=anime','profile'],
     ['racing-people/person?role=jockey&tab=anime','profile'],
+    ['racing-people/person?role=jockey&tab=related','records'],
     ['racing-people/byerleyturk?role=trainer&tab=records','profile'],
     ['racing-people/person?role=trainer&tab=related','related'],
     ['farms/farm?tab=visits','visits'],
@@ -805,8 +813,8 @@ async function racingRecoveryRegressions() {
     assert.strictEqual(domain.racingTab.value,tab,'a supported empty section remains directly addressable: '+path);
     const eventRecords=path.startsWith('race-series/') && tab==='records';
     assert.strictEqual(new URL(domain.racingPath.value,location).searchParams.get('tab'),eventRecords?null:tab);
-    assert.strictEqual(domain.racingTabs.value.some(item=>item.id===tab),eventRecords || ['tracks','images'].includes(tab),
-      'editions, tracks and expected media remain discoverable when empty');
+    assert(domain.racingTabs.value.some(item=>item.id===tab),
+      'standard detail sections remain discoverable even without collected entries');
   }
   const updates=[];
   const pending=deferred();

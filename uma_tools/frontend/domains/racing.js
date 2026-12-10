@@ -59,7 +59,7 @@ export function createRacing(deps) {
   const searchText = value => (window.UmaSearch?.normalize ? window.UmaSearch.normalize(value) : String(value || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()).replace(/[‘’]/g, "'").replace(/[‐‑‒–—−－]/g, '-').replace(/・/g, '·');
   const racingFiltered = deps.computed(() => Boolean(racingQuery.value || Object.values(racingFilter.value).some(Boolean)));
   const racingRecordsFiltered = deps.computed(() => Boolean(racingRecordQuery.value || racingRecordHorse.value || racingRecordYear.value || racingRecordDecade.value || racingRecordPlace.value));
-  const racingSectionLabel = deps.computed(() => ({ profile: '资料', results: '赛果', records: racingKind.value === 'horses' ? '赛绩' : '比赛记录', pedigree: '血统资料', tracks: '赛道资料', related: '关联原型马', visits: '见学资料', anime: '关联动画', news: '相关新闻' }[racingTab.value] || '栏目资料'));
+  const racingSectionLabel = deps.computed(() => racingTabs.value.find(tab => tab.id === racingTab.value)?.label || '栏目资料');
   const racingNode = deps.ref(''), racingHonorId = deps.ref(''), racingPrizesOpen = deps.ref(false), racingSummaryOpen = deps.ref(false), racingFailedCover = deps.ref('');
   const racingError = deps.ref(''), racingLoading = deps.ref(false), racingFilters = deps.ref({}), racingFilter = deps.ref({}), racingCourseOpen = deps.ref([]);
   const racingRecordQuery = deps.ref(''), racingRecordHorse = deps.ref(''), racingRecordYear = deps.ref(''), racingRecordDecade = deps.ref(''), racingRecordPlace = deps.ref(''), racingRecordPage = deps.ref(1);
@@ -424,25 +424,25 @@ export function createRacing(deps) {
     centerCardPedigreeViewport();
   }
 
-  /* Tabs: NO separate 'images' tab — images integrate naturally into profile! */
   const racingTabs = deps.computed(() => {
-    const item = racingContent.value;
-    if (!item) return [];
-    const tabs = racingKind.value === 'races' ? [{ id: 'results', label: '赛果' }] : [{ id: 'profile', label: '资料' }];
-    if (racingKind.value === 'horses') {
-      tabs.push({ id: 'records', label: '赛绩' });
-      tabs.push({ id: 'pedigree', label: '血统' });
-      return tabs;
+    if (!racingContent.value) return [];
+    const profile = { id: 'profile', label: '资料' };
+    const related = { id: 'related', label: '关联原型马' };
+    const anime = { id: 'anime', label: '关联动画' };
+    switch (racingKind.value) {
+      case 'horses': return [profile, { id: 'records', label: '赛绩' }, { id: 'pedigree', label: '血统' }];
+      case 'people':
+        return racingRole.value === 'trainer'
+          ? [profile, { id: 'related', label: '相关赛马' }]
+          : [profile, { id: 'records', label: '骑乘记录' }];
+      case 'farms': return [profile, related, { id: 'visits', label: '见学' }];
+      case 'clubs': return [profile, related];
+      case 'courses':
+        return [profile, { id: 'tracks', label: '赛道' }, { id: 'records', label: '相关赛事' }, related];
+      case 'events': return [{ id: 'records', label: '历届比赛' }, profile, related, anime];
+      case 'races': return [{ id: 'results', label: '赛果' }, anime];
+      default: return [profile];
     }
-    if (racingKind.value === 'courses') tabs.push({ id: 'tracks', label: '赛道' });
-    if (racingKind.value === 'events') tabs.unshift({ id: 'records', label: '历届比赛' });
-    if (racingKind.value === 'courses' && item.records?.length) tabs.push({ id: 'records', label: '相关赛事' });
-    if (item.related_horses?.length && racingKind.value !== 'horses' && racingKind.value !== 'races') tabs.push({ id: 'related', label: '关联原型马' });
-    if (racingKind.value === 'people' && racingRole.value === 'jockey' && item.records?.length) tabs.push({ id: 'records', label: '骑乘记录' });
-    if (item.visits?.length) tabs.push({ id: 'visits', label: '见学' });
-    if (item.anime?.length) tabs.push({ id: 'anime', label: '关联动画' });
-    if (racingKind.value === 'horses' && item.cid) tabs.push({ id: 'news', label: '相关新闻' });
-    return tabs;
   });
 
   function racingHref(kind, id = '', values = {}) {
@@ -497,13 +497,8 @@ export function createRacing(deps) {
 
   function normalizeDetailTab() {
     if (racingTabs.value.some(item => item.id === racingTab.value)) return;
-    const kind = racingKind.value;
-    const tab = racingTab.value;
-    const supported = (tab === 'anime' && ['events', 'races'].includes(kind)) ||
-      (tab === 'related' && !['horses', 'races'].includes(kind)) ||
-      (tab === 'visits' && kind === 'farms') || (tab === 'tracks' && kind === 'courses') ||
-      (tab === 'records' && (['events', 'courses'].includes(kind) || (kind === 'people' && racingRole.value === 'jockey')));
-    if (!supported) racingTab.value = defaultTab(kind);
+    const oldJockeyTab = racingKind.value === 'people' && racingRole.value === 'jockey' && racingTab.value === 'related';
+    racingTab.value = oldJockeyTab ? 'records' : defaultTab(racingKind.value);
   }
 
   async function loadRacingRoute() {
@@ -705,7 +700,7 @@ export function createRacing(deps) {
     finishRecordInput();
     racingRole.value = role;
     if (role !== 'jockey') { racingRecordQuery.value = ''; racingRecordHorse.value = ''; racingRecordYear.value = ''; racingRecordPlace.value = ''; racingRecordPage.value = 1; }
-    if (!racingTabs.value.some(t => t.id === racingTab.value)) racingTab.value = 'profile';
+    normalizeDetailTab();
     deps.pushUrl();
   }
   function racingToggleRow(id) { finishRecordInput(); racingRow.value = racingRow.value === id ? '' : id; deps.pushUrl(); }

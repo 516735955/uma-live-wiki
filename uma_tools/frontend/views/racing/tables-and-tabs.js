@@ -241,7 +241,7 @@ export const tabsTemplate = `
     </section>
 
     <section v-if="racingTab==='records'" class="entity-section racing-record-section">
-      <form class="archive-toolbar racing-record-toolbar" @submit.prevent>
+      <form v-if="racingContent.records?.length" class="archive-toolbar racing-record-toolbar" @submit.prevent>
         <label class="ui-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <input v-model.trim="racingRecordQuery" @input="racingRecordInput()" @blur="racingRecordFinishInput()" type="search" placeholder="搜索比赛、马匹或骑手" aria-label="搜索比赛记录" autocomplete="off">
@@ -271,7 +271,7 @@ export const tabsTemplate = `
         </div>
       </template>
       <template v-else>${recordTable('racingRecords')}</template>
-      <content-state v-if="!racingRecords.length" :state="racingRecordsFiltered?'filtered':'uncollected'" subject="比赛记录" :clear="racingRecordsFiltered" @clear="racingClearRecords()"></content-state>
+      <content-state v-if="!racingRecords.length" :state="racingRecordsFiltered?'filtered':'uncollected'" :subject="racingSectionLabel" :clear="racingRecordsFiltered" @clear="racingClearRecords()"></content-state>
       <div v-if="racingRecordCount>1" class="ui-pager">
         <span class="racing-num">{{ (racingRecordPage-1)*30+1 }}–{{ Math.min(racingRecordPage*30,racingRecordFiltered.length) }} / {{ racingRecordFiltered.length }}</span>
         <div>
@@ -283,16 +283,17 @@ export const tabsTemplate = `
     </section>
 
     <section v-if="racingTab==='related'" class="entity-section">
-      <div class="event-catalog racing-list-catalog">
+      <content-state v-if="!racingContent.related_horses?.length" state="uncollected" reason="暂无已核实的关联原型马"></content-state>
+      <div v-else class="event-catalog racing-list-catalog">
         <div v-for="horse in racingContent.related_horses" :key="horse.id" class="event-catalog-row racing-related-row">
           <a class="performer-chip character-chip" :style="{'--chip-color':characterColor(horse.cid)}" :href="racingHref('horses',horse.id)" @click="racingLink($event,$event.currentTarget.href)">
             <img v-if="horse.photo || racingHorseImage(horse.id)" v-media-src="horse.photo || racingHorseImage(horse.id)" :alt="horse.zh" loading="lazy">
-            <span>{{ characterName(horse.cid,horse.zh) }}</span>
+            <span>{{ racingKind==='people' ? horse.zh : characterName(horse.cid,horse.zh) }}</span>
           </a>
           <span class="event-catalog-main">
             <span class="racing-related-tags">
-              <span v-if="horse.zh!==characterName(horse.cid,horse.zh)" class="horse-badge">原型马 {{ horse.zh }}</span>
-              <span v-if="horse.relation" class="horse-badge">{{ horse.relation }}</span>
+              <span v-if="racingKind!=='people' && horse.zh!==characterName(horse.cid,horse.zh)" class="horse-badge">原型马 {{ horse.zh }}</span>
+              <span v-if="horse.relation && racingKind!=='people'" class="horse-badge">{{ horse.relation }}</span>
               <span v-if="horse.period" class="horse-badge racing-num">{{ horse.period }}</span>
               <span v-if="horse.years?.length" class="horse-badge racing-num">{{ horse.years.join('、') }}</span>
             </span>
@@ -310,6 +311,7 @@ export const tabsTemplate = `
     </section>
 
     <section v-if="racingTab==='visits'" class="entity-section">
+      <content-state v-if="!racingContent.visits?.length" state="uncollected" reason="暂未查到可核实的参观安排"></content-state>
       <div v-for="visit in racingContent.visits" :key="visit.name" class="racing-visit">
         <div class="section-toolbar">
           <span v-if="visit.type" class="credit-role-tag">{{ visit.type }}</span>
@@ -322,7 +324,7 @@ export const tabsTemplate = `
             <dd>{{ fact[1] }}</dd>
           </div>
         </dl>
-        <a class="racing-action-btn" :href="visit.url" target="_blank" rel="noopener">{{ visit.source_label || '官方项目介绍' }}</a>
+        <a v-if="visit.url" class="racing-action-btn" :href="visit.url" target="_blank" rel="noopener">{{ visit.source_label || '官方项目介绍' }}</a>
       </div>
     </section>
 
@@ -373,10 +375,9 @@ export const tabsTemplate = `
       <div v-else id="racing-pedigree"></div>
     </section>
 
-    <related-news v-if="racingTab==='news' && racingKind==='horses' && racingContent.cid" type="character" :entity-id="racingContent.cid"></related-news>
-
     <section v-if="racingTab==='anime'" class="entity-section">
-      <div class="event-catalog racing-list-catalog">
+      <content-state v-if="!racingAnime.length" state="uncollected" reason="暂无已核实的动画关联"></content-state>
+      <div v-else class="event-catalog racing-list-catalog">
         <a v-for="anime in racingAnime" :key="anime.unit_id+':'+(anime.edition||'')" class="event-catalog-row racing-catalog-row" :href="routes.anime(anime.work_id,anime.unit_id)" @click="racingLink($event,$event.currentTarget.href)">
           <span class="event-catalog-main">
             <b>{{ anime.work }}</b>
