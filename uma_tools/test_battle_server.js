@@ -14,6 +14,7 @@ const { createService: createAudioProxy } = require('./server-audio');
 const { createAccountService } = require('./server-account');
 const { solveAccountChallenge } = require('./account-challenge');
 const { createStore } = require('./battle-store');
+const { createGuard } = require('./battle-anti-cheat');
 const { createService: createStatic } = require('./server-static');
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'uma-battle-'));
@@ -539,6 +540,27 @@ async function testGuard() {
   assert.equal((await who.request('leaderboard?mode=chara-voice&play=standard')).rows.length, 0);
 }
 
+function testSharedReadyAnchor() {
+  let at = 1_000;
+  const guard = createGuard({ now: () => at, audit() {} });
+  const config = { timeLimit: 10, answerMode: 'choice' };
+  const question = { id: 'shared', picked: [{ id: 'c1', label: '角色1', source: { file: 'fixture' } }],
+    correct: [{ id: 'c1', label: '角色1' }], options: [{ id: 'c1', label: '角色1' }], startSec: 0, durationSec: 12 };
+  const first = guard.issue(question, config, { key: 'first' }, 1, true);
+  const second = guard.issue(question, config, { key: 'second' }, 1, true);
+  for (const [round, owner] of [[first, { key: 'first' }], [second, { key: 'second' }]]) {
+    const grant = guard.claim(round.public.audioToken, owner, { prefetch: true });
+    grant.onFirstByte();
+  }
+  assert.equal(guard.prepared(first), true);
+  assert.equal(guard.prepared(second), true);
+  at += 3_000;
+  guard.activatePrepared(first, at);
+  guard.activatePrepared(second, at);
+  assert.equal(first.issuedAt, second.issuedAt);
+  assert.equal(first.anchors.get(0), second.anchors.get(0));
+}
+
 async function openSse(who, code, id, route) {
   const abort = new AbortController();
   const response = await who.raw('/api/battle/' + route + '?room=' + code + '&clientId=' + id, { signal: abort.signal });
@@ -932,6 +954,7 @@ function testNativeStorage() {
   testModelRoster();
   await testSolo();
   await testGuard();
+  testSharedReadyAnchor();
   await testVoiceTiming();
   await testRace();
   await testRaceConfigs();

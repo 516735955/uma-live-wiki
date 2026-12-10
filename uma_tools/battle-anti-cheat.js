@@ -107,7 +107,7 @@ function createDeck(rows, config, extraAnswers = []) {
   const sourceRows = config.mode === 'chara-solo'
     ? rows.filter(row => eligibleGroups.has(groupKey(row)))
     : rows.filter(row => config.mode === 'chara-voice'
-      ? (row.durationSec == null || row.durationSec > config.timeLimit)
+      ? row.durationSec > config.timeLimit
       : playbackWindow(row, config));
   if (!sourceRows.length) fail(409, 'pool_unavailable');
   let bag = [];
@@ -207,7 +207,11 @@ function createGuard({ now, audit }) {
   }
 
   function activate(round) {
-    round.issuedAt = now();
+    return activateAt(round, now());
+  }
+
+  function activateAt(round, at) {
+    round.issuedAt = at;
     for (const key of round.capabilities.values()) {
       const grant = capabilities.get(key);
       if (grant) grant.expires = round.issuedAt + tokenLifetime;
@@ -220,22 +224,33 @@ function createGuard({ now, audit }) {
     return round.issuedAt + round.answerLimitMs + networkGrace;
   }
 
-  function ready(round, input = {}) {
-    if (!round || round.consumed || round.issuedAt !== null) return round;
-    if (input.clock !== 'ready') fail(400, 'round_not_ready');
+  function prepared(round) {
+    if (!round || round.consumed || round.issuedAt !== null) return false;
     const required = [...round.capabilities.values()]
       .map(key => capabilities.get(key))
       .filter(grant => grant && grant.required !== null);
-    const prepared = required.every(grant => grant.prefetched);
-    if (!prepared) fail(409, 'media_not_ready');
+    return required.length > 0 && required.every(grant => grant.prefetched);
+  }
+
+  function ready(round, input = {}) {
+    if (!round || round.consumed || round.issuedAt !== null) return round;
+    if (input.clock !== 'ready') fail(400, 'round_not_ready');
+    if (!prepared(round)) fail(409, 'media_not_ready');
+    return activateAt(round, now());
+  }
+
+  function activatePrepared(round, at) {
+    if (!prepared(round)) fail(409, 'media_not_ready');
+    const required = [...round.capabilities.values()]
+      .map(key => capabilities.get(key))
+      .filter(grant => grant && grant.required !== null);
     // The ready edge is the authoritative listening anchor.  This avoids
     // counting a background prefetch as elapsed play time while still making
     // all comparison tracks share one absolute start instant.
-    const at = now();
     for (const grant of required) {
       if (!round.anchors.has(grant.required)) round.anchors.set(grant.required, at);
     }
-    return activate(round);
+    return activateAt(round, at);
   }
 
   function revoke(round) {
@@ -367,7 +382,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { issue, activate, ready, claim, submit, reveal, flag, revoke, renew, sweep, limited };
+  return { issue, activate, activatePrepared, prepared, ready, claim, submit, reveal, flag, revoke, renew, sweep, limited };
 }
 
 module.exports = { createGuard, createDeck, shuffle, randomId, answerLimit };

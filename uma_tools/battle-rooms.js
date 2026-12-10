@@ -182,8 +182,9 @@ function createRooms({ store, guard, now }) {
   function startPrepared(room) {
     if (room.phase !== 'preparing') return;
     const lineup = players(room);
+    const at = now();
     for (const person of lineup) {
-      if (person.mediaReady) guard.ready(person.round, { clock: 'ready' });
+      if (person.mediaReady && guard.prepared(person.round)) guard.activatePrepared(person.round, at);
       else if (!person.mediaFailed) {
         person.mediaFailed = true;
         person.result = { correct: false, elapsedMs: 0, rejection: 'audio_unavailable', answers: [], timedOut: false };
@@ -267,7 +268,7 @@ function createRooms({ store, guard, now }) {
       case 'media-ready': {
         if (room.status !== 'running' || room.phase !== 'preparing' || member.role !== 'player') fail(409, 'round_not_running');
         if (input.questionId !== member.round.question.id || input.roundNonce !== member.round.nonce) fail(409, 'stale_round');
-        guard.ready(member.round, { clock: 'ready' });
+        if (!guard.prepared(member.round)) fail(409, 'media_not_ready');
         member.mediaReady = true;
         advance(room);
         if (room.phase === 'preparing') publish(room);
