@@ -559,6 +559,14 @@ function testSharedReadyAnchor() {
   guard.activatePrepared(second, at);
   assert.equal(first.issuedAt, second.issuedAt);
   assert.equal(first.anchors.get(0), second.anchors.get(0));
+  const soloOwner = { key: 'solo', ip: 'local' };
+  const solo = guard.issue(question, config, soloOwner, 2, true);
+  guard.claim(solo.public.audioToken, soloOwner, { prefetch: true }).onFirstByte();
+  guard.ready(solo, { clock: 'ready' });
+  at += 700;
+  const answer = guard.submit(solo, { questionId: question.id, roundNonce: 2, answers: ['c1'] }, soloOwner);
+  assert.equal(answer.correct, true);
+  assert.equal(answer.elapsedMs, 700);
 }
 
 async function openSse(who, code, id, route) {

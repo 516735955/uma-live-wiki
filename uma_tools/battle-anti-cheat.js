@@ -235,8 +235,7 @@ function createGuard({ now, audit }) {
   function ready(round, input = {}) {
     if (!round || round.consumed || round.issuedAt !== null) return round;
     if (input.clock !== 'ready') fail(400, 'round_not_ready');
-    if (!prepared(round)) fail(409, 'media_not_ready');
-    return activateAt(round, now());
+    return activatePrepared(round, now());
   }
 
   function activatePrepared(round, at) {

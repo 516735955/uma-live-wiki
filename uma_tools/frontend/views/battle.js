@@ -333,7 +333,7 @@ export const component = {
 
             <div class="bg-listen-center">
               <div class="bg-listen-status">
-                <strong>{{ audioLoading ? '正在缓冲音频…' : audioEnded ? '播放完毕 · 请作答' : run.config.play === 'race' ? '双声道合唱播放中' : '正在播放试听片段' }}</strong>
+                <strong>{{ phase === 'submit-error' ? '等待确认作答' : phase === 'prepare' ? '正在准备本题' : audioEnded ? '播放完毕 · 请作答' : run.config.play === 'race' ? '双声道合唱播放中' : '正在播放试听片段' }}</strong>
                 <span class="num">{{ run.config.timeLimit }}秒试听{{ run.config.answerMode === 'blind' ? ' + 10秒输入' : '' }}</span>
                 <div v-if="audioLoading" class="bg-audio-progress" role="progressbar" :aria-valuenow="Math.round(audioProgress * 100)" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: (audioProgress * 100) + '%' }"></i></div>
               </div>
@@ -350,7 +350,7 @@ export const component = {
             </div>
             <div v-if="audioError" class="bg-audio-recovery" role="alert">
               <span>{{ audioError }}</span>
-              <button type="button" class="bg-tool-pill active" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">重新准备</button>
+              <button type="button" class="bg-tool-pill active" :disabled="audioLoading || replayLoading || busy" @click="replayQuestionAudio">{{ phase === 'submit-error' ? '重新提交' : '重新准备' }}</button>
             </div>
           </div>
 
