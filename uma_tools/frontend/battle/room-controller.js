@@ -91,8 +91,8 @@ export function createRoomController({
     roomAudio.recovering = true;
     try {
       // A transient decode/network failure is retried locally first.  If it
-      // remains unavailable, ask the room to advance without scoring this
-      // member; this keeps a failed round from becoming a phantom timeout.
+      // remains unavailable, mark this member media-failed so the room can
+      // advance without scoring this round; this avoids a phantom timeout.
       while (roomAudio.attempts < 2 && sameRoomQuestion(state)) {
         roomAudio.attempts++;
         try {
@@ -113,12 +113,12 @@ export function createRoomController({
       }
       if (sameRoomQuestion(state)) {
         try {
-          await sendRoomAction('skip', {
+          await sendRoomAction('media-failed', {
             questionId: state.question.questionId,
             roundNonce: state.question.roundNonce,
             reason: 'audio_unavailable',
           });
-          showToast('本轮音频不可用，已无损换题');
+          showToast('本轮音频不可用，已跳过本轮');
         } catch {
           showToast('本轮音频准备失败，等待房间恢复');
         }
@@ -133,7 +133,7 @@ export function createRoomController({
     if (!state?.question || roomAudio.readySent || !sameRoomQuestion(state)) return null;
     roomAudio.readySent = true;
     try {
-      const data = await sendRoomAction('ready', {
+      const data = await sendRoomAction('media-ready', {
         questionId: state.question.questionId,
         roundNonce: state.question.roundNonce,
         clock: 'ready',
