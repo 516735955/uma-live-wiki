@@ -554,7 +554,13 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-trophy-rank { width: 38px; height: 38px; }
   .bg-trophy-canvas { min-height: 110px; }
   .bg-result-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
-  .bg-res-top-pair { display: none; }
+  /* Keep the per-question chart on phones; stack it above the review list so
+     the result remains auditable without forcing a desktop-width layout. */
+  .bg-res-top-pair { display: grid; grid-template-columns: 1fr; gap: 8px; height: auto; }
+  .bg-chart-panel { min-height: 158px; padding: 10px 12px; }
+  .bg-chart-panel h3 { font-size: 12px; margin-bottom: 6px; }
+  .bg-chart-bars { min-height: 108px; overflow-x: auto; justify-content: flex-start; }
+  .bg-chart-col { min-width: 22px; }
   .bg-share-card { padding: 12px 14px; gap: 8px; }
   .bg-big-score { font-size: 34px; }
   .bg-rank-badge img { width: 48px; height: 48px; }

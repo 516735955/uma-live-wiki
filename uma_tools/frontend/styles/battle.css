@@ -931,6 +931,29 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   justify-content: center;
 }
 
+.bg-audio-recovery {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--bad);
+  font-size: 12px;
+  font-weight: 800;
+}
+.bg-pet-canvas.is-finish-run {
+  animation: bgFinishRun 900ms cubic-bezier(.2,.75,.2,1) both;
+}
+@keyframes bgFinishRun {
+  0% { transform: translateX(-18%) scale(.96); opacity: .75; }
+  70% { transform: translateX(7%) scale(1.04); opacity: 1; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+
 .bg-rev-title,
 .bg-rev-quote,
 .bg-dlg-jp,

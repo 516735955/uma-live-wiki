@@ -322,6 +322,8 @@ export class BattleStage3D {
           mixer,
           action: null,
           baseY: sy,
+          // Keep the jump inside the compact mobile stage.  The procedural
+          // hop is a countdown value, not a world-space height.
           hop: 0.7,
           mood: spec.expression || 'normal',
           phase: index * 1.15,
@@ -409,7 +411,7 @@ export class BattleStage3D {
       actor.wrapper.scale.set(1, beatScale, 1);
       if (actor.hop > 0) {
         actor.hop = Math.max(0, actor.hop - dt * 2.5);
-        actor.wrapper.position.y = actor.baseY + Math.sin(actor.hop * Math.PI) * 0.15;
+        actor.wrapper.position.y = actor.baseY + Math.min(0.11, Math.sin(actor.hop * Math.PI) * 0.11);
       } else {
         actor.wrapper.position.y = actor.baseY + Math.sin(t * 2.2 + actor.phase) * 0.01;
       }

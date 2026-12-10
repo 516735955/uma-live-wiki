@@ -335,7 +335,7 @@ export const component = {
             </div>
 
             <div class="bg-listen-tools">
-              <button v-if="run.config.mode === 'chara-solo'" type="button" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
+              <button v-if="run.config.mode === 'chara-solo'" type="button" role="switch" :aria-pressed="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
                 {{ soloCfg.okeEnabled ? '伴奏开' : '纯干声' }}
               </button>
               <button type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">
