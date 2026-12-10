@@ -49,15 +49,16 @@ function createRooms({ store, guard, now }) {
     return {
       ...summary(room), version: room.version, hostId: room.members.get(room.host)?.id ?? null, clientId: self.id,
       round: room.index, roundCount: room.config.count, deadlineAt: room.deadline ?? null,
-      lanes: people.map((person, index) => ({
+      lanes: people.map(person => ({
         id: person.id, name: person.name, role: person.role, ready: person.ready,
         avatarUrl: person.avatarUrl, favoriteCharacterId: person.favoriteCharacterId, characterId: person.characterId,
         meters: person.meters, streak: person.streak, deltaMeters: person.deltaMeters, spurt: person.spurt,
-        place: person.role === 'player' ? index + 1 : null,
+        place: person.role === 'player' ? 1 + standings.filter(other => other.meters > person.meters).length : null,
         behindLengths: person.role === 'player' ? (standings[0].meters - person.meters) / 2.5 : null,
         answered: room.status === 'running' && Boolean(person.result),
       })),
-      question: room.status === 'running' && !self.result ? self.round?.public ?? null : null,
+      question: room.status === 'running' && (self.role === 'spectator' || !self.result)
+        ? self.round?.public ?? null : null,
       answerStatus: self.result?.rejection ?? null,
       lastResult: self.lastResult ?? null,
       lastRound: room.lastRound ?? null, winner: room.winner ?? null,
@@ -107,6 +108,9 @@ function createRooms({ store, guard, now }) {
       avatarUrl, favoriteCharacterId, characterId: favoriteCharacterId ?? store.randomCharacter(),
       meters: 0, deltaMeters: 0, spurt: false, streak: 0, ranked: true,
     };
+    if (role === 'spectator' && room.status === 'running' && room.deadline > now()) {
+      member.round = guard.issue(room.question, room.config, owner, room.index);
+    }
     room.members.set(owner.key, member);
     membership.set(owner.key, room.code);
     publish(room);
@@ -157,7 +161,8 @@ function createRooms({ store, guard, now }) {
     const question = room.deck();
     room.question = question;
     room.index++;
-    for (const person of players(room)) {
+    for (const person of room.members.values()) {
+      guard.revoke(person.round);
       person.result = null;
       person.round = guard.issue(question, room.config, person.owner, room.index);
     }
@@ -169,7 +174,7 @@ function createRooms({ store, guard, now }) {
     room.status = 'finished';
     room.winner = winner;
     room.deadline = null;
-    for (const member of players(room)) guard.revoke(member.round);
+    for (const member of room.members.values()) guard.revoke(member.round);
   }
 
   function settle(room) {

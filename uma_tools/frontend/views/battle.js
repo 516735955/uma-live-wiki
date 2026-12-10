@@ -145,15 +145,15 @@ export const component = {
           <div class="bg-set-row">
             <span class="bg-set-label">作答</span>
             <div class="bg-seg">
-              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'">四选一</button>
-              <button type="button" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'">盲选</button>
+              <button type="button" :class="{ active: roomCreate.answerMode === 'choice' }" @click="roomCreate.answerMode = 'choice'">四选一</button>
+              <button type="button" :class="{ active: roomCreate.answerMode === 'blind' }" @click="roomCreate.answerMode = 'blind'">盲选</button>
             </div>
           </div>
 
           <div class="bg-set-row">
             <span class="bg-set-label">试听</span>
             <div class="bg-seg">
-              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: soloCfg.timeLimit === sec }" @click="soloCfg.timeLimit = sec">{{ sec }}秒</button>
+              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: roomCreate.timeLimit === sec }" @click="roomCreate.timeLimit = sec">{{ sec }}秒</button>
             </div>
           </div>
         </div>
@@ -227,7 +227,7 @@ export const component = {
             <div v-for="r in publicRooms" :key="r.code" class="bg-room-row">
               <span class="bg-room-code num">{{ r.code }}</span>
               <span class="bg-room-meta num">{{ r.players }}/{{ r.capacity }}人</span>
-              <button type="button" class="bg-btn-primary is-xs" @click="joinRoomByCode(r.code)">加入</button>
+              <button type="button" class="bg-btn-primary is-xs" @click="joinRoomByCode(r.code, r.status === 'running')">{{ r.status === 'running' ? '观战' : '加入' }}</button>
             </div>
           </div>
         </div>
@@ -251,12 +251,19 @@ export const component = {
           <button v-for="s in [10, 5, 2]" :key="s" type="button" :class="{ active: rankQuery.timeLimit === s }" @click="rankQuery.timeLimit = s; loadLeaderboard()">{{ s }}秒</button>
         </div>
         <div class="bg-seg">
+          <button v-for="n in [10, 30, 50]" :key="n" type="button" :class="{ active: rankQuery.count === n }" @click="rankQuery.count = n; loadLeaderboard()">{{ n }}题</button>
+        </div>
+        <div class="bg-seg">
+          <button v-for="n in [1, 3]" :key="n" type="button" :class="{ active: rankQuery.lives === n }" @click="rankQuery.lives = n; loadLeaderboard()">{{ n }}命</button>
+        </div>
+        <div class="bg-seg">
           <button type="button" :class="{ active: rankQuery.answerMode === 'choice' }" @click="rankQuery.answerMode = 'choice'; loadLeaderboard()">四选一</button>
           <button type="button" :class="{ active: rankQuery.answerMode === 'blind' }" @click="rankQuery.answerMode = 'blind'; loadLeaderboard()">盲选</button>
         </div>
       </div>
       <div class="bg-scroll-body">
         <div v-if="rankLoading" class="bg-empty">载入榜单中…</div>
+        <div v-else-if="rankError" class="bg-empty">{{ rankError }} <button type="button" class="bg-link-btn" @click="loadLeaderboard">重试</button></div>
         <div v-else-if="!rankRows.length" class="bg-empty">该分组暂无上榜记录</div>
         <table v-else class="bg-table">
           <thead><tr><th>名次</th><th>训练员</th><th>得分</th><th>命中</th><th>耗时</th></tr></thead>
@@ -532,7 +539,7 @@ export const component = {
 
       <div class="bg-room-action">
         <div v-if="roomState.status === 'waiting'" class="bg-room-wait">
-          <button v-if="roomState.hostId !== roomState.clientId && !isRoomSpectator" type="button" class="bg-btn-primary" @click="sendRoomAction('ready', { ready: true })">准备就绪</button>
+          <button v-if="roomState.hostId !== roomState.clientId && !isRoomSpectator" type="button" class="bg-btn-primary" @click="sendRoomAction('ready', { ready: !roomReady })">{{ roomReady ? '取消准备' : '准备就绪' }}</button>
           <button v-if="roomState.hostId === roomState.clientId" type="button" class="bg-btn-primary" @click="sendRoomAction('start')">出闸开跑 →</button>
         </div>
 
@@ -611,6 +618,7 @@ export const component = {
         </div>
 
         <div class="bg-result-actions">
+          <div v-if="finishError" class="bg-empty">{{ finishError }} <button type="button" class="bg-link-btn" @click="finalizeSoloRun">重试结算</button></div>
           <button type="button" class="bg-btn-primary" @click="startSoloGame">再来一局 →</button>
           <div class="bg-result-sub-btns">
             <button type="button" class="bg-btn-soft" @click="exportCurrentResult">保存图片</button>

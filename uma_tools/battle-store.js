@@ -49,7 +49,7 @@ function configFrom(input, base = {}) {
 }
 
 function partition(config) {
-  return [config.mode, config.play, config.timeLimit, config.answerMode].join(':');
+  return [config.mode, config.play, config.timeLimit, config.answerMode, config.count, config.lives].join(':');
 }
 
 function assetPath(root, name, types = audioTypes) {
@@ -107,8 +107,9 @@ function modelAsset(row) {
   return row?.asset ?? row?.file ?? row?.path;
 }
 
-function songAnswer({ id, label, detail, coverPreview }) {
-  return { id, label, cover: coverPreview || detail.cover, album_name: detail.album_name };
+function songAnswer({ id, label, detail, coverPreview, aliases }) {
+  return { id, label, cover: coverPreview || detail.cover, album_name: detail.album_name,
+    ...(Array.isArray(aliases) && aliases.length ? { aliases: aliases.slice(0, 12) } : {}) };
 }
 
 function parseManifest(raw, mode, root, characters) {
@@ -161,6 +162,7 @@ function parseManifest(raw, mode, root, characters) {
       oke: oke && assetPath(root, oke) ? { file: oke } : undefined,
       filters: { ...filters, ...row.filters },
       detail: resultMetadata(mode, row, id, track),
+      ...(mode === 'song' && Array.isArray(row.aliases) ? { aliases: row.aliases } : {}),
       firstAudibleSec: row.first_audible_sec ?? row.firstAudibleSec ?? 0,
       durationSec: mode === 'chara-voice' ? Number(row.duration_sec) || null : row.duration_sec ?? row.durationSec,
       ...(mode === 'song' ? { coverPreview: row.cover_preview } : {}),
@@ -211,6 +213,7 @@ function jsonRuntime(file) {
       update(data => { data.audits = [...data.audits.slice(-4999), row]; });
     },
     top(key, limit) { return read().scores.filter(row => row.key === key).sort(compareScores).slice(0, limit); },
+    scoreForRun(runId) { return read().scores.find(row => row.runId === runId) ?? null; },
     profile(id) { return mergeProfile(read().profiles?.[id]); },
     syncProfile(id, incoming) {
       let profile;
@@ -248,6 +251,7 @@ function sqliteRuntime(file, DatabaseSync) {
   const score = db.prepare('INSERT OR IGNORE INTO battle_scores VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const top = db.prepare(`SELECT payload FROM battle_scores WHERE partition = ?
     ORDER BY score DESC, correct DESC, elapsed_ms, finished_at LIMIT ?`);
+  const scoreByRun = db.prepare('SELECT payload FROM battle_scores WHERE run_id = ?');
   const audit = db.prepare('INSERT INTO battle_audits (at, event, account_id, guest_id, payload) VALUES (?, ?, ?, ?, ?)');
   const trim = db.prepare('DELETE FROM battle_audits WHERE id <= ?');
   const readProfile = db.prepare('SELECT achievements, stats, confusion, collection, best FROM battle_profiles WHERE account_id = ?');
@@ -267,6 +271,10 @@ function sqliteRuntime(file, DatabaseSync) {
       trim.run(Number(lastInsertRowid) - 5000);
     },
     top(key, limit) { return top.all(key, limit).map(row => JSON.parse(row.payload)); },
+    scoreForRun(runId) {
+      const row = scoreByRun.get(runId);
+      return row ? JSON.parse(row.payload) : null;
+    },
     profile,
     syncProfile(id, incoming) {
       db.exec('BEGIN IMMEDIATE');
@@ -414,10 +422,11 @@ function createStore(dataDir, options = {}) {
     });
     return { ...answer.detail, ...identity, compareOptions };
   }
-  function bootstrap() {
+  function bootstrap({ compact = false } = {}) {
+    const characters = compact ? null : umaAnswers();
     const pools = Object.fromEntries(modes.map(mode => {
       const rows = load(mode);
-      const answers = mode === 'song' ? [...new Map(rows.map(row => [row.id, songAnswer(row)])).values()] : umaAnswers();
+      const answers = mode === 'song' ? [...new Map(rows.map(row => [row.id, songAnswer(row)])).values()] : characters;
       const filters = Object.create(null);
       for (const { filters: values } of rows) {
         for (const [key, entries] of Object.entries(values)) {
@@ -426,7 +435,8 @@ function createStore(dataDir, options = {}) {
           [].concat(entries).forEach(value => filters[key].add(String(value)));
         }
       }
-      return [mode, { recordings: rows.length, answers: answers.sort((a, b) => a.label.localeCompare(b.label)),
+      return [mode, { recordings: rows.length,
+        ...(answers && { answers: answers.sort((a, b) => a.label.localeCompare(b.label)) }),
         filters: Object.fromEntries(Object.entries(filters).map(([key, set]) => [key, [...set].sort()])) }];
     }));
     const stage = Object.entries(stageFiles()).filter(([, file]) => assetPath(assetsDir, file, stageTypes)).map(([id]) => id);
@@ -456,6 +466,7 @@ function createStore(dataDir, options = {}) {
       return Object.hasOwn(files, id) ? assetPath(assetsDir, files[id], stageTypes) : null;
     },
     addScore: (runId, config, row) => persist().addScore(runId, partition(config), row),
+    scoreForRun: runId => persist().scoreForRun(runId),
     audit: row => persist().addAudit(row),
     leaderboard: (config, limit) => persist().top(partition(config), limit),
     profile: id => persist().profile(id),

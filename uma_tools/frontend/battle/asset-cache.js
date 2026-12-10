@@ -2,6 +2,11 @@ const storeName = 'assets';
 const capacity = 120 * 1024 * 1024;
 const cacheable = url => /\.(?:glb|umac)(?:[?#]|$)/i.test(url) || /\/api\/battle\/model\?id=/.test(url);
 const now = () => performance.timeOrigin + performance.now();
+function revisionedKey(url) {
+  const revision = document.querySelector('meta[name="uma-release"]')?.content
+    || globalThis.__UMA_BATTLE_RELEASE__ || 'local';
+  return `${url}#battle-release=${encodeURIComponent(revision)}`;
+}
 
 function openDatabase(indexedDB) {
   return new Promise((resolve, reject) => {
@@ -24,19 +29,26 @@ export class BattleAssetCache {
     this.indexedDB = indexedDB;
     this.fetcher = fetcher;
     this.maxBytes = maxBytes;
+    this.pending = new Map();
   }
 
-  async transaction(work) {
+  async transaction(work, mode = 'readonly') {
     this.database ??= openDatabase(this.indexedDB ?? globalThis.indexedDB);
-    const db = await this.database;
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(storeName, 'readwrite');
-      const store = transaction.objectStore(storeName);
-      let result;
-      work(store, value => { result = value; });
-      transaction.oncomplete = () => resolve(result);
-      transaction.onabort = () => reject(transaction.error);
-    });
+    try {
+      const db = await this.database;
+      return await new Promise((resolve, reject) => {
+        const transaction = db.transaction(storeName, mode);
+        const store = transaction.objectStore(storeName);
+        let result;
+        work(store, value => { result = value; });
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => reject(transaction.error);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    } catch (error) {
+      this.database = null;
+      throw error;
+    }
   }
 
   get(url) {
@@ -46,7 +58,6 @@ export class BattleAssetCache {
       request.onsuccess = () => {
         const entry = request.result;
         if (!entry) return finish(null);
-        store.put({ ...entry, lastUsed: now() });
         finish(entry.buffer);
       };
     }).catch(() => null);
@@ -71,12 +82,19 @@ export class BattleAssetCache {
         }
         cursor.continue();
       };
-    }).catch(() => {});
+    }, 'readwrite').catch(() => {});
   }
 
   async load(url, { signal } = {}) {
-    const key = String(url);
+    const key = revisionedKey(String(url));
     signal?.throwIfAborted();
+    if (this.pending.has(key)) return this.pending.get(key);
+    const pending = this.loadUnshared(String(url), key, signal);
+    this.pending.set(key, pending);
+    try { return await pending; } finally { if (this.pending.get(key) === pending) this.pending.delete(key); }
+  }
+
+  async loadUnshared(url, key, signal) {
     const cached = await this.get(key);
     signal?.throwIfAborted();
     if (cached) return cached;

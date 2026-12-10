@@ -21,38 +21,48 @@ export class BattleApiClient {
     return this.base + '/' + path + (values.size ? '?' + values : '');
   }
 
-  async request(path, { query, body, signal } = {}) {
-    const response = await this.fetcher(this.url(path, query), {
-      method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store', signal,
+  async request(path, { query, body, signal, release, begin = false } = {}) {
+    const Signal = globalThis.AbortSignal;
+    const timeout = typeof Signal?.timeout === 'function' ? Signal.timeout(15_000) : null;
+    const requestSignal = timeout && signal && typeof Signal?.any === 'function'
+      ? Signal.any([signal, timeout]) : (signal || timeout);
+    const response = await this.fetcher(this.url(path, { ...query, battle_release: release }), {
+      method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store', signal: requestSignal,
       ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
     const data = await response.json().catch(() => null);
     if (!response.ok) throw new BattleApiError(response.status, data);
+    if (begin) {
+      const serving = response.headers?.get('X-Uma-Battle-Release');
+      this.sessionRelease = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
+    }
     return data;
   }
 
-  bootstrap(signal) { return this.request('bootstrap', { signal }); }
+  bootstrap(signal) { return this.request('bootstrap', { query: { shape: 'compact' }, signal }); }
   profile(signal) { return this.request('profile', { signal }); }
   syncProfile(body, accountId) { return this.request('profile/sync', { body: { ...body, accountId } }); }
   async soloRound(path, body) {
-    const data = await this.request(path, { body });
+    const begin = path === 'solo/start';
+    const data = await this.request(path, { body, begin, release: begin ? undefined : this.sessionRelease });
     const next = data.nextPrefetch;
     if (next) prefetchBattleAudio([...next.audioTokens, next.okeToken].filter(Boolean).map(token => this.audioUrl(token)));
     return data;
   }
   startSolo(body) { return this.soloRound('solo/start', body); }
   answerSolo(body) { return this.soloRound('solo/answer', body); }
-  finishSolo(body) { return this.request('solo/finish', { body }); }
-  audioUrl(tok) { return this.url('stream', { tok }); }
-  renewAudio(body) { return this.request('stream/token', { body }); }
+  finishSolo(body) { return this.request('solo/finish', { body, release: this.sessionRelease }); }
+  audioUrl(tok) { return this.url('stream', { tok, battle_release: this.sessionRelease }); }
+  renewAudio(body) { return this.request('stream/token', { body, release: this.sessionRelease }); }
   listRooms(signal) { return this.request('rooms', { signal }); }
-  getRoom(room, signal) { return this.request('room', { query: { room }, signal }); }
-  createRoom(body) { return this.request('rooms/create', { body }); }
-  joinRoom(body) { return this.request('rooms/join', { body }); }
-  roomAction(body) { return this.request('rooms/action', { body }); }
+  getRoom(room, signal, release = this.sessionRelease) { return this.request('room', { query: { room }, signal, release }); }
+  createRoom(body) { return this.request('rooms/create', { body, begin: true }); }
+  joinRoom(body) { return this.request('rooms/join', { body, begin: true }); }
+  roomAction(body) { return this.request('rooms/action', { body, release: this.sessionRelease }); }
   leaderboard(query, signal) { return this.request('leaderboard', { query, signal }); }
 
   subscribeRoom({ room, clientId, onState, onError = () => {}, onRemoved = () => {}, pollMs = 2000 }) {
+    const release = this.sessionRelease;
     let closed = false;
     let source;
     let pollTimer;
@@ -78,7 +88,7 @@ export class BattleApiClient {
       if (closed || request) return;
       const current = new AbortController();
       request = current;
-      try { accept(await this.getRoom(room, current.signal)); }
+      try { accept(await this.getRoom(room, current.signal, release)); }
       catch (error) {
         if (closed || current.signal.aborted) return;
         if ([403, 404].includes(error.status)) return removed();
@@ -90,7 +100,7 @@ export class BattleApiClient {
     };
     const connect = () => {
       if (closed) return;
-      const stream = new this.EventSourceClass(this.url('rooms/stream', { room, clientId }));
+      const stream = new this.EventSourceClass(this.url('rooms/stream', { room, clientId, battle_release: release }));
       source = stream;
       stream.addEventListener('room', event => {
         if (source !== stream || closed) return;

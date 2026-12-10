@@ -135,6 +135,7 @@ export class BattleStage3D {
     this.onTap = onTap;
     this.actors = [];
     this.disposed = false;
+    this.visible = Boolean(this.container?.isConnected);
     this.pointer = { x: 0, y: 0 };
     this.energy = 0;
     this.loader = new GLTFLoader();
@@ -202,18 +203,33 @@ export class BattleStage3D {
       this.resizeObserver = new ResizeObserver(() => requestAnimationFrame(() => this.resize()));
       this.resizeObserver.observe(this.container);
     }
+    if (window.IntersectionObserver) {
+      this.visibilityObserver = new IntersectionObserver(entries => {
+        this.visible = Boolean(entries[0]?.isIntersecting && this.container?.isConnected);
+        if (this.visible && !this.raf) this.animate();
+      });
+      this.visibilityObserver.observe(this.container);
+    }
     this.animate();
   }
 
   reparent(newContainer) {
     if (!newContainer || this.disposed || this.container === newContainer) return;
-    this.ro?.disconnect();
+    this.resizeObserver?.disconnect();
     this.container = newContainer;
     newContainer.innerHTML = '';
     newContainer.appendChild(this.renderer.domElement);
     if (window.ResizeObserver) {
-      this.ro = new ResizeObserver(() => this.resize());
-      this.ro.observe(newContainer);
+      this.resizeObserver = new ResizeObserver(() => this.resize());
+      this.resizeObserver.observe(newContainer);
+    }
+    this.visibilityObserver?.disconnect();
+    if (window.IntersectionObserver) {
+      this.visibilityObserver = new IntersectionObserver(entries => {
+        this.visible = Boolean(entries[0]?.isIntersecting && this.container?.isConnected);
+        if (this.visible && !this.raf) this.animate();
+      });
+      this.visibilityObserver.observe(newContainer);
     }
     this.resize();
   }
@@ -379,7 +395,7 @@ export class BattleStage3D {
   }
 
   animate() {
-    if (this.disposed) return;
+    if (this.disposed || !this.visible || !this.container?.isConnected) { this.raf = 0; return; }
     this.raf = requestAnimationFrame(() => this.animate());
     if (document.hidden) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
@@ -413,6 +429,7 @@ export class BattleStage3D {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.resizeObserver?.disconnect();
+    this.visibilityObserver?.disconnect();
     window.removeEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.removeEventListener('click', this.onClick);
     this.clearActors();
@@ -420,5 +437,6 @@ export class BattleStage3D {
     disposeObject(this.shadowDisc);
     this.controls?.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss?.();
   }
 }

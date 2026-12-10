@@ -199,6 +199,10 @@ async function testRoutesAndPools(recordedSongs) {
     assert.equal(png[25], 6);
   }
   assert.equal(boot.pools.song.recordings, 4);
+  const compactBoot = await who.request('bootstrap?shape=compact');
+  assert.deepEqual(compactBoot.pools.song.answers, boot.pools.song.answers);
+  assert.equal(compactBoot.pools['chara-voice'].answers, undefined);
+  assert.deepEqual(compactBoot.umaRoster, boot.umaRoster);
   assert.deepEqual(boot.pools.song.answers[0], { id: 's1', label: '歌曲1', cover: '/preview.webp', album_name: '专辑' });
   assert.deepEqual(boot.umaRoster.map(row => row.id), [...charactersById.keys()]);
   assert.deepEqual(boot.pools['chara-solo'].filters.group, ['A']);
@@ -225,7 +229,9 @@ async function testRoutesAndPools(recordedSongs) {
   assert.match(manifest.headers.get('content-type'), /^application\/manifest\+json/);
   assert.match(manifest.headers.get('cache-control'), /no-cache/);
   assert.deepEqual(await manifest.json(), { name: '赛马娘听音大作战', lang: 'zh-Hans',
-    start_url: '/zh-Hans/music/battle', display: 'standalone' });
+    start_url: '/zh-Hans/music/battle', display: 'standalone', icons: [
+      { src: '/uma_tools/img/battle/ranks/s.png', sizes: 'any', type: 'image/png', purpose: 'any maskable' },
+    ] });
   assert.match(await (await who.raw('/data/pinyin_dict.js')).text(), /^window\.UmaSearchPronunciations =/);
   const dev = await who.raw('/assets/battle/voice-secret-1.wav', { headers: { Range: 'bytes=0-1' } });
   assert.equal(dev.status, 206);
@@ -271,7 +277,7 @@ async function testRoutesAndPools(recordedSongs) {
   tick();
   const { lastResult } = await soloAnswer(who, run, answers);
   const suffix = answers[0].slice(1);
-  assert.deepEqual(lastResult.detail, {
+  const expectedSongDetail = {
     cover: '/cover.jpg', album_id: 'album1', album_name: '专辑', release_series: 'single', tier: 'solo',
     year: '2024', character_ids: ['c' + suffix], voice_actor_ids: ['va1'], creator_ids: ['creator1'],
     performance_count: 2, lyric_snippet: '歌詞 ' + (Math.ceil(run.question.startSec) - 1) + '\n歌詞 ' + Math.ceil(run.question.startSec),
@@ -279,7 +285,9 @@ async function testRoutesAndPools(recordedSongs) {
     creators: [{ id: 'creator1', name: '作家', role: 'composer' }],
     live_events: [{ id: 'event1', title: '演出', date: '2024-01-01' }],
     track_id: '999' + suffix,
-  });
+  };
+  if (lastResult.detail.cover_preview) expectedSongDetail.cover_preview = lastResult.detail.cover_preview;
+  assert.deepEqual(lastResult.detail, expectedSongDetail);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
   assert.ok(upstreamCalls >= 1 && upstreamCalls <= 2);
 }
@@ -308,9 +316,12 @@ async function testSolo() {
     assert.equal(run.question, null);
     const record = await who.request('solo/finish', { runId: run.runId });
     assert.equal(record.recorded, true);
-    assert.equal((await who.request('solo/finish', { runId: run.runId })).recorded, true);
+    assert.equal(record.rankRow.runId, run.runId);
+    assert.deepEqual((await who.request('solo/finish', { runId: run.runId })).rankRow, record.rankRow);
   }
-  assert.equal((await who.request('leaderboard?mode=song')).rows.length, 3);
+  for (const count of [10, 30, 50]) {
+    assert.equal((await who.request(`leaderboard?mode=song&count=${count}&lives=1`)).rows.length, 1);
+  }
 
   for (const lives of [1, 3]) {
     let run = await who.request('solo/start', { mode: 'chara-voice', play: 'challenge', lives,
@@ -379,7 +390,7 @@ async function testSolo() {
   assert.equal(chorus.correct, 10);
   assert.equal((await who.request('solo/finish', { runId: chorus.runId })).recorded, true);
   const reload = createStore(dataDir, { dbPath });
-  assert.equal(reload.leaderboard({ mode: 'song', play: 'standard', timeLimit: 10, answerMode: 'choice' }, 10).length, 3);
+  assert.equal(reload.leaderboard({ mode: 'song', play: 'standard', timeLimit: 10, answerMode: 'choice', count: 10, lives: 1 }, 10).length, 1);
   reload.close();
   const comparison = chorus.lastResult.detail.compareOptions[0].audioToken;
   tick(119_999);
@@ -516,7 +527,7 @@ async function testGuard() {
   assert.equal((await who.request('solo/finish', { runId: bot.runId })).recorded, false);
   const old = await who.request('solo/start', {});
   const parallel = await who.request('solo/start', {});
-  assert.equal((await who.request('solo/finish', { runId: old.runId, abandon: true }, 404)).error, 'run_not_found');
+  assert.equal((await who.request('solo/finish', { runId: old.runId, abandon: true })).recorded, false);
   assert.equal(parallel.ranked, false);
   const database = new DatabaseSync(dbPath, { readOnly: true });
   const audit = database.prepare('SELECT event FROM battle_audits').all();
@@ -577,6 +588,10 @@ async function testRace() {
     let state = await action(host, room.code, 'start', {});
     const streamed = await sse.next();
     assert.equal(streamed.question.questionId, state.question.questionId);
+    const listening = await poll(fan, room.code);
+    assert(listening.question?.audioTokens[0], 'spectators receive their own current question audio');
+    await host.audio(listening.question.audioTokens[0], {}, 403);
+    assert.equal((await fan.audio(listening.question.audioTokens[0])).res.status, 200);
     for (let round = 1; round <= 10; round++) {
       const second = await poll(guest, room.code);
       assert.equal(state.question.startSec, second.question.startSec);

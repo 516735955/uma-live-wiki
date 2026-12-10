@@ -193,7 +193,8 @@ def main():
     if args.refresh_durations:
         durations.update(fetch_durations(sorted({r["track_id"] for r in rows if not r["duration_sec"]})))
         rows = build_pool(*inputs, durations=durations, **catalogs)
-    write_manifest(manifest, count=len(rows), songs=rows)
+    if not manifest.is_file() or rows != previous["songs"] or previous.get("count") != len(rows):
+        write_manifest(manifest, count=len(rows), songs=rows)
     print(f"歌曲题库共{len(rows)}首，其中{sum(bool(r['timed_lyrics']) for r in rows)}首有定时歌词")
 
 

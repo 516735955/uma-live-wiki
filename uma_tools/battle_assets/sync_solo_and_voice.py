@@ -633,7 +633,17 @@ def main():
                 if not location:
                     records = mirror_voice_records(base, mirror)
                 stats, voices = build_voices(args, roster, numbers, names, audio_root, records)
-            write_manifest(args.manifest_dir / "voice_manifest.json", index_only=args.bootstrap_manifest,
+            manifest = args.manifest_dir / "voice_manifest.json"
+            if args.bootstrap_manifest and manifest.is_file():
+                previous = {
+                    (row["id"], row["audio_path"], row.get("japanese")): row["duration_sec"]
+                    for row in read_json(manifest).get("voices", [])
+                    if isinstance(row.get("duration_sec"), (int, float)) and row["duration_sec"] >= 1.2
+                }
+                for row in voices:
+                    if row["duration_sec"] is None:
+                        row["duration_sec"] = previous.get((row["id"], row["audio_path"], row.get("japanese")))
+            write_manifest(manifest, index_only=args.bootstrap_manifest,
                            limited=bool(args.limit or args.voice_ids or args.voice_per_character),
                            cleaning_stats=stats, voices=voices)
             print(f"语音清洗统计 {json.dumps(stats)}")

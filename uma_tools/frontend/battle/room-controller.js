@@ -1,7 +1,7 @@
 import { playBattleSfx } from '/uma_tools/frontend/battle/audio-engine.js';
 import { evaluateAchievements } from '/uma_tools/frontend/battle/rating-and-achievements.js';
 
-const { ref, reactive, computed } = Vue;
+const { ref, reactive, computed, watch } = Vue;
 
 export function createRoomController({
   api, audio, identity, profile, userIdentity, activeMode, soloCfg,
@@ -13,7 +13,7 @@ export function createRoomController({
   const roomSubmitted = ref(false);
   const roomRemainingSec = ref(0);
   const spectatorMuted = ref(false);
-  const roomCreate = reactive({ capacity: 6, count: 10 });
+  const roomCreate = reactive({ capacity: 6, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
   const nicknamePrompt = ref(false);
   let pendingRoomAction = null;
@@ -24,6 +24,10 @@ export function createRoomController({
     if (!roomState.value) return false;
     const me = (roomState.value.lanes || []).find(l => l.id === roomState.value.clientId);
     return me?.role === 'spectator';
+  });
+  const roomReady = computed(() => {
+    const me = roomState.value && (roomState.value.lanes || []).find(l => l.id === roomState.value.clientId);
+    return Boolean(me?.ready);
   });
 
   async function loadPublicRooms() {
@@ -52,6 +56,13 @@ export function createRoomController({
     nicknamePrompt.value = false;
     identity.openAccount();
   }
+
+  watch(() => userIdentity.value.kind, kind => {
+    if (kind !== 'account' || !pendingRoomAction) return;
+    const fn = pendingRoomAction;
+    pendingRoomAction = null;
+    fn();
+  });
 
   function startRoomCountdown(next) {
     clearInterval(roomTimer);
@@ -111,8 +122,8 @@ export function createRoomController({
           mode: activeMode.value,
           count: roomCreate.count,
           capacity: roomCreate.capacity,
-          answerMode: soloCfg.answerMode,
-          timeLimit: soloCfg.timeLimit,
+          answerMode: roomCreate.answerMode,
+          timeLimit: roomCreate.timeLimit,
           nickname: userIdentity.value.nickname || '训练员',
           avatarUrl: userIdentity.value.avatarUrl || '',
         });
@@ -133,7 +144,7 @@ export function createRoomController({
         await audio.resume();
         const data = await api.joinRoom({
           room: clean,
-          role: spectate ? 'spectator' : 'player',
+          spectator: Boolean(spectate),
           nickname: userIdentity.value.nickname || '训练员',
           avatarUrl: userIdentity.value.avatarUrl || '',
         });
@@ -150,15 +161,16 @@ export function createRoomController({
     if (!roomState.value?.question || roomSubmitted.value) return;
     roomSubmitted.value = true;
     playBattleSfx('tap');
-    await sendRoomAction('submit', {
+    const accepted = await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,
       roundNonce: roomState.value.question.roundNonce,
       answers,
     });
+    if (!accepted) roomSubmitted.value = false;
   }
 
   async function sendRoomAction(type, extra = {}) {
-    if (!roomState.value) return;
+    if (!roomState.value) return false;
     try {
       const data = await api.roomAction({
         room: roomState.value.code,
@@ -176,14 +188,20 @@ export function createRoomController({
       } else if (data?.code) {
         roomState.value = data;
       }
-    } catch (e) { showToast(e.message || '操作失败'); }
+      return true;
+    } catch (e) { showToast(e.message || '操作失败'); return false; }
   }
 
   async function copyRoomInvite() {
     if (!roomState.value) return;
     const url = `${location.origin}/zh-Hans/music/battle?room=${roomState.value.code}`;
-    await navigator.clipboard?.writeText(url).catch(() => {});
-    showToast(`已复制邀请链接（${roomState.value.code}）`);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard_unavailable');
+      await navigator.clipboard.writeText(url);
+      showToast(`已复制邀请链接（${roomState.value.code}）`);
+    } catch {
+      showToast('复制失败，请手动复制房间码');
+    }
   }
 
   function dispose() {
@@ -192,7 +210,7 @@ export function createRoomController({
   }
 
   return {
-    publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator,
+    publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady,
     spectatorMuted, roomCreate, nicknameDraft, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     createRaceRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, dispose,

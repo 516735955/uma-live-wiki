@@ -2,5 +2,8 @@
   "name": "赛马娘听音大作战",
   "lang": "zh-Hans",
   "start_url": "/zh-Hans/music/battle",
-  "display": "standalone"
+  "display": "standalone",
+  "icons": [
+    { "src": "/uma_tools/img/battle/ranks/s.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ]
 }

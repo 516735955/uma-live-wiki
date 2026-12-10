@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T09:52:01+00:00",
+  "generated_at": "2026-12-10T14:15:14+00:00",
   "count": 250,
   "songs": [
     {
@@ -34093,6 +34093,11 @@
           "id": "creator-28646fea7b",
           "name": "佐伯高志",
           "role": "composer"
+        },
+        {
+          "id": "creator-28646fea7b",
+          "name": "佐伯高志",
+          "role": "arranger"
         }
       ],
       "live_events": [

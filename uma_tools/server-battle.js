@@ -133,7 +133,6 @@ function createService(options) {
   const guard = createGuard({ now, audit: row => store.audit(row) });
   const rooms = createRooms({ store, guard, now });
   const runs = new Map();
-  const active = new Map();
 
   function next(run) {
     run.round = run.prefetch ? guard.activate(run.prefetch) :
@@ -159,7 +158,6 @@ function createService(options) {
     run.prefetch = null;
     run.done = true;
     run.finishedAt = now();
-    if (active.get(run.owner.key) === run.id) active.delete(run.owner.key);
   }
 
   function startSolo(input, owner) {
@@ -167,14 +165,12 @@ function createService(options) {
     const config = configFrom(input);
     const extra = config.mode === 'song' ? [] : store.umaAnswers();
     const deck = createDeck(store.pool(config), config, extra);
-    const old = runs.get(active.get(owner.key));
-    if (old && now() - old.touchedAt <= runLifetime) {
+    const running = [...runs.values()].filter(run => !run.done && now() - run.touchedAt <= runLifetime);
+    const old = running.find(run => run.owner.key === owner.key);
+    if (old) {
       guard.flag(owner, 'parallel_session', {}, old);
-      guard.revoke(old.round);
-      guard.revoke(old.prefetch);
-      runs.delete(old.id);
     }
-    const sameNetwork = [...active.values()].filter(id => runs.get(id)?.owner.ip === owner.ip).length;
+    const sameNetwork = new Set(running.filter(run => run.owner.ip === owner.ip).map(run => run.owner.key)).size;
     const ranked = !old && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
@@ -182,7 +178,6 @@ function createService(options) {
     if (!ranked && !old) guard.flag(owner, 'multi_session_rate');
     next(run);
     runs.set(run.id, run);
-    active.set(owner.key, run.id);
     return runView(run);
   }
 
@@ -223,24 +218,33 @@ function createService(options) {
       run.ranked = false;
       complete(run);
     }
-    if (run.ranked && !run.recorded && run.correct > 0) {
+    if (run.ranked && !run.recorded) {
       store.addScore(run.id, run.config, {
         account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
         score: run.score, correct: run.correct, played: run.played, elapsedMs: run.elapsedMs, finishedAt: run.finishedAt,
       });
       run.recorded = true;
     }
-    return { ...runView(run), recorded: Boolean(run.recorded) };
+    const persisted = run.recorded ? store.scoreForRun(run.id) : null;
+    const rankRow = persisted && {
+      runId: run.id, nickname: persisted.nickname, score: persisted.score, correct: persisted.correct,
+      played: persisted.played, elapsedMs: persisted.elapsedMs, finishedAt: persisted.finishedAt,
+    };
+    return { ...runView(run), recorded: Boolean(run.recorded), rankRow };
   }
 
   const get = {
-    bootstrap: (input, owner) => ({ ...store.bootstrap(), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
+    bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     rooms: () => ({ rooms: rooms.list() }),
     room: (input, owner) => rooms.get(input.room, owner),
     leaderboard(input) {
-      const config = configFrom({ ...input, timeLimit: input.timeLimit === undefined ? undefined : Number(input.timeLimit) });
+      const config = configFrom({ ...input,
+        timeLimit: input.timeLimit === undefined ? undefined : Number(input.timeLimit),
+        count: input.count === undefined ? undefined : Number(input.count),
+        lives: input.lives === undefined ? undefined : Number(input.lives),
+      });
       const limit = Math.min(100, Math.max(1, parseInt(input.limit, 10) || 20));
       return { rows: store.leaderboard(config, limit).map((row, index) => ({
         rank: index + 1, nickname: row.nickname, score: row.score, correct: row.correct, played: row.played,
@@ -262,6 +266,7 @@ function createService(options) {
   async function handle(req, res, urlPath, params) {
     try {
       const endpoint = urlPath.slice('/api/battle/'.length);
+      if (options.release) res.setHeader('X-Uma-Battle-Release', options.release);
       let origin;
       try { if (req.headers.origin) origin = new URL(req.headers.origin); }
       catch { fail(403, 'cross_site_request'); }
@@ -328,7 +333,6 @@ function createService(options) {
       guard.revoke(run.round);
       guard.revoke(run.prefetch);
       runs.delete(id);
-      if (active.get(run.owner.key) === id) active.delete(run.owner.key);
     }
   }, 250);
   timer.unref();

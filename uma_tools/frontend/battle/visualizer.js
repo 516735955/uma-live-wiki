@@ -22,11 +22,19 @@ export class BattleVisualizer {
     this.freqBuf = new Uint8Array(1024);
     this.waveBuf = new Uint8Array(2048);
     this.disposed = false;
+    this.visible = Boolean(canvas?.isConnected);
     this.reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     this.resize();
     if (window.ResizeObserver) {
       this.ro = new ResizeObserver(() => requestAnimationFrame(() => this.resize()));
       this.ro.observe(canvas);
+    }
+    if (window.IntersectionObserver) {
+      this.visibilityObserver = new IntersectionObserver(entries => {
+        this.visible = Boolean(entries[0]?.isIntersecting && this.canvas?.isConnected);
+        if (this.visible && !this.raf) this.loop();
+      });
+      this.visibilityObserver.observe(canvas);
     }
     this.loop();
   }
@@ -177,7 +185,7 @@ export class BattleVisualizer {
   }
 
   loop() {
-    if (this.disposed) return;
+    if (this.disposed || !this.visible || !this.canvas?.isConnected) { this.raf = 0; return; }
     this.raf = requestAnimationFrame(() => this.loop());
     const energy = this.sampleAudio();
     this.onEnergy?.(energy);
@@ -200,5 +208,6 @@ export class BattleVisualizer {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.ro?.disconnect();
+    this.visibilityObserver?.disconnect();
   }
 }
