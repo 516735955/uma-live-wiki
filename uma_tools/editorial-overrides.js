@@ -62,7 +62,8 @@ const fields = {
     ['trainer', '调教师', 'facts.trainer'], ['stable', '厩舍', 'facts.stable'], ['record', '战绩', 'facts.record'],
     ['earnings', '总赏金', 'facts.earnings'], ['registration', '登记', 'facts.registration'],
     ['facts_country', '资料产地', 'facts.country'],
-    ['summary', '简介', 'intro', true], ['career', '生涯', 'career', true], ['retirement', '退役／繁育／纪念', 'retirement', true],
+    ['summary', '简介', 'intro', true], ['career', '竞赛生涯', 'career', true], ['retirement', '退役后的生活', 'retirement', true],
+    ['breeding', '繁育记录', 'breeding', true], ['blood', '血统背景', 'blood', true],
   ],
   racing_event: [...racingNames, ...racingLocation],
   racing_person: [...racingNames, ...racingLocation, racingStatus],
@@ -88,7 +89,7 @@ const choices = {
   horse: { sex: ['male', 'female', 'gelding'] },
 };
 const listFields = {
-  horse: ['summary', 'career', 'retirement'],
+  horse: ['summary', 'career', 'retirement', 'breeding', 'blood'],
   venue: ['aliases', 'name_history', 'capacity'],
 };
 const eventTimes = ['doors_time', 'start_time', 'end_time', 'broadcast_date', 'broadcast_time',
@@ -97,7 +98,10 @@ const lines = value => value.split(/\r?\n/).map(line => line.trim()).filter(Bool
 const dayMs = 86_400_000;
 
 const schema = Object.fromEntries(Object.entries(fields).map(([kind, definitions]) => [kind,
-  definitions.map(([key, label, , multiline = false]) => ({ key, label, multiline, maxLength: multiline ? 4000 : 300 }))]));
+  definitions.map(([key, label, , multiline = false]) => {
+    const chapter = kind === 'horse' && listFields.horse.includes(key);
+    return { key, label, multiline, maxLength: chapter ? 16000 : multiline ? 4000 : 300 };
+  })]));
 
 function validatePatch(kind, patch) {
   if (!Object.hasOwn(schema, kind)) return false;
@@ -142,6 +146,7 @@ const horseFacts = {
 };
 const horseSections = {
   summary: /^简介$/, career: /^竞赛生涯$/, retirement: /^退役/,
+  breeding: /^繁育记录$/, blood: /^血统背景$/,
 };
 const sexLabels = { male: '牡马', female: '牝马', gelding: '阉马' };
 const archiveFacts = {
@@ -160,7 +165,11 @@ function updateFact(facts, labels, value, add = true) {
 function sectionRange(paragraphs, key) {
   const index = paragraphs.findIndex(part => horseSections[key].test(part?.title));
   if (index === -1) {
-    return key === 'summary' ? [0, paragraphs.length && !paragraphs[0]?.title ? 1 : 0] : [paragraphs.length, 0];
+    if (key === 'summary') return [0, paragraphs.length && !paragraphs[0]?.title ? 1 : 0];
+    const keys = listFields.horse;
+    const later = keys.slice(keys.indexOf(key) + 1);
+    const insert = paragraphs.findIndex(part => later.some(field => horseSections[field].test(part?.title)));
+    return [insert < 0 ? paragraphs.length : insert, 0];
   }
   const next = paragraphs.findIndex((part, i) => i > index && part?.title);
   return [index, (next === -1 ? paragraphs.length : next) - index];
@@ -184,13 +193,13 @@ function horseArchiveValue(row, key, value) {
 function applyHorseArchive(base, patch) {
   const row = { ...base };
   const has = key => Object.hasOwn(patch, key);
-  for (const [key, , target] of fields.horse) {
+  for (const [key, label, target] of fields.horse) {
     if (!has(key)) continue;
     if (key === 'facts_country' && has('country')) continue;
     if (horseSections[key]) {
       const parts = row.paragraphs || [];
       const [start, length] = sectionRange(parts, key);
-      const title = (length && parts[start]?.title) || ({ summary: '简介', career: '竞赛生涯', retirement: '退役与繁育' }[key]);
+      const title = (length && parts[start]?.title) || label;
       row.paragraphs = [...parts.slice(0, start), ...lines(patch[key]).map((text, index) =>
         ({ title: index ? '' : title, text })), ...parts.slice(start + length)];
       if (key === 'summary') row.description = lines(patch[key])[0] || '';

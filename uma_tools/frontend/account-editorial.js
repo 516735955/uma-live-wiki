@@ -78,7 +78,7 @@ const racingSelectors = [
   ['name_zh', '.racing-detail h1'],
   ['name_ja', '.racing-detail .entity-reading [lang="ja"]'],
   ['name_en', '.racing-detail .entity-reading [lang="en"]'],
-  ['description', '.racing-detail .entity-section > .horse-paragraph:first-of-type'],
+  ['description', '.racing-detail .racing-editorial-chapters .horse-paragraph, .racing-detail .entity-section > .horse-paragraph:first-of-type'],
 ];
 const racingFactBindings = {
   container: '.racing-detail dl:is(.entity-meta, .profile-facts)',
@@ -148,8 +148,21 @@ function bindInlineNodes(kind, fields) {
     if (!field) continue;
     const el = document.querySelector('.container ' + selector);
     if (!el) continue;
+    if (key === 'description' && el.textContent.trim() !== (editorialState.draft[key] || '').trim()) continue;
     if (el.children.length > 0 && !field.multiline) continue;
     attachEditableNode(el, field);
+  }
+
+  if (kind === 'horse') {
+    for (const chapter of document.querySelectorAll('.racing-detail .racing-chapter-row')) {
+      const heading = chapter.querySelector('.racing-chapter-heading')?.textContent.trim();
+      const field = fields.find(row => row.multiline && row.label === heading);
+      const paragraphs = chapter.querySelectorAll('.horse-paragraph');
+      // Longer chapters use the drawer so saving one paragraph preserves the others.
+      if (field && paragraphs.length === 1 && paragraphs[0].textContent.trim() === editorialState.draft[field.key]) {
+        attachEditableNode(paragraphs[0], field);
+      }
+    }
   }
 
   const factSpec = isRacing(kind) ? racingFactBindings : factBindings[kind];
