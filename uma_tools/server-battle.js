@@ -134,9 +134,9 @@ function createService(options) {
   const rooms = createRooms({ store, guard, now });
   const runs = new Map();
 
-  function next(run) {
-    run.round = run.prefetch ? guard.activate(run.prefetch) :
-      guard.issue(run.deck(), run.config, run.owner, run.played + 1);
+  function next(run, activate = true) {
+    run.round = run.prefetch ? (activate ? guard.activate(run.prefetch) : run.prefetch) :
+      guard.issue(run.deck(), run.config, run.owner, run.played + 1, !activate);
     const hasNext = run.lives !== null || run.played + 1 < run.config.count;
     run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
   }
@@ -174,9 +174,10 @@ function createService(options) {
     const ranked = !old && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
-      name: nickname(owner.account?.nickname || input.nickname), ranked, touchedAt: now() };
+      name: nickname(owner.account?.nickname || input.nickname), ranked, touchedAt: now(),
+      readyProtocol: input.clock === 'ready' };
     if (!ranked && !old) guard.flag(owner, 'multi_session_rate');
-    next(run);
+    next(run, input.clock !== 'ready');
     runs.set(run.id, run);
     return runView(run);
   }
@@ -190,8 +191,14 @@ function createService(options) {
 
   function answerSolo(input, owner) {
     const run = soloRun(input, owner);
+    if (run.lastAnswer && run.lastAnswer.questionId === input.questionId && run.lastAnswer.roundNonce === input.roundNonce) {
+      return { ...runView(run), replayed: true, lastResult: run.lastAnswer.result ?? run.lastResult };
+    }
+    // Compatibility for clients predating /solo/ready: a dormant prefetched
+    // round may be submitted directly. New clients always activate explicitly.
+    if (run.round.issuedAt === null) guard.activate(run.round);
     const result = guard.submit(run.round, input, owner, run);
-    if (result.replayed) return runView(run);
+    if (result.replayed) return { ...runView(run), replayed: true };
     run.played++;
     const limitMs = run.round.answerLimitMs;
     run.elapsedMs += Math.min(limitMs, result.elapsedMs);
@@ -206,8 +213,9 @@ function createService(options) {
     run.lastResult = { questionId: id, ...result,
       ...(result.rejection ? { message: messages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: guard.reveal(run.round, store.detail) } : {}) };
+    run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
-    else next(run);
+    else next(run, !run.readyProtocol);
     return runView(run);
   }
 
@@ -215,12 +223,32 @@ function createService(options) {
     return runView(soloRun(input, owner));
   }
 
+  function readySolo(input, owner) {
+    const run = soloRun(input, owner);
+    if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
+    run.readyProtocol = true;
+    guard.ready(run.round, { clock: 'ready' });
+    return runView(run);
+  }
+
   function skipSolo(input, owner) {
     const run = soloRun(input, owner);
-    run.mediaSkips = (run.mediaSkips || 0) + 1;
+    if (run.lastSkip && run.lastSkip.questionId === input.questionId && run.lastSkip.roundNonce === input.roundNonce) {
+      return runView(run);
+    }
+    if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
+    // Skipping is scoped to the current round. A run may recover from a
+    // transient media failure on every later round, but repeated retries for
+    // one broken round remain bounded.
+    if (run.skipRoundNonce !== run.round.nonce) {
+      run.skipRoundNonce = run.round.nonce;
+      run.mediaSkips = 0;
+    }
+    run.mediaSkips++;
     if (run.mediaSkips > 3) fail(429, 'rate_limited');
+    run.lastSkip = { questionId: input.questionId, roundNonce: input.roundNonce };
     guard.revoke(run.round);
-    next(run);
+    next(run, !run.readyProtocol);
     return runView(run);
   }
 
@@ -268,7 +296,7 @@ function createService(options) {
     },
   };
   const post = {
-    'solo/start': startSolo, 'solo/answer': answerSolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
+    'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
     'rooms/create': rooms.create, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {
       if (!owner.accountId) fail(401, 'account_required');

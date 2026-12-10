@@ -458,7 +458,7 @@ async function testVoiceTiming() {
   for (const timeLimit of [2, 5, 10]) {
     const run = await who.request('solo/start', { mode: 'chara-voice', play: 'challenge', answerMode: 'blind', timeLimit });
     assert.equal(run.question.answerLimitSec, timeLimit + 10);
-    assert.equal(run.question.deadlineAt - run.question.issuedAt, (timeLimit + 10) * 1000 + 8750);
+    assert.equal(run.question.deadlineAt - run.question.issuedAt, (timeLimit + 10) * 1000 + 750);
     const answers = await identify(who, run.question);
     const duration = [2, 5, 10, 16][Number(answers[0][1]) - 1];
     if (duration === timeLimit) assert.equal(run.question.startSec, 0);
@@ -498,7 +498,8 @@ async function testGuard() {
   tick(179);
   const fast = await soloAnswer(who, absent, [sample.bytes.toString()]);
   assert.equal(fast.lastResult.rejection, 'answer_too_fast');
-  assert.equal((await soloAnswer(who, absent, [sample.bytes.toString()], 409)).error, 'stale_round');
+  const replay = await soloAnswer(who, absent, [sample.bytes.toString()]);
+  assert.equal(replay.replayed, true);
   const renewal = { runId: fast.runId, ...payload(fast.question, []), track: 0 };
   const refreshed = await who.request('stream/token', renewal);
   await who.audio(fast.question.audioToken, {}, 403);
@@ -532,7 +533,7 @@ async function testGuard() {
   const database = new DatabaseSync(dbPath, { readOnly: true });
   const audit = database.prepare('SELECT event FROM battle_audits').all();
   database.close();
-  for (const event of ['invalid_audio_token', 'audio_required', 'answer_too_fast', 'round_replay',
+  for (const event of ['invalid_audio_token', 'audio_required', 'answer_too_fast',
     'expired_audio_token', 'mechanical_timing', 'parallel_session']) assert.ok(audit.some(row => row.event === event), event);
   tick(130_000);
   assert.equal((await who.request('leaderboard?mode=chara-voice&play=standard')).rows.length, 0);

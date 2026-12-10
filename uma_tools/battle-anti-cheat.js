@@ -215,7 +215,25 @@ function createGuard({ now, audit }) {
   }
 
   function hardDeadline(round) {
-    return round.issuedAt + audioLoadGrace + round.answerLimitMs + networkGrace;
+    return round.issuedAt + round.answerLimitMs + networkGrace;
+  }
+
+  function ready(round, input = {}) {
+    if (!round || round.consumed || round.issuedAt !== null) return round;
+    if (input.clock !== 'ready') fail(400, 'round_not_ready');
+    const required = [...round.capabilities.values()]
+      .map(key => capabilities.get(key))
+      .filter(grant => grant && grant.required !== null);
+    const prepared = required.every(grant => grant.prefetched);
+    if (!prepared) fail(409, 'media_not_ready');
+    // The ready edge is the authoritative listening anchor.  This avoids
+    // counting a background prefetch as elapsed play time while still making
+    // all comparison tracks share one absolute start instant.
+    const at = now();
+    for (const grant of required) {
+      if (!round.anchors.has(grant.required)) round.anchors.set(grant.required, at);
+    }
+    return activate(round);
   }
 
   function revoke(round) {
@@ -271,7 +289,8 @@ function createGuard({ now, audit }) {
     if (play && dormant) fail(409, 'round_not_running');
     const loadingAhead = !grant.replay && (prefetch || dormant);
     if (loadingAhead) {
-      if (grant.prefetchRequested) fail(403, 'invalid_audio_token');
+      // A failed transfer must be retryable before ready.  The token remains
+      // valid until its normal expiry and readiness still requires a byte.
       grant.prefetchRequested = true;
     } else if (!grant.replay) {
       capabilities.delete(key);
@@ -340,7 +359,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { issue, activate, claim, submit, reveal, flag, revoke, renew, sweep, limited };
+  return { issue, activate, ready, claim, submit, reveal, flag, revoke, renew, sweep, limited };
 }
 
 module.exports = { createGuard, createDeck, shuffle, randomId, answerLimit };

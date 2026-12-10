@@ -168,6 +168,7 @@ function parseManifest(raw, mode, root, characters) {
       firstAudibleSec: row.first_audible_sec ?? row.firstAudibleSec ?? 0,
       durationSec: mode === 'chara-voice' ? Number(row.duration_sec) || null : row.duration_sec ?? row.durationSec,
       ...(mode === 'song' ? { coverPreview: row.cover_preview } : {}),
+      ...(mode === 'song' && row.excerpt === true ? { excerpt: true } : {}),
       activeSegments, lyrics: row.timed_lyrics ?? [],
     }];
   });
@@ -385,7 +386,8 @@ function createStore(dataDir, options = {}) {
               if (!local || typeof local.file !== 'string' ||
                   !fastAssetCheck(fs.realpathSync(assetsDir), local.file)) return [];
               return [{ ...row, file: local.file, duration_sec: Number(local.duration_sec),
-                first_audible_sec: Number(local.first_audible_sec) || 0 }];
+                first_audible_sec: Number(local.first_audible_sec) || 0,
+                ...(local.excerpt === true ? { excerpt: true, timed_lyrics: [] } : {}) }];
             });
           }
         } catch (error) {
@@ -420,6 +422,7 @@ function createStore(dataDir, options = {}) {
     const { picked, options, startSec, durationSec } = question;
     const [answer] = picked;
     if (mode === 'song') {
+      if (answer.excerpt === true) return { ...answer.detail, lyric_snippet: '', lyrics: [] };
       const lines = answer.lyrics.filter(line => line.t >= startSec && line.t <= startSec + durationSec);
       const previous = answer.lyrics.findLast(line => line.t < startSec && startSec - line.t <= 4);
       if (previous) lines.unshift(previous);
