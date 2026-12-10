@@ -9,7 +9,7 @@
     "performances": 48,
     "characters": 191,
     "voiceActors": 197,
-    "events": 521
+    "events": 456
   },
   "files": {
     "events": "/data/events_catalog.json",
