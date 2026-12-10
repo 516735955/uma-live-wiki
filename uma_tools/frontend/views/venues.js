@@ -7,7 +7,7 @@ export const bindings = [
     "venueOriginalName", "venueEnglishName", "venueAliasRows", "venueCapacityLabel",
     "venueNameHistory", "venueHeroLinks",
     "eventKindLabel", "eventDateLabel", "openEvent",
-    "routes", "internalLink", "onCatalogImageError",
+    "routes", "internalLink", "onCatalogImageError", "coverStyle", "sampleCover",
 ];
 export const template = `
     <template v-if="!venueDetail">
@@ -19,8 +19,8 @@ export const template = `
         <content-state v-else-if="!venuesList.length" :state="venueQuery ? 'filtered' : 'uncollected'" subject="会场" :clear="!!venueQuery" @clear="venueQuery=''"></content-state>
         <template v-else>
             <div class="albums-grid album-database-grid venue-grid">
-                <a v-for="(venue,index) in venuesList" :key="venue.id" class="album-card" :href="routes.venues(venue.id)" @click="internalLink($event, () => openVenue(venue.id))">
-                    <img v-if="venue.cover" class="album-cover" v-media-src="venue.cover" :alt="venueLabel(venue)" :loading="index < 2 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'" decoding="async" @error="onCatalogImageError($event)">
+                <a v-for="(venue,index) in venuesList" :key="venue.id" class="album-card" :style="coverStyle({cover:venue.cover})" :href="routes.venues(venue.id)" @click="internalLink($event, () => openVenue(venue.id))">
+                    <img v-if="venue.cover" class="album-cover" v-media-src="venue.cover" :alt="venueLabel(venue)" :loading="index < 2 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'" decoding="async" @load="sampleCover($event, venue.cover)" @error="onCatalogImageError($event)">
                     <span v-else class="album-cover venue-photo-empty">暂无照片</span>
                     <div class="album-info">
                         <div class="album-name">{{ venueLabel(venue) || venue.id }}</div>

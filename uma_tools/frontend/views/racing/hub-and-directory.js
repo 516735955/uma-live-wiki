@@ -34,8 +34,8 @@ export const hubTemplate = `
 
   <!-- Magazine Portal Grid (Primary 3 + Secondary 5 View more Editorial Cards) -->
   <div class="racing-portal-primary">
-    <a v-for="entry in racingHubSections.slice(0, 3)" :key="entry.key" class="album-card racing-portal-card is-feature" :class="{'is-honors-portal': entry.key==='awards'}" :href="entry.kind==='horses' ? routes.horses() : racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager">
+    <a v-for="entry in racingHubSections.slice(0, 3)" :key="entry.key" class="album-card racing-portal-card is-feature" :class="{'is-honors-portal': entry.key==='awards'}" :style="coverStyle({cover:racingHubData.covers?.[entry.key]})" :href="entry.kind==='horses' ? routes.horses() : racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
+      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="sampleCover($event, racingHubData.covers[entry.key])">
       <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(entry.label, 'place')" :alt="entry.label">
       <div class="racing-portal-overlay">
         <div class="racing-portal-copy">
@@ -51,8 +51,8 @@ export const hubTemplate = `
   </div>
 
   <div class="racing-portal-secondary">
-    <a v-for="entry in racingHubSections.slice(3)" :key="entry.key" class="album-card racing-portal-card" :class="{'is-logo-card': entry.key==='clubs', 'is-person-portal': entry.kind==='people'}" :href="racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager">
+    <a v-for="entry in racingHubSections.slice(3)" :key="entry.key" class="album-card racing-portal-card" :class="{'is-logo-card': entry.key==='clubs', 'is-person-portal': entry.kind==='people'}" :style="coverStyle({cover:racingHubData.covers?.[entry.key]})" :href="racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
+      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="sampleCover($event, racingHubData.covers[entry.key])">
       <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(entry.label, entry.kind==='people'?'person':'place')" :alt="entry.label">
       <div class="racing-portal-overlay">
         <span class="racing-portal-title">{{ entry.label }}</span>

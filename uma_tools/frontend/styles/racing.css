@@ -136,7 +136,7 @@
 .racing-portal-card > .album-cover { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
 .racing-portal-card.is-person-portal > .album-cover { object-position: center 18%; }
 .racing-portal-card.is-logo-card > .album-cover { object-fit: contain; padding: 18px 22px 52px; box-sizing: border-box; background: var(--surface-panel); }
-.racing-portal-card > .card-veil { inset: 0; aspect-ratio: auto; }
+.album-card.racing-portal-card > .card-veil { inset: 0; aspect-ratio: auto; }
 .racing-portal-overlay {
   position: absolute; inset: auto 0 0 0; z-index: 3;
   display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2);
@@ -174,7 +174,6 @@
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card .album-name { padding: 12px 14px 0; align-self: start; justify-self: stretch; }
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card .racing-card-alt { padding: 4px 14px 0; align-self: start; justify-self: stretch; min-height: 1.4em; }
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card .racing-card-tags { padding: 8px 14px 14px; margin-top: 0; align-self: start; justify-self: stretch; justify-content: flex-start; }
-.racing-visual-card > .album-cover { aspect-ratio: 16 / 10; object-fit: cover; }
 .racing-card-art > .card-veil {
   inset: 0;
   width: 100%;
@@ -182,11 +181,11 @@
   aspect-ratio: auto;
 }
 .racing-card-art > .album-cover { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; }
-.racing-card-art > .card-veil { opacity: 0; }
-:is(.racing-visual-card, .racing-horse-card, .racing-hall-card):is(:hover, :focus-visible) .racing-card-art > .card-veil { opacity: 1; }
+.album-card:is(:hover, :focus-visible) .racing-card-art > .card-veil { opacity: 1; }
+.album-card:is(:hover, :focus-visible) .racing-card-art > .card-veil p { transform: translateY(0); }
+:is(.racing-card-art, .racing-portal-card) > .card-veil p { color: inherit; }
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card.is-portrait-card { --card-cover-ratio: 3 / 4; }
-.racing-visual-card.is-portrait-card > .album-cover { aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; }
-.racing-visual-card > .album-cover.racing-fallback-cover { object-fit: cover; padding: 0; }
+.is-portrait-card .racing-card-art > .album-cover { object-position: center top; }
 .racing-visual-card.is-logo-card .racing-card-art > .album-cover { object-fit: contain; padding: 18px; background: var(--surface-panel); }
 .racing-visual-card.is-logo-light .racing-card-art > .album-cover { background: #182136; }
 
