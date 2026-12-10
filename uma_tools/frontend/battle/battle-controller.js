@@ -222,7 +222,7 @@ export function useBattleController(root) {
     roomFinishIntro,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, createPracticeRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
+    createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
   } = roomCtrl;
 
   const blindCandidates = computed(() => {
@@ -523,7 +523,11 @@ export function useBattleController(root) {
       const params = new URLSearchParams(location.search);
       if (params.get('tab') === 'rank') { tab.value = 'rank'; }
       else if (params.get('tab') === 'achievements') { tab.value = 'achievements'; }
-      else if (params.get('room')) { tab.value = 'multi'; roomJoinCode.value = params.get('room'); joinRoomByCode(params.get('room')); }
+      else if (params.get('room')) {
+        tab.value = 'multi';
+        roomJoinCode.value = params.get('room');
+        void roomCtrl.restoreRoomFromUrl(params.get('room'));
+      }
     } catch (e) {
       errorMsg.value = e.message || '听音大作战资料加载失败';
     } finally {

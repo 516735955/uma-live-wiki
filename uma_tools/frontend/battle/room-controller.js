@@ -22,6 +22,12 @@ export function createRoomController({
   let roomTimer = 0;
   let roomFinishTimer = 0;
   let creatingPractice = false;
+  const roomUrl = code => {
+    const url = new URL(location.href);
+    if (code) url.searchParams.set('room', code);
+    else url.searchParams.delete('room');
+    history.replaceState(history.state, '', url);
+  };
   // A room round is not live merely because its question has arrived.  Keep
   // the client-side media handshake separate from the server snapshot so a
   // reconnect cannot restart audio or the clock by accident.
@@ -245,6 +251,7 @@ export function createRoomController({
 
   function attachRoom(room) {
     roomState.value = room;
+    roomUrl(room.code);
     roomSubmitted.value = false;
     screen.value = 'room';
     unsubscribeRoom?.();
@@ -258,10 +265,21 @@ export function createRoomController({
         roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
         roomState.value = null;
         screen.value = 'lobby';
+        roomUrl('');
         showToast('已离开赛局');
         syncPetMount();
       },
     });
+  }
+
+  async function restoreRoomFromUrl(code) {
+    const clean = String(code || '').trim().toUpperCase();
+    if (!clean || roomState.value) return false;
+    try {
+      const data = await api.getRoom(clean);
+      attachRoom(data);
+      return true;
+    } catch { roomUrl(''); return false; }
   }
 
   function skipRoomFinish() {
@@ -272,7 +290,7 @@ export function createRoomController({
   function createRaceRoom() {
     ensureIdentityThen(async () => {
       try {
-        await audio.resume();
+        void audio.resume?.().catch?.(() => {});
         const data = await api.createRoom({
           kind: 'race',
           mode: activeMode.value,
@@ -297,7 +315,7 @@ export function createRoomController({
     creatingPractice = true;
     (async () => {
       try {
-        await audio.resume();
+        void audio.resume?.().catch?.(() => {});
         const data = await api.createPracticeRoom({
           kind: 'race', mode: activeMode.value, count: roomCreate.count,
           answerMode: roomCreate.answerMode, timeLimit: roomCreate.timeLimit,
@@ -315,7 +333,7 @@ export function createRoomController({
     if (!clean) return showToast('请输入房间码');
     ensureIdentityThen(async () => {
       try {
-        await audio.resume();
+        void audio.resume?.().catch?.(() => {});
         const data = await api.joinRoom({
           room: clean,
           spectator: Boolean(spectate),
@@ -359,6 +377,7 @@ export function createRoomController({
         audio.stop();
         roomState.value = null;
         screen.value = 'lobby';
+        roomUrl('');
         syncPetMount();
       } else if (data?.code) {
         applyRoomSnapshot(data);
@@ -383,6 +402,7 @@ export function createRoomController({
     clearInterval(roomTimer);
     clearTimeout(roomFinishTimer);
     unsubscribeRoom?.();
+    roomUrl(roomState.value?.code || '');
   }
 
   return {
@@ -390,6 +410,6 @@ export function createRoomController({
     roomFinishIntro,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, createPracticeRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
+    createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
   };
 }
