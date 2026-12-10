@@ -70,7 +70,7 @@ function sourceRecords(root, options = {}) {
           : (hasJapanese(text) ? text : (row[`${field}_ja`] || [])[index]);
         const withoutNames = String(text).replace(/[（(][^()（）]*[）)]/g, '');
         if (hasJapanese(text) && !hasJapanese(withoutNames) && /[是的由与将]/.test(withoutNames)) return;
-        if (original && hasJapanese(original)) records.push({ key: `horse:${id}:${field}:${index}`, entity_type: 'horse', entity_id: id, field, index, summary_ja: original, summary_zh: !hasJapanese(text) ? text : '' });
+        if (original && hasJapanese(original)) records.push({ key: `horse:${id}:${field}:${index}`, entity_type: 'horse', entity_id: id, field, index, observed: text, summary_ja: original, summary_zh: !hasJapanese(text) ? text : '' });
       });
     }
   }
@@ -156,8 +156,8 @@ function applyEntity(root, source, field, translated, replace = false) {
     const file = path.join(data, 'horses_details.js');
     const document = readWindow(file, 'HORSES_DETAIL');
     const row = document[source.entity_id];
-    if (!row) return;
-    if (row[source.field][source.index] === translated) return;
+    // A collector or editor may reorder, replace or remove a paragraph while the provider runs.
+    if (row?.[source.field]?.[source.index] !== source.observed || source.observed === translated) return;
     const target = `${source.field}_zh`;
     row[target] = Array.isArray(row[target]) ? row[target] : [];
     row[target][source.index] = translated === source.summary_ja ? '' : translated;

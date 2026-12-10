@@ -94,6 +94,16 @@ const { run } = require('./localize_entities');
   assert.strictEqual(fixedQueue.records['character:cn'].state,'complete');
   assert.strictEqual(fixedQueue.records['character:cn'].summary_zh,chineseCopy);
   assert(fixedQueue.pending.some(row=>row.key==='character:jp'), 'actual Japanese prose still enters the manual queue');
+  horses = readHorse();
+  horses.h.career = ['移動される段落'];
+  writeHorse(horses);
+  await run(root, { noApi: true, scope: 'horses', translate: async () => {
+    const newer = readHorse();
+    newer.h.career.unshift('编辑新插入的首段');
+    writeHorse(newer);
+    return '原段落的中文译文';
+  } });
+  assert.strictEqual(readHorse().h.career[0], '编辑新插入的首段', 'a delayed translation cannot overwrite a different paragraph at its old index');
   fs.rmSync(root, { recursive: true, force: true });
   console.log('entity localization fixtures: ok');
 })().catch(error => { console.error(error); process.exitCode = 1; });
