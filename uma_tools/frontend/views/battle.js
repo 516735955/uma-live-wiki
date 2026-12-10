@@ -137,15 +137,15 @@ export const component = {
           <div class="bg-set-row">
             <span class="bg-set-label">作答</span>
             <div class="bg-seg">
-              <button type="button" :class="{ active: roomCreate.answerMode === 'choice' }" @click="roomCreate.answerMode = 'choice'">四选一</button>
-              <button type="button" :class="{ active: roomCreate.answerMode === 'blind' }" @click="roomCreate.answerMode = 'blind'">盲选</button>
+              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'">四选一</button>
+              <button type="button" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'">盲选</button>
             </div>
           </div>
 
           <div class="bg-set-row">
             <span class="bg-set-label">试听</span>
             <div class="bg-seg">
-              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: roomCreate.timeLimit === sec }" @click="roomCreate.timeLimit = sec">{{ sec }}秒</button>
+              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: soloCfg.timeLimit === sec }" @click="soloCfg.timeLimit = sec">{{ sec }}秒</button>
             </div>
           </div>
         </div>
@@ -189,14 +189,14 @@ export const component = {
           <div class="bg-set-row">
             <span class="bg-set-label">作答</span>
             <div class="bg-seg">
-              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'">四选一</button>
-              <button type="button" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'">盲选</button>
+              <button type="button" :class="{ active: roomCreate.answerMode === 'choice' }" @click="roomCreate.answerMode = 'choice'">四选一</button>
+              <button type="button" :class="{ active: roomCreate.answerMode === 'blind' }" @click="roomCreate.answerMode = 'blind'">盲选</button>
             </div>
           </div>
           <div class="bg-set-row">
             <span class="bg-set-label">试听</span>
             <div class="bg-seg">
-              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: soloCfg.timeLimit === sec }" @click="soloCfg.timeLimit = sec">{{ sec }}秒</button>
+              <button v-for="sec in [10, 5, 2]" :key="sec" type="button" :class="{ active: roomCreate.timeLimit === sec }" @click="roomCreate.timeLimit = sec">{{ sec }}秒</button>
             </div>
           </div>
         </div>
@@ -342,6 +342,10 @@ export const component = {
                 ↻ {{ replayLoading ? '载入' : '重播' }}
               </button>
             </div>
+            <div v-if="audioError" class="bg-audio-recovery" role="alert">
+              <span>{{ audioError }}</span>
+              <button type="button" class="bg-tool-pill active" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">重新准备</button>
+            </div>
           </div>
 
           <!-- IN-PLACE REVEAL CONTENT (0PX HEIGHT JUMP!) -->
@@ -440,7 +444,7 @@ export const component = {
             </template>
 
             <button type="button" class="bg-btn-primary bg-next-btn" @click="advanceNextSoloRound">
-              {{ run.status === 'finished' ? '查看复盘 →' : '下一题 →' }}
+              {{ run.status === 'finished' ? (run.config.play === 'race' ? '跳过冲线，查看复盘 →' : '查看复盘 →') : '下一题 →' }}
             </button>
           </div>
 
@@ -452,7 +456,7 @@ export const component = {
 
         <!-- Dedicated 3D Companion Seat (Right of Stage Deck, Never Overlaps Choices!) -->
         <aside class="bg-arena-pet">
-          <div ref="arenaPetEl" class="bg-pet-canvas"></div>
+          <div ref="arenaPetEl" class="bg-pet-canvas" :class="{ 'is-finish-run': run?.status === 'finished' && run?.config?.play === 'race' }"></div>
         </aside>
       </div>
 
