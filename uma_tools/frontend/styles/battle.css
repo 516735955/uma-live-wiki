@@ -940,6 +940,26 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   pointer-events: none;
 }
 .bg-pet-portraits img { width: min(40%, 98px); aspect-ratio: 1; border-radius: 50%; }
+.bg-tool-pill[role="switch"] { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.bg-switch-track {
+  width: 26px;
+  height: 16px;
+  border-radius: 12px;
+  background: var(--ink-3, #777085);
+  padding: 3px;
+  box-sizing: border-box;
+}
+.bg-switch-track::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .15s;
+}
+[aria-checked="true"] > .bg-switch-track { background: var(--turf); }
+[aria-checked="true"] > .bg-switch-track::before { transform: translateX(10px); }
 
 .bg-audio-recovery {
   position: absolute;

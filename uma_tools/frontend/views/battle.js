@@ -342,7 +342,7 @@ export const component = {
 
             <div class="bg-listen-tools">
               <button v-if="run.config.mode === 'chara-solo'" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
-                {{ soloCfg.okeEnabled ? '伴奏开' : '纯干声' }}
+                <span class="bg-switch-track" aria-hidden="true"></span>伴奏
               </button>
               <button type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">
                 ↻ {{ replayLoading ? '载入' : '重播' }}
