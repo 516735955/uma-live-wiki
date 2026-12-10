@@ -168,6 +168,13 @@
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card .racing-card-alt { padding: 4px 14px 0; align-self: start; justify-self: stretch; min-height: 1.4em; }
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card .racing-card-tags { padding: 8px 14px 14px; margin-top: 0; align-self: start; justify-self: stretch; justify-content: flex-start; }
 .racing-visual-card > .album-cover { aspect-ratio: 16 / 10; object-fit: cover; }
+.racing-visual-card { position: relative; overflow: hidden; }
+.racing-visual-card > .card-veil {
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--card-cover-ratio, 16 / 10);
+}
 .albums-grid.racing-visual-grid > .album-card.racing-visual-card.is-portrait-card { --card-cover-ratio: 3 / 4; }
 .racing-visual-card.is-portrait-card > .album-cover { aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; }
 .racing-visual-card > .album-cover.racing-fallback-cover { object-fit: cover; padding: 0; }
@@ -427,6 +434,18 @@ a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shad
 
 /* --- 5. Classic Detail Hero Adaptation & Flat Honors --- */
 .racing-detail.horse-entity-detail > .entity-hero.entity-hero-text { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 28px clamp(24px, 4vw, 46px); }
+.racing-detail.horse-entity-detail > .entity-hero:not(.entity-hero-text) {
+  grid-template-columns: 150px minmax(0, 1fr) minmax(220px, 260px);
+  gap: 28px;
+  min-height: 0;
+  padding: 18px 24px;
+}
+.racing-detail.horse-entity-detail .horse-cover { max-width: 150px; }
+.racing-detail.horse-entity-detail .entity-meta {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 16px;
+  margin-top: 10px;
+}
 .racing-detail.horse-entity-detail > .entity-hero.entity-hero-text::before {
   background:
     linear-gradient(218deg, var(--entity-accent) 0 8.5%, transparent 8.7%),
@@ -486,6 +505,7 @@ a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shad
 .racing-editorial-chapters {
   display: flex;
   flex-direction: column;
+  width: min(100%, 110ch);
   padding-top: var(--space-2);
   border-top: 1px solid color-mix(in srgb, var(--hairline) 85%, transparent);
 }
@@ -498,7 +518,7 @@ a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shad
   border-bottom: 1px solid color-mix(in srgb, var(--hairline) 68%, transparent);
 }
 .racing-chapter-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.racing-editorial-chapters.has-headings .racing-chapter-row { grid-template-columns: 128px minmax(0, 1fr); }
+.racing-editorial-chapters.has-headings .racing-chapter-row { grid-template-columns: 128px minmax(0, 110ch); }
 .racing-chapter-heading {
   margin: 3px 0 0;
   padding-left: 10px;
@@ -510,7 +530,7 @@ a.racing-ledger-card:hover { transform: translateY(-2px); box-shadow: var(--shad
   align-self: start;
 }
 .racing-chapter-heading.is-empty { border-left: 0; padding-left: 0; }
-.racing-chapter-body { max-width: 74ch; min-width: 0; }
+.racing-chapter-body { max-width: 110ch; min-width: 0; }
 .racing-chapter-body .horse-paragraph { margin: 0 0 12px; color: var(--ink-1); font-size: 0.94rem; line-height: 1.88; }
 .racing-chapter-body .horse-paragraph:last-child { margin-bottom: 0; }
 .racing-chapter-body .racing-inline-photo { margin: var(--space-3) 0; }
@@ -788,6 +808,14 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
 }
 
 @media (max-width: 700px) {
+  .racing-detail.horse-entity-detail > .entity-hero:not(.entity-hero-text) {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  .racing-detail.horse-entity-detail .horse-cover { max-width: 96px; }
+  .racing-detail.horse-entity-detail .entity-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .racing-detail.horse-entity-detail > .entity-hero:not(.entity-hero-text) > .hero-video-aside { grid-column: 1 / -1; }
   .racing-hub-masthead, .racing-awards-masthead { padding: 18px; }
   .racing-hub-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 12px 16px; }
   .racing-hub-kpis > div { border-left: 0; padding: 0; }
