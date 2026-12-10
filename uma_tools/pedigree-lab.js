@@ -243,11 +243,12 @@
     }
     var card = item.racingCard && !item.role ? item.racingCard : null;
     var extra = Object.fromEntries(card ? card.facts || [] : []);
-    add('中文名', item.horseZh);
-    add('日文名', item.ja);
+    var japaneseFallback = /[\u3041-\u30fa]/.test(item.horseZh || '');
+    if (!japaneseFallback) add('中文名', item.horseZh);
+    add('日文名', item.ja || (japaneseFallback ? item.horseZh : ''));
     add('英文名', item.en);
-    if(extra['生日']) add('生日',extra['生日']);
-    else add('出生年份', item.born ? item.born + '年' : extra['出生年份']);
+    if (extra['生日'] && !/^\s*\d{4}\s*年?\s*$/.test(extra['生日'])) add('生日',extra['生日']);
+    else add('出生年份', extra['出生年份'] || extra['生日'] || (item.born ? item.born + '年' : ''));
     add('产地', extra['产地'] || countryLabels[item.country] || item.country);
     add('毛色',extra['毛色']);
     if(!item.sex)add('性别',extra['性别']);
@@ -378,13 +379,18 @@
     var key = item.horseId;
     if (!nodeCardCache[key]) nodeCardCache[key] = fetch('/api/catalog/racing?kind=cards&node=' + encodeURIComponent(key)).then(function (response) {
       return response.ok ? response.json() : null;
-    }).catch(function () { return null; });
+    }).catch(function (error) {
+      // Do not poison the cache after a transient network/API failure. A
+      // subsequent selection must be able to retry the request.
+      delete nodeCardCache[key];
+      throw error;
+    });
     nodeCardCache[key].then(function (data) {
       if (!data || state.lockedItem !== item) return;
       item.racingCard = data.item || null;
       item.prototypeId = data.prototype_id || '';
       renderDetail(item);
-    });
+    }).catch(function () { /* retry is available through the cleared cache */ });
   }
 
   function closeSheet() {

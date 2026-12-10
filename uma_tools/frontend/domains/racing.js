@@ -124,7 +124,7 @@ export function createRacing(deps) {
   }
   function racingSurfaceKind(surface) {
     const s = String(surface || '');
-    return /草|芝|turf/i.test(s) ? 'turf' : /泥|ダ|dirt|砂|全天候/i.test(s) ? 'dirt' : /障|jump|hurdle|steeple/i.test(s) ? 'jump' : 'neutral';
+    return /障|jump|hurdle|steeple/i.test(s) ? 'jump' : /草|芝|turf/i.test(s) ? 'turf' : /泥|ダ|dirt|砂|全天候|人工赛道|人工/i.test(s) ? 'dirt' : 'neutral';
   }
   function racingMarginKind(margin) {
     const s = String(margin || '').normalize('NFKC').trim()
@@ -197,13 +197,21 @@ export function createRacing(deps) {
 
   const racingHeroFacts = deps.computed(() => {
     const raw = racingKind.value === 'horses'
-      ? (racingContent.value?.facts || []).filter(([label]) => ['生日', '性别', '毛色', '生涯成绩'].includes(label))
+      ? (racingContent.value?.facts || []).filter(([label]) => ['生日', '出生年份', '性别', '毛色', '生涯成绩'].includes(label))
       : racingKind.value === 'races'
         ? (racingContent.value?.hero_facts || []).filter(([label]) => !['级别', '场地'].includes(label))
         : racingKind.value === 'events'
           ? (racingContent.value?.hero_facts || []).filter(([label]) => !['级别', '场地', '国家／地区'].includes(label))
           : (racingContent.value?.hero_facts || []);
-    return raw.map(([label, value]) => [label, formatFactValue(label, value)]);
+    if (racingKind.value !== 'people') return raw.map(([label, value]) => [label, formatFactValue(label, value)]);
+    const verified = new Map(racingDetail.value?.identities?.[racingRole.value]?.facts || []);
+    const grouped = new Map();
+    for (const [label, value] of raw) {
+      const formatted = formatFactValue(label, verified.get(label) || value);
+      if (!grouped.has(label)) grouped.set(label, new Set());
+      grouped.get(label).add(formatted);
+    }
+    return [...grouped].map(([label, values]) => [label, [...values].join('、')]);
   });
 
   const racingHeroBadges = deps.computed(() => {
@@ -488,6 +496,8 @@ export function createRacing(deps) {
       racingTotal.value = response.total || 0;
       racingPage.value = response.page || 1;
       racingFilters.value = response.filters || {};
+      const normalizedUrl = racingHref(racingKind.value, '', { q: racingQuery.value, page: racingPage.value, role: racingRole.value, ...racingFilter.value });
+      if (window.history && normalizedUrl !== window.location.pathname + window.location.search) window.history.replaceState(window.history.state, '', normalizedUrl);
     } catch {
       if (current === request) racingError.value = '资料暂时无法载入';
     } finally {
@@ -541,6 +551,7 @@ export function createRacing(deps) {
     racingRecordQuery.value = url.searchParams.get('rq') || '';
     racingRecordHorse.value = url.searchParams.get('horse') || '';
     racingRecordYear.value = url.searchParams.get('year') || '';
+    racingRecordDecade.value = url.searchParams.get('decade') || '';
     racingRecordPlace.value = url.searchParams.get('result') || '';
     racingRecordPage.value = positivePage(url.searchParams.get('rp'));
     racingCourseOpen.value = (url.searchParams.get('groups') || '').split(',').filter(Boolean);
@@ -590,6 +601,10 @@ export function createRacing(deps) {
       }
       racingDetail.value = data.item || null; racingList.value = data.items || []; racingTotal.value = data.total || 0;
       racingPage.value = data.page || 1; racingFilters.value = data.filters || {};
+      if (!id) {
+        const normalizedUrl = racingHref(racingKind.value, '', { q: racingQuery.value, page: racingPage.value, role: racingRole.value, ...racingFilter.value });
+        if (window.history && normalizedUrl !== window.location.pathname + window.location.search) window.history.replaceState(window.history.state, '', normalizedUrl);
+      }
       if (id && !data.item) throw new Error('未找到这条资料');
       if (data.item?.roles?.length && !data.item.roles.includes(racingRole.value)) racingRole.value = data.item.roles[0];
       racingRecordDecade.value = '';
@@ -668,7 +683,7 @@ export function createRacing(deps) {
       role: racingRole.value, tab: racingDetail.value && racingTab.value !== defaultTab(racingKind.value) ? racingTab.value : '',
       q: racingDetail.value ? '' : racingQuery.value, page: racingDetail.value ? '' : racingPage.value,
       ...(!racingDetail.value ? racingFilter.value : {}), row: racingRow.value, card: racingCardId.value, node: racingNode.value, honor: racingHonorId.value, prizes: racingPrizesOpen.value ? '1' : '',
-      ...(racingDetail.value ? { rq: racingRecordQuery.value, horse: racingRecordHorse.value, year: racingRecordYear.value, result: racingRecordPlace.value, rp: racingRecordPage.value } : {}),
+      ...(racingDetail.value ? { rq: racingRecordQuery.value, horse: racingRecordHorse.value, year: racingRecordYear.value, decade: racingRecordDecade.value, result: racingRecordPlace.value, rp: racingRecordPage.value } : {}),
       summary: racingKind.value === 'horses' && racingSummaryOpen.value ? '1' : '',
       groups: racingKind.value === 'courses' && racingTab.value === 'records' ? racingCourseOpen.value.join(',') : '',
     });
@@ -883,6 +898,8 @@ export function createRacing(deps) {
   const racingRecordFiltered = deps.computed(() => {
     const dec = racingRecordDecade.value ? Number(racingRecordDecade.value) : 0;
     return (racingContent.value?.records || []).filter(row => {
+      if (racingKind.value === 'people' && racingRole.value === 'jockey' &&
+          (row.started === false || ['取消', '除外', '竞走除外', '出走取消', '未出赛', '退赛'].includes(String(row.place || '').trim()))) return false;
       const yr = Number((row.date || '').slice(0, 4)) || 0;
       return (!searchText(racingRecordQuery.value) || (window.UmaSearch?.includes
         ? window.UmaSearch.includes([row.race, row.event_name, row.horse, row.winner, row.course, row.jockey].map(searchText), searchText(racingRecordQuery.value))
@@ -987,7 +1004,7 @@ export function createRacing(deps) {
     racingCardPedigreeFilter, racingToggleCardPedigreeExpand,
     racingCardGraph, racingCardHoverKey, racingCardActiveNodeSet, racingCardEdgeActive,
     racingCardSex, racingCardCoreFacts,
-    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileChapters, racingReplaySources,
+    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileChapters, racingSources, racingReplaySources,
     racingDirectoryTags, racingOriginalNameList, racingThumbFallback, racingTrackModel,
     racingCardId, racingCardError, racingCardLoading, racingCardStack, racingCardBack,
     racingPedigreeError, racingFiltered, racingRecordsFiltered, racingSectionLabel, racingClearQuery, racingClearSearch, racingClearRecords,
@@ -1002,7 +1019,25 @@ export function createRacing(deps) {
     racingRecordFinishInput: finishRecordInput,
     racingCourseGroups, racingCourseSingles, racingCourseGroupOpen, racingToggleCourseGroup, racingRecordHref, racingRestoreLocation,
     start() {
-      window.addEventListener('keydown', event => { if (event.key === 'Escape' && racingCardId.value) racingCloseCard(); });
+      window.addEventListener('keydown', event => {
+        if (!racingCardId.value) return;
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault();
+          racingCloseCard();
+          return;
+        }
+        if (event.key !== 'Tab') return;
+        const panel = document.querySelector('.racing-sheet .sheet-panel');
+        if (!panel) return;
+        const stops = [...panel.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')]
+          .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && node.getClientRects().length);
+        const active = document.activeElement;
+        const first = stops[0], last = stops.at(-1);
+        if (!stops.includes(active) || active === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last || panel : first || panel).focus();
+        }
+      });
       window.addEventListener('message', event => {
         const frame = document.querySelector('.racing-pedigree');
         if (!racingActive.value || event.origin !== window.location.origin || event.source !== frame?.contentWindow || event.data?.sample !== racingDetail.value?.cid) return;

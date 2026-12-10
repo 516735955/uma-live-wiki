@@ -8,9 +8,9 @@ const BACK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-
  */
 export const entrantSheetTemplate = `
 <Transition name="racing-sheet">
-  <div v-if="racingCardId" class="racing-sheet entity-detail" @keydown.esc="racingCloseCard()">
+  <div v-if="racingCardId" class="racing-sheet entity-detail">
     <div class="racing-sheet-backdrop" aria-hidden="true" @click="racingCloseCard()"></div>
-    <section class="sheet-panel" :class="{'is-wide-sheet': Boolean(racingCardGraph)}" role="dialog" aria-modal="true" aria-labelledby="racing-card-title">
+    <section class="sheet-panel" :class="{'is-wide-sheet': Boolean(racingCardGraph)}" role="dialog" aria-modal="true" aria-labelledby="racing-card-title" tabindex="-1">
       <div class="inspector-card racing-inspector-card">
         <header class="inspector-heading racing-inspector-heading">
           <div class="inspector-identity">

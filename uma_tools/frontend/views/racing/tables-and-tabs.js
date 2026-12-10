@@ -1,5 +1,18 @@
 import { CHEVRON_SVG, CLEAR_SVG } from "/uma_tools/frontend/views/racing/hub-and-directory.js";
 
+const winners = `
+  <template v-if="row.winner || row.winners?.length">
+    <span v-for="(horse, index) in (row.winners?.length ? row.winners : [{zh:row.winner,id:row.winner_id,card_id:row.winner_card_id}])"
+          :key="horse.card_id || horse.id || horse.zh" class="racing-name-line">
+      <span v-if="index" aria-hidden="true">、</span>
+      <img v-if="horse.id && racingHorseImage(horse.id)" class="racing-row-avatar" v-media-src="racingHorseImage(horse.id)" alt="" loading="lazy">
+      <a v-if="horse.id" class="text-link" :href="racingHref('horses',horse.id)" @click="racingLink($event,$event.currentTarget.href)">{{ horse.zh }}</a>
+      <button v-else-if="horse.card_id" type="button" class="text-link" @click="racingOpenCard(horse.card_id)">{{ horse.zh }}</button>
+      <template v-else>{{ horse.zh }}</template>
+    </span>
+  </template>
+`;
+
 export const recordTable = rows => `
 <table v-if="${rows}.length" class="data-table racing-responsive-table">
   <thead>
@@ -25,12 +38,7 @@ export const recordTable = rows => `
         <template v-else>{{ row.date }}</template>
       </td>
       <td v-if="racingKind==='events'" data-label="冠军" class="racing-cell-primary">
-        <span class="racing-name-line">
-          <img v-if="row.winner_id && racingHorseImage(row.winner_id)" class="racing-row-avatar" v-media-src="racingHorseImage(row.winner_id)" alt="" loading="lazy">
-          <a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
-          <button v-else-if="row.winner_card_id" type="button" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
-          <template v-else>{{ row.winner }}</template>
-        </span>
+        ${winners}
       </td>
       <td v-if="racingKind!=='events'" data-label="比赛" class="racing-cell-primary">
         <a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a>
@@ -42,12 +50,7 @@ export const recordTable = rows => `
         <a class="text-link" :href="racingHref('horses',row.horse_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.horse }}</a>
       </td>
       <td v-else-if="racingKind==='courses'" data-label="冠军">
-        <span class="racing-name-line">
-          <img v-if="row.winner_id && racingHorseImage(row.winner_id)" class="racing-row-avatar" v-media-src="racingHorseImage(row.winner_id)" alt="" loading="lazy">
-          <a v-if="row.winner_id" class="text-link" :href="racingHref('horses',row.winner_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.winner }}</a>
-          <button v-else-if="row.winner_card_id" type="button" class="text-link" @click="racingOpenCard(row.winner_card_id)">{{ row.winner }}</button>
-          <template v-else>{{ row.winner }}</template>
-        </span>
+        ${winners}
       </td>
       <td v-else data-label="赛马场">
         <a v-if="row.course_id" class="text-link" :href="racingHref('courses',row.course_id)" @click="racingLink($event,$event.currentTarget.href)">{{ row.course }}</a>
@@ -153,7 +156,7 @@ export const tabsTemplate = `
                 <a v-if="row.jockey_id" class="text-link" :href="racingHref('people',row.jockey_id,{role:'jockey'})" @click="racingLink($event,$event.currentTarget.href)">{{ row.jockey_name }}</a>
                 <template v-else>{{ row.jockey_name || racingResultMissing(row) }}</template>
               </td>
-              <td data-label="时间" class="num">{{ row.time || racingResultMissing(row) }}<span v-if="row.time_note" class="racing-time-note">{{ row.time_note }}</span></td>
+              <td data-label="时间" class="num">{{ row.time && row.time !== '-' && row.time !== '—' ? row.time : racingResultMissing(row) }}<span v-if="row.time_note" class="racing-time-note">{{ row.time_note }}</span></td>
               <td data-label="着差" class="col-center">
                 <span v-if="row.margin && racingMarginKind(row.margin)" class="racing-margin-badge" :class="'is-'+racingMarginKind(row.margin)">{{ row.margin }}</span>
                 <span v-else class="racing-muted">{{ row.margin || (row.place==='1'?'—':racingResultMissing(row)) }}</span>
@@ -324,7 +327,7 @@ export const tabsTemplate = `
             <dd>{{ fact[1] }}</dd>
           </div>
         </dl>
-        <a v-if="visit.url" class="racing-action-btn" :href="visit.url" target="_blank" rel="noopener">{{ visit.source_label || '官方项目介绍' }}</a>
+        <a v-if="visit.url" class="racing-action-btn" :href="visit.url" target="_blank" rel="noopener">{{ visit.source_label || '资料来源' }}</a>
       </div>
     </section>
 

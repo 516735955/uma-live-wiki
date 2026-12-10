@@ -35,7 +35,7 @@ export const hubTemplate = `
   <!-- Magazine Portal Grid (Primary 3 + Secondary 5 View more Editorial Cards) -->
   <div class="racing-portal-primary">
     <a v-for="entry in racingHubSections.slice(0, 3)" :key="entry.key" class="album-card racing-portal-card is-feature" :class="{'is-honors-portal': entry.key==='awards'}" :style="coverStyle({cover:racingHubData.covers?.[entry.key],cover_tint:racingHubData.cover_tints?.[entry.key]})" :href="entry.kind==='horses' ? routes.horses() : racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="sampleCover($event, racingHubData.covers[entry.key])">
+      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="!racingHubData.cover_tints?.[entry.key] && sampleCover($event, racingHubData.covers[entry.key])">
       <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(entry.label, 'place')" :alt="entry.label">
       <div class="racing-portal-overlay">
         <div class="racing-portal-copy">
@@ -52,7 +52,7 @@ export const hubTemplate = `
 
   <div class="racing-portal-secondary">
     <a v-for="entry in racingHubSections.slice(3)" :key="entry.key" class="album-card racing-portal-card" :class="{'is-logo-card': entry.key==='clubs', 'is-person-portal': entry.kind==='people'}" :style="coverStyle({cover:racingHubData.covers?.[entry.key],cover_tint:racingHubData.cover_tints?.[entry.key]})" :href="racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="sampleCover($event, racingHubData.covers[entry.key])">
+      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="!racingHubData.cover_tints?.[entry.key] && sampleCover($event, racingHubData.covers[entry.key])">
       <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(entry.label, entry.kind==='people'?'person':'place')" :alt="entry.label">
       <div class="racing-portal-overlay">
         <span class="racing-portal-title">{{ entry.label }}</span>
@@ -84,7 +84,7 @@ export const directoryTemplate = `
   <div v-else-if="!racingError && racingIsCardDirectory" class="albums-grid album-database-grid racing-visual-grid" :class="{'is-portrait-grid': racingKind==='people', 'is-busy': racingListBusy}">
     <a v-for="(item,index) in racingList" :key="item.id" class="album-card racing-visual-card" :class="{'is-portrait-card': racingKind==='people', 'is-logo-card': item.image_type==='logo', 'is-logo-light': item.image_tone==='light'}" :style="item.photo ? coverStyle({cover:item.photo, cover_tint:item.cover_tint}) : undefined" :href="racingHref(racingKind, item.id, { role: racingRole })" @click="racingLink($event, $event.currentTarget.href)">
       <div class="racing-card-art">
-        <img v-if="item.photo" class="album-cover" v-media-src="item.photo" :alt="item.zh" :loading="index < 5 ? 'eager' : 'lazy'" decoding="async" @load="racingCheckPhoto($event, item); sampleCover($event, item.photo)" @error="item.photo=''">
+        <img v-if="item.photo" class="album-cover" v-media-src="item.photo" :alt="item.zh" :loading="index < 5 ? 'eager' : 'lazy'" decoding="async" @load="racingCheckPhoto($event, item); if (!item.cover_tint) sampleCover($event, item.photo)" @error="item.photo=''">
         <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(item.zh, racingKind==='people'?'person':'place')" :alt="item.zh" loading="lazy">
         <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
       </div>

@@ -477,7 +477,8 @@ class RacingStore {
     const acceptedRoles=kind==='people' ? item.roles || [] : [];
     const role=acceptedRoles.includes(requestedRole) ? requestedRole : acceptedRoles[0] || '';
     const profile=item.identities?.[role]?{...item,...item.identities[role]}:item;
-    const canonicalPath=kind==='people' ? '/zh-Hans/database/racing-people/'+encodeURIComponent(item.id) : url.pathname;
+    const canonicalSegment = kind === 'people' ? 'racing-people' : match[1];
+    const canonicalPath = '/zh-Hans/database/' + canonicalSegment + '/' + encodeURIComponent(item.id);
     const labels={events:'赛事',races:'比赛',people:role==='trainer'?'调教师':role==='jockey'?'骑手':'人物',farms:'牧场',clubs:'俱乐部',courses:'赛马场',horses:'原型马'};
     return {title:[kind==='races'?item.date:'',item.zh,labels[kind],'赛马娘演出综合站'].filter(Boolean).join(' · '),
       description:profile.description || (profile.facts||[]).slice(0,5).map(row=>row.join('：')).join('；'),

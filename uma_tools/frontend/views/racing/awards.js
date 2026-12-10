@@ -54,7 +54,7 @@ export const awardsTemplate = `
   <div v-else-if="racingAwardTab==='hall'" class="albums-grid album-database-grid racing-hall-grid">
     <a v-for="(item,index) in racingAwardFiltered" :key="item.key" class="album-card racing-hall-card" :style="item.photo ? coverStyle({cover:item.photo, cover_tint:item.cover_tint}) : undefined" :href="item.card_id ? racingAwardHref(item.card_id) : racingHref('horses', item.horse_id)" @click="racingAwardLink($event,item)">
       <div class="racing-card-art">
-        <img v-if="item.photo" class="album-cover" v-media-src="item.photo" :alt="item.horse_zh" :loading="index < 8 ? 'eager' : 'lazy'" decoding="async" @load="sampleCover($event, item.photo)">
+        <img v-if="item.photo" class="album-cover" v-media-src="item.photo" :alt="item.horse_zh" :loading="index < 8 ? 'eager' : 'lazy'" decoding="async" @load="!item.cover_tint && sampleCover($event, item.photo)">
         <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(item.horse_zh, 'horse')" :alt="item.horse_zh" loading="lazy">
         <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
       </div>

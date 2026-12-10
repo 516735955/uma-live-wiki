@@ -8,6 +8,7 @@ from decimal import Decimal
 from functools import lru_cache
 from io import BytesIO
 import json
+import hashlib
 from pathlib import Path
 import re
 import unicodedata
@@ -335,6 +336,36 @@ def source_publisher(url):
     return next((label for domain, label in publishers if host == domain or host.endswith('.' + domain)), '来源')
 
 
+def source_identity(url):
+    """Return a stable identity for equivalent desktop/mobile source URLs."""
+    parsed = urlsplit(str(url or ''))
+    host = (parsed.hostname or '').lower()
+    if host == 'db.sp.netkeiba.com':
+        host = 'db.netkeiba.com'
+    elif host == 'jbis.jp':
+        host = 'www.jbis.or.jp'
+    path = re.sub(r'/+$', '', parsed.path or '/')
+    return host, path, parsed.query
+
+
+def unique_source_urls(urls):
+    seen = set()
+    result = []
+    for url in urls:
+        key = source_identity(url)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(url)
+    return result
+
+
+def normalize_distance_text(value):
+    """Separate adjacent distance alternatives in imported course text."""
+    text = str(value or '')
+    return re.sub(r'(\d[\d,]*\s*m)\s+(?=\d[\d,]*\s*m)', r'\1、', text, flags=re.I)
+
+
 def equivalent_result_rows(archive, primary):
     if archive['date'] != primary['date'] or archive.get('distance') != primary.get('distance'):
         return False
@@ -553,9 +584,13 @@ def connect_result_summaries(catalog):
                 if event:
                     summary['event_id'] = event['id']
                     summary['event_name'] = event['zh']
-                winner = next((row for row in race['entrants'] if row['place'] == '1'), None)
-                if not winner: continue
-                summary.update(winner=winner['zh'], winner_id=winner.get('prototype_id', ''),
+                winners = [row for row in race['entrants'] if row['place'] == '1']
+                if not winners: continue
+                winner = winners[0]
+                summary.update(winner='、'.join(row['zh'] for row in winners if row.get('zh')),
+                               winner_id=winner.get('prototype_id', ''),
+                               winner_ids=[row.get('prototype_id', '') for row in winners if row.get('prototype_id')],
+                               winners=[{'zh': row.get('zh', ''), 'id': row.get('prototype_id', ''), 'card_id': row.get('horse_id', '')} for row in winners],
                                jockey=winner.get('jockey_name', ''), jockey_id=winner.get('jockey_id', ''))
                 if winner.get('horse_id') in catalog.get('cards', {}):
                     summary['winner_card_id'] = winner['horse_id']
@@ -606,6 +641,17 @@ def apply_parent_link_corrections(nodes, edges, corrections):
         parents[index] = replacement['id']
         edges[hid] = parents
         child['source_urls'] = list(dict.fromkeys([*child.get('source_urls', [child.get('source_url', '')]), change['source']]))
+
+
+def remove_parent_link_corrections(edges, removals):
+    """Drop an imported parent edge when the source only provides a colliding name."""
+    for hid, roles in removals.items():
+        parents = list(edges.get(hid, []))
+        for role in roles if isinstance(roles, list) else [roles]:
+            index = 0 if role == '父' else 1
+            if index < len(parents):
+                parents[index] = ''
+        edges[hid] = parents
 
 
 def remove_anachronistic_parent_links(nodes, edges):
@@ -885,6 +931,9 @@ def build():
         division=re.search(r'\s*[（(]分割(\d+)[）)]$',value)
         if division: value=value[:division.start()]
         result=zh(value)
+        result = re.sub(r'\(グランプリ\)', '（大奖赛）', result)
+        result = re.sub(r'\(オークス\)', '（橡树大赛）', result)
+        result = result.replace('ディープインパクト', '大震撼')
         result=re.sub(r'(\d+)才',r'\1岁',result)
         if division: result+='（第'+division[1]+'组）'
         groups={'イ':'甲','ロ':'乙','ハ':'丙','ニ':'丁','ホ':'戊','ヘ':'己','ト':'庚'}
@@ -980,7 +1029,12 @@ def build():
 
     for key,h in originals.items():
         if not h.get('cids'): continue
-        fields = [('生日',h.get('birthdate') or (str(h.get('born'))+' 年' if h.get('born') else '')),
+        birthdate = h.get('birthdate') or ''
+        year_only = re.fullmatch(r'\d{4}\s*年?', birthdate)
+        birth_year = h.get('born') or (birthdate[:4] if year_only else '')
+        birth_fact = ('生日', birthdate) if birthdate and not year_only else (
+            '出生年份', f'{birth_year} 年' if birth_year else '')
+        fields = [birth_fact,
                   ('性别',{'male':'牡马','female':'牝马','gelding':'阉马'}.get(h.get('sex'),'')),
                   ('毛色',h.get('colour')),('产地',h.get('country')),('去世',h.get('death'))]
         fields += [(label,h.get('facts',{}).get(field,'')) for label,field in [('马主','owner'),('生产者','breeder'),('调教师','trainer'),('厩舍／训练基地','stable'),('生涯成绩','record'),('总赏金','earnings')]]
@@ -1247,6 +1301,8 @@ def build():
         for field in ('weather','condition'):
             source_value = correction.get(field)
             if source_value and not raw.get(field): raw[field] = source_value
+        if correction.get('surface'):
+            raw['surface'] = correction['surface']
         for row in raw['entrants']:normalize_result_status(row)
         owners = records_by_race.get(race_id,{})
         if (not owners and race_id not in honor_races and race_id not in edition_races
@@ -1288,7 +1344,7 @@ def build():
             original_name=raw['conditions']
         series_name = race_name(raw.get('series_name') or original_name,course_name,raw['date'])
         race = {**raw,'kind':'races','zh':race_title(original_name),'ja':original_name,'grade':sourced_grade(raw),'en':(raw.get('en') or (raw['name'] if not re.search(r'[\u3040-\u30ff]', raw['name']) else '')) if raw.get('source_language')=='en' else '', 'course_id':course_id,
-                'course_name':course['zh'],'related_horses':{},'sources':[{'label':'JBIS 正式赛果','url':raw['source_url']}],
+                'course_name':course['zh'],'related_horses':{},'sources':[{'label':source_publisher(raw['source_url'])+' 正式赛果','url':raw['source_url']}],
                 'facts':[['日期',raw['date']],['赛马场',course['zh']],['距离',raw.get('distance_text') or (quantity(raw['distance'])+' 米' if raw.get('distance') else '')],
                          ['场地',zh(raw.get('surface',''))],['天气',zh(raw.get('weather',''))],['场地状况',condition_label]],
                 'paragraphs':[], 'images':[], 'anime':[], 'earnings_currency':raw.get('earnings_currency') or ('JPY' if country=='日本' else ''),
@@ -1299,6 +1355,8 @@ def build():
         if race['grade'] and not grade(raw.get('grade')):
             race['grade_basis'] = 'conditions'
         race['prize_conditions']=[schedule for schedule in raw.get('published_prizes',[]) if country=='日本' or schedule['currency']!='JPY']
+        if correction.get('paragraphs'):
+            race['paragraphs'] = correction['paragraphs']
         field_updates=result_field_supplements(field_primary,member) if member and member is not raw else {}
         if country == '日本' and raw['date'] < '1986-01-01' and (
                 any('odds' in fields for fields in field_updates.values())
@@ -1612,6 +1670,8 @@ def build():
         if not node.get('profile',{}).get('性別') and len(observed_sexes[hid])==1:node.setdefault('profile',{})['性別']=next(iter(observed_sexes[hid]))
     apply_parent_link_corrections(nodes, edges,
         overrides.get('source_identities', {}).get('parent_link_corrections', {}))
+    remove_parent_link_corrections(edges,
+        overrides.get('source_identities', {}).get('parent_link_removals', {}))
     for publisher in ('jbis','netkeiba'):
         connect_search_pedigrees(nodes, edges, read_json(DATA/f'racing/{publisher}_entrant_pedigrees.json', {}), registered_to_node, zh)
     for node in nodes.values():
@@ -1722,7 +1782,14 @@ def build():
             else:
                 subject='马匹资料' if re.search(r'/horse/|/Breeding/|RaceHorseInfo|accessU|\.wikipedia\.org/wiki/',url) else '参赛资料'
             return {'label':publisher+' '+subject,'url':url}
-        catalog['cards'][hid]['sources']=[card_source(url) for url in node.get('source_urls',[node['source_url']]) if url]
+        card_sources=[card_source(url) for url in unique_source_urls(node.get('source_urls',[node['source_url']])) if url]
+        duplicate_labels = Counter(source['label'] for source in card_sources)
+        for source in card_sources:
+            if duplicate_labels[source['label']] > 1:
+                parsed = urlsplit(source['url'])
+                marker = (parsed.path.rstrip('/').rsplit('/', 1)[-1] or parsed.hostname or '来源')
+                source['label'] += ' · ' + marker
+        catalog['cards'][hid]['sources']=card_sources
         if node.get('name_source'):catalog['cards'][hid]['sources'].append({'label':'马名资料','url':node['name_source']})
         for partner in node.get('breeding_partners',[]):
             pid=legacy_to_node.get(partner['horse_id'])
@@ -2579,6 +2646,12 @@ def build():
     cover_tints = read_json(DATA / 'racing/cover_tints.json', {})
     for kind in ['horses', 'people', 'farms', 'clubs', 'courses', 'events']:
         for item in catalog[kind].values():
+            if 'distance_text' in item:
+                item['distance_text'] = normalize_distance_text(item['distance_text'])
+            if kind == 'courses':
+                for record in item.get('records', []):
+                    if 'distance_text' in record:
+                        record['distance_text'] = normalize_distance_text(record['distance_text'])
             seen_images = set()
             images = []
             def image_key(value):
@@ -2607,13 +2680,36 @@ def build():
                         aliases.append(value)
                         seen.add(norm(value))
                 item['aliases'] = aliases
+    for item in catalog.get('cards', {}).values():
+        # Imported profiles occasionally repeat a full birth date as a
+        # separate year. Keep the precise fact and remove only the redundant
+        # rendering duplicate.
+        facts = item.get('facts', [])
+        has_full_birth = any(label == '生日' and re.search(r'\d{4}[-年]', str(value)) and re.search(r'[-月日]', str(value))
+                              for label, value in facts)
+        if has_full_birth:
+            item['facts'] = [fact for fact in facts if fact[0] != '出生年份']
+    for hid, roles in overrides.get('source_identities', {}).get('parent_link_removals', {}).items():
+        card = catalog.get('cards', {}).get(hid)
+        if card:
+            removed = {'父亲' if role == '父' else '母亲' if role == '母' else role
+                       for role in (roles if isinstance(roles, list) else [roles])}
+            card['parents'] = [parent for parent in card.get('parents', []) if parent.get('label') not in removed]
     connect_japan_honors(catalog, read_json(DATA / 'racing/japan_honors.json', {}), zh)
+    # Honors can append late-created cards; apply the same collision guard to them.
+    for hid, roles in overrides.get('source_identities', {}).get('parent_link_removals', {}).items():
+        card = catalog.get('cards', {}).get(hid)
+        if card:
+            removed = {'父亲' if role == '父' else '母亲' if role == '母' else role
+                       for role in (roles if isinstance(roles, list) else [roles])}
+            card['parents'] = [parent for parent in card.get('parents', []) if parent.get('label') not in removed]
     for row in index:
         row['photo'] = catalog['horses'][row['id']].get('photo', '')
     write_text(DATA/'horses_list.js','window.HORSES = '+json.dumps(index,ensure_ascii=False,separators=(',',':'))+';\n')
     serialized = json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+'\n'
     if len(serialized.encode('utf-8')) > 90 * 1024 * 1024:
-        version = int(time.time() * 1000)
+        # Content-derived version keeps split assets cacheable and builds reproducible.
+        version = int(hashlib.sha256(serialized.encode('utf-8')).hexdigest()[:12], 16)
         cards_json, card_index = serialize_racing_details({'items': catalog['cards']}, version, 'version', ('items',))
         write_text(DATA/'racing/cards.json', cards_json)
         del cards_json
