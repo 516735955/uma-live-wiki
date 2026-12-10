@@ -12,13 +12,16 @@ export function createRoomController({
   const roomState = ref(null);
   const roomSubmitted = ref(false);
   const roomRemainingSec = ref(0);
+  const roomFinishIntro = ref(false);
   const spectatorMuted = ref(false);
   const roomCreate = reactive({ capacity: 6, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
+  const nicknameError = ref('');
   const nicknamePrompt = ref(false);
   let pendingRoomAction = null;
   let unsubscribeRoom = null;
   let roomTimer = 0;
+  let roomFinishTimer = 0;
   // A room round is not live merely because its question has arrived.  Keep
   // the client-side media handshake separate from the server snapshot so a
   // reconnect cannot restart audio or the clock by accident.
@@ -42,6 +45,8 @@ export function createRoomController({
   function ensureIdentityThen(fn) {
     if (userIdentity.value.kind === 'account' || userIdentity.value.nickname) return fn();
     pendingRoomAction = fn;
+    nicknameDraft.value = userIdentity.value.nickname || nicknameDraft.value || '';
+    nicknameError.value = '';
     nicknamePrompt.value = true;
   }
 
@@ -51,7 +56,16 @@ export function createRoomController({
   }
 
   function confirmNickname() {
-    identity.setNickname(nicknameDraft.value || '训练员');
+    const value = String(nicknameDraft.value || '').trim();
+    if (!identity.validateNickname(value)) {
+      nicknameError.value = '请输入 1–8 个中文、字母或数字，不含空格和符号。';
+      return;
+    }
+    if (!value) {
+      nicknameError.value = '请输入昵称。';
+      return;
+    }
+    identity.setNickname(value);
     nicknamePrompt.value = false;
     if (pendingRoomAction) { const fn = pendingRoomAction; pendingRoomAction = null; fn(); }
   }
@@ -224,6 +238,9 @@ export function createRoomController({
           clearInterval(roomTimer);
           audio.stop();
           playBattleSfx('finish');
+        roomFinishIntro.value = true;
+        clearTimeout(roomFinishTimer);
+        roomFinishTimer = window.setTimeout(() => { roomFinishIntro.value = false; }, 1100);
           roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
         }
       },
@@ -239,6 +256,11 @@ export function createRoomController({
     });
   }
 
+  function skipRoomFinish() {
+    roomFinishIntro.value = false;
+    clearTimeout(roomFinishTimer);
+  }
+
   function createRaceRoom() {
     ensureIdentityThen(async () => {
       try {
@@ -250,7 +272,7 @@ export function createRoomController({
           capacity: roomCreate.capacity,
           answerMode: roomCreate.answerMode,
           timeLimit: roomCreate.timeLimit,
-          nickname: userIdentity.value.nickname || '训练员',
+          nickname: userIdentity.value.nickname || '游客',
           avatarUrl: userIdentity.value.avatarUrl || '',
         });
         const nextStats = { ...profile.stats, roomsHosted: (profile.stats?.roomsHosted || 0) + 1 };
@@ -269,7 +291,7 @@ export function createRoomController({
         const data = await api.createPracticeRoom({
           kind: 'race', mode: activeMode.value, count: roomCreate.count,
           answerMode: roomCreate.answerMode, timeLimit: roomCreate.timeLimit,
-          nickname: userIdentity.value.nickname || '训练员',
+          nickname: userIdentity.value.nickname || '游客',
         });
         attachRoom(data);
       } catch (e) { showToast(e.message || '创建陪练房失败'); }
@@ -285,7 +307,7 @@ export function createRoomController({
         const data = await api.joinRoom({
           room: clean,
           spectator: Boolean(spectate),
-          nickname: userIdentity.value.nickname || '训练员',
+          nickname: userIdentity.value.nickname || '游客',
           avatarUrl: userIdentity.value.avatarUrl || '',
         });
         if (spectate) {
@@ -347,13 +369,15 @@ export function createRoomController({
 
   function dispose() {
     clearInterval(roomTimer);
+    clearTimeout(roomFinishTimer);
     unsubscribeRoom?.();
   }
 
   return {
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady,
-    spectatorMuted, roomCreate, nicknameDraft, nicknamePrompt,
+    roomFinishIntro,
+    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, createPracticeRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, dispose,
+    createRaceRoom, createPracticeRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
   };
 }

@@ -7,7 +7,8 @@ const prepareWaitMs = 8_000;
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 function nickname(value) {
-  return (typeof value === 'string' ? value.trim().replace(/[\p{Cc}\p{Cf}]/gu, '') : '').slice(0, 24) || '训练员';
+  const clean = typeof value === 'string' ? value.trim() : '';
+  return /^[\p{L}\p{N}]{1,8}$/u.test(clean) ? clean : '游客';
 }
 
 function distanceFor(correct, elapsedMs, limit, streak) {
@@ -67,7 +68,7 @@ function createRooms({ store, guard, now }) {
         ? self.round?.public ?? null : null,
       answerStatus: self.result?.rejection ?? null,
       lastResult: self.lastResult ?? null,
-      lastRound: room.lastRound ?? null, winner: room.winner ?? null,
+      lastRound: room.lastRound ?? null, roundHistory: room.history ?? [], winner: room.winner ?? null,
     };
   }
 
@@ -101,7 +102,7 @@ function createRooms({ store, guard, now }) {
     do { code = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join(''); }
     while (rooms.has(code));
     const room = { ...settings, code, host: owner.key, members: new Map(), listeners: new Map(), status: 'waiting',
-      goalMeters: settings.config.count * 235, version: 0, index: 0, touchedAt: now() };
+      goalMeters: settings.config.count * 235, version: 0, index: 0, history: [], touchedAt: now() };
     rooms.set(code, room);
     addMember(room, owner, input.nickname, 'player');
     if (room.practice) {
@@ -239,7 +240,7 @@ function createRooms({ store, guard, now }) {
       const result = person.result ?? { correct: false, elapsedMs: limit * 1000 };
       person.lastResult = {
         questionId: room.question.id, ...result,
-        ...(!person.bot && result.answers?.length && !result.rejection ? {
+        ...(!person.bot && !result.rejection && (result.answers?.length || result.timedOut) ? {
           expected: room.question.correct, detail: guard.reveal(person.round, store.detail),
         } : {}),
       };
@@ -248,11 +249,12 @@ function createRooms({ store, guard, now }) {
       person.spurt = person.streak >= 3;
       person.deltaMeters = mediaFailed ? 0 : distanceFor(result.correct, result.elapsedMs, limit, person.streak);
       person.meters += person.deltaMeters;
-      return { id: person.id, correct: result.correct, elapsedMs: result.elapsedMs,
+      return { id: person.id, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
         expected: room.question.correct, detail: person.lastResult.detail ?? null,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
     });
     room.lastRound = { round: room.index, outcomes };
+    room.history.push(room.lastRound);
     if (room.index < room.config.count) return nextRound(room, room.readyProtocol === true);
     const [first, second] = lineup.sort((a, b) => b.meters - a.meters);
     finish(room, first && first.meters !== second?.meters ? first.id : null);
@@ -281,7 +283,7 @@ function createRooms({ store, guard, now }) {
       case 'submit': {
         if (room.status !== 'running' || room.phase !== 'playing' || member.role !== 'player') fail(409, 'round_not_running');
         member.result = guard.submit(member.round, input, owner, member);
-        if (players(room).every(person => person.result)) settle(room);
+        if (room.practice || players(room).every(person => person.result)) settle(room);
         else publish(room);
         return snapshot(room, owner);
       }

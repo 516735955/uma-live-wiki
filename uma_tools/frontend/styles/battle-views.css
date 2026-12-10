@@ -46,7 +46,7 @@
   border-radius: 50%;
   background: var(--key, var(--turf));
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
   display: inline-grid;
   place-items: center;
@@ -83,7 +83,7 @@
   gap: 2px;
 }
 .bg-choice-title { font-size: 15px; font-weight: 850; color: var(--ink-1); }
-.bg-choice-sub { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.bg-choice-sub { font-size: 14px; font-weight: 600; color: var(--ink-3); }
 .bg-choice-bar { position: absolute; right: 0; top: 0; bottom: 0; width: 5px; }
 
 /* Blind Input */
@@ -118,7 +118,7 @@
   border-radius: 999px;
   background: var(--turf-soft);
   color: var(--turf-deep);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
@@ -161,8 +161,8 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-blind-opt:hover { background: var(--turf-soft); }
 .bg-blind-opt img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 2px solid var(--turf); flex-shrink: 0; }
 .bg-blind-opt img.is-cover { border-radius: 6px; border: 1px solid var(--edge); }
-.bg-blind-opt strong { font-size: 13.5px; font-weight: 800; }
-.bg-blind-opt span { margin-left: auto; font-size: 11.5px; color: var(--ink-3); max-width: 40%; }
+.bg-blind-opt strong { font-size: 14px; font-weight: 800; }
+.bg-blind-opt span { margin-left: auto; font-size: 14px; color: var(--ink-3); max-width: 40%; }
 
 /* ==================== MULTIPLAYER, RANK, ACHIEVEMENTS, RESULTS ==================== */
 .bg-multi-grid {
@@ -199,18 +199,24 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   gap: 10px;
 }
 .bg-room-code { font-weight: 900; color: var(--turf); }
-.bg-room-meta { margin-right: auto; font-size: 13px; color: var(--ink-2); }
+.bg-room-meta { margin-right: auto; font-size: 14px; color: var(--ink-2); }
 .bg-room-launches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* Race Broadcast Room */
 .bg-room-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.bg-room-finish-intro { position: absolute; inset: 0; z-index: 8; display: grid; place-content: center; gap: 8px; border: 0; color: #fff; background: rgba(12, 16, 32, .78); backdrop-filter: blur(5px); cursor: pointer; }
+.bg-room-finish-intro strong { font-size: clamp(28px, 5vw, 56px); letter-spacing: .08em; }
+.bg-room-finish-intro span:last-child { color: var(--ink-2); font-size: 12px; }
+.bg-room-finish-track { width: min(360px, 60vw); height: 5px; overflow: hidden; background: rgba(255,255,255,.18); border-radius: 99px; }
+.bg-room-finish-track i { display: block; width: 100%; height: 100%; background: var(--turf-hi); transform-origin: left; animation: bg-room-finish-progress 1.1s linear both; }
+@keyframes bg-room-finish-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .bg-room-top { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .bg-room-meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 .bg-rule-pill {
   padding: 4px 10px;
   border-radius: 8px;
   background: var(--bg-card-2);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink-2);
   white-space: nowrap;
@@ -235,7 +241,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   display: flex;
   justify-content: space-between;
   padding: 0 70px 2px 46px;
-  font-size: 10.5px;
+  font-size: 14px;
   font-weight: 900;
   color: var(--ink-3);
 }
@@ -244,7 +250,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   height: 26px;
   border-radius: 7px;
   background: var(--bg-card-2);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 900;
   display: grid;
   place-items: center;
@@ -266,11 +272,11 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   overflow: visible;
 }
 .bg-turf-lane.spurt .bg-turf-bar { background: linear-gradient(90deg, #ff7a18, #ffc233); box-shadow: 0 0 12px rgba(255, 138, 24, 0.45); }
-.bg-turf-runner { display: inline-flex; align-items: center; gap: 5px; color: #fff; font-size: 12px; max-width: 100%; }
+.bg-turf-runner { display: inline-flex; align-items: center; gap: 5px; color: #fff; font-size: 14px; max-width: 100%; }
 .bg-turf-runner img { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #fff; object-fit: cover; flex-shrink: 0; }
-.bg-turf-stat { text-align: right; font-size: 12px; line-height: 1.15; }
-.bg-turf-stat em { display: block; font-style: normal; color: var(--gold); font-weight: 900; font-size: 11px; }
-.bg-turf-stat span { display: block; color: var(--ink-3); font-size: 10.5px; }
+.bg-turf-stat { text-align: right; font-size: 14px; line-height: 1.15; }
+.bg-turf-stat em { display: block; font-style: normal; color: var(--gold); font-weight: 900; font-size: 14px; }
+.bg-turf-stat span { display: block; color: var(--ink-3); font-size: 14px; }
 .bg-turf-delta { color: var(--turf-hi) !important; animation: bg-turf-delta 700ms ease both; }
 @keyframes bg-turf-delta { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -278,13 +284,18 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-podium-list { width: min(420px, 100%); display: flex; flex-direction: column; gap: 6px; }
 .bg-podium-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--bg-card-2); }
 .bg-podium-row strong { flex: 1; }
+.bg-room-review { width: min(720px, 100%); max-height: 34vh; overflow: auto; padding: 10px; border-top: 1px solid var(--edge); }
+.bg-room-review h4 { margin: 0 0 8px; }
+.bg-room-review-round { display: grid; grid-template-columns: 38px 1fr; gap: 6px 10px; padding: 7px 0; border-bottom: 1px solid var(--edge); }
+.bg-room-review-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bg-room-review-row strong { min-width: 64px; }
 
 /* Leaderboard */
 .bg-rank-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.bg-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.bg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .bg-table th, .bg-table td { padding: 9px 10px; border-bottom: 1px solid var(--edge); text-align: left; white-space: nowrap; }
-.bg-table th { font-size: 12px; color: var(--ink-3); position: sticky; top: 0; background: var(--bg-card); }
-.bg-empty { padding: 36px 12px; text-align: center; font-size: 13.5px; font-weight: 700; color: var(--ink-3); }
+.bg-table th { font-size: 14px; color: var(--ink-3); position: sticky; top: 0; background: var(--bg-card); }
+.bg-empty { padding: 36px 12px; text-align: center; font-size: 14px; font-weight: 700; color: var(--ink-3); }
 .bg-empty.is-sm { padding: 14px 8px; }
 
 /* Achievements */
@@ -309,9 +320,9 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-trophy-rank { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
 .bg-trophy-stat { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .bg-trophy-stat strong { font-size: 15px; font-weight: 900; }
-.bg-trophy-stat span { font-size: 12px; color: var(--ink-2); }
+.bg-trophy-stat span { font-size: 14px; color: var(--ink-2); }
 .bg-trophy-canvas { flex: 1; min-height: 180px; }
-.bg-trophy-hint { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+.bg-trophy-hint { text-align: center; font-size: 14px; font-weight: 700; color: var(--ink-3); }
 
 .bg-ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
 .bg-ach-card {
@@ -323,9 +334,9 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 }
 .bg-ach-card.unlocked { opacity: 1; background: var(--bg-elevated); border-color: var(--turf); }
 .bg-ach-card.unlocked.fun { border-color: var(--gold); }
-.bg-ach-top { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; margin-bottom: 3px; }
-.bg-ach-top span { font-size: 11.5px; color: var(--ink-3); flex-shrink: 0; }
-.bg-ach-card p { margin: 0 0 8px; font-size: 11.5px; color: var(--ink-2); }
+.bg-ach-top { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; margin-bottom: 3px; }
+.bg-ach-top span { font-size: 14px; color: var(--ink-3); flex-shrink: 0; }
+.bg-ach-card p { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); }
 .bg-ach-bar { height: 5px; border-radius: 999px; background: var(--edge); overflow: hidden; }
 .bg-ach-bar i { display: block; height: 100%; background: var(--turf); }
 .bg-ach-card.fun .bg-ach-bar i { background: var(--gold); }
@@ -351,20 +362,20 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   gap: 14px;
 }
 .bg-share-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.bg-share-kicker { font-size: 10px; font-weight: 900; letter-spacing: 0.1em; color: var(--turf); }
+.bg-share-kicker { font-size: 14px; font-weight: 900; letter-spacing: 0.1em; color: var(--turf); }
 .bg-share-head h2 { margin: 2px 0 0; font-size: 18px; font-weight: 900; }
 .bg-rank-badge { position: relative; flex-shrink: 0; }
 .bg-rank-badge img { width: 64px; height: 64px; object-fit: contain; display: block; }
 .bg-formula-i {
   position: absolute; top: -4px; right: -4px; width: 20px; height: 20px; border-radius: 50%;
-  border: 1.5px solid var(--edge); background: var(--bg-card); font-size: 11px; font-weight: 900; cursor: pointer;
+  border: 1.5px solid var(--edge); background: var(--bg-card); font-size: 14px; font-weight: 900; cursor: pointer;
 }
-.bg-formula-pop { padding: 7px 10px; border-radius: 9px; background: var(--bg-card-2); font-size: 11.5px; color: var(--ink-2); }
+.bg-formula-pop { padding: 7px 10px; border-radius: 9px; background: var(--bg-card-2); font-size: 14px; color: var(--ink-2); }
 .bg-share-metrics { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .bg-big-score { font-size: 46px; font-weight: 950; letter-spacing: -0.04em; color: var(--turf); line-height: 1; }
 .bg-mini-stats { display: flex; gap: 14px; }
 .bg-mini-stats > div { display: flex; flex-direction: column; }
-.bg-mini-stats span { font-size: 11px; color: var(--ink-3); }
+.bg-mini-stats span { font-size: 14px; color: var(--ink-3); }
 .bg-mini-stats strong { font-size: 15px; font-weight: 900; }
 .bg-wordle-blocks { display: flex; flex-wrap: wrap; gap: 5px; }
 .bg-wordle-blocks i { width: 15px; height: 15px; border-radius: 4px; }
@@ -377,22 +388,22 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-result-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .bg-res-top-pair { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 12px; height: 150px; flex-shrink: 0; }
 .bg-chart-panel, .bg-conf-panel { padding: 12px 14px; display: flex; flex-direction: column; min-height: 0; }
-.bg-chart-panel h3, .bg-conf-panel h3 { font-size: 13px; margin: 0 0 8px; }
+.bg-chart-panel h3, .bg-conf-panel h3 { font-size: 14px; margin: 0 0 8px; }
 .bg-chart-bars { flex: 1; display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; }
 .bg-chart-col { flex: 1; min-width: 24px; max-width: 44px; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.bg-chart-val { font-size: 10px; font-weight: 800; color: var(--ink-2); }
+.bg-chart-val { font-size: 14px; font-weight: 800; color: var(--ink-2); }
 .bg-chart-track { flex: 1; width: 100%; border-radius: 5px; background: var(--bg-card-2); display: flex; align-items: flex-end; overflow: hidden; }
 .bg-chart-track i { width: 100%; border-radius: 5px 5px 0 0; }
 .bg-chart-col.ok .bg-chart-track i { background: var(--ok); }
 .bg-chart-col.bad .bg-chart-track i { background: var(--bad); }
-.bg-chart-idx { font-size: 10px; color: var(--ink-3); }
+.bg-chart-idx { font-size: 14px; color: var(--ink-3); }
 
 .bg-conf-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
-.bg-conf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; padding: 4px 8px; border-radius: 7px; background: var(--bg-card-2); }
+.bg-conf-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; padding: 4px 8px; border-radius: 7px; background: var(--bg-card-2); }
 .bg-conf-row strong { white-space: nowrap; flex-shrink: 0; color: var(--ink-1); }
 
 .bg-review-panel { flex: 1; min-height: 0; padding: 12px 14px; }
-.bg-review-panel h3 { font-size: 13px; margin: 0 0 8px; }
+.bg-review-panel h3 { font-size: 14px; margin: 0 0 8px; }
 .bg-review-list { display: flex; flex-direction: column; gap: 7px; }
 .bg-review-row {
   padding: 8px 10px;
@@ -405,11 +416,11 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 }
 .bg-review-row.ok { border-left-color: var(--ok); }
 .bg-review-row.bad { border-left-color: var(--bad); }
-.bg-rv-no { font-size: 12px; font-weight: 900; color: var(--ink-3); width: 24px; flex-shrink: 0; }
+.bg-rv-no { font-size: 14px; font-weight: 900; color: var(--ink-3); width: 24px; flex-shrink: 0; }
 .bg-rv-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
 .bg-rv-av { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .bg-rv-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.bg-rv-title { font-size: 13px; font-weight: 800; }
+.bg-rv-title { font-size: 14px; font-weight: 800; }
 .bg-rv-links { display: flex; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 
 /* Toast, Alert, Modal */
@@ -423,7 +434,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   border-radius: 999px;
   background: var(--ink-1);
   color: var(--bg-card);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
   box-shadow: var(--shadow-float);
@@ -436,7 +447,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   background: var(--bad-soft);
   border: 1.5px solid var(--bad);
   color: var(--bad);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   display: flex;
   justify-content: space-between;
@@ -448,6 +459,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
 .bg-modal { width: min(360px, 100%); padding: 18px; border-radius: 16px; border: 2px solid var(--edge); background: var(--bg-card); box-shadow: var(--shadow-float); display: flex; flex-direction: column; gap: 12px; }
 .bg-modal-head { display: flex; align-items: center; justify-content: space-between; }
 .bg-modal-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.bg-modal-error { margin: -4px 0 0; color: #ff6b88; font-size: 13px; line-height: 1.4; }
 .bg-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* Animations */
@@ -464,22 +476,22 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-topbar { height: 48px; padding: 0 8px; gap: 5px; }
   .bg-top-left, .bg-top-right { gap: 5px; }
   .bg-brand strong, .bg-fs-hide-sm, .bg-user-name, .bg-exit-label, .bg-hide-sm { display: none; }
-  .bg-pill-btn { height: 30px; padding: 0 9px 0 7px; font-size: 12px; }
+  .bg-pill-btn { height: 30px; padding: 0 9px 0 7px; font-size: 14px; }
   .bg-exit-btn { width: 30px; padding: 0; justify-content: center; flex-shrink: 0; }
   .bg-icon-btn { width: 30px; height: 30px; }
   .bg-icon-btn svg { width: 15px; height: 15px; }
   .bg-user-chip { height: 30px; padding: 0 3px; }
   .bg-stage-badge { gap: 5px; overflow: hidden; }
-  .bg-gate-pill { height: 26px; padding: 0 7px; font-size: 11.5px; flex-shrink: 0; }
-  .bg-mode-tag { font-size: 12px; min-width: 0; }
-  .bg-chorus-tag { height: 24px; padding: 0 6px; font-size: 11px; flex-shrink: 0; }
-  .bg-lives-tag { font-size: 11.5px; flex-shrink: 0; }
+  .bg-gate-pill { height: 26px; padding: 0 7px; font-size: 14px; flex-shrink: 0; }
+  .bg-mode-tag { font-size: 14px; min-width: 0; }
+  .bg-chorus-tag { height: 24px; padding: 0 6px; font-size: 14px; flex-shrink: 0; }
+  .bg-lives-tag { font-size: 14px; flex-shrink: 0; }
   .bg-hud-scores { gap: 4px; }
   .bg-stat-box { height: 28px; padding: 0 7px; gap: 3px; border-radius: 8px; }
-  .bg-stat-box span { font-size: 10px; }
-  .bg-stat-box strong { font-size: 13px; }
+  .bg-stat-box span { font-size: 14px; }
+  .bg-stat-box strong { font-size: 14px; }
   .bg-tabs { position: fixed; left: 10px; right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); z-index: 40; width: auto; }
-  .bg-tabs button { height: 40px; font-size: 12.5px; }
+  .bg-tabs button { height: 40px; font-size: 14px; }
 
   .bg-viewport { padding: 4px 12px 58px; }
   .bg-arena-shell, .bg-result-grid, .bg-room-shell { padding-bottom: 0; }
@@ -497,12 +509,12 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   }
   .bg-oshi-stage { order: -1; flex: 1; min-height: 152px; max-height: 224px; height: auto; justify-content: center; }
   .bg-oshi-halo { width: 156px; height: 156px; }
-  .bg-oshi-plaque { bottom: 2px; left: 50%; transform: translateX(-50%); padding: 3px 12px; font-size: 11.5px; }
+  .bg-oshi-plaque { bottom: 2px; left: 50%; transform: translateX(-50%); padding: 3px 12px; font-size: 14px; }
   .bg-console-card { flex: 0 0 auto; padding: 14px; gap: 10px; justify-content: flex-start; }
   .bg-kicker { display: none; }
   .bg-hero-switch button { height: 40px; font-size: 14.5px; }
   .bg-sub-slot { height: 34px; }
-  .bg-source-pills button, .bg-song-note { height: 34px; font-size: 12.5px; }
+  .bg-source-pills button, .bg-song-note { height: 34px; font-size: 14px; }
   .bg-play-row, .bg-play-card { height: 46px; font-size: 14px; }
   .bg-settings-box { padding: 8px 10px; gap: 6px; }
   .bg-set-row { height: 32px; }
@@ -520,10 +532,10 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-disc-ring { width: 78px; height: 78px; padding: 4px; }
   .bg-disc-core { width: 44px; height: 44px; }
   .bg-disc-core strong { font-size: 15.5px; }
-  .bg-listen-status strong { font-size: 13.5px; }
-  .bg-listen-status span { font-size: 11px; }
+  .bg-listen-status strong { font-size: 14px; }
+  .bg-listen-status span { font-size: 14px; }
   .bg-viz-canvas { height: 56px; }
-  .bg-tool-pill { height: 30px; padding: 0 10px; font-size: 11.5px; }
+  .bg-tool-pill { height: 30px; padding: 0 10px; font-size: 14px; }
 
   .bg-deck-reveal {
     display: grid;
@@ -539,13 +551,13 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-rev-main, .bg-dlg-box { overflow: visible; gap: 4px; }
   .bg-rev-head { flex-wrap: wrap; gap: 3px 6px; }
   .bg-rev-title { font-size: 14px; width: 100%; }
-  .bg-rev-quote { padding: 4px 8px; font-size: 11.5px; white-space: normal; }
+  .bg-rev-quote { padding: 4px 8px; font-size: 14px; white-space: normal; }
   .bg-dlg-lines { padding: 5px 8px; max-height: none; }
-  .bg-dlg-jp { font-size: 11.5px; }
-  .bg-dlg-zh { font-size: 11px; }
+  .bg-dlg-jp { font-size: 14px; }
+  .bg-dlg-zh { font-size: 14px; }
   .bg-rev-links { flex-wrap: wrap; overflow: visible; gap: 4px; }
-  .bg-deck-reveal .bg-chip { height: 22px; padding: 0 7px; font-size: 10.5px; }
-  .bg-next-btn { grid-column: 1 / -1; width: 100%; height: 36px; font-size: 13.5px; }
+  .bg-deck-reveal .bg-chip { height: 22px; padding: 0 7px; font-size: 14px; }
+  .bg-next-btn { grid-column: 1 / -1; width: 100%; height: 36px; font-size: 14px; }
 
   .bg-choices { grid-template-columns: 1fr; gap: 8px; }
   .bg-choice { height: 56px; padding: 0 11px; gap: 9px; }
@@ -564,14 +576,24 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
      the result remains auditable without forcing a desktop-width layout. */
   .bg-res-top-pair { display: grid; grid-template-columns: 1fr; gap: 8px; height: auto; }
   .bg-chart-panel { min-height: 158px; padding: 10px 12px; }
-  .bg-chart-panel h3 { font-size: 12px; margin-bottom: 6px; }
+  .bg-chart-panel h3 { font-size: 14px; margin-bottom: 6px; }
   .bg-chart-bars { min-height: 108px; overflow-x: auto; justify-content: flex-start; }
   .bg-chart-col { min-width: 22px; }
   .bg-share-card { padding: 12px 14px; gap: 8px; }
   .bg-big-score { font-size: 34px; }
   .bg-rank-badge img { width: 48px; height: 48px; }
   .bg-rank-filters { gap: 5px; }
-  .bg-seg button { padding: 0 8px; font-size: 11.5px; }
+  .bg-seg button { padding: 0 8px; font-size: 14px; }
+}
+
+@media (max-width: 720px) {
+  .bg-listen-status { flex-wrap: wrap; gap: 2px 7px; }
+  .bg-deck-listen { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px 12px; }
+  .bg-listen-tools { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
+  .bg-listen-tools button { min-height: 38px; }
+  .bg-listen-center { height: auto; }
+  .bg-console-card { margin-bottom: 5px; }
+  .bg-track-bed .bg-milepost:nth-last-child(2)::before { height: 9px; margin-top: -9px; }
 }
 
 @media (max-width: 768px) and (max-height: 740px) {
@@ -579,4 +601,37 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-app { --pet-height: 104px; }
   .bg-stage-deck { min-height: 170px; }
   .bg-choice { height: 50px; }
+}
+
+/* A full-body stage keeps its dimensions independent of the WebGL drawing buffer. */
+.bg-trophy-scene { position: relative; width: 100%; height: clamp(176px, 32vh, 330px); align-self: center; margin: auto 0; }
+.bg-trophy-canvas, .bg-trophy-frames { position: absolute; inset: 0; min-height: 0; }
+.bg-trophy-canvas canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.bg-trophy-frames { display: flex; align-items: center; justify-content: center; }
+.bg-trophy-frames img { width: 33.333%; max-height: 100%; object-fit: contain; }
+.bg-trophy-card, .bg-console-card { border-width: 1px; background: linear-gradient(135deg, var(--bg-card), color-mix(in srgb, var(--bg-card) 90%, var(--sky))); }
+.bg-lobby-grid { position: relative; isolation: isolate; }
+.bg-oshi-stage::before, .bg-oshi-stage::after { content: ''; position: absolute; border: 1px solid color-mix(in srgb, var(--turf) 25%, transparent); border-radius: 50%; width: 74%; height: 25%; transform: rotate(-15deg); pointer-events: none; }
+.bg-oshi-stage::after { width: 88%; height: 34%; opacity: .42; }
+.bg-oshi-stage::before, .bg-oshi-stage::after, .bg-oshi-halo { z-index: -1; }
+.bg-dlg-jp, .bg-dlg-zh, .bg-rv-title { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.bg-rev-main, .bg-dlg-box, .bg-review-row, .bg-rv-info { min-width: 0; }
+.bg-arena-shell { min-height: max-content; padding-top: 14px; }
+.bg-compare-bar { flex-wrap: wrap; }
+.bg-deck-reveal .bg-chip { min-height: 28px; height: auto; }
+.bg-trophy-stat span, .bg-verdict-pill { line-height: 1.45; }
+@media (max-width: 720px) {
+  .bg-lobby-grid { flex: 0 0 auto; }
+  .bg-arena-shell { gap: 10px; }
+  .bg-arena-upper { height: auto; }
+  .bg-stage-deck { min-width: 0; }
+  .bg-deck-reveal { height: auto; flex-wrap: wrap; }
+  .bg-deck-reveal .bg-next-btn { flex: 1 1 100%; }
+  .bg-trophy-scene { height: clamp(150px, 26vh, 235px); }
+  .bg-tabs button { min-height: 44px; }
+  .bg-solo-track { padding: 20px 3px 15px; gap: 12px; }
+  .bg-solo-track > strong { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-track-runner, .bg-track-runner img { animation: none !important; transition: none; }
 }
