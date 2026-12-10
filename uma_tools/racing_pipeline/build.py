@@ -2565,9 +2565,12 @@ def build():
                         if target in card_ranges and alias not in catalog['cards'] and not catalog['lookup'].get(alias, {}).get('prototype_id')}
         card_index = {'version': version, 'ranges': {'cards': card_ranges}, 'aliases': card_aliases, 'lookup':catalog['lookup']}
         write_text(DATA/'racing/card_index.json', json.dumps(card_index, ensure_ascii=False, separators=(',', ':'))+'\n')
+        directory_json, directory_index = serialize_racing_details(
+            {'lists': list_directories(catalog)}, version, 'version', ('lists',))
+        detail_index['directories'] = directory_index['ranges']['lists']
+        detail_index['legacy_cards'] = catalog.get('legacy_cards', {})
+        write_text(DATA/'racing/directory_index.json', directory_json)
         write_text(DATA/'racing/detail_index.json', json.dumps(detail_index, ensure_ascii=False, separators=(',', ':'))+'\n')
-        write_text(DATA/'racing/directory_index.json', json.dumps({'version':version, 'lists':list_directories(catalog)},
-                   ensure_ascii=False, separators=(',', ':'))+'\n')
     write_text(DATA/'racing/catalog.json',serialized)
     print({key:len(value) for key,value in catalog.items()})
 

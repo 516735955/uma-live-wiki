@@ -5,6 +5,7 @@ const SearchText = require('./search-text');
 const { racingKinds } = require('./editorial-overrides');
 const KINDS = new Set(['events','races','people','farms','clubs','courses','cards','horses']);
 const DIRECTORY_KINDS = new Set(['events','races','people','farms','clubs','courses']);
+const INDEX_MISS = Symbol('indexed entity is absent');
 const GRADE_ORDER = ['GI','GII','GIII','JpnI','JpnII','JpnIII','L','地方重赏','OP','特别赛','条件赛','新马·未胜利'];
 const normalize = value => SearchText.normalize(value).replace(/骑师/g,'骑手').replace(/竞马场/g,'赛马场').replace(/(?:经营)?集团/g,'经营集团');
 const own = (map, key) => map && typeof key === 'string' && Object.hasOwn(map,key) ? map[key] : null;
@@ -95,6 +96,44 @@ async function loadRacingIndex(file, cardsFile, cardFile, indexName) {
   } finally { if (!cardFile) await handle.close(); }
 }
 
+async function readJsonRange(file, size, range) {
+  if (!Array.isArray(range) || range.length !== 2 || !range.every(Number.isSafeInteger)) return null;
+  const [start, length] = range;
+  if (start < 0 || length <= 0 || length > 64 * 1024 * 1024 || start + length > size) return null;
+  const buffer = Buffer.alloc(length);
+  let count = 0;
+  while (count < length) {
+    const { bytesRead } = await file.read(buffer, count, length - count, start + count);
+    if (!bytesRead) return null;
+    count += bytesRead;
+  }
+  return JSON.parse(buffer.toString('utf8'));
+}
+
+async function loadDirectory(filename, index, kind, signature) {
+  const file = await fs.promises.open(filename, 'r');
+  try {
+    let value;
+    if (index.directories) {
+      const prefix = Buffer.alloc(64);
+      await file.read(prefix, 0, prefix.length, 0);
+      if (!prefix.toString().startsWith('{"version":' + index.version + ',')) return null;
+      const { size } = await file.stat();
+      value = {};
+      // Race searches also match the names and aliases of the parent series.
+      for (const key of kind === 'races' ? ['races', 'events'] : [kind]) {
+        value[key] = await readJsonRange(file, size, index.directories[key]);
+        if (!isMap(value[key])) return null;
+      }
+    } else {
+      const legacy = JSON.parse(await file.readFile('utf8'));
+      if (legacy.version !== index.version || !isMap(legacy.lists?.[kind])) return null;
+      value = legacy.lists;
+    }
+    return {signature, value, searchFields:new WeakMap(), facets:new Map(), directories:new Map()};
+  } finally { await file.close(); }
+}
+
 class RacingStore {
   constructor(directory) { this.file = path.join(directory,'racing','catalog.json'); this.cardsFile = path.join(directory,'racing','cards.json'); this.snapshot = null; this.loading = null; }
   async indexedDetail(kind, id, node = null) {
@@ -107,10 +146,10 @@ class RacingStore {
       if (kind === 'cards') cardFile = await fs.promises.open(this.cardsFile, 'r');
       const [catalog, cards] = await Promise.all([file.stat(), cardFile ? cardFile.stat() : fs.promises.stat(this.cardsFile)]);
       const signature = [catalog.mtimeMs,catalog.size,cards.mtimeMs,cards.size].join(':');
-      const slot = directory ? 'directoryIndex' : cardFile ? 'cardIndex' : 'detailIndex';
+      const slot = cardFile ? 'cardIndex' : 'detailIndex';
       let cache = this[slot];
       if (cache?.signature !== signature) {
-        const name = directory ? 'directory_index.json' : cardFile ? 'card_index.json' : 'detail_index.json';
+        const name = cardFile ? 'card_index.json' : 'detail_index.json';
         cache = this[slot] = {signature, pending:loadRacingIndex(file, this.cardsFile, cardFile, name)};
       }
       let index;
@@ -119,34 +158,40 @@ class RacingStore {
         throw error;
       }
       if (directory) {
-        if (!cache.snapshot && index && [...DIRECTORY_KINDS].every(key => isMap(index.lists?.[key]))) {
-          cache.snapshot = {signature, value:index.lists, searchFields:new WeakMap(), facets:new Map(), directories:new Map()};
+        if (!index) return null;
+        cache.directories ||= new Map();
+        if (!cache.directories.has(kind)) {
+          const filename = path.join(path.dirname(this.file), 'directory_index.json');
+          cache.directories.set(kind, loadDirectory(filename, index, kind, signature));
         }
-        return cache.snapshot || null;
+        try {
+          const result = await cache.directories.get(kind);
+          if (!result) cache.directories.delete(kind);
+          return result;
+        } catch (error) {
+          cache.directories.delete(kind);
+          throw error;
+        }
       }
       if (kind === 'hub') return index?.hub ? {value:index.hub,signature} : null;
       if (kind === 'awards' && cache.awards) return {value:cache.awards,signature};
       if (kind === 'cards') {
         const entry = own(index?.lookup, node || id);
         if (entry?.prototype_id) return {build_id:signature, prototype_id:entry.prototype_id};
-        if (node && !entry?.horse_id) return null;
+        if (node && !entry?.horse_id) return isMap(index?.lookup) ? INDEX_MISS : null;
         if (node) id = entry.horse_id;
       }
       const aliases = cardFile ? index?.aliases : own(index?.aliases, kind);
       const canonical = own(aliases, id) || id;
-      const range = kind === 'awards' ? index?.sections?.awards : own(own(index?.ranges, kind), canonical);
-      if (!Array.isArray(range) || range.length !== 2 || !range.every(Number.isSafeInteger)) return null;
-      const [start, length] = range;
-      const source = cardFile || file;
-      if (start < 0 || length <= 0 || length > 8 * 1024 * 1024 || start + length > (cardFile ? cards : catalog).size) return null;
-      const buffer = Buffer.alloc(length);
-      let count = 0;
-      while (count < length) {
-        const {bytesRead} = await source.read(buffer, count, length-count, start+count);
-        if (!bytesRead) return null;
-        count += bytesRead;
+      const ranges = own(index?.ranges, kind);
+      if (id && isMap(ranges) && !Object.hasOwn(ranges, canonical)) {
+        if (kind !== 'horses') return INDEX_MISS;
+        if (!isMap(index.legacy_cards)) return null;
+        const redirect = own(index.legacy_cards, id);
+        return redirect ? {build_id:signature, ...redirect} : INDEX_MISS;
       }
-      const item = JSON.parse(buffer.toString('utf8'));
+      const range = kind === 'awards' ? index?.sections?.awards : own(ranges, canonical);
+      const item = await readJsonRange(cardFile || file, (cardFile ? cards : catalog).size, range);
       if (kind === 'awards') {
         if (!Array.isArray(item) || !item.length) return null;
         const value = {japan_honors:item};
@@ -205,6 +250,8 @@ class RacingStore {
 
   async query(params, { editorial = this.editorial, state = editorial?.snapshot() } = {}) {
     const kind = params.get('kind') || 'events';
+    if (!KINDS.has(kind) && kind !== 'hub' && kind !== 'awards') return null;
+    if ((kind === 'horses' || kind === 'cards') && !params.get('id') && !(kind === 'cards' && params.get('node'))) return null;
     const year = kind === 'races' && /^\d{4}$/.test(params.get('year')) ? params.get('year') : '';
     const entityKind = own(racingKinds, kind);
     const prepareItem = item => {
@@ -213,7 +260,8 @@ class RacingStore {
       return kind === 'events' && !detail.grade ? { ...detail, grade: inferEventGrade(detail) } : detail;
     };
     const direct = await this.indexedDetail(kind, params.get('id'), kind === 'cards' ? params.get('node') : null);
-    if (direct?.prototype_id) return direct;
+    if (direct === INDEX_MISS) return null;
+    if (direct?.prototype_id || direct?.card_id || direct?.race_id) return direct;
     if (direct?.item) return { ...direct, item: prepareItem(direct.item) };
     const snapshot = direct || await this.read();
     const {value,signature,searchFields,facets,directories} = !params.get('id') && DIRECTORY_KINDS.has(kind)

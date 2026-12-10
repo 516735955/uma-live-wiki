@@ -34,6 +34,8 @@ const os = require('os');
   assert.strictEqual(await horses.detail('__proto__'), null);
   assert.strictEqual(await horses.detail('constructor'), null);
   const racing=new RacingStore(directory);
+  assert.strictEqual(await racing.query(new URLSearchParams({kind:'horses',id:'unknown-horse-id'})), null);
+  assert.strictEqual(racing.snapshot, null, 'a missing prototype does not load both full catalogs');
   const horseParams = new URLSearchParams({kind:'horses',id:'naritatoproad'});
   const directPrototype = await racing.query(horseParams);
   const prototypeProse = directPrototype.item.paragraphs.map(part => part.text).join('\n');
@@ -66,6 +68,13 @@ const os = require('os');
   assert.deepStrictEqual((await racing.query(emptyYear)).filters, dated.filters);
   assert.strictEqual(racing.snapshot,null,'searching and filtering directories do not require the full catalog');
   const fullRace = await racing.read();
+  const redirects = new RacingStore(directory);
+  for (const [id, expected] of Object.entries(fullRace.value.legacy_cards)) {
+    const result = await redirects.query(new URLSearchParams({kind:'horses',id}));
+    if (Object.hasOwn(fullRace.value.horses, id)) assert.equal(result.item.id, id);
+    else assert.deepStrictEqual(result, {build_id:fullRace.signature, ...expected});
+  }
+  assert.strictEqual(redirects.snapshot, null, 'old prototype addresses still use the small index');
   assert.deepStrictEqual(directPrototype.item, fullRace.value.horses.naritatoproad,
     'cold indexed prototype detail contains the same paragraphs as the full catalog');
   for (const kind of ['horses','people','events','races','courses','farms','clubs']) {
