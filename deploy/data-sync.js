@@ -163,18 +163,14 @@ function mergeHorseDetails(previous, incoming, live) {
   return result;
 }
 
-function soloSingerIdentity(liveId, singer) {
-  return String(liveId || '') + '|' + String(singer?.audio_path || '');
-}
-
-function mergeSoloSingers(previous = [], incoming = [], live = [], liveId) {
-  const keyed = rows => new Map((Array.isArray(rows) ? rows : []).map(row => [soloSingerIdentity(liveId, row), row]));
+function mergeSoloSingers(previous = [], incoming = [], live = []) {
+  const keyed = rows => new Map(rows.map(row => [row.audio_path, row]));
   const before = keyed(previous), after = keyed(incoming), current = keyed(live);
   const result = [];
   for (const [key, row] of after) {
     const next = merge(before.get(key), row, current.get(key));
-    if (next && Object.hasOwn(row, 'active_segments')) next.active_segments = structuredClone(row.active_segments);
-    if (next !== undefined) result.push(next);
+    if (next !== undefined) result.push(Object.hasOwn(row, 'active_segments')
+      ? { ...next, active_segments: row.active_segments } : next);
   }
   for (const [key, row] of current) if (!before.has(key) && !after.has(key)) result.push(row);
   return result;
@@ -185,8 +181,7 @@ function mergeSoloManifest(previous, incoming, live) {
   const oldSongs = Array.isArray(previous?.songs) ? previous.songs : [];
   const nextSongs = Array.isArray(incoming.songs) ? incoming.songs : [];
   const liveSongs = Array.isArray(live?.songs) ? live.songs : [];
-  const songKey = row => String(row?.live_id || '') + '|' + String(row?.song_id || '');
-  const keyed = rows => new Map(rows.map(row => [songKey(row), row]));
+  const keyed = rows => new Map(rows.map(row => [String(row.live_id), row]));
   const before = keyed(oldSongs), after = keyed(nextSongs), current = keyed(liveSongs);
   const result = [];
   for (const [key, row] of after) {
@@ -198,7 +193,7 @@ function mergeSoloManifest(previous, incoming, live) {
     if (oldBase) delete oldBase.singers;
     if (liveBase) delete liveBase.singers;
     const merged = merge(oldBase, base, liveBase) || base;
-    merged.singers = mergeSoloSingers(old?.singers, row.singers, liveRow?.singers, row.live_id);
+    merged.singers = mergeSoloSingers(old?.singers, row.singers, liveRow?.singers);
     result.push(merged);
   }
   for (const [key, row] of current) if (!before.has(key) && !after.has(key)) result.push(row);
