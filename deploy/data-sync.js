@@ -131,6 +131,38 @@ function merge(previous, incoming, live) {
   return incoming;
 }
 
+function horseParagraphRows(horse, field) {
+  const visible = horse?.[field];
+  if (!Array.isArray(visible)) return [];
+  return visible.map((text, index) => {
+    const ja = horse[field + '_ja']?.[index];
+    const zh = horse[field + '_zh']?.[index];
+    const paired = ja && (text === ja || text === zh);
+    return { id: paired ? ja : text, text, ja: paired ? ja : null, zh: paired ? zh || null : null };
+  });
+}
+
+function mergeHorseDetails(previous, incoming, live) {
+  const result = merge(previous, incoming, live);
+  for (const [id, horse] of Object.entries(incoming)) {
+    if (!previous?.[id] || !live[id] || !result[id]) continue;
+    for (const field of ['intro', 'career', 'retirement', 'breeding', 'blood']) {
+      if (!Array.isArray(horse[field])) continue;
+      const old = horseParagraphRows(previous[id], field);
+      const next = horseParagraphRows(horse, field);
+      if (equal(old, next)) continue;
+      const rows = merge(old, next, horseParagraphRows(live[id], field));
+      result[id][field] = rows.map(row => row.text);
+      for (const language of ['ja', 'zh']) {
+        const key = field + '_' + language;
+        if (rows.some(row => row[language])) result[id][key] = rows.map(row => row[language]);
+        else delete result[id][key];
+      }
+    }
+  }
+  return result;
+}
+
 function write(file, document) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temporary = file + '.deploy.tmp';
@@ -174,7 +206,8 @@ function stage(incomingRoot, previousRoot, liveRoot, candidateRoot) {
       }
       continue;
     }
-    const value = live ? merge(previous?.value, incoming.value, live.value) : incoming.value;
+    const reconcile = name === 'horses_details.js' ? mergeHorseDetails : merge;
+    const value = live ? reconcile(previous?.value, incoming.value, live.value) : incoming.value;
     if (value !== undefined && (!live || !equal(value, live.value))) write(path.join(candidateRoot, name), { ...incoming, value });
   }
   fs.writeFileSync(candidateRoot + '.deleted.json', JSON.stringify(removed));

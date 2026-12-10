@@ -63,13 +63,23 @@ try {
   write(incomingRoot,'uma_tools/img/a.jpg','corrected image');
   write(liveRoot,'uma_tools/img/a.jpg','old image');
   write(liveRoot,'uma_tools/img/runtime.jpg','runtime image');
+  const horse = row => 'window.HORSES_DETAIL = ' + JSON.stringify({h:row}) + ';';
+  write(previousRoot, 'data/horses_details.js', horse({intro:['馬の概要','競走の記録…']}));
+  write(incomingRoot, 'data/horses_details.js', horse({intro:['競走の記録を復元。','馬の概要']}));
+  write(liveRoot, 'data/horses_details.js', horse({
+    intro:['马匹简介','旧赛绩节选','后来补录的经历'], intro_ja:['馬の概要','競走の記録…'], intro_zh:['马匹简介','旧赛绩节选'],
+  }));
   data.stage(path.join(incomingRoot,'data'),path.join(previousRoot,'data'),path.join(liveRoot,'data'),path.join(candidateRoot,'data'));
+  const staged = fs.readFileSync(path.join(candidateRoot, 'data/horses_details.js'), 'utf8');
+  const recovered = JSON.parse(staged.slice(staged.indexOf('=')+1).trim().replace(/;$/, '')).h;
+  assert.deepStrictEqual(recovered.intro, ['競走の記録を復元。','马匹简介','后来补录的经历']);
+  assert.deepStrictEqual(recovered.intro_zh, [null,'马匹简介',null]);
   media.stage(incomingRoot,previousRoot,liveRoot,candidateRoot);
   assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(candidateRoot,'data/albums.json'))),merged);
   assert.strictEqual(fs.readFileSync(path.join(candidateRoot,'data/news_snapshot.json'),'utf8'),'{"live":true}');
   assert.strictEqual(fs.readFileSync(path.join(candidateRoot,'uma_tools/img/a.jpg'),'utf8'),'corrected image');
   assert.strictEqual(fs.readFileSync(path.join(candidateRoot,'uma_tools/img/runtime.jpg'),'utf8'),'runtime image');
-  assert.strictEqual(data.publish(path.join(candidateRoot,'data'),path.join(liveRoot,'data'),backupRoot),2);
+  assert.strictEqual(data.publish(path.join(candidateRoot,'data'),path.join(liveRoot,'data'),backupRoot),3);
   assert(!fs.existsSync(path.join(liveRoot,'data/obsolete.json')));
   assert.strictEqual(media.publish(candidateRoot,liveRoot,mediaBackup),2);
   assert.strictEqual(data.publish(path.join(candidateRoot,'data'),path.join(liveRoot,'data'),path.join(root,'repeat')),0);
