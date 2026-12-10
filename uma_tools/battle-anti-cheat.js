@@ -50,11 +50,46 @@ function overlapSegments(a = [], b = []) {
   return out;
 }
 
+function commonWindows(rows, seconds, minimum) {
+  const intervals = new Map();
+  const events = new Map();
+  for (const row of rows) {
+    const merged = [];
+    for (const [begin, end] of row.activeSegments || []) {
+      if (!(end - begin > seconds)) continue;
+      const current = [begin, end - seconds];
+      const previous = merged.at(-1);
+      if (previous && current[0] <= previous[1]) previous[1] = Math.max(previous[1], current[1]);
+      else merged.push(current);
+    }
+    intervals.set(row.id, merged);
+    for (const [begin, end] of merged) {
+      if (!events.has(begin)) events.set(begin, { start: [], end: [] });
+      if (!events.has(end)) events.set(end, { start: [], end: [] });
+      events.get(begin).start.push(row.id);
+      events.get(end).end.push(row.id);
+    }
+  }
+  const points = [...events.keys()].sort((a, b) => a - b);
+  const active = new Set();
+  const windows = [];
+  for (let index = 0; index + 1 < points.length; index++) {
+    const point = points[index];
+    const event = events.get(point);
+    for (const id of event.end) active.delete(id);
+    for (const id of event.start) active.add(id);
+    const next = points[index + 1];
+    if (next > point && active.size >= minimum) windows.push({ start: point, end: next, ids: [...active] });
+  }
+  return windows;
+}
+
 function createDeck(rows, config, extraAnswers = []) {
   const answers = [...new Map([...extraAnswers, ...rows.map(({ id, label }) => ({ id, label }))].map(a => [a.id, a])).values()];
   const songOptions = new Map(config.mode === 'song' && config.answerMode === 'choice' ?
     rows.map(row => [row.id, songAnswer(row)]) : []);
   const need = config.mode === 'chara-solo' && config.play === 'race' ? 2 : 1;
+  const minimumWindowRows = config.mode === 'chara-solo' && config.answerMode === 'choice' ? 4 : need;
   if (answers.length < (config.answerMode === 'choice' ? 4 : need)) fail(409, 'pool_unavailable');
   const groups = new Map();
   const groupKey = row => config.mode === 'chara-solo' ? row.group || row.id : '';
@@ -64,37 +99,43 @@ function createDeck(rows, config, extraAnswers = []) {
     groups.get(key).push(row);
   }
   const groupOf = row => groups.get(groupKey(row)) ?? [];
-  const chorusEligible = need === 2 ? rows.filter(row => groupOf(row).some(peer =>
-    peer.id !== row.id && overlapSegments(row.activeSegments, peer.activeSegments)
-      .some(([start, end]) => end - start > config.timeLimit))) : rows;
-  const sourceRows = (chorusEligible.length ? chorusEligible : rows)
-    .filter(row => playbackWindow(row, config));
-  if (need === 2 && !chorusEligible.length) fail(409, 'pool_unavailable');
+  const windowsByGroup = config.mode === 'chara-solo'
+    ? new Map([...groups].map(([group, members]) => [group,
+      commonWindows(members, config.timeLimit, minimumWindowRows)])) : new Map();
+  const eligibleGroups = new Set([...windowsByGroup]
+    .filter(([, windows]) => windows.length).map(([group]) => group));
+  const sourceRows = config.mode === 'chara-solo'
+    ? rows.filter(row => eligibleGroups.has(groupKey(row)))
+    : rows.filter(row => playbackWindow(row, config));
+  if (!sourceRows.length) fail(409, 'pool_unavailable');
   let bag = [];
   let previous = null;
   return () => {
     if (!bag.length) bag = shuffle(sourceRows);
     const different = bag.findIndex(row => row.id !== previous);
-    const [first] = bag.splice(Math.max(0, different), 1);
+    let [first] = bag.splice(Math.max(0, different), 1);
+    const windows = windowsByGroup.get(groupKey(first)) || [];
+    const selected = windows.length ? windows[randomInt(windows.length)] : null;
+    const candidates = selected ? groupOf(first).filter(row => selected.ids.includes(row.id)) : [first];
+    first = candidates[randomInt(candidates.length)];
     previous = first.id;
     const picked = [first];
-    let windowRow = first;
     if (need === 2) {
-      const peers = shuffle(groupOf(first).filter(row => row.id !== first.id));
-      const second = peers.find(peer => overlapSegments(first.activeSegments, peer.activeSegments)
-        .some(([start, end]) => end - start > config.timeLimit));
-      if (second) {
-        picked.push(second);
-        const shared = overlapSegments(first.activeSegments, second.activeSegments)
-          .filter(([start, end]) => end - start > config.timeLimit);
-        if (shared.length) windowRow = { ...first, activeSegments: shared };
-      }
+      const second = shuffle(candidates.filter(row => row.id !== first.id))[0];
+      if (!second) return null;
+      picked.push(second);
     }
+    const windowRow = selected ? { ...first, activeSegments: [[selected.start, selected.end + config.timeLimit]] } : first;
     const window = playbackWindow(windowRow, config);
     if (!window) return null;
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
-    const distractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
-    const options = config.answerMode === 'choice' ? shuffle([...correct, ...distractors.slice(0, 4 - correct.length)]) : [];
+    const distractors = shuffle(candidates.filter(row => !correct.some(answer => answer.id === row.id))
+      .map(row => ({ id: row.id, label: row.label })));
+    const fallbackDistractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
+    const options = config.answerMode === 'choice' ? shuffle([
+      ...correct, ...distractors.slice(0, 4 - correct.length),
+      ...fallbackDistractors.slice(0, Math.max(0, 4 - correct.length - distractors.length)),
+    ]) : [];
     const publicOptions = config.mode === 'song' ? options.map(option => songOptions.get(option.id) ?? option) : options;
     return {
       id: randomUUID(), picked, correct, ...window,

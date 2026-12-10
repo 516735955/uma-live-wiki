@@ -211,6 +211,19 @@ function createService(options) {
     return runView(run);
   }
 
+  function stateSolo(input, owner) {
+    return runView(soloRun(input, owner));
+  }
+
+  function skipSolo(input, owner) {
+    const run = soloRun(input, owner);
+    run.mediaSkips = (run.mediaSkips || 0) + 1;
+    if (run.mediaSkips > 3) fail(429, 'rate_limited');
+    guard.revoke(run.round);
+    next(run);
+    return runView(run);
+  }
+
   function finishSolo(input, owner) {
     const run = soloRun(input, owner);
     if (!run.done) {
@@ -238,6 +251,7 @@ function createService(options) {
     bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
+    'solo/state': stateSolo,
     rooms: () => ({ rooms: rooms.list() }),
     room: (input, owner) => rooms.get(input.room, owner),
     leaderboard(input) {
@@ -254,7 +268,7 @@ function createService(options) {
     },
   };
   const post = {
-    'solo/start': startSolo, 'solo/answer': answerSolo, 'solo/finish': finishSolo,
+    'solo/start': startSolo, 'solo/answer': answerSolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
     'rooms/create': rooms.create, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {
       if (!owner.accountId) fail(401, 'account_required');

@@ -81,7 +81,7 @@ function seed() {
     const track = 'voice-secret-' + n + '.wav';
     fs.writeFileSync(path.join(assets, track), character + ':private-audio');
     solo.push({ character_id: character, name: '角色' + n, audio_path: track,
-      active_segments: [[5, 15], [30, 39]], filters: { group: 'A' } });
+      active_segments: [[5, 16], [30, 40]], filters: { group: 'A' } });
     voice.push({ character_id: character, label: '角色' + n, audio_path: track, category: 'story',
       duration_sec: [2, '5', 10, 16][n - 1],
       japanese: '台詞' + n, chinese: '台词' + n });

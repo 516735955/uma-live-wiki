@@ -108,7 +108,7 @@ function modelAsset(row) {
 }
 
 function songAnswer({ id, label, detail, coverPreview, aliases }) {
-  return { id, label, cover: coverPreview || detail.cover, album_name: detail.album_name,
+  return { id, label, cover: coverPreview || detail?.cover || null, album_name: detail?.album_name ?? null,
     ...(Array.isArray(aliases) && aliases.length ? { aliases: aliases.slice(0, 12) } : {}) };
 }
 
