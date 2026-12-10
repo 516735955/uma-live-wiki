@@ -1,3 +1,5 @@
+const { horseDetailChapters } = require('./editorial-overrides');
+
 // catalog service. Dependencies are explicit live ports.
 exports.createService = function (deps) {
   const editorial = deps.editorial;
@@ -171,7 +173,11 @@ exports.createService = function (deps) {
         result = await deps.horseStore.detail(params.get("id"));
         if (result && deps.racingStore) {
           const racing=await deps.racingStore.query(new URLSearchParams({kind:'horses',id:params.get('id')}), { editorial, state }).catch(()=>null);
-          if(racing) result={...result,racing:racing.item,card_id:racing.card_id,race_id:racing.race_id,build_id:result.build_id+':'+racing.build_id};
+          if (racing) result = {
+            ...result, horse: horseDetailChapters(result.horse, racing.item?.paragraphs),
+            racing: racing.item, card_id: racing.card_id, race_id: racing.race_id,
+            build_id: result.build_id + ':' + racing.build_id,
+          };
         }
       }
       else if (urlPath === "/api/catalog/racing")

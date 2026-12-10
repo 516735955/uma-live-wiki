@@ -156,6 +156,21 @@ const archiveFacts = {
 const paragraphText = paragraph => typeof paragraph === 'string' ? paragraph : paragraph?.text;
 const factValue = (row, labels) => (row.facts || []).find(([label]) => labels.includes(label))?.[1];
 
+function horseDetailChapters(horse, paragraphs) {
+  if (!paragraphs?.length) return horse;
+  const chapters = { intro: [], career: [], retirement: [], breeding: [], blood: [] };
+  let section = 'intro';
+  for (const part of paragraphs) {
+    if (part.title) {
+      const match = Object.entries(horseSections).find(([, pattern]) => pattern.test(part.title));
+      if (match) section = match[0] === 'summary' ? 'intro' : match[0];
+    }
+    const text = paragraphText(part);
+    if (text) chapters[section].push(text);
+  }
+  return { ...horse, ...chapters };
+}
+
 function updateFact(facts, labels, value, add = true) {
   const index = facts.findIndex(([label]) => labels.includes(label));
   if (index < 0) return value && add ? [...facts, [labels[0], value]] : facts;
@@ -482,4 +497,4 @@ function createEditorial({ store, dataDir, catalogStore, animeStore, horseStore,
   return { snapshot, apply, base, baseValues, characterScript };
 }
 
-module.exports = { schema, validatePatch, createEditorial, racingKinds };
+module.exports = { schema, validatePatch, createEditorial, racingKinds, horseDetailChapters };
