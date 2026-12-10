@@ -10,6 +10,7 @@ from urllib.parse import quote, quote_from_bytes, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from knowledge_io import ROOT, read_json, write_text
+from racing_pipeline.catalog import with_cards
 from racing_pipeline.honors import race_name
 from racing_pipeline.japan_honors import name_key
 from racing_pipeline.public_archive import result
@@ -67,8 +68,8 @@ def netkeiba_search_pedigrees(name):
 
 def collect_search_pedigrees(limit, workers, publisher):
     directory = DESTINATION.parent
-    catalog = read_json(directory/'catalog.json')
-    cards = read_json(directory/'cards.json')['items'] if catalog.get('cards_file') else catalog['cards']
+    catalog = with_cards(read_json(directory/'catalog.json'), directory)
+    cards = catalog['cards']
     path = directory/(publisher+'_entrant_pedigrees.json')
     saved = read_json(path, {})
     other = 'jbis' if publisher == 'netkeiba' else 'netkeiba'
@@ -582,7 +583,6 @@ def collect_registered_profiles(limit=0, workers=2):
             if registered in entrants and pedigree_name(entrants[registered]['name']) != pedigree_name(horse['name']):
                 conflicts.add(registered)
             entrants[registered] = horse
-    from racing_pipeline.catalog import with_cards
     catalog = with_cards(read_json(DESTINATION.with_name('catalog.json')), DESTINATION.parent)
     for race in catalog['races'].values():
         for row in race['entrants']:
@@ -642,7 +642,6 @@ def collect_registered_profiles(limit=0, workers=2):
 
 def collect_result_parents(limit=0, workers=2):
     """Keep the historical card address and fill parents from the same numbered JBIS runner."""
-    from racing_pipeline.catalog import with_cards
     catalog = with_cards(read_json(DESTINATION.with_name('catalog.json')), DESTINATION.parent)
     data = read_json(DESTINATION)
     pending = []

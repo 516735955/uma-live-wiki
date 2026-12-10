@@ -14,12 +14,20 @@ def cleanup_cache():
     now = pipeline_common.time.time()
     if now - _last_cleanup < 3600:
         return
-    _last_cleanup = now
     rows = []
-    for item in pipeline_common.os.scandir(pipeline_common.CACHE_DIR):
-        if item.is_file() and pipeline_common.re.fullmatch(r'[0-9a-f]{16}\.(txt|bin)', item.name):
-            stat = item.stat()
-            rows.append((stat.st_mtime, stat.st_size, item.path))
+    try:
+        entries = pipeline_common.os.scandir(pipeline_common.CACHE_DIR)
+    except FileNotFoundError:
+        return
+    with entries:
+        for item in entries:
+            if item.is_file() and pipeline_common.re.fullmatch(r'[0-9a-f]{16}\.(txt|bin)', item.name):
+                try:
+                    stat = item.stat()
+                except FileNotFoundError:
+                    continue
+                rows.append((stat.st_mtime, stat.st_size, item.path))
+    _last_cleanup = now
     total = sum(row[1] for row in rows)
     for modified, size, path in sorted(rows):
         if now - modified <= 7 * 86400 and total <= 128 * 1024 * 1024:
