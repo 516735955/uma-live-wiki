@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import unicodedata
 import time
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from knowledge_io import read_json, read_window, write_text
 from racing_pipeline.sources import horse_identity, horse_profile_identity, shared_pedigree_ids, maternal_pedigree_edges, profile_identity, normalize_result_status, person_name, registered_person, pedigree_name, corrected_career_record, supplement_entrant_records
@@ -344,8 +344,9 @@ def source_identity(url):
         host = 'db.netkeiba.com'
     elif host == 'jbis.jp':
         host = 'www.jbis.or.jp'
-    path = re.sub(r'/+$', '', parsed.path or '/')
-    return host, path, parsed.query
+    path = quote((parsed.path or '/').rstrip('/'), safe="/:@%!-._~$&'()*+,;=")
+    path = re.sub(r'%[0-9a-f]{2}', lambda match: match[0].upper(), path, flags=re.I)
+    return host, path, parsed.query, parsed.fragment
 
 
 def unique_source_urls(urls):
@@ -2699,6 +2700,13 @@ def build():
             if parent.get('label') in unlinked:
                 parent.pop('id', None)
                 parent.pop('prototype_id', None)
+    for kind in ('horses', 'people', 'farms', 'clubs', 'courses', 'events', 'races', 'cards'):
+        for item in catalog[kind].values():
+            sources = {}
+            for source in item.get('sources', []):
+                sources.setdefault(source_identity(source.get('url')), source)
+            if 'sources' in item:
+                item['sources'] = list(sources.values())
     for row in index:
         row['photo'] = catalog['horses'][row['id']].get('photo', '')
     write_text(DATA/'horses_list.js','window.HORSES = '+json.dumps(index,ensure_ascii=False,separators=(',',':'))+';\n')
