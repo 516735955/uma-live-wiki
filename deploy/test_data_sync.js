@@ -46,6 +46,24 @@ assert.deepStrictEqual(data.merge(['repeat','repeat','old'],['repeat','repeat','
 const staff = ['anime-s1','anime-s2'].map(work_id => ({work_id,role:'原作',name:'Cygames'}));
 assert.deepStrictEqual(data.merge(staff, [...staff].reverse(), staff.map(row => ({...row,note:row.work_id}))).map(row => [row.work_id,row.note]),
   [['anime-s2','anime-s2'],['anime-s1','anime-s1']], 'staff corrections follow the work identity after reordering');
+const oldSolo = { schema_version: 1, songs: [{ live_id: 'live-1', song_id: 'song-1', title: '旧标题', singers: [
+  { character_id: 'c1', audio_path: 'solo/c1.mp3', active_segments: [[0, 2]], note: 'old' },
+] }] };
+const newSolo = { schema_version: 1, songs: [{ live_id: 'live-1', song_id: 'song-1', title: '新标题', singers: [
+  { character_id: 'c1', audio_path: 'solo/c1.mp3', active_segments: [[1, 4]] },
+  { character_id: 'c2', audio_path: 'solo/c2.mp3', active_segments: [[2, 5]] },
+] }] };
+const liveSolo = { schema_version: 1, songs: [{ live_id: 'live-1', song_id: 'song-1', title: '运行时标题', extra: 'keep', singers: [
+  { character_id: 'c1', audio_path: 'solo/c1.mp3', active_segments: [[9, 10]], runtime: true },
+  { character_id: 'c3', audio_path: 'solo/c3.mp3', active_segments: [[3, 6]], production_only: true },
+] }] };
+const mergedSolo = data.mergeSoloManifest(oldSolo, newSolo, liveSolo);
+assert.deepStrictEqual(mergedSolo.songs[0].singers.map(row => [row.audio_path, row.active_segments]), [
+  ['solo/c1.mp3', [[1, 4]]], ['solo/c2.mp3', [[2, 5]]], ['solo/c3.mp3', [[3, 6]]],
+], 'solo singers use live_id + audio_path identity and replace segments as a whole');
+assert.equal(mergedSolo.songs[0].extra, 'keep', 'live-only song fields survive solo manifest refresh');
+assert.equal(mergedSolo.songs[0].singers[0].runtime, true, 'live-only singer fields survive solo manifest refresh');
+assert.deepStrictEqual(data.mergeSoloManifest(oldSolo, newSolo, mergedSolo), mergedSolo, 'solo manifest refresh is idempotent');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uma-data-publish-'));
 try {
   const directories = ['previous', 'incoming', 'live', 'candidate', 'backup', 'media-backup'].map(name=>path.join(root,name));

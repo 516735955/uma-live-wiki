@@ -163,6 +163,53 @@ function mergeHorseDetails(previous, incoming, live) {
   return result;
 }
 
+function soloSingerIdentity(liveId, singer) {
+  return String(liveId || '') + '|' + String(singer?.audio_path || '');
+}
+
+function mergeSoloSingers(previous = [], incoming = [], live = [], liveId) {
+  const keyed = rows => new Map((Array.isArray(rows) ? rows : []).map(row => [soloSingerIdentity(liveId, row), row]));
+  const before = keyed(previous), after = keyed(incoming), current = keyed(live);
+  const result = [];
+  for (const [key, row] of after) {
+    const next = merge(before.get(key), row, current.get(key));
+    if (next && Object.hasOwn(row, 'active_segments')) next.active_segments = structuredClone(row.active_segments);
+    if (next !== undefined) result.push(next);
+  }
+  for (const [key, row] of current) if (!before.has(key) && !after.has(key)) result.push(row);
+  return result;
+}
+
+function mergeSoloManifest(previous, incoming, live) {
+  if (!incoming || typeof incoming !== 'object') return incoming;
+  const oldSongs = Array.isArray(previous?.songs) ? previous.songs : [];
+  const nextSongs = Array.isArray(incoming.songs) ? incoming.songs : [];
+  const liveSongs = Array.isArray(live?.songs) ? live.songs : [];
+  const songKey = row => String(row?.live_id || '') + '|' + String(row?.song_id || '');
+  const keyed = rows => new Map(rows.map(row => [songKey(row), row]));
+  const before = keyed(oldSongs), after = keyed(nextSongs), current = keyed(liveSongs);
+  const result = [];
+  for (const [key, row] of after) {
+    const old = before.get(key), liveRow = current.get(key);
+    const base = { ...row };
+    delete base.singers;
+    const oldBase = old ? { ...old } : old;
+    const liveBase = liveRow ? { ...liveRow } : liveRow;
+    if (oldBase) delete oldBase.singers;
+    if (liveBase) delete liveBase.singers;
+    const merged = merge(oldBase, base, liveBase) || base;
+    merged.singers = mergeSoloSingers(old?.singers, row.singers, liveRow?.singers, row.live_id);
+    result.push(merged);
+  }
+  for (const [key, row] of current) if (!before.has(key) && !after.has(key)) result.push(row);
+  const oldBase = { ...previous }; delete oldBase.songs;
+  const nextBase = { ...incoming }; delete nextBase.songs;
+  const liveBase = live ? { ...live } : live; if (liveBase) delete liveBase.songs;
+  const merged = merge(oldBase, nextBase, liveBase) || nextBase;
+  merged.songs = result;
+  return merged;
+}
+
 function write(file, document) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temporary = file + '.deploy.tmp';
@@ -206,7 +253,8 @@ function stage(incomingRoot, previousRoot, liveRoot, candidateRoot) {
       }
       continue;
     }
-    const reconcile = name === 'horses_details.js' ? mergeHorseDetails : merge;
+    const reconcile = name === 'horses_details.js' ? mergeHorseDetails :
+      name === 'battle/solo_manifest.json' ? mergeSoloManifest : merge;
     const value = live ? reconcile(previous?.value, incoming.value, live.value) : incoming.value;
     if (value !== undefined && (!live || !equal(value, live.value))) write(path.join(candidateRoot, name), { ...incoming, value });
   }
@@ -251,7 +299,7 @@ function rollback(liveRoot, backupRoot) {
   }
 }
 
-module.exports = { merge, stage, publish, rollback, files, GENERATED, racingRuntimePath };
+module.exports = { merge, mergeSoloManifest, stage, publish, rollback, files, GENERATED, racingRuntimePath };
 if (require.main === module) {
   const [operation, ...arguments_] = process.argv.slice(2);
   if (operation === 'stage') stage(...arguments_);
