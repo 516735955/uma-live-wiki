@@ -951,13 +951,16 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
 .bg-deck-finish strong { font-size: clamp(22px, 3vw, 34px); color: var(--turf); }
 .bg-deck-finish span { color: var(--ink-2); font-size: 13px; }
 .bg-pet-canvas.is-finish-run {
-  animation: bgFinishRun 900ms cubic-bezier(.2,.75,.2,1) both;
+  animation: bgFinishRun 1100ms cubic-bezier(.2,.75,.2,1) both;
 }
+.bg-solo-finish { position: relative; overflow: hidden; }
+.bg-solo-finish::after { content: '冲线！'; position: absolute; right: 10%; bottom: 12%; color: var(--gold); font-weight: 950; font-size: clamp(18px, 3vw, 30px); letter-spacing: .08em; opacity: 0; animation: bgFinishLabel 1100ms ease-out both; pointer-events: none; }
 @keyframes bgFinishRun {
-  0% { transform: translateX(-18%) scale(.96); opacity: .75; }
-  70% { transform: translateX(7%) scale(1.04); opacity: 1; }
-  100% { transform: translateX(0) scale(1); opacity: 1; }
+  0% { transform: translateX(-24%) scale(.94); opacity: .78; }
+  65% { transform: translateX(18%) scale(1.03); opacity: 1; }
+  100% { transform: translateX(38%) scale(1); opacity: 1; }
 }
+@keyframes bgFinishLabel { 0%, 55% { opacity: 0; transform: translateX(-10px); } 75%, 100% { opacity: 1; transform: translateX(0); } }
 
 .bg-rev-title,
 .bg-rev-quote,

@@ -462,8 +462,8 @@ export const component = {
         </div>
 
         <!-- Dedicated 3D Companion Seat (Right of Stage Deck, Never Overlaps Choices!) -->
-        <aside class="bg-arena-pet">
-          <div ref="arenaPetEl" class="bg-pet-canvas" :class="{ 'is-finish-run': run?.status === 'finished' && run?.config?.play === 'race' }"></div>
+        <aside class="bg-arena-pet" :class="{ 'bg-solo-finish': phase === 'finish' }">
+          <div ref="arenaPetEl" class="bg-pet-canvas" :class="{ 'is-finish-run': phase === 'finish' || (run?.status === 'finished' && run?.config?.play === 'race') }"></div>
         </aside>
       </div>
 
