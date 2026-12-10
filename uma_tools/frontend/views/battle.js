@@ -317,7 +317,13 @@ export const component = {
           </div>
 
           <!-- LISTENING / ANSWERING CONTENT -->
-          <div v-if="phase !== 'reveal'" class="bg-deck-listen">
+          <div v-if="phase === 'finish'" class="bg-deck-finish" role="status" aria-live="polite">
+            <strong>冲线完成！</strong>
+            <span>正在整理本局战绩…</span>
+            <button type="button" class="bg-btn-primary" @click="showFinishedResult">跳过冲线，查看复盘 →</button>
+          </div>
+
+          <div v-else-if="phase !== 'reveal'" class="bg-deck-listen">
             <div class="bg-disc-ring" :class="{ urgent: isUrgent }" :style="{ '--p': timeProgressPct }">
               <div class="bg-disc" :class="{ spinning: !audioLoading && !audioEnded }">
                 <div class="bg-disc-core">
@@ -330,12 +336,13 @@ export const component = {
               <div class="bg-listen-status">
                 <strong>{{ audioLoading ? '正在缓冲音频…' : audioEnded ? '播放完毕 · 请作答' : run.config.play === 'race' ? '双声道合唱播放中' : '正在播放试听片段' }}</strong>
                 <span class="num">{{ run.config.timeLimit }}秒试听{{ run.config.answerMode === 'blind' ? ' + 10秒输入' : '' }}</span>
+                <div v-if="audioLoading" class="bg-audio-progress" role="progressbar" :aria-valuenow="Math.round(audioProgress * 100)" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: (audioProgress * 100) + '%' }"></i></div>
               </div>
               <canvas ref="vizCanvasEl" class="bg-viz-canvas"></canvas>
             </div>
 
             <div class="bg-listen-tools">
-              <button v-if="run.config.mode === 'chara-solo'" type="button" role="switch" :aria-pressed="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
+              <button v-if="run.config.mode === 'chara-solo'" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
                 {{ soloCfg.okeEnabled ? '伴奏开' : '纯干声' }}
               </button>
               <button type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">
@@ -402,8 +409,8 @@ export const component = {
                   <button v-if="lastReveal.detail?.replayToken" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === 'voice-replay' }" @click="playCompareToken(lastReveal.detail.replayToken, '原声', 'voice-replay')">
                     ▶ {{ playingCompareId === 'voice-replay' ? '播放中' : '重听' }}<span v-if="playingCompareId !== 'voice-replay'" class="bg-hide-sm">原声</span>
                   </button>
-                  <button v-if="revealCharacters[0]" type="button" class="bg-chip" @click="openEntity('character', revealCharacters[0].character_id)"><span class="bg-hide-sm">角色</span>档案 ↗</button>
-                  <button v-if="revealCharacters[0]?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', revealCharacters[0].voice_actor_id)">CV {{ revealCharacters[0].voice_actor_name }} ↗</button>
+                  <button v-if="revealCharacters[0]" type="button" class="bg-chip" @click="openEntity('character', revealCharacters[0].character_id)"><img v-if="revealCharacters[0].av" :src="revealCharacters[0].av" :alt="revealCharacters[0].label"><span class="bg-hide-sm">角色</span>档案 ↗</button>
+                  <button v-if="revealCharacters[0]?.voice_actor_id" type="button" class="bg-chip" @click="openEntity('voice', revealCharacters[0].voice_actor_id)"><img v-if="revealCharacters[0].voice_actor_avatar" :src="revealCharacters[0].voice_actor_avatar" :alt="revealCharacters[0].voice_actor_name">CV {{ revealCharacters[0].voice_actor_name }} ↗</button>
                   <button v-if="revealCharacters[0]?.horse_id" type="button" class="bg-chip" @click="openEntity('horse', revealCharacters[0].horse_id)">原型马 ↗</button>
                 </div>
               </div>
