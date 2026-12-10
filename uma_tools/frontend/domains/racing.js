@@ -82,7 +82,19 @@ export function createRacing(deps) {
 
   const racingContent = deps.computed(() => {
     const item = racingDetail.value;
-    return item?.identities?.[racingRole.value] ? { ...item, ...item.identities[racingRole.value] } : item;
+    const identity = item?.identities?.[racingRole.value];
+    if (!identity) return item;
+    const profile = { ...item, ...identity };
+    if (item.paragraphs?.length && identity.paragraphs) {
+      const seen = new Set();
+      profile.paragraphs = [...identity.paragraphs, ...item.paragraphs].filter(part => {
+        const text = (typeof part === 'string' ? part : part.text || '').trim();
+        if (text && seen.has(text)) return false;
+        if (text) seen.add(text);
+        return true;
+      });
+    }
+    return profile;
   });
   const racingCover = deps.computed(() => {
     const item = racingContent.value || {};

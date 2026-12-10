@@ -766,6 +766,13 @@ async function racingRecoveryRegressions() {
   assert.strictEqual(domain.racingMarginKind('并列'),'photo');
   assert.strictEqual(domain.racingMarginKind('2位失格'),'');
   assert.strictEqual(domain.racingGradeClass('Jpn I'),'horse-grade-g1','Jpn grade I maps to the G1 visual token');
+  domain.racingRole.value = 'trainer';
+  domain.racingDetail.value = {
+    paragraphs: [{ text: '人物生平' }, { text: '共同简介' }],
+    identities: { trainer: { paragraphs: [{ text: '执教经历' }, { text: '共同简介' }] } },
+  };
+  assert.deepStrictEqual(Array.from(domain.racingContent.value.paragraphs, p => p.text),
+    ['执教经历', '共同简介', '人物生平'], 'role tabs retain the shared biography once');
   for(const [path,tab] of [
     ['horses/byerleyturk?tab=records','records'],
     ['horses/prototype?tab=records','records'],
