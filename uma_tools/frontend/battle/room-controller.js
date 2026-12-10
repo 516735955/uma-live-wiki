@@ -112,13 +112,17 @@ export function createRoomController({
         }
       }
       if (sameRoomQuestion(state)) {
+        if (isRoomSpectator.value) {
+          showToast('观战音频暂不可用');
+          return false;
+        }
         try {
-          await sendRoomAction('media-failed', {
+          const accepted = await sendRoomAction('media-failed', {
             questionId: state.question.questionId,
             roundNonce: state.question.roundNonce,
             reason: 'audio_unavailable',
           });
-          showToast('本轮音频不可用，已跳过本轮');
+          if (accepted) showToast('本轮音频不可用，已跳过本轮');
         } catch {
           showToast('本轮音频准备失败，等待房间恢复');
         }
