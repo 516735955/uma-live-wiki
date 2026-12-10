@@ -614,7 +614,7 @@ export function useBattleController(root) {
     const round = { runId, questionId: question.questionId, roundNonce: question.roundNonce };
     pendingSubmission = null;
     clearTimers();
-    audio.stop();
+    audio.stop({ keepPrefetch: true });
     displayQuestion.value = question;
     selectedIds.value = [];
     blindQuery.value = '';
@@ -692,6 +692,8 @@ export function useBattleController(root) {
 
     roundStartedAt = performance.now() + (playback.startsAt - audio.context.currentTime) * 1000;
     const submitAtMs = answerMs;
+    const next = run.value.nextPrefetch;
+    if (next) audio.prefetch([...next.audioTokens, next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
     visualizer?.updateState({ active: true, phase: 'listen', okeVolume: audio.okeVolume });
 
     phaseTimer = window.setInterval(() => {
@@ -911,7 +913,7 @@ export function useBattleController(root) {
   function advanceNextSoloRound() {
     if (!run.value || phase.value !== 'reveal') return;
     playBattleSfx('tap');
-    audio.stop();
+    audio.stop({ keepPrefetch: true });
     playingCompareId.value = '';
     errorMsg.value = '';
     audioError.value = '';

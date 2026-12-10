@@ -1,5 +1,3 @@
-let activeEngine;
-
 // Kept as compatibility no-ops for older callers. The game deliberately has no
 // generated UI sound effects. Music, voice and optional accompaniment still use
 // the normal audio graph below.
@@ -27,10 +25,6 @@ export function normalizationGain(buffer) {
   if (!audibleFrames) return 1;
   const rms = Math.sqrt(squares / (audibleFrames * channels.length));
   return Math.min(0.94 / peak, 3.2, Math.max(0.35, 0.16 / rms));
-}
-
-export function prefetchBattleAudio(urls) {
-  activeEngine?.prefetch(urls);
 }
 
 function timeBlocks(buffer, blockSeconds, start) {
@@ -105,7 +99,6 @@ export class BattleAudioEngine {
     this.playing = null;
     this.okeVolume = 0;
     this.revision = 0;
-    activeEngine = this;
   }
 
   ensureContext() {
@@ -379,7 +372,6 @@ export class BattleAudioEngine {
   }
 
   async dispose() {
-    if (activeEngine === this) activeEngine = null;
     this.stop();
     this.clearCache();
     this.analyser?.disconnect();

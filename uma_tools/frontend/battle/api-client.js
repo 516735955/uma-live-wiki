@@ -1,5 +1,3 @@
-import { prefetchBattleAudio } from './audio-engine.js';
-
 export class BattleApiError extends Error {
   constructor(status, data) {
     super(data?.message ?? '听音大作战请求失败');
@@ -44,10 +42,7 @@ export class BattleApiClient {
   syncProfile(body, accountId) { return this.request('profile/sync', { body: { ...body, accountId } }); }
   async soloRound(path, body) {
     const begin = path === 'solo/start';
-    const data = await this.request(path, { body, begin, release: begin ? undefined : this.sessionRelease });
-    const next = data.nextPrefetch;
-    if (next) prefetchBattleAudio([...next.audioTokens, next.okeToken].filter(Boolean).map(token => this.audioUrl(token)));
-    return data;
+    return this.request(path, { body, begin, release: begin ? undefined : this.sessionRelease });
   }
   startSolo(body) { return this.soloRound('solo/start', body); }
   readySolo(body) { return this.request('solo/ready', { body, release: this.sessionRelease }); }
