@@ -209,6 +209,7 @@ function createRooms({ store, guard, now }) {
 
   function finish(room, winner) {
     room.status = 'finished';
+    room.deck = null;
     room.winner = winner;
     room.deadline = null;
     for (const member of room.members.values()) if (member.round) guard.revoke(member.round);

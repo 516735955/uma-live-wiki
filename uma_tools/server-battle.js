@@ -156,6 +156,7 @@ function createService(options) {
   function complete(run) {
     guard.revoke(run.prefetch);
     run.prefetch = null;
+    run.deck = null;
     run.done = true;
     run.finishedAt = now();
   }
