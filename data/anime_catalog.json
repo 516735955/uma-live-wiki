@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build_id": "anime-e08fec0ec964ba0d",
+  "build_id": "anime-2565bd72da2e8aad",
   "generated_at": "2026-12-10T00:00:00+08:00",
   "coverage": {
     "works": 11,
@@ -8,7 +8,7 @@
     "released_units": 134,
     "scheduled_units": 0,
     "watch_resources": 141,
-    "relations": 2168,
+    "relations": 2169,
     "staff_credits": 25826,
     "staff_people": 2943
   },
@@ -128,9 +128,10 @@
         "cover": "/uma_tools/img/anime/episodes/anime-s1-e16.webp",
         "cover_original": "https://umamusu.wiki/w/images/1/1c/S1EXT3.png",
         "cover_source_ref": "episode-artwork-anime-s1-e16",
+        "summary_ja": "いよいよBNWリレーが始まり、ビワハヤヒデ、ナリタタイシン、ウイニングチケットがそれぞれ所属する三つのチームは激しく競り合う。仲間のもとに駆けつけたタイシンも、再びレースの舞台に立つ。",
+        "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
         "title_zh": "BNW的誓言（3）",
-        "title_ja": "BNWの誓い（3）",
-        "summary_ja_status": "unavailable"
+        "title_ja": "BNWの誓い（3）"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -297,9 +298,10 @@
         "cover": "/uma_tools/img/anime/episodes/anime-umayon-e24.webp",
         "cover_original": "https://umamusu.wiki/w/images/c/ce/Umayon_24-1.png",
         "cover_source_ref": "episode-artwork-anime-umayon-e24",
+        "summary_ja": "夏合宿で、ゴールドシップはフナムシを捕まえてスペシャルウィークを驚かせようとする。スペシャルウィークが苦手なのはダンゴムシだと言い出し、二人はその違いをめぐって言い合いになる。",
+        "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
         "title_zh": "海边的D？",
         "title_ja": "浜辺のD？",
-        "summary_ja_status": "unavailable",
         "music_cues_status": "credited_tracks"
       },
       "next_unit": null,
@@ -351,10 +353,21 @@
         "cover": "/uma_tools/img/anime/episodes/anime-1st-anniversary-e01.webp",
         "cover_original": "https://i.ytimg.com/vi/RKVWLnVqnP0/maxresdefault.jpg",
         "cover_source_ref": "official-youtube",
+        "summary_ja": "春、トレセン学園で入学式が開かれる。憧れのウマ娘の背中を追うキタサンブラックと、一族の悲願であるGⅠ制覇を目指すサトノダイヤモンドは、それぞれの夢を胸に新たな一歩を踏み出す。",
+        "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+        "dates": [
+          {
+            "label": "ぱかチューブっ！配信",
+            "date": "2022-02-22",
+            "source_refs": [
+              "official-anniversary-production",
+              "official-ending-anime-1st-anniversary-e01"
+            ]
+          }
+        ],
+        "dates_provenance": "official_production_and_video_release",
         "title_zh": "1st Anniversary Special Animation",
         "title_ja": "1st Anniversary Special Animation",
-        "summary_ja_status": "unavailable",
-        "dates_status": "inferred_from_release_date",
         "music_cues_status": "credited_tracks"
       },
       "next_unit": null,
@@ -820,7 +833,8 @@
         "source_refs": [
           "staff-transcript-anime-movie-beginning-new-era",
           "official-new-era",
-          "official-ending-anime-movie-beginning-new-era-e01"
+          "official-ending-anime-movie-beginning-new-era-e01",
+          "official-toho-film-release"
         ],
         "staff_status": "complete",
         "music_cues": [
@@ -942,10 +956,21 @@
         "cover": "/uma_tools/img/anime/stills/anime-movie-beginning-new-era-e01-01.webp",
         "cover_original": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-450741524393a3a9ff00d57704fe74d6-1920x799.jpg",
         "cover_source_ref": "official-toho-film-release",
+        "summary_ja": "フリースタイル・レースで最強を目指すジャングルポケットは、トゥインクル・シリーズで目にしたフジキセキの走りに衝撃を受ける。トレセン学園に入学したポッケはタナベトレーナーのもとでクラシック三冠に挑み、ダンツフレーム、マンハッタンカフェ、アグネスタキオンら同世代のライバルとしのぎを削る。",
+        "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+        "dates": [
+          {
+            "label": "日本院线上映",
+            "date": "2024-05-24",
+            "source_refs": [
+              "official-new-era",
+              "official-toho-film-release"
+            ]
+          }
+        ],
+        "dates_provenance": "official_theatrical_release",
         "title_zh": "新时代之门",
-        "title_ja": "新時代の扉",
-        "summary_ja_status": "unavailable",
-        "dates_status": "inferred_from_release_date"
+        "title_ja": "新時代の扉"
       },
       "next_unit": null,
       "main_character_ids": [
@@ -2071,9 +2096,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-s1-e14.webp",
       "cover_original": "https://umamusu.wiki/w/images/5/5b/Jkshoot_1764445598071.png",
       "cover_source_ref": "episode-artwork-anime-s1-e14",
+      "summary_ja": "学園のファン感謝祭を手伝うことになったチーム＜スピカ＞。生徒会は、距離ができてしまったビワハヤヒデ、ナリタタイシン、ウイニングチケットに走る楽しさを思い出してもらおうと、BNWのリレーを企画する。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "BNW的誓言（1）",
       "title_ja": "BNWの誓い（1）",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -2136,9 +2162,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-s1-e15.webp",
       "cover_original": "https://umamusu.wiki/w/images/0/05/BNW_2-1.png",
       "cover_source_ref": "episode-artwork-anime-s1-e15",
+      "summary_ja": "BNWリレーの告知が始まる。出場できないダイワスカーレットは、生徒会に頼まれて三つのチームを訪ね、準備の様子やBNWの意気込みを聞いて回る。だが、ナリタタイシンはまだチームに戻っていなかった。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "BNW的誓言（2）",
-      "title_ja": "BNWの誓い（2）",
-      "summary_ja_status": "unavailable"
+      "title_ja": "BNWの誓い（2）"
     },
     {
       "id": "anime-s1-e16",
@@ -2220,9 +2247,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-s1-e16.webp",
       "cover_original": "https://umamusu.wiki/w/images/1/1c/S1EXT3.png",
       "cover_source_ref": "episode-artwork-anime-s1-e16",
+      "summary_ja": "いよいよBNWリレーが始まり、ビワハヤヒデ、ナリタタイシン、ウイニングチケットがそれぞれ所属する三つのチームは激しく競り合う。仲間のもとに駆けつけたタイシンも、再びレースの舞台に立つ。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "BNW的誓言（3）",
-      "title_ja": "BNWの誓い（3）",
-      "summary_ja_status": "unavailable"
+      "title_ja": "BNWの誓い（3）"
     },
     {
       "id": "anime-s2-e01",
@@ -2890,16 +2918,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e01",
-        "official-ending-anime-umayon-e01"
+        "official-ending-anime-umayon-e01",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e01.webp",
       "cover_original": "https://umamusu.wiki/w/images/b/ba/Umayon_Main_1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e01",
+      "summary_ja": "スペシャルウィーク、エルコンドルパサー、グラスワンダーが追試を受ける。スペシャルウィークはマチカネフクキタルに教わったサイコロ鉛筆を取り出し、運に任せて答案を埋めようとする。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-07-07",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-07-07 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "40分以下！特雷森学园补考特别赛",
       "title_ja": "40点下！トレセン学園追試特別",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -2914,16 +2957,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e02",
-        "official-ending-anime-umayon-e02"
+        "official-ending-anime-umayon-e02",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e02.webp",
       "cover_original": "https://umamusu.wiki/w/images/5/52/Umayon_2-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e02",
+      "summary_ja": "シンボリルドルフとエアグルーヴは、トウカイテイオーと一緒に新しい学園案内の映像を見る。授業やトレーニング施設、学園生活を紹介するはずの映像に、テイオーが何度も映り込む。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-07-14",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-07-14 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "新鲜出炉！特雷森学园介绍影片",
       "title_ja": "出来立て！トレセン学園案内ＶＴＲ",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -2938,16 +2996,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e03",
-        "official-ending-anime-umayon-e03"
+        "official-ending-anime-umayon-e03",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e03.webp",
       "cover_original": "https://umamusu.wiki/w/images/e/eb/Umayon_3-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e03",
+      "summary_ja": "モデルに憧れるユキノビジンとマヤノトップガン。ゴールドシチーは二人を撮影現場に連れていき、夢に向かって一歩を踏み出すよう背中を押す。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-07-21",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-07-21 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "向往的世界就在眼前",
       "title_ja": "憧れの世界はホラここに",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -2962,16 +3035,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e04",
-        "official-ending-anime-umayon-e04"
+        "official-ending-anime-umayon-e04",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e04.webp",
       "cover_original": "https://umamusu.wiki/w/images/3/36/Umayon_4-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e04",
+      "summary_ja": "テイエムオペラオー、マルゼンスキー、フジキセキ、スマートファルコンが劇場の舞台に立つ。恋と決闘をめぐる華やかなオペラの幕が上がる。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-07-28",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-07-28 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "歌剧剧场·《啊，这就是我的宿命》",
       "title_ja": "オペラ劇場・『嗚呼それが我が宿命』",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -2986,16 +3074,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e05",
-        "official-ending-anime-umayon-e05"
+        "official-ending-anime-umayon-e05",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e05.webp",
       "cover_original": "https://umamusu.wiki/w/images/8/87/Umayon_5-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e05",
+      "summary_ja": "オグリキャップ、スペシャルウィーク、タイキシャトルが大盛りラーメンに挑む。山のように盛られた麺と具を前に、三人はそれぞれの作戦を繰り出す。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-08-04",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-08-04 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "大激战！？拉面杯（GII）",
       "title_ja": "大激戦！？ラーメン杯（ＧII）",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3010,16 +3113,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e06",
-        "official-ending-anime-umayon-e06"
+        "official-ending-anime-umayon-e06",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e06.webp",
       "cover_original": "https://umamusu.wiki/w/images/2/2f/Umayon_6-1..png",
       "cover_source_ref": "episode-artwork-anime-umayon-e06",
+      "summary_ja": "キングヘイロー、ファインモーション、メジロマックイーンがお昼に牛丼店を訪れる。勝手が分からない三人に、アイネスフウジンが注文の仕方や食べ方を教える。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-08-11",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-08-11 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "大小姐们的优雅午餐",
       "title_ja": "お嬢様たちの優雅なランチ",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3034,16 +3152,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e07",
-        "official-ending-anime-umayon-e07"
+        "official-ending-anime-umayon-e07",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e07.webp",
       "cover_original": "https://umamusu.wiki/w/images/c/c8/Umayon_7-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e07",
+      "summary_ja": "合宿中、ウイニングチケットは地元の子どもたちのため、ビワハヤヒデとナリタタイシンを誘ってカブトムシを探す。虫を落とそうと木を蹴ると、思わぬ相手に追いかけられる。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-08-18",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-08-18 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "去抓独角仙吧！BNW",
       "title_ja": "カブトムシとりだよ！ＢＮＷ",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3058,16 +3191,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e08",
-        "official-ending-anime-umayon-e08"
+        "official-ending-anime-umayon-e08",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e08.webp",
       "cover_original": "https://umamusu.wiki/w/images/4/4a/Umayon_8-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e08",
+      "summary_ja": "ビコーペガサス率いるウマソルジャーVが、マッドタキオンとダークマンハッタンCに立ち向かう。隊員たちの色分けやチームワーク、そして必殺の秘密兵器が勝負の行方を左右する。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-08-25",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-08-25 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "英雄剧场·赛马娘战队V！！",
       "title_ja": "ヒーロー劇場・ウマソルジャーV！！",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3082,16 +3230,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e09",
-        "official-ending-anime-umayon-e09"
+        "official-ending-anime-umayon-e09",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e09.webp",
       "cover_original": "https://umamusu.wiki/w/images/f/f1/Umayon_9-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e09",
+      "summary_ja": "スマートファルコンは逃げ切りシスターズの新メンバーを探す。サイレンススズカ、ミホノブルボンとともに忙しいアイネスフウジンを追いかけていると、マルゼンスキーが自ら名乗りを上げる。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-09-01",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-09-01 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "实现梦想吧！逃切姐妹☆",
       "title_ja": "夢を叶えよう！逃げ切りシスターズ☆",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3106,16 +3269,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e10",
-        "official-ending-anime-umayon-e10"
+        "official-ending-anime-umayon-e10",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e10.webp",
       "cover_original": "https://umamusu.wiki/w/images/2/21/Umayon_10-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e10",
+      "summary_ja": "どちらが怖がりかで言い合いになったウオッカとダイワスカーレットは、肝試しで決着をつけることに。森の分かれ道で見覚えのある姿を目にし、二人はますます不安になる。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-09-08",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-09-08 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "害怕就输了！试胆对决！",
       "title_ja": "ビビったら負け！肝試し対決！",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3130,17 +3308,56 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e11",
-        "official-ending-anime-umayon-e11"
+        "official-ending-anime-umayon-e11",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates",
+        "episode-music-umayon-syoboi",
+        "official-umayon-soundtrack",
+        "reference-umayon-soundtrack-composers"
+      ],
+      "music_note": "本集采用特别片尾，没有使用常规片尾主题歌。同名剧中配乐收录于官方原声专辑第 11 轨。",
+      "music_cues": [
+        {
+          "title": "うまよんサスペンス劇場",
+          "usage_type": "bgm",
+          "credits": [
+            {
+              "role": "作曲",
+              "names": [
+                "千葉梓"
+              ],
+              "creator_ids": [
+                "creator-3e35bf54dc"
+              ]
+            }
+          ],
+          "source_refs": [
+            "official-umayon-soundtrack",
+            "reference-umayon-soundtrack-composers"
+          ]
+        }
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e11.webp",
       "cover_original": "https://umamusu.wiki/w/images/1/15/Umayon_11-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e11",
+      "summary_ja": "駿川たづなが襲われた事件を、ナイスネイチャとメジロライアンが捜査する。二人は崖の上でエイシンフラッシュを問い詰め、事件当日の行動とアリバイを確かめようとする。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-09-15",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-09-15 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "赛马娘四格悬疑剧场",
-      "title_ja": "うまよんサスペンス劇場",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
-      "music_cues_status": "uncollected"
+      "title_ja": "うまよんサスペンス劇場"
     },
     {
       "id": "anime-umayon-e12",
@@ -3154,16 +3371,31 @@
       "stills": [],
       "source_refs": [
         "reference-umayon-e12",
-        "official-ending-anime-umayon-e12"
+        "official-ending-anime-umayon-e12",
+        "official-umayon-tv-schedule",
+        "reference-umayon-tv-dates"
       ],
       "staff_status": "complete",
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e12.webp",
       "cover_original": "https://umamusu.wiki/w/images/1/10/Umayon_12-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e12",
+      "summary_ja": "タマモクロス、ヒシアマゾン、スーパークリークが障害レースに出走する。お菓子に早着替え、人探しと難関が続くなか、実況を仕切っていたゴールドシップまで勝負に加わる。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "TOKYO MX・BS11放送",
+          "date": "2020-09-22",
+          "source_refs": [
+            "official-umayon-tv-schedule",
+            "reference-umayon-tv-dates"
+          ],
+          "display": "2020-09-22 21:54",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_broadcast_schedule_and_episode_listing",
       "title_zh": "今日主赛！黄金船障碍赛（GI）",
       "title_ja": "本日のメインレース！金船障害（ＧI）",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3197,10 +3429,11 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e13.webp",
       "cover_original": "https://umamusu.wiki/w/images/1/1c/Umayon_13-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e13",
+      "summary_ja": "スペシャルウィークとサイレンススズカのパフェを見て、メジロマックイーンは食べたい気持ちを必死にこらえる。トウカイテイオーに勧められても気品を保とうとするが、肝心なところでお腹が鳴ってしまう。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "比食欲更重要的是气度！",
       "title_ja": "食い気より気品なのです！",
-      "summary_ja_status": "unavailable",
-      "music_cues_status": "uncollected"
+      "music_cues_status": "credited_tracks"
     },
     {
       "id": "anime-umayon-e14",
@@ -3228,9 +3461,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e14.webp",
       "cover_original": "https://umamusu.wiki/w/images/9/92/Umayon_14-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e14",
+      "summary_ja": "マヤノトップガンはトウカイテイオーやユキノビジンと、大人っぽくおしゃれな女性について話す。マルゼンスキーのことを何気なく評した一言をきっかけに、本人から直々に手ほどきを受けることになる。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "想成为成熟的女人",
       "title_ja": "大人のオンナになりた〜い",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3259,9 +3493,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e15.webp",
       "cover_original": "https://umamusu.wiki/w/images/f/f8/Umayon_15-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e15",
+      "summary_ja": "ゴールドシップに携帯を渡されたスペシャルウィークは、エアグルーヴに一緒に写真を撮ってほしいと頼む。撮影の仕掛けに気づいたエアグルーヴは、逆にゴールドシップへの伝言を残す。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "无懈可击的女帝",
       "title_ja": "隙のない女帝",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3290,9 +3525,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e16.webp",
       "cover_original": "https://umamusu.wiki/w/images/7/7b/Umayon_16%28Real%29-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e16",
+      "summary_ja": "逃げて走るときに後ろが気にならないのか、スペシャルウィークはサイレンススズカに興味津々。答えを知るため、食事中もトレーニング中も休憩中も、スズカの後ろをぴったりついていく。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "不会在意身后吗？",
       "title_ja": "後ろは気にならない？",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3321,9 +3557,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e17.webp",
       "cover_original": "https://umamusu.wiki/w/images/6/61/Umayon_16-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e17",
+      "summary_ja": "食堂でタマモクロスの食事が少ないことに、オグリキャップが気づく。好きなだけ取ってよいとは分かっていても、タマモクロスはつい昔の節約癖が出てしまう。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "再多吃一点吧！小玉！",
       "title_ja": "もっと食べよう！タマ！",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3352,9 +3589,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e18.webp",
       "cover_original": "https://umamusu.wiki/w/images/8/81/Umayon_18-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e18",
+      "summary_ja": "タマモクロスの食が細いと聞いたスーパークリークは、母親のように声をかけ、食べさせてあげようとする。子ども扱いされたタマモクロスは思わず抗議する。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "这样可长不大哦？",
       "title_ja": "大きくなれませんよ〜？",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3383,9 +3621,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e19.webp",
       "cover_original": "https://umamusu.wiki/w/images/5/53/Umayon_Main_19.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e19",
+      "summary_ja": "ハルウララはサイレンススズカの目の前にニンジン型のアイスをつるし、走る気を引き出そうとする。あまりの速さについていけず、ウララはスズカが一周して戻ってくるのを待つことに。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "冲向第一名大作战！",
       "title_ja": "目指せ一等賞大作戦！",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3414,9 +3653,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e20.webp",
       "cover_original": "https://umamusu.wiki/w/images/b/b2/Umayon_Main_20.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e20",
+      "summary_ja": "一緒に走りたいとせがむトウカイテイオーに、シンボリルドルフが条件を出す。まず大食い勝負でオグリキャップに勝てたら、挑戦を受けるというのだ。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "挑战皇帝的资格",
       "title_ja": "皇帝に挑む資格",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3445,9 +3685,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e21.webp",
       "cover_original": "https://umamusu.wiki/w/images/f/f3/Umayon_21-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e21",
+      "summary_ja": "実験中に薬品で腕を痛めたアグネスタキオンは、制服の袖を切って包帯を巻く。その姿を見たウオッカは、さらにチェーンをつけたら格好よくなると勧める。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "撕掉袖子的制服与绷带",
       "title_ja": "袖を千切った制服と包帯",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3476,9 +3717,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e22.webp",
       "cover_original": "https://umamusu.wiki/w/images/0/05/Umayon_22-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e22",
+      "summary_ja": "スマートファルコンが野球のイベントに誘うと、エイシンフラッシュは野球を敵と呼ぶ。以前、試合中継が延びて、決まった時刻にニュースを見る予定を狂わされたという。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "打乱我计划的敌人",
       "title_ja": "私の計画を狂わせる敵",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3507,9 +3749,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e23.webp",
       "cover_original": "https://umamusu.wiki/w/images/1/14/Umayon_23-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e23",
+      "summary_ja": "寮の怪談がいつもマンハッタンカフェで終わることに気づいたヒシアマゾンは、本人に話を頼む。カフェが語ったのは、夜の廊下で自分自身を見かけたという話だった。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "美浦寮怪谈大会！",
       "title_ja": "美浦寮怪談大会！",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3538,9 +3781,10 @@
       "cover": "/uma_tools/img/anime/episodes/anime-umayon-e24.webp",
       "cover_original": "https://umamusu.wiki/w/images/c/ce/Umayon_24-1.png",
       "cover_source_ref": "episode-artwork-anime-umayon-e24",
+      "summary_ja": "夏合宿で、ゴールドシップはフナムシを捕まえてスペシャルウィークを驚かせようとする。スペシャルウィークが苦手なのはダンゴムシだと言い出し、二人はその違いをめぐって言い合いになる。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
       "title_zh": "海边的D？",
       "title_ja": "浜辺のD？",
-      "summary_ja_status": "unavailable",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -3561,10 +3805,21 @@
       "cover": "/uma_tools/img/anime/episodes/anime-1st-anniversary-e01.webp",
       "cover_original": "https://i.ytimg.com/vi/RKVWLnVqnP0/maxresdefault.jpg",
       "cover_source_ref": "official-youtube",
+      "summary_ja": "春、トレセン学園で入学式が開かれる。憧れのウマ娘の背中を追うキタサンブラックと、一族の悲願であるGⅠ制覇を目指すサトノダイヤモンドは、それぞれの夢を胸に新たな一歩を踏み出す。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "ぱかチューブっ！配信",
+          "date": "2022-02-22",
+          "source_refs": [
+            "official-anniversary-production",
+            "official-ending-anime-1st-anniversary-e01"
+          ]
+        }
+      ],
+      "dates_provenance": "official_production_and_video_release",
       "title_zh": "1st Anniversary Special Animation",
       "title_ja": "1st Anniversary Special Animation",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -6028,7 +6283,8 @@
       "source_refs": [
         "staff-transcript-anime-movie-beginning-new-era",
         "official-new-era",
-        "official-ending-anime-movie-beginning-new-era-e01"
+        "official-ending-anime-movie-beginning-new-era-e01",
+        "official-toho-film-release"
       ],
       "staff_status": "complete",
       "music_cues": [
@@ -6150,10 +6406,21 @@
       "cover": "/uma_tools/img/anime/stills/anime-movie-beginning-new-era-e01-01.webp",
       "cover_original": "https://prcdn.freetls.fastly.net/release_image/118823/5/118823-5-450741524393a3a9ff00d57704fe74d6-1920x799.jpg",
       "cover_source_ref": "official-toho-film-release",
+      "summary_ja": "フリースタイル・レースで最強を目指すジャングルポケットは、トゥインクル・シリーズで目にしたフジキセキの走りに衝撃を受ける。トレセン学園に入学したポッケはタナベトレーナーのもとでクラシック三冠に挑み、ダンツフレーム、マンハッタンカフェ、アグネスタキオンら同世代のライバルとしのぎを削る。",
+      "summary_ja_provenance": "editorial_translation_from_chinese_synopsis",
+      "dates": [
+        {
+          "label": "日本院线上映",
+          "date": "2024-05-24",
+          "source_refs": [
+            "official-new-era",
+            "official-toho-film-release"
+          ]
+        }
+      ],
+      "dates_provenance": "official_theatrical_release",
       "title_zh": "新时代之门",
-      "title_ja": "新時代の扉",
-      "summary_ja_status": "unavailable",
-      "dates_status": "inferred_from_release_date"
+      "title_ja": "新時代の扉"
     },
     {
       "id": "anime-cinderella-gray-e01",
@@ -6224,7 +6491,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e01",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e01"
+        "official-ending-anime-cinderella-gray-e01",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "寂れた地方のカサマツトレセン学園。\nそこでトレーナーを務める北原穣は、活気を失いつつある地方レースの現状に対してどうにもできない日々を送っていた。\nそんなある日、1人のウマ娘と出会う。\n芦毛の髪をなびかせて走るその姿を見た時、彼は長年待ちわびていた『スター』が現れたと直感する——。",
       "title_ja": "ここにいる",
@@ -6233,7 +6502,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/db1e85e4d7194ae7852fbd51e1532828/%231-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e01",
       "title_zh": "我在这里",
-      "dates_status": "inferred_from_release_date",
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-04-06",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e01",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-04-06 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -6305,7 +6587,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e02",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e02"
+        "official-ending-anime-cinderella-gray-e02",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "新入生のオグリキャップは、ベルノライトと共に北原のチームに勧誘される。\nレースに出走するためにはチームへの所属が必須条件であった。\nチームに入ることを決め、『デビューレース』に向けてトレーニングを開始するオグリであったが、\nその前に新入生一の実力と評される特待生フジマサマーチが立ちはだかる。",
       "title_ja": "私をレースに出して",
@@ -6314,7 +6598,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/6d110080329549959fbc9869d796deec/%232-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e02",
       "title_zh": "让我参加比赛",
-      "dates_status": "inferred_from_release_date",
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-04-13",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e02",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-04-13 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -6386,7 +6683,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e03",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e03"
+        "official-ending-anime-cinderella-gray-e03",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "フジマサマーチとの壮絶なレースを終えたオグリキャップ。\n『走ること』だけを考えてきたオグリに、初めてのレースを通じてこれまで感じたことの無い感情が沸き起こる。\n次のレースに向けて準備を進めるが、対戦相手にはノルンエースがいた。\n以前からオグリのことが気に食わないノルンたちは、彼女に対してある策を思いつく。",
       "title_ja": "頂の景色",
@@ -6419,7 +6718,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/639b6e7e35d24de5b6efc161e05fa5e3/%233-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e03",
       "title_zh": "顶峰的景色",
-      "dates_status": "inferred_from_release_date"
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-04-20",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e03",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-04-20 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-cinderella-gray-e04",
@@ -6490,7 +6802,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e04",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e04"
+        "official-ending-anime-cinderella-gray-e04",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "金華山の山頂で勝負の約束を交わしたオグリキャップとフジマサマーチは、ついに対決の日を迎える。\n準重賞レースの『ジュニアクラウン』。\nマーチから目標について問われた時、答えることができなかったオグリ。\nライバルとの対決の中で、オグリは自分が目指すべき『頂上』を見出す。",
       "title_ja": "ジュニアクラウン",
@@ -6566,7 +6880,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/0524df9200d3410ebaa37dd12bf892bf/%234-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e04",
       "title_zh": "Junior Crown",
-      "dates_status": "inferred_from_release_date"
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-04-27",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e04",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-04-27 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-cinderella-gray-e05",
@@ -6637,7 +6964,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e05",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e05"
+        "official-ending-anime-cinderella-gray-e05",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "『中京盃』に出走するため、中京レース場を訪れたオグリキャップたち。\nだが北原は、六平の忠告が心に引っ掛かっていた。\n言い知れぬ不安を拭ってレース場に入る北原。\nそこには中央からレースを観戦しに来たシンボリルドルフとマルゼンスキーの姿があった。",
       "title_ja": "一番の選択",
@@ -6646,7 +6975,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/54197007fa474b52b666650225b25fba/%235-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e05",
       "title_zh": "最重要的选择",
-      "dates_status": "inferred_from_release_date",
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-05-04",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e05",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-05-04 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -6718,7 +7060,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e06",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e06"
+        "official-ending-anime-cinderella-gray-e06",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "シンボリルドルフから『中央』へスカウトされたオグリ。\n北原は、次の『ゴールドジュニア』に勝てば中央に移籍、負ければ東海ダービーを目指せ、と条件を突きつける。\nライバルであるマーチとの再戦も果たされるレースであったが、オグリは自分がどうすべきなのか、その答えを見出せぬままレースに臨む。",
       "title_ja": "怪物",
@@ -6739,8 +7083,21 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e06-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/9cba68c6c24e455b88e32dcbe8ea2b26/%236-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e06",
-      "title_zh": "怪物",
-      "dates_status": "inferred_from_release_date"
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-05-11",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e06",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-05-11 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
+      "title_zh": "怪物"
     },
     {
       "id": "anime-cinderella-gray-e07",
@@ -6811,7 +7168,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e07",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e07"
+        "official-ending-anime-cinderella-gray-e07",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "中央のトレセン学園に転入したオグリとベルノは、出迎えた六平の案内で広大な学園内を見て回る。\n新しい教室で、同級生であり新たな強敵となるウマ娘たちと顔を合わせるオグリ。\n次なる目標としてトゥインクル・シリーズのＧⅠ『クラシック三冠レース』を目指すことになるが、そこで大問題が発覚する。",
       "title_ja": "トレセン学園",
@@ -6820,7 +7179,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/c8917aca1e2e48448aeaf93833b2f8fa/%237-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e07",
       "title_zh": "特雷森学园",
-      "dates_status": "inferred_from_release_date",
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-05-18",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e07",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-05-18 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -6892,7 +7264,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e08",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e08"
+        "official-ending-anime-cinderella-gray-e08",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "クラシックレースの登録期限が、カサマツからの移籍時期と重なっていたことで登録手続きができていなかったオグリは、クラシックレースに出走できなくなってしまう。\n出走に相応しい実力があることをシンボリルドルフに示すべく、中央のレースに挑む。\n初戦はＧⅢ『ペガサスステークス』。だが、その対戦相手は現在4連勝中の強敵ブラッキーエールだった。",
       "title_ja": "正しき資質",
@@ -6901,7 +7275,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/4af6567d20e145d99f9322fca10f25c8/%238-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e08",
       "title_zh": "正确的资质",
-      "dates_status": "inferred_from_release_date",
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-05-25",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e08",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-05-25 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -6973,7 +7360,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e09",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e09"
+        "official-ending-anime-cinderella-gray-e09",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "シンボリルドルフは望んでいた——トゥインクル・シリーズをけん引する新たなスターの誕生を。\n彼女はその眼で見た——地方から現れたウマ娘が中央の強敵たちをその剛脚でねじ伏せていく姿を。\n本当に大切なのは『規定（ルール）』か、それとも——。\nその想いを胸に、『日本ダービー』に奇跡を起こすべく、皇帝は立ち上がる。",
       "title_ja": "日本ダービー",
@@ -7007,7 +7396,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/808a1df015f240d4aa8f43ac5410b7ff/%239-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e09",
       "title_zh": "日本德比",
-      "dates_status": "inferred_from_release_date"
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-06-01",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e09",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-06-01 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-cinderella-gray-e10",
@@ -7078,7 +7480,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e10",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e10"
+        "official-ending-anime-cinderella-gray-e10",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "『日本ダービー』に出走できなかったオグリ。\nこれからのレースを戦っていく為にも『次の目標』を見つけることが重要と考えた六平は、オグリとベルノをＧⅠ『宝塚記念』の観戦に連れていく。\nファン投票で選出された実力者たちが揃うグランプリレース。\nそこでオグリは『最強』を目撃する。",
       "title_ja": "最強",
@@ -7109,8 +7513,21 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e10-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/92200aa814f14c5199a8b1e27cbe1a36/%2310-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e10",
-      "title_zh": "最强",
-      "dates_status": "inferred_from_release_date"
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-06-08",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e10",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-06-08 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
+      "title_zh": "最强"
     },
     {
       "id": "anime-cinderella-gray-e11",
@@ -7181,7 +7598,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e11",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e11"
+        "official-ending-anime-cinderella-gray-e11",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "『毎日王冠』に挑むオグリ。\nこれに勝利しなければ、タマモクロスも出走する『天皇賞（秋）』には出さないと六平に条件を出されるが、今回のレースは今までとは違っていた。\n連勝し続けたオグリは、もはや周囲にとって一番の要注意選手であり、対戦相手全員から標的とされる。\n『10対1』という圧倒的不利の中、レースが始まる。",
       "title_ja": "カサマツの星",
@@ -7215,7 +7634,20 @@
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/f82e206fec0f4180969f66379ffa86f9/%2311-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e11",
       "title_zh": "笠松之星",
-      "dates_status": "inferred_from_release_date"
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-06-15",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e11",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-06-15 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule"
     },
     {
       "id": "anime-cinderella-gray-e12",
@@ -7286,7 +7718,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e12",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e12"
+        "official-ending-anime-cinderella-gray-e12",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "ついに迎えた『天皇賞（秋）』の開催日。\n奇しくも同じ芦毛のウマ娘、タマモクロスとの直接対決。\nオグリは『最強』に勝ち、日本一となるべくターフヘ向かう。\nタマモもまた日本一を目指して、レースに臨む。\nその胸に、大切な人への想いを秘めて——。",
       "title_ja": "天皇賞（秋）",
@@ -7319,8 +7753,21 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e12-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/4e7d14c0ef434e2098c0ced6552afd7b/%2312-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e12",
-      "title_zh": "天皇赏（秋）",
-      "dates_status": "inferred_from_release_date"
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-06-22",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e12",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-06-22 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
+      "title_zh": "天皇赏（秋）"
     },
     {
       "id": "anime-cinderella-gray-e13",
@@ -7391,7 +7838,9 @@
       "source_refs": [
         "official-story-anime-cinderella-gray-e13",
         "staff-transcript-anime-cinderella-gray",
-        "official-ending-anime-cinderella-gray-e13"
+        "official-ending-anime-cinderella-gray-e13",
+        "official-cingray-cour1-broadcast",
+        "reference-cingray-cour1-dates"
       ],
       "summary_ja": "『天皇賞（秋）』で繰り広げられた熾烈な戦いは、ついに最後の直線を迎える。\nラスト400Mに向けて全員が残った力を振り絞る中、タマモを追う『怪物』オグリキャップ。\n体力が尽きかけたタマモは、オグリに迫られる中、自らの過去を思い出す。\nそのかけがえのない光景と想いを胸に、ついに『限界の壁』を超える。",
       "title_ja": "日本一",
@@ -7399,8 +7848,21 @@
       "cover": "/uma_tools/img/anime/stills/anime-cinderella-gray-e13-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/38fdaa7314784b2d8ae9c5f0b16c202d/64c3fa9773a7496c9f703eb0c47dda3a/%2313-1.jpg",
       "cover_source_ref": "official-story-anime-cinderella-gray-e13",
+      "dates": [
+        {
+          "label": "TBS系放送",
+          "date": "2025-06-29",
+          "source_refs": [
+            "official-cingray-cour1-broadcast",
+            "official-story-anime-cinderella-gray-e13",
+            "reference-cingray-cour1-dates"
+          ],
+          "display": "2025-06-29 16:30",
+          "timezone": "JST"
+        }
+      ],
+      "dates_provenance": "official_episode_story_and_broadcast_schedule",
       "title_zh": "日本第一",
-      "dates_status": "inferred_from_release_date",
       "music_cues_status": "credited_tracks"
     },
     {
@@ -45421,6 +45883,20 @@
       "label": "",
       "evidence_refs": [
         "official-ending-anime-umayon-e14"
+      ]
+    },
+    {
+      "id": "anime-umayon-e13-ed-song-cdf2727e54",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayon-e13",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-cdf2727e54",
+      "usage_type": "ed",
+      "label": "蓝光特典片尾曲",
+      "display_order": 20,
+      "evidence_refs": [
+        "reference-umayon-e13"
       ]
     },
     {
@@ -596764,6 +597240,48 @@
       "label": "《赛马娘四格》官网",
       "url": "https://umamusume.jp/contents/anime/umayon/",
       "observed_at": "2026-10-03"
+    },
+    {
+      "id": "official-umayon-tv-schedule",
+      "kind": "official",
+      "label": "官方频道 · 《赛马娘四格》电视播出时间",
+      "url": "https://www.youtube.com/watch?v=Wom0wpds8Js",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "reference-umayon-tv-dates",
+      "kind": "reference",
+      "label": "WEB ザテレビジョン · 《赛马娘四格》逐集播出日期",
+      "url": "https://thetv.jp/program/0000980508/plot/",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "official-cingray-cour1-broadcast",
+      "kind": "official",
+      "label": "Cygames · 《芦毛灰姑娘》第一部分播出时间",
+      "url": "https://umamusume.jp/news/detail?id=2419",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "reference-cingray-cour1-dates",
+      "kind": "reference",
+      "label": "WEB ザテレビジョン · 《芦毛灰姑娘》第一部分逐集播出日期",
+      "url": "https://thetv.jp/program/0001057509/plot/",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "official-umayon-soundtrack",
+      "kind": "official",
+      "label": "Lantis · 《赛马娘四格》原声专辑（LACA-15873）",
+      "url": "https://www.youtube.com/watch?v=nZcH5VOb6no",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "reference-umayon-soundtrack-composers",
+      "kind": "reference",
+      "label": "MusicBrainz · 《赛马娘四格》原声专辑曲目与作曲署名",
+      "url": "https://musicbrainz.org/release/5cc3fe72-8310-4482-bd00-8b8874856e07",
+      "observed_at": "2026-12-10"
     },
     {
       "id": "official-1st-anniversary",

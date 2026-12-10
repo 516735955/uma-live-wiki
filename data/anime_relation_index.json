@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build_id": "anime-e08fec0ec964ba0d",
+  "build_id": "anime-2565bd72da2e8aad",
   "generated_at": "2026-12-10T00:00:00+08:00",
   "targets": {
     "race": {
@@ -40975,6 +40975,17 @@
           "work_id": "anime-umayon"
         },
         {
+          "relation_id": "anime-umayon-e13-ed-song-cdf2727e54",
+          "relation_type": "uses_song",
+          "label": "蓝光特典片尾曲",
+          "usage_type": "ed",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayon-e13",
+          "work_id": "anime-umayon"
+        },
+        {
           "relation_id": "anime-umayon-e14-ending-music-song-cdf2727e54-v-37d066fbc9",
           "relation_type": "uses_song",
           "label": "",
@@ -51431,6 +51442,20 @@
         "label": "",
         "evidence_refs": [
           "official-ending-anime-umayon-e21"
+        ]
+      },
+      {
+        "id": "anime-umayon-e13-ed-song-cdf2727e54",
+        "source_type": "anime_unit",
+        "source_id": "anime-umayon-e13",
+        "relation_type": "uses_song",
+        "target_type": "song",
+        "target_id": "song-cdf2727e54",
+        "usage_type": "ed",
+        "label": "蓝光特典片尾曲",
+        "display_order": 20,
+        "evidence_refs": [
+          "reference-umayon-e13"
         ]
       },
       {

@@ -31701,6 +31701,18 @@
       ]
     },
     {
+      "id": "anime-umayon-e13-ed-song-cdf2727e54",
+      "source_type": "anime_unit",
+      "source_id": "anime-umayon-e13",
+      "relation_type": "uses_song",
+      "target_type": "song",
+      "target_id": "song-cdf2727e54",
+      "usage_type": "ed",
+      "label": "蓝光特典片尾曲",
+      "display_order": 20,
+      "evidence_refs": ["reference-umayon-e13"]
+    },
+    {
       "id": "anime-umayon-e14-ending-music-song-cdf2727e54-v-37d066fbc9",
       "source_type": "anime_unit",
       "source_id": "anime-umayon-e14",

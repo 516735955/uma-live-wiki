@@ -723,6 +723,48 @@
       "observed_at": "2026-10-03"
     },
     {
+      "id": "official-umayon-tv-schedule",
+      "kind": "official",
+      "label": "官方频道 · 《赛马娘四格》电视播出时间",
+      "url": "https://www.youtube.com/watch?v=Wom0wpds8Js",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "reference-umayon-tv-dates",
+      "kind": "reference",
+      "label": "WEB ザテレビジョン · 《赛马娘四格》逐集播出日期",
+      "url": "https://thetv.jp/program/0000980508/plot/",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "official-cingray-cour1-broadcast",
+      "kind": "official",
+      "label": "Cygames · 《芦毛灰姑娘》第一部分播出时间",
+      "url": "https://umamusume.jp/news/detail?id=2419",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "reference-cingray-cour1-dates",
+      "kind": "reference",
+      "label": "WEB ザテレビジョン · 《芦毛灰姑娘》第一部分逐集播出日期",
+      "url": "https://thetv.jp/program/0001057509/plot/",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "official-umayon-soundtrack",
+      "kind": "official",
+      "label": "Lantis · 《赛马娘四格》原声专辑（LACA-15873）",
+      "url": "https://www.youtube.com/watch?v=nZcH5VOb6no",
+      "observed_at": "2026-12-10"
+    },
+    {
+      "id": "reference-umayon-soundtrack-composers",
+      "kind": "reference",
+      "label": "MusicBrainz · 《赛马娘四格》原声专辑曲目与作曲署名",
+      "url": "https://musicbrainz.org/release/5cc3fe72-8310-4482-bd00-8b8874856e07",
+      "observed_at": "2026-12-10"
+    },
+    {
       "id": "official-1st-anniversary",
       "kind": "official",
       "label": "一周年特别动画官网",
