@@ -121,7 +121,7 @@ function createSoftShadowDisc(radius = 0.48) {
   const tex = new THREE.CanvasTexture(c);
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(radius * 2, radius * 2),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, depthWrite: false })
   );
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = 0.004;
@@ -252,7 +252,8 @@ export class BattleStage3D {
 
   async setActors(specs) {
     const seq = ++this.loadSeq;
-    const list = (specs || []).filter(s => s?.modelUrl).slice(0, this.mode === 'trophy' ? 3 : 1);
+    const actorLimit = this.mode === 'trophy' ? 3 : this.mode === 'duo' ? 2 : 1;
+    const list = (specs || []).filter(s => s?.modelUrl).slice(0, actorLimit);
     const loaded = await Promise.all(list.map(async (spec, index) => {
       try {
         const gltf = await this.parseGlbUrl(spec.modelUrl);
@@ -274,7 +275,7 @@ export class BattleStage3D {
         const wrapper = new THREE.Group();
         wrapper.position.set(sx, sy, sz);
         wrapper.add(root);
-        addCelOutline(root, (this.stencilCounter++ % 250) + 1);
+        if (this.mode !== 'pet' && this.mode !== 'duo') addCelOutline(root, (this.stencilCounter++ % 250) + 1);
 
         let head = null;
         const uvMats = { eye: [], mouth: [], brow: [] };

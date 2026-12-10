@@ -14,7 +14,7 @@ export const component = {
   <!-- ==================== COMPACT GAME TOP BAR ==================== -->
   <header class="bg-topbar">
     <div class="bg-top-left">
-      <a v-if="screen === 'lobby'" class="bg-pill-btn" href="/zh-Hans/" title="返回赛马娘演出综合站">
+      <a v-if="screen === 'lobby'" class="bg-pill-btn" href="/zh-Hans/" aria-label="返回赛马娘演出综合站">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
         <span>返回主站</span>
       </a>
@@ -61,17 +61,9 @@ export const component = {
         <span class="bg-user-name">{{ userIdentity.nickname || '训练员' }}</span>
       </button>
 
-      <button type="button" class="bg-icon-btn" :title="sfxMuted ? '开启音效' : '静音音效'" :aria-label="sfxMuted ? '开启音效' : '静音音效'" @click="toggleSfx">
-        <svg v-if="!sfxMuted" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
-      </button>
-      <button type="button" class="bg-icon-btn" :title="theme === 'dark' ? '切换晴日特雷森' : '切换星夜Live'" :aria-label="theme === 'dark' ? '切换亮色' : '切换暗色'" @click="toggleTheme">
+      <button type="button" class="bg-icon-btn" :aria-label="theme === 'dark' ? '切换亮色' : '切换暗色'" @click="toggleTheme">
         <svg v-if="theme === 'light'" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-      </button>
-      <button type="button" class="bg-icon-btn bg-fs-hide-sm" :title="fullscreen ? '退出全屏(Esc)' : '全屏(F)'" :aria-label="fullscreen ? '退出全屏' : '全屏'" @click="toggleFullscreen">
-        <svg v-if="!fullscreen" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
       </button>
     </div>
   </header>
@@ -289,7 +281,7 @@ export const component = {
             <strong>我的荣誉展台</strong>
             <span class="num">已解锁 {{ unlockedAchievements.length }}/{{ achievementList.length }}</span>
           </div>
-          <button type="button" class="bg-icon-btn" title="导出纪念海报" aria-label="导出纪念海报" @click="exportCurrentTrophy">
+          <button type="button" class="bg-icon-btn" aria-label="导出纪念海报" @click="exportCurrentTrophy">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </button>
         </div>
@@ -305,7 +297,7 @@ export const component = {
                 <strong class="bg-ellipsis">{{ a.name }}</strong>
                 <span class="num">{{ a.progress }}/{{ a.target }}</span>
               </div>
-              <p class="bg-ellipsis" :title="a.desc">{{ a.desc }}</p>
+              <p class="bg-ach-desc">{{ a.desc }}</p>
               <div class="bg-ach-bar"><i :style="{ width: Math.min(100, (a.progress / a.target) * 100) + '%' }"></i></div>
             </div>
           </div>
@@ -359,7 +351,7 @@ export const component = {
               <div class="bg-rev-warn-icon" aria-hidden="true">!</div>
               <div class="bg-rev-main">
                 <div class="bg-rev-head">
-                  <span class="bg-verdict-pill bad">作答无效 · {{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
+                  <span class="bg-verdict-pill bad">作答无效</span>
                   <strong class="bg-rev-title bg-ellipsis">{{ lastReveal.message || '本题作答未通过有效校验' }}</strong>
                 </div>
                 <p class="bg-rev-sub bg-ellipsis">请待音频响起并听清后再作答，点击右侧按钮继续下一题</p>
@@ -371,10 +363,10 @@ export const component = {
               <img v-if="revealSongCover" class="bg-rev-cover" :src="revealSongCover" :alt="lastReveal.expected?.[0]?.label || ''">
               <div class="bg-rev-main">
                 <div class="bg-rev-head">
-                  <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }} · {{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
-                  <strong class="bg-rev-title bg-ellipsis" :title="lastReveal.expected?.[0]?.label">{{ lastReveal.expected?.[0]?.label }}</strong>
+                  <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }}</span>
+                  <strong class="bg-rev-title">{{ lastReveal.expected?.[0]?.label }}</strong>
                 </div>
-                <p v-if="lastReveal.detail?.lyric_snippet" class="bg-rev-quote bg-ellipsis" :title="lastReveal.detail.lyric_snippet">♪ {{ formatLyric(lastReveal.detail.lyric_snippet) }}</p>
+                <p v-if="lastReveal.detail?.lyric_snippet" class="bg-rev-quote">♪ {{ formatLyric(lastReveal.detail.lyric_snippet) }}</p>
                 <p v-else-if="lastReveal.detail?.album_name" class="bg-rev-sub bg-ellipsis">{{ lastReveal.detail.album_name }}</p>
                 <div class="bg-rev-links">
                   <button v-for="ans in lastReveal.expected" :key="'s-'+ans.id" type="button" class="bg-chip" @click="openEntity('song', ans.id)">歌曲详情 ↗</button>
@@ -396,11 +388,11 @@ export const component = {
                 <div class="bg-dlg-top">
                   <span class="bg-dlg-name" :style="{ background: revealCharacters[0]?.main || 'var(--turf)' }">{{ revealCharacters[0]?.label }}</span>
                   <span class="bg-dlg-cat">{{ voiceCatLabel(lastReveal.detail?.category) }}</span>
-                  <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }} · {{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
+                  <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }}</span>
                 </div>
                 <div class="bg-dlg-lines">
-                  <p v-if="lastReveal.detail?.japanese" class="bg-dlg-jp bg-ellipsis" :title="lastReveal.detail.japanese">「{{ lastReveal.detail.japanese }}」</p>
-                  <p v-if="lastReveal.detail?.chinese" class="bg-dlg-zh bg-ellipsis" :title="lastReveal.detail.chinese">{{ lastReveal.detail.chinese }}</p>
+                  <p v-if="lastReveal.detail?.japanese" class="bg-dlg-jp">「{{ lastReveal.detail.japanese }}」</p>
+                  <p v-if="lastReveal.detail?.chinese" class="bg-dlg-zh">{{ lastReveal.detail.chinese }}</p>
                 </div>
                 <div class="bg-rev-links">
                   <button v-if="lastReveal.detail?.replayToken" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === 'voice-replay' }" @click="playCompareToken(lastReveal.detail.replayToken, '原声', 'voice-replay')">
@@ -422,7 +414,7 @@ export const component = {
               </div>
               <div class="bg-rev-main">
                 <div class="bg-rev-head">
-                  <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }} · {{ (lastReveal.elapsedMs / 1000).toFixed(2) }}秒</span>
+                  <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }}</span>
                   <strong class="bg-rev-title bg-ellipsis">{{ revealCharacters.map(c => c.label).join(' & ') }}</strong>
                   <span v-if="lastReveal.detail?.song_title" class="bg-rev-song bg-ellipsis">♪ {{ lastReveal.detail.song_title }}</span>
                 </div>
@@ -466,7 +458,6 @@ export const component = {
           <button v-for="(opt, idx) in displayQuestion.options" :key="opt.id" type="button"
             class="bg-choice" :class="['k-' + (idx + 1), optionStateClass(opt.id)]"
             :disabled="audioLoading || phase === 'reveal'"
-            :title="opt.label"
             @click="toggleOption(opt.id)">
             <span class="bg-choice-key num">{{ idx + 1 }}</span>
             <img v-if="run.config.mode === 'song' && opt.cover" class="bg-choice-cover" :src="opt.cover" :alt="opt.label">
@@ -613,7 +604,7 @@ export const component = {
           </div>
 
           <div class="bg-wordle-blocks">
-            <i v-for="r in roundHistory" :key="'b-'+r.index" :class="r.correct ? 'ok' : 'bad'" :title="'#' + r.index + ' ' + (r.elapsedMs / 1000).toFixed(2) + '秒'"></i>
+            <i v-for="r in roundHistory" :key="'b-'+r.index" :class="r.correct ? 'ok' : 'bad'"></i>
           </div>
         </div>
 
@@ -641,20 +632,10 @@ export const component = {
             </div>
           </div>
 
-          <div class="bg-panel bg-conf-panel">
-            <h3>高频声线混淆</h3>
-            <div v-if="!confusionPairs.length" class="bg-empty is-sm">暂无混淆记录</div>
-            <div v-else class="bg-conf-list">
-              <div v-for="p in confusionPairs" :key="p.actualId + p.pickedId" class="bg-conf-row">
-                <span class="bg-ellipsis">{{ p.actualName }} → {{ p.pickedName }}</span>
-                <strong class="num">{{ p.count }}次</strong>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div class="bg-panel bg-scroll-panel bg-review-panel">
-          <h3>复盘与资料库（新窗口打开不丢失复盘）</h3>
+          <h3>复盘与资料库</h3>
           <div class="bg-scroll-body">
             <div class="bg-review-list">
               <div v-for="row in roundHistory" :key="'rv-'+row.index" class="bg-review-row" :class="row.correct ? 'ok' : 'bad'">
@@ -673,7 +654,7 @@ export const component = {
                     </template>
                   </div>
                 </div>
-                <span class="bg-verdict-pill num" :class="row.correct ? 'ok' : 'bad'">{{ (row.elapsedMs / 1000).toFixed(2) }}秒</span>
+                <span class="bg-verdict-pill" :class="row.correct ? 'ok' : 'bad'">{{ row.correct ? '答对' : (row.timedOut ? '超时' : '答错') }}</span>
               </div>
             </div>
           </div>

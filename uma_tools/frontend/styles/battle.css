@@ -230,7 +230,8 @@ html[data-theme="dark"] .bg-stat-box.hot strong { color: var(--gold); }
   padding: 8px 16px 14px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .bg-center-state {
@@ -909,6 +910,16 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.bg-rev-title,
+.bg-rev-quote,
+.bg-dlg-jp,
+.bg-dlg-zh,
+.bg-rv-title,
+.bg-ach-desc {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Judgment Sprite Burst — Straddles Top Border of Stage Deck (Zero Overlap on Desktop & Mobile!) */
