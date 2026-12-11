@@ -112,8 +112,7 @@
   .br-result-sub-btns button { min-height: 40px; padding-inline: 5px; font-size: 12px; }
   .br-result-detail { grid-template-rows: 92px minmax(0, 1fr); padding: 8px; gap: 8px; border-radius: 14px; }
   .br-chart-bars { min-height: 58px; gap: 4px; }
-  .br-chart-bars .bg-chart-val { font-size: 10px; }
-  .br-chart-bars .bg-chart-idx { font-size: 10px; }
+  .br-chart-bars .bg-chart-val, .br-chart-bars .bg-chart-idx { font-size: 12px; }
   .br-review-panel { padding: 8px; }
   .br-review-list .bg-review-row { gap: 6px; min-height: 50px; padding: 6px; }
   .br-toggle-label { font-size: 12px; }
@@ -122,4 +121,3 @@
   .br-podium-list { grid-template-columns: 1fr; }
   .br-finish-heading .bg-btn-primary { min-height: 40px; }
 }
-
