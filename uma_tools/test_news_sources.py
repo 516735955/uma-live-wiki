@@ -66,6 +66,16 @@ class EditorialRulesTest(unittest.TestCase):
         self.assertEqual(duplicate(row, {}, {}, rule, lambda key: key == 'official-3503'), 'official-3503')
         self.assertIsNone(duplicate(row, {}, {}, rule, lambda key: False))
 
+    def test_generic_headlines_require_body_evidence(self):
+        announcement = item('Data Update', source='global-portal', language='en')
+        announcement = replace(announcement, assigned=True, body_html='<p>Update</p>')
+        song = 'The song "Precious Treasure Box" has been added to the Uma Jukebox.'
+        self.assertEqual(editorial(replace(announcement, evidence=song))[0], 'cd')
+        self.assertEqual(editorial(replace(announcement, evidence='Fixed an issue with text input.'))[0], 'rejected')
+        new_scenario = 'The new Career Scenario, Grandmasters: Legacies Immortal, has been added.'
+        self.assertEqual(editorial(replace(announcement, title='2nd Anniversary Celebration Part 2',
+                                           evidence=new_scenario))[0], 'game')
+
     def test_invalid_global_feed_is_not_a_valid_empty_index(self):
         with self.assertRaises(ValueError):
             global_portal('{"response_code":200}', {'id': 'global-portal'})

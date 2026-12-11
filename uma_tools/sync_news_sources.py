@@ -114,6 +114,12 @@ def archive_indexes(archive, runtime, root=DATA):
     return urls, titles, remember
 
 
+def public_target(archive, urls, key):
+    if key.startswith('update-'):
+        return archive.dispatch('get_published_source_article', {'key': key}) is not None
+    return key in urls.values()
+
+
 def duplicate(row, urls, titles, explicit, current):
     linked = explicit.get(row.source + ':' + row.external_id)
     if linked and current(linked):
@@ -179,7 +185,7 @@ def archive_article(archive, row, source, category, translations=None):
     return key, 'published' if data['detail']['translation_state'] == 'complete' else 'accepted', True
 
 
-def process_source(archive, source, rows, since, aliases, indexes, backfill, force, translations):
+def process_source(archive, source, rows, since, aliases, indexes, backfill, force, translations, decisions=None):
     counts = Counter()
     urls, titles, remember = indexes
     selected = []
@@ -205,10 +211,22 @@ def process_source(archive, source, rows, since, aliases, indexes, backfill, for
         legacy = (old and old['state'] in ('published', 'failed') and previous.get('excerpt')
                   and previous.get('title') == row.title)
         kind, reason = (previous['category'], '') if legacy else editorial(row, categories, source.get('original_formats', ()))
+        decision = (decisions or {}).get(row.source + ':' + row.external_id, {})
+        matches_title = decision.get('title') == row.title
+        known_target = aliases.get(row.source + ':' + row.external_id)
+        if known_target and not previous and public_target(archive, urls, known_target):
+            remember_state(archive, row, 'linked', key=known_target)
+            counts['linked' if not old or old['article_key'] != known_target else 'unchanged'] += 1
+            continue
+        inspect_body = (row.source == 'global-portal' and re.search(
+            r'celebration|data update|career scenario|latest updates', row.title, re.I))
+        if kind == 'rejected' and detail_reader and (matches_title or inspect_body):
+            kind, reason = 'review', '需核对正文是否有新增内容'
         needs_body = detail_reader and kind != 'rejected'
         if needs_body and not (force or legacy or not old or old['state'] == 'failed' or
-                               (old['state'] in ('review', 'rejected') and kind != old['state']) or
+                               (old['state'] in ('review', 'rejected') and kind not in ('review', 'rejected')) or
                                old['title'] != row.title or old['published'] != row.published or
+                               (row.updated and old['source_updated'] != row.updated) or
                                checked - old['checked_at'] >= 7 * 86400):
             counts['unchanged'] += 1
             continue
@@ -238,7 +256,14 @@ def process_source(archive, source, rows, since, aliases, indexes, backfill, for
                 body = soup(markup).get_text(' ', strip=True)
                 row = replace(row, body=body, evidence=body, body_html=markup)
                 if not legacy:
-                    kind, reason = editorial(row, categories, source.get('original_formats', ()))
+                    decision = (decisions or {}).get(row.source + ':' + row.external_id, {})
+                    digest = sha256((row.title + '\n' + markup).encode()).hexdigest()
+                    if decision.get('revision') == digest:
+                        kind, reason = decision['kind'], decision['reason']
+                        if kind == 'linked':
+                            kind, reason = 'review', '等待同一新闻的中文归档'
+                    else:
+                        kind, reason = editorial(row, categories, source.get('original_formats', ()))
             if kind in ('rejected', 'review'):
                 remember_state(archive, row, kind, reason, old['article_key'] if old else None)
                 counts[kind] += 1
@@ -283,12 +308,24 @@ def sync(archive, config, curation, runtime, wanted, backfill, force, translatio
         interval = source['interval_minutes'] * 60
         adapter = ADAPTERS[source['adapter']]
         check_again = previous.get('detail_check_at', 0) <= time.time() and adapter.detail is not None
-        validators = None if force or historical or previous.get('retry_items') or check_again else previous
+        waiting = []
+        if adapter.detail and not historical:
+            for item in archive.db.execute("""SELECT * FROM news_source_items WHERE source=? AND state IN ('review','failed')
+                    AND published<? AND checked_at<? ORDER BY checked_at LIMIT 3""",
+                    (key, since, time.time() - 7 * 86400)):
+                waiting.append(candidate(source, item['external_id'], item['title'], item['url'], item['published'],
+                                         updated=item['source_updated'] or '', language='en' if key == 'global-portal' else 'ja',
+                                         assigned=source['adapter'] in ('global', 'html-archive') or key == 'cygames-magazine'))
+        validators = None if force or historical or previous.get('retry_items') or check_again or waiting else previous
         try:
             rows, headers = adapter.read(source, fetch, validators, floor)
             if not rows and not headers.pop('checked_listing', False):
                 raise ValueError('Publisher index returned no recognizable articles')
-            counts = process_source(archive, source, rows, floor, curation['same_news'], indexes, historical, force, translations)
+            counts = process_source(archive, source, rows, floor, curation['same_news'], indexes, historical, force,
+                                    translations, curation.get('reviewed'))
+            if waiting:
+                counts.update(process_source(archive, source, waiting, None, curation['same_news'], indexes, False,
+                                             True, translations, curation.get('reviewed')))
             totals.update(counts)
             stamp = time.time()
             incomplete = counts['failed'] or counts['deferred']
@@ -355,7 +392,7 @@ def restore_reviewed(archive, config, runtime):
     for item in rows:
         source = sources[item['source']]
         row = candidate(source, item['external_id'], item['title'], item['url'], item['published'],
-                        body_html=item['message'])
+                        body_html=item['message'], language=item.get('original_language', 'ja'))
         key = identity(row)
         if archive.get(key) or archive.db.execute(
                 'SELECT 1 FROM news_source_items WHERE source=? AND external_id=? AND state IN ("linked","rejected")',
@@ -365,6 +402,23 @@ def restore_reviewed(archive, config, runtime):
             raise ValueError('Reviewed news no longer matches original: ' + key)
         target, state, _ = archive_article(archive, row, source, item['category'], translations)
         remember_state(archive, row, state, key=target)
+    curation = json.loads((DATA / 'news_source_curation.json').read_text(encoding='utf-8'))
+    urls, _, _ = archive_indexes(archive, runtime)
+    for pending in archive.db.execute("SELECT * FROM news_source_items WHERE state='review'").fetchall():
+        source = sources.get(pending['source'])
+        if not source:
+            continue
+        row = candidate(source, pending['external_id'], pending['title'], pending['url'], pending['published'],
+                        updated=pending['source_updated'] or '')
+        key = row.source + ':' + row.external_id
+        decision = curation.get('reviewed', {}).get(key, {})
+        if (decision.get('title'), decision.get('published'), decision.get('url')) != (row.title, row.published, row.url):
+            continue
+        target = curation['same_news'].get(key)
+        if target and public_target(archive, urls, target):
+            remember_state(archive, row, 'linked', decision['reason'], target)
+        elif decision['kind'] == 'rejected':
+            remember_state(archive, row, 'rejected', decision['reason'])
     import_history(archive, DATA / 'news_historical_articles.json', runtime, missing_only=True)
 
     # A reviewed correction may be ready while an automatic retry is backed off.

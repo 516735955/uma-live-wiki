@@ -83,6 +83,40 @@ def nearby_day(left, right):
     return abs((date.fromisoformat(left) - date.fromisoformat(right)).days) <= 3
 
 
+def publication_evidence(row):
+    """Use source-specific facts that a campaign headline often omits."""
+    title, body = row.title, row.evidence or row.body
+    if row.source == 'global-portal':
+        if re.search(r'new Career Scenario,.{1,100}has been added|new item.{0,75}unlock previous story events|'
+                     r'now possible to redeem Google Play Points for|plans for the English version', body, re.I):
+            return 'game'
+        if re.search(r'the song .{1,130}has been added to the Uma Jukebox|'
+                     r'(?:brand new song|main theme song).{1,230}Concert Theater|'
+                     r'obtain the song .{1,90}concert performances', body, re.I):
+            return 'cd'
+        if 'ADVICE' in title and re.search(r'(?:new )?(?:series of videos|video series)', body, re.I):
+            return 'programme'
+    if row.source == 'cygames-press' and BRAND.search(title):
+        if re.search(r'DLC|ダウンロードコンテンツ', title) and re.search(r'チーム.{1,18}を公開|コラボ.{0,15}収録|配信日.{0,5}決定', body):
+            return 'game'
+        if re.search(r'DLC.{0,55}の配信を.{0,15}月.{0,5}日.{0,9}予定|新育成シナリオ.{0,72}をリリース', body):
+            return 'game'
+        if re.search(r'新作アニメ', title) and re.search(r'の配信がスタート', body):
+            return 'anime'
+        if re.search(r'特撮|エクササイズ動画|記念動画', title) and re.search(r'公開|配信', title):
+            return 'programme'
+    if row.source == 'cygames-magazine' and BRAND.search(title):
+        if re.search(r'インタビュー|こだわったポイント|企画を担当|制作.{0,20}こだわ|Live2Dで制作|マーケティング担当', body):
+            return 'behind'
+        if re.search(r'試遊ブースを出展', body) and re.search(r'企画展|博物館', title):
+            return 'exhibit'
+    if row.source == 'anime-season-one' and re.search(r'参戦決定|出演が決定', title) and re.search(r'役の|出演', body):
+        return 'programme' if 'Abema' in title else 'event'
+    if row.source == 'nippon-broadcast' and BRAND.search(title) and re.search(r'作品.{0,80}おすすめポイント.{0,10}紹介', body):
+        return 'programme'
+    return None
+
+
 def classify(row):
     title, body = row.title, row.body
     evidence = row.evidence or body
@@ -90,6 +124,18 @@ def classify(row):
         return 'rejected', '索引仅链接至作品资料或商品页面'
     if not row.assigned and not BRAND.search(title):
         return 'rejected', '标题主体没有明确指向赛马娘'
+    fact = publication_evidence(row)
+    if fact:
+        return fact, ''
+    if row.source == 'global-portal' and row.body_html:
+        if re.search(r"Rookie Starter Packs|Uma Outing|Fall G1 Celebration|Dream Team|New title missions|"
+                     r"G1 Celebration|Valentine's Day celebration|launch countdown illustrations", title, re.I):
+            return 'rejected', '正文仅涉及例行活动、奖励或宣传物料'
+        if re.search(r'new beginnings|holiday celebration|anniversary celebration|unity cup', title, re.I) and re.search(
+                r'login bonus|halved TP|special holiday Home screen|free.{0,8}scout|double.{0,20}(?:rewards|gains)', evidence, re.I):
+            return 'rejected', '正文仅含当期福利、界面装饰或育成加成'
+        if title.lower() == 'data update' and re.search(r'issue|fixed|corrected', evidence, re.I):
+            return 'rejected', '数据更新仅修正客户端问题'
     if TICKETS.search(title) and not IMPORTANT_EVENT.search(title):
         return 'rejected', '仅票务信息'
     if (PLATFORM_LAUNCH.search(title)
