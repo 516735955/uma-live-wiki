@@ -157,8 +157,7 @@ export function useBattleController(root) {
     const step = endless || total === 10 ? 5 : 10;
     const marks = [];
     for (let i = 0; i <= total; i += step) marks.push({ label: start + i, position: i / total * 100 });
-    const position = count => Math.max(0, Math.min(100, (count - start) * 100 / total));
-    return { start, total, marks, percent: position(n), previous: position(n - 1) };
+    return { start, total, marks, percent: Math.min(100, (n - start) * 100 / total) };
   });
   const activePetCharId = ref(null);
   let petStage = null;
@@ -167,18 +166,9 @@ export function useBattleController(root) {
   let actorRequest = 0;
   let idleTimer = 0;
   const frameReaction = ref(0);
-  function playLobbyAction(mood = 'happy') {
+  function greetCompanion() {
     frameReaction.value++;
-    petStage?.setMood(mood, pickAnim(1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1))));
-  }
-  function greetCompanion() { playLobbyAction('happy'); }
-  function setSoloTrack(next) {
-    track.value = next === 'song' ? 'song' : 'chara';
-    soloCfg.play = 'standard';
-  }
-  function setCharaSource(next) {
-    charaSource.value = next === 'chara-voice' ? 'chara-voice' : 'chara-solo';
-    if (soloCfg.play === 'race') soloCfg.play = 'standard';
+    petStage?.setMood('happy', pickAnim(1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1))));
   }
   let trophyStage = null;
   let visualizer = null;
@@ -625,7 +615,6 @@ export function useBattleController(root) {
   async function startSoloGame() {
     if (busy.value) return;
     busy.value = true;
-    playLobbyAction('cheer');
     errorMsg.value = '';
     audioError.value = '';
     finishError.value = '';
@@ -1178,14 +1167,6 @@ export function useBattleController(root) {
     if (modes.includes('blind')) void ensurePinyinSearch().catch(() => {});
   });
 
-  // The lobby companion acknowledges a meaningful rule change immediately;
-  // this keeps the panel and the character feeling like one responsive scene.
-  watch(() => [track.value, charaSource.value, soloCfg.play, soloCfg.answerMode, soloCfg.timeLimit, soloCfg.count, soloCfg.lives], () => {
-    if (screen.value !== 'lobby' || tab.value !== 'solo') return;
-    const mood = soloCfg.play === 'challenge' ? 'think' : soloCfg.answerMode === 'blind' ? 'surprised' : 'happy';
-    playLobbyAction(mood);
-  });
-
   onMounted(() => {
     let idleMotion = Math.floor(Math.random() * 11);
     idleTimer = window.setInterval(() => {
@@ -1216,7 +1197,7 @@ export function useBattleController(root) {
   return {
     theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, activeMode, activePoolCount,
-    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, lobbyActorReady, lobbyCompanion, companionFrame, frameReaction, greetCompanion, playLobbyAction, setSoloTrack, setCharaSource, trophyIds, trophyReady, trophyFocus, race,
+    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, lobbyActorReady, lobbyCompanion, companionFrame, frameReaction, greetCompanion, trophyIds, trophyReady, trophyFocus, race,
     run, soloHasOke, displayQuestion, phase, finishPhase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, audioError, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,

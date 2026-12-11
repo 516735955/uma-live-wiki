@@ -15,9 +15,9 @@ export const EXPRESSIONS = [
 ];
 
 const TROPHY_SLOTS = [
-  [-0.82, 0.02, 0.08],
-  [0, 0.06, 0],
-  [0.82, 0.02, 0.08],
+  [0, 0, 0.12],
+  [-0.92, -0.02, -0.14],
+  [0.92, -0.02, -0.14],
 ];
 
 const clipCache = new Map();
@@ -192,17 +192,8 @@ export class BattleStage3D {
     const h = Math.max(96, this.container.clientHeight || 220);
     this.camera.aspect = w / h;
     const count = this.focused ? 1 : Math.max(1, this.actors.length);
-    const halfWidth = this.mode === 'trophy' && !this.focused
-      ? (count === 3 ? 1.38 : count === 2 ? 0.96 : 0.60)
-      : count === 3 ? 1.48 : count === 2 ? 1.04 : 0.60;
-    // The trophy is a vertical display: frame all three figures by height,
-    // while keeping the single focused figure at the same comfortable scale.
-    const halfHeight = this.mode === 'trophy' && !this.focused
-      ? (count === 3 ? 0.76 : count === 2 ? 0.72 : 0.60)
-      : 0;
-    const horizontalDistance = Math.max(0.77, halfWidth / this.camera.aspect) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const verticalDistance = halfHeight ? halfHeight / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) : 0;
-    const distance = Math.max(0.77, horizontalDistance, verticalDistance) + 0.18;
+    const halfWidth = count === 3 ? 1.48 : count === 2 ? 1.04 : 0.60;
+    const distance = Math.max(0.77, halfWidth / this.camera.aspect) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) + 0.16;
     const x = this.focused?.wrapper.position.x || 0;
     this.camera.position.set(x, 0.72, distance);
     this.camera.lookAt(x, 0.64, 0);
