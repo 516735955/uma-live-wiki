@@ -114,7 +114,7 @@ def prepare(pool, assets, origin, jobs, retain_pool=None):
         raise RuntimeError("没有可供开局的歌曲试听")
     updated = ready
     retired = (set(previous.get("retired", [])) | set(existing)) - set(tracks)
-    retained = {str(row["track_id"]) for row in retain_pool["songs"]} if retain_pool is not None else retired
+    retained = {str(row["track_id"]) for row in retain_pool["songs"]} if retain_pool is not None else set()
     pending_removal = sorted(retired & retained)
     def write_index(waiting):
         with NamedTemporaryFile(mode="w", dir=target, encoding="utf-8", delete=False) as tmp:
