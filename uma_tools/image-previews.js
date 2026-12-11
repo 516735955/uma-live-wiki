@@ -40,15 +40,20 @@ function previewStore(directory, python) {
       if (removed) total -= row.size;
     }
   }
-  return async function preview(identity, requestedWidth, read, { signal, invalidate } = {}) {
+  return async function preview(identity, requestedWidth, read, { signal, invalidate, ifNoneMatch } = {}) {
     const width = previewWidth(requestedWidth);
     const key = crypto.createHash('sha256').update('webp78-v2:' + identity + ':' + width).digest('hex');
     const file = path.join(directory, key + '.webp');
+    const etag = '"' + key + '"';
+    if (ifNoneMatch === etag && await fs.promises.stat(file).then(s => s.size > 0, () => false)) {
+      touchImage(file);
+      return { extension: '.webp', etag };
+    }
     const cached = await fs.promises.readFile(file).catch(error => {
       if (error.code !== 'ENOENT') throw error;
       return null;
     });
-    if (cached) { touchImage(file); return { bytes: cached, extension: '.webp', etag: '"' + key + '"' }; }
+    if (cached?.length) { touchImage(file); return { bytes: cached, extension: '.webp', etag: '"' + key + '"' }; }
     try { return await jobs.run(key, async workSignal => {
         const input = await read();
         if (workSignal.aborted) throw workSignal.reason;

@@ -242,7 +242,7 @@ async function profileTest(first, other, fan, secondDevice, dir) {
   await upload(fan, dataUrl('svg+xml', Buffer.from('<svg/>').toString('base64')), 400);
   await upload(fan, dataUrl('png', Buffer.from('<html>hello</html>').toString('base64')), 400);
   await upload(fan, dataUrl('png', Buffer.from(fixtures.png, 'base64').subarray(0, 48).toString('base64')), 400);
-  await upload(fan, dataUrl('png', Buffer.alloc(3 * 1024 * 1024 + 1).toString('base64')), 400);
+  await upload(fan, dataUrl('png', Buffer.alloc(12 * 1024 * 1024 + 1).toString('base64')), 400);
   let previousUrl;
   for (const [format, base64] of Object.entries(fixtures)) {
     const { user } = (await upload(fan, dataUrl(format, base64))).data;

@@ -13,6 +13,7 @@ class TranslationCache {
       catch (_) { console.warn('Translation seed is unreadable; using runtime cache.'); }
     }
     this.values = { ...this.seed };
+    this.suffixMatches = new Map();
     this.mtime = 0;
     this.checkedAt = 0;
     this.pending = {};
@@ -31,6 +32,7 @@ class TranslationCache {
       const values = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error('Invalid translation cache');
       this.values = { ...this.seed, ...values };
+      this.suffixMatches.clear();
     } catch (_) {
       console.warn('Translation cache is unreadable; keeping the last usable translations.');
     }
@@ -42,16 +44,26 @@ class TranslationCache {
   }
   findBySuffix(suffix, prefix = '') {
     this.reload();
-    const values = { ...this.values, ...this.overlay };
-    for (const [key, value] of Object.entries(values)) {
-      if (key.startsWith(prefix) && key.endsWith(suffix) && typeof value === 'string') return value;
+    const query = JSON.stringify([prefix, suffix]);
+    if (this.suffixMatches.has(query)) return this.suffixMatches.get(query);
+    let match = '';
+    for (const values of [this.overlay, this.values]) {
+      for (const key in values) {
+        if (key.startsWith(prefix) && key.endsWith(suffix) && typeof values[key] === 'string') {
+          match = values[key]; break;
+        }
+      }
+      if (match) break;
     }
-    return '';
+    if (this.suffixMatches.size >= 2048) this.suffixMatches.clear();
+    this.suffixMatches.set(query, match);
+    return match;
   }
   set(key, value) {
     return this.setMany({ [key]: value });
   }
   setMany(entries) {
+    this.suffixMatches.clear();
     Object.assign(this.pending, entries);
     Object.assign(this.overlay, entries);
     const result = new Promise((resolve, reject) => this.waiters.push({ resolve, reject }));
@@ -73,7 +85,17 @@ class TranslationCache {
             if (this.overlay[key] === value) delete this.overlay[key];
           }
           waiters.forEach(waiter => waiter.resolve());
-        } catch (error) { waiters.forEach(waiter => waiter.reject(error)); }
+        } catch (error) {
+          this.pending = { ...entries, ...this.pending };
+          waiters.forEach(waiter => waiter.reject(error));
+          if (!this.retry) {
+            this.retry = setTimeout(() => {
+              this.retry = null;
+              if (Object.keys(this.pending).length) this.setMany({}).catch(() => {});
+            }, 5000);
+            this.retry.unref?.();
+          }
+        }
       }
     } finally { this.flushing = false; }
   }
@@ -109,6 +131,7 @@ class TranslationCache {
       await fs.promises.writeFile(temporary, JSON.stringify(next, null, 1), { mode: 0o644 });
       await fs.promises.rename(temporary, this.file);
       this.values = next;
+      this.suffixMatches.clear();
       this.mtime = (await fs.promises.stat(this.file)).mtimeMs;
     } finally {
       await fs.promises.unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; });

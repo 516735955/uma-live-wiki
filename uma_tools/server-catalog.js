@@ -25,19 +25,25 @@ exports.createService = function (deps) {
     return output;
   }
 
+  function listEdit(kind, state) {
+    if (!state?.rows.some(row => row.kind === kind)) return undefined;
+    return (row, id = row.id) => editorial.apply(kind, row, id, state);
+  }
+
   async function albumListing(params) {
-    const raw = await deps.catalogStore.albums(params);
     const state = editorial?.snapshot();
-    const data = applyEditorial('/api/catalog/albums', raw, state);
+    const raw = await deps.catalogStore.albums(params, listEdit('album', state));
+    const data = raw;
     return { data, revision: state?.revision || '' };
   }
 
   function handleHomeSummary(res) {
     deps.catalogStore
       .home()
-      .then(data => {
+      .then(async data => {
         const state = editorial?.snapshot();
-        const nextEvent = editorial?.apply('event', data.nextEvent, data.nextEvent?.id, state) || data.nextEvent;
+        const edit = listEdit('event', state);
+        const nextEvent = edit && deps.catalogStore.editedNextEvent ? await deps.catalogStore.editedNextEvent(edit) : data.nextEvent;
         deps.sendJson(res, 200, { ...data, nextEvent }, {
           cacheControl: editorial ? 'public, no-cache' : "public, max-age=60, stale-while-revalidate=600",
           etag: catalogEtag(data.build_id, "home:" + (data.business_date || require('./business-date').today()) + (state?.revision || '')),
@@ -140,18 +146,18 @@ exports.createService = function (deps) {
           albums: albumRows,
         };
       } else if (urlPath === "/api/catalog/events")
-        result = await deps.catalogStore.events(params);
+        result = await deps.catalogStore.events(params, listEdit('event', state));
       else if (urlPath === "/api/catalog/event")
         result = await deps.catalogStore.event(
           params.get("id"),
           params.get("legacy"),
         );
       else if (urlPath === "/api/catalog/venues")
-        result = await deps.catalogStore.venues(params);
+        result = await deps.catalogStore.venues(params, listEdit('venue', state));
       else if (urlPath === "/api/catalog/venue")
         result = await deps.catalogStore.venue(params.get("id"));
       else if (urlPath === "/api/catalog/songs")
-        result = await deps.catalogStore.songs(params);
+        result = await deps.catalogStore.songs(params, listEdit('song', state));
       else if (urlPath === "/api/catalog/song")
         result = await deps.catalogStore.song(params.get("id"));
       else if (urlPath === "/api/catalog/creators")
@@ -159,14 +165,14 @@ exports.createService = function (deps) {
       else if (urlPath === "/api/catalog/creator")
         result = await deps.catalogStore.creator(params.get("id"));
       else if (urlPath === "/api/catalog/albums")
-        result = await deps.catalogStore.albums(params);
+        result = await deps.catalogStore.albums(params, listEdit('album', state));
       else if (urlPath === "/api/catalog/album")
         result = await deps.catalogStore.album(
           params.get("id"),
           params.get("name"),
         );
       else if (urlPath === "/api/catalog/voice-actors")
-        result = await deps.catalogStore.voices(params);
+        result = await deps.catalogStore.voices(params, listEdit('voice', state));
       else if (urlPath === "/api/catalog/horses")
         result = await deps.horseStore.index(params, editorial && (row => editorial.apply('horse', row, row.id, state)));
       else if (urlPath === "/api/catalog/horse") {
@@ -196,7 +202,8 @@ exports.createService = function (deps) {
         deps.sendJson(res, 404, { error: "unknown catalog endpoint" });
         return;
       }
-      sendCatalogResult(req, res, applyEditorial(urlPath, result, state), req.url, state?.revision);
+      const listed = Object.hasOwn(listKinds, urlPath.split('/').at(-1));
+      sendCatalogResult(req, res, listed ? result : applyEditorial(urlPath, result, state), req.url, state?.revision);
     } catch (error) {
       deps.sendJson(res, 503, { error: "catalog temporarily unavailable" });
     }

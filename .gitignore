@@ -8,6 +8,8 @@
 *.xlsx
 *.pyc
 node_modules/
+/uma_tools/node_modules
+/data/.catalog-cache/
 _db_build_draft.json
 
 # 官网抓取缓存（非网站源码）

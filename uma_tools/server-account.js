@@ -13,7 +13,7 @@ const { createEditorial, schema, validatePatch } = require('./editorial-override
 
 const API = '/api/account';
 const maxBody = 96 * 1024;
-const avatarRaw = 3 * 1024 * 1024;
+const avatarRaw = 12 * 1024 * 1024;
 const avatarBody = Math.ceil(avatarRaw / 3) * 4 + 1024;
 const avatarFilename = /^[a-f0-9]{32}\.webp$/;
 const reviewStatuses = new Set(['received', 'checking', 'needs_info', 'accepted', 'closed']);
@@ -126,7 +126,7 @@ async function normalizeAvatar(image) {
   check(match, 400, '请选择有效的图片。');
   const bytes = Buffer.from(match[1], 'base64');
   check(bytes.length && bytes.length <= avatarRaw && bytes.toString('base64') === match[1],
-    400, '请选择不超过 3 MB 的有效图片。');
+    400, '请选择不超过 12 MB 的有效图片。');
   const filename = createHash('sha256').update(bytes).digest('hex').slice(0, 32) + '.webp';
   const webp = await new Promise((resolve, reject) => {
     const child = execFile('python3', [path.join(__dirname, 'account-avatar.py')],

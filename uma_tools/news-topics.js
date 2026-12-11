@@ -10,7 +10,15 @@ const eventColors = { concert: '#ff8718', onsite: '#3157ed', official_program: '
 const mediaColors = { album: '#3157ed', song: '#d47624', anime: '#5752a8' };
 
 function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sendJson, archiveRequest }) {
-  let records;
+  let records, manualSignature, matcherStore, matcherAnime, matcher;
+  function matcherFor(store, anime) {
+    if (matcherStore !== store || matcherAnime !== anime || !matcher) {
+      matcher = createTopicMatcher(store, anime);
+      matcherStore = store;
+      matcherAnime = anime;
+    }
+    return matcher;
+  }
   let automatic = {};
   let automaticChecked = 0;
   let automaticLoad;
@@ -20,13 +28,18 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
   let matchedStore, matchedAnime;
 
   function source() {
-    if (records) return records;
+    const file = path.join(DATA_DIR, 'news_topics.json');
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
+    const signature = stat ? [stat.ino, stat.mtimeMs, stat.size].join(':') : '';
+    if (records && signature === manualSignature) return records;
     try {
       records = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'news_topics.json'), 'utf8')).articles || {};
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
       records = {};
     }
+    manualSignature = signature;
+    indexedSnapshot = null;
     return records;
   }
 
@@ -35,7 +48,7 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     if (!force && Date.now() - automaticChecked < 30000) return Promise.resolve();
     automaticChecked = Date.now();
     automaticLoad = archiveRequest('topic_records').then(rows => {
-      if (JSON.stringify(rows) !== JSON.stringify(automatic)) {
+      if (!require('node:util').isDeepStrictEqual(rows, automatic)) {
         automatic = rows;
         indexedSnapshot = null;
       }
@@ -47,7 +60,7 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
   async function update() {
     const [store, anime] = await Promise.all([catalogStore.get(), animeStore.load()]);
     const recheck = store !== matchedStore || anime !== matchedAnime;
-    const match = createTopicMatcher(store, anime);
+    const match = matcherFor(store, anime);
     const manual = source();
     let after = 0;
     while (true) {
@@ -73,7 +86,7 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
       require('./html-text').splitHtmlText(detail.message || '')]);
     const text = tokens.map(token => token.text ?? (/<\/?(?:p|div|li|br|section|article|tr|h[1-6]|blockquote)\b/i.test(token.markup)
       ? '\n' : '')).join('').split('\n').map(line => line.trim()).filter(Boolean).join('\n');
-    const topics = createTopicMatcher(store, anime)({ key, detail,
+    const topics = matcherFor(store, anime)({ key, detail,
       text, localizedTitle: detail.title_zh || '' });
     return Object.keys(topics).length ? { date: String(detail.post_at || '').slice(0, 10).replace(/[./]/g, '-'), ...topics } : {};
   }
@@ -87,6 +100,7 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
   }
 
   function makeIndex(store, anime) {
+    source();
     if (store === indexedSnapshot && anime === indexedAnime) return index;
     const articles = new Map();
     const related = new Map();

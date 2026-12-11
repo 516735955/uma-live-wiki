@@ -36,6 +36,11 @@ function workSummary(work) {
 class AnimeStore {
   constructor(dataDir) {
     this.file = path.join(dataDir, 'anime_catalog.json');
+    this.index = require('./catalog-projection').projection(this.file, 'anime-index-v1', data => ({
+      schema_version: 1, build_id: data.build_id, generated_at: data.generated_at, coverage: data.coverage,
+      scope: 'index', works: data.works.map(workSummary), units: data.units.map(unitSummary),
+      people: [], staff: [], relations: [], watch_resources: [],
+    }));
     this.signature = '';
     this.pending = null;
     this.catalog = null;
@@ -80,6 +85,10 @@ class AnimeStore {
   }
 
   async response(scope, id) {
+    if (scope === 'index') {
+      try { return await this.index(); }
+      catch (error) { if (!this.catalog) throw error; }
+    }
     const data = await this.load();
     const key = scope + ':' + (id || '');
     if (this.responses.has(key)) return this.responses.get(key);

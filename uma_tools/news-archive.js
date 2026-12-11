@@ -31,9 +31,11 @@ class NewsArchive {
       if (response.error) entry.reject(new Error(response.error));
       else entry.resolve(response.result);
     });
-    child.stderr.on('data', () => {});
+    let diagnostic = '';
+    child.stderr.on('data', chunk => { diagnostic = (diagnostic + chunk.toString()).slice(-2048); });
     const failed = (reason = new Error('News archive unavailable')) => {
       if (this.child !== child) return;
+      if (diagnostic) console.error('[news archive]', diagnostic.trim());
       this.child = null;
       this.blocked = false;
       child.stdin.destroy();
@@ -56,7 +58,8 @@ class NewsArchive {
     if (Buffer.byteLength(message) > 8 * 1024 * 1024) return Promise.reject(new Error('News archive request too large'));
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        if (this.child === child) this.fail(new Error('News archive deadline'));
+        if (this.pending.delete(id)) reject(new Error('News archive deadline'));
+        if (this.child === child && !this.pending.size) this.fail(new Error('News archive deadline'));
       }, 35000);
       this.pending.set(id, { resolve, reject, timer });
       const ready = child.stdin.write(message, error => {

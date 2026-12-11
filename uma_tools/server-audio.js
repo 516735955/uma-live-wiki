@@ -132,7 +132,9 @@ exports.createService = function (deps) {
         res.writeHead(400);
         return res.end('invalid recording or quality');
       }
-      const track = await deps.catalogAudioTrack(id).catch(() => null);
+      let track;
+      try { track = await deps.catalogAudioTrack(id); }
+      catch { res.writeHead(503); return res.end('recording catalog unavailable'); }
       if (res.destroyed) return;
       if (!track) {
         res.writeHead(404);

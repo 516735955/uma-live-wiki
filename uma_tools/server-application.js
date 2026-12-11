@@ -129,11 +129,11 @@ exports.createService = function (deps) {
         res.once('close', cancel);
         let original;
         (async () => {
-          if (urlPath === '/api/image' && !params.has('url')) return deps.loadLocalPreview(params.get('path'), params.has('w') ? params.get('w') : undefined, { signal: controller.signal });
+          if (urlPath === '/api/image' && !params.has('url')) return deps.loadLocalPreview(params.get('path'), params.has('w') ? params.get('w') : undefined, { signal: controller.signal, ifNoneMatch: req.headers['if-none-match'] });
           original = await (urlPath === '/api/image' ? deps.loadRemoteImage : deps.loadNewsImage)(params.get('url'), { deferBytes: params.has('w'), signal: controller.signal });
           if (!params.has('w')) return original;
           const identity = original.identity || deps.crypto.createHash('sha256').update(original.bytes).digest('hex');
-          return deps.previewImage(identity, params.get('w'), original.read || (() => original.bytes), { signal: controller.signal, invalidate: original.invalidate });
+          return deps.previewImage(identity, params.get('w'), original.read || (() => original.bytes), { signal: controller.signal, invalidate: original.invalidate, ifNoneMatch: req.headers['if-none-match'] });
         })()
           .then(({ bytes, extension, etag }) => {
             const imagePath = params.get('path');
@@ -197,21 +197,18 @@ exports.createService = function (deps) {
       if (urlPath === '/data/pinyin_dict.js')
         return deps.serveFile(deps.path.join(deps.ROOT, 'uma_tools/search-pronunciations-ui.js'), req, res);
 
-      if (urlPath === "/") {
-        res.writeHead(302, {
-          Location: "/zh-Hans/",
+      if (urlPath === "/" || urlPath === "/zh-Hans") {
+        res.writeHead(urlPath === "/" ? 302 : 301, {
+          Location: "/zh-Hans/" + urlObj.search,
           "Cache-Control": "no-cache",
         });
         res.end();
         return;
       }
-      if (urlPath === "/zh-Hans") {
-        res.writeHead(301, {
-          Location: "/zh-Hans/",
-          "Cache-Control": "no-cache",
-        });
-        res.end();
-        return;
+      const songPage = /^\/zh-Hans\/music\/songs\/([^/]+)(?:\/|$)/.exec(urlPath);
+      if (songPage && routes.isPagePath(urlPath) && deps.catalogStore?.song) {
+        return deps.catalogStore.song(songPage[1]).then(song => deps.serveFile(
+          deps.path.join(deps.ROOT, deps.INDEX_FILE), req, res, song ? 200 : 404));
       }
       if (urlPath.replace(/\/+$/, '') === routes.albums() &&
           [...params].every(([key, value]) => (key === 'sort' && value === 'newest') || (key === 'page' && value === '1')) &&

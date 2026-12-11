@@ -438,9 +438,27 @@ function albumSummary(album) {
   };
 }
 
+function editedRows(rows, edit, build) {
+  if (!edit) return rows;
+  return rows.map(row => {
+    const updated = edit(row.data, row.summary.id);
+    return updated === row.data ? row : build(updated);
+  });
+}
+
 class CatalogStore {
   constructor(dataDir) {
     this.dataDir = dataDir;
+    this.calendar = require('./catalog-projection').projection(path.join(dataDir, 'events_catalog.json'), 'home-calendar-v1', catalog => {
+      const events = projectEvents(catalog.events || [], catalog.event_groups || []).events;
+      return { build_id: catalog.build_id, count: events.length, schedule: events.flatMap(event => {
+        if (event.schedule_status === 'cancelled') return [];
+        const sessions = event.sessions?.length ? event.sessions : [event];
+        return sessions.filter(s => s.schedule_status !== 'cancelled').map(s => eventSummary({ ...event,
+          date: s.date || event.date, end_date: s.end_date || s.date || event.end_date || event.date,
+          venue: s.venue || event.venue, session_id: s === event ? '' : s.id }));
+      }).sort((a, b) => String(a.date).localeCompare(String(b.date))) };
+    });
     this.snapshot = null;
     this.signature = '';
     this.loading = null;
@@ -540,8 +558,12 @@ class CatalogStore {
     if (buildIds.size !== 1 || !buildIds.has(manifest.build_id)) {
       throw new Error('catalog revision mismatch');
     }
-    let sourceRevision = crypto.createHash('sha1')
-      .update(texts.join('\u0000') + animeText + venueProfileText + venueLocalizationText)
+    const sourceHash = crypto.createHash('sha1');
+    texts.forEach((value, index) => {
+      if (index) sourceHash.update('\u0000');
+      sourceHash.update(value);
+    });
+    let sourceRevision = sourceHash.update(animeText).update(venueProfileText).update(venueLocalizationText)
       .digest('hex')
       .slice(0, 12);
 
@@ -603,7 +625,7 @@ class CatalogStore {
     const characters = JSON.parse(texts[10].replace(/^window\.CHAR_INDEX\s*=\s*/, '').replace(/;\s*$/, ''));
     const charactersById = new Map(characters.map((character) => [character.id, character]));
     const actorsById = new Map(voiceActors.map(actor => [actor.id, actor]));
-    const eventRows = events.map((event) => {
+    const makeEventRow = event => {
       const series = seriesById.get(event.series_id) || {};
       const names = (event.character_ids || []).map((id) => {
         const character = charactersById.get(id) || {};
@@ -611,8 +633,9 @@ class CatalogStore {
       });
       const search = searchText.fields([event.title, event.title_ja, event.title_aliases, event.venue, event.venue_raw, event.venue_aliases, event.venue_city, event.summary, ['cancelled','partially_cancelled'].includes(event.schedule_status) ? '已取消' : '', event.status_note, eventSearchText(event, actorsById), series.name, series.name_ja, ...names, ...(event.character_ids || []).map(id => charactersById.get(id)), ...(event.cast || []).map(row => actorsById.get(row.voice_actor_id)?.identity), ...(event.sessions || []).flatMap(row => [row.label, row.summary, row.venue, presentation.rawById.get(row.source_event_id)?.title])]);
       return { data: event, summary: eventSummary(event, search), search };
-    });
-    const songRows = songs.map((song) => {
+    };
+    const eventRows = events.map(makeEventRow);
+    const makeSongRow = song => {
       const vocalists = (song.versions || []).flatMap(version =>
         (version.releases || []).flatMap(release => release.vocalists || []));
       const summary = songSummary({
@@ -632,12 +655,14 @@ class CatalogStore {
           ...summary.voice_actor_ids.map(id => actorsById.get(id)?.identity)
         ]));
       } };
-    });
+    };
+    const songRows = songs.map(makeSongRow);
     const creatorRows = creators.map((creator) => {
       const search = searchText.fields([creatorSearchText(creator), creator.name, creator.aliases]);
       return { data: creator, summary: creatorSummary(creator, search), search };
     });
-    const albumRowsIndexed = albumRows.map((album) => ({ data: album, summary: { ...albumSummary(album), ...classifyAlbum(album, stableAlbumId(album)) } }));
+    const makeAlbumRow = album => ({ data: album, summary: { ...albumSummary(album), ...classifyAlbum(album, stableAlbumId(album)) } });
+    const albumRowsIndexed = albumRows.map(makeAlbumRow);
     let venueIndex;
     const snapshot = {
       buildId: manifest.build_id + '-api' + CATALOG_RESPONSE_SCHEMA + '-' + sourceRevision,
@@ -654,7 +679,7 @@ class CatalogStore {
         return id ? [[id, { url: track.url, duration: Number(track.duration_ms) || 0 }]] : [];
       }))),
       charactersById,
-      eventRows,
+      eventRows, makeEventRow, makeSongRow, makeAlbumRow,
       get venueIndex() {
         return (venueIndex ||= venuesFromRows(eventRows, presentation.rawById,
           JSON.parse(venueProfileText).profiles || {}, JSON.parse(venueLocalizationText).records || {}));
@@ -722,16 +747,17 @@ class CatalogStore {
     if (this.homeSnapshot?.signature === signature) return this.homeSnapshot.value;
     let manifest, catalog;
     try {
-      [manifest, catalog] = await Promise.all(files.map(async name => JSON.parse(await fs.promises.readFile(path.join(this.dataDir, name), 'utf8'))));
+      [manifest, catalog] = await Promise.all([
+        fs.promises.readFile(path.join(this.dataDir, files[0]), 'utf8').then(JSON.parse), this.calendar(stats[1]),
+      ]);
     } catch (error) {
       if (this.homeSnapshot) return this.homeSnapshot.value;
       throw error;
     }
     if (manifest.home_stats && manifest.build_id === catalog.build_id) {
       const today = businessDate.today();
-      const events = projectEvents(catalog.events || [], catalog.event_groups || []).events;
-      const next = nextUpcomingEvent(events, today);
-      const payload = { stats: { ...manifest.home_stats, events: events.length }, nextEvent: next ? eventSummary(next) : null };
+      const next = catalog.schedule.find(event => businessDate.eventDate(event.end_date || event.date) >= today);
+      const payload = { stats: { ...manifest.home_stats, events: catalog.count }, nextEvent: next || null };
       const revision = crypto.createHash('sha1').update(JSON.stringify(payload)).digest('hex').slice(0, 12);
       const value = { build_id: manifest.build_id + '-home1-' + revision, ...payload };
       this.homeSnapshot = { signature, value };
@@ -758,8 +784,15 @@ class CatalogStore {
     };
   }
 
-  async events(params) {
+  async editedNextEvent(edit) {
     const store = await this.get();
+    const next = nextUpcomingEvent(store.eventRows.map(row => edit(row.data)), businessDate.today());
+    return next && eventSummary(next);
+  }
+
+  async events(params, edit) {
+    const store = await this.get();
+    const eventRows = editedRows(store.eventRows, edit, store.makeEventRow);
     params = new URL('http://catalog.invalid' + routes.resolve('/zh-Hans/events?' + params, {
       eventSeries: (store.eventsDoc.series || []).map(row => row.id),
     })).searchParams;
@@ -772,7 +805,7 @@ class CatalogStore {
     const selectedSeries = (store.eventsDoc.series || []).find(row => row.id === series);
     if (selectedSeries) kind = selectedSeries.kind;
     const today = businessDate.today();
-    let rows = store.eventRows.filter((row) => {
+    let rows = eventRows.filter((row) => {
       const event = row.data;
       const eventTime = businessDate.eventDate(event.end_date || event.date);
       if (query && !searchText.matchesIndex(row.search, query)) return false;
@@ -795,9 +828,9 @@ class CatalogStore {
       build_id: store.buildId,
       business_date: today,
       series: (store.eventsDoc.series || [])
-        .filter(series => store.eventRows.some(row => row.data.series_id === series.id))
+        .filter(series => eventRows.some(row => row.data.series_id === series.id))
         .map(series => ({...series, kinds: [series.kind]})),
-      years: Array.from(new Set(store.eventRows.flatMap(row => [row.data.date, ...(row.data.sessions || []).map(session => session.date)]).filter(Boolean).map(releaseYear))).sort().reverse(),
+      years: Array.from(new Set(eventRows.flatMap(row => [row.data.date, ...(row.data.sessions || []).map(session => session.date)]).filter(Boolean).map(releaseYear))).sort().reverse(),
       items: rows.slice((page - 1) * pageSize, page * pageSize).map((row) => row.summary),
       total,
       page,
@@ -816,11 +849,12 @@ class CatalogStore {
     return { build_id: store.buildId, venue, events: sorted, total: sorted.length };
   }
 
-  async venues(params) {
+  async venues(params, edit) {
     const store = await this.get();
     params = params || new URLSearchParams();
     const query = normalize(params.get('q') || '');
     let rows = Array.from(store.venueIndex.values());
+    if (edit) rows = rows.map(row => edit(row));
     const names = row => [row.display_name, row.name, row.name_zh, row.name_ja, row.name_en, row.name_raw, row.aliases, row.localization?.aliases, row.localization?.search_aliases];
     if (query) rows = rows.filter(row => searchText.matchesIndex(searchText.fields([names(row), row.country, row.city]), query));
     rows.sort((a, b) => (query ? searchText.rank(names(a), query) - searchText.rank(names(b), query) : 0) || String(a.name).localeCompare(String(b.name), 'ja') || String(a.id).localeCompare(String(b.id)));
@@ -867,11 +901,13 @@ class CatalogStore {
     return { build_id: store.buildId, event: detailEvent, series: (store.eventsDoc.series || []).find(series => series.id === event.series_id) || null, catalog_songs: songs };
   }
 
-  async songs(params) {
+  async songs(params, edit) {
     const store = await this.get();
     const query = musicSearchText(params.get('q'));
-    let rows = query ? store.songRows.filter((row) => searchText.matchesIndex(row.search, query)) : store.songRows.slice();
-    rows.sort((a, b) => (query ? searchText.rank([a.data.title,a.data.aliases],query) - searchText.rank([b.data.title,b.data.aliases],query) : 0) || String(a.data.title).localeCompare(String(b.data.title), 'ja'));
+    const songs = editedRows(store.songRows, edit, store.makeSongRow);
+    let rows = query ? songs.filter((row) => searchText.matchesIndex(row.search, query)) : songs.slice();
+    const ranks = query && new Map(rows.map(row => [row, searchText.rank([row.data.title, row.data.aliases], query)]));
+    rows.sort((a, b) => (ranks ? ranks.get(a) - ranks.get(b) : 0) || String(a.data.title).localeCompare(String(b.data.title), 'ja'));
     const total = rows.length;
     const pageSize = Math.min(5000, pageNumber(params.get('page_size'), 30));
     const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -928,10 +964,11 @@ class CatalogStore {
       }) } } : null;
   }
 
-  async albums(params) {
+  async albums(params, edit) {
     const store = await this.get();
+    const albums = editedRows(store.albumRows, edit, store.makeAlbumRow);
     params = new URL('http://catalog.invalid' + routes.resolve('/zh-Hans/music/albums?' + params, {
-      albumYears: [...new Set(store.albums.map(row => releaseYear(row.release)))],
+      albumYears: [...new Set(albums.map(row => releaseYear(row.data.release)))],
     })).searchParams;
     const query = musicSearchText(params.get('q'));
     const work = params.get('work') === 'all' ? '' : params.get('work') || '';
@@ -939,7 +976,7 @@ class CatalogStore {
     const type = params.get('type') ? albumType(params.get('type')) : '';
     const year = params.get('year') || '';
     const sort = params.get('sort') || 'newest';
-    let rows = store.albumRows.filter((row) => {
+    let rows = albums.filter((row) => {
       const album = row.summary;
       if (query && !searchText.includes([album.search_text, album.works?.map(key => routes.albumWorks.find(row => row.key === key)?.label), routes.albumSeries.find(row => row.key === album.release_series)?.label], query)) return false;
       if (work && !(album.works || [album.work]).includes(work)) return false;
@@ -955,8 +992,8 @@ class CatalogStore {
     const pageSize = Math.min(5000, pageNumber(params.get('page_size'), 30));
     const pageCount = Math.max(1, Math.ceil(total / pageSize));
     const page = Math.min(pageCount, pageNumber(params.get('page'), 1));
-    const types = Array.from(new Set(store.albums.map((album) => album.type).filter(Boolean)));
-    const years = Array.from(new Set(store.albums.map((album) => releaseYear(album.release)))).sort().reverse();
+    const types = Array.from(new Set(albums.map(row => row.data.type).filter(Boolean)));
+    const years = Array.from(new Set(albums.map(row => releaseYear(row.data.release)))).sort().reverse();
     return {
       build_id: store.buildId,
       items: rows.slice((page - 1) * pageSize, page * pageSize).map(({ summary: { search_text, ...summary } }) => summary),
@@ -992,9 +1029,10 @@ class CatalogStore {
     return ids.map(id => store.albumsById.get(id)).filter(Boolean).map(albumSummary);
   }
 
-  async voices(params) {
+  async voices(params, edit) {
     const store = await this.get();
     let voices = store.voicesDoc.voice_actors || [];
+    if (edit) voices = voices.map(row => edit(row));
     if (params && params.get('id')) {
       voices = voices.filter(row => row.id === params.get('id'));
       if (!voices.length) return null;
