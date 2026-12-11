@@ -58,10 +58,20 @@ SWITCHED=1
 nginx -t
 node "$ROOT/deploy/deployment-state.js" restore "$ROOT" "$WORK/target-state.json"
 systemctl reload nginx
-node "$RELEASE/uma_tools/check_deployment.js" "${UMA_PUBLIC_URL:-https://umamusumelivewiki.top}" "$SHA"
+PUBLIC_URL="${UMA_PUBLIC_URL:-https://umamusumelivewiki.top}"
+for attempt in {1..20}; do
+  if public_commit="$(curl -fsS --connect-timeout 2 --max-time 4 "${PUBLIC_URL%/}/api/release" |
+      node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).commit' 2>/dev/null)" && [ "$public_commit" = "$SHA" ]; then
+    break
+  fi
+  sleep 1
+done
+node "$RELEASE/uma_tools/check_deployment.js" "$PUBLIC_URL" "$SHA"
 systemctl enable "$SERVICE"
 OLD_SERVICE="$(node -p 'require(process.argv[1]).active.service' "$WORK/original-state.json")"
 systemctl disable "$OLD_SERVICE" 2>/dev/null || true
 systemd-run --unit="uma-rollback-drain-$(date +%s)" --on-active=30m /bin/bash "$ROOT/deploy/drain-release.sh" "$CURRENT" "$OLD_SERVICE"
+printf '%s\n' "$DRAIN_COMMIT" > "$ROOT/deploy/rollback-hold.next"
+mv "$ROOT/deploy/rollback-hold.next" "$ROOT/deploy/rollback-hold"
 SWITCHED=0
-echo "Restored code $SHA; current source data, news archive and translations retained. The daily timer can publish main again."
+echo "Restored code $SHA; current source data, news archive and translations retained. Automatic updates resume when main advances."

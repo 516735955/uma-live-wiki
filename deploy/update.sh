@@ -27,7 +27,7 @@ trap cleanup EXIT
 recover() {
   if [ "$MEDIA_PUBLISHED" = 1 ] && [ -f "$WORK/media-backup/changes.json" ]; then
     node "$SRC/deploy/media-sync.js" rollback "$ROOT/shared" "$WORK/media-backup"
-    chown -R "$UMA_USER:$UMA_USER" "$ROOT/shared"
+    chown "$UMA_USER:$UMA_USER" "$ROOT/shared"
   fi
   if [ "$ACTIVATED" = 1 ]; then
     node "$SRC/deploy/deployment-state.js" restore "$ROOT" "$WORK/previous-state.json"
@@ -89,6 +89,7 @@ else
   SHA="$(fetch https://api.github.com/repos/516735955/uma-live-wiki/commits/main | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).sha))')"
   [[ "$SHA" =~ ^[a-f0-9]{40}$ ]] || { echo 'Cannot resolve main commit'; exit 1; }
   if [ "$SHA" = "$RUNNING" ]; then echo "Already serving latest main $SHA"; COMPLETE=1; exit 0; fi
+  if [ "$(cat "$ROOT/deploy/rollback-hold" 2>/dev/null || true)" = "$SHA" ]; then echo "Holding rolled-back commit $SHA"; COMPLETE=1; exit 0; fi
   verify_checks "$SHA" || { COMPLETE=1; exit 0; }
   STATUS="$(fetch "https://api.github.com/repos/516735955/uma-live-wiki/compare/$RUNNING...$SHA" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).status))')"
   [ "$STATUS" = ahead ] || { echo 'Refusing an older or unrelated main commit'; exit 1; }
@@ -170,12 +171,6 @@ for name in album_covers uma_avatars uma_moe uma_official uma_va video_thumbs um
 node "$SRC/deploy/media-sync.js" stage "$SRC" "$PREVIOUS_SOURCE" "$ROOT/shared" "$RELEASE"
 python3 "$RELEASE/uma_tools/update_events.py"
 python3 "$RELEASE/uma_tools/battle_assets/build_song_pool.py"
-python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" "$RELEASE/data/battle/song_pool.json" \
-  "$ROOT/shared/assets/battle" --origin "http://127.0.0.1:$OLD_PORT" || {
-    result=$?
-    if [ "$result" != 2 ]; then exit "$result"; fi
-    echo 'Only verified local song recordings will be used by the game.'
-  }
 if [ -f "$RELEASE/data/battle/solo_manifest.json" ]; then
   if ! timeout 1800 python3 "$RELEASE/uma_tools/battle_assets/refresh_audible_segments.py" \
       "$RELEASE/data/battle/solo_manifest.json" "$ROOT/shared/assets/battle" \
@@ -192,6 +187,12 @@ if ! timeout 120 python3 "$RELEASE/uma_tools/sync_event_images.py" --missing-onl
 fi
 python3 "$RELEASE/uma_tools/build_anime_catalog.py"
 python3 "$RELEASE/uma_tools/build_pedigree.py"
+node - "$RELEASE/uma_tools" "$GENERATION" <<'NODE'
+const [tools, data] = process.argv.slice(2);
+const { CatalogStore } = require(tools + '/catalog-store');
+const { AnimeStore } = require(tools + '/anime-store');
+Promise.all([new CatalogStore(data).home(), new AnimeStore(data).response('index')]).catch(error => { console.error(error); process.exitCode = 1; });
+NODE
 mkdir -p "$ROOT/shared/assets" "$ROOT/shared/backups"
 cp -a "$RELEASE/assets/." "$ROOT/shared/assets/"
 rm -rf "$RELEASE/assets"
@@ -199,7 +200,8 @@ ln -s "$ROOT/shared/assets" "$RELEASE/assets"
 if [ -f "$ROOT/shared/runtime/auto_update/news.sqlite" ]; then
   python3 "$RELEASE/uma_tools/archive_news.py" --database "$ROOT/shared/runtime/auto_update/news.sqlite" --backup "$ROOT/shared/backups/news-$(date +%Y%m%d-%H%M%S).sqlite"
 fi
-chown -R "$UMA_USER:$UMA_USER" "$RELEASE" "$GENERATION" "$ROOT/shared"
+chown -R "$UMA_USER:$UMA_USER" "$RELEASE" "$GENERATION"
+chown "$UMA_USER:$UMA_USER" "$ROOT/shared" "$ROOT/shared/assets" "$ROOT/shared/runtime"
 find "$GENERATION" -type d -exec chmod 0755 {} +
 find "$GENERATION" -type f \( -name '*.json' -o -name '*.js' \) -exec chmod 0644 {} +
 node --check "$RELEASE/uma_tools/server.js"
@@ -220,6 +222,12 @@ for attempt in {1..30}; do
   if curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/release" >/dev/null; then break; fi
   sleep 1
 done
+python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" "$RELEASE/data/battle/song_pool.json" \
+  "$ROOT/shared/assets/battle" --origin "http://127.0.0.1:$PORT" --retain-pool "$OLD/data/battle/song_pool.json" || {
+    result=$?
+    if [ "$result" != 2 ]; then exit "$result"; fi
+    echo 'Only verified local song recordings will be used by the game.'
+  }
 node "$RELEASE/uma_tools/check_deployment.js" "http://127.0.0.1:$PORT" "$SHA"
 MEDIA_PUBLISHED=1
 node "$SRC/deploy/media-sync.js" publish "$RELEASE" "$ROOT/shared" "$WORK/media-backup"
@@ -228,7 +236,6 @@ for name in album_covers uma_avatars uma_moe uma_official uma_va video_thumbs um
   mkdir -p "$(dirname "$RELEASE/$name")"
   ln -s "$ROOT/shared/$name" "$RELEASE/$name"
 done
-chown -R "$UMA_USER:$UMA_USER" "$ROOT/shared"
 cp "$ROOT/deploy/nginx-uma-live-wiki.conf" "$WORK/previous-nginx.conf"
 sed -e "s|root /var/www/umamusume/current;|root $RELEASE;|" \
     -e "s|127.0.0.1:8080|127.0.0.1:$PORT|" \
@@ -251,8 +258,6 @@ for attempt in {1..20}; do
 done
 node "$RELEASE/uma_tools/check_deployment.js" "$PUBLIC_URL" "$SHA"
 systemctl is-active "$SERVICE"
-systemctl enable "$SERVICE"
-systemctl disable "$OLD_SERVICE" 2>/dev/null || true
 systemctl disable --now umamusume-restart.timer 2>/dev/null || true
 for name in update.sh rollback.sh drain-release.sh; do install -m 0755 "$RELEASE/deploy/$name" "$ROOT/deploy/$name"; done
 install -m 0644 "$RELEASE/deploy/deployment-state.js" "$ROOT/deploy/deployment-state.js"
@@ -270,6 +275,8 @@ if crontab -l > "$WORK/root-cron" 2>/dev/null; then
 fi
 systemd-run --unit="uma-drain-$PORT-$(date +%s)" --on-active=30m /bin/bash "$ROOT/deploy/drain-release.sh" "$OLD" "$OLD_SERVICE"
 node "$RELEASE/deploy/cleanup-releases.js" "$ROOT" "$SHA" "$OLD"
+systemctl enable "$SERVICE"
+systemctl disable "$OLD_SERVICE" 2>/dev/null || true
 ACTIVATED=0
 MEDIA_PUBLISHED=0
 COMPLETE=1

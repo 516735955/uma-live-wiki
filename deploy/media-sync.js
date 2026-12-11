@@ -83,6 +83,18 @@ function stage(incoming, previous, live, candidate) {
   fs.writeFileSync(path.join(candidate, RETIRED), JSON.stringify(retired));
   fs.writeFileSync(candidate + '.media-deleted.json', JSON.stringify(removed));
 }
+function restoreMediaOwnership(live, changes) {
+  if (process.getuid?.() !== 0) return;
+  const { uid, gid } = fs.statSync(live);
+  const paths = new Set();
+  for (const { name } of changes) {
+    for (let relative = name; relative !== '.'; relative = path.dirname(relative)) paths.add(relative);
+  }
+  for (const relative of paths) {
+    const target = path.join(live, relative);
+    if (fs.existsSync(target)) fs.lchownSync(target, uid, gid);
+  }
+}
 function publish(candidate, live, backup) {
   const changes = [];
   fs.mkdirSync(backup, { recursive: true });
@@ -113,14 +125,17 @@ function publish(candidate, live, backup) {
     writeJournal(backup, changes);
     copy(source, target);
   }
+  restoreMediaOwnership(live, changes);
   return changes.length;
 }
 function rollback(live, backup) {
-  for (const row of JSON.parse(fs.readFileSync(path.join(backup, 'changes.json'), 'utf8')).reverse()) {
+  const changes = JSON.parse(fs.readFileSync(path.join(backup, 'changes.json'), 'utf8'));
+  for (const row of changes.reverse()) {
     const target = path.join(live, row.name);
     if (row.existed) copy(path.join(backup, row.name), target);
     else if (fs.existsSync(target)) fs.unlinkSync(target);
   }
+  restoreMediaOwnership(live, changes);
 }
 module.exports = { stage, publish, rollback, MEDIA };
 if (require.main === module) {

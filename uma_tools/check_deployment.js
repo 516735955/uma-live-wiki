@@ -124,7 +124,7 @@ async function main() {
   required.forEach((name) => check(assets.includes(manifest.assets['/uma_tools/' + name]), '页面缺少版本化资源', name));
   Object.values(manifest.assets).forEach((asset) => { if (!assets.includes(asset)) assets.push(asset); });
 
-  for (const asset of assets) {
+  const checkAsset = async asset => {
     const result = await request(asset);
     const cacheControl = header(result, 'cache-control');
     check(result.status === 200, '静态资源不可用', asset + ' HTTP ' + result.status);
@@ -132,6 +132,9 @@ async function main() {
     if (/\.(?:js|css)$/.test(asset) && Buffer.byteLength(result.body) >= 1024)
       check(header(result, 'content-encoding') === 'gzip', '静态资源未 gzip', asset);
     check(/max-age=31536000/.test(cacheControl) && /immutable/.test(cacheControl), '版本化资源未长期缓存', asset + ' ' + (cacheControl || '无 Cache-Control'));
+  };
+  for (let index = 0; index < assets.length; index += 6) {
+    await Promise.all(assets.slice(index, index + 6).map(checkAsset));
   }
 
   const missingAsset = await request('/__deployment_missing__.js');
