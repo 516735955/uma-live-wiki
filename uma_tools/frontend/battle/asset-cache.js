@@ -1,5 +1,9 @@
 const storeName = 'assets';
 const capacity = 120 * 1024 * 1024;
+// Keep the active session's hottest GLB/UMAC buffers out of IndexedDB. This
+// avoids a second structured-clone round trip when the lobby actor is reused
+// for the first question or when the user returns from a result screen.
+const memoryCapacity = 48 * 1024 * 1024;
 const cacheable = url => /\.(?:glb|umac)(?:[?#]|$)/i.test(url) || /\/api\/battle\/model\?id=/.test(url);
 const now = () => performance.timeOrigin + performance.now();
 function revisionedKey(url) {
@@ -26,6 +30,8 @@ function openDatabase(indexedDB) {
 
 export class BattleAssetCache {
   constructor({ indexedDB, fetcher = globalThis.fetch?.bind(globalThis), maxBytes = capacity } = {}) {
+    this.memoryCache = new Map();
+    this.memoryBytes = 0;
     this.indexedDB = indexedDB;
     this.fetcher = fetcher;
     this.maxBytes = maxBytes;
@@ -96,16 +102,40 @@ export class BattleAssetCache {
   }
 
   async loadUnshared(url, key, signal) {
+    const hot = this.memoryCache.get(key);
+    if (hot) {
+      this.memoryCache.delete(key);
+      this.memoryCache.set(key, hot);
+      return hot;
+    }
     const cached = await this.get(key);
     signal?.throwIfAborted();
-    if (cached) return cached;
+    if (cached) {
+      this.remember(key, cached);
+      return cached;
+    }
     const response = await this.fetcher(url, { signal });
     if (!response.ok) throw new Error('3D 资源加载失败');
     const buffer = await response.arrayBuffer();
+    this.remember(key, buffer);
     void this.put(key, buffer);
     return buffer;
+  }
+
+  remember(key, buffer) {
+    if (buffer.byteLength > memoryCapacity) return;
+    this.memoryBytes -= this.memoryCache.get(key)?.byteLength || 0;
+    this.memoryCache.delete(key);
+    this.memoryCache.set(key, buffer);
+    this.memoryBytes += buffer.byteLength;
+    while (this.memoryBytes > memoryCapacity) {
+      const oldest = this.memoryCache.keys().next().value;
+      this.memoryBytes -= this.memoryCache.get(oldest).byteLength;
+      this.memoryCache.delete(oldest);
+    }
   }
 }
 
 const battleAssetCache = new BattleAssetCache();
 export const loadBattleAsset = (url, options) => battleAssetCache.load(url, options);
+export const prefetchBattleAsset = (url, options) => battleAssetCache.load(url, options).then(() => undefined);

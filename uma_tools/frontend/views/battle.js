@@ -7,10 +7,12 @@ export const component = {
   setup() {
     const instance = Vue.getCurrentInstance();
     const ctrl = useBattleController(instance?.proxy?.$root);
+    const expandedReview = Vue.ref(null);
+    Vue.watch(ctrl.screen, () => { expandedReview.value = null; });
     Vue.onMounted(() => {
       instance?.proxy?.$nextTick(() => window.dispatchEvent(new CustomEvent('uma-page-rendered')));
     });
-    return ctrl;
+    return { ...ctrl, expandedReview };
   },
   template: `
 <div class="bg-app">
@@ -102,17 +104,17 @@ export const component = {
       <div class="bg-console-card">
         <div class="bg-console-head">
           <h1 class="bg-lobby-title">听音大作战</h1>
-          <div class="bg-hero-switch" role="tablist">
-            <button type="button" :class="{ active: track === 'chara' }" @click="track = 'chara'; soloCfg.play = 'standard'">猜角色</button>
-            <button type="button" :class="{ active: track === 'song' }" @click="track = 'song'; soloCfg.play = 'standard'">猜歌曲</button>
+          <div class="bg-hero-switch" role="tablist" aria-label="题目类型">
+            <button type="button" role="tab" :aria-selected="track === 'chara'" :class="{ active: track === 'chara' }" @click="setSoloTrack('chara')">猜角色</button>
+            <button type="button" role="tab" :aria-selected="track === 'song'" :class="{ active: track === 'song' }" @click="setSoloTrack('song')">猜歌曲</button>
           </div>
         </div>
 
         <!-- Fixed-height sub-slot: never shifts card height! -->
         <div v-if="track === 'chara'" class="bg-sub-slot">
           <div class="bg-source-pills">
-            <button type="button" :class="{ active: charaSource === 'chara-solo' }" @click="charaSource = 'chara-solo'">听Solo音轨</button>
-            <button type="button" :class="{ active: charaSource === 'chara-voice' }" @click="charaSource = 'chara-voice'; if (soloCfg.play === 'race') soloCfg.play = 'standard'">听角色语音</button>
+            <button type="button" :class="{ active: charaSource === 'chara-solo' }" @click="setCharaSource('chara-solo')">听Solo音轨</button>
+            <button type="button" :class="{ active: charaSource === 'chara-voice' }" @click="setCharaSource('chara-voice')">听角色语音</button>
           </div>
         </div>
 
@@ -164,6 +166,10 @@ export const component = {
           <img :key="frameReaction" :class="{ greeting: frameReaction > 0 }" :src="companionFrame(lobbyCompanion)" alt="">
         </button>
         <div ref="lobbyPetEl" class="bg-pet-canvas"></div>
+        <div class="bg-oshi-actions" aria-label="角色互动">
+          <button type="button" class="bg-oshi-action" @click="playLobbyAction('happy')">互动</button>
+          <button type="button" class="bg-oshi-action" @click="playLobbyAction('cheer')">换动作</button>
+        </div>
       </aside>
     </section>
 
@@ -317,7 +323,7 @@ export const component = {
       <div class="bg-solo-track" :class="{ 'is-finished': phase === 'finish' }" :aria-label="'已答 ' + roundHistory.length + ' 题'">
         <div :key="race.start" class="bg-track-bed">
           <span v-for="mark in race.marks" :key="mark.label" class="bg-milepost" :class="{ major: mark.label % 10 === 0 }" :style="{ left: mark.position + '%' }">{{ mark.label }}</span>
-          <div class="bg-track-runner" :style="{ left: race.percent + '%' }"><img :key="roundHistory.length" :class="{ stumble: lastReveal && !lastReveal.correct, stride: lastReveal?.correct }" :src="companionFrame(lobbyCompanion)" alt=""></div>
+          <div class="bg-track-runner" :class="{ 'is-finish-run': phase === 'finish' }" :style="{ left: (run.status === 'finished' && phase === 'reveal' ? race.previous : race.percent) + '%', '--previous-mark': race.previous + '%', '--finish-mark': race.percent + '%' }"><img :key="roundHistory.length" :class="{ stumble: lastReveal && !lastReveal.correct, stride: lastReveal?.correct }" :src="companionFrame(lobbyCompanion)" alt=""></div>
         </div>
         <strong>{{ roundHistory.length }}{{ run.config.play === 'challenge' ? ' 题' : ' / ' + race.total }}</strong>
       </div>
@@ -505,7 +511,7 @@ export const component = {
 
     <!-- ==================== MULTIPLAYER ROOM: 特雷森冲线赛 ==================== -->
     <section v-else-if="screen === 'room' && roomState" class="bg-room-shell">
-      <div class="bg-panel bg-room-top">
+      <div v-if="roomState.status !== 'finished' || roomFinishIntro" class="bg-panel bg-room-top">
         <div class="bg-room-meta-row">
           <span class="bg-gate-pill num">第{{ roomState.round }}/{{ roomState.roundCount }}题</span>
           <span class="bg-rule-pill">{{ roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} · {{ roomState.config.answerMode === 'blind' ? '盲选' : '四选一' }} · {{ roomState.config.timeLimit }}秒</span>
@@ -517,7 +523,7 @@ export const component = {
           </div>
         </div>
 
-        <div class="bg-turf">
+        <div class="bg-turf" :class="{ 'is-finish-race': roomFinishIntro }">
           <div class="bg-turf-ruler"><span>0 m</span><span>{{ Math.round(roomState.goalMeters / 2) }} m</span><span>{{ roomState.goalMeters }} m</span></div>
           <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-turf-lane" :class="{ spurt: lane.spurt }">
             <div class="bg-turf-person"><strong>{{ lane.name }}</strong><span class="bg-turf-gate num" :class="'p-' + lane.place">第 {{ lane.place }} 名</span></div>
@@ -576,18 +582,24 @@ export const component = {
           </div>
         </div>
 
-        <div v-else-if="roomState.status === 'finished' && !roomFinishIntro" class="bg-panel bg-podium">
-          <h3>{{ roomState.practice ? '陪练结算' : '冲线赛终点排名' }}</h3>
-          <div class="bg-podium-list">
+        <div v-else-if="roomState.status === 'finished' && !roomFinishIntro" class="br-room-finish">
+          <div class="br-finish-heading">
+            <div>
+              <h2>{{ roomState.practice ? '陪练结算' : '冲线赛终点排名' }}</h2>
+            </div>
+            <button type="button" class="bg-btn-primary is-sm" @click="sendRoomAction('leave')">返回大厅</button>
+          </div>
+          <div class="br-podium-list">
             <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="'fin-'+lane.id" class="bg-podium-row">
               <span class="bg-turf-gate num" :class="'p-' + lane.place">{{ lane.place }}着</span>
               <strong class="bg-ellipsis">{{ lane.name }}</strong>
-              <span class="num">{{ Math.round(lane.meters) }}m</span>
+              <span class="br-finish-meters num">{{ Math.round(lane.meters) }}m</span>
             </div>
           </div>
-          <div v-if="roomState.roundHistory?.length" class="bg-room-review">
-            <h4>逐题复盘</h4>
-            <div v-for="round in roomState.roundHistory" :key="'room-review-'+round.round" class="bg-room-review-round">
+          <div v-if="roomState.roundHistory?.length" class="br-room-review">
+            <h3>逐题记录</h3>
+            <div class="br-review-scroll">
+            <div v-for="round in roomState.roundHistory" :key="'room-review-'+round.round" class="br-room-review-round">
               <span class="bg-rv-no num">#{{ round.round }}</span>
               <battle-relations v-if="round.detail && round.expected" :detail="round.detail" :expected="round.expected" :mode="roomState.config.mode" @open="openEntity" />
               <div v-for="outcome in round.outcomes" :key="outcome.id" class="bg-room-review-row">
@@ -595,48 +607,47 @@ export const component = {
                 <span>{{ outcome.rejection === 'audio_unavailable' ? '音频未就绪' : outcome.correct ? '答对' : (outcome.timedOut ? '超时' : '答错') }}</span>
               </div>
             </div>
+            </div>
           </div>
-          <button type="button" class="bg-btn-primary is-sm" @click="sendRoomAction('leave')">返回大厅</button>
         </div>
       </div>
     </section>
 
     <!-- ==================== RESULTS: TWO-COLUMN FIXED DASHBOARD ==================== -->
-    <section v-else-if="screen === 'result' && resultSummary" class="bg-result-grid">
-      <div class="bg-result-left">
-        <div class="bg-share-card">
-          <div class="bg-share-head">
+    <section v-else-if="screen === 'result' && resultSummary" class="br-result-screen">
+      <div class="br-result-summary">
+        <div class="br-summary-head">
             <div>
+              <h3 class="br-result-kind">答题结果</h3>
               <h2 class="bg-ellipsis">{{ resultSummary.title }}</h2>
             </div>
-            <div class="bg-rank-badge">
+            <div class="br-rank-badge">
               <img :src="resultSummary.rankIconUrl" :alt="resultSummary.ratingLevel">
               <button type="button" class="bg-formula-i" aria-label="评级公式" @click="showFormula = !showFormula">i</button>
             </div>
-          </div>
+        </div>
 
-          <div v-if="showFormula" class="bg-formula-pop num">
+        <div v-if="showFormula" class="br-formula-pop num">
             准确率{{ resultSummary.rated.points.accuracy }}/500 + 速度{{ resultSummary.rated.points.speed }}/300 + 难度{{ resultSummary.rated.points.difficulty }}/200 = {{ resultSummary.ratingIndex }}
-          </div>
+        </div>
 
-          <div class="bg-share-metrics">
-            <div class="bg-big-score num">{{ resultSummary.score }}</div>
-            <div class="bg-mini-stats">
+        <div class="br-score-line">
+          <div class="br-big-score num">{{ resultSummary.score }}</div>
+          <div class="br-mini-stats">
               <div><span>命中</span><strong class="num">{{ resultSummary.correct }}/{{ resultSummary.played }}</strong></div>
               <div><span>均耗时</span><strong class="num">{{ resultSummary.averageMs ? (resultSummary.averageMs / 1000).toFixed(2) + '秒' : '--' }}</strong></div>
               <div><span>最高连击</span><strong class="num">{{ resultSummary.bestStreak }}</strong></div>
-            </div>
-          </div>
-
-          <div class="bg-wordle-blocks">
-            <i v-for="r in roundHistory" :key="'b-'+r.index" :class="r.correct ? 'ok' : 'bad'"></i>
           </div>
         </div>
 
-        <div class="bg-result-actions">
+        <div class="br-wordle-blocks" aria-label="逐题结果">
+            <i v-for="r in roundHistory" :key="'b-'+r.index" :class="r.correct ? 'ok' : 'bad'"></i>
+        </div>
+
+        <div class="br-result-actions">
           <div v-if="finishError" class="bg-empty">{{ finishError }} <button type="button" class="bg-link-btn" @click="finalizeSoloRun">重试结算</button></div>
           <button type="button" class="bg-btn-primary" @click="startSoloGame">再来一局 →</button>
-          <div class="bg-result-sub-btns">
+          <div class="br-result-sub-btns">
             <button type="button" class="bg-btn-soft" @click="exportCurrentResult">保存图片</button>
             <button type="button" class="bg-btn-soft" @click="copyResultText">复制战绩</button>
             <button type="button" class="bg-btn-soft" @click="exitSoloGame">返回大厅</button>
@@ -644,32 +655,32 @@ export const component = {
         </div>
       </div>
 
-      <div class="bg-result-right">
-        <div class="bg-res-top-pair">
-          <div class="bg-panel bg-chart-panel">
-            <h3>逐题耗时（秒）</h3>
-            <div class="bg-chart-bars">
+      <div class="br-result-detail">
+        <div class="br-chart-panel">
+          <div class="br-section-head"><h3>逐题耗时（秒）</h3></div>
+          <div class="br-chart-bars">
               <div v-for="row in roundHistory" :key="'t-'+row.index" class="bg-chart-col" :class="row.correct ? 'ok' : 'bad'">
                 <span class="bg-chart-val num">{{ (row.elapsedMs / 1000).toFixed(1) }}</span>
                 <div class="bg-chart-track"><i :style="{ height: Math.max(12, Math.min(100, ((row.elapsedMs / 1000) / Math.max(1, resultSummary.maxSec)) * 100)) + '%' }"></i></div>
                 <span class="bg-chart-idx num">{{ row.index }}</span>
               </div>
-            </div>
           </div>
-
         </div>
 
-        <div class="bg-panel bg-scroll-panel bg-review-panel">
-          <h3>复盘与资料库</h3>
-          <div class="bg-scroll-body">
-            <div class="bg-review-list">
-              <div v-for="row in roundHistory" :key="'rv-'+row.index" class="bg-review-row" :class="row.correct ? 'ok' : 'bad'">
+        <div class="br-review-panel">
+          <div class="br-section-head"><h3>答题复盘</h3></div>
+          <div class="br-review-scroll">
+            <div class="br-review-list">
+              <div v-for="row in roundHistory" :key="'rv-'+row.index" class="bg-review-row" :class="[{ ok: row.correct, bad: !row.correct }, { expanded: expandedReview === row.index }]">
                 <span class="bg-rv-no num">#{{ row.index }}</span>
                 <img v-if="run.config.mode === 'song' && (row.detail?.cover_preview || row.detail?.cover)" class="bg-rv-thumb" :src="row.detail.cover_preview || row.detail.cover" alt="">
                 <img v-else-if="run.config.mode !== 'song' && charInfo(row.expected?.[0]?.id)?.av" class="bg-rv-av" :src="charInfo(row.expected[0].id).av" alt="">
                 <div class="bg-rv-info">
-                  <div class="bg-rv-title bg-ellipsis">{{ (row.expected || []).map(e => e.label).join(' & ') }}</div>
-                  <battle-relations :detail="row.detail" :expected="row.expected" :mode="run.config.mode" @open="openEntity" />
+                  <button type="button" class="br-review-toggle" :aria-expanded="expandedReview === row.index" @click="expandedReview = expandedReview === row.index ? null : row.index">
+                    <span class="bg-rv-title bg-ellipsis">{{ (row.expected || []).map(e => e.label).join(' & ') || row.detail?.title || row.detail?.name || '本题资料' }}</span>
+                    <span class="br-toggle-label">{{ expandedReview === row.index ? '收起 ↑' : '展开详情 →' }}</span>
+                  </button>
+                  <battle-relations v-if="expandedReview === row.index" :detail="row.detail" :expected="row.expected" :mode="run.config.mode" @open="openEntity" />
                 </div>
                 <button v-if="row.replayTokens?.length || row.detail?.replayToken" type="button" class="bg-chip is-play"
                   :class="{ playing: playingCompareId === 'review-' + row.index }"

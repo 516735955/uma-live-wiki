@@ -8,7 +8,8 @@ import {
   recordListeningRun,
   recordVoiceConfusion,
 } from '/uma_tools/frontend/battle/rating-and-achievements.js';
-const loadStage = () => import('/uma_tools/frontend/battle/stage-3d.js');
+let stageModulePromise;
+const loadStage = () => stageModulePromise ??= import('/uma_tools/frontend/battle/stage-3d.js');
 import { BattleVisualizer } from '/uma_tools/frontend/battle/visualizer.js';
 import { exportResultPoster, exportTrophyPoster, formatShareText } from '/uma_tools/frontend/battle/poster-export.js';
 import { createRoomController } from '/uma_tools/frontend/battle/room-controller.js';
@@ -76,6 +77,7 @@ export function useBattleController(root) {
   const rankIcons = ref({});
   const songMetaMap = reactive(new Map());
   const charMetaMap = reactive(new Map());
+  const choiceImages = new Map();
   const modelCatalog = ref([]);
   const sampleAnims = ref([]);
 
@@ -155,7 +157,8 @@ export function useBattleController(root) {
     const step = endless || total === 10 ? 5 : 10;
     const marks = [];
     for (let i = 0; i <= total; i += step) marks.push({ label: start + i, position: i / total * 100 });
-    return { start, total, marks, percent: Math.min(100, (n - start) * 100 / total) };
+    const position = count => Math.max(0, Math.min(100, (count - start) * 100 / total));
+    return { start, total, marks, percent: position(n), previous: position(n - 1) };
   });
   const activePetCharId = ref(null);
   let petStage = null;
@@ -164,9 +167,18 @@ export function useBattleController(root) {
   let actorRequest = 0;
   let idleTimer = 0;
   const frameReaction = ref(0);
-  function greetCompanion() {
+  function playLobbyAction(mood = 'happy') {
     frameReaction.value++;
-    petStage?.setMood('happy', pickAnim(1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1))));
+    petStage?.setMood(mood, pickAnim(1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1))));
+  }
+  function greetCompanion() { playLobbyAction('happy'); }
+  function setSoloTrack(next) {
+    track.value = next === 'song' ? 'song' : 'chara';
+    soloCfg.play = 'standard';
+  }
+  function setCharaSource(next) {
+    charaSource.value = next === 'chara-voice' ? 'chara-voice' : 'chara-solo';
+    if (soloCfg.play === 'race') soloCfg.play = 'standard';
   }
   let trophyStage = null;
   let visualizer = null;
@@ -215,7 +227,7 @@ export function useBattleController(root) {
 
   const roomCtrl = createRoomController({
     api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-    screen, blindQuery, blindOpen, questionAudio, showToast, syncPetMount,
+    screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
   });
   const {
     publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
@@ -327,6 +339,47 @@ export function useBattleController(root) {
   }
 
   function charInfo(id) { return charMetaMap.get(id) || null; }
+
+  function decodeChoiceImage(url) {
+    if (!choiceImages.has(url)) {
+      const image = new Image();
+      image.fetchPriority = 'high';
+      image.src = url;
+      const ready = image.decode().then(() => image);
+      choiceImages.set(url, ready);
+      ready.catch(() => { if (choiceImages.get(url) === ready) choiceImages.delete(url); });
+      if (choiceImages.size > 24) choiceImages.delete(choiceImages.keys().next().value);
+    }
+    return choiceImages.get(url);
+  }
+
+  async function prepareChoiceImages(question, config) {
+    if (!question.options?.length) return;
+    const pictures = question.options.map(async option => {
+      if (config.mode === 'song') {
+        if (option.cover) await decodeChoiceImage(option.cover);
+        return;
+      }
+      const character = charInfo(option.id);
+      if (!character?.av) return;
+      try {
+        await decodeChoiceImage(character.av);
+      } catch {
+        const frame = companionFrame(option.id);
+        if (frame && frame !== character.av) {
+          await decodeChoiceImage(frame);
+          character.av = frame;
+        }
+      }
+    });
+    // Keep an unreachable illustration from holding up a playable round.
+    let timer;
+    try {
+      await Promise.race([Promise.allSettled(pictures), new Promise(resolve => { timer = setTimeout(resolve, 1800); })]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   function charName(id) { const c = charMetaMap.get(id); return c ? (c.zh || c.ja || id) : id; }
   function songInfo(id) { return songMetaMap.get(id) || null; }
   function voiceCatLabel(cat) { return VOICE_CAT_LABEL[cat] || cat || '语音'; }
@@ -424,6 +477,17 @@ export function useBattleController(root) {
     }
   }
 
+  // The stage mount reuses the lobby actor's in-flight model request.
+  function warmupStageAssets() {
+    const entry = modelEntryFor(lobbyCompanion.value);
+    if (!entry) return;
+    void loadStage().then(({ prefetchBattleAsset }) => Promise.all([
+      prefetchBattleAsset(entry.assetUrl || api.url('model', { id: entry.id })),
+      sampleAnims.value[0] ? prefetchBattleAsset(sampleAnims.value[0]) : null,
+    ])).catch(() => {});
+  }
+
+
   async function syncPetMount(forceCharId = null) {
     await nextTick();
     if (screen.value === 'lobby' && tab.value === 'solo' && lobbyPetEl.value) {
@@ -508,7 +572,7 @@ export function useBattleController(root) {
     errorMsg.value = '';
     audioError.value = '';
     try {
-      const boot = await api.bootstrap();
+      const boot = await window.umaBattleBoot || await api.bootstrap();
       bootstrap.value = boot;
       rankIcons.value = boot.rankIcons || {};
       modelCatalog.value = (boot.models || []).map(m => ({ ...m }));
@@ -534,7 +598,10 @@ export function useBattleController(root) {
       loading.value = false;
       await nextTick();
       if (tab.value === 'achievements') mountTrophyStage();
-      else syncPetMount(lobbyCompanion.value);
+      else if (tab.value === 'solo' && !new URLSearchParams(location.search).has('room')) {
+        warmupStageAssets();
+        syncPetMount(lobbyCompanion.value);
+      }
     }
   }
 
@@ -558,6 +625,7 @@ export function useBattleController(root) {
   async function startSoloGame() {
     if (busy.value) return;
     busy.value = true;
+    playLobbyAction('cheer');
     errorMsg.value = '';
     audioError.value = '';
     finishError.value = '';
@@ -639,7 +707,10 @@ export function useBattleController(root) {
     for (let attempt = 0; attempt < 2 && active(); attempt++) {
       try {
         const clip = questionAudio(question, config);
-        await audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; });
+        await Promise.all([
+          audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; }),
+          prepareChoiceImages(question, config),
+        ]);
         if (!active()) return;
         const ready = await api.readySolo(round);
         if (!active()) return;
@@ -1107,6 +1178,14 @@ export function useBattleController(root) {
     if (modes.includes('blind')) void ensurePinyinSearch().catch(() => {});
   });
 
+  // The lobby companion acknowledges a meaningful rule change immediately;
+  // this keeps the panel and the character feeling like one responsive scene.
+  watch(() => [track.value, charaSource.value, soloCfg.play, soloCfg.answerMode, soloCfg.timeLimit, soloCfg.count, soloCfg.lives], () => {
+    if (screen.value !== 'lobby' || tab.value !== 'solo') return;
+    const mood = soloCfg.play === 'challenge' ? 'think' : soloCfg.answerMode === 'blind' ? 'surprised' : 'happy';
+    playLobbyAction(mood);
+  });
+
   onMounted(() => {
     let idleMotion = Math.floor(Math.random() * 11);
     idleTimer = window.setInterval(() => {
@@ -1137,7 +1216,7 @@ export function useBattleController(root) {
   return {
     theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, activeMode, activePoolCount,
-    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, lobbyActorReady, lobbyCompanion, companionFrame, frameReaction, greetCompanion, trophyIds, trophyReady, trophyFocus, race,
+    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, lobbyActorReady, lobbyCompanion, companionFrame, frameReaction, greetCompanion, playLobbyAction, setSoloTrack, setCharaSource, trophyIds, trophyReady, trophyFocus, race,
     run, soloHasOke, displayQuestion, phase, finishPhase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, audioError, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,

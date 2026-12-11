@@ -772,7 +772,8 @@ html[data-theme="dark"] .bg-oshi-tag { color: var(--gold); }
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  object-fit: cover;
+  /* Keep transparent/full-body character art intact on narrow cards. */
+  object-fit: contain;
   display: block;
   background: var(--bg-card);
 }

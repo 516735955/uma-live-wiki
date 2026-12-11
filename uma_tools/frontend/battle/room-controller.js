@@ -4,7 +4,7 @@ const { ref, reactive, computed, watch } = Vue;
 
 export function createRoomController({
   api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-  screen, blindQuery, blindOpen, questionAudio, showToast, syncPetMount,
+  screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
 }) {
   const publicRooms = ref([]);
   const roomJoinCode = ref('');
@@ -203,6 +203,7 @@ export function createRoomController({
       const revealMs = next.phase === 'preparing' && next.lastRound?.round === next.round - 1 ? 2000 : 0;
       await Promise.all([
         typeof audio.prepare === 'function' ? audio.prepare(payload) : undefined,
+        prepareChoiceImages(next.question, next.config),
         revealMs ? new Promise(resolve => setTimeout(resolve, revealMs)) : undefined,
       ]);
       if (!sameRoomQuestion(next)) return;

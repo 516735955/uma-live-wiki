@@ -2,7 +2,7 @@
 <html lang="zh-Hans" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="robots" content="noindex">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,10 +15,22 @@
   <script>
     const companions = window.umaCompanionRoster || [];
     window.umaLobbyCompanion = companions[Math.floor(Math.random() * companions.length)];
+    window.umaBattleBoot = import('/uma_tools/frontend/battle/api-client.js')
+      .then(({ BattleApiClient }) => new BattleApiClient().bootstrap())
+      .catch(() => null);
     if (window.umaLobbyCompanion) {
       const portrait = new Image();
       portrait.fetchPriority = 'high';
       portrait.src = '/uma_tools/img/battle/companions/' + window.umaLobbyCompanion + '.webp';
+      const params = new URLSearchParams(location.search);
+      if (!params.has('room') && !params.has('tab')) {
+        Promise.all([window.umaBattleBoot, import('/uma_tools/frontend/battle/asset-cache.js')])
+          .then(([boot, cache]) => {
+            const id = boot?.identity?.favoriteCharacterId || window.umaLobbyCompanion;
+            const model = boot?.models?.find(row => row.characterId === id);
+            if (model) return cache.prefetchBattleAsset(model.assetUrl);
+          }).catch(() => {});
+      }
     }
     (function () {
       try {
@@ -37,6 +49,8 @@
   <link rel="stylesheet" href="/uma_tools/battle/battle.css">
   <link rel="stylesheet" href="/uma_tools/frontend/styles/battle.css">
   <link rel="stylesheet" href="/uma_tools/frontend/styles/battle-views.css">
+  <link rel="stylesheet" href="/uma_tools/frontend/styles/battle-results.css">
+  <link rel="stylesheet" href="/uma_tools/frontend/styles/battle-stage.css">
   <script defer src="/uma_tools/vendor/vue.global.prod.js"></script>
   <script defer src="/uma_tools/album-work-filters.js"></script>
   <script defer src="/uma_tools/route-utils.js"></script>

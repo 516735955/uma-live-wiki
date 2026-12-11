@@ -1,0 +1,125 @@
+/* Result and multiplayer finish surfaces.  The page remains fixed; only the
+   long answer history is allowed to scroll inside its own surface. */
+.br-result-screen,
+.br-room-finish {
+  flex: 1;
+  min-height: 0;
+  color: var(--ink-1);
+}
+
+.br-result-screen {
+  display: grid;
+  grid-template-columns: minmax(250px, .38fr) minmax(0, .62fr);
+  gap: 12px;
+}
+
+.br-result-summary,
+.br-result-detail,
+.br-room-finish {
+  min-height: 0;
+  border: 1px solid var(--edge-strong);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+.br-result-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+.br-summary-head,
+.br-finish-heading,
+.br-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.br-summary-head h2,
+.br-finish-heading h2,
+.br-section-head h3 {
+  margin: 3px 0 0;
+  font-weight: 900;
+}
+
+.br-summary-head h2 { font-size: clamp(18px, 2vw, 24px); }
+.br-finish-heading h2 { font-size: clamp(20px, 2.4vw, 30px); }
+.br-section-head h3 { font-size: 16px; }
+.br-result-kind { margin: 0 0 3px; color: var(--turf); font-size: 14px; font-weight: 900; }
+
+.br-rank-badge { position: relative; flex: 0 0 auto; }
+.br-rank-badge img { display: block; width: 76px; height: 76px; object-fit: contain; }
+.br-formula-pop { padding: 8px 10px; border-radius: 10px; background: var(--bg-card-2); color: var(--ink-2); font-size: 12px; line-height: 1.5; }
+
+.br-score-line { display: flex; align-items: end; gap: 16px; }
+.br-big-score { color: var(--turf); font-size: clamp(46px, 6vw, 72px); font-weight: 950; letter-spacing: -.06em; line-height: .9; }
+.br-mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 1; }
+.br-mini-stats > div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.br-mini-stats span { color: var(--ink-3); font-size: 12px; }
+.br-mini-stats strong { font-size: 14px; font-weight: 900; white-space: nowrap; }
+.br-wordle-blocks { display: flex; flex-wrap: wrap; gap: 5px; min-height: 15px; }
+.br-wordle-blocks i { width: 15px; height: 15px; border-radius: 4px; background: var(--edge); }
+.br-wordle-blocks i.ok { background: var(--ok); }
+.br-wordle-blocks i.bad { background: var(--bad); }
+
+.br-result-actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
+.br-result-sub-btns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.br-result-sub-btns button { min-height: 42px; }
+
+.br-result-detail { display: grid; grid-template-rows: minmax(120px, 25%) minmax(0, 1fr); gap: 10px; padding: 12px; overflow: hidden; }
+.br-chart-panel { min-height: 0; display: flex; flex-direction: column; padding: 2px 4px 0; }
+.br-chart-bars { display: flex; align-items: end; flex: 1; min-height: 82px; gap: 7px; overflow-x: auto; scrollbar-width: none; }
+.br-chart-bars::-webkit-scrollbar { display: none; }
+.br-chart-bars .bg-chart-col { min-width: 24px; }
+.br-review-panel { min-height: 0; display: flex; flex-direction: column; padding: 10px; border-radius: 12px; background: var(--bg-card-2); overflow: hidden; }
+.br-review-scroll,
+.br-room-review .br-review-scroll { min-height: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.br-review-scroll::-webkit-scrollbar,
+.br-room-review .br-review-scroll::-webkit-scrollbar { display: none; }
+.br-review-list { display: flex; flex-direction: column; gap: 7px; padding-top: 8px; }
+.br-review-list .bg-review-row { position: relative; min-height: 52px; padding: 7px 8px; border-radius: 10px; }
+.br-review-toggle::after { content: ''; position: absolute; inset: 0; }
+.br-review-list .bg-review-row :is(.bg-chip, .bg-rv-links) { position: relative; z-index: 1; }
+.br-review-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; cursor: pointer; }
+.br-toggle-label { flex: 0 0 auto; color: var(--ink-2); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.br-review-row.expanded .br-review-toggle { margin-bottom: 3px; }
+
+.br-room-finish { display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow: hidden; }
+.bg-room-action:has(.br-room-finish) { flex: 1; min-height: 0; display: flex; }
+.br-finish-heading { flex: 0 0 auto; }
+.br-podium-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 0 0 auto; }
+.br-podium-list .bg-podium-row { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 12px; background: var(--bg-card-2); }
+.br-podium-list .bg-podium-row strong { min-width: 0; flex: 1; }
+.br-finish-meters { color: var(--ink-2); font-size: 13px; }
+.br-room-review { min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.br-room-review h3 { flex: 0 0 auto; margin: 0; font-size: 16px; }
+.br-room-review-round { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px 8px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
+.br-room-review-round .bg-room-review-row { grid-column: 2; }
+
+@media (max-width: 720px) {
+  .br-result-screen { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  .br-result-summary { padding: 12px; gap: 9px; border-radius: 14px; }
+  .br-summary-head h2 { font-size: 18px; }
+  .br-rank-badge img { width: 50px; height: 50px; }
+  .br-big-score { font-size: 42px; }
+  .br-result-actions { gap: 6px; }
+  .br-result-actions > .bg-btn-primary { min-height: 42px; }
+  .br-result-sub-btns { gap: 5px; }
+  .br-result-sub-btns button { min-height: 40px; padding-inline: 5px; font-size: 12px; }
+  .br-result-detail { grid-template-rows: 92px minmax(0, 1fr); padding: 8px; gap: 8px; border-radius: 14px; }
+  .br-chart-bars { min-height: 58px; gap: 4px; }
+  .br-chart-bars .bg-chart-val { font-size: 10px; }
+  .br-chart-bars .bg-chart-idx { font-size: 10px; }
+  .br-review-panel { padding: 8px; }
+  .br-review-list .bg-review-row { gap: 6px; min-height: 50px; padding: 6px; }
+  .br-toggle-label { font-size: 12px; }
+  .br-review-list .bg-rv-links { flex-wrap: nowrap; }
+  .br-room-finish { padding: 12px; border-radius: 14px; }
+  .br-podium-list { grid-template-columns: 1fr; }
+  .br-finish-heading .bg-btn-primary { min-height: 40px; }
+}
+
