@@ -15,6 +15,7 @@ async function main() {
   };
   const battleHtml = '<div id="battle-app"></div><meta name="uma-release" content="' + commit + '">' +
     Object.values(battleAssets).map(asset => '<link href="' + asset + '">').join('');
+  const models = ['c1', 'c2'].map(characterId => ({ characterId, assetUrl: '/api/battle/model?id=' + characterId }));
   let mode = '', sockets = new Set(), reused = false;
   const server = http.createServer((req, res) => {
     if (sockets.has(req.socket)) reused = true;
@@ -24,9 +25,16 @@ async function main() {
     if (url === '/') { res.writeHead(302, {Location:'/zh-Hans/'}); return res.end(); }
     if (url.includes('__deployment_missing')) { res.writeHead(404); return res.end(); }
     if (url.startsWith('/assets/')) { res.setHeader('Content-Type','application/octet-stream'); if (mode === 'missing' && url === asset) res.statusCode = 404; return res.end('fixture'); }
-    if (['/zh-Hans/music/battle', '/battle'].includes(url)) return res.end(battleHtml);
+    if (['/zh-Hans/music/battle', '/battle'].includes(url)) {
+      const model = models[Number(url === '/battle')];
+      const entry = { companionCharacterId: model.characterId, modelUrl: mode === 'wrong-model' ? '/missing' : model.assetUrl };
+      const shell = mode === 'wrong-shell' && url === '/battle' ? battleHtml + '<aside></aside>' : battleHtml;
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.end(shell + '<script id="uma-battle-entry" type="application/json">' + JSON.stringify(entry) + '</script>');
+    }
     let data;
     if (url === '/api/release') data = {commit: mode === 'version' ? 'b'.repeat(40) : commit};
+    else if (url === '/api/battle/bootstrap?shape=compact') data = { models };
     else if (url === '/release.json') data = {commit, assets:{'/uma_tools/bundle.css':asset, '/uma_tools/app.js':asset, '/uma_tools/vendor/vue.global.prod.js':asset, ...battleAssets}};
     else if (url === '/api/home-summary') data = {stats:{songs:1}};
     else if (url.startsWith('/api/catalog/anime?')) data = {units:[]};
@@ -46,7 +54,7 @@ async function main() {
   });
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   try {
-    for (mode of ['', 'version', 'missing']) {
+    for (mode of ['', 'version', 'missing', 'wrong-model', 'wrong-shell']) {
       sockets = new Set(); reused = false;
       const result = await new Promise(resolve => execFile(process.execPath,
         [path.join(__dirname,'check_deployment.js'), 'http://127.0.0.1:' + server.address().port, commit],
