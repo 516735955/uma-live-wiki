@@ -239,7 +239,17 @@ ACTIVATED=1
 nginx -t
 node "$SRC/deploy/deployment-state.js" activate "$ROOT" "$RELEASE" "$PORT"
 systemctl reload nginx
-node "$RELEASE/uma_tools/check_deployment.js" "${UMA_PUBLIC_URL:-https://umamusumelivewiki.top}" "$SHA"
+PUBLIC_URL="${UMA_PUBLIC_URL:-https://umamusumelivewiki.top}"
+# A graceful reload can still serve the previous slot to a fresh connection.
+# Wait for the new public route, then exercise the complete release checker.
+for attempt in {1..20}; do
+  if public_commit="$(curl -fsS --connect-timeout 2 --max-time 4 "${PUBLIC_URL%/}/api/release" |
+      node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).commit' 2>/dev/null)" && [ "$public_commit" = "$SHA" ]; then
+    break
+  fi
+  sleep 1
+done
+node "$RELEASE/uma_tools/check_deployment.js" "$PUBLIC_URL" "$SHA"
 systemctl is-active "$SERVICE"
 systemctl enable "$SERVICE"
 systemctl disable "$OLD_SERVICE" 2>/dev/null || true
