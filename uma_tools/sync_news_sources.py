@@ -149,6 +149,16 @@ def remember_state(archive, row, status, reason='', key=None):
             (row.source, row.external_id, row.url, row.title, row.published, row.updated, status, reason, key, time.time()))
 
 
+def reviewed_markup(title, markup, revision):
+    """A transport line ending change does not invalidate a reviewed story."""
+    if revision:
+        normalized = markup.replace('\r\n', '\n').replace('\r', '\n')
+        for version in dict.fromkeys((markup, normalized)):
+            if sha256((title + '\n' + version).encode('utf-8')).hexdigest() == revision:
+                return version
+    return None
+
+
 def reviewed_translation(detail, entry):
     source = detail['message']
     translated = entry.get('message_zh', '')
@@ -257,8 +267,9 @@ def process_source(archive, source, rows, since, aliases, indexes, backfill, for
                 row = replace(row, body=body, evidence=body, body_html=markup)
                 if not legacy:
                     decision = (decisions or {}).get(row.source + ':' + row.external_id, {})
-                    digest = sha256((row.title + '\n' + markup).encode()).hexdigest()
-                    if decision.get('revision') == digest:
+                    reviewed = reviewed_markup(row.title, markup, decision.get('revision'))
+                    if reviewed is not None:
+                        row = replace(row, body_html=reviewed)
                         kind, reason = decision['kind'], decision['reason']
                         if kind == 'linked':
                             kind, reason = 'review', '等待同一新闻的中文归档'

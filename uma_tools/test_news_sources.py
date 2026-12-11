@@ -5,7 +5,8 @@ from dataclasses import replace
 
 from news_source_adapters import Candidate, article_html, editorial_detail, global_portal, read_offsets
 from news_source_rules import canonical_url, editorial
-from sync_news_sources import duplicate
+from sync_news_sources import duplicate, reviewed_markup
+from hashlib import sha256
 
 
 def item(title, body='', source='cygames-press', language='ja'):
@@ -65,6 +66,12 @@ class EditorialRulesTest(unittest.TestCase):
         rule = {'cygames-press:1': 'official-3503'}
         self.assertEqual(duplicate(row, {}, {}, rule, lambda key: key == 'official-3503'), 'official-3503')
         self.assertIsNone(duplicate(row, {}, {}, rule, lambda key: False))
+
+    def test_reviewed_story_survives_transport_newlines_but_not_an_edit(self):
+        title, body = 'Data Update', '<p>First line.\nSecond line.</p>'
+        signature = sha256((title + '\n' + body).encode()).hexdigest()
+        self.assertEqual(reviewed_markup(title, body.replace('\n', '\r\n'), signature), body)
+        self.assertIsNone(reviewed_markup(title, body.replace('Second', 'Updated'), signature))
 
     def test_generic_headlines_require_body_evidence(self):
         announcement = item('Data Update', source='global-portal', language='en')
