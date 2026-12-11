@@ -590,10 +590,11 @@ export const component = {
             <button type="button" class="bg-btn-primary is-sm" @click="sendRoomAction('leave')">返回大厅</button>
           </div>
           <div class="br-podium-list">
-            <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="'fin-'+lane.id" class="bg-podium-row">
-              <span class="bg-turf-gate num" :class="'p-' + lane.place">{{ lane.place }}着</span>
+            <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="'fin-'+lane.id" class="bg-podium-row" :class="{ winner: lane.place === 1 }" :style="{ '--finish-distance': 100 * lane.meters / Math.max(1, roomState.lanes[0].meters) + '%' }">
+              <span class="bg-turf-gate num" :class="'p-' + lane.place">{{ roomState.lanes.some(other => other.id !== lane.id && other.place === lane.place) ? '并列' : '' }}第{{ lane.place }}</span>
+              <img v-if="companionFrame(lane.characterId)" class="br-podium-actor" :src="companionFrame(lane.characterId)" alt="">
               <strong class="bg-ellipsis">{{ lane.name }}</strong>
-              <span class="br-finish-meters num">{{ Math.round(lane.meters) }}m</span>
+              <span class="br-finish-meters num">{{ Math.round(lane.meters) }} 米</span>
             </div>
           </div>
           <div v-if="roomState.roundHistory?.length" class="br-room-review">

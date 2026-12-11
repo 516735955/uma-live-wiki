@@ -91,10 +91,24 @@
 .br-room-finish { display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow: hidden; }
 .bg-room-action:has(.br-room-finish) { flex: 1; min-height: 0; display: flex; }
 .br-finish-heading { flex: 0 0 auto; }
-.br-podium-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: 0 0 auto; }
-.br-podium-list .bg-podium-row { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 12px; background: var(--bg-card-2); }
+.br-podium-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  flex: 0 1 auto;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.br-podium-list::-webkit-scrollbar { display: none; }
+.br-podium-list .bg-podium-row { position: relative; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 7px 12px 9px; border-radius: 12px; overflow: hidden; background: var(--bg-card-2); }
+.br-podium-list .bg-podium-row::after { content: ''; position: absolute; bottom: 0; left: 0; width: var(--finish-distance); height: 3px; background: var(--edge-strong); }
+.br-podium-list .winner { background: linear-gradient(105deg, color-mix(in srgb, var(--gold) 18%, var(--bg-card)), var(--bg-card-2)); }
+.br-podium-list .winner::after { background: var(--gold); }
+.br-podium-list .bg-turf-gate { width: auto; min-width: 30px; padding-inline: 6px; }
+.br-podium-actor { width: 34px; height: 38px; object-fit: contain; }
 .br-podium-list .bg-podium-row strong { min-width: 0; flex: 1; }
-.br-finish-meters { color: var(--ink-2); font-size: 13px; }
+.br-finish-meters { color: var(--ink-1); font-size: 16px; font-weight: 800; white-space: nowrap; }
 .br-room-review { min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 .br-room-review h3 { flex: 0 0 auto; margin: 0; font-size: 16px; }
 .br-room-review-round { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 6px 8px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
@@ -118,6 +132,6 @@
   .br-toggle-label { font-size: 12px; }
   .br-review-list .bg-rv-links { flex-wrap: nowrap; }
   .br-room-finish { padding: 12px; border-radius: 14px; }
-  .br-podium-list { grid-template-columns: 1fr; }
+  .br-podium-list { grid-template-columns: 1fr; max-height: 34vh; }
   .br-finish-heading .bg-btn-primary { min-height: 40px; }
 }
