@@ -68,7 +68,8 @@ const staticFiles = createStatic({ ROOT: root, fs, path, pipeline, zlib: require
 const app = createApplication({
   http, path, fs, ROOT: root, PORT: 0, AUTO_CRAWL_DISABLED: true,
   INDEX_FILE: '赛马娘LIVE相关.html', reloadLantis() {},
-  handleBattle: battle.handle, serveBattleAsset: battle.staticAsset, handleAccount: account.handle,
+  handleBattle: battle.handle, initialBattlePageData: battle.initialPageData,
+  serveBattleAsset: battle.staticAsset, handleAccount: account.handle,
   isInsideRoot: staticFiles.isInsideRoot, serveFile: staticFiles.serveFile,
   sendJson(res, status, data) { res.writeHead(status); res.end(JSON.stringify(data)); },
 });
@@ -210,11 +211,17 @@ async function testRoutesAndPools(recordedSongs) {
   assert.deepEqual(boot.pools['chara-voice'].filters.category, ['story']);
   assert.equal(boot.models.length, 1);
   const modelUrl = boot.models[0].assetUrl;
+  assert.match(modelUrl, /[?&]stage=1(?:&|$)/);
+  assert.match(modelUrl, /[?&]v=[^&]+/);
   const model = await who.raw(modelUrl, { headers: { 'Accept-Encoding': 'gzip' }, signal: AbortSignal.timeout(5000) });
   assert.equal(model.headers.get('content-type'), 'model/gltf-binary');
   assert.equal(model.headers.get('content-encoding'), 'gzip');
   assert.equal(await model.text(), 'glTF');
-  const plain = await who.raw(modelUrl, { headers: { 'Accept-Encoding': 'gzip;q=0, *;q=1' } });
+  const brotli = await who.raw(modelUrl, { headers: { 'Accept-Encoding': 'gzip;q=0, *;q=1' } });
+  assert.equal(brotli.headers.get('content-encoding'), 'br');
+  assert.equal(await brotli.text(), 'glTF');
+  assert.notEqual(brotli.headers.get('etag'), model.headers.get('etag'));
+  const plain = await who.raw(modelUrl, { headers: { 'Accept-Encoding': 'gzip;q=0, br;q=0, *;q=1' } });
   assert.equal(plain.headers.get('content-encoding'), null);
   assert.equal(await plain.text(), 'glTF');
   assert.notEqual(plain.headers.get('etag'), model.headers.get('etag'));
@@ -229,12 +236,13 @@ async function testRoutesAndPools(recordedSongs) {
   assert.equal(await (await who.raw(boot.jukebox)).text(), 'glTF-test');
   await who.request('stage/other.umac', undefined, 404);
   assert.doesNotMatch(JSON.stringify(boot), /secret|999[1-4]/);
-  const entry = fs.readFileSync(path.join(root, 'uma_tools/battle/index.html'), 'utf8');
   for (const route of ['/zh-Hans/music/battle?room=TEST', '/battle', '/battle/']) {
     const html = await who.raw(route);
     assert.equal(html.status, 200);
-    assert.match(html.headers.get('cache-control'), /no-cache/);
-    assert.equal(await html.text(), entry);
+    assert.match(html.headers.get('cache-control'), /private,\s*no-store/);
+    assert.match(html.headers.get('vary'), /Cookie/);
+    const entry = JSON.parse((await html.text()).match(/id="uma-battle-entry"[^>]*>([^<]+)/)[1]);
+    assert.equal(entry.modelUrl, modelUrl);
     assert.equal((await who.raw(route, { method: 'HEAD' })).status, 200);
   }
   assert.doesNotMatch(await (await who.raw('/zh-Hans/')).text(), /battle\.css|<battle-page/);
@@ -777,6 +785,13 @@ async function testAccount() {
   assert.equal(identity.favoriteCharacterId, 'c1');
   assert.equal(identity.avatarUrl, '/avatars/c1.png');
   assert.equal(identity.email, undefined);
+  const entryResponse = await who.raw('/zh-Hans/music/battle');
+  assert.equal(entryResponse.headers.get('cache-control'), 'private, no-store');
+  const entryHtml = await entryResponse.text();
+  const entryJson = JSON.parse(entryHtml.match(/<script id="uma-battle-entry" type="application\/json">(.*?)<\/script>/s)[1]);
+  const favoriteModel = (await who.request('bootstrap')).models.find(row => row.characterId === 'c1');
+  assert.equal(entryJson.companionCharacterId, 'c1');
+  assert.equal(entryJson.modelUrl, favoriteModel.assetUrl);
   const room = await who.request('rooms/create', {});
   assert.equal(room.lanes[0].favoriteCharacterId, 'c1');
   assert.equal(room.lanes[0].avatarUrl, '/avatars/c1.png');

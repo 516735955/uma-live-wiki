@@ -44,6 +44,36 @@ exports.createService = function (deps) {
     }
   }
 
+  async function serveBattlePage(req, res) {
+    const index = deps.path.join(deps.ROOT, 'uma_tools/battle/index.html');
+    let html;
+    try {
+      html = await deps.fs.promises.readFile(index, 'utf8');
+      let entry = null;
+      try { entry = await deps.initialBattlePageData?.(req) || null; } catch (_) { entry = null; }
+      // The payload is intentionally before the loader script: it starts the
+      // preferred model fetch in parallel with BattleApiClient.bootstrap().
+      // Escape characters which could terminate the inert JSON element.
+      const serialized = JSON.stringify(entry).replace(/[<\u2028\u2029]/g, ch =>
+        ({ '<': '\\u003c', '\u2028': '\\u2028', '\u2029': '\\u2029' }[ch]));
+      html = html.replace('<script id="uma-battle-entry" type="application/json">null</script>',
+        '<script id="uma-battle-entry" type="application/json">' + serialized + '</script>');
+      const body = Buffer.from(html);
+      const headers = {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'private, no-store',
+        'Vary': 'Cookie, Accept-Encoding',
+        'Content-Length': body.length,
+      };
+      if (res.destroyed) return;
+      res.writeHead(200, headers);
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    } catch (_) {
+      if (!res.headersSent && !res.destroyed) return deps.serveFile(index, req, res);
+      if (!res.destroyed) res.destroy();
+    }
+  }
+
   function start() {
     server = deps.http.createServer((req, res) => {
       Promise.resolve().then(() => {
@@ -163,7 +193,7 @@ exports.createService = function (deps) {
       if (urlPath.startsWith("/assets/battle/") && deps.serveBattleAsset)
         return deps.serveBattleAsset(req, res, urlPath);
       if (routes.isBattlePath(urlPath))
-        return deps.serveFile(deps.path.join(deps.ROOT, 'uma_tools/battle/index.html'), req, res);
+        return serveBattlePage(req, res);
       if (urlPath === '/data/pinyin_dict.js')
         return deps.serveFile(deps.path.join(deps.ROOT, 'uma_tools/search-pronunciations-ui.js'), req, res);
 

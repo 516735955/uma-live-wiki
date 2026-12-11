@@ -131,6 +131,7 @@ services.application = require("./server-application").createService({
   handleLantisDetail: services.news.handleLantisDetail,
   handleAudioProxy: services.audio.handleAudioProxy,
   handleBattle: services.battle.handle,
+  initialBattlePageData: services.battle.initialPageData,
   serveBattleAsset: services.battle.staticAsset,
   isInsideRoot: services.static.isInsideRoot,
   MIME: services.static.MIME,

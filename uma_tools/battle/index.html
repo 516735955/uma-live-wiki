@@ -11,10 +11,14 @@
   <link rel="icon" href="/uma_tools/img/battle/ranks/s.png" type="image/png">
   <link rel="apple-touch-icon" href="/uma_tools/img/battle/ranks/s.png">
   <link rel="manifest" href="/uma_tools/battle/manifest.webmanifest">
+  <script id="uma-battle-entry" type="application/json">null</script>
   <script src="/uma_tools/battle/companion-roster.js"></script>
   <script>
     const companions = window.umaCompanionRoster || [];
-    window.umaLobbyCompanion = companions[Math.floor(Math.random() * companions.length)];
+    let entry = null;
+    try { entry = JSON.parse(document.getElementById('uma-battle-entry')?.textContent || 'null'); } catch (_) {}
+    window.umaLobbyCompanion = entry?.companionCharacterId ||
+      companions[Math.floor(Math.random() * companions.length)];
     window.umaBattleBoot = import('/uma_tools/frontend/battle/api-client.js')
       .then(({ BattleApiClient }) => new BattleApiClient().bootstrap())
       .catch(() => null);
@@ -24,12 +28,14 @@
       portrait.src = '/uma_tools/img/battle/companions/' + window.umaLobbyCompanion + '.webp';
       const params = new URLSearchParams(location.search);
       if (!params.has('room') && !params.has('tab')) {
-        Promise.all([window.umaBattleBoot, import('/uma_tools/frontend/battle/asset-cache.js')])
-          .then(([boot, cache]) => {
-            const id = boot?.identity?.favoriteCharacterId || window.umaLobbyCompanion;
-            const model = boot?.models?.find(row => row.characterId === id);
-            if (model) return cache.prefetchBattleAsset(model.assetUrl);
-          }).catch(() => {});
+        import('/uma_tools/frontend/battle/asset-cache.js').then(async ({ prefetchBattleAsset }) => {
+          if (entry?.modelUrl) return prefetchBattleAsset(entry.modelUrl);
+          const boot = await window.umaBattleBoot;
+          const id = boot?.identity?.favoriteCharacterId || window.umaLobbyCompanion;
+          const model = boot?.models?.find(row => row.characterId === id);
+          if (model) return prefetchBattleAsset(model.assetUrl);
+        }).catch(() => {});
+        import('/uma_tools/frontend/battle/stage-3d.js').catch(() => {});
       }
     }
     (function () {

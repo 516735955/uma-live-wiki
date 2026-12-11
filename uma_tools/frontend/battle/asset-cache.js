@@ -7,7 +7,8 @@ const memoryCapacity = 48 * 1024 * 1024;
 const cacheable = url => /\.(?:glb|umac)(?:[?#]|$)/i.test(url) || /\/api\/battle\/model\?id=/.test(url);
 const now = () => performance.timeOrigin + performance.now();
 function revisionedKey(url) {
-  const revision = document.querySelector('meta[name="uma-release"]')?.content
+  const revision = new URL(url, document.baseURI).searchParams.get('v')
+    || document.querySelector('meta[name="uma-release"]')?.content
     || globalThis.__UMA_BATTLE_RELEASE__ || 'local';
   return `${url}#battle-release=${encodeURIComponent(revision)}`;
 }

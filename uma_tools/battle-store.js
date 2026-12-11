@@ -302,6 +302,7 @@ function createStore(dataDir, options = {}) {
   const assetsDir = options.assetsDir ?? process.env.UMA_BATTLE_ASSETS_DIR ?? path.join(dataDir, 'battle_assets');
   const dbPath = options.dbPath ?? process.env.UMA_BATTLE_DB_PATH;
   const cache = new Map();
+  const poolSummaries = new WeakMap();
   let characters;
   let runtime;
   let modelCatalog;
@@ -484,22 +485,30 @@ function createStore(dataDir, options = {}) {
     const replayTokens = picked.map(row => mint(row.source, startSec));
     return { ...answer.detail, ...identity, compareOptions, replayToken: replayTokens[0], replayTokens };
   }
-  function bootstrap({ compact = false, release = '' } = {}) {
-    const characters = compact ? null : umaAnswers();
-    const pools = Object.fromEntries(modes.map(mode => {
-      const rows = load(mode);
-      const answers = mode === 'song' ? [...new Map(rows.map(row => [row.id, songAnswer(row)])).values()] : characters;
-      const filters = Object.create(null);
-      for (const { filters: values } of rows) {
-        for (const [key, entries] of Object.entries(values)) {
-          if (!/^[a-z][a-z0-9_-]{0,31}$/i.test(key) || ['constructor', 'prototype'].includes(key)) continue;
-          filters[key] ??= new Set();
-          [].concat(entries).forEach(value => filters[key].add(String(value)));
-        }
+  function summarizePool(mode) {
+    const rows = load(mode);
+    if (poolSummaries.has(rows)) return poolSummaries.get(rows);
+    const filters = Object.create(null);
+    for (const { filters: values } of rows) {
+      for (const [key, entries] of Object.entries(values)) {
+        if (!/^[a-z][a-z0-9_-]{0,31}$/i.test(key) || ['constructor', 'prototype'].includes(key)) continue;
+        filters[key] ??= new Set();
+        [].concat(entries).forEach(value => filters[key].add(String(value)));
       }
-      return [mode, { recordings: rows.length,
-        ...(answers && { answers: answers.sort((a, b) => a.label.localeCompare(b.label)) }),
-        filters: Object.fromEntries(Object.entries(filters).map(([key, set]) => [key, [...set].sort()])) }];
+    }
+    const summary = { recordings: rows.length,
+      filters: Object.fromEntries(Object.entries(filters).map(([key, set]) => [key, [...set].sort()])) };
+    if (mode === 'song') {
+      summary.answers = [...new Map(rows.map(row => [row.id, songAnswer(row)])).values()].sort((a, b) => a.label.localeCompare(b.label));
+    }
+    poolSummaries.set(rows, summary);
+    return summary;
+  }
+  function bootstrap({ compact = false } = {}) {
+    const characters = compact ? null : umaAnswers().sort((a, b) => a.label.localeCompare(b.label));
+    const pools = Object.fromEntries(modes.map(mode => {
+      const summary = summarizePool(mode);
+      return [mode, characters && mode !== 'song' ? { ...summary, answers: characters } : summary];
     }));
     const stage = Object.entries(stageFiles()).filter(([, file]) => assetPath(assetsDir, file, stageTypes)).map(([id]) => id);
     const animations = stage.filter(id => id.endsWith('.umac')).map(id => '/api/battle/stage/' + id);
@@ -507,20 +516,43 @@ function createStore(dataDir, options = {}) {
     const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/uma_tools/img/battle/ranks/' + rank.toLowerCase() + '.png']));
     return { modes, plays, timeLimits, answerModes, pools, animations, jukebox, rankIcons,
       umaRoster: [...modelMembership().umaWithModel.values()].map(row => row.roster),
-      models: load('models').map(({ id, label, characterId, outfit }) =>
-        ({ id, label, characterId, outfit, assetUrl: '/api/battle/model?id=' + encodeURIComponent(id) + (release ? '&v=' + encodeURIComponent(release) : '') })) };
+      models: load('models').map(describeModel) };
   }
   function umaAnswers() {
     return [...modelMembership().umaWithModel].map(([id, row]) => ({ id, label: row.label }));
   }
+  function resolveStageModel(item) {
+    if (!item) return null;
+    const original = assetPath(assetsDir, item.asset, modelTypes);
+    if (!original || !item.asset.toLowerCase().endsWith('.glb')) return original;
+    const stage = assetPath(assetsDir, item.asset.slice(0, -4) + '.stage.glb', modelTypes);
+    return stage && stage.mtimeMs >= original.mtimeMs ? stage : original;
+  }
+  function describeModel(item) {
+    const { id, label, characterId, outfit } = item;
+    const asset = resolveStageModel(item);
+    const query = new URLSearchParams({ id, stage: '1' });
+    if (asset) query.set('v', Math.round(asset.mtimeMs) + '-' + asset.size);
+    return { id, label, characterId, outfit, assetUrl: '/api/battle/model?' + query };
+  }
   return {
     assetsDir, pool, bootstrap, detail, umaAnswers,
+    initialCompanion(favorite) {
+      const defaults = new Map();
+      for (const item of load('models')) {
+        if (!defaults.has(item.characterId)) defaults.set(item.characterId, item);
+      }
+      if (!defaults.size) return null;
+      const item = defaults.get(favorite) || [...defaults.values()][randomInt(defaults.size)];
+      return { companionCharacterId: item.characterId, modelUrl: describeModel(item).assetUrl };
+    },
     randomCharacter() {
       const options = umaAnswers();
       return options.length ? options[randomInt(options.length)].id : null;
     },
-    model(id) {
+    model(id, stage = false) {
       const item = load('models').find(model => model.id === id);
+      if (stage) return resolveStageModel(item);
       return item ? assetPath(assetsDir, item.asset, assetTypes) : null;
     },
     stageAsset(id) {
