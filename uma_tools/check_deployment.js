@@ -87,10 +87,18 @@ async function main() {
   check(commit === manifest.commit && (!expectedCommit || commit === expectedCommit), '运行版本与发布包不一致', commit + ' / ' + manifest.commit + ' / ' + expectedCommit);
   check(page.body.includes('name="uma-release" content="' + commit + '"'), 'HTML 与服务版本不一致');
   const battlePaths = ['/zh-Hans/music/battle', '/battle'];
-  const battlePages = await Promise.all(battlePaths.map(request));
+  const [battlePages, battleBootstrap] = await Promise.all([
+    Promise.all(battlePaths.map(request)), request('/api/battle/bootstrap?shape=compact')
+  ]);
+  const models = JSON.parse(battleBootstrap.body).models;
+  const entryScript = /<script id="uma-battle-entry" type="application\/json">([^<]*)<\/script>/;
+  const sharedDocument = battlePages[0].body.replace(entryScript, '');
   battlePages.forEach((result, index) => {
     const route = battlePaths[index];
-    check(result.status === 200 && /id="battle-app"/.test(result.body) && result.body === battlePages[0].body &&
+    const entry = JSON.parse(result.body.match(entryScript)?.[1] || 'null');
+    check(entry && models.some(model => model.characterId === entry.companionCharacterId && model.assetUrl === entry.modelUrl),
+      '游戏入口角色与舞台模型不匹配', route);
+    check(result.status === 200 && /id="battle-app"/.test(result.body) && result.body.replace(entryScript, '') === sharedDocument &&
       result.body.includes('name="uma-release" content="' + commit + '"'), '听音大作战独立入口未发布', route);
     check(/no-cache|no-store/.test(header(result, 'cache-control')), '独立入口缺少即时校验缓存策略', route);
   });
