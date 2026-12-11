@@ -3,6 +3,7 @@ import { ActivityTime, ActivityHistory } from "/uma_tools/frontend/activity-comp
 import { CastChip, PerformanceCast } from "/uma_tools/frontend/performer-groups.js";
 import { VenueMap } from "/uma_tools/frontend/venue-map.js";
 import { NewsTopics, RelatedNews } from "/uma_tools/frontend/news-topics.js";
+import { FeatureCarousel } from "/uma_tools/frontend/feature-carousel.js";
 import { DaringTactHero } from "/uma_tools/frontend/daring-tact-hero.js";
 
 export function registerComponents(umaApp, routes) {
@@ -19,6 +20,7 @@ export function registerComponents(umaApp, routes) {
   umaApp.component("performance-cast", PerformanceCast);
   umaApp.component("cast-chip", CastChip);
   umaApp.component("venue-map", VenueMap);
+  umaApp.component("feature-carousel", FeatureCarousel);
   umaApp.component("news-topics", NewsTopics);
   umaApp.component("related-news", RelatedNews);
   umaApp.component("song-credit-ledger", {

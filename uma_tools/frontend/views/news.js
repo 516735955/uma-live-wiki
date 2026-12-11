@@ -1,7 +1,9 @@
 export const bindings = ["newsItems","newsError","newsLoading","newsRange","newsType","newsTypeOptions","newsQuery","newsTotal","newsHero","newsDetail","newsDetailBody","newsDetailLoading","newsLanguage","setNewsLanguage","newsImage","newsDate","newsTypeOf","newsTypeLabel","newsTitle","openNews","newsHeroCover","newsPage","newsPageCount","newsPageStart","newsPageEnd","newsPageList","setNewsPage","goNewsPage","loadNews","newsLink","routes"];
 export const template = `
             <div v-if="newsDetail" class="news-detail">
-                <article class="news-article-surface">
+                <content-state v-if="newsError" state="error" subject="新闻" :reason="newsError" :retry="true" @retry="openNews(newsDetail.announce_id)"></content-state>
+                <div v-else-if="newsDetailLoading || !newsDetail.message_zh" class="news-body-skeleton" role="status" aria-label="正在加载新闻正文" aria-busy="true"><span v-for="line in 6" :key="line" aria-hidden="true"></span></div>
+                <article v-else class="news-article-surface">
                     <header class="news-detail-header">
                         <div class="news-detail-meta">
                             <div class="news-detail-date">
@@ -19,19 +21,15 @@ export const template = `
                         <h1 class="news-detail-title">{{ newsLanguage === 'ja' ? newsDetail.title : (newsDetail.title_zh || newsDetail.title) }}</h1>
                         <account-actions kind="news" :entity="String(newsDetail.announce_id || '')" :title="newsDetail.title_zh || newsDetail.title"></account-actions>
                     </header>
-                    <div v-if="newsDetail.image_big" class="news-detail-cover-wrap">
-                        <img class="news-detail-cover" v-media-src="newsImage(newsDetail.image_big)" :data-original="newsDetail.image_big" :alt="newsDetail.title_zh || newsDetail.title">
+                    <div class="news-detail-cover-wrap">
+                        <img class="news-detail-cover" v-media-src="newsImage(newsDetail.image_big || newsDetail.image) || '/uma_tools/img/news-card-default.webp'" :data-original="newsDetail.image_big" :alt="newsDetail.title_zh || newsDetail.title">
                     </div>
-                    <content-state v-if="newsError" state="error" subject="新闻正文" :retry="true" @retry="openNews(newsDetail.announce_id)"></content-state>
-                    <content-state v-else-if="newsDetail.waiting_stopped && !(newsLanguage==='zh' ? newsDetail.message_zh : newsDetail.message)" state="error" subject="新闻正文" :reason="newsLanguage==='zh' ? '中文译文暂未完成' : '新闻正文读取超时'" :retry="true" @retry="openNews(newsDetail.announce_id)"></content-state>
-                    <div v-else-if="newsDetailLoading || newsDetail.archive_state==='pending'" class="news-body-skeleton" role="status" aria-label="正在加载新闻正文" aria-busy="true"><span v-for="line in 6" :key="line" aria-hidden="true"></span></div>
-                    <content-state v-else-if="newsLanguage==='zh' && !newsDetail.message_zh && newsDetail.translation_state==='review_required'" state="not_published" subject="中文译文" reason="中文译文待校对"></content-state>
-                    <content-state v-else-if="newsLanguage==='zh' && !newsDetail.message_zh && newsDetail.translation_state==='pending'" state="loading" subject="中文译文"></content-state>
-                    <content-state v-else-if="newsLanguage==='zh' && !newsDetail.message_zh" state="uncollected" subject="中文译文"></content-state>
                     <div class="news-detail-body" :lang="newsLanguage==='ja'?(newsDetail.original_language || 'ja'):'zh-Hans'" v-html="newsDetailBody" @click="onNewsBodyClick"></div>
                 </article>
-                <news-topics v-if="newsDetail.news_topics?.length" :article-id="String(newsDetail.announce_id || '')" :items="newsDetail.news_topics"></news-topics>
-                <related-news v-if="newsDetail.related_news?.length" :items="newsDetail.related_news"></related-news>
+                <template v-if="!newsError && !newsDetailLoading && newsDetail.message_zh">
+                    <news-topics :article-id="String(newsDetail.announce_id || '')" :items="newsDetail.news_topics"></news-topics>
+                    <related-news :items="newsDetail.related_news"></related-news>
+                </template>
             </div>
 
             <div v-else class="news-list">
@@ -46,6 +44,10 @@ export const template = `
                     </div>
                 </div>
 
+                <feature-carousel v-if="!newsError && newsRange==='all' && newsType==='all' && !newsQuery" mobile-only label="精选新闻"
+                    :slides="newsHero.map(n=>({id:n.announce_id,href:routes.news(n.announce_id),image:newsHeroCover(n),tag:newsTypeLabel(n),title:newsTitle(n)}))"
+                    @navigate="(e,s)=>newsLink(e,s.id)">
+                  <template #desktop>
                 <div v-if="!newsError && newsRange==='all' && newsType==='all' && !newsQuery && (newsItems.length || newsLoading)" class="news-hero-grid">
                     <template v-if="newsItems.length">
                         <a v-for="(n,i) in newsHero" :key="n.announce_id" class="news-hero-card" :class="{'is-primary': i === 0, 'has-cover': !!newsHeroCover(n)}" :href="routes.news(n.announce_id)" @click="newsLink($event,n.announce_id)">
@@ -54,7 +56,7 @@ export const template = `
                             </div>
                             <div class="news-hero-body">
                                 <div class="news-hero-meta">
-                                    <span class="news-category" :class="newsTypeOf(n)">{{ n.slot }}</span>
+                                    <span class="news-category" :class="newsTypeOf(n)">{{ newsTypeLabel(n) }}</span>
                                     <span class="news-hero-date">{{ newsDate(n.post_at) }}</span>
                                 </div>
                                 <div class="news-hero-title">{{ newsTitle(n) }}</div>
@@ -71,6 +73,8 @@ export const template = `
                         </div>
                     </template>
                 </div>
+                  </template>
+                </feature-carousel>
 
                 <div v-if="!newsError && newsItems.length && !newsLoading" id="news-list-top" class="news-rows">
                     <div class="news-row news-row-head">

@@ -17,20 +17,9 @@ export const hubTemplate = `
     </dl>
   </header>
 
-  <!-- Kinetic Horizontal Editorial Showcase Strip -->
-  <div v-if="racingHubData.showcase?.length" class="racing-marquee" aria-label="赛场精选">
-    <div class="racing-marquee-track">
-      <template v-for="dup in 2" :key="dup">
-        <a v-for="card in racingHubData.showcase" :key="dup+'-'+card.kind+'-'+card.id" class="racing-showcase-card" :href="racingHref(card.kind, card.id)" @click="racingLink($event, $event.currentTarget.href)">
-          <img v-media-src="card.photo" :alt="card.zh" loading="lazy">
-          <div class="racing-showcase-veil">
-            <span class="racing-showcase-tag">{{ card.tag }}</span>
-            <span class="racing-showcase-name">{{ card.zh }}</span>
-          </div>
-        </a>
-      </template>
-    </div>
-  </div>
+  <feature-carousel label="赛场精选" :slides="(racingHubData.showcase || []).map(card => ({
+    href:racingHref(card.kind,card.id), image:card.photo, tag:card.tag, title:card.zh
+  }))" @navigate="(e,s)=>racingLink(e,s.href)"></feature-carousel>
 
   <!-- Magazine Portal Grid (Primary 3 + Secondary 5 View more Editorial Cards) -->
   <div class="racing-portal-primary">

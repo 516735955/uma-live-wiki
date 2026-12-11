@@ -54,7 +54,8 @@ export const NewsTopics = {
     return { groups, topics, pending };
   },
   template: `
-    <news-section v-if="topics.length || pending || loading" class="news-topics" label="本文话题" :pending="pending || loading">
+    <news-section class="news-topics" label="本文标签" :pending="pending || loading">
+      <p v-if="!topics.length && !pending && !loading">暂无</p>
       <content-state v-if="!topics.length && (pending || loading)" state="loading" subject="话题"></content-state>
       <div v-for="group in groups" :key="group.label" class="news-topic-group">
         <h3 v-if="group.label">{{ group.label }}</h3>
