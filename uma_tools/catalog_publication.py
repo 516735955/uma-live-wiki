@@ -46,3 +46,18 @@ def publish_catalog(outputs, built, atomic_json):
         for key, path in outputs.items():
             atomic_json(path, built[key])
         pending.unlink(missing_ok=True)
+
+
+def replace_current(path, candidate, expected):
+    with publication_lock(path.parent / 'auto_update'):
+        current = path.read_bytes() if path.exists() else b''
+        if current != expected:
+            return False
+        os.replace(candidate, path)
+        return True
+
+
+if __name__ == '__main__':
+    import sys
+    target, temporary = map(Path, sys.argv[1:])
+    sys.exit(0 if replace_current(target, temporary, sys.stdin.buffer.read()) else 3)

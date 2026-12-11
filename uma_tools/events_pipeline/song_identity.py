@@ -234,7 +234,6 @@ def effective_music_metadata(
     organizations: dict[str, str] | None = None,
 ) -> str:
     versions = list(work["versions"].values())
-    versions_by_id = {version["id"]: version for version in versions}
     source_credits = credits_doc.get("versions") or {}
     source_lyrics = lyrics_doc.get("versions") or {}
     source_timings = timings_doc.get("versions") or {}

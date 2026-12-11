@@ -3602,8 +3602,10 @@ class JBISProfileIdentityTests(unittest.TestCase):
              patch.object(compiler, 'write_text', side_effect=lambda path, value: written.update({path.name: value})), \
              patch('builtins.print'):
             compiler.build()
-        catalog = json.loads(written['catalog.json']); card = catalog['cards'][self.hid]
-        self.assertNotIn('registered-'+self.registered, catalog['cards'])
+        catalog = json.loads(written['catalog.json'])
+        cards = json.loads(written[catalog['cards_file']])['items']
+        card = cards[self.hid]
+        self.assertNotIn('registered-'+self.registered, cards)
         self.assertEqual(catalog['card_aliases']['registered-'+self.registered], self.hid)
         self.assertEqual(catalog['card_aliases']['registered-000a00ad6b'], '0000409944')
         self.assertEqual([parent['id'] for parent in card['parents']], ['0000335293', '0000409944'])

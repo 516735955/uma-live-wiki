@@ -72,7 +72,7 @@ async function getOfficialGoods() {
       headers: { 'user-agent': UA, 'X-MICROCMS-API-KEY': MICROCMS_KEY }
     });
     items.push(...(j.contents || []));
-    if (!j.contents || j.contents.length < limit || items.length >= (j.totalCount || 0)) break;
+    if (!j.contents || j.contents.length < limit || (Number.isInteger(j.totalCount) && items.length >= j.totalCount)) break;
     offset += limit;
   }
   return items;
@@ -170,7 +170,7 @@ async function main() {
     if (isAlreadyInStock(key)) { skipped.push(title); continue; }
     found++;
     console.log('新增候选:', title);
-    let neteaseBest, det = null;
+    let neteaseBest, det = null, lookupFailed = false;
     try {
       neteaseBest = await neteaseSearchAlbum(title);
       await sleep(300);
@@ -179,6 +179,7 @@ async function main() {
         await sleep(300);
       }
     } catch (e) {
+      lookupFailed = true;
       console.log('  网易云失败:', e.message);
     }
     if (det && det.tracks.length) {
@@ -191,7 +192,7 @@ async function main() {
       });
     } else {
       missing++;
-      pending.push({ source: '官网: ' + title, neteaseMatch: '(未匹配到网易云专辑)', matchScore: 0, candidate: null });
+      pending.push({ source: '官网: ' + title, neteaseMatch: lookupFailed ? '(网易云请求失败，待重试)' : '(未匹配到网易云专辑)', retry: lookupFailed, matchScore: 0, candidate: null });
     }
   }
 

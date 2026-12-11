@@ -19,7 +19,7 @@ USER_AGENT = 'Mozilla/5.0 (compatible; UmaLiveWiki/1.0; public source updater)'
 
 def read_json(path, default=None):
     path = Path(path)
-    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
+    return json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else default
 
 
 def read_window(path):

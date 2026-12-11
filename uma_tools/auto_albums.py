@@ -4,6 +4,10 @@
 #   2) enrich: 对「已发售但还没曲目」的专辑，从网易云补全曲目/封面/专辑ID
 # 用法: python uma_tools/auto_albums.py
 import json, os, re, sys, io, time, unicodedata, urllib.request, urllib.parse
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+from catalog_publication import replace_current
 from album_identity import stable_album_id
 from album_artwork import prepare_preview, store_cover
 
@@ -100,7 +104,7 @@ def version_key(title):
 
 
 def local_today():
-    return time.strftime('%Y-%m-%d')
+    return datetime.now(timezone(timedelta(hours=8))).date().isoformat()
 
 
 # ---------- 官网商品 ----------
@@ -281,7 +285,7 @@ def enrich_entry(ent):
         return 'no_match'
     tracks = alb.get('songs') or []
     cover = ent.get('cover') or ''
-    if alb.get('picUrl') and not cover.startswith('/album_covers/'):
+    if alb.get('picUrl') and cover in PLACEHOLDER_COVERS:
         cover = re.sub(r'^http://', 'https://', alb['picUrl'])
         ent['cover'] = cover
     if not ent.get('count'):
@@ -325,16 +329,25 @@ def load_list(path):
         return []
 
 
-def save_atomic(path, obj):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + '.tmp'
-    with io.open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, path)
+def save_atomic(path, obj, expected=None):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode='w', encoding='utf-8', dir=target.parent, delete=False) as handle:
+        json.dump(obj, handle, ensure_ascii=False, indent=1)
+    temporary = Path(handle.name)
+    try:
+        temporary.chmod(0o644)
+        if expected is None:
+            os.replace(temporary, target)
+        elif not replace_current(target, temporary, expected):
+            raise RuntimeError('专辑目录在采集期间已更新，请重试')
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main():
-    albums = load_list(ALBUMS_JSON)
+    original = Path(ALBUMS_JSON).read_bytes()
+    albums = json.loads(original)
     if not albums:
         log('albums.json 读取失败，终止')
         return 1
@@ -409,7 +422,11 @@ def main():
         time.sleep(SLEEP_AFTER_CALL)
 
     # 2) 已发售但未补全 -> 网易云补全
-    for ent in sorted(albums, key=lambda row: float(state.get(norm_key(row.get('name', ''))) or 0)):
+    def last_attempt(row):
+        value = state.get(norm_key(row.get('name', '')))
+        return value if isinstance(value, (int, float)) else 0
+
+    for ent in sorted(albums, key=last_attempt):
         if tried >= MAX_ENRICH_PER_RUN:
             break
         release = ent.get('release') or ''
@@ -455,7 +472,7 @@ def main():
             changed = prepare_preview(ROOT, album) or changed
 
     if changed:
-        save_atomic(ALBUMS_JSON, albums)
+        save_atomic(ALBUMS_JSON, albums, original)
         log('已写入 albums.json | 新增 %d | 补全 %d | 共 %d 张' % (added, enriched, len(albums)))
     else:
         log('无变化 | 共 %d 张' % len(albums))

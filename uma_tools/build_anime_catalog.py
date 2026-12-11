@@ -116,7 +116,6 @@ def expand_units(series_rows: list[dict[str, Any]], works_by_id: dict[str, dict[
                 "label": label,
                 "unit_type": unit_type,
                 "summary_zh": "",
-                "release_date": date_for(number, list(series.get("date_blocks") or [])),
                 "status": "released",
                 "stills": [],
                 "source_refs": list(series.get("source_refs") or []),

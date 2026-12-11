@@ -371,15 +371,6 @@ def remap_watch_status_document(document: dict[str, Any]) -> dict[str, Any]:
     return document
 
 
-def observe_sources(observed_at: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    portal = observe_portal(observed_at)
-    cingray = observe_cingray(observed_at)
-    from collect_anime_official import collect_fullgate
-    fullgate = {"schema_version": 1, "observed_at": observed_at,
-                "source_url": "https://umamusume.jp/contents/anime/umayuru-fullgate/",
-                "units": [with_field_status(row) for row in collect_fullgate()]}
-    return portal, cingray, fullgate
-
 
 def _safe_observe(label: str, observer: Any, snapshot_name: str, observed_at: str) -> tuple[dict[str, Any], dict[str, str] | None]:
     try:
