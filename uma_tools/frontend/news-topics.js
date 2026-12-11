@@ -47,7 +47,7 @@ export const NewsTopics = {
   setup(props) {
     const { result, pending } = useTopicRequest(() => props.loading || Array.isArray(props.items) ? null : ({ id: props.articleId }));
     const topics = Vue.computed(() => props.items || result.value?.topics || []);
-    const labels = { event: '活动', anime: '动画', album: '专辑', song: '歌曲', character: '角色', voice: '声优' };
+    const labels = { event: '活动', anime: '动画', album: '专辑', song: '歌曲', character: '角色', voice: '声优', subject: '主题' };
     const groups = Vue.computed(() => topics.value.length <= 6 ? [{ label: '', items: topics.value }]
       : Object.entries(labels).map(([type, label]) => ({ label, items: topics.value.filter(item => item.type === type) }))
         .filter(group => group.items.length));
@@ -60,8 +60,10 @@ export const NewsTopics = {
       <div v-for="group in groups" :key="group.label" class="news-topic-group">
         <h3 v-if="group.label">{{ group.label }}</h3>
         <div class="cast-chip-list">
-          <cast-chip v-for="item in group.items" :key="item.type+':'+item.id" :type="item.type"
-            :color="item.color" :href="item.href" :image="item.image" :label="item.title"></cast-chip>
+          <template v-for="item in group.items" :key="item.type+':'+item.id">
+            <span v-if="item.type === 'subject'" class="performer-chip">{{ item.title }}</span>
+            <cast-chip v-else :type="item.type" :color="item.color" :href="item.href" :image="item.image" :label="item.title"></cast-chip>
+          </template>
         </div>
       </div>
     </news-section>`,

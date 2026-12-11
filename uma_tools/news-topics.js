@@ -70,7 +70,8 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
         const date = String(row.detail.post_at || '').slice(0, 10).replace(/[./]/g, '-');
         const reviewed = Object.hasOwn(manual, row.key) && !row.key.startsWith('update-');
         const topics = date && !reviewed && !newsContent.isRemoved(row.key) ? match(row) : {};
-        return { key: row.key, revision: row.revision, topics: Object.keys(topics).length ? { date, ...topics } : {} };
+        const hasTopics = Object.keys(topics).length || manual[row.key]?.subjects?.length;
+        return { key: row.key, revision: row.revision, topics: date && hasTopics ? { date, ...topics } : {} };
       }) });
       after = queued[queued.length - 1].cursor;
     }
@@ -152,6 +153,9 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
           const item = topic(type, id);
           if (item) topics.set(type + ':' + item.id, item);
         }
+      }
+      for (const label of row.subjects || []) {
+        topics.set('subject:' + label, { type: 'subject', id: label, title: label });
       }
       articles.set(key, [...topics.values()]);
       for (const name of topics.keys()) {

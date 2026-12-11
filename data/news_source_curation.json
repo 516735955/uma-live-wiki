@@ -5,6 +5,506 @@
     "global-portal:200011": "official-3341",
     "global-portal:200015": "update-cygames-press-1332",
     "nippon-broadcast:545970": "update-cygames-press-1257",
-    "nippon-broadcast:549311": "update-cygames-press-1273"
+    "nippon-broadcast:549311": "update-cygames-press-1273",
+    "anime-season-one:20180420-01": "lantis-578",
+    "global-portal:1116": "update-global-portal-1117"
+  },
+  "reviewed": {
+    "anime-season-one:20180331-03": {
+      "title": "「マチ★アソビ vol.20」参戦決定！",
+      "published": "2018-03-31",
+      "url": "https://anime-umamusume.jp/archive/1st/news/20180331_03.html",
+      "revision": "b82de45ba1ddbba368b9b28cd87a29d7df1fbee7dac51766f409f5ab44c2df1e",
+      "kind": "event",
+      "reason": "首次公布六位预定出席者，后续的舞台日程另有公告。"
+    },
+    "anime-season-one:20180420-01": {
+      "title": "「アニメ化記念」ウマ娘広場を開場！",
+      "published": "2018-04-20",
+      "url": "https://anime-umamusume.jp/archive/1st/news/20180420_01.html",
+      "revision": "34564d4578ddd5dcc837fbd41c0e11ba62c498c2b215c30e12fef136f3dfba41",
+      "kind": "linked",
+      "reason": "与 Lantis 578 公布的是同一次广场开放和主题曲联动，沿用已有中文页。"
+    },
+    "anime-season-one:20180701-01": {
+      "title": "【ウマ娘 プリティーダービ―】発売記念キャンペーン！",
+      "published": "2018-07-01",
+      "url": "https://anime-umamusume.jp/archive/1st/news/20180701_01.html",
+      "revision": "cd298ee758e03e7c2f19f31874b72b09a94ae6f5f828a09b654b211a03605d68",
+      "kind": "rejected",
+      "reason": "面向购买者抽取武丰签名海报，未公布新的影像或出演信息。"
+    },
+    "anime-season-one:20180709-02": {
+      "title": "ゲーマーズ全国フェアが開催決定！",
+      "published": "2018-07-09",
+      "url": "https://anime-umamusume.jp/archive/1st/news/20180709_02.html",
+      "revision": "addbe41e4f5371fca38cac0ab09581b874c020f57b17afe05a0db9cd70106f94",
+      "kind": "rejected",
+      "reason": "指定门店消费满额赠送随机纪念品，属于零售促销。"
+    },
+    "anime-season-one:20180709-03": {
+      "title": "「『ウマ箱』第1コーナー」発売決定記念！Abemaステークス第5Rに首藤志奈さんの出演が決定！",
+      "published": "2018-07-09",
+      "url": "https://anime-umamusume.jp/archive/1st/news/20180709_03.html",
+      "revision": "8d549e23af1a6992606278168f6821e7fbd46f0170f7e45affd4981f11db50d6",
+      "kind": "programme",
+      "reason": "在此前的开播预告之后追加公布春乌拉拉的声优首藤志奈。"
+    },
+    "anime-season-one:20180810-01": {
+      "title": "「ぱかラジッ！～ウマ娘広報部～」＆「ますざぶ」コラボ企画の最優秀賞など各賞を発表！！",
+      "published": "2018-08-10",
+      "url": "https://anime-umamusume.jp/archive/1st/news/20180810_01.html",
+      "revision": "090093c705e8ec0c906b8001a431cf21764f0a31fc5c732d8b382d21fa1bfeff",
+      "kind": "programme",
+      "reason": "公布获奖作品、投稿者以及评委逐项评语。"
+    },
+    "cygames-magazine:1262203544": {
+      "title": "ウマ娘｜ケンタッキーコラボ！トレーナーさんと夏を楽しんでもらうための熱いこだわり",
+      "published": "2024-08-24",
+      "url": "https://magazine.cygames.co.jp/ja/archives/1262203544",
+      "revision": "9d590418261749d6a1a0abd6b0c926cd03a30a083789fa6c09c0bf79f29358c4",
+      "kind": "behind",
+      "reason": "双方策划人员讲述角色选择、菜单和游戏内呈现的制作过程。"
+    },
+    "cygames-magazine:1545459469": {
+      "title": "【FROM STAFF】肉体を鍛える『グラブル』『ウマ娘』キャラクター プロテイン『ビーレジェンド』のパッケージを飾る",
+      "published": "2025-03-25",
+      "url": "https://magazine.cygames.co.jp/ja/archives/1545459469",
+      "revision": "b0615f592237df877224cc5b0fb70f663afe5325c7672c68099304eaa0c1f123",
+      "kind": "rejected",
+      "reason": "本次发布的是《碧蓝幻想》商品；赛马娘只用于回顾以往合作。"
+    },
+    "cygames-magazine:1542691530": {
+      "title": "【FROM STAFF】アメリカ ケンタッキーダービーにサイゲームスが協賛＆「国際馬博物館」企画展に『ウマ娘』が登場",
+      "published": "2025-04-28",
+      "url": "https://magazine.cygames.co.jp/ja/archives/1542691530",
+      "revision": "5a8a0ec2dbcb6dbe11dde8179ed5a96d967a49d0a2df535803ec85d639c53885",
+      "kind": "exhibit",
+      "reason": "主办方说明两天的试玩安排、冠名赛和博物馆展览。"
+    },
+    "cygames-magazine:36154565": {
+      "title": "【FROM STAFF】英語版『ウマ娘』リリースしました！",
+      "published": "2025-06-27",
+      "url": "https://magazine.cygames.co.jp/ja/archives/36154565",
+      "revision": "9ba936a9554f5575a00958976d1818567cc70d846f607d1e688324457f52525f",
+      "kind": "behind",
+      "reason": "制作方透露英文版《马儿蹦跳传说》正在制作，并给出展会放映安排。"
+    },
+    "cygames-magazine:894805269": {
+      "title": "アメリカの州立公園「ケンタッキーホースパーク」にて 日本の馬事文化展示に『ウマ娘』が登場！",
+      "published": "2025-07-16",
+      "url": "https://magazine.cygames.co.jp/ja/archives/894805269",
+      "revision": "b6f3ba1585a02c15dbb44fc3b0b5d2d40748b20a835a2b72d077c38b41a13fbf",
+      "kind": "behind",
+      "reason": "实地报道并采访馆长 Emily Lozon，补充策展缘由与展品选择。"
+    },
+    "cygames-magazine:1870885888": {
+      "title": "【FROM STAFF】『ウマ娘』エクササイズ動画「ケイン's スキルアップアイランド」 ケイン・コスギさんも全力で参加",
+      "published": "2025-10-09",
+      "url": "https://magazine.cygames.co.jp/ja/archives/1870885888",
+      "revision": "e28ee78c630b07f9395374223c4141d32879b860db7e0d0611cb6ab83d452f2f",
+      "kind": "behind",
+      "reason": "策划人员讲述选景、实拍鸵鸟及服装制作，与视频首发稿各有内容。"
+    },
+    "cygames-magazine:97584353": {
+      "title": "【FROM STAFF】「ゴールド」なウマ娘たちが贈る「GOLD WEEK」をお楽しみに！",
+      "published": "2026-05-01",
+      "url": "https://magazine.cygames.co.jp/ja/archives/97584353",
+      "revision": "eb1b88cb41e8c69958e78df331e0e9a815080f63c79b1ca8e9a02744d01529e0",
+      "kind": "behind",
+      "reason": "工作人员讲述联动分工及新歌影像兼用 Live2D 和 3D 的经过。"
+    },
+    "cygames-press:590": {
+      "title": "お手軽ローグライトアクション『リトル ノア 楽園の後継者』 ゲーム『ウマ娘 プリティーダービー』とのコラボアイテムを収録した有料DLC第2弾を販売開始！",
+      "published": "2022-09-08",
+      "url": "https://prtimes.jp/main/html/rd/p/000000590.000005593.html",
+      "revision": "d074f3873c782690235703eb9b49917fe1e4ae1393436425f984967d06a41062",
+      "kind": "game",
+      "reason": "公布联动造型「总大将女孩诺娅」、套装构成、售价和发售日期。"
+    },
+    "cygames-press:723": {
+      "title": "『ウマ娘 プリティーダービー』公式YouTubeチャンネル「ぱかチューブっ!」登録者数100万人を突破！記念動画を公開＆ゲーム内で記念プレゼントも実施",
+      "published": "2023-04-11",
+      "url": "https://prtimes.jp/main/html/rd/p/000000723.000005593.html",
+      "revision": "110b1c660dc2b8638eb8f11cc916283b45ba434b5a7762e154186e23b949f954",
+      "kind": "programme",
+      "reason": "官方频道发布了可独立观看的纪念视频。"
+    },
+    "cygames-press:876": {
+      "title": "武豊さん＆クリストフ・ルメールさんが「ウマウマ」！？ゲーム『ウマ娘 プリティーダービー』「ゆく年くる年キャンペーン」開催！TVCMを放送！",
+      "published": "2023-12-28",
+      "url": "https://prtimes.jp/main/html/rd/p/000000876.000005593.html",
+      "revision": "6f0e3a3a0950833dc63f2beb996b4702389e4ee92c922bad739de9eb78d83401",
+      "kind": "rejected",
+      "reason": "内容为游戏广告、每日免费招募与登录奖励。"
+    },
+    "cygames-press:932": {
+      "title": "『ウマ娘 プリティーダービー 熱血ハチャメチャ大感謝祭！』2024年8月30日（金）に発売決定！本日よりパッケージ版の予約受付開始！",
+      "published": "2024-04-28",
+      "url": "https://prtimes.jp/main/html/rd/p/000000932.000005593.html",
+      "revision": "4e939e32d3664dab52fdd7eb56298f910c38efa2532e958e2f61dc6468104f21",
+      "kind": "game",
+      "reason": "首次明确三个平台的正式发售日，并介绍实体版内容。"
+    },
+    "cygames-press:985": {
+      "title": "『ウマ娘 プリティーダービー 熱血ハチャメチャ大感謝祭！』ダウンロード版の予約受付開始！",
+      "published": "2024-07-26",
+      "url": "https://prtimes.jp/main/html/rd/p/000000985.000005593.html",
+      "revision": "066d613b839fcfb9be3b88ea791ebea050019c8e3f03a4d7b64429af5857332b",
+      "kind": "rejected",
+      "reason": "更新预购渠道、商店页面和宣传频道，发售日此前已公布。"
+    },
+    "cygames-press:986": {
+      "title": "『ウマ娘 プリティーダービー 熱血ハチャメチャ大感謝祭！』DLC第1弾で登場するウマ娘が決定！",
+      "published": "2024-07-27",
+      "url": "https://prtimes.jp/main/html/rd/p/000000986.000005593.html",
+      "revision": "2930993d5d0772619bcac9f1f47e056e8ae5b238c4f007a0ffa6a0c23cec5dcd",
+      "kind": "game",
+      "reason": "首次公布五名队员，预告片还介绍了黄金船的冒险小游戏。"
+    },
+    "cygames-press:1002": {
+      "title": "賀来賢人さんが「今日、ウマ娘しない？」『ウマ娘 プリティーダービー』のトクトク3.5周年は、あのCMを再現！",
+      "published": "2024-08-24",
+      "url": "https://prtimes.jp/main/html/rd/p/000001002.000005593.html",
+      "revision": "ac458b1e681c11ad079bb867e222fe6272b6b1272efad66a9d92bac6d24a0dfd",
+      "kind": "rejected",
+      "reason": "主要是复刻肯德基广告及周年优惠；联动本身已有报道。"
+    },
+    "cygames-press:1004": {
+      "title": "『ウマ娘 プリティーダービー 熱血ハチャメチャ大感謝祭！』本日8月30日（金）より発売＆DLC 第1弾の配信日が決定！",
+      "published": "2024-08-30",
+      "url": "https://prtimes.jp/main/html/rd/p/000001004.000005593.html",
+      "revision": "360c24182cecc61dc5b4ded7107fc326814a60fd89babcac5e8032b7a5437bd4",
+      "kind": "game",
+      "reason": "确认游戏已发售，并公开后续队伍与首弹内容的配信时间。"
+    },
+    "cygames-press:1044": {
+      "title": "『ウマ娘 プリティーダービー 熱血ハチャメチャ大感謝祭！』本日12月20日（金）より初めてのセールが開催！",
+      "published": "2024-12-20",
+      "url": "https://prtimes.jp/main/html/rd/p/000001044.000005593.html",
+      "revision": "8b1fccf9f9c90705914a2b931ed51375896bd1be5fb67bf1b40b8dfa9d51caad",
+      "kind": "game",
+      "reason": "正文明确给出 Primula 队的上线日期，并介绍 PlayStation Plus 试玩。"
+    },
+    "cygames-press:1046": {
+      "title": "『ウマ娘 プリティーダービー 熱血ハチャメチャ大感謝祭！』の初セールや、『グランブルーファンタジー リリンク』が50％OFFで買える「Cygames HOLIDAY SALE」開催中！",
+      "published": "2024-12-24",
+      "url": "https://prtimes.jp/main/html/rd/p/000001046.000005593.html",
+      "revision": "ffc4e75f393888d7cb0f98c4ccdc5e748be51d56c3148327ae8d297e8a8fc479",
+      "kind": "rejected",
+      "reason": "再次列出同一轮赛马娘折扣，其余内容为其他游戏的优惠。"
+    },
+    "cygames-press:1058": {
+      "title": "『ウマ娘 プリティーダービー』ビコーペガサスも活躍！特撮「栄養戦士キャロットマン ～ラードロン襲来！フケンコー食が世界を覆う！？～」を公開！",
+      "published": "2025-01-23",
+      "url": "https://prtimes.jp/main/html/rd/p/000001058.000005593.html",
+      "revision": "c4baa7d28871034edc0d9358523a9455774e5799bb5131b3fb59a0eaef7a9d99",
+      "kind": "programme",
+      "reason": "公布独立作品、出演阵容和主题曲，并附观看入口。"
+    },
+    "cygames-press:1071": {
+      "title": "『グランブルーファンタジーヴァーサス -ライジング-』、『ウマ娘 プリティーダービー 熱血ハチャメチャ大感謝祭！』が過去最大割引で買える「Cygames February SALE」が開催中！",
+      "published": "2025-02-26",
+      "url": "https://prtimes.jp/main/html/rd/p/000001071.000005593.html",
+      "revision": "3187666a1a4d8baa0671f44aac629428d05e2799e401ae3087248ae01b3b135f",
+      "kind": "rejected",
+      "reason": "只有折扣和购买期限，未公布赛马娘的新内容。"
+    },
+    "cygames-press:1101": {
+      "title": "『ウマ娘 プリティーダービー』のゴールデンウィークは「Gray Week」ぐれいな子たちが登場する新作アニメを制作！",
+      "published": "2025-04-30",
+      "url": "https://prtimes.jp/main/html/rd/p/000001101.000005593.html",
+      "revision": "14f2be92b07dba5a501c24f729de224343b7058cc3bfe988ed5c45dd7b91d8bc",
+      "kind": "anime",
+      "reason": "确认短篇动画开始播出，并公布歌曲《灰のmemoire》的发行信息。"
+    },
+    "cygames-press:1135": {
+      "title": "〈『ウマ娘 プリティーダービー』新育成シナリオが本日追加〉C・ルメールさんが無人島からSOS！ 島で目にしたのは金の…武豊さん!?",
+      "published": "2025-06-27",
+      "url": "https://prtimes.jp/main/html/rd/p/000001135.000005593.html",
+      "revision": "e9b8ff7e907dc8ba4ebfafbb703280fca6950bc4be24ff54ccc108d0e8f448d9",
+      "kind": "game",
+      "reason": "除了两支广告，还确认无人岛育成剧本正式开放。"
+    },
+    "cygames-press:1177": {
+      "title": "『ウマ娘 プリティーダービー』ケイン・コスギさんと一緒にトレーニング！「ケイン's スキルアップアイランド」を公開！",
+      "published": "2025-09-24",
+      "url": "https://prtimes.jp/main/html/rd/p/000001177.000005593.html",
+      "revision": "9f8d15eca73c55a31f34469a076d0380225a607abbbcca2eb3a9a3fe1d6e429a",
+      "kind": "programme",
+      "reason": "公布完整视频、使用乐曲和演出者；制作手记另行收录。"
+    },
+    "global-portal:100001": {
+      "title": "Only once each! Rookie Starter Packs are now available!",
+      "published": "2025-06-26",
+      "url": "https://umamusume.com/news/100001/",
+      "revision": "ac052ba0d9d84a4f655133c9d92993d6fb1ef6a052ca8665669128f9f85480b9",
+      "kind": "rejected",
+      "reason": "仅介绍每档限购一次的付费礼包及其内容。"
+    },
+    "global-portal:128": {
+      "title": "Check out \"Sakura Bakushin O's BAKUSHIN ADVICE!\"",
+      "published": "2025-06-26",
+      "url": "https://umamusume.com/news/128/",
+      "revision": "0a7e572dc39a2cdf21cb5835c39ff34ed4e6e0886f19c676fedcb2edb5b10e09",
+      "kind": "programme",
+      "reason": "公布可独立观看的系列视频及发布渠道。"
+    },
+    "global-portal:200002": {
+      "title": "A Letter from the Developers",
+      "published": "2025-06-26",
+      "url": "https://umamusume.com/news/200002/",
+      "revision": "5e2e7c529ce1f68a8500b452dd1a6188f84721a48326716580692dc34dddde15",
+      "kind": "game",
+      "reason": "团队说明活动和招募的更新节奏，以及英文版的运营计划。"
+    },
+    "global-portal:146": {
+      "title": "Check out all the launch countdown illustrations!",
+      "published": "2025-07-03",
+      "url": "https://umamusume.com/news/146/",
+      "revision": "5632992f52585867f0d3c968a3429cc371b20696c6631a8e47b29e3539fbff6c",
+      "kind": "rejected",
+      "reason": "汇总此前逐日发布的倒计时插画，没有另行发表新企划。"
+    },
+    "global-portal:498": {
+      "title": "Regarding Google Play Points",
+      "published": "2026-01-19",
+      "url": "https://umamusume.com/news/498/",
+      "revision": "2dda837d30ed9b92b398433575302dfc18e77fc78cc4cf37fbc756bf58fe80a8",
+      "kind": "game",
+      "reason": "新增兑换服务，正文交代了地区限制与注册前消费的处理方式。"
+    },
+    "global-portal:1010": {
+      "title": "Let's Go! Uma Outing now available!",
+      "published": "2026-09-01",
+      "url": "https://umamusume.com/news/1010/",
+      "revision": "9d55bb2c22f2d4a9c8c1ec2e90e1129a03997e0d8aed0c55c3361a58645e2952",
+      "kind": "rejected",
+      "reason": "例行每日出游及奖励，没有新节目或玩法发布。"
+    },
+    "global-portal:1001": {
+      "title": "Fall G1 Celebration Part 2 now available!",
+      "published": "2026-09-08",
+      "url": "https://umamusume.com/news/1001/",
+      "revision": "e34337da24aa8322a7ab703548bc48f1243726bdbab4cb899b590cd8b80c5484",
+      "kind": "rejected",
+      "reason": "只公布限期任务及奖励。"
+    },
+    "global-portal:1047": {
+      "title": "Special Snowy Integrity outfits!",
+      "published": "2026-09-15",
+      "url": "https://umamusume.com/news/1047/",
+      "revision": "0806a72ed0806d12aa95b7a10ce62d71325f6aabe7ae0a5ddf265fd660afd30d",
+      "kind": "rejected",
+      "reason": "发放已有服装，正文为领取条件和穿戴说明。"
+    },
+    "global-portal:1064": {
+      "title": "Check out Sakura Chiyono O's SUPER KEEN ADVICE!",
+      "published": "2026-09-23",
+      "url": "https://umamusume.com/news/1064/",
+      "revision": "95e345fce474e76cbe41c209288e265fba11740cbf180499583cb952d75ca306",
+      "kind": "programme",
+      "reason": "新系列视频由樱花千代王等角色介绍玩法。"
+    },
+    "global-portal:1054": {
+      "title": "The event Aim for the Stars! Dream Team is coming soon!",
+      "published": "2026-09-26",
+      "url": "https://umamusume.com/news/1054/",
+      "revision": "9af55f51cb4b8cb6ce8adb81517d6279ff4cdc73fa2d1e6e7776ee81293df1aa",
+      "kind": "rejected",
+      "reason": "仅预告本轮活动的举办时间。"
+    },
+    "global-portal:1055": {
+      "title": "The event Aim for the Stars! Dream Team is here!",
+      "published": "2026-09-27",
+      "url": "https://umamusume.com/news/1055/",
+      "revision": "57d84c2f7f120878c61f1ca2259366de0234defa78cc26ecd2a839675004d095",
+      "kind": "rejected",
+      "reason": "公布当期玩法、积分和奖励，属于例行活动。"
+    },
+    "global-portal:1079": {
+      "title": "Holiday Celebration Part 1 now available!",
+      "published": "2026-09-28",
+      "url": "https://umamusume.com/news/1079/",
+      "revision": "bb16d6898a0fadedccc7b4936f76b6ea321b8feaf8391442a9479aad99b38257",
+      "kind": "rejected",
+      "reason": "换装主页、季节商店和限时安排，未发布新曲或新作。"
+    },
+    "global-portal:1056": {
+      "title": "The event Aim for the Stars! Dream Team has ended!",
+      "published": "2026-10-04",
+      "url": "https://umamusume.com/news/1056/",
+      "revision": "cb420a0d66fd936e04ad64e50beedddbe95d3b657e809c2eec84dd4f28838c58",
+      "kind": "rejected",
+      "reason": "只涉及结算、奖励和活动结束后的操作。"
+    },
+    "global-portal:1097": {
+      "title": "Data Update",
+      "published": "2026-10-07",
+      "url": "https://umamusume.com/news/1097/",
+      "revision": "50712f43e798d157e0d8b21364ee62564a3147275e2951d58287aaf800e76804",
+      "kind": "cd",
+      "reason": "正文列出新增曲名及 4th EVENT 加演第二天的播放列表。"
+    },
+    "global-portal:1066": {
+      "title": "Fall G1 Celebration Part 3 now available!",
+      "published": "2026-10-15",
+      "url": "https://umamusume.com/news/1066/",
+      "revision": "082329879deebfa7951bf76c0a8325808a7dd1bf893ce2116601e0ab2e530b22",
+      "kind": "rejected",
+      "reason": "本期赛事任务及奖励，与第二弹日期不同，但仍是例行运营。"
+    },
+    "global-portal:1122": {
+      "title": "New Beginnings Part 1 now available!",
+      "published": "2026-10-20",
+      "url": "https://umamusume.com/news/1122/",
+      "revision": "28e531f6b0c760585e035dc2f8c90169d52830b453cdcf456347995b23eba9a3",
+      "kind": "rejected",
+      "reason": "免费招募、登录奖励等限时福利。"
+    },
+    "global-portal:1131": {
+      "title": "New Beginnings Part 2 now available!",
+      "published": "2026-10-27",
+      "url": "https://umamusume.com/news/1131/",
+      "revision": "a210939e7e7db4f4172bea59d26184baf93e6a9fd71eb93846be5b393820e5ad",
+      "kind": "rejected",
+      "reason": "限期育成加成和奖励，没有新增育成剧本。"
+    },
+    "global-portal:1116": {
+      "title": "Umamusume: Pretty Derby the Stage – Sprinters' Story Celebration coming soon!",
+      "published": "2026-11-04",
+      "url": "https://umamusume.com/news/1116/",
+      "revision": "bf72320e7cdf208f33f4d2d1a7262c4c5be114da83e7d25d6d823005b459ab78",
+      "kind": "linked",
+      "reason": "只预告同一活动的开始时间；正式公告收齐了日期、曲目及领取方式。"
+    },
+    "global-portal:1153": {
+      "title": "Let's Go! Uma Outing coming soon!",
+      "published": "2026-11-04",
+      "url": "https://umamusume.com/news/1153/",
+      "revision": "5c5693f74321618b8f628841f422b8972b011b7f1c4087bcf23c9c1c94b64065",
+      "kind": "rejected",
+      "reason": "仅预告新一期常规活动。"
+    },
+    "global-portal:1117": {
+      "title": "Umamusume: Pretty Derby the Stage – Sprinters' Story Celebration now underway!",
+      "published": "2026-11-05",
+      "url": "https://umamusume.com/news/1117/",
+      "revision": "098487509ab5bdf5251dd32307067c7c179604c5190b2c5bc7f2ab6e7d33aa32",
+      "kind": "cd",
+      "reason": "正式公告给出两处新增曲目、开放时间和领取条件。"
+    },
+    "global-portal:1154": {
+      "title": "Let's Go! Uma Outing now available!",
+      "published": "2026-11-05",
+      "url": "https://umamusume.com/news/1154/",
+      "revision": "a8e0be807c61ecb200dd7927e1efa2e135adbfe7c104931b9ffc4d5d9271f72f",
+      "kind": "rejected",
+      "reason": "当期领取及参与说明，没有新作品或功能。"
+    },
+    "global-portal:1155": {
+      "title": "Unity Cup: Shine On, Team Spirit! events are here!",
+      "published": "2026-11-05",
+      "url": "https://umamusume.com/news/1155/",
+      "revision": "bc7452828b2ee3513506295ca17e740b3adcfd6a22516bbc0e7331a1cc6f9acc",
+      "kind": "rejected",
+      "reason": "已有剧本的体力减半和期间奖励，不是新剧本首发。"
+    },
+    "global-portal:1168": {
+      "title": "New title missions are here!",
+      "published": "2026-11-09",
+      "url": "https://umamusume.com/news/1168/",
+      "revision": "a50e407c69ac4aeccbaaf85eb19d978b4eda70b4ad26440212f3ca03101deea7",
+      "kind": "rejected",
+      "reason": "只增加任务和称号，提到既有主线不代表有新剧情。"
+    },
+    "global-portal:1172": {
+      "title": "Valentine's Day celebration coming soon!",
+      "published": "2026-11-17",
+      "url": "https://umamusume.com/news/1172/",
+      "revision": "3a096ff18f06072c0b236456301012eadf5b662b2add906babe67b3c4b0c8de2",
+      "kind": "rejected",
+      "reason": "仅预告巧克力赠礼活动。"
+    },
+    "global-portal:1142": {
+      "title": "G1 Celebration now available!",
+      "published": "2026-11-18",
+      "url": "https://umamusume.com/news/1142/",
+      "revision": "84d639b54f285df4cb7c06f5e60839da435b5eda58424dd6e9239a19a73eb481",
+      "kind": "rejected",
+      "reason": "只有当期赛事限定任务及奖励。"
+    },
+    "global-portal:1182": {
+      "title": "2nd Anniversary Celebration Part 1 now available!",
+      "published": "2026-11-21",
+      "url": "https://umamusume.com/news/1182/",
+      "revision": "9a0c3eb0b4d241f9d6e7a737acafbe3fe90fe78ca057fea6cc093e25432fb15d",
+      "kind": "rejected",
+      "reason": "倒计时、主页布置、免费招募和登录奖励。"
+    },
+    "global-portal:1177": {
+      "title": "Valentine's Day celebration now available!",
+      "published": "2026-11-24",
+      "url": "https://umamusume.com/news/1177/",
+      "revision": "343a8127d5b5e984dae602ebb52da8d32448bff5538b411e57dab42440c3ee42",
+      "kind": "rejected",
+      "reason": "说明当期巧克力赠礼和领取安排。"
+    },
+    "global-portal:100112": {
+      "title": "Introducing Memory Markers",
+      "published": "2026-12-01",
+      "url": "https://umamusume.com/news/100112/",
+      "revision": "bfddc26dfd5f6bc0f8df964c44fc3a43807362a8c974cfe74a58bf9ae65255c5",
+      "kind": "game",
+      "reason": "首次提供常设的旧剧情解锁方式，并说明可解锁的范围。"
+    },
+    "global-portal:1194": {
+      "title": "2nd Anniversary Celebration Part 2 now available!",
+      "published": "2026-12-01",
+      "url": "https://umamusume.com/news/1194/",
+      "revision": "07bcae0f2a5e2a4e5eb4a5b588b0bfcd051d94bfb7d536968c10f76bdb790f44",
+      "kind": "game",
+      "reason": "除福利外还新增育成剧本、周年剧情和可获得的演出曲目。"
+    },
+    "global-portal:100124": {
+      "title": "Data Update",
+      "published": "2026-12-10",
+      "url": "https://umamusume.com/news/100124/",
+      "revision": "7998ba79ac4c79e20a0f172fb9101ea15fff3251a26902f4ec904d304b657c80",
+      "kind": "rejected",
+      "reason": "正文只修复部分界面的文字输入问题。"
+    },
+    "nippon-broadcast:354509": {
+      "title": "高画質＆高音質で『ウマ娘』も快適プレイ！声優・前田佳織里も驚きのスマホ「Xperia 1 III」「Xperia 5 III」の魅力を解説！",
+      "published": "2022-04-12",
+      "url": "https://news.1242.com/article/354509",
+      "revision": "2e6e4d31103a61b91429a91a268243c9f514379756739f15b6186957ceda4a71",
+      "kind": "rejected",
+      "reason": "报道主体是手机的屏幕及音质表现，赛马娘是测试用例。"
+    },
+    "nippon-broadcast:354548": {
+      "title": "山下智久主演のTVドラマがスタート！『ウマ娘』声優・前田佳織里も興味津々の話題作『正直不動産』の魅力",
+      "published": "2022-04-13",
+      "url": "https://news.1242.com/article/354548",
+      "revision": "f40a30b10fa18d64fd10d6bec6df71d256954397d62d87df00058f99df95ada3",
+      "kind": "rejected",
+      "reason": "节目介绍另一部电视剧，赛马娘仅出现在声优履历中。"
+    },
+    "nippon-broadcast:486077": {
+      "title": "伊集院光、『ウマ娘』きっかけで“乗馬”を始めた知り合いがいると明かす「競馬を飛び越えて乗馬を」",
+      "published": "2023-12-22",
+      "url": "https://news.1242.com/article/486077",
+      "revision": "7f03fa325e709c7428a83ae2a24be25b5eb2d574bbb45ce07e2ed9af8d1dc5ae",
+      "kind": "rejected",
+      "reason": "广播中的个人轶事，没有报道赛马娘作品或活动。"
+    },
+    "nippon-broadcast:501813": {
+      "title": "人気ゲーム『ウマ娘』がマンガに！子供向けギャグにぴったりのキャラを中心に展開するコミカライズ作品『ウマ娘 ピスピス☆スピスピ ゴルシちゃん』の魅力",
+      "published": "2024-03-20",
+      "url": "https://news.1242.com/article/501813",
+      "revision": "fd157febeb86ec72b58c4f71065726631d6b9d6aae926a792bbce5330a6e5ad8",
+      "kind": "programme",
+      "reason": "广播专栏专门评介柴田直树的黄金船漫画，属于作品专题。"
+    }
   }
 }
