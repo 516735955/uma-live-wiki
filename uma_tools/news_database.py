@@ -448,10 +448,15 @@ class NewsDatabase:
                         FROM articles a JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
                         WHERE v.translated_title!='' ''')}
         if operation == 'search_documents':
-            rows = self.db.execute('''SELECT a.key,v.revision,v.original_title,v.translated_title,v.state,
-                    v.japanese_text,v.chinese_text,v.original
-                FROM articles a JOIN public_news_versions p ON p.article_key=a.key
-                JOIN versions v ON v.article_key=p.article_key AND v.revision=p.revision
+            if args.get('published_only'):
+                version_join = '''JOIN public_news_versions p ON p.article_key=a.key
+                    JOIN versions v ON v.article_key=p.article_key AND v.revision=p.revision'''
+            else:
+                version_join = '''LEFT JOIN news_source_articles s ON s.article_key=a.key
+                    LEFT JOIN published_news_source_articles p ON p.article_key=a.key
+                    JOIN versions v ON v.article_key=a.key AND v.revision=CASE WHEN s.article_key IS NULL THEN a.revision ELSE p.revision END'''
+            rows = self.db.execute(f'''SELECT a.key,v.revision,v.original_title,v.translated_title,v.state,
+                    v.japanese_text,v.chinese_text,v.original FROM articles a {version_join}
                 WHERE a.key > ? ORDER BY a.key LIMIT ?''',
                 (str(args.get('after', '')), min(256, max(1, int(args.get('limit', 128)))))).fetchall()
             documents = []

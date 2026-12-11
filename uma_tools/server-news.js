@@ -610,7 +610,7 @@ exports.createService = function (deps) {
           const documents = [];
           let after = '';
           for (;;) {
-            const batch = await archive.request('search_documents', { after, limit: 128 });
+            const batch = await archive.request('search_documents', { after, limit: 128, published_only: true });
             if (!batch.length) break;
             for (const row of batch) {
               const body = SearchText.normalize([row.japanese_text, row.chinese_text].join('\n'));

@@ -25,7 +25,7 @@ class NewsArchiveTest(unittest.TestCase):
             archive.translate(key, 1, dict(first, title_zh='新闻', message_zh='第一版'), 'assistant')
             archive.put(key, {'detail': dict(first, message='新しい記事です')}, owner='baidu')
             self.assertEqual(archive.dispatch('public_article', args)['detail']['message_zh'], '第一版')
-            self.assertEqual(archive.dispatch('search_documents', {})[0]['chinese_text'], '第一版')
+            self.assertEqual(archive.dispatch('search_documents', {'published_only': True})[0]['chinese_text'], '第一版')
             self.assertEqual(archive.dispatch('overdue_translations', {}), [])
             with archive.db:
                 archive.db.execute("UPDATE versions SET created_at=datetime('now','-25 hours') WHERE revision=2")
