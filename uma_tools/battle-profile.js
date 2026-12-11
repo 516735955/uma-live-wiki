@@ -45,10 +45,10 @@ function mergeProfile(previous = {}, next = {}) {
   }
   // Only a client reporting a newer listening round may replace the live streaks.
   const latest = next.stats?.roundIds?.at(-1);
-  if (latest && !previous.stats?.roundIds?.includes(latest) || !previous.stats?.roundIds?.length) {
-    for (const key of ['streak', 'missStreak']) {
-      if (Number.isSafeInteger(next.stats?.[key])) stats[key] = next.stats[key];
-    }
+  const fresh = !previous.stats?.roundIds?.length || (latest && !previous.stats.roundIds.includes(latest));
+  for (const key of ['streak', 'missStreak']) {
+    if (fresh && Number.isSafeInteger(next.stats?.[key])) stats[key] = next.stats[key];
+    else if (Number.isSafeInteger(previous.stats?.[key])) stats[key] = previous.stats[key];
   }
   result.stats = stats;
   return result;
@@ -58,6 +58,7 @@ function recordRound(profile, id, result, config) {
   const stats = profile.stats;
   if (stats.roundIds?.includes(id)) return profile;
   stats.roundIds = [...(stats.roundIds || []), id].slice(-200);
+  stats.modesPlayed = [...new Set([...(stats.modesPlayed || []), config.mode])];
   const increment = key => { stats[key] = (stats[key] || 0) + 1; };
   if (result.correct) {
     increment('correct');
@@ -68,6 +69,7 @@ function recordRound(profile, id, result, config) {
     if (config.answerMode === 'blind') increment('blindCorrect');
     if (config.timeLimit === 2) increment('shortCorrect');
     if (result.elapsedMs < 1000) increment('fastCorrect');
+    if (config.play === 'race' && result.expected?.length === 2) increment('chorusCorrect');
   } else {
     increment(result.timedOut ? 'timeouts' : 'wrong');
     increment('missStreak');

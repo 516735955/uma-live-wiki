@@ -834,6 +834,11 @@ async function testAccount() {
   await who.request('profile/sync', { ...second, accountId: '999999' }, 409);
   assert.deepEqual(await who.request('profile'), merged);
   assert.deepEqual(await who.request('profile/sync', second), merged);
+  await who.request('profile/sync', { stats: { roundIds: ['hit'], streak: 4, missStreak: 0 } });
+  await who.request('profile/sync', { stats: { roundIds: ['miss'], streak: 0, missStreak: 1 } });
+  const stale = await who.request('profile/sync', { stats: { roundIds: ['hit'], streak: 4, missStreak: 0 } });
+  assert.equal(stale.stats.streak, 0);
+  assert.equal(stale.stats.missStreak, 1);
   await auth('logout', 'POST', {});
   assert.deepEqual(await who.request('profile'), { kind: 'guest' });
 }

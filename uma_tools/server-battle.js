@@ -289,7 +289,7 @@ function createService(options) {
     run.score = run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
     const { id, correct } = run.round.question;
     if (owner.accountId && run.owner.accountId === owner.accountId && !result.rejection) {
-      store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, result, run.config));
+      store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, { ...result, expected: correct }, run.config));
     }
     const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
     let revealedDetail;
