@@ -389,12 +389,23 @@ def restore_reviewed(archive, config, runtime):
     sources = {row['id']: row for row in config['sources']}
     translations = json.loads((DATA / 'news_source_translations.json').read_text(encoding='utf-8'))
     rows = json.loads((DATA / 'news_reviewed_sources.json').read_text(encoding='utf-8'))
+    curation = json.loads((DATA / 'news_source_curation.json').read_text(encoding='utf-8'))
     for item in rows:
         source = sources[item['source']]
         row = candidate(source, item['external_id'], item['title'], item['url'], item['published'],
                         body_html=item['message'], language=item.get('original_language', 'ja'))
         key = identity(row)
-        if archive.get(key) or archive.db.execute(
+        existing = archive.get(key)
+        if existing:
+            if row.source + ':' + row.external_id not in curation.get('reviewed', {}):
+                continue
+            detail = existing['detail']
+            revision = reviewed_translation(detail, translations.get(key, {}))
+            if revision and detail.get('translation_owner') not in ('merged', 'source_hold') and any(
+                    detail.get(field) != value for field, value in revision.items()):
+                archive.translate(key, detail['archive_revision'], {**detail, **revision}, 'assistant')
+            continue
+        if archive.db.execute(
                 'SELECT 1 FROM news_source_items WHERE source=? AND external_id=? AND state IN ("linked","rejected")',
                 (row.source, row.external_id)).fetchone():
             continue
@@ -402,7 +413,6 @@ def restore_reviewed(archive, config, runtime):
             raise ValueError('Reviewed news no longer matches original: ' + key)
         target, state, _ = archive_article(archive, row, source, item['category'], translations)
         remember_state(archive, row, state, key=target)
-    curation = json.loads((DATA / 'news_source_curation.json').read_text(encoding='utf-8'))
     urls, _, _ = archive_indexes(archive, runtime)
     for pending in archive.db.execute("SELECT * FROM news_source_items WHERE state='review'").fetchall():
         source = sources.get(pending['source'])
