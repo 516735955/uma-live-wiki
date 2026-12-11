@@ -11,6 +11,8 @@
   <link rel="icon" href="/uma_tools/img/battle/ranks/s.png" type="image/png">
   <link rel="apple-touch-icon" href="/uma_tools/img/battle/ranks/s.png">
   <link rel="manifest" href="/uma_tools/battle/manifest.webmanifest">
+  <link rel="modulepreload" href="/uma_tools/frontend/battle/asset-cache.js">
+  <link rel="modulepreload" href="/uma_tools/frontend/battle/api-client.js">
   <script id="uma-battle-entry" type="application/json">null</script>
   <script src="/uma_tools/battle/companion-roster.js"></script>
   <script>
@@ -29,7 +31,7 @@
       const params = new URLSearchParams(location.search);
       if (!params.has('room') && !params.has('tab')) {
         import('/uma_tools/frontend/battle/asset-cache.js').then(async ({ prefetchBattleAsset }) => {
-          if (entry?.modelUrl) return prefetchBattleAsset(entry.modelUrl);
+          if (entry?.modelUrl) return prefetchBattleAsset(entry.modelUrl, { priority: 'high' });
           const boot = await window.umaBattleBoot;
           const id = boot?.identity?.favoriteCharacterId || window.umaLobbyCompanion;
           const model = boot?.models?.find(row => row.characterId === id);

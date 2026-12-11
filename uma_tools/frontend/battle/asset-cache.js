@@ -93,16 +93,16 @@ export class BattleAssetCache {
     }, 'readwrite').catch(() => {});
   }
 
-  async load(url, { signal } = {}) {
+  async load(url, { signal, priority } = {}) {
     const key = revisionedKey(String(url));
     signal?.throwIfAborted();
     if (this.pending.has(key)) return this.pending.get(key);
-    const pending = this.loadUnshared(String(url), key, signal);
+    const pending = this.loadUnshared(String(url), key, signal, priority);
     this.pending.set(key, pending);
     try { return await pending; } finally { if (this.pending.get(key) === pending) this.pending.delete(key); }
   }
 
-  async loadUnshared(url, key, signal) {
+  async loadUnshared(url, key, signal, priority) {
     const hot = this.memoryCache.get(key);
     if (hot) {
       this.memoryCache.delete(key);
@@ -115,7 +115,7 @@ export class BattleAssetCache {
       this.remember(key, cached);
       return cached;
     }
-    const response = await this.fetcher(url, { signal });
+    const response = await this.fetcher(url, { signal, priority });
     if (!response.ok) throw new Error('3D 资源加载失败');
     const buffer = await response.arrayBuffer();
     this.remember(key, buffer);
