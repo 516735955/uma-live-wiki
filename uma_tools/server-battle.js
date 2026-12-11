@@ -13,6 +13,7 @@ const modelRepresentations = new Map();
 const modelInFlight = new Map();
 const compressGzip = promisify(zlib.gzip);
 const compressBrotli = promisify(zlib.brotliCompress);
+const decompressBrotli = promisify(zlib.brotliDecompress);
 const runLifetime = 30 * 60_000;
 const messages = {
   invalid_config: '比赛设置无效', invalid_filters: '筛选条件无效', pool_unavailable: '当前题库不足',
@@ -111,9 +112,26 @@ async function compressedModel(asset, encoding) {
   const key = [asset.file, asset.size, asset.mtimeMs, encoding].join(':');
   if (modelRepresentations.has(key)) return modelRepresentations.get(key);
   if (modelInFlight.has(key)) return modelInFlight.get(key);
-  const pending = fs.promises.readFile(asset.file).then(buffer => encoding === 'br'
-    ? compressBrotli(buffer, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 } })
-    : compressGzip(buffer, { level: 6 }));
+  const pending = fs.promises.readFile(asset.file).then(async buffer => {
+    if (encoding === 'br' && asset.file.endsWith('.stage.glb')) {
+      try {
+        const sidecar = asset.file + '.br';
+        const [sidecarStat, compressed] = await Promise.all([
+          fs.promises.stat(sidecar), fs.promises.readFile(sidecar),
+        ]);
+        if (sidecarStat.isFile() && sidecarStat.size > 0 && sidecarStat.mtimeMs >= asset.mtimeMs) {
+          const decoded = await decompressBrotli(compressed, { maxOutputLength: buffer.length });
+          if (decoded.equals(buffer)) return compressed;
+        }
+      } catch (_) { /* stale, missing, or truncated sidecar: recompress below */ }
+    }
+    return encoding === 'br'
+      ? compressBrotli(buffer, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 } })
+      : compressGzip(buffer, { level: 6 });
+  }).then(buffer => ({
+    buffer,
+    etag: '"' + encoding + '-' + createHash('sha256').update(buffer).digest('hex') + '"',
+  }));
   modelInFlight.set(key, pending);
   try {
     const result = await pending;
@@ -129,9 +147,8 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
   const headers = { 'Content-Type': type, 'Cache-Control': options.cacheControl || 'private, no-store', 'Accept-Ranges': 'bytes',
     'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' };
   const encoding = options.compress && !req.headers.range ? modelEncoding(req.headers['accept-encoding']) : '';
-  const etagBase = options.etag && asset.mtimeMs
-    ? '"' + asset.size.toString(16) + '-' + Math.round(asset.mtimeMs).toString(16) + '"' : '';
-  const etag = etagBase ? etagBase.slice(0, -1) + '-' + (encoding || 'identity') + '"' : '';
+  const etag = options.etag && !encoding && asset.mtimeMs
+    ? '"' + asset.size.toString(16) + '-' + Math.round(asset.mtimeMs).toString(16) + '-identity"' : '';
   if (etag) headers.ETag = etag;
   if (options.compress) headers.Vary = 'Accept-Encoding';
   if (etag && req.headers['if-none-match'] === etag) {
@@ -157,7 +174,12 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
   }
   if (encoding) {
     headers['Content-Encoding'] = encoding;
-    return compressedModel(asset, encoding).then(buffer => {
+    return compressedModel(asset, encoding).then(({ buffer, etag: encodedTag }) => {
+      headers.ETag = encodedTag;
+      if (req.headers['if-none-match'] === encodedTag) {
+        res.writeHead(304, headers);
+        return res.end();
+      }
       headers['Content-Length'] = buffer.length;
       if (req.method === 'HEAD') { res.writeHead(200, headers); return res.end(); }
       res.writeHead(200, headers);

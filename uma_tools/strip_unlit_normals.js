@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const GLB_MAGIC = 0x46546c67;
 const JSON_CHUNK = 0x4e4f534a;
 const BIN_CHUNK = 0x004e4942;
@@ -120,5 +121,27 @@ function processFile(input) {
     return { skipped: true, output, reason: error.message };
   }
 }
-function main() { const input = process.argv[2]; if (!input) throw new Error('usage: node uma_tools/strip_unlit_normals.js <model.glb|directory>'); const stat = fs.statSync(input); const files = stat.isDirectory() ? fs.readdirSync(input).filter(name => name.endsWith('.glb') && !name.endsWith('.stage.glb')).map(name => path.join(input, name)) : [input]; for (const file of files) console.log(JSON.stringify(processFile(file))); }
+function ensureBrotli(output) {
+  const sidecar = output + '.br';
+  if (fs.existsSync(sidecar) && fs.statSync(sidecar).mtimeMs >= fs.statSync(output).mtimeMs) return { skipped: true, sidecar, reason: 'up-to-date' };
+  const compressed = zlib.brotliCompressSync(fs.readFileSync(output), { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 6 } });
+  const temp = `${sidecar}.tmp-${process.pid}`;
+  fs.writeFileSync(temp, compressed);
+  fs.renameSync(temp, sidecar);
+  return { skipped: false, sidecar, bytes: compressed.length };
+}
+function main() {
+  const input = process.argv[2];
+  const withBrotli = process.argv.includes('--brotli');
+  if (!input) throw new Error('usage: node uma_tools/strip_unlit_normals.js <model.glb|directory> [--brotli]');
+  const stat = fs.statSync(input);
+  const files = stat.isDirectory()
+    ? fs.readdirSync(input).filter(name => name.endsWith('.glb') && !name.endsWith('.stage.glb')).map(name => path.join(input, name))
+    : [input];
+  for (const file of files) {
+    const result = processFile(file);
+    if (withBrotli && fs.existsSync(result.output)) result.brotli = ensureBrotli(result.output);
+    console.log(JSON.stringify(result));
+  }
+}
 main();
