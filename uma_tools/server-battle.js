@@ -1,12 +1,15 @@
 const fs = require('node:fs');
 const { randomUUID, createHash } = require('node:crypto');
 const { pipeline } = require('node:stream');
+const zlib = require('node:zlib');
 const { createStore, configFrom, assetPath, assetTypes, fail } = require('./battle-store');
 const { createGuard, createDeck, randomId } = require('./battle-anti-cheat');
 const { createRooms, nickname } = require('./battle-rooms');
 const { sliceAudio, sendSlice } = require('./battle-audio-slice');
 
 const bodyLimit = 64 * 1024;
+const modelGzipCache = new Map();
+const modelGzipPending = new Map();
 const runLifetime = 30 * 60_000;
 const messages = {
   invalid_config: '比赛设置无效', invalid_filters: '筛选条件无效', pool_unavailable: '当前题库不足',
@@ -87,11 +90,36 @@ function identityFor(owner) {
     nickname: owner.account?.nickname || '游客', avatarUrl: owner.account?.avatarUrl ?? '',
     favoriteCharacterId: owner.account?.favoriteCharacterId ?? null };
 }
-function serveAsset(req, res, asset, onFirstByte) {
+function serveAsset(req, res, asset, onFirstByte, options = {}) {
   if (!asset) fail(404, 'audio_unavailable');
   const { file, size, type } = asset;
-  const headers = { 'Content-Type': type, 'Cache-Control': 'private, no-store', 'Accept-Ranges': 'bytes',
+  const headers = { 'Content-Type': type, 'Cache-Control': options.cacheControl || 'private, no-store', 'Accept-Ranges': 'bytes',
     'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' };
+  const acceptsGzip = value => {
+    const entries = String(value || '').split(',').map(part => {
+      const [coding, ...params] = part.trim().toLowerCase().split(';');
+      const q = params.find(param => param.trim().startsWith('q='));
+      const quality = q ? Number(q.trim().slice(2)) : 1;
+      return { coding, quality: Number.isFinite(quality) ? quality : 0 };
+    });
+    // An explicit gzip token always wins over the wildcard. This correctly
+    // handles `gzip;q=0,*;q=1` as an identity-only request.
+    const explicit = entries.find(entry => entry.coding === 'gzip');
+    if (explicit) return explicit.quality > 0;
+    const wildcard = entries.find(entry => entry.coding === '*');
+    return Boolean(wildcard?.quality > 0);
+  };
+  const wantsGzip = Boolean(options.gzip && !req.headers.range && acceptsGzip(req.headers['accept-encoding']));
+  const cacheKey = file + ':' + size + ':' + (asset.mtimeMs || 0);
+  const etagBase = options.etag && asset.mtimeMs
+    ? '"' + asset.size.toString(16) + '-' + Math.round(asset.mtimeMs).toString(16) + '"' : '';
+  const etag = etagBase ? etagBase.slice(0, -1) + (wantsGzip ? '-gzip"' : '-identity"') : '';
+  if (etag) headers.ETag = etag;
+  if (options.gzip) headers.Vary = 'Accept-Encoding';
+  if (etag && req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
   let start = 0;
   let end = size - 1;
   const range = req.headers.range;
@@ -108,6 +136,31 @@ function serveAsset(req, res, asset, onFirstByte) {
       return res.end();
     }
     headers['Content-Range'] = 'bytes ' + start + '-' + end + '/' + size;
+  }
+  if (wantsGzip) {
+    headers['Content-Encoding'] = 'gzip';
+    const cached = modelGzipCache.get(cacheKey);
+    const pending = cached ? Promise.resolve(cached) : (modelGzipPending.get(cacheKey) || Promise.resolve()
+      .then(() => fs.promises.readFile(file))
+      .then(buffer => new Promise((resolve, reject) => zlib.gzip(buffer, { level: 6 }, (error, result) => error ? reject(error) : resolve(result))))
+      .then(buffer => {
+        modelGzipCache.set(cacheKey, buffer);
+        if (modelGzipCache.size > 24) modelGzipCache.delete(modelGzipCache.keys().next().value);
+        return buffer;
+      }));
+    modelGzipPending.set(cacheKey, pending);
+    pending.then(() => {
+      if (modelGzipPending.get(cacheKey) === pending) modelGzipPending.delete(cacheKey);
+    }, () => {
+      if (modelGzipPending.get(cacheKey) === pending) modelGzipPending.delete(cacheKey);
+    });
+    return pending.then(buffer => {
+      headers['Content-Length'] = buffer.length;
+      if (req.method === 'HEAD') { res.writeHead(200, headers); return res.end(); }
+      res.writeHead(200, headers);
+      if (onFirstByte) onFirstByte();
+      res.end(buffer);
+    }).catch(() => { if (!res.headersSent) json(res, 404, { error: 'audio_unavailable', message: messages.audio_unavailable }); });
   }
   headers['Content-Length'] = end - start + 1;
   if (req.method === 'HEAD') {
@@ -297,7 +350,7 @@ function createService(options) {
   }
 
   const get = {
-    bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
+    bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact', release: options.release || '' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     'solo/state': stateSolo,
@@ -338,7 +391,9 @@ function createService(options) {
           (req.headers.origin && origin?.host !== req.headers.host)) fail(403, 'cross_site_request');
       const owner = await clientContext(req, res, options.resolveAccount);
       if (req.method === 'GET') {
-        if (endpoint === 'model') return serveAsset(req, res, store.model(params.get('id')));
+        if (endpoint === 'model') return serveAsset(req, res, store.model(params.get('id')), null, {
+          cacheControl: 'private, max-age=0, stale-while-revalidate=86400', etag: true, gzip: true,
+        });
         if (endpoint.startsWith('stage/')) return serveAsset(req, res, store.stageAsset(endpoint.slice('stage/'.length)));
         if (endpoint === 'stream') {
           const grant = guard.claim(params.get('tok'), owner, {

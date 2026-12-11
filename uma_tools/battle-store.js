@@ -63,7 +63,7 @@ function assetPath(root, name, types = audioTypes) {
     const relative = path.relative(base, file);
     if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) return null;
     const stat = fs.statSync(file);
-    return stat.isFile() && stat.size > 0 ? { file, size: stat.size, type } : null;
+    return stat.isFile() && stat.size > 0 ? { file, size: stat.size, mtimeMs: stat.mtimeMs, type } : null;
   } catch { return null; }
 }
 
@@ -484,7 +484,7 @@ function createStore(dataDir, options = {}) {
     const replayTokens = picked.map(row => mint(row.source, startSec));
     return { ...answer.detail, ...identity, compareOptions, replayToken: replayTokens[0], replayTokens };
   }
-  function bootstrap({ compact = false } = {}) {
+  function bootstrap({ compact = false, release = '' } = {}) {
     const characters = compact ? null : umaAnswers();
     const pools = Object.fromEntries(modes.map(mode => {
       const rows = load(mode);
@@ -508,7 +508,7 @@ function createStore(dataDir, options = {}) {
     return { modes, plays, timeLimits, answerModes, pools, animations, jukebox, rankIcons,
       umaRoster: [...modelMembership().umaWithModel.values()].map(row => row.roster),
       models: load('models').map(({ id, label, characterId, outfit }) =>
-        ({ id, label, characterId, outfit, assetUrl: '/api/battle/model?id=' + encodeURIComponent(id) })) };
+        ({ id, label, characterId, outfit, assetUrl: '/api/battle/model?id=' + encodeURIComponent(id) + (release ? '&v=' + encodeURIComponent(release) : '') })) };
   }
   function umaAnswers() {
     return [...modelMembership().umaWithModel].map(([id, row]) => ({ id, label: row.label }));
