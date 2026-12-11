@@ -47,10 +47,11 @@ async function main() {
     setTimeout(callback) { timers.push(callback); return timers.length; }, clearTimeout() {},
     fetchNewsPageRetry(page, callback, signal) { pages.push(callback); pageSignals.push(signal); },
     persistNewsSnapshot(data) { saved.push(data); },
-    mergeLantis() {}, lantisNewsItems: () => [], lantisList: [], editorial: null,
+    mergeLantis() {}, lantisNewsItems: () => [], lantisList: [], editorial: null, newsFeatureGroups: null,
     backfillNewsImages(rows, callback) { images.push({ rows, callback }); },
     translateTitle() {}, reloadNewsSnapshotIfNewer() {}, reloadLantisIfNewer() {},
-    archive: { request: async operation => operation === 'source_index' ? [] : ({}) },
+    archive: { request: async operation => operation === 'source_index' ? [] :
+      (context.transCache.new ? { 'official-2': { title: 'new', title_zh: context.transCache.new } } : {}) },
     console: { log() {}, error() {} }, crypto, require, AbortController,
     sendJson(res, status, body, options) { res.body = body; res.options = options; }
   });

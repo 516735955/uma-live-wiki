@@ -104,6 +104,9 @@ class NewsDatabase:
                 PRIMARY KEY(article_key, revision)
             );
             CREATE INDEX IF NOT EXISTS article_jobs ON articles(owner, next_at, lease_until);
+            CREATE TABLE IF NOT EXISTS translation_alerts (
+                article_key TEXT NOT NULL, first_revision INTEGER NOT NULL, PRIMARY KEY(article_key,first_revision)
+            );
             CREATE TABLE IF NOT EXISTS source_failures (
                 key TEXT PRIMARY KEY, checked_at REAL NOT NULL, next_at REAL NOT NULL,
                 error TEXT NOT NULL
@@ -191,6 +194,13 @@ class NewsDatabase:
                     WHERE v.state='complete' AND COALESCE(json_extract(v.original,'$.detail.excerpt'),0)=0
                     GROUP BY s.article_key''')
                 self.db.execute('PRAGMA user_version=4')
+            self.db.execute("""CREATE VIEW IF NOT EXISTS public_news_versions AS
+                SELECT v.article_key, MAX(v.revision) AS revision FROM versions v
+                WHERE v.state='complete' AND trim(v.translated_title)!='' AND trim(v.chinese_text)!=''
+                    AND COALESCE(json_extract(v.original,'$.detail.excerpt'),0)=0
+                    AND (v.article_key NOT LIKE 'update-%' OR EXISTS (
+                        SELECT 1 FROM news_source_articles s WHERE s.article_key=v.article_key))
+                GROUP BY v.article_key""")
 
     def store_fragments(self, key, original, translated):
         self.db.execute('DELETE FROM fragments WHERE article_key=?', (key,))
@@ -364,6 +374,29 @@ class NewsDatabase:
             return True
         if operation == 'get':
             return self.get(args['key'])
+        if operation == 'public_article':
+            row = self.db.execute('SELECT revision FROM public_news_versions WHERE article_key=?', (args['key'],)).fetchone()
+            return self.get(args['key'], row['revision']) if row else None
+        if operation == 'public_titles':
+            return {r['article_key']: dict(r) for r in self.db.execute("""SELECT p.article_key, v.original_title AS title,
+                v.translated_title AS title_zh, (v.translator='assistant') AS reviewed FROM public_news_versions p
+                JOIN versions v USING(article_key,revision)""")}
+        if operation == 'overdue_translations':
+            return [dict(r) for r in self.db.execute("""WITH stalled AS (
+                SELECT a.key, min(v.revision) AS first_revision, min(v.created_at) AS started_at
+                FROM articles a JOIN versions v ON v.article_key=a.key
+                WHERE a.owner IN ('baidu','assistant') AND v.revision > COALESCE(
+                    (SELECT max(done.revision) FROM versions done WHERE done.article_key=a.key AND done.state='complete'),0)
+                GROUP BY a.key)
+                SELECT s.*, a.revision, a.error, v.original_title AS title FROM stalled s
+                JOIN articles a USING(key) JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
+                WHERE julianday(s.started_at)<=julianday('now','-1 day') AND NOT EXISTS (
+                    SELECT 1 FROM translation_alerts t WHERE t.article_key=s.key AND t.first_revision=s.first_revision)
+                ORDER BY s.started_at LIMIT 10""")]
+        if operation == 'alert_sent':
+            with self.db:
+                self.db.execute('INSERT OR IGNORE INTO translation_alerts VALUES(?,?)', (args['key'],args['first_revision']))
+            return True
         if operation == 'article_status':
             key = args['key']
             revision = ('(SELECT revision FROM published_news_source_articles WHERE article_key=a.key)'
@@ -417,9 +450,8 @@ class NewsDatabase:
         if operation == 'search_documents':
             rows = self.db.execute('''SELECT a.key,v.revision,v.original_title,v.translated_title,v.state,
                     v.japanese_text,v.chinese_text,v.original
-                FROM articles a LEFT JOIN news_source_articles s ON s.article_key=a.key
-                LEFT JOIN published_news_source_articles p ON p.article_key=a.key
-                JOIN versions v ON v.article_key=a.key AND v.revision=CASE WHEN s.article_key IS NULL THEN a.revision ELSE p.revision END
+                FROM articles a JOIN public_news_versions p ON p.article_key=a.key
+                JOIN versions v ON v.article_key=p.article_key AND v.revision=p.revision
                 WHERE a.key > ? ORDER BY a.key LIMIT ?''',
                 (str(args.get('after', '')), min(256, max(1, int(args.get('limit', 128)))))).fetchall()
             documents = []

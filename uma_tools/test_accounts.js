@@ -284,9 +284,10 @@ async function apiTest(dir) {
   const archive = new NewsArchive(dir);
   archive.file = newsFile;
   try {
-    await archive.request('put', { key: 'official-155', owner: 'assistant', data: {
-      response_code: 1, detail: { announce_id: 155, title: 'Base test news', title_zh: '原始新闻' },
-    } });
+    const detail = { announce_id: 155, title: 'Base test news', message: '<p>Test article</p>' };
+    const saved = await archive.request('put', { key: 'official-155', owner: 'assistant', data: { response_code: 1, detail } });
+    await archive.request('translate', { key: 'official-155', revision: saved.detail.archive_revision,
+      translator: 'assistant', detail: { ...detail, title_zh: '原始新闻', message_zh: '<p>测试正文</p>' } });
   } finally { archive.close(); }
   const handles = [];
   const start = async (file, options = {}) => {

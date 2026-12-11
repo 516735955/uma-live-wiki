@@ -200,11 +200,17 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     }
     const key = /^\d+$/.test(id) ? 'official-' + id : id;
     try {
-      if (article) return sendJson(res, 200, { topics: await articleTopics(key) });
+      if (article) {
+        if (newsContent.isRemoved(key) || !await archiveRequest('public_article', { key }))
+          return sendJson(res, 404, { error: 'news not found' });
+        return sendJson(res, 200, { topics: await articleTopics(key) });
+      }
       await refreshAutomatic();
       const [store, anime] = await Promise.all([catalogStore.get(), animeStore.load().catch(() => null)]);
       const view = makeIndex(store, anime);
-      const rows = (view.related.get(type + ':' + id) || []).filter(row => !newsContent.isRemoved(row.key));
+      const published = await archiveRequest('public_titles');
+      const rows = (view.related.get(type + ':' + id) || []).filter(row =>
+        published[row.key] && !newsContent.isRemoved(row.key) && !newsContent.isListDuplicate?.(row.key));
       const count = Math.max(1, Math.ceil(rows.length / pageSize));
       const page = Math.min(count, Math.max(1, parseInt(params.get('page'), 10) || 1));
       return sendJson(res, 200, { items: rows.slice((page - 1) * pageSize, page * pageSize), page, page_count: count, total: rows.length });
@@ -227,12 +233,12 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     const groups = await articleTopics(key);
     const found = new Map();
     let current;
-    for (const item of groups.filter(item => item.type === 'event' || item.type === 'album')) {
+    for (const item of groups) {
       for (const peer of index.related.get(item.type + ':' + item.id) || []) {
         if (peer.key === key) current = peer;
         else if (peer.title && !newsContent.isRemoved(peer.key)) {
           const entry = found.get(peer.key) || { peer, shared: 0 };
-          entry.shared++;
+          entry.shared += item.type === 'event' || item.type === 'album' ? 3 : 1;
           found.set(peer.key, entry);
         }
       }

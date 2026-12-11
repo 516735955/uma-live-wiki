@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from hashlib import sha256
+from hashlib import md5, sha256
 from http.client import HTTPException
 import json
 import os
@@ -316,7 +316,7 @@ def sync(archive, config, curation, runtime, wanted, backfill, force, translatio
     return totals
 
 
-def import_history(archive, path, runtime):
+def import_history(archive, path, runtime, missing_only=False):
     """Import individually reviewed articles without scheduling their publishers."""
     urls, titles, remember = archive_indexes(archive, runtime)
     prepared = []
@@ -335,6 +335,8 @@ def import_history(archive, path, runtime):
         prepared.append((source, row, entry['category'], review))
     for source, row, category, review in prepared:
         key = identity(row)
+        if missing_only and archive.get(key):
+            continue
         target = duplicate(row, urls, titles, {}, lambda other: archive.get(other))
         if target:
             remember_state(archive, row, 'linked', key=target)
@@ -343,6 +345,42 @@ def import_history(archive, path, runtime):
         remember_state(archive, row, state, key=key)
         remember(key, row.title, row.published, row.url)
     return len(prepared)
+
+
+def restore_reviewed(archive, config, runtime):
+    """Restore previously approved originals without rolling back later publisher edits."""
+    sources = {row['id']: row for row in config['sources']}
+    translations = json.loads((DATA / 'news_source_translations.json').read_text(encoding='utf-8'))
+    rows = json.loads((DATA / 'news_reviewed_sources.json').read_text(encoding='utf-8'))
+    for item in rows:
+        source = sources[item['source']]
+        row = candidate(source, item['external_id'], item['title'], item['url'], item['published'],
+                        body_html=item['message'])
+        key = identity(row)
+        if archive.get(key) or archive.db.execute(
+                'SELECT 1 FROM news_source_items WHERE source=? AND external_id=? AND state IN ("linked","rejected")',
+                (row.source, row.external_id)).fetchone():
+            continue
+        if not reviewed_translation(item, translations.get(key, {})):
+            raise ValueError('Reviewed news no longer matches original: ' + key)
+        target, state, _ = archive_article(archive, row, source, item['category'], translations)
+        remember_state(archive, row, state, key=target)
+    import_history(archive, DATA / 'news_historical_articles.json', runtime, missing_only=True)
+
+    # A reviewed correction may be ready while an automatic retry is backed off.
+    edits = json.loads((Path(__file__).with_name('news-overrides.json')).read_text(encoding='utf-8'))['news']
+    for record in archive.db.execute("""SELECT a.key,a.revision FROM articles a JOIN versions v
+            ON v.article_key=a.key AND v.revision=a.revision
+            WHERE v.state!='complete' AND a.key LIKE 'official-%'""").fetchall():
+        key = record['key']
+        edit = edits.get(key.removeprefix('official-'), {})
+        if not edit.get('reviewed'):
+            continue
+        detail = archive.get(key)['detail']
+        digest = 'msg_' + md5(detail['message'].encode()).hexdigest()
+        if detail['title'] == edit.get('source_title') and digest == edit.get('source_message'):
+            archive.translate(key, record['revision'], {**detail, 'title_zh': edit['title_zh'],
+                              'message_zh': edit['message_zh']}, 'assistant')
 
 
 def main():
@@ -354,9 +392,13 @@ def main():
     parser.add_argument('--force', action='store_true', help='Check now without conditional request validators')
     parser.add_argument('--report', action='store_true', help='Show existing source status and candidates needing review')
     parser.add_argument('--import-history', type=Path, help='Import a reviewed historical collection once')
+    parser.add_argument('--restore-reviewed', action='store_true', help='Restore verified historical news from the release')
     args = parser.parse_args()
     runtime = Path(os.environ.get('NEWS_RUNTIME_DIR', DATA))
     archive = NewsDatabase(args.database)
+    if args.restore_reviewed:
+        restore_reviewed(archive, config, runtime)
+        return 0
     if args.import_history:
         print(f'{import_history(archive, args.import_history, runtime)} historical articles checked')
         return 0

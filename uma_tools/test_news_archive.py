@@ -13,6 +13,29 @@ from archive_news import source_article
 
 
 class NewsArchiveTest(unittest.TestCase):
+    def test_pending_official_revision_keeps_readable_version_and_alerts_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            key = 'official-1'
+            args = {'key': key}
+            first = {'title': '記事', 'message': '<p>一報</p>'}
+            archive.put(key, {'detail': first}, owner='baidu')
+            self.assertIsNone(archive.dispatch('public_article', args))
+            self.assertEqual(archive.dispatch('public_titles', {}), {})
+            archive.translate(key, 1, dict(first, title_zh='新闻', message_zh='第一版'), 'assistant')
+            archive.put(key, {'detail': dict(first, message='新しい記事です')}, owner='baidu')
+            self.assertEqual(archive.dispatch('public_article', args)['detail']['message_zh'], '第一版')
+            self.assertEqual(archive.dispatch('search_documents', {})[0]['chinese_text'], '第一版')
+            self.assertEqual(archive.dispatch('overdue_translations', {}), [])
+            with archive.db:
+                archive.db.execute("UPDATE versions SET created_at=datetime('now','-25 hours') WHERE revision=2")
+            archive.put(key, {'detail': dict(first, message='さらに更新された記事です')}, owner='baidu')
+            row, = archive.dispatch('overdue_translations', {})
+            self.assertEqual((row['key'], row['first_revision'], row['revision']), (key, 2, 3))
+            archive.dispatch('alert_sent', row)
+            self.assertEqual(archive.dispatch('overdue_translations', {}), [])
+            archive.db.close()
+
     def test_supplemental_excerpt_does_not_publish_or_supply_full_translation(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = NewsDatabase(Path(directory) / 'news.sqlite')

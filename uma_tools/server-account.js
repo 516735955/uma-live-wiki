@@ -173,21 +173,22 @@ function renderVerificationEmail(code) {
 </html>`;
 }
 
+async function sendSiteMail(key, from, message, idempotencyKey) {
+  const headers = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' };
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST', redirect: 'error', headers, body: JSON.stringify({ from, ...message }),
+    signal: AbortSignal.timeout(9000),
+  });
+  if (response.body) await response.body.cancel();
+  if (!response.ok) throw new Error('mail delivery unavailable');
+}
+
 function createCodeMailer(key, from) {
-  return async (email, code) => {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST', redirect: 'error',
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from, to: [email], subject: '赛马娘演出综合站 · 登录验证码',
-        html: renderVerificationEmail(code),
-        text: '你的赛马娘演出综合站登录验证码是 ' + code + '，10 分钟内有效。若非本人操作，可忽略本邮件。',
-      }),
-      signal: AbortSignal.timeout(9000),
-    });
-    if (response.body) await response.body.cancel();
-    if (!response.ok) throw new Error('mail delivery unavailable');
-  };
+  return (email, code) => sendSiteMail(key, from, {
+    to: [email], subject: '赛马娘演出综合站 · 登录验证码', html: renderVerificationEmail(code),
+    text: '你的赛马娘演出综合站登录验证码是 ' + code + '，10 分钟内有效。若非本人操作，可忽略本邮件。',
+  });
 }
 
 function accountConfig(env, root) {
@@ -582,4 +583,4 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
   return { handle, editorial, resolveAccount, close: () => store?.close() };
 }
 
-module.exports = { accountConfig, createAccountService, renderVerificationEmail, defaultMaintainers, solveAccountChallenge, parseAtomicTarget };
+module.exports = { sendSiteMail, accountConfig, createAccountService, renderVerificationEmail, defaultMaintainers, solveAccountChallenge, parseAtomicTarget };

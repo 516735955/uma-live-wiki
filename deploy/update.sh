@@ -200,10 +200,12 @@ ln -s "$ROOT/shared/assets" "$RELEASE/assets"
 if [ -f "$ROOT/shared/runtime/auto_update/news.sqlite" ]; then
   python3 "$RELEASE/uma_tools/archive_news.py" --database "$ROOT/shared/runtime/auto_update/news.sqlite" --backup "$ROOT/shared/backups/news-$(date +%Y%m%d-%H%M%S).sqlite"
 fi
+install -d -o "$UMA_USER" -g "$UMA_USER" "$ROOT/shared/runtime/auto_update"
 chown -R "$UMA_USER:$UMA_USER" "$RELEASE" "$GENERATION"
 chown "$UMA_USER:$UMA_USER" "$ROOT/shared" "$ROOT/shared/assets" "$ROOT/shared/runtime"
 find "$GENERATION" -type d -exec chmod 0755 {} +
 find "$GENERATION" -type f \( -name '*.json' -o -name '*.js' \) -exec chmod 0644 {} +
+runuser -u "$UMA_USER" -- env NEWS_RUNTIME_DIR="$ROOT/shared/runtime" python3 "$RELEASE/uma_tools/sync_news_sources.py" --restore-reviewed --database "$ROOT/shared/runtime/auto_update/news.sqlite"
 node --check "$RELEASE/uma_tools/server.js"
 install -m 0644 "$RELEASE/deploy/umamusume@.service" /etc/systemd/system/umamusume@.service
 if [ "$OLD_SERVICE" = umamusume.service ]; then

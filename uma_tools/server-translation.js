@@ -460,7 +460,13 @@ exports.createService = function (deps) {
     }
     if (cached && cached !== src) return { value: terms.normalize(cached), dirty: false };
     if (!BAIDU_APPID || !BAIDU_SECRET) return { value: '', dirty: true };
-    const tokens = await splitHtmlText(src, signal);
+    const parsed = await splitHtmlText(src, signal);
+    // Multi-line notices often put every card name and rarity in a single DOM text node.
+    const tokens = parsed.flatMap(token => {
+      if (!token.text || !/\n[ \t]*[・▼※★]/u.test(token.text)) return [token];
+      return token.text.split(/(\r?\n)/u).filter(Boolean).map(part =>
+        /^\r?\n$/.test(part) ? { markup: part } : { text: part, source: escapeText(part) });
+    });
     const runs = []; // Each text node retains its index and ordered fragments.
     tokens.forEach(function (tok, i) {
       if (tok.text && (lang === "en" ? /[A-Za-z]/.test(tok.text) : hasCjk(tok.text)) && tok.text.trim()) {

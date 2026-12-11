@@ -40,55 +40,39 @@ exports.createService = function (deps) {
     return task;
   }
 
-  async function serveArchivedArticle(key, res, load) {
-    if (deps.newsContent.isRemoved(key)) return deps.sendJson(res, 404, { error: 'news not found' });
+  async function serveArchivedOnly(key, res, statusOnly = false) {
+    const options = { cacheControl: 'no-store' };
     try {
-      const data = await archive.request('get', { key });
-      if (data) {
-        return deps.sendJson(res, 200, await withArticleTopics(key, data), { cacheControl: 'no-store' });
-      }
-      const id = key.replace(/^official-/, '');
-      const item = newsIndexCache.data?.information_list.find(row => String(row.announce_id) === id);
-      if (!item) return deps.sendJson(res, 404, { error: 'news not found' });
-      const failure = await archive.request('source_status', { key });
-      if (failure && failure.next_at > Date.now() / 1000)
-        return deps.sendJson(res, 503, { error: 'news source temporarily unavailable' });
-      fillArchive(key, load);
-      const detail = deps.editorial?.apply('news', item, key) || item;
-      deps.sendJson(res, 202, { detail: { ...detail, message: '', message_zh: '', archive_state: 'pending' } });
+      const data = !deps.newsContent.isRemoved(key) && await archive.request('public_article', { key });
+      if (!data) return deps.sendJson(res, 404, { error: 'news not found' }, options);
+      const result = statusOnly === true
+        ? { archive_revision: data.detail.archive_revision, translation_state: 'complete' }
+        : await withArticleTopics(key, data);
+      deps.sendJson(res, 200, result, options);
     } catch (error) {
       console.error('[news:archive]', error.message);
-      deps.sendJson(res, 503, { error: 'news archive unavailable' });
+      deps.sendJson(res, 503, { error: 'news archive unavailable' }, options);
     }
   }
 
-  async function serveArchivedOnly(key, res) {
-    try {
-      if (deps.newsContent.isRemoved(key)) return deps.sendJson(res, 404, {error:'news not found'});
-      const data = await archive.request(key.startsWith('update-') ? 'get_published_source_article' : 'get', {key});
-      deps.sendJson(res, data ? 200 : 404, data ? await withArticleTopics(key, data) : {error:'news not archived'}, {cacheControl:'no-store'});
-    } catch (_) { deps.sendJson(res, 503, {error:'news archive unavailable'}); }
-  }
+  const serveArticleStatus = (key, res) => serveArchivedOnly(key, res, true);
 
-  async function serveArticleStatus(key, res) {
-    const options = { cacheControl: 'no-store' };
-    const send = (status, data) => deps.sendJson(res, status, data, options);
-    if (deps.newsContent.isRemoved(key)) return send(404, { error: 'news not found' });
+  let alertRunning = false;
+  async function notifyOverdueTranslations() {
+    const { UMA_ACCOUNT_MAIL_KEY: key, UMA_ACCOUNT_MAIL_FROM: from } = process.env;
+    if (alertRunning || deps.NO_AUTO_CRAWL || !key || !from) return;
+    alertRunning = true;
     try {
-      const status = await archive.request('article_status', { key });
-      if (status) return send(200, status);
-      reloadNewsSnapshotIfNewer();
-      reloadLantisIfNewer();
-      const inIndex = newsIndexCache.data?.information_list.some(row => articleKey(row) === key) ||
-        (key.startsWith('lantis-') && lantisList.some(row => row.id === key));
-      if (!inIndex) return send(404, { error: 'news not found' });
-      const failure = await archive.request('source_status', { key });
-      if (failure && failure.next_at > Date.now() / 1000) return send(503, { error: 'news source temporarily unavailable' });
-      return send(202, { archive_state: 'pending' });
-    } catch (error) {
-      console.error('[news:archive:status]', error.message);
-      return send(503, { error: 'news archive unavailable' });
-    }
+      for (const row of await archive.request('overdue_translations')) {
+        const text = [row.title, '新闻编号：' + row.key, '首次未完成版本：' + row.first_revision,
+          '当前版本：' + row.revision, '开始时间：' + row.started_at, '原因：' + (row.error || '译文尚未完成')].join('\n');
+        await require('./server-account').sendSiteMail(key, from, {
+          to: ['alaemiryoung@163.com'], subject: '新闻纠错 · 中文译文已等待超过一天', text,
+        }, 'news-translation-' + row.key + '-' + row.first_revision);
+        await archive.request('alert_sent', row);
+      }
+    } catch (error) { console.error('[news:translation-alert]', error.message); }
+    finally { alertRunning = false; }
   }
 
   async function translateArchivedNews() {
@@ -109,7 +93,8 @@ exports.createService = function (deps) {
         });
         if (result?.translation_state === 'complete') {
           const topics = await deps.matchNewsTopics?.(job.key, result);
-          await archive.request('translate', { key: job.key, revision: detail.archive_revision, detail: result, translator: 'baidu', topics });
+          await archive.request('translate', { key: job.key, revision: detail.archive_revision, detail: result,
+            translator: result.translator === 'assistant' ? 'assistant' : 'baidu', topics });
           await deps.updateNewsTopics();
         } else {
           const reason = result?.translation_error || (controller.signal.aborted ? 'timeout' : 'incomplete');
@@ -578,22 +563,21 @@ exports.createService = function (deps) {
     let groups = new Map();
     try {
       [titles, additional, groups] = await Promise.all([
-        archive.request('titles', { include_reviewed: true }), includeSupplemental ? archive.request('source_index') : [],
+        archive.request('public_titles'), includeSupplemental ? archive.request('source_index') : [],
         deps.newsFeatureGroups?.() || groups,
       ]);
     }
     catch (error) { console.error('[news:archive:titles]', error.message); }
     return [...items, ...additional].filter(item => {
       const key = articleKey(item);
-      return !deps.newsContent.isRemoved(key) && !deps.newsContent.isListDuplicate?.(key);
+      return titles[key] && !deps.newsContent.isRemoved(key) && !deps.newsContent.isListDuplicate?.(key);
     }).map(item => {
       const key = articleKey(item);
       const archived = titles[key];
       if (groups.has(key)) item = { ...item, feature_groups: groups.get(key) };
       const { decodeEntities } = require('./html-text');
-      const title = decodeEntities(item.title);
-      if (!archived || decodeEntities(archived.title) !== title) return { ...deps.newsContent.apply(item), title };
-      const result = deps.newsContent.apply({ ...item, title_zh: archived.title_zh });
+      const title = decodeEntities(archived.title);
+      const result = deps.newsContent.apply({ ...item, title, title_zh: archived.title_zh });
       if (archived.reviewed) result.title_zh = deps.newsContent.reviewedTitle?.(item) || archived.title_zh;
       return { ...result, title, title_zh: decodeEntities(result.title_zh) };
     });
@@ -656,8 +640,7 @@ exports.createService = function (deps) {
         }
         const key = row.key;
         const id = key.replace(/^official-/, '');
-        if (hits.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key) ||
-            (key.startsWith('update-') && !indexed.has(id))) continue;
+        if (hits.has(id) || deps.newsContent.isRemoved(key) || deps.newsContent.isListDuplicate?.(key)) continue;
         const archived = { announce_id: id, title: row.original_title, title_zh: row.translated_title, ...row.metadata };
         const item = indexed.get(id) || (edits?.rows.length ? apply(archived, key) : archived);
         let excerpt = '';
@@ -705,15 +688,13 @@ exports.createService = function (deps) {
     if (!query) rows = rows.slice().sort(byDate);
     const hero = [];
     if (!query && range === 'all' && type === 'all') {
-      const latest = rows[0];
-      const distinct = (item, ...others) => !others.some(other => other &&
-        (item === other || item.feature_groups?.some(group => other.feature_groups?.includes(group))));
-      const depth = rows.filter(item => distinct(item, latest) && newsTypeOf(item) === 'behind');
-      const feature = depth.find(item => item.image) || depth[0];
-      const earlier = rows.filter(item => distinct(item, latest, feature) && newsTimestamp(item.post_at) < now - 365 * 86400000);
-      const archive = earlier[Math.floor(now / (7 * 86400000)) % earlier.length];
-      for (const [item, slot] of [[feature, '深度阅读'], [latest, '最新动态'], [archive, '档案回看']]) {
-        if (item) hero.push({ ...item, slot });
+      const covered = rows.filter(item => item.image && !item.image.includes('news-card-default.'));
+      for (const group of ['media', 'cd', 'game']) {
+        const item = covered.find(row => {
+          const type = newsTypeOf(row);
+          return (type === 'cd' || type === 'game' ? type : 'media') === group;
+        });
+        if (item) hero.push(item);
       }
     }
     const total = rows.length;
@@ -832,12 +813,24 @@ exports.createService = function (deps) {
           id: String(item.announce_id), title: item.title_zh || item.title, date: item.post_at, source_name: item.source_name,
         }));
         const recommendations = await deps.relatedNewsArticles(key);
-        const seen = new Set();
-        result.detail.related_news = [...updates, ...recommendations].filter(row => {
-          if (seen.has(row.id)) return false;
-          seen.add(row.id);
-          return true;
-        }).slice(0, Math.max(3, updates.length)).map(({id, date, title, source_name}) => ({id, date, title, source_name}));
+        const signature = archiveSignature();
+        const reusable = indexRepresentation?.signature === signature &&
+          indexRepresentation.source === newsIndexCache.data && indexRepresentation.lantis === lantisList &&
+          indexRepresentation.edits === deps.newsContent.edits && Date.now() - indexRepresentation.at < 15000;
+        const rows = reusable ? indexRepresentation.data.information_list :
+          await archivedTitles(newsResponseSnapshot()?.information_list || []);
+        const available = new Map(rows.map(row => [String(row.announce_id), row]));
+        const id = String(result.detail.announce_id);
+        const type = newsTypeOf(available.get(id) || result.detail);
+        const fallback = rows.slice().sort((a,b) => Number(newsTypeOf(b) === type) - Number(newsTypeOf(a) === type)
+          || newsTimestamp(b.post_at) - newsTimestamp(a.post_at));
+        const ids = new Set([...updates, ...recommendations].map(row => String(row.id)));
+        for (const row of fallback) ids.add(String(row.announce_id));
+        ids.delete(id);
+        result.detail.related_news = [...ids].filter(peer => available.has(peer)).slice(0, 3).map(peer => {
+          const item = available.get(peer);
+          return { id: peer, date: item.post_at, title: item.title_zh, source_name: item.source_name };
+        });
       } catch (error) { console.error('[news:related]', error.message); }
     }
     if (result.detail && deps.editorial) result.detail = deps.editorial.apply('news', result.detail, key);
@@ -865,7 +858,7 @@ exports.createService = function (deps) {
       return;
     }
     if (params.get('status') === '1') return serveArticleStatus('official-' + id, res);
-    const serve = res.archiveLoad ? (key, response, load) => fillArchive(key, load) : params.get('prefetch') === '1' ? serveArchivedOnly : serveArchivedArticle;
+    const serve = res.archiveLoad ? (key, response, load) => fillArchive(key, load) : serveArchivedOnly;
     serve(
       "official-" + id,
       res,
@@ -953,7 +946,7 @@ exports.createService = function (deps) {
     });
     const url =
       (it && it.url) || "https://umamusume.lantis.jp/news/" + digits + "/";
-    const serve = res.archiveLoad ? (key, response, load) => fillArchive(key, load) : params.get('prefetch') === '1' ? serveArchivedOnly : serveArchivedArticle;
+    const serve = res.archiveLoad ? (key, response, load) => fillArchive(key, load) : serveArchivedOnly;
     serve(
       "lantis-" + digits,
       res,
@@ -995,6 +988,8 @@ exports.createService = function (deps) {
     if (!(deps.AUTO_CRAWL_DISABLED ?? deps.NO_AUTO_CRAWL)) {
       setTimeout(refreshArchivedNews, 10000);
       setInterval(translateArchivedNews, 15000);
+      setTimeout(notifyOverdueTranslations, 60000);
+      setInterval(notifyOverdueTranslations, 5 * 60 * 1000);
       setInterval(refreshArchivedNews, 30 * 60 * 1000);
     }
     try {
@@ -1017,6 +1012,7 @@ exports.createService = function (deps) {
     start,
     archiveRequest: (operation, args) => archive.request(operation, args),
     translateArchivedNews,
+    notifyOverdueTranslations,
     close() { archive.close(); },
     handleNewsIndex,
     handleNewsDetail, editorialBase,
