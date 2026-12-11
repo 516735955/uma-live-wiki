@@ -22,7 +22,7 @@ async function main() {
     sockets.add(req.socket);
     const url = req.url;
     res.setHeader('Cache-Control', url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
-    if (url === '/') { res.writeHead(302, {Location:'/zh-Hans/'}); return res.end(); }
+    if (url === '/?hero=daring-tact') { res.writeHead(302, {Location:'/zh-Hans/?hero=daring-tact'}); return res.end(); }
     if (url.includes('__deployment_missing')) { res.writeHead(404); return res.end(); }
     if (url.startsWith('/assets/')) { res.setHeader('Content-Type','application/octet-stream'); if (mode === 'missing' && url === asset) res.statusCode = 404; return res.end('fixture'); }
     if (['/zh-Hans/music/battle', '/battle'].includes(url)) {
