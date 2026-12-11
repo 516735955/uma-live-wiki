@@ -47,10 +47,13 @@ def measure(path):
         samples.byteswap()
     block = 800
     windows = []
+    audible = bytearray()
     begin = last = None
     for start in range(0, len(samples), block):
         part = samples[start:start + block]
-        if math.sqrt(sum(v * v for v in part) / len(part)) > 200:
+        active = math.sqrt(sum(v * v for v in part) / len(part)) > 200
+        audible.append(active)
+        if active:
             if begin is None or start - last > 4 * block:
                 windows.append([start, start])
                 begin = start
@@ -59,7 +62,20 @@ def measure(path):
         raise ValueError("试听没有可辨识音频")
     begin, last = max(windows, key=lambda window: window[1] - window[0])
     if last - begin < 10.1 * 8000:
-        raise ValueError("连续试听不足十秒")
+        # A spoken or lightly arranged passage can contain several short rests.
+        # Choose a single measured window so random starts cannot enter dead air.
+        width = 102
+        best_count = 0
+        for offset in range(len(samples) // block - width + 1):
+            window = audible[offset:offset + width]
+            if not window[0] or not window[-1] or bytes(11) in window:
+                continue
+            count = window.count(1)
+            if count >= 72 and count > best_count:
+                begin, last = offset * block, (offset + width - 1) * block
+                best_count = count
+        if not best_count:
+            raise ValueError("连续试听不足十秒")
     return round(min(len(samples) / 8000, last / 8000 + 0.1), 3), begin / 8000
 
 

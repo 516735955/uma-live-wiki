@@ -14,10 +14,28 @@ from pathlib import Path
 
 from uma_tools.battle_assets.build_song_pool import REMASTER, build_pool, cover_preview, quiz_version, track_id
 from uma_tools.battle_assets.common import DATA, MANIFESTS, ROOT, characters, fetch_file, key, read_json
+from uma_tools.battle_assets.prepare_song_audio import measure
 from uma_tools.battle_assets.sync_solo_and_voice import active_segments, is_valid_quiz_voice, voice_rejection
 
 
 class SongPoolTests(unittest.TestCase):
+    def test_song_window_accepts_short_rests_and_rejects_an_empty_middle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "clip.wav"
+            for sparse in (False, True):
+                with wave.open(str(source), "wb") as clip:
+                    clip.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                    for tenth in range(140):
+                        active = tenth in (0, 139) if sparse else tenth % 26 < 20
+                        sample = (8000 if active else 0).to_bytes(2, "little")
+                        clip.writeframes(sample * 800)
+                if sparse:
+                    with self.assertRaises(ValueError):
+                        measure(source)
+                else:
+                    end, start = measure(source)
+                    self.assertGreater(end - start, 10.0)
+
     def test_generated_pool_matches_current_catalog_and_excludes_variants(self):
         pool = read_json(MANIFESTS / "song_pool.json")
         catalog = read_json(DATA / "song_catalog.json")["songs"]
