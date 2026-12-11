@@ -33,25 +33,14 @@ function playbackWindow(row, config) {
     if (!(end - first > listenSec)) return null;
     startSec = sample(first, Math.max(first, end - config.timeLimit - 3));
   } else if (config.mode === 'chara-voice') {
-    if (!(row.durationSec > listenSec)) return null;
+    if (!(row.durationSec >= listenSec)) return null;
     startSec = sample(0, row.durationSec - listenSec);
   }
   return { startSec: Math.round(startSec * 1000) / 1000, durationSec, listenSec };
 }
 
-function overlapSegments(a = [], b = []) {
-  const out = [];
-  for (const [a0, a1] of a) {
-    for (const [b0, b1] of b) {
-      const start = Math.max(a0, b0), end = Math.min(a1, b1);
-      if (end > start) out.push([start, end]);
-    }
-  }
-  return out;
-}
 
 function commonWindows(rows, seconds, minimum) {
-  const intervals = new Map();
   const events = new Map();
   for (const row of rows) {
     const merged = [];
@@ -62,7 +51,6 @@ function commonWindows(rows, seconds, minimum) {
       if (previous && current[0] <= previous[1]) previous[1] = Math.max(previous[1], current[1]);
       else merged.push(current);
     }
-    intervals.set(row.id, merged);
     for (const [begin, end] of merged) {
       if (!events.has(begin)) events.set(begin, { start: [], end: [] });
       if (!events.has(end)) events.set(end, { start: [], end: [] });
@@ -107,7 +95,7 @@ function createDeck(rows, config, extraAnswers = []) {
   const sourceRows = config.mode === 'chara-solo'
     ? rows.filter(row => eligibleGroups.has(groupKey(row)))
     : rows.filter(row => config.mode === 'chara-voice'
-      ? row.durationSec > config.timeLimit
+      ? row.durationSec >= config.timeLimit
       : playbackWindow(row, config));
   if (!sourceRows.length) fail(409, 'pool_unavailable');
   let bag = [];
@@ -119,7 +107,9 @@ function createDeck(rows, config, extraAnswers = []) {
     const windows = windowsByGroup.get(groupKey(first)) || [];
     const selected = windows.length ? windows[randomInt(windows.length)] : null;
     const candidates = selected ? groupOf(first).filter(row => selected.ids.includes(row.id)) : [first];
-    first = candidates[randomInt(candidates.length)];
+    const fresh = candidates.filter(row => row.id !== previous);
+    const available = fresh.length ? fresh : candidates;
+    first = available[randomInt(available.length)];
     previous = first.id;
     const picked = [first];
     if (need === 2) {
@@ -131,9 +121,9 @@ function createDeck(rows, config, extraAnswers = []) {
     const window = playbackWindow(windowRow, config);
     if (!window) return null;
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
-    const distractors = shuffle(candidates.filter(row => !correct.some(answer => answer.id === row.id))
+    const distractors = config.answerMode !== 'choice' ? [] : shuffle(candidates.filter(row => !correct.some(answer => answer.id === row.id))
       .map(row => ({ id: row.id, label: row.label })));
-    const fallbackDistractors = shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
+    const fallbackDistractors = config.answerMode !== 'choice' || correct.length + distractors.length >= 4 ? [] : shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
     const options = config.answerMode === 'choice' ? shuffle([
       ...correct, ...distractors.slice(0, 4 - correct.length),
       ...fallbackDistractors.slice(0, Math.max(0, 4 - correct.length - distractors.length)),

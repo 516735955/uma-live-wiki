@@ -14,7 +14,7 @@ python3 uma_tools/battle_assets/sync_solo_and_voice.py --mode all --source-dir "
 python3 uma_tools/battle_assets/sync_umadle_3d.py --all --out-dir "$BATTLE_ASSETS"
 ```
 
-可用`--manifest-dir`指定清单目录。脚本复用已下载的资源，HTTP支持Range时从`.part`续传。批量同步遇到下载失败会返回非零状态，重跑时复用已成功完成的文件。
+可用`--manifest-dir`指定输入和输出清单目录。独立构建 Solo 前将对应的 `song_pool.json` 放入该目录；编号映射来自同目录的 `model_manifest.json` 或显式提供的名称数据。脚本复用已下载的资源，HTTP支持Range时从`.part`续传。批量同步遇到下载失败会返回非零状态，重跑时复用已成功完成的文件。
 
 使用公开镜像时省略`--source-dir "$BATTLE_SOURCE"`。生产同步剔除不足 1.2 秒的录音，保留由实际音频筛出的短录音记录到 `measured_short`。重新生成纯索引时，同一条音频复用已知时长和测长筛选结果。新出现且缺少时长的录音要等落盘后补测。
 

@@ -4,7 +4,10 @@
 import argparse
 import json
 import os
-import re
+if __package__:
+    from .sync_solo_and_voice import measured_audible_segments
+else:
+    from sync_solo_and_voice import measured_audible_segments
 import subprocess
 import tempfile
 from pathlib import Path
@@ -19,24 +22,18 @@ def duration(path):
     return float(result.stdout.strip())
 
 
-def segments(path, length, noise, minimum_silence):
-    result = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path),
-         "-af", f"silencedetect=noise={noise}:d={minimum_silence}",
-         "-f", "null", "-"], capture_output=True, check=True, text=True,
-    )
-    starts = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", result.stderr)]
-    ends = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", result.stderr)]
-    output, cursor = [], 0.0
-    for index, start in enumerate(starts):
-        end = ends[index] if index < len(ends) else length
-        start, end = max(0.0, start), min(length, end)
-        if start > cursor:
-            output.append([round(cursor, 3), round(start, 3)])
-        cursor = max(cursor, end)
-    if cursor < length:
-        output.append([round(cursor, 3), round(length, 3)])
-    return [part for part in output if part[1] > part[0]]
+def write_json(path, value):
+    fd, name = tempfile.mkstemp(prefix=path.name + ".", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(value, handle, ensure_ascii=False, separators=(",", ":"))
+            handle.write("\n")
+        os.chmod(name, 0o644)
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
 
 
 def main():
@@ -48,13 +45,14 @@ def main():
     parser.add_argument("--cache", type=Path, default=None,
                         help="JSON cache; unchanged audio files are not rescanned")
     args = parser.parse_args()
-    document = json.loads(args.manifest.read_text())
+    document = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
     cache_path = args.cache or args.manifest.with_name(args.manifest.name + ".acoustic-cache.json")
     try:
-        cache = json.loads(cache_path.read_text())
+        cache = json.loads(cache_path.read_text(encoding='utf-8-sig'))
     except (FileNotFoundError, json.JSONDecodeError):
         cache = {}
-    changed = missing = 0
+    measured = missing = 0
+    changed = False
     next_cache = {}
     for song in document.get("songs", []):
         for singer in song.get("singers", []):
@@ -68,36 +66,24 @@ def main():
                          "noise": args.noise, "minimum_silence": args.minimum_silence}
             cached = cache.get(key)
             if cached and all(cached.get(field) == value for field, value in signature.items()):
-                singer["active_segments"] = cached["active_segments"]
+                segments = cached["active_segments"]
             else:
-                singer["active_segments"] = segments(
+                measured += 1
+                segments = measured_audible_segments(
                     path, duration(path), args.noise, args.minimum_silence,
                 )
-            next_cache[key] = {**signature, "active_segments": singer["active_segments"]}
-            changed += 1
+            changed |= singer.get("active_segments") != segments
+            singer["active_segments"] = segments
+            next_cache[key] = {**signature, "active_segments": segments}
     if missing:
         raise SystemExit(f"refusing to publish incomplete acoustic manifest: {missing} audio files missing")
-    if not changed:
+    if not next_cache:
         raise SystemExit("refusing to publish empty acoustic manifest")
-    fd, name = tempfile.mkstemp(prefix=args.manifest.name + ".", dir=args.manifest.parent)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump(document, handle, ensure_ascii=False, separators=(",", ":"))
-            handle.write("\n")
-        os.replace(name, args.manifest)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
-    fd, name = tempfile.mkstemp(prefix=cache_path.name + ".", dir=cache_path.parent)
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump(next_cache, handle, ensure_ascii=False, separators=(",", ":"))
-            handle.write("\n")
-        os.replace(name, cache_path)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
-    print(json.dumps({"measured": changed, "missing": missing, "noise": args.noise,
+    if changed:
+        write_json(args.manifest, document)
+    if cache != next_cache:
+        write_json(cache_path, next_cache)
+    print(json.dumps({"measured": measured, "missing": missing, "noise": args.noise,
                       "minimum_silence": args.minimum_silence}, ensure_ascii=False))
 
 

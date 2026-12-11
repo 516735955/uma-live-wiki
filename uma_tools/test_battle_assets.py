@@ -131,6 +131,9 @@ class SoloTests(unittest.TestCase):
             root = Path(directory)
             source, out, manifests = (root / part for part in ("source", "out", "manifests"))
             source.mkdir()
+            manifests.mkdir()
+            for name in ("model_manifest.json", "song_pool.json"):
+                shutil.copyfile(MANIFESTS / name, manifests / name)
             for file in ("ok.wav", "lead0.wav", "lead1.wav", "voice.wav"):
                 with wave.open(str(source / file), "wb") as audio:
                     audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
@@ -193,7 +196,7 @@ class ResourceTests(unittest.TestCase):
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
-                requests.append(self.headers.get("Range"))
+                requests.append((self.headers.get("Range"), self.headers.get("If-Range")))
                 self.send_response(206)
                 self.send_header("Content-Range", "bytes 4-9/10")
                 self.send_header("Content-Length", "6")
@@ -209,11 +212,12 @@ class ResourceTests(unittest.TestCase):
             try:
                 target = Path(directory) / "file.bin"
                 target.with_suffix(".bin.part").write_bytes(content[:4])
+                target.with_suffix(".bin.part.validator").write_text('"v1"')
                 url = f"http://127.0.0.1:{server.server_port}/asset"
                 fetch_file(url, target)
                 fetch_file(url, target)
                 self.assertEqual(target.read_bytes(), content)
-                self.assertEqual(requests, ["bytes=4-"])
+                self.assertEqual(requests, [("bytes=4-", '"v1"')])
             finally:
                 server.shutdown()
                 worker.join()

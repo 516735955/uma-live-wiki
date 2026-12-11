@@ -297,9 +297,8 @@ def build_voices(args, roster, numbers, names_by_number, audio_root, records, si
         if identifier in seen:
             stats["dropped_duplicate"] += 1
             continue
-        seen.add(identifier)
         category = record.get("category", "").lower()
-        category = category if category in CATEGORIES else "other"
+        category = category if category in CATEGORIES else "unclassified"
         path = f"voice/{number}/{category}/{identifier}.mp3"
         duration = voice_duration(record)
         voice = {"id": identifier, "chara_num_id": number, "character_id": identity,
@@ -317,6 +316,7 @@ def build_voices(args, roster, numbers, names_by_number, audio_root, records, si
                 measured_short.append(voice)
                 stats["dropped_short_or_grunt"] += 1
                 continue
+        seen.add(identifier)
         voices.append(voice)
         kept_by_number[number] += 1
         if single_character and kept_by_number[number] == args.voice_per_character:
@@ -482,7 +482,7 @@ def sync_solo_track(root, path, tracks):
 
 
 def build_solo(args, root, songs, numbers):
-    pool = read_json(MANIFESTS / "song_pool.json")["songs"]
+    pool = read_json(args.manifest_dir / "song_pool.json")["songs"]
     by_id = {song["id"]: song for song in pool}
     by_title = {}
     for song in pool:
@@ -599,7 +599,7 @@ def main():
         args.bootstrap_manifest = True
     roster = characters()
     names_idx = name_index(roster)
-    model_path = MANIFESTS / "model_manifest.json"
+    model_path = args.manifest_dir / "model_manifest.json"
     numbers = {row["chara_num_id"]: row["character_id"] for row in read_json(model_path)["characters"]
                if row["chara_num_id"] is not None} if model_path.is_file() else {}
     root = args.source_url or args.source_dir

@@ -34,10 +34,47 @@ function itemKey(item) {
 }
 
 function mergeProfile(previous = {}, next = {}) {
-  return Object.fromEntries(profileFields.map(field => [
+  const result = Object.fromEntries(profileFields.map(field => [
     field, isRecord(next[field]) || Array.isArray(next[field]) ?
       mergeValue(previous[field], next[field]) : previous[field] ?? {},
   ]));
+  const stats = { ...result.stats };
+  if (previous.stats?.roomVisitsRecorded) stats.spectated = previous.stats.spectated;
+  for (const key of ['roundIds', 'runs']) {
+    if (Array.isArray(stats[key])) stats[key] = stats[key].slice(-200);
+  }
+  // Only a client reporting a newer listening round may replace the live streaks.
+  const latest = next.stats?.roundIds?.at(-1);
+  if (latest && !previous.stats?.roundIds?.includes(latest) || !previous.stats?.roundIds?.length) {
+    for (const key of ['streak', 'missStreak']) {
+      if (Number.isSafeInteger(next.stats?.[key])) stats[key] = next.stats[key];
+    }
+  }
+  result.stats = stats;
+  return result;
 }
 
-module.exports = { mergeProfile };
+function recordRound(profile, id, result, config) {
+  const stats = profile.stats;
+  if (stats.roundIds?.includes(id)) return profile;
+  stats.roundIds = [...(stats.roundIds || []), id].slice(-200);
+  const increment = key => { stats[key] = (stats[key] || 0) + 1; };
+  if (result.correct) {
+    increment('correct');
+    increment('streak');
+    stats.bestStreak = Math.max(stats.streak, stats.bestStreak || 0);
+    stats.missStreak = 0;
+    increment({ song: 'songCorrect', 'chara-voice': 'voiceCorrect', 'chara-solo': 'soloCorrect' }[config.mode]);
+    if (config.answerMode === 'blind') increment('blindCorrect');
+    if (config.timeLimit === 2) increment('shortCorrect');
+    if (result.elapsedMs < 1000) increment('fastCorrect');
+  } else {
+    increment(result.timedOut ? 'timeouts' : 'wrong');
+    increment('missStreak');
+    stats.worstStreak = Math.max(stats.missStreak, stats.worstStreak || 0);
+    stats.streak = 0;
+  }
+  return profile;
+}
+
+module.exports = { mergeProfile, recordRound };

@@ -288,6 +288,9 @@ function createService(options) {
     } else if (run.lives !== null) run.lives--;
     run.score = run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
     const { id, correct } = run.round.question;
+    if (owner.accountId && run.owner.accountId === owner.accountId && !result.rejection) {
+      store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, result, run.config));
+    }
     const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
     let revealedDetail;
     let replayTokens;
@@ -382,7 +385,11 @@ function createService(options) {
     rooms: () => ({ rooms: rooms.list() }),
     room: (input, owner) => rooms.get(input.room, owner),
     leaderboard(input) {
-      const config = configFrom({ ...input,
+      let filters;
+      if (input.filters) {
+        try { filters = JSON.parse(input.filters); } catch { fail(400, 'invalid_filters'); }
+      }
+      const config = configFrom({ ...input, filters,
         timeLimit: input.timeLimit === undefined ? undefined : Number(input.timeLimit),
         count: input.count === undefined ? undefined : Number(input.count),
         lives: input.lives === undefined ? undefined : Number(input.lives),
@@ -444,11 +451,24 @@ function createService(options) {
         if (endpoint === 'room/stream' || endpoint === 'rooms/stream') {
           return rooms.subscribe(params.get('room'), owner, params.get('clientId'), res);
         }
+        if (endpoint === 'bootstrap') await store.prepareVoice();
         if (Object.hasOwn(get, endpoint)) return json(res, 200, get[endpoint](Object.fromEntries(params), owner));
       }
       if (req.method === 'POST' && Object.hasOwn(post, endpoint)) {
         const input = await readBody(req);
-        if (!res.destroyed) return json(res, 200, post[endpoint](input, owner));
+        if ((endpoint === 'solo/start' && input.mode === 'chara-voice') ||
+            (endpoint === 'rooms/action' && input.action === 'start' && rooms.get(input.room, owner).config.mode === 'chara-voice')) {
+          await store.prepareVoice();
+        }
+        if (!res.destroyed) {
+          const result = post[endpoint](input, owner);
+          if (options.release && ['rooms/create', 'rooms/practice', 'rooms/join'].includes(endpoint)) {
+            const release = options.release;
+            if (/^[a-f0-9]{40}$/.test(release)) res.appendHeader('Set-Cookie',
+              'uma_battle_room_release=' + release + '; Path=/api/battle; HttpOnly; SameSite=Lax; Max-Age=7200');
+          }
+          return json(res, 200, result);
+        }
         return;
       }
       const methods = Object.hasOwn(post, endpoint) ? 'POST' :

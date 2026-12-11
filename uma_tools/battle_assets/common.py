@@ -96,8 +96,13 @@ def fetch_file(source, target, validate=None):
     partial = target.with_name(target.name + ".part")
     if is_url(source):
         offset = partial.stat().st_size if partial.exists() else 0
+        validator_file = partial.with_name(partial.name + ".validator")
+        validator = validator_file.read_text(encoding="utf-8") if validator_file.is_file() else ""
+        if not validator:
+            offset = 0
         headers = {"User-Agent": "uma-live-wiki/battle-assets"}
         if offset:
+            headers["If-Range"] = validator
             headers["Range"] = f"bytes={offset}-"
         try:
             response = urlopen(Request(source, headers=headers), timeout=30)
@@ -105,6 +110,7 @@ def fetch_file(source, target, validate=None):
             if error.code != 416 or not offset:
                 raise
             headers.pop("Range")
+            headers.pop("If-Range")
             response = urlopen(Request(source, headers=headers), timeout=30)
         with response:
             if response.status == 206:
@@ -114,6 +120,12 @@ def fetch_file(source, target, validate=None):
                 total, mode = int(match[3]), "ab"
             else:
                 total, mode = int(response.headers.get("Content-Length") or 0), "wb"
+            if mode == "wb":
+                current = response.headers.get("ETag", "")
+                if not current or current.startswith("W/"):
+                    current = response.headers.get("Last-Modified", "")
+                partial.write_bytes(b"")
+                validator_file.write_text(current, encoding="utf-8")
             with partial.open(mode) as handle:
                 shutil.copyfileobj(response, handle, length=256 * 1024)
             if total and partial.stat().st_size != total:
@@ -124,3 +136,5 @@ def fetch_file(source, target, validate=None):
         partial.unlink()
         raise ValueError(f"资源格式不符 {source}")
     os.replace(partial, target)
+    if is_url(source):
+        validator_file.unlink(missing_ok=True)

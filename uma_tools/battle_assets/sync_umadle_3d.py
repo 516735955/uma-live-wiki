@@ -1,5 +1,6 @@
 """Index Umadle mini models and sync the selected public files."""
 
+from concurrent.futures import ThreadPoolExecutor
 import argparse
 import re
 import sys
@@ -137,13 +138,17 @@ def sync(args):
         chosen = variants + animations + index["props"]
     else:
         chosen = []
-    for row in chosen:
+    def download(row):
         target = args.out_dir / row["path"]
         try:
             fetch_file(row["source_url"], target, lambda f: valid_asset(f, target.suffix))
+            return 0
         except (OSError, ValueError) as error:
             print(f"同步失败 {row['path']}：{error}", file=sys.stderr)
-            failures += 1
+            return 1
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        failures += sum(executor.map(download, {row["path"]: row for row in chosen}.values()))
     assets = variants + animations + index["props"]
     for row in assets:
         target = args.out_dir / row["path"]

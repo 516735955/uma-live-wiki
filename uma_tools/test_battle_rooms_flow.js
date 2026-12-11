@@ -171,6 +171,7 @@ async function run(count) {
   assert.equal(room.status, "finished");
   assert.equal(room.roundHistory.length, count);
   assert.ok(room.lanes.every((l) => Number.isFinite(l.meters)));
+  assert.equal(room.phase, 'finished');
   assert.equal(
     (await host.request("room?room=" + room.code)).status,
     "finished",
@@ -179,6 +180,23 @@ async function run(count) {
 }
 (async () => {
   await listening;
+  const observer = client(), owner = client(), peer = client();
+  let stalled = await owner.request('rooms/create', { mode: 'chara-voice', count: 10 });
+  stalled = await action(owner, stalled, 'configure', { count: 30 });
+  assert.equal(stalled.goalMeters, 6000);
+  await peer.request('rooms/join', { room: stalled.code });
+  await action(peer, stalled, 'ready', { ready: true });
+  stalled = await action(owner, stalled, 'start');
+  const viewing = await observer.request('rooms/join', { room: stalled.code, spectator: true });
+  assert.equal(viewing.question.questionId, stalled.question.questionId);
+  await ready(observer, viewing);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    clock += 17_000;
+    stalled = await owner.request('room?room=' + stalled.code);
+  }
+  assert.equal(stalled.status, 'finished');
+  assert.equal(stalled.finishReason, 'audio_unavailable');
+  assert.equal(stalled.roundHistory.length, 0);
   const ten = await run(10),
     thirty = await run(30),
     practice = client();
@@ -190,6 +208,7 @@ async function run(count) {
   });
   assert.equal(room.ranked, false);
   assert.equal(room.players, 2);
+  room = await action(practice, room, 'configure', { count: 10 });
   room = await action(practice, room, "start");
   for (let i = 0; i < 10; i++) {
     await ready(practice, room);
