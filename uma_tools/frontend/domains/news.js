@@ -759,6 +759,7 @@ export function createNews(deps) {
       },
       { flush: "sync" },
     );
+    deps.watch(deps.navigationRevision, () => window.clearTimeout(newsSearchTimer), { flush: 'sync' });
     deps.watch(newsQuery, function () {
       if (!deps.restoringRoute) {
         newsPage.value = 1;

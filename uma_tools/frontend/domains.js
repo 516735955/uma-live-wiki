@@ -383,6 +383,7 @@ export function createDomains(env, racingFactory) {
           "clampLocalPages",
           "clearEntityDetails",
           "currentUrlPath",
+          "navigationRevision",
           "pushUrl",
           "restoringRoute",
         ],

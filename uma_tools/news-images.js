@@ -5,7 +5,8 @@ const path = require('path');
 const https = require('https');
 const crypto = require('crypto');
 const { ImageJobs } = require('./image-jobs');
-const { execFile } = require('child_process');
+const { createImageEncoder } = require('./image-encoder');
+const validateOriginal = createImageEncoder(process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3'));
 const identities = new Map(), accesses = new Map();
 function touchImage(file) {
   accesses.delete(file);
@@ -25,23 +26,12 @@ const verified = new Map();
 function verifyImageBytes(bytes) {
   const key = crypto.createHash('sha256').update(bytes).digest('hex');
   if (!verified.has(key)) {
-    const task = decodeImage(bytes);
+    const task = validateOriginal(bytes, 0, AbortSignal.timeout(10000));
     verified.set(key, task);
     task.catch(() => { if (verified.get(key) === task) verified.delete(key); });
     if (verified.size > 512) verified.delete(verified.keys().next().value);
   }
   return verified.get(key);
-}
-async function decodeImage(bytes) {
-  const python = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
-  const script = "import io,sys,warnings; from PIL import Image; Image.MAX_IMAGE_PIXELS=40000000; warnings.simplefilter('error', Image.DecompressionBombWarning); raw=sys.stdin.buffer.read(); Image.open(io.BytesIO(raw)).verify(); im=Image.open(io.BytesIO(raw)); im.seek(0); im.convert('RGBA').load()";
-  await new Promise((resolve, reject) => {
-    const child = execFile(python, ['-c', script], {
-      encoding: 'buffer', timeout: 10000, maxBuffer: 4 * 1024 * 1024,
-    }, error => error ? reject(error) : resolve());
-    child.stdin.on('error', () => {});
-    child.stdin.end(bytes);
-  });
 }
 async function fileIdentity(file, stat, read) {
   const key = file + ':' + stat.ino + ':' + stat.mtimeMs + ':' + stat.size;

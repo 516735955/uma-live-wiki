@@ -34,14 +34,21 @@ def serve_worker():
         if len(header) != 8:
             return
         width, size = struct.unpack('>II', header)
-        if not 0 < size <= 32 * 1024 * 1024 or width not in (160, 480, 960, 1440):
+        if not 0 < size <= 32 * 1024 * 1024 or width not in (0, 160, 480, 960, 1440):
             return
         raw = source.read(size)
         if len(raw) != size:
             return
         preview = io.BytesIO()
         try:
-            encode(raw, width, preview)
+            if width == 0:
+                with Image.open(io.BytesIO(raw)) as image:
+                    image.verify()
+                with Image.open(io.BytesIO(raw)) as image:
+                    image.convert("RGBA").load()
+                preview.write(b"1")
+            else:
+                encode(raw, width, preview)
         except (Image.UnidentifiedImageError, OSError):
             output.write(struct.pack('>I', 0))
         except (ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning):
