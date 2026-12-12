@@ -47,8 +47,12 @@ jobs:
         env:
           BROWSER_CHANNEL: chrome
         run: |
+          export UMA_BATTLE_ASSETS_DIR="$(mktemp -d)"
+          mkdir "$UMA_BATTLE_ASSETS_DIR/song"
+          ffmpeg -v error -f lavfi -i anullsrc=r=16000:cl=mono -t 14 "$UMA_BATTLE_ASSETS_DIR/song/silent.wav"
+          node -e 'const tracks = Object.fromEntries(require("./data/battle/song_pool.json").songs.slice(0,40).map(s => [s.track_id, {file:"song/silent.wav",duration_sec:14}]));require("fs").writeFileSync(process.env.UMA_BATTLE_ASSETS_DIR+"/song/index.json",JSON.stringify({tracks}))'
           node uma_tools/server.js 49262 . --no-crawl &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:49262/battle >/dev/null
-          node uma_tools/test_battle_browser.js
+          node uma_tools/test_battle_browser.js 49262 --room

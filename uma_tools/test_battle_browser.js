@@ -73,11 +73,44 @@ async function check(browser, width, height, count = 1) {
   await page.close();
 }
 
+async function checkRoom(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(20000);
+  await page.addInitScript(() => localStorage.setItem('uma.battle.profile.v1', JSON.stringify({ nickname: '训练员' })));
+  const button = name => page.getByRole('button', { name, exact: true });
+  await page.goto('http://localhost:' + (process.argv[2] || '49262') + '/battle');
+  await button('联机').click();
+  await button('歌曲').click();
+  await button('2秒').click();
+  const stream = page.waitForResponse(r => r.url().includes('/rooms/stream') && r.ok());
+  await page.locator('.bg-launch-cta').click();
+  await stream;
+  await button('邀请陪练').click();
+  await button('出闸开跑').click();
+  for (let n = 0; n < 10; n++) {
+    const choice = page.locator('.bg-choice:enabled').first();
+    await choice.waitFor();
+    await page.waitForTimeout(650);
+    const submitted = page.waitForResponse(r => r.url().includes('/rooms/action') &&
+      r.request().method() === 'POST' && r.request().postDataJSON().action === 'submit');
+    await choice.click();
+    assert.ok((await submitted).ok());
+  }
+  await page.locator('.bg-room-rv-row').nth(9).waitFor();
+  assert.equal(await page.locator('.bg-room-rv-row').count(), 10);
+  await button('退出').click();
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || undefined, args: ['--mute-audio'] });
   try {
     await check(browser, 1440, 900);
     await check(browser, 390, 844);
+    if (process.argv.includes('--room')) await checkRoom(browser);
   } finally { await browser.close(); }
   const mobile = await webkit.launch({ headless: true });
   try { await check(mobile, 390, 844, 10); }
