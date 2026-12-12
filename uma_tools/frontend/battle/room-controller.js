@@ -21,6 +21,8 @@ export function createRoomController({
   const roomFinishIntro = ref(false);
   const roomNeedsGesture = ref(false);
   const spectatorMuted = ref(false);
+  const botActionPending = ref(false);
+  const roomTimeLimits = [10, 5, 2];
   const roomCreate = reactive({ capacity: 6, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
   const nicknameError = ref('');
@@ -50,6 +52,12 @@ export function createRoomController({
     const me = roomState.value && (roomState.value.lanes || []).find(l => l.id === roomState.value.clientId);
     return Boolean(me?.ready);
   });
+  const roomHasBot = computed(() => Boolean(roomState.value?.hasBot || roomState.value?.lanes?.some(lane => lane.isBot)));
+  const canManageBot = computed(() => roomState.value?.status === 'waiting' &&
+    roomState.value.hostId === roomState.value.clientId && !botActionPending.value);
+  const canAddBot = computed(() => canManageBot.value && !roomHasBot.value &&
+    roomState.value.players < roomState.value.capacity);
+  const canRemoveBot = computed(() => canManageBot.value && roomHasBot.value);
 
   async function loadPublicRooms() {
     const request = ++listRequest;
@@ -432,6 +440,23 @@ export function createRoomController({
     } catch (e) { showToast(e.message || '操作失败'); return false; }
   }
 
+  async function setBot(enabled) {
+    if (!(enabled ? canAddBot.value : canRemoveBot.value)) return false;
+    botActionPending.value = true;
+    try {
+      applyRoomSnapshot(await api.setRoomBot(roomState.value.code, enabled));
+      return true;
+    } catch (error) {
+      showToast(error.message || '操作失败');
+      return false;
+    } finally {
+      botActionPending.value = false;
+    }
+  }
+
+  const addBot = () => setBot(true);
+  const removeBot = () => setBot(false);
+
   async function copyRoomInvite() {
     if (!roomState.value) return;
     const url = `${location.origin}/zh-Hans/music/battle?room=${roomState.value.code}`;
@@ -453,7 +478,7 @@ export function createRoomController({
 
   return {
     roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
-    roomFinishIntro,
+    roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,

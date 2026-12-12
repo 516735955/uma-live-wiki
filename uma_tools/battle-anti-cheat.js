@@ -1,12 +1,12 @@
-const { createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } = require('node:crypto');
+const { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } = require('node:crypto');
 const { fail, songAnswer } = require('./battle-store');
 
 const tokenLifetime = 120_000;
 const networkGrace = 750;
-const audioLoadGrace = 8000;
 const minimumAnswerMs = 180;
+const practiceTokenLifetime = 30 * 60_000;
 const randomId = () => randomBytes(18).toString('base64url');
-const answerLimit = config => config.timeLimit + (config.answerMode === 'blind' ? 10 : 0);
+const answerLimit = config => config.timeLimit === 0 ? 0 : config.timeLimit + (config.answerMode === 'blind' ? 10 : 0);
 
 function shuffle(items) {
   const copies = [...items];
@@ -22,6 +22,19 @@ function playbackWindow(row, config) {
   const listenSec = config.timeLimit;
   let startSec = 0;
   const sample = (first, last) => first + (last - first) * randomInt(1_000_000) / 1_000_000;
+  if (listenSec === 0) {
+    if (config.mode === 'chara-voice') return { startSec: 0, durationSec: row.durationSec, playToEnd: true };
+    const durationSec = Number(row.durationSec) || (row.lyrics.at(-1)?.t ?? 0);
+    if (config.mode === 'song') {
+      const first = Math.max(0, Number(row.firstAudibleSec) || 0);
+      if (!(durationSec > first)) return null;
+      startSec = sample(first, Math.max(first, durationSec * 0.65));
+    } else {
+      const [first, last] = row.activeSegments[0];
+      startSec = sample(first, last);
+    }
+    return { startSec, durationSec: durationSec || null, playToEnd: true };
+  }
   if (config.mode === 'chara-solo') {
     const candidates = (row.activeSegments || []).filter(([first, last]) => last - first > listenSec);
     if (!candidates.length) return null;
@@ -33,7 +46,7 @@ function playbackWindow(row, config) {
     if (!(end - first > listenSec)) return null;
     startSec = sample(first, Math.max(first, end - config.timeLimit - 3));
   } else if (config.mode === 'chara-voice') {
-    if (!(row.durationSec >= listenSec)) return null;
+    if (!(row.durationSec > listenSec)) return null;
     startSec = sample(0, row.durationSec - listenSec);
   }
   return { startSec: Math.round(startSec * 1000) / 1000, durationSec, listenSec };
@@ -95,7 +108,7 @@ function createDeck(rows, config, extraAnswers = []) {
   const sourceRows = config.mode === 'chara-solo'
     ? rows.filter(row => eligibleGroups.has(groupKey(row)))
     : rows.filter(row => config.mode === 'chara-voice'
-      ? row.durationSec >= config.timeLimit
+      ? config.timeLimit === 0 || row.durationSec > config.timeLimit
       : playbackWindow(row, config));
   if (!sourceRows.length) fail(409, 'pool_unavailable');
   let bag = [];
@@ -138,10 +151,33 @@ function createDeck(rows, config, extraAnswers = []) {
 
 function createGuard({ now, audit }) {
   const secret = randomBytes(32);
+  const streamKey = randomBytes(32);
   const capabilities = new Map();
   const traffic = new Map();
   const sign = key => createHmac('sha256', secret).update(key).digest('base64url');
   const anonymize = ip => createHash('sha256').update(secret).update(ip).digest('hex').slice(0, 20);
+
+  function seal(key) {
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', streamKey, iv);
+    const encrypted = Buffer.concat([cipher.update(key), cipher.final()]);
+    return 'p.' + Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+  }
+
+  function tokenKey(token) {
+    if (/^p\.[\w-]{70}$/.test(token ?? '')) {
+      try {
+        const data = Buffer.from(token.slice(2), 'base64url');
+        if (data.toString('base64url') !== token.slice(2)) return null;
+        const decipher = createDecipheriv('aes-256-gcm', streamKey, data.subarray(0, 12));
+        decipher.setAuthTag(data.subarray(12, 28));
+        return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString();
+      } catch { return null; }
+    }
+    if (!/^[\w-]{24}\.[\w-]{43}$/.test(token ?? '')) return null;
+    const [key, signed] = token.split('.');
+    return timingSafeEqual(Buffer.from(signed), Buffer.from(sign(key))) ? key : null;
+  }
 
   function limited(key, max, span) {
     const at = now();
@@ -168,16 +204,21 @@ function createGuard({ now, audit }) {
 
   function mint(round, source, required, replay = false, startSec = round.question.startSec) {
     const key = randomId();
+    const { playToEnd, durationSec } = round.question;
     capabilities.set(key, { round, source, required, replay, startSec,
-      durationSec: replay ? Math.max(8, round.question.durationSec) : round.question.durationSec,
-      expires: now() + tokenLifetime });
+      playToEnd, durationSec: replay && !playToEnd ? Math.max(8, durationSec) : durationSec,
+      expires: now() + (playToEnd ? practiceTokenLifetime : tokenLifetime) });
     if (!replay) round.capabilities.set(required, key);
-    return key + '.' + sign(key);
+    return playToEnd ? seal(key) : key + '.' + sign(key);
   }
 
   function reveal(round, detail) {
     if (!round.consumed) fail(409, 'round_still_open');
-    return detail(round.config.mode, round.question, (source, startSec) => mint(round, source, null, true, startSec));
+    const mintReplay = (source, startSec) => mint(round, source, null, true, startSec);
+    const result = detail(round.config.mode, round.question, mintReplay);
+    const backing = round.question.picked.find(row => row.oke)?.oke;
+    if (round.question.playToEnd && backing) result.okeToken = mintReplay(backing, round.question.startSec);
+    return result;
   }
 
   function issue(question, config, owner, nonce, dormant = false) {
@@ -191,6 +232,7 @@ function createGuard({ now, audit }) {
       answerLimitSec: round.answerLimitMs / 1000,
       ...(okeToken ? { okeToken: mint(round, okeToken, null) } : {}),
       startSec: question.startSec, durationSec: question.durationSec,
+      ...(question.playToEnd ? { playToEnd: true } : {}),
     };
     if (!dormant) activate(round);
     return round;
@@ -204,14 +246,14 @@ function createGuard({ now, audit }) {
     round.issuedAt = at;
     for (const key of round.capabilities.values()) {
       const grant = capabilities.get(key);
-      if (grant) grant.expires = round.issuedAt + tokenLifetime;
+      if (grant) grant.expires = round.issuedAt + (grant.playToEnd ? practiceTokenLifetime : tokenLifetime);
     }
     Object.assign(round.public, { issuedAt: round.issuedAt, deadlineAt: hardDeadline(round) });
     return round;
   }
 
   function hardDeadline(round) {
-    return round.issuedAt + round.answerLimitMs + networkGrace;
+    return round.answerLimitMs === 0 ? null : round.issuedAt + round.answerLimitMs + networkGrace;
   }
 
   function prepared(round) {
@@ -254,14 +296,19 @@ function createGuard({ now, audit }) {
       fail(409, 'stale_round');
     }
     const tokens = round.question.picked.map(row => mint(round, row.source, null, true, round.question.startSec));
-    return { audioToken: tokens[0], audioTokens: tokens };
+    const backing = round.question.picked.find(row => row.oke)?.oke;
+    return { audioToken: tokens[0], audioTokens: tokens, ...(round.question.playToEnd ? {
+      playToEnd: true, startSec: round.question.startSec, durationSec: round.question.durationSec,
+      ...(backing ? { okeToken: mint(round, backing, null, true) } : {}),
+    } : {}) };
   }
 
   function renew(round, input) {
     const at = now();
     const anchored = round?.anchors.size === round?.question.correct.length;
-    const anchorExpired = anchored && (at - Math.max(...round.anchors.values())) > round.answerLimitMs + networkGrace;
-    if (!round || round.issuedAt === null || round.consumed || at > round.issuedAt + tokenLifetime || anchorExpired ||
+    const timed = round?.answerLimitMs > 0;
+    const anchorExpired = timed && anchored && (at - Math.max(...round.anchors.values())) > round.answerLimitMs + networkGrace;
+    if (!round || round.issuedAt === null || round.consumed || (timed && at > round.issuedAt + tokenLifetime) || anchorExpired ||
         input.questionId !== round.question.id || input.roundNonce !== round.nonce) fail(409, 'stale_round');
     const sources = new Map(round.question.picked.map((row, index) => [index, row.source]));
     const backing = round.question.picked.find(row => row.oke)?.oke;
@@ -285,12 +332,8 @@ function createGuard({ now, audit }) {
 
   function claim(token, owner, { prefetch, play, buffered } = {}) {
     if (limited('stream:' + owner.ip, 360, 60_000)) fail(429, 'rate_limited');
-    if (!/^[\w-]{24}\.[\w-]{43}$/.test(token ?? '')) {
-      flag(owner, 'invalid_audio_token');
-      fail(403, 'invalid_audio_token');
-    }
-    const [key, signed] = token.split('.');
-    if (!timingSafeEqual(Buffer.from(signed), Buffer.from(sign(key)))) {
+    const key = tokenKey(token);
+    if (!key) {
       flag(owner, 'invalid_audio_token');
       fail(403, 'invalid_audio_token');
     }
@@ -308,13 +351,13 @@ function createGuard({ now, audit }) {
       // A failed transfer must be retryable before ready.  The token remains
       // valid until its normal expiry and readiness still requires a byte.
       grant.prefetchRequested = true;
-    } else if (!grant.replay) {
+    } else if (!grant.replay && !grant.playToEnd) {
       capabilities.delete(key);
     }
     return {
       source: grant.source,
-      startSec: grant.startSec, durationSec: grant.durationSec,
-      buffered: !loadingAhead && play && buffered && grant.prefetched,
+      startSec: grant.startSec, durationSec: grant.durationSec, playToEnd: grant.playToEnd,
+      buffered: !grant.playToEnd && !loadingAhead && play && buffered && grant.prefetched,
       onFirstByte() {
         if (loadingAhead) {
           grant.prefetched = true;
@@ -354,17 +397,18 @@ function createGuard({ now, audit }) {
     // An empty answer is the timer's timeout signal. Once the listening
     // window itself has elapsed, accept it immediately and record the exact
     // configured duration; transport grace applies only to answer packets.
-    const expired = !picked.length
+    const timed = round.answerLimitMs > 0;
+    const expired = timed && (!picked.length
       ? (anchored ? measuredMs >= round.answerLimitMs : at >= round.issuedAt + round.answerLimitMs)
-      : (anchored ? measuredMs > round.answerLimitMs + networkGrace : at > hardDeadline(round));
+      : (anchored ? measuredMs > round.answerLimitMs + networkGrace : at > hardDeadline(round)));
     const elapsedMs = !picked.length && expired ? round.answerLimitMs : measuredMs;
     if (!picked.length && !expired) fail(409, 'round_still_open');
     round.consumed = true;
     revoke(round);
-    const rejection = !picked.length ? null : !anchored ? 'audio_required' : elapsedMs < minimumAnswerMs ?
-      'answer_too_fast' : expired ? 'answer_late' : null;
+    const rejection = !picked.length ? null : !anchored ? 'audio_required' :
+      timed && elapsedMs < minimumAnswerMs ? 'answer_too_fast' : expired ? 'answer_late' : null;
     if (rejection && rejection !== 'answer_late') flag(owner, rejection, { elapsedMs }, run);
-    if (picked.length && !rejection && run) {
+    if (timed && picked.length && !rejection && run) {
       run.fastTimes = elapsedMs < 350 ? [...(run.fastTimes ?? []), elapsedMs].slice(-5) : [];
       if (run.fastTimes.length === 5 && Math.max(...run.fastTimes) - Math.min(...run.fastTimes) <= 20) {
         flag(owner, 'mechanical_timing', { elapsedMs }, run);

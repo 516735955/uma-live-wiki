@@ -69,6 +69,7 @@ function mergeProfile(previous = {}, next = {}) {
 }
 
 function recordRound(profile, id, result, config) {
+  if (config.timeLimit === 0 || config.practice) return profile;
   const stats = profile.stats;
   if (stats.roundIds?.includes(id)) return profile;
   stats.roundIds = [...(stats.roundIds || []), id].slice(-200);

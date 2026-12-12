@@ -110,11 +110,32 @@ export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', 
   return { offset: start + selected.offset, duration: Math.min(seconds, selected.length * step, duration - selected.offset) };
 }
 
+function waitForMedia(element, event, ready, signal) {
+  signal.throwIfAborted();
+  if (ready()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const finish = error => {
+      element.removeEventListener(event, loaded);
+      element.removeEventListener('error', failed);
+      signal.removeEventListener('abort', cancelled);
+      if (error) reject(error);
+      else resolve();
+    };
+    const loaded = () => { if (ready()) finish(); };
+    const failed = () => finish(new Error('流式音频加载失败'));
+    const cancelled = () => finish(signal.reason);
+    element.addEventListener(event, loaded);
+    element.addEventListener('error', failed);
+    signal.addEventListener('abort', cancelled, { once: true });
+  });
+}
+
 export class BattleAudioEngine {
   constructor({ context, fetcher = globalThis.fetch?.bind(globalThis), maxBytes = 64 * 1024 * 1024,
-    maxEntries = 12, ttlMs = 60_000 } = {}) {
+    maxEntries = 12, ttlMs = 60_000, createMedia = () => new Audio() } = {}) {
     this.context = context;
     this.fetcher = fetcher;
+    this.createMedia = createMedia;
     this.maxBytes = maxBytes;
     this.maxEntries = maxEntries;
     this.ttlMs = ttlMs;
@@ -173,7 +194,8 @@ export class BattleAudioEngine {
     for (const url of urls) void this.load(url, true).catch(() => {});
   }
 
-  async prepare({ tracks, oke, seconds }, onProgress) {
+  async prepare({ tracks, oke, seconds, playToEnd }, onProgress) {
+    if (playToEnd) return;
     const prepared = new Map();
     this.prepared = prepared;
     let ready = 0;
@@ -280,8 +302,10 @@ export class BattleAudioEngine {
     return { buffer, signedStart: entry?.startSec, sliced: entry?.sliced, activation: entry?.activation };
   }
 
-  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, prepared = false } = {}) {
+  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, prepared = false,
+    playToEnd = false, startSec = 0, expectedDuration, onProgress, onError } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
+    if (playToEnd) return this.playStream({ tracks, oke, startSec, expectedDuration, onEnded, onProgress, onError });
     this.resetPlayback(new Set([...tracks, oke]));
     const revision = this.revision;
     const context = this.ensureContext();
@@ -301,11 +325,11 @@ export class BattleAudioEngine {
     if (revision !== this.revision) return null;
     const buffers = audio.map(track => track.buffer);
     const primary = audio[0];
-    const startSec = primary.sliced ? 0 : primary.signedStart ?? 0;
+    const signedStart = primary.sliced ? 0 : primary.signedStart ?? 0;
     const { offset, duration } = segment === 'window'
-      ? { offset: startSec + elapsedSec, duration: Math.min(seconds, ...buffers.map(buffer => buffer.duration - startSec)) - elapsedSec }
+      ? { offset: signedStart + elapsedSec, duration: Math.min(seconds, ...buffers.map(buffer => buffer.duration - signedStart)) - elapsedSec }
       : selectAudibleSegment(buffers, {
-        seconds, segment: primary.signedStart == null ? segment : 'intro', random, startSec,
+        seconds, segment: primary.signedStart == null ? segment : 'intro', random, startSec: signedStart,
       });
     if (elapsedSec >= seconds) return null;
     if (!(duration > 0)) throw new Error('音频片段时长无效');
@@ -366,10 +390,125 @@ export class BattleAudioEngine {
     return revision === this.revision ? { offset, duration, startsAt: when } : null;
   }
 
+  async playStream({ tracks, oke, startSec, expectedDuration, onEnded, onProgress, onError }) {
+    this.resetPlayback();
+    const revision = this.revision;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const media = [...tracks, ...(oke ? [oke] : [])].map(() => this.createMedia());
+    const vocals = media.slice(0, tracks.length);
+    const backing = oke ? media.at(-1) : null;
+    const playing = { controller, media, sources: [], nodes: [], backing };
+    this.playing = playing;
+    const timeout = setTimeout(() => controller.abort(new Error('流式音频准备超时')), 12_000);
+    try {
+      // Native playback remains available when the Web Audio graph or CORS is unavailable.
+      let context;
+      try {
+        const graph = this.ensureContext();
+        if (graph.state === 'running') context = graph;
+      } catch { /* Native playback also works without Web Audio. */ }
+      signal.throwIfAborted();
+      await Promise.all(media.map(async (element, index) => {
+        const url = [...tracks, oke][index];
+        element.preload = 'metadata';
+        const metadata = async () => {
+          element.src = url;
+          await waitForMedia(element, 'loadedmetadata', () => element.readyState >= 1, signal);
+        };
+        element.crossOrigin = 'anonymous';
+        let useGraph = Boolean(context?.createMediaElementSource);
+        try { await metadata(); }
+        catch (error) {
+          signal.throwIfAborted();
+          const location = globalThis.location;
+          const crossOrigin = location && new URL(url, location.href).origin !== location.origin;
+          if (!crossOrigin) throw error;
+          element.removeAttribute('crossorigin');
+          useGraph = false;
+          await metadata();
+        }
+        if (expectedDuration > 0 && element.duration < expectedDuration - 2) throw new Error('完整音频暂不可用');
+        if (element === backing && element.duration <= startSec) { element.currentTime = element.duration; return; }
+        if (!(element.duration > startSec)) throw new Error('流式音频起点超出范围');
+        if (startSec > 0) {
+          element.currentTime = startSec;
+          await waitForMedia(element, 'seeked', () => !element.seeking, signal);
+        }
+        if (useGraph) {
+          try {
+            const source = context.createMediaElementSource(element);
+            playing.nodes.push(source);
+            if (element === backing) {
+              const level = context.createGain();
+              level.gain.value = this.okeVolume;
+              level.connect(this.analyser);
+              playing.nodes.push(level);
+              playing.okeGain = level;
+              source.connect(level);
+            } else if (vocals.length === 2 && context.createStereoPanner) {
+              const panner = context.createStereoPanner();
+              panner.pan.value = index === 0 ? -0.35 : 0.35;
+              panner.connect(this.analyser);
+              playing.nodes.push(panner);
+              source.connect(panner);
+            } else source.connect(this.analyser);
+          } catch { /* Native playback covers unsupported media nodes. */ }
+        }
+      }));
+      signal.throwIfAborted();
+      if (backing && !playing.okeGain) backing.volume = this.okeVolume;
+      const clock = vocals.reduce((longest, element) => element.duration > longest.duration ? element : longest);
+      const duration = clock.duration - startSec;
+      const update = () => {
+        const positionSec = Math.max(0, clock.currentTime - startSec);
+        for (const element of media) {
+          if (element !== clock && !element.paused && !element.ended && !element.seeking && clock.currentTime < element.duration &&
+              Math.abs(element.currentTime - clock.currentTime) > 0.2) element.currentTime = clock.currentTime;
+        }
+        onProgress?.({ positionSec, durationSec: duration, progress: Math.min(1, positionSec / duration) });
+      };
+      const ended = () => {
+        if (!vocals.every(element => element.ended)) return;
+        this.disconnectPlayback();
+        onProgress?.({ positionSec: duration, durationSec: duration, progress: 1 });
+        onEnded?.();
+      };
+      clock.addEventListener('timeupdate', update, { signal });
+      for (const element of vocals) element.addEventListener('ended', ended, { signal });
+      const aborted = new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+      await Promise.race([this.setStreamPaused(false), aborted]);
+      for (const element of media) {
+        element.addEventListener('error', () => {
+          this.disconnectPlayback();
+          onError?.(new Error('流式音频播放中断'));
+        }, { signal });
+      }
+      update();
+      return { offset: startSec, duration };
+    } catch (error) {
+      if (revision !== this.revision) return null;
+      this.stop();
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async setStreamPaused(paused) {
+    const media = this.playing?.media;
+    if (!media) return false;
+    if (paused) media.forEach(element => element.pause());
+    else await Promise.all(media.filter(element => !element.ended && element.currentTime < element.duration)
+      .map(element => element.play()));
+    return true;
+  }
+
   setOkeVolume(value) {
     this.okeVolume = Math.min(1, Math.max(0, Number(value) || 0));
     const gain = this.playing?.okeGain?.gain;
     if (gain) gain.setTargetAtTime(this.okeVolume, this.context.currentTime, 0.015);
+    else if (this.playing?.backing) this.playing.backing.volume = this.okeVolume;
   }
 
   getFrequencyData(target = new Uint8Array(this.analyser?.frequencyBinCount ?? 0)) {
@@ -403,6 +542,12 @@ export class BattleAudioEngine {
     const playing = this.playing;
     this.playing = null;
     if (!playing) return;
+    playing.controller?.abort();
+    for (const element of playing.media ?? []) {
+      element.pause();
+      element.removeAttribute('src');
+      element.load();
+    }
     for (const source of playing.sources) {
       source.onended = null;
       try { source.stop(); } catch { /* The source may have ended already. */ }

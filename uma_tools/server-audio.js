@@ -140,8 +140,13 @@ exports.createService = function (deps) {
         res.writeHead(404);
         return res.end('recording not in catalog');
       }
-      selected = await deps.neteaseAudio.lookup(id, quality, track.duration, info, info && params.get('levels') === '1').catch(() => null);
+      const expectedDuration = track.duration || (options.playToEnd ? Math.round(options.durationSec * 1000) || 0 : 0);
+      selected = await deps.neteaseAudio.lookup(id, quality, expectedDuration, info, info && params.get('levels') === '1').catch(() => null);
       if (res.destroyed) return;
+      if (options.playToEnd && selected?.status === 'preview') {
+        res.writeHead(404, { 'Cache-Control': 'private, no-store' });
+        return res.end('recording unavailable');
+      }
       const fallback = ['auto', 'exhigh'].includes(quality) && isAllowedAudioUrl(track.url) ? track.url : '';
       if (info) {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -208,6 +213,13 @@ exports.createService = function (deps) {
             return;
           }
           const ct = String(r.headers["content-type"] || "");
+          if (options.playToEnd && req.headers.range && r.statusCode === 416 && r.headers["content-range"]) {
+            clearTimeout(deadline);
+            r.resume();
+            res.writeHead(416, { 'Cache-Control': 'private, no-store', 'Content-Range': r.headers['content-range'],
+              'Accept-Ranges': r.headers['accept-ranges'] || 'bytes' });
+            return res.end();
+          }
           const isAudio = /audio\//i.test(ct) || /octet-stream/i.test(ct);
           const bad =
             ![200, 206].includes(r.statusCode) || !isAudio;
@@ -247,7 +259,8 @@ exports.createService = function (deps) {
           if (r.headers["content-type"])
             h["Content-Type"] = options.privateStream ? ct.split(';', 1)[0] : r.headers["content-type"];
           else h["Content-Type"] = "application/octet-stream";
-          h["Accept-Ranges"] = r.headers["accept-ranges"] || "bytes";
+          if (r.headers["accept-ranges"] || !options.playToEnd || r.statusCode === 206)
+            h["Accept-Ranges"] = r.headers["accept-ranges"] || "bytes";
           if (r.headers["content-length"])
             h["Content-Length"] = r.headers["content-length"];
           if (r.headers["content-range"])

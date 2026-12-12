@@ -15,6 +15,7 @@ const { createAccountService } = require('./server-account');
 const { solveAccountChallenge } = require('./account-challenge');
 const { createStore } = require('./battle-store');
 const { createGuard } = require('./battle-anti-cheat');
+const { formatMarginLabel, distanceFor } = require('./battle-rooms');
 const { createService: createStatic } = require('./server-static');
 const zlib = require('node:zlib');
 
@@ -51,12 +52,24 @@ const proxy = createAudioProxy({
     },
   },
   catalogAudioTrack: async id => ({ url: 'https://music.126.net/' + id }),
-  neteaseAudio: { lookup: async () => null },
+  neteaseAudio: { lookup: async id => id === '9999' ? { status: 'preview', url: 'https://music.126.net/' + id } : null },
 });
 const upstream = http.createServer((req, res) => {
   const id = req.url.slice(1);
   const file = id === '9000' && path.join(assets, 'slice.wav');
   const bytes = file ? fs.readFileSync(file) : Buffer.from('s' + id.at(-1) + ':opaque-upstream');
+  const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+  if (match) {
+    const start = Number(match[1]);
+    const end = match[2] ? Math.min(Number(match[2]), bytes.length - 1) : bytes.length - 1;
+    const headers = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes' };
+    if (start > end) {
+      res.writeHead(416, { ...headers, 'Content-Range': 'bytes */' + bytes.length });
+      return res.end();
+    }
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${bytes.length}`, 'Content-Length': end - start + 1 });
+    return res.end(bytes.subarray(start, end + 1));
+  }
   res.writeHead(200, { 'Content-Type': file ? 'audio/wav' : 'audio/mpeg', 'Content-Length': bytes.length });
   res.end(bytes);
 }).listen(0, '127.0.0.1');
@@ -145,7 +158,8 @@ function client() {
     return data;
   }
   async function audio(tok, headers = {}, status = 200, query = '') {
-    const res = await raw('/api/battle/stream?tok=' + encodeURIComponent(tok) + query, { headers });
+    const streamPath = tok.startsWith('p.') ? '/api/battle/audio/' : '/api/battle/stream?tok=';
+    const res = await raw(streamPath + encodeURIComponent(tok) + query, { headers });
     const bytes = Buffer.from(await res.arrayBuffer());
     assert.equal(res.status, status, bytes.toString());
     assert.match(res.headers.get('cache-control'), /no-store/);
@@ -325,6 +339,12 @@ async function testRoutesAndPools(recordedSongs) {
     creators: [{ id: 'creator1', name: '作家', role: 'composer' }],
     live_events: [{ id: 'event1', title: '演出', date: '2024-01-01' }],
     track_id: '999' + suffix,
+    relations: [
+      { kind: 'character', id: 'c' + suffix, label: '角色' + suffix, avatar: '/avatars/c' + suffix + '.png' },
+      { kind: 'voice', id: 'va1', label: '声优' },
+      { kind: 'song', id: 's' + suffix, label: '歌曲详情 ↗' },
+      { kind: 'album', id: 'album1', label: '专辑详情 ↗' },
+    ],
   };
   if (lastResult.detail.cover_preview) expectedSongDetail.cover_preview = lastResult.detail.cover_preview;
   assert.deepEqual(lastResult.detail, expectedSongDetail);
@@ -374,12 +394,13 @@ async function testSolo() {
       tick();
       run = await soloAnswer(who, run, round ? [opposite(answers[0])] : answers);
       if (!round) {
-        const { replayToken, characters, av, label, main, sub, ...detail } = run.lastResult.detail;
+        const { replayToken, characters, relations, av, label, main, sub, ...detail } = run.lastResult.detail;
         const suffix = answers[0].slice(1);
         assert.deepEqual(detail, { japanese: '台詞' + suffix, chinese: '台词' + suffix,
           category: 'story', character_id: answers[0], voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1' });
         assert.deepEqual(characters, [{ character_id: answers[0], label, av, main, sub,
           voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1' }]);
+        assert.deepEqual(relations.map(({ kind, id }) => [kind, id]), [['character', answers[0]], ['voice', 'va1']]);
         await client().audio(replayToken, {}, 403);
         assert.equal((await who.audio(replayToken, { Range: 'bytes=0-1' }, 206)).bytes.toString(), answers[0]);
         assert.equal((await who.audio(replayToken)).bytes.toString(), answers[0] + ':private-audio');
@@ -415,13 +436,16 @@ async function testSolo() {
     const answers = await identify(who, chorus.question);
     tick();
     chorus = await soloAnswer(who, chorus, [...answers].reverse());
-    const { compareOptions, characters, label, av, main, sub, ...detail } = chorus.lastResult.detail;
+    const { compareOptions, characters, relations, label, av, main, sub, ...detail } = chorus.lastResult.detail;
     assert.deepEqual(detail, { live_id: '1001', song_id: 'secret-song', song_title: '测试曲',
       character_id: answers[0], voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1' });
     assert.deepEqual(characters, answers.map(id => ({
       character_id: id, label: charactersById.get(id).zh, av: charactersById.get(id).av, main, sub,
       voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1',
     })));
+    assert.deepEqual(relations.filter(entry => entry.kind === 'character').map(entry => entry.id), answers);
+    assert.equal(relations.filter(entry => entry.kind === 'voice').length, 1);
+    assert.equal(relations.some(entry => entry.kind === 'song'), false);
     assert.deepEqual(compareOptions.map(({ id, label }) => ({ id, label })), options);
     if (!round) {
       for (const { id, audioToken } of compareOptions) {
@@ -482,7 +506,7 @@ function testModelRoster() {
   const boot = store.bootstrap();
   for (const actual of [boot.umaRoster.map(row => row.id), boot.models.map(row => row.characterId),
     store.umaAnswers().map(row => row.id), ...['chara-solo', 'chara-voice'].map(mode => {
-      const pool = store.pool({ mode, timeLimit: 10, filters: {} });
+      const pool = store.pool({ mode, timeLimit: mode === 'chara-voice' ? 0 : 10, filters: {} });
       if (mode === 'chara-voice') assert.ok(pool.every(row => row.durationSec === null));
       return pool.map(row => row.id);
     })]) {
@@ -493,7 +517,7 @@ function testModelRoster() {
 async function testVoiceTiming() {
   tick(130_000);
   const store = createStore(dataDir, { assetsDir: assets, allowSmallModelCatalog: true });
-  for (const [timeLimit, durations] of [[2, [2, 5, 10, 16]], [5, [5, 10, 16]], [10, [10, 16]]]) {
+  for (const [timeLimit, durations] of [[0, [2, 5, 10, 16]], [2, [5, 10, 16]], [5, [10, 16]], [10, [16]]]) {
     assert.deepEqual(store.pool({ mode: 'chara-voice', timeLimit, filters: {} }).map(row => row.durationSec), durations);
   }
   const who = client();
@@ -503,8 +527,8 @@ async function testVoiceTiming() {
     assert.equal(run.question.deadlineAt - run.question.issuedAt, (timeLimit + 10) * 1000 + 750);
     const answers = await identify(who, run.question);
     const duration = [2, 5, 10, 16][Number(answers[0][1]) - 1];
-    if (duration === timeLimit) assert.equal(run.question.startSec, 0);
-    else assert.ok(run.question.startSec >= 0 && run.question.startSec <= duration - timeLimit);
+    assert.ok(duration > timeLimit);
+    assert.ok(run.question.startSec >= 0 && run.question.startSec <= duration - timeLimit);
     const elapsed = (timeLimit + 5) * 1000;
     tick(elapsed);
     await soloAnswer(who, run, [], 409);
@@ -693,11 +717,15 @@ async function testRace() {
         await guest.audio(token, {}, 403);
         assert.equal((await host.audio(token)).bytes.toString(), firstAnswers[0] + ':private-audio');
       }
-      assert.equal(state.lastRound.outcomes.find(item => item.id === room.clientId).meters, round >= 3 ? 231 : 196);
+      const expectedMeters = round >= 3 ? 225.88 : 225.28;
+      assert.equal(state.lastRound.outcomes.find(item => item.id === room.clientId).meters, expectedMeters);
       assert.equal(state.lanes[0].place, 1);
-      assert.equal(state.lanes[0].deltaMeters, round >= 3 ? 231 : 196);
+      assert.equal(state.lanes[0].deltaMeters, expectedMeters);
       assert.equal(state.lanes[0].spurt, round >= 3);
-      assert.equal(state.lanes[1].behindLengths, state.lanes[0].meters / 2.5);
+      const gap = Math.round((state.lanes[0].meters - state.lanes[1].meters) * 100) / 100;
+      assert.equal(state.lanes[1].behindLengths, gap / 2.5);
+      assert.equal(state.lanes[1].behindLabel, formatMarginLabel(gap));
+      assert.ok(state.lanes[0].meters < state.goalMeters);
     }
     assert.equal(state.status, 'finished');
     assert.equal(state.winner, room.clientId);
@@ -755,6 +783,165 @@ async function testPrefetch() {
   run = await soloAnswer(who, run, [run.question.options[0].id]);
   assert.equal(run.lastResult.rejection, 'audio_required');
   await who.request('solo/finish', { runId: run.runId, abandon: true });
+}
+
+async function testPracticeStreams(recordedSongs) {
+  tick(130_000);
+  const who = client();
+  const outsider = client();
+  let practice = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 0, answerMode: 'blind', clock: 'ready' });
+  assert.equal(practice.practice, true);
+  assert.equal(practice.ranked, false);
+  assert.equal(practice.nextPrefetch, null);
+  const ranked = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 10 });
+  assert.equal(ranked.ranked, true);
+  const chorus = await who.request('solo/start', { mode: 'chara-solo', play: 'race', timeLimit: 0 });
+  assert.equal((await who.request('solo/state?runId=' + ranked.runId)).ranked, true);
+  assert.equal(chorus.question.audioTokens.length, 2);
+  assert.ok((chorus.question.startSec >= 5 && chorus.question.startSec < 16) ||
+    (chorus.question.startSec >= 30 && chorus.question.startSec < 40));
+  assert.equal((await who.audio(chorus.question.okeToken, { Range: 'bytes=0-5' }, 206)).bytes.toString(), 'accomp');
+  const duet = await identify(who, chorus.question);
+  await soloAnswer(who, chorus, duet);
+  const duetReplay = await who.request('solo/replay', { runId: chorus.runId, ...payload(chorus.question, []) });
+  assert.equal(duetReplay.playToEnd, true);
+  assert.equal(duetReplay.startSec, chorus.question.startSec);
+  assert.equal((await who.audio(duetReplay.okeToken)).bytes.toString(), 'accompaniment');
+  assert.equal(duetReplay.audioTokens.length, 2);
+  const voiceDurations = new Set();
+  for (let i = 0; i < 10; i++) {
+    const q = practice.question;
+    assert.equal(q.deadlineAt, null);
+    assert.equal(q.answerLimitSec, 0);
+    assert.equal(q.startSec, 0);
+    assert.equal(q.playToEnd, true);
+    assert.match(q.audioToken, /^p\.[\w-]{70}$/);
+    assert.equal(q.options.length, 0);
+    voiceDurations.add(q.durationSec);
+    const start = await who.audio(q.audioToken, { Range: 'bytes=0-1' }, 206);
+    const tail = await who.audio(q.audioToken, { Range: 'bytes=2-' }, 206);
+    const full = await who.audio(q.audioToken);
+    assert.deepEqual(Buffer.concat([start.bytes, tail.bytes]), full.bytes);
+    assert.equal(full.res.headers.get('x-battle-sliced'), null);
+    const answer = full.bytes.toString().split(':')[0];
+    if (i === 0) {
+      await outsider.audio(q.audioToken, {}, 403);
+      const replacement = q.audioToken[2] === 'A' ? 'B' : 'A';
+      await who.audio(q.audioToken.slice(0, 2) + replacement + q.audioToken.slice(3), {}, 403);
+      tick(150_000);
+      await who.audio(q.audioToken, { Range: 'bytes=0-1' }, 206);
+      await soloAnswer(who, practice, [], 409);
+    }
+    practice = await soloAnswer(who, practice, [answer]);
+    assert.equal(practice.lastResult.correct, true);
+    assert.equal(practice.lastResult.timedOut, false);
+    assert.equal(practice.score, 500 * (i + 1));
+    await who.audio(q.audioToken, {}, 403);
+    if (i === 0) await who.audio(practice.lastResult.replayTokens[0]);
+  }
+  assert.deepEqual([...voiceDurations].sort((a, b) => a - b), [2, 5, 10, 16]);
+  const done = await who.request('solo/finish', { runId: practice.runId });
+  assert.equal(done.recorded, false);
+  assert.equal(done.rankRow, null);
+  assert.deepEqual((await who.request('leaderboard?timeLimit=0&mode=chara-voice')).rows, []);
+
+  const manifest = path.join(manifests, 'song_pool.json');
+  const originPool = fs.readFileSync(manifest);
+  const sliceDir = path.join(assets, 'song');
+  fs.mkdirSync(sliceDir);
+  fs.writeFileSync(path.join(sliceDir, 'slice.mp3'), 'legacy-slice-fixture');
+  fs.writeFileSync(path.join(sliceDir, 'index.json'), JSON.stringify({ tracks: Object.fromEntries(recordedSongs.map(row =>
+    [row.track_id, { file: 'song/slice.mp3', duration_sec: 12, first_audible_sec: 0 }])) }));
+  try {
+    fs.writeFileSync(manifest, JSON.stringify([...recordedSongs,
+      { ...recordedSongs[0], song_id: 'marked', track_id: '9998', year: '2025', preview: true },
+      { ...recordedSongs[0], song_id: 'upstream-preview', track_id: '9999', year: '2026' }]));
+    let song = await who.request('solo/start', { mode: 'song', timeLimit: 0, filters: { year: '2024' } });
+    assert.ok(song.question.startSec >= 4 && song.question.startSec < 26);
+    assert.equal(song.question.durationSec, 40);
+    assert.equal(song.question.track_id, undefined);
+    assert.ok(song.question.options.every(option => option.trackId === undefined && option.track_id === undefined));
+    const token = song.question.audioToken;
+    const part = await who.audio(token, { Range: 'bytes=0-1' }, 206);
+    assert.equal(part.res.headers.get('accept-ranges'), 'bytes');
+    assert.match(part.res.headers.get('content-range'), /^bytes 0-1\/\d+$/);
+    const original = await who.audio(token);
+    assert.match(original.bytes.toString(), /^s[1-4]:opaque-upstream$/);
+    assert.equal(original.res.headers.get('x-battle-sliced'), null);
+    const unsatisfiable = await who.audio(token, { Range: 'bytes=10000-' }, 416);
+    assert.equal(unsatisfiable.res.headers.get('content-range'), 'bytes */' + original.bytes.length);
+    song = await soloAnswer(who, song, [part.bytes.toString()]);
+    assert.equal(song.lastResult.correct, true);
+    assert.equal(song.lastResult.detail.relations.length, 4);
+    assert.equal((await who.request('solo/start', { mode: 'song', timeLimit: 0, answerMode: 'blind',
+      filters: { year: '2025' } }, 409)).error, 'pool_unavailable');
+    const preview = await who.request('solo/start', { mode: 'song', timeLimit: 0, answerMode: 'blind', filters: { year: '2026' } });
+    await who.audio(preview.question.audioToken, {}, 404);
+  } finally {
+    fs.writeFileSync(manifest, originPool);
+    fs.rmSync(sliceDir, { recursive: true });
+  }
+}
+
+async function testInvitedBot() {
+  tick(130_000);
+  const host = client(), peer = client(), outsider = client();
+  assert.equal((await host.request('rooms/create', { timeLimit: 0 }, 400)).error, 'invalid_room_config');
+  let room = await host.request('rooms/create', { mode: 'chara-voice', capacity: 3 });
+  await action(host, room.code, 'configure', { timeLimit: 0 }, 400);
+  const teammate = await peer.request('rooms/join', { room: room.code });
+  const botAction = (who, action, status) => who.request('rooms/' + room.code + '/action', { action }, status);
+  await botAction(outsider, 'add-bot', 403);
+  await botAction(peer, 'add-bot', 403);
+  await action(host, room.code, 'configure', { capacity: 2 });
+  await botAction(host, 'add-bot', 409);
+  await action(host, room.code, 'configure', { capacity: 3 });
+  const simultaneous = await Promise.all([botAction(host, 'add-bot'), botAction(host, 'add-bot')]);
+  assert.deepEqual(simultaneous[0].lanes, simultaneous[1].lanes);
+  room = simultaneous[0];
+  const bot = room.lanes.find(lane => lane.isBot);
+  assert.equal(bot.botTag, '神秘马娘');
+  assert.equal(bot.characterId, bot.companionId);
+  assert.equal(bot.name, charactersById.get(bot.characterId).zh);
+  assert.equal(bot.avatar, charactersById.get(bot.characterId).av);
+  assert.ok(room.lanes.filter(lane => !lane.isBot).every(lane => lane.characterId !== bot.characterId));
+  assert.equal(room.practice, true);
+  assert.equal(room.ranked, false);
+  assert.equal((await peer.request('room?room=' + room.code)).lanes.find(lane => lane.isBot).id, bot.id);
+  assert.equal((await botAction(host, 'remove-bot')).ranked, true);
+  assert.equal((await botAction(host, 'remove-bot')).players, 2);
+  room = await botAction(host, 'add-bot');
+  await action(peer, room.code, 'ready', { ready: true });
+  room = await action(host, room.code, 'start', {});
+  await botAction(host, 'remove-bot', 409);
+  const peerRound = await peer.request('room?room=' + room.code);
+  const hostAnswer = await identify(host, room.question);
+  const peerAnswer = await identify(peer, peerRound.question);
+  tick(800);
+  const waiting = await action(host, room.code, 'submit', payload(room.question, hostAnswer));
+  assert.equal(waiting.lastRound, null);
+  const settled = await action(peer, room.code, 'submit', payload(peerRound.question, peerAnswer));
+  assert.equal(settled.lastRound.outcomes.length, 3);
+  assert.ok(settled.lanes.filter(lane => !lane.isBot).every(lane => lane.tied && lane.place === 1 && lane.behindLabel === ''));
+  const botResult = settled.lastRound.outcomes.find(item => item.id === settled.lanes.find(lane => lane.isBot).id);
+  assert.ok(botResult.elapsedMs >= 6800 && botResult.elapsedMs <= 9200);
+  tick(11_000);
+  const timedOut = await host.request('room?room=' + room.code);
+  assert.equal(timedOut.lastRound.round, 2);
+  assert.equal(timedOut.lastRound.outcomes.filter(item => item.timedOut).length, 2);
+  await action(host, room.code, 'leave', {});
+  assert.equal((await peer.request('room?room=' + room.code)).hostId, teammate.clientId);
+  await action(peer, room.code, 'leave', {});
+  await peer.request('room?room=' + room.code, undefined, 404);
+}
+
+function testRaceMargins() {
+  for (const [gap, label] of [
+    [0, ''], [0.05, '鼻差'], [0.3, '头差'], [0.75, '颈差'], [1.25, '1/2马身'], [1.875, '3/4马身'],
+    [2.5, '1马身'], [3.75, '1.5马身'], [5, '2马身'], [25, '10马身'], [25.01, '大差'],
+  ]) assert.equal(formatMarginLabel(gap), label);
+  assert.equal(distanceFor(true, 0, 10, 3), 226);
+  assert.equal(distanceFor(false, 1_000, 10, 0), 220);
 }
 
 async function testSlicing() {
@@ -834,6 +1021,14 @@ async function testAccount() {
   await who.request('profile/sync', { ...second, accountId: '999999' }, 409);
   assert.deepEqual(await who.request('profile'), merged);
   assert.deepEqual(await who.request('profile/sync', second), merged);
+  tick(130_000);
+  const practice = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 0, play: 'challenge' });
+  const hit = await soloAnswer(who, practice, await identify(who, practice.question));
+  const [next] = await identify(who, hit.question);
+  const practiceDone = await soloAnswer(who, hit, [opposite(next)]);
+  assert.equal(practiceDone.status, 'finished');
+  assert.equal((await who.request('solo/finish', { runId: practice.runId })).recorded, false);
+  assert.deepEqual(await who.request('profile'), merged);
   await who.request('profile/sync', { stats: { roundIds: ['hit'], streak: 4, missStreak: 0 } });
   await who.request('profile/sync', { stats: { roundIds: ['miss'], streak: 0, missStreak: 1 } });
   const stale = await who.request('profile/sync', { stats: { roundIds: ['hit'], streak: 4, missStreak: 0 } });
@@ -1007,6 +1202,99 @@ async function testAlgorithms() {
   await interrupted.dispose();
 }
 
+async function testNativeAudioEngine() {
+  const { BattleAudioEngine } = await import('./frontend/battle/audio-engine.js');
+  const media = [], connected = [], progress = [];
+  let ended = 0;
+  class Media extends EventTarget {
+    constructor(duration) {
+      super();
+      Object.assign(this, { duration, readyState: 0, position: 0, paused: true, ended: false });
+      media.push(this);
+    }
+    set src(value) {
+      this.url = value;
+      queueMicrotask(() => {
+        if (!this.url) return;
+        if (value.startsWith('https:') && this.crossOrigin) return this.dispatchEvent(new Event('error'));
+        this.readyState = 1;
+        this.dispatchEvent(new Event('loadedmetadata'));
+      });
+    }
+    set currentTime(value) {
+      this.position = value;
+      this.seeking = true;
+      queueMicrotask(() => {
+        this.seeking = false;
+        this.dispatchEvent(new Event('seeked'));
+      });
+    }
+    get currentTime() { return this.position; }
+    play() { this.paused = false; return Promise.resolve(); }
+    pause() { this.paused = true; }
+    load() {}
+    removeAttribute(key) {
+      if (key === 'src') this.url = '';
+      if (key === 'crossorigin') this.crossOrigin = null;
+    }
+    finish() {
+      this.position = this.duration;
+      this.ended = true;
+      this.pause();
+      this.dispatchEvent(new Event('ended'));
+    }
+  }
+  const node = () => ({ connect() {}, disconnect() {} });
+  const context = { state: 'running', currentTime: 0, destination: {},
+    createAnalyser: node, createGain: () => ({ ...node(), gain: { setTargetAtTime() {} } }),
+    createDynamicsCompressor: () => ({ ...node(), threshold: {}, knee: {}, ratio: {}, attack: {}, release: {} }),
+    createMediaElementSource: element => { connected.push(element); return node(); },
+    decodeAudioData: () => assert.fail('streaming must not decode the whole file'),
+  };
+  const engine = new BattleAudioEngine({ context, createMedia: () => new Media([60, 120, 150][media.length % 3]),
+    fetcher: () => assert.fail('the media element owns range requests') });
+  const clip = { tracks: ['/voice-a', '/voice-b'], oke: '/oke', startSec: 25, playToEnd: true,
+    onProgress: value => progress.push(value), onEnded: () => ended++ };
+  await engine.prepare(clip);
+  assert.deepEqual(await engine.play(clip), { offset: 25, duration: 95 });
+  assert.equal(connected.length, 3);
+  assert.deepEqual(media.map(element => element.position), [25, 25, 25]);
+  assert.ok(media.every(element => !element.paused));
+  await engine.setStreamPaused(true);
+  assert.ok(media.every(element => element.paused));
+  await engine.setStreamPaused(false);
+  media[1].position = 45;
+  media[1].dispatchEvent(new Event('timeupdate'));
+  assert.deepEqual(media.map(element => element.position), [45, 45, 45]);
+  assert.equal(progress.at(-1).positionSec, 20);
+  media[0].finish();
+  assert.equal(ended, 0);
+  assert.equal(media[2].paused, false);
+  media[1].finish();
+  assert.equal(ended, 1);
+  assert.equal(progress.at(-1).progress, 1);
+  assert.ok(media.every(element => element.paused && !element.url));
+  await engine.play(clip);
+  assert.equal(engine.cacheBytes, 0);
+  engine.stop();
+  const interrupted = engine.play(clip);
+  engine.stop();
+  assert.equal(await interrupted, null);
+  const previous = globalThis.location;
+  globalThis.location = new URL('https://local.example');
+  try {
+    const before = connected.length;
+    const playback = await engine.play({ tracks: ['https://external.example/voice'], playToEnd: true });
+    assert.ok(playback);
+    assert.equal(connected.length, before);
+    assert.equal(media.at(-1).crossOrigin, null);
+  } finally {
+    if (previous === undefined) delete globalThis.location;
+    else globalThis.location = previous;
+    engine.stop();
+  }
+}
+
 function testNativeStorage() {
   const runtimeDir = path.join(dataDir, 'isolated-runtime');
   const config = { mode: 'song', play: 'standard', timeLimit: 10, answerMode: 'choice' };
@@ -1038,12 +1326,16 @@ function testNativeStorage() {
   await testGuard();
   testSharedReadyAnchor();
   await testVoiceTiming();
+  await testPracticeStreams(recordedSongs);
   await testRace();
   await testRaceConfigs();
+  await testInvitedBot();
+  testRaceMargins();
   await testPrefetch();
   await testSlicing();
   await testAccount();
   await testAlgorithms();
+  await testNativeAudioEngine();
   testNativeStorage();
   console.log('battle server and engine regressions passed');
 })().catch(error => {

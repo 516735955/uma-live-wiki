@@ -54,7 +54,10 @@ export class BattleApiClient {
   answerSolo(body) { return this.soloRound('solo/answer', body); }
   replaySolo(body) { return this.soloRound('solo/replay', body); }
   finishSolo(body) { return this.request('solo/finish', { body, release: this.sessionRelease }); }
-  audioUrl(tok) { return this.url('stream', { tok, battle_release: this.sessionRelease }); }
+  audioUrl(tok, { playToEnd = false } = {}) {
+    return playToEnd ? this.url('audio/' + encodeURIComponent(tok), { battle_release: this.sessionRelease }) :
+      this.url('stream', { tok, battle_release: this.sessionRelease });
+  }
   renewAudio(body) { return this.request('stream/token', { body, release: this.sessionRelease }); }
   listRooms(signal) { return this.request('rooms', { signal }); }
   getRoom(room, signal, release = this.sessionRelease) { return this.request('room', { query: { room }, signal, release }); }
@@ -62,6 +65,11 @@ export class BattleApiClient {
   createPracticeRoom(body) { return this.request('rooms/practice', { body, begin: true }); }
   joinRoom(body) { return this.request('rooms/join', { body, begin: true }); }
   roomAction(body) { return this.request('rooms/action', { body, release: this.sessionRelease }); }
+  setRoomBot(room, enabled) {
+    return this.request('rooms/' + encodeURIComponent(room) + '/action', {
+      body: { action: enabled ? 'add-bot' : 'remove-bot' }, release: this.sessionRelease,
+    });
+  }
   leaderboard(query, signal) { return this.request('leaderboard', { query, signal }); }
 
   subscribeRoom({ room, clientId, onState, onError = () => {}, onRemoved = () => {}, pollMs = 2000 }) {

@@ -1,28 +1,33 @@
+const kinds = ['character', 'voice', 'song', 'album'];
+
+export function relationEntries(detail) {
+  return (Array.isArray(detail?.relations) ? detail.relations : [])
+    .filter(entry => kinds.includes(entry?.kind) && typeof entry.id === 'string' && entry.id);
+}
+
 export const BattleRelations = {
   props: { detail: Object, expected: Array, mode: String },
   emits: ['open'],
   computed: {
-    characters() {
-      if (this.detail?.characters?.length) return this.detail.characters;
-      return this.mode === 'song' ? [] : (this.expected || []).map(a => ({ character_id: a.id, label: a.label, av: a.av }));
-    },
-    songId() {
-      return this.mode === 'song' ? this.expected?.[0]?.id : this.detail?.song_id;
+    rows() {
+      const rows = [];
+      const music = [];
+      for (const entry of relationEntries(this.detail)) {
+        if (entry.kind === 'song' || entry.kind === 'album') music.push(entry);
+        else if (entry.kind === 'character' || !rows.length) rows.push([entry]);
+        else rows.at(-1).push(entry);
+      }
+      if (music.length) rows.push(music);
+      return rows;
     },
   },
   template: `
-    <div class="bg-character-links">
-      <div v-for="ch in characters" :key="ch.character_id" class="bg-character-link-row">
-        <button type="button" class="bg-chip" @click="$emit('open', 'character', ch.character_id)">
-          <img v-if="ch.av" :src="ch.av" alt="">{{ ch.label }}
+    <div v-if="rows.length" class="bg-character-links">
+      <div v-for="row in rows" :key="row[0].kind + ':' + row[0].id" class="bg-character-link-row">
+        <button v-for="entry in row" :key="entry.kind + ':' + entry.id" type="button" class="bg-chip"
+          @click="$emit('open', entry.kind, entry.id)">
+          <img v-if="entry.avatar" :src="entry.avatar" alt="">{{ entry.label }}
         </button>
-        <button v-if="ch.voice_actor_id" type="button" class="bg-chip" @click="$emit('open', 'voice', ch.voice_actor_id)">
-          <img v-if="ch.voice_actor_avatar" :src="ch.voice_actor_avatar" alt="">{{ ch.voice_actor_name }}
-        </button>
-      </div>
-      <div v-if="songId || detail?.album_id" class="bg-character-link-row">
-        <button v-if="songId" type="button" class="bg-chip" @click="$emit('open', 'song', songId)">歌曲详情 ↗</button>
-        <button v-if="detail?.album_id" type="button" class="bg-chip" @click="$emit('open', 'album', detail.album_id)">专辑详情 ↗</button>
       </div>
     </div>`,
 };

@@ -5,6 +5,10 @@ const { createDeck, randomId, answerLimit } = require('./battle-anti-cheat');
 const idleRoomMs = 30 * 60_000;
 const prepareWaitMs = 16_000;
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const horseLengthMeters = 2.5;
+const baseRoundMeters = 220;
+const maxRoundBonus = 6;
+const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_000;
 
 function nickname(value) {
   const clean = typeof value === 'string' ? value.trim() : '';
@@ -12,9 +16,20 @@ function nickname(value) {
 }
 
 function distanceFor(correct, elapsedMs, limit, streak) {
-  if (!correct) return 0;
-  const speed = Math.round(80 * Math.max(0, 1 - elapsedMs / (limit * 1000)));
-  return 120 + speed + (streak >= 3 ? 35 : 0);
+  const speed = Math.min(1, Math.max(0, 1 - elapsedMs / (limit * 1000)));
+  return baseRoundMeters + (correct ? 3 + 2.4 * speed + (streak >= 3 ? 0.6 : 0) : 0);
+}
+
+function formatMarginLabel(gapMeters) {
+  const lengths = gapMeters / horseLengthMeters;
+  if (!(lengths > 0)) return '';
+  if (lengths > 10) return '大差';
+  if (lengths < 0.1) return '鼻差';
+  if (lengths < 0.2) return '头差';
+  if (lengths < 0.375) return '颈差';
+  if (lengths < 0.625) return '1/2马身';
+  if (lengths < 0.875) return '3/4马身';
+  return Math.max(1, Math.round(lengths * 2) / 2) + '马身';
 }
 
 function createRooms({ store, guard, now }) {
@@ -31,18 +46,19 @@ function createRooms({ store, guard, now }) {
       if (input[key] !== undefined && typeof input[key] !== 'boolean') fail(400, 'invalid_room_config');
     }
     const config = configFrom({ ...input, play: 'race' }, base.config);
-    if (![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
-    const practice = input.practice === true || base.practice === true;
-    return { kind, capacity, config, practice, ranked: !practice, goalMeters: config.count * 200,
-      listed: practice ? false : (input.listed ?? base.listed ?? true),
-      open: practice ? false : (input.open ?? base.open ?? true) };
+    if (config.timeLimit === 0 || ![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
+    return { kind, capacity, config, goalMeters: config.count * (baseRoundMeters + maxRoundBonus),
+      listed: base.legacyPractice ? false : (input.listed ?? base.listed ?? true),
+      open: base.legacyPractice ? false : (input.open ?? base.open ?? true) };
   }
 
   const players = room => [...room.members.values()].filter(member => member.role === 'player');
+  const humans = room => players(room).filter(member => !member.bot);
+  const botEntry = room => [...room.members].find(([, member]) => member.bot);
 
   function summary(room) {
     return { code: room.code, kind: room.kind, capacity: room.capacity, config: room.config, status: room.status,
-      practice: Boolean(room.practice), ranked: room.ranked !== false, goalMeters: room.goalMeters,
+      practice: room.practice, ranked: room.ranked, hasBot: Boolean(botEntry(room)), goalMeters: room.goalMeters,
       listed: room.listed, open: room.open, players: players(room).length,
       spectators: room.members.size - players(room).length };
   }
@@ -56,15 +72,23 @@ function createRooms({ store, guard, now }) {
       finishReason: room.finishReason ?? null,
       hostId: room.members.get(room.host)?.id ?? null, clientId: self.id,
       round: room.index, roundCount: room.config.count, deadlineAt: room.deadline ?? null,
-      lanes: people.map(person => ({
-        id: person.id, name: person.name, role: person.role, ready: person.ready,
-        mediaReady: Boolean(person.mediaReady), mediaFailed: Boolean(person.mediaFailed),
-        avatarUrl: person.avatarUrl, favoriteCharacterId: person.favoriteCharacterId, characterId: person.characterId,
-        meters: person.meters, streak: person.streak, deltaMeters: person.deltaMeters, spurt: person.spurt,
-        place: person.role === 'player' ? 1 + standings.filter(other => other.meters > person.meters).length : null,
-        behindLengths: person.role === 'player' ? (standings[0].meters - person.meters) / 2.5 : null,
-        answered: room.status === 'running' && Boolean(person.result),
-      })),
+      lanes: people.map(person => {
+        const racing = person.role === 'player';
+        const gap = racing ? Math.round((standings[0].meters - person.meters) * 100) / 100 : 0;
+        return {
+          id: person.id, name: person.name, role: person.role, ready: person.ready,
+          mediaReady: Boolean(person.mediaReady), mediaFailed: Boolean(person.mediaFailed),
+          avatarUrl: person.avatarUrl, favoriteCharacterId: person.favoriteCharacterId, characterId: person.characterId,
+          isBot: Boolean(person.bot), ...(person.bot ? {
+            botTag: '神秘马娘', avatar: person.avatarUrl, companionId: person.characterId,
+          } : {}),
+          meters: person.meters, streak: person.streak, deltaMeters: person.deltaMeters, spurt: person.spurt,
+          place: racing ? 1 + standings.filter(other => other.meters > person.meters).length : null,
+          behindLengths: racing ? gap / horseLengthMeters : null, behindLabel: formatMarginLabel(gap),
+          tied: room.history.length > 0 && racing && standings.some(other => other !== person && other.meters === person.meters),
+          answered: room.status === 'running' && Boolean(person.result),
+        };
+      }),
       question: room.status === 'running' && (self.role === 'spectator' || !self.result)
         ? self.round?.public ?? null : null,
       answerStatus: self.result?.rejection ?? null,
@@ -95,21 +119,20 @@ function createRooms({ store, guard, now }) {
     return room;
   }
 
-  function create(input, owner) {
+  function create(input, owner, legacyPractice = false) {
     if (membership.has(owner.key)) fail(409, 'already_in_room');
     if (rooms.size >= 500 || guard.limited('room-create:' + owner.ip, 20, 60_000)) fail(429, 'rate_limited');
-    const settings = roomSettings(input);
+    const settings = roomSettings(input, { legacyPractice });
     let code;
     do { code = Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join(''); }
     while (rooms.has(code));
     const room = { ...settings, code, host: owner.key, members: new Map(), listeners: new Map(), status: 'waiting',
+      legacyPractice, practice: legacyPractice, ranked: !legacyPractice,
       viewers: new Set(), redraws: 0, version: 0, index: 0, history: [], touchedAt: now() };
+    const bot = legacyPractice ? pickBot(room, [owner.account?.favoriteCharacterId]) : null;
     rooms.set(code, room);
-    addMember(room, owner, input.nickname, 'player');
-    if (room.practice) {
-      addMember(room, { key: 'practice-bot:' + code, accountId: null, guestId: null, ip: owner.ip,
-        account: { nickname: '陪练', avatarUrl: '', favoriteCharacterId: null } }, '陪练', 'player', true);
-    }
+    addMember(room, owner, input.nickname, 'player', null, bot?.id);
+    if (bot) addBot(room, bot);
     return room;
   }
 
@@ -123,11 +146,14 @@ function createRooms({ store, guard, now }) {
     room.viewers.add(owner.accountId);
   }
 
-  function addMember(room, owner, name, role, bot = false) {
+  function addMember(room, owner, name, role, character = null, excludeId) {
+    const bot = Boolean(character);
     const { avatarUrl = '', favoriteCharacterId = null } = owner.account || {};
+    const botId = excludeId ?? botEntry(room)?.[1].characterId;
     const member = {
-      id: randomId(), owner, name: nickname(owner.account?.nickname || name), role, ready: bot ? true : false,
-      avatarUrl, favoriteCharacterId, characterId: favoriteCharacterId ?? store.randomCharacter(),
+      id: randomId(), owner, name: character?.name ?? nickname(owner.account?.nickname || name), role, ready: bot,
+      avatarUrl: character?.avatar ?? avatarUrl, favoriteCharacterId,
+      characterId: character?.id ?? (favoriteCharacterId === botId ? null : favoriteCharacterId) ?? store.randomCharacter(botId),
       meters: 0, deltaMeters: 0, spurt: false, streak: 0, ranked: !room.practice,
       bot, mediaReady: bot, mediaFailed: false,
     };
@@ -136,8 +162,21 @@ function createRooms({ store, guard, now }) {
     }
     if (role === 'spectator') recordSpectator(room, owner);
     room.members.set(owner.key, member);
-    membership.set(owner.key, room.code);
+    if (!bot) membership.set(owner.key, room.code);
     publish(room);
+  }
+
+  function pickBot(room, extra = []) {
+    return store.botCharacter(new Set([...extra, ...[...room.members.values()].map(member => member.characterId)]));
+  }
+
+  function addBot(room, character) {
+    if (botEntry(room)) return;
+    if (players(room).length >= room.capacity) fail(409, 'room_closed_or_full');
+    const identity = character ?? pickBot(room);
+    room.practice = true;
+    room.ranked = false;
+    addMember(room, { key: 'bot:' + room.code }, identity.name, 'player', identity);
   }
 
   function join(input, owner) {
@@ -159,14 +198,19 @@ function createRooms({ store, guard, now }) {
     if (person?.round) guard.revoke(person.round);
     room.members.delete(key);
     membership.delete(key);
-    if (room.host === key) room.host = [...room.members].find(([, member]) => member.role === 'player')?.[0] ??
-      room.members.keys().next().value;
+    if (person?.bot && room.status === 'waiting') {
+      room.practice = room.legacyPractice;
+      room.ranked = !room.practice;
+    }
+    if (room.host === key) room.host = humans(room)[0]?.owner.key ??
+      [...room.members].find(([, member]) => !member.bot)?.[0];
     if (!room.host) {
       for (const member of room.members.values()) guard.revoke(member.round);
       rooms.delete(room.code);
     } else if (room.status === 'running' && person.role === 'player') {
-      if (players(room).length < 2) finish(room, players(room)[0]?.id ?? null);
-      else if (players(room).every(member => member.result)) settle(room);
+      if (players(room).length < 2 || !humans(room).length) finish(room, humans(room)[0]?.id ?? null);
+      else if (room.phase === 'playing' && humans(room).every(member => member.result)) settle(room);
+      else advance(room);
     }
     publish(room);
   }
@@ -177,6 +221,8 @@ function createRooms({ store, guard, now }) {
     if (lineup.some(person => person.id !== room.members.get(room.host)?.id && !person.ready)) fail(409, 'players_not_ready');
     const extra = room.config.mode === 'song' ? [] : store.umaAnswers();
     room.deck = createDeck(store.pool(room.config), { ...room.config, play: 'standard' }, extra);
+    const bot = lineup.find(person => person.bot);
+    if (bot) bot.accuracy = sample(0.52, 0.65);
     room.status = 'running';
     room.readyProtocol = input.clock === 'ready';
     nextRound(room, room.readyProtocol);
@@ -218,7 +264,7 @@ function createRooms({ store, guard, now }) {
     room.phase = 'playing';
     const active = lineup.filter(person => !person.bot && !person.result && person.round.issuedAt !== null);
     room.deadline = active.length ? Math.max(...active.map(person => person.round.public.deadlineAt)) : now();
-    if (lineup.every(person => person.result)) settle(room);
+    if (humans(room).every(person => person.result)) settle(room);
     else publish(room);
   }
 
@@ -243,20 +289,8 @@ function createRooms({ store, guard, now }) {
 
   function settle(room) {
     const lineup = players(room);
-    if (room.practice) {
-      const bot = lineup.find(person => person.bot);
-      if (bot && !bot.result) {
-        const limit = answerLimit(room.config);
-        const correct = room.index % 5 !== 0;
-        const elapsedMs = Math.round(limit * 1000 * (correct ? 0.58 + (room.index % 3) * 0.04 : 0.95));
-        bot.result = { correct, elapsedMs, rejection: null,
-          answers: correct ? room.question.correct.map(answer => answer.id) : [], timedOut: !correct };
-      }
-    }
     const mediaFailures = lineup.filter(person => person.result?.rejection === 'audio_unavailable');
-    // If nobody obtained playable media, do not publish a meaningless zero
-    // point round. Re-draw the question while keeping the round number
-    // stable from the players' perspective.
+    // Redraw at the same round number when every human had a media failure.
     if (mediaFailures.length && lineup.every(person => person.bot || person.result?.rejection === 'audio_unavailable')) {
       if (++room.redraws >= 3) {
         room.finishReason = 'audio_unavailable';
@@ -267,10 +301,18 @@ function createRooms({ store, guard, now }) {
       return nextRound(room, room.readyProtocol === true);
     }
     const limit = answerLimit(room.config);
+    const bot = lineup.find(person => person.bot);
+    if (bot) {
+      const correct = sample(0, 1) < bot.accuracy;
+      const elapsedMs = Math.round(limit * 1000 * sample(0.68, 0.92));
+      bot.result = { correct, elapsedMs, rejection: null,
+        answers: correct ? room.question.correct.map(answer => answer.id) : [], timedOut: false };
+    }
     room.redraws = 0;
     // Each settled question has a single public reveal, including a round where nobody answered.
     const raw = store.detail(room.config.mode, room.question, () => null);
-    const historyDetail = { song_id: raw.song_id ?? null, album_id: raw.album_id ?? null, characters: raw.characters };
+    const historyDetail = { song_id: raw.song_id ?? null, album_id: raw.album_id ?? null,
+      characters: raw.characters, relations: raw.relations };
     const outcomes = lineup.map(person => {
       if (!person.bot) guard.revoke(person.round);
       const result = person.result ?? { correct: false, elapsedMs: limit * 1000, timedOut: true, answers: [] };
@@ -284,8 +326,8 @@ function createRooms({ store, guard, now }) {
       const mediaFailed = result.rejection === 'audio_unavailable';
       if (!mediaFailed) person.streak = result.correct ? person.streak + 1 : 0;
       person.spurt = person.streak >= 3;
-      person.deltaMeters = mediaFailed ? 0 : distanceFor(result.correct, result.elapsedMs, limit, person.streak);
-      person.meters += person.deltaMeters;
+      person.deltaMeters = Math.round(distanceFor(!mediaFailed && result.correct, result.elapsedMs, limit, person.streak) * 100) / 100;
+      person.meters = Math.round((person.meters + person.deltaMeters) * 100) / 100;
       return { id: person.id, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
     });
@@ -319,7 +361,7 @@ function createRooms({ store, guard, now }) {
       case 'submit': {
         if (room.status !== 'running' || room.phase !== 'playing' || member.role !== 'player') fail(409, 'round_not_running');
         member.result = guard.submit(member.round, input, owner, member);
-        if (room.practice || players(room).every(person => person.result)) settle(room);
+        if (humans(room).every(person => person.result)) settle(room);
         else publish(room);
         return snapshot(room, owner);
       }
@@ -356,7 +398,13 @@ function createRooms({ store, guard, now }) {
       }
       default:
         if (room.status !== 'waiting') fail(409, 'room_not_waiting');
-        if (input.action === 'configure') {
+        if (input.action === 'add-bot' || input.action === 'remove-bot') {
+          if (!isHost) fail(403, 'host_required');
+          const existing = botEntry(room);
+          if (input.action === 'add-bot' && !existing) addBot(room);
+          if (input.action === 'remove-bot' && existing) remove(room, existing[0]);
+          return snapshot(room, owner);
+        } else if (input.action === 'configure') {
           if (!isHost) fail(403, 'host_required');
           const settings = roomSettings(input, room);
           if (settings.capacity < players(room).length) fail(409, 'invalid_room_capacity');
@@ -414,8 +462,7 @@ function createRooms({ store, guard, now }) {
 
   return {
     create: (input, owner) => snapshot(create(input, owner), owner),
-    createPractice: (input, owner) => snapshot(create({ ...input, practice: true, listed: false, open: false,
-      capacity: 2 }, owner), owner),
+    createPractice: (input, owner) => snapshot(create({ ...input, capacity: 2 }, owner, true), owner),
     join: (input, owner) => snapshot(join(input, owner), owner),
     get(code, owner) { const room = get(code, owner); advance(room); return snapshot(room, owner); },
     renew(input, owner) {
@@ -432,4 +479,4 @@ function createRooms({ store, guard, now }) {
   };
 }
 
-module.exports = { createRooms, distanceFor, nickname };
+module.exports = { createRooms, distanceFor, formatMarginLabel, nickname };

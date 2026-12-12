@@ -11,6 +11,12 @@ export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctE
   const limitMs = (limit + (answerMode === 'blind' ? 10 : 0)) * 1000;
   const accuracy = played > 0 ? bounded(correct / played) : 0;
   const averageMs = correct > 0 ? (correctElapsedMs ?? elapsedMs) / correct : null;
+  if (timeLimit === 0) {
+    const index = Math.round(500 * accuracy);
+    return { level: '', index, accuracy, averageMs, speed: 0, difficulty: 0, factors: {},
+      points: { accuracy: index, speed: 0, difficulty: 0 },
+      caps: { accuracy: 500, speed: 0, difficulty: 0 }, nextLevel: null };
+  }
   const speed = averageMs == null ? 0 : accuracy * (1 - bounded(averageMs / limitMs));
   const factors = {
     time: { 10: 0, 5: 0.15, 2: 0.25 }[limit],

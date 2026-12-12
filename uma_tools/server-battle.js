@@ -215,7 +215,7 @@ function createService(options) {
   function next(run, activate = true) {
     run.round = run.prefetch ? (activate ? guard.activate(run.prefetch) : run.prefetch) :
       guard.issue(run.deck(), run.config, run.owner, run.played + 1, !activate);
-    const hasNext = run.lives !== null || run.played + 1 < run.config.count;
+    const hasNext = !run.practice && (run.lives !== null || run.played + 1 < run.config.count);
     run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
   }
 
@@ -223,7 +223,7 @@ function createService(options) {
     return {
       runId: run.id, config: run.config, played: run.played, correct: run.correct, score: run.score,
       elapsedMs: run.elapsedMs, correctElapsedMs: run.correctElapsedMs,
-      livesLeft: run.lives, ranked: run.ranked, status: run.done ? 'finished' : 'running',
+      livesLeft: run.lives, ranked: run.ranked, practice: run.practice, status: run.done ? 'finished' : 'running',
       question: run.done ? null : run.round.public, lastResult: run.lastResult ?? null,
       nextPrefetch: run.prefetch ? {
         audioTokens: run.prefetch.public.audioTokens, okeToken: run.prefetch.public.okeToken ?? null,
@@ -244,19 +244,20 @@ function createService(options) {
     const config = configFrom(input);
     const extra = config.mode === 'song' ? [] : store.umaAnswers();
     const deck = createDeck(store.pool(config), config, extra);
-    const running = [...runs.values()].filter(run => !run.done && now() - run.touchedAt <= runLifetime);
+    const practice = config.timeLimit === 0;
+    const running = practice ? [] : [...runs.values()].filter(run => !run.practice && !run.done && now() - run.touchedAt <= runLifetime);
     const old = running.find(run => run.owner.key === owner.key);
     if (old) {
       guard.flag(owner, 'parallel_session', {}, old);
     }
     const sameNetwork = new Set(running.filter(run => run.owner.ip === owner.ip).map(run => run.owner.key)).size;
-    const ranked = !old && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
+    const ranked = !practice && !old && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
-      name: nickname(owner.account?.nickname || input.nickname), ranked, touchedAt: now(),
-      readyProtocol: input.clock === 'ready' };
-    if (!ranked && !old) guard.flag(owner, 'multi_session_rate');
-    next(run, input.clock !== 'ready');
+      name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now(),
+      readyProtocol: !practice && input.clock === 'ready' };
+    if (!practice && !ranked && !old) guard.flag(owner, 'multi_session_rate');
+    next(run, !run.readyProtocol);
     runs.set(run.id, run);
     return runView(run);
   }
@@ -280,15 +281,15 @@ function createService(options) {
     if (result.replayed) return { ...runView(run), replayed: true };
     run.played++;
     const limitMs = run.round.answerLimitMs;
-    run.elapsedMs += Math.min(limitMs, result.elapsedMs);
+    run.elapsedMs += run.practice ? result.elapsedMs : Math.min(limitMs, result.elapsedMs);
     if (result.correct) {
       run.correct++;
       run.correctElapsedMs += result.elapsedMs;
-      run.points += 500 + Math.round(500 * Math.max(0, 1 - result.elapsedMs / limitMs));
+      run.points += 500 + (run.practice ? 0 : Math.round(500 * Math.max(0, 1 - result.elapsedMs / limitMs)));
     } else if (run.lives !== null) run.lives--;
-    run.score = run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
+    run.score = run.practice || run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
     const { id, correct } = run.round.question;
-    if (owner.accountId && run.owner.accountId === owner.accountId && !result.rejection) {
+    if (!run.practice && owner.accountId && run.owner.accountId === owner.accountId && !result.rejection) {
       store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, { ...result, expected: correct }, run.config));
     }
     const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
@@ -304,6 +305,8 @@ function createService(options) {
       (run.replayRounds ??= new Map()).set(id + ':' + run.round.nonce, run.round);
     }
     run.lastResult = { questionId: id, roundNonce: run.round.nonce, ...result,
+      ...(run.practice ? { playToEnd: true, startSec: run.round.question.startSec, durationSec: run.round.question.durationSec,
+        ...(revealedDetail?.okeToken ? { okeToken: revealedDetail.okeToken } : {}) } : {}),
       ...(result.rejection ? { message: messages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
@@ -328,8 +331,10 @@ function createService(options) {
   function readySolo(input, owner) {
     const run = soloRun(input, owner);
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
-    run.readyProtocol = true;
-    guard.ready(run.round, { clock: 'ready' });
+    if (!run.practice) {
+      run.readyProtocol = true;
+      guard.ready(run.round, { clock: 'ready' });
+    }
     return runView(run);
   }
 
@@ -362,7 +367,7 @@ function createService(options) {
       run.ranked = false;
       complete(run);
     }
-    if (run.ranked && !run.recorded) {
+    if (!run.practice && run.ranked && !run.recorded) {
       store.addScore(run.id, run.config, {
         account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
         score: run.score, correct: run.correct, played: run.played, elapsedMs: run.elapsedMs, finishedAt: run.finishedAt,
@@ -415,6 +420,8 @@ function createService(options) {
   async function handle(req, res, urlPath, params) {
     try {
       const endpoint = urlPath.slice('/api/battle/'.length);
+      const audioToken = /^audio\/([\w.-]+)$/.exec(endpoint)?.[1];
+      const roomCode = /^rooms\/([a-z0-9]{6})\/action$/i.exec(endpoint)?.[1];
       if (options.release) res.setHeader('X-Uma-Battle-Release', options.release);
       let origin;
       try { if (req.headers.origin) origin = new URL(req.headers.origin); }
@@ -427,8 +434,8 @@ function createService(options) {
           cacheControl: 'private, max-age=0, stale-while-revalidate=86400', etag: true, compress: true,
         });
         if (endpoint.startsWith('stage/')) return serveAsset(req, res, store.stageAsset(endpoint.slice('stage/'.length)));
-        if (endpoint === 'stream') {
-          const grant = guard.claim(params.get('tok'), owner, {
+        if (endpoint === 'stream' || audioToken) {
+          const grant = guard.claim(audioToken ?? params.get('tok'), owner, {
             prefetch: params.get('prefetch') === '1', play: params.get('play') === '1', buffered: params.get('buffered') === '1',
           });
           if (grant.buffered) {
@@ -437,11 +444,12 @@ function createService(options) {
             return res.end();
           }
           res.setHeader('X-Battle-Start-Sec', grant.startSec);
-          const trySlice = req.headers.range ? undefined : input => sliceAudio(input, res, grant);
+          const trySlice = grant.playToEnd || req.headers.range ? undefined : input => sliceAudio(input, res, grant);
           const sliced = bytes => sendSlice(res, bytes, grant.startSec, grant.onFirstByte);
           if (grant.source.track) {
             return await options.handleAudioProxy(req, res, new URLSearchParams({ track: grant.source.track }),
-              { privateStream: true, onFirstByte: grant.onFirstByte, trySlice, sliced });
+              { privateStream: true, playToEnd: grant.playToEnd, durationSec: grant.durationSec,
+                onFirstByte: grant.onFirstByte, trySlice, sliced });
           }
           const asset = assetPath(store.assetsDir, grant.source.file);
           const bytes = asset && await trySlice?.({ file: asset.file });
@@ -454,14 +462,16 @@ function createService(options) {
         if (endpoint === 'bootstrap') await store.prepareVoice();
         if (Object.hasOwn(get, endpoint)) return json(res, 200, get[endpoint](Object.fromEntries(params), owner));
       }
-      if (req.method === 'POST' && Object.hasOwn(post, endpoint)) {
+      const postEndpoint = roomCode ? 'rooms/action' : endpoint;
+      if (req.method === 'POST' && Object.hasOwn(post, postEndpoint)) {
         const input = await readBody(req);
+        if (roomCode) input.room = roomCode;
         if ((endpoint === 'solo/start' && input.mode === 'chara-voice') ||
-            (endpoint === 'rooms/action' && input.action === 'start' && rooms.get(input.room, owner).config.mode === 'chara-voice')) {
+            (postEndpoint === 'rooms/action' && input.action === 'start' && rooms.get(input.room, owner).config.mode === 'chara-voice')) {
           await store.prepareVoice();
         }
         if (!res.destroyed) {
-          const result = post[endpoint](input, owner);
+          const result = post[postEndpoint](input, owner);
           if (options.release && ['rooms/create', 'rooms/practice', 'rooms/join'].includes(endpoint)) {
             const release = options.release;
             if (/^[a-f0-9]{40}$/.test(release)) res.appendHeader('Set-Cookie',
@@ -471,8 +481,8 @@ function createService(options) {
         }
         return;
       }
-      const methods = Object.hasOwn(post, endpoint) ? 'POST' :
-        Object.hasOwn(get, endpoint) || ['model', 'stream', 'rooms/stream', 'room/stream'].includes(endpoint) ? 'GET' : null;
+      const methods = Object.hasOwn(post, postEndpoint) ? 'POST' :
+        audioToken || Object.hasOwn(get, endpoint) || ['model', 'stream', 'rooms/stream', 'room/stream'].includes(endpoint) ? 'GET' : null;
       if (methods) return json(res, 405, { error: 'method_not_allowed', message: messages.method_not_allowed }, { Allow: methods });
       fail(404, 'unknown_endpoint');
     } catch (error) {

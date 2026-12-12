@@ -1,102 +1,122 @@
-/* 赛马娘听音大作战 v6.0 · 独立轻量游戏应用双主题设计系统（晴日特雷森 / 星夜Live） */
+/* 赛马娘听音大作战 · 2026 优雅克制双主题设计系统（对齐 ?hero=daring-tact 特殊主页美学） */
 :root,
 html[data-theme="light"] {
-  --bg-page: #f5f3ee;
-  --bg-card: #fffef9;
-  --bg-card-2: #f3efe4;
+  --bg-page: #f3f5fa;
+  --bg-page-2: #eaeff8;
+  --bg-card: rgba(255, 255, 255, 0.90);
+  --bg-card-solid: #ffffff;
+  --bg-card-2: #edf1f8;
   --bg-elevated: #ffffff;
-  --bg-glass: rgba(255, 254, 249, 0.88);
+  --bg-glass: rgba(255, 255, 255, 0.76);
+  --bg-glass-strong: rgba(255, 255, 255, 0.92);
 
-  --ink-1: #1d2333;
-  --ink-2: #525c73;
-  --ink-3: #838da3;
+  --ink-1: #141b2d;
+  --ink-2: #4e5a73;
+  --ink-3: #8390a8;
 
-  --edge: #ded6c4;
-  --edge-strong: #c8bea7;
-  --bevel: #dfd6c1;
+  --edge: rgba(20, 27, 45, 0.09);
+  --edge-strong: rgba(20, 27, 45, 0.17);
+  --edge-accent: rgba(20, 143, 122, 0.34);
 
-  /* Tracen Turf Emerald & Championship Gold */
-  --turf: #1ca35a;
-  --turf-deep: #137641;
-  --turf-hi: #48d688;
-  --turf-soft: #e3f7ec;
-  --turf-ring: rgba(28, 163, 90, 0.24);
+  /* Editorial Tracen Emerald-Teal + Champagne Gold */
+  --turf: #148f7a;
+  --turf-deep: #0e6b5b;
+  --turf-hi: #34b8a0;
+  --turf-soft: rgba(20, 143, 122, 0.10);
+  --turf-ring: rgba(20, 143, 122, 0.22);
 
-  --gold: #e59812;
-  --gold-deep: #b37308;
-  --gold-soft: #fef4db;
+  --aqua: #2b8fa8;
+  --aqua-soft: rgba(43, 143, 168, 0.10);
 
-  --sky: #257be8;
-  --sky-deep: #195ab0;
-  --sky-soft: #e6f1fe;
+  --gold: #c68e24;
+  --gold-deep: #966912;
+  --gold-soft: rgba(198, 142, 36, 0.12);
 
-  --sakura: #e0467e;
-  --sakura-deep: #ae2b5c;
-  --sakura-soft: #fce8f0;
+  --sky: #3157ed;
+  --sky-deep: #2240ba;
+  --sky-soft: rgba(49, 87, 237, 0.10);
 
-  --ok: #16a360;
-  --ok-soft: #dff7eb;
-  --bad: #e03e5a;
-  --bad-soft: #fde8ec;
+  --sakura: #cf4574;
+  --sakura-deep: #a12c56;
+  --sakura-soft: rgba(207, 69, 116, 0.10);
 
-  --k1: #e8487f;
-  --k2: #2b88f0;
-  --k3: #ea980e;
-  --k4: #1ca35a;
+  --ok: #148f7a;
+  --ok-soft: rgba(20, 143, 122, 0.11);
+  --bad: #cf3d5c;
+  --bad-soft: rgba(207, 61, 92, 0.10);
+
+  --k1: #cf4574;
+  --k2: #3157ed;
+  --k3: #c68e24;
+  --k4: #148f7a;
+
+  --font-serif: "Cormorant Garamond", "Playfair Display", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
 
   --ease-uma: cubic-bezier(0.22, 1, 0.36, 1);
-  --spring-pop: cubic-bezier(0.22, 1.25, 0.36, 1);
-  --shadow-card: 0 3px 0 var(--bevel), 0 10px 24px rgba(34, 38, 56, 0.06);
-  --shadow-float: 0 12px 30px rgba(24, 30, 52, 0.14);
+  --spring-pop: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px rgba(15, 23, 42, 0.055);
+  --shadow-float: 0 16px 40px rgba(15, 23, 42, 0.12);
+  --watermark-ink: rgba(20, 27, 45, 0.045);
+  --watermark-stroke: rgba(20, 27, 45, 0.065);
 
   color-scheme: light;
 }
 
 html[data-theme="dark"] {
-  --bg-page: #101927;
-  --bg-card: #172334;
-  --bg-card-2: #213044;
-  --bg-elevated: #203044;
-  --bg-glass: rgba(30, 25, 48, 0.88);
+  /* Daring Tact Nocturnal Editorial Palette (?hero=daring-tact) */
+  --bg-page: #060b18;
+  --bg-page-2: #0c1324;
+  --bg-card: rgba(14, 22, 40, 0.78);
+  --bg-card-solid: #0f182c;
+  --bg-card-2: rgba(22, 34, 58, 0.78);
+  --bg-elevated: #15223b;
+  --bg-glass: rgba(10, 17, 32, 0.72);
+  --bg-glass-strong: rgba(12, 20, 38, 0.90);
 
-  --ink-1: #f7f3ff;
-  --ink-2: #b7c8d5;
-  --ink-3: #92a7b9;
+  --ink-1: #edf4ff;
+  --ink-2: #9db2cc;
+  --ink-3: #687f9e;
 
-  --edge: #36465a;
-  --edge-strong: #54687c;
-  --bevel: #0d0a17;
+  --edge: rgba(121, 198, 219, 0.14);
+  --edge-strong: rgba(121, 198, 219, 0.28);
+  --edge-accent: rgba(121, 198, 219, 0.42);
 
-  --turf: #64d5c4;
-  --turf-deep: #197d77;
-  --turf-hi: #a2eee1;
-  --turf-soft: #17372b;
-  --turf-ring: rgba(46, 212, 125, 0.28);
+  --turf: #79c6db;
+  --turf-deep: #3d8ea6;
+  --turf-hi: #b5e9f7;
+  --turf-soft: rgba(121, 198, 219, 0.13);
+  --turf-ring: rgba(121, 198, 219, 0.24);
 
-  --gold: #ffba3b;
-  --gold-deep: #b87a0e;
-  --gold-soft: #362a16;
+  --aqua: #79c6db;
+  --aqua-soft: rgba(121, 198, 219, 0.13);
 
-  --sky: #5aa7ff;
-  --sky-deep: #2464b5;
-  --sky-soft: #1c2e4a;
+  --gold: #f5c556;
+  --gold-deep: #c49226;
+  --gold-soft: rgba(245, 197, 86, 0.14);
 
-  --sakura: #ff5fa0;
-  --sakura-deep: #b52d68;
-  --sakura-soft: #3b1e33;
+  --sky: #79c6db;
+  --sky-deep: #4693ad;
+  --sky-soft: rgba(121, 198, 219, 0.12);
 
-  --ok: #38e08d;
-  --ok-soft: #17392b;
-  --bad: #ff5e7b;
-  --bad-soft: #3e1d2b;
+  --sakura: #e97ba6;
+  --sakura-deep: #b84a77;
+  --sakura-soft: rgba(233, 123, 166, 0.14);
 
-  --k1: #ff5ca0;
-  --k2: #4ea3ff;
-  --k3: #ffbe3b;
-  --k4: #36dc89;
+  --ok: #5be0b5;
+  --ok-soft: rgba(91, 224, 181, 0.13);
+  --bad: #f26d85;
+  --bad-soft: rgba(242, 109, 133, 0.14);
 
-  --shadow-card: 0 3px 0 var(--bevel), 0 12px 28px rgba(0, 0, 0, 0.34);
-  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --k1: #e97ba6;
+  --k2: #79c6db;
+  --k3: #f5c556;
+  --k4: #5be0b5;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px rgba(0, 0, 0, 0.36);
+  --shadow-float: 0 20px 52px rgba(0, 0, 0, 0.54);
+  --watermark-ink: rgba(121, 198, 219, 0.055);
+  --watermark-stroke: rgba(121, 198, 219, 0.11);
 
   color-scheme: dark;
 }
@@ -108,13 +128,15 @@ body {
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: radial-gradient(ellipse at 78% 28%, color-mix(in srgb, var(--sky) 9%, transparent), transparent 54%),
-    linear-gradient(140deg, transparent 36%, color-mix(in srgb, var(--gold) 5%, transparent) 69%, transparent 86%), var(--bg-page);
+  background:
+    radial-gradient(ellipse 68% 58% at 78% 22%, color-mix(in srgb, var(--aqua) 11%, transparent), transparent 64%),
+    radial-gradient(ellipse 52% 48% at 14% 88%, color-mix(in srgb, var(--gold) 6%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--bg-page) 0%, var(--bg-page-2) 100%);
   color: var(--ink-1);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 220ms ease, color 220ms ease;
+  transition: background-color 260ms ease, color 260ms ease;
 }
 
 #battle-app {
@@ -135,7 +157,8 @@ select {
   margin: 0;
   display: grid;
   place-items: center;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--ink-2);
 }
