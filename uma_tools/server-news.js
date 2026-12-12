@@ -632,7 +632,9 @@ exports.createService = function (deps) {
       for (const [id, name] of topics) {
         if (!hits.has(id) && indexed.has(id)) hits.set(id, { ...indexed.get(id), rank: 1, match_excerpt: '关联话题：' + name });
       }
+      let scanned = 0;
       for (const row of documents) {
+        if (++scanned % 64 === 0) await new Promise(resolve => setImmediate(resolve));
         if (!matches(row.search) && !matches(row.titleSearch)) {
           if (!/[a-z\u3040-\u30ff]/i.test(query)) continue;
           row.phoneticSearch ??= SearchText.fields([row.japanese_text, row.chinese_text]);

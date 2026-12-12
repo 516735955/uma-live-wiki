@@ -3,6 +3,7 @@
 class TranslationQueue {
   constructor() { this.queue = []; this.running = false; }
   run(work, callerSignal, priority = 1) {
+    if (this.queue.length >= 128 || callerSignal?.aborted) return Promise.resolve(null);
     return new Promise(resolve => {
       const controller = new AbortController();
       const entry = { work, priority, controller, resolve };

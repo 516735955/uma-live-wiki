@@ -21,7 +21,18 @@ function validImageBytes(bytes, contentType) {
   if (type === 'image/gif') return bytes.length >= 6 && (bytes.subarray(0, 6).toString() === 'GIF87a' || bytes.subarray(0, 6).toString() === 'GIF89a');
   return false;
 }
-async function verifyImageBytes(bytes) {
+const verified = new Map();
+function verifyImageBytes(bytes) {
+  const key = crypto.createHash('sha256').update(bytes).digest('hex');
+  if (!verified.has(key)) {
+    const task = decodeImage(bytes);
+    verified.set(key, task);
+    task.catch(() => { if (verified.get(key) === task) verified.delete(key); });
+    if (verified.size > 512) verified.delete(verified.keys().next().value);
+  }
+  return verified.get(key);
+}
+async function decodeImage(bytes) {
   const python = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
   const script = "import io,sys,warnings; from PIL import Image; Image.MAX_IMAGE_PIXELS=40000000; warnings.simplefilter('error', Image.DecompressionBombWarning); raw=sys.stdin.buffer.read(); Image.open(io.BytesIO(raw)).verify(); im=Image.open(io.BytesIO(raw)); im.seek(0); im.convert('RGBA').load()";
   await new Promise((resolve, reject) => {
@@ -77,18 +88,28 @@ function imageStore(directory, options = {}) {
     }
     for (const [file, at] of invalidated) if (!pending.has(file) && Date.now() - at >= 60000) invalidated.delete(file);
     const names = await fs.promises.readdir(directory).catch(() => []);
-    const rows = await Promise.all(names.filter(name => /^[a-f0-9]{64}\.(?:png|jpe?g|webp|gif)$/.test(name)).map(async name => {
-      const file = path.join(directory, name);
-      const stat = await fs.promises.stat(file).catch(() => null);
-      return stat && { file, size: stat.size, at: imageAccess(file, stat) };
-    }));
+    const images = names.filter(name => /^[a-f0-9]{64}\.(?:png|jpe?g|webp|gif)$/.test(name));
+    const rows = [];
+    for (let i = 0; i < images.length; i += 32) {
+      rows.push(...await Promise.all(images.slice(i, i + 32).map(async name => {
+        const file = path.join(directory, name);
+        const stat = await fs.promises.stat(file).catch(() => null);
+        return stat && { file, size: stat.size, at: imageAccess(file, stat) };
+      })));
+    }
     const files = rows.filter(Boolean).sort((a, b) => a.at - b.at);
     let total = files.reduce((sum, row) => sum + row.size, 0);
     for (const row of files) {
       if (total <= capacity) break;
       if (pending.has(row.file)) continue;
-      await fs.promises.unlink(row.file).catch(() => {});
-      total -= row.size;
+      try {
+        await fs.promises.unlink(row.file);
+        total -= row.size;
+        accesses.delete(row.file);
+        attempts.delete(row.file);
+      } catch (error) {
+        if (error.code === 'ENOENT') total -= row.size;
+      }
     }
   }
   async function refresh(url, file, extension, signal) {
@@ -137,7 +158,7 @@ function imageStore(directory, options = {}) {
         request.on('close', () => { clearTimeout(timer); workSignal.removeEventListener('abort', abort); });
       });
       const bytes = await download(url).catch(error => {
-        if ([404, 410].includes(error.statusCode) && url.hostname === 'i.ytimg.com' && /\/maxresdefault\.jpg$/.test(url.pathname)) {
+        if ([403, 404, 410, 502, 503, 504].includes(error.statusCode) && url.hostname === 'i.ytimg.com' && /\/maxresdefault\.jpg$/.test(url.pathname)) {
           const fallback = new URL(url.href);
           fallback.pathname = fallback.pathname.replace(/maxresdefault\.jpg$/, 'hqdefault.jpg');
           return download(fallback);

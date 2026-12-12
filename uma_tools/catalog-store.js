@@ -606,14 +606,18 @@ class CatalogStore {
       const original = mapped.source_image || event.source_image || (String(event.image || '').startsWith('https://') ? event.image : '');
       const fallback = fallbackImage(event);
       const scheduledCover = !String(event.image || '').startsWith('/') && remoteImage(original);
-      const image = mapped.image_url || scheduledCover?.href || fallback;
+      // The scheduled image sync validates remote video and event artwork before publication.
+      const syncOnly = ['eventernote.s3.amazonaws.com', 'i.ytimg.com'].includes(scheduledCover?.hostname);
+      const image = mapped.image_url || (!syncOnly && scheduledCover?.href) || fallback;
       return { ...event, image, image_preview: image, image_original: mapped.original_url || original,
         image_fallback: fallback, source_image: original };
     });
     const groups = (eventsDoc.event_groups || []).map(group => {
       const mapped = eventImages[String(group.id)] || {};
-      return { ...group, image: mapped.image_url || group.image,
-        image_preview: mapped.image_url || group.image,
+      const source = remoteImage(group.image);
+      const image = mapped.image_url || (['eventernote.s3.amazonaws.com', 'i.ytimg.com'].includes(source?.hostname)
+        ? fallbackImage(group) : group.image);
+      return { ...group, image, image_preview: image,
         image_original: mapped.original_url || group.image_original || group.image };
     });
     const presentation = projectEvents(sourceEvents, groups);

@@ -83,11 +83,6 @@ exports.createService = function (deps) {
     return translationTerms;
   }
 
-  function translationKey(source) {
-    const terms = currentTerms();
-    return translationKeyWithTerms(source, terms);
-  }
-
   function translationKeyWithTerms(source, terms, lang = "jp") {
     const key = terms.protect(source).count
       ? "terms_" + terms.revision + ":" + source
