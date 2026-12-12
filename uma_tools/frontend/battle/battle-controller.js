@@ -469,7 +469,7 @@ export function useBattleController(root) {
       let timeout;
       const module = await Promise.race([
         Promise.resolve(window.umaStageBoot).then(value => value || loadStage()),
-        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('舞台加载超时')), 12000); }),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('舞台加载超时')), 35000); }),
       ]).finally(() => clearTimeout(timeout));
       const { BattleStage3D } = module;
       if (ticket !== actorRequest || !target.isConnected) return;
@@ -555,8 +555,12 @@ export function useBattleController(root) {
       if (petStage) {
         stageProgress.value = 92;
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        void warmCast(showcaseCharacters.value.slice(0, 2), playSeq);
-        for (const url of sampleAnims.value.slice(1, 3)) void petStage.loadClip(url);
+        const entrySequence = playSeq;
+        setTimeout(() => {
+          if (petStage && !petStage.disposed && screen.value === 'lobby' && entrySequence === playSeq)
+            void warmCast(showcaseCharacters.value.slice(0, 2), entrySequence);
+        }, 1800);
+        for (const url of [pickAnim(1), pickAnim(2)].filter(Boolean)) void petStage.loadClip(url);
       }
     } finally { stageProgress.value = 100; }
   }

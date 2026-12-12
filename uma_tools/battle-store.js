@@ -536,7 +536,7 @@ function createStore(dataDir, options = {}) {
     const manifest = modelMembership().raw;
     return Object.fromEntries([...(manifest.animations ?? []), ...(manifest.props ?? [])].flatMap(item => {
       const extension = typeof item.path === 'string' ? path.extname(item.path) : '';
-      return item.downloaded && /^[a-zA-Z0-9_-]+$/.test(item.id ?? '') && Object.hasOwn(stageTypes, extension) ?
+      return (item.downloaded || item.id === 'fn_youre_a_winner_loop') && /^[a-zA-Z0-9_-]+$/.test(item.id ?? '') && Object.hasOwn(stageTypes, extension) ?
         [[item.id + extension, item.path]] : [];
     }));
   }

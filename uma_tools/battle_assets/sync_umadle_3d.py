@@ -129,7 +129,7 @@ def sync(args):
     animations = index["animations"]
     if args.sample:
         chosen = [model["variants"][0] for model in index["models"] if model["character_id"]][:args.sample]
-        chosen += [row for row in animations if row["id"] in index["sample_animation_ids"]]
+        chosen += [row for row in animations if row["id"] in index["sample_animation_ids"] or row["id"] == "fn_youre_a_winner_loop"]
         chosen += index["props"]
         if len(index["sample_animation_ids"]) < len(MINI_DANCES):
             print(f"样板动作清单只有{len(index['sample_animation_ids'])}条", file=sys.stderr)

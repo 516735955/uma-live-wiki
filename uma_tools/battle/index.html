@@ -21,6 +21,12 @@
     try { entry = JSON.parse(document.getElementById('uma-battle-entry')?.textContent || 'null'); } catch (_) {}
     window.umaLobbyCompanion = entry?.companionCharacterId ||
       companions[Math.floor(Math.random() * companions.length)];
+    if (entry?.modelUrl) {
+      import('/uma_tools/frontend/battle/asset-cache.js')
+        .then(({ prefetchBattleAsset }) => prefetchBattleAsset(entry.modelUrl, {
+          priority: 'high', signal: AbortSignal.timeout(35000)
+        })).catch(() => {});
+    }
     window.umaBattleBoot = import('/uma_tools/frontend/battle/api-client.js')
       .then(({ BattleApiClient }) => new BattleApiClient().bootstrap())
       .catch(() => null);

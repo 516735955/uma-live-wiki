@@ -418,8 +418,8 @@ export class BattleStage3D {
     this.renderer.setSize(w, h, false);
   }
 
-  async parseGlbUrl(url) {
-    const buffer = await loadBattleAsset(url, { signal: AbortSignal.timeout(12000) });
+  async parseGlbUrl(url, priority = 'high') {
+    const buffer = await loadBattleAsset(url, { priority, signal: AbortSignal.timeout(35000) });
     return new Promise((resolve, reject) => {
       this.loader.parse(buffer, '', resolve, reject);
     });
@@ -429,7 +429,7 @@ export class BattleStage3D {
   preload(url) {
     if (!url || this.disposed || this.preloaded.has(url) ||
         this.actors.some(actor => actor.url === url)) return;
-    const task = this.parseGlbUrl(url).catch(() => {
+    const task = this.parseGlbUrl(url, 'low').catch(() => {
       if (this.preloaded.get(url) === task) this.preloaded.delete(url);
       return null;
     });
@@ -460,7 +460,8 @@ export class BattleStage3D {
     }
     const loaded = await Promise.all(list.map(async (spec, index) => {
       try {
-        const [gltf] = await Promise.all([this.takeModel(spec.modelUrl), spec.animUrl && this.loadClip(spec.animUrl)]);
+        if (spec.animUrl) void this.loadClip(spec.animUrl);
+        const gltf = await this.takeModel(spec.modelUrl);
         if (this.disposed || seq !== this.loadSeq) { disposeObject(gltf.scene); return null; }
         const root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
@@ -530,7 +531,7 @@ export class BattleStage3D {
         };
         wrapper.userData.battleActor = actor;
         this.applyExpression(actor, actor.mood);
-        if (spec.animUrl) await this.applyAnimation(actor, spec.animUrl);
+        if (spec.animUrl) void this.applyAnimation(actor, spec.animUrl);
         return actor;
       } catch {
         return null;
@@ -567,7 +568,11 @@ export class BattleStage3D {
       const clip = await this.loadClip(animUrl);
       if (!clip || this.disposed || actor.motionTicket !== ticket) return;
       actor.action?.fadeOut(0.2);
-      actor.action = actor.mixer.clipAction(clip);
+      const compatible = clip.tracks.filter(track => actor.root.getObjectByName(track.name.split('.')[0]));
+      if (!compatible.length) return;
+      actor.clips ??= new Map();
+      if (!actor.clips.has(animUrl)) actor.clips.set(animUrl, new THREE.AnimationClip(clip.name, clip.duration, compatible));
+      actor.action = actor.mixer.clipAction(actor.clips.get(animUrl));
       actor.action.reset().fadeIn(0.2).play();
     } catch { /* Graceful procedural idle fallback. */ }
   }
