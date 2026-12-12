@@ -5,14 +5,31 @@ import {
 
 let cropperReady = null;
 function ensureCropper() {
-  if (!document.querySelector('link[data-uma-cropper]')) {
+  return Promise.all([cropperStyles(), cropperScript()]).then(([, Cropper]) => Cropper);
+}
+
+let stylesReady;
+function cropperStyles() {
+  if (stylesReady) return stylesReady;
+  stylesReady = new Promise((resolve, reject) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = '/uma_tools/frontend/vendor/cropperjs/cropper.min.css';
     link.dataset.umaCropper = '1';
-    link.onerror = () => link.remove();
+    const timeout = setTimeout(() => link.onerror(), 12000);
+    link.onload = () => { clearTimeout(timeout); resolve(); };
+    link.onerror = () => {
+      clearTimeout(timeout);
+      link.remove();
+      stylesReady = null;
+      reject(new Error('裁剪样式加载失败，请重试'));
+    };
     document.head.appendChild(link);
-  }
+  });
+  return stylesReady;
+}
+
+function cropperScript() {
   if (window.Cropper) return Promise.resolve(window.Cropper);
   if (cropperReady) return cropperReady;
   const script = document.createElement('script');
@@ -234,19 +251,22 @@ export const AccountSettingsPanel = {
       if (newPassword.value.length < 6) { error.value = '新密码长度至少为 6 位'; return; }
       if (newPassword.value !== confirmPassword.value) { error.value = '两次输入的新密码不一致'; return; }
       saving.value = true;
+      const owner = account.user?.id;
+      const active = () => owner != null && account.user?.id === owner && sub.value === 'password';
       try {
         await accountRequest('/password', {
           method: 'POST',
           body: { currentPassword: currentPassword.value, newPassword: newPassword.value },
         });
-        if (account.user) account.user.hasPassword = true;
+        if (!active()) return;
+        account.user.hasPassword = true;
         currentPassword.value = '';
         newPassword.value = '';
         confirmPassword.value = '';
         message.value = '密码已更新';
-        setTimeout(() => { if (sub.value === 'password') back(); }, 700);
+        back();
       } catch (err) {
-        error.value = err.message;
+        if (active()) error.value = err.message;
       } finally {
         saving.value = false;
       }

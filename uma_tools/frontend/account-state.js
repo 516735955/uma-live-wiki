@@ -65,13 +65,15 @@ export function closeEditorial() {
 
 const itemsByKey = Vue.computed(() => new Map((account.user ? account.items : [])
   .map(row => [keyOf(row.kind, row.entity), row])));
+let identityRevision = 0;
 let sessionRevision = 0;
 let stateRevision = 0;
 let lastRefresh = 0;
 export const unreadNotices = Vue.computed(() => account.notifications.filter(item => !item.read).length);
 
 function setUser(user) {
-  if (user?.email !== account.user?.email) {
+  if (user?.email !== account.user?.email || user?.id !== account.user?.id) {
+    identityRevision++;
     stateRevision += 1;
     account.items = [];
     account.notifications = [];
@@ -206,19 +208,31 @@ export function accountItem(kind, entity) {
   return itemsByKey.value.get(keyOf(kind, entity));
 }
 
+let itemWrites = 0;
 export async function updateItem(kind, entity, title, field, value) {
   if (!account.user) throw new Error('请先登录。');
-  await accountRequest('/item', { method: 'PUT', body: { kind, entity, field, value } });
-  await refreshAccount();
+  const identity = identityRevision;
+  const revision = stateRevision;
+  itemWrites++;
+  try {
+    const result = await accountRequest('/item', { method: 'PUT', body: { kind, entity, field, value } });
+    if (identity !== identityRevision) return;
+    if (itemWrites > 1 || account.loading || revision !== stateRevision || !Object.hasOwn(result, 'item'))
+      return await refreshAccount();
+    stateRevision++;
+    const rest = account.items.filter(row => keyOf(row.kind, row.entity) !== keyOf(kind, entity));
+    account.items = result.item ? [result.item, ...rest] : rest;
+    account.notifications = result.notifications;
+  } finally { itemWrites--; }
 }
 
 let profileRequest = 0;
 export async function saveAccountChange(path, options) {
   const ticket = ++profileRequest;
-  const revision = sessionRevision;
+  const revision = identityRevision;
   const user = account.user;
   const data = await accountRequest(path, options);
-  if (!user || revision !== sessionRevision || ticket !== profileRequest || account.user?.id !== user.id ||
+  if (!user || revision !== identityRevision || ticket !== profileRequest || account.user?.id !== user.id ||
       data.user?.id !== user.id) throw new Error('账户状态已更新，请刷新后确认。');
   acceptSession(data.user);
   return data.user;

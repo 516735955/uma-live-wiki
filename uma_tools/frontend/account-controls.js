@@ -196,6 +196,14 @@ export function registerAccountControls(app, routes) {
         }
       }
 
+      function reloadRows() {
+        const request = loadRows();
+        const ticket = requestRevision;
+        void request.catch(failure => {
+          if (ticket === requestRevision && accountModal.open) error.value = failure.message;
+        });
+      }
+
       function onKeydown(event) {
         if (event.key === 'Escape' && accountModal.open) closeAccountModal();
       }
@@ -205,10 +213,13 @@ export function registerAccountControls(app, routes) {
         if (isOpen) {
           error.value = '';
           message.value = '';
-          if (account.user && ['submissions', 'review'].includes(pane.value)) void run(() => loadRows());
+          if (account.user && ['submissions', 'review'].includes(pane.value)) reloadRows();
           if (!account.user) void mountTurnstile();
           window.addEventListener('keydown', onKeydown);
         } else {
+          requestRevision++;
+          password.value = registerPassword.value = code.value = '';
+          showPassword.value = codeSent.value = false;
           turnstileWidgetId = null;
           turnstileToken.value = '';
           window.removeEventListener('keydown', onKeydown);
@@ -223,7 +234,7 @@ export function registerAccountControls(app, routes) {
         message.value = '';
         accountModal.settingsSub = '';
         if (accountModal.open && account.user && ['submissions', 'review'].includes(pane.value)) {
-          void run(() => loadRows());
+          reloadRows();
         }
       });
 

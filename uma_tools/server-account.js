@@ -521,13 +521,16 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
         check(validEntity(kind, entity), 400, '资料条目无效。');
         check(field === 'favorite' && typeof value === 'boolean' && !Object.hasOwn(body, 'follow') &&
           !Object.hasOwn(body, 'progress'), 400, '此条目不支持该操作。');
+        const data = await catalog.snapshot();
+        const target = value && data.find(kind, entity);
         if (value) {
-          const data = await catalog.snapshot();
-          check(data.find(kind, entity), 404, '该资料条目已调整。');
+          check(target, 404, '该资料条目已调整。');
         }
         check(store.updateFavorite(user.id, kind, entity, value),
           409, '个人资料已达上限，请先移除不需要的条目。');
-        return send(200, { ok: true });
+        const item = value ? { kind, entity, favorite: 1, ...target } : null;
+        const notifications = data.notices(store.personal(user.id), store.reads(user.id), new Date(clock() * 1000));
+        return send(200, { ok: true, item, notifications });
       }
       if (method === 'POST' && route === '/notifications/read') {
         const { notifications } = await personalState(user);

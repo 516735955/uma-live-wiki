@@ -181,8 +181,14 @@ function bindInlineNodes(kind, fields) {
   document.body.classList.add('editorial-editing-active');
 }
 
+let editorRevision = 0;
+const editorActive = ticket => ticket === editorRevision && editorialState.open && editorialState.path === location.pathname;
+
 export async function openEditorial(kind, entity, title, submission = null) {
   if (!account.user?.maintainer || !kind || !entity) return;
+  const ticket = ++editorRevision;
+  unbindInlineNodes(true);
+  Object.assign(editorialState, { fields: [], history: [], base: {}, overrides: {}, draft: {}, saving: false });
   editorialState.open = true;
   editorialState.kind = kind;
   editorialState.entity = String(entity);
@@ -198,7 +204,7 @@ export async function openEditorial(kind, entity, title, submission = null) {
   try {
     const params = new URLSearchParams({ kind, entity: String(entity) });
     const data = await accountRequest('/editorial?' + params);
-    if (!editorialState.open || editorialState.kind !== kind || editorialState.entity !== String(entity) ||
+    if (!editorActive(ticket) || editorialState.kind !== kind || editorialState.entity !== String(entity) ||
         editorialState.path !== location.pathname) return;
     editorialState.fields = data.allowedFields || [];
     editorialState.base = data.base || {};
@@ -212,11 +218,11 @@ export async function openEditorial(kind, entity, title, submission = null) {
     }
     editorialState.draft = draft;
     await Vue.nextTick();
-    bindInlineNodes(kind, editorialState.fields);
+    if (editorActive(ticket)) bindInlineNodes(kind, editorialState.fields);
   } catch (failure) {
-    editorialState.error = failure.message;
+    if (editorActive(ticket)) editorialState.error = failure.message;
   } finally {
-    editorialState.loading = false;
+    if (editorActive(ticket)) editorialState.loading = false;
   }
 }
 
@@ -294,6 +300,7 @@ export function registerEditorialDock(app) {
 
       async function save() {
         if (editorialState.saving || !dirtyKeys.value.length) return;
+        const ticket = editorRevision;
         editorialState.saving = true;
         editorialState.error = '';
         editorialState.message = '';
@@ -310,23 +317,23 @@ export function registerEditorialDock(app) {
             if (editorialState.resolveReply) payload.resolveReply = editorialState.resolveReply;
           }
           const result = await accountRequest('/editorial', { method: 'PUT', body: payload });
+          if (!editorActive(ticket)) return;
           editorialState.overrides = result.overrides || {};
           editorialState.history = result.history || [];
           unbindInlineNodes(false);
           editorialState.message = '已保存';
-          setTimeout(() => {
-            closeEditorial();
-            window.location.reload();
-          }, 360);
+          closeEditorial();
+          window.location.reload();
         } catch (failure) {
-          editorialState.error = failure.message;
+          if (editorActive(ticket)) editorialState.error = failure.message;
         } finally {
-          editorialState.saving = false;
+          if (ticket === editorRevision) editorialState.saving = false;
         }
       }
 
       async function revert(auditId) {
         if (editorialState.saving) return;
+        const ticket = editorRevision;
         editorialState.saving = true;
         editorialState.error = '';
         editorialState.message = '';
@@ -335,18 +342,17 @@ export function registerEditorialDock(app) {
             method: 'POST',
             body: { auditId },
           });
+          if (!editorActive(ticket)) return;
           editorialState.overrides = result.overrides || {};
           editorialState.history = result.history || [];
           unbindInlineNodes(false);
           editorialState.message = '已回滚';
-          setTimeout(() => {
-            closeEditorial();
-            window.location.reload();
-          }, 360);
+          closeEditorial();
+          window.location.reload();
         } catch (failure) {
-          editorialState.error = failure.message;
+          if (editorActive(ticket)) editorialState.error = failure.message;
         } finally {
-          editorialState.saving = false;
+          if (ticket === editorRevision) editorialState.saving = false;
         }
       }
 
