@@ -115,7 +115,8 @@ export async function poster(data) {
     const h=(.6+.4*Math.sin(i*.83))*Math.pow(Math.sin(i*Math.PI/76),2)*190;
     rect(10*i,420-h/2,5,h,3,tint(accent,.19));
   }
-  if(portrait) {
+  if (!portrait) throw new Error('Missing racewear portrait');
+  {
     const scale=Math.min(616/portrait.width,790/portrait.height);
     const w=portrait.width*scale,h=portrait.height*scale;
     const x=527-w/2, y=Math.max(42,700-h);
@@ -126,14 +127,6 @@ export async function poster(data) {
     ctx.drawImage(portrait,x,y,w,h);
     ctx.restore();
     rect(0,0,466,805,0,gradient([229,0,428,0],[0,paper],[.32,tint(paper,.74)],[1,tint(paper,0)]));
-  } else if(mark) {
-    ctx.save();
-    ctx.translate(532,309);
-    ctx.rotate(-.14);
-    ctx.shadowBlur=46;
-    ctx.shadowColor=tint(tone,.42);
-    ctx.drawImage(mark,-122,-122,244,244);
-    ctx.restore();
   }
   rect(0,0,720,900,0,gradient([305,375,387,712],[0,tint(paper,0)],[.48,tint(paper,.34)],[.9,paper],[1,paper]));
   for (let i=0;i<4;i++) {

@@ -39,7 +39,6 @@ export const playerPanels = `
     <template v-else-if="player.panel==='card' && player.openCard">
       <article class="trainer-print" :style="{'--oshi':charInfo(player.openCard.oshi)?.main||'var(--turf)'}">
         <img class="trainer-art" v-if="player.art(player.openCard.oshi)" :src="player.art(player.openCard.oshi)" alt="">
-        <div v-else class="trainer-emblem"><img src="/uma_tools/img/battle/mark.svg" alt=""><b>{{gameText(charName(player.openCard.oshi))}}</b></div>
         <div class="print-brand"><img src="/uma_tools/img/battle/mark.svg" alt="">托雷纳听音挑战</div>
         <h2>{{player.openCard.nickname}}</h2>
         <img class="print-level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
@@ -85,6 +84,7 @@ export const playerPanels = `
 <div v-if="player.picture" class="poster-preview" role="dialog" aria-label="分享" @click.self="player.closePreview">
   <button aria-label="关闭预览" @click="player.closePreview">×</button>
   <span v-if="player.picture==='wait'">加载中...</span>
+  <span v-else-if="player.picture==='missing'">缺少决胜服立绘</span>
   <span v-else-if="player.picture==='error'">请重新分享</span>
   <template v-else>
     <img :src="player.picture" alt="托雷纳听音挑战分享海报">

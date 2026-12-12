@@ -310,7 +310,6 @@ export const component = {
               <td class="num"><strong :class="'rank-top-' + row.rank">#{{ row.rank }}</strong></td>
               <td><button class="rank-player" :disabled="!row.card" @click="player.card(row.card)">
                 <img v-if="row.card && player.art(row.card.oshi)" :src="player.art(row.card.oshi)" loading="lazy" alt="">
-                <span v-else-if="row.card?.oshi" class="rank-colors" :style="{'--role':charInfo(row.card.oshi)?.main}"><img src="/uma_tools/img/battle/mark.svg" alt=""></span>
                 <b>{{row.nickname}}</b>
               </button></td>
               <td class="num"><strong>{{ row.correct }}/{{ row.played }}</strong></td>
@@ -346,7 +345,7 @@ export const component = {
           <div ref="trophyStageEl" class="bg-trophy-canvas"></div>
 
         </div>
-        <div v-else class="bg-honor-scene"><img style="height:100%;max-width:100%;object-fit:contain" :src="player.art(player.oshi) || '/uma_tools/img/battle/mark.svg'" alt=""></div>
+        <div v-else-if="player.art(player.oshi)" class="bg-honor-scene"><img style="height:100%;max-width:100%;object-fit:contain" :src="player.art(player.oshi)" alt=""></div>
         <div v-if="hasStage" class="show-controls">
           <button @click="player.panel='roster'"><img :src="charInfo(showcaseCharacterId)?.av" alt="">{{gameText(charName(showcaseCharacterId))}}<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg></button>
           <button v-if="outfits(showcaseCharacterId).length>1" @click="player.panel='outfit'">换装</button>

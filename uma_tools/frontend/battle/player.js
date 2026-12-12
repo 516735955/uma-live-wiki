@@ -74,8 +74,7 @@ export function usePlayer(c, api) {
   }));
   // Only mapped racewear can identify a character on a card or export.
   function art(id) {
-    if (!id) id = 'daringtact';
-    if (id === 'daringtact') return '/uma_tools/img/daring_tact_stand_107501.png';
+    if (!id) return '';
     const url = '/api/battle/portrait?id=' + encodeURIComponent(id);
     return c.charInfo(id)?.stand === url ? url : '';
   }
@@ -155,9 +154,13 @@ export function usePlayer(c, api) {
     closePreview();
     const turn=sharing;
     picture.value='wait';
-    const id=type==='card' ? row.oshi || 'daringtact' : oshi.value;
+    const id=type==='card' ? row.oshi : oshi.value;
     const role = c.charInfo(id);
     const base={art:art(id), color:role?.main, role:role?.zh, name:name.value, type};
+    if (!base.art) {
+      picture.value='missing';
+      return;
+    }
     if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, rank:c.rankIconFor(row.level),
       headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
       badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score});

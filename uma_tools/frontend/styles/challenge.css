@@ -55,9 +55,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .bg-rank-head {align-items:flex-start;flex-wrap:wrap}
 .rank-player {display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;max-width:100%}
 .rank-player img {height:50px;width:58px;object-fit:cover;object-position:50% 7%;border-radius:13px;background:var(--turf-soft)}
-.rank-player .rank-colors img {object-fit:contain;box-sizing:border-box;padding:9px;background:color-mix(in srgb,var(--role,var(--turf)) 18%,transparent)}
-.trainer-emblem {position:absolute;right:5%;top:21%;display:grid;justify-items:center;gap:8px;max-width:44%;text-align:center}
-.trainer-emblem img {width:80%;max-width:160px;filter:drop-shadow(0 6px 18px var(--oshi))}
 .rank-player:hover b {color:var(--accent-ink)}
 .bg-honor-layout {grid-template-columns:minmax(286px,34%) minmax(0,1fr)}
 .bg-honor-stage-card {background:radial-gradient(ellipse farthest-side at 50% 43%,var(--trace),transparent),var(--bg-card-solid);overflow:auto;gap:12px}
