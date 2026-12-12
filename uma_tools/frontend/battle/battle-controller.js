@@ -598,6 +598,10 @@ export function useBattleController(root) {
       return;
     }
     const finish = roomFinishIntro.value;
+    if (finish && (!modelCatalog.value.length || stageError.value)) {
+      roomCtrl.skipRoomFinish();
+      return;
+    }
     if (!finish) petStage?.setFinishTrack(false);
     if (!finish && !(room.hasBot && room.status === 'waiting')) return;
     await nextTick();

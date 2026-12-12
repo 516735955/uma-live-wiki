@@ -135,6 +135,11 @@ export class BattleAssetCache {
     }, 'readwrite').catch(() => {});
   }
 
+  promote(url) {
+    const request = this.pending.get(revisionedKey(String(url)));
+    if (request) request.priority = 'high';
+  }
+
   async load(url, { signal, priority } = {}) {
     const key = revisionedKey(String(url));
     signal?.throwIfAborted();
@@ -217,6 +222,7 @@ export class BattleAssetCache {
 }
 
 const battleAssetCache = new BattleAssetCache();
+export const prioritizeBattleAsset = url => battleAssetCache.promote(url);
 export const invalidateBattleAsset = url => battleAssetCache.invalidate(url);
 export const loadBattleAsset = (url, options) => battleAssetCache.load(url, options);
 export const prefetchBattleAsset = (url, options) => battleAssetCache.load(url, options).then(() => undefined);

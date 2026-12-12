@@ -1,6 +1,6 @@
 import * as THREE from '/uma_tools/vendor/three/three.module.min.js';
 import { GLTFLoader } from '/uma_tools/vendor/three/GLTFLoader.js';
-import { invalidateBattleAsset, loadBattleAsset, prefetchBattleAsset } from '/uma_tools/frontend/battle/asset-cache.js';
+import { prioritizeBattleAsset, invalidateBattleAsset, loadBattleAsset, prefetchBattleAsset } from '/uma_tools/frontend/battle/asset-cache.js';
 
 export { prefetchBattleAsset };
 
@@ -464,6 +464,7 @@ export class BattleStage3D {
 
   async takeModel(url) {
     const pending = this.preloaded.get(url);
+    if (pending) prioritizeBattleAsset(url);
     this.preloaded.delete(url);
     return (await pending) || this.parseGlbUrl(url);
   }

@@ -653,7 +653,7 @@ export const component = {
             </div>
 
             <button v-if="canAddBot" type="button" class="bg-seat-card is-invite" :disabled="botActionPending" @click="addBot">
-              <span class="bg-seat-plus">+</span>
+              <span class="bg-seat-plus" aria-hidden="true">+</span>
               <div class="bg-seat-info">
                 <strong>{{ botActionPending ? '正在邀请…' : '邀请陪练' }}</strong>
               </div>

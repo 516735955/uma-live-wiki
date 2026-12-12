@@ -127,7 +127,6 @@ export class BattleAudioEngine {
     this.maxEntries = maxEntries;
     this.ttlMs = ttlMs;
     this.cache = new Map();
-    this.prepared = new Map();
     this.trackGains = new WeakMap();
     this.activations = new Set();
     this.cacheBytes = 0;
@@ -183,8 +182,6 @@ export class BattleAudioEngine {
 
   async prepare({ tracks, oke, deferBacking, seconds, playToEnd }, onProgress) {
     if (playToEnd) return;
-    const prepared = new Map();
-    this.prepared = prepared;
     let ready = 0;
     const loadTrack = async url => {
       const pending = this.load(url, true);
@@ -192,7 +189,7 @@ export class BattleAudioEngine {
       const buffer = await pending;
       const offset = entry?.sliced ? 0 : entry?.startSec || 0;
       if (!entry || buffer.duration - offset < seconds - 0.02) throw new Error('试听片段不完整');
-      prepared.set(url, entry);
+      if (this.cache.get(url) !== entry) throw new Error('试听需要重新准备');
     };
     // The backing track may finish later. Only the voices gate readiness.
     if (oke && !deferBacking) void loadTrack(oke).catch(() => {});
@@ -260,7 +257,7 @@ export class BattleAudioEngine {
 
   async playbackTrack(url, revision, prepared = false) {
     if (prepared) {
-      const entry = this.prepared.get(url) || this.cache.get(url);
+      const entry = this.cache.get(url);
       if (!entry) throw new Error('试听需要重新准备');
       return { buffer: await entry.promise, signedStart: entry.startSec, sliced: entry.sliced };
     }
@@ -540,7 +537,6 @@ export class BattleAudioEngine {
   }
 
   stop({ keepPrefetch = false } = {}) {
-    this.prepared = new Map();
     this.resetPlayback(new Set(), keepPrefetch);
   }
 
@@ -575,7 +571,6 @@ export class BattleAudioEngine {
   }
 
   clearCache() {
-    this.prepared.clear();
     for (const [key, entry] of this.cache) {
       entry.controller.abort();
       this.evict(key);
