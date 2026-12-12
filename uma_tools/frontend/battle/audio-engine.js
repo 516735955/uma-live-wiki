@@ -221,7 +221,7 @@ export class BattleAudioEngine {
       credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
     })
       .then(async response => {
-        if (!response.ok) throw new Error('音频加载失败');
+        if (!response.ok) throw Object.assign(new Error('音频加载失败'), { status: response.status });
         const start = response.headers?.get('X-Battle-Start-Sec') ?? null;
         entry.startSec = start === null ? null : Number(start);
         entry.sliced = response.headers?.get('X-Battle-Sliced') === '1';

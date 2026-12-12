@@ -1021,7 +1021,8 @@ export function useBattleController(root) {
           audioEnded.value = true;
           break;
         }
-        if (preparingMedia && resumedAt == null && attempt >= 2 && navigator.onLine && replacements < 3) {
+        const missingSong = config.mode === 'song' && error.status === 404;
+        if (preparingMedia && resumedAt == null && (missingSong || attempt >= 2) && navigator.onLine && replacements < 3) {
           const next = await api.skipSolo(round).catch(() => null);
           if (!active()) return;
           if (next?.question) {
