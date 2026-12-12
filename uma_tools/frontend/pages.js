@@ -71,14 +71,14 @@ function loadStyles(name) {
   }));
 }
 
-export function preloadPage(path) {
+export function preloadPage(path, options = {}) {
   const name = pageNameForPath(path);
   if (name === 'characters' || name === 'voice') {
     preloadScript('/uma_tools/character-ui.js');
     preloadScript('/data/character_index_data.js');
   }
   const url = pages[name];
-  return url ? Promise.all([loadPage(url), loadStyles(name)]).then(([page]) => page) : Promise.resolve();
+  return url ? Promise.all([loadPage(url), options.prefetch ? null : loadStyles(name)]).then(([page]) => page) : Promise.resolve();
 }
 const loading = { template: '<content-state state="loading" subject="页面"></content-state>' };
 const failure = {

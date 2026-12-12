@@ -471,7 +471,9 @@ export function createNews(deps) {
   }
 
   function newsHeroCover(n) {
-    return n?.image ? newsImage(n.image) : '';
+    if (!n?.image) return '';
+    const src = newsImage(n.image);
+    return window.UmaMedia?.preview?.(src, window.innerWidth <= 760 ? 480 : 960) || src;
   }
 
   function newsImage(value) {
@@ -515,7 +517,21 @@ export function createNews(deps) {
     newsTranslationRequest = controller;
     const endpoint = newsDetailPath(String(request.key));
     const statusEndpoint = newsDetailPath(String(request.key), true);
-    const deadline = setTimeout(() => controller.abort(), 120000);
+    let remaining = 120000;
+    let deadline, started;
+    const visibility = () => {
+      if (deadline != null) {
+        clearTimeout(deadline);
+        remaining -= Date.now() - started;
+        deadline = null;
+      }
+      if (!document.hidden) {
+        started = Date.now();
+        deadline = setTimeout(() => controller.abort(), Math.max(0, remaining));
+      }
+    };
+    document.addEventListener('visibilitychange', visibility);
+    visibility();
     try {
       while (
         !controller.signal.aborted &&
@@ -564,6 +580,7 @@ export function createNews(deps) {
     } catch (_) {
       /* The readable article remains available on a poll failure. */
     } finally {
+      document.removeEventListener('visibilitychange', visibility);
       clearTimeout(deadline);
       if (newsTranslationRequest === controller) {
         newsTranslationRequest = null;
@@ -747,7 +764,11 @@ export function createNews(deps) {
         newsPage.value = 1;
         deps.pushUrl(true);
         window.clearTimeout(newsSearchTimer);
-        newsSearchTimer = window.setTimeout(function () { loadNews(false); }, 300);
+        const path = deps.currentUrlPath();
+        const revision = deps.navigationRevision.value;
+        newsSearchTimer = window.setTimeout(function () {
+          if (revision === deps.navigationRevision.value && deps.currentUrlPath() === path) loadNews(false);
+        }, 300);
       }
     }, { flush: "sync" });
     deps.watch(

@@ -11,9 +11,20 @@ export const FeatureCarousel = {
     let timer;
     let touching = false;
     let hovering = false;
+    let visible = typeof IntersectionObserver === 'undefined';
+    const observer = visible ? null : new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.target === track.value) visible = entry.isIntersecting;
+      schedule();
+    });
+    watch(track, (el, old) => {
+      if (old) observer?.unobserve(old);
+      if (observer) visible = false;
+      if (el) observer?.observe(el);
+      schedule();
+    }, { flush: 'post' });
     function schedule() {
       clearTimeout(timer);
-      if (enabled.value && props.slides.length > 1 && !document.hidden && !touching && !hovering)
+      if (visible && enabled.value && props.slides.length > 1 && !document.hidden && !touching && !hovering)
         timer = setTimeout(() => go((active.value + 1) % props.slides.length), 5500);
     }
     function go(index) {
@@ -42,6 +53,7 @@ export const FeatureCarousel = {
       schedule();
     });
     onBeforeUnmount(() => {
+      observer?.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', release);

@@ -108,7 +108,7 @@ export function createRouting(deps) {
     if (!sub) return deps.loadCharacterIndexData().then(deps.loadCharacterUi);
     if (sub === "voice-actors") {
       return Promise.all([
-        seg[2] && /^va-\d+$/.test(seg[2]) ? Promise.all([deps.loadVoiceData(), deps.loadVoiceData(seg[2])]) : deps.loadVoiceData().then(() => {
+        seg[2] && /^va-\d+$/.test(seg[2]) ? deps.loadVoiceData(seg[2]) : deps.loadVoiceData().then(() => {
           const actor = seg[2] && deps.findVaBySlug(decodeURIComponent(seg[2]));
           return actor ? deps.loadVoiceData(actor.id) : null;
         }),
@@ -124,11 +124,11 @@ export function createRouting(deps) {
         charPath !== "videos"
           ? Promise.all([deps.loadCharacterDetailData(charPath), deps.loadVoiceData()])
           : deps.loadCharacterIndexData();
-      return Promise.all([
-        Promise.resolve(characterReady),
-        deps.loadHorsesListData().catch(() => null),
-        deps.loadPedigreeMeta(),
-      ]).then(deps.loadCharacterUi);
+      if (charPath && !['intro', 'room', 'videos'].includes(charPath)) {
+        void deps.loadHorsesListData().catch(() => null);
+        void deps.loadPedigreeMeta().catch(() => null);
+      }
+      return Promise.resolve(characterReady).then(deps.loadCharacterUi);
     }
     if (sub === "anime") {
       const animePath = (seg[2] || "").toLowerCase();
@@ -142,9 +142,9 @@ export function createRouting(deps) {
           return data;
         });
       }
+      if (['music', 'related'].includes(section)) return deps.loadAnimeRelatedMedia(animePath);
       return Promise.all([
-        ['music', 'related'].includes(section) ? deps.loadAnimeRelatedMedia(animePath) :
-          deps.loadAnimeCatalog(seg[4] ? 'unit' : 'work', seg[4] || animePath),
+        deps.loadAnimeCatalog(seg[4] ? 'unit' : 'work', seg[4] || animePath),
         deps.loadCharacterIndexData(),
         deps.loadVoiceData(),
       ]);

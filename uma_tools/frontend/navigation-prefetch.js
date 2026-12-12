@@ -28,7 +28,7 @@ export function installNavigationPrefetch(api) {
     while (active < 2 && waiting.length) {
       const path = waiting.shift(); active++;
       const request = prefetchRequest(path);
-      Promise.allSettled([preloadPage(path), request ? api.request(request.path, request.news ? {prefetch:true,maxAge:3000} : {}) : null])
+      Promise.allSettled([preloadPage(path, { prefetch: true }), request ? api.request(request.path, request.news ? {prefetch:true,maxAge:3000} : {prefetch:true}) : null])
         .then(results => { if (results.some(item => item.status === 'rejected')) queued.delete(path); })
         .finally(() => { active--; pump(); });
     }

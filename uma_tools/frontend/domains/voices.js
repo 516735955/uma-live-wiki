@@ -56,7 +56,7 @@ export function createVoices(deps) {
         const previous = new Map(voiceProfiles.value.map((row) => [row.id, row]));
         const rows = id ? new Map(previous) : new Map();
         data.voice_actors.forEach((row) =>
-          rows.set(row.id, id ? { ...previous.get(row.id), ...row } : { ...row, ...previous.get(row.id) }),
+          rows.set(row.id, { ...previous.get(row.id), ...row }),
         );
         voiceProfiles.value = Array.from(rows.values());
         window.dispatchEvent(new CustomEvent("uma-voice-data"));
@@ -254,7 +254,7 @@ export function createVoices(deps) {
       deps.loadAnimeCatalogOptional('voice_actor', found.id);
     };
     return Promise.all([
-      /^va-\d+$/.test(actorId) ? Promise.all([loadVoiceData(), loadVoiceData(actorId)]) : loadVoiceData().then(() => {
+      /^va-\d+$/.test(actorId) ? loadVoiceData(actorId) : loadVoiceData().then(() => {
         const actor = findVaBySlug(actorId);
         return actor ? loadVoiceData(actor.id) : null;
       }),

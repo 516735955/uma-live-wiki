@@ -101,7 +101,7 @@ async function main() {
   context.document = {
     body: { classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } } }, getElementById() { return null; }, querySelector() { return null; },
     createElement() { return {}; },
-    head: { appendChild(script) { pedigreeAttempts += 1; queueMicrotask(() => script.onerror()); } }
+    head: { appendChild(script) { if (script.src.includes('character_pedigree_meta')) pedigreeAttempts += 1; queueMicrotask(() => script.onerror()); } }
   };
   context.Vue.createApp = (options) => ({ component() {}, directive() {}, mount() { app = options.setup(); } });
   require('./test_frontend_loader').loadFrontend(context);

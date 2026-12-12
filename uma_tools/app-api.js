@@ -6,8 +6,8 @@
   const cacheCapacity = 64;
   const cacheBytes = 16 * 1024 * 1024;
   let catalogBuild = '', catalogGeneration = 0;
-  const musicCatalog = path => /^\/api\/catalog\/(?:songs?|albums?|creators?|events?|venues?|voice-actors|appearance|anime-media)(?:\?|$)/.test(path);
-  const racingCatalog = path => /^\/api\/catalog\/(?:racing|horse)(?:\?|$)/.test(path);
+  const musicCatalog = path => /^\/api\/catalog\/(?:songs?|albums?|creators?|events?|venues?|voice-actors|character|appearance|anime-media)(?:\?|$)/.test(path);
+  const racingCatalog = path => /^\/api\/catalog\/(?:racing|horses?)(?:\?|$)/.test(path);
   let total = 0;
   function discard(key) {
     total -= resolved.get(key)?.size || 0;
@@ -116,7 +116,9 @@
         if (startedGeneration !== catalogGeneration && musicBuild !== catalogBuild)
           return request(path, { ...settings, fresh: true });
         if (catalogBuild && musicBuild !== catalogBuild) {
+          const current = pending.get(cacheKey) === entry;
           invalidate('/api/catalog/');
+          if (current) pending.set(cacheKey, entry);
           catalogGeneration += 1;
           if (window.dispatchEvent && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('uma-catalog-change'));
         }

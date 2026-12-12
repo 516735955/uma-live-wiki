@@ -43,7 +43,7 @@ export function createCharacters(deps) {
   }
 
   function loadCharacterDetailData(id) {
-    const legacy = () => deps.loadDataScript("/data/character_detail_data.js", "CHAR_DETAIL");
+    const legacy = () => deps.loadDataScript("/data/character_detail_data.js", "CHAR_DETAIL", id);
     const detail = !id ? legacy() : deps.api.request('/api/catalog/character?id=' + encodeURIComponent(id))
       .then(data => {
         if (!data || !Object.hasOwn(data, 'detail')) return legacy();

@@ -98,16 +98,6 @@
         cards.set(c.id, {data:c,element:li});
         fragment.appendChild(li);
       });
-      if (list.length > limit) {
-        const more = document.createElement('li');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'va-card';
-        button.textContent = '显示更多声优（' + limit + ' / ' + list.length + '）';
-        button.onclick = () => { limit += 36; render(); };
-        more.appendChild(button);
-        fragment.appendChild(more);
-      }
       grid.replaceChildren(fragment);
       var nodata = (root || document).querySelector('#cIntroNoData');
       if (nodata) nodata.style.display = list.length ? 'none' : 'block';
@@ -301,7 +291,8 @@
     var norm = window.UmaUi.searchText;
     var search = window.UmaSearch;
     const cards = new Map();
-    let limit = 36;
+    const pageSize = window.innerWidth <= 760 ? 12 : 24;
+    let limit = pageSize;
     let previousQuery;
     function data() {
       var generated = window.__uma_app && window.__uma_app.voiceProfiles;
@@ -324,7 +315,7 @@
     function render() {
       if (!grid.isConnected) { voiceRender = null; return; }
       var q = norm(input.value.trim());
-      if (q !== previousQuery) { previousQuery = q; limit = 36; }
+      if (q !== previousQuery) { previousQuery = q; limit = pageSize; }
       const voices = data();
       var list = voices.filter(function (v) {
         if (!q) return true;
@@ -377,6 +368,16 @@
         cards.set(v.id, {signature, element:li});
         fragment.appendChild(li);
       });
+      if (list.length > limit) {
+        const more = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'va-card';
+        button.textContent = '显示更多声优（' + limit + ' / ' + list.length + '）';
+        button.onclick = () => { limit += pageSize; render(); };
+        more.appendChild(button);
+        fragment.appendChild(more);
+      }
       grid.replaceChildren(fragment);
       var nodata = (root || document).querySelector('#vaNoData');
       if (nodata) nodata.style.display = list.length ? 'none' : 'block';

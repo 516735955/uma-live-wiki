@@ -94,9 +94,13 @@ export function createNavigation(deps) {
 
   const dbView = deps.ref(initialDatabaseView);
 
-  function loadDataScript(src, globalName) {
+  function loadDataScript(src, globalName, requiredKey) {
     const mutable = src.startsWith("/data/");
     if (dataScriptLoadedAt[src] === Infinity) return dataScriptPromises[src];
+    if (requiredKey && !window[globalName]?.[requiredKey]) {
+      delete dataScriptPromises[src];
+      dataScriptLoadedAt[src] = 0;
+    }
     if (
       mutable &&
       globalName &&
