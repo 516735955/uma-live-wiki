@@ -66,7 +66,6 @@ export class BattleApiClient {
 
   bootstrap(signal) { return this.request('bootstrap', { query: { shape: 'compact', deferVoice: 1 }, signal }); }
   profile(signal) { return this.request('profile', { signal }); }
-  syncProfile(body, accountId) { return this.request('profile/sync', { body: { ...body, accountId } }); }
   async soloRound(path, body) {
     const begin = path === 'solo/start';
     return this.request(path, { body, begin, release: begin ? undefined : this.sessionRelease });

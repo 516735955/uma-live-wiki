@@ -1058,14 +1058,9 @@ async function checkSignedInAccount(who, auth) {
     stats: { correct: 7, roundIds: ['b', 'a'], runs: [{ id: 'one', correct: 9 }] }, collection: ['b', 'a'],
     confusion: { c1: { c2: 1, c3: 2 } }, best: { song: 110 },
   };
-  await who.request('profile/sync', first);
-  const merged = await who.request('profile/sync', second);
-  assert.deepEqual(merged, {
-    kind: 'account', account_id: identity.account_id,
-    achievements: { dash: { unlocked: true, progress: 5 }, voice: { unlocked: true } },
-    stats: { correct: 10, roundIds: ['a', 'b'], runs: [{ id: 'one', correct: 9 }] },
-    collection: ['a', 'b'], confusion: { c1: { c2: 3, c3: 2 } }, best: { song: 110 },
-  });
+  const merged = await who.request('profile');
+  assert.deepEqual(await who.request('profile/sync', first), merged);
+  assert.deepEqual(await who.request('profile/sync', { ...second, guestBatch: 'a'.repeat(36) }), merged);
   await who.request('profile/sync', { ...second, accountId: '999999' }, 409);
   assert.deepEqual(await who.request('profile'), merged);
   assert.deepEqual(await who.request('profile/sync', second), merged);
@@ -1080,8 +1075,8 @@ async function checkSignedInAccount(who, auth) {
   await who.request('profile/sync', { stats: { roundIds: ['hit'], streak: 4, missStreak: 0 } });
   await who.request('profile/sync', { stats: { roundIds: ['miss'], streak: 0, missStreak: 1 } });
   const stale = await who.request('profile/sync', { stats: { roundIds: ['hit'], streak: 4, missStreak: 0 } });
-  assert.equal(stale.stats.streak, 0);
-  assert.equal(stale.stats.missStreak, 1);
+  assert.deepEqual(stale, merged);
+  assert.equal((await who.request('history')).rows.length, 0);
   await auth('logout', 'POST', {});
   assert.deepEqual(await who.request('profile'), { kind: 'guest' });
 }
@@ -1121,35 +1116,30 @@ async function testAlgorithms() {
   const storage = new Map();
   const syncs = [];
   const identityOptions = { storage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
-    api: { async syncProfile(data, id) {
-      syncs.push({ data, id });
+    api: { async request() {}, async profile() {
+      const id = String(accountState.user.id);
+      syncs.push(id);
       return { account_id: id, stats: { correct: 7 }, confusion: profile.confusion };
     } } };
   const identity = new BattleIdentityAdapter(identityOptions);
-  identity.setNickname(' 耳力 ');
+  await identity.setNickname(' 耳力 ');
   identity.save(profile);
   const local = identity.load();
   identity.openAccount();
   assert.equal(accountModal.open, true);
   accountState.user = { id: 77, avatar: '/avatar.png', oshi: { id: 'c1' } };
-  await Promise.all([identity.mergeGuestDataToAccount(), identity.mergeGuestDataToAccount()]);
-  assert.equal(syncs.length, 2);
-  assert.equal(syncs[0].id, '77');
-  assert.deepEqual(syncs[0].data.confusion, { c1: { c2: 3 } });
+  await identity.flush();
+  assert.ok(syncs.every(id => id === '77'));
   assert.equal(local.stats.correct, 7);
   assert.equal(identity.identity().avatarUrl, '/avatar.png');
   accountState.user = null;
   assert.equal(local.nickname, '耳力');
   identity.save({ stats: { correct: 3 } });
   accountState.user = { id: 77 };
-  await identity.mergeGuestDataToAccount();
-  assert.notEqual(syncs[2].data.guestBatch, syncs[0].data.guestBatch);
-  const merge = require('./battle-profile').mergeProfile;
-  const delta = { ...syncs[2].data, guestBaseline: { correct: 2 } };
-  const mergedAgain = merge({ stats: { correct: 7 } }, delta);
-  assert.equal(mergedAgain.stats.correct, 8);
-  assert.equal(merge(mergedAgain, delta).stats.correct, 8);
+  await identity.flush();
+  assert.equal(local.stats.correct, 7);
   accountState.user = null;
+  assert.deepEqual(Object.keys(local.stats), []);
   identity.stopWatching();
   const data = new Float32Array(4000);
   data.fill(0.4, 1000, 3500);

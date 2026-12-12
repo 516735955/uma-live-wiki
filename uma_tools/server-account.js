@@ -578,12 +578,14 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       }
       return send(404, { error: '此账号操作不存在。' });
     } catch (error) {
+      if (error.code === 'nickname_unavailable') return send(409, { error: error.message });
       if (error instanceof AccountError) return send(error.status, { error: error.message });
       console.error('[account] request unavailable', error.code || 'error');
       return send(503, { error: '账号服务暂时不可用，请稍后重试。' });
     }
   }
-  return { handle, editorial, resolveAccount, close: () => store?.close() };
+  return { handle, editorial, resolveAccount,
+    battlePlayers: store?.battlePlayers, nameTaken: store?.nameTaken, close: () => store?.close() };
 }
 
 module.exports = { sendSiteMail, accountConfig, createAccountService, renderVerificationEmail, defaultMaintainers, solveAccountChallenge, parseAtomicTarget };

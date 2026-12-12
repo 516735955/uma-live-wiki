@@ -197,6 +197,13 @@ function compareScores(a, b) {
     a.elapsedMs - b.elapsedMs || a.finishedAt - b.finishedAt || String(a.runId).localeCompare(String(b.runId));
 }
 
+function legacySummary(row) {
+  const [mode, play, seconds, answerMode, count, lives] = row.key.split('?')[0].split(':');
+  const { runId, correct, played, score, elapsedMs, finishedAt } = row;
+  return { runId, correct, played, score, elapsedMs, finishedAt, kind: 'solo',
+    config: { mode, play, timeLimit: Number(seconds), answerMode, count: Number(count), lives: Number(lives) } };
+}
+
 function jsonRuntime(file) {
   function read() {
     try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
@@ -223,11 +230,32 @@ function jsonRuntime(file) {
     fail(503, 'storage_busy');
   }
   return {
-    addScore(runId, key, row) {
+    addScore(runId, key, row, keys) {
+      let result;
       update(data => {
-        if (data.scores.some(item => item.runId === runId)) return;
-        data.scores.push({ runId, key, ...row });
+        result = data.scores.find(item => item.runId === runId);
+        if (result) return;
+        const best = data.scores.filter(item => keys.includes(item.key) &&
+          String(item.account_id) === String(row.account_id)).sort(compareScores)[0];
+        result = { runId, key, ...row, personalBest: !!best && compareScores({ ...row, runId }, best) < 0 };
+        data.scores.push(result);
       });
+      return result;
+    },
+    archive(id, match) {
+      update(data => {
+        data.matches ??= {};
+        (data.matches[id] ??= {})[match.runId] ??= match;
+      });
+    },
+    matches(id, offset, runId) {
+      const data = read();
+      const entries = new Map(data.scores.filter(row => String(row.account_id) === id)
+        .map(row => [row.runId, legacySummary(row)]));
+      for (const match of Object.values(data.matches?.[id] || {})) entries.set(match.runId, match);
+      if (runId) return entries.get(runId);
+      return [...entries.values()].sort((a,b) => b.finishedAt - a.finishedAt)
+        .slice(offset, offset + 21).map(({ rounds, ...summary }) => summary);
     },
     addAudit(row) {
       update(data => { data.audits = [...data.audits.slice(-4999), row]; });
@@ -268,6 +296,12 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     );
     CREATE INDEX IF NOT EXISTS battle_scores_partition ON battle_scores
       (partition, score DESC, correct DESC, elapsed_ms, finished_at);
+    CREATE TABLE IF NOT EXISTS battle_matches (
+      account_id TEXT NOT NULL, run_id TEXT NOT NULL, finished_at INTEGER NOT NULL,
+      summary TEXT NOT NULL, rounds TEXT NOT NULL, PRIMARY KEY(account_id,run_id)
+    );
+    CREATE INDEX IF NOT EXISTS battle_match_date ON battle_matches(account_id, finished_at DESC);
+    CREATE INDEX IF NOT EXISTS battle_score_date ON battle_scores(account_id, finished_at DESC);
     CREATE TABLE IF NOT EXISTS battle_audits (
       id INTEGER PRIMARY KEY, at INTEGER NOT NULL, event TEXT NOT NULL,
       account_id TEXT, guest_id TEXT, payload TEXT NOT NULL
@@ -320,8 +354,35 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     return row ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, JSON.parse(value)])) : mergeProfile();
   }
   return {
-    addScore(runId, key, row) {
-      score.run(runId, key, row.score, row.correct, row.elapsedMs, row.finishedAt, row.account_id, row.guest_id, JSON.stringify(row));
+    addScore(runId, key, row, keys) {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const best = db.prepare(`SELECT payload FROM battle_scores WHERE account_id=?
+          AND partition IN (SELECT value FROM json_each(?)) ORDER BY ${order} LIMIT 1`)
+          .get(row.account_id, JSON.stringify(keys));
+        const payload = { ...row, runId, personalBest: !!best && compareScores({ ...row, runId }, JSON.parse(best.payload)) < 0 };
+        score.run(runId, key, row.score, row.correct, row.elapsedMs, row.finishedAt, row.account_id, row.guest_id, JSON.stringify(payload));
+        const stored = JSON.parse(scoreByRun.get(runId).payload);
+        db.exec('COMMIT');
+        return stored;
+      } catch (error) { db.exec('ROLLBACK'); throw error; }
+    },
+    archive(id, { rounds, ...summary }) {
+      db.prepare('INSERT OR IGNORE INTO battle_matches VALUES (?, ?, ?, ?, ?)')
+        .run(id, summary.runId, summary.finishedAt, JSON.stringify(summary), JSON.stringify(rounds));
+    },
+    matches(id, offset, runId) {
+      if (runId) {
+        const row = db.prepare('SELECT summary,rounds FROM battle_matches WHERE account_id=? AND run_id=?').get(id, runId);
+        if (row) return { ...JSON.parse(row.summary), rounds: JSON.parse(row.rounds) };
+        const old = db.prepare('SELECT run_id,partition,payload FROM battle_scores WHERE account_id=? AND run_id=?').get(id, runId);
+        return old && legacySummary({ ...JSON.parse(old.payload), key: old.partition, runId });
+      }
+      return db.prepare(`SELECT run_id,finished_at,summary,NULL AS partition FROM battle_matches WHERE account_id=?
+        UNION ALL SELECT run_id,finished_at,payload,partition FROM battle_scores s WHERE account_id=?
+          AND NOT EXISTS (SELECT 1 FROM battle_matches m WHERE m.account_id=s.account_id AND m.run_id=s.run_id)
+        ORDER BY finished_at DESC, run_id DESC LIMIT 21 OFFSET ?`).all(id,id,offset).map(row =>
+          row.partition ? legacySummary({ ...JSON.parse(row.summary), key: row.partition, runId: row.run_id }) : JSON.parse(row.summary));
     },
     addAudit(row) {
       const { lastInsertRowid } = audit.run(row.at, row.event, row.account_id, row.guest_id, JSON.stringify(row));
@@ -772,7 +833,9 @@ function createStore(dataDir, options = {}) {
       const files = stageFiles();
       return Object.hasOwn(files, id) ? assetPath(assetsDir, files[id], stageTypes) : null;
     },
-    addScore: (runId, config, row) => config.timeLimit !== 0 && Boolean(row.account_id) && persist().addScore(runId, partition(config), row),
+    addScore: (runId, config, row) => config.timeLimit !== 0 && Boolean(row.account_id) && persist().addScore(runId, partition(config), row, rankingKeys(config)),
+    archive: (id, match) => persist().archive(String(id), match),
+    matches: (id, offset, runId) => persist().matches(String(id), offset, runId),
     scoreForRun: runId => persist().scoreForRun(runId),
     audit: row => persist().addAudit(row),
     leaderboard: (config, limit) => config.timeLimit === 0 ? [] :

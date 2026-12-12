@@ -23,6 +23,7 @@ const messages = {
   answer_too_fast: '答题用时过短，本题不计分', answer_late: '本题答题时间已结束',
   stale_round: '本题已提交或已切换', invalid_answers: '答案格式无效',
   round_still_open: '本题仍可作答', run_not_found: '对局不存在或已过期',
+  nickname_unavailable: '该昵称不可用，请换一个。',
   run_not_finished: '请完成当前对局', already_in_room: '请先退出当前房间',
   invalid_room_config: '房间设置无效', room_not_found: '房间不存在或已关闭',
   room_membership_required: '请先加入房间', room_closed_or_full: '房间已满或已关闭',
@@ -209,7 +210,13 @@ function createService(options) {
   const now = options.now ?? Date.now;
   const store = createStore(options.DATA_DIR, options);
   const guard = createGuard({ now, audit: row => store.audit(row) });
+  const archive = require('./battle-records');
+  const records = archive.records(store, options);
   const rooms = createRooms({ store, guard, now });
+  function validateGuest(input, owner) {
+    if (owner.accountId || !input.nickname || input.nickname === '游客') return;
+    if (!require('./display-name').validName(input.nickname) || options.nameTaken?.(input.nickname)) fail(409, 'nickname_unavailable');
+  }
   const runs = new Map();
   const unavailable = new Map();
   const missingKey = (track, full) => (full ? 'full:' : 'clip:') + track;
@@ -240,7 +247,7 @@ function createService(options) {
 
   function runView(run) {
     return {
-      runId: run.id, nickname: run.name, finishedAt: run.finishedAt, config: run.config, played: run.played, correct: run.correct, score: run.score,
+      personalBest: run.personalBest, runId: run.id, nickname: run.name, finishedAt: run.finishedAt, config: run.config, played: run.played, correct: run.correct, score: run.score,
       elapsedMs: run.elapsedMs, correctElapsedMs: run.correctElapsedMs,
       livesLeft: run.lives, ranked: run.ranked, practice: run.practice, status: run.done ? 'finished' : 'running',
       question: run.done ? null : run.round.public, lastResult: run.lastResult ?? null,
@@ -287,7 +294,7 @@ function createService(options) {
   function soloRun(input, owner) {
     const run = runs.get(input.runId);
     if (!run || run.owner.key !== owner.key || now() - run.touchedAt > runLifetime) fail(404, 'run_not_found');
-    if (!run.recorded && owner.accountId !== run.owner.accountId) run.ranked = false;
+    if (!run.recorded && owner.accountId !== run.owner.accountId) { run.ranked = false; run.switched = true; }
     run.touchedAt = now();
     return run;
   }
@@ -334,7 +341,7 @@ function createService(options) {
         ...(revealedDetail?.okeToken ? { okeToken: revealedDetail.okeToken } : {}) } : {}),
       ...(result.rejection ? { message: messages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
-    (run.history ??= []).push({ ...run.lastResult, index: run.played });
+    (run.history ??= []).push({ ...run.lastResult, index: run.played, options: run.round.question.options?.map(({ id, label }) => ({ id, label })) });
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
     else next(run, !run.readyProtocol);
@@ -408,6 +415,7 @@ function createService(options) {
       if (input.abandon !== true) fail(409, 'run_not_finished');
       guard.revoke(run.round);
       run.ranked = false;
+      run.abandoned = true;
       complete(run);
     }
     recordScore(run);
@@ -416,12 +424,14 @@ function createService(options) {
 
   function recordScore(run) {
     if (!run.practice && run.ranked && !run.recorded) {
-      store.addScore(run.id, run.config, {
+      const saved = store.addScore(run.id, run.config, {
         account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
         score: run.score, correct: run.correct, played: run.played, elapsedMs: run.elapsedMs, finishedAt: run.finishedAt,
       });
+      run.personalBest = Boolean(saved?.personalBest);
       run.recorded = true;
     }
+    archive.finishSolo(store, run);
   }
 
   function resultView(run) {
@@ -434,6 +444,8 @@ function createService(options) {
   }
 
   const get = {
+    history: records.history,
+    card: (_, owner) => records.mine(owner),
     bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact', deferVoice: input.deferVoice === '1' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
@@ -451,19 +463,18 @@ function createService(options) {
         lives: input.lives === undefined ? undefined : Number(input.lives),
       });
       const limit = Math.min(100, Math.max(1, parseInt(input.limit, 10) || 20));
-      return { rows: store.leaderboard(config, limit).map((row, index) => ({
-        rank: index + 1, nickname: row.nickname, score: row.score, correct: row.correct, played: row.played,
-        elapsedMs: row.elapsedMs, finishedAt: row.finishedAt,
-      })) };
+      return { rows: records.ranking(store.leaderboard(config, limit)) };
     },
   };
   const post = {
+    card: records.save,
+    'nickname/check': (input, owner) => { validateGuest(input, owner); return { ok: true }; },
     'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
     'rooms/create': rooms.create, 'rooms/practice': (input, owner) => rooms.create({ ...input, capacity: 2 }, owner, true), 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {
       if (!owner.accountId) fail(401, 'account_required');
       if (input.accountId != null && String(input.accountId) !== owner.accountId) fail(409, 'account_required');
-      return { kind: 'account', account_id: owner.accountId, ...store.syncProfile(owner.accountId, input) };
+      return { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) };
     },
     'stream/token': (input, owner) => input.room ? rooms.renew(input, owner) : guard.renew(soloRun(input, owner).round, input),
   };
@@ -526,6 +537,7 @@ function createService(options) {
       if (req.method === 'POST' && Object.hasOwn(post, postEndpoint)) {
         const input = await readBody(req);
         if (roomCode) input.room = roomCode;
+        if (['rooms/create','rooms/join','rooms/practice','solo/start'].includes(postEndpoint)) validateGuest(input, owner);
         if ((endpoint === 'solo/start' && input.mode === 'chara-voice') ||
             (postEndpoint === 'rooms/action' && input.action === 'start' && rooms.get(input.room, owner).config.mode === 'chara-voice')) {
           await store.prepareVoice();

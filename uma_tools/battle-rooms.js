@@ -135,6 +135,10 @@ function createRooms({ store, guard, now }) {
       legacyPractice, practice: legacyPractice, ranked: !legacyPractice,
       viewers: new Set(), redraws: 0, version: 0, index: 0, history: [], touchedAt: now() };
     const bot = legacyPractice ? pickBot(room, [owner.account?.favoriteCharacterId]) : null;
+    if (owner.accountId && !legacyPractice) store.syncProfile(owner.accountId, profile => {
+      profile.stats.roomsHosted = (profile.stats.roomsHosted || 0) + 1;
+      return profile;
+    });
     rooms.set(code, room);
     addMember(room, owner, input.nickname, 'player', null, bot?.id);
     if (bot) addBot(room, bot);
@@ -300,6 +304,7 @@ function createRooms({ store, guard, now }) {
       const lanes = players(room);
       const last = Math.min(...lanes.map(person => person.meters));
       for (const person of lanes) {
+        require('./battle-records').finishRoom(store, room, person, now());
         const key = person.meters === Math.max(...lanes.map(p => p.meters)) ? 'raceWins' : person.meters === last ? 'lastPlaces' : null;
         if (key && person.owner.accountId) store.syncProfile(person.owner.accountId, profile => {
           profile.stats[key] = (profile.stats[key] || 0) + 1;
@@ -350,6 +355,7 @@ function createRooms({ store, guard, now }) {
           detail: person.result ? guard.reveal(person.round, store.detail) : historyDetail,
         } : {}),
       };
+      (person.picks ??= {})[room.index] = result.answers;
       const mediaFailed = result.rejection === 'audio_unavailable';
       if (!mediaFailed) person.streak = result.correct ? person.streak + 1 : 0;
       person.spurt = person.streak >= 3;
@@ -358,7 +364,7 @@ function createRooms({ store, guard, now }) {
       return { id: person.id, name: person.name, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
     });
-    room.lastRound = { round: room.index, expected: room.question.correct, detail: historyDetail, outcomes };
+    room.lastRound = { round: room.index, options: room.question.options?.map(({id,label}) => ({id,label})), expected: room.question.correct, detail: historyDetail, outcomes };
     room.history.push(room.lastRound);
     if (room.readyProtocol) room.revealUntil = now() + revealMs;
     if (room.index < room.config.count) return nextRound(room, room.readyProtocol === true);

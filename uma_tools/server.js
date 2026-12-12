@@ -104,6 +104,8 @@ services.battle = require("./server-battle").createService({
   DATA_DIR, handleAudioProxy: services.audio.handleAudioProxy,
   release: releaseInfo.commit,
   resolveAccount: services.account.resolveAccount,
+  battlePlayers: services.account.battlePlayers,
+  nameTaken: services.account.nameTaken,
   devAssets: process.env.NODE_ENV !== 'production',
 });
 services.scheduler = require("./server-scheduler").createService({

@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { nameKey, validName } = require('./display-name');
 const { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } = require('node:crypto');
 const { dirname } = require('node:path');
 
@@ -133,7 +134,24 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     db.exec("UPDATE users SET nickname='用户' || substr(CAST(id AS TEXT), -6) WHERE nickname=''");
   });
 
-  const defaultNickname = id => '用户' + String(id).slice(-6);
+  // Writers hold BEGIN IMMEDIATE across both name columns, including first registration.
+  function nameTaken(value, exceptId = -1) {
+    const key = nameKey(value);
+    return sql('SELECT nickname,game_nickname FROM users WHERE id<>?').all(exceptId)
+      .some(row => nameKey(row.nickname) === key || nameKey(row.game_nickname) === key);
+  }
+  function defaultNickname(id) {
+    let name = '用户' + String(id).slice(-6);
+    while (nameTaken(name, id)) name = '用户' + randomInt(100000, 1000000);
+    return name;
+  }
+  function battlePlayers(ids) {
+    return sql('SELECT id,nickname,game_nickname,oshi_character FROM users WHERE id IN (SELECT value FROM json_each(?))')
+      .all(JSON.stringify(ids.map(Number))).map(row => ({
+        id: String(row.id), nickname: row.game_nickname || row.nickname, oshi: row.oshi_character || '',
+        cardId: mac('battle-card', String(row.id)).slice(0, 32)
+      }));
+  }
 
   function publicUser(row) {
     const { id, email, created, password_hash, nickname, game_nickname, oshi_character, avatar_kind, avatar_value } = row;
@@ -212,8 +230,9 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
         .run(email, now, initialPassword ? hashPassword(initialPassword) : '');
       let user = sql('SELECT * FROM users WHERE email=?').get(email);
       if (!user.nickname) {
-        sql('UPDATE users SET nickname=? WHERE id=?').run(defaultNickname(user.id), user.id);
-        user = { ...user, nickname: defaultNickname(user.id) };
+        const nickname = defaultNickname(user.id);
+        sql('UPDATE users SET nickname=? WHERE id=?').run(nickname, user.id);
+        user = { ...user, nickname };
       }
       if (initialPassword && !user.password_hash) {
         const nextHash = hashPassword(initialPassword);
@@ -276,6 +295,13 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       const existing = sql('SELECT * FROM users WHERE id=?').get(userId);
       if (!existing) return null;
       const [nickname, gameNickname, oshi, kind, value] = profileColumns.map(column => patch[column] ?? existing[column]);
+      for (const field of ['nickname', 'game_nickname']) {
+        const value = patch[field];
+        if (value == null || value === existing[field] || (!value && field === 'game_nickname')) continue;
+        if (!validName(value) || nameTaken(value, userId)) {
+          throw Object.assign(new Error('该昵称不可用，请换一个。'), { code: 'nickname_unavailable' });
+        }
+      }
       publishAvatar?.();
       const row = sql(`UPDATE users SET nickname=?, game_nickname=?, oshi_character=?, avatar_kind=?, avatar_value=? WHERE id=? RETURNING *`)
         .get(nickname, gameNickname, oshi, kind, value, userId);
@@ -403,7 +429,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   }
 
   return {
-    issueCode, verifyCode, loginWithPassword, setPassword, seedAccounts, userForToken, updateProfile, removeUnusedAvatar,
+    battlePlayers, nameTaken, issueCode, verifyCode, loginWithPassword, setPassword, seedAccounts, userForToken, updateProfile, removeUnusedAvatar,
     updateFavorite, submissions, submit, addEvidence, queue, review,
     consumeChallenge(nonce, expiry, now) {
       return transaction(() => {

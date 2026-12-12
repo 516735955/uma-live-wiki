@@ -1,0 +1,90 @@
+'use strict';
+
+const { evaluateAchievements, recordListeningRun, ratingLevels } = require('./frontend/battle/rating-and-achievements.js');
+const { fail } = require('./battle-store');
+
+function honors(profile) {
+  const items = evaluateAchievements({ ...profile.stats, confusion: profile.confusion }, profile.achievements);
+  return items.filter(item => item.unlocked).map(item => item.id);
+}
+
+function finishSolo(store, run) {
+  const id = run.owner.accountId;
+  if (!id || run.practice || run.abandoned || run.switched || run.archived || !run.done) return;
+  const { config, score, played, correct, elapsedMs, correctElapsedMs, finishedAt, personalBest } = run;
+  const summary = { kind: 'solo', runId: run.id, config, score, played, correct, elapsedMs, correctElapsedMs,
+    finishedAt, personalBest, ranked: run.recorded === true };
+  let streak = 0;
+  const rounds = run.history.map(({ expected, answers, correct, elapsedMs, timedOut, options }, index) => {
+    streak = correct ? streak + 1 : 0;
+    summary.bestStreak = Math.max(summary.bestStreak || 0, streak);
+    return { index: index + 1, correct, elapsedMs, timedOut, expected, answers, options };
+  });
+  store.archive(id, { ...summary, rounds });
+  store.syncProfile(id, profile => {
+    profile.stats = recordListeningRun(profile.stats, { ...summary, status: 'finished' });
+    for (const key of honors(profile)) profile.achievements[key] = { unlocked: true };
+    return profile;
+  });
+  run.archived = true;
+}
+
+function finishRoom(store, room, person, now) {
+  if (!person.owner.accountId || room.practice || room.hasBot || room.finishReason) return;
+  const rounds = room.history.map(({ round, expected, outcomes, options }) => {
+    const mine = outcomes.find(x => person.id === x.id);
+    return { index: round, expected, options, correct: mine?.correct, elapsedMs: mine?.elapsedMs, timedOut: mine?.timedOut,
+      answers: person.picks?.[round], opponents: outcomes.filter(x => x.id !== person.id).map(x => x.correct) };
+  });
+  const lanes = room.finalStandings.map(({ id, name, meters }) => ({ mine: person.id === id, name, meters }));
+  store.archive(person.owner.accountId, { kind: 'room', runId: 'room-' + person.id, config: room.config, finishedAt: now,
+    lanes, correct: rounds.filter(row => row.correct).length, played: rounds.length, rounds });
+}
+
+function records(store, options) {
+  const requireId = owner => owner.accountId || fail(401, 'account_required');
+  function card(id, user) {
+    const profile = store.profile(id);
+    const item = profile.stats.card || {};
+    const unlocked = honors(profile);
+    const level = ratingLevels.filter(row => row.threshold <= (profile.stats.highestRating || 0)).at(-1)?.level;
+    const featured = item.runId && store.matches(id, 0, item.runId);
+    const result = featured?.ranked ? { config: featured.config, correct: featured.correct, played: featured.played, score: featured.score } : null;
+    return { nickname: user.nickname, oshi: user.oshi, level, result,
+      badges: (item.badges || unlocked).filter(key => unlocked.includes(key)).slice(0,3) };
+  }
+  function history(input, owner) {
+    const id = requireId(owner);
+    if (input.runId) return store.matches(id, 0, String(input.runId)) || fail(404, 'run_not_found');
+    const offset = Math.max(0, Math.min(100000, Number.parseInt(input.offset, 10) || 0));
+    const rows = store.matches(id, offset);
+    return { rows: rows.slice(0,20), more: rows.length > 20 };
+  }
+  function mine(owner) {
+    return card(requireId(owner), { nickname: owner.account.nickname, oshi: owner.account.favoriteCharacterId });
+  }
+  function save(input, owner) {
+    const id = requireId(owner);
+    if (input.runId && (typeof input.runId !== 'string' || !store.matches(id, 0, input.runId)?.ranked)) fail(400, 'invalid_config');
+    store.syncProfile(id, profile => {
+      const unlocked = honors(profile);
+      const settings = profile.stats.card ??= {};
+      if (Array.isArray(input.badges)) settings.badges = [...new Set(input.badges)].filter(key => unlocked.includes(key)).slice(0,3);
+      if (Object.hasOwn(input, 'runId')) settings.runId = input.runId || null;
+      return profile;
+    });
+    return mine(owner);
+  }
+  function ranking(rows) {
+    const people = new Map(options.battlePlayers?.(rows.map(row => row.account_id)).map(user => [user.id,user]) || []);
+    return rows.map((row, index) => {
+      const id = String(row.account_id);
+      const user = people.get(id);
+      if (!user && options.battlePlayers) return null;
+      return { rank: index + 1, nickname: user?.nickname || row.nickname, score: row.score, correct: row.correct,
+        played: row.played, elapsedMs: row.elapsedMs, finishedAt: row.finishedAt, ...(user ? { card: card(id,user) } : {}) };
+    }).filter(Boolean).map((row,index) => ({...row, rank:index+1}));
+  }
+  return { history, mine, save, ranking };
+}
+module.exports = { records, finishSolo, finishRoom };
