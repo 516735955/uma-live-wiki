@@ -70,27 +70,8 @@ function mergeProfile(previous = {}, next = {}) {
 
 function recordRound(profile, id, result, config) {
   if (config.timeLimit === 0 || config.practice) return profile;
-  const stats = profile.stats;
-  if (stats.roundIds?.includes(id)) return profile;
-  stats.roundIds = [...(stats.roundIds || []), id].slice(-200);
-  stats.modesPlayed = [...new Set([...(stats.modesPlayed || []), config.mode])];
-  const increment = key => { stats[key] = (stats[key] || 0) + 1; };
-  if (result.correct) {
-    increment('correct');
-    increment('streak');
-    stats.bestStreak = Math.max(stats.streak, stats.bestStreak || 0);
-    stats.missStreak = 0;
-    increment({ song: 'songCorrect', 'chara-voice': 'voiceCorrect', 'chara-solo': 'soloCorrect' }[config.mode]);
-    if (config.answerMode === 'blind') increment('blindCorrect');
-    if (config.timeLimit === 2) increment('shortCorrect');
-    if (result.elapsedMs < 1000) increment('fastCorrect');
-    if (config.play === 'race' && result.expected?.length === 2) increment('chorusCorrect');
-  } else {
-    increment(result.timedOut ? 'timeouts' : 'wrong');
-    increment('missStreak');
-    stats.worstStreak = Math.max(stats.missStreak, stats.worstStreak || 0);
-    stats.streak = 0;
-  }
+  const { recordListeningRound } = require('./frontend/battle/rating-and-achievements.js');
+  profile.stats = recordListeningRound(profile.stats, { ...result, questionId: id }, config);
   return profile;
 }
 

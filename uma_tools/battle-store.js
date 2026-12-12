@@ -413,7 +413,6 @@ function createStore(dataDir, options = {}) {
     for (const voice of readCatalog('voice_actor_profiles.json', {}).voice_actors ?? []) {
       for (const role of voice.roles ?? []) if (!role.former) actors.set(role.character_id, voice);
     }
-    const horses = new Map(readCatalog('horses_list.js', []).flatMap(horse => (horse.cids ?? []).map(id => [id, horse.id])));
     const battleAvatarDir = path.join(dataDir, '..', 'uma_tools', 'img', 'battle', 'avatars');
     const battleAvatarFor = id => {
       const filename = String(id || '').toLowerCase() + '.png';
@@ -430,7 +429,6 @@ function createStore(dataDir, options = {}) {
           cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: battleAvatar || row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
         voice_actor_id: actor?.id ?? null, voice_actor_name: actor?.identity?.zh || actor?.identity?.ja || row.cv_zh || row.cv || null,
         voice_actor_avatar: actor?.photo?.url ?? '',
-        horse_id: horses.get(row.id) ?? null,
       }];
     }));
     return characters;
@@ -517,11 +515,22 @@ function createStore(dataDir, options = {}) {
       return cached?.membership === membership ? cached.items : [];
     }
   }
+  const poolVariants = new WeakMap();
+  const soloGroups = new WeakMap();
   function pool(config) {
-    return load(config.mode, { fullSongs: config.mode === 'song' && config.timeLimit === 0 }).filter(item =>
-      (config.mode !== 'chara-voice' || config.timeLimit === 0 || item.durationSec > config.timeLimit) &&
-      Object.entries(config.filters).every(([key, value]) =>
-        Object.hasOwn(item.filters, key) && [].concat(item.filters[key]).map(String).includes(value)));
+    const rows = load(config.mode, { fullSongs: config.mode === 'song' && config.timeLimit === 0 });
+    const filters = Object.entries(config.filters ?? {});
+    if (!filters.length && (config.mode !== 'chara-voice' || !config.timeLimit)) return rows;
+    if (!poolVariants.has(rows)) poolVariants.set(rows, new Map());
+    const variants = poolVariants.get(rows);
+    const key = JSON.stringify([config.timeLimit, filters]);
+    if (!variants.has(key)) {
+      if (variants.size >= 12) variants.delete(variants.keys().next().value);
+      variants.set(key, rows.filter(item =>
+        (config.mode !== 'chara-voice' || config.timeLimit === 0 || item.durationSec > config.timeLimit) &&
+        filters.every(([key, value]) => Object.hasOwn(item.filters, key) && [].concat(item.filters[key]).map(String).includes(value))));
+    }
+    return variants.get(key);
   }
   function stageFiles() {
     const manifest = modelMembership().raw;
@@ -567,18 +576,25 @@ function createStore(dataDir, options = {}) {
       return [{ character_id: id, label, av: character.roster.av, main: character.roster.main,
         sub: character?.roster.sub ?? '', voice_actor_id: character?.voice_actor_id ?? null,
         voice_actor_name: character?.voice_actor_name ?? null,
-        ...(character?.voice_actor_avatar ? { voice_actor_avatar: character.voice_actor_avatar } : {}),
-        horse_id: character?.horse_id ?? null }];
+        ...(character?.voice_actor_avatar ? { voice_actor_avatar: character.voice_actor_avatar } : {}) }];
     });
     const identity = { ...characters[0], characters };
     if (mode === 'chara-voice') {
       const replayToken = mint(answer.source, startSec);
       return { ...answer.detail, ...identity, relations: resultRelations(characters), replayToken, replayTokens: [replayToken] };
     }
-    const sameSong = new Map();
-    for (const row of load(mode)) {
-      if (answer.group && row.group === answer.group && !sameSong.has(row.id)) sameSong.set(row.id, row);
+    const rows = load(mode);
+    if (!soloGroups.has(rows)) {
+      const index = new Map();
+      for (const row of rows) {
+        if (!row.group) continue;
+        if (!index.has(row.group)) index.set(row.group, new Map());
+        const group = index.get(row.group);
+        if (!group.has(row.id)) group.set(row.id, row);
+      }
+      soloGroups.set(rows, index);
     }
+    const sameSong = soloGroups.get(rows).get(answer.group) || new Map();
     const compareDuration = playToEnd ? 0 : question.listenSec ?? Math.max(1, durationSec - 2);
     const compareOptions = options.flatMap(({ id, label }) => {
       const row = sameSong.get(id);
@@ -630,11 +646,23 @@ function createStore(dataDir, options = {}) {
       const summary = summarizePool(mode);
       return [mode, characters && mode !== 'song' ? { ...summary, answers: characters } : summary];
     }));
-    const stage = Object.entries(stageFiles()).filter(([, file]) => assetPath(assetsDir, file, stageTypes)).map(([id]) => id);
+    const catalog = modelMembership();
+    if (!catalog.stage || Date.now() - catalog.checked > 60_000) {
+      catalog.stage = Object.entries(stageFiles()).filter(([, file]) => assetPath(assetsDir, file, stageTypes)).map(([id]) => id);
+      catalog.checked = Date.now();
+    }
+    const stage = catalog.stage;
     const animations = stage.filter(id => id.endsWith('.umac')).map(id => '/api/battle/stage/' + id);
     const jukebox = stage.includes('jukebox.glb') ? '/api/battle/stage/jukebox.glb' : '';
     const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/uma_tools/img/battle/ranks/' + rank.toLowerCase() + '.png']));
-    return { modes, plays, timeLimits, answerModes, pools, practiceSongPool: summarizePool('song', true), animations, jukebox, rankIcons,
+    let practiceSongPool = summarizePool('song', true);
+    if (compact && practiceSongPool.answers && pools.song.answers) {
+      const ids = new Set(pools.song.answers.map(a => a.id));
+      if (practiceSongPool.answers.every(a => ids.has(a.id))) {
+        practiceSongPool = { ...practiceSongPool, answers: undefined, answerIds: practiceSongPool.answers.map(a => a.id) };
+      }
+    }
+    return { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
       umaRoster: [...modelMembership().umaWithModel.values()].map(row => row.roster),
       models: describedModels() };
   }

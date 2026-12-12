@@ -31,7 +31,12 @@ export function createRoomController({
   let unsubscribeRoom = null;
   let roomTimer = 0;
   let roomFinishTimer = 0;
-  let creatingPractice = false;
+  const roomBusy = ref(false);
+  const canStartRoom = computed(() => {
+    const room = roomState.value;
+    const players = room?.lanes.filter(p => p.role === 'player') || [];
+    return !botActionPending.value && players.length >= 2 && players.every(p => p.id === room.hostId || p.ready);
+  });
   const roomUrl = code => {
     const url = new URL(location.href);
     if (code) url.searchParams.set('room', code);
@@ -155,6 +160,7 @@ export function createRoomController({
       }
       if (sameRoomQuestion(state)) {
         if (isRoomSpectator.value) {
+          roomNeedsGesture.value = true;
           showToast('观战音频暂不可用');
           return false;
         }
@@ -164,6 +170,7 @@ export function createRoomController({
             roundNonce: state.question.roundNonce,
             reason: 'audio_unavailable',
           });
+          if (!accepted && sameRoomQuestion(state)) roomNeedsGesture.value = true;
           if (accepted) showToast('本轮音频不可用，已跳过本轮');
         } catch {
           showToast('本轮音频准备失败，等待房间恢复');
@@ -214,7 +221,9 @@ export function createRoomController({
       roomAudio.status = 'ready';
       if (state.question.deadlineAt) startRoomCountdown(state);
     } catch {
+      if (!sameRoomQuestion(state)) return;
       roomAudio.status = 'error';
+      if (roomAudio.recovering) throw new Error('playback_failed');
       await recoverRoomRound(state);
     }
   }
@@ -265,7 +274,7 @@ export function createRoomController({
     observeClock(next);
     const prevRound = previous.round;
     roomState.value = next;
-    if (next.status === 'running' && next.question && next.round !== prevRound) {
+    if (next.status === 'running' && next.question && (next.round !== prevRound || next.question.questionId !== previous.question?.questionId)) {
       roomSubmitted.value = false;
       blindQuery.value = '';
       blindOpen.value = false;
@@ -286,7 +295,7 @@ export function createRoomController({
 
       roomFinishIntro.value = true;
       clearTimeout(roomFinishTimer);
-      roomFinishTimer = window.setTimeout(() => { roomFinishIntro.value = false; }, 1100);
+      roomFinishTimer = window.setTimeout(() => { roomFinishIntro.value = false; }, 2300);
       roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
     }
   }
@@ -306,6 +315,7 @@ export function createRoomController({
         clearInterval(roomTimer);
         audio.stop();
         roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
+        skipRoomFinish();
         roomState.value = null;
         screen.value = 'lobby';
         roomUrl('');
@@ -332,7 +342,11 @@ export function createRoomController({
       const data = await api.getRoom(clean);
       attachRoom(data);
       return true;
-    } catch { roomUrl(''); return false; }
+    } catch (error) {
+      if ([403, 404, 410].includes(error.status)) roomUrl('');
+      else showToast('房间暂时无法连接，请刷新重试');
+      return false;
+    }
   }
 
   function skipRoomFinish() {
@@ -342,6 +356,8 @@ export function createRoomController({
 
   function createRaceRoom() {
     ensureIdentityThen(async () => {
+      if (roomBusy.value || roomState.value) return;
+      roomBusy.value = true;
       try {
         void audio.resume?.().catch?.(() => {});
         const data = await api.createRoom({
@@ -360,31 +376,16 @@ export function createRoomController({
         identity.save({ stats: nextStats, achievements: achMap });
         attachRoom(data);
       } catch (e) { showToast(e.message || '创建赛局失败'); }
+      finally { roomBusy.value = false; }
     });
-  }
-
-  function createPracticeRoom() {
-    if (creatingPractice) return;
-    creatingPractice = true;
-    (async () => {
-      try {
-        void audio.resume?.().catch?.(() => {});
-        const data = await api.createPracticeRoom({
-          kind: 'race', mode: activeMode.value, count: roomCreate.count,
-          answerMode: roomCreate.answerMode, timeLimit: roomCreate.timeLimit,
-          nickname: userIdentity.value.nickname || '游客',
-        });
-        attachRoom(data);
-        await sendRoomAction('start');
-      } catch (e) { showToast(e.message || '创建陪练房失败'); }
-      finally { creatingPractice = false; }
-    })();
   }
 
   function joinRoomByCode(code, spectate = false) {
     const clean = String(code || roomJoinCode.value || '').trim().toUpperCase();
-    if (!clean) return showToast('请输入房间码');
+    if (!/^[A-Z0-9]{6}$/.test(clean)) return showToast('请输入 6 位房间码');
     ensureIdentityThen(async () => {
+      if (roomBusy.value || roomState.value) return;
+      roomBusy.value = true;
       try {
         void audio.resume?.().catch?.(() => {});
         const data = await api.joinRoom({
@@ -393,12 +394,14 @@ export function createRoomController({
           nickname: userIdentity.value.nickname || '游客',
           avatarUrl: userIdentity.value.avatarUrl || '',
         });
-        if (spectate) {
-          const nextStats = { ...profile.stats, spectated: (profile.stats?.spectated || 0) + 1 };
+        if (spectate && data.lanes.some(p => p.id === data.clientId && p.role === 'spectator') &&
+            !profile.stats?.viewedRooms?.includes(clean)) {
+          const nextStats = { ...profile.stats, viewedRooms: [...(profile.stats?.viewedRooms || []), clean].slice(-100), spectated: (profile.stats?.spectated || 0) + 1 };
           identity.save({ stats: nextStats });
         }
         attachRoom(data);
       } catch (e) { showToast(e.message || '加入赛局失败'); }
+      finally { roomBusy.value = false; }
     });
   }
 
@@ -426,6 +429,7 @@ export function createRoomController({
       });
       if (type === 'leave') {
         unsubscribeRoom?.();
+        skipRoomFinish();
         clearInterval(roomTimer);
         audio.stop();
         roomState.value = null;
@@ -481,6 +485,6 @@ export function createRoomController({
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    createRaceRoom, createPracticeRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
+    createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
   };
 }

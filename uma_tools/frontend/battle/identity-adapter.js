@@ -8,7 +8,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, copy(value[key])]));
 const blank = () => ({ nickname: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
   stageModel: null, best: {}, stats: {} });
-const nicknamePattern = /^[\p{L}\p{N}]{1,8}$/u;
+import { nicknamePattern } from '../nickname.js';
 
 function browserStorage() {
   try { return globalThis.localStorage; }
@@ -27,6 +27,10 @@ export class BattleIdentityAdapter {
     this.dirty = new Set();
     this.flush = () => {
       clearTimeout(this.saveTimer);
+      if (this.guestDirty) {
+        this.write(storageKey, this.guest);
+        this.guestDirty = false;
+      }
       if (!this.currentId || !this.dirty.size) return;
       this.write(this.key(this.currentId), this.profile);
       if (shared.some(key => this.dirty.has(key))) void this.mergeGuestDataToAccount().catch(() => {});
@@ -36,6 +40,7 @@ export class BattleIdentityAdapter {
     this.versions = new Map();
     this.guest = this.read(storageKey);
     this.stopWatching = Vue.watch(() => this.account.user?.id, id => {
+      if (this.guestDirty) this.flush();
       if (this.currentId && this.dirty.size) this.write(this.key(this.currentId), this.profile);
       clearTimeout(this.saveTimer);
       this.dirty.clear();
@@ -50,6 +55,7 @@ export class BattleIdentityAdapter {
     }, { immediate: true, flush: 'sync' });
     if (Vue.getCurrentScope?.()) Vue.onScopeDispose(() => {
       this.flush();
+      clearTimeout(this.guestTimer);
       globalThis.removeEventListener?.('pagehide', this.flush);
       this.stopWatching();
     });
@@ -104,7 +110,12 @@ export class BattleIdentityAdapter {
           crypto.getRandomValues(new Uint8Array(18)), byte => byte.toString(16).padStart(2, '0')).join('');
       }
       Object.assign(this.guest, values);
-      this.write(storageKey, this.guest);
+      this.guestDirty = true;
+      if (Object.hasOwn(values, 'nickname')) this.flush();
+      else if (!this.guestTimer) this.guestTimer = setTimeout(() => {
+        this.guestTimer = null;
+        if (this.guestDirty) this.flush();
+      }, 10_000);
     }
     return this.load();
   }
@@ -141,7 +152,11 @@ export class BattleIdentityAdapter {
         }
         const merged = await this.api.syncProfile(payload, id);
         if (merged.account_id !== id) return { status: 'rejected' };
-        if (batch !== this.guest.guestBatch) continue;
+        if (batch !== this.guest.guestBatch) {
+          (this.guest.guestTotals ??= {})[id] = payload.stats || {};
+          this.write(storageKey, this.guest);
+          continue;
+        }
         this.guest.mergedAccounts = [...(this.guest.mergedAccounts ?? []), id];
         this.write(storageKey, this.guest);
         if (this.currentId !== id) return { status: 'switched' };

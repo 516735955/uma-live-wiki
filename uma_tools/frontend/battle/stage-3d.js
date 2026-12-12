@@ -181,7 +181,7 @@ export class BattleStage3D {
     this.shadowDisc = createSoftShadowDisc(this.mode === 'trophy' ? 0.68 : 0.50, this.mode === 'trophy');
     this.scene.add(this.shadowDisc);
 
-    this.ray = new THREE.Raycaster();
+    this.hitPoint = new THREE.Vector3();
     this.onPointerMove = event => {
       const rect = this.renderer.domElement.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
@@ -190,11 +190,13 @@ export class BattleStage3D {
     };
     this.onClick = event => {
       this.onPointerMove(event);
-      this.ray.setFromCamera(this.pointer, this.camera);
-      const hit = this.ray.intersectObjects(this.actors.map(actor => actor.root), true)[0];
-      let target = hit?.object;
-      while (target && !target.userData.battleActor) target = target.parent;
-      const actor = target?.userData.battleActor || this.actors[0];
+      let actor;
+      let nearest = Infinity;
+      for (const candidate of this.actors) {
+        candidate.wrapper.getWorldPosition(this.hitPoint).project(this.camera);
+        const gap = Math.abs(this.hitPoint.x - this.pointer.x);
+        if (gap < nearest) { nearest = gap; actor = candidate; }
+      }
       // Never randomly zoom/scale the camera on click — trigger graceful interaction instead
       if (actor) {
         actor.hop = 0.85;
@@ -549,6 +551,7 @@ export class BattleStage3D {
 
   loadClip(url) {
     if (!clipCache.has(url)) {
+      if (clipCache.size >= 24) clipCache.delete(clipCache.keys().next().value);
       clipCache.set(url, loadBattleAsset(url, { signal: AbortSignal.timeout(6000) }).then(parseUmac).catch(() => {
         clipCache.delete(url);
         return null;
@@ -654,16 +657,14 @@ export class BattleStage3D {
       const isReady = t < this.readyPoseUntil;
       const stumble = actor.mood === 'dizzy' ? Math.sin(Math.PI * Math.min(1, age / 1.1)) : 0;
       const stride = isSprinting ? Math.sin(t * 20) * 1.15 : (actor.mood === 'cheer' ? Math.sin(age * 14) * 0.7 : 0);
-      const offsets = [
-        stride * 0.52 - stumble * 0.55 - (isReady ? 0.25 : 0),
-        -stride * 0.52 - stumble * 0.55 - (isReady ? 0.12 : 0),
-        Math.max(0, -stride) * 0.50 + stumble * 0.7 + (isReady ? 0.28 : 0),
-        Math.max(0, stride) * 0.50 + stumble * 0.7 + (isReady ? 0.20 : 0),
-        -stride * 0.42 - stumble * 0.65,
-        stride * 0.42 - stumble * 0.65,
-      ];
+      const offsets = actor.previousPose;
+      offsets[0] = stride * 0.52 - stumble * 0.55 - (isReady ? 0.25 : 0);
+      offsets[1] = -stride * 0.52 - stumble * 0.55 - (isReady ? 0.12 : 0);
+      offsets[2] = Math.max(0, -stride) * 0.50 + stumble * 0.7 + (isReady ? 0.28 : 0);
+      offsets[3] = Math.max(0, stride) * 0.50 + stumble * 0.7 + (isReady ? 0.20 : 0);
+      offsets[4] = -stride * 0.42 - stumble * 0.65;
+      offsets[5] = stride * 0.42 - stumble * 0.65;
       actor.limbs.forEach((bone, i) => { if (bone) bone.rotation.x += offsets[i]; });
-      actor.previousPose = offsets;
       actor.wrapper.rotation.z = stumble * 0.28;
       actor.wrapper.rotation.x = isSprinting ? 0.14 : (isReady ? 0.12 : stumble * 0.32);
 

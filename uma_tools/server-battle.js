@@ -211,10 +211,21 @@ function createService(options) {
   const guard = createGuard({ now, audit: row => store.audit(row) });
   const rooms = createRooms({ store, guard, now });
   const runs = new Map();
+  const unavailable = new Map();
+  function draw(run) {
+    let question = run.deck();
+    if (!run.practice || run.config.mode !== 'song') return question;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const track = question.picked[0].source.track;
+      if (!(unavailable.get(track) > now())) break;
+      question = run.deck();
+    }
+    return question;
+  }
 
   function next(run, activate = true) {
     run.round = run.prefetch ? (activate ? guard.activate(run.prefetch) : run.prefetch) :
-      guard.issue(run.deck(), run.config, run.owner, run.played + 1, !activate);
+      guard.issue(draw(run), run.config, run.owner, run.played + 1, !activate);
     const hasNext = !run.practice && (run.lives !== null || run.played + 1 < run.config.count);
     run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
   }
@@ -238,6 +249,7 @@ function createService(options) {
     run.deck = null;
     run.done = true;
     run.finishedAt = now();
+    recordScore(run);
   }
 
   function startSolo(input, owner) {
@@ -310,6 +322,7 @@ function createService(options) {
         ...(revealedDetail?.okeToken ? { okeToken: revealedDetail.okeToken } : {}) } : {}),
       ...(result.rejection ? { message: messages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
+    (run.history ??= []).push({ ...run.lastResult, index: run.played });
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
     else next(run, !run.readyProtocol);
@@ -326,7 +339,12 @@ function createService(options) {
   }
 
   function stateSolo(input, owner) {
-    return { ...runView(soloRun(input, owner)), serverTime: now() };
+    const run = soloRun(input, owner);
+    if (run.practice && !run.done && now() - (run.renewedAt ?? run.round.issuedAt) >= 20 * 60_000) {
+      guard.renew(run.round, { questionId: run.round.question.id, roundNonce: run.round.nonce, track: 'all' });
+      run.renewedAt = now();
+    }
+    return { ...runView(run), history: input.pulse ? undefined : run.history || [], serverTime: now() };
   }
 
   function readySolo(input, owner) {
@@ -368,6 +386,11 @@ function createService(options) {
       run.ranked = false;
       complete(run);
     }
+    recordScore(run);
+    return resultView(run);
+  }
+
+  function recordScore(run) {
     if (!run.practice && run.ranked && !run.recorded) {
       store.addScore(run.id, run.config, {
         account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
@@ -375,6 +398,9 @@ function createService(options) {
       });
       run.recorded = true;
     }
+  }
+
+  function resultView(run) {
     const persisted = run.recorded ? store.scoreForRun(run.id) : null;
     const rankRow = persisted && {
       runId: run.id, nickname: persisted.nickname, score: persisted.score, correct: persisted.correct,
@@ -448,6 +474,10 @@ function createService(options) {
           const trySlice = grant.playToEnd || req.headers.range ? undefined : input => sliceAudio(input, res, grant);
           const sliced = bytes => sendSlice(res, bytes, grant.startSec, grant.onFirstByte);
           if (grant.source.track) {
+            if (grant.playToEnd) res.once('finish', () => {
+              if ([404, 410].includes(res.statusCode)) unavailable.set(grant.source.track, now() + 15 * 60_000);
+              else if (res.statusCode < 300) unavailable.delete(grant.source.track);
+            });
             return await options.handleAudioProxy(req, res, new URLSearchParams({ track: grant.source.track }),
               { privateStream: true, playToEnd: grant.playToEnd, durationSec: grant.durationSec,
                 onFirstByte: grant.onFirstByte, trySlice, sliced });

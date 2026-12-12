@@ -48,10 +48,15 @@ export class BattleVisualizer {
     const dark = document.documentElement.dataset.theme === 'dark';
     const bars = Math.max(12, Math.min(72, Math.floor(w / 6)));
     const pitch = w / bars;
-    const gradient = ctx.createLinearGradient(0, 0, w, 0);
-    gradient.addColorStop(0, dark ? '#65cfbe' : '#168979');
-    gradient.addColorStop(1, dark ? '#93bcfa' : '#558ec2');
-    ctx.strokeStyle = gradient;
+    if (this.gradientWidth !== w || this.gradientDark !== dark) {
+      this.gradientWidth = w;
+      this.gradientDark = dark;
+      const gradient = ctx.createLinearGradient(0, 0, w, 0);
+      gradient.addColorStop(0, dark ? '#65cfbe' : '#168979');
+      gradient.addColorStop(1, dark ? '#93bcfa' : '#558ec2');
+      this.gradient = gradient;
+    }
+    ctx.strokeStyle = this.gradient;
     ctx.lineCap = 'round';
     ctx.lineWidth = Math.max(1, Math.min(5, pitch * 0.58));
     ctx.beginPath();

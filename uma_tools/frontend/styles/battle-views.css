@@ -11,6 +11,20 @@
   align-items: start;
 }
 
+.bg-honor-filter-bar .bg-seg { max-width: 100%; overflow-x: auto; }
+.bg-honor-filter-bar .bg-seg button { white-space: nowrap; flex-shrink: 0; }
+.bg-honor-scene.is-celebrating { background: radial-gradient(ellipse at 50% 60%, #eac58145, transparent 68%); }
+.bg-trophy-rank.is-lit { filter: drop-shadow(0 0 8px #efbb55); }
+.bg-rival { height: clamp(100px, 20dvh, 210px); width: 100%; }
+.bg-rival canvas { display: block; margin: auto; }
+.bg-room-shell .bg-finish-stage-wrap { height: 74dvh; width: 100%; }
+.bg-room-rv-row .bg-room-rv-outcomes { display: flex; flex-wrap: wrap; }
+.bg-room-rv-row .bg-outcome-pill { max-width: 100%; height: auto; }
+@media (max-width: 640px) {
+  .bg-room-rv-row .bg-rv-top-line { display: flex; flex-wrap: wrap; }
+  .bg-room-rv-row .bg-room-rv-outcomes { flex-basis: 100%; }
+}
+
 .bg-multi-grid > .bg-scroll-panel { height: 100%; max-height: 540px; }
 
 .bg-panel-head {

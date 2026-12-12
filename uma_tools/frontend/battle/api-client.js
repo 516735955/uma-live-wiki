@@ -50,7 +50,7 @@ export class BattleApiClient {
   startSolo(body) { return this.soloRound('solo/start', body); }
   readySolo(body) { return this.request('solo/ready', { body, release: this.sessionRelease }); }
   skipSolo(body) { return this.soloRound('solo/skip', body); }
-  soloState(runId) { return this.request('solo/state', { query: { runId }, release: this.sessionRelease }); }
+  soloState(runId, pulse = false) { return this.request('solo/state', { query: { runId, ...(pulse ? { pulse: 1 } : {}) }, release: this.sessionRelease }); }
   answerSolo(body) { return this.soloRound('solo/answer', body); }
   replaySolo(body) { return this.soloRound('solo/replay', body); }
   finishSolo(body) { return this.request('solo/finish', { body, release: this.sessionRelease }); }
@@ -62,13 +62,10 @@ export class BattleApiClient {
   listRooms(signal) { return this.request('rooms', { signal }); }
   getRoom(room, signal, release = this.sessionRelease) { return this.request('room', { query: { room }, signal, release }); }
   createRoom(body) { return this.request('rooms/create', { body, begin: true }); }
-  createPracticeRoom(body) { return this.request('rooms/practice', { body, begin: true }); }
   joinRoom(body) { return this.request('rooms/join', { body, begin: true }); }
   roomAction(body) { return this.request('rooms/action', { body, release: this.sessionRelease }); }
   setRoomBot(room, enabled) {
-    return this.request('rooms/' + encodeURIComponent(room) + '/action', {
-      body: { action: enabled ? 'add-bot' : 'remove-bot' }, release: this.sessionRelease,
-    });
+    return this.roomAction({ room, action: enabled ? 'add-bot' : 'remove-bot' });
   }
   leaderboard(query, signal) { return this.request('leaderboard', { query, signal }); }
 

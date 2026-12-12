@@ -12,7 +12,7 @@ const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_00
 
 function nickname(value) {
   const clean = typeof value === 'string' ? value.trim() : '';
-  return /^[\p{L}\p{N}]{1,8}$/u.test(clean) ? clean : '游客';
+  return require('./frontend/nickname.js').nicknamePattern.test(clean) ? clean : '游客';
 }
 
 function distanceFor(correct, elapsedMs, limit, streak) {
@@ -115,7 +115,7 @@ function createRooms({ store, guard, now }) {
     const room = rooms.get(String(code ?? '').trim().toUpperCase());
     if (!room) fail(404, 'room_not_found');
     if (!room.members.has(owner.key)) fail(403, 'room_membership_required');
-    room.touchedAt = now();
+    room.members.get(owner.key).seenAt = room.touchedAt = now();
     return room;
   }
 
@@ -151,14 +151,16 @@ function createRooms({ store, guard, now }) {
     const { avatarUrl = '', favoriteCharacterId = null } = owner.account || {};
     const botId = excludeId ?? botEntry(room)?.[1].characterId;
     const member = {
-      id: randomId(), owner, name: character?.name ?? nickname(owner.account?.nickname || name), role, ready: bot,
+      id: randomId(), seenAt: now(), owner, name: character?.name ?? nickname(owner.account?.nickname || name), role, ready: bot,
       avatarUrl: character?.avatar ?? avatarUrl, favoriteCharacterId,
       characterId: character?.id ?? (favoriteCharacterId === botId ? null : favoriteCharacterId) ?? store.randomCharacter(botId),
       meters: 0, deltaMeters: 0, spurt: false, streak: 0, ranked: !room.practice,
       bot, mediaReady: bot, mediaFailed: false,
     };
     if (role === 'spectator' && room.status === 'running') {
-      member.round = guard.issue(room.question, room.config, owner, room.index, room.phase === 'preparing');
+      member.round = guard.issue(room.question, room.config, owner, room.index, true);
+      const active = humans(room).find(p => p.round?.issuedAt != null);
+      if (active) guard.activate(member.round, active.round.issuedAt);
     }
     if (role === 'spectator') recordSpectator(room, owner);
     room.members.set(owner.key, member);
@@ -202,10 +204,13 @@ function createRooms({ store, guard, now }) {
       room.practice = room.legacyPractice;
       room.ranked = !room.practice;
     }
-    if (room.host === key) room.host = humans(room)[0]?.owner.key ??
-      [...room.members].find(([, member]) => !member.bot)?.[0];
+    if (room.host === key) room.host = humans(room)[0]?.owner.key;
     if (!room.host) {
-      for (const member of room.members.values()) guard.revoke(member.round);
+      for (const member of room.members.values()) {
+        membership.delete(member.owner.key);
+        guard.revoke(member.round);
+      }
+      room.members.clear();
       rooms.delete(room.code);
     } else if (room.status === 'running' && person.role === 'player') {
       if (players(room).length < 2 || !humans(room).length) finish(room, humans(room)[0]?.id ?? null);
@@ -222,7 +227,7 @@ function createRooms({ store, guard, now }) {
     const extra = room.config.mode === 'song' ? [] : store.umaAnswers();
     room.deck = createDeck(store.pool(room.config), { ...room.config, play: 'standard' }, extra);
     const bot = lineup.find(person => person.bot);
-    if (bot) bot.accuracy = sample(0.52, 0.65);
+    if (bot) bot.accuracy = sample(0.50, 0.65);
     room.status = 'running';
     room.readyProtocol = input.clock === 'ready';
     nextRound(room, room.readyProtocol);
@@ -276,7 +281,7 @@ function createRooms({ store, guard, now }) {
       const lanes = players(room);
       const last = Math.min(...lanes.map(person => person.meters));
       for (const person of lanes) {
-        const key = person.id === winner ? 'raceWins' : winner && person.meters === last ? 'lastPlaces' : null;
+        const key = person.meters === Math.max(...lanes.map(p => p.meters)) ? 'raceWins' : person.meters === last ? 'lastPlaces' : null;
         if (key && person.owner.accountId) store.syncProfile(person.owner.accountId, profile => {
           profile.stats[key] = (profile.stats[key] || 0) + 1;
           return profile;
@@ -304,15 +309,15 @@ function createRooms({ store, guard, now }) {
     const bot = lineup.find(person => person.bot);
     if (bot) {
       const correct = sample(0, 1) < bot.accuracy;
-      const elapsedMs = Math.round(limit * 1000 * sample(0.68, 0.92));
+      const elapsedMs = Math.round(limit * 1000 * sample(0.70, 0.92));
       bot.result = { correct, elapsedMs, rejection: null,
         answers: correct ? room.question.correct.map(answer => answer.id) : [], timedOut: false };
     }
     room.redraws = 0;
     // Each settled question has a single public reveal, including a round where nobody answered.
     const raw = store.detail(room.config.mode, room.question, () => null);
-    const historyDetail = { song_id: raw.song_id ?? null, album_id: raw.album_id ?? null,
-      characters: raw.characters, relations: raw.relations };
+    const { replayToken, replayTokens, ...historyDetail } = raw;
+    (room.reviewQuestions ??= new Map()).set(room.index, room.question);
     const outcomes = lineup.map(person => {
       if (!person.bot) guard.revoke(person.round);
       const result = person.result ?? { correct: false, elapsedMs: limit * 1000, timedOut: true, answers: [] };
@@ -328,7 +333,7 @@ function createRooms({ store, guard, now }) {
       person.spurt = person.streak >= 3;
       person.deltaMeters = Math.round(distanceFor(!mediaFailed && result.correct, result.elapsedMs, limit, person.streak) * 100) / 100;
       person.meters = Math.round((person.meters + person.deltaMeters) * 100) / 100;
-      return { id: person.id, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
+      return { id: person.id, name: person.name, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
     });
     room.lastRound = { round: room.index, expected: room.question.correct, detail: historyDetail, outcomes };
@@ -355,6 +360,13 @@ function createRooms({ store, guard, now }) {
     const isHost = room.host === owner.key;
     advance(room);
     switch (input.action) {
+      case 'replay': {
+        if (guard.limited('replay:' + owner.key, 120, 60_000)) fail(429, 'rate_limited');
+        const question = room.reviewQuestions?.get(input.round);
+        if (room.status !== 'finished' || !question) fail(409, 'stale_round');
+        const round = { question, config: room.config, owner, consumed: true, nonce: input.round };
+        return guard.replay(round, { questionId: question.id, roundNonce: input.round });
+      }
       case 'leave':
         remove(room, owner.key);
         return { left: true };
@@ -449,7 +461,16 @@ function createRooms({ store, guard, now }) {
     const at = now();
     for (const room of rooms.values()) {
       advance(room);
-      if (room.status === 'waiting' && room.listeners.size) room.touchedAt = at;
+      if (room.status === 'waiting') {
+        for (const viewer of room.listeners.values()) {
+          const member = room.members.get(viewer.key);
+          if (member) member.seenAt = room.touchedAt = at;
+        }
+        for (const [key, member] of room.members) {
+          if (!member.bot && at - member.seenAt > idleRoomMs) remove(room, key);
+        }
+        if (!rooms.has(room.code)) continue;
+      }
       if (room.status !== 'running' && at - room.touchedAt > idleRoomMs) {
         for (const response of room.listeners.keys()) response.end('event: removed\ndata: {}\n\n');
         for (const key of room.members.keys()) membership.delete(key);

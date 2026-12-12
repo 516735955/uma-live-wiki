@@ -85,40 +85,58 @@ function commonWindows(rows, seconds, minimum) {
   return windows;
 }
 
+const deckIndexes = new WeakMap();
 function createDeck(rows, config, extraAnswers = []) {
-  const answers = [...new Map([...extraAnswers, ...rows.map(({ id, label }) => ({ id, label }))].map(a => [a.id, a])).values()];
-  const songCasts = new Map(config.mode === 'song' && config.answerMode === 'choice'
-    ? rows.map(row => [row.id, [...new Set(row.detail?.character_ids ?? [])]]) : []);
-  const songOptions = new Map(config.mode === 'song' && config.answerMode === 'choice' ?
-    rows.map(row => [row.id, songAnswer(row)]) : []);
-  const need = config.mode === 'chara-solo' && config.play === 'race' ? 2 : 1;
-  const minimumWindowRows = config.mode === 'chara-solo' && config.answerMode === 'choice' ? 4 : need;
+  if (!deckIndexes.has(rows)) deckIndexes.set(rows, new Map());
+  const variants = deckIndexes.get(rows);
+  const variant = [config.mode, config.play, config.answerMode, config.timeLimit].join(':');
+  if (!variants.has(variant)) variants.set(variant, indexDeck(rows, config));
+  const { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, sourceRows } = variants.get(variant);
+  const answers = [...new Map([...extraAnswers, ...base].map(a => [a.id, a])).values()];
   if (answers.length < (config.answerMode === 'choice' ? 4 : need)) fail(409, 'pool_unavailable');
-  const groups = new Map();
-  const groupKey = row => config.mode === 'chara-solo' ? row.group || row.id : '';
-  for (const row of rows) {
-    const key = groupKey(row);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(row);
-  }
-  const groupOf = row => groups.get(groupKey(row)) ?? [];
-  const windowsByGroup = config.mode === 'chara-solo'
-    ? new Map([...groups].map(([group, members]) => [group,
-      commonWindows(members, config.timeLimit, minimumWindowRows)])) : new Map();
-  const eligibleGroups = new Set([...windowsByGroup]
-    .filter(([, windows]) => windows.length).map(([group]) => group));
-  const sourceRows = config.mode === 'chara-solo'
-    ? rows.filter(row => eligibleGroups.has(groupKey(row)))
-    : rows.filter(row => config.mode === 'chara-voice'
-      ? config.timeLimit === 0 || row.durationSec > config.timeLimit
-      : playbackWindow(row, config));
-  if (!sourceRows.length) fail(409, 'pool_unavailable');
-  let bag = [];
+  let remaining = 0;
   let previous = null;
-  return () => {
-    if (!bag.length) bag = shuffle(sourceRows);
-    const different = bag.findIndex(row => row.id !== previous);
-    let [first] = bag.splice(Math.max(0, different), 1);
+  const swaps = new Map();
+  return draw;
+
+  function indexDeck(rows, config) {
+    const base = [...new Map(rows.map(({ id, label }) => [id, { id, label }])).values()];
+    const songCasts = new Map(config.mode === 'song' && config.answerMode === 'choice'
+      ? rows.map(row => [row.id, [...new Set(row.detail?.character_ids ?? [])]]) : []);
+    const songOptions = new Map(config.mode === 'song' && config.answerMode === 'choice' ?
+      rows.map(row => [row.id, songAnswer(row)]) : []);
+    const need = config.mode === 'chara-solo' && config.play === 'race' ? 2 : 1;
+    const minimumWindowRows = config.mode === 'chara-solo' && config.answerMode === 'choice' ? 4 : need;
+    const groups = new Map();
+    const groupKey = row => config.mode === 'chara-solo' ? row.group || row.id : '';
+    for (const row of rows) {
+      const key = groupKey(row);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(row);
+    }
+    const groupOf = row => groups.get(groupKey(row)) ?? [];
+    const windowsByGroup = config.mode === 'chara-solo'
+      ? new Map([...groups].map(([group, members]) => [group,
+        commonWindows(members, config.timeLimit, minimumWindowRows)])) : new Map();
+    const eligibleGroups = new Set([...windowsByGroup]
+      .filter(([, windows]) => windows.length).map(([group]) => group));
+    const sourceRows = config.mode === 'chara-solo'
+      ? rows.filter(row => eligibleGroups.has(groupKey(row)))
+      : rows.filter(row => config.mode === 'chara-voice'
+        ? config.timeLimit === 0 || row.durationSec > config.timeLimit
+        : playbackWindow(row, config));
+    if (!sourceRows.length) fail(409, 'pool_unavailable');
+    return { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, sourceRows };
+  }
+
+  function draw() {
+    if (!remaining) { swaps.clear(); remaining = sourceRows.length; }
+    const rowAt = index => swaps.get(index) || sourceRows[index];
+    let index = randomInt(remaining);
+    for (let n = 1; n < remaining && rowAt(index).id === previous; n++) index = (index + 1) % remaining;
+    let first = rowAt(index);
+    swaps.set(index, rowAt(--remaining));
+    swaps.delete(remaining);
     const windows = windowsByGroup.get(groupKey(first)) || [];
     const selected = windows.length ? windows[randomInt(windows.length)] : null;
     const candidates = selected ? groupOf(first).filter(row => selected.ids.includes(row.id)) : [first];
@@ -244,8 +262,8 @@ function createGuard({ now, audit }) {
     return round;
   }
 
-  function activate(round) {
-    return activateAt(round, now());
+  function activate(round, at = now()) {
+    return activateAt(round, at);
   }
 
   function activateAt(round, at) {
@@ -322,7 +340,7 @@ function createGuard({ now, audit }) {
     const all = input.track === 'all';
     const index = input.track === 'oke' ? null : input.track ?? 0;
     if (!all && !sources.has(index)) fail(400, 'invalid_audio_track');
-    if (round.renewals >= 2) fail(429, 'rate_limited');
+    if (timed && round.renewals >= 2) fail(429, 'rate_limited');
     round.renewals++;
     for (const track of all ? sources.keys() : [index]) {
       capabilities.delete(round.capabilities.get(track));

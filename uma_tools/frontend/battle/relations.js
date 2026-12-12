@@ -6,7 +6,7 @@ export function relationEntries(detail) {
 }
 
 export const BattleRelations = {
-  props: { detail: Object, expected: Array, mode: String },
+  props: { detail: Object },
   emits: ['open'],
   computed: {
     rows() {

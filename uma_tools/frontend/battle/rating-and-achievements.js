@@ -84,7 +84,6 @@ export const achievements = [
   fun('first-exit', '开场即退场', '1命挑战赛首题失误', 1, runCount(run => run.play === 'challenge' && run.lives === 1 && run.played === 1 && run.correct === 0)),
   fun('pair-3', '又把你俩认反了', '同一对声线误认3次', 3, pairCount),
   fun('pair-10', '听成了老熟人', '同一对声线误认10次', 10, pairCount),
-  fun('trophy-poster', '荣誉留念', '首次导出纪念海报', 1, at('trophyPosters')),
   fun('spectator', '看台观众', '首次观战', 1, at('spectated')),
   fun('spectator-5', '看台常客', '累计观战5场', 5, at('spectated')),
   fun('room-host', '训练赛召集人', '首次创建房间', 1, at('roomsHosted')),
@@ -132,7 +131,7 @@ export function recordListeningRun(stats = {}, run) {
   const ratingIndex = rateListening({ ...run, ...run.config }).index;
   const { mode, play, lives, answerMode, timeLimit } = run.config;
   const result = { id: run.runId, ratingIndex, mode, play, lives, answerMode, timeLimit, played: run.played, correct: run.correct };
-  return { ...stats, runs: [...previous, result].slice(-200) };
+  return { ...stats, highestRating: Math.max(stats.highestRating || 0, ratingIndex, ...previous.map(r => Number(r.ratingIndex) || 0)), runs: [...previous, result].slice(-200) };
 }
 
 export function recordVoiceConfusion(profile, result, { mode, at: timestamp = Date.now() } = {}) {

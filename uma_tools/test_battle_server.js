@@ -397,9 +397,9 @@ async function testSolo() {
         const { replayToken, characters, relations, av, label, main, sub, ...detail } = run.lastResult.detail;
         const suffix = answers[0].slice(1);
         assert.deepEqual(detail, { japanese: '台詞' + suffix, chinese: '台词' + suffix,
-          category: 'story', character_id: answers[0], voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1' });
+          category: 'story', character_id: answers[0], voice_actor_id: 'va1', voice_actor_name: '声优' });
         assert.deepEqual(characters, [{ character_id: answers[0], label, av, main, sub,
-          voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1' }]);
+          voice_actor_id: 'va1', voice_actor_name: '声优' }]);
         assert.deepEqual(relations.map(({ kind, id }) => [kind, id]), [['character', answers[0]], ['voice', 'va1']]);
         await client().audio(replayToken, {}, 403);
         assert.equal((await who.audio(replayToken, { Range: 'bytes=0-1' }, 206)).bytes.toString(), answers[0]);
@@ -438,10 +438,10 @@ async function testSolo() {
     chorus = await soloAnswer(who, chorus, [...answers].reverse());
     const { compareOptions, characters, relations, label, av, main, sub, ...detail } = chorus.lastResult.detail;
     assert.deepEqual(detail, { live_id: '1001', song_id: 'secret-song', song_title: '测试曲',
-      character_id: answers[0], voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1' });
+      character_id: answers[0], voice_actor_id: 'va1', voice_actor_name: '声优' });
     assert.deepEqual(characters, answers.map(id => ({
       character_id: id, label: charactersById.get(id).zh, av: charactersById.get(id).av, main, sub,
-      voice_actor_id: 'va1', voice_actor_name: '声优', horse_id: 'horse1',
+      voice_actor_id: 'va1', voice_actor_name: '声优',
     })));
     assert.deepEqual(relations.filter(entry => entry.kind === 'character').map(entry => entry.id), answers);
     assert.equal(relations.filter(entry => entry.kind === 'voice').length, 1);
@@ -1046,7 +1046,7 @@ async function testAlgorithms() {
     await import('./frontend/battle/rating-and-achievements.js');
   const { BattleIdentityAdapter } = await import('./frontend/battle/identity-adapter.js');
   const { account: accountState, accountModal } = await import('./frontend/account-state.js');
-  const { selectAudibleSegment, normalizationGain, BattleAudioEngine, setSfxMuted, playBattleSfx } =
+  const { selectAudibleSegment, normalizationGain, BattleAudioEngine } =
     await import('./frontend/battle/audio-engine.js');
   assert.deepEqual(ratingLevels.map(row => row.level), ['G','F','E','D','C','B','A','S','SS','UG','UF','UE']);
   assert.equal(rateListening().level, 'G');
@@ -1062,7 +1062,7 @@ async function testAlgorithms() {
   assert.equal(profile.confusion.c1.c2, 3);
   assert.equal(profile.mistakes.length, 3);
   const awards = evaluateAchievements({ ...profile, correct: 10, runs: [{ play: 'standard', played: 10, correct: 10 }] });
-  assert.equal(awards.length, 45);
+  assert.equal(awards.length, 44);
   assert.ok(awards.find(item => item.id === 'perfect-10').unlocked);
   assert.ok(awards.find(item => item.id === 'pair-3').unlocked);
   assert.ok(!awards.find(item => item.id === 'pair-10').unlocked);
@@ -1162,12 +1162,7 @@ async function testAlgorithms() {
   audio.stop();
   stopped();
   assert.equal(ended, 1);
-  for (const kind of ['tap', 'perfect', 'great', 'wrong', 'combo', 'finish']) playBattleSfx(kind);
   assert.equal(notes.length, 0);
-  setSfxMuted(true);
-  playBattleSfx('tap');
-  assert.equal(notes.length, 0);
-  setSfxMuted(false);
   await audio.dispose();
   const calls = [];
   let finishActivation;

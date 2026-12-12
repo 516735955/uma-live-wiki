@@ -1,4 +1,4 @@
-const playUrl = 'https://umamusumelivewiki.top/zh-Hans/music/battle';
+const playUrl = (globalThis.location?.origin || '') + '/zh-Hans/music/battle';
 const width = 540;
 const family = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 
@@ -95,7 +95,7 @@ export async function exportResultPoster(summary) {
   label(ctx, '听音大作战', 30, 51, p.ink, 28, 850);
   label(ctx, summary.dateText || '', 360, 48, p.muted, 15, 650);
   box(ctx, 22, 74, 496, 245, 19, p.card);
-  label(ctx, summary.title, 42, 115, p.ink, 23, 800, 354);
+  label(ctx, (summary.practice ? '纯练习 · ' : '') + summary.title, 42, 115, p.ink, 23, 800, 354);
   label(ctx, '得分', 44, 156, p.muted, 14);
   label(ctx, summary.score ?? 0, 38, 220, p.turf, 70, 900, 290);
   if (companion) ctx.drawImage(companion, 310, 87, 154, 154);
@@ -106,8 +106,8 @@ export async function exportResultPoster(summary) {
   else label(ctx, summary.ratingLevel || '', 376, 222, p.gold, 62, 900);
   const metrics = [
     ['命中', (summary.correct ?? 0) + '/' + (summary.played ?? 0)],
-    ['均耗时', summary.averageMs ? (summary.averageMs / 1000).toFixed(2) + ' 秒' : '—'],
-    ['最高连击', summary.bestStreak ?? 0],
+    ['答对均耗时', summary.averageMs ? (summary.averageMs / 1000).toFixed(2) + ' 秒' : '—'],
+    summary.practice ? ['排行', '不计入'] : ['最高连击', summary.bestStreak ?? 0],
   ];
   metrics.forEach(([name, value], index) => {
     const x = 44 + 149 * index;
@@ -124,43 +124,8 @@ export async function exportResultPoster(summary) {
   return sheet.hasQr;
 }
 
-export async function exportTrophyPoster(stageUrl, { nickname = '游客', unlockedCount = 0,
-  totalCount = 45, rankIconUrl = '', featured = [], companionFrames = [] } = {}) {
-  const [stage, rank] = await Promise.all([loadImage(stageUrl), loadImage(rankIconUrl)]);
-  const badges = unlockedCount > 0 ? featured.slice(0, 4) : [];
-  const badgeHeight = Math.ceil(badges.length / 2) * 49;
-  const footerY = 353 + badgeHeight;
-  const sheet = createPoster(footerY + 147);
-  const { ctx, p } = sheet;
-  label(ctx, '听音成就展台', 30, 53, p.ink, 30, 850);
-  if (rank) ctx.drawImage(rank, 425, 10, 66, 66);
-  box(ctx, 22, 82, 496, 244, 20, p.card);
-  label(ctx, nickname, 42, 130, p.ink, 22, 800, 190);
-  label(ctx, '已获成就', 42, 190, p.muted, 15);
-  label(ctx, unlockedCount, 39, 249, p.turf, 60, 900, 106);
-  label(ctx, '/ ' + totalCount, 43, 280, p.muted, 20);
-  if (stage) {
-    const scale = Math.min(279 / stage.width, 220 / stage.height);
-    const w = stage.width * scale, h = stage.height * scale;
-    ctx.drawImage(stage, 223 + (279 - w) / 2, 94 + (220 - h) / 2, w, h);
-  } else {
-    const frames = (await Promise.all(companionFrames.map(loadImage))).filter(Boolean);
-    const size = Math.min(185, 282 / Math.max(1, frames.length) * 1.35);
-    frames.forEach((img, i) => ctx.drawImage(img, 220 + (i + 0.5) * 282 / frames.length - size / 2, 210 - size / 2, size, size));
-  }
-  badges.forEach((badge, i) => {
-    const x = 24 + i % 2 * 248;
-    const y = 340 + Math.floor(i / 2) * 49;
-    box(ctx, x, y, 240, 40, 10, p.tint);
-    label(ctx, badge.name, x + 13, y + 26, p.ink, 16, 720, 214);
-  });
-  await footer(sheet, footerY, '听音大作战');
-  await download(sheet.canvas, '听音成就-' + nickname);
-  return sheet.hasQr;
-}
-
 export function formatShareText(summary) {
   const grid = (summary.rounds || []).map(r => r.correct ? '🟩' : '🟥').join('');
-  return ['赛马娘演出综合站 听音大作战', summary.title + ' · ' + summary.ratingLevel,
+  return ['赛马娘演出综合站 听音大作战', summary.title + ' · ' + (summary.practice ? '不计时练习 · 不计排行' : summary.ratingLevel),
     '得分 ' + summary.score + '　命中 ' + summary.correct + '/' + summary.played, grid, playUrl].join('\n');
 }

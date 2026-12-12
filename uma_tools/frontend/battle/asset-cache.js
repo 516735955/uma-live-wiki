@@ -78,36 +78,48 @@ export class BattleAssetCache {
         const entry = request.result;
         if (!entry) return finish(null);
         const stamp = usage.get(url);
-        stamp.onsuccess = () => {
-          if (!stamp.result || now() - stamp.result.lastUsed > 3600000)
-            usage.put({ url, lastUsed: now(), size: entry.buffer.byteLength });
-        };
-        finish(entry.buffer);
+        stamp.onsuccess = () => finish({ buffer: entry.buffer, stale: !stamp.result || now() - stamp.result.lastUsed > 3600000 });
       };
-    }, 'readwrite').catch(() => null);
+    }).then(entry => {
+      if (entry?.stale) void this.transaction((_, finish, usage) => {
+        const stamp = usage.get(url);
+        stamp.onsuccess = () => {
+          if (stamp.result) usage.put({ ...stamp.result, lastUsed: now() });
+        };
+      }, 'readwrite').catch(() => {});
+      return entry?.buffer ?? null;
+    }).catch(() => null);
   }
 
   put(url, buffer) {
     if (!cacheable(url) || !(buffer instanceof ArrayBuffer) || buffer.byteLength > this.maxBytes) return Promise.resolve();
     return this.transaction((store, finish, usage) => {
-      const index = usage.index('lastUsed');
-      const request = index.openKeyCursor(null, 'prev');
-      // Scan newest first and reserve space for the replacement.
-      let total = buffer.byteLength;
-      request.onsuccess = () => {
-        const cursor = request.result;
-        if (!cursor) {
+      const total = usage.get('@bytes');
+      const old = usage.get(url);
+      old.onsuccess = () => {
+        const commit = size => {
+          usage.put({ url: '@bytes', size });
           store.put({ url, buffer });
           usage.put({ url, size: buffer.byteLength, lastUsed: now() });
-          return;
-        }
-        if (cursor.primaryKey !== url) {
-          if (total + cursor.key[1] > this.maxBytes) {
-            store.delete(cursor.primaryKey);
-            usage.delete(cursor.primaryKey);
-          } else total += cursor.key[1];
-        }
-        cursor.continue();
+        };
+        const evict = bytes => {
+          let size = bytes + buffer.byteLength - (old.result?.size || 0);
+          if (size <= this.maxBytes) return commit(size);
+          const oldest = usage.index('lastUsed').openKeyCursor();
+          oldest.onsuccess = () => {
+            const cursor = oldest.result;
+            if (!cursor || size <= this.maxBytes) return commit(size);
+            if (cursor.primaryKey !== url) {
+              size -= cursor.key[1];
+              store.delete(cursor.primaryKey);
+              usage.delete(cursor.primaryKey);
+            }
+            cursor.continue();
+          };
+        };
+        if (total.result) return evict(total.result.size);
+        const all = usage.getAll();
+        all.onsuccess = () => evict(all.result.reduce((sum, row) => sum + row.size, 0));
       };
     }, 'readwrite').catch(() => {});
   }
