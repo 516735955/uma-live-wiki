@@ -19,7 +19,7 @@ async function checkLayouts(browser) {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const result = [];
       if (document.documentElement.scrollWidth > innerWidth) result.push('viewport');
-      if (/[\u00b7\u2190-\u21ff\u2794-\u27bf]/u.test(document.body.innerText)) result.push('symbols');
+      if (/[\u00b7\u2022\u2027\u2219\u22c5\u30fb\uff65\u2190-\u21ff\u2794-\u27bf\u27f0-\u27ff\u2900-\u297f\u2b00-\u2b11\u2b30-\u2b4c]/u.test(document.body.innerText)) result.push('symbols');
       for (const el of document.querySelectorAll('.bg-seg button, .bg-tabs button, .bg-launch-cta, .rank-toggle, .bg-hero-switch button, .bg-table td')) {
         if (el.clientWidth && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) {
           result.push(el.className + ' ' + el.innerText.slice(0, 16));

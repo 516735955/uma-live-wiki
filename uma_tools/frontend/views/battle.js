@@ -346,7 +346,7 @@ export const component = {
         </div>
         <div v-else class="bg-honor-scene"><img style="height:100%;max-width:100%;object-fit:contain" :src="player.art(player.oshi)" alt=""></div>
         <div v-if="hasStage" class="show-controls">
-          <button @click="player.panel='roster'"><img :src="charInfo(showcaseCharacterId)?.av" alt="">{{charName(showcaseCharacterId)}}<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg></button>
+          <button @click="player.panel='roster'"><img :src="charInfo(showcaseCharacterId)?.av" alt="">{{gameText(charName(showcaseCharacterId))}}<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg></button>
           <button v-if="outfits(showcaseCharacterId).length>1" @click="player.panel='outfit'">换装</button>
         </div>
         <div class="collection" v-if="player.account && player.featured.length">
@@ -554,8 +554,8 @@ export const component = {
               :aria-label="compareTokens.has(opt.id) ? (playingCompareId === opt.id ? '正在播放' : '播放') + opt.label : undefined"
               @click="phase === 'reveal' ? playCompareToken(compareTokens.get(opt.id), opt.id) : toggleOption(opt.id)">
               <span class="bg-choice-key num">{{ idx + 1 }}</span>
-              <img v-if="run.config.mode === 'song' && opt.cover" class="bg-choice-cover" :src="opt.cover" :alt="opt.label">
-              <img v-else-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" :alt="opt.label">
+              <img v-if="run.config.mode === 'song' && opt.cover" class="bg-choice-cover" :src="opt.cover" :alt="gameText(opt.label)">
+              <img v-else-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" :alt="gameText(opt.label)">
               <div class="bg-choice-text">
                 <span class="bg-choice-title bg-ellipsis">{{ gameText(opt.label) }}</span>
               </div>
@@ -811,7 +811,7 @@ export const component = {
         <div class="bg-share-card">
           <div class="bg-share-head">
             <div>
-              <h2 class="bg-ellipsis">{{ resultSummary.title }}</h2>
+              <h2 class="bg-ellipsis">{{ gameText(resultSummary.title) }}</h2>
             </div>
             <div v-if="!run.practice" class="bg-rank-badge">
               <img :src="resultSummary.rankIconUrl" :alt="resultSummary.ratingLevel">

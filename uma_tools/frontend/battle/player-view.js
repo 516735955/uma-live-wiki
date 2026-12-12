@@ -13,7 +13,7 @@ export const playerPanels = `
       <div class="player-roster">
         <button v-for="id in player.roster" :key="id" :class="{chosen:id===showcaseCharacterId}"
           @click="selectShowcaseCharacter(id);player.close()" @focus="preloadCharacter(id)">
-          <img :src="charInfo(id)?.av" alt="" loading="lazy"><span>{{charName(id)}}</span>
+          <img :src="charInfo(id)?.av" alt="" loading="lazy"><span>{{gameText(charName(id))}}</span>
         </button>
       </div>
     </template>
@@ -21,7 +21,7 @@ export const playerPanels = `
       <div class="player-outfits">
         <button v-for="item in outfits(tab==='achievements'?showcaseCharacterId:lobbyCompanion)" :key="item.id"
           :class="{chosen:item.id===(selectedOutfit(item.characterId)||outfits(item.characterId).find(m=>m.racewear)?.id||outfits(item.characterId)[0].id)}"
-          @click="dress(item.characterId,item.id);player.close()">{{item.outfitLabel||item.outfit}}</button>
+          @click="dress(item.characterId,item.id);player.close()">{{gameText(item.outfitLabel||item.outfit)}}</button>
       </div>
     </template>
     <template v-else-if="player.panel==='badge' && player.badge">

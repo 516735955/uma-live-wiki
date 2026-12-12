@@ -1,3 +1,5 @@
+import { gameText } from './relations.js';
+
 const logo = '/uma_tools/img/battle/mark.svg';
 const font = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 function image(src) {
@@ -39,7 +41,7 @@ export async function poster(data) {
     return brush;
   }
   function text(value,x,y,size,color=ink,weight=720,max=620,italic=false) {
-    const line=String(value ?? '').replace(/[\u00b7\u2190-\u21ff\u2794-\u27bf]/gu,' ');
+    const line=gameText(value);
     ctx.save();
     ctx.translate(x,y);
     if(italic) ctx.transform(1,0,-.1,1,0,0);
