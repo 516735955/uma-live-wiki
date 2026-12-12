@@ -693,9 +693,7 @@ async function testRace() {
   assert.ok(peer.lanes.every(lane => charactersById.has(lane.characterId)));
   const spectator = await fan.request('rooms/join', { room: room.code, spectator: true });
   assert.equal(spectator.spectators, 1);
-  for (let n = 2; n <= 4; n++) {
-    assert.equal((await client().request('rooms/join', { room: room.code, spectator: true })).spectators, n);
-  }
+  assert.equal((await client().request('rooms/join', { room: room.code, spectator: true })).spectators, 2);
   await outsider.request('rooms/join', { room: room.code, spectator: true }, 409);
   await action(host, room.code, 'start', {}, 409);
   const sse = await openSse(host, room.code, room.clientId, 'rooms/stream');
@@ -757,8 +755,9 @@ async function testRaceConfigs() {
   }
   await host.request('duel/match', {}, 404);
   await host.request('rooms/create', { count: 50 }, 400);
+  await host.request('rooms/create', { capacity: 5 }, 400);
   for (const [mode, timeLimit] of [['chara-solo', 5], ['song', 2]]) {
-    const room = await host.request('rooms/create', { mode, timeLimit, capacity: 8, count: 30, answerMode: 'blind' });
+    const room = await host.request('rooms/create', { mode, timeLimit, capacity: 4, count: 30, answerMode: 'blind' });
     const peer = client();
     await peer.request('rooms/join', { room: room.code });
     await action(peer, room.code, 'ready', { ready: true });
@@ -990,7 +989,7 @@ async function testAccount() {
   const auth = await signIn(who, 'battle@example.invalid');
   await auth('profile', 'PUT', { nickname: '青空', gameNickname: '小栗帽' });
   const visitor = client();
-  for (const nickname of ['青空','小栗帽','ＡＤＭＩＮ','a1dmin','ѕystem','博彩1','sh4bi','shábí'])
+  for (const nickname of ['青空','小栗帽','ＡＤＭＩＮ','a1dmin','ѕystem','博彩1','sh4bi','shábí','刷單返利','加威信','代開票','煽動暴亂','艹妳媽'])
     await visitor.request('nickname/check', {nickname}, 409);
   await visitor.request('nickname/check', {nickname:'星空123'}, 200);
   await auth('profile', 'PUT', { gameNickname: '青空' });

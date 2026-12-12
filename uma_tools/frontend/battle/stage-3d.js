@@ -16,6 +16,7 @@ export const EXPRESSIONS = [
 
 const clipCache = new Map();
 const raceFaces = {
+  downcast: { eye: [0, .25], mouth: [0, .25], brow: [.5, .25] },
   sprint: { eye: [.5, 0], mouth: [.75, 0], brow: [0, 0] },
   pant: { eye: [.75, 0], mouth: [.25, .125], brow: [.5, 0] },
   breathe: { eye: [0, .25], mouth: [.5, .375], brow: [.5, 0] },
@@ -233,7 +234,7 @@ function poseRunner(actor, time, chasing, z) {
 export class BattleStage3D {
   constructor(container, { mode = 'pet', onTap } = {}) {
     this.container = container;
-    this.mode = mode; // 'pet' | 'duo' | 'trophy'
+    this.mode = mode;
     this.onTap = onTap;
     this.reusable = new Map();
     this.sceneBudget = (navigator.deviceMemory <= 4 || matchMedia('(max-width: 760px)').matches) ? 24 : 64;
@@ -295,7 +296,7 @@ export class BattleStage3D {
         const gap = Math.abs(this.hitPoint.x - this.pointer.x);
         if (gap < nearest) { nearest = gap; actor = candidate; }
       }
-      if (actor) this.onTap?.(actor.characterId || actor.id);
+      if (actor) this.onTap?.(actor);
     };
     this.resize();
     this.renderer.domElement.addEventListener('pointermove', this.onPointerMove, { passive: true });
@@ -372,7 +373,7 @@ export class BattleStage3D {
       lane.position.set(x, .005, -3);
       group.add(lane);
     }
-    const shadows = [createSoftShadowDisc(.47), createSoftShadowDisc(.47)];
+    const shadows = Array.from({ length: 4 }, () => createSoftShadowDisc(.42));
     for (const shadow of shadows) group.add(shadow);
 
     // The gate and finish stripe share a fixed world-space origin.
@@ -482,13 +483,14 @@ export class BattleStage3D {
     const state = this.finishState;
     const time = elapsed - finishCrossing;
     const leader = runnerZ(time);
-    const duo = this.actors.length > 1;
+    const count = this.actors.length;
+    const duo = count > 1;
     const gap = duo ? state.delay : 0;
     const second = runnerZ(time - gap);
     const center = (leader + second) / 2;
     const portrait = this.camera.aspect < 1;
     const angle = (portrait ? .095 : .28) * (1 - .7 * clamp01(elapsed / 2.5));
-    const distance = Math.max(4.1, (duo ? 5.05 : 3.24) / this.camera.aspect) + .46 * (leader - second);
+    const distance = Math.max(4.1, (count > 2 ? count * 2.25 : duo ? 5.05 : 3.24) / this.camera.aspect) + .46 * (leader - second);
     this.camera.position.set(Math.sin(angle) * distance, 1.49 + .18 * Math.cos(elapsed * 1.25),
       center + Math.cos(angle) * distance);
     this.camera.lookAt(0, .54, center);
@@ -496,13 +498,13 @@ export class BattleStage3D {
     const edge = this.hitPoint.set(1.76, 1.43, .12).project(this.camera);
     track.boardMesh.visible = !portrait && edge.x < .98 && edge.y < .98;
     this.actors.forEach((actor, i) => {
-      const chasing = i === 1 && gap > 0;
-      const local = i ? time - gap : time;
+      const chasing = i > 0 && gap > 0;
+      const local = chasing ? time - gap - (i - 1) * .12 : time;
       const face = chasing && local > -.65 ? (Math.sin(local * 10) > .2 ? 'breathe' : 'pant') :
         local > .06 ? 'win' : 'sprint';
       if (actor.mood !== face) this.applyExpression(actor, face);
-      actor.wrapper.position.x = duo ? (i ? .55 : -.55) : 0;
-      poseRunner(actor, local, chasing, i ? second : leader);
+      actor.wrapper.position.x = (i - (count - 1) / 2) * (count > 2 ? .88 : 1.1);
+      poseRunner(actor, local, chasing, runnerZ(local));
       track.shadows[i].position.set(actor.wrapper.position.x, .015, actor.wrapper.position.z);
     });
     if (time >= 0 && !state.tapeSnapped) {
@@ -577,7 +579,7 @@ export class BattleStage3D {
     this.camera.aspect = w / h;
     const count = this.mode === 'trophy' ? 1 : Math.max(1, this.actors.length);
     const viewport = this.container.ownerDocument.documentElement;
-    const stageHeight = Math.min(h, w / (count > 1 ? 1.36 : 0.78),
+    const stageHeight = Math.min(h, w / (this.mode === 'room' ? Math.max(1, this.seats) * .75 : count > 1 ? 1.36 : .78),
       viewport.clientWidth <= 820 ? 202 : 306, viewport.clientHeight * 0.42);
     this.camera.zoom = stageHeight / h;
     if (this.finishState.active) {
@@ -659,19 +661,39 @@ export class BattleStage3D {
 
   async setActors(specs) {
     const seq = ++this.loadSeq;
-    // Trophy mode is strictly single-protagonist showcase (no awkward 3-character crowd)
-    const actorLimit = this.mode === 'duo' ? 2 : 1;
+    const actorLimit = this.mode === 'room' ? 4 : this.mode === 'duo' ? 2 : 1;
     const list = (specs || []).filter(s => s?.modelUrl).slice(0, actorLimit);
+    this.shadowDisc.visible = this.mode !== 'room';
+    this.seats = this.mode === 'room' ? (list[0]?.seats || list.length) : list.length;
+    const place = (actor, index) => {
+      const slot = list[index].slot ?? index;
+      actor.slot = slot;
+      actor.phase = slot * 1.15;
+      actor.wrapper.position.set((slot - (this.seats - 1) / 2) * (this.mode === 'room' ? 1.14 : .88), 0, 0);
+    };
     if (list.length && list.length === this.actors.length &&
         list.every((spec, index) => spec.id === this.actors[index].id)) {
-      this.setMood(list[0].expression, list[0].animUrl);
+      this.actors.forEach((actor, i) => {
+        place(actor, i);
+        this.applyExpression(actor, list[i].expression || 'normal');
+        if (list[i].animUrl) void this.applyAnimation(actor, list[i].animUrl);
+      });
+      this.resize();
       return;
+    }
+    const retained = new Map();
+    if (this.mode === 'room') {
+      this.actors = this.actors.filter(actor => {
+        const i = list.findIndex((s, j) => s.modelUrl === actor.url && !retained.has(j));
+        if (i < 0) return true;
+        retained.set(i, actor);
+        return false;
+      });
     }
     if (this.mode !== 'trophy') this.clearActors();
     const display = (actor, index) => {
       if (this.mode === 'trophy') this.clearActors();
-      actor.slot = index;
-      actor.wrapper.position.set(list.length === 1 ? 0 : index === 0 ? -0.44 : 0.44, 0, 0);
+      place(actor, index);
       this.actors.push(actor);
       this.actors.sort((a, b) => a.slot - b.slot);
       this.scene.add(actor.wrapper);
@@ -681,9 +703,9 @@ export class BattleStage3D {
     await Promise.all(list.map(async (spec, index) => {
       try {
         if (spec.animUrl) void this.loadClip(spec.animUrl);
-        const cached = this.reusable.get(spec.modelUrl);
+        const cached = retained.get(index) || this.reusable.get(spec.modelUrl);
         if (cached) {
-          this.reusable.delete(spec.modelUrl);
+          if (!retained.has(index)) this.reusable.delete(spec.modelUrl);
           this.applyExpression(cached, spec.expression || 'normal');
           if (spec.animUrl) void this.applyAnimation(cached, spec.animUrl);
           display(cached, index);
@@ -767,7 +789,7 @@ export class BattleStage3D {
       }
     }));
 
-    if (!this.disposed && seq === this.loadSeq && this.actors.length === 1) {
+    if (this.mode !== 'room' && !this.disposed && seq === this.loadSeq && this.actors.length === 1) {
       this.actors[0].wrapper.position.x = 0;
     }
   }
@@ -786,6 +808,7 @@ export class BattleStage3D {
   async applyAnimation(actor, animUrl) {
     if (!actor || !animUrl) return;
     try {
+      actor.motionUrl = animUrl;
       const ticket = actor.motionTicket = (actor.motionTicket || 0) + 1;
       const clip = await this.loadClip(animUrl);
       if (!clip || this.disposed || actor.motionTicket !== ticket) return;
@@ -847,8 +870,24 @@ export class BattleStage3D {
       return;
     }
 
+    const beat = this.beatClock?.();
     for (const actor of this.actors) {
       actor.limbs.forEach((bone, i) => { if (bone) bone.rotation.x -= actor.previousPose[i]; });
+      // Lock the loop to the playback clock with gentle phase correction.
+      // Never change the audio playback rate.
+      let sway = Math.sin(t * 2.1 + actor.phase);
+      const action = actor.action;
+      if (beat?.bpm > 0 && action) {
+        const duration = action.getClip().duration;
+        const cycles = Math.max(1, Math.round(duration * 1.65));
+        const natural = cycles / duration;
+        const hz = [beat.bpm / 120, beat.bpm / 60, beat.bpm / 30]
+          .reduce((a, b) => Math.abs(a - natural) <= Math.abs(b - natural) ? a : b);
+        const tick = (beat.seconds - beat.beatMs / 1000) * hz;
+        const diff = tick - action.time * natural;
+        actor.mixer.timeScale = THREE.MathUtils.clamp((hz + (diff - Math.round(diff)) * 2) / natural, .65, 1.45);
+        sway = -Math.cos(2 * Math.PI * tick);
+      } else actor.mixer.timeScale = 1;
       actor.mixer.update(rawDt);
       const age = t - (actor.motionStart ?? t);
       actor.motionStart ??= t;
@@ -864,20 +903,20 @@ export class BattleStage3D {
       offsets[5] = stride * 0.42 - stumble * 0.65;
       actor.limbs.forEach((bone, i) => { if (bone) bone.rotation.x += offsets[i]; });
       actor.wrapper.rotation.z = stumble * 0.28;
-      actor.wrapper.rotation.x = (isReady ? 0.12 : stumble * 0.32);
+      actor.wrapper.rotation.x = actor.mood === 'downcast' ? .14 : isReady ? .12 : stumble * .32;
 
       if (actor.hop > 0) {
         actor.hop = Math.max(0, actor.hop - rawDt * 2.5);
         actor.wrapper.position.y = actor.baseY + Math.min(0.10, Math.sin(actor.hop * Math.PI) * 0.10);
       } else {
-        actor.wrapper.position.y = actor.baseY + Math.sin(t * 2.1 + actor.phase) * 0.009;
+        actor.wrapper.position.y = actor.baseY + sway * (beat ? .026 : .009);
       }
 
       if (!actor.action) {
         const lookTurn = t < this.panelLook.until ? this.panelLook.yaw * 0.35 : 0;
         actor.wrapper.rotation.y += ((Math.sin(t * 1.3 + actor.phase) * (0.05 + this.energy * 0.07) + lookTurn) - actor.wrapper.rotation.y) * 0.12;
       }
-      if (actor.head && actor.headBase) {
+      if (actor.head && actor.headBase && !actor.action) {
         const targetYaw = t < this.panelLook.until
           ? this.panelLook.yaw
           : THREE.MathUtils.clamp(this.pointer.x * 0.34, -0.42, 0.42);

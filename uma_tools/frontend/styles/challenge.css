@@ -282,6 +282,81 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   .bg-lobby-grid .bg-console-card .bg-source-pills button {font-size:13px;padding:0 3px}
  }
 
+}
+
+/* Room lineup stays in seat order when the standings change. */
+.is-grid-room.bg-room-shell { width:min(100%,1080px);gap:14px;justify-content:safe center }
+.is-grid-room .bg-room-top { display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:20px;align-items:center }
+.is-grid-room .bg-room-top.has-lineup {grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+.is-grid-room .bg-room-meta-row {grid-column:1/-1;min-width:0}
+.room-lineup {min-width:0;position:relative;isolation:isolate;border-radius:18px;display:grid;justify-items:center;align-content:center;overflow:hidden;
+  height:clamp(220px,35cqh,340px);background:radial-gradient(ellipse at 50% 95%,var(--turf-soft),transparent 85%),var(--bg-card-2)}
+.room-lineup::before,.room-lineup::after {content:"";position:absolute;inset:8% -18% -52%;border-radius:50%;border:1px solid var(--edge);pointer-events:none;z-index:-1}
+.room-lineup::after {inset:17% -15% -53%}
+.room-lineup .bg-pet-canvas {position:absolute;inset:0 0 30px;height:auto;touch-action:manipulation}
+.room-labels {position:absolute;bottom:10px;display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));width:min(100%,calc(var(--seats)*25cqh));font-size:14px;text-align:center;font-weight:700}
+.room-labels .mine {color:var(--accent-ink)}
+.is-grid-room .bg-gate-seats {grid-template-columns:minmax(0,1fr);align-content:center}
+.is-grid-room .bg-seat-card {padding:10px 14px;min-width:0;min-height:54px}
+.is-grid-room .bg-seat-info {min-width:0;flex:1}
+.is-grid-room .bg-seat-card button,.is-grid-room .bg-room-btns button {white-space:nowrap;flex:none}
+.is-grid-room .bg-room-action {flex:0 0 auto}
+.is-grid-room .bg-room-action .bg-room-reveal {grid-template-columns:minmax(0,1fr)}
+.is-grid-room .bg-room-wait {padding:0}
+.is-grid-room.is-gate .bg-room-wait .bg-btn-primary {width:min(100%,420px);min-height:48px}
+.is-grid-room.bg-room-shell .bg-turf {min-width:0;max-height:none;gap:7px;overflow:visible}
+.is-grid-room .bg-turf-lane {grid-template-columns:minmax(74px,1fr) minmax(0,2fr) 72px;gap:8px}
+.is-grid-room .bg-turf-ruler {display:none}
+.is-grid-room .bg-turf-person {min-width:0}
+.is-grid-room .bg-turf-person strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.is-grid-room .bg-room-spectrum {height:clamp(32px,6cqh,66px)}
+.is-grid-room .bg-outcomes {max-height:none}
+.is-grid-room .bg-room-reveal .bg-outcomes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.is-grid-room .bg-outcome {gap:8px;min-width:0}
+.is-grid-room .bg-outcome>* {white-space:nowrap}
+.bg-arena-pet .bg-pet-canvas {cursor:pointer;touch-action:manipulation;pointer-events:auto;z-index:1}
+@media(max-width:820px),(max-height:620px) {
+ .is-grid-room.bg-room-shell {gap:8px}
+ .is-grid-room .bg-room-top {gap:9px;padding:12px}
+ .room-labels {font-size:13px;bottom:6px}
+ .is-grid-room .bg-room-meta-row {gap:6px}
+ .is-grid-room .bg-room-btns {gap:5px}
+ .is-grid-room .bg-room-btns button {padding:6px 9px}
+ .is-grid-room .bg-seat-card {padding:7px 10px;gap:8px;min-height:42px}
+ .is-grid-room .bg-seat-av,.is-grid-room .bg-seat-dot {width:32px;height:32px}
+ .is-grid-room .bg-room-action .bg-room-reveal {padding:10px 12px}
+ .is-grid-room .bg-room-reveal .bg-outcomes {grid-template-columns:minmax(0,1fr);max-height:none}
+ .is-grid-room .bg-outcome {padding:5px 7px;font-size:13px}
+ .is-grid-room .bg-room-spectrum {height:32px}
+}
+@media(max-width:700px) and (orientation:portrait) {
+ .is-grid-room .bg-room-top.has-lineup {grid-template-columns:minmax(0,1fr)}
+ .room-lineup {height:clamp(110px,20cqh,168px)}
+ .is-gate .room-lineup {height:clamp(160px,30cqh,228px)}
+ .room-lineup .bg-pet-canvas {bottom:23px}
+ .room-labels {width:100%}
+ .is-grid-room .bg-rule-pill {order:3;font-size:13px}
+ .is-grid-room:not(.is-gate) .bg-rule-pill {display:none}
+ .is-grid-room .bg-room-meta-row .bg-room-btns {margin-left:auto}
+ .is-grid-room:not(.is-gate) .bg-room-btns button:not(:last-child) {display:none}
+ .is-grid-room .bg-turf-person {flex-direction:row;align-items:center}
+ .is-grid-room .bg-turf-person .bg-place-badge {order:-1;white-space:nowrap}
+ .is-grid-room .bg-turf-lane {grid-template-columns:minmax(95px,1.2fr) 1fr 60px;min-height:22px}
+ .is-grid-room .bg-turf-lane .bg-turf-meters>*:not(strong) {display:none}
+ .is-grid-room .bg-room-top .bg-turf {gap:4px}
+ .is-grid-room:has(.bg-room-reveal) .bg-turf {display:none}
+}
+@media(max-height:620px) and (orientation:landscape) {
+ .is-grid-room.bg-room-shell:not(.is-gate) {display:grid;grid-template-columns:1fr 1.18fr;align-content:safe center;align-items:center}
+ .is-grid-room:not(.is-gate) .bg-room-top.has-lineup {grid-template-columns:minmax(0,1fr)}
+ .is-grid-room:not(.is-gate) .bg-room-btns,.is-grid-room:not(.is-gate) .bg-rule-pill,.is-grid-room:not(.is-gate) .bg-turf-lane {display:none}
+ .room-lineup {height:clamp(115px,42cqh,205px)}
+ .is-grid-room .bg-gate-seats {gap:4px}
+ .is-grid-room .bg-seat-info {display:flex;gap:6px;align-items:center}
+ .is-grid-room .bg-seat-sub {white-space:nowrap}
+}
+
+@media(orientation:landscape) and (max-height:540px) {
  .bg-honor-layout {grid-template-columns:38% minmax(0,1fr);grid-template-rows:1fr}
  .bg-honor-stage-card {display:flex;align-items:stretch}
  .bg-honor-scene {min-height:100px}

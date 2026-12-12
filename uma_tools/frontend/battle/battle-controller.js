@@ -204,12 +204,16 @@ export function useBattleController(root) {
   let petStage = null;
   let actorRequest = 0;
   let idleTimer = 0;
-  let tappedAt = -Infinity;
-  function greetCompanion() {
-    if (screen.value !== 'lobby' || performance.now() - tappedAt < 480) return;
-    tappedAt = performance.now();
-    const options = sampleAnims.value.filter(url => !/run|fall|tired|lose|dizzy/i.test(url));
-    petStage?.setMood('happy', options[Math.floor(Math.random() * options.length)] || pickAnim(1));
+  function greetCompanion(actor) {
+    if (!actor || !petStage?.actors.includes(actor)) return;
+    const now = performance.now();
+    if (now - (actor.tappedAt ?? -Infinity) < 320) return;
+    actor.tappedAt = now;
+    const used = new Set(petStage.actors.map(a => a.motionUrl));
+    const moves = sampleAnims.value.filter(url => !used.has(url));
+    actor.hop = .9;
+    if (screen.value === 'lobby') petStage.applyExpression(actor, 'happy');
+    if (moves.length) void petStage.applyAnimation(actor, moves[Math.floor(Math.random() * moves.length)]);
   }
   let trophyStage = null;
   let visualizer = null;
@@ -260,7 +264,7 @@ export function useBattleController(root) {
 
   const roomCtrl = createRoomController({
     api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-    screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, prepareRoomCast, showToast, syncPetMount,
+    screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
   });
   const {
     roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
@@ -469,10 +473,6 @@ export function useBattleController(root) {
   function pickAnim(index = 0) {
     const list = sampleAnims.value;
     if (!list.length) return '';
-    if (index === 1) {
-      const victory = list.find(url => /fn_(?:youre_a_winner|victory_dance)/.test(url));
-      if (victory) return victory;
-    }
     return list[index % list.length];
   }
 
@@ -517,6 +517,7 @@ export function useBattleController(root) {
       const { BattleStage3D } = module;
       if (ticket !== actorRequest || !target.isConnected) return;
       petStage = new BattleStage3D(target, { onTap: greetCompanion });
+      petStage.beatClock = () => audio.beatClock?.();
     }
     petStage.mode = target === trophyStageEl.value ? 'trophy' : 'pet';
     petStage.reparent(target);
@@ -542,20 +543,20 @@ export function useBattleController(root) {
     catch { stageError.value = '3D 角色加载失败'; }
   }
 
-  async function warmCast(ids, ticket, signal) {
+  async function warmCast(ids, ticket) {
     if (!petStage || !ids?.length || navigator.connection?.saveData) return;
     const stage = petStage;
     const solo = screen.value === 'arena';
     const batch = solo ? 1 : 2;
     for (let i = 0; i < ids.length && ticket === playSeq && !stage.disposed; i += batch) {
-      if (signal?.aborted || (solo && phase.value === 'reveal')) return;
+      if (solo && phase.value === 'reveal') return;
       await Promise.all(ids.slice(i, i + batch).map(id => stage.preload(petSpecFor(id)?.modelUrl)));
     }
   }
 
   async function revealActors(ids, mood, animation) {
     if (!petStage) return;
-    const specs = ids.map(id => petSpecFor(id, mood, animation)).filter(Boolean).slice(0, 2);
+    const specs = ids.map((id, i) => petSpecFor(id, mood, animation + i)).filter(Boolean).slice(0, 2);
     if (!specs.length) {
       petStage.setMood(mood, pickAnim(animation));
       return;
@@ -565,7 +566,6 @@ export function useBattleController(root) {
     await petStage.setActors(specs);
     if (ticket === actorRequest) {
       activePetCharId.value = petStage.actors[0]?.characterId;
-      if (petStage.actors.length !== specs.length) showToast('部分角色暂时无法载入');
     }
   }
 
@@ -639,81 +639,57 @@ export function useBattleController(root) {
   watch(screen, () => { expandedReviewIndex.value = null; showFormula.value = false; });
   const finalists = computed(() => (roomState.value?.lanes || [])
     .filter(lane => lane.role === 'player')
-    .sort((a, b) => a.place - b.place)
-    .slice(0, 2));
+    .sort((a, b) => a.place - b.place));
 
-  function runnerModels(lanes) {
-    return lanes.map((lane, index) => modelEntryFor(lane.characterId)?.characterId ||
-      modelCatalog.value[index]?.characterId || lobbyCompanion.value);
-  }
-
-  watch([() => roomState.value?.hasBot, roomFinishIntro, () => roomState.value?.status, () => roomReveal.value?.round, screen], async () => {
+  const roomSeats = computed(() => (roomState.value?.lanes || [])
+    .filter(l => l.role === 'player').sort((a,b) => a.seat - b.seat));
+  const seatCharacter = lane => lane.isBot ? lane.characterId : lane.favoriteCharacterId || lane.characterId;
+  const roomCast = computed(() => roomSeats.value.map(l => l.id + '/' + seatCharacter(l)).join('|'));
+  const roomHasModels = computed(() => roomSeats.value.some(l => outfits(seatCharacter(l)).length));
+  watch([screen, roomCast, roomFinishIntro, () => roomState.value?.status,
+    () => roomReveal.value?.round, roomHasModels, arenaPetEl], async () => {
     const room = roomState.value;
-    if (screen.value !== 'room' || !room) {
+    if (screen.value !== 'room' || !room || !arenaPetEl.value) {
       if (!roomFinishIntro.value) petStage?.setFinishTrack(false);
       return;
     }
     const finish = roomFinishIntro.value;
-    if (finish && (!modelCatalog.value.length || stageError.value)) {
-      roomCtrl.skipRoomFinish();
+    const seats = finish ? finalists.value : roomSeats.value;
+    const outcomes = roomReveal.value?.outcomes;
+    const specs = seats.flatMap((lane, slot) => {
+      const id = seatCharacter(lane);
+      if (!id || !outfits(id).length) return [];
+      const result = outcomes?.find(row => row.id === lane.id);
+      const mood = !result ? 'normal' : result.correct ? 'happy' : 'downcast';
+      const move = result ? (result.correct ? 1 : 6) + slot : slot;
+      return [{ ...petSpecFor(id, mood, move), slot, seats: seats.length }];
+    });
+    if (!specs.length) {
+      if (finish) roomCtrl.skipRoomFinish();
       return;
     }
-    if (!finish) petStage?.setFinishTrack(false);
-    if (!finish && room.status === 'finished') void warmCast(runnerModels(finalists.value), playSeq);
-    const reveal = roomReveal.value;
-    if (!finish && !reveal && !(room.hasBot && room.status === 'waiting')) return;
-    await nextTick();
-    if (!arenaPetEl.value) return;
-    const bot = room.lanes.find(p => p.isBot);
-    if (!petStage) await mountPetIn(arenaPetEl.value, bot?.characterId || lobbyCompanion.value);
-    if (!petStage || roomState.value?.code !== room.code || !arenaPetEl.value) return;
-    petStage.reparent(arenaPetEl.value);
-    if (finish) petStage.setFinishTrack(false);
-    if (reveal) {
-      const singers = reveal.detail?.characters?.map(c => c.character_id) || [];
-      const actors = room.config.mode === 'song' ? singers : reveal.expected.map(a => a.id);
-      const hit = reveal.outcomes.find(row => row.id === room.clientId)?.correct;
-      await revealActors(actors.length ? actors : [lobbyCompanion.value], hit === false ? 'dizzy' : 'starry', hit === false ? 2 : 1);
-      return;
+    const target = arenaPetEl.value;
+    if (!petStage) {
+      const { BattleStage3D } = await loadStage();
+      if (!target.isConnected) return;
+      if (!petStage) {
+        petStage = new BattleStage3D(target, { onTap: greetCompanion });
+        petStage.beatClock = () => audio.beatClock?.();
+      }
     }
-    const runners = finish ? finalists.value : [bot].filter(Boolean);
-    await revealActors(runnerModels(runners), 'normal', 0);
-    if (finish && roomFinishIntro.value && roomState.value?.code === room.code) {
-      const gap = runners[1]?.place > 1 ? Math.max(.01, runners[1].behindLengths || 0) : 0;
-      const elapsed = roomCtrl.finishElapsed();
-      petStage?.setFinishTrack(true, { dark: theme.value === 'dark', gap, elapsed });
-      roomCtrl.armFinish(3540 - elapsed);
-    }
-  });
-  // The roster is known in the lobby. Cache the bytes without keeping
-  // every racer's skeleton and textures resident throughout the match.
-  watch(() => roomState.value?.status === 'waiting'
-    ? runnerModels(roomState.value.lanes.filter(lane => lane.role === 'player')).join(',') : '', ids => {
-    if (ids) void cacheRoomCast(ids.split(','), false).catch(() => {});
-  });
-
-  async function cacheRoomCast(ids, parse, signal) {
-    if (!ids.length || navigator.connection?.saveData) return;
-    if (parse && petStage) return warmCast(ids, playSeq, signal);
-    const { prefetchBattleAsset } = await loadStage();
-    const room = roomState.value?.code;
-    for (let i = 0; room && roomState.value?.code === room && i < ids.length; i += 2) {
-      if (signal?.aborted) return;
-      await Promise.all(ids.slice(i, i + 2).map(id => {
-        const url = petSpecFor(id)?.modelUrl;
-        return url && prefetchBattleAsset(url, { priority: 'low', signal: AbortSignal.timeout(15000) }).catch(() => {});
-      }));
-    }
-  }
-
-  async function prepareRoomCast(room, signal) {
-    const ids = (room.question.options || []).flatMap(opt => room.config.mode === 'song'
-      ? songMetaMap.get(opt.id)?.cast?.slice(0, 2) || [] : [opt.id]);
-    if (room.round === room.roundCount) ids.push(...runnerModels(room.lanes.filter(lane => lane.role === 'player')));
-    // Give the previous verdict first use of its scene before warming the next set.
-    await nextTick();
-    if (!signal.aborted) await cacheRoomCast([...new Set(ids)], true, signal);
-  }
+    if (!petStage || roomState.value?.code !== room.code || target !== arenaPetEl.value) return;
+    const ticket = ++actorRequest;
+    petStage.setFinishTrack(false);
+    petStage.mode = 'room';
+    petStage.reparent(target);
+    await petStage.setActors(specs);
+    if (ticket !== actorRequest || !finish || !roomFinishIntro.value || roomState.value?.code !== room.code) return;
+    if (!petStage.actors.length) return roomCtrl.skipRoomFinish();
+    const gap = seats[1]?.place > 1 ? Math.max(.01, seats[1].behindLengths || 0) : 0;
+    const elapsed = roomCtrl.finishElapsed();
+    petStage.setFinishTrack(true, { dark: theme.value === 'dark', gap, elapsed });
+    roomCtrl.armFinish(3540 - elapsed);
+  }, { flush: 'post' });
   let reviewPlayback;
   watch(screen, () => reviewPlayback?.abort(), { flush: 'sync' });
   function replayRoom(round) {
@@ -788,7 +764,7 @@ export function useBattleController(root) {
       bootstrap.value = boot;
       rankIcons.value = boot.rankIcons || {};
       modelCatalog.value = (boot.models || []).map(m => ({ ...m }));
-      sampleAnims.value = boot.animations || [];
+      sampleAnims.value = (boot.animations || []).filter(url => !/music03_loop|fn_youre_a_winner|nod|bow_loop/i.test(url));
       for (const s of [...(boot.pools?.song?.answers || []), ...(boot.practiceSongPool?.answers || [])]) {
         songMetaMap.set(s.id, { ...s, cast: boot.pools.song.casts?.[s.id] || boot.practiceSongPool?.casts?.[s.id], title: s.label, aliases: [s.label, ...(s.aliases || [])] });
       }
@@ -828,8 +804,9 @@ export function useBattleController(root) {
       tracks: (tokens.audioTokens || [tokens.audioToken]).filter(Boolean).map(t => api.audioUrl(t, { playToEnd })),
       oke: tokens.okeToken ? api.audioUrl(tokens.okeToken, { playToEnd }) : undefined,
       seconds: config.timeLimit,
+      tempo: tokens.tempo, startSec: tokens.startSec,
       segment: 'window',
-      ...(playToEnd ? { playToEnd, startSec: tokens.startSec,
+      ...(playToEnd ? { playToEnd,
         expectedDuration: config.mode === 'song' ? tokens.durationSec : undefined } : {}),
     };
   }
@@ -1511,12 +1488,13 @@ export function useBattleController(root) {
       await nextTick();
       if (seq !== playSeq || phase.value !== 'finish') return;
       petStage?.reparent(arenaPetEl.value);
-      finishTimer = window.setTimeout(showFinishedResult, 12000);
+      if (!petStage || !modelEntryFor(runner)) return showFinishedResult();
+      const started = performance.now();
+      finishTimer = window.setTimeout(showFinishedResult, 3040);
       await revealActors([runner], 'normal', 0);
       if (seq !== playSeq || phase.value !== 'finish') return;
-      clearTimeout(finishTimer);
-      petStage?.setFinishTrack(true, { dark: theme.value === 'dark' });
-      finishTimer = window.setTimeout(showFinishedResult, 3040);
+      if (!petStage.actors.length) return showFinishedResult();
+      petStage.setFinishTrack(true, { dark: theme.value === 'dark', elapsed: performance.now() - started });
     } catch {
       if (seq !== playSeq) return;
       finishError.value = '本局成绩待确认';
@@ -1745,7 +1723,7 @@ export function useBattleController(root) {
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,
     toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken, replayRound,
     toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
-    finalists, finalizeSoloRun, showFinishedResult,
+    roomSeats, roomHasModels, finalists, finalizeSoloRun, showFinishedResult,
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,
     loadPublicRooms, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,

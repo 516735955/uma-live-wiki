@@ -42,7 +42,6 @@ html[data-theme="dark"] .bg-app { --accent-ink: #8bdcef; }
 .bg-app :focus-visible { outline: 3px solid var(--aqua); outline-offset: 2px; }
 .bg-app ::selection { color: var(--ink-1); background: var(--turf-ring); }
 
-/* ==================== TOP BAR ==================== */
 .bg-topbar {
   position: relative;
   z-index: 20;
@@ -278,7 +277,6 @@ html[data-theme="dark"] .bg-app { --accent-ink: #8bdcef; }
 
 .bg-stat-box.hot strong { color: var(--gold); }
 
-/* ==================== VIEWPORT & COMMON PRIMITIVES ==================== */
 .bg-viewport {
   position: relative;
   z-index: 1;
@@ -444,7 +442,6 @@ html[data-theme="dark"] .bg-btn-primary {
   color: var(--gold);
 }
 
-/* ==================== 1 & 2. SOLO LOBBY ==================== */
 .bg-viewport:has(> .bg-lobby-grid) {
   display: grid;
   align-items: safe center;
@@ -686,7 +683,6 @@ html[data-theme="dark"] .bg-oshi-stage::before { opacity: .13; }
 .bg-lobby-grid.no-stage { grid-template-columns: 100%; max-width: 720px; }
 .bg-arena-upper.no-stage { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 
-/* ==================== 6 & 16. ACTIVE ARENA & TURF TRACK ==================== */
 .bg-arena-shell {
   max-width: clamp(1160px, 87vw, 1480px);
   height: 100%;
@@ -1297,7 +1293,6 @@ html[data-theme="dark"] .bg-oshi-stage::before { opacity: .13; }
   z-index: -1;
 }
 
-/* ==================== ANSWER DECK (ZERO BORDER COLLISION) ==================== */
 .bg-answer-deck {
   flex: 0 0 auto;
 }

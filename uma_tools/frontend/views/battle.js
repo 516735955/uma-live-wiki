@@ -29,10 +29,8 @@ export const component = {
   },
   template: `
 <div class="bg-app" :style="{ ...player.colors, '--game-height': (screen === 'arena' || screen === 'room') ? viewportHeight : null }" :class="{ 'is-arena': screen === 'arena', 'is-finish': phase === 'finish' || roomFinishIntro }">
-  <!-- Decorative race rails behind the active view -->
   <div class="bg-editorial-bg" aria-hidden="true"></div>
 
-  <!-- ==================== EDITORIAL TOP BAR ==================== -->
   <header class="bg-topbar">
     <div class="bg-top-left">
       <a v-if="screen === 'lobby'" class="bg-ghost-btn" href="/zh-Hans/" aria-label="返回赛马娘演出综合站">
@@ -98,7 +96,6 @@ export const component = {
   </div>
 
   ${playerPanels}
-  <!-- Nickname / Login Modal -->
   <div v-if="nicknamePrompt" class="bg-modal-mask" @click.self="closeNicknameModal">
     <div class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="game-nickname-title">
       <div class="bg-modal-head">
@@ -118,11 +115,9 @@ export const component = {
     </div>
   </div>
 
-  <!-- ==================== SINGLE-VIEWPORT MAIN ==================== -->
   <main class="bg-viewport" :class="{ 'is-room': screen === 'room' }">
     <div v-if="loading" class="bg-center-state">加载中…</div>
 
-    <!-- ==================== 1 & 2. LOBBY: SOLO ==================== -->
     <section v-else-if="screen === 'lobby' && tab === 'solo'" class="bg-lobby-grid" :class="{ 'no-stage': !hasStage }">
       <div class="bg-title-lockup">
         <img class="bg-beat-mark" src="/uma_tools/img/battle/mark.svg" alt="">
@@ -182,14 +177,12 @@ export const component = {
         </button>
       </div>
 
-      <!-- 3D Companion Showcase Stage -->
       <aside class="bg-oshi-stage" v-show="hasStage" :aria-label="activePetInfo.name">
         <div ref="lobbyPetEl" class="bg-pet-canvas"></div>
         <button class="wear" v-if="outfits(lobbyCompanion).length>1" @click="player.panel='outfit'">换装</button>
       </aside>
     </section>
 
-    <!-- ==================== LOBBY: MULTIPLAYER ==================== -->
     <section v-else-if="screen === 'lobby' && tab === 'multi'" class="bg-multi-grid" :data-panel="multiPanel">
       <nav class="bg-seg room-tabs">
         <button @click="multiPanel='create'" :class="{active:multiPanel==='create'}">创建房间</button>
@@ -254,14 +247,13 @@ export const component = {
             <div v-for="r in publicRooms" :key="r.code" class="bg-room-row">
               <span class="bg-room-code num">{{ r.code }}</span>
               <span class="bg-room-meta num">{{ r.players }}/{{ r.capacity }}人</span>
-              <button type="button" class="bg-btn-primary is-xs" :disabled="roomBusy || !r.open || (r.status === 'running' ? r.spectators >= 4 : r.status !== 'waiting' || r.players >= r.capacity)" @click="joinRoomByCode(r.code, r.status === 'running')">{{ r.status === 'running' ? '观战' : '加入' }}</button>
+              <button type="button" class="bg-btn-primary is-xs" :disabled="roomBusy || !r.open || r.players + r.spectators >= 4 || (r.status !== 'running' && (r.status !== 'waiting' || r.players >= r.capacity))" @click="joinRoomByCode(r.code, r.status === 'running')">{{ r.status === 'running' ? '观战' : '加入' }}</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== LOBBY: LEADERBOARD ==================== -->
     <section v-else-if="screen === 'lobby' && tab === 'rank'" class="bg-panel bg-rank-panel bg-scroll-panel">
       <div class="bg-rank-head">
         <div>
@@ -321,7 +313,6 @@ export const component = {
       </div>
     </section>
 
-    <!-- ==================== 12. HONOR SHOWCASE (SINGLE PROTAGONIST + ACHIEVEMENT INTERACTION) ==================== -->
     <section v-else-if="screen === 'lobby' && tab === 'achievements'" class="bg-honor-layout">
       <div class="bg-honor-stage-card">
         <div v-if="player.account" class="bg-honor-header">
@@ -388,7 +379,6 @@ export const component = {
       </div>
     </section>
 
-    <!-- ==================== 6 & 16. ACTIVE ARENA (SOLO) ==================== -->
     <section v-else-if="screen === 'arena' && run && displayQuestion" class="bg-arena-shell" :class="{ 'is-finish-mode': phase === 'finish', 'no-stage': !hasStage, 'is-blind': run.config.answerMode === 'blind' }">
       <div class="bg-solo-track num" :aria-label="'已答 ' + roundHistory.length + ' 题，答对 ' + run.correct + ' 题'">
         <div class="bg-turf-strip" :key="race.start" :class="{ dense: race.segments.length > 10 }" aria-hidden="true">
@@ -401,7 +391,6 @@ export const component = {
         </div>
       </div>
 
-      <!-- 3D Turf Finish-Line Cinematic Overlay -->
       <div v-if="phase === 'finish'" class="bg-finish-stage-wrap" role="status" aria-live="polite">
         <div class="bg-finish-speedlines" aria-hidden="true"></div>
         <div class="bg-finish-banner">
@@ -415,7 +404,6 @@ export const component = {
         </div>
       </div>
 
-      <!-- Normal Listen / Reveal Arena -->
       <template v-else>
         <div class="bg-arena-upper" :class="{ 'no-stage': !hasStage }">
           <div class="bg-stage-deck" :class="{ 'is-reveal': phase === 'reveal', 'is-hit': phase === 'reveal' && lastReveal?.correct, 'is-miss': phase === 'reveal' && lastReveal && !lastReveal.correct }">
@@ -424,7 +412,6 @@ export const component = {
               <span v-if="judgeBurst.streak >= 3" class="bg-burst-combo">{{ judgeBurst.streak }}连击</span>
             </div>
 
-            <!-- LISTENING -->
             <div v-if="phase !== 'reveal'" class="bg-deck-listen" :class="{ 'has-phases': splitClock, 'is-answer': splitClock && !splitClock.listening }">
               <div class="bg-disc-ring" :class="{ urgent: !run.practice && isUrgent, practice: run.practice }" :style="{ '--p': run.practice ? Math.round(listenProgress * 100) : splitClock?.percent ?? timeProgressPct }">
                 <div class="bg-disc">
@@ -457,7 +444,6 @@ export const component = {
               </div>
             </div>
 
-            <!-- REVEAL (COMPACT, ZERO OVERFLOW, CLEAN HEADER) -->
             <div v-else-if="lastReveal" class="bg-deck-reveal">
               <div class="bg-rev-body">
                 <template v-if="lastReveal.rejection && !lastReveal.expected?.length">
@@ -539,13 +525,11 @@ export const component = {
             </div>
           </div>
 
-          <!-- Dedicated 3D Companion Seat -->
           <aside class="bg-arena-pet" v-show="hasStage">
             <div ref="arenaPetEl" class="bg-pet-canvas"></div>
           </aside>
         </div>
 
-        <!-- Bottom Answer Deck -->
         <div class="bg-answer-deck">
           <div v-if="run.config.answerMode === 'choice'" class="bg-choices" :class="{ 'is-loading': audioLoading }">
             <button v-for="(opt, idx) in displayQuestion.options" :key="opt.id" type="button"
@@ -594,9 +578,7 @@ export const component = {
       </template>
     </section>
 
-    <!-- ==================== 10. MULTIPLAYER ROOM (WAIT / RACE / UNIFIED REVIEW) ==================== -->
-    <section v-else-if="screen === 'room' && roomState" class="bg-room-shell" :class="{ 'is-finished-review': roomState.status === 'finished' && !roomFinishIntro && !roomReveal }">
-      <!-- UNIFIED MULTIPLAYER FINISH VIEW (Matches Solo 答题复盘 Architecture!) -->
+    <section v-else-if="screen === 'room' && roomState" class="bg-room-shell" :class="{ 'is-grid-room': !roomFinishIntro && (roomState.status !== 'finished' || roomReveal), 'is-gate': roomState.status === 'waiting', 'is-finished-review': roomState.status === 'finished' && !roomFinishIntro && !roomReveal }">
       <template v-if="roomState.status === 'finished' && !roomFinishIntro && !roomReveal">
         <div class="bg-result-grid">
           <div class="bg-result-left">
@@ -680,10 +662,9 @@ export const component = {
         <div class="bg-finish-actions"><button class="bg-btn-primary" @click="skipRoomFinish">跳过冲线</button></div>
       </div>
       <template v-else>
-        <div class="bg-panel bg-room-top">
-          <div v-if="roomState.hasBot && roomState.status === 'waiting'" class="bg-rival" ref="arenaPetEl"></div>
+        <div class="bg-panel bg-room-top" :class="{ 'has-lineup': roomHasModels }">
           <div class="bg-room-meta-row">
-            <span class="bg-gate-pill num">{{ roomState.status === 'waiting' ? '等待出闸' : ('第' + (roomReveal?.round || roomState.round) + '/' + roomState.roundCount + '题') }}</span>
+            <span class="bg-gate-pill num">{{ roomState.status === 'waiting' ? '等待出闸 ' + roomState.players + '/' + roomState.capacity : ('第' + (roomReveal?.round || roomState.round) + '/' + roomState.roundCount + '题') }}</span>
             <span class="bg-rule-pill" v-if="!roomReveal">{{ roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} {{ roomState.config.answerMode === 'blind' ? '盲选' : '四选一' }} {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span>
             <span v-if="roomLive && roomState.phase === 'playing'" class="bg-room-clock num">{{ splitClock ? (splitClock.listening ? '听音 ' : '作答 ') : '' }}{{ (splitClock?.seconds ?? roomRemainingSec).toFixed(1) }}s</span>
             <strong v-if="roomReveal" class="bg-room-verdict">本题揭晓</strong>
@@ -695,9 +676,15 @@ export const component = {
             </div>
           </div>
 
-          <!-- WAITING ROOM: STARTING GATE SEATS + INVITE MYSTERY UMA -->
+          <div v-if="roomHasModels" class="room-lineup" :style="{ '--seats': roomSeats.length }">
+            <div class="bg-pet-canvas" ref="arenaPetEl"></div>
+            <div class="room-labels">
+              <span v-for="seat in roomSeats" :key="seat.id" class="bg-ellipsis"
+                :class="{ mine: seat.id === roomState.clientId }">{{ seat.name }}</span>
+            </div>
+          </div>
           <div v-if="roomState.status === 'waiting'" class="bg-gate-seats">
-            <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-seat-card is-filled" :class="{ 'is-bot': lane.isBot }">
+            <div v-for="lane in roomSeats" :key="lane.id" class="bg-seat-card is-filled" :class="{ 'is-bot': lane.isBot }">
               <img v-if="lane.avatarUrl" class="bg-seat-av" :src="lane.avatarUrl" :alt="lane.name">
               <span v-else class="bg-seat-dot">{{ (lane.name || '选')[0] }}</span>
               <div class="bg-seat-info">
@@ -715,7 +702,6 @@ export const component = {
             </button>
           </div>
 
-          <!-- RACING TURF LANES (Authentic Grass + JRA Margins!) -->
           <div v-else class="bg-turf">
             <battle-phases v-if="roomLive && roomState.phase === 'playing' && splitClock" :clock="splitClock" />
             <canvas v-if="roomLive && roomState.phase === 'playing'" ref="vizCanvasEl" class="bg-viz-canvas bg-room-spectrum"></canvas>
@@ -763,7 +749,6 @@ export const component = {
                 </div>
               </div>
             </div>
-            <aside v-if="hasStage" class="bg-round-actor"><div ref="arenaPetEl" class="bg-pet-canvas"></div></aside>
           </div>
           <div v-else-if="roomLive && roomConfirmed && !isRoomSpectator" key="waiting-for-players" class="bg-room-wait">
             <strong>已提交</strong>
@@ -806,7 +791,6 @@ export const component = {
       </template>
     </section>
 
-    <!-- ==================== 7. SOLO RESULTS: 答题复盘 ==================== -->
     <section v-else-if="screen === 'result' && resultSummary" class="bg-result-grid bg-solo-result">
       <div class="bg-result-left">
         <div class="bg-share-card">

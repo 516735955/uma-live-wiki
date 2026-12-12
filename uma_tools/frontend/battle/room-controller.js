@@ -4,7 +4,7 @@ const { ref, reactive, computed, watch } = Vue;
 
 export function createRoomController({
   api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-  screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, prepareRoomCast, showToast, syncPetMount,
+  screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
 }) {
   const publicRooms = ref([]);
   const roomListError = ref(false);
@@ -74,7 +74,7 @@ export function createRoomController({
   const spectatorMuted = ref(false);
   const botActionPending = ref(false);
   const roomTimeLimits = [10, 5, 2];
-  const roomCreate = reactive({ capacity: 6, count: 10, answerMode: 'choice', timeLimit: 10 });
+  const roomCreate = reactive({ capacity: 4, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
   const nicknameError = ref('');
   const nicknamePrompt = ref(false);
@@ -106,7 +106,7 @@ export function createRoomController({
   const canManageBot = computed(() => roomState.value?.status === 'waiting' &&
     roomState.value.hostId === roomState.value.clientId && !botActionPending.value);
   const canAddBot = computed(() => canManageBot.value && !roomHasBot.value &&
-    roomState.value.players < roomState.value.capacity);
+    roomState.value.players === 1 && roomState.value.spectators < 3);
   const canRemoveBot = computed(() => canManageBot.value && roomHasBot.value);
 
   async function loadPublicRooms() {
@@ -306,14 +306,8 @@ export function createRoomController({
     const current = roomAudio;
     const payload = questionAudio(next.question, next.config);
     try {
-      // Start loading the reveal during the round. Only playable media and
-      // visible choices belong on the two players' shared readiness path.
-      const ready = Promise.all([
-        typeof audio.prepare === 'function' ? audio.prepare(payload) : undefined,
-        prepareChoiceImages(next.question, next.config),
-      ]);
-      void prepareRoomCast(next, roundRecovery.signal).catch(() => {});
-      await ready;
+      void prepareChoiceImages(next.question, next.config).catch(() => {});
+      if (typeof audio.prepare === 'function') await audio.prepare(payload);
       if (roomAudio !== current || !sameRoomQuestion(next)) return;
       if (audio.context?.state === 'suspended') {
         roomNeedsGesture.value = true;
@@ -367,7 +361,7 @@ export function createRoomController({
         const finish = () => {
           finalReveal.value = false;
           roomFinishIntro.value = true;
-          armFinish(12000);
+          armFinish(3540 - finishElapsed());
         };
         if (delay) {
           finalReveal.value = true;
