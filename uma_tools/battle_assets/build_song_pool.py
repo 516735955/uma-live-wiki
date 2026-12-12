@@ -100,7 +100,13 @@ def cover_preview(cover):
 
 def build_pool(songs, albums, lyrics, timelines, character_ids, durations=None, creators=(), events=()):
     albums_by_id = {a["id"]: a for a in albums}
-    durations = durations or {}
+    durations = dict(durations or {})
+    for album in albums:
+        for recording in album.get("songs", []):
+            track = track_id(recording.get("url") or "")
+            duration = recording.get("duration_ms")
+            if track and not durations.get(track) and isinstance(duration, (int, float)) and duration > 0:
+                durations[track] = duration / 1000
     creators_by_id = {c["id"]: c["name"] for c in creators}
     performances = live_by_song(events)
     result = {}

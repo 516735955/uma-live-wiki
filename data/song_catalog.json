@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T04:20:24+00:00",
+  "generated_at": "2026-12-12T12:10:42+00:00",
   "coverage": {
     "songs": 1045,
     "versions": 2178,
@@ -88655,7 +88655,7 @@
               "disc_number": null,
               "disc_track_number": null,
               "artist": "吉岡茉祐",
-              "audio_url": "",
+              "audio_url": "/api/audio?track=2688763176",
               "image": "/album_covers/album-laca-35146.webp",
               "instrumental": false,
               "vocalists": [
@@ -137690,7 +137690,7 @@
               "disc_number": null,
               "disc_track_number": null,
               "artist": "上田 瞳、下地紫野、天海由梨奈、羊宮妃那、小島菜々恵、希水しお、佳原萌枝、日笠陽子、吉岡茉祐、日比優理香、紫月杏朱彩、石原夏織、中島由貴、夏目妃菜、久保田未夢、真名瀬日和、小田杏樹",
-              "audio_url": "",
+              "audio_url": "/api/audio?track=2688761897",
               "image": "/album_covers/album-laca-35146.webp",
               "instrumental": false,
               "vocalists": [
@@ -155149,7 +155149,7 @@
               "disc_number": null,
               "disc_track_number": null,
               "artist": "上田 瞳、下地紫野、天海由梨奈、羊宮妃那、小島菜々恵、希水しお、佳原萌枝、日笠陽子、吉岡茉祐、日比優理香、紫月杏朱彩、石原夏織、中島由貴、夏目妃菜、久保田未夢、真名瀬日和、小田杏樹",
-              "audio_url": "",
+              "audio_url": "/api/audio?track=2688763178",
               "image": "/album_covers/album-laca-35146.webp",
               "instrumental": false,
               "vocalists": [
@@ -214120,7 +214120,7 @@
               "disc_number": null,
               "disc_track_number": null,
               "artist": "日笠陽子",
-              "audio_url": "",
+              "audio_url": "/api/audio?track=2688763177",
               "image": "/album_covers/album-laca-35146.webp",
               "instrumental": false,
               "vocalists": [
@@ -220829,7 +220829,7 @@
               "disc_number": null,
               "disc_track_number": null,
               "artist": "天海由梨奈",
-              "audio_url": "",
+              "audio_url": "/api/audio?track=2688761896",
               "image": "/album_covers/album-laca-35146.webp",
               "instrumental": false,
               "vocalists": [
@@ -263737,5 +263737,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "2e4e13d6118e37aefa45"
+  "build_id": "7d9be35067ea11948153"
 }
