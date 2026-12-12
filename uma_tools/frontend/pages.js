@@ -50,6 +50,24 @@ function loadPage(url, revision = 0) {
   }));
   return modules.get(key);
 }
+const styles = new WeakMap();
+function loadStyles(name) {
+  const links = document.querySelectorAll?.('link[data-pages]') || [];
+  return Promise.all(Array.from(links).filter(link => link.dataset.pages.split(' ').includes(name)).map(link => {
+    if (!styles.has(link)) styles.set(link, new Promise((resolve, reject) => {
+      link.onload = resolve;
+      link.onerror = () => {
+        styles.delete(link);
+        link.removeAttribute('href');
+        reject(new Error('页面样式加载失败'));
+      };
+      link.rel = 'stylesheet';
+      link.href = link.dataset.style;
+    }));
+    return styles.get(link);
+  }));
+}
+
 export function preloadPage(path) {
   const name = pageNameForPath(path);
   if (name === 'characters' || name === 'voice') {
@@ -57,7 +75,7 @@ export function preloadPage(path) {
     preloadScript('/data/character_index_data.js');
   }
   const url = pages[name];
-  return url ? loadPage(url) : Promise.resolve();
+  return url ? Promise.all([loadPage(url), loadStyles(name)]).then(([page]) => page) : Promise.resolve();
 }
 const loading = { template: '<content-state state="loading" subject="页面"></content-state>' };
 const failure = {
@@ -72,7 +90,7 @@ export function registerPages(app) {
       loadingComponent: loading,
       errorComponent: { template: failure.template, methods: { retry() { revision++; reload(); } } },
       async loader() {
-        const page = await loadPage(url, revision);
+        const [page] = await Promise.all([loadPage(url, revision), loadStyles(name)]);
         if (page.component) return page.component;
         return {
           template: page.template,

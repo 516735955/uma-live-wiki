@@ -87,16 +87,13 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
   }
   const styles = [...html.matchAll(/<link\s+rel="stylesheet"\s+href="(\/assets\/[^" ]+\.css)"\s*>/g)];
   if (styles.length > 1) {
-    const css = styles.map(match => fs.readFileSync(path.join(root, match[1]), 'utf8')).join('\n');
-    const digest = crypto.createHash('sha256').update(css).digest('hex').slice(0, 16);
-    const bundle = '/assets/' + digest + '.css';
-    assets['/uma_tools/bundle.css'] = bundle;
-    fs.writeFileSync(path.join(root, bundle), css);
-    let first = true;
-    html = html.replace(/<link\s+rel="stylesheet"\s+href="\/assets\/[^" ]+\.css"\s*>/g, () => {
-      if (!first) return '';
-      first = false;
-      return '<link rel="stylesheet" href="' + bundle + '">';
+    // Keep deferred page styles between their original neighbours in the cascade.
+    let group = 0;
+    html = html.replace(/(?:<link\s+rel="stylesheet"\s+href="\/assets\/[^" ]+\.css"\s*>\s*)+/g, block => {
+      const css = [...block.matchAll(/href="([^"]+)"/g)]
+        .map(match => fs.readFileSync(path.join(root, match[1]), 'utf8')).join('\n');
+      const url = group++ === 0 ? '/uma_tools/bundle.css' : '/uma_tools/bundle-' + group + '.css';
+      return '<link rel="stylesheet" href="' + publish(url, css) + '">\n';
     });
   }
   const critical = ['/uma_tools/app.js'];

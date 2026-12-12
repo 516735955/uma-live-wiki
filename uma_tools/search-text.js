@@ -33,7 +33,15 @@
   if (typeof require === 'function') {
     try { PRONUNCIATIONS = require('./search-pronunciations.json').items || PRONUNCIATIONS; } catch (e) {}
   }
+  const dictionary = typeof window !== 'undefined' && window.Vue?.shallowRef?.(window.UmaSearchPronunciations);
+  let loadingDictionary;
   function pronunciationEntry(value) {
+    if (dictionary && !dictionary.value && !loadingDictionary) {
+      loadingDictionary = import('/uma_tools/search-pronunciations-ui.js').then(() => {
+        dictionary.value = window.UmaSearchPronunciations;
+      }).catch(() => { loadingDictionary = null; });
+    }
+    if (dictionary?.value) PRONUNCIATIONS = dictionary.value;
     var entry = PRONUNCIATIONS[value];
     if (Array.isArray(entry)) return { pinyin: entry[0] || '', initials: entry[1] || '', romaji: entry[2] || '' };
     return entry || null;

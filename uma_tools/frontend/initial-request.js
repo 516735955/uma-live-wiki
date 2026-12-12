@@ -9,7 +9,8 @@ if (route && !document.getElementById('uma-album-entry') && window.UmaApi?.hasRe
   }).then(result => {
     if (!result.ok) return null;
     if (route.path.startsWith('/api/catalog/anime?') && new URLSearchParams(route.path.split('?')[1]).get('scope') === 'work-episodes') {
-      result.clone().json().then(data => {
+      const parsed = result.text().then(raw => ({ data: JSON.parse(raw), size: raw.length * 2 }));
+      parsed.then(({ data }) => {
         const cover = data.works?.[0]?.cover;
         if (!/^\/uma_tools\/img\/anime\/[\w/-]+\.(?:png|jpe?g|webp)$/.test(cover || '')) return;
         const asset = cover + (document.querySelector('meta[name="uma-release"]') ? '' : '?v=local');
@@ -22,6 +23,7 @@ if (route && !document.getElementById('uma-album-entry') && window.UmaApi?.hasRe
         link.imageSizes = '(max-width: 700px) 240px, (max-width: 1280px) 30vw, 400px';
         document.head.append(link);
       }).catch(() => {});
+      return parsed.then(({ data, size }) => ({ ok: true, size, json: () => data }));
     }
     return result;
   }).catch(() => null);

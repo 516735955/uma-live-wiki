@@ -8,10 +8,9 @@
   let catalogBuild = '', catalogGeneration = 0;
   const musicCatalog = path => /^\/api\/catalog\/(?:songs?|albums?|creators?|events?|venues?|voice-actors|appearance|anime-media)(?:\?|$)/.test(path);
   const racingCatalog = path => /^\/api\/catalog\/(?:racing|horse)(?:\?|$)/.test(path);
-  function retain(key, data, maxAge) {
+  function retain(key, data, maxAge, size) {
     resolved.delete(key);
     if (maxAge <= 0) return;
-    const size = JSON.stringify(data).length * 2;
     if (size > cacheBytes) return;
     resolved.set(key, { at: Date.now(), expiresAt: Date.now() + maxAge, data, size });
     let total = Array.from(resolved.values()).reduce((sum, entry) => sum + entry.size, 0);
@@ -77,7 +76,7 @@
         let data;
         try { data = JSON.parse(embedded.textContent); } catch (_) {}
         return data?.page === 1 && Array.isArray(data.items) && data.build_id
-          ? { ok: true, json: () => data } : fetchResponse();
+          ? { ok: true, json: () => data, size: embedded.textContent.length * 2 } : fetchResponse();
       })
       : !settings.fresh && !settings.prefetch && matchingInitial
         ? initial.response.then(response => response || fetchResponse())
@@ -90,8 +89,15 @@
         signal: controller.signal
       });
     }
-    const promise = responsePromise.then(function (response) {
+    let responseSize;
+    const promise = responsePromise.then(async function (response) {
       if (!response.ok) throw new Error('HTTP ' + response.status);
+      if (typeof response.text === 'function') {
+        const raw = await response.text();
+        responseSize = raw.length * 2;
+        return JSON.parse(raw);
+      }
+      responseSize = response.size ?? 0;
       return response.json();
     }).then(function (data) {
       const musicBuild = path.indexOf('/api/catalog/anime-media') === 0
@@ -108,7 +114,7 @@
         catalogBuild = musicBuild;
       }
       if (pending.get(cacheKey) === entry) {
-        retain(cacheKey, data, maxAge);
+        retain(cacheKey, data, maxAge, responseSize);
         pending.delete(cacheKey);
       }
       return data;
