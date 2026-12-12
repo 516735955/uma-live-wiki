@@ -6,7 +6,7 @@
 
 ## 听音挑战资源
 
-`umamusume-battle-assets.timer` 每 6 小时只处理增量。沿用上次清单，检查新增条目和缺失文件，跳过未变的导入清单及已验证的音轨。手工全量核对使用同一环境运行 `node uma_tools/battle_assets/update-catalog.js --full`。扫描与发布互斥。双实例并存或可用内存低于 640 MiB 时，任务每 30 秒重查一次，最多等待 50 分钟。服务对照外部索引和服务器已入库的文件，把实际数量和缺失路径写到 `_manifests/inventory.json`。语音、模型和立绘从站点素材库入库。程序记录原版衣装对应的角色与衣装编号，自动检查本站已提供的 `portraits/衣装编号.png` 或 `.webp`。同一个编号只能有一张图。未列入来源索引的衣装可显式指定立绘映射。目录减少、映射不清或素材校验失败时保留上一版增量。
+游戏素材由维护者按需更新。`bash deploy/check-battle-server.sh --verify` 检查已发布的曲库和服务。`node uma_tools/battle_assets/measure-tempo.js <素材目录>` 从整曲和 Live 伴奏分析节拍，结果存入 `_manifests/tempo.json`。更新后重载曲库。
 
 猜歌曲只读 `song/full/index.json` 和 `song/full/音轨编号.mp3`。每次发布和每 6 小时的任务按音轨编号检查缺失录音。自备整曲放在 `song/incoming/音轨编号.扩展名`，支持 flac、wav、mp3 和 m4a，每个编号只放一个原件。其余录音从主站曲库准备。只接收标为完整录音、实际解码时长与曲库相差不超过 1 秒的 128 kbps 文件。整曲不足 60 秒也按实际时长核对。缺少整曲的编号和原因记录在索引的 `missing` 中，下次重查。单人、联机、练习与复盘共用本站录音，游戏请求不触发外站取音。
 
@@ -16,7 +16,7 @@
 
 ### 听音挑战恢复检查
 
-在服务器项目目录下运行 `sudo bash deploy/check-battle-server.sh`，只查看实例、内存、内核告警、定时任务和线上版本。若仍在运行旧版，请先按下文的发布流程部署通过 GitHub 检查的 main 版本。确认旧实例已正常退出后，运行 `sudo bash deploy/check-battle-server.sh --verify`。此命令逐首核对本地整曲的码率和时长，按四档试听时长和两种作答方式出题，并比对服务实际返回的可用曲数。需要立即执行一次六小时更新任务时改用 `--refresh`，更新成功后自动执行相同检查。
+在服务器项目目录下运行 `sudo bash deploy/check-battle-server.sh`，查看实例、内存、内核告警和线上版本。运行 `sudo bash deploy/check-battle-server.sh --verify`，逐首核对整曲的码率和时长，按四档试听时长和两种作答方式出题，并比对服务实际返回的可用曲数。`--refresh` 手动处理导入清单并执行相同检查。
 
 从装有 Playwright 的本地仓库依次执行以下两条命令。第一条使用匿名访客实际答题、重听并核对请求来源，第二条检查四个大厅的布局。测试在后台静音运行。
 

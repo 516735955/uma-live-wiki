@@ -14,7 +14,6 @@ free -h
 df -h "$ROOT"
 systemctl show umamusume@8080 umamusume@8081 umamusume-battle-assets.service \
   -p Id -p ActiveState -p Result -p MemoryCurrent -p MemoryPeak
-systemctl list-timers --no-pager umamusume-battle-assets.timer
 journalctl -k --since '24 hours ago' --no-pager -g 'oom-kill|Out of memory|Killed process' -n 8 || true
 journalctl -u umamusume-battle-assets.service -n 10 --no-pager || true
 
@@ -32,7 +31,6 @@ if [[ "${1:---status}" == --status ]]; then exit 0; fi
 if [[ "$1" == --refresh ]]; then
   systemctl start umamusume-battle-assets.service
 fi
-systemctl is-active --quiet umamusume-battle-assets.timer
 ASSETS="$ROOT/shared/assets/battle"
 nice -n 12 node deploy/verify-battle-library.js "$ASSETS"
 curl -fsS --max-time 30 "$BASE/api/battle/bootstrap?shape=compact&deferVoice=1" | node -e '

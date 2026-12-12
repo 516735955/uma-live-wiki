@@ -49,3 +49,5 @@ data/auto_update/
 /docs/*
 !/docs/content-states.md
 !/docs/ROADMAP.md
+/plans/*.md
+/reports/news-review-*.md
