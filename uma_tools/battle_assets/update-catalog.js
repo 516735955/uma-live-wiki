@@ -148,7 +148,7 @@ function publish(data, assetsDir, source, incoming) {
       check(playable.has(row.character_id),'missing role or model');
     for (const row of incoming['chara-solo']||[])
       check(poolIds.has(row.song_id) && row.singers.every(s=>playable.has(s.character_id)),'unmapped solo');
-    for (const mode of modes.slice(1)) for (const timeLimit of [0,2,5,10]) {
+    for (const mode of modes.slice(1).filter(key=>incoming[key]?.length)) for (const timeLimit of [0,2,5,10]) {
       const pool = {mode,timeLimit};
       check(store.pool(pool).length>=original.pool(pool).length,'pool decreased');
       for (const answerMode of ['choice','blind']) for (const play of mode==='chara-solo'?['standard','race']:['standard']) {
@@ -163,15 +163,34 @@ function publish(data, assetsDir, source, incoming) {
 }
 // Collect additions from the site's existing import manifests. A catalog entry
 // without a local media file must never become a playable question.
-function collect(data, root, source) {
+function collect(data, root, source, cursor) {
   const dir = path.join(root,'_manifests');
   const at = name => path.join(dir,name+'.json');
   const previous = fs.existsSync(at('published')) ? read(at('published')) : {};
-  const incoming = fs.existsSync(at('additions')) ? read(at('additions')) : {};
+  const saved = cursor && fs.existsSync(at('inventory')) ? read(at('inventory')) : null;
+  const stamps = {};
+  function changed(key,file) {
+    const info = fs.statSync(file,{throwIfNoEntry:false});
+    stamps[key] = info ? [info.ino,info.size,info.mtimeMs].join('/') : null;
+    if (!saved) return true;
+    if (!saved.stamps) return !!info && info.mtimeMs>fs.statSync(at('inventory')).mtimeMs;
+    return stamps[key]!==saved.stamps[key];
+  }
+  const incoming = changed('additions',at('additions')) && fs.existsSync(at('additions')) ? read(at('additions')) : {};
   const catalog = read(path.join(data,'battle','model_manifest.json'));
   const codes = new Map(catalog.characters.map(c=>[c.character_id,c.chara_num_id]));
-  const counts = {};
-  const gaps = {};
+  const counts = {...saved?.files};
+  const gaps = structuredClone(saved?.missing || {});
+  const pending = {};
+  const modelFilesChanged = changed('modelFiles',path.join(root,'3d','models'));
+  if (saved) {
+    // Recheck unresolved paths only. Published files are audited manually with --full.
+    for (const [key,paths] of Object.entries(gaps)) {
+      if (key==='song' || key==='portraits' || (key==='models' && !modelFilesChanged)) continue;
+      delete gaps[key];
+      for (const name of paths) present(key,name);
+    }
+  }
   function present(group,name) {
     const info = typeof name==='string' && !/^(?:[\\/]|.*:)|(?:^|[\\/])\.\.(?:[\\/]|$)/.test(name)
       && fs.lstatSync(path.join(root,name),{throwIfNoEntry:false});
@@ -187,6 +206,15 @@ function collect(data, root, source) {
     const name = files[i];
     const key = ['models','voices','songs','songs'][i];
     const baseline = path.join(data,'battle',name+'.json');
+    const updated = changed(name,at(name));
+    if (saved && mode==='song') {
+      const index = read(path.join(root,'song','full','index.json'));
+      counts.song = Object.keys(index.tracks).length;
+      gaps.song = Object.keys(index.missing || {}).map(id=>'song/full/'+id+'.mp3');
+      continue;
+    }
+    const retry = saved?.pending?.[mode];
+    if (saved && !updated && !retry) continue;
     const current = extend(read(baseline),mode,previous)[key];
     if (mode==='song') {
       const index = path.join(root,'song','full','index.json');
@@ -210,6 +238,7 @@ function collect(data, root, source) {
     const known = new Map();
     for (const row of current) {
       if (compare) known.set(identify(row),mode==='chara-voice' ? true : row);
+      if (saved) continue;
       if (mode==='models') {
         for (const variant of row.variants) {
           if (present('models',variant.path)) roster.add(row.character_id);
@@ -220,17 +249,34 @@ function collect(data, root, source) {
       } else present('voice',row.audio_path);
     }
     if (!compare) continue;
+    function available(group,file) {
+      if (!assetPath(root,file,group==='models'?{'.glb':'model/gltf-binary'}:{'.mp3':'audio/mpeg'})) return false;
+      counts[group] = (counts[group]||0)+1;
+      return true;
+    }
     const explicit = new Set((incoming[mode]||[]).map(identify));
-    for (const row of read(at(name))[key]) {
+    for (const row of (updated ? read(at(name))[key] : retry)) {
       const id = identify(row);
       if (explicit.has(id)) continue;
       const orig = known.get(id);
       if (mode==='chara-voice') {
-        if (!orig && present('voice',row.audio_path)) (incoming[mode] ??= []).push(row);
+        if (!orig) {
+          const target = available('voice',row.audio_path) ? incoming : pending;
+          (target[mode] ??= []).push(row);
+        }
       } else {
         const [field,label,asset] = mode==='models' ? ['variants','outfit','path'] : ['singers','character_id','audio_path'];
         const old = new Set(orig?.[field].map(item=>item[label]));
-        const items = row[field].filter(item=>!old.has(item[label]) && present(mode,item[asset]));
+        const candidates = row[field].filter(item=>!old.has(item[label]));
+        if (!candidates.length) continue;
+        if (mode==='chara-solo' && !orig && !available('backing',row.oke_path)) {
+          (pending[mode] ??= []).push(row);
+          continue;
+        }
+        const items = candidates.filter(item=>available(mode==='models'?'models':'solo',item[asset]));
+        const waiting = candidates.filter(item=>!items.includes(item));
+        if (waiting.length) (pending[mode] ??= []).push({...row,[field]:waiting});
+        if (!items.length && mode==='chara-solo' && !orig) counts.backing--;
         if (items.length) (incoming[mode] ??= []).push({...row,[field]:items});
       }
     }
@@ -248,6 +294,7 @@ function collect(data, root, source) {
     const src = path.join(img,entry.name);
     const target = path.join(portraits,match[1]+'01.'+match[2]);
     if (fs.existsSync(target)) {
+      if (saved && Object.values(previous.portraits || {}).includes('portraits/'+path.basename(target))) continue;
       check(fs.readFileSync(src).equals(fs.readFileSync(target)),'conflicting illustration '+match[1]);
       continue;
     }
@@ -259,8 +306,14 @@ function collect(data, root, source) {
       fs.renameSync(tmp,target);
     }
   }
+  if (saved) {
+    const missing = new Set(gaps.models);
+    for (const row of extend(catalog,'models',previous).models)
+      if (row.variants.some(v=>!missing.has(v.path))) roster.add(row.character_id);
+    delete gaps.portraits;
+  }
   for (const [id,num] of codes) {
-    if (!Number.isInteger(num) || !roster.has(id)) continue;
+    if (!Number.isInteger(num) || !roster.has(id) || (saved && previous.portraits?.[id])) continue;
     const files = ['png','webp'].map(ext=>'portraits/'+num+'01.'+ext)
       .filter(name=>fs.existsSync(path.join(root,name)));
     check(files.length<2,'multiple racewear portraits '+num);
@@ -268,8 +321,12 @@ function collect(data, root, source) {
       (incoming.portraits ??= {})[id]=files[0];
     }
   }
-  const inventory = {sourceVersion:source.version,files:counts,missing:gaps};
-  commit(at('inventory'),inventory);
+  const inventory = {sourceVersion:source.version,files:counts,missing:gaps,stamps,pending};
+  if (cursor) {
+    cursor.save = () => {
+      if (!isDeepStrictEqual(saved,inventory)) commit(at('inventory'),inventory);
+    };
+  } else commit(at('inventory'),inventory);
   console.log('local files', JSON.stringify(counts),'missing',
     JSON.stringify(Object.fromEntries(Object.entries(gaps).map(([k,v])=>[k,v.length]))));
   return incoming;
@@ -280,11 +337,13 @@ async function main() {
   const dir = path.join(root,'_manifests');
   fs.mkdirSync(dir,{recursive:true});
   const data = path.resolve(__dirname,'../../data');
+  const cursor = process.argv.includes('--full') ? null : {};
   execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname,'prepare_song_audio.py'),
-    path.join(data,'battle','song_pool.json'),root], {stdio:'inherit'});
+    path.join(data,'battle','song_pool.json'),root,...(cursor?['--incremental']:[])], {stdio:'inherit'});
   const source = await inspect(dir);
-  const incoming = collect(data,root,source);
+  const incoming = collect(data,root,source,cursor);
   console.log('published',Object.keys(incoming).length>0 && publish(data,root,source,incoming));
+  cursor?.save();
 }
 module.exports = { publish, inspect, collect };
 if (require.main===module) main().catch(e=>{ console.error(e.message);process.exitCode=1; });

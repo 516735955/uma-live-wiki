@@ -61,7 +61,7 @@ def measure(path, full=False):
     return round(min(len(samples) / 8000, last / 8000 + 0.1), 3), begin / 8000
 
 
-def prepare(pool, assets, origin, jobs):
+def prepare(pool, assets, origin, jobs, incremental=False):
     target = assets / "song" / "full"
     target.mkdir(parents=True, exist_ok=True)
     index = target / "index.json"
@@ -84,8 +84,9 @@ def prepare(pool, assets, origin, jobs):
         if not 10 < expected < 1800:
             return track, None, "duration_unknown"
         if (saved.get("file") == relative and saved.get("bitrate") == 128000
-                and saved.get("complete") is True and final.is_file()
-                and final.stat().st_size == saved.get("bytes")
+                and saved.get("complete") is True
+                and ((incremental and final.name in cached) or
+                     (final.is_file() and final.stat().st_size == saved.get("bytes")))
                 and abs(saved["duration_sec"] - expected) <= 1 and saved.get("active_segments")):
             return track, saved, None
         try:
@@ -123,6 +124,8 @@ def prepare(pool, assets, origin, jobs):
         except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
             return track, None, type(error).__name__
 
+    # Reuse verified recordings by name. A deleted file is queued again.
+    cached = set(os.listdir(target)) if incremental else set()
     ready, missing = {}, {}
     with ThreadPoolExecutor(max_workers=jobs) as workers:
         for track, row, error in workers.map(one, sorted(tracks)):
@@ -147,6 +150,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pool", type=Path)
     parser.add_argument("assets", type=Path)
+    parser.add_argument("--incremental", action="store_true")
     parser.add_argument("--origin", help="站内音频服务地址")
     parser.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
     args = parser.parse_args()
@@ -165,4 +169,4 @@ if __name__ == "__main__":
         if os.name == "posix":
             import fcntl
             fcntl.flock(lock, fcntl.LOCK_EX)
-        prepare(pool, args.assets, origin, args.jobs)
+        prepare(pool, args.assets, origin, args.jobs, args.incremental)
