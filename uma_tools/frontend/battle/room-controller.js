@@ -293,23 +293,6 @@ export function createRoomController({
     }
   }
 
-  async function prepareRoomStage(next) {
-    if (next.phase !== 'preparing' || isRoomSpectator.value) {
-      void prepareRoomCast(next).catch(() => {});
-      return;
-    }
-    // Leave headroom inside the server's 16 s preparation window. Optional
-    // models must never prevent a player with working audio from joining.
-    let timer;
-    try {
-      await Promise.race([
-        prepareRoomCast(next),
-        new Promise(resolve => { timer = setTimeout(resolve, 9000); }),
-      ]);
-    } catch { /* Rendering can still request the scene when the answer is revealed. */ }
-    finally { clearTimeout(timer); }
-  }
-
   async function prepareRoomRound(next) {
     if (!next?.question) return;
     const questionId = next.question.questionId;
@@ -323,11 +306,14 @@ export function createRoomController({
     const current = roomAudio;
     const payload = questionAudio(next.question, next.config);
     try {
-      await Promise.all([
+      // Start loading the reveal during the round. Only playable media and
+      // visible choices belong on the two players' shared readiness path.
+      const ready = Promise.all([
         typeof audio.prepare === 'function' ? audio.prepare(payload) : undefined,
         prepareChoiceImages(next.question, next.config),
-        prepareRoomStage(next),
       ]);
+      void prepareRoomCast(next, roundRecovery.signal).catch(() => {});
+      await ready;
       if (roomAudio !== current || !sameRoomQuestion(next)) return;
       if (audio.context?.state === 'suspended') {
         roomNeedsGesture.value = true;

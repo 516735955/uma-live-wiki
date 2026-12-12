@@ -542,13 +542,13 @@ export function useBattleController(root) {
     catch { stageError.value = '3D 角色加载失败'; }
   }
 
-  async function warmCast(ids, ticket) {
+  async function warmCast(ids, ticket, signal) {
     if (!petStage || !ids?.length || navigator.connection?.saveData) return;
     const stage = petStage;
     const solo = screen.value === 'arena';
     const batch = solo ? 1 : 2;
     for (let i = 0; i < ids.length && ticket === playSeq && !stage.disposed; i += batch) {
-      if (solo && phase.value === 'reveal') return;
+      if (signal?.aborted || (solo && phase.value === 'reveal')) return;
       await Promise.all(ids.slice(i, i + batch).map(id => stage.preload(petSpecFor(id)?.modelUrl)));
     }
   }
@@ -692,12 +692,13 @@ export function useBattleController(root) {
     if (ids) void cacheRoomCast(ids.split(','), false).catch(() => {});
   });
 
-  async function cacheRoomCast(ids, parse) {
+  async function cacheRoomCast(ids, parse, signal) {
     if (!ids.length || navigator.connection?.saveData) return;
-    if (parse && petStage) return warmCast(ids, playSeq);
+    if (parse && petStage) return warmCast(ids, playSeq, signal);
     const { prefetchBattleAsset } = await loadStage();
     const room = roomState.value?.code;
     for (let i = 0; room && roomState.value?.code === room && i < ids.length; i += 2) {
+      if (signal?.aborted) return;
       await Promise.all(ids.slice(i, i + 2).map(id => {
         const url = petSpecFor(id)?.modelUrl;
         return url && prefetchBattleAsset(url, { priority: 'low', signal: AbortSignal.timeout(15000) }).catch(() => {});
@@ -705,13 +706,13 @@ export function useBattleController(root) {
     }
   }
 
-  async function prepareRoomCast(room) {
+  async function prepareRoomCast(room, signal) {
     const ids = (room.question.options || []).flatMap(opt => room.config.mode === 'song'
       ? songMetaMap.get(opt.id)?.cast?.slice(0, 2) || [] : [opt.id]);
     if (room.round === room.roundCount) ids.push(...runnerModels(room.lanes.filter(lane => lane.role === 'player')));
     // Give the previous verdict first use of its scene before warming the next set.
     await nextTick();
-    await cacheRoomCast([...new Set(ids)], true);
+    if (!signal.aborted) await cacheRoomCast([...new Set(ids)], true, signal);
   }
   let reviewPlayback;
   watch(screen, () => reviewPlayback?.abort(), { flush: 'sync' });
