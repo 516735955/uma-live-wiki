@@ -761,9 +761,13 @@ export function useBattleController(root) {
   });
   watch(vizCanvasEl, mountVisualizer, { flush: 'post' });
   // ---- Initial Bootstrap ----
+  watch([activeMode, bootstrap], ([mode, boot]) => {
+    if (mode === 'chara-voice' && boot?.pools?.[mode]?.pending) void loadVoiceSummary();
+  });
   async function loadVoiceSummary() {
     const pools = bootstrap.value.pools;
-    pools['chara-voice'] = { pending: true };
+    if (pools['chara-voice']?.loading) return;
+    pools['chara-voice'] = { pending: true, loading: true };
     try { pools['chara-voice'] = await api.request('voice-summary'); }
     catch { pools['chara-voice'] = { failed: true, recordings: 0 }; }
   }
@@ -781,7 +785,6 @@ export function useBattleController(root) {
         boot.practiceSongPool.answers = boot.practiceSongPool.answerIds.map(id => byId.get(id)).filter(Boolean);
       }
       bootstrap.value = boot;
-      if (boot.pools['chara-voice']?.pending) void loadVoiceSummary();
       rankIcons.value = boot.rankIcons || {};
       modelCatalog.value = (boot.models || []).map(m => ({ ...m }));
       sampleAnims.value = boot.animations || [];

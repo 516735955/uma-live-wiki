@@ -88,7 +88,7 @@ async function main() {
   check(page.body.includes('name="uma-release" content="' + commit + '"'), 'HTML 与服务版本不一致');
   const battlePaths = ['/zh-Hans/music/battle', '/battle'];
   const [battlePages, battleBootstrap] = await Promise.all([
-    Promise.all(battlePaths.map(request)), request('/api/battle/bootstrap?shape=compact')
+    Promise.all(battlePaths.map(request)), request('/api/battle/bootstrap?shape=compact&deferVoice=1')
   ]);
   const models = JSON.parse(battleBootstrap.body).models;
   const entryScript = /<script id="uma-battle-entry" type="application\/json">([^<]*)<\/script>/;

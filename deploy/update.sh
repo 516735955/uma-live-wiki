@@ -298,7 +298,7 @@ if crontab -l > "$WORK/root-cron" 2>/dev/null; then
   awk '!(/\/var\/www\/umamusume(\/|[[:space:]\042\047]|$)/ && /git pull/)' "$WORK/root-cron" > "$WORK/root-cron-next"
   crontab "$WORK/root-cron-next"
 fi
-systemd-run --unit="uma-drain-$PORT-$(date +%s)" --on-active=30m /bin/bash "$ROOT/deploy/drain-release.sh" "$OLD" "$OLD_SERVICE"
+systemd-run --unit="uma-drain-$PORT-$(date +%s)" --on-calendar="@$(($(date +%s) + 1800))" /bin/bash "$ROOT/deploy/drain-release.sh" "$OLD" "$OLD_SERVICE"
 node "$RELEASE/deploy/cleanup-releases.js" "$ROOT" "$SHA" "$OLD"
 systemctl enable "$SERVICE"
 systemctl disable "$OLD_SERVICE" 2>/dev/null || true

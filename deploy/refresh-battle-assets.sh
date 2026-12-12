@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Share the release lock while scanning. A waiting job must not block the old instance from retiring.
+set -euo pipefail
+ROOT=/var/www/umamusume
+exec 9<"$ROOT/.deploy.lock"
+for attempt in {1..100}; do
+  if flock -s -n 9; then
+    # Leave at least 128 MiB for other requests above the job's 512 MiB ceiling.
+    if ! (systemctl is-active --quiet umamusume@8080.service && systemctl is-active --quiet umamusume@8081.service) &&
+       awk '/^MemAvailable:/ {ok=($2>=655360)} END {exit !ok}' /proc/meminfo; then
+      cd "$ROOT/current"
+      exec /usr/bin/node uma_tools/battle_assets/update-catalog.js
+    fi
+    flock -u 9
+  fi
+  if (( attempt == 1 )); then echo "Waiting for the release switch or memory pressure to clear."; fi
+  sleep 30
+done
+echo "Resource scan deferred after 50 minutes without spare capacity." >&2
+exit 1

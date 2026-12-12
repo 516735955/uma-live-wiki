@@ -34,7 +34,7 @@ async function main() {
     }
     let data;
     if (url === '/api/release') data = {commit: mode === 'version' ? 'b'.repeat(40) : commit};
-    else if (url === '/api/battle/bootstrap?shape=compact') data = { models };
+    else if (url === '/api/battle/bootstrap?shape=compact&deferVoice=1') data = { models };
     else if (url === '/release.json') data = {commit, assets:{'/uma_tools/bundle.css':asset, '/uma_tools/app.js':asset, '/uma_tools/vendor/vue.global.prod.js':asset, ...battleAssets}};
     else if (url === '/api/home-summary') data = {stats:{songs:1}};
     else if (url.startsWith('/api/catalog/anime?')) data = {units:[]};

@@ -7,9 +7,9 @@ Type=oneshot
 User=alaemiryoung
 WorkingDirectory=/var/www/umamusume/current
 Environment=UMA_BATTLE_ASSETS_DIR=/var/www/umamusume/shared/assets/battle
-ExecStart=/usr/bin/node uma_tools/battle_assets/update-catalog.js
+ExecStart=/bin/bash deploy/refresh-battle-assets.sh
 Nice=12
 MemoryHigh=384M
 MemoryMax=512M
 OOMScoreAdjust=500
-TimeoutStartSec=45min
+TimeoutStartSec=100min

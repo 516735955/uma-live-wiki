@@ -264,7 +264,9 @@ exports.createService = function (deps) {
         });
       };
       refreshNews();
-      setTimeout(() => deps.runCatalogRefresh("startup"), 60 * 1000);
+      // During a rolling release the previous process keeps serving matches for 30 minutes.
+      const startupMinutes = process.env.UMA_ACTIVE_FILE ? 31 : 1;
+      setTimeout(() => deps.runCatalogRefresh("startup"), startupMinutes * 60 * 1000);
       setTimeout(() => deps.ensureLantisFresh(), 5 * 1000);
       if (deps.runNewsSourceRefresh) {
         setTimeout(deps.runNewsSourceRefresh, 10000);
