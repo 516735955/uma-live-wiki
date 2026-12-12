@@ -962,7 +962,17 @@
     gap: 12px;
   }
 
-  .bg-honor-layout { grid-template-rows: 260px minmax(0, 1fr); }
+  .bg-honor-layout { grid-template-rows: clamp(212px, 36dvh, 316px) minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+  .bg-honor-scene { min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .bg-honor-roster { flex-shrink: 0; padding-top: 5px; }
+  .bg-honor-hint { display: none; }
+  .bg-honor-filter-bar .bg-seg { flex: 1; min-width: 0; }
+  .bg-honor-list-panel { padding: 12px; gap: 8px; }
+  .bg-honor-filter-bar { padding-bottom: 7px; }
+  .bg-honor-callout { left: auto; top: 4px; right: 0; bottom: auto; max-width: 31%; flex-direction: column; gap: 3px; padding: 5px; font-size: 10px; }
+  .bg-honor-callout strong { white-space: normal; }
+  .bg-room-shell:not(.is-finished-review) { overflow-y: auto; }
+  .bg-room-shell > .bg-room-action { flex-shrink: 0; }
   .bg-honor-stage-card { padding: 14px; }
   .bg-ach-grid { grid-template-columns: 1fr; }
 
@@ -1017,6 +1027,16 @@
 }
 @media (orientation: landscape) and (max-height: 540px) {
   .bg-viewport { padding-top: 6px; }
+  .bg-honor-layout { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; }
+  .bg-honor-stage-card, .bg-honor-list-panel { padding: 6px; }
+  .bg-honor-stage-card .bg-kicker, .bg-honor-callout, .bg-honor-hint { display: none; }
+  .bg-honor-header { padding-bottom: 2px; }
+  .bg-trophy-rank { width: 28px; height: 28px; }
+  .bg-honor-name { font-size: 12px; }
+  .bg-honor-scene { min-height: 0; }
+  .bg-honor-roster { flex-shrink: 0; padding-top: 2px; }
+  .bg-rank-layout, .bg-result-grid, .bg-room-shell { overflow-y: auto; }
+  .bg-room-shell > * { flex-shrink: 0; }
   .bg-lobby-grid { grid-template-columns: minmax(300px, 2fr) 1fr; grid-template-rows: auto; align-items: start; }
   .bg-oshi-stage { order: 0; position: sticky; top: 0; height: max(120px, 52dvh); }
   .bg-arena-shell { min-height: 0; overflow-y: auto; }
