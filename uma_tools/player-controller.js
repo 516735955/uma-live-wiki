@@ -326,7 +326,7 @@
       clearPrefetch();
       clearRecoveryTimer();
       clearStableTimer();
-      if (!recovery) retryCount = 0;
+      if (!recovery || recovery.qualityChange) retryCount = 0;
       if (!recovery?.qualityChange) state.qualityOptions = [];
       state.qualityLoading = false;
       state.actualQuality = '';
@@ -357,14 +357,16 @@
       return result;
     }
 
+    let infoSerial = 0;
     function refreshAudioInfo(includeLevels, source, generation) {
       if (!describeAudio || !state.current) return;
       const trackUrl = state.current.url;
       const requested = source || proxyUrl(trackUrl, state.quality);
       const active = generation ?? sourceGeneration;
+      const serial = ++infoSerial;
       if (includeLevels) state.qualityLoading = true;
       Promise.resolve(describeAudio(requested, includeLevels)).then(info => {
-        if (!info || active !== sourceGeneration) return;
+        if (!info || active !== sourceGeneration || serial !== infoSerial) return;
         state.sourceStatus = info.status;
         if (AUDIO_QUALITIES.includes(info.actual)) state.actualQuality = info.actual;
         if (info.status === 'preview') knownPreviews.add(trackUrl);
@@ -427,7 +429,6 @@
     function appendBlock(tracks, contextLabel) {
       const incoming = uniqueTracks(tracks);
       if (!incoming.length) {
-        markError('没有可加入播放列表的曲目。');
         return Promise.resolve(false);
       }
       const currentId = state.current && state.current.id;
@@ -486,6 +487,7 @@
       if (state.current && next === state.queueIndex && state.current.url === state.queue[next].url) return togglePlay();
       if (rememberShuffle !== false && state.playbackMode === 'shuffle' && state.queueIndex >= 0) {
         shuffleHistory.push(state.queueIndex);
+        if (shuffleHistory.length > 100) shuffleHistory.shift();
       }
       state.queueIndex = next;
       state.current = state.queue[next];
@@ -530,6 +532,7 @@
           return requestPlay();
         }
         shuffleHistory.push(state.queueIndex);
+        if (shuffleHistory.length > 100) shuffleHistory.shift();
         return playQueueAt(nextIndex, false);
       }
       const nextIndex = (state.queueIndex + 1) % state.queue.length;
@@ -611,7 +614,8 @@
     function retry() {
       if (!state.current) return Promise.resolve(false);
       state.visible = true;
-      return loadCurrent(true);
+      retryCount = 0;
+      return loadCurrent(true, { resumeTime: state.currentTime });
     }
 
     function cyclePlaybackMode() {
@@ -657,6 +661,10 @@
     }
 
     function clearQueue() {
+      state.qualityOptions = [];
+      state.qualityLoading = false;
+      state.sourceStatus = '';
+      state.actualQuality = '';
       clearPrefetch();
       const audio = getAudio();
       if (audio) {
@@ -893,7 +901,8 @@
       if (restore && state.current) {
         audio.volume = state.volume;
         audio.muted = state.muted;
-        audio.src = proxyUrl(state.current.url);
+        audio.src = proxyUrl(state.current.url, state.quality);
+        refreshAudioInfo(false, audio.src, sourceGeneration);
         if (typeof audio.load === 'function') audio.load();
         updateMediaSession();
       }
