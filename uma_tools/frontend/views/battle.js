@@ -810,7 +810,7 @@ export const component = {
 
         <div class="bg-result-actions">
           <div v-if="finishError" class="bg-empty">{{ finishError }} <button type="button" class="bg-link-btn" @click="finalizeSoloRun">重试结算</button></div>
-          <button type="button" class="bg-btn-primary" @click="startSoloGame">再来一局</button>
+          <button type="button" class="bg-btn-primary" :disabled="busy" @click="startSoloGame">{{ busy ? '正在入闸…' : '再来一局' }}</button>
           <div class="bg-result-sub-btns">
             <button type="button" class="bg-btn-soft" @click="exportCurrentResult">保存图片</button>
             <button type="button" class="bg-btn-soft" @click="copyResultText">复制战绩</button>

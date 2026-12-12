@@ -117,6 +117,18 @@ function waitForMedia(element, event, ready, signal) {
   });
 }
 
+// Keep optional accompaniment in sync from the first sample without letting
+// a stalled music request consume the player's answer time.
+async function joinBacking(pending) {
+  if (!pending) return;
+  let timer;
+  try {
+    await Promise.race([pending, new Promise(resolve => { timer = setTimeout(resolve, 1800); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export class BattleAudioEngine {
   constructor({ context, fetcher = globalThis.fetch?.bind(globalThis), maxBytes = 64 * 1024 * 1024,
     maxEntries = 12, ttlMs = 60_000, createMedia = () => new Audio() } = {}) {
@@ -180,7 +192,7 @@ export class BattleAudioEngine {
     for (const url of urls) void this.load(url, true).catch(() => {});
   }
 
-  async prepare({ tracks, oke, deferBacking, seconds, playToEnd }, onProgress) {
+  async prepare({ tracks, oke, seconds, playToEnd }, onProgress) {
     if (playToEnd) return;
     let ready = 0;
     const loadTrack = async url => {
@@ -191,12 +203,12 @@ export class BattleAudioEngine {
       if (!entry || buffer.duration - offset < seconds - 0.02) throw new Error('试听片段不完整');
       if (this.cache.get(url) !== entry) throw new Error('试听需要重新准备');
     };
-    // The backing track may finish later. Only the voices gate readiness.
-    if (oke && !deferBacking) void loadTrack(oke).catch(() => {});
+    const backing = oke && loadTrack(oke).catch(() => null);
     await Promise.all(tracks.map(async url => {
       await loadTrack(url);
       onProgress?.(++ready / tracks.length);
     }));
+    await joinBacking(backing);
   }
 
   load(url, prefetch = false) {
@@ -286,10 +298,10 @@ export class BattleAudioEngine {
     return { buffer, signedStart: entry?.startSec, sliced: entry?.sliced, activation: entry?.activation };
   }
 
-  async play({ tracks, oke, deferBacking, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false,
+  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false,
     playToEnd = false, startSec = 0, expectedDuration, onProgress, onError } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
-    if (playToEnd) return this.playStream({ tracks, oke, deferBacking, startSec, elapsedSec, expectedDuration, onEnded, onProgress, onError });
+    if (playToEnd) return this.playStream({ tracks, oke, startSec, elapsedSec, expectedDuration, onEnded, onProgress, onError });
     this.resetPlayback(new Set([...tracks, oke]));
     const revision = this.revision;
     const context = this.ensureContext();
@@ -297,8 +309,8 @@ export class BattleAudioEngine {
     if (revision !== this.revision) return null;
     let audio;
     const loadBacking = () => typeof oke === 'string'
-      ? this.playbackTrack(oke, revision, prepared && !deferBacking).catch(() => null) : Promise.resolve({ buffer: oke });
-    const backingReady = deferBacking ? null : loadBacking();
+      ? this.playbackTrack(oke, revision, prepared && this.cache.has(oke)).catch(() => null) : Promise.resolve({ buffer: oke });
+    const backingReady = oke && loadBacking();
     try {
       audio = await Promise.all(tracks.map(track => typeof track === 'string' ? this.playbackTrack(track, revision, prepared) : { buffer: track }));
     } catch (error) {
@@ -350,7 +362,7 @@ export class BattleAudioEngine {
       } else add(buffer, this.analyser, duration);
     }
     const playing = this.playing = { sources, nodes };
-    playing.enableBacking = () => playing.loading ??= (backingReady || loadBacking()).then(backing => {
+    if (backingReady) void backingReady.then(backing => {
       backing?.activation?.catch(() => {});
       if (playing !== this.playing || !backing?.buffer) return;
       const at = Math.max(context.currentTime, when);
@@ -365,7 +377,6 @@ export class BattleAudioEngine {
       nodes.push(gain);
       add(backing.buffer, gain, length, from, at);
     }).catch(() => {});
-    if (oke && (!deferBacking || this.okeVolume)) void playing.enableBacking();
     sources[0].onended = () => {
       if (revision !== this.revision) return;
       this.disconnectPlayback();
@@ -380,7 +391,7 @@ export class BattleAudioEngine {
     return revision === this.revision ? { offset, duration, startsAt: when } : null;
   }
 
-  async playStream({ tracks, oke, deferBacking, startSec, elapsedSec = 0, expectedDuration, onEnded, onProgress, onError }) {
+  async playStream({ tracks, oke, startSec, elapsedSec = 0, expectedDuration, onEnded, onProgress, onError }) {
     this.resetPlayback();
     const revision = this.revision;
     const controller = new AbortController();
@@ -401,7 +412,7 @@ export class BattleAudioEngine {
       signal.throwIfAborted();
       const prepareMedia = async (element, index) => {
         const url = [...tracks, oke][index];
-        element.preload = 'metadata';
+        element.preload = 'auto';
         const metadata = async () => {
           element.src = url;
           await waitForMedia(element, 'loadedmetadata', () => element.readyState >= 1, signal);
@@ -447,19 +458,29 @@ export class BattleAudioEngine {
           } catch { /* Native playback covers unsupported media nodes. */ }
         }
       };
-      if (backing) playing.enableBacking = () => playing.loading ??= prepareMedia(backing, tracks.length).then(async () => {
+      const mix = () => {
+        if (!backing || playing.okeGain) return;
+        backing.muted = !this.okeVolume;
+        backing.volume = this.okeVolume;
+      };
+      const startBacking = async () => {
+        if (!playing.backingReady || vocals[0].currentTime >= backing.duration || signal.aborted) return;
+        if (Math.abs(backing.currentTime - vocals[0].currentTime) > 0.05) backing.currentTime = vocals[0].currentTime;
+        await backing.play();
+      };
+      const backingReady = backing && prepareMedia(backing, tracks.length).then(async () => {
         signal.throwIfAborted();
         playing.backingReady = true;
-        if (!playing.okeGain) backing.volume = this.okeVolume;
-        if (!vocals[0].paused && vocals[0].currentTime < backing.duration) {
-          backing.currentTime = vocals[0].currentTime;
-          await backing.play();
-        }
+        mix();
+        if (!vocals[0].paused) await startBacking();
       }).catch(() => {});
-      if (!deferBacking || this.okeVolume) void playing.enableBacking?.();
       await Promise.all(vocals.map(prepareMedia));
+      await joinBacking(backingReady);
       signal.throwIfAborted();
-      if (backing && !playing.okeGain) backing.volume = this.okeVolume;
+      if (backing) playing.enableBacking = () => {
+        mix();
+        if (backing.paused) void startBacking().catch(() => {});
+      };
       const clock = vocals.reduce((longest, element) => element.duration > longest.duration ? element : longest);
       const duration = clock.duration - startSec;
       const update = () => {
@@ -480,9 +501,7 @@ export class BattleAudioEngine {
       for (const element of vocals) element.addEventListener('ended', ended, { signal });
       const aborted = new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
       const starts = vocals.map(element => element.play());
-      if (playing.backingReady && backing.currentTime < backing.duration) {
-        starts.push(Promise.resolve(backing.play()).catch(() => {}));
-      }
+      if (playing.backingReady) void startBacking().catch(() => {});
       await Promise.race([Promise.all(starts), aborted]);
       const positions = new Map();
       const watchdog = setInterval(() => {
@@ -517,10 +536,9 @@ export class BattleAudioEngine {
 
   setOkeVolume(value) {
     this.okeVolume = Math.min(1, Math.max(0, Number(value) || 0));
-    if (this.okeVolume) void this.playing?.enableBacking?.();
+    this.playing?.enableBacking?.();
     const gain = this.playing?.okeGain?.gain;
     if (gain) gain.setTargetAtTime(this.okeVolume, this.context.currentTime, 0.015);
-    else if (this.playing?.backing) this.playing.backing.volume = this.okeVolume;
   }
 
   getFrequencyData(target = new Uint8Array(this.analyser?.frequencyBinCount ?? 0)) {

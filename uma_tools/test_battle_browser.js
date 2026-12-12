@@ -17,12 +17,16 @@ async function check(browser, width, height, count = 1) {
   page.setDefaultTimeout(15000);
   const button = name => page.getByRole('button', { name, exact: true });
   const find = selector => page.locator(selector);
-  let answers = 0, finishes = 0, attempts = 0;
+  let answers = 0, finishes = 0, attempts = 0, starts = 0;
   const config = { mode: 'song', play: 'standard', answerMode: 'blind', count, timeLimit: 0 };
   const run = { runId: 'practice', config, practice: true, ranked: false, status: 'running', played: 0, correct: 0,
     question: { questionId: 'one', roundNonce: 1, options: [], audioTokens: ['silent'], playToEnd: true, startSec: 0 } };
   const reply = (route, json) => route.fulfill({ json });
-  await page.route('**/api/battle/solo/start', route => reply(route, run));
+  const freshRun = structuredClone(run);
+  await page.route('**/api/battle/solo/start', route => {
+    starts++;
+    return reply(route, starts === 1 ? run : { ...freshRun, runId: 'again' });
+  });
   await page.route('**/api/battle/solo/state?*', route => reply(route, run));
   await page.route('**/api/battle/solo/answer', route => {
     // Drop the first request, then lose the acknowledgement of its retry.
@@ -72,6 +76,11 @@ async function check(browser, width, height, count = 1) {
   assert.equal(attempts, count + 1);
   assert.equal(await find('.bg-review-row').count(), count);
   assert.equal(finishes, 1);
+  await button('再来一局').click();
+  await field.waitFor();
+  assert.equal(starts, 2);
+  assert.equal(finishes, 1);
+  assert.equal(await field.inputValue(), '');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
   await page.close();

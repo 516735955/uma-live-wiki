@@ -765,7 +765,6 @@ export function useBattleController(root) {
     const playToEnd = tokens.playToEnd === true;
     return {
       tracks: (tokens.audioTokens || [tokens.audioToken]).filter(Boolean).map(t => api.audioUrl(t, { playToEnd })),
-      deferBacking: !soloCfg.okeEnabled,
       oke: tokens.okeToken ? api.audioUrl(tokens.okeToken, { playToEnd }) : undefined,
       seconds: config.timeLimit,
       segment: 'window',
@@ -876,6 +875,13 @@ export function useBattleController(root) {
   let startTicket = 0;
   async function startSoloGame() {
     if (busy.value) return;
+    const origin = screen.value;
+    if (origin !== 'lobby' && origin !== 'result') return;
+    if (origin === 'result') {
+      reviewPlayback?.abort();
+      playingCompareId.value = '';
+      audio.stop();
+    }
     const ticket = ++startTicket;
     busy.value = true;
     errorMsg.value = '';
@@ -884,7 +890,8 @@ export function useBattleController(root) {
     try {
       if (soloCfg.timeLimit === 0) void audio.resume().catch(() => {});
       else await audio.resume();
-      if (ticket !== startTicket || await restoreSolo() || ticket !== startTicket) return;
+      if (origin === 'lobby' && ticket === startTicket && await restoreSolo(ticket)) return;
+      if (ticket !== startTicket || screen.value !== origin) return;
       if (soloCfg.answerMode === 'blind') void ensurePinyinSearch().catch(() => showToast('拼音暂不可用，可输入中文或日文'));
       petStage?.triggerReadyPose();
       const data = await api.startSolo({
@@ -897,10 +904,11 @@ export function useBattleController(root) {
         timeLimit: soloCfg.timeLimit,
         nickname: userIdentity.value.nickname || '游客',
       });
-      if (ticket !== startTicket || screen.value !== 'lobby') {
+      if (ticket !== startTicket || screen.value !== origin) {
         void api.finishSolo({ runId: data.runId, abandon: true }).catch(() => {});
         return;
       }
+      restoredStart = null;
       run.value = data;
       displayQuestion.value = data.question;
       roundHistory.value = [];
@@ -912,7 +920,7 @@ export function useBattleController(root) {
       await nextTick();
       await playCurrentQuestion(data.question, data.config);
     } catch (e) {
-      errorMsg.value = e.message || '无法开始对局';
+      if (ticket === startTicket) errorMsg.value = e.message || '无法开始对局';
     } finally {
       if (!pendingSubmission && ticket === startTicket) busy.value = false;
     }
@@ -1079,7 +1087,7 @@ export function useBattleController(root) {
     roundStartedAt = resumedAt ?? performance.now();
     const submitAtMs = answerMs;
     const next = run.value.nextPrefetch;
-    if (next) audio.prefetch([...next.audioTokens, soloCfg.okeEnabled && next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
+    if (next) audio.prefetch([...next.audioTokens, next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
     visualizer?.updateState({ active: true, phase: 'listen', okeVolume: audio.okeVolume });
 
     phaseTimer = window.setInterval(() => {
@@ -1466,6 +1474,7 @@ export function useBattleController(root) {
   async function exitSoloGame(abandon = true) {
     if (screen.value === 'arena' && phase.value === 'reveal' && run.value?.status === 'finished' && !busy.value) return finalizeSoloRun();
     if (busy.value && phase.value === 'reveal' && run.value?.status !== 'finished') return;
+    startTicket++;
     playSeq++;
     actorRequest++;
     petStage?.setFinishTrack?.(false);
