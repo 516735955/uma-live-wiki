@@ -8,7 +8,7 @@
 
 游戏素材由维护者按需更新。`bash deploy/check-battle-server.sh --verify` 检查已发布的曲库和服务。`node uma_tools/battle_assets/measure-tempo.js <素材目录>` 从整曲和 Live 伴奏分析节拍，结果存入 `_manifests/tempo.json`。更新后重载曲库。
 
-猜歌曲只读 `song/full/index.json` 和 `song/full/音轨编号.mp3`。每次发布和每 6 小时的任务按音轨编号检查缺失录音。自备整曲放在 `song/incoming/音轨编号.扩展名`，支持 flac、wav、mp3 和 m4a，每个编号只放一个原件。其余录音从主站曲库准备。只接收标为完整录音、实际解码时长与曲库相差不超过 1 秒的 128 kbps 文件。整曲不足 60 秒也按实际时长核对。缺少整曲的编号和原因记录在索引的 `missing` 中，下次重查。单人、联机、练习与复盘共用本站录音，游戏请求不触发外站取音。
+猜歌曲使用 `song/full/index.json` 和 `song/full/音轨编号.mp3`。发布时按编号核对完整录音，已验证的文件直接复用。缺失项记录在索引的 `missing` 中。单人、联机、练习与复盘共用本站 128 kbps 录音。
 
 素材与原清单采用相同的相对路径。将新增条目写入 `UMA_BATTLE_ASSETS_DIR/_manifests/additions.json`，仅包含本次新增的数组。键 `models`、`chara-voice`、`chara-solo`、`song` 分别与模型、语音、独唱、歌曲清单的行结构对应。原版衣装在 variant 中附上数字 `costumeId` 与正式名称 `originalLabel`。立绘的 `portraits` 字段按角色 ID 映射到 `portraits/角色编号01.png` 或同名 WebP。请使用未被在玩对局引用的新路径。
 
