@@ -25,12 +25,21 @@ async function checkLayouts(browser) {
           result.push(el.className + ' ' + el.innerText.slice(0, 16));
         }
       }
+      const header = document.querySelector('.bg-topbar');
+      if (header.querySelector('.bg-top-right').getBoundingClientRect().bottom > header.getBoundingClientRect().bottom + 1)
+        result.push('account overflow');
+      for (const el of document.querySelectorAll('.bg-settings-box,.bg-launch-cta')) {
+        if (!el.clientWidth) continue;
+        const rect = el.getBoundingClientRect();
+        if (el.scrollHeight > el.clientHeight+2 || rect.bottom > innerHeight+1 || rect.top < 0)
+          result.push([el.className,Math.round(rect.bottom),el.scrollHeight,el.clientHeight]);
+      }
       return result;
     });
     if (problems.length) errors.push([label, problems]);
   }
   for (const [width, height] of [[360,780],[360,800],[384,832],[390,844],[393,873],[414,896],[420,800],
-    [601,1007],[768,1024],[810,1080],[820,1180],[1024,768],[1280,800],[1280,720],
+    [667,375],[740,360],[800,360],[844,390],[915,412],[932,430],[601,1007],[768,1024],[810,1080],[820,1180],[1024,768],[1280,800],[1280,720],[1280,640],
     [1366,768],[1440,900],[1536,864],[1920,1080],[2560,1440],[2560,1600]]) {
     await page.setViewportSize({width, height});
     await button('单人').click();
@@ -53,7 +62,7 @@ async function checkLayouts(browser) {
   }
   await page.close();
   assert.deepEqual(errors, []);
-  console.log('20 viewport sizes passed, including mode switch and four lobby tabs');
+  console.log('27 viewport sizes passed, including mode switch and four lobby tabs');
 }
 
 // Exercise the real guest API sequentially. The audio graph still runs, but its output is silent.

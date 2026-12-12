@@ -524,7 +524,7 @@ html[data-theme="dark"] .bg-btn-primary {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 160ms ease;
+  transition: color 160ms, background-color 160ms, border-color 160ms, box-shadow 160ms;
 }
 
 .bg-source-pills button.active {
@@ -549,7 +549,7 @@ html[data-theme="dark"] .bg-btn-primary {
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 160ms ease;
+  transition: color 160ms, background-color 160ms, border-color 160ms, box-shadow 160ms;
 }
 
 .bg-play-card.active {
