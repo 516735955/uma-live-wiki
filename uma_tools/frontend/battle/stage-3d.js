@@ -408,13 +408,16 @@ export class BattleStage3D {
     const w = Math.max(96, this.container.clientWidth || 200);
     const h = Math.max(96, this.container.clientHeight || 220);
     this.camera.aspect = w / h;
+    const count = this.mode === 'trophy' ? 1 : Math.max(1, this.actors.length);
+    const viewport = this.container.ownerDocument.documentElement;
+    const stageHeight = Math.min(h, w / (count > 1 ? 1.36 : 0.78),
+      viewport.clientWidth <= 820 ? 202 : 306, viewport.clientHeight * 0.42);
+    this.camera.zoom = stageHeight / h;
     if (this.finishState.active) {
       this.camera.position.set(1.05, 0.92, 3.05);
       this.camera.lookAt(0, 0.56, -0.35);
     } else {
-      const count = this.mode === 'trophy' ? 1 : Math.max(1, this.actors.length);
-      const halfWidth = count >= 2 ? 1.02 : this.mode === 'trophy' ? 0.56 : 0.58;
-      const distance = Math.max(0.76, halfWidth / this.camera.aspect) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) + 0.18;
+      const distance = 0.76 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) + 0.18;
       this.camera.position.set(0, 0.70, distance);
       this.camera.lookAt(0, 0.62, 0);
     }
@@ -686,10 +689,6 @@ export class BattleStage3D {
         petals.instanceMatrix.needsUpdate = true;
         petals.material.opacity = Math.max(0, petals.material.opacity - rawDt * 0.55);
       }
-      // Subtle heroic camera swing toward finish line
-      const camYaw = Math.min(1, e / 1.4);
-      this.camera.position.set(1.15 - camYaw * 0.65, 0.94 - camYaw * 0.14, 3.05 - camYaw * 0.42);
-      this.camera.lookAt(0, 0.56, -0.25);
     }
 
     for (const actor of this.actors) {
@@ -712,8 +711,6 @@ export class BattleStage3D {
       actor.wrapper.rotation.z = stumble * 0.28;
       actor.wrapper.rotation.x = isSprinting ? 0.14 : (isReady ? 0.12 : stumble * 0.32);
 
-      const beatScale = 1 + this.energy * 0.04;
-      actor.wrapper.scale.set(1, beatScale, 1);
       if (isSprinting) {
         actor.wrapper.position.y = actor.baseY + Math.abs(Math.sin(t * 20)) * 0.075;
       } else if (actor.hop > 0) {

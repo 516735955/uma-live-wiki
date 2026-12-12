@@ -101,6 +101,9 @@ async function checkRoom(browser) {
       r.request().method() === 'POST' && r.request().postDataJSON().action === 'submit');
     await choice.click();
     assert.ok((await submitted).ok());
+    const outcomes = page.locator('.bg-room-reveal .bg-outcome');
+    await outcomes.nth(1).waitFor();
+    assert.equal(await outcomes.count(), 2);
   }
   await page.locator('.bg-room-rv-row').nth(9).waitFor();
   assert.equal(await page.locator('.bg-room-rv-row').count(), 10);

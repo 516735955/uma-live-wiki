@@ -5,7 +5,7 @@
   display: grid;
   grid-template-rows: 58px minmax(0, 1fr);
   width: 100%;
-  height: 100dvh;
+  height: var(--game-height, 100dvh);
   overflow: hidden;
   isolation: isolate;
 }
@@ -826,6 +826,74 @@ html[data-theme="dark"] .bg-btn-primary {
 .bg-burst.g-bad,
 .bg-burst.g-miss { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
 
+.bg-disc-core { display: grid; justify-items: center; gap: 1px; }
+.bg-disc-core span { font-size: 13px; font-weight: 700; color: var(--turf); }
+.bg-deck-listen.is-answer .bg-disc-core span { color: var(--gold); }
+.bg-deck-listen.is-answer .bg-disc-ring:not(.urgent) {
+  background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--edge) 0);
+}
+
+.bg-phases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.bg-phases > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.bg-phases [aria-current] { color: var(--turf); }
+.bg-phases.is-answer [aria-current] { color: var(--gold); }
+.bg-phases i {
+  grid-column: 1 / -1;
+  border-radius: 3px;
+  height: 5px;
+  background: var(--edge);
+}
+.bg-phases [aria-current] i {
+  background: linear-gradient(to right, currentColor var(--left), var(--edge) var(--left));
+}
+.bg-phases.is-answer > div:first-child { opacity: .68; }
+
+@media (min-width: 821px) {
+  .bg-arena-shell:not(.is-finish-mode) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(210px, 24vw, 340px);
+    grid-template-rows: auto auto auto;
+    align-content: safe center;
+    column-gap: clamp(18px, 3vw, 48px);
+    row-gap: clamp(14px, 2.5dvh, 26px);
+    overflow-y: auto;
+    padding-inline: 5px;
+  }
+  .bg-arena-shell.no-stage:not(.is-finish-mode) { grid-template-columns: minmax(0, 1fr); }
+  .bg-solo-track { grid-column: 1 / -1; }
+  .bg-arena-upper { display: contents; }
+  .bg-arena-pet { grid-column: 2; grid-row: 2 / 4; }
+  .bg-arena-shell .bg-answer-deck { grid-column: 1; }
+  .bg-arena-shell .bg-answer-deck:empty { display: none; }
+  .bg-stage-deck { box-sizing: border-box; min-height: clamp(164px, 27dvh, 270px); }
+  .bg-arena-shell.is-blind:has(.bg-blind) { grid-template-rows: auto auto clamp(170px, 100cqh - 27dvh - 94px, 374px); }
+  .bg-arena-shell.is-blind .bg-answer-deck { min-height: 0; }
+  .bg-arena-shell.is-blind .bg-blind { height: 100%; grid-template-rows: auto minmax(0, 1fr); }
+  .bg-arena-shell.is-blind .bg-blind-menu { max-height: none; align-self: start; box-sizing: border-box; max-block-size: 100%; }
+  .bg-stage-deck.is-reveal { padding-block: 48px 30px; }
+  .bg-arena-shell .bg-rev-title { font-size: 22px; }
+  .bg-arena-shell .bg-rev-cover { width: 96px; height: 96px; }
+  .bg-arena-shell .bg-chip { min-height: 32px; font-size: 14px; }
+  .bg-deck-listen .bg-viz-canvas { height: clamp(84px, 13dvh, 136px); }
+  .bg-deck-listen.has-phases { grid-template-columns: auto minmax(0, 1fr) 80px; }
+  .bg-deck-listen .bg-disc-ring { width: 96px; height: 96px; }
+  .bg-disc-core strong { font-size: 22px; }
+  .bg-arena-shell .bg-choice { height: clamp(68px, 9dvh, 90px); }
+  .bg-arena-shell .bg-choice-title { font-size: 17px; }
+  .bg-arena-shell .bg-choice-cover, .bg-arena-shell .bg-choice-av { width: 46px; height: 46px; }
+}
+
 /* Listen Deck */
 .bg-deck-listen {
   display: grid;
@@ -945,6 +1013,28 @@ html[data-theme="dark"] .bg-btn-primary {
   min-height: 0;
 }
 
+.bg-blind-recap {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.bg-blind-recap strong { color: var(--ink-1); overflow-wrap: anywhere; }
+.bg-blind-recap span { flex-shrink: 0; }
+.bg-blind-recap .num { margin-left: auto; }
+@media (min-width: 821px) {
+  .bg-blind-recap { grid-column: 1 / -1; grid-row: 2; }
+  .bg-arena-shell.is-blind .bg-stage-deck.is-reveal { min-height: min(306px, 57dvh); }
+  .bg-arena-shell.is-blind .bg-rev-main { gap: 14px; }
+  .bg-arena-shell.is-blind .bg-rev-title { font-size: clamp(21px, 1.9vw, 28px); }
+  .bg-arena-shell .bg-rev-quote { font-size: 16px; }
+  .bg-arena-shell .bg-rev-song, .bg-arena-shell .bg-dlg-cat { font-size: 15px; }
+}
+
 .bg-rev-body {
   min-width: 0;
   max-height: 100%;
@@ -1048,7 +1138,6 @@ html[data-theme="dark"] .bg-btn-primary {
 .bg-dlg-jp { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-1); line-height: 1.45; }
 .bg-dlg-zh { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 
-.bg-compare-bar,
 .bg-rev-links,
 .bg-character-links {
   display: flex;
@@ -1062,13 +1151,6 @@ html[data-theme="dark"] .bg-btn-primary {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.bg-compare-tag {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink-3);
-  margin-right: 2px;
 }
 
 .bg-chip {
@@ -1187,6 +1269,22 @@ html[data-theme="dark"] .bg-btn-primary {
 }
 
 .bg-choice:disabled { cursor: default; }
+
+.bg-choice-play {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--bg-card-2);
+  color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.bg-choice-play.playing {
+  background: var(--ink-1);
+  color: var(--bg-card);
+}
 
 .bg-choice-key {
   width: 24px;

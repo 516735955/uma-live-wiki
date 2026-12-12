@@ -1291,9 +1291,6 @@ async function testNativeAudioEngine() {
   assert.equal(connected.length, 3);
   assert.deepEqual(media.map(element => element.position), [25, 25, 25]);
   assert.ok(media.every(element => !element.paused));
-  await engine.setStreamPaused(true);
-  assert.ok(media.every(element => element.paused));
-  await engine.setStreamPaused(false);
   media[1].position = 45;
   media[1].dispatchEvent(new Event('timeupdate'));
   assert.deepEqual(media.map(element => element.position), [45, 45, 45]);

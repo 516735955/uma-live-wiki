@@ -479,7 +479,11 @@ export class BattleAudioEngine {
       clock.addEventListener('timeupdate', update, { signal });
       for (const element of vocals) element.addEventListener('ended', ended, { signal });
       const aborted = new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
-      await Promise.race([this.setStreamPaused(false), aborted]);
+      const starts = vocals.map(element => element.play());
+      if (playing.backingReady && backing.currentTime < backing.duration) {
+        starts.push(Promise.resolve(backing.play()).catch(() => {}));
+      }
+      await Promise.race([Promise.all(starts), aborted]);
       const positions = new Map();
       const watchdog = setInterval(() => {
         for (const element of vocals) {
@@ -509,15 +513,6 @@ export class BattleAudioEngine {
     } finally {
       clearTimeout(timeout);
     }
-  }
-
-  async setStreamPaused(paused) {
-    const media = this.playing?.media;
-    if (!media) return false;
-    if (paused) media.forEach(element => element.pause());
-    else await Promise.all(media.filter(element => (element !== this.playing.backing || this.playing.backingReady) && !element.ended && element.currentTime < element.duration)
-      .map(element => element === this.playing.backing ? Promise.resolve(element.play()).catch(() => {}) : element.play()));
-    return true;
   }
 
   setOkeVolume(value) {

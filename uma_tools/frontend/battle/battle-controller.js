@@ -128,7 +128,6 @@ export function useBattleController(root) {
   const audioProgress = ref(0);
   const needsPlaybackGesture = ref(false);
   const audioEnded = ref(false);
-  const audioPaused = ref(false);
   const audioPositionSec = ref(0);
   const replayLoading = ref(false);
   const playingCompareId = ref('');
@@ -244,12 +243,28 @@ export function useBattleController(root) {
     screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
   });
   const {
-    roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
   } = roomCtrl;
+
+  const splitClock = computed(() => {
+    const room = screen.value === 'room';
+    const config = room ? roomState.value?.config : run.value?.config;
+    if (config?.answerMode !== 'blind' || !config.timeLimit) return null;
+    const total = room ? roomState.value.answerLimitSec : totalAnswerSec.value;
+    const extra = total - config.timeLimit;
+    if (!(extra > 0)) return null;
+    const remaining = room ? roomRemainingSec.value : remainingSec.value;
+    const listening = remaining > extra;
+    const seconds = listening ? remaining - extra : remaining;
+    return {
+      listening, seconds, listen: config.timeLimit, extra,
+      percent: Math.max(0, Math.min(100, seconds * 100 / (listening ? config.timeLimit : extra))),
+    };
+  });
 
   const blindCandidates = computed(() => {
     const q = blindQuery.value.trim();
@@ -409,6 +424,11 @@ export function useBattleController(root) {
     if (meta) meta.setAttribute('content', next === 'dark' ? '#060b18' : '#f3f5fa');
     try { localStorage.setItem('uma.battle.theme', next); } catch {}
   }
+
+  const compareTokens = computed(() => new Map(
+    (phase.value === 'reveal' ? lastReveal.value?.detail?.compareOptions || [] : [])
+      .filter(option => option.audioToken).map(option => [option.id, option.audioToken])
+  ));
 
   function optionStateClass(optId) {
     if (phase.value !== 'reveal' || !lastReveal.value) {
@@ -591,7 +611,7 @@ export function useBattleController(root) {
   }
 
   watch(screen, () => { expandedReviewIndex.value = null; showFormula.value = false; });
-  watch([() => roomState.value?.hasBot, roomFinishIntro, () => roomState.value?.status, screen], async () => {
+  watch([() => roomState.value?.hasBot, roomFinishIntro, () => roomState.value?.status, () => roomReveal.value?.round, screen], async () => {
     const room = roomState.value;
     if (screen.value !== 'room' || !room) {
       if (!roomFinishIntro.value) petStage?.setFinishTrack(false);
@@ -603,7 +623,8 @@ export function useBattleController(root) {
       return;
     }
     if (!finish) petStage?.setFinishTrack(false);
-    if (!finish && !(room.hasBot && room.status === 'waiting')) return;
+    const reveal = roomReveal.value;
+    if (!finish && !reveal && !(room.hasBot && room.status === 'waiting')) return;
     await nextTick();
     if (!arenaPetEl.value) return;
     const bot = room.lanes.find(p => p.isBot);
@@ -611,6 +632,13 @@ export function useBattleController(root) {
     if (!petStage || roomState.value?.code !== room.code || !arenaPetEl.value) return;
     petStage.reparent(arenaPetEl.value);
     if (finish) petStage.setFinishTrack(false);
+    if (reveal) {
+      const singers = reveal.detail?.characters?.map(c => c.character_id) || [];
+      const actors = room.config.mode === 'song' ? singers : reveal.expected.map(a => a.id);
+      const hit = reveal.outcomes.find(row => row.id === room.clientId)?.correct;
+      await revealActors(actors.length ? actors : [lobbyCompanion.value], hit === false ? 'dizzy' : 'starry', hit === false ? 2 : 1);
+      return;
+    }
     const runners = room.lanes.filter(p => p.role === 'player' && (finish ? p.id === room.clientId || p.isBot || p.place === 1 : p.isBot));
     const actors = runners.map(p => p.characterId).filter(id => modelEntryFor(id));
     await revealActors(actors.length ? actors : [lobbyCompanion.value], finish ? 'cheer' : 'normal', finish ? 1 : 0);
@@ -618,6 +646,13 @@ export function useBattleController(root) {
       petStage?.setFinishTrack(true, { dark: theme.value === 'dark' });
       roomCtrl.armFinish();
     }
+  });
+  watch(() => roomState.value?.question?.questionId, () => {
+    const question = roomState.value?.question;
+    if (!question?.options) return;
+    const ids = question.options.flatMap(opt => roomState.value.config.mode === 'song'
+      ? songMetaMap.get(opt.id)?.cast?.slice(0, 2) || [] : [opt.id]);
+    void warmCast(ids, playSeq);
   });
   let reviewPlayback;
   watch(screen, () => reviewPlayback?.abort(), { flush: 'sync' });
@@ -927,7 +962,6 @@ export function useBattleController(root) {
     audioProgress.value = 0;
     needsPlaybackGesture.value = false;
     audioEnded.value = false;
-    audioPaused.value = false;
     audioPositionSec.value = 0;
     replayLoading.value = false;
 
@@ -1077,14 +1111,13 @@ export function useBattleController(root) {
   }
 
   function playPracticeAudio(clip, active) {
-    audioPaused.value = false;
     return audio.play({
       ...clip,
       onProgress({ positionSec, progress }) {
         if (!active()) return;
         audioPositionSec.value = positionSec;
         listenProgress.value = progress;
-        visualizer?.updateState({ active: !audioPaused.value && progress < 1, phase: 'listen',
+        visualizer?.updateState({ active: progress < 1, phase: 'listen',
           listenProgress: progress, okeVolume: audio.okeVolume });
       },
       onEnded() {
@@ -1094,22 +1127,11 @@ export function useBattleController(root) {
         visualizer?.updateState({ active: false, phase: 'answer' });
       },
       onError() {
-        if (!active() || audioPaused.value) return;
+        if (!active()) return;
         visualizer?.updateState({ active: false });
         void replayQuestionAudio(true);
       },
     });
-  }
-
-  async function setQuestionAudioPaused(paused) {
-    if (!practiceMode.value || !['listen', 'answer'].includes(phase.value) || audioEnded.value || replayLoading.value) return false;
-    const signal = recovery.signal;
-    const changed = await audio.setStreamPaused(paused).catch(() => false);
-    if (signal.aborted || busy.value) return false;
-    if (!changed && !paused) return replayQuestionAudio(true);
-    audioPaused.value = Boolean(paused);
-    visualizer?.updateState({ active: !paused });
-    return true;
   }
 
   async function replayQuestionAudio(resume = false) {
@@ -1141,8 +1163,10 @@ export function useBattleController(root) {
           } else {
             if (attempt) await audio.prepare(clip);
             if (!active()) return;
+            if (splitClock.value && !splitClock.value.listening) return;
             await audio.play({
               ...clip, prepared: true,
+              seconds: splitClock.value?.seconds ?? clip.seconds,
               onEnded: () => {
                 if (!active()) return;
                 audioEnded.value = true;
@@ -1193,6 +1217,16 @@ export function useBattleController(root) {
     const timer = setTimeout(() => void warmCast(list.slice(0, 2).flatMap(item => item.cast?.slice(0, 2) || [item.id]), playSeq), 180);
     onCleanup(() => clearTimeout(timer));
   });
+
+  watch(blindCursor, () => {
+    const item = document.querySelector('.bg-blind-menu .focused');
+    if (!item) return;
+    const list = item.parentElement;
+    const bounds = list.getBoundingClientRect();
+    const row = item.getBoundingClientRect();
+    if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom + 6;
+    else if (row.top < bounds.top) list.scrollTop -= bounds.top - row.top + 6;
+  }, { flush: 'post' });
 
   function pickBlindCandidate(cand) {
     if (!cand) return;
@@ -1350,6 +1384,7 @@ export function useBattleController(root) {
 
   async function advanceNextSoloRound() {
     if (!run.value || phase.value !== 'reveal') return;
+    reviewPlayback?.abort();
     audio.stop({ keepPrefetch: true });
     playingCompareId.value = '';
     errorMsg.value = '';
@@ -1587,7 +1622,14 @@ export function useBattleController(root) {
     if (modes.includes('blind')) void ensurePinyinSearch().catch(() => {});
   });
 
+  const viewportHeight = ref(null);
+  function measureViewport() {
+    const viewport = window.visualViewport;
+    viewportHeight.value = viewport && viewport.scale === 1 ? Math.round(viewport.height) + 'px' : null;
+  }
   onMounted(() => {
+    measureViewport();
+    window.visualViewport?.addEventListener('resize', measureViewport);
     let idleMotion = Math.floor(Math.random() * 11);
     idleTimer = window.setInterval(() => {
       if (document.hidden || screen.value !== 'lobby' || tab.value !== 'solo' || !petStage?.visible) return;
@@ -1602,6 +1644,7 @@ export function useBattleController(root) {
   });
 
   onBeforeUnmount(() => {
+    window.visualViewport?.removeEventListener('resize', measureViewport);
     trophyRequest++;
     rankAbort?.abort();
     clearInterval(idleTimer);
@@ -1620,23 +1663,23 @@ export function useBattleController(root) {
   return {
     hasStage: computed(() => modelCatalog.value.length > 0 && !stageError.value),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
-    theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
+    splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
-    audioLoading, audioProgress, needsPlaybackGesture, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
-    roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
+    audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
+    roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
     roomCreate, nicknameDraft, nicknameError, nicknamePrompt, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
-    rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass,
+    rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,
     toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken, replayRound,
     toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
     finalizeSoloRun, showFinishedResult,
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,
     loadPublicRooms, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
-    audioPaused, audioPositionSec, listenProgress, setQuestionAudioPaused,
+    audioPositionSec, listenProgress,
     showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
     activeAchievement, achFilter, filteredAchievements, expandedReviewIndex,
     reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,
