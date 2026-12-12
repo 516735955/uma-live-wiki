@@ -15,6 +15,12 @@ export const EXPRESSIONS = [
 ];
 
 const clipCache = new Map();
+const raceFaces = {
+  sprint: { eye: [.5, 0], mouth: [.75, 0], brow: [0, 0] },
+  pant: { eye: [.75, 0], mouth: [.25, .125], brow: [.5, 0] },
+  breathe: { eye: [0, .25], mouth: [.5, .375], brow: [.5, 0] },
+  win: { eye: [.25, .25], mouth: [.5, 0], brow: [.25, 0] },
+};
 function createGoalBoardTexture() {
   const c = document.createElement('canvas');
   c.width = 256;
@@ -41,6 +47,34 @@ function createGoalBoardTexture() {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+function createTrackBarrier() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#234d64';
+  ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = '#c8ebe3';
+  ctx.fillRect(0, 3, 512, 5);
+  ctx.fillStyle = '#61bdb8';
+  ctx.fillRect(0, 88, 512, 21);
+  for (let i = 0; i < 3; i++) {
+    const x = 117 + i * 86;
+    ctx.fillStyle = i === 2 ? '#f6d592' : '#d5f6ee';
+    ctx.beginPath();
+    ctx.moveTo(x, 20);
+    ctx.lineTo(x + 63, 20);
+    ctx.lineTo(x + 17, 76);
+    ctx.lineTo(x - 46, 76);
+    ctx.fill();
+  }
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.repeat.x = 9;
+  return new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide });
 }
 
 function createCheckeredLineTexture() {
@@ -136,6 +170,66 @@ function createSoftShadowDisc(radius = 0.48, isTrophy = false) {
   return mesh;
 }
 
+// Positive Z points toward the camera. The line stays at Z=0 for both lanes.
+const finishCrossing = 1.35;
+const clamp01 = x => Math.max(0, Math.min(1, x));
+function runnerZ(time) {
+  // Decelerate into the photo finish, then ease out without reversing.
+  return time < 0 ? time * (1.05 - time * .89) : .86 * (1 - Math.exp(-1.22 * time));
+}
+
+function prepareRunner(actor) {
+  actor.motionTicket = (actor.motionTicket || 0) + 1;
+  actor.limbs.forEach((bone, i) => {
+    if (bone && actor.previousPose[i]) bone.rotation.x -= actor.previousPose[i];
+  });
+  actor.previousPose.fill(0);
+  actor.mixer.stopAllAction();
+  actor.action = null;
+  actor.hop = 0;
+  if (actor.head) actor.head.rotation.copy(actor.headBase);
+  const rig = {};
+  for (const name of ['Waist', 'Head', 'Arm_L', 'Arm_R', 'Elbow_L', 'Elbow_R',
+    'Thigh_L', 'Thigh_R', 'Knee_L', 'Knee_R', 'Ankle_L', 'Ankle_R']) {
+    const bone = actor.root.getObjectByName(name);
+    if (bone) rig[name] = { bone, bind: bone.quaternion.clone() };
+  }
+  actor.rig = rig;
+}
+
+const swing = new THREE.Euler();
+function poseRunner(actor, time, chasing, z) {
+  const { rig, wrapper } = actor;
+  const stride = clamp01((.84 - time) / .95);
+  const effort = 1 - stride;
+  const phase = 6.8 * z + 3.2 * time + actor.phase;
+  const step = Math.sin(phase);
+  const breath = chasing ? Math.sin(time * 10) * effort : 0;
+  const salute = chasing ? 0 : clamp01((time - .16) / .52);
+  const bend = (name, x, z = 0, y = 0) => {
+    const joint = rig[name];
+    if (joint) joint.bone.quaternion.setFromEuler(swing.set(x, y, z, 'XYZ')).multiply(joint.bind);
+  };
+  // Upper arms oppose the driving knee. Both forearms bend toward the chest.
+  for (const side of [1, -1]) {
+    const limb = side === 1 ? '_L' : '_R';
+    const lead = side * step;
+    const knee = .85 * Math.max(0, -side * Math.cos(phase)) + .17;
+    bend('Thigh' + limb, (-.91 * lead - .24) * stride);
+    bend('Knee' + limb, knee * stride);
+    bend('Ankle' + limb, .38 * lead * stride);
+    bend('Arm' + limb, (.66 * lead + .33) * stride - .18 * effort,
+      side * (-1.24 + salute * 1.61 + .05 * breath));
+    bend('Elbow' + limb, -side * (1.23 * stride + .52 * effort));
+  }
+  bend('Waist', .19 * stride + (chasing ? .28 * effort + .055 * breath : 0), 0, -.14 * stride * step);
+  bend('Head', -.1 * stride + .053 * breath - .055 * salute, .04 * step * stride);
+  wrapper.rotation.set(0, .12 * effort, .023 * step * stride);
+  wrapper.position.y = actor.baseY + .043 * stride * Math.cos(phase * 2) +
+    .012 * breath + .13 * Math.sin(salute * Math.PI);
+  wrapper.position.z = z;
+}
+
 export class BattleStage3D {
   constructor(container, { mode = 'pet', onTap } = {}) {
     this.container = container;
@@ -155,7 +249,7 @@ export class BattleStage3D {
     this.clock = new THREE.Clock();
     this.loadSeq = 0;
     this.finishTrack = null;
-    this.finishState = { active: false, elapsed: 0, tapeSnapped: false };
+    this.finishState = { active: false };
     this.initScene();
   }
 
@@ -191,6 +285,7 @@ export class BattleStage3D {
       this.pointer.y = THREE.MathUtils.clamp(1 - (event.clientY - rect.top) / rect.height * 2, -1, 1);
     };
     this.onClick = event => {
+      if (this.finishState.active) return;
       this.onPointerMove(event);
       let actor;
       let nearest = Infinity;
@@ -230,7 +325,7 @@ export class BattleStage3D {
     group.visible = false;
 
     const turfMat = new THREE.MeshLambertMaterial({ color: 0xd3eceb });
-    const turf = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 20), turfMat);
+    const turf = new THREE.Mesh(new THREE.PlaneGeometry(25, 28), turfMat);
     turf.rotation.x = -Math.PI / 2;
     turf.position.set(0, -0.01, -3);
     group.add(turf);
@@ -245,6 +340,15 @@ export class BattleStage3D {
       stripes.add(strip);
     }
     group.add(stripes);
+
+    const barrier = createTrackBarrier();
+    const sidePanel = new THREE.PlaneGeometry(23, .58);
+    for (const side of [-1, 1]) {
+      const wall = new THREE.Mesh(sidePanel, barrier);
+      wall.rotation.y = -side * Math.PI / 2;
+      wall.position.set(side * 2.12, .29, -5);
+      group.add(wall);
+    }
 
     // JRA white inner & outer rails
     const railMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.05 });
@@ -266,7 +370,16 @@ export class BattleStage3D {
     }
     group.add(posts);
 
-    // Moving finish gate assembly (Goal Board + checkered line + finish tape)
+    for (const x of [-1.28, 0, 1.28]) {
+      const lane = new THREE.Mesh(new THREE.PlaneGeometry(.018, 20), railMat);
+      lane.rotation.x = -Math.PI / 2;
+      lane.position.set(x, .005, -3);
+      group.add(lane);
+    }
+    const shadows = [createSoftShadowDisc(.47), createSoftShadowDisc(.47)];
+    for (const shadow of shadows) group.add(shadow);
+
+    // The gate and finish stripe share a fixed world-space origin.
     const gate = new THREE.Group();
     const lineMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(2.9, 0.28),
@@ -289,20 +402,26 @@ export class BattleStage3D {
     }
 
     const boardMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.92, 0.46, 0.06),
+      new THREE.BoxGeometry(.48, .24, .035),
       new THREE.MeshBasicMaterial({ map: createGoalBoardTexture() })
     );
-    boardMesh.position.set(1.48, 1.56, 0);
+    boardMesh.position.set(1.48, 1.28, .09);
     gate.add(boardMesh);
 
     const tape = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.9, 0.075),
+      new THREE.PlaneGeometry(2.9, .048),
       new THREE.MeshBasicMaterial({ color: 0xf5c556, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
     );
-    tape.position.set(0, 0.56, 0);
+    tape.position.set(0, .39, 0);
     gate.add(tape);
 
-    gate.position.z = -5.2;
+    const ends = [-1, 1].map(side => {
+      const end = new THREE.Mesh(new THREE.PlaneGeometry(1.45, .048).translate(-side * .725, 0, 0),
+        tape.material.clone());
+      end.position.set(side * 1.45, .39, 0);
+      gate.add(end);
+      return end;
+    });
     group.add(gate);
 
     // Confetti petals
@@ -329,39 +448,91 @@ export class BattleStage3D {
     group.add(confettiGroup);
 
     this.scene.add(group);
-    this.finishTrack = { group, turfMat, stripes, posts, gate, tape, confetti, confettiGroup };
+    this.finishTrack = { group, turfMat, tape, ends, confetti, confettiGroup, shadows, boardMesh };
     return this.finishTrack;
   }
 
-  setFinishTrack(active, { dark = false } = {}) {
-    if (!active && !this.finishTrack) return;
+  setFinishTrack(active, { dark = false, gap = 0, elapsed = 0 } = {}) {
+    if (!active && !this.finishState.active) return;
     const track = this.buildFinishTrack();
-    this.finishState.active = Boolean(active);
-    this.finishState.elapsed = 0;
-    this.finishState.tapeSnapped = false;
-    track.group.visible = Boolean(active);
+    const delay = gap > 0 ? Math.min(.84, .32 + Math.sqrt(gap) * .21) : 0;
+    this.finishState = { active, delay, started: performance.now() - elapsed, tapeSnapped: false };
+    track.group.visible = active;
     this.shadowDisc.visible = !active;
     if (active) {
-      track.turfMat.color.setHex(dark ? 0x324964 : 0xd3eceb);
-      track.gate.position.z = -5.2;
+      track.turfMat.color.setHex(dark ? 0x223956 : 0xb7e1df);
       track.tape.visible = true;
-      track.tape.material.opacity = 0.92;
-      for (const p of track.confetti) {
-        p.mesh.position.set(0, 0.85, 0);
-        p.vy = 1.2 + Math.random() * 1.8;
-        track.confettiGroup.material.opacity = 0;
-      }
-      for (const actor of this.actors) {
-        actor.wrapper.position.y = 0;
-        actor.wrapper.rotation.set(0, 0, 0);
-        this.applyExpression(actor, 'cheer');
-      }
+      track.confettiGroup.material.opacity = 0;
+      track.shadows.forEach((shadow, index) => { shadow.visible = index < this.actors.length; });
+      for (const actor of this.actors) prepareRunner(actor);
+      const overlay = this.container.closest('.bg-finish-stage-wrap');
+      overlay?.style.setProperty('--jump', -elapsed + 'ms');
+      overlay?.classList.add('is-running');
     } else {
       for (const actor of this.actors) {
+        for (const { bone, bind } of Object.values(actor.rig || {})) bone.quaternion.copy(bind);
+        actor.rig = null;
         actor.wrapper.rotation.set(0, 0, 0);
+        actor.wrapper.position.set(this.actors.length === 1 ? 0 : actor.slot ? .44 : -.44, actor.baseY, 0);
+        this.applyExpression(actor, 'normal');
       }
-      this.resize();
     }
+    this.resize();
+    if (active) this.drawFinish(elapsed / 1000);
+  }
+
+  drawFinish(elapsed) {
+    const track = this.finishTrack;
+    const state = this.finishState;
+    const time = elapsed - finishCrossing;
+    const leader = runnerZ(time);
+    const duo = this.actors.length > 1;
+    const gap = duo ? state.delay : 0;
+    const second = runnerZ(time - gap);
+    const center = (leader + second) / 2;
+    const portrait = this.camera.aspect < 1;
+    const angle = (portrait ? .095 : .28) * (1 - .7 * clamp01(elapsed / 2.5));
+    const distance = Math.max(4.1, (duo ? 5.05 : 3.24) / this.camera.aspect) + .46 * (leader - second);
+    this.camera.position.set(Math.sin(angle) * distance, 1.49 + .18 * Math.cos(elapsed * 1.25),
+      center + Math.cos(angle) * distance);
+    this.camera.lookAt(0, .54, center);
+    this.camera.updateMatrixWorld();
+    const edge = this.hitPoint.set(1.76, 1.43, .12).project(this.camera);
+    track.boardMesh.visible = !portrait && edge.x < .98 && edge.y < .98;
+    this.actors.forEach((actor, i) => {
+      const chasing = i === 1 && gap > 0;
+      const local = i ? time - gap : time;
+      const face = chasing && local > -.65 ? (Math.sin(local * 10) > .2 ? 'breathe' : 'pant') :
+        local > .06 ? 'win' : 'sprint';
+      if (actor.mood !== face) this.applyExpression(actor, face);
+      actor.wrapper.position.x = duo ? (i ? .55 : -.55) : 0;
+      poseRunner(actor, local, chasing, i ? second : leader);
+      track.shadows[i].position.set(actor.wrapper.position.x, .015, actor.wrapper.position.z);
+    });
+    if (time >= 0 && !state.tapeSnapped) {
+      track.tape.visible = false;
+      state.tapeSnapped = true;
+      for (const p of track.confetti) {
+        p.x = (Math.random() - .5) * 1.85;
+        p.vy = 1.5 + Math.random() * 1.85;
+      }
+    }
+    for (const end of track.ends) {
+      end.visible = state.tapeSnapped && time < .75;
+      if (!end.visible) continue;
+      const side = Math.sign(end.position.x);
+      end.rotation.set(time * 8, side * Math.min(1.72, time * 3.5), side * time * .56);
+      end.material.opacity = .93 * clamp01(1 - time / .75);
+    }
+    if (!state.tapeSnapped) return;
+    for (const p of track.confetti) {
+      p.mesh.position.set(p.x + p.vx * time, .67 + time * (p.vy - 2 * time), p.vz * time);
+      p.mesh.rotation.set(p.rx * time, p.ry * time, time * 3);
+      p.mesh.updateMatrix();
+      track.confettiGroup.setMatrixAt(p.index, p.mesh.matrix);
+    }
+    track.confettiGroup.instanceMatrix.needsUpdate = true;
+    track.confettiGroup.material.opacity = .95 * clamp01(2.1 - time);
   }
 
   reactPanel(direction = -1) {
@@ -414,8 +585,7 @@ export class BattleStage3D {
       viewport.clientWidth <= 820 ? 202 : 306, viewport.clientHeight * 0.42);
     this.camera.zoom = stageHeight / h;
     if (this.finishState.active) {
-      this.camera.position.set(1.05, 0.92, 3.05);
-      this.camera.lookAt(0, 0.56, -0.35);
+      this.camera.zoom = 1;
     } else {
       const distance = 0.76 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) + 0.18;
       this.camera.position.set(0, 0.70, distance);
@@ -614,8 +784,8 @@ export class BattleStage3D {
   }
 
   applyExpression(actor, exprId) {
-    const expr = EXPRESSIONS.find(item => item.id === exprId) || EXPRESSIONS[0];
-    actor.mood = expr.id;
+    const expr = raceFaces[exprId] || EXPRESSIONS.find(item => item.id === exprId) || EXPRESSIONS[0];
+    actor.mood = expr.id || exprId;
     actor.motionStart = this.clock.elapsedTime;
     for (const mat of actor.cheekMats) mat.opacity = 0;
     for (const map of actor.uvMats.eye) map.offset.set(expr.eye[0], expr.eye[1]);
@@ -653,53 +823,20 @@ export class BattleStage3D {
     const rawDt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
 
-    // 3D Turf Finish-Line Cinematic
-    let dt = rawDt;
-    if (this.finishState.active && this.finishTrack) {
-      this.finishState.elapsed += rawDt;
-      const e = this.finishState.elapsed;
-      // Photo-finish slow-mo window right as the character breaks the tape (1.00s - 1.38s)
-      const slowMo = (e > 0.96 && e < 1.38) ? 0.24 : e >= 1.38 ? 0.45 : 1.0;
-      dt = rawDt * slowMo;
-      const speed = e < 1.35 ? 6.2 * slowMo : Math.max(0.4, (2.2 - e) * 2.4);
-      this.finishTrack.posts.position.z = ((this.finishTrack.posts.position.z + speed * rawDt) % 1.6);
-      this.finishTrack.stripes.position.z = ((this.finishTrack.stripes.position.z + speed * rawDt) % 2.0);
-      this.finishTrack.gate.position.z = Math.min(2.6, this.finishTrack.gate.position.z + speed * rawDt * 0.88);
-
-      if (!this.finishState.tapeSnapped && this.finishTrack.gate.position.z >= -0.08) {
-        this.finishState.tapeSnapped = true;
-        this.finishTrack.tape.material.opacity = 0;
-        for (const p of this.finishTrack.confetti) {
-          p.mesh.position.set((Math.random() - 0.5) * 0.5, 0.72, 0);
-          this.finishTrack.confettiGroup.material.opacity = 0.95;
-        }
-      }
-      if (this.finishState.tapeSnapped) {
-        for (const p of this.finishTrack.confetti) {
-          p.mesh.position.x += p.vx * rawDt;
-          p.mesh.position.y += p.vy * rawDt;
-          p.mesh.position.z += p.vz * rawDt;
-          p.vy -= 3.2 * rawDt;
-          p.mesh.rotation.x += p.rx * rawDt;
-          p.mesh.rotation.y += p.ry * rawDt;
-          p.mesh.updateMatrix();
-          this.finishTrack.confettiGroup.setMatrixAt(p.index, p.mesh.matrix);
-        }
-        const petals = this.finishTrack.confettiGroup;
-        petals.instanceMatrix.needsUpdate = true;
-        petals.material.opacity = Math.max(0, petals.material.opacity - rawDt * 0.55);
-      }
+    if (this.finishState.active) {
+      this.drawFinish((performance.now() - this.finishState.started) / 1000);
+      this.renderer.render(this.scene, this.camera);
+      return;
     }
 
     for (const actor of this.actors) {
       actor.limbs.forEach((bone, i) => { if (bone) bone.rotation.x -= actor.previousPose[i]; });
-      actor.mixer.update(dt);
+      actor.mixer.update(rawDt);
       const age = t - (actor.motionStart ?? t);
       actor.motionStart ??= t;
-      const isSprinting = this.finishState.active && this.finishState.elapsed < 1.48;
       const isReady = t < this.readyPoseUntil;
       const stumble = actor.mood === 'dizzy' ? Math.sin(Math.PI * Math.min(1, age / 1.1)) : 0;
-      const stride = isSprinting ? Math.sin(t * 20) * 1.15 : (actor.mood === 'cheer' ? Math.sin(age * 14) * 0.7 : 0);
+      const stride = (actor.mood === 'cheer' ? Math.sin(age * 14) * 0.7 : 0);
       const offsets = actor.previousPose;
       offsets[0] = stride * 0.52 - stumble * 0.55 - (isReady ? 0.25 : 0);
       offsets[1] = -stride * 0.52 - stumble * 0.55 - (isReady ? 0.12 : 0);
@@ -709,18 +846,16 @@ export class BattleStage3D {
       offsets[5] = stride * 0.42 - stumble * 0.65;
       actor.limbs.forEach((bone, i) => { if (bone) bone.rotation.x += offsets[i]; });
       actor.wrapper.rotation.z = stumble * 0.28;
-      actor.wrapper.rotation.x = isSprinting ? 0.14 : (isReady ? 0.12 : stumble * 0.32);
+      actor.wrapper.rotation.x = (isReady ? 0.12 : stumble * 0.32);
 
-      if (isSprinting) {
-        actor.wrapper.position.y = actor.baseY + Math.abs(Math.sin(t * 20)) * 0.075;
-      } else if (actor.hop > 0) {
+      if (actor.hop > 0) {
         actor.hop = Math.max(0, actor.hop - rawDt * 2.5);
         actor.wrapper.position.y = actor.baseY + Math.min(0.10, Math.sin(actor.hop * Math.PI) * 0.10);
       } else {
         actor.wrapper.position.y = actor.baseY + Math.sin(t * 2.1 + actor.phase) * 0.009;
       }
 
-      if (!actor.action && !isSprinting) {
+      if (!actor.action) {
         const lookTurn = t < this.panelLook.until ? this.panelLook.yaw * 0.35 : 0;
         actor.wrapper.rotation.y += ((Math.sin(t * 1.3 + actor.phase) * (0.05 + this.energy * 0.07) + lookTurn) - actor.wrapper.rotation.y) * 0.12;
       }

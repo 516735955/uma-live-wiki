@@ -174,11 +174,14 @@ export function useBattleController(root) {
     const n = roundHistory.value.length;
     const endless = run.value?.config.play === 'challenge';
     const total = endless ? 10 : (run.value?.config.count || 10);
-    const start = endless ? Math.max(0, Math.floor((n - 1) / 5) * 5 - 5) : 0;
-    const step = endless || total === 10 ? 5 : 10;
-    const marks = [];
-    for (let i = 0; i <= total; i += step) marks.push({ label: start + i, position: i / total * 100 });
-    return { start, total, marks, percent: Math.min(100, (n - start) * 100 / total) };
+    const done = phase.value === 'reveal' || phase.value === 'finish';
+    const start = endless ? Math.max(0, Math.floor((n - Number(done)) / 5) * 5 - 5) : 0;
+    const segments = Array.from({ length: total }, (_, i) => {
+      const index = start + i;
+      const row = roundHistory.value[index];
+      return row ? (row.correct ? 'hit' : 'miss') : index === n && !done ? 'current' : '';
+    });
+    return { start, segments };
   });
   const activePetCharId = ref(null);
   let petStage = null;
@@ -245,7 +248,7 @@ export function useBattleController(root) {
   const {
     roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
-    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
+    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
   } = roomCtrl;
@@ -611,6 +614,16 @@ export function useBattleController(root) {
   }
 
   watch(screen, () => { expandedReviewIndex.value = null; showFormula.value = false; });
+  const finalists = computed(() => (roomState.value?.lanes || [])
+    .filter(lane => lane.role === 'player')
+    .sort((a, b) => a.place - b.place)
+    .slice(0, 2));
+
+  function runnerModels(lanes) {
+    return lanes.map((lane, index) => modelEntryFor(lane.characterId)?.characterId ||
+      modelCatalog.value[index]?.characterId || lobbyCompanion.value);
+  }
+
   watch([() => roomState.value?.hasBot, roomFinishIntro, () => roomState.value?.status, () => roomReveal.value?.round, screen], async () => {
     const room = roomState.value;
     if (screen.value !== 'room' || !room) {
@@ -623,6 +636,7 @@ export function useBattleController(root) {
       return;
     }
     if (!finish) petStage?.setFinishTrack(false);
+    if (!finish && room.status === 'finished') void warmCast(runnerModels(finalists.value), playSeq);
     const reveal = roomReveal.value;
     if (!finish && !reveal && !(room.hasBot && room.status === 'waiting')) return;
     await nextTick();
@@ -639,16 +653,19 @@ export function useBattleController(root) {
       await revealActors(actors.length ? actors : [lobbyCompanion.value], hit === false ? 'dizzy' : 'starry', hit === false ? 2 : 1);
       return;
     }
-    const runners = room.lanes.filter(p => p.role === 'player' && (finish ? p.id === room.clientId || p.isBot || p.place === 1 : p.isBot));
-    const actors = runners.map(p => p.characterId).filter(id => modelEntryFor(id));
-    await revealActors(actors.length ? actors : [lobbyCompanion.value], finish ? 'cheer' : 'normal', finish ? 1 : 0);
+    const runners = finish ? finalists.value : [bot].filter(Boolean);
+    await revealActors(runnerModels(runners), 'normal', 0);
     if (finish && roomFinishIntro.value && roomState.value?.code === room.code) {
-      petStage?.setFinishTrack(true, { dark: theme.value === 'dark' });
-      roomCtrl.armFinish();
+      const gap = runners[1]?.place > 1 ? Math.max(.01, runners[1].behindLengths || 0) : 0;
+      const elapsed = roomCtrl.finishElapsed();
+      petStage?.setFinishTrack(true, { dark: theme.value === 'dark', gap, elapsed });
+      roomCtrl.armFinish(3540 - elapsed);
     }
   });
   watch(() => roomState.value?.question?.questionId, () => {
     const question = roomState.value?.question;
+    if (question && roomState.value.round === roomState.value.roundCount)
+      void warmCast(runnerModels(roomState.value.lanes.filter(lane => lane.role === 'player')), playSeq);
     if (!question?.options) return;
     const ids = question.options.flatMap(opt => roomState.value.config.mode === 'song'
       ? songMetaMap.get(opt.id)?.cast?.slice(0, 2) || [] : [opt.id]);
@@ -1203,7 +1220,6 @@ export function useBattleController(root) {
     soloCfg.okeEnabled = !soloCfg.okeEnabled;
     audio.setOkeVolume(soloCfg.okeEnabled ? 0.65 : 0);
     visualizer?.updateState({ okeVolume: audio.okeVolume });
-    showToast(soloCfg.okeEnabled ? '伴奏已开启' : '伴奏已关闭');
   }
 
   function toggleOption(optionId) {
@@ -1449,11 +1465,11 @@ export function useBattleController(root) {
       if (seq !== playSeq || phase.value !== 'finish') return;
       petStage?.reparent(arenaPetEl.value);
       finishTimer = window.setTimeout(showFinishedResult, 12000);
-      await revealActors([runner], 'cheer', 1);
+      await revealActors([runner], 'normal', 0);
       if (seq !== playSeq || phase.value !== 'finish') return;
       clearTimeout(finishTimer);
       petStage?.setFinishTrack(true, { dark: theme.value === 'dark' });
-      finishTimer = window.setTimeout(showFinishedResult, 2350);
+      finishTimer = window.setTimeout(showFinishedResult, 3040);
     } catch {
       if (seq !== playSeq) return;
       finishError.value = '本局成绩待确认';
@@ -1679,12 +1695,12 @@ export function useBattleController(root) {
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
     roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
-    roomCreate, nicknameDraft, nicknameError, nicknamePrompt, rankQuery, rankRows, rankLoading, rankError, roomReady,
+    roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,
     toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken, replayRound,
     toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
-    finalizeSoloRun, showFinishedResult,
+    finalists, finalizeSoloRun, showFinishedResult,
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,
     loadPublicRooms, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,

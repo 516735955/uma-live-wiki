@@ -87,7 +87,7 @@ export class BattleIdentityAdapter {
     };
   }
 
-  openAccount() { this._openAccount(); }
+  openAccount() { this._openAccount(this.account.user ? 'settings' : ''); }
 
   load() { return this.profile; }
 
@@ -124,11 +124,14 @@ export class BattleIdentityAdapter {
     return this.load();
   }
 
-  setNickname(value) {
+  async setNickname(value) {
     const nickname = String(value ?? '').trim();
     if (nickname && !nicknamePattern.test(nickname)) return '';
+    if (this.account.user) {
+      const user = await updateAccountProfile({ gameNickname: nickname });
+      return user.gameNickname;
+    }
     this.save({ nickname });
-    if (this.account.user) void updateAccountProfile({ gameNickname: nickname }).catch(() => {});
     return nickname;
   }
 

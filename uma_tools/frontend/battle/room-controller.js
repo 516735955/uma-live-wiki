@@ -80,6 +80,7 @@ export function createRoomController({
   const nicknameDraft = ref(profile.nickname || '');
   const nicknameError = ref('');
   const nicknamePrompt = ref(false);
+  const savingNickname = ref(false);
   let pendingRoomAction = null;
   let unsubscribeRoom = null;
   let roomTimer = 0;
@@ -134,7 +135,8 @@ export function createRoomController({
     pendingRoomAction = null;
   }
 
-  function confirmNickname() {
+  async function confirmNickname() {
+    if (savingNickname.value) return;
     const value = String(nicknameDraft.value || '').trim();
     if (!identity.validateNickname(value)) {
       nicknameError.value = '请输入 1–8 个中文、字母或数字，不含空格和符号。';
@@ -144,7 +146,15 @@ export function createRoomController({
       nicknameError.value = '请输入昵称。';
       return;
     }
-    identity.setNickname(value);
+    savingNickname.value = true;
+    try {
+      await identity.setNickname(value);
+    } catch {
+      nicknameError.value = '昵称未保存，请重试';
+      return;
+    } finally {
+      savingNickname.value = false;
+    }
     nicknamePrompt.value = false;
     if (pendingRoomAction) { const fn = pendingRoomAction; pendingRoomAction = null; fn(); }
   }
@@ -155,6 +165,7 @@ export function createRoomController({
   }
 
   watch(() => userIdentity.value.kind, kind => {
+    nicknamePrompt.value = false;
     if (kind !== 'account' || !pendingRoomAction) return;
     const fn = pendingRoomAction;
     pendingRoomAction = null;
@@ -360,7 +371,12 @@ export function createRoomController({
     if (next.phase === 'playing' && (previous.phase !== 'playing' || next.round !== prevRound)) startRoomCountdown(next);
   }
 
-  function armFinish(delay = 2300) {
+  function finishElapsed() {
+    const until = roomState.value?.revealUntil;
+    return until ? Math.min(1200, Math.max(0, serverNow() - until)) : 0;
+  }
+
+  function armFinish(delay) {
     clearTimeout(roomFinishTimer);
     const current = ++finishTicket;
     roomFinishTimer = window.setTimeout(() => {
@@ -612,9 +628,9 @@ export function createRoomController({
   }
 
   return {
-    armFinish, roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    armFinish, finishElapsed, roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
-    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
+    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     cancelJoin, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
   };
