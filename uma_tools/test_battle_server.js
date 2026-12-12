@@ -45,6 +45,7 @@ const account = createAccountService({
 const battle = createService({
   DATA_DIR: dataDir, dbPath, devAssets: true, allowSmallModelCatalog: true, now: () => now,
   resolveAccount: account.resolveAccount,
+  nameTaken: account.nameTaken, battlePlayers: account.battlePlayers,
 });
 const root = path.dirname(__dirname);
 const staticFiles = createStatic({ ROOT: root, fs, path, pipeline, zlib: require('node:zlib') });
@@ -987,6 +988,12 @@ async function testAccount() {
   assert.deepEqual(signedOut, { kind: 'guest' });
   await who.request('profile/sync', { stats: { correct: 20 } }, 401);
   const auth = await signIn(who, 'battle@example.invalid');
+  await auth('profile', 'PUT', { nickname: '青空', gameNickname: '小栗帽' });
+  const visitor = client();
+  for (const nickname of ['青空','小栗帽','ＡＤＭＩＮ','a1dmin','ѕystem','博彩1','sh4bi','shábí'])
+    await visitor.request('nickname/check', {nickname}, 409);
+  await visitor.request('nickname/check', {nickname:'星空123'}, 200);
+  await auth('profile', 'PUT', { gameNickname: '青空' });
   await checkSignedInAccount(who, auth);
 }
 
