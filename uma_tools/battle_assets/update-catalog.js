@@ -32,6 +32,8 @@ async function inspect(dir) {
   ]);
   const current = { version:version.version, roles:roles.map(r=>r.id), voices:roles.map(r=>[r.id,r.voiceCount]),
     live:live.songs.map(s=>s.musicId), models };
+  current.racewear = roles.flatMap(({id,stageImagePath}) =>
+    stageImagePath?.endsWith('_'+id+'01.png') ? [[id,id*100+1]] : []);
   const file = path.join(dir,'sources.json');
   check(current.voices.every(([,count])=>Number.isInteger(count) && count>=0),'invalid voice counts');
   const previous = fs.existsSync(file) ? read(file) : {};
@@ -40,6 +42,9 @@ async function inspect(dir) {
     check(names.size > 0 && (previous[kind]||[]).every(key=>names.has(key)),kind+' catalog decreased');
     console.log(kind,names.size,'added',names.size-(previous[kind]?.length||0));
   }
+  const mapped = new Map(current.racewear);
+  check(!previous.racewear?.some(([id,costume])=>mapped.get(id)!==costume),'racewear mapping changed');
+  console.log('original racewear identifiers',mapped.size);
   const byId = new Map(current.voices);
   check(!previous.voices?.some(([id,count])=>byId.get(id)<count),'voice catalog decreased');
   check(current.version && roles.every(role=>Number.isInteger(role.id)),'invalid catalog');
@@ -68,7 +73,8 @@ function publish(data, assetsDir, source, incoming) {
   };
   const poolIds = new Set(read(path.join(data,'battle','song_pool.json')).songs.map(row=>row.id));
   for (const [id,name] of Object.entries(incoming.portraits || {})) {
-    check(has(id) && name.startsWith('portraits/'+codes.get(id)+'01.'),'invalid portrait mapping');
+    check(has(id) && ['png','webp'].some(ext=>name==='portraits/'+codes.get(id)+'01.'+ext),'invalid portrait mapping');
+    if (previous.portraits?.[id]===name) continue;
     const img = assetPath(assetsDir,name,{ '.png':'image/png','.webp':'image/webp' });
     check(img,'missing portrait');
     execFileSync('ffmpeg',['-v','error','-xerror','-i',img.file,'-frames:v','1','-f','null','-'],{timeout:10000});
@@ -159,8 +165,18 @@ async function main() {
   fs.mkdirSync(dir,{recursive:true});
   const source = await inspect(dir);
   const input = path.join(dir,'additions.json');
-  if (fs.existsSync(input))
-    console.log('published',publish(path.resolve(__dirname,'../../data'),root,source,read(input)));
+  const incoming = fs.existsSync(input) ? read(input) : {};
+  const data = path.resolve(__dirname,'../../data');
+  const wardrobe = new Map(source.racewear);
+  const catalog = read(path.join(data,'battle','model_manifest.json'));
+  for (const {character_id:id,chara_num_id:num} of catalog.characters) {
+    if (!wardrobe.has(num) || incoming.portraits?.[id]) continue;
+    const files = ['png','webp'].map(ext=>'portraits/'+wardrobe.get(num)+'.'+ext)
+      .filter(file=>fs.existsSync(path.join(root,file)));
+    check(files.length < 2,'duplicate portrait for '+num);
+    if (files.length) (incoming.portraits ??= {})[id]=files[0];
+  }
+  if (Object.keys(incoming).length) console.log('published',publish(data,root,source,incoming));
   else console.log('No additional site assets staged');
 }
 module.exports = { publish, inspect };

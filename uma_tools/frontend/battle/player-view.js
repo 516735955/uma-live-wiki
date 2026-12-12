@@ -38,7 +38,8 @@ export const playerPanels = `
     </template>
     <template v-else-if="player.panel==='card' && player.openCard">
       <article class="trainer-print" :style="{'--oshi':charInfo(player.openCard.oshi)?.main||'var(--turf)'}">
-        <img class="trainer-art" v-if="player.openCard.oshi" :src="player.art(player.openCard.oshi)" alt="">
+        <img class="trainer-art" v-if="player.art(player.openCard.oshi)" :src="player.art(player.openCard.oshi)" alt="">
+        <div v-else class="trainer-emblem"><img src="/uma_tools/img/battle/mark.svg" alt=""><b>{{gameText(charName(player.openCard.oshi))}}</b></div>
         <div class="print-brand"><img src="/uma_tools/img/battle/mark.svg" alt="">托雷纳听音挑战</div>
         <h2>{{player.openCard.nickname}}</h2>
         <img class="print-level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">

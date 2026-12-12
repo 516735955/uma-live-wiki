@@ -6,7 +6,7 @@
 
 ## 听音挑战资源
 
-`umamusume-battle-assets.timer` 每 6 小时核对语音、Live 和模型目录。服务只读取来源索引，媒体由站点素材库提供。目录减少、映射不清或素材校验失败时保留上一版增量。
+`umamusume-battle-assets.timer` 每 6 小时核对语音、Live 和模型目录。服务只读取来源索引，媒体由站点素材库提供。程序记录原版衣装对应的角色与衣装编号，自动检查本站已提供的 `portraits/衣装编号.png` 或 `.webp`。同一个编号只能有一张图。未列入来源索引的衣装可显式指定立绘映射。目录减少、映射不清或素材校验失败时保留上一版增量。
 
 素材与原清单采用相同的相对路径。将新增条目写入 `UMA_BATTLE_ASSETS_DIR/_manifests/additions.json`，仅包含本次新增的数组。键 `models`、`chara-voice`、`chara-solo`、`song` 分别与模型、语音、独唱、歌曲清单的行结构对应。原版衣装在 variant 中附上数字 `costumeId` 与正式名称 `originalLabel`。立绘的 `portraits` 字段按角色 ID 映射到 `portraits/角色编号01.png` 或同名 WebP。请使用未被在玩对局引用的新路径。
 

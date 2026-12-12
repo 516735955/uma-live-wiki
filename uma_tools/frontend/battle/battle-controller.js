@@ -171,9 +171,9 @@ export function useBattleController(root) {
   const arenaPetEl = ref(null);
   const trophyStageEl = ref(null);
   const vizCanvasEl = ref(null);
-  const guestCompanion = window.umaLobbyCompanion || 'specialweek';
+  const guestCompanion = window.umaLobbyCompanion || 'daringtact';
   const lobbyCompanion = computed(() => {
-    const preferred = userIdentity.value.favoriteCharacterId || 'specialweek';
+    const preferred = userIdentity.value.favoriteCharacterId || 'daringtact';
     return [preferred, guestCompanion].find(id => id && modelEntryFor(id)) ||
       modelCatalog.value[0]?.characterId || guestCompanion;
   });

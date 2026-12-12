@@ -835,7 +835,7 @@ function createStore(dataDir, options = {}) {
         if (!defaults.has(item.characterId) || item.raceLabel || raceOutfits.has(item.id)) defaults.set(item.characterId, item);
       }
       if (!defaults.size) return null;
-      const item = defaults.get(favorite) || defaults.get('specialweek') || defaults.values().next().value;
+      const item = defaults.get(favorite) || defaults.get('daringtact') || defaults.get('specialweek') || defaults.values().next().value;
       return { companionCharacterId: item.characterId, modelUrl: describeModel(item).assetUrl };
     },
     randomCharacter(excludeId) {

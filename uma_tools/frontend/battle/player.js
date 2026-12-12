@@ -13,7 +13,7 @@ export function titleOf(cfg, omitMode=false) {
 export function usePlayer(c, api) {
   const panel = ref('');
   const account = computed(() => c.userIdentity.value.kind === 'account');
-  const oshi = computed(() => c.userIdentity.value.favoriteCharacterId || c.lobbyCompanion.value);
+  const oshi = computed(() => c.userIdentity.value.favoriteCharacterId || 'daringtact');
   const openCard = ref(null);
   const result = ref(null);
   const history = ref([]);
@@ -72,9 +72,12 @@ export function usePlayer(c, api) {
     const a = c.charInfo(id);
     return [id,a?.zh,a?.ja,a?.en].some(t => String(t??'').toLowerCase().includes(search.value.trim().toLowerCase()));
   }));
+  // Only mapped racewear can identify a character on a card or export.
   function art(id) {
-    if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return '';
-    return c.charInfo(id)?.stand || (id === 'daringtact' ? '/uma_tools/img/daring_tact_stand_107501.png' : '/uma_official/'+id+'.png');
+    if (!id) id = 'daringtact';
+    if (id === 'daringtact') return '/uma_tools/img/daring_tact_stand_107501.png';
+    const url = '/api/battle/portrait?id=' + encodeURIComponent(id);
+    return c.charInfo(id)?.stand === url ? url : '';
   }
   const name = computed(() => c.userIdentity.value.nickname || '游客');
   const colors = computed(() => {
@@ -149,7 +152,7 @@ export function usePlayer(c, api) {
     closePreview();
     const turn=sharing;
     picture.value='wait';
-    const id=type==='card' ? row.oshi : oshi.value;
+    const id=type==='card' ? row.oshi || 'daringtact' : oshi.value;
     const role = c.charInfo(id);
     const base={art:art(id), color:role?.main, role:role?.zh, name:name.value, type};
     if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, rank:c.rankIconFor(row.level),
