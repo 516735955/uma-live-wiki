@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T04:31:17+00:00",
+  "generated_at": "2026-12-12T04:20:24+00:00",
   "coverage": {
     "songs": 1045,
     "versions": 2178,
@@ -263737,5 +263737,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "c5b8d8d286e0dea1d28c"
+  "build_id": "2e4e13d6118e37aefa45"
 }

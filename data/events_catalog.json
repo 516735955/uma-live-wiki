@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T04:31:17+00:00",
+  "generated_at": "2026-12-12T04:20:24+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -12,15 +12,15 @@
     }
   },
   "coverage": {
-    "events": 521,
+    "events": 523,
     "by_kind": {
       "concert": 49,
       "official_program": 273,
-      "onsite": 199
+      "onsite": 201
     },
     "by_mode": {
       "online": 274,
-      "onsite": 247
+      "onsite": 249
     },
     "official_programs": 256,
     "unresolved_cast_names": 0,
@@ -3068,7 +3068,7 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/winning-live.svg",
       "summary": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "source_time_text": "開場 16:30 開演 17:30 終演 18:30 ※終演時間はあくまでも目安になります",
+      "source_time_text": "開場 16:30 開演 17:30 終演 18:30",
       "image_source": {
         "kind": "fallback_pending_artwork",
         "url": "https://umamusume.lantis.jp/live/1432/",
@@ -3612,7 +3612,7 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
-      "source_time_text": "開場 18:00 開演 19:00 終演 22:00",
+      "source_time_text": "開場 18:00 開演 19:00 終演 22:00 ※終演時間はあくまでも目安になります",
       "id_aliases": [
         "eventernote-2027-01-20"
       ],
@@ -4163,7 +4163,7 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
-      "source_time_text": "開場 18:00 開演 19:00 終演 22:00",
+      "source_time_text": "開場 18:00 開演 19:00 終演 22:00 ※終演時間はあくまでも目安になります",
       "id_aliases": [
         "eventernote-2027-01-19"
       ],
@@ -4278,6 +4278,176 @@
       "summary_ja": "",
       "title_zh": "第10回桃色歌合战",
       "localization_state": "complete"
+    },
+    {
+      "id": "eventernote-2026-12-27",
+      "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)",
+      "date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "kind": "onsite",
+      "mode": "onsite",
+      "series_id": "",
+      "venue": "中山赛马场",
+      "cast_status": "verified",
+      "cast": [
+        {
+          "voice_actor_id": "va-0177",
+          "name": "香里有佐",
+          "character_id": "efforia",
+          "role": "乐透心",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/503636",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/503636"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0149",
+          "name": "华成结",
+          "character_id": "titleholder",
+          "role": "领衔",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/503636",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/503636"
+            }
+          ]
+        }
+      ],
+      "character_ids": [],
+      "sessions": [],
+      "media": [],
+      "sources": [
+        {
+          "kind": "eventernote",
+          "label": "Eventernote",
+          "url": "https://www.eventernote.com/events/503636"
+        }
+      ],
+      "legacy_url": "",
+      "image": "https://eventernote.s3.amazonaws.com/images/events/503636_s.jpg",
+      "summary": "",
+      "source_time_text": "開場 - 開演 - 終演 - ※終演時間はあくまでも目安になります",
+      "title_aliases": [
+        "ウマ娘 プリティーダービー×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)"
+      ],
+      "id_aliases": [],
+      "legacy_aliases": [],
+      "setlist_status": "none",
+      "venue_raw": "中山競馬場",
+      "venue_id": "venue-中山競馬場",
+      "venue_zh": "中山赛马场",
+      "venue_ja": "中山競馬場",
+      "venue_city": "船桥",
+      "venue_country": "日本",
+      "venue_aliases": [
+        "中山競馬場",
+        "中山赛马场"
+      ],
+      "venue_sources": [
+        {
+          "kind": "venue_directory",
+          "url": "https://www.eventernote.com/places/913"
+        }
+      ],
+      "title_ja": "ウマ娘 プリティーダービー×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)",
+      "summary_ja": "",
+      "localization_state": "pending",
+      "title_zh": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)"
+    },
+    {
+      "id": "eventernote-2026-12-26",
+      "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)",
+      "date": "2026-12-26",
+      "end_date": "2026-12-26",
+      "kind": "onsite",
+      "mode": "onsite",
+      "series_id": "",
+      "venue": "中山赛马场",
+      "cast_status": "verified",
+      "cast": [
+        {
+          "voice_actor_id": "va-0154",
+          "name": "藤野彩水",
+          "character_id": "eishinflash",
+          "role": "荣进闪耀",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/503635",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/503635"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0147",
+          "name": "菊池友莉菜",
+          "character_id": "rosekingdom",
+          "role": "玫瑰帝国",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/503635",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/503635"
+            }
+          ]
+        }
+      ],
+      "character_ids": [],
+      "sessions": [],
+      "media": [],
+      "sources": [
+        {
+          "kind": "eventernote",
+          "label": "Eventernote",
+          "url": "https://www.eventernote.com/events/503635"
+        }
+      ],
+      "legacy_url": "",
+      "image": "https://eventernote.s3.amazonaws.com/images/events/503635_s.jpg",
+      "summary": "",
+      "source_time_text": "開場 - 開演 - 終演 - ※終演時間はあくまでも目安になります",
+      "title_aliases": [
+        "ウマ娘 プリティーダービー×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)"
+      ],
+      "id_aliases": [],
+      "legacy_aliases": [],
+      "setlist_status": "none",
+      "venue_raw": "中山競馬場",
+      "venue_id": "venue-中山競馬場",
+      "venue_zh": "中山赛马场",
+      "venue_ja": "中山競馬場",
+      "venue_city": "船桥",
+      "venue_country": "日本",
+      "venue_aliases": [
+        "中山競馬場",
+        "中山赛马场"
+      ],
+      "venue_sources": [
+        {
+          "kind": "venue_directory",
+          "url": "https://www.eventernote.com/places/913"
+        }
+      ],
+      "title_ja": "ウマ娘 プリティーダービー×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)",
+      "summary_ja": "",
+      "localization_state": "pending",
+      "title_zh": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)"
     },
     {
       "id": "eventernote-2026-12-12",
@@ -192632,5 +192802,5 @@
       "localization_state": "zh_only"
     }
   ],
-  "build_id": "c5b8d8d286e0dea1d28c"
+  "build_id": "2e4e13d6118e37aefa45"
 }

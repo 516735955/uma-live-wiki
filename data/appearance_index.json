@@ -75812,6 +75812,17 @@
     "va-0147": {
       "events": [
         {
+          "event_id": "eventernote-2026-12-26",
+          "date": "2026-12-26",
+          "end_date": "2026-12-26",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)",
+          "kind": "onsite",
+          "series_id": "",
+          "evidence": [
+            "eventernote"
+          ]
+        },
+        {
           "event_id": "eventernote-2026-11-21",
           "date": "2026-11-21",
           "end_date": "2026-11-21",
@@ -76884,6 +76895,17 @@
     },
     "va-0149": {
       "events": [
+        {
+          "event_id": "eventernote-2026-12-27",
+          "date": "2026-12-27",
+          "end_date": "2026-12-27",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)",
+          "kind": "onsite",
+          "series_id": "",
+          "evidence": [
+            "eventernote"
+          ]
+        },
         {
           "event_id": "eventernote-2026-11-07",
           "date": "2026-11-07",
@@ -79212,6 +79234,17 @@
     },
     "va-0154": {
       "events": [
+        {
+          "event_id": "eventernote-2026-12-26",
+          "date": "2026-12-26",
+          "end_date": "2026-12-26",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)",
+          "kind": "onsite",
+          "series_id": "",
+          "evidence": [
+            "eventernote"
+          ]
+        },
         {
           "event_id": "sokosoko-paka-live-tv-056",
           "date": "2026-10-30",
@@ -91295,6 +91328,17 @@
     },
     "va-0177": {
       "events": [
+        {
+          "event_id": "eventernote-2026-12-27",
+          "date": "2026-12-27",
+          "end_date": "2026-12-27",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)",
+          "kind": "onsite",
+          "series_id": "",
+          "evidence": [
+            "eventernote"
+          ]
+        },
         {
           "event_id": "eventernote-2026-11-07",
           "date": "2026-11-07",
@@ -131993,6 +132037,14 @@
     },
     "eishinflash": {
       "events": [
+        {
+          "event_id": "eventernote-2026-12-26",
+          "date": "2026-12-26",
+          "end_date": "2026-12-26",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)",
+          "kind": "onsite",
+          "series_id": ""
+        },
         {
           "event_id": "pakatube-20261031-gang-beasts",
           "date": "2026-10-31",
@@ -185447,6 +185499,14 @@
     "rosekingdom": {
       "events": [
         {
+          "event_id": "eventernote-2026-12-26",
+          "date": "2026-12-26",
+          "end_date": "2026-12-26",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)",
+          "kind": "onsite",
+          "series_id": ""
+        },
+        {
           "event_id": "eventernote-2026-11-21",
           "date": "2026-11-21",
           "end_date": "2026-11-21",
@@ -185853,6 +185913,14 @@
     "efforia": {
       "events": [
         {
+          "event_id": "eventernote-2026-12-27",
+          "date": "2026-12-27",
+          "end_date": "2026-12-27",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)",
+          "kind": "onsite",
+          "series_id": ""
+        },
+        {
           "event_id": "eventernote-2026-11-07",
           "date": "2026-11-07",
           "end_date": "2026-11-07",
@@ -185926,6 +185994,14 @@
     },
     "titleholder": {
       "events": [
+        {
+          "event_id": "eventernote-2026-12-27",
+          "date": "2026-12-27",
+          "end_date": "2026-12-27",
+          "title": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月27日)",
+          "kind": "onsite",
+          "series_id": ""
+        },
         {
           "event_id": "eventernote-2026-11-07",
           "date": "2026-11-07",
@@ -188721,6 +188797,6 @@
     }
   },
   "unresolved_cast": [],
-  "generated_at": "2026-12-11T04:31:17+00:00",
-  "build_id": "c5b8d8d286e0dea1d28c"
+  "generated_at": "2026-12-12T04:20:24+00:00",
+  "build_id": "2e4e13d6118e37aefa45"
 }

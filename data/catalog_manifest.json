@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "build_id": "c5b8d8d286e0dea1d28c",
-  "generated_at": "2026-12-11T04:31:17+00:00",
+  "build_id": "2e4e13d6118e37aefa45",
+  "generated_at": "2026-12-12T04:20:24+00:00",
   "home_stats": {
     "songs": 1045,
     "albums": 118,
@@ -9,7 +9,7 @@
     "performances": 48,
     "characters": 191,
     "voiceActors": 197,
-    "events": 456
+    "events": 458
   },
   "files": {
     "events": "/data/events_catalog.json",
