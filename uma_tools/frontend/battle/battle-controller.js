@@ -360,7 +360,7 @@ export function useBattleController(root) {
     }, { cur: 0, max: 0 }).max;
     const maxSec = Math.max(cfg.timeLimit, ...roundHistory.value.map(r => (r.elapsedMs || 0) / 1000));
     return {
-      title: `${modeLabel} · ${playLabel}`,
+      title: `${modeLabel} ${playLabel}`,
       nickname: run.value.nickname || userIdentity.value.nickname || '游客',
       dateText: new Date(run.value.finishedAt ?? Date.now()).toLocaleDateString('zh-CN'),
       score: run.value.score,
@@ -369,7 +369,7 @@ export function useBattleController(root) {
       played: run.value.played,
       accuracy: rated.accuracy,
       averageMs: rated.averageMs,
-      bestStreak,
+      bestStreak, personalBest: run.value.personalBest,
       maxSec,
       ratingLevel: practiceMode.value ? '' : rated.level,
       ratingIndex: rated.index,

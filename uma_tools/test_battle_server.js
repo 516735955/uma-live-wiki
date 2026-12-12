@@ -342,8 +342,8 @@ async function testRoutesAndPools(recordedSongs) {
     relations: [
       { kind: 'character', id: 'c' + suffix, label: '角色' + suffix, avatar: '/avatars/c' + suffix + '.png' },
       { kind: 'voice', id: 'va1', label: '声优' },
-      { kind: 'song', id: 's' + suffix, label: '歌曲详情 ↗' },
-      { kind: 'album', id: 'album1', label: '专辑详情 ↗' },
+      { kind: 'song', id: 's' + suffix, label: '歌曲详情' },
+      { kind: 'album', id: 'album1', label: '专辑详情' },
     ],
   };
   if (lastResult.detail.cover_preview) expectedSongDetail.cover_preview = lastResult.detail.cover_preview;

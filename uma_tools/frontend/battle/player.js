@@ -3,11 +3,11 @@ import { rateListening } from './rating-and-achievements.js';
 
 const { ref, reactive, computed, watch, onBeforeUnmount } = Vue;
 const game = '托雷纳听音挑战';
-export function titleOf(cfg) {
+export function titleOf(cfg, omitMode=false) {
   if (!cfg) return game;
   const mode = { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
   const play = { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
-  return [mode, play, cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':'四选一'].filter(Boolean).join(' · ');
+  return [!omitMode && mode, play, cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':'四选一'].filter(Boolean).join(' ');
 }
 
 export function usePlayer(c, api) {
@@ -150,19 +150,20 @@ export function usePlayer(c, api) {
     const turn=sharing;
     picture.value='wait';
     const id=type==='card' ? row.oshi : oshi.value;
-    const base={art:art(id), color:c.charInfo(id)?.main, name:name.value, note:game};
+    const role = c.charInfo(id);
+    const base={art:art(id), color:role?.main, role:role?.zh, name:name.value, type};
     if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, rank:c.rankIconFor(row.level),
       headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
-      detail:row.badges.map(badgeName).join('   ·   ') || game, note:row.result ? row.result.score+' 分' : game});
-    if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,detail:row.target+' / '+row.target});
+      badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score});
+    if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,detail:row.target+' / '+row.target, rank:'/uma_tools/img/battle/cup.svg'});
     if(type==='invite') Object.assign(base,{title:'冲线赛',headline:row.code, sub:'房间号', invite:row.code,
-      detail:titleOf(row.config)+' · '+row.config.count+'题'});
+      detail:titleOf(row.config)+' '+row.config.count+'题'});
     if(type==='match') {
       if(row.kind==='room') Object.assign(base,{ title:'冲线赛',headline:headline(row),sub:titleOf(row.config),
-        note:row.lanes.map(l=>l.name+'  '+Math.round(l.meters)+'m').join('  /  '),rounds:row.rounds });
+        lanes:row.lanes,rounds:row.rounds });
       else Object.assign(base,{title:row.title || titleOf(row.config), headline:headline(row),
         sub:row.practice?'不计时练习':row.score+' 分',rank:row.rankIconUrl || (row.correctElapsedMs!=null && c.rankIconFor(rateListening({...row,...row.config}).level)),
-        rounds:row.rounds, note:row.dateText || date(row.finishedAt)});
+        rounds:row.rounds, note:row.dateText || date(row.finishedAt), streak:row.bestStreak, personalBest:row.personalBest});
     }
     try {
       const url=await poster(base);

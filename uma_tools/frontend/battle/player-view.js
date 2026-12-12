@@ -2,7 +2,7 @@ export const playerPanels = `
 <div v-if="player.panel" class="bg-modal-mask player-mask" @click.self="player.close">
   <section class="player-sheet" role="dialog" aria-modal="true">
     <header>
-      <button v-if="player.panel==='match'" @click="player.panel='history'" aria-label="返回历史战绩">‹</button>
+      <button v-if="player.panel==='match'" @click="player.panel='history'" class="history-back" aria-label="返回历史战绩">返回</button>
       <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
@@ -58,9 +58,9 @@ export const playerPanels = `
     <template v-else-if="player.panel==='history'">
       <div v-if="!player.history.length" class="bg-empty">暂无战绩</div>
       <button class="past-match" v-for="item in player.history" :key="item.runId" @click="player.detail(item.runId)">
-        <span><b>{{item.kind==='room'?'联机 · ':''}}{{player.titleOf(item.config)}}</b>
+        <span><b>{{item.kind==='room'?'联机 ':''}}{{player.titleOf(item.config)}}</b>
           <small>{{player.date(item.finishedAt)}}　{{item.personalBest?'个人最佳':''}}</small></span>
-        <strong>{{player.headline(item)}}</strong><span>›</span>
+        <strong>{{player.headline(item)}}</strong>
       </button>
       <button class="bg-btn-soft" v-if="player.more" @click="player.recent(true)">加载更多</button>
     </template>
@@ -74,8 +74,8 @@ export const playerPanels = `
       </div>
       <div class="past-round" v-for="r in player.result.rounds" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
-        <span>{{r.expected?.map(a=>a.label).join(' · ')||'—'}}
-          <small v-if="!r.correct">{{r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join(' · ')}}</small>
+        <span>{{gameText(r.expected?.map(a=>a.label).join('、')||'—')}}
+          <small v-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join('、'))}}</small>
         </span><span>{{(r.elapsedMs/1000).toFixed(1)}}秒</span>
       </div>
     </template>

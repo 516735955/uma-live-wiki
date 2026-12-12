@@ -711,8 +711,8 @@ function createStore(dataDir, options = {}) {
       if (row.voice_actor_id) links.set('voice:' + row.voice_actor_id, { kind: 'voice', id: row.voice_actor_id,
         label: row.voice_actor_name, avatar: row.voice_actor_avatar });
     }
-    if (songId) links.set('song:' + songId, { kind: 'song', id: songId, label: '歌曲详情 ↗' });
-    if (albumId) links.set('album:' + albumId, { kind: 'album', id: albumId, label: '专辑详情 ↗' });
+    if (songId) links.set('song:' + songId, { kind: 'song', id: songId, label: '歌曲详情' });
+    if (albumId) links.set('album:' + albumId, { kind: 'album', id: albumId, label: '专辑详情' });
     return [...links.values()];
   }
   function summarizePool(mode, fullSongs = false) {

@@ -98,6 +98,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .player-sheet header h2 {font-size:19px;margin:0}
 .player-sheet header button,.poster-preview>button {width:38px;height:38px;cursor:pointer;border-radius:50%;border:0;color:var(--ink-1);background:var(--bg-card-2);font-size:24px}
 .player-close {margin-left:auto}
+.player-sheet header button.history-back {border-radius:12px;font-size:14px;font-weight:700;width:auto;padding:0 12px}
+.rank-toggle svg {vertical-align:-3px;margin-right:4px}
+.rank-toggle[aria-expanded="true"] {border-color:var(--turf)}
+.bg-honor-filter-bar select {appearance:none;-webkit-appearance:none;text-align:center;cursor:pointer}
+.bg-honor-filter-bar select:focus {border-color:var(--turf)}
+.bg-honor-filter-bar select,.bg-honor-filter-bar option {font-weight:600}
 .player-sheet .bg-input,.player-sheet>.bg-btn-primary {width:100%}
 .player-actions {margin-block:12px;flex-wrap:wrap}
 .player-actions>button {flex:1 0 auto;width:auto}

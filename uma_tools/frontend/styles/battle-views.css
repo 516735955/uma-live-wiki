@@ -1,4 +1,4 @@
-/* 托雷纳听音挑战 · 2026 分页视图与双端响应式（电脑宽屏 + 真实手机竖屏） */
+/* 托雷纳听音挑战 页面布局 */
 
 /* ==================== MULTIPLAYER LOBBY ==================== */
 .bg-multi-grid {
@@ -842,16 +842,8 @@
 .bg-review-row:hover { border-color: var(--edge-strong); }
 .bg-review-row.bad { border-color: var(--bad-soft); background: var(--bad-soft); }
 .bg-review-row .bg-rv-time { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
-.bg-rv-top-line::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  flex: none;
-  border-right: 2px solid var(--ink-2);
-  border-bottom: 2px solid var(--ink-2);
-  transform: rotate(45deg) translate(-2px,-2px);
-}
-.bg-review-row.expanded .bg-rv-top-line::after { transform: rotate(225deg); }
+.bg-rv-top-line::after {content:"+";color:var(--ink-2);font-size:19px;line-height:1}
+.bg-review-row.expanded .bg-rv-top-line::after {content:"−"}
 .bg-review-row:not(.expanded) .bg-rv-expand-body { display: none; }
 
 .bg-rv-top-line {

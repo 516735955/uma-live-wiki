@@ -3,6 +3,59 @@
 const assert = require('node:assert/strict');
 const { chromium, webkit } = require('playwright');
 
+// CSS viewport sizes, including portrait and landscape tablets and a short browser window.
+async function checkLayouts(browser) {
+  const base = process.env.UMA_LAYOUT_BASE || 'http://localhost:' + (process.argv[2] || '49262');
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(base + '/zh-Hans/music/battle', { waitUntil: 'domcontentloaded' });
+  await page.locator('.bg-launch-cta').waitFor();
+  await page.locator('.bg-stage-loading').waitFor({ state: 'hidden' });
+  await page.evaluate(() => document.fonts.ready);
+  const button = name => page.locator('.bg-tabs').getByText(name, { exact: true });
+  async function measure(label) {
+    const problems = await page.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const result = [];
+      if (document.documentElement.scrollWidth > innerWidth) result.push('viewport');
+      if (/[\u00b7\u2190-\u21ff\u2794-\u27bf]/u.test(document.body.innerText)) result.push('symbols');
+      for (const el of document.querySelectorAll('.bg-seg button, .bg-tabs button, .bg-launch-cta, .rank-toggle, .bg-hero-switch button, .bg-table td')) {
+        if (el.clientWidth && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) {
+          result.push(el.className + ' ' + el.innerText.slice(0, 16));
+        }
+      }
+      return result;
+    });
+    if (problems.length) errors.push([label, problems]);
+  }
+  for (const [width, height] of [[360,780],[360,800],[384,832],[390,844],[393,873],[414,896],[420,800],
+    [601,1007],[768,1024],[810,1080],[820,1180],[1024,768],[1280,800],[1280,720],
+    [1366,768],[1440,900],[1536,864],[1920,1080],[2560,1440],[2560,1600]]) {
+    await page.setViewportSize({width, height});
+    await button('单人').click();
+    await page.getByText('猜角色', {exact:true}).first().click();
+    const label = width + 'x' + height;
+    const bounds = () => page.evaluate(() => ['.bg-console-card', '.bg-launch-cta'].flatMap(s => {
+      const {width, height, x, y} = document.querySelector(s).getBoundingClientRect();
+      return [width,height,x,y];
+    }));
+    await measure(label + ' 猜角色');
+    const before = await bounds();
+    await page.getByText('猜歌曲', {exact:true}).first().click();
+    await measure(label + ' 猜歌曲');
+    const after = await bounds();
+    if (before.some((v,i) => Math.abs(v-after[i])>1)) errors.push([label, before, after]);
+    for (const tab of ['联机','排行','荣誉展台']) {
+      await button(tab).click();
+      await measure(label + ' ' + tab);
+    }
+  }
+  await page.close();
+  assert.deepEqual(errors, []);
+  console.log('20 viewport sizes passed, including mode switch and four lobby tabs');
+}
+
 async function check(browser, width, height, count = 1) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
   await page.addInitScript(() => {
@@ -124,6 +177,7 @@ async function checkRoom(browser) {
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || undefined, args: ['--mute-audio'] });
   try {
+    if (process.argv.includes('--layouts')) return await checkLayouts(browser);
     await check(browser, 1440, 900);
     await check(browser, 390, 844);
     if (process.argv.includes('--room')) await checkRoom(browser);

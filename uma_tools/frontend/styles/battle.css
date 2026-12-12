@@ -1,4 +1,4 @@
-/* 托雷纳听音挑战 · 2026 优雅克制主视觉架构（对齐 ?hero=daring-tact） */
+/* 托雷纳听音挑战 */
 
 .bg-app {
   position: relative;
@@ -488,7 +488,7 @@ html[data-theme="dark"] .bg-btn-primary {
 .bg-hero-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-bottom: 2px solid var(--edge);
+  box-shadow: inset 0 -2px var(--edge);
 }
 .bg-hero-switch button {
   position: relative;
@@ -504,7 +504,7 @@ html[data-theme="dark"] .bg-btn-primary {
 .bg-hero-switch button.active::after {
   content: "";
   position: absolute;
-  inset: auto 0 -2px;
+  inset: auto 0 0;
   height: 4px;
   border-radius: 4px;
   background: var(--turf);
@@ -634,18 +634,6 @@ html[data-theme="dark"] .bg-console-card .bg-play-card.active svg { color: var(-
   letter-spacing: .08em;
   overflow: hidden;
 }
-.bg-launch-cta::after {
-  content: "";
-  display: inline-block;
-  width: 15px;
-  height: 15px;
-  background: currentColor;
-  clip-path: polygon(0 0, 28% 0, 60% 50%, 28% 100%, 0 100%, 32% 50%, 0 0, 40% 0, 68% 0, 100% 50%, 68% 100%, 40% 100%, 72% 50%, 40% 0);
-  margin-left: 10px;
-  vertical-align: middle;
-  transition: transform .2s var(--ease-uma);
-}
-.bg-launch-cta:hover::after { transform: translateX(5px); }
 .bg-console-card button:not(.bg-launch-cta):hover { outline: 1px solid var(--edge-accent); outline-offset: -1px; }
 
 .bg-oshi-stage, .bg-arena-pet {

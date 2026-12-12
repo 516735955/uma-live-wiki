@@ -1,3 +1,6 @@
+export function gameText(value) {
+  return String(value ?? '').replace(/[\u00b7\u2190-\u21ff\u2794-\u27bf]/gu, ' ').trim();
+}
 const kinds = ['character', 'voice', 'song', 'album'];
 
 export function relationEntries(detail) {
@@ -6,6 +9,7 @@ export function relationEntries(detail) {
 }
 
 export const BattleRelations = {
+  methods: { gameText },
   props: { detail: Object },
   emits: ['open'],
   computed: {
@@ -26,7 +30,7 @@ export const BattleRelations = {
       <div v-for="row in rows" :key="row[0].kind + ':' + row[0].id" class="bg-character-link-row">
         <button v-for="entry in row" :key="entry.kind + ':' + entry.id" type="button" class="bg-chip"
           @click="$emit('open', entry.kind, entry.id)">
-          <img v-if="entry.avatar" :src="entry.avatar" alt="">{{ entry.label }}
+          <img v-if="entry.avatar" :src="entry.avatar" alt="">{{ gameText(entry.label) }}
         </button>
       </div>
     </div>`,
