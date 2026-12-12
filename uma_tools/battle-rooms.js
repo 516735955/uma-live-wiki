@@ -184,7 +184,7 @@ function createRooms({ store, guard, now }) {
 
   function addBot(room, character) {
     if (botEntry(room)) return;
-    if (players(room).length >= room.capacity || room.members.size >= 4) fail(409, 'room_closed_or_full');
+    if (players(room).length !== 1 || room.members.size >= 4) fail(409, 'room_closed_or_full');
     const identity = character ?? pickBot(room);
     room.practice = true;
     room.ranked = false;

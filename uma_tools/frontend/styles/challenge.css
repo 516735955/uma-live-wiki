@@ -352,7 +352,12 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
  .is-grid-room:not(.is-gate) .bg-room-btns,.is-grid-room:not(.is-gate) .bg-rule-pill,.is-grid-room:not(.is-gate) .bg-turf-lane {display:none}
  .room-lineup {height:clamp(115px,42cqh,205px)}
  .is-grid-room .bg-gate-seats {gap:4px}
- .is-grid-room .bg-seat-info {display:flex;gap:6px;align-items:center}
+ .is-grid-room .bg-seat-info {display:flex;flex-direction:row;gap:6px;align-items:center;justify-content:space-between}
+ .is-grid-room.is-gate .bg-seat-card {padding:3px 8px;min-height:34px}
+ .is-grid-room.is-gate .bg-seat-dot,.is-grid-room.is-gate .bg-seat-av,.is-grid-room.is-gate .bg-seat-plus {width:26px;height:26px;font-size:13px}
+ .is-grid-room.is-gate .bg-room-top {padding:8px 12px;gap:6px}
+ .is-grid-room.is-gate .bg-room-wait .bg-btn-primary {min-height:38px;height:38px;padding-block:5px}
+ .is-grid-room.is-gate .bg-seat-info strong {min-width:0}
  .is-grid-room .bg-seat-sub {white-space:nowrap}
 }
 

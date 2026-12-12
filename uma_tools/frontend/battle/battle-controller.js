@@ -173,7 +173,8 @@ export function useBattleController(root) {
   const vizCanvasEl = ref(null);
   const guestCompanion = window.umaLobbyCompanion || 'daringtact';
   const lobbyCompanion = computed(() => {
-    const preferred = userIdentity.value.favoriteCharacterId || 'daringtact';
+    if (userIdentity.value.favoriteCharacterId) return userIdentity.value.favoriteCharacterId;
+    const preferred = 'daringtact';
     return [preferred, guestCompanion].find(id => id && modelEntryFor(id)) ||
       modelCatalog.value[0]?.characterId || guestCompanion;
   });
@@ -507,7 +508,11 @@ export function useBattleController(root) {
     if (!target?.isConnected || !modelCatalog.value.length) return;
     const ticket = ++actorRequest;
     const spec = petSpecFor(id || lobbyCompanion.value, expression, animation);
-    if (!spec) return;
+    if (!spec) {
+      petStage?.clearActors();
+      activePetCharId.value = null;
+      return;
+    }
     if (!petStage) {
       let timeout;
       const module = await Promise.race([
@@ -1709,7 +1714,7 @@ export function useBattleController(root) {
     stageProgress, unlockedAchievements}, api);
   return {
     player, outfits, selectedOutfit, dress, achStatus, rankFiltersOpen, multiPanel,
-    hasStage: computed(() => modelCatalog.value.length > 0 && !stageError.value),
+    hasStage: computed(() => !stageError.value && (screen.value === 'lobby' ? outfits(lobbyCompanion.value).length > 0 : modelCatalog.value.length > 0)),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
     splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
