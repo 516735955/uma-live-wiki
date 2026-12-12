@@ -3,16 +3,16 @@ export const playerPanels = `
   <section class="player-sheet" role="dialog" aria-modal="true">
     <header>
       <button v-if="player.panel==='match'" @click="player.panel='history'" class="history-back" aria-label="返回历史战绩">返回</button>
-      <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
+      <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择自推',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
     <div v-if="player.busy" role="status" class="player-wait">加载中...</div>
     <button v-else-if="player.failed" class="bg-btn-soft" @click="player.retry">重试</button>
-    <template v-else-if="player.panel==='roster'">
+    <template v-else-if="player.panel==='roster' || player.panel==='guestFavorite'">
       <input class="bg-input" v-model="player.search" type="search" placeholder="搜索角色" aria-label="搜索角色">
-      <div class="player-roster">
-        <button v-for="id in player.roster" :key="id" :class="{chosen:id===showcaseCharacterId}"
-          @click="selectShowcaseCharacter(id);player.close()" @focus="preloadCharacter(id)">
+      <div class="player-roster" :class="{'guest-roster':player.panel==='guestFavorite'}">
+        <button v-for="id in player.roster" :key="id" :class="{chosen:id===(player.panel==='guestFavorite'?guestFavoriteDraft:showcaseCharacterId)}"
+          @click="player.panel==='guestFavorite' ? (guestFavoriteDraft=id) : selectShowcaseCharacter(id);player.close()" @focus="player.panel==='roster' && preloadCharacter(id)">
           <img :src="charInfo(id)?.av" alt="" loading="lazy"><span>{{gameText(charName(id))}}</span>
         </button>
       </div>
@@ -87,7 +87,6 @@ export const playerPanels = `
 <div v-if="player.picture" class="poster-preview" role="dialog" aria-label="分享" @click.self="player.closePreview">
   <button aria-label="关闭预览" @click="player.closePreview">×</button>
   <span v-if="player.picture==='wait'">加载中...</span>
-  <span v-else-if="player.picture==='missing'">缺少决胜服立绘</span>
   <span v-else-if="player.picture==='error'">请重新分享</span>
   <template v-else>
     <img :src="player.picture" alt="托雷纳听音挑战分享海报">

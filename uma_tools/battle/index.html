@@ -20,7 +20,9 @@
     let entry = null;
     try { entry = JSON.parse(document.getElementById('uma-battle-entry')?.textContent || 'null'); } catch (_) {}
     window.umaLobbyCompanion = entry?.companionCharacterId;
-    if (!rankOnly && entry?.modelUrl) {
+    let preferred;
+    try { preferred = JSON.parse(localStorage.getItem('uma.battle.profile.v1'))?.guestFavorite; } catch {}
+    if (!rankOnly && entry?.modelUrl && (!preferred || preferred === entry.companionCharacterId)) {
       import('/uma_tools/frontend/battle/asset-cache.js')
         .then(({ prefetchBattleAsset }) => prefetchBattleAsset(entry.modelUrl, {
           priority: 'high', signal: AbortSignal.timeout(35000)

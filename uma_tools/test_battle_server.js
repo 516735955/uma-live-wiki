@@ -683,13 +683,15 @@ async function openSse(who, code, id, route) {
 
 async function testRace() {
   const host = client(), guest = client(), fan = client(), outsider = client();
-  const room = await host.request('rooms/create', { kind: 'race', mode: 'chara-voice', capacity: 2, nickname: '房主' });
+  const room = await host.request('rooms/create', { kind: 'race', mode: 'chara-voice', capacity: 2, nickname: '房主', guestFavorite: 'c1' });
+  assert.equal(room.lanes[0].characterId, 'c1');
   assert.equal((await outsider.request('rooms')).rooms.some(entry => entry.code === room.code), true);
   await action(host, room.code, 'open', { open: false });
   await guest.request('rooms/join', { room: room.code }, 409);
   await action(host, room.code, 'configure', { listed: false, open: true });
   assert.equal((await outsider.request('rooms')).rooms.some(entry => entry.code === room.code), false);
-  const peer = await guest.request('rooms/join', { room: room.code, nickname: '选手' });
+  const peer = await guest.request('rooms/join', { room: room.code, nickname: '选手', guestFavorite: 'c2' });
+  assert.equal(peer.lanes.find(lane => lane.name === '选手')?.favoriteCharacterId, 'c2');
   assert.ok(peer.lanes.every(lane => charactersById.has(lane.characterId)));
   const spectator = await fan.request('rooms/join', { room: room.code, spectator: true });
   assert.equal(spectator.spectators, 1);
@@ -1035,7 +1037,7 @@ async function checkSignedInAccount(who, auth) {
   const favoriteModel = (await who.request('bootstrap')).models.find(row => row.characterId === 'c1');
   assert.equal(entryJson.companionCharacterId, 'c1');
   assert.equal(entryJson.modelUrl, favoriteModel.assetUrl);
-  const room = await who.request('rooms/create', {});
+  const room = await who.request('rooms/create', { guestFavorite: 'c2' });
   assert.equal(room.lanes[0].favoriteCharacterId, 'c1');
   assert.equal(room.lanes[0].avatarUrl, '/avatars/c1.png');
   await action(who, room.code, 'leave', {});
@@ -1113,7 +1115,7 @@ async function testAlgorithms() {
       return { account_id: id, stats: { correct: 7 }, confusion: profile.confusion };
     } } };
   const identity = new BattleIdentityAdapter(identityOptions);
-  await identity.setNickname(' 耳力 ');
+  await identity.setNickname(' 耳力 ', 'c2');
   identity.save(profile);
   const local = identity.load();
   identity.openAccount();
@@ -1123,8 +1125,10 @@ async function testAlgorithms() {
   assert.ok(syncs.every(id => id === '77'));
   assert.equal(local.stats.correct, 7);
   assert.equal(identity.identity().avatarUrl, '/avatar.png');
+  assert.equal(identity.identity().favoriteCharacterId, 'c1');
   accountState.user = null;
   assert.equal(local.nickname, '耳力');
+  assert.equal(identity.identity().favoriteCharacterId, 'c2');
   identity.save({ stats: { correct: 3 } });
   accountState.user = { id: 77 };
   await identity.flush();

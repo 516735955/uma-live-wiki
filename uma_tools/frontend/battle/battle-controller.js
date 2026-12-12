@@ -270,7 +270,7 @@ export function useBattleController(root) {
   const {
     roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
-    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname,
+    spectatorMuted, roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
   } = roomCtrl;
@@ -1723,7 +1723,7 @@ export function useBattleController(root) {
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
     roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
-    roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname, rankQuery, rankRows, rankLoading, rankError, roomReady,
+    roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,
     toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken, replayRound,

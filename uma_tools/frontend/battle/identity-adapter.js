@@ -6,7 +6,7 @@ const shared = ['achievements', 'collection', 'confusion', 'best', 'stats'];
 const fields = [...shared, 'nickname', 'mistakes', 'stageModel'];
 const copy = value => JSON.parse(JSON.stringify(value));
 const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, copy(value[key])]));
-const blank = () => ({ nickname: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
+const blank = () => ({ nickname: '', guestFavorite: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
   stageModel: null, best: {}, stats: {} });
 import { nicknamePattern } from '../nickname.js';
 
@@ -33,6 +33,7 @@ export class BattleIdentityAdapter {
         try {
           const saved = JSON.parse(this.storage?.getItem(storageKey) || '{}');
           if (typeof saved.nickname === 'string' && nicknamePattern.test(saved.nickname)) this.profile.nickname = saved.nickname;
+          if (typeof saved.guestFavorite === 'string' && /^[a-z0-9_-]{1,64}$/i.test(saved.guestFavorite)) this.profile.guestFavorite = saved.guestFavorite;
         } catch { /* A guest can play without local storage. */ }
       }
     }, { immediate: true, flush: 'sync' });
@@ -55,7 +56,7 @@ export class BattleIdentityAdapter {
       guest_id: server.guest_id ?? null,
       nickname: user?.gameNickname || user?.nickname || this.profile.nickname,
       accountNickname: user?.nickname || '', gameNickname: user?.gameNickname || '',
-      avatarUrl: user?.avatar ?? '', favoriteCharacterId: user?.oshi?.id ?? null,
+      avatarUrl: user?.avatar ?? '', favoriteCharacterId: user ? user.oshi?.id ?? null : this.profile.guestFavorite || null,
       accountAvailable: this.account.enabled,
     };
   }
@@ -69,13 +70,14 @@ export class BattleIdentityAdapter {
       this.epoch++;
       Object.assign(this.profile, pick(changes,fields));
     } else if (Object.hasOwn(changes,'nickname')) {
-      this.profile.nickname = changes.nickname;
-      try { this.storage?.setItem(storageKey, JSON.stringify({ nickname: changes.nickname })); } catch {}
+      const { nickname, guestFavorite = this.profile.guestFavorite } = changes;
+      Object.assign(this.profile, { nickname, guestFavorite });
+      try { this.storage?.setItem(storageKey, JSON.stringify({ nickname, guestFavorite })); } catch {}
     }
     return this.profile;
   }
 
-  async setNickname(value) {
+  async setNickname(value, guestFavorite) {
     const nickname = String(value ?? '').trim();
     if (nickname && !nicknamePattern.test(nickname)) return '';
     if (this.account.user) {
@@ -83,7 +85,8 @@ export class BattleIdentityAdapter {
       return user.gameNickname;
     }
     if (nickname) await this.api.request('nickname/check', { body: { nickname } });
-    this.save({ nickname });
+    if (this.account.user) return '';
+    this.save({ nickname, guestFavorite });
     return nickname;
   }
 

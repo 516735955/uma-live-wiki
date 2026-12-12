@@ -76,8 +76,12 @@ export function createRoomController({
   const roomTimeLimits = [10, 5, 2];
   const roomCreate = reactive({ capacity: 4, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
+  const guestFavoriteDraft = ref('');
   const nicknameError = ref('');
   const nicknamePrompt = ref(false);
+  watch(nicknamePrompt, open => {
+    if (open) guestFavoriteDraft.value = userIdentity.value.favoriteCharacterId || 'daringtact';
+  });
   const savingNickname = ref(false);
   let pendingRoomAction = null;
   let unsubscribeRoom = null;
@@ -149,7 +153,7 @@ export function createRoomController({
     }
     savingNickname.value = true;
     try {
-      await identity.setNickname(value);
+      await identity.setNickname(value, guestFavoriteDraft.value);
     } catch (error) {
       nicknameError.value = error.message || '该昵称不可用，请换一个。';
       return;
@@ -491,7 +495,7 @@ export function createRoomController({
           answerMode: roomCreate.answerMode,
           timeLimit: roomCreate.timeLimit,
           nickname: userIdentity.value.nickname || '游客',
-          avatarUrl: userIdentity.value.avatarUrl || '',
+          ...(userIdentity.value.kind === 'guest' && { guestFavorite: userIdentity.value.favoriteCharacterId || 'daringtact' }),
         });
         if (staleJoin(ticket, data)) return;
         attachRoom(data);
@@ -513,7 +517,7 @@ export function createRoomController({
           room: clean,
           spectator: Boolean(spectate),
           nickname: userIdentity.value.nickname || '游客',
-          avatarUrl: userIdentity.value.avatarUrl || '',
+          ...(userIdentity.value.kind === 'guest' && { guestFavorite: userIdentity.value.favoriteCharacterId || 'daringtact' }),
         });
         if (staleJoin(ticket, data)) return;
         attachRoom(data);
@@ -635,7 +639,7 @@ export function createRoomController({
   return {
     armFinish, finishElapsed, roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
-    spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname,
+    spectatorMuted, roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     cancelJoin, nameConflict, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
   };
