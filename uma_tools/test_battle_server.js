@@ -10,7 +10,6 @@ const { pipeline } = require('node:stream');
 const { DatabaseSync } = require('node:sqlite');
 const { createService } = require('./server-battle');
 const { createService: createApplication } = require('./server-application');
-const { createService: createAudioProxy } = require('./server-audio');
 const { createAccountService } = require('./server-account');
 const { solveAccountChallenge } = require('./account-challenge');
 const { createStore } = require('./battle-store');
@@ -26,7 +25,6 @@ const dbPath = path.join(dataDir, 'runtime.sqlite');
 fs.mkdirSync(manifests);
 fs.mkdirSync(assets);
 let now = 20_000_000;
-let upstreamCalls = 0;
 const charactersById = new Map(Array.from({ length: 4 }, (_, index) => {
   const id = 'c' + (index + 1);
   return [id, { id, zh: '角色' + (index + 1), av: '/avatars/' + id + '.png', role_type: 'uma' }];
@@ -44,38 +42,9 @@ const account = createAccountService({
   dataDir, catalogStore: { get: async () => ({ charactersById }) },
   sendCode: async (email, code) => codes.set(email, code),
 });
-const proxy = createAudioProxy({
-  http, pipeline, https: {
-    get(target, options, callback) {
-      upstreamCalls++;
-      return http.get('http://127.0.0.1:' + upstream.address().port + target.pathname, options, callback);
-    },
-  },
-  catalogAudioTrack: async id => ({ url: 'https://music.126.net/' + id }),
-  neteaseAudio: { lookup: async id => id === '9999' ? { status: 'preview', url: 'https://music.126.net/' + id } : null },
-});
-const upstream = http.createServer((req, res) => {
-  const id = req.url.slice(1);
-  const file = id === '9000' && path.join(assets, 'slice.wav');
-  const bytes = file ? fs.readFileSync(file) : Buffer.from('s' + id.at(-1) + ':opaque-upstream');
-  const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
-  if (match) {
-    const start = Number(match[1]);
-    const end = match[2] ? Math.min(Number(match[2]), bytes.length - 1) : bytes.length - 1;
-    const headers = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes' };
-    if (start > end) {
-      res.writeHead(416, { ...headers, 'Content-Range': 'bytes */' + bytes.length });
-      return res.end();
-    }
-    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${bytes.length}`, 'Content-Length': end - start + 1 });
-    return res.end(bytes.subarray(start, end + 1));
-  }
-  res.writeHead(200, { 'Content-Type': file ? 'audio/wav' : 'audio/mpeg', 'Content-Length': bytes.length });
-  res.end(bytes);
-}).listen(0, '127.0.0.1');
 const battle = createService({
   DATA_DIR: dataDir, dbPath, devAssets: true, allowSmallModelCatalog: true, now: () => now,
-  resolveAccount: account.resolveAccount, handleAudioProxy: proxy.handleAudioProxy,
+  resolveAccount: account.resolveAccount,
 });
 const root = path.dirname(__dirname);
 const staticFiles = createStatic({ ROOT: root, fs, path, pipeline, zlib: require('node:zlib') });
@@ -322,6 +291,17 @@ async function testRoutesAndPools(recordedSongs) {
   fs.writeFileSync(file, '');
   assert.equal((await who.request('bootstrap')).pools.song.recordings, 0);
   fs.writeFileSync(file, JSON.stringify(recordedSongs));
+  assert.equal((await who.request('bootstrap')).pools.song.recordings, 0);
+  const full = path.join(assets, 'song', 'full');
+  fs.mkdirSync(full, { recursive: true });
+  const tracks = {};
+  for (const [i, row] of recordedSongs.entries()) {
+    const file = 'song/full/' + row.track_id + '.mp3';
+    fs.copyFileSync(path.join(assets, 'song-secret-' + (i + 1) + '.wav'), path.join(assets, file));
+    tracks[row.track_id] = { file, complete: true, bitrate: 128000, bytes: fs.statSync(path.join(assets, file)).size,
+      duration_sec: 40, first_audible_sec: 4, active_segments: [[4, 26]] };
+  }
+  fs.writeFileSync(path.join(full, 'index.json'), JSON.stringify({ schema_version: 2, tracks }));
   const run = await who.request('solo/start', { mode: 'song' });
   assert.equal(run.lastResult, null);
   assert.deepEqual(run.question.options.toSorted((a, b) => a.id.localeCompare(b.id)), boot.pools.song.answers);
@@ -333,7 +313,6 @@ async function testRoutesAndPools(recordedSongs) {
     cover: '/cover.jpg', album_id: 'album1', album_name: '专辑', release_series: 'single', tier: 'solo',
     year: '2024', character_ids: ['c' + suffix], voice_actor_ids: ['va1'], creator_ids: ['creator1'],
     performance_count: 2, lyric_snippet: '歌詞 ' + (Math.ceil(run.question.startSec) - 1) + '\n歌詞 ' + Math.ceil(run.question.startSec),
-    audio_url: '/api/audio?track=999' + suffix,
     characters: [{ character_id: 'c' + suffix, label: '角色' + suffix, av: '/avatars/c' + suffix + '.png',
       main: '', sub: '', voice_actor_id: 'va1', voice_actor_name: '声优' }],
     creators: [{ id: 'creator1', name: '作家', role: 'composer' }],
@@ -349,7 +328,6 @@ async function testRoutesAndPools(recordedSongs) {
   if (lastResult.detail.cover_preview) expectedSongDetail.cover_preview = lastResult.detail.cover_preview;
   assert.deepEqual(lastResult.detail, expectedSongDetail);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
-  assert.ok(upstreamCalls >= 1 && upstreamCalls <= 2);
 }
 
 function testSoloSeekWindows() {
@@ -887,7 +865,6 @@ async function testPracticeStreams(recordedSongs) {
   const manifest = path.join(manifests, 'song_pool.json');
   const originPool = fs.readFileSync(manifest);
   const sliceDir = path.join(assets, 'song');
-  fs.mkdirSync(sliceDir);
   fs.writeFileSync(path.join(sliceDir, 'slice.mp3'), 'legacy-slice-fixture');
   fs.writeFileSync(path.join(sliceDir, 'index.json'), JSON.stringify({ tracks: Object.fromEntries(recordedSongs.map(row =>
     [row.track_id, { file: 'song/slice.mp3', duration_sec: 12, first_audible_sec: 0 }])) }));
@@ -905,7 +882,7 @@ async function testPracticeStreams(recordedSongs) {
     assert.equal(part.res.headers.get('accept-ranges'), 'bytes');
     assert.match(part.res.headers.get('content-range'), /^bytes 0-1\/\d+$/);
     const original = await who.audio(token);
-    assert.match(original.bytes.toString(), /^s[1-4]:opaque-upstream$/);
+    assert.match(original.bytes.toString(), /^s[1-4]:private-audio$/);
     assert.equal(original.res.headers.get('x-battle-sliced'), null);
     const unsatisfiable = await who.audio(token, { Range: 'bytes=10000-' }, 416);
     assert.equal(unsatisfiable.res.headers.get('content-range'), 'bytes */' + original.bytes.length);
@@ -914,11 +891,12 @@ async function testPracticeStreams(recordedSongs) {
     assert.equal(song.lastResult.detail.relations.length, 4);
     assert.equal((await who.request('solo/start', { mode: 'song', timeLimit: 0, answerMode: 'blind',
       filters: { year: '2025' } }, 409)).error, 'pool_unavailable');
-    const preview = await who.request('solo/start', { mode: 'song', timeLimit: 0, answerMode: 'blind', filters: { year: '2026' } });
-    await who.audio(preview.question.audioToken, {}, 404);
+    assert.equal((await who.request('solo/start', { mode: 'song', timeLimit: 0, answerMode: 'blind',
+      filters: { year: '2026' } }, 409)).error, 'pool_unavailable');
   } finally {
     fs.writeFileSync(manifest, originPool);
-    fs.rmSync(sliceDir, { recursive: true });
+    fs.unlinkSync(path.join(sliceDir, 'index.json'));
+    fs.unlinkSync(path.join(sliceDir, 'slice.mp3'));
   }
 }
 
@@ -990,8 +968,8 @@ async function testSlicing() {
   const filename = path.join(manifests, 'song_pool.json');
   const original = fs.readFileSync(filename);
   const who = client();
-  for (const source of [{ file: 'slice.wav' }, { track_id: '9000' }]) {
-    fs.writeFileSync(filename, JSON.stringify([{ song_id: 'slice', duration_sec: 18, first_audible_sec: 7, ...source }]));
+  {
+    fs.writeFileSync(filename, JSON.stringify([{ song_id: 'slice', duration_sec: 18, first_audible_sec: 7, file: 'slice.wav' }]));
     const run = await who.request('solo/start', { mode: 'song', timeLimit: 5, answerMode: 'blind' });
     const { res, bytes } = await who.audio(run.question.audioToken);
     assert.equal(res.headers.get('x-battle-sliced'), '1');
@@ -1358,7 +1336,6 @@ function testNativeStorage() {
 
 (async () => {
   if (!app.server.listening) await once(app.server, 'listening');
-  if (!upstream.listening) await once(upstream, 'listening');
   const empty = await client().request('bootstrap');
   assert.equal(empty.pools.song.recordings, 0);
   assert.equal(empty.models.length, 0);
@@ -1389,8 +1366,6 @@ function testNativeStorage() {
 }).finally(() => {
   battle.close();
   account.close();
-  upstream.close();
-  upstream.closeAllConnections();
   app.server.close();
   app.server.closeAllConnections();
   fs.rmSync(dataDir, { recursive: true, force: true });

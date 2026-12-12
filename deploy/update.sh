@@ -250,12 +250,8 @@ for attempt in {1..30}; do
   if curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/release" >/dev/null; then break; fi
   sleep 1
 done
-python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" "$RELEASE/data/battle/song_pool.json" \
-  "$ROOT/shared/assets/battle" --origin "http://127.0.0.1:$PORT" --retain-pool "$OLD/data/battle/song_pool.json" || {
-    result=$?
-    if [ "$result" != 2 ]; then exit "$result"; fi
-    echo 'Only verified local song recordings will be used by the game.'
-  }
+runuser -u "$UMA_USER" -- python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" \
+  "$RELEASE/data/battle/song_pool.json" "$ROOT/shared/assets/battle" --origin "http://127.0.0.1:$PORT"
 node "$RELEASE/uma_tools/check_deployment.js" "http://127.0.0.1:$PORT" "$SHA"
 MEDIA_PUBLISHED=1
 node "$SRC/deploy/media-sync.js" publish "$RELEASE" "$ROOT/shared" "$WORK/media-backup"

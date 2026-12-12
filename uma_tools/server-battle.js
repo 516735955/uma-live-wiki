@@ -218,31 +218,12 @@ function createService(options) {
     if (!require('./display-name').validName(input.nickname) || options.nameTaken?.(input.nickname)) fail(409, 'nickname_unavailable');
   }
   const runs = new Map();
-  const unavailable = new Map();
-  const missingKey = (track, full) => (full ? 'full:' : 'clip:') + track;
-  function missing(question) {
-    return unavailable.get(missingKey(question.picked[0].source.track, question.playToEnd)) > now();
-  }
-
-  function draw(run) {
-    let question = run.deck();
-    if (run.config.mode !== 'song') return question;
-    for (let attempt = 0; attempt < 12; attempt++) {
-      if (!missing(question)) break;
-      question = run.deck();
-    }
-    return question;
-  }
 
   function next(run, activate = true) {
-    if (run.prefetch && run.config.mode === 'song' && missing(run.prefetch.question)) {
-      guard.revoke(run.prefetch);
-      run.prefetch = null;
-    }
     run.round = run.prefetch ? (activate ? guard.activate(run.prefetch) : run.prefetch) :
-      guard.issue(draw(run), run.config, run.owner, run.played + 1, !activate);
+      guard.issue(run.deck(), run.config, run.owner, run.played + 1, !activate);
     const hasNext = !run.practice && (run.lives !== null || run.played + 1 < run.config.count);
-    run.prefetch = hasNext ? guard.issue(draw(run), run.config, run.owner, run.played + 2, true) : null;
+    run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
   }
 
   function runView(run) {
@@ -526,16 +507,6 @@ function createService(options) {
           res.setHeader('X-Battle-Start-Sec', grant.startSec);
           const trySlice = grant.playToEnd || req.headers.range ? undefined : input => sliceAudio(input, res, grant);
           const sliced = bytes => sendSlice(res, bytes, grant.startSec, grant.onFirstByte);
-          if (grant.source.track) {
-            res.once('finish', () => {
-              const key = missingKey(grant.source.track, grant.playToEnd);
-              if ([404, 410].includes(res.statusCode)) unavailable.set(key, now() + 15 * 60_000);
-              else if (res.statusCode < 300) unavailable.delete(key);
-            });
-            return await options.handleAudioProxy(req, res, new URLSearchParams({ track: grant.source.track }),
-              { privateStream: true, playToEnd: grant.playToEnd, durationSec: grant.durationSec,
-                onFirstByte: grant.onFirstByte, trySlice, sliced });
-          }
           const asset = assetPath(store.assetsDir, grant.source.file);
           const bytes = asset && await trySlice?.({ file: asset.file });
           if (res.destroyed) return;

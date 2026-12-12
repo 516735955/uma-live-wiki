@@ -6,7 +6,9 @@
 
 ## 听音挑战资源
 
-`umamusume-battle-assets.timer` 每 6 小时核对语音、Live 和模型目录。服务只读取来源索引，媒体由站点素材库提供。程序记录原版衣装对应的角色与衣装编号，自动检查本站已提供的 `portraits/衣装编号.png` 或 `.webp`。同一个编号只能有一张图。未列入来源索引的衣装可显式指定立绘映射。目录减少、映射不清或素材校验失败时保留上一版增量。
+`umamusume-battle-assets.timer` 每 6 小时核对语音、Live 和模型目录。服务对照外部索引和服务器已入库的文件，把实际数量和缺失路径写到 `_manifests/inventory.json`。语音、模型和立绘从站点素材库入库。程序记录原版衣装对应的角色与衣装编号，自动检查本站已提供的 `portraits/衣装编号.png` 或 `.webp`。同一个编号只能有一张图。未列入来源索引的衣装可显式指定立绘映射。目录减少、映射不清或素材校验失败时保留上一版增量。
+
+猜歌曲只读 `song/full/index.json` 和 `song/full/音轨编号.mp3`。每次发布和每 6 小时的任务按音轨编号检查缺失录音。自备整曲放在 `song/incoming/音轨编号.扩展名`，支持 flac、wav、mp3 和 m4a，每个编号只放一个原件。其余录音从主站曲库准备。只接收标为完整录音、实际解码时长与曲库相差不超过 1 秒的 128 kbps 文件。整曲不足 60 秒也按实际时长核对。缺少整曲的编号和原因记录在索引的 `missing` 中，下次重查。单人、联机、练习与复盘共用本站录音，游戏请求不触发外站取音。
 
 素材与原清单采用相同的相对路径。将新增条目写入 `UMA_BATTLE_ASSETS_DIR/_manifests/additions.json`，仅包含本次新增的数组。键 `models`、`chara-voice`、`chara-solo`、`song` 分别与模型、语音、独唱、歌曲清单的行结构对应。原版衣装在 variant 中附上数字 `costumeId` 与正式名称 `originalLabel`。立绘的 `portraits` 字段按角色 ID 映射到 `portraits/角色编号01.png` 或同名 WebP。请使用未被在玩对局引用的新路径。
 

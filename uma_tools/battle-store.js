@@ -18,7 +18,7 @@ const stageTypes = { '.glb': assetTypes['.glb'], '.umac': assetTypes['.umac'] };
 const modelTypes = { '.glb': assetTypes['.glb'], '.gltf': assetTypes['.gltf'] };
 const songDetailFields = [
   'cover', 'album_id', 'album_name', 'release_series', 'tier', 'year', 'character_ids',
-  'voice_actor_ids', 'creator_ids', 'performance_count', 'audio_url', 'creators', 'live_events',
+  'voice_actor_ids', 'creator_ids', 'performance_count', 'creators', 'live_events',
 ];
 const ranks = ['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'UG', 'UF', 'UE'];
 
@@ -135,7 +135,7 @@ const raceOutfits = new Map([
   ['maruzensky:Formula Rouge', 'フォーミュラオブルージュ'],
   ['fujikiseki:Shooting Star Revue', 'シューティンスタァ・ルヴュ'],
 ]);
-function parseManifest(raw, mode, root, characters, { fullSongs = false } = {}) {
+function parseManifest(raw, mode, root, characters) {
   let resolvedRoot = '';
   try { if (root && fs.existsSync(root)) resolvedRoot = fs.realpathSync(root); } catch { resolvedRoot = ''; }
   const rows = mode === 'models' ? modelRows(raw) :
@@ -171,12 +171,9 @@ function parseManifest(raw, mode, root, characters, { fullSongs = false } = {}) 
     }
     const track = String(row.trackId ?? row.track_id ?? '');
     const file = row.file ?? row.path ?? row.asset ?? row.audio_path;
-    if (fullSongs && (!/^\d{1,16}$/.test(track) || row.excerpt === true || row.preview === true ||
-        [row.status, row.audio_status].includes('preview'))) return [];
-    const source = mode === 'song' && !fullSongs && resolvedRoot && file && fastAssetCheck(resolvedRoot, file) ? { file } :
-      mode === 'song' && /^\d{1,16}$/.test(track) ? { track } :
-      (resolvedRoot && file && fastAssetCheck(resolvedRoot, file)) ? { file } : null;
-    if (!source) return [];
+    if (mode === 'song' && (row.excerpt || row.preview || [row.status, row.audio_status].includes('preview'))) return [];
+    if (!resolvedRoot || !file || !fastAssetCheck(resolvedRoot, file)) return [];
+    const source = { file };
     const oke = row.oke ?? row.oke_file;
     const group = row.group ?? row.songId ?? row.song_id;
     const dimensions = mode === 'song' ? ['year', 'release_series', 'works', 'tier', 'character_ids'] :
@@ -195,7 +192,6 @@ function parseManifest(raw, mode, root, characters, { fullSongs = false } = {}) 
       firstAudibleSec: row.first_audible_sec ?? row.firstAudibleSec ?? 0,
       durationSec: mode === 'chara-voice' ? Number(row.duration_sec) || null : row.duration_sec ?? row.durationSec,
       ...(mode === 'song' ? { coverPreview: row.cover_preview } : {}),
-      ...(mode === 'song' && row.excerpt === true ? { excerpt: true } : {}),
       activeSegments, lyrics: row.timed_lyrics ?? [],
     }];
   });
@@ -557,46 +553,44 @@ function createStore(dataDir, options = {}) {
       jsonRuntime(dbPath ?? path.join(runtimeDir, 'battle_runtime.json'));
     return runtime;
   }
-  function load(mode, { fullSongs = false } = {}) {
-    const cacheKey = fullSongs ? 'full-songs' : mode;
-    if (mode !== 'song' && !fs.existsSync(assetsDir)) return [];
+  function load(mode) {
+    const cacheKey = mode;
+    if (!fs.existsSync(assetsDir)) return [];
     const membership = mode === 'song' ? additions() : modelMembership();
     const file = path.join(directory, manifestNames[mode] + '.json');
     try {
       const stat = fs.statSync(file);
-      const localIndex = mode === 'song' && !fullSongs ? path.join(assetsDir, 'song', 'index.json') : '';
+      const localIndex = mode === 'song' ? path.join(assetsDir, 'song', 'full', 'index.json') : '';
       const indexStat = localIndex && fs.statSync(localIndex, { throwIfNoEntry: false });
-      const stamp = [stat.mtimeMs, stat.size, stat.ino, indexStat?.mtimeMs, indexStat?.size].join(':');
+      const stamp = [stat.mtimeMs, stat.size, stat.ino, indexStat?.mtimeMs, indexStat?.size, indexStat?.ino].join(':');
       const cached = cache.get(cacheKey);
       if (cached?.stamp === stamp && cached.membership === membership) return cached.items;
       let raw = mode === 'models' ? membership.raw : JSON.parse(fs.readFileSync(file, 'utf8').trim() || '[]');
       if (mode !== 'models') raw = extend(raw, mode, mode === 'song' ? membership : membership.extra);
       if (localIndex) {
-        try {
-          const tracks = JSON.parse(fs.readFileSync(localIndex, 'utf8'))?.tracks;
-          if (tracks && typeof tracks === 'object') {
-            const sourceRows = Array.isArray(raw) ? raw : raw?.songs ?? [];
-            raw = sourceRows.flatMap(row => {
-              const track = String(row.trackId ?? row.track_id ?? '');
-              const local = tracks[track];
-              if (!local || typeof local.file !== 'string' ||
-                  !fastAssetCheck(fs.realpathSync(assetsDir), local.file)) return [];
-              return [{ ...row, file: local.file, duration_sec: Number(local.duration_sec),
-                first_audible_sec: Number(local.first_audible_sec) || 0,
-                ...(local.excerpt === true ? { excerpt: true, timed_lyrics: [] } : {}) }];
-            });
-          }
-        } catch (error) {
-          if (error.code !== 'ENOENT') throw error;
-        }
+        const index = indexStat && JSON.parse(fs.readFileSync(localIndex, 'utf8'));
+        const sourceRows = Array.isArray(raw) ? raw : raw?.songs ?? [];
+        raw = sourceRows.flatMap(row => {
+          const track = String(row.trackId ?? row.track_id ?? '');
+          if (!track) return options.devAssets && row.file ? [row] : [];
+          const local = index?.tracks?.[track];
+          if (index?.schema_version !== 2 || !/^\d{1,16}$/.test(track) || local?.complete !== true ||
+              local.file !== 'song/full/' + track + '.mp3' || local.bitrate !== 128000 ||
+              !Number.isFinite(local.duration_sec) || !(Math.abs(local.duration_sec - row.duration_sec) <= 1) ||
+              !Array.isArray(local.active_segments) || !local.active_segments.some(segment =>
+                Array.isArray(segment) && segment[0] >= 0 && segment[1] - segment[0] >= 10.19 && segment[1] <= local.duration_sec + 0.1) ||
+              fs.statSync(path.join(assetsDir, local.file), { throwIfNoEntry: false })?.size !== local.bytes) return [];
+          return [{ ...row, file: local.file, duration_sec: local.duration_sec,
+            active_segments: local.active_segments, first_audible_sec: local.first_audible_sec }];
+        });
       }
-      const items = parseManifest(raw, mode, assetsDir, characterCatalog(), { fullSongs }).filter(row =>
+      const items = parseManifest(raw, mode, assetsDir, characterCatalog()).filter(row =>
         mode === 'song' || membership.umaWithModel.has(mode === 'models' ? row.characterId : row.id));
-      if (mode !== 'chara-voice' && !fullSongs) {
+      if (mode !== 'chara-voice') {
         const directories = new Set(['.']);
         const include = name => { if (typeof name === 'string') directories.add(path.dirname(name)); };
         for (const row of (Array.isArray(raw) ? raw : raw.models ?? raw.songs ?? [])) {
-          include(modelAsset(row) ?? row.audio_path);
+          include(row.file ?? modelAsset(row) ?? row.audio_path);
           for (const entry of row.variants ?? row.singers ?? []) include(modelAsset(entry) ?? entry.audio_path);
         }
         watchAssets(mode, directories);
@@ -612,7 +606,7 @@ function createStore(dataDir, options = {}) {
   const poolVariants = new WeakMap();
   const soloGroups = new WeakMap();
   function pool(config) {
-    const rows = load(config.mode, { fullSongs: config.mode === 'song' && config.timeLimit === 0 });
+    const rows = load(config.mode);
     const filters = Object.entries(config.filters ?? {});
     if (!filters.length && (config.mode !== 'chara-voice' || !config.timeLimit)) return rows;
     if (!poolVariants.has(rows)) poolVariants.set(rows, new Map());
@@ -658,7 +652,6 @@ function createStore(dataDir, options = {}) {
       });
       const replayToken = mint(answer.source, startSec);
       const relations = resultRelations(sampled, answer.id, answer.detail.album_id);
-      if (answer.excerpt === true) return { ...answer.detail, characters: sampled, relations, lyric_snippet: '', lyrics: [], replayToken, replayTokens: [replayToken] };
       const lines = answer.lyrics.filter(line => line.t >= startSec && (playToEnd || line.t <= startSec + durationSec));
       const previous = answer.lyrics.findLast(line => line.t < startSec && startSec - line.t <= 4);
       if (previous) lines.unshift(previous);
@@ -715,8 +708,8 @@ function createStore(dataDir, options = {}) {
     if (albumId) links.set('album:' + albumId, { kind: 'album', id: albumId, label: '专辑详情' });
     return [...links.values()];
   }
-  function summarizePool(mode, fullSongs = false) {
-    const rows = load(mode, { fullSongs });
+  function summarizePool(mode) {
+    const rows = load(mode);
     if (poolSummaries.has(rows)) return poolSummaries.get(rows);
     const filters = Object.create(null);
     for (const { filters: values } of rows) {
@@ -776,15 +769,11 @@ function createStore(dataDir, options = {}) {
       '/api/battle/stage/' + id + (compact ? '?v=' + catalog.versions[id] : ''));
     const jukebox = stage.includes('jukebox.glb') ? '/api/battle/stage/jukebox.glb' : '';
     const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/uma_tools/img/battle/ranks/' + rank.toLowerCase() + '.png']));
-    let practiceSongPool = summarizePool('song', true);
-    if (compact && practiceSongPool.answers && pools.song.answers) {
-      const ids = new Set(pools.song.answers.map(a => a.id));
-      if (practiceSongPool.answers.every(a => ids.has(a.id))) {
-        practiceSongPool = { ...practiceSongPool, answers: undefined, casts: undefined, answerIds: practiceSongPool.answers.map(a => a.id) };
-      }
-    }
+    const practiceSongPool = compact && pools.song.answers
+      ? { ...pools.song, answers: undefined, casts: undefined, answerIds: pools.song.answers.map(a => a.id) }
+      : pools.song;
     return { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
-      umaRoster: [...catalog.umaWithModel.values()].map(({roster}) => catalog.extra.portraits?.[roster.id]
+      umaRoster: [...catalog.umaWithModel.values()].map(({roster}) => assetPath(assetsDir, catalog.extra.portraits?.[roster.id], {'.png':'image/png','.webp':'image/webp'})
         ? {...roster,stand:'/api/battle/portrait?id='+encodeURIComponent(roster.id)} : roster),
       models: describedModels() };
   }

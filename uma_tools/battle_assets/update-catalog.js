@@ -30,7 +30,9 @@ async function inspect(dir) {
     get('https://uma.0xcjy.top/data/_version.json'), get('https://uma.0xcjy.top/api/characters'),
     get('https://uma.0xcjy.top/data/live/catalog.json'), get('https://umadle.me/models/index.json')
   ]);
-  const current = { version:version.version, roles:roles.map(r=>r.id), voices:roles.map(r=>[r.id,r.voiceCount]),
+  const current = { version:version.version,
+    characters:roles.map(({id,name,voiceActor})=>({id,name,voiceActor})),
+    roles:roles.map(r=>r.id), voices:roles.map(r=>[r.id,r.voiceCount]),
     live:live.songs.map(s=>s.musicId), models };
   current.racewear = roles.flatMap(({id,stageImagePath}) =>
     stageImagePath?.endsWith('_'+id+'01.png') ? [[id,id*100+1]] : []);
@@ -128,8 +130,8 @@ function publish(data, assetsDir, source, incoming) {
         const {dur,loud} = audio(row.audio_path);
         check(Math.abs(dur-row.duration_sec)<0.25 && Math.min(...loud)<6,'invalid voice onset');
       } else {
-        const track = read(path.join(assetsDir,'song','index.json')).tracks[row.track_id];
-        check(!known && /^\d+$/.test(row.track_id) && row.title && track && !track.excerpt && !row.preview,'invalid recording');
+        const track = read(path.join(assetsDir,'song','full','index.json')).tracks[row.track_id];
+        check(!known && /^\d+$/.test(row.track_id) && row.title && track?.complete && track.bitrate===128000 && !row.preview,'invalid recording');
         const {dur} = audio(track.file);
         check(dur>10 && Math.abs(dur-track.duration_sec)<0.25,'short recording');
       }
@@ -159,25 +161,124 @@ function publish(data, assetsDir, source, incoming) {
     return true;
   } finally { original.close(); store.close(); }
 }
+// Collect additions from the site's existing import manifests. A catalog entry
+// without a local media file must never become a playable question.
+function collect(data, root, source) {
+  const dir = path.join(root,'_manifests');
+  const at = name => path.join(dir,name+'.json');
+  const previous = fs.existsSync(at('published')) ? read(at('published')) : {};
+  const incoming = fs.existsSync(at('additions')) ? read(at('additions')) : {};
+  const catalog = read(path.join(data,'battle','model_manifest.json'));
+  const codes = new Map(catalog.characters.map(c=>[c.character_id,c.chara_num_id]));
+  const counts = {};
+  const gaps = {};
+  function present(group,name) {
+    const info = typeof name==='string' && !/^(?:[\\/]|.*:)|(?:^|[\\/])\.\.(?:[\\/]|$)/.test(name)
+      && fs.lstatSync(path.join(root,name),{throwIfNoEntry:false});
+    if (info && info.isFile() && info.size>0) {
+      counts[group] = (counts[group]||0)+1;
+      return true;
+    }
+    (gaps[group] ??= []).push(name);
+    return false;
+  }
+  const roster = new Set();
+  for (const [i,mode] of modes.entries()) {
+    const name = files[i];
+    const key = ['models','voices','songs','songs'][i];
+    const current = extend(read(path.join(data,'battle',name+'.json')),mode,previous)[key];
+    if (mode==='song') {
+      const index = path.join(root,'song','full','index.json');
+      const tracks = fs.existsSync(index) ? read(index).tracks : {};
+      for (const row of current) {
+        const name = 'song/full/'+row.track_id+'.mp3';
+        const track = tracks[row.track_id];
+        if (!track?.complete || track.bitrate!==128000 || track.file!==name ||
+            !(Math.abs(track.duration_sec-row.duration_sec)<=1) ||
+            fs.statSync(path.join(root,name),{throwIfNoEntry:false})?.size!==track.bytes) {
+          (gaps.song ??= []).push(name);
+        } else present('song',name);
+      }
+      continue;
+    }
+    const identify = row => mode==='models' ? row.character_id : mode==='chara-solo' ? String(row.live_id) : row.id;
+    const known = new Map(current.map(row=>[identify(row),row]));
+    for (const row of current) {
+      if (mode==='models') {
+        for (const variant of row.variants) {
+          if (present('models',variant.path)) roster.add(row.character_id);
+        }
+      } else if (mode==='chara-solo') {
+        present('backing',row.oke_path);
+        for (const singer of row.singers) present('solo',singer.audio_path);
+      } else present('voice',row.audio_path);
+    }
+    if (!fs.existsSync(at(name))) continue;
+    const explicit = new Set((incoming[mode]||[]).map(identify));
+    for (const row of read(at(name))[key]) {
+      const id = identify(row);
+      if (explicit.has(id)) continue;
+      const orig = known.get(id);
+      if (mode==='chara-voice') {
+        if (!orig && present('voice',row.audio_path)) (incoming[mode] ??= []).push(row);
+      } else {
+        const [field,label,asset] = mode==='models' ? ['variants','outfit','path'] : ['singers','character_id','audio_path'];
+        const old = new Set(orig?.[field].map(item=>item[label]));
+        const items = row[field].filter(item=>!old.has(item[label]) && present(mode,item[asset]));
+        if (items.length) (incoming[mode] ??= []).push({...row,[field]:items});
+      }
+    }
+  }
+
+  // Import the site's own artwork by character and costume number. Never
+  // accept a portrait merely because the corresponding model is present.
+  const portraits = path.join(root,'portraits');
+  fs.mkdirSync(portraits,{recursive:true});
+  const img = path.join(data,'..','uma_tools','img');
+  const known = new Set(codes.values());
+  for (const entry of fs.readdirSync(img,{withFileTypes:true})) {
+    const match = /_stand_(\d{4})01\.(png|webp)$/.exec(entry.name);
+    if (!entry.isFile() || !match || !known.has(Number(match[1]))) continue;
+    const src = path.join(img,entry.name);
+    const target = path.join(portraits,match[1]+'01.'+match[2]);
+    if (fs.existsSync(target)) {
+      check(fs.readFileSync(src).equals(fs.readFileSync(target)),'conflicting illustration '+match[1]);
+      continue;
+    }
+    try { fs.linkSync(src,target); }
+    catch (error) {
+      if (!['EXDEV','EPERM'].includes(error.code)) throw error;
+      const tmp = target+'.new';
+      fs.copyFileSync(src,tmp);
+      fs.renameSync(tmp,target);
+    }
+  }
+  for (const [id,num] of codes) {
+    if (!Number.isInteger(num) || !roster.has(id)) continue;
+    const files = ['png','webp'].map(ext=>'portraits/'+num+'01.'+ext)
+      .filter(name=>fs.existsSync(path.join(root,name)));
+    check(files.length<2,'multiple racewear portraits '+num);
+    if (present('portraits',files[0] || 'portraits/'+num+'01.png') && !previous.portraits?.[id]) {
+      (incoming.portraits ??= {})[id]=files[0];
+    }
+  }
+  const inventory = {sourceVersion:source.version,files:counts,missing:gaps};
+  commit(at('inventory'),inventory);
+  console.log('local files', JSON.stringify(counts),'missing',
+    JSON.stringify(Object.fromEntries(Object.entries(gaps).map(([k,v])=>[k,v.length]))));
+  return incoming;
+}
+
 async function main() {
   const root = process.env.UMA_BATTLE_ASSETS_DIR;
   const dir = path.join(root,'_manifests');
   fs.mkdirSync(dir,{recursive:true});
-  const source = await inspect(dir);
-  const input = path.join(dir,'additions.json');
-  const incoming = fs.existsSync(input) ? read(input) : {};
   const data = path.resolve(__dirname,'../../data');
-  const wardrobe = new Map(source.racewear);
-  const catalog = read(path.join(data,'battle','model_manifest.json'));
-  for (const {character_id:id,chara_num_id:num} of catalog.characters) {
-    if (!wardrobe.has(num) || incoming.portraits?.[id]) continue;
-    const files = ['png','webp'].map(ext=>'portraits/'+wardrobe.get(num)+'.'+ext)
-      .filter(file=>fs.existsSync(path.join(root,file)));
-    check(files.length < 2,'duplicate portrait for '+num);
-    if (files.length) (incoming.portraits ??= {})[id]=files[0];
-  }
-  if (Object.keys(incoming).length) console.log('published',publish(data,root,source,incoming));
-  else console.log('No additional site assets staged');
+  execFileSync(process.env.PYTHON || 'python3', [path.join(__dirname,'prepare_song_audio.py'),
+    path.join(data,'battle','song_pool.json'),root], {stdio:'inherit'});
+  const source = await inspect(dir);
+  const incoming = collect(data,root,source);
+  console.log('published',Object.keys(incoming).length>0 && publish(data,root,source,incoming));
 }
-module.exports = { publish, inspect };
+module.exports = { publish, inspect, collect };
 if (require.main===module) main().catch(e=>{ console.error(e.message);process.exitCode=1; });

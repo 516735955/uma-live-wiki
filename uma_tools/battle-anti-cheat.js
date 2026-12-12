@@ -37,7 +37,7 @@ function playbackWindow(row, config, selected) {
   const listenSec = config.timeLimit;
   let startSec = 0;
   const sample = (first, last) => first + (last - first) * randomInt(1_000_000) / 1_000_000;
-  if (config.mode === 'chara-solo') {
+  if (config.mode === 'chara-solo' || (config.mode === 'song' && row.activeSegments?.length)) {
     const window = selected || pickWindow(commonWindows([row], listenSec, 1));
     if (!window) return null;
     const { startSec } = window;

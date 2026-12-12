@@ -14,7 +14,7 @@ from pathlib import Path
 
 from uma_tools.battle_assets.build_song_pool import REMASTER, build_pool, cover_preview, quiz_version, track_id
 from uma_tools.battle_assets.common import DATA, MANIFESTS, ROOT, characters, fetch_file, key, read_json
-from uma_tools.battle_assets.prepare_song_audio import measure
+from uma_tools.battle_assets.prepare_song_audio import measure, prepare
 from uma_tools.battle_assets.sync_solo_and_voice import active_segments, is_valid_quiz_voice, voice_rejection
 
 
@@ -35,6 +35,33 @@ class SongPoolTests(unittest.TestCase):
                 else:
                     end, start = measure(source)
                     self.assertGreater(end - start, 10.0)
+
+    def test_full_song_library_rejects_truncated_tracks_and_reuses_complete_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            incoming = root / "song" / "incoming"
+            incoming.mkdir(parents=True)
+            pool = {"songs": []}
+            for track, seconds, expected in [(1, 65, 65), (2, 14, 14), (3, 60, 200)]:
+                with wave.open(str(incoming / f"{track}.wav"), "wb") as audio:
+                    audio.setparams((1, 2, 8000, 0, "NONE", ""))
+                    audio.writeframes(bytes([0, 32, 0, 32, 0, 224, 0, 224]) * (2000 * seconds))
+                pool["songs"].append({"track_id": str(track), "duration_sec": expected})
+            prepare(pool, root, "", 1)
+            path = root / "song" / "full" / "index.json"
+            index = read_json(path)
+            self.assertEqual(set(index["tracks"]), {"1", "2"})
+            self.assertEqual(index["missing"], {"3": "incomplete_recording"})
+            self.assertFalse((path.parent / "3.mp3").exists())
+            for track, seconds in (("1", 65), ("2", 14)):
+                row = index["tracks"][track]
+                self.assertAlmostEqual(row["duration_sec"], seconds, places=1)
+                self.assertEqual(row["bitrate"], 128000)
+                self.assertEqual((root / row["file"]).stat().st_size, row["bytes"])
+                (incoming / f"{track}.wav").unlink()
+            stamp = path.stat().st_mtime_ns
+            prepare(pool, root, "", 1)
+            self.assertEqual(path.stat().st_mtime_ns, stamp)
 
     def test_generated_pool_matches_current_catalog_and_excludes_variants(self):
         pool = read_json(MANIFESTS / "song_pool.json")
