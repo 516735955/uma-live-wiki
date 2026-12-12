@@ -14,6 +14,17 @@
 
 服务用实际出题函数验证练习、2 秒、5 秒和 10 秒的四选一、盲选和合唱，校验通过后原子替换同目录的 `published.json`。重复提交同一新增条目会跳过。查看结果可执行 `journalctl -u umamusume-battle-assets.service`。
 
+### 听音挑战恢复检查
+
+在服务器项目目录下运行 `sudo bash deploy/check-battle-server.sh`，只查看实例、内存、内核告警、定时任务和线上版本。若仍在运行旧版，请先按下文的发布流程部署通过 GitHub 检查的 main 版本。确认旧实例已正常退出后，运行 `sudo bash deploy/check-battle-server.sh --verify`。此命令逐首核对本地整曲的码率和时长，按四档试听时长和两种作答方式出题，并比对服务实际返回的可用曲数。需要立即执行一次六小时更新任务时改用 `--refresh`，更新成功后自动执行相同检查。
+
+从装有 Playwright 的本地仓库依次执行以下两条命令。第一条使用匿名访客实际答题、重听并核对请求来源，第二条检查四个大厅的布局。测试在后台静音运行。
+
+```bash
+UMA_LAYOUT_BASE=https://umamusumelivewiki.top BROWSER_CHANNEL=chrome node uma_tools/test_battle_browser.js 49262 --library
+UMA_LAYOUT_BASE=https://umamusumelivewiki.top BROWSER_CHANNEL=chrome node uma_tools/test_battle_browser.js 49262 --layouts
+```
+
 ## 更新
 
 `umamusume-update.timer` 每小时北京时间第 07、22、37、52 分钟检查 main。作业解析完整提交号，确认对应的 GitHub Code checks 已通过，再用双实例流程发布。自动采集推送后的检查由采集工作流触发。服务器通过确定提交的来源包发布。立即执行相同流程：

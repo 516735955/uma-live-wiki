@@ -56,6 +56,72 @@ async function checkLayouts(browser) {
   console.log('20 viewport sizes passed, including mode switch and four lobby tabs');
 }
 
+// Exercise the real guest API sequentially. The audio graph still runs, but its output is silent.
+async function checkSongLibrary(browser, width, height, limit) {
+  const origin = new URL(process.env.UMA_LAYOUT_BASE || 'http://localhost:' + (process.argv[2] || '49262')).origin;
+  const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
+  try {
+    page.setDefaultTimeout(22000);
+    await page.addInitScript(() => {
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (...args) {
+        this.muted = true;
+        return play.apply(this, args);
+      };
+      const connect = AudioNode.prototype.connect;
+      AudioNode.prototype.connect = function (target, ...args) {
+        if (target === this.context.destination) {
+          const mute = this.context.createGain();
+          mute.gain.value = 0;
+          connect.call(mute, target);
+          target = mute;
+        }
+        return connect.call(this, target, ...args);
+      };
+    });
+    const errors = [];
+    let transfers = 0;
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('request', req => {
+      const url = new URL(req.url());
+      if (/^https?:$/.test(url.protocol) && (url.origin !== origin || url.pathname === '/api/audio'))
+        errors.push('Unexpected request to ' + url.origin + url.pathname.split('/').slice(0,3).join('/'));
+    });
+    page.on('response', res => {
+      const path = new URL(res.url()).pathname;
+      if (!(path === '/api/battle/stream' || path.startsWith('/api/battle/audio/'))) return;
+      if (!res.ok()) errors.push('Audio HTTP ' + res.status());
+      if (limit && res.headers()['x-battle-sliced'] !== '1') errors.push('Expected timed audio slice');
+      if (!limit && res.headers()['x-battle-sliced']) errors.push('Expected full recording');
+      transfers++;
+    });
+    await page.goto(origin + '/zh-Hans/music/battle', { waitUntil:'domcontentloaded' });
+    await page.locator('.bg-launch-cta').waitFor();
+    await page.locator('.bg-stage-loading').waitFor({ state:'hidden' });
+    await page.getByText('猜歌曲', {exact:true}).first().click();
+    await page.getByText(limit ? limit + '秒' : '不计时', {exact:true}).first().click();
+    await page.locator('.bg-launch-cta').click();
+    for (let i=0; i<10; i++) {
+      const option = page.locator('.bg-choice:enabled').first();
+      await option.waitFor();
+      await page.waitForTimeout(480);
+      await option.click();
+      await page.locator('.bg-next-btn').click();
+    }
+    const skip = page.locator('.bg-finish-actions button');
+    const review = page.locator('.bg-review-row');
+    await skip.or(review.first()).first().waitFor();
+    if (await skip.isVisible()) await skip.click();
+    await review.first().waitFor();
+    assert.equal(await review.count(), 10);
+    await review.first().locator('.is-play').first().click();
+    await page.getByText('播放中', {exact:true}).first().waitFor();
+    assert.ok(transfers >= 10, 'Missing question audio');
+    assert.deepEqual(errors, []);
+    console.log({ width, height, limit, transfers });
+  } finally { await page.close(); }
+}
+
 async function check(browser, width, height, count = 1) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
   await page.addInitScript(() => {
@@ -178,6 +244,15 @@ async function checkRoom(browser) {
   const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || undefined, args: ['--mute-audio'] });
   try {
     if (process.argv.includes('--layouts')) return await checkLayouts(browser);
+    if (process.argv.includes('--library')) {
+      await checkSongLibrary(browser, 1440, 900, 10);
+      await checkSongLibrary(browser, 412, 915, 5);
+      await checkSongLibrary(browser, 1366, 768, 2);
+      const mobile = await webkit.launch({ headless:true });
+      try { await checkSongLibrary(mobile, 390, 844, 0); }
+      finally { await mobile.close(); }
+      return;
+    }
     await check(browser, 1440, 900);
     await check(browser, 390, 844);
     if (process.argv.includes('--room')) await checkRoom(browser);
