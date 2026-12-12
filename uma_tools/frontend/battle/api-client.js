@@ -43,7 +43,8 @@ export class BattleApiClient {
       ? Signal.any([signal, timeout]) : (signal || timeout);
     const sent = performance.now();
     const response = await this.fetcher(this.url(path, { ...query, battle_release: release }), {
-      method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store', signal: requestSignal,
+      method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
+      priority: path === 'rooms/action' ? 'high' : 'auto', signal: requestSignal,
       ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
     const received = performance.now();

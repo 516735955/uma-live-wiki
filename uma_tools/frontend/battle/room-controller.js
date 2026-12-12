@@ -12,7 +12,6 @@ export function createRoomController({
   let listRequest = 0;
   let clockOffset;
   let bestRoundTrip = Infinity;
-  let clockSampleAt = 0;
   let revealTimer;
   let roomRequest = 0;
   let finishTicket = 0;
@@ -45,15 +44,14 @@ export function createRoomController({
     void loadPublicRooms();
   }
   function observeClock(state) {
-    // Prefer the least delayed request in a short interval. An SSE event
-    // has no round-trip measurement and cannot correct one-way latency.
-    const now = performance.now();
-    if (Number.isFinite(state.clockOffset) &&
-        (state.roundTripMs <= bestRoundTrip || now - clockSampleAt > 30000)) {
+    // Keep the lowest-latency sample for this room. A queued request can
+    // bias its midpoint by seconds even after a long run of accurate samples.
+    if (Number.isFinite(state.clockOffset) && state.roundTripMs <= bestRoundTrip) {
       clockOffset = state.clockOffset;
       bestRoundTrip = state.roundTripMs;
-      clockSampleAt = now;
-    } else if (clockOffset == null && Number.isFinite(state.serverTime)) clockOffset = state.serverTime - now;
+    } else if (clockOffset == null && Number.isFinite(state.serverTime)) {
+      clockOffset = state.serverTime - performance.now();
+    }
   }
   const serverNow = () => clockOffset == null ? Date.now() : performance.now() + clockOffset;
   const roomJoinCode = ref('');
@@ -356,7 +354,9 @@ export function createRoomController({
     } else if (next.status === 'finished' && previous.status !== 'finished') {
       resetRound();
       if (!next.finishReason) {
-        const delay = Math.max(0, (next.revealUntil || 0) - serverNow());
+        // Preserve the last verdict on late delivery. The finish animation
+        // catches up to the shared clock using finishElapsed().
+        const delay = next.lastRound && next.revealUntil ? Math.max(1200, next.revealUntil - serverNow()) : 0;
         const finish = () => {
           finalReveal.value = false;
           roomFinishIntro.value = true;

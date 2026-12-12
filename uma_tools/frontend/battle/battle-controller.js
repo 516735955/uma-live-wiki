@@ -664,12 +664,13 @@ export function useBattleController(root) {
   });
   watch(() => roomState.value?.question?.questionId, () => {
     const question = roomState.value?.question;
-    if (question && roomState.value.round === roomState.value.roundCount)
-      void warmCast(runnerModels(roomState.value.lanes.filter(lane => lane.role === 'player')), playSeq);
-    if (!question?.options) return;
-    const ids = question.options.flatMap(opt => roomState.value.config.mode === 'song'
+    if (!question) return;
+    const room = roomState.value;
+    const ids = (question.options || []).flatMap(opt => room.config.mode === 'song'
       ? songMetaMap.get(opt.id)?.cast?.slice(0, 2) || [] : [opt.id]);
-    void warmCast(ids, playSeq);
+    // Keep the final cast in the same bounded queue as the answer models.
+    if (room.round === room.roundCount) ids.push(...runnerModels(room.lanes.filter(lane => lane.role === 'player')));
+    void warmCast([...new Set(ids)], playSeq);
   });
   let reviewPlayback;
   watch(screen, () => reviewPlayback?.abort(), { flush: 'sync' });
