@@ -234,6 +234,7 @@ find "$GENERATION" -type f \( -name '*.json' -o -name '*.js' \) -exec chmod 0644
 runuser -u "$UMA_USER" -- env NEWS_RUNTIME_DIR="$ROOT/shared/runtime" python3 "$RELEASE/uma_tools/sync_news_sources.py" --restore-reviewed --database "$ROOT/shared/runtime/auto_update/news.sqlite"
 node --check "$RELEASE/uma_tools/server.js"
 install -m 0644 "$RELEASE/deploy/umamusume@.service" /etc/systemd/system/umamusume@.service
+install -m 0644 "$RELEASE/deploy/umamusume-battle-assets.service" /etc/systemd/system/umamusume-battle-assets.service
 if [ "$OLD_SERVICE" = umamusume.service ]; then
   mkdir -p /run/systemd/system/umamusume.service.d
   printf '[Service]\nRestart=no\n' > /run/systemd/system/umamusume.service.d/1016-drain.conf

@@ -3,7 +3,7 @@
 // Poll upstream indexes only. Media and its role mapping come from the site's asset directory.
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { createStore, configFrom, assetPath } = require('../battle-store');
 const { createDeck } = require('../battle-anti-cheat');
 const { extend } = require('../battle-catalog');
@@ -186,7 +186,8 @@ function collect(data, root, source) {
   for (const [i,mode] of modes.entries()) {
     const name = files[i];
     const key = ['models','voices','songs','songs'][i];
-    const current = extend(read(path.join(data,'battle',name+'.json')),mode,previous)[key];
+    const baseline = path.join(data,'battle',name+'.json');
+    const current = extend(read(baseline),mode,previous)[key];
     if (mode==='song') {
       const index = path.join(root,'song','full','index.json');
       const tracks = fs.existsSync(index) ? read(index).tracks : {};
@@ -202,8 +203,13 @@ function collect(data, root, source) {
       continue;
     }
     const identify = row => mode==='models' ? row.character_id : mode==='chara-solo' ? String(row.live_id) : row.id;
-    const known = new Map(current.map(row=>[identify(row),row]));
+    // The server often holds an identical copy of the 70k-row voice manifest.
+    // Compare on disk before allocating a second copy of every transcript.
+    const compare = fs.existsSync(at(name)) && (mode!=='chara-voice' ||
+      spawnSync('cmp',['-s',baseline,at(name)],{stdio:'ignore'}).status!==0);
+    const known = new Map();
     for (const row of current) {
+      if (compare) known.set(identify(row),mode==='chara-voice' ? true : row);
       if (mode==='models') {
         for (const variant of row.variants) {
           if (present('models',variant.path)) roster.add(row.character_id);
@@ -213,7 +219,7 @@ function collect(data, root, source) {
         for (const singer of row.singers) present('solo',singer.audio_path);
       } else present('voice',row.audio_path);
     }
-    if (!fs.existsSync(at(name))) continue;
+    if (!compare) continue;
     const explicit = new Set((incoming[mode]||[]).map(identify));
     for (const row of read(at(name))[key]) {
       const id = identify(row);
