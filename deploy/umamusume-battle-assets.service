@@ -1,0 +1,12 @@
+[Unit]
+Description=Check listening challenge source catalogs and publish verified site assets
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=alaemiryoung
+WorkingDirectory=/var/www/umamusume/current
+Environment=UMA_BATTLE_ASSETS_DIR=/var/www/umamusume/shared/assets/battle
+ExecStart=/usr/bin/node uma_tools/battle_assets/update-catalog.js
+Nice=12
+TimeoutStartSec=45min

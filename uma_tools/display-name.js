@@ -4,7 +4,7 @@ const { nicknamePattern } = require('./frontend/nickname.js');
 
 // Keep display spelling separate from the key used for ownership.
 function nameKey(name) {
-  return name.normalize('NFKC').toLowerCase();
+  return (name || '').normalize('NFKC').toLowerCase();
 }
 
 const reserved = /^(?:游客|管理員?|管理员|系统|系統|官方|客服|站长|站長|admin|administrator|system|moderator|官方客服|托雷纳听音挑战)\d*$/iu;

@@ -4,6 +4,14 @@
 
 运行时翻译缓存保存在 `data/auto_update/trans_cache.json`。仓库的 `uma_tools/trans_cache.json` 和旧发布共享缓存作为初始翻译种子，只读取；新译文写入运行时目录。本机 `.impeccable/config.json` 属于设计工具状态，不参与代码发布。
 
+## 听音挑战资源
+
+`umamusume-battle-assets.timer` 每 6 小时核对语音、Live 和模型目录。服务只读取来源索引，媒体由站点素材库提供。目录减少、映射不清或素材校验失败时保留上一版增量。
+
+素材与原清单采用相同的相对路径。将新增条目写入 `UMA_BATTLE_ASSETS_DIR/_manifests/additions.json`，仅包含本次新增的数组。键 `models`、`chara-voice`、`chara-solo`、`song` 分别与模型、语音、独唱、歌曲清单的行结构对应。原版衣装在 variant 中附上数字 `costumeId` 与正式名称 `originalLabel`。立绘的 `portraits` 字段按角色 ID 映射到 `portraits/角色编号01.png` 或同名 WebP。请使用未被在玩对局引用的新路径。
+
+服务用实际出题函数验证练习、2 秒、5 秒和 10 秒的四选一、盲选和合唱，校验通过后原子替换同目录的 `published.json`。重复提交同一新增条目会跳过。查看结果可执行 `journalctl -u umamusume-battle-assets.service`。
+
 ## 更新
 
 `umamusume-update.timer` 每小时北京时间第 07、22、37、52 分钟检查 main。作业解析完整提交号，确认对应的 GitHub Code checks 已通过，再用双实例流程发布。自动采集推送后的检查由采集工作流触发。服务器通过确定提交的来源包发布。立即执行相同流程：

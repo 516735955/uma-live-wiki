@@ -466,7 +466,22 @@ function createService(options) {
       return { rows: records.ranking(store.leaderboard(config, limit)) };
     },
   };
+  const timings = new Map();
   const post = {
+    timing({ step, ms }) {
+      if (!['stage','clip','replay','room','action'].includes(step) || !Number.isInteger(ms) || ms < 1200 || ms > 120000)
+        fail(400, 'invalid_config');
+      const sample = timings.get(step) || { count:0, max:0, last:-Infinity };
+      sample.count++;
+      sample.max = Math.max(ms, sample.max);
+      if (now() - sample.last > 60000) {
+        console.info('[battle-wait]', step, sample.count, sample.max);
+        sample.last = now();
+        sample.count = sample.max = 0;
+      }
+      timings.set(step, sample);
+      return {ok:true};
+    },
     card: records.save,
     'nickname/check': (input, owner) => { validateGuest(input, owner); return { ok: true }; },
     'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
@@ -492,6 +507,9 @@ function createService(options) {
           (req.headers.origin && origin?.host !== req.headers.host)) fail(403, 'cross_site_request');
       const owner = await clientContext(req, res, options.resolveAccount);
       if (req.method === 'GET') {
+        if (endpoint === 'portrait') return serveAsset(req, res, store.portrait(params.get('id')), null, {
+          cacheControl:'public, max-age=3600', etag:true,
+        });
         if (endpoint === 'model') return serveAsset(req, res, store.model(params.get('id'), params.get('stage') === '1'), null, {
           cacheControl: 'private, max-age=0, stale-while-revalidate=86400', etag: true, compress: true,
         });
@@ -554,7 +572,7 @@ function createService(options) {
         return;
       }
       const methods = Object.hasOwn(post, postEndpoint) ? 'POST' :
-        audioToken || Object.hasOwn(get, endpoint) || ['model', 'stream', 'rooms/stream', 'room/stream'].includes(endpoint) ? 'GET' : null;
+        audioToken || Object.hasOwn(get, endpoint) || ['model', 'portrait', 'stream', 'rooms/stream', 'room/stream'].includes(endpoint) ? 'GET' : null;
       if (methods) return json(res, 405, { error: 'method_not_allowed', message: messages.method_not_allowed }, { Allow: methods });
       fail(404, 'unknown_endpoint');
     } catch (error) {
@@ -562,7 +580,7 @@ function createService(options) {
       if (res.headersSent) return res.destroy();
       if (!error.status) {
         console.error('[battle] request failed', error.code ?? error.name);
-        return json(res, 503, { error: 'service_unavailable', message: '听音大作战暂不可用' });
+        return json(res, 503, { error: 'service_unavailable', message: '托雷纳听音挑战暂不可用' });
       }
       if (error.status === 413) res.setHeader('Connection', 'close');
       return json(res, error.status, { error: error.code, message: messages[error.code] ?? '服务暂不可用' });

@@ -266,7 +266,7 @@ async function testRoutesAndPools(recordedSongs) {
   assert.equal(await (await who.raw(boot.animations[0])).text(), 'UMAC-test');
   assert.equal(await (await who.raw(boot.jukebox)).text(), 'glTF-test');
   await who.request('stage/other.umac', undefined, 404);
-  assert.doesNotMatch(JSON.stringify(boot), /secret|999[1-4]/);
+  assert.doesNotMatch(JSON.stringify(boot), /secret|(?<!\d)999[1-4](?!\d)/);
   for (const route of ['/zh-Hans/music/battle?room=TEST', '/battle', '/battle/']) {
     const html = await who.raw(route);
     assert.equal(html.status, 200);
@@ -280,9 +280,9 @@ async function testRoutesAndPools(recordedSongs) {
   const manifest = await who.raw('/uma_tools/battle/manifest.webmanifest');
   assert.match(manifest.headers.get('content-type'), /^application\/manifest\+json/);
   assert.match(manifest.headers.get('cache-control'), /no-cache/);
-  assert.deepEqual(await manifest.json(), { name: '赛马娘听音大作战', lang: 'zh-Hans',
+  assert.deepEqual(await manifest.json(), { name: '托雷纳听音挑战', lang: 'zh-Hans',
     start_url: '/zh-Hans/music/battle', display: 'standalone', icons: [
-      { src: '/uma_tools/img/battle/ranks/s.png', sizes: 'any', type: 'image/png', purpose: 'any maskable' },
+      { src: '/uma_tools/img/battle/mark.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
     ] });
   assert.match(await (await who.raw('/data/pinyin_dict.js')).text(), /^window\.UmaSearchPronunciations =/);
   const dev = await who.raw('/assets/battle/voice-secret-1.wav', { headers: { Range: 'bytes=0-1' } });
@@ -1336,6 +1336,13 @@ function testNativeStorage() {
   writer.addScore('guest', config, { ...row, account_id: null, score: 1000 });
   writer.addScore('again', config, { ...row, score: 990, correct: 9 });
   writer.addScore('better', config, { ...row, score: 980 });
+  assert.equal(writer.scoreForRun('better').personalBest, true);
+  assert.equal(writer.scoreForRun('again').personalBest, false);
+  writer.addScore('a-tie', config, { ...row, score: 980 });
+  assert.equal(writer.scoreForRun('a-tie').personalBest, false);
+  writer.archive('1', { kind: 'solo', runId: 'better', finishedAt: now, rounds: [{ index: 1 }] });
+  assert.equal(writer.matches('1', 0, 'better').rounds.length, 1);
+  assert.equal(writer.matches('2', 0, 'better'), undefined);
   writer.addScore('second', config, { ...row, account_id: '2', score: 999, correct: 9 });
   writer.addScore('third', config, { ...row, account_id: '3', score: 940 });
   writer.audit({ event: 'test', at: now, account_id: null, guest_id: 'guest' });

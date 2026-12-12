@@ -6,7 +6,7 @@ const { parentPort, workerData } = require('node:worker_threads');
 const { parseManifest } = require('./battle-store');
 
 const { file, assetsDir, characters } = workerData;
-const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+const raw = require('./battle-catalog').extend(JSON.parse(fs.readFileSync(file, 'utf8')), 'chara-voice', { 'chara-voice': workerData.extra });
 const rows = Array.isArray(raw) ? raw : raw.voices ?? raw.items ?? raw.entries ?? raw.tracks ?? raw.songs ?? [];
 const directories = new Set();
 for (let i = 0; i < rows.length; i += 256) {

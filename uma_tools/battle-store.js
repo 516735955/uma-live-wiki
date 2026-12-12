@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt, randomUUID } = require('node:crypto');
+const { extend, liveAdditions } = require('./battle-catalog');
 const { mergeProfile } = require('./battle-profile');
 
 const manifestNames = { song: 'song_pool', 'chara-solo': 'solo_manifest', 'chara-voice': 'voice_manifest', models: 'model_manifest' };
@@ -126,6 +127,14 @@ function songAnswer({ id, label, detail, coverPreview, aliases }) {
     ...(Array.isArray(aliases) && aliases.length ? { aliases: aliases.slice(0, 12) } : {}) };
 }
 
+// Key both the role and the source wardrobe name. Generic stage clothes never count as racewear.
+const raceOutfits = new Map([
+  ['specialweek:Special Dreamer', 'スペシャルドリーマー'],
+  ['silencesuzuka:Silent Innocence', 'サイレントイノセンス'],
+  ['tokaiteio:Peak Joy', 'トップ・オブ・ジョイフル'],
+  ['maruzensky:Formula Rouge', 'フォーミュラオブルージュ'],
+  ['fujikiseki:Shooting Star Revue', 'シューティンスタァ・ルヴュ'],
+]);
 function parseManifest(raw, mode, root, characters, { fullSongs = false } = {}) {
   let resolvedRoot = '';
   try { if (root && fs.existsSync(root)) resolvedRoot = fs.realpathSync(root); } catch { resolvedRoot = ''; }
@@ -158,7 +167,7 @@ function parseManifest(raw, mode, root, characters, { fullSongs = false } = {}) 
     if (mode === 'models') {
       const asset = modelAsset(row);
       if (!resolvedRoot || !fastAssetCheck(resolvedRoot, asset, modelTypes)) return [];
-      return [{ id: String(row.id ?? id), legacyId: row.legacyId, characterId: id, label, asset, outfit: row.outfit ?? '' }];
+      return [{ id: String(row.id ?? id), legacyId: row.legacyId, characterId: id, label, asset, outfit: row.outfit ?? '', raceLabel: row.originalLabel }];
     }
     const track = String(row.trackId ?? row.track_id ?? '');
     const file = row.file ?? row.path ?? row.asset ?? row.audio_path;
@@ -197,10 +206,14 @@ function compareScores(a, b) {
     a.elapsedMs - b.elapsedMs || a.finishedAt - b.finishedAt || String(a.runId).localeCompare(String(b.runId));
 }
 
+function personalBest(current, best) {
+  return !!best && compareScores({ ...current, finishedAt: best.finishedAt, runId: best.runId }, best) < 0;
+}
+
 function legacySummary(row) {
   const [mode, play, seconds, answerMode, count, lives] = row.key.split('?')[0].split(':');
   const { runId, correct, played, score, elapsedMs, finishedAt } = row;
-  return { runId, correct, played, score, elapsedMs, finishedAt, kind: 'solo',
+  return { runId, correct, played, score, elapsedMs, finishedAt, kind: 'solo', ranked: true,
     config: { mode, play, timeLimit: Number(seconds), answerMode, count: Number(count), lives: Number(lives) } };
 }
 
@@ -237,7 +250,7 @@ function jsonRuntime(file) {
         if (result) return;
         const best = data.scores.filter(item => keys.includes(item.key) &&
           String(item.account_id) === String(row.account_id)).sort(compareScores)[0];
-        result = { runId, key, ...row, personalBest: !!best && compareScores({ ...row, runId }, best) < 0 };
+        result = { runId, key, ...row, personalBest: personalBest(row, best) };
         data.scores.push(result);
       });
       return result;
@@ -360,7 +373,7 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
         const best = db.prepare(`SELECT payload FROM battle_scores WHERE account_id=?
           AND partition IN (SELECT value FROM json_each(?)) ORDER BY ${order} LIMIT 1`)
           .get(row.account_id, JSON.stringify(keys));
-        const payload = { ...row, runId, personalBest: !!best && compareScores({ ...row, runId }, JSON.parse(best.payload)) < 0 };
+        const payload = { ...row, runId, personalBest: personalBest(row, best && JSON.parse(best.payload)) };
         score.run(runId, key, row.score, row.correct, row.elapsedMs, row.finishedAt, row.account_id, row.guest_id, JSON.stringify(payload));
         const stored = JSON.parse(scoreByRun.get(runId).payload);
         db.exec('COMMIT');
@@ -417,6 +430,7 @@ function createStore(dataDir, options = {}) {
     path.join(process.env.NEWS_RUNTIME_DIR, 'battle') : directory);
   const assetsDir = options.assetsDir ?? process.env.UMA_BATTLE_ASSETS_DIR ?? path.join(dataDir, 'battle_assets');
   const dbPath = options.dbPath ?? process.env.UMA_BATTLE_DB_PATH;
+  const additions = options.additions ? () => options.additions : liveAdditions(assetsDir);
   const cache = new Map();
   const poolSummaries = new WeakMap();
   const modelDescriptions = new WeakMap();
@@ -461,7 +475,7 @@ function createStore(dataDir, options = {}) {
     pendingVoice = new Promise((resolve, reject) => {
       const items = [];
       const worker = new Worker(path.join(__dirname, 'battle-voice-worker.js'), {
-        workerData: { file, assetsDir, characters: characterCatalog() },
+        workerData: { file, assetsDir, characters: characterCatalog(), extra: membership.extra['chara-voice'] },
       });
       worker.on('message', message => {
         if (message.items) {
@@ -516,8 +530,9 @@ function createStore(dataDir, options = {}) {
     const file = path.join(directory, 'model_manifest.json');
     const stat = fs.statSync(file, { throwIfNoEntry: false });
     const stamp = stat && [stat.mtimeMs, stat.size, stat.ino].join(':');
-    if (modelCatalog && modelCatalog.stamp === stamp) return modelCatalog;
-    const raw = readCatalog('battle/model_manifest.json', {}) ?? {};
+    const extra = additions();
+    if (modelCatalog && modelCatalog.stamp === stamp && modelCatalog.extra === extra) return modelCatalog;
+    const raw = extend(readCatalog('battle/model_manifest.json', {}) ?? {}, 'models', extra);
     const rows = modelRows(raw);
     const hasModel = new Set(rows.filter(row =>
       (Array.isArray(row?.variants) ? row.variants : [row]).some(variant =>
@@ -526,7 +541,7 @@ function createStore(dataDir, options = {}) {
     const fixtureFallback = options.allowSmallModelCatalog && hasModel.size < 4;
     const umaWithModel = new Map([...characterCatalog()].filter(([id, row]) =>
       row.isUma && (hasModel.has(id) || fixtureFallback)));
-    modelCatalog = { stamp, raw, umaWithModel };
+    modelCatalog = { stamp, raw, umaWithModel, extra };
     return modelCatalog;
   }
   function persist() {
@@ -545,7 +560,7 @@ function createStore(dataDir, options = {}) {
   function load(mode, { fullSongs = false } = {}) {
     const cacheKey = fullSongs ? 'full-songs' : mode;
     if (mode !== 'song' && !fs.existsSync(assetsDir)) return [];
-    const membership = mode === 'song' ? null : modelMembership();
+    const membership = mode === 'song' ? additions() : modelMembership();
     const file = path.join(directory, manifestNames[mode] + '.json');
     try {
       const stat = fs.statSync(file);
@@ -555,6 +570,7 @@ function createStore(dataDir, options = {}) {
       const cached = cache.get(cacheKey);
       if (cached?.stamp === stamp && cached.membership === membership) return cached.items;
       let raw = mode === 'models' ? membership.raw : JSON.parse(fs.readFileSync(file, 'utf8').trim() || '[]');
+      if (mode !== 'models') raw = extend(raw, mode, mode === 'song' ? membership : membership.extra);
       if (localIndex) {
         try {
           const tracks = JSON.parse(fs.readFileSync(localIndex, 'utf8'))?.tracks;
@@ -575,7 +591,7 @@ function createStore(dataDir, options = {}) {
         }
       }
       const items = parseManifest(raw, mode, assetsDir, characterCatalog(), { fullSongs }).filter(row =>
-        !membership || membership.umaWithModel.has(mode === 'models' ? row.characterId : row.id));
+        mode === 'song' || membership.umaWithModel.has(mode === 'models' ? row.characterId : row.id));
       if (mode !== 'chara-voice' && !fullSongs) {
         const directories = new Set(['.']);
         const include = name => { if (typeof name === 'string') directories.add(path.dirname(name)); };
@@ -768,7 +784,8 @@ function createStore(dataDir, options = {}) {
       }
     }
     return { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
-      umaRoster: [...modelMembership().umaWithModel.values()].map(row => row.roster),
+      umaRoster: [...catalog.umaWithModel.values()].map(({roster}) => catalog.extra.portraits?.[roster.id]
+        ? {...roster,stand:'/api/battle/portrait?id='+encodeURIComponent(roster.id)} : roster),
       models: describedModels() };
   }
   function umaAnswers() {
@@ -795,7 +812,9 @@ function createStore(dataDir, options = {}) {
     const asset = resolveStageModel(item);
     const query = new URLSearchParams({ id, stage: '1' });
     if (asset) query.set('v', Math.round(asset.mtimeMs) + '-' + asset.size);
-    return { id, label, characterId, outfit, assetUrl: '/api/battle/model?' + query };
+    const raceLabel = item.raceLabel || raceOutfits.get(characterId + ':' + outfit);
+    return { id, label, characterId, outfit, racewear: !!raceLabel,
+      outfitLabel: raceLabel || (outfit === 'Starting Future' ? 'STARTING FUTURE' : outfit), assetUrl: '/api/battle/model?' + query };
   }
   return {
     assetsDir, pool, bootstrap, summarizePool, detail, umaAnswers, prepareVoice,
@@ -813,15 +832,18 @@ function createStore(dataDir, options = {}) {
     initialCompanion(favorite) {
       const defaults = new Map();
       for (const item of load('models')) {
-        if (!defaults.has(item.characterId)) defaults.set(item.characterId, item);
+        if (!defaults.has(item.characterId) || item.raceLabel || raceOutfits.has(item.id)) defaults.set(item.characterId, item);
       }
       if (!defaults.size) return null;
-      const item = defaults.get(favorite) || [...defaults.values()][randomInt(defaults.size)];
+      const item = defaults.get(favorite) || defaults.get('specialweek') || defaults.values().next().value;
       return { companionCharacterId: item.characterId, modelUrl: describeModel(item).assetUrl };
     },
     randomCharacter(excludeId) {
       const options = umaAnswers().filter(({ id }) => id !== excludeId);
       return options.length ? options[randomInt(options.length)].id : null;
+    },
+    portrait(id) {
+      return assetPath(assetsDir, additions().portraits?.[id], {'.png':'image/png','.webp':'image/webp'});
     },
     model(id, stage = false) {
       const rows = load('models');

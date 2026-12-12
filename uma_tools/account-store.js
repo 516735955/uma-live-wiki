@@ -148,8 +148,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   function battlePlayers(ids) {
     return sql('SELECT id,nickname,game_nickname,oshi_character FROM users WHERE id IN (SELECT value FROM json_each(?))')
       .all(JSON.stringify(ids.map(Number))).map(row => ({
-        id: String(row.id), nickname: row.game_nickname || row.nickname, oshi: row.oshi_character || '',
-        cardId: mac('battle-card', String(row.id)).slice(0, 32)
+        id: String(row.id), nickname: row.game_nickname || row.nickname, oshi: row.oshi_character || ''
       }));
   }
 
