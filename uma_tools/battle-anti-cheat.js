@@ -17,30 +17,42 @@ function shuffle(items) {
   return copies;
 }
 
-function playbackWindow(row, config) {
+// A practice track plays to the end, but needs as much usable lead-in as
+// the longest timed question. Keep seeks away from both MP3 frame edges.
+const soloLead = seconds => seconds || 10;
+const edgeMs = 100;
+
+function pickWindow(windows) {
+  if (!windows.length) return null;
+  let offset = randomInt(windows.reduce((sum, w) => sum + (w.end - w.start), 0));
+  for (const { start, end, ids } of windows) {
+    if (offset < end - start) return { startSec: (start + offset) / 1000, ids };
+    offset -= end - start;
+  }
+  return null;
+}
+
+function playbackWindow(row, config, selected) {
   const durationSec = config.timeLimit + 2;
   const listenSec = config.timeLimit;
   let startSec = 0;
   const sample = (first, last) => first + (last - first) * randomInt(1_000_000) / 1_000_000;
+  if (config.mode === 'chara-solo') {
+    const window = selected || pickWindow(commonWindows([row], listenSec, 1));
+    if (!window) return null;
+    const { startSec } = window;
+    return listenSec ? { startSec, durationSec, listenSec }
+      : { startSec, durationSec: row.durationSec || null, playToEnd: true };
+  }
   if (listenSec === 0) {
     if (config.mode === 'chara-voice') return { startSec: 0, durationSec: row.durationSec, playToEnd: true };
     const durationSec = Number(row.durationSec) || (row.lyrics.at(-1)?.t ?? 0);
-    if (config.mode === 'song') {
-      const first = Math.max(0, Number(row.firstAudibleSec) || 0);
-      if (!(durationSec > first)) return null;
-      startSec = sample(first, Math.max(first, durationSec * 0.65));
-    } else {
-      const [first, last] = row.activeSegments[0];
-      startSec = sample(first, last);
-    }
+    const first = Math.max(0, Number(row.firstAudibleSec) || 0);
+    if (!(durationSec > first)) return null;
+    startSec = sample(first, Math.max(first, durationSec * 0.65));
     return { startSec, durationSec: durationSec || null, playToEnd: true };
   }
-  if (config.mode === 'chara-solo') {
-    const candidates = (row.activeSegments || []).filter(([first, last]) => last - first > listenSec);
-    if (!candidates.length) return null;
-    const [first, last] = candidates[randomInt(candidates.length)];
-    startSec = sample(first, last - listenSec);
-  } else if (config.mode === 'song') {
+  if (config.mode === 'song') {
     const first = Math.max(0, Number(row.firstAudibleSec) || 0);
     const end = row.durationSec || (row.lyrics.at(-1)?.t ?? 0);
     if (!(end - first > listenSec)) return null;
@@ -53,13 +65,19 @@ function playbackWindow(row, config) {
 }
 
 
+// Half-open start ranges in integer milliseconds prevent rounding a seek
+// past the last safe sample in a shared window.
 function commonWindows(rows, seconds, minimum) {
+  const requiredMs = soloLead(seconds) * 1000;
   const events = new Map();
   for (const row of rows) {
     const merged = [];
     for (const [begin, end] of row.activeSegments || []) {
-      if (!(end - begin > seconds)) continue;
-      const current = [begin, end - seconds];
+      const stop = Number.isFinite(row.durationSec) ? Math.min(end, row.durationSec) : end;
+      const first = Math.ceil(begin * 1000) + edgeMs;
+      const last = Math.floor(stop * 1000) - requiredMs - edgeMs;
+      if (last < first) continue;
+      const current = [first, last + 1];
       const previous = merged.at(-1);
       if (previous && current[0] <= previous[1]) previous[1] = Math.max(previous[1], current[1]);
       else merged.push(current);
@@ -138,7 +156,7 @@ function createDeck(rows, config, extraAnswers = []) {
     swaps.set(index, rowAt(--remaining));
     swaps.delete(remaining);
     const windows = windowsByGroup.get(groupKey(first)) || [];
-    const selected = windows.length ? windows[randomInt(windows.length)] : null;
+    const selected = pickWindow(windows);
     const candidates = selected ? groupOf(first).filter(row => selected.ids.includes(row.id)) : [first];
     const fresh = candidates.filter(row => row.id !== previous);
     const available = fresh.length ? fresh : candidates;
@@ -150,8 +168,7 @@ function createDeck(rows, config, extraAnswers = []) {
       if (!second) return null;
       picked.push(second);
     }
-    const windowRow = selected ? { ...first, activeSegments: [[selected.start, selected.end + config.timeLimit]] } : first;
-    const window = playbackWindow(windowRow, config);
+    const window = playbackWindow(first, config, selected);
     if (!window) return null;
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
     const distractors = config.answerMode !== 'choice' ? [] : shuffle(candidates.filter(row => !correct.some(answer => answer.id === row.id))

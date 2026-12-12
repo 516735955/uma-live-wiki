@@ -8,18 +8,8 @@ if __package__:
     from .sync_solo_and_voice import measured_audible_segments
 else:
     from sync_solo_and_voice import measured_audible_segments
-import subprocess
 import tempfile
 from pathlib import Path
-
-
-def duration(path):
-    result = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
-        capture_output=True, check=True, text=True,
-    )
-    return float(result.stdout.strip())
 
 
 def write_json(path, value):
@@ -41,7 +31,7 @@ def main():
     parser.add_argument("manifest", type=Path)
     parser.add_argument("asset_root", type=Path)
     parser.add_argument("--noise", default="-35dB")
-    parser.add_argument("--minimum-silence", type=float, default=0.5)
+    parser.add_argument("--minimum-silence", type=float, default=0.4)
     parser.add_argument("--cache", type=Path, default=None,
                         help="JSON cache; unchanged audio files are not rescanned")
     args = parser.parse_args()
@@ -63,14 +53,14 @@ def main():
             stat = path.stat()
             key = str(path)
             signature = {"size": stat.st_size, "mtime_ns": stat.st_mtime_ns,
-                         "noise": args.noise, "minimum_silence": args.minimum_silence}
+                         "measurement": "rms-100ms", "noise": args.noise, "minimum_silence": args.minimum_silence}
             cached = cache.get(key)
             if cached and all(cached.get(field) == value for field, value in signature.items()):
                 segments = cached["active_segments"]
             else:
                 measured += 1
                 segments = measured_audible_segments(
-                    path, duration(path), args.noise, args.minimum_silence,
+                    path, args.noise, args.minimum_silence,
                 )
             changed |= singer.get("active_segments") != segments
             singer["active_segments"] = segments

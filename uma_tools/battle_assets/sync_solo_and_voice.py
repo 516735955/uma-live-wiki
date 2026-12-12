@@ -198,27 +198,45 @@ def audio_duration(path):
     return int(match[1]) * 3600 + int(match[2]) * 60 + float(match[3])
 
 
-def measured_audible_segments(path, duration, noise="-35dB", minimum_silence=0.5):
-    """Measure audible intervals on the final delivered singer file."""
+def measured_audible_segments(path, noise="-35dB", minimum_silence=0.4):
+    """Group audible 100 ms frames, allowing only short gaps between syllables."""
+    threshold = float(noise.removesuffix("dB"))
+    if not noise.endswith("dB") or not math.isfinite(threshold) or not minimum_silence > 0:
+        raise ValueError("Expected a finite dB threshold and a positive silence duration")
+    # RMS rejects isolated peaks and quiet reverb. Count decoded frames only:
+    # container duration may include MP3 padding beyond the last sample.
+    filters = ("aresample=8000,asetnsamples=n=800:p=0,"
+               "astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,"
+               "ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-")
     result = subprocess.run(
-        [ffmpeg(), "-hide_banner", "-nostdin", "-i", str(path),
-         "-af", f"silencedetect=noise={noise}:d={minimum_silence}",
-         "-f", "null", "-"],
+        [ffmpeg(), "-hide_banner", "-nostats", "-nostdin", "-threads", "1", "-filter_threads", "1",
+         "-i", str(path), "-map", "0:a:0", "-af", filters, "-f", "null", "-"],
         capture_output=True, check=True, text=True,
     )
-    starts = [float(value) for value in re.findall(r"silence_start: ([0-9.]+)", result.stderr)]
-    ends = [float(value) for value in re.findall(r"silence_end: ([0-9.]+)", result.stderr)]
-    audible = []
-    cursor = 0.0
-    for index, start in enumerate(starts):
-        end = ends[index] if index < len(ends) else duration
-        start, end = max(0.0, start), min(duration, end)
-        if start > cursor:
-            audible.append([round(cursor, 3), round(start, 3)])
-        cursor = max(cursor, end)
-    if cursor < duration:
-        audible.append([round(cursor, 3), round(duration, 3)])
-    return [segment for segment in audible if segment[1] > segment[0]]
+    levels = [float(line.split("=", 1)[1]) for line in result.stdout.splitlines()
+              if line.startswith("lavfi.astats.Overall.RMS_level=")]
+    if not levels:
+        raise ValueError(f"无法分析音频响度 {path}")
+    # Compare each vocal with its own declared length. Accompaniment tracks
+    # can intentionally run longer than the individual vocals.
+    declared = re.search(r"Duration: (\d+):(\d+):([\d.]+)", result.stderr)
+    if declared:
+        seconds = int(declared[1]) * 3600 + int(declared[2]) * 60 + float(declared[3])
+        if seconds > len(levels) / 10 + 2:
+            return []
+    return audible_frames(levels, threshold, minimum_silence)
+
+
+def audible_frames(levels, threshold, minimum_silence):
+    intervals = []
+    for index, level in enumerate(levels):
+        if level < threshold or not math.isfinite(level):
+            continue
+        if not intervals or (index - intervals[-1][1]) / 10 >= minimum_silence:
+            intervals.append([index, index + 1])
+        else:
+            intervals[-1][1] = index + 1
+    return [[start / 10, end / 10] for start, end in intervals if end - start >= 2]
 
 
 def is_mp3(path):
@@ -551,9 +569,7 @@ def build_solo(args, root, songs, numbers):
         if not args.bootstrap_manifest:
             for singer in singers:
                 final_path = args.out_dir / singer["audio_path"]
-                singer["active_segments"] = measured_audible_segments(
-                    final_path, audio_duration(final_path),
-                )
+                singer["active_segments"] = measured_audible_segments(final_path)
         if singers:
             rows.append({"live_id": live_id, "song_id": selected["id"] if selected else None,
                          "title": selected["title"] if selected else song.get("title") or live_id,

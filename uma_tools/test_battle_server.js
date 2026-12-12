@@ -14,7 +14,7 @@ const { createService: createAudioProxy } = require('./server-audio');
 const { createAccountService } = require('./server-account');
 const { solveAccountChallenge } = require('./account-challenge');
 const { createStore } = require('./battle-store');
-const { createGuard } = require('./battle-anti-cheat');
+const { createGuard, createDeck, commonWindows } = require('./battle-anti-cheat');
 const { formatMarginLabel, distanceFor } = require('./battle-rooms');
 const { createService: createStatic } = require('./server-static');
 const zlib = require('node:zlib');
@@ -350,6 +350,32 @@ async function testRoutesAndPools(recordedSongs) {
   assert.deepEqual(lastResult.detail, expectedSongDetail);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
   assert.ok(upstreamCalls >= 1 && upstreamCalls <= 2);
+}
+
+function testSoloSeekWindows() {
+  // Never Looking Back: a vocal fades before a long break and the MP3
+  // container reports a further 24 ms after the last decoded sample.
+  const rows = [13.826, 14.055, 13.46, 13.84].map((begin, index) => ({
+    id: String(index), label: 'voice' + index, group: '1004', durationSec: 126.62,
+    activeSegments: [[begin, 31.4], [44.8, 57.1], [126.6, 126.624]],
+  }));
+  for (const timeLimit of [0, 2, 5, 10]) {
+    const span = timeLimit || 10;
+    const windows = commonWindows(rows, timeLimit, 4);
+    assert.equal(windows.length, 2);
+    for (const { start, end } of windows) {
+      assert.ok(rows.every(row => row.activeSegments.some(([a, b]) =>
+        start / 1000 >= a && (end - 1) / 1000 + span <= b)));
+    }
+    for (const answerMode of ['blind', 'choice']) {
+      const draw = createDeck(rows, { mode: 'chara-solo', play: 'race', answerMode, timeLimit });
+      const q = draw();
+      assert.equal(q.picked.length, 2);
+      for (const row of q.picked) assert.ok(row.activeSegments.some(([a, b]) =>
+        q.startSec >= a && q.startSec + span <= b));
+      assert.equal(Boolean(q.playToEnd), !timeLimit);
+    }
+  }
 }
 
 async function testSolo() {
@@ -1327,6 +1353,7 @@ function testNativeStorage() {
   const recordedSongs = seed();
   await testRoutesAndPools(recordedSongs);
   testModelRoster();
+  testSoloSeekWindows();
   await testSolo();
   await testGuard();
   testSharedReadyAnchor();
