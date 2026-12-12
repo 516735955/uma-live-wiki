@@ -51,6 +51,28 @@ const base = process.env.UMA_TEST_URL || 'http://localhost:18107';
     await chart.getByRole('dialog').getByRole('heading', {name:'索尔登尼斯',exact:true}).waitFor();
     assert.strictEqual(await chart.getByRole('heading', {name:'关联原型马'}).count(), 0);
     await horse.close();
+    const cards = [];
+    for (const kind of ['horses', 'characters']) {
+      const profile = await browser.newPage({viewport:{width:390,height:844}});
+      await profile.goto(base + '/zh-Hans/database/' + kind + '/winmarilyn', {waitUntil:'domcontentloaded'});
+      const blood = profile.getByRole('button', {name:kind === 'horses' ? '血统' : '血统溯源', exact:true});
+      await blood.waitFor();
+      if (kind === 'horses') {
+        assert.equal(await profile.locator('.racing-horse-hero .entity-intro a[href^="http"]').count(), 0);
+        await profile.locator('.racing-horse-hero .character-chip').waitFor();
+      }
+      await blood.click();
+      const frame = profile.frameLocator('.c-pedigree-lens-frame');
+      await frame.locator('[data-horse-id="sunday_silence"]').first().click();
+      const dialog = frame.getByRole('dialog');
+      await dialog.getByRole('link', {name:/JBIS/}).waitFor();
+      assert.equal(await dialog.locator('h3, details, p').count(), 0);
+      assert.deepStrictEqual(await dialog.locator('a').evaluateAll(links => links.map(a => a.hostname)),
+        ['www.jbis.or.jp', 'db.sp.netkeiba.com']);
+      cards.push(await dialog.innerText());
+      await profile.close();
+    }
+    assert.equal(cards[0], cards[1]);
     const race=await browser.newPage({viewport:{width:390,height:950}});
     await race.goto(base+'/zh-Hans/database/races/jbis-19821204-106-09',{waitUntil:'domcontentloaded'});
     await race.waitForFunction(()=>window.__uma_app?.routeReady);

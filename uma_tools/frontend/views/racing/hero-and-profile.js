@@ -55,9 +55,6 @@ export const heroTemplate = `
         </template>
       </div>
       <p v-if="racingKind==='horses' && !racingContent.photo" class="entity-reading">暂无可核实的实马照片</p>
-      <div v-if="racingReferenceSources.length" class="hero-chip-row racing-action-row racing-reference-sources">
-        <a v-for="source in racingReferenceSources" :key="source.url" class="racing-action-btn" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
-      </div>
     </div>
     <aside v-if="racingHorseVideos.length" class="hero-video-aside">
       <b>原型马解说视频</b>

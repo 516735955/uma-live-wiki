@@ -53,17 +53,15 @@
   }
 
   function characterRoute(cid) {
-    if (window.PEDIGREE_REAL_HORSES) {
-      var horse = (window.HORSES || []).find(function (row) { return row.id === cid || (row.cids || []).indexOf(cid) !== -1; });
-      return '/zh-Hans/database/horses/' + encodeURIComponent(horse ? horse.id : cid);
-    }
     return '/zh-Hans/database/characters/' + encodeURIComponent(cid);
   }
 
-  function sourceLabel(url) {
-    if (url.indexOf('jbis.or.jp') !== -1 || url.indexOf('jbis.jp') !== -1) return '查看JBIS资料';
-    if (url.indexOf('netkeiba.com') !== -1) return '查看netkeiba资料';
-    return '查看赛马资料来源';
+  function pedigreeLinks(card) {
+    var sources = (card && card.sources) || [];
+    return ['JBIS', 'netkeiba'].map(function (provider) {
+      return sources.find(function (s) { return s.label === provider + ' 马匹资料'; }) ||
+        sources.find(function (s) { return s.label === provider + ' 血统资料'; });
+    }).filter(Boolean);
   }
 
   function safeColor(value, fallback) {
@@ -89,8 +87,6 @@
     var role = Boolean(character);
     var horseZh = cleanName(horseNode.real_zh || horseNode.zh || node.real_zh || node.zh ||
       horseNode.en || node.en || id);
-    var sourceUrl = horseNode.metadata_source_url || node.metadata_source_url ||
-      horseNode.profile_url || node.profile_url || node.parentage_source_url || '';
     return {
       id: id,
       lookupId: lookupId,
@@ -98,7 +94,7 @@
       cid: cid || '',
       role: role,
       isCurrent: cid === rootId,
-      name: window.PEDIGREE_REAL_HORSES ? (realHorse ? realHorse.zh : horseZh) : role ? cleanName(character.zh) : horseZh,
+      name: role ? cleanName(character.zh) : horseZh,
       horseId: horseNode.cid || node.horse_id || id,
       horseZh: horseZh,
       ja: cleanName(horseNode.real || horseNode.ja || node.real || node.ja),
@@ -110,8 +106,6 @@
       roleColor: safeColor(character && character.main, '#3159d9'),
       roleSubColor: safeColor(character && character.sub, '#23418f'),
       roleInk: contrastColor(character && character.main),
-      sourceUrl: sourceUrl,
-      sourceName: sourceLabel(sourceUrl),
       parents: horseNode.parents || node.parents || {}
     };
   }
@@ -206,8 +200,6 @@
       item.tag = '繁育';
       item.records = relation.records || [];
       item.focusId = 'breeding:' + item.id;
-      item.sourceUrl = relation.source_url || item.sourceUrl;
-      item.sourceName = sourceLabel(item.sourceUrl);
       item.path = [rootId, item.id];
       return item;
     }).sort(function (a, b) {
@@ -218,7 +210,7 @@
 
     var root = getNode(rootId, rootId);
     root.group = 'root';
-    root.tag = window.PEDIGREE_REAL_HORSES ? '当前原型马' : '当前角色';
+    root.tag = '当前角色';
     root.focusId = 'root:' + rootId;
     return {
       root: root,
@@ -258,8 +250,9 @@
     if (item.parents && item.parents.dam) {
       add('母', nameOf(item.parents.dam, currentModel.root.lookupId));
     }
-    if(card) (card.parents || []).forEach(function(parent) {
-      if(!item.parents || !(parent.label==='父'?item.parents.sire:item.parents.dam))add(parent.label,parent.zh);
+    if (card) (card.parents || []).forEach(function (parent) {
+      var side = parent.label === '父亲' || parent.label === '父' ? 'sire' : 'dam';
+      if (!item.parents[side]) add(side === 'sire' ? '父' : '母', parent.zh);
     });
     if (item.sharedParents && item.sharedParents.length) {
       add('共同亲本', item.sharedParents.map(function (id) {
@@ -289,7 +282,6 @@
       root: '当前角色', ancestor: '先代血统', sibling: '同辈角色',
       descendant: '后代角色', partner: '繁育', breeding: '繁育记录'
     };
-    if (window.PEDIGREE_REAL_HORSES) Object.assign(groupNames, {root:'当前原型马',sibling:'同辈原型马',descendant:'后代原型马'});
     information = information || detailInformation(item);
     var detailClass = (item.role ? 'is-role-detail' : 'is-horse-detail') +
       ' is-' + information.density + '-detail';
@@ -304,25 +296,16 @@
     if (item.sex) html += '<span class="detail-sex ' + escapeHtml(item.sex) + '">' + escapeHtml(sexLabels[item.sex]) + '</span>';
     html += '</div></div>';
     html += '<dl class="horse-details">' + information.html + '</dl>';
-    if (item.racingCard && !item.role) {
-      var card = item.racingCard;
-      if (!window.PEDIGREE_REAL_HORSES && (card.relations || []).length) {
-        html += '<div class="horse-details"><h3>关联赛马娘</h3>';
-        card.relations.forEach(function (relation) {
-          html += '<details class="racing-node-relation"><summary>' + escapeHtml(relation.zh + ' · ' + relation.relation) + '</summary><p>' + escapeHtml((relation.path || []).join(' → ')) + '</p><a class="prototype-link" href="/zh-Hans/database/horses/' + encodeURIComponent(relation.id) + '"' + (embedded ? ' target="_top"' : '') + '>原型马资料 →</a></details>';
-        });
-        html += '</div>';
-      }
-      if ((card.breeding || []).length) html += '<div class="horse-details"><h3>繁育记录</h3>' + card.breeding.map(function (record) { return '<p>' + escapeHtml(record.text) + '</p>'; }).join('') + '</div>';
-    }
+    var links = pedigreeLinks(item.racingCard);
+    if (item.isCurrent || (!item.role && !item.prototypeId && !links.length)) return html + '</div>';
     html += '<div class="inspector-actions">';
     if (item.role && !item.isCurrent) {
       html += '<a class="inspector-link character-link" href="' + characterRoute(item.cid) + '"' +
         (embedded ? ' target="_top"' : '') + '>前往' +
-        escapeHtml(item.name) + (window.PEDIGREE_REAL_HORSES ? '原型马资料</a>' : '角色页</a>');
+        escapeHtml(item.name) + '角色页</a>';
     }
     if (item.prototypeId) html += '<a class="inspector-link prototype-link" href="/zh-Hans/database/horses/' + encodeURIComponent(item.prototypeId) + '"' + (embedded ? ' target="_top"' : '') + '>原型马资料 →</a>';
-    if(item.racingCard && !item.role) html += (item.racingCard.sources || []).map(function(source) {
+    html += links.map(function (source) {
       return '<a class="inspector-link" href="'+escapeHtml(source.url)+'" target="_blank" rel="noopener">'+escapeHtml(source.label)+' ↗</a>';
     }).join('');
     html += '</div></div>';
@@ -688,8 +671,6 @@
       var breedingItem = partner && breedingByHorse[partner.horseId || partner.id];
       if (partner && breedingItem) {
         partner.records = breedingItem.records;
-        partner.sourceUrl = breedingItem.sourceUrl || partner.sourceUrl;
-        partner.sourceName = breedingItem.sourceName || partner.sourceName;
         usedBreeding[breedingItem.horseId || breedingItem.id] = true;
       }
       return {

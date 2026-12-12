@@ -42,7 +42,6 @@ export const recordTable = rows => `
       </td>
       <td v-if="racingKind!=='events'" data-label="比赛" class="racing-cell-primary">
         <a v-if="row.id || row.race_id" class="text-link" :href="racingRecordHref(row)" @click="racingLink($event,$event.currentTarget.href)">{{ row.race }}</a>
-        <a v-else-if="row.source_url" class="text-link" :href="row.source_url" target="_blank" rel="noopener">{{ row.race }}</a>
         <template v-else>{{ row.race }}</template>
         <span v-if="racingKind==='horses' && !row.id && !row.race_id" class="racing-edition-name">全场赛果暂缺</span>
       </td>

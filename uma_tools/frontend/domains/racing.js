@@ -312,17 +312,13 @@ export function createRacing(deps, active) {
     };
   });
 
-  const racingSources = deps.computed(() => {
-    const sources = [...(racingContent.value?.sources || [])];
-    if (racingKind.value === 'races') {
-      const replay = sources.findIndex(source => source.label?.includes('官方') && isRaceReplay(source));
-      if (replay > 1) sources.splice(1, 0, sources.splice(replay, 1)[0]);
-    }
-    return sources;
+  const racingReplaySources = deps.computed(() => {
+    if (racingKind.value !== 'races') return [];
+    const replays = (racingContent.value?.sources || []).filter(isRaceReplay);
+    const official = replays.findIndex(source => source.label.includes('官方'));
+    if (official > 0) replays.unshift(replays.splice(official, 1)[0]);
+    return replays;
   });
-  const racingReplaySources = deps.computed(() => racingKind.value === 'races' ? racingSources.value.filter(isRaceReplay) : []);
-  const racingReferenceSources = deps.computed(() => racingSources.value.filter(source =>
-    racingKind.value !== 'races' || !isRaceReplay(source)));
 
   const racingAnime = deps.computed(() => {
     const groups = new Map();
@@ -1009,7 +1005,7 @@ export function createRacing(deps, active) {
     racingCardPedigreeFilter, racingToggleCardPedigreeExpand,
     racingCardGraph, racingCardHoverKey, racingCardActiveNodeSet, racingCardEdgeActive,
     racingCardSex, racingCardCoreFacts,
-    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileChapters, racingSources, racingReplaySources, racingReferenceSources,
+    racingFailedCover, racingHeroFacts, racingProfileFacts, racingProfileParagraphs, racingProfileChapters, racingReplaySources,
     racingDirectoryTags, racingOriginalNameList, racingThumbFallback, racingTrackModel,
     racingCardId, racingCardError, racingCardLoading, racingCardStack, racingCardBack,
     racingPedigreeError, racingFiltered, racingRecordsFiltered, racingSectionLabel, racingClearQuery, racingClearSearch, racingClearRecords,
