@@ -1,6 +1,6 @@
 import * as THREE from '/uma_tools/vendor/three/three.module.min.js';
 import { GLTFLoader } from '/uma_tools/vendor/three/GLTFLoader.js';
-import { loadBattleAsset, prefetchBattleAsset } from '/uma_tools/frontend/battle/asset-cache.js';
+import { invalidateBattleAsset, loadBattleAsset, prefetchBattleAsset } from '/uma_tools/frontend/battle/asset-cache.js';
 
 export { prefetchBattleAsset };
 
@@ -141,6 +141,8 @@ export class BattleStage3D {
     this.container = container;
     this.mode = mode; // 'pet' | 'duo' | 'trophy'
     this.onTap = onTap;
+    this.reusable = new Map();
+    this.sceneBudget = (navigator.deviceMemory <= 4 || matchMedia('(max-width: 760px)').matches) ? 24 : 64;
     this.actors = [];
     this.disposed = false;
     this.visible = Boolean(this.container?.isConnected);
@@ -305,17 +307,18 @@ export class BattleStage3D {
 
     // Confetti petals
     const confetti = [];
-    const confettiGroup = new THREE.Group();
+
     const petalGeo = new THREE.PlaneGeometry(0.075, 0.045);
     const palette = [0xf5c556, 0x79c6db, 0xffffff, 0x5be0b5];
+    const confettiGroup = new THREE.InstancedMesh(petalGeo, new THREE.MeshBasicMaterial({
+      side: THREE.DoubleSide, transparent: true, opacity: 0
+    }), 36);
+    confettiGroup.frustumCulled = false;
     for (let i = 0; i < 36; i++) {
-      const mesh = new THREE.Mesh(
-        petalGeo,
-        new THREE.MeshBasicMaterial({ color: palette[i % palette.length], side: THREE.DoubleSide, transparent: true, opacity: 0 })
-      );
-      confettiGroup.add(mesh);
+      const mesh = new THREE.Object3D();
+      confettiGroup.setColorAt(i, new THREE.Color(palette[i % palette.length]));
       confetti.push({
-        mesh,
+        mesh, index: i,
         vx: (Math.random() - 0.5) * 2.4,
         vy: 1.2 + Math.random() * 1.8,
         vz: (Math.random() - 0.5) * 1.6,
@@ -326,7 +329,7 @@ export class BattleStage3D {
     group.add(confettiGroup);
 
     this.scene.add(group);
-    this.finishTrack = { group, turfMat, stripes, posts, gate, tape, confetti };
+    this.finishTrack = { group, turfMat, stripes, posts, gate, tape, confetti, confettiGroup };
     return this.finishTrack;
   }
 
@@ -345,10 +348,11 @@ export class BattleStage3D {
       track.tape.material.opacity = 0.92;
       for (const p of track.confetti) {
         p.mesh.position.set(0, 0.85, 0);
-        p.mesh.material.opacity = 0;
+        p.vy = 1.2 + Math.random() * 1.8;
+        track.confettiGroup.material.opacity = 0;
       }
       for (const actor of this.actors) {
-        actor.wrapper.position.set(0, 0, 0);
+        actor.wrapper.position.y = 0;
         actor.wrapper.rotation.set(0, 0, 0);
         this.applyExpression(actor, 'cheer');
       }
@@ -422,23 +426,39 @@ export class BattleStage3D {
     const buffer = await loadBattleAsset(url, { priority, signal: AbortSignal.timeout(35000) });
     return new Promise((resolve, reject) => {
       this.loader.parse(buffer, '', resolve, reject);
+    }).catch(error => {
+      void invalidateBattleAsset(url);
+      throw error;
     });
+  }
+
+  trimScenes() {
+    const cost = url => Math.max(4, (Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').at(-1)) || 1048576) * 8 / 1048576);
+    const keys = [...this.preloaded.keys(), ...this.reusable.keys()];
+    let size = keys.reduce((sum, key) => sum + cost(key), 0);
+    while ((size > this.sceneBudget || keys.length > 8) && keys.length > 1) {
+      const key = keys.shift();
+      size -= cost(key);
+      if (this.reusable.has(key)) {
+        disposeObject(this.reusable.get(key).wrapper);
+        this.reusable.delete(key);
+      } else {
+        this.preloaded.get(key)?.then(model => disposeObject(model?.scene));
+        this.preloaded.delete(key);
+      }
+    }
   }
 
   // A prepared scene has one owner. Mounting consumes it without cloning a skeleton.
   preload(url) {
-    if (!url || this.disposed || this.preloaded.has(url) ||
+    if (!url || this.disposed || this.preloaded.has(url) || this.reusable.has(url) ||
         this.actors.some(actor => actor.url === url)) return;
-    const task = this.parseGlbUrl(url, 'low').catch(() => {
+    const task = this.parseGlbUrl(url, 'auto').catch(() => {
       if (this.preloaded.get(url) === task) this.preloaded.delete(url);
       return null;
     });
     this.preloaded.set(url, task);
-    if (this.preloaded.size > 8) {
-      const oldest = this.preloaded.keys().next().value;
-      this.preloaded.get(oldest).then(model => disposeObject(model?.scene));
-      this.preloaded.delete(oldest);
-    }
+    this.trimScenes();
     return task;
   }
 
@@ -458,9 +478,28 @@ export class BattleStage3D {
       this.setMood(list[0].expression, list[0].animUrl);
       return;
     }
-    const loaded = await Promise.all(list.map(async (spec, index) => {
+    if (this.mode !== 'trophy') this.clearActors();
+    const display = (actor, index) => {
+      if (this.mode === 'trophy') this.clearActors();
+      actor.slot = index;
+      actor.wrapper.position.set(list.length === 1 ? 0 : index === 0 ? -0.44 : 0.44, 0, 0);
+      this.actors.push(actor);
+      this.actors.sort((a, b) => a.slot - b.slot);
+      this.scene.add(actor.wrapper);
+      this.resize();
+      this.renderer.render(this.scene, this.camera);
+    };
+    await Promise.all(list.map(async (spec, index) => {
       try {
         if (spec.animUrl) void this.loadClip(spec.animUrl);
+        const cached = this.reusable.get(spec.modelUrl);
+        if (cached) {
+          this.reusable.delete(spec.modelUrl);
+          this.applyExpression(cached, spec.expression || 'normal');
+          if (spec.animUrl) void this.applyAnimation(cached, spec.animUrl);
+          display(cached, index);
+          return;
+        }
         const gltf = await this.takeModel(spec.modelUrl);
         if (this.disposed || seq !== this.loadSeq) { disposeObject(gltf.scene); return null; }
         const root = gltf.scene;
@@ -532,22 +571,15 @@ export class BattleStage3D {
         wrapper.userData.battleActor = actor;
         this.applyExpression(actor, actor.mood);
         if (spec.animUrl) void this.applyAnimation(actor, spec.animUrl);
-        return actor;
+        display(actor, index);
       } catch {
         return null;
       }
     }));
 
-    if (this.disposed || seq !== this.loadSeq) {
-      for (const a of loaded) if (a) disposeObject(a.wrapper);
-      return;
+    if (!this.disposed && seq === this.loadSeq && this.actors.length === 1) {
+      this.actors[0].wrapper.position.x = 0;
     }
-    if (list.length && !loaded.some(Boolean)) return;
-    this.clearActors();
-    this.actors = loaded.filter(Boolean);
-    this.resize();
-    for (const actor of this.actors) this.scene.add(actor.wrapper);
-    if (!this.disposed) this.renderer.render(this.scene, this.camera);
   }
 
   loadClip(url) {
@@ -603,9 +635,11 @@ export class BattleStage3D {
     for (const actor of this.actors) {
       actor.mixer.stopAllAction();
       this.scene.remove(actor.wrapper);
-      disposeObject(actor.wrapper);
+      if (this.disposed || this.reusable.has(actor.url)) disposeObject(actor.wrapper);
+      else this.reusable.set(actor.url, actor);
     }
     this.actors = [];
+    this.trimScenes();
   }
 
   animate() {
@@ -633,7 +667,7 @@ export class BattleStage3D {
         this.finishTrack.tape.material.opacity = 0;
         for (const p of this.finishTrack.confetti) {
           p.mesh.position.set((Math.random() - 0.5) * 0.5, 0.72, 0);
-          p.mesh.material.opacity = 0.95;
+          this.finishTrack.confettiGroup.material.opacity = 0.95;
         }
       }
       if (this.finishState.tapeSnapped) {
@@ -644,8 +678,12 @@ export class BattleStage3D {
           p.vy -= 3.2 * rawDt;
           p.mesh.rotation.x += p.rx * rawDt;
           p.mesh.rotation.y += p.ry * rawDt;
-          p.mesh.material.opacity = Math.max(0, p.mesh.material.opacity - rawDt * 0.55);
+          p.mesh.updateMatrix();
+          this.finishTrack.confettiGroup.setMatrixAt(p.index, p.mesh.matrix);
         }
+        const petals = this.finishTrack.confettiGroup;
+        petals.instanceMatrix.needsUpdate = true;
+        petals.material.opacity = Math.max(0, petals.material.opacity - rawDt * 0.55);
       }
       // Subtle heroic camera swing toward finish line
       const camYaw = Math.min(1, e / 1.4);
@@ -704,6 +742,8 @@ export class BattleStage3D {
     this.disposed = true;
     for (const model of this.preloaded.values()) model.then(value => disposeObject(value?.scene));
     this.preloaded.clear();
+    for (const actor of this.reusable.values()) disposeObject(actor.wrapper);
+    this.reusable.clear();
     cancelAnimationFrame(this.raf);
     this.resizeObserver?.disconnect();
     this.visibilityObserver?.disconnect();

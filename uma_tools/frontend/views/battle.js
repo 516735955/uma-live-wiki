@@ -54,7 +54,7 @@ export const component = {
     <div class="bg-top-right">
       <div v-if="screen === 'arena' && run" class="bg-hud-scores">
         <div class="bg-stat-box"><span>得分</span><strong class="num">{{ run.score }}</strong></div>
-        <div class="bg-stat-box" :class="{ hot: currentStreak >= 3 }"><span>连对</span><strong class="num">{{ currentStreak }}</strong></div>
+        <div v-if="!run.practice" class="bg-stat-box" :class="{ hot: currentStreak >= 3 }"><span>连对</span><strong class="num">{{ currentStreak }}</strong></div>
       </div>
       <button v-else-if="screen === 'lobby'" type="button" class="bg-user-chip" @click="userIdentity.kind === 'account' ? openSiteLogin() : (nicknameError = '', nicknameDraft = userIdentity.nickname || '', nicknamePrompt = true)">
         <img v-if="userIdentity.avatarUrl" :src="userIdentity.avatarUrl" alt="">
@@ -82,7 +82,8 @@ export const component = {
   <div v-if="toast" class="bg-toast" role="status">{{ toast }}</div>
   <div v-if="errorMsg" class="bg-alert" role="alert">
     <span>{{ errorMsg }}</span>
-    <button type="button" @click="errorMsg = ''">关闭</button>
+    <button v-if="!bootstrap" type="button" @click="loadMetadata">重新加载题库</button>
+    <button v-else type="button" @click="errorMsg = ''">关闭</button>
   </div>
 
   <!-- Nickname / Login Modal -->
@@ -92,7 +93,7 @@ export const component = {
         <h3 id="game-nickname-title">游戏昵称</h3>
         <button type="button" class="bg-icon-btn is-sm" aria-label="关闭" @click="closeNicknameModal">✕</button>
       </div>
-      <input class="bg-input" v-model="nicknameDraft" aria-label="游戏昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="16" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keyup.enter="confirmNickname">
+      <input class="bg-input" v-model="nicknameDraft" aria-label="游戏昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="16" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keydown.enter.prevent="!$event.isComposing && $event.keyCode !== 229 && confirmNickname()">
       <p v-if="nicknameError" class="bg-modal-error" role="alert">{{ nicknameError }}</p>
       <div class="bg-modal-actions">
         <button v-if="userIdentity.accountAvailable" type="button" class="bg-btn-soft" @click="openSiteLogin">登录站内账号</button>
@@ -162,10 +163,12 @@ export const component = {
           纯练习模式 · {{ activeMode === 'chara-voice' ? '语音从头播放至结尾' : '歌曲任意位置播放至结尾' }} · 不计入排行榜与成就
         </p>
 
-        <p v-if="!activePoolCount" class="bg-practice-note">当前环境未同步此题型的音频或模型，请切换题型。</p>
+        <p v-if="bootstrap?.pools?.[activeMode]?.pending" class="bg-practice-note">正在准备语音题库…</p>
+        <button type="button" v-else-if="bootstrap?.pools?.[activeMode]?.failed" @click="loadVoiceSummary">语音题库加载失败，点此重试</button>
+        <p v-else-if="!activePoolCount" class="bg-practice-note">当前环境未同步此题型的音频或模型，请切换题型。</p>
         <p v-else-if="activeMode === 'song'" class="bg-practice-note">本题库可用 {{ activePoolCount }} 首 · 仅收录已同步的{{ practiceMode ? '完整录音' : '试听资源' }}</p>
         <button type="button" class="bg-btn-primary bg-launch-cta" :disabled="busy || activePoolCount === 0" @click="startSoloGame">
-          {{ busy ? '正在入闸…' : activePoolCount === 0 ? '当前环境缺少可播放资源' : practiceMode ? '开始不计时练习' : '出闸开赛' }}
+          {{ busy ? '正在入闸…' : bootstrap?.pools?.[activeMode]?.pending ? '准备中…' : activePoolCount === 0 ? '当前环境缺少可播放资源' : practiceMode ? '开始不计时练习' : '出闸开赛' }}
         </button>
       </div>
 
@@ -425,7 +428,7 @@ export const component = {
                 <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
                   <span class="bg-switch-track" aria-hidden="true"></span>伴奏
                 </button>
-                <button type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">
+                <button type="button" v-if="phase !== 'submit-error'" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">
                   ↻ {{ replayLoading ? '载入' : '重播' }}
                 </button>
               </div>
@@ -579,9 +582,9 @@ export const component = {
               <div class="bg-share-head">
                 <div>
                   <span class="bg-kicker">DERBY RESULT</span>
-                  <h2>冲线赛终点排名</h2>
+                  <h2>{{ roomState.finishReason ? '音频不可用，比赛提前结束' : '冲线赛终点排名' }}</h2>
                 </div>
-                <span class="bg-rule-pill num">{{ roomState.roundCount }}题 · {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' · 陪练不计排名' : '' }}</span>
+                <span class="bg-rule-pill num">{{ roomState.roundHistory?.length || 0 }}题 · {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' · 陪练不计排名' : '' }}</span>
               </div>
               <div class="bg-podium-list">
                 <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="'fin-'+lane.id" class="bg-podium-row" :class="{ 'is-self': lane.id === roomState.clientId, 'is-winner': lane.place === 1 }">
@@ -627,7 +630,7 @@ export const component = {
                         <span v-for="outcome in round.outcomes" :key="outcome.id" class="bg-outcome-pill"
                           :class="outcome.correct ? 'ok' : 'bad'">
                           <em>{{ outcome.name || '选手' }}</em>
-                          <b>{{ outcome.rejection === 'audio_unavailable' ? '未就绪' : outcome.correct ? '答对' : (outcome.timedOut ? '超时' : '答错') }}</b>
+                          <b>{{ outcome.rejection === 'audio_unavailable' ? '未就绪' : outcome.rejection === 'answer_late' ? '超时提交' : outcome.rejection === 'answer_too_fast' ? '提交过快' : outcome.rejection ? '无效作答' : outcome.correct ? '答对' : (outcome.timedOut ? '超时' : '答错') }}</b>
                           <small v-if="!outcome.rejection">{{ (outcome.elapsedMs / 1000).toFixed(2) }}s</small>
                         </span>
                       </div>
@@ -688,7 +691,7 @@ export const component = {
           <!-- RACING TURF LANES (Authentic Grass + JRA Margins!) -->
           <div v-else class="bg-turf">
             <canvas v-if="roomState.phase === 'playing'" ref="vizCanvasEl" class="bg-viz-canvas bg-room-spectrum"></canvas>
-            <div class="bg-turf-ruler num"><span>START</span><span>{{ Math.round(roomState.goalMeters / 2) }} m</span><span>GOAL · {{ roomState.goalMeters }} m</span></div>
+            <div class="bg-turf-ruler num"><span>START</span><span>{{ Math.round(roomState.goalMeters / 2) }} m</span><span>上限 · {{ roomState.goalMeters }} m</span></div>
             <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-turf-lane" :class="{ spurt: lane.spurt }">
               <div class="bg-turf-person">
                 <strong class="bg-ellipsis">{{ lane.name }}</strong>

@@ -14,14 +14,13 @@
   <link rel="modulepreload" href="/uma_tools/frontend/battle/asset-cache.js">
   <link rel="modulepreload" href="/uma_tools/frontend/battle/api-client.js">
   <script id="uma-battle-entry" type="application/json">null</script>
-  <script src="/uma_tools/battle/companion-roster.js"></script>
+  <script defer src="/uma_tools/battle/companion-roster.js"></script>
   <script>
-    const companions = window.umaCompanionRoster || [];
+    const rankOnly = new URLSearchParams(location.search).get('tab') === 'rank';
     let entry = null;
     try { entry = JSON.parse(document.getElementById('uma-battle-entry')?.textContent || 'null'); } catch (_) {}
-    window.umaLobbyCompanion = entry?.companionCharacterId ||
-      companions[Math.floor(Math.random() * companions.length)];
-    if (entry?.modelUrl) {
+    window.umaLobbyCompanion = entry?.companionCharacterId;
+    if (!rankOnly && entry?.modelUrl) {
       import('/uma_tools/frontend/battle/asset-cache.js')
         .then(({ prefetchBattleAsset }) => prefetchBattleAsset(entry.modelUrl, {
           priority: 'high', signal: AbortSignal.timeout(35000)
@@ -30,7 +29,7 @@
     window.umaBattleBoot = import('/uma_tools/frontend/battle/api-client.js')
       .then(({ BattleApiClient }) => new BattleApiClient().bootstrap())
       .catch(() => null);
-    window.umaStageBoot = import('/uma_tools/frontend/battle/stage-3d.js').catch(() => null);
+    window.umaStageBoot = rankOnly ? null : import('/uma_tools/frontend/battle/stage-3d.js').catch(() => null);
     (function () {
       try {
         var t = localStorage.getItem('uma.battle.theme');

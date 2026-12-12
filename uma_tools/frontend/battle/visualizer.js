@@ -32,6 +32,12 @@ export class BattleVisualizer {
   draw() {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+    const now = performance.now();
+    if (this.state.active && now - this.lastDraw < (this.reduced ? 64 : 31)) {
+      this.frame = requestAnimationFrame(() => this.draw());
+      return;
+    }
+    this.lastDraw = now;
     const { ctx, width: w, height: h } = this;
     if (!ctx || !w || !h) return;
     const analyser = this.audio.analyser;

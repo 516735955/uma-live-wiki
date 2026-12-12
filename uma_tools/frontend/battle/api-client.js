@@ -24,15 +24,18 @@ export class BattleApiClient {
     const timeout = typeof Signal?.timeout === 'function' ? Signal.timeout(15_000) : null;
     const requestSignal = timeout && signal && typeof Signal?.any === 'function'
       ? Signal.any([signal, timeout]) : (signal || timeout);
+    const sent = performance.now();
     const response = await this.fetcher(this.url(path, { ...query, battle_release: release }), {
       method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store', signal: requestSignal,
       ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
+    const received = performance.now();
     const data = await response.json().catch(() => null);
     if (!response.ok) throw new BattleApiError(response.status, data);
     if (!data || typeof data !== 'object') throw new BattleApiError(response.status, {
       error: 'invalid_response', message: '游戏数据格式异常，请重试',
     });
+    if (Number.isFinite(data.serverTime)) data.clockOffset = data.serverTime - (sent + received) / 2;
     if (begin) {
       const serving = response.headers?.get('X-Uma-Battle-Release');
       this.sessionRelease = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
@@ -40,7 +43,7 @@ export class BattleApiClient {
     return data;
   }
 
-  bootstrap(signal) { return this.request('bootstrap', { query: { shape: 'compact' }, signal }); }
+  bootstrap(signal) { return this.request('bootstrap', { query: { shape: 'compact', deferVoice: 1 }, signal }); }
   profile(signal) { return this.request('profile', { signal }); }
   syncProfile(body, accountId) { return this.request('profile/sync', { body: { ...body, accountId } }); }
   async soloRound(path, body) {
@@ -112,11 +115,16 @@ export class BattleApiClient {
       source = stream;
       stream.addEventListener('room', event => {
         if (source !== stream || closed) return;
+        let data;
+        try {
+          data = JSON.parse(event.data);
+          if (!Number.isInteger(data?.version)) throw new Error('房间状态异常');
+        } catch (error) { stream.onerror(error); return; }
         attempt = 0;
         clearTimeout(pollTimer);
         request?.abort();
         request = null;
-        try { accept(JSON.parse(event.data)); }
+        try { accept(data); }
         catch (error) { onError(error); }
       });
       stream.addEventListener('removed', removed);

@@ -51,7 +51,7 @@ function ensurePinyinSearch() {
     script.onerror = reject;
     document.head.appendChild(script);
   });
-  pinyinPromise = load('/data/pinyin_dict.js').then(() => load('/uma_tools/search-text.js')).catch(error => {
+  pinyinPromise = Promise.all([load('/data/pinyin_dict.js'), load('/uma_tools/search-text.js')]).catch(error => {
     pinyinPromise = null;
     throw error;
   });
@@ -165,9 +165,7 @@ export function useBattleController(root) {
   const companionFrame = id => window.umaCompanionRoster?.includes(id)
     ? '/uma_tools/img/battle/companions/' + encodeURIComponent(id) + '.webp'
     : charInfo(id)?.av || undefined;
-  const trophyIds = ref([]);
   const trophyReady = ref(false);
-  const trophyFocus = ref(null);
   const showcaseCharacterId = ref(null);
   const showcaseCharacters = computed(() => [...new Set([
     userIdentity.value.favoriteCharacterId, ...(profile.stats?.collected || []), 'specialweek',
@@ -205,6 +203,9 @@ export function useBattleController(root) {
     const mode = activeMode.value;
     const p = mode === 'song' && practiceMode.value && bootstrap.value?.practiceSongPool ?
       bootstrap.value.practiceSongPool : poolStats.value[mode];
+    const minimum = soloCfg.answerMode === 'choice' ? 4 : soloCfg.play === 'race' ? 2 : 1;
+    const key = mode === 'chara-solo' ? soloCfg.timeLimit + ':' + minimum : soloCfg.timeLimit;
+    if (p?.available?.[key] != null) return p.available[key];
     return typeof p === 'number' ? p : (p?.recordings ?? p?.count ?? 0);
   });
 
@@ -261,13 +262,13 @@ export function useBattleController(root) {
       const songs = pool?.answers ? pool.answers.map(({ id }) => songMetaMap.get(id)).filter(Boolean) : songMetaMap.values();
       for (const s of songs) {
         const rank = searchRank(q, [s.title, ...(s.aliases || []), s.album_name]);
-        if (rank < 4) scored.push({ rank, id: s.id, label: s.title, sub: s.album_name || '', cover: s.cover || '' });
+        if (rank < 4) scored.push({ rank, id: s.id, label: s.title, cast: s.cast, sub: s.album_name || '', cover: s.cover || '' });
       }
       return scored.sort((a, b) => a.rank - b.rank).slice(0, 7);
     }
     const scored = [];
     for (const c of charMetaMap.values()) {
-      if (selectedIds.value.includes(c.id)) continue;
+      if (screen.value === 'arena' && selectedIds.value.includes(c.id)) continue;
       const rank = searchRank(q, [c.zh, c.ja, c.en, c.id, c.cv_zh, c.cv]);
       if (rank < 4) {
         scored.push({ rank, id: c.id, label: c.zh || c.ja || c.id, sub: c.cv_zh || '', av: c.av, color: c.main });
@@ -326,8 +327,8 @@ export function useBattleController(root) {
     const maxSec = Math.max(cfg.timeLimit, ...roundHistory.value.map(r => (r.elapsedMs || 0) / 1000));
     return {
       title: `${modeLabel} · ${playLabel}`,
-      nickname: userIdentity.value.nickname || '游客',
-      dateText: new Date().toLocaleDateString('zh-CN'),
+      nickname: run.value.nickname || userIdentity.value.nickname || '游客',
+      dateText: new Date(run.value.finishedAt ?? Date.now()).toLocaleDateString('zh-CN'),
       score: run.value.score,
       practice: practiceMode.value,
       correct: run.value.correct,
@@ -478,7 +479,13 @@ export function useBattleController(root) {
     petStage.mode = target === trophyStageEl.value ? 'trophy' : 'pet';
     petStage.reparent(target);
     if (stageProgress.value < 100) stageProgress.value = 68;
-    await petStage.setActors([spec]);
+    const progress = ({ detail }) => {
+      if (ticket === actorRequest && detail.url === spec.modelUrl && stageProgress.value < 92)
+        stageProgress.value = 68 + Math.floor(23 * detail.fraction);
+    };
+    window.addEventListener('uma-model-progress', progress);
+    try { await petStage.setActors([spec]); }
+    finally { window.removeEventListener('uma-model-progress', progress); }
     if (ticket !== actorRequest) return;
     if (!petStage.actors.length) throw new Error('角色暂时无法载入');
     stageError.value = '';
@@ -511,7 +518,10 @@ export function useBattleController(root) {
     const ticket = ++actorRequest;
     petStage.mode = specs.length === 2 ? 'duo' : 'pet';
     await petStage.setActors(specs);
-    if (ticket === actorRequest) activePetCharId.value = petStage.actors[0]?.characterId;
+    if (ticket === actorRequest) {
+      activePetCharId.value = petStage.actors[0]?.characterId;
+      if (petStage.actors.length !== specs.length) showToast('部分角色暂时无法载入');
+    }
   }
 
   async function mountTrophyStage() {
@@ -532,7 +542,6 @@ export function useBattleController(root) {
         showcaseCharacterId.value = petStage?.actors[0]?.characterId;
         showToast('角色暂时无法载入');
       }
-      trophyIds.value = [showcaseCharacterId.value];
       const roster = showcaseCharacters.value;
       void warmCast(roster.slice(roster.indexOf(id) + 1, roster.indexOf(id) + 3), playSeq);
     } catch { stageError.value = '3D 角色加载失败'; }
@@ -583,7 +592,7 @@ export function useBattleController(root) {
   }
 
   watch(screen, () => { expandedReviewIndex.value = null; showFormula.value = false; });
-  watch(() => [roomState.value?.hasBot, roomFinishIntro.value, roomState.value?.status, screen.value], async () => {
+  watch([() => roomState.value?.hasBot, roomFinishIntro, () => roomState.value?.status, screen], async () => {
     const room = roomState.value;
     if (screen.value !== 'room' || !room) {
       if (!roomFinishIntro.value) petStage?.setFinishTrack(false);
@@ -598,15 +607,22 @@ export function useBattleController(root) {
     if (!petStage) await mountPetIn(arenaPetEl.value, bot?.characterId || lobbyCompanion.value);
     if (!petStage || roomState.value?.code !== room.code || !arenaPetEl.value) return;
     petStage.reparent(arenaPetEl.value);
-    petStage.setFinishTrack(finish, { dark: theme.value === 'dark' });
+    if (finish) petStage.setFinishTrack(false);
     const runners = room.lanes.filter(p => p.role === 'player' && (finish ? p.id === room.clientId || p.isBot || p.place === 1 : p.isBot));
     const actors = runners.map(p => p.characterId).filter(id => modelEntryFor(id));
     await revealActors(actors.length ? actors : [lobbyCompanion.value], finish ? 'cheer' : 'normal', finish ? 1 : 0);
+    if (finish && roomFinishIntro.value && roomState.value?.code === room.code) {
+      petStage?.setFinishTrack(true, { dark: theme.value === 'dark' });
+      roomCtrl.armFinish();
+    }
   });
+  let replayTicket = 0;
+  watch(screen, () => { replayTicket++; }, { flush: 'sync' });
   async function replayRoom(round) {
+    const ticket = ++replayTicket;
     try {
       const data = await api.roomAction({ room: roomState.value.code, action: 'replay', round });
-      if (roomState.value?.status === 'finished') await playCompareToken(data.audioTokens, '原声', 'room-' + round, data);
+      if (ticket === replayTicket && roomState.value?.status === 'finished') await playCompareToken(data.audioTokens, '原声', 'room-' + round, data);
     } catch { showToast('本题暂时无法重听'); }
   }
 
@@ -632,7 +648,6 @@ export function useBattleController(root) {
   async function selectShowcaseCharacter(id) {
     if (!showcaseCharacters.value.includes(id)) return false;
     showcaseCharacterId.value = id;
-    trophyFocus.value = null;
     await mountTrophyStage();
     trophyStage?.setMood?.('happy', pickAnim(0));
     return true;
@@ -645,30 +660,40 @@ export function useBattleController(root) {
     visualizer = new BattleVisualizer(vizCanvasEl.value, audio, {
       onEnergy: e => { petStage?.setEnergy(e); },
     });
-    if (screen.value === 'room') visualizer.updateState({ active: !spectatorMuted.value });
+    if (screen.value === 'room') visualizer.updateState({ active: !(isRoomSpectator.value && spectatorMuted.value) });
   }
 
   watch(spectatorMuted, muted => {
-    if (screen.value === 'room') visualizer?.updateState({ active: !muted });
+    if (screen.value === 'room') visualizer?.updateState({ active: !(isRoomSpectator.value && muted) });
   });
   watch(vizCanvasEl, mountVisualizer, { flush: 'post' });
   // ---- Initial Bootstrap ----
+  async function loadVoiceSummary() {
+    const pools = bootstrap.value.pools;
+    pools['chara-voice'] = { pending: true };
+    try { pools['chara-voice'] = await api.request('voice-summary'); }
+    catch { pools['chara-voice'] = { failed: true, recordings: 0 }; }
+  }
+
   async function loadMetadata() {
     loading.value = true;
     errorMsg.value = '';
     audioError.value = '';
     try {
-      const boot = await window.umaBattleBoot || await api.bootstrap();
+      const prefetched = window.umaBattleBoot;
+      window.umaBattleBoot = null;
+      const boot = await prefetched || await api.bootstrap();
       if (boot.practiceSongPool?.answerIds) {
         const byId = new Map(boot.pools.song.answers.map(item => [item.id, item]));
         boot.practiceSongPool.answers = boot.practiceSongPool.answerIds.map(id => byId.get(id)).filter(Boolean);
       }
       bootstrap.value = boot;
+      if (boot.pools['chara-voice']?.pending) void loadVoiceSummary();
       rankIcons.value = boot.rankIcons || {};
       modelCatalog.value = (boot.models || []).map(m => ({ ...m }));
       sampleAnims.value = boot.animations || [];
       for (const s of [...(boot.pools?.song?.answers || []), ...(boot.practiceSongPool?.answers || [])]) {
-        songMetaMap.set(s.id, { ...s, title: s.label, aliases: [s.label, ...(s.aliases || [])] });
+        songMetaMap.set(s.id, { ...s, cast: boot.pools.song.casts?.[s.id] || boot.practiceSongPool?.casts?.[s.id], title: s.label, aliases: [s.label, ...(s.aliases || [])] });
       }
       for (const c of (boot.umaRoster || [])) charMetaMap.set(c.id, c);
       if ((boot.pools?.['chara-solo']?.recordings || 0) === 0 && (boot.pools?.song?.recordings || 0) > 0) {
@@ -704,6 +729,7 @@ export function useBattleController(root) {
     const playToEnd = tokens.playToEnd === true;
     return {
       tracks: (tokens.audioTokens || [tokens.audioToken]).filter(Boolean).map(t => api.audioUrl(t, { playToEnd })),
+      deferBacking: !soloCfg.okeEnabled,
       oke: tokens.okeToken ? api.audioUrl(tokens.okeToken, { playToEnd }) : undefined,
       seconds: config.timeLimit,
       segment: 'window',
@@ -739,7 +765,7 @@ export function useBattleController(root) {
     } catch { /* Storage may be unavailable in private browsing. */ }
   }
 
-  async function restoreSolo() {
+  async function restoreSolo(ticket = startTicket) {
     let saved;
     try { saved = JSON.parse(sessionStorage.getItem(soloKey)); } catch { return false; }
     if (!saved?.runId) return false;
@@ -747,11 +773,13 @@ export function useBattleController(root) {
     let state;
     try { state = await api.soloState(saved.runId); }
     catch (error) {
+      if (ticket !== startTicket) return false;
       api.sessionRelease = undefined;
       if (![403, 404, 410].includes(error.status)) throw error;
       try { sessionStorage.removeItem(soloKey); } catch {}
       return false;
     }
+    if (ticket !== startTicket || screen.value !== 'lobby') return false;
     run.value = state;
     roundHistory.value = state.history || saved.history || [];
     if (!state.practice) currentStreak.value = roundHistory.value.reduce((n, row) => row.correct ? n + 1 : 0, 0);
@@ -800,8 +828,10 @@ export function useBattleController(root) {
     return true;
   }
 
+  let startTicket = 0;
   async function startSoloGame() {
     if (busy.value) return;
+    const ticket = ++startTicket;
     busy.value = true;
     errorMsg.value = '';
     audioError.value = '';
@@ -809,7 +839,7 @@ export function useBattleController(root) {
     try {
       if (soloCfg.timeLimit === 0) void audio.resume().catch(() => {});
       else await audio.resume();
-      if (await restoreSolo()) return;
+      if (ticket !== startTicket || await restoreSolo() || ticket !== startTicket) return;
       if (soloCfg.answerMode === 'blind') void ensurePinyinSearch().catch(() => showToast('拼音暂不可用，可输入中文或日文'));
       petStage?.triggerReadyPose();
       const data = await api.startSolo({
@@ -822,6 +852,10 @@ export function useBattleController(root) {
         timeLimit: soloCfg.timeLimit,
         nickname: userIdentity.value.nickname || '游客',
       });
+      if (ticket !== startTicket || screen.value !== 'lobby') {
+        void api.finishSolo({ runId: data.runId, abandon: true }).catch(() => {});
+        return;
+      }
       run.value = data;
       displayQuestion.value = data.question;
       roundHistory.value = [];
@@ -964,7 +998,7 @@ export function useBattleController(root) {
     roundStartedAt = resumedAt ?? performance.now() + (playback.startsAt - audio.context.currentTime) * 1000;
     const submitAtMs = answerMs;
     const next = run.value.nextPrefetch;
-    if (next) audio.prefetch([...next.audioTokens, next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
+    if (next) audio.prefetch([...next.audioTokens, soloCfg.okeEnabled && next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
     visualizer?.updateState({ active: true, phase: 'listen', okeVolume: audio.okeVolume });
 
     phaseTimer = window.setInterval(() => {
@@ -1093,8 +1127,8 @@ export function useBattleController(root) {
   }
 
   watch(blindCandidates, (list, _, onCleanup) => {
-    if (!blindOpen.value || screen.value !== 'arena' || activeMode.value === 'song' || !list.length) return;
-    const timer = setTimeout(() => void warmCast(list.slice(0, 2).map(item => item.id), playSeq), 180);
+    if (!blindOpen.value || screen.value !== 'arena' || !list.length) return;
+    const timer = setTimeout(() => void warmCast(list.slice(0, 2).flatMap(item => item.cast?.slice(0, 2) || [item.id]), playSeq), 180);
     onCleanup(() => clearTimeout(timer));
   });
 
@@ -1106,7 +1140,7 @@ export function useBattleController(root) {
     if (screen.value === 'room') {
       submitRoomAnswer([cand.id]);
     } else {
-      if (activeMode.value !== 'song') void warmCast([cand.id], playSeq);
+      void warmCast(cand.cast?.slice(0, 2) || [cand.id], playSeq);
       toggleOption(cand.id);
     }
   }
@@ -1143,6 +1177,7 @@ export function useBattleController(root) {
     burstTimer = window.setTimeout(() => { judgeBurst.value = null; }, 950);
   }
 
+  let lastAnswerAt = 0;
   async function submitSoloAnswer(answers) {
     if (!run.value || phase.value === 'reveal' || busy.value) return;
     clearTimers();
@@ -1178,6 +1213,7 @@ export function useBattleController(root) {
       if (seq !== playSeq || screen.value !== 'arena') return;
       pendingSubmission = null;
       audioError.value = '';
+      lastAnswerAt = Date.now();
       const res = data.lastResult;
       run.value = data;
       lastReveal.value = res;
@@ -1240,14 +1276,25 @@ export function useBattleController(root) {
     }
   }
 
-  function advanceNextSoloRound() {
+  async function advanceNextSoloRound() {
     if (!run.value || phase.value !== 'reveal') return;
     audio.stop({ keepPrefetch: true });
     playingCompareId.value = '';
     errorMsg.value = '';
     audioError.value = '';
     if (run.value.status === 'finished') return finalizeSoloRun();
-    playCurrentQuestion(run.value.question, run.value.config);
+    const state = run.value;
+    if (!state.practice && Date.now() - lastAnswerAt >= 90000) {
+      if (busy.value) return;
+      busy.value = true;
+      try {
+        const refreshed = await api.soloState(state.runId);
+        if (state !== run.value) return;
+        Object.assign(state, refreshed);
+      } catch { showToast('更新下一题失败，请重试'); return; }
+      finally { busy.value = false; }
+    }
+    return playCurrentQuestion(state.question, state.config);
   }
 
   async function finalizeSoloRun() {
@@ -1276,8 +1323,11 @@ export function useBattleController(root) {
       await nextTick();
       if (seq !== playSeq || phase.value !== 'finish') return;
       petStage?.reparent(arenaPetEl.value);
+      finishTimer = window.setTimeout(showFinishedResult, 12000);
+      await revealActors([runner], 'cheer', 1);
+      if (seq !== playSeq || phase.value !== 'finish') return;
+      clearTimeout(finishTimer);
       petStage?.setFinishTrack(true, { dark: theme.value === 'dark' });
-      void revealActors([runner], 'cheer', 1);
       finishTimer = window.setTimeout(showFinishedResult, 2350);
     } catch (e) {
       if (seq !== playSeq) return;
@@ -1311,6 +1361,7 @@ export function useBattleController(root) {
     toast.value = '';
     clearTimers();
     audio.stop();
+    selectedIds.value = [];
     const abandoned = run.value;
     run.value = null;
     restoredStart = null;
@@ -1345,8 +1396,10 @@ export function useBattleController(root) {
 
   async function replayRound(row) {
     if (!row?.questionId || !row.roundNonce || !run.value) return;
+    const ticket = ++replayTicket;
     try {
       const data = await api.replaySolo({ runId: run.value.runId, questionId: row.questionId, roundNonce: row.roundNonce });
+      if (ticket !== replayTicket) return;
       await playCompareToken(data.audioTokens || data.audioToken, '原声', 'review-' + row.index, data);
     } catch { showToast('重听已过期，请稍后重试'); }
   }
@@ -1431,6 +1484,8 @@ export function useBattleController(root) {
 
   const modes = {};
   watch(tab, (nextTab, previous) => {
+    startTicket++;
+    if (previous === 'multi') roomCtrl.cancelJoin();
     modes[previous] = [track.value, charaSource.value];
     [track.value, charaSource.value] = modes[nextTab] || ['chara', 'chara-solo'];
     if (nextTab !== 'rank') { rankRequest++; rankAbort?.abort(); rankLoading.value = false; }
@@ -1481,8 +1536,8 @@ export function useBattleController(root) {
     hasStage: computed(() => modelCatalog.value.length > 0 && !stageError.value),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
     theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
-    profile, userIdentity, soloCfg, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
-    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyIds, trophyReady, trophyFocus, race,
+    profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
+    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, audioError, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
@@ -1500,6 +1555,6 @@ export function useBattleController(root) {
     showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
     activeAchievement, achFilter, filteredAchievements, expandedReviewIndex,
     reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,
-    loadLeaderboard, replayRoom, exportCurrentResult, copyResultText,
+    bootstrap, loadMetadata, loadLeaderboard, replayRoom, exportCurrentResult, copyResultText,
   };
 }

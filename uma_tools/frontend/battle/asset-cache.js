@@ -124,16 +124,28 @@ export class BattleAssetCache {
     }, 'readwrite').catch(() => {});
   }
 
+  async invalidate(url) {
+    const key = revisionedKey(url);
+    this.memoryBytes -= this.memoryCache.get(key)?.byteLength || 0;
+    this.memoryCache.delete(key);
+    await this.transaction((store, finish, usage) => {
+      store.delete(key);
+      usage.delete(key);
+      usage.delete('@bytes');
+    }, 'readwrite').catch(() => {});
+  }
+
   async load(url, { signal, priority } = {}) {
     const key = revisionedKey(String(url));
     signal?.throwIfAborted();
     let request = this.pending.get(key);
     if (!request) {
       const controller = new AbortController();
-      request = { controller, users: 0 };
-      request.promise = this.loadUnshared(String(url), key, controller.signal, priority);
+      request = { controller, users: 0, priority };
+      request.promise = this.loadUnshared(String(url), key, controller.signal, request);
       this.pending.set(key, request);
     }
+    if (priority === 'high') request.priority = 'high';
     request.users++;
     let cancel;
     try {
@@ -152,22 +164,39 @@ export class BattleAssetCache {
     }
   }
 
-  async loadUnshared(url, key, signal, priority) {
+  async loadUnshared(url, key, signal, request) {
     const hot = this.memoryCache.get(key);
     if (hot) {
       this.memoryCache.delete(key);
       this.memoryCache.set(key, hot);
       return hot;
     }
-    const cached = await this.get(key);
+    let timeout;
+    const cached = await Promise.race([this.get(key), new Promise(resolve => {
+      timeout = setTimeout(() => resolve(null), 500);
+    })]).finally(() => clearTimeout(timeout));
     signal?.throwIfAborted();
     if (cached) {
       this.remember(key, cached);
       return cached;
     }
-    const response = await this.fetcher(url, { signal, priority });
+    const response = await this.fetcher(url, { signal, priority: request.priority });
     if (!response.ok) throw new Error('3D 资源加载失败');
-    const buffer = await response.arrayBuffer();
+    let buffer;
+    const size = Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').at(-1));
+    if (size > 0 && response.body?.getReader && request.priority === 'high') {
+      const reader = response.body.getReader();
+      const parts = [];
+      let loaded = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        loaded += value.length;
+        window.dispatchEvent(new CustomEvent('uma-model-progress', { detail: { url, fraction: Math.min(1, loaded / size) } }));
+      }
+      buffer = await new Blob(parts).arrayBuffer();
+    } else buffer = await response.arrayBuffer();
     this.remember(key, buffer);
     void this.put(key, buffer);
     return buffer;
@@ -188,5 +217,6 @@ export class BattleAssetCache {
 }
 
 const battleAssetCache = new BattleAssetCache();
+export const invalidateBattleAsset = url => battleAssetCache.invalidate(url);
 export const loadBattleAsset = (url, options) => battleAssetCache.load(url, options);
 export const prefetchBattleAsset = (url, options) => battleAssetCache.load(url, options).then(() => undefined);
