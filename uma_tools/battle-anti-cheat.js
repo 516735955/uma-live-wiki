@@ -327,6 +327,17 @@ function createGuard({ now, audit }) {
     } : {}) };
   }
 
+  function refreshMedia(round) {
+    if (round.consumed) return;
+    for (const key of round.capabilities.values()) {
+      const grant = capabilities.get(key);
+      if (!grant || grant.expires <= now()) return false;
+      if (grant.playToEnd) grant.expires = now() + practiceTokenLifetime;
+      else if (grant.expires < now() + 20000) return false;
+    }
+    return true;
+  }
+
   function renew(round, input) {
     const at = now();
     const anchored = round?.anchors.size === round?.question.correct.length;
@@ -394,7 +405,7 @@ function createGuard({ now, audit }) {
     };
   }
 
-  function submit(round, input, owner, run) {
+  function submit(round, input, owner, run, persist) {
     if (round?.consumed && round.result && input.questionId === round.question.id && input.roundNonce === round.nonce) {
       return { ...round.result, replayed: true };
     }
@@ -427,19 +438,24 @@ function createGuard({ now, audit }) {
       : (anchored ? measuredMs > round.answerLimitMs + networkGrace : at > hardDeadline(round)));
     const elapsedMs = !picked.length && expired ? round.answerLimitMs : measuredMs;
     if (!picked.length && !expired) fail(409, 'round_still_open');
-    round.consumed = true;
-    revoke(round);
     const rejection = !picked.length ? null : !anchored ? 'audio_required' :
       timed && elapsedMs < minimumAnswerMs ? 'answer_too_fast' : expired ? 'answer_late' : null;
-    if (rejection && rejection !== 'answer_late') flag(owner, rejection, { elapsedMs }, run);
-    if (timed && picked.length && !rejection && run) {
-      run.fastTimes = elapsedMs < 350 ? [...(run.fastTimes ?? []), elapsedMs].slice(-5) : [];
+    const result = round.pendingResult ?? { correct: Boolean(picked.length && !rejection && round.question.correct.every(answer => picked.includes(answer.id))),
+      elapsedMs, rejection, answers: picked, timedOut: expired && !picked.length };
+    if (persist) {
+      round.pendingResult = result;
+      persist(result);
+      delete round.pendingResult;
+    }
+    round.consumed = true;
+    revoke(round);
+    if (result.rejection && result.rejection !== 'answer_late') flag(owner, result.rejection, { elapsedMs: result.elapsedMs }, run);
+    if (timed && result.answers.length && !result.rejection && run) {
+      run.fastTimes = result.elapsedMs < 350 ? [...(run.fastTimes ?? []), result.elapsedMs].slice(-5) : [];
       if (run.fastTimes.length === 5 && Math.max(...run.fastTimes) - Math.min(...run.fastTimes) <= 20) {
-        flag(owner, 'mechanical_timing', { elapsedMs }, run);
+        flag(owner, 'mechanical_timing', { elapsedMs: result.elapsedMs }, run);
       }
     }
-    const result = { correct: Boolean(picked.length && !rejection && round.question.correct.every(answer => picked.includes(answer.id))),
-      elapsedMs, rejection, answers: picked, timedOut: expired && !picked.length };
     round.result = result;
     return result;
   }
@@ -449,7 +465,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { issue, activate, activatePrepared, prepared, ready, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
+  return { refreshMedia, issue, activate, activatePrepared, prepared, ready, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
 }
 
-module.exports = { createGuard, createDeck, shuffle, randomId, answerLimit };
+module.exports = { commonWindows, playbackWindow, createGuard, createDeck, shuffle, randomId, answerLimit };

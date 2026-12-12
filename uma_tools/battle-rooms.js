@@ -65,7 +65,7 @@ function createRooms({ store, guard, now }) {
 
   function snapshot(room, owner, streaming = false) {
     const self = room.members.get(owner.key);
-    const standings = players(room).sort((a, b) => b.meters - a.meters);
+    const standings = room.finalStandings ?? players(room).sort((a, b) => b.meters - a.meters);
     const people = [...standings, ...[...room.members.values()].filter(person => person.role === 'spectator')];
     return {
       ...summary(room), version: room.version, phase: room.phase ?? room.status, serverTime: now(),
@@ -162,7 +162,7 @@ function createRooms({ store, guard, now }) {
       const active = humans(room).find(p => p.round?.issuedAt != null);
       if (active) guard.activate(member.round, active.round.issuedAt);
     }
-    if (role === 'spectator') recordSpectator(room, owner);
+    if (role === 'spectator' && room.status === 'running') recordSpectator(room, owner);
     room.members.set(owner.key, member);
     if (!bot) membership.set(owner.key, room.code);
     publish(room);
@@ -186,6 +186,7 @@ function createRooms({ store, guard, now }) {
     const room = rooms.get(String(input.room ?? '').trim().toUpperCase());
     if (!room) fail(404, 'room_not_found');
     if (room.members.has(owner.key)) return room;
+    if (room.status === 'finished') fail(409, 'room_closed_or_full');
     if (membership.has(owner.key)) fail(409, 'already_in_room');
     const role = input.spectator === true ? 'spectator' : 'player';
     if (!room.open || (role === 'player' && (room.status !== 'waiting' || players(room).length >= room.capacity)) ||
@@ -228,6 +229,9 @@ function createRooms({ store, guard, now }) {
     room.deck = createDeck(store.pool(room.config), { ...room.config, play: 'standard' }, extra);
     const bot = lineup.find(person => person.bot);
     if (bot) bot.accuracy = sample(0.50, 0.65);
+    for (const member of room.members.values()) {
+      if (member.role === 'spectator') recordSpectator(room, member.owner);
+    }
     room.status = 'running';
     room.readyProtocol = input.clock === 'ready';
     nextRound(room, room.readyProtocol);
@@ -277,6 +281,8 @@ function createRooms({ store, guard, now }) {
     room.status = room.phase = 'finished';
     room.deck = null;
     room.winner = winner;
+    room.finalStandings = players(room).map(person => ({ ...person, round: null, result: null }))
+      .sort((a, b) => b.meters - a.meters);
     if (room.ranked && room.index === room.config.count && room.history.length === room.config.count) {
       const lanes = players(room);
       const last = Math.min(...lanes.map(person => person.meters));
@@ -389,12 +395,14 @@ function createRooms({ store, guard, now }) {
         return snapshot(room, owner);
       }
       case 'media-failed': {
-        if (room.status !== 'running' || room.phase !== 'preparing' || member.role !== 'player') fail(409, 'round_not_running');
+        if (room.status !== 'running' || member.result || member.role !== 'player') fail(409, 'round_not_running');
         if (input.questionId !== member.round.question.id || input.roundNonce !== member.round.nonce) fail(409, 'stale_round');
         member.mediaFailed = true;
         member.result = { correct: false, elapsedMs: 0, rejection: 'audio_unavailable', answers: [], timedOut: false };
-        advance(room);
-        if (room.phase === 'preparing') publish(room);
+        const version = room.version;
+        if (room.phase === 'playing' && humans(room).every(person => person.result)) settle(room);
+        else advance(room);
+        if (room.version === version) publish(room);
         return snapshot(room, owner);
       }
       case 'open':
@@ -430,7 +438,7 @@ function createRooms({ store, guard, now }) {
           if (typeof input.spectator !== 'boolean') fail(400, 'invalid_role');
           if (input.spectator && member.role === 'player') {
             if (room.members.size - players(room).length >= 4) fail(409, 'room_closed_or_full');
-            recordSpectator(room, owner);
+            if (isHost) fail(409, 'host_required');
             Object.assign(member, { role: 'spectator', ready: false });
           } else if (!input.spectator && member.role === 'spectator') {
             if (players(room).length >= room.capacity || (!room.open && !isHost)) fail(409, 'room_closed_or_full');
@@ -482,8 +490,7 @@ function createRooms({ store, guard, now }) {
   }
 
   return {
-    create: (input, owner) => snapshot(create(input, owner), owner),
-    createPractice: (input, owner) => snapshot(create({ ...input, capacity: 2 }, owner, true), owner),
+    create: (input, owner, practice = false) => snapshot(create(input, owner, practice === true), owner),
     join: (input, owner) => snapshot(join(input, owner), owner),
     get(code, owner) { const room = get(code, owner); advance(room); return snapshot(room, owner); },
     renew(input, owner) {

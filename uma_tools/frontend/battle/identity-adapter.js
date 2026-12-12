@@ -66,7 +66,7 @@ export class BattleIdentityAdapter {
   read(key) {
     try {
       const saved = JSON.parse(this.storage?.getItem(key) ?? 'null');
-      return saved && typeof saved === 'object' ? pick(saved, [...fields, 'mergedAccounts', 'guestTotals', 'guestBatch']) : {};
+      return saved && typeof saved === 'object' ? pick(saved, [...fields, 'mergedAccounts', 'guestTotals', 'guestConfusions', 'guestBatch']) : {};
     } catch { return {}; }
   }
 
@@ -104,7 +104,11 @@ export class BattleIdentityAdapter {
     } else {
       if (shared.some(key => Object.hasOwn(values, key))) {
         this.guest.guestTotals ??= {};
-        for (const id of this.guest.mergedAccounts || []) this.guest.guestTotals[id] = this.guest.stats || {};
+        this.guest.guestConfusions ??= {};
+        for (const id of this.guest.mergedAccounts || []) {
+          this.guest.guestTotals[id] = this.guest.stats || {};
+          this.guest.guestConfusions[id] = this.guest.confusion || {};
+        }
         this.guest.mergedAccounts = [];
         this.guest.guestBatch = crypto.randomUUID?.() || Array.from(
           crypto.getRandomValues(new Uint8Array(18)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -149,11 +153,13 @@ export class BattleIdentityAdapter {
         if (batch) {
           payload.guestBatch = batch;
           payload.guestBaseline = this.guest.guestTotals?.[id] || {};
+          payload.guestConfusionBaseline = this.guest.guestConfusions?.[id] || {};
         }
         const merged = await this.api.syncProfile(payload, id);
         if (merged.account_id !== id) return { status: 'rejected' };
         if (batch !== this.guest.guestBatch) {
           (this.guest.guestTotals ??= {})[id] = payload.stats || {};
+          (this.guest.guestConfusions ??= {})[id] = payload.confusion || {};
           this.write(storageKey, this.guest);
           continue;
         }

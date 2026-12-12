@@ -350,7 +350,10 @@ function createStore(dataDir, options = {}) {
     for (const watcher of watchers.get(mode) || []) watcher.close();
     const active = new Map();
     const root = path.resolve(assetsDir);
-    const invalidate = () => cache.delete(mode);
+    const invalidate = () => {
+      cache.delete(mode);
+      if (mode === 'models') modelCatalog = null;
+    };
     for (const name of directories) {
       let dir = path.resolve(root, name);
       if (dir !== root && !dir.startsWith(root + path.sep)) continue;
@@ -440,10 +443,9 @@ function createStore(dataDir, options = {}) {
     if (modelCatalog && modelCatalog.stamp === stamp) return modelCatalog;
     const raw = readCatalog('battle/model_manifest.json', {}) ?? {};
     const rows = modelRows(raw);
-    // The catalog defines eligibility even when the deployment has synced only some models.
     const hasModel = new Set(rows.filter(row =>
       (Array.isArray(row?.variants) ? row.variants : [row]).some(variant =>
-        validAssetName(modelAsset(variant), modelTypes))).map(row =>
+        validAssetName(modelAsset(variant), modelTypes) && assetPath(assetsDir, modelAsset(variant), modelTypes))).map(row =>
       String(row.answerId ?? row.characterId ?? row.character_id ?? row.id ?? '')));
     const fixtureFallback = options.allowSmallModelCatalog && hasModel.size < 4;
     const umaWithModel = new Map([...characterCatalog()].filter(([id, row]) =>
@@ -634,32 +636,59 @@ function createStore(dataDir, options = {}) {
     }
     const summary = { recordings: rows.length,
       filters: Object.fromEntries(Object.entries(filters).map(([key, set]) => [key, [...set].sort()])) };
+    const { commonWindows, playbackWindow } = require('./battle-anti-cheat');
+    summary.available = {};
+    if (mode === 'chara-solo') {
+      const groups = Map.groupBy(rows, row => row.group || row.id);
+      for (const seconds of timeLimits) {
+        for (const minimum of [1, 2, 4]) {
+          let count = 0;
+          for (const members of groups.values()) {
+            const ids = new Set(commonWindows(members, seconds, minimum).flatMap(w => w.ids));
+            count += members.filter(row => ids.has(row.id)).length;
+          }
+          summary.available[seconds + ':' + minimum] = count;
+        }
+      }
+    } else {
+      for (const timeLimit of timeLimits) summary.available[timeLimit] = mode === 'chara-voice'
+        ? rows.filter(row => !timeLimit || row.durationSec > timeLimit).length
+        : rows.filter(row => playbackWindow(row, { mode, timeLimit })).length;
+    }
     if (mode === 'song') {
+      summary.casts = Object.fromEntries(rows.map(row => [row.id, row.detail?.character_ids || []]));
       summary.answers = [...new Map(rows.map(row => [row.id, songAnswer(row)])).values()].sort((a, b) => a.label.localeCompare(b.label));
     }
     poolSummaries.set(rows, summary);
     return summary;
   }
-  function bootstrap({ compact = false } = {}) {
+  function bootstrap({ compact = false, deferVoice = false } = {}) {
     const characters = compact ? null : umaAnswers().sort((a, b) => a.label.localeCompare(b.label));
     const pools = Object.fromEntries(modes.map(mode => {
-      const summary = summarizePool(mode);
+      const summary = deferVoice && mode === 'chara-voice' ? { pending: true } : summarizePool(mode);
       return [mode, characters && mode !== 'song' ? { ...summary, answers: characters } : summary];
     }));
     const catalog = modelMembership();
     if (!catalog.stage || Date.now() - catalog.checked > 60_000) {
-      catalog.stage = Object.entries(stageFiles()).filter(([, file]) => assetPath(assetsDir, file, stageTypes)).map(([id]) => id);
+      catalog.versions = {};
+      catalog.stage = Object.entries(stageFiles()).flatMap(([id, file]) => {
+        const asset = assetPath(assetsDir, file, stageTypes);
+        if (!asset) return [];
+        catalog.versions[id] = Math.round(asset.mtimeMs) + '-' + asset.size;
+        return [id];
+      });
       catalog.checked = Date.now();
     }
     const stage = catalog.stage;
-    const animations = stage.filter(id => id.endsWith('.umac')).map(id => '/api/battle/stage/' + id);
+    const animations = stage.filter(id => id.endsWith('.umac')).map(id =>
+      '/api/battle/stage/' + id + (compact ? '?v=' + catalog.versions[id] : ''));
     const jukebox = stage.includes('jukebox.glb') ? '/api/battle/stage/jukebox.glb' : '';
     const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/uma_tools/img/battle/ranks/' + rank.toLowerCase() + '.png']));
     let practiceSongPool = summarizePool('song', true);
     if (compact && practiceSongPool.answers && pools.song.answers) {
       const ids = new Set(pools.song.answers.map(a => a.id));
       if (practiceSongPool.answers.every(a => ids.has(a.id))) {
-        practiceSongPool = { ...practiceSongPool, answers: undefined, answerIds: practiceSongPool.answers.map(a => a.id) };
+        practiceSongPool = { ...practiceSongPool, answers: undefined, casts: undefined, answerIds: practiceSongPool.answers.map(a => a.id) };
       }
     }
     return { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
@@ -693,7 +722,7 @@ function createStore(dataDir, options = {}) {
     return { id, label, characterId, outfit, assetUrl: '/api/battle/model?' + query };
   }
   return {
-    assetsDir, pool, bootstrap, detail, umaAnswers, prepareVoice,
+    assetsDir, pool, bootstrap, summarizePool, detail, umaAnswers, prepareVoice,
     botCharacter(excluded) {
       const available = [...characterCatalog()].filter(([id, row]) => row.isUma && row.roster.zh && !excluded.has(id));
       const withAvatar = available.filter(([, row]) => row.roster.av);

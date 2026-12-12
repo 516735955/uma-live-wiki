@@ -53,8 +53,18 @@ function mergeProfile(previous = {}, next = {}) {
   if (typeof next.guestBatch === 'string' && /^[a-f0-9-]{36}$/.test(next.guestBatch)) {
     const batches = Array.isArray(previous.stats?.guestBatches) ? previous.stats.guestBatches : [];
     if (!batches.includes(next.guestBatch)) {
+      for (const [actual, row] of Object.entries(next.confusion || {})) {
+        if (!isRecord(row) || !Object.hasOwn(result.confusion, actual)) continue;
+        for (const [mistaken, total] of Object.entries(row)) {
+          const baseline = next.guestConfusionBaseline?.[actual]?.[mistaken] ?? 0;
+          if (Object.hasOwn(result.confusion[actual], mistaken) && Number.isSafeInteger(total) &&
+              Number.isSafeInteger(baseline) && total > baseline && baseline >= 0) {
+            result.confusion[actual][mistaken] = (previous.confusion?.[actual]?.[mistaken] || 0) + total - baseline;
+          }
+        }
+      }
       for (const key of ['correct', 'wrong', 'timeouts', 'soloCorrect', 'voiceCorrect', 'songCorrect',
-        'blindCorrect', 'shortCorrect', 'fastCorrect', 'chorusCorrect', 'roomsHosted', 'spectated', 'trophyPosters']) {
+        'blindCorrect', 'shortCorrect', 'fastCorrect', 'chorusCorrect', 'roomsHosted', 'raceWins', 'lastPlaces', 'spectated', 'trophyPosters']) {
         const total = next.stats?.[key];
         const baseline = next.guestBaseline?.[key] || 0;
         if (Number.isSafeInteger(total) && Number.isSafeInteger(baseline) && total > baseline) {

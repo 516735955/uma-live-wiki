@@ -232,7 +232,7 @@ function createService(options) {
 
   function runView(run) {
     return {
-      runId: run.id, config: run.config, played: run.played, correct: run.correct, score: run.score,
+      runId: run.id, nickname: run.name, finishedAt: run.finishedAt, config: run.config, played: run.played, correct: run.correct, score: run.score,
       elapsedMs: run.elapsedMs, correctElapsedMs: run.correctElapsedMs,
       livesLeft: run.lives, ranked: run.ranked, practice: run.practice, status: run.done ? 'finished' : 'running',
       question: run.done ? null : run.round.public, lastResult: run.lastResult ?? null,
@@ -285,12 +285,18 @@ function createService(options) {
   function answerSolo(input, owner) {
     const run = soloRun(input, owner);
     if (run.lastAnswer && run.lastAnswer.questionId === input.questionId && run.lastAnswer.roundNonce === input.roundNonce) {
+      if (run.done) recordScore(run);
       return { ...runView(run), replayed: true, lastResult: run.lastAnswer.result ?? run.lastResult };
     }
     // Compatibility for clients predating /solo/ready: a dormant prefetched
     // round may be submitted directly. New clients always activate explicitly.
     if (run.round.issuedAt === null) guard.activate(run.round);
-    const result = guard.submit(run.round, input, owner, run);
+    const { id, correct } = run.round.question;
+    const result = guard.submit(run.round, input, owner, run, row => {
+      if (!run.practice && owner.accountId && run.owner.accountId === owner.accountId && !row.rejection) {
+        store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, { ...row, expected: correct }, run.config));
+      }
+    });
     if (result.replayed) return { ...runView(run), replayed: true };
     run.played++;
     const limitMs = run.round.answerLimitMs;
@@ -301,10 +307,6 @@ function createService(options) {
       run.points += 500 + (run.practice ? 0 : Math.round(500 * Math.max(0, 1 - result.elapsedMs / limitMs)));
     } else if (run.lives !== null) run.lives--;
     run.score = run.practice || run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
-    const { id, correct } = run.round.question;
-    if (!run.practice && owner.accountId && run.owner.accountId === owner.accountId && !result.rejection) {
-      store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, { ...result, expected: correct }, run.config));
-    }
     const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
     let revealedDetail;
     let replayTokens;
@@ -341,8 +343,12 @@ function createService(options) {
   function stateSolo(input, owner) {
     const run = soloRun(input, owner);
     if (run.practice && !run.done && now() - (run.renewedAt ?? run.round.issuedAt) >= 20 * 60_000) {
-      guard.renew(run.round, { questionId: run.round.question.id, roundNonce: run.round.nonce, track: 'all' });
+      if (!guard.refreshMedia(run.round)) guard.renew(run.round, { questionId: run.round.question.id, roundNonce: run.round.nonce, track: 'all' });
       run.renewedAt = now();
+    }
+    if (!run.done && run.round.issuedAt === null && !guard.refreshMedia(run.round)) {
+      guard.revoke(run.round);
+      run.round = guard.issue(run.round.question, run.config, run.owner, run.round.nonce, true);
     }
     return { ...runView(run), history: input.pulse ? undefined : run.history || [], serverTime: now() };
   }
@@ -410,7 +416,7 @@ function createService(options) {
   }
 
   const get = {
-    bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
+    bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact', deferVoice: input.deferVoice === '1' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     'solo/state': stateSolo,
@@ -435,7 +441,7 @@ function createService(options) {
   };
   const post = {
     'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
-    'rooms/create': rooms.create, 'rooms/practice': rooms.createPractice, 'rooms/join': rooms.join, 'rooms/action': rooms.action,
+    'rooms/create': rooms.create, 'rooms/practice': (input, owner) => rooms.create({ ...input, capacity: 2 }, owner, true), 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {
       if (!owner.accountId) fail(401, 'account_required');
       if (input.accountId != null && String(input.accountId) !== owner.accountId) fail(409, 'account_required');
@@ -490,7 +496,11 @@ function createService(options) {
         if (endpoint === 'room/stream' || endpoint === 'rooms/stream') {
           return rooms.subscribe(params.get('room'), owner, params.get('clientId'), res);
         }
-        if (endpoint === 'bootstrap') await store.prepareVoice();
+        if (endpoint === 'voice-summary') {
+          await store.prepareVoice();
+          return json(res, 200, store.summarizePool('chara-voice'));
+        }
+        if (endpoint === 'bootstrap' && params.get('deferVoice') !== '1') await store.prepareVoice();
         if (Object.hasOwn(get, endpoint)) return json(res, 200, get[endpoint](Object.fromEntries(params), owner));
       }
       const postEndpoint = roomCode ? 'rooms/action' : endpoint;

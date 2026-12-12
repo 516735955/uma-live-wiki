@@ -39,7 +39,7 @@ const at = key => stats => stats[key] ?? 0;
 const setSize = key => stats => new Set(stats[key] ?? []).size;
 const perfect = (run, count) => run.played === count && run.correct === count;
 const runCount = condition => stats => (stats.runs ?? []).filter(condition).length;
-const best = key => stats => Math.max(0, ...(stats.runs ?? []).map(run => Number(run[key]) || 0));
+const best = key => stats => Math.max(key === "ratingIndex" ? Number(stats.highestRating) || 0 : 0, ...(stats.runs ?? []).map(run => Number(run[key]) || 0));
 const pairCount = stats => Math.max(0, ...Object.values(stats.confusion ?? {}).flatMap(row => Object.values(row)));
 const fact = (id, name, desc, kind, target, progress) => ({ id, name, desc, kind, target, progress });
 const hard = (...args) => fact(...args.slice(0, 3), 'hardcore', ...args.slice(3));
