@@ -1341,6 +1341,15 @@ function testNativeStorage() {
   assert.equal(empty.models.length, 0);
   assert.deepEqual(empty.umaRoster.map(row => row.id), [...charactersById.keys()]);
   const recordedSongs = seed();
+  const cacheCheck = createStore(dataDir, { assetsDir: assets, allowSmallModelCatalog: true });
+  try {
+    const voice = { mode: 'chara-voice', timeLimit: 0 };
+    await cacheCheck.prepareVoice();
+    const rows = cacheCheck.pool(voice);
+    assert.ok(rows.length);
+    await cacheCheck.prepareVoice();
+    assert.equal(cacheCheck.pool(voice), rows, 'voice summary and questions must reuse the worker result');
+  } finally { cacheCheck.close(); }
   await testRoutesAndPools(recordedSongs);
   testModelRoster();
   testSoloSeekWindows();

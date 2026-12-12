@@ -457,13 +457,18 @@ function createStore(dataDir, options = {}) {
     }
     watchers.set(mode, [...active.values()]);
   }
+  function manifestStamp(stat, index) {
+    const key = [stat.mtimeMs, stat.size, stat.ino];
+    if (index) key.push(index.mtimeMs, index.size, index.ino);
+    return key.join(':');
+  }
   async function prepareVoice() {
     if (pendingVoice) return pendingVoice;
     if (!fs.existsSync(assetsDir)) return;
     const file = path.join(directory, manifestNames['chara-voice'] + '.json');
     const stat = fs.statSync(file, { throwIfNoEntry: false });
     if (!stat) return;
-    const stamp = [stat.mtimeMs, stat.size, stat.ino, undefined, undefined].join(':');
+    const stamp = manifestStamp(stat);
     const membership = modelMembership();
     const cached = cache.get('chara-voice');
     if (cached?.stamp === stamp && cached.membership === membership) return;
@@ -562,7 +567,7 @@ function createStore(dataDir, options = {}) {
       const stat = fs.statSync(file);
       const localIndex = mode === 'song' ? path.join(assetsDir, 'song', 'full', 'index.json') : '';
       const indexStat = localIndex && fs.statSync(localIndex, { throwIfNoEntry: false });
-      const stamp = [stat.mtimeMs, stat.size, stat.ino, indexStat?.mtimeMs, indexStat?.size, indexStat?.ino].join(':');
+      const stamp = manifestStamp(stat, indexStat);
       const cached = cache.get(cacheKey);
       if (cached?.stamp === stamp && cached.membership === membership) return cached.items;
       let raw = mode === 'models' ? membership.raw : JSON.parse(fs.readFileSync(file, 'utf8').trim() || '[]');
