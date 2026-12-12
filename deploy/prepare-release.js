@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const os = require('os');
 const { racingRuntimePath } = require('./data-sync');
 
-function prepareRelease(root, commit, ancestors = [], compiler) {
+function prepareRelease(root, commit, ancestors = [], compiler, modules = path.join(root, 'uma_tools/node_modules')) {
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('A full Git commit is required');
   const racing = path.join(root, 'data/racing');
   if (fs.existsSync(racing)) {
@@ -107,6 +107,14 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
     );
     fs.writeFileSync(battleEntry, rewrite(battleHtml).replace('</head>',
       '<meta name="uma-release" content="' + commit + '">\n</head>'));
+  }
+  // The runtime release does not carry the build machine's node_modules.
+  const names = path.join(root, 'uma_tools/display-name.js');
+  if (fs.existsSync(names)) {
+    const engine = compiler || require('../uma_tools/node_modules/esbuild');
+    engine.buildSync({ entryPoints: [names], platform: 'node', format: 'cjs',
+      bundle: true, nodePaths: [modules], outfile: names, allowOverwrite: true,
+      banner: { js: '/*! ' + fs.readFileSync(path.join(modules, 'pinyin-pro/LICENSE'), 'utf8') + ' */' } });
   }
   fs.writeFileSync(path.join(root, 'release.json'), JSON.stringify({ commit, ancestors, assets }, null, 2) + '\n');
   return { commit, assets };
