@@ -66,7 +66,10 @@ export const playerPanels = `
     </template>
     <template v-else-if="player.panel==='match' && player.result">
       <h3>{{player.titleOf(player.result.config)}}</h3>
-      <div class="history-score">{{player.headline(player.result)}}　{{player.result.score!=null?player.result.score+'分':''}}</div>
+      <div class="history-score">
+        <span>{{player.headline(player.result)}}</span>
+        <span v-if="player.result.score!=null">{{player.result.score}}分</span>
+      </div>
       <div v-for="lane in player.result.lanes" class="past-round"><b>{{lane.name}}</b><span>{{lane.meters}}m</span></div>
       <div class="player-actions">
         <button class="bg-btn-soft" v-if="player.result.ranked" @click="player.save({runId:player.result.runId})">展示在名片</button>

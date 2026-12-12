@@ -125,6 +125,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .trainer-print h2 {font-size:clamp(22px,6vw,36px);margin:0;overflow-wrap:anywhere}
 .print-level {width:65px}
 .trainer-print strong,.history-score {color:var(--accent-ink);font-size:38px;font-weight:850}
+.history-score {display:flex;align-items:baseline;justify-content:center;gap:6px 18px;flex-wrap:wrap;padding-inline:0;font-size:clamp(26px,8vw,38px);font-variant-numeric:tabular-nums}
+.history-score span {white-space:nowrap}
+.history-score span+span {font-size:.8em;color:var(--ink-1)}
 .trainer-print footer {display:flex;gap:7px;flex-wrap:wrap}
 .trainer-print footer span {padding:4px 9px;background:var(--gold-soft);color:var(--gold-deep);border-radius:8px;font-size:13px}
 .past-match,.past-round {width:100%;display:flex;align-items:center;text-align:left;padding:13px;gap:10px;margin-top:7px}
