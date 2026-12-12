@@ -1,3 +1,4 @@
+import { retryDelay } from '/uma_tools/frontend/battle/api-client.js';
 import { evaluateAchievements } from '/uma_tools/frontend/battle/rating-and-achievements.js';
 
 const { ref, reactive, computed, watch } = Vue;
@@ -12,10 +13,14 @@ export function createRoomController({
   let clockOffset;
   let roomRequest = 0;
   let finishTicket = 0;
+  let roundRecovery = new AbortController();
+  let pendingLeave;
   function resetRound() {
+    roundRecovery.abort();
+    roundRecovery = new AbortController();
     clearInterval(roomTimer);
     roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
-    roomSubmitted.value = roomNeedsGesture.value = blindOpen.value = false;
+    roomPending.value = roomNeedsGesture.value = blindOpen.value = false;
     blindQuery.value = '';
     roomRemainingSec.value = 0;
     audio.stop();
@@ -40,7 +45,10 @@ export function createRoomController({
   const serverNow = () => clockOffset == null ? Date.now() : performance.now() + clockOffset;
   const roomJoinCode = ref('');
   const roomState = ref(null);
-  const roomSubmitted = ref(false);
+  const roomPending = ref(false);
+  const myLane = computed(() => roomState.value?.lanes.find(lane => lane.id === roomState.value.clientId));
+  const roomConfirmed = computed(() => Boolean(myLane.value?.answered));
+  const roomSubmitted = computed(() => roomPending.value || roomConfirmed.value);
   const roomRemainingSec = ref(0);
   const roomFinishIntro = ref(false);
   const roomNeedsGesture = ref(false);
@@ -72,15 +80,8 @@ export function createRoomController({
   // reconnect cannot restart audio or the clock by accident.
   let roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
 
-  const isRoomSpectator = computed(() => {
-    if (!roomState.value) return false;
-    const me = (roomState.value.lanes || []).find(l => l.id === roomState.value.clientId);
-    return me?.role === 'spectator';
-  });
-  const roomReady = computed(() => {
-    const me = roomState.value && (roomState.value.lanes || []).find(l => l.id === roomState.value.clientId);
-    return Boolean(me?.ready);
-  });
+  const isRoomSpectator = computed(() => myLane.value?.role === 'spectator');
+  const roomReady = computed(() => Boolean(myLane.value?.ready));
   const roomHasBot = computed(() => Boolean(roomState.value?.hasBot || roomState.value?.lanes?.some(lane => lane.isBot)));
   const canManageBot = computed(() => roomState.value?.status === 'waiting' &&
     roomState.value.hostId === roomState.value.clientId && !botActionPending.value);
@@ -161,14 +162,22 @@ export function createRoomController({
     if (roomAudio.recovering || !state?.question || roomAudio.attempts >= 2) return false;
     const current = roomAudio;
     current.recovering = true;
+    const signal = roundRecovery.signal;
     try {
       // A transient decode/network failure is retried locally first.  If it
       // remains unavailable, mark this member media-failed so the room can
       // advance without scoring this round; this avoids a phantom timeout.
       while (roomAudio.attempts < 2 && sameRoomQuestion(state)) {
-        roomAudio.attempts++;
+        if (!await retryDelay(current.attempts++, signal) || !sameRoomQuestion(state)) return false;
         try {
-          const payload = questionAudio(state.question, state.config);
+          const question = roomState.value.question;
+          if (question.issuedAt != null) {
+            const refreshed = await api.renewAudio({ room: state.code, questionId: question.questionId,
+              roundNonce: question.roundNonce, track: 'all' });
+            if (signal.aborted || !sameRoomQuestion(state)) return false;
+            Object.assign(roomState.value.question, refreshed);
+          }
+          const payload = questionAudio(roomState.value.question, state.config);
           await (typeof audio.prepare === 'function'
             ? audio.prepare(payload)
             : audio.play(payload));
@@ -186,20 +195,14 @@ export function createRoomController({
       if (sameRoomQuestion(state)) {
         if (isRoomSpectator.value) {
           roomNeedsGesture.value = true;
-          showToast('观战音频暂不可用');
           return false;
         }
-        try {
-          const accepted = await sendRoomAction('media-failed', {
-            questionId: state.question.questionId,
-            roundNonce: state.question.roundNonce,
-            reason: 'audio_unavailable',
-          });
-          if (!accepted && sameRoomQuestion(state)) roomNeedsGesture.value = true;
-          if (accepted) showToast('本轮音频不可用，已跳过本轮');
-        } catch {
-          showToast('本轮音频准备失败，等待房间恢复');
-        }
+        const accepted = await sendRoomAction('media-failed', {
+          questionId: state.question.questionId,
+          roundNonce: state.question.roundNonce,
+          reason: 'audio_unavailable',
+        });
+        if (!accepted && sameRoomQuestion(state)) roomNeedsGesture.value = true;
       }
       return false;
     } finally {
@@ -278,7 +281,6 @@ export function createRoomController({
       if (audio.context?.state === 'suspended') {
         roomNeedsGesture.value = true;
         roomAudio.status = 'awaiting-gesture';
-        showToast('点击“恢复声音”后继续本轮');
         return;
       }
       roomAudio.status = 'prepared';
@@ -305,7 +307,7 @@ export function createRoomController({
     roomState.value = next;
     recordVisits(next);
     if (next.status === 'running' && next.question && (next.round !== prevRound || next.question.questionId !== previous.question?.questionId)) {
-      roomSubmitted.value = false;
+      roomPending.value = false;
       blindQuery.value = '';
       blindOpen.value = false;
       void prepareRoomRound(next);
@@ -350,13 +352,14 @@ export function createRoomController({
   }
 
   function attachRoom(room) {
+    pendingLeave?.abort();
     resetRound();
     clockOffset = null;
     observeClock(room);
     roomState.value = room;
     recordVisits(room);
     roomUrl(room.code);
-    roomSubmitted.value = false;
+    roomPending.value = false;
     screen.value = 'room';
     unsubscribeRoom?.();
     const ticket = roomRequest;
@@ -367,7 +370,6 @@ export function createRoomController({
       onRemoved: () => {
         if (ticket !== roomRequest) return;
         detach();
-        showToast('已离开赛局');
       },
     });
   }
@@ -379,7 +381,7 @@ export function createRoomController({
       roomNeedsGesture.value = false;
       roomAudio.status = 'idle';
       await prepareRoomRound(roomState.value);
-    } catch { showToast('浏览器仍未允许播放声音'); }
+    } catch { roomNeedsGesture.value = true; }
   }
 
   async function restoreRoomFromUrl(code) {
@@ -470,41 +472,70 @@ export function createRoomController({
   async function submitRoomAnswer(answers) {
     if (!roomState.value?.question || roomState.value.phase !== 'playing' || roomSubmitted.value) return;
     const question = roomAudio;
-    roomSubmitted.value = true;
+    roomPending.value = true;
 
     const accepted = await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,
       roundNonce: roomState.value.question.roundNonce,
       answers,
     });
-    if (!accepted && question === roomAudio) roomSubmitted.value = false;
+    if (!accepted && question === roomAudio) roomPending.value = false;
+  }
+
+  async function releaseSeat(body, release, signal) {
+    for (let attempt = 0; !signal.aborted; attempt++) {
+      try {
+        await api.roomAction(body, release);
+        return;
+      } catch (error) {
+        if ([403, 404, 410].includes(error.status) || attempt >= 5) return;
+        await retryDelay(attempt, signal);
+      }
+    }
   }
 
   async function sendRoomAction(type, extra = {}) {
-    if (!roomState.value) return false;
-    const ticket = roomRequest;
-    try {
-      const data = await api.roomAction({
-        room: roomState.value.code,
-        clientId: roomState.value.clientId,
-        action: type,
-        ...(type === 'start' ? { clock: 'ready' } : {}),
-        ...extra,
-      });
-      if (ticket !== roomRequest) return false;
-      if (type === 'leave') detach();
-      else if (data?.code) {
-        applyRoomSnapshot(data);
-      }
+    const room = roomState.value;
+    if (!room) return false;
+    const body = { room: room.code, clientId: room.clientId, action: type,
+      ...(type === 'start' ? { clock: 'ready' } : {}), ...extra };
+    if (type === 'leave') {
+      const release = api.sessionRelease;
+      pendingLeave?.abort();
+      pendingLeave = new AbortController();
+      detach();
+      void releaseSeat(body, release, pendingLeave.signal);
       return true;
-    } catch (e) {
-      if (ticket !== roomRequest) return false;
-      if (type === 'leave') {
-        detach();
-        showToast('已在本地退出，服务器可能仍保留房间席位');
-      } else showToast(e.message || '操作失败');
-      return false;
     }
+    const ticket = roomRequest;
+    const signal = roundRecovery.signal;
+    const roundAction = ['submit', 'media-ready', 'media-failed'].includes(type);
+    const current = () => ticket === roomRequest && (!roundAction || (!signal.aborted &&
+      roomState.value?.question?.questionId === body.questionId &&
+      roomState.value.question.roundNonce === body.roundNonce));
+    for (let attempt = 0; current(); attempt++) {
+      try {
+        const data = await api.roomAction(body);
+        if (!current()) return false;
+        if (data?.code) applyRoomSnapshot(data);
+        return true;
+      } catch (error) {
+        if (!current()) return false;
+        if (!roundAction) {
+          showToast(error.message || '操作失败');
+          return false;
+        }
+        if (error.code === 'media_not_ready' || [400, 403, 404, 410].includes(error.status)) return false;
+        if (!await retryDelay(attempt, signal) || !current()) return false;
+        const snapshot = await api.getRoom(room.code, signal).catch(() => null);
+        if (!current()) return false;
+        if (snapshot) applyRoomSnapshot(snapshot);
+        if (!current()) return true;
+        if (type === 'media-ready' ? myLane.value?.mediaReady : roomConfirmed.value) return true;
+        if (error.status === 409 || (type === 'submit' && serverNow() >= roomState.value.question.deadlineAt)) return false;
+      }
+    }
+    return false;
   }
 
   async function setBot(enabled) {
@@ -537,6 +568,8 @@ export function createRoomController({
   }
 
   function dispose() {
+    roundRecovery.abort();
+    pendingLeave?.abort();
     roomRequest++;
     clearInterval(roomTimer);
     clearTimeout(roomFinishTimer);
@@ -545,7 +578,7 @@ export function createRoomController({
   }
 
   return {
-    armFinish, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    armFinish, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,

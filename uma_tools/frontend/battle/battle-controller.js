@@ -1,4 +1,4 @@
-import { BattleApiClient } from '/uma_tools/frontend/battle/api-client.js';
+import { BattleApiClient, retryDelay } from '/uma_tools/frontend/battle/api-client.js';
 import { BattleAudioEngine } from '/uma_tools/frontend/battle/audio-engine.js';
 import { BattleIdentityAdapter } from '/uma_tools/frontend/battle/identity-adapter.js';
 import {
@@ -126,7 +126,7 @@ export function useBattleController(root) {
   const listenProgress = ref(0);
   const audioLoading = ref(false);
   const audioProgress = ref(0);
-  const audioError = ref('');
+  const needsPlaybackGesture = ref(false);
   const audioEnded = ref(false);
   const audioPaused = ref(false);
   const audioPositionSec = ref(0);
@@ -140,7 +140,7 @@ export function useBattleController(root) {
   let roundStartedAt = 0;
   let playSeq = 0;
   let pendingSubmission;
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  let recovery = new AbortController();
 
   // Leaderboard
   const rankQuery = reactive({ mode: 'chara-solo', play: 'standard', timeLimit: 10, answerMode: 'choice', count: 10, lives: 1 });
@@ -244,7 +244,7 @@ export function useBattleController(root) {
     screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
   });
   const {
-    roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
@@ -619,14 +619,12 @@ export function useBattleController(root) {
       roomCtrl.armFinish();
     }
   });
-  let replayTicket = 0;
-  watch(screen, () => { replayTicket++; }, { flush: 'sync' });
-  async function replayRoom(round) {
-    const ticket = ++replayTicket;
-    try {
-      const data = await api.roomAction({ room: roomState.value.code, action: 'replay', round });
-      if (ticket === replayTicket && roomState.value?.status === 'finished') await playCompareToken(data.audioTokens, '原声', 'room-' + round, data);
-    } catch { showToast('本题暂时无法重听'); }
+  let reviewPlayback;
+  watch(screen, () => reviewPlayback?.abort(), { flush: 'sync' });
+  function replayRoom(round) {
+    const room = roomState.value?.code;
+    if (!room || roomState.value.status !== 'finished') return;
+    return playReview('room-' + round, () => api.roomAction({ room, action: 'replay', round }));
   }
 
   function toggleReviewRow(key) {
@@ -681,7 +679,7 @@ export function useBattleController(root) {
   async function loadMetadata() {
     loading.value = true;
     errorMsg.value = '';
-    audioError.value = '';
+    needsPlaybackGesture.value = false;
     try {
       const prefetched = window.umaBattleBoot;
       window.umaBattleBoot = null;
@@ -751,11 +749,7 @@ export function useBattleController(root) {
       const data = await api.soloState(state.runId, true);
       if (state === run.value && data.question?.questionId === state.question?.questionId) Object.assign(state.question, data.question);
     } catch (error) {
-      if (run.value !== state) return;
-      if ([403, 404, 410].includes(error.status)) {
-        await exitSoloGame();
-        showToast('练习已过期，可重新开局');
-      } else showToast('练习连接中断，请在 30 分钟内恢复网络');
+      if (run.value === state && error.code === 'run_not_found') await exitSoloGame();
     }
   }
   function rememberSolo() {
@@ -763,9 +757,14 @@ export function useBattleController(root) {
       if (!run.value) sessionStorage.removeItem(soloKey);
       else sessionStorage.setItem(soloKey, JSON.stringify({
         runId: run.value.runId, release: api.sessionRelease,
+        pending: pendingSubmission ? { question: displayQuestion.value, answers: pendingSubmission } : null,
         reveal: phase.value === 'reveal' ? displayQuestion.value : null,
       }));
     } catch { /* Storage may be unavailable in private browsing. */ }
+  }
+
+  function sameRound(a, b) {
+    return Boolean(a?.questionId && a.questionId === b?.questionId && a.roundNonce === b.roundNonce);
   }
 
   async function restoreSolo(ticket = startTicket) {
@@ -791,11 +790,13 @@ export function useBattleController(root) {
     if (track.value === 'chara') charaSource.value = state.config.mode;
     screen.value = 'arena';
     displayQuestion.value = state.question || saved.reveal || {};
-    if (saved.reveal && saved.reveal.questionId === state.lastResult?.questionId) {
-      displayQuestion.value = saved.reveal;
+    const previous = saved.pending?.question || saved.reveal;
+    if (sameRound(previous, state.lastResult)) {
+      displayQuestion.value = previous;
       lastReveal.value = state.lastResult;
       selectedIds.value = state.lastResult.answers || [];
       phase.value = 'reveal';
+      rememberSolo();
       if (!loading.value) await syncPetMount();
       return true;
     }
@@ -806,12 +807,18 @@ export function useBattleController(root) {
     }
     phase.value = 'prepare';
     const question = state.question;
+    if (sameRound(saved.pending?.question, question) && Array.isArray(saved.pending.answers)) {
+      busy.value = false;
+      selectedIds.value = saved.pending.answers;
+      void submitSoloAnswer(saved.pending.answers);
+      return true;
+    }
     totalAnswerSec.value = question.answerLimitSec;
     restoredStart = question.issuedAt == null ? null :
       performance.now() - Math.max(0, (state.serverTime ?? Date.now()) - question.issuedAt);
     if (state.config.timeLimit === 0) {
       restoredStart = null;
-      audioError.value = '已恢复练习，点击重新准备继续播放';
+      needsPlaybackGesture.value = true;
       return true;
     }
     const update = () => {
@@ -819,7 +826,7 @@ export function useBattleController(root) {
         (restoredStart == null ? 0 : (performance.now() - restoredStart) / 1000));
       if (!remainingSec.value && !busy.value) void submitSoloAnswer([]);
     };
-    audioError.value = '已恢复对局，点击重新准备继续播放';
+    needsPlaybackGesture.value = true;
     if (restoredStart != null) phaseTimer = window.setInterval(update, 100);
     update();
     return true;
@@ -837,7 +844,7 @@ export function useBattleController(root) {
     const ticket = ++startTicket;
     busy.value = true;
     errorMsg.value = '';
-    audioError.value = '';
+    needsPlaybackGesture.value = false;
     finishError.value = '';
     try {
       if (soloCfg.timeLimit === 0) void audio.resume().catch(() => {});
@@ -872,19 +879,34 @@ export function useBattleController(root) {
     } catch (e) {
       errorMsg.value = e.message || '无法开始对局';
     } finally {
-      busy.value = false;
+      if (!pendingSubmission && ticket === startTicket) busy.value = false;
     }
+  }
+
+  async function refreshAudio(round, question) {
+    if (question.playToEnd || question.issuedAt != null) {
+      try {
+        Object.assign(question, await api.renewAudio({ ...round, track: 'all' }));
+        return;
+      } catch (error) {
+        if (error.code !== 'stale_round') throw error;
+      }
+    }
+    const state = await api.soloState(round.runId);
+    if (sameRound(question, state.question)) Object.assign(question, state.question);
+    return state;
   }
 
   async function playCurrentQuestion(question, config, replacements = 0) {
     if (!question) return;
     const seq = ++playSeq;
     const runId = run.value.runId;
-    const active = () => seq === playSeq && screen.value === 'arena' && run.value?.runId === runId;
     const round = { runId, questionId: question.questionId, roundNonce: question.roundNonce };
-    const resumedAt = restoredStart;
+    let resumedAt = restoredStart;
     pendingSubmission = null;
     clearTimers();
+    const signal = recovery.signal;
+    const active = () => !signal.aborted && seq === playSeq && screen.value === 'arena' && run.value?.runId === runId;
     audio.stop({ keepPrefetch: true });
     displayQuestion.value = question;
     if (arenaPetEl.value) {
@@ -903,7 +925,7 @@ export function useBattleController(root) {
     rememberSolo();
     audioLoading.value = true;
     audioProgress.value = 0;
-    audioError.value = '';
+    needsPlaybackGesture.value = false;
     audioEnded.value = false;
     audioPaused.value = false;
     audioPositionSec.value = 0;
@@ -926,18 +948,31 @@ export function useBattleController(root) {
 
     audio.setOkeVolume(config.mode === 'chara-solo' && soloCfg.okeEnabled ? 0.65 : 0);
 
-    let playback;
-    for (let attempt = 0; attempt < 2 && active(); attempt++) {
+    for (let attempt = 0; active(); attempt++) {
+      let preparingMedia = false;
       try {
+        if (attempt) {
+          if (!await retryDelay(attempt - 1, signal)) return;
+          const state = await refreshAudio(round, question);
+          if (!active()) return;
+          if (state?.question && !sameRound(round, state.question)) {
+            run.value = state;
+            return playCurrentQuestion(state.question, config, replacements + 1);
+          }
+          if (!question.playToEnd && resumedAt == null && question.issuedAt != null) {
+            resumedAt = performance.now() - Math.max(0, (state?.serverTime ?? Date.now()) - question.issuedAt);
+          }
+        }
         if (resumedAt != null && performance.now() - resumedAt >= answerMs) {
           audioLoading.value = false;
           busy.value = false;
           return submitSoloAnswer([]);
         }
+        preparingMedia = true;
         const clip = questionAudio(question, config);
         if (clip.playToEnd) {
           void prepareChoiceImages(question, config).catch(() => {});
-          playback = await playPracticeAudio(clip, active);
+          const playback = await playPracticeAudio(clip, active);
           if (playback) break;
           continue;
         }
@@ -946,11 +981,18 @@ export function useBattleController(root) {
           prepareChoiceImages(question, config),
         ]);
         if (!active()) return;
+        preparingMedia = false;
         const ready = await api.readySolo(round);
         if (!active()) return;
         Object.assign(question, ready.question);
-        playback = await audio.play({
-          ...clip,
+        resumedAt ??= performance.now();
+        const elapsedSec = Math.max(0, (performance.now() - resumedAt) / 1000);
+        if (elapsedSec >= config.timeLimit) {
+          audioEnded.value = true;
+          break;
+        }
+        const playback = await audio.play({
+          ...clip, elapsedSec,
           prepared: true,
           onEnded: () => {
             if (seq !== playSeq || phase.value === 'reveal') return;
@@ -960,34 +1002,36 @@ export function useBattleController(root) {
           },
         });
         if (playback) break;
-      } catch {
+      } catch (error) {
         if (!active()) return;
-        if (!attempt && navigator.onLine) await wait(400);
+        if (error.code === 'run_not_found') return exitSoloGame();
+        if (error.name === 'NotAllowedError') {
+          audioLoading.value = false;
+          needsPlaybackGesture.value = true;
+          restoredStart = resumedAt;
+          if (resumedAt != null) {
+            phaseTimer = window.setInterval(() => {
+              remainingSec.value = Math.max(0, (answerMs - performance.now() + resumedAt) / 1000);
+              if (!remainingSec.value) void submitSoloAnswer([]);
+            }, 100);
+          }
+          return;
+        }
+        if (resumedAt != null && performance.now() - resumedAt >= listenMs) {
+          audioEnded.value = true;
+          break;
+        }
+        if (preparingMedia && resumedAt == null && attempt >= 2 && navigator.onLine && replacements < 3) {
+          const next = await api.skipSolo(round).catch(() => null);
+          if (!active()) return;
+          if (next?.question) {
+            run.value = next;
+            return playCurrentQuestion(next.question, config, replacements + 1);
+          }
+        }
       }
     }
     if (!active()) return;
-    if (!playback) {
-      if (resumedAt != null) {
-        audioLoading.value = false;
-        audioError.value = '恢复声音失败，请重试';
-        phaseTimer = window.setInterval(() => {
-          remainingSec.value = Math.max(0, (answerMs - performance.now() + resumedAt) / 1000);
-          if (!remainingSec.value) void submitSoloAnswer([]);
-        }, 100);
-        return;
-      }
-      if (navigator.onLine && replacements < 3) {
-        try {
-          const next = await api.skipSolo(round);
-          if (!active()) return;
-          run.value = next;
-          return playCurrentQuestion(next.question, config, replacements + 1);
-        } catch { /* Keep the current round available for recovery. */ }
-      }
-      audioLoading.value = false;
-      audioError.value = navigator.onLine ? '本题音频尚未就绪，可重新准备。' : '网络已断开，恢复后可继续本题。';
-      return;
-    }
     restoredStart = null;
     audioLoading.value = false;
     phase.value = audioEnded.value ? 'answer' : 'listen';
@@ -997,7 +1041,7 @@ export function useBattleController(root) {
       return;
     }
 
-    roundStartedAt = resumedAt ?? performance.now() + (playback.startsAt - audio.context.currentTime) * 1000;
+    roundStartedAt = resumedAt ?? performance.now();
     const submitAtMs = answerMs;
     const next = run.value.nextPrefetch;
     if (next) audio.prefetch([...next.audioTokens, soloCfg.okeEnabled && next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
@@ -1048,61 +1092,77 @@ export function useBattleController(root) {
         if (phase.value === 'listen') phase.value = 'answer';
         visualizer?.updateState({ active: false, phase: 'answer' });
       },
-      onError(error) {
-        if (!active()) return;
-        audioError.value = error.message;
-        audioPaused.value = false;
+      onError() {
+        if (!active() || audioPaused.value) return;
         visualizer?.updateState({ active: false });
+        void replayQuestionAudio(true);
       },
     });
   }
 
   async function setQuestionAudioPaused(paused) {
-    if (!practiceMode.value || !['listen', 'answer'].includes(phase.value) || audioEnded.value) return false;
-    try {
-      if (!await audio.setStreamPaused(paused)) return false;
-      audioPaused.value = Boolean(paused);
-      visualizer?.updateState({ active: !paused });
-      return true;
-    } catch (error) {
-      audioError.value = error.message || '流式音频播放中断';
-      return false;
-    }
+    if (!practiceMode.value || !['listen', 'answer'].includes(phase.value) || audioEnded.value || replayLoading.value) return false;
+    const signal = recovery.signal;
+    const changed = await audio.setStreamPaused(paused).catch(() => false);
+    if (signal.aborted || busy.value) return false;
+    if (!changed && !paused) return replayQuestionAudio(true);
+    audioPaused.value = Boolean(paused);
+    visualizer?.updateState({ active: !paused });
+    return true;
   }
 
-  async function replayQuestionAudio() {
-    if (!run.value?.question || audioLoading.value || replayLoading.value || phase.value === 'reveal') return;
-    if (phase.value === 'submit-error' && pendingSubmission) return submitSoloAnswer(pendingSubmission);
+  async function replayQuestionAudio(resume = false) {
+    if (!run.value?.question || busy.value || audioLoading.value || replayLoading.value || phase.value === 'reveal') return;
     if (phase.value === 'prepare') {
       void audio.resume().catch(() => {});
       return playCurrentQuestion(run.value.question, run.value.config);
     }
-    const seq = playSeq;
+    const signal = recovery.signal;
+    const active = () => !signal.aborted && ['listen', 'answer'].includes(phase.value);
+    const q = run.value.question;
+    const round = { runId: run.value.runId, questionId: q.questionId, roundNonce: q.roundNonce };
+    const elapsedSec = resume || needsPlaybackGesture.value ? audioPositionSec.value : 0;
+    needsPlaybackGesture.value = false;
     replayLoading.value = true;
-    audioError.value = '';
+    audioEnded.value = false;
     try {
-      const q = run.value.question;
-      audioEnded.value = false;
-      if (q.playToEnd) {
-        const active = () => seq === playSeq && ['listen', 'answer'].includes(phase.value);
-        const playback = await playPracticeAudio(questionAudio(q, run.value.config), active);
-        if (playback && active() && !audioEnded.value) phase.value = 'listen';
-        return;
+      for (let attempt = resume ? 1 : 0; active(); attempt++) {
+        try {
+          if (attempt) {
+            if (!await retryDelay(attempt - 1, signal)) return;
+            await refreshAudio(round, q);
+            if (!active()) return;
+          }
+          const clip = questionAudio(q, run.value.config);
+          if (q.playToEnd) {
+            const playback = await playPracticeAudio({ ...clip, elapsedSec }, active);
+            if (playback && active() && !audioEnded.value) phase.value = 'listen';
+          } else {
+            if (attempt) await audio.prepare(clip);
+            if (!active()) return;
+            await audio.play({
+              ...clip, prepared: true,
+              onEnded: () => {
+                if (!active()) return;
+                audioEnded.value = true;
+                visualizer?.updateState({ active: false });
+              },
+            });
+            if (active()) visualizer?.updateState({ active: true });
+          }
+          return;
+        } catch (error) {
+          if (!active()) return;
+          if (error.name === 'NotAllowedError') {
+            needsPlaybackGesture.value = true;
+            return;
+          }
+          if (error.code === 'run_not_found') return exitSoloGame();
+          if (!q.playToEnd && attempt >= 2) return;
+        }
       }
-      await audio.play({
-        ...questionAudio(q, run.value.config),
-        prepared: true,
-        onEnded: () => {
-          audioEnded.value = true;
-          visualizer?.updateState({ active: false });
-        },
-      });
-      visualizer?.updateState({ active: true });
-    } catch (e) {
-      if (seq !== playSeq || phase.value === 'reveal') return;
-      audioError.value = e.message || '音频准备失败，请稍后重试';
     } finally {
-      replayLoading.value = false;
+      if (!signal.aborted) replayLoading.value = false;
     }
   }
 
@@ -1110,7 +1170,7 @@ export function useBattleController(root) {
     soloCfg.okeEnabled = !soloCfg.okeEnabled;
     audio.setOkeVolume(soloCfg.okeEnabled ? 0.65 : 0);
     visualizer?.updateState({ okeVolume: audio.okeVolume });
-    showToast(soloCfg.okeEnabled ? '已开启伴奏混音' : '已切换纯干声');
+    showToast(soloCfg.okeEnabled ? '伴奏已开启' : '伴奏已关闭');
   }
 
   function toggleOption(optionId) {
@@ -1179,6 +1239,36 @@ export function useBattleController(root) {
   }
 
   let lastAnswerAt = 0;
+  async function confirmAnswer(body, signal) {
+    for (let attempt = 0; !signal.aborted; attempt++) {
+      try {
+        const data = await api.answerSolo(body);
+        if (sameRound(body, data.lastResult)) return data;
+      } catch (error) {
+        if (signal.aborted) return;
+        if (error.code === 'run_not_found') break;
+        if (error.status === 400 && error.code !== 'round_still_open') {
+          pendingSubmission = null;
+          selectedIds.value = [];
+          phase.value = 'answer';
+          rememberSolo();
+          return;
+        }
+      }
+      if (signal.aborted) return;
+      phase.value = 'submitting';
+      if (!await retryDelay(attempt, signal)) return;
+      try {
+        const state = await api.soloState(body.runId);
+        if (sameRound(body, state.lastResult)) return state;
+        if (!sameRound(body, state.question)) break;
+      } catch (error) {
+        if (error.code === 'run_not_found') break;
+      }
+    }
+    if (!signal.aborted) void exitSoloGame(false);
+  }
+
   async function submitSoloAnswer(answers) {
     if (!run.value || phase.value === 'reveal' || busy.value) return;
     clearTimers();
@@ -1189,31 +1279,15 @@ export function useBattleController(root) {
     const seq = playSeq;
     const runId = run.value.runId;
     pendingSubmission = [...answers];
+    needsPlaybackGesture.value = false;
+    rememberSolo();
     try {
-      const body = {
-        runId,
-        questionId: prevQuestion.questionId,
-        roundNonce: prevQuestion.roundNonce,
-        answers,
-      };
-      let data;
-      for (let attempt = 0; attempt < 3 && seq === playSeq; attempt++) {
-        try {
-          data = await api.answerSolo(body);
-          break;
-        } catch (error) {
-          if (seq !== playSeq) return;
-          if (error.code !== 'round_still_open' && navigator.onLine) {
-            const state = await api.soloState(runId).catch(() => null);
-            if (state?.lastResult?.questionId === prevQuestion.questionId) { data = state; break; }
-          }
-          if (attempt === 2 || !navigator.onLine) throw error;
-          await wait(250 * (attempt + 1));
-        }
-      }
-      if (seq !== playSeq || screen.value !== 'arena') return;
+      const data = await confirmAnswer({
+        runId, questionId: prevQuestion.questionId, roundNonce: prevQuestion.roundNonce,
+        answers: pendingSubmission,
+      }, recovery.signal);
+      if (!data || seq !== playSeq || screen.value !== 'arena') return;
       pendingSubmission = null;
-      audioError.value = '';
       lastAnswerAt = Date.now();
       const res = data.lastResult;
       run.value = data;
@@ -1268,10 +1342,6 @@ export function useBattleController(root) {
         petStage?.setMood(res.correct ? 'starry' : 'dizzy', pickAnim(res.correct ? 1 : 2));
       }
 
-    } catch (e) {
-      if (seq !== playSeq) return;
-      audioError.value = '本题答案尚未确认，可重新提交。';
-      phase.value = 'submit-error';
     } finally {
       if (seq === playSeq) busy.value = false;
     }
@@ -1282,7 +1352,7 @@ export function useBattleController(root) {
     audio.stop({ keepPrefetch: true });
     playingCompareId.value = '';
     errorMsg.value = '';
-    audioError.value = '';
+    needsPlaybackGesture.value = false;
     if (run.value.status === 'finished') return finalizeSoloRun();
     const state = run.value;
     if (!state.practice && Date.now() - lastAnswerAt >= 90000) {
@@ -1292,7 +1362,7 @@ export function useBattleController(root) {
         const refreshed = await api.soloState(state.runId);
         if (state !== run.value) return;
         Object.assign(state, refreshed);
-      } catch { showToast('更新下一题失败，请重试'); return; }
+      } catch { if (state !== run.value) return; }
       finally { busy.value = false; }
     }
     return playCurrentQuestion(state.question, state.config);
@@ -1306,7 +1376,17 @@ export function useBattleController(root) {
     audio.stop();
     finishError.value = '';
     try {
-      const done = await api.finishSolo({ runId: run.value.runId });
+      const signal = recovery.signal;
+      let done;
+      for (let attempt = 0; !signal.aborted; attempt++) {
+        try {
+          done = await api.finishSolo({ runId: run.value.runId });
+          break;
+        } catch (error) {
+          if (attempt >= 3 || [400, 403, 404, 409, 410].includes(error.status)) throw error;
+          if (!await retryDelay(attempt, signal)) return;
+        }
+      }
       if (seq !== playSeq) return;
       run.value = done;
       try { sessionStorage.removeItem(soloKey); } catch {}
@@ -1330,10 +1410,9 @@ export function useBattleController(root) {
       clearTimeout(finishTimer);
       petStage?.setFinishTrack(true, { dark: theme.value === 'dark' });
       finishTimer = window.setTimeout(showFinishedResult, 2350);
-    } catch (e) {
+    } catch {
       if (seq !== playSeq) return;
-      errorMsg.value = e.message || '结算失败';
-      finishError.value = errorMsg.value;
+      finishError.value = '本局成绩待确认';
       screen.value = 'result';
     } finally {
       if (seq === playSeq) busy.value = false;
@@ -1348,16 +1427,16 @@ export function useBattleController(root) {
     screen.value = 'result';
   }
 
-  async function exitSoloGame() {
-    if (screen.value === 'arena' && phase.value === 'reveal' && run.value?.status === 'finished') return finalizeSoloRun();
-    if (busy.value && phase.value === 'reveal') return;
+  async function exitSoloGame(abandon = true) {
+    if (screen.value === 'arena' && phase.value === 'reveal' && run.value?.status === 'finished' && !busy.value) return finalizeSoloRun();
+    if (busy.value && phase.value === 'reveal' && run.value?.status !== 'finished') return;
     playSeq++;
     actorRequest++;
     petStage?.setFinishTrack?.(false);
     clearTimeout(finishTimer);
     pendingSubmission = null;
     busy.value = false;
-    audioError.value = '';
+    needsPlaybackGesture.value = false;
     errorMsg.value = '';
     toast.value = '';
     clearTimers();
@@ -1374,35 +1453,45 @@ export function useBattleController(root) {
     audioLoading.value = false;
     replayLoading.value = false;
     playingCompareId.value = '';
-    if (abandoned?.status === 'running') await api.finishSolo({ runId: abandoned.runId, abandon: true }).catch(() => {});
+    if (abandon && abandoned?.status === 'running') await api.finishSolo({ runId: abandoned.runId, abandon: true }).catch(() => {});
     syncPetMount(lobbyCompanion.value);
   }
 
-  async function playCompareToken(audioToken, label, id = '', streaming) {
-    const tokens = (Array.isArray(audioToken) ? audioToken : [audioToken]).filter(Boolean);
-    if (!tokens.length) return;
-    const key = id || label || audioToken;
+  async function playReview(key, load, firstClip) {
+    reviewPlayback?.abort();
+    reviewPlayback = new AbortController();
+    const { signal } = reviewPlayback;
     playingCompareId.value = key;
-    try {
-      const config = run.value?.config ?? { timeLimit: 5 };
-      const media = streaming || (practiceMode.value ? lastReveal.value : null);
-      const clip = questionAudio({ ...media, audioTokens: tokens }, config);
-      const clear = () => { if (playingCompareId.value === key) playingCompareId.value = ''; };
-      await audio.play({ ...clip, onEnded: clear, onError: clear });
-    } catch {
-      playingCompareId.value = '';
-      showToast('试听加载失败');
+    const clear = () => { if (!signal.aborted) playingCompareId.value = ''; };
+    const config = run.value?.config ?? roomState.value?.config ?? { timeLimit: 5 };
+    async function play(attempt) {
+      if (signal.aborted) return;
+      if (attempt > 2) return clear();
+      if (attempt && !await retryDelay(attempt - 1, signal)) return;
+      try {
+        const media = !attempt && firstClip ? firstClip : await load();
+        if (signal.aborted) return;
+        await audio.play({ ...questionAudio(media, config), onEnded: clear, onError: () => void play(attempt + 1) });
+      } catch (error) {
+        if ([400, 403, 404, 409, 410].includes(error.status)) return clear();
+        return play(attempt + 1);
+      }
     }
+    return play(0);
   }
 
-  async function replayRound(row) {
+  function playCompareToken(audioToken, id) {
+    if (!audioToken || !lastReveal.value || !run.value) return;
+    const { questionId, roundNonce } = lastReveal.value;
+    const body = { runId: run.value.runId, questionId, roundNonce };
+    if (id !== 'voice-replay') body.compareId = id;
+    return playReview(id, () => api.replaySolo(body), { ...lastReveal.value, audioTokens: [audioToken] });
+  }
+
+  function replayRound(row) {
     if (!row?.questionId || !row.roundNonce || !run.value) return;
-    const ticket = ++replayTicket;
-    try {
-      const data = await api.replaySolo({ runId: run.value.runId, questionId: row.questionId, roundNonce: row.roundNonce });
-      if (ticket !== replayTicket) return;
-      await playCompareToken(data.audioTokens || data.audioToken, '原声', 'review-' + row.index, data);
-    } catch { showToast('重听已过期，请稍后重试'); }
+    const body = { runId: run.value.runId, questionId: row.questionId, roundNonce: row.roundNonce };
+    return playReview('review-' + row.index, () => api.replaySolo(body));
   }
 
   function openEntity(kind, id) {
@@ -1434,10 +1523,9 @@ export function useBattleController(root) {
 
   async function exportCurrentResult() {
     if (!resultSummary.value) return;
-    let hasQr;
-    try { hasQr = await exportResultPoster({ ...resultSummary.value, companionUrl: companionFrame(lobbyCompanion.value) }); }
+    try { await exportResultPoster({ ...resultSummary.value, companionUrl: companionFrame(lobbyCompanion.value) }); }
     catch { showToast('成绩单未能保存，请重试'); return; }
-    showToast(hasQr ? '已导出成绩单PNG' : '已保存成绩单，二维码加载失败');
+    showToast('图片已保存');
   }
 
   async function copyResultText() {
@@ -1445,20 +1533,17 @@ export function useBattleController(root) {
     const text = formatShareText(resultSummary.value);
     try {
       await navigator.clipboard.writeText(text);
-      showToast('已复制文字战绩');
+      showToast('战绩已复制');
     } catch { window.prompt('请手动复制文字战绩', text); }
   }
 
   function clearTimers() {
+    recovery.abort();
+    recovery = new AbortController();
+    reviewPlayback?.abort();
     clearInterval(phaseTimer);
     clearTimeout(burstTimer);
     clearTimeout(finishTimer);
-  }
-
-  function resumePendingRound() {
-    if (screen.value === 'arena' && audioError.value && !audioLoading.value && !busy.value) {
-      void replayQuestionAudio();
-    }
   }
 
   function onGlobalPointerDown(e) {
@@ -1510,7 +1595,6 @@ export function useBattleController(root) {
     }, 8500);
     window.addEventListener('keydown', onKeydown);
     window.addEventListener('pointerdown', onGlobalPointerDown);
-    window.addEventListener('online', resumePendingRound);
     document.addEventListener('visibilitychange', keepPractice);
     practiceTimer = setInterval(keepPractice, 10 * 60_000);
     loadMetadata();
@@ -1526,7 +1610,6 @@ export function useBattleController(root) {
     clearTimers();
     window.removeEventListener('keydown', onKeydown);
     window.removeEventListener('pointerdown', onGlobalPointerDown);
-    window.removeEventListener('online', resumePendingRound);
     roomCtrl.dispose();
     petStage?.dispose();
     visualizer?.dispose();
@@ -1541,8 +1624,8 @@ export function useBattleController(root) {
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
-    audioLoading, audioProgress, audioError, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
-    roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, spectatorMuted,
+    audioLoading, audioProgress, needsPlaybackGesture, audioEnded, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
+    roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
     roomCreate, nicknameDraft, nicknameError, nicknamePrompt, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass,

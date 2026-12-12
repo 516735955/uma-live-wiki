@@ -325,9 +325,9 @@ export const component = {
             <button type="button" :class="{ active: achFilter === 'all' }" @click="achFilter = 'all'">全部</button>
             <button type="button" :class="{ active: achFilter === 'unlocked' }" @click="achFilter = 'unlocked'">已解锁</button>
             <button type="button" :class="{ active: achFilter === 'locked' }" @click="achFilter = 'locked'">未解锁</button>
-            <button type="button" :class="{ active: achFilter === 'listening' }" @click="achFilter = 'listening'">听音里程碑</button>
-            <button type="button" :class="{ active: achFilter === 'race' }" @click="achFilter = 'race'">竞速专精</button>
-            <button type="button" :class="{ active: achFilter === 'room' }" @click="achFilter = 'room'">联机荣誉</button>
+            <button type="button" :class="{ active: achFilter === 'listening' }" @click="achFilter = 'listening'">听音成就</button>
+            <button type="button" :class="{ active: achFilter === 'race' }" @click="achFilter = 'race'">竞速成就</button>
+            <button type="button" :class="{ active: achFilter === 'room' }" @click="achFilter = 'room'">联机成就</button>
           </div>
         </div>
         <div class="bg-scroll-body">
@@ -399,19 +399,19 @@ export const component = {
               </div>
 
               <div class="bg-listen-tools">
-                <button v-if="run.practice && !audioEnded" type="button" class="bg-tool-pill" :disabled="audioLoading" @click="setQuestionAudioPaused(!audioPaused)">
-                  {{ audioPaused ? '▶ 继续' : '❚❚ 暂停' }}
-                </button>
-                <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
-                  <span class="bg-switch-track" aria-hidden="true"></span>伴奏
-                </button>
-                <button type="button" v-if="phase !== 'submit-error'" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio">
-                  ↻ {{ replayLoading ? '载入' : '重播' }}
-                </button>
-              </div>
-              <div v-if="audioError" class="bg-audio-recovery" role="alert">
-                <span>{{ audioError }}</span>
-                <button type="button" class="bg-tool-pill active" :disabled="audioLoading || replayLoading || busy" @click="replayQuestionAudio">{{ phase === 'submit-error' ? '重新提交' : '重新准备' }}</button>
+                <span v-if="phase === 'submitting'" role="status">提交中…</span>
+                <button v-else-if="needsPlaybackGesture" type="button" class="bg-tool-pill" @click="replayQuestionAudio()">▶ 继续播放</button>
+                <template v-else>
+                  <button v-if="run.practice && !audioEnded" type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="setQuestionAudioPaused(!audioPaused)">
+                    {{ audioPaused ? '▶ 继续' : '❚❚ 暂停' }}
+                  </button>
+                  <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
+                    <span class="bg-switch-track" aria-hidden="true"></span>伴奏
+                  </button>
+                  <button type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio()">
+                    ↻ {{ replayLoading ? '载入' : '重播' }}
+                  </button>
+                </template>
               </div>
             </div>
 
@@ -454,7 +454,7 @@ export const component = {
                         <p v-if="lastReveal.detail?.chinese" class="bg-dlg-zh">{{ lastReveal.detail.chinese }}</p>
                       </div>
                       <div class="bg-rev-links">
-                        <button v-if="lastReveal.detail?.replayToken" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === 'voice-replay' }" @click="playCompareToken(lastReveal.detail.replayToken, '原声', 'voice-replay')">
+                        <button v-if="lastReveal.detail?.replayToken" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === 'voice-replay' }" @click="playCompareToken(lastReveal.detail.replayToken, 'voice-replay')">
                           ▶ {{ playingCompareId === 'voice-replay' ? '播放中' : '重听原声' }}
                         </button>
                         <battle-relations :detail="lastReveal.detail" @open="openEntity" />
@@ -478,7 +478,7 @@ export const component = {
                       </div>
                       <div v-if="lastReveal.detail?.compareOptions?.length" class="bg-compare-bar">
                         <span class="bg-compare-tag">声线对比</span>
-                        <button v-for="c in lastReveal.detail.compareOptions" :key="c.id" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === c.id }" @click="playCompareToken(c.audioToken, c.label, c.id)">
+                        <button v-for="c in lastReveal.detail.compareOptions" :key="c.id" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === c.id }" @click="playCompareToken(c.audioToken, c.id)">
                           <img v-if="charInfo(c.id)?.av" :src="charInfo(c.id).av" alt="">{{ c.label }}
                         </button>
                       </div>
@@ -510,7 +510,7 @@ export const component = {
             <button v-for="(opt, idx) in displayQuestion.options" :key="opt.id" type="button"
               class="bg-choice" :class="['k-' + (idx + 1), optionStateClass(opt.id)]"
               :style="run.config.mode !== 'song' && charInfo(opt.id)?.main ? { '--opt-accent': charInfo(opt.id).main } : {}"
-              :disabled="audioLoading || phase === 'reveal'"
+              :disabled="audioLoading || busy || phase === 'prepare' || phase === 'reveal'"
               @click="toggleOption(opt.id)">
               <span class="bg-choice-key num">{{ idx + 1 }}</span>
               <img v-if="run.config.mode === 'song' && opt.cover" class="bg-choice-cover" :src="opt.cover" :alt="opt.label">
@@ -522,13 +522,13 @@ export const component = {
           </div>
 
           <div v-else class="bg-blind">
-            <div class="bg-blind-field" :class="{ shake: blindShake, disabled: audioLoading || phase === 'reveal' }">
+            <div class="bg-blind-field" :class="{ shake: blindShake, disabled: audioLoading || busy || phase === 'prepare' || phase === 'reveal' }">
               <span v-for="sid in selectedIds" :key="sid" class="bg-blind-chip" @click="phase !== 'reveal' && toggleOption(sid)">
                 <img v-if="charInfo(sid)?.av" :src="charInfo(sid).av" alt="">
                 {{ run.config.mode === 'song' ? (songInfo(sid)?.title || sid) : charName(sid) }} ×
               </span>
               <input ref="blindInputEl" class="bg-blind-input" v-model="blindQuery"
-                :disabled="audioLoading || phase === 'reveal'"
+                :disabled="audioLoading || busy || phase === 'prepare' || phase === 'reveal'"
                 :placeholder="audioLoading ? '音频缓冲中…' : run.config.mode === 'song' ? '输入曲名或拼音首字母，回车提交' : '输入马娘中文/日文/拼音/声优，回车提交'"
                 autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
             </div>
@@ -710,7 +710,7 @@ export const component = {
             <div v-else class="bg-blind">
               <div class="bg-blind-field" :class="{ disabled: roomSubmitted }">
                 <input class="bg-blind-input" v-model="blindQuery" :disabled="roomSubmitted"
-                  :placeholder="roomSubmitted ? '已锁定答案，等待本轮结算…' : '输入拼音/中文/日文，回车锁定'"
+                  :placeholder="roomConfirmed ? '已提交' : roomSubmitted ? '提交中…' : '输入拼音/中文/日文，回车提交'"
                   autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
               </div>
               <div v-if="blindOpen && blindCandidates.length && !roomSubmitted" class="bg-blind-menu">

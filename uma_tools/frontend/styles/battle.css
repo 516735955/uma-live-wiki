@@ -936,20 +936,6 @@ html[data-theme="dark"] .bg-btn-primary {
 }
 .bg-tool-pill.active .bg-switch-track::after { transform: translateX(10px); }
 
-.bg-audio-recovery {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--bad-soft);
-  color: var(--bad);
-  font-size: 13px;
-  font-weight: 600;
-}
-
 /* Reveal Deck — Compact & Zero Overflow */
 .bg-deck-reveal {
   display: grid;

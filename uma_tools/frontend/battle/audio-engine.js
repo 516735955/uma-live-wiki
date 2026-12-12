@@ -289,7 +289,7 @@ export class BattleAudioEngine {
   async play({ tracks, oke, deferBacking, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, prepared = false,
     playToEnd = false, startSec = 0, expectedDuration, onProgress, onError } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
-    if (playToEnd) return this.playStream({ tracks, oke, deferBacking, startSec, expectedDuration, onEnded, onProgress, onError });
+    if (playToEnd) return this.playStream({ tracks, oke, deferBacking, startSec, elapsedSec, expectedDuration, onEnded, onProgress, onError });
     this.resetPlayback(new Set([...tracks, oke]));
     const revision = this.revision;
     const context = this.ensureContext();
@@ -379,7 +379,7 @@ export class BattleAudioEngine {
     return revision === this.revision ? { offset, duration, startsAt: when } : null;
   }
 
-  async playStream({ tracks, oke, deferBacking, startSec, expectedDuration, onEnded, onProgress, onError }) {
+  async playStream({ tracks, oke, deferBacking, startSec, elapsedSec = 0, expectedDuration, onEnded, onProgress, onError }) {
     this.resetPlayback();
     const revision = this.revision;
     const controller = new AbortController();
@@ -420,8 +420,9 @@ export class BattleAudioEngine {
         if (expectedDuration > 0 && element.duration < expectedDuration - 2) throw new Error('完整音频暂不可用');
         if (element === backing && element.duration <= startSec) { element.currentTime = element.duration; return; }
         if (!(element.duration > startSec)) throw new Error('流式音频起点超出范围');
-        if (startSec > 0) {
-          element.currentTime = startSec;
+        const seekTo = Math.min(startSec + elapsedSec, Math.max(startSec, element.duration - 0.05));
+        if (seekTo > 0) {
+          element.currentTime = seekTo;
           await waitForMedia(element, 'seeked', () => !element.seeking, signal);
         }
         if (useGraph) {
@@ -495,7 +496,7 @@ export class BattleAudioEngine {
       for (const element of vocals) {
         element.addEventListener('error', () => {
           this.disconnectPlayback();
-          onError?.(new Error('流式音频播放中断'));
+          onError?.(new Error('播放中断'));
         }, { signal });
       }
       update();

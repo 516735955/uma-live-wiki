@@ -6,6 +6,23 @@ export class BattleApiError extends Error {
   }
 }
 
+// An online event wakes a pending retry immediately. Leaving the round cancels it.
+export function retryDelay(attempt, signal) {
+  if (signal?.aborted) return Promise.resolve(false);
+  return new Promise(resolve => {
+    let timer;
+    const finish = () => {
+      clearTimeout(timer);
+      window.removeEventListener('online', finish);
+      signal?.removeEventListener('abort', finish);
+      resolve(!signal?.aborted);
+    };
+    if (navigator.onLine !== false) timer = setTimeout(finish, Math.min(8000, 300 * 2 ** Math.min(5, attempt)));
+    window.addEventListener('online', finish, { once: true });
+    signal?.addEventListener('abort', finish, { once: true });
+  });
+}
+
 export class BattleApiClient {
   constructor({ base = '/api/battle', fetcher = globalThis.fetch?.bind(globalThis),
     EventSourceClass = globalThis.EventSource } = {}) {
@@ -66,7 +83,7 @@ export class BattleApiClient {
   getRoom(room, signal, release = this.sessionRelease) { return this.request('room', { query: { room }, signal, release }); }
   createRoom(body) { return this.request('rooms/create', { body, begin: true }); }
   joinRoom(body) { return this.request('rooms/join', { body, begin: true }); }
-  roomAction(body) { return this.request('rooms/action', { body, release: this.sessionRelease }); }
+  roomAction(body, release = this.sessionRelease) { return this.request('rooms/action', { body, release }); }
   setRoomBot(room, enabled) {
     return this.roomAction({ room, action: enabled ? 'add-bot' : 'remove-bot' });
   }

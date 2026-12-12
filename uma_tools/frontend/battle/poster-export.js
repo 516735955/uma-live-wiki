@@ -95,7 +95,7 @@ export async function exportResultPoster(summary) {
   label(ctx, '听音大作战', 30, 51, p.ink, 28, 850);
   label(ctx, summary.dateText || '', 360, 48, p.muted, 15, 650);
   box(ctx, 22, 74, 496, 245, 19, p.card);
-  label(ctx, (summary.practice ? '纯练习 · ' : '') + summary.title, 42, 115, p.ink, 23, 800, 354);
+  label(ctx, (summary.practice ? '练习 · ' : '') + summary.title, 42, 115, p.ink, 23, 800, 354);
   label(ctx, '得分', 44, 156, p.muted, 14);
   label(ctx, summary.score ?? 0, 38, 220, p.turf, 70, 900, 290);
   if (companion) ctx.drawImage(companion, 310, 87, 154, 154);
