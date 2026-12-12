@@ -545,8 +545,11 @@ export function useBattleController(root) {
   async function warmCast(ids, ticket) {
     if (!petStage || !ids?.length || navigator.connection?.saveData) return;
     const stage = petStage;
-    for (let i = 0; i < ids.length && ticket === playSeq && !stage.disposed; i += 2) {
-      await Promise.all(ids.slice(i, i + 2).map(id => stage.preload(petSpecFor(id)?.modelUrl)));
+    const solo = screen.value === 'arena';
+    const batch = solo ? 1 : 2;
+    for (let i = 0; i < ids.length && ticket === playSeq && !stage.disposed; i += batch) {
+      if (solo && phase.value === 'reveal') return;
+      await Promise.all(ids.slice(i, i + batch).map(id => stage.preload(petSpecFor(id)?.modelUrl)));
     }
   }
 
@@ -997,6 +1000,7 @@ export function useBattleController(root) {
   async function playCurrentQuestion(question, config, replacements = 0) {
     if (!question) return;
     const seq = ++playSeq;
+    petStage?.retainDownloads([petSpecFor(lobbyCompanion.value)?.modelUrl]);
     const runId = run.value.runId;
     const round = { runId, questionId: question.questionId, roundNonce: question.roundNonce };
     let resumedAt = restoredStart;
@@ -1432,6 +1436,8 @@ export function useBattleController(root) {
       const revealedIds = data.config.mode !== 'song'
         ? (res.expected || []).map(item => item.id)
         : (res.detail?.characters || []).map(ch => ch.character_id);
+      // Release bandwidth for the following clip as soon as the answer is known.
+      petStage?.retainDownloads(revealedIds.slice(0, 2).map(id => petSpecFor(id)?.modelUrl));
       if (revealedIds.length) {
         void revealActors(revealedIds, res.correct ? 'starry' : 'dizzy', res.correct ? 1 : 2);
       } else {
@@ -1529,6 +1535,7 @@ export function useBattleController(root) {
     if (busy.value && phase.value === 'reveal' && run.value?.status !== 'finished') return;
     startTicket++;
     playSeq++;
+    petStage?.retainDownloads();
     actorRequest++;
     petStage?.setFinishTrack?.(false);
     clearTimeout(finishTimer);

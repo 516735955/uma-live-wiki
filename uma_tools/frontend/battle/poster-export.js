@@ -2,17 +2,38 @@ import { gameText } from './relations.js';
 
 const logo = '/uma_tools/img/battle/mark.svg';
 const font = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-function image(src) {
+const background = '/uma_tools/img/battle-stage.webp';
+const images = new Map();
+function image(src, priority = 'high') {
   if (!src) return Promise.resolve(null);
-  return new Promise(resolve => {
-    const img = new Image();
-    const timeout = setTimeout(() => resolve(null), 4500);
-    img.onload = img.onerror = () => {
-      clearTimeout(timeout);
-      resolve(img.naturalWidth ? img : null);
-    };
-    img.src = src;
+  if (images.has(src)) return images.get(src);
+  const request = new Promise((resolve, reject) => {
+    function load(retries) {
+      const img = new Image();
+      img.fetchPriority = priority;
+      const timeout = setTimeout(() => finish(false), 12000);
+      function finish(ok) {
+        clearTimeout(timeout);
+        img.onload = img.onerror = null;
+        if (ok && img.naturalWidth) return resolve(img);
+        img.removeAttribute('src');
+        if (retries) setTimeout(() => load(retries-1), 240);
+        else reject(new Error('poster artwork unavailable'));
+      }
+      img.onload = () => finish(true);
+      img.onerror = () => finish(false);
+      img.src = src;
+    }
+    load(1);
   });
+  images.set(src, request);
+  if (images.size > 10) images.delete(images.keys().next().value);
+  request.catch(() => { if (images.get(src) === request) images.delete(src); });
+  return request;
+}
+
+export function preparePoster(art) {
+  for (const src of [logo, background, art]) void image(src, 'low').catch(() => {});
 }
 
 // Draw in poster coordinates. Masks blend the stadium, portrait and race lanes
@@ -20,7 +41,7 @@ function image(src) {
 export async function poster(data) {
   const [{default:qr}, mark, portrait, grade, stadium] = await Promise.all([
     import('/uma_tools/vendor/battle-qr.js'), image(logo), image(data.art), image(data.rank),
-    image('/uma_tools/img/battle-stage.webp')
+    image(background)
   ]);
   const canvas = document.createElement('canvas');
   canvas.width = 1440;

@@ -246,6 +246,7 @@ export class BattleStage3D {
     this.energy = 0;
     this.loader = new GLTFLoader();
     this.preloaded = new Map();
+    this.modelDownloads = new Map();
     this.clock = new THREE.Clock();
     this.loadSeq = 0;
     this.finishTrack = null;
@@ -590,8 +591,23 @@ export class BattleStage3D {
     this.renderer.setSize(w, h, false);
   }
 
+  retainDownloads(keep = []) {
+    for (const [controller,url] of this.modelDownloads) {
+      if (!keep.includes(url)) controller.abort();
+    }
+  }
+
   async parseGlbUrl(url, priority = 'high') {
-    const buffer = await loadBattleAsset(url, { priority, signal: AbortSignal.timeout(35000) });
+    const controller = new AbortController();
+    this.modelDownloads.set(controller,url);
+    const timeout = setTimeout(() => controller.abort(),35000);
+    let buffer;
+    try {
+      buffer = await loadBattleAsset(url, { priority, signal: controller.signal });
+    } finally {
+      clearTimeout(timeout);
+      this.modelDownloads.delete(controller);
+    }
     return new Promise((resolve, reject) => {
       this.loader.parse(buffer, '', resolve, reject);
     }).catch(error => {
@@ -622,7 +638,7 @@ export class BattleStage3D {
   preload(url) {
     if (!url || this.disposed || this.reusable.has(url) || this.actors.some(actor => actor.url === url)) return;
     if (this.preloaded.has(url)) return this.preloaded.get(url);
-    const task = this.parseGlbUrl(url, 'auto').catch(() => {
+    const task = this.parseGlbUrl(url, 'low').catch(() => {
       if (this.preloaded.get(url) === task) this.preloaded.delete(url);
       return null;
     });
@@ -631,11 +647,14 @@ export class BattleStage3D {
     return task;
   }
 
-  async takeModel(url) {
+  async takeModel(url, seq) {
     const pending = this.preloaded.get(url);
     if (pending) prioritizeBattleAsset(url);
     this.preloaded.delete(url);
-    return (await pending) || this.parseGlbUrl(url);
+    const result = await pending;
+    if (result) return result;
+    if (this.disposed || seq !== this.loadSeq) return null;
+    return this.parseGlbUrl(url);
   }
 
   async setActors(specs) {
@@ -670,7 +689,8 @@ export class BattleStage3D {
           display(cached, index);
           return;
         }
-        const gltf = await this.takeModel(spec.modelUrl);
+        const gltf = await this.takeModel(spec.modelUrl, seq);
+        if (!gltf) return null;
         if (this.disposed || seq !== this.loadSeq) { disposeObject(gltf.scene); return null; }
         const root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
@@ -870,6 +890,7 @@ export class BattleStage3D {
   }
 
   dispose() {
+    this.retainDownloads();
     this.disposed = true;
     for (const model of this.preloaded.values()) model.then(value => disposeObject(value?.scene));
     this.preloaded.clear();

@@ -1,4 +1,4 @@
-import { poster } from './poster-export.js';
+import { poster, preparePoster } from './poster-export.js';
 import { rateListening } from './rating-and-achievements.js';
 
 const { ref, reactive, computed, watch, onBeforeUnmount } = Vue;
@@ -79,6 +79,9 @@ export function usePlayer(c, api) {
     const url = '/api/battle/portrait?id=' + encodeURIComponent(id);
     return c.charInfo(id)?.stand === url ? url : '';
   }
+  watch(() => c.stageProgress.value === 100 && art(oshi.value), src => {
+    if (src !== false) preparePoster(src);
+  }, { immediate: true });
   const name = computed(() => c.userIdentity.value.nickname || '游客');
   const colors = computed(() => {
     const role = c.charInfo(oshi.value);
