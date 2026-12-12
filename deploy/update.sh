@@ -226,6 +226,9 @@ fi
 install -d -o "$UMA_USER" -g "$UMA_USER" "$ROOT/shared/runtime/auto_update"
 chown -R "$UMA_USER:$UMA_USER" "$RELEASE" "$GENERATION"
 chown "$UMA_USER:$UMA_USER" "$ROOT/shared" "$ROOT/shared/assets" "$ROOT/shared/runtime"
+# The image sync replaces this private runtime file as root, outside the release tree.
+EVENT_STATE="$ROOT/shared/runtime/auto_update/event_images.json"
+if [ -f "$EVENT_STATE" ]; then chown --no-dereference "$UMA_USER:$UMA_USER" "$EVENT_STATE"; fi
 find "$GENERATION" -type d -exec chmod 0755 {} +
 find "$GENERATION" -type f \( -name '*.json' -o -name '*.js' \) -exec chmod 0644 {} +
 runuser -u "$UMA_USER" -- env NEWS_RUNTIME_DIR="$ROOT/shared/runtime" python3 "$RELEASE/uma_tools/sync_news_sources.py" --restore-reviewed --database "$ROOT/shared/runtime/auto_update/news.sqlite"
