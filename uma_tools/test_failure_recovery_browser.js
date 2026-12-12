@@ -123,7 +123,17 @@ async function main() {
     await page.locator('#vaSearch').fill('山本昌広');
     await page.waitForFunction(() => document.querySelector('#vaGrid')?.children.length === 1);
     await page.locator('#vaSearch').fill('');
-    await page.waitForFunction(() => document.querySelector('#vaGrid')?.children.length > 100);
+    const more = page.getByRole('button', { name: /显示更多声优/ });
+    await more.waitFor();
+    const firstBatch = await page.locator('#vaGrid a').count();
+    assert(firstBatch > 1 && firstBatch < 100);
+    const total = Number((await more.innerText()).match(/\/\s*(\d+)/)[1]);
+    assert(total > 100);
+    for (let shown = firstBatch; shown < total; shown += firstBatch) {
+      await more.click();
+      assert.equal(await page.locator('#vaGrid a').count(), Math.min(shown + firstBatch, total));
+    }
+    assert.equal(await more.count(), 0);
     assert(await page.evaluate(() => document.querySelector('#vaGrid a') === window.firstVoiceCard));
 
     await page.goto(base+'/zh-Hans/contribute/fix');
@@ -159,6 +169,7 @@ async function main() {
     assert.strictEqual(await page.locator('.content-state-error').count(),0);
 
     let characterFailed = true;
+    await page.route('**/api/catalog/character?*', route => characterFailed ? route.abort() : route.continue());
     await page.route('**/data/character_detail_data.js*', route => characterFailed ? route.abort() : route.continue());
     await page.goto(base+'/zh-Hans/database/characters');
     await page.locator('#cIntroGrid a').first().waitFor();

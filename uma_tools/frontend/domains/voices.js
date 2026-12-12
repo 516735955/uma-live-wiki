@@ -9,7 +9,6 @@ export function createVoices(deps) {
   const voiceLoading = deps.ref(false);
 
   const voiceError = deps.ref("");
-  let failedVoiceId = '';
   const musicPeopleError = deps.ref("");
   let musicPeopleRequest = null;
 
@@ -69,7 +68,6 @@ export function createVoices(deps) {
     voiceDataRequests.set(key, promise);
     return promise.catch(function () {
       if (sourcePath === deps.currentUrlPath() && navigation === deps.navigationRevision.value) {
-        failedVoiceId = id || '';
         voiceError.value = "声优资料暂时无法载入，请重试。";
       }
       return false;
@@ -268,9 +266,7 @@ export function createVoices(deps) {
     return openVoice(slug);
   }
   function retryVoice() {
-    return loadVoiceData((voiceDetail.value && voiceDetail.value.id) || failedVoiceId).then(() => {
-      if (voiceDetail.value) voiceDetail.value = findVaBySlug(voiceDetail.value.id) || voiceDetail.value;
-    });
+    return deps.retryCurrentRoute();
   }
 
   function voiceName(actorId, fallback) {

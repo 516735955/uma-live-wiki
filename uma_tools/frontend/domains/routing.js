@@ -628,7 +628,7 @@ export function createRouting(deps) {
         deps.voiceSection.value = section;
         if (
           requested &&
-          !deps.voiceDetail.value &&
+          !deps.voiceDetail.value && !deps.voiceError.value &&
           deps.voiceProfiles.value.length
         )
           reject();
