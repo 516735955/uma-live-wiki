@@ -80,7 +80,7 @@ function createRooms({ store, guard, now }) {
           mediaReady: Boolean(person.mediaReady), mediaFailed: Boolean(person.mediaFailed),
           avatarUrl: person.avatarUrl, favoriteCharacterId: person.favoriteCharacterId, characterId: person.characterId,
           isBot: Boolean(person.bot), ...(person.bot ? {
-            botTag: '神秘马娘', avatar: person.avatarUrl, companionId: person.characterId,
+            botTag: '陪练', avatar: person.avatarUrl, companionId: person.characterId,
           } : {}),
           meters: person.meters, streak: person.streak, deltaMeters: person.deltaMeters, spurt: person.spurt,
           place: racing ? 1 + standings.filter(other => other.meters > person.meters).length : null,

@@ -25,6 +25,7 @@
   .bg-room-rv-row .bg-room-rv-outcomes { flex-basis: 100%; }
 }
 
+.bg-multi-grid .bg-launch-cta { margin-top: 16px; }
 .bg-multi-grid > .bg-scroll-panel { height: 100%; max-height: 540px; }
 
 .bg-panel-head {
@@ -36,13 +37,6 @@
 }
 
 .bg-panel-head h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--ink-1); }
-
-.bg-room-tip {
-  margin: 12px 0 16px;
-  font-size: 12px;
-  color: var(--ink-2);
-  line-height: 1.5;
-}
 
 .bg-join-bar {
   display: grid;
@@ -70,7 +64,7 @@
   background: var(--bg-card-2);
 }
 .bg-room-code { font-size: 15px; font-weight: 800; letter-spacing: 0.1em; color: var(--turf); }
-.bg-room-meta { font-size: 12px; color: var(--ink-2); }
+.bg-room-meta { font-size: 13px; color: var(--ink-2); }
 
 /* ==================== LEADERBOARD ==================== */
 .bg-rank-panel {
@@ -109,7 +103,7 @@
   background: var(--bg-card-solid);
   text-align: left;
   padding: 10px 12px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--ink-3);
@@ -184,9 +178,9 @@
   flex-direction: column;
   gap: 2px;
 }
-.bg-honor-counter span { font-size: 11px; color: var(--ink-3); }
+.bg-honor-counter span { font-size: 13px; color: var(--ink-3); }
 .bg-honor-counter strong { font-size: 18px; font-weight: 800; color: var(--gold); }
-.bg-honor-counter em { font-style: normal; font-size: 12px; color: var(--ink-3); font-weight: 600; }
+.bg-honor-counter em { font-style: normal; font-size: 13px; color: var(--ink-3); font-weight: 600; }
 
 .bg-honor-scene {
   position: relative;
@@ -230,22 +224,12 @@
   border: 1px solid var(--edge);
   background: var(--bg-glass-strong);
   backdrop-filter: blur(12px);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
 .bg-honor-callout.unlocked { border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
 .bg-honor-callout strong { color: var(--ink-1); white-space: nowrap; }
-.bg-honor-callout-tag {
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: var(--turf-soft);
-  color: var(--turf);
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.bg-honor-callout.unlocked .bg-honor-callout-tag { background: var(--gold-soft); color: var(--gold); }
 
 .bg-honor-roster {
   display: flex;
@@ -268,7 +252,7 @@
   border: 1px solid var(--edge);
   background: var(--bg-card-2);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -289,7 +273,6 @@
   border-bottom: 1px solid var(--edge);
 }
 
-.bg-honor-hint { font-size: 12px; color: var(--ink-3); }
 
 .bg-ach-grid {
   display: grid;
@@ -316,8 +299,8 @@
 
 .bg-ach-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bg-ach-top strong { font-size: 14px; font-weight: 700; color: var(--ink-1); }
-.bg-ach-top span { font-size: 11px; color: var(--ink-3); }
-.bg-ach-desc { margin: 0; font-size: 12px; color: var(--ink-2); }
+.bg-ach-top span { font-size: 13px; color: var(--ink-3); }
+.bg-ach-desc { margin: 0; font-size: 13px; color: var(--ink-2); }
 .bg-ach-bar { height: 4px; border-radius: 4px; background: var(--edge); overflow: hidden; margin-top: 2px; }
 .bg-ach-bar i { display: block; height: 100%; background: var(--turf); border-radius: 4px; }
 .bg-ach-card.unlocked .bg-ach-bar i { background: var(--gold); }
@@ -352,7 +335,7 @@
   background: var(--turf-soft);
   border: 1px solid var(--edge-accent);
   color: var(--turf);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -414,7 +397,7 @@
 }
 .bg-blind-opt img.is-cover { border-radius: 6px; object-position: center; }
 .bg-blind-opt strong { font-size: 13px; font-weight: 700; }
-.bg-blind-opt span { font-size: 12px; color: var(--ink-3); margin-left: auto; }
+.bg-blind-opt span { font-size: 13px; color: var(--ink-3); margin-left: auto; }
 
 /* ==================== 10. MULTIPLAYER ROOM (SEATS + TURF + UNIFIED REVIEW) ==================== */
 .bg-room-shell {
@@ -449,7 +432,7 @@
   border-radius: 999px;
   border: 1px solid var(--edge);
   background: var(--bg-card-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -526,7 +509,7 @@
 
 .bg-seat-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bg-seat-info strong { font-size: 14px; font-weight: 700; color: var(--ink-1); }
-.bg-seat-sub { font-size: 12px; color: var(--ink-2); }
+.bg-seat-sub { font-size: 13px; color: var(--ink-2); }
 
 /* Multiplayer Turf Lanes */
 .bg-turf { display: flex; flex-direction: column; gap: 10px; }
@@ -534,7 +517,7 @@
   display: flex;
   justify-content: space-between;
   padding: 0 112px 0 132px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--ink-3);
@@ -559,7 +542,7 @@
   border-radius: 6px;
   background: var(--bg-card-2);
   border: 1px solid var(--edge);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--ink-2);
 }
@@ -573,17 +556,17 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .bg-turf-stat strong { font-size: 14px; font-weight: 800; color: var(--ink-1); }
-.bg-turf-stat span { font-size: 11px; color: var(--ink-2); font-weight: 600; }
+.bg-turf-stat span { font-size: 13px; color: var(--ink-2); font-weight: 600; }
 .bg-spurt-tag {
   font-style: normal;
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--gold-soft);
   color: var(--gold);
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -613,7 +596,7 @@
   border: 1px solid var(--edge);
   background: var(--bg-card);
 }
-.bg-room-reveal-label { font-size: 12px; font-weight: 700; color: var(--turf); }
+.bg-room-reveal-label { font-size: 13px; font-weight: 700; color: var(--turf); }
 
 /* ==================== 7 & 10. UNIFIED RESULTS & 答题复盘 ==================== */
 .bg-result-grid {
@@ -668,7 +651,7 @@
   border: 1px solid var(--edge-strong);
   background: var(--bg-card-2);
   color: var(--ink-2);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -677,7 +660,7 @@
   padding: 8px 10px;
   border-radius: 10px;
   background: var(--bg-card-2);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
@@ -703,7 +686,7 @@
   gap: 12px;
 }
 .bg-mini-stats div { display: flex; flex-direction: column; gap: 2px; text-align: right; }
-.bg-mini-stats span { font-size: 11px; color: var(--ink-3); }
+.bg-mini-stats span { font-size: 13px; color: var(--ink-3); }
 .bg-mini-stats strong { font-size: 13px; font-weight: 700; color: var(--ink-1); }
 
 .bg-wordle-blocks {
@@ -760,11 +743,11 @@
 
 .bg-podium-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bg-podium-who strong { font-size: 14px; font-weight: 700; }
-.bg-ai-tag { font-size: 10px; font-weight: 700; color: var(--aqua); }
+.bg-ai-tag { font-size: 13px; font-weight: 700; color: var(--aqua); }
 
 .bg-podium-dist { text-align: right; display: flex; flex-direction: column; gap: 2px; }
 .bg-podium-dist strong { font-size: 15px; font-weight: 800; color: var(--ink-1); }
-.bg-podium-dist span { font-size: 11px; color: var(--ink-2); }
+.bg-podium-dist span { font-size: 13px; color: var(--ink-2); }
 
 .bg-result-actions { display: flex; flex-direction: column; gap: 8px; }
 .bg-result-sub-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -787,7 +770,7 @@
   align-items: end;
 }
 .bg-chart-col { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; }
-.bg-chart-val, .bg-chart-idx { font-size: 10px; color: var(--ink-3); }
+.bg-chart-val, .bg-chart-idx { font-size: 13px; color: var(--ink-3); }
 .bg-chart-track { flex: 1 1 auto; width: 10px; border-radius: 5px; background: var(--bg-card-2); display: flex; align-items: flex-end; overflow: hidden; }
 .bg-chart-track i { width: 100%; border-radius: 5px; background: var(--ok); }
 .bg-chart-col.bad .bg-chart-track i { background: var(--bad); }
@@ -801,7 +784,7 @@
   border-bottom: 1px solid var(--edge);
 }
 .bg-review-head h3 { margin: 0; font-size: 16px; font-weight: 800; }
-.bg-review-head span { font-size: 12px; color: var(--ink-3); }
+.bg-review-head span { font-size: 13px; color: var(--ink-3); }
 
 .bg-review-list { display: flex; flex-direction: column; gap: 8px; }
 
@@ -828,13 +811,12 @@
   min-width: 0;
 }
 
-.bg-rv-no { font-size: 12px; font-weight: 700; color: var(--ink-3); min-width: 24px; }
+.bg-rv-no { font-size: 13px; font-weight: 700; color: var(--ink-3); min-width: 24px; }
 .bg-rv-av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: top center; flex-shrink: 0; }
 .bg-rv-thumb { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
 
 .bg-rv-info { flex: 1 1 auto; min-width: 0; }
 .bg-rv-title { font-size: 14px; font-weight: 700; color: var(--ink-1); }
-.bg-rv-sub { font-size: 12px; color: var(--ink-2); }
 
 .bg-room-rv-outcomes {
   display: flex;
@@ -850,7 +832,7 @@
   gap: 5px;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 13px;
   border: 1px solid var(--edge);
   background: var(--bg-card-solid);
 }
@@ -868,7 +850,7 @@
 
 .bg-rv-quote {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-2);
   line-height: 1.5;
 }
@@ -912,7 +894,7 @@
   }
 
   .bg-tabs button {
-    font-size: 12px;
+    font-size: 13px;
     padding: 0 4px;
   }
 
@@ -953,7 +935,7 @@
 
   .bg-lobby-title { font-size: 22px; }
   .bg-set-row { padding: 8px 11px; }
-  .bg-seg button { padding: 0 8px; font-size: 11px; }
+  .bg-seg button { padding: 0 8px; font-size: 13px; }
 
   .bg-multi-grid,
   .bg-honor-layout,
@@ -965,11 +947,10 @@
   .bg-honor-layout { grid-template-rows: clamp(212px, 36dvh, 316px) minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
   .bg-honor-scene { min-height: 0; grid-template-rows: minmax(0, 1fr); }
   .bg-honor-roster { flex-shrink: 0; padding-top: 5px; }
-  .bg-honor-hint { display: none; }
   .bg-honor-filter-bar .bg-seg { flex: 1; min-width: 0; }
   .bg-honor-list-panel { padding: 12px; gap: 8px; }
   .bg-honor-filter-bar { padding-bottom: 7px; }
-  .bg-honor-callout { left: auto; top: 4px; right: 0; bottom: auto; max-width: 31%; flex-direction: column; gap: 3px; padding: 5px; font-size: 10px; }
+  .bg-honor-callout { left: auto; top: 4px; right: 0; bottom: auto; max-width: 31%; flex-direction: column; gap: 3px; padding: 5px; font-size: 13px; }
   .bg-honor-callout strong { white-space: normal; }
   .bg-room-shell:not(.is-finished-review) { overflow-y: auto; }
   .bg-room-shell > .bg-room-action { flex-shrink: 0; }
@@ -1029,10 +1010,10 @@
   .bg-viewport { padding-top: 6px; }
   .bg-honor-layout { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; }
   .bg-honor-stage-card, .bg-honor-list-panel { padding: 6px; }
-  .bg-honor-stage-card .bg-kicker, .bg-honor-callout, .bg-honor-hint { display: none; }
+  .bg-honor-callout { display: none; }
   .bg-honor-header { padding-bottom: 2px; }
   .bg-trophy-rank { width: 28px; height: 28px; }
-  .bg-honor-name { font-size: 12px; }
+  .bg-honor-name { font-size: 13px; }
   .bg-honor-scene { min-height: 0; }
   .bg-honor-roster { flex-shrink: 0; padding-top: 2px; }
   .bg-rank-layout, .bg-result-grid, .bg-room-shell { overflow-y: auto; }

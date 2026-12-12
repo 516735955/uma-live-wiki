@@ -902,7 +902,7 @@ async function testInvitedBot() {
   assert.deepEqual(simultaneous[0].lanes, simultaneous[1].lanes);
   room = simultaneous[0];
   const bot = room.lanes.find(lane => lane.isBot);
-  assert.equal(bot.botTag, '神秘马娘');
+  assert.equal(bot.botTag, '陪练');
   assert.equal(bot.characterId, bot.companionId);
   assert.equal(bot.name, charactersById.get(bot.characterId).zh);
   assert.equal(bot.avatar, charactersById.get(bot.characterId).av);

@@ -130,7 +130,6 @@ export function useBattleController(root) {
   const audioEnded = ref(false);
   const audioPaused = ref(false);
   const audioPositionSec = ref(0);
-  const audioDurationSec = ref(0);
   const replayLoading = ref(false);
   const playingCompareId = ref('');
   const currentStreak = ref(0);
@@ -904,7 +903,6 @@ export function useBattleController(root) {
     audioEnded.value = false;
     audioPaused.value = false;
     audioPositionSec.value = 0;
-    audioDurationSec.value = 0;
     replayLoading.value = false;
 
     const listenMs = config.timeLimit * 1000;
@@ -1033,10 +1031,9 @@ export function useBattleController(root) {
     audioPaused.value = false;
     return audio.play({
       ...clip,
-      onProgress({ positionSec, durationSec, progress }) {
+      onProgress({ positionSec, progress }) {
         if (!active()) return;
         audioPositionSec.value = positionSec;
-        audioDurationSec.value = durationSec;
         listenProgress.value = progress;
         visualizer?.updateState({ active: !audioPaused.value && progress < 1, phase: 'listen',
           listenProgress: progress, okeVolume: audio.okeVolume });
@@ -1551,7 +1548,7 @@ export function useBattleController(root) {
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,
     loadPublicRooms, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
-    audioPaused, audioPositionSec, audioDurationSec, listenProgress, setQuestionAudioPaused,
+    audioPaused, audioPositionSec, listenProgress, setQuestionAudioPaused,
     showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
     activeAchievement, achFilter, filteredAchievements, expandedReviewIndex,
     reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,

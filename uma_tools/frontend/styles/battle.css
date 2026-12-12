@@ -174,7 +174,7 @@
   place-items: center;
   background: var(--turf-soft);
   color: var(--turf);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -221,7 +221,7 @@
   background: var(--turf-soft);
   border: 1px solid var(--edge-accent);
   color: var(--turf);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -237,7 +237,7 @@
   background: var(--gold-soft);
   border: 1px solid color-mix(in srgb, var(--gold) 36%, transparent);
   color: var(--gold);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -249,7 +249,7 @@
   background: var(--bg-card-2);
   border: 1px solid var(--edge);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -268,7 +268,7 @@
   align-items: baseline;
   gap: 6px;
   padding: 5px 12px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
@@ -303,17 +303,6 @@
   color: var(--ink-2);
   font-size: 14px;
   letter-spacing: 0.06em;
-}
-
-.bg-kicker {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: var(--turf);
-  text-transform: uppercase;
-  margin-bottom: 4px;
 }
 
 .bg-panel {
@@ -373,7 +362,7 @@ html[data-theme="dark"] .bg-btn-primary {
 .bg-btn-primary:active:not(:disabled) { transform: translateY(0); }
 .bg-btn-primary:disabled { opacity: 0.48; cursor: not-allowed; }
 .bg-btn-primary.is-sm { height: 36px; padding: 0 16px; font-size: 13px; border-radius: 10px; }
-.bg-btn-primary.is-xs { height: 30px; padding: 0 12px; font-size: 12px; border-radius: 8px; }
+.bg-btn-primary.is-xs { height: 30px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
 
 .bg-btn-soft {
   display: inline-flex;
@@ -395,7 +384,7 @@ html[data-theme="dark"] .bg-btn-primary {
 .bg-btn-soft:hover:not(:disabled) { border-color: var(--edge-strong); }
 .bg-btn-soft:disabled { opacity: 0.5; cursor: not-allowed; }
 .bg-btn-soft.is-sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
-.bg-btn-soft.is-xs { height: 30px; padding: 0 11px; font-size: 12px; border-radius: 8px; }
+.bg-btn-soft.is-xs { height: 30px; padding: 0 11px; font-size: 13px; border-radius: 8px; }
 
 .bg-link-btn {
   border: none;
@@ -442,7 +431,7 @@ html[data-theme="dark"] .bg-btn-primary {
   border: none;
   background: transparent;
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -613,12 +602,11 @@ html[data-theme="dark"] .bg-btn-primary {
   border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
   background: var(--gold-soft);
   color: var(--gold);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.45;
 }
 
-.bg-practice-note.is-compact { padding: 6px 10px; text-align: center; }
 
 .bg-launch-cta { width: 100%; height: 48px; }
 
@@ -824,7 +812,7 @@ html[data-theme="dark"] .bg-btn-primary {
   gap: 8px;
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.08em;
   border: 1px solid var(--edge);
@@ -883,17 +871,6 @@ html[data-theme="dark"] .bg-btn-primary {
   min-width: 0;
 }
 
-.bg-listen-status {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.bg-listen-status strong { font-size: 16px; font-weight: 700; color: var(--ink-1); }
-.bg-listen-status span { font-size: 12px; color: var(--ink-2); }
-
 .bg-audio-progress {
   width: 100%;
   height: 3px;
@@ -926,7 +903,7 @@ html[data-theme="dark"] .bg-btn-primary {
   border: 1px solid var(--edge);
   background: var(--bg-card-2);
   color: var(--ink-1);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -969,7 +946,7 @@ html[data-theme="dark"] .bg-btn-primary {
   border-radius: 10px;
   background: var(--bad-soft);
   color: var(--bad);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1044,7 +1021,7 @@ html[data-theme="dark"] .bg-btn-primary {
 .bg-verdict-pill {
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1084,7 +1061,7 @@ html[data-theme="dark"] .bg-btn-primary {
 }
 .bg-dlg-lines::-webkit-scrollbar { display: none; }
 .bg-dlg-jp { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-1); line-height: 1.45; }
-.bg-dlg-zh { margin: 3px 0 0; font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+.bg-dlg-zh { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 
 .bg-compare-bar,
 .bg-rev-links,
@@ -1103,7 +1080,7 @@ html[data-theme="dark"] .bg-btn-primary {
 }
 
 .bg-compare-tag {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--ink-3);
   margin-right: 2px;
@@ -1119,7 +1096,7 @@ html[data-theme="dark"] .bg-btn-primary {
   border: 1px solid var(--edge);
   background: var(--bg-card-2);
   color: var(--ink-1);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease;
@@ -1233,7 +1210,7 @@ html[data-theme="dark"] .bg-btn-primary {
   border: 1px solid var(--edge-strong);
   display: grid;
   place-items: center;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--ink-2);
   flex-shrink: 0;
@@ -1270,7 +1247,6 @@ html[data-theme="dark"] .bg-btn-primary {
 }
 
 .bg-choice-title { font-size: 15px; font-weight: 700; color: var(--ink-1); }
-.bg-choice-sub { font-size: 12px; color: var(--ink-2); }
 
 /* Toast, Alert, Modal */
 .bg-toast {
@@ -1314,7 +1290,7 @@ html[data-theme="dark"] .bg-btn-primary {
   color: var(--bad);
   border-radius: 6px;
   padding: 3px 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1344,7 +1320,7 @@ html[data-theme="dark"] .bg-btn-primary {
 
 .bg-modal-head { display: flex; align-items: center; justify-content: space-between; }
 .bg-modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; }
-.bg-modal-error { margin: 0; font-size: 12px; color: var(--bad); font-weight: 600; }
+.bg-modal-error { margin: 0; font-size: 13px; color: var(--bad); font-weight: 600; }
 .bg-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 @keyframes bgSpinSlow { to { transform: rotate(360deg); } }
