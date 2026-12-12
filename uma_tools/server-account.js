@@ -38,7 +38,7 @@ function clean(value, max) {
 
 // Display names are deliberately narrow: Unicode letters/numbers (including Han), 1–8 code points.
 // Whitespace, punctuation, emoji and control characters are rejected instead of silently rewritten.
-const displayNamePattern = /^[\p{L}\p{N}]{1,8}$/u;
+const { nicknamePattern: displayNamePattern } = require('./frontend/nickname.js');
 function displayName(value, { optional = false } = {}) {
   if (optional && value === '') return '';
   check(typeof value === 'string' && displayNamePattern.test(value), 400, '名称需为 1 到 8 个中文、字母或数字，不能包含空格或符号。');

@@ -1,5 +1,6 @@
+import { nicknamePattern as pattern } from './nickname.js';
 import {
-  acceptSession, account, accountModal, accountRequest, loadAccountCharacters, setEditMode,
+  saveAccountChange, account, accountModal, accountRequest, loadAccountCharacters, setEditMode,
 } from '/uma_tools/frontend/account-state.js';
 
 let cropperReady = null;
@@ -119,8 +120,7 @@ export const AccountSettingsPanel = {
       saving.value = true;
       error.value = '';
       try {
-        const res = await accountRequest('/profile', { method: 'PUT', body: { avatarCharacter: charId } });
-        acceptSession(res.user);
+        await saveAccountChange('/profile', { method: 'PUT', body: { avatarCharacter: charId } });
         back();
       } catch (err) {
         error.value = err.message;
@@ -134,8 +134,7 @@ export const AccountSettingsPanel = {
       saving.value = true;
       error.value = '';
       try {
-        const res = await accountRequest('/profile', { method: 'PUT', body: { oshi: charId } });
-        acceptSession(res.user);
+        await saveAccountChange('/profile', { method: 'PUT', body: { oshi: charId } });
         back();
       } catch (err) {
         error.value = err.message;
@@ -146,16 +145,14 @@ export const AccountSettingsPanel = {
 
     async function saveNames() {
       if (saving.value) return;
-      const pattern = /^[\p{L}\p{N}]{1,8}$/u;
       if (!pattern.test(accountNickname.value)) { error.value = '主站用户名需为 1 到 8 个中文、字母或数字。'; return; }
       if (gameNickname.value && !pattern.test(gameNickname.value)) { error.value = '游戏昵称需为 1 到 8 个中文、字母或数字，留空则使用主站用户名。'; return; }
       saving.value = true;
       error.value = '';
       try {
-        const res = await accountRequest('/profile', { method: 'PUT', body: {
+        await saveAccountChange('/profile', { method: 'PUT', body: {
           nickname: accountNickname.value, gameNickname: gameNickname.value,
         } });
-        acceptSession(res.user);
         message.value = '名称已保存';
       } catch (err) { error.value = err.message; }
       finally { saving.value = false; }
@@ -198,31 +195,9 @@ export const AccountSettingsPanel = {
           background: false,
         });
       } catch (err) {
-        // Fallback for formats the browser can't decode natively (e.g. HEIC/TIFF): direct server Pillow transcode
-        uploadError.value = '';
         if (selected !== objectUrl) return;
         destroyCropper();
-        await uploadRawFile(file);
-      }
-    }
-
-    async function uploadRawFile(file) {
-      saving.value = true;
-      error.value = '';
-      try {
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ''));
-          reader.onerror = () => reject(new Error('文件读取失败'));
-          reader.readAsDataURL(file);
-        });
-        const res = await accountRequest('/avatar', { method: 'POST', body: { image: dataUrl } });
-        acceptSession(res.user);
-        back();
-      } catch (err) {
-        error.value = err.message;
-      } finally {
-        saving.value = false;
+        uploadError.value = '无法载入裁剪工具或图片，请重试或改用 PNG、JPEG 文件。未上传原图。';
       }
     }
 
@@ -243,8 +218,7 @@ export const AccountSettingsPanel = {
         if (!canvas) throw new Error('裁剪画布不可用');
         let dataUrl = canvas.toDataURL('image/webp', 0.9);
         if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/png');
-        const res = await accountRequest('/avatar', { method: 'POST', body: { image: dataUrl } });
-        acceptSession(res.user);
+        await saveAccountChange('/avatar', { method: 'POST', body: { image: dataUrl } });
         back();
       } catch (err) {
         error.value = err.message;

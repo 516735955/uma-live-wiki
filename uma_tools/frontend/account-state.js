@@ -128,9 +128,10 @@ export async function accountRequest(path, options = {}) {
   return data;
 }
 
+let charactersRequest;
 export async function loadAccountCharacters() {
   if (account.charactersLoaded && account.characters.length) return account.characters;
-  const data = await accountRequest('/characters');
+  const data = await (charactersRequest ??= accountRequest('/characters').finally(() => { charactersRequest = null; }));
   account.characters = data.items || [];
   account.charactersLoaded = true;
   return account.characters;
@@ -211,9 +212,19 @@ export async function updateItem(kind, entity, title, field, value) {
   await refreshAccount();
 }
 
+let profileRequest = 0;
+export async function saveAccountChange(path, options) {
+  const ticket = ++profileRequest;
+  const revision = sessionRevision;
+  const user = account.user;
+  const data = await accountRequest(path, options);
+  if (!user || revision !== sessionRevision || ticket !== profileRequest || account.user?.id !== user.id ||
+      data.user?.id !== user.id) throw new Error('账户状态已更新，请刷新后确认。');
+  acceptSession(data.user);
+  return data.user;
+}
+
 export async function updateAccountProfile(patch) {
   if (!account.user) throw new Error('请先登录。');
-  const data = await accountRequest('/profile', { method: 'PUT', body: patch });
-  setUser(data.user);
-  return data.user;
+  return saveAccountChange('/profile', { method: 'PUT', body: patch });
 }
