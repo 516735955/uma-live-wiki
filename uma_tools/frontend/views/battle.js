@@ -420,10 +420,8 @@ export const component = {
               <div class="bg-rev-body">
                 <template v-if="lastReveal.rejection && !lastReveal.expected?.length">
                   <div class="bg-rev-top-row">
-                    <span class="bg-verdict-pill bad">作答无效</span>
-                    <strong class="bg-rev-title">{{ lastReveal.message || '本题作答未通过有效校验' }}</strong>
+                    <strong class="bg-rev-title">{{ lastReveal.message || '本题不计分' }}</strong>
                   </div>
-                  <p class="bg-rev-sub">请待音频响起并听清后再作答</p>
                 </template>
 
                 <template v-else-if="run.config.mode === 'song'">

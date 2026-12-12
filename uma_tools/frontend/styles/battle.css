@@ -1042,8 +1042,7 @@ html[data-theme="dark"] .bg-btn-primary {
   font-weight: 600;
 }
 
-.bg-rev-quote,
-.bg-rev-sub {
+.bg-rev-quote {
   margin: 0;
   font-size: 13px;
   color: var(--ink-2);
