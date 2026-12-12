@@ -52,7 +52,10 @@ export class BattleApiClient {
     if (!data || typeof data !== 'object') throw new BattleApiError(response.status, {
       error: 'invalid_response', message: '游戏数据格式异常，请重试',
     });
-    if (Number.isFinite(data.serverTime)) data.clockOffset = data.serverTime - (sent + received) / 2;
+    if (Number.isFinite(data.serverTime)) {
+      data.clockOffset = data.serverTime - (sent + received) / 2;
+      data.roundTripMs = received - sent;
+    }
     if (begin) {
       const serving = response.headers?.get('X-Uma-Battle-Release');
       this.sessionRelease = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;

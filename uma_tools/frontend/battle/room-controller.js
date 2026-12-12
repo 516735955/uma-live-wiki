@@ -11,6 +11,9 @@ export function createRoomController({
   const roomListError = ref(false);
   let listRequest = 0;
   let clockOffset;
+  let bestRoundTrip = Infinity;
+  let clockSampleAt = 0;
+  let revealTimer;
   let roomRequest = 0;
   let finishTicket = 0;
   let roundRecovery = new AbortController();
@@ -19,6 +22,8 @@ export function createRoomController({
     roundRecovery.abort();
     roundRecovery = new AbortController();
     clearInterval(roomTimer);
+    clearTimeout(revealTimer);
+    roomLive.value = false;
     roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
     roomPending.value = roomNeedsGesture.value = blindOpen.value = false;
     blindQuery.value = '';
@@ -32,6 +37,7 @@ export function createRoomController({
     unsubscribeRoom = null;
     resetRound();
     skipRoomFinish();
+    finalReveal.value = false;
     roomState.value = null;
     screen.value = 'lobby';
     roomUrl('');
@@ -39,8 +45,15 @@ export function createRoomController({
     void loadPublicRooms();
   }
   function observeClock(state) {
-    if (Number.isFinite(state.clockOffset)) clockOffset = state.clockOffset;
-    else if (clockOffset == null && Number.isFinite(state.serverTime)) clockOffset = state.serverTime - performance.now();
+    // Prefer the least delayed request in a short interval. An SSE event
+    // has no round-trip measurement and cannot correct one-way latency.
+    const now = performance.now();
+    if (Number.isFinite(state.clockOffset) &&
+        (state.roundTripMs <= bestRoundTrip || now - clockSampleAt > 30000)) {
+      clockOffset = state.clockOffset;
+      bestRoundTrip = state.roundTripMs;
+      clockSampleAt = now;
+    } else if (clockOffset == null && Number.isFinite(state.serverTime)) clockOffset = state.serverTime - now;
   }
   const serverNow = () => clockOffset == null ? Date.now() : performance.now() + clockOffset;
   const roomJoinCode = ref('');
@@ -51,6 +64,14 @@ export function createRoomController({
   const roomSubmitted = computed(() => roomPending.value || roomConfirmed.value);
   const roomRemainingSec = ref(0);
   const roomFinishIntro = ref(false);
+  const roomLive = ref(false);
+  const finalReveal = ref(false);
+  const roomReveal = computed(() => {
+    const room = roomState.value;
+    if (!room?.lastRound) return null;
+    if (room.status === 'finished') return finalReveal.value ? room.lastRound : null;
+    return !roomLive.value && room.lastRound.round === room.round - 1 ? room.lastRound : null;
+  });
   const roomNeedsGesture = ref(false);
   const spectatorMuted = ref(false);
   const botActionPending = ref(false);
@@ -142,15 +163,17 @@ export function createRoomController({
 
   function startRoomCountdown(next) {
     clearInterval(roomTimer);
-    if (!next?.question?.deadlineAt) { roomRemainingSec.value = 0; return; }
-    const limitSec = next.question.answerLimitSec || next.config.timeLimit || 10;
+    const start = next.startAt ?? next.question?.issuedAt;
+    if (start == null) return;
+    const limitSec = next.answerLimitSec ?? next.question?.answerLimitSec ?? (next.config.timeLimit + (next.config.answerMode === 'blind' ? 10 : 0));
     const update = () => {
-      const rem = Math.max(0, Math.min(limitSec, (next.question.deadlineAt - serverNow()) / 1000));
-      roomRemainingSec.value = rem;
-      if (rem <= 0) clearInterval(roomTimer);
+      const elapsedMs = serverNow() - start;
+      roomLive.value = elapsedMs >= 0;
+      roomRemainingSec.value = Math.max(0, limitSec - Math.max(0, elapsedMs) / 1000);
+      if (!roomRemainingSec.value) clearInterval(roomTimer);
     };
+    roomTimer = window.setInterval(update, 40);
     update();
-    roomTimer = window.setInterval(update, 80);
   }
 
   function sameRoomQuestion(state, audioState = roomAudio) {
@@ -242,12 +265,12 @@ export function createRoomController({
     if (!sameRoomQuestion(state) || roomAudio.status === 'playing' || roomAudio.status === 'ready') return;
     roomAudio.status = 'playing';
     try {
-      const elapsedSec = state.question.issuedAt
-        ? Math.max(0, (serverNow() - state.question.issuedAt) / 1000) : 0;
-      const played = await audio.play({ ...questionAudio(state.question, state.config), elapsedSec,
+      const offsetSec = (state.question.issuedAt - serverNow()) / 1000;
+      const startAt = audio.context ? audio.context.currentTime + offsetSec : undefined;
+      const played = await audio.play({ ...questionAudio(state.question, state.config), startAt,
         ...(typeof audio.prepare === 'function' ? { prepared: true } : {}) });
       if (!sameRoomQuestion(state)) return;
-      if (played === null && elapsedSec < state.config.timeLimit) throw new Error('播放中断');
+      if (played === null && -offsetSec + 0.05 < state.config.timeLimit) throw new Error('播放中断');
       roomAudio.status = 'ready';
       if (state.question.deadlineAt) startRoomCountdown(state);
     } catch {
@@ -271,11 +294,9 @@ export function createRoomController({
     const current = roomAudio;
     const payload = questionAudio(next.question, next.config);
     try {
-      const revealMs = next.phase === 'preparing' && next.lastRound?.round === next.round - 1 ? 2000 : 0;
       await Promise.all([
         typeof audio.prepare === 'function' ? audio.prepare(payload) : undefined,
         prepareChoiceImages(next.question, next.config),
-        revealMs ? new Promise(resolve => setTimeout(resolve, revealMs)) : undefined,
       ]);
       if (roomAudio !== current || !sameRoomQuestion(next)) return;
       if (audio.context?.state === 'suspended') {
@@ -324,10 +345,19 @@ export function createRoomController({
     } else if (next.status === 'finished' && previous.status !== 'finished') {
       resetRound();
       if (!next.finishReason) {
-        roomFinishIntro.value = true;
-        armFinish(12000);
+        const delay = Math.max(0, (next.revealUntil || 0) - serverNow());
+        const finish = () => {
+          finalReveal.value = false;
+          roomFinishIntro.value = true;
+          armFinish(12000);
+        };
+        if (delay) {
+          finalReveal.value = true;
+          revealTimer = setTimeout(finish, delay);
+        } else finish();
       }
     }
+    if (next.phase === 'playing' && (previous.phase !== 'playing' || next.round !== prevRound)) startRoomCountdown(next);
   }
 
   function armFinish(delay = 2300) {
@@ -355,12 +385,15 @@ export function createRoomController({
     pendingLeave?.abort();
     resetRound();
     clockOffset = null;
+    bestRoundTrip = Infinity;
     observeClock(room);
     roomState.value = room;
     recordVisits(room);
     roomUrl(room.code);
     roomPending.value = false;
     screen.value = 'room';
+    if (room.status === 'running' && room.question) void prepareRoomRound(room);
+    if (room.phase === 'playing') startRoomCountdown(room);
     unsubscribeRoom?.();
     const ticket = roomRequest;
     unsubscribeRoom = api.subscribeRoom({
@@ -470,7 +503,7 @@ export function createRoomController({
   }
 
   async function submitRoomAnswer(answers) {
-    if (!roomState.value?.question || roomState.value.phase !== 'playing' || roomSubmitted.value) return;
+    if (!roomLive.value || !roomRemainingSec.value || !roomState.value?.question || roomState.value.phase !== 'playing' || roomSubmitted.value) return;
     const question = roomAudio;
     roomPending.value = true;
 
@@ -570,6 +603,7 @@ export function createRoomController({
   function dispose() {
     roundRecovery.abort();
     pendingLeave?.abort();
+    clearTimeout(revealTimer);
     roomRequest++;
     clearInterval(roomTimer);
     clearTimeout(roomFinishTimer);
@@ -578,7 +612,7 @@ export function createRoomController({
   }
 
   return {
-    armFinish, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    armFinish, roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,

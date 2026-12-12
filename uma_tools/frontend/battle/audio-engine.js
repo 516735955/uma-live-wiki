@@ -286,7 +286,7 @@ export class BattleAudioEngine {
     return { buffer, signedStart: entry?.startSec, sliced: entry?.sliced, activation: entry?.activation };
   }
 
-  async play({ tracks, oke, deferBacking, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, prepared = false,
+  async play({ tracks, oke, deferBacking, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false,
     playToEnd = false, startSec = 0, expectedDuration, onProgress, onError } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
     if (playToEnd) return this.playStream({ tracks, oke, deferBacking, startSec, elapsedSec, expectedDuration, onEnded, onProgress, onError });
@@ -307,6 +307,8 @@ export class BattleAudioEngine {
       throw error;
     }
     if (revision !== this.revision) return null;
+    const when = Math.max(context.currentTime + 0.02, startAt ?? 0);
+    if (startAt != null) elapsedSec = Math.max(0, when - startAt);
     const buffers = audio.map(track => track.buffer);
     const primary = audio[0];
     const signedStart = primary.sliced ? 0 : primary.signedStart ?? 0;
@@ -322,7 +324,6 @@ export class BattleAudioEngine {
     void activation.catch(() => {});
     const sources = [];
     const nodes = [];
-    const when = context.currentTime + 0.02;
     const add = (buffer, destination, length, from = offset, at = when) => {
       const source = context.createBufferSource();
       const level = context.createGain();

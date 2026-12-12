@@ -110,12 +110,17 @@ async function round(host, guest, state, timeout) {
   await ready(guest, peer);
   const playing = await host.request("room?room=" + state.code);
   assert.equal(playing.phase, "playing");
+  const guestPlaying = await guest.request("room?room=" + state.code);
+  assert.equal(playing.question.issuedAt, guestPlaying.question.issuedAt);
+  assert.equal(playing.question.deadlineAt, guestPlaying.question.deadlineAt);
+  assert.ok(playing.startAt > clock);
+  assert.ok(!playing.revealUntil || playing.startAt >= playing.revealUntil);
+  clock = playing.startAt;
   if (timeout) {
     clock += 11_000;
     return host.request("room?room=" + state.code);
   }
   await host.media(playing.question.audioTokens[0], "&play=1");
-  const guestPlaying = await guest.request("room?room=" + state.code);
   await guest.media(guestPlaying.question.audioTokens[0], "&play=1");
   clock += 1_000;
   for (const [who, s] of [
@@ -190,9 +195,16 @@ async function run(count) {
   const viewing = await observer.request('rooms/join', { room: stalled.code, spectator: true });
   assert.equal(viewing.question.questionId, stalled.question.questionId);
   await ready(observer, viewing);
+  await ready(owner, stalled);
   for (let attempt = 0; attempt < 3; attempt++) {
     clock += 17_000;
     stalled = await owner.request('room?room=' + stalled.code);
+    if (!attempt) {
+      assert.equal(stalled.phase, 'preparing');
+      assert.equal(stalled.round, 1);
+      assert.notEqual(stalled.question.questionId, viewing.question.questionId);
+      assert.ok(stalled.lanes.every(lane => !lane.meters));
+    }
   }
   assert.equal(stalled.status, 'finished');
   assert.equal(stalled.finishReason, 'audio_unavailable');
@@ -215,7 +227,7 @@ async function run(count) {
     room = await practice.request("room?room=" + room.code);
     assert.equal(room.phase, "playing");
     await practice.media(room.question.audioTokens[0], "&play=1");
-    clock += 1_000;
+    clock = room.startAt + 1_000;
     room = await action(practice, room, "submit", {
       questionId: room.question.questionId,
       roundNonce: room.question.roundNonce,

@@ -4,6 +4,8 @@ const { createDeck, randomId, answerLimit } = require('./battle-anti-cheat');
 
 const idleRoomMs = 30 * 60_000;
 const prepareWaitMs = 16_000;
+const startLeadMs = 700;
+const revealMs = 3200;
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const horseLengthMeters = 2.5;
 const baseRoundMeters = 220;
@@ -72,6 +74,9 @@ function createRooms({ store, guard, now }) {
       finishReason: room.finishReason ?? null,
       hostId: room.members.get(room.host)?.id ?? null, clientId: self.id,
       round: room.index, roundCount: room.config.count, deadlineAt: room.deadline ?? null,
+      startAt: room.phase === 'playing' ? room.startAt : null,
+      answerLimitSec: answerLimit(room.config),
+      revealUntil: room.revealUntil ?? null,
       lanes: people.map(person => {
         const racing = person.role === 'player';
         const gap = racing ? Math.round((standings[0].meters - person.meters) * 100) / 100 : 0;
@@ -258,7 +263,15 @@ function createRooms({ store, guard, now }) {
   function startPrepared(room) {
     if (room.phase !== 'preparing') return;
     const lineup = players(room);
-    const at = now();
+    // In a duel a missing track must not give the other player a free round.
+    const racers = humans(room);
+    if (racers.length === 2 && racers.some(p => p.mediaFailed || !p.mediaReady || !guard.prepared(p.round))) {
+      return redraw(room);
+    }
+    // Give every prepared client the same future playback instant, including
+    // the client whose ready request completed the group.
+    const at = Math.max(now() + startLeadMs, room.revealUntil || 0);
+    room.startAt = at;
     for (const person of lineup) {
       if (person.bot) continue;
       if (person.mediaReady && guard.prepared(person.round)) guard.activatePrepared(person.round, at);
@@ -268,7 +281,7 @@ function createRooms({ store, guard, now }) {
       }
     }
     for (const person of room.members.values()) {
-      if (person.role === 'spectator' && person.round) guard.activate(person.round);
+      if (person.role === 'spectator' && person.round) guard.activate(person.round, at);
     }
     room.phase = 'playing';
     const active = lineup.filter(person => !person.bot && !person.result && person.round.issuedAt !== null);
@@ -298,18 +311,21 @@ function createRooms({ store, guard, now }) {
     for (const member of room.members.values()) if (member.round) guard.revoke(member.round);
   }
 
+  function redraw(room) {
+    if (++room.redraws >= 3) {
+      room.finishReason = 'audio_unavailable';
+      finish(room, null);
+      return publish(room);
+    }
+    room.index--;
+    return nextRound(room, room.readyProtocol === true);
+  }
+
   function settle(room) {
     const lineup = players(room);
     const mediaFailures = lineup.filter(person => person.result?.rejection === 'audio_unavailable');
-    // Redraw at the same round number when every human had a media failure.
     if (mediaFailures.length && lineup.every(person => person.bot || person.result?.rejection === 'audio_unavailable')) {
-      if (++room.redraws >= 3) {
-        room.finishReason = 'audio_unavailable';
-        finish(room, null);
-        return publish(room);
-      }
-      room.index--;
-      return nextRound(room, room.readyProtocol === true);
+      return redraw(room);
     }
     const limit = answerLimit(room.config);
     const bot = lineup.find(person => person.bot);
@@ -344,6 +360,7 @@ function createRooms({ store, guard, now }) {
     });
     room.lastRound = { round: room.index, expected: room.question.correct, detail: historyDetail, outcomes };
     room.history.push(room.lastRound);
+    if (room.readyProtocol) room.revealUntil = now() + revealMs;
     if (room.index < room.config.count) return nextRound(room, room.readyProtocol === true);
     const [first, second] = lineup.sort((a, b) => b.meters - a.meters);
     finish(room, first && first.meters !== second?.meters ? first.id : null);
@@ -379,6 +396,7 @@ function createRooms({ store, guard, now }) {
         return { left: true };
       case 'submit': {
         if (room.status !== 'running' || room.phase !== 'playing' || member.role !== 'player') fail(409, 'round_not_running');
+        if (room.startAt > now()) fail(409, 'round_not_running');
         member.result = guard.submit(member.round, input, owner, member);
         if (humans(room).every(person => person.result)) settle(room);
         else publish(room);
