@@ -59,10 +59,11 @@ function finishLine(ctx, x, y, cells, size, ink) {
 async function footer(sheet, y, subtitle) {
   const { ctx, p } = sheet;
   const qr = await loadImage('/uma_tools/img/battle/play-qr.png');
-  if (!qr) throw new Error('二维码加载失败，请重新保存');
+  sheet.hasQr = Boolean(qr);
   finishLine(ctx, 32, y + 18, 16, 4, p.turf);
-  label(ctx, '扫码来玩', 32, y + 70, p.ink, 32, 850);
+  label(ctx, qr ? '扫码来玩' : '听音大作战', 32, y + 70, p.ink, 32, 850);
   label(ctx, subtitle, 33, y + 98, p.muted, 14, 650, 320);
+  if (!qr) return;
   const size = 114;
   box(ctx, width - 152, y + 1, size + 12, size + 12, 13, p.turf);
   ctx.imageSmoothingEnabled = false;
@@ -120,6 +121,7 @@ export async function exportResultPoster(summary) {
   });
   await footer(sheet, footerY, summary.nickname || '游客');
   await download(sheet.canvas, '听音战绩-' + (summary.ratingLevel || '成绩单'));
+  return sheet.hasQr;
 }
 
 export async function exportTrophyPoster(stageUrl, { nickname = '游客', unlockedCount = 0,
@@ -154,6 +156,7 @@ export async function exportTrophyPoster(stageUrl, { nickname = '游客', unlock
   });
   await footer(sheet, footerY, '听音大作战');
   await download(sheet.canvas, '听音成就-' + nickname);
+  return sheet.hasQr;
 }
 
 export function formatShareText(summary) {

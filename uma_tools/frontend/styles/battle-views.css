@@ -172,6 +172,10 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
+@media (max-height: 540px) {
+  .bg-multi-grid { overflow-y: auto; grid-auto-rows: minmax(210px, max-content); }
+  .bg-multi-grid > .bg-scroll-panel { min-height: 170px; }
+}
 .bg-centered-panel { flex: 1; min-height: 0; width: 100%; }
 .bg-scroll-panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .bg-scroll-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
@@ -560,7 +564,7 @@ html[data-theme="dark"] .bg-blind-chip { color: var(--turf); }
   .bg-choice-title { font-size: 14px; }
 
   /* Mobile Multi / Rank / Achievements / Results */
-  .bg-multi-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+  .bg-multi-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(170px, 1fr); gap: 10px; overflow-y: auto; }
   .bg-ach-layout { grid-template-columns: 1fr; grid-template-rows: 200px minmax(0, 1fr); gap: 10px; }
   .bg-trophy-card { padding: 10px; }
   .bg-trophy-rank { width: 38px; height: 38px; }

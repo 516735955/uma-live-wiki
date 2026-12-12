@@ -27,6 +27,32 @@ export function normalizationGain(buffer) {
   return Math.min(0.94 / peak, 3.2, Math.max(0.35, 0.16 / rms));
 }
 
+async function decodedGain(buffer, signal) {
+  if (typeof Worker === 'undefined' || buffer.length < 48000) return normalizationGain(buffer);
+  const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i).slice());
+  const source = `onmessage = ({data}) => postMessage((${normalizationGain.toString()})({
+    numberOfChannels: data.length, getChannelData: i => data[i]
+  }))`;
+  const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+  let worker;
+  const stop = () => worker?.terminate();
+  try {
+    worker = new Worker(url);
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = event => resolve(event.data);
+      worker.onerror = reject;
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+      worker.postMessage(channels, channels.map(channel => channel.buffer));
+    });
+  } catch {
+    signal.throwIfAborted();
+    return normalizationGain(buffer);
+  } finally {
+    stop();
+    URL.revokeObjectURL(url);
+  }
+}
+
 function timeBlocks(buffer, blockSeconds, start) {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
   const samples = Math.max(1, Math.round(buffer.sampleRate * blockSeconds));
@@ -93,6 +119,7 @@ export class BattleAudioEngine {
     this.maxEntries = maxEntries;
     this.ttlMs = ttlMs;
     this.cache = new Map();
+    this.prepared = new Map();
     this.trackGains = new WeakMap();
     this.activations = new Set();
     this.cacheBytes = 0;
@@ -117,9 +144,17 @@ export class BattleAudioEngine {
       this.compressor.attack.value = 0.008;
       this.compressor.release.value = 0.18;
       this.analyser.connect(this.compressor);
-      this.compressor.connect(this.context.destination);
+      this.output = this.context.createGain();
+      this.compressor.connect(this.output);
+      this.output.connect(this.context.destination);
+      this.output.gain.value = this.muted ? 0 : 1;
     }
     return this.context;
+  }
+
+  setMuted(muted) {
+    this.muted = muted;
+    if (this.output) this.output.gain.value = muted ? 0 : 1;
   }
 
   async resume() {
@@ -139,14 +174,22 @@ export class BattleAudioEngine {
   }
 
   async prepare({ tracks, oke, seconds }, onProgress) {
-    const urls = [...tracks, ...(oke ? [oke] : [])];
+    const prepared = new Map();
+    this.prepared = prepared;
     let ready = 0;
-    await Promise.all(urls.map(async url => {
-      const buffer = await this.load(url, true);
+    const loadTrack = async url => {
+      const pending = this.load(url, true);
       const entry = this.cache.get(url);
+      const buffer = await pending;
       const offset = entry?.sliced ? 0 : entry?.startSec || 0;
       if (!entry || buffer.duration - offset < seconds - 0.02) throw new Error('试听片段不完整');
-      onProgress?.(++ready / urls.length);
+      prepared.set(url, entry);
+    };
+    // The backing track may finish later. Only the voices gate readiness.
+    if (oke) void loadTrack(oke).catch(() => {});
+    await Promise.all(tracks.map(async url => {
+      await loadTrack(url);
+      onProgress?.(++ready / tracks.length);
     }));
   }
 
@@ -180,10 +223,12 @@ export class BattleAudioEngine {
         controller.signal.throwIfAborted();
         return this.ensureContext().decodeAudioData(bytes);
       })
-      .then(buffer => {
+      .then(async buffer => {
         controller.signal.throwIfAborted();
         if (this.cache.get(url) !== entry) return buffer;
-        this.trackGains.set(buffer, normalizationGain(buffer));
+        this.trackGains.set(buffer, await decodedGain(buffer, controller.signal));
+        controller.signal.throwIfAborted();
+        if (this.cache.get(url) !== entry) return buffer;
         entry.pending = false;
         entry.bytes = buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
         entry.expires = Date.now() + this.ttlMs;
@@ -206,7 +251,7 @@ export class BattleAudioEngine {
 
   async playbackTrack(url, revision, prepared = false) {
     if (prepared) {
-      const entry = this.cache.get(url);
+      const entry = this.prepared.get(url) || this.cache.get(url);
       if (!entry || entry.pending) throw new Error('试听需要重新准备');
       return { buffer: await entry.promise, signedStart: entry.startSec, sliced: entry.sliced };
     }
@@ -235,7 +280,7 @@ export class BattleAudioEngine {
     return { buffer, signedStart: entry?.startSec, sliced: entry?.sliced, activation: entry?.activation };
   }
 
-  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded, prepared = false } = {}) {
+  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, prepared = false } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
     this.resetPlayback(new Set([...tracks, oke]));
     const revision = this.revision;
@@ -246,7 +291,7 @@ export class BattleAudioEngine {
     try {
       [audio, backing] = await Promise.all([
         Promise.all(tracks.map(track => typeof track === 'string' ? this.playbackTrack(track, revision, prepared) : { buffer: track })),
-        typeof oke === 'string' ? this.playbackTrack(oke, revision, prepared) : { buffer: oke },
+        typeof oke === 'string' ? this.playbackTrack(oke, revision, prepared).catch(() => null) : { buffer: oke },
       ]);
     } catch (error) {
       if (revision !== this.revision) return null;
@@ -258,10 +303,11 @@ export class BattleAudioEngine {
     const primary = audio[0];
     const startSec = primary.sliced ? 0 : primary.signedStart ?? 0;
     const { offset, duration } = segment === 'window'
-      ? { offset: startSec, duration: Math.min(seconds, ...buffers.map(buffer => buffer.duration - startSec)) }
+      ? { offset: startSec + elapsedSec, duration: Math.min(seconds, ...buffers.map(buffer => buffer.duration - startSec)) - elapsedSec }
       : selectAudibleSegment(buffers, {
         seconds, segment: primary.signedStart == null ? segment : 'intro', random, startSec,
       });
+    if (elapsedSec >= seconds) return null;
     if (!(duration > 0)) throw new Error('音频片段时长无效');
     // Playback can start from the decoded buffer while the server acknowledges activation.
     const activation = Promise.all([...audio.map(track => track.activation), backing?.activation?.catch(() => {})]);
@@ -337,6 +383,7 @@ export class BattleAudioEngine {
   }
 
   stop({ keepPrefetch = false } = {}) {
+    this.prepared = new Map();
     this.resetPlayback(new Set(), keepPrefetch);
   }
 
@@ -376,6 +423,7 @@ export class BattleAudioEngine {
     this.clearCache();
     this.analyser?.disconnect();
     this.compressor?.disconnect();
+    this.output?.disconnect();
     this.sfxGain?.disconnect();
     if (this.context && this.context.state !== 'closed') await this.context.close();
     this.analyser = null;

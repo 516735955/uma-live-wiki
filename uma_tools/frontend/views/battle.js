@@ -216,8 +216,9 @@ export const component = {
           <button type="button" class="bg-btn-soft is-sm" @click="joinRoomByCode(roomJoinCode, true)">观战</button>
         </div>
         <div class="bg-scroll-body">
-          <div v-if="!publicRooms.length" class="bg-empty">暂无公开赛局，可点击左侧创建</div>
-          <div v-else class="bg-room-list">
+          <div v-if="roomListError" class="bg-empty">刷新失败，{{ publicRooms.length ? '以下为上次结果' : '请点击刷新重试' }}</div>
+          <div v-if="!roomListError && !publicRooms.length" class="bg-empty">暂无公开赛局，可点击左侧创建</div>
+          <div v-if="publicRooms.length" class="bg-room-list">
             <div v-for="r in publicRooms" :key="r.code" class="bg-room-row">
               <span class="bg-room-code num">{{ r.code }}</span>
               <span class="bg-room-meta num">{{ r.players }}/{{ r.capacity }}人</span>
@@ -539,7 +540,7 @@ export const component = {
       </div>
 
       <div class="bg-room-action">
-        <button v-if="roomNeedsGesture && !isRoomSpectator" type="button" class="bg-btn-primary" @click="resumeRoomAudio">恢复声音，继续本轮</button>
+        <button v-if="roomNeedsGesture && (!isRoomSpectator || !spectatorMuted)" type="button" class="bg-btn-primary" @click="resumeRoomAudio">恢复声音，继续本轮</button>
         <div v-if="roomState.status === 'running' && roomState.phase === 'preparing' && roomState.lastRound?.round === roomState.round - 1" class="bg-room-reveal">
           <span class="bg-room-reveal-label">上一题揭晓</span>
           <battle-relations :detail="roomState.lastRound.detail || roomState.lastResult?.detail" :expected="roomState.lastRound.expected || roomState.lastResult?.expected" :mode="roomState.config.mode" @open="openEntity" />

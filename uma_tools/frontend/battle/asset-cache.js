@@ -15,10 +15,22 @@ function revisionedKey(url) {
 
 function openDatabase(indexedDB) {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('uma-battle-3d', 1);
+    const request = indexedDB.open('uma-battle-3d', 2);
     request.onupgradeneeded = () => {
-      const store = request.result.createObjectStore(storeName, { keyPath: 'url' });
-      store.createIndex('lastUsed', ['lastUsed', 'size']);
+      const db = request.result;
+      const metadata = db.createObjectStore('usage', { keyPath: 'url' });
+      metadata.createIndex('lastUsed', ['lastUsed', 'size']);
+      if (!db.objectStoreNames.contains(storeName)) {
+        db.createObjectStore(storeName, { keyPath: 'url' });
+        return;
+      }
+      const keys = request.transaction.objectStore(storeName).index('lastUsed').openKeyCursor();
+      keys.onsuccess = () => {
+        const cursor = keys.result;
+        if (!cursor) return;
+        metadata.put({ url: cursor.primaryKey, lastUsed: cursor.key[0], size: cursor.key[1] });
+        cursor.continue();
+      };
     };
     request.onsuccess = () => {
       request.result.onversionchange = () => request.result.close();
@@ -44,10 +56,10 @@ export class BattleAssetCache {
     try {
       const db = await this.database;
       return await new Promise((resolve, reject) => {
-        const transaction = db.transaction(storeName, mode);
+        const transaction = db.transaction([storeName, 'usage'], mode);
         const store = transaction.objectStore(storeName);
         let result;
-        work(store, value => { result = value; });
+        work(store, value => { result = value; }, transaction.objectStore('usage'));
         transaction.oncomplete = () => resolve(result);
         transaction.onerror = () => reject(transaction.error);
         transaction.onabort = () => reject(transaction.error);
@@ -60,12 +72,16 @@ export class BattleAssetCache {
 
   get(url) {
     if (!cacheable(url)) return Promise.resolve(null);
-    return this.transaction((store, finish) => {
+    return this.transaction((store, finish, usage) => {
       const request = store.get(url);
       request.onsuccess = () => {
         const entry = request.result;
         if (!entry) return finish(null);
-        if (now() - entry.lastUsed > 60 * 60_000) store.put({ ...entry, lastUsed: now() });
+        const stamp = usage.get(url);
+        stamp.onsuccess = () => {
+          if (!stamp.result || now() - stamp.result.lastUsed > 3600000)
+            usage.put({ url, lastUsed: now(), size: entry.buffer.byteLength });
+        };
         finish(entry.buffer);
       };
     }, 'readwrite').catch(() => null);
@@ -73,20 +89,23 @@ export class BattleAssetCache {
 
   put(url, buffer) {
     if (!cacheable(url) || !(buffer instanceof ArrayBuffer) || buffer.byteLength > this.maxBytes) return Promise.resolve();
-    return this.transaction(store => {
-      const index = store.index('lastUsed');
+    return this.transaction((store, finish, usage) => {
+      const index = usage.index('lastUsed');
       const request = index.openKeyCursor(null, 'prev');
       // Scan newest first and reserve space for the replacement.
       let total = buffer.byteLength;
       request.onsuccess = () => {
         const cursor = request.result;
         if (!cursor) {
-          store.put({ url, buffer, size: buffer.byteLength, lastUsed: now() });
+          store.put({ url, buffer });
+          usage.put({ url, size: buffer.byteLength, lastUsed: now() });
           return;
         }
         if (cursor.primaryKey !== url) {
-          total += cursor.key[1];
-          if (total > this.maxBytes) store.delete(cursor.primaryKey);
+          if (total + cursor.key[1] > this.maxBytes) {
+            store.delete(cursor.primaryKey);
+            usage.delete(cursor.primaryKey);
+          } else total += cursor.key[1];
         }
         cursor.continue();
       };
@@ -96,10 +115,29 @@ export class BattleAssetCache {
   async load(url, { signal, priority } = {}) {
     const key = revisionedKey(String(url));
     signal?.throwIfAborted();
-    if (this.pending.has(key)) return this.pending.get(key);
-    const pending = this.loadUnshared(String(url), key, signal, priority);
-    this.pending.set(key, pending);
-    try { return await pending; } finally { if (this.pending.get(key) === pending) this.pending.delete(key); }
+    let request = this.pending.get(key);
+    if (!request) {
+      const controller = new AbortController();
+      request = { controller, users: 0 };
+      request.promise = this.loadUnshared(String(url), key, controller.signal, priority);
+      this.pending.set(key, request);
+    }
+    request.users++;
+    let cancel;
+    try {
+      if (!signal) return await request.promise;
+      const aborted = new Promise((_, reject) => {
+        cancel = () => reject(signal.reason);
+        signal.addEventListener('abort', cancel, { once: true });
+      });
+      return await Promise.race([request.promise, aborted]);
+    } finally {
+      if (cancel) signal.removeEventListener('abort', cancel);
+      if (--request.users === 0) {
+        this.pending.delete(key);
+        if (signal?.aborted) request.controller.abort();
+      }
+    }
   }
 
   async loadUnshared(url, key, signal, priority) {

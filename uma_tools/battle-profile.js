@@ -50,6 +50,20 @@ function mergeProfile(previous = {}, next = {}) {
     if (fresh && Number.isSafeInteger(next.stats?.[key])) stats[key] = next.stats[key];
     else if (Number.isSafeInteger(previous.stats?.[key])) stats[key] = previous.stats[key];
   }
+  if (typeof next.guestBatch === 'string' && /^[a-f0-9-]{36}$/.test(next.guestBatch)) {
+    const batches = Array.isArray(previous.stats?.guestBatches) ? previous.stats.guestBatches : [];
+    if (!batches.includes(next.guestBatch)) {
+      for (const key of ['correct', 'wrong', 'timeouts', 'soloCorrect', 'voiceCorrect', 'songCorrect',
+        'blindCorrect', 'shortCorrect', 'fastCorrect', 'chorusCorrect', 'roomsHosted', 'spectated', 'trophyPosters']) {
+        const total = next.stats?.[key];
+        const baseline = next.guestBaseline?.[key] || 0;
+        if (Number.isSafeInteger(total) && Number.isSafeInteger(baseline) && total > baseline) {
+          stats[key] = (previous.stats?.[key] || 0) + total - baseline;
+        }
+      }
+      stats.guestBatches = [...batches, next.guestBatch].slice(-200);
+    }
+  }
   result.stats = stats;
   return result;
 }

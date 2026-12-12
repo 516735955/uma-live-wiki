@@ -7,6 +7,13 @@ export function createRoomController({
   screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
 }) {
   const publicRooms = ref([]);
+  const roomListError = ref(false);
+  let listRequest = 0;
+  let clockOffset;
+  function observeClock(state) {
+    if (Number.isFinite(state.serverTime)) clockOffset = state.serverTime - performance.now();
+  }
+  const serverNow = () => clockOffset == null ? Date.now() : performance.now() + clockOffset;
   const roomJoinCode = ref('');
   const roomState = ref(null);
   const roomSubmitted = ref(false);
@@ -45,8 +52,14 @@ export function createRoomController({
   });
 
   async function loadPublicRooms() {
-    try { publicRooms.value = (await api.listRooms()).rooms || []; }
-    catch { publicRooms.value = []; }
+    const request = ++listRequest;
+    try {
+      const { rooms } = await api.listRooms();
+      if (request !== listRequest) return;
+      if (!Array.isArray(rooms)) throw new Error('房间列表异常');
+      publicRooms.value = rooms;
+      roomListError.value = false;
+    } catch { if (request === listRequest) roomListError.value = true; }
   }
 
   function ensureIdentityThen(fn) {
@@ -94,7 +107,7 @@ export function createRoomController({
     if (!next?.question?.deadlineAt) { roomRemainingSec.value = 0; return; }
     const limitSec = next.question.answerLimitSec || next.config.timeLimit || 10;
     const update = () => {
-      const rem = Math.max(0, Math.min(limitSec, (next.question.deadlineAt - Date.now()) / 1000));
+      const rem = Math.max(0, Math.min(limitSec, (next.question.deadlineAt - serverNow()) / 1000));
       roomRemainingSec.value = rem;
       if (rem <= 0) clearInterval(roomTimer);
     };
@@ -171,11 +184,23 @@ export function createRoomController({
     }
   }
 
+  watch(spectatorMuted, muted => {
+    if (!isRoomSpectator.value) return;
+    audio.setMuted(muted);
+    if (!muted) void audio.resume?.().catch(() => {});
+    if (!muted && roomState.value?.question && !sameRoomQuestion(roomState.value)) {
+      void prepareRoomRound(roomState.value);
+    }
+  }, { flush: 'sync' });
+  watch(isRoomSpectator, watching => audio.setMuted?.(watching && spectatorMuted.value));
+
   async function playPreparedRoomRound(state) {
     if (!sameRoomQuestion(state) || roomAudio.status === 'playing' || roomAudio.status === 'ready') return;
     roomAudio.status = 'playing';
     try {
-      await audio.play({ ...questionAudio(state.question, state.config),
+      const elapsedSec = isRoomSpectator.value && state.question.issuedAt
+        ? Math.max(0, (serverNow() - state.question.issuedAt) / 1000) : 0;
+      await audio.play({ ...questionAudio(state.question, state.config), elapsedSec,
         ...(typeof audio.prepare === 'function' ? { prepared: true } : {}) });
       if (!sameRoomQuestion(state)) return;
       roomAudio.status = 'ready';
@@ -187,7 +212,7 @@ export function createRoomController({
   }
 
   async function prepareRoomRound(next) {
-    if (!next?.question || isRoomSpectator.value && spectatorMuted.value) return;
+    if (!next?.question) return;
     const questionId = next.question.questionId;
     if (roomAudio.round === next.round && roomAudio.questionId === questionId &&
         ['preparing', 'ready', 'playing'].includes(roomAudio.status)) {
@@ -229,6 +254,7 @@ export function createRoomController({
   function applyRoomSnapshot(next) {
     const previous = roomState.value;
     if (!previous || next.code !== previous.code || next.version < previous.version) return;
+    observeClock(next);
     const prevRound = previous.round;
     roomState.value = next;
     if (next.status === 'running' && next.question && next.round !== prevRound) {
@@ -243,7 +269,7 @@ export function createRoomController({
         startRoomCountdown(next);
       } else if (sameRoomQuestion(next) && roomAudio.status === 'prepared' && next.phase === 'playing') {
         void playPreparedRoomRound(next);
-      } else if (!sameRoomQuestion(next) && (!spectatorMuted.value || !isRoomSpectator.value)) {
+      } else if (!sameRoomQuestion(next)) {
         void prepareRoomRound(next);
       }
     } else if (next.status === 'finished' && previous.status !== 'finished') {
@@ -258,6 +284,7 @@ export function createRoomController({
   }
 
   function attachRoom(room) {
+    observeClock(room);
     roomState.value = room;
     roomUrl(room.code);
     roomSubmitted.value = false;
@@ -425,7 +452,7 @@ export function createRoomController({
   }
 
   return {
-    publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,

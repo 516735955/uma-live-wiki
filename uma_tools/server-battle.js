@@ -322,7 +322,7 @@ function createService(options) {
   }
 
   function stateSolo(input, owner) {
-    return runView(soloRun(input, owner));
+    return { ...runView(soloRun(input, owner)), serverTime: now() };
   }
 
   function readySolo(input, owner) {

@@ -28,17 +28,6 @@
       const portrait = new Image();
       portrait.fetchPriority = 'high';
       portrait.src = '/uma_tools/img/battle/companions/' + window.umaLobbyCompanion + '.webp';
-      const params = new URLSearchParams(location.search);
-      if (!params.has('room') && !params.has('tab')) {
-        import('/uma_tools/frontend/battle/asset-cache.js').then(async ({ prefetchBattleAsset }) => {
-          if (entry?.modelUrl) return prefetchBattleAsset(entry.modelUrl, { priority: 'high' });
-          const boot = await window.umaBattleBoot;
-          const id = boot?.identity?.favoriteCharacterId || window.umaLobbyCompanion;
-          const model = boot?.models?.find(row => row.characterId === id);
-          if (model) return prefetchBattleAsset(model.assetUrl);
-        }).catch(() => {});
-        import('/uma_tools/frontend/battle/stage-3d.js').catch(() => {});
-      }
     }
     (function () {
       try {

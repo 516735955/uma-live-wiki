@@ -30,6 +30,9 @@ export class BattleApiClient {
     });
     const data = await response.json().catch(() => null);
     if (!response.ok) throw new BattleApiError(response.status, data);
+    if (!data || typeof data !== 'object') throw new BattleApiError(response.status, {
+      error: 'invalid_response', message: '游戏数据格式异常，请重试',
+    });
     if (begin) {
       const serving = response.headers?.get('X-Uma-Battle-Release');
       this.sessionRelease = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;

@@ -897,6 +897,16 @@ async function testAlgorithms() {
   assert.equal(identity.identity().avatarUrl, '/avatar.png');
   accountState.user = null;
   assert.equal(local.nickname, '耳力');
+  identity.save({ stats: { correct: 3 } });
+  accountState.user = { id: 77 };
+  await identity.mergeGuestDataToAccount();
+  assert.notEqual(syncs[2].data.guestBatch, syncs[0].data.guestBatch);
+  const merge = require('./battle-profile').mergeProfile;
+  const delta = { ...syncs[2].data, guestBaseline: { correct: 2 } };
+  const mergedAgain = merge({ stats: { correct: 7 } }, delta);
+  assert.equal(mergedAgain.stats.correct, 8);
+  assert.equal(merge(mergedAgain, delta).stats.correct, 8);
+  accountState.user = null;
   identity.stopWatching();
   const data = new Float32Array(4000);
   data.fill(0.4, 1000, 3500);
