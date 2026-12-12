@@ -138,6 +138,11 @@ const raceOutfits = new Map([
 function parseManifest(raw, mode, root, characters) {
   let resolvedRoot = '';
   try { if (root && fs.existsSync(root)) resolvedRoot = fs.realpathSync(root); } catch { resolvedRoot = ''; }
+  let beats;
+  if (resolvedRoot && (mode === 'song' || mode === 'chara-solo')) {
+    const file = path.join(resolvedRoot, '_manifests', 'tempo.json');
+    if (fs.existsSync(file)) beats = JSON.parse(fs.readFileSync(file, 'utf8'));
+  }
   const rows = mode === 'models' ? modelRows(raw) :
     Array.isArray(raw) ? raw : raw?.items ?? raw?.entries ?? raw?.tracks ?? raw?.songs ?? raw?.voices;
   if (!Array.isArray(rows)) return [];
@@ -184,6 +189,7 @@ function parseManifest(raw, mode, root, characters) {
       segment[0] >= 0 && segment[1] > segment[0]);
     if (mode === 'chara-solo' && !activeSegments.length) return [];
     return [{
+      tempo: beats?.[oke || file],
       id, label, source, group: group == null ? '' : String(group),
       oke: oke && assetPath(root, oke) ? { file: oke } : undefined,
       filters: { ...filters, ...row.filters },

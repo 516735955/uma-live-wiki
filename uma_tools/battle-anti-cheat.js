@@ -271,6 +271,7 @@ function createGuard({ now, audit }) {
       questionId: question.id, roundNonce: nonce, options: question.options,
       answerCount: question.correct.length, audioToken: audioTokens[0], audioTokens,
       answerLimitSec: round.answerLimitMs / 1000,
+      ...(question.picked[0]?.tempo ? { tempo: question.picked[0].tempo } : {}),
       ...(okeToken ? { okeToken: mint(round, okeToken, null) } : {}),
       startSec: question.startSec, durationSec: question.durationSec,
       ...(question.playToEnd ? { playToEnd: true } : {}),

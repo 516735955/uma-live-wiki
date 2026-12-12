@@ -288,10 +288,14 @@ export class BattleAudioEngine {
     return { buffer, signedStart: entry?.startSec, sliced: entry?.sliced, activation: entry?.activation };
   }
 
-  async play({ tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false,
+  beatClock() {
+    return this.playing?.beat?.();
+  }
+
+  async play({ tempo, tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false,
     playToEnd = false, startSec = 0, expectedDuration, onProgress, onError } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
-    if (playToEnd) return this.playStream({ tracks, oke, startSec, elapsedSec, expectedDuration, onEnded, onProgress, onError });
+    if (playToEnd) return this.playStream({ tempo, tracks, oke, startSec, elapsedSec, expectedDuration, onEnded, onProgress, onError });
     this.resetPlayback(new Set([...tracks, oke]));
     const revision = this.revision;
     const context = this.ensureContext();
@@ -352,6 +356,10 @@ export class BattleAudioEngine {
       } else add(buffer, this.analyser, duration);
     }
     const playing = this.playing = { sources, nodes };
+    if (tempo) playing.beat = () => {
+      const t = context.currentTime - when;
+      return t >= 0 && t < duration ? { ...tempo, seconds: startSec + elapsedSec + t } : null;
+    };
     if (backingReady) void backingReady.then(backing => {
       backing?.activation?.catch(() => {});
       if (playing !== this.playing || !backing?.buffer) return;
@@ -381,7 +389,7 @@ export class BattleAudioEngine {
     return revision === this.revision ? { offset, duration, startsAt: when } : null;
   }
 
-  async playStream({ tracks, oke, startSec, elapsedSec = 0, expectedDuration, onEnded, onProgress, onError }) {
+  async playStream({ tempo, tracks, oke, startSec, elapsedSec = 0, expectedDuration, onEnded, onProgress, onError }) {
     this.resetPlayback();
     const revision = this.revision;
     const controller = new AbortController();
@@ -472,6 +480,7 @@ export class BattleAudioEngine {
         if (backing.paused) void startBacking().catch(() => {});
       };
       const clock = vocals.reduce((longest, element) => element.duration > longest.duration ? element : longest);
+      if (tempo) playing.beat = () => clock.paused ? null : { ...tempo, seconds: clock.currentTime };
       const duration = clock.duration - startSec;
       const update = () => {
         const positionSec = Math.max(0, clock.currentTime - startSec);
