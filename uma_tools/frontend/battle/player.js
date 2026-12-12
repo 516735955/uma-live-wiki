@@ -27,7 +27,7 @@ export function usePlayer(c, api) {
   const showWait = ref(false);
   let sequence = 0, timer, sharing = 0;
   const activity = computed(() => c.stageProgress.value !== 100 ? 'stage' : c.needsPlaybackGesture.value ? '' :
-    c.audioLoading.value ? 'clip' : c.replayLoading.value ? 'replay' :
+    c.lobbyLoading.value ? 'lobby' : c.audioLoading.value ? 'clip' : c.replayLoading.value ? 'replay' :
     c.roomBusy.value || c.roomState.value?.phase === 'preparing' ? 'room' : c.busy.value ? 'action' : '');
   let started = performance.now();
   watch(activity, (current, last) => {

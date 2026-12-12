@@ -8,7 +8,8 @@ export function createRoomController({
 }) {
   const publicRooms = ref([]);
   const roomListError = ref(false);
-  let listRequest = 0;
+  const roomListLoading = ref(false);
+  let listAbort;
   let clockOffset;
   let bestRoundTrip = Infinity;
   let revealTimer;
@@ -109,14 +110,17 @@ export function createRoomController({
   const canRemoveBot = computed(() => canManageBot.value && roomHasBot.value);
 
   async function loadPublicRooms() {
-    const request = ++listRequest;
+    listAbort?.abort();
+    const request = listAbort = new AbortController();
+    roomListLoading.value = true;
     try {
-      const { rooms } = await api.listRooms();
-      if (request !== listRequest) return;
+      const { rooms } = await api.listRooms(request.signal);
+      if (request.signal.aborted) return;
       if (!Array.isArray(rooms)) throw new Error('房间列表异常');
       publicRooms.value = rooms;
       roomListError.value = false;
-    } catch { if (request === listRequest) roomListError.value = true; }
+    } catch { if (!request.signal.aborted) roomListError.value = true; }
+    finally { if (request === listAbort) roomListLoading.value = false; }
   }
 
   function ensureIdentityThen(fn) {
@@ -469,6 +473,8 @@ export function createRoomController({
   }
 
   function cancelJoin() {
+    listAbort?.abort();
+    roomListLoading.value = false;
     if (!roomState.value) {
       roomRequest++;
       pendingRoomAction = null;
@@ -635,6 +641,7 @@ export function createRoomController({
   }
 
   function dispose() {
+    listAbort?.abort();
     roundRecovery.abort();
     pendingLeave?.abort();
     clearTimeout(revealTimer);
@@ -646,7 +653,7 @@ export function createRoomController({
   }
 
   return {
-    armFinish, finishElapsed, roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    armFinish, finishElapsed, roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,

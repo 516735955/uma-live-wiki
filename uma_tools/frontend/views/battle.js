@@ -70,7 +70,7 @@ export const component = {
       </div>
       <button v-else-if="screen === 'lobby'" type="button" class="bg-user-chip" @click="nicknameError = ''; nicknameDraft = userIdentity.nickname || ''; nicknamePrompt = true">
         <img v-if="userIdentity.avatarUrl" :src="userIdentity.avatarUrl" alt="">
-        <span v-else class="bg-user-dot">{{ (userIdentity.nickname || '游')[0] }}</span>
+        <span v-else class="bg-user-dot">{{ Array.from(userIdentity.nickname || '游')[0] }}</span>
         <span class="bg-user-name">{{ userIdentity.nickname || '游客' }}</span>
       </button>
 
@@ -248,8 +248,8 @@ export const component = {
           <button type="button" class="bg-btn-soft is-sm" :disabled="roomBusy" @click="joinRoomByCode(roomJoinCode, true)">观战</button>
         </div>
         <div class="bg-scroll-body">
-          <div v-if="roomListError" class="bg-empty">刷新失败，{{ publicRooms.length ? '以下为上次结果' : '请点击刷新重试' }}</div>
-          <div v-if="!roomListError && !publicRooms.length" class="bg-empty">暂无公开房间</div>
+          <div v-if="!roomListLoading && roomListError" class="bg-empty">刷新失败，{{ publicRooms.length ? '以下为上次结果' : '请点击刷新重试' }}</div>
+          <div v-if="!roomListLoading && !roomListError && !publicRooms.length" class="bg-empty">暂无公开房间</div>
           <div v-if="publicRooms.length" class="bg-room-list">
             <div v-for="r in publicRooms" :key="r.code" class="bg-room-row">
               <span class="bg-room-code num">{{ r.code }}</span>
@@ -300,7 +300,7 @@ export const component = {
         </div>
       </div>
       <div class="bg-scroll-body">
-        <div v-if="rankLoading" class="bg-empty">载入榜单中…</div>
+        <div v-if="rankLoading" role="status" aria-label="加载中..."></div>
         <div v-else-if="rankError" class="bg-empty">{{ rankError }} <button type="button" class="bg-link-btn" @click="loadLeaderboard">重试</button></div>
         <div v-else-if="!rankRows.length" class="bg-empty">该分组暂无上榜记录</div>
         <table v-else class="bg-table">

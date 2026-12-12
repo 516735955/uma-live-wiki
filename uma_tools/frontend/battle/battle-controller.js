@@ -263,7 +263,7 @@ export function useBattleController(root) {
     screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, prepareRoomCast, showToast, syncPetMount,
   });
   const {
-    roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
+    roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
@@ -762,7 +762,7 @@ export function useBattleController(root) {
   watch(vizCanvasEl, mountVisualizer, { flush: 'post' });
   // ---- Initial Bootstrap ----
   watch([activeMode, bootstrap], ([mode, boot]) => {
-    if (mode === 'chara-voice' && boot?.pools?.[mode]?.pending) void loadVoiceSummary();
+    if (mode === 'chara-voice' && (boot?.pools?.[mode]?.pending || boot?.pools?.[mode]?.failed)) void loadVoiceSummary();
   });
   async function loadVoiceSummary() {
     const pools = bootstrap.value.pools;
@@ -1720,7 +1720,12 @@ export function useBattleController(root) {
     audio.dispose();
   });
 
-  const player = usePlayer({userIdentity, profile, lobbyCompanion, charInfo, showcaseCharacters, achievementList,
+  const lobbyLoading = computed(() => screen.value === 'lobby' && (
+    (tab.value === 'rank' && rankLoading.value) ||
+    (tab.value === 'multi' && roomListLoading.value) ||
+    (['solo','multi'].includes(tab.value) && activeMode.value === 'chara-voice' && poolStats.value['chara-voice']?.loading)
+  ));
+  const player = usePlayer({lobbyLoading, userIdentity, profile, lobbyCompanion, charInfo, showcaseCharacters, achievementList,
     nicknamePrompt, rankIconFor, roomState, busy, roomBusy, replayLoading, roomReveal, audioLoading, needsPlaybackGesture,
     stageProgress, unlockedAchievements}, api);
   return {
@@ -1733,7 +1738,7 @@ export function useBattleController(root) {
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
-    roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
+    roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
     roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,

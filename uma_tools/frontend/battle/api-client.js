@@ -36,19 +36,40 @@ export class BattleApiClient {
     return this.base + '/' + path + (values.size ? '?' + values : '');
   }
 
-  async request(path, { query, body, signal, release, begin = false } = {}) {
-    const Signal = globalThis.AbortSignal;
-    const timeout = typeof Signal?.timeout === 'function' ? Signal.timeout(15_000) : null;
-    const requestSignal = timeout && signal && typeof Signal?.any === 'function'
-      ? Signal.any([signal, timeout]) : (signal || timeout);
+  async request(path, options = {}) {
+    // Only repeat read-only lobby requests. In-game writes have their own acknowledgement rules.
+    const read = options.body === undefined && ['bootstrap','profile','history','card','rooms','leaderboard','voice-summary'].includes(path);
+    try {
+      return await this.send(path, options);
+    } catch (error) {
+      if (!read || options.signal?.aborted || error?.name === 'AbortError' ||
+          (error.status && error.status < 500 && error.code !== 'invalid_response')) throw error;
+      if (globalThis.navigator?.onLine === false || !await retryDelay(0, options.signal)) throw error;
+      return this.send(path, options);
+    }
+  }
+
+  async send(path, { query, body, signal, release, begin = false }) {
+    const request = new AbortController();
+    const cancel = () => request.abort();
+    if (signal?.aborted) cancel();
+    else signal?.addEventListener('abort', cancel, { once: true });
+    const timeout = setTimeout(() => request.abort(new DOMException('Request timeout', 'TimeoutError')), 15_000);
     const sent = performance.now();
-    const response = await this.fetcher(this.url(path, { ...query, battle_release: release }), {
-      method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
-      priority: path === 'rooms/action' ? 'high' : 'auto', signal: requestSignal,
-      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-    });
-    const received = performance.now();
-    const data = await response.json().catch(() => null);
+    let response, received, data;
+    try {
+      response = await this.fetcher(this.url(path, { ...query, battle_release: release }), {
+        method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
+        priority: path === 'rooms/action' ? 'high' : 'auto', signal: request.signal,
+        ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      });
+      received = performance.now();
+      data = await response.json().catch(() => null);
+      if (request.signal.aborted) throw request.signal.reason;
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort', cancel);
+    }
     if (!response.ok) throw new BattleApiError(response.status, data);
     if (!data || typeof data !== 'object') throw new BattleApiError(response.status, {
       error: 'invalid_response', message: '游戏数据格式异常，请重试',

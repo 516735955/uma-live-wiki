@@ -450,7 +450,7 @@ function createService(options) {
   const timings = new Map();
   const post = {
     timing({ step, ms }) {
-      if (!['stage','clip','replay','room','action'].includes(step) || !Number.isInteger(ms) || ms < 1200 || ms > 120000)
+      if (!['stage','lobby','clip','replay','room','action'].includes(step) || !Number.isInteger(ms) || ms < 1200 || ms > 120000)
         fail(400, 'invalid_config');
       const sample = timings.get(step) || { count:0, max:0, last:-Infinity };
       sample.count++;
