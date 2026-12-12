@@ -374,6 +374,7 @@ function createRooms({ store, guard, now }) {
         return guard.replay(round, { questionId: question.id, roundNonce: input.round });
       }
       case 'leave':
+        if (input.clientId && input.clientId !== member.id) fail(403, 'room_membership_required');
         remove(room, owner.key);
         return { left: true };
       case 'submit': {

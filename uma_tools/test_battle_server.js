@@ -463,6 +463,12 @@ async function testSolo() {
   await who.audio(comparison);
   tick(1);
   await who.audio(comparison, {}, 403);
+  const { questionId, roundNonce } = chorus.lastResult;
+  const compareId = chorus.lastResult.detail.compareOptions[0].id;
+  const replay = { runId: chorus.runId, questionId, roundNonce, compareId };
+  const fresh = await who.request('solo/replay', replay);
+  assert.equal((await who.audio(fresh.audioTokens[0])).bytes.toString(), compareId + ':private-audio');
+  await who.request('solo/replay', { ...replay, compareId: 'not-an-option' }, 400);
 }
 
 function testModelRoster() {
@@ -729,6 +735,8 @@ async function testRace() {
     }
     assert.equal(state.status, 'finished');
     assert.equal(state.winner, room.clientId);
+    await action(guest, room.code, 'leave', { clientId: 'former-seat' }, 403);
+    assert.equal((await poll(guest, room.code)).clientId, peer.clientId);
     await action(host, room.code, 'kick', { clientId: peer.clientId });
     assert.equal((await guest.request('room?room=' + room.code, undefined, 403)).error, 'room_membership_required');
   } finally { sse.close(); spectatorStream.close(); }

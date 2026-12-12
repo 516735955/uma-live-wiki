@@ -18,14 +18,14 @@ const runLifetime = 30 * 60_000;
 const messages = {
   invalid_config: '比赛设置无效', invalid_filters: '筛选条件无效', pool_unavailable: '当前题库不足',
   rate_limited: '操作过于频繁，请稍后重试',
-  invalid_audio_token: '音频令牌无效或已使用', expired_audio_token: '音频令牌已过期',
+  invalid_audio_token: '试听已过期', expired_audio_token: '试听已过期',
   audio_unavailable: '音频暂不可用', invalid_audio_track: '音轨不存在', audio_required: '请先播放本题音频',
   answer_too_fast: '答题用时过短，本题不计分', answer_late: '本题答题时间已结束',
   stale_round: '本题已提交或已切换', invalid_answers: '答案格式无效',
   round_still_open: '本题仍可作答', run_not_found: '对局不存在或已过期',
   run_not_finished: '请完成当前对局', already_in_room: '请先退出当前房间',
   invalid_room_config: '房间设置无效', room_not_found: '房间不存在或已关闭',
-  room_membership_required: '请先加入房间', room_closed_or_full: '房间已关闭空位或人数已满',
+  room_membership_required: '请先加入房间', room_closed_or_full: '房间已满或已关闭',
   players_not_ready: '请等队友准备', not_enough_players: '参赛人数不足',
   host_required: '当前操作仅房主可用',
   player_not_found: '找不到该成员', room_not_waiting: '当前房间无法调整设置',
@@ -337,6 +337,14 @@ function createService(options) {
     const key = String(input.questionId || '') + ':' + String(input.roundNonce || '');
     const round = run.replayRounds?.get(key);
     if (!round) fail(409, 'stale_round');
+    if (input.compareId != null) {
+      const detail = guard.reveal(round, store.detail);
+      const option = detail.compareOptions?.find(item => item.id === input.compareId);
+      if (!option) fail(400, 'invalid_audio_track');
+      return { audioTokens: [option.audioToken], ...(round.question.playToEnd ? {
+        playToEnd: true, startSec: round.question.startSec, okeToken: detail.okeToken,
+      } : {}) };
+    }
     return guard.replay(round, input);
   }
 
