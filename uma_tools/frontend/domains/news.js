@@ -531,30 +531,35 @@ export function createNews(deps) {
           controller.signal.addEventListener("abort", done, { once: true });
         });
         if (controller.signal.aborted) break;
-        const statusResponse = await fetch(
-          statusEndpoint,
-          { cache: "no-cache", signal: controller.signal },
-        );
-        if (!statusResponse.ok) break;
-        const status = await statusResponse.json();
-        const current = newsDetail.value;
-        if (!current) break;
-        if (['archive_state', 'translation_state', 'archive_revision'].every(key => !status[key] && !current[key] || status[key] === current[key]))
-          continue;
-        const response = await fetch(endpoint, { cache: "no-cache", signal: controller.signal });
-        if (!response.ok) break;
-        const data = await response.json();
-        if (
-          controller.signal.aborted ||
-          deps.currentUrlPath().split("?")[0] !== request.path ||
-          newsTranslationRequest !== controller
-        )
-          break;
-        if (data.detail) {
-          Object.assign(newsDetail.value, { archive_state: '', waiting_stopped: false }, data.detail);
-          renderNewsBody();
+        if (document.hidden) continue;
+        try {
+          const statusResponse = await fetch(
+            statusEndpoint,
+            { cache: "no-cache", signal: controller.signal },
+          );
+          if (!statusResponse.ok) continue;
+          const status = await statusResponse.json();
+          const current = newsDetail.value;
+          if (!current) break;
+          if (['archive_state', 'translation_state', 'archive_revision'].every(key => !status[key] && !current[key] || status[key] === current[key]))
+            continue;
+          const response = await fetch(endpoint, { cache: "no-cache", signal: controller.signal });
+          if (!response.ok) continue;
+          const data = await response.json();
+          if (
+            controller.signal.aborted ||
+            deps.currentUrlPath().split("?")[0] !== request.path ||
+            newsTranslationRequest !== controller
+          )
+            break;
+          if (data.detail) {
+            Object.assign(newsDetail.value, { archive_state: '', waiting_stopped: false }, data.detail);
+            renderNewsBody();
+          }
+          if (data.detail && !pending(data.detail)) break;
+        } catch {
+          if (controller.signal.aborted) break;
         }
-        if (data.detail && !pending(data.detail)) break;
       }
     } catch (_) {
       /* The readable article remains available on a poll failure. */

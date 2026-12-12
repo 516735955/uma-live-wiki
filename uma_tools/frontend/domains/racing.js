@@ -45,8 +45,8 @@ function buildMagazineFallback(name, variant = 'place') {
   return uri;
 }
 
-export function createRacing(deps) {
-  const racingActive = deps.ref(false), racingKind = deps.ref('events'), racingDetail = deps.ref(null), racingTargetId = deps.ref('');
+export function createRacing(deps, active) {
+  const racingActive = active || deps.ref(false), racingKind = deps.ref('events'), racingDetail = deps.ref(null), racingTargetId = deps.ref('');
   const racingList = deps.ref([]), racingTotal = deps.ref(0), racingPage = deps.ref(1), racingQuery = deps.ref('');
   const racingListBusy = deps.ref(false), racingHubData = deps.ref({ showcase: [], counts: {}, covers: {} }), racingAwardsData = deps.ref({ items: [], years: [], titles: [] });
   const racingAwardTab = deps.ref('award'), racingAwardYear = deps.ref(''), racingAwardTitle = deps.ref(''), racingAwardOrg = deps.ref('');

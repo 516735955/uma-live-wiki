@@ -12,8 +12,7 @@ import { createHorses } from "/uma_tools/frontend/domains/horses.js";
 import { createVenues } from "/uma_tools/frontend/domains/venues.js";
 import { createAnime } from "/uma_tools/frontend/domains/anime.js";
 import { createStaff } from "/uma_tools/frontend/domains/staff.js";
-import { createRacing } from "/uma_tools/frontend/domains/racing.js";
-export function createDomains(env) {
+export function createDomains(env, racingFactory) {
   const domains = {};
   domains.navigation = createNavigation(
     ports(
@@ -549,15 +548,39 @@ export function createDomains(env) {
       },
     ),
   );
-  domains.racing = createRacing(ports(env, domains, {
+  const racingPorts = ports(env, domains, {
     environment: ["ref", "computed", "api", "routes"],
     horses: ["loadPedigreeData", "pedigreeStatus", "pedigreeError", "horseVideosForCharacter", "horseIndex", "loadHorsesListData"],
     characters: ["loadCharacterIndexData", "characterName", "characterImage", "characterColor"],
     navigation: ["pagerList"],
     routing: ["navigateTo", "pushUrl"],
-  }, []));
+  }, []);
+  domains.racing = racingFactory ? racingFactory(racingPorts) : lazyRacing(env, racingPorts);
   Object.values(domains).forEach((domain) => domain.start());
   return domains;
+}
+
+function lazyRacing(env, deps) {
+  const active = env.ref(false);
+  let pending;
+  let generation = 0;
+  const domain = {
+    racingActive: active, racingDetail: env.ref(null), start() {},
+    racingIsRoute: seg => seg[0] === 'database' && (
+      ['racing', 'awards', 'race-series', 'races', 'racing-people', 'farms', 'clubs', 'racecourses', 'jockeys', 'trainers'].includes(seg[1]) ||
+      (seg[1] === 'horses' && seg.length === 3)),
+    resetRacing() { generation++; },
+    async loadRacingRoute() {
+      const ticket = ++generation;
+      pending ??= import("/uma_tools/frontend/domains/racing.js").catch(error => { pending = null; throw error; });
+      const { createRacing } = await pending;
+      if (ticket !== generation) return;
+      Object.assign(domain, createRacing(deps, active));
+      domain.start();
+      return domain.loadRacingRoute();
+    },
+  };
+  return domain;
 }
 
 // Domains receive only declared dependencies. Getters preserve mutable route and

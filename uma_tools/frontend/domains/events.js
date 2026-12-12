@@ -589,14 +589,8 @@ export function createEvents(deps) {
       deps.pushUrl(isCurrent.fromRoute);
       deps.loadAnimeCatalogOptional("event", found.id);
     };
-    return Promise.all([
-      deps.api.request(catalogPath('event', { id })),
-      deps.loadCharacterIndexData(),
-      deps.loadVoiceData(),
-    ])
-      .then(function (rows) {
-        return show(rows[0]);
-      })
+    void Promise.allSettled([deps.loadCharacterIndexData(), deps.loadVoiceData()]);
+    return deps.api.request(catalogPath('event', { id })).then(show)
       .catch(function () {
         if (isCurrent()) {
           deps.navigationError.value = "活动资料暂时无法载入，请重试。";

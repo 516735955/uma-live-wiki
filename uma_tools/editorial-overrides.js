@@ -507,11 +507,17 @@ function createEditorial({ store, dataDir, catalogStore, animeStore, horseStore,
       }
     }
     const body = 'window.' + characterScripts[file] + ' = ' + JSON.stringify(withEdits).replace(/</g, '\\u003c') + ';';
-    source.rendered = { revision: state.revision, body };
+    source.rendered = { revision: state.revision, body, data: withEdits };
     return body;
   }
 
-  return { snapshot, apply, base, baseValues, characterScript };
+  async function characterDetail(id) {
+    const file = 'character_detail_data.js';
+    const source = await characterSource(file);
+    const rows = await characterScript(file) ? source.rendered.data : source.data;
+    return { detail: Object.hasOwn(rows, id) ? rows[id] : null };
+  }
+  return { snapshot, apply, base, baseValues, characterScript, characterDetail };
 }
 
 module.exports = { schema, validatePatch, createEditorial, racingKinds, horseDetailChapters };

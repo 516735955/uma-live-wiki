@@ -8,12 +8,17 @@
   let catalogBuild = '', catalogGeneration = 0;
   const musicCatalog = path => /^\/api\/catalog\/(?:songs?|albums?|creators?|events?|venues?|voice-actors|appearance|anime-media)(?:\?|$)/.test(path);
   const racingCatalog = path => /^\/api\/catalog\/(?:racing|horse)(?:\?|$)/.test(path);
-  function retain(key, data, maxAge, size) {
+  let total = 0;
+  function discard(key) {
+    total -= resolved.get(key)?.size || 0;
     resolved.delete(key);
+  }
+  function retain(key, data, maxAge, size) {
+    discard(key);
     if (maxAge <= 0) return;
     if (size > cacheBytes) return;
     resolved.set(key, { at: Date.now(), expiresAt: Date.now() + maxAge, data, size });
-    let total = Array.from(resolved.values()).reduce((sum, entry) => sum + entry.size, 0);
+    total += size;
     while (resolved.size > cacheCapacity || total > cacheBytes) {
       const oldest = resolved.keys().next().value;
       total -= resolved.get(oldest).size;
@@ -47,10 +52,14 @@
     const now = Date.now();
     if (settings.signal && settings.signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
     resolved.forEach(function (entry, key) {
-      if (now >= entry.expiresAt) resolved.delete(key);
+      if (now >= entry.expiresAt) discard(key);
     });
     const cached = resolved.get(cacheKey);
-    if (!settings.fresh && cached && Date.now() - cached.at < maxAge) return Promise.resolve(cached.data);
+    if (!settings.fresh && cached && Date.now() - cached.at < maxAge) {
+      resolved.delete(cacheKey);
+      resolved.set(cacheKey, cached);
+      return Promise.resolve(cached.data);
+    }
     if (!settings.fresh && pending.has(cacheKey) && !pending.get(cacheKey).controller.signal.aborted) {
       const existing = pending.get(cacheKey);
       const shared = subscribe(existing, settings.signal);
@@ -151,7 +160,7 @@
 
   function invalidate(prefix) {
     Array.from(resolved.keys()).forEach(function (key) {
-      if (!prefix || String(key).indexOf(prefix) === 0) resolved.delete(key);
+      if (!prefix || String(key).indexOf(prefix) === 0) discard(key);
     });
     // Existing callers may finish; detaching prevents their obsolete result entering the cache.
     Array.from(pending.keys()).forEach(function (key) {

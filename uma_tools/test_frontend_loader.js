@@ -56,6 +56,7 @@ function loadFrontend(context) {
       /import\s*\{\s*(\w+)\s*\}\s*from "\/uma_tools\/frontend\/domains\/([\w-]+)\.js";/g,
     ),
   );
+  imports.push(['', 'createRacing', 'racing']);
   for (const [, name, file] of imports) {
     const source = read(path.join(directory, "domains", file + ".js"))
       .replace("export function " + name, "function " + name).replace(/import\s+[\s\S]*?\sfrom\s+"[^"]+";\n/g, '');
@@ -64,7 +65,7 @@ function loadFrontend(context) {
   vm.runInContext(
     wiring
       .replace(/^import .*;\n/gm, "")
-      .replace("export function createDomains", "function createDomains"),
+      .replace("export function createDomains(env, racingFactory)", "function createDomains(env, racingFactory = createRacing)"),
     context,
     { filename: "domains.js" },
   );

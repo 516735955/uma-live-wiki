@@ -59,7 +59,7 @@ services.translation = require("./server-translation").createService({
   path, ROOT, fs, TranslationCache, DATA_DIR, createTerms, loadTerms, NewsContent, crypto, https,
 });
 services.catalog = require("./server-catalog").createService({
-  catalogStore, crypto, horseStore, animeStore, racingStore, editorial, sendJson: services.transport.sendJson,
+  catalogStore, crypto, horseStore, animeStore, racingStore, editorial, characterDetail: services.account.editorial.characterDetail, sendJson: services.transport.sendJson,
 });
 services.news = require("./server-news").createService({
   path, DATA_DIR, fs, mergeNews, crypto, editorial,

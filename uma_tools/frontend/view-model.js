@@ -3,9 +3,18 @@ import { DARING_TACT_HERO_CONFIG, daringTactCharacterHref, isDaringTactHeroActiv
 export function createViewModel(domains, routes) {
   const daringTactHeroActive = Vue.ref(isDaringTactHeroActive());
   const crowned = Vue.ref(getDaringTactCrowned());
+  const heroStyle = document.querySelector?.('link[data-hero-style]');
+  function loadHeroStyle() {
+    if (daringTactHeroActive.value && heroStyle && !heroStyle.href) {
+      heroStyle.rel = 'stylesheet';
+      heroStyle.href = heroStyle.dataset.heroStyle;
+    }
+  }
+  loadHeroStyle();
   let expiryTimer;
   function refreshCampaign() {
     daringTactHeroActive.value = isDaringTactHeroActive();
+    loadHeroStyle();
     crowned.value = getDaringTactCrowned();
     clearTimeout(expiryTimer);
     const now = Date.now();
@@ -32,7 +41,8 @@ export function createViewModel(domains, routes) {
     daringTactHref: () => daringTactCharacterHref(routes),
     daringTactCrowned: () => crowned.value,
     ...Object.fromEntries(Object.entries(domains.racing).filter(([name]) => name.startsWith('racing'))),
-    loadRacingRoute: domains.racing.loadRacingRoute,
+    raceDomain: Vue.markRaw(domains.racing),
+    loadRacingRoute: (...args) => domains.racing.loadRacingRoute(...args),
     loadRacingPedigree: domains.racing.loadRacingPedigree,
     audio: domains.player.audio,
     albums: domains.albums.albums,

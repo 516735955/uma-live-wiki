@@ -75,7 +75,7 @@ function prepareRelease(root, commit, ancestors = [], compiler) {
       const previous = assets['/uma_tools/app.js'];
       const result = (compiler || require('../uma_tools/node_modules/esbuild')).buildSync({
         entryPoints: [path.join(temporary, path.basename(previous))],
-        bundle: true, format: 'esm', platform: 'browser', target: 'es2020',
+        bundle: true, external: ['/assets/*'], format: 'esm', platform: 'browser', target: 'es2020',
         minify: true, charset: 'utf8', write: false, logLevel: 'silent',
       });
       const source = result.outputFiles[0].text;

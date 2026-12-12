@@ -28,15 +28,15 @@ export function installNavigationPrefetch(api) {
     while (active < 2 && waiting.length) {
       const path = waiting.shift(); active++;
       const request = prefetchRequest(path);
-      Promise.all([preloadPage(path), request ? api.request(request.path, request.news ? {prefetch:true,maxAge:3000} : {}) : null])
-        .catch(() => { queued.delete(path); })
+      Promise.allSettled([preloadPage(path), request ? api.request(request.path, request.news ? {prefetch:true,maxAge:3000} : {}) : null])
+        .then(results => { if (results.some(item => item.status === 'rejected')) queued.delete(path); })
         .finally(() => { active--; pump(); });
     }
   }
   const link = event => event.target.closest?.('a[href]');
   const hover = event => {
     clearTimeout(hoverTimer);
-    if (!slow()) hoverTimer = setTimeout(() => enqueue(link(event)), 90);
+    if (event.pointerType !== 'touch' && !slow()) hoverTimer = setTimeout(() => enqueue(link(event)), 90);
   };
   const cancelHover = () => clearTimeout(hoverTimer);
   const focus = event => enqueue(link(event));
@@ -44,10 +44,10 @@ export function installNavigationPrefetch(api) {
   document.addEventListener('pointerover', hover);
   document.addEventListener('pointerout', cancelHover);
   document.addEventListener('focusin', focus);
-  document.addEventListener('pointerdown', touch, {passive:true});
+  document.addEventListener('pointerup', touch, {passive:true});
   return () => {
     cancelHover(); waiting.length = 0;
     document.removeEventListener('pointerover',hover); document.removeEventListener('pointerout',cancelHover);
-    document.removeEventListener('focusin',focus); document.removeEventListener('pointerdown',touch);
+    document.removeEventListener('focusin',focus); document.removeEventListener('pointerup',touch);
   };
 }

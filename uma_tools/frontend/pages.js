@@ -55,8 +55,11 @@ function loadStyles(name) {
   const links = document.querySelectorAll?.('link[data-pages]') || [];
   return Promise.all(Array.from(links).filter(link => link.dataset.pages.split(' ').includes(name)).map(link => {
     if (!styles.has(link)) styles.set(link, new Promise((resolve, reject) => {
-      link.onload = resolve;
+      const timer = setTimeout(() => link.onerror?.(), 15000);
+      link.onload = () => { clearTimeout(timer); resolve(); };
       link.onerror = () => {
+        clearTimeout(timer);
+        link.onload = link.onerror = null;
         styles.delete(link);
         link.removeAttribute('href');
         reject(new Error('页面样式加载失败'));
@@ -96,7 +99,7 @@ export function registerPages(app) {
           template: page.template,
           mounted() {
             this.$nextTick(() => window.dispatchEvent(new CustomEvent('uma-page-rendered')));
-            if (name === 'racing') this.$root.racingRestoreLocation();
+            if (name === 'racing') this.$root.raceDomain.racingRestoreLocation();
             if (name === 'characters') {
               window.UmaCharacterUi?.init();
               this.$root.renderCharBlood();
@@ -105,11 +108,12 @@ export function registerPages(app) {
           updated() { window.dispatchEvent(new CustomEvent('uma-page-rendered')); },
           setup() {
             const view = Vue.getCurrentInstance().proxy.$root;
+            const race = name === 'racing' ? Vue.proxyRefs(view.raceDomain) : null;
             const bindings = Object.fromEntries(page.bindings.map(name => [
               name,
               Vue.computed({
-                get: () => view[name],
-                set: value => { view[name] = value; },
+                get: () => race && name in race ? race[name] : view[name],
+                set: value => { if (race && name in race) race[name] = value; else view[name] = value; },
               }),
             ]));
             return { ...bindings, ...page.setup?.(view) };

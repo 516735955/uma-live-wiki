@@ -84,6 +84,9 @@ exports.createService = function (deps) {
     try {
       const state = editorial?.snapshot();
       let result;
+      if (urlPath === "/api/catalog/character" && deps.characterDetail) {
+        return deps.sendJson(res, 200, await deps.characterDetail(params.get('id')), { cacheControl: 'no-cache' });
+      }
       if (urlPath === "/api/catalog/anime") {
         const scope = params.get("scope") || "index";
         if (

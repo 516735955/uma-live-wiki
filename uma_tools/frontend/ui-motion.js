@@ -47,7 +47,10 @@ export function installUiMotion() {
     }
   }
 
-  const observer = new MutationObserver(() => scheduleSync(false));
+  const observer = new MutationObserver(records => {
+    if (records.some(record => record.target.closest?.('.entity-tabs') ||
+        [...record.addedNodes].some(node => node.matches?.('.entity-tabs') || node.querySelector?.('.entity-tabs')))) scheduleSync(false);
+  });
   observer.observe(document.body, {
     childList: true,
     subtree: true,

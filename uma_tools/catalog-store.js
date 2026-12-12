@@ -831,7 +831,11 @@ class CatalogStore {
         .filter(series => eventRows.some(row => row.data.series_id === series.id))
         .map(series => ({...series, kinds: [series.kind]})),
       years: Array.from(new Set(eventRows.flatMap(row => [row.data.date, ...(row.data.sessions || []).map(session => session.date)]).filter(Boolean).map(releaseYear))).sort().reverse(),
-      items: rows.slice((page - 1) * pageSize, page * pageSize).map((row) => row.summary),
+      items: rows.slice((page - 1) * pageSize, page * pageSize).map((row) => {
+        if (params.get('shape') !== 'list') return row.summary;
+        const { search_text, summary, summary_ja, summary_zh, legacy_aliases, legacy_url, ...fields } = row.summary;
+        return fields;
+      }),
       total,
       page,
       page_size: pageSize

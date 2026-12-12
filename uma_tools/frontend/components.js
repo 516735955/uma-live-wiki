@@ -4,15 +4,16 @@ import { CastChip, PerformanceCast } from "/uma_tools/frontend/performer-groups.
 import { VenueMap } from "/uma_tools/frontend/venue-map.js";
 import { NewsTopics, RelatedNews } from "/uma_tools/frontend/news-topics.js";
 import { FeatureCarousel } from "/uma_tools/frontend/feature-carousel.js";
-import { DaringTactHero } from "/uma_tools/frontend/daring-tact-hero.js";
 
 export function registerComponents(umaApp, routes) {
-  umaApp.component("daring-tact-hero", DaringTactHero);
+  umaApp.component("daring-tact-hero", Vue.defineAsyncComponent(() =>
+    import("/uma_tools/frontend/daring-tact-hero.js").then(module => module.DaringTactHero)));
   umaApp.component("ui-select", window.UmaUi.UiSelect);
   umaApp.component("ui-table-scroll", window.UmaUi.UiTableScroll);
   umaApp.component("ui-disclosure", window.UmaUi.UiDisclosure);
   umaApp.component("entity-actions", window.UmaUi.EntityActions);
-  umaApp.component("creator-network", window.UmaCreatorNetwork.CreatorNetwork);
+  umaApp.component("creator-network", Vue.defineAsyncComponent(() =>
+    import("/uma_tools/creator-network.js").then(() => window.UmaCreatorNetwork.CreatorNetwork)));
   umaApp.component("audio-dock", window.UmaUi.AudioDock);
   umaApp.component("content-state", ContentState);
   umaApp.component("activity-time", ActivityTime);

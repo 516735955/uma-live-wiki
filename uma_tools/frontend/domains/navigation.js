@@ -96,6 +96,7 @@ export function createNavigation(deps) {
 
   function loadDataScript(src, globalName) {
     const mutable = src.startsWith("/data/");
+    if (dataScriptLoadedAt[src] === Infinity) return dataScriptPromises[src];
     if (
       mutable &&
       globalName &&
@@ -103,8 +104,9 @@ export function createNavigation(deps) {
       dataScriptLoadedAt[src] === undefined
     )
       dataScriptLoadedAt[src] = Date.now();
-    if (mutable && Date.now() - (dataScriptLoadedAt[src] || 0) >= 5 * 60 * 1000)
+    if (mutable && dataScriptLoadedAt[src] !== undefined && Date.now() - dataScriptLoadedAt[src] >= 5 * 60 * 1000) {
       delete dataScriptPromises[src];
+    }
     if (
       globalName &&
       window[globalName] &&
@@ -112,6 +114,7 @@ export function createNavigation(deps) {
     )
       return Promise.resolve();
     if (dataScriptPromises[src]) return dataScriptPromises[src];
+    if (mutable) dataScriptLoadedAt[src] = Infinity;
     dataScriptPromises[src] = new Promise(function (resolve, reject) {
       const script = document.createElement("script");
       const fail = function () {
@@ -119,6 +122,7 @@ export function createNavigation(deps) {
         script.onload = script.onerror = null;
         if (script.parentNode) script.parentNode.removeChild(script);
         delete dataScriptPromises[src];
+        if (mutable) dataScriptLoadedAt[src] = 0;
         reject(new Error("failed to load " + src));
       };
       const timer = setTimeout(fail, 25000);

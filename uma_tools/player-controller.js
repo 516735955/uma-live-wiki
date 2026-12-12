@@ -321,6 +321,7 @@
     function loadCurrent(autoplay, recovery) {
       const audio = getAudio();
       if (!audio || !state.current) return Promise.resolve(false);
+      if (!boundAudio) bind(false);
       sourceGeneration += 1;
       clearPrefetch();
       clearRecoveryTimer();
@@ -469,6 +470,7 @@
       }
       const insertAt = state.queueIndex >= 0 ? state.queueIndex + 1 : state.queue.length;
       state.queue.splice(insertAt, 0, normalized);
+      clearPrefetch();
       state.queueIndex = insertAt;
       state.current = normalized;
       state.contextLabel = state.queue.length === 1 ? (normalized.sourceContext || '单曲播放') : '播放列表';
@@ -585,6 +587,7 @@
       seekTo((state.currentTime || 0) + Number(seconds || 0));
     }
 
+    let volumeTimer;
     function setVolume(value) {
       const audio = getAudio();
       state.volume = clamp(value, 0, 1);
@@ -593,7 +596,8 @@
         audio.volume = state.volume;
         audio.muted = state.muted;
       }
-      persist(true);
+      clearTimeout(volumeTimer);
+      volumeTimer = setTimeout(() => { volumeTimer = null; persist(true); }, 180);
     }
 
     function toggleMute() {
@@ -636,6 +640,7 @@
       const wasCurrent = index === state.queueIndex;
       const wasPlaying = intendedPlay;
       state.queue.splice(index, 1);
+      clearPrefetch();
       if (!state.queue.length) {
         clearQueue();
         return;
@@ -695,6 +700,7 @@
       const currentId = state.current && state.current.id;
       const row = state.queue.splice(index, 1)[0];
       state.queue.splice(target, 0, row);
+      clearPrefetch();
       state.queueIndex = state.queue.findIndex(function (track) { return currentId && track.id === currentId; });
       shuffleHistory = [];
       persist(true);
@@ -773,7 +779,8 @@
       }, delay);
     }
 
-    function bind() {
+    let mediaActions = [];
+    function bind(restore = true) {
       const audio = getAudio();
       if (!audio || audio === boundAudio) return;
       boundAudio = audio;
@@ -872,7 +879,7 @@
           seekforward: function (details) { seekTo(state.currentTime + ((details && details.seekOffset) || 15)); }
         };
         Object.keys(actions).forEach(function (action) {
-          try { navigator.mediaSession.setActionHandler(action, actions[action]); }
+          try { navigator.mediaSession.setActionHandler(action, actions[action]); mediaActions.push(action); }
           catch (error) {}
         });
       }
@@ -883,7 +890,7 @@
         document.addEventListener('visibilitychange', onVisibility);
         handlers.push(['document:visibilitychange', onVisibility]);
       }
-      if (state.current) {
+      if (restore && state.current) {
         audio.volume = state.volume;
         audio.muted = state.muted;
         audio.src = proxyUrl(state.current.url);
@@ -893,6 +900,11 @@
     }
 
     function destroy() {
+      if (volumeTimer) { clearTimeout(volumeTimer); persist(true); }
+      for (const action of mediaActions) {
+        try { navigator.mediaSession.setActionHandler(action, null); } catch {}
+      }
+      mediaActions = [];
       clearPrefetch();
       clearRecoveryTimer();
       clearStableTimer();

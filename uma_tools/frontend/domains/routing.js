@@ -108,7 +108,7 @@ export function createRouting(deps) {
     if (!sub) return deps.loadCharacterIndexData().then(deps.loadCharacterUi);
     if (sub === "voice-actors") {
       return Promise.all([
-        deps.loadVoiceData().then(() => {
+        seg[2] && /^va-\d+$/.test(seg[2]) ? Promise.all([deps.loadVoiceData(), deps.loadVoiceData(seg[2])]) : deps.loadVoiceData().then(() => {
           const actor = seg[2] && deps.findVaBySlug(decodeURIComponent(seg[2]));
           return actor ? deps.loadVoiceData(actor.id) : null;
         }),
@@ -122,7 +122,7 @@ export function createRouting(deps) {
         charPath !== "intro" &&
         charPath !== "room" &&
         charPath !== "videos"
-          ? Promise.all([deps.loadCharacterDetailData(), deps.loadVoiceData()])
+          ? Promise.all([deps.loadCharacterDetailData(charPath), deps.loadVoiceData()])
           : deps.loadCharacterIndexData();
       return Promise.all([
         Promise.resolve(characterReady),

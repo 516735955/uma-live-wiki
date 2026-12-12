@@ -28,6 +28,7 @@ export function catalogPath(name, params = {}) {
   const list = lists[name];
   if (!list || params.scope === 'index') return requestPath(path, params);
   const values = { ...list.defaults };
+  if (name === 'events') values.shape = 'list';
   for (const field of list.fields) if (params[field]) values[field] = params[field];
   values.q = String(params.q || '').trim();
   values.page = Math.max(1, parseInt(params.page, 10) || 1);

@@ -42,11 +42,14 @@ export function createCharacters(deps) {
     });
   }
 
-  function loadCharacterDetailData() {
-    return Promise.all([
-      loadCharacterIndexData(),
-      deps.loadDataScript("/data/character_detail_data.js", "CHAR_DETAIL"),
-    ]);
+  function loadCharacterDetailData(id) {
+    const legacy = () => deps.loadDataScript("/data/character_detail_data.js", "CHAR_DETAIL");
+    const detail = !id ? legacy() : deps.api.request('/api/catalog/character?id=' + encodeURIComponent(id))
+      .then(data => {
+        if (!data || !Object.hasOwn(data, 'detail')) return legacy();
+        window.CHAR_DETAIL = { ...window.CHAR_DETAIL, [id]: data.detail };
+      }).catch(legacy);
+    return Promise.all([loadCharacterIndexData(), detail]);
   }
 
   const appearanceLoads = {};
@@ -161,7 +164,7 @@ export function createCharacters(deps) {
       });
     };
     return Promise.all([
-      loadCharacterDetailData(),
+      loadCharacterDetailData(id),
       deps.loadVoiceData(),
       deps.loadPedigreeMeta(),
     ])

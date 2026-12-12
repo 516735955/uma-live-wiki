@@ -1,5 +1,5 @@
 /* PhotoSwipe 5.4.4 adapter for real artwork; synthetic identity SVGs remain static. */
-import PhotoSwipe from '/uma_tools/vendor/photoswipe/photoswipe.esm.min.js';
+let opening = false;
 
 const selector = '.entity-cover img, .image-view-trigger img, img.image-view-trigger, .roommate-image, .news-detail-cover, .news-detail-body img';
 const esc = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40,8 +40,14 @@ function decorate(images = document.querySelectorAll(selector)) {
     }
   });
 }
-function openViewer(img) {
-  if (activeViewer || !eligible(img)) return;
+async function openViewer(img) {
+  if (activeViewer || opening || !eligible(img)) return;
+  opening = true;
+  let PhotoSwipe;
+  try { ({ default: PhotoSwipe } = await import('/uma_tools/vendor/photoswipe/photoswipe.esm.min.js')); }
+  catch { if (img.isConnected) location.assign(original(img)); return; }
+  finally { opening = false; }
+  if (!img.isConnected || !eligible(img)) return;
   const gallery = img.closest('.anime-stills, .racing-gallery, .news-detail-body');
   const images = gallery ? Array.from(gallery.querySelectorAll('img')).filter(eligible) : [img];
   const trigger = img.closest('button, a') || img;
@@ -265,23 +271,10 @@ document.addEventListener('keydown', event=>{
     event.preventDefault();openViewer(event.target);
   }
 });
-let pending = false;
-const changedImages = new Set();
-new MutationObserver(records => {
-  for (const record of records) {
-    const elements = record.type === 'attributes' ? [record.target] : record.addedNodes;
-    for (const element of elements) {
-      if (element.matches?.(selector)) changedImages.add(element);
-      element.querySelectorAll?.(selector).forEach(image => changedImages.add(image));
-    }
-  }
-  if (pending || (!changedImages.size && !activeViewer)) return;
-  pending = true;
-  requestAnimationFrame(() => {
-    pending = false;
-    if (activeViewer && activeTrigger && !activeTrigger.isConnected) activeViewer.close();
-    decorate([...changedImages].filter(image => image.isConnected));
-    changedImages.clear();
-  });
-}).observe(document.getElementById('app') || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'data-original'] });
+document.addEventListener('load', event => {
+  if (event.target.matches?.(selector)) decorate([event.target]);
+}, true);
+window.addEventListener('uma-page-rendered', () => {
+  if (activeViewer && activeTrigger && !activeTrigger.isConnected) activeViewer.close();
+});
 decorate();

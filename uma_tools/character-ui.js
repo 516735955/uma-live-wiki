@@ -98,6 +98,16 @@
         cards.set(c.id, {data:c,element:li});
         fragment.appendChild(li);
       });
+      if (list.length > limit) {
+        const more = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'va-card';
+        button.textContent = '显示更多声优（' + limit + ' / ' + list.length + '）';
+        button.onclick = () => { limit += 36; render(); };
+        more.appendChild(button);
+        fragment.appendChild(more);
+      }
       grid.replaceChildren(fragment);
       var nodata = (root || document).querySelector('#cIntroNoData');
       if (nodata) nodata.style.display = list.length ? 'none' : 'block';
@@ -291,6 +301,8 @@
     var norm = window.UmaUi.searchText;
     var search = window.UmaSearch;
     const cards = new Map();
+    let limit = 36;
+    let previousQuery;
     function data() {
       var generated = window.__uma_app && window.__uma_app.voiceProfiles;
       if (generated && generated.length) {
@@ -312,7 +324,9 @@
     function render() {
       if (!grid.isConnected) { voiceRender = null; return; }
       var q = norm(input.value.trim());
-      var list = data().filter(function (v) {
+      if (q !== previousQuery) { previousQuery = q; limit = 36; }
+      const voices = data();
+      var list = voices.filter(function (v) {
         if (!q) return true;
         if (search && typeof search.includes === 'function') {
           var values = [v.zh, v.ja, v.kana].concat(v.aliases);
@@ -327,9 +341,9 @@
       });
       const fragment = document.createDocumentFragment();
       if (q && search && search.rank) list.sort(function (a,b) { return search.rank([a.zh,a.ja,a.kana,a.aliases],input.value) - search.rank([b.zh,b.ja,b.kana,b.aliases],input.value); });
-      const available = new Set(data().map(voice => voice.id));
+      const available = new Set(voices.map(voice => voice.id));
       for (const id of cards.keys()) if (!available.has(id)) cards.delete(id);
-      list.forEach(function (v, i) {
+      list.slice(0, limit).forEach(function (v, i) {
         const signature = JSON.stringify(v);
         const previous = cards.get(v.id);
         if (previous && previous.signature === signature) { fragment.appendChild(previous.element); return; }

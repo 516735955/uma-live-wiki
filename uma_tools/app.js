@@ -49,7 +49,7 @@ const umaApp = createApp({
       const timeout = setTimeout(removeBoot, 8000);
       window.addEventListener('uma-page-rendered', whenReady);
     } else boot?.remove();
-    this.bindAudio();
+    if (this.player.current) this.bindAudio();
     const self = this;
     window.__uma_app = this;
     this.stopNavigationPrefetch = installNavigationPrefetch(api);

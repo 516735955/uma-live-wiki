@@ -58,7 +58,7 @@ try {
   assert(firstApp.includes('/data/index.js'), 'mutable data is not bundled into immutable assets');
   const viewer = fs.readFileSync(path.join(root, first.assets['/uma_tools/image-viewer.js']), 'utf8');
   const sdk = first.assets['/uma_tools/vendor/photoswipe/photoswipe.esm.min.js'];
-  assert(sdk && viewer.includes("import PhotoSwipe from '" + sdk + "'"), 'the production viewer imports its published SDK resource');
+  assert(sdk && viewer.includes("import('" + sdk + "')"), 'the production viewer imports its published SDK resource');
   const oldChild = fs.readFileSync(path.join(root, first.assets['/uma_tools/child.js']), 'utf8');
   fs.writeFileSync(path.join(root, '赛马娘LIVE相关.html'), html);
   fs.writeFileSync(path.join(root, 'uma_tools/child.js'), 'const value = 2;');
