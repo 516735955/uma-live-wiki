@@ -607,7 +607,8 @@ export class BattleStage3D {
 
   trimScenes() {
     const cost = url => Math.max(4, (Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').at(-1)) || 1048576) * 8 / 1048576);
-    const keys = [...this.preloaded.keys(), ...this.reusable.keys()];
+    // Retire past actors before scenes being prepared for the current question.
+    const keys = [...this.reusable.keys(), ...this.preloaded.keys()];
     let size = keys.reduce((sum, key) => sum + cost(key), 0);
     while ((size > this.sceneBudget || keys.length > 8) && keys.length > 1) {
       const key = keys.shift();
@@ -624,8 +625,8 @@ export class BattleStage3D {
 
   // A prepared scene has one owner. Mounting consumes it without cloning a skeleton.
   preload(url) {
-    if (!url || this.disposed || this.preloaded.has(url) || this.reusable.has(url) ||
-        this.actors.some(actor => actor.url === url)) return;
+    if (!url || this.disposed || this.reusable.has(url) || this.actors.some(actor => actor.url === url)) return;
+    if (this.preloaded.has(url)) return this.preloaded.get(url);
     const task = this.parseGlbUrl(url, 'auto').catch(() => {
       if (this.preloaded.get(url) === task) this.preloaded.delete(url);
       return null;

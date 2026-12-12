@@ -5,7 +5,7 @@ const { ref, reactive, computed, watch } = Vue;
 
 export function createRoomController({
   api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-  screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
+  screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, prepareRoomCast, showToast, syncPetMount,
 }) {
   const publicRooms = ref([]);
   const roomListError = ref(false);
@@ -290,6 +290,23 @@ export function createRoomController({
     }
   }
 
+  async function prepareRoomStage(next) {
+    if (next.phase !== 'preparing' || isRoomSpectator.value) {
+      void prepareRoomCast(next).catch(() => {});
+      return;
+    }
+    // Leave headroom inside the server's 16 s preparation window. Optional
+    // models must never prevent a player with working audio from joining.
+    let timer;
+    try {
+      await Promise.race([
+        prepareRoomCast(next),
+        new Promise(resolve => { timer = setTimeout(resolve, 9000); }),
+      ]);
+    } catch { /* Rendering can still request the scene when the answer is revealed. */ }
+    finally { clearTimeout(timer); }
+  }
+
   async function prepareRoomRound(next) {
     if (!next?.question) return;
     const questionId = next.question.questionId;
@@ -306,6 +323,7 @@ export function createRoomController({
       await Promise.all([
         typeof audio.prepare === 'function' ? audio.prepare(payload) : undefined,
         prepareChoiceImages(next.question, next.config),
+        prepareRoomStage(next),
       ]);
       if (roomAudio !== current || !sameRoomQuestion(next)) return;
       if (audio.context?.state === 'suspended') {

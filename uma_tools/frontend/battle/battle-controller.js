@@ -243,7 +243,7 @@ export function useBattleController(root) {
 
   const roomCtrl = createRoomController({
     api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-    screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
+    screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, prepareRoomCast, showToast, syncPetMount,
   });
   const {
     roomLive, roomReveal, roomListError, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
@@ -662,16 +662,34 @@ export function useBattleController(root) {
       roomCtrl.armFinish(3540 - elapsed);
     }
   });
-  watch(() => roomState.value?.question?.questionId, () => {
-    const question = roomState.value?.question;
-    if (!question) return;
-    const room = roomState.value;
-    const ids = (question.options || []).flatMap(opt => room.config.mode === 'song'
-      ? songMetaMap.get(opt.id)?.cast?.slice(0, 2) || [] : [opt.id]);
-    // Keep the final cast in the same bounded queue as the answer models.
-    if (room.round === room.roundCount) ids.push(...runnerModels(room.lanes.filter(lane => lane.role === 'player')));
-    void warmCast([...new Set(ids)], playSeq);
+  // The roster is known in the lobby. Cache the bytes without keeping
+  // every racer's skeleton and textures resident throughout the match.
+  watch(() => roomState.value?.status === 'waiting'
+    ? runnerModels(roomState.value.lanes.filter(lane => lane.role === 'player')).join(',') : '', ids => {
+    if (ids) void cacheRoomCast(ids.split(','), false).catch(() => {});
   });
+
+  async function cacheRoomCast(ids, parse) {
+    if (!ids.length || navigator.connection?.saveData) return;
+    if (parse && petStage) return warmCast(ids, playSeq);
+    const { prefetchBattleAsset } = await loadStage();
+    const room = roomState.value?.code;
+    for (let i = 0; room && roomState.value?.code === room && i < ids.length; i += 2) {
+      await Promise.all(ids.slice(i, i + 2).map(id => {
+        const url = petSpecFor(id)?.modelUrl;
+        return url && prefetchBattleAsset(url, { priority: 'low', signal: AbortSignal.timeout(15000) }).catch(() => {});
+      }));
+    }
+  }
+
+  async function prepareRoomCast(room) {
+    const ids = (room.question.options || []).flatMap(opt => room.config.mode === 'song'
+      ? songMetaMap.get(opt.id)?.cast?.slice(0, 2) || [] : [opt.id]);
+    if (room.round === room.roundCount) ids.push(...runnerModels(room.lanes.filter(lane => lane.role === 'player')));
+    // Give the previous verdict first use of its scene before warming the next set.
+    await nextTick();
+    await cacheRoomCast([...new Set(ids)], true);
+  }
   let reviewPlayback;
   watch(screen, () => reviewPlayback?.abort(), { flush: 'sync' });
   function replayRoom(round) {
