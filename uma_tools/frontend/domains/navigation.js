@@ -223,7 +223,7 @@ export function createNavigation(deps) {
       label: "资料库",
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>',
       children: [
-        { key: "racing", label: "赛场", path: deps.routes.racing('hub') },
+        { key: "racing", label: "赛马资料相关", path: deps.routes.racing('hub') },
         { key: "venues", label: "会场", path: deps.routes.venues() },
         { key: "other", label: "其他", path: deps.routes.other() },
       ],
