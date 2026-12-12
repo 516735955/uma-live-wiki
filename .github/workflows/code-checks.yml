@@ -42,3 +42,12 @@ jobs:
           node deploy/test_release.js
           node deploy/test_data_sync.js
           bash -n deploy/update.sh
+      - name: Muted desktop and mobile battle checks
+        env:
+          BROWSER_CHANNEL: chrome
+        run: |
+          node uma_tools/server.js 49262 . --no-crawl &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:49262/battle >/dev/null
+          node uma_tools/test_battle_browser.js

@@ -43,7 +43,7 @@ fetch() { curl -fsSL --retry 2 --connect-timeout 15 --max-time 180 "$@"; }
 fetch_file() {
   local url="$1" target="$2" attempt status
   for attempt in 1 2 3; do
-    if curl -fsSL --connect-timeout 15 --max-time 1800 --speed-time 60 --speed-limit 1024 --continue-at - "$url" -o "$target"; then return 0; else status=$?; fi
+    if curl -fsSL --connect-timeout 15 --max-time 480 --speed-time 45 --speed-limit 65536 --continue-at - "$url" -o "$target"; then return 0; else status=$?; fi
     if [ "$status" = 33 ]; then rm -f "$target"; fi
     [ "$attempt" = 3 ] || sleep 2
   done
@@ -94,8 +94,21 @@ else
   STATUS="$(fetch "https://api.github.com/repos/516735955/uma-live-wiki/compare/$RUNNING...$SHA" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).status))')"
   [ "$STATUS" = ahead ] || { echo 'Refusing an older or unrelated main commit'; exit 1; }
   SOURCE_FORMAT=raw
-  SOURCE_ARCHIVE="$WORK/source.tgz"
+  SOURCE_ARCHIVE="$SOURCE_CACHE/$SHA.partial"
+  # Keep interrupted downloads resumable across runs without blocking a prepared release.
+  flock -u 9
+  exec 7>"$ROOT/.source-fetch.lock"
+  flock -n 7 || { COMPLETE=1; exit 0; }
   fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$SHA" "$SOURCE_ARCHIVE"
+  mv "$SOURCE_ARCHIVE" "$WORK/source.tgz"
+  SOURCE_ARCHIVE="$WORK/source.tgz"
+  flock -u 7
+  flock 9
+  if [ "$(node -p 'require(process.argv[1]).commit' "$ROOT/current/release.json")" != "$RUNNING" ] ||
+     [ "$(cat "$ROOT/deploy/rollback-hold" 2>/dev/null || true)" = "$SHA" ]; then
+    COMPLETE=1
+    exit 0
+  fi
   mkdir "$WORK/source"
   tar -xzf "$SOURCE_ARCHIVE" -C "$WORK/source" --strip-components=1
   SRC="$WORK/source"
