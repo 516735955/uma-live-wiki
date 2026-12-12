@@ -1,17 +1,24 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 
-async function check(browser, width, height) {
+async function check(browser, width, height, count = 1) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (...args) {
+      this.muted = true;
+      return play.apply(this, args);
+    };
+  });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(15000);
   const button = name => page.getByRole('button', { name, exact: true });
   const find = selector => page.locator(selector);
   let answers = 0, finishes = 0;
-  const config = { mode: 'song', play: 'standard', answerMode: 'blind', count: 1, timeLimit: 0 };
+  const config = { mode: 'song', play: 'standard', answerMode: 'blind', count, timeLimit: 0 };
   const run = { runId: 'practice', config, practice: true, ranked: false, status: 'running', played: 0, correct: 0,
     question: { questionId: 'one', roundNonce: 1, options: [], audioTokens: ['silent'], playToEnd: true, startSec: 0 } };
   const reply = (route, json) => route.fulfill({ json });
@@ -19,7 +26,9 @@ async function check(browser, width, height) {
   await page.route('**/api/battle/solo/answer', route => {
     answers++;
     run.lastResult = { ...route.request().postDataJSON(), correct: true, expected: [{id: 'test', label: 'Test'}] };
-    Object.assign(run, { status: 'finished', played: 1, correct: 1, question: null });
+    run.correct = run.played = answers;
+    if (answers === count) Object.assign(run, { status: 'finished', question: null });
+    else run.question = { ...run.question, questionId: String(answers + 1), roundNonce: answers + 1 };
     return reply(route, run);
   });
   await page.route('**/api/battle/solo/finish', route => { finishes++; return reply(route, run); });
@@ -46,9 +55,18 @@ async function check(browser, width, height) {
   assert.equal(await field.inputValue(), 'a');
   await field.press('Enter');
   await find('.bg-next-btn').click();
-  await find('.bg-finish-actions button').click();
+  for (let i = 1; i < count; i++) {
+    await field.fill('a');
+    await find('.bg-blind-opt').first().waitFor();
+    await field.press('Enter');
+    await find('.bg-next-btn').click();
+  }
+  const skip = find('.bg-finish-actions button');
+  await skip.or(find('.bg-review-row').first()).first().waitFor();
+  if (await skip.isVisible()) await skip.click();
   await find('.bg-review-row').first().waitFor();
-  assert.equal(answers, 1);
+  assert.equal(answers, count);
+  assert.equal(await find('.bg-review-row').count(), count);
   assert.equal(finishes, 1);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.deepEqual(errors, []);
@@ -60,6 +78,9 @@ async function check(browser, width, height) {
   try {
     await check(browser, 1440, 900);
     await check(browser, 390, 844);
-    console.log('Desktop and mobile battle checks passed');
   } finally { await browser.close(); }
+  const mobile = await webkit.launch({ headless: true });
+  try { await check(mobile, 390, 844, 10); }
+  finally { await mobile.close(); }
+  console.log('Muted desktop and mobile Chromium and WebKit battle checks passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

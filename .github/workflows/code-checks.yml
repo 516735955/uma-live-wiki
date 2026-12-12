@@ -42,6 +42,7 @@ jobs:
           node deploy/test_release.js
           node deploy/test_data_sync.js
           bash -n deploy/update.sh
+      - run: ./uma_tools/node_modules/.bin/playwright install --with-deps webkit
       - name: Muted desktop and mobile battle checks
         env:
           BROWSER_CHANNEL: chrome
