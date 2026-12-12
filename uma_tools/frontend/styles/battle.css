@@ -1102,13 +1102,7 @@ html[data-theme="dark"] .bg-oshi-stage::before { opacity: .13; }
   .bg-arena-shell .bg-rev-song, .bg-arena-shell .bg-dlg-cat { font-size: 15px; }
 }
 
-.bg-rev-body {
-  min-width: 0;
-  max-height: 100%;
-  overflow-y: auto;
-  scrollbar-width: none;
-}
-.bg-rev-body::-webkit-scrollbar { display: none; }
+.bg-rev-body { min-width: 0; max-height: 100%; }
 
 .bg-rev-entity-row {
   display: flex;
@@ -1193,15 +1187,18 @@ html[data-theme="dark"] .bg-oshi-stage::before { opacity: .13; }
 }
 
 .bg-dlg-lines {
-  max-height: 76px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
   border-radius: 10px;
   background: var(--bg-card-2);
   border-left: 2px solid var(--turf);
 }
-.bg-dlg-lines::-webkit-scrollbar { display: none; }
+.bg-dlg-lines > div { min-width: 0; flex: 1; overflow: clip; }
+.bg-dlg-page { columns: 1; column-gap: 0; column-fill: auto; height: 57px; overflow-wrap: anywhere; }
+.bg-dlg-page p { orphans: 1; widows: 1; margin-block: 0; }
+.bg-dlg-lines button { padding: 7px; border: 0; border-radius: 8px; background: var(--turf-soft); color: var(--accent-ink); font: inherit; font-size: 13px; cursor: pointer; }
 .bg-dlg-jp { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink-1); line-height: 1.45; }
 .bg-dlg-zh { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
 

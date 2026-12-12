@@ -17,8 +17,76 @@ const BattlePhases = {
     </div>`,
 };
 
+const Dialogue = {
+  props: { detail: Object },
+  setup() {
+    const text = Vue.ref(null), page = Vue.ref(0), pages = Vue.ref(1);
+    const observer = new ResizeObserver(() => {
+      const { scrollWidth, clientWidth } = text.value;
+      pages.value = clientWidth ? Math.max(1, Math.round(scrollWidth / clientWidth)) : 1;
+      page.value = Math.min(page.value, pages.value - 1);
+    });
+    Vue.onMounted(() => observer.observe(text.value));
+    Vue.onBeforeUnmount(() => observer.disconnect());
+    return { text, page, pages, gameText };
+  },
+  template: `
+    <div class="bg-dlg-lines">
+      <div>
+        <div ref="text" class="bg-dlg-page" :style="{transform:'translateX('+(-100*page)+'%)'}">
+          <p v-if="detail.japanese" class="bg-dlg-jp">「{{ gameText(detail.japanese) }}」</p>
+          <p v-if="detail.chinese" class="bg-dlg-zh">{{ gameText(detail.chinese) }}</p>
+        </div>
+      </div>
+      <button v-if="pages>1" type="button" aria-label="下一页台词" @click="page=(page+1)%pages">{{page+1}} / {{pages}}</button>
+    </div>`,
+};
+
+const BattlePages = {
+  props: { rows: Array, cell: Number, tall: Number, current: Number, reset: String, grid: String },
+  emits: ['select'],
+  setup(props, { emit }) {
+    const box = Vue.ref(null), width = Vue.ref(0), height = Vue.ref(0), index = Vue.ref(0);
+    let observer;
+    Vue.onMounted(() => {
+      observer = new ResizeObserver(([entry]) => {
+        width.value = entry.contentRect.width;
+        height.value = entry.contentRect.height;
+      });
+      observer.observe(box.value);
+    });
+    Vue.onBeforeUnmount(() => observer?.disconnect());
+    const columns = Vue.computed(() => props.cell ? Math.max(1, Math.floor((width.value + 8) / (props.cell + 8))) : 1);
+    const size = Vue.computed(() => {
+      const fit = space => columns.value * Math.max(1, Math.floor((space + 8) / (props.tall + 8)));
+      return fit(height.value) >= props.rows.length ? fit(height.value) : fit(height.value - 40);
+    });
+    const count = Vue.computed(() => Math.ceil(props.rows.length / size.value));
+    const page = Vue.computed(() => Math.min(Math.max(0,count.value-1),
+      props.current == null ? index.value : Math.floor(props.current / size.value)));
+    const start = Vue.computed(() => page.value * size.value);
+    function turn(by) {
+      index.value = page.value + by;
+      emit('select', index.value * size.value);
+    }
+    Vue.watch(() => props.reset, () => { index.value = 0; });
+    return { box, columns, count, start, page, turn, size };
+  },
+  template: `
+    <div ref="box" class="battle-pages">
+      <div :class="['battle-page',grid]" :style="{'--cols':columns}">
+        <slot :items="rows.slice(start,start+size)" :offset="start"></slot>
+      </div>
+      <nav v-if="count>1" class="battle-pager num" @mousedown.prevent>
+        <button type="button" :disabled="page===0" @click="turn(-1)">上一页</button>
+        <span>{{page+1}} / {{count}}</span>
+        <button type="button" :disabled="page+1>=count" @click="turn(1)">下一页</button>
+      </nav>
+    </div>`,
+};
+
 export const component = {
-  components: { BattleRelations, BattlePhases },
+  components: { BattleRelations, BattlePhases, BattlePages, Dialogue },
   setup() {
     const instance = Vue.getCurrentInstance();
     const ctrl = useBattleController(instance?.proxy?.$root);
@@ -247,13 +315,13 @@ export const component = {
         <div class="bg-scroll-body">
           <div v-if="!roomListLoading && roomListError" class="bg-empty">刷新失败，{{ publicRooms.length ? '以下为上次结果' : '请点击刷新重试' }}</div>
           <div v-if="!roomListLoading && !roomListError && !publicRooms.length" class="bg-empty">暂无公开房间</div>
-          <div v-if="publicRooms.length" class="bg-room-list">
-            <div v-for="r in publicRooms" :key="r.code" class="bg-room-row">
+          <battle-pages v-if="publicRooms.length" :rows="publicRooms" :tall="58" grid="bg-room-list" v-slot="{items}">
+            <div v-for="r in items" :key="r.code" class="bg-room-row">
               <span class="bg-room-code num">{{ r.code }}</span>
               <span class="bg-room-meta num">{{ r.players }}/{{ r.capacity }}人</span>
               <button type="button" class="bg-btn-primary is-xs" :disabled="roomBusy || !r.open || r.players + r.spectators >= 4 || (r.status !== 'running' && (r.status !== 'waiting' || r.players >= r.capacity))" @click="joinRoomByCode(r.code, r.status === 'running')">{{ r.status === 'running' ? '观战' : '加入' }}</button>
             </div>
-          </div>
+          </battle-pages>
         </div>
       </div>
     </section>
@@ -360,14 +428,11 @@ export const component = {
             <button type="button" :class="{ active: achFilter === 'race' }" @click="achFilter = 'race'">竞速成就</button>
             <button type="button" :class="{ active: achFilter === 'room' }" @click="achFilter = 'room'">联机成就</button>
           </div>
-          <select v-if="player.account" aria-label="解锁状态" v-model="achStatus">
-            <option value="all">全部状态</option><option value="unlocked">已解锁</option><option value="locked">未解锁</option>
-          </select>
         </div>
         <div class="bg-scroll-body">
           <div v-if="!filteredAchievements.length" class="bg-empty">暂无成就</div>
-          <div class="bg-ach-grid">
-            <button v-for="a in filteredAchievements" :key="a.id" type="button"
+          <battle-pages v-else :rows="filteredAchievements" :reset="achFilter" grid="bg-ach-grid" :cell="258" :tall="105" v-slot="{items}">
+            <button v-for="a in items" :key="a.id" type="button"
               class="bg-ach-card" :class="{ unlocked: a.unlocked, fun: a.kind === 'fun', selected: activeAchievement?.id === a.id }"
               @click="reactTrophyAchievement(a);player.badge=a;player.panel='badge'">
               <img class="cup" src="/uma_tools/img/battle/cup.svg" alt="">
@@ -378,7 +443,7 @@ export const component = {
               <p class="bg-ach-desc">{{ a.desc }}</p>
               <div v-if="player.account" class="bg-ach-bar"><i :style="{ width: Math.min(100, (a.progress / a.target) * 100) + '%' }"></i></div>
             </button>
-          </div>
+          </battle-pages>
         </div>
       </div>
     </section>
@@ -438,7 +503,7 @@ export const component = {
                 <span v-if="phase === 'submitting'" role="status">提交中…</span>
                 <button v-else-if="needsPlaybackGesture" type="button" class="bg-tool-pill" @click="replayQuestionAudio()">播放</button>
                 <template v-else>
-                  <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" :title="soloCfg.okeEnabled ? '伴奏已开启' : '伴奏已关闭'" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
+                  <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
                     <span class="bg-switch-track" aria-hidden="true"></span>伴奏
                   </button>
                   <button v-if="!splitClock || splitClock.listening" type="button" class="bg-tool-pill" :disabled="audioLoading || replayLoading" @click="replayQuestionAudio()">
@@ -481,10 +546,7 @@ export const component = {
                         <strong class="bg-rev-title">{{ gameText(revealCharacters[0]?.label) }}</strong>
                         <span class="bg-dlg-cat">{{ voiceCatLabel(lastReveal.detail?.category) }}</span>
                       </div>
-                      <div class="bg-dlg-lines">
-                        <p v-if="lastReveal.detail?.japanese" class="bg-dlg-jp">「{{ gameText(lastReveal.detail.japanese) }}」</p>
-                        <p v-if="lastReveal.detail?.chinese" class="bg-dlg-zh">{{ gameText(lastReveal.detail.chinese) }}</p>
-                      </div>
+                      <dialogue v-if="lastReveal.detail" :detail="lastReveal.detail" />
                       <div class="bg-rev-links">
                         <button v-if="lastReveal.detail?.replayToken" type="button" class="bg-chip is-play" :class="{ playing: playingCompareId === 'voice-replay' }" @click="playCompareToken(lastReveal.detail.replayToken, 'voice-replay')">
                           {{ playingCompareId === 'voice-replay' ? '播放中' : '重听原声' }}
@@ -568,15 +630,15 @@ export const component = {
                 :placeholder="audioLoading ? '音频缓冲中…' : run.config.mode === 'song' ? '输入曲名或拼音首字母，回车提交' : '输入马娘中文/日文/拼音/声优，回车提交'"
                 autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
             </div>
-            <div v-if="blindOpen && blindCandidates.length && phase !== 'reveal'" class="bg-blind-menu">
-              <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
-                :class="{ focused: i === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
+            <battle-pages v-if="blindOpen && blindCandidates.length && phase !== 'reveal'" class="bg-blind-menu" :rows="blindCandidates" :current="blindCursor" :tall="42" @select="blindCursor=$event" v-slot="{items,offset}">
+              <button v-for="(c, i) in items" :key="c.id" type="button" class="bg-blind-opt"
+                :class="{ focused: i + offset === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
                 <img v-if="c.cover" class="is-cover" :src="c.cover" alt="">
                 <img v-else-if="c.av" :src="c.av" alt="">
                 <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
                 <span v-if="c.sub" class="bg-ellipsis">{{ gameText(c.sub) }}</span>
               </button>
-            </div>
+            </battle-pages>
           </div>
         </div>
       </template>
@@ -683,13 +745,15 @@ export const component = {
           <div v-if="roomHasModels" class="room-lineup" :style="{ '--seats': roomSeats.length }">
             <div class="bg-pet-canvas" ref="arenaPetEl"></div>
             <div class="room-labels">
-              <span v-for="seat in roomSeats" :key="seat.id" class="bg-ellipsis"
-                :class="{ mine: seat.id === roomState.clientId }">{{ seat.name }}</span>
+              <div v-for="seat in roomSeats" :key="seat.id" :class="{ mine: seat.id === roomState.clientId }">
+                <span class="bg-ellipsis">{{ seat.name }}</span>
+                <b v-if="roomState.status==='running' && seat.place" class="num">{{seat.place}}着 {{Math.round(seat.meters)}}m</b>
+              </div>
             </div>
           </div>
           <div v-if="roomState.status === 'waiting'" class="bg-gate-seats">
             <div v-for="lane in roomSeats" :key="lane.id" class="bg-seat-card is-filled" :class="{ 'is-bot': lane.isBot }">
-              <img v-if="lane.avatarUrl" class="bg-seat-av" :src="lane.avatarUrl" :alt="lane.name">
+              <img v-if="roomAvatar(lane.id)" class="bg-seat-av" :src="roomAvatar(lane.id)" :alt="lane.name">
               <span v-else class="bg-seat-dot">{{ (lane.name || '选')[0] }}</span>
               <div class="bg-seat-info">
                 <strong class="bg-ellipsis">{{ lane.name }}</strong>
@@ -712,12 +776,13 @@ export const component = {
             <div class="bg-turf-ruler num"><span>起点</span><span>{{ Math.round(roomState.goalMeters / 2) }} m</span><span>{{ roomState.goalMeters }} m</span></div>
             <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-turf-lane" :class="{ spurt: lane.spurt }">
               <div class="bg-turf-person">
+                <img v-if="roomAvatar(lane.id)" :src="roomAvatar(lane.id)" alt="">
                 <strong class="bg-ellipsis">{{ lane.name }}</strong>
                 <span class="bg-place-badge num" :class="'p-' + lane.place">{{ lane.place }}着</span>
               </div>
               <div class="bg-turf-track">
                 <div class="bg-turf-bar" :style="{ width: Math.min(100, Math.max(0, (lane.meters / Math.max(1, roomState.goalMeters || roomState.roundCount * 240)) * 100)) + '%' }">
-                  <span class="bg-turf-runner" :class="{ stride: lane.deltaMeters > 220 }"></span>
+                  <span class="bg-turf-runner" aria-hidden="true" :class="{ stride: lane.deltaMeters > 220 }"></span>
                 </div>
               </div>
               <div class="bg-turf-stat num">
@@ -730,10 +795,13 @@ export const component = {
           </div>
         </div>
 
-        <div class="bg-room-action">
+        <div class="bg-room-action" :class="{'is-answered':roomConfirmed && roomLive}">
           <button v-if="roomNeedsGesture && (!isRoomSpectator || !spectatorMuted)" type="button" class="bg-btn-primary" @click="resumeRoomAudio">恢复声音，继续本轮</button>
           <div v-if="roomReveal" class="bg-room-reveal" :key="'reveal-' + roomReveal.round">
             <div class="bg-room-solution">
+              <div class="round-answer">
+                <img v-if="roomAnswerArt" :src="roomAnswerArt" alt="" :class="{album:roomState.config.mode==='song'}">
+                <div class="round-title">
               <div class="bg-rev-top-row">
                 <span v-if="!isRoomSpectator" class="bg-verdict-pill" :class="roomState.lastResult?.correct ? 'ok' : 'bad'">
                   {{ roomState.lastResult?.correct ? '答对' : roomState.lastResult?.timedOut ? '超时' : roomState.lastResult?.rejection ? '未计分' : '答错' }}
@@ -744,9 +812,14 @@ export const component = {
               <p v-else-if="roomReveal.detail?.japanese" class="bg-rev-quote">{{ gameText(roomReveal.detail.japanese) }}</p>
               <p v-else-if="roomReveal.detail?.lyric_snippet" class="bg-rev-quote">{{ gameText(formatLyric(roomReveal.detail.lyric_snippet)) }}</p>
               <battle-relations :detail="roomReveal.detail" @open="openEntity" />
+                </div>
+              </div>
               <div class="bg-outcomes">
                 <div v-for="o in roomReveal.outcomes" :key="o.id" class="bg-outcome num" :class="{ myself: o.id === roomState.clientId }">
-                  <strong class="bg-ellipsis">{{ o.name }}</strong>
+                  <strong class="round-trainer bg-ellipsis">
+                    <img v-if="roomAvatar(o.id)" :src="roomAvatar(o.id)" alt="">
+                    <span class="bg-ellipsis">{{ o.name }}</span>
+                  </strong>
                   <b :class="o.correct ? 'ok' : 'bad'">{{ o.rejection ? '未计分' : o.correct ? '答对' : o.timedOut ? '超时' : '答错' }}</b>
                   <span>{{ o.timedOut || o.rejection ? '—' : (o.elapsedMs / 1000).toFixed(2) + 's' }}</span>
                   <strong>+{{ o.deltaMeters.toFixed(1) }} m</strong>
@@ -781,14 +854,14 @@ export const component = {
                   :placeholder="roomConfirmed ? '已提交' : roomSubmitted ? '提交中…' : '输入拼音/中文/日文，回车提交'"
                   autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
               </div>
-              <div v-if="blindOpen && blindCandidates.length && !roomSubmitted" class="bg-blind-menu">
-                <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
-                  :class="{ focused: i === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
+              <battle-pages v-if="blindOpen && blindCandidates.length && !roomSubmitted" class="bg-blind-menu" :rows="blindCandidates" :current="blindCursor" :tall="42" @select="blindCursor=$event" v-slot="{items,offset}">
+                <button v-for="(c, i) in items" :key="c.id" type="button" class="bg-blind-opt"
+                  :class="{ focused: i + offset === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
                   <img v-if="c.cover" class="is-cover" :src="c.cover" alt="">
                   <img v-else-if="c.av" :src="c.av" alt="">
                   <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
                 </button>
-              </div>
+              </battle-pages>
             </div>
           </div>
         </div>

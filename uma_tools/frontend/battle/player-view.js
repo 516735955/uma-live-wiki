@@ -1,6 +1,6 @@
 export const playerPanels = `
 <div v-if="player.panel" class="bg-modal-mask player-mask" @click.self="player.close">
-  <section class="player-sheet" role="dialog" aria-modal="true">
+  <section class="player-sheet" :data-page="player.panel" role="dialog" aria-modal="true">
     <header>
       <button v-if="player.panel==='match'" @click="player.panel='history'" class="history-back" aria-label="返回历史战绩">返回</button>
       <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择自推',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
@@ -9,20 +9,20 @@ export const playerPanels = `
     <div v-if="player.busy" role="status" class="player-wait">加载中...</div>
     <button v-else-if="player.failed" class="bg-btn-soft" @click="player.retry">重试</button>
     <template v-else-if="player.panel==='roster' || player.panel==='guestFavorite'">
-      <input class="bg-input" v-model="player.search" type="search" placeholder="搜索角色" aria-label="搜索角色">
-      <div class="player-roster" :class="{'guest-roster':player.panel==='guestFavorite'}">
-        <button v-for="id in player.roster" :key="id" :class="{chosen:id===(player.panel==='guestFavorite'?guestFavoriteDraft:showcaseCharacterId)}"
+      <input class="bg-input" v-model="player.search" type="text" inputmode="search" autocomplete="off" placeholder="搜索角色" aria-label="搜索角色">
+      <battle-pages :rows="player.roster" :reset="player.search" grid="player-roster" :cell="137" :tall="48" v-slot="{items}">
+        <button v-for="id in items" :key="id" :class="{chosen:id===(player.panel==='guestFavorite'?guestFavoriteDraft:showcaseCharacterId)}"
           @click="player.panel==='guestFavorite' ? (guestFavoriteDraft=id) : selectShowcaseCharacter(id);player.close()" @focus="player.panel==='roster' && preloadCharacter(id)">
           <img :src="charInfo(id)?.av" alt="" loading="lazy"><span>{{gameText(charName(id))}}</span>
         </button>
-      </div>
+      </battle-pages>
     </template>
     <template v-else-if="player.panel==='outfit'">
-      <div class="player-outfits">
-        <button v-for="item in outfits(tab==='achievements'?showcaseCharacterId:lobbyCompanion)" :key="item.id"
+      <battle-pages :rows="outfits(tab==='achievements'?showcaseCharacterId:lobbyCompanion)" grid="player-outfits" :cell="180" :tall="60" v-slot="{items}">
+        <button v-for="item in items" :key="item.id"
           :class="{chosen:item.id===(selectedOutfit(item.characterId)||outfits(item.characterId).find(m=>m.racewear)?.id||outfits(item.characterId)[0].id)}"
           @click="dress(item.characterId,item.id);player.close()">{{gameText(item.outfitLabel||item.outfit)}}</button>
-      </div>
+      </battle-pages>
     </template>
     <template v-else-if="player.panel==='badge' && player.badge">
       <div class="award-focus">
@@ -40,14 +40,21 @@ export const playerPanels = `
       <article class="trainer-print" :style="{'--oshi':charInfo(player.openCard.oshi)?.main||'var(--turf)'}">
         <img class="trainer-art" v-if="player.art(player.openCard.oshi)" :src="player.art(player.openCard.oshi)" alt="">
         <div class="print-brand"><img src="/uma_tools/img/battle/mark.svg" alt="">托雷纳听音挑战</div>
-        <h2>{{player.openCard.nickname}}</h2>
-        <img class="print-level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
-        <template v-if="player.openCard.result">
+        <div class="print-identity">
+          <img class="print-level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
+          <div><h2>{{player.openCard.nickname}}</h2>
+            <div v-if="charInfo(player.openCard.oshi)" class="print-favorite">
+              <img v-if="!player.art(player.openCard.oshi)" :src="charInfo(player.openCard.oshi).av" alt="">
+              {{gameText(charName(player.openCard.oshi))}}
+            </div>
+          </div>
+        </div>
+        <div class="print-record" v-if="player.openCard.result">
           <strong>{{player.headline(player.openCard.result)}}</strong>
           <b>{{player.openCard.result.score}}分</b>
           <span>{{player.titleOf(player.openCard.result.config)}}</span>
-        </template>
-        <footer><span v-for="id in player.openCard.badges" :key="id">{{player.badgeName(id)}}</span></footer>
+        </div>
+        <footer v-if="player.openCard.badges?.length"><span v-for="id in player.openCard.badges" :key="id">{{player.badgeName(id)}}</span></footer>
       </article>
       <div class="player-actions">
         <button class="bg-btn-soft" v-if="player.own" @click="player.recent()">历史战绩</button>
@@ -57,11 +64,13 @@ export const playerPanels = `
     </template>
     <template v-else-if="player.panel==='history'">
       <div v-if="!player.history.length" class="bg-empty">暂无战绩</div>
-      <button class="past-match" v-for="item in player.history" :key="item.runId" @click="player.detail(item.runId)">
+      <battle-pages v-else :rows="player.history" :tall="70" v-slot="{items}">
+      <button class="past-match" v-for="item in items" :key="item.runId" @click="player.detail(item.runId)">
         <span><b>{{item.kind==='room'?'联机 ':''}}{{player.titleOf(item.config)}}</b>
           <small>{{player.date(item.finishedAt)}}　{{item.personalBest?'个人最佳':''}}</small></span>
         <strong>{{player.headline(item)}}</strong>
       </button>
+      </battle-pages>
       <button class="bg-btn-soft" v-if="player.more" @click="player.recent(true)">加载更多</button>
     </template>
     <template v-else-if="player.panel==='match' && player.result">
@@ -70,16 +79,20 @@ export const playerPanels = `
         <span>{{player.headline(player.result)}}</span>
         <span v-if="player.result.score!=null">{{player.result.score}}分</span>
       </div>
+      <div class="past-standings" v-if="player.result.lanes">
       <div v-for="lane in player.result.lanes" class="past-round"><b>{{lane.name}}</b><span>{{lane.meters}}m</span></div>
+      </div>
       <div class="player-actions">
         <button class="bg-btn-soft" v-if="player.result.ranked" @click="player.save({runId:player.result.runId})">展示在名片</button>
         <button class="bg-btn-primary" @click="player.share('match',player.result)">分享</button>
       </div>
+      <div class="past-recap">
       <div class="past-round" v-for="r in player.result.rounds" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
         <span>{{gameText(r.expected?.map(a=>a.label).join('、')||'—')}}
           <small v-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join('、'))}}</small>
         </span><span>{{(r.elapsedMs/1000).toFixed(1)}}秒</span>
+      </div>
       </div>
     </template>
   </section>

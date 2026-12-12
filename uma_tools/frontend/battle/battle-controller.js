@@ -91,7 +91,6 @@ export function useBattleController(root) {
   const choiceImages = new Map();
   const modelCatalog = ref([]);
   const outfitRevision = ref(0);
-  const achStatus = ref('all');
   const rankFiltersOpen = ref(false);
   const multiPanel = ref('create');
   const outfits = id => modelCatalog.value.filter(entry => entry.characterId === id);
@@ -649,6 +648,16 @@ export function useBattleController(root) {
   const roomSeats = computed(() => (roomState.value?.lanes || [])
     .filter(l => l.role === 'player').sort((a,b) => a.seat - b.seat));
   const seatCharacter = lane => lane.isBot ? lane.characterId : lane.favoriteCharacterId || lane.characterId;
+  function roomAvatar(id) {
+    const seat = roomSeats.value.find(lane => lane.id === id);
+    return seat && (seat.avatarUrl || charInfo(seatCharacter(seat))?.av);
+  }
+  const roomAnswerArt = computed(() => {
+    const first = roomReveal.value?.expected?.[0];
+    return first && (roomState.value.config.mode === 'song'
+      ? roomReveal.value.detail?.cover_preview || first.cover || songInfo(first.id)?.cover
+      : charInfo(first.id)?.av);
+  });
   const roomCast = computed(() => roomSeats.value.map(l => l.id + '/' + seatCharacter(l)).join('|'));
   const roomHasModels = computed(() => roomSeats.value.some(l => outfits(seatCharacter(l)).length));
   watch([screen, roomCast, roomFinishIntro, () => roomState.value?.status,
@@ -708,14 +717,14 @@ export function useBattleController(root) {
   }
 
   const filteredAchievements = computed(() => {
-    const list = achievementList.value.filter(a => achStatus.value === 'all' || a.unlocked === (achStatus.value === 'unlocked'));
+    const list = achievementList.value;
     const category = id => /^(race-|room-|spectator|last-place)/.test(id) ? 'room' :
       /^(challenge|fast|streak|rating|short|perfect|chorus|duet|blind)/.test(id) ? 'race' : 'listening';
     if (achFilter.value !== 'all') return list.filter(a => category(a.id) === achFilter.value);
     return list;
   });
 
-  watch([achFilter, achStatus], () => {
+  watch(achFilter, () => {
     const group = filteredAchievements.value;
     reactTrophyAchievement(group.find(item => item.unlocked) || group[0]);
   });
@@ -1269,16 +1278,6 @@ export function useBattleController(root) {
     onCleanup(() => clearTimeout(timer));
   });
 
-  watch(blindCursor, () => {
-    const item = document.querySelector('.bg-blind-menu .focused');
-    if (!item) return;
-    const list = item.parentElement;
-    const bounds = list.getBoundingClientRect();
-    const row = item.getBoundingClientRect();
-    if (row.bottom > bounds.bottom) list.scrollTop += row.bottom - bounds.bottom + 6;
-    else if (row.top < bounds.top) list.scrollTop -= bounds.top - row.top + 6;
-  }, { flush: 'post' });
-
   function pickBlindCandidate(cand) {
     if (!cand) return;
     blindOpen.value = false;
@@ -1713,7 +1712,7 @@ export function useBattleController(root) {
     nicknamePrompt, rankIconFor, roomState, busy, roomBusy, replayLoading, roomReveal, audioLoading, needsPlaybackGesture,
     stageProgress, unlockedAchievements}, api);
   return {
-    player, outfits, selectedOutfit, dress, achStatus, rankFiltersOpen, multiPanel,
+    player, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
     hasStage: computed(() => !stageError.value && (screen.value === 'lobby' ? outfits(lobbyCompanion.value).length > 0 : modelCatalog.value.length > 0)),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
     splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
