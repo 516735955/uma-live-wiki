@@ -620,12 +620,14 @@ html[data-theme="dark"] .bg-btn-primary {
 
 .bg-stage-ring {
   position: absolute;
-  bottom: 11%;
-  width: min(340px, 68%);
+  top: calc(50% + min(36%, 110px, 15dvh));
+  transform: translateY(-50%);
+  width: min(250px, 68%, 34dvh);
   aspect-ratio: 3 / 1;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--turf) 26%, transparent);
-  box-shadow: 0 0 0 18px color-mix(in srgb, var(--turf) 6%, transparent);
+  border: 1px solid var(--turf-ring);
+  box-shadow: 0 0 0 14px var(--turf-soft);
+  opacity: 0.7;
   pointer-events: none;
 }
 

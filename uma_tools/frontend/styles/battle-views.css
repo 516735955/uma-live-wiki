@@ -944,7 +944,7 @@
     height: 100%;
     min-height: 110px;
   }
-  .bg-stage-ring { width: 150px; bottom: 6%; }
+  .bg-stage-ring { top: calc(50% + min(36%, 73px, 15dvh)); width: min(150px, 60%, 34dvh); }
 
   .bg-console-card {
     padding: 16px;
