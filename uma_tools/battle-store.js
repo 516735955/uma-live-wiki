@@ -193,8 +193,8 @@ function parseManifest(raw, mode, root, characters, { fullSongs = false } = {}) 
 }
 
 function compareScores(a, b) {
-  return b.score - a.score || b.correct - a.correct ||
-    a.elapsedMs - b.elapsedMs || a.finishedAt - b.finishedAt;
+  return b.correct - a.correct || b.score - a.score ||
+    a.elapsedMs - b.elapsedMs || a.finishedAt - b.finishedAt || String(a.runId).localeCompare(String(b.runId));
 }
 
 function jsonRuntime(file) {
@@ -232,7 +232,15 @@ function jsonRuntime(file) {
     addAudit(row) {
       update(data => { data.audits = [...data.audits.slice(-4999), row]; });
     },
-    top(key, limit) { return read().scores.filter(row => row.key === key).sort(compareScores).slice(0, limit); },
+    top(keys, limit) {
+      const best = new Map();
+      for (const row of read().scores) {
+        if (!keys.includes(row.key) || !row.account_id) continue;
+        const id = String(row.account_id);
+        if (!best.has(id) || compareScores(row, best.get(id)) < 0) best.set(id, row);
+      }
+      return [...best.values()].sort(compareScores).slice(0, limit);
+    },
     scoreForRun(runId) { return read().scores.find(row => row.runId === runId) ?? null; },
     profile(id) { return mergeProfile(read().profiles?.[id]); },
     syncProfile(id, incoming) {
@@ -270,8 +278,15 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     );
   `);
   const score = db.prepare('INSERT OR IGNORE INTO battle_scores VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-  const top = db.prepare(`SELECT payload FROM battle_scores WHERE partition = ?
-    ORDER BY score DESC, correct DESC, elapsed_ms, finished_at LIMIT ?`);
+  // All legacy keys for the same division compete before the public row limit.
+  const order = 'correct DESC, score DESC, elapsed_ms, finished_at, run_id';
+  const top = db.prepare(`SELECT payload FROM battle_scores WHERE run_id IN (
+    SELECT run_id FROM (
+      SELECT run_id, ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY ${order}) AS place
+        FROM battle_scores WHERE partition IN (SELECT value FROM json_each(?))
+          AND account_id IS NOT NULL AND account_id <> ''
+    ) WHERE place = 1
+  ) ORDER BY ${order} LIMIT ?`);
   const scoreByRun = db.prepare('SELECT payload FROM battle_scores WHERE run_id = ?');
   const audit = db.prepare('INSERT INTO battle_audits (at, event, account_id, guest_id, payload) VALUES (?, ?, ?, ?, ?)');
   const trim = db.prepare('DELETE FROM battle_audits WHERE id <= ?');
@@ -312,7 +327,7 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       const { lastInsertRowid } = audit.run(row.at, row.event, row.account_id, row.guest_id, JSON.stringify(row));
       trim.run(Number(lastInsertRowid) - 5000);
     },
-    top(key, limit) { return top.all(key, limit).map(row => JSON.parse(row.payload)); },
+    top(keys, limit) { return top.all(JSON.stringify(keys), limit).map(row => JSON.parse(row.payload)); },
     scoreForRun(runId) {
       const row = scoreByRun.get(runId);
       return row ? JSON.parse(row.payload) : null;
@@ -757,11 +772,11 @@ function createStore(dataDir, options = {}) {
       const files = stageFiles();
       return Object.hasOwn(files, id) ? assetPath(assetsDir, files[id], stageTypes) : null;
     },
-    addScore: (runId, config, row) => config.timeLimit !== 0 && persist().addScore(runId, partition(config), row),
+    addScore: (runId, config, row) => config.timeLimit !== 0 && Boolean(row.account_id) && persist().addScore(runId, partition(config), row),
     scoreForRun: runId => persist().scoreForRun(runId),
     audit: row => persist().addAudit(row),
     leaderboard: (config, limit) => config.timeLimit === 0 ? [] :
-      rankingKeys(config).flatMap(key => persist().top(key, limit)).sort(compareScores).slice(0, limit),
+      persist().top(rankingKeys(config), limit),
     profile: id => persist().profile(id),
     syncProfile: (id, input) => persist().syncProfile(id, input),
     close() {

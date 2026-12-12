@@ -380,6 +380,7 @@ function testSoloSeekWindows() {
 
 async function testSolo() {
   const who = client();
+  await signIn(who, 'scores@example.invalid');
   for (const count of [10, 30, 50]) {
     tick(2000);
     let run = await who.request('solo/start', { mode: 'song', count, nickname: '常规赛' + count });
@@ -406,7 +407,7 @@ async function testSolo() {
     assert.deepEqual((await who.request('solo/finish', { runId: run.runId })).rankRow, record.rankRow);
   }
   for (const count of [10, 30, 50]) {
-    assert.equal((await who.request(`leaderboard?mode=song&count=${count}&lives=1`)).rows.length, 1);
+    assert.equal((await client().request(`leaderboard?mode=song&count=${count}&lives=1`)).rows.length, 1);
   }
 
   for (const lives of [1, 3]) {
@@ -581,6 +582,7 @@ async function testGuard() {
   const who = client(), outsider = client();
   let run = await who.request('solo/start', { mode: 'chara-solo', timeLimit: 2 });
   assertPublic(run.question, 1);
+  assert.equal(run.ranked, false);
   const token = run.question.audioToken;
   const fake = token.slice(0, -1) + (token.endsWith('A') ? 'B' : 'A');
   assert.equal(JSON.parse((await who.audio(fake, {}, 403)).bytes).error, 'invalid_audio_token');
@@ -824,6 +826,7 @@ async function testPracticeStreams(recordedSongs) {
   tick(130_000);
   const who = client();
   const outsider = client();
+  await signIn(who, 'practice@example.invalid');
   let practice = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 0, answerMode: 'blind', clock: 'ready' });
   assert.equal(practice.practice, true);
   assert.equal(practice.ranked, false);
@@ -1005,6 +1008,11 @@ async function testAccount() {
   const signedOut = await who.request('profile');
   assert.deepEqual(signedOut, { kind: 'guest' });
   await who.request('profile/sync', { stats: { correct: 20 } }, 401);
+  const auth = await signIn(who, 'battle@example.invalid');
+  await checkSignedInAccount(who, auth);
+}
+
+async function signIn(who, email) {
   const auth = async (route, method, body) => {
     const response = await who.raw('/api/account/' + route, {
       method, headers: { Origin: origin, 'Content-Type': 'application/json' },
@@ -1015,12 +1023,16 @@ async function testAccount() {
     return data;
   };
   const prove = async () => solveAccountChallenge(await auth('challenge', 'GET'));
-  const email = 'battle@example.invalid';
   await auth('send-code', 'POST', { email, proof: await prove() });
   await auth('verify', 'POST', { email, code: codes.get(email), proof: await prove() });
-  const { user } = await auth('profile', 'PUT', { oshi: 'c1', avatarCharacter: 'c1' });
+  return auth;
+}
+
+async function checkSignedInAccount(who, auth) {
+  const { user } = await auth('profile', 'PUT', { oshi: 'c1', avatarCharacter: 'c1', gameNickname: '小星' });
   const { identity } = await who.request('bootstrap');
   assert.equal(identity.kind, 'account');
+  assert.equal(identity.nickname, '小星');
   assert.equal(identity.account_id, String(user.id));
   assert.equal(identity.favoriteCharacterId, 'c1');
   assert.equal(identity.avatarUrl, '/avatars/c1.png');
@@ -1326,16 +1338,23 @@ async function testNativeAudioEngine() {
 function testNativeStorage() {
   const runtimeDir = path.join(dataDir, 'isolated-runtime');
   const config = { mode: 'song', play: 'standard', timeLimit: 10, answerMode: 'choice' };
-  const row = { account_id: null, guest_id: 'guest', nickname: '本地榜单', score: 970,
+  const row = { account_id: '1', guest_id: 'guest', nickname: '本地榜单', score: 970,
     correct: 10, elapsedMs: 6000, finishedAt: now };
   const writer = createStore(dataDir, { runtimeDir });
   writer.addScore('seed', config, row);
   writer.addScore('seed', config, row);
+  writer.addScore('guest', config, { ...row, account_id: null, score: 1000 });
+  writer.addScore('again', config, { ...row, score: 990, correct: 9 });
+  writer.addScore('better', config, { ...row, score: 980 });
+  writer.addScore('second', config, { ...row, account_id: '2', score: 999, correct: 9 });
+  writer.addScore('third', config, { ...row, account_id: '3', score: 940 });
   writer.audit({ event: 'test', at: now, account_id: null, guest_id: 'guest' });
   writer.syncProfile('1', { best: { score: 80 } });
   writer.close();
   const reader = createStore(dataDir, { runtimeDir });
-  assert.deepEqual(reader.leaderboard(config, 10).map(({ score }) => score), [970]);
+  assert.deepEqual(reader.leaderboard(config, 10).map(({ score }) => score), [980, 940, 999]);
+  assert.deepEqual(reader.leaderboard(config, 2).map(row => row.account_id), ['1', '3']);
+  assert.equal(reader.scoreForRun('guest'), null);
   assert.deepEqual(reader.profile('1').best, { score: 80 });
   reader.close();
 }

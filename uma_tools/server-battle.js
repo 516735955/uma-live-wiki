@@ -272,12 +272,13 @@ function createService(options) {
       guard.flag(owner, 'parallel_session', {}, old);
     }
     const sameNetwork = new Set(running.filter(run => run.owner.ip === owner.ip).map(run => run.owner.key)).size;
-    const ranked = !practice && !old && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
+    const eligible = Boolean(owner.accountId) && !practice && !old;
+    const ranked = eligible && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
       name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now(),
       readyProtocol: !practice && input.clock === 'ready' };
-    if (!practice && !ranked && !old) guard.flag(owner, 'multi_session_rate');
+    if (eligible && !ranked) guard.flag(owner, 'multi_session_rate');
     next(run, !run.readyProtocol);
     runs.set(run.id, run);
     return runView(run);
@@ -286,6 +287,7 @@ function createService(options) {
   function soloRun(input, owner) {
     const run = runs.get(input.runId);
     if (!run || run.owner.key !== owner.key || now() - run.touchedAt > runLifetime) fail(404, 'run_not_found');
+    if (!run.recorded && owner.accountId !== run.owner.accountId) run.ranked = false;
     run.touchedAt = now();
     return run;
   }
