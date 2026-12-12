@@ -151,7 +151,14 @@ else
   PREVIOUS_RAW="$SOURCE_CACHE/$RUNNING.raw.tgz"
   if [ ! -f "$PREVIOUS_RAW" ]; then
     PREVIOUS_RAW="$WORK/previous-source.tgz"
+    flock -u 9
     fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$RUNNING" "$PREVIOUS_RAW"
+    flock 9
+    if [ "$(node -p 'require(process.argv[1]).commit' "$ROOT/current/release.json")" != "$RUNNING" ] ||
+       [ "$(cat "$ROOT/deploy/rollback-hold" 2>/dev/null || true)" = "$SHA" ]; then
+      COMPLETE=1
+      exit 0
+    fi
   fi
   tar -xzf "$PREVIOUS_RAW" -C "$PREVIOUS_SOURCE" --strip-components=1
 fi
@@ -164,7 +171,10 @@ PORT="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).active.
 OLD_SERVICE="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).active.service' "$WORK/previous-state.json")"
 OLD_PORT="$(node -p 'require(process.argv[1]).active.port' "$WORK/previous-state.json")"
 SERVICE="umamusume@$PORT.service"
-systemctl stop "$SERVICE" 2>/dev/null || true
+if systemctl is-active --quiet "$SERVICE"; then
+  echo "Slot $PORT is still draining. The current release remains active until the next update."
+  exit 1
+fi
 RELEASE="$ROOT/releases/$SHA"
 [ ! -e "$RELEASE" ] || rm -rf "$RELEASE"
 cp -a "$SRC" "$RELEASE"
