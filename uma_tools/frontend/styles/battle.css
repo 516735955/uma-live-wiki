@@ -648,27 +648,24 @@ html[data-theme="dark"] .bg-btn-primary {
   cursor: pointer;
 }
 
-.bg-companion-first {
-  position: absolute;
+.bg-pet-canvas canvas, .bg-trophy-canvas canvas { width: 100%; height: 100%; display: block; }
+.bg-stage-loading {
+  position: fixed;
   inset: 0;
-  margin: auto;
-  width: 100%;
-  height: 100%;
-  border: none;
-  background: transparent;
+  z-index: 200;
   display: grid;
-  place-items: center;
-  cursor: pointer;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  background: radial-gradient(ellipse at 50% 36%, var(--turf-soft), transparent 58%), var(--bg-page);
+  font-size: 13px;
+  color: var(--ink-2);
 }
-
-.bg-companion-first img {
-  max-height: 78%;
-  max-width: 78%;
-  object-fit: contain;
-  transition: transform 240ms var(--spring-pop);
-}
-
-.bg-companion-first img.greeting { transform: translateY(-10px) scale(1.03); }
+.bg-stage-loading strong { font-size: 28px; color: var(--ink-1); }
+.bg-pet-canvas, .bg-trophy-canvas { contain: size; min-width: 0; min-height: 0; }
+.bg-stage-loading progress { accent-color: var(--turf); width: min(65vw, 300px); height: 8px; }
+.bg-lobby-grid.no-stage { grid-template-columns: minmax(0, 470px); grid-template-rows: auto; justify-content: center; }
+.bg-arena-upper.no-stage { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 
 /* ==================== 6 & 16. ACTIVE ARENA & TURF TRACK ==================== */
 .bg-arena-shell {
@@ -681,98 +678,45 @@ html[data-theme="dark"] .bg-btn-primary {
   min-height: 0;
 }
 
-/* Authentic Mowed Turf Racecourse Progress Bar */
 .bg-solo-track {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: 14px;
-  flex: 0 0 auto;
+  gap: 16px;
+  padding: 0 6px;
 }
-
-.bg-turf-strip {
+.bg-turf-strip, .bg-turf-track {
   position: relative;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, #146940 45%, var(--edge));
-  background:
-    repeating-linear-gradient(90deg, rgba(10, 66, 36, 0.20) 0 36px, transparent 36px 72px),
-    url('/uma_tools/img/battle/track/turf_diff.jpg') center / 180px auto repeat;
-  overflow: visible;
-  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.22);
+  height: 6px;
+  border-radius: 6px;
+  background: var(--edge);
 }
-
-html[data-theme="dark"] .bg-turf-strip {
-  filter: brightness(0.84) saturate(0.95);
+.bg-turf-strip { flex: 1; }
+.bg-lap-progress, .bg-turf-bar {
+  position: relative;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--turf), #64bdc3);
+  transition: width 340ms var(--ease-uma);
 }
-
-.bg-turf-rail {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-.bg-turf-rail.top { top: 4px; }
-.bg-turf-rail.bottom { bottom: 4px; }
-
-.bg-turf-goal-line {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  right: 10px;
-  width: 10px;
-  background: repeating-conic-gradient(#ffffff 0% 25%, #141b2d 0% 50%) 50% / 8px 8px;
-  border-radius: 2px;
-}
-
-.bg-turf-goal-line span {
-  position: absolute;
-  top: -14px;
-  right: -4px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: #ffffff;
-  border: 1px solid #c68e24;
-  color: #141b2d;
-  font-family: var(--font-serif);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.bg-milepost {
-  position: absolute;
-  bottom: -16px;
-  transform: translateX(-50%);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--ink-3);
-}
-.bg-milepost.major { color: var(--ink-2); font-weight: 700; }
-
-.bg-track-runner {
+.bg-milepost, .bg-position, .bg-turf-runner {
   position: absolute;
   top: 50%;
-  transform: translate(-50%, -62%);
-  width: 44px;
-  height: 44px;
-  transition: left 420ms var(--ease-uma);
-  pointer-events: none;
-  z-index: 3;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--ink-3);
 }
-
-.bg-track-runner img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+.bg-position, .bg-turf-runner {
+  width: 12px;
+  height: 12px;
+  background: var(--turf);
+  border: 2px solid var(--bg-card-solid);
+  box-shadow: 0 0 0 3px var(--turf-soft);
+  transition: left 340ms var(--ease-uma);
 }
-
-.bg-track-runner img.stride { animation: bgStride 420ms var(--ease-uma); }
-.bg-track-runner img.stumble { animation: bgStumble 520ms ease; }
-
+.bg-turf-runner { left: 100%; }
+.bg-turf-runner.stride { box-shadow: 0 0 0 4px var(--gold-soft); }
 .bg-track-count {
   font-size: 13px;
   font-weight: 700;
@@ -930,7 +874,6 @@ html[data-theme="dark"] .bg-turf-strip {
   place-items: center;
 }
 
-.bg-disc.spinning { animation: bgSpinSlow 6s linear infinite; }
 .bg-disc-core strong { font-size: 19px; font-weight: 800; color: var(--ink-1); }
 
 .bg-listen-center {
@@ -1214,22 +1157,6 @@ html[data-theme="dark"] .bg-turf-strip {
   display: grid;
   place-items: center;
   min-height: 0;
-}
-
-.bg-pet-portraits {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.bg-pet-portraits img {
-  max-height: 92%;
-  max-width: 48%;
-  object-fit: contain;
 }
 
 /* ==================== ANSWER DECK (ZERO BORDER COLLISION) ==================== */

@@ -24,11 +24,7 @@
     window.umaBattleBoot = import('/uma_tools/frontend/battle/api-client.js')
       .then(({ BattleApiClient }) => new BattleApiClient().bootstrap())
       .catch(() => null);
-    if (window.umaLobbyCompanion) {
-      const portrait = new Image();
-      portrait.fetchPriority = 'high';
-      portrait.src = '/uma_tools/img/battle/companions/' + window.umaLobbyCompanion + '.webp';
-    }
+    window.umaStageBoot = import('/uma_tools/frontend/battle/stage-3d.js').catch(() => null);
     (function () {
       try {
         var t = localStorage.getItem('uma.battle.theme');
@@ -52,7 +48,12 @@
   <script type="module" src="/uma_tools/battle/boot.js"></script>
 </head>
 <body>
-  <div id="battle-app"><p class="bg-boot-msg" role="status">正在前往特雷森舞台…</p></div>
+  <div id="battle-app"><div class="bg-stage-loading" role="status">
+    <span class="bg-kicker">UMAMUSUME SOUND BATTLE</span>
+    <strong>听音大作战</strong>
+    <progress max="100" aria-label="舞台准备进度"></progress>
+    <span>正在准备舞台</span>
+  </div></div>
   <noscript>请启用JavaScript进入赛马娘听音大作战。</noscript>
 </body>
 </html>

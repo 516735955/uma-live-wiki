@@ -194,15 +194,6 @@
   user-select: none;
 }
 
-.bg-honor-fallback {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.bg-honor-fallback img { max-height: 82%; max-width: 80%; object-fit: contain; }
-
 .bg-trophy-canvas {
   position: relative;
   z-index: 2;
@@ -561,40 +552,7 @@
 .bg-place-badge.p-1 { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 50%, transparent); color: var(--gold); }
 .bg-place-badge.p-2 { background: var(--aqua-soft); border-color: color-mix(in srgb, var(--aqua) 45%, transparent); color: var(--aqua); }
 
-.bg-turf-track {
-  position: relative;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, #146940 42%, var(--edge));
-  background:
-    repeating-linear-gradient(90deg, rgba(10, 66, 36, 0.20) 0 28px, transparent 28px 56px),
-    url('/uma_tools/img/battle/track/turf_diff.jpg') center / 160px auto repeat;
-  overflow: visible;
-}
-
-.bg-turf-bar {
-  position: relative;
-  height: 100%;
-  border-radius: 7px;
-  background: linear-gradient(90deg, rgba(121, 198, 219, 0.25), rgba(245, 197, 86, 0.42));
-  transition: width 460ms var(--ease-uma);
-}
-
-.bg-turf-runner {
-  position: absolute;
-  right: -18px;
-  top: 50%;
-  transform: translateY(-56%);
-  width: 36px;
-  height: 36px;
-}
-
-.bg-turf-runner img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-}
+.bg-room-spectrum { height: 32px; }
 
 .bg-turf-stat {
   display: flex;
@@ -908,10 +866,18 @@
   }
 
   .bg-topbar {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     padding: 0 12px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg-glass-strong);
   }
 
+  .bg-app.is-arena .bg-topbar { gap: 4px; padding: 0 8px; }
+  .bg-app.is-arena .bg-top-left, .bg-stage-badge { gap: 5px; }
+  .bg-app.is-arena .bg-exit-label, .bg-hud-scores { display: none; }
+  .bg-app.is-arena .bg-ghost-btn { padding: 0 8px; }
+  .bg-stage-badge > :not(.bg-ellipsis) { white-space: nowrap; }
   .bg-wm-serif { font-size: 72px; top: 52px; right: 10px; }
   .bg-wm-vert { display: none; }
 
@@ -988,23 +954,22 @@
 
   /* Arena Mobile Portrait: Guarantee ALL 4 options + reveal + Next fit cleanly! */
   .bg-arena-shell { gap: 10px; }
-  .bg-turf-strip { height: 34px; }
-  .bg-track-runner { width: 34px; height: 34px; }
 
   .bg-arena-upper {
     grid-template-columns: 1fr;
-    grid-template-rows: 96px minmax(0, 1fr);
+    grid-template-rows: minmax(100px, 1fr) minmax(185px, auto);
     gap: 8px;
     margin-top: 6px;
   }
 
-  .bg-arena-pet { order: -1; height: 96px; }
+  .bg-arena-pet { order: -1; min-height: 0; overflow: hidden; }
 
   .bg-stage-deck { padding: 12px 14px; border-radius: 16px; }
   .bg-deck-listen { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
   .bg-disc-ring { width: 62px; height: 62px; }
   .bg-disc-core strong { font-size: 15px; }
-  .bg-viz-canvas { height: 42px; }
+  .bg-viz-canvas { height: 52px; }
+  .bg-viz-canvas.bg-room-spectrum { height: 22px; }
   .bg-listen-tools { grid-column: 1 / -1; flex-direction: row; justify-content: flex-end; }
 
   .bg-deck-reveal {
@@ -1032,4 +997,16 @@
   /* Mobile Multiplayer Turf */
   .bg-turf-ruler { padding: 0 68px 0 82px; }
   .bg-turf-lane { grid-template-columns: 76px minmax(0, 1fr) 64px; gap: 8px; }
+  .bg-lobby-grid { overflow-y: auto; }
+  .bg-arena-shell { overflow-y: auto; }
+  .bg-arena-upper { min-height: 300px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .bg-viewport { padding-top: 6px; }
+  .bg-lobby-grid { grid-template-columns: minmax(300px, 2fr) 1fr; grid-template-rows: auto; align-items: start; }
+  .bg-oshi-stage { order: 0; position: sticky; top: 0; height: max(120px, 52dvh); }
+  .bg-arena-shell { min-height: 0; overflow-y: auto; }
+  .bg-arena-upper { grid-template-columns: 1fr 26%; grid-template-rows: auto; min-height: 180px; }
+  .bg-arena-pet { order: 0; }
+  .bg-choices { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

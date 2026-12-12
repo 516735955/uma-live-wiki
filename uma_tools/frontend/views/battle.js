@@ -69,6 +69,16 @@ export const component = {
     </div>
   </header>
 
+  <div v-if="stageProgress < 100" class="bg-stage-loading" role="status">
+    <span class="bg-kicker">UMAMUSUME SOUND BATTLE</span>
+    <strong>听音大作战</strong>
+    <progress max="100" :value="stageProgress" aria-label="舞台准备进度"></progress>
+    <span>{{ stageProgress < 40 ? '准备题库' : stageProgress < 68 ? '准备舞台' : '加载 3D 角色' }} · {{ stageProgress }}%</span>
+  </div>
+  <div v-else-if="stageError" class="bg-alert" role="alert">
+    {{ stageError }} <button type="button" @click="enterStage">重试</button>
+    <button type="button" @click="stageError = ''">关闭</button>
+  </div>
   <div v-if="toast" class="bg-toast" role="status">{{ toast }}</div>
   <div v-if="errorMsg" class="bg-alert" role="alert">
     <span>{{ errorMsg }}</span>
@@ -96,7 +106,7 @@ export const component = {
     <div v-if="loading" class="bg-center-state">正在准备特雷森舞台…</div>
 
     <!-- ==================== 1 & 2. LOBBY: SOLO ==================== -->
-    <section v-else-if="screen === 'lobby' && tab === 'solo'" class="bg-lobby-grid">
+    <section v-else-if="screen === 'lobby' && tab === 'solo'" class="bg-lobby-grid" :class="{ 'no-stage': !hasStage }">
       <div class="bg-console-card">
         <div class="bg-console-head">
           <div class="bg-title-lockup">
@@ -158,11 +168,8 @@ export const component = {
       </div>
 
       <!-- 3D Companion Showcase Stage -->
-      <aside class="bg-oshi-stage">
+      <aside class="bg-oshi-stage" v-show="hasStage">
         <div class="bg-stage-ring" :style="{ '--oshi-color': activePetInfo.main }" aria-hidden="true"></div>
-        <button v-if="!lobbyActorReady && lobbyCompanion" type="button" class="bg-companion-first" aria-label="和伴跑角色互动" @click="greetCompanion">
-          <img :key="frameReaction" :class="{ greeting: frameReaction > 0 }" :src="companionFrame(lobbyCompanion)" alt="">
-        </button>
         <div ref="lobbyPetEl" class="bg-pet-canvas"></div>
       </aside>
     </section>
@@ -304,10 +311,7 @@ export const component = {
 
         <div class="bg-honor-scene">
           <div class="bg-honor-backdrop-text" aria-hidden="true">{{ highestRankLevel }}</div>
-          <div v-if="!trophyReady && showcaseCharacterId" class="bg-honor-fallback">
-            <img :src="companionFrame(showcaseCharacterId)" :alt="charName(showcaseCharacterId)">
-          </div>
-          <div ref="trophyStageEl" class="bg-trophy-canvas" :style="{ visibility: trophyReady ? 'visible' : 'hidden' }"></div>
+          <div ref="trophyStageEl" class="bg-trophy-canvas"></div>
 
           <div v-if="activeAchievement" class="bg-honor-callout" :class="{ unlocked: activeAchievement.unlocked }">
             <span class="bg-honor-callout-tag">{{ activeAchievement.unlocked ? '已达成' : '进行中' }}</span>
@@ -319,7 +323,7 @@ export const component = {
         <div v-if="showcaseCharacters.length > 1" class="bg-honor-roster" aria-label="切换展台角色">
           <button v-for="cid in showcaseCharacters" :key="cid" type="button"
             class="bg-roster-chip" :class="{ active: showcaseCharacterId === cid }"
-            @click="selectShowcaseCharacter(cid)">
+            @pointerenter="preloadCharacter(cid)" @focus="preloadCharacter(cid)" @click="selectShowcaseCharacter(cid)">
             <img v-if="charInfo(cid)?.av" :src="charInfo(cid).av" :alt="charName(cid)">
             <span>{{ charName(cid) }}</span>
           </button>
@@ -355,16 +359,11 @@ export const component = {
 
     <!-- ==================== 6 & 16. ACTIVE ARENA (SOLO) ==================== -->
     <section v-else-if="screen === 'arena' && run && displayQuestion" class="bg-arena-shell" :class="{ 'is-finish-mode': phase === 'finish' }">
-      <!-- Authentic Turf Racecourse Progress Strip -->
-      <div class="bg-solo-track" :class="{ 'is-finished': phase === 'finish' }" :aria-label="'已答 ' + roundHistory.length + ' 题'">
-        <div :key="race.start" class="bg-turf-strip">
-          <div class="bg-turf-rail top" aria-hidden="true"></div>
-          <div class="bg-turf-rail bottom" aria-hidden="true"></div>
-          <div class="bg-turf-goal-line" aria-hidden="true"><span>GOAL</span></div>
-          <span v-for="mark in race.marks" :key="mark.label" class="bg-milepost" :class="{ major: mark.label % 5 === 0 }" :style="{ left: mark.position + '%' }">{{ mark.label }}</span>
-          <div class="bg-track-runner" :style="{ left: race.percent + '%' }">
-            <img :key="roundHistory.length" :class="{ stumble: lastReveal && !lastReveal.correct, stride: lastReveal?.correct }" :src="companionFrame(lobbyCompanion)" alt="">
-          </div>
+      <div class="bg-solo-track" :aria-label="'已答 ' + roundHistory.length + ' 题'">
+        <div class="bg-turf-strip" :key="race.start">
+          <div class="bg-lap-progress" :style="{ width: race.percent + '%' }"></div>
+          <i v-for="mark in race.marks" :key="mark.label" class="bg-milepost" :style="{ left: mark.position + '%' }"></i>
+          <span class="bg-position" :style="{ left: race.percent + '%' }"></span>
         </div>
         <strong class="bg-track-count num">{{ roundHistory.length }}{{ run.config.play === 'challenge' ? '题' : ' / ' + race.total }}</strong>
       </div>
@@ -377,10 +376,7 @@ export const component = {
           <h2>GOAL IN</h2>
         </div>
         <aside class="bg-finish-canvas-seat">
-          <div ref="arenaPetEl" class="bg-pet-canvas" :style="{ opacity: pendingPortraits.length ? 0 : 1 }"></div>
-          <div v-if="pendingPortraits.length" class="bg-pet-portraits">
-            <img v-for="ch in pendingPortraits" :key="ch.id" :src="companionFrame(ch.id)" alt="">
-          </div>
+          <div ref="arenaPetEl" class="bg-pet-canvas"></div>
         </aside>
         <div class="bg-finish-actions">
           <button type="button" class="bg-btn-primary" @click="showFinishedResult">跳过冲线 · 进入答题复盘</button>
@@ -389,7 +385,7 @@ export const component = {
 
       <!-- Normal Listen / Reveal Arena -->
       <template v-else>
-        <div class="bg-arena-upper">
+        <div class="bg-arena-upper" :class="{ 'no-stage': !hasStage }">
           <div class="bg-stage-deck" :class="{ 'is-reveal': phase === 'reveal', 'is-hit': phase === 'reveal' && lastReveal?.correct, 'is-miss': phase === 'reveal' && lastReveal && !lastReveal.correct }">
             <div v-if="judgeBurst" class="bg-burst" :class="'g-' + judgeBurst.grade.toLowerCase()">
               <span class="bg-burst-grade">{{ judgeBurst.grade }}</span>
@@ -399,7 +395,7 @@ export const component = {
             <!-- LISTENING -->
             <div v-if="phase !== 'reveal'" class="bg-deck-listen">
               <div class="bg-disc-ring" :class="{ urgent: !run.practice && isUrgent, practice: run.practice }" :style="{ '--p': run.practice ? Math.round(listenProgress * 100) : timeProgressPct }">
-                <div class="bg-disc" :class="{ spinning: !audioLoading && !audioEnded && !audioPaused }">
+                <div class="bg-disc">
                   <div class="bg-disc-core">
                     <strong class="num">
                       {{ audioLoading ? '…' : run.practice ? (Math.floor(audioPositionSec) + 's') : remainingSec.toFixed(1) }}
@@ -521,11 +517,8 @@ export const component = {
           </div>
 
           <!-- Dedicated 3D Companion Seat -->
-          <aside class="bg-arena-pet">
-            <div ref="arenaPetEl" class="bg-pet-canvas" :style="{ opacity: pendingPortraits.length ? 0 : 1 }"></div>
-            <div v-if="pendingPortraits.length" class="bg-pet-portraits">
-              <img v-for="ch in pendingPortraits" :key="ch.id" :src="companionFrame(ch.id)" alt="">
-            </div>
+          <aside class="bg-arena-pet" v-show="hasStage">
+            <div ref="arenaPetEl" class="bg-pet-canvas"></div>
           </aside>
         </div>
 
@@ -681,6 +674,7 @@ export const component = {
 
           <!-- RACING TURF LANES (Authentic Grass + JRA Margins!) -->
           <div v-else class="bg-turf">
+            <canvas v-if="roomState.phase === 'playing'" ref="vizCanvasEl" class="bg-viz-canvas bg-room-spectrum"></canvas>
             <div class="bg-turf-ruler num"><span>START</span><span>{{ Math.round(roomState.goalMeters / 2) }} m</span><span>GOAL · {{ roomState.goalMeters }} m</span></div>
             <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="lane.id" class="bg-turf-lane" :class="{ spurt: lane.spurt }">
               <div class="bg-turf-person">
@@ -689,9 +683,7 @@ export const component = {
               </div>
               <div class="bg-turf-track">
                 <div class="bg-turf-bar" :style="{ width: Math.min(100, Math.max(0, (lane.meters / Math.max(1, roomState.goalMeters || roomState.roundCount * 240)) * 100)) + '%' }">
-                  <span class="bg-turf-runner"><img v-if="lane.characterId" :key="roomState.lastRound?.round || 0"
-                    :class="{ stride: lane.deltaMeters > 0, stumble: roomState.lastRound?.outcomes.some(o => o.id === lane.id && !o.correct && !o.rejection) }"
-                    :src="companionFrame(lane.characterId)" alt=""></span>
+                  <span class="bg-turf-runner" :class="{ stride: lane.deltaMeters > 220 }"></span>
                 </div>
               </div>
               <div class="bg-turf-stat num">

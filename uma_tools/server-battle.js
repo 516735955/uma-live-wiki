@@ -225,6 +225,7 @@ function createService(options) {
       elapsedMs: run.elapsedMs, correctElapsedMs: run.correctElapsedMs,
       livesLeft: run.lives, ranked: run.ranked, practice: run.practice, status: run.done ? 'finished' : 'running',
       question: run.done ? null : run.round.public, lastResult: run.lastResult ?? null,
+      stageCandidates: run.done ? [] : run.round.question.stageCandidates,
       nextPrefetch: run.prefetch ? {
         audioTokens: run.prefetch.public.audioTokens, okeToken: run.prefetch.public.okeToken ?? null,
       } : null,

@@ -15,20 +15,6 @@ export const EXPRESSIONS = [
 ];
 
 const clipCache = new Map();
-let sharedTurfTexture = null;
-
-function getTurfTexture() {
-  if (sharedTurfTexture) return sharedTurfTexture;
-  const loader = new THREE.TextureLoader();
-  const tex = loader.load('/uma_tools/img/battle/track/turf_diff.jpg');
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2.4, 8);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  sharedTurfTexture = tex;
-  return tex;
-}
-
 function createGoalBoardTexture() {
   const c = document.createElement('canvas');
   c.width = 256;
@@ -109,7 +95,7 @@ function disposeObject(root) {
     for (const mat of mats) {
       if (!mat) continue;
       for (const key of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap']) {
-        if (mat[key] && mat[key] !== sharedTurfTexture) mat[key]?.dispose?.();
+        mat[key]?.dispose?.();
       }
       mat.dispose();
     }
@@ -163,6 +149,7 @@ export class BattleStage3D {
     this.readyPoseUntil = 0;
     this.energy = 0;
     this.loader = new GLTFLoader();
+    this.preloaded = new Map();
     this.clock = new THREE.Clock();
     this.loadSeq = 0;
     this.finishTrack = null;
@@ -238,15 +225,14 @@ export class BattleStage3D {
     const group = new THREE.Group();
     group.visible = false;
 
-    const turfTex = getTurfTexture();
-    const turfMat = new THREE.MeshLambertMaterial({ map: turfTex, color: 0xd8f5dc });
+    const turfMat = new THREE.MeshLambertMaterial({ color: 0xd3eceb });
     const turf = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 20), turfMat);
     turf.rotation.x = -Math.PI / 2;
     turf.position.set(0, -0.01, -3);
     group.add(turf);
 
-    // Subtle mowed lawn stripes
-    const stripeMat = new THREE.MeshBasicMaterial({ color: 0x0f5c32, transparent: true, opacity: 0.14, depthWrite: false });
+    // Track markings
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0x398e99, transparent: true, opacity: 0.14, depthWrite: false });
     const stripes = new THREE.Group();
     for (let i = -8; i <= 6; i += 2) {
       const strip = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.9), stripeMat);
@@ -338,11 +324,12 @@ export class BattleStage3D {
     group.add(confettiGroup);
 
     this.scene.add(group);
-    this.finishTrack = { group, turfTex, turfMat, stripes, posts, gate, tape, confetti };
+    this.finishTrack = { group, turfMat, stripes, posts, gate, tape, confetti };
     return this.finishTrack;
   }
 
   setFinishTrack(active, { dark = false } = {}) {
+    if (!active && !this.finishTrack) return;
     const track = this.buildFinishTrack();
     this.finishState.active = Boolean(active);
     this.finishState.elapsed = 0;
@@ -350,7 +337,7 @@ export class BattleStage3D {
     track.group.visible = Boolean(active);
     this.shadowDisc.visible = !active;
     if (active) {
-      track.turfMat.color.setHex(dark ? 0x72b38a : 0xd8f5dc);
+      track.turfMat.color.setHex(dark ? 0x324964 : 0xd3eceb);
       track.gate.position.z = -5.2;
       track.tape.visible = true;
       track.tape.material.opacity = 0.92;
@@ -393,7 +380,7 @@ export class BattleStage3D {
     newContainer.innerHTML = '';
     newContainer.appendChild(this.renderer.domElement);
     if (window.ResizeObserver) {
-      this.resizeObserver = new ResizeObserver(() => this.resize());
+      this.resizeObserver = new ResizeObserver(() => requestAnimationFrame(() => this.resize()));
       this.resizeObserver.observe(newContainer);
     }
     this.visibilityObserver?.disconnect();
@@ -404,7 +391,10 @@ export class BattleStage3D {
       });
       this.visibilityObserver.observe(newContainer);
     }
+    this.visible = newContainer.isConnected;
     this.resize();
+    if (!this.raf) this.animate();
+    else this.renderer.render(this.scene, this.camera);
   }
 
   resize() {
@@ -427,10 +417,33 @@ export class BattleStage3D {
   }
 
   async parseGlbUrl(url) {
-    const buffer = await loadBattleAsset(url);
+    const buffer = await loadBattleAsset(url, { signal: AbortSignal.timeout(12000) });
     return new Promise((resolve, reject) => {
       this.loader.parse(buffer, '', resolve, reject);
     });
+  }
+
+  // A prepared scene has one owner. Mounting consumes it without cloning a skeleton.
+  preload(url) {
+    if (!url || this.disposed || this.preloaded.has(url) ||
+        this.actors.some(actor => actor.url === url)) return;
+    const task = this.parseGlbUrl(url).catch(() => {
+      if (this.preloaded.get(url) === task) this.preloaded.delete(url);
+      return null;
+    });
+    this.preloaded.set(url, task);
+    if (this.preloaded.size > 8) {
+      const oldest = this.preloaded.keys().next().value;
+      this.preloaded.get(oldest).then(model => disposeObject(model?.scene));
+      this.preloaded.delete(oldest);
+    }
+    return task;
+  }
+
+  async takeModel(url) {
+    const pending = this.preloaded.get(url);
+    this.preloaded.delete(url);
+    return (await pending) || this.parseGlbUrl(url);
   }
 
   async setActors(specs) {
@@ -445,7 +458,7 @@ export class BattleStage3D {
     }
     const loaded = await Promise.all(list.map(async (spec, index) => {
       try {
-        const [gltf] = await Promise.all([this.parseGlbUrl(spec.modelUrl), spec.animUrl && this.loadClip(spec.animUrl)]);
+        const [gltf] = await Promise.all([this.takeModel(spec.modelUrl), spec.animUrl && this.loadClip(spec.animUrl)]);
         if (this.disposed || seq !== this.loadSeq) { disposeObject(gltf.scene); return null; }
         const root = gltf.scene;
         const box = new THREE.Box3().setFromObject(root);
@@ -496,6 +509,7 @@ export class BattleStage3D {
         const mixer = new THREE.AnimationMixer(root);
         const limbs = ['Thigh_L', 'Thigh_R', 'Knee_L', 'Knee_R', 'Arm_L', 'Arm_R'].map(name => root.getObjectByName(name));
         const actor = {
+          url: spec.modelUrl,
           characterId: spec.characterId,
           limbs, previousPose: limbs.map(() => 0),
           id: spec.id || String(index),
@@ -525,6 +539,7 @@ export class BattleStage3D {
       for (const a of loaded) if (a) disposeObject(a.wrapper);
       return;
     }
+    if (list.length && !loaded.some(Boolean)) return;
     this.clearActors();
     this.actors = loaded.filter(Boolean);
     this.resize();
@@ -534,7 +549,7 @@ export class BattleStage3D {
 
   loadClip(url) {
     if (!clipCache.has(url)) {
-      clipCache.set(url, loadBattleAsset(url).then(parseUmac).catch(() => {
+      clipCache.set(url, loadBattleAsset(url, { signal: AbortSignal.timeout(6000) }).then(parseUmac).catch(() => {
         clipCache.delete(url);
         return null;
       }));
@@ -545,8 +560,9 @@ export class BattleStage3D {
   async applyAnimation(actor, animUrl) {
     if (!actor || !animUrl) return;
     try {
+      const ticket = actor.motionTicket = (actor.motionTicket || 0) + 1;
       const clip = await this.loadClip(animUrl);
-      if (!clip || this.disposed) return;
+      if (!clip || this.disposed || actor.motionTicket !== ticket) return;
       actor.action?.fadeOut(0.2);
       actor.action = actor.mixer.clipAction(clip);
       actor.action.reset().fadeIn(0.2).play();
@@ -600,7 +616,6 @@ export class BattleStage3D {
       const slowMo = (e > 0.96 && e < 1.38) ? 0.24 : e >= 1.38 ? 0.45 : 1.0;
       dt = rawDt * slowMo;
       const speed = e < 1.35 ? 6.2 * slowMo : Math.max(0.4, (2.2 - e) * 2.4);
-      this.finishTrack.turfTex.offset.y -= speed * rawDt * 0.42;
       this.finishTrack.posts.position.z = ((this.finishTrack.posts.position.z + speed * rawDt) % 1.6);
       this.finishTrack.stripes.position.z = ((this.finishTrack.stripes.position.z + speed * rawDt) % 2.0);
       this.finishTrack.gate.position.z = Math.min(2.6, this.finishTrack.gate.position.z + speed * rawDt * 0.88);
@@ -681,6 +696,8 @@ export class BattleStage3D {
 
   dispose() {
     this.disposed = true;
+    for (const model of this.preloaded.values()) model.then(value => disposeObject(value?.scene));
+    this.preloaded.clear();
     cancelAnimationFrame(this.raf);
     this.resizeObserver?.disconnect();
     this.visibilityObserver?.disconnect();

@@ -87,6 +87,8 @@ function commonWindows(rows, seconds, minimum) {
 
 function createDeck(rows, config, extraAnswers = []) {
   const answers = [...new Map([...extraAnswers, ...rows.map(({ id, label }) => ({ id, label }))].map(a => [a.id, a])).values()];
+  const songCasts = new Map(config.mode === 'song' && config.answerMode === 'choice'
+    ? rows.map(row => [row.id, [...new Set(row.detail?.character_ids ?? [])]]) : []);
   const songOptions = new Map(config.mode === 'song' && config.answerMode === 'choice' ?
     rows.map(row => [row.id, songAnswer(row)]) : []);
   const need = config.mode === 'chara-solo' && config.play === 'race' ? 2 : 1;
@@ -142,8 +144,12 @@ function createDeck(rows, config, extraAnswers = []) {
       ...fallbackDistractors.slice(0, Math.max(0, 4 - correct.length - distractors.length)),
     ]) : [];
     const publicOptions = config.mode === 'song' ? options.map(option => songOptions.get(option.id) ?? option) : options;
+    // Preload the same number of performers per visible option, regardless of the answer.
+    const casts = new Map(options.map(({ id }) => [id, shuffle([...(songCasts.get(id) || [])]).slice(0, 2)]));
     return {
       id: randomUUID(), picked, correct, ...window,
+      stageSingers: songCasts.size ? casts.get(correct[0].id) : undefined,
+      stageCandidates: songCasts.size ? [...new Set([...casts.values()].flat())] : options.map(option => option.id),
       options: publicOptions,
     };
   };

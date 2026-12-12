@@ -151,14 +151,3 @@ select {
   font: inherit;
   color: inherit;
 }
-
-.bg-boot-msg {
-  height: 100dvh;
-  margin: 0;
-  display: grid;
-  place-items: center;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-2);
-}

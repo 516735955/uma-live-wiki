@@ -760,6 +760,7 @@ async function testPrefetch() {
   tick(130_000);
   const who = client();
   let run = await who.request('solo/start', { mode: 'chara-solo', timeLimit: 2 });
+  assert.deepEqual(run.stageCandidates, run.question.options.map(item => item.id));
   assert.deepEqual(Object.keys(run.nextPrefetch).sort(), ['audioTokens', 'okeToken']);
   const next = run.nextPrefetch.audioTokens[0];
   assert.notEqual(next, run.question.audioToken);
@@ -793,6 +794,7 @@ async function testPracticeStreams(recordedSongs) {
   assert.equal(practice.practice, true);
   assert.equal(practice.ranked, false);
   assert.equal(practice.nextPrefetch, null);
+  assert.deepEqual(practice.stageCandidates, []);
   const ranked = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 10 });
   assert.equal(ranked.ranked, true);
   const chorus = await who.request('solo/start', { mode: 'chara-solo', play: 'race', timeLimit: 0 });
