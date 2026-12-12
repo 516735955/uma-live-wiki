@@ -66,6 +66,8 @@ async function main() {
     assert(remoteImage('https://www.81produce.co.jp/images/photo.jpg'));
     assert(remoteImage('https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/2026/01/cover.jpg'));
     assert(remoteImage('https://prd-info-umamusume.akamaized.net/announce/1/Header/cover.webp'));
+    assert(remoteImage('https://p1.music.126.net/m0ADQzPiorf5Kr6RdwBN8g==/109951171007125463.jpg'));
+    assert(!remoteImage('https://p1.music.126.net/other.jpg'));
     assert(!remoteImage('https://example.com/photo.jpg'));
     assert(!remoteImage('https://www.81produce.co.jp:8080/photo.jpg'));
     assert(!remoteImage('https://www.81produce.co.jp/page.html'));

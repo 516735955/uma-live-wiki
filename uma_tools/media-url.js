@@ -14,7 +14,7 @@
       const eventCover = target.hostname === 'eventernote.s3.amazonaws.com' &&
         /^\/images\/events\/\d+_[a-z0-9]+\.(?:png|jpe?g|webp)$/i.test(target.pathname);
       return target.protocol === 'https:' && !target.username && !target.password && !target.port &&
-        (eventCover || (remoteHosts.has(target.hostname) && /\.(?:png|jpe?g|webp|gif)$/i.test(target.pathname))) ? target : null;
+        (eventCover || (target.hostname === 'p1.music.126.net' && /^\/[A-Za-z0-9_-]{22}==\/\d+\.jpg$/.test(target.pathname)) || (remoteHosts.has(target.hostname) && /\.(?:png|jpe?g|webp|gif)$/i.test(target.pathname))) ? target : null;
     } catch (_) { return null; }
   }
   function url(value) {
