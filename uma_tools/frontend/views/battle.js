@@ -1,3 +1,4 @@
+import { playerPanels } from '/uma_tools/frontend/battle/player-view.js';
 import { useBattleController } from '/uma_tools/frontend/battle/battle-controller.js';
 import { BattleRelations } from '/uma_tools/frontend/battle/relations.js';
 
@@ -27,7 +28,7 @@ export const component = {
     return ctrl;
   },
   template: `
-<div class="bg-app" :style="{ '--game-height': (screen === 'arena' || screen === 'room') ? viewportHeight : null }" :class="{ 'is-arena': screen === 'arena', 'is-finish': phase === 'finish' || roomFinishIntro }">
+<div class="bg-app" :style="{ ...player.colors, '--game-height': (screen === 'arena' || screen === 'room') ? viewportHeight : null }" :class="{ 'is-arena': screen === 'arena', 'is-finish': phase === 'finish' || roomFinishIntro }">
   <!-- Decorative race rails behind the active view -->
   <div class="bg-editorial-bg" aria-hidden="true"></div>
 
@@ -82,8 +83,8 @@ export const component = {
   </header>
 
   <div v-if="stageProgress < 100" class="bg-stage-loading" role="status">
-    <strong>听音大作战</strong>
-    <progress max="100" :value="stageProgress" aria-label="舞台准备进度"></progress>
+    <div class="shoe-loader" :style="{'--fill':stageProgress+'%'}"><img src="/uma_tools/img/battle/mark.svg" alt=""></div>
+    <strong>托雷纳听音挑战</strong>
     <strong class="num">{{ stageProgress }}%</strong>
   </div>
   <div v-else-if="stageError" class="bg-alert" role="alert">
@@ -97,12 +98,17 @@ export const component = {
     <button v-else type="button" @click="errorMsg = ''">关闭</button>
   </div>
 
+  ${playerPanels}
   <!-- Nickname / Login Modal -->
   <div v-if="nicknamePrompt" class="bg-modal-mask" @click.self="closeNicknameModal">
     <div class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="game-nickname-title">
       <div class="bg-modal-head">
         <h3 id="game-nickname-title">游戏昵称</h3>
         <button type="button" class="bg-icon-btn is-sm" aria-label="关闭" @click="closeNicknameModal">✕</button>
+      </div>
+      <div v-if="player.account" class="player-actions">
+        <button class="bg-btn-soft" @click="player.card()">我的名片</button>
+        <button class="bg-btn-soft" @click="player.recent()">历史战绩</button>
       </div>
       <input class="bg-input" :disabled="savingNickname" v-model="nicknameDraft" aria-label="游戏昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="16" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keydown.enter.prevent="!$event.isComposing && $event.keyCode !== 229 && confirmNickname()">
       <p v-if="nicknameError" class="bg-modal-error" role="alert">{{ nicknameError }}</p>
@@ -120,11 +126,8 @@ export const component = {
     <!-- ==================== 1 & 2. LOBBY: SOLO ==================== -->
     <section v-else-if="screen === 'lobby' && tab === 'solo'" class="bg-lobby-grid" :class="{ 'no-stage': !hasStage }">
       <div class="bg-title-lockup">
-        <svg class="bg-beat-mark" aria-hidden="true" viewBox="0 0 54 44" fill="none">
-          <path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M5 20v7m10-16v22M25 5v34m10-23v15m10-12v5"/>
-          <path fill="#ffb43c" d="M44 0l3 6 7 2-7 2-3 6-2-6-7-2 7-2z"/>
-        </svg>
-        <h1 class="bg-lobby-title">听音<span>大作战</span></h1>
+        <img class="bg-beat-mark" src="/uma_tools/img/battle/mark.svg" alt="">
+        <h1 class="bg-lobby-title">托雷纳<span>听音挑战</span></h1>
       </div>
       <div class="bg-console-card">
         <div class="bg-console-head">
@@ -139,6 +142,7 @@ export const component = {
           <button type="button" :class="{ active: charaSource === 'chara-voice' }" @click="charaSource = 'chara-voice'; if (soloCfg.play === 'race') soloCfg.play = 'standard'; reactLobbyPanel()">听角色语音</button>
         </div>
 
+        <div v-else class="bg-source-pills pool-size"><i></i>{{activePoolCount}} 首歌曲<i></i></div>
         <div class="bg-play-row" :class="{ 'is-three': track === 'chara' && charaSource === 'chara-solo' }">
           <button type="button" class="bg-play-card" :class="{ active: soloCfg.play === 'standard' }" @click="soloCfg.play = 'standard'; reactLobbyPanel()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 21V4c6-5 10 4 16 0v11c-6 4-10-5-16 0"/></svg>常规赛</button>
           <button type="button" class="bg-play-card" :class="{ active: soloCfg.play === 'challenge' }" @click="soloCfg.play = 'challenge'; reactLobbyPanel()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v4q0 8-6 8T6 7zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v6m-5 0h10"/></svg>挑战赛</button>
@@ -182,11 +186,16 @@ export const component = {
       <!-- 3D Companion Showcase Stage -->
       <aside class="bg-oshi-stage" v-show="hasStage" :aria-label="activePetInfo.name">
         <div ref="lobbyPetEl" class="bg-pet-canvas"></div>
+        <button class="wear" v-if="outfits(lobbyCompanion).length>1" @click="player.panel='outfit'">换装</button>
       </aside>
     </section>
 
     <!-- ==================== LOBBY: MULTIPLAYER ==================== -->
-    <section v-else-if="screen === 'lobby' && tab === 'multi'" class="bg-multi-grid">
+    <section v-else-if="screen === 'lobby' && tab === 'multi'" class="bg-multi-grid" :data-panel="multiPanel">
+      <nav class="bg-seg room-tabs">
+        <button @click="multiPanel='create'" :class="{active:multiPanel==='create'}">创建房间</button>
+        <button @click="multiPanel='join'" :class="{active:multiPanel==='join'}">加入房间</button>
+      </nav>
       <div class="bg-panel">
         <div class="bg-panel-head">
           <div>
@@ -218,6 +227,11 @@ export const component = {
               <button v-for="sec in roomTimeLimits" :key="sec" type="button" :class="{ active: roomCreate.timeLimit === sec }" @click="roomCreate.timeLimit = sec">{{ sec }}秒</button>
             </div>
           </div>
+        </div>
+        <div class="race-entry">
+          <img v-if="player.oshi" :src="player.art(player.oshi)" alt="">
+          <b>{{player.name}}</b>
+          <span>{{player.titleOf({...roomCreate,mode:activeMode})}}</span>
         </div>
         <button type="button" class="bg-btn-primary bg-launch-cta" :disabled="roomBusy" @click="createRaceRoom">创建冲线赛房间</button>
       </div>
@@ -260,6 +274,10 @@ export const component = {
             <button type="button" :class="{ active: rankQuery.mode === 'chara-voice' }" @click="rankQuery.mode = 'chara-voice'; if (rankQuery.play === 'race') rankQuery.play = 'standard'; loadLeaderboard()">语音</button>
             <button type="button" :class="{ active: rankQuery.mode === 'song' }" @click="rankQuery.mode = 'song'; if (rankQuery.play === 'race') rankQuery.play = 'standard'; loadLeaderboard()">歌曲</button>
           </div>
+          <button class="rank-toggle" @click="rankFiltersOpen=!rankFiltersOpen" :aria-expanded="rankFiltersOpen">
+            {{player.titleOf(rankQuery).split(' · ').slice(1).join(' · ')}} · {{rankQuery.play==='challenge'?rankQuery.lives+'命':rankQuery.count+'题'}} {{rankFiltersOpen?'⌃':'⌄'}}
+          </button>
+          <div class="rank-details" :class="{open:rankFiltersOpen}">
           <div class="bg-seg">
             <button type="button" :class="{ active: rankQuery.play === 'standard' }" @click="rankQuery.play = 'standard'; loadLeaderboard()">常规赛</button>
             <button type="button" :class="{ active: rankQuery.play === 'challenge' }" @click="rankQuery.play = 'challenge'; loadLeaderboard()">挑战赛</button>
@@ -278,6 +296,7 @@ export const component = {
             <button type="button" :class="{ active: rankQuery.answerMode === 'choice' }" @click="rankQuery.answerMode = 'choice'; loadLeaderboard()">四选一</button>
             <button type="button" :class="{ active: rankQuery.answerMode === 'blind' }" @click="rankQuery.answerMode = 'blind'; loadLeaderboard()">盲选</button>
           </div>
+          </div>
         </div>
       </div>
       <div class="bg-scroll-body">
@@ -289,7 +308,9 @@ export const component = {
           <tbody>
             <tr v-for="row in rankRows" :key="row.rank">
               <td class="num"><strong :class="'rank-top-' + row.rank">#{{ row.rank }}</strong></td>
-              <td class="bg-ellipsis">{{ row.nickname }}</td>
+              <td><button class="rank-player" :disabled="!row.card" @click="player.card(row.card)">
+                <img v-if="row.card?.oshi" :src="player.art(row.card.oshi)" loading="lazy" alt=""><b>{{row.nickname}}</b>
+              </button></td>
               <td class="num"><strong>{{ row.correct }}/{{ row.played }}</strong></td>
               <td class="num">{{ row.score }}</td>
               <td class="num">{{ (row.elapsedMs / 1000).toFixed(2) }}秒</td>
@@ -302,11 +323,11 @@ export const component = {
     <!-- ==================== 12. HONOR SHOWCASE (SINGLE PROTAGONIST + ACHIEVEMENT INTERACTION) ==================== -->
     <section v-else-if="screen === 'lobby' && tab === 'achievements'" class="bg-honor-layout">
       <div class="bg-honor-stage-card">
-        <div class="bg-honor-header">
+        <div v-if="player.account" class="bg-honor-header">
           <div class="bg-honor-rank-wrap">
             <img class="bg-trophy-rank" :key="activeAchievement?.id" :class="{ 'is-lit': activeAchievement?.unlocked }" :src="rankIconFor(highestRankLevel)" :alt="highestRankLevel">
             <div>
-              <strong class="bg-honor-name">{{ charName(showcaseCharacterId) || '特雷森荣誉展台' }}</strong>
+              <strong class="bg-honor-name">{{ player.name }}</strong>
             </div>
           </div>
           <div class="bg-honor-counter">
@@ -315,21 +336,22 @@ export const component = {
           </div>
         </div>
 
-        <div class="bg-honor-scene" :class="{ 'is-celebrating': activeAchievement?.unlocked }">
-          <div class="bg-honor-backdrop-text" aria-hidden="true">{{ highestRankLevel }}</div>
+        <div class="bg-honor-header" v-else>
+          <h2>特雷森荣誉展台</h2><button class="bg-btn-soft" @click="openSiteLogin">登录</button>
+        </div>
+        <div v-if="hasStage" class="bg-honor-scene" :class="{ 'is-celebrating': activeAchievement?.unlocked }">
+          <div v-if="player.account" class="bg-honor-backdrop-text" aria-hidden="true">{{ highestRankLevel }}</div>
           <div ref="trophyStageEl" class="bg-trophy-canvas"></div>
 
-          <div v-if="activeAchievement" class="bg-honor-callout" :class="{ unlocked: activeAchievement.unlocked }">
-            <strong>{{ activeAchievement.name }}</strong>
-          </div>
         </div>
-
-        <div v-if="showcaseCharacters.length > 1" class="bg-honor-roster" aria-label="切换展台角色">
-          <button v-for="cid in showcaseCharacters" :key="cid" type="button"
-            class="bg-roster-chip" :class="{ active: showcaseCharacterId === cid }"
-            @pointerenter="preloadCharacter(cid)" @focus="preloadCharacter(cid)" @click="selectShowcaseCharacter(cid)">
-            <img v-if="charInfo(cid)?.av" :src="charInfo(cid).av" :alt="charName(cid)">
-            <span>{{ charName(cid) }}</span>
+        <div v-else class="bg-honor-scene"><img style="height:100%;max-width:100%;object-fit:contain" :src="player.art(player.oshi)" alt=""></div>
+        <div v-if="hasStage" class="show-controls">
+          <button @click="player.panel='roster'"><img :src="charInfo(showcaseCharacterId)?.av" alt="">{{charName(showcaseCharacterId)}}　⌄</button>
+          <button v-if="outfits(showcaseCharacterId).length>1" @click="player.panel='outfit'">换装</button>
+        </div>
+        <div class="collection" v-if="player.account && player.featured.length">
+          <button v-for="id in player.featured" :key="id" @click="player.badge=achievementList.find(a=>a.id===id);player.panel='badge'">
+            <img src="/uma_tools/img/battle/cup.svg" alt="">{{player.badgeName(id)}}
           </button>
         </div>
       </div>
@@ -337,25 +359,28 @@ export const component = {
       <div class="bg-panel bg-scroll-panel bg-honor-list-panel">
         <div class="bg-honor-filter-bar">
           <div class="bg-seg">
-            <button type="button" :class="{ active: achFilter === 'all' }" @click="achFilter = 'all'">全部</button>
-            <button type="button" :class="{ active: achFilter === 'unlocked' }" @click="achFilter = 'unlocked'">已解锁</button>
-            <button type="button" :class="{ active: achFilter === 'locked' }" @click="achFilter = 'locked'">未解锁</button>
+            <button type="button" :class="{ active: achFilter === 'all' }" aria-label="全部类别" @click="achFilter = 'all'">全部</button>
             <button type="button" :class="{ active: achFilter === 'listening' }" @click="achFilter = 'listening'">听音成就</button>
             <button type="button" :class="{ active: achFilter === 'race' }" @click="achFilter = 'race'">竞速成就</button>
             <button type="button" :class="{ active: achFilter === 'room' }" @click="achFilter = 'room'">联机成就</button>
           </div>
+          <select v-if="player.account" aria-label="解锁状态" v-model="achStatus">
+            <option value="all">全部状态</option><option value="unlocked">已解锁</option><option value="locked">未解锁</option>
+          </select>
         </div>
         <div class="bg-scroll-body">
+          <div v-if="!filteredAchievements.length" class="bg-empty">暂无成就</div>
           <div class="bg-ach-grid">
             <button v-for="a in filteredAchievements" :key="a.id" type="button"
               class="bg-ach-card" :class="{ unlocked: a.unlocked, fun: a.kind === 'fun', selected: activeAchievement?.id === a.id }"
-              @click="reactTrophyAchievement(a)">
+              @click="reactTrophyAchievement(a);player.badge=a;player.panel='badge'">
+              <img class="cup" src="/uma_tools/img/battle/cup.svg" alt="">
               <div class="bg-ach-top">
                 <strong class="bg-ellipsis">{{ a.name }}</strong>
-                <span class="num">{{ a.progress }}/{{ a.target }}</span>
+                <span v-if="player.account" class="num">{{ a.progress }}/{{ a.target }}</span>
               </div>
               <p class="bg-ach-desc">{{ a.desc }}</p>
-              <div class="bg-ach-bar"><i :style="{ width: Math.min(100, (a.progress / a.target) * 100) + '%' }"></i></div>
+              <div v-if="player.account" class="bg-ach-bar"><i :style="{ width: Math.min(100, (a.progress / a.target) * 100) + '%' }"></i></div>
             </button>
           </div>
         </div>
@@ -599,6 +624,7 @@ export const component = {
               </div>
             </div>
             <div class="bg-result-actions">
+              <button class="bg-btn-soft" @click="player.share('match',player.roomMatch())">分享</button>
               <button type="button" class="bg-btn-primary" @click="sendRoomAction('leave')">返回大厅</button>
             </div>
           </div>
@@ -662,7 +688,8 @@ export const component = {
             <strong v-if="roomReveal" class="bg-room-verdict">本题揭晓</strong>
             <strong v-else-if="!roomLive && roomState.status === 'running'">正在入闸…</strong>
             <div class="bg-room-btns">
-              <button type="button" class="bg-btn-soft is-xs" @click="copyRoomInvite">复制邀请链接</button>
+              <button type="button" class="bg-btn-soft is-xs" @click="copyRoomInvite">复制房间号</button>
+              <button type="button" class="bg-btn-soft is-xs" @click="player.share('invite',roomState)">分享</button>
               <button v-if="isRoomSpectator" type="button" class="bg-btn-soft is-xs" @click="spectatorMuted = !spectatorMuted">{{ spectatorMuted ? '取消静音' : '观战静音' }}</button>
             </div>
           </div>
@@ -806,6 +833,7 @@ export const component = {
             </div>
           </div>
 
+          <p v-if="run.personalBest" class="record-flag">刷新个人最佳</p>
           <p v-if="!run.practice && !run.ranked" class="bg-practice-note">本局未计入排行</p>
 
           <div class="bg-wordle-blocks">
@@ -817,8 +845,7 @@ export const component = {
           <div v-if="finishError" class="bg-empty">{{ finishError }} <button type="button" class="bg-link-btn" @click="finalizeSoloRun">重试结算</button></div>
           <button type="button" class="bg-btn-primary" :disabled="busy" @click="startSoloGame">{{ busy ? '正在入闸…' : '再来一局' }}</button>
           <div class="bg-result-sub-btns">
-            <button type="button" class="bg-btn-soft" @click="exportCurrentResult">保存图片</button>
-            <button type="button" class="bg-btn-soft" @click="copyResultText">复制战绩</button>
+            <button type="button" class="bg-btn-soft" @click="player.share('match',resultSummary)">分享</button>
             <button type="button" class="bg-btn-soft" @click="exitSoloGame">返回大厅</button>
           </div>
         </div>

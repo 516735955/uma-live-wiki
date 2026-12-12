@@ -1,5 +1,4 @@
 import { retryDelay } from '/uma_tools/frontend/battle/api-client.js';
-import { evaluateAchievements } from '/uma_tools/frontend/battle/rating-and-achievements.js';
 
 const { ref, reactive, computed, watch } = Vue;
 
@@ -147,8 +146,8 @@ export function createRoomController({
     savingNickname.value = true;
     try {
       await identity.setNickname(value);
-    } catch {
-      nicknameError.value = '昵称未保存，请重试';
+    } catch (error) {
+      nicknameError.value = error.message || '该昵称不可用，请换一个。';
       return;
     } finally {
       savingNickname.value = false;
@@ -401,18 +400,14 @@ export function createRoomController({
       if (current === finishTicket) roomFinishIntro.value = false;
     }, delay);
   }
+  let lastFinished;
   function recordVisits(room) {
     const lane = room.lanes.find(p => p.id === room.clientId);
-    const stats = profile.stats || {};
-    if (lane?.role === 'spectator' && room.status === 'running' && !stats.viewedRooms?.includes(room.code)) {
-      identity.save({ stats: { ...stats, viewedRooms: [...(stats.viewedRooms || []), room.code].slice(-100), spectated: (stats.spectated || 0) + 1 } });
+    if (userIdentity.value.kind !== 'account' || !lane) return;
+    if (room.status === 'finished' && room.ranked && lastFinished !== lane.id) {
+      lastFinished = lane.id;
+      void identity.flush();
     }
-    if (room.status !== 'finished' || !room.ranked || lane?.role !== 'player' ||
-        room.roundHistory?.length !== room.roundCount || stats.finishedRooms?.includes(lane.id)) return;
-    const key = lane.place === 1 ? 'raceWins' : lane.meters === Math.min(...room.lanes.filter(p => p.role === 'player').map(p => p.meters)) ? 'lastPlaces' : '';
-    if (key && userIdentity.value.kind === 'guest') identity.save({ stats: { ...stats, [key]: (stats[key] || 0) + 1,
-      finishedRooms: [...(stats.finishedRooms || []), lane.id].slice(-100) } });
-    else if (userIdentity.value.kind === 'account') identity.flush();
   }
 
   function attachRoom(room) {
@@ -486,6 +481,15 @@ export function createRoomController({
     return true;
   }
 
+  function nameConflict(error, next) {
+    if (error.code !== 'nickname_unavailable' || userIdentity.value.kind !== 'guest') return false;
+    nicknameDraft.value = userIdentity.value.nickname;
+    nicknameError.value = '该昵称不可用，请换一个。';
+    nicknamePrompt.value = true;
+    pendingRoomAction = next;
+    return true;
+  }
+
   function createRaceRoom() {
     ensureIdentityThen(async () => {
       if (roomBusy.value || roomState.value) return;
@@ -504,12 +508,8 @@ export function createRoomController({
           avatarUrl: userIdentity.value.avatarUrl || '',
         });
         if (staleJoin(ticket, data)) return;
-        const nextStats = { ...profile.stats, roomsHosted: (profile.stats?.roomsHosted || 0) + 1 };
-        const evals = evaluateAchievements(nextStats, profile.achievements);
-        const achMap = Object.fromEntries(evals.map(a => [a.id, { progress: a.progress, unlocked: a.unlocked }]));
-        identity.save({ stats: nextStats, achievements: achMap });
         attachRoom(data);
-      } catch (e) { showToast(e.message || '创建赛局失败'); }
+      } catch (e) { if (!nameConflict(e, createRaceRoom)) showToast(e.message || '创建赛局失败'); }
       finally { roomBusy.value = false; }
     });
   }
@@ -531,7 +531,7 @@ export function createRoomController({
         });
         if (staleJoin(ticket, data)) return;
         attachRoom(data);
-      } catch (e) { showToast(e.message || '加入赛局失败'); }
+      } catch (e) { if (!nameConflict(e, () => joinRoomByCode(clean,spectate))) showToast(e.message || '加入赛局失败'); }
       finally { roomBusy.value = false; }
     });
   }
@@ -624,11 +624,11 @@ export function createRoomController({
 
   async function copyRoomInvite() {
     if (!roomState.value) return;
-    const url = `${location.origin}/zh-Hans/music/battle?room=${roomState.value.code}`;
+    const url = roomState.value.code;
     try {
       if (!navigator.clipboard?.writeText) throw new Error('clipboard_unavailable');
       await navigator.clipboard.writeText(url);
-      showToast(`已复制邀请链接（${roomState.value.code}）`);
+      showToast(`已复制房间号（${roomState.value.code}）`);
     } catch {
       showToast('复制失败，请手动复制房间码');
     }
@@ -650,6 +650,6 @@ export function createRoomController({
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, nicknameError, nicknamePrompt, savingNickname,
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
-    cancelJoin, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
+    cancelJoin, nameConflict, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish, dispose,
   };
 }

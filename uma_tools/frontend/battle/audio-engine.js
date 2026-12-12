@@ -119,15 +119,6 @@ function waitForMedia(element, event, ready, signal) {
 
 // Keep optional accompaniment in sync from the first sample without letting
 // a stalled music request consume the player's answer time.
-async function joinBacking(pending) {
-  if (!pending) return;
-  let timer;
-  try {
-    await Promise.race([pending, new Promise(resolve => { timer = setTimeout(resolve, 1800); })]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 export class BattleAudioEngine {
   constructor({ context, fetcher = globalThis.fetch?.bind(globalThis), maxBytes = 64 * 1024 * 1024,
@@ -189,7 +180,7 @@ export class BattleAudioEngine {
   }
 
   prefetch(urls) {
-    for (const url of urls) void this.load(url, true).catch(() => {});
+    for (const url of urls) void this.load(url, true, 'low').catch(() => {});
   }
 
   async prepare({ tracks, oke, seconds, playToEnd }, onProgress) {
@@ -203,15 +194,14 @@ export class BattleAudioEngine {
       if (!entry || buffer.duration - offset < seconds - 0.02) throw new Error('试听片段不完整');
       if (this.cache.get(url) !== entry) throw new Error('试听需要重新准备');
     };
-    const backing = oke && loadTrack(oke).catch(() => null);
+    if (oke) void loadTrack(oke).catch(() => null);
     await Promise.all(tracks.map(async url => {
       await loadTrack(url);
       onProgress?.(++ready / tracks.length);
     }));
-    await joinBacking(backing);
   }
 
-  load(url, prefetch = false) {
+  load(url, prefetch = false, priority = 'high') {
     const cached = this.cache.get(url);
     if (cached?.pending || cached?.expires > Date.now()) {
       this.cache.delete(url);
@@ -230,7 +220,7 @@ export class BattleAudioEngine {
     }
     const timeout = setTimeout(() => controller.abort(), 12000);
     entry.promise = this.fetcher(prefetch ? url + '&prefetch=1' : url, {
-      credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+      priority, credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
     })
       .then(async response => {
         if (!response.ok) throw Object.assign(new Error('音频加载失败'), { status: response.status });
@@ -468,14 +458,14 @@ export class BattleAudioEngine {
         if (Math.abs(backing.currentTime - vocals[0].currentTime) > 0.05) backing.currentTime = vocals[0].currentTime;
         await backing.play();
       };
-      const backingReady = backing && prepareMedia(backing, tracks.length).then(async () => {
+      if (backing) void prepareMedia(backing, tracks.length).then(async () => {
         signal.throwIfAborted();
         playing.backingReady = true;
         mix();
         if (!vocals[0].paused) await startBacking();
       }).catch(() => {});
       await Promise.all(vocals.map(prepareMedia));
-      await joinBacking(backingReady);
+      // startBacking seeks to the vocal clock when it becomes available.
       signal.throwIfAborted();
       if (backing) playing.enableBacking = () => {
         mix();

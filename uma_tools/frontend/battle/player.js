@@ -1,0 +1,176 @@
+import { poster } from './poster-export.js';
+import { rateListening } from './rating-and-achievements.js';
+
+const { ref, reactive, computed, watch, onBeforeUnmount } = Vue;
+const game = '托雷纳听音挑战';
+export function titleOf(cfg) {
+  if (!cfg) return game;
+  const mode = { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
+  const play = { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
+  return [mode, play, cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':'四选一'].filter(Boolean).join(' · ');
+}
+
+export function usePlayer(c, api) {
+  const panel = ref('');
+  const account = computed(() => c.userIdentity.value.kind === 'account');
+  const oshi = computed(() => c.userIdentity.value.favoriteCharacterId || c.lobbyCompanion.value);
+  const openCard = ref(null);
+  const result = ref(null);
+  const history = ref([]);
+  const more = ref(false);
+  const busy = ref(false);
+  const failed = ref(false);
+  const search = ref('');
+  const badge = ref(null);
+  const picture = ref('');
+  const own = ref(false);
+  const showWait = ref(false);
+  let sequence = 0, timer, sharing = 0;
+  const activity = computed(() => c.stageProgress.value !== 100 ? 'stage' : c.needsPlaybackGesture.value ? '' :
+    c.audioLoading.value ? 'clip' : c.replayLoading.value ? 'replay' :
+    c.roomBusy.value || c.roomState.value?.phase === 'preparing' ? 'room' : c.busy.value ? 'action' : '');
+  let started = performance.now();
+  watch(activity, (current, last) => {
+    const ms = Math.round(performance.now() - started);
+    started = performance.now();
+    if (ms > 1200 && last && document.visibilityState === 'visible')
+      void api.request('timing', { body: { step:last, ms } }).catch(() => {});
+  });
+  const wait = computed(() => Boolean(activity.value && activity.value !== 'stage' &&
+    (activity.value !== 'room' || !c.roomReveal.value)));
+  watch(wait, loading => {
+    clearTimeout(timer);
+    showWait.value = false;
+    if (loading) timer = setTimeout(() => { showWait.value = true; }, 300);
+  }, { immediate:true });
+  function closePreview() {
+    sharing++;
+    if (picture.value.startsWith('blob:')) URL.revokeObjectURL(picture.value);
+    picture.value = '';
+  }
+  function close() {
+    sequence++;
+    panel.value = '';
+    search.value = '';
+    busy.value = false;
+    failed.value = false;
+    closePreview();
+  }
+  watch(() => c.userIdentity.value.account_id, () => {
+    close();
+    result.value = openCard.value = null;
+    history.value = [];
+  });
+  function keyboard(e) {
+    if (!picture.value && !panel.value) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') picture.value ? closePreview() : close();
+  }
+  window.addEventListener('keydown', keyboard, true);
+  onBeforeUnmount(() => { close(); clearTimeout(timer); window.removeEventListener('keydown', keyboard, true); });
+  const roster = computed(() => c.showcaseCharacters.value.filter(id => {
+    const a = c.charInfo(id);
+    return [id,a?.zh,a?.ja,a?.en].some(t => String(t??'').toLowerCase().includes(search.value.trim().toLowerCase()));
+  }));
+  function art(id) {
+    if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return '';
+    return c.charInfo(id)?.stand || (id === 'daringtact' ? '/uma_tools/img/daring_tact_stand_107501.png' : '/uma_official/'+id+'.png');
+  }
+  const name = computed(() => c.userIdentity.value.nickname || '游客');
+  const colors = computed(() => {
+    const role = c.charInfo(oshi.value);
+    return { '--oshi':role?.main || 'var(--turf)', '--oshi-sub':role?.sub || 'var(--aqua)' };
+  });
+  const badgeName = id => c.achievementList.value.find(item => item.id === id)?.name || '';
+  let retry;
+  async function load(page, fn) {
+    const id = ++sequence;
+    panel.value = page;
+    busy.value = true;
+    failed.value = false;
+    retry = () => load(page, fn);
+    try {
+      const apply = await fn();
+      if (id === sequence) apply();
+    } catch { if (id === sequence) failed.value = true; }
+    finally { if (id === sequence) busy.value = false; }
+  }
+  function card(data) {
+    c.nicknamePrompt.value = false;
+    own.value = !data;
+    if (data) { openCard.value = data; panel.value = 'card'; return; }
+    return load('card', async () => {
+      const profile = await api.request('card');
+      return () => { openCard.value = profile; };
+    });
+  }
+  function save(body) {
+    return load('card', async () => {
+      const saved = await api.request('card', { body });
+      return () => { openCard.value = saved; own.value = true; };
+    });
+  }
+  function recent(append=false) {
+    c.nicknamePrompt.value = false;
+    if (!append) history.value = [];
+    return load('history',async () => {
+      const page = await api.request('history',{query:{offset:history.value.length}});
+      return () => { history.value.push(...page.rows); more.value = page.more; };
+    });
+  }
+  function detail(runId) {
+    return load('match', async () => {
+      const match = await api.request('history',{query:{runId}});
+      return () => { result.value = match; };
+    });
+  }
+  const featured = computed(() => (c.profile.stats?.card?.badges || c.unlockedAchievements.value.map(a=>a.id))
+    .filter(key=>c.unlockedAchievements.value.some(a=>a.id===key)).slice(0,3));
+  function toggleBadge(id) {
+    const list = featured.value;
+    const badges = list.includes(id) ? list.filter(i=>i!==id) : [...list.slice(-2),id];
+    return load('badge', async () => {
+      const saved = await api.request('card',{body:{badges}});
+      return () => { c.profile.stats.card = { ...c.profile.stats.card, badges:saved.badges }; };
+    });
+  }
+  function roomMatch() {
+    const room=c.roomState.value;
+    return { kind:'room', config:room.config, lanes:room.lanes.filter(l=>l.role==='player').map(l=>({...l,mine:l.id===room.clientId,name:l.nickname||l.name})).sort((a,b)=>b.meters-a.meters),
+      rounds:room.roundHistory.map(row=>row.outcomes.find(o=>o.id===room.clientId) || {}) };
+  }
+  function headline(row) {
+    if (row.kind==='room') return row.lanes[0]?.meters === row.lanes[1]?.meters ? '同着' :
+      row.lanes[0]?.mine ? '1着' : row.lanes[1]?.mine ? '2着' : '冲线赛';
+    return row.correct+'/'+row.played;
+  }
+  function date(ts) { return new Date(ts).toLocaleDateString('zh-CN'); }
+  async function share(type,row) {
+    closePreview();
+    const turn=sharing;
+    picture.value='wait';
+    const id=type==='card' ? row.oshi : oshi.value;
+    const base={art:art(id), color:c.charInfo(id)?.main, name:name.value, note:game};
+    if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, rank:c.rankIconFor(row.level),
+      headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
+      detail:row.badges.map(badgeName).join('   ·   ') || game, note:row.result ? row.result.score+' 分' : game});
+    if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,detail:row.target+' / '+row.target});
+    if(type==='invite') Object.assign(base,{title:'冲线赛',headline:row.code, sub:'房间号', invite:row.code,
+      detail:titleOf(row.config)+' · '+row.config.count+'题'});
+    if(type==='match') {
+      if(row.kind==='room') Object.assign(base,{ title:'冲线赛',headline:headline(row),sub:titleOf(row.config),
+        note:row.lanes.map(l=>l.name+'  '+Math.round(l.meters)+'m').join('  /  '),rounds:row.rounds });
+      else Object.assign(base,{title:row.title || titleOf(row.config), headline:headline(row),
+        sub:row.practice?'不计时练习':row.score+' 分',rank:row.rankIconUrl || (row.correctElapsedMs!=null && c.rankIconFor(rateListening({...row,...row.config}).level)),
+        rounds:row.rounds, note:row.dateText || date(row.finishedAt)});
+    }
+    try {
+      const url=await poster(base);
+      if(turn!==sharing) URL.revokeObjectURL(url);
+      else picture.value=url;
+    } catch { if(turn===sharing) picture.value='error'; }
+  }
+  return reactive({panel, account, oshi, colors, openCard, history, result, busy, failed, more, search, picture, badge,
+    own, name, featured, roster, showWait, close, closePreview, art, badgeName, card, save, recent, detail,
+    titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
+}

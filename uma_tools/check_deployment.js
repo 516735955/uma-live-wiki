@@ -99,10 +99,10 @@ async function main() {
     check(entry && models.some(model => model.characterId === entry.companionCharacterId && model.assetUrl === entry.modelUrl),
       '游戏入口角色与舞台模型不匹配', route);
     check(result.status === 200 && /id="battle-app"/.test(result.body) && result.body.replace(entryScript, '') === sharedDocument &&
-      result.body.includes('name="uma-release" content="' + commit + '"'), '听音大作战独立入口未发布', route);
+      result.body.includes('name="uma-release" content="' + commit + '"'), '托雷纳听音挑战独立入口未发布', route);
     check(/no-cache|no-store/.test(header(result, 'cache-control')), '独立入口缺少即时校验缓存策略', route);
   });
-  for (const path of ['/uma_tools/battle/boot.js', '/uma_tools/battle/battle.css', '/uma_tools/img/battle/ranks/s.png']) {
+  for (const path of ['/uma_tools/battle/boot.js', '/uma_tools/battle/battle.css', '/uma_tools/img/battle/mark.svg']) {
     const url = manifest.assets[path];
     check(url && battlePages[0].body.includes(url) && !page.body.includes(url), '游戏资源未独立版本化', path);
   }
@@ -112,7 +112,7 @@ async function main() {
     /no-cache|no-store/.test(header(pwa, 'cache-control')), '游戏清单的内容类型或缓存策略有误', pwaPath);
   try {
     const { name, start_url: startUrl, display } = JSON.parse(pwa.body);
-    check(name === '赛马娘听音大作战' && startUrl === battlePaths[0] && display === 'standalone', '游戏清单内容有误', pwaPath);
+    check(name === '托雷纳听音挑战' && startUrl === battlePaths[0] && display === 'standalone', '游戏清单内容有误', pwaPath);
   } catch {
     check(false, '游戏清单响应不是 JSON', pwaPath);
   }

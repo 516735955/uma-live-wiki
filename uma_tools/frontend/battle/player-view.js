@@ -1,0 +1,94 @@
+export const playerPanels = `
+<div v-if="player.panel" class="bg-modal-mask player-mask" @click.self="player.close">
+  <section class="player-sheet" role="dialog" aria-modal="true">
+    <header>
+      <button v-if="player.panel==='match'" @click="player.panel='history'" aria-label="返回历史战绩">‹</button>
+      <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
+      <button class="player-close" aria-label="关闭" @click="player.close">×</button>
+    </header>
+    <div v-if="player.busy" role="status" class="player-wait">加载中...</div>
+    <button v-else-if="player.failed" class="bg-btn-soft" @click="player.retry">重试</button>
+    <template v-else-if="player.panel==='roster'">
+      <input class="bg-input" v-model="player.search" type="search" placeholder="搜索角色" aria-label="搜索角色">
+      <div class="player-roster">
+        <button v-for="id in player.roster" :key="id" :class="{chosen:id===showcaseCharacterId}"
+          @click="selectShowcaseCharacter(id);player.close()" @focus="preloadCharacter(id)">
+          <img :src="charInfo(id)?.av" alt="" loading="lazy"><span>{{charName(id)}}</span>
+        </button>
+      </div>
+    </template>
+    <template v-else-if="player.panel==='outfit'">
+      <div class="player-outfits">
+        <button v-for="item in outfits(tab==='achievements'?showcaseCharacterId:lobbyCompanion)" :key="item.id"
+          :class="{chosen:item.id===(selectedOutfit(item.characterId)||outfits(item.characterId).find(m=>m.racewear)?.id||outfits(item.characterId)[0].id)}"
+          @click="dress(item.characterId,item.id);player.close()">{{item.outfitLabel||item.outfit}}</button>
+      </div>
+    </template>
+    <template v-else-if="player.panel==='badge' && player.badge">
+      <div class="award-focus">
+        <img src="/uma_tools/img/battle/cup.svg" alt="" :class="{locked:!player.badge.unlocked}">
+        <h2>{{player.badge.name}}</h2><p>{{player.badge.desc}}</p>
+        <b v-if="player.account">{{player.badge.progress}} / {{player.badge.target}}</b>
+      </div>
+      <div class="player-actions" v-if="player.account && player.badge.unlocked">
+        <button class="bg-btn-soft" @click="player.toggleBadge(player.badge.id)">{{player.featured.includes(player.badge.id)?'取消精选':'设为精选'}}</button>
+        <button class="bg-btn-primary" @click="player.share('badge',player.badge)">分享</button>
+      </div>
+      <button v-else-if="!player.account" class="bg-btn-primary" @click="player.close();openSiteLogin()">登录</button>
+    </template>
+    <template v-else-if="player.panel==='card' && player.openCard">
+      <article class="trainer-print" :style="{'--oshi':charInfo(player.openCard.oshi)?.main||'var(--turf)'}">
+        <img class="trainer-art" v-if="player.openCard.oshi" :src="player.art(player.openCard.oshi)" alt="">
+        <div class="print-brand"><img src="/uma_tools/img/battle/mark.svg" alt="">托雷纳听音挑战</div>
+        <h2>{{player.openCard.nickname}}</h2>
+        <img class="print-level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
+        <template v-if="player.openCard.result">
+          <strong>{{player.headline(player.openCard.result)}}</strong>
+          <b>{{player.openCard.result.score}}分</b>
+          <span>{{player.titleOf(player.openCard.result.config)}}</span>
+        </template>
+        <footer><span v-for="id in player.openCard.badges" :key="id">{{player.badgeName(id)}}</span></footer>
+      </article>
+      <div class="player-actions">
+        <button class="bg-btn-soft" v-if="player.own" @click="player.recent()">历史战绩</button>
+        <button class="bg-btn-soft" v-if="player.own && player.openCard.result" @click="player.save({runId:null})">隐藏成绩</button>
+        <button class="bg-btn-primary" @click="player.share('card',player.openCard)">分享</button>
+      </div>
+    </template>
+    <template v-else-if="player.panel==='history'">
+      <div v-if="!player.history.length" class="bg-empty">暂无战绩</div>
+      <button class="past-match" v-for="item in player.history" :key="item.runId" @click="player.detail(item.runId)">
+        <span><b>{{item.kind==='room'?'联机 · ':''}}{{player.titleOf(item.config)}}</b>
+          <small>{{player.date(item.finishedAt)}}　{{item.personalBest?'个人最佳':''}}</small></span>
+        <strong>{{player.headline(item)}}</strong><span>›</span>
+      </button>
+      <button class="bg-btn-soft" v-if="player.more" @click="player.recent(true)">加载更多</button>
+    </template>
+    <template v-else-if="player.panel==='match' && player.result">
+      <h3>{{player.titleOf(player.result.config)}}</h3>
+      <div class="history-score">{{player.headline(player.result)}}　{{player.result.score!=null?player.result.score+'分':''}}</div>
+      <div v-for="lane in player.result.lanes" class="past-round"><b>{{lane.name}}</b><span>{{lane.meters}}m</span></div>
+      <div class="player-actions">
+        <button class="bg-btn-soft" v-if="player.result.ranked" @click="player.save({runId:player.result.runId})">展示在名片</button>
+        <button class="bg-btn-primary" @click="player.share('match',player.result)">分享</button>
+      </div>
+      <div class="past-round" v-for="r in player.result.rounds" :key="r.index">
+        <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
+        <span>{{r.expected?.map(a=>a.label).join(' · ')||'—'}}
+          <small v-if="!r.correct">{{r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join(' · ')}}</small>
+        </span><span>{{(r.elapsedMs/1000).toFixed(1)}}秒</span>
+      </div>
+    </template>
+  </section>
+</div>
+<div v-if="player.picture" class="poster-preview" role="dialog" aria-label="分享" @click.self="player.closePreview">
+  <button aria-label="关闭预览" @click="player.closePreview">×</button>
+  <span v-if="player.picture==='wait'">加载中...</span>
+  <span v-else-if="player.picture==='error'">请重新分享</span>
+  <template v-else>
+    <img :src="player.picture" alt="托雷纳听音挑战分享海报">
+    <span class="on-touch">长按图片保存或分享</span><span class="on-pointer">右键图片保存</span>
+  </template>
+</div>
+<div v-if="player.showWait" class="slow-pulse" role="status"><img src="/uma_tools/img/battle/mark.svg" alt="">加载中...</div>
+`;

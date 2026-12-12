@@ -11,7 +11,7 @@ async function main() {
   const battleAssets = {
     '/uma_tools/battle/boot.js': '/assets/0123456789abcde1.js',
     '/uma_tools/battle/battle.css': '/assets/0123456789abcde2.css',
-    '/uma_tools/img/battle/ranks/s.png': '/assets/0123456789abcde3.png',
+    '/uma_tools/img/battle/mark.svg': '/assets/0123456789abcde3.svg',
   };
   const battleHtml = '<div id="battle-app"></div><meta name="uma-release" content="' + commit + '">' +
     Object.values(battleAssets).map(asset => '<link href="' + asset + '">').join('');
@@ -41,7 +41,7 @@ async function main() {
     else if (url.startsWith('/api/catalog/')) data = {build_id:'one',items:[{}]};
     else if (url === '/uma_tools/battle/manifest.webmanifest') {
       res.setHeader('Content-Type', 'application/manifest+json');
-      data = {name:'赛马娘听音大作战', start_url:'/zh-Hans/music/battle', display:'standalone'};
+      data = {name:'托雷纳听音挑战', start_url:'/zh-Hans/music/battle', display:'standalone'};
     }
     else if (url === '/api/news-index') {
       data = {generated_at:new Date().toISOString(), information_list:[{}]};

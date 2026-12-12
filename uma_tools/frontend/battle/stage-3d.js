@@ -294,12 +294,7 @@ export class BattleStage3D {
         const gap = Math.abs(this.hitPoint.x - this.pointer.x);
         if (gap < nearest) { nearest = gap; actor = candidate; }
       }
-      // Never randomly zoom/scale the camera on click — trigger graceful interaction instead
-      if (actor) {
-        actor.hop = 0.85;
-        this.applyExpression(actor, 'happy');
-        this.onTap?.(actor.characterId || actor.id);
-      }
+      if (actor) this.onTap?.(actor.characterId || actor.id);
     };
     this.resize();
     this.renderer.domElement.addEventListener('pointermove', this.onPointerMove, { passive: true });
@@ -774,13 +769,16 @@ export class BattleStage3D {
       const ticket = actor.motionTicket = (actor.motionTicket || 0) + 1;
       const clip = await this.loadClip(animUrl);
       if (!clip || this.disposed || actor.motionTicket !== ticket) return;
-      actor.action?.fadeOut(0.2);
       const compatible = clip.tracks.filter(track => actor.root.getObjectByName(track.name.split('.')[0]));
       if (!compatible.length) return;
       actor.clips ??= new Map();
       if (!actor.clips.has(animUrl)) actor.clips.set(animUrl, new THREE.AnimationClip(clip.name, clip.duration, compatible));
-      actor.action = actor.mixer.clipAction(actor.clips.get(animUrl));
-      actor.action.reset().fadeIn(0.2).play();
+      const next = actor.mixer.clipAction(actor.clips.get(animUrl));
+      if (next === actor.action && next.isRunning()) return;
+      const previous = actor.action;
+      next.reset().setEffectiveWeight(1).play();
+      if (previous?.isRunning()) next.crossFadeFrom(previous, 0.36, false);
+      actor.action = next;
     } catch { /* Graceful procedural idle fallback. */ }
   }
 
@@ -797,7 +795,6 @@ export class BattleStage3D {
   setMood(moodId, animUrl) {
     for (const actor of this.actors) {
       this.applyExpression(actor, moodId);
-      if (['happy', 'starry', 'cheer'].includes(moodId)) actor.hop = 0.9;
       if (animUrl) void this.applyAnimation(actor, animUrl);
     }
   }

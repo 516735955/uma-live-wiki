@@ -1,131 +1,103 @@
-const playUrl = (globalThis.location?.origin || '') + '/zh-Hans/music/battle';
-const width = 540;
-const family = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
-
-function loadImage(url) {
-  if (!url) return Promise.resolve(null);
+const logo = '/uma_tools/img/battle/mark.svg';
+const font = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+function image(src) {
+  if (!src) return Promise.resolve(null);
   return new Promise(resolve => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = url;
+    const img = new Image();
+    const timeout = setTimeout(() => resolve(null), 4500);
+    img.onload = img.onerror = () => {
+      clearTimeout(timeout);
+      resolve(img.naturalWidth ? img : null);
+    };
+    img.src = src;
   });
 }
 
-function box(ctx, x, y, w, h, radius, fill) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, radius);
-  ctx.fill();
-}
-
-function label(ctx, value, x, y, color, size, weight = 600, maxWidth = width - x - 32) {
-  ctx.fillStyle = color;
-  ctx.font = weight + ' ' + size + 'px ' + family;
-  ctx.fillText(String(value), x, y, maxWidth);
-}
-
-function createPoster(height) {
+// The exported image is also the preview, including the QR payload.
+export async function poster(data) {
+  const [{ default: qr }, mark, portrait, grade] = await Promise.all([
+    import('/uma_tools/vendor/battle-qr.js'), image(logo), image(data.art), image(data.rank),
+  ]);
   const canvas = document.createElement('canvas');
-  canvas.width = width * 2;
-  canvas.height = height * 2;
+  canvas.width = 1440;
+  canvas.height = 1800;
   const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-  const style = getComputedStyle(document.documentElement);
-  const color = key => style.getPropertyValue('--' + key).trim();
-  const palette = {
-    page: color('bg-page'), card: color('bg-card'), tint: color('bg-card-2'),
-    ink: color('ink-1'), muted: color('ink-2'),
-    edge: color('edge'), turf: color('turf'), miss: color('bad'), gold: color('gold'),
-  };
-  box(ctx, 0, 0, width, height, 0, palette.page);
-  const light = ctx.createRadialGradient(width * .8, 80, 0, width * .8, 80, width * .76);
-  light.addColorStop(0, palette.tint);
-  light.addColorStop(1, palette.page);
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, width, height);
-  return { canvas, ctx, p: palette };
-}
-
-function finishLine(ctx, x, y, cells, size, ink) {
-  ctx.fillStyle = ink;
-  for (let col = 0; col < cells; col++) {
-    for (let row = 0; row < 3; row++) {
-      if ((col + row) % 2 === 0) ctx.fillRect(x + col * size, y + row * size, size, size);
-    }
+  ctx.scale(2,2);
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const paper = dark ? '#101c30' : '#f8fafc';
+  const ink = dark ? '#f2f8ff' : '#112338';
+  const muted = dark ? '#b3c8e0' : '#486379';
+  const accent = dark ? '#88dfed' : '#007c6e';
+  function text(value,x,y,size,color=ink,weight=720,max=620) {
+    ctx.font = weight + ' ' + size + 'px ' + font;
+    ctx.fillStyle = color;
+    ctx.fillText(String(value),x,y,max);
   }
-}
-
-async function footer(sheet, y, subtitle) {
-  const { ctx, p } = sheet;
-  const qr = await loadImage('/uma_tools/img/battle/play-qr.png');
-  sheet.hasQr = Boolean(qr);
-  finishLine(ctx, 32, y + 18, 16, 4, p.turf);
-  label(ctx, qr ? '扫码来玩' : '听音大作战', 32, y + 70, p.ink, 32, 850);
-  label(ctx, subtitle, 33, y + 98, p.muted, 14, 650, 320);
-  if (!qr) return;
-  const size = 114;
-  box(ctx, width - 152, y + 1, size + 12, size + 12, 13, p.turf);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(qr, width - 146, y + 7, size, size);
-  ctx.imageSmoothingEnabled = true;
-}
-
-async function download(canvas, name) {
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-  if (!blob) throw new Error('图片生成失败，请重新保存');
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name + '.png';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
-export async function exportResultPoster(summary) {
-  const rounds = summary.rounds || [];
-  const columns = 20;
-  const rows = Math.max(1, Math.ceil(rounds.length / columns));
-  const footerY = 370 + rows * 19;
-  const sheet = createPoster(footerY + 147);
-  const { ctx, p } = sheet;
-  const [rank, companion] = await Promise.all([loadImage(summary.rankIconUrl), loadImage(summary.companionUrl)]);
-  label(ctx, '听音大作战', 30, 51, p.ink, 28, 850);
-  label(ctx, summary.dateText || '', 360, 48, p.muted, 15, 650);
-  box(ctx, 22, 74, 496, 245, 19, p.card);
-  label(ctx, (summary.practice ? '练习 · ' : '') + summary.title, 42, 115, p.ink, 23, 800, 354);
-  label(ctx, '得分', 44, 156, p.muted, 14);
-  label(ctx, summary.score ?? 0, 38, 220, p.turf, 70, 900, 290);
-  if (companion) ctx.drawImage(companion, 310, 87, 154, 154);
-  if (rank) {
-    const size = companion ? 60 : 108;
-    ctx.drawImage(rank, companion ? 432 : 360, companion ? 167 : 138, size, size);
+  function rect(x,y,w,h,r,color) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x,y,w,h,r);
+    else ctx.rect(x,y,w,h);
+    ctx.fillStyle=color;
+    ctx.fill();
   }
-  else label(ctx, summary.ratingLevel || '', 376, 222, p.gold, 62, 900);
-  const metrics = [
-    ['命中', (summary.correct ?? 0) + '/' + (summary.played ?? 0)],
-    ['答对均耗时', summary.averageMs ? (summary.averageMs / 1000).toFixed(2) + ' 秒' : '—'],
-    summary.practice ? ['排行', '不计入'] : ['最高连击', summary.bestStreak ?? 0],
-  ];
-  metrics.forEach(([name, value], index) => {
-    const x = 44 + 149 * index;
-    label(ctx, name, x, 261, p.muted, 14);
-    label(ctx, value, x, 293, p.ink, 24, 800, 132);
-  });
-  label(ctx, '逐题战绩', 32, 348, p.ink, 16, 750);
-  rounds.forEach((r, i) => {
-    box(ctx, 32 + i % columns * 24, 360 + Math.floor(i / columns) * 19,
-      19, 13, 4, r.correct ? p.turf : p.miss);
-  });
-  await footer(sheet, footerY, summary.nickname || '游客');
-  await download(sheet.canvas, '听音战绩-' + (summary.ratingLevel || '成绩单'));
-  return sheet.hasQr;
-}
-
-export function formatShareText(summary) {
-  const grid = (summary.rounds || []).map(r => r.correct ? '🟩' : '🟥').join('');
-  return ['赛马娘演出综合站 听音大作战', summary.title + ' · ' + (summary.practice ? '不计时练习 · 不计排行' : summary.ratingLevel),
-    '得分 ' + summary.score + '　命中 ' + summary.correct + '/' + summary.played, grid, playUrl].join('\n');
+  ctx.fillStyle=paper;
+  ctx.fillRect(0,0,720,900);
+  const glow=ctx.createRadialGradient(546,268,8,546,268,460);
+  glow.addColorStop(0,data.color || accent);
+  glow.addColorStop(1,paper);
+  ctx.globalAlpha=dark ? .33 : .42;
+  ctx.fillStyle=glow;
+  ctx.fillRect(0,0,720,710);
+  ctx.globalAlpha=1;
+  ctx.lineWidth=2;
+  ctx.strokeStyle=accent;
+  for(let i=0;i<7;i++){
+    ctx.globalAlpha=.12;
+    ctx.beginPath();
+    ctx.ellipse(526,355,205+i*14,345+i*12,.46,0,2*Math.PI);
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  if(portrait) {
+    const scale=Math.min(516/portrait.width,680/portrait.height);
+    const w=portrait.width*scale,h=portrait.height*scale;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,0,720,598);
+    ctx.clip();
+    ctx.drawImage(portrait,548-w/2,Math.max(82,620-h),w,h);
+    const veil=ctx.createLinearGradient(245,0,470,0);
+    veil.addColorStop(0,paper); veil.addColorStop(1,paper+'00');
+    ctx.fillStyle=veil;ctx.fillRect(0,0,470,598);
+    ctx.restore();
+  }
+  if(mark) ctx.drawImage(mark,42,43,52,52);
+  text('托雷纳听音挑战',108,81,29,ink);
+  text(data.title,48,175,24,accent,740,360);
+  text(data.name,45,242,52,ink,880,335);
+  if(grade) ctx.drawImage(grade,40,278,106,106);
+  text(data.headline,42,493,78,ink,900,320);
+  text(data.sub,48,543,24,muted,620,320);
+  rect(25,598,670,277,32,dark?'#192941':'#ffffff');
+  if(data.rounds?.length) {
+    const columns=Math.min(25,data.rounds.length);
+    const step=610/columns;
+    data.rounds.slice(0,50).forEach((row,i)=>rect(54+i%columns*step,630+Math.floor(i/columns)*19,step-4,13,5,row.correct?'#25b69a':'#ee617c'));
+  } else text(data.detail || '托雷纳听音挑战',53,658,26,ink,720,612);
+  rect(52,702,616,1,0,dark?'#30465e':'#e2e8ef');
+  text(data.note || data.title,54,764,25,ink,740,456);
+  text(data.invite?'扫码加入房间':'扫码参加挑战',54,812,22,muted,550);
+  const code=qr(0,'M');
+  const url=new URL('/zh-Hans/music/battle',location.origin);
+  if(data.invite) url.searchParams.set('room',data.invite);
+  code.addData(url.href);code.make();
+  const n=code.getModuleCount(), cell=Math.floor(232/n)/2;
+  const start=600-cell*n/2;
+  rect(527,714,146,146,12,'white');
+  rect(531,718,138,138,10,'#ffffff');
+  ctx.fillStyle='#0b1829';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))ctx.fillRect(start+cell*x,start+187+cell*y,cell,cell);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob) throw new Error('image export');
+  return URL.createObjectURL(blob);
 }

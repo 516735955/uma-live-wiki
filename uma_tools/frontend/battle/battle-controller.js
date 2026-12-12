@@ -19,7 +19,7 @@ function loadStage() {
   });
 }
 import { BattleVisualizer } from '/uma_tools/frontend/battle/visualizer.js';
-import { exportResultPoster, formatShareText } from '/uma_tools/frontend/battle/poster-export.js';
+import { usePlayer } from '/uma_tools/frontend/battle/player.js';
 import { createRoomController } from '/uma_tools/frontend/battle/room-controller.js';
 import { relationEntries } from '/uma_tools/frontend/battle/relations.js';
 
@@ -90,6 +90,23 @@ export function useBattleController(root) {
   const charMetaMap = reactive(new Map());
   const choiceImages = new Map();
   const modelCatalog = ref([]);
+  const outfitRevision = ref(0);
+  const achStatus = ref('all');
+  const rankFiltersOpen = ref(false);
+  const multiPanel = ref('create');
+  const outfits = id => modelCatalog.value.filter(entry => entry.characterId === id);
+  const wardrobeKey = id => ['uma.battle.wear', userIdentity.value.account_id || 'guest', id].join('.');
+  function selectedOutfit(id) {
+    outfitRevision.value;
+    try { return localStorage.getItem(wardrobeKey(id)); } catch { return null; }
+  }
+  async function dress(id, modelId) {
+    if (!outfits(id).some(m => m.id === modelId)) return;
+    try { localStorage.setItem(wardrobeKey(id), modelId); } catch { return showToast('当前浏览器无法保存服装'); }
+    outfitRevision.value++;
+    if (tab.value === 'achievements') await mountTrophyStage();
+    else await syncPetMount(id);
+  }
   const sampleAnims = ref([]);
 
   // Account / Profile
@@ -156,7 +173,7 @@ export function useBattleController(root) {
   const vizCanvasEl = ref(null);
   const guestCompanion = window.umaLobbyCompanion || 'specialweek';
   const lobbyCompanion = computed(() => {
-    const preferred = userIdentity.value.favoriteCharacterId;
+    const preferred = userIdentity.value.favoriteCharacterId || 'specialweek';
     return [preferred, guestCompanion].find(id => id && modelEntryFor(id)) ||
       modelCatalog.value[0]?.characterId || guestCompanion;
   });
@@ -187,12 +204,12 @@ export function useBattleController(root) {
   let petStage = null;
   let actorRequest = 0;
   let idleTimer = 0;
+  let tappedAt = -Infinity;
   function greetCompanion() {
-    if (tab.value === 'achievements') {
-      showToast('一起加油吧！');
-      return petStage?.setMood('cheer', pickAnim(1));
-    }
-    petStage?.setMood('happy', pickAnim(1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1))));
+    if (screen.value !== 'lobby' || performance.now() - tappedAt < 480) return;
+    tappedAt = performance.now();
+    const options = sampleAnims.value.filter(url => !/run|fall|tired|lose|dizzy/i.test(url));
+    petStage?.setMood('happy', options[Math.floor(Math.random() * options.length)] || pickAnim(1));
   }
   let trophyStage = null;
   let visualizer = null;
@@ -335,7 +352,7 @@ export function useBattleController(root) {
       mode: cfg.mode,
       play: cfg.play,
     });
-    const modeLabel = { song: '猜歌曲', 'chara-solo': '猜角色Solo', 'chara-voice': '猜角色语音' }[cfg.mode] || '听音大作战';
+    const modeLabel = { song: '猜歌曲', 'chara-solo': '猜角色Solo', 'chara-voice': '猜角色语音' }[cfg.mode] || '托雷纳听音挑战';
     const playLabel = { standard: `常规赛${cfg.count}题`, challenge: `挑战赛${cfg.lives}命`, race: '合唱赛' }[cfg.play] || '';
     const bestStreak = practiceMode.value ? 0 : roundHistory.value.reduce((acc, row) => {
       const cur = row.correct ? acc.cur + 1 : 0;
@@ -462,9 +479,12 @@ export function useBattleController(root) {
   function modelEntryFor(characterId) {
     if (!modelCatalog.value.length) return null;
     if (characterId) {
-      const exact = modelCatalog.value.find(m => m.characterId === characterId);
-      if (exact) return exact;
-      return null;
+      const entries = outfits(characterId);
+      const race = entries.find(row => row.racewear);
+      const fixed = screen.value === 'arena' ? phase.value !== 'finish' :
+        screen.value === 'room' && roomState.value?.status === 'running';
+      if (fixed) return race || entries[0] || null;
+      return entries.find(row => row.id === selectedOutfit(characterId)) || race || entries[0] || null;
     }
     const spw = modelCatalog.value.find(m => m.characterId === 'specialweek');
     return spw || modelCatalog.value[0];
@@ -703,16 +723,14 @@ export function useBattleController(root) {
   }
 
   const filteredAchievements = computed(() => {
-    const list = achievementList.value;
-    if (achFilter.value === 'unlocked') return list.filter(a => a.unlocked);
-    if (achFilter.value === 'locked') return list.filter(a => !a.unlocked);
+    const list = achievementList.value.filter(a => achStatus.value === 'all' || a.unlocked === (achStatus.value === 'unlocked'));
     const category = id => /^(race-|room-|spectator|last-place)/.test(id) ? 'room' :
       /^(challenge|fast|streak|rating|short|perfect|chorus|duet|blind)/.test(id) ? 'race' : 'listening';
     if (achFilter.value !== 'all') return list.filter(a => category(a.id) === achFilter.value);
     return list;
   });
 
-  watch(achFilter, () => {
+  watch([achFilter, achStatus], () => {
     const group = filteredAchievements.value;
     reactTrophyAchievement(group.find(item => item.unlocked) || group[0]);
   });
@@ -780,7 +798,7 @@ export function useBattleController(root) {
         void roomCtrl.restoreRoomFromUrl(params.get('room'));
       } else await restoreSolo();
     } catch (e) {
-      errorMsg.value = e.message || '听音大作战资料加载失败';
+      errorMsg.value = e.message || '托雷纳听音挑战资料加载失败';
     } finally {
       loading.value = false;
       if (tab.value === 'rank') void loadLeaderboard();
@@ -956,7 +974,7 @@ export function useBattleController(root) {
       await nextTick();
       await playCurrentQuestion(data.question, data.config);
     } catch (e) {
-      if (ticket === startTicket) errorMsg.value = e.message || '无法开始对局';
+      if (ticket === startTicket && !roomCtrl.nameConflict(e, startSoloGame)) errorMsg.value = e.message || '无法开始对局';
     } finally {
       if (!pendingSubmission && ticket === startTicket) busy.value = false;
     }
@@ -991,7 +1009,7 @@ export function useBattleController(root) {
     if (arenaPetEl.value) {
       void mountPetIn(arenaPetEl.value, lobbyCompanion.value, 'think', 0)
         .catch(() => { if (active()) stageError.value = '3D 角色加载失败'; });
-      void warmCast(run.value.stageCandidates, seq);
+      // Audio starts first. Speculative models join after the next clip is queued.
     }
     selectedIds.value = [];
     blindQuery.value = '';
@@ -1054,10 +1072,8 @@ export function useBattleController(root) {
           if (playback) break;
           continue;
         }
-        await Promise.all([
-          audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; }),
-          prepareChoiceImages(question, config),
-        ]);
+        void prepareChoiceImages(question, config).catch(() => {});
+        await audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; });
         if (!active()) return;
         preparingMedia = false;
         const ready = await api.readySolo(round);
@@ -1116,6 +1132,7 @@ export function useBattleController(root) {
     phase.value = audioEnded.value ? 'answer' : 'listen';
     if (config.answerMode === 'blind') nextTick(() => blindInputEl.value?.focus());
     if (question.playToEnd) {
+      void warmCast(run.value.stageCandidates, seq);
       audioProgress.value = 1;
       return;
     }
@@ -1124,6 +1141,7 @@ export function useBattleController(root) {
     const submitAtMs = answerMs;
     const next = run.value.nextPrefetch;
     if (next) audio.prefetch([...next.audioTokens, next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
+    void warmCast(run.value.stageCandidates, seq);
     visualizer?.updateState({ active: true, phase: 'listen', okeVolume: audio.okeVolume });
 
     phaseTimer = window.setInterval(() => {
@@ -1469,7 +1487,7 @@ export function useBattleController(root) {
       if (seq !== playSeq) return;
       run.value = done;
       try { sessionStorage.removeItem(soloKey); } catch {}
-      if (!done.practice) {
+      if (!done.practice && userIdentity.value.kind === 'account') {
         const nextStats = recordListeningRun(profile.stats, done);
         const evals = evaluateAchievements({ ...nextStats, confusion: profile.confusion }, profile.achievements);
         const achMap = Object.fromEntries(evals.map(a => [a.id, { progress: a.progress, unlocked: a.unlocked }]));
@@ -1601,22 +1619,6 @@ export function useBattleController(root) {
     finally { if (request === rankRequest) rankLoading.value = false; }
   }
 
-  async function exportCurrentResult() {
-    if (!resultSummary.value) return;
-    try { await exportResultPoster({ ...resultSummary.value, companionUrl: companionFrame(lobbyCompanion.value) }); }
-    catch { showToast('成绩单未能保存，请重试'); return; }
-    showToast('图片已保存');
-  }
-
-  async function copyResultText() {
-    if (!resultSummary.value) return;
-    const text = formatShareText(resultSummary.value);
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('战绩已复制');
-    } catch { window.prompt('请手动复制文字战绩', text); }
-  }
-
   function clearTimers() {
     recovery.abort();
     recovery = new AbortController();
@@ -1658,7 +1660,11 @@ export function useBattleController(root) {
     if (loading.value) return;
     if (nextTab === 'multi') loadPublicRooms();
     else if (nextTab === 'rank') loadLeaderboard();
-    else if (nextTab === 'achievements') mountTrophyStage();
+    else if (nextTab === 'achievements') {
+      if (userIdentity.value.account_id) void identity.flush();
+      showcaseCharacterId.value = lobbyCompanion.value;
+      mountTrophyStage();
+    }
     else if (nextTab === 'solo') syncPetMount();
   });
 
@@ -1704,7 +1710,11 @@ export function useBattleController(root) {
     audio.dispose();
   });
 
+  const player = usePlayer({userIdentity, profile, lobbyCompanion, charInfo, showcaseCharacters, achievementList,
+    nicknamePrompt, rankIconFor, roomState, busy, roomBusy, replayLoading, roomReveal, audioLoading, needsPlaybackGesture,
+    stageProgress, unlockedAchievements}, api);
   return {
+    player, outfits, selectedOutfit, dress, achStatus, rankFiltersOpen, multiPanel,
     hasStage: computed(() => modelCatalog.value.length > 0 && !stageError.value),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
     splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
@@ -1727,6 +1737,6 @@ export function useBattleController(root) {
     showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
     activeAchievement, achFilter, filteredAchievements, expandedReviewIndex,
     reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,
-    bootstrap, loadMetadata, loadLeaderboard, replayRoom, exportCurrentResult, copyResultText,
+    bootstrap, loadMetadata, loadLeaderboard, replayRoom,
   };
 }

@@ -1,6 +1,6 @@
 export class BattleApiError extends Error {
   constructor(status, data) {
-    super(data?.message ?? '听音大作战请求失败');
+    super(data?.message ?? '托雷纳听音挑战请求失败');
     this.status = status;
     this.code = data?.error;
   }
