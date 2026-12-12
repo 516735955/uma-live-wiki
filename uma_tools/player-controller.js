@@ -70,7 +70,7 @@
       if (!parsed) return null;
       const queue = (parsed.queue || []).map(normalizeTrack).filter(Boolean);
       const current = normalizeTrack(parsed.current);
-      if (!queue.length && !current) return null;
+      if (!queue.length && !current && parsed.playbackMode == null) return null;
       let index = Number(parsed.queueIndex);
       if (current && (!Number.isInteger(index) || index < 0 || index >= queue.length || queue[index].id !== current.id)) {
         index = queue.findIndex(function (track) { return track.id === current.id; });
@@ -122,7 +122,7 @@
       queue: restored ? restored.queue : [],
       queueIndex: restored ? restored.queueIndex : -1,
       contextLabel: restored ? restored.contextLabel : '',
-      status: restored ? 'paused' : 'idle',
+      status: restored?.current || restored?.queue.length ? 'paused' : 'idle',
       panelOpen: false,
       visible: restored ? restored.visible : false,
       playbackMode: restored ? restored.playbackMode : 'list',
@@ -184,7 +184,7 @@
     }
 
     function persist(force) {
-      if (!storage || (!state.current && !state.queue.length)) return;
+      if (!storage || (!force && !state.current && !state.queue.length)) return;
       const second = Math.floor(state.currentTime || 0);
       if (!force && second === lastPersistSecond) return;
       lastPersistSecond = second;
@@ -679,7 +679,7 @@
       shuffleHistory = [];
       if (storage) {
         try {
-          storage.removeItem(STORAGE_KEY);
+          persist(true);
           storage.removeItem(PROGRESS_KEY);
         }
         catch (error) {}

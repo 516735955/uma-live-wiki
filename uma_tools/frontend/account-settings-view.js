@@ -66,6 +66,7 @@ export const AccountSettingsPanel = {
     const cropImg = Vue.ref(null);
     const previewUrl = Vue.ref('');
     const uploadError = Vue.ref('');
+    const cropReady = Vue.ref(false);
     let cropper = null;
     let objectUrl = '';
 
@@ -80,6 +81,7 @@ export const AccountSettingsPanel = {
     });
 
     function destroyCropper() {
+      cropReady.value = false;
       if (cropper) { try { cropper.destroy(); } catch {} cropper = null; }
       if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ''; }
       previewUrl.value = '';
@@ -171,12 +173,16 @@ export const AccountSettingsPanel = {
       }
       destroyCropper();
       objectUrl = URL.createObjectURL(file);
-      previewUrl.value = objectUrl;
+      const selected = objectUrl;
+      previewUrl.value = selected;
       try {
         const Cropper = await ensureCropper();
         await Vue.nextTick();
-        if (!cropImg.value) return;
+        if (selected !== objectUrl || !cropImg.value) return;
+        await cropImg.value.decode();
+        if (selected !== objectUrl || !cropImg.value) return;
         cropper = new Cropper(cropImg.value, {
+          ready() { if (selected === objectUrl) cropReady.value = true; },
           aspectRatio: 1,
           viewMode: 1,
           dragMode: 'move',
@@ -194,6 +200,8 @@ export const AccountSettingsPanel = {
       } catch (err) {
         // Fallback for formats the browser can't decode natively (e.g. HEIC/TIFF): direct server Pillow transcode
         uploadError.value = '';
+        if (selected !== objectUrl) return;
+        destroyCropper();
         await uploadRawFile(file);
       }
     }
@@ -227,7 +235,7 @@ export const AccountSettingsPanel = {
     }
 
     async function saveCroppedAvatar() {
-      if (!cropper || saving.value) return;
+      if (!cropReady.value || !cropper || saving.value) return;
       saving.value = true;
       error.value = '';
       try {
@@ -277,7 +285,7 @@ export const AccountSettingsPanel = {
       account, sub, avatarTab, query, filteredCharacters, saving, error, message, uploadError,
       accountNickname, gameNickname,
       currentPassword, newPassword, confirmPassword, showCurrent, showNew,
-      fileInput, cropImg, previewUrl,
+      fileInput, cropImg, previewUrl, cropReady,
       openSub, back, setEditMode, selectCharacterAvatar, selectOshi, saveNames,
       onFilePicked, zoom, resetCrop, saveCroppedAvatar, savePassword,
       emitLogout: () => emit('logout'),
@@ -425,7 +433,7 @@ export const AccountSettingsPanel = {
                 <button type="button" class="settings-action-btn" @click="resetCrop">重置</button>
                 <button type="button" class="settings-action-btn" @click="fileInput?.click()">重选</button>
               </div>
-              <button type="button" class="account-primary" :disabled="saving" @click="saveCroppedAvatar">{{ saving ? '保存中…' : '保存头像' }}</button>
+              <button type="button" class="account-primary" :disabled="saving || !cropReady" @click="saveCroppedAvatar">{{ saving ? '保存中…' : '保存头像' }}</button>
             </div>
           </div>
         </template>

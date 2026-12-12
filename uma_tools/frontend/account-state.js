@@ -36,7 +36,9 @@ export function openAccountModal(pane = '', settingsSub = '') {
   if (account.user && !account.loading) void refreshAccount();
 }
 
+let verification;
 export function closeAccountModal() {
+  verification?.abort();
   accountModal.open = false;
   accountModal.settingsSub = '';
 }
@@ -80,8 +82,8 @@ function setUser(user) {
   if (!user?.maintainer) closeEditorial();
 }
 
-export async function solveAccountChallenge(challenge) {
-  const { token, salt, difficulty } = challenge || await accountRequest('/challenge');
+export async function solveAccountChallenge(challenge, signal) {
+  const { token, salt, difficulty } = challenge || await accountRequest('/challenge', { signal });
   const encoder = new TextEncoder();
   const digest = nonce => crypto.subtle.digest('SHA-256', encoder.encode(salt + ':' + nonce));
   const matches = hash => {
@@ -90,7 +92,9 @@ export async function solveAccountChallenge(challenge) {
     return bytes.subarray(0, full).every(byte => byte === 0) && bytes[full] >> (8 - difficulty % 8) === 0;
   };
   for (let start = 0; ; start += 256) {
+    signal?.throwIfAborted();
     const hashes = await Promise.all(Array.from({ length: 256 }, (_, index) => digest(start + index)));
+    signal?.throwIfAborted();
     const index = hashes.findIndex(matches);
     if (index >= 0) return { token, nonce: start + index };
   }
@@ -99,11 +103,19 @@ export async function solveAccountChallenge(challenge) {
 export async function accountRequest(path, options = {}) {
   const { method = 'GET', body } = options;
   const requestSession = sessionRevision;
-  const payload = method === 'POST' && challengePaths.has(path)
-    ? { ...body, proof: body?.proof || await solveAccountChallenge() }
+  const verifying = method === 'POST' && challengePaths.has(path);
+  if (verifying) {
+    verification?.abort();
+    verification = new AbortController();
+  }
+  const signal = options.signal || (verifying
+    ? AbortSignal.any([verification.signal, AbortSignal.timeout(20_000)])
+    : AbortSignal.timeout(20_000));
+  const payload = verifying
+    ? { ...body, proof: body?.proof || await solveAccountChallenge(null, signal) }
     : body;
   const response = await fetch(prefix + path, {
-    method, credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(20_000),
+    method, credentials: 'same-origin', cache: 'no-store', signal,
     ...(payload === undefined ? {} : {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
