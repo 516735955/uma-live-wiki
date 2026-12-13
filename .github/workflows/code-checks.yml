@@ -56,7 +56,7 @@ jobs:
           const tracks = {};
           for (const {track_id: id, duration_sec: seconds} of require('./data/battle/song_pool.json').songs.slice(0, 8)) {
             const file = 'song/full/' + id + '.mp3';
-            execFileSync('ffmpeg', ['-v','error','-f','lavfi','-i','anullsrc=r=44100:cl=stereo',
+            execFileSync('ffmpeg', ['-v','error','-f','lavfi','-i','sine=frequency=440:sample_rate=44100',
               '-t',String(seconds),'-b:a','128k',root+'/'+file]);
             tracks[id] = {file, duration_sec:seconds, bytes:fs.statSync(root+'/'+file).size,
               bitrate:128000, complete:true, active_segments:[[0,seconds]]};

@@ -13,9 +13,8 @@ for attempt in {1..100}; do
       /usr/sbin/runuser -u "$UMA_USER" -- /usr/bin/node uma_tools/battle_assets/ingest-battle-assets.js ||
         echo "Asset reconciliation reported failures; publishing verified entries." >&2
       /usr/sbin/runuser -u "$UMA_USER" -- /usr/bin/node uma_tools/battle_assets/update-catalog.js
-      PORT="$(/usr/bin/node deploy/deployment-state.js read "$ROOT" | /usr/bin/node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).active.port))')"
-      systemctl restart "umamusume@$PORT.service"
-      echo "Published pool reloaded on port $PORT."
+      # liveAdditions and manifestStamp refresh new draws without losing in-memory rounds.
+      echo "Published pool available for new games."
       flock -u 9
       exit 0
     fi

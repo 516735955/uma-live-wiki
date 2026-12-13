@@ -168,7 +168,11 @@ function createDeck(rows, config, extraAnswers = []) {
   function draw(excluded = []) {
     let first, selected, candidates, picked, work;
     const visible = config.answerMode === 'choice' ? 4 : need;
-    if (config.mode === 'chara-voice') {
+    if (config.mode === 'chara-voice' && config.answerMode === 'blind') {
+      if (!bag.length) bag = shuffle([...works.values()].flat());
+      first = bag.pop();
+      picked = candidates = [first];
+    } else if (config.mode === 'chara-voice') {
       const roles = candidatesFor([...works.keys()].map(id=>({id})),visible);
       candidates = roles.map(({id}) => { const clips=works.get(id); return clips[randomInt(clips.length)]; });
       picked = shuffle(candidates).slice(0,need);
@@ -202,7 +206,8 @@ function createDeck(rows, config, extraAnswers = []) {
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
     const distractors = config.answerMode !== 'choice' ? [] : shuffle(candidates.filter(row => !correct.some(answer => answer.id === row.id))
       .map(row => ({ id: row.id, label: row.label })));
-    const fallbackDistractors = config.answerMode !== 'choice' || correct.length + distractors.length >= 4 ? [] : shuffle(answers.filter(row => !correct.some(answer => answer.id === row.id)));
+    const fallbackDistractors = config.answerMode !== 'choice' || correct.length + distractors.length >= 4 ? [] :
+      shuffle(answers.filter(row => !candidates.some(candidate => candidate.id === row.id)));
     const options = config.answerMode === 'choice' ? shuffle([
       ...correct, ...distractors.slice(0, 4 - correct.length),
       ...fallbackDistractors.slice(0, Math.max(0, 4 - correct.length - distractors.length)),
@@ -359,7 +364,7 @@ function createGuard({ now, audit }) {
 
   function compare(round, row, startSec, full = false) {
     if (!round?.consumed || !row?.source) fail(409, 'stale_round');
-    const question = { ...round.question, picked:[row], startSec, playToEnd:full, durationSec:full ? row.durationSec : (round.config.timeLimit || 8) };
+    const question = { ...round.question, picked:[row], startSec, playToEnd:full, durationSec:full ? row.durationSec : round.config.timeLimit + 2 };
     return replay({ ...round, question }, {questionId:question.id,roundNonce:round.nonce});
   }
 

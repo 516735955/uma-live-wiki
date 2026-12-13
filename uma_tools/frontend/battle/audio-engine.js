@@ -1,3 +1,65 @@
+// BS.1770 K-weighting, 400 ms windows with 75% overlap. Measure only the
+// audible exam interval, excluding encoder padding and the spare tail.
+function weightedGain(buffer, offset, seconds) {
+  const rate = buffer.sampleRate;
+  const first = Math.floor(offset * rate);
+  const end = Math.min(buffer.length, first + Math.round(seconds * rate));
+  const hop = Math.round(0.1 * rate);
+  const powers = new Float64Array(Math.ceil((end - first) / hop));
+  const k = Math.tan(Math.PI * 1681.97445 / rate);
+  const v = 10 ** (3.99984 / 20), h = v ** 0.499667;
+  const q = k / 0.707175, den = 1 + q + k*k;
+  const a1 = 2 * (k*k - 1) / den, a2 = (1 - q + k*k) / den;
+  const b0 = (v + h*q + k*k) / den, b1 = 2 * (k*k - v) / den, b2 = (v - h*q + k*k) / den;
+  const f = Math.tan(Math.PI * 38.13547 / rate), r = f / 0.500327;
+  const c1 = 2 * (f*f - 1) / (1 + r + f*f), c2 = (1 - r + f*f) / (1 + r + f*f);
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+    const data = buffer.getChannelData(ch);
+    let s1 = 0, s2 = 0, t1 = 0, t2 = 0;
+    for (let frame = first, block = 0; frame < end; block++) {
+      const stop = Math.min(frame + hop, end);
+      let energy = 0;
+      for (; frame < stop; frame++) {
+        const x = data[frame], y = b0*x + s1, z = y + t1;
+        s1 = b1*x - a1*y + s2;
+        s2 = b2*x - a2*y;
+        t1 = -2*y - c1*z + t2;
+        t2 = y - c2*z;
+        energy += z*z;
+      }
+      powers[block] += energy / hop;
+    }
+  }
+  const windows = [];
+  for (let i = 3; i < powers.length; i++) {
+    const power = (powers[i] + powers[i-1] + powers[i-2] + powers[i-3]) / 4;
+    if (power > 1.17e-7) windows.push(power);
+  }
+  if (!windows.length) return 1;
+  const mean = values => values.reduce((a,b) => a+b, 0) / values.length;
+  const gate = mean(windows) * 0.1;
+  const power = mean(windows.filter(p => p >= gate)) * (buffer.numberOfChannels === 1 ? 2 : 1);
+  return Math.min(12, Math.sqrt(10 ** ((-16 + 0.691) / 10) / power));
+}
+
+function audibleStart(buffers, start, seconds) {
+  const margin = Math.min(...buffers.map(b => b.duration - seconds - start));
+  if (margin < -0.02) throw new Error('试听片段不完整');
+  const step = 0.005;
+  const levels = buffers.map(b => timeBlocks(b, step, Math.floor(start * b.sampleRate), Math.min(seconds, 2) + 2));
+  for (let i = 0; i <= Math.max(0, margin) / step && i < 400; i++) {
+    if (levels.every(t => {
+      const j = Math.floor(i * step / t.step);
+      const threshold = Math.max(0.0005, t.threshold * 2);
+      if (t.blocks[j] < threshold) return false;
+      let live = 0;
+      for (let k = j; k < j + 12; k++) if (t.blocks[k] >= threshold * 0.6) live++;
+      return live >= 7;
+    })) return start + Math.max(0, i*step - 0.002);
+  }
+  throw new Error('当前片段缺少清晰的起声');
+}
+
 function* gainBlocks(buffer) {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
   let peak = 0;
@@ -40,12 +102,12 @@ async function decodedGain(buffer, signal) {
   }
 }
 
-function timeBlocks(buffer, blockSeconds, start) {
+function timeBlocks(buffer, blockSeconds, start, seconds = Infinity) {
   const channels = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
   const samples = Math.max(1, Math.round(buffer.sampleRate * blockSeconds));
   const blocks = [];
   let peak = 0;
-  for (let offset = start; offset < buffer.length; offset += samples) {
+  for (let offset = start; offset < Math.min(buffer.length, start + seconds * buffer.sampleRate); offset += samples) {
     const end = Math.min(buffer.length, offset + samples);
     let energy = 0;
     for (const channel of channels) {
@@ -131,6 +193,7 @@ export class BattleAudioEngine {
     this.ttlMs = ttlMs;
     this.cache = new Map();
     this.trackGains = new WeakMap();
+    this.windows = new WeakMap();
     this.activations = new Set();
     this.cacheBytes = 0;
     this.playing = null;
@@ -147,14 +210,24 @@ export class BattleAudioEngine {
     if (!this.analyser) {
       this.analyser = this.context.createAnalyser();
       this.analyser.fftSize = 2048;
-      this.compressor = this.context.createDynamicsCompressor();
-      this.compressor.threshold.value = -12;
-      this.compressor.knee.value = 16;
-      this.compressor.ratio.value = 2;
-      this.compressor.attack.value = 0.008;
-      this.compressor.release.value = 0.18;
-      this.analyser.connect(this.compressor);
       this.output = this.context.createGain();
+      if (!this.context.createWaveShaper) {
+        this.compressor = this.context.createDynamicsCompressor();
+        this.compressor.threshold.value = -12;
+        this.compressor.knee.value = 16;
+        this.compressor.ratio.value = 2;
+        this.compressor.attack.value = 0.008;
+        this.compressor.release.value = 0.18;
+      } else {
+        const limiter = this.compressor = this.context.createWaveShaper();
+        limiter.oversample = '2x';
+        limiter.curve = Float32Array.from({ length: 8193 }, (_, i) => {
+          const x = (i - 4096) / 4096;
+          const excess = Math.max(0, Math.abs(x) - 0.5);
+          return excess ? Math.sign(x) * (0.5 + 0.23 * Math.tanh(excess / 0.23)) : x;
+        });
+      }
+      this.analyser.connect(this.compressor);
       this.compressor.connect(this.output);
       this.output.connect(this.context.destination);
       this.output.gain.value = this.muted ? 0 : 1;
@@ -169,7 +242,7 @@ export class BattleAudioEngine {
 
   async resume() {
     const context = this.ensureContext();
-    if (context.state === 'suspended') await context.resume();
+    if (context.state === 'suspended' || context.state === 'interrupted') await context.resume();
   }
 
   evict(key) {
@@ -183,6 +256,16 @@ export class BattleAudioEngine {
     for (const url of urls) void this.load(url, true, 'low').catch(() => {});
   }
 
+  windowFor(buffers, start, seconds) {
+    const previous = this.windows.get(buffers[0]);
+    if (previous?.start === start && seconds === previous.seconds && previous.second === buffers[1]) return previous;
+    const offset = audibleStart(buffers, start, seconds);
+    const gains = buffers.map(b => weightedGain(b, offset, seconds));
+    const window = { offset, start, seconds, gains, second: buffers[1] };
+    this.windows.set(buffers[0], window);
+    return window;
+  }
+
   async prepare({ tracks, oke, seconds, playToEnd }, onProgress) {
     if (playToEnd) return;
     let ready = 0;
@@ -193,12 +276,15 @@ export class BattleAudioEngine {
       const offset = entry?.sliced ? 0 : entry?.startSec || 0;
       if (!entry || buffer.duration - offset < seconds - 0.02) throw new Error('试听片段不完整');
       if (this.cache.get(url) !== entry) throw new Error('试听需要重新准备');
+      return { buffer, offset };
     };
     if (oke) void loadTrack(oke).catch(() => null);
-    await Promise.all(tracks.map(async url => {
-      await loadTrack(url);
+    const loaded = await Promise.all(tracks.map(async url => {
+      const track = await loadTrack(url);
       onProgress?.(++ready / tracks.length);
+      return track;
     }));
+    this.windowFor(loaded.map(t => t.buffer), loaded[0].offset, seconds);
   }
 
   load(url, prefetch = false, priority = 'high') {
@@ -234,7 +320,9 @@ export class BattleAudioEngine {
       .then(async buffer => {
         controller.signal.throwIfAborted();
         if (this.cache.get(url) !== entry) return buffer;
-        this.trackGains.set(buffer, await decodedGain(buffer, controller.signal));
+        this.trackGains.set(buffer, buffer.sampleRate >= 8000
+          ? weightedGain(buffer, entry.sliced ? 0 : entry.startSec || 0, Math.min(buffer.duration, 12))
+          : await decodedGain(buffer, controller.signal));
         controller.signal.throwIfAborted();
         if (this.cache.get(url) !== entry) return buffer;
         entry.pending = false;
@@ -333,8 +421,10 @@ export class BattleAudioEngine {
     const buffers = audio.map(track => track.buffer);
     const primary = audio[0];
     const signedStart = primary.sliced ? 0 : primary.signedStart ?? 0;
+    const exam = segment === 'window' && primary.buffer.sampleRate >= 8000
+      ? this.windowFor(buffers, signedStart, seconds) : null;
     const { offset, duration } = segment === 'window'
-      ? { offset: signedStart + elapsedSec, duration: Math.min(seconds, ...buffers.map(buffer => buffer.duration - signedStart)) - elapsedSec }
+      ? { offset: (exam?.offset ?? signedStart) + elapsedSec, duration: Math.min(seconds, ...buffers.map(buffer => buffer.duration - signedStart)) - elapsedSec }
       : selectAudibleSegment(buffers, {
         seconds, segment: primary.signedStart == null ? segment : 'intro', random, startSec: signedStart,
       });
@@ -348,7 +438,10 @@ export class BattleAudioEngine {
     const add = (buffer, destination, length, from = offset, at = when) => {
       const source = context.createBufferSource();
       const level = context.createGain();
-      const gain = this.trackGains.get(buffer) ?? normalizationGain(buffer);
+      const voice = buffers.indexOf(buffer);
+      const measured = exam?.gains[voice] ?? this.trackGains.get(buffer) ??
+        (buffer.sampleRate >= 8000 ? weightedGain(buffer, from, length) : normalizationGain(buffer));
+      const gain = measured * (voice < 0 ? 0.55 : buffers.length === 2 ? (buffer.numberOfChannels === 1 ? 0.88 : 0.585) : 1);
       const fade = Math.min(0.008, length / 2);
       level.gain.setValueAtTime(0, at);
       level.gain.linearRampToValueAtTime(gain, at + fade);
@@ -373,7 +466,7 @@ export class BattleAudioEngine {
     const playing = this.playing = { sources, nodes };
     if (tempo) playing.beat = () => {
       const t = context.currentTime - when;
-      return t >= 0 && t < duration ? { ...tempo, seconds: startSec + elapsedSec + t } : null;
+      return t >= 0 && t < duration ? { ...tempo, seconds: startSec + (offset - signedStart) + t } : null;
     };
     if (backingReady) void backingReady.then(backing => {
       backing?.activation?.catch(() => {});
@@ -423,6 +516,25 @@ export class BattleAudioEngine {
         if (graph.state === 'running') context = graph;
       } catch { /* Native playback also works without Web Audio. */ }
       signal.throwIfAborted();
+      // Level long practice streams gradually without buffering entire songs.
+      const followLevel = (input, level, stem) => {
+        const monitor = context.createAnalyser();
+        if (!monitor.getFloatTimeDomainData) return;
+        monitor.fftSize = 4096;
+        const samples = new Float32Array(monitor.fftSize);
+        input.connect(monitor);
+        playing.nodes.push(monitor);
+        const timer = setInterval(() => {
+          monitor.getFloatTimeDomainData(samples);
+          let power = 0;
+          for (const x of samples) power += x*x;
+          const rms = Math.sqrt(power / samples.length);
+          if (rms < 0.008) return;
+          const target = Math.min(4, Math.max(0.15, 0.105 / rms)) * stem;
+          level.gain.setTargetAtTime(target, context.currentTime, 0.45);
+        }, 100);
+        signal.addEventListener('abort', () => clearInterval(timer), { once: true });
+      };
       const prepareMedia = async (element, index) => {
         const url = [...tracks, oke][index];
         element.preload = 'auto';
@@ -452,8 +564,12 @@ export class BattleAudioEngine {
         }
         if (useGraph) {
           try {
-            const source = context.createMediaElementSource(element);
-            playing.nodes.push(source);
+            const input = context.createMediaElementSource(element);
+            const source = context.createGain();
+            source.gain.value = element === backing ? 0.26 : vocals.length === 2 ? 0.44 : 0.6;
+            input.connect(source);
+            followLevel(input, source, element === backing ? 0.55 : vocals.length === 2 ? 0.6 : 1);
+            playing.nodes.push(input, source);
             if (element === backing) {
               const level = context.createGain();
               level.gain.value = this.okeVolume;
