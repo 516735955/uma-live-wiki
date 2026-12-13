@@ -1846,6 +1846,10 @@ export function useBattleController(root) {
     if (nicknamePrompt.value && e.key === 'Escape') { closeNicknameModal(); return; }
     if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]') ||
         document.querySelector('.account-modal-dialog') || player.panel || player.picture || nicknamePrompt.value) return;
+    if (showFormula.value) {
+      if (e.key === 'Escape') showFormula.value=false;
+      return;
+    }
     if (chartOpen.value || expandedReviewIndex.value) {
       if (e.key === 'Escape') {chartOpen.value=false;expandedReviewIndex.value=null;}
       return;

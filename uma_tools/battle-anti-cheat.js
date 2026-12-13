@@ -159,7 +159,7 @@ function createDeck(rows, config, extraAnswers = []) {
 
   function candidatesFor(rows, count) {
     return rows.map(row => {
-      const recentWeight = recent[0]?.has(row.id) ? 0.6 : recent[1]?.has(row.id) ? 0.8 : 1;
+      const recentWeight = config.answerMode === 'blind' ? 1 : recent[0]?.has(row.id) ? 0.6 : recent[1]?.has(row.id) ? 0.8 : 1;
       const weight = recentWeight / Math.sqrt(roleCounts.get(row.id) || 1);
       return { row, order: -Math.log((randomInt(1_000_000)+1)/1_000_001) / weight };
     }).sort((a,b) => a.order-b.order).slice(0,count).map(entry => entry.row);

@@ -646,9 +646,13 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .bg-app .awards,.bg-app .record-flag {padding:12px 16px;margin:0;border:1px solid #c9954266;border-radius:14px;
   color:light-dark(#83510a,#ffdb84);background:linear-gradient(105deg,#d5973317,#ffe5a637,#dd963519);font-size:17px;font-weight:700;
   animation:light-up .52s ease-out both}
-.bg-app .awards summary {cursor:pointer;list-style:none}
+.bg-app .awards {cursor:pointer;text-align:left}
 .awards img {width:34px;vertical-align:middle;margin-right:12px;filter:drop-shadow(0 2px 6px #ce872b44)}
-.awards div {font-size:16px;font-weight:500;line-height:1.5;margin-top:10px}
+.bg-app .reward-view {align-items:center;gap:14px;text-align:center}
+.reward-view header {width:100%}
+.reward-view :is(h2,p) {margin:0;text-wrap:balance}
+.reward-view>img {width:clamp(56px,12dvh,116px);filter:drop-shadow(0 6px 12px #d5973355)}
+.reward-view>h2 {color:var(--gold)}
 .bg-app .record-flag b {display:inline-block;margin-inline:10px;font-size:1.3em;animation:score-rise .55s ease-out both}
 [data-theme="dark"] .bg-app :is(.awards,.record-flag) {color:#ffdb84}
 @keyframes score-rise {from{transform:translateY(6px) scale(.75);opacity:0}65%{transform:scale(1.14)}}
@@ -1042,4 +1046,35 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .bg-app .bg-viewport .bg-deck-reveal .bg-chip {text-align:center;justify-content:center;align-items:center}
 @media (max-height:540px) {
  .bg-app .bg-viewport .bg-deck-reveal .bg-rev-portraits.dual+.bg-rev-main .bg-rev-top-row {gap:3px}
+}
+.battle-guide .guide-grade {margin-left:auto;margin-right:12px;padding:6px 14px}
+.battle-guide .grade-lesson p {font-size:16px;line-height:1.5;text-wrap:pretty}
+.bg-app .bg-viewport .bg-solo-result .bg-wordle-blocks {flex-wrap:nowrap;gap:3px}
+.bg-app .bg-solo-result .bg-wordle-blocks i {flex:1 1 0}
+.bg-app .bg-viewport .bg-solo-result .bg-result-actions {display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.bg-app .bg-solo-result .bg-result-actions .bg-empty {grid-column:1/-1}
+.bg-app .bg-viewport .bg-solo-result .bg-result-actions button {font-size:16px;height:44px;padding:0 5px;white-space:nowrap}
+.bg-app .bg-viewport .bg-solo-result .bg-result-actions .bg-result-sub-btns {grid-template-columns:1fr 1fr}
+@media(max-height:780px),(max-width:1000px) {
+ .bg-app .bg-viewport .bg-solo-result .bg-share-card {gap:10px;padding:15px}
+ .bg-app .bg-viewport .bg-solo-result .bg-share-head {align-items:center}
+ .bg-app .bg-solo-result .bg-rank-badge img {height:40px;width:40px}
+ .bg-app .bg-viewport .bg-solo-result .bg-share-metrics {display:grid;grid-template-columns:minmax(24%,auto) 1fr;align-items:center;gap:10px;padding-top:10px}
+ .bg-app .bg-viewport .bg-solo-result .bg-mini-stats {grid-template-columns:1fr 1fr;gap:6px}
+ .bg-app .bg-viewport .bg-solo-result .bg-mini-stats div {gap:1px}
+ .bg-app .bg-viewport .bg-solo-result .bg-mini-stats span {font-size:14px}
+ .bg-app .bg-viewport .bg-solo-result .bg-big-score {font-size:clamp(28px,3.5vw,44px)}
+ .bg-app .bg-viewport .bg-result-grid :is(.record-flag,.awards,.bg-practice-note) {padding:6px 10px;font-size:15px;margin:0}
+ .bg-app .bg-result-grid .awards img {width:25px}
+}
+@media(orientation:landscape) and (max-height:540px) {
+ .battle-guide .grade-lesson p {font-size:15px;line-height:1.35}
+ .battle-guide .grade-lesson .lesson-exercise {padding:10px;gap:6px}
+ .bg-app .bg-viewport .bg-solo-result .bg-share-card {padding:9px 12px;gap:6px}
+ .bg-app .bg-viewport .bg-solo-result .bg-share-metrics {padding-top:5px}
+ .bg-app .bg-viewport .bg-solo-result .bg-share-head h2 {font-size:17px}
+ .bg-app .bg-viewport .bg-solo-result .bg-rank-badge img {width:32px;height:32px}
+ .bg-app .bg-viewport .bg-result-grid :is(.record-flag,.awards,.bg-practice-note) {padding:3px 8px}
+ .bg-app .bg-viewport .bg-solo-result .bg-result-actions button {height:38px}
+ .bg-app .bg-viewport .bg-result-grid .bg-wordle-blocks {display:none}
 }

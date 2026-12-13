@@ -1047,12 +1047,6 @@
   .bg-share-card .bg-rank-badge img { width: 36px; height: 36px; }
   .bg-result-grid { grid-template-rows: auto minmax(180px, 1fr); overflow-y: auto; }
   .bg-viewport .bg-result-left { overflow: visible; }
-  .bg-solo-result .bg-share-card { display: grid; grid-template-columns: 1fr auto; }
-  .bg-solo-result .bg-share-head, .bg-share-metrics { display: contents; }
-  .bg-solo-result .bg-share-head > div:first-child { grid-area: 1 / 1; }
-  .bg-solo-result .bg-rank-badge { grid-area: 1 / 2 / 3 / 3; }
-  .bg-solo-result .bg-mini-stats, .bg-solo-result .bg-share-card > :is(p, .bg-wordle-blocks, .bg-formula-pop) { grid-column: 1 / -1; }
-  .bg-solo-result .bg-big-score { grid-area: 2 / 1; }
   .bg-solo-result .bg-review-panel .bg-rv-av, .bg-solo-result .bg-review-panel .bg-rv-thumb { width: 25px; height: 25px; }
 
   /* Mobile Multiplayer Turf */
