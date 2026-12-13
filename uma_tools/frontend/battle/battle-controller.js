@@ -1135,13 +1135,16 @@ export function useBattleController(root) {
           break;
         }
         const missingSong = config.mode === 'song' && error.status === 404;
-        if (preparingMedia && resumedAt == null && (missingSong || attempt >= 2) && navigator.onLine && replacements < 3) {
-          const next = await api.skipSolo(round).catch(() => null);
+        if (preparingMedia && resumedAt == null && (missingSong || attempt >= 2) && navigator.onLine) {
+          const next = replacements < 3 && await api.skipSolo(round).catch(() => null);
           if (!active()) return;
           if (next?.question) {
             run.value = next;
             return playCurrentQuestion(next.question, config, replacements + 1);
           }
+          audioLoading.value = false;
+          needsPlaybackGesture.value = true;
+          return;
         }
       }
     }

@@ -849,6 +849,16 @@ async function testPrefetch() {
   assert.equal(run.lastResult.elapsedMs, 600);
   assert.equal(run.question.audioToken, skipped);
   await soloAnswer(who, run, [run.question.options[0].id], 409);
+  const replacement = await who.request('solo/skip', { runId: run.runId, ...payload(run.question, []) });
+  assert.equal(replacement.played, 2);
+  assert.equal(replacement.question.roundNonce, 3);
+  assert.notEqual(replacement.question.questionId, run.question.questionId);
+  assert.deepEqual(replacement.nextPrefetch, run.nextPrefetch);
+  const answers = await listen(who, replacement);
+  tick();
+  const following = await soloAnswer(who, replacement, answers);
+  assert.equal(following.question.roundNonce, 4);
+  assert.equal(following.question.audioToken, run.nextPrefetch.audioTokens[0]);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
 }
 

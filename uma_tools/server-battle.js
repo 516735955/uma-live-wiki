@@ -220,6 +220,7 @@ function createService(options) {
   const runs = new Map();
 
   function next(run) {
+    run.mediaSkips = 0;
     run.round = run.prefetch ?? guard.issue(run.deck(), run.config, run.owner, run.played + 1, !run.practice);
     const hasNext = !run.practice && (run.lives !== null || run.played + 1 < run.config.count);
     run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
@@ -371,18 +372,13 @@ function createService(options) {
     }
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
     if (!run.practice && run.round.issuedAt !== null) fail(409, 'round_not_running');
-    // Skipping is scoped to the current round. A run may recover from a
-    // transient media failure on every later round, but repeated retries for
-    // one broken round remain bounded.
-    if (run.skipRoundNonce !== run.round.nonce) {
-      run.skipRoundNonce = run.round.nonce;
-      run.mediaSkips = 0;
-    }
+    // A replacement belongs to the same round. Keep the next round's prefetch intact.
+    if (run.mediaSkips >= 3) fail(429, 'rate_limited');
+    const replacement = guard.issue(run.deck(), run.config, run.owner, run.round.nonce, !run.practice);
     run.mediaSkips++;
-    if (run.mediaSkips > 3) fail(429, 'rate_limited');
     run.lastSkip = { questionId: input.questionId, roundNonce: input.roundNonce };
     guard.revoke(run.round);
-    next(run);
+    run.round = replacement;
     return runView(run);
   }
 
