@@ -121,13 +121,26 @@ async function checkSongLibrary(browser, width, height, limit) {
     await skip.or(review.first()).first().waitFor();
     if (await skip.isVisible()) await skip.click();
     await review.first().waitFor();
-    assert.equal(await review.count(), 10);
+    await checkReview(page,10);
     await review.first().locator('.is-play').first().click();
     await page.getByText('播放中', {exact:true}).first().waitFor();
     assert.ok(transfers >= 10, 'Missing question audio');
     assert.deepEqual(errors, []);
     console.log({ width, height, limit, transfers });
   } finally { await page.close(); }
+}
+
+async function checkReview(page,count) {
+  const numbers = [];
+  const next = page.locator('.bg-review-panel .battle-pager button').last();
+  await page.locator('.bg-review-row').first().waitFor();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  do {
+    numbers.push(...await page.locator('.bg-review-row .bg-rv-no').allTextContents());
+    if (!(await next.isVisible()) || await next.isDisabled()) break;
+    await next.click();
+  } while (numbers.length <= count);
+  assert.deepEqual(numbers,Array.from({length:count},(_,i)=>'#'+(i+1)));
 }
 
 async function check(browser, width, height, count = 1) {
@@ -202,7 +215,7 @@ async function check(browser, width, height, count = 1) {
   await find('.bg-review-row').first().waitFor();
   assert.equal(answers, count);
   assert.equal(attempts, count + 1);
-  assert.equal(await find('.bg-review-row').count(), count);
+  await checkReview(page,count);
   assert.equal(finishes, 1);
   await button('再来一局').click();
   await field.waitFor();
@@ -231,19 +244,18 @@ async function checkRoom(browser) {
   await button('邀请陪练').click();
   await button('出闸开跑').click();
   for (let n = 0; n < 10; n++) {
-    const choice = page.locator('.bg-room-shell:not(:has(.bg-room-reveal)) .bg-choice:enabled').first();
+    const choice = page.locator('.bg-room-shell:not(:has(.has-verdict)) .bg-choice:enabled').first();
     await choice.waitFor();
     await page.waitForTimeout(650);
     const submitted = page.waitForResponse(r => r.url().includes('/rooms/action') &&
       r.request().method() === 'POST' && r.request().postDataJSON().action === 'submit');
     await choice.click();
     assert.ok((await submitted).ok());
-    const outcomes = page.locator('.bg-room-reveal .bg-outcome');
+    const outcomes = page.locator('.race-board.has-verdict .has-result');
     await outcomes.nth(1).waitFor();
     assert.equal(await outcomes.count(), 2);
   }
-  await page.locator('.bg-room-rv-row').nth(9).waitFor();
-  assert.equal(await page.locator('.bg-room-rv-row').count(), 10);
+  await checkReview(page,10);
   await button('退出').click();
   await button('确认退出').click();
   assert.deepEqual(errors, []);

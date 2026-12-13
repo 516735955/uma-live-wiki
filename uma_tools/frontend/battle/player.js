@@ -75,7 +75,7 @@ export function usePlayer(c, api) {
     if (!q) return source;
     return source.map(id => {
       const a = c.charInfo(id);
-      return { id, rank:c.searchRank(q, [id,a?.zh,a?.ja,a?.en,a?.aliases]) };
+      return { id, rank:c.searchRank(q, [id,a?.zh,a?.ja,a?.en,a?.aliases,a?.cv,a?.cv_zh]) };
     }).filter(item => item.rank < 4).sort((a,b) => a.rank-b.rank).map(item => item.id);
   });
   function art(id) {
@@ -155,7 +155,7 @@ export function usePlayer(c, api) {
   function headline(row) {
     if (row.kind === 'room') {
       const mine = row.lanes?.find(l => l.mine);
-      return mine ? place(row.lanes, mine) + ' · ' + mine.meters + 'm' : '冲线赛';
+      return mine ? place(row.lanes, mine) + '　' + mine.meters + 'm' : '冲线赛';
     }
     return row.config?.play === 'challenge' ? '答对 ' + row.correct + ' 题' : row.correct+'/'+row.played;
   }

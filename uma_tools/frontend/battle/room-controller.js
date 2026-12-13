@@ -350,6 +350,11 @@ export function createRoomController({
       skipRoomFinish();
       finalReveal.value = false;
     }
+    if (next.status==='running' && next.phase==='playing' && !next.question && next.round===previous.round &&
+        next.matchId===previous.matchId && !roleChanged) {
+      next.submittedOptions = previous.question?.options || previous.submittedOptions;
+      next.submittedId = previous.submittedId;
+    }
     roomState.value = next;
     recordVisits(next);
     if (next.status === 'running' && next.question) {
@@ -550,6 +555,7 @@ export function createRoomController({
     if (!roomCanAnswer.value) return;
     const question = roomAudio;
     roomPending.value = true;
+    roomState.value.submittedId = answers[0];
 
     const accepted = await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,

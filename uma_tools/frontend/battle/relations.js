@@ -1,5 +1,5 @@
 export function gameText(value) {
-  return String(value ?? '').replace(/[\u00b7\u2022\u2027\u2219\u22c5\u30fb\uff65\u2190-\u21ff\u2794-\u27bf\u27f0-\u27ff\u2900-\u297f\u2b00-\u2b11\u2b30-\u2b4c]/gu, ' ').trim();
+  return String(value ?? '').replace(/[\u25b2-\u25c5\u23e9-\u23ef\u276e\u276f\u2039\u203a\ufe0f\u00b7\u2022\u2027\u2219\u22c5\u30fb\uff65\u2190-\u21ff\u2794-\u27bf\u27f0-\u27ff\u2900-\u297f\u2b00-\u2b11\u2b30-\u2b4c]/gu, ' ').trim();
 }
 const kinds = ['character', 'voice', 'song', 'album'];
 

@@ -127,7 +127,7 @@ function records(store, options) {
         correct:row.correct, played:row.played, elapsedMs:row.elapsedMs, finishedAt:row.finishedAt,
         ...(user ? { card:card(id,user) } : {}) });
     }
-    return { rows:page, mine, more:total > offset + page.length };
+    return { rows:page, mine, total, more:total > offset + page.length };
   }
   return { history, mine, save, ranking };
 }
