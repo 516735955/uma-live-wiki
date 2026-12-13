@@ -48,7 +48,7 @@ function ensurePinyinSearch() {
     script.onerror = reject;
     document.head.appendChild(script);
   });
-  pinyinPromise = Promise.all([load('/data/pinyin_dict.js'), load('/uma_tools/search-text.js')]).catch(error => {
+  pinyinPromise = load('/data/pinyin_dict.js').then(()=>load('/uma_tools/search-text.js')).catch(error => {
     pinyinPromise = null;
     throw error;
   });
@@ -402,10 +402,10 @@ export function useBattleController(root) {
       const pool = screen.value === 'arena' && practiceMode.value ? bootstrap.value?.practiceSongPool : poolStats.value.song;
       const songs = pool?.answers ? pool.answers.map(({ id }) => songMetaMap.get(id)).filter(Boolean) : songMetaMap.values();
       for (const s of songs) {
-        const rank = searchRank(q, [s.title, ...(s.aliases || []), s.album_name]);
+        const rank = searchRank(q, [s.title, s.zh, ...(s.aliases || []), s.album_name]);
         if (rank < 4) scored.push({ rank, id: s.id, label: s.title, cast: s.cast, sub: s.zh || s.album_name || '', cover: s.cover || '' });
       }
-      return scored.sort((a, b) => a.rank - b.rank).slice(0, 7);
+      return scored.sort((a, b) => a.rank - b.rank);
     }
     const scored = [];
     for (const c of bootstrap.value?.umaRoster || []) {
@@ -415,7 +415,7 @@ export function useBattleController(root) {
         scored.push({ rank, id: c.id, label: c.zh || c.ja || c.id, sub: c.cv_zh || '', av: c.av, color: c.main });
       }
     }
-    return scored.sort((a, b) => a.rank - b.rank).slice(0, 7);
+    return scored.sort((a, b) => a.rank - b.rank);
   });
 
   const revealSongCover = computed(() => {
@@ -871,13 +871,12 @@ export function useBattleController(root) {
     try {
       const prefetched = window.umaBattleBoot;
       window.umaBattleBoot = null;
-      const [boot] = await Promise.all([prefetched || api.bootstrap(), umaAccount?.session]);
+      const [boot] = await Promise.all([prefetched || api.bootstrap(), umaAccount?.session, ensurePinyinSearch()]);
       if (boot.practiceSongPool?.answerIds) {
         const byId = new Map(boot.pools.song.answers.map(item => [item.id, item]));
         boot.practiceSongPool.answers = boot.practiceSongPool.answerIds.map(id => byId.get(id)).filter(Boolean);
       }
       bootstrap.value = boot;
-      void ensurePinyinSearch().catch(() => {});
       rankIcons.value = boot.rankIcons || {};
       modelCatalog.value = (boot.models || []).map(m => ({ ...m }));
       sampleAnims.value = (boot.animations || []).filter(url => !/music03_loop|fn_youre_a_winner|nod|bow_loop/i.test(url));
@@ -1390,6 +1389,16 @@ export function useBattleController(root) {
     const timer = setTimeout(() => void warmCast(list.slice(0, 2).flatMap(item => item.cast?.slice(0, 2) || [item.id]), playSeq), 180);
     onCleanup(() => clearTimeout(timer));
   });
+
+  watch([blindCursor,blindQuery,blindOpen], () => {
+    const item = document.querySelector('.bg-blind-menu .focused');
+    if (!item) return;
+    const box = item.parentElement;
+    if (!blindCursor.value) box.scrollTop = 0;
+    else if (item.offsetTop < box.scrollTop) box.scrollTop = item.offsetTop;
+    else if (item.offsetTop + item.offsetHeight > box.scrollTop + box.clientHeight)
+      box.scrollTop = item.offsetTop + item.offsetHeight - box.clientHeight;
+  }, {flush:'post'});
 
   function pickBlindCandidate(cand) {
     if (!cand || (screen.value === 'room' ? !roomCanAnswer.value : !soloCanAnswer.value)) return;

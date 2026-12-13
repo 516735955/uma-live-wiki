@@ -124,12 +124,13 @@ function modelAsset(row) {
   return row?.asset ?? row?.file ?? row?.path;
 }
 
+const songReadings = require('./battle-readings.json');
 const songTitles = require('./battle-song-titles.json').songs;
 function songAnswer({ id, label, detail, coverPreview, aliases }) {
   const title = songTitles[id];
-  if (title) aliases = [...new Set([title.zh, ...(title.aliases || []), ...(aliases || [])])];
+  if (title) aliases = [...new Set([title.zh, ...(songReadings[id] || []), ...(title.aliases || []), ...(aliases || [])])];
   return { id, label, ...(title ? { zh:title.zh } : {}), cover: coverPreview || detail?.cover || null, album_name: detail?.album_name ?? null,
-    ...(Array.isArray(aliases) && aliases.length ? { aliases: aliases.slice(0, 12) } : {}) };
+    ...(Array.isArray(aliases) && aliases.length ? { aliases } : {}) };
 }
 
 // Key both the role and the source wardrobe name. Generic stage clothes never count as racewear.

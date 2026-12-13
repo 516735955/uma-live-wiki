@@ -757,15 +757,15 @@ export const component = {
                 :placeholder="run.config.mode === 'song' ? '输入曲名或拼音首字母，回车提交' : '输入马娘中文/日文/拼音/声优，回车提交'"
                 autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
             </div>
-            <battle-pages v-if="blindOpen && blindCandidates.length && phase !== 'reveal'" class="bg-blind-menu" :rows="blindCandidates" :current="blindCursor" :tall="42" @select="blindCursor=$event" v-slot="{items,offset}">
-              <button v-for="(c, i) in items" :key="c.id" type="button" class="bg-blind-opt"
-                :class="{ focused: i + offset === blindCursor }" @pointerdown.left.prevent="$event.isPrimary && pickBlindCandidate(c)" @click="!$event.detail && pickBlindCandidate(c)">
-                <img v-if="c.cover" class="is-cover" :src="c.cover" alt="">
+            <div v-if="blindOpen && blindCandidates.length && phase !== 'reveal'" class="bg-blind-menu">
+              <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
+                :class="{ focused: i === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
+                <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
                 <img v-else-if="c.av" :src="c.av" alt="">
                 <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
                 <span v-if="c.sub" class="bg-ellipsis">{{ gameText(c.sub) }}</span>
               </button>
-            </battle-pages>
+            </div>
           </div>
         </div>
       </template>
@@ -988,15 +988,15 @@ export const component = {
                   :placeholder="roomConfirmed ? '已提交' : roomSubmitted ? '提交中…' : '输入拼音/中文/日文，回车提交'"
                   autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
               </div>
-              <battle-pages v-if="blindOpen && blindCandidates.length && !roomSubmitted" class="bg-blind-menu" :rows="blindCandidates" :current="blindCursor" :tall="42" @select="blindCursor=$event" v-slot="{items,offset}">
-                <button v-for="(c, i) in items" :key="c.id" type="button" class="bg-blind-opt"
-                  :class="{ focused: i + offset === blindCursor }" @pointerdown.left.prevent="$event.isPrimary && pickBlindCandidate(c)" @click="!$event.detail && pickBlindCandidate(c)">
-                  <img v-if="c.cover" class="is-cover" :src="c.cover" alt="">
+              <div v-if="blindOpen && blindCandidates.length && !roomSubmitted" class="bg-blind-menu">
+                <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
+                  :class="{ focused: i === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
+                  <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
                   <img v-else-if="c.av" :src="c.av" alt="">
                   <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
-                  <span v-if="c.sub">{{c.sub}}</span>
+                  <span v-if="c.sub">{{gameText(c.sub)}}</span>
                 </button>
-              </battle-pages>
+              </div>
             </div>
           </div>
         </div>
