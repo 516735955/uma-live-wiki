@@ -162,6 +162,22 @@ async function main() {
   }
   if (animationAdditions.length) write(path.join(MANIFESTS, 'animation-additions.json'), { animations: animationAdditions });
 
+  // Retired public outfits are kept for seven days so in-flight games can finish.
+  let retiredPurged = 0;
+  const retiredDir = path.join(ASSETS, '_retired');
+  if (fs.existsSync(retiredDir)) {
+    for (const entry of fs.readdirSync(retiredDir)) {
+      const target = path.join(retiredDir, entry);
+      try {
+        if (Date.now() - fs.statSync(target).mtimeMs > 7 * 86400 * 1000) {
+          fs.rmSync(target, { recursive: true, force: true });
+          retiredPurged++;
+        }
+      } catch (error) { failures.push(['retired', entry, error.message]); }
+    }
+  }
+  report.retiredPurged = retiredPurged;
+
   // Read-only coverage checks. Missing entries are reported; release data is not rewritten here.
   const songIndex = fs.existsSync(path.join(ASSETS, 'song', 'full', 'index.json')) ? read(path.join(ASSETS, 'song', 'full', 'index.json')) : { tracks: {} };
   report.stock = {
