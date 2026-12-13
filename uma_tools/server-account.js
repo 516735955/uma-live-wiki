@@ -8,7 +8,7 @@ const { isIP } = require('node:net');
 const routes = require('./route-utils');
 const { openAccountStore, sessionSeconds } = require('./account-store');
 const { createAccountCatalog, validEntity, validEntityId } = require('./account-catalog');
-const { battleRoster } = require('./battle-catalog');
+const { battleRoster, characterAliases } = require('./battle-catalog');
 const { accountChallenges, solveAccountChallenge } = require('./account-challenge');
 const { createEditorial, schema, validatePatch } = require('./editorial-overrides');
 
@@ -242,7 +242,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
   const { canPick } = battleRoster(dataDir);
   const character = row => ({
     id: row.id, zh: row.zh || '', ja: row.ja || '', image: row.av || row.img || '', color: row.main || '',
-    role: row.role_type || '',
+    role: row.role_type || '', en:row.en, aliases:characterAliases(row),
   });
   const characterFor = (characters, id) => {
     const row = characters.get(id);

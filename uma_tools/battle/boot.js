@@ -19,6 +19,5 @@ const root = Vue.createApp({
 });
 
 registerAccountControls(root, window.UmaRoutes);
-root.provide('umaAccount', { account, openAccountModal });
-startAccount();
+root.provide('umaAccount', { account, openAccountModal, session:startAccount() });
 root.mount('#battle-app');

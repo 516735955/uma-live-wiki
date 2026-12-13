@@ -90,6 +90,9 @@ export const AccountSettingsPanel = {
     const filteredCharacters = Vue.computed(() => {
       const q = query.value.trim().toLowerCase();
       if (!q) return account.characters;
+      if (window.UmaSearch?.rank) return account.characters.map(c => ({
+        c, rank:window.UmaSearch.rank([c.zh,c.ja,c.en,c.id,c.aliases], q)
+      })).filter(item => item.rank < 4).sort((a,b) => a.rank - b.rank).map(item => item.c);
       return account.characters.filter(c =>
         (c.zh || '').toLowerCase().includes(q) ||
         (c.ja || '').toLowerCase().includes(q) ||

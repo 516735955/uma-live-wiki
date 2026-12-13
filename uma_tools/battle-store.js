@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt, randomUUID } = require('node:crypto');
-const { extend, liveAdditions, battleRoster } = require('./battle-catalog');
+const { extend, liveAdditions, battleRoster, characterAliases } = require('./battle-catalog');
 const { mergeProfile } = require('./battle-profile');
 
 const manifestNames = { song: 'song_pool', 'chara-solo': 'solo_manifest', 'chara-voice': 'voice_manifest', models: 'model_manifest' };
@@ -576,7 +576,7 @@ function createStore(dataDir, options = {}) {
       const battleAvatar = battleAvatarFor(row.id);
       return [row.id, {
         label: row.zh || row.ja || row.en || row.id, isUma: rosterRules.canPick(row),
-        roster: { id: row.id, zh: row.zh ?? '', ja: row.ja ?? '', en: row.en ?? '',
+        roster: { id: row.id, aliases: characterAliases(row), zh: row.zh ?? '', ja: row.ja ?? '', en: row.en ?? '',
           cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: battleAvatar || row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
         voice_actor_id: actor?.id ?? null, voice_actor_name: actor?.identity?.zh || actor?.identity?.ja || row.cv_zh || row.cv || null,
         voice_actor_avatar: actor?.photo?.url ?? '',
@@ -895,7 +895,7 @@ function createStore(dataDir, options = {}) {
       const original = q.picked.find(o=>o.id===id);
       const row = original || load(mode).find(r => r.id===id && (mode!=='chara-solo' || r.group===q.picked[0].group));
       if (!row) fail(404,'audio_unavailable');
-      const start = mode==='chara-voice' ? 0 : mode==='song' && !original ? row.activeSegments?.[0]?.[0] ?? 0 : q.startSec;
+      const start = mode==='chara-voice' ? 0 : mode==='song' && !original ? row.activeSegments?.find(([a,b]) => b-a >= round.config.timeLimit)?.[0] ?? row.firstAudibleSec ?? 0 : q.startSec;
       return guard.compare(round,row,start,mode==='chara-voice' || q.playToEnd);
     },
     stageFavorite(id) {

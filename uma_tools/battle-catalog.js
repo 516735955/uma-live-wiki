@@ -3,6 +3,25 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const nicknames = {
+  specialweek:['小特','特酱','斯佩','スペちゃん'], silencesuzuka:['铃鹿','无声铃鹿','スズカ'],
+  tokaiteio:['帝皇','东海帝王','帝宝','テイオー'], oguricap:['阿帽','小栗','オグリ'],
+  goldship:['阿船','黄金船','ゴルシ'], vodka:['伏特加'], daiwascarlet:['大和赤骥','大和','ダスカ'],
+  mejiromcqueen:['麦昆','麦奎因','マックイーン'], symbolirudolf:['皇帝','会长','鲁铎象征'],
+  tamamocross:['小玉','玉藻','タマ'], haruurara:['乌拉拉','春丽'],
+  nicenature:['内恰','素质','ネイチャ'], twinturbo:['双涡轮'], kitasanblack:['北黑','小北','キタちゃん'],
+  satonodiamond:['里钻','钻石','ダイヤちゃん'], daringtact:['谋勇','勇宝','达令'],
+  tmoperao:['好歌剧','歌剧王','オペラオー'], agnestachyon:['速子','爱丽速子','タキオン'],
+  manhattancafe:['咖啡','曼城茶座','カフェ'], riceshower:['米浴','米宝','ライス'],
+  supercreek:['小海湾','大海湾'],
+  matikanetannhauser:['诗歌剧','マチタン'], admirevega:['爱慕织姬','阿雅贝','アヤベ'],
+  seiunsky:['小青','青云','ウンス'], meishodoto:['怒涛','名将怒涛'], grasswonder:['草上飞','小草'],
+};
+function characterAliases(row) {
+  return [...new Set([...(row.aliases || []), ...(nicknames[row.id] || []),
+    row.en?.split(/[ -]+/).filter(Boolean).map(s => s[0]).join('')].filter(Boolean))];
+}
+
 function battleRoster(dataDir) {
   const file = dataDir && path.join(dataDir, 'battle', 'allowlists.json');
   const rules = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
@@ -48,4 +67,4 @@ function liveAdditions(root) {
   };
 }
 
-module.exports = { extend, liveAdditions, battleRoster };
+module.exports = { characterAliases,  extend, liveAdditions, battleRoster };

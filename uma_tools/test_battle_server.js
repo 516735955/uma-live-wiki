@@ -528,7 +528,7 @@ function testModelRoster() {
   assert.deepEqual(production.umaRoster.map(row => row.id).sort(), expected);
   assert.deepEqual(production.models.map(row => row.characterId).sort(), expected);
   for (const row of production.umaRoster) {
-    assert.deepEqual(Object.keys(row), ['id', 'zh', 'ja', 'en', 'cv_zh', 'cv', 'av', 'main', 'sub']);
+    assert.deepEqual(Object.keys(row), ['id', 'aliases', 'zh', 'ja', 'en', 'cv_zh', 'cv', 'av', 'main', 'sub']);
     assert.ok(row.main && row.sub && row.av && fs.existsSync(path.join(root, row.av)), row.id);
   }
 

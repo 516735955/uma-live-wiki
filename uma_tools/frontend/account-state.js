@@ -178,10 +178,11 @@ export async function refreshSession() {
 }
 
 export function startAccount() {
-  void refreshSession();
+  const session = refreshSession();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && Date.now() - lastRefresh > 12_000) void refreshSession();
   });
+  return session;
 }
 
 export function acceptSession(user) {
