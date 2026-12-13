@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T03:01:49+00:00",
+  "generated_at": "2026-12-13T15:58:07+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -25,9 +25,16 @@
     "official_programs": 257,
     "unresolved_cast_names": 0,
     "google_setlists": {
-      "blocks": 158,
+      "blocks": 159,
       "applied": 158,
-      "review": []
+      "review": [
+        {
+          "title": "WINNING LIVE 36 発売記念イベント@新宿住友ホール(東京・新宿区)",
+          "date": "2026-12-12",
+          "reason": "event_not_found",
+          "matches": 0
+        }
+      ]
     }
   },
   "series": [
@@ -192977,5 +192984,5 @@
       "localization_state": "zh_only"
     }
   ],
-  "build_id": "5d8f3a91e7a8e493d72b"
+  "build_id": "0bb7e34412a68c74215f"
 }
