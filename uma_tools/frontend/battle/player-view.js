@@ -17,11 +17,11 @@ export const playerPanels = `
         </button>
       </battle-pages>
     </template>
-    <template v-else-if="player.panel==='outfit'">
-      <battle-pages :rows="outfits(tab==='achievements'?showcaseCharacterId:lobbyCompanion)" grid="player-outfits" :cell="180" :tall="60" v-slot="{items}">
+    <template v-else-if="player.panel==='outfit' && screen==='lobby' && tab==='achievements'">
+      <battle-pages :rows="outfits(showcaseCharacterId)" grid="player-outfits" :cell="180" :tall="60" v-slot="{items}">
         <button v-for="item in items" :key="item.id"
-          :class="{chosen:item.id===(selectedOutfit(item.characterId)||outfits(item.characterId).find(m=>m.racewear)?.id||outfits(item.characterId)[0].id)}"
-          @click="dress(item.characterId,item.id);player.close()">{{gameText(item.outfitLabel||item.outfit)}}</button>
+          :class="{chosen:item.id===selectedOutfit(item.characterId)}"
+          @click="dress(item.characterId,item.id);player.close()">{{item.outfitLabel}}</button>
       </battle-pages>
     </template>
     <template v-else-if="player.panel==='badge' && player.badge">

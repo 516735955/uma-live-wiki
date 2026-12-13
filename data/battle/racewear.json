@@ -9,25 +9,57 @@
   "charaNumId": 1033,
   "outfit": "Starry Nocturne",
   "costumeId": 103301,
-  "label": "Starry Nocturne"
+  "label": "Starry Nocturne",
+  "alternates": {
+   "Glacialis Vega": {
+    "costumeId": 103346,
+    "label": "Glacialis Vega"
+   }
+  }
  },
  "agnesdigital": {
   "charaNumId": 1019,
   "outfit": "Special Issue! Full Color w Lamination",
   "costumeId": 101901,
-  "label": "Special Issue! Full Color w Lamination"
+  "label": "超特急！フルカラー特殊PP",
+  "alternates": {
+   "Agnes ♡ Jiangshi": {
+    "costumeId": 101940,
+    "label": "愛麗♡キョンシー"
+   }
+  }
  },
  "agnestachyon": {
   "charaNumId": 1032,
   "outfit": "Tach-nology",
   "costumeId": 103201,
-  "label": "Tach-nology"
+  "label": "tach-nology",
+  "alternates": {
+   "Σ Experiment": {
+    "costumeId": 103202,
+    "label": "Σ Experiment"
+   },
+   "Lunatic Lab": {
+    "costumeId": 103230,
+    "label": "Lunatic Lab"
+   }
+  }
  },
  "airgroove": {
   "charaNumId": 1018,
   "outfit": "Empress Road",
   "costumeId": 101801,
-  "label": "Empress Road"
+  "label": "エンプレスロード",
+  "alternates": {
+   "Quercus Civilis": {
+    "costumeId": 101826,
+    "label": "クエルクス・キウィーリス"
+   },
+   "Everlasting Hecate": {
+    "costumeId": 101840,
+    "label": "悠久なるヘカテイア"
+   }
+  }
  },
  "airmessiah": {
   "charaNumId": 1111,
@@ -39,7 +71,13 @@
   "charaNumId": 1036,
   "outfit": "Unsigned",
   "costumeId": 103601,
-  "label": "Unsigned"
+  "label": "unsigned",
+  "alternates": {
+   "Belphegor's Prime": {
+    "costumeId": 103640,
+    "label": "Belphegor's Prime"
+   }
+  }
  },
  "almondeye": {
   "charaNumId": 1129,
@@ -51,37 +89,65 @@
   "charaNumId": 1087,
   "outfit": "Flare",
   "costumeId": 108701,
-  "label": "Flare"
+  "label": "Flare",
+  "alternates": {
+   "Everlasting Sweet Treat": {
+    "costumeId": 108713,
+    "label": "溶けない砂糖菓子"
+   }
+  }
  },
  "bamboomemory": {
   "charaNumId": 1053,
   "outfit": "Ambition of the Black Iron",
   "costumeId": 105301,
-  "label": "Ambition of the Black Iron"
+  "label": "黒鉄の大志",
+  "alternates": {
+   "Ultra ☆ Marine": {
+    "costumeId": 105323,
+    "label": "Ultra☆Marine"
+   }
+  }
  },
  "believe": {
   "charaNumId": 1095,
   "outfit": "Standout",
   "costumeId": 109501,
-  "label": "Standout"
+  "label": "精粋"
  },
  "bikopegasus": {
   "charaNumId": 1054,
   "outfit": "Windblast Pegasus Type 0",
   "costumeId": 105401,
-  "label": "Windblast Pegasus Type 0"
+  "label": "疾風ペガサス・零式"
  },
  "biwahayahide": {
   "charaNumId": 1023,
   "outfit": "pf.Victory formula…",
   "costumeId": 102301,
-  "label": "pf.Victory formula…"
+  "label": "pf.Victory formula…",
+  "alternates": {
+   "Engineered Victory": {
+    "costumeId": 102302,
+    "label": "Engineered Victory"
+   },
+   "Carole en Rouge Noël": {
+    "costumeId": 102346,
+    "label": "ノエルージュ・キャロル"
+   }
+  }
  },
  "bubblegumfellow": {
   "charaNumId": 1124,
   "outfit": "POPPING!",
   "costumeId": 112401,
-  "label": "POPPING!"
+  "label": "POPPING!",
+  "alternates": {
+   "Dawnlight": {
+    "costumeId": 112410,
+    "label": "暁光"
+   }
+  }
  },
  "buenavista": {
   "charaNumId": 1114,
@@ -93,67 +159,113 @@
   "charaNumId": 1120,
   "outfit": "One True Path",
   "costumeId": 112001,
-  "label": "One True Path"
+  "label": "真実一路"
  },
  "cesario": {
   "charaNumId": 1110,
   "outfit": "Future Weaver",
   "costumeId": 111001,
-  "label": "Future Weaver"
+  "label": "Future Weaver",
+  "alternates": {
+   "Twinbell Queen": {
+    "costumeId": 111026,
+    "label": "Twinbell Queen"
+   }
+  }
  },
  "chevalgrand": {
   "charaNumId": 1089,
   "outfit": "Grand Itinéraire",
   "costumeId": 108901,
-  "label": "Grand Itinéraire"
+  "label": "Grand itinéraire",
+  "alternates": {
+   "Calm Summer Navy Drop": {
+    "costumeId": 108930,
+    "label": "夏凪ネイビードロップ"
+   }
+  }
  },
  "chronogenesis": {
   "charaNumId": 1133,
   "outfit": "Effulgent Curator",
   "costumeId": 113301,
-  "label": "Effulgent Curator"
+  "label": "陸離の編纂者"
  },
  "copanorickey": {
   "charaNumId": 1098,
   "outfit": "Yin & Yang ☆ Fortune Garb",
   "costumeId": 109801,
-  "label": "Yin & Yang ☆ Fortune Garb"
+  "label": "陰陽八卦☆開運衣",
+  "alternates": {
+   "Resplendent Auspicious Garments☆": {
+    "costumeId": 109850,
+    "label": "光彩陸離☆招福衣"
+   }
+  }
  },
  "currenbouquetdor": {
   "charaNumId": 1134,
   "outfit": "Couture in Bloom",
   "costumeId": 113401,
-  "label": "Couture in Bloom"
+  "label": "花宿しのクチュール"
  },
  "currenchan": {
   "charaNumId": 1038,
   "outfit": "Fille Éclair",
   "costumeId": 103801,
-  "label": "Fille Éclair"
+  "label": "フィーユ・エクレール",
+  "alternates": {
+   "Calend's Ma Chérie": {
+    "costumeId": 103826,
+    "label": "朔月のマ・シェリ"
+   }
+  }
  },
  "daiichiruby": {
   "charaNumId": 1085,
   "outfit": "Brilliant Red Bijou",
   "costumeId": 108501,
-  "label": "Brilliant Red Bijou"
+  "label": "華麗なる紅玉",
+  "alternates": {
+   "Flowing Blue": {
+    "costumeId": 108520,
+    "label": "Flowing Blue"
+   }
+  }
  },
  "daitakuhelios": {
   "charaNumId": 1065,
   "outfit": "Fun ☆ Fun ☆ Party Night",
   "costumeId": 106501,
-  "label": "Fun ☆ Fun ☆ Party Night"
+  "label": "Fun☆Fun☆ぱりない",
+  "alternates": {
+   "Joyful Jamboree!": {
+    "costumeId": 106520,
+    "label": "Joyful Jamboree!"
+   }
+  }
  },
  "daiwascarlet": {
   "charaNumId": 1009,
   "outfit": "Peak Blue",
   "costumeId": 100901,
-  "label": "Peak Blue"
+  "label": "トップ・オブ・ブルー",
+  "alternates": {
+   "Smalt Blue Gale": {
+    "costumeId": 100902,
+    "label": "陣風の花紺青"
+   },
+   "Scarlet Nuit Étoilée": {
+    "costumeId": 100946,
+    "label": "緋色のニュイ・エトワレ"
+   }
+  }
  },
  "dantsuflame": {
   "charaNumId": 1092,
   "outfit": "Center ◎ Stage",
   "costumeId": 109201,
-  "label": "Center ◎ Stage"
+  "label": "まんなか◎スポットライト"
  },
  "daringheart": {
   "charaNumId": 1112,
@@ -165,37 +277,65 @@
   "charaNumId": 1075,
   "outfit": "Signature Racewear (Daring Tact)",
   "costumeId": 107501,
-  "label": "Signature Racewear (Daring Tact)"
+  "label": "白光のレガリア"
  },
  "dreamjourney": {
   "charaNumId": 1119,
   "outfit": "Dreamland Memento",
   "costumeId": 111901,
-  "label": "Dreamland Memento"
+  "label": "夢路のよすが",
+  "alternates": {
+   "Snow-White Dreamscape": {
+    "costumeId": 111946,
+    "label": "雪白の夢路"
+   }
+  }
  },
  "duramente": {
   "charaNumId": 1108,
   "outfit": "Red in Black",
   "costumeId": 110801,
-  "label": "Red in Black"
+  "label": "Red in Black",
+  "alternates": {
+   "Claret Nosferatu": {
+    "costumeId": 110840,
+    "label": "Claret Nosferatu"
+   }
+  }
  },
  "durandal": {
   "charaNumId": 1121,
   "outfit": "Chevalier Fidèle",
   "costumeId": 112101,
-  "label": "Chevalier Fidèle"
+  "label": "Chevalier fidèle"
  },
  "eishinflash": {
   "charaNumId": 1037,
   "outfit": "Meisterschaft",
   "costumeId": 103701,
-  "label": "Meisterschaft"
+  "label": "Meisterschaft",
+  "alternates": {
+   "Precise Chocolatier": {
+    "costumeId": 103713,
+    "label": "コレクト・ショコラティエ"
+   },
+   "Reines Plätschern": {
+    "costumeId": 103730,
+    "label": "Reines Plätschern"
+   }
+  }
  },
  "elcondorpasa": {
   "charaNumId": 1014,
   "outfit": "El ☆ Número 1",
   "costumeId": 101401,
-  "label": "El ☆ Número 1"
+  "label": "エル☆Número 1",
+  "alternates": {
+   "Kukulkan Monk": {
+    "costumeId": 101416,
+    "label": "ククルカン・モンク"
+   }
+  }
  },
  "epiphaneia": {
   "charaNumId": 1141,
@@ -213,139 +353,287 @@
   "charaNumId": 1127,
   "outfit": "Righteous Black Flame",
   "costumeId": 112701,
-  "label": "Righteous Black Flame"
+  "label": "義心の黒焔",
+  "alternates": {
+   "Stalwart Purple Flame": {
+    "costumeId": 112723,
+    "label": "剛毅なる紫焔"
+   }
+  }
  },
  "finemotion": {
   "charaNumId": 1022,
   "outfit": "Noble Seamair",
   "costumeId": 102201,
-  "label": "Noble Seamair"
+  "label": "Noble Seamair",
+  "alternates": {
+   "Legend of Radiant Noodles - Ultimate": {
+    "costumeId": 102202,
+    "label": "麺華煌彩伝・極"
+   },
+   "Titania": {
+    "costumeId": 102226,
+    "label": "Titania"
+   }
+  }
  },
  "foreveryoung": {
   "charaNumId": 1138,
   "outfit": "Signature Racewear (Forever Young)",
   "costumeId": 113801,
-  "label": "Signature Racewear (Forever Young)"
+  "label": "勝負服（フォーエバーヤング）"
  },
  "fujikiseki": {
   "charaNumId": 1005,
   "outfit": "Shooting Star Revue",
   "costumeId": 100501,
-  "label": "Shooting Star Revue"
+  "label": "シューティンスタァ・ルヴュ",
+  "alternates": {
+   "Succès Étoilé": {
+    "costumeId": 100520,
+    "label": "シュクセ・エトワーレ"
+   },
+   "Étoile Blanche": {
+    "costumeId": 100550,
+    "label": "ブランシュ・エトワール"
+   }
+  }
  },
  "furioso": {
   "charaNumId": 1079,
   "outfit": "Triumphant Return of the Auspicious Star",
   "costumeId": 107901,
-  "label": "Triumphant Return of the Auspicious Star"
+  "label": "衣錦還郷の瑞星"
  },
  "fusaichipandora": {
   "charaNumId": 1113,
   "outfit": "Assorted Cuteness♡",
   "costumeId": 111301,
-  "label": "Assorted Cuteness♡"
+  "label": "Assorted Cuteness♡",
+  "alternates": {
+   "Snatchin' Hearts ♡": {
+    "costumeId": 111330,
+    "label": "Snatchin' Hearts ♡"
+   }
+  }
  },
  "gentildonna": {
   "charaNumId": 1116,
   "outfit": "Regina dei Fiori",
   "costumeId": 111601,
-  "label": "Regina dei Fiori"
+  "label": "Regina dei fiori",
+  "alternates": {
+   "La dama perfetta": {
+    "costumeId": 111626,
+    "label": "La dama perfetta"
+   }
+  }
  },
  "goldcity": {
   "charaNumId": 1040,
   "outfit": "Authentic1928",
   "costumeId": 104001,
-  "label": "Authentic1928"
+  "label": "オーセンティック/1928",
+  "alternates": {
+   "Boho Flare": {
+    "costumeId": 104002,
+    "label": "Boho Flare"
+   },
+   "Cosmos Danzatrice": {
+    "costumeId": 104043,
+    "label": "秋桜ダンツァトリーチェ"
+   }
+  }
  },
  "goldship": {
   "charaNumId": 1007,
   "outfit": "Red Strife",
   "costumeId": 100701,
-  "label": "Red Strife"
+  "label": "レッドストライフ",
+  "alternates": {
+   "La Mode 564": {
+    "costumeId": 100702,
+    "label": "La mode 564"
+   },
+   "Run! Fun! Water Gun!!": {
+    "costumeId": 100730,
+    "label": "RUN！乱！ランチャー！！"
+   }
+  }
  },
  "granalegria": {
   "charaNumId": 1131,
   "outfit": "sMile My Way!",
   "costumeId": 113101,
-  "label": "sMile My Way!"
+  "label": "すまいる・まい・うぇい！"
  },
  "grasswonder": {
   "charaNumId": 1011,
   "outfit": "Rock-Piercing Blue",
   "costumeId": 101101,
-  "label": "Rock-Piercing Blue"
+  "label": "岩穿つ青",
+  "alternates": {
+   "Honor of the Blue Flame": {
+    "costumeId": 101102,
+    "label": "蒼炎の誉"
+   },
+   "Saintly Jade Cleric": {
+    "costumeId": 101116,
+    "label": "セイントジェード・ヒーラー"
+   }
+  }
  },
  "haruurara": {
   "charaNumId": 1052,
   "outfit": "Bestest Prize♪",
   "costumeId": 105201,
-  "label": "Bestest Prize♪"
+  "label": "うららん一等賞♪",
+  "alternates": {
+   "New Yearura, Blooming Sakura♪": {
+    "costumeId": 105210,
+    "label": "初うらら♪さくさくら"
+   }
+  }
  },
  "hishiakebono": {
   "charaNumId": 1028,
   "outfit": "Buono ☆ Alla Moda",
   "costumeId": 102801,
-  "label": "Buono ☆ Alla Moda"
+  "label": "ボーノ☆アラモーダ",
+  "alternates": {
+   "Magic Night Garland": {
+    "costumeId": 102840,
+    "label": "マジックナイトガーランド"
+   }
+  }
  },
  "hishiamazon": {
   "charaNumId": 1012,
   "outfit": "Amazonian Lapis",
   "costumeId": 101201,
-  "label": "Amazonian Lapis"
+  "label": "アマゾネス・ラピス",
+  "alternates": {
+   "Hungry Veil": {
+    "costumeId": 101226,
+    "label": "Hungry Veil"
+   }
+  }
  },
  "hishimiracle": {
   "charaNumId": 1106,
   "outfit": "Miracle Make-up!",
   "costumeId": 110601,
-  "label": "Miracle Make-up!"
+  "label": "みらくるめーくあっぷ！",
+  "alternates": {
+   "Happy Little Notes": {
+    "costumeId": 110623,
+    "label": "ハッピー・リトル・ノーツ"
+   }
+  }
  },
  "hokkotarumae": {
   "charaNumId": 1099,
   "outfit": "Star Light Ship",
   "costumeId": 109901,
-  "label": "Star Light Ship"
+  "label": "スター・ライト・シップ",
+  "alternates": {
+   "Pastel Marine Locodol": {
+    "costumeId": 109930,
+    "label": "パステルマリン・ロコドル"
+   }
+  }
  },
  "ikunodictus": {
   "charaNumId": 1063,
   "outfit": "Mantle of Steel",
   "costumeId": 106301,
-  "label": "Mantle of Steel"
+  "label": "Mantle of Steel",
+  "alternates": {
+   "Wandering a Defined Path": {
+    "costumeId": 106310,
+    "label": "逍遥、整然たる路を"
+   }
+  }
  },
  "inarione": {
   "charaNumId": 1034,
   "outfit": "Divine Fox in Edo Violet",
   "costumeId": 103401,
-  "label": "Divine Fox in Edo Violet"
+  "label": "稲荷所縁江戸紫",
+  "alternates": {
+   "Golden Fields": {
+    "costumeId": 103443,
+    "label": "夢ノ金原"
+   }
+  }
  },
  "inesfujin": {
   "charaNumId": 1031,
   "outfit": "Always Electrifying",
   "costumeId": 103101,
-  "label": "Always Electrifying"
+  "label": "オールタイム・フィーバー",
+  "alternates": {
+   "Hello Hello Island": {
+    "costumeId": 103102,
+    "label": "Hello Hello Island"
+   },
+   "MELTY GIFT": {
+    "costumeId": 103113,
+    "label": "MELTY GIFT"
+   }
+  }
  },
  "junglepocket": {
   "charaNumId": 1094,
   "outfit": "Ruler's Battle Cry",
   "costumeId": 109401,
-  "label": "Ruler's Battle Cry"
+  "label": "王者の喊声",
+  "alternates": {
+   "Vermilion Head": {
+    "costumeId": 109450,
+    "label": "ヴァーミリオン・ヘッド"
+   }
+  }
  },
  "katsuragiace": {
   "charaNumId": 1104,
   "outfit": "Dragon Rising Above",
   "costumeId": 110401,
-  "label": "Dragon Rising Above"
+  "label": "登竜之頂",
+  "alternates": {
+   "Pen Name Ink Dragon": {
+    "costumeId": 110410,
+    "label": "雅号・墨龍"
+   }
+  }
  },
  "kawakamiprincess": {
   "charaNumId": 1039,
   "outfit": "Princess of Pink",
   "costumeId": 103901,
-  "label": "Princess of Pink"
+  "label": "プリンセス・オブ・ピンク",
+  "alternates": {
+   "Suikan Beauty": {
+    "costumeId": 103943,
+    "label": "水干撫子"
+   }
+  }
  },
  "kinghalo": {
   "charaNumId": 1061,
   "outfit": "King of Emeralds",
   "costumeId": 106101,
-  "label": "King of Emeralds"
+  "label": "キング・オブ・エメラルド",
+  "alternates": {
+   "Evergreen Identity": {
+    "costumeId": 106126,
+    "label": "Evergreen Identity"
+   },
+   "Noble White Cheering Uniform": {
+    "costumeId": 106150,
+    "label": "白く気高き激励の装"
+   }
+  }
  },
  "kiseki": {
   "charaNumId": 1137,
@@ -357,199 +645,407 @@
   "charaNumId": 1068,
   "outfit": "Gilded Shrine to Glory",
   "costumeId": 106801,
-  "label": "Gilded Shrine to Glory"
+  "label": "錦上・大判御輿",
+  "alternates": {
+   "Splendor of a Vow's Conclusion": {
+    "costumeId": 106802,
+    "label": "結願のしまい華"
+   },
+   "Jubilant Star — Auspicious Crane": {
+    "costumeId": 106810,
+    "label": "真打・慶鶴之志"
+   }
+  }
  },
  "ksmiracle": {
   "charaNumId": 1093,
   "outfit": "Prism",
   "costumeId": 109301,
-  "label": "Prism"
+  "label": "Prism",
+  "alternates": {
+   "Autumnal Andante": {
+    "costumeId": 109323,
+    "label": "秋日色アンダンテ"
+   }
+  }
  },
  "lovesonlyyou": {
   "charaNumId": 1132,
   "outfit": "9927 Wishes",
   "costumeId": 113201,
-  "label": "9927 Wishes"
+  "label": "9927 Wishes",
+  "alternates": {
+   "Love-Linked Aster": {
+    "costumeId": 113202,
+    "label": "Love-Linked Aster"
+   }
+  }
  },
  "luckylilac": {
   "charaNumId": 1130,
   "outfit": "Vesture of Unfaltering Resolve",
   "costumeId": 113001,
-  "label": "Vesture of Unfaltering Resolve"
+  "label": "万折不撓の纏"
  },
  "manhattancafe": {
   "charaNumId": 1025,
   "outfit": "Creeping Black",
   "costumeId": 102501,
-  "label": "Creeping Black"
+  "label": "Creeping Black",
+  "alternates": {
+   "Willow Green Evenfall": {
+    "costumeId": 102513,
+    "label": "柳緑小夜"
+   },
+   "Entrancing Rose": {
+    "costumeId": 102526,
+    "label": "幽玄薔薇"
+   }
+  }
  },
  "marchelorraine": {
   "charaNumId": 1140,
   "outfit": "Signature Racewear (Marche Lorraine)",
   "costumeId": 114001,
-  "label": "Signature Racewear (Marche Lorraine)"
+  "label": "勝負服（マルシュロレーヌ）"
  },
  "maruzensky": {
   "charaNumId": 1004,
   "outfit": "Formula Rouge",
   "costumeId": 100401,
-  "label": "Formula Rouge"
+  "label": "フォーミュラオブルージュ",
+  "alternates": {
+   "Well-wishing Sweetheart of Divine Speed": {
+    "costumeId": 100410,
+    "label": "祝ひ寿ぐ神速天女"
+   },
+   "Floor It ☆ Into Summer Nights": {
+    "costumeId": 100430,
+    "label": "ぶっとび☆さまーナイト"
+   }
+  }
  },
  "marveloussunday": {
   "charaNumId": 1055,
   "outfit": "☆ Sparkly ★ Fluttery ☆ Hyper ∞ Marvs ∞",
   "costumeId": 105501,
-  "label": "☆ Sparkly ★ Fluttery ☆ Hyper ∞ Marvs ∞"
+  "label": "☆キラ★ドキ☆ワク∞マベ∞",
+  "alternates": {
+   "Trick ☆ Ribonetta": {
+    "costumeId": 105540,
+    "label": "トリック☆リボネッタ"
+   }
+  }
  },
  "matikanefukukitaru": {
   "charaNumId": 1056,
   "outfit": "Rising Fortune ☆ Bountiful Blessings",
   "costumeId": 105601,
-  "label": "Rising Fortune ☆ Bountiful Blessings"
+  "label": "運気上昇☆幸福万来",
+  "alternates": {
+   "Fortune in the Fall Air": {
+    "costumeId": 105623,
+    "label": "吉兆・初あらし"
+   }
+  }
  },
  "matikanetannhauser": {
   "charaNumId": 1062,
   "outfit": "Clippety-Tippety-Clop",
   "costumeId": 106201,
-  "label": "Clippety-Tippety-Clop"
+  "label": "ぱんぱかティルトット",
+  "alternates": {
+   "Blue Turbulence": {
+    "costumeId": 106250,
+    "label": "ブルー・タービュランス"
+   }
+  }
  },
  "mayanotopgun": {
   "charaNumId": 1024,
   "outfit": "Scramble ☆ Zone",
   "costumeId": 102401,
-  "label": "Scramble ☆ Zone"
+  "label": "すくらんぶる☆ゾーン",
+  "alternates": {
+   "Sunlight Bouquet": {
+    "costumeId": 102426,
+    "label": "サンライト・ブーケ"
+   },
+   "Rocking ☆ MewMeow": {
+    "costumeId": 102440,
+    "label": "ろっきん☆MewMeow"
+   }
+  }
  },
  "meishodoto": {
   "charaNumId": 1058,
   "outfit": "Turbulent Blue",
   "costumeId": 105801,
-  "label": "Turbulent Blue"
+  "label": "ブルー/レイジング",
+  "alternates": {
+   "Dot-o'-Lantern": {
+    "costumeId": 105840,
+    "label": "Dot-o'-Lantern"
+   }
+  }
  },
  "mejiroardan": {
   "charaNumId": 1071,
   "outfit": "Clinochlore Line",
   "costumeId": 107101,
-  "label": "Clinochlore Line"
+  "label": "クリノクロア・ライン",
+  "alternates": {
+   "Neige Émeraude": {
+    "costumeId": 107120,
+    "label": "Neige Émeraude"
+   }
+  }
  },
  "mejirobright": {
   "charaNumId": 1074,
   "outfit": "Brunissage Line",
   "costumeId": 107401,
-  "label": "Brunissage Line"
+  "label": "ブリュニサージュ・ライン",
+  "alternates": {
+   "Seaside Elegance in Chiffon": {
+    "costumeId": 107430,
+    "label": "海辺のエレガンスシフォン"
+   },
+   "O Twinkling Snow Lolita": {
+    "costumeId": 107446,
+    "label": "清らに星澄むスノーロリィタ"
+   }
+  }
  },
  "mejirodober": {
   "charaNumId": 1059,
   "outfit": "Twisted Line",
   "costumeId": 105901,
-  "label": "Twisted Line"
+  "label": "ツイステッド・ライン",
+  "alternates": {
+   "Vacances Saphir": {
+    "costumeId": 105923,
+    "label": "バカンス・サフィール"
+   }
+  }
  },
  "mejiromcqueen": {
   "charaNumId": 1013,
   "outfit": "Elegance Line",
   "costumeId": 101301,
-  "label": "Elegance Line"
+  "label": "エレガンス・ライン",
+  "alternates": {
+   "Sky's End": {
+    "costumeId": 101302,
+    "label": "エンド・オブ・スカイ"
+   },
+   "Fair Lady of the Waves": {
+    "costumeId": 101330,
+    "label": "さざ波フェアレディ"
+   }
+  }
  },
  "mejiropalmer": {
   "charaNumId": 1064,
   "outfit": "Line Breakthrough",
   "costumeId": 106401,
-  "label": "Line Breakthrough"
+  "label": "Line Breakthrough",
+  "alternates": {
+   "Devoted Reindeer": {
+    "costumeId": 106446,
+    "label": "赤心のトナカイさん"
+   }
+  }
  },
  "mejiroramonu": {
   "charaNumId": 1086,
   "outfit": "Onyx Line",
   "costumeId": 108601,
-  "label": "Onyx Line"
+  "label": "オニキス・ライン",
+  "alternates": {
+   "Untouchable Eden": {
+    "costumeId": 108626,
+    "label": "Untouchable Eden"
+   }
+  }
  },
  "mejiroryan": {
   "charaNumId": 1027,
   "outfit": "Straight Line",
   "costumeId": 102701,
-  "label": "Straight Line"
+  "label": "ストレート・ライン",
+  "alternates": {
+   "Marguerite Latte": {
+    "costumeId": 102713,
+    "label": "マーガレット・ラッテ"
+   }
+  }
  },
  "mihonobourbon": {
   "charaNumId": 1026,
   "outfit": "MB-19890425",
   "costumeId": 102601,
-  "label": "MB-19890425"
+  "label": "MB-19890425",
+  "alternates": {
+   "CODE GLAÇAGE": {
+    "costumeId": 102613,
+    "label": "CODE：グラサージュ"
+   }
+  }
  },
  "mrcb": {
   "charaNumId": 1057,
   "outfit": "Clear Bliss",
   "costumeId": 105701,
-  "label": "Clear Bliss"
+  "label": "Clear Bliss",
+  "alternates": {
+   "Dazzling Kabuki Flower": {
+    "costumeId": 105710,
+    "label": "絢爛花道歌舞く君"
+   }
+  }
  },
  "nakayamafesta": {
   "charaNumId": 1049,
   "outfit": "Foiling Fiasco",
   "costumeId": 104901,
-  "label": "Foiling Fiasco"
+  "label": "死中求活",
+  "alternates": {
+   "Festive Games": {
+    "costumeId": 104946,
+    "label": "祝祭遊戯"
+   }
+  }
  },
  "naritabrian": {
   "charaNumId": 1016,
   "outfit": "Maverick",
   "costumeId": 101601,
-  "label": "Maverick"
+  "label": "Maverick",
+  "alternates": {
+   "Hungering Wolf": {
+    "costumeId": 101602,
+    "label": "餓狼"
+   }
+  }
  },
  "naritataishin": {
   "charaNumId": 1050,
   "outfit": "Nevertheless",
   "costumeId": 105001,
-  "label": "Nevertheless"
+  "label": "Nevertheless",
+  "alternates": {
+   "Stray Light Override": {
+    "costumeId": 105002,
+    "label": "迷光オーヴァライド"
+   },
+   "Difference Engineer": {
+    "costumeId": 105016,
+    "label": "ディファレンス・エンジニア"
+   }
+  }
  },
  "naritatoproad": {
   "charaNumId": 1077,
   "outfit": "The Proud Road",
   "costumeId": 107701,
-  "label": "The Proud Road"
+  "label": "The Proud Road",
+  "alternates": {
+   "Legend of the Lucky Dragon Broth - Summit": {
+    "costumeId": 107702,
+    "label": "万福龍湯伝・頂"
+   },
+   "Celestial Road": {
+    "costumeId": 107746,
+    "label": "Celestial Road"
+   }
+  }
  },
  "neouniverse": {
   "charaNumId": 1105,
   "outfit": "Universe-Naut",
   "costumeId": 110501,
-  "label": "Universe-Naut"
+  "label": "Universe-Naut",
+  "alternates": {
+   "Like ZEER": {
+    "costumeId": 110523,
+    "label": "Like “ZEER”"
+   }
+  }
  },
  "nicenature": {
   "charaNumId": 1060,
   "outfit": "Poinsettia Ribbon",
   "costumeId": 106001,
-  "label": "Poinsettia Ribbon"
+  "label": "ポインセチア・リボン",
+  "alternates": {
+   "Accumulation of Wishes": {
+    "costumeId": 106010,
+    "label": "ネガイノカサネ"
+   },
+   "RUN & WIN": {
+    "costumeId": 106050,
+    "label": "RUN＆WIN"
+   }
+  }
  },
  "nishinoflower": {
   "charaNumId": 1051,
   "outfit": "Layered Petals",
   "costumeId": 105101,
-  "label": "Layered Petals"
+  "label": "ティアード・ペタル",
+  "alternates": {
+   "Sweet Juneberry": {
+    "costumeId": 105126,
+    "label": "Sweet Juneberry"
+   }
+  }
  },
  "noreason": {
   "charaNumId": 1096,
   "outfit": "Crimson Armor of Rapidity",
   "costumeId": 109601,
-  "label": "Crimson Armor of Rapidity"
+  "label": "紅色塗早駆具足"
  },
  "northflight": {
   "charaNumId": 1082,
   "outfit": "Looking Fly!",
   "costumeId": 108201,
-  "label": "Looking Fly!"
+  "label": "Looking Fly!",
+  "alternates": {
+   "Pale Cerulean Streak": {
+    "costumeId": 108220,
+    "label": "水縹の一閃"
+   }
+  }
  },
  "oguricap": {
   "charaNumId": 1006,
   "outfit": "Starlight Beat",
   "costumeId": 100601,
-  "label": "Starlight Beat"
+  "label": "スターライトビート",
+  "alternates": {
+   "Cinderella Gray": {
+    "costumeId": 100602,
+    "label": "シンデレラグレイ"
+   },
+   "Miraculous White Star": {
+    "costumeId": 100646,
+    "label": "キセキの白星"
+   }
+  }
  },
  "orfevre": {
   "charaNumId": 1115,
   "outfit": "Control",
   "costumeId": 111501,
-  "label": "Control"
+  "label": "総攬"
  },
  "phalaenopsis": {
   "charaNumId": 1149,
   "outfit": "Breathtaking Moonless Dawn",
   "costumeId": 114901,
-  "label": "Breathtaking Moonless Dawn"
+  "label": "絶佳の暁闇"
  },
  "reddesire": {
   "charaNumId": 1136,
@@ -561,13 +1057,29 @@
   "charaNumId": 1109,
   "outfit": "Dream Successor",
   "costumeId": 110901,
-  "label": "Dream Successor"
+  "label": "Dream Successor",
+  "alternates": {
+   "Eternal Fairytale": {
+    "costumeId": 110902,
+    "label": "Eternal Fairytale"
+   }
+  }
  },
  "riceshower": {
   "charaNumId": 1030,
   "outfit": "Dreams of Roses",
   "costumeId": 103001,
-  "label": "Dreams of Roses"
+  "label": "ローゼスドリーム",
+  "alternates": {
+   "Yummy Dreamy Fairy": {
+    "costumeId": 103002,
+    "label": "Yummy Dreamy Fairy"
+   },
+   "Vampire Makeover!": {
+    "costumeId": 103040,
+    "label": "Make up Vampire!"
+   }
+  }
  },
  "rosekingdom": {
   "charaNumId": 1144,
@@ -591,79 +1103,177 @@
   "charaNumId": 1041,
   "outfit": "Blooming Forward!",
   "costumeId": 104101,
-  "label": "Blooming Forward!"
+  "label": "サクラ、すすめ！",
+  "alternates": {
+   "Spring's Lightning Bolt": {
+    "costumeId": 104120,
+    "label": "春雷の韋駄天"
+   },
+   "Red-hot ☆ Leader": {
+    "costumeId": 104150,
+    "label": "レッドホット☆リーダー"
+   }
+  }
  },
  "sakurachiyonoo": {
   "charaNumId": 1069,
   "outfit": "Exceptional Strength in Full Bloom",
   "costumeId": 106901,
-  "label": "Exceptional Strength in Full Bloom"
+  "label": "日下開山・花あかり",
+  "alternates": {
+   "Fleur Enneigée": {
+    "costumeId": 106920,
+    "label": "Fleur Enneigée"
+   }
+  }
  },
  "sakuralaurel": {
   "charaNumId": 1076,
   "outfit": "Saisir le Rêve",
   "costumeId": 107601,
-  "label": "Saisir le Rêve"
+  "label": "Saisir le rêve",
+  "alternates": {
+   "Nouvelle pousse": {
+    "costumeId": 107610,
+    "label": "Nouvelle pousse"
+   }
+  }
  },
  "satonocrown": {
   "charaNumId": 1088,
   "outfit": "Thousand Mile's Black Jade",
   "costumeId": 108801,
-  "label": "Thousand Mile's Black Jade"
+  "label": "黒翠千里行",
+  "alternates": {
+   "Sunny Island Flower": {
+    "costumeId": 108830,
+    "label": "晴島花麗"
+   }
+  }
  },
  "satonodiamond": {
   "charaNumId": 1067,
   "outfit": "Natural Brilliance",
   "costumeId": 106701,
-  "label": "Natural Brilliance"
+  "label": "Natural Brilliance",
+  "alternates": {
+   "Chevalier Bleu": {
+    "costumeId": 106702,
+    "label": "シュヴァリエ・ブル"
+   },
+   "Floral Star — Prosperous Green": {
+    "costumeId": 106710,
+    "label": "花形・弥栄之翠"
+   }
+  }
  },
  "seekingthepearl": {
   "charaNumId": 1042,
   "outfit": "Rocket ☆ Star",
   "costumeId": 104201,
-  "label": "Rocket ☆ Star"
+  "label": "Rocket☆Star",
+  "alternates": {
+   "Be ♪ Witched": {
+    "costumeId": 104240,
+    "label": "Be♪Witched"
+   }
+  }
  },
  "seiunsky": {
   "charaNumId": 1020,
   "outfit": "Thumbing Under Blue Skies",
   "costumeId": 102001,
-  "label": "Thumbing Under Blue Skies"
+  "label": "あおぐもサミング",
+  "alternates": {
+   "Soirée des Chatons": {
+    "costumeId": 102020,
+    "label": "ソワレ・ド・シャトン"
+   },
+   "Shoreline Whimsy in Orange": {
+    "costumeId": 102030,
+    "label": "渚のきまぐれオランジュ"
+   }
+  }
  },
  "shinkowindy": {
   "charaNumId": 1043,
   "outfit": "Wicked Punk",
   "costumeId": 104301,
-  "label": "Wicked Punk"
+  "label": "Wicked Punk",
+  "alternates": {
+   "Chompy☆Little☆Scamp": {
+    "costumeId": 104323,
+    "label": "ガブガブ☆スキャンプ"
+   }
+  }
  },
  "silencesuzuka": {
   "charaNumId": 1002,
   "outfit": "Silent Innocence",
   "costumeId": 100201,
-  "label": "Silent Innocence"
+  "label": "サイレントイノセンス",
+  "alternates": {
+   "Emerald Among the Waves": {
+    "costumeId": 100230,
+    "label": "波間のエメラルド"
+   }
+  }
  },
  "siriussymboli": {
   "charaNumId": 1070,
   "outfit": "Féroce",
   "costumeId": 107001,
-  "label": "Féroce"
+  "label": "Féroce",
+  "alternates": {
+   "Louve stellaire": {
+    "costumeId": 107002,
+    "label": "Louve stellaire"
+   }
+  }
  },
  "smartfalcon": {
   "charaNumId": 1046,
   "outfit": "LOVE ☆ FOREVER",
   "costumeId": 104601,
-  "label": "LOVE ☆ FOREVER"
+  "label": "あぶそりゅーと☆LOVE",
+  "alternates": {
+   "Twilight Triumph": {
+    "costumeId": 104602,
+    "label": "黄昏トライアンフ"
+   },
+   "Luminous ☆ Baton Twirler": {
+    "costumeId": 104650,
+    "label": "ルミナス☆トワラー"
+   }
+  }
  },
  "soundsofearth": {
   "charaNumId": 1102,
   "outfit": "Ritmo Della Terra",
   "costumeId": 110201,
-  "label": "Ritmo Della Terra"
+  "label": "リトモ・デッラ・テッラ",
+  "alternates": {
+   "Sonata alla Menta": {
+    "costumeId": 110213,
+    "label": "ソナタ・アッラ・メンタ"
+   }
+  }
  },
  "specialweek": {
   "charaNumId": 1001,
   "outfit": "Special Dreamer",
   "costumeId": 100101,
-  "label": "Special Dreamer"
+  "label": "スペシャルドリーマー",
+  "alternates": {
+   "Supreme Commander of the Rising Sun": {
+    "costumeId": 100102,
+    "label": "日之本一の総大将"
+   },
+   "Hopp'n ♪ Happy Heart": {
+    "costumeId": 100130,
+    "label": "ほっぴん♪ビタミンハート"
+   }
+  }
  },
  "staygold": {
   "charaNumId": 1135,
@@ -675,91 +1285,183 @@
   "charaNumId": 1097,
   "outfit": "Crimson Vow Raiment",
   "costumeId": 109701,
-  "label": "Crimson Vow Raiment"
+  "label": "緋想の誓衣"
  },
  "supercreek": {
   "charaNumId": 1045,
   "outfit": "Murmuring Stream",
   "costumeId": 104501,
-  "label": "Murmuring Stream"
+  "label": "マーマリングストリーム",
+  "alternates": {
+   "Chiffon-Wrapped Mummy": {
+    "costumeId": 104540,
+    "label": "シフォンリボンマミー"
+   },
+   "Flower Mirage in Blessed Rain": {
+    "costumeId": 104550,
+    "label": "慈雨華影"
+   }
+  }
  },
  "sweeptosho": {
   "charaNumId": 1044,
   "outfit": "Platanus Witch",
   "costumeId": 104401,
-  "label": "Platanus Witch"
+  "label": "プラタナス・ウィッチ",
+  "alternates": {
+   "Realized Rune": {
+    "costumeId": 104426,
+    "label": "リアライズ・ルーン"
+   }
+  }
  },
  "symbolikriss": {
   "charaNumId": 1083,
   "outfit": "Onyx Soldier",
   "costumeId": 108301,
-  "label": "Onyx Soldier"
+  "label": "Onyx Soldier",
+  "alternates": {
+   "Jet Black Automaton": {
+    "costumeId": 108340,
+    "label": "Jetblack Automaton"
+   }
+  }
  },
  "symbolirudolf": {
   "charaNumId": 1017,
   "outfit": "Emperor's Path",
   "costumeId": 101701,
-  "label": "Emperor's Path"
+  "label": "ロード・オブ・エンペラー",
+  "alternates": {
+   "Adamant Sovereign": {
+    "costumeId": 101740,
+    "label": "Adamant Sovereign"
+   },
+   "Archer Under the Glowing Moon": {
+    "costumeId": 101743,
+    "label": "皓月の弓取り"
+   }
+  }
  },
  "taikishuttle": {
   "charaNumId": 1010,
   "outfit": "Wild Frontier",
   "costumeId": 101001,
-  "label": "Wild Frontier"
+  "label": "ワイルド・フロンティア",
+  "alternates": {
+   "Baa Baa Patisserie": {
+    "costumeId": 101013,
+    "label": "Baa Baa Patisserie"
+   },
+   "Bubblegum ☆ Memories": {
+    "costumeId": 101023,
+    "label": "Bubblegum☆Memories"
+   }
+  }
  },
  "tamamocross": {
   "charaNumId": 1021,
   "outfit": "Fast as Lightning",
   "costumeId": 102101,
-  "label": "Fast as Lightning"
+  "label": "疾風迅雷",
+  "alternates": {
+   "Ferocious Thunder": {
+    "costumeId": 102143,
+    "label": "猛ル鳴神"
+   }
+  }
  },
  "taninogimlet": {
   "charaNumId": 1084,
   "outfit": "Embodiment of Keravnos",
   "costumeId": 108401,
-  "label": "Embodiment of Keravnos"
+  "label": "身に纏うケラヴノス",
+  "alternates": {
+   "With a Twist": {
+    "costumeId": 108420,
+    "label": "With a Twist"
+   }
+  }
  },
  "tapdancecity": {
   "charaNumId": 1107,
   "outfit": "GLITTER!",
   "costumeId": 110701,
-  "label": "GLITTER!"
+  "label": "GLITTER!",
+  "alternates": {
+   "Tap! Tap! Tap!": {
+    "costumeId": 110720,
+    "label": "Tap! Tap! Tap!"
+   }
+  }
  },
  "tmoperao": {
   "charaNumId": 1015,
   "outfit": "O Sole Suo!",
   "costumeId": 101501,
-  "label": "O Sole Suo!"
+  "label": "オー・ソレ・スーオ！",
+  "alternates": {
+   "New Year's Sapphire Sun": {
+    "costumeId": 101510,
+    "label": "初晴・青き絢爛"
+   }
+  }
  },
  "tokaiteio": {
   "charaNumId": 1003,
   "outfit": "Peak Joy",
   "costumeId": 100301,
-  "label": "Peak Joy"
+  "label": "トップ・オブ・ジョイフル",
+  "alternates": {
+   "Beyond the Horizon": {
+    "costumeId": 100302,
+    "label": "ビヨンド・ザ・ホライズン"
+   },
+   "Dreamchaser on Purple Clouds": {
+    "costumeId": 100343,
+    "label": "紫雲の夢見取り"
+   }
+  }
  },
  "tosenjordan": {
   "charaNumId": 1048,
   "outfit": "Jokester ☆ Vibes",
   "costumeId": 104801,
-  "label": "Jokester ☆ Vibes"
+  "label": "ポップス☆ジョーカー",
+  "alternates": {
+   "Aurore ☆ Vacances": {
+    "costumeId": 104823,
+    "label": "Aurore☆Vacances"
+   },
+   "Highkey ☆ Hallowed": {
+    "costumeId": 104840,
+    "label": "Highkey☆Hallowed"
+   }
+  }
  },
  "transcend": {
   "charaNumId": 1080,
   "outfit": "ZOKU-ZOKU GIZMO",
   "costumeId": 108001,
-  "label": "ZOKU-ZOKU GIZMO"
+  "label": "ZOKU-ZOKU GIZMO",
+  "alternates": {
+   "Twilit Neo-Kagura": {
+    "costumeId": 108002,
+    "label": "宵闇ネオカグラ"
+   }
+  }
  },
  "tsurumarutsuyoshi": {
   "charaNumId": 1073,
   "outfit": "Dream Bold, Stand Tall, Tsuyoshi!",
   "costumeId": 107301,
-  "label": "Dream Bold, Stand Tall, Tsuyoshi!"
+  "label": "志、高し、強し！"
  },
  "twinturbo": {
   "charaNumId": 1066,
   "outfit": "Blast Off! Turbo Engine",
   "costumeId": 106601,
-  "label": "Blast Off! Turbo Engine"
+  "label": "爆走！ターボエンジン"
  },
  "verxina": {
   "charaNumId": 1090,
@@ -777,54 +1479,110 @@
   "charaNumId": 1091,
   "outfit": "Voyage Étincelant",
   "costumeId": 109101,
-  "label": "Voyage Étincelant"
+  "label": "Voyage étincelant",
+  "alternates": {
+   "Éclat d'été": {
+    "costumeId": 109130,
+    "label": "Éclat d'été"
+   }
+  }
  },
  "vodka": {
   "charaNumId": 1008,
   "outfit": "Wild Top Gear",
   "costumeId": 100801,
-  "label": "Wild Top Gear"
+  "label": "ワイルドトップギア",
+  "alternates": {
+   "Unfreezable Firewater": {
+    "costumeId": 100846,
+    "label": "不凍のアクア・ウィタエ"
+   }
+  }
  },
  "winningticket": {
   "charaNumId": 1035,
   "outfit": "Get to Winning!",
   "costumeId": 103501,
-  "label": "Get to Winning!"
+  "label": "Go To Winning!",
+  "alternates": {
+   "Glorious Coat": {
+    "costumeId": 103502,
+    "label": "Glorious Coat"
+   },
+   "Dream Deliverer": {
+    "costumeId": 103516,
+    "label": "Dream Deliverer"
+   }
+  }
  },
  "winvariation": {
   "charaNumId": 1117,
   "outfit": "Dramatic Tutu",
   "costumeId": 111701,
-  "label": "Dramatic Tutu"
+  "label": "ドラマティック・チュチュ"
  },
  "wonderacute": {
   "charaNumId": 1100,
   "outfit": "Butterfly Sting",
   "costumeId": 110001,
-  "label": "Butterfly Sting"
+  "label": "Butterfly Sting",
+  "alternates": {
+   "Gentle Hot Spring Fragrance": {
+    "costumeId": 110002,
+    "label": "柔灯・湯の香の装い"
+   }
+  }
  },
  "yaenomuteki": {
   "charaNumId": 1072,
   "outfit": "Blazed Head, Covered Fists",
   "costumeId": 107201,
-  "label": "Blazed Head, Covered Fists"
+  "label": "四白流星の襲",
+  "alternates": {
+   "Black General Zen": {
+    "costumeId": 107250,
+    "label": "黒将Zen"
+   }
+  }
  },
  "yamaninzephyr": {
   "charaNumId": 1078,
   "outfit": "Fluttertail Spirit",
   "costumeId": 107801,
-  "label": "Fluttertail Spirit"
+  "label": "Fluttertail Spirit",
+  "alternates": {
+   "Sugary Wind": {
+    "costumeId": 107813,
+    "label": "Sugary Wind"
+   }
+  }
  },
  "yukinobijin": {
   "charaNumId": 1029,
   "outfit": "Sweet Beloved Flower of Mutsu",
   "costumeId": 102901,
-  "label": "Sweet Beloved Flower of Mutsu"
+  "label": "めんこいめんこいむつのはな",
+  "alternates": {
+   "Princess of the Ripe and Joyous Harvest": {
+    "costumeId": 102902,
+    "label": "熟れしめでたし実り姫"
+   },
+   "Maiden of Snow, Cake, and Tea": {
+    "costumeId": 102913,
+    "label": "茶の子雪ん子"
+   }
+  }
  },
  "zennorobroy": {
   "charaNumId": 1047,
   "outfit": "Heroic Author",
   "costumeId": 104701,
-  "label": "Heroic Author"
+  "label": "Heroic Author",
+  "alternates": {
+   "Inlaid Stories": {
+    "costumeId": 104723,
+    "label": "Inlaid Stories"
+   }
+  }
  }
 }

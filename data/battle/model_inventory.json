@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T08:44:38+00:00",
+  "generated_at": "2026-12-13T12:40:07+00:00",
   "count": 4140,
   "source_url": "https://umadle.me",
   "variants": [
@@ -92,7 +92,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1001,
-      "characterId": "specialweek"
+      "characterId": "specialweek",
+      "costumeId": 100130,
+      "outfitLabel": "ほっぴん♪ビタミンハート"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -166,7 +168,7 @@
       "charaNumId": 1001,
       "characterId": "specialweek",
       "costumeId": 100101,
-      "originalLabel": "Special Dreamer"
+      "originalLabel": "スペシャルドリーマー"
     },
     {
       "outfit": "Starting Future",
@@ -184,7 +186,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1001,
-      "characterId": "specialweek"
+      "characterId": "specialweek",
+      "costumeId": 100102,
+      "outfitLabel": "日之本一の総大将"
     },
     {
       "outfit": "Swimsuit",
@@ -337,7 +341,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1002,
-      "characterId": "silencesuzuka"
+      "characterId": "silencesuzuka",
+      "costumeId": 100230,
+      "outfitLabel": "波間のエメラルド"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -429,7 +435,7 @@
       "charaNumId": 1002,
       "characterId": "silencesuzuka",
       "costumeId": 100201,
-      "originalLabel": "Silent Innocence"
+      "originalLabel": "サイレントイノセンス"
     },
     {
       "outfit": "Snowy Integrity",
@@ -609,7 +615,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1003,
-      "characterId": "tokaiteio"
+      "characterId": "tokaiteio",
+      "costumeId": 100302,
+      "outfitLabel": "ビヨンド・ザ・ホライズン"
     },
     {
       "outfit": "Dreamchaser on Purple Clouds",
@@ -618,7 +626,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1003,
-      "characterId": "tokaiteio"
+      "characterId": "tokaiteio",
+      "costumeId": 100343,
+      "outfitLabel": "紫雲の夢見取り"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -692,7 +702,7 @@
       "charaNumId": 1003,
       "characterId": "tokaiteio",
       "costumeId": 100301,
-      "originalLabel": "Peak Joy"
+      "originalLabel": "トップ・オブ・ジョイフル"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -890,7 +900,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1004,
-      "characterId": "maruzensky"
+      "characterId": "maruzensky",
+      "costumeId": 100430,
+      "outfitLabel": "ぶっとび☆さまーナイト"
     },
     {
       "outfit": "Formula Rouge",
@@ -901,7 +913,7 @@
       "charaNumId": 1004,
       "characterId": "maruzensky",
       "costumeId": 100401,
-      "originalLabel": "Formula Rouge"
+      "originalLabel": "フォーミュラオブルージュ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -1108,7 +1120,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1004,
-      "characterId": "maruzensky"
+      "characterId": "maruzensky",
+      "costumeId": 100410,
+      "outfitLabel": "祝ひ寿ぐ神速天女"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -1254,7 +1268,7 @@
       "charaNumId": 1005,
       "characterId": "fujikiseki",
       "costumeId": 100501,
-      "originalLabel": "Shooting Star Revue"
+      "originalLabel": "シューティンスタァ・ルヴュ"
     },
     {
       "outfit": "Snowy Integrity",
@@ -1290,7 +1304,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1005,
-      "characterId": "fujikiseki"
+      "characterId": "fujikiseki",
+      "costumeId": 100520,
+      "outfitLabel": "シュクセ・エトワーレ"
     },
     {
       "outfit": "Swimsuit",
@@ -1398,7 +1414,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1005,
-      "characterId": "fujikiseki"
+      "characterId": "fujikiseki",
+      "costumeId": 100550,
+      "outfitLabel": "ブランシュ・エトワール"
     },
     {
       "outfit": "3.5th Anniversary Outfit (Monochrome Shirt)",
@@ -1452,7 +1470,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1006,
-      "characterId": "oguricap"
+      "characterId": "oguricap",
+      "costumeId": 100602,
+      "outfitLabel": "シンデレラグレイ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -1506,7 +1526,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1006,
-      "characterId": "oguricap"
+      "characterId": "oguricap",
+      "costumeId": 100646,
+      "outfitLabel": "キセキの白星"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -1571,7 +1593,7 @@
       "charaNumId": 1006,
       "characterId": "oguricap",
       "costumeId": 100601,
-      "originalLabel": "Starlight Beat"
+      "originalLabel": "スターライトビート"
     },
     {
       "outfit": "Starting Future",
@@ -1778,7 +1800,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1007,
-      "characterId": "goldship"
+      "characterId": "goldship",
+      "costumeId": 100702,
+      "outfitLabel": "La mode 564"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -1807,7 +1831,7 @@
       "charaNumId": 1007,
       "characterId": "goldship",
       "costumeId": 100701,
-      "originalLabel": "Red Strife"
+      "originalLabel": "レッドストライフ"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -1834,7 +1858,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1007,
-      "characterId": "goldship"
+      "characterId": "goldship",
+      "costumeId": 100730,
+      "outfitLabel": "RUN！乱！ランチャー！！"
     },
     {
       "outfit": "Snowy Integrity",
@@ -2212,7 +2238,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1008,
-      "characterId": "vodka"
+      "characterId": "vodka",
+      "costumeId": 100846,
+      "outfitLabel": "不凍のアクア・ウィタエ"
     },
     {
       "outfit": "Wild Top Gear",
@@ -2223,7 +2251,7 @@
       "charaNumId": 1008,
       "characterId": "vodka",
       "costumeId": 100801,
-      "originalLabel": "Wild Top Gear"
+      "originalLabel": "ワイルドトップギア"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -2351,7 +2379,7 @@
       "charaNumId": 1009,
       "characterId": "daiwascarlet",
       "costumeId": 100901,
-      "originalLabel": "Peak Blue"
+      "originalLabel": "トップ・オブ・ブルー"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -2378,7 +2406,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1009,
-      "characterId": "daiwascarlet"
+      "characterId": "daiwascarlet",
+      "costumeId": 100946,
+      "outfitLabel": "緋色のニュイ・エトワレ"
     },
     {
       "outfit": "Smalt Blue Gale",
@@ -2387,7 +2417,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1009,
-      "characterId": "daiwascarlet"
+      "characterId": "daiwascarlet",
+      "costumeId": 100902,
+      "outfitLabel": "陣風の花紺青"
     },
     {
       "outfit": "Snowy Integrity",
@@ -2567,7 +2599,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1010,
-      "characterId": "taikishuttle"
+      "characterId": "taikishuttle",
+      "costumeId": 101013,
+      "outfitLabel": "Baa Baa Patisserie"
     },
     {
       "outfit": "Bubblegum ☆ Memories",
@@ -2576,7 +2610,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1010,
-      "characterId": "taikishuttle"
+      "characterId": "taikishuttle",
+      "costumeId": 101023,
+      "outfitLabel": "Bubblegum☆Memories"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -2785,7 +2821,7 @@
       "charaNumId": 1010,
       "characterId": "taikishuttle",
       "costumeId": 101001,
-      "originalLabel": "Wild Frontier"
+      "originalLabel": "ワイルド・フロンティア"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -2884,7 +2920,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1011,
-      "characterId": "grasswonder"
+      "characterId": "grasswonder",
+      "costumeId": 101102,
+      "outfitLabel": "蒼炎の誉"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -2940,7 +2978,7 @@
       "charaNumId": 1011,
       "characterId": "grasswonder",
       "costumeId": 101101,
-      "originalLabel": "Rock-Piercing Blue"
+      "originalLabel": "岩穿つ青"
     },
     {
       "outfit": "Saintly Jade Cleric",
@@ -2949,7 +2987,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1011,
-      "characterId": "grasswonder"
+      "characterId": "grasswonder",
+      "costumeId": 101116,
+      "outfitLabel": "セイントジェード・ヒーラー"
     },
     {
       "outfit": "Snowy Integrity",
@@ -3131,7 +3171,7 @@
       "charaNumId": 1012,
       "characterId": "hishiamazon",
       "costumeId": 101201,
-      "originalLabel": "Amazonian Lapis"
+      "originalLabel": "アマゾネス・ラピス"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -3176,7 +3216,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1012,
-      "characterId": "hishiamazon"
+      "characterId": "hishiamazon",
+      "costumeId": 101226,
+      "outfitLabel": "Hungry Veil"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -3403,7 +3445,7 @@
       "charaNumId": 1013,
       "characterId": "mejiromcqueen",
       "costumeId": 101301,
-      "originalLabel": "Elegance Line"
+      "originalLabel": "エレガンス・ライン"
     },
     {
       "outfit": "Fair Lady of the Waves",
@@ -3412,7 +3454,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1013,
-      "characterId": "mejiromcqueen"
+      "characterId": "mejiromcqueen",
+      "costumeId": 101330,
+      "outfitLabel": "さざ波フェアレディ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -3502,7 +3546,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1013,
-      "characterId": "mejiromcqueen"
+      "characterId": "mejiromcqueen",
+      "costumeId": 101302,
+      "outfitLabel": "エンド・オブ・スカイ"
     },
     {
       "outfit": "Snowy Integrity",
@@ -3684,7 +3730,7 @@
       "charaNumId": 1014,
       "characterId": "elcondorpasa",
       "costumeId": 101401,
-      "originalLabel": "El ☆ Número 1"
+      "originalLabel": "エル☆Número 1"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -3738,7 +3784,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1014,
-      "characterId": "elcondorpasa"
+      "characterId": "elcondorpasa",
+      "costumeId": 101416,
+      "outfitLabel": "ククルカン・モンク"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -4017,7 +4065,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1015,
-      "characterId": "tmoperao"
+      "characterId": "tmoperao",
+      "costumeId": 101510,
+      "outfitLabel": "初晴・青き絢爛"
     },
     {
       "outfit": "O Sole Suo!",
@@ -4028,7 +4078,7 @@
       "charaNumId": 1015,
       "characterId": "tmoperao",
       "costumeId": 101501,
-      "originalLabel": "O Sole Suo!"
+      "originalLabel": "オー・ソレ・スーオ！"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -4262,7 +4312,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1016,
-      "characterId": "naritabrian"
+      "characterId": "naritabrian",
+      "costumeId": 101602,
+      "outfitLabel": "餓狼"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -4498,7 +4550,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1017,
-      "characterId": "symbolirudolf"
+      "characterId": "symbolirudolf",
+      "costumeId": 101740,
+      "outfitLabel": "Adamant Sovereign"
     },
     {
       "outfit": "Archer Under the Glowing Moon",
@@ -4507,7 +4561,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1017,
-      "characterId": "symbolirudolf"
+      "characterId": "symbolirudolf",
+      "costumeId": 101743,
+      "outfitLabel": "皓月の弓取り"
     },
     {
       "outfit": "Emperor's Path",
@@ -4518,7 +4574,7 @@
       "charaNumId": 1017,
       "characterId": "symbolirudolf",
       "costumeId": 101701,
-      "originalLabel": "Emperor's Path"
+      "originalLabel": "ロード・オブ・エンペラー"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -4781,7 +4837,7 @@
       "charaNumId": 1018,
       "characterId": "airgroove",
       "costumeId": 101801,
-      "originalLabel": "Empress Road"
+      "originalLabel": "エンプレスロード"
     },
     {
       "outfit": "Everlasting Hecate",
@@ -4790,7 +4846,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1018,
-      "characterId": "airgroove"
+      "characterId": "airgroove",
+      "costumeId": 101840,
+      "outfitLabel": "悠久なるヘカテイア"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -4862,7 +4920,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1018,
-      "characterId": "airgroove"
+      "characterId": "airgroove",
+      "costumeId": 101826,
+      "outfitLabel": "クエルクス・キウィーリス"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -5060,7 +5120,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1019,
-      "characterId": "agnesdigital"
+      "characterId": "agnesdigital",
+      "costumeId": 101940,
+      "outfitLabel": "愛麗♡キョンシー"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -5170,7 +5232,7 @@
       "charaNumId": 1019,
       "characterId": "agnesdigital",
       "costumeId": 101901,
-      "originalLabel": "Special Issue! Full Color w Lamination"
+      "originalLabel": "超特急！フルカラー特殊PP"
     },
     {
       "outfit": "Starting Future",
@@ -5413,7 +5475,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1020,
-      "characterId": "seiunsky"
+      "characterId": "seiunsky",
+      "costumeId": 102030,
+      "outfitLabel": "渚のきまぐれオランジュ"
     },
     {
       "outfit": "Snowy Integrity",
@@ -5440,7 +5504,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1020,
-      "characterId": "seiunsky"
+      "characterId": "seiunsky",
+      "costumeId": 102020,
+      "outfitLabel": "ソワレ・ド・シャトン"
     },
     {
       "outfit": "Starting Future",
@@ -5469,7 +5535,7 @@
       "charaNumId": 1020,
       "characterId": "seiunsky",
       "costumeId": 102001,
-      "originalLabel": "Thumbing Under Blue Skies"
+      "originalLabel": "あおぐもサミング"
     },
     {
       "outfit": "Tracen Academy Uniform (Summer)",
@@ -5615,7 +5681,7 @@
       "charaNumId": 1021,
       "characterId": "tamamocross",
       "costumeId": 102101,
-      "originalLabel": "Fast as Lightning"
+      "originalLabel": "疾風迅雷"
     },
     {
       "outfit": "Ferocious Thunder",
@@ -5624,7 +5690,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1021,
-      "characterId": "tamamocross"
+      "characterId": "tamamocross",
+      "costumeId": 102143,
+      "outfitLabel": "猛ル鳴神"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -5930,7 +5998,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1022,
-      "characterId": "finemotion"
+      "characterId": "finemotion",
+      "costumeId": 102202,
+      "outfitLabel": "麺華煌彩伝・極"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -6022,7 +6092,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1022,
-      "characterId": "finemotion"
+      "characterId": "finemotion",
+      "costumeId": 102226,
+      "outfitLabel": "Titania"
     },
     {
       "outfit": "Tracen Academy Uniform (Summer)",
@@ -6166,7 +6238,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1023,
-      "characterId": "biwahayahide"
+      "characterId": "biwahayahide",
+      "costumeId": 102346,
+      "outfitLabel": "ノエルージュ・キャロル"
     },
     {
       "outfit": "Engineered Victory",
@@ -6175,7 +6249,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1023,
-      "characterId": "biwahayahide"
+      "characterId": "biwahayahide",
+      "costumeId": 102302,
+      "outfitLabel": "Engineered Victory"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -6528,7 +6604,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1024,
-      "characterId": "mayanotopgun"
+      "characterId": "mayanotopgun",
+      "costumeId": 102440,
+      "outfitLabel": "ろっきん☆MewMeow"
     },
     {
       "outfit": "Scramble ☆ Zone",
@@ -6539,7 +6617,7 @@
       "charaNumId": 1024,
       "characterId": "mayanotopgun",
       "costumeId": 102401,
-      "originalLabel": "Scramble ☆ Zone"
+      "originalLabel": "すくらんぶる☆ゾーン"
     },
     {
       "outfit": "Snowy Integrity",
@@ -6575,7 +6653,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1024,
-      "characterId": "mayanotopgun"
+      "characterId": "mayanotopgun",
+      "costumeId": 102426,
+      "outfitLabel": "サンライト・ブーケ"
     },
     {
       "outfit": "Swimsuit",
@@ -6739,7 +6819,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1025,
-      "characterId": "manhattancafe"
+      "characterId": "manhattancafe",
+      "costumeId": 102526,
+      "outfitLabel": "幽玄薔薇"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -6946,7 +7028,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1025,
-      "characterId": "manhattancafe"
+      "characterId": "manhattancafe",
+      "costumeId": 102513,
+      "outfitLabel": "柳緑小夜"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -7009,7 +7093,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1026,
-      "characterId": "mihonobourbon"
+      "characterId": "mihonobourbon",
+      "costumeId": 102613,
+      "outfitLabel": "CODE：グラサージュ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -7326,7 +7412,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1027,
-      "characterId": "mejiroryan"
+      "characterId": "mejiroryan",
+      "costumeId": 102713,
+      "outfitLabel": "マーガレット・ラッテ"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -7400,7 +7488,7 @@
       "charaNumId": 1027,
       "characterId": "mejiroryan",
       "costumeId": 102701,
-      "originalLabel": "Straight Line"
+      "originalLabel": "ストレート・ライン"
     },
     {
       "outfit": "Swimsuit",
@@ -7555,7 +7643,7 @@
       "charaNumId": 1028,
       "characterId": "hishiakebono",
       "costumeId": 102801,
-      "originalLabel": "Buono ☆ Alla Moda"
+      "originalLabel": "ボーノ☆アラモーダ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -7609,7 +7697,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1028,
-      "characterId": "hishiakebono"
+      "characterId": "hishiakebono",
+      "costumeId": 102840,
+      "outfitLabel": "マジックナイトガーランド"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -7870,7 +7960,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1029,
-      "characterId": "yukinobijin"
+      "characterId": "yukinobijin",
+      "costumeId": 102913,
+      "outfitLabel": "茶の子雪ん子"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -7897,7 +7989,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1029,
-      "characterId": "yukinobijin"
+      "characterId": "yukinobijin",
+      "costumeId": 102902,
+      "outfitLabel": "熟れしめでたし実り姫"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -7953,7 +8047,7 @@
       "charaNumId": 1029,
       "characterId": "yukinobijin",
       "costumeId": 102901,
-      "originalLabel": "Sweet Beloved Flower of Mutsu"
+      "originalLabel": "めんこいめんこいむつのはな"
     },
     {
       "outfit": "Swimsuit",
@@ -8108,7 +8202,7 @@
       "charaNumId": 1030,
       "characterId": "riceshower",
       "costumeId": 103001,
-      "originalLabel": "Dreams of Roses"
+      "originalLabel": "ローゼスドリーム"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -8315,7 +8409,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1030,
-      "characterId": "riceshower"
+      "characterId": "riceshower",
+      "costumeId": 103040,
+      "outfitLabel": "Make up Vampire!"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -8333,7 +8429,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1030,
-      "characterId": "riceshower"
+      "characterId": "riceshower",
+      "costumeId": 103002,
+      "outfitLabel": "Yummy Dreamy Fairy"
     },
     {
       "outfit": "3.5th Anniversary Outfit (Monochrome Shirt)",
@@ -8389,7 +8487,7 @@
       "charaNumId": 1031,
       "characterId": "inesfujin",
       "costumeId": 103101,
-      "originalLabel": "Always Electrifying"
+      "originalLabel": "オールタイム・フィーバー"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -8434,7 +8532,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1031,
-      "characterId": "inesfujin"
+      "characterId": "inesfujin",
+      "costumeId": 103102,
+      "outfitLabel": "Hello Hello Island"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -8452,7 +8552,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1031,
-      "characterId": "inesfujin"
+      "characterId": "inesfujin",
+      "costumeId": 103113,
+      "outfitLabel": "MELTY GIFT"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -8713,7 +8815,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1032,
-      "characterId": "agnestachyon"
+      "characterId": "agnestachyon",
+      "costumeId": 103230,
+      "outfitLabel": "Lunatic Lab"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -8796,7 +8900,7 @@
       "charaNumId": 1032,
       "characterId": "agnestachyon",
       "costumeId": 103201,
-      "originalLabel": "Tach-nology"
+      "originalLabel": "tach-nology"
     },
     {
       "outfit": "Tracen Academy Uniform (Summer)",
@@ -8895,7 +8999,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1032,
-      "characterId": "agnestachyon"
+      "characterId": "agnestachyon",
+      "costumeId": 103202,
+      "outfitLabel": "Σ Experiment"
     },
     {
       "outfit": "3.5th Anniversary Outfit (Monochrome Shirt)",
@@ -8967,7 +9073,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1033,
-      "characterId": "admirevega"
+      "characterId": "admirevega",
+      "costumeId": 103346,
+      "outfitLabel": "Glacialis Vega"
     },
     {
       "outfit": "Glorious Azure [A]",
@@ -9223,7 +9331,7 @@
       "charaNumId": 1034,
       "characterId": "inarione",
       "costumeId": 103401,
-      "originalLabel": "Divine Fox in Edo Violet"
+      "originalLabel": "稲荷所縁江戸紫"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -9268,7 +9376,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1034,
-      "characterId": "inarione"
+      "characterId": "inarione",
+      "costumeId": 103443,
+      "outfitLabel": "夢ノ金原"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -9493,7 +9603,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1035,
-      "characterId": "winningticket"
+      "characterId": "winningticket",
+      "costumeId": 103516,
+      "outfitLabel": "Dream Deliverer"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -9522,7 +9634,7 @@
       "charaNumId": 1035,
       "characterId": "winningticket",
       "costumeId": 103501,
-      "originalLabel": "Get to Winning!"
+      "originalLabel": "Go To Winning!"
     },
     {
       "outfit": "Glorious Azure [A]",
@@ -9549,7 +9661,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1035,
-      "characterId": "winningticket"
+      "characterId": "winningticket",
+      "costumeId": 103502,
+      "outfitLabel": "Glorious Coat"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -9774,7 +9888,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1036,
-      "characterId": "airshakur"
+      "characterId": "airshakur",
+      "costumeId": 103640,
+      "outfitLabel": "Belphegor's Prime"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -9983,7 +10099,7 @@
       "charaNumId": 1036,
       "characterId": "airshakur",
       "costumeId": 103601,
-      "originalLabel": "Unsigned"
+      "originalLabel": "unsigned"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -10120,7 +10236,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1037,
-      "characterId": "eishinflash"
+      "characterId": "eishinflash",
+      "costumeId": 103713,
+      "outfitLabel": "コレクト・ショコラティエ"
     },
     {
       "outfit": "Reines Plätschern",
@@ -10129,7 +10247,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1037,
-      "characterId": "eishinflash"
+      "characterId": "eishinflash",
+      "costumeId": 103730,
+      "outfitLabel": "Reines Plätschern"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -10327,7 +10447,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1038,
-      "characterId": "currenchan"
+      "characterId": "currenchan",
+      "costumeId": 103826,
+      "outfitLabel": "朔月のマ・シェリ"
     },
     {
       "outfit": "Fille Éclair",
@@ -10338,7 +10460,7 @@
       "charaNumId": 1038,
       "characterId": "currenchan",
       "costumeId": 103801,
-      "originalLabel": "Fille Éclair"
+      "originalLabel": "フィーユ・エクレール"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -10664,7 +10786,7 @@
       "charaNumId": 1039,
       "characterId": "kawakamiprincess",
       "costumeId": 103901,
-      "originalLabel": "Princess of Pink"
+      "originalLabel": "プリンセス・オブ・ピンク"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -10718,7 +10840,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1039,
-      "characterId": "kawakamiprincess"
+      "characterId": "kawakamiprincess",
+      "costumeId": 103943,
+      "outfitLabel": "水干撫子"
     },
     {
       "outfit": "Swimsuit",
@@ -10873,7 +10997,7 @@
       "charaNumId": 1040,
       "characterId": "goldcity",
       "costumeId": 104001,
-      "originalLabel": "Authentic1928"
+      "originalLabel": "オーセンティック/1928"
     },
     {
       "outfit": "Boho Flare",
@@ -10882,7 +11006,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1040,
-      "characterId": "goldcity"
+      "characterId": "goldcity",
+      "costumeId": 104002,
+      "outfitLabel": "Boho Flare"
     },
     {
       "outfit": "Cosmos Danzatrice",
@@ -10891,7 +11017,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1040,
-      "characterId": "goldcity"
+      "characterId": "goldcity",
+      "costumeId": 104043,
+      "outfitLabel": "秋桜ダンツァトリーチェ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -11154,7 +11282,7 @@
       "charaNumId": 1041,
       "characterId": "sakurabakushino",
       "costumeId": 104101,
-      "originalLabel": "Blooming Forward!"
+      "originalLabel": "サクラ、すすめ！"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -11226,7 +11354,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1041,
-      "characterId": "sakurabakushino"
+      "characterId": "sakurabakushino",
+      "costumeId": 104150,
+      "outfitLabel": "レッドホット☆リーダー"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -11271,7 +11401,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1041,
-      "characterId": "sakurabakushino"
+      "characterId": "sakurabakushino",
+      "costumeId": 104120,
+      "outfitLabel": "春雷の韋駄天"
     },
     {
       "outfit": "Starting Future",
@@ -11433,7 +11565,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1042,
-      "characterId": "seekingthepearl"
+      "characterId": "seekingthepearl",
+      "costumeId": 104240,
+      "outfitLabel": "Be♪Witched"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -11525,7 +11659,7 @@
       "charaNumId": 1042,
       "characterId": "seekingthepearl",
       "costumeId": 104201,
-      "originalLabel": "Rocket ☆ Star"
+      "originalLabel": "Rocket☆Star"
     },
     {
       "outfit": "Snowy Integrity",
@@ -11705,7 +11839,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1043,
-      "characterId": "shinkowindy"
+      "characterId": "shinkowindy",
+      "costumeId": 104323,
+      "outfitLabel": "ガブガブ☆スキャンプ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -12042,7 +12178,7 @@
       "charaNumId": 1044,
       "characterId": "sweeptosho",
       "costumeId": 104401,
-      "originalLabel": "Platanus Witch"
+      "originalLabel": "プラタナス・ウィッチ"
     },
     {
       "outfit": "Realized Rune",
@@ -12051,7 +12187,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1044,
-      "characterId": "sweeptosho"
+      "characterId": "sweeptosho",
+      "costumeId": 104426,
+      "outfitLabel": "リアライズ・ルーン"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -12249,7 +12387,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1045,
-      "characterId": "supercreek"
+      "characterId": "supercreek",
+      "costumeId": 104540,
+      "outfitLabel": "シフォンリボンマミー"
     },
     {
       "outfit": "Flower Mirage in Blessed Rain",
@@ -12258,7 +12398,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1045,
-      "characterId": "supercreek"
+      "characterId": "supercreek",
+      "costumeId": 104550,
+      "outfitLabel": "慈雨華影"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -12314,7 +12456,7 @@
       "charaNumId": 1045,
       "characterId": "supercreek",
       "costumeId": 104501,
-      "originalLabel": "Murmuring Stream"
+      "originalLabel": "マーマリングストリーム"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -12577,7 +12719,7 @@
       "charaNumId": 1046,
       "characterId": "smartfalcon",
       "costumeId": 104601,
-      "originalLabel": "LOVE ☆ FOREVER"
+      "originalLabel": "あぶそりゅーと☆LOVE"
     },
     {
       "outfit": "Luminous ☆ Baton Twirler",
@@ -12586,7 +12728,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1046,
-      "characterId": "smartfalcon"
+      "characterId": "smartfalcon",
+      "costumeId": 104650,
+      "outfitLabel": "ルミナス☆トワラー"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -12748,7 +12892,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1046,
-      "characterId": "smartfalcon"
+      "characterId": "smartfalcon",
+      "costumeId": 104602,
+      "outfitLabel": "黄昏トライアンフ"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -12858,7 +13004,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1047,
-      "characterId": "zennorobroy"
+      "characterId": "zennorobroy",
+      "costumeId": 104723,
+      "outfitLabel": "Inlaid Stories"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -13083,7 +13231,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1048,
-      "characterId": "tosenjordan"
+      "characterId": "tosenjordan",
+      "costumeId": 104823,
+      "outfitLabel": "Aurore☆Vacances"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -13128,7 +13278,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1048,
-      "characterId": "tosenjordan"
+      "characterId": "tosenjordan",
+      "costumeId": 104840,
+      "outfitLabel": "Highkey☆Hallowed"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -13148,7 +13300,7 @@
       "charaNumId": 1048,
       "characterId": "tosenjordan",
       "costumeId": 104801,
-      "originalLabel": "Jokester ☆ Vibes"
+      "originalLabel": "ポップス☆ジョーカー"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -13364,7 +13516,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1049,
-      "characterId": "nakayamafesta"
+      "characterId": "nakayamafesta",
+      "costumeId": 104946,
+      "outfitLabel": "祝祭遊戯"
     },
     {
       "outfit": "Foiling Fiasco",
@@ -13375,7 +13529,7 @@
       "charaNumId": 1049,
       "characterId": "nakayamafesta",
       "costumeId": 104901,
-      "originalLabel": "Foiling Fiasco"
+      "originalLabel": "死中求活"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -13636,7 +13790,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1050,
-      "characterId": "naritataishin"
+      "characterId": "naritataishin",
+      "costumeId": 105016,
+      "outfitLabel": "ディファレンス・エンジニア"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -13764,7 +13920,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1050,
-      "characterId": "naritataishin"
+      "characterId": "naritataishin",
+      "costumeId": 105002,
+      "outfitLabel": "迷光オーヴァライド"
     },
     {
       "outfit": "Swimsuit",
@@ -13964,7 +14122,7 @@
       "charaNumId": 1051,
       "characterId": "nishinoflower",
       "costumeId": 105101,
-      "originalLabel": "Layered Petals"
+      "originalLabel": "ティアード・ペタル"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -14036,7 +14194,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1051,
-      "characterId": "nishinoflower"
+      "characterId": "nishinoflower",
+      "costumeId": 105126,
+      "outfitLabel": "Sweet Juneberry"
     },
     {
       "outfit": "Swimsuit",
@@ -14191,7 +14351,7 @@
       "charaNumId": 1052,
       "characterId": "haruurara",
       "costumeId": 105201,
-      "originalLabel": "Bestest Prize♪"
+      "originalLabel": "うららん一等賞♪"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -14263,7 +14423,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1052,
-      "characterId": "haruurara"
+      "characterId": "haruurara",
+      "costumeId": 105210,
+      "outfitLabel": "初うらら♪さくさくら"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -14463,7 +14625,7 @@
       "charaNumId": 1053,
       "characterId": "bamboomemory",
       "costumeId": 105301,
-      "originalLabel": "Ambition of the Black Iron"
+      "originalLabel": "黒鉄の大志"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -14670,7 +14832,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1053,
-      "characterId": "bamboomemory"
+      "characterId": "bamboomemory",
+      "costumeId": 105323,
+      "outfitLabel": "Ultra☆Marine"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -14933,7 +15097,7 @@
       "charaNumId": 1054,
       "characterId": "bikopegasus",
       "costumeId": 105401,
-      "originalLabel": "Windblast Pegasus Type 0"
+      "originalLabel": "疾風ペガサス・零式"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -15194,7 +15358,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1055,
-      "characterId": "marveloussunday"
+      "characterId": "marveloussunday",
+      "costumeId": 105540,
+      "outfitLabel": "トリック☆リボネッタ"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -15214,7 +15380,7 @@
       "charaNumId": 1055,
       "characterId": "marveloussunday",
       "costumeId": 105501,
-      "originalLabel": "☆ Sparkly ★ Fluttery ☆ Hyper ∞ Marvs ∞"
+      "originalLabel": "☆キラ★ドキ☆ワク∞マベ∞"
     },
     {
       "outfit": "3.5th Anniversary Outfit (Monochrome Shirt)",
@@ -15268,7 +15434,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1056,
-      "characterId": "matikanefukukitaru"
+      "characterId": "matikanefukukitaru",
+      "costumeId": 105623,
+      "outfitLabel": "吉兆・初あらし"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -15342,7 +15510,7 @@
       "charaNumId": 1056,
       "characterId": "matikanefukukitaru",
       "costumeId": 105601,
-      "originalLabel": "Rising Fortune ☆ Bountiful Blessings"
+      "originalLabel": "運気上昇☆幸福万来"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -15551,7 +15719,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1057,
-      "characterId": "mrcb"
+      "characterId": "mrcb",
+      "costumeId": 105710,
+      "outfitLabel": "絢爛花道歌舞く君"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -15812,7 +15982,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1058,
-      "characterId": "meishodoto"
+      "characterId": "meishodoto",
+      "costumeId": 105840,
+      "outfitLabel": "Dot-o'-Lantern"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -16021,7 +16193,7 @@
       "charaNumId": 1058,
       "characterId": "meishodoto",
       "costumeId": 105801,
-      "originalLabel": "Turbulent Blue"
+      "originalLabel": "ブルー/レイジング"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -16284,7 +16456,7 @@
       "charaNumId": 1059,
       "characterId": "mejirodober",
       "costumeId": 105901,
-      "originalLabel": "Twisted Line"
+      "originalLabel": "ツイステッド・ライン"
     },
     {
       "outfit": "Vacances Saphir",
@@ -16293,7 +16465,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1059,
-      "characterId": "mejirodober"
+      "characterId": "mejirodober",
+      "costumeId": 105923,
+      "outfitLabel": "バカンス・サフィール"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -16356,7 +16530,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1060,
-      "characterId": "nicenature"
+      "characterId": "nicenature",
+      "costumeId": 106010,
+      "outfitLabel": "ネガイノカサネ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -16430,7 +16606,7 @@
       "charaNumId": 1060,
       "characterId": "nicenature",
       "costumeId": 106001,
-      "originalLabel": "Poinsettia Ribbon"
+      "originalLabel": "ポインセチア・リボン"
     },
     {
       "outfit": "RUN & WIN",
@@ -16439,7 +16615,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1060,
-      "characterId": "nicenature"
+      "characterId": "nicenature",
+      "costumeId": 106050,
+      "outfitLabel": "RUN＆WIN"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -16637,7 +16815,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1061,
-      "characterId": "kinghalo"
+      "characterId": "kinghalo",
+      "costumeId": 106126,
+      "outfitLabel": "Evergreen Identity"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -16693,7 +16873,7 @@
       "charaNumId": 1061,
       "characterId": "kinghalo",
       "costumeId": 106101,
-      "originalLabel": "King of Emeralds"
+      "originalLabel": "キング・オブ・エメラルド"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -16720,7 +16900,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1061,
-      "characterId": "kinghalo"
+      "characterId": "kinghalo",
+      "costumeId": 106150,
+      "outfitLabel": "白く気高き激励の装"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -16918,7 +17100,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1062,
-      "characterId": "matikanetannhauser"
+      "characterId": "matikanetannhauser",
+      "costumeId": 106250,
+      "outfitLabel": "ブルー・タービュランス"
     },
     {
       "outfit": "Clippety-Tippety-Clop",
@@ -16929,7 +17113,7 @@
       "charaNumId": 1062,
       "characterId": "matikanetannhauser",
       "costumeId": 106201,
-      "originalLabel": "Clippety-Tippety-Clop"
+      "originalLabel": "ぱんぱかティルトット"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -17399,7 +17583,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1063,
-      "characterId": "ikunodictus"
+      "characterId": "ikunodictus",
+      "costumeId": 106310,
+      "outfitLabel": "逍遥、整然たる路を"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -17462,7 +17648,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1064,
-      "characterId": "mejiropalmer"
+      "characterId": "mejiropalmer",
+      "costumeId": 106446,
+      "outfitLabel": "赤心のトナカイさん"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -17736,7 +17924,7 @@
       "charaNumId": 1065,
       "characterId": "daitakuhelios",
       "costumeId": 106501,
-      "originalLabel": "Fun ☆ Fun ☆ Party Night"
+      "originalLabel": "Fun☆Fun☆ぱりない"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -17790,7 +17978,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1065,
-      "characterId": "daitakuhelios"
+      "characterId": "daitakuhelios",
+      "costumeId": 106520,
+      "outfitLabel": "Joyful Jamboree!"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -18008,7 +18198,7 @@
       "charaNumId": 1066,
       "characterId": "twinturbo",
       "costumeId": 106601,
-      "originalLabel": "Blast Off! Turbo Engine"
+      "originalLabel": "爆走！ターボエンジン"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -18269,7 +18459,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1067,
-      "characterId": "satonodiamond"
+      "characterId": "satonodiamond",
+      "costumeId": 106702,
+      "outfitLabel": "シュヴァリエ・ブル"
     },
     {
       "outfit": "Floral Star — Prosperous Green",
@@ -18278,7 +18470,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1067,
-      "characterId": "satonodiamond"
+      "characterId": "satonodiamond",
+      "costumeId": 106710,
+      "outfitLabel": "花形・弥栄之翠"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -18570,7 +18764,7 @@
       "charaNumId": 1068,
       "characterId": "kitasanblack",
       "costumeId": 106801,
-      "originalLabel": "Gilded Shrine to Glory"
+      "originalLabel": "錦上・大判御輿"
     },
     {
       "outfit": "Glorious Azure [A]",
@@ -18606,7 +18800,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1068,
-      "characterId": "kitasanblack"
+      "characterId": "kitasanblack",
+      "costumeId": 106810,
+      "outfitLabel": "真打・慶鶴之志"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -18669,7 +18865,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1068,
-      "characterId": "kitasanblack"
+      "characterId": "kitasanblack",
+      "costumeId": 106802,
+      "outfitLabel": "結願のしまい華"
     },
     {
       "outfit": "Starting Future",
@@ -18833,7 +19031,7 @@
       "charaNumId": 1069,
       "characterId": "sakurachiyonoo",
       "costumeId": 106901,
-      "originalLabel": "Exceptional Strength in Full Bloom"
+      "originalLabel": "日下開山・花あかり"
     },
     {
       "outfit": "Fleur Enneigée",
@@ -18842,7 +19040,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1069,
-      "characterId": "sakurachiyonoo"
+      "characterId": "sakurachiyonoo",
+      "costumeId": 106920,
+      "outfitLabel": "Fleur Enneigée"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -19159,7 +19359,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1070,
-      "characterId": "siriussymboli"
+      "characterId": "siriussymboli",
+      "costumeId": 107002,
+      "outfitLabel": "Louve stellaire"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -19377,7 +19579,7 @@
       "charaNumId": 1071,
       "characterId": "mejiroardan",
       "costumeId": 107101,
-      "originalLabel": "Clinochlore Line"
+      "originalLabel": "クリノクロア・ライン"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -19431,7 +19633,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1071,
-      "characterId": "mejiroardan"
+      "characterId": "mejiroardan",
+      "costumeId": 107120,
+      "outfitLabel": "Neige Émeraude"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -19647,7 +19851,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1072,
-      "characterId": "yaenomuteki"
+      "characterId": "yaenomuteki",
+      "costumeId": 107250,
+      "outfitLabel": "黒将Zen"
     },
     {
       "outfit": "Blazed Head, Covered Fists",
@@ -19658,7 +19864,7 @@
       "charaNumId": 1072,
       "characterId": "yaenomuteki",
       "costumeId": 107201,
-      "originalLabel": "Blazed Head, Covered Fists"
+      "originalLabel": "四白流星の襲"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -19921,7 +20127,7 @@
       "charaNumId": 1073,
       "characterId": "tsurumarutsuyoshi",
       "costumeId": 107301,
-      "originalLabel": "Dream Bold, Stand Tall, Tsuyoshi!"
+      "originalLabel": "志、高し、強し！"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -20184,7 +20390,7 @@
       "charaNumId": 1074,
       "characterId": "mejirobright",
       "costumeId": 107401,
-      "originalLabel": "Brunissage Line"
+      "originalLabel": "ブリュニサージュ・ライン"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -20256,7 +20462,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1074,
-      "characterId": "mejirobright"
+      "characterId": "mejirobright",
+      "costumeId": 107446,
+      "outfitLabel": "清らに星澄むスノーロリィタ"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -20283,7 +20491,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1074,
-      "characterId": "mejirobright"
+      "characterId": "mejirobright",
+      "costumeId": 107430,
+      "outfitLabel": "海辺のエレガンスシフォン"
     },
     {
       "outfit": "Snowy Integrity",
@@ -20546,7 +20756,7 @@
       "charaNumId": 1075,
       "characterId": "daringtact",
       "costumeId": 107501,
-      "originalLabel": "Signature Racewear (Daring Tact)"
+      "originalLabel": "白光のレガリア"
     },
     {
       "outfit": "Snowy Integrity",
@@ -20789,7 +20999,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1076,
-      "characterId": "sakuralaurel"
+      "characterId": "sakuralaurel",
+      "costumeId": 107610,
+      "outfitLabel": "Nouvelle pousse"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -20818,7 +21030,7 @@
       "charaNumId": 1076,
       "characterId": "sakuralaurel",
       "costumeId": 107601,
-      "originalLabel": "Saisir le Rêve"
+      "originalLabel": "Saisir le rêve"
     },
     {
       "outfit": "Snowy Integrity",
@@ -20998,7 +21210,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1077,
-      "characterId": "naritatoproad"
+      "characterId": "naritatoproad",
+      "costumeId": 107746,
+      "outfitLabel": "Celestial Road"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -21052,7 +21266,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1077,
-      "characterId": "naritatoproad"
+      "characterId": "naritatoproad",
+      "costumeId": 107702,
+      "outfitLabel": "万福龍湯伝・頂"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -21398,7 +21614,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1078,
-      "characterId": "yamaninzephyr"
+      "characterId": "yamaninzephyr",
+      "costumeId": 107813,
+      "outfitLabel": "Sugary Wind"
     },
     {
       "outfit": "Swimsuit",
@@ -21751,7 +21969,7 @@
       "charaNumId": 1079,
       "characterId": "furioso",
       "costumeId": 107901,
-      "originalLabel": "Triumphant Return of the Auspicious Star"
+      "originalLabel": "衣錦還郷の瑞星"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -22012,7 +22230,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1080,
-      "characterId": "transcend"
+      "characterId": "transcend",
+      "costumeId": 108002,
+      "outfitLabel": "宵闇ネオカグラ"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -22423,7 +22643,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1082,
-      "characterId": "northflight"
+      "characterId": "northflight",
+      "costumeId": 108220,
+      "outfitLabel": "水縹の一閃"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -22657,7 +22879,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1083,
-      "characterId": "symbolikriss"
+      "characterId": "symbolikriss",
+      "costumeId": 108340,
+      "outfitLabel": "Jetblack Automaton"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -22895,7 +23119,7 @@
       "charaNumId": 1084,
       "characterId": "taninogimlet",
       "costumeId": 108401,
-      "originalLabel": "Embodiment of Keravnos"
+      "originalLabel": "身に纏うケラヴノス"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -23102,7 +23326,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1084,
-      "characterId": "taninogimlet"
+      "characterId": "taninogimlet",
+      "costumeId": 108420,
+      "outfitLabel": "With a Twist"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -23167,7 +23393,7 @@
       "charaNumId": 1085,
       "characterId": "daiichiruby",
       "costumeId": 108501,
-      "originalLabel": "Brilliant Red Bijou"
+      "originalLabel": "華麗なる紅玉"
     },
     {
       "outfit": "Flowing Blue",
@@ -23176,7 +23402,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1085,
-      "characterId": "daiichiruby"
+      "characterId": "daiichiruby",
+      "costumeId": 108520,
+      "outfitLabel": "Flowing Blue"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -23502,7 +23730,7 @@
       "charaNumId": 1086,
       "characterId": "mejiroramonu",
       "costumeId": 108601,
-      "originalLabel": "Onyx Line"
+      "originalLabel": "オニキス・ライン"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -23646,7 +23874,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1086,
-      "characterId": "mejiroramonu"
+      "characterId": "mejiroramonu",
+      "costumeId": 108626,
+      "outfitLabel": "Untouchable Eden"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -23709,7 +23939,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1087,
-      "characterId": "astonmachan"
+      "characterId": "astonmachan",
+      "costumeId": 108713,
+      "outfitLabel": "溶けない砂糖菓子"
     },
     {
       "outfit": "Flare",
@@ -24089,7 +24321,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1088,
-      "characterId": "satonocrown"
+      "characterId": "satonocrown",
+      "costumeId": 108830,
+      "outfitLabel": "晴島花麗"
     },
     {
       "outfit": "Swimsuit",
@@ -24109,7 +24343,7 @@
       "charaNumId": 1088,
       "characterId": "satonocrown",
       "costumeId": 108801,
-      "originalLabel": "Thousand Mile's Black Jade"
+      "originalLabel": "黒翠千里行"
     },
     {
       "outfit": "Tracen Academy Uniform (Summer)",
@@ -24253,7 +24487,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1089,
-      "characterId": "chevalgrand"
+      "characterId": "chevalgrand",
+      "costumeId": 108930,
+      "outfitLabel": "夏凪ネイビードロップ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -24300,7 +24536,7 @@
       "charaNumId": 1089,
       "characterId": "chevalgrand",
       "costumeId": 108901,
-      "originalLabel": "Grand Itinéraire"
+      "originalLabel": "Grand itinéraire"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -24988,7 +25224,7 @@
       "charaNumId": 1091,
       "characterId": "vivlos",
       "costumeId": 109101,
-      "originalLabel": "Voyage Étincelant"
+      "originalLabel": "Voyage étincelant"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -25006,7 +25242,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1091,
-      "characterId": "vivlos"
+      "characterId": "vivlos",
+      "costumeId": 109130,
+      "outfitLabel": "Éclat d'été"
     },
     {
       "outfit": "3.5th Anniversary Outfit (Monochrome Shirt)",
@@ -25062,7 +25300,7 @@
       "charaNumId": 1092,
       "characterId": "dantsuflame",
       "costumeId": 109201,
-      "originalLabel": "Center ◎ Stage"
+      "originalLabel": "まんなか◎スポットライト"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -25323,7 +25561,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1093,
-      "characterId": "ksmiracle"
+      "characterId": "ksmiracle",
+      "costumeId": 109323,
+      "outfitLabel": "秋日色アンダンテ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -25678,7 +25918,7 @@
       "charaNumId": 1094,
       "characterId": "junglepocket",
       "costumeId": 109401,
-      "originalLabel": "Ruler's Battle Cry"
+      "originalLabel": "王者の喊声"
     },
     {
       "outfit": "Snowy Integrity",
@@ -25804,7 +26044,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1094,
-      "characterId": "junglepocket"
+      "characterId": "junglepocket",
+      "costumeId": 109450,
+      "outfitLabel": "ヴァーミリオン・ヘッド"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -25968,7 +26210,7 @@
       "charaNumId": 1095,
       "characterId": "believe",
       "costumeId": 109501,
-      "originalLabel": "Standout"
+      "originalLabel": "精粋"
     },
     {
       "outfit": "Starting Future",
@@ -26132,7 +26374,7 @@
       "charaNumId": 1096,
       "characterId": "noreason",
       "costumeId": 109601,
-      "originalLabel": "Crimson Armor of Rapidity"
+      "originalLabel": "紅色塗早駆具足"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -26395,7 +26637,7 @@
       "charaNumId": 1097,
       "characterId": "stillinlove",
       "costumeId": 109701,
-      "originalLabel": "Crimson Vow Raiment"
+      "originalLabel": "緋想の誓衣"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -26719,7 +26961,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1098,
-      "characterId": "copanorickey"
+      "characterId": "copanorickey",
+      "costumeId": 109850,
+      "outfitLabel": "光彩陸離☆招福衣"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -26865,7 +27109,7 @@
       "charaNumId": 1098,
       "characterId": "copanorickey",
       "costumeId": 109801,
-      "originalLabel": "Yin & Yang ☆ Fortune Garb"
+      "originalLabel": "陰陽八卦☆開運衣"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -26991,7 +27235,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1099,
-      "characterId": "hokkotarumae"
+      "characterId": "hokkotarumae",
+      "costumeId": 109930,
+      "outfitLabel": "パステルマリン・ロコドル"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -27038,7 +27284,7 @@
       "charaNumId": 1099,
       "characterId": "hokkotarumae",
       "costumeId": 109901,
-      "originalLabel": "Star Light Ship"
+      "originalLabel": "スター・ライト・シップ"
     },
     {
       "outfit": "Starting Future",
@@ -27229,7 +27475,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1100,
-      "characterId": "wonderacute"
+      "characterId": "wonderacute",
+      "costumeId": 110002,
+      "outfitLabel": "柔灯・湯の香の装い"
     },
     {
       "outfit": "Glorious Azure [A]",
@@ -27537,7 +27785,7 @@
       "charaNumId": 1102,
       "characterId": "soundsofearth",
       "costumeId": 110201,
-      "originalLabel": "Ritmo Della Terra"
+      "originalLabel": "リトモ・デッラ・テッラ"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -27582,7 +27830,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1102,
-      "characterId": "soundsofearth"
+      "characterId": "soundsofearth",
+      "costumeId": 110213,
+      "outfitLabel": "ソナタ・アッラ・メンタ"
     },
     {
       "outfit": "Starting Future",
@@ -28009,7 +28259,7 @@
       "charaNumId": 1104,
       "characterId": "katsuragiace",
       "costumeId": 110401,
-      "originalLabel": "Dragon Rising Above"
+      "originalLabel": "登竜之頂"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -28081,7 +28331,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1104,
-      "characterId": "katsuragiace"
+      "characterId": "katsuragiace",
+      "costumeId": 110410,
+      "outfitLabel": "雅号・墨龍"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -28324,7 +28576,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1105,
-      "characterId": "neouniverse"
+      "characterId": "neouniverse",
+      "costumeId": 110523,
+      "outfitLabel": "Like “ZEER”"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -28587,7 +28841,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1106,
-      "characterId": "hishimiracle"
+      "characterId": "hishimiracle",
+      "costumeId": 110623,
+      "outfitLabel": "ハッピー・リトル・ノーツ"
     },
     {
       "outfit": "Jinbei Backup Dancer Outfit",
@@ -28607,7 +28863,7 @@
       "charaNumId": 1106,
       "characterId": "hishimiracle",
       "costumeId": 110601,
-      "originalLabel": "Miracle Make-up!"
+      "originalLabel": "みらくるめーくあっぷ！"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -28951,7 +29207,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1107,
-      "characterId": "tapdancecity"
+      "characterId": "tapdancecity",
+      "costumeId": 110720,
+      "outfitLabel": "Tap! Tap! Tap!"
     },
     {
       "outfit": "Tracen Academy Uniform (Summer)",
@@ -29095,7 +29353,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1108,
-      "characterId": "duramente"
+      "characterId": "duramente",
+      "costumeId": 110840,
+      "outfitLabel": "Claret Nosferatu"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -29378,7 +29638,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1109,
-      "characterId": "rheinkraft"
+      "characterId": "rheinkraft",
+      "costumeId": 110902,
+      "outfitLabel": "Eternal Fairytale"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -29848,7 +30110,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1110,
-      "characterId": "cesario"
+      "characterId": "cesario",
+      "costumeId": 111026,
+      "outfitLabel": "Twinbell Queen"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -30529,7 +30793,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1113,
-      "characterId": "fusaichipandora"
+      "characterId": "fusaichipandora",
+      "costumeId": 111330,
+      "outfitLabel": "Snatchin' Hearts ♡"
     },
     {
       "outfit": "Snowy Integrity",
@@ -30974,7 +31240,7 @@
       "charaNumId": 1115,
       "characterId": "orfevre",
       "costumeId": 111501,
-      "originalLabel": "Control"
+      "originalLabel": "総攬"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -31280,7 +31546,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1116,
-      "characterId": "gentildonna"
+      "characterId": "gentildonna",
+      "costumeId": 111626,
+      "outfitLabel": "La dama perfetta"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -31309,7 +31577,7 @@
       "charaNumId": 1116,
       "characterId": "gentildonna",
       "costumeId": 111601,
-      "originalLabel": "Regina dei Fiori"
+      "originalLabel": "Regina dei fiori"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -31509,7 +31777,7 @@
       "charaNumId": 1117,
       "characterId": "winvariation",
       "costumeId": 111701,
-      "originalLabel": "Dramatic Tutu"
+      "originalLabel": "ドラマティック・チュチュ"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -32035,7 +32303,7 @@
       "charaNumId": 1119,
       "characterId": "dreamjourney",
       "costumeId": 111901,
-      "originalLabel": "Dreamland Memento"
+      "originalLabel": "夢路のよすが"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -32125,7 +32393,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1119,
-      "characterId": "dreamjourney"
+      "characterId": "dreamjourney",
+      "costumeId": 111946,
+      "outfitLabel": "雪白の夢路"
     },
     {
       "outfit": "Snowy Integrity",
@@ -32370,7 +32640,7 @@
       "charaNumId": 1120,
       "characterId": "calstonelighto",
       "costumeId": 112001,
-      "originalLabel": "One True Path"
+      "originalLabel": "真実一路"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -32570,7 +32840,7 @@
       "charaNumId": 1121,
       "characterId": "durandal",
       "costumeId": 112101,
-      "originalLabel": "Chevalier Fidèle"
+      "originalLabel": "Chevalier fidèle"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -32831,7 +33101,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1124,
-      "characterId": "bubblegumfellow"
+      "characterId": "bubblegumfellow",
+      "costumeId": 112410,
+      "outfitLabel": "暁光"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -33168,7 +33440,7 @@
       "charaNumId": 1127,
       "characterId": "fenomeno",
       "costumeId": 112701,
-      "originalLabel": "Righteous Black Flame"
+      "originalLabel": "義心の黒焔"
     },
     {
       "outfit": "Road of Radiance [A]",
@@ -33213,7 +33485,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1127,
-      "characterId": "fenomeno"
+      "characterId": "fenomeno",
+      "costumeId": 112723,
+      "outfitLabel": "剛毅なる紫焔"
     },
     {
       "outfit": "Starting Future",
@@ -33838,7 +34112,7 @@
       "charaNumId": 1130,
       "characterId": "luckylilac",
       "costumeId": 113001,
-      "originalLabel": "Vesture of Unfaltering Resolve"
+      "originalLabel": "万折不撓の纏"
     },
     {
       "outfit": "Yukata Backup Dancer Outfit",
@@ -34110,7 +34384,7 @@
       "charaNumId": 1131,
       "characterId": "granalegria",
       "costumeId": 113101,
-      "originalLabel": "sMile My Way!"
+      "originalLabel": "すまいる・まい・うぇい！"
     },
     {
       "outfit": "3.5th Anniversary Outfit (Monochrome Shirt)",
@@ -34220,7 +34494,9 @@
       "shared": false,
       "unique": true,
       "charaNumId": 1132,
-      "characterId": "lovesonlyyou"
+      "characterId": "lovesonlyyou",
+      "costumeId": 113202,
+      "outfitLabel": "Love-Linked Aster"
     },
     {
       "outfit": "New Stars Rose [A]",
@@ -34438,7 +34714,7 @@
       "charaNumId": 1133,
       "characterId": "chronogenesis",
       "costumeId": 113301,
-      "originalLabel": "Effulgent Curator"
+      "originalLabel": "陸離の編纂者"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -34701,7 +34977,7 @@
       "charaNumId": 1134,
       "characterId": "currenbouquetdor",
       "costumeId": 113401,
-      "originalLabel": "Couture in Bloom"
+      "originalLabel": "花宿しのクチュール"
     },
     {
       "outfit": "Gate of Infinity [A]",
@@ -35834,7 +36110,7 @@
       "charaNumId": 1138,
       "characterId": "foreveryoung",
       "costumeId": 113801,
-      "originalLabel": "Signature Racewear (Forever Young)"
+      "originalLabel": "勝負服（フォーエバーヤング）"
     },
     {
       "outfit": "Snowy Integrity",
@@ -36097,7 +36373,7 @@
       "charaNumId": 1140,
       "characterId": "marchelorraine",
       "costumeId": 114001,
-      "originalLabel": "Signature Racewear (Marche Lorraine)"
+      "originalLabel": "勝負服（マルシュロレーヌ）"
     },
     {
       "outfit": "Snowy Integrity",
@@ -37331,7 +37607,7 @@
       "charaNumId": 1149,
       "characterId": "phalaenopsis",
       "costumeId": 114901,
-      "originalLabel": "Breathtaking Moonless Dawn"
+      "originalLabel": "絶佳の暁闇"
     },
     {
       "outfit": "Gate of Infinity [A]",

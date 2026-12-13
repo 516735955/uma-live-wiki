@@ -93,18 +93,29 @@ export function useBattleController(root) {
   const outfitRevision = ref(0);
   const rankFiltersOpen = ref(false);
   const multiPanel = ref('create');
-  const outfits = id => modelCatalog.value.filter(entry => entry.characterId === id);
+  const wardrobe = computed(() => {
+    const byCharacter = new Map();
+    for (const entry of modelCatalog.value) {
+      if (!byCharacter.has(entry.characterId)) byCharacter.set(entry.characterId, []);
+      byCharacter.get(entry.characterId).push(entry);
+    }
+    return byCharacter;
+  });
+  const outfits = id => wardrobe.value.get(id) || [];
   const wardrobeKey = id => ['uma.battle.wear', userIdentity.value.account_id || 'guest', id].join('.');
   function selectedOutfit(id) {
     outfitRevision.value;
-    try { return localStorage.getItem(wardrobeKey(id)); } catch { return null; }
+    const entries = outfits(id);
+    let saved;
+    try { saved = localStorage.getItem(wardrobeKey(id)); } catch {}
+    return (entries.find(row => row.id === saved) || entries.find(row => row.racewear) || entries[0])?.id;
   }
   async function dress(id, modelId) {
-    if (!outfits(id).some(m => m.id === modelId)) return;
+    if (screen.value !== 'lobby' || tab.value !== 'achievements' || id !== showcaseCharacterId.value ||
+        !outfits(id).some(m => m.id === modelId)) return;
     try { localStorage.setItem(wardrobeKey(id), modelId); } catch { return showToast('当前浏览器无法保存服装'); }
     outfitRevision.value++;
-    if (tab.value === 'achievements') await mountTrophyStage();
-    else await syncPetMount(id);
+    await mountTrophyStage();
   }
   const sampleAnims = ref([]);
 
@@ -175,12 +186,7 @@ export function useBattleController(root) {
   const vizCanvasEl = ref(null);
   const guestCompanion = window.umaLobbyCompanion || 'daringtact';
   const lobbyCompanion = computed(() => {
-    if (userIdentity.value.favoriteCharacterId) {
-      return modelEntryFor(userIdentity.value.favoriteCharacterId) ? userIdentity.value.favoriteCharacterId
-        : modelEntryFor('daringtact') ? 'daringtact' : modelCatalog.value[0]?.characterId || 'daringtact';
-    }
-    const preferred = 'daringtact';
-    return [preferred, guestCompanion].find(id => id && modelEntryFor(id)) ||
+    return [userIdentity.value.favoriteCharacterId, 'daringtact', guestCompanion].find(id => wardrobe.value.has(id)) ||
       modelCatalog.value[0]?.characterId || guestCompanion;
   });
   const companionFrame = id => window.umaCompanionRoster?.includes(id)
@@ -191,8 +197,8 @@ export function useBattleController(root) {
   const favoriteCharacters = computed(() => (bootstrap.value?.selfPickRoster ?? bootstrap.value?.umaRoster ?? []).map(c => c.id));
   const showcaseCharacters = computed(() => [...new Set([
     userIdentity.value.favoriteCharacterId, ...(profile.stats?.collected || []), 'specialweek',
-    ...modelCatalog.value.map(model => model.characterId),
-  ])].filter(id => id && modelEntryFor(id)));
+    ...wardrobe.value.keys(),
+  ])].filter(id => wardrobe.value.has(id)));
   let trophyRequest = 0;
   const race = computed(() => {
     const n = roundHistory.value.length;
@@ -488,11 +494,11 @@ export function useBattleController(root) {
     if (!modelCatalog.value.length) return null;
     if (characterId) {
       const entries = outfits(characterId);
-      const race = entries.find(row => row.racewear);
-      const fixed = screen.value === 'arena' ? true :
-        screen.value === 'room' && ['running', 'finished'].includes(roomState.value?.status);
-      if (fixed) return race || entries[0] || null;
-      return entries.find(row => row.id === selectedOutfit(characterId)) || race || entries[0] || null;
+      if (screen.value === 'lobby' && ['solo', 'achievements'].includes(tab.value)) {
+        const selected = selectedOutfit(characterId);
+        return entries.find(row => row.id === selected) || null;
+      }
+      return entries.find(row => row.racewear) || entries[0] || null;
     }
     const spw = modelCatalog.value.find(m => m.characterId === 'specialweek');
     return spw || modelCatalog.value[0];

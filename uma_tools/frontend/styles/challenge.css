@@ -40,8 +40,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .pool-size i {width:16%; height:2px; background:linear-gradient(90deg,transparent,var(--turf));opacity:.45;margin-inline:8px}
 .pool-size i:last-child {transform:rotate(180deg)}
 .bg-oshi-stage {box-shadow:inset 0 -8px 54px var(--trace)}
-.wear,.show-controls button,.rank-toggle { color:var(--ink-1);font:inherit;font-size:14px;font-weight:650;background:var(--bg-card-solid);border:1px solid var(--edge);border-radius:14px;min-height:38px; padding:6px 15px;cursor:pointer; }
-.wear {position:absolute;right:5%;bottom:6%;z-index:3;box-shadow:0 5px 18px var(--trace)}
+.show-controls button,.rank-toggle { color:var(--ink-1);font:inherit;font-size:14px;font-weight:650;background:var(--bg-card-solid);border:1px solid var(--edge);border-radius:14px;min-height:38px; padding:6px 15px;cursor:pointer; }
 .bg-multi-grid>.bg-panel:first-of-type {display:flex;flex-direction:column;gap:16px}
 .bg-multi-grid .bg-panel-head {align-items:center;flex-wrap:wrap; margin-bottom:0}
 .bg-multi-grid .bg-set-row {grid-template-columns:auto minmax(0,1fr)}
@@ -190,7 +189,6 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
  .bg-lobby-title span {display:block}
  .bg-title-lockup {display:flex;align-items:start;gap:7px}
  .bg-title-lockup .bg-beat-mark {width:clamp(23px,7vw,36px);margin-top:2px}
- .wear {font-size:13px;padding:4px 11px;min-height:33px;right:3%;bottom:4%}
  .bg-solo-result .bg-rv-top-line {display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center}
  .bg-solo-result .bg-rv-no {grid-area:1/1}
  .bg-solo-result .bg-rv-top-line>img {grid-area:1/2}

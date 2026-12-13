@@ -47,9 +47,14 @@ def build(base=UMADLE, data=DATA, manifests=MANIFESTS):
                 "source_url": f"{base}/models/{name.replace(' ', '%20')}.glb",
                 "shared": outfit not in unique, "unique": outfit in unique,
                 "charaNumId": number, "characterId": character}
-        if race.get(character, {}).get("outfit") == outfit:
-            item["costumeId"] = race[character]["costumeId"]
-            item["originalLabel"] = race[character]["label"]
+        original = race.get(character, {})
+        if original.get("outfit") == outfit:
+            item["costumeId"] = original["costumeId"]
+            item["originalLabel"] = original["label"]
+        elif outfit in original.get("alternates", {}):
+            alternate = original["alternates"][outfit]
+            item["costumeId"] = alternate["costumeId"]
+            item["outfitLabel"] = alternate["label"]
         inventory.append(item)
     inventory.sort(key=lambda item: (item["charaNumId"], item["outfit"]))
     write_manifest(manifests / "model_inventory.json", count=len(inventory),
@@ -68,7 +73,7 @@ def build(base=UMADLE, data=DATA, manifests=MANIFESTS):
             variant.pop("shared", None)
             variant.pop("unique", None)
             variant["downloaded"] = True
-        variants.sort(key=lambda item: (item.get("costumeId") is None, item["outfit"]))
+        variants.sort(key=lambda item: ("originalLabel" not in item, item["outfit"]))
         if variants:
             rows.append({"chara_num_id": number, "character_id": character, "variants": variants})
     active = set(allow["activeAnims"])

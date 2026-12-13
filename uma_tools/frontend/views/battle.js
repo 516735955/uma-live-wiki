@@ -257,7 +257,6 @@ export const component = {
 
       <aside class="bg-oshi-stage" v-show="hasStage" :aria-label="activePetInfo.name">
         <div ref="lobbyPetEl" class="bg-pet-canvas"></div>
-        <button class="wear" v-if="outfits(lobbyCompanion).length>0" @click="player.panel='outfit'">换装</button>
       </aside>
     </section>
 

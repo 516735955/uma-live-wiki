@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T08:44:38+00:00",
+  "generated_at": "2026-12-13T12:40:07+00:00",
   "catalog_status": "online",
   "source_url": "https://umadle.me",
   "characters": [
@@ -779,19 +779,23 @@
           "path": "3d/models/1001 Special Week - Special Dreamer.glb",
           "source_url": "https://umadle.me/models/1001%20Special%20Week%20-%20Special%20Dreamer.glb",
           "costumeId": 100101,
-          "originalLabel": "Special Dreamer",
+          "originalLabel": "スペシャルドリーマー",
           "downloaded": true
         },
         {
           "outfit": "Hopp'n ♪ Happy Heart",
           "path": "3d/models/1001 Special Week - Hopp'n ♪ Happy Heart.glb",
           "source_url": "https://umadle.me/models/1001%20Special%20Week%20-%20Hopp'n ♪ Happy%20Heart.glb",
+          "costumeId": 100130,
+          "outfitLabel": "ほっぴん♪ビタミンハート",
           "downloaded": true
         },
         {
           "outfit": "Supreme Commander of the Rising Sun",
           "path": "3d/models/1001 Special Week - Supreme Commander of the Rising Sun.glb",
           "source_url": "https://umadle.me/models/1001%20Special%20Week%20-%20Supreme%20Commander%20of%20the%20Rising%20Sun.glb",
+          "costumeId": 100102,
+          "outfitLabel": "日之本一の総大将",
           "downloaded": true
         }
       ]
@@ -805,13 +809,15 @@
           "path": "3d/models/1002 Silence Suzuka - Silent Innocence.glb",
           "source_url": "https://umadle.me/models/1002%20Silence%20Suzuka%20-%20Silent%20Innocence.glb",
           "costumeId": 100201,
-          "originalLabel": "Silent Innocence",
+          "originalLabel": "サイレントイノセンス",
           "downloaded": true
         },
         {
           "outfit": "Emerald Among the Waves",
           "path": "3d/models/1002 Silence Suzuka - Emerald Among the Waves.glb",
           "source_url": "https://umadle.me/models/1002%20Silence%20Suzuka%20-%20Emerald%20Among%20the%20Waves.glb",
+          "costumeId": 100230,
+          "outfitLabel": "波間のエメラルド",
           "downloaded": true
         }
       ]
@@ -825,19 +831,23 @@
           "path": "3d/models/1003 Tokai Teio - Peak Joy.glb",
           "source_url": "https://umadle.me/models/1003%20Tokai%20Teio%20-%20Peak%20Joy.glb",
           "costumeId": 100301,
-          "originalLabel": "Peak Joy",
+          "originalLabel": "トップ・オブ・ジョイフル",
           "downloaded": true
         },
         {
           "outfit": "Beyond the Horizon",
           "path": "3d/models/1003 Tokai Teio - Beyond the Horizon.glb",
           "source_url": "https://umadle.me/models/1003%20Tokai%20Teio%20-%20Beyond%20the%20Horizon.glb",
+          "costumeId": 100302,
+          "outfitLabel": "ビヨンド・ザ・ホライズン",
           "downloaded": true
         },
         {
           "outfit": "Dreamchaser on Purple Clouds",
           "path": "3d/models/1003 Tokai Teio - Dreamchaser on Purple Clouds.glb",
           "source_url": "https://umadle.me/models/1003%20Tokai%20Teio%20-%20Dreamchaser%20on%20Purple%20Clouds.glb",
+          "costumeId": 100343,
+          "outfitLabel": "紫雲の夢見取り",
           "downloaded": true
         }
       ]
@@ -851,19 +861,23 @@
           "path": "3d/models/1004 Maruzensky - Formula Rouge.glb",
           "source_url": "https://umadle.me/models/1004%20Maruzensky%20-%20Formula%20Rouge.glb",
           "costumeId": 100401,
-          "originalLabel": "Formula Rouge",
+          "originalLabel": "フォーミュラオブルージュ",
           "downloaded": true
         },
         {
           "outfit": "Floor It ☆ Into Summer Nights",
           "path": "3d/models/1004 Maruzensky - Floor It ☆ Into Summer Nights.glb",
           "source_url": "https://umadle.me/models/1004%20Maruzensky%20-%20Floor%20It ☆ Into%20Summer%20Nights.glb",
+          "costumeId": 100430,
+          "outfitLabel": "ぶっとび☆さまーナイト",
           "downloaded": true
         },
         {
           "outfit": "Well-wishing Sweetheart of Divine Speed",
           "path": "3d/models/1004 Maruzensky - Well-wishing Sweetheart of Divine Speed.glb",
           "source_url": "https://umadle.me/models/1004%20Maruzensky%20-%20Well-wishing%20Sweetheart%20of%20Divine%20Speed.glb",
+          "costumeId": 100410,
+          "outfitLabel": "祝ひ寿ぐ神速天女",
           "downloaded": true
         }
       ]
@@ -877,19 +891,23 @@
           "path": "3d/models/1005 Fuji Kiseki - Shooting Star Revue.glb",
           "source_url": "https://umadle.me/models/1005%20Fuji%20Kiseki%20-%20Shooting%20Star%20Revue.glb",
           "costumeId": 100501,
-          "originalLabel": "Shooting Star Revue",
+          "originalLabel": "シューティンスタァ・ルヴュ",
           "downloaded": true
         },
         {
           "outfit": "Succès Étoilé",
           "path": "3d/models/1005 Fuji Kiseki - Succès Étoilé.glb",
           "source_url": "https://umadle.me/models/1005%20Fuji%20Kiseki%20-%20Succès%20Étoilé.glb",
+          "costumeId": 100520,
+          "outfitLabel": "シュクセ・エトワーレ",
           "downloaded": true
         },
         {
           "outfit": "Étoile Blanche",
           "path": "3d/models/1005 Fuji Kiseki - Étoile Blanche.glb",
           "source_url": "https://umadle.me/models/1005%20Fuji%20Kiseki%20-%20Étoile%20Blanche.glb",
+          "costumeId": 100550,
+          "outfitLabel": "ブランシュ・エトワール",
           "downloaded": true
         }
       ]
@@ -903,19 +921,23 @@
           "path": "3d/models/1006 Oguri Cap - Starlight Beat.glb",
           "source_url": "https://umadle.me/models/1006%20Oguri%20Cap%20-%20Starlight%20Beat.glb",
           "costumeId": 100601,
-          "originalLabel": "Starlight Beat",
+          "originalLabel": "スターライトビート",
           "downloaded": true
         },
         {
           "outfit": "Cinderella Gray",
           "path": "3d/models/1006 Oguri Cap - Cinderella Gray.glb",
           "source_url": "https://umadle.me/models/1006%20Oguri%20Cap%20-%20Cinderella%20Gray.glb",
+          "costumeId": 100602,
+          "outfitLabel": "シンデレラグレイ",
           "downloaded": true
         },
         {
           "outfit": "Miraculous White Star",
           "path": "3d/models/1006 Oguri Cap - Miraculous White Star.glb",
           "source_url": "https://umadle.me/models/1006%20Oguri%20Cap%20-%20Miraculous%20White%20Star.glb",
+          "costumeId": 100646,
+          "outfitLabel": "キセキの白星",
           "downloaded": true
         }
       ]
@@ -929,19 +951,23 @@
           "path": "3d/models/1007 Gold Ship - Red Strife.glb",
           "source_url": "https://umadle.me/models/1007%20Gold%20Ship%20-%20Red%20Strife.glb",
           "costumeId": 100701,
-          "originalLabel": "Red Strife",
+          "originalLabel": "レッドストライフ",
           "downloaded": true
         },
         {
           "outfit": "La Mode 564",
           "path": "3d/models/1007 Gold Ship - La Mode 564.glb",
           "source_url": "https://umadle.me/models/1007%20Gold%20Ship%20-%20La%20Mode%20564.glb",
+          "costumeId": 100702,
+          "outfitLabel": "La mode 564",
           "downloaded": true
         },
         {
           "outfit": "Run! Fun! Water Gun!!",
           "path": "3d/models/1007 Gold Ship - Run! Fun! Water Gun!!.glb",
           "source_url": "https://umadle.me/models/1007%20Gold%20Ship%20-%20Run!%20Fun!%20Water%20Gun!!.glb",
+          "costumeId": 100730,
+          "outfitLabel": "RUN！乱！ランチャー！！",
           "downloaded": true
         }
       ]
@@ -955,13 +981,15 @@
           "path": "3d/models/1008 Vodka - Wild Top Gear.glb",
           "source_url": "https://umadle.me/models/1008%20Vodka%20-%20Wild%20Top%20Gear.glb",
           "costumeId": 100801,
-          "originalLabel": "Wild Top Gear",
+          "originalLabel": "ワイルドトップギア",
           "downloaded": true
         },
         {
           "outfit": "Unfreezable Firewater",
           "path": "3d/models/1008 Vodka - Unfreezable Firewater.glb",
           "source_url": "https://umadle.me/models/1008%20Vodka%20-%20Unfreezable%20Firewater.glb",
+          "costumeId": 100846,
+          "outfitLabel": "不凍のアクア・ウィタエ",
           "downloaded": true
         }
       ]
@@ -975,19 +1003,23 @@
           "path": "3d/models/1009 Daiwa Scarlet - Peak Blue.glb",
           "source_url": "https://umadle.me/models/1009%20Daiwa%20Scarlet%20-%20Peak%20Blue.glb",
           "costumeId": 100901,
-          "originalLabel": "Peak Blue",
+          "originalLabel": "トップ・オブ・ブルー",
           "downloaded": true
         },
         {
           "outfit": "Scarlet Nuit Étoilée",
           "path": "3d/models/1009 Daiwa Scarlet - Scarlet Nuit Étoilée.glb",
           "source_url": "https://umadle.me/models/1009%20Daiwa%20Scarlet%20-%20Scarlet%20Nuit%20Étoilée.glb",
+          "costumeId": 100946,
+          "outfitLabel": "緋色のニュイ・エトワレ",
           "downloaded": true
         },
         {
           "outfit": "Smalt Blue Gale",
           "path": "3d/models/1009 Daiwa Scarlet - Smalt Blue Gale.glb",
           "source_url": "https://umadle.me/models/1009%20Daiwa%20Scarlet%20-%20Smalt%20Blue%20Gale.glb",
+          "costumeId": 100902,
+          "outfitLabel": "陣風の花紺青",
           "downloaded": true
         }
       ]
@@ -1001,19 +1033,23 @@
           "path": "3d/models/1010 Taiki Shuttle - Wild Frontier.glb",
           "source_url": "https://umadle.me/models/1010%20Taiki%20Shuttle%20-%20Wild%20Frontier.glb",
           "costumeId": 101001,
-          "originalLabel": "Wild Frontier",
+          "originalLabel": "ワイルド・フロンティア",
           "downloaded": true
         },
         {
           "outfit": "Baa Baa Patisserie",
           "path": "3d/models/1010 Taiki Shuttle - Baa Baa Patisserie.glb",
           "source_url": "https://umadle.me/models/1010%20Taiki%20Shuttle%20-%20Baa%20Baa%20Patisserie.glb",
+          "costumeId": 101013,
+          "outfitLabel": "Baa Baa Patisserie",
           "downloaded": true
         },
         {
           "outfit": "Bubblegum ☆ Memories",
           "path": "3d/models/1010 Taiki Shuttle - Bubblegum ☆ Memories.glb",
           "source_url": "https://umadle.me/models/1010%20Taiki%20Shuttle%20-%20Bubblegum ☆ Memories.glb",
+          "costumeId": 101023,
+          "outfitLabel": "Bubblegum☆Memories",
           "downloaded": true
         }
       ]
@@ -1027,19 +1063,23 @@
           "path": "3d/models/1011 Grass Wonder - Rock-Piercing Blue.glb",
           "source_url": "https://umadle.me/models/1011%20Grass%20Wonder%20-%20Rock-Piercing%20Blue.glb",
           "costumeId": 101101,
-          "originalLabel": "Rock-Piercing Blue",
+          "originalLabel": "岩穿つ青",
           "downloaded": true
         },
         {
           "outfit": "Honor of the Blue Flame",
           "path": "3d/models/1011 Grass Wonder - Honor of the Blue Flame.glb",
           "source_url": "https://umadle.me/models/1011%20Grass%20Wonder%20-%20Honor%20of%20the%20Blue%20Flame.glb",
+          "costumeId": 101102,
+          "outfitLabel": "蒼炎の誉",
           "downloaded": true
         },
         {
           "outfit": "Saintly Jade Cleric",
           "path": "3d/models/1011 Grass Wonder - Saintly Jade Cleric.glb",
           "source_url": "https://umadle.me/models/1011%20Grass%20Wonder%20-%20Saintly%20Jade%20Cleric.glb",
+          "costumeId": 101116,
+          "outfitLabel": "セイントジェード・ヒーラー",
           "downloaded": true
         }
       ]
@@ -1053,13 +1093,15 @@
           "path": "3d/models/1012 Hishi Amazon - Amazonian Lapis.glb",
           "source_url": "https://umadle.me/models/1012%20Hishi%20Amazon%20-%20Amazonian%20Lapis.glb",
           "costumeId": 101201,
-          "originalLabel": "Amazonian Lapis",
+          "originalLabel": "アマゾネス・ラピス",
           "downloaded": true
         },
         {
           "outfit": "Hungry Veil",
           "path": "3d/models/1012 Hishi Amazon - Hungry Veil.glb",
           "source_url": "https://umadle.me/models/1012%20Hishi%20Amazon%20-%20Hungry%20Veil.glb",
+          "costumeId": 101226,
+          "outfitLabel": "Hungry Veil",
           "downloaded": true
         }
       ]
@@ -1073,19 +1115,23 @@
           "path": "3d/models/1013 Mejiro McQueen - Elegance Line.glb",
           "source_url": "https://umadle.me/models/1013%20Mejiro%20McQueen%20-%20Elegance%20Line.glb",
           "costumeId": 101301,
-          "originalLabel": "Elegance Line",
+          "originalLabel": "エレガンス・ライン",
           "downloaded": true
         },
         {
           "outfit": "Fair Lady of the Waves",
           "path": "3d/models/1013 Mejiro McQueen - Fair Lady of the Waves.glb",
           "source_url": "https://umadle.me/models/1013%20Mejiro%20McQueen%20-%20Fair%20Lady%20of%20the%20Waves.glb",
+          "costumeId": 101330,
+          "outfitLabel": "さざ波フェアレディ",
           "downloaded": true
         },
         {
           "outfit": "Sky's End",
           "path": "3d/models/1013 Mejiro McQueen - Sky's End.glb",
           "source_url": "https://umadle.me/models/1013%20Mejiro%20McQueen%20-%20Sky's%20End.glb",
+          "costumeId": 101302,
+          "outfitLabel": "エンド・オブ・スカイ",
           "downloaded": true
         }
       ]
@@ -1099,13 +1145,15 @@
           "path": "3d/models/1014 El Condor Pasa - El ☆ Número 1.glb",
           "source_url": "https://umadle.me/models/1014%20El%20Condor%20Pasa%20-%20El ☆ Número%201.glb",
           "costumeId": 101401,
-          "originalLabel": "El ☆ Número 1",
+          "originalLabel": "エル☆Número 1",
           "downloaded": true
         },
         {
           "outfit": "Kukulkan Monk",
           "path": "3d/models/1014 El Condor Pasa - Kukulkan Monk.glb",
           "source_url": "https://umadle.me/models/1014%20El%20Condor%20Pasa%20-%20Kukulkan%20Monk.glb",
+          "costumeId": 101416,
+          "outfitLabel": "ククルカン・モンク",
           "downloaded": true
         }
       ]
@@ -1119,13 +1167,15 @@
           "path": "3d/models/1015 T.M. Opera O - O Sole Suo!.glb",
           "source_url": "https://umadle.me/models/1015%20T.M.%20Opera%20O%20-%20O%20Sole%20Suo!.glb",
           "costumeId": 101501,
-          "originalLabel": "O Sole Suo!",
+          "originalLabel": "オー・ソレ・スーオ！",
           "downloaded": true
         },
         {
           "outfit": "New Year's Sapphire Sun",
           "path": "3d/models/1015 T.M. Opera O - New Year's Sapphire Sun.glb",
           "source_url": "https://umadle.me/models/1015%20T.M.%20Opera%20O%20-%20New%20Year's%20Sapphire%20Sun.glb",
+          "costumeId": 101510,
+          "outfitLabel": "初晴・青き絢爛",
           "downloaded": true
         }
       ]
@@ -1146,6 +1196,8 @@
           "outfit": "Hungering Wolf",
           "path": "3d/models/1016 Narita Brian - Hungering Wolf.glb",
           "source_url": "https://umadle.me/models/1016%20Narita%20Brian%20-%20Hungering%20Wolf.glb",
+          "costumeId": 101602,
+          "outfitLabel": "餓狼",
           "downloaded": true
         }
       ]
@@ -1159,19 +1211,23 @@
           "path": "3d/models/1017 Symboli Rudolf - Emperor's Path.glb",
           "source_url": "https://umadle.me/models/1017%20Symboli%20Rudolf%20-%20Emperor's%20Path.glb",
           "costumeId": 101701,
-          "originalLabel": "Emperor's Path",
+          "originalLabel": "ロード・オブ・エンペラー",
           "downloaded": true
         },
         {
           "outfit": "Adamant Sovereign",
           "path": "3d/models/1017 Symboli Rudolf - Adamant Sovereign.glb",
           "source_url": "https://umadle.me/models/1017%20Symboli%20Rudolf%20-%20Adamant%20Sovereign.glb",
+          "costumeId": 101740,
+          "outfitLabel": "Adamant Sovereign",
           "downloaded": true
         },
         {
           "outfit": "Archer Under the Glowing Moon",
           "path": "3d/models/1017 Symboli Rudolf - Archer Under the Glowing Moon.glb",
           "source_url": "https://umadle.me/models/1017%20Symboli%20Rudolf%20-%20Archer%20Under%20the%20Glowing%20Moon.glb",
+          "costumeId": 101743,
+          "outfitLabel": "皓月の弓取り",
           "downloaded": true
         }
       ]
@@ -1185,19 +1241,23 @@
           "path": "3d/models/1018 Air Groove - Empress Road.glb",
           "source_url": "https://umadle.me/models/1018%20Air%20Groove%20-%20Empress%20Road.glb",
           "costumeId": 101801,
-          "originalLabel": "Empress Road",
+          "originalLabel": "エンプレスロード",
           "downloaded": true
         },
         {
           "outfit": "Everlasting Hecate",
           "path": "3d/models/1018 Air Groove - Everlasting Hecate.glb",
           "source_url": "https://umadle.me/models/1018%20Air%20Groove%20-%20Everlasting%20Hecate.glb",
+          "costumeId": 101840,
+          "outfitLabel": "悠久なるヘカテイア",
           "downloaded": true
         },
         {
           "outfit": "Quercus Civilis",
           "path": "3d/models/1018 Air Groove - Quercus Civilis.glb",
           "source_url": "https://umadle.me/models/1018%20Air%20Groove%20-%20Quercus%20Civilis.glb",
+          "costumeId": 101826,
+          "outfitLabel": "クエルクス・キウィーリス",
           "downloaded": true
         }
       ]
@@ -1211,13 +1271,15 @@
           "path": "3d/models/1019 Agnes Digital - Special Issue! Full Color w Lamination.glb",
           "source_url": "https://umadle.me/models/1019%20Agnes%20Digital%20-%20Special%20Issue!%20Full%20Color%20w%20Lamination.glb",
           "costumeId": 101901,
-          "originalLabel": "Special Issue! Full Color w Lamination",
+          "originalLabel": "超特急！フルカラー特殊PP",
           "downloaded": true
         },
         {
           "outfit": "Agnes ♡ Jiangshi",
           "path": "3d/models/1019 Agnes Digital - Agnes ♡ Jiangshi.glb",
           "source_url": "https://umadle.me/models/1019%20Agnes%20Digital%20-%20Agnes ♡ Jiangshi.glb",
+          "costumeId": 101940,
+          "outfitLabel": "愛麗♡キョンシー",
           "downloaded": true
         }
       ]
@@ -1231,19 +1293,23 @@
           "path": "3d/models/1020 Seiun Sky - Thumbing Under Blue Skies.glb",
           "source_url": "https://umadle.me/models/1020%20Seiun%20Sky%20-%20Thumbing%20Under%20Blue%20Skies.glb",
           "costumeId": 102001,
-          "originalLabel": "Thumbing Under Blue Skies",
+          "originalLabel": "あおぐもサミング",
           "downloaded": true
         },
         {
           "outfit": "Shoreline Whimsy in Orange",
           "path": "3d/models/1020 Seiun Sky - Shoreline Whimsy in Orange.glb",
           "source_url": "https://umadle.me/models/1020%20Seiun%20Sky%20-%20Shoreline%20Whimsy%20in%20Orange.glb",
+          "costumeId": 102030,
+          "outfitLabel": "渚のきまぐれオランジュ",
           "downloaded": true
         },
         {
           "outfit": "Soirée des Chatons",
           "path": "3d/models/1020 Seiun Sky - Soirée des Chatons.glb",
           "source_url": "https://umadle.me/models/1020%20Seiun%20Sky%20-%20Soirée%20des%20Chatons.glb",
+          "costumeId": 102020,
+          "outfitLabel": "ソワレ・ド・シャトン",
           "downloaded": true
         }
       ]
@@ -1257,13 +1323,15 @@
           "path": "3d/models/1021 Tamamo Cross - Fast as Lightning.glb",
           "source_url": "https://umadle.me/models/1021%20Tamamo%20Cross%20-%20Fast%20as%20Lightning.glb",
           "costumeId": 102101,
-          "originalLabel": "Fast as Lightning",
+          "originalLabel": "疾風迅雷",
           "downloaded": true
         },
         {
           "outfit": "Ferocious Thunder",
           "path": "3d/models/1021 Tamamo Cross - Ferocious Thunder.glb",
           "source_url": "https://umadle.me/models/1021%20Tamamo%20Cross%20-%20Ferocious%20Thunder.glb",
+          "costumeId": 102143,
+          "outfitLabel": "猛ル鳴神",
           "downloaded": true
         }
       ]
@@ -1284,12 +1352,16 @@
           "outfit": "Legend of Radiant Noodles - Ultimate",
           "path": "3d/models/1022 Fine Motion - Legend of Radiant Noodles - Ultimate.glb",
           "source_url": "https://umadle.me/models/1022%20Fine%20Motion%20-%20Legend%20of%20Radiant%20Noodles%20-%20Ultimate.glb",
+          "costumeId": 102202,
+          "outfitLabel": "麺華煌彩伝・極",
           "downloaded": true
         },
         {
           "outfit": "Titania",
           "path": "3d/models/1022 Fine Motion - Titania.glb",
           "source_url": "https://umadle.me/models/1022%20Fine%20Motion%20-%20Titania.glb",
+          "costumeId": 102226,
+          "outfitLabel": "Titania",
           "downloaded": true
         }
       ]
@@ -1310,12 +1382,16 @@
           "outfit": "Carole en Rouge Noël",
           "path": "3d/models/1023 Biwa Hayahide - Carole en Rouge Noël.glb",
           "source_url": "https://umadle.me/models/1023%20Biwa%20Hayahide%20-%20Carole%20en%20Rouge%20Noël.glb",
+          "costumeId": 102346,
+          "outfitLabel": "ノエルージュ・キャロル",
           "downloaded": true
         },
         {
           "outfit": "Engineered Victory",
           "path": "3d/models/1023 Biwa Hayahide - Engineered Victory.glb",
           "source_url": "https://umadle.me/models/1023%20Biwa%20Hayahide%20-%20Engineered%20Victory.glb",
+          "costumeId": 102302,
+          "outfitLabel": "Engineered Victory",
           "downloaded": true
         }
       ]
@@ -1329,19 +1405,23 @@
           "path": "3d/models/1024 Mayano Top Gun - Scramble ☆ Zone.glb",
           "source_url": "https://umadle.me/models/1024%20Mayano%20Top%20Gun%20-%20Scramble ☆ Zone.glb",
           "costumeId": 102401,
-          "originalLabel": "Scramble ☆ Zone",
+          "originalLabel": "すくらんぶる☆ゾーン",
           "downloaded": true
         },
         {
           "outfit": "Rocking ☆ MewMeow",
           "path": "3d/models/1024 Mayano Top Gun - Rocking ☆ MewMeow.glb",
           "source_url": "https://umadle.me/models/1024%20Mayano%20Top%20Gun%20-%20Rocking ☆ MewMeow.glb",
+          "costumeId": 102440,
+          "outfitLabel": "ろっきん☆MewMeow",
           "downloaded": true
         },
         {
           "outfit": "Sunlight Bouquet",
           "path": "3d/models/1024 Mayano Top Gun - Sunlight Bouquet.glb",
           "source_url": "https://umadle.me/models/1024%20Mayano%20Top%20Gun%20-%20Sunlight%20Bouquet.glb",
+          "costumeId": 102426,
+          "outfitLabel": "サンライト・ブーケ",
           "downloaded": true
         }
       ]
@@ -1362,12 +1442,16 @@
           "outfit": "Entrancing Rose",
           "path": "3d/models/1025 Manhattan Cafe - Entrancing Rose.glb",
           "source_url": "https://umadle.me/models/1025%20Manhattan%20Cafe%20-%20Entrancing%20Rose.glb",
+          "costumeId": 102526,
+          "outfitLabel": "幽玄薔薇",
           "downloaded": true
         },
         {
           "outfit": "Willow Green Evenfall",
           "path": "3d/models/1025 Manhattan Cafe - Willow Green Evenfall.glb",
           "source_url": "https://umadle.me/models/1025%20Manhattan%20Cafe%20-%20Willow%20Green%20Evenfall.glb",
+          "costumeId": 102513,
+          "outfitLabel": "柳緑小夜",
           "downloaded": true
         }
       ]
@@ -1388,6 +1472,8 @@
           "outfit": "CODE GLAÇAGE",
           "path": "3d/models/1026 Mihono Bourbon - CODE GLAÇAGE.glb",
           "source_url": "https://umadle.me/models/1026%20Mihono%20Bourbon%20-%20CODE%20GLAÇAGE.glb",
+          "costumeId": 102613,
+          "outfitLabel": "CODE：グラサージュ",
           "downloaded": true
         }
       ]
@@ -1401,13 +1487,15 @@
           "path": "3d/models/1027 Mejiro Ryan - Straight Line.glb",
           "source_url": "https://umadle.me/models/1027%20Mejiro%20Ryan%20-%20Straight%20Line.glb",
           "costumeId": 102701,
-          "originalLabel": "Straight Line",
+          "originalLabel": "ストレート・ライン",
           "downloaded": true
         },
         {
           "outfit": "Marguerite Latte",
           "path": "3d/models/1027 Mejiro Ryan - Marguerite Latte.glb",
           "source_url": "https://umadle.me/models/1027%20Mejiro%20Ryan%20-%20Marguerite%20Latte.glb",
+          "costumeId": 102713,
+          "outfitLabel": "マーガレット・ラッテ",
           "downloaded": true
         }
       ]
@@ -1421,13 +1509,15 @@
           "path": "3d/models/1028 Hishi Akebono - Buono ☆ Alla Moda.glb",
           "source_url": "https://umadle.me/models/1028%20Hishi%20Akebono%20-%20Buono ☆ Alla%20Moda.glb",
           "costumeId": 102801,
-          "originalLabel": "Buono ☆ Alla Moda",
+          "originalLabel": "ボーノ☆アラモーダ",
           "downloaded": true
         },
         {
           "outfit": "Magic Night Garland",
           "path": "3d/models/1028 Hishi Akebono - Magic Night Garland.glb",
           "source_url": "https://umadle.me/models/1028%20Hishi%20Akebono%20-%20Magic%20Night%20Garland.glb",
+          "costumeId": 102840,
+          "outfitLabel": "マジックナイトガーランド",
           "downloaded": true
         }
       ]
@@ -1441,19 +1531,23 @@
           "path": "3d/models/1029 Yukino Bijin - Sweet Beloved Flower of Mutsu.glb",
           "source_url": "https://umadle.me/models/1029%20Yukino%20Bijin%20-%20Sweet%20Beloved%20Flower%20of%20Mutsu.glb",
           "costumeId": 102901,
-          "originalLabel": "Sweet Beloved Flower of Mutsu",
+          "originalLabel": "めんこいめんこいむつのはな",
           "downloaded": true
         },
         {
           "outfit": "Maiden of Snow, Cake, and Tea",
           "path": "3d/models/1029 Yukino Bijin - Maiden of Snow, Cake, and Tea.glb",
           "source_url": "https://umadle.me/models/1029%20Yukino%20Bijin%20-%20Maiden%20of%20Snow,%20Cake,%20and%20Tea.glb",
+          "costumeId": 102913,
+          "outfitLabel": "茶の子雪ん子",
           "downloaded": true
         },
         {
           "outfit": "Princess of the Ripe and Joyous Harvest",
           "path": "3d/models/1029 Yukino Bijin - Princess of the Ripe and Joyous Harvest.glb",
           "source_url": "https://umadle.me/models/1029%20Yukino%20Bijin%20-%20Princess%20of%20the%20Ripe%20and%20Joyous%20Harvest.glb",
+          "costumeId": 102902,
+          "outfitLabel": "熟れしめでたし実り姫",
           "downloaded": true
         }
       ]
@@ -1467,19 +1561,23 @@
           "path": "3d/models/1030 Rice Shower - Dreams of Roses.glb",
           "source_url": "https://umadle.me/models/1030%20Rice%20Shower%20-%20Dreams%20of%20Roses.glb",
           "costumeId": 103001,
-          "originalLabel": "Dreams of Roses",
+          "originalLabel": "ローゼスドリーム",
           "downloaded": true
         },
         {
           "outfit": "Vampire Makeover!",
           "path": "3d/models/1030 Rice Shower - Vampire Makeover!.glb",
           "source_url": "https://umadle.me/models/1030%20Rice%20Shower%20-%20Vampire%20Makeover!.glb",
+          "costumeId": 103040,
+          "outfitLabel": "Make up Vampire!",
           "downloaded": true
         },
         {
           "outfit": "Yummy Dreamy Fairy",
           "path": "3d/models/1030 Rice Shower - Yummy Dreamy Fairy.glb",
           "source_url": "https://umadle.me/models/1030%20Rice%20Shower%20-%20Yummy%20Dreamy%20Fairy.glb",
+          "costumeId": 103002,
+          "outfitLabel": "Yummy Dreamy Fairy",
           "downloaded": true
         }
       ]
@@ -1493,19 +1591,23 @@
           "path": "3d/models/1031 Ines Fujin - Always Electrifying.glb",
           "source_url": "https://umadle.me/models/1031%20Ines%20Fujin%20-%20Always%20Electrifying.glb",
           "costumeId": 103101,
-          "originalLabel": "Always Electrifying",
+          "originalLabel": "オールタイム・フィーバー",
           "downloaded": true
         },
         {
           "outfit": "Hello Hello Island",
           "path": "3d/models/1031 Ines Fujin - Hello Hello Island.glb",
           "source_url": "https://umadle.me/models/1031%20Ines%20Fujin%20-%20Hello%20Hello%20Island.glb",
+          "costumeId": 103102,
+          "outfitLabel": "Hello Hello Island",
           "downloaded": true
         },
         {
           "outfit": "MELTY GIFT",
           "path": "3d/models/1031 Ines Fujin - MELTY GIFT.glb",
           "source_url": "https://umadle.me/models/1031%20Ines%20Fujin%20-%20MELTY%20GIFT.glb",
+          "costumeId": 103113,
+          "outfitLabel": "MELTY GIFT",
           "downloaded": true
         }
       ]
@@ -1519,19 +1621,23 @@
           "path": "3d/models/1032 Agnes Tachyon - Tach-nology.glb",
           "source_url": "https://umadle.me/models/1032%20Agnes%20Tachyon%20-%20Tach-nology.glb",
           "costumeId": 103201,
-          "originalLabel": "Tach-nology",
+          "originalLabel": "tach-nology",
           "downloaded": true
         },
         {
           "outfit": "Lunatic Lab",
           "path": "3d/models/1032 Agnes Tachyon - Lunatic Lab.glb",
           "source_url": "https://umadle.me/models/1032%20Agnes%20Tachyon%20-%20Lunatic%20Lab.glb",
+          "costumeId": 103230,
+          "outfitLabel": "Lunatic Lab",
           "downloaded": true
         },
         {
           "outfit": "Σ Experiment",
           "path": "3d/models/1032 Agnes Tachyon - Σ Experiment.glb",
           "source_url": "https://umadle.me/models/1032%20Agnes%20Tachyon%20-%20Σ%20Experiment.glb",
+          "costumeId": 103202,
+          "outfitLabel": "Σ Experiment",
           "downloaded": true
         }
       ]
@@ -1552,6 +1658,8 @@
           "outfit": "Glacialis Vega",
           "path": "3d/models/1033 Admire Vega - Glacialis Vega.glb",
           "source_url": "https://umadle.me/models/1033%20Admire%20Vega%20-%20Glacialis%20Vega.glb",
+          "costumeId": 103346,
+          "outfitLabel": "Glacialis Vega",
           "downloaded": true
         }
       ]
@@ -1565,13 +1673,15 @@
           "path": "3d/models/1034 Inari One - Divine Fox in Edo Violet.glb",
           "source_url": "https://umadle.me/models/1034%20Inari%20One%20-%20Divine%20Fox%20in%20Edo%20Violet.glb",
           "costumeId": 103401,
-          "originalLabel": "Divine Fox in Edo Violet",
+          "originalLabel": "稲荷所縁江戸紫",
           "downloaded": true
         },
         {
           "outfit": "Golden Fields",
           "path": "3d/models/1034 Inari One - Golden Fields.glb",
           "source_url": "https://umadle.me/models/1034%20Inari%20One%20-%20Golden%20Fields.glb",
+          "costumeId": 103443,
+          "outfitLabel": "夢ノ金原",
           "downloaded": true
         }
       ]
@@ -1585,19 +1695,23 @@
           "path": "3d/models/1035 Winning Ticket - Get to Winning!.glb",
           "source_url": "https://umadle.me/models/1035%20Winning%20Ticket%20-%20Get%20to%20Winning!.glb",
           "costumeId": 103501,
-          "originalLabel": "Get to Winning!",
+          "originalLabel": "Go To Winning!",
           "downloaded": true
         },
         {
           "outfit": "Dream Deliverer",
           "path": "3d/models/1035 Winning Ticket - Dream Deliverer.glb",
           "source_url": "https://umadle.me/models/1035%20Winning%20Ticket%20-%20Dream%20Deliverer.glb",
+          "costumeId": 103516,
+          "outfitLabel": "Dream Deliverer",
           "downloaded": true
         },
         {
           "outfit": "Glorious Coat",
           "path": "3d/models/1035 Winning Ticket - Glorious Coat.glb",
           "source_url": "https://umadle.me/models/1035%20Winning%20Ticket%20-%20Glorious%20Coat.glb",
+          "costumeId": 103502,
+          "outfitLabel": "Glorious Coat",
           "downloaded": true
         }
       ]
@@ -1611,13 +1725,15 @@
           "path": "3d/models/1036 Air Shakur - Unsigned.glb",
           "source_url": "https://umadle.me/models/1036%20Air%20Shakur%20-%20Unsigned.glb",
           "costumeId": 103601,
-          "originalLabel": "Unsigned",
+          "originalLabel": "unsigned",
           "downloaded": true
         },
         {
           "outfit": "Belphegor's Prime",
           "path": "3d/models/1036 Air Shakur - Belphegor's Prime.glb",
           "source_url": "https://umadle.me/models/1036%20Air%20Shakur%20-%20Belphegor's%20Prime.glb",
+          "costumeId": 103640,
+          "outfitLabel": "Belphegor's Prime",
           "downloaded": true
         }
       ]
@@ -1638,12 +1754,16 @@
           "outfit": "Precise Chocolatier",
           "path": "3d/models/1037 Eishin Flash - Precise Chocolatier.glb",
           "source_url": "https://umadle.me/models/1037%20Eishin%20Flash%20-%20Precise%20Chocolatier.glb",
+          "costumeId": 103713,
+          "outfitLabel": "コレクト・ショコラティエ",
           "downloaded": true
         },
         {
           "outfit": "Reines Plätschern",
           "path": "3d/models/1037 Eishin Flash - Reines Plätschern.glb",
           "source_url": "https://umadle.me/models/1037%20Eishin%20Flash%20-%20Reines%20Plätschern.glb",
+          "costumeId": 103730,
+          "outfitLabel": "Reines Plätschern",
           "downloaded": true
         }
       ]
@@ -1657,13 +1777,15 @@
           "path": "3d/models/1038 Curren Chan - Fille Éclair.glb",
           "source_url": "https://umadle.me/models/1038%20Curren%20Chan%20-%20Fille%20Éclair.glb",
           "costumeId": 103801,
-          "originalLabel": "Fille Éclair",
+          "originalLabel": "フィーユ・エクレール",
           "downloaded": true
         },
         {
           "outfit": "Calend's Ma Chérie",
           "path": "3d/models/1038 Curren Chan - Calend's Ma Chérie.glb",
           "source_url": "https://umadle.me/models/1038%20Curren%20Chan%20-%20Calend's%20Ma%20Chérie.glb",
+          "costumeId": 103826,
+          "outfitLabel": "朔月のマ・シェリ",
           "downloaded": true
         }
       ]
@@ -1677,13 +1799,15 @@
           "path": "3d/models/1039 Kawakami Princess - Princess of Pink.glb",
           "source_url": "https://umadle.me/models/1039%20Kawakami%20Princess%20-%20Princess%20of%20Pink.glb",
           "costumeId": 103901,
-          "originalLabel": "Princess of Pink",
+          "originalLabel": "プリンセス・オブ・ピンク",
           "downloaded": true
         },
         {
           "outfit": "Suikan Beauty",
           "path": "3d/models/1039 Kawakami Princess - Suikan Beauty.glb",
           "source_url": "https://umadle.me/models/1039%20Kawakami%20Princess%20-%20Suikan%20Beauty.glb",
+          "costumeId": 103943,
+          "outfitLabel": "水干撫子",
           "downloaded": true
         }
       ]
@@ -1697,19 +1821,23 @@
           "path": "3d/models/1040 Gold City - Authentic1928.glb",
           "source_url": "https://umadle.me/models/1040%20Gold%20City%20-%20Authentic1928.glb",
           "costumeId": 104001,
-          "originalLabel": "Authentic1928",
+          "originalLabel": "オーセンティック/1928",
           "downloaded": true
         },
         {
           "outfit": "Boho Flare",
           "path": "3d/models/1040 Gold City - Boho Flare.glb",
           "source_url": "https://umadle.me/models/1040%20Gold%20City%20-%20Boho%20Flare.glb",
+          "costumeId": 104002,
+          "outfitLabel": "Boho Flare",
           "downloaded": true
         },
         {
           "outfit": "Cosmos Danzatrice",
           "path": "3d/models/1040 Gold City - Cosmos Danzatrice.glb",
           "source_url": "https://umadle.me/models/1040%20Gold%20City%20-%20Cosmos%20Danzatrice.glb",
+          "costumeId": 104043,
+          "outfitLabel": "秋桜ダンツァトリーチェ",
           "downloaded": true
         }
       ]
@@ -1723,19 +1851,23 @@
           "path": "3d/models/1041 Sakura Bakushin O - Blooming Forward!.glb",
           "source_url": "https://umadle.me/models/1041%20Sakura%20Bakushin%20O%20-%20Blooming%20Forward!.glb",
           "costumeId": 104101,
-          "originalLabel": "Blooming Forward!",
+          "originalLabel": "サクラ、すすめ！",
           "downloaded": true
         },
         {
           "outfit": "Red-hot ☆ Leader",
           "path": "3d/models/1041 Sakura Bakushin O - Red-hot ☆ Leader.glb",
           "source_url": "https://umadle.me/models/1041%20Sakura%20Bakushin%20O%20-%20Red-hot ☆ Leader.glb",
+          "costumeId": 104150,
+          "outfitLabel": "レッドホット☆リーダー",
           "downloaded": true
         },
         {
           "outfit": "Spring's Lightning Bolt",
           "path": "3d/models/1041 Sakura Bakushin O - Spring's Lightning Bolt.glb",
           "source_url": "https://umadle.me/models/1041%20Sakura%20Bakushin%20O%20-%20Spring's%20Lightning%20Bolt.glb",
+          "costumeId": 104120,
+          "outfitLabel": "春雷の韋駄天",
           "downloaded": true
         }
       ]
@@ -1749,13 +1881,15 @@
           "path": "3d/models/1042 Seeking the Pearl - Rocket ☆ Star.glb",
           "source_url": "https://umadle.me/models/1042%20Seeking%20the%20Pearl%20-%20Rocket ☆ Star.glb",
           "costumeId": 104201,
-          "originalLabel": "Rocket ☆ Star",
+          "originalLabel": "Rocket☆Star",
           "downloaded": true
         },
         {
           "outfit": "Be ♪ Witched",
           "path": "3d/models/1042 Seeking the Pearl - Be ♪ Witched.glb",
           "source_url": "https://umadle.me/models/1042%20Seeking%20the%20Pearl%20-%20Be ♪ Witched.glb",
+          "costumeId": 104240,
+          "outfitLabel": "Be♪Witched",
           "downloaded": true
         }
       ]
@@ -1776,6 +1910,8 @@
           "outfit": "Chompy☆Little☆Scamp",
           "path": "3d/models/1043 Shinko Windy - Chompy☆Little☆Scamp.glb",
           "source_url": "https://umadle.me/models/1043%20Shinko%20Windy%20-%20Chompy☆Little☆Scamp.glb",
+          "costumeId": 104323,
+          "outfitLabel": "ガブガブ☆スキャンプ",
           "downloaded": true
         }
       ]
@@ -1789,13 +1925,15 @@
           "path": "3d/models/1044 Sweep Tosho - Platanus Witch.glb",
           "source_url": "https://umadle.me/models/1044%20Sweep%20Tosho%20-%20Platanus%20Witch.glb",
           "costumeId": 104401,
-          "originalLabel": "Platanus Witch",
+          "originalLabel": "プラタナス・ウィッチ",
           "downloaded": true
         },
         {
           "outfit": "Realized Rune",
           "path": "3d/models/1044 Sweep Tosho - Realized Rune.glb",
           "source_url": "https://umadle.me/models/1044%20Sweep%20Tosho%20-%20Realized%20Rune.glb",
+          "costumeId": 104426,
+          "outfitLabel": "リアライズ・ルーン",
           "downloaded": true
         }
       ]
@@ -1809,19 +1947,23 @@
           "path": "3d/models/1045 Super Creek - Murmuring Stream.glb",
           "source_url": "https://umadle.me/models/1045%20Super%20Creek%20-%20Murmuring%20Stream.glb",
           "costumeId": 104501,
-          "originalLabel": "Murmuring Stream",
+          "originalLabel": "マーマリングストリーム",
           "downloaded": true
         },
         {
           "outfit": "Chiffon-Wrapped Mummy",
           "path": "3d/models/1045 Super Creek - Chiffon-Wrapped Mummy.glb",
           "source_url": "https://umadle.me/models/1045%20Super%20Creek%20-%20Chiffon-Wrapped%20Mummy.glb",
+          "costumeId": 104540,
+          "outfitLabel": "シフォンリボンマミー",
           "downloaded": true
         },
         {
           "outfit": "Flower Mirage in Blessed Rain",
           "path": "3d/models/1045 Super Creek - Flower Mirage in Blessed Rain.glb",
           "source_url": "https://umadle.me/models/1045%20Super%20Creek%20-%20Flower%20Mirage%20in%20Blessed%20Rain.glb",
+          "costumeId": 104550,
+          "outfitLabel": "慈雨華影",
           "downloaded": true
         }
       ]
@@ -1835,19 +1977,23 @@
           "path": "3d/models/1046 Smart Falcon - LOVE ☆ FOREVER.glb",
           "source_url": "https://umadle.me/models/1046%20Smart%20Falcon%20-%20LOVE ☆ FOREVER.glb",
           "costumeId": 104601,
-          "originalLabel": "LOVE ☆ FOREVER",
+          "originalLabel": "あぶそりゅーと☆LOVE",
           "downloaded": true
         },
         {
           "outfit": "Luminous ☆ Baton Twirler",
           "path": "3d/models/1046 Smart Falcon - Luminous ☆ Baton Twirler.glb",
           "source_url": "https://umadle.me/models/1046%20Smart%20Falcon%20-%20Luminous ☆ Baton%20Twirler.glb",
+          "costumeId": 104650,
+          "outfitLabel": "ルミナス☆トワラー",
           "downloaded": true
         },
         {
           "outfit": "Twilight Triumph",
           "path": "3d/models/1046 Smart Falcon - Twilight Triumph.glb",
           "source_url": "https://umadle.me/models/1046%20Smart%20Falcon%20-%20Twilight%20Triumph.glb",
+          "costumeId": 104602,
+          "outfitLabel": "黄昏トライアンフ",
           "downloaded": true
         }
       ]
@@ -1868,6 +2014,8 @@
           "outfit": "Inlaid Stories",
           "path": "3d/models/1047 Zenno Rob Roy - Inlaid Stories.glb",
           "source_url": "https://umadle.me/models/1047%20Zenno%20Rob%20Roy%20-%20Inlaid%20Stories.glb",
+          "costumeId": 104723,
+          "outfitLabel": "Inlaid Stories",
           "downloaded": true
         }
       ]
@@ -1881,19 +2029,23 @@
           "path": "3d/models/1048 Tosen Jordan - Jokester ☆ Vibes.glb",
           "source_url": "https://umadle.me/models/1048%20Tosen%20Jordan%20-%20Jokester ☆ Vibes.glb",
           "costumeId": 104801,
-          "originalLabel": "Jokester ☆ Vibes",
+          "originalLabel": "ポップス☆ジョーカー",
           "downloaded": true
         },
         {
           "outfit": "Aurore ☆ Vacances",
           "path": "3d/models/1048 Tosen Jordan - Aurore ☆ Vacances.glb",
           "source_url": "https://umadle.me/models/1048%20Tosen%20Jordan%20-%20Aurore ☆ Vacances.glb",
+          "costumeId": 104823,
+          "outfitLabel": "Aurore☆Vacances",
           "downloaded": true
         },
         {
           "outfit": "Highkey ☆ Hallowed",
           "path": "3d/models/1048 Tosen Jordan - Highkey ☆ Hallowed.glb",
           "source_url": "https://umadle.me/models/1048%20Tosen%20Jordan%20-%20Highkey ☆ Hallowed.glb",
+          "costumeId": 104840,
+          "outfitLabel": "Highkey☆Hallowed",
           "downloaded": true
         }
       ]
@@ -1907,13 +2059,15 @@
           "path": "3d/models/1049 Nakayama Festa - Foiling Fiasco.glb",
           "source_url": "https://umadle.me/models/1049%20Nakayama%20Festa%20-%20Foiling%20Fiasco.glb",
           "costumeId": 104901,
-          "originalLabel": "Foiling Fiasco",
+          "originalLabel": "死中求活",
           "downloaded": true
         },
         {
           "outfit": "Festive Games",
           "path": "3d/models/1049 Nakayama Festa - Festive Games.glb",
           "source_url": "https://umadle.me/models/1049%20Nakayama%20Festa%20-%20Festive%20Games.glb",
+          "costumeId": 104946,
+          "outfitLabel": "祝祭遊戯",
           "downloaded": true
         }
       ]
@@ -1934,12 +2088,16 @@
           "outfit": "Difference Engineer",
           "path": "3d/models/1050 Narita Taishin - Difference Engineer.glb",
           "source_url": "https://umadle.me/models/1050%20Narita%20Taishin%20-%20Difference%20Engineer.glb",
+          "costumeId": 105016,
+          "outfitLabel": "ディファレンス・エンジニア",
           "downloaded": true
         },
         {
           "outfit": "Stray Light Override",
           "path": "3d/models/1050 Narita Taishin - Stray Light Override.glb",
           "source_url": "https://umadle.me/models/1050%20Narita%20Taishin%20-%20Stray%20Light%20Override.glb",
+          "costumeId": 105002,
+          "outfitLabel": "迷光オーヴァライド",
           "downloaded": true
         }
       ]
@@ -1953,13 +2111,15 @@
           "path": "3d/models/1051 Nishino Flower - Layered Petals.glb",
           "source_url": "https://umadle.me/models/1051%20Nishino%20Flower%20-%20Layered%20Petals.glb",
           "costumeId": 105101,
-          "originalLabel": "Layered Petals",
+          "originalLabel": "ティアード・ペタル",
           "downloaded": true
         },
         {
           "outfit": "Sweet Juneberry",
           "path": "3d/models/1051 Nishino Flower - Sweet Juneberry.glb",
           "source_url": "https://umadle.me/models/1051%20Nishino%20Flower%20-%20Sweet%20Juneberry.glb",
+          "costumeId": 105126,
+          "outfitLabel": "Sweet Juneberry",
           "downloaded": true
         }
       ]
@@ -1973,13 +2133,15 @@
           "path": "3d/models/1052 Haru Urara - Bestest Prize♪.glb",
           "source_url": "https://umadle.me/models/1052%20Haru%20Urara%20-%20Bestest%20Prize♪.glb",
           "costumeId": 105201,
-          "originalLabel": "Bestest Prize♪",
+          "originalLabel": "うららん一等賞♪",
           "downloaded": true
         },
         {
           "outfit": "New Yearura, Blooming Sakura♪",
           "path": "3d/models/1052 Haru Urara - New Yearura, Blooming Sakura♪.glb",
           "source_url": "https://umadle.me/models/1052%20Haru%20Urara%20-%20New%20Yearura,%20Blooming%20Sakura♪.glb",
+          "costumeId": 105210,
+          "outfitLabel": "初うらら♪さくさくら",
           "downloaded": true
         }
       ]
@@ -1993,13 +2155,15 @@
           "path": "3d/models/1053 Bamboo Memory - Ambition of the Black Iron.glb",
           "source_url": "https://umadle.me/models/1053%20Bamboo%20Memory%20-%20Ambition%20of%20the%20Black%20Iron.glb",
           "costumeId": 105301,
-          "originalLabel": "Ambition of the Black Iron",
+          "originalLabel": "黒鉄の大志",
           "downloaded": true
         },
         {
           "outfit": "Ultra ☆ Marine",
           "path": "3d/models/1053 Bamboo Memory - Ultra ☆ Marine.glb",
           "source_url": "https://umadle.me/models/1053%20Bamboo%20Memory%20-%20Ultra ☆ Marine.glb",
+          "costumeId": 105323,
+          "outfitLabel": "Ultra☆Marine",
           "downloaded": true
         }
       ]
@@ -2013,7 +2177,7 @@
           "path": "3d/models/1054 Biko Pegasus - Windblast Pegasus Type 0.glb",
           "source_url": "https://umadle.me/models/1054%20Biko%20Pegasus%20-%20Windblast%20Pegasus%20Type%200.glb",
           "costumeId": 105401,
-          "originalLabel": "Windblast Pegasus Type 0",
+          "originalLabel": "疾風ペガサス・零式",
           "downloaded": true
         }
       ]
@@ -2027,13 +2191,15 @@
           "path": "3d/models/1055 Marvelous Sunday - ☆ Sparkly ★ Fluttery ☆ Hyper ∞ Marvs ∞.glb",
           "source_url": "https://umadle.me/models/1055%20Marvelous%20Sunday%20-%20☆ Sparkly ★ Fluttery ☆ Hyper ∞ Marvs ∞.glb",
           "costumeId": 105501,
-          "originalLabel": "☆ Sparkly ★ Fluttery ☆ Hyper ∞ Marvs ∞",
+          "originalLabel": "☆キラ★ドキ☆ワク∞マベ∞",
           "downloaded": true
         },
         {
           "outfit": "Trick ☆ Ribonetta",
           "path": "3d/models/1055 Marvelous Sunday - Trick ☆ Ribonetta.glb",
           "source_url": "https://umadle.me/models/1055%20Marvelous%20Sunday%20-%20Trick ☆ Ribonetta.glb",
+          "costumeId": 105540,
+          "outfitLabel": "トリック☆リボネッタ",
           "downloaded": true
         }
       ]
@@ -2047,13 +2213,15 @@
           "path": "3d/models/1056 Matikanefukukitaru - Rising Fortune ☆ Bountiful Blessings.glb",
           "source_url": "https://umadle.me/models/1056%20Matikanefukukitaru%20-%20Rising%20Fortune ☆ Bountiful%20Blessings.glb",
           "costumeId": 105601,
-          "originalLabel": "Rising Fortune ☆ Bountiful Blessings",
+          "originalLabel": "運気上昇☆幸福万来",
           "downloaded": true
         },
         {
           "outfit": "Fortune in the Fall Air",
           "path": "3d/models/1056 Matikanefukukitaru - Fortune in the Fall Air.glb",
           "source_url": "https://umadle.me/models/1056%20Matikanefukukitaru%20-%20Fortune%20in%20the%20Fall%20Air.glb",
+          "costumeId": 105623,
+          "outfitLabel": "吉兆・初あらし",
           "downloaded": true
         }
       ]
@@ -2074,6 +2242,8 @@
           "outfit": "Dazzling Kabuki Flower",
           "path": "3d/models/1057 Mr. C.B. - Dazzling Kabuki Flower.glb",
           "source_url": "https://umadle.me/models/1057%20Mr.%20C.B.%20-%20Dazzling%20Kabuki%20Flower.glb",
+          "costumeId": 105710,
+          "outfitLabel": "絢爛花道歌舞く君",
           "downloaded": true
         }
       ]
@@ -2087,13 +2257,15 @@
           "path": "3d/models/1058 Meisho Doto - Turbulent Blue.glb",
           "source_url": "https://umadle.me/models/1058%20Meisho%20Doto%20-%20Turbulent%20Blue.glb",
           "costumeId": 105801,
-          "originalLabel": "Turbulent Blue",
+          "originalLabel": "ブルー/レイジング",
           "downloaded": true
         },
         {
           "outfit": "Dot-o'-Lantern",
           "path": "3d/models/1058 Meisho Doto - Dot-o'-Lantern.glb",
           "source_url": "https://umadle.me/models/1058%20Meisho%20Doto%20-%20Dot-o'-Lantern.glb",
+          "costumeId": 105840,
+          "outfitLabel": "Dot-o'-Lantern",
           "downloaded": true
         }
       ]
@@ -2107,13 +2279,15 @@
           "path": "3d/models/1059 Mejiro Dober - Twisted Line.glb",
           "source_url": "https://umadle.me/models/1059%20Mejiro%20Dober%20-%20Twisted%20Line.glb",
           "costumeId": 105901,
-          "originalLabel": "Twisted Line",
+          "originalLabel": "ツイステッド・ライン",
           "downloaded": true
         },
         {
           "outfit": "Vacances Saphir",
           "path": "3d/models/1059 Mejiro Dober - Vacances Saphir.glb",
           "source_url": "https://umadle.me/models/1059%20Mejiro%20Dober%20-%20Vacances%20Saphir.glb",
+          "costumeId": 105923,
+          "outfitLabel": "バカンス・サフィール",
           "downloaded": true
         }
       ]
@@ -2127,19 +2301,23 @@
           "path": "3d/models/1060 Nice Nature - Poinsettia Ribbon.glb",
           "source_url": "https://umadle.me/models/1060%20Nice%20Nature%20-%20Poinsettia%20Ribbon.glb",
           "costumeId": 106001,
-          "originalLabel": "Poinsettia Ribbon",
+          "originalLabel": "ポインセチア・リボン",
           "downloaded": true
         },
         {
           "outfit": "Accumulation of Wishes",
           "path": "3d/models/1060 Nice Nature - Accumulation of Wishes.glb",
           "source_url": "https://umadle.me/models/1060%20Nice%20Nature%20-%20Accumulation%20of%20Wishes.glb",
+          "costumeId": 106010,
+          "outfitLabel": "ネガイノカサネ",
           "downloaded": true
         },
         {
           "outfit": "RUN & WIN",
           "path": "3d/models/1060 Nice Nature - RUN & WIN.glb",
           "source_url": "https://umadle.me/models/1060%20Nice%20Nature%20-%20RUN%20&%20WIN.glb",
+          "costumeId": 106050,
+          "outfitLabel": "RUN＆WIN",
           "downloaded": true
         }
       ]
@@ -2153,19 +2331,23 @@
           "path": "3d/models/1061 King Halo - King of Emeralds.glb",
           "source_url": "https://umadle.me/models/1061%20King%20Halo%20-%20King%20of%20Emeralds.glb",
           "costumeId": 106101,
-          "originalLabel": "King of Emeralds",
+          "originalLabel": "キング・オブ・エメラルド",
           "downloaded": true
         },
         {
           "outfit": "Evergreen Identity",
           "path": "3d/models/1061 King Halo - Evergreen Identity.glb",
           "source_url": "https://umadle.me/models/1061%20King%20Halo%20-%20Evergreen%20Identity.glb",
+          "costumeId": 106126,
+          "outfitLabel": "Evergreen Identity",
           "downloaded": true
         },
         {
           "outfit": "Noble White Cheering Uniform",
           "path": "3d/models/1061 King Halo - Noble White Cheering Uniform.glb",
           "source_url": "https://umadle.me/models/1061%20King%20Halo%20-%20Noble%20White%20Cheering%20Uniform.glb",
+          "costumeId": 106150,
+          "outfitLabel": "白く気高き激励の装",
           "downloaded": true
         }
       ]
@@ -2179,13 +2361,15 @@
           "path": "3d/models/1062 Matikanetannhauser - Clippety-Tippety-Clop.glb",
           "source_url": "https://umadle.me/models/1062%20Matikanetannhauser%20-%20Clippety-Tippety-Clop.glb",
           "costumeId": 106201,
-          "originalLabel": "Clippety-Tippety-Clop",
+          "originalLabel": "ぱんぱかティルトット",
           "downloaded": true
         },
         {
           "outfit": "Blue Turbulence",
           "path": "3d/models/1062 Matikanetannhauser - Blue Turbulence.glb",
           "source_url": "https://umadle.me/models/1062%20Matikanetannhauser%20-%20Blue%20Turbulence.glb",
+          "costumeId": 106250,
+          "outfitLabel": "ブルー・タービュランス",
           "downloaded": true
         }
       ]
@@ -2206,6 +2390,8 @@
           "outfit": "Wandering a Defined Path",
           "path": "3d/models/1063 Ikuno Dictus - Wandering a Defined Path.glb",
           "source_url": "https://umadle.me/models/1063%20Ikuno%20Dictus%20-%20Wandering%20a%20Defined%20Path.glb",
+          "costumeId": 106310,
+          "outfitLabel": "逍遥、整然たる路を",
           "downloaded": true
         }
       ]
@@ -2226,6 +2412,8 @@
           "outfit": "Devoted Reindeer",
           "path": "3d/models/1064 Mejiro Palmer - Devoted Reindeer.glb",
           "source_url": "https://umadle.me/models/1064%20Mejiro%20Palmer%20-%20Devoted%20Reindeer.glb",
+          "costumeId": 106446,
+          "outfitLabel": "赤心のトナカイさん",
           "downloaded": true
         }
       ]
@@ -2239,13 +2427,15 @@
           "path": "3d/models/1065 Daitaku Helios - Fun ☆ Fun ☆ Party Night.glb",
           "source_url": "https://umadle.me/models/1065%20Daitaku%20Helios%20-%20Fun ☆ Fun ☆ Party%20Night.glb",
           "costumeId": 106501,
-          "originalLabel": "Fun ☆ Fun ☆ Party Night",
+          "originalLabel": "Fun☆Fun☆ぱりない",
           "downloaded": true
         },
         {
           "outfit": "Joyful Jamboree!",
           "path": "3d/models/1065 Daitaku Helios - Joyful Jamboree!.glb",
           "source_url": "https://umadle.me/models/1065%20Daitaku%20Helios%20-%20Joyful%20Jamboree!.glb",
+          "costumeId": 106520,
+          "outfitLabel": "Joyful Jamboree!",
           "downloaded": true
         }
       ]
@@ -2259,7 +2449,7 @@
           "path": "3d/models/1066 Twin Turbo - Blast Off! Turbo Engine.glb",
           "source_url": "https://umadle.me/models/1066%20Twin%20Turbo%20-%20Blast%20Off!%20Turbo%20Engine.glb",
           "costumeId": 106601,
-          "originalLabel": "Blast Off! Turbo Engine",
+          "originalLabel": "爆走！ターボエンジン",
           "downloaded": true
         }
       ]
@@ -2280,12 +2470,16 @@
           "outfit": "Chevalier Bleu",
           "path": "3d/models/1067 Satono Diamond - Chevalier Bleu.glb",
           "source_url": "https://umadle.me/models/1067%20Satono%20Diamond%20-%20Chevalier%20Bleu.glb",
+          "costumeId": 106702,
+          "outfitLabel": "シュヴァリエ・ブル",
           "downloaded": true
         },
         {
           "outfit": "Floral Star — Prosperous Green",
           "path": "3d/models/1067 Satono Diamond - Floral Star — Prosperous Green.glb",
           "source_url": "https://umadle.me/models/1067%20Satono%20Diamond%20-%20Floral%20Star — Prosperous%20Green.glb",
+          "costumeId": 106710,
+          "outfitLabel": "花形・弥栄之翠",
           "downloaded": true
         }
       ]
@@ -2299,19 +2493,23 @@
           "path": "3d/models/1068 Kitasan Black - Gilded Shrine to Glory.glb",
           "source_url": "https://umadle.me/models/1068%20Kitasan%20Black%20-%20Gilded%20Shrine%20to%20Glory.glb",
           "costumeId": 106801,
-          "originalLabel": "Gilded Shrine to Glory",
+          "originalLabel": "錦上・大判御輿",
           "downloaded": true
         },
         {
           "outfit": "Jubilant Star — Auspicious Crane",
           "path": "3d/models/1068 Kitasan Black - Jubilant Star — Auspicious Crane.glb",
           "source_url": "https://umadle.me/models/1068%20Kitasan%20Black%20-%20Jubilant%20Star — Auspicious%20Crane.glb",
+          "costumeId": 106810,
+          "outfitLabel": "真打・慶鶴之志",
           "downloaded": true
         },
         {
           "outfit": "Splendor of a Vow's Conclusion",
           "path": "3d/models/1068 Kitasan Black - Splendor of a Vow's Conclusion.glb",
           "source_url": "https://umadle.me/models/1068%20Kitasan%20Black%20-%20Splendor%20of%20a%20Vow's%20Conclusion.glb",
+          "costumeId": 106802,
+          "outfitLabel": "結願のしまい華",
           "downloaded": true
         }
       ]
@@ -2325,13 +2523,15 @@
           "path": "3d/models/1069 Sakura Chiyono O - Exceptional Strength in Full Bloom.glb",
           "source_url": "https://umadle.me/models/1069%20Sakura%20Chiyono%20O%20-%20Exceptional%20Strength%20in%20Full%20Bloom.glb",
           "costumeId": 106901,
-          "originalLabel": "Exceptional Strength in Full Bloom",
+          "originalLabel": "日下開山・花あかり",
           "downloaded": true
         },
         {
           "outfit": "Fleur Enneigée",
           "path": "3d/models/1069 Sakura Chiyono O - Fleur Enneigée.glb",
           "source_url": "https://umadle.me/models/1069%20Sakura%20Chiyono%20O%20-%20Fleur%20Enneigée.glb",
+          "costumeId": 106920,
+          "outfitLabel": "Fleur Enneigée",
           "downloaded": true
         }
       ]
@@ -2352,6 +2552,8 @@
           "outfit": "Louve stellaire",
           "path": "3d/models/1070 Sirius Symboli - Louve stellaire.glb",
           "source_url": "https://umadle.me/models/1070%20Sirius%20Symboli%20-%20Louve%20stellaire.glb",
+          "costumeId": 107002,
+          "outfitLabel": "Louve stellaire",
           "downloaded": true
         }
       ]
@@ -2365,13 +2567,15 @@
           "path": "3d/models/1071 Mejiro Ardan - Clinochlore Line.glb",
           "source_url": "https://umadle.me/models/1071%20Mejiro%20Ardan%20-%20Clinochlore%20Line.glb",
           "costumeId": 107101,
-          "originalLabel": "Clinochlore Line",
+          "originalLabel": "クリノクロア・ライン",
           "downloaded": true
         },
         {
           "outfit": "Neige Émeraude",
           "path": "3d/models/1071 Mejiro Ardan - Neige Émeraude.glb",
           "source_url": "https://umadle.me/models/1071%20Mejiro%20Ardan%20-%20Neige%20Émeraude.glb",
+          "costumeId": 107120,
+          "outfitLabel": "Neige Émeraude",
           "downloaded": true
         }
       ]
@@ -2385,13 +2589,15 @@
           "path": "3d/models/1072 Yaeno Muteki - Blazed Head, Covered Fists.glb",
           "source_url": "https://umadle.me/models/1072%20Yaeno%20Muteki%20-%20Blazed%20Head,%20Covered%20Fists.glb",
           "costumeId": 107201,
-          "originalLabel": "Blazed Head, Covered Fists",
+          "originalLabel": "四白流星の襲",
           "downloaded": true
         },
         {
           "outfit": "Black General Zen",
           "path": "3d/models/1072 Yaeno Muteki - Black General Zen.glb",
           "source_url": "https://umadle.me/models/1072%20Yaeno%20Muteki%20-%20Black%20General%20Zen.glb",
+          "costumeId": 107250,
+          "outfitLabel": "黒将Zen",
           "downloaded": true
         }
       ]
@@ -2405,7 +2611,7 @@
           "path": "3d/models/1073 Tsurumaru Tsuyoshi - Dream Bold, Stand Tall, Tsuyoshi!.glb",
           "source_url": "https://umadle.me/models/1073%20Tsurumaru%20Tsuyoshi%20-%20Dream%20Bold,%20Stand%20Tall,%20Tsuyoshi!.glb",
           "costumeId": 107301,
-          "originalLabel": "Dream Bold, Stand Tall, Tsuyoshi!",
+          "originalLabel": "志、高し、強し！",
           "downloaded": true
         }
       ]
@@ -2419,19 +2625,23 @@
           "path": "3d/models/1074 Mejiro Bright - Brunissage Line.glb",
           "source_url": "https://umadle.me/models/1074%20Mejiro%20Bright%20-%20Brunissage%20Line.glb",
           "costumeId": 107401,
-          "originalLabel": "Brunissage Line",
+          "originalLabel": "ブリュニサージュ・ライン",
           "downloaded": true
         },
         {
           "outfit": "O Twinkling Snow Lolita",
           "path": "3d/models/1074 Mejiro Bright - O Twinkling Snow Lolita.glb",
           "source_url": "https://umadle.me/models/1074%20Mejiro%20Bright%20-%20O%20Twinkling%20Snow%20Lolita.glb",
+          "costumeId": 107446,
+          "outfitLabel": "清らに星澄むスノーロリィタ",
           "downloaded": true
         },
         {
           "outfit": "Seaside Elegance in Chiffon",
           "path": "3d/models/1074 Mejiro Bright - Seaside Elegance in Chiffon.glb",
           "source_url": "https://umadle.me/models/1074%20Mejiro%20Bright%20-%20Seaside%20Elegance%20in%20Chiffon.glb",
+          "costumeId": 107430,
+          "outfitLabel": "海辺のエレガンスシフォン",
           "downloaded": true
         }
       ]
@@ -2445,7 +2655,7 @@
           "path": "3d/models/1075 Daring Tact - Signature Racewear (Daring Tact).glb",
           "source_url": "https://umadle.me/models/1075%20Daring%20Tact%20-%20Signature%20Racewear%20(Daring%20Tact).glb",
           "costumeId": 107501,
-          "originalLabel": "Signature Racewear (Daring Tact)",
+          "originalLabel": "白光のレガリア",
           "downloaded": true
         }
       ]
@@ -2459,13 +2669,15 @@
           "path": "3d/models/1076 Sakura Laurel - Saisir le Rêve.glb",
           "source_url": "https://umadle.me/models/1076%20Sakura%20Laurel%20-%20Saisir%20le%20Rêve.glb",
           "costumeId": 107601,
-          "originalLabel": "Saisir le Rêve",
+          "originalLabel": "Saisir le rêve",
           "downloaded": true
         },
         {
           "outfit": "Nouvelle pousse",
           "path": "3d/models/1076 Sakura Laurel - Nouvelle pousse.glb",
           "source_url": "https://umadle.me/models/1076%20Sakura%20Laurel%20-%20Nouvelle%20pousse.glb",
+          "costumeId": 107610,
+          "outfitLabel": "Nouvelle pousse",
           "downloaded": true
         }
       ]
@@ -2486,12 +2698,16 @@
           "outfit": "Celestial Road",
           "path": "3d/models/1077 Narita Top Road - Celestial Road.glb",
           "source_url": "https://umadle.me/models/1077%20Narita%20Top%20Road%20-%20Celestial%20Road.glb",
+          "costumeId": 107746,
+          "outfitLabel": "Celestial Road",
           "downloaded": true
         },
         {
           "outfit": "Legend of the Lucky Dragon Broth - Summit",
           "path": "3d/models/1077 Narita Top Road - Legend of the Lucky Dragon Broth - Summit.glb",
           "source_url": "https://umadle.me/models/1077%20Narita%20Top%20Road%20-%20Legend%20of%20the%20Lucky%20Dragon%20Broth%20-%20Summit.glb",
+          "costumeId": 107702,
+          "outfitLabel": "万福龍湯伝・頂",
           "downloaded": true
         }
       ]
@@ -2512,6 +2728,8 @@
           "outfit": "Sugary Wind",
           "path": "3d/models/1078 Yamanin Zephyr - Sugary Wind.glb",
           "source_url": "https://umadle.me/models/1078%20Yamanin%20Zephyr%20-%20Sugary%20Wind.glb",
+          "costumeId": 107813,
+          "outfitLabel": "Sugary Wind",
           "downloaded": true
         }
       ]
@@ -2525,7 +2743,7 @@
           "path": "3d/models/1079 Furioso - Triumphant Return of the Auspicious Star.glb",
           "source_url": "https://umadle.me/models/1079%20Furioso%20-%20Triumphant%20Return%20of%20the%20Auspicious%20Star.glb",
           "costumeId": 107901,
-          "originalLabel": "Triumphant Return of the Auspicious Star",
+          "originalLabel": "衣錦還郷の瑞星",
           "downloaded": true
         }
       ]
@@ -2546,6 +2764,8 @@
           "outfit": "Twilit Neo-Kagura",
           "path": "3d/models/1080 Transcend - Twilit Neo-Kagura.glb",
           "source_url": "https://umadle.me/models/1080%20Transcend%20-%20Twilit%20Neo-Kagura.glb",
+          "costumeId": 108002,
+          "outfitLabel": "宵闇ネオカグラ",
           "downloaded": true
         }
       ]
@@ -2580,6 +2800,8 @@
           "outfit": "Pale Cerulean Streak",
           "path": "3d/models/1082 North Flight - Pale Cerulean Streak.glb",
           "source_url": "https://umadle.me/models/1082%20North%20Flight%20-%20Pale%20Cerulean%20Streak.glb",
+          "costumeId": 108220,
+          "outfitLabel": "水縹の一閃",
           "downloaded": true
         }
       ]
@@ -2600,6 +2822,8 @@
           "outfit": "Jet Black Automaton",
           "path": "3d/models/1083 Symboli Kris S - Jet Black Automaton.glb",
           "source_url": "https://umadle.me/models/1083%20Symboli%20Kris%20S%20-%20Jet%20Black%20Automaton.glb",
+          "costumeId": 108340,
+          "outfitLabel": "Jetblack Automaton",
           "downloaded": true
         }
       ]
@@ -2613,13 +2837,15 @@
           "path": "3d/models/1084 Tanino Gimlet - Embodiment of Keravnos.glb",
           "source_url": "https://umadle.me/models/1084%20Tanino%20Gimlet%20-%20Embodiment%20of%20Keravnos.glb",
           "costumeId": 108401,
-          "originalLabel": "Embodiment of Keravnos",
+          "originalLabel": "身に纏うケラヴノス",
           "downloaded": true
         },
         {
           "outfit": "With a Twist",
           "path": "3d/models/1084 Tanino Gimlet - With a Twist.glb",
           "source_url": "https://umadle.me/models/1084%20Tanino%20Gimlet%20-%20With%20a%20Twist.glb",
+          "costumeId": 108420,
+          "outfitLabel": "With a Twist",
           "downloaded": true
         }
       ]
@@ -2633,13 +2859,15 @@
           "path": "3d/models/1085 Daiichi Ruby - Brilliant Red Bijou.glb",
           "source_url": "https://umadle.me/models/1085%20Daiichi%20Ruby%20-%20Brilliant%20Red%20Bijou.glb",
           "costumeId": 108501,
-          "originalLabel": "Brilliant Red Bijou",
+          "originalLabel": "華麗なる紅玉",
           "downloaded": true
         },
         {
           "outfit": "Flowing Blue",
           "path": "3d/models/1085 Daiichi Ruby - Flowing Blue.glb",
           "source_url": "https://umadle.me/models/1085%20Daiichi%20Ruby%20-%20Flowing%20Blue.glb",
+          "costumeId": 108520,
+          "outfitLabel": "Flowing Blue",
           "downloaded": true
         }
       ]
@@ -2653,13 +2881,15 @@
           "path": "3d/models/1086 Mejiro Ramonu - Onyx Line.glb",
           "source_url": "https://umadle.me/models/1086%20Mejiro%20Ramonu%20-%20Onyx%20Line.glb",
           "costumeId": 108601,
-          "originalLabel": "Onyx Line",
+          "originalLabel": "オニキス・ライン",
           "downloaded": true
         },
         {
           "outfit": "Untouchable Eden",
           "path": "3d/models/1086 Mejiro Ramonu - Untouchable Eden.glb",
           "source_url": "https://umadle.me/models/1086%20Mejiro%20Ramonu%20-%20Untouchable%20Eden.glb",
+          "costumeId": 108626,
+          "outfitLabel": "Untouchable Eden",
           "downloaded": true
         }
       ]
@@ -2680,6 +2910,8 @@
           "outfit": "Everlasting Sweet Treat",
           "path": "3d/models/1087 Aston Machan - Everlasting Sweet Treat.glb",
           "source_url": "https://umadle.me/models/1087%20Aston%20Machan%20-%20Everlasting%20Sweet%20Treat.glb",
+          "costumeId": 108713,
+          "outfitLabel": "溶けない砂糖菓子",
           "downloaded": true
         }
       ]
@@ -2693,13 +2925,15 @@
           "path": "3d/models/1088 Satono Crown - Thousand Mile's Black Jade.glb",
           "source_url": "https://umadle.me/models/1088%20Satono%20Crown%20-%20Thousand%20Mile's%20Black%20Jade.glb",
           "costumeId": 108801,
-          "originalLabel": "Thousand Mile's Black Jade",
+          "originalLabel": "黒翠千里行",
           "downloaded": true
         },
         {
           "outfit": "Sunny Island Flower",
           "path": "3d/models/1088 Satono Crown - Sunny Island Flower.glb",
           "source_url": "https://umadle.me/models/1088%20Satono%20Crown%20-%20Sunny%20Island%20Flower.glb",
+          "costumeId": 108830,
+          "outfitLabel": "晴島花麗",
           "downloaded": true
         }
       ]
@@ -2713,13 +2947,15 @@
           "path": "3d/models/1089 Cheval Grand - Grand Itinéraire.glb",
           "source_url": "https://umadle.me/models/1089%20Cheval%20Grand%20-%20Grand%20Itinéraire.glb",
           "costumeId": 108901,
-          "originalLabel": "Grand Itinéraire",
+          "originalLabel": "Grand itinéraire",
           "downloaded": true
         },
         {
           "outfit": "Calm Summer Navy Drop",
           "path": "3d/models/1089 Cheval Grand - Calm Summer Navy Drop.glb",
           "source_url": "https://umadle.me/models/1089%20Cheval%20Grand%20-%20Calm%20Summer%20Navy%20Drop.glb",
+          "costumeId": 108930,
+          "outfitLabel": "夏凪ネイビードロップ",
           "downloaded": true
         }
       ]
@@ -2747,13 +2983,15 @@
           "path": "3d/models/1091 Vivlos - Voyage Étincelant.glb",
           "source_url": "https://umadle.me/models/1091%20Vivlos%20-%20Voyage%20Étincelant.glb",
           "costumeId": 109101,
-          "originalLabel": "Voyage Étincelant",
+          "originalLabel": "Voyage étincelant",
           "downloaded": true
         },
         {
           "outfit": "Éclat d'été",
           "path": "3d/models/1091 Vivlos - Éclat d'été.glb",
           "source_url": "https://umadle.me/models/1091%20Vivlos%20-%20Éclat%20d'été.glb",
+          "costumeId": 109130,
+          "outfitLabel": "Éclat d'été",
           "downloaded": true
         }
       ]
@@ -2767,7 +3005,7 @@
           "path": "3d/models/1092 Dantsu Flame - Center ◎ Stage.glb",
           "source_url": "https://umadle.me/models/1092%20Dantsu%20Flame%20-%20Center ◎ Stage.glb",
           "costumeId": 109201,
-          "originalLabel": "Center ◎ Stage",
+          "originalLabel": "まんなか◎スポットライト",
           "downloaded": true
         }
       ]
@@ -2788,6 +3026,8 @@
           "outfit": "Autumnal Andante",
           "path": "3d/models/1093 K.S.Miracle - Autumnal Andante.glb",
           "source_url": "https://umadle.me/models/1093%20K.S.Miracle%20-%20Autumnal%20Andante.glb",
+          "costumeId": 109323,
+          "outfitLabel": "秋日色アンダンテ",
           "downloaded": true
         }
       ]
@@ -2801,13 +3041,15 @@
           "path": "3d/models/1094 Jungle Pocket - Ruler's Battle Cry.glb",
           "source_url": "https://umadle.me/models/1094%20Jungle%20Pocket%20-%20Ruler's%20Battle%20Cry.glb",
           "costumeId": 109401,
-          "originalLabel": "Ruler's Battle Cry",
+          "originalLabel": "王者の喊声",
           "downloaded": true
         },
         {
           "outfit": "Vermilion Head",
           "path": "3d/models/1094 Jungle Pocket - Vermilion Head.glb",
           "source_url": "https://umadle.me/models/1094%20Jungle%20Pocket%20-%20Vermilion%20Head.glb",
+          "costumeId": 109450,
+          "outfitLabel": "ヴァーミリオン・ヘッド",
           "downloaded": true
         }
       ]
@@ -2821,7 +3063,7 @@
           "path": "3d/models/1095 Believe - Standout.glb",
           "source_url": "https://umadle.me/models/1095%20Believe%20-%20Standout.glb",
           "costumeId": 109501,
-          "originalLabel": "Standout",
+          "originalLabel": "精粋",
           "downloaded": true
         }
       ]
@@ -2835,7 +3077,7 @@
           "path": "3d/models/1096 No Reason - Crimson Armor of Rapidity.glb",
           "source_url": "https://umadle.me/models/1096%20No%20Reason%20-%20Crimson%20Armor%20of%20Rapidity.glb",
           "costumeId": 109601,
-          "originalLabel": "Crimson Armor of Rapidity",
+          "originalLabel": "紅色塗早駆具足",
           "downloaded": true
         }
       ]
@@ -2849,7 +3091,7 @@
           "path": "3d/models/1097 Still in Love - Crimson Vow Raiment.glb",
           "source_url": "https://umadle.me/models/1097%20Still%20in%20Love%20-%20Crimson%20Vow%20Raiment.glb",
           "costumeId": 109701,
-          "originalLabel": "Crimson Vow Raiment",
+          "originalLabel": "緋想の誓衣",
           "downloaded": true
         }
       ]
@@ -2863,13 +3105,15 @@
           "path": "3d/models/1098 Copano Rickey - Yin & Yang ☆ Fortune Garb.glb",
           "source_url": "https://umadle.me/models/1098%20Copano%20Rickey%20-%20Yin%20&%20Yang ☆ Fortune%20Garb.glb",
           "costumeId": 109801,
-          "originalLabel": "Yin & Yang ☆ Fortune Garb",
+          "originalLabel": "陰陽八卦☆開運衣",
           "downloaded": true
         },
         {
           "outfit": "Resplendent Auspicious Garments☆",
           "path": "3d/models/1098 Copano Rickey - Resplendent Auspicious Garments☆.glb",
           "source_url": "https://umadle.me/models/1098%20Copano%20Rickey%20-%20Resplendent%20Auspicious%20Garments☆.glb",
+          "costumeId": 109850,
+          "outfitLabel": "光彩陸離☆招福衣",
           "downloaded": true
         }
       ]
@@ -2883,13 +3127,15 @@
           "path": "3d/models/1099 Hokko Tarumae - Star Light Ship.glb",
           "source_url": "https://umadle.me/models/1099%20Hokko%20Tarumae%20-%20Star%20Light%20Ship.glb",
           "costumeId": 109901,
-          "originalLabel": "Star Light Ship",
+          "originalLabel": "スター・ライト・シップ",
           "downloaded": true
         },
         {
           "outfit": "Pastel Marine Locodol",
           "path": "3d/models/1099 Hokko Tarumae - Pastel Marine Locodol.glb",
           "source_url": "https://umadle.me/models/1099%20Hokko%20Tarumae%20-%20Pastel%20Marine%20Locodol.glb",
+          "costumeId": 109930,
+          "outfitLabel": "パステルマリン・ロコドル",
           "downloaded": true
         }
       ]
@@ -2910,6 +3156,8 @@
           "outfit": "Gentle Hot Spring Fragrance",
           "path": "3d/models/1100 Wonder Acute - Gentle Hot Spring Fragrance.glb",
           "source_url": "https://umadle.me/models/1100%20Wonder%20Acute%20-%20Gentle%20Hot%20Spring%20Fragrance.glb",
+          "costumeId": 110002,
+          "outfitLabel": "柔灯・湯の香の装い",
           "downloaded": true
         }
       ]
@@ -2923,13 +3171,15 @@
           "path": "3d/models/1102 Sounds of Earth - Ritmo Della Terra.glb",
           "source_url": "https://umadle.me/models/1102%20Sounds%20of%20Earth%20-%20Ritmo%20Della%20Terra.glb",
           "costumeId": 110201,
-          "originalLabel": "Ritmo Della Terra",
+          "originalLabel": "リトモ・デッラ・テッラ",
           "downloaded": true
         },
         {
           "outfit": "Sonata alla Menta",
           "path": "3d/models/1102 Sounds of Earth - Sonata alla Menta.glb",
           "source_url": "https://umadle.me/models/1102%20Sounds%20of%20Earth%20-%20Sonata%20alla%20Menta.glb",
+          "costumeId": 110213,
+          "outfitLabel": "ソナタ・アッラ・メンタ",
           "downloaded": true
         }
       ]
@@ -2957,13 +3207,15 @@
           "path": "3d/models/1104 Katsuragi Ace - Dragon Rising Above.glb",
           "source_url": "https://umadle.me/models/1104%20Katsuragi%20Ace%20-%20Dragon%20Rising%20Above.glb",
           "costumeId": 110401,
-          "originalLabel": "Dragon Rising Above",
+          "originalLabel": "登竜之頂",
           "downloaded": true
         },
         {
           "outfit": "Pen Name Ink Dragon",
           "path": "3d/models/1104 Katsuragi Ace - Pen Name Ink Dragon.glb",
           "source_url": "https://umadle.me/models/1104%20Katsuragi%20Ace%20-%20Pen%20Name%20Ink%20Dragon.glb",
+          "costumeId": 110410,
+          "outfitLabel": "雅号・墨龍",
           "downloaded": true
         }
       ]
@@ -2984,6 +3236,8 @@
           "outfit": "Like ZEER",
           "path": "3d/models/1105 Neo Universe - Like ZEER.glb",
           "source_url": "https://umadle.me/models/1105%20Neo%20Universe%20-%20Like%20ZEER.glb",
+          "costumeId": 110523,
+          "outfitLabel": "Like “ZEER”",
           "downloaded": true
         }
       ]
@@ -2997,13 +3251,15 @@
           "path": "3d/models/1106 Hishi Miracle - Miracle Make-up!.glb",
           "source_url": "https://umadle.me/models/1106%20Hishi%20Miracle%20-%20Miracle%20Make-up!.glb",
           "costumeId": 110601,
-          "originalLabel": "Miracle Make-up!",
+          "originalLabel": "みらくるめーくあっぷ！",
           "downloaded": true
         },
         {
           "outfit": "Happy Little Notes",
           "path": "3d/models/1106 Hishi Miracle - Happy Little Notes.glb",
           "source_url": "https://umadle.me/models/1106%20Hishi%20Miracle%20-%20Happy%20Little%20Notes.glb",
+          "costumeId": 110623,
+          "outfitLabel": "ハッピー・リトル・ノーツ",
           "downloaded": true
         }
       ]
@@ -3024,6 +3280,8 @@
           "outfit": "Tap! Tap! Tap!",
           "path": "3d/models/1107 Tap Dance City - Tap! Tap! Tap!.glb",
           "source_url": "https://umadle.me/models/1107%20Tap%20Dance%20City%20-%20Tap!%20Tap!%20Tap!.glb",
+          "costumeId": 110720,
+          "outfitLabel": "Tap! Tap! Tap!",
           "downloaded": true
         }
       ]
@@ -3044,6 +3302,8 @@
           "outfit": "Claret Nosferatu",
           "path": "3d/models/1108 Duramente - Claret Nosferatu.glb",
           "source_url": "https://umadle.me/models/1108%20Duramente%20-%20Claret%20Nosferatu.glb",
+          "costumeId": 110840,
+          "outfitLabel": "Claret Nosferatu",
           "downloaded": true
         }
       ]
@@ -3064,6 +3324,8 @@
           "outfit": "Eternal Fairytale",
           "path": "3d/models/1109 Rhein Kraft - Eternal Fairytale.glb",
           "source_url": "https://umadle.me/models/1109%20Rhein%20Kraft%20-%20Eternal%20Fairytale.glb",
+          "costumeId": 110902,
+          "outfitLabel": "Eternal Fairytale",
           "downloaded": true
         }
       ]
@@ -3084,6 +3346,8 @@
           "outfit": "Twinbell Queen",
           "path": "3d/models/1110 Cesario - Twinbell Queen.glb",
           "source_url": "https://umadle.me/models/1110%20Cesario%20-%20Twinbell%20Queen.glb",
+          "costumeId": 111026,
+          "outfitLabel": "Twinbell Queen",
           "downloaded": true
         }
       ]
@@ -3132,6 +3396,8 @@
           "outfit": "Snatchin' Hearts ♡",
           "path": "3d/models/1113 Fusaichi Pandora - Snatchin' Hearts ♡.glb",
           "source_url": "https://umadle.me/models/1113%20Fusaichi%20Pandora%20-%20Snatchin'%20Hearts%20♡.glb",
+          "costumeId": 111330,
+          "outfitLabel": "Snatchin' Hearts ♡",
           "downloaded": true
         }
       ]
@@ -3159,7 +3425,7 @@
           "path": "3d/models/1115 Orfevre - Control.glb",
           "source_url": "https://umadle.me/models/1115%20Orfevre%20-%20Control.glb",
           "costumeId": 111501,
-          "originalLabel": "Control",
+          "originalLabel": "総攬",
           "downloaded": true
         }
       ]
@@ -3173,13 +3439,15 @@
           "path": "3d/models/1116 Gentildonna - Regina dei Fiori.glb",
           "source_url": "https://umadle.me/models/1116%20Gentildonna%20-%20Regina%20dei%20Fiori.glb",
           "costumeId": 111601,
-          "originalLabel": "Regina dei Fiori",
+          "originalLabel": "Regina dei fiori",
           "downloaded": true
         },
         {
           "outfit": "La dama perfetta",
           "path": "3d/models/1116 Gentildonna - La dama perfetta.glb",
           "source_url": "https://umadle.me/models/1116%20Gentildonna%20-%20La%20dama%20perfetta.glb",
+          "costumeId": 111626,
+          "outfitLabel": "La dama perfetta",
           "downloaded": true
         }
       ]
@@ -3193,7 +3461,7 @@
           "path": "3d/models/1117 Win Variation - Dramatic Tutu.glb",
           "source_url": "https://umadle.me/models/1117%20Win%20Variation%20-%20Dramatic%20Tutu.glb",
           "costumeId": 111701,
-          "originalLabel": "Dramatic Tutu",
+          "originalLabel": "ドラマティック・チュチュ",
           "downloaded": true
         }
       ]
@@ -3221,13 +3489,15 @@
           "path": "3d/models/1119 Dream Journey - Dreamland Memento.glb",
           "source_url": "https://umadle.me/models/1119%20Dream%20Journey%20-%20Dreamland%20Memento.glb",
           "costumeId": 111901,
-          "originalLabel": "Dreamland Memento",
+          "originalLabel": "夢路のよすが",
           "downloaded": true
         },
         {
           "outfit": "Snow-White Dreamscape",
           "path": "3d/models/1119 Dream Journey - Snow-White Dreamscape.glb",
           "source_url": "https://umadle.me/models/1119%20Dream%20Journey%20-%20Snow-White%20Dreamscape.glb",
+          "costumeId": 111946,
+          "outfitLabel": "雪白の夢路",
           "downloaded": true
         }
       ]
@@ -3241,7 +3511,7 @@
           "path": "3d/models/1120 Calstone Light O - One True Path.glb",
           "source_url": "https://umadle.me/models/1120%20Calstone%20Light%20O%20-%20One%20True%20Path.glb",
           "costumeId": 112001,
-          "originalLabel": "One True Path",
+          "originalLabel": "真実一路",
           "downloaded": true
         }
       ]
@@ -3255,7 +3525,7 @@
           "path": "3d/models/1121 Durandal - Chevalier Fidèle.glb",
           "source_url": "https://umadle.me/models/1121%20Durandal%20-%20Chevalier%20Fidèle.glb",
           "costumeId": 112101,
-          "originalLabel": "Chevalier Fidèle",
+          "originalLabel": "Chevalier fidèle",
           "downloaded": true
         }
       ]
@@ -3276,6 +3546,8 @@
           "outfit": "Dawnlight",
           "path": "3d/models/1124 Bubble Gum Fellow - Dawnlight.glb",
           "source_url": "https://umadle.me/models/1124%20Bubble%20Gum%20Fellow%20-%20Dawnlight.glb",
+          "costumeId": 112410,
+          "outfitLabel": "暁光",
           "downloaded": true
         }
       ]
@@ -3289,13 +3561,15 @@
           "path": "3d/models/1127 Fenomeno - Righteous Black Flame.glb",
           "source_url": "https://umadle.me/models/1127%20Fenomeno%20-%20Righteous%20Black%20Flame.glb",
           "costumeId": 112701,
-          "originalLabel": "Righteous Black Flame",
+          "originalLabel": "義心の黒焔",
           "downloaded": true
         },
         {
           "outfit": "Stalwart Purple Flame",
           "path": "3d/models/1127 Fenomeno - Stalwart Purple Flame.glb",
           "source_url": "https://umadle.me/models/1127%20Fenomeno%20-%20Stalwart%20Purple%20Flame.glb",
+          "costumeId": 112723,
+          "outfitLabel": "剛毅なる紫焔",
           "downloaded": true
         }
       ]
@@ -3323,7 +3597,7 @@
           "path": "3d/models/1130 Lucky Lilac - Vesture of Unfaltering Resolve.glb",
           "source_url": "https://umadle.me/models/1130%20Lucky%20Lilac%20-%20Vesture%20of%20Unfaltering%20Resolve.glb",
           "costumeId": 113001,
-          "originalLabel": "Vesture of Unfaltering Resolve",
+          "originalLabel": "万折不撓の纏",
           "downloaded": true
         }
       ]
@@ -3337,7 +3611,7 @@
           "path": "3d/models/1131 Gran Alegria - sMile My Way!.glb",
           "source_url": "https://umadle.me/models/1131%20Gran%20Alegria%20-%20sMile%20My%20Way!.glb",
           "costumeId": 113101,
-          "originalLabel": "sMile My Way!",
+          "originalLabel": "すまいる・まい・うぇい！",
           "downloaded": true
         }
       ]
@@ -3358,6 +3632,8 @@
           "outfit": "Love-Linked Aster",
           "path": "3d/models/1132 Loves Only You - Love-Linked Aster.glb",
           "source_url": "https://umadle.me/models/1132%20Loves%20Only%20You%20-%20Love-Linked%20Aster.glb",
+          "costumeId": 113202,
+          "outfitLabel": "Love-Linked Aster",
           "downloaded": true
         }
       ]
@@ -3371,7 +3647,7 @@
           "path": "3d/models/1133 Chrono Genesis - Effulgent Curator.glb",
           "source_url": "https://umadle.me/models/1133%20Chrono%20Genesis%20-%20Effulgent%20Curator.glb",
           "costumeId": 113301,
-          "originalLabel": "Effulgent Curator",
+          "originalLabel": "陸離の編纂者",
           "downloaded": true
         }
       ]
@@ -3385,7 +3661,7 @@
           "path": "3d/models/1134 Curren Bouquetd'or - Couture in Bloom.glb",
           "source_url": "https://umadle.me/models/1134%20Curren%20Bouquetd'or%20-%20Couture%20in%20Bloom.glb",
           "costumeId": 113401,
-          "originalLabel": "Couture in Bloom",
+          "originalLabel": "花宿しのクチュール",
           "downloaded": true
         }
       ]
@@ -3441,7 +3717,7 @@
           "path": "3d/models/1138 Forever Young - Signature Racewear (Forever Young).glb",
           "source_url": "https://umadle.me/models/1138%20Forever%20Young%20-%20Signature%20Racewear%20(Forever%20Young).glb",
           "costumeId": 113801,
-          "originalLabel": "Signature Racewear (Forever Young)",
+          "originalLabel": "勝負服（フォーエバーヤング）",
           "downloaded": true
         }
       ]
@@ -3455,7 +3731,7 @@
           "path": "3d/models/1140 Marche Lorraine - Signature Racewear (Marche Lorraine).glb",
           "source_url": "https://umadle.me/models/1140%20Marche%20Lorraine%20-%20Signature%20Racewear%20(Marche%20Lorraine).glb",
           "costumeId": 114001,
-          "originalLabel": "Signature Racewear (Marche Lorraine)",
+          "originalLabel": "勝負服（マルシュロレーヌ）",
           "downloaded": true
         }
       ]
@@ -3525,7 +3801,7 @@
           "path": "3d/models/1149 Phalaenopsis - Breathtaking Moonless Dawn.glb",
           "source_url": "https://umadle.me/models/1149%20Phalaenopsis%20-%20Breathtaking%20Moonless%20Dawn.glb",
           "costumeId": 114901,
-          "originalLabel": "Breathtaking Moonless Dawn",
+          "originalLabel": "絶佳の暁闇",
           "downloaded": true
         }
       ]

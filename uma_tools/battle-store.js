@@ -172,7 +172,8 @@ function parseManifest(raw, mode, root, characters) {
     if (mode === 'models') {
       const asset = modelAsset(row);
       if (!resolvedRoot || !fastAssetCheck(resolvedRoot, asset, modelTypes)) return [];
-      return [{ id: String(row.id ?? id), legacyId: row.legacyId, characterId: id, label, asset, outfit: row.outfit ?? '', raceLabel: row.originalLabel }];
+      return [{ id: String(row.id ?? id), legacyId: row.legacyId, characterId: id, label, asset,
+        outfit: row.outfit ?? '', raceLabel: row.originalLabel, outfitLabel: row.outfitLabel, costumeId: row.costumeId }];
     }
     const track = String(row.trackId ?? row.track_id ?? '');
     const file = row.file ?? row.path ?? row.asset ?? row.audio_path;
@@ -819,8 +820,8 @@ function createStore(dataDir, options = {}) {
     const query = new URLSearchParams({ id, stage: '1' });
     if (asset) query.set('v', Math.round(asset.mtimeMs) + '-' + asset.size);
     const raceLabel = item.raceLabel || raceOutfits.get(characterId + ':' + outfit);
-    return { id, label, characterId, outfit, racewear: !!raceLabel,
-      outfitLabel: raceLabel || (outfit === 'Starting Future' ? 'STARTING FUTURE' : outfit), assetUrl: '/api/battle/model?' + query };
+    return { id, label, characterId, outfit, costumeId: item.costumeId, racewear: !!raceLabel,
+      outfitLabel: raceLabel || item.outfitLabel || '衣装名未確認', assetUrl: '/api/battle/model?' + query };
   }
   return {
     assetsDir, pool, bootstrap, summarizePool, detail, umaAnswers, prepareVoice,

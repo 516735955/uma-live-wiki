@@ -13,6 +13,12 @@
 - `sync_solo_and_voice.py` 的 Live 同步支持 1151 只有 `bgm_02`、1157/1181 无歌词、1195 目录缺 detail 的四种来源情况，统一产出伴奏 + 每位演唱者人声 + 可听区间。
 - 生产环境每天北京时间 03:35 由 `umamusume-battle-assets.timer` 触发；先跑 `ingest-battle-assets.js`，再跑 `update-catalog.js` 完成校验与发布。
 
+### 服装名称
+
+`racewear.json` 以角色和上游模型名定位 GLB，记录文件内的 `extras.dress` 和日服衣装名。原版决胜服使用 `originalLabel`，其余衣装使用 `outfitLabel`。保留模型名作为资源键和本地选择记录，展示时保留日服原文的大小写、标点和符号。卡片编号不能替代衣装编号，例如特别周的「ほっぴん♪ビタミンハート」是 100130，「日之本一の総大将」是 100102。
+
+名称取自[日服游戏衣装原文镜像](https://github.com/noccu/umamusu-translate/blob/fa3cb70b9f201358a890c3726a6c41f56e827d85/translations/mdb/outfits.json)的日文键，与[育成角色资料](https://github.com/Tsuyuchan-jp/umamusume-data/blob/8f6f60d94ff9e803ad1ef70643c946257d7499ea/data/characters.json)按角色交叉核对。镜像之后的名称依据 Cygames 公告更新，包括[陣風の花紺青](https://umamusume.jp/news/detail?id=155)、[熟れしめでたし実り姫](https://umamusume.jp/news/detail?id=3535)和[白光のレガリア](https://umamusume.jp/news/detail?id=3547)。[フォーエバーヤング](https://umamusume.jp/character/foreveryoung)和[マルシュロレーヌ](https://umamusume.jp/character/marchelorraine)沿用游戏中的「勝負服（角色名）」。
+
 ## 生产同步
 
 将`BATTLE_SOURCE`设为已解包的音频及元数据目录。服务器通过`UMA_BATTLE_ASSETS_DIR`读取共享资源目录。
