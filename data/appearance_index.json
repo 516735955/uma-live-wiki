@@ -58162,6 +58162,19 @@
     "va-0110": {
       "events": [
         {
+          "event_id": "sokosoko-paka-live-tv-057",
+          "date": "2026-12-14",
+          "end_date": "2026-12-14",
+          "title": "SokoSoko PakaLive TV Vol.57",
+          "kind": "official_program",
+          "series_id": "sokosoko-paka-live-tv",
+          "session_id": "sokosoko-paka-live-tv-057-session-1",
+          "session_label": "本期节目",
+          "evidence": [
+            "official_youtube"
+          ]
+        },
+        {
           "event_id": "eventernote-2026-12-12",
           "date": "2026-12-12",
           "end_date": "2026-12-12",
@@ -79665,6 +79678,19 @@
           ]
         },
         {
+          "event_id": "sokosoko-paka-live-tv-057",
+          "date": "2026-12-14",
+          "end_date": "2026-12-14",
+          "title": "SokoSoko PakaLive TV Vol.57",
+          "kind": "official_program",
+          "series_id": "sokosoko-paka-live-tv",
+          "session_id": "sokosoko-paka-live-tv-057-session-1",
+          "session_label": "本期节目",
+          "evidence": [
+            "official_youtube"
+          ]
+        },
+        {
           "event_id": "paka-live-tv-prime-007",
           "date": "2026-09-27",
           "end_date": "2026-09-27",
@@ -81018,6 +81044,19 @@
     },
     "va-0158": {
       "events": [
+        {
+          "event_id": "sokosoko-paka-live-tv-057",
+          "date": "2026-12-14",
+          "end_date": "2026-12-14",
+          "title": "SokoSoko PakaLive TV Vol.57",
+          "kind": "official_program",
+          "series_id": "sokosoko-paka-live-tv",
+          "session_id": "sokosoko-paka-live-tv-057-session-1",
+          "session_label": "本期节目",
+          "evidence": [
+            "official_youtube"
+          ]
+        },
         {
           "event_id": "live-numbered-6th-event-2025-05-24",
           "date": "2025-05-25",
@@ -118614,6 +118653,16 @@
           "session_label": "DAY1"
         },
         {
+          "event_id": "sokosoko-paka-live-tv-057",
+          "date": "2026-12-14",
+          "end_date": "2026-12-14",
+          "title": "SokoSoko PakaLive TV Vol.57",
+          "kind": "official_program",
+          "series_id": "sokosoko-paka-live-tv",
+          "session_id": "sokosoko-paka-live-tv-057-session-1",
+          "session_label": "本期节目"
+        },
+        {
           "event_id": "paka-live-tv-prime-007",
           "date": "2026-09-27",
           "end_date": "2026-09-27",
@@ -123619,6 +123668,16 @@
     },
     "biwahayahide": {
       "events": [
+        {
+          "event_id": "sokosoko-paka-live-tv-057",
+          "date": "2026-12-14",
+          "end_date": "2026-12-14",
+          "title": "SokoSoko PakaLive TV Vol.57",
+          "kind": "official_program",
+          "series_id": "sokosoko-paka-live-tv",
+          "session_id": "sokosoko-paka-live-tv-057-session-1",
+          "session_label": "本期节目"
+        },
         {
           "event_id": "live-numbered-6th-event-2025-05-24",
           "date": "2025-05-25",
@@ -186120,6 +186179,16 @@
     "phalaenopsis": {
       "events": [
         {
+          "event_id": "sokosoko-paka-live-tv-057",
+          "date": "2026-12-14",
+          "end_date": "2026-12-14",
+          "title": "SokoSoko PakaLive TV Vol.57",
+          "kind": "official_program",
+          "series_id": "sokosoko-paka-live-tv",
+          "session_id": "sokosoko-paka-live-tv-057-session-1",
+          "session_label": "本期节目"
+        },
+        {
           "event_id": "eventernote-2026-12-12",
           "date": "2026-12-12",
           "end_date": "2026-12-12",
@@ -188797,6 +188866,6 @@
     }
   },
   "unresolved_cast": [],
-  "generated_at": "2026-12-12T12:10:42+00:00",
-  "build_id": "7d9be35067ea11948153"
+  "generated_at": "2026-12-13T03:01:49+00:00",
+  "build_id": "5d8f3a91e7a8e493d72b"
 }

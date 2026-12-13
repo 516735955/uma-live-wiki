@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T12:10:42+00:00",
+  "generated_at": "2026-12-13T03:01:49+00:00",
   "voice_actors": [
     {
       "id": "va-0001",
@@ -6068,9 +6068,9 @@
         }
       ],
       "stats": {
-        "events": 4,
+        "events": 5,
         "concerts": 0,
-        "programs": 2,
+        "programs": 3,
         "songs": 4
       }
     },
@@ -8605,9 +8605,9 @@
         }
       ],
       "stats": {
-        "events": 25,
+        "events": 26,
         "concerts": 13,
-        "programs": 6,
+        "programs": 7,
         "songs": 18
       }
     },
@@ -8774,9 +8774,9 @@
         }
       ],
       "stats": {
-        "events": 22,
+        "events": 23,
         "concerts": 6,
-        "programs": 6,
+        "programs": 7,
         "songs": 16
       }
     },
@@ -11091,5 +11091,5 @@
       }
     }
   ],
-  "build_id": "7d9be35067ea11948153"
+  "build_id": "5d8f3a91e7a8e493d72b"
 }

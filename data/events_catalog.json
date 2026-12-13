@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T12:10:42+00:00",
+  "generated_at": "2026-12-13T03:01:49+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -12,17 +12,17 @@
     }
   },
   "coverage": {
-    "events": 523,
+    "events": 524,
     "by_kind": {
       "concert": 49,
-      "official_program": 273,
+      "official_program": 274,
       "onsite": 201
     },
     "by_mode": {
-      "online": 274,
+      "online": 275,
       "onsite": 249
     },
-    "official_programs": 256,
+    "official_programs": 257,
     "unresolved_cast_names": 0,
     "google_setlists": {
       "blocks": 158,
@@ -3068,7 +3068,7 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/winning-live.svg",
       "summary": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "source_time_text": "開場 16:30 開演 17:30 終演 18:30",
+      "source_time_text": "開場 16:30 開演 17:30 終演 18:30 ※終演時間はあくまでも目安になります",
       "image_source": {
         "kind": "fallback_pending_artwork",
         "url": "https://umamusume.lantis.jp/live/1432/",
@@ -3612,7 +3612,7 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
-      "source_time_text": "開場 18:00 開演 19:00 終演 22:00 ※終演時間はあくまでも目安になります",
+      "source_time_text": "開場 18:00 開演 19:00 終演 22:00",
       "id_aliases": [
         "eventernote-2027-01-20"
       ],
@@ -4163,7 +4163,7 @@
       "legacy_url": "",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
-      "source_time_text": "開場 18:00 開演 19:00 終演 22:00 ※終演時間はあくまでも目安になります",
+      "source_time_text": "開場 18:00 開演 19:00 終演 22:00",
       "id_aliases": [
         "eventernote-2027-01-19"
       ],
@@ -4450,6 +4450,181 @@
       "title_zh": "赛马娘×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)"
     },
     {
+      "id": "sokosoko-paka-live-tv-057",
+      "title": "SokoSoko PakaLive TV Vol.57",
+      "date": "2026-12-14",
+      "end_date": "2026-12-14",
+      "kind": "official_program",
+      "mode": "online",
+      "series_id": "sokosoko-paka-live-tv",
+      "venue": "在线播出",
+      "cast_status": "verified",
+      "cast": [
+        {
+          "voice_actor_id": "va-0155",
+          "name": "衣川里佳",
+          "character_id": "naritabrian",
+          "role": "成田白仁",
+          "evidence": "official_youtube",
+          "source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "official_youtube",
+              "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0158",
+          "name": "近藤唯",
+          "character_id": "biwahayahide",
+          "role": "琵琶晨光",
+          "evidence": "official_youtube",
+          "source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "official_youtube",
+              "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0110",
+          "name": "浅见春那",
+          "character_id": "phalaenopsis",
+          "role": "蝴蝶兰",
+          "evidence": "official_youtube",
+          "source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "official_youtube",
+              "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+            }
+          ]
+        }
+      ],
+      "character_ids": [],
+      "sessions": [
+        {
+          "id": "sokosoko-paka-live-tv-057-session-1",
+          "label": "本期节目",
+          "date": "2026-12-14",
+          "songs": [],
+          "character_ids": [
+            "naritabrian",
+            "biwahayahide",
+            "phalaenopsis"
+          ],
+          "cast": [
+            {
+              "voice_actor_id": "va-0155",
+              "name": "衣川里佳",
+              "character_id": "naritabrian",
+              "role": "成田白仁",
+              "evidence": "official_youtube",
+              "source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "official_youtube",
+                  "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0158",
+              "name": "近藤唯",
+              "character_id": "biwahayahide",
+              "role": "琵琶晨光",
+              "evidence": "official_youtube",
+              "source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "official_youtube",
+                  "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0110",
+              "name": "浅见春那",
+              "character_id": "phalaenopsis",
+              "role": "蝴蝶兰",
+              "evidence": "official_youtube",
+              "source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "official_youtube",
+                  "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+                }
+              ]
+            }
+          ],
+          "broadcast_time": "19:00",
+          "source_time_text": "放送日時：2026年12月14日（月）19:00 ～ 予定",
+          "time_precision": "minute",
+          "broadcast_time_kind": "announced",
+          "broadcast_date": "2026-12-14",
+          "broadcast_time_zone": "Asia/Tokyo",
+          "time_source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+          "id_aliases": [],
+          "setlist_status": "none"
+        }
+      ],
+      "media": [
+        {
+          "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+          "label": "官方视频",
+          "video_id": "VRz6ccj8Rlk",
+          "duration": null
+        }
+      ],
+      "sources": [
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+        }
+      ],
+      "legacy_url": "",
+      "image": "https://i.ytimg.com/vi/VRz6ccj8Rlk/maxresdefault.jpg",
+      "summary": "不定期配信的节目「SokoSoko PakaLive TV」！与「PakaLive TV」改变气氛，赛马娘的分配角色的诸位慢慢地送交“马马虎虎”的讲话！此次衣川里佳先生，近藤唯先生，SokoSoko PakaLive TV首次出场的浅见春那先生马马虎虎送交乌拉话！各自扮演的赛马娘的话「马马虎虎意外的话」，「马马虎虎迟到了的话」等，缓慢地送交“马马虎虎”的讲话！并且，由于成田白仁的「古典三冠」，也挑战以「3」为特征的猜谜！敬请期待！",
+      "schedule_status": "scheduled",
+      "metadata_status": "complete",
+      "title_aliases": [],
+      "id_aliases": [],
+      "legacy_aliases": [],
+      "setlist_status": "none",
+      "venue_raw": "在线播出",
+      "venue_id": "",
+      "venue_zh": "在线播出",
+      "venue_ja": "在线播出",
+      "venue_city": "",
+      "venue_country": "",
+      "venue_aliases": [
+        "在线播出"
+      ],
+      "venue_sources": [],
+      "time_source": null,
+      "time_precision": "minute",
+      "title_ja": "そこそこぱかライブTV Vol.57",
+      "summary_ja": "不定期配信の番組「そこそこぱかライブTV」！ 「ぱかライブTV」とは雰囲気を変えて、ウマ娘のキャストの皆さんが “そこそこ” なトークをゆるりとお届けします！ 今回は衣川里佳さん、近藤唯さんと、そこそこぱかライブTV初出走の浅見春那さんがそこそこウラ話をお届け！ それぞれが演じるウマ娘の話や「そこそこ予想外だった話」、「そこそこ出遅れた話」など、“そこそこ”なトークをゆるりとお送りします！ さらに、ナリタブライアンの「クラシック三冠」にちなみ、「3」にフィーチャーしたクイズにも挑戦！ ぜひお楽しみに！",
+      "title_zh": "SokoSoko PakaLive TV Vol.57",
+      "summary_zh": "不定期配信的节目「SokoSoko PakaLive TV」！与「PakaLive TV」改变气氛，赛马娘的分配角色的诸位慢慢地送交“马马虎虎”的讲话！此次衣川里佳先生，近藤唯先生，SokoSoko PakaLive TV首次出场的浅见春那先生马马虎虎送交乌拉话！各自扮演的赛马娘的话「马马虎虎意外的话」，「马马虎虎迟到了的话」等，缓慢地送交“马马虎虎”的讲话！并且，由于成田白仁的「古典三冠」，也挑战以「3」为特征的猜谜！敬请期待！",
+      "localization_state": "complete"
+    },
+    {
       "id": "eventernote-2026-12-12",
       "title": "WINNING LIVE 36 发售纪念活动",
       "date": "2026-12-12",
@@ -4698,11 +4873,11 @@
           "setlist_status": "none",
           "doors_time": "16:30",
           "start_time": "17:30",
-          "end_time": "18:30",
+          "end_time": "18:45",
           "end_time_estimated": true,
           "time_source": "eventernote",
           "time_precision": "minute",
-          "source_time_text": "『ウマ娘 プリティーダービー』WINNING LIVE 36発売記念イベント    開場 16:30 開演 17:30 終演 18:30 ※終演時間はあくまでも目安になります 開場 16:30 開演 17:30 終演 18:30 ※終演時間はあくまでも目安になります",
+          "source_time_text": "『ウマ娘 プリティーダービー』WINNING LIVE 36発売記念イベント    開場 16:30 開演 17:30 終演 18:45 開場 16:30 開演 17:30 終演 18:45",
           "time_source_url": "https://www.eventernote.com/events/494410"
         }
       ],
@@ -4717,7 +4892,7 @@
       "legacy_url": "",
       "image": "https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/discography/LACA-25304_JK.jpg",
       "summary": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
-      "source_time_text": "開場 16:30 開演 17:30 終演 18:30 ※終演時間はあくまでも目安になります",
+      "source_time_text": "開場 16:30 開演 17:30 終演 18:45",
       "image_source": {
         "kind": "associated_release_cover",
         "url": "https://umamusume.lantis.jp/live/1413/",
@@ -192802,5 +192977,5 @@
       "localization_state": "zh_only"
     }
   ],
-  "build_id": "7d9be35067ea11948153"
+  "build_id": "5d8f3a91e7a8e493d72b"
 }
