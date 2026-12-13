@@ -114,7 +114,11 @@
       if (value == null || value === '') return;
       var text = normalize(value); out.push(text);
       var roman = kanaToRomaji(text), reading = pronunciationEntry(text); if (roman && roman !== text) addRomaji(roman); if (reading && reading.romaji) addRomaji(reading.romaji);
-      var py = pinyin(text); if (py) { out.push(py); out.push(initials(text)); }
+      var py = pinyin(text);
+      if (py) {
+        out.push(py, initials(text));
+        if (py.includes('ü')) out.push(py.replace(/ü/g, 'v'), py.replace(/ü/g, 'u'));
+      }
     });
     return out.map(function (text) { return text + ' ' + text.replace(/[\s·'\-]/g, ''); }).join(' ');
   }
