@@ -70,7 +70,7 @@ node "$RELEASE/uma_tools/check_deployment.js" "$PUBLIC_URL" "$SHA"
 systemctl enable "$SERVICE"
 OLD_SERVICE="$(node -p 'require(process.argv[1]).active.service' "$WORK/original-state.json")"
 systemctl disable "$OLD_SERVICE" 2>/dev/null || true
-systemd-run --unit="uma-rollback-drain-$(date +%s)" --on-calendar="@$(($(date +%s) + 1800))" /bin/bash "$ROOT/deploy/drain-release.sh" "$CURRENT" "$OLD_SERVICE"
+systemd-run --collect --unit="uma-rollback-drain-$(date +%s)" --on-active=5s --timer-property=AccuracySec=1s /bin/bash "$ROOT/deploy/drain-release.sh" "$CURRENT" "$OLD_SERVICE" "$(date +%s)"
 printf '%s\n' "$DRAIN_COMMIT" > "$ROOT/deploy/rollback-hold.next"
 mv "$ROOT/deploy/rollback-hold.next" "$ROOT/deploy/rollback-hold"
 SWITCHED=0

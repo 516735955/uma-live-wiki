@@ -78,9 +78,11 @@ export class BattleApiClient {
       data.clockOffset = data.serverTime - (sent + received) / 2;
       data.roundTripMs = received - sent;
     }
-    if (begin) {
+    if (begin || path === 'history/replay') {
       const serving = response.headers?.get('X-Uma-Battle-Release');
-      this.sessionRelease = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
+      const version = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
+      if (begin) this.sessionRelease = version;
+      else data.mediaRelease = version;
     }
     return data;
   }
@@ -98,9 +100,13 @@ export class BattleApiClient {
   answerSolo(body) { return this.soloRound('solo/answer', body); }
   replaySolo(body) { return this.soloRound('solo/replay', body); }
   finishSolo(body) { return this.request('solo/finish', { body, release: this.sessionRelease }); }
-  audioUrl(tok, { playToEnd = false } = {}) {
-    return playToEnd ? this.url('audio/' + encodeURIComponent(tok), { battle_release: this.sessionRelease }) :
-      this.url('stream', { tok, battle_release: this.sessionRelease });
+  dismissSolo(runId, release = this.sessionRelease) {
+    // Losing the notification simply retains the replay until its normal expiry.
+    void this.request('solo/dismiss', { body: { runId }, release }).catch(() => {});
+  }
+  audioUrl(tok, { playToEnd = false, release = this.sessionRelease } = {}) {
+    return playToEnd ? this.url('audio/' + encodeURIComponent(tok), { battle_release: release }) :
+      this.url('stream', { tok, battle_release: release });
   }
   renewAudio(body) { return this.request('stream/token', { body, release: this.sessionRelease }); }
   listRooms(signal) { return this.request('rooms', { signal }); }

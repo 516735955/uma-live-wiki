@@ -300,7 +300,7 @@ if crontab -l > "$WORK/root-cron" 2>/dev/null; then
   awk '!(/\/var\/www\/umamusume(\/|[[:space:]\042\047]|$)/ && /git pull/)' "$WORK/root-cron" > "$WORK/root-cron-next"
   crontab "$WORK/root-cron-next"
 fi
-systemd-run --unit="uma-drain-$PORT-$(date +%s)" --on-calendar="@$(($(date +%s) + 1800))" /bin/bash "$ROOT/deploy/drain-release.sh" "$OLD" "$OLD_SERVICE"
+systemd-run --collect --unit="uma-drain-$PORT-$(date +%s)" --on-active=5s --timer-property=AccuracySec=1s /bin/bash "$ROOT/deploy/drain-release.sh" "$OLD" "$OLD_SERVICE" "$(date +%s)"
 node "$RELEASE/deploy/cleanup-releases.js" "$ROOT" "$SHA" "$OLD"
 systemctl enable "$SERVICE"
 systemctl disable "$OLD_SERVICE" 2>/dev/null || true
@@ -317,4 +317,4 @@ else
   rm -f "$CACHE_NEXT"
   echo 'Source package cache could not be saved; the current version is already published.'
 fi
-echo "Published $SHA on $PORT. Previous streams drain for up to 30 minutes; new main commits are checked every 15 minutes."
+echo "Published $SHA on $PORT. The previous instance retires when idle. New main commits are checked every 15 minutes."

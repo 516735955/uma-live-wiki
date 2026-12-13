@@ -97,6 +97,15 @@ exports.createService = function (deps) {
         return;
       }
 
+      if (req.method === "GET" && urlPath === "/api/release" && params.get('drain') === '1' &&
+          ['127.0.0.1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && req.headers.host === '127.0.0.1:' + deps.PORT &&
+          !req.headers['x-forwarded-proto'] && deps.hasBattleSessions) {
+        // The probe itself is the only connection allowed on an idle instance.
+        return server.getConnections((err, count) => deps.sendJson(res, 200, {
+          commit: deps.releaseInfo.commit,
+          canRetire: !err && count === 1 && !deps.hasBattleSessions(),
+        }, { cacheControl: 'no-store' }));
+      }
       if (req.method === "GET" && urlPath === "/api/release")
         return params.get('data') === '1' ? Promise.allSettled([
           deps.catalogStore.get().then(snapshot => snapshot.buildId),

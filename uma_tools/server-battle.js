@@ -478,6 +478,12 @@ function createService(options) {
       return guard.replay(round,{questionId:question.id,roundNonce:row.index});
     },
     'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
+    'solo/dismiss'(input, owner) {
+      const run = soloRun(input, owner);
+      if (!run.done) fail(409, 'run_not_finished');
+      run.dismissed = true;
+      return { ok:true };
+    },
     'rooms/create': rooms.create, 'rooms/practice': (input, owner) => rooms.create({ ...input, capacity: 2 }, owner, true), 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {
       if (!owner.accountId) fail(401, 'account_required');
@@ -585,6 +591,14 @@ function createService(options) {
   timer.unref();
   return {
     handle,
+    // A paused game or an open results screen can replay without a live socket.
+    hasSessions() {
+      if (rooms.hasRooms()) return true;
+      for (const run of runs.values()) {
+        if (!run.abandoned && !run.dismissed && now() - run.touchedAt <= runLifetime) return true;
+      }
+      return false;
+    },
     // Data needed by the battle document before the full bootstrap arrives.
     // It is deliberately limited to the first usable model per character and
     // the current user's favorite; the application layer marks the document

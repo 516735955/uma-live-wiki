@@ -575,6 +575,7 @@ function createRooms({ store, guard, now }) {
       const room = rooms.get(membership.get(owner.key));
       return room && room.status !== 'finished' ? summary(room) : null;
     },
+    hasRooms: () => rooms.size > 0,
     list: () => [...rooms.values()].filter(room => room.listed && room.status !== 'finished').map(summary),
     action, subscribe, tick,
     close() { for (const room of rooms.values()) for (const response of room.listeners.keys()) response.end(); },

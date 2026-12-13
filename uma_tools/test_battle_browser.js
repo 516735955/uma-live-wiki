@@ -166,6 +166,7 @@ async function check(browser, width, height, count = 1) {
     return attempts === 2 ? route.abort() : reply(route, run);
   });
   await page.route('**/api/battle/solo/finish', route => { finishes++; return reply(route, run); });
+  await page.route('**/api/battle/solo/dismiss', route => reply(route, {ok:true}));
   await page.route('**/api/battle/audio/silent*', route => {
     const wav = Buffer.alloc(8044, 128);
     wav.write('RIFF'); wav.writeUInt32LE(8036, 4); wav.write('WAVEfmt ', 8);

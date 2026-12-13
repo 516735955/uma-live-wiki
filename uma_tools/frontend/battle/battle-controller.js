@@ -919,9 +919,10 @@ export function useBattleController(root) {
   // ---- Solo Gameplay ----
   function questionAudio(tokens, config) {
     const playToEnd = tokens.playToEnd === true;
+    const source = { playToEnd, release: tokens.mediaRelease };
     return {
-      tracks: (tokens.audioTokens || [tokens.audioToken]).filter(Boolean).map(t => api.audioUrl(t, { playToEnd })),
-      oke: tokens.okeToken ? api.audioUrl(tokens.okeToken, { playToEnd }) : undefined,
+      tracks: (tokens.audioTokens || [tokens.audioToken]).filter(Boolean).map(t => api.audioUrl(t, source)),
+      oke: tokens.okeToken ? api.audioUrl(tokens.okeToken, source) : undefined,
       seconds: config.timeLimit,
       tempo: tokens.tempo, startSec: tokens.startSec,
       segment: 'window',
@@ -1034,6 +1035,7 @@ export function useBattleController(root) {
     if (busy.value) return;
     const origin = screen.value;
     if (origin !== 'lobby' && origin !== 'result') return;
+    const previousRelease = api.sessionRelease;
     if (origin === 'result') {
       stopReview();
       playingCompareId.value = '';
@@ -1065,6 +1067,7 @@ export function useBattleController(root) {
         void api.finishSolo({ runId: data.runId, abandon: true }).catch(() => {});
         return;
       }
+      if (origin === 'result' && run.value?.runId) api.dismissSolo(run.value.runId, previousRelease);
       restoredStart = null;
       run.value = data;
       phase.value = 'prepare';
@@ -1634,6 +1637,7 @@ export function useBattleController(root) {
     audio.stop();
     selectedIds.value = [];
     const abandoned = run.value;
+    if (screen.value === 'result' && abandoned?.runId) api.dismissSolo(abandoned.runId);
     run.value = null;
     restoredStart = null;
     rememberSolo();
