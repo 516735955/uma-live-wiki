@@ -6,7 +6,11 @@
 
 ## 听音挑战资源
 
-游戏素材由维护者按需更新。`bash deploy/check-battle-server.sh --verify` 检查已发布的曲库和服务。`node uma_tools/battle_assets/measure-tempo.js <素材目录>` 从整曲和 Live 伴奏分析节拍，结果存入 `_manifests/tempo.json`。更新后重载曲库。
+游戏只出题 138 位有模型的马娘；可设为自推的是 155 位马娘，36 位人物/未分类已移出自推。名单冻结在 `data/battle/allowlists.json`。每日北京时间 03:35 由 `umamusume-battle-assets.timer` 执行：`ingest-battle-assets.js` 只补 138 位的新独有服装、缺图立绘和动作库，`update-catalog.js` 校验后原子发布。公共设计、新角色、17 位缺模型角色只写报告，不自动进游戏。
+
+服务器素材保留 276 套可玩独有模型（138 决胜服 + 138 签名服装）、138 张立绘、52 首 Live、542 个动作（13 个 active）、250 首整曲和 70,600 条语音。骏川手纲的模型不再进入游戏；旧公共服装和骏川手纲模型在发布排空后移入 `_retired`（骏川手纲直接删除），7 天后由每日任务清理。
+
+`bash deploy/check-battle-server.sh --verify` 检查已发布的曲库和服务。`node uma_tools/battle_assets/measure-tempo.js <素材目录>` 从整曲和 Live 伴奏分析节拍，结果存入 `_manifests/tempo.json`。更新后重载曲库。
 
 猜歌曲使用 `song/full/index.json` 和 `song/full/音轨编号.mp3`。发布时按编号核对完整录音，已验证的文件直接复用。缺失项记录在索引的 `missing` 中。单人、联机、练习与复盘共用本站 128 kbps 录音。
 

@@ -1,0 +1,9 @@
+[Unit]
+Description=Reconcile listening challenge assets every day
+
+[Timer]
+OnCalendar=*-*-* 03:35:00 Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target

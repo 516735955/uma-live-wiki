@@ -251,7 +251,7 @@ export const component = {
 
       <aside class="bg-oshi-stage" v-show="hasStage" :aria-label="activePetInfo.name">
         <div ref="lobbyPetEl" class="bg-pet-canvas"></div>
-        <button class="wear" v-if="outfits(lobbyCompanion).length>1" @click="player.panel='outfit'">换装</button>
+        <button class="wear" v-if="outfits(lobbyCompanion).length>0" @click="player.panel='outfit'">换装</button>
       </aside>
     </section>
 
@@ -411,7 +411,7 @@ export const component = {
         <div v-else-if="player.art(player.oshi)" class="bg-honor-scene"><img style="height:100%;max-width:100%;object-fit:contain" :src="player.art(player.oshi)" alt=""></div>
         <div v-if="hasStage" class="show-controls">
           <button @click="player.panel='roster'"><img :src="charInfo(showcaseCharacterId)?.av" alt="">{{gameText(charName(showcaseCharacterId))}}<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg></button>
-          <button v-if="outfits(showcaseCharacterId).length>1" @click="player.panel='outfit'">换装</button>
+          <button v-if="outfits(showcaseCharacterId).length>0" @click="player.panel='outfit'">换装</button>
         </div>
         <div class="collection" v-if="player.account && player.featured.length">
           <button v-for="id in player.featured" :key="id" @click="player.badge=achievementList.find(a=>a.id===id);player.panel='badge'">

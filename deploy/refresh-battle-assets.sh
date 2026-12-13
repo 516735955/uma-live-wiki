@@ -9,6 +9,7 @@ for attempt in {1..100}; do
     if ! (systemctl is-active --quiet umamusume@8080.service && systemctl is-active --quiet umamusume@8081.service) &&
        awk '/^MemAvailable:/ {ok=($2>=655360)} END {exit !ok}' /proc/meminfo; then
       cd "$ROOT/current"
+      /usr/bin/node uma_tools/battle_assets/ingest-battle-assets.js || echo "Asset reconciliation reported failures; publishing verified entries." >&2
       exec /usr/bin/node uma_tools/battle_assets/update-catalog.js
     fi
     flock -u 9

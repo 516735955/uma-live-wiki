@@ -240,6 +240,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
   const avatarDir = config && path.join(path.dirname(config.file), 'avatars');
   const character = row => ({
     id: row.id, zh: row.zh || '', ja: row.ja || '', image: row.av || row.img || '', color: row.main || '',
+    role: row.role_type || '',
   });
   const characterFor = (characters, id) => {
     const row = characters.get(id);
@@ -251,12 +252,12 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     const avatarValue = user.avatar_value;
     const characters = user.oshi_character || avatarKind === 'character' ? (await catalogStore.get()).charactersById : null;
     const oshi = characters && characterFor(characters, user.oshi_character);
-    const { id, zh, image, color } = oshi || {};
+    const { id, zh, image, color, role } = oshi || {};
     const avatar = avatarKind === 'upload' && avatarFilename.test(avatarValue) ? API + '/avatar/' + avatarValue
       : avatarKind === 'character' ? characterFor(characters, avatarValue)?.image || '' : '';
     return { id: user.id, email: user.email, nickname: user.nickname || '', gameNickname: user.game_nickname || '',
       maintainer: config.maintainers.has(user.email), hasPassword: user.has_password,
-      avatar, avatarKind, avatarValue, oshi: oshi ? { id, zh, image, color } : null };
+      avatar, avatarKind, avatarValue, oshi: oshi ? { id, zh, image, color, role } : null };
   }
 
   function cleanupAvatar(filename) {
@@ -486,7 +487,8 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
         for (const field of ['oshi', 'avatarCharacter']) {
           if (!Object.hasOwn(body, field)) continue;
           const id = body[field];
-          check(id === null || typeof id === 'string' && charactersById.has(id), 400, '角色不存在。');
+          check(id === null || typeof id === 'string' && charactersById.has(id) &&
+            (field !== 'oshi' || charactersById.get(id).role_type === 'uma'), 400, '角色不存在。');
           if (field === 'oshi') patch.oshi_character = id ?? '';
           else Object.assign(patch, { avatar_kind: id === null ? '' : 'character', avatar_value: id ?? '' });
         }

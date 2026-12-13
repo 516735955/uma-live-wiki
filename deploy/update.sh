@@ -235,6 +235,7 @@ runuser -u "$UMA_USER" -- env NEWS_RUNTIME_DIR="$ROOT/shared/runtime" python3 "$
 node --check "$RELEASE/uma_tools/server.js"
 install -m 0644 "$RELEASE/deploy/umamusume@.service" /etc/systemd/system/umamusume@.service
 install -m 0644 "$RELEASE/deploy/umamusume-battle-assets.service" /etc/systemd/system/umamusume-battle-assets.service
+install -m 0644 "$RELEASE/deploy/umamusume-battle-assets.timer" /etc/systemd/system/umamusume-battle-assets.timer
 if [ "$OLD_SERVICE" = umamusume.service ]; then
   mkdir -p /run/systemd/system/umamusume.service.d
   printf '[Service]\nRestart=no\n' > /run/systemd/system/umamusume.service.d/1016-drain.conf
@@ -294,6 +295,7 @@ install -m 0644 "$RELEASE/deploy/umamusume-update.timer" /etc/systemd/system/uma
 systemctl daemon-reload
 systemctl enable umamusume-update.timer
 systemctl restart umamusume-update.timer
+systemctl enable --now umamusume-battle-assets.timer
 if crontab -l > "$WORK/root-cron" 2>/dev/null; then
   awk '!(/\/var\/www\/umamusume(\/|[[:space:]\042\047]|$)/ && /git pull/)' "$WORK/root-cron" > "$WORK/root-cron-next"
   crontab "$WORK/root-cron-next"

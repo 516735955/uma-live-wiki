@@ -380,6 +380,7 @@ def row_time(row):
 
 def active_segments(parts, lyrics, duration, slot, wave_id=None):
     voice = sorted((row_time(row), row.get("lyrics", row.get("text", ""))) for row in lyrics)
+    has_lyrics = bool(voice)
     states = sorted(((row_time(row), row) for row in parts), key=lambda item: item[0])
     times = sorted({0.0, duration, *(t for t, _ in voice if 0 <= t <= duration),
                     *(t for t, _ in states if 0 <= t <= duration)})
@@ -387,10 +388,13 @@ def active_segments(parts, lyrics, duration, slot, wave_id=None):
     state_times = [t for t, _ in states]
     segments = []
     for start, end in zip(times, times[1:]):
-        line_index = bisect_right(lyric_times, start) - 1
         part_index = bisect_right(state_times, start) - 1
-        if line_index < 0 or part_index < 0 or not key(str(voice[line_index][1] or "")):
+        if part_index < 0:
             continue
+        if has_lyrics:
+            line_index = bisect_right(lyric_times, start) - 1
+            if line_index < 0 or not key(str(voice[line_index][1] or "")):
+                continue
         row = states[part_index][1]
         value = int(row.get(slot) or row.get({"left2": "lleft", "right2": "rright"}.get(slot)) or 0)
         if value <= 0 or (wave_id is not None and value != wave_id + 1):
@@ -440,20 +444,27 @@ def mirror_live_records(base, limit, live_ids):
     catalog = source_json(source_at(base, "data/live/catalog.json"))
     selected = (stub for stub in catalog["songs"] if not live_ids or str(stub["musicId"]) in live_ids)
     for stub in islice(selected, limit):
-        if not stub.get("hasPart") or not stub.get("hasLyrics"):
-            continue
-        song = source_json(source_at(base, stub["detail"]))
-        backing = next((row for row in song["bgm"] if row["id"] == "bgm_01"), None)
+        detail = stub.get("detail") or f"data/live/songs/{stub['musicId']}.json"
+        song = source_json(source_at(base, detail))
+        backing = next((row for row in song.get("bgm") or [] if row["id"] == "bgm_01"), None) or \
+            next((row for row in song.get("bgm") or [] if row["id"] == "bgm_02"), None)
         if not backing:
             continue
+        parts = song.get("parts") or []
+        characters = song.get("characters") or []
+        if not parts or not characters:
+            continue
+        title = song.get("title") or {}
+        if isinstance(title, dict):
+            title = title.get("ja") or title.get("zh") or str(stub["musicId"])
         yield {
-            "live_id": str(song["musicId"]), "title": song["title"]["ja"], "oke_path": backing["path"],
+            "live_id": str(song["musicId"]), "title": title or str(stub["musicId"]), "oke_path": backing["path"],
             "parts": [{"time": row["timeMs"], **{slot["slot"]: slot["trackNumber"] for slot in row["slots"]
                                                   if slot.get("volume", 1) != 0}} for row in song["parts"]],
-            "lyrics": [{"time": time, "lyrics": text} for time, text in song["lyrics"].items()],
+            "lyrics": [{"time": time, "lyrics": text} for time, text in (song.get("lyrics") or {}).items()],
             "singers": [{"chara_num_id": row["charaId"],
                          "waves": {wave["waveIndex"]: wave["path"] for wave in row["waves"]}}
-                        for row in song["characters"]],
+                        for row in characters],
         }
 
 

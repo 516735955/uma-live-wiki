@@ -68,10 +68,14 @@ export function usePlayer(c, api) {
   }
   window.addEventListener('keydown', keyboard, true);
   onBeforeUnmount(() => { close(); clearTimeout(timer); window.removeEventListener('keydown', keyboard, true); });
-  const roster = computed(() => c.showcaseCharacters.value.filter(id => {
-    const a = c.charInfo(id);
-    return [id,a?.zh,a?.ja,a?.en].some(t => String(t??'').toLowerCase().includes(search.value.trim().toLowerCase()));
-  }));
+  const roster = computed(() => {
+    const source = panel.value === 'guestFavorite'
+      ? (c.favoriteCharacters?.value || c.showcaseCharacters.value) : c.showcaseCharacters.value;
+    return source.filter(id => {
+      const a = c.charInfo(id);
+      return [id,a?.zh,a?.ja,a?.en].some(t => String(t??'').toLowerCase().includes(search.value.trim().toLowerCase()));
+    });
+  });
   // Only mapped racewear can identify a character on a card or export.
   function art(id) {
     if (!id) return '';

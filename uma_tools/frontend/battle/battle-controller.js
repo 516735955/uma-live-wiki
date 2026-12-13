@@ -172,7 +172,10 @@ export function useBattleController(root) {
   const vizCanvasEl = ref(null);
   const guestCompanion = window.umaLobbyCompanion || 'daringtact';
   const lobbyCompanion = computed(() => {
-    if (userIdentity.value.favoriteCharacterId) return userIdentity.value.favoriteCharacterId;
+    if (userIdentity.value.favoriteCharacterId) {
+      return modelEntryFor(userIdentity.value.favoriteCharacterId) ? userIdentity.value.favoriteCharacterId
+        : modelEntryFor('daringtact') ? 'daringtact' : modelCatalog.value[0]?.characterId || 'daringtact';
+    }
     const preferred = 'daringtact';
     return [preferred, guestCompanion].find(id => id && modelEntryFor(id)) ||
       modelCatalog.value[0]?.characterId || guestCompanion;
@@ -182,6 +185,7 @@ export function useBattleController(root) {
     : charInfo(id)?.av || undefined;
   const trophyReady = ref(false);
   const showcaseCharacterId = ref(null);
+  const favoriteCharacters = computed(() => bootstrap.value?.selfPickRoster || []);
   const showcaseCharacters = computed(() => [...new Set([
     userIdentity.value.favoriteCharacterId, ...(profile.stats?.collected || []), 'specialweek',
     ...modelCatalog.value.map(model => model.characterId),
@@ -481,8 +485,8 @@ export function useBattleController(root) {
     if (characterId) {
       const entries = outfits(characterId);
       const race = entries.find(row => row.racewear);
-      const fixed = screen.value === 'arena' ? phase.value !== 'finish' :
-        screen.value === 'room' && roomState.value?.status === 'running';
+      const fixed = screen.value === 'arena' ? true :
+        screen.value === 'room' && ['running', 'finished'].includes(roomState.value?.status);
       if (fixed) return race || entries[0] || null;
       return entries.find(row => row.id === selectedOutfit(characterId)) || race || entries[0] || null;
     }
@@ -647,7 +651,10 @@ export function useBattleController(root) {
 
   const roomSeats = computed(() => (roomState.value?.lanes || [])
     .filter(l => l.role === 'player').sort((a,b) => a.seat - b.seat));
-  const seatCharacter = lane => lane.isBot ? lane.characterId : lane.favoriteCharacterId || lane.characterId;
+  const seatCharacter = lane => {
+    const id = lane.isBot ? lane.characterId : lane.favoriteCharacterId || lane.characterId;
+    return id && outfits(id).length ? id : 'daringtact';
+  };
   function roomAvatar(id) {
     const seat = roomSeats.value.find(lane => lane.id === id);
     return seat && (seat.avatarUrl || charInfo(seatCharacter(seat))?.av);
@@ -783,6 +790,7 @@ export function useBattleController(root) {
         songMetaMap.set(s.id, { ...s, cast: boot.pools.song.casts?.[s.id] || boot.practiceSongPool?.casts?.[s.id], title: s.label, aliases: [s.label, ...(s.aliases || [])] });
       }
       for (const c of (boot.umaRoster || [])) charMetaMap.set(c.id, c);
+      for (const c of (boot.selfPickRoster || [])) if (!charMetaMap.has(c.id)) charMetaMap.set(c.id, c);
       if ((boot.pools?.['chara-solo']?.recordings || 0) === 0 && (boot.pools?.song?.recordings || 0) > 0) {
         track.value = 'song';
       }
@@ -1708,7 +1716,7 @@ export function useBattleController(root) {
     (tab.value === 'multi' && roomListLoading.value) ||
     (['solo','multi'].includes(tab.value) && activeMode.value === 'chara-voice' && poolStats.value['chara-voice']?.loading)
   ));
-  const player = usePlayer({lobbyLoading, userIdentity, profile, lobbyCompanion, charInfo, showcaseCharacters, achievementList,
+  const player = usePlayer({lobbyLoading, userIdentity, profile, lobbyCompanion, charInfo, favoriteCharacters, showcaseCharacters, achievementList,
     nicknamePrompt, rankIconFor, roomState, busy, roomBusy, replayLoading, roomReveal, audioLoading, needsPlaybackGesture,
     stageProgress, unlockedAchievements}, api);
   return {
@@ -1732,7 +1740,7 @@ export function useBattleController(root) {
     loadPublicRooms, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     audioPositionSec, listenProgress,
-    showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
+    favoriteCharacters, showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
     activeAchievement, achFilter, filteredAchievements, expandedReviewIndex,
     reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,
     bootstrap, loadMetadata, loadLeaderboard, replayRoom,

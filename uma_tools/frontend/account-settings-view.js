@@ -97,6 +97,7 @@ export const AccountSettingsPanel = {
         (c.id || '').toLowerCase().includes(q)
       );
     });
+    const oshiCharacters = Vue.computed(() => filteredCharacters.value.filter(c => c.role === 'uma'));
 
     function destroyCropper() {
       cropReady.value = false;
@@ -276,7 +277,7 @@ export const AccountSettingsPanel = {
     Vue.watch(() => accountModal.open, open => { if (!open) destroyCropper(); });
 
     return {
-      account, sub, avatarTab, query, filteredCharacters, saving, error, message, uploadError,
+      account, sub, avatarTab, query, filteredCharacters, oshiCharacters, saving, error, message, uploadError,
       accountNickname, gameNickname,
       currentPassword, newPassword, confirmPassword, showCurrent, showNew,
       fileInput, cropImg, previewUrl, cropReady,
@@ -447,7 +448,7 @@ export const AccountSettingsPanel = {
           <input class="account-input settings-search-input" type="search" v-model.trim="query" placeholder="搜索马娘名称" autocomplete="off">
         </div>
         <div class="settings-char-grid">
-          <button v-for="char in filteredCharacters" :key="char.id" type="button" class="settings-char-item"
+          <button v-for="char in oshiCharacters" :key="char.id" type="button" class="settings-char-item"
             :class="{active: account.user.oshi?.id === char.id}"
             :disabled="saving" @click="selectOshi(char.id)">
             <span class="settings-char-avatar" :style="{ '--char-color': char.color || 'var(--accent-primary)' }">

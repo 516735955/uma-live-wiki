@@ -1,0 +1,692 @@
+{
+ "admiregroove": {
+  "charaNumId": 1118,
+  "costumeId": 111801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1118/chara_stand_1118_111801.png"
+ },
+ "admirevega": {
+  "charaNumId": 1033,
+  "costumeId": 103301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1033/chara_stand_1033_103301.png"
+ },
+ "agnesdigital": {
+  "charaNumId": 1019,
+  "costumeId": 101901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1019/chara_stand_1019_101901.png"
+ },
+ "agnestachyon": {
+  "charaNumId": 1032,
+  "costumeId": 103201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1032/chara_stand_1032_103201.png"
+ },
+ "airgroove": {
+  "charaNumId": 1018,
+  "costumeId": 101801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1018/chara_stand_1018_101801.png"
+ },
+ "airmessiah": {
+  "charaNumId": 1111,
+  "costumeId": 111101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1111/chara_stand_1111_111101.png"
+ },
+ "airshakur": {
+  "charaNumId": 1036,
+  "costumeId": 103601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1036/chara_stand_1036_103601.png"
+ },
+ "almondeye": {
+  "charaNumId": 1129,
+  "costumeId": 112901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1129/chara_stand_1129_112901.png"
+ },
+ "astonmachan": {
+  "charaNumId": 1087,
+  "costumeId": 108701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1087/chara_stand_1087_108701.png"
+ },
+ "bamboomemory": {
+  "charaNumId": 1053,
+  "costumeId": 105301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1053/chara_stand_1053_105301.png"
+ },
+ "believe": {
+  "charaNumId": 1095,
+  "costumeId": 109501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1095/chara_stand_1095_109501.png"
+ },
+ "bikopegasus": {
+  "charaNumId": 1054,
+  "costumeId": 105401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1054/chara_stand_1054_105401.png"
+ },
+ "biwahayahide": {
+  "charaNumId": 1023,
+  "costumeId": 102301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1023/chara_stand_1023_102301.png"
+ },
+ "bubblegumfellow": {
+  "charaNumId": 1124,
+  "costumeId": 112401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1124/chara_stand_1124_112401.png"
+ },
+ "buenavista": {
+  "charaNumId": 1114,
+  "costumeId": 111401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1114/chara_stand_1114_111401.png"
+ },
+ "calstonelighto": {
+  "charaNumId": 1120,
+  "costumeId": 112001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1120/chara_stand_1120_112001.png"
+ },
+ "cesario": {
+  "charaNumId": 1110,
+  "costumeId": 111001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1110/chara_stand_1110_111001.png"
+ },
+ "chevalgrand": {
+  "charaNumId": 1089,
+  "costumeId": 108901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1089/chara_stand_1089_108901.png"
+ },
+ "chronogenesis": {
+  "charaNumId": 1133,
+  "costumeId": 113301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1133/chara_stand_1133_113301.png"
+ },
+ "copanorickey": {
+  "charaNumId": 1098,
+  "costumeId": 109801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1098/chara_stand_1098_109801.png"
+ },
+ "currenbouquetdor": {
+  "charaNumId": 1134,
+  "costumeId": 113401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1134/chara_stand_1134_113401.png"
+ },
+ "currenchan": {
+  "charaNumId": 1038,
+  "costumeId": 103801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1038/chara_stand_1038_103801.png"
+ },
+ "daiichiruby": {
+  "charaNumId": 1085,
+  "costumeId": 108501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1085/chara_stand_1085_108501.png"
+ },
+ "daitakuhelios": {
+  "charaNumId": 1065,
+  "costumeId": 106501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1065/chara_stand_1065_106501.png"
+ },
+ "daiwascarlet": {
+  "charaNumId": 1009,
+  "costumeId": 100901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1009/chara_stand_1009_100901.png"
+ },
+ "dantsuflame": {
+  "charaNumId": 1092,
+  "costumeId": 109201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1092/chara_stand_1092_109201.png"
+ },
+ "daringheart": {
+  "charaNumId": 1112,
+  "costumeId": 111201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1112/chara_stand_1112_111201.png"
+ },
+ "daringtact": {
+  "charaNumId": 1075,
+  "costumeId": 107501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1075/chara_stand_1075_107501.png"
+ },
+ "dreamjourney": {
+  "charaNumId": 1119,
+  "costumeId": 111901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1119/chara_stand_1119_111901.png"
+ },
+ "duramente": {
+  "charaNumId": 1108,
+  "costumeId": 110801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1108/chara_stand_1108_110801.png"
+ },
+ "durandal": {
+  "charaNumId": 1121,
+  "costumeId": 112101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1121/chara_stand_1121_112101.png"
+ },
+ "eishinflash": {
+  "charaNumId": 1037,
+  "costumeId": 103701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1037/chara_stand_1037_103701.png"
+ },
+ "elcondorpasa": {
+  "charaNumId": 1014,
+  "costumeId": 101401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1014/chara_stand_1014_101401.png"
+ },
+ "epiphaneia": {
+  "charaNumId": 1141,
+  "costumeId": 114101,
+  "source": "https://umamusu.wiki/w/images/3/3e/Game_Asset_chara_stand_1141_114101.png"
+ },
+ "espoircity": {
+  "charaNumId": 1081,
+  "costumeId": 108101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1081/chara_stand_1081_108101.png"
+ },
+ "fenomeno": {
+  "charaNumId": 1127,
+  "costumeId": 112701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1127/chara_stand_1127_112701.png"
+ },
+ "finemotion": {
+  "charaNumId": 1022,
+  "costumeId": 102201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1022/chara_stand_1022_102201.png"
+ },
+ "foreveryoung": {
+  "charaNumId": 1138,
+  "costumeId": 113801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1138/chara_stand_1138_113801.png"
+ },
+ "fujikiseki": {
+  "charaNumId": 1005,
+  "costumeId": 100501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1005/chara_stand_1005_100501.png"
+ },
+ "furioso": {
+  "charaNumId": 1079,
+  "costumeId": 107901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1079/chara_stand_1079_107901.png"
+ },
+ "fusaichipandora": {
+  "charaNumId": 1113,
+  "costumeId": 111301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1113/chara_stand_1113_111301.png"
+ },
+ "gentildonna": {
+  "charaNumId": 1116,
+  "costumeId": 111601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1116/chara_stand_1116_111601.png"
+ },
+ "goldcity": {
+  "charaNumId": 1040,
+  "costumeId": 104001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1040/chara_stand_1040_104001.png"
+ },
+ "goldship": {
+  "charaNumId": 1007,
+  "costumeId": 100701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1007/chara_stand_1007_100701.png"
+ },
+ "granalegria": {
+  "charaNumId": 1131,
+  "costumeId": 113101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1131/chara_stand_1131_113101.png"
+ },
+ "grasswonder": {
+  "charaNumId": 1011,
+  "costumeId": 101101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1011/chara_stand_1011_101101.png"
+ },
+ "haruurara": {
+  "charaNumId": 1052,
+  "costumeId": 105201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1052/chara_stand_1052_105201.png"
+ },
+ "hishiakebono": {
+  "charaNumId": 1028,
+  "costumeId": 102801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1028/chara_stand_1028_102801.png"
+ },
+ "hishiamazon": {
+  "charaNumId": 1012,
+  "costumeId": 101201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1012/chara_stand_1012_101201.png"
+ },
+ "hishimiracle": {
+  "charaNumId": 1106,
+  "costumeId": 110601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1106/chara_stand_1106_110601.png"
+ },
+ "hokkotarumae": {
+  "charaNumId": 1099,
+  "costumeId": 109901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1099/chara_stand_1099_109901.png"
+ },
+ "ikunodictus": {
+  "charaNumId": 1063,
+  "costumeId": 106301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1063/chara_stand_1063_106301.png"
+ },
+ "inarione": {
+  "charaNumId": 1034,
+  "costumeId": 103401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1034/chara_stand_1034_103401.png"
+ },
+ "inesfujin": {
+  "charaNumId": 1031,
+  "costumeId": 103101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1031/chara_stand_1031_103101.png"
+ },
+ "junglepocket": {
+  "charaNumId": 1094,
+  "costumeId": 109401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1094/chara_stand_1094_109401.png"
+ },
+ "katsuragiace": {
+  "charaNumId": 1104,
+  "costumeId": 110401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1104/chara_stand_1104_110401.png"
+ },
+ "kawakamiprincess": {
+  "charaNumId": 1039,
+  "costumeId": 103901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1039/chara_stand_1039_103901.png"
+ },
+ "kinghalo": {
+  "charaNumId": 1061,
+  "costumeId": 106101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1061/chara_stand_1061_106101.png"
+ },
+ "kiseki": {
+  "charaNumId": 1137,
+  "costumeId": 113701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1137/chara_stand_1137_113701.png"
+ },
+ "kitasanblack": {
+  "charaNumId": 1068,
+  "costumeId": 106801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1068/chara_stand_1068_106801.png"
+ },
+ "ksmiracle": {
+  "charaNumId": 1093,
+  "costumeId": 109301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1093/chara_stand_1093_109301.png"
+ },
+ "lovesonlyyou": {
+  "charaNumId": 1132,
+  "costumeId": 113201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1132/chara_stand_1132_113201.png"
+ },
+ "luckylilac": {
+  "charaNumId": 1130,
+  "costumeId": 113001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1130/chara_stand_1130_113001.png"
+ },
+ "manhattancafe": {
+  "charaNumId": 1025,
+  "costumeId": 102501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1025/chara_stand_1025_102501.png"
+ },
+ "marchelorraine": {
+  "charaNumId": 1140,
+  "costumeId": 114001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1140/chara_stand_1140_114001.png"
+ },
+ "maruzensky": {
+  "charaNumId": 1004,
+  "costumeId": 100401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1004/chara_stand_1004_100401.png"
+ },
+ "marveloussunday": {
+  "charaNumId": 1055,
+  "costumeId": 105501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1055/chara_stand_1055_105501.png"
+ },
+ "matikanefukukitaru": {
+  "charaNumId": 1056,
+  "costumeId": 105601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1056/chara_stand_1056_105601.png"
+ },
+ "matikanetannhauser": {
+  "charaNumId": 1062,
+  "costumeId": 106201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1062/chara_stand_1062_106201.png"
+ },
+ "mayanotopgun": {
+  "charaNumId": 1024,
+  "costumeId": 102401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1024/chara_stand_1024_102401.png"
+ },
+ "meishodoto": {
+  "charaNumId": 1058,
+  "costumeId": 105801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1058/chara_stand_1058_105801.png"
+ },
+ "mejiroardan": {
+  "charaNumId": 1071,
+  "costumeId": 107101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1071/chara_stand_1071_107101.png"
+ },
+ "mejirobright": {
+  "charaNumId": 1074,
+  "costumeId": 107401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1074/chara_stand_1074_107401.png"
+ },
+ "mejirodober": {
+  "charaNumId": 1059,
+  "costumeId": 105901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1059/chara_stand_1059_105901.png"
+ },
+ "mejiromcqueen": {
+  "charaNumId": 1013,
+  "costumeId": 101301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1013/chara_stand_1013_101301.png"
+ },
+ "mejiropalmer": {
+  "charaNumId": 1064,
+  "costumeId": 106401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1064/chara_stand_1064_106401.png"
+ },
+ "mejiroramonu": {
+  "charaNumId": 1086,
+  "costumeId": 108601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1086/chara_stand_1086_108601.png"
+ },
+ "mejiroryan": {
+  "charaNumId": 1027,
+  "costumeId": 102701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1027/chara_stand_1027_102701.png"
+ },
+ "mihonobourbon": {
+  "charaNumId": 1026,
+  "costumeId": 102601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1026/chara_stand_1026_102601.png"
+ },
+ "mrcb": {
+  "charaNumId": 1057,
+  "costumeId": 105701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1057/chara_stand_1057_105701.png"
+ },
+ "nakayamafesta": {
+  "charaNumId": 1049,
+  "costumeId": 104901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1049/chara_stand_1049_104901.png"
+ },
+ "naritabrian": {
+  "charaNumId": 1016,
+  "costumeId": 101601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1016/chara_stand_1016_101601.png"
+ },
+ "naritataishin": {
+  "charaNumId": 1050,
+  "costumeId": 105001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1050/chara_stand_1050_105001.png"
+ },
+ "naritatoproad": {
+  "charaNumId": 1077,
+  "costumeId": 107701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1077/chara_stand_1077_107701.png"
+ },
+ "neouniverse": {
+  "charaNumId": 1105,
+  "costumeId": 110501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1105/chara_stand_1105_110501.png"
+ },
+ "nicenature": {
+  "charaNumId": 1060,
+  "costumeId": 106001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1060/chara_stand_1060_106001.png"
+ },
+ "nishinoflower": {
+  "charaNumId": 1051,
+  "costumeId": 105101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1051/chara_stand_1051_105101.png"
+ },
+ "noreason": {
+  "charaNumId": 1096,
+  "costumeId": 109601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1096/chara_stand_1096_109601.png"
+ },
+ "northflight": {
+  "charaNumId": 1082,
+  "costumeId": 108201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1082/chara_stand_1082_108201.png"
+ },
+ "oguricap": {
+  "charaNumId": 1006,
+  "costumeId": 100601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1006/chara_stand_1006_100601.png"
+ },
+ "orfevre": {
+  "charaNumId": 1115,
+  "costumeId": 111501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1115/chara_stand_1115_111501.png"
+ },
+ "phalaenopsis": {
+  "charaNumId": 1149,
+  "costumeId": 114901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1149/chara_stand_1149_114901.png"
+ },
+ "reddesire": {
+  "charaNumId": 1136,
+  "costumeId": 113601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1136/chara_stand_1136_113601.png"
+ },
+ "rheinkraft": {
+  "charaNumId": 1109,
+  "costumeId": 110901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1109/chara_stand_1109_110901.png"
+ },
+ "riceshower": {
+  "charaNumId": 1030,
+  "costumeId": 103001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1030/chara_stand_1030_103001.png"
+ },
+ "rosekingdom": {
+  "charaNumId": 1144,
+  "costumeId": 114401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1144/chara_stand_1144_114401.png"
+ },
+ "royceandroyce": {
+  "charaNumId": 1103,
+  "costumeId": 110301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1103/chara_stand_1103_110301.png"
+ },
+ "rulership": {
+  "charaNumId": 1145,
+  "costumeId": 114501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1145/chara_stand_1145_114501.png"
+ },
+ "sakurabakushino": {
+  "charaNumId": 1041,
+  "costumeId": 104101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1041/chara_stand_1041_104101.png"
+ },
+ "sakurachiyonoo": {
+  "charaNumId": 1069,
+  "costumeId": 106901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1069/chara_stand_1069_106901.png"
+ },
+ "sakuralaurel": {
+  "charaNumId": 1076,
+  "costumeId": 107601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1076/chara_stand_1076_107601.png"
+ },
+ "satonocrown": {
+  "charaNumId": 1088,
+  "costumeId": 108801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1088/chara_stand_1088_108801.png"
+ },
+ "satonodiamond": {
+  "charaNumId": 1067,
+  "costumeId": 106701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1067/chara_stand_1067_106701.png"
+ },
+ "seekingthepearl": {
+  "charaNumId": 1042,
+  "costumeId": 104201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1042/chara_stand_1042_104201.png"
+ },
+ "seiunsky": {
+  "charaNumId": 1020,
+  "costumeId": 102001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1020/chara_stand_1020_102001.png"
+ },
+ "shinkowindy": {
+  "charaNumId": 1043,
+  "costumeId": 104301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1043/chara_stand_1043_104301.png"
+ },
+ "silencesuzuka": {
+  "charaNumId": 1002,
+  "costumeId": 100201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1002/chara_stand_1002_100201.png"
+ },
+ "siriussymboli": {
+  "charaNumId": 1070,
+  "costumeId": 107001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1070/chara_stand_1070_107001.png"
+ },
+ "smartfalcon": {
+  "charaNumId": 1046,
+  "costumeId": 104601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1046/chara_stand_1046_104601.png"
+ },
+ "soundsofearth": {
+  "charaNumId": 1102,
+  "costumeId": 110201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1102/chara_stand_1102_110201.png"
+ },
+ "specialweek": {
+  "charaNumId": 1001,
+  "costumeId": 100101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1001/chara_stand_1001_100101.png"
+ },
+ "staygold": {
+  "charaNumId": 1135,
+  "costumeId": 113501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1135/chara_stand_1135_113501.png"
+ },
+ "stillinlove": {
+  "charaNumId": 1097,
+  "costumeId": 109701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1097/chara_stand_1097_109701.png"
+ },
+ "supercreek": {
+  "charaNumId": 1045,
+  "costumeId": 104501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1045/chara_stand_1045_104501.png"
+ },
+ "sweeptosho": {
+  "charaNumId": 1044,
+  "costumeId": 104401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1044/chara_stand_1044_104401.png"
+ },
+ "symbolikriss": {
+  "charaNumId": 1083,
+  "costumeId": 108301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1083/chara_stand_1083_108301.png"
+ },
+ "symbolirudolf": {
+  "charaNumId": 1017,
+  "costumeId": 101701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1017/chara_stand_1017_101701.png"
+ },
+ "taikishuttle": {
+  "charaNumId": 1010,
+  "costumeId": 101001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1010/chara_stand_1010_101001.png"
+ },
+ "tamamocross": {
+  "charaNumId": 1021,
+  "costumeId": 102101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1021/chara_stand_1021_102101.png"
+ },
+ "taninogimlet": {
+  "charaNumId": 1084,
+  "costumeId": 108401,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1084/chara_stand_1084_108401.png"
+ },
+ "tapdancecity": {
+  "charaNumId": 1107,
+  "costumeId": 110701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1107/chara_stand_1107_110701.png"
+ },
+ "tmoperao": {
+  "charaNumId": 1015,
+  "costumeId": 101501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1015/chara_stand_1015_101501.png"
+ },
+ "tokaiteio": {
+  "charaNumId": 1003,
+  "costumeId": 100301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1003/chara_stand_1003_100301.png"
+ },
+ "tosenjordan": {
+  "charaNumId": 1048,
+  "costumeId": 104801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1048/chara_stand_1048_104801.png"
+ },
+ "transcend": {
+  "charaNumId": 1080,
+  "costumeId": 108001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1080/chara_stand_1080_108001.png"
+ },
+ "tsurumarutsuyoshi": {
+  "charaNumId": 1073,
+  "costumeId": 107301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1073/chara_stand_1073_107301.png"
+ },
+ "twinturbo": {
+  "charaNumId": 1066,
+  "costumeId": 106601,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1066/chara_stand_1066_106601.png"
+ },
+ "verxina": {
+  "charaNumId": 1090,
+  "costumeId": 109001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1090/chara_stand_1090_109001.png"
+ },
+ "victoirepisa": {
+  "charaNumId": 1143,
+  "costumeId": 114301,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1143/chara_stand_1143_114301.png"
+ },
+ "vivlos": {
+  "charaNumId": 1091,
+  "costumeId": 109101,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1091/chara_stand_1091_109101.png"
+ },
+ "vodka": {
+  "charaNumId": 1008,
+  "costumeId": 100801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1008/chara_stand_1008_100801.png"
+ },
+ "winningticket": {
+  "charaNumId": 1035,
+  "costumeId": 103501,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1035/chara_stand_1035_103501.png"
+ },
+ "winvariation": {
+  "charaNumId": 1117,
+  "costumeId": 111701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1117/chara_stand_1117_111701.png"
+ },
+ "wonderacute": {
+  "charaNumId": 1100,
+  "costumeId": 110001,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1100/chara_stand_1100_110001.png"
+ },
+ "yaenomuteki": {
+  "charaNumId": 1072,
+  "costumeId": 107201,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1072/chara_stand_1072_107201.png"
+ },
+ "yamaninzephyr": {
+  "charaNumId": 1078,
+  "costumeId": 107801,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1078/chara_stand_1078_107801.png"
+ },
+ "yukinobijin": {
+  "charaNumId": 1029,
+  "costumeId": 102901,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1029/chara_stand_1029_102901.png"
+ },
+ "zennorobroy": {
+  "charaNumId": 1047,
+  "costumeId": 104701,
+  "source": "https://uma.0xcjy.top/data/chara_image/chr1047/chara_stand_1047_104701.png"
+ }
+}
