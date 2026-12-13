@@ -772,7 +772,7 @@ export const component = {
                 </div>
                 <span class="bg-rule-pill num">{{ roomState.roundHistory?.length || 0 }}题 {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span>
               </div>
-              <div class="bg-podium-list">
+              <div v-if="!roomState.finishReason" class="bg-podium-list">
                 <div v-for="lane in roomState.lanes.filter(l => l.role === 'player')" :key="'fin-'+lane.id" class="bg-podium-row" :class="{ 'is-self': lane.id === roomState.clientId, 'is-winner': lane.place === 1 }">
                   <span class="bg-place-badge num" :class="'p-' + lane.place">{{ lane.tied?'并列':'' }}{{ lane.place }}着</span>
                   <img v-if="lane.avatarUrl" class="bg-podium-av" :src="lane.avatarUrl" :alt="lane.name">
@@ -852,8 +852,9 @@ export const component = {
             <span class="bg-gate-pill num">{{ roomState.status === 'waiting' ? '等待出闸 ' + roomState.players + '/' + roomState.capacity : ('第' + (roomReveal?.round || roomState.round) + '/' + roomState.roundCount + '题') }}</span>
             <span class="bg-rule-pill" v-if="!roomReveal">{{ roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} {{ roomState.config.answerMode === 'blind' ? '盲选' : '四选一' }} {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span>
             <span v-if="roomLive && roomState.phase === 'playing'" class="bg-room-clock num">{{ splitClock ? (splitClock.listening ? '听音 ' : '作答 ') : '' }}{{ clockText(splitClock?.seconds ?? roomRemainingSec) }}s</span>
-            <strong v-if="roomReveal" class="bg-room-verdict">本题揭晓</strong>
-            <strong v-else-if="!roomLive && roomState.status === 'running'">{{roomState.reconnectUntil ? '等待选手重连' : '正在入闸…'}}</strong>
+            <strong v-if="roomState.phase === 'preparing' && roomState.reconnectUntil">等待选手重连</strong>
+            <strong v-else-if="roomReveal" class="bg-room-verdict">本题揭晓</strong>
+            <strong v-else-if="!roomLive && roomState.status === 'running'">正在入闸…</strong>
             <div class="bg-room-btns">
               <button type="button" class="bg-btn-soft is-xs" @click="copyRoomInvite">复制房间号</button>
               <button type="button" class="bg-btn-soft is-xs" @click="player.share('invite',roomState)">分享</button>
