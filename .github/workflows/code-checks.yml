@@ -53,6 +53,21 @@ jobs:
           const fs = require('node:fs');
           const {execFileSync} = require('node:child_process');
           const root = process.env.UMA_BATTLE_ASSETS_DIR;
+          // Host and practice opponent must have distinct, locally loadable models.
+          const scene = JSON.stringify({asset:{version:'2.0'}, scene:0, scenes:[{nodes:[0]}], nodes:[{name:'Root'}]});
+          const length = Math.ceil(scene.length / 4) * 4;
+          const glb = Buffer.alloc(20 + length, 0x20);
+          glb.write('glTF');
+          glb.writeUInt32LE(2, 4);
+          glb.writeUInt32LE(glb.length, 8);
+          glb.writeUInt32LE(length, 12);
+          glb.write('JSON', 16);
+          glb.write(scene, 20);
+          for (const {variants} of require('./data/battle/model_manifest.json').models.slice(0, 2)) {
+            const file = root + '/' + variants[0].path;
+            fs.mkdirSync(require('node:path').dirname(file), {recursive:true});
+            fs.writeFileSync(file, glb);
+          }
           const tracks = {};
           for (const {track_id: id, duration_sec: seconds} of require('./data/battle/song_pool.json').songs.slice(0, 8)) {
             const file = 'song/full/' + id + '.mp3';
