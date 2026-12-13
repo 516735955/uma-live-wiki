@@ -301,6 +301,7 @@ function createService(options) {
       }
     });
     if (result.replayed) return { ...runView(run), replayed: true };
+    run.previousWork = run.round.question.work;
     run.played++;
     const limitMs = run.round.answerLimitMs;
     run.elapsedMs += run.practice ? result.elapsedMs : Math.min(limitMs, result.elapsedMs);
@@ -346,14 +347,7 @@ function createService(options) {
     const key = String(input.questionId || '') + ':' + String(input.roundNonce || '');
     const round = run.replayRounds?.get(key);
     if (!round) fail(409, 'stale_round');
-    if (input.compareId != null) {
-      const detail = guard.reveal(round, store.detail);
-      const option = detail.compareOptions?.find(item => item.id === input.compareId);
-      if (!option) fail(400, 'invalid_audio_track');
-      return { audioTokens: [option.audioToken], ...(round.question.playToEnd ? {
-        playToEnd: true, startSec: round.question.startSec, okeToken: detail.okeToken,
-      } : {}) };
-    }
+    if (input.compareId != null) return store.compare(round, input.compareId, guard);
     return guard.replay(round, input);
   }
 
@@ -387,7 +381,7 @@ function createService(options) {
     if (!run.practice && run.round.issuedAt !== null) fail(409, 'round_not_running');
     // A replacement belongs to the same round. Keep the next round's prefetch intact.
     if (run.mediaSkips >= 3) fail(429, 'rate_limited');
-    const replacement = guard.issue(run.deck(), run.config, run.owner, run.round.nonce, !run.practice);
+    const replacement = guard.issue(run.deck([run.previousWork,run.prefetch?.question.work].filter(Boolean)), run.config, run.owner, run.round.nonce, !run.practice);
     run.mediaSkips++;
     run.lastSkip = { questionId: input.questionId, roundNonce: input.roundNonce };
     guard.revoke(run.round);
@@ -472,6 +466,16 @@ function createService(options) {
     },
     card: records.save,
     'nickname/check': (input, owner) => { validateGuest(input, owner); return { ok: true }; },
+    'history/replay': (input, owner) => {
+      if (!owner.accountId) fail(401,'account_required');
+      if (guard.limited('replay:'+owner.key,120,60000)) fail(429,'rate_limited');
+      const match = store.matches(owner.accountId,0,String(input.runId));
+      const row = match?.rounds?.find(r=>r.index===input.round);
+      if (!row?.clip) fail(404,'audio_unavailable');
+      const question = store.rebuild(match.config,row);
+      const round = {question,config:match.config,owner,consumed:true,nonce:row.index};
+      return guard.replay(round,{questionId:question.id,roundNonce:row.index});
+    },
     'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
     'rooms/create': rooms.create, 'rooms/practice': (input, owner) => rooms.create({ ...input, capacity: 2 }, owner, true), 'rooms/join': rooms.join, 'rooms/action': rooms.action,
     'profile/sync': (input, owner) => {

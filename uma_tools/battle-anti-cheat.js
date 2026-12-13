@@ -109,12 +109,11 @@ function createDeck(rows, config, extraAnswers = []) {
   const variants = deckIndexes.get(rows);
   const variant = [config.mode, config.play, config.answerMode, config.timeLimit].join(':');
   if (!variants.has(variant)) variants.set(variant, indexDeck(rows, config));
-  const { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, sourceRows } = variants.get(variant);
+  const { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, works, roleCounts } = variants.get(variant);
   const answers = [...new Map([...extraAnswers, ...base].map(a => [a.id, a])).values()];
   if (answers.length < (config.answerMode === 'choice' ? 4 : need)) fail(409, 'pool_unavailable');
-  let remaining = 0;
-  let previous = null;
-  const swaps = new Map();
+  const recent = [];
+  let bag = [], previous;
   return draw;
 
   function indexDeck(rows, config) {
@@ -144,30 +143,60 @@ function createDeck(rows, config, extraAnswers = []) {
         ? config.timeLimit === 0 || row.durationSec > config.timeLimit
         : playbackWindow(row, config));
     if (!sourceRows.length) fail(409, 'pool_unavailable');
-    return { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, sourceRows };
+    const works = new Map(), roleCounts = new Map();
+    for (const row of sourceRows) {
+      const work = config.mode === 'chara-solo' ? row.detail?.song_id || groupKey(row) : row.id;
+      if (!works.has(work)) works.set(work, new Map());
+      const variants = works.get(work);
+      if (config.mode === 'chara-solo') {
+        variants.set(groupKey(row), row);
+        roleCounts.set(row.id,(roleCounts.get(row.id)||0)+1);
+      } else variants.set(row.source?.file || row.id, row);
+    }
+    for (const [key, byId] of works) works.set(key,[...byId.values()]);
+    return { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, works, roleCounts };
   }
 
-  function draw() {
-    if (!remaining) { swaps.clear(); remaining = sourceRows.length; }
-    const rowAt = index => swaps.get(index) || sourceRows[index];
-    let index = randomInt(remaining);
-    for (let n = 1; n < remaining && rowAt(index).id === previous; n++) index = (index + 1) % remaining;
-    let first = rowAt(index);
-    swaps.set(index, rowAt(--remaining));
-    swaps.delete(remaining);
-    const windows = windowsByGroup.get(groupKey(first)) || [];
-    const selected = pickWindow(windows);
-    const candidates = selected ? groupOf(first).filter(row => selected.ids.includes(row.id)) : [first];
-    const fresh = candidates.filter(row => row.id !== previous);
-    const available = fresh.length ? fresh : candidates;
-    first = available[randomInt(available.length)];
-    previous = first.id;
-    const picked = [first];
-    if (need === 2) {
-      const second = shuffle(candidates.filter(row => row.id !== first.id))[0];
-      if (!second) return null;
-      picked.push(second);
+  function candidatesFor(rows, count) {
+    return rows.map(row => {
+      const recentWeight = recent[0]?.has(row.id) ? 0.6 : recent[1]?.has(row.id) ? 0.8 : 1;
+      const weight = recentWeight / Math.sqrt(roleCounts.get(row.id) || 1);
+      return { row, order: -Math.log((randomInt(1_000_000)+1)/1_000_001) / weight };
+    }).sort((a,b) => a.order-b.order).slice(0,count).map(entry => entry.row);
+  }
+
+  function draw(excluded = []) {
+    let first, selected, candidates, picked, work;
+    const visible = config.answerMode === 'choice' ? 4 : need;
+    if (config.mode === 'chara-voice') {
+      const roles = candidatesFor([...works.keys()].map(id=>({id})),visible);
+      candidates = roles.map(({id}) => { const clips=works.get(id); return clips[randomInt(clips.length)]; });
+      picked = shuffle(candidates).slice(0,need);
+      first = picked[0];
+    } else {
+      if (!bag.length) bag = shuffle([...works.keys()]);
+      const allowed = key => key !== previous && !excluded.includes(key);
+      let index = bag.findIndex(allowed);
+      if (index < 0) {
+        const alternatives = [...works.keys()].filter(allowed);
+        if (alternatives.length) bag.push(alternatives[randomInt(alternatives.length)]);
+        index = bag.findIndex(key => !excluded.includes(key) && (key !== previous || !alternatives.length));
+      }
+      if (index < 0) {
+        const alternatives = [...works.keys()].filter(key => !excluded.includes(key));
+        if (!alternatives.length && excluded.length && works.size > 1) fail(409,'pool_unavailable');
+        work = alternatives.length ? alternatives[randomInt(alternatives.length)] : bag.pop();
+      } else [work] = bag.splice(index,1);
+      previous = work;
+      const versions = works.get(work);
+      first = versions[randomInt(versions.length)];
+      selected = pickWindow(windowsByGroup.get(groupKey(first)) || []);
+      candidates = selected ? candidatesFor(groupOf(first).filter(row => selected.ids.includes(row.id)),visible) : [first];
+      picked = shuffle(candidates).slice(0,need);
+      first = picked[0];
     }
+    recent.unshift(new Set(candidates.map(row=>row.id)));
+    recent.length = 2;
     const window = playbackWindow(first, config, selected);
     if (!window) return null;
     const correct = picked.map(row => ({ id: row.id, label: row.label }));
@@ -182,7 +211,7 @@ function createDeck(rows, config, extraAnswers = []) {
     // Preload the same number of performers per visible option, regardless of the answer.
     const casts = new Map(options.map(({ id }) => [id, shuffle([...(songCasts.get(id) || [])]).slice(0, 2)]));
     return {
-      id: randomUUID(), picked, correct, ...window,
+      id: randomUUID(), work, picked, correct, ...window,
       stageSingers: songCasts.size ? casts.get(correct[0].id) : undefined,
       stageCandidates: songCasts.size ? [...new Set([...casts.values()].flat())] : options.map(option => option.id),
       options: publicOptions,
@@ -321,10 +350,17 @@ function createGuard({ now, audit }) {
     }
     const tokens = round.question.picked.map(row => mint(round, row.source, null, true, round.question.startSec));
     const backing = round.question.picked.find(row => row.oke)?.oke;
-    return { audioToken: tokens[0], audioTokens: tokens, ...(round.question.playToEnd ? {
-      playToEnd: true, startSec: round.question.startSec, durationSec: round.question.durationSec,
+    return { audioToken: tokens[0], audioTokens: tokens,
       ...(backing ? { okeToken: mint(round, backing, null, true) } : {}),
+      ...(round.question.playToEnd ? {
+      playToEnd: true, startSec: round.question.startSec, durationSec: round.question.durationSec,
     } : {}) };
+  }
+
+  function compare(round, row, startSec, full = false) {
+    if (!round?.consumed || !row?.source) fail(409, 'stale_round');
+    const question = { ...round.question, picked:[row], startSec, playToEnd:full, durationSec:full ? row.durationSec : (round.config.timeLimit || 8) };
+    return replay({ ...round, question }, {questionId:question.id,roundNonce:round.nonce});
   }
 
   function refreshMedia(round) {
@@ -436,12 +472,18 @@ function createGuard({ now, audit }) {
     const expired = timed && (!picked.length
       ? (anchored ? measuredMs >= round.answerLimitMs : at >= round.issuedAt + round.answerLimitMs)
       : (anchored ? measuredMs > round.answerLimitMs + networkGrace : at > hardDeadline(round)));
-    const elapsedMs = !picked.length && expired ? round.answerLimitMs : measuredMs;
+    // A press can arrive after the last frame. Bound transport compensation by the server's receipt window.
+    const press = Number.isFinite(input.answerMs) && input.answerMs >= 0 && timed && anchored && picked.length && !expired;
+    const elapsedMs = !picked.length && expired ? round.answerLimitMs :
+      press ? Math.max(Math.min(minimumAnswerMs,measuredMs), measuredMs-networkGrace, Math.min(measuredMs,Math.round(input.answerMs))) : measuredMs;
+    const partial = expired && !picked.length && round.question.correct.length === 2 &&
+      typeof input.partial === 'string' && (round.config.answerMode === 'choice'
+        ? round.question.options.some(o => o.id === input.partial) : /^[a-z0-9_-]{1,64}$/i.test(input.partial));
     if (!picked.length && !expired) fail(409, 'round_still_open');
     const rejection = !picked.length ? null : !anchored ? 'audio_required' :
       timed && elapsedMs < minimumAnswerMs ? 'answer_too_fast' : expired ? 'answer_late' : null;
     const result = round.pendingResult ?? { correct: Boolean(picked.length && !rejection && round.question.correct.every(answer => picked.includes(answer.id))),
-      elapsedMs, rejection, answers: picked, timedOut: expired && !picked.length };
+      elapsedMs, rejection, answers: expired ? (partial ? [input.partial] : []) : picked, timedOut: expired };
     if (persist) {
       round.pendingResult = result;
       persist(result);
@@ -465,7 +507,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { refreshMedia, issue, activate, activatePrepared, prepared, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
+  return { compare, refreshMedia, issue, activate, activatePrepared, prepared, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
 }
 
 module.exports = { commonWindows, playbackWindow, createGuard, createDeck, shuffle, randomId, answerLimit };

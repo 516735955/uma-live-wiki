@@ -122,8 +122,11 @@ function modelAsset(row) {
   return row?.asset ?? row?.file ?? row?.path;
 }
 
+const songTitles = require('./battle-song-titles.json').songs;
 function songAnswer({ id, label, detail, coverPreview, aliases }) {
-  return { id, label, cover: coverPreview || detail?.cover || null, album_name: detail?.album_name ?? null,
+  const title = songTitles[id];
+  if (title) aliases = [...new Set([title.zh, ...(title.aliases || []), ...(aliases || [])])];
+  return { id, label, ...(title ? { zh:title.zh } : {}), cover: coverPreview || detail?.cover || null, album_name: detail?.album_name ?? null,
     ...(Array.isArray(aliases) && aliases.length ? { aliases: aliases.slice(0, 12) } : {}) };
 }
 
@@ -664,8 +667,15 @@ function createStore(dataDir, options = {}) {
   }
   const poolVariants = new WeakMap();
   const soloGroups = new WeakMap();
+  const vocalPools = new WeakMap();
+  function playableRows(mode) {
+    const rows = load(mode);
+    if (mode !== 'chara-solo') return rows;
+    if (!vocalPools.has(rows)) vocalPools.set(rows,rows.filter(row => String(row.detail?.live_id) !== '1037'));
+    return vocalPools.get(rows);
+  }
   function pool(config) {
-    const rows = load(config.mode);
+    const rows = playableRows(config.mode);
     const filters = Object.entries(config.filters ?? {});
     if (!filters.length && (config.mode !== 'chara-voice' || !config.timeLimit)) return rows;
     if (!poolVariants.has(rows)) poolVariants.set(rows, new Map());
@@ -768,7 +778,7 @@ function createStore(dataDir, options = {}) {
     return [...links.values()];
   }
   function summarizePool(mode) {
-    const rows = load(mode);
+    const rows = playableRows(mode);
     if (poolSummaries.has(rows)) return poolSummaries.get(rows);
     const filters = Object.create(null);
     for (const { filters: values } of rows) {
@@ -871,6 +881,23 @@ function createStore(dataDir, options = {}) {
   }
   return {
     assetsDir, pool, bootstrap, summarizePool, detail, umaAnswers, prepareVoice,
+    rebuild(config,r) {
+      const rows = load(config.mode);
+      const picked = r.expected.map(({id})=>rows.find(row=>row.id === id &&
+        (config.mode === 'song' ? row.id === r.clip.key : config.mode === 'chara-solo' ? row.group === r.clip.key :
+          row.source.file.split('/').at(-1) === r.clip.key)));
+      if (!picked.length || picked.some(row=>!row)) fail(404,'audio_unavailable');
+      return {id:randomUUID(),picked,options:r.options,startSec:r.clip.at/1000,durationSec:config.timeLimit+2};
+    },
+    compare(round,id,guard) {
+      const {question:q,config:{mode}} = round;
+      if (!q.options?.some(o=>o.id===id) && !q.correct.some(o=>o.id===id)) fail(400,'invalid_audio_track');
+      const original = q.picked.find(o=>o.id===id);
+      const row = original || load(mode).find(r => r.id===id && (mode!=='chara-solo' || r.group===q.picked[0].group));
+      if (!row) fail(404,'audio_unavailable');
+      const start = mode==='chara-voice' ? 0 : mode==='song' && !original ? row.activeSegments?.[0]?.[0] ?? 0 : q.startSec;
+      return guard.compare(round,row,start,mode==='chara-voice' || q.playToEnd);
+    },
     stageFavorite(id) {
       if (!characterCatalog().get(id)?.isUma) return null;
       const playable = modelMembership().umaWithModel;
