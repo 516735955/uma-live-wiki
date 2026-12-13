@@ -508,7 +508,7 @@ export const component = {
               <div class="bg-listen-tools">
                 <span v-if="phase === 'submitting'" role="status">提交中…</span>
                 <button v-else-if="needsPlaybackGesture" type="button" class="bg-tool-pill" @click="replayQuestionAudio()">播放</button>
-                <template v-else>
+                <template v-else-if="phase !== 'prepare'">
                   <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
                     <span class="bg-switch-track" aria-hidden="true"></span>伴奏
                   </button>
@@ -603,11 +603,12 @@ export const component = {
         </div>
 
         <div class="bg-answer-deck">
-          <div v-if="run.config.answerMode === 'choice'" class="bg-choices" :class="{ 'is-loading': audioLoading }">
+          <div v-if="phase === 'prepare'" class="bg-room-wait" role="status">{{ needsPlaybackGesture ? '点击播放开始听题' : '正在准备题目…' }}</div>
+          <div v-else-if="run.config.answerMode === 'choice'" class="bg-choices">
             <button v-for="(opt, idx) in displayQuestion.options" :key="opt.id" type="button"
               class="bg-choice" :class="['k-' + (idx + 1), optionStateClass(opt.id)]"
               :style="run.config.mode !== 'song' && charInfo(opt.id)?.main ? { '--opt-accent': charInfo(opt.id).main } : {}"
-              :disabled="audioLoading || busy || phase === 'prepare' || (phase === 'reveal' && !compareTokens.has(opt.id))"
+              :disabled="phase === 'reveal' ? !compareTokens.has(opt.id) : !soloCanAnswer"
               :aria-label="compareTokens.has(opt.id) ? (playingCompareId === opt.id ? '正在播放' : '播放') + opt.label : undefined"
               @click="phase === 'reveal' ? playCompareToken(compareTokens.get(opt.id), opt.id) : toggleOption(opt.id)">
               <span class="bg-choice-key num">{{ idx + 1 }}</span>
@@ -626,14 +627,14 @@ export const component = {
           </div>
 
           <div v-else-if="phase !== 'reveal'" class="bg-blind">
-            <div class="bg-blind-field" :class="{ shake: blindShake, disabled: audioLoading || busy || phase === 'prepare' || phase === 'reveal' }">
+            <div class="bg-blind-field" :class="{ shake: blindShake, disabled: busy }">
               <span v-for="sid in selectedIds" :key="sid" class="bg-blind-chip" @click="phase !== 'reveal' && toggleOption(sid)">
                 <img v-if="charInfo(sid)?.av" :src="charInfo(sid).av" alt="">
                 {{ gameText(run.config.mode === 'song' ? (songInfo(sid)?.title || sid) : charName(sid)) }} ×
               </span>
               <input ref="blindInputEl" class="bg-blind-input" v-model="blindQuery"
-                :disabled="audioLoading || busy || phase === 'prepare' || phase === 'reveal'"
-                :placeholder="audioLoading ? '音频缓冲中…' : run.config.mode === 'song' ? '输入曲名或拼音首字母，回车提交' : '输入马娘中文/日文/拼音/声优，回车提交'"
+                :disabled="busy"
+                :placeholder="run.config.mode === 'song' ? '输入曲名或拼音首字母，回车提交' : '输入马娘中文/日文/拼音/声优，回车提交'"
                 autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
             </div>
             <battle-pages v-if="blindOpen && blindCandidates.length && phase !== 'reveal'" class="bg-blind-menu" :rows="blindCandidates" :current="blindCursor" :tall="42" @select="blindCursor=$event" v-slot="{items,offset}">
@@ -847,7 +848,7 @@ export const component = {
               <button v-for="(opt, idx) in roomState.question.options" :key="opt.id" type="button"
                 class="bg-choice" :class="'k-' + (idx + 1)"
                 :style="roomState.config.mode !== 'song' && charInfo(opt.id)?.main ? { '--opt-accent': charInfo(opt.id).main } : {}"
-                :disabled="roomSubmitted || !roomRemainingSec" @click="submitRoomAnswer([opt.id])">
+                :disabled="!roomCanAnswer" @click="submitRoomAnswer([opt.id])">
                 <span class="bg-choice-key num">{{ idx + 1 }}</span>
                 <img v-if="roomState.config.mode === 'song' && opt.cover" class="bg-choice-cover" :src="opt.cover" alt="">
                 <img v-else-if="roomState.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" alt="">

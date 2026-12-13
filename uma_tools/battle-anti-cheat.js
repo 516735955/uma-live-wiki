@@ -306,10 +306,10 @@ function createGuard({ now, audit }) {
     return required.length > 0 && required.every(grant => grant.prefetched);
   }
 
-  function ready(round, input = {}) {
+  function ready(round, input = {}, startAt = now()) {
     if (!round || round.consumed || round.issuedAt !== null) return round;
     if (input.clock !== 'ready') fail(400, 'round_not_ready');
-    return activatePrepared(round, now());
+    return activatePrepared(round, startAt);
   }
 
   function activatePrepared(round, at) {
@@ -323,6 +323,7 @@ function createGuard({ now, audit }) {
     for (const grant of required) {
       if (!round.anchors.has(grant.required)) round.anchors.set(grant.required, at);
     }
+    round.public.minimumAnswerMs = minimumAnswerMs;
     return activateAt(round, at);
   }
 

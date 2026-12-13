@@ -329,6 +329,28 @@ async function testRoutesAndPools(recordedSongs) {
   if (lastResult.detail.cover_preview) expectedSongDetail.cover_preview = lastResult.detail.cover_preview;
   assert.deepEqual(lastResult.detail, expectedSongDetail);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
+
+  const timed = await who.request('solo/start', { mode: 'song', timeLimit: 2, clock: 'ready' });
+  const q = timed.question;
+  const pick = [q.options[0].id];
+  const round = { runId: timed.runId, questionId: q.questionId, roundNonce: q.roundNonce };
+  await soloAnswer(who, timed, pick, 409);
+  await who.request('solo/ready', round, 409);
+  await who.audio(q.audioToken, {}, 200, '&prefetch=1');
+  tick(5000);
+  const ready = await who.request('solo/ready', round);
+  assert.ok(ready.question.issuedAt > ready.serverTime);
+  await soloAnswer(who, timed, pick, 409);
+  assert.equal((await who.request('solo/ready', round)).question.issuedAt, ready.question.issuedAt);
+  tick(ready.question.issuedAt - ready.serverTime + 100);
+  const fast = await soloAnswer(who, timed, pick);
+  assert.equal(fast.lastResult.rejection, 'answer_too_fast');
+  assert.equal(fast.score, 0);
+  assert.equal(fast.played, 1);
+  const { history } = await who.request('solo/state?runId=' + timed.runId);
+  assert.ok(history[0].expected[0].label && history[0].detail.cover && history[0].replayTokens.length);
+  await who.audio((await who.request('solo/replay', round)).audioToken);
+  await who.request('solo/finish', { runId: timed.runId, abandon: true });
 }
 
 function testSoloSeekWindows() {

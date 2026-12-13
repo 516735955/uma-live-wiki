@@ -185,17 +185,20 @@ async function run(count) {
 }
 (async () => {
   await listening;
-  const observer = client(), owner = client(), peer = client();
-  let stalled = await owner.request('rooms/create', { mode: 'chara-voice', count: 10 });
+  const observer = client(), owner = client(), peer = client(), third = client();
+  let stalled = await owner.request('rooms/create', { mode: 'chara-voice', count: 10, capacity: 3 });
   stalled = await action(owner, stalled, 'configure', { count: 30 });
   assert.equal(stalled.goalMeters, 6780);
   await peer.request('rooms/join', { room: stalled.code });
   await action(peer, stalled, 'ready', { ready: true });
+  await third.request('rooms/join', { room: stalled.code });
+  await action(third, stalled, 'ready', { ready: true });
   stalled = await action(owner, stalled, 'start');
   const viewing = await observer.request('rooms/join', { room: stalled.code, spectator: true });
   assert.equal(viewing.question.questionId, stalled.question.questionId);
   await ready(observer, viewing);
   await ready(owner, stalled);
+  await ready(peer, await peer.request('room?room=' + stalled.code));
   for (let attempt = 0; attempt < 3; attempt++) {
     clock += 17_000;
     stalled = await owner.request('room?room=' + stalled.code);

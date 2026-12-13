@@ -63,6 +63,12 @@ export function createRoomController({
   const roomRemainingSec = ref(0);
   const roomFinishIntro = ref(false);
   const roomLive = ref(false);
+  const roomCanAnswer = computed(() => {
+    const room = roomState.value;
+    return roomLive.value && !roomSubmitted.value && !isRoomSpectator.value && room?.phase === 'playing' &&
+      room.question && roomRemainingSec.value > 0 &&
+      (room.answerLimitSec - roomRemainingSec.value) * 1000 >= (room.question.minimumAnswerMs || 0);
+  });
   const finalReveal = ref(false);
   const roomReveal = computed(() => {
     const room = roomState.value;
@@ -193,7 +199,8 @@ export function createRoomController({
   }
 
   function sameRoomQuestion(state, audioState = roomAudio) {
-    return Boolean(roomState.value?.code === state?.code && screen.value === 'room' && state?.question && audioState.round === state.round &&
+    return Boolean(roomState.value?.code === state?.code && screen.value === 'room' && state?.question &&
+      roomState.value.question?.questionId === state.question.questionId && audioState.round === state.round &&
       audioState.questionId === state.question.questionId);
   }
 
@@ -217,15 +224,7 @@ export function createRoomController({
             Object.assign(roomState.value.question, refreshed);
           }
           const payload = questionAudio(roomState.value.question, state.config);
-          await (typeof audio.prepare === 'function'
-            ? audio.prepare(payload)
-            : audio.play(payload));
-          if (!sameRoomQuestion(state)) return false;
-          roomAudio.status = 'prepared';
-          await announceRoomReady(state);
-          if (roomState.value?.round === state.round && roomState.value.phase === 'playing') {
-            await playPreparedRoomRound(roomState.value);
-          }
+          await prepareMedia(state, payload, current);
           return true;
         } catch {
           // Keep the same round nonce for the bounded retry.
@@ -278,53 +277,52 @@ export function createRoomController({
   watch(isRoomSpectator, watching => audio.setMuted?.(watching && spectatorMuted.value));
 
   async function playPreparedRoomRound(state) {
-    if (!sameRoomQuestion(state) || roomAudio.status === 'playing' || roomAudio.status === 'ready') return;
+    if (!sameRoomQuestion(state) || roomAudio.status !== 'prepared') return;
+    const current = roomAudio;
     roomAudio.status = 'playing';
     try {
       const offsetSec = (state.question.issuedAt - serverNow()) / 1000;
-      const startAt = audio.context ? audio.context.currentTime + offsetSec : undefined;
-      const played = await audio.play({ ...questionAudio(state.question, state.config), startAt,
-        ...(typeof audio.prepare === 'function' ? { prepared: true } : {}) });
-      if (!sameRoomQuestion(state)) return;
+      const played = await audio.playPrepared(questionAudio(state.question, state.config), offsetSec);
+      if (current !== roomAudio || !sameRoomQuestion(state)) return;
       if (played === null && -offsetSec + 0.05 < state.config.timeLimit) throw new Error('播放中断');
       roomAudio.status = 'ready';
       if (state.question.deadlineAt) startRoomCountdown(state);
-    } catch {
-      if (!sameRoomQuestion(state)) return;
+    } catch (error) {
+      if (current !== roomAudio || !sameRoomQuestion(state)) return;
+      if (error.name === 'NotAllowedError') {
+        roomNeedsGesture.value = true;
+        roomAudio.status = 'awaiting-gesture';
+        return;
+      }
       roomAudio.status = 'error';
       if (roomAudio.recovering) throw new Error('playback_failed');
       await recoverRoomRound(state);
     }
   }
 
+  async function prepareMedia(state, payload, current) {
+    await Promise.all([audio.prepare(payload), prepareChoiceImages(state.question, state.config)]);
+    if (current !== roomAudio || !sameRoomQuestion(state)) return;
+    if (audio.context.state !== 'running') {
+      roomNeedsGesture.value = true;
+      current.status = 'awaiting-gesture';
+      return;
+    }
+    current.status = 'prepared';
+    if (!isRoomSpectator.value && roomState.value.phase === 'preparing') await announceRoomReady(state);
+    if (current === roomAudio && roomState.value?.phase === 'playing') await playPreparedRoomRound(roomState.value);
+  }
+
   async function prepareRoomRound(next) {
     if (!next?.question) return;
     const questionId = next.question.questionId;
-    if (roomAudio.round === next.round && roomAudio.questionId === questionId &&
-        ['preparing', 'ready', 'playing'].includes(roomAudio.status)) {
-      if (roomAudio.status === 'ready' && next.question.deadlineAt) startRoomCountdown(next);
-      return;
-    }
+    if (sameRoomQuestion(next) && roomAudio.status !== 'idle') return;
     resetRound();
     roomAudio = { round: next.round, questionId, status: 'preparing', attempts: 0, readySent: false, recovering: false };
     const current = roomAudio;
     const payload = questionAudio(next.question, next.config);
     try {
-      void prepareChoiceImages(next.question, next.config).catch(() => {});
-      if (typeof audio.prepare === 'function') await audio.prepare(payload);
-      if (roomAudio !== current || !sameRoomQuestion(next)) return;
-      if (audio.context?.state === 'suspended') {
-        roomNeedsGesture.value = true;
-        roomAudio.status = 'awaiting-gesture';
-        return;
-      }
-      roomAudio.status = 'prepared';
-      await announceRoomReady(next);
-      // The server starts the shared round only after every player is ready.
-      // Do not let the first client hear the question before that barrier.
-      if (roomState.value?.round === next.round && roomState.value.phase === 'playing') {
-        await playPreparedRoomRound(roomState.value);
-      }
+      await prepareMedia(next, payload, current);
     } catch {
       if (roomAudio !== current || !sameRoomQuestion(next)) return;
       roomAudio.status = 'error';
@@ -336,26 +334,13 @@ export function createRoomController({
     const previous = roomState.value;
     if (!previous || next.code !== previous.code || next.version < previous.version) return;
     observeClock(next);
-    const prevRound = previous.round;
     const roleChanged = previous.lanes.find(p => p.id === previous.clientId)?.role !== next.lanes.find(p => p.id === next.clientId)?.role;
     if (roleChanged) resetRound();
     roomState.value = next;
     recordVisits(next);
-    if (next.status === 'running' && next.question && (next.round !== prevRound || next.question.questionId !== previous.question?.questionId)) {
-      roomPending.value = false;
-      blindQuery.value = '';
-      blindOpen.value = false;
-      void prepareRoomRound(next);
-    } else if (next.status === 'running' && next.question) {
-      // Shared start/reconnect update: only a server-issued deadline can
-      // start the clock.  Never infer it from receipt time.
-      if (sameRoomQuestion(next) && roomAudio.status === 'ready' && next.question.deadlineAt) {
-        startRoomCountdown(next);
-      } else if (sameRoomQuestion(next) && roomAudio.status === 'prepared' && next.phase === 'playing') {
-        void playPreparedRoomRound(next);
-      } else if (!sameRoomQuestion(next)) {
-        void prepareRoomRound(next);
-      }
+    if (next.status === 'running' && next.question) {
+      if (!sameRoomQuestion(next)) void prepareRoomRound(next);
+      else if (next.phase === 'playing') void playPreparedRoomRound(next);
     } else if (next.status === 'finished' && previous.status !== 'finished') {
       resetRound();
       if (!next.finishReason) {
@@ -373,7 +358,6 @@ export function createRoomController({
         } else finish();
       }
     }
-    if (next.phase === 'playing' && (previous.phase !== 'playing' || next.round !== prevRound)) startRoomCountdown(next);
   }
 
   function finishElapsed() {
@@ -410,7 +394,6 @@ export function createRoomController({
     roomPending.value = false;
     screen.value = 'room';
     if (room.status === 'running' && room.question) void prepareRoomRound(room);
-    if (room.phase === 'playing') startRoomCountdown(room);
     unsubscribeRoom?.();
     const ticket = roomRequest;
     unsubscribeRoom = api.subscribeRoom({
@@ -527,7 +510,7 @@ export function createRoomController({
   }
 
   async function submitRoomAnswer(answers) {
-    if (!roomLive.value || !roomRemainingSec.value || !roomState.value?.question || roomState.value.phase !== 'playing' || roomSubmitted.value) return;
+    if (!roomCanAnswer.value) return;
     const question = roomAudio;
     roomPending.value = true;
 
@@ -637,6 +620,7 @@ export function createRoomController({
   }
 
   return {
+    roomCanAnswer,
     armFinish, finishElapsed, roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname,

@@ -273,32 +273,21 @@ function createRooms({ store, guard, now }) {
 
   function startPrepared(room) {
     if (room.phase !== 'preparing') return;
-    const lineup = players(room);
-    // In a duel a missing track must not give the other player a free round.
     const racers = humans(room);
-    if (racers.length === 2 && racers.some(p => p.mediaFailed || !p.mediaReady || !guard.prepared(p.round))) {
+    if (racers.some(p => p.mediaFailed || !p.mediaReady || !guard.prepared(p.round))) {
       return redraw(room);
     }
     // Give every prepared client the same future playback instant, including
     // the client whose ready request completed the group.
     const at = Math.max(now() + startLeadMs, room.revealUntil || 0);
     room.startAt = at;
-    for (const person of lineup) {
-      if (person.bot) continue;
-      if (person.mediaReady && guard.prepared(person.round)) guard.activatePrepared(person.round, at);
-      else if (!person.mediaFailed) {
-        person.mediaFailed = true;
-        person.result = { correct: false, elapsedMs: 0, rejection: 'audio_unavailable', answers: [], timedOut: false };
-      }
-    }
+    for (const person of racers) guard.activatePrepared(person.round, at);
     for (const person of room.members.values()) {
       if (person.role === 'spectator' && person.round) guard.activate(person.round, at);
     }
     room.phase = 'playing';
-    const active = lineup.filter(person => !person.bot && !person.result && person.round.issuedAt !== null);
-    room.deadline = active.length ? Math.max(...active.map(person => person.round.public.deadlineAt)) : now();
-    if (humans(room).every(person => person.result)) settle(room);
-    else publish(room);
+    room.deadline = racers[0].round.public.deadlineAt;
+    publish(room);
   }
 
   function finish(room, winner) {

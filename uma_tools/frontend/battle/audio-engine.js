@@ -292,6 +292,21 @@ export class BattleAudioEngine {
     return this.playing?.beat?.();
   }
 
+  // Scheduling a source is not playback. Keep the answer panel closed until
+  // the audio clock crosses the scheduled start, even after a reconnect.
+  async playPrepared(clip, delaySec) {
+    const context = this.ensureContext();
+    const pending = this.play({ ...clip, prepared: true, startAt: context.currentTime + delaySec });
+    const revision = this.revision;
+    const playback = await pending;
+    if (!playback) return null;
+    while (revision === this.revision && context.currentTime < playback.startsAt) {
+      if (context.state !== 'running') throw new DOMException('需要恢复播放', 'NotAllowedError');
+      await new Promise(resolve => setTimeout(resolve, Math.max(4, (playback.startsAt - context.currentTime) * 1000)));
+    }
+    return revision === this.revision ? playback : null;
+  }
+
   async play({ tempo, tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false,
     playToEnd = false, startSec = 0, expectedDuration, onProgress, onError } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');

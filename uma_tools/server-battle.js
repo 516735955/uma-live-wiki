@@ -286,9 +286,7 @@ function createService(options) {
       if (run.done) recordScore(run);
       return { ...runView(run), replayed: true, lastResult: run.lastAnswer.result ?? run.lastResult };
     }
-    // Compatibility for clients predating /solo/ready: a dormant prefetched
-    // round may be submitted directly. New clients always activate explicitly.
-    if (run.round.issuedAt === null) guard.activate(run.round);
+    if (run.round.issuedAt === null || run.round.issuedAt > now()) fail(409, 'round_not_running');
     const { id, correct } = run.round.question;
     const result = guard.submit(run.round, input, owner, run, row => {
       if (!run.practice && owner.accountId && run.owner.accountId === owner.accountId && !row.rejection) {
@@ -365,9 +363,10 @@ function createService(options) {
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
     if (!run.practice) {
       run.readyProtocol = true;
-      guard.ready(run.round, { clock: 'ready' });
+      // Leave time for the ready acknowledgement and Web Audio scheduling.
+      guard.ready(run.round, { clock: 'ready' }, now() + 150);
     }
-    return runView(run);
+    return { ...runView(run), serverTime: now() };
   }
 
   function skipSolo(input, owner) {
@@ -376,6 +375,7 @@ function createService(options) {
       return runView(run);
     }
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
+    if (run.readyProtocol && run.round.issuedAt !== null) fail(409, 'round_not_running');
     // Skipping is scoped to the current round. A run may recover from a
     // transient media failure on every later round, but repeated retries for
     // one broken round remain bounded.

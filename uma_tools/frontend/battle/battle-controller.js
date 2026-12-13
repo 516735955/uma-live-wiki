@@ -141,6 +141,9 @@ export function useBattleController(root) {
   const totalAnswerSec = ref(10);
   const listenProgress = ref(0);
   const audioLoading = ref(false);
+  const soloCanAnswer = computed(() => !busy.value && ['listen', 'answer'].includes(phase.value) &&
+    (run.value?.practice || (remainingSec.value > 0 &&
+      (totalAnswerSec.value - remainingSec.value) * 1000 >= (displayQuestion.value?.minimumAnswerMs || 0))));
   const audioProgress = ref(0);
   const needsPlaybackGesture = ref(false);
   const audioEnded = ref(false);
@@ -271,6 +274,7 @@ export function useBattleController(root) {
     screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
   });
   const {
+    roomCanAnswer,
     roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname,
@@ -970,6 +974,7 @@ export function useBattleController(root) {
       }
       restoredStart = null;
       run.value = data;
+      phase.value = 'prepare';
       displayQuestion.value = data.question;
       roundHistory.value = [];
       rememberSolo();
@@ -1073,35 +1078,36 @@ export function useBattleController(root) {
         }
         preparingMedia = true;
         const clip = questionAudio(question, config);
+        const images = prepareChoiceImages(question, config);
         if (clip.playToEnd) {
-          void prepareChoiceImages(question, config).catch(() => {});
+          await images;
+          if (!active()) return;
           const playback = await playPracticeAudio(clip, active);
           if (playback) break;
           continue;
         }
-        void prepareChoiceImages(question, config).catch(() => {});
-        await audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; });
+        await Promise.all([images, audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; })]);
         if (!active()) return;
         preparingMedia = false;
+        if (audio.context.state !== 'running') throw new DOMException('需要恢复播放', 'NotAllowedError');
         const ready = await api.readySolo(round);
         if (!active()) return;
         Object.assign(question, ready.question);
-        resumedAt ??= performance.now();
-        const elapsedSec = Math.max(0, (performance.now() - resumedAt) / 1000);
+        resumedAt = Number.isFinite(ready.clockOffset) ? question.issuedAt - ready.clockOffset : resumedAt ?? performance.now();
+        const elapsedSec = (performance.now() - resumedAt) / 1000;
         if (elapsedSec >= config.timeLimit) {
           audioEnded.value = true;
           break;
         }
-        const playback = await audio.play({
-          ...clip, elapsedSec,
-          prepared: true,
+        const playback = await audio.playPrepared({
+          ...clip,
           onEnded: () => {
             if (seq !== playSeq || phase.value === 'reveal') return;
             audioEnded.value = true;
             if (phase.value === 'listen') phase.value = 'answer';
             visualizer?.updateState({ active: false, phase: 'answer' });
           },
-        });
+        }, -elapsedSec);
         if (playback) break;
       } catch (error) {
         if (!active()) return;
@@ -1267,7 +1273,7 @@ export function useBattleController(root) {
   }
 
   function toggleOption(optionId) {
-    if (audioLoading.value || busy.value || !['listen', 'answer'].includes(phase.value)) return;
+    if (!soloCanAnswer.value) return;
     const need = displayQuestion.value?.answerCount || 1;
     if (need === 1) {
       selectedIds.value = [optionId];
@@ -1287,7 +1293,7 @@ export function useBattleController(root) {
   });
 
   function pickBlindCandidate(cand) {
-    if (!cand) return;
+    if (!cand || (screen.value === 'room' ? !roomCanAnswer.value : !soloCanAnswer.value)) return;
     blindOpen.value = false;
     blindQuery.value = '';
     blindCursor.value = 0;
@@ -1300,7 +1306,7 @@ export function useBattleController(root) {
   }
 
   function onBlindKeydown(e) {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.isComposing || e.keyCode === 229 || e.repeat) return;
     const list = blindCandidates.value;
     if (e.key === 'Escape') { blindOpen.value = false; return; }
     if (e.key === 'ArrowDown' && list.length) {
@@ -1636,7 +1642,7 @@ export function useBattleController(root) {
   }
 
   function onKeydown(e) {
-    if (e.isComposing || e.keyCode === 229) return;
+    if (e.isComposing || e.keyCode === 229 || e.repeat) return;
     if (nicknamePrompt.value && e.key === 'Escape') { closeNicknameModal(); return; }
     if (e.target?.closest?.('input, textarea, select, button, a, [contenteditable="true"]')) return;
     if (screen.value !== 'arena') return;
@@ -1728,8 +1734,9 @@ export function useBattleController(root) {
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
-    audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary,
+    audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary, soloCanAnswer, roomCanAnswer,
     roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
+    roomNeedsGesture, resumeRoomAudio,
     roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,
