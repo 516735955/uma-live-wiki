@@ -281,10 +281,6 @@ function createGuard({ now, audit }) {
   }
 
   function activate(round, at = now()) {
-    return activateAt(round, at);
-  }
-
-  function activateAt(round, at) {
     round.issuedAt = at;
     for (const key of round.capabilities.values()) {
       const grant = capabilities.get(key);
@@ -300,31 +296,16 @@ function createGuard({ now, audit }) {
 
   function prepared(round) {
     if (!round || round.consumed || round.issuedAt !== null) return false;
-    const required = [...round.capabilities.values()]
-      .map(key => capabilities.get(key))
-      .filter(grant => grant && grant.required !== null);
-    return required.length > 0 && required.every(grant => grant.prefetched);
-  }
-
-  function ready(round, input = {}, startAt = now()) {
-    if (!round || round.consumed || round.issuedAt !== null) return round;
-    if (input.clock !== 'ready') fail(400, 'round_not_ready');
-    return activatePrepared(round, startAt);
+    return round.question.picked.length > 0 && round.question.picked.every((_, index) =>
+      capabilities.get(round.capabilities.get(index))?.prefetched);
   }
 
   function activatePrepared(round, at) {
     if (!prepared(round)) fail(409, 'media_not_ready');
-    const required = [...round.capabilities.values()]
-      .map(key => capabilities.get(key))
-      .filter(grant => grant && grant.required !== null);
-    // The ready edge is the authoritative listening anchor.  This avoids
-    // counting a background prefetch as elapsed play time while still making
-    // all comparison tracks share one absolute start instant.
-    for (const grant of required) {
-      if (!round.anchors.has(grant.required)) round.anchors.set(grant.required, at);
-    }
+    // All required vocals share the scheduled start, independent of download order.
+    round.question.picked.forEach((_, index) => round.anchors.set(index, at));
     round.public.minimumAnswerMs = minimumAnswerMs;
-    return activateAt(round, at);
+    return activate(round, at);
   }
 
   function revoke(round) {
@@ -484,7 +465,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { refreshMedia, issue, activate, activatePrepared, prepared, ready, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
+  return { refreshMedia, issue, activate, activatePrepared, prepared, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
 }
 
 module.exports = { commonWindows, playbackWindow, createGuard, createDeck, shuffle, randomId, answerLimit };

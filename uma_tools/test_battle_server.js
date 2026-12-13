@@ -150,7 +150,7 @@ function assertPublic(question, count, blind = false) {
   for (const token of question.audioTokens) assert.match(token, /^[\w-]{24}\.[\w-]{43}$/);
   assert.equal(question.audioToken, question.audioTokens[0]);
   const fields = ['questionId', 'roundNonce', 'options', 'answerCount', 'audioToken', 'audioTokens',
-    'startSec', 'durationSec', 'issuedAt', 'deadlineAt', 'answerLimitSec'];
+    'startSec', 'durationSec', 'answerLimitSec'];
   if (question.okeToken) fields.push('okeToken');
   assert.deepEqual(Object.keys(question).sort(), fields.sort());
   for (const option of question.options) assert.deepEqual(Object.keys(option).sort(),
@@ -159,6 +159,18 @@ function assertPublic(question, count, blind = false) {
 
 async function identify(who, question) {
   return Promise.all(question.audioTokens.map(async tok => (await who.audio(tok)).bytes.toString().split(':')[0]));
+}
+
+async function readySolo(who, run) {
+  const state = await who.request('solo/ready', { runId: run.runId, ...payload(run.question, []) });
+  tick(state.question.issuedAt - state.serverTime);
+  run.question = state.question;
+}
+
+async function listen(who, run) {
+  const answers = await identify(who, run.question);
+  await readySolo(who, run);
+  return answers;
 }
 
 const opposite = id => id[0] + (Number(id[1]) % 4 + 1);
@@ -306,7 +318,7 @@ async function testRoutesAndPools(recordedSongs) {
   const run = await who.request('solo/start', { mode: 'song' });
   assert.equal(run.lastResult, null);
   assert.deepEqual(run.question.options.toSorted((a, b) => a.id.localeCompare(b.id)), boot.pools.song.answers);
-  const answers = await identify(who, run.question);
+  const answers = await listen(who, run);
   tick();
   const { lastResult } = await soloAnswer(who, run, answers);
   const suffix = answers[0].slice(1);
@@ -391,7 +403,7 @@ async function testSolo() {
       assert.equal(run.question.roundNonce, round);
       assert.ok(run.question.startSec >= 4 && run.question.startSec <= 27);
       starts.add(run.question.startSec);
-      const answers = await identify(who, run.question);
+      const answers = await listen(who, run);
       tick();
       run = await soloAnswer(who, run, answers);
       assert.equal(run.lastResult.correct, true);
@@ -418,7 +430,7 @@ async function testSolo() {
     assertPublic(run.question, 1, true);
     assert.equal(run.question.answerLimitSec, 15);
     for (let round = 0; round <= lives; round++) {
-      const answers = await identify(who, run.question);
+      const answers = await listen(who, run);
       tick();
       run = await soloAnswer(who, run, round ? [opposite(answers[0])] : answers);
       if (!round) {
@@ -445,6 +457,7 @@ async function testSolo() {
     assertPublic(chorus.question, 2);
     assert.ok([[5, 15], [30, 39]].some(([begin, end]) => chorus.question.startSec >= begin && chorus.question.startSec < end));
     assert.ok(chorus.question.okeToken);
+    const answers = await listen(who, chorus);
     if (!round) {
       const request = { runId: chorus.runId, ...payload(chorus.question, []), track: 'all' };
       for (let i = 0; i < 2; i++) {
@@ -461,7 +474,6 @@ async function testSolo() {
     const options = chorus.question.options;
     // Choice rounds must be drawn from a four-way common audible window.
     assert.equal(options.length, 4);
-    const answers = await identify(who, chorus.question);
     tick();
     chorus = await soloAnswer(who, chorus, [...answers].reverse());
     const { compareOptions, characters, relations, label, av, main, sub, ...detail } = chorus.lastResult.detail;
@@ -558,8 +570,8 @@ async function testVoiceTiming() {
   for (const timeLimit of [2, 5, 10]) {
     const run = await who.request('solo/start', { mode: 'chara-voice', play: 'challenge', answerMode: 'blind', timeLimit });
     assert.equal(run.question.answerLimitSec, timeLimit + 10);
+    const answers = await listen(who, run);
     assert.equal(run.question.deadlineAt - run.question.issuedAt, (timeLimit + 10) * 1000 + 750);
-    const answers = await identify(who, run.question);
     const duration = [2, 5, 10, 16][Number(answers[0][1]) - 1];
     assert.ok(duration > timeLimit);
     assert.ok(run.question.startSec >= 0 && run.question.startSec <= duration - timeLimit);
@@ -572,7 +584,7 @@ async function testVoiceTiming() {
     await who.request('solo/finish', { runId: run.runId, abandon: true });
   }
   const late = await who.request('solo/start', { mode: 'chara-voice', answerMode: 'blind', timeLimit: 2 });
-  await identify(who, late.question);
+  await listen(who, late);
   tick(12_751);
   assert.equal((await soloAnswer(who, late, [])).lastResult.timedOut, true);
   await who.request('solo/finish', { runId: late.runId, abandon: true });
@@ -581,6 +593,12 @@ async function testVoiceTiming() {
 async function testGuard() {
   tick(130_000);
   const who = client(), outsider = client();
+  const practice = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 0 });
+  const absent = await soloAnswer(who, practice, [practice.question.options[0].id]);
+  assert.equal(absent.lastResult.rejection, 'audio_required');
+  assert.equal(absent.lastResult.expected, undefined);
+  assert.equal(absent.lastResult.detail, undefined);
+  await who.request('solo/finish', { runId: practice.runId, abandon: true });
   let run = await who.request('solo/start', { mode: 'chara-solo', timeLimit: 2 });
   assertPublic(run.question, 1);
   assert.equal(run.ranked, false);
@@ -588,26 +606,25 @@ async function testGuard() {
   const fake = token.slice(0, -1) + (token.endsWith('A') ? 'B' : 'A');
   assert.equal(JSON.parse((await who.audio(fake, {}, 403)).bytes).error, 'invalid_audio_token');
   await outsider.audio(token, {}, 403);
-  const absent = await soloAnswer(who, run, [run.question.options[0].id]);
-  assert.equal(absent.lastResult.rejection, 'audio_required');
-  assert.equal(absent.lastResult.expected, undefined);
-  assert.equal(absent.lastResult.detail, undefined);
-  assert.equal(absent.ranked, false);
-  const sample = await who.audio(absent.question.audioToken, { Range: 'bytes=0-1' }, 206);
+  await soloAnswer(who, run, [run.question.options[0].id], 409);
+  const sample = await who.audio(token, { Range: 'bytes=0-1' }, 206);
   assert.match(sample.res.headers.get('content-range'), /^bytes 0-1\/\d+$/);
-  await who.audio(absent.question.audioToken, {}, 403);
+  await readySolo(who, run);
+  await who.audio(token, {}, 204, '&play=1&buffered=1');
+  await who.audio(token, {}, 403);
   tick(179);
-  const fast = await soloAnswer(who, absent, [sample.bytes.toString()]);
+  const fast = await soloAnswer(who, run, [sample.bytes.toString()]);
   assert.equal(fast.lastResult.rejection, 'answer_too_fast');
   assert.equal(fast.lastResult.correct, false);
   assert.equal(fast.lastResult.expected[0].id, sample.bytes.toString());
   assert.ok(fast.lastResult.detail);
   const replayFast = await who.request('solo/replay', {
-    runId: fast.runId, questionId: absent.question.questionId, roundNonce: absent.question.roundNonce,
+    runId: fast.runId, questionId: run.question.questionId, roundNonce: run.question.roundNonce,
   });
   await who.audio(replayFast.audioToken);
-  const replay = await soloAnswer(who, absent, [sample.bytes.toString()]);
+  const replay = await soloAnswer(who, run, [sample.bytes.toString()]);
   assert.equal(replay.replayed, true);
+  await listen(who, fast);
   const renewal = { runId: fast.runId, ...payload(fast.question, []), track: 0 };
   const refreshed = await who.request('stream/token', renewal);
   await who.audio(fast.question.audioToken, {}, 403);
@@ -619,6 +636,7 @@ async function testGuard() {
   tick(2751);
   const late = await soloAnswer(who, fast, valid);
   assert.equal(late.lastResult.rejection, 'answer_late');
+  await listen(who, late);
   tick(120_001);
   await who.audio(late.question.audioToken, {}, 403);
   run = await soloAnswer(who, late, []);
@@ -638,7 +656,7 @@ async function testGuard() {
 
   let bot = await who.request('solo/start', { mode: 'chara-voice' });
   for (let round = 0; round < 10; round++) {
-    const answers = await identify(who, bot.question);
+    const answers = await listen(who, bot);
     tick(200);
     bot = await soloAnswer(who, bot, answers);
   }
@@ -680,7 +698,7 @@ function testSharedReadyAnchor() {
   const soloOwner = { key: 'solo', ip: 'local' };
   const solo = guard.issue(question, config, soloOwner, 2, true);
   guard.claim(solo.public.audioToken, soloOwner, { prefetch: true }).onFirstByte();
-  guard.ready(solo, { clock: 'ready' });
+  guard.activatePrepared(solo, at);
   at += 700;
   const answer = guard.submit(solo, { questionId: question.id, roundNonce: 2, answers: ['c1'] }, soloOwner);
   assert.equal(answer.correct, true);
@@ -746,6 +764,9 @@ async function testRace() {
       assert.equal(state.question.startSec, second.question.startSec);
       const firstAnswers = await identify(host, state.question);
       const secondAnswers = await identify(guest, second.question);
+      await action(host, room.code, 'media-ready', payload(state.question, []));
+      const live = await action(guest, room.code, 'media-ready', payload(second.question, []));
+      tick(live.startAt - live.serverTime);
       tick(500);
       const pending = await submit(host, state, firstAnswers);
       assert.equal(pending.lastRound?.round ?? 0, round - 1);
@@ -813,21 +834,21 @@ async function testPrefetch() {
   await who.audio(next, {}, 409, '&play=1&buffered=1');
   const cached = await who.audio(next, {}, 200, '&prefetch=1');
   assert.equal((await who.audio(run.nextPrefetch.okeToken, {}, 200, '&prefetch=1')).bytes.toString(), 'accompaniment');
-  const current = await identify(who, run.question);
+  const current = await listen(who, run);
   tick();
   run = await soloAnswer(who, run, current);
   assert.equal(run.question.audioToken, next);
   const skipped = run.nextPrefetch.audioTokens[0];
   await who.audio(skipped, {}, 200, '&prefetch=1');
   tick(3000);
+  await readySolo(who, run);
   await who.audio(next, {}, 204, '&play=1&buffered=1');
   tick();
   run = await soloAnswer(who, run, [cached.bytes.toString().split(':')[0]]);
   assert.equal(run.lastResult.correct, true);
   assert.equal(run.lastResult.elapsedMs, 600);
   assert.equal(run.question.audioToken, skipped);
-  run = await soloAnswer(who, run, [run.question.options[0].id]);
-  assert.equal(run.lastResult.rejection, 'audio_required');
+  await soloAnswer(who, run, [run.question.options[0].id], 409);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
 }
 
@@ -965,12 +986,15 @@ async function testInvitedBot() {
   room = await action(host, room.code, 'start', {});
   await botAction(host, 'remove-bot', 409);
   const hostAnswer = await identify(host, room.question);
-  tick(800);
+  const live = await action(host, room.code, 'media-ready', payload(room.question, []));
+  tick(live.startAt - live.serverTime + 800);
   const settled = await action(host, room.code, 'submit', payload(room.question, hostAnswer));
   assert.equal(settled.lastRound.outcomes.length, 2);
   const botResult = settled.lastRound.outcomes.find(item => item.id === settled.lanes.find(lane => lane.isBot).id);
   assert.ok(botResult.elapsedMs >= 6800 && botResult.elapsedMs <= 9200);
-  tick(11_000);
+  await identify(host, settled.question);
+  const next = await action(host, room.code, 'media-ready', payload(settled.question, []));
+  tick(next.startAt - next.serverTime + 11_000);
   const timedOut = await host.request('room?room=' + room.code);
   assert.equal(timedOut.lastRound.round, 2);
   assert.equal(timedOut.lastRound.outcomes.filter(item => item.timedOut).length, 1);

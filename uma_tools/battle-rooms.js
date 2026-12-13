@@ -237,7 +237,7 @@ function createRooms({ store, guard, now }) {
     publish(room);
   }
 
-  function start(room, input = {}) {
+  function start(room) {
     const lineup = players(room);
     if (lineup.length < 2) fail(409, 'not_enough_players');
     if (lineup.some(person => person.id !== room.members.get(room.host)?.id && !person.ready)) fail(409, 'players_not_ready');
@@ -249,11 +249,10 @@ function createRooms({ store, guard, now }) {
       if (member.role === 'spectator') recordSpectator(room, member.owner);
     }
     room.status = 'running';
-    room.readyProtocol = input.clock === 'ready';
-    nextRound(room, room.readyProtocol);
+    nextRound(room);
   }
 
-  function nextRound(room, preparing = room.readyProtocol === true) {
+  function nextRound(room) {
     const question = room.deck();
     room.question = question;
     room.index++;
@@ -262,12 +261,11 @@ function createRooms({ store, guard, now }) {
       person.result = null;
       person.mediaReady = person.bot;
       person.mediaFailed = false;
-      person.round = person.bot ? null : guard.issue(question, room.config, person.owner, room.index, preparing);
+      person.round = person.bot ? null : guard.issue(question, room.config, person.owner, room.index, true);
     }
-    room.phase = preparing ? 'preparing' : 'playing';
-    room.prepareDeadline = preparing ? now() + prepareWaitMs : null;
-    room.deadline = preparing ? null : Math.max(...players(room).filter(person => !person.bot)
-      .map(person => person.round.public.deadlineAt));
+    room.phase = 'preparing';
+    room.prepareDeadline = now() + prepareWaitMs;
+    room.deadline = null;
     publish(room);
   }
 
@@ -319,7 +317,7 @@ function createRooms({ store, guard, now }) {
       return publish(room);
     }
     room.index--;
-    return nextRound(room, room.readyProtocol === true);
+    return nextRound(room);
   }
 
   function settle(room) {
@@ -362,8 +360,8 @@ function createRooms({ store, guard, now }) {
     });
     room.lastRound = { round: room.index, options: room.question.options?.map(({id,label}) => ({id,label})), expected: room.question.correct, detail: historyDetail, outcomes };
     room.history.push(room.lastRound);
-    if (room.readyProtocol) room.revealUntil = now() + revealMs;
-    if (room.index < room.config.count) return nextRound(room, room.readyProtocol === true);
+    room.revealUntil = now() + revealMs;
+    if (room.index < room.config.count) return nextRound(room);
     const [first, second] = lineup.sort((a, b) => b.meters - a.meters);
     finish(room, first && first.meters !== second?.meters ? first.id : null);
     publish(room);
@@ -453,7 +451,7 @@ function createRooms({ store, guard, now }) {
           for (const person of players(room)) person.ready = Boolean(person.bot);
         } else if (input.action === 'start') {
           if (!isHost) fail(403, 'host_required');
-          start(room, input);
+          start(room);
           return snapshot(room, owner);
         } else if (input.action === 'spectate') {
           if (typeof input.spectator !== 'boolean') fail(400, 'invalid_role');

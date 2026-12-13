@@ -219,9 +219,8 @@ function createService(options) {
   }
   const runs = new Map();
 
-  function next(run, activate = true) {
-    run.round = run.prefetch ? (activate ? guard.activate(run.prefetch) : run.prefetch) :
-      guard.issue(run.deck(), run.config, run.owner, run.played + 1, !activate);
+  function next(run) {
+    run.round = run.prefetch ?? guard.issue(run.deck(), run.config, run.owner, run.played + 1, !run.practice);
     const hasNext = !run.practice && (run.lives !== null || run.played + 1 < run.config.count);
     run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
   }
@@ -264,10 +263,9 @@ function createService(options) {
     const ranked = eligible && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
-      name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now(),
-      readyProtocol: !practice && input.clock === 'ready' };
+      name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now() };
     if (eligible && !ranked) guard.flag(owner, 'multi_session_rate');
-    next(run, !run.readyProtocol);
+    next(run);
     runs.set(run.id, run);
     return runView(run);
   }
@@ -324,7 +322,7 @@ function createService(options) {
     (run.history ??= []).push({ ...run.lastResult, index: run.played, options: run.round.question.options?.map(({ id, label }) => ({ id, label })) });
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
-    else next(run, !run.readyProtocol);
+    else next(run);
     return runView(run);
   }
 
@@ -361,11 +359,8 @@ function createService(options) {
   function readySolo(input, owner) {
     const run = soloRun(input, owner);
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
-    if (!run.practice) {
-      run.readyProtocol = true;
-      // Leave time for the ready acknowledgement and Web Audio scheduling.
-      guard.ready(run.round, { clock: 'ready' }, now() + 150);
-    }
+    // Leave time for the ready acknowledgement and Web Audio scheduling.
+    if (!run.practice && run.round.issuedAt === null) guard.activatePrepared(run.round, now() + 150);
     return { ...runView(run), serverTime: now() };
   }
 
@@ -375,7 +370,7 @@ function createService(options) {
       return runView(run);
     }
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
-    if (run.readyProtocol && run.round.issuedAt !== null) fail(409, 'round_not_running');
+    if (!run.practice && run.round.issuedAt !== null) fail(409, 'round_not_running');
     // Skipping is scoped to the current round. A run may recover from a
     // transient media failure on every later round, but repeated retries for
     // one broken round remain bounded.
@@ -387,7 +382,7 @@ function createService(options) {
     if (run.mediaSkips > 3) fail(429, 'rate_limited');
     run.lastSkip = { questionId: input.questionId, roundNonce: input.roundNonce };
     guard.revoke(run.round);
-    next(run, !run.readyProtocol);
+    next(run);
     return runView(run);
   }
 
