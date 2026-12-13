@@ -193,7 +193,7 @@ async function main() {
   const portraitMissing = Object.keys(portraits).filter(id => allowPlayable.has(id) && !published.portraits?.[id]).length;
   const liveMissing = allow.liveIds.filter(id => !liveRows.some(row => String(row.live_id) === String(id))).length;
   const songMissing = allow.songIds.filter(id => !Object.hasOwn(songIndex.tracks || {}, String(id))).length;
-  const voiceMissing = Math.max(0, allow.voiceCount || 0);
+  const voiceMissing = Math.max(0, (allow.voiceCount || 0) - voiceRows.length);
   const liveIds = new Set(read(path.join(DATA, 'solo_manifest.json')).songs.map(row => String(row.live_id)));
   for (const stub of live.songs) if (!liveIds.has(String(stub.musicId))) outside.push({ kind: 'live', id: String(stub.musicId), reason: 'not-in-frozen-live-set' });
   report.missing = missingModels + portraitMissing + liveMissing + songMissing + voiceMissing;
