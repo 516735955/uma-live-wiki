@@ -211,7 +211,6 @@ export const component = {
         </span>
         <span v-if="screen === 'arena' && run?.practice" class="bg-practice-pill">不计时练习</span>
         <span v-if="screen === 'arena' && run?.config?.play === 'race'" class="bg-chorus-tag num">选2人 {{ selectedIds.length }}/2</span>
-        <span v-if="screen === 'arena' && run?.livesLeft !== null" class="bg-lives-tag num">生命 {{ run.livesLeft > 0 ? '♥'.repeat(run.livesLeft) : '0' }}</span>
       </div>
     </div>
 
@@ -222,6 +221,17 @@ export const component = {
       <button type="button" :class="{ active: tab === 'achievements' }" @click="tab = 'achievements'">荣誉展台</button>
     </nav>
 
+    <div v-if="screen === 'arena' && run?.config.play === 'challenge'" class="bg-life-meter num"
+      :class="{last:run.livesLeft === 1, out:run.livesLeft === 0}" role="status"
+      :aria-label="'剩余生命 ' + run.livesLeft + '，共 ' + run.config.lives + ' 条'">
+      <span class="bg-hearts" aria-hidden="true">
+        <svg v-for="n in run.config.lives" :key="n" viewBox="0 0 24 24" :class="{spent:n > run.livesLeft}">
+          <path d="M12 21C10 19.3 2 13.5 2 7.9 2 2.6 8.6 1 12 5.6 15.4 1 22 2.6 22 7.9 22 13.5 14 19.3 12 21Z"/>
+          <path v-if="n <= run.livesLeft" class="shine" d="M5.2 8.2Q5.3 5.9 7.7 5.8"/>
+        </svg>
+      </span>
+      <strong :key="run.livesLeft">{{ run.livesLeft }}</strong><span>/ {{ run.config.lives }}</span>
+    </div>
     <div class="bg-top-right">
       <div v-if="screen === 'arena' && run" class="bg-hud-scores">
         <div class="bg-stat-box"><span>得分</span><strong class="num">{{ run.score }}</strong></div>

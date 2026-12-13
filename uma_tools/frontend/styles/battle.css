@@ -235,8 +235,51 @@ html[data-theme="dark"] .bg-app { --accent-ink: #8bdcef; }
   white-space: nowrap;
 }
 
-.bg-chorus-tag,
-.bg-lives-tag {
+.bg-life-meter {
+  --life: #e32f5a;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 15px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--life) 10%, var(--bg-card-solid));
+  border: 1px solid color-mix(in srgb, var(--life) 32%, transparent);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+html[data-theme="dark"] .bg-life-meter { --life: #ff6582; }
+.bg-life-meter strong { font-size: 25px; color: var(--ink-1); }
+.bg-hearts { display: flex; gap: 2px; margin-right: 5px; }
+.bg-hearts svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--life);
+  stroke: var(--life);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  transition: fill .24s, stroke .24s;
+}
+.bg-hearts svg.spent { fill: transparent; stroke: var(--ink-2); opacity: .48; }
+.bg-hearts .shine { fill: none; stroke: white; opacity: .8; }
+.bg-life-meter.last { border-color: var(--life); }
+.bg-life-meter.last strong { color: var(--life); }
+.bg-life-meter.out { background: var(--bg-card-2); border-color: var(--edge); }
+@media (prefers-reduced-motion: no-preference) {
+  .bg-life-meter strong { animation: life-count .32s ease-out; }
+  @keyframes life-count { 35% { transform: scale(1.24); color: var(--life); } }
+}
+@media (max-width: 1024px) {
+  .bg-life-meter { gap: 3px; padding: 3px 9px; font-size: 16px; border-radius: 13px; }
+  .bg-hearts { gap: 1px; margin-right: 2px; }
+  .bg-hearts svg { width: 21px; height: 21px; }
+  .bg-life-meter strong { font-size: 22px; }
+  .bg-app.is-arena .bg-topbar:has(.bg-life-meter) { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
+
+.bg-chorus-tag {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--bg-card-2);
