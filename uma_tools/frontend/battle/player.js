@@ -6,8 +6,8 @@ const game = '托雷纳听音挑战';
 export function titleOf(cfg, omitMode=false) {
   if (!cfg) return game;
   const mode = { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
-  const play = { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
-  return [!omitMode && mode, play, cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':'四选一'].filter(Boolean).join(' ');
+  const play = cfg.play === 'room' ? '冲线赛' : { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
+  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':'四选一'].filter(Boolean).join(' ');
 }
 
 export function usePlayer(c, api) {
@@ -37,7 +37,7 @@ export function usePlayer(c, api) {
       void api.request('timing', { body: { step:last, ms } }).catch(() => {});
   });
   const wait = computed(() => Boolean(activity.value && activity.value !== 'stage' &&
-    (activity.value !== 'room' || !c.roomReveal.value)));
+    !['clip','room','lobby'].includes(activity.value)));
   watch(wait, loading => {
     clearTimeout(timer);
     showWait.value = false;
@@ -71,10 +71,12 @@ export function usePlayer(c, api) {
   const roster = computed(() => {
     const source = panel.value === 'guestFavorite'
       ? (c.favoriteCharacters?.value || c.showcaseCharacters.value) : c.showcaseCharacters.value;
-    return source.filter(id => {
+    const q = search.value.trim();
+    if (!q) return source;
+    return source.map(id => {
       const a = c.charInfo(id);
-      return [id,a?.zh,a?.ja,a?.en].some(t => String(t??'').toLowerCase().includes(search.value.trim().toLowerCase()));
-    });
+      return { id, rank:c.searchRank(q, [id,a?.zh,a?.ja,a?.en,a?.aliases]) };
+    }).filter(item => item.rank < 4).sort((a,b) => a.rank-b.rank).map(item => item.id);
   });
   function art(id) {
     const role = c.charInfo(id) || c.charInfo('daringtact');
@@ -146,10 +148,16 @@ export function usePlayer(c, api) {
     return { kind:'room', config:room.config, lanes:room.lanes.filter(l=>l.role==='player').map(l=>({...l,mine:l.id===room.clientId,name:l.nickname||l.name})).sort((a,b)=>b.meters-a.meters),
       rounds:room.roundHistory.map(row=>row.outcomes.find(o=>o.id===room.clientId) || {}) };
   }
+  function place(lanes, lane) {
+    const position = lanes.filter(p => p.meters > lane.meters).length + 1;
+    return (lanes.filter(p => p.meters === lane.meters).length > 1 ? '并列' : '') + '第' + position + '名';
+  }
   function headline(row) {
-    if (row.kind==='room') return row.lanes[0]?.meters === row.lanes[1]?.meters ? '同着' :
-      row.lanes[0]?.mine ? '1着' : row.lanes[1]?.mine ? '2着' : '冲线赛';
-    return row.correct+'/'+row.played;
+    if (row.kind === 'room') {
+      const mine = row.lanes?.find(l => l.mine);
+      return mine ? place(row.lanes, mine) + ' · ' + mine.meters + 'm' : '冲线赛';
+    }
+    return row.config?.play === 'challenge' ? '答对 ' + row.correct + ' 题' : row.correct+'/'+row.played;
   }
   function date(ts) { return new Date(ts).toLocaleDateString('zh-CN'); }
   async function share(type,row) {
@@ -164,9 +172,9 @@ export function usePlayer(c, api) {
       badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score});
     if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,detail:row.target+' / '+row.target, rank:'/uma_tools/img/battle/cup.svg'});
     if(type==='invite') Object.assign(base,{title:'冲线赛',headline:row.code, sub:'房间号', invite:row.code,
-      detail:titleOf(row.config)+' '+row.config.count+'题'});
+      detail:titleOf({...row.config,play:'room'})});
     if(type==='match') {
-      if(row.kind==='room') Object.assign(base,{ title:'冲线赛',headline:headline(row),sub:titleOf(row.config),
+      if(row.kind==='room') Object.assign(base,{ title:'冲线赛',headline:headline(row),sub:titleOf({...row.config,play:'room'}),
         lanes:row.lanes,rounds:row.rounds });
       else Object.assign(base,{title:row.title || titleOf(row.config), headline:headline(row),
         sub:row.practice?'不计时练习':row.score+' 分',rank:row.rankIconUrl || (row.correctElapsedMs!=null && c.rankIconFor(rateListening({...row,...row.config}).level)),
@@ -180,5 +188,5 @@ export function usePlayer(c, api) {
   }
   return reactive({panel, account, oshi, colors, openCard, history, result, busy, failed, more, search, picture, badge,
     own, name, featured, roster, showWait, close, closePreview, art, badgeName, card, save, recent, detail,
-    titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
+    place, titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
 }

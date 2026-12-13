@@ -390,7 +390,7 @@ export function createRoomController({
   function recordVisits(room) {
     const lane = room.lanes.find(p => p.id === room.clientId);
     if (userIdentity.value.kind !== 'account' || !lane) return;
-    if (room.status === 'finished' && room.ranked && lastFinished !== room.matchId) {
+    if (room.status === 'finished' && !room.finishReason && room.ranked && lastFinished !== room.matchId) {
       lastFinished = room.matchId;
       void identity.flush();
     }
@@ -403,9 +403,11 @@ export function createRoomController({
     bestRoundTrip = Infinity;
     observeClock(room);
     roomState.value = room;
+    recovery.value = null;
     recordVisits(room);
     roomUrl(room.code);
     roomPending.value = false;
+    audio.setOkeVolume(0);
     screen.value = 'room';
     if (room.status === 'running' && room.question) void prepareRoomRound(room);
     unsubscribeRoom?.();

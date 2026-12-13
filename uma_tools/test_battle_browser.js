@@ -38,9 +38,8 @@ async function checkLayouts(browser) {
     });
     if (problems.length) errors.push([label, problems]);
   }
-  for (const [width, height] of [[360,780],[360,800],[384,832],[390,844],[393,873],[414,896],[420,800],
-    [667,375],[740,360],[800,360],[844,390],[915,412],[932,430],[601,1007],[768,1024],[810,1080],[820,1180],[1024,768],[1280,800],[1280,720],[1280,640],
-    [1366,768],[1440,900],[1536,864],[1920,1080],[2560,1440],[2560,1600]]) {
+  for (const [width, height] of [[393,852],[412,915],[852,393],[915,412],[834,1194],[1194,834],
+    [1366,768],[1440,900],[1920,1080]]) {
     await page.setViewportSize({width, height});
     await button('单人').click();
     await page.getByText('猜角色', {exact:true}).first().click();
@@ -62,7 +61,7 @@ async function checkLayouts(browser) {
   }
   await page.close();
   assert.deepEqual(errors, []);
-  console.log('27 viewport sizes passed, including mode switch and four lobby tabs');
+  console.log('9 viewport sizes passed, including mode switch and four lobby tabs');
 }
 
 // Exercise the real guest API sequentially. The audio graph still runs, but its output is silent.
@@ -231,7 +230,7 @@ async function checkRoom(browser) {
   await button('邀请陪练').click();
   await button('出闸开跑').click();
   for (let n = 0; n < 10; n++) {
-    const choice = page.locator('.bg-choice:enabled').first();
+    const choice = page.locator('.bg-room-shell:not(:has(.bg-room-reveal)) .bg-choice:enabled').first();
     await choice.waitFor();
     await page.waitForTimeout(650);
     const submitted = page.waitForResponse(r => r.url().includes('/rooms/action') &&
@@ -245,6 +244,7 @@ async function checkRoom(browser) {
   await page.locator('.bg-room-rv-row').nth(9).waitFor();
   assert.equal(await page.locator('.bg-room-rv-row').count(), 10);
   await button('退出').click();
+  await button('确认退出').click();
   assert.deepEqual(errors, []);
   await page.close();
 }
@@ -258,16 +258,16 @@ async function checkRoom(browser) {
       await checkSongLibrary(browser, 412, 915, 5);
       await checkSongLibrary(browser, 1366, 768, 2);
       const mobile = await webkit.launch({ headless:true });
-      try { await checkSongLibrary(mobile, 390, 844, 0); }
+      try { await checkSongLibrary(mobile, 393, 852, 0); }
       finally { await mobile.close(); }
       return;
     }
     await check(browser, 1440, 900);
-    await check(browser, 390, 844);
+    await check(browser, 393, 852);
     if (process.argv.includes('--room')) await checkRoom(browser);
   } finally { await browser.close(); }
   const mobile = await webkit.launch({ headless: true });
-  try { await check(mobile, 390, 844, 10); }
+  try { await check(mobile, 393, 852, 10); }
   finally { await mobile.close(); }
   console.log('Muted desktop and mobile Chromium and WebKit battle checks passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

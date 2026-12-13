@@ -224,7 +224,7 @@ function createService(options) {
     run.mediaSkips = 0;
     run.round = run.prefetch ?? guard.issue(run.deck(), run.config, run.owner, run.played + 1, !run.practice);
     const hasNext = !run.practice && (run.lives !== null || run.played + 1 < run.config.count);
-    run.prefetch = hasNext ? guard.issue(run.deck(), run.config, run.owner, run.played + 2, true) : null;
+    run.prefetch = hasNext ? guard.issue(run.deck([run.round.question.work].filter(Boolean)), run.config, run.owner, run.played + 2, true) : null;
   }
 
   function runView(run) {
@@ -262,6 +262,7 @@ function createService(options) {
     const running = practice ? [] : [...runs.values()].filter(run => !run.practice && !run.done && now() - run.touchedAt <= runLifetime);
     const old = running.find(run => run.owner.key === owner.key);
     if (old) {
+      old.reason = '存在同时进行的对局';
       guard.flag(owner, 'parallel_session', {}, old);
     }
     const sameNetwork = new Set(running.filter(run => run.owner.ip === owner.ip).map(run => run.owner.key)).size;
@@ -445,7 +446,7 @@ function createService(options) {
       });
       const limit = Math.min(100, Math.max(1, parseInt(input.limit, 10) || 20));
       const offset = Math.max(0,parseInt(input.offset,10) || 0);
-      return records.ranking(store.leaderboard(config, -1), String(owner.accountId), offset, limit);
+      return records.ranking(store.leaderboard(config, -1), String(owner.accountId), offset, limit, config);
     },
   };
   const timings = new Map();

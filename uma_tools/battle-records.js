@@ -109,7 +109,7 @@ function records(store, options) {
     });
     return mine(owner);
   }
-  function ranking(rows, viewer, offset, limit) {
+  function ranking(rows, viewer, offset, limit, config) {
     const people = new Map(options.battlePlayers?.(rows.map(row => row.account_id)).map(user => [user.id,user]) || []);
     const page = [];
     let total = 0, last, rank, mine;
@@ -121,7 +121,7 @@ function records(store, options) {
       total++;
       if (id === viewer) mine = { rank, correct:row.correct, played:row.played };
       if (total <= offset || page.length >= limit) continue;
-      page.push({ rank, mine:id === viewer, nickname:user?.nickname || row.nickname, score:row.score,
+      page.push({ rank, level:rateListening({...row,...config}).level, mine:id === viewer, nickname:user?.nickname || row.nickname, score:row.score,
         correct:row.correct, played:row.played, elapsedMs:row.elapsedMs, finishedAt:row.finishedAt,
         ...(user ? { card:card(id,user) } : {}) });
     }

@@ -49,6 +49,7 @@ export const playerPanels = `
             </div>
           </div>
         </div>
+        <strong v-if="player.openCard.peakConfig">{{ player.titleOf(player.openCard.peakConfig) }}</strong>
         <div class="print-record" v-if="player.openCard.result">
           <strong>{{player.headline(player.openCard.result)}}</strong>
           <b>{{player.openCard.result.score}}分</b>
@@ -66,7 +67,7 @@ export const playerPanels = `
       <div v-if="!player.history.length" class="bg-empty">暂无战绩</div>
       <battle-pages v-else :rows="player.history" :tall="70" v-slot="{items}">
       <button class="past-match" v-for="item in items" :key="item.runId" @click="player.detail(item.runId)">
-        <span><b>{{item.kind==='room'?'联机 ':''}}{{player.titleOf(item.config)}}</b>
+        <span><b>{{item.level || ''}} {{player.titleOf(item.kind==='room'?{...item.config,play:'room'}:item.config)}}</b>
           <small>{{player.date(item.finishedAt)}}　{{item.personalBest?'个人最佳':''}}</small></span>
         <strong>{{player.headline(item)}}</strong>
       </button>
@@ -74,22 +75,24 @@ export const playerPanels = `
       <button class="bg-btn-soft" v-if="player.more" @click="player.recent(true)">加载更多</button>
     </template>
     <template v-else-if="player.panel==='match' && player.result">
-      <h3>{{player.titleOf(player.result.config)}}</h3>
+      <h3>{{player.result.level || ''}} {{player.titleOf(player.result.kind==='room'?{...player.result.config,play:'room'}:player.result.config)}}</h3>
       <div class="history-score">
         <span>{{player.headline(player.result)}}</span>
         <span v-if="player.result.score!=null">{{player.result.score}}分</span>
       </div>
       <div class="past-standings" v-if="player.result.lanes">
-      <div v-for="lane in player.result.lanes" class="past-round"><b>{{lane.name}}</b><span>{{lane.meters}}m</span></div>
+      <div v-for="lane in player.result.lanes" class="past-round"><b>{{player.place(player.result.lanes,lane)}}　{{lane.name}}</b><span>{{lane.meters}}m</span></div>
       </div>
       <div class="player-actions">
-        <button class="bg-btn-soft" v-if="player.result.ranked" @click="player.save({runId:player.result.runId})">展示在名片</button>
+        <button class="bg-btn-soft" v-if="player.result.ranked && player.result.kind==='solo'" @click="player.save({runId:player.result.runId})">展示在名片</button>
         <button class="bg-btn-primary" @click="player.share('match',player.result)">分享</button>
       </div>
       <div class="past-recap">
       <div class="past-round" v-for="r in player.result.rounds" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
-        <span>{{gameText(r.expected?.map(a=>a.label).join('、')||'—')}}
+        <button v-if="r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ playingCompareId === 'past-'+r.index ? '停止' : '重听' }}</button>
+        <span>{{r.expected?.map(a=>a.label).join('、')||'—'}}
+          <b v-if="player.result.config.mode==='song'">{{songInfo(r.expected?.[0]?.id)?.zh}}</b>
           <small v-if="r.rejection">{{verdict(r)}}</small>
           <small v-else-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join('、'))}}</small>
         </span><span>{{(r.elapsedMs/1000).toFixed(1)}}秒</span>
