@@ -394,7 +394,8 @@ function testSoloSeekWindows() {
 async function testSolo() {
   const who = client();
   await signIn(who, 'scores@example.invalid');
-  for (const count of [10, 30, 50]) {
+  await who.request('solo/start', {mode:'song',count:50},400);
+  for (const count of [10, 30]) {
     tick(2000);
     let run = await who.request('solo/start', { mode: 'song', count, nickname: '常规赛' + count });
     const starts = new Set();
@@ -419,7 +420,7 @@ async function testSolo() {
     assert.equal(record.rankRow.runId, run.runId);
     assert.deepEqual((await who.request('solo/finish', { runId: run.runId })).rankRow, record.rankRow);
   }
-  for (const count of [10, 30, 50]) {
+  for (const count of [10, 30]) {
     assert.equal((await client().request(`leaderboard?mode=song&count=${count}&lives=1`)).rows.length, 1);
   }
 
@@ -580,7 +581,7 @@ async function testVoiceTiming() {
     await soloAnswer(who, run, [], 409);
     const result = await soloAnswer(who, run, answers);
     assert.equal(result.lastResult.correct, true);
-    assert.equal(result.score, 500 + Math.round(500 * (1 - elapsed / ((timeLimit + 10) * 1000))));
+    assert.equal(result.score, 101 + Math.round(69 * (1 - elapsed / ((timeLimit + 10) * 1000))));
     await who.request('solo/finish', { runId: run.runId, abandon: true });
   }
   const late = await who.request('solo/start', { mode: 'chara-voice', answerMode: 'blind', timeLimit: 2 });
@@ -1151,8 +1152,9 @@ async function testAlgorithms() {
   assert.equal(rateListening().level, 'G');
   const rate = rateListening({ correct: 10, played: 10, correctElapsedMs: 1800, timeLimit: 2,
     mode: 'chara-voice', play: 'race', answerMode: 'blind' });
-  assert.deepEqual(rate.points, { accuracy: 500, speed: 296, difficulty: 200 });
-  assert.equal(rate.index, 996);
+  assert.equal(rateListening({correct:53,played:54,play:'challenge',lives:1}).level,'UG');
+  assert.equal(rateListening({correct:100,played:101,play:'challenge',lives:1}).level,'UE');
+  assert.equal(rateListening({correct:30,played:30,correctElapsedMs:290000}).level,'UE');
   assert.equal(rate.level, 'UE');
   const result = { questionId: '1', correct: false, expected: [{ id: 'c1' }], answers: ['c2'] };
   let profile = {};
@@ -1161,7 +1163,7 @@ async function testAlgorithms() {
   assert.equal(profile.confusion.c1.c2, 3);
   assert.equal(profile.mistakes.length, 3);
   const awards = evaluateAchievements({ ...profile, correct: 10, runs: [{ play: 'standard', played: 10, correct: 10 }] });
-  assert.equal(awards.length, 44);
+  assert.equal(awards.length, 66);
   assert.ok(awards.find(item => item.id === 'perfect-10').unlocked);
   assert.ok(awards.find(item => item.id === 'pair-3').unlocked);
   assert.ok(!awards.find(item => item.id === 'pair-10').unlocked);
@@ -1396,7 +1398,7 @@ function testNativeStorage() {
   writer.addScore('guest', config, { ...row, account_id: null, score: 1000 });
   writer.addScore('again', config, { ...row, score: 990, correct: 9 });
   writer.addScore('better', config, { ...row, score: 980 });
-  assert.equal(writer.scoreForRun('better').personalBest, true);
+  assert.equal(writer.scoreForRun('better').personalBest, false);
   assert.equal(writer.scoreForRun('again').personalBest, false);
   writer.addScore('a-tie', config, { ...row, score: 980 });
   assert.equal(writer.scoreForRun('a-tie').personalBest, false);

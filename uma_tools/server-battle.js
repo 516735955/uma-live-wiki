@@ -6,6 +6,7 @@ const { promisify } = require('node:util');
 const { createStore, configFrom, assetPath, assetTypes, fail } = require('./battle-store');
 const { createGuard, createDeck, randomId } = require('./battle-anti-cheat');
 const { createRooms, nickname } = require('./battle-rooms');
+const { listeningScore } = require('./frontend/battle/rating-and-achievements.js');
 const { sliceAudio, sendSlice } = require('./battle-audio-slice');
 
 const bodyLimit = 64 * 1024;
@@ -228,6 +229,9 @@ function createService(options) {
 
   function runView(run) {
     return {
+      firstResult: run.firstResult, awards: run.awards, improvedRating: run.improvedRating,
+      reason: run.ranked ? null : run.practice ? '练习模式' : !run.owner.accountId ? '游客对局' :
+        run.reason || (run.switched ? '账号已切换' : '本局作答异常'),
       personalBest: run.personalBest, runId: run.id, nickname: run.name, finishedAt: run.finishedAt, config: run.config, played: run.played, correct: run.correct, score: run.score,
       elapsedMs: run.elapsedMs, correctElapsedMs: run.correctElapsedMs,
       livesLeft: run.lives, ranked: run.ranked, practice: run.practice, status: run.done ? 'finished' : 'running',
@@ -251,6 +255,7 @@ function createService(options) {
   function startSolo(input, owner) {
     if (guard.limited('solo-create:' + owner.ip, 40, 60_000) || runs.size >= 3000) fail(429, 'rate_limited');
     const config = configFrom(input);
+    if (config.count === 50 && config.play !== 'challenge') fail(400, 'invalid_config');
     const extra = config.mode === 'song' ? [] : store.umaAnswers();
     const deck = createDeck(store.pool(config), config, extra);
     const practice = config.timeLimit === 0;
@@ -265,7 +270,10 @@ function createService(options) {
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
       name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now() };
+    if (old) run.reason = '存在同时进行的对局';
+    if (eligible && !ranked) run.reason = '开局过于频繁';
     if (eligible && !ranked) guard.flag(owner, 'multi_session_rate');
+    if (owner.accountId && !practice) run.beforeAwards = archive.honors(store.profile(owner.accountId));
     next(run);
     runs.set(run.id, run);
     return runView(run);
@@ -299,9 +307,13 @@ function createService(options) {
     if (result.correct) {
       run.correct++;
       run.correctElapsedMs += result.elapsedMs;
-      run.points += 500 + (run.practice ? 0 : Math.round(500 * Math.max(0, 1 - result.elapsedMs / limitMs)));
-    } else if (run.lives !== null) run.lives--;
-    run.score = run.practice || run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
+      run.streak = (run.streak || 0) + 1;
+      run.longest = Math.max(run.longest || 0, run.streak);
+    } else {
+      run.streak = 0;
+      if (run.lives !== null) run.lives--;
+    }
+    run.score = run.practice ? run.correct * 500 : listeningScore(run.correct, run.correctElapsedMs, run.longest, limitMs);
     // A timing rejection affects scoring, but the listened round is already closed.
     const canReveal = !result.rejection || result.rejection === 'answer_late' || result.rejection === 'answer_too_fast';
     let revealedDetail;
@@ -320,6 +332,7 @@ function createService(options) {
         ...(revealedDetail?.okeToken ? { okeToken: revealedDetail.okeToken } : {}) } : {}),
       ...(result.rejection ? { message: messages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
+    if (!run.practice && owner.accountId) (run.clips ??= []).push(archive.clipFor(run.round.question, run.config.mode));
     (run.history ??= []).push({ ...run.lastResult, index: run.played, options: run.round.question.options?.map(({ id, label }) => ({ id, label })) });
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
@@ -398,10 +411,11 @@ function createService(options) {
   function recordScore(run) {
     if (!run.practice && run.ranked && !run.recorded) {
       const saved = store.addScore(run.id, run.config, {
-        account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
+        scoring:2, account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
         score: run.score, correct: run.correct, played: run.played, elapsedMs: run.elapsedMs, finishedAt: run.finishedAt,
       });
       run.personalBest = Boolean(saved?.personalBest);
+      run.firstResult = Boolean(saved?.firstResult);
       run.recorded = true;
     }
     archive.finishSolo(store, run);
@@ -425,7 +439,7 @@ function createService(options) {
     'solo/state': stateSolo,
     rooms: () => ({ rooms: rooms.list() }),
     room: (input, owner) => rooms.get(input.room, owner),
-    leaderboard(input) {
+    leaderboard(input, owner) {
       let filters;
       if (input.filters) {
         try { filters = JSON.parse(input.filters); } catch { fail(400, 'invalid_filters'); }
@@ -436,7 +450,8 @@ function createService(options) {
         lives: input.lives === undefined ? undefined : Number(input.lives),
       });
       const limit = Math.min(100, Math.max(1, parseInt(input.limit, 10) || 20));
-      return { rows: records.ranking(store.leaderboard(config, limit)) };
+      const offset = Math.max(0,parseInt(input.offset,10) || 0);
+      return records.ranking(store.leaderboard(config, -1), String(owner.accountId), offset, limit);
     },
   };
   const timings = new Map();

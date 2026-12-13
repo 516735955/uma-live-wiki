@@ -210,7 +210,7 @@ function compareScores(a, b) {
 }
 
 function personalBest(current, best) {
-  return !!best && compareScores({ ...current, finishedAt: best.finishedAt, runId: best.runId }, best) < 0;
+  return Boolean(best && current.correct > best.correct);
 }
 
 function legacySummary(row) {
@@ -253,7 +253,7 @@ function jsonRuntime(file) {
         if (result) return;
         const best = data.scores.filter(item => keys.includes(item.key) &&
           String(item.account_id) === String(row.account_id)).sort(compareScores)[0];
-        result = { runId, key, ...row, personalBest: personalBest(row, best) };
+        result = { runId, key, ...row, firstResult: !best, personalBest: personalBest(row, best) };
         data.scores.push(result);
       });
       return result;
@@ -283,7 +283,7 @@ function jsonRuntime(file) {
         const id = String(row.account_id);
         if (!best.has(id) || compareScores(row, best.get(id)) < 0) best.set(id, row);
       }
-      return [...best.values()].sort(compareScores).slice(0, limit);
+      return [...best.values()].sort(compareScores).slice(0, limit < 0 ? undefined : limit);
     },
     scoreForRun(runId) { return read().scores.find(row => row.runId === runId) ?? null; },
     profile(id) { return mergeProfile(read().profiles?.[id]); },
@@ -322,6 +322,10 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       id INTEGER PRIMARY KEY, at INTEGER NOT NULL, event TEXT NOT NULL,
       account_id TEXT, guest_id TEXT, payload TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS battle_difficulty (
+      item TEXT PRIMARY KEY, attempts INTEGER NOT NULL, hits INTEGER NOT NULL,
+      timeouts INTEGER NOT NULL, hit_ms INTEGER NOT NULL
+    ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS battle_profiles (
       account_id TEXT PRIMARY KEY, achievements TEXT NOT NULL, stats TEXT NOT NULL,
       confusion TEXT NOT NULL, collection TEXT NOT NULL, best TEXT NOT NULL
@@ -369,6 +373,37 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     const row = readProfile.get(id);
     return row ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, JSON.parse(value)])) : mergeProfile();
   }
+  // Legacy reports stay intact. Only raise an account's peak when the new rules warrant it.
+  const { rateListening } = require('./frontend/battle/rating-and-achievements.js');
+  const peaks = new Map();
+  for (const row of db.prepare(`SELECT s.account_id,s.partition,s.payload,m.summary FROM battle_scores s
+    LEFT JOIN battle_matches m USING(account_id,run_id) WHERE s.account_id IS NOT NULL
+    AND json_extract(s.payload,'$.scoring') IS NULL`).iterate()) {
+    const match = row.summary ? JSON.parse(row.summary) : legacySummary({ ...JSON.parse(row.payload), key:row.partition });
+    if (!match.config || !match.played || match.kind === 'room') continue;
+    const { index } = rateListening({ ...match,...match.config });
+    if (index > (peaks.get(row.account_id)?.index ?? -1)) peaks.set(row.account_id,{ index, config:match.config });
+  }
+  for (const [id, peak] of peaks) {
+    const current = profile(id);
+    if (current.stats.ratingRevision === 2 && peak.index <= current.stats.highestRating) continue;
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const p = profile(id);
+      if (peak.index >= (p.stats.highestRating || 0)) {
+        p.stats.highestRating = peak.index;
+        p.stats.peakConfig = peak.config;
+      }
+      p.stats.ratingRevision = 2;
+      if (p.stats.highestRating >= 700) p.achievements['rating-s'] = { unlocked:true };
+      if (p.stats.highestRating >= 970) p.achievements['rating-ue'] = { unlocked:true };
+      writeProfile.run(id, ...Object.values(p).map(value => JSON.stringify(value)));
+      db.exec('COMMIT');
+    } catch (error) { db.exec('ROLLBACK'); throw error; }
+  }
+  const difficulty = db.prepare(`INSERT INTO battle_difficulty VALUES (?,1,?,?,?)
+    ON CONFLICT(item) DO UPDATE SET attempts=attempts+1,hits=hits+excluded.hits,
+    timeouts=timeouts+excluded.timeouts,hit_ms=hit_ms+excluded.hit_ms`);
   return {
     addScore(runId, key, row, keys) {
       db.exec('BEGIN IMMEDIATE');
@@ -376,7 +411,7 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
         const best = db.prepare(`SELECT payload FROM battle_scores WHERE account_id=?
           AND partition IN (SELECT value FROM json_each(?)) ORDER BY ${order} LIMIT 1`)
           .get(row.account_id, JSON.stringify(keys));
-        const payload = { ...row, runId, personalBest: personalBest(row, best && JSON.parse(best.payload)) };
+        const payload = { ...row, runId, firstResult: !best, personalBest: personalBest(row, best && JSON.parse(best.payload)) };
         score.run(runId, key, row.score, row.correct, row.elapsedMs, row.finishedAt, row.account_id, row.guest_id, JSON.stringify(payload));
         const stored = JSON.parse(scoreByRun.get(runId).payload);
         db.exec('COMMIT');
@@ -384,8 +419,19 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       } catch (error) { db.exec('ROLLBACK'); throw error; }
     },
     archive(id, { rounds, ...summary }) {
-      db.prepare('INSERT OR IGNORE INTO battle_matches VALUES (?, ?, ?, ?, ?)')
-        .run(id, summary.runId, summary.finishedAt, JSON.stringify(summary), JSON.stringify(rounds));
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const inserted = db.prepare('INSERT OR IGNORE INTO battle_matches VALUES (?, ?, ?, ?, ?)')
+          .run(id, summary.runId, summary.finishedAt, JSON.stringify(summary), JSON.stringify(rounds));
+        if (inserted.changes && summary.ranked) for (const r of rounds) {
+          if (!r.clip || r.rejection) continue;
+          const {mode,play,timeLimit,answerMode} = summary.config;
+          const item = JSON.stringify([mode, play, timeLimit, answerMode, r.clip.key,
+            r.expected.map(a=>a.id).sort(), Math.floor(r.clip.at/2000)]);
+          difficulty.run(item, Number(r.correct), Number(Boolean(r.timedOut)), r.correct ? r.elapsedMs : 0);
+        }
+        db.exec('COMMIT');
+      } catch (error) { db.exec('ROLLBACK'); throw error; }
     },
     matches(id, offset, runId) {
       if (runId) {

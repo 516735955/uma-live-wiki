@@ -5,34 +5,38 @@ export const ratingLevels = [
 
 const bounded = (value, max = 1) => Math.min(max, Math.max(0, Number.isFinite(value) ? value : 0));
 
-export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctElapsedMs,
-  timeLimit = 10, answerMode = 'choice', mode = 'song', play = 'standard' } = {}) {
-  const limit = [2, 5, 10].includes(timeLimit) ? timeLimit : 10;
-  const limitMs = (limit + (answerMode === 'blind' ? 10 : 0)) * 1000;
-  const accuracy = played > 0 ? bounded(correct / played) : 0;
-  const averageMs = correct > 0 ? (correctElapsedMs ?? elapsedMs) / correct : null;
-  if (timeLimit === 0) {
-    const index = Math.round(500 * accuracy);
-    return { level: '', index, accuracy, averageMs, speed: 0, difficulty: 0, factors: {},
-      points: { accuracy: index, speed: 0, difficulty: 0 },
-      caps: { accuracy: 500, speed: 0, difficulty: 0 }, nextLevel: null };
-  }
-  const speed = averageMs == null ? 0 : accuracy * (1 - bounded(averageMs / limitMs));
-  const factors = {
-    time: { 10: 0, 5: 0.15, 2: 0.25 }[limit],
-    answer: answerMode === 'blind' ? 0.45 : 0,
-    material: mode === 'chara-voice' ? 0.15 : mode === 'chara-solo' ? 0.1 : 0,
-    play: play === 'race' ? 0.15 : play === 'challenge' ? 0.1 : 0,
-  };
-  const difficulty = bounded(Object.values(factors).reduce((sum, value) => sum + value, 0));
-  const accuracyPoints = Math.round(500 * accuracy);
-  const speedPoints = Math.round(300 * speed);
-  const difficultyPoints = Math.round(200 * difficulty * accuracy);
-  const index = accuracyPoints + speedPoints + difficultyPoints;
-  const current = ratingLevels.findLast(entry => index >= entry.threshold);
-  return { level: current.level, index, accuracy, averageMs, speed, difficulty, factors,
-    points: { accuracy: accuracyPoints, speed: speedPoints, difficulty: difficultyPoints },
-    caps: { accuracy: 500, speed: 300, difficulty: 200 }, nextLevel: ratingLevels[ratingLevels.indexOf(current) + 1] ?? null };
+const targets = {
+  ten: [0,1,2,3,4,5,6,8,9,10,10,10],
+  thirty: [0,3,6,9,12,15,18,24,27,28,29,30],
+  one: [0,1,2,3,4,5,7,10,20,40,70,100],
+  three: [0,2,4,6,8,10,15,20,40,70,110,150],
+};
+
+export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctElapsedMs, lives = 1,
+  timeLimit = 10, answerMode = 'choice', play = 'standard', kind } = {}) {
+  const accuracy = played ? bounded(correct / played) : 0;
+  const averageMs = correct ? (correctElapsedMs ?? elapsedMs) / correct : null;
+  if (!timeLimit || kind === 'room') return { level:'', index:0, accuracy, averageMs };
+  const limit = timeLimit + (answerMode === 'blind' ? 10 : 0);
+  const fast = Math.max(1500, limit * 400);
+  const elite = Math.max(1000, limit * 250);
+  const table = play === 'challenge' ? (lives === 3 ? targets.three : targets.one)
+    : played >= 30 ? targets.thirty : targets.ten;
+  let position = table.findLastIndex(count => correct >= count);
+  if (table === targets.ten && correct === 10) position = averageMs <= elite ? 11 : averageMs <= fast ? 10 : 9;
+  const current = ratingLevels[position];
+  const next = ratingLevels[position + 1];
+  const nextGoal = !next ? '' : (correct === table[position+1] ?
+    '平均 ' + ((position === 9 ? fast : elite) / 1000) + ' 秒内升至 ' + next.level :
+    '再答对 ' + (table[position+1] - correct) + ' 题升至 ' + next.level);
+  // Store the existing level floor so historical personal peaks remain comparable.
+  return { level: current.level, index: current.threshold, accuracy, averageMs, nextGoal };
+}
+
+export function listeningScore(correct, correctElapsedMs, longest, limitMs) {
+  if (!correct) return 0;
+  const speed = Math.round(69 * bounded(1 - correctElapsedMs / correct / limitMs));
+  return 100 * correct + speed + Math.min(30, longest);
 }
 
 const at = key => stats => stats[key] ?? 0;
@@ -45,6 +49,10 @@ const fact = (id, name, desc, kind, target, progress) => ({ id, name, desc, kind
 const hard = (...args) => fact(...args.slice(0, 3), 'hardcore', ...args.slice(3));
 const fun = (...args) => fact(...args.slice(0, 3), 'fun', ...args.slice(3));
 
+function oshiProgress(s) {
+  return Math.max(s.oshiHits || 0, ...Object.values(s.support || {}).map(count => Math.floor(count / 10)));
+}
+
 export const achievements = [
   hard('first-hit', '初试耳力', '累计答对1题', 1, at('correct')),
   hard('hits-50', '听音常客', '累计答对50题', 50, at('correct')),
@@ -55,7 +63,29 @@ export const achievements = [
   hard('streak-30', '一路领放', '连续答对30题', 30, at('bestStreak')),
   hard('perfect-10', '十全十美', '常规赛10题全对', 1, runCount(run => run.play === 'standard' && perfect(run, 10))),
   hard('perfect-30', '三十连中', '常规赛30题全对', 1, runCount(run => run.play === 'standard' && perfect(run, 30))),
-  hard('perfect-50', '满分冲线', '常规赛50题全对', 1, runCount(run => run.play === 'standard' && perfect(run, 50))),
+  hard('perfect-50', '满分冲线', '两种不同题型常规赛30题全对', 2, setSize('perfectThirty')),
+  hard('perfect-all', '全能训练员', '三种题型各完成常规赛10题全对', 3, setSize('perfectTen')),
+  hard('short-chain','一瞬千里','2秒试听单局连对20题',20,at('shortChain')),
+  hard('blind-chain','无需提示','盲选单局连对20题',20,at('blindChain')),
+  hard('blind-sprint','耳力巅峰','2秒盲选常规赛10题全对',1,at('blindSprint')),
+  hard('duet-30','双声绝配','合唱赛30题全对',1,at('duetPerfect')),
+  hard('challenge-one30','不败的领跑者','1命挑战赛答对30题',30,at('oneBest')),
+  hard('challenge-one50','无败之路','1命挑战赛答对50题',50,at('oneBest')),
+  hard('challenge-three50','持久战专家','3命挑战赛答对50题',50,at('threeBest')),
+  hard('challenge-century','百题连征','挑战赛单局答对100题',100,s=>Math.max(s.oneBest||0,s.threeBest||0)),
+  hard('challenge-last','逆境追赶','3命挑战赛最后一命连对15题',15,at('lastChain')),
+  hard('room-four','四方会战','完成四人赛',1,at('fourFinish')),
+  hard('room-four-win','一马当先','四人赛独得第一',1,at('fourWin')),
+  hard('room-lead','大逃成功','每轮独占第一并夺冠',1,at('ledEvery')),
+  hard('room-overtake','末脚爆发','最后一题从落后反超夺冠',1,at('overtook')),
+  fun('room-tie','难分伯仲','并列第一',1,at('sharedWin')),
+  hard('room-50','常驻赛场','完成50场真人联机',50,at('roomFinishes')),
+  hard('roles-100','特雷森通讯录','正确辨认100位不同角色',100,setSize('knownRoles')),
+  hard('songs-100','旋律收藏家','答对100首不同歌曲',100,setSize('knownSongs')),
+  fun('oshi-first','一听就知道','认出本命马娘或在同一本命应援下答对10题',1,oshiProgress),
+  fun('oshi-twenty','心有灵犀','认出本命马娘20次或在同一本命应援下答对200题',20,oshiProgress),
+  fun('photo-finish','奇迹的压线','最后0.1秒内答对',1,at('photoFinish')),
+  fun('room-only','全场焦点','四人赛一题仅本人答对',1,at('soleHit')),
   hard('solo-25', '独唱鉴赏家', '累计答对25道Solo题', 25, at('soloCorrect')),
   hard('voice-25', '辨声入门', '累计答对25道语音题', 25, at('voiceCorrect')),
   hard('song-25', '旋律备忘录', '累计答对25道歌曲题', 25, at('songCorrect')),
@@ -70,8 +100,8 @@ export const achievements = [
   hard('chorus-perfect', '双声共鸣', '合唱赛单局全对', 1, runCount(run => run.mode === 'chara-solo' && run.play === 'race' && run.played >= 10 && run.correct === run.played)),
   hard('blind-perfect', '盲听神耳', '盲选常规赛10题全对', 1, runCount(run => run.play === 'standard' && run.answerMode === 'blind' && perfect(run, 10))),
   hard('short-perfect', '两秒制霸', '2秒限时常规赛10题全对', 1, runCount(run => run.play === 'standard' && run.timeLimit === 2 && perfect(run, 10))),
-  hard('rating-s', 'S级听音', '听音评级指数达到700', 700, best('ratingIndex')),
-  hard('rating-ue', 'UE级听音', '听音评级指数达到970', 970, best('ratingIndex')),
+  hard('rating-s', 'S级听音', '获得S或以上评级', 700, best('ratingIndex')),
+  hard('rating-ue', 'UE级听音', '获得UE评级', 970, best('ratingIndex')),
   hard('collect-30', '图鉴收藏家', '图鉴解锁30个条目', 30, setSize('collected')),
   fun('first-miss', '听岔了', '首次答错', 1, at('wrong')),
   fun('misses-10', '错题积累中', '累计答错10题', 10, at('wrong')),
@@ -128,10 +158,48 @@ export function recordListeningRound(stats = {}, result, config) {
 export function recordListeningRun(stats = {}, run) {
   const previous = stats.runs ?? [];
   if (!run.runId || run.status !== 'finished' || previous.some(item => item.id === run.runId)) return stats;
+  if (run.ranked === false || run.practice || !run.config.timeLimit) return stats;
   const ratingIndex = rateListening({ ...run, ...run.config }).index;
   const { mode, play, lives, answerMode, timeLimit } = run.config;
   const result = { id: run.runId, ratingIndex, mode, play, lives, answerMode, timeLimit, played: run.played, correct: run.correct };
-  return { ...stats, highestRating: Math.max(stats.highestRating || 0, ratingIndex, ...previous.map(r => Number(r.ratingIndex) || 0)), runs: [...previous, result].slice(-200) };
+  const next = { ...stats, runs: [...previous, result].slice(-200) };
+  if (ratingIndex > (stats.highestRating || 0) || (!stats.peakConfig && ratingIndex === stats.highestRating))
+    next.peakConfig = run.config;
+  next.highestRating = Math.max(stats.highestRating || 0, ratingIndex);
+  return recordMilestones(next, run);
+}
+
+export function recordMilestones(stats, run) {
+  const next = { ...stats };
+  const { mode, play, lives, answerMode, timeLimit } = run.config;
+  const max = (key, n) => { next[key] = Math.max(next[key] || 0, n || 0); };
+  const add = (key, values) => { next[key] = [...new Set([...(next[key] || []), ...values])]; };
+  if (run.kind !== 'room') {
+    if (play === 'standard' && perfect(run,30)) add('perfectThirty',[mode]);
+    if (play === 'standard' && perfect(run,10)) {
+      add('perfectTen',[mode]);
+      if (timeLimit === 2 && answerMode === 'blind') next.blindSprint = 1;
+    }
+    if (play === 'challenge') max(lives === 1 ? 'oneBest' : 'threeBest',run.correct);
+    if (play === 'race' && perfect(run,30)) next.duetPerfect = 1;
+  }
+  const known = new Set();
+  let chain = 0, misses = 0;
+  for (const r of run.rounds || []) {
+    if (!r.correct) { chain = 0; misses++; continue; }
+    chain++;
+    if (timeLimit === 2) max('shortChain',chain);
+    if (answerMode === 'blind') max('blindChain',chain);
+    if (play === 'challenge' && lives === 3 && misses === 2) max('lastChain',chain);
+    const left = (timeLimit + (answerMode === 'blind' ? 10 : 0)) * 1000 - r.elapsedMs;
+    if (left >= 0 && left <= 100) next.photoFinish = 1;
+    const ids = (r.expected || []).map(a => a.id ?? a);
+    for (const id of ids) known.add(id);
+    if (run.oshi && mode !== 'song' && ids.includes(run.oshi)) next.oshiHits = (next.oshiHits || 0) + 1;
+  }
+  if (run.oshi) next.support = { ...next.support, [run.oshi]: (next.support?.[run.oshi] || 0) + run.correct };
+  add(mode === 'song' ? 'knownSongs' : 'knownRoles',known);
+  return next;
 }
 
 export function recordVoiceConfusion(profile, result, { mode, at: timestamp = Date.now() } = {}) {
