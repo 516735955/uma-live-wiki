@@ -4,7 +4,7 @@ const { ref, reactive, computed, watch } = Vue;
 
 export function createRoomController({
   api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-  screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
+  screen, blindQuery, blindOpen, finishBlindPress, questionAudio, prepareChoiceImages, showToast, syncPetMount,
 }) {
   const publicRooms = ref([]);
   const roomListError = ref(false);
@@ -201,6 +201,7 @@ export function createRoomController({
     const update = () => {
       const elapsedMs = serverNow() - start;
       roomLive.value = elapsedMs >= 0;
+      if (elapsedMs >= limitSec * 1000) finishBlindPress();
       roomRemainingSec.value = Math.max(0, limitSec - Math.max(0, elapsedMs) / 1000);
       if (!roomRemainingSec.value) clearInterval(roomTimer);
     };
@@ -551,7 +552,7 @@ export function createRoomController({
     });
   }
 
-  async function submitRoomAnswer(answers) {
+  async function submitRoomAnswer(answers, pressedMs) {
     if (!roomCanAnswer.value) return;
     const question = roomAudio;
     roomPending.value = true;
@@ -560,7 +561,7 @@ export function createRoomController({
     const accepted = await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,
       roundNonce: roomState.value.question.roundNonce,
-      answerMs: Math.round((roomState.value.answerLimitSec - roomRemainingSec.value) * 1000),
+      answerMs: pressedMs ?? Math.round((roomState.value.answerLimitSec - roomRemainingSec.value) * 1000),
       answers,
     });
     if (!accepted && question === roomAudio) roomPending.value = false;

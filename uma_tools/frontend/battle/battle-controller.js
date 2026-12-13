@@ -1,4 +1,5 @@
 import { BattleApiClient, retryDelay } from '/uma_tools/frontend/battle/api-client.js';
+import { gameText } from '/uma_tools/frontend/battle/relations.js';
 import { BattleAudioEngine } from '/uma_tools/frontend/battle/audio-engine.js';
 import { BattleIdentityAdapter } from '/uma_tools/frontend/battle/identity-adapter.js';
 import {
@@ -316,7 +317,7 @@ export function useBattleController(root) {
 
   const roomCtrl = createRoomController({
     api, audio, identity, profile, userIdentity, activeMode, soloCfg,
-    screen, blindQuery, blindOpen, questionAudio, prepareChoiceImages, showToast, syncPetMount,
+    screen, blindQuery, blindOpen, finishBlindPress, questionAudio, prepareChoiceImages, showToast, syncPetMount,
   });
   const {
     roomCanAnswer,
@@ -432,6 +433,24 @@ export function useBattleController(root) {
       }
     }
     return scored.sort((a, b) => a.rank - b.rank);
+  });
+
+  const blindResult = computed(() => {
+    const room = screen.value === 'room';
+    const state = room ? roomState.value : run.value;
+    const result = room ? state?.lastResult : lastReveal.value;
+    const expected = (room ? roomReveal.value : result)?.expected || [];
+    const album = state?.config.mode === 'song';
+    const describe = (id, label) => {
+      const meta = album ? songInfo(id) : charInfo(id);
+      return { id, album, label:gameText(label || (album ? meta?.title : charName(id)) || id),
+        image:album ? meta?.cover : meta?.av, sub:gameText(album ? meta?.zh : meta?.cv_zh) };
+    };
+    return [
+      {title:'你的答案', time:!state?.practice && result?.elapsedMs && !result.timedOut ? (result.elapsedMs / 1000).toFixed(2)+' 秒' : '',
+        items:(result?.answers || []).map(id=>({...describe(id),tone:expected.some(e=>e.id===id)?'ok':'bad'}))},
+      {title:'正确答案', listen:true, items:expected.map(({id,label})=>({...describe(id,label),tone:'ok'}))},
+    ];
   });
 
   const revealSongCover = computed(() => {
@@ -1313,6 +1332,7 @@ export function useBattleController(root) {
         phase.value = 'answer';
       }
       const rem = Math.max(0, (answerMs - elapsed) / 1000);
+      if (!rem) finishBlindPress();
       remainingSec.value = rem;
       listenProgress.value = Math.min(1, elapsed / Math.max(1, listenMs));
       visualizer?.updateState({
@@ -1417,18 +1437,18 @@ export function useBattleController(root) {
     visualizer?.updateState({ okeVolume: audio.okeVolume });
   }
 
-  function toggleOption(optionId) {
+  function toggleOption(optionId, pressedMs) {
     if (!soloCanAnswer.value) return;
     const need = displayQuestion.value?.answerCount || 1;
     if (need === 1) {
       selectedIds.value = [optionId];
-      submitSoloAnswer([optionId]);
+      submitSoloAnswer([optionId], pressedMs);
       return;
     }
     const idx = selectedIds.value.indexOf(optionId);
     if (idx >= 0) selectedIds.value.splice(idx, 1);
     else if (selectedIds.value.length < need) selectedIds.value.push(optionId);
-    if (selectedIds.value.length === need) submitSoloAnswer([...selectedIds.value]);
+    if (selectedIds.value.length === need) submitSoloAnswer([...selectedIds.value], pressedMs);
   }
 
   watch(blindCandidates, (list, _, onCleanup) => {
@@ -1447,16 +1467,38 @@ export function useBattleController(root) {
       box.scrollTop = item.offsetTop + item.offsetHeight - box.clientHeight;
   }, {flush:'post'});
 
-  function pickBlindCandidate(cand) {
+  // A tap uses the time at contact. A drag belongs to the results list.
+  let blindPress;
+  function cancelBlindPress() { blindPress = null; }
+  watch([screen, blindQuery, blindOpen, roomLive, displayQuestion], cancelBlindPress, {flush:'sync'});
+  function beginBlindPress(event, cand) {
+    if (!event.isPrimary || !(screen.value === 'room' ? roomCanAnswer.value : soloCanAnswer.value)) return;
+    if (event.pointerType === 'mouse') return pickBlindCandidate(cand);
+    const elapsed = screen.value === 'room' ? roomState.value.answerLimitSec - roomRemainingSec.value
+      : totalAnswerSec.value - remainingSec.value;
+    blindPress = { cand, id:event.pointerId, x:event.clientX, y:event.clientY, pressedMs:Math.round(elapsed*1000) };
+  }
+  function moveBlindPress(event) {
+    const press = blindPress;
+    if (press && press.id === event.pointerId && Math.hypot(event.clientX-press.x,event.clientY-press.y) > 9) cancelBlindPress();
+  }
+  function finishBlindPress(event) {
+    if (event) moveBlindPress(event);
+    const press = blindPress;
+    if (!press || (event && press.id !== event.pointerId)) return;
+    cancelBlindPress();
+    pickBlindCandidate(press.cand, press.pressedMs);
+  }
+  function pickBlindCandidate(cand, pressedMs) {
     if (!cand || (screen.value === 'room' ? !roomCanAnswer.value : !soloCanAnswer.value)) return;
     blindOpen.value = false;
     blindQuery.value = '';
     blindCursor.value = 0;
     if (screen.value === 'room') {
-      submitRoomAnswer([cand.id]);
+      submitRoomAnswer([cand.id], pressedMs);
     } else {
       void warmCast(cand.cast?.slice(0, 2) || [cand.id], playSeq);
-      toggleOption(cand.id);
+      toggleOption(cand.id, pressedMs);
     }
   }
 
@@ -1523,7 +1565,7 @@ export function useBattleController(root) {
     if (!signal.aborted) void exitSoloGame(false);
   }
 
-  async function submitSoloAnswer(answers) {
+  async function submitSoloAnswer(answers, pressedMs) {
     if (!run.value || phase.value === 'reveal' || busy.value) return;
     clearTimers();
     audio.stop({ keepPrefetch: true });
@@ -1540,7 +1582,7 @@ export function useBattleController(root) {
       const data = await confirmAnswer({
         runId, questionId: prevQuestion.questionId, roundNonce: prevQuestion.roundNonce,
         answers: pendingSubmission,
-        answerMs: Math.round((totalAnswerSec.value - remainingSec.value) * 1000),
+        answerMs: pressedMs ?? Math.round((totalAnswerSec.value - remainingSec.value) * 1000),
         partial: !answers.length && selectedIds.value.length === 1 ? selectedIds.value[0] : undefined,
       }, recovery.signal);
       if (!data || seq !== playSeq || screen.value !== 'arena') return;
@@ -1994,7 +2036,7 @@ export function useBattleController(root) {
     splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
-    run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl,
+    run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl, blindResult,
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary, soloCanAnswer, roomCanAnswer,
     roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,
@@ -2003,7 +2045,7 @@ export function useBattleController(root) {
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,
     toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken, replayRound,
-    toggleOption, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
+    toggleOption, beginBlindPress, moveBlindPress, cancelBlindPress, finishBlindPress, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
     roomSeats, raceRows, roomHasModels, finalists, finalizeSoloRun, showFinishedResult,
     openEntity, openSiteLogin, closeNicknameModal, confirmNickname,
     loadPublicRooms, createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,

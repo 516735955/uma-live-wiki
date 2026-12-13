@@ -28,6 +28,27 @@ const BattleAwards = {
     </div>`,
 };
 
+const BlindResult = {
+  props: { groups:Array, playing:String },
+  emits: ['listen'],
+  template: `
+    <div class="blind-result">
+      <section v-for="group in groups" :key="group.title">
+        <header><h3>{{group.title}}</h3><span v-if="group.time" class="num">{{group.time}}</span></header>
+        <div class="blind-cards">
+          <component v-for="item in group.items" :is="group.listen ? 'button' : 'div'" :key="item.id"
+            :class="['blind-card',item.tone,{playing:group.listen && playing===item.id}]"
+            @click="group.listen && $emit('listen',item.id)">
+            <img v-if="item.image" :class="{album:item.album}" :src="item.image" alt="">
+            <div><strong>{{item.label}}</strong><span v-if="item.sub">{{item.sub}}</span></div>
+            <b v-if="group.listen">{{playing===item.id?'停止':'回听'}}</b>
+          </component>
+          <strong v-if="!group.items.length" class="blind-card">未作答</strong>
+        </div>
+      </section>
+    </div>`,
+};
+
 const AbilityChart = {
   props: {ability:Object},
   methods: {
@@ -246,7 +267,7 @@ const BattlePages = {
 };
 
 export const component = {
-  components: { AbilityChart, BattleGuide, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
+  components: { BlindResult, AbilityChart, BattleGuide, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
   setup() {
     const instance = Vue.getCurrentInstance();
     const ctrl = useBattleController(instance?.proxy?.$root);
@@ -799,11 +820,6 @@ export const component = {
                 </template>
               </div>
 
-              <div v-if="run.config.answerMode === 'blind'" class="bg-blind-recap">
-                <span>你的答案</span>
-                <strong>{{ gameText(lastReveal.answers?.map(id => run.config.mode === 'song' ? songInfo(id)?.title || id : charName(id)).join('、') || '未作答') }}</strong>
-                <span v-if="!run.practice && !lastReveal.timedOut" class="num">{{ (lastReveal.elapsedMs / 1000).toFixed(2) }} 秒</span>
-              </div>
               <button v-if="lastReveal.detail" class="bg-chip answer-details" @click="infoDetail=lastReveal.detail">详情</button>
               <button v-if="lastReveal.replayTokens?.length" class="bg-chip replay-original" @click="replayRound(roundHistory.at(-1))">重听原题</button>
               <button type="button" class="bg-btn-primary bg-next-btn" @click="advanceNextSoloRound">
@@ -846,7 +862,8 @@ export const component = {
             </button>
           </div>
 
-          <div v-else-if="phase !== 'reveal'" class="bg-blind">
+          <blind-result v-else-if="phase==='reveal' && lastReveal" :groups="blindResult" :playing="playingCompareId" @listen="choose"/>
+          <div v-else class="bg-blind">
             <div class="bg-blind-field" :class="{ shake: blindShake, disabled: busy }">
               <span v-for="sid in selectedIds" :key="sid" class="bg-blind-chip" @click="phase !== 'reveal' && toggleOption(sid)">
                 <img v-if="charInfo(sid)?.av" :src="charInfo(sid).av" alt="">
@@ -859,7 +876,9 @@ export const component = {
             </div>
             <div v-if="blindOpen && blindCandidates.length && phase !== 'reveal'" class="bg-blind-menu">
               <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
-                :class="{ focused: i === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
+                :class="{ focused: i === blindCursor }" @mousedown.prevent
+                  @pointerdown.left="beginBlindPress($event,c)" @pointermove="moveBlindPress" @pointercancel="cancelBlindPress"
+                  @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
                 <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
                 <img v-else-if="c.av" :src="c.av" alt="">
                 <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
@@ -1036,6 +1055,7 @@ export const component = {
             <button v-if="roomState.hostId === roomState.clientId" type="button" class="bg-btn-primary" :disabled="!canStartRoom" @click="sendRoomAction('start')">出闸开跑</button>
           </div>
 
+          <blind-result v-else-if="!isRoomSpectator && roomReveal && roomState.config.answerMode==='blind'" :groups="blindResult" :playing="playingCompareId" @listen="choose"/>
           <div v-else-if="!isRoomSpectator && (roomReveal?.options?.length || roomState.status === 'running' && roomLive && roomState.phase === 'playing' && (roomState.question||roomState.submittedOptions?.length))" class="bg-answer-deck">
             <div v-if="roomState.config.answerMode === 'choice'" class="bg-choices">
               <button v-for="(opt, idx) in (roomReveal?.options || roomState.question?.options || roomState.submittedOptions)" :key="opt.id" type="button"
@@ -1061,7 +1081,9 @@ export const component = {
               </div>
               <div v-if="blindOpen && blindCandidates.length && !roomSubmitted" class="bg-blind-menu">
                 <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
-                  :class="{ focused: i === blindCursor }" @mousedown.prevent @click="pickBlindCandidate(c)">
+                  :class="{ focused: i === blindCursor }" @mousedown.prevent
+                  @pointerdown.left="beginBlindPress($event,c)" @pointermove="moveBlindPress" @pointercancel="cancelBlindPress"
+                  @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
                   <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
                   <img v-else-if="c.av" :src="c.av" alt="">
                   <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
