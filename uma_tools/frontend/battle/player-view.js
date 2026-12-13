@@ -3,7 +3,7 @@ export const playerPanels = `
   <section class="player-sheet" :data-page="player.panel" role="dialog" aria-modal="true">
     <header>
       <button v-if="player.panel==='match'" @click="player.panel='history'" class="history-back" aria-label="返回历史战绩">返回</button>
-      <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择自推',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
+      <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
     <div v-if="player.busy" role="status" class="player-wait">加载中...</div>

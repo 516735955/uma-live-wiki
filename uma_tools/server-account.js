@@ -257,7 +257,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     const { id, zh, image, color, role } = oshi || {};
     const avatar = avatarKind === 'upload' && avatarFilename.test(avatarValue) ? API + '/avatar/' + avatarValue
       : avatarKind === 'character' ? characterFor(characters, avatarValue)?.image || '' : '';
-    return { id: user.id, email: user.email, nickname: user.nickname || '', gameNickname: user.game_nickname || '',
+    return { id: user.id, email: user.email, nickname: user.game_nickname || user.nickname || '', gameNickname: user.game_nickname || user.nickname || '',
       maintainer: config.maintainers.has(user.email), hasPassword: user.has_password,
       avatar, avatarKind, avatarValue, oshi: oshi ? { id, zh, image, color, role } : null };
   }

@@ -131,6 +131,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       if (!userColumns.has(column)) db.exec("ALTER TABLE users ADD COLUMN " + column + " TEXT NOT NULL DEFAULT ''");
     }
     // Give legacy accounts a non-sensitive, editable display name immediately; users can replace it in settings.
+    db.exec("UPDATE users SET nickname=game_nickname, game_nickname='' WHERE game_nickname<>''");
     db.exec("UPDATE users SET nickname='用户' || substr(CAST(id AS TEXT), -6) WHERE nickname=''");
   });
 
@@ -293,7 +294,8 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     return transaction(() => {
       const existing = sql('SELECT * FROM users WHERE id=?').get(userId);
       if (!existing) return null;
-      const [nickname, gameNickname, oshi, kind, value] = profileColumns.map(column => patch[column] ?? existing[column]);
+      const nickname = patch.game_nickname || patch.nickname || existing.game_nickname || existing.nickname;
+      const [, , oshi, kind, value] = profileColumns.map(column => patch[column] ?? existing[column]);
       for (const field of ['nickname', 'game_nickname']) {
         const value = patch[field];
         if (value == null || value === existing[field] || (!value && field === 'game_nickname')) continue;
@@ -303,7 +305,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       }
       publishAvatar?.();
       const row = sql(`UPDATE users SET nickname=?, game_nickname=?, oshi_character=?, avatar_kind=?, avatar_value=? WHERE id=? RETURNING *`)
-        .get(nickname, gameNickname, oshi, kind, value, userId);
+        .get(nickname, '', oshi, kind, value, userId);
       const previousUpload = existing.avatar_kind === 'upload' && (kind !== 'upload' || value !== existing.avatar_value)
         ? existing.avatar_value : '';
       return { user: publicUser(row), previousUpload };

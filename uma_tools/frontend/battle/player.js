@@ -76,11 +76,9 @@ export function usePlayer(c, api) {
       return [id,a?.zh,a?.ja,a?.en].some(t => String(t??'').toLowerCase().includes(search.value.trim().toLowerCase()));
     });
   });
-  // Only mapped racewear can identify a character on a card or export.
   function art(id) {
-    if (!id) return '';
-    const url = '/api/battle/portrait?id=' + encodeURIComponent(id);
-    return c.charInfo(id)?.stand === url ? url : '';
+    const role = c.charInfo(id) || c.charInfo('daringtact');
+    return role?.stand || role?.av || '';
   }
   watch(() => c.stageProgress.value === 100 && art(oshi.value), src => {
     if (src !== false) preparePoster(src);

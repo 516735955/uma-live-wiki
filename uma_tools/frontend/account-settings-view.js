@@ -70,7 +70,6 @@ export const AccountSettingsPanel = {
     const error = Vue.ref('');
     const message = Vue.ref('');
     const accountNickname = Vue.ref('');
-    const gameNickname = Vue.ref('');
 
     // Password sub-view
     const currentPassword = Vue.ref('');
@@ -115,7 +114,6 @@ export const AccountSettingsPanel = {
       sub.value = name;
       if (name === 'names') {
         accountNickname.value = account.user?.nickname || '';
-        gameNickname.value = account.user?.gameNickname || '';
       }
       if (name === 'avatar' || name === 'oshi') {
         void loadAccountCharacters().catch(err => { error.value = err.message; });
@@ -163,13 +161,12 @@ export const AccountSettingsPanel = {
 
     async function saveNames() {
       if (saving.value) return;
-      if (!pattern.test(accountNickname.value)) { error.value = '主站用户名需为 1 到 8 个中文、字母或数字。'; return; }
-      if (gameNickname.value && !pattern.test(gameNickname.value)) { error.value = '游戏昵称需为 1 到 8 个中文、字母或数字，留空则使用主站用户名。'; return; }
+      if (!pattern.test(accountNickname.value)) { error.value = '名称需为 1 到 8 个中文、字母或数字。'; return; }
       saving.value = true;
       error.value = '';
       try {
         await saveAccountChange('/profile', { method: 'PUT', body: {
-          nickname: accountNickname.value, gameNickname: gameNickname.value,
+          nickname: accountNickname.value,
         } });
         message.value = '名称已保存';
       } catch (err) { error.value = err.message; }
@@ -278,7 +275,7 @@ export const AccountSettingsPanel = {
 
     return {
       account, sub, avatarTab, query, filteredCharacters, oshiCharacters, saving, error, message, uploadError,
-      accountNickname, gameNickname,
+      accountNickname, accountModal,
       currentPassword, newPassword, confirmPassword, showCurrent, showNew,
       fileInput, cropImg, previewUrl, cropReady,
       openSub, back, setEditMode, selectCharacterAvatar, selectOshi, saveNames,
@@ -290,11 +287,15 @@ export const AccountSettingsPanel = {
     <div class="settings-shell">
       <!-- Root Overview (Progressive Disclosure) -->
       <template v-if="!sub">
+        <div v-if="accountModal.battle" class="settings-password-actions">
+          <button class="account-button" type="button" @click="accountModal.battle('card')">我的名片</button>
+          <button class="account-button" type="button" @click="accountModal.battle('recent')">历史战绩</button>
+        </div>
         <div class="settings-list">
           <div class="settings-row">
             <div class="settings-row-lead">
               <span class="settings-icon-box" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c.7-3 2.7-4.5 6-4.5s5.3 1.5 6 4.5"/></svg></span>
-              <div class="settings-row-text"><span class="settings-row-label">名称</span><span class="settings-row-val">{{ account.user.nickname || '未设置主站用户名' }}</span></div>
+              <div class="settings-row-text"><span class="settings-row-label">名称</span><span class="settings-row-val">{{ account.user.nickname || '未设置名称' }}</span></div>
             </div>
             <button type="button" class="settings-action-btn" @click="openSub('names')">编辑</button>
           </div>
@@ -366,8 +367,7 @@ export const AccountSettingsPanel = {
       <template v-else-if="sub === 'names'">
         <div class="settings-sub-head"><button type="button" class="settings-back-btn" @click="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg><span>编辑名称</span></button></div>
         <form class="settings-password-form" @submit.prevent="saveNames">
-          <div class="account-field"><label class="account-label" for="account-nickname">主站用户名</label><input id="account-nickname" class="account-input" v-model="accountNickname" maxlength="16" autocomplete="nickname" required><span class="account-field-hint">1–8 个中文、字母或数字，不含空格和符号</span></div>
-          <div class="account-field"><label class="account-label" for="game-nickname">游戏昵称（可选）</label><input id="game-nickname" class="account-input" v-model="gameNickname" maxlength="16" autocomplete="off" placeholder="留空使用主站用户名"><span class="account-field-hint">只在托雷纳听音挑战中显示，可跨设备同步</span></div>
+          <div class="account-field"><label class="account-label" for="account-nickname">名称</label><input id="account-nickname" class="account-input" v-model="accountNickname" maxlength="16" autocomplete="nickname" required></div>
           <p v-if="error" class="account-inline-error" role="alert">{{ error }}</p><p v-if="message" class="account-status" role="status">{{ message }}</p>
           <div class="settings-password-actions"><button type="button" class="account-button" :disabled="saving" @click="back">取消</button><button type="submit" class="account-primary" :disabled="saving">{{ saving ? '保存中…' : '保存' }}</button></div>
         </form>

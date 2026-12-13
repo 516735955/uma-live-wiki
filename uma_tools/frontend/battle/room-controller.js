@@ -86,7 +86,7 @@ export function createRoomController({
   const nicknameError = ref('');
   const nicknamePrompt = ref(false);
   watch(nicknamePrompt, open => {
-    if (open) guestFavoriteDraft.value = userIdentity.value.favoriteCharacterId || 'daringtact';
+    if (open) guestFavoriteDraft.value = userIdentity.value.favoriteCharacterId || '';
   });
   const savingNickname = ref(false);
   let pendingRoomAction = null;
@@ -170,9 +170,9 @@ export function createRoomController({
     if (pendingRoomAction) { const fn = pendingRoomAction; pendingRoomAction = null; fn(); }
   }
 
-  function openSiteLogin() {
+  function openSiteLogin(player) {
     nicknamePrompt.value = false;
-    identity.openAccount();
+    identity.openAccount(player?.card ? player : null);
   }
 
   watch(() => userIdentity.value.kind, kind => {

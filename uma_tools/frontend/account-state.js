@@ -29,7 +29,8 @@ export function setEditMode(enabled) {
 
 export const accountModal = Vue.reactive({ open: false, pane: '', settingsSub: '' });
 
-export function openAccountModal(pane = '', settingsSub = '') {
+export function openAccountModal(pane = '', settingsSub = '', battle = null) {
+  accountModal.battle = battle;
   accountModal.pane = pane;
   accountModal.settingsSub = settingsSub;
   accountModal.open = true;
@@ -40,6 +41,7 @@ let verification;
 export function closeAccountModal() {
   verification?.abort();
   accountModal.open = false;
+  accountModal.battle = null;
   accountModal.settingsSub = '';
 }
 

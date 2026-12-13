@@ -1059,9 +1059,11 @@ async function testAccount() {
   assert.deepEqual(signedOut, { kind: 'guest' });
   await who.request('profile/sync', { stats: { correct: 20 } }, 401);
   const auth = await signIn(who, 'battle@example.invalid');
-  await auth('profile', 'PUT', { nickname: '青空', gameNickname: '小栗帽' });
+  const renamed = await auth('profile', 'PUT', { nickname: '青空', gameNickname: '小栗帽' });
+  assert.equal(renamed.user.nickname, '小栗帽');
+  assert.equal(renamed.user.gameNickname, renamed.user.nickname);
   const visitor = client();
-  for (const nickname of ['青空','小栗帽','ＡＤＭＩＮ','a1dmin','ѕystem','博彩1','sh4bi','shábí','刷單返利','加威信','代開票','煽動暴亂','艹妳媽'])
+  for (const nickname of ['小栗帽','ＡＤＭＩＮ','a1dmin','ѕystem','博彩1','sh4bi','shábí','刷單返利','加威信','代開票','煽動暴亂','艹妳媽'])
     await visitor.request('nickname/check', {nickname}, 409);
   await visitor.request('nickname/check', {nickname:'星空123'}, 200);
   await auth('profile', 'PUT', { gameNickname: '青空' });

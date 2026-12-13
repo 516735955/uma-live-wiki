@@ -140,7 +140,7 @@ export const component = {
         <div class="bg-stat-box"><span>得分</span><strong class="num">{{ run.score }}</strong></div>
         <div v-if="!run.practice" class="bg-stat-box" :class="{ hot: currentStreak >= 3 }"><span>连对</span><strong class="num">{{ currentStreak }}</strong></div>
       </div>
-      <button v-else-if="screen === 'lobby'" type="button" class="bg-user-chip" @click="nicknameError = ''; nicknameDraft = userIdentity.nickname || ''; nicknamePrompt = true">
+      <button v-else-if="screen === 'lobby'" type="button" class="bg-user-chip" @click="player.account ? openSiteLogin(player) : (nicknameError = '', nicknameDraft = userIdentity.nickname || '', nicknamePrompt = true)">
         <img v-if="userIdentity.avatarUrl" :src="userIdentity.avatarUrl" alt="">
         <span v-else class="bg-user-dot">{{ Array.from(userIdentity.nickname || '游')[0] }}</span>
         <span class="bg-user-name">{{ userIdentity.nickname || '游客' }}</span>
@@ -173,21 +173,17 @@ export const component = {
   <div v-if="nicknamePrompt && player.panel!=='guestFavorite'" class="bg-modal-mask" @click.self="closeNicknameModal">
     <div class="bg-modal" role="dialog" aria-modal="true" aria-labelledby="game-nickname-title">
       <div class="bg-modal-head">
-        <h3 id="game-nickname-title">游戏昵称</h3>
+        <h3 id="game-nickname-title">游客昵称</h3>
         <button type="button" class="bg-icon-btn is-sm" aria-label="关闭" @click="closeNicknameModal">✕</button>
       </div>
-      <div v-if="player.account" class="player-actions">
-        <button class="bg-btn-soft" @click="player.card()">我的名片</button>
-        <button class="bg-btn-soft" @click="player.recent()">历史战绩</button>
-      </div>
-      <input class="bg-input" :disabled="savingNickname" v-model="nicknameDraft" aria-label="游戏昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="16" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keydown.enter.prevent="!$event.isComposing && $event.keyCode !== 229 && confirmNickname()">
+      <input class="bg-input" :disabled="savingNickname" v-model="nicknameDraft" aria-label="游客昵称" :aria-invalid="Boolean(nicknameError)" @input="nicknameError = ''" maxlength="16" placeholder="输入 1–8 个中文、字母或数字" autocomplete="nickname" @keydown.enter.prevent="!$event.isComposing && $event.keyCode !== 229 && confirmNickname()">
       <button v-if="!player.account" type="button" class="guest-favorite" :disabled="savingNickname" @click="player.panel='guestFavorite'">
         <img v-if="charInfo(guestFavoriteDraft)?.av" :src="charInfo(guestFavoriteDraft).av" alt="">
-        <span>自推</span><strong>{{gameText(charName(guestFavoriteDraft))}}</strong><b>更换</b>
+        <span>本命马娘</span><strong>{{guestFavoriteDraft ? gameText(charName(guestFavoriteDraft)) : '未设置'}}</strong><b>更换</b>
       </button>
       <p v-if="nicknameError" class="bg-modal-error" role="alert">{{ nicknameError }}</p>
       <div class="bg-modal-actions">
-        <button v-if="userIdentity.accountAvailable || userIdentity.kind === 'account'" type="button" :disabled="savingNickname" class="bg-btn-soft" @click="openSiteLogin">{{ userIdentity.kind === 'account' ? '主站设置' : '登录站内账号' }}</button>
+        <button v-if="userIdentity.accountAvailable || userIdentity.kind === 'account'" type="button" :disabled="savingNickname" class="bg-btn-soft" @click="openSiteLogin">登录 / 注册</button>
         <button type="button" class="bg-btn-primary is-sm" :disabled="savingNickname" @click="confirmNickname">保存</button>
       </div>
     </div>

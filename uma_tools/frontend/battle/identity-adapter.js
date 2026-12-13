@@ -1,4 +1,4 @@
-import { account, openAccountModal, updateAccountProfile } from '../account-state.js';
+import { account, openAccountModal, closeAccountModal, updateAccountProfile } from '../account-state.js';
 import { BattleApiClient } from './api-client.js';
 
 const storageKey = 'uma.battle.profile.v1';
@@ -33,7 +33,10 @@ export class BattleIdentityAdapter {
         try {
           const saved = JSON.parse(this.storage?.getItem(storageKey) || '{}');
           if (typeof saved.nickname === 'string' && nicknamePattern.test(saved.nickname)) this.profile.nickname = saved.nickname;
-          if (typeof saved.guestFavorite === 'string' && /^[a-z0-9_-]{1,64}$/i.test(saved.guestFavorite)) this.profile.guestFavorite = saved.guestFavorite;
+          const favorite = saved.guestFavorite?.id ?? saved.guestFavorite?.character_id ?? saved.guestFavorite;
+          if (typeof favorite === 'string' && /^[a-z0-9_-]{1,64}$/i.test(favorite)) this.profile.guestFavorite = favorite;
+          if (saved.guestFavorite && saved.guestFavorite !== this.profile.guestFavorite)
+            this.storage.setItem(storageKey, JSON.stringify({ nickname: this.profile.nickname, guestFavorite: this.profile.guestFavorite }));
         } catch { /* A guest can play without local storage. */ }
       }
     }, { immediate: true, flush: 'sync' });
@@ -61,7 +64,13 @@ export class BattleIdentityAdapter {
     };
   }
 
-  openAccount() { this._openAccount(this.account.user ? 'settings' : ''); }
+  openAccount(player) {
+    this._openAccount(this.account.user ? 'settings' : '', '', player ? action => {
+      closeAccountModal();
+      if (action === 'card') player.card();
+      else player.recent();
+    } : null);
+  }
 
   load() { return this.profile; }
 
@@ -81,8 +90,8 @@ export class BattleIdentityAdapter {
     const nickname = String(value ?? '').trim();
     if (nickname && !nicknamePattern.test(nickname)) return '';
     if (this.account.user) {
-      const user = await updateAccountProfile({ gameNickname: nickname });
-      return user.gameNickname;
+      const user = await updateAccountProfile({ nickname });
+      return user.nickname;
     }
     if (nickname) await this.api.request('nickname/check', { body: { nickname } });
     if (this.account.user) return '';
