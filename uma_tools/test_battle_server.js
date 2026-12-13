@@ -860,6 +860,21 @@ async function testPrefetch() {
   const following = await soloAnswer(who, replacement, answers);
   assert.equal(following.question.roundNonce, 4);
   assert.equal(following.question.audioToken, run.nextPrefetch.audioTokens[0]);
+  // Staying on a reveal can outlive both the next question and the following prefetch grants.
+  tick(360_000);
+  const resumed = await who.request('solo/state?runId=' + run.runId);
+  assert.equal(resumed.question.questionId, following.question.questionId);
+  assert.equal(resumed.question.roundNonce, 4);
+  assert.deepEqual(resumed.question.options, following.question.options);
+  assert.notEqual(resumed.question.audioToken, following.question.audioToken);
+  assert.notDeepEqual(resumed.nextPrefetch.audioTokens, following.nextPrefetch.audioTokens);
+  await who.audio(resumed.nextPrefetch.audioTokens[0], {}, 200, '&prefetch=1');
+  await who.audio(resumed.nextPrefetch.okeToken, {}, 200, '&prefetch=1');
+  const resumedAnswer = await listen(who, resumed);
+  tick();
+  const continued = await soloAnswer(who, resumed, resumedAnswer);
+  assert.equal(continued.question.audioToken, resumed.nextPrefetch.audioTokens[0]);
+  assert.equal(continued.question.roundNonce, 5);
   await who.request('solo/finish', { runId: run.runId, abandon: true });
 }
 

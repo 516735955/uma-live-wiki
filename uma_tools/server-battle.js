@@ -220,9 +220,16 @@ function createService(options) {
   }
   const runs = new Map();
 
+  // Refresh only unopened media. Keep the selected recording, window and nonce.
+  function refreshPending(round) {
+    if (!round || round.issuedAt !== null || guard.refreshMedia(round)) return round;
+    guard.revoke(round);
+    return guard.issue(round.question, round.config, round.owner, round.nonce, true);
+  }
+
   function next(run) {
     run.mediaSkips = 0;
-    run.round = run.prefetch ?? guard.issue(run.deck(), run.config, run.owner, run.played + 1, !run.practice);
+    run.round = refreshPending(run.prefetch) ?? guard.issue(run.deck(), run.config, run.owner, run.played + 1, !run.practice);
     const hasNext = !run.practice && (run.lives !== null || run.played + 1 < run.config.count);
     run.prefetch = hasNext ? guard.issue(run.deck([run.round.question.work].filter(Boolean)), run.config, run.owner, run.played + 2, true) : null;
   }
@@ -358,9 +365,9 @@ function createService(options) {
       if (!guard.refreshMedia(run.round)) guard.renew(run.round, { questionId: run.round.question.id, roundNonce: run.round.nonce, track: 'all' });
       run.renewedAt = now();
     }
-    if (!run.done && run.round.issuedAt === null && !guard.refreshMedia(run.round)) {
-      guard.revoke(run.round);
-      run.round = guard.issue(run.round.question, run.config, run.owner, run.round.nonce, true);
+    if (!run.done) {
+      run.round = refreshPending(run.round);
+      run.prefetch = refreshPending(run.prefetch);
     }
     return { ...runView(run), history: input.pulse ? undefined : run.history || [], serverTime: now() };
   }
