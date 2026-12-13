@@ -93,7 +93,13 @@ export const component = {
     Vue.onMounted(() => {
       instance?.proxy?.$nextTick(() => window.dispatchEvent(new CustomEvent('uma-page-rendered')));
     });
-    return { ...ctrl, gameText };
+    function verdict(row) {
+      if (row.rejection === 'answer_too_fast') return '提交过快';
+      if (row.rejection === 'answer_late') return '超时提交';
+      if (row.rejection) return '未计分';
+      return row.correct ? '答对' : row.timedOut ? '超时' : '答错';
+    }
+    return { ...ctrl, gameText, verdict };
   },
   template: `
 <div class="bg-app" :style="{ ...player.colors, '--game-height': (screen === 'arena' || screen === 'room') ? viewportHeight : null }" :class="{ 'is-arena': screen === 'arena', 'is-finish': phase === 'finish' || roomFinishIntro }">
@@ -526,7 +532,7 @@ export const component = {
                     <img v-if="revealSongCover" class="bg-rev-cover" :src="revealSongCover" :alt="lastReveal.expected?.[0]?.label || ''">
                     <div class="bg-rev-main">
                       <div class="bg-rev-top-row">
-                        <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }}</span>
+                        <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ verdict(lastReveal) }}</span>
                         <strong class="bg-rev-title">{{ gameText(lastReveal.expected?.[0]?.label) }}</strong>
                       </div>
                       <p v-if="lastReveal.detail?.lyric_snippet" class="bg-rev-quote">♪ {{ gameText(formatLyric(lastReveal.detail.lyric_snippet)) }}</p>
@@ -542,7 +548,7 @@ export const component = {
                     </div>
                     <div class="bg-rev-main">
                       <div class="bg-rev-top-row">
-                        <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }}</span>
+                        <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ verdict(lastReveal) }}</span>
                         <strong class="bg-rev-title">{{ gameText(revealCharacters[0]?.label) }}</strong>
                         <span class="bg-dlg-cat">{{ voiceCatLabel(lastReveal.detail?.category) }}</span>
                       </div>
@@ -566,7 +572,7 @@ export const component = {
                     </div>
                     <div class="bg-rev-main">
                       <div class="bg-rev-top-row">
-                        <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ lastReveal.correct ? '答对' : (lastReveal.timedOut ? '超时' : '答错') }}</span>
+                        <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ verdict(lastReveal) }}</span>
                         <strong class="bg-rev-title">{{ gameText(revealCharacters.map(c => c.label).join(' & ')) }}</strong>
                         <span v-if="lastReveal.detail?.song_title" class="bg-rev-song bg-ellipsis">♪ {{ gameText(lastReveal.detail.song_title) }}</span>
                       </div>
@@ -942,7 +948,7 @@ export const component = {
                   <img v-if="run.config.mode === 'song' && (row.detail?.cover_preview || row.detail?.cover)" class="bg-rv-thumb" :src="row.detail.cover_preview || row.detail.cover" alt="">
                   <img v-else-if="run.config.mode !== 'song' && charInfo(row.expected?.[0]?.id)?.av" class="bg-rv-av" :src="charInfo(row.expected[0].id).av" alt="">
                   <div class="bg-rv-info">
-                    <div class="bg-rv-title bg-ellipsis">{{ gameText((row.expected || []).map(e => e.label).join(' & ')) }}</div>
+                    <div class="bg-rv-title bg-ellipsis">{{ gameText(row.expected?.map(e => e.label).join(' & ') || (row.rejection === 'audio_required' ? '未播放音频' : '暂无题目信息')) }}</div>
                   </div>
                   <span class="bg-rv-time num">{{ (row.elapsedMs / 1000).toFixed(1) }}秒</span>
                   <button v-if="row.replayTokens?.length || row.detail?.replayToken" type="button" class="bg-chip is-play"
@@ -950,7 +956,7 @@ export const component = {
                     @click.stop="replayRound(row)">
                     {{ playingCompareId === 'review-' + row.index ? '播放中' : '重听' }}
                   </button>
-                  <span class="bg-verdict-pill" :class="row.correct ? 'ok' : 'bad'">{{ row.correct ? '答对' : (row.timedOut ? '超时' : '答错') }}</span>
+                  <span class="bg-verdict-pill" :class="row.correct ? 'ok' : 'bad'">{{ verdict(row) }}</span>
                 </div>
                 <div class="bg-rv-expand-body" @click.stop>
                   <p v-if="row.detail?.japanese" class="bg-rv-quote">「{{ gameText(row.detail.japanese) }}」{{ gameText(row.detail.chinese ? ' ' + row.detail.chinese : '') }}</p>

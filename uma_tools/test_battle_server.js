@@ -577,6 +577,13 @@ async function testGuard() {
   tick(179);
   const fast = await soloAnswer(who, absent, [sample.bytes.toString()]);
   assert.equal(fast.lastResult.rejection, 'answer_too_fast');
+  assert.equal(fast.lastResult.correct, false);
+  assert.equal(fast.lastResult.expected[0].id, sample.bytes.toString());
+  assert.ok(fast.lastResult.detail);
+  const replayFast = await who.request('solo/replay', {
+    runId: fast.runId, questionId: absent.question.questionId, roundNonce: absent.question.roundNonce,
+  });
+  await who.audio(replayFast.audioToken);
   const replay = await soloAnswer(who, absent, [sample.bytes.toString()]);
   assert.equal(replay.replayed, true);
   const renewal = { runId: fast.runId, ...payload(fast.question, []), track: 0 };

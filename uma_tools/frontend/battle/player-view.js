@@ -90,7 +90,8 @@ export const playerPanels = `
       <div class="past-round" v-for="r in player.result.rounds" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
         <span>{{gameText(r.expected?.map(a=>a.label).join('、')||'—')}}
-          <small v-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join('、'))}}</small>
+          <small v-if="r.rejection">{{verdict(r)}}</small>
+          <small v-else-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join('、'))}}</small>
         </span><span>{{(r.elapsedMs/1000).toFixed(1)}}秒</span>
       </div>
       </div>

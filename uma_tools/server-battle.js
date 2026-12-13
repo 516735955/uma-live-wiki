@@ -305,7 +305,8 @@ function createService(options) {
       run.points += 500 + (run.practice ? 0 : Math.round(500 * Math.max(0, 1 - result.elapsedMs / limitMs)));
     } else if (run.lives !== null) run.lives--;
     run.score = run.practice || run.config.play === 'challenge' ? run.points : Math.round(run.points / run.config.count);
-    const canReveal = (!result.rejection && (result.answers.length || result.timedOut)) || result.rejection === 'answer_late';
+    // A timing rejection affects scoring, but the listened round is already closed.
+    const canReveal = !result.rejection || result.rejection === 'answer_late' || result.rejection === 'answer_too_fast';
     let revealedDetail;
     let replayTokens;
     if (canReveal) {

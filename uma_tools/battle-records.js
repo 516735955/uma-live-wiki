@@ -15,10 +15,10 @@ function finishSolo(store, run) {
   const summary = { kind: 'solo', runId: run.id, config, score, played, correct, elapsedMs, correctElapsedMs,
     finishedAt, personalBest, ranked: run.recorded === true };
   let streak = 0;
-  const rounds = run.history.map(({ expected, answers, correct, elapsedMs, timedOut, options }, index) => {
+  const rounds = run.history.map(({ expected, answers, correct, elapsedMs, timedOut, options, rejection }, index) => {
     streak = correct ? streak + 1 : 0;
     summary.bestStreak = Math.max(summary.bestStreak || 0, streak);
-    return { index: index + 1, correct, elapsedMs, timedOut, expected, answers, options };
+    return { index: index + 1, correct, elapsedMs, timedOut, expected, answers, options, rejection };
   });
   store.archive(id, { ...summary, rounds });
   store.syncProfile(id, profile => {
