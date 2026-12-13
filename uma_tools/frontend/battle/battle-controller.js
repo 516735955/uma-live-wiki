@@ -185,7 +185,7 @@ export function useBattleController(root) {
     : charInfo(id)?.av || undefined;
   const trophyReady = ref(false);
   const showcaseCharacterId = ref(null);
-  const favoriteCharacters = computed(() => bootstrap.value?.selfPickRoster || []);
+  const favoriteCharacters = computed(() => (bootstrap.value?.selfPickRoster ?? bootstrap.value?.umaRoster ?? []).map(c => c.id));
   const showcaseCharacters = computed(() => [...new Set([
     userIdentity.value.favoriteCharacterId, ...(profile.stats?.collected || []), 'specialweek',
     ...modelCatalog.value.map(model => model.characterId),
@@ -309,7 +309,7 @@ export function useBattleController(root) {
       return scored.sort((a, b) => a.rank - b.rank).slice(0, 7);
     }
     const scored = [];
-    for (const c of charMetaMap.values()) {
+    for (const c of bootstrap.value?.umaRoster || []) {
       if (screen.value === 'arena' && selectedIds.value.includes(c.id)) continue;
       const rank = searchRank(q, [c.zh, c.ja, c.en, c.id, c.cv_zh, c.cv]);
       if (rank < 4) {

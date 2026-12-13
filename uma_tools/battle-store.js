@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt, randomUUID } = require('node:crypto');
-const { extend, liveAdditions } = require('./battle-catalog');
+const { extend, liveAdditions, battleRoster } = require('./battle-catalog');
 const { mergeProfile } = require('./battle-profile');
 
 const manifestNames = { song: 'song_pool', 'chara-solo': 'solo_manifest', 'chara-voice': 'voice_manifest', models: 'model_manifest' };
@@ -427,6 +427,7 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
 }
 
 function createStore(dataDir, options = {}) {
+  const rosterRules = battleRoster(dataDir);
   const directory = path.join(dataDir, 'battle');
   const runtimeDir = options.runtimeDir ?? (process.env.NEWS_RUNTIME_DIR ?
     path.join(process.env.NEWS_RUNTIME_DIR, 'battle') : directory);
@@ -524,7 +525,7 @@ function createStore(dataDir, options = {}) {
       const actor = actors.get(row.id);
       const battleAvatar = battleAvatarFor(row.id);
       return [row.id, {
-        label: row.zh || row.ja || row.en || row.id, isUma: row.role_type === 'uma',
+        label: row.zh || row.ja || row.en || row.id, isUma: rosterRules.canPick(row),
         roster: { id: row.id, zh: row.zh ?? '', ja: row.ja ?? '', en: row.en ?? '',
           cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: battleAvatar || row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
         voice_actor_id: actor?.id ?? null, voice_actor_name: actor?.identity?.zh || actor?.identity?.ja || row.cv_zh || row.cv || null,
@@ -547,7 +548,7 @@ function createStore(dataDir, options = {}) {
       String(row.answerId ?? row.characterId ?? row.character_id ?? row.id ?? '')));
     const fixtureFallback = options.allowSmallModelCatalog && hasModel.size < 4;
     const umaWithModel = new Map([...characterCatalog()].filter(([id, row]) =>
-      row.isUma && (hasModel.has(id) || fixtureFallback)));
+      row.isUma && rosterRules.canPlay(id) && (hasModel.has(id) || fixtureFallback)));
     modelCatalog = { stamp, raw, umaWithModel, extra };
     return modelCatalog;
   }
@@ -790,8 +791,7 @@ function createStore(dataDir, options = {}) {
       : pools.song;
     return { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
       selfPickRoster,
-      umaRoster: [...catalog.umaWithModel.values()].map(({roster}) => assetPath(assetsDir, catalog.extra.portraits?.[roster.id], {'.png':'image/png','.webp':'image/webp'})
-        ? {...roster,stand:'/api/battle/portrait?id='+encodeURIComponent(roster.id)} : roster),
+      umaRoster: selfPickRoster.filter(row => catalog.umaWithModel.has(row.id)),
       models: describedModels() };
   }
   function umaAnswers() {
@@ -824,13 +824,18 @@ function createStore(dataDir, options = {}) {
   }
   return {
     assetsDir, pool, bootstrap, summarizePool, detail, umaAnswers, prepareVoice,
+    stageFavorite(id) {
+      if (!characterCatalog().get(id)?.isUma) return null;
+      const playable = modelMembership().umaWithModel;
+      if (playable.has(id)) return id;
+      return playable.has(rosterRules.fallback) ? rosterRules.fallback : null;
+    },
     botCharacter(excluded) {
-      const available = [...characterCatalog()].filter(([id, row]) => row.isUma && row.roster.zh && !excluded.has(id));
+      const available = [...modelMembership().umaWithModel].filter(([id, row]) => row.roster.zh && !excluded.has(id));
       const withAvatar = available.filter(([, row]) => row.roster.av);
       const playableModels = new Set(load('models').map(model => model.characterId));
       const preferred = withAvatar.filter(([id]) => playableModels.has(id));
-      const catalogModels = withAvatar.filter(([id]) => modelMembership().umaWithModel.has(id));
-      const candidates = [preferred, catalogModels, withAvatar, available].find(rows => rows.length);
+      const candidates = [preferred, withAvatar, available].find(rows => rows.length);
       if (!candidates) fail(409, 'pool_unavailable');
       const [id, { roster }] = candidates[randomInt(candidates.length)];
       return { id, name: roster.zh, avatar: roster.av };
@@ -841,8 +846,7 @@ function createStore(dataDir, options = {}) {
         if (!defaults.has(item.characterId) || item.raceLabel || raceOutfits.has(item.id)) defaults.set(item.characterId, item);
       }
       if (!defaults.size) return null;
-      if (favorite && !defaults.has(favorite)) return null;
-      const item = defaults.get(favorite) || defaults.get('daringtact') || defaults.get('specialweek') || defaults.values().next().value;
+      const item = defaults.get(favorite) || defaults.get(rosterRules.fallback) || defaults.get('specialweek') || defaults.values().next().value;
       return { companionCharacterId: item.characterId, modelUrl: describeModel(item).assetUrl };
     },
     randomCharacter(excludeId) {

@@ -8,6 +8,7 @@ const { isIP } = require('node:net');
 const routes = require('./route-utils');
 const { openAccountStore, sessionSeconds } = require('./account-store');
 const { createAccountCatalog, validEntity, validEntityId } = require('./account-catalog');
+const { battleRoster } = require('./battle-catalog');
 const { accountChallenges, solveAccountChallenge } = require('./account-challenge');
 const { createEditorial, schema, validatePatch } = require('./editorial-overrides');
 
@@ -238,6 +239,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
   const deliver = sendCode || (config?.mailKey && createCodeMailer(config.mailKey, config.from));
   const cookieName = config?.secure ? '__Host-uma_session' : 'uma_local_session';
   const avatarDir = config && path.join(path.dirname(config.file), 'avatars');
+  const { canPick } = battleRoster(dataDir);
   const character = row => ({
     id: row.id, zh: row.zh || '', ja: row.ja || '', image: row.av || row.img || '', color: row.main || '',
     role: row.role_type || '',
@@ -335,7 +337,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
         const { charactersById } = await catalogStore.get();
         const state = editorial.snapshot();
         return send(200, { items: [...charactersById.values()].map(row =>
-          character(editorial.apply('character', row, row.id, state))) });
+          ({ ...character(editorial.apply('character', row, row.id, state)), canPick: canPick(row) })) });
       }
       if (method === 'GET' && route.startsWith('/avatar/')) {
         const filename = route.slice('/avatar/'.length);
@@ -488,7 +490,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
           if (!Object.hasOwn(body, field)) continue;
           const id = body[field];
           check(id === null || typeof id === 'string' && charactersById.has(id) &&
-            (field !== 'oshi' || charactersById.get(id).role_type === 'uma'), 400, '角色不存在。');
+            (field !== 'oshi' || canPick(charactersById.get(id))), 400, '角色不存在。');
           if (field === 'oshi') patch.oshi_character = id ?? '';
           else Object.assign(patch, { avatar_kind: id === null ? '' : 'character', avatar_value: id ?? '' });
         }

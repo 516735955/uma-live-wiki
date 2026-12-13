@@ -3,6 +3,16 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+function battleRoster(dataDir) {
+  const file = dataDir && path.join(dataDir, 'battle', 'allowlists.json');
+  const rules = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  return {
+    canPick: row => row?.role_type === 'uma' && (!rules || rules.selfPickUma.includes(row.id)),
+    canPlay: id => !rules || rules.playableUma.includes(id),
+    fallback: rules?.fallback || 'daringtact',
+  };
+}
+
 // Only additions are published. A later code release may already contain some of them.
 function extend(raw, mode, extra) {
   if (!extra || Array.isArray(raw)) return raw;
@@ -38,4 +48,4 @@ function liveAdditions(root) {
   };
 }
 
-module.exports = { extend, liveAdditions };
+module.exports = { extend, liveAdditions, battleRoster };

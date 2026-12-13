@@ -219,7 +219,12 @@ async function profileTest(first, other, fan, secondDevice, dir) {
   await putProfile({ oshi: 'invalid-id', avatarCharacter: 'specialweek' }, 400);
   await putProfile({ avatarCharacter: 'invalid-id' }, 400);
   assert.deepEqual(identity((await other.request('/session', fan)).data.user), defaults);
-  const { ja, ...oshi } = specialWeek;
+  const { ja, canPick, ...oshi } = specialWeek;
+  assert.equal(canPick, true);
+  assert.equal(picker.filter(row => row.canPick).length, 155);
+  const staff = picker.find(row => row.role !== 'uma');
+  await putProfile({ oshi: staff.id }, 400);
+  await putProfile({ avatarCharacter: staff.id });
   const selected = { avatar: specialWeek.image, avatarKind: 'character', avatarValue: specialWeek.id, oshi };
   assert.deepEqual(identity((await putProfile({ oshi: 'specialweek', avatarCharacter: 'specialweek' })).data.user), selected);
   assert.deepEqual(identity((await other.request('/session', fan)).data.user), selected);

@@ -126,8 +126,7 @@ function createRooms({ store, guard, now }) {
   }
 
   function favoriteFor(owner, input) {
-    if (owner.account || owner.accountId) return owner.account?.favoriteCharacterId ?? null;
-    return store.umaAnswers().find(row => row.id === input.guestFavorite)?.id ?? null;
+    return store.stageFavorite(owner.account || owner.accountId ? owner.account?.favoriteCharacterId : input.guestFavorite);
   }
 
   function create(input, owner, legacyPractice = false) {

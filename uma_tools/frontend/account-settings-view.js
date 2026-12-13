@@ -97,7 +97,7 @@ export const AccountSettingsPanel = {
         (c.id || '').toLowerCase().includes(q)
       );
     });
-    const oshiCharacters = Vue.computed(() => filteredCharacters.value.filter(c => c.role === 'uma'));
+    const oshiCharacters = Vue.computed(() => filteredCharacters.value.filter(c => c.canPick ?? (c.role === 'uma')));
 
     function destroyCropper() {
       cropReady.value = false;
