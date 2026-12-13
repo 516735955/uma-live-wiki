@@ -606,7 +606,7 @@ export const component = {
       </div>
       <div class="bg-scroll-body standing-page" ref="rankBox">
         <div v-if="rankLoading" role="status" aria-label="加载中..."></div>
-        <div v-else-if="rankError" class="bg-empty">{{ rankError }} <button type="button" class="bg-link-btn" @click="loadLeaderboard">重试</button></div>
+        <div v-else-if="rankError" class="bg-empty">{{ rankError }} <button type="button" class="bg-link-btn" @click="loadLeaderboard(rankOffset)">重试</button></div>
         <div v-else-if="!rankRows.length" class="bg-empty">该分组暂无上榜记录</div>
         <template v-else>
           <div v-if="rankMine" class="rank-mine">我的排名 #{{rankMine.rank}}　个人最佳 {{rankMine.correct}} 题　{{rankMine.score}} 分</div>
@@ -616,18 +616,18 @@ export const component = {
             <tr v-for="(row,i) in rankRows" :key="rankOffset+i" :class="{mine:row.mine}">
               <td class="num"><strong :class="'rank-top-' + row.rank">#{{ row.rank }}</strong></td>
               <td><button class="rank-player" :disabled="!row.card" @click="player.card(row.card)">
-                <img v-if="row.card && player.art(row.card.oshi)" :src="player.art(row.card.oshi)" loading="lazy" alt="">
+                <img v-if="row.portrait" :src="row.portrait" alt="">
                 <b>{{gameText(row.nickname)}}</b>
               </button></td>
               <td class="num"><strong>{{ row.correct }}{{ rankQuery.play==='challenge'?' 题':'/'+row.played }}</strong></td>
               <td class="num"><strong>{{ row.score }}</strong></td>
               <td class="num">{{ (row.elapsedMs / 1000).toFixed(3) }}秒</td>
-              <td><img class="rank-emblem" :src="rankIconFor(row.level)" :alt="row.level"></td>
+              <td><img class="rank-emblem" :src="row.badge" :alt="row.level"></td>
             </tr>
           </tbody>
         </table>
         </template>
-        <nav class="battle-pager" v-if="rankOffset || rankMore">
+        <nav class="battle-pager" v-if="!rankLoading && !rankError && (rankOffset || rankMore)">
           <button class="bg-chip" :disabled="!rankOffset" @click="loadLeaderboard(Math.max(0,rankOffset-rankSize))">上一页</button>
           <span v-if="rankTotal">{{Math.floor(rankOffset/rankSize)+1}} / {{Math.ceil(rankTotal/rankSize)}}</span>
           <button class="bg-chip" :disabled="!rankMore" @click="loadLeaderboard(rankOffset+rankSize)">下一页</button>

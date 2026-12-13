@@ -190,7 +190,9 @@ export function useBattleController(root) {
     if (!el) return;
     const measure = ()=>{
       const mobile = window.innerWidth <= 820;
-      const size = Math.max(1,Math.floor((el.clientHeight - (mobile?80:116))/(mobile?75:68)));
+      const compact = !mobile && window.innerHeight <= 540;
+      const rowHeight = mobile ? 75 : compact ? 46 : 68;
+      const size = Math.max(1, Math.floor((el.clientHeight - (mobile ? 80 : 116)) / rowHeight));
       if (size === rankSize.value) return;
       rankSize.value = size;
       if (rankRows.value.length > size || rankMore.value || rankOffset.value) loadLeaderboard();
@@ -1844,6 +1846,25 @@ export function useBattleController(root) {
   }
 
   // ---- Leaderboard & Export ----
+  async function prepareRankRow(row) {
+    const portrait = row.card && player.art(row.card.oshi);
+    const badge = rankIconFor(row.level);
+    const preparePortrait = async () => {
+      if (!portrait) return '';
+      try {
+        await decodeChoiceImage(portrait);
+        return portrait;
+      } catch (error) {
+        const avatar = charInfo(row.card.oshi)?.av;
+        if (!avatar || avatar === portrait) throw error;
+        await decodeChoiceImage(avatar);
+        return avatar;
+      }
+    };
+    const [image] = await Promise.all([preparePortrait(), decodeChoiceImage(badge)]);
+    return { ...row, portrait:image, badge };
+  }
+
   async function loadLeaderboard(offset = 0) {
     rankOffset.value = Number.isInteger(offset) ? offset : 0;
     rankLoading.value = true;
@@ -1856,14 +1877,20 @@ export function useBattleController(root) {
       if (request!==rankRequest) return;
       const count = rankSize.value;
       const page = await api.leaderboard({ ...rankQuery, offset:rankOffset.value, limit:count }, rankAbort.signal);
-      if (request === rankRequest) {
-        if (count !== rankSize.value) return loadLeaderboard();
-        rankTotal.value = page.total || 0;
-        rankRows.value = (page.rows || []).slice(0,count);
-        rankMine.value = page.mine;
-        rankMore.value = page.more;
-      }
-    } catch (e) { if (request === rankRequest) { rankRows.value = []; rankError.value = e.message || '榜单加载失败'; } }
+      if (request !== rankRequest) return;
+      if (count !== rankSize.value) return loadLeaderboard();
+      const rows = await Promise.all((page.rows || []).slice(0, count).map(prepareRankRow));
+      if (request !== rankRequest) return;
+      if (count !== rankSize.value) return loadLeaderboard();
+      rankTotal.value = page.total || 0;
+      rankRows.value = rows;
+      rankMine.value = page.mine;
+      rankMore.value = page.more;
+    } catch (e) {
+      if (request !== rankRequest) return;
+      rankRows.value = [];
+      rankError.value = e.name === 'EncodingError' ? '榜单图片加载失败' : e.message || '榜单加载失败';
+    }
     finally { if (request === rankRequest) rankLoading.value = false; }
   }
 
