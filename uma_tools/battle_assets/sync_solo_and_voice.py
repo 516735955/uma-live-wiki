@@ -512,6 +512,10 @@ def sync_solo_track(root, path, tracks):
 
 def build_solo(args, root, songs, numbers):
     pool = read_json(args.manifest_dir / "song_pool.json")["songs"]
+    allow_file = args.manifest_dir / "allowlists.json"
+    allow = read_json(allow_file) if allow_file.exists() else {}
+    playable = set(allow.get("playableUma", []))
+    allowed_live = set(map(str, allow.get("liveIds", [])))
     by_id = {song["id"]: song for song in pool}
     by_title = {}
     for song in pool:
@@ -523,6 +527,8 @@ def build_solo(args, root, songs, numbers):
     selected_songs = (song for song in songs if not args.live_ids or str(song["live_id"]) in args.live_ids)
     for song in islice(selected_songs, args.limit):
         live_id = file_id(song["live_id"])
+        if allowed_live and live_id not in allowed_live:
+            continue
         if live_id in seen:
             raise ValueError(f"Live曲目编号重复 {live_id}")
         seen.add(live_id)
@@ -548,7 +554,9 @@ def build_solo(args, root, songs, numbers):
         for singer in song["singers"]:
             number = int(singer["chara_num_id"])
             identity = numbers.get(number)
-            if not identity:
+            # Live 1195 only publishes the playable cast. Earlier Lives retain
+            # their historical recordings for the inventory and coverage report.
+            if not identity or (live_id == "1195" and playable and identity not in playable):
                 continue
             if number in seen_singers:
                 raise ValueError(f"Live曲目{live_id}角色编号重复 {number}")
