@@ -44,12 +44,13 @@ async function download(url, target, validate) {
   return true;
 }
 
-function validGlb(file) {
+function validGlb(file, character) {
   try {
     const buffer = fs.readFileSync(file);
     if (buffer.length < 20 || buffer.toString('ascii', 0, 4) !== 'glTF') return false;
     const json = JSON.parse(buffer.toString('utf8', 20, 20 + buffer.readUInt32LE(12)));
-    return !!(json.extras && Number.isInteger(json.extras.chara) && Number.isInteger(json.extras.dress));
+    return json.extras?.chara === character && Number.isInteger(json.extras.dress) &&
+      Math.floor(json.extras.dress / 100) === character;
   } catch { return false; }
 }
 
@@ -66,6 +67,7 @@ function validUmach(file) {
 }
 
 async function main() {
+  await fsp.mkdir(MANIFESTS, { recursive: true });
   const allow = read(path.join(DATA, 'allowlists.json'));
   const manifest = read(path.join(DATA, 'model_manifest.json'));
   const portraits = read(path.join(DATA, 'portrait-sources.json'));
@@ -76,47 +78,50 @@ async function main() {
   const state = fs.existsSync(stateFile) ? read(stateFile) : { version: 1, entries: {} };
   const allowPlayable = new Set(allow.playableUma);
   const allowSelf = new Set(allow.selfPickUma);
-  const [models, anims, live, characters, version] = await Promise.all([
+  const [models, anims, live, version] = await Promise.all([
     getJson('https://umadle.me/models/index.json'), getJson('https://umadle.me/anims/index.json'),
-    getJson('https://uma.0xcjy.top/data/live/catalog.json'), getJson('https://uma.0xcjy.top/api/characters'),
+    getJson('https://uma.0xcjy.top/data/live/catalog.json'),
     getJson('https://uma.0xcjy.top/data/_version.json').catch(() => ({ version: '' })),
   ]);
   const counts = new Map();
   const parsed = [];
   for (const name of models) {
     const match = /^([0-9]{4}) (.+?) - (.+)$/.exec(name);
-    if (!match) continue;
+    if (!match || /[\\/]/.test(name)) continue;
     counts.set(match[3], (counts.get(match[3]) || 0) + 1);
     parsed.push({ num: Number(match[1]), outfit: match[3], name });
   }
   const unique = new Set([...counts].filter(([, count]) => count < 100).map(([outfit]) => outfit));
-  const numToId = new Map(manifest.models.map(row => [row.chara_num_id, row.character_id]));
+  const numToId = new Map(manifest.characters.map(row => [row.chara_num_id, row.character_id]));
   const present = new Set();
   for (const row of manifest.models) for (const variant of row.variants) present.add(row.character_id + '\u0000' + variant.outfit);
-  for (const row of additions.models || []) for (const variant of row.variants || []) present.add(row.character_id + '\u0000' + variant.outfit);
+  for (const row of published.models || []) for (const variant of row.variants) present.add(row.character_id + '\u0000' + variant.outfit);
+  const publishedCount = present.size;
+  // Keep pending downloads, but never append a new outfit to an already published batch.
+  const additionsRows = (additions.models || []).map(row => ({ ...row, variants: row.variants.filter(
+    variant => !present.has(row.character_id + '\u0000' + variant.outfit)) })).filter(row => row.variants.length);
+  for (const row of additionsRows) for (const variant of row.variants) present.add(row.character_id + '\u0000' + variant.outfit);
   const report = { time: new Date().toISOString(), sourceVersion: version.version || '', stock: {}, discovered: 0,
     added: 0, replaced: 0, failed: 0, missing: 0, outside: [], netBytes: 0, diskFree: 0, duration: 0 };
   const started = Date.now();
   const failures = [];
   const outside = [];
-  let additionsRows = additions.models || [];
-  let expectedModels = 0;
   let missingModels = 0;
   for (const item of parsed) {
     const id = numToId.get(item.num);
     if (!id) { outside.push({ kind: 'model', character: null, charaNumId: item.num, outfit: item.outfit, reason: 'outside-playable-roster' }); continue; }
     if (!allowPlayable.has(id)) {
-      if (allowSelf.has(id)) outside.push({ kind: 'model', character: id, outfit: item.outfit, reason: 'missing-model-self-pick' });
+      outside.push({ kind: 'model', character: id, charaNumId: item.num, outfit: item.outfit,
+        reason: allowSelf.has(id) ? 'missing-model-self-pick' : 'outside-playable-roster' });
       continue;
     }
     if (!unique.has(item.outfit)) continue;
     const key = id + '\u0000' + item.outfit;
-    expectedModels++;
     if (present.has(key)) continue;
-    missingModels++;
+    report.discovered++;
     const target = path.join(ASSETS, '3d', 'models', item.name + '.glb');
     try {
-      await download('https://umadle.me/models/' + encodeURIComponent(item.name) + '.glb', target, validGlb);
+      await download('https://umadle.me/models/' + encodeURIComponent(item.name) + '.glb', target, file => validGlb(file, item.num));
       writeOne(target, target.slice(0, -4) + '.stage.glb');
       let row = additionsRows.find(row => row.character_id === id);
       if (!row) { row = { chara_num_id: item.num, character_id: id, variants: [] }; additionsRows.push(row); }
@@ -125,7 +130,7 @@ async function main() {
       report.added++;
       state.entries['model:' + item.num + ':' + item.outfit] = { source: 'https://umadle.me/models/' + item.name + '.glb',
         sha256: sha(target), bytes: fs.statSync(target).size, status: 'staged', updated: new Date().toISOString() };
-    } catch (error) { report.failed++; failures.push(['model', item.name, error.message]); }
+    } catch (error) { missingModels++; report.failed++; failures.push(['model', item.name, error.message]); }
   }
   additions.models = additionsRows;
   if (report.added) write(additionsFile, additions);
@@ -134,7 +139,7 @@ async function main() {
   let portraitAdded = 0;
   for (const [id, info] of Object.entries(portraits)) {
     if (!allowPlayable.has(id)) continue;
-    if (published.portraits?.[id]) continue;
+    if (published.portraits?.[id] && fs.existsSync(path.join(ASSETS, published.portraits[id]))) continue;
     const target = path.join(ASSETS, 'portraits', String(info.charaNumId) + '01.png');
     try {
       if (await download(info.source, target, validPng)) {
@@ -151,7 +156,7 @@ async function main() {
   const knownAnimations = new Set(manifest.animations.map(row => row.id));
   const animationAdditions = [];
   for (const id of anims) {
-    if (knownAnimations.has(id)) continue;
+    if (knownAnimations.has(id) || !/^[a-zA-Z0-9_-]+$/.test(id)) continue;
     const target = path.join(ASSETS, '3d', 'anims', id + '.umac');
     try {
       await download('https://umadle.me/anims/' + encodeURIComponent(id) + '.umac', target, validUmach);
@@ -180,26 +185,26 @@ async function main() {
 
   // Read-only coverage checks. Missing entries are reported; release data is not rewritten here.
   const songIndex = fs.existsSync(path.join(ASSETS, 'song', 'full', 'index.json')) ? read(path.join(ASSETS, 'song', 'full', 'index.json')) : { tracks: {} };
-  report.stock = {
-    models: manifest.models.reduce((total, row) => total + row.variants.length, 0),
-    portraits: Object.keys(published.portraits || {}).length,
-    animations: knownAnimations.size,
-    live: read(path.join(DATA, 'solo_manifest.json')).songs.length,
-    songs: Object.keys(songIndex.tracks || {}).length,
-    voice: read(path.join(DATA, 'voice_manifest.json')).voices.length,
-  };
   const liveRows = read(path.join(DATA, 'solo_manifest.json')).songs;
-  const voiceRows = read(path.join(DATA, 'voice_manifest.json')).voices;
-  const portraitMissing = Object.keys(portraits).filter(id => allowPlayable.has(id) && !published.portraits?.[id]).length;
+  const voiceCount = read(path.join(DATA, 'voice_manifest.json')).voices.length;
+  report.stock = {
+    models: publishedCount,
+    portraits: Object.keys(published.portraits || {}).length,
+    animations: knownAnimations.size + animationAdditions.length,
+    live: liveRows.length,
+    songs: Object.keys(songIndex.tracks || {}).length,
+    voice: voiceCount,
+  };
+  const portraitMissing = Object.entries(portraits).filter(([id, info]) => allowPlayable.has(id) &&
+    !fs.existsSync(path.join(ASSETS, published.portraits?.[id] || 'portraits/' + info.costumeId + '.png'))).length;
   const liveMissing = allow.liveIds.filter(id => !liveRows.some(row => String(row.live_id) === String(id))).length;
   const songMissing = allow.songIds.filter(id => !Object.hasOwn(songIndex.tracks || {}, String(id))).length;
-  const voiceMissing = Math.max(0, (allow.voiceCount || 0) - voiceRows.length);
-  const liveIds = new Set(read(path.join(DATA, 'solo_manifest.json')).songs.map(row => String(row.live_id)));
+  const voiceMissing = Math.max(0, allow.voiceCount - voiceCount);
+  const liveIds = new Set(allow.liveIds.map(String));
   for (const stub of live.songs) if (!liveIds.has(String(stub.musicId))) outside.push({ kind: 'live', id: String(stub.musicId), reason: 'not-in-frozen-live-set' });
   report.missing = missingModels + portraitMissing + liveMissing + songMissing + voiceMissing;
-  report.stock.voice = voiceRows.length;
-  report.netBytes = 0;
-  report.diskFree = Number(require('node:child_process').execFileSync('df', ['-B1', '--output=avail', ASSETS]).toString().trim().split('\n').pop());
+  const { bavail, bsize } = fs.statfsSync(ASSETS);
+  report.diskFree = bavail * bsize;
   report.duration = Date.now() - started;
   report.outside = outside.slice(0, 200);
   write(path.join(MANIFESTS, 'last-run.json'), report);
