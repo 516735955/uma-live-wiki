@@ -13,7 +13,9 @@ function aliases(zh, original, tokenizer) {
   const words = pinyin(clean(zh), { toneType:'none',type:'array',nonZh:'consecutive' });
   const kana = tokenizer.tokenize(original).map(token=>token.reading || token.surface_form).join('');
   const roman = clean(overrides[original] || kanaToRomaji(kana));
-  const forms = [words.join(''),words.map(s=>s[0]).join(''),roman,
+  const full = words.join('');
+  const forms = [full,words.map(s=>s[0]).join(''),roman,
+    full.replace(/ü/g,'v'),full.replace(/ü/g,'u'),
     roman.replace(/aa|ii|uu|ee|oo|ou/g,s=>s[0]),
     original.match(/[a-z0-9]+/gi)?.map(word=>word[0]).join('').toLowerCase()];
   return [...new Set(forms.filter(s=>s && s.length>1 && s!==clean(original)))];
