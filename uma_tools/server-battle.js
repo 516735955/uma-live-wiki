@@ -431,7 +431,7 @@ function createService(options) {
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     'solo/state': stateSolo,
-    rooms: () => ({ rooms: rooms.list() }),
+    rooms: (_,owner) => ({ rooms: rooms.list(), recovery:rooms.recovery(owner) }),
     room: (input, owner) => rooms.get(input.room, owner),
     leaderboard(input, owner) {
       let filters;

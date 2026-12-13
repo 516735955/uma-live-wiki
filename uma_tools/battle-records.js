@@ -53,6 +53,8 @@ function finishRoom(store, room, person, now) {
   store.syncProfile(person.owner.accountId, profile => {
     const stats = profile.stats = recordMilestones(profile.stats, { ...match, oshi:person.owner.account?.favoriteCharacterId });
     stats.roomFinishes = (stats.roomFinishes || 0) + 1;
+    if (person.meters === lanes[0].meters) stats.raceWins = (stats.raceWins || 0) + 1;
+    else if (person.meters === lanes.at(-1).meters) stats.lastPlaces = (stats.lastPlaces || 0) + 1;
     const win = room.winner === person.id;
     if (lanes.length === 4) {
       stats.fourFinish = 1;

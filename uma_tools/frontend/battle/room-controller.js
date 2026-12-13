@@ -9,6 +9,12 @@ export function createRoomController({
   const publicRooms = ref([]);
   const roomListError = ref(false);
   const roomListLoading = ref(false);
+  const recovery = ref(null);
+  const latency = ref(null);
+  const network = computed(() => latency.value == null ? '连接中' :
+    !Number.isFinite(latency.value) ? '重连中' :
+      (latency.value < 100 ? '流畅 ' : latency.value < 250 ? '一般 ' : '延迟高 ') + latency.value + ' ms');
+  let pingTimer;
   let listAbort;
   let clockOffset;
   let bestRoundTrip = Infinity;
@@ -30,6 +36,9 @@ export function createRoomController({
     audio.stop();
   }
   function detach() {
+    clearInterval(pingTimer);
+    recovery.value = null;
+    publicRooms.value = publicRooms.value.filter(r => r.code !== roomState.value?.code);
     roomRequest++;
     finishTicket++;
     unsubscribeRoom?.();
@@ -80,7 +89,7 @@ export function createRoomController({
   const spectatorMuted = ref(false);
   const botActionPending = ref(false);
   const roomTimeLimits = [10, 5, 2];
-  const roomCreate = reactive({ capacity: 4, count: 10, answerMode: 'choice', timeLimit: 10 });
+  const roomCreate = reactive({ capacity: 4, listed: true, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
   const guestFavoriteDraft = ref('');
   const nicknameError = ref('');
@@ -124,9 +133,10 @@ export function createRoomController({
     const request = listAbort = new AbortController();
     roomListLoading.value = true;
     try {
-      const { rooms } = await api.listRooms(request.signal);
+      const { rooms, recovery: resumable } = await api.listRooms(request.signal);
       if (request.signal.aborted) return;
       if (!Array.isArray(rooms)) throw new Error('房间列表异常');
+      recovery.value = resumable ?? null;
       publicRooms.value = rooms;
       roomListError.value = false;
     } catch { if (!request.signal.aborted) roomListError.value = true; }
@@ -194,7 +204,7 @@ export function createRoomController({
       roomRemainingSec.value = Math.max(0, limitSec - Math.max(0, elapsedMs) / 1000);
       if (!roomRemainingSec.value) clearInterval(roomTimer);
     };
-    roomTimer = window.setInterval(update, 40);
+    roomTimer = window.setInterval(update, 16);
     update();
   }
 
@@ -335,7 +345,11 @@ export function createRoomController({
     if (!previous || next.code !== previous.code || next.version < previous.version) return;
     observeClock(next);
     const roleChanged = previous.lanes.find(p => p.id === previous.clientId)?.role !== next.lanes.find(p => p.id === next.clientId)?.role;
-    if (roleChanged) resetRound();
+    if (roleChanged || next.status === 'waiting' && previous.status !== 'waiting') {
+      resetRound();
+      skipRoomFinish();
+      finalReveal.value = false;
+    }
     roomState.value = next;
     recordVisits(next);
     if (next.status === 'running' && next.question) {
@@ -376,8 +390,8 @@ export function createRoomController({
   function recordVisits(room) {
     const lane = room.lanes.find(p => p.id === room.clientId);
     if (userIdentity.value.kind !== 'account' || !lane) return;
-    if (room.status === 'finished' && room.ranked && lastFinished !== lane.id) {
-      lastFinished = lane.id;
+    if (room.status === 'finished' && room.ranked && lastFinished !== room.matchId) {
+      lastFinished = room.matchId;
       void identity.flush();
     }
   }
@@ -396,6 +410,26 @@ export function createRoomController({
     if (room.status === 'running' && room.question) void prepareRoomRound(room);
     unsubscribeRoom?.();
     const ticket = roomRequest;
+    clearInterval(pingTimer);
+    latency.value = null;
+    let pending = false;
+    async function ping() {
+      if (pending) { latency.value = Infinity; return; }
+      pending = true;
+      try {
+        const sample = await api.roomAction({ room: room.code, action: 'ping' });
+        if (ticket !== roomRequest) return;
+        observeClock(sample);
+        latency.value = Math.round(sample.roundTripMs);
+        if (sample.version > roomState.value.version) {
+          const state = await api.getRoom(room.code);
+          if (ticket === roomRequest) applyRoomSnapshot(state);
+        }
+      } catch { if (ticket === roomRequest) latency.value = Infinity; }
+      finally { pending = false; }
+    }
+    void ping();
+    pingTimer = setInterval(ping, 5000);
     unsubscribeRoom = api.subscribeRoom({
       room: room.code,
       clientId: room.clientId,
@@ -474,6 +508,7 @@ export function createRoomController({
           kind: 'race',
           mode: activeMode.value,
           count: roomCreate.count,
+          listed: roomCreate.listed,
           capacity: roomCreate.capacity,
           answerMode: roomCreate.answerMode,
           timeLimit: roomCreate.timeLimit,
@@ -517,6 +552,7 @@ export function createRoomController({
     const accepted = await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,
       roundNonce: roomState.value.question.roundNonce,
+      answerMs: Math.round((roomState.value.answerLimitSec - roomRemainingSec.value) * 1000),
       answers,
     });
     if (!accepted && question === roomAudio) roomPending.value = false;
@@ -526,9 +562,10 @@ export function createRoomController({
     for (let attempt = 0; !signal.aborted; attempt++) {
       try {
         await api.roomAction(body, release);
-        return;
+        return true;
       } catch (error) {
-        if ([403, 404, 410].includes(error.status) || attempt >= 5) return;
+        if ([403, 404, 410].includes(error.status)) return true;
+        if (attempt >= 3 || error.status === 409) return false;
         await retryDelay(attempt, signal);
       }
     }
@@ -543,9 +580,12 @@ export function createRoomController({
       const release = api.sessionRelease;
       pendingLeave?.abort();
       pendingLeave = new AbortController();
-      detach();
-      void releaseSeat(body, release, pendingLeave.signal);
-      return true;
+      const ticket = roomRequest;
+      const left = await releaseSeat(body, release, pendingLeave.signal);
+      if (ticket !== roomRequest) return true;
+      if (left) detach();
+      else showToast('未能离开房间，请重试');
+      return Boolean(left);
     }
     const ticket = roomRequest;
     const signal = roundRecovery.signal;
@@ -608,6 +648,7 @@ export function createRoomController({
   }
 
   function dispose() {
+    clearInterval(pingTimer);
     listAbort?.abort();
     roundRecovery.abort();
     pendingLeave?.abort();
@@ -620,7 +661,7 @@ export function createRoomController({
   }
 
   return {
-    roomCanAnswer,
+    network, recovery, roomCanAnswer,
     armFinish, finishElapsed, roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname,
