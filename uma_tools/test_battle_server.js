@@ -784,6 +784,8 @@ async function testRace() {
       const expectedMeters = Math.round(distanceFor(true,500,10,round, state.roundCount)*100)/100;
       assert.equal(state.lastRound.outcomes.find(item => item.id === room.clientId).meters, expectedMeters);
       assert.equal(state.lanes[0].place, 1);
+      assert.equal(state.lanes[1].meters,0);
+      assert.deepEqual(state.lastRound.outcomes.map(o=>o.answerOrder),[1,2]);
       assert.equal(state.lanes[0].deltaMeters, expectedMeters);
       assert.equal(state.lanes[0].spurt, round >= 3);
       const gap = Math.round((state.lanes[0].meters - state.lanes[1].meters) * 100) / 100;
@@ -1044,8 +1046,8 @@ function testRaceMargins() {
     [0, ''], [0.05, '鼻差'], [0.3, '头差'], [0.75, '颈差'], [1.25, '1/2马身'], [1.875, '3/4马身'],
     [2.5, '1马身'], [3.75, '1.5马身'], [5, '2马身'], [25, '10马身'], [25.01, '大差'],
   ]) assert.equal(formatMarginLabel(gap), label);
-  assert.ok(distanceFor(true, 0, 10, 3) < 225.5);
-  assert.equal(distanceFor(false, 1_000, 10, 0), 220);
+  for (const n of [10,30]) assert.ok(distanceFor(true,0,10,3,n)*(n-1) < distanceFor(true,10000,10,0,n)*n);
+  assert.equal(distanceFor(false, 1_000, 10, 0), 0);
 }
 
 async function testSlicing() {
@@ -1156,7 +1158,7 @@ async function checkSignedInAccount(who, auth) {
 
 async function testAlgorithms() {
   global.Vue = vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'vendor/vue.global.prod.js'), 'utf8') + '\nVue');
-  const { rateListening, ratingLevels, evaluateAchievements, recordVoiceConfusion, recordListeningRound } =
+  const { rateListening, personalRating, ratingLevels, evaluateAchievements, recordVoiceConfusion, recordListeningRound } =
     await import('./frontend/battle/rating-and-achievements.js');
   const { BattleIdentityAdapter } = await import('./frontend/battle/identity-adapter.js');
   const { account: accountState, accountModal } = await import('./frontend/account-state.js');
@@ -1168,8 +1170,23 @@ async function testAlgorithms() {
     mode: 'chara-voice', play: 'race', answerMode: 'blind' });
   assert.equal(rateListening({correct:53,played:54,play:'challenge',lives:1}).level,'UG');
   assert.equal(rateListening({correct:100,played:101,play:'challenge',lives:1}).level,'UE');
-  assert.equal(rateListening({correct:30,played:30,correctElapsedMs:290000}).level,'UE');
-  assert.equal(rate.level, 'UE');
+  assert.equal(rateListening({correct:30,played:30,correctElapsedMs:290000}).level,'UG');
+  assert.equal(rate.level, 'UF');
+  const all = [];
+  for (const mode of ['song','chara-voice','chara-solo'])
+    for (const play of ['standard','challenge',...(mode==='chara-solo'?['race']:[])])
+      for (const timeLimit of [2,5,10]) for (const answerMode of ['choice','blind']) for (const count of [10,30]) {
+        const correct = play==='challenge'?150:count;
+        all.push({config:{mode,play,timeLimit,answerMode,count,lives:count===10?1:3},correct,played:correct,elapsedMs:1000*correct});
+      }
+  assert.equal(personalRating(all).level,'UE');
+  assert.equal(personalRating(all.slice(1)).level,'UF');
+  assert.equal(personalRating([...all.slice(1),{...all[0],correct:9}]).level,'UF');
+  assert.equal(personalRating(Array(84).fill(all[0])).covered,1);
+  const {ranking} = require('./battle-records').records(null,{});
+  const board = [1000,950,950,950].map((elapsedMs,i)=>({account_id:String(i),elapsedMs,correct:9,played:10,score:i===0?975:970}));
+  board[3].elapsedMs = 980;
+  assert.deepEqual(ranking(board, '3', 1, 3, {}).rows.map(r=>r.rank),[2,2,4]);
   const result = { questionId: '1', correct: false, expected: [{ id: 'c1' }], answers: ['c2'] };
   let profile = {};
   for (let n = 0; n < 3; n++) profile = recordVoiceConfusion(profile, { ...result, questionId: String(n) }, { mode: 'chara-solo' });
@@ -1412,7 +1429,7 @@ function testNativeStorage() {
   writer.addScore('guest', config, { ...row, account_id: null, score: 1000 });
   writer.addScore('again', config, { ...row, score: 990, correct: 9 });
   writer.addScore('better', config, { ...row, score: 980 });
-  assert.equal(writer.scoreForRun('better').personalBest, false);
+  assert.equal(writer.scoreForRun('better').personalBest, true);
   assert.equal(writer.scoreForRun('again').personalBest, false);
   writer.addScore('a-tie', config, { ...row, score: 980 });
   assert.equal(writer.scoreForRun('a-tie').personalBest, false);

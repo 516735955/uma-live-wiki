@@ -163,7 +163,7 @@ async function run(count) {
       assert.equal(Math.round((lane.meters - before.get(lane.id)) * 100) / 100, outcome.deltaMeters);
       if (i === 3) {
         assert.equal(outcome.timedOut, true);
-        assert.equal(outcome.deltaMeters, 220);
+        assert.equal(outcome.deltaMeters, 0);
         assert.ok(room.lastRound.expected.length);
         assert.ok(room.lastRound.detail.characters.length);
       }
@@ -188,7 +188,7 @@ async function run(count) {
   const observer = client(), owner = client(), peer = client(), third = client();
   let stalled = await owner.request('rooms/create', { mode: 'chara-voice', count: 10, capacity: 3 });
   stalled = await action(owner, stalled, 'configure', { count: 30 });
-  assert.equal(stalled.goalMeters, 6780);
+  assert.equal(stalled.goalMeters, 6099);
   await peer.request('rooms/join', { room: stalled.code });
   await action(peer, stalled, 'ready', { ready: true });
   await third.request('rooms/join', { room: stalled.code });

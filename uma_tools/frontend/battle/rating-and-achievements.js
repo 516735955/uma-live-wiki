@@ -7,7 +7,7 @@ const bounded = (value, max = 1) => Math.min(max, Math.max(0, Number.isFinite(va
 
 const targets = {
   ten: [0,1,2,3,4,5,6,8,9,10,10,10],
-  thirty: [0,3,6,9,12,15,18,24,27,28,29,30],
+  thirty: [0,3,6,9,12,15,18,24,27,29,30,30],
   one: [0,1,2,3,4,5,7,10,20,40,70,100],
   three: [0,2,4,6,8,10,15,20,40,70,110,150],
 };
@@ -17,20 +17,57 @@ export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctE
   const accuracy = played ? bounded(correct / played) : 0;
   const averageMs = correct ? (correctElapsedMs ?? elapsedMs) / correct : null;
   if (!timeLimit || kind === 'room') return { level:'', index:0, accuracy, averageMs };
-  const limit = timeLimit + (answerMode === 'blind' ? 10 : 0);
-  const fast = Math.max(1500, limit * 400);
-  const elite = Math.max(1000, limit * 250);
   const table = play === 'challenge' ? (lives === 3 ? targets.three : targets.one)
     : played >= 30 ? targets.thirty : targets.ten;
+  const fast = answerMode === 'blind' ? 5000 : 2400;
+  const elite = answerMode === 'blind' ? 3000 : 1200;
   let position = table.findLastIndex(count => correct >= count);
-  if (table === targets.ten && correct === 10) position = averageMs <= elite ? 11 : averageMs <= fast ? 10 : 9;
+  const perfect = play !== 'challenge' && played === correct && [10,30].includes(played);
+  const top = perfect && averageMs > 0 && averageMs <= elite;
+  if (perfect) {
+    position = top ? (played === 30 ? 11 : 10) :
+      played === 30 && averageMs > 0 && averageMs <= fast ? 10 : 9;
+  }
   const current = ratingLevels[position];
   const next = ratingLevels[position + 1];
-  const nextGoal = !next ? '' : (correct === table[position+1] ?
-    '平均 ' + ((position === 9 ? fast : elite) / 1000) + ' 秒内升至 ' + next.level :
-    '再答对 ' + (table[position+1] - correct) + ' 题升至 ' + next.level);
-  // Store the existing level floor so historical personal peaks remain comparable.
-  return { level: current.level, index: current.threshold, accuracy, averageMs, nextGoal };
+  let nextGoal = next ? '再答对 ' + (table[position+1] - correct) + ' 题升至 ' + next.level : '';
+  if (perfect && next) {
+    const ms = played === 30 && position === 9 ? fast : elite;
+    nextGoal = played === 10 && top ? '10 题最高评级 UF' : '平均 ' + (ms / 1000) + ' 秒内升至 ' + next.level;
+  }
+  return { level:current.level, index:current.threshold, accuracy, averageMs, nextGoal };
+}
+
+// Seven formats, each with two lengths or life counts, three clocks and two input methods.
+export function personalRating(matches) {
+  const boards = new Map();
+  const dimensions = ['歌曲','独唱','语音','合唱','挑战','盲选'].map(label => ({label, value:0}));
+  for (const match of matches) {
+    const {mode,play,timeLimit,answerMode,count,lives,filters} = match.config;
+    const axis = ['song','chara-solo','chara-voice'].indexOf(mode);
+    const challenge = play === 'challenge';
+    const chorus = play === 'race';
+    if (axis < 0 || match.kind === 'room' || match.ranked === false || Object.keys(filters || {}).length ||
+        ![2,5,10].includes(timeLimit) || !['choice','blind'].includes(answerMode) ||
+        !(challenge || play === 'standard' || (chorus && axis === 1)) ||
+        (challenge ? ![1,3].includes(lives) : ![10,30].includes(count) || match.played !== count)) continue;
+    const key = [mode,play,timeLimit,answerMode,challenge ? lives : count].join(':');
+    const {index,level} = rateListening({...match,...match.config});
+    const value = level === 'UE' || (!challenge && count === 10 && level === 'UF') ? 1000 : index;
+    boards.set(key, Math.max(value,boards.get(key) || 0));
+    const axes = [chorus ? 3 : axis];
+    if (challenge) axes.push(4);
+    if (answerMode === 'blind') axes.push(5);
+    for (const i of axes) dimensions[i].value = Math.max(dimensions[i].value,value);
+  }
+  const values = [...boards.values()];
+  const total = 7 * 2 * 3 * 2;
+  const specialty = dimensions.reduce((sum,d)=>sum+d.value,0) / dimensions.length;
+  const breadth = values.reduce((sum,n)=>sum+n,0) / total;
+  const qualified = boards.size === total && values.every(n=>n >= 920);
+  const points = Math.min(qualified ? 1000 : 969, Math.floor((specialty * 3 + breadth * 2) / 5));
+  const level = ratingLevels.findLast(row=>points >= row.threshold).level;
+  return {level,points,dimensions,covered:boards.size,total};
 }
 
 export function listeningScore(correct, correctElapsedMs, longest, limitMs) {

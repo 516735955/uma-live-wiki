@@ -8,8 +8,9 @@ const startLeadMs = 700;
 const revealMs = 3200;
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const horseLengthMeters = 2.5;
-const baseRoundMeters = 220;
-const maxRoundBonus = 6;
+const baseRoundMeters = 200;
+const speedBudget = 69;
+const streakBudget = 30;
 const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_000;
 
 function nickname(value) {
@@ -19,7 +20,7 @@ function nickname(value) {
 
 function distanceFor(correct, elapsedMs, limit, streak, count = 10) {
   const speed = Math.min(1, Math.max(0, 1 - elapsedMs / (limit * 1000)));
-  return baseRoundMeters + (correct ? 5 + (3.45 * speed + (streak >= 3 ? 1.5 : 0)) / count : 0);
+  return correct ? baseRoundMeters + (speedBudget * speed + (streak >= 3 ? streakBudget : 0)) / count : 0;
 }
 
 function formatMarginLabel(gapMeters) {
@@ -49,7 +50,7 @@ function createRooms({ store, guard, now }) {
     }
     const config = configFrom({ ...input, play: 'race' }, base.config);
     if (config.timeLimit === 0 || ![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
-    return { kind, capacity, config, goalMeters: config.count * (baseRoundMeters + maxRoundBonus),
+    return { kind, capacity, config, goalMeters: config.count * baseRoundMeters + speedBudget + streakBudget,
       listed: base.legacyPractice ? false : (input.listed ?? base.listed ?? true),
       open: base.legacyPractice ? false : (input.open ?? base.open ?? true) };
   }
@@ -93,6 +94,7 @@ function createRooms({ store, guard, now }) {
           place: racing ? 1 + standings.filter(other => other.meters > person.meters).length : null,
           behindLengths: racing ? gap / horseLengthMeters : null, behindLabel: formatMarginLabel(gap),
           tied: room.history.length > 0 && racing && standings.some(other => other !== person && other.meters === person.meters),
+          answerOrder: person.answerOrder || null,
           answered: room.status === 'running' && Boolean(person.result),
         };
       }),
@@ -276,6 +278,7 @@ function createRooms({ store, guard, now }) {
     room.index++;
     for (const person of room.members.values()) {
       guard.revoke(person.round);
+      person.answerOrder = null;
       person.result = null;
       person.mediaReady = person.bot;
       person.mediaFailed = false;
@@ -370,7 +373,7 @@ function createRooms({ store, guard, now }) {
       person.wasBehind = person.meters < previousBest;
       person.deltaMeters = Math.round(distanceFor(!mediaFailed && result.correct, result.elapsedMs, limit, person.streak, room.config.count) * 100) / 100;
       person.meters = Math.round((person.meters + person.deltaMeters) * 100) / 100;
-      return { id: person.id, name: person.name, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
+      return { id: person.id, name: person.name, answerOrder:person.answerOrder, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
     });
     for (const person of lineup) person.ledEvery &&= lineup.every(p=>p===person || p.meters < person.meters);
@@ -431,7 +434,7 @@ function createRooms({ store, guard, now }) {
           lastRound:null,reviewQuestions:null,question:null,winner:null,matchId:null,previousWork:null,revealUntil:null,reconnectUntil:null});
         for (const p of room.members.values()) {
           Object.assign(p,{ready:p.bot,round:null,result:null,lastResult:null,meters:0,streak:0,spurt:false,deltaMeters:0,
-            picks:{},awards:[],mediaReady:false,mediaFailed:false,seat:undefined});
+            picks:{},awards:[],mediaReady:false,mediaFailed:false,seat:undefined,answerOrder:null});
         }
         break;
       case 'leave':
@@ -443,6 +446,8 @@ function createRooms({ store, guard, now }) {
         if (room.status !== 'running' || room.phase !== 'playing' || member.role !== 'player') fail(409, 'round_not_running');
         if (room.startAt > now()) fail(409, 'round_not_running');
         member.result = guard.submit(member.round, input, owner, member);
+        if (!member.result.timedOut && !member.result.rejection && !member.answerOrder)
+          member.answerOrder = 1 + Math.max(0,...players(room).map(p=>p.answerOrder || 0));
         if (humans(room).every(person => person.result)) settle(room);
         else publish(room);
         return snapshot(room, owner);

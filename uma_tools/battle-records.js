@@ -1,6 +1,6 @@
 'use strict';
 
-const { evaluateAchievements, recordListeningRun, recordMilestones, rateListening, ratingLevels } = require('./frontend/battle/rating-and-achievements.js');
+const { evaluateAchievements, recordListeningRun, recordMilestones, rateListening } = require('./frontend/battle/rating-and-achievements.js');
 const { fail } = require('./battle-store');
 
 function honors(profile) {
@@ -77,15 +77,16 @@ function records(store, options) {
     const profile = store.profile(id);
     const item = profile.stats.card || {};
     const unlocked = honors(profile);
-    const level = ratingLevels.filter(row => row.threshold <= (profile.stats.highestRating || 0)).at(-1)?.level;
+    const ability = profile.stats.ability;
     const featured = item.runId && store.matches(id, 0, item.runId);
-    const result = featured?.kind === 'solo' && featured.ranked ? { config: featured.config, correct: featured.correct, played: featured.played, score: featured.score } : null;
-    return { nickname: user.nickname, oshi: user.oshi, level, result, peakConfig:profile.stats.peakConfig,
+    const result = featured?.kind === 'solo' && featured.ranked ? { config: featured.config, correct: featured.correct, played: featured.played, score: store.scoreForRun(featured.runId)?.score ?? featured.score } : null;
+    return { nickname: user.nickname, oshi: user.oshi, level:ability.level, ability, result,
       badges: (item.badges || unlocked).filter(key => unlocked.includes(key)).slice(0,3) };
   }
   function rated(match) {
     if (!match || match.kind === 'room' || !match.config) return match;
-    return { ...match, level:rateListening({...match,...match.config}).level };
+    const score = match.ranked ? store.scoreForRun(match.runId)?.score ?? match.score : match.score;
+    return { ...match, score, level:rateListening({...match,...match.config}).level };
   }
   function history(input, owner) {
     const id = requireId(owner);
@@ -117,9 +118,10 @@ function records(store, options) {
       const id = String(row.account_id);
       const user = people.get(id);
       if (!user && options.battlePlayers) continue;
-      if (row.correct !== last) { rank = total + 1; last = row.correct; }
+      if (row.correct !== last?.correct || row.score !== last.score || row.elapsedMs !== last.elapsedMs) rank = total + 1;
+      last = row;
       total++;
-      if (id === viewer) mine = { rank, correct:row.correct, played:row.played };
+      if (id === viewer) mine = { rank, score:row.score, correct:row.correct, played:row.played };
       if (total <= offset || page.length >= limit) continue;
       page.push({ rank, level:rateListening({...row,...config}).level, mine:id === viewer, nickname:user?.nickname || row.nickname, score:row.score,
         correct:row.correct, played:row.played, elapsedMs:row.elapsedMs, finishedAt:row.finishedAt,

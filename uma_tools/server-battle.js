@@ -413,7 +413,7 @@ function createService(options) {
   function recordScore(run) {
     if (!run.practice && run.ranked && !run.recorded) {
       const saved = store.addScore(run.id, run.config, {
-        scoring:2, account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
+        scoring:2, correctElapsedMs:run.correctElapsedMs, account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
         score: run.score, correct: run.correct, played: run.played, elapsedMs: run.elapsedMs, finishedAt: run.finishedAt,
       });
       run.personalBest = Boolean(saved?.personalBest);

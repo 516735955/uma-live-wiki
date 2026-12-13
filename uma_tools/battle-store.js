@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomInt, randomUUID } = require('node:crypto');
 const { extend, liveAdditions, battleRoster, characterAliases } = require('./battle-catalog');
+const { listeningScore, personalRating } = require('./frontend/battle/rating-and-achievements.js');
 const { mergeProfile } = require('./battle-profile');
 
 const manifestNames = { song: 'song_pool', 'chara-solo': 'solo_manifest', 'chara-voice': 'voice_manifest', models: 'model_manifest' };
@@ -60,6 +61,7 @@ function rankingKeys(config) {
   const keys = new Set([partition(config)]);
   if (!Object.keys(config.filters || {}).length) {
     const base = [config.mode, config.play, config.timeLimit, config.answerMode].join(':');
+    if (config.play === 'standard' && config.count === 10) keys.add(base);
     const counts = config.play === 'challenge' ? [10, 30, 50] : [config.count];
     const lives = config.play === 'challenge' ? [config.lives] : [1, 3];
     for (const count of counts) for (const life of lives) keys.add(base + ':' + count + ':' + life);
@@ -213,14 +215,22 @@ function compareScores(a, b) {
 }
 
 function personalBest(current, best) {
-  return Boolean(best && current.correct > best.correct);
+  return Boolean(best && (current.correct > best.correct || (current.correct === best.correct &&
+    (current.score > best.score || (current.score === best.score && current.elapsedMs < best.elapsedMs)))));
 }
 
 function legacySummary(row) {
   const [mode, play, seconds, answerMode, count, lives] = row.key.split('?')[0].split(':');
   const { runId, correct, played, score, elapsedMs, finishedAt } = row;
   return { runId, correct, played, score, elapsedMs, finishedAt, kind: 'solo', ranked: true,
-    config: { mode, play, timeLimit: Number(seconds), answerMode, count: Number(count), lives: Number(lives) } };
+    config: { mode, play, timeLimit: Number(seconds), answerMode, count: Number(count || 10), lives: Number(lives || 1) } };
+}
+
+function legacyScore(match) {
+  const { timeLimit, answerMode } = match.config;
+  return listeningScore(match.correct, match.correctElapsedMs ?? match.elapsedMs,
+    match.bestStreak ?? (match.played === match.correct ? match.correct : 0),
+    (timeLimit + (answerMode === 'blind' ? 10 : 0)) * 1000);
 }
 
 function jsonRuntime(file) {
@@ -289,6 +299,9 @@ function jsonRuntime(file) {
       return [...best.values()].sort(compareScores).slice(0, limit < 0 ? undefined : limit);
     },
     scoreForRun(runId) { return read().scores.find(row => row.runId === runId) ?? null; },
+    ability(id) {
+      return personalRating(read().scores.filter(r=>String(r.account_id)===String(id) && !r.key.includes('?')).map(legacySummary));
+    },
     profile(id) { return mergeProfile(read().profiles?.[id]); },
     syncProfile(id, incoming) {
       let profile;
@@ -376,14 +389,20 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     const row = readProfile.get(id);
     return row ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, JSON.parse(value)])) : mergeProfile();
   }
-  // Legacy reports stay intact. Only raise an account's peak when the new rules warrant it.
+  // Preserve the submitted score in the original match report. Use comparable points on every board.
+  const migrate = db.prepare("UPDATE battle_scores SET score=?, payload=? WHERE run_id=? AND json_extract(payload,'$.scoring') IS NULL");
   const { rateListening } = require('./frontend/battle/rating-and-achievements.js');
   const peaks = new Map();
-  for (const row of db.prepare(`SELECT s.account_id,s.partition,s.payload,m.summary FROM battle_scores s
+  const pending = db.prepare(`SELECT s.account_id,s.run_id,s.partition,s.payload,m.summary FROM battle_scores s
     LEFT JOIN battle_matches m USING(account_id,run_id) WHERE s.account_id IS NOT NULL
-    AND json_extract(s.payload,'$.scoring') IS NULL`).iterate()) {
+    AND json_extract(s.payload,'$.scoring') IS NULL`).all();
+  for (const row of pending) {
     const match = row.summary ? JSON.parse(row.summary) : legacySummary({ ...JSON.parse(row.payload), key:row.partition });
     if (!match.config || !match.played || match.kind === 'room') continue;
+    const raw = JSON.parse(row.payload);
+    const points = legacyScore(match);
+    migrate.run(points,JSON.stringify({...raw,scoring:2,originalScore:raw.score,score:points,
+      correctElapsedMs:match.correctElapsedMs}),row.run_id);
     const { index } = rateListening({ ...match,...match.config });
     if (index > (peaks.get(row.account_id)?.index ?? -1)) peaks.set(row.account_id,{ index, config:match.config });
   }
@@ -404,6 +423,9 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
+  const personalScores = db.prepare(`SELECT partition, correct, elapsed_ms AS elapsedMs,
+    json_extract(payload,'$.played') AS played FROM battle_scores
+    WHERE account_id=? AND instr(partition,'?')=0`);
   const difficulty = db.prepare(`INSERT INTO battle_difficulty VALUES (?,1,?,?,?)
     ON CONFLICT(item) DO UPDATE SET attempts=attempts+1,hits=hits+excluded.hits,
     timeouts=timeouts+excluded.timeouts,hit_ms=hit_ms+excluded.hit_ms`);
@@ -457,6 +479,9 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     scoreForRun(runId) {
       const row = scoreByRun.get(runId);
       return row ? JSON.parse(row.payload) : null;
+    },
+    ability(id) {
+      return personalRating(personalScores.all(id).map(row=>legacySummary({...row,key:row.partition})));
     },
     profile,
     syncProfile(id, incoming) {
@@ -947,7 +972,11 @@ function createStore(dataDir, options = {}) {
     audit: row => persist().addAudit(row),
     leaderboard: (config, limit) => config.timeLimit === 0 ? [] :
       persist().top(rankingKeys(config), limit),
-    profile: id => persist().profile(id),
+    profile(id) {
+      const profile = persist().profile(id);
+      profile.stats.ability = persist().ability(id);
+      return profile;
+    },
     syncProfile: (id, input) => persist().syncProfile(id, input),
     close() {
       for (const group of watchers.values()) for (const watcher of group) watcher.close();
