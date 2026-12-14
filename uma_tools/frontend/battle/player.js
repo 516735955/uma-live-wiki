@@ -15,6 +15,15 @@ export function usePlayer(c, api) {
   const account = computed(() => c.userIdentity.value.kind === 'account');
   const oshi = computed(() => c.userIdentity.value.favoriteCharacterId || 'daringtact');
   const openCard = ref(null);
+  const contacts=ref([]);
+  function credits() {
+    return load('credits',async()=>{
+      const {cards}=await api.request('credits');
+      return ()=>{contacts.value=['AY','Luke杨','溯筌'].map((name,i)=>({
+        name, card:cards[i], email:['alaemiryoung@163.com','516735955@qq.com'][i]
+      }));};
+    });
+  }
   const result = ref(null);
   const history = ref([]);
   const more = ref(false);
@@ -51,6 +60,7 @@ export function usePlayer(c, api) {
   function close() {
     sequence++;
     panel.value = '';
+    contacts.value=[];
     search.value = '';
     busy.value = false;
     failed.value = false;
@@ -188,7 +198,7 @@ export function usePlayer(c, api) {
       else picture.value=url;
     } catch { if(turn===sharing) picture.value='error'; }
   }
-  return reactive({panel, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, search, picture, badge,
+  return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, search, picture, badge,
     own, name, featured, roster, showWait, close, closePreview, art, badgeName, card, save, recent, detail,
     place, titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
 }

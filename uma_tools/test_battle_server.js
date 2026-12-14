@@ -45,7 +45,7 @@ const account = createAccountService({
 const battle = createService({
   DATA_DIR: dataDir, dbPath, devAssets: true, allowSmallModelCatalog: true, now: () => now,
   resolveAccount: account.resolveAccount,
-  nameTaken: account.nameTaken, battlePlayers: account.battlePlayers,
+  nameTaken: account.nameTaken, battlePlayers: account.battlePlayers, battleCredits: account.battleCredits,
 });
 const root = path.dirname(__dirname);
 const staticFiles = createStatic({ ROOT: root, fs, path, pipeline, zlib: require('node:zlib') });
@@ -394,12 +394,7 @@ function testSoloSeekWindows() {
 async function testSolo() {
   const who = client();
   await signIn(who, 'scores@example.invalid');
-  for (const [mode,duo] of [['song',false],['chara-voice',false],['chara-solo',true]]) {
-    const lesson=await who.request('lesson',{mode,duo});
-    assert.equal(lesson.clip.audioTokens.length,duo?2:1);
-    assert.equal(lesson.examples.length,4);
-    assert.ok(lesson.examples.every(item=>item.reference?.audioTokens.length===1));
-  }
+  assert.equal((await who.request('credits')).cards.length,3);
   await who.request('solo/start', {mode:'song',count:50},400);
   for (const count of [10, 30]) {
     tick(2000);

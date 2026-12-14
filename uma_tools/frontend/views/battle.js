@@ -1,4 +1,3 @@
-import { BattleGuide } from '/uma_tools/frontend/battle/listening-guide.js';
 import { playerPanels } from '/uma_tools/frontend/battle/player-view.js';
 import { useBattleController } from '/uma_tools/frontend/battle/battle-controller.js';
 import { BattleRelations, gameText } from '/uma_tools/frontend/battle/relations.js';
@@ -211,7 +210,7 @@ const BattlePages = {
 };
 
 export const component = {
-  components: { CareerGain, Medal, BlindResult, AbilityChart, BattleGuide, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
+  components: { CareerGain, Medal, BlindResult, AbilityChart, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
   setup() {
     const instance = Vue.getCurrentInstance();
     const ctrl = useBattleController(instance?.proxy?.$root);
@@ -286,7 +285,7 @@ export const component = {
       </button>
 
       <strong v-if="screen === 'room'" class="network-quality num">{{ network }}</strong>
-      <button v-if="screen === 'lobby'" type="button" class="bg-icon-btn" aria-label="游戏介绍与教学" @click="helpOpen=true">
+      <button v-if="screen === 'lobby'" type="button" class="bg-icon-btn" aria-label="联系作者和致谢" @click="player.credits">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.2"/></svg>
       </button>
       <button type="button" class="bg-icon-btn" :aria-label="theme === 'dark' ? '切换亮色' : '切换暗色'" @click="toggleTheme">
@@ -327,7 +326,6 @@ export const component = {
       <battle-relations :detail="infoDetail" @open="openEntity"/>
     </section>
   </div>
-  <battle-guide v-if="helpOpen && bootstrap" @choose="selectLesson" :roles="bootstrap.umaRoster" :mode="activeMode" :search="findCandidates" :icon="rankIconFor" :songs="bootstrap.pools.song.answers" @close="helpOpen=false"/>
   <button class="bg-chip resume-seat" v-if="screen==='lobby' && resumable" @click="restoreRoomFromUrl(resumable.code)">重连房间 {{resumable.code}}</button>
 
   <div v-if="stageProgress < 100" class="bg-stage-loading" role="status">
@@ -604,7 +602,7 @@ export const component = {
           <h2>特雷森荣誉展台</h2><button class="bg-btn-soft" @click="openSiteLogin">登录</button>
         </div>
         <div class="bg-honor-scene" :class="{ 'is-celebrating': activeAchievement?.unlocked }">
-          <ability-chart v-if="player.account" :ability="profile.stats?.ability" @train="selectLesson"/>
+          <ability-chart v-if="player.account" :ability="profile.stats?.ability" @train="trainMode"/>
           <div class="stage-actor">
           <img v-if="!hasStage" :src="player.art(player.oshi)" alt="">
           <div v-else ref="trophyStageEl" class="bg-trophy-canvas" :style="{visibility:trophyReady?'visible':'hidden'}"></div>

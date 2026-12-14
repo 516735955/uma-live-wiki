@@ -62,7 +62,6 @@ export function useBattleController(root) {
   const audio = new BattleAudioEngine();
   const reviewAudio = new BattleAudioEngine();
   const confirmAction = ref('');
-  const helpOpen = ref(false);
   const infoDetail = ref(null);
   const reviewPage = ref(0);
   const chartOpen = ref(false);
@@ -765,24 +764,17 @@ export function useBattleController(root) {
       roundHistory.value.find(row=>row.index===n);
   });
 
-  async function selectLesson(index) {
-    helpOpen.value = false;
-    tab.value = index === 7 ? 'multi' : 'solo';
+  async function trainMode(index) {
+    tab.value='solo';
     await nextTick();
-    if (index === 7) return;
-    if (index===5) {
-      if (soloCfg.play==='race') soloCfg.play='standard';
-      soloCfg.answerMode='blind';
-      return;
-    }
-    if (index===1 || index===6) track.value='song';
+    if (index===1) track.value='song';
     else {
       charaSource.value=index===3?'chara-voice':'chara-solo';
       track.value='chara';
     }
-    soloCfg.play = index===6 ? 'challenge' : index===4 ? 'race' : 'standard';
-    soloCfg.answerMode = 'choice';
-    if ((index===6 || index===4) && !soloCfg.timeLimit) soloCfg.timeLimit = 10;
+    soloCfg.play=index===4?'race':'standard';
+    soloCfg.answerMode='choice';
+    if (!soloCfg.timeLimit) soloCfg.timeLimit=10;
     reactLobbyPanel();
   }
   function reactLobbyPanel() {
@@ -1918,7 +1910,6 @@ export function useBattleController(root) {
       if(e.key==='Escape') seatDetail.value=null;
       return;
     }
-    if (helpOpen.value && e.key === 'Escape') {helpOpen.value=false;return;}
     if (nicknamePrompt.value && e.key === 'Escape') { closeNicknameModal(); return; }
     if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]') ||
         document.querySelector('.account-modal-dialog') || player.panel || player.picture || nicknamePrompt.value) return;
@@ -1934,8 +1925,8 @@ export function useBattleController(root) {
       if (e.key === 'Escape') infoDetail.value = null;
       return;
     }
-    if (helpOpen.value || confirmAction.value) {
-      if (e.key === 'Escape') { helpOpen.value = false; confirmAction.value = ''; }
+    if (confirmAction.value) {
+      if (e.key === 'Escape') confirmAction.value = '';
       if (confirmAction.value && e.key === 'Enter') {
         e.preventDefault();
         if (!e.repeat) void confirmLeave();
@@ -2066,7 +2057,7 @@ export function useBattleController(root) {
     stageProgress, unlockedAchievements}, api);
   watch(() => player.panel, stopReview);
   return {
-    choose, playHistory, findCandidates, helpOpen, infoDetail, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
+    choose, playHistory, infoDetail, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
     player, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
@@ -2092,7 +2083,7 @@ export function useBattleController(root) {
     audioPositionSec, listenProgress,
     favoriteCharacters, showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
     activeAchievement, achFilter, axisTiers, filteredAchievements, expandedReviewIndex,
-    selectLesson, reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,
+    trainMode, reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,
     bootstrap, loadMetadata, loadLeaderboard, replayRoom,
   };
 }

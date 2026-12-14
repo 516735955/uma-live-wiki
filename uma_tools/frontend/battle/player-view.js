@@ -3,11 +3,23 @@ export const playerPanels = `
   <section class="player-sheet" :data-page="player.panel" role="dialog" aria-modal="true">
     <header>
       <button v-if="player.panel==='match'" @click="player.panel='history'" class="history-back" aria-label="返回历史战绩">返回</button>
-      <h2>{{ ({card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
+      <button v-if="player.panel==='card' && player.contacts.length" @click="player.panel='credits'" class="history-back">返回</button>
+      <h2>{{ ({credits:'联系作者和致谢',card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
     <div v-if="player.busy" role="status" class="player-wait">加载中...</div>
     <button v-else-if="player.failed" class="bg-btn-soft" @click="player.retry">重试</button>
+    <div v-else-if="player.panel==='credits'" class="credits-list">
+      <div v-for="(person,i) in player.contacts" :key="person.name" class="credit" :class="{thanks:i===2}">
+        <button :disabled="!person.card" @click="player.card(person.card)" :aria-label="person.name+'的训练员名片'">
+          <img v-if="person.card" :src="charInfo(person.card.oshi)?.av || player.art(person.card.oshi)" alt="">
+          <strong>{{person.name}}</strong>
+          <span>{{['作者','联系','致谢'][i]}}</span>
+          <img v-if="person.card?.level" :src="rankIconFor(person.card.level)" :alt="person.card.level">
+        </button>
+        <a v-if="person.email" :href="'mailto:'+person.email">{{person.email}}</a>
+      </div>
+    </div>
     <template v-else-if="player.panel==='roster' || player.panel==='guestFavorite'">
       <input class="bg-input" v-model="player.search" type="text" inputmode="search" autocomplete="off" placeholder="搜索角色" aria-label="搜索角色">
       <battle-pages :rows="player.roster" :reset="player.search" grid="player-roster" :cell="137" :tall="48" v-slot="{items}">
@@ -47,7 +59,7 @@ export const playerPanels = `
           <h2>{{gameText(player.openCard.nickname)}}</h2>
           <strong>{{player.openCard.ability?.level?'综合 '+player.openCard.ability.points:'未定级'}}</strong>
         </div>
-        <ability-chart :ability="player.openCard.ability" @train="player.close();selectLesson($event)"/>
+        <ability-chart :ability="player.openCard.ability" @train="player.close();trainMode($event)"/>
         <div class="career-best" v-if="player.openCard.result">
           <span>{{player.titleOf(player.openCard.result.config)}}</span>
           <strong>{{player.headline(player.openCard.result)}}　{{player.openCard.result.score}}分</strong>

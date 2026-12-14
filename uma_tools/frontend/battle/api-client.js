@@ -38,7 +38,7 @@ export class BattleApiClient {
 
   async request(path, options = {}) {
     // Only repeat read-only lobby requests. In-game writes have their own acknowledgement rules.
-    const read = options.body === undefined && ['bootstrap','profile','history','card','rooms','leaderboard','voice-summary'].includes(path);
+    const read = options.body === undefined && ['bootstrap','profile','history','card','credits','rooms','leaderboard','voice-summary'].includes(path);
     try {
       return await this.send(path, options);
     } catch (error) {
@@ -78,7 +78,7 @@ export class BattleApiClient {
       data.clockOffset = data.serverTime - (sent + received) / 2;
       data.roundTripMs = received - sent;
     }
-    if (begin || path === 'history/replay' || path === 'lesson') {
+    if (begin || path === 'history/replay') {
       const serving = response.headers?.get('X-Uma-Battle-Release');
       const version = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
       if (begin) this.sessionRelease = version;

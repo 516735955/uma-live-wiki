@@ -439,6 +439,7 @@ function createService(options) {
 
   const get = {
     history: records.history,
+    credits: records.credits,
     card: (_, owner) => records.mine(owner),
     bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact', deferVoice: input.deferVoice === '1' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
     profile: (input, owner) => owner.accountId ?
@@ -477,21 +478,6 @@ function createService(options) {
       }
       timings.set(step, sample);
       return {ok:true};
-    },
-    lesson(input,owner) {
-      if (guard.limited('lesson:'+owner.key,60,60000)) fail(429,'rate_limited');
-      const config=configFrom({mode:input.mode,play:input.duo===true?'race':'standard',answerMode:'choice',timeLimit:5});
-      if (config.play==='race' && config.mode!=='chara-solo') fail(400,'invalid_config');
-      const question=createDeck(store.pool(config),config,config.mode==='song'?[]:store.umaAnswers())();
-      if (!question) fail(409,'pool_unavailable');
-      // Standalone replay grants never create an active game or submit answers.
-      const round={question,config,owner,consumed:true,nonce:1};
-      const clip=guard.replay(round,{questionId:question.id,roundNonce:1});
-      const examples=question.options.map(option=>{
-        try { return {...option,reference:store.compare(round,option.id,guard)}; }
-        catch (error) { if (error.code!=='audio_unavailable') throw error; return option; }
-      });
-      return {clip,examples,expected:question.correct,dialogue:question.picked[0]?.detail?.japanese};
     },
     card: records.save,
     'nickname/check': (input, owner) => { validateGuest(input, owner); return { ok: true }; },
@@ -573,7 +559,7 @@ function createService(options) {
         const input = await readBody(req);
         if (roomCode) input.room = roomCode;
         if (['rooms/create','rooms/join','rooms/practice','solo/start'].includes(postEndpoint)) validateGuest(input, owner);
-        if ((['solo/start','lesson'].includes(endpoint) && input.mode === 'chara-voice') ||
+        if ((endpoint === 'solo/start' && input.mode === 'chara-voice') ||
             (postEndpoint === 'rooms/action' && input.action === 'start' && rooms.get(input.room, owner).config.mode === 'chara-voice')) {
           await store.prepareVoice();
         }

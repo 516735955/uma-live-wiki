@@ -134,6 +134,10 @@ function records(store, options) {
     }
     return { rows:page, mine, total, more:total > offset + page.length };
   }
-  return { history, mine, save, ranking };
+  function credits() {
+    const players=options.battleCredits?.()||[];
+    return { cards:[0,1,2].map(i=>players[i]?card(players[i].id,players[i]):null) };
+  }
+  return { history, mine, save, ranking, credits };
 }
 module.exports = { records, finishSolo, finishRoom, honors, clipFor };
