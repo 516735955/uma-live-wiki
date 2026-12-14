@@ -108,6 +108,7 @@ export const playerPanels = `
         <button class="bg-btn-soft" v-if="player.result.ranked && player.result.kind==='solo'" @click="player.save({runId:player.result.runId})">展示在名片</button>
         <button class="bg-btn-primary" @click="player.share('match',player.result)">分享</button>
       </div>
+      <dialogue v-if="speechTrack?.key.startsWith('past-')" :detail="speechTrack.detail"/>
       <battle-pages v-if="player.result.rounds?.length" :rows="player.result.rounds" :tall="98" grid="past-recap" v-slot="{items}">
       <div class="past-round" v-for="r in items" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>

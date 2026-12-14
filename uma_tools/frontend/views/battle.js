@@ -176,19 +176,40 @@ const BattlePhases = {
 };
 
 const Dialogue = {
-  props:{detail:Object},
-  data:()=>({index:0}),
-  computed:{
-    sentences(){
-      const split=s=>gameText(s||'').match(/[^。！？!?\\n]+[。！？!?]*|[。！？!?]+/gu)?.flatMap(line=>line.match(/.{1,34}/gu))||[];
-      const jp=split(this.detail.japanese), zh=split(this.detail.chinese);
-      return Array.from({length:Math.max(jp.length,zh.length)},(_,i)=>[jp[i],zh[i]]);
-    },
+  props:{detail:Object, full:Boolean},
+  setup(props) {
+    const {speechTrack,seekLine}=Vue.inject('voiceTimeline');
+    const list=Vue.ref(null);
+    const active=Vue.computed(()=>speechTrack.value?.detail.recording===props.detail.recording ? speechTrack.value : null);
+    const lines=Vue.computed(()=>{
+      const {japanese='',chinese='',cuts=[]}=props.detail;
+      let ja=0,zh=0,time=0;
+      const rows=[];
+      for (let i=0;i<=cuts.length;i+=3) {
+        const endJa=cuts[i+1]??japanese.length, endZh=cuts[i+2]??chinese.length;
+        rows.push({at:time,ja:gameText(japanese.slice(ja,endJa)),zh:gameText(chinese.slice(zh,endZh))});
+        time=cuts[i]/1000;
+        ja=endJa;zh=endZh;
+      }
+      return rows;
+    });
+    const current=Vue.computed(()=>lines.value.findLastIndex(row=>row.at<=(active.value?.position??props.detail.clipStart??0)));
+    function follow() {
+      const box=list.value;
+      const row=box?.children[current.value];
+      if (props.full && row) box.scrollTop=row.offsetTop-(box.clientHeight-row.offsetHeight)/2;
+    }
+    Vue.onMounted(follow);
+    Vue.watch(current,follow,{flush:'post'});
+    return {active,current,lines,list,seekLine};
   },
-  template:`<div class="voice-lines">
-    <p v-if="sentences[index]?.[0]">{{sentences[index][0]}}</p>
-    <p v-if="sentences[index]?.[1]">{{sentences[index][1]}}</p>
-    <nav v-if="sentences.length>1"><button v-for="(_,i) in sentences" @click="index=i" :aria-pressed="i===index">{{i+1}}</button></nav>
+  template:`<div v-if="full" ref="list" class="voice-script structured-list">
+    <button v-for="(line,i) in lines" type="button" :key="line.at" :aria-current="i===current?'true':null" @click="seekLine(detail,line.at)">
+      <span lang="ja">{{line.ja}}</span><span>{{line.zh}}</span>
+    </button>
+  </div>
+  <div v-else class="voice-lines" :class="{speaking:active}" :key="current">
+    <p lang="ja">{{lines[current]?.ja}}</p><p>{{lines[current]?.zh}}</p>
   </div>`,
 };
 
@@ -314,14 +335,14 @@ export const component = {
         <span class="bg-ellipsis">{{gameText(o.name)}}</span><b :class="o.correct?'ok':'bad'">{{verdict(o)}}</b>
         <span>{{(o.elapsedMs/1000).toFixed(2)}}秒</span><b>{{o.deltaMeters.toFixed(2)}} m</b>
       </div>
-      <dialogue v-if="reviewDetail.detail?.japanese" :detail="reviewDetail.detail"/>
+      <dialogue v-if="reviewDetail.detail?.japanese" :detail="reviewDetail.detail" full/>
       <battle-relations v-if="reviewDetail.detail" :detail="reviewDetail.detail" @open="openEntity"/>
     </section>
   </div>
   <div v-if="infoDetail" class="bg-modal-mask" @click.self="infoDetail=null">
     <section class="bg-modal song-info" role="dialog" aria-label="本题详情">
       <header><h2>本题详情</h2><button class="bg-icon-btn" aria-label="关闭详情" @click="infoDetail=null">×</button></header>
-      <dialogue v-if="infoDetail.japanese" :detail="infoDetail"/>
+      <dialogue v-if="infoDetail.japanese" :detail="infoDetail" full/>
       <p v-else-if="infoDetail.lyric_snippet">{{gameText(formatLyric(infoDetail.lyric_snippet))}}</p>
       <battle-relations :detail="infoDetail" @open="openEntity"/>
     </section>

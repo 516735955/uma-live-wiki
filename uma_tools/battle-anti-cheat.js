@@ -224,6 +224,14 @@ function createDeck(rows, config, extraAnswers = []) {
   };
 }
 
+function transcript(detail) {
+  if (!detail?.recording || !detail.japanese || !detail.chinese) return;
+  const {japanese,chinese,recording}=detail;
+  const entry=require('./battle_assets/voice-timings.json')[recording];
+  const aligned=entry?.[0]===japanese.length && entry?.[1]===chinese.length;
+  return {japanese,chinese,recording, ...(aligned ? {cuts:entry.slice(2)} : {})};
+}
+
 function createGuard({ now, audit }) {
   const secret = randomBytes(32);
   const streamKey = randomBytes(32);
@@ -291,6 +299,7 @@ function createGuard({ now, audit }) {
     if (!round.consumed) fail(409, 'round_still_open');
     const mintReplay = (source, startSec) => mint(round, source, null, true, startSec);
     const result = detail(round.config.mode, round.question, mintReplay);
+    if (result.recording) Object.assign(result,transcript(result),{clipStart:round.question.startSec});
     const backing = round.question.picked.find(row => row.oke)?.oke;
     if (round.question.playToEnd && backing) result.okeToken = mintReplay(backing, round.question.startSec);
     return result;
@@ -356,6 +365,7 @@ function createGuard({ now, audit }) {
     const tokens = round.question.picked.map(row => mint(round, row.source, null, true, round.question.startSec));
     const backing = round.question.picked.find(row => row.oke)?.oke;
     return { audioToken: tokens[0], audioTokens: tokens,
+      ...(round.config.mode==='chara-voice' ? {transcript:transcript(round.question.picked[0].detail)} : {}),
       ...(backing ? { okeToken: mint(round, backing, null, true) } : {}),
       ...(round.question.playToEnd ? {
       playToEnd: true, startSec: round.question.startSec, durationSec: round.question.durationSec,

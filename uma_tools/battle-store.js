@@ -96,7 +96,7 @@ function resultMetadata(mode, row, id, track) {
     return { live_id: row.live_id ?? row.group ?? null, song_id: row.song_id ?? row.songId ?? null,
       song_title: row.song_title ?? null };
   }
-  return { japanese: row.japanese ?? '', chinese: row.chinese ?? '',
+  return { japanese: row.japanese ?? '', chinese: row.chinese ?? '', recording:row.id,
     category: row.category ?? null, character_id: id };
 }
 

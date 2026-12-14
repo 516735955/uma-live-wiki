@@ -61,6 +61,8 @@ export function useBattleController(root) {
   const api = new BattleApiClient();
   const audio = new BattleAudioEngine();
   const reviewAudio = new BattleAudioEngine();
+  const speechTrack = ref(null);
+  Vue.provide?.('voiceTimeline', {speechTrack, seekLine});
   const confirmAction = ref('');
   const infoDetail = ref(null);
   const reviewPage = ref(0);
@@ -355,6 +357,7 @@ export function useBattleController(root) {
   watch([screen, locked, () => roomState.value?.status], () => { confirmAction.value = ''; });
   watch([displayQuestion, () => roomState.value?.round], () => { choiceCursor.value = -1; });
   function stopReview() {
+    speechTrack.value = null;
     reviewPlayback?.abort();
     reviewAudio.stop();
     playingCompareId.value = '';
@@ -1796,15 +1799,25 @@ export function useBattleController(root) {
       body:{runId:match.runId, round:row.index}
     }), null, match.config);
   }
-  async function playReview(key, load, firstClip, matchConfig) {
-    if (playingCompareId.value === key) return stopReview();
+  function seekLine(detail, at) {
+    const row = reviewDetail.value || (screen.value==='room' ? roomReveal.value : lastReveal.value);
+    if (!row || row.detail?.recording !== detail.recording) return;
+    const compareId=row.expected?.[0]?.id;
+    if (!compareId) return;
+    const load=screen.value==='room'
+      ? () => api.roomAction({room:roomState.value.code, action:'replay', round:row.round, compareId})
+      : () => api.replaySolo({runId:run.value.runId, questionId:row.questionId, roundNonce:row.roundNonce, compareId});
+    return playReview(compareId,load,null,null,at);
+  }
+  async function playReview(key, load, firstClip, matchConfig, seek) {
+    if (seek==null && playingCompareId.value === key) return stopReview();
     stopReview();
     void reviewAudio.resume().catch(() => {});
     reviewAudio.setOkeVolume(audio.okeVolume);
     reviewPlayback = new AbortController();
     const { signal } = reviewPlayback;
     playingCompareId.value = key;
-    const clear = () => { if (!signal.aborted) playingCompareId.value = ''; };
+    const clear = () => { if (!signal.aborted) { playingCompareId.value = ''; speechTrack.value=null; } };
     const config = matchConfig ?? run.value?.config ?? roomState.value?.config ?? { timeLimit: 5 };
     async function play(attempt) {
       if (signal.aborted) return;
@@ -1813,7 +1826,12 @@ export function useBattleController(root) {
       try {
         const media = !attempt && firstClip ? firstClip : await load();
         if (signal.aborted) return;
-        await reviewAudio.play({ ...questionAudio(media, config), onEnded: clear, onError: () => void play(attempt + 1) });
+        const clip=questionAudio(media,config);
+        await reviewAudio.play({ ...clip, ...(seek!=null ? {startSec:seek} : {}),
+          onProgress: media.transcript ? () => {
+            const position = reviewAudio.playing?.position?.();
+            if (!signal.aborted && position!=null) speechTrack.value={key,detail:media.transcript,position};
+          } : undefined, onEnded: clear, onError: () => void play(attempt + 1) });
       } catch (error) {
         if ([400, 403, 404, 409, 410].includes(error.status)) return clear();
         return play(attempt + 1);
@@ -2061,7 +2079,7 @@ export function useBattleController(root) {
     stageProgress, unlockedAchievements}, api);
   watch(() => player.panel, stopReview);
   return {
-    choose, playHistory, infoDetail, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
+    choose, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
     player, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
