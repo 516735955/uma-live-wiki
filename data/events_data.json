@@ -2,11 +2,181 @@
  "_meta": {
   "source": "https://www.eventernote.com/actors/%E3%82%A6%E3%83%9E%E5%A8%98%20%E3%83%97%E3%83%AA%E3%83%86%E3%82%A3%E3%83%BC%E3%83%80%E3%83%BC%E3%83%93%E3%83%BC(gal%E2%80%99up!)/22274/events",
   "actor": "ウマ娘 プリティーダービー(gal’up!)",
-  "count": 258,
-  "scraped_at": "2026-12-13",
+  "count": 260,
+  "scraped_at": "2026-12-14",
   "source_failures": []
  },
  "events": [
+  {
+   "date": "2027-03-14",
+   "date_zh": "2027-03-14 (日)",
+   "title": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
+   "link": "https://www.eventernote.com/events/504012",
+   "img": "https://eventernote.s3.amazonaws.com/images/events/504012_s.jpg",
+   "venue": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+   "venue_link": "https://www.eventernote.com/places/10842",
+   "times": "開場 17:00 開演 18:00 終演 21:00",
+   "actors": [
+    {
+     "name": "ウマ娘 プリティーダービー(gal’up!)",
+     "url": "https://www.eventernote.com/actors/%E3%82%A6%E3%83%9E%E5%A8%98%20%E3%83%97%E3%83%AA%E3%83%86%E3%82%A3%E3%83%BC%E3%83%80%E3%83%BC%E3%83%93%E3%83%BC%28gal%E2%80%99up%21%29/22274"
+    },
+    {
+     "name": "上田瞳",
+     "url": "https://www.eventernote.com/actors/%E4%B8%8A%E7%94%B0%E7%9E%B3/23280"
+    },
+    {
+     "name": "秋山実咲",
+     "url": "https://www.eventernote.com/actors/%E7%A7%8B%E5%B1%B1%E5%AE%9F%E5%92%B2/77217"
+    },
+    {
+     "name": "宮下早紀",
+     "url": "https://www.eventernote.com/actors/%E5%AE%AE%E4%B8%8B%E6%97%A9%E7%B4%80/35977"
+    },
+    {
+     "name": "小島菜々恵",
+     "url": "https://www.eventernote.com/actors/%E5%B0%8F%E5%B3%B6%E8%8F%9C%E3%80%85%E6%81%B5/65502"
+    },
+    {
+     "name": "佐藤榛夏",
+     "url": "https://www.eventernote.com/actors/%E4%BD%90%E8%97%A4%E6%A6%9B%E5%A4%8F/76382"
+    },
+    {
+     "name": "根本優奈",
+     "url": "https://www.eventernote.com/actors/%E6%A0%B9%E6%9C%AC%E5%84%AA%E5%A5%88/71176"
+    },
+    {
+     "name": "希水しお",
+     "url": "https://www.eventernote.com/actors/%E5%B8%8C%E6%B0%B4%E3%81%97%E3%81%8A/9744"
+    },
+    {
+     "name": "佳原萌枝",
+     "url": "https://www.eventernote.com/actors/%E4%BD%B3%E5%8E%9F%E8%90%8C%E6%9E%9D/57349"
+    },
+    {
+     "name": "鈴木日菜",
+     "url": "https://www.eventernote.com/actors/%E9%88%B4%E6%9C%A8%E6%97%A5%E8%8F%9C/79859"
+    },
+    {
+     "name": "吉岡茉祐",
+     "url": "https://www.eventernote.com/actors/%E5%90%89%E5%B2%A1%E8%8C%89%E7%A5%90/3774"
+    },
+    {
+     "name": "望月ゆみこ",
+     "url": "https://www.eventernote.com/actors/%E6%9C%9B%E6%9C%88%E3%82%86%E3%81%BF%E3%81%93/78862"
+    },
+    {
+     "name": "野木奏",
+     "url": "https://www.eventernote.com/actors/%E9%87%8E%E6%9C%A8%E5%A5%8F/78861"
+    },
+    {
+     "name": "日比優理香",
+     "url": "https://www.eventernote.com/actors/%E6%97%A5%E6%AF%94%E5%84%AA%E7%90%86%E9%A6%99/68743"
+    },
+    {
+     "name": "石原夏織",
+     "url": "https://www.eventernote.com/actors/%E7%9F%B3%E5%8E%9F%E5%A4%8F%E7%B9%94/2603"
+    },
+    {
+     "name": "夏目妃菜",
+     "url": "https://www.eventernote.com/actors/%E5%A4%8F%E7%9B%AE%E5%A6%83%E8%8F%9C/50422"
+    },
+    {
+     "name": "真名瀬日和",
+     "url": "https://www.eventernote.com/actors/%E7%9C%9F%E5%90%8D%E7%80%AC%E6%97%A5%E5%92%8C/83555"
+    },
+    {
+     "name": "小田杏樹",
+     "url": "https://www.eventernote.com/actors/%E5%B0%8F%E7%94%B0%E6%9D%8F%E6%A8%B9/83556"
+    }
+   ],
+   "live": ""
+  },
+  {
+   "date": "2027-03-13",
+   "date_zh": "2027-03-13 (土)",
+   "title": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
+   "link": "https://www.eventernote.com/events/504010",
+   "img": "https://eventernote.s3.amazonaws.com/images/events/504010_s.jpg",
+   "venue": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+   "venue_link": "https://www.eventernote.com/places/10842",
+   "times": "開場 17:00 開演 18:00 終演 21:00",
+   "actors": [
+    {
+     "name": "ウマ娘 プリティーダービー(gal’up!)",
+     "url": "https://www.eventernote.com/actors/%E3%82%A6%E3%83%9E%E5%A8%98%20%E3%83%97%E3%83%AA%E3%83%86%E3%82%A3%E3%83%BC%E3%83%80%E3%83%BC%E3%83%93%E3%83%BC%28gal%E2%80%99up%21%29/22274"
+    },
+    {
+     "name": "上田瞳",
+     "url": "https://www.eventernote.com/actors/%E4%B8%8A%E7%94%B0%E7%9E%B3/23280"
+    },
+    {
+     "name": "秋山実咲",
+     "url": "https://www.eventernote.com/actors/%E7%A7%8B%E5%B1%B1%E5%AE%9F%E5%92%B2/77217"
+    },
+    {
+     "name": "宮下早紀",
+     "url": "https://www.eventernote.com/actors/%E5%AE%AE%E4%B8%8B%E6%97%A9%E7%B4%80/35977"
+    },
+    {
+     "name": "小島菜々恵",
+     "url": "https://www.eventernote.com/actors/%E5%B0%8F%E5%B3%B6%E8%8F%9C%E3%80%85%E6%81%B5/65502"
+    },
+    {
+     "name": "佐藤榛夏",
+     "url": "https://www.eventernote.com/actors/%E4%BD%90%E8%97%A4%E6%A6%9B%E5%A4%8F/76382"
+    },
+    {
+     "name": "根本優奈",
+     "url": "https://www.eventernote.com/actors/%E6%A0%B9%E6%9C%AC%E5%84%AA%E5%A5%88/71176"
+    },
+    {
+     "name": "希水しお",
+     "url": "https://www.eventernote.com/actors/%E5%B8%8C%E6%B0%B4%E3%81%97%E3%81%8A/9744"
+    },
+    {
+     "name": "佳原萌枝",
+     "url": "https://www.eventernote.com/actors/%E4%BD%B3%E5%8E%9F%E8%90%8C%E6%9E%9D/57349"
+    },
+    {
+     "name": "鈴木日菜",
+     "url": "https://www.eventernote.com/actors/%E9%88%B4%E6%9C%A8%E6%97%A5%E8%8F%9C/79859"
+    },
+    {
+     "name": "吉岡茉祐",
+     "url": "https://www.eventernote.com/actors/%E5%90%89%E5%B2%A1%E8%8C%89%E7%A5%90/3774"
+    },
+    {
+     "name": "望月ゆみこ",
+     "url": "https://www.eventernote.com/actors/%E6%9C%9B%E6%9C%88%E3%82%86%E3%81%BF%E3%81%93/78862"
+    },
+    {
+     "name": "野木奏",
+     "url": "https://www.eventernote.com/actors/%E9%87%8E%E6%9C%A8%E5%A5%8F/78861"
+    },
+    {
+     "name": "日比優理香",
+     "url": "https://www.eventernote.com/actors/%E6%97%A5%E6%AF%94%E5%84%AA%E7%90%86%E9%A6%99/68743"
+    },
+    {
+     "name": "石原夏織",
+     "url": "https://www.eventernote.com/actors/%E7%9F%B3%E5%8E%9F%E5%A4%8F%E7%B9%94/2603"
+    },
+    {
+     "name": "夏目妃菜",
+     "url": "https://www.eventernote.com/actors/%E5%A4%8F%E7%9B%AE%E5%A6%83%E8%8F%9C/50422"
+    },
+    {
+     "name": "真名瀬日和",
+     "url": "https://www.eventernote.com/actors/%E7%9C%9F%E5%90%8D%E7%80%AC%E6%97%A5%E5%92%8C/83555"
+    },
+    {
+     "name": "小田杏樹",
+     "url": "https://www.eventernote.com/actors/%E5%B0%8F%E7%94%B0%E6%9D%8F%E6%A8%B9/83556"
+    }
+   ],
+   "live": ""
+  },
   {
    "date": "2027-02-06",
    "date_zh": "2027-02-06 (土)",
@@ -614,7 +784,7 @@
   },
   {
    "date": "2026-12-26",
-   "date_zh": "2026-12-26 (土)",
+   "date_zh": "2026-12-26 (土)",
    "title": "ウマ娘 プリティーダービー×ウィナーズレディコラボ in 中山競馬場(2026年12月26日)",
    "link": "https://www.eventernote.com/events/503635",
    "img": "https://eventernote.s3.amazonaws.com/images/events/503635_s.jpg",

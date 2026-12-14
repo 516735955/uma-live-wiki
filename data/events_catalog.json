@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T15:58:07+00:00",
+  "generated_at": "2026-12-14T08:40:32+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -12,15 +12,15 @@
     }
   },
   "coverage": {
-    "events": 524,
+    "events": 526,
     "by_kind": {
       "concert": 49,
       "official_program": 274,
-      "onsite": 201
+      "onsite": 203
     },
     "by_mode": {
       "online": 275,
-      "onsite": 249
+      "onsite": 251
     },
     "official_programs": 257,
     "unresolved_cast_names": 0,
@@ -2834,6 +2834,1210 @@
     }
   ],
   "events": [
+    {
+      "id": "eventernote-2027-03-14",
+      "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
+      "date": "2027-03-14",
+      "end_date": "2027-03-14",
+      "kind": "onsite",
+      "mode": "onsite",
+      "series_id": "",
+      "venue": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+      "cast_status": "verified",
+      "cast": [
+        {
+          "voice_actor_id": "va-0009",
+          "name": "上田瞳",
+          "character_id": "goldship",
+          "role": "黄金船",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0136",
+          "name": "秋山实咲",
+          "character_id": "believe",
+          "role": "信念",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0057",
+          "name": "宫下早纪",
+          "character_id": "stillinlove",
+          "role": "爱如往昔",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0059",
+          "name": "小岛菜菜惠",
+          "character_id": "rheinkraft",
+          "role": "莱茵力量",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0030",
+          "name": "佐藤榛夏",
+          "character_id": "cesario",
+          "role": "西沙里奥",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0100",
+          "name": "根本优奈",
+          "character_id": "airmessiah",
+          "role": "空中救世主",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0072",
+          "name": "希水汐",
+          "character_id": "daringheart",
+          "role": "勇敢之心",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0032",
+          "name": "佳原萌枝",
+          "character_id": "fusaichipandora",
+          "role": "房一潘多拉",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0166",
+          "name": "铃木日菜",
+          "character_id": "admiregroove",
+          "role": "爱慕律动",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0038",
+          "name": "吉冈茉祐",
+          "character_id": "dreamjourney",
+          "role": "梦之旅",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0089",
+          "name": "望月裕美子",
+          "character_id": "calstonelighto",
+          "role": "金镇之光",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0163",
+          "name": "野木奏",
+          "character_id": "durandal",
+          "role": "多旺达",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0080",
+          "name": "日比优理香",
+          "character_id": "fenomeno",
+          "role": "超常骏骥",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0127",
+          "name": "石原夏织",
+          "character_id": "almondeye",
+          "role": "杏目",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0048",
+          "name": "夏目妃菜",
+          "character_id": "granalegria",
+          "role": "放声欢呼",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0124",
+          "name": "真名濑日和",
+          "character_id": "chronogenesis",
+          "role": "创世驹",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0062",
+          "name": "小田杏树",
+          "character_id": "currenbouquetdor",
+          "role": "机伶金花",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504012",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504012"
+            }
+          ]
+        }
+      ],
+      "character_ids": [],
+      "sessions": [
+        {
+          "id": "eventernote-2027-03-14-session-1",
+          "label": "本场",
+          "date": "2027-03-14",
+          "songs": [],
+          "character_ids": [],
+          "cast": [
+            {
+              "voice_actor_id": "va-0009",
+              "name": "上田瞳",
+              "character_id": "goldship",
+              "role": "黄金船",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0136",
+              "name": "秋山实咲",
+              "character_id": "believe",
+              "role": "信念",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0057",
+              "name": "宫下早纪",
+              "character_id": "stillinlove",
+              "role": "爱如往昔",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0059",
+              "name": "小岛菜菜惠",
+              "character_id": "rheinkraft",
+              "role": "莱茵力量",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0030",
+              "name": "佐藤榛夏",
+              "character_id": "cesario",
+              "role": "西沙里奥",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0100",
+              "name": "根本优奈",
+              "character_id": "airmessiah",
+              "role": "空中救世主",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0072",
+              "name": "希水汐",
+              "character_id": "daringheart",
+              "role": "勇敢之心",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0032",
+              "name": "佳原萌枝",
+              "character_id": "fusaichipandora",
+              "role": "房一潘多拉",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0166",
+              "name": "铃木日菜",
+              "character_id": "admiregroove",
+              "role": "爱慕律动",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0038",
+              "name": "吉冈茉祐",
+              "character_id": "dreamjourney",
+              "role": "梦之旅",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0089",
+              "name": "望月裕美子",
+              "character_id": "calstonelighto",
+              "role": "金镇之光",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0163",
+              "name": "野木奏",
+              "character_id": "durandal",
+              "role": "多旺达",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0080",
+              "name": "日比优理香",
+              "character_id": "fenomeno",
+              "role": "超常骏骥",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0127",
+              "name": "石原夏织",
+              "character_id": "almondeye",
+              "role": "杏目",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0048",
+              "name": "夏目妃菜",
+              "character_id": "granalegria",
+              "role": "放声欢呼",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0124",
+              "name": "真名濑日和",
+              "character_id": "chronogenesis",
+              "role": "创世驹",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0062",
+              "name": "小田杏树",
+              "character_id": "currenbouquetdor",
+              "role": "机伶金花",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504012",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504012"
+                }
+              ]
+            }
+          ],
+          "setlist_status": "none",
+          "doors_time": "17:00",
+          "start_time": "18:00",
+          "end_time": "21:00",
+          "end_time_estimated": true,
+          "time_source": "eventernote",
+          "time_precision": "minute",
+          "source_time_text": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2    開場 17:00 開演 18:00 終演 21:00 開場 17:00 開演 18:00 終演 21:00",
+          "time_source_url": "https://www.eventernote.com/events/504012"
+        }
+      ],
+      "media": [],
+      "sources": [
+        {
+          "kind": "eventernote",
+          "label": "Eventernote",
+          "url": "https://www.eventernote.com/events/504012"
+        }
+      ],
+      "legacy_url": "",
+      "image": "https://eventernote.s3.amazonaws.com/images/events/504012_s.jpg",
+      "summary": "",
+      "source_time_text": "開場 17:00 開演 18:00 終演 21:00",
+      "title_aliases": [
+        "赛马娘 Pretty Derby 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2"
+      ],
+      "id_aliases": [],
+      "legacy_aliases": [],
+      "setlist_status": "none",
+      "time_source": "eventernote",
+      "time_precision": "minute",
+      "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
+      "summary_ja": "",
+      "title_zh": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
+      "localization_state": "complete"
+    },
+    {
+      "id": "eventernote-2027-03-13",
+      "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
+      "date": "2027-03-13",
+      "end_date": "2027-03-13",
+      "kind": "onsite",
+      "mode": "onsite",
+      "series_id": "",
+      "venue": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+      "cast_status": "verified",
+      "cast": [
+        {
+          "voice_actor_id": "va-0009",
+          "name": "上田瞳",
+          "character_id": "goldship",
+          "role": "黄金船",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0136",
+          "name": "秋山实咲",
+          "character_id": "believe",
+          "role": "信念",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0057",
+          "name": "宫下早纪",
+          "character_id": "stillinlove",
+          "role": "爱如往昔",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0059",
+          "name": "小岛菜菜惠",
+          "character_id": "rheinkraft",
+          "role": "莱茵力量",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0030",
+          "name": "佐藤榛夏",
+          "character_id": "cesario",
+          "role": "西沙里奥",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0100",
+          "name": "根本优奈",
+          "character_id": "airmessiah",
+          "role": "空中救世主",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0072",
+          "name": "希水汐",
+          "character_id": "daringheart",
+          "role": "勇敢之心",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0032",
+          "name": "佳原萌枝",
+          "character_id": "fusaichipandora",
+          "role": "房一潘多拉",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0166",
+          "name": "铃木日菜",
+          "character_id": "admiregroove",
+          "role": "爱慕律动",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0038",
+          "name": "吉冈茉祐",
+          "character_id": "dreamjourney",
+          "role": "梦之旅",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0089",
+          "name": "望月裕美子",
+          "character_id": "calstonelighto",
+          "role": "金镇之光",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0163",
+          "name": "野木奏",
+          "character_id": "durandal",
+          "role": "多旺达",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0080",
+          "name": "日比优理香",
+          "character_id": "fenomeno",
+          "role": "超常骏骥",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0127",
+          "name": "石原夏织",
+          "character_id": "almondeye",
+          "role": "杏目",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0048",
+          "name": "夏目妃菜",
+          "character_id": "granalegria",
+          "role": "放声欢呼",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0124",
+          "name": "真名濑日和",
+          "character_id": "chronogenesis",
+          "role": "创世驹",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        },
+        {
+          "voice_actor_id": "va-0062",
+          "name": "小田杏树",
+          "character_id": "currenbouquetdor",
+          "role": "机伶金花",
+          "evidence": "eventernote",
+          "source_url": "https://www.eventernote.com/events/504010",
+          "person_type": "voice_actor",
+          "resolution": "resolved",
+          "evidence_sources": [
+            {
+              "kind": "eventernote",
+              "url": "https://www.eventernote.com/events/504010"
+            }
+          ]
+        }
+      ],
+      "character_ids": [],
+      "sessions": [
+        {
+          "id": "eventernote-2027-03-13-session-1",
+          "label": "本场",
+          "date": "2027-03-13",
+          "songs": [],
+          "character_ids": [],
+          "cast": [
+            {
+              "voice_actor_id": "va-0009",
+              "name": "上田瞳",
+              "character_id": "goldship",
+              "role": "黄金船",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0136",
+              "name": "秋山实咲",
+              "character_id": "believe",
+              "role": "信念",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0057",
+              "name": "宫下早纪",
+              "character_id": "stillinlove",
+              "role": "爱如往昔",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0059",
+              "name": "小岛菜菜惠",
+              "character_id": "rheinkraft",
+              "role": "莱茵力量",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0030",
+              "name": "佐藤榛夏",
+              "character_id": "cesario",
+              "role": "西沙里奥",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0100",
+              "name": "根本优奈",
+              "character_id": "airmessiah",
+              "role": "空中救世主",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0072",
+              "name": "希水汐",
+              "character_id": "daringheart",
+              "role": "勇敢之心",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0032",
+              "name": "佳原萌枝",
+              "character_id": "fusaichipandora",
+              "role": "房一潘多拉",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0166",
+              "name": "铃木日菜",
+              "character_id": "admiregroove",
+              "role": "爱慕律动",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0038",
+              "name": "吉冈茉祐",
+              "character_id": "dreamjourney",
+              "role": "梦之旅",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0089",
+              "name": "望月裕美子",
+              "character_id": "calstonelighto",
+              "role": "金镇之光",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0163",
+              "name": "野木奏",
+              "character_id": "durandal",
+              "role": "多旺达",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0080",
+              "name": "日比优理香",
+              "character_id": "fenomeno",
+              "role": "超常骏骥",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0127",
+              "name": "石原夏织",
+              "character_id": "almondeye",
+              "role": "杏目",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0048",
+              "name": "夏目妃菜",
+              "character_id": "granalegria",
+              "role": "放声欢呼",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0124",
+              "name": "真名濑日和",
+              "character_id": "chronogenesis",
+              "role": "创世驹",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            },
+            {
+              "voice_actor_id": "va-0062",
+              "name": "小田杏树",
+              "character_id": "currenbouquetdor",
+              "role": "机伶金花",
+              "evidence": "eventernote",
+              "source_url": "https://www.eventernote.com/events/504010",
+              "person_type": "voice_actor",
+              "resolution": "resolved",
+              "evidence_sources": [
+                {
+                  "kind": "eventernote",
+                  "url": "https://www.eventernote.com/events/504010"
+                }
+              ]
+            }
+          ],
+          "setlist_status": "none",
+          "doors_time": "17:00",
+          "start_time": "18:00",
+          "end_time": "21:00",
+          "end_time_estimated": true,
+          "time_source": "eventernote",
+          "time_precision": "minute",
+          "source_time_text": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1    開場 17:00 開演 18:00 終演 21:00 開場 17:00 開演 18:00 終演 21:00",
+          "time_source_url": "https://www.eventernote.com/events/504010"
+        }
+      ],
+      "media": [],
+      "sources": [
+        {
+          "kind": "eventernote",
+          "label": "Eventernote",
+          "url": "https://www.eventernote.com/events/504010"
+        }
+      ],
+      "legacy_url": "",
+      "image": "https://eventernote.s3.amazonaws.com/images/events/504010_s.jpg",
+      "summary": "",
+      "source_time_text": "開場 17:00 開演 18:00 終演 21:00",
+      "title_aliases": [
+        "赛马娘 Pretty Derby 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1"
+      ],
+      "id_aliases": [],
+      "legacy_aliases": [],
+      "setlist_status": "none",
+      "time_source": "eventernote",
+      "time_precision": "minute",
+      "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
+      "summary_ja": "",
+      "title_zh": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
+      "localization_state": "complete"
+    },
     {
       "id": "eventernote-2027-02-06",
       "title": "WINNING LIVE 37 发售纪念活动",
@@ -192984,5 +194188,5 @@
       "localization_state": "zh_only"
     }
   ],
-  "build_id": "0bb7e34412a68c74215f"
+  "build_id": "563a75ab995cec32ba68"
 }
