@@ -27432,7 +27432,7 @@
       "audio_path": "voice/1003/home/v-1003-3396.mp3",
       "duration_sec": 9.33,
       "japanese": "ていお～ていお～ていていお～。 …にししっ、魔除けのおまじない！ これで夜道も怖くないでしょ？",
-      "chinese": "ていお～ていお～ていていお～。……にししっ、驱邪的咒语！这样走夜路也不怕了吧？"
+      "chinese": "帝王～帝王～帝帝王～。……嘻嘻，驱邪的咒语！这样走夜路也不怕了吧？"
     },
     {
       "id": "v-1003-3397",
@@ -31222,7 +31222,7 @@
       "audio_path": "voice/1004/story/v-1004-3918.mp3",
       "duration_sec": 7.16,
       "japanese": "……。 ふふ。相変わらず心配性ね。",
-      "chinese": "……"
+      "chinese": "……。呵呵，你还是这么爱操心呢。"
     },
     {
       "id": "v-1004-3919",
@@ -31722,7 +31722,7 @@
       "audio_path": "voice/1004/training/v-1004-4015.mp3",
       "duration_sec": 1.2,
       "japanese": "レッツゴー！",
-      "chinese": "Let's Go！"
+      "chinese": "出发吧！"
     },
     {
       "id": "v-1004-4016",
@@ -52912,7 +52912,7 @@
       "audio_path": "voice/1007/training/v-1007-6553.mp3",
       "duration_sec": 1.78,
       "japanese": "サンキューベリーマッチング！",
-      "chinese": "Thank you very much！"
+      "chinese": "太谢谢你了！"
     },
     {
       "id": "v-1007-6554",
@@ -53472,7 +53472,7 @@
       "audio_path": "voice/1007/outgame/v-1007-6625.mp3",
       "duration_sec": 1.78,
       "japanese": "エクスプロージョンッ！！",
-      "chinese": "Explosion！！"
+      "chinese": "爆炸啦！！"
     },
     {
       "id": "v-1007-6627",
@@ -53622,7 +53622,7 @@
       "audio_path": "voice/1007/other/v-1007-6653.mp3",
       "duration_sec": 1.41,
       "japanese": "ピスピース☆",
-      "chinese": "Peace～Peace☆"
+      "chinese": "耶～耶☆"
     },
     {
       "id": "v-1007-6654",
@@ -54212,7 +54212,7 @@
       "audio_path": "voice/1007/training/v-1007-6732.mp3",
       "duration_sec": 2.53,
       "japanese": "ヘルシーポーク！ヘルシーポーク！",
-      "chinese": "Merci beaucoup！Healthy pork！"
+      "chinese": "多谢啦！健康猪肉！"
     },
     {
       "id": "v-1007-6733",
@@ -66622,7 +66622,7 @@
       "audio_path": "voice/1010/story/v-1010-8209.mp3",
       "duration_sec": 4.18,
       "japanese": "FOOOOOOOO！！！ レッツバーベキューパーティーッ！",
-      "chinese": "FOOOOOOOO！！！\nLet’s barbeque party！"
+      "chinese": "哦哦哦！！来开烧烤派对吧！"
     },
     {
       "id": "v-1010-8210",
@@ -66732,7 +66732,7 @@
       "audio_path": "voice/1010/story/v-1010-8221.mp3",
       "duration_sec": 2.61,
       "japanese": "ホワッツ！？　アメイジング！！",
-      "chinese": "What's！？Amazing！！"
+      "chinese": "什么！？太厉害了！！"
     },
     {
       "id": "v-1010-8223",
@@ -67032,7 +67032,7 @@
       "audio_path": "voice/1010/story/v-1010-8253.mp3",
       "duration_sec": 2.09,
       "japanese": "オーケー、オーライ！",
-      "chinese": "OK，all right！"
+      "chinese": "好，没问题！"
     },
     {
       "id": "v-1010-8254",
@@ -67712,7 +67712,7 @@
       "audio_path": "voice/1010/story/v-1010-8322.mp3",
       "duration_sec": 3.21,
       "japanese": "GOGOGOGO～～～～！！！！",
-      "chinese": "GOGOGOGO～～～～！！！！"
+      "chinese": "冲啊，冲啊！！！！"
     },
     {
       "id": "v-1010-8323",
@@ -67882,7 +67882,7 @@
       "audio_path": "voice/1010/story/v-1010-8339.mp3",
       "duration_sec": 3.55,
       "japanese": "ハーイ！　イッツ・クッキング・タイム！！",
-      "chinese": "Hiiiii！It's Cooking Time！！"
+      "chinese": "嗨！烹饪时间到啦！！"
     },
     {
       "id": "v-1010-8340",
@@ -68082,7 +68082,7 @@
       "audio_path": "voice/1010/story/v-1010-8360.mp3",
       "duration_sec": 2.64,
       "japanese": "……アーハァーン！",
-      "chinese": "……Ah-Ha！"
+      "chinese": "……啊哈！"
     },
     {
       "id": "v-1010-8362",
@@ -68702,7 +68702,7 @@
       "audio_path": "voice/1010/story/v-1010-8431.mp3",
       "duration_sec": 2.66,
       "japanese": "アンド・キャァーーーッチ！！",
-      "chinese": "And Catch────！！"
+      "chinese": "接住啦！！"
     },
     {
       "id": "v-1010-8432",
@@ -69142,7 +69142,7 @@
       "audio_path": "voice/1010/story/v-1010-8477.mp3",
       "duration_sec": 2.93,
       "japanese": "ノォォーーーーーウ！！",
-      "chinese": "No────────！！"
+      "chinese": "不要啊！！"
     },
     {
       "id": "v-1010-8478",
@@ -69152,7 +69152,7 @@
       "audio_path": "voice/1010/story/v-1010-8478.mp3",
       "duration_sec": 3.97,
       "japanese": "ヘーーーールプ！！ ヘルプミーーー！！",
-      "chinese": "Help────！！\nHelp Me────！！"
+      "chinese": "救命啊！！快救救我！！"
     },
     {
       "id": "v-1010-8480",
@@ -69222,7 +69222,7 @@
       "audio_path": "voice/1010/story/v-1010-8489.mp3",
       "duration_sec": 3.19,
       "japanese": "……センキュー！！ センキュー・ベリー・マッチ！！",
-      "chinese": "……Thank You！！\nThank You Very Much！！"
+      "chinese": "……谢谢你！！真的非常感谢！！"
     },
     {
       "id": "v-1010-8490",
@@ -69292,7 +69292,7 @@
       "audio_path": "voice/1010/story/v-1010-8497.mp3",
       "duration_sec": 3.24,
       "japanese": "ハウディ、マイフレーーーンド！！",
-      "chinese": "Howdy，My Friend────！！"
+      "chinese": "你好呀，我的朋友！！"
     },
     {
       "id": "v-1010-8498",
@@ -69492,7 +69492,7 @@
       "audio_path": "voice/1010/story/v-1010-8517.mp3",
       "duration_sec": 1.8,
       "japanese": "オゥ、ソーリー☆",
-      "chinese": "Oh，Sorry☆"
+      "chinese": "哦，抱歉☆"
     },
     {
       "id": "v-1010-8518",
@@ -70172,7 +70172,7 @@
       "audio_path": "voice/1010/story/v-1010-8594.mp3",
       "duration_sec": 4.6,
       "japanese": "ウェルカム・トゥ・ ハッピー☆バーベキューパーティーーーー！！",
-      "chinese": "Welcome to Happy☆Barbeque Party────！！"
+      "chinese": "欢迎来到欢乐烧烤派对！！"
     },
     {
       "id": "v-1010-8595",
@@ -70192,7 +70192,7 @@
       "audio_path": "voice/1010/story/v-1010-8596.mp3",
       "duration_sec": 3.87,
       "japanese": "レッツゴー！　ゴーゴーゴーーッ！！",
-      "chinese": "Let's Go！Go、Go、Go──！！"
+      "chinese": "出发吧！冲、冲、冲！！"
     },
     {
       "id": "v-1010-8597",
@@ -71152,7 +71152,7 @@
       "audio_path": "voice/1010/training/v-1010-8711.mp3",
       "duration_sec": 1.85,
       "japanese": "ヒアウィーゴー！",
-      "chinese": "Here We Go！"
+      "chinese": "我们上吧！"
     },
     {
       "id": "v-1010-8712",
@@ -71162,7 +71162,7 @@
       "audio_path": "voice/1010/training/v-1010-8712.mp3",
       "duration_sec": 1.62,
       "japanese": "イピカイエー！",
-      "chinese": "Yippee-ki-yay！"
+      "chinese": "呀呼！"
     },
     {
       "id": "v-1010-8713",
@@ -71192,7 +71192,7 @@
       "audio_path": "voice/1010/training/v-1010-8717.mp3",
       "duration_sec": 1.49,
       "japanese": "レッツ・エンジョイ！",
-      "chinese": "Let's Enjoy！"
+      "chinese": "开心地享受吧！"
     },
     {
       "id": "v-1010-8719",
@@ -71262,7 +71262,7 @@
       "audio_path": "voice/1010/race/v-1010-8726.mp3",
       "duration_sec": 3.63,
       "japanese": "イエース！ア～イム、ウィナー！",
-      "chinese": "Yes！I'm the Winner！"
+      "chinese": "耶！我赢啦！"
     },
     {
       "id": "v-1010-8727",
@@ -71272,7 +71272,7 @@
       "audio_path": "voice/1010/race/v-1010-8727.mp3",
       "duration_sec": 1.75,
       "japanese": "レッツゴー！",
-      "chinese": "Let's Go！"
+      "chinese": "出发吧！"
     },
     {
       "id": "v-1010-8728",
@@ -71292,7 +71292,7 @@
       "audio_path": "voice/1010/live/v-1010-8729.mp3",
       "duration_sec": 2.14,
       "japanese": "レッツ、ダンス＆シング！",
-      "chinese": "Let's Dance & Sing！"
+      "chinese": "一起唱跳吧！"
     },
     {
       "id": "v-1010-8730",
@@ -71492,7 +71492,7 @@
       "audio_path": "voice/1010/outgame/v-1010-8750.mp3",
       "duration_sec": 2.3,
       "japanese": "アイ・アム・ナンバーワン！",
-      "chinese": "I am Number One！"
+      "chinese": "我是第一名！"
     },
     {
       "id": "v-1010-8753",
@@ -71852,7 +71852,7 @@
       "audio_path": "voice/1010/team/v-1010-8795.mp3",
       "duration_sec": 1.88,
       "japanese": "レッツエキサイティング！",
-      "chinese": "Let's exciting！"
+      "chinese": "一起嗨起来吧！"
     },
     {
       "id": "v-1010-8796",
@@ -71862,7 +71862,7 @@
       "audio_path": "voice/1010/team/v-1010-8796.mp3",
       "duration_sec": 1.25,
       "japanese": "Let's do it！",
-      "chinese": "Let's Do It！"
+      "chinese": "动手吧！"
     },
     {
       "id": "v-1010-8798",
@@ -71902,7 +71902,7 @@
       "audio_path": "voice/1010/team/v-1010-8803.mp3",
       "duration_sec": 2.64,
       "japanese": "イエース、ヴィクトリー！",
-      "chinese": "Yes，Victory！"
+      "chinese": "好耶，胜利啦！"
     },
     {
       "id": "v-1010-8804",
@@ -71912,7 +71912,7 @@
       "audio_path": "voice/1010/team/v-1010-8804.mp3",
       "duration_sec": 2.61,
       "japanese": "ドロー！？ワンダホー！！",
-      "chinese": "Draw！？Wonderful！！"
+      "chinese": "平局！？太精彩了！！"
     },
     {
       "id": "v-1010-8805",
@@ -71942,7 +71942,7 @@
       "audio_path": "voice/1010/team/v-1010-8807.mp3",
       "duration_sec": 2.19,
       "japanese": "オウ！ニューレコード！",
-      "chinese": "Oh！New Record！"
+      "chinese": "哦！新纪录！"
     },
     {
       "id": "v-1010-8808",
@@ -71952,7 +71952,7 @@
       "audio_path": "voice/1010/other/v-1010-8808.mp3",
       "duration_sec": 1.33,
       "japanese": "レッツチャレンジ！",
-      "chinese": "Let's Challenge！"
+      "chinese": "来挑战吧！"
     },
     {
       "id": "v-1010-8809",
@@ -72002,7 +72002,7 @@
       "audio_path": "voice/1010/other/v-1010-8817.mp3",
       "duration_sec": 1.57,
       "japanese": "アメージングッ！！",
-      "chinese": "Amazing！"
+      "chinese": "太厉害了！"
     },
     {
       "id": "v-1010-8820",
@@ -72012,7 +72012,7 @@
       "audio_path": "voice/1010/other/v-1010-8820.mp3",
       "duration_sec": 1.28,
       "japanese": "エクスキュズミー",
-      "chinese": "Excuse me。"
+      "chinese": "打扰一下。"
     },
     {
       "id": "v-1010-8825",
@@ -72572,7 +72572,7 @@
       "audio_path": "voice/1010/training/v-1010-8898.mp3",
       "duration_sec": 10.5,
       "japanese": "見ててクダサイ、トレーナーさん！ たくさん勝って、ハッピーあげマス …アナタが、ワタシにくれたブン。",
-      "chinese": "见ていてクダサイ、训练员さん！ たくさん勝って、ハッピーあげマス …アナタが、ワタシにくれたブン。"
+      "chinese": "看好啦，训练员！我要赢下好多比赛，把快乐带给你……就像你带给我的一样。"
     },
     {
       "id": "v-1010-8899",
@@ -72742,7 +72742,7 @@
       "audio_path": "voice/1010/other/v-1010-8917.mp3",
       "duration_sec": 2.12,
       "japanese": "ハッピーバレンタイーン！",
-      "chinese": "Happy Valentine's!"
+      "chinese": "情人节快乐！"
     },
     {
       "id": "v-1010-8918",
@@ -72752,7 +72752,7 @@
       "audio_path": "voice/1010/other/v-1010-8918.mp3",
       "duration_sec": 1.52,
       "japanese": "レッツゴー！",
-      "chinese": "Let's Go！"
+      "chinese": "出发吧！"
     },
     {
       "id": "v-1010-8923",
@@ -72762,7 +72762,7 @@
       "audio_path": "voice/1010/team/v-1010-8923.mp3",
       "duration_sec": 1.52,
       "japanese": "グッジョーブ",
-      "chinese": "Good Job"
+      "chinese": "干得好！"
     },
     {
       "id": "v-1010-8924",
@@ -97272,7 +97272,7 @@
       "audio_path": "voice/1014/story/v-1014-11752.mp3",
       "duration_sec": 2.82,
       "japanese": "あろ～！　ぼんじゅ～る！",
-      "chinese": "Hello～！Bonjour～！"
+      "chinese": "你好呀！你好呀！"
     },
     {
       "id": "v-1014-11753",
@@ -97462,7 +97462,7 @@
       "audio_path": "voice/1014/story/v-1014-11776.mp3",
       "duration_sec": 1.83,
       "japanese": "ブエノーーー！！",
-      "chinese": "Bueno────！！"
+      "chinese": "太棒啦！！"
     },
     {
       "id": "v-1014-11777",
@@ -101842,7 +101842,7 @@
       "audio_path": "voice/1014/team/v-1014-12385.mp3",
       "duration_sec": 1.25,
       "japanese": "Are you ready！？",
-      "chinese": "Are you ready！？"
+      "chinese": "准备好了吗！？"
     },
     {
       "id": "v-1014-12386",
@@ -101952,7 +101952,7 @@
       "audio_path": "voice/1014/other/v-1014-12397.mp3",
       "duration_sec": 1.72,
       "japanese": "ファンタスティコ！！",
-      "chinese": "Fantástico！！"
+      "chinese": "太精彩了！！"
     },
     {
       "id": "v-1014-12398",
@@ -106232,7 +106232,7 @@
       "audio_path": "voice/1015/story/v-1015-12892.mp3",
       "duration_sec": 1.44,
       "japanese": "エクセレント！",
-      "chinese": "Excellent！"
+      "chinese": "太出色了！"
     },
     {
       "id": "v-1015-12893",
@@ -133932,7 +133932,7 @@
       "audio_path": "voice/1019/story/v-1019-16166.mp3",
       "duration_sec": 1.91,
       "japanese": "……ストォォォーーーーップ！！",
-      "chinese": "……STOーーーーP！！"
+      "chinese": "……停下啊！！"
     },
     {
       "id": "v-1019-16167",
@@ -162332,7 +162332,7 @@
       "audio_path": "voice/1024/story/v-1024-19511.mp3",
       "duration_sec": 1.7,
       "japanese": "ボーノ、ボーノっ☆",
-      "chinese": "Buono、buono☆"
+      "chinese": "好吃，好吃☆"
     },
     {
       "id": "v-1024-19512",
@@ -165872,7 +165872,7 @@
       "audio_path": "voice/1024/race/v-1024-19957.mp3",
       "duration_sec": 1.67,
       "japanese": "テイクオーフ☆",
-      "chinese": "Take Off☆"
+      "chinese": "起飞☆"
     },
     {
       "id": "v-1024-19958",
@@ -166582,7 +166582,7 @@
       "audio_path": "voice/1024/outgame/v-1024-20046.mp3",
       "duration_sec": 2.09,
       "japanese": "テイクオーフ☆",
-      "chinese": "Take Off☆"
+      "chinese": "起飞☆"
     },
     {
       "id": "v-1024-20047",
@@ -166932,7 +166932,7 @@
       "audio_path": "voice/1024/training/v-1024-20084.mp3",
       "duration_sec": 1.52,
       "japanese": "アイ・コピー☆",
-      "chinese": "I Copy☆"
+      "chinese": "收到☆"
     },
     {
       "id": "v-1024-20085",
@@ -167032,7 +167032,7 @@
       "audio_path": "voice/1024/team/v-1024-20096.mp3",
       "duration_sec": 1.25,
       "japanese": "アイ・コピー！",
-      "chinese": "I Copy──！"
+      "chinese": "收到！"
     },
     {
       "id": "v-1024-20097",
@@ -186082,7 +186082,7 @@
       "audio_path": "voice/1027/outgame/v-1027-22343.mp3",
       "duration_sec": 1.93,
       "japanese": "レッツ・マッスル！",
-      "chinese": "Let's muscle！"
+      "chinese": "一起来锻炼肌肉吧！"
     },
     {
       "id": "v-1027-22344",
@@ -187592,7 +187592,7 @@
       "audio_path": "voice/1028/story/v-1028-22542.mp3",
       "duration_sec": 2.22,
       "japanese": "ボーノ、ボーノっ……！",
-      "chinese": "Buono、buono……！"
+      "chinese": "好吃，好吃……！"
     },
     {
       "id": "v-1028-22544",
@@ -190242,7 +190242,7 @@
       "audio_path": "voice/1028/team/v-1028-22880.mp3",
       "duration_sec": 2.09,
       "japanese": "ボノボーノ！",
-      "chinese": "Buono buono！"
+      "chinese": "好吃，好吃！"
     },
     {
       "id": "v-1028-22881",
@@ -190592,7 +190592,7 @@
       "audio_path": "voice/1028/other/v-1028-22940.mp3",
       "duration_sec": 1.8,
       "japanese": "レッツゴーです！！",
-      "chinese": "Let's go！！"
+      "chinese": "出发吧！！"
     },
     {
       "id": "v-1028-22942",
@@ -239342,7 +239342,7 @@
       "audio_path": "voice/1037/story/v-1037-28904.mp3",
       "duration_sec": 2.09,
       "japanese": "Papa, Mama……。",
-      "chinese": "Papa, Mama……"
+      "chinese": "爸爸，妈妈……"
     },
     {
       "id": "v-1037-28905",
@@ -240302,7 +240302,7 @@
       "audio_path": "voice/1037/story/v-1037-29005.mp3",
       "duration_sec": 2.32,
       "japanese": "toi,toi,toi……――",
-      "chinese": "toi,toi,toi……――"
+      "chinese": "祝你好运，祝你好运，祝你好运……"
     },
     {
       "id": "v-1037-29006",
@@ -243162,7 +243162,7 @@
       "audio_path": "voice/1037/other/v-1037-29341.mp3",
       "duration_sec": 1.2,
       "japanese": "Viel Erfolg！",
-      "chinese": "Viel Erfolg！"
+      "chinese": "祝你成功！"
     },
     {
       "id": "v-1037-29343",
@@ -264922,7 +264922,7 @@
       "audio_path": "voice/1041/team/v-1041-32231.mp3",
       "duration_sec": 1.65,
       "japanese": "学級委員長！",
-      "chinese": "学級委員長！"
+      "chinese": "班长！"
     },
     {
       "id": "v-1041-32232",
@@ -266742,7 +266742,7 @@
       "audio_path": "voice/1042/story/v-1042-32444.mp3",
       "duration_sec": 4.13,
       "japanese": "――……カモーン！　TUNAーーッ！！",
-      "chinese": "――……come on！　TUNA————！！"
+      "chinese": "……来吧！金枪鱼！！"
     },
     {
       "id": "v-1042-32445",
@@ -268322,7 +268322,7 @@
       "audio_path": "voice/1042/live/v-1042-32620.mp3",
       "duration_sec": 2.22,
       "japanese": "イエス☆レッツダンスっ！！",
-      "chinese": "Yes☆Let's dance！！"
+      "chinese": "耶，一起跳舞吧！！"
     },
     {
       "id": "v-1042-32621",
@@ -269402,7 +269402,7 @@
       "audio_path": "voice/1042/training/v-1042-32753.mp3",
       "duration_sec": 1.23,
       "japanese": "アンダスタ～ン！",
-      "chinese": "Understand～！"
+      "chinese": "明白啦！"
     },
     {
       "id": "v-1042-32756",
@@ -269412,7 +269412,7 @@
       "audio_path": "voice/1042/training/v-1042-32756.mp3",
       "duration_sec": 1.54,
       "japanese": "レッツゴー！！",
-      "chinese": "Let's go！！"
+      "chinese": "走吧！！"
     },
     {
       "id": "v-1042-32758",
@@ -269452,7 +269452,7 @@
       "audio_path": "voice/1042/team/v-1042-32763.mp3",
       "duration_sec": 1.54,
       "japanese": "ヴィクトリー！",
-      "chinese": "Victory！"
+      "chinese": "胜利！"
     },
     {
       "id": "v-1042-32764",
@@ -269472,7 +269472,7 @@
       "audio_path": "voice/1042/team/v-1042-32765.mp3",
       "duration_sec": 1.38,
       "japanese": "ノーグッド…！",
-      "chinese": "No good……！"
+      "chinese": "不行啊……！"
     },
     {
       "id": "v-1042-32766",
@@ -269522,7 +269522,7 @@
       "audio_path": "voice/1042/other/v-1042-32773.mp3",
       "duration_sec": 1.38,
       "japanese": "レッツ・スタートッ！",
-      "chinese": "Let's start！"
+      "chinese": "开始吧！"
     },
     {
       "id": "v-1042-32776",
@@ -269532,7 +269532,7 @@
       "audio_path": "voice/1042/other/v-1042-32776.mp3",
       "duration_sec": 1.41,
       "japanese": "アメージングッ！",
-      "chinese": "Amazing！"
+      "chinese": "太棒了！"
     },
     {
       "id": "v-1042-32777",
@@ -269572,7 +269572,7 @@
       "audio_path": "voice/1042/other/v-1042-32787.mp3",
       "duration_sec": 1.99,
       "japanese": "イエス！イエ～ス！",
-      "chinese": "Yes！Ye～s！"
+      "chinese": "好耶！好耶！"
     },
     {
       "id": "v-1042-32790",
@@ -274412,7 +274412,7 @@
       "audio_path": "voice/1044/story/v-1044-33407.mp3",
       "duration_sec": 4.47,
       "japanese": "……ブラッサボラ☆ノドサ！ パフィオペディラム☆デレナティイ！",
-      "chinese": "……Brassavola☆Nodosa！\nPaphiopedilum☆Delenatii！"
+      "chinese": "夜夫人兰！德氏兜兰！"
     },
     {
       "id": "v-1044-33408",
@@ -290122,7 +290122,7 @@
       "audio_path": "voice/1047/story/v-1047-35462.mp3",
       "duration_sec": 2.64,
       "japanese": "ぁあああああっ！！",
-      "chinese": "！！"
+      "chinese": "啊啊啊啊啊！！"
     },
     {
       "id": "v-1047-35463",
@@ -348702,7 +348702,7 @@
       "audio_path": "voice/1058/team/v-1058-42299.mp3",
       "duration_sec": 2.8,
       "japanese": "れ、レッツエンジョ～イ…。",
-      "chinese": "Le、Let's enjoy……"
+      "chinese": "一、一起好好享受吧……"
     },
     {
       "id": "v-1058-42300",
@@ -363922,7 +363922,7 @@
       "audio_path": "voice/1060/outgame/v-1060-44025.mp3",
       "duration_sec": 3.29,
       "japanese": "ワン・ツー・ステップ・アップ！ってね。",
-      "chinese": "One・Two・Step・Up！"
+      "chinese": "一、二，迈步向前！"
     },
     {
       "id": "v-1060-44026",
@@ -364042,7 +364042,7 @@
       "audio_path": "voice/1060/race/v-1060-44038.mp3",
       "duration_sec": 1.7,
       "japanese": "Go for it！",
-      "chinese": "Go for it！"
+      "chinese": "加油！"
     },
     {
       "id": "v-1060-44039",
@@ -393882,7 +393882,7 @@
       "audio_path": "voice/1065/story/v-1065-47453.mp3",
       "duration_sec": 1.57,
       "japanese": "――あゆれでぃ？",
-      "chinese": "――are you ready？"
+      "chinese": "准备好了吗？"
     },
     {
       "id": "v-1065-47454",
@@ -396712,7 +396712,7 @@
       "audio_path": "voice/1065/outgame/v-1065-47774.mp3",
       "duration_sec": 3.29,
       "japanese": "うは！胸のリボン、ガチこちょい！",
-      "chinese": "うは！胸のリボン、ガチでこちょい！"
+      "chinese": "哇！胸前的蝴蝶结蹭得好痒啊！"
     },
     {
       "id": "v-1065-47775",
@@ -417922,7 +417922,7 @@
       "audio_path": "voice/1069/story/v-1069-50257.mp3",
       "duration_sec": 7.11,
       "japanese": "こんなにたくさんのコメント……！ 『ウマいね』『リウマート』もすごい数です！",
-      "chinese": "这么多评论……！『ウマいね』和『リウマート』也数量惊人！"
+      "chinese": "这么多评论……！点赞和转发的次数也好惊人！"
     },
     {
       "id": "v-1069-50258",
@@ -428242,7 +428242,7 @@
       "audio_path": "voice/1071/story/v-1071-51469.mp3",
       "duration_sec": 8.93,
       "japanese": "1、2、3……1……1、2、3、4……。",
-      "chinese": "1、2、3、……1……1、2、3、4……"
+      "chinese": "一、二、三……一……一、二、三、四……"
     },
     {
       "id": "v-1071-51470",
@@ -434032,7 +434032,7 @@
       "audio_path": "voice/1072/story/v-1072-52150.mp3",
       "duration_sec": 5.33,
       "japanese": "126……127……。",
-      "chinese": "126……127……"
+      "chinese": "一百二十六……一百二十七……"
     },
     {
       "id": "v-1072-52151",
@@ -440702,7 +440702,7 @@
       "audio_path": "voice/1073/team/v-1073-52940.mp3",
       "duration_sec": 1.44,
       "japanese": "レッツゴー！",
-      "chinese": "Let's go!"
+      "chinese": "出发吧！"
     },
     {
       "id": "v-1073-52942",
@@ -446822,7 +446822,7 @@
       "audio_path": "voice/1075/story/v-1075-53681.mp3",
       "duration_sec": 17.01,
       "japanese": "！　……『Those blue, blue days Are when the sun comes out.』",
-      "chinese": "！……『Those blue, blue days\nAre when the sun comes out.』"
+      "chinese": "！……「那些湛蓝、湛蓝的日子，正是阳光洒落的时候。」"
     },
     {
       "id": "v-1075-53682",
@@ -457042,7 +457042,7 @@
       "audio_path": "voice/1077/home/v-1077-54953.mp3",
       "duration_sec": 10.74,
       "japanese": "ぶるるるっ！朝の挨拶運動のために リップロールをしてるんですが、 上手くいかなくて…！ぶるるるっ！",
-      "chinese": "ぶるるるっ！为了早上的问候运动，我在练唇颤音，但就是练不好…！ぶるるるっ！"
+      "chinese": "噗噜噜！为了早上的问候活动，我在练习颤唇，可怎么都练不好……！噗噜噜！"
     },
     {
       "id": "v-1077-54954",
@@ -474992,7 +474992,7 @@
       "audio_path": "voice/1082/story/v-1082-57037.mp3",
       "duration_sec": 6.82,
       "japanese": "“可能性を広げてあげたい” あなたの考え方、とっても感銘を受けました。",
-      "chinese": "可能性を広げてあげたい，你的想法让我深受感动。"
+      "chinese": "「想让你的可能性更加广阔。」你的想法让我深受触动。"
     },
     {
       "id": "v-1082-57040",
@@ -475742,7 +475742,7 @@
       "audio_path": "voice/1082/story/v-1082-57123.mp3",
       "duration_sec": 6.74,
       "japanese": "（夢の『日本ダービー』だって、チケットさんなら……。 チケットさん、なら……――）",
-      "chinese": "即便是梦想中的「日本德比」，如果是チケットさん的话……。如果是チケットさん，的话……――"
+      "chinese": "（就算是梦想中的「日本德比」，胜利奖券也一定能……。只要是她的话……）"
     },
     {
       "id": "v-1082-57124",
@@ -477802,7 +477802,7 @@
       "audio_path": "voice/1082/home/v-1082-57425.mp3",
       "duration_sec": 6.92,
       "japanese": "過ごしやすいおしゃれの季節。 トレーナーさんも華やかパーティー スタイルでお出かけしませんか？",
-      "chinese": "过ごしやすいおしゃれの季節。 训练员さんも華やかパーティー スタイルでお出かけしませんか？"
+      "chinese": "天气舒适，正是打扮的好季节。训练员也换上华丽的派对服装，一起出门吧？"
     },
     {
       "id": "v-1082-57427",
@@ -479012,7 +479012,7 @@
       "audio_path": "voice/1083/story/v-1083-57586.mp3",
       "duration_sec": 1.25,
       "japanese": "Come on, keep up!",
-      "chinese": "Come on, keep up!"
+      "chinese": "来吧，跟上！"
     },
     {
       "id": "v-1083-57587",
@@ -479852,7 +479852,7 @@
       "audio_path": "voice/1083/story/v-1083-57715.mp3",
       "duration_sec": 2.38,
       "japanese": "……Quaint――",
-      "chinese": "……Quaint──"
+      "chinese": "……真古雅。"
     },
     {
       "id": "v-1083-57716",
@@ -480932,7 +480932,7 @@
       "audio_path": "voice/1083/team/v-1083-57844.mp3",
       "duration_sec": 1.23,
       "japanese": "Leave it to me.",
-      "chinese": "Leave it to me."
+      "chinese": "交给我吧。"
     },
     {
       "id": "v-1083-57846",
@@ -481022,7 +481022,7 @@
       "audio_path": "voice/1083/training/v-1083-57854.mp3",
       "duration_sec": 1.93,
       "japanese": "I can't thank you enough.",
-      "chinese": "I can't thank you enough."
+      "chinese": "真不知道该怎么感谢你才好。"
     },
     {
       "id": "v-1083-57858",
@@ -481402,7 +481402,7 @@
       "audio_path": "voice/1083/team/v-1083-57906.mp3",
       "duration_sec": 1.8,
       "japanese": "Mission Accomplished.",
-      "chinese": "Mission Accomplished."
+      "chinese": "任务完成。"
     },
     {
       "id": "v-1083-57907",
@@ -481422,7 +481422,7 @@
       "audio_path": "voice/1083/other/v-1083-57910.mp3",
       "duration_sec": 1.54,
       "japanese": "Ready Go.",
-      "chinese": "Ready to go."
+      "chinese": "准备出发。"
     },
     {
       "id": "v-1083-57913",
@@ -481562,7 +481562,7 @@
       "audio_path": "voice/1083/outgame/v-1083-57937.mp3",
       "duration_sec": 2.72,
       "japanese": "拡張機能、解放――",
-      "chinese": "拡張機能、解放――"
+      "chinese": "扩展功能，解锁！"
     },
     {
       "id": "v-1083-57939",
@@ -481902,7 +481902,7 @@
       "audio_path": "voice/1083/other/v-1083-57972.mp3",
       "duration_sec": 1.85,
       "japanese": "Happy Valentine.",
-      "chinese": "Happy Valentine."
+      "chinese": "情人节快乐。"
     },
     {
       "id": "v-1083-57975",
@@ -485522,7 +485522,7 @@
       "audio_path": "voice/1084/team/v-1084-58372.mp3",
       "duration_sec": 1.23,
       "japanese": "エックスワイジー！",
-      "chinese": "XYZ！"
+      "chinese": "艾克斯、歪、泽德！"
     },
     {
       "id": "v-1084-58373",
@@ -499932,7 +499932,7 @@
       "audio_path": "voice/1088/story/v-1088-60102.mp3",
       "duration_sec": 1.78,
       "japanese": "『SATONO GRAND RESORT』！",
-      "chinese": "『SATONO GRAND RESORT』！"
+      "chinese": "「里见大度假村」！"
     },
     {
       "id": "v-1088-60103",
@@ -545462,7 +545462,7 @@
       "audio_path": "voice/1098/race/v-1098-65633.mp3",
       "duration_sec": 2.17,
       "japanese": "ゴーゴー☆リッキー！",
-      "chinese": "Go go☆Rickey！"
+      "chinese": "加油，加油，瑞奇！"
     },
     {
       "id": "v-1098-65634",
@@ -558632,7 +558632,7 @@
       "audio_path": "voice/1102/story/v-1102-67191.mp3",
       "duration_sec": 5.62,
       "japanese": "エザッタメンテ！ このロルケストラは、私のもうひとつの家族さ！",
-      "chinese": "エザッタメンテ！这支管弦乐团，是我的另一个家人！"
+      "chinese": "正是如此！这支管弦乐团就是我的另一个家！"
     },
     {
       "id": "v-1102-67192",
@@ -560392,7 +560392,7 @@
       "audio_path": "voice/1102/home/v-1102-67403.mp3",
       "duration_sec": 9.4,
       "japanese": "おっと、真夏の太陽かと思えば―― 君のパッショナートな瞳で、 身も心も焼かれてしまいそうだ。",
-      "chinese": "おっと、真夏の太陽かと思えば――君の情熱的な瞳で、身も心も焼かれそうだ。"
+      "chinese": "哎呀，还以为是盛夏的骄阳呢。你那热情似火的眼眸，仿佛要将我的身心一同点燃。"
     },
     {
       "id": "v-1102-67404",
@@ -578752,7 +578752,7 @@
       "audio_path": "voice/1107/story/v-1107-69637.mp3",
       "duration_sec": 2.98,
       "japanese": "Hmm……。 ――That's it!",
-      "chinese": "Hmm……\n――That's it!"
+      "chinese": "嗯……就是这个！"
     },
     {
       "id": "v-1107-69640",
@@ -580392,7 +580392,7 @@
       "audio_path": "voice/1107/story/v-1107-69820.mp3",
       "duration_sec": 2.46,
       "japanese": "イッツ・ショータイム！！",
-      "chinese": "it's showtime！！"
+      "chinese": "好戏开场啦！！"
     },
     {
       "id": "v-1107-69821",
@@ -582072,7 +582072,7 @@
       "audio_path": "voice/1107/home/v-1107-69998.mp3",
       "duration_sec": 5.46,
       "japanese": "Hey, トレーニングの計画か？ 考えるのはアンタに任せた！",
-      "chinese": "Hey、トレーニングの計画か？ \n考えるのはアンタに任せた！"
+      "chinese": "嘿，在想训练计划吗？动脑筋就交给你啦！"
     },
     {
       "id": "v-1107-69999",
@@ -582152,7 +582152,7 @@
       "audio_path": "voice/1107/race/v-1107-70006.mp3",
       "duration_sec": 2.32,
       "japanese": "Hmm...not good.",
-      "chinese": "Hmm...not good."
+      "chinese": "嗯……不太妙。"
     },
     {
       "id": "v-1107-70007",
@@ -582522,7 +582522,7 @@
       "audio_path": "voice/1107/training/v-1107-70046.mp3",
       "duration_sec": 4.96,
       "japanese": "OK, 準備はできてる！ 今日もいいリズムを刻んでやるさ！",
-      "chinese": "OK、準備はできてる！ \n今日もいいリズムを刻んでやるさ！"
+      "chinese": "好，准备好了！今天也要跑出漂亮的节奏！"
     },
     {
       "id": "v-1107-70047",
@@ -582552,7 +582552,7 @@
       "audio_path": "voice/1107/training/v-1107-70049.mp3",
       "duration_sec": 6.9,
       "japanese": "Wow, もう走っている奴らがいる じゃないか！乗り遅れるわけには いかないぞ、アタシたちも行こう！",
-      "chinese": "Wow、もう走っている奴らがいる \nじゃないか！乗り遅れるわけには \nいかないぞ、アタシたちも行こう！"
+      "chinese": "哇，已经有人开跑了！咱们可不能落后，走吧！"
     },
     {
       "id": "v-1107-70050",
@@ -582682,7 +582682,7 @@
       "audio_path": "voice/1107/training/v-1107-70063.mp3",
       "duration_sec": 6.5,
       "japanese": "Yo ho!アンタの考えた メニューを見せなよ。 そいつが今日の航海図だ！",
-      "chinese": "Yo ho！アンタの考えた \nメニューを見せなよ。 \nそいつが今日の航海図だ！"
+      "chinese": "哟嗬！把你想好的训练菜单拿来看看。那就是今天的航海图！"
     },
     {
       "id": "v-1107-70064",
@@ -582772,7 +582772,7 @@
       "audio_path": "voice/1107/training/v-1107-70072.mp3",
       "duration_sec": 9.09,
       "japanese": "調子はベスト、舞台は整った！ 待ってろよ、everyone! 最高のレースの幕開けだ！",
-      "chinese": "調子はベスト、舞台は整った！ \n待ってろよ、everyone！ \n最高のレースの幕開けだ！"
+      "chinese": "状态绝佳，舞台就绪！大家等着吧！最棒的比赛要开幕了！"
     },
     {
       "id": "v-1107-70073",
@@ -582922,7 +582922,7 @@
       "audio_path": "voice/1107/training/v-1107-70090.mp3",
       "duration_sec": 1.38,
       "japanese": "Study time.",
-      "chinese": "Study time."
+      "chinese": "该学习了。"
     },
     {
       "id": "v-1107-70092",
@@ -582932,7 +582932,7 @@
       "audio_path": "voice/1107/training/v-1107-70092.mp3",
       "duration_sec": 1.28,
       "japanese": "I'm tired….",
-      "chinese": "I'm tired…."
+      "chinese": "我累了……"
     },
     {
       "id": "v-1107-70093",
@@ -583142,7 +583142,7 @@
       "audio_path": "voice/1107/outgame/v-1107-70117.mp3",
       "duration_sec": 2.59,
       "japanese": "Okay, こんなのはどうだ？",
-      "chinese": "Okay、こんなのはどうだ？"
+      "chinese": "好，这样怎么样？"
     },
     {
       "id": "v-1107-70118",
@@ -583202,7 +583202,7 @@
       "audio_path": "voice/1107/team/v-1107-70123.mp3",
       "duration_sec": 1.91,
       "japanese": "Let's get this show on the road!",
-      "chinese": "Let's get this show on the road!"
+      "chinese": "好戏开场吧！"
     },
     {
       "id": "v-1107-70126",
@@ -598382,7 +598382,7 @@
       "audio_path": "voice/1110/story/v-1110-71954.mp3",
       "duration_sec": 4.02,
       "japanese": "Thank you so much. Thank you for everything.",
-      "chinese": "Thank you so much.\nThank you for everything."
+      "chinese": "非常感谢你。谢谢你为我做的一切。"
     },
     {
       "id": "v-1110-71955",
@@ -605312,7 +605312,7 @@
       "audio_path": "voice/1111/story/v-1111-72770.mp3",
       "duration_sec": 17.84,
       "japanese": "1、2、3……1、2、3、4、5……。 1、2、3……1、2、3、4、5……。",
-      "chinese": "1、2、3……1、2、3、4、5……。"
+      "chinese": "一、二、三……一、二、三、四、五……"
     },
     {
       "id": "v-1111-72771",
@@ -605792,7 +605792,7 @@
       "audio_path": "voice/1111/story/v-1111-72829.mp3",
       "duration_sec": 18.91,
       "japanese": "1、2、3……1、2、3、4、5……！ 1、2、3……1、2、3、4、5……！",
-      "chinese": "1、2、3……1、2、3、4、5……！ 1、2、3……1、2、3、4、5……！"
+      "chinese": "一、二、三……一、二、三、四、五……！一、二、三……一、二、三、四、五……！"
     },
     {
       "id": "v-1111-72830",
@@ -608782,7 +608782,7 @@
       "audio_path": "voice/1112/story/v-1112-73177.mp3",
       "duration_sec": 3.79,
       "japanese": "……！　How beautiful!",
-      "chinese": "……！　How beautiful!"
+      "chinese": "……！真漂亮！"
     },
     {
       "id": "v-1112-73178",
@@ -610032,7 +610032,7 @@
       "audio_path": "voice/1112/story/v-1112-73318.mp3",
       "duration_sec": 18.13,
       "japanese": "『So lift those wings and take to flight 'Cause blue skies are all right.』",
-      "chinese": "『So lift those wings and take to flight\n'Cause blue skies are all right.』"
+      "chinese": "「张开双翼，飞起来吧，蓝天如此美好。」"
     },
     {
       "id": "v-1112-73319",
@@ -610052,7 +610052,7 @@
       "audio_path": "voice/1112/story/v-1112-73320.mp3",
       "duration_sec": 8.67,
       "japanese": "『Those blue, blue days Are when the sun comes out.』",
-      "chinese": "『Those blue, blue days\nAre when the sun comes out.』"
+      "chinese": "「那些湛蓝、湛蓝的日子，正是阳光洒落的时候。」"
     },
     {
       "id": "v-1112-73321",
@@ -610062,7 +610062,7 @@
       "audio_path": "voice/1112/story/v-1112-73321.mp3",
       "duration_sec": 7.0,
       "japanese": "『Hey, little bird, What's got you down?』",
-      "chinese": "『Hey, little bird,\nWhat's got you down?』"
+      "chinese": "「嘿，小鸟，是什么让你这么沮丧？」"
     },
     {
       "id": "v-1112-73322",
@@ -610082,7 +610082,7 @@
       "audio_path": "voice/1112/story/v-1112-73323.mp3",
       "duration_sec": 5.96,
       "japanese": "One, two, three, four, five, six, seven…… eight!",
-      "chinese": "One, two, three, four,\nfive, six, seven…… eight!"
+      "chinese": "一、二、三、四、五、六、七……八！"
     },
     {
       "id": "v-1112-73326",
@@ -610682,7 +610682,7 @@
       "audio_path": "voice/1112/story/v-1112-73396.mp3",
       "duration_sec": 2.72,
       "japanese": "See ya tomorrow, Ms. Audience!",
-      "chinese": "See ya tomorrow, Ms. Audience!"
+      "chinese": "明天见，观众小姐！"
     },
     {
       "id": "v-1112-73397",
@@ -610822,7 +610822,7 @@
       "audio_path": "voice/1112/story/v-1112-73415.mp3",
       "duration_sec": 2.06,
       "japanese": "……Are you okay?",
-      "chinese": "……Are you okay?"
+      "chinese": "……你还好吗？"
     },
     {
       "id": "v-1112-73416",
@@ -610932,7 +610932,7 @@
       "audio_path": "voice/1112/story/v-1112-73426.mp3",
       "duration_sec": 5.93,
       "japanese": "......Ugh......so much...",
-      "chinese": "......Ugh......so much..."
+      "chinese": "……唔……这么多……"
     },
     {
       "id": "v-1112-73427",
@@ -611122,7 +611122,7 @@
       "audio_path": "voice/1112/story/v-1112-73451.mp3",
       "duration_sec": 4.1,
       "japanese": "Wow...!　Amazing!",
-      "chinese": "Wow...!　Amazing!"
+      "chinese": "哇……！好厉害！"
     },
     {
       "id": "v-1112-73454",
@@ -611522,7 +611522,7 @@
       "audio_path": "voice/1112/story/v-1112-73499.mp3",
       "duration_sec": 1.33,
       "japanese": "Don't you think so?",
-      "chinese": "Don't you think so?"
+      "chinese": "你不这么觉得吗？"
     },
     {
       "id": "v-1112-73500",
@@ -611742,7 +611742,7 @@
       "audio_path": "voice/1112/story/v-1112-73522.mp3",
       "duration_sec": 2.32,
       "japanese": "Go on, say it!",
-      "chinese": "Go on, say it!"
+      "chinese": "来，说出来吧！"
     },
     {
       "id": "v-1112-73523",
@@ -612332,7 +612332,7 @@
       "audio_path": "voice/1112/story/v-1112-73591.mp3",
       "duration_sec": 1.49,
       "japanese": "I'm shook...",
-      "chinese": "I'm shook..."
+      "chinese": "我都惊呆了……"
     },
     {
       "id": "v-1112-73592",
@@ -613082,7 +613082,7 @@
       "audio_path": "voice/1112/story/v-1112-73685.mp3",
       "duration_sec": 1.72,
       "japanese": "Do you understand?",
-      "chinese": "Do you understand?"
+      "chinese": "听懂了吗？"
     },
     {
       "id": "v-1112-73686",
@@ -613412,7 +613412,7 @@
       "audio_path": "voice/1112/training/v-1112-73724.mp3",
       "duration_sec": 1.23,
       "japanese": "Let's do this!",
-      "chinese": "Let's do this!"
+      "chinese": "开始吧！"
     },
     {
       "id": "v-1112-73726",
@@ -613422,7 +613422,7 @@
       "audio_path": "voice/1112/training/v-1112-73726.mp3",
       "duration_sec": 1.52,
       "japanese": "Oh, shoot!",
-      "chinese": "Oh, shoot!"
+      "chinese": "哎呀，糟了！"
     },
     {
       "id": "v-1112-73729",
@@ -613432,7 +613432,7 @@
       "audio_path": "voice/1112/training/v-1112-73729.mp3",
       "duration_sec": 1.41,
       "japanese": "It's beautiful!",
-      "chinese": "It's beautiful!"
+      "chinese": "真美啊！"
     },
     {
       "id": "v-1112-73730",
@@ -613472,7 +613472,7 @@
       "audio_path": "voice/1112/training/v-1112-73733.mp3",
       "duration_sec": 1.36,
       "japanese": "Here we go!",
-      "chinese": "Here we go!"
+      "chinese": "要上咯！"
     },
     {
       "id": "v-1112-73735",
@@ -613502,7 +613502,7 @@
       "audio_path": "voice/1112/team/v-1112-73739.mp3",
       "duration_sec": 1.2,
       "japanese": "You ready!?",
-      "chinese": "You ready!?"
+      "chinese": "准备好了吗！？"
     },
     {
       "id": "v-1112-73740",
@@ -613512,7 +613512,7 @@
       "audio_path": "voice/1112/team/v-1112-73740.mp3",
       "duration_sec": 1.25,
       "japanese": "All set!",
-      "chinese": "All set!"
+      "chinese": "一切就绪！"
     },
     {
       "id": "v-1112-73741",
@@ -613602,7 +613602,7 @@
       "audio_path": "voice/1112/other/v-1112-73752.mp3",
       "duration_sec": 1.99,
       "japanese": "Happy Valentine's Day!",
-      "chinese": "Happy Valentine's Day!"
+      "chinese": "情人节快乐！"
     },
     {
       "id": "v-1112-73754",
@@ -613732,7 +613732,7 @@
       "audio_path": "voice/1112/other/v-1112-73768.mp3",
       "duration_sec": 1.31,
       "japanese": "Let's go!",
-      "chinese": "Let's go!"
+      "chinese": "出发吧！"
     },
     {
       "id": "v-1112-73771",
@@ -613742,7 +613742,7 @@
       "audio_path": "voice/1112/other/v-1112-73771.mp3",
       "duration_sec": 1.36,
       "japanese": "Come oooon!",
-      "chinese": "Come oooon!"
+      "chinese": "快来嘛！"
     },
     {
       "id": "v-1112-73772",
@@ -613772,7 +613772,7 @@
       "audio_path": "voice/1112/other/v-1112-73776.mp3",
       "duration_sec": 1.41,
       "japanese": "What's up?",
-      "chinese": "What's up?"
+      "chinese": "怎么啦？"
     },
     {
       "id": "v-1112-73777",
@@ -613812,7 +613812,7 @@
       "audio_path": "voice/1112/other/v-1112-73782.mp3",
       "duration_sec": 1.62,
       "japanese": "You've got this!",
-      "chinese": "You've got this!"
+      "chinese": "你一定行！"
     },
     {
       "id": "v-1112-73784",
@@ -619152,7 +619152,7 @@
       "audio_path": "voice/1113/team/v-1113-74459.mp3",
       "duration_sec": 1.33,
       "japanese": "プリンセス～！？",
-      "chinese": "Princess~！？"
+      "chinese": "公主殿下！？"
     },
     {
       "id": "v-1113-74460",
@@ -626352,7 +626352,7 @@
       "audio_path": "voice/1115/outgame/v-1115-75339.mp3",
       "duration_sec": 2.87,
       "japanese": "我が覇道、そこで拝するがいい。",
-      "chinese": "我が覇道、そこで[rub:はい]拝[/rub]するがいい。"
+      "chinese": "你就在那儿，好好见证我的霸道吧。"
     },
     {
       "id": "v-1115-75340",
@@ -629762,7 +629762,7 @@
       "audio_path": "voice/1116/story/v-1116-75754.mp3",
       "duration_sec": 11.62,
       "japanese": "1！　2！　3！　4！　5！ 5！　5！　5！　5！　5！",
-      "chinese": "1！　2！　3！　4！　5！ 5！　5！　5！　5！　5！"
+      "chinese": "一！二！三！四！五！五！五！五！五！五！"
     },
     {
       "id": "v-1116-75755",
@@ -645172,7 +645172,7 @@
       "audio_path": "voice/1120/story/v-1120-77546.mp3",
       "duration_sec": 2.3,
       "japanese": "3年後の『スプリンターズS』。",
-      "chinese": "3年後の『スプリンターズS』"
+      "chinese": "三年后的「短途马锦标赛」。"
     },
     {
       "id": "v-1120-77547",
@@ -653262,7 +653262,7 @@
       "audio_path": "voice/1124/story/v-1124-78485.mp3",
       "duration_sec": 8.2,
       "japanese": "あはは、そっか！　まあのんびり楽しもうよ。 適当に打つだけでも、結構スッキリするよ。",
-      "chinese": "あはは、そうか！　まあのんびり楽しもうよ。 適当に打つだけでも、結構スッキリするよ。"
+      "chinese": "啊哈哈，这样啊！那就放轻松，好好玩吧。随便挥几棒也挺解压的。"
     },
     {
       "id": "v-1124-78486",
@@ -662292,7 +662292,7 @@
       "audio_path": "voice/1129/story/v-1129-79544.mp3",
       "duration_sec": 3.06,
       "japanese": "Don't stop! No, don't stop’til finish!!",
-      "chinese": "Don't stop! No, don't stop’til finish!!"
+      "chinese": "别停！不，冲过终点之前都别停！！"
     },
     {
       "id": "v-1129-79545",
@@ -668092,7 +668092,7 @@
       "audio_path": "voice/1131/story/v-1131-80245.mp3",
       "duration_sec": 4.91,
       "japanese": "よいしょー！　真ん中狙って、ホームラーン！",
-      "chinese": "よいしょー！瞄准正中央，全垒打！"
+      "chinese": "嘿咻！瞄准正中间，打个本垒打！"
     },
     {
       "id": "v-1131-80247",
@@ -677602,7 +677602,7 @@
       "audio_path": "voice/1133/team/v-1133-81468.mp3",
       "duration_sec": 1.33,
       "japanese": "ラッ、ラヴユー♡",
-      "chinese": "L、Love you♡"
+      "chinese": "爱、爱你哦♡"
     },
     {
       "id": "v-1133-81470",
