@@ -141,7 +141,12 @@ const raceOutfits = new Map([
   ['maruzensky:Formula Rouge', 'フォーミュラオブルージュ'],
   ['fujikiseki:Shooting Star Revue', 'シューティンスタァ・ルヴュ'],
 ]);
+function voiceFits(row, seconds) {
+  return !seconds || row.durationSec - (row.firstAudibleSec || 0) > seconds + 0.09;
+}
+
 function parseManifest(raw, mode, root, characters) {
+  const timings = mode === 'chara-voice' ? require('./battle_assets/voice-timings.json') : null;
   let resolvedRoot = '';
   try { if (root && fs.existsSync(root)) resolvedRoot = fs.realpathSync(root); } catch { resolvedRoot = ''; }
   let beats;
@@ -195,6 +200,8 @@ function parseManifest(raw, mode, root, characters) {
       Array.isArray(segment) && segment.length === 2 && segment.every(Number.isFinite) &&
       segment[0] >= 0 && segment[1] > segment[0]);
     if (mode === 'chara-solo' && !activeSegments.length) return [];
+    const timing = timings?.[row.id];
+    const measured = timing && Math.abs(timing[0] / 1000 - row.duration_sec) < .2;
     return [{
       tempo: beats?.[oke || file],
       id, label, source, group: group == null ? '' : String(group),
@@ -202,8 +209,8 @@ function parseManifest(raw, mode, root, characters) {
       filters: { ...filters, ...row.filters },
       detail: resultMetadata(mode, row, id, track),
       ...(mode === 'song' && Array.isArray(row.aliases) ? { aliases: row.aliases } : {}),
-      firstAudibleSec: row.first_audible_sec ?? row.firstAudibleSec ?? 0,
-      durationSec: mode === 'chara-voice' ? Number(row.duration_sec) || null : row.duration_sec ?? row.durationSec,
+      firstAudibleSec: measured ? timing[1]/1000 : row.first_audible_sec ?? row.firstAudibleSec ?? 0,
+      durationSec: measured ? timing[0]/1000 : mode === 'chara-voice' ? Number(row.duration_sec) || null : row.duration_sec ?? row.durationSec,
       ...(mode === 'song' ? { coverPreview: row.cover_preview } : {}),
       activeSegments, lyrics: row.timed_lyrics ?? [],
     }];
@@ -734,7 +741,7 @@ function createStore(dataDir, options = {}) {
     if (!variants.has(key)) {
       if (variants.size >= 12) variants.delete(variants.keys().next().value);
       variants.set(key, rows.filter(item =>
-        (config.mode !== 'chara-voice' || config.timeLimit === 0 || item.durationSec > config.timeLimit) &&
+        (config.mode !== 'chara-voice' || voiceFits(item, config.timeLimit)) &&
         filters.every(([key, value]) => Object.hasOwn(item.filters, key) && [].concat(item.filters[key]).map(String).includes(value))));
     }
     return variants.get(key);
@@ -856,7 +863,7 @@ function createStore(dataDir, options = {}) {
       }
     } else {
       for (const timeLimit of timeLimits) summary.available[timeLimit] = mode === 'chara-voice'
-        ? rows.filter(row => !timeLimit || row.durationSec > timeLimit).length
+        ? rows.filter(row => voiceFits(row, timeLimit)).length
         : rows.filter(row => playbackWindow(row, { mode, timeLimit })).length;
     }
     if (mode === 'song') {
@@ -1021,4 +1028,4 @@ function createStore(dataDir, options = {}) {
   };
 }
 
-module.exports = { parseManifest, createStore, configFrom, assetPath, assetTypes, modes, fail, songAnswer };
+module.exports = { parseManifest, createStore, configFrom, assetPath, assetTypes, modes, fail, songAnswer, voiceFits };

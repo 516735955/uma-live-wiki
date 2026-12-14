@@ -106,7 +106,7 @@ function audibleStart(buffers, start, seconds) {
       return live >= 7;
     })) return start + Math.max(0, i*step - 0.002);
   }
-  throw new Error('当前片段缺少清晰的起声');
+  throw new RangeError('当前片段缺少清晰的起声');
 }
 
 function* gainBlocks(buffer) {
@@ -323,7 +323,7 @@ export class BattleAudioEngine {
       const entry = this.cache.get(url);
       const buffer = await pending;
       const offset = entry?.sliced ? 0 : entry?.startSec || 0;
-      if (!entry || buffer.duration - offset < seconds - 0.02) throw new Error('试听片段不完整');
+      if (!entry || buffer.duration - offset < seconds - 0.02) throw new RangeError('试听片段不完整');
       if (this.cache.get(url) !== entry) throw new Error('试听需要重新准备');
       return { buffer, offset };
     };

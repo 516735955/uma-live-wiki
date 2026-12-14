@@ -1,5 +1,5 @@
 const { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } = require('node:crypto');
-const { fail, songAnswer } = require('./battle-store');
+const { fail, songAnswer, voiceFits } = require('./battle-store');
 
 const tokenLifetime = 120_000;
 const networkGrace = 750;
@@ -58,8 +58,10 @@ function playbackWindow(row, config, selected) {
     if (!(end - first > listenSec)) return null;
     startSec = sample(first, Math.max(first, end - config.timeLimit - 3));
   } else if (config.mode === 'chara-voice') {
-    if (!(row.durationSec > listenSec)) return null;
-    startSec = sample(0, row.durationSec - listenSec);
+    if (!voiceFits(row, listenSec)) return null;
+    // Leave room for the browser to move past pauses without shortening the round.
+    const first = row.firstAudibleSec || 0;
+    startSec = sample(first, Math.max(first, row.durationSec - listenSec - .75));
   }
   return { startSec: Math.round(startSec * 1000) / 1000, durationSec, listenSec };
 }
@@ -140,7 +142,7 @@ function createDeck(rows, config, extraAnswers = []) {
     const sourceRows = config.mode === 'chara-solo'
       ? rows.filter(row => eligibleGroups.has(groupKey(row)))
       : rows.filter(row => config.mode === 'chara-voice'
-        ? config.timeLimit === 0 || row.durationSec > config.timeLimit
+        ? voiceFits(row, config.timeLimit)
         : playbackWindow(row, config));
     if (!sourceRows.length) fail(409, 'pool_unavailable');
     const works = new Map(), roleCounts = new Map();
@@ -228,8 +230,8 @@ function transcript(detail) {
   if (!detail?.recording || !detail.japanese || !detail.chinese) return;
   const {japanese,chinese,recording}=detail;
   const entry=require('./battle_assets/voice-timings.json')[recording];
-  const aligned=entry?.[0]===japanese.length && entry?.[1]===chinese.length;
-  return {japanese,chinese,recording, ...(aligned ? {cuts:entry.slice(2)} : {})};
+  const aligned=entry?.[2]===japanese.length && entry?.[3]===chinese.length;
+  return {japanese,chinese,recording, ...(aligned ? {cuts:entry.slice(4)} : {})};
 }
 
 function createGuard({ now, audit }) {

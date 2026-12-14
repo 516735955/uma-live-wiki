@@ -1305,7 +1305,7 @@ export function useBattleController(root) {
           break;
         }
         const missingSong = config.mode === 'song' && error.status === 404;
-        if (preparingMedia && resumedAt == null && (missingSong || attempt >= 2) && navigator.onLine) {
+        if (preparingMedia && resumedAt == null && (missingSong || error instanceof RangeError || attempt >= 2) && navigator.onLine) {
           const next = replacements < 3 && await api.skipSolo(round).catch(() => null);
           if (!active()) return;
           if (next?.question) {

@@ -53,17 +53,23 @@ function align(row,audio) {
   }
   return points;
 }
-const cuts={}, summary={}, rates={}, flagged=[];
+const timings={}, summary={}, rates={}, flagged=[];
+let multi=0;
 for (const row of voices) {
   const audio=stats.get(row.id);
   if (!audio) continue;
   rates[audio.rate]=(rates[audio.rate]||0)+1;
   if (audio.clip>=8 || audio.peak<.01) flagged.push(row.id);
   const points=align(row,audio);
-  if (points?.length) cuts[row.id]=[row.japanese.length,row.chinese.length,...points];
+  const first = audio.gaps[0][1];
+  const entry = timings[row.id] = [audio.end, first];
+  if (points?.length) {
+    entry.push(row.japanese.length,row.chinese.length,...points);
+    multi++;
+  }
   if (!playable.has(row.character_id)) continue;
   for (const sec of [0,2,5,10]) {
-    if (row.duration_sec<=sec) continue;
+    if (sec && audio.end-first <= sec*1000+90) continue;
     const pool=summary[sec]??={all:0,fallback:0,roles:{}};
     const role=pool.roles[row.character_id]??=[0,0];
     pool.all++;role[0]++;
@@ -76,8 +82,8 @@ for (const [s,pool] of Object.entries(summary)) {
   console.log(s,pool.all,pool.fallback,(pool.fallback*100/pool.all).toFixed(2)+'%',roles.length,
     'below half',roles.filter(([n,m])=>m<n*.5).length,'zero',roles.filter(([,m])=>!m).length);
 }
-console.log('rates',rates,'multi',Object.keys(cuts).length,'flagged',flagged.length,flagged.slice(0,10));
+console.log('rates',rates,'multi',multi,'flagged',flagged.length,flagged.slice(0,10));
 if (process.argv[3]) {
-  fs.writeFileSync(process.argv[3]+'.tmp',JSON.stringify(cuts)+'\n');
+  fs.writeFileSync(process.argv[3]+'.tmp',JSON.stringify(timings)+'\n');
   fs.renameSync(process.argv[3]+'.tmp',process.argv[3]);
 }
