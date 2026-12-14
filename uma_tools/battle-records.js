@@ -135,8 +135,10 @@ function records(store, options) {
     return { rows:page, mine, total, more:total > offset + page.length };
   }
   function credits() {
-    const players=options.battleCredits?.()||[];
-    return { cards:[0,1,2].map(i=>players[i]?card(players[i].id,players[i]):null) };
+    // Public credits follow account identities across renames. Keep the lookup closed to caller input.
+    const ids=['2','1','6'];
+    const players=new Map((options.battlePlayers?.(ids)||[]).map(user=>[user.id,user]));
+    return {cards:ids.map(id=>players.has(id)?card(id,players.get(id)):null)};
   }
   return { history, mine, save, ranking, credits };
 }

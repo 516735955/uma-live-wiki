@@ -146,13 +146,6 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     while (nameTaken(name, id)) name = '用户' + randomInt(100000, 1000000);
     return name;
   }
-  // Only the three named credits can link to public player cards.
-  function battleCredits() {
-    const contact=sql('SELECT id FROM users WHERE email=?');
-    const thanks=sql("SELECT id FROM users WHERE coalesce(nullif(game_nickname,''),nickname)='溯筌'");
-    return [contact.get('alaemiryoung@163.com'),contact.get('516735955@qq.com'),thanks.get()]
-      .map(row=>row?battlePlayers([row.id])[0]:null);
-  }
   function battlePlayers(ids) {
     return sql('SELECT id,nickname,game_nickname,oshi_character FROM users WHERE id IN (SELECT value FROM json_each(?))')
       .all(JSON.stringify(ids.map(Number))).map(row => ({
@@ -437,7 +430,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   }
 
   return {
-    battlePlayers, battleCredits, nameTaken, issueCode, verifyCode, loginWithPassword, setPassword, seedAccounts, userForToken, updateProfile, removeUnusedAvatar,
+    battlePlayers, nameTaken, issueCode, verifyCode, loginWithPassword, setPassword, seedAccounts, userForToken, updateProfile, removeUnusedAvatar,
     updateFavorite, submissions, submit, addEvidence, queue, review,
     consumeChallenge(nonce, expiry, now) {
       return transaction(() => {

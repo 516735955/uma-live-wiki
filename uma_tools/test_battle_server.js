@@ -45,7 +45,7 @@ const account = createAccountService({
 const battle = createService({
   DATA_DIR: dataDir, dbPath, devAssets: true, allowSmallModelCatalog: true, now: () => now,
   resolveAccount: account.resolveAccount,
-  nameTaken: account.nameTaken, battlePlayers: account.battlePlayers, battleCredits: account.battleCredits,
+  nameTaken: account.nameTaken, battlePlayers: account.battlePlayers,
 });
 const root = path.dirname(__dirname);
 const staticFiles = createStatic({ ROOT: root, fs, path, pipeline, zlib: require('node:zlib') });

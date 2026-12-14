@@ -3,23 +3,35 @@ export const playerPanels = `
   <section class="player-sheet" :data-page="player.panel" role="dialog" aria-modal="true">
     <header>
       <button v-if="player.panel==='match'" @click="player.panel='history'" class="history-back" aria-label="返回历史战绩">返回</button>
-      <button v-if="player.panel==='card' && player.contacts.length" @click="player.panel='credits'" class="history-back">返回</button>
-      <h2>{{ ({credits:'联系作者和致谢',card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
+      <button v-if="player.panel==='card' && player.contacts.length" @click="player.credits" class="history-back">返回</button>
+      <img v-if="player.panel==='credits'" class="about-mark" src="/uma_tools/img/battle/mark.svg" alt="">
+      <h2>{{ ({credits:'托雷纳听音挑战',card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
     <div v-if="player.busy" role="status" class="player-wait">加载中...</div>
     <button v-else-if="player.failed" class="bg-btn-soft" @click="player.retry">重试</button>
-    <div v-else-if="player.panel==='credits'" class="credits-list">
-      <div v-for="(person,i) in player.contacts" :key="person.name" class="credit" :class="{thanks:i===2}">
-        <button :disabled="!person.card" @click="player.card(person.card)" :aria-label="person.name+'的训练员名片'">
-          <img v-if="person.card" :src="charInfo(person.card.oshi)?.av || player.art(person.card.oshi)" alt="">
-          <strong>{{person.name}}</strong>
-          <span>{{['作者','联系','致谢'][i]}}</span>
-          <img v-if="person.card?.level" :src="rankIconFor(person.card.level)" :alt="person.card.level">
-        </button>
-        <a v-if="person.email" :href="'mailto:'+person.email">{{person.email}}</a>
-      </div>
-    </div>
+    <article v-else-if="player.panel==='credits'" class="about-game">
+      <p>听旋律猜歌名，凭歌声或台词认出马娘。合唱赛里，两位歌手都选对才算命中。</p>
+      <p>在单人正式赛中提升五维能力，或邀请好友参加冲线赛，比比谁听得准、答得快。</p>
+      <dl>
+        <template v-for="(indices,role) in {作者:[0],联系:[0,1],致谢:[2]}" :key="role">
+          <dt>{{role}}</dt>
+          <dd>
+            <div v-for="i in indices" :key="i" class="profile-tag">
+              <button v-if="player.contacts[i].card" @click="player.card(player.contacts[i].card)" :aria-label="player.contacts[i].card.nickname+'的训练员名片'">
+                <img :src="charInfo(player.contacts[i].card.oshi)?.av || player.art(player.contacts[i].card.oshi)" alt="">
+                {{player.contacts[i].card.nickname}}
+              </button>
+              <a v-if="role==='联系'" :href="'mailto:'+player.contacts[i].email" :title="player.contacts[i].email" :aria-label="'发邮件至 '+player.contacts[i].email">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/>
+                </svg>
+              </a>
+            </div>
+          </dd>
+        </template>
+      </dl>
+    </article>
     <template v-else-if="player.panel==='roster' || player.panel==='guestFavorite'">
       <input class="bg-input" v-model="player.search" type="text" inputmode="search" autocomplete="off" placeholder="搜索角色" aria-label="搜索角色">
       <battle-pages :rows="player.roster" :reset="player.search" grid="player-roster" :cell="137" :tall="48" v-slot="{items}">

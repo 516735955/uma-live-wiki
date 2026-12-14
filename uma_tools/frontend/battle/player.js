@@ -19,8 +19,8 @@ export function usePlayer(c, api) {
   function credits() {
     return load('credits',async()=>{
       const {cards}=await api.request('credits');
-      return ()=>{contacts.value=['AY','Luke杨','溯筌'].map((name,i)=>({
-        name, card:cards[i], email:['alaemiryoung@163.com','516735955@qq.com'][i]
+      return ()=>{contacts.value=cards.map((card,i)=>({
+        card, email:['alaemiryoung@163.com','516735955@qq.com'][i]
       }));};
     });
   }

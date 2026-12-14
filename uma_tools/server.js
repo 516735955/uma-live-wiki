@@ -105,7 +105,6 @@ services.battle = require("./server-battle").createService({
   release: releaseInfo.commit,
   resolveAccount: services.account.resolveAccount,
   battlePlayers: services.account.battlePlayers,
-  battleCredits: services.account.battleCredits,
   nameTaken: services.account.nameTaken,
   devAssets: process.env.NODE_ENV !== 'production',
 });

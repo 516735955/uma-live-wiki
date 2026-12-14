@@ -589,7 +589,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     }
   }
   return { handle, editorial, resolveAccount,
-    battlePlayers: store?.battlePlayers, battleCredits: store?.battleCredits, nameTaken: store?.nameTaken, close: () => store?.close() };
+    battlePlayers: store?.battlePlayers, nameTaken: store?.nameTaken, close: () => store?.close() };
 }
 
 module.exports = { sendSiteMail, accountConfig, createAccountService, renderVerificationEmail, defaultMaintainers, solveAccountChallenge, parseAtomicTarget };

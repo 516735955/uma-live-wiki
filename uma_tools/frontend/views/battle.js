@@ -285,7 +285,7 @@ export const component = {
       </button>
 
       <strong v-if="screen === 'room'" class="network-quality num">{{ network }}</strong>
-      <button v-if="screen === 'lobby'" type="button" class="bg-icon-btn" aria-label="联系作者和致谢" @click="player.credits">
+      <button v-if="screen === 'lobby'" type="button" class="bg-icon-btn" aria-label="关于托雷纳听音挑战" @click="player.credits">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.2"/></svg>
       </button>
       <button type="button" class="bg-icon-btn" :aria-label="theme === 'dark' ? '切换亮色' : '切换暗色'" @click="toggleTheme">

@@ -916,25 +916,36 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 }
 @media(orientation:landscape) and (max-height:540px) {
 }
-.credits-list {display:grid;gap:10px}
-.credit {display:grid;align-items:center;gap:4px;border:1px solid var(--edge);border-radius:16px;background:linear-gradient(110deg,var(--turf-soft),transparent 95%);padding:10px 14px}
-.credit.thanks {background:none}
-.credit button {display:flex;align-items:center;gap:12px;border:none;color:var(--ink-1);background:none;font:inherit;cursor:pointer;padding:0}
-.credit button:hover strong,.credit a {color:var(--accent-ink)}
-.credit strong {font-size:20px}
-.credit span {font-size:16px;color:var(--ink-2)}
-.credit img {width:44px;height:44px;object-fit:contain}
-.credit img:first-child {border-radius:50%}
-.credit img:last-child {margin-left:auto}
-.credit a {justify-self:start;font-size:16px;text-decoration:none;font-weight:600;margin-left:56px;line-height:1.7}
-.credit a:hover {text-decoration:underline}
+.bg-app .player-sheet[data-page="credits"] {width:min(570px,100%);background:radial-gradient(ellipse at top right,var(--turf-soft),transparent 66%),var(--bg-card-solid)}
+.player-sheet[data-page="credits"] header {gap:10px;background:transparent}
+.player-sheet[data-page="credits"] header h2 {margin:0 auto 0 0;font-size:21px}
+.about-mark {width:32px;height:32px}
+.about-game {color:var(--ink-1);padding:4px 2px 0}
+.about-game p {font-size:17px;line-height:1.65;margin:0 0 9px;text-wrap:pretty}
+.about-game dl {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 24px;border-top:1px solid var(--edge-strong);margin:20px 0 0;padding-top:18px}
+.about-game dt {font-size:16px;font-weight:650;color:var(--ink-2)}
+.about-game dd {display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.profile-tag:empty {display:none}
+.profile-tag {display:inline-flex;align-items:center;background:var(--bg-card-2);border:1px solid var(--edge);border-radius:24px}
+.profile-tag:has(:hover) {border-color:var(--accent-ink);background:var(--turf-soft)}
+.profile-tag button {display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--ink-1);font:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:5px 14px 5px 5px}
+.profile-tag img {width:30px;height:30px;object-fit:cover;border-radius:50%}
+.profile-tag a {color:var(--accent-ink);display:grid;place-items:center;padding:0 10px;height:100%;position:relative}
+.profile-tag a::before {position:absolute;content:"";left:0;background:var(--edge-strong);height:54%;width:1px}
+.profile-tag svg {width:19px;height:19px}
+@media (max-width:540px) {
+ .about-game dl {gap:11px 12px}
+ .about-game dd {gap:6px}
+ .profile-tag button {gap:5px;padding-right:9px}
+ .profile-tag a {padding-inline:8px}
+ .about-game p {font-size:16px}
+}
 @media (max-height:540px) and (orientation:landscape) {
- .player-sheet[data-page="credits"] {width:min(640px,96vw)}
- .credit {grid-template-columns:1fr auto;gap:12px}
- .credit a {margin:0}
- .credit button {gap:8px}
- .credit img {width:36px;height:36px}
- .credit img:last-child {margin-left:0}
+ .bg-app .player-sheet[data-page="credits"] {width:min(650px,96vw);padding:0 20px 12px}
+ .player-sheet[data-page="credits"] header {padding:7px 0}
+ .about-game p {font-size:16px;line-height:1.55;margin-bottom:4px}
+ .about-game dl {gap:6px 24px;margin-top:11px;padding-top:10px}
+ .profile-tag button {padding-block:3px}
 }
 .bg-app .bg-viewport .bg-blind-field {min-height:48px;padding-block:4px;box-sizing:border-box}
 .bg-app .bg-viewport .bg-blind .bg-blind-menu {align-content:start}
