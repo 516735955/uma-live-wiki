@@ -164,6 +164,30 @@ export async function poster(data) {
     ctx.drawImage(grade,39,298,124,124);
     ctx.restore();
   }
+  if (data.type==='card') {
+    text(data.ability?.level?'综合 '+data.ability.points:'未定级',170,375,34,accent,820,195);
+    const dims=data.ability?.dimensions||[];
+    if (dims.length===5) {
+      const xy=(i,r)=>[224+Math.sin(i*2*Math.PI/5)*r,546-Math.cos(i*2*Math.PI/5)*r];
+      const ring=radius=>{dims.forEach((d,i)=>ctx[i?'lineTo':'moveTo'](...xy(i,radius??(24+68*d.value/1500))));ctx.closePath();};
+      ctx.save();
+      ctx.lineWidth=2;
+      ctx.strokeStyle=tint(accent,.38);
+      for(const r of [24,41,58,75,92]) {ctx.beginPath();ring(r);ctx.stroke();}
+      ctx.beginPath();ring();ctx.strokeStyle=accent;ctx.lineWidth=3;
+      if (dims.every(d=>d.tested)) {
+        ctx.stroke();ring(24);ctx.fillStyle=tint(accent,.25);ctx.fill('evenodd');
+      } else {ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);}
+      ctx.textAlign='center';
+      dims.forEach((d,i)=>{
+        const [x,y]=xy(i,i===0?113:137);
+        text(d.label+' '+(d.tested?d.value:'未测'),x,y+6,21,ink,800,112);
+        ctx.beginPath();ctx.arc(...xy(i,24+68*d.value/1500),4,0,Math.PI*2);
+        ctx.fillStyle=accent;if(d.tested)ctx.fill();else ctx.stroke();
+      });
+      ctx.restore();
+    }
+  } else {
   const main=String(data.headline);
   const fraction=/^(\d+)\/(\d+)$/.exec(main);
   if(fraction){
@@ -172,6 +196,7 @@ export async function poster(data) {
     text('/ '+fraction[2],x,550,58,accent,780,370-x,true);
   } else text(main,42,548,main.length>=6?76:110,ink,890,400,true);
   text(data.sub,48,605,29,muted,700,411);
+  }
   if(data.role && (data.score!=null || data.lanes || data.invite || data.note)) {
     const tagWidth=Math.min(214,42+data.role.length*26);
     rect(690-tagWidth,562,tagWidth,52,26,tint(paper,.94));
@@ -203,6 +228,12 @@ export async function poster(data) {
       text(lane.name,48,y,size,ink,780,275);
       text(Math.round(lane.meters)+' m',350,y,size,accent,770,183,true);
     });
+  } else if(data.type==='card') {
+    text(data.role||data.title,48,802,28,accent,760,450);
+    if(data.score!=null){
+      text(data.sub,48,840,23,ink,740,450);
+      text(data.headline+'　'+data.score+' 分',48,875,26,ink,800,460);
+    }
   } else if (data.invite) {
     text('加入房间',48,837,42,accent,810);
   } else {

@@ -7,7 +7,7 @@ export function titleOf(cfg, omitMode=false) {
   if (!cfg) return game;
   const mode = { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
   const play = cfg.play === 'room' ? '冲线赛' : { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
-  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':'四选一'].filter(Boolean).join(' ');
+  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':cfg.play==='race'?'四选二':'四选一'].filter(Boolean).join(' ');
 }
 
 export function usePlayer(c, api) {
@@ -119,15 +119,17 @@ export function usePlayer(c, api) {
       return () => { openCard.value = saved; own.value = true; };
     });
   }
-  function recent(append=false) {
+  const offset=ref(0),historyTop=ref(0);
+  function recent(start=0) {
     c.nicknamePrompt.value = false;
-    if (!append) history.value = [];
+    start=Number.isInteger(start)?Math.max(0,start):0;
     return load('history',async () => {
-      const page = await api.request('history',{query:{offset:history.value.length}});
-      return () => { history.value.push(...page.rows); more.value = page.more; };
+      const page = await api.request('history',{query:{offset:start}});
+      return () => { offset.value=start; historyTop.value=0; history.value=page.rows; more.value = page.more; };
     });
   }
-  function detail(runId) {
+  function detail(runId,top=0) {
+    historyTop.value=top;
     return load('match', async () => {
       const match = await api.request('history',{query:{runId}});
       return () => { result.value = match; };
@@ -167,10 +169,10 @@ export function usePlayer(c, api) {
     const id=type==='card' ? row.oshi : oshi.value;
     const role = c.charInfo(id);
     const base={art:art(id), color:role?.main, role:role?.zh, name:name.value, type};
-    if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, rank:c.rankIconFor(row.level),
+    if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, ability:row.ability, rank:row.level && c.rankIconFor(row.level),
       headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
       badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score});
-    if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,detail:row.target+' / '+row.target, rank:'/uma_tools/img/battle/cup.svg'});
+    if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,rank:'/uma_tools/img/battle/cup.svg'});
     if(type==='invite') Object.assign(base,{title:'冲线赛',headline:row.code, sub:'房间号', invite:row.code,
       detail:titleOf({...row.config,play:'room'})});
     if(type==='match') {
@@ -186,7 +188,7 @@ export function usePlayer(c, api) {
       else picture.value=url;
     } catch { if(turn===sharing) picture.value='error'; }
   }
-  return reactive({panel, account, oshi, colors, openCard, history, result, busy, failed, more, search, picture, badge,
+  return reactive({panel, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, search, picture, badge,
     own, name, featured, roster, showWait, close, closePreview, art, badgeName, card, save, recent, detail,
     place, titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
 }

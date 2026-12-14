@@ -67,10 +67,9 @@ export function useBattleController(root) {
   const reviewPage = ref(0);
   const chartOpen = ref(false);
   const choiceCursor = ref(-1);
-  const rankOffset = ref(0);
-  const rankMine = ref(null);
-  const rankMore = ref(false);
-  const chartPage = ref(0);
+  const chartPage = ref(null);
+  const collectionOpen = ref(false);
+  const seatDetail = ref(null);
   const clockText = seconds => (Math.ceil(seconds * 10) / 10).toFixed(1);
   const identity = new BattleIdentityAdapter({
     api,
@@ -182,26 +181,9 @@ export function useBattleController(root) {
   let recovery = new AbortController();
 
   // Leaderboard
-  const rankQuery = reactive({ mode: 'chara-solo', play: 'standard', timeLimit: 10, answerMode: 'choice', count: 10, lives: 1 });
+  const rankQuery = reactive({ mode: 'overall', play: 'standard', timeLimit: 10, answerMode: 'choice', count: 10, lives: 1 });
   const rankRows = ref([]);
   const rankBox = ref(null);
-  const rankSize = ref(5), rankTotal = ref(0);
-  watch(rankBox,(el,old,cleanup)=>{
-    if (!el) return;
-    const measure = ()=>{
-      const mobile = window.innerWidth <= 820;
-      const compact = !mobile && window.innerHeight <= 540;
-      const rowHeight = mobile ? 75 : compact ? 46 : 68;
-      const size = Math.max(1, Math.floor((el.clientHeight - (mobile ? 80 : 116)) / rowHeight));
-      if (size === rankSize.value) return;
-      rankSize.value = size;
-      if (rankRows.value.length > size || rankMore.value || rankOffset.value) loadLeaderboard();
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    measure();
-    cleanup(()=>observer.disconnect());
-  },{flush:'post'});
   const rankLoading = ref(false);
   const rankError = ref('');
   let rankRequest = 0;
@@ -236,15 +218,23 @@ export function useBattleController(root) {
       streak = row.correct ? streak + 1 : 0;
       if (streak > longest) { longest = streak; start = row.index + 1 - streak; }
     }
-    const offset = chartPage.value * 10;
-    return { rows:rows.slice(offset, offset + 10), more:offset+10 < rows.length, start, longest, slow:slow?.index };
+    const segment = chartPage.value;
+    const step = Math.max(1,Math.ceil(rows.length/10));
+    const shown = segment ? rows.slice(segment.index-1,segment.end) : step===1 ? rows :
+      Array.from({length:Math.ceil(rows.length/step)},(_,i)=>{
+        const group=rows.slice(i*step,(i+1)*step);
+        return {index:group[0].index,end:group.at(-1).index,correct:group.every(r=>r.correct),
+          elapsedMs:Math.max(...group.map(r=>r.elapsedMs))};
+      });
+    return {rows:shown,start,longest,slow:slow?.index};
   });
   function locateRound(index) {
     if (!index) return;
-    chartPage.value = Math.floor((index - 1) / 10);
+    chartPage.value = null;
     chartOpen.value = false;
     expandedReviewIndex.value = 's-' + index;
     reviewPage.value = index-1;
+    nextTick(()=>document.getElementById('review-'+index)?.scrollIntoView({block:'center'}));
   }
   const race = computed(() => {
     const n = roundHistory.value.length;
@@ -293,7 +283,7 @@ export function useBattleController(root) {
   const achievementList = computed(() => evaluateAchievements({ ...profile.stats, confusion: profile.confusion }, profile.achievements));
   const unlockedAchievements = computed(() => achievementList.value.filter(a => a.unlocked));
 
-  const highestRankLevel = computed(() => profile.stats?.ability?.level || 'G');
+  const highestRankLevel = computed(() => profile.stats?.ability?.level || '');
 
   const activePetInfo = computed(() => {
     const id = activePetCharId.value;
@@ -329,6 +319,7 @@ export function useBattleController(root) {
     loadPublicRooms, closeNicknameModal, confirmNickname, openSiteLogin,
     createRaceRoom, roomBusy, canStartRoom, joinRoomByCode, restoreRoomFromUrl, resumeRoomAudio, submitRoomAnswer, sendRoomAction, copyRoomInvite, skipRoomFinish,
   } = roomCtrl;
+  watch(()=>roomState.value?.status,()=>{seatDetail.value=null;});
 
   const locked = computed(() => {
     if (screen.value === 'room') {
@@ -412,10 +403,10 @@ export function useBattleController(root) {
     };
   });
 
-  const blindCandidates = computed(() => {
-    const q = blindQuery.value.trim();
+  const blindCandidates = computed(() => findCandidates(blindQuery.value,screen.value === 'room' ? roomState.value?.config?.mode : activeMode.value));
+  function findCandidates(query,mode) {
+    const q=query.trim();
     if (!q) return [];
-    const mode = screen.value === 'room' ? roomState.value?.config?.mode : activeMode.value;
     if (mode === 'song') {
       const scored = [];
       const pool = screen.value === 'arena' && practiceMode.value ? bootstrap.value?.practiceSongPool : poolStats.value.song;
@@ -435,7 +426,7 @@ export function useBattleController(root) {
       }
     }
     return scored.sort((a, b) => a.rank - b.rank);
-  });
+  }
 
   const blindResult = computed(() => {
     const room = screen.value === 'room';
@@ -779,11 +770,19 @@ export function useBattleController(root) {
     tab.value = index === 7 ? 'multi' : 'solo';
     await nextTick();
     if (index === 7) return;
-    track.value = index===1 ? 'song':'chara';
-    charaSource.value = index===3 ? 'chara-voice' : 'chara-solo';
+    if (index===5) {
+      if (soloCfg.play==='race') soloCfg.play='standard';
+      soloCfg.answerMode='blind';
+      return;
+    }
+    if (index===1 || index===6) track.value='song';
+    else {
+      charaSource.value=index===3?'chara-voice':'chara-solo';
+      track.value='chara';
+    }
     soloCfg.play = index===6 ? 'challenge' : index===4 ? 'race' : 'standard';
-    soloCfg.answerMode = index===5 ? 'blind' : 'choice';
-    if (index===6 && !soloCfg.timeLimit) soloCfg.timeLimit = 10;
+    soloCfg.answerMode = 'choice';
+    if ((index===6 || index===4) && !soloCfg.timeLimit) soloCfg.timeLimit = 10;
     reactLobbyPanel();
   }
   function reactLobbyPanel() {
@@ -800,7 +799,7 @@ export function useBattleController(root) {
   }
 
   watch([screen,displayQuestion,roomLive,roomReveal], () => { infoDetail.value = null; });
-  watch(screen, () => { chartOpen.value = false; reviewPage.value = 0; chartPage.value = 0; expandedReviewIndex.value = null; showFormula.value = false; });
+  watch(screen, () => { chartOpen.value = false; reviewPage.value = 0; chartPage.value = null; expandedReviewIndex.value = null; showFormula.value = false; });
   const finalists = computed(() => (roomState.value?.lanes || [])
     .filter(lane => lane.role === 'player')
     .sort((a, b) => a.place - b.place));
@@ -885,8 +884,16 @@ export function useBattleController(root) {
     expandedReviewIndex.value = expandedReviewIndex.value === key ? null : key;
   }
 
+  function axisTiers(id) {
+    if (!id?.startsWith('axis-')) return [];
+    return achievementList.value.filter(a=>a.id.startsWith(id.slice(0,-1)));
+  }
   const filteredAchievements = computed(() => {
-    const list = achievementList.value;
+    const list = achievementList.value.filter(a=>{
+      if (!a.id.startsWith('axis-')) return true;
+      const tiers=axisTiers(a.id);
+      return a===(tiers.findLast(item=>item.unlocked)||tiers[0]);
+    });
     const category = id => /^(race-|room-|spectator|last-place)/.test(id) ? 'room' :
       /^(challenge|fast|streak|rating|short|perfect|chorus|duet|blind)/.test(id) ? 'race' : 'listening';
     if (achFilter.value !== 'all') return list.filter(a => category(a.id) === achFilter.value);
@@ -1683,6 +1690,7 @@ export function useBattleController(root) {
       }
       if (seq !== playSeq) return;
       run.value = done;
+      if (done.careerChange?.after && profile.stats) profile.stats.ability=done.careerChange.after;
       try { sessionStorage.removeItem(soloKey); } catch {}
       if (!done.practice && userIdentity.value.kind === 'account') {
         void identity.flush();
@@ -1865,8 +1873,8 @@ export function useBattleController(root) {
     return { ...row, portrait:image, badge };
   }
 
-  async function loadLeaderboard(offset = 0) {
-    rankOffset.value = Number.isInteger(offset) ? offset : 0;
+  async function loadLeaderboard() {
+    if (rankBox.value) rankBox.value.scrollTop=0;
     rankLoading.value = true;
     rankError.value = '';
     rankAbort?.abort();
@@ -1875,17 +1883,12 @@ export function useBattleController(root) {
     try {
       await nextTick();
       if (request!==rankRequest) return;
-      const count = rankSize.value;
-      const page = await api.leaderboard({ ...rankQuery, offset:rankOffset.value, limit:count }, rankAbort.signal);
+      const page = await api.leaderboard({ ...rankQuery, limit:30 }, rankAbort.signal);
       if (request !== rankRequest) return;
-      if (count !== rankSize.value) return loadLeaderboard();
-      const rows = await Promise.all((page.rows || []).slice(0, count).map(prepareRankRow));
-      if (request !== rankRequest) return;
-      if (count !== rankSize.value) return loadLeaderboard();
-      rankTotal.value = page.total || 0;
-      rankRows.value = rows;
-      rankMine.value = page.mine;
-      rankMore.value = page.more;
+      const entries = (page.rows||[]).slice(0,30);
+      if (page.mine?.mine && !entries.some(r=>r.mine)) entries.push(page.mine);
+      const rows = await Promise.all(entries.map(prepareRankRow));
+      if (request === rankRequest) rankRows.value = rows;
     } catch (e) {
       if (request !== rankRequest) return;
       rankRows.value = [];
@@ -1992,8 +1995,13 @@ export function useBattleController(root) {
     if (nextTab !== 'rank') { rankRequest++; rankAbort?.abort(); rankLoading.value = false; }
     if (loading.value) return;
     if (nextTab === 'multi') loadPublicRooms();
-    else if (nextTab === 'rank') loadLeaderboard();
+    else if (nextTab === 'rank') {
+      rankQuery.mode='overall';
+      rankFiltersOpen.value=false;
+      loadLeaderboard();
+    }
     else if (nextTab === 'achievements') {
+      collectionOpen.value=false;
       if (userIdentity.value.account_id) void identity.flush();
       showcaseCharacterId.value = lobbyCompanion.value;
       mountTrophyStage();
@@ -2054,7 +2062,7 @@ export function useBattleController(root) {
     stageProgress, unlockedAchievements}, api);
   watch(() => player.panel, stopReview);
   return {
-    choose, playHistory, helpOpen, infoDetail, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, rankMine, rankMore, rankOffset, rankSize, rankTotal, rankBox,
+    choose, playHistory, findCandidates, helpOpen, infoDetail, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
     player, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
@@ -2079,7 +2087,7 @@ export function useBattleController(root) {
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     audioPositionSec, listenProgress,
     favoriteCharacters, showcaseCharacterId, showcaseCharacters, selectShowcaseCharacter,
-    activeAchievement, achFilter, filteredAchievements, expandedReviewIndex,
+    activeAchievement, achFilter, axisTiers, filteredAchievements, expandedReviewIndex,
     selectLesson, reactLobbyPanel, reactTrophyAchievement, toggleReviewRow,
     bootstrap, loadMetadata, loadLeaderboard, replayRoom,
   };

@@ -26,9 +26,12 @@ export const playerPanels = `
     </template>
     <template v-else-if="player.panel==='badge' && player.badge">
       <div class="award-focus">
-        <img src="/uma_tools/img/battle/cup.svg" alt="" :class="{locked:!player.badge.unlocked}">
-        <h2>{{player.badge.name}}</h2><p>{{player.badge.desc}}</p>
-        <b v-if="player.account">{{player.badge.progress}} / {{player.badge.target}}</b>
+        <medal :id="player.badge.id" :lit="player.badge.unlocked"/>
+        <nav class="badge-tiers" v-if="player.badge.id.startsWith('axis-')">
+          <button v-for="item in axisTiers(player.badge.id)" :key="item.id" :class="{lit:item.unlocked,chosen:player.badge.id===item.id}" @click="player.badge=item">{{item.name}}</button>
+        </nav>
+        <h2 v-else>{{player.badge.name}}</h2><p>{{player.badge.desc}}</p>
+        <b v-if="player.account && !player.badge.unlocked">{{player.badge.progress}} / {{player.badge.target}}</b>
       </div>
       <div class="player-actions" v-if="player.account && player.badge.unlocked">
         <button class="bg-btn-soft" @click="player.toggleBadge(player.badge.id)">{{player.featured.includes(player.badge.id)?'取消精选':'设为精选'}}</button>
@@ -37,25 +40,19 @@ export const playerPanels = `
       <button v-else-if="!player.account" class="bg-btn-primary" @click="player.close();openSiteLogin()">登录</button>
     </template>
     <template v-else-if="player.panel==='card' && player.openCard">
-      <article class="trainer-print" :style="{'--oshi':charInfo(player.openCard.oshi)?.main||'var(--turf)'}">
-        <img class="trainer-art" v-if="player.art(player.openCard.oshi)" :src="player.art(player.openCard.oshi)" alt="">
-        <div class="print-brand"><img src="/uma_tools/img/battle/mark.svg" alt="">托雷纳听音挑战</div>
-        <div class="print-identity">
-          <img class="print-level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
-          <div><h2>{{player.openCard.nickname}}</h2>
-            <div v-if="charInfo(player.openCard.oshi)" class="print-favorite">
-              <img v-if="!player.art(player.openCard.oshi)" :src="charInfo(player.openCard.oshi).av" alt="">
-              {{gameText(charName(player.openCard.oshi))}}
-            </div>
-          </div>
+      <article class="career-card" :style="{'--oshi':charInfo(player.openCard.oshi)?.main||'var(--turf)'}">
+        <img class="career-art" :class="{portrait:charInfo(player.openCard.oshi)?.stand}" :src="player.art(player.openCard.oshi)" alt="">
+        <div class="career-who">
+          <img v-if="player.openCard.level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
+          <h2>{{gameText(player.openCard.nickname)}}</h2>
+          <strong>{{player.openCard.ability?.level?'综合 '+player.openCard.ability.points:'未定级'}}</strong>
         </div>
-        <ability-chart :ability="player.openCard.ability"/>
-        <div class="print-record" v-if="player.openCard.result">
-          <strong>{{player.headline(player.openCard.result)}}</strong>
-          <b>{{player.openCard.result.score}}分</b>
+        <ability-chart :ability="player.openCard.ability" @train="player.close();selectLesson($event)"/>
+        <div class="career-best" v-if="player.openCard.result">
           <span>{{player.titleOf(player.openCard.result.config)}}</span>
+          <strong>{{player.headline(player.openCard.result)}}　{{player.openCard.result.score}}分</strong>
         </div>
-        <footer v-if="player.openCard.badges?.length"><span v-for="id in player.openCard.badges" :key="id">{{player.badgeName(id)}}</span></footer>
+        <footer v-if="player.openCard.badges?.length"><span v-for="id in player.openCard.badges" :key="id"><medal :id="id" :lit="true"/>{{player.badgeName(id)}}</span></footer>
       </article>
       <div class="player-actions">
         <button class="bg-btn-soft" v-if="player.own" @click="player.recent()">历史战绩</button>
@@ -65,14 +62,14 @@ export const playerPanels = `
     </template>
     <template v-else-if="player.panel==='history'">
       <div v-if="!player.history.length" class="bg-empty">暂无战绩</div>
-      <battle-pages v-else :rows="player.history" :tall="70" v-slot="{items}">
-      <button class="past-match" v-for="item in items" :key="item.runId" @click="player.detail(item.runId)">
+      <battle-pages v-else :rows="player.history" :position="player.historyTop" :tall="70" v-slot="{items}">
+      <button class="past-match" v-for="item in items" :key="item.runId" @click="player.detail(item.runId,$event.currentTarget.parentElement.scrollTop)">
         <img class="rank-emblem" v-if="item.level" :src="rankIconFor(item.level)" :alt="item.level"><span><b>{{player.titleOf(item.kind==='room'?{...item.config,play:'room'}:item.config)}}</b>
           <small>{{player.date(item.finishedAt)}}　{{item.personalBest?'个人最佳':''}}</small></span>
         <strong>{{player.headline(item)}}</strong>
       </button>
       </battle-pages>
-      <button class="bg-btn-soft" v-if="player.more" @click="player.recent(true)">加载更多</button>
+      <nav v-if="player.offset || player.more" class="battle-pager"><button :disabled="!player.offset" @click="player.recent(player.offset-20)">上一页</button><b>{{player.offset/20+1}}</b><button :disabled="!player.more" @click="player.recent(player.offset+20)">下一页</button></nav>
     </template>
     <template v-else-if="player.panel==='match' && player.result">
       <h3><img class="rank-emblem" v-if="player.result.level" :src="rankIconFor(player.result.level)" :alt="player.result.level"> {{player.titleOf(player.result.kind==='room'?{...player.result.config,play:'room'}:player.result.config)}}</h3>
