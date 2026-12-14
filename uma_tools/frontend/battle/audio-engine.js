@@ -38,9 +38,27 @@ export function weightedGain(buffer, offset, seconds) {
   if (!windows.length) return 1;
   const mean = values => values.reduce((a,b) => a+b, 0) / values.length;
   // Silence and breaths shouldn't make a line with a few strong words louder.
-  const gate = mean(windows) * 0.16;
+  const gate = mean(windows) * 0.1;
   const power = mean(windows.filter(p => p >= gate)) * (buffer.numberOfChannels === 1 ? 2 : 1);
   return Math.min(8, Math.sqrt(10 ** ((-18 + 0.691) / 10) / power));
+}
+
+const spread = 0.35;
+const backingLevel = 0.52;
+const mixTrim = volume => 1 / Math.hypot(1, backingLevel * volume);
+
+// StereoPanner folds part of the far channel into the near one. Correlated
+// vocal channels therefore add energy even with equal-power panning.
+function duetGain(buffer, from, length) {
+  if (buffer.numberOfChannels === 1) return 1;
+  const l = buffer.getChannelData(0), r = buffer.getChannelData(1);
+  const end = Math.min(l.length, Math.ceil((from + length) * buffer.sampleRate));
+  let sum = 0, cross = 0;
+  for (let i = Math.floor(from * buffer.sampleRate); i < end; i += 4) {
+    sum += l[i]*l[i] + r[i]*r[i];
+    cross += 2*l[i]*r[i];
+  }
+  return Math.SQRT1_2 / Math.sqrt(1 + Math.sin(spread * Math.PI/2) * Math.max(0, cross / (sum || 1)));
 }
 
 // Anticipate isolated peaks with short linear gain ramps. The gain on either
@@ -467,13 +485,15 @@ export class BattleAudioEngine {
     void activation.catch(() => {});
     const sources = [];
     const nodes = [];
+    const mix = oke ? context.createGain() : this.analyser;
+    if (oke) { mix.connect(this.analyser); nodes.push(mix); }
     const add = (buffer, destination, length, from = offset, at = when) => {
       const source = context.createBufferSource();
       const level = context.createGain();
       const voice = buffers.indexOf(buffer);
       const measured = exam?.gains[voice] ?? (buffer.sampleRate >= 8000
         ? weightedGain(buffer,from,length) : this.trackGains.get(buffer) ?? normalizationGain(buffer));
-      const gain = measured * (voice < 0 ? 0.52 : buffers.length === 2 ? (buffer.numberOfChannels === 1 ? 1 : Math.SQRT1_2) : 1);
+      const gain = measured * (voice < 0 ? backingLevel : buffers.length === 2 ? duetGain(buffer,from,length) : 1);
       shapePeaks(level.gain,buffer,from,length,at,gain,voice<0 ? .32 : buffers.length===2 ? .45 : oke ? .59 : .75);
       source.buffer = buffer;
       source.connect(level);
@@ -485,11 +505,11 @@ export class BattleAudioEngine {
     for (const [index, buffer] of buffers.entries()) {
       if (buffers.length === 2 && context.createStereoPanner) {
         const panner = context.createStereoPanner();
-        panner.pan.value = index === 0 ? -0.35 : 0.35;
-        panner.connect(this.analyser);
+        panner.pan.value = index === 0 ? -spread : spread;
+        panner.connect(mix);
         nodes.push(panner);
         add(buffer, panner, duration);
-      } else add(buffer, this.analyser, duration);
+      } else add(buffer, mix, duration);
     }
     const playing = this.playing = { sources, nodes };
     playing.position = () => (primary.sliced ? primary.signedStart ?? 0 : 0) + offset + Math.max(0,context.currentTime-when);
@@ -512,7 +532,9 @@ export class BattleAudioEngine {
       if (!(length > 0)) return;
       const gain = playing.okeGain = context.createGain();
       gain.gain.value = this.okeVolume;
-      gain.connect(this.analyser);
+      gain.connect(mix);
+      playing.mix = mix;
+      mix.gain.setValueAtTime(mixTrim(this.okeVolume),at);
       nodes.push(gain);
       add(backing.buffer, gain, length, from, at);
     }).catch(() => {});
@@ -549,6 +571,11 @@ export class BattleAudioEngine {
         if (graph.state === 'running') context = graph;
       } catch { /* Native playback also works without Web Audio. */ }
       signal.throwIfAborted();
+      const mixBus = context && backing ? context.createGain() : this.analyser;
+      if (context && backing) {
+        mixBus.connect(this.analyser);
+        playing.nodes.push(mixBus);
+      }
       // Level long practice streams gradually without buffering entire songs.
       const followLevel = (input, level, stem) => {
         if (globalThis.UmaPlayer?.followStream) {
@@ -606,22 +633,25 @@ export class BattleAudioEngine {
             const source = context.createGain();
             source.gain.value = element === backing ? 0.26 : vocals.length === 2 ? 0.44 : 0.6;
             input.connect(source);
-            followLevel(input, source, element === backing ? 0.52 : vocals.length === 2 ? Math.SQRT1_2 : 1);
+            followLevel(input, source, element === backing ? backingLevel : vocals.length === 2 ?
+              Math.SQRT1_2 / Math.sqrt(1 + Math.sin(spread * Math.PI/2)) : 1);
             playing.nodes.push(input, source);
             if (element === backing) {
               const level = context.createGain();
               level.gain.value = this.okeVolume;
-              level.connect(this.analyser);
+              level.connect(mixBus);
+              playing.mix = mixBus;
+              mixBus.gain.value = mixTrim(this.okeVolume);
               playing.nodes.push(level);
               playing.okeGain = level;
               source.connect(level);
             } else if (vocals.length === 2 && context.createStereoPanner) {
               const panner = context.createStereoPanner();
-              panner.pan.value = index === 0 ? -0.35 : 0.35;
-              panner.connect(this.analyser);
+              panner.pan.value = index === 0 ? -spread : spread;
+              panner.connect(mixBus);
               playing.nodes.push(panner);
               source.connect(panner);
-            } else source.connect(this.analyser);
+            } else source.connect(mixBus);
           } catch { /* Native playback covers unsupported media nodes. */ }
         }
       };
@@ -708,6 +738,12 @@ export class BattleAudioEngine {
     this.playing?.enableBacking?.();
     const gain = this.playing?.okeGain?.gain;
     if (gain) gain.setTargetAtTime(this.okeVolume, this.context.currentTime, 0.015);
+    const trim = this.playing?.mix?.gain;
+    if (trim) {
+      const now = this.context.currentTime;
+      trim.setValueAtTime(trim.value, now);
+      trim.linearRampToValueAtTime(mixTrim(this.okeVolume), now + 0.04);
+    }
   }
 
   getFrequencyData(target = new Uint8Array(this.analyser?.frequencyBinCount ?? 0)) {
