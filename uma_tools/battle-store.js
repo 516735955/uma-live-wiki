@@ -301,7 +301,12 @@ function jsonRuntime(file) {
     },
     scoreForRun(runId) { return read().scores.find(row => row.runId === runId) ?? null; },
     ability(id) {
-      return personalRating(read().scores.filter(r=>String(r.account_id)===String(id) && !r.key.includes('?')).map(legacySummary));
+      const data=read();
+      return personalRating(data.scores.filter(r=>String(r.account_id)===String(id) && !r.key.includes('?'))
+        .map(r=>data.matches?.[id]?.[r.runId] || legacySummary(r)));
+    },
+    careers() {
+      return [...new Set(read().scores.map(r=>r.account_id).filter(Boolean))].map(id=>[id,this.ability(id)]);
     },
     profile(id) { return mergeProfile(read().profiles?.[id]); },
     syncProfile(id, incoming) {
@@ -424,9 +429,26 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
-  const personalScores = db.prepare(`SELECT partition, correct, elapsed_ms AS elapsedMs,
-    json_extract(payload,'$.played') AS played FROM battle_scores
-    WHERE account_id=? AND instr(partition,'?')=0`);
+  const personalScores = db.prepare(`SELECT s.run_id,s.partition,s.payload,m.summary,m.rounds
+    FROM battle_scores s LEFT JOIN battle_matches m USING(account_id,run_id)
+    WHERE s.account_id=? AND instr(s.partition,'?')=0 ORDER BY s.finished_at,s.run_id`);
+  const accounts = db.prepare(`SELECT DISTINCT account_id FROM battle_scores
+    WHERE account_id IS NOT NULL AND instr(partition,'?')=0`);
+  // A score and its replay arrive in separate transactions, including from a draining instance.
+  const revision = db.prepare(`SELECT (SELECT max(rowid) FROM battle_scores WHERE account_id=?) AS score,
+    (SELECT max(rowid) FROM battle_matches WHERE account_id=?) AS replay`);
+  const cache = new Map();
+  function ability(id) {
+    id=String(id);
+    const {score,replay}=revision.get(id,id);
+    const hit=cache.get(id);
+    if (hit && hit.score===score && hit.replay===replay) return hit.value;
+    const value=personalRating(personalScores.all(id).map(row=>row.summary ?
+      {...JSON.parse(row.summary),rounds:JSON.parse(row.rounds)} :
+      legacySummary({...JSON.parse(row.payload),runId:row.run_id,key:row.partition})));
+    if (score!=null) cache.set(id,{score,replay,value});
+    return value;
+  }
   const difficulty = db.prepare(`INSERT INTO battle_difficulty VALUES (?,1,?,?,?)
     ON CONFLICT(item) DO UPDATE SET attempts=attempts+1,hits=hits+excluded.hits,
     timeouts=timeouts+excluded.timeouts,hit_ms=hit_ms+excluded.hit_ms`);
@@ -481,9 +503,8 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       const row = scoreByRun.get(runId);
       return row ? JSON.parse(row.payload) : null;
     },
-    ability(id) {
-      return personalRating(personalScores.all(id).map(row=>legacySummary({...row,key:row.partition})));
-    },
+    ability,
+    careers() { return accounts.all().map(({account_id:id})=>[id,ability(id)]); },
     profile,
     syncProfile(id, incoming) {
       db.exec('BEGIN IMMEDIATE');
@@ -967,6 +988,10 @@ function createStore(dataDir, options = {}) {
       return Object.hasOwn(files, id) ? assetPath(assetsDir, files[id], stageTypes) : null;
     },
     addScore: (runId, config, row) => config.timeLimit !== 0 && Boolean(row.account_id) && persist().addScore(runId, partition(config), row, rankingKeys(config)),
+    ability: id => persist().ability(id),
+    careers: () => persist().careers().filter(([,a])=>a.level)
+      .map(([account_id,a])=>({account_id,score:a.points,level:a.level,finishedAt:a.reachedAt}))
+      .sort((a,b)=>b.score-a.score || a.finishedAt-b.finishedAt || String(a.account_id).localeCompare(String(b.account_id))),
     archive: (id, match) => persist().archive(String(id), match),
     matches: (id, offset, runId) => persist().matches(String(id), offset, runId),
     scoreForRun: runId => persist().scoreForRun(runId),

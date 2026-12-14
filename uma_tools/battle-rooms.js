@@ -13,6 +13,8 @@ const speedBudget = 69;
 const streakBudget = 30;
 const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_000;
 
+const {publicAbility}=require('./frontend/battle/rating-and-achievements.js');
+
 function nickname(value) {
   const clean = typeof value === 'string' ? value.trim() : '';
   return require('./frontend/nickname.js').nicknamePattern.test(clean) ? clean : '游客';
@@ -85,6 +87,7 @@ function createRooms({ store, guard, now }) {
         const gap = racing ? Math.round((standings[0].meters - person.meters) * 100) / 100 : 0;
         return {
           id: person.id, name: person.name, role: person.role, ready: person.ready,
+          ...(racing && room.status==='waiting' ? {ability:person.ability,guest:!person.owner.accountId && !person.bot} : {}),
           mediaReady: Boolean(person.mediaReady), mediaFailed: Boolean(person.mediaFailed),
           seat: person.seat ?? roster.indexOf(person), offline:person.offline != null, avatarUrl: person.avatarUrl, favoriteCharacterId: person.favoriteCharacterId, characterId: person.characterId,
           isBot: Boolean(person.bot), ...(person.bot ? {
@@ -176,6 +179,7 @@ function createRooms({ store, guard, now }) {
     const botId = excludeId ?? botEntry(room)?.[1].characterId;
     const member = {
       id: randomId(), seenAt: now(), owner, name: character?.name ?? nickname(owner.account?.nickname || name), role, ready: bot,
+      ability: !bot && role==='player' && owner.accountId ? publicAbility(store.ability(owner.accountId)) : null,
       avatarUrl: character?.avatar ?? avatarUrl, favoriteCharacterId,
       characterId: character?.id ?? favoriteCharacterId ?? store.randomCharacter(botId),
       meters: 0, deltaMeters: 0, spurt: false, streak: 0, ranked: !room.practice,
@@ -433,6 +437,7 @@ function createRooms({ store, guard, now }) {
         Object.assign(room,{status:'waiting',phase:'waiting',index:0,history:[],finalStandings:null,
           lastRound:null,reviewQuestions:null,question:null,winner:null,matchId:null,previousWork:null,revealUntil:null,reconnectUntil:null});
         for (const p of room.members.values()) {
+          if (p.owner.accountId && p.role==='player') p.ability=publicAbility(store.ability(p.owner.accountId));
           Object.assign(p,{ready:p.bot,round:null,result:null,lastResult:null,meters:0,streak:0,spurt:false,deltaMeters:0,
             picks:{},awards:[],mediaReady:false,mediaFailed:false,seat:undefined,answerOrder:null});
         }

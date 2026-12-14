@@ -442,6 +442,7 @@ function createService(options) {
     rooms: (_,owner) => ({ rooms: rooms.list(), recovery:rooms.recovery(owner) }),
     room: (input, owner) => rooms.get(input.room, owner),
     leaderboard(input, owner) {
+      if (input.mode==='overall') return records.ranking(store.careers(),String(owner.accountId),0,30,{mode:'overall'});
       let filters;
       if (input.filters) {
         try { filters = JSON.parse(input.filters); } catch { fail(400, 'invalid_filters'); }
@@ -451,7 +452,7 @@ function createService(options) {
         count: input.count === undefined ? undefined : Number(input.count),
         lives: input.lives === undefined ? undefined : Number(input.lives),
       });
-      const limit = Math.min(100, Math.max(1, parseInt(input.limit, 10) || 20));
+      const limit = Math.min(30, Math.max(1, parseInt(input.limit, 10) || 30));
       const offset = Math.max(0,parseInt(input.offset,10) || 0);
       return records.ranking(store.leaderboard(config, -1), String(owner.accountId), offset, limit, config);
     },

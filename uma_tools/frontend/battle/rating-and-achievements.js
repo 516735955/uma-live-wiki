@@ -38,36 +38,153 @@ export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctE
   return { level:current.level, index:current.threshold, accuracy, averageMs, nextGoal };
 }
 
-// Seven formats, each with two lengths or life counts, three clocks and two input methods.
-export function personalRating(matches) {
-  const boards = new Map();
-  const dimensions = ['歌曲','独唱','语音','合唱','挑战','盲选'].map(label => ({label, value:0}));
-  for (const match of matches) {
-    const {mode,play,timeLimit,answerMode,count,lives,filters} = match.config;
-    const axis = ['song','chara-solo','chara-voice'].indexOf(mode);
-    const challenge = play === 'challenge';
-    const chorus = play === 'race';
-    if (axis < 0 || match.kind === 'room' || match.ranked === false || Object.keys(filters || {}).length ||
-        ![2,5,10].includes(timeLimit) || !['choice','blind'].includes(answerMode) ||
-        !(challenge || play === 'standard' || (chorus && axis === 1)) ||
-        (challenge ? ![1,3].includes(lives) : ![10,30].includes(count) || match.played !== count)) continue;
-    const key = [mode,play,timeLimit,answerMode,challenge ? lives : count].join(':');
-    const {index,level} = rateListening({...match,...match.config});
-    const value = level === 'UE' || (!challenge && count === 10 && level === 'UF') ? 1000 : index;
-    boards.set(key, Math.max(value,boards.get(key) || 0));
-    const axes = [chorus ? 3 : axis];
-    if (challenge) axes.push(4);
-    if (answerMode === 'blind') axes.push(5);
-    for (const i of axes) dimensions[i].value = Math.max(dimensions[i].value,value);
+export const careerLevels = [0,30,80,150,240,360,500,670,790,860,920,970]
+  .map((threshold,i)=>({threshold,level:ratingLevels[i].level}));
+const axes = ['速度','耐力','力量','根性','智力'];
+const weights = [[200,200,150,250,200],[400,400,550,250,400]];
+const modes = ['song','chara-solo','chara-voice','chorus'];
+
+function survival(correct,lives) {
+  const x = lives===1 ? targets.one : targets.three;
+  const i = x.findIndex(n=>n>correct);
+  if (i<0) return 1;
+  const a = ratingLevels[i-1].threshold, b = ratingLevels[i].threshold;
+  return (a+(b-a)*(correct-x[i-1])/(x[i]-x[i-1]))/1000;
+}
+
+// The same observations feed two windows. Keep counts for career and only the last 100 observations.
+function stream(type, duo) {
+  const recent = [], known = new Set();
+  let n=0, hits=0, chance=0, extra=0, best=0;
+  function measure(size,c,b,s,unique) {
+    const r = Math.min(1,1.08*size/(size+8));
+    if (type==='survival') return s/size*r;
+    const value = Math.max(0,(c-b-(type==='recovery'?s*.5:0))/(size-b))*r;
+    if (type==='speed') return c ? value*s/c : 0;
+    if (type==='breadth') return value*bounded(unique/(duo?60:30));
+    return value;
   }
-  const values = [...boards.values()];
-  const total = 7 * 2 * 3 * 2;
-  const specialty = dimensions.reduce((sum,d)=>sum+d.value,0) / dimensions.length;
-  const breadth = values.reduce((sum,n)=>sum+n,0) / total;
-  const qualified = boards.size === total && values.every(n=>n >= 920);
-  const points = Math.min(qualified ? 1000 : 969, Math.floor((specialty * 3 + breadth * 2) / 5));
-  const level = ratingLevels.findLast(row=>points >= row.threshold).level;
-  return {level,points,dimensions,covered:boards.size,total};
+  return {
+    add(rows) {
+      for (const t of rows) {
+        n++; hits+=t.hit; chance+=t.chance; extra+=t.extra;
+        for (const id of t.ids) known.add(id);
+        recent.push(t);
+        if (recent.length>100) recent.shift();
+      }
+      const all=measure(n,hits,chance,extra,known.size);
+      let current=all;
+      if (n>100) {
+        let c=0,b=0,s=0;
+        const ids=new Set();
+        for (const t of recent) {
+          c+=t.hit; b+=t.chance; s+=t.extra;
+          for (const id of t.ids) ids.add(id);
+        }
+        current=measure(100,c,b,s,ids.size);
+      }
+      best=Math.max(best,(current+all)/2);
+    },
+    get value() { return best; },
+  };
+}
+
+export function personalRating(matches) {
+  const groups=modes.map(()=>new Map()), seen=new Set(), singers=new Set(), familiar=new Set();
+  const feats={chorusHits:0,chorusChain:0,chorusBlind:0,chorusFast:0};
+  let points=0, reachedAt=null, dimensions, played=false;
+  function calculate() {
+    const values=axes.map(()=>[]);
+    const tested=axes.map(()=>false);
+    groups.forEach((group,i)=>{
+      const duo=i===3;
+      const get=key=>group.get(key)?.value||0;
+      const mix=[
+        [['speed',.75],['rapid',.25]],
+        [['late',.65],['long',.35]],
+        [['power',1]],
+        duo ? [['recovery',1]] : [['recovery',.4],['one',.3],['three',.3]],
+        [['breadth',.6],['blind',.4]],
+      ];
+      mix.forEach((terms,j)=>{
+        if (terms.some(([key])=>group.has(key))) tested[j]=true;
+        values[j].push(weights[Number(duo)][j]*terms.reduce((sum,[key,k])=>sum+get(key)*k,0));
+      });
+    });
+    return axes.map((label,j)=>({label, tested:tested[j],value:Math.round(values[j].reduce((a,b)=>a+b,0)),
+      parts:values[j].map(x=>Math.round(x))}));
+  }
+  for (const m of [...matches].sort((a,b)=>a.finishedAt-b.finishedAt || String(a.runId).localeCompare(String(b.runId)))) {
+    const {mode,play,timeLimit,answerMode,count,lives,filters}=m.config||{};
+    const duo=play==='race', challenge=play==='challenge', blind=answerMode==='blind';
+    const i=modes.indexOf(duo?'chorus':mode);
+    if (i<0 || (duo && mode!=='chara-solo') || (!duo && i===3) || m.kind==='room' || m.ranked===false ||
+        m.practice || m.abandoned || Object.keys(filters||{}).length || ![2,5,10].includes(timeLimit) ||
+        !['choice','blind'].includes(answerMode) || !['standard','challenge','race'].includes(play) ||
+        !Number.isSafeInteger(m.played) || m.played<1 || !Number.isInteger(m.correct) || m.correct<0 || m.correct>m.played ||
+        (challenge ? ![1,3].includes(lives) : ![10,30].includes(count) || m.played!==count) ||
+        (m.runId && seen.has(m.runId))) continue;
+    if (m.runId) seen.add(m.runId);
+    const group=groups[i], chance=blind?0:duo?1/6:1/4;
+    function add(key,rows,type=key) {
+      if (!rows.length) return;
+      if (!group.has(key)) group.set(key,stream(type,duo));
+      group.get(key).add(rows);
+    }
+    const details=Array.isArray(m.rounds) && m.rounds.length===m.played;
+    const base=duo?(blind?5000:2400):(blind?3000:1200);
+    const rows=Array.from({length:m.played},(_,j)=>{
+      const r=details?m.rounds[j]:null;
+      const hit=details?Number(Boolean(r?.correct && !r.timedOut && !r.rejection)):m.correct/m.played;
+      const ids=hit && r ? (r.expected||[]).map(a=>a.id??a).filter(Boolean) : [];
+      return {hit,chance,ids,extra:0};
+    });
+    add('power',rows);
+    if (blind) add('blind',rows);
+    if (challenge) add(lives===1?'one':'three',rows.map(t=>({...t,extra:survival(m.correct,lives)})),'survival');
+    if (m.correct>=5) familiar.add(i);
+    if (duo) {
+      feats.chorusHits+=m.correct;
+      if (count===10 && timeLimit===5) feats.chorusFast=Math.max(feats.chorusFast,m.correct);
+    }
+    if (details) {
+      const timed=rows.map((t,j)=>{
+        const ms=m.rounds[j].elapsedMs;
+        return {...t,extra:t.hit && Number.isFinite(ms) && ms>0 ? bounded((base/ms)**.6) : 0};
+      });
+      add('speed',timed);
+      if (timeLimit<=5) add('rapid',timed,'speed');
+      if (!challenge) {
+        const late=rows.slice(count/2);
+        add('late',late);
+        if (count===30) add('long',late);
+        add('recovery',rows.map((t,j)=>({...t,extra:Number(j>0 && !t.hit && !rows[j-1].hit)})));
+      }
+      add('breadth',rows);
+      if (duo) {
+        let chain=0;
+        for (const t of rows) {
+          chain=t.hit?chain+1:0;
+          for (const id of t.ids) singers.add(id);
+          feats.chorusChain=Math.max(feats.chorusChain,chain);
+          if (blind) feats.chorusBlind=Math.max(feats.chorusBlind,chain);
+        }
+      }
+    }
+    dimensions=calculate();
+    const score=Math.round(dimensions.reduce((n,d)=>n+d.value,0)/5);
+    if (!played || score>points) reachedAt=m.finishedAt;
+    played=true; points=score;
+  }
+  const level=played?careerLevels.findLast(r=>points>=r.threshold).level:'';
+  return {level,points,dimensions:dimensions||calculate(),reachedAt,
+    feats:{...feats,chorusRoles:singers.size,familiar:familiar.size}};
+}
+
+export function publicAbility(value) {
+  if (!value?.level) return null;
+  const {level,points,dimensions}=value;
+  return {level,points,dimensions};
 }
 
 export function listeningScore(correct, correctElapsedMs, longest, limitMs) {
@@ -81,7 +198,6 @@ const setSize = key => stats => new Set(stats[key] ?? []).size;
 const perfect = (run, count) => run.played === count && run.correct === count;
 const runCount = condition => stats => (stats.runs ?? []).filter(condition).length;
 const best = key => stats => Math.max(key === "ratingIndex" ? Number(stats.highestRating) || 0 : 0, ...(stats.runs ?? []).map(run => Number(run[key]) || 0));
-const pairCount = stats => Math.max(0, ...Object.values(stats.confusion ?? {}).flatMap(row => Object.values(row)));
 const fact = (id, name, desc, kind, target, progress) => ({ id, name, desc, kind, target, progress });
 const hard = (...args) => fact(...args.slice(0, 3), 'hardcore', ...args.slice(3));
 const fun = (...args) => fact(...args.slice(0, 3), 'fun', ...args.slice(3));
@@ -137,24 +253,23 @@ export const achievements = [
   hard('chorus-perfect', '双声共鸣', '合唱赛单局全对', 1, runCount(run => run.mode === 'chara-solo' && run.play === 'race' && run.played >= 10 && run.correct === run.played)),
   hard('blind-perfect', '盲听神耳', '盲选常规赛10题全对', 1, runCount(run => run.play === 'standard' && run.answerMode === 'blind' && perfect(run, 10))),
   hard('short-perfect', '两秒制霸', '2秒限时常规赛10题全对', 1, runCount(run => run.play === 'standard' && run.timeLimit === 2 && perfect(run, 10))),
-  hard('rating-s', 'S级听音', '获得S或以上评级', 700, best('ratingIndex')),
-  hard('rating-ue', 'UE级听音', '获得UE评级', 970, best('ratingIndex')),
+  hard('rating-s', 'S级听音', '单局获得 S 或以上评级', 700, best('ratingIndex')),
+  hard('rating-ue', 'UE级听音', '单局获得 UE 评级', 970, best('ratingIndex')),
   hard('collect-30', '图鉴收藏家', '图鉴解锁30个条目', 30, setSize('collected')),
-  fun('first-miss', '听岔了', '首次答错', 1, at('wrong')),
-  fun('misses-10', '错题积累中', '累计答错10题', 10, at('wrong')),
-  fun('misses-100', '错题收藏家', '累计答错100题', 100, at('wrong')),
-  fun('timeout', '听到忘了答', '首次超时', 1, at('timeouts')),
-  fun('timeouts-10', '沉浸聆听', '累计超时10次', 10, at('timeouts')),
-  fun('miss-streak-3', '耳朵在热身', '连续答错3题', 3, at('worstStreak')),
-  fun('miss-streak-7', '今天耳朵放假', '连续答错7题', 7, at('worstStreak')),
-  fun('zero-10', '全程陪跑', '常规赛10题全部答错', 1, runCount(run => run.play === 'standard' && run.played === 10 && run.correct === 0)),
-  fun('first-exit', '开场即退场', '1命挑战赛首题失误', 1, runCount(run => run.play === 'challenge' && run.lives === 1 && run.played === 1 && run.correct === 0)),
-  fun('pair-3', '又把你俩认反了', '同一对声线误认3次', 3, pairCount),
-  fun('pair-10', '听成了老熟人', '同一对声线误认10次', 10, pairCount),
+  ...['抢拍','长程','分声','重整','博闻'].flatMap((name,i)=>[200,500,850].map((goal,j)=>
+    hard('axis-'+i+'-'+j,name+' '+['Ⅰ','Ⅱ','Ⅲ'][j],axes[i]+'达到 '+goal+' 分',goal,s=>s.ability?.dimensions[i]?.value||0))),
+  hard('harmony-first','听见彼此','合唱首次双人全中',1,s=>s.ability?.feats?.chorusHits||0),
+  hard('harmony-five','和声渐稳','合唱单局连中 5 题',5,s=>s.ability?.feats?.chorusChain||0),
+  hard('harmony-roles','声部分明','合唱正确识别 30 位不同角色',30,s=>s.ability?.feats?.chorusRoles||0),
+  hard('harmony-fast','双声速写','5 秒合唱 10 题答对至少 8 题',8,s=>s.ability?.feats?.chorusFast||0),
+  hard('harmony-blind','不看谱','合唱盲选单局连中 5 题',5,s=>s.ability?.feats?.chorusBlind||0),
+  hard('career-four','四面来声','四类各有一局答对至少 5 题',4,s=>s.ability?.feats?.familiar||0),
+  ...[300,700].map((goal,i)=>hard('career-'+goal,['平衡步调','全能主将'][i],'五维全部达到 '+goal+' 分',goal,
+    s=>Math.min(...(s.ability?.dimensions?.map(d=>d.value)||[0])))),
+  hard('career-ue','巅峰训练员','个人综合达到 UE',970,s=>s.ability?.points||0),
   fun('spectator', '看台观众', '首次观战', 1, at('spectated')),
   fun('spectator-5', '看台常客', '累计观战5场', 5, at('spectated')),
   fun('room-host', '训练赛召集人', '首次创建房间', 1, at('roomsHosted')),
-  fun('last-place', '压轴登场', '首次获得冲线赛末位', 1, at('lastPlaces')),
   fun('voice-solo-dual', '双修耳力', '同时答对Solo与语音题', 2, stats => Number((stats.soloCorrect ?? 0) > 0) + Number((stats.voiceCorrect ?? 0) > 0)),
   fun('all-modes', '题库巡游', '体验3种题库', 3, setSize('modesPlayed')),
 ];

@@ -1179,10 +1179,19 @@ async function testAlgorithms() {
         const correct = play==='challenge'?150:count;
         all.push({config:{mode,play,timeLimit,answerMode,count,lives:count===10?1:3},correct,played:correct,elapsedMs:1000*correct});
       }
-  assert.equal(personalRating(all).level,'UE');
-  assert.equal(personalRating(all.slice(1)).level,'UF');
-  assert.equal(personalRating([...all.slice(1),{...all[0],correct:9}]).level,'UF');
-  assert.equal(personalRating(Array(84).fill(all[0])).covered,1);
+  const runs=all.map((m,i)=>({...m,runId:String(i),finishedAt:i,rounds:Array.from({length:m.played},(_,j)=>({
+    correct:true,elapsedMs:1000,expected:[{id:'c'+(i*150+j)},{id:'d'+j}],
+  }))}));
+  assert.equal(personalRating(runs).level,'UE');
+  assert.equal(personalRating(runs.filter(m=>m.config.play!=='race')).points,600);
+  assert.equal(personalRating(runs.filter(m=>m.config.play==='race')).points,400);
+  assert.equal(personalRating(Array(84).fill(runs[0])).points,personalRating([runs[0]]).points);
+  assert.equal(personalRating([{...runs[0],ranked:false},{...runs[1],kind:'room'}]).level,'');
+  assert.equal(personalRating([all[0]]).dimensions[0].tested,false);
+  const career=personalRating(runs);
+  assert.equal(career.dimensions.length,5);
+  assert.equal(personalRating([...runs,{...runs[0],runId:'miss',finishedAt:999,correct:0,
+    rounds:runs[0].rounds.map(()=>({correct:false}))}]).reachedAt,career.reachedAt);
   const {ranking} = require('./battle-records').records(null,{});
   const board = [1000,950,950,950].map((elapsedMs,i)=>({account_id:String(i),elapsedMs,correct:9,played:10,score:i===0?975:970}));
   board[3].elapsedMs = 980;
@@ -1194,10 +1203,14 @@ async function testAlgorithms() {
   assert.equal(profile.confusion.c1.c2, 3);
   assert.equal(profile.mistakes.length, 3);
   const awards = evaluateAchievements({ ...profile, correct: 10, runs: [{ play: 'standard', played: 10, correct: 10 }] });
-  assert.equal(awards.length, 66);
+  assert.equal(awards.length, 78);
   assert.ok(awards.find(item => item.id === 'perfect-10').unlocked);
-  assert.ok(awards.find(item => item.id === 'pair-3').unlocked);
-  assert.ok(!awards.find(item => item.id === 'pair-10').unlocked);
+  assert.ok(!awards.some(a=>a.id==='pair-3'));
+  assert.ok(evaluateAchievements({ability:career}).find(a=>a.id==='career-ue').unlocked);
+  const tied=ranking(Array.from({length:31},(_,i)=>({account_id:String(i),level:'A',score:600})), '30',0,30,{mode:'overall'});
+  assert.equal(tied.rows.length,30);
+  assert.equal(tied.mine.rank,1);
+  assert.equal(tied.rows.some(row=>row.mine),false);
   const roundConfig = { mode: 'chara-voice', timeLimit: 2, answerMode: 'blind' };
   const correctRound = { questionId: 'round', correct: true, elapsedMs: 600 };
   const totals = recordListeningRound({}, correctRound, roundConfig);

@@ -1,6 +1,6 @@
 'use strict';
 
-const { evaluateAchievements, recordListeningRun, recordMilestones, rateListening } = require('./frontend/battle/rating-and-achievements.js');
+const { evaluateAchievements, recordListeningRun, recordMilestones, rateListening, publicAbility } = require('./frontend/battle/rating-and-achievements.js');
 const { fail } = require('./battle-store');
 
 function honors(profile) {
@@ -32,8 +32,9 @@ function finishSolo(store, run) {
     profile.stats = recordListeningRun(profile.stats, { ...summary, rounds,
       oshi:run.owner.account?.favoriteCharacterId, status: 'finished' });
     run.improvedRating = peak != null && profile.stats.highestRating > peak;
-    run.awards = honors(profile).filter(key => !run.beforeAwards?.includes(key));
-    for (const key of honors(profile)) profile.achievements[key] = { unlocked: true };
+    const current = honors({...profile,stats:{...profile.stats,ability:store.ability(id)}});
+    run.awards = current.filter(key => !run.beforeAwards?.includes(key));
+    for (const key of current) profile.achievements[key] ??= { unlocked: true };
     return profile;
   });
   run.archived = true;
@@ -77,10 +78,10 @@ function records(store, options) {
     const profile = store.profile(id);
     const item = profile.stats.card || {};
     const unlocked = honors(profile);
-    const ability = profile.stats.ability;
+    const ability = publicAbility(profile.stats.ability);
     const featured = item.runId && store.matches(id, 0, item.runId);
     const result = featured?.kind === 'solo' && featured.ranked ? { config: featured.config, correct: featured.correct, played: featured.played, score: store.scoreForRun(featured.runId)?.score ?? featured.score } : null;
-    return { nickname: user.nickname, oshi: user.oshi, level:ability.level, ability, result,
+    return { nickname: user.nickname, oshi: user.oshi, level:ability?.level || '', ability, result,
       badges: (item.badges || unlocked).filter(key => unlocked.includes(key)).slice(0,3) };
   }
   function rated(match) {
@@ -102,7 +103,7 @@ function records(store, options) {
     const id = requireId(owner);
     if (input.runId && (typeof input.runId !== 'string' || !store.matches(id, 0, input.runId)?.ranked || store.matches(id,0,input.runId)?.kind === 'room')) fail(400, 'invalid_config');
     store.syncProfile(id, profile => {
-      const unlocked = honors(profile);
+      const unlocked = honors({...profile,stats:{...profile.stats,ability:store.ability(id)}});
       const settings = profile.stats.card ??= {};
       if (Array.isArray(input.badges)) settings.badges = [...new Set(input.badges)].filter(key => unlocked.includes(key)).slice(0,3);
       if (Object.hasOwn(input, 'runId')) settings.runId = input.runId || null;
@@ -112,20 +113,24 @@ function records(store, options) {
   }
   function ranking(rows, viewer, offset, limit, config) {
     const people = new Map(options.battlePlayers?.(rows.map(row => row.account_id)).map(user => [user.id,user]) || []);
+    const overall=config.mode==='overall';
     const page = [];
     let total = 0, last, rank, mine;
     for (const row of rows) {
       const id = String(row.account_id);
       const user = people.get(id);
       if (!user && options.battlePlayers) continue;
-      if (row.correct !== last?.correct || row.score !== last.score || row.elapsedMs !== last.elapsedMs) rank = total + 1;
+      if (!last || row.score !== last.score || (!overall && (row.correct !== last.correct || row.elapsedMs !== last.elapsedMs))) rank = total + 1;
       last = row;
       total++;
-      if (id === viewer) mine = { rank, score:row.score, correct:row.correct, played:row.played };
-      if (total <= offset || page.length >= limit) continue;
-      page.push({ rank, level:rateListening({...row,...config}).level, mine:id === viewer, nickname:user?.nickname || row.nickname, score:row.score,
-        correct:row.correct, played:row.played, elapsedMs:row.elapsedMs, finishedAt:row.finishedAt,
-        ...(user ? { card:card(id,user) } : {}) });
+      const visible=total>offset && page.length<Math.min(30,limit);
+      if (!visible && id!==viewer) continue;
+      const entry={rank,level:overall?row.level:rateListening({...row,...config}).level,
+        mine:id===viewer,nickname:user?.nickname || row.nickname,score:row.score,
+        correct:row.correct,played:row.played,elapsedMs:row.elapsedMs,finishedAt:row.finishedAt,
+        ...(user ? {card:card(id,user)} : {})};
+      if (entry.mine) mine=entry;
+      if (visible) page.push(entry);
     }
     return { rows:page, mine, total, more:total > offset + page.length };
   }
