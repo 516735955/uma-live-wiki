@@ -54,13 +54,15 @@ export class BattleApiClient {
     const cancel = () => request.abort();
     if (signal?.aborted) cancel();
     else signal?.addEventListener('abort', cancel, { once: true });
-    const timeout = setTimeout(() => request.abort(new DOMException('Request timeout', 'TimeoutError')), 15_000);
+    const urgent = ['rooms/action','solo/answer','solo/ready','solo/state'].includes(path);
+    const timeout = setTimeout(() => request.abort(new DOMException('Request timeout', 'TimeoutError')),
+      path === 'solo/answer' || path === 'solo/state' ? 4000 : 15_000);
     const sent = performance.now();
     let response, received, data;
     try {
       response = await this.fetcher(this.url(path, { ...query, battle_release: release }), {
         method: body === undefined ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
-        priority: path === 'rooms/action' ? 'high' : 'auto', signal: request.signal,
+        priority: urgent ? 'high' : 'auto', signal: request.signal,
         ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
       });
       received = performance.now();

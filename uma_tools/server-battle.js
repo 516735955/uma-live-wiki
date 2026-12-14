@@ -295,7 +295,7 @@ function createService(options) {
     return run;
   }
 
-  function answerSolo(input, owner) {
+  function answerSolo(input, owner, timing) {
     const run = soloRun(input, owner);
     if (run.lastAnswer && run.lastAnswer.questionId === input.questionId && run.lastAnswer.roundNonce === input.roundNonce) {
       if (run.done) recordScore(run);
@@ -305,7 +305,9 @@ function createService(options) {
     const { id, correct } = run.round.question;
     const result = guard.submit(run.round, input, owner, run, row => {
       if (!run.practice && owner.accountId && run.owner.accountId === owner.accountId && !row.rejection) {
+        const started = performance.now();
         store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, { ...row, expected: correct }, run.config));
+        if (timing) timing.profile = performance.now() - started;
       }
     });
     if (result.replayed) return { ...runView(run), replayed: true };
@@ -579,7 +581,10 @@ function createService(options) {
           await store.prepareVoice();
         }
         if (!res.destroyed) {
-          const result = post[postEndpoint](input, owner);
+          const timing = postEndpoint === 'solo/answer' ? {start:performance.now(),profile:0} : null;
+          const result = post[postEndpoint](input, owner, timing);
+          if (timing) res.setHeader('Server-Timing',
+            'answer;dur=' + (performance.now()-timing.start).toFixed(2) + ', profile;dur=' + timing.profile.toFixed(2));
           if (options.release && ['rooms/create', 'rooms/practice', 'rooms/join'].includes(endpoint)) {
             const release = options.release;
             if (/^[a-f0-9]{40}$/.test(release)) res.appendHeader('Set-Cookie',

@@ -384,7 +384,18 @@ export function useBattleController(root) {
   }
   const common = {count:[10,30], answerMode:['choice','blind']};
   preferences('solo', soloCfg, {...common, timeLimit:soloTimeLimits, play:['standard','challenge','race'], lives:[1,3], okeEnabled:[true,false]});
-  preferences('multi', roomCreate, {...common, timeLimit:roomTimeLimits, listed:[true,false], capacity:[2,3,4]});
+  // Room visibility belongs to the host across all question types.
+  try {
+    const visibility = localStorage.getItem('uma.battle.listed');
+    roomCreate.listed = visibility === null
+      ? !['song','chara-solo','chara-voice'].some(mode =>
+        JSON.parse(localStorage.getItem('uma.battle.setup.multi.' + mode) || '{}')?.listed === false)
+      : visibility === 'true';
+  } catch { roomCreate.listed = false; }
+  watch(() => roomCreate.listed, value => {
+    try { localStorage.setItem('uma.battle.listed', String(value)); } catch {}
+  }, {flush:'sync'});
+  preferences('multi', roomCreate, {...common, timeLimit:roomTimeLimits, capacity:[2,3,4]});
 
   const splitClock = computed(() => {
     const room = screen.value === 'room';
@@ -1452,12 +1463,6 @@ export function useBattleController(root) {
     if (selectedIds.value.length === need) submitSoloAnswer([...selectedIds.value], pressedMs);
   }
 
-  watch(blindCandidates, (list, _, onCleanup) => {
-    if (!blindOpen.value || screen.value !== 'arena' || !list.length) return;
-    const timer = setTimeout(() => void warmCast(list.slice(0, 2).flatMap(item => item.cast?.slice(0, 2) || [item.id]), playSeq), 180);
-    onCleanup(() => clearTimeout(timer));
-  });
-
   watch([blindCursor,blindQuery,blindOpen], () => {
     const item = document.querySelector('.bg-blind-menu .focused');
     if (!item) return;
@@ -1498,7 +1503,6 @@ export function useBattleController(root) {
     if (screen.value === 'room') {
       submitRoomAnswer([cand.id], pressedMs);
     } else {
-      void warmCast(cand.cast?.slice(0, 2) || [cand.id], playSeq);
       toggleOption(cand.id, pressedMs);
     }
   }
