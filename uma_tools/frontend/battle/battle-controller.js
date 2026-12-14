@@ -1000,7 +1000,7 @@ export function useBattleController(root) {
     return {
       tracks: (tokens.audioTokens || [tokens.audioToken]).filter(Boolean).map(t => api.audioUrl(t, source)),
       oke: tokens.okeToken ? api.audioUrl(tokens.okeToken, source) : undefined,
-      seconds: config.timeLimit,
+      seconds: config.timeLimit, speech: config.mode === 'chara-voice',
       tempo: tokens.tempo, startSec: tokens.startSec,
       segment: 'window',
       ...(playToEnd ? { playToEnd,

@@ -555,7 +555,7 @@ function createService(options) {
           const trySlice = grant.playToEnd || req.headers.range ? undefined : input => sliceAudio(input, res, grant);
           const sliced = bytes => sendSlice(res, bytes, grant.startSec, grant.onFirstByte);
           const asset = assetPath(store.assetsDir, grant.source.file);
-          const bytes = asset && await trySlice?.({ file: asset.file });
+          const bytes = asset && await trySlice?.({ file: asset.file, speech: grant.source.file.startsWith('voice/') });
           if (res.destroyed) return;
           return bytes ? sliced(bytes) : serveAsset(req, res, asset, grant.onFirstByte);
         }

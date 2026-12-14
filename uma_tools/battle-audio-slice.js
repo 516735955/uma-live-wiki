@@ -27,7 +27,11 @@ function encode(input, res, { startSec, durationSec }) {
   const args = ['-nostdin', '-v', 'error'];
   if (input.file) args.push(...seek, '-i', input.file);
   else args.push('-i', 'pipe:0', ...seek);
-  args.push('-t', String(durationSec), '-map', '0:a:0', '-threads', '1', '-c:a', 'libmp3lame', '-b:a', '128k', '-f', 'mp3', 'pipe:1');
+  const speech = input.speech === true;
+  args.push('-t', String(durationSec), '-map', '0:a:0', '-map_metadata', '-1', '-threads', '1');
+  if (speech) args.push('-c:a','flac','-compression_level','1','-sample_fmt','s16','-f','flac');
+  else args.push('-c:a', 'libmp3lame', '-b:a', '128k', '-f', 'mp3');
+  args.push('pipe:1');
   const child = spawn('ffmpeg', args, { stdio: [input.stream ? 'pipe' : 'ignore', 'pipe', 'ignore'], windowsHide: true });
   active++;
   return new Promise(resolve => {
@@ -39,7 +43,7 @@ function encode(input, res, { startSec, durationSec }) {
     res?.once('close', stop);
     child.stdout.on('data', chunk => {
       length += chunk.length;
-      if (length > 256 * 1024) stop();
+      if (length > (speech ? 2048 : 256) * 1024) stop();
       else chunks.push(chunk);
     });
     child.once('error', error => {
@@ -63,7 +67,8 @@ function encode(input, res, { startSec, durationSec }) {
 
 function sendSlice(res, bytes, startSec, onFirstByte) {
   res.writeHead(200, {
-    'Content-Type': 'audio/mpeg', 'Content-Length': bytes.length, 'Cache-Control': 'private, no-store',
+    'Content-Type': bytes.toString('ascii',0,4)==='fLaC' ? 'audio/flac' : 'audio/mpeg',
+    'Content-Length': bytes.length, 'Cache-Control': 'private, no-store',
     'X-Battle-Sliced': '1', 'X-Battle-Start-Sec': startSec,
     'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin',
   });

@@ -15,6 +15,31 @@
     return Math.min(max, Math.max(min, Number(value) || 0));
   }
 
+  // Long tracks are streamed. Track active programme level over several
+  // seconds so a breath or a quiet intro cannot drive gain to maximum.
+  function followStream(context, input, level, stem = 1, volume = () => 1) {
+    const meter = context.createAnalyser();
+    meter.fftSize = 8192;
+    const samples = new Float32Array(meter.fftSize);
+    input.connect(meter);
+    let energy = 0, crest = 0;
+    const timer = setInterval(() => {
+      const scale = volume();
+      if (!scale || context.state !== 'running') return;
+      meter.getFloatTimeDomainData(samples);
+      let power = 0, peak = 0;
+      for (const x of samples) { power += x*x; peak = Math.max(peak,Math.abs(x)); }
+      power /= samples.length * scale * scale;
+      peak /= scale;
+      if (power < 0.0001 || (energy && power < energy*.06)) return;
+      energy = energy ? energy + (power-energy)*(power > energy ? .17 : .035) : power;
+      crest = Math.max(peak,crest*.985);
+      const target = Math.min(3, .085/Math.sqrt(energy), .75/crest)*stem;
+      level.gain.setTargetAtTime(target, context.currentTime, target < level.gain.value ? .09 : .8);
+    },120);
+    return () => { clearInterval(timer); input.disconnect(meter); meter.disconnect(); };
+  }
+
   function uniqueVocalists(rows) {
     const seen = new Set();
     return (Array.isArray(rows) ? rows : []).map(function (row) {
@@ -140,6 +165,28 @@
       pendingSeek: restored ? restored.currentTime : 0
     });
     let boundAudio = null;
+    let graph;
+    function normalizePlayback(audio) {
+      const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Context || !audio.src || new URL(audio.src, location.href).origin !== location.origin) return;
+      if (!graph) {
+        const context = new Context();
+        const level = context.createGain();
+        level.gain.value = .6;
+        const input = context.createMediaElementSource(audio);
+        input.connect(level);
+        level.connect(context.destination);
+        graph = {context,input,level};
+      }
+      if (graph.context.state !== 'running') void graph.context.resume().catch(() => {});
+      if (graph.generation !== sourceGeneration) {
+        graph.stop?.();
+        graph.generation = sourceGeneration;
+        graph.level.gain.cancelScheduledValues(graph.context.currentTime);
+        graph.level.gain.value = .6;
+        graph.stop = followStream(graph.context,graph.input,graph.level,1,() => audio.paused || audio.muted ? 0 : audio.volume);
+      }
+    }
     let handlers = [];
     let lastPersistSecond = -1;
     let savedAt = 0;
@@ -296,6 +343,7 @@
       if (state.status === 'ended' && state.duration) audio.currentTime = 0;
       state.status = audio.readyState >= 3 ? 'ready' : 'loading';
       let result;
+      try { normalizePlayback(audio); } catch { /* Native playback on unsupported devices. */ }
       try { result = audio.play(); }
       catch (error) {
         markError('浏览器未能启动播放，请重试。');
@@ -909,6 +957,9 @@
     }
 
     function destroy() {
+      graph?.stop?.();
+      if (graph) void graph.context.close().catch(() => {});
+      graph = null;
       if (volumeTimer) { clearTimeout(volumeTimer); persist(true); }
       for (const action of mediaActions) {
         try { navigator.mediaSession.setActionHandler(action, null); } catch {}
@@ -962,6 +1013,7 @@
   }
 
   return {
+    followStream,
     createPlayerController: createPlayerController,
     normalizeTrack: normalizeTrack
   };
