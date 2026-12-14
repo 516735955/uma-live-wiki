@@ -252,6 +252,9 @@ export class BattleStage3D {
     this.loadSeq = 0;
     this.finishTrack = null;
     this.finishState = { active: false };
+    this.onVisibilityChange = () => {
+      if (!document.hidden && this.visible && !this.raf) this.animate();
+    };
     this.initScene();
   }
 
@@ -292,15 +295,23 @@ export class BattleStage3D {
       let actor;
       let nearest = Infinity;
       for (const candidate of this.actors) {
+        if (!candidate.wrapper.visible) continue;
         candidate.wrapper.getWorldPosition(this.hitPoint).project(this.camera);
-        const gap = Math.abs(this.hitPoint.x - this.pointer.x);
+        const { x, y } = this.hitPoint;
+        if (candidate.head) candidate.head.getWorldPosition(this.hitPoint).project(this.camera);
+        else candidate.wrapper.getWorldPosition(this.hitPoint).setY(1.15).project(this.camera);
+        const dx = this.hitPoint.x - x, dy = this.hitPoint.y - y;
+        const t = THREE.MathUtils.clamp(((this.pointer.x - x) * dx + (this.pointer.y - y) * dy) /
+          Math.max(0.0001, dx * dx + dy * dy), 0, 1);
+        const gap = Math.hypot(x + t * dx - this.pointer.x, y + t * dy - this.pointer.y);
         if (gap < nearest) { nearest = gap; actor = candidate; }
       }
-      if (actor) this.onTap?.(actor);
+      if (actor && nearest < 0.28) this.onTap?.(actor);
     };
     this.resize();
     this.renderer.domElement.addEventListener('pointermove', this.onPointerMove, { passive: true });
     this.renderer.domElement.addEventListener('click', this.onClick);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
 
     if (window.ResizeObserver) {
       this.resizeObserver = new ResizeObserver(() => requestAnimationFrame(() => this.resize()));
@@ -442,6 +453,7 @@ export class BattleStage3D {
         ry: Math.random() * 6,
       });
     }
+    if (confettiGroup.instanceColor) confettiGroup.instanceColor.needsUpdate = true;
     group.add(confettiGroup);
 
     this.scene.add(group);
@@ -455,7 +467,7 @@ export class BattleStage3D {
     const delay = gap > 0 ? Math.min(.84, .32 + Math.sqrt(gap) * .21) : 0;
     this.finishState = { active, delay, started: performance.now() - elapsed, tapeSnapped: false };
     track.group.visible = active;
-    this.shadowDisc.visible = !active;
+    this.shadowDisc.visible = !active && this.mode !== 'room';
     if (active) {
       track.turfMat.color.setHex(dark ? 0x223956 : 0xb7e1df);
       track.tape.visible = true;
@@ -466,11 +478,13 @@ export class BattleStage3D {
       overlay?.style.setProperty('--jump', -elapsed + 'ms');
       overlay?.classList.add('is-running');
     } else {
+      this.container.closest('.bg-finish-stage-wrap')?.classList.remove('is-running');
       for (const actor of this.actors) {
         for (const { bone, bind } of Object.values(actor.rig || {})) bone.quaternion.copy(bind);
         actor.rig = null;
         actor.wrapper.rotation.set(0, 0, 0);
-        actor.wrapper.position.set(this.actors.length === 1 ? 0 : actor.slot ? .44 : -.44, actor.baseY, 0);
+        const slot = actor.slot ?? 0;
+        actor.wrapper.position.set((slot - (this.seats - 1) / 2) * (this.mode === 'room' ? 1.14 : .88), actor.baseY, 0);
         this.applyExpression(actor, 'normal');
       }
     }
@@ -594,14 +608,14 @@ export class BattleStage3D {
   }
 
   retainDownloads(keep = []) {
-    for (const [controller,url] of this.modelDownloads) {
+    for (const [controller, { url }] of this.modelDownloads) {
       if (!keep.includes(url)) controller.abort();
     }
   }
 
   async parseGlbUrl(url, priority = 'high') {
     const controller = new AbortController();
-    this.modelDownloads.set(controller,url);
+    this.modelDownloads.set(controller, { url, priority });
     const timeout = setTimeout(() => controller.abort(),35000);
     let buffer;
     try {
@@ -630,6 +644,8 @@ export class BattleStage3D {
         disposeObject(this.reusable.get(key).wrapper);
         this.reusable.delete(key);
       } else {
+        for (const [controller, download] of this.modelDownloads)
+          if (download.url === key && download.priority === 'low') controller.abort();
         this.preloaded.get(key)?.then(model => disposeObject(model?.scene));
         this.preloaded.delete(key);
       }
@@ -673,7 +689,7 @@ export class BattleStage3D {
       actor.wrapper.position.set((slot - (this.seats - 1) / 2) * (this.mode === 'room' ? 1.14 : .88), 0, 0);
     };
     if (list.length && list.length === this.actors.length &&
-        list.every((spec, index) => spec.id === this.actors[index].id)) {
+        list.every((spec, index) => spec.id === this.actors[index].id && spec.modelUrl === this.actors[index].url)) {
       this.actors.forEach((actor, i) => {
         place(actor, i);
         this.applyExpression(actor, list[i].expression || 'normal');
@@ -708,6 +724,8 @@ export class BattleStage3D {
         const cached = retained.get(index) || this.reusable.get(spec.modelUrl);
         if (cached) {
           if (!retained.has(index)) this.reusable.delete(spec.modelUrl);
+          cached.id = spec.id;
+          cached.characterId = spec.characterId;
           this.applyExpression(cached, spec.expression || 'normal');
           if (spec.animUrl) void this.applyAnimation(cached, spec.animUrl);
           display(cached, index);
@@ -800,10 +818,15 @@ export class BattleStage3D {
   loadClip(url) {
     if (!clipCache.has(url)) {
       if (clipCache.size >= 24) clipCache.delete(clipCache.keys().next().value);
-      clipCache.set(url, loadBattleAsset(url, { signal: AbortSignal.timeout(6000) }).then(parseUmac).catch(() => {
-        clipCache.delete(url);
+      let task;
+      task = loadBattleAsset(url, { signal: AbortSignal.timeout(6000) }).then(bytes => {
+        try { return parseUmac(bytes); }
+        catch (error) { void invalidateBattleAsset(url); throw error; }
+      }).catch(() => {
+        if (clipCache.get(url) === task) clipCache.delete(url);
         return null;
-      }));
+      });
+      clipCache.set(url, task);
     }
     return clipCache.get(url);
   }
@@ -851,6 +874,7 @@ export class BattleStage3D {
 
   clearActors() {
     for (const actor of this.actors) {
+      actor.motionTicket = (actor.motionTicket || 0) + 1;
       actor.mixer.stopAllAction();
       this.scene.remove(actor.wrapper);
       if (this.disposed || this.reusable.has(actor.url)) disposeObject(actor.wrapper);
@@ -862,8 +886,8 @@ export class BattleStage3D {
 
   animate() {
     if (this.disposed || !this.visible || !this.container?.isConnected) { this.raf = 0; return; }
+    if (document.hidden) { this.raf = 0; return; }
     this.raf = requestAnimationFrame(() => this.animate());
-    if (document.hidden) return;
     const rawDt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
 
@@ -943,6 +967,7 @@ export class BattleStage3D {
     this.visibilityObserver?.disconnect();
     this.renderer.domElement.removeEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.removeEventListener('click', this.onClick);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.clearActors();
     if (this.finishTrack) {
       this.scene.remove(this.finishTrack.group);

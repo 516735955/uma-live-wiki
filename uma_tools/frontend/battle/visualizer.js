@@ -10,6 +10,10 @@ export class BattleVisualizer {
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
+    this.onVisibilityChange = () => {
+      if (!document.hidden && this.state.active && !this.frame) this.draw();
+    };
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
     this.resize();
   }
 
@@ -40,7 +44,7 @@ export class BattleVisualizer {
     this.lastDraw = now;
     const { ctx, width: w, height: h } = this;
     if (!ctx || !w || !h) return;
-    const analyser = this.audio.analyser;
+    const analyser = this.audio?.analyser;
     if (this.state.active && analyser && !document.hidden) {
       analyser.getByteFrequencyData(this.frequency);
       analyser.getByteTimeDomainData(this.wave);
@@ -78,12 +82,13 @@ export class BattleVisualizer {
       ctx.lineTo(x, h / 2 + half);
     }
     ctx.stroke();
-    if (this.state.active && this.canvas.isConnected) this.frame = requestAnimationFrame(() => this.draw());
+    if (this.state.active && this.canvas.isConnected && !document.hidden) this.frame = requestAnimationFrame(() => this.draw());
   }
 
   dispose() {
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.onEnergy?.(0);
   }
 }

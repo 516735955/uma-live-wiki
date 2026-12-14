@@ -4,6 +4,7 @@ const capacity = 120 * 1024 * 1024;
 // avoids a second structured-clone round trip when the lobby actor is reused
 // for the first question or when the user returns from a result screen.
 const memoryCapacity = 48 * 1024 * 1024;
+const downloadLimit = 256 * 1024 * 1024;
 const cacheable = url => /\.(?:glb|umac)(?:[?#]|$)/i.test(url) || /\/api\/battle\/model\?id=/.test(url);
 const now = () => performance.timeOrigin + performance.now();
 function revisionedKey(url) {
@@ -15,6 +16,8 @@ function revisionedKey(url) {
 
 function openDatabase(indexedDB) {
   return new Promise((resolve, reject) => {
+    let settled = false;
+    let blockedTimer;
     const request = indexedDB.open('uma-battle-3d', 2);
     request.onupgradeneeded = () => {
       const db = request.result;
@@ -33,11 +36,26 @@ function openDatabase(indexedDB) {
       };
     };
     request.onsuccess = () => {
+      clearTimeout(blockedTimer);
+      if (settled) return request.result.close();
+      settled = true;
       request.result.onversionchange = () => request.result.close();
       resolve(request.result);
     };
-    request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error('3D 资源缓存暂不可用'));
+    request.onerror = () => {
+      clearTimeout(blockedTimer);
+      if (settled) return;
+      settled = true;
+      reject(request.error);
+    };
+    request.onblocked = () => {
+      clearTimeout(blockedTimer);
+      blockedTimer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error('3D 资源缓存暂不可用'));
+      }, 3000);
+    };
   });
 }
 
@@ -163,7 +181,7 @@ export class BattleAssetCache {
     } finally {
       if (cancel) signal.removeEventListener('abort', cancel);
       if (--request.users === 0) {
-        this.pending.delete(key);
+        if (this.pending.get(key) === request) this.pending.delete(key);
         if (signal?.aborted) request.controller.abort();
       }
     }
@@ -187,9 +205,14 @@ export class BattleAssetCache {
     }
     const response = await this.fetcher(url, { signal, priority: request.priority });
     if (!response.ok) throw new Error('3D 资源加载失败');
+    const announced = Number(response.headers?.get?.('content-length'));
+    if (announced > downloadLimit) {
+      await response.body?.cancel();
+      throw new Error('3D 资源文件过大');
+    }
     let buffer;
     const size = Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').at(-1));
-    if (size > 0 && response.body?.getReader && request.priority === 'high') {
+    if (response.body?.getReader) {
       const reader = response.body.getReader();
       const parts = [];
       let loaded = 0;
@@ -198,12 +221,21 @@ export class BattleAssetCache {
         if (done) break;
         parts.push(value);
         loaded += value.length;
-        window.dispatchEvent(new CustomEvent('uma-model-progress', { detail: { url, fraction: Math.min(1, loaded / size) } }));
+        if (loaded > downloadLimit) {
+          await reader.cancel();
+          throw new Error('3D 资源文件过大');
+        }
+        if (size > 0 && request.priority === 'high')
+          window.dispatchEvent(new CustomEvent('uma-model-progress', { detail: { url, fraction: Math.min(1, loaded / size) } }));
       }
       buffer = await new Blob(parts).arrayBuffer();
     } else buffer = await response.arrayBuffer();
-    this.remember(key, buffer);
-    void this.put(key, buffer);
+    signal?.throwIfAborted();
+    if (buffer.byteLength > downloadLimit) throw new Error('3D 资源文件过大');
+    if (buffer.byteLength <= this.maxBytes) {
+      this.remember(key, buffer);
+      void this.put(key, buffer);
+    }
     return buffer;
   }
 
