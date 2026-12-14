@@ -200,5 +200,6 @@ export function buildCanonicalRoutePath(deps) {
   if (deps.activeTab.value === "legal-privacy") return deps.routes.legal("privacy");
   if (deps.activeTab.value === "legal-terms") return deps.routes.legal("terms");
   if (deps.activeTab.value === "links") return deps.routes.links();
+  if (deps.activeTab.value === "games") return deps.routes.games();
   return deps.LANG_PREFIX + "/" + deps.activeTab.value;
 }

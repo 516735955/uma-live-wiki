@@ -6,13 +6,26 @@ export const prefetchRequest = routeRequest;
 export function installNavigationPrefetch(api) {
   const queued = new Map();
   const waiting = [];
-  let active = 0, hoverTimer;
+  let active = 0, hoverTimer, battleReady = false;
   const connection = navigator.connection;
   const slow = () => connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '');
   function enqueue(anchor) {
     if (slow() || !anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
     const url = new URL(anchor.href, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith('/zh-Hans/')) return;
+    // The game boots in a separate document. Only warm static files on intent.
+    if (window.UmaRoutes.isBattlePath(url.pathname)) {
+      if (battleReady) return;
+      battleReady = true;
+      for (const href of ['/uma_tools/battle/boot.js', '/uma_tools/battle/battle.css', '/uma_tools/frontend/styles/challenge.css']) {
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = href;
+        link.onload = link.onerror = () => link.remove();
+        document.head.append(link);
+      }
+      return;
+    }
     const path = url.pathname + url.search;
     if (Date.now() - (queued.get(path) || 0) < 3000) return;
     queued.set(path, Date.now()); waiting.push(path);

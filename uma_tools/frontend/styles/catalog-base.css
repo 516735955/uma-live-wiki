@@ -214,7 +214,10 @@
             .home-stat + .home-stat { border-left: 1px solid rgba(255, 255, 255, 0.18); }
             .home-stat-number { font-size: 1.15rem; }
             .home-stat-label { font-size: 0.72rem; letter-spacing: 0.04em; }
-            .home-upcoming { order: 4; position: relative; left: auto; right: auto; bottom: auto; z-index: 2; max-width: none; margin: 14px 14px 4px; }
+            .home-features { order: 4; position: relative; inset: auto; z-index: 2; max-width: none; margin: 14px 14px 4px; gap: 10px; }
+            .home-upcoming { flex: 1 1 0; width: auto; }
+            .home-features .hu-meta { gap: 2px 8px; }
+            .home-features .hu-meta > span { overflow-wrap: anywhere; }
             .home-nav { order: 5; position: relative; z-index: 2; top: 0; flex: 1 1 auto; width: 100%; max-width: none; padding: 14px 12px 28px; background: #141a29; box-shadow: none; box-sizing: border-box; }
             .home-tabs { flex-direction: column; gap: 10px; }
             .home-tab { flex: none; justify-content: flex-start; padding: 14px 18px; border-left: none; border-bottom: none; border-radius: 12px; background: rgba(35, 65, 143, 0.45); border: 1px solid rgba(255, 255, 255, 0.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }

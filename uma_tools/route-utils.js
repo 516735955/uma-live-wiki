@@ -120,7 +120,7 @@
     if (!clean.startsWith(prefix + '/')) return false;
     const [area, group, id, section, unit, ...extra] = clean.slice(prefix.length + 1).split('/');
     if (extra.length || !area) return false;
-    if (area === 'links') return !group;
+    if (area === 'links' || area === 'games') return !group;
     if (area === 'news') return !id;
     if (area === 'events') return !id || id === 'sessions' && !!section && !unit;
     if (area === 'music') return !!sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]] &&
@@ -164,6 +164,7 @@
       return id && sessionId ? base + '/sessions/' + part(sessionId) : base;
     },
     songs: function (id, section) { return entity('/music/songs', id, section, sections.song, 'releases'); },
+    games: function () { return prefix + '/games'; },
     battle: function () { return prefix + '/music/battle'; },
     isBattlePath: isBattlePath,
     albums: function (id, section) { return entity('/music/albums', id, section, sections.album, 'tracks'); },

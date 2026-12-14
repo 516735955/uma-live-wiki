@@ -845,6 +845,8 @@ export function createRouting(deps) {
           seg[1] === "privacy" ? "legal-privacy" : "legal-terms";
       } else if (first === "links" && seg.length === 1) {
         deps.activeTab.value = "links";
+      } else if (first === "games" && seg.length === 1) {
+        deps.activeTab.value = "games";
       } else {
         reject();
       }

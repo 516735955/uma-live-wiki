@@ -13,6 +13,7 @@ const pages = {
   venues: "/uma_tools/frontend/views/venues.js",
   racing: "/uma_tools/frontend/views/racing.js",
   links: "/uma_tools/frontend/views/links.js",
+  games: "/uma_tools/frontend/views/games.js",
   "contribute-fix": "/uma_tools/frontend/views/contribute-fix.js",
   "contribute-contact": "/uma_tools/frontend/views/contribute-contact.js",
   "legal-privacy": "/uma_tools/frontend/views/legal-privacy.js",

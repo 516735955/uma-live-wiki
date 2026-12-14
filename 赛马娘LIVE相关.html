@@ -54,6 +54,7 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
 <link data-pages="horses racing characters" data-style="/uma_tools/frontend/styles/horses.css">
 <link rel="stylesheet" href="/uma_tools/music-components.css">
 <link data-pages="venues" data-style="/uma_tools/frontend/styles/venues.css">
+<link data-pages="games" data-style="/uma_tools/frontend/styles/games.css">
 <link data-pages="racing horses characters" data-style="/uma_tools/frontend/styles/racing.css">
 <!-- album directory bootstrap -->
 <script type="module" async src="/uma_tools/frontend/initial-request.js"></script>
@@ -120,12 +121,20 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
         <div class="home-hero" :class="{ 'home-hero-daring-tact': daringTactHeroActive }">
             <daring-tact-hero v-if="daringTactHeroActive" @open-character="navNavigate(daringTactHref())"></daring-tact-hero>
         </div>
-        <a v-if="nextUpcomingEvent && !daringTactHeroActive" class="home-upcoming" :href="nextUpcomingHref" @click="internalLink($event, openNextUpcoming)">
-            <span class="hu-badge">即将举办</span>
-            <span class="hu-title">{{ nextUpcomingEvent.title }}</span>
-            <span class="hu-meta"><span>{{ eventDateLabel(nextUpcomingEvent) }}</span><span v-if="nextUpcomingEvent.venue" class="hu-venue">{{ nextUpcomingEvent.venue }}</span></span>
-            <span class="hu-link">查看活动详情 →</span>
-        </a>
+        <div class="home-features">
+            <a v-if="nextUpcomingEvent && !daringTactHeroActive" class="home-upcoming" :href="nextUpcomingHref" @click="internalLink($event, openNextUpcoming)">
+                <span class="hu-badge">即将举办</span>
+                <span class="hu-title">{{ nextUpcomingEvent.title }}</span>
+                <span class="hu-meta"><span>{{ eventDateLabel(nextUpcomingEvent) }}</span><span v-if="nextUpcomingEvent.venue" class="hu-venue">{{ nextUpcomingEvent.venue }}</span></span>
+                <span class="hu-link">查看活动详情</span>
+            </a>
+            <a class="home-upcoming home-game" :href="routes.battle()">
+                <span class="hu-badge"><img src="/uma_tools/img/battle/mark.svg" alt="" width="16" height="16">在线游戏</span>
+                <span class="hu-title">托雷纳听音挑战</span>
+                <span class="hu-meta"><span>单人挑战</span><span>联机对战</span></span>
+                <span class="hu-link">进入游戏</span>
+            </a>
+        </div>
     </div>
 
     <header v-if="!home" class="sub-header">
@@ -235,6 +244,10 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
         <div id="tab-db-venues" v-if="activeTab==='database' && dbView==='venues'" class="tab-content active archive-surface">
             <venues-page></venues-page>
         </div>
+        <div id="tab-games" v-if="activeTab==='games'" class="tab-content active">
+            <games-page></games-page>
+        </div>
+
         <div id="tab-links" v-if="activeTab==='links'" class="tab-content active">
             <links-page></links-page>
         </div>

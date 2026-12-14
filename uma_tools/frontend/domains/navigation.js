@@ -228,6 +228,12 @@ export function createNavigation(deps) {
         { key: "other", label: "其他", path: deps.routes.other() },
       ],
     },
+    {
+      key: "games",
+      label: "游戏大厅",
+      icon: '<svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10c2 0 3 2 3.5 4l1.4 7c.6 3-2.2 4.1-4 2.4L15.5 16h-7l-2.4 2.4C4.3 20.1 1.5 19 2.1 16l1.4-7C4 7 5 5 7 5Z"/><path d="M6 10.5h4m-2-2v4m7-1h.1m2.4-2h.1"/></svg>',
+      path: deps.routes.games(),
+    },
   ];
 
   const historyKindOptions = [
@@ -840,7 +846,7 @@ export function createNavigation(deps) {
                 other:
                   deps.otherSection.value === "horses" ? "原型马" : "资料库",
               }[dbView.value]
-            : { news: "新闻", live: "活动", links: "友情链接" }[activeTab.value];
+            : { news: "新闻", live: "活动", links: "友情链接", games: "游戏大厅" }[activeTab.value];
         return home.value
           ? "赛马娘演出综合站"
           : [entity || directory, entity && section, "赛马娘演出综合站"]

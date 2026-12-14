@@ -1,0 +1,121 @@
+.games-hall {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: clamp(14px,2vw,24px);
+}
+.games-hall h1 {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: clamp(24px,2.3vw,34px);
+    line-height: 1.3;
+    font-weight: 900;
+}
+.games-feature {
+    position: relative;
+    isolation: isolate;
+    grid-column: 1/-1;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: clamp(32px,5vw,76px);
+    background: #10233e;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 14px 32px rgba(15,34,69,.16);
+}
+.games-feature::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(100deg,#091731 2%,rgba(11,32,67,.89) 30%,rgba(9,39,71,.32) 84%),
+                linear-gradient(0deg,#11214090,transparent),
+                url('/uma_tools/img/battle-stage.webp') center 55% / cover;
+    transition: transform .65s var(--ui-ease);
+}
+.games-copy h2 {
+    font-size: clamp(32px,4vw,58px);
+    font-weight: 900;
+    letter-spacing: .02em;
+    line-height: 1.45;
+    margin: 0;
+}
+.games-copy p {
+    font-size: clamp(16px,1.4vw,20px);
+    font-weight: 500;
+    margin: 18px 0 32px;
+    color: #e1edff;
+    line-height: 1.75;
+}
+.games-enter {
+    display: inline-grid;
+    place-items: center;
+    min-height: 52px;
+    border-radius: 14px;
+    padding: 0 42px;
+    font-size: 18px;
+    font-weight: 850;
+    color: #092c38;
+    background: linear-gradient(112deg,#7ee9ce,#a4f2ff);
+    box-shadow: 0 6px 24px #44c6df38;
+    transition: transform .24s var(--ui-ease);
+}
+.games-sound {
+    flex: none;
+    width: 47%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: #b3fff5;
+}
+.games-sound svg {
+    position: absolute;
+    width: 100%;
+    filter: drop-shadow(0 0 10px #0e6c94);
+}
+.games-sound span {
+    display: grid;
+    place-items: center;
+    width: 32%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(150deg,#f9ffff,#b4f4f0);
+    box-shadow: 0 0 0 12px #c2fff333, 0 0 0 32px #bcfff21f, 0 0 90px #52e4f2a1;
+}
+.games-sound img { width: 64%; }
+.games-reserved {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: clamp(110px,11vw,158px);
+    color: var(--ink-3,#607395);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    border: 1px dashed var(--hairline-strong,#bbc8df);
+    border-radius: 20px;
+    background: var(--surface-panel,rgba(255,255,255,.6));
+}
+.games-reserved svg { width: 32px; opacity: .7; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .games-feature:hover::before { transform: scale(1.04); }
+    .games-feature:hover .games-enter { transform: translateY(-3px); }
+}
+@media (max-width: 700px) {
+    .games-feature { flex-direction: column; padding: 28px 18px 22px; border-radius: 20px; }
+    .games-feature::before {
+        background: linear-gradient(0deg,#091731 4%,#0b2043ee 36%,#0b345e42 100%),
+                    url('/uma_tools/img/battle-stage.webp') center top / cover;
+    }
+    .games-sound { width: min(92%,360px); margin: 20px 0 42px; }
+    .games-copy { width: 100%; text-align: center; }
+    .games-copy h2 { font-size: clamp(28px,8vw,36px); }
+    .games-copy p { margin: 12px 0 22px; line-height: 1.6; }
+    .games-enter { display: grid; }
+    .games-reserved { flex-direction: column; gap: 8px; font-size: 16px; border-radius: 16px; }
+    .games-reserved svg { width: 26px; }
+}
