@@ -74,7 +74,7 @@ function commonWindows(rows, seconds, minimum) {
   const events = new Map();
   for (const row of rows) {
     const merged = [];
-    for (const [begin, end] of row.activeSegments || []) {
+    for (const [begin, end] of [...(row.activeSegments || [])].sort((a,b) => a[0]-b[0])) {
       const stop = Number.isFinite(row.durationSec) ? Math.min(end, row.durationSec) : end;
       const first = Math.ceil(begin * 1000) + edgeMs;
       const last = Math.floor(stop * 1000) - requiredMs - edgeMs;
@@ -92,15 +92,18 @@ function commonWindows(rows, seconds, minimum) {
     }
   }
   const points = [...events.keys()].sort((a, b) => a - b);
-  const active = new Set();
+  const active = new Map();
   const windows = [];
   for (let index = 0; index + 1 < points.length; index++) {
     const point = points[index];
     const event = events.get(point);
-    for (const id of event.end) active.delete(id);
-    for (const id of event.start) active.add(id);
+    for (const id of event.end) {
+      if (active.get(id) > 1) active.set(id, active.get(id) - 1);
+      else active.delete(id);
+    }
+    for (const id of event.start) active.set(id, (active.get(id) || 0) + 1);
     const next = points[index + 1];
-    if (next > point && active.size >= minimum) windows.push({ start: point, end: next, ids: [...active] });
+    if (next > point && active.size >= minimum) windows.push({ start: point, end: next, ids: [...active.keys()] });
   }
   return windows;
 }
@@ -109,13 +112,15 @@ const deckIndexes = new WeakMap();
 function createDeck(rows, config, extraAnswers = []) {
   if (!deckIndexes.has(rows)) deckIndexes.set(rows, new Map());
   const variants = deckIndexes.get(rows);
-  const variant = [config.mode, config.play, config.answerMode, config.timeLimit].join(':');
+  const variant = [config.mode, config.mode === 'chara-solo' && config.play === 'race', config.answerMode, config.timeLimit].join(':');
   if (!variants.has(variant)) variants.set(variant, indexDeck(rows, config));
-  const { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, works, roleCounts } = variants.get(variant);
+  const { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, works, roleCounts, clips } = variants.get(variant);
   const answers = [...new Map([...extraAnswers, ...base].map(a => [a.id, a])).values()];
   if (answers.length < (config.answerMode === 'choice' ? 4 : need)) fail(409, 'pool_unavailable');
   const recent = [];
   let bag = [], previous;
+  const swaps = new Map();
+  let remaining = 0;
   return draw;
 
   function indexDeck(rows, config) {
@@ -156,7 +161,8 @@ function createDeck(rows, config, extraAnswers = []) {
       } else variants.set(row.source?.file || row.id, row);
     }
     for (const [key, byId] of works) works.set(key,[...byId.values()]);
-    return { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, works, roleCounts };
+    const clips = config.mode === 'chara-voice' && config.answerMode === 'blind' ? [...works.values()].flat() : null;
+    return { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, works, roleCounts, clips };
   }
 
   function candidatesFor(rows, count) {
@@ -171,8 +177,12 @@ function createDeck(rows, config, extraAnswers = []) {
     let first, selected, candidates, picked, work;
     const visible = config.answerMode === 'choice' ? 4 : need;
     if (config.mode === 'chara-voice' && config.answerMode === 'blind') {
-      if (!bag.length) bag = shuffle([...works.values()].flat());
-      first = bag.pop();
+      // Draw from a shared library without copying or shuffling every recording at start.
+      if (!remaining) remaining = clips.length;
+      const index = randomInt(remaining--);
+      first = clips[swaps.get(index) ?? index];
+      if (index !== remaining) swaps.set(index, swaps.get(remaining) ?? remaining);
+      swaps.delete(remaining);
       picked = candidates = [first];
     } else if (config.mode === 'chara-voice') {
       const roles = candidatesFor([...works.keys()].map(id=>({id})),visible);
@@ -197,7 +207,18 @@ function createDeck(rows, config, extraAnswers = []) {
       const versions = works.get(work);
       first = versions[randomInt(versions.length)];
       selected = pickWindow(windowsByGroup.get(groupKey(first)) || []);
-      candidates = selected ? candidatesFor(groupOf(first).filter(row => selected.ids.includes(row.id)),visible) : [first];
+      if (selected) {
+        const at = Math.round(selected.startSec * 1000);
+        const roles = new Map();
+        for (const row of groupOf(first)) {
+          if (roles.has(row.id) || !selected.ids.includes(row.id)) continue;
+          const fits = row.activeSegments.some(([begin,end]) =>
+            Math.ceil(begin * 1000) + edgeMs <= at &&
+            Math.floor(Math.min(end, row.durationSec ?? end) * 1000) - edgeMs >= at + soloLead(config.timeLimit) * 1000);
+          if (fits) roles.set(row.id, row);
+        }
+        candidates = candidatesFor([...roles.values()],visible);
+      } else candidates = [first];
       picked = shuffle(candidates).slice(0,need);
       first = picked[0];
     }
@@ -341,8 +362,10 @@ function createGuard({ now, audit }) {
 
   function prepared(round) {
     if (!round || round.consumed || round.issuedAt !== null) return false;
-    return round.question.picked.length > 0 && round.question.picked.every((_, index) =>
-      capabilities.get(round.capabilities.get(index))?.prefetched);
+    return round.question.picked.length > 0 && round.question.picked.every((_, index) => {
+      const grant = capabilities.get(round.capabilities.get(index));
+      return grant?.prefetched && grant.expires > now();
+    });
   }
 
   function activatePrepared(round, at) {

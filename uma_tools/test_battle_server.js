@@ -228,6 +228,17 @@ async function testRoutesAndPools(recordedSongs) {
   assert.equal(plain.headers.get('content-encoding'), null);
   assert.equal(await plain.text(), 'glTF');
   assert.notEqual(plain.headers.get('etag'), model.headers.get('etag'));
+  const head = await client().raw(modelUrl, {method: 'HEAD', headers: {'Accept-Encoding':'identity'}});
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get('set-cookie'), null);
+  assert.equal(head.headers.get('content-length'), '4');
+  const weak = await who.raw(modelUrl, {headers:{
+    'Accept-Encoding':'identity', 'If-None-Match':'"old", W/' + plain.headers.get('etag'),
+  }});
+  assert.equal(weak.status, 304);
+  const changed = await who.raw(modelUrl, {headers:{Range:'bytes=0-1','If-Range':'"old"'}});
+  assert.equal(changed.status, 200);
+  assert.equal(await changed.text(), 'glTF');
   const unchanged = await who.raw(modelUrl, { headers: { 'Accept-Encoding': 'gzip', 'If-None-Match': model.headers.get('etag') } });
   assert.equal(unchanged.status, 304);
   const partial = await who.raw(modelUrl, { headers: { Range: 'bytes=0-1', 'Accept-Encoding': 'gzip' } });
@@ -372,6 +383,15 @@ async function testRoutesAndPools(recordedSongs) {
 }
 
 function testSoloSeekWindows() {
+  const duplicate = [
+    { id: 'a', activeSegments: [[0, 6]] },
+    { id: 'a', activeSegments: [[13, 30], [0, 10]] },
+    { id: 'b', activeSegments: [[0, 30]], durationSec: 21 },
+  ];
+  const windows = commonWindows(duplicate, 2, 2);
+  assert.ok(windows.some(w => w.start < 6000 && w.end > 6000));
+  assert.ok(windows.some(w => w.start > 13000));
+  assert.ok(windows.every(w => w.end <= 19001 && new Set(w.ids).size === 2));
   // Never Looking Back: a vocal fades before a long break and the MP3
   // container reports a further 24 ms after the last decoded sample.
   const rows = [13.826, 14.055, 13.46, 13.84].map((begin, index) => ({
@@ -719,6 +739,10 @@ function testSharedReadyAnchor() {
   const answer = guard.submit(solo, { questionId: question.id, roundNonce: 2, answers: ['c1'] }, soloOwner);
   assert.equal(answer.correct, true);
   assert.equal(answer.elapsedMs, 700);
+  const expired = guard.issue(question, config, soloOwner, 3, true);
+  guard.claim(expired.public.audioToken, soloOwner, { prefetch:true }).onFirstByte();
+  at += 121_000;
+  assert.equal(guard.prepared(expired), false);
 }
 
 async function openSse(who, code, id, route) {
@@ -1069,6 +1093,14 @@ async function testSlicing() {
   if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status !== 0) return;
   const file = path.join(assets, 'slice.wav');
   execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=20', file]);
+  const { sliceAudio } = require('./battle-audio-slice');
+  const input = { file, speech: true, revision: 'a' };
+  const range = { startSec: 1, durationSec: 2 };
+  const clip = sliceAudio(input, null, range);
+  assert.equal(sliceAudio(input, null, range), clip);
+  assert.equal((await clip).toString('ascii', 0, 4), 'fLaC');
+  assert.notEqual(sliceAudio({ ...input, revision:'b' }, null, range), clip);
+  assert.ok(!await sliceAudio(input, null, { ...range, startSec: 30 }));
   const filename = path.join(manifests, 'song_pool.json');
   const original = fs.readFileSync(filename);
   const who = client();
@@ -1172,6 +1204,31 @@ async function checkSignedInAccount(who, auth) {
 }
 
 async function testAlgorithms() {
+  const { BattleApiClient } = await import('./frontend/battle/api-client.js');
+  const streams = [];
+  class Stream extends EventTarget {
+    constructor() { super(); streams.push(this); }
+    close() {}
+  }
+  const api = new BattleApiClient({
+    EventSourceClass: Stream, fetcher: async () => Response.json({version:1}),
+  });
+  let received = 0, removed = 0;
+  const stop = api.subscribeRoom({room:'TEST01', onRemoved: () => removed++,
+    onState() { if (++received === 1) throw new Error('retry snapshot'); }});
+  try {
+    streams[0].dispatchEvent(new MessageEvent('room', {data:'{"version":1}'}));
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(received, 2);
+    streams[0].dispatchEvent(new Event('removed'));
+    assert.equal(removed, 0);
+  } finally { stop(); }
+  const clips = Array.from({length:20}, (_, i) => ({
+    id:'c' + i%4, label:'v' + i, durationSec:15, firstAudibleSec:1, source:{file:'clip' + i},
+  }));
+  const draw = createDeck(clips, {mode:'chara-voice',answerMode:'blind',timeLimit:5,play:'standard'});
+  for (let cycle=0; cycle<3; cycle++)
+    assert.equal(new Set(clips.map(() => draw().picked[0].source.file)).size, clips.length);
   global.Vue = vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'vendor/vue.global.prod.js'), 'utf8') + '\nVue');
   const { rateListening, personalRating, careerValue, careerLevels, ratingLevels, evaluateAchievements, recordVoiceConfusion, recordListeningRound } =
     await import('./frontend/battle/rating-and-achievements.js');
@@ -1484,7 +1541,35 @@ function testNativeStorage() {
   assert.deepEqual(reader.leaderboard(config, 2).map(row => row.account_id), ['1', '3']);
   assert.equal(reader.scoreForRun('guest'), null);
   assert.deepEqual(reader.profile('1').best, { score: 80 });
+  const other = createStore(dataDir, { runtimeDir });
+  const api = require('./battle-records').records(reader, {});
+  const owner = { accountId: '1', account: { nickname:'本人' } };
+  assert.equal(api.mine(owner).result, null);
+  assert.equal(reader.leaderboard(config, -1)[0].score, 980);
+  other.addScore('new', config, { ...row, score: 1000 });
+  other.archive('1', { kind:'solo', runId:'new', ranked:true, finishedAt:now, config,
+    correct:10, played:10, rounds:[{ index:1 }] });
+  other.syncProfile('1', p => { p.stats.card = {runId:'new'}; return p; });
+  assert.equal(reader.leaderboard(config, -1)[0].score, 1000);
+  assert.equal(api.mine(owner).result.score, 1000);
+  owner.account.nickname = '改名';
+  assert.equal(api.mine(owner).nickname, '改名');
+  assert.equal(reader.matchSummary('1', 'new').rounds, undefined);
+  assert.equal(reader.matches('1', 0, 'new').rounds.length, 1);
+  other.close();
   reader.close();
+
+  const legacy = path.join(dataDir, 'legacy');
+  fs.mkdirSync(legacy, { recursive:true });
+  fs.writeFileSync(path.join(legacy, 'battle_runtime.json'), JSON.stringify({
+    scores: [], profiles: {}, matches: { '1': { old: { kind:'room', runId:'old', finishedAt: now, rounds:[{index:1}] } } },
+  }));
+  for (let i=0; i<2; i++) {
+    const migrated = createStore(dataDir, { runtimeDir: legacy });
+    assert.equal(migrated.matches('1', 0, 'old').rounds.length, 1);
+    assert.equal(migrated.matches('1', 0).length, 1);
+    migrated.close();
+  }
 }
 
 (async () => {

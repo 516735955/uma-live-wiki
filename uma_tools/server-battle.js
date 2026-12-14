@@ -12,11 +12,15 @@ const { sliceAudio, sendSlice } = require('./battle-audio-slice');
 const bodyLimit = 64 * 1024;
 const modelRepresentations = new Map();
 const modelInFlight = new Map();
+const modelCacheLimit = 48 * 1024 * 1024;
+let cachedBytes = 0;
 const compressGzip = promisify(zlib.gzip);
 const compressBrotli = promisify(zlib.brotliCompress);
 const decompressBrotli = promisify(zlib.brotliDecompress);
 const runLifetime = 30 * 60_000;
 const messages = {
+  media_not_ready: '音频尚未准备好，请稍后重试',
+  storage_busy: '战绩保存繁忙，请稍后重试', sqlite_unavailable: '战绩存储暂不可用',
   invalid_config: '比赛设置无效', invalid_filters: '筛选条件无效', pool_unavailable: '当前题库不足',
   rate_limited: '操作过于频繁，请稍后重试',
   invalid_audio_token: '试听已过期', expired_audio_token: '试听已过期',
@@ -110,18 +114,17 @@ function modelEncoding(header) {
   return gzip > 0 ? 'gzip' : '';
 }
 
-async function compressedModel(asset, encoding) {
-  const key = [asset.file, asset.size, asset.mtimeMs, encoding].join(':');
+async function compressedModel(asset, encoding, key) {
   if (modelRepresentations.has(key)) return modelRepresentations.get(key);
   if (modelInFlight.has(key)) return modelInFlight.get(key);
   const pending = fs.promises.readFile(asset.file).then(async buffer => {
     if (encoding === 'br' && asset.file.endsWith('.stage.glb')) {
       try {
         const sidecar = asset.file + '.br';
-        const [sidecarStat, compressed] = await Promise.all([
-          fs.promises.stat(sidecar), fs.promises.readFile(sidecar),
-        ]);
-        if (sidecarStat.isFile() && sidecarStat.size > 0 && sidecarStat.mtimeMs >= asset.mtimeMs) {
+        const sidecarStat = await fs.promises.stat(sidecar);
+        if (sidecarStat.isFile() && sidecarStat.size > 0 && sidecarStat.size <= buffer.length &&
+            sidecarStat.mtimeMs >= asset.mtimeMs) {
+          const compressed = await fs.promises.readFile(sidecar);
           const decoded = await decompressBrotli(compressed, { maxOutputLength: buffer.length });
           if (decoded.equals(buffer)) return compressed;
         }
@@ -138,9 +141,21 @@ async function compressedModel(asset, encoding) {
   try {
     const result = await pending;
     modelRepresentations.set(key, result);
-    if (modelRepresentations.size > 24) modelRepresentations.delete(modelRepresentations.keys().next().value);
+    cachedBytes += result.buffer.length;
+    while (modelRepresentations.size > 24 || cachedBytes > modelCacheLimit) {
+      const oldest = modelRepresentations.keys().next().value;
+      cachedBytes -= modelRepresentations.get(oldest).buffer.length;
+      modelRepresentations.delete(oldest);
+    }
     return result;
   } finally { modelInFlight.delete(key); }
+}
+
+function matchesTag(header, tag) {
+  return header && header.split(',').some(value => {
+    const token = value.trim();
+    return token === '*' || token.replace(/^W\//, '') === tag;
+  });
 }
 
 function serveAsset(req, res, asset, onFirstByte, options = {}) {
@@ -148,20 +163,23 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
   const { file, size, type } = asset;
   const headers = { 'Content-Type': type, 'Cache-Control': options.cacheControl || 'private, no-store', 'Accept-Ranges': 'bytes',
     'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' };
-  const encoding = options.compress && !req.headers.range ? modelEncoding(req.headers['accept-encoding']) : '';
-  const etag = options.etag && !encoding && asset.mtimeMs
-    ? '"' + asset.size.toString(16) + '-' + Math.round(asset.mtimeMs).toString(16) + '-identity"' : '';
+  let encoding = options.compress && !req.headers.range ? modelEncoding(req.headers['accept-encoding']) : '';
+  const key = [asset.file, asset.revision, encoding].join(':');
+  // Stream large or excess cold misses directly instead of retaining one buffer per player.
+  if (encoding && !modelRepresentations.has(key) && !modelInFlight.has(key) &&
+      (asset.size > 16 * 1024 * 1024 || modelInFlight.size >= 4)) encoding = '';
+  const etag = options.etag && !encoding ? '"' + asset.revision + '-identity"' : '';
   if (etag) headers.ETag = etag;
   if (options.compress) headers.Vary = 'Accept-Encoding';
-  if (etag && req.headers['if-none-match'] === etag) {
+  if (etag && matchesTag(req.headers['if-none-match'], etag)) {
     res.writeHead(304, headers);
     return res.end();
   }
   let start = 0;
   let end = size - 1;
-  const range = req.headers.range;
+  const range = !req.headers['if-range'] || req.headers['if-range'] === etag ? req.headers.range : null;
   if (range) {
-    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(range);
     if (match?.[1]) {
       start = Number(match[1]);
       if (match[2]) end = Math.min(end, Number(match[2]));
@@ -176,9 +194,10 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
   }
   if (encoding) {
     headers['Content-Encoding'] = encoding;
-    return compressedModel(asset, encoding).then(({ buffer, etag: encodedTag }) => {
+    return compressedModel(asset, encoding, key).then(({ buffer, etag: encodedTag }) => {
+      if (res.destroyed) return;
       headers.ETag = encodedTag;
-      if (req.headers['if-none-match'] === encodedTag) {
+      if (matchesTag(req.headers['if-none-match'], encodedTag)) {
         res.writeHead(304, headers);
         return res.end();
       }
@@ -197,7 +216,12 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
   const source = fs.createReadStream(file, { start, end });
   res.once('close', () => source.destroy());
   source.once('error', () => {
-    if (!res.headersSent && !res.destroyed) json(res, 404, { error: 'audio_unavailable', message: messages.audio_unavailable });
+    if (res.destroyed) return;
+    if (res.headersSent) res.destroy();
+    else json(res, 404, { error: 'audio_unavailable', message: messages.audio_unavailable });
+  });
+  source.once('end', () => {
+    if (source.bytesRead !== end - start + 1 && !res.destroyed) res.destroy();
   });
   source.once('open', () => {
     if (res.destroyed) return source.destroy();
@@ -219,6 +243,29 @@ function createService(options) {
     if (!require('./display-name').validName(input.nickname) || options.nameTaken?.(input.nickname)) fail(409, 'nickname_unavailable');
   }
   const runs = new Map();
+  const byGuest = new Map(), byNetwork = new Map();
+  function trackRun(run, active) {
+    if (run.practice) return;
+    for (const [index, key] of [[byGuest, run.owner.key], [byNetwork, run.owner.ip]]) {
+      if (active) {
+        if (!index.has(key)) index.set(key, new Set());
+        index.get(key).add(run);
+      } else {
+        const group = index.get(key);
+        if (group?.delete(run) && !group.size) index.delete(key);
+      }
+    }
+  }
+  function reapRuns(underPressure = false) {
+    const cutoff = now() - runLifetime;
+    for (const [id, run] of runs) {
+      if (run.touchedAt >= cutoff && !(underPressure && (run.abandoned || run.dismissed))) continue;
+      trackRun(run, false);
+      guard.revoke(run.round);
+      guard.revoke(run.prefetch);
+      runs.delete(id);
+    }
+  }
 
   // Refresh only unopened media. Keep the selected recording, window and nonce.
   function refreshPending(round) {
@@ -251,6 +298,7 @@ function createService(options) {
   }
 
   function complete(run) {
+    trackRun(run, false);
     guard.revoke(run.prefetch);
     run.prefetch = null;
     run.deck = null;
@@ -260,21 +308,27 @@ function createService(options) {
   }
 
   function startSolo(input, owner) {
+    if (runs.size >= 3000) reapRuns(true);
     if (guard.limited('solo-create:' + owner.ip, 40, 60_000) || runs.size >= 3000) fail(429, 'rate_limited');
     const config = configFrom(input);
+    if (config.play === 'race' && config.mode !== 'chara-solo') fail(400, 'invalid_config');
     if (config.count === 50 && config.play !== 'challenge') fail(400, 'invalid_config');
     const extra = config.mode === 'song' ? [] : store.umaAnswers();
     const deck = createDeck(store.pool(config), config, extra);
     const practice = config.timeLimit === 0;
-    const running = practice ? [] : [...runs.values()].filter(run => !run.practice && !run.done && now() - run.touchedAt <= runLifetime);
-    const old = running.find(run => run.owner.key === owner.key);
+    const cutoff = now() - runLifetime;
+    const old = !practice && [...(byGuest.get(owner.key) || [])].find(run => run.touchedAt >= cutoff);
     if (old) {
       old.reason = '存在同时进行的对局';
       guard.flag(owner, 'parallel_session', {}, old);
     }
-    const sameNetwork = new Set(running.filter(run => run.owner.ip === owner.ip).map(run => run.owner.key)).size;
     const eligible = Boolean(owner.accountId) && !practice && !old;
-    const ranked = eligible && sameNetwork < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
+    const network = new Set();
+    if (eligible) for (const other of byNetwork.get(owner.ip) || []) {
+      if (other.touchedAt >= cutoff) network.add(other.owner.key);
+      if (network.size === 4) break;
+    }
+    const ranked = eligible && network.size < 4 && !guard.limited('ranked-start:' + owner.ip, 12, 60_000);
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
       name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now() };
@@ -284,12 +338,14 @@ function createService(options) {
     if (owner.accountId && !practice) run.beforeAwards = archive.honors(store.profile(owner.accountId));
     next(run);
     runs.set(run.id, run);
+    trackRun(run, true);
     return runView(run);
   }
 
-  function soloRun(input, owner) {
+  function soloRun(input, owner, live = false) {
     const run = runs.get(input.runId);
     if (!run || run.owner.key !== owner.key || now() - run.touchedAt > runLifetime) fail(404, 'run_not_found');
+    if (live && run.done) fail(409, 'stale_round');
     if (!run.recorded && owner.accountId !== run.owner.accountId) { run.ranked = false; run.switched = true; }
     run.touchedAt = now();
     return run;
@@ -301,10 +357,11 @@ function createService(options) {
       if (run.done) recordScore(run);
       return { ...runView(run), replayed: true, lastResult: run.lastAnswer.result ?? run.lastResult };
     }
+    if (run.done) fail(409, 'stale_round');
     if (run.round.issuedAt === null || run.round.issuedAt > now()) fail(409, 'round_not_running');
     const { id, correct } = run.round.question;
     const result = guard.submit(run.round, input, owner, run, row => {
-      if (!run.practice && owner.accountId && run.owner.accountId === owner.accountId && !row.rejection) {
+      if (!run.practice && !run.switched && owner.accountId && run.owner.accountId === owner.accountId && !row.rejection) {
         const started = performance.now();
         store.syncProfile(owner.accountId, profile => require('./battle-profile').recordRound(profile, id, { ...row, expected: correct }, run.config));
         if (timing) timing.profile = performance.now() - started;
@@ -343,7 +400,7 @@ function createService(options) {
         ...(revealedDetail?.okeToken ? { okeToken: revealedDetail.okeToken } : {}) } : {}),
       ...(result.rejection ? { message: messages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
-    if (!run.practice && owner.accountId) (run.clips ??= []).push(archive.clipFor(run.round.question, run.config.mode));
+    if (!run.practice && !run.switched && owner.accountId) (run.clips ??= []).push(archive.clipFor(run.round.question, run.config.mode));
     (run.history ??= []).push({ ...run.lastResult, index: run.played, options: run.round.question.options?.map(({ id, label }) => ({ id, label })) });
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
@@ -371,11 +428,11 @@ function createService(options) {
       run.round = refreshPending(run.round);
       run.prefetch = refreshPending(run.prefetch);
     }
-    return { ...runView(run), history: input.pulse ? undefined : run.history || [], serverTime: now() };
+    return { ...runView(run), history: input.pulse === '1' ? undefined : run.history || [], serverTime: now() };
   }
 
   function readySolo(input, owner) {
-    const run = soloRun(input, owner);
+    const run = soloRun(input, owner, true);
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
     // Leave time for the ready acknowledgement and Web Audio scheduling.
     if (!run.practice && run.round.issuedAt === null) guard.activatePrepared(run.round, now() + 150);
@@ -383,7 +440,7 @@ function createService(options) {
   }
 
   function skipSolo(input, owner) {
-    const run = soloRun(input, owner);
+    const run = soloRun(input, owner, true);
     if (run.lastSkip && run.lastSkip.questionId === input.questionId && run.lastSkip.roundNonce === input.roundNonce) {
       return runView(run);
     }
@@ -440,6 +497,18 @@ function createService(options) {
   }
 
   let compactCatalog;
+  let roomDirectory;
+  function sendRooms(res, owner) {
+    const items = rooms.list();
+    if (roomDirectory?.items !== items) {
+      roomDirectory = { items, prefix: Buffer.from('{"rooms":' + JSON.stringify(items) + ',"recovery":') };
+    }
+    const tail = Buffer.from(JSON.stringify(rooms.recovery(owner)) + '}');
+    res.writeHead(200, { 'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store',
+      'Content-Length':roomDirectory.prefix.length + tail.length });
+    res.write(roomDirectory.prefix);
+    res.end(tail);
+  }
   function sendLobby(res, owner) {
     const data=store.bootstrap({compact:true,deferVoice:true});
     if (compactCatalog?.data!==data) {
@@ -460,10 +529,11 @@ function createService(options) {
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     'solo/state': stateSolo,
-    rooms: (_,owner) => ({ rooms: rooms.list(), recovery:rooms.recovery(owner) }),
     room: (input, owner) => rooms.get(input.room, owner, input.compact==='1'),
     leaderboard(input, owner) {
-      if (input.mode==='overall') return records.ranking(store.careers(),String(owner.accountId),0,30,{mode:'overall'});
+      const limit = Math.min(30, Math.max(1, parseInt(input.limit, 10) || 30));
+      const offset = Math.max(0,parseInt(input.offset,10) || 0);
+      if (input.mode==='overall') return records.ranking(store.careers(),String(owner.accountId),offset,limit,{mode:'overall'});
       let filters;
       if (input.filters) {
         try { filters = JSON.parse(input.filters); } catch { fail(400, 'invalid_filters'); }
@@ -473,8 +543,6 @@ function createService(options) {
         count: input.count === undefined ? undefined : Number(input.count),
         lives: input.lives === undefined ? undefined : Number(input.lives),
       });
-      const limit = Math.min(30, Math.max(1, parseInt(input.limit, 10) || 30));
-      const offset = Math.max(0,parseInt(input.offset,10) || 0);
       return records.ranking(store.leaderboard(config, -1), String(owner.accountId), offset, limit, config);
     },
   };
@@ -496,12 +564,13 @@ function createService(options) {
     },
     card: records.save,
     'nickname/check': (input, owner) => { validateGuest(input, owner); return { ok: true }; },
-    'history/replay': (input, owner) => {
+    'history/replay': async (input, owner) => {
       if (!owner.accountId) fail(401,'account_required');
       if (guard.limited('replay:'+owner.key,120,60000)) fail(429,'rate_limited');
       const match = store.matches(owner.accountId,0,String(input.runId));
       const row = match?.rounds?.find(r=>r.index===input.round);
       if (!row?.clip) fail(404,'audio_unavailable');
+      if (match.config.mode === 'chara-voice') await store.prepareVoice();
       const question = store.rebuild(match.config,row);
       const round = {question,config:match.config,owner,consumed:true,nonce:row.index};
       return guard.replay(round,{questionId:question.id,roundNonce:row.index});
@@ -519,7 +588,7 @@ function createService(options) {
       if (input.accountId != null && String(input.accountId) !== owner.accountId) fail(409, 'account_required');
       return { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) };
     },
-    'stream/token': (input, owner) => input.room ? rooms.renew(input, owner) : guard.renew(soloRun(input, owner).round, input),
+    'stream/token': (input, owner) => input.room ? rooms.renew(input, owner) : guard.renew(soloRun(input, owner, true).round, input),
   };
 
   async function handle(req, res, urlPath, params) {
@@ -533,15 +602,24 @@ function createService(options) {
       catch { fail(403, 'cross_site_request'); }
       if (req.headers['sec-fetch-site'] === 'cross-site' ||
           (req.headers.origin && origin?.host !== req.headers.host)) fail(403, 'cross_site_request');
-      const owner = await clientContext(req, res, options.resolveAccount);
-      if (req.method === 'GET') {
+      // Parallel asset preloads must not race bootstrap to set the guest identity.
+      const publicAsset = endpoint === 'model' || endpoint === 'portrait' || endpoint.startsWith('stage/');
+      if (publicAsset && (req.method === 'GET' || req.method === 'HEAD')) {
         if (endpoint === 'portrait') return serveAsset(req, res, store.portrait(params.get('id')), null, {
           cacheControl:'public, max-age=3600', etag:true,
         });
         if (endpoint === 'model') return serveAsset(req, res, store.model(params.get('id'), params.get('stage') === '1'), null, {
           cacheControl: 'private, max-age=0, stale-while-revalidate=86400', etag: true, compress: true,
         });
-        if (endpoint.startsWith('stage/')) return serveAsset(req, res, store.stageAsset(endpoint.slice('stage/'.length)));
+        const asset = store.stageAsset(endpoint.slice('stage/'.length));
+        return serveAsset(req, res, asset, null, {
+          cacheControl: asset && params.get('v') === asset.revision ? 'private, max-age=86400' : 'private, no-cache',
+          etag: true,
+        });
+      }
+      const owner = await clientContext(req, res, options.resolveAccount);
+      if (req.method === 'GET') {
+        if (endpoint === 'rooms') return sendRooms(res, owner);
         if (endpoint === 'stream' || audioToken) {
           const grant = guard.claim(audioToken ?? params.get('tok'), owner, {
             prefetch: params.get('prefetch') === '1', play: params.get('play') === '1', buffered: params.get('buffered') === '1',
@@ -555,7 +633,7 @@ function createService(options) {
           const trySlice = grant.playToEnd || req.headers.range ? undefined : input => sliceAudio(input, res, grant);
           const sliced = bytes => sendSlice(res, bytes, grant.startSec, grant.onFirstByte);
           const asset = assetPath(store.assetsDir, grant.source.file);
-          const bytes = asset && await trySlice?.({ file: asset.file, speech: grant.source.file.startsWith('voice/') });
+          const bytes = asset && await trySlice?.({ file: asset.file, revision: asset.revision, speech: grant.source.file.startsWith('voice/') });
           if (res.destroyed) return;
           return bytes ? sliced(bytes) : serveAsset(req, res, asset, grant.onFirstByte);
         }
@@ -582,7 +660,8 @@ function createService(options) {
         }
         if (!res.destroyed) {
           const timing = postEndpoint === 'solo/answer' ? {start:performance.now(),profile:0} : null;
-          const result = post[postEndpoint](input, owner, timing);
+          const result = await post[postEndpoint](input, owner, timing);
+          if (res.destroyed) return;
           if (timing) res.setHeader('Server-Timing',
             'answer;dur=' + (performance.now()-timing.start).toFixed(2) + ', profile;dur=' + timing.profile.toFixed(2));
           if (options.release && ['rooms/create', 'rooms/practice', 'rooms/join'].includes(endpoint)) {
@@ -594,8 +673,10 @@ function createService(options) {
         }
         return;
       }
-      const methods = Object.hasOwn(post, postEndpoint) ? 'POST' :
-        audioToken || Object.hasOwn(get, endpoint) || ['model', 'portrait', 'stream', 'rooms/stream', 'room/stream'].includes(endpoint) ? 'GET' : null;
+      const methods = publicAsset ? 'GET, HEAD' : [
+        (audioToken || Object.hasOwn(get, endpoint) || ['rooms','voice-summary','stream','rooms/stream','room/stream'].includes(endpoint)) && 'GET',
+        Object.hasOwn(post, postEndpoint) && 'POST',
+      ].filter(Boolean).join(', ');
       if (methods) return json(res, 405, { error: 'method_not_allowed', message: messages.method_not_allowed }, { Allow: methods });
       fail(404, 'unknown_endpoint');
     } catch (error) {
@@ -615,12 +696,7 @@ function createService(options) {
     rooms.tick(++ticks % 60 === 0);
     if (ticks % 60 !== 0) return;
     guard.sweep();
-    for (const [id, run] of runs) {
-      if (now() - run.touchedAt <= runLifetime) continue;
-      guard.revoke(run.round);
-      guard.revoke(run.prefetch);
-      runs.delete(id);
-    }
+    reapRuns();
   }, 250);
   timer.unref();
   return {

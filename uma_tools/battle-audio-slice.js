@@ -1,16 +1,31 @@
 const { spawn } = require('node:child_process');
 
 const maxSlicers = 8;
+const queue = [];
 let active = 0;
 let available = true;
 
 // Per-clip work is shared; each listener still has a separate token and acknowledgement.
 const cuts = new Map();
 function sliceAudio(input, res, grant) {
+  if (!available || res?.destroyed) return null;
   if (!input.file) return encode(input,res,grant);
-  const key = JSON.stringify([input.file,grant.startSec,grant.durationSec]);
+  const key = JSON.stringify([input.file,input.revision,input.speech,grant.startSec,grant.durationSec]);
   if (cuts.has(key)) return cuts.get(key);
-  const job = encode(input,null,grant);
+  if (queue.length >= maxSlicers * 4) return null;
+  // Give a short burst a chance to reuse a worker before falling back to the full recording.
+  const job = active < maxSlicers ? encode(input,null,grant) : new Promise(resolve => {
+    const start = () => {
+      clearTimeout(timer);
+      resolve(encode(input, null, grant));
+    };
+    const timer = setTimeout(() => {
+      const index = queue.indexOf(start);
+      if (index >= 0) queue.splice(index, 1);
+      resolve(null);
+    }, 1200);
+    queue.push(start);
+  });
   if (!job) return null;
   cuts.set(key,job);
   job.then(bytes => {
@@ -20,11 +35,21 @@ function sliceAudio(input, res, grant) {
   return job;
 }
 
+function hasFlacFrame(bytes) {
+  if (bytes.toString('ascii', 0, 4) !== 'fLaC') return false;
+  for (let offset = 4; offset + 4 <= bytes.length;) {
+    const last = bytes[offset] & 0x80;
+    offset += 4 + bytes.readUIntBE(offset + 1, 3);
+    if (last) return bytes[offset] === 0xff && (bytes[offset + 1] & 0xfe) === 0xf8;
+  }
+  return false;
+}
+
 function encode(input, res, { startSec, durationSec }) {
   if (!available || active >= maxSlicers || !Number.isFinite(startSec) || startSec < 0 ||
       !Number.isFinite(durationSec) || durationSec <= 0 || res?.destroyed) return null;
   const seek = ['-ss', String(startSec)];
-  const args = ['-nostdin', '-v', 'error'];
+  const args = ['-nostdin', '-v', 'error', '-abort_on', 'empty_output'];
   if (input.file) args.push(...seek, '-i', input.file);
   else args.push('-i', 'pipe:0', ...seek);
   const speech = input.speech === true;
@@ -38,7 +63,7 @@ function encode(input, res, { startSec, durationSec }) {
     const chunks = [];
     let length = 0;
     let failed = false;
-    const stop = () => { failed = true; child.kill(); };
+    const stop = () => { failed = true; child.kill('SIGKILL'); };
     const timer = setTimeout(stop, 6000);
     res?.once('close', stop);
     child.stdout.on('data', chunk => {
@@ -55,12 +80,15 @@ function encode(input, res, { startSec, durationSec }) {
     input.stream?.pipe(child.stdin);
     child.once('close', code => {
       active--;
+      while (queue.length && active < maxSlicers) queue.shift()();
       clearTimeout(timer);
       res?.removeListener('close', stop);
       input.stream?.unpipe(child.stdin);
       input.stream?.removeListener('error', stop);
-      // A header-only MP3 is possible when the selected upstream is a short preview.
-      resolve(code === 0 && !failed && length >= 512 ? Buffer.concat(chunks, length) : null);
+      // Some encoders exit successfully with only the FLAC metadata blocks.
+      if (code !== 0 || failed || length < 512) return resolve(null);
+      const bytes = Buffer.concat(chunks, length);
+      resolve(!speech || hasFlacFrame(bytes) ? bytes : null);
     });
   });
 }
