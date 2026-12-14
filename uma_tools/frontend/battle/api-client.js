@@ -110,10 +110,10 @@ export class BattleApiClient {
   }
   renewAudio(body) { return this.request('stream/token', { body, release: this.sessionRelease }); }
   listRooms(signal) { return this.request('rooms', { signal }); }
-  getRoom(room, signal, release = this.sessionRelease) { return this.request('room', { query: { room }, signal, release }); }
+  getRoom(room, signal, release = this.sessionRelease) { return this.request('room', { query: { room, compact:1 }, signal, release }); }
   createRoom(body) { return this.request('rooms/create', { body, begin: true }); }
   joinRoom(body) { return this.request('rooms/join', { body, begin: true }); }
-  roomAction(body, release = this.sessionRelease) { return this.request('rooms/action', { body, release }); }
+  roomAction(body, release = this.sessionRelease) { return this.request('rooms/action', { body: { ...body, compact: true }, release }); }
   setRoomBot(room, enabled) {
     return this.roomAction({ room, action: enabled ? 'add-bot' : 'remove-bot' });
   }

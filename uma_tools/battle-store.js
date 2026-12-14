@@ -535,12 +535,13 @@ function createStore(dataDir, options = {}) {
   const poolSummaries = new WeakMap();
   const modelDescriptions = new WeakMap();
   const watchers = new Map();
-  let pendingVoice;
+  let pendingVoice, lobby;
   function watchAssets(mode, directories) {
     for (const watcher of watchers.get(mode) || []) watcher.close();
     const active = new Map();
     const root = path.resolve(assetsDir);
     const invalidate = () => {
+      lobby = undefined;
       cache.delete(mode);
       if (mode === 'models') modelCatalog = null;
     };
@@ -864,6 +865,10 @@ function createStore(dataDir, options = {}) {
     return summary;
   }
   function bootstrap({ compact = false, deferVoice = false } = {}) {
+    // Only share the immutable, anonymous catalog. Watchers clear it on asset
+    // changes. Recheck manifests once a second even if a notification was lost.
+    const shared = compact && deferVoice;
+    if (shared && lobby && lobby.catalog===modelCatalog && Date.now()<lobby.until) return lobby.data;
     const characters = compact ? null : umaAnswers().sort((a, b) => a.label.localeCompare(b.label));
     const pools = Object.fromEntries(modes.map(mode => {
       const summary = deferVoice && mode === 'chara-voice' ? { pending: true } : summarizePool(mode);
@@ -893,10 +898,12 @@ function createStore(dataDir, options = {}) {
     const practiceSongPool = compact && pools.song.answers
       ? { ...pools.song, answers: undefined, casts: undefined, answerIds: pools.song.answers.map(a => a.id) }
       : pools.song;
-    return { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
+    const data = { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
       selfPickRoster,
       umaRoster: selfPickRoster.filter(row => catalog.umaWithModel.has(row.id)),
       models: describedModels() };
+    if (shared) lobby={data,catalog,until:Date.now()+1000};
+    return data;
   }
   function umaAnswers() {
     return [...modelMembership().umaWithModel].map(([id, row]) => ({ id, label: row.label }));

@@ -64,16 +64,30 @@ function createRooms({ store, guard, now }) {
       spectators: room.members.size - players(room).length };
   }
 
-  function snapshot(room, owner, streaming = false) {
+  function personalSnapshot(room, owner) {
     const self = room.members.get(owner.key);
+    return {
+      clientId:self.id, awards:self.awards,
+      question: room.status === 'running' && (self.role === 'spectator' || !self.result)
+        ? self.round?.public ?? null : null,
+      answerStatus: self.result?.rejection ?? null,
+      lastResult: self.lastResult ?? null,
+    };
+  }
+
+  function snapshot(room, owner, compact = false) {
+    return {...sharedSnapshot(room,compact), ...personalSnapshot(room,owner)};
+  }
+
+  function sharedSnapshot(room, compact) {
     const standings = room.finalStandings ?? players(room).sort((a, b) => b.meters - a.meters);
     const roster = players(room);
     const people = [...standings, ...[...room.members.values()].filter(person => person.role === 'spectator')];
     return {
       ...summary(room), version: room.version, phase: room.phase ?? room.status, serverTime: now(),
-      matchId:room.matchId, awards:self.awards, reconnectUntil:room.reconnectUntil,
+      matchId:room.matchId, reconnectUntil:room.reconnectUntil,
       finishReason: room.finishReason ?? null,
-      hostId: room.members.get(room.host)?.id ?? null, clientId: self.id,
+      hostId: room.members.get(room.host)?.id ?? null,
       round: room.index, roundCount: room.config.count, deadlineAt: room.deadline ?? null,
       startAt: room.phase === 'playing' ? room.startAt : null,
       answerLimitSec: answerLimit(room.config),
@@ -97,22 +111,22 @@ function createRooms({ store, guard, now }) {
           answered: room.status === 'running' && Boolean(person.result),
         };
       }),
-      question: room.status === 'running' && (self.role === 'spectator' || !self.result)
-        ? self.round?.public ?? null : null,
-      answerStatus: self.result?.rejection ?? null,
-      lastResult: self.lastResult ?? null,
-      lastRound: room.lastRound ?? null, roundHistory: streaming && room.status === 'running' ? undefined : room.history ?? [], winner: room.winner ?? null,
+      lastRound: room.lastRound ?? null, roundHistory: compact && room.status === 'running' ? undefined : room.history ?? [], winner: room.winner ?? null,
     };
   }
 
   function publish(room) {
     room.version++;
+    // Serialize the standings and reveal once per event, keeping each listener's
+    // audio grants, submitted answer and awards in a separate suffix.
+    let prefix;
     for (const [response, owner] of room.listeners) {
       if (!room.members.has(owner.key)) {
         response.end('event: removed\ndata: {}\n\n');
         room.listeners.delete(response);
       } else if (response.writableLength < 128 * 1024) {
-        response.write('id: ' + room.version + '\nevent: room\ndata: ' + JSON.stringify(snapshot(room, owner, true)) + '\n\n');
+        prefix ??= 'id: ' + room.version + '\nevent: room\ndata: ' + JSON.stringify(sharedSnapshot(room,true)).slice(0,-1) + ',';
+        response.write(prefix + JSON.stringify(personalSnapshot(room,owner)).slice(1) + '\n\n');
       } else {
         response.destroy();
       }
@@ -415,6 +429,8 @@ function createRooms({ store, guard, now }) {
   function action(input, owner) {
     const room = get(input.room, owner);
     const member = room.members.get(owner.key);
+    // During play the client renders the current reveal. Send the full review on finish.
+    const view=()=>snapshot(room,owner,input.compact===true);
     const isHost = room.host === owner.key;
     advance(room);
     switch (input.action) {
@@ -453,18 +469,18 @@ function createRooms({ store, guard, now }) {
           member.answerOrder = 1 + Math.max(0,...players(room).map(p=>p.answerOrder || 0));
         if (humans(room).every(person => person.result)) settle(room);
         else publish(room);
-        return snapshot(room, owner);
+        return view();
       }
       case 'media-ready': {
         if (room.status === 'running' && member.round?.public.questionId === input.questionId &&
-            member.round.nonce === input.roundNonce && (member.role === 'spectator' || room.phase === 'playing')) return snapshot(room, owner);
+            member.round.nonce === input.roundNonce && (member.role === 'spectator' || room.phase === 'playing')) return view();
         if (room.status !== 'running' || room.phase !== 'preparing' || member.role !== 'player') fail(409, 'round_not_running');
         if (input.questionId !== member.round.question.id || input.roundNonce !== member.round.nonce) fail(409, 'stale_round');
         if (!guard.prepared(member.round)) fail(409, 'media_not_ready');
         member.mediaReady = true;
         advance(room);
         if (room.phase === 'preparing') publish(room);
-        return snapshot(room, owner);
+        return view();
       }
       case 'media-failed': {
         if (room.status !== 'running' || member.result || member.role !== 'player') fail(409, 'round_not_running');
@@ -475,7 +491,7 @@ function createRooms({ store, guard, now }) {
         if (room.phase === 'playing' && humans(room).every(person => person.result)) settle(room);
         else advance(room);
         if (room.version === version) publish(room);
-        return snapshot(room, owner);
+        return view();
       }
       case 'open':
         if (!isHost || typeof input.open !== 'boolean') fail(403, 'host_required');
@@ -486,7 +502,7 @@ function createRooms({ store, guard, now }) {
         const target = [...room.members].find(([key, person]) => key !== owner.key && person.id === input.clientId);
         if (!target) fail(404, 'player_not_found');
         remove(room, target[0]);
-        return snapshot(room, owner);
+        return view();
       }
       default:
         if (room.status !== 'waiting') fail(409, 'room_not_waiting');
@@ -495,7 +511,7 @@ function createRooms({ store, guard, now }) {
           const existing = botEntry(room);
           if (input.action === 'add-bot' && !existing) addBot(room);
           if (input.action === 'remove-bot' && existing) remove(room, existing[0]);
-          return snapshot(room, owner);
+          return view();
         } else if (input.action === 'configure') {
           if (!isHost) fail(403, 'host_required');
           const settings = roomSettings(input, room);
@@ -505,7 +521,7 @@ function createRooms({ store, guard, now }) {
         } else if (input.action === 'start') {
           if (!isHost) fail(403, 'host_required');
           start(room);
-          return snapshot(room, owner);
+          return view();
         } else if (input.action === 'spectate') {
           if (typeof input.spectator !== 'boolean') fail(400, 'invalid_role');
           if (input.spectator && member.role === 'player') {
@@ -522,7 +538,7 @@ function createRooms({ store, guard, now }) {
         } else fail(400, 'unknown_room_action');
     }
     publish(room);
-    return snapshot(room, owner);
+    return view();
   }
 
   function subscribe(code, owner, requestedClient, response) {
@@ -570,7 +586,7 @@ function createRooms({ store, guard, now }) {
   return {
     create: (input, owner, practice = false) => snapshot(create(input, owner, practice === true), owner),
     join: (input, owner) => snapshot(join(input, owner), owner),
-    get(code, owner) { const room = get(code, owner); advance(room); return snapshot(room, owner); },
+    get(code, owner, compact=false) { const room = get(code, owner); advance(room); return snapshot(room, owner, compact); },
     renew(input, owner) {
       const room = get(input.room, owner);
       advance(room);

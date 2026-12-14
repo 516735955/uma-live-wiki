@@ -437,6 +437,19 @@ function createService(options) {
     return { ...runView(run), careerChange:run.careerChange, recorded: Boolean(run.recorded), rankRow };
   }
 
+  let compactCatalog;
+  function sendLobby(res, owner) {
+    const data=store.bootstrap({compact:true,deferVoice:true});
+    if (compactCatalog?.data!==data) {
+      // Reuse the large JSON prefix, never cookies, account data or clocks.
+      compactCatalog={data,prefix:Buffer.from(JSON.stringify(data).slice(0,-1)+',')};
+    }
+    const tail=Buffer.from(JSON.stringify({identity:identityFor(owner),roomTypes:['race'],serverTime:now()}).slice(1));
+    res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
+      'Content-Length':compactCatalog.prefix.length+tail.length});
+    res.write(compactCatalog.prefix);
+    res.end(tail);
+  }
   const get = {
     history: records.history,
     credits: records.credits,
@@ -446,7 +459,7 @@ function createService(options) {
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     'solo/state': stateSolo,
     rooms: (_,owner) => ({ rooms: rooms.list(), recovery:rooms.recovery(owner) }),
-    room: (input, owner) => rooms.get(input.room, owner),
+    room: (input, owner) => rooms.get(input.room, owner, input.compact==='1'),
     leaderboard(input, owner) {
       if (input.mode==='overall') return records.ranking(store.careers(),String(owner.accountId),0,30,{mode:'overall'});
       let filters;
@@ -551,6 +564,8 @@ function createService(options) {
           await store.prepareVoice();
           return json(res, 200, store.summarizePool('chara-voice'));
         }
+        if (endpoint === 'bootstrap' && params.get('shape')==='compact' && params.get('deferVoice')==='1')
+          return sendLobby(res,owner);
         if (endpoint === 'bootstrap' && params.get('deferVoice') !== '1') await store.prepareVoice();
         if (Object.hasOwn(get, endpoint)) return json(res, 200, get[endpoint](Object.fromEntries(params), owner));
       }

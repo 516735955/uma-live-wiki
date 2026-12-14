@@ -199,6 +199,12 @@ async function testRoutesAndPools(recordedSongs) {
   }
   assert.equal(boot.pools.song.recordings, 4);
   const compactBoot = await who.request('bootstrap?shape=compact');
+  const entry='bootstrap?shape=compact&deferVoice=1';
+  const [first,other]=await Promise.all([who.request(entry),client().request(entry)]);
+  assert.deepEqual(first.models,other.models);
+  assert.equal(first.identity.guest_id,boot.identity.guest_id);
+  assert.notEqual(first.identity.guest_id,other.identity.guest_id);
+  assert.equal(first.pools['chara-voice'].pending,true);
   assert.deepEqual(compactBoot.pools.song.answers, boot.pools.song.answers);
   assert.equal(compactBoot.pools['chara-voice'].answers, undefined);
   assert.deepEqual(compactBoot.umaRoster, boot.umaRoster);
