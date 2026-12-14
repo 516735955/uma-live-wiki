@@ -484,7 +484,9 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     matches(id, offset, runId) {
       if (runId) {
         const row = db.prepare('SELECT summary,rounds FROM battle_matches WHERE account_id=? AND run_id=?').get(id, runId);
-        if (row) return { ...JSON.parse(row.summary), rounds: JSON.parse(row.rounds) };
+        if (row) return { ...JSON.parse(row.summary), rounds: JSON.parse(row.rounds, (key,value) =>
+          typeof value === 'string' && !['nickname','japanese'].includes(key)
+            ? value.replaceAll('谷野美酒','谷水琴蕾') : value) };
         const old = db.prepare('SELECT run_id,partition,payload FROM battle_scores WHERE account_id=? AND run_id=?').get(id, runId);
         return old && legacySummary({ ...JSON.parse(old.payload), key: old.partition, runId });
       }

@@ -113,6 +113,7 @@
     list.forEach(function (value) {
       if (value == null || value === '') return;
       var text = normalize(value); out.push(text);
+      if (text.includes('谷水琴蕾')) out.push('谷野美酒','guyemeijiu','gymj','gushuiqinlei','gsql');
       var roman = kanaToRomaji(text), reading = pronunciationEntry(text); if (roman && roman !== text) addRomaji(roman); if (reading && reading.romaji) addRomaji(reading.romaji);
       var py = pinyin(text);
       if (py) {

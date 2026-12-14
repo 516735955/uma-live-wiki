@@ -60,6 +60,7 @@ function loadTerms(root, options = {}) {
   }
   // Published translations used these spellings before sharing the event glossary.
   for (const [ja, zh] of [
+    ['谷野美酒', '谷水琴蕾'],
     ['そこそこぱか直播TV', 'SokoSoko PakaLive TV'],
     ['そこそこぱかLIVE TV', 'SokoSoko PakaLive TV'],
     ['そこそこぱかLive TV', 'SokoSoko PakaLive TV'],
