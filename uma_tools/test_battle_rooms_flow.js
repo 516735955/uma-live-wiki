@@ -42,6 +42,16 @@ const battle = createService({
   DATA_DIR: root,
   allowSmallModelCatalog: true,
   now: () => clock,
+  resolveAccount: async req => {
+    const account = req.headers['x-test-account'];
+    if (!account) return null;
+    return {
+      id: 'test-' + account,
+      nickname: '账号' + account,
+      favoriteCharacterId: 'c1',
+      avatarUrl: '',
+    };
+  },
 });
 const server = http
   .createServer((req, res) => {
@@ -53,7 +63,9 @@ const listening = new Promise((resolve) => server.once("listening", resolve));
 const base = () => `http://127.0.0.1:${server.address().port}`;
 function client() {
   const cookies = new Map();
+  let account;
   return {
+    setAccount(value) { account = value; },
     async request(ep, body) {
       const init =
         body === undefined
@@ -68,6 +80,7 @@ function client() {
         headers: {
           ...(init.headers || {}),
           Cookie: [...cookies.values()].join("; "),
+          ...(account && { "x-test-account": account }),
         },
       });
       for (const v of res.headers.getSetCookie())
@@ -85,6 +98,15 @@ function client() {
       const bytes = await res.arrayBuffer();
       if (res.status === 429) observed429++;
       assert.equal(res.status, 200, Buffer.from(bytes).toString());
+    },
+    async stream(room, clientId) {
+      const controller = new AbortController();
+      const res = await fetch(
+        base() + "/api/battle/rooms/stream?room=" + room + "&clientId=" + encodeURIComponent(clientId),
+        { headers: { Cookie: [...cookies.values()].join("; ") }, signal: controller.signal },
+      );
+      assert.equal(res.status, 200);
+      return { close: () => controller.abort() };
     },
   };
 }
@@ -134,9 +156,13 @@ async function round(host, guest, state, timeout) {
     });
   return host.request("room?room=" + state.code);
 }
-async function run(count) {
+async function run(count, signedIn = false) {
   const host = client(),
     guest = client();
+  if (signedIn) {
+    host.setAccount('host');
+    guest.setAccount('peer');
+  }
   let room = await host.request("rooms/create", {
     kind: "race",
     mode: "chara-voice",
@@ -187,6 +213,8 @@ async function run(count) {
   await listening;
   const observer = client(), owner = client(), peer = client(), third = client();
   let stalled = await owner.request('rooms/create', { mode: 'chara-voice', count: 10, capacity: 3 });
+  const listedRooms = await observer.request('rooms');
+  assert.ok(listedRooms.rooms.some(room => room.code === stalled.code));
   stalled = await action(owner, stalled, 'configure', { count: 30 });
   assert.equal(stalled.goalMeters, 6099);
   await peer.request('rooms/join', { room: stalled.code });
@@ -212,9 +240,50 @@ async function run(count) {
   assert.equal(stalled.status, 'finished');
   assert.equal(stalled.finishReason, 'audio_unavailable');
   assert.equal(stalled.roundHistory.length, 0);
+  // An old SSE connection must not mark a same-key replacement member offline.
+  const reconnectHost = client(), reconnectPeer = client();
+  let reconnectRoom = await reconnectHost.request('rooms/create', {
+    mode: 'chara-voice', count: 10, capacity: 2,
+  });
+  await reconnectPeer.request('rooms/join', { room: reconnectRoom.code });
+  const reconnectPeerState = await reconnectPeer.request('room?room=' + reconnectRoom.code);
+  const staleStream = await reconnectPeer.stream(reconnectRoom.code, reconnectPeerState.clientId);
+  await action(reconnectPeer, reconnectRoom, 'leave');
+  await reconnectPeer.request('rooms/join', { room: reconnectRoom.code });
+  staleStream.close();
+  await new Promise(resolve => setTimeout(resolve, 25));
+  const replacement = await reconnectPeer.request('room?room=' + reconnectRoom.code);
+  assert.equal(replacement.lanes.find(lane => lane.id === replacement.clientId).offline, false);
+  // A cookie-stable account switch must update the member owner before results are saved.
+  const switching = client();
+  switching.setAccount('A');
+  const switchRoom = await switching.request('rooms/create', {
+    mode: 'chara-voice', count: 10, capacity: 2,
+  });
+  switching.setAccount('B');
+  const switched = await switching.request('room?room=' + switchRoom.code);
+  assert.equal(switched.lanes.find(lane => lane.id === switched.clientId).name, '账号B');
   const ten = await run(10),
     thirty = await run(30),
     practice = client();
+  // One player's archive failure must not abort finish() or block later players.
+  const records = require('./battle-records');
+  const originalFinishRoom = records.finishRoom;
+  let archiveAttempts = 0;
+  records.finishRoom = (...args) => {
+    if (++archiveAttempts === 1) {
+      throw new Error('injected_archive_failure');
+    }
+    return originalFinishRoom(...args);
+  };
+  try {
+    const isolated = await run(10, true);
+    assert.ok(archiveAttempts >= 2);
+    assert.equal(isolated.status, 'finished');
+    assert.equal(isolated.roundHistory.length, 10);
+  } finally {
+    records.finishRoom = originalFinishRoom;
+  }
   let room = await practice.request("rooms/practice", {
     kind: "race",
     mode: "chara-voice",
