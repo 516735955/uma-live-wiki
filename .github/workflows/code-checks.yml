@@ -25,7 +25,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install Pillow beautifulsoup4 openpyxl lxml html5lib pypdf opencc-python-reimplemented
-      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - name: Provide FFmpeg for audio and browser checks
+        run: |
+          if ! command -v ffmpeg; then
+            python3 -m pip install --only-binary=:all: imageio-ffmpeg==0.6.0
+            mkdir -p "$RUNNER_TEMP/audio-tools"
+            ln -s "$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$RUNNER_TEMP/audio-tools/ffmpeg"
+            echo "$RUNNER_TEMP/audio-tools" >> "$GITHUB_PATH"
+            export PATH="$RUNNER_TEMP/audio-tools:$PATH"
+          fi
+          ffmpeg -version
       - name: Core catalog, server, and release checks
         run: |
           node uma_tools/test_catalog_store.js
