@@ -21,6 +21,11 @@ async function checkLayouts(browser) {
       if (document.documentElement.scrollWidth > innerWidth) result.push('viewport');
       if (/[\u00b7\u2022\u2027\u2219\u22c5\u30fb\uff65\u2190-\u21ff\u2794-\u27bf\u27f0-\u27ff\u2900-\u297f\u2b00-\u2b11\u2b30-\u2b4c]/u.test(document.body.innerText)) result.push('symbols');
       for (const el of document.querySelectorAll('.bg-seg button, .bg-tabs button, .bg-launch-cta, .rank-toggle, .bg-hero-switch button, .bg-table td')) {
+        if (el.clientWidth && !el.disabled && el.matches('.bg-settings-box button, .bg-tabs button, .bg-launch-cta, .room-tabs button')) {
+          const b = el.getBoundingClientRect();
+          if (!el.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)))
+            result.push('covered ' + el.innerText);
+        }
         if (el.clientWidth && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) {
           result.push(el.className + ' ' + el.innerText.slice(0, 16));
         }
@@ -38,8 +43,9 @@ async function checkLayouts(browser) {
     });
     if (problems.length) errors.push([label, problems]);
   }
-  for (const [width, height] of [[393,852],[412,915],[852,393],[915,412],[834,1194],[1194,834],
-    [1366,768],[1440,900],[1920,1080]]) {
+  const sizes = [[320,568],[390,440],[360,640],[393,852],[412,915],[568,320],[640,360],[852,393],[915,412],[834,1194],[1194,834],
+    [1366,768],[1440,900],[1920,1080]];
+  for (const [width, height] of sizes) {
     await page.setViewportSize({width, height});
     await button('单人').click();
     await page.getByText('猜角色', {exact:true}).first().click();
@@ -61,7 +67,7 @@ async function checkLayouts(browser) {
   }
   await page.close();
   assert.deepEqual(errors, []);
-  console.log('9 viewport sizes passed, including mode switch and four lobby tabs');
+  console.log(sizes.length + ' viewport sizes passed, including mode switch and four lobby tabs');
 }
 
 // Exercise the real guest API sequentially. The audio graph still runs, but its output is silent.
