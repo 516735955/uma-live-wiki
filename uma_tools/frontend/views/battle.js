@@ -341,7 +341,7 @@ export const component = {
   </div>
   <div v-if="infoDetail" class="bg-modal-mask" @click.self="infoDetail=null">
     <section class="bg-modal song-info" role="dialog" aria-label="本题详情">
-      <header><h2>本题详情</h2><button class="bg-icon-btn" aria-label="关闭详情" @click="infoDetail=null">×</button></header>
+      <header><h2>{{ gameText(infoDetail.song_title || (infoDetail.japanese ? '语音台词' : '本题详情')) }}</h2><button class="bg-icon-btn" aria-label="关闭详情" @click="infoDetail=null">×</button></header>
       <dialogue v-if="infoDetail.japanese" :detail="infoDetail" full/>
       <p v-else-if="infoDetail.lyric_snippet">{{gameText(formatLyric(infoDetail.lyric_snippet))}}</p>
       <battle-relations :detail="infoDetail" @open="openEntity"/>

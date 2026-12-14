@@ -256,8 +256,8 @@ export class BattleStage3D {
   }
 
   initScene() {
-    const w = Math.max(140, this.container.clientWidth || 220);
-    const h = Math.max(140, this.container.clientHeight || 260);
+    const w = this.container.clientWidth || 1;
+    const h = this.container.clientHeight || 1;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(this.mode === 'trophy' ? 25 : 26, w / h, 0.1, 45);
 
@@ -574,8 +574,8 @@ export class BattleStage3D {
 
   resize() {
     if (this.disposed || !this.container) return;
-    const w = Math.max(96, this.container.clientWidth || 200);
-    const h = Math.max(96, this.container.clientHeight || 220);
+    const { clientWidth: w, clientHeight: h } = this.container;
+    if (!w || !h) return;
     this.camera.aspect = w / h;
     const count = this.mode === 'trophy' ? 1 : Math.max(1, this.actors.length);
     const viewport = this.container.ownerDocument.documentElement;
@@ -663,6 +663,7 @@ export class BattleStage3D {
     const seq = ++this.loadSeq;
     const actorLimit = this.mode === 'room' ? 4 : this.mode === 'duo' ? 2 : 1;
     const list = (specs || []).filter(s => s?.modelUrl).slice(0, actorLimit);
+    this.container.classList.remove('pending-cast');
     this.shadowDisc.visible = this.mode !== 'room';
     this.seats = this.mode === 'room' ? (list[0]?.seats || list.length) : list.length;
     const place = (actor, index) => {
@@ -691,6 +692,7 @@ export class BattleStage3D {
       });
     }
     if (this.mode !== 'trophy') this.clearActors();
+    if (list.length && this.mode !== 'room' && this.mode !== 'trophy') this.container.classList.add('pending-cast');
     const display = (actor, index) => {
       if (this.mode === 'trophy') this.clearActors();
       place(actor, index);
@@ -789,6 +791,7 @@ export class BattleStage3D {
       }
     }));
 
+    if (seq === this.loadSeq && !this.disposed) this.container.classList.remove('pending-cast');
     if (this.mode !== 'room' && !this.disposed && seq === this.loadSeq && this.actors.length === 1) {
       this.actors[0].wrapper.position.x = 0;
     }
