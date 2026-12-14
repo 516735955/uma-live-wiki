@@ -74,15 +74,28 @@ function finishRoom(store, room, person, now) {
 
 function records(store, options) {
   const requireId = owner => owner.accountId || fail(401, 'account_required');
-  function card(id, user) {
+  const cards = new Map();
+  let lastRevision;
+  function card(id, user, revision = store.revision?.()) {
+    if (revision !== lastRevision) {
+      cards.clear();
+      lastRevision = revision;
+    }
+    const identity = { nickname: user.nickname, oshi: user.oshi };
+    if (revision != null && cards.has(id)) return { ...identity, ...cards.get(id) };
     const profile = store.profile(id);
     const item = profile.stats.card || {};
     const unlocked = honors(profile);
     const ability = publicAbility(profile.stats.ability);
-    const featured = item.runId && store.matches(id, 0, item.runId);
+    const featured = item.runId && store.matchSummary(id, item.runId);
     const result = featured?.kind === 'solo' && featured.ranked ? { config: featured.config, correct: featured.correct, played: featured.played, score: store.scoreForRun(featured.runId)?.score ?? featured.score } : null;
-    return { nickname: user.nickname, oshi: user.oshi, level:ability?.level || '', ability, result,
+    const details = { level:ability?.level || '', ability, result,
       badges: (item.badges || unlocked).filter(key => unlocked.includes(key)).slice(0,3) };
+    if (revision != null) {
+      if (cards.size >= 256) cards.delete(cards.keys().next().value);
+      cards.set(id, details);
+    }
+    return { ...identity, ...details };
   }
   function rated(match) {
     if (!match || match.kind === 'room' || !match.config) return match;
@@ -101,7 +114,10 @@ function records(store, options) {
   }
   function save(input, owner) {
     const id = requireId(owner);
-    if (input.runId && (typeof input.runId !== 'string' || !store.matches(id, 0, input.runId)?.ranked || store.matches(id,0,input.runId)?.kind === 'room')) fail(400, 'invalid_config');
+    if (input.runId != null) {
+      const match = typeof input.runId === 'string' && input.runId && store.matchSummary(id, input.runId);
+      if (!match?.ranked || match.kind !== 'solo') fail(400, 'invalid_config');
+    }
     store.syncProfile(id, profile => {
       const unlocked = honors({...profile,stats:{...profile.stats,ability:store.ability(id)}});
       const settings = profile.stats.card ??= {};
@@ -112,6 +128,7 @@ function records(store, options) {
     return mine(owner);
   }
   function ranking(rows, viewer, offset, limit, config) {
+    const revision = store?.revision?.();
     const people = new Map(options.battlePlayers?.(rows.map(row => row.account_id)).map(user => [user.id,user]) || []);
     const overall=config.mode==='overall';
     const page = [];
@@ -128,7 +145,7 @@ function records(store, options) {
       const entry={rank,level:overall?row.level:rateListening({...row,...config}).level,
         mine:id===viewer,nickname:user?.nickname || row.nickname,score:row.score,
         correct:row.correct,played:row.played,elapsedMs:row.elapsedMs,finishedAt:row.finishedAt,
-        ...(user ? {card:card(id,user)} : {})};
+        ...(user ? {card:card(id,user,revision)} : {})};
       if (entry.mine) mine=entry;
       if (visible) page.push(entry);
     }

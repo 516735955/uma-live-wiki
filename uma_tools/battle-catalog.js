@@ -34,19 +34,27 @@ function battleRoster(dataDir) {
 
 // Only additions are published. A later code release may already contain some of them.
 function extend(raw, mode, extra) {
-  if (!extra || Array.isArray(raw)) return raw;
+  if (!extra || !raw || Array.isArray(raw)) return raw;
   const key = { models:'models', 'chara-voice':'voices', 'chara-solo':'songs', song:'songs' }[mode];
-  if (!raw[key] || !extra[mode]?.length) return raw;
+  if (!Array.isArray(raw[key]) || !Array.isArray(extra[mode]) || !extra[mode].length) return raw;
   const rowKey = row => mode === 'models' ? row.character_id : mode === 'chara-solo' ? String(row.live_id) : row.id;
-  const rows = new Map(raw[key].map(row => [rowKey(row),row]));
+  const rows = new Map(raw[key].filter(Boolean).map(row => [rowKey(row),row]));
   for (const row of extra[mode]) {
+    if (!row) continue;
     const id = rowKey(row);
     const prior = rows.get(id);
     if (!prior) rows.set(id,row);
     else if (mode === 'models' || mode === 'chara-solo') {
       const [group,field] = mode === 'models' ? ['variants','outfit'] : ['singers','character_id'];
-      const seen = new Set(prior[group].map(item => item[field]));
-      rows.set(id,{ ...prior, [group]:prior[group].concat(row[group].filter(item => !seen.has(item[field]))) });
+      const items = Array.isArray(prior[group]) ? prior[group].filter(Boolean) : [];
+      const seen = new Set(items.map(item => item[field]));
+      if (!Array.isArray(row[group])) continue;
+      for (const item of row[group]) {
+        if (!item || seen.has(item[field])) continue;
+        items.push(item);
+        seen.add(item[field]);
+      }
+      rows.set(id,{ ...prior, [group]:items });
     }
   }
   return { ...raw, [key]:Array.from(rows.values()) };
@@ -58,9 +66,11 @@ function liveAdditions(root) {
   return () => {
     try {
       const stat = fs.statSync(file,{throwIfNoEntry:false});
-      if (stat && stamp !== stat.ino + ':' + stat.mtimeMs) {
+      if (!stat && stamp) { current = {}; stamp = undefined; }
+      if (stat && stamp !== stat.ino + ':' + stat.ctimeMs) {
         current = JSON.parse(fs.readFileSync(file,'utf8'));
-        stamp = stat.ino + ':' + stat.mtimeMs;
+        if (!current || typeof current !== 'object' || Array.isArray(current)) current = {};
+        stamp = stat.ino + ':' + stat.ctimeMs;
       }
     } catch { /* A transient disk error leaves the last working catalog in memory. */ }
     return current;
