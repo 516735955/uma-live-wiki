@@ -394,6 +394,12 @@ function testSoloSeekWindows() {
 async function testSolo() {
   const who = client();
   await signIn(who, 'scores@example.invalid');
+  for (const [mode,duo] of [['song',false],['chara-voice',false],['chara-solo',true]]) {
+    const lesson=await who.request('lesson',{mode,duo});
+    assert.equal(lesson.clip.audioTokens.length,duo?2:1);
+    assert.equal(lesson.examples.length,4);
+    assert.ok(lesson.examples.every(item=>item.reference?.audioTokens.length===1));
+  }
   await who.request('solo/start', {mode:'song',count:50},400);
   for (const count of [10, 30]) {
     tick(2000);
@@ -418,7 +424,15 @@ async function testSolo() {
     const record = await who.request('solo/finish', { runId: run.runId });
     assert.equal(record.recorded, true);
     assert.equal(record.rankRow.runId, run.runId);
-    assert.deepEqual((await who.request('solo/finish', { runId: run.runId })).rankRow, record.rankRow);
+    const retried=await who.request('solo/finish', { runId: run.runId });
+    assert.deepEqual(retried.rankRow,record.rankRow);
+    assert.deepEqual(retried.careerChange,record.careerChange);
+    const {before,after}=record.careerChange;
+    if (count===10) assert.equal(before,null);
+    assert.ok(after.points>(before?.points||0));
+    const board=await who.request('leaderboard?mode=overall');
+    assert.equal(board.mine.score,after.points);
+    assert.equal(board.rows.filter(x=>x.mine).length,1);
   }
   for (const count of [10, 30]) {
     assert.equal((await client().request(`leaderboard?mode=song&count=${count}&lives=1`)).rows.length, 1);
@@ -1158,7 +1172,7 @@ async function checkSignedInAccount(who, auth) {
 
 async function testAlgorithms() {
   global.Vue = vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'vendor/vue.global.prod.js'), 'utf8') + '\nVue');
-  const { rateListening, personalRating, ratingLevels, evaluateAchievements, recordVoiceConfusion, recordListeningRound } =
+  const { rateListening, personalRating, careerValue, careerLevels, ratingLevels, evaluateAchievements, recordVoiceConfusion, recordListeningRound } =
     await import('./frontend/battle/rating-and-achievements.js');
   const { BattleIdentityAdapter } = await import('./frontend/battle/identity-adapter.js');
   const { account: accountState, accountModal } = await import('./frontend/account-state.js');
@@ -1182,9 +1196,19 @@ async function testAlgorithms() {
   const runs=all.map((m,i)=>({...m,runId:String(i),finishedAt:i,rounds:Array.from({length:m.played},(_,j)=>({
     correct:true,elapsedMs:1000,expected:[{id:'c'+(i*150+j)},{id:'d'+j}],
   }))}));
+  for (const scale of ['stat','evaluation']) {
+    for (const row of careerLevels) assert.equal(careerValue(row.threshold,scale),row[scale]);
+    for (let i=1;i<=1000;i++) {
+      const delta=careerValue(i,scale)-careerValue(i-1,scale);
+      assert.ok(scale==='stat'?delta>=0:delta>0);
+      assert.equal(careerLevels.findLast(row=>row[scale]<=careerValue(i,scale)),careerLevels.findLast(row=>row.threshold<=i));
+    }
+  }
+  assert.equal(careerValue(970,'evaluation'),28800);
+  assert.equal(careerValue(860),1201);
   assert.equal(personalRating(runs).level,'UE');
-  assert.equal(personalRating(runs.filter(m=>m.config.play!=='race')).points,600);
-  assert.equal(personalRating(runs.filter(m=>m.config.play==='race')).points,400);
+  assert.equal(personalRating(runs.filter(m=>m.config.play!=='race')).points,careerValue(600,'evaluation'));
+  assert.equal(personalRating(runs.filter(m=>m.config.play==='race')).points,careerValue(400,'evaluation'));
   assert.equal(personalRating(Array(84).fill(runs[0])).points,personalRating([runs[0]]).points);
   assert.equal(personalRating([{...runs[0],ranked:false},{...runs[1],kind:'room'}]).level,'');
   assert.equal(personalRating([all[0]]).dimensions[0].tested,false);

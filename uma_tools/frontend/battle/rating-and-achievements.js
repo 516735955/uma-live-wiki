@@ -39,7 +39,16 @@ export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctE
 }
 
 export const careerLevels = [0,30,80,150,240,360,500,670,790,860,920,970]
-  .map((threshold,i)=>({threshold,level:ratingLevels[i].level}));
+  .map((threshold,i)=>({threshold,level:ratingLevels[i].level,
+    stat:[0,100,200,300,400,600,800,1000,1100,1201,1301,1401][i],
+    evaluation:[0,600,1300,2300,3500,6500,10000,14500,17500,19600,23900,28800][i]}));
+
+// Interpolate only after scoring. Both scales preserve grades. Only the aggregate determines leaderboard ties.
+export function careerValue(value,scale='stat') {
+  const index=careerLevels.findLastIndex(row=>value>=row.threshold);
+  const start=careerLevels[index], end=careerLevels[index+1]||{threshold:1000,stat:1500,evaluation:34399};
+  return start[scale]+Math.round((value-start.threshold)*(end[scale]-start[scale])/(end.threshold-start.threshold));
+}
 const axes = ['速度','耐力','力量','根性','智力'];
 const weights = [[200,200,150,250,200],[400,400,550,250,400]];
 const modes = ['song','chara-solo','chara-voice','chorus'];
@@ -112,7 +121,7 @@ export function personalRating(matches) {
       });
     });
     return axes.map((label,j)=>({label, tested:tested[j],value:Math.round(values[j].reduce((a,b)=>a+b,0)),
-      parts:values[j].map(x=>Math.round(x))}));
+      parts:values[j]}));
   }
   for (const m of [...matches].sort((a,b)=>a.finishedAt-b.finishedAt || String(a.runId).localeCompare(String(b.runId)))) {
     const {mode,play,timeLimit,answerMode,count,lives,filters}=m.config||{};
@@ -177,7 +186,21 @@ export function personalRating(matches) {
     played=true; points=score;
   }
   const level=played?careerLevels.findLast(r=>points>=r.threshold).level:'';
-  return {level,points,dimensions:dimensions||calculate(),reachedAt,
+  const shown=(dimensions||calculate()).map(d=>{
+    const value=careerValue(d.value);
+    const total=d.parts.reduce((a,b)=>a+b,0);
+    let cumulative=0, allocated=0;
+    const parts=d.parts.map(part=>{
+      cumulative+=part;
+      const next=total?Math.round(value*cumulative/total):0;
+      const share=next-allocated;
+      allocated=next;
+      return share;
+    });
+    return {label:d.label,tested:d.tested,level:d.tested?careerLevels.findLast(r=>d.value>=r.threshold).level:'',
+      value,parts};
+  });
+  return {level,points:careerValue(points,'evaluation'),dimensions:shown,reachedAt,
     feats:{...feats,chorusRoles:singers.size,familiar:familiar.size}};
 }
 
@@ -185,6 +208,11 @@ export function publicAbility(value) {
   if (!value?.level) return null;
   const {level,points,dimensions}=value;
   return {level,points,dimensions};
+}
+
+export function distanceFor(correct, elapsedMs, limit, streak, count = 10) {
+  const speed = bounded(1 - elapsedMs / (limit * 1000));
+  return correct ? 200 + (69 * speed + (streak >= 3 ? 30 : 0)) / count : 0;
 }
 
 export function listeningScore(correct, correctElapsedMs, longest, limitMs) {
@@ -257,16 +285,16 @@ export const achievements = [
   hard('rating-ue', 'UE级听音', '单局获得 UE 评级', 970, best('ratingIndex')),
   hard('collect-30', '图鉴收藏家', '图鉴解锁30个条目', 30, setSize('collected')),
   ...['抢拍','长程','分声','重整','博闻'].flatMap((name,i)=>[200,500,850].map((goal,j)=>
-    hard('axis-'+i+'-'+j,name+' '+['Ⅰ','Ⅱ','Ⅲ'][j],axes[i]+'达到 '+goal+' 分',goal,s=>s.ability?.dimensions[i]?.value||0))),
+    hard('axis-'+i+'-'+j,name+' '+['Ⅰ','Ⅱ','Ⅲ'][j],axes[i]+'达到 '+careerValue(goal)+' 分',careerValue(goal),s=>s.ability?.dimensions[i]?.value||0))),
   hard('harmony-first','听见彼此','合唱首次双人全中',1,s=>s.ability?.feats?.chorusHits||0),
   hard('harmony-five','和声渐稳','合唱单局连中 5 题',5,s=>s.ability?.feats?.chorusChain||0),
   hard('harmony-roles','声部分明','合唱正确识别 30 位不同角色',30,s=>s.ability?.feats?.chorusRoles||0),
   hard('harmony-fast','双声速写','5 秒合唱 10 题答对至少 8 题',8,s=>s.ability?.feats?.chorusFast||0),
   hard('harmony-blind','不看谱','合唱盲选单局连中 5 题',5,s=>s.ability?.feats?.chorusBlind||0),
   hard('career-four','四面来声','四类各有一局答对至少 5 题',4,s=>s.ability?.feats?.familiar||0),
-  ...[300,700].map((goal,i)=>hard('career-'+goal,['平衡步调','全能主将'][i],'五维全部达到 '+goal+' 分',goal,
+  ...[300,700].map((goal,i)=>hard('career-'+goal,['平衡步调','全能主将'][i],'五维全部达到 '+careerValue(goal)+' 分',careerValue(goal),
     s=>Math.min(...(s.ability?.dimensions?.map(d=>d.value)||[0])))),
-  hard('career-ue','巅峰训练员','个人综合达到 UE',970,s=>s.ability?.points||0),
+  hard('career-ue','巅峰训练员','个人综合达到 UE',28800,s=>s.ability?.points||0),
   fun('spectator', '看台观众', '首次观战', 1, at('spectated')),
   fun('spectator-5', '看台常客', '累计观战5场', 5, at('spectated')),
   fun('room-host', '训练赛召集人', '首次创建房间', 1, at('roomsHosted')),

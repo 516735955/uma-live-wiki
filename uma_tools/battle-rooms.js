@@ -13,17 +13,13 @@ const speedBudget = 69;
 const streakBudget = 30;
 const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_000;
 
-const {publicAbility}=require('./frontend/battle/rating-and-achievements.js');
+const {publicAbility,distanceFor}=require('./frontend/battle/rating-and-achievements.js');
 
 function nickname(value) {
   const clean = typeof value === 'string' ? value.trim() : '';
   return require('./frontend/nickname.js').nicknamePattern.test(clean) ? clean : '游客';
 }
 
-function distanceFor(correct, elapsedMs, limit, streak, count = 10) {
-  const speed = Math.min(1, Math.max(0, 1 - elapsedMs / (limit * 1000)));
-  return correct ? baseRoundMeters + (speedBudget * speed + (streak >= 3 ? streakBudget : 0)) / count : 0;
-}
 
 function formatMarginLabel(gapMeters) {
   const lengths = gapMeters / horseLengthMeters;
@@ -131,6 +127,8 @@ function createRooms({ store, guard, now }) {
     member.seenAt = room.touchedAt = now();
     if (member.offline != null) {
       member.offline = null;
+      if (room.status==='waiting' && member.role==='player' && owner.accountId)
+        member.ability=publicAbility(store.ability(owner.accountId));
       if (!humans(room).some(p => p.offline != null)) room.reconnectUntil = null;
       publish(room);
     }
@@ -213,7 +211,7 @@ function createRooms({ store, guard, now }) {
     if (guard.limited('room-join:' + owner.ip, 60, 60_000)) fail(429, 'rate_limited');
     const room = rooms.get(String(input.room ?? '').trim().toUpperCase());
     if (!room) fail(404, 'room_not_found');
-    if (room.members.has(owner.key)) return room;
+    if (room.members.has(owner.key)) return get(room.code,owner);
     if (room.status === 'finished') fail(409, 'room_closed_or_full');
     if (membership.has(owner.key)) fail(409, 'already_in_room');
     const role = input.spectator === true ? 'spectator' : 'player';

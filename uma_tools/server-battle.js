@@ -6,7 +6,7 @@ const { promisify } = require('node:util');
 const { createStore, configFrom, assetPath, assetTypes, fail } = require('./battle-store');
 const { createGuard, createDeck, randomId } = require('./battle-anti-cheat');
 const { createRooms, nickname } = require('./battle-rooms');
-const { listeningScore } = require('./frontend/battle/rating-and-achievements.js');
+const { listeningScore, publicAbility } = require('./frontend/battle/rating-and-achievements.js');
 const { sliceAudio, sendSlice } = require('./battle-audio-slice');
 
 const bodyLimit = 64 * 1024;
@@ -412,6 +412,8 @@ function createService(options) {
 
   function recordScore(run) {
     if (!run.practice && run.ranked && !run.recorded) {
+      if (run.owner.accountId && !Object.keys(run.config.filters||{}).length)
+        run.careerBefore = publicAbility(store.ability(run.owner.accountId));
       const saved = store.addScore(run.id, run.config, {
         scoring:2, correctElapsedMs:run.correctElapsedMs, account_id: run.owner.accountId, guest_id: run.owner.guestId, nickname: run.name,
         score: run.score, correct: run.correct, played: run.played, elapsedMs: run.elapsedMs, finishedAt: run.finishedAt,
@@ -421,6 +423,9 @@ function createService(options) {
       run.recorded = true;
     }
     archive.finishSolo(store, run);
+    if (run.archived && run.careerBefore!==undefined && !run.careerChange) {
+      run.careerChange={before:run.careerBefore,after:publicAbility(store.ability(run.owner.accountId))};
+    }
   }
 
   function resultView(run) {
@@ -429,7 +434,7 @@ function createService(options) {
       runId: run.id, nickname: persisted.nickname, score: persisted.score, correct: persisted.correct,
       played: persisted.played, elapsedMs: persisted.elapsedMs, finishedAt: persisted.finishedAt,
     };
-    return { ...runView(run), recorded: Boolean(run.recorded), rankRow };
+    return { ...runView(run), careerChange:run.careerChange, recorded: Boolean(run.recorded), rankRow };
   }
 
   const get = {
@@ -472,6 +477,21 @@ function createService(options) {
       }
       timings.set(step, sample);
       return {ok:true};
+    },
+    lesson(input,owner) {
+      if (guard.limited('lesson:'+owner.key,60,60000)) fail(429,'rate_limited');
+      const config=configFrom({mode:input.mode,play:input.duo===true?'race':'standard',answerMode:'choice',timeLimit:5});
+      if (config.play==='race' && config.mode!=='chara-solo') fail(400,'invalid_config');
+      const question=createDeck(store.pool(config),config,config.mode==='song'?[]:store.umaAnswers())();
+      if (!question) fail(409,'pool_unavailable');
+      // Standalone replay grants never create an active game or submit answers.
+      const round={question,config,owner,consumed:true,nonce:1};
+      const clip=guard.replay(round,{questionId:question.id,roundNonce:1});
+      const examples=question.options.map(option=>{
+        try { return {...option,reference:store.compare(round,option.id,guard)}; }
+        catch (error) { if (error.code!=='audio_unavailable') throw error; return option; }
+      });
+      return {clip,examples,expected:question.correct,dialogue:question.picked[0]?.detail?.japanese};
     },
     card: records.save,
     'nickname/check': (input, owner) => { validateGuest(input, owner); return { ok: true }; },
@@ -553,7 +573,7 @@ function createService(options) {
         const input = await readBody(req);
         if (roomCode) input.room = roomCode;
         if (['rooms/create','rooms/join','rooms/practice','solo/start'].includes(postEndpoint)) validateGuest(input, owner);
-        if ((endpoint === 'solo/start' && input.mode === 'chara-voice') ||
+        if ((['solo/start','lesson'].includes(endpoint) && input.mode === 'chara-voice') ||
             (postEndpoint === 'rooms/action' && input.action === 'start' && rooms.get(input.room, owner).config.mode === 'chara-voice')) {
           await store.prepareVoice();
         }
