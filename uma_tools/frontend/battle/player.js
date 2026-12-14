@@ -66,6 +66,13 @@ export function usePlayer(c, api) {
     failed.value = false;
     closePreview();
   }
+  function backHistory() {
+    sequence++;
+    busy.value = false;
+    failed.value = false;
+    result.value = null;
+    panel.value = 'history';
+  }
   watch(() => c.userIdentity.value.account_id, () => {
     close();
     result.value = openCard.value = null;
@@ -73,6 +80,8 @@ export function usePlayer(c, api) {
   });
   function keyboard(e) {
     if (!picture.value && !panel.value) return;
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key !== 'Escape' && e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     e.stopImmediatePropagation();
     if (e.key === 'Escape') picture.value ? closePreview() : close();
   }
@@ -117,7 +126,13 @@ export function usePlayer(c, api) {
   function card(data) {
     c.nicknamePrompt.value = false;
     own.value = !data;
-    if (data) { openCard.value = data; panel.value = 'card'; return; }
+    if (data) {
+      sequence++;
+      busy.value = failed.value = false;
+      openCard.value = data;
+      panel.value = 'card';
+      return;
+    }
     return load('card', async () => {
       const profile = await api.request('card');
       return () => { openCard.value = profile; };
@@ -139,6 +154,7 @@ export function usePlayer(c, api) {
     });
   }
   function detail(runId,top=0) {
+    result.value = null;
     historyTop.value=top;
     return load('match', async () => {
       const match = await api.request('history',{query:{runId}});
@@ -199,6 +215,6 @@ export function usePlayer(c, api) {
     } catch { if(turn===sharing) picture.value='error'; }
   }
   return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, search, picture, badge,
-    own, name, featured, roster, showWait, close, closePreview, art, badgeName, card, save, recent, detail,
+    own, name, featured, roster, showWait, close, backHistory, closePreview, art, badgeName, card, save, recent, detail,
     place, titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
 }

@@ -23,10 +23,13 @@ export function createRoomController({
   let finishTicket = 0;
   let roundRecovery = new AbortController();
   let pendingLeave;
+  let resumeBusy = false;
+  let nicknameActionToken = 0;
+  let clockSampleAt = 0;
   function resetRound() {
     roundRecovery.abort();
     roundRecovery = new AbortController();
-    clearInterval(roomTimer);
+    clearTimeout(roomTimer);
     clearTimeout(revealTimer);
     roomLive.value = false;
     roomAudio = { round: null, questionId: null, status: 'idle', attempts: 0, readySent: false, recovering: false };
@@ -37,6 +40,8 @@ export function createRoomController({
   }
   function detach() {
     clearInterval(pingTimer);
+    pendingLeave?.abort();
+    pendingLeave = null;
     recovery.value = null;
     publicRooms.value = publicRooms.value.filter(r => r.code !== roomState.value?.code);
     roomRequest++;
@@ -55,7 +60,10 @@ export function createRoomController({
   function observeClock(state) {
     // Keep the lowest-latency sample for this room. A queued request can
     // bias its midpoint by seconds even after a long run of accurate samples.
-    if (Number.isFinite(state.clockOffset) && state.roundTripMs <= bestRoundTrip) {
+    const nowPerf = performance.now();
+    if (clockSampleAt && nowPerf - clockSampleAt > 10_000) bestRoundTrip = Infinity;
+    clockSampleAt = nowPerf;
+    if (Number.isFinite(state.clockOffset) && Number.isFinite(state.roundTripMs) && state.roundTripMs <= bestRoundTrip) {
       clockOffset = state.clockOffset;
       bestRoundTrip = state.roundTripMs;
     } else if (clockOffset == null && Number.isFinite(state.serverTime)) {
@@ -110,7 +118,10 @@ export function createRoomController({
   });
   const roomUrl = code => {
     const url = new URL(location.href);
-    if (code) url.searchParams.set('room', code);
+    if (code) {
+      url.searchParams.set('room', code);
+      url.searchParams.delete('tab');
+    }
     else url.searchParams.delete('room');
     history.replaceState(history.state, '', url);
   };
@@ -146,6 +157,7 @@ export function createRoomController({
   function ensureIdentityThen(fn) {
     if (userIdentity.value.kind === 'account' || userIdentity.value.nickname) return fn();
     pendingRoomAction = fn;
+    nicknameActionToken++;
     nicknameDraft.value = userIdentity.value.nickname || nicknameDraft.value || '';
     nicknameError.value = '';
     nicknamePrompt.value = true;
@@ -154,6 +166,7 @@ export function createRoomController({
   function closeNicknameModal() {
     nicknamePrompt.value = false;
     pendingRoomAction = null;
+    nicknameActionToken++;
   }
 
   async function confirmNickname() {
@@ -167,15 +180,17 @@ export function createRoomController({
       nicknameError.value = '请输入昵称。';
       return;
     }
+    const token = nicknameActionToken;
     savingNickname.value = true;
     try {
       await identity.setNickname(value, guestFavoriteDraft.value);
     } catch (error) {
-      nicknameError.value = error.message || '该昵称不可用，请换一个。';
+      if (token === nicknameActionToken) nicknameError.value = error.message || '该昵称不可用，请换一个。';
       return;
     } finally {
       savingNickname.value = false;
     }
+    if (token !== nicknameActionToken) return;
     nicknamePrompt.value = false;
     if (pendingRoomAction) { const fn = pendingRoomAction; pendingRoomAction = null; fn(); }
   }
@@ -194,7 +209,7 @@ export function createRoomController({
   });
 
   function startRoomCountdown(next) {
-    clearInterval(roomTimer);
+    clearTimeout(roomTimer);
     const start = next.startAt ?? next.question?.issuedAt;
     if (start == null) return;
     const limitSec = next.answerLimitSec ?? next.question?.answerLimitSec ?? (next.config.timeLimit + (next.config.answerMode === 'blind' ? 10 : 0));
@@ -203,10 +218,16 @@ export function createRoomController({
       roomLive.value = elapsedMs >= 0;
       if (elapsedMs >= limitSec * 1000) finishBlindPress();
       roomRemainingSec.value = Math.max(0, limitSec - Math.max(0, elapsedMs) / 1000);
-      if (!roomRemainingSec.value) clearInterval(roomTimer);
+      if (!roomRemainingSec.value) clearTimeout(roomTimer);
     };
-    roomTimer = window.setInterval(update, 16);
-    update();
+    const schedule = () => {
+      update();
+      const elapsed = serverNow() - start;
+      const threshold = (next.question?.minimumAnswerMs || 0) - elapsed;
+      if (roomRemainingSec.value > 0) roomTimer = window.setTimeout(schedule,
+        Math.max(1, Math.min(50, threshold > 0 ? threshold : 50, limitSec * 1000 - elapsed)));
+    };
+    schedule();
   }
 
   function sameRoomQuestion(state, audioState = roomAudio) {
@@ -216,7 +237,7 @@ export function createRoomController({
   }
 
   async function recoverRoomRound(state) {
-    if (roomAudio.recovering || !state?.question || roomAudio.attempts >= 2) return false;
+    if (roomAudio.recovering || !state?.question) return false;
     const current = roomAudio;
     current.recovering = true;
     const signal = roundRecovery.signal;
@@ -312,7 +333,8 @@ export function createRoomController({
   }
 
   async function prepareMedia(state, payload, current) {
-    await Promise.all([audio.prepare(payload), prepareChoiceImages(state.question, state.config)]);
+    void Promise.resolve(prepareChoiceImages(state.question, state.config)).catch(() => {});
+    await audio.prepare(payload);
     if (current !== roomAudio || !sameRoomQuestion(state)) return;
     if (audio.context.state !== 'running') {
       roomNeedsGesture.value = true;
@@ -343,7 +365,7 @@ export function createRoomController({
 
   function applyRoomSnapshot(next) {
     const previous = roomState.value;
-    if (!previous || next.code !== previous.code || next.version < previous.version) return;
+    if (!previous || next.code !== previous.code || next.version <= previous.version) return;
     observeClock(next);
     const roleChanged = previous.lanes.find(p => p.id === previous.clientId)?.role !== next.lanes.find(p => p.id === next.clientId)?.role;
     if (roleChanged || next.status === 'waiting' && previous.status !== 'waiting') {
@@ -361,6 +383,9 @@ export function createRoomController({
     if (next.status === 'running' && next.question) {
       if (!sameRoomQuestion(next)) void prepareRoomRound(next);
       else if (next.phase === 'playing') void playPreparedRoomRound(next);
+    } else if (next.status === 'running' && next.phase === 'playing' && next.round === previous.round &&
+        next.startAt && next.deadlineAt) {
+      startRoomCountdown(next);
     } else if (next.status === 'finished' && previous.status !== 'finished') {
       resetRound();
       if (!next.finishReason) {
@@ -403,7 +428,11 @@ export function createRoomController({
   }
 
   function attachRoom(room) {
+    listAbort?.abort();
+    roomListLoading.value = botActionPending.value = false;
     pendingLeave?.abort();
+    pendingLeave = null;
+    api.sessionRelease = room.mediaRelease;
     resetRound();
     clockOffset = null;
     bestRoundTrip = Infinity;
@@ -416,6 +445,7 @@ export function createRoomController({
     audio.setOkeVolume(0);
     screen.value = 'room';
     if (room.status === 'running' && room.question) void prepareRoomRound(room);
+    else if (room.status === 'running' && room.phase === 'playing') startRoomCountdown(room);
     unsubscribeRoom?.();
     const ticket = roomRequest;
     clearInterval(pingTimer);
@@ -450,13 +480,22 @@ export function createRoomController({
   }
 
   async function resumeRoomAudio() {
-    if (!roomState.value?.question) return;
+    if (resumeBusy || !roomState.value?.question) return;
+    resumeBusy = true;
+    const ticket = roomRequest;
+    const code = roomState.value.code;
+    const questionId = roomState.value.question.questionId;
     try {
       await audio.resume();
+      if (ticket !== roomRequest || roomState.value?.code !== code ||
+          roomState.value?.question?.questionId !== questionId) return;
       roomNeedsGesture.value = false;
       roomAudio.status = 'idle';
       await prepareRoomRound(roomState.value);
-    } catch { roomNeedsGesture.value = true; }
+    } catch {
+      if (ticket === roomRequest && roomState.value?.question?.questionId === questionId) roomNeedsGesture.value = true;
+    }
+    finally { resumeBusy = false; }
   }
 
   async function restoreRoomFromUrl(code) {
@@ -464,7 +503,7 @@ export function createRoomController({
     if (!clean || roomState.value) return false;
     const ticket = ++roomRequest;
     try {
-      const data = await api.getRoom(clean);
+      const data = await api.getRoom(clean, undefined, null);
       if (ticket !== roomRequest || roomState.value || screen.value !== 'lobby') return false;
       attachRoom(data);
       return true;
@@ -487,12 +526,13 @@ export function createRoomController({
     if (!roomState.value) {
       roomRequest++;
       pendingRoomAction = null;
+      nicknameActionToken++;
     }
   }
 
   function staleJoin(ticket, data) {
     if (ticket === roomRequest && screen.value === 'lobby' && !roomState.value) return false;
-    void api.roomAction({ room: data.code, clientId: data.clientId, action: 'leave' }).catch(() => {});
+    void api.roomAction({ room: data.code, clientId: data.clientId, action: 'leave' }, data.mediaRelease ?? null).catch(() => {});
     return true;
   }
 
@@ -525,7 +565,7 @@ export function createRoomController({
         });
         if (staleJoin(ticket, data)) return;
         attachRoom(data);
-      } catch (e) { if (!nameConflict(e, createRaceRoom)) showToast(e.message || '创建赛局失败'); }
+      } catch (e) { if (ticket === roomRequest && !nameConflict(e, createRaceRoom)) showToast(e.message || '创建赛局失败'); }
       finally { roomBusy.value = false; }
     });
   }
@@ -547,11 +587,14 @@ export function createRoomController({
         });
         if (staleJoin(ticket, data)) return;
         attachRoom(data);
-      } catch (e) { if (!nameConflict(e, () => joinRoomByCode(clean,spectate))) showToast(e.message || '加入赛局失败'); }
+      } catch (e) { if (ticket === roomRequest && !nameConflict(e, () => joinRoomByCode(clean,spectate))) showToast(e.message || '加入赛局失败'); }
       finally { roomBusy.value = false; }
     });
   }
 
+  function elapsedMs() {
+    return Math.max(0, Math.round(serverNow() - (roomState.value.startAt ?? roomState.value.question.issuedAt)));
+  }
   async function submitRoomAnswer(answers, pressedMs) {
     if (!roomCanAnswer.value) return;
     const question = roomAudio;
@@ -561,7 +604,7 @@ export function createRoomController({
     const accepted = await sendRoomAction('submit', {
       questionId: roomState.value.question.questionId,
       roundNonce: roomState.value.question.roundNonce,
-      answerMs: pressedMs ?? Math.round((roomState.value.answerLimitSec - roomRemainingSec.value) * 1000),
+      answerMs: pressedMs ?? elapsedMs(),
       answers,
     });
     if (!accepted && question === roomAudio) roomPending.value = false;
@@ -587,6 +630,7 @@ export function createRoomController({
       ...(type === 'start' ? { clock: 'ready' } : {}), ...extra };
     if (type === 'leave') {
       const release = api.sessionRelease;
+      if (pendingLeave && !pendingLeave.signal.aborted) return false;
       pendingLeave?.abort();
       pendingLeave = new AbortController();
       const ticket = roomRequest;
@@ -594,6 +638,7 @@ export function createRoomController({
       if (ticket !== roomRequest) return true;
       if (left) detach();
       else showToast('未能离开房间，请重试');
+      pendingLeave = null;
       return Boolean(left);
     }
     const ticket = roomRequest;
@@ -630,14 +675,18 @@ export function createRoomController({
   async function setBot(enabled) {
     if (!(enabled ? canAddBot.value : canRemoveBot.value)) return false;
     botActionPending.value = true;
+    const ticket = roomRequest;
+    const code = roomState.value.code;
     try {
-      applyRoomSnapshot(await api.setRoomBot(roomState.value.code, enabled));
+      const next = await api.setRoomBot(code, enabled);
+      if (ticket !== roomRequest || roomState.value?.code !== code) return false;
+      applyRoomSnapshot(next);
       return true;
     } catch (error) {
-      showToast(error.message || '操作失败');
+      if (ticket === roomRequest) showToast(error.message || '操作失败');
       return false;
     } finally {
-      botActionPending.value = false;
+      if (ticket === roomRequest) botActionPending.value = false;
     }
   }
 
@@ -650,27 +699,30 @@ export function createRoomController({
     try {
       if (!navigator.clipboard?.writeText) throw new Error('clipboard_unavailable');
       await navigator.clipboard.writeText(url);
-      showToast(`已复制房间号（${roomState.value.code}）`);
+      if (roomState.value?.code === url) showToast(`已复制房间号（${url}）`);
     } catch {
-      showToast('复制失败，请手动复制房间码');
+      if (roomState.value?.code === url) showToast('复制失败，请手动复制房间码');
     }
   }
 
   function dispose() {
+    nicknameActionToken++;
+    pendingRoomAction = null;
     clearInterval(pingTimer);
     listAbort?.abort();
     roundRecovery.abort();
     pendingLeave?.abort();
     clearTimeout(revealTimer);
     roomRequest++;
-    clearInterval(roomTimer);
+    clearTimeout(roomTimer);
     clearTimeout(roomFinishTimer);
     unsubscribeRoom?.();
-    roomUrl(roomState.value?.code || '');
+    unsubscribeRoom = null;
+    roomState.value = null;
   }
 
   return {
-    network, recovery, roomCanAnswer,
+    network, recovery, roomCanAnswer, elapsedMs,
     armFinish, finishElapsed, roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, roomReady, roomNeedsGesture,
     roomFinishIntro, roomTimeLimits, roomHasBot, canAddBot, canRemoveBot, botActionPending, addBot, removeBot,
     spectatorMuted, roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname,

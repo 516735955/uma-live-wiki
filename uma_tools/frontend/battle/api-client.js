@@ -17,7 +17,7 @@ export function retryDelay(attempt, signal) {
       signal?.removeEventListener('abort', finish);
       resolve(!signal?.aborted);
     };
-    if (navigator.onLine !== false) timer = setTimeout(finish, Math.min(8000, 300 * 2 ** Math.min(5, attempt)));
+    timer = setTimeout(finish, Math.min(8000, 300 * 2 ** Math.min(5, attempt)));
     window.addEventListener('online', finish, { once: true });
     signal?.addEventListener('abort', finish, { once: true });
   });
@@ -80,11 +80,10 @@ export class BattleApiClient {
       data.clockOffset = data.serverTime - (sent + received) / 2;
       data.roundTripMs = received - sent;
     }
-    if (begin || path === 'history/replay') {
+    if (begin || path === 'history/replay' || path === 'room') {
       const serving = response.headers?.get('X-Uma-Battle-Release');
       const version = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
-      if (begin) this.sessionRelease = version;
-      else data.mediaRelease = version;
+      data.mediaRelease = version;
     }
     return data;
   }
@@ -101,7 +100,7 @@ export class BattleApiClient {
   soloState(runId, pulse = false) { return this.request('solo/state', { query: { runId, ...(pulse ? { pulse: 1 } : {}) }, release: this.sessionRelease }); }
   answerSolo(body) { return this.soloRound('solo/answer', body); }
   replaySolo(body) { return this.soloRound('solo/replay', body); }
-  finishSolo(body) { return this.request('solo/finish', { body, release: this.sessionRelease }); }
+  finishSolo(body, release = this.sessionRelease) { return this.request('solo/finish', { body, release }); }
   dismissSolo(runId, release = this.sessionRelease) {
     // Losing the notification simply retains the replay until its normal expiry.
     void this.request('solo/dismiss', { body: { runId }, release }).catch(() => {});
@@ -127,22 +126,27 @@ export class BattleApiClient {
     let source;
     let pollTimer;
     let reconnectTimer;
+    let openTimer;
     let request;
     let attempt = 0;
     let version = -1;
     const accept = state => {
       if (closed || !state || state.version <= version) return;
-      version = state.version;
       onState(state);
+      version = state.version;
     };
     const close = () => {
       closed = true;
       source?.close();
       clearTimeout(pollTimer);
       clearTimeout(reconnectTimer);
+      clearTimeout(openTimer);
       request?.abort();
     };
-    const removed = () => { close(); onRemoved(); };
+    const removed = stream => {
+      if (closed || (stream && source !== stream)) return;
+      close(); onRemoved();
+    };
     const poll = async () => {
       pollTimer = null;
       if (closed || request) return;
@@ -160,8 +164,17 @@ export class BattleApiClient {
     };
     const connect = () => {
       if (closed) return;
-      const stream = new this.EventSourceClass(this.url('rooms/stream', { room, clientId, battle_release: release }));
+      let stream;
+      try { stream = new this.EventSourceClass(this.url('rooms/stream', { room, clientId, battle_release: release })); }
+      catch (error) {
+        onError(error);
+        if (!closed) poll();
+        return;
+      }
       source = stream;
+      openTimer = setTimeout(() => {
+        stream.onerror(new Error('房间状态接收超时'));
+      }, 8000);
       stream.addEventListener('room', event => {
         if (source !== stream || closed) return;
         let data;
@@ -170,15 +183,18 @@ export class BattleApiClient {
           if (!Number.isInteger(data?.version)) throw new Error('房间状态异常');
         } catch (error) { stream.onerror(error); return; }
         attempt = 0;
+        clearTimeout(openTimer);
         clearTimeout(pollTimer);
+        pollTimer = null;
         request?.abort();
         request = null;
         try { accept(data); }
-        catch (error) { onError(error); }
+        catch (error) { stream.onerror(error); }
       });
-      stream.addEventListener('removed', removed);
+      stream.addEventListener('removed', () => removed(stream));
       stream.onerror = event => {
         if (closed || source !== stream) return;
+        clearTimeout(openTimer);
         stream.close();
         source = null;
         if (!pollTimer && !request) poll();

@@ -2,7 +2,7 @@ export const playerPanels = `
 <div v-if="player.panel" class="bg-modal-mask player-mask" @click.self="player.close">
   <section class="player-sheet" :data-page="player.panel" role="dialog" aria-modal="true">
     <header>
-      <button v-if="player.panel==='match'" @click="player.panel='history'" class="history-back" aria-label="返回历史战绩">返回</button>
+      <button v-if="player.panel==='match'" @click="player.backHistory" class="history-back" aria-label="返回历史战绩">返回</button>
       <button v-if="player.panel==='card' && player.contacts.length" @click="player.credits" class="history-back">返回</button>
       <img v-if="player.panel==='credits'" class="about-mark" src="/uma_tools/img/battle/mark.svg" alt="">
       <h2>{{ ({credits:'托雷纳听音挑战',card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
@@ -112,7 +112,7 @@ export const playerPanels = `
       <battle-pages v-if="player.result.rounds?.length" :rows="player.result.rounds" :tall="98" grid="past-recap" v-slot="{items}">
       <div class="past-round" v-for="r in items" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
-        <button v-if="r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ playingCompareId === 'past-'+r.index ? '停止' : '重听' }}</button>
+        <button v-if="r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ playingCompareId === 'past-'+player.result.runId+'-'+r.index ? '停止' : '重听' }}</button>
         <span>{{r.expected?.map(a=>a.label).join('、')||'—'}}
           <b v-if="player.result.config.mode==='song'">{{songInfo(r.expected?.[0]?.id)?.zh}}</b>
           <small v-if="r.rejection">{{verdict(r)}}</small>

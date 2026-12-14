@@ -428,7 +428,7 @@ export const component = {
           <div class="bg-set-row">
             <span class="bg-set-label">作答</span>
             <div class="bg-seg">
-              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'; reactLobbyPanel()">四选一</button>
+              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'; reactLobbyPanel()">{{ soloCfg.play === 'race' ? '四选二' : '四选一' }}</button>
               <button type="button" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'; reactLobbyPanel()">盲选</button>
             </div>
           </div>
@@ -585,7 +585,7 @@ export const component = {
             </div>
             <button v-for="(row,i) in rankRows" :key="i" class="league-row num" :class="{mine:row.mine}" :disabled="!row.card" @click="player.card(row.card)">
               <b :class="'rank-top-'+row.rank">#{{row.rank}}</b>
-              <span class="league-person"><img v-if="row.portrait" :src="row.portrait" alt=""><strong>{{gameText(row.nickname)}}</strong></span>
+              <span class="league-person"><img v-if="row.portrait" :src="row.portrait" loading="lazy" @error="fallbackPortrait($event, charInfo(row.card.oshi)?.av)" alt=""><strong>{{gameText(row.nickname)}}</strong></span>
               <span v-if="rankQuery.mode==='overall'" class="league-skills">
                 <span v-for="d in row.card?.ability?.dimensions" :key="d.label">{{d.tested?d.value:'未测'}}<i :style="{width:d.value/15+'%'}"></i></span>
               </span>
@@ -818,7 +818,7 @@ export const component = {
               @pointerdown.left.prevent="$event.isPrimary && choose(opt.id)" @click="!$event.detail && choose(opt.id)">
               <span class="bg-choice-key num">{{ idx + 1 }}</span>
               <img v-if="run.config.mode === 'song' && opt.cover" class="bg-choice-cover" :src="opt.cover" :alt="gameText(opt.label)">
-              <img v-else-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" :alt="gameText(opt.label)">
+              <img v-else-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" @error="fallbackPortrait($event, companionFrame(opt.id))" :alt="gameText(opt.label)">
               <div class="bg-choice-text">
                 <span class="bg-choice-title">{{ gameText(opt.label) }}</span>
                 <span v-if="run.config.mode==='song'" class="song-zh">{{gameText(songInfo(opt.id)?.zh)}}</span>
@@ -1038,7 +1038,7 @@ export const component = {
                 :disabled="!roomReveal && !roomCanAnswer" @pointerdown.left.prevent="$event.isPrimary && choose(opt.id)" @click="!$event.detail && choose(opt.id)">
                 <span class="bg-choice-key num">{{ idx + 1 }}</span>
                 <img v-if="roomState.config.mode === 'song' && (opt.cover || songInfo(opt.id)?.cover)" class="bg-choice-cover" :src="opt.cover || songInfo(opt.id)?.cover" alt="">
-                <img v-else-if="roomState.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" alt="">
+                <img v-else-if="roomState.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" @error="fallbackPortrait($event, companionFrame(opt.id))" alt="">
                 <div class="bg-choice-text"><span class="bg-choice-title">{{ gameText(opt.label) }}</span>
                   <span v-if="roomState.config.mode==='song'" class="song-zh">{{gameText(songInfo(opt.id)?.zh)}}</span>
                 </div>

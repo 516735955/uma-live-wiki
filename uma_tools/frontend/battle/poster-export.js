@@ -39,9 +39,10 @@ export function preparePoster(art) {
 // Draw in poster coordinates. Masks blend the stadium, portrait and race lanes
 // before typesetting the score and drawing the QR code on an opaque quiet zone.
 export async function poster(data) {
+  const optionalImage = src => image(src).catch(() => null);
   const [{default:qr}, mark, portrait, grade, stadium] = await Promise.all([
-    import('/uma_tools/vendor/battle-qr.js'), image(logo), image(data.art), image(data.rank),
-    image(background)
+    import('/uma_tools/vendor/battle-qr.js'), optionalImage(logo), optionalImage(data.art), optionalImage(data.rank),
+    optionalImage(background)
   ]);
   const canvas = document.createElement('canvas');
   canvas.width = 1440;
