@@ -1914,6 +1914,10 @@ export function useBattleController(root) {
 
   function onKeydown(e) {
     if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
+    if (seatDetail.value!=null) {
+      if(e.key==='Escape') seatDetail.value=null;
+      return;
+    }
     if (helpOpen.value && e.key === 'Escape') {helpOpen.value=false;return;}
     if (nicknamePrompt.value && e.key === 'Escape') { closeNicknameModal(); return; }
     if (e.target?.closest?.('input, textarea, select, [contenteditable="true"]') ||

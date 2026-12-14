@@ -14,13 +14,13 @@ const BattleAwards = {
     <button v-if="earned.length" type="button" class="awards" @click="open=true">
       <img src="/uma_tools/img/battle/cup.svg" alt="">解锁 {{earned.length}} 项成就
     </button>
-    <div v-if="open && earned.length" class="bg-modal-mask" @click.self="open=false">
+    <teleport v-if="open && earned.length" to=".bg-app"><div class="bg-modal-mask career-overlay" @click.self="open=false">
       <section class="bg-modal song-info reward-view" role="dialog">
         <header><h2>新成就</h2><button class="bg-icon-btn" @click="open=false" aria-label="关闭成就">×</button></header>
         <div class="earned-list structured-list"><div v-for="item in earned" :key="item.id">
           <strong>{{item.name}}</strong><span>{{item.desc}}</span></div></div>
       </section>
-    </div>`,
+    </div></teleport>`,
 };
 
 const BlindResult = {
@@ -153,12 +153,12 @@ const CareerGain = {
       </span>
       <span v-if="gain>0" class="growth-burst"><i v-for="j in 24" :style="{'--j':j}"></i></span>
     </button>
-    <div v-if="full" class="bg-modal-mask" @click.self="full=false">
+    <teleport v-if="full" to=".bg-app"><div class="bg-modal-mask career-overlay" @click.self="full=false">
       <section class="bg-modal ability-detail" role="dialog"><header><h2>综合能力　{{after?.level?after.points:'未定级'}}</h2>
         <button class="bg-icon-btn" @click="full=false" aria-label="关闭">×</button></header>
         <ability-chart :ability="after" @train="full=false"/>
       </section>
-    </div>`
+    </div></teleport>`
 };
 
 const BattlePhases = {
@@ -945,12 +945,12 @@ export const component = {
                 <strong v-else-if="!lane.isBot">{{lane.guest?'游客':'未定级'}}</strong>
               </button>
               <button v-if="lane.isBot && canRemoveBot" type="button" class="bg-btn-soft is-xs" :disabled="botActionPending" @click="removeBot">移出</button>
-              <div v-if="seatDetail===lane.id && lane.ability" class="bg-modal-mask" @click.self="seatDetail=null">
+              <teleport v-if="seatDetail===lane.id && lane.ability" to=".bg-app"><div class="bg-modal-mask career-overlay" @click.self="seatDetail=null">
                 <section class="bg-modal ability-detail" role="dialog"><header><h2>{{gameText(lane.name)}}</h2>
                   <button class="bg-icon-btn" @click="seatDetail=null" aria-label="关闭">×</button></header>
                   <ability-chart :ability="lane.ability" @train="seatDetail=null"/>
                 </section>
-              </div>
+              </div></teleport>
             </div>
             <button v-if="canAddBot" type="button" class="bg-seat-card is-invite" :disabled="botActionPending" @click="addBot">
               <span class="bg-seat-plus" aria-hidden="true">+</span>
@@ -1061,12 +1061,12 @@ export const component = {
             </div>
           </div>
 
-          <div v-if="showFormula && !run.practice" class="bg-modal-mask" @click.self="showFormula=false">
+          <teleport v-if="showFormula && !run.practice" to=".bg-app"><div class="bg-modal-mask career-overlay" @click.self="showFormula=false">
             <section class="bg-modal song-info" role="dialog">
               <header><h2>本局评级</h2><button type="button" class="bg-icon-btn" aria-label="关闭评级" @click="showFormula=false">×</button></header>
               <strong>{{resultSummary.rated.nextGoal || '已达到最高评级 UE'}}</strong>
             </section>
-          </div>
+          </div></teleport>
 
           <div class="bg-share-metrics">
             <div class="bg-big-score num">{{run.config.play==='challenge' ? resultSummary.correct+' 题' : resultSummary.correct+'/'+resultSummary.played}}</div>
@@ -1094,7 +1094,7 @@ export const component = {
             <button type="button" class="bg-btn-soft" :disabled="!!finishError" @click="exitSoloGame(false)">返回大厅</button>
           </div>
         </div>
-        <div v-if="chartOpen" class="bg-modal-mask" @click.self="chartOpen=false">
+        <teleport v-if="chartOpen" to=".bg-app"><div class="bg-modal-mask career-overlay" @click.self="chartOpen=false">
         <div class="bg-modal bg-chart-panel song-info" role="dialog">
           <header><h2>逐题耗时（秒）</h2><button class="bg-icon-btn" aria-label="关闭耗时" @click="chartOpen=false">×</button></header>
           <nav class="chart-jump">
@@ -1110,7 +1110,7 @@ export const component = {
             </div>
           </div>
         </div>
-        </div>
+        </div></teleport>
       </div>
 
       <div class="bg-result-right">

@@ -1249,7 +1249,7 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .career-card {height:calc(100dvh - 136px);grid-template-rows:1fr auto auto auto;padding:9px;gap:4px}
  .career-art.portrait {left:29%;height:77%;width:22%}
  .career-art:not(.portrait) {left:30%;height:auto;width:18%;aspect-ratio:1}
- .bg-app .player-sheet[data-page="card"] .player-actions {display:flex;flex-direction:row;justify-content:center;gap:8px}
+ .bg-app .player-sheet[data-page="card"] .player-actions {display:flex;flex-direction:row;justify-content:center;gap:8px;align-self:stretch}
  .bg-app .player-sheet[data-page="card"] .player-actions button {flex:1;min-height:36px;height:36px;padding:0}
  .career-who {grid-area:1/1;max-width:52%;grid-template-columns:1fr;align-self:center}
  .career-who img {width:44px}
@@ -1280,7 +1280,9 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
 .lane-face {width:min(100%,80px);border-radius:50%}
 .lane-entry strong {display:flex;align-items:center;gap:4px;font-size:17px}
 .lane-entry strong img {width:36px}
-.bg-app .ability-detail {display:grid;grid-template-rows:auto minmax(0,1fr);height:min(85dvh,458px);width:min(420px,95vw)}
+.bg-app .career-overlay {z-index:220;grid-template-columns:minmax(0,1fr);box-sizing:border-box}
+.bg-app .career-overlay>.bg-modal {box-sizing:border-box;max-width:100%}
+.bg-app .ability-detail {display:grid;grid-template-rows:auto minmax(0,1fr);height:min(85dvh,458px);width:min(420px,100%);padding:16px}
 .ability-detail header {display:flex;align-items:center;justify-content:space-between}
 .ability-detail h2 {font-size:19px;margin:0}
 @media(max-width:760px){
