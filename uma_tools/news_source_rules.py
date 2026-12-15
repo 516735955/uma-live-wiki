@@ -128,6 +128,9 @@ def classify(row):
     if fact:
         return fact, ''
     if row.source == 'global-portal' and row.body_html:
+        if (re.fullmatch(r'(?:An )?Increased Bond Points event is here[!.]?', title, re.I)
+                and re.search(r'rewards other than Bond Points will not be increased', evidence, re.I)):
+            return 'rejected', '英文服限时亲密度加成，未新增剧情或玩法'
         if re.search(r"Rookie Starter Packs|Uma Outing|Fall G1 Celebration|Dream Team|New title missions|"
                      r"G1 Celebration|Valentine's Day celebration|launch countdown illustrations", title, re.I):
             return 'rejected', '正文仅涉及例行活动、奖励或宣传物料'

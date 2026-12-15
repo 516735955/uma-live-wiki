@@ -296,6 +296,7 @@ class NewsDatabase:
             self.db.execute('''INSERT INTO articles(key,revision,owner,checked_at) VALUES(?,?,?,?)
                 ON CONFLICT(key) DO UPDATE SET revision=excluded.revision, checked_at=excluded.checked_at,
                 next_at=CASE WHEN articles.revision!=excluded.revision THEN 0 ELSE articles.next_at END,
+                error=CASE WHEN articles.revision!=excluded.revision THEN '' ELSE articles.error END,
                 lease_until=CASE WHEN articles.revision!=excluded.revision THEN 0 ELSE articles.lease_until END,
                 owner=CASE WHEN (articles.revision!=excluded.revision AND ?) OR (articles.owner IN ('merged','source_hold') AND ?)
                     THEN excluded.owner ELSE articles.owner END''',
@@ -533,7 +534,9 @@ class NewsDatabase:
             return self.jobs(args.get('owner', 'baidu'), args.get('limit', 10), args.get('claim', False))
         if operation == 'retry':
             with self.db:
-                self.db.execute('UPDATE articles SET next_at=?,lease_until=0,error=? WHERE key=? AND revision=?',
+                self.db.execute('''UPDATE articles SET next_at=?,lease_until=0,error=? WHERE key=? AND revision=?
+                    AND EXISTS (SELECT 1 FROM versions v WHERE v.article_key=articles.key
+                                AND v.revision=articles.revision AND v.state!='complete')''',
                     (time.time()+max(60, args.get('delay', 3600)), args.get('error', 'translation incomplete')[:200], args['key'], args['revision']))
             return True
         if operation == 'stats':

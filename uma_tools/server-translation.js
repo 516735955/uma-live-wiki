@@ -54,13 +54,15 @@ exports.createService = function (deps) {
   function rejection(key) {
     try {
       const row = JSON.parse(translations.get(key) || 'null');
-      return row?.retryAt > Date.now() ? row : null;
+      // Old validation failures used a seven-day TTL. Retry them on the next job.
+      const remaining = row?.retryAt - Date.now();
+      return remaining > 0 && (row.code || remaining <= 1800000) ? row : null;
     } catch (_) { return null; }
   }
 
   function retainRejection(key, row) {
-    const days = row.code === '20003' ? 1 : 7;
-    return translations.set(key, JSON.stringify({ ...row, retryAt: Date.now() + days * 86400000 }));
+    const ttl = row.code === '20003' ? 86400000 : 1800000;
+    return translations.set(key, JSON.stringify({ ...row, retryAt: Date.now() + ttl }));
   }
 
   let termStamp = "",
@@ -215,17 +217,38 @@ exports.createService = function (deps) {
     return result;
   }
 
+  // Retry only the rejected line. Use literal glossary names when tokens were
+  // lost, or protect the numbers when the provider rewrote numeric prose.
+  async function recoverLine(source, query, terms, signal, lang) {
+    if (signal?.aborted || /ZXQINLINE|https?:\/\//i.test(source)) return '';
+    const literal = terms.normalize(source);
+    const alternate = literal !== source
+      ? { text: literal, restore: value => value }
+      : terms.protect(source);
+    if (alternate.text === query || alternate.text.length > 950 ||
+        alternate.text.replace(/ZXQNAME[A-Z]+QXZ/g, '#') === query.replace(/ZXQNAME[A-Z]+QXZ/g, '#')) return '';
+    const reply = await fetchTranslation(alternate.text, signal, lang);
+    if (reply?.trans_result?.length !== 1) return '';
+    const [row] = reply.trans_result;
+    if (row.src !== alternate.text || !row.dst) return '';
+    const { restoreDateBoundaries, translationFactsMatch, starFactsMatch, untranslatedJapanese } = require('./translation-facts');
+    const candidate = alternate.restore(restoreDateBoundaries(alternate.text, row.dst));
+    return candidate && candidate !== literal && !/ZXQ|QXZ/i.test(candidate) &&
+      terms.matchesSource(source, candidate) && translationFactsMatch(source, candidate) &&
+      starFactsMatch(source, candidate) && !untranslatedJapanese(source, candidate) &&
+      /[\u3400-\u9fff]/u.test(candidate) ? candidate : '';
+  }
+
   function translateOne(text, attempt, signal, terms = currentTerms(), failure = {}, lang = "jp") {
     if (signal && signal.aborted) return Promise.resolve("");
+    const local = lang === 'jp' && terms.localJapanese(text);
+    if (local) return Promise.resolve(local);
     const rejectedKey = 'rejected:' + translationKeyWithTerms(text, terms, lang);
     const rejected = rejection(rejectedKey);
     if (rejected) {
       failure.reason = rejected.code || 'validation';
       return Promise.resolve('');
     }
-    const known = terms.protect(text);
-    if (lang === "jp" && known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
-      return Promise.resolve(known.restore(known.text));
     return new Promise((resolve) => {
       const protectedText = terms.forTranslation(text);
       fetchTranslation(protectedText.text, signal, lang)
@@ -245,12 +268,17 @@ exports.createService = function (deps) {
                 starFactsMatch,
                 untranslatedJapanese,
               } = require("./translation-facts");
-              const accepted = candidate &&
+              const accepted = candidate && j.trans_result.map(row => row.src).join('') === protectedText.text &&
+                  !/ZXQNAME|QXZ/i.test(candidate) &&
                   translationFactsMatch(protectedText.text, t) &&
                   starFactsMatch(text, candidate) &&
                   !untranslatedJapanese(protectedText.text, t);
-              if (!accepted) await retainRejection(rejectedKey, { source: text, candidate: restored || t });
-              resolve(accepted ? candidate : '');
+              const value = accepted ? candidate : await recoverLine(text, protectedText.text, terms, signal, lang);
+              if (!value) {
+                failure.reason = 'validation';
+                await retainRejection(rejectedKey, { source: text, candidate: restored || t });
+              }
+              resolve(value);
               return;
             }
             const code = String(j?.error_code || 'network');
@@ -373,7 +401,7 @@ exports.createService = function (deps) {
                   const restored = protectedLines[i].restore(
                     require('./translation-facts').restoreDateBoundaries(protectedLines[i].text, j.trans_result[i].dst),
                 );
-                if (restored) {
+                if (restored && !/ZXQNAME|QXZ/i.test(restored.replace(/ZXQINLINE[A-Z]QXZ/g, ''))) {
                   // Ratings are facts. Baidu sometimes adds a star to a leading ★★★.
                   const rating = lines[i].match(/^★+/);
                   const candidate = rating
@@ -398,6 +426,7 @@ exports.createService = function (deps) {
                     value = candidate;
                 }
               }
+              if (!value) value = await recoverLine(lines[i], protectedLines[i].text, terms, signal, lang);
               if (!value) {
                 await retainRejection('rejected:' + translationKeyWithTerms(lines[i], terms, lang), { source: lines[i], candidate: j.trans_result[i].dst });
                 value = lines[i];
@@ -431,8 +460,8 @@ exports.createService = function (deps) {
       .catch(() => fallback());
   }
 
-  function translateHtmlMessage(html, cb, signal, archivedFragments = {}, articleTerms = null, lang = "jp") {
-    const { splitHtmlText, escapeText } = require('./html-text');
+  function translateHtmlMessage(html, cb, signal, archivedFragments = {}, articleTerms = null, lang = "jp", reviewed = false) {
+    const { splitHtmlText, escapeText, decodeEntities } = require('./html-text');
     const work = async () => {
     const src = String(html || "");
     if (signal && signal.aborted) return { value: '', dirty: true };
@@ -453,11 +482,21 @@ exports.createService = function (deps) {
       const normalized = terms.normalize(cached);
       cached = normalized && normalized !== src && terms.matchesSource(src, normalized) && translationFactsMatch(src, normalized) && !untranslatedJapanese(src, normalized) ? normalized : '';
     }
-    if (cached && cached !== src) return { value: terms.normalize(cached), dirty: false };
+    if (cached && cached !== src && !reviewed) return { value: terms.normalize(cached), dirty: false };
     if (!BAIDU_APPID || !BAIDU_SECRET) return { value: '', dirty: true };
     const parsed = await splitHtmlText(src, signal);
     // Multi-line notices often put every card name and rarity in a single DOM text node.
     const tokens = parsed.flatMap(token => {
+      // The archive indexes whole text nodes, including multi-line lists.
+      // Look up the exact, unambiguous original before splitting or chunking.
+      if (reviewed && token.text?.trim()) {
+        const original = token.source.trim().replace(/\s*\r?\n\s*/g, ' ');
+        const saved = Object.hasOwn(archivedFragments, original) && archivedFragments[original];
+        if (saved && !/ZXQNAME|ZXQINLINE|QXZ/i.test(saved) &&
+            require('./translation-facts').starFactsMatch(original, saved)) {
+          return [{ markup: escapeText(token.text.match(/^\s*/)[0] + decodeEntities(saved) + token.text.match(/\s*$/)[0]) }];
+        }
+      }
       if (!token.text || !/\n[ \t]*[・▼※★]/u.test(token.text)) return [token];
       return token.text.split(/(\r?\n)/u).filter(Boolean).map(part =>
         /^\r?\n$/.test(part) ? { markup: part } : { text: part, source: escapeText(part) });
@@ -489,7 +528,7 @@ exports.createService = function (deps) {
       }
     });
     if (!runs.length) {
-      return { value: src, dirty: false };
+      return { value: tokens.map(tok => tok.markup ?? tok.source).join(''), dirty: false };
     }
     // Limits apply to the protected query, not to the shorter original Japanese.
     const translated = new Map();
@@ -512,9 +551,8 @@ exports.createService = function (deps) {
       }
       if (cachedFragment) translated.set(run, terms.normalize(cachedFragment));
       else {
-        const known = terms.protect(run.text);
-        if (lang === "jp" && known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text))
-          translated.set(run, known.restore(known.text));
+        const local = lang === 'jp' && terms.localJapanese(run.text);
+        if (local) translated.set(run, local);
         else if (rejection('rejected:' + translationKeyWithTerms(run.text, terms, lang))) {
           translated.set(run, run.text);
           failure ||= 'node ' + (run.idx + 1) + ' ' + (rejection('rejected:' + translationKeyWithTerms(run.text, terms, lang))?.code || 'validation');
@@ -585,7 +623,8 @@ exports.createService = function (deps) {
       });
       if (chunkDirty || !outs) {
         dirty = true;
-        failure ||= 'nodes ' + (chunk[0].idx + 1) + '-' + (chunk.at(-1).idx + 1) + ' ' + (reason || 'validation');
+        const failed = chunk.find((run, index) => !outs?.[index] || outs[index] === run.text);
+        failure ||= 'node ' + ((failed || chunk[0]).idx + 1) + ' ' + (reason || 'validation');
       }
       const fragments = {};
       chunk.forEach((run, index) => {
@@ -680,11 +719,12 @@ exports.createService = function (deps) {
         detail.archive_fragments,
         terms,
         lang,
+        detail.translator === 'assistant',
       );
     };
     if (detail.title_zh || !detail.title) { complete(); translateBody(); }
     else translateTitle(detail.title, (zh, reason) => {
-      detail.title_zh = zh && (lang === "en" ? /[\u3400-\u9fff]/.test(zh) :
+      detail.title_zh = !reason && zh && (lang === "en" ? /[\u3400-\u9fff]/.test(zh) :
         !(zh === detail.title && /[\u3040-\u30ff]/.test(detail.title))) ? zh : '';
       if (!detail.title_zh) {
         incomplete = true;

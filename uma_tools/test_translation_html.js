@@ -47,7 +47,7 @@ async function main() {
   const previous = [process.env.BAIDU_APPID, process.env.BAIDU_SECRET];
   process.env.BAIDU_APPID = process.env.BAIDU_SECRET = 'fixture';
   try {
-    async function article(message, destination, { fragments = {}, seed = {}, title = 'ニュース', title_zh = '新闻', language = 'ja' } = {}) {
+    async function article(message, destination, { fragments = {}, seed = {}, title = 'ニュース', title_zh = '新闻', language = 'ja', translator = '' } = {}) {
       const queries = [];
       const languages = [];
       class Cache {
@@ -73,7 +73,8 @@ async function main() {
             queries.push(source);
             languages.push(new URLSearchParams(body).get('from'));
             const response = new EventEmitter(); callback(response);
-            response.emit('data', JSON.stringify(destination === null ? {} : { trans_result: [{ src: source, dst: destination }] }));
+            const dst = typeof destination === 'function' ? destination(source) : destination;
+            response.emit('data', JSON.stringify(dst === null ? {} : { trans_result: [{ src: source, dst }] }));
             response.emit('end');
           });
           return request;
@@ -81,7 +82,7 @@ async function main() {
       });
       const data = await new Promise((resolve, reject) => {
         const deadline = setTimeout(() => reject(new Error('article callback missing')), 5000);
-        service.translateArticle({ title, title_zh, message, archive_fragments: fragments, original_language: language },
+        service.translateArticle({ title, title_zh, message, archive_fragments: fragments, original_language: language, translator },
           new AbortController().signal, (status, result) => { clearTimeout(deadline); resolve(result.detail); });
       });
       return { data, queries, languages };
@@ -97,6 +98,15 @@ async function main() {
       { fragments: { '&#12362;&#30693;&#12425;&#12379;': '通知' } });
     assert.strictEqual(reused.queries.length, 0, 'existing reviewed fragments work across entity decoding');
     assert.strictEqual(reused.data.message_zh, '<p>通知</p>');
+    const revision = await article('<div>募集\n・★★★ 架空名</div><p>お知らせ</p>', '通知',
+      { translator: 'assistant', fragments: { '募集 ・★★★ 架空名': '招募\n・★★★ 名称' } });
+    assert.deepStrictEqual(revision.queries, ['お知らせ']);
+    assert.strictEqual(revision.data.message_zh, '<div>招募\n・★★★ 名称</div><p>通知</p>');
+    const real = createTerms(require('./translation-terms').loadTerms(path.resolve(__dirname, '..')));
+    assert.strictEqual(real.localJapanese('3泊4日'), '4 天 3 晚');
+    assert.strictEqual(real.localJapanese('1泊2日からご都合にあわせて自由に設定可能'), '2 天 1 晚起，可按个人安排自由选择行程时长');
+    assert.match(real.localJapanese('・★★★ [ソアー・ウィズ・ドリームズ]エアメサイア'), /^・★★★ \[与梦想一同翱翔\].+/);
+    assert.match(real.localJapanese('上田瞳（ゴールドシップ役）、秋山実咲（ビリーヴ役）'), /^上田瞳（饰演.+）、.+（饰演.+）$/);
     const acceptedName = await article('<p>・シンパシー</p>', null,
       { fragments: { '・シンパシー': '・シンパシー' } });
     assert.strictEqual(acceptedName.queries.length, 0, 'accepted unchanged names in the bilingual archive are not billed again');
@@ -104,6 +114,10 @@ async function main() {
     assert.strictEqual(namedFacts.queries.length, 0, 'known names and dates need no provider request');
     assert.strictEqual(namedFacts.data.message_zh, '<p>・名称 2026/11/16 12:00</p>');
     const numbers = '<p>架空名は3月に12回登場します。</p>';
+    const retry = await article(numbers, text => text.startsWith('名称') ? '名称在3月登场12次。' : '某人在3月登场12次。');
+    assert.strictEqual(retry.data.message_zh, '<p>名称在3月登场12次。</p>');
+    assert.strictEqual(retry.data.translation_state, 'complete');
+    assert.strictEqual(retry.queries.length, 2);
     const natural = await article(numbers, 'ZXQNAMEAZAQXZ在3月登场12次。');
     assert.deepStrictEqual(natural.queries, ['ZXQNAMEAZAQXZは3月に12回登場します。']);
     assert.strictEqual(natural.data.translation_state, 'complete');
@@ -113,6 +127,10 @@ async function main() {
     const repeated = await article('<p>お知らせ</p><p>お知らせ</p>', '通知');
     assert.deepStrictEqual(repeated.queries, ['お知らせ'], 'repeated article paragraphs consume one provider translation');
     assert.strictEqual(repeated.data.message_zh, '<p>通知</p><p>通知</p>');
+    const oldRejection = JSON.stringify({ retryAt: Date.now() + 6 * 86400000 });
+    const retried = await article('<p>お知らせ</p>', '通知', { seed: { 'rejected:お知らせ': oldRejection } });
+    assert.strictEqual(retried.data.translation_state, 'complete');
+    assert.deepStrictEqual(retried.queries, ['お知らせ']);
     const sharedTitle = await article('<h2>お知らせ</h2>', '通知', {title:'お知らせ', title_zh:''});
     assert.strictEqual(sharedTitle.queries.length, 1, 'the body reuses a title archived during the same update');
     assert.strictEqual(sharedTitle.data.message_zh, '<h2>通知</h2>');

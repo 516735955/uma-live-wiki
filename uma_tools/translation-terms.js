@@ -42,7 +42,11 @@ function loadTerms(root, options = {}) {
     if (item.ja && item.zh) add(item.ja + '号', item.zh);
   });
   const voices = readJson(path.join(root, 'data/voice_actor_profiles.json'));
-  voices.voice_actors.forEach((item) => add(item.identity.ja, item.identity.zh));
+  // Identical names still belong to the cast. Leaving them unprotected sends
+  // an otherwise fully localized cast list back to the translation provider.
+  for (const { identity: { ja, zh } } of voices.voice_actors) {
+    if (ja && zh && ja.length >= 2) names.set(ja, zh);
+  }
   const events = readJson(path.join(root, 'data/events_catalog.json'));
   events.series.forEach((item) => add(item.name_ja, item.name));
   const albums = readJson(path.join(root, 'data/albums.json'));
@@ -79,8 +83,8 @@ function createTerms(terms) {
   const byName = new Map(terms.map((term) => [term.ja, term.zh]));
   const pattern = new RegExp(terms.map((term) => term.ja.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
   const facts = '(?:\\d{4}/)?\\d{1,2}/\\d{1,2}\\s+\\d{1,2}:\\d{2}|[+-]?\\d+(?:[,./:]\\d+)*';
-  const protectedPattern = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source + '|' + facts, 'g');
-  const namesAndUrls = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|' + pattern.source, 'g');
+  const namesAndUrls = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|\\d+(?:st|nd|rd|th) EVENT\\b|' + pattern.source, 'g');
+  const protectedPattern = new RegExp(namesAndUrls.source + '|' + facts, 'g');
   const revision = crypto.createHash('sha256').update('editorial-date-v7:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
   const weekdays = { 月: '一', 火: '二', 水: '三', 木: '四', 金: '五', 土: '六', 日: '日' };
   function formatDates(value) {
@@ -94,6 +98,25 @@ function createTerms(terms) {
   }
   return {
     revision,
+    localJapanese(source) {
+      const stay = source.match(/^(\d+)泊(\d+)日(からご都合にあわせて自由に設定可能)?$/u);
+      if (stay) return stay[2] + ' 天 ' + stay[1] + ' 晚' + (stay[3] ? '起，可按个人安排自由选择行程时长' : '');
+      if (/^[・●■]?\s*交流会$/u.test(source)) return source;
+      // Keep the event name, dates and venue in separate slots. A release
+      // with any unknown text still goes through the normal translator.
+      const event = source.match(/^(.+?)について、『([^』]+)』を、(\d{4}年\d{1,2}月\d{1,2}日[（(][月火水木金土日][）)](?:・(?:\d{1,2}月)?\d{1,2}日[（(][月火水木金土日][）)])*)に(.+)にて開催します。$/u);
+      if (event) {
+        const slots = [event[1], event[2], event[4]].map(part => this.protect(part));
+        if (slots.every(slot => !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(slot.text))) {
+          const [intro, name, venue] = slots.map(slot => slot.restore(slot.text));
+          if (intro && name && venue)
+            return intro + '的「' + name + '」将于 ' + event[3].replace(/[（(]([月火水木金土日])[）)]/g,
+              (_, day) => '（周' + weekdays[day] + '）').replace(/・/g, '、') + '在' + venue.replace(/・/g, '·') + '举行。';
+        }
+      }
+      const known = this.protect(source);
+      return known.count && !/[ぁ-ゖァ-ヺ\u3400-\u9fff]/.test(known.text) ? known.restore(known.text) : '';
+    },
     matchesSource(source, target) {
       if (!terms.length) return true;
       const visible = value => String(value || '').replace(/<[^>]+>|https?:\/\/[^\s<>"「」]+/g, '');

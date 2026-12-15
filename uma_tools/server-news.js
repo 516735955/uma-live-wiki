@@ -82,27 +82,38 @@ exports.createService = function (deps) {
       for (let index = 0; index < 10; index++) {
         const [job] = await archive.request('jobs', { owner: 'baidu', limit: 1, claim: true });
         if (!job) break;
-        const detail = applyArticleEdits(job.data).detail;
-        const controller = new AbortController();
-        const result = await new Promise(resolve => {
-          const timer = setTimeout(() => { controller.abort(); resolve(null); }, 240000);
-          deps.translateArticle(detail, controller.signal, (status, data) => {
-            clearTimeout(timer);
-            resolve(status === 200 ? data.detail : null);
-          });
-        });
-        if (result?.translation_state === 'complete') {
-          const topics = await deps.matchNewsTopics?.(job.key, result);
-          await archive.request('translate', { key: job.key, revision: detail.archive_revision, detail: result,
-            translator: result.translator === 'assistant' ? 'assistant' : 'baidu', topics });
-          await deps.updateNewsTopics();
-        } else {
-          const reason = result?.translation_error || (controller.signal.aborted ? 'timeout' : 'incomplete');
-          await archive.request('retry', { key: job.key, revision: detail.archive_revision, delay: 3600, error: 'translation ' + reason });
+        try {
+          await translateJob(job);
+        } catch (error) {
+          console.error('[news:translation]', job.key, error.message);
+          await archive.request('retry', { key: job.key, revision: job.data.detail.archive_revision,
+            delay: 300, error: 'translation processing error' });
         }
       }
     } catch (error) { console.error('[news:translation]', error.message); }
     finally { translationRunning = false; }
+  }
+
+  async function translateJob(job) {
+    const detail = applyArticleEdits(job.data).detail;
+    const reviewed = detail.translator === 'assistant' && detail.translation_state === 'complete';
+    const controller = new AbortController();
+    let timer;
+    const result = await new Promise(resolve => {
+      timer = setTimeout(() => { controller.abort(); resolve(null); }, 240000);
+      deps.translateArticle(detail, controller.signal, (status, data) => {
+        resolve(status === 200 ? data?.detail : null);
+      });
+    }).finally(() => clearTimeout(timer));
+    if (result?.translation_state === 'complete') {
+      const topics = await deps.matchNewsTopics?.(job.key, result);
+      await archive.request('translate', { key: job.key, revision: detail.archive_revision, detail: result,
+        translator: reviewed ? 'assistant' : 'baidu', topics });
+      await deps.updateNewsTopics();
+    } else {
+      const reason = result?.translation_error || (controller.signal.aborted ? 'timeout' : 'incomplete');
+      await archive.request('retry', { key: job.key, revision: detail.archive_revision, delay: 3600, error: 'translation ' + reason });
+    }
   }
 
   async function refreshArchivedNews() {

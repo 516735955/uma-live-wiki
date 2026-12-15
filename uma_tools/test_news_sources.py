@@ -78,6 +78,10 @@ class EditorialRulesTest(unittest.TestCase):
         announcement = replace(announcement, assigned=True, body_html='<p>Update</p>')
         song = 'The song "Precious Treasure Box" has been added to the Uma Jukebox.'
         self.assertEqual(editorial(replace(announcement, evidence=song))[0], 'cd')
+        bonus = replace(announcement, title='An Increased Bond Points event is here!',
+                        evidence='Rewards other than Bond Points will not be increased by this event.')
+        self.assertEqual(editorial(bonus)[0], 'rejected')
+        self.assertEqual(editorial(replace(bonus, evidence=bonus.evidence + ' ' + song))[0], 'cd')
         self.assertEqual(editorial(replace(announcement, evidence='Fixed an issue with text input.'))[0], 'rejected')
         new_scenario = 'The new Career Scenario, Grandmasters: Legacies Immortal, has been added.'
         self.assertEqual(editorial(replace(announcement, title='2nd Anniversary Celebration Part 2',

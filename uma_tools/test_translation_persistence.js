@@ -68,10 +68,11 @@ async function main() {
           const request = new EventEmitter();
           request.setTimeout = () => request;
           request.destroy = error => request.emit('error', error);
-          request.end = () => setImmediate(() => {
+          request.end = body => setImmediate(() => {
             const response = new EventEmitter();
             callback(response);
-            response.emit('data', JSON.stringify(providerError ? { error_code: providerError } : { trans_result: [{ src: '新しい説明', dst: '新增说明' }] }));
+            const src = new URLSearchParams(body).get('q');
+            response.emit('data', JSON.stringify(providerError ? { error_code: providerError } : { trans_result: [{ src, dst: '新增说明' }] }));
             response.emit('end');
           });
           return request;
