@@ -13,7 +13,7 @@ const speedBudget = 69;
 const streakBudget = 30;
 const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_000;
 
-const { publicAbility, distanceFor, careerValue } = require('./frontend/battle/rating-and-achievements.js');
+const { publicAbility, distanceFor, displayAbility } = require('./frontend/battle/rating-and-achievements.js');
 // First 3★ cards in https://github.com/mee1080/umasim/blob/master/data/chara.txt
 const initialStats = require('./battle-coach-stats.json');
 const practiceDefaults = { foreveryoung: [94,95,97,83,81], marchelorraine: [82,90,92,98,88] };
@@ -21,29 +21,43 @@ const botLabels = ['速度', '耐力', '力量', '根性', '智力'];
 
 function botAbility(id) {
   const stats = initialStats[id] ?? practiceDefaults[id] ?? [90,90,90,90,90];
-  // Keep the relative strengths of each card inside the career C band [240,360).
+  // Keep the card's relative strengths in the lower half of career grade C.
   const spread = Math.max(25, ...stats.map(n => Math.abs(n - 90)));
-  const scores = stats.map(n => 300 + Math.round((n - 90) * 55 / spread));
+  const scores = stats.map(n => 272 + Math.round((n - 90) * 27 / spread));
   const mean = Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length);
-  return { level: 'C', points: careerValue(mean, 'evaluation'), dimensions: scores.map((n,i) => ({
-    label: botLabels[i], tested: true, value: careerValue(n), level: 'C',
-  })) };
+  const [speed, stamina, power, guts, wisdom] = scores;
+  // Song, Solo, voice and chorus favour different pairs of the original stats.
+  const affinity = [power + speed, speed + guts, wisdom * 2, stamina + guts];
+  const dimensions = scores.map((value, i) => ({
+    label: botLabels[i], tested: true, value,
+    parts: affinity.map(n => 100 + n - 2 * mean),
+  }));
+  return displayAbility(dimensions, mean);
 }
 
 function planBotAnswer(bot, question, config, index, roll = sample) {
-  // Read the full recording credits, independent of which two performers appear on stage.
+  // Song credits may include performers who aren't shown on the stage.
   const own = config.mode === 'song'
     ? question.picked.some(row => row.detail?.character_ids?.includes(bot.characterId))
     : question.correct.some(answer => answer.id === bot.characterId);
-  const [speed, stamina, power, guts, wisdom] = bot.ability.dimensions.map(d => (d.value - 500) / 100);
-  const specialty = config.mode === 'chara-voice' ? wisdom : config.mode === 'song' ? power : (power + wisdom) / 2;
-  const fatigue = (index - 1) / (config.count - 1) * (1 - stamina);
-  const recovery = index > 1 && !bot.streak ? guts * .05 : 0;
-  const accuracy = .60 + .11 * specialty - .05 * fatigue + recovery;
-  const correct = own || roll(0, 1) < accuracy;
-  // Leave enough time for the room's 250 ms update interval even on a self-recognition.
-  const ratio = roll(.76, .84) - .07 * speed + .01 * fatigue;
-  const elapsedMs = Math.round(own ? roll(420, 700) : answerLimit(config) * 1000 * ratio);
+  let correct = own;
+  let elapsedMs;
+  if (own) {
+    // Allow for the room's 250 ms update interval.
+    elapsedMs = Math.round(roll(420, 700));
+  } else {
+    // Room Solo questions have play=race too. Only multi-answer prompts are duets.
+    const part = config.mode === 'song' ? 0 : config.mode === 'chara-voice' ? 2 :
+      config.mode === 'chorus' || question.correct.length > 1 ? 3 : 1;
+    const [speed, stamina, power, guts, wisdom] = bot.ability.dimensions.map(d =>
+      Math.max(-1, Math.min(1, (d.parts[part] - 113) / 55)));
+    const fatigue = (index - 1) / Math.max(1, config.count - 1) * (1 - .55 * stamina);
+    const recovery = index > 1 && !bot.streak ? .025 * guts : 0;
+    const accuracy = .415 + .045 * power + .035 * wisdom - .042 * fatigue + recovery;
+    correct = roll(0, 1) < Math.min(.46, accuracy);
+    const ratio = roll(.82, .885) - .022 * speed + .008 * fatigue;
+    elapsedMs = Math.round(answerLimit(config) * 1000 * ratio);
+  }
   return { correct, elapsedMs, rejection: null, timedOut: false,
     answers: correct ? question.correct.map(answer => answer.id) : [] };
 }

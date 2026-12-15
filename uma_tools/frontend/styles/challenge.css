@@ -1203,7 +1203,8 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
 .axis-source-bar i {display:block;height:100%;border-radius:inherit;background:var(--accent-ink)}
 .axis-source>b {font-size:1.07em;text-align:right;font-variant-numeric:tabular-nums}
 .axis-source:focus-visible,.axis-breakdown-close:focus-visible {outline:2px solid var(--accent-ink);outline-offset:1px}
-@media(hover:hover) { .axis-source:hover,.axis-breakdown-close:hover {background:var(--turf-soft)} }
+.axis-source:disabled {cursor:default;opacity:1}
+@media(hover:hover) { .axis-source:enabled:hover,.axis-breakdown-close:hover {background:var(--turf-soft)} }
 @container (max-height:290px) {
  .axis-breakdown {grid-template-rows:auto auto repeat(4,minmax(27px,1fr)) auto;padding-block:6px}
  .axis-breakdown-note {padding:3px 0 5px;font-size:12px;line-height:1.25}
@@ -1384,9 +1385,6 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .lane-profile strong {font-size:15px;gap:2px}
  .lane-profile .lane-role {font-size:13px}
 }
-.axis-breakdown:has(.coach-axis) {grid-template-rows:auto auto repeat(5,minmax(30px,1fr)) auto}
-.axis-source.coach-axis {grid-template-columns:2.4em minmax(0,1fr) 2.65em;padding-inline:6px}
-.coach-axis[aria-pressed=true] {color:var(--accent-ink);background:var(--turf-soft)}
 .bg-app .career-overlay {z-index:220;grid-template-columns:minmax(0,1fr);box-sizing:border-box}
 .bg-app .career-overlay>.bg-modal {box-sizing:border-box;max-width:100%}
 .bg-app .ability-detail {display:grid;grid-template-rows:auto minmax(0,1fr);height:min(85dvh,458px);width:min(420px,100%);padding:16px}

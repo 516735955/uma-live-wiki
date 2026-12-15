@@ -185,8 +185,13 @@ export function personalRating(matches) {
     if (!played || score>points) reachedAt=m.finishedAt;
     played=true; points=score;
   }
-  const level=played?careerLevels.findLast(r=>points>=r.threshold).level:'';
-  const shown=(dimensions||calculate()).map(d=>{
+  return {...displayAbility(dimensions||calculate(), played ? points : null), reachedAt,
+    feats:{...feats,chorusRoles:singers.size,familiar:familiar.size}};
+}
+
+export function displayAbility(dimensions, points) {
+  const level=points==null?'':careerLevels.findLast(r=>points>=r.threshold).level;
+  const shown=dimensions.map(d=>{
     const value=careerValue(d.value);
     const total=d.parts.reduce((a,b)=>a+b,0);
     let cumulative=0, allocated=0;
@@ -200,8 +205,7 @@ export function personalRating(matches) {
     return {label:d.label,tested:d.tested,level:d.tested?careerLevels.findLast(r=>d.value>=r.threshold).level:'',
       value,parts};
   });
-  return {level,points:careerValue(points,'evaluation'),dimensions:shown,reachedAt,
-    feats:{...feats,chorusRoles:singers.size,familiar:familiar.size}};
+  return {level,points:careerValue(points??0,'evaluation'),dimensions:shown};
 }
 
 export function publicAbility(value) {

@@ -58,9 +58,9 @@ const AbilityChart = {
     explanation(){ return this.coach ? [
       '速度越高，听出答案后交卷越快。',
       '耐力越高，后半程的正确率和速度越稳定。',
-      '力量影响歌曲和 Solo 题的识别能力。',
+      '力量越高，越容易辨认该题型的音频。',
       '根性越高，答错后越容易在下一题找回状态。',
-      '智力影响语音和 Solo 题的识别能力。',
+      '智力越高，越容易在该题型中选对答案。',
     ][this.selected] : [
       '作答速度占 75%，短试听表现占 25%。',
       '后半程表现占 65%，30 题后半程占 35%。',
@@ -103,16 +103,7 @@ const AbilityChart = {
             <button class="axis-breakdown-close" aria-label="返回五维能力" @click="selected=-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></button>
           </div>
           <p class="axis-breakdown-note">{{explanation}}</p>
-          <template v-if="coach">
-            <button v-for="(d,i) in axes" class="axis-source coach-axis" :key="d.label" :aria-pressed="i===selected" @click="toggle(i)">
-              <span>{{d.label}}</span>
-              <span class="axis-source-bar"><i :style="{width:d.value/6+'%'}"></i></span>
-              <b>{{d.value}}</b>
-            </button>
-            <p class="axis-total">听到自己的语音或演唱时，陪练会在 1 秒内答对。</p>
-          </template>
-          <template v-else>
-          <button v-for="(label,i) in ['歌曲','Solo','语音','合唱']" type="button" class="axis-source" :key="label" @click="$emit('train',i+1)">
+          <button v-for="(label,i) in ['歌曲','Solo','语音','合唱']" type="button" class="axis-source" :key="label" :disabled="coach" @click="$emit('train',i+1)">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path v-if="i===0" d="M9 17V6l11-3v11M9 10l11-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/>
               <path v-else-if="i===1" d="M9 6a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>
@@ -123,8 +114,8 @@ const AbilityChart = {
             <span class="axis-source-bar"><i :style="{width:((focus.parts?.[i]??0)/sourceMax*100)+'%'}"></i></span>
             <b>{{focus.parts?.[i]??0}}</b>
           </button>
-          <p class="axis-total">五维原始分取平均，四舍五入后换算为综合分。</p>
-          </template>
+          <p v-if="coach" class="axis-total">四项相加为{{focus.label}}值。听到自己的语音或演唱时，陪练会在 1 秒内答对。</p>
+          <p v-else class="axis-total">五维原始分取平均，四舍五入后换算为综合分。</p>
         </div>
       </template>
     </div>`

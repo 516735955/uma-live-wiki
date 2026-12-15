@@ -254,8 +254,15 @@ async function checkRoom(browser) {
   const coach = page.locator('.lane-profile:enabled').last();
   assert.equal(await coach.locator('strong img').getAttribute('alt'), 'C');
   await coach.click();
-  await page.locator('.ability-detail .axis').first().click();
-  assert.equal(await page.locator('.coach-axis').count(), 5);
+  const detail = page.locator('.ability-detail');
+  for (let i = 0; i < 5; i++) {
+    await detail.locator('.axis').nth(i).click();
+    assert.deepEqual(await detail.locator('.axis-source > span:first-of-type').allTextContents(), ['歌曲','Solo','语音','合唱']);
+    const parts = await detail.locator('.axis-source b').allTextContents();
+    assert.equal(parts.reduce((sum, n) => sum + Number(n), 0), Number(await detail.locator('.axis-breakdown-rank strong').innerText()));
+    assert.ok(await detail.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1));
+    await detail.locator('.axis-breakdown-close').click();
+  }
   await page.locator('.ability-detail header button').click();
   await button('出闸开跑').click();
   for (let n = 0; n < 10; n++) {

@@ -10,7 +10,9 @@ test('each companion has a stable C profile on the career scale', () => {
     assert.equal(profile.level, 'C');
     assert.ok(profile.points >= 3500 && profile.points < 6500);
     assert.equal(profile.dimensions.length, 5);
-    assert.ok(profile.dimensions.every(d => d.value >= 400 && d.value < 600));
+    assert.ok(profile.dimensions.every(d => d.value >= 400 && d.value < 500 &&
+      d.parts.length === 4 && d.parts.every(Number.isInteger) &&
+      d.parts.reduce((sum, part) => sum + part, 0) === d.value));
     assert.deepEqual(profile, botAbility(id));
     seen.add(profile.dimensions.map(d => d.value).join());
   }
@@ -35,11 +37,14 @@ test('own voice, solo, chorus and credited songs are always answered correctly w
 });
 
 test('with equal luck, speed changes time and specialty changes correctness', () => {
-  const answer = (coach,mode) => planBotAnswer(coach,
-    { correct:[{id:'someone'}], picked:[{detail:{character_ids:['someone']}}] },
-    { ...config,mode }, 1, (min,max) => min + (max-min)*.60);
+  const answer = (coach,mode,duo=false) => planBotAnswer(coach,
+    { correct:duo ? [{id:'someone'},other] : [{id:'someone'}], picked:[{detail:{character_ids:['someone']}}] },
+    { ...config,mode,play:'race' }, 1, (min,max) => min + (max-min)*.425);
   const gold = bot('goldship');
-  assert.ok(answer(singer,'song').elapsedMs < answer(gold,'song').elapsedMs);
+  assert.ok(answer(singer,'chara-solo').elapsedMs < answer(gold,'chara-solo').elapsedMs);
+  assert.equal(answer(singer,'chara-solo').correct,true);
   assert.equal(answer(singer,'song').correct,false);
   assert.equal(answer(gold,'song').correct,true);
+  assert.deepEqual(answer(singer,'chara-solo',true),answer(singer,'chorus'));
+  assert.equal(answer(singer,'chara-solo',true).correct,false);
 });
