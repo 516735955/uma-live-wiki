@@ -52,6 +52,14 @@ const AbilityChart = {
       ['速度','耐力','力量','根性','智力'].map(label=>({label,value:0,tested:false})); },
     focus(){ return this.axes[this.selected]; },
     solid(){ return this.axes.every(d=>d.tested); },
+    sourceMax(){ return Math.max(1,...(this.focus?.parts||[]).map(Number)); },
+    explanation(){ return [
+      '作答速度占 75%，短试听表现占 25%。',
+      '后半程表现占 65%，30 题后半程占 35%。',
+      '根据答对率计算，扣除随机猜中的影响。',
+      '看连续失误和挑战赛表现，合唱只看连续失误。',
+      '识别广度占 60%，盲选表现占 40%。',
+    ][this.selected]; },
   },
   methods:{
     point(i,r){
@@ -64,26 +72,41 @@ const AbilityChart = {
   },
   template:`
     <div class="star-chart" :class="{compact}">
-      <svg viewBox="0 0 200 184" role="img" aria-label="五维能力">
-        <polygon v-for="r in [24,41,58,75,92]" :points="path(r)" fill="none" stroke="currentColor" :stroke-opacity="r===92?.42:.2"/>
-        <line v-for="(d,i) in axes" :x1="point(i,24)[0]" :y1="point(i,24)[1]" :x2="point(i,92)[0]" :y2="point(i,92)[1]" stroke="currentColor" stroke-opacity=".26"/>
-        <path v-if="solid" :d="'M'+path()+'Z M'+path(24)+'Z'" fill="currentColor" fill-opacity=".26" fill-rule="evenodd"/>
-        <g v-for="(d,i) in axes" :key="d.label" :opacity="selected<0 || selected===i ? 1:.56">
-          <line :x1="dot(i)[0]" :y1="dot(i)[1]" :x2="dot((i+1)%5)[0]" :y2="dot((i+1)%5)[1]" stroke="currentColor" stroke-width="2.5"
-            :stroke-dasharray="d.tested && axes[(i+1)%5].tested ? null : '4 5'"/>
-          <circle :cx="dot(i)[0]" :cy="dot(i)[1]" :r="selected===i?6:4" :fill="d.tested?'currentColor':'none'" stroke="currentColor" stroke-width="1.6"/>
-        </g>
-        <path d="M88 100h3m3-6v12m6-16v20m6-16v12m3-6h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-      <template v-if="!compact">
-        <button v-for="(d,i) in axes" class="axis" :key="d.label" :aria-pressed="selected===i" @click="toggle(i)">
-          {{d.label}}<b>{{d.tested?d.value:'未测'}}</b>
+      <div v-if="!focus" class="star-chart-plot">
+        <svg viewBox="0 0 200 184" role="img" aria-label="五维能力">
+          <polygon v-for="r in [24,41,58,75,92]" :points="path(r)" fill="none" stroke="currentColor" :stroke-opacity="r===92?.42:.2"/>
+          <line v-for="(d,i) in axes" :x1="point(i,24)[0]" :y1="point(i,24)[1]" :x2="point(i,92)[0]" :y2="point(i,92)[1]" stroke="currentColor" stroke-opacity=".26"/>
+          <path v-if="solid" :d="'M'+path()+'Z M'+path(24)+'Z'" fill="currentColor" fill-opacity=".26" fill-rule="evenodd"/>
+          <g v-for="(d,i) in axes" :key="d.label" :opacity="selected<0 || selected===i ? 1:.56">
+            <line :x1="dot(i)[0]" :y1="dot(i)[1]" :x2="dot((i+1)%5)[0]" :y2="dot((i+1)%5)[1]" stroke="currentColor" stroke-width="2.5"
+              :stroke-dasharray="d.tested && axes[(i+1)%5].tested ? null : '4 5'"/>
+            <circle :cx="dot(i)[0]" :cy="dot(i)[1]" :r="selected===i?6:4" :fill="d.tested?'currentColor':'none'" stroke="currentColor" stroke-width="1.6"/>
+          </g>
+          <path d="M88 100h3m3-6v12m6-16v20m6-16v12m3-6h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <button v-for="(d,i) in compact ? [] : axes" class="axis" :key="d.label" :aria-pressed="selected===i" @click="toggle(i)">
+          <span>{{d.label}}</span><b>{{d.tested?d.value:'未测'}}</b>
         </button>
+      </div>
+      <template v-if="!compact">
         <div v-if="focus" class="axis-breakdown">
-          <button class="axis-return" @click="selected=-1"><img v-if="focus.level" :src="'/uma_tools/img/battle/ranks/'+focus.level.toLowerCase()+'.png'" :alt="focus.level" width="36">{{focus.label}}　{{focus.tested?focus.value:'未测'}}　×</button>
-          <button v-for="(label,i) in ['歌曲','Solo','语音','合唱']" :key="label" @click="$emit('train',i+1)">
-            {{label}} <b>{{focus.parts?.[i]??0}}</b>
+          <div class="axis-breakdown-head">
+            <div class="axis-breakdown-rank"><img v-if="focus.level" :src="'/uma_tools/img/battle/ranks/'+focus.level.toLowerCase()+'.png'" :alt="focus.level" width="36"><span>{{focus.label}}</span><strong>{{focus.tested?focus.value:'未测'}}</strong></div>
+            <button class="axis-breakdown-close" aria-label="返回五维能力" @click="selected=-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+          <p class="axis-breakdown-note">{{explanation}}</p>
+          <button v-for="(label,i) in ['歌曲','Solo','语音','合唱']" type="button" class="axis-source" :key="label" @click="$emit('train',i+1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path v-if="i===0" d="M9 17V6l11-3v11M9 10l11-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/>
+              <path v-else-if="i===1" d="M9 6a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>
+              <path v-else-if="i===2" d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/>
+              <path v-else d="M4 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M1.5 20a6 6 0 0 1 12 0M15 5a3.5 3.5 0 0 1 0 7m1 2a6 6 0 0 1 6 6"/>
+            </svg>
+            <span>{{label}}</span>
+            <span class="axis-source-bar"><i :style="{width:((focus.parts?.[i]??0)/sourceMax*100)+'%'}"></i></span>
+            <b>{{focus.parts?.[i]??0}}</b>
           </button>
+          <p class="axis-total">五维原始分取平均，四舍五入后换算为综合分。</p>
         </div>
       </template>
     </div>`
