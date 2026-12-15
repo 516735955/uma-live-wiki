@@ -55,7 +55,7 @@ function planBotAnswer(bot, question, config, index, roll = sample) {
     const recovery = index > 1 && !bot.streak ? .025 * guts : 0;
     const accuracy = .415 + .045 * power + .035 * wisdom - .042 * fatigue + recovery;
     correct = roll(0, 1) < Math.min(.46, accuracy);
-    const ratio = roll(.82, .885) - .022 * speed + .008 * fatigue;
+    const ratio = roll(.845, .89) - .017 * speed + .007 * fatigue;
     elapsedMs = Math.round(answerLimit(config) * 1000 * ratio);
   }
   return { correct, elapsedMs, rejection: null, timedOut: false,
