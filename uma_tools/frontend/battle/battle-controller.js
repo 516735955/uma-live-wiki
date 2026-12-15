@@ -997,7 +997,7 @@ export function useBattleController(root) {
         await roomCtrl.restoreRoomFromUrl(params.get('room'));
       } else if (params.get('tab') === 'rank') tab.value = 'rank';
       else if (params.get('tab') === 'achievements') tab.value = 'achievements';
-      else await restoreSolo();
+      else await discoverSolo(boot);
     } catch (e) {
       if (request === metadataRequest) errorMsg.value = e.message || '托雷纳听音挑战资料加载失败';
     } finally {
@@ -1032,6 +1032,27 @@ export function useBattleController(root) {
   }
 
   const soloKey = 'uma.battle.solo.v1';
+  const previousReleaseKey = 'uma.battle.solo.release';
+  const soloRecovery = ref(null);
+  const recoveryBusy = ref(false);
+  const recoveryError = ref('');
+  const soloNotice = ref('');
+  const endedSolo = new Set(['solo_transferred', 'solo_discarded_elsewhere', 'solo_discarded', 'run_not_found']);
+  function endStaleSolo(error, runId) {
+    if (!endedSolo.has(error.code)) return false;
+    if (run.value?.runId === runId && run.value.status === 'running' && screen.value === 'arena') {
+      busy.value = false;
+      void exitSoloGame(false);
+      soloNotice.value = error.message;
+    }
+    return true;
+  }
+  async function checkActiveSolo() {
+    const current = run.value;
+    if (document.hidden || current?.status !== 'running' || screen.value !== 'arena') return;
+    try { await api.checkSolo(current.runId, api.sessionRelease); }
+    catch (error) { endStaleSolo(error, current.runId); }
+  }
   let restoredStart;
   let practiceTimer;
   async function keepPractice() {
@@ -1045,6 +1066,10 @@ export function useBattleController(root) {
     }
   }
   function rememberSolo() {
+    // A tab may disappear while the previous server is draining. Keep only its release identifier.
+    try {
+      if (run.value?.status === 'running' && api.sessionRelease) localStorage.setItem(previousReleaseKey, api.sessionRelease);
+    } catch {}
     try {
       if (!run.value) sessionStorage.removeItem(soloKey);
       else sessionStorage.setItem(soloKey, JSON.stringify({
@@ -1059,13 +1084,94 @@ export function useBattleController(root) {
     return Boolean(a?.questionId && a.questionId === b?.questionId && a.roundNonce === b.roundNonce);
   }
 
-  async function restoreSolo(ticket = startTicket) {
-    let saved;
-    try { saved = JSON.parse(sessionStorage.getItem(soloKey)); } catch { return false; }
-    if (!saved?.runId) return false;
-    api.sessionRelease = saved.release;
+  function savedSolo() {
+    try { return JSON.parse(sessionStorage.getItem(soloKey)) || {}; } catch { return {}; }
+  }
+
+  function progressOf(choice) {
+    const { runId, played, handoffs, question } = choice;
+    return { runId, played, handoffs, questionId: question?.questionId,
+      roundNonce: question?.roundNonce, issuedAt: question?.issuedAt ?? null };
+  }
+
+  async function discoverSolo(boot, previous = null) {
+    const ticket = startTicket;
+    const saved = previous || savedSolo();
+    let candidate = boot?.soloRecovery;
+    let release = boot?.mediaRelease;
+    if (boot && !candidate && !saved.runId) {
+      try {
+        const prior = localStorage.getItem(previousReleaseKey);
+        if (prior && prior !== release && /^[0-9a-f]{40}$/.test(prior)) saved.release = prior;
+      } catch {}
+    }
+    // Most visits have no pending game. Reuse the private bootstrap response.
+    if (!boot || (!candidate && saved.release) || (saved.runId && saved.runId !== candidate?.runId)) {
+      const state = await api.soloRecovery(saved.runId, saved.release).catch(error => {
+        if (![404,410].includes(error.status)) throw error;
+      });
+      if (ticket !== startTicket || screen.value !== 'lobby') return;
+      if (state?.notice) soloNotice.value = state.notice;
+      if (state?.recovery || (state?.runId === saved.runId && state?.played > 0)) {
+        candidate = state.recovery || state;
+        release = state.mediaRelease ?? saved.release;
+      } else if (saved.release) {
+        try {
+          if (localStorage.getItem(previousReleaseKey) === saved.release) localStorage.removeItem(previousReleaseKey);
+        } catch {}
+      }
+    }
+    if (ticket !== startTicket || screen.value !== 'lobby') return;
+    recoveryError.value = '';
+    soloRecovery.value = null;
+    if (!candidate) {
+      if (saved.runId) try { sessionStorage.removeItem(soloKey); } catch {}
+      return;
+    }
+    const choice = { ...candidate, release };
+    if (choice.status === 'finished') {
+      await restoreSolo(choice);
+      return;
+    }
+    soloRecovery.value = choice;
+  }
+
+  async function decideSolo(discard) {
+    const choice = soloRecovery.value;
+    if (!choice || recoveryBusy.value) return;
+    recoveryBusy.value = true;
+    recoveryError.value = '';
+    try {
+      if (discard) {
+        await api.finishSolo({ ...progressOf(choice), abandon: true, discard: true }, choice.release ?? null);
+        if (savedSolo().runId === choice.runId) try { sessionStorage.removeItem(soloKey); } catch {}
+      } else {
+        void audio.resume().catch(() => {});
+        if (!await restoreSolo(choice)) showToast('这局已结束或过期');
+      }
+      if (soloRecovery.value === choice) soloRecovery.value = null;
+    } catch (error) {
+      if (soloRecovery.value !== choice) return;
+      if (error.code === 'solo_progress_changed' || error.code === 'solo_transferred') {
+        try {
+          await discoverSolo(null, choice);
+          if (soloRecovery.value) recoveryError.value = '另一页面更新了对局进度，请重新确认。';
+          else if (screen.value === 'lobby') showToast('这局已结束');
+        } catch { recoveryError.value = '进度刷新失败，请重试'; }
+      } else if ([404,410].includes(error.status)) {
+        soloRecovery.value = null;
+        showToast(error.message);
+      } else recoveryError.value = '暂时无法确认对局状态，请检查网络后重试。';
+    } finally { recoveryBusy.value = false; }
+  }
+
+  async function restoreSolo(choice = savedSolo()) {
+    const ticket = startTicket;
+    if (!choice.runId) return false;
+    const local = savedSolo();
+    const saved = local.runId === choice.runId ? local : {};
     let state;
-    try { state = await api.soloState(saved.runId); }
+    try { state = await api.resumeSolo(progressOf(choice), choice.release, choice.otherDevice); }
     catch (error) {
       if (ticket !== startTicket) return false;
       api.sessionRelease = undefined;
@@ -1074,6 +1180,7 @@ export function useBattleController(root) {
       return false;
     }
     if (ticket !== startTicket || screen.value !== 'lobby') return false;
+    api.sessionRelease = state.mediaRelease ?? choice.release;
     run.value = state;
     roundHistory.value = state.history || saved.history || [];
     if (!state.practice) currentStreak.value = roundHistory.value.reduce((n, row) => row.correct ? n + 1 : 0, 0);
@@ -1085,14 +1192,22 @@ export function useBattleController(root) {
     } finally { restoringSolo = false; }
     screen.value = 'arena';
     displayQuestion.value = state.question || saved.reveal || {};
-    const previous = saved.pending?.question || saved.reveal;
-    if (sameRound(previous, state.lastResult)) {
+    const question = state.question;
+    restoredStart = state.practice || question?.issuedAt == null ? null :
+      question.issuedAt - (state.clockOffset ?? (state.serverTime ?? Date.now()) - performance.now());
+    const pending = sameRound(saved.pending?.question, question) && Array.isArray(saved.pending.answers);
+    const previous = [state.lastQuestion, saved.pending?.question, saved.reveal, roundHistory.value.at(-1)]
+      .find(item => sameRound(item, state.lastResult));
+    if (previous && !pending) {
       displayQuestion.value = previous;
+      totalAnswerSec.value = previous.answerLimitSec || state.config.timeLimit;
+      remainingSec.value = Math.max(0, totalAnswerSec.value - state.lastResult.elapsedMs / 1000);
       lastReveal.value = state.lastResult;
       selectedIds.value = state.lastResult.answers || [];
       phase.value = 'reveal';
+      lastAnswerAt = Date.now();
       rememberSolo();
-      if (!loading.value) await syncPetMount();
+      if (!loading.value) void syncPetMount();
       return true;
     }
     if (state.status === 'finished') {
@@ -1101,16 +1216,13 @@ export function useBattleController(root) {
       return true;
     }
     phase.value = 'prepare';
-    const question = state.question;
-    if (sameRound(saved.pending?.question, question) && Array.isArray(saved.pending.answers)) {
+    if (pending) {
       busy.value = false;
       selectedIds.value = saved.pending.answers;
       void submitSoloAnswer(saved.pending.answers, saved.pending.answerMs, saved.pending.partial);
       return true;
     }
     totalAnswerSec.value = question.answerLimitSec;
-    restoredStart = question.issuedAt == null ? null :
-      performance.now() - Math.max(0, (state.serverTime ?? Date.now()) - question.issuedAt);
     if (state.config.timeLimit === 0) {
       restoredStart = null;
       needsPlaybackGesture.value = true;
@@ -1135,7 +1247,7 @@ export function useBattleController(root) {
 
   let startTicket = 0;
   async function startSoloGame() {
-    if (busy.value) return;
+    if (busy.value || soloRecovery.value || soloNotice.value || loading.value) return;
     const origin = screen.value;
     if (origin !== 'lobby' && origin !== 'result') return;
     const previousRelease = api.sessionRelease;
@@ -1152,7 +1264,6 @@ export function useBattleController(root) {
     try {
       if (soloCfg.timeLimit === 0) void audio.resume().catch(() => {});
       else await audio.resume();
-      if (origin === 'lobby' && ticket === startTicket && await restoreSolo(ticket)) return;
       if (ticket !== startTicket || screen.value !== origin) return;
       if (soloCfg.answerMode === 'blind') void ensurePinyinSearch().catch(() => showToast('拼音暂不可用，可输入中文或日文'));
       petStage?.triggerReadyPose();
@@ -1185,7 +1296,12 @@ export function useBattleController(root) {
       await nextTick();
       await playCurrentQuestion(data.question, data.config);
     } catch (e) {
-      if (ticket === startTicket && !roomCtrl.nameConflict(e, startSoloGame)) errorMsg.value = e.message || '无法开始对局';
+      if (ticket === startTicket && e.code === 'solo_recovery_required') {
+        busy.value = false;
+        if (origin === 'result') await exitSoloGame(false);
+        try { await discoverSolo(null, {}); }
+        catch { errorMsg.value = '未能读取上局进度，请重试'; }
+      } else if (ticket === startTicket && !roomCtrl.nameConflict(e, startSoloGame)) errorMsg.value = e.message || '无法开始对局';
     } finally {
       if (!pendingSubmission && ticket === startTicket) busy.value = false;
     }
@@ -1309,7 +1425,11 @@ export function useBattleController(root) {
         if (playback) break;
       } catch (error) {
         if (!active()) return;
-        if (error.code === 'run_not_found') return exitSoloGame();
+        if (endStaleSolo(error, runId)) return;
+        if (error.status === 403 || error.code === 'invalid_audio_token') {
+          await checkActiveSolo();
+          if (!active()) return;
+        }
         if (error.name === 'NotAllowedError') {
           audioLoading.value = false;
           needsPlaybackGesture.value = true;
@@ -1571,7 +1691,7 @@ export function useBattleController(root) {
         if (sameRound(body, data.lastResult)) return data;
       } catch (error) {
         if (signal.aborted) return;
-        if (error.code === 'run_not_found') break;
+        if (endStaleSolo(error, body.runId)) return;
         if (error.status === 400 && error.code !== 'round_still_open') {
           pendingSubmission = null;
           pendingAnswerMeta = null;
@@ -1599,7 +1719,7 @@ export function useBattleController(root) {
         if (sameRound(body, state.lastResult)) return state;
         if (!sameRound(body, state.question)) break;
       } catch (error) {
-        if (error.code === 'run_not_found') break;
+        if (endStaleSolo(error, body.runId)) return;
       }
     }
     if (!signal.aborted) void exitSoloGame(false);
@@ -1694,14 +1814,14 @@ export function useBattleController(root) {
     needsPlaybackGesture.value = false;
     if (run.value.status === 'finished') return finalizeSoloRun();
     const state = run.value;
-    if (!state.practice && Date.now() - lastAnswerAt >= 90000) {
+    if (Date.now() - lastAnswerAt >= 90000) {
       if (busy.value) return;
       busy.value = true;
       try {
         const refreshed = await api.soloState(state.runId);
         if (state !== run.value) return;
         Object.assign(state, refreshed);
-      } catch { if (state !== run.value) return; }
+      } catch (error) { if (endStaleSolo(error, state.runId) || state !== run.value) return; }
       finally { busy.value = false; }
     }
     return playCurrentQuestion(state.question, state.config);
@@ -1962,6 +2082,7 @@ export function useBattleController(root) {
   }
 
   function onKeydown(e) {
+    if (soloRecovery.value || soloNotice.value) return;
     if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
     if (seatDetail.value!=null) {
       if(e.key==='Escape') seatDetail.value=null;
@@ -2058,7 +2179,10 @@ export function useBattleController(root) {
       showcaseCharacterId.value = lobbyCompanion.value;
       mountTrophyStage();
     }
-    else if (nextTab === 'solo') syncPetMount();
+    else if (nextTab === 'solo') {
+      syncPetMount();
+      if (screen.value === 'lobby' && !soloRecovery.value) void discoverSolo().catch(() => {});
+    }
   });
 
   watch(() => [soloCfg.answerMode, roomState.value?.config?.answerMode], modes => {
@@ -2082,6 +2206,9 @@ export function useBattleController(root) {
     window.addEventListener('keydown', onKeydown);
     window.addEventListener('pointerdown', onGlobalPointerDown);
     document.addEventListener('visibilitychange', keepPractice);
+    document.addEventListener('visibilitychange', checkActiveSolo);
+    window.addEventListener('pageshow', checkActiveSolo);
+    window.addEventListener('focus', checkActiveSolo);
     practiceTimer = setInterval(keepPractice, 10 * 60_000);
     loadMetadata();
   });
@@ -2098,6 +2225,9 @@ export function useBattleController(root) {
     clearTimeout(toastTimer);
     clearTimeout(warmTimer);
     document.removeEventListener('visibilitychange', keepPractice);
+    document.removeEventListener('visibilitychange', checkActiveSolo);
+    window.removeEventListener('pageshow', checkActiveSolo);
+    window.removeEventListener('focus', checkActiveSolo);
     playSeq++;
     clearTimers();
     window.removeEventListener('keydown', onKeydown);
@@ -2129,6 +2259,8 @@ export function useBattleController(root) {
     profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl, blindResult,
+    soloRecovery, recoveryBusy, recoveryError, soloNotice,
+    resumeSolo: () => decideSolo(false), discardSolo: () => decideSolo(true),
     roundHistory, lastReveal, revealSongCover, revealCharacters, relationEntries, remainingSec, totalAnswerSec, timeProgressPct, isUrgent,
     audioLoading, audioProgress, needsPlaybackGesture, replayLoading, playingCompareId, currentStreak, judgeBurst, resultSummary, soloCanAnswer, roomCanAnswer,
     roomLive, roomReveal, roomListError, roomListLoading, publicRooms, roomJoinCode, roomState, roomSubmitted, roomConfirmed, roomRemainingSec, isRoomSpectator, spectatorMuted,

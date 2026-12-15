@@ -268,10 +268,91 @@ async function checkRoom(browser) {
   await page.close();
 }
 
+// Close and reopen the same browser context without sessionStorage: the server-side
+// unfinished run must be offered for recovery, stay on its answer result, and be
+// discardable before a fresh game can start.
+async function checkRecovery(browser, width, height) {
+  const base = process.env.UMA_LAYOUT_BASE || 'http://localhost:' + (process.argv[2] || '49262');
+  const context = await browser.newContext({ viewport: { width, height } });
+  const errors = [];
+  const open = async () => {
+    const page = await context.newPage();
+    page.setDefaultTimeout(30000);
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(base + '/zh-Hans/music/battle', { waitUntil: 'domcontentloaded' });
+    await page.locator('.bg-launch-cta').waitFor();
+    await page.locator('.bg-stage-loading').waitFor({ state: 'hidden' });
+    return page;
+  };
+  try {
+    const first = await open();
+    await first.getByText('猜歌曲', { exact: true }).first().click();
+    await first.getByText('10秒', { exact: true }).first().click();
+    await first.locator('.bg-launch-cta').click();
+    await first.locator('.bg-choice:enabled').first().waitFor();
+    await first.waitForTimeout(500);
+    await first.locator('.bg-choice:enabled').first().click();
+    await first.locator('.bg-next-btn').waitFor();
+    await first.evaluate(() => sessionStorage.clear());
+    await first.close();
+
+    const resumed = await open();
+    let readyRequests = 0;
+    resumed.on('request', req => { if (new URL(req.url()).pathname === '/api/battle/solo/ready') readyRequests++; });
+    const recovery = resumed.locator('.solo-recovery-dialog');
+    await recovery.waitFor();
+    assert.equal(await recovery.getByText('继续上局', { exact: true }).isVisible(), true);
+    const recoveredState = resumed.waitForResponse(response => {
+      const url = new URL(response.url());
+      return url.pathname.endsWith('/api/battle/solo/state') && url.searchParams.get('resume') === '1' && response.ok();
+    });
+    await recovery.getByText('继续上局', { exact: true }).click();
+    const state = await (await recoveredState).json();
+    assert.equal(state.played, 1);
+    assert.equal(state.history.length, 1);
+    assert.equal(state.lastQuestion.roundNonce, 1);
+    await resumed.locator('.solo-recovery-dialog').waitFor({ state: 'hidden' });
+    await resumed.locator('.bg-next-btn').waitFor();
+    assert.equal(await resumed.locator('.bg-next-btn').innerText(), '下一题');
+    await resumed.waitForTimeout(700);
+    assert.equal(readyRequests, 0);
+    assert.equal(await resumed.locator('.bg-next-btn').innerText(), '下一题', 'resume must not advance automatically');
+    await resumed.locator('.bg-next-btn').click();
+    await resumed.locator('.bg-choice:enabled').first().waitFor();
+    await resumed.evaluate(() => sessionStorage.clear());
+    await resumed.close();
+
+    const discard = await open();
+    await discard.locator('.solo-recovery-dialog').waitFor();
+    const abandoned = discard.waitForResponse(response => {
+      const request = response.request();
+      return new URL(response.url()).pathname.endsWith('/api/battle/solo/finish') &&
+        request.method() === 'POST' && request.postDataJSON()?.abandon === true &&
+        request.postDataJSON()?.discard === true && response.ok();
+    });
+    await discard.getByText('放弃本局', { exact: true }).click();
+    await abandoned;
+    await discard.locator('.solo-recovery-dialog').waitFor({ state: 'hidden' });
+    await discard.locator('.bg-launch-cta').click();
+    await discard.locator('.bg-choice:enabled').first().waitFor();
+    assert.equal(await discard.locator('.solo-recovery-dialog').count(), 0, 'discarded run must not reappear');
+    assert.deepEqual(errors, []);
+    console.log('real server recovery, answer-result resume, explicit discard and fresh start passed');
+    await discard.close();
+  } finally { await context.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || undefined, args: ['--mute-audio'] });
   try {
     if (process.argv.includes('--layouts')) return await checkLayouts(browser);
+    if (process.argv.includes('--recovery')) {
+      await checkRecovery(browser, 1440, 900);
+      const mobile = await webkit.launch({ headless: true });
+      try { await checkRecovery(mobile, 393, 852); }
+      finally { await mobile.close(); }
+      return;
+    }
     if (process.argv.includes('--library')) {
       await checkSongLibrary(browser, 1440, 900, 10);
       await checkSongLibrary(browser, 412, 915, 5);

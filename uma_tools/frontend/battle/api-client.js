@@ -56,7 +56,7 @@ export class BattleApiClient {
     else signal?.addEventListener('abort', cancel, { once: true });
     const urgent = ['rooms/action','solo/answer','solo/ready','solo/state'].includes(path);
     const timeout = setTimeout(() => request.abort(new DOMException('Request timeout', 'TimeoutError')),
-      path === 'solo/answer' || path === 'solo/state' ? 4000 : 15_000);
+      path === 'solo/answer' || (path === 'solo/state' && !query?.resume && !body?.takeOver) ? 4000 : 15_000);
     const sent = performance.now();
     let response, received, data;
     try {
@@ -80,7 +80,7 @@ export class BattleApiClient {
       data.clockOffset = data.serverTime - (sent + received) / 2;
       data.roundTripMs = received - sent;
     }
-    if (begin || path === 'history/replay' || path === 'room') {
+    if (begin || path === 'history/replay' || path === 'room' || path === 'solo/state' || path === 'bootstrap') {
       const serving = response.headers?.get('X-Uma-Battle-Release');
       const version = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
       data.mediaRelease = version;
@@ -98,6 +98,12 @@ export class BattleApiClient {
   readySolo(body) { return this.request('solo/ready', { body, release: this.sessionRelease }); }
   skipSolo(body) { return this.soloRound('solo/skip', body); }
   soloState(runId, pulse = false) { return this.request('solo/state', { query: { runId, ...(pulse ? { pulse: 1 } : {}) }, release: this.sessionRelease }); }
+  soloRecovery(runId, release) { return this.request('solo/state', { query: { runId, recover: 1 }, release }); }
+  resumeSolo(snapshot, release, takeOver) {
+    return this.request('solo/state', takeOver ? { body: { ...snapshot, takeOver: true }, release } :
+      { query: { runId: snapshot.runId, resume: 1 }, release });
+  }
+  checkSolo(runId, release) { return this.request('solo/state', { query: { runId, check: 1 }, release }); }
   answerSolo(body) { return this.soloRound('solo/answer', body); }
   replaySolo(body) { return this.soloRound('solo/replay', body); }
   finishSolo(body, release = this.sessionRelease) { return this.request('solo/finish', { body, release }); }

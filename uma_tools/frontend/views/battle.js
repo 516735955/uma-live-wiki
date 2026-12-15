@@ -326,6 +326,29 @@ export const component = {
       </div>
     </div>
   </div>
+  <div v-if="soloRecovery && !soloNotice" class="bg-modal-mask solo-recovery-mask">
+    <section class="bg-modal leave-dialog solo-recovery-dialog" role="dialog" aria-modal="true" aria-labelledby="solo-recovery-title">
+      <h2 id="solo-recovery-title">{{soloRecovery.otherDevice?'另一台设备有未完成的对局':'发现未完成的对局'}}</h2>
+      <p>{{soloRecovery.config.mode==='song'?'猜歌曲':soloRecovery.config.mode==='chara-solo'?'猜角色 Solo':'猜角色语音'}} · {{soloRecovery.practice?'练习模式':soloRecovery.config.play==='challenge'?'挑战赛':soloRecovery.config.play==='race'?'合唱赛':'常规赛'}}</p>
+      <p class="solo-recovery-progress">已作答 {{soloRecovery.played||0}} 题，当前得分 {{soloRecovery.score||0}}</p>
+      <p>继续后停留在第 {{soloRecovery.played}} 题的作答结果，点击“下一题”才会继续。</p>
+      <p v-if="soloRecovery.otherDevice">在这里继续后，原设备将停止答题。放弃会删除这局进度。</p>
+      <p v-if="soloRecovery.question?.issuedAt != null && !soloRecovery.practice">第 {{soloRecovery.played+1}} 题已开始计时，恢复不会重置计时。</p>
+      <p v-if="recoveryError" class="bg-modal-error" role="alert">{{recoveryError}}</p>
+      <div class="bg-modal-actions">
+        <button type="button" class="bg-btn-soft" :disabled="recoveryBusy" @click="discardSolo">放弃本局</button>
+        <button type="button" class="bg-btn-primary" :disabled="recoveryBusy" @click="resumeSolo">{{recoveryBusy?'处理中…':soloRecovery.otherDevice?'在此继续':'继续上局'}}</button>
+      </div>
+      <button v-if="soloRecovery.otherDevice" class="bg-btn-soft recovery-stay" :disabled="recoveryBusy" @click="soloRecovery=null">留在原设备</button>
+    </section>
+  </div>
+  <div v-if="soloNotice" class="bg-modal-mask solo-recovery-mask">
+    <section class="bg-modal leave-dialog solo-recovery-dialog" role="alertdialog" aria-modal="true" aria-labelledby="solo-notice-title">
+      <h2 id="solo-notice-title">对局状态已更新</h2>
+      <p>{{soloNotice}}</p>
+      <div class="bg-modal-actions"><button class="bg-btn-primary" @click="soloNotice=''">返回大厅</button></div>
+    </section>
+  </div>
   <div v-if="reviewDetail" class="bg-modal-mask" @click.self="expandedReviewIndex=null">
     <section class="bg-modal song-info" role="dialog">
       <header><h2>第 {{reviewDetail.round||reviewDetail.index}} 题</h2><button class="bg-icon-btn" aria-label="关闭详情" @click="expandedReviewIndex=null">×</button></header>
