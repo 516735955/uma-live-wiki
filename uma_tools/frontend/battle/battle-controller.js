@@ -102,6 +102,7 @@ export function useBattleController(root) {
     await mountTrophyStage();
   }
   const sampleAnims = ref([]);
+  const victoryMotion = () => bootstrap.value?.animations?.find(url => url.includes('fn_youre_a_winner_loop'));
 
   // Account / Profile
   const profile = identity.load();
@@ -739,7 +740,7 @@ export function useBattleController(root) {
           if (petStage && !petStage.disposed && screen.value === 'lobby' && entrySequence === playSeq)
             void warmCast(showcaseCharacters.value.slice(0, 2), entrySequence);
         }, 1800);
-        for (const url of [pickAnim(1), pickAnim(2)].filter(Boolean)) void petStage.loadClip(url);
+        for (const url of [pickAnim(1), pickAnim(2), victoryMotion()].filter(Boolean)) void petStage.loadClip(url);
       }
     } finally { stageProgress.value = 100; }
   }
@@ -816,7 +817,7 @@ export function useBattleController(root) {
     () => roomReveal.value?.round, roomHasModels, arenaPetEl], async () => {
     const room = roomState.value;
     if (screen.value !== 'room' || !room || !arenaPetEl.value) {
-      if (!roomFinishIntro.value) petStage?.setFinishTrack(false);
+      if (!roomFinishIntro.value && phase.value !== 'finish') petStage?.setFinishTrack(false);
       return;
     }
     const finish = roomFinishIntro.value;
@@ -844,20 +845,34 @@ export function useBattleController(root) {
           petStage = new BattleStage3D(target, { onTap: greetCompanion });
           petStage.beatClock = () => audio.beatClock?.();
         }
-      } catch { if (screen.value === 'room') stageError.value = '3D 角色加载失败'; return; }
+      } catch {
+        if (screen.value === 'room' && roomState.value?.code === room.code) {
+          stageError.value = '3D 角色加载失败';
+          if (finish) roomCtrl.skipRoomFinish();
+        }
+        return;
+      }
     }
     if (!petStage || roomState.value?.code !== room.code || target !== arenaPetEl.value) return;
     const ticket = ++actorRequest;
     petStage.setFinishTrack(false);
     petStage.mode = 'room';
     petStage.reparent(target);
+    const winUrl = victoryMotion();
+    if (winUrl) void petStage.loadClip(winUrl);
     try { await petStage.setActors(specs); }
-    catch { if (screen.value === 'room') stageError.value = '3D 角色加载失败'; return; }
+    catch {
+      if (ticket === actorRequest && screen.value === 'room' && roomState.value?.code === room.code) {
+        stageError.value = '3D 角色加载失败';
+        if (finish) roomCtrl.skipRoomFinish();
+      }
+      return;
+    }
     if (ticket !== actorRequest || !finish || !roomFinishIntro.value || roomState.value?.code !== room.code) return;
     if (!petStage.actors.length) return roomCtrl.skipRoomFinish();
-    const gap = seats[1]?.place > 1 ? Math.max(.01, seats[1].behindLengths || 0) : 0;
+    const gaps = seats.map(lane => lane.behindLengths ?? 0);
     const elapsed = roomCtrl.finishElapsed();
-    petStage.setFinishTrack(true, { dark: theme.value === 'dark', gap, elapsed });
+    petStage.setFinishTrack(true, { dark: theme.value === 'dark', gaps, elapsed, winUrl });
     roomCtrl.armFinish(3540 - elapsed);
   }, { flush: 'post' });
   let reviewPlayback;
@@ -1844,12 +1859,14 @@ export function useBattleController(root) {
       if (seq !== playSeq || phase.value !== 'finish') return;
       petStage?.reparent(arenaPetEl.value);
       if (!petStage || !modelEntryFor(runner)) return showFinishedResult();
-      const started = performance.now();
-      finishTimer = window.setTimeout(showFinishedResult, 3040);
+      // Allow a slow model to load without consuming the celebration itself.
+      finishTimer = window.setTimeout(showFinishedResult, 4000);
       await revealActors([runner], 'normal', 0);
       if (seq !== playSeq || phase.value !== 'finish') return;
       if (!petStage.actors.length) return showFinishedResult();
-      petStage.setFinishTrack(true, { dark: theme.value === 'dark', elapsed: performance.now() - started });
+      petStage.setFinishTrack(true, { dark: theme.value === 'dark', winUrl: victoryMotion() });
+      clearTimeout(finishTimer);
+      finishTimer = window.setTimeout(showFinishedResult, 3300);
     } catch {
       if (seq !== playSeq) return;
       if (finishCommitted) {

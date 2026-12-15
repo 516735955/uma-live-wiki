@@ -171,12 +171,21 @@ function createSoftShadowDisc(radius = 0.48, isTrophy = false) {
   return mesh;
 }
 
-// Positive Z points toward the camera. The line stays at Z=0 for both lanes.
+// Positive Z points toward the camera. Each runner crosses the stripe at local t=0.
 const finishCrossing = 1.35;
 const clamp01 = x => Math.max(0, Math.min(1, x));
-function runnerZ(time) {
-  // Decelerate into the photo finish, then ease out without reversing.
-  return time < 0 ? time * (1.05 - time * .89) : .86 * (1 - Math.exp(-1.22 * time));
+const ease = x => THREE.MathUtils.smoothstep(x, 0, 1);
+function finishLag(lengths) {
+  // Preserve the photo finish at small margins. Compress long gaps to fit the replay.
+  if (!(lengths > 0)) return 0;
+  return Math.min(1.12, .62 * (1 - Math.exp(-lengths / 3.5)) + .48 * Math.log1p(lengths) / Math.log1p(900));
+}
+
+const brakingTime = lag => .64 - .26 * lag;
+function runnerZ(time, lag) {
+  const stop = brakingTime(lag);
+  const t = Math.min(time, stop);
+  return 2.05 * (t <= 0 ? t : t * (1 - .5 * t / stop));
 }
 
 function prepareRunner(actor) {
@@ -190,45 +199,78 @@ function prepareRunner(actor) {
   actor.hop = 0;
   if (actor.head) actor.head.rotation.copy(actor.headBase);
   const rig = {};
-  for (const name of ['Waist', 'Head', 'Arm_L', 'Arm_R', 'Elbow_L', 'Elbow_R',
+  for (const name of ['Hip', 'Waist', 'Chest', 'Neck', 'Head', 'Shoulder_L', 'Shoulder_R',
+    'Arm_L', 'Arm_R', 'Elbow_L', 'Elbow_R', 'Wrist_L', 'Wrist_R',
     'Thigh_L', 'Thigh_R', 'Knee_L', 'Knee_R', 'Ankle_L', 'Ankle_R']) {
     const bone = actor.root.getObjectByName(name);
-    if (bone) rig[name] = { bone, bind: bone.quaternion.clone() };
+    if (bone) rig[name] = { bone, bind: bone.quaternion.clone(), origin: bone.position.clone() };
   }
   actor.rig = rig;
 }
 
+function resetRunner(actor) {
+  for (const { bone, bind, origin } of Object.values(actor.rig)) {
+    bone.quaternion.copy(bind);
+    bone.position.copy(origin);
+  }
+}
+
 const swing = new THREE.Euler();
-function poseRunner(actor, time, chasing, z) {
+const rotation = new THREE.Quaternion();
+const translation = new THREE.Vector3();
+function poseRunner(actor, time, lag, state) {
   const { rig, wrapper } = actor;
-  const stride = clamp01((.84 - time) / .95);
-  const effort = 1 - stride;
-  const phase = 6.8 * z + 3.2 * time + actor.phase;
+  resetRunner(actor);
+  const z = runnerZ(time, lag);
+  const stride = 1 - clamp01(time / brakingTime(lag));
+  const rest = 1 - stride;
+  const phase = 8.4 * z + actor.phase;
   const step = Math.sin(phase);
-  const breath = chasing ? Math.sin(time * 10) * effort : 0;
-  const salute = chasing ? 0 : clamp01((time - .16) / .52);
+  const breath = Math.sin(time * 8 + actor.phase) * rest;
+  const winner = lag === 0;
+  // Plant the feet before take-off, then absorb the landing with bent knees.
+  const flight = winner ? clamp01((time - .65) / .4) : 0;
+  const jump = 4 * flight * (1 - flight);
+  const crouch = winner ? ease((time - .37) / .2) - ease((time - .57) / .08)
+    + .7 * (ease((time - 1.04) / .09) - ease((time - 1.13) / .19)) : 0;
+  const fist = winner ? ease((time - .52) / .24) * (.88 + .12 * Math.sin((time - .7) * 10)) : 0;
   const bend = (name, x, z = 0, y = 0) => {
     const joint = rig[name];
     if (joint) joint.bone.quaternion.setFromEuler(swing.set(x, y, z, 'XYZ')).multiply(joint.bind);
   };
-  // Upper arms oppose the driving knee. Both forearms bend toward the chest.
   for (const side of [1, -1]) {
     const limb = side === 1 ? '_L' : '_R';
     const lead = side * step;
-    const knee = .85 * Math.max(0, -side * Math.cos(phase)) + .17;
-    bend('Thigh' + limb, (-.91 * lead - .24) * stride);
-    bend('Knee' + limb, knee * stride);
-    bend('Ankle' + limb, .38 * lead * stride);
-    bend('Arm' + limb, (.66 * lead + .33) * stride - .18 * effort,
-      side * (-1.24 + salute * 1.61 + .05 * breath));
-    bend('Elbow' + limb, -side * (1.23 * stride + .52 * effort));
+    const knee = .88 * Math.max(0, -side * Math.cos(phase)) + .16;
+    const raise = side === -1 ? fist : 0;
+    const tuck = side === 1 ? .86 * jump : .28 * jump;
+    bend('Thigh' + limb, (-.9 * lead - .24) * stride - .42 * crouch - .45 * tuck);
+    bend('Knee' + limb, knee * stride + .82 * crouch + tuck);
+    bend('Ankle' + limb, .32 * lead * stride - .4 * crouch + .25 * tuck);
+    bend('Arm' + limb, (.76 * lead + .28) * stride - .21 * rest + .45 * crouch,
+      side * (-1.28 + 1.94 * raise + (side === 1 ? .42 : .04) * jump + .04 * breath));
+    bend('Elbow' + limb, -side * (1.28 * stride + .62 * rest + .56 * fist - .72 * raise));
+    bend('Wrist' + limb, .25 * raise, .2 * side * fist);
   }
-  bend('Waist', .19 * stride + (chasing ? .28 * effort + .055 * breath : 0), 0, -.14 * stride * step);
-  bend('Head', -.1 * stride + .053 * breath - .055 * salute, .04 * step * stride);
-  wrapper.rotation.set(0, .12 * effort, .023 * step * stride);
-  wrapper.position.y = actor.baseY + .043 * stride * Math.cos(phase * 2) +
-    .012 * breath + .13 * Math.sin(salute * Math.PI);
+  bend('Waist', .2 * stride + .18 * crouch + (winner ? -.08 * jump : .23 * rest + .055 * breath),
+    .075 * fist, -.14 * stride * step);
+  bend('Chest', .036 * breath, 0, -.12 * fist);
+  bend('Head', -.1 * stride + .047 * breath - .08 * fist, .04 * step * stride - .095 * fist);
+  wrapper.rotation.set(0, .09 * rest, .023 * step * stride);
+  wrapper.position.y = actor.baseY + .034 * stride * Math.cos(phase * 2) + .19 * jump - .035 * crouch;
   wrapper.position.z = z;
+
+  // Blend into the absolute local transforms of the victory clip on landing.
+  // Late downloads join the shared clock without restarting the celebration.
+  if (!winner || !state.victory || time <= .99) return;
+  const mix = ease((time - Math.max(.99, state.loadedAt)) / .28);
+  for (const { name, path, sampler } of state.victory) {
+    const joint = rig[name];
+    if (!joint) continue;
+    const sample = sampler.evaluate(time - .99);
+    if (path === 'quaternion') joint.bone.quaternion.slerp(rotation.fromArray(sample), mix);
+    else joint.bone.position.lerp(translation.fromArray(sample), mix);
+  }
 }
 
 export class BattleStage3D {
@@ -362,7 +404,8 @@ export class BattleStage3D {
     const railMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.05 });
     const railGeo = new THREE.CylinderGeometry(0.032, 0.032, 20, 8);
     railGeo.rotateX(Math.PI / 2);
-    for (const x of [-1.45, 1.45]) {
+    const railEdges = [-2.08, 2.08];
+    for (const x of railEdges) {
       const topRail = new THREE.Mesh(railGeo, railMat);
       topRail.position.set(x, 0.44, -3);
       group.add(topRail);
@@ -370,7 +413,7 @@ export class BattleStage3D {
     const postGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.48, 6);
     const posts = new THREE.Group();
     for (let z = -11; z <= 5; z += 1.6) {
-      for (const x of [-1.45, 1.45]) {
+      for (const x of railEdges) {
         const post = new THREE.Mesh(postGeo, railMat);
         post.position.set(x, 0.24, z);
         posts.add(post);
@@ -457,35 +500,52 @@ export class BattleStage3D {
     group.add(confettiGroup);
 
     this.scene.add(group);
-    this.finishTrack = { group, turfMat, tape, ends, confetti, confettiGroup, shadows, boardMesh };
+    this.finishTrack = { group, gate, turfMat, tape, ends, confetti, confettiGroup, shadows, boardMesh };
     return this.finishTrack;
   }
 
-  setFinishTrack(active, { dark = false, gap = 0, elapsed = 0 } = {}) {
+  setFinishTrack(active, { dark = false, gaps = [], elapsed = 0, winUrl } = {}) {
     if (!active && !this.finishState.active) return;
     const track = this.buildFinishTrack();
-    const delay = gap > 0 ? Math.min(.84, .32 + Math.sqrt(gap) * .21) : 0;
-    this.finishState = { active, delay, started: performance.now() - elapsed, tapeSnapped: false };
+    const state = { active, lags: gaps.map(finishLag), started: performance.now() - elapsed, tapeSnapped: false };
+    this.finishState = state;
     track.group.visible = active;
     this.shadowDisc.visible = !active && this.mode !== 'room';
     if (active) {
       track.turfMat.color.setHex(dark ? 0x223956 : 0xb7e1df);
+      track.gate.scale.x = this.seats > 2 ? 1.37 : 1.12;
       track.tape.visible = true;
       track.confettiGroup.material.opacity = 0;
       track.shadows.forEach((shadow, index) => { shadow.visible = index < this.actors.length; });
-      for (const actor of this.actors) prepareRunner(actor);
+      for (const actor of this.actors) {
+        if (actor.rig) resetRunner(actor);
+        prepareRunner(actor);
+      }
+      if (winUrl) void this.loadClip(winUrl).then(clip => {
+        if (!clip || this.disposed || this.finishState !== state) return;
+        state.loadedAt = (performance.now() - state.started) / 1000 - finishCrossing;
+        state.victory = clip.tracks.filter(t => t.name.endsWith('.quaternion') || t.name === 'Hip.position')
+          .map(track => {
+            const [name, path] = track.name.split('.');
+            return { name, path, sampler: track.createInterpolant() };
+          });
+      });
       const overlay = this.container.closest('.bg-finish-stage-wrap');
       overlay?.style.setProperty('--jump', -elapsed + 'ms');
+      overlay?.querySelectorAll('.bg-finish-lanes b').forEach((label, slot) => {
+        label.style.setProperty('--cross', (finishCrossing + (state.lags[slot] ?? 0)) + 's');
+      });
       overlay?.classList.add('is-running');
     } else {
       this.container.closest('.bg-finish-stage-wrap')?.classList.remove('is-running');
       for (const actor of this.actors) {
-        for (const { bone, bind } of Object.values(actor.rig || {})) bone.quaternion.copy(bind);
+        if (actor.rig) resetRunner(actor);
         actor.rig = null;
         actor.wrapper.rotation.set(0, 0, 0);
         const slot = actor.slot ?? 0;
         actor.wrapper.position.set((slot - (this.seats - 1) / 2) * (this.mode === 'room' ? 1.14 : .88), actor.baseY, 0);
         this.applyExpression(actor, 'normal');
+        if (actor.motionUrl) void this.applyAnimation(actor, actor.motionUrl);
       }
     }
     this.resize();
@@ -496,30 +556,30 @@ export class BattleStage3D {
     const track = this.finishTrack;
     const state = this.finishState;
     const time = elapsed - finishCrossing;
-    const leader = runnerZ(time);
-    const count = this.actors.length;
-    const duo = count > 1;
-    const gap = duo ? state.delay : 0;
-    const second = runnerZ(time - gap);
-    const center = (leader + second) / 2;
+    const leader = runnerZ(time, 0);
+    const count = this.seats || this.actors.length;
+    const lastLag = Math.max(0, ...state.lags);
+    const last = runnerZ(time - lastLag, lastLag);
+    const center = (leader + last) / 2;
     const portrait = this.camera.aspect < 1;
-    const angle = (portrait ? .095 : .28) * (1 - .7 * clamp01(elapsed / 2.5));
-    const distance = Math.max(4.1, (count > 2 ? count * 2.25 : duo ? 5.05 : 3.24) / this.camera.aspect) + .46 * (leader - second);
-    this.camera.position.set(Math.sin(angle) * distance, 1.49 + .18 * Math.cos(elapsed * 1.25),
+    const angle = (portrait || count > 2 ? .035 : .12) * ease(elapsed / 1.25) * (1 - ease(time / 1.2));
+    const distance = Math.max(4.25, (count > 2 ? count * 2.18 : count === 2 ? 5 : 3.24) / this.camera.aspect) + .52 * (leader - last);
+    this.camera.position.set(Math.sin(angle) * distance, 1.46 + .38 * (1 - ease(time / 1.1)) + .19 * (leader - last),
       center + Math.cos(angle) * distance);
-    this.camera.lookAt(0, .54, center);
+    this.camera.lookAt(0, .43 - .075 * (leader - last), center);
     this.camera.updateMatrixWorld();
-    const edge = this.hitPoint.set(1.76, 1.43, .12).project(this.camera);
+    const edge = this.hitPoint.set(1.76 * track.gate.scale.x, 1.43, .12).project(this.camera);
     track.boardMesh.visible = !portrait && edge.x < .98 && edge.y < .98;
     this.actors.forEach((actor, i) => {
-      const chasing = i > 0 && gap > 0;
-      const local = chasing ? time - gap - (i - 1) * .12 : time;
-      const face = chasing && local > -.65 ? (Math.sin(local * 10) > .2 ? 'breathe' : 'pant') :
-        local > .06 ? 'win' : 'sprint';
+      const lag = state.lags[actor.slot] ?? 0;
+      const local = time - lag;
+      const face = local < .06 ? 'sprint' : lag === 0 ? 'win' :
+        Math.sin(local * 8 + actor.phase) > .2 ? 'breathe' : 'pant';
       if (actor.mood !== face) this.applyExpression(actor, face);
-      actor.wrapper.position.x = (i - (count - 1) / 2) * (count > 2 ? .88 : 1.1);
-      poseRunner(actor, local, chasing, runnerZ(local));
+      actor.wrapper.position.x = (actor.slot - (count - 1) / 2) * (count > 2 ? .88 : 1.1);
+      poseRunner(actor, local, lag, state);
       track.shadows[i].position.set(actor.wrapper.position.x, .015, actor.wrapper.position.z);
+      track.shadows[i].material.opacity = 1 - 2.7 * Math.max(0, actor.wrapper.position.y - actor.baseY);
     });
     if (time >= 0 && !state.tapeSnapped) {
       track.tape.visible = false;
@@ -832,7 +892,7 @@ export class BattleStage3D {
   }
 
   async applyAnimation(actor, animUrl) {
-    if (!actor || !animUrl) return;
+    if (!actor || !animUrl || actor.rig) return;
     try {
       actor.motionUrl = animUrl;
       const ticket = actor.motionTicket = (actor.motionTicket || 0) + 1;

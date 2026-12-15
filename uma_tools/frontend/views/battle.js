@@ -1004,8 +1004,11 @@ export const component = {
       <div v-else-if="roomFinishIntro" class="bg-finish-stage-wrap">
         <div class="bg-finish-speedlines"></div>
         <div class="bg-finish-banner"><strong>GOAL IN!</strong></div>
-        <div class="bg-finish-lanes">
-          <b v-for="p in finalists" :key="p.id" class="bg-ellipsis" :class="{ winner: p.place === 1 }">{{ p.name }}</b>
+        <div class="bg-finish-lanes" :style="{'--seats': finalists.length}">
+          <b v-for="p in finalists" :key="p.id" :class="{ winner: p.place === 1 }">
+            <span class="bg-ellipsis">{{ p.name }}</span>
+            <small>{{ p.tied ? '同着' : p.behindLabel || '第 1 名' }}</small>
+          </b>
         </div>
         <aside class="bg-finish-canvas-seat"><div ref="arenaPetEl" class="bg-pet-canvas"></div></aside>
         <div class="bg-finish-actions"><button class="bg-btn-primary" @click="skipRoomFinish">跳过冲线</button></div>
