@@ -116,6 +116,7 @@ services.scheduler = require("./server-scheduler").createService({
   updateNewsTopics: services.newsTopics.update,
   lantisCrawlFinished: services.news.lantisCrawlFinished,
 });
+let releasedDrainingCaches = false;
 services.application = require("./server-application").createService({
   http, path, ROOT, fs, crypto, loadNewsImage, loadRemoteImage, previewImage, loadLocalPreview, PORT, catalogStore, animeStore, releaseInfo,
   AUTO_CRAWL_DISABLED: NO_AUTO_CRAWL,
@@ -134,6 +135,20 @@ services.application = require("./server-application").createService({
   handleAudioProxy: services.audio.handleAudioProxy,
   handleBattle: services.battle.handle,
   hasBattleSessions: services.battle.hasSessions,
+  releaseDrainingCaches() {
+    // Keep games and replays resident. A rollback can reload these read-only catalogs.
+    if (releasedDrainingCaches || !process.env.UMA_ACTIVE_FILE || !autoCrawlDisabled()) return;
+    if (catalogStore.loading || animeStore.pending || racingStore.loading) return;
+    releasedDrainingCaches = true;
+    catalogStore.snapshot = null;
+    animeStore.catalog = null;
+    animeStore.responses.clear();
+    animeStore.staffByPerson?.clear();
+    animeStore.staffByWork?.clear();
+    racingStore.snapshot = null;
+    horseStore.snapshots.clear();
+    global.gc?.();
+  },
   initialBattlePageData: services.battle.initialPageData,
   serveBattleAsset: services.battle.staticAsset,
   isInsideRoot: services.static.isInsideRoot,

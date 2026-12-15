@@ -7,7 +7,7 @@ Type=simple
 User=alaemiryoung
 Group=alaemiryoung
 WorkingDirectory=/var/www/umamusume/slots/%i
-ExecStart=/usr/bin/node /var/www/umamusume/slots/%i/uma_tools/server.js %i /var/www/umamusume/slots/%i
+ExecStart=/usr/bin/node --expose-gc /var/www/umamusume/slots/%i/uma_tools/server.js %i /var/www/umamusume/slots/%i
 Restart=on-failure
 RestartSec=3
 Environment=NODE_ENV=production

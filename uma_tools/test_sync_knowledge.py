@@ -65,6 +65,35 @@ class KnowledgeTests(unittest.TestCase):
                 runner.run_updates(recent=True, run=execute, clock=lambda:400)
                 self.assertCountEqual(calls[5:], calls[:3])
 
+    def test_low_memory_preserves_source_and_resumes_catalog_before_maintenance(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'release.json').write_text('{}')
+            (root / 'data').mkdir()
+            calls = []
+            def execute(command, **kwargs):
+                name = Path(command[1]).name
+                calls.append(name)
+                if name == 'crawl_events.py':
+                    (root / 'data/events_data.json').write_text('{"events":[{"id":"new"}]}')
+                return subprocess.CompletedProcess(command, 0, 'ok', '')
+            steps = [row for row in runner.STEPS if row[0] in {'events', 'catalogs', 'entity-localization'}]
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', root / 'state.json'), \
+                 patch.object(runner, 'STEPS', steps), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}), \
+                 patch.object(runner, 'available_memory_mib') as memory:
+                memory.return_value = 350
+                runner.run_updates(run=execute, clock=lambda:100)
+                self.assertEqual(calls, ['crawl_events.py'])
+                self.assertIn('catalogs', json.loads(runner.STATE.read_text())['pending_dependencies'])
+                memory.return_value = 110
+                runner.run_updates(recent=True, run=execute, clock=lambda:160)
+                self.assertEqual(calls, ['crawl_events.py'])
+                memory.return_value = 900
+                runner.run_updates(recent=True, run=execute, clock=lambda:220)
+                self.assertEqual(calls, ['crawl_events.py', 'update_events.py'])
+                runner.run_updates(run=execute, clock=lambda:280)
+                self.assertEqual(calls[-1], 'localize_entities.js')
+
     def test_published_server_reuses_the_built_dictionary_without_runtime_dependencies(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);(root/'uma_tools').mkdir();(root/'release.json').write_text('{}')

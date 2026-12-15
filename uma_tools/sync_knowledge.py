@@ -19,6 +19,22 @@ RECENT_INTERVAL = 5 * 60
 RECENT_SOURCES = {'events', 'programs', 'setlists'}
 RECENT_STEPS = RECENT_SOURCES | {'catalogs', 'event-localization', 'event-images', 'song-pool'}
 
+# During a release both game servers may stay resident until the last replay
+# ends. Allow room for a source worker or a full catalog builder respectively.
+SOURCE_HEADROOM_MIB = 256
+BUILD_HEADROOM_MIB = 512
+
+
+def available_memory_mib():
+    try:
+        with open('/proc/meminfo', encoding='ascii') as info:
+            for line in info:
+                if line.startswith('MemAvailable:'):
+                    return int(line.split()[1]) // 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return float('inf')
+
 
 def next_daily_run(finished, github_owner):
     if not github_owner:
@@ -172,6 +188,13 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
     github_owner = os.environ.get('GITHUB_ACTIONS') == 'true'
     production = not github_owner and (ROOT/'release.json').exists()
     incremental = recent or (production and not only)
+    automatic = production and not (only or force)
+    available = available_memory_mib() if automatic else float('inf')
+    if available < SOURCE_HEADROOM_MIB:
+        print(f'[knowledge] {available} MiB available, retrying on the next tick')
+        return 0
+    if available < BUILD_HEADROOM_MIB:
+        recent = True
     if state.pop('collecting', None) or (STATE.parent / 'catalog_pending.json').exists():
         # A previous worker could have been interrupted after an atomic source
         # write and before it recorded the dependent catalog rebuild.
@@ -227,7 +250,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         if due_sources:
             state['collecting'] = [name for name, _ in due_sources]
             write_json(STATE, state)
-            with ThreadPoolExecutor(max_workers=3) as pool:
+            with ThreadPoolExecutor(max_workers=1 if available < BUILD_HEADROOM_MIB else 3) as pool:
                 batch = {name: pool.submit(execute, name, args, True) for name, args in due_sources}
 
     for name, arguments in STEPS:
@@ -289,6 +312,10 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             if not force and not dependency_changed and deadline(previous, probe) > clock():
                 skipped.append(name)
                 continue
+            if automatic and available_memory_mib() < (SOURCE_HEADROOM_MIB if probe else BUILD_HEADROOM_MIB):
+                # Due times and pending dependencies remain intact across retries.
+                print(f'[knowledge:{name}] deferred under memory pressure', flush=True)
+                break
             if probe:
                 state['collecting'] = name
                 write_json(STATE, state)
