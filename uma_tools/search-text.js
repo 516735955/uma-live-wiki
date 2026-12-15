@@ -35,15 +35,21 @@
   }
   const dictionary = typeof window !== 'undefined' && window.Vue?.shallowRef?.(window.UmaSearchPronunciations);
   let loadingDictionary;
-  function pronunciationEntry(value) {
-    if (dictionary && !dictionary.value && !loadingDictionary) {
+  function ready() {
+    if (typeof window === 'undefined' || window.UmaSearchPronunciations) return Promise.resolve();
+    if (!loadingDictionary) {
       loadingDictionary = import('/uma_tools/search-pronunciations-ui.js').then(() => {
-        dictionary.value = window.UmaSearchPronunciations;
-      }).catch(() => { loadingDictionary = null; });
+        PRONUNCIATIONS = window.UmaSearchPronunciations;
+        if (dictionary) dictionary.value = PRONUNCIATIONS;
+      }).catch(error => { loadingDictionary = null; throw error; });
     }
+    return loadingDictionary;
+  }
+  function pronunciationEntry(value) {
+    if (dictionary && !dictionary.value && !loadingDictionary) ready().catch(() => {});
     if (dictionary?.value) PRONUNCIATIONS = dictionary.value;
     var entry = PRONUNCIATIONS[value];
-    if (Array.isArray(entry)) return { pinyin: entry[0] || '', initials: entry[1] || '', romaji: entry[2] || '' };
+    if (Array.isArray(entry)) return { pinyin: entry[0] || '', initials: entry[1] || '', romaji: entry[2] || '', syllables: entry[3] };
     return entry || null;
   }
   function pinyin(value) {
@@ -150,5 +156,5 @@
     if (list.some(function (value) { return value.includes(q); })) return 2;
     return includes(values, query) ? 3 : 4;
   }
-  return { normalize: normalize, kanaToRomaji: kanaToRomaji, fields: fields, variants: variants, includes: includes, matchesIndex: matchesIndex, rank: rank };
+  return { ready, pronunciationEntry, normalize: normalize, kanaToRomaji: kanaToRomaji, fields: fields, variants: variants, includes: includes, matchesIndex: matchesIndex, rank: rank };
 });

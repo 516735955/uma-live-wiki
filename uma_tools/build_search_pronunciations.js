@@ -130,7 +130,7 @@ function atomic(file, content) {
   fs.writeFileSync(temp, content);
   fs.renameSync(temp, file);
 }
-atomic(path.join(__dirname, 'search-pronunciations.json'), JSON.stringify(document) + '\n');
+if (!process.argv.includes('--ui-only')) atomic(path.join(__dirname, 'search-pronunciations.json'), JSON.stringify(document) + '\n');
 for (const file of inputFiles) {
   try {
     collectUi(readValue(file), '', uiTexts);
@@ -154,6 +154,27 @@ for (const text of uiTexts) {
   const compact = [entry.pinyin, entry.initials];
   if (entry.romaji) compact.push(entry.romaji);
   uiValues[key] = compact;
+}
+// Store syllable boundaries only for phrases with a contextual reading.
+const { characterAliases } = require('./battle-catalog');
+const selectionNames = readValue('data/character_index_data.js')
+  .flatMap(row => [row.zh, row.cv_zh, ...characterAliases(row)]);
+for (const title of Object.values(require('./battle-song-titles.json').songs)) {
+  selectionNames.push(title.zh, ...(title.aliases || []));
+}
+for (const value of selectionNames) {
+  const key = normalizeKey(value);
+  if (!/[\u3400-\u9fff]/.test(key)) continue;
+  const chars = Array.from(key);
+  const syllables = pinyin(key, { toneType:'none', type:'array', nonZh:'spaced' });
+  for (const ch of chars) {
+    if (!/[\u3400-\u9fff]/.test(ch) || uiValues[ch]) continue;
+    const py = pinyin(ch, { toneType:'none' });
+    uiValues[ch] = [py, py[0]];
+  }
+  if (syllables.length === chars.length && chars.some((ch, i) => /[\u3400-\u9fff]/.test(ch) && uiValues[ch][0] !== syllables[i])) {
+    uiValues[key] = [syllables.join(''), syllables.map(s => s[0]).join(''), uiValues[key]?.[2] || '', syllables];
+  }
 }
 atomic(path.join(__dirname, 'search-pronunciations-ui.js'), `window.UmaSearchPronunciations = ${JSON.stringify(uiValues)};\n`);
 console.log(`[search-pronunciations] mapped ${Object.keys(items).length} values; ui ${Object.keys(uiValues).length}`);

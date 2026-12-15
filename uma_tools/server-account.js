@@ -242,7 +242,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
   const { canPick } = battleRoster(dataDir);
   const character = row => ({
     id: row.id, zh: row.zh || '', ja: row.ja || '', image: row.av || row.img || '', color: row.main || '',
-    role: row.role_type || '', en:row.en, aliases:characterAliases(row),
+    role: row.role_type || '', en:row.en, aliases:characterAliases(row), cv:row.cv, cv_zh:row.cv_zh,
   });
   const characterFor = (characters, id) => {
     const row = characters.get(id);

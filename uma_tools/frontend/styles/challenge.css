@@ -100,6 +100,9 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .rank-toggle svg {vertical-align:-3px;margin-right:4px}
 .rank-toggle[aria-expanded="true"] {border-color:var(--turf)}
 .player-sheet .bg-input,.player-sheet>.bg-btn-primary {width:100%}
+.player-search {padding-top:3px}
+.player-search .bg-input {height:44px;font-size:16px}
+.bg-app .player-search .bg-input:focus-visible {outline:none}
 .player-actions {margin-block:12px;flex-wrap:wrap}
 .player-actions>button {flex:1 0 auto;width:auto}
 .bg-modal[aria-labelledby="game-nickname-title"] {box-sizing:border-box;max-height:calc(100dvh - 32px);overflow:clip}
@@ -1095,6 +1098,7 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
 .bg-app .battle-page.structured-list {grid-auto-rows:max-content;align-content:start;max-height:none;height:auto;min-height:0}
 .bg-app .battle-page.player-outfits button {height:auto;min-height:58px;white-space:normal;overflow-wrap:anywhere;font-size:14px}
 .bg-app .player-sheet .player-roster button {height:auto;min-height:54px}
+.bg-app .player-sheet .player-roster {grid-template-columns:repeat(auto-fill,minmax(min(100%,137px),1fr))}
 .bg-app .player-sheet .player-roster span {white-space:normal;font-size:14px}
 .earned-list {display:grid;gap:8px;width:100%}
 .earned-list>div {display:flex;flex-direction:column;gap:4px;padding:12px;background:var(--turf-soft);border-radius:12px;font-size:15px}

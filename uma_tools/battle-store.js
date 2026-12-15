@@ -138,8 +138,8 @@ const songReadings = require('./battle-readings.json');
 const songTitles = require('./battle-song-titles.json').songs;
 function songAnswer({ id, label, detail, coverPreview, aliases }) {
   const title = songTitles[id];
-  if (title) aliases = [...new Set([title.zh, ...(songReadings[id] || []), ...(title.aliases || []), ...(aliases || [])])];
-  return { id, label, ...(title ? { zh:title.zh } : {}), cover: coverPreview || detail?.cover || null, album_name: detail?.album_name ?? null,
+  if (title) aliases = [...new Set([...(title.aliases || []), ...(aliases || [])])];
+  return { id, label, ...(title ? { zh:title.zh, readings:songReadings[id] } : {}), cover: coverPreview || detail?.cover || null, album_name: detail?.album_name ?? null,
     ...(Array.isArray(aliases) && aliases.length ? { aliases } : {}) };
 }
 

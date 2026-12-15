@@ -34,4 +34,36 @@ assert(search.includes('ダービー', 'dābī'));
 assert(search.rank(['特别周'], '特别周') < search.rank(['特别周纪念活动'], '特别周'));
 assert(search.includes('繚乱縁舞', 'ryouran enbu'));
 assert(search.includes('繚乱縁舞', 'ryouranenbu'));
+
+// Exercise the compact browser dictionary, including its contextual syllable boundaries.
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const { characterAliases, battleRoster } = require('./battle-catalog');
+const { createSelectionSearch } = require('./frontend/selection-search.js');
+global.window = {};
+for (const file of ['search-pronunciations-ui.js', 'search-text.js', '../data/character_index_data.js']) {
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, file), 'utf8'), { window });
+}
+const picker = window.CHAR_INDEX.filter(battleRoster(path.join(__dirname,'../data')).canPick)
+  .map(row => ({ ...row, aliases:characterAliases(row) }));
+const find = createSelectionSearch(picker);
+const results = q => find(q).map(hit => hit.row.zh);
+assert.deepEqual(results('Ｙｇ'), ['勇敢之心','月光露娜希','黄金旅程','谋勇兼备','待兼诗歌剧','旺紫丁']);
+assert.equal(find('yg')[2].field, 'en');
+for (const q of ['tebz','tbzhou','tebiez','t b z','特別周','すぺしゃるうぃーく','小特']) {
+  assert.equal(results(q)[0], '特别周', q);
+}
+for (const q of ['Stay Gold','staygold','SG','suteigōrudo','huangjinlvcheng','黄 金 旅 程','matsudasatsumi']) {
+  assert.equal(results(q)[0], '黄金旅程', q);
+}
+assert.equal(results('gymj')[0], '谷水琴蕾');
+assert.deepEqual(find('tebz')[0].range, [0,3]);
+const actor = createSelectionSearch([{zh:'特别周纪念'}, {zh:'甲',cv_zh:'特别周',id:'private-id'}]);
+assert.equal(actor('特别周')[0].row.zh, '甲');
+assert.equal(actor('private-id').length, 0);
+const songs = createSelectionSearch([{ label:'Make debut!', zh:'闪耀出道！', aliases:['出道吧'],
+  cast:['特别周'], lyrics:'隐藏歌词', album_name:'隐藏专辑' }], { song:true });
+for (const q of ['shanycd', 'sycd', 'ＭＤ', 'makedebut', '出道吧']) assert.equal(songs(q).length, 1, q);
+for (const q of ['特别周','隐藏','tbz']) assert.equal(songs(q).length, 0, q);
 console.log('search text checks passed');

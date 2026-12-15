@@ -13,7 +13,7 @@ const nicknames = {
   satonodiamond:['里钻','钻石','ダイヤちゃん'], daringtact:['谋勇','勇宝','达令'],
   tmoperao:['好歌剧','歌剧王','オペラオー'], agnestachyon:['速子','爱丽速子','タキオン'],
   manhattancafe:['咖啡','曼城茶座','カフェ'], riceshower:['米浴','米宝','ライス'],
-  supercreek:['小海湾','大海湾'],
+  supercreek:['小海湾','大海湾'], taninogimlet:['谷野美酒'],
   matikanetannhauser:['诗歌剧','マチタン'], admirevega:['爱慕织姬','阿雅贝','アヤベ'],
   seiunsky:['小青','青云','ウンス'], meishodoto:['怒涛','名将怒涛'], grasswonder:['草上飞','小草'],
 };

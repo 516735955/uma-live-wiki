@@ -498,6 +498,8 @@ body.account-modal-open { overflow: hidden; }
 .settings-link-btn:hover { color: var(--accent-primary); }
 .settings-sub-switch { margin-bottom: 14px; }
 .settings-search-wrap { margin-bottom: 12px; }
+.settings-picker { display: contents; }
+mark.selection-hit { background: transparent; color: var(--accent-ink, var(--accent-primary)); font-weight: 700; }
 .settings-search-input { min-height: 38px; font-size: var(--text-meta); }
 
 .settings-char-grid {

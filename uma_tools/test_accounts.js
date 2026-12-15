@@ -234,7 +234,9 @@ async function profileTest(first, other, fan, secondDevice, dir) {
   await putProfile({ oshi: 'invalid-id', avatarCharacter: 'specialweek' }, 400);
   await putProfile({ avatarCharacter: 'invalid-id' }, 400);
   assert.deepEqual(identity((await other.request('/session', fan)).data.user), defaults);
-  const { ja, en, aliases, canPick, ...oshi } = specialWeek;
+  const { ja, en, aliases, cv, cv_zh, canPick, ...oshi } = specialWeek;
+  assert.equal(cv, '和氣あず未');
+  assert.equal(cv_zh, '和气杏未');
   assert.equal(en, 'Special Week');
   assert.ok(aliases.includes('小特'));
   assert.equal(canPick, true);

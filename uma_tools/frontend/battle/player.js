@@ -29,7 +29,6 @@ export function usePlayer(c, api) {
   const more = ref(false);
   const busy = ref(false);
   const failed = ref(false);
-  const search = ref('');
   const badge = ref(null);
   const picture = ref('');
   const own = ref(false);
@@ -61,7 +60,6 @@ export function usePlayer(c, api) {
     sequence++;
     panel.value = '';
     contacts.value=[];
-    search.value = '';
     busy.value = false;
     failed.value = false;
     closePreview();
@@ -88,14 +86,8 @@ export function usePlayer(c, api) {
   window.addEventListener('keydown', keyboard, true);
   onBeforeUnmount(() => { close(); clearTimeout(timer); window.removeEventListener('keydown', keyboard, true); });
   const roster = computed(() => {
-    const source = panel.value === 'guestFavorite'
-      ? (c.favoriteCharacters?.value || c.showcaseCharacters.value) : c.showcaseCharacters.value;
-    const q = search.value.trim();
-    if (!q) return source;
-    return source.map(id => {
-      const a = c.charInfo(id);
-      return { id, rank:c.searchRank(q, [id,a?.zh,a?.ja,a?.en,a?.aliases,a?.cv,a?.cv_zh]) };
-    }).filter(item => item.rank < 4).sort((a,b) => a.rank-b.rank).map(item => item.id);
+    const ids = panel.value === 'guestFavorite' ? c.favoriteCharacters.value : c.showcaseCharacters.value;
+    return ids.map(c.charInfo).filter(Boolean);
   });
   function art(id) {
     const role = c.charInfo(id) || c.charInfo('daringtact');
@@ -214,7 +206,7 @@ export function usePlayer(c, api) {
       else picture.value=url;
     } catch { if(turn===sharing) picture.value='error'; }
   }
-  return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, search, picture, badge,
+  return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, picture, badge,
     own, name, featured, roster, showWait, close, backHistory, closePreview, art, badgeName, card, save, recent, detail,
     place, titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
 }

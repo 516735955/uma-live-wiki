@@ -1,3 +1,4 @@
+import { CharacterPicker } from './character-picker.js';
 import { nicknamePattern as pattern } from './nickname.js';
 import {
   saveAccountChange, account, accountModal, accountRequest, loadAccountCharacters, setEditMode,
@@ -57,6 +58,7 @@ function cropperScript() {
 }
 
 export const AccountSettingsPanel = {
+  components: { CharacterPicker },
   props: { busy: Boolean },
   emits: ['logout'],
   setup(props, { emit }) {
@@ -65,7 +67,6 @@ export const AccountSettingsPanel = {
       set: v => { accountModal.settingsSub = v; },
     });
     const avatarTab = Vue.ref('character'); // 'character' | 'upload'
-    const query = Vue.ref('');
     const saving = Vue.ref(false);
     const error = Vue.ref('');
     const message = Vue.ref('');
@@ -87,19 +88,7 @@ export const AccountSettingsPanel = {
     let cropper = null;
     let objectUrl = '';
 
-    const filteredCharacters = Vue.computed(() => {
-      const q = query.value.trim().toLowerCase();
-      if (!q) return account.characters;
-      if (window.UmaSearch?.rank) return account.characters.map(c => ({
-        c, rank:window.UmaSearch.rank([c.zh,c.ja,c.en,c.id,c.aliases], q)
-      })).filter(item => item.rank < 4).sort((a,b) => a.rank - b.rank).map(item => item.c);
-      return account.characters.filter(c =>
-        (c.zh || '').toLowerCase().includes(q) ||
-        (c.ja || '').toLowerCase().includes(q) ||
-        (c.id || '').toLowerCase().includes(q)
-      );
-    });
-    const oshiCharacters = Vue.computed(() => filteredCharacters.value.filter(c => c.canPick ?? (c.role === 'uma')));
+    const oshiCharacters = Vue.computed(() => account.characters.filter(c => c.canPick ?? (c.role === 'uma')));
 
     function destroyCropper() {
       cropReady.value = false;
@@ -112,14 +101,13 @@ export const AccountSettingsPanel = {
       error.value = '';
       message.value = '';
       uploadError.value = '';
-      query.value = '';
       destroyCropper();
       sub.value = name;
       if (name === 'names') {
         accountNickname.value = account.user?.nickname || '';
       }
       if (name === 'avatar' || name === 'oshi') {
-        void loadAccountCharacters().catch(err => { error.value = err.message; });
+        void Promise.all([window.UmaSearch.ready(), loadAccountCharacters()]).catch(err => { error.value = err.message; });
       }
     }
 
@@ -277,7 +265,7 @@ export const AccountSettingsPanel = {
     Vue.watch(() => accountModal.open, open => { if (!open) destroyCropper(); });
 
     return {
-      account, sub, avatarTab, query, filteredCharacters, oshiCharacters, saving, error, message, uploadError,
+      account, sub, avatarTab, oshiCharacters, saving, error, message, uploadError,
       accountNickname, accountModal,
       currentPassword, newPassword, confirmPassword, showCurrent, showNew,
       fileInput, cropImg, previewUrl, cropReady,
@@ -394,20 +382,8 @@ export const AccountSettingsPanel = {
         <p v-if="error" class="account-inline-error" role="alert">{{ error }}</p>
 
         <template v-if="avatarTab === 'character'">
-          <div class="settings-search-wrap">
-            <input class="account-input settings-search-input" type="search" v-model.trim="query" placeholder="搜索马娘名称" autocomplete="off">
-          </div>
-          <div class="settings-char-grid">
-            <button v-for="char in filteredCharacters" :key="char.id" type="button" class="settings-char-item"
-              :class="{active: account.user.avatarKind === 'character' && account.user.avatarValue === char.id}"
-              :disabled="saving" @click="selectCharacterAvatar(char.id)">
-              <span class="settings-char-avatar" :style="{ '--char-color': char.color || 'var(--accent-primary)' }">
-                <img v-if="char.image" :src="char.image" :alt="char.zh" loading="lazy" decoding="async">
-                <span v-else>{{ (char.zh || '?').slice(0, 1) }}</span>
-              </span>
-              <span class="settings-char-name">{{ char.zh }}</span>
-            </button>
-          </div>
+          <character-picker :rows="account.characters" :disabled="saving"
+            :selected="account.user.avatarKind === 'character' ? account.user.avatarValue : ''" @pick="selectCharacterAvatar"/>
         </template>
 
         <template v-else>
@@ -447,20 +423,7 @@ export const AccountSettingsPanel = {
           <button v-if="account.user.oshi" type="button" class="settings-link-btn" :disabled="saving" @click="selectOshi(null)">清除</button>
         </div>
         <p v-if="error" class="account-inline-error" role="alert">{{ error }}</p>
-        <div class="settings-search-wrap">
-          <input class="account-input settings-search-input" type="search" v-model.trim="query" placeholder="搜索马娘名称" autocomplete="off">
-        </div>
-        <div class="settings-char-grid">
-          <button v-for="char in oshiCharacters" :key="char.id" type="button" class="settings-char-item"
-            :class="{active: account.user.oshi?.id === char.id}"
-            :disabled="saving" @click="selectOshi(char.id)">
-            <span class="settings-char-avatar" :style="{ '--char-color': char.color || 'var(--accent-primary)' }">
-              <img v-if="char.image" :src="char.image" :alt="char.zh" loading="lazy" decoding="async">
-              <span v-else>{{ (char.zh || '?').slice(0, 1) }}</span>
-            </span>
-            <span class="settings-char-name">{{ char.zh }}</span>
-          </button>
-        </div>
+        <character-picker :rows="oshiCharacters" :disabled="saving" :selected="account.user.oshi?.id" @pick="selectOshi"/>
       </template>
 
       <!-- Sub-panel: Password Update (Clean Clerk/Linear Style) -->

@@ -32,15 +32,10 @@ export const playerPanels = `
         </template>
       </dl>
     </article>
-    <template v-else-if="player.panel==='roster' || player.panel==='guestFavorite'">
-      <input class="bg-input" v-model="player.search" type="text" inputmode="search" autocomplete="off" placeholder="搜索角色" aria-label="搜索角色">
-      <battle-pages :rows="player.roster" :reset="player.search" grid="player-roster" :cell="137" :tall="48" v-slot="{items}">
-        <button v-for="id in items" :key="id" :class="{chosen:id===(player.panel==='guestFavorite'?guestFavoriteDraft:showcaseCharacterId)}"
-          @click="player.panel==='guestFavorite' ? (guestFavoriteDraft=id) : selectShowcaseCharacter(id);player.close()" @focus="player.panel==='roster' && preloadCharacter(id)">
-          <img :src="charInfo(id)?.av" alt="" loading="lazy"><span>{{gameText(charName(id))}}</span>
-        </button>
-      </battle-pages>
-    </template>
+    <character-picker v-else-if="player.panel==='guestFavorite'" game :rows="player.roster" :selected="guestFavoriteDraft"
+      @pick="guestFavoriteDraft=$event;player.close()"/>
+    <character-picker v-else-if="player.panel==='roster'" game :rows="player.roster" :selected="showcaseCharacterId"
+      @pick="selectShowcaseCharacter($event);player.close()" @preview="preloadCharacter"/>
     <template v-else-if="player.panel==='outfit' && screen==='lobby' && tab==='achievements'">
       <battle-pages :rows="outfits(showcaseCharacterId)" grid="player-outfits" :cell="180" :tall="60" v-slot="{items}">
         <button v-for="item in items" :key="item.id"

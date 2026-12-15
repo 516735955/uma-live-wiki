@@ -1,3 +1,4 @@
+import { createSelectionSearch } from '../selection-search.js';
 import { BattleApiClient, retryDelay } from '/uma_tools/frontend/battle/api-client.js';
 import { gameText } from '/uma_tools/frontend/battle/relations.js';
 import { BattleAudioEngine } from '/uma_tools/frontend/battle/audio-engine.js';
@@ -28,33 +29,6 @@ const VOICE_CAT_LABEL = {
   outgame: '日常', team: '队伍', live: '演唱会', story: '剧情',
 };
 
-
-function searchRank(query, fields) {
-  if (!query) return 99;
-  if (window.UmaSearch?.rank) {
-    return window.UmaSearch.rank(fields.filter(Boolean), query);
-  }
-  const q = query.toLowerCase();
-  return fields.filter(Boolean).some(t => String(t).toLowerCase().includes(q)) ? 1 : 99;
-}
-
-let pinyinPromise;
-function ensurePinyinSearch() {
-  if (window.UmaSearch?.rank && window.UmaSearchPronunciations) return Promise.resolve();
-  if (pinyinPromise) return pinyinPromise;
-  const load = src => new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.onload = resolve;
-    script.onerror = reject;
-    document.head.appendChild(script);
-  });
-  pinyinPromise = load('/data/pinyin_dict.js').then(()=>load('/uma_tools/search-text.js')).catch(error => {
-    pinyinPromise = null;
-    throw error;
-  });
-  return pinyinPromise;
-}
 
 export function useBattleController(root) {
   const umaAccount = Vue.inject?.('umaAccount', null);
@@ -423,30 +397,25 @@ export function useBattleController(root) {
     };
   });
 
-  const blindCandidates = computed(() => findCandidates(blindQuery.value,screen.value === 'room' ? roomState.value?.config?.mode : activeMode.value));
-  function findCandidates(query,mode) {
-    const q=query.trim();
-    if (!q) return [];
-    if (mode === 'song') {
-      const scored = [];
-      const pool = screen.value === 'arena' && practiceMode.value ? bootstrap.value?.practiceSongPool : poolStats.value.song;
-      const songs = pool?.answers ? pool.answers.map(({ id }) => songMetaMap.get(id)).filter(Boolean) : songMetaMap.values();
-      for (const s of songs) {
-        const rank = searchRank(q, [s.title, s.zh, ...(s.aliases || [])]);
-        if (rank < 4) scored.push({ rank, id: s.id, label: s.title, cast: s.cast, sub: s.zh || s.album_name || '', cover: s.cover || '' });
-      }
-      return scored.sort((a, b) => a.rank - b.rank);
+  const blindIndexes = Vue.shallowRef();
+  const blindCandidates = computed(() => {
+    const indexes = blindIndexes.value;
+    if (!indexes || !blindQuery.value.trim()) return [];
+    const room = screen.value === 'room';
+    const song = (room ? roomState.value?.config?.mode : activeMode.value) === 'song';
+    const search = song ? (!room && practiceMode.value ? indexes.practice : indexes.song) : indexes.roles;
+    const results = [];
+    for (const { row, field, range } of search(blindQuery.value)) {
+      if (!room && selectedIds.value.includes(row.id)) continue;
+      results.push({
+        id:row.id, label:song ? row.label : row.zh || row.ja, sub:song ? row.zh || row.album_name : row.cv_zh,
+        av:row.av, cover:row.cover, color:row.main,
+        labelRange:field === (song ? 'label' : 'zh') ? range : undefined,
+        subRange:field === (song ? 'zh' : 'cv_zh') ? range : undefined,
+      });
     }
-    const scored = [];
-    for (const c of bootstrap.value?.umaRoster || []) {
-      if (screen.value === 'arena' && selectedIds.value.includes(c.id)) continue;
-      const rank = searchRank(q, [c.zh, c.ja, c.en, c.id, c.cv_zh, c.cv, c.aliases]);
-      if (rank < 4) {
-        scored.push({ rank, id: c.id, label: c.zh || c.ja || c.id, sub: c.cv_zh || '', av: c.av, color: c.main });
-      }
-    }
-    return scored.sort((a, b) => a.rank - b.rank);
-  }
+    return results;
+  });
 
   const blindResult = computed(() => {
     const room = screen.value === 'room';
@@ -966,10 +935,10 @@ export function useBattleController(root) {
     try {
       const prefetched = window.umaBattleBoot;
       window.umaBattleBoot = null;
-      void ensurePinyinSearch().catch(() => {});
       const [boot] = await Promise.all([
         Promise.resolve(prefetched).catch(() => null).then(value => value || api.bootstrap()),
         umaAccount?.session,
+        window.UmaSearch.ready(),
       ]);
       if (request !== metadataRequest) return;
       if (!boot || typeof boot !== 'object') throw new Error('托雷纳听音挑战资料加载失败');
@@ -977,6 +946,15 @@ export function useBattleController(root) {
         const byId = new Map((boot.pools?.song?.answers || []).map(item => [item.id, item]));
         boot.practiceSongPool.answers = boot.practiceSongPool.answerIds.map(id => byId.get(id)).filter(Boolean);
       }
+      // Index only the public pools, before the timer can start. Reveal metadata stays separate.
+      const songs = boot.pools?.song?.answers || [];
+      const practice = boot.practiceSongPool?.answers || songs;
+      const song = createSelectionSearch(songs, { song:true });
+      blindIndexes.value = {
+        roles:createSelectionSearch(boot.umaRoster || []), song,
+        practice:practice.length === songs.length && practice.every((row,i) => row.id === songs[i].id)
+          ? song : createSelectionSearch(practice, { song:true }),
+      };
       bootstrap.value = boot;
       rankIcons.value = boot.rankIcons || {};
       modelCatalog.value = (boot.models || []).map(m => ({ ...m }));
@@ -1266,7 +1244,6 @@ export function useBattleController(root) {
       if (soloCfg.timeLimit === 0) void audio.resume().catch(() => {});
       else await audio.resume();
       if (ticket !== startTicket || screen.value !== origin) return;
-      if (soloCfg.answerMode === 'blind') void ensurePinyinSearch().catch(() => showToast('拼音暂不可用，可输入中文或日文'));
       petStage?.triggerReadyPose();
       const data = await api.startSolo({
         clock: 'ready',
@@ -1609,6 +1586,7 @@ export function useBattleController(root) {
     if (selectedIds.value.length === need) submitSoloAnswer([...selectedIds.value], pressedMs);
   }
 
+  watch(blindQuery, () => { blindCursor.value = 0; }, {flush:'sync'});
   watch([blindCursor,blindQuery,blindOpen], () => {
     const item = document.querySelector('.bg-blind-menu .focused');
     if (!item) return;
@@ -1662,8 +1640,9 @@ export function useBattleController(root) {
       e.preventDefault(); blindOpen.value = true; blindCursor.value = (blindCursor.value - 1 + list.length) % list.length;
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (list.length) {
-        pickBlindCandidate(list[blindCursor.value] || list[0]);
+      if (!blindOpen.value) return;
+      if (list[blindCursor.value]) {
+        pickBlindCandidate(list[blindCursor.value]);
       } else if (blindQuery.value.trim()) {
         blindShake.value = true;
         showToast('未找到匹配项，请换关键字或拼音');
@@ -2186,10 +2165,6 @@ export function useBattleController(root) {
     }
   });
 
-  watch(() => [soloCfg.answerMode, roomState.value?.config?.answerMode], modes => {
-    if (modes.includes('blind')) void ensurePinyinSearch().catch(() => {});
-  });
-
   const viewportHeight = ref(null);
   function measureViewport() {
     const viewport = window.visualViewport;
@@ -2245,7 +2220,7 @@ export function useBattleController(root) {
     (tab.value === 'multi' && roomListLoading.value) ||
     (['solo','multi'].includes(tab.value) && activeMode.value === 'chara-voice' && poolStats.value['chara-voice']?.loading)
   ));
-  const player = usePlayer({searchRank, lobbyLoading, userIdentity, profile, lobbyCompanion, charInfo, favoriteCharacters, showcaseCharacters, achievementList,
+  const player = usePlayer({lobbyLoading, userIdentity, profile, lobbyCompanion, charInfo, favoriteCharacters, showcaseCharacters, achievementList,
     nicknamePrompt, rankIconFor, roomState, busy, roomBusy, replayLoading, roomReveal, audioLoading, needsPlaybackGesture,
     stageProgress, unlockedAchievements}, api);
   watch(() => player.panel, stopReview);

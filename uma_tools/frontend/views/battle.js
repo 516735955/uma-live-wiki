@@ -1,3 +1,5 @@
+import { CharacterPicker } from '../character-picker.js';
+import { SearchLabel } from '../selection-search.js';
 import { playerPanels } from '/uma_tools/frontend/battle/player-view.js';
 import { useBattleController } from '/uma_tools/frontend/battle/battle-controller.js';
 import { BattleRelations, gameText } from '/uma_tools/frontend/battle/relations.js';
@@ -270,7 +272,7 @@ const BattlePages = {
 };
 
 export const component = {
-  components: { CareerGain, Medal, BlindResult, AbilityChart, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
+  components: { CharacterPicker, SearchLabel, CareerGain, Medal, BlindResult, AbilityChart, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
   setup() {
     const instance = Vue.getCurrentInstance();
     const ctrl = useBattleController(instance?.proxy?.$root);
@@ -914,7 +916,8 @@ export const component = {
               <input ref="blindInputEl" class="bg-blind-input" v-model="blindQuery"
                 :disabled="busy"
                 :placeholder="run.config.mode === 'song' ? '输入曲名或拼音首字母，回车提交' : '输入马娘中文/日文/拼音/声优，回车提交'"
-                autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
+                autocomplete="off" autocapitalize="off" spellcheck="false"
+                @focus="blindOpen = true" @input="!$event.isComposing && (blindOpen = true)" @keydown="onBlindKeydown">
             </div>
             <div v-if="blindOpen && blindCandidates.length && phase !== 'reveal'" class="bg-blind-menu">
               <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
@@ -923,8 +926,8 @@ export const component = {
                   @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
                 <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
                 <img v-else-if="c.av" :src="c.av" alt="">
-                <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
-                <span v-if="c.sub" class="bg-ellipsis">{{ gameText(c.sub) }}</span>
+                <strong class="bg-ellipsis"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
+                <span v-if="c.sub" class="bg-ellipsis"><search-label :text="gameText(c.sub)" :range="c.subRange"/></span>
               </button>
             </div>
           </div>
@@ -1133,7 +1136,8 @@ export const component = {
               <div class="bg-blind-field" :class="{ disabled: roomSubmitted }">
                 <input class="bg-blind-input" v-model="blindQuery" :disabled="roomSubmitted || !roomRemainingSec"
                   :placeholder="roomConfirmed ? '已提交' : roomSubmitted ? '提交中…' : '输入拼音/中文/日文，回车提交'"
-                  autocomplete="off" @focus="blindOpen = true" @input="blindOpen = true; blindCursor = 0" @keydown="onBlindKeydown">
+                  autocomplete="off" autocapitalize="off" spellcheck="false"
+                  @focus="blindOpen = true" @input="!$event.isComposing && (blindOpen = true)" @keydown="onBlindKeydown">
               </div>
               <div v-if="blindOpen && blindCandidates.length && !roomSubmitted" class="bg-blind-menu">
                 <button v-for="(c, i) in blindCandidates" :key="c.id" type="button" class="bg-blind-opt"
@@ -1142,8 +1146,8 @@ export const component = {
                   @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
                   <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
                   <img v-else-if="c.av" :src="c.av" alt="">
-                  <strong class="bg-ellipsis">{{ gameText(c.label) }}</strong>
-                  <span v-if="c.sub">{{gameText(c.sub)}}</span>
+                  <strong class="bg-ellipsis"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
+                  <span v-if="c.sub" class="bg-ellipsis"><search-label :text="gameText(c.sub)" :range="c.subRange"/></span>
                 </button>
               </div>
             </div>
