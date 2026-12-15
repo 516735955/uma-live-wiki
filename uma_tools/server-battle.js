@@ -18,6 +18,7 @@ const compressGzip = promisify(zlib.gzip);
 const compressBrotli = promisify(zlib.brotliCompress);
 const decompressBrotli = promisify(zlib.brotliDecompress);
 const runLifetime = 30 * 60_000;
+const recoveryLifetime = 24 * 60 * 60_000;
 const messages = {
   media_not_ready: '音频尚未准备好，请稍后重试',
   storage_busy: '战绩保存繁忙，请稍后重试', sqlite_unavailable: '战绩存储暂不可用',
@@ -30,6 +31,11 @@ const messages = {
   round_still_open: '本题仍可作答', run_not_found: '对局不存在或已过期',
   nickname_unavailable: '该昵称不可用，请换一个。',
   run_not_finished: '请完成当前对局', already_in_room: '请先退出当前房间',
+  solo_recovery_required: '还有未完成的对局，请先选择继续或放弃',
+  solo_progress_changed: '这局的进度已更新，请重新确认',
+  solo_transferred: '这局已在另一台设备上继续，请在那台设备上完成。',
+  solo_discarded_elsewhere: '这局已在另一台设备上放弃，已完成的成绩不受影响。',
+  solo_discarded: '这局已在其他页面放弃，已完成的成绩不受影响。',
   invalid_room_config: '房间设置无效', room_not_found: '房间不存在或已关闭',
   room_membership_required: '请先加入房间', room_closed_or_full: '房间已满或已关闭',
   players_not_ready: '请等队友准备', not_enough_players: '参赛人数不足',
@@ -243,10 +249,14 @@ function createService(options) {
     if (!require('./display-name').validName(input.nickname) || options.nameTaken?.(input.nickname)) fail(409, 'nickname_unavailable');
   }
   const runs = new Map();
-  const byGuest = new Map(), byNetwork = new Map();
+  const byPlayer = new Map(), byNetwork = new Map();
+  const discarded = new Map();
+  function playerKey(owner) {
+    return owner.accountId ? 'account:' + owner.accountId : 'guest:' + owner.key;
+  }
   function trackRun(run, active) {
-    if (run.practice) return;
-    for (const [index, key] of [[byGuest, run.owner.key], [byNetwork, run.owner.ip]]) {
+    for (const [index, key] of [[byPlayer, playerKey(run.owner)], [byNetwork, run.owner.ip]]) {
+      if (run.practice && index === byNetwork) continue;
       if (active) {
         if (!index.has(key)) index.set(key, new Set());
         index.get(key).add(run);
@@ -256,15 +266,134 @@ function createService(options) {
       }
     }
   }
-  function reapRuns(underPressure = false) {
-    const cutoff = now() - runLifetime;
-    for (const [id, run] of runs) {
-      if (run.touchedAt >= cutoff && !(underPressure && (run.abandoned || run.dismissed))) continue;
-      trackRun(run, false);
+  function dropRun(run) {
+    trackRun(run, false);
+    guard.revoke(run.round);
+    guard.revoke(run.prefetch);
+    for (const round of run.replayRounds?.values() || []) guard.revoke(round);
+    runs.delete(run.id);
+  }
+
+  function discardRun(run, owner) {
+    if (discarded.size >= 3000) discarded.delete(discarded.keys().next().value);
+    discarded.set(run.id, { key: run.owner.key, accountId: run.owner.accountId,
+      at: now(), otherDevice: run.owner.key !== owner.key });
+    dropRun(run);
+  }
+
+  function expired(run) {
+    return now() - run.touchedAt >= (run.played && !run.done ? recoveryLifetime : runLifetime);
+  }
+
+  function pauseKey(owner, practice) {
+    return (practice ? 'practice:' : '') + playerKey(owner);
+  }
+
+  function paused(owner, runId, timedOnly = false) {
+    const at = now();
+    const summary = store.pausedSolo(pauseKey(owner, false), at, runId) ||
+      (!timedOnly && store.pausedSolo(pauseKey(owner, true), at, runId));
+    if (!summary) return null;
+    const { device, ...view } = summary;
+    return { ...view, otherDevice: device !== owner.key };
+  }
+
+  // Only idle games go to disk. Do not store account sessions, network addresses or live grants.
+  function park(run) {
+    const { owner, round, prefetch, deck, replayRounds, ...progress } = run;
+    const key = pauseKey(owner, run.practice);
+    const payload = {
+      progress, deck: deck.snapshot(), question: round.question, prefetch: prefetch?.question,
+      device: owner.key, issuedAt: round.issuedAt, anchors: [...round.anchors], renewals: round.renewals,
+      replays: [...(replayRounds || [])].map(([id, r]) => [id, r.question, r.nonce]),
+    };
+    store.pauseSolo(key, run.touchedAt + recoveryLifetime, { ...summaryFor(run, owner), device: owner.key }, payload);
+    dropRun(run);
+  }
+
+  async function loadPaused(owner, runId) {
+    if (!runId || runs.has(runId)) return;
+    const view = paused(owner, runId);
+    if (!view) return;
+    if (view.config.mode === 'chara-voice') await store.prepareVoice();
+    if (runs.has(runId)) return;
+    if (runs.size >= 3000) reapRuns(true);
+    if (runs.size >= 3000) fail(429, 'rate_limited');
+    const key = pauseKey(owner, view.practice);
+    const saved = store.takePausedSolo(key, now(), runId);
+    if (!saved) return;
+    const run = { ...saved.progress };
+    try {
+      const config = run.config;
+      run.owner = { ...owner, key: saved.device, guestId: saved.device };
+      run.deck = createDeck(store.pool(config), config, config.mode === 'song' ? [] : store.umaAnswers(), saved.deck);
+      run.round = guard.issue(saved.question, config, run.owner, run.played + 1, true);
+      if (saved.issuedAt != null) guard.activate(run.round, saved.issuedAt);
+      run.round.anchors = new Map(saved.anchors);
+      run.round.renewals = saved.renewals;
+      run.prefetch = saved.prefetch ? guard.issue(saved.prefetch, config, run.owner, run.played + 2, true) : null;
+      run.replayRounds = new Map(saved.replays.map(([id, question, nonce]) => [id,
+        { question, nonce, config, owner: run.owner, consumed: true, capabilities: new Map() }]));
+      runs.set(run.id, run);
+      trackRun(run, true);
+    } catch (error) {
       guard.revoke(run.round);
       guard.revoke(run.prefetch);
-      runs.delete(id);
+      store.pauseSolo(key, saved.progress.touchedAt + recoveryLifetime, { ...view, device: saved.device }, saved);
+      throw error;
     }
+  }
+
+  function reapRuns(underPressure = false) {
+    const cutoff = now() - runLifetime;
+    let budget = 32;
+    for (const [id, notice] of discarded) if (notice.at < cutoff) discarded.delete(id);
+    for (const run of runs.values()) {
+      if (expired(run) || (underPressure && (run.abandoned || run.dismissed))) dropRun(run);
+      else if (budget && run.touchedAt <= cutoff && run.played && !run.done && !run.switched) {
+        budget--;
+        park(run);
+      }
+    }
+  }
+
+  function canRecover(run, owner) {
+    return run && run.played > 0 && run.owner.accountId === owner.accountId &&
+      (run.owner.key === owner.key || (owner.accountId && !run.done)) &&
+      !run.switched && !run.abandoned && !run.dismissed && !expired(run);
+  }
+
+  function unfinishedSolo(owner, timedOnly = false) {
+    let practice;
+    for (const run of byPlayer.get(playerKey(owner)) || []) {
+      if (!canRecover(run, owner)) continue;
+      if (!run.practice) return run;
+      if (!timedOnly && (!practice || practice.touchedAt < run.touchedAt)) practice = run;
+    }
+    return practice;
+  }
+
+  // Discovery never activates a round, extends its lifetime or exposes audio grants.
+  function recoveryView(owner, runId) {
+    const saved = runs.get(runId);
+    if (canRecover(saved, owner)) return summaryFor(saved, owner);
+    const exact = runId && paused(owner, runId);
+    if (exact) return exact;
+    const run = unfinishedSolo(owner);
+    if (!run) return paused(owner);
+    if (run.practice) return paused(owner, undefined, true) || summaryFor(run, owner);
+    return summaryFor(run, owner);
+  }
+
+  function summaryFor(run, owner) {
+    return {
+      runId: run.id, config: run.config, played: run.played, correct: run.correct, score: run.score,
+      otherDevice: run.owner.key !== owner.key, handoffs: run.handoffs ?? 0,
+      practice: run.practice, status: run.done ? 'finished' : 'running', hasResult: Boolean(run.lastResult),
+      question: run.done ? null : {
+        questionId: run.round.question.id, roundNonce: run.round.nonce, issuedAt: run.round.issuedAt,
+      },
+    };
   }
 
   // Refresh only unopened media. Keep the selected recording, window and nonce.
@@ -313,16 +442,19 @@ function createService(options) {
     const config = configFrom(input);
     if (config.play === 'race' && config.mode !== 'chara-solo') fail(400, 'invalid_config');
     if (config.count === 50 && config.play !== 'challenge') fail(400, 'invalid_config');
+    const practice = config.timeLimit === 0;
+    if (!practice && (unfinishedSolo(owner, true) || paused(owner, undefined, true))) {
+      guard.flag(owner, 'parallel_session');
+      fail(409, 'solo_recovery_required');
+    }
     const extra = config.mode === 'song' ? [] : store.umaAnswers();
     const deck = createDeck(store.pool(config), config, extra);
-    const practice = config.timeLimit === 0;
-    const cutoff = now() - runLifetime;
-    const old = !practice && [...(byGuest.get(owner.key) || [])].find(run => run.touchedAt >= cutoff);
-    if (old) {
-      old.reason = '存在同时进行的对局';
-      guard.flag(owner, 'parallel_session', {}, old);
+    // Leave the first page intact until the replacement can actually start.
+    if (!practice) for (const empty of byPlayer.get(playerKey(owner)) || []) {
+      if (!empty.played && !empty.practice && empty.owner.accountId === owner.accountId) discardRun(empty, owner);
     }
-    const eligible = Boolean(owner.accountId) && !practice && !old;
+    const cutoff = now() - runLifetime;
+    const eligible = Boolean(owner.accountId) && !practice;
     const network = new Set();
     if (eligible) for (const other of byNetwork.get(owner.ip) || []) {
       if (other.touchedAt >= cutoff) network.add(other.owner.key);
@@ -332,7 +464,6 @@ function createService(options) {
     const run = { id: randomUUID(), owner, config, deck, played: 0, correct: 0, points: 0, score: 0, elapsedMs: 0,
       correctElapsedMs: 0, lives: config.play === 'challenge' ? config.lives : null,
       name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now() };
-    if (old) run.reason = '存在同时进行的对局';
     if (eligible && !ranked) run.reason = '开局过于频繁';
     if (eligible && !ranked) guard.flag(owner, 'multi_session_rate');
     if (owner.accountId && !practice) run.beforeAwards = archive.honors(store.profile(owner.accountId));
@@ -342,9 +473,17 @@ function createService(options) {
     return runView(run);
   }
 
-  function soloRun(input, owner, live = false) {
+  function soloRun(input, owner, live = false, inspect = false) {
     const run = runs.get(input.runId);
-    if (!run || run.owner.key !== owner.key || now() - run.touchedAt > runLifetime) fail(404, 'run_not_found');
+    if (!run) {
+      const notice = discarded.get(input.runId);
+      if (notice?.key === owner.key && notice.accountId === owner.accountId && now() - notice.at <= runLifetime)
+        fail(notice.otherDevice ? 410 : 404, notice.otherDevice ? 'solo_discarded_elsewhere' : 'solo_discarded');
+    }
+    if (run && run.owner.key !== owner.key && owner.accountId && run.owner.accountId === owner.accountId &&
+        run.handoffs && !expired(run)) fail(409, 'solo_transferred');
+    if (!run || run.owner.key !== owner.key || expired(run)) fail(404, 'run_not_found');
+    if (inspect) return run;
     if (live && run.done) fail(409, 'stale_round');
     if (!run.recorded && owner.accountId !== run.owner.accountId) { run.ranked = false; run.switched = true; }
     run.touchedAt = now();
@@ -358,6 +497,9 @@ function createService(options) {
       return { ...runView(run), replayed: true, lastResult: run.lastAnswer.result ?? run.lastResult };
     }
     if (run.done) fail(409, 'stale_round');
+    // A delayed answer from an older tab must not invalidate an accepted round.
+    if (Number.isInteger(input.roundNonce) && input.roundNonce <= run.played &&
+        run.history?.[input.roundNonce - 1]?.questionId === input.questionId) fail(409, 'stale_round');
     if (run.round.issuedAt === null || run.round.issuedAt > now()) fail(409, 'round_not_running');
     const { id, correct } = run.round.question;
     const result = guard.submit(run.round, input, owner, run, row => {
@@ -402,6 +544,7 @@ function createService(options) {
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
     if (!run.practice && !run.switched && owner.accountId) (run.clips ??= []).push(archive.clipFor(run.round.question, run.config.mode));
     (run.history ??= []).push({ ...run.lastResult, index: run.played, options: run.round.question.options?.map(({ id, label }) => ({ id, label })) });
+    run.lastQuestion = run.round.public;
     run.lastAnswer = { questionId: input.questionId, roundNonce: input.roundNonce, result: run.lastResult };
     if (run.lives === 0 || (run.lives === null && run.played >= run.config.count)) complete(run);
     else next(run);
@@ -419,7 +562,24 @@ function createService(options) {
   }
 
   function stateSolo(input, owner) {
-    const run = soloRun(input, owner);
+    if (input.recover === '1') {
+      const event = discarded.get(input.runId);
+      const notice = event?.otherDevice && event.key === owner.key && event.accountId === owner.accountId &&
+        now() - event.at <= runLifetime ? messages.solo_discarded_elsewhere : undefined;
+      return { recovery: recoveryView(owner, input.runId), notice };
+    }
+    if (input.check === '1') {
+      if (!runs.has(input.runId) && input.runId) {
+        const view = paused(owner, input.runId);
+        if (view?.otherDevice) fail(409, 'solo_transferred');
+        if (view) return { status: 'running' };
+      }
+      const run = soloRun(input, owner, false, true);
+      if (run.owner.accountId !== owner.accountId) fail(404, 'run_not_found');
+      return { status: run.done ? 'finished' : 'running' };
+    }
+    if (input.resume === '1' && !canRecover(runs.get(input.runId), owner)) fail(404, 'run_not_found');
+    const run = soloRun(input, owner, false, input.pulse === '1');
     if (run.practice && !run.done && now() - (run.renewedAt ?? run.round.issuedAt) >= 20 * 60_000) {
       if (!guard.refreshMedia(run.round)) guard.renew(run.round, { questionId: run.round.question.id, roundNonce: run.round.nonce, track: 'all' });
       run.renewedAt = now();
@@ -428,7 +588,8 @@ function createService(options) {
       run.round = refreshPending(run.round);
       run.prefetch = refreshPending(run.prefetch);
     }
-    return { ...runView(run), history: input.pulse === '1' ? undefined : run.history || [], serverTime: now() };
+    return { ...runView(run), history: input.pulse === '1' ? undefined : run.history || [],
+      lastQuestion: input.pulse === '1' ? undefined : run.lastQuestion, serverTime: now() };
   }
 
   function readySolo(input, owner) {
@@ -456,7 +617,35 @@ function createService(options) {
     return runView(run);
   }
 
+  function confirmedProgress(input, owner) {
+    const run = runs.get(input.runId);
+    if (!canRecover(run, owner)) fail(404, 'run_not_found');
+    if (run.done || input.played !== run.played || input.questionId !== run.round.question.id ||
+        input.roundNonce !== run.round.nonce || input.issuedAt !== run.round.issuedAt ||
+        (input.handoffs ?? 0) !== (run.handoffs ?? 0)) fail(409, 'solo_progress_changed');
+    return run;
+  }
+
+  function transferSolo(input, owner) {
+    if (input.takeOver !== true || !owner.accountId) fail(400, 'invalid_config');
+    const run = confirmedProgress(input, owner);
+    if (run.owner.key !== owner.key) {
+      trackRun(run, false);
+      // Issued media grants share this owner. Move them without restarting the clock or redrawing the deck.
+      Object.assign(run.owner, owner);
+      run.handoffs = (run.handoffs ?? 0) + 1;
+      trackRun(run, true);
+    }
+    return stateSolo({ runId: run.id }, owner);
+  }
+
   function finishSolo(input, owner) {
+    if (input.discard === true && input.abandon === true) {
+      const run = confirmedProgress(input, owner);
+      // Keep only a bounded notification for the previous page, never the abandoned game.
+      discardRun(run, owner);
+      return { discarded: true };
+    }
     const run = soloRun(input, owner);
     if (!run.done) {
       if (input.abandon !== true) fail(409, 'run_not_finished');
@@ -515,7 +704,8 @@ function createService(options) {
       // Reuse the large JSON prefix, never cookies, account data or clocks.
       compactCatalog={data,prefix:Buffer.from(JSON.stringify(data).slice(0,-1)+',')};
     }
-    const tail=Buffer.from(JSON.stringify({identity:identityFor(owner),roomTypes:['race'],serverTime:now()}).slice(1));
+    const tail=Buffer.from(JSON.stringify({identity:identityFor(owner),roomTypes:['race'],serverTime:now(),
+      soloRecovery:recoveryView(owner)}).slice(1));
     res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
       'Content-Length':compactCatalog.prefix.length+tail.length});
     res.write(compactCatalog.prefix);
@@ -525,7 +715,7 @@ function createService(options) {
     history: records.history,
     credits: records.credits,
     card: (_, owner) => records.mine(owner),
-    bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact', deferVoice: input.deferVoice === '1' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now() }),
+    bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact', deferVoice: input.deferVoice === '1' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now(), soloRecovery: recoveryView(owner) }),
     profile: (input, owner) => owner.accountId ?
       { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
     'solo/state': stateSolo,
@@ -575,7 +765,7 @@ function createService(options) {
       const round = {question,config:match.config,owner,consumed:true,nonce:row.index};
       return guard.replay(round,{questionId:question.id,roundNonce:row.index});
     },
-    'solo/start': startSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
+    'solo/start': startSolo, 'solo/state': transferSolo, 'solo/ready': readySolo, 'solo/answer': answerSolo, 'solo/replay': replaySolo, 'solo/skip': skipSolo, 'solo/finish': finishSolo,
     'solo/dismiss'(input, owner) {
       const run = soloRun(input, owner);
       if (!run.done) fail(409, 'run_not_finished');
@@ -619,6 +809,8 @@ function createService(options) {
       }
       const owner = await clientContext(req, res, options.resolveAccount);
       if (req.method === 'GET') {
+        if (endpoint === 'solo/state' && params.get('recover') !== '1' && params.get('check') !== '1')
+          await loadPaused(owner, params.get('runId'));
         if (endpoint === 'rooms') return sendRooms(res, owner);
         if (endpoint === 'stream' || audioToken) {
           const grant = guard.claim(audioToken ?? params.get('tok'), owner, {
@@ -652,6 +844,8 @@ function createService(options) {
       const postEndpoint = roomCode ? 'rooms/action' : endpoint;
       if (req.method === 'POST' && Object.hasOwn(post, postEndpoint)) {
         const input = await readBody(req);
+        if ((postEndpoint.startsWith('solo/') || postEndpoint === 'stream/token') && input.runId)
+          await loadPaused(owner, input.runId);
         if (roomCode) input.room = roomCode;
         if (['rooms/create','rooms/join','rooms/practice','solo/start'].includes(postEndpoint)) validateGuest(input, owner);
         if ((endpoint === 'solo/start' && input.mode === 'chara-voice') ||
@@ -696,16 +890,20 @@ function createService(options) {
     rooms.tick(++ticks % 60 === 0);
     if (ticks % 60 !== 0) return;
     guard.sweep();
-    reapRuns();
+    try {
+      reapRuns();
+      if (ticks % 240 === 0) store.purgePausedSolo(now());
+    } catch (error) { console.error('[battle] solo cleanup failed', error.code ?? error.name); }
   }, 250);
   timer.unref();
   return {
     handle,
     // A paused game or an open results screen can replay without a live socket.
     hasSessions() {
+      if (runs.size) reapRuns();
       if (rooms.hasRooms()) return true;
       for (const run of runs.values()) {
-        if (!run.abandoned && !run.dismissed && now() - run.touchedAt <= runLifetime) return true;
+        if (!run.abandoned && !run.dismissed) return true;
       }
       return false;
     },
@@ -727,7 +925,15 @@ function createService(options) {
         else res.destroy();
       }
     },
-    close() { clearInterval(timer); rooms.close(); store.close(); },
+    close() {
+      clearInterval(timer);
+      rooms.close();
+      try {
+        for (const run of runs.values()) {
+          if (run.played && !run.done && !run.switched && !expired(run)) park(run);
+        }
+      } finally { store.close(); }
+    },
   };
 }
 

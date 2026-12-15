@@ -109,7 +109,7 @@ function commonWindows(rows, seconds, minimum) {
 }
 
 const deckIndexes = new WeakMap();
-function createDeck(rows, config, extraAnswers = []) {
+function createDeck(rows, config, extraAnswers = [], saved) {
   if (!deckIndexes.has(rows)) deckIndexes.set(rows, new Map());
   const variants = deckIndexes.get(rows);
   const variant = [config.mode, config.mode === 'chara-solo' && config.play === 'race', config.answerMode, config.timeLimit].join(':');
@@ -117,10 +117,13 @@ function createDeck(rows, config, extraAnswers = []) {
   const { base, songCasts, songOptions, need, groupKey, groupOf, windowsByGroup, works, roleCounts, clips } = variants.get(variant);
   const answers = [...new Map([...extraAnswers, ...base].map(a => [a.id, a])).values()];
   if (answers.length < (config.answerMode === 'choice' ? 4 : need)) fail(409, 'pool_unavailable');
-  const recent = [];
-  let bag = [], previous;
-  const swaps = new Map();
-  let remaining = 0;
+  const recent = (saved?.recent || []).map(ids => new Set(ids));
+  let bag = (saved?.bag || []).filter(key => works.has(key)), previous = saved?.previous;
+  const sameClips = saved && clips && saved.size === clips.length;
+  const swaps = new Map(sameClips ? saved.swaps : []);
+  let remaining = sameClips ? saved.remaining : 0;
+  draw.snapshot = () => ({ bag, previous, size: clips?.length, swaps: [...swaps], remaining,
+    recent: recent.map(ids => [...ids]) });
   return draw;
 
   function indexDeck(rows, config) {

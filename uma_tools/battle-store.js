@@ -262,7 +262,7 @@ function jsonRuntime(file) {
     try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
     catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      return { scores: [], audits: [] };
+      return { scores: [], audits: [], paused: [] };
     }
   }
   function update(fn) {
@@ -272,7 +272,7 @@ function jsonRuntime(file) {
       let original;
       try { original = fs.readFileSync(file, 'utf8'); }
       catch (error) { if (error.code !== 'ENOENT') throw error; original = ''; }
-      const data = original ? JSON.parse(original) : { scores: [], audits: [] };
+      const data = original ? JSON.parse(original) : { scores: [], audits: [], paused: [] };
       fn(data);
       const temporary = file + '.' + randomUUID() + '.tmp';
       try {
@@ -283,6 +283,39 @@ function jsonRuntime(file) {
     fail(503, 'storage_busy');
   }
   return {
+    pauseSolo(player, expires, summary, payload) {
+      update(data => {
+        data.paused ??= [];
+        const row = { runId: String(summary.runId), player: String(player), expires: Number(expires), summary, payload };
+        const index = data.paused.findIndex(item => item.runId === row.runId);
+        if (index < 0) data.paused.push(row);
+        else data.paused[index] = row;
+      });
+    },
+    pausedSolo(player, at, runId) {
+      const rows = read().paused || [];
+      const matches = rows.filter(row => String(row.player) === String(player) && row.expires > at &&
+        (runId === undefined || String(row.runId) === String(runId)));
+      const row = matches.sort((a, b) => b.expires - a.expires)[0];
+      return row ? row.summary : null;
+    },
+    takePausedSolo(player, at, runId) {
+      let payload;
+      update(data => {
+        data.paused ??= [];
+        const index = data.paused.findIndex(row => String(row.player) === String(player) &&
+          String(row.runId) === String(runId) && row.expires > at);
+        if (index >= 0) payload = data.paused.splice(index, 1)[0].payload;
+      });
+      return payload ?? null;
+    },
+    purgePausedSolo(at) {
+      const before = read();
+      const paused = before.paused || [];
+      const kept = paused.filter(row => row.expires > at);
+      if (kept.length === paused.length) return;
+      update(data => { data.paused = (data.paused || []).filter(row => row.expires > at); });
+    },
     addScore(runId, key, row, keys) {
       let result;
       update(data => {
@@ -383,6 +416,12 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       account_id TEXT PRIMARY KEY, achievements TEXT NOT NULL, stats TEXT NOT NULL,
       confusion TEXT NOT NULL, collection TEXT NOT NULL, best TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS battle_paused (
+      run_id TEXT PRIMARY KEY, player TEXT NOT NULL, expires INTEGER NOT NULL,
+      summary TEXT NOT NULL, payload TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS battle_paused_player_expires ON battle_paused (player, expires);
+    CREATE INDEX IF NOT EXISTS battle_paused_expires ON battle_paused (expires);
   `);
   const score = db.prepare('INSERT OR IGNORE INTO battle_scores VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   // All legacy keys for the same division compete before the public row limit.
@@ -513,7 +552,26 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
   const difficulty = db.prepare(`INSERT INTO battle_difficulty VALUES (?,1,?,?,?)
     ON CONFLICT(item) DO UPDATE SET attempts=attempts+1,hits=hits+excluded.hits,
     timeouts=timeouts+excluded.timeouts,hit_ms=hit_ms+excluded.hit_ms`);
+  const pause = db.prepare(`INSERT INTO battle_paused (run_id, player, expires, summary, payload) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(run_id) DO UPDATE SET player=excluded.player, expires=excluded.expires,
+      summary=excluded.summary, payload=excluded.payload`);
+  const paused = db.prepare('SELECT summary FROM battle_paused WHERE player=? AND expires>? ' +
+    'AND (? IS NULL OR run_id=?) ORDER BY expires DESC LIMIT 1');
+  const takePaused = db.prepare('DELETE FROM battle_paused WHERE player=? AND run_id=? AND expires>? RETURNING payload');
+  const purgePaused = db.prepare('DELETE FROM battle_paused WHERE expires<=?');
   return {
+    pauseSolo(player, expires, summary, payload) {
+      pause.run(String(summary.runId), String(player), Number(expires), JSON.stringify(summary), JSON.stringify(payload));
+    },
+    pausedSolo(player, at, runId) {
+      const row = paused.get(String(player), Number(at), runId == null ? null : String(runId), runId == null ? null : String(runId));
+      return row ? JSON.parse(row.summary) : null;
+    },
+    takePausedSolo(player, at, runId) {
+      const row = takePaused.get(String(player), String(runId), Number(at));
+      return row ? JSON.parse(row.payload) : null;
+    },
+    purgePausedSolo(at) { purgePaused.run(Number(at)); },
     addScore(runId, key, row, keys) {
       db.exec('BEGIN IMMEDIATE');
       try {
@@ -1121,6 +1179,10 @@ function createStore(dataDir, options = {}) {
       return careerRows;
     },
     revision: () => persist().revision?.(),
+    pauseSolo: (player, expires, summary, payload) => persist().pauseSolo(player, expires, summary, payload),
+    pausedSolo: (player, at, runId) => persist().pausedSolo(player, at, runId),
+    takePausedSolo: (player, at, runId) => persist().takePausedSolo(player, at, runId),
+    purgePausedSolo: at => persist().purgePausedSolo(at),
     matchSummary: (id, runId) => persist().matches(String(id), 0, runId, true),
     archive: (id, match) => persist().archive(String(id), match),
     matches: (id, offset, runId) => persist().matches(String(id), offset, runId),

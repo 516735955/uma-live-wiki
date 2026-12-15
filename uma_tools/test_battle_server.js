@@ -110,8 +110,8 @@ function seed() {
   return recordedSongs;
 }
 
-function client() {
-  const cookies = new Map();
+function client(session = []) {
+  const cookies = new Map(session);
   const base = 'http://127.0.0.1:' + app.server.address().port;
   async function raw(route, options = {}) {
     const res = await fetch(base + route, { ...options,
@@ -137,7 +137,7 @@ function client() {
     assert.equal(res.headers.has('location'), false);
     return { res, bytes };
   }
-  return { request, raw, audio };
+  return { request, raw, audio, anotherDevice: () => client([...cookies].filter(([name]) => name !== 'uma_battle_guest')) };
 }
 
 function assertPublic(question, count, blind = false) {
@@ -699,10 +699,13 @@ async function testGuard() {
   assert.equal(bot.correct, 10);
   assert.equal(bot.ranked, false);
   assert.equal((await who.request('solo/finish', { runId: bot.runId })).recorded, false);
-  const old = await who.request('solo/start', {});
-  const parallel = await who.request('solo/start', {});
+  let old = await who.request('solo/start', {});
+  const oldAnswers = await listen(who, old);
+  tick();
+  old = await soloAnswer(who, old, oldAnswers);
+  const parallel = await who.request('solo/start', {}, 409);
+  assert.equal(parallel.error, 'solo_recovery_required');
   assert.equal((await who.request('solo/finish', { runId: old.runId, abandon: true })).recorded, false);
-  assert.equal(parallel.ranked, false);
   const database = new DatabaseSync(dbPath, { readOnly: true });
   const audit = database.prepare('SELECT event FROM battle_audits').all();
   database.close();
@@ -710,6 +713,173 @@ async function testGuard() {
     'expired_audio_token', 'mechanical_timing', 'parallel_session']) assert.ok(audit.some(row => row.event === event), event);
   tick(130_000);
   assert.equal((await who.request('leaderboard?mode=chara-voice&play=standard')).rows.length, 0);
+}
+
+async function testSoloRecovery() {
+  tick(130_000);
+  const who = client();
+  const auth = await signIn(who, 'solo-recovery@example.invalid');
+  const empty = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 2 });
+  assert.deepEqual((await who.request('solo/state?recover=1')).recovery, null);
+  assert.deepEqual((await who.request('bootstrap?shape=compact&deferVoice=1')).soloRecovery, null);
+  await who.request('solo/state?resume=1&runId=' + empty.runId, undefined, 404);
+  const replacement = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 2 });
+  assert.notEqual(replacement.runId, empty.runId);
+  await who.request('solo/finish', { runId: replacement.runId, abandon: true });
+  let run = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 2 });
+  const outsider = client();
+  assert.deepEqual((await outsider.request('solo/state?recover=1')).recovery, null);
+  const initial = await who.request('solo/state?runId=' + run.runId);
+  assert.equal(initial.lastResult, null);
+  assert.equal(initial.lastQuestion, undefined);
+  assert.equal((await who.request('solo/state?recover=1&runId=' + run.runId)).recovery, null);
+  await who.request('solo/state?runId=' + empty.runId, undefined, 404);
+  await outsider.request('solo/state?runId=' + run.runId, undefined, 404);
+
+  const answers = await listen(who, run);
+  tick();
+  run = await soloAnswer(who, run, answers);
+  const state = await who.request('solo/state?runId=' + run.runId);
+  assert.equal(state.lastQuestion.questionId, state.lastResult.questionId);
+  assert.equal(state.lastQuestion.roundNonce, state.lastResult.roundNonce);
+  const recovery = await who.request('solo/state?recover=1');
+  assert.equal(recovery.recovery.runId, run.runId);
+  assert.equal(recovery.recovery.status, 'running');
+  assert.deepEqual((await who.request('bootstrap?shape=compact&deferVoice=1')).soloRecovery, recovery.recovery);
+  assert.equal(recovery.recovery.hasResult, true);
+  assert.equal(recovery.recovery.played, 1);
+  assert.equal(recovery.recovery.question.questionId, run.question.questionId);
+
+  const blocked = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 2 }, 409);
+  assert.equal(blocked.error, 'solo_recovery_required');
+  assert.equal((await who.request('solo/state?resume=1&runId=' + run.runId)).ranked, true);
+  const progress = recovery.recovery;
+  const question = progress.question;
+  await who.request('solo/finish', {
+    runId: run.runId, abandon: true, discard: true, played: progress.played,
+    questionId: question.questionId + '-stale', roundNonce: question.roundNonce, issuedAt: question.issuedAt,
+  }, 409);
+  assert.equal((await who.request('solo/state?recover=1')).recovery.runId, run.runId);
+  await outsider.request('solo/finish', { runId: run.runId, abandon: true, discard: true }, 404);
+  const discarded = await who.request('solo/finish', {
+    runId: run.runId, abandon: true, discard: true, played: progress.played,
+    questionId: question.questionId, roundNonce: question.roundNonce, issuedAt: question.issuedAt,
+  });
+  assert.equal(discarded.discarded, true);
+  await who.request('solo/state?runId=' + run.runId, undefined, 404);
+  assert.deepEqual((await who.request('solo/state?recover=1')).recovery, null);
+  const fresh = await who.request('solo/start', { mode: 'chara-voice', timeLimit: 2 });
+  assert.equal(fresh.ranked, true);
+  const freshAnswers = await listen(who, fresh);
+  tick();
+  await soloAnswer(who, fresh, freshAnswers);
+  await auth('logout', 'POST', {});
+  assert.equal((await who.request('solo/state?recover=1&runId=' + fresh.runId)).recovery, null);
+  await who.request('solo/state?resume=1&runId=' + fresh.runId, undefined, 404);
+  await who.request('solo/finish', { runId: fresh.runId, abandon: true, discard: true }, 404);
+
+  const expiring = client();
+  await signIn(expiring, 'solo-recovery-expiring@example.invalid');
+  let expiringRun = await expiring.request('solo/start', { mode: 'chara-voice', timeLimit: 2 });
+  const expiringAnswers = await listen(expiring, expiringRun);
+  tick();
+  expiringRun = await soloAnswer(expiring, expiringRun, expiringAnswers);
+  tick(24 * 60 * 60_000 - 100);
+  battle.hasSessions();
+  assert.equal((await expiring.request('solo/state?recover=1')).recovery.runId, expiringRun.runId);
+  tick(101);
+  assert.deepEqual((await expiring.request('solo/state?recover=1')).recovery, null);
+  await expiring.request('solo/state?runId=' + expiringRun.runId, undefined, 404);
+
+  const completedWho = client();
+  let completed = await completedWho.request('solo/start', {
+    mode: 'chara-voice', play: 'challenge', lives: 1, timeLimit: 0, answerMode: 'blind',
+  });
+  for (let round = 0; round <= 1; round++) {
+    const completedAnswers = await listen(completedWho, completed);
+    tick();
+    completed = await soloAnswer(completedWho, completed, round ? [opposite(completedAnswers[0])] : completedAnswers);
+  }
+  assert.equal(completed.status, 'finished');
+  await completedWho.request('solo/finish', { runId: completed.runId });
+  await completedWho.request('solo/finish', {
+    runId: completed.runId, abandon: true, discard: true,
+  }, 409);
+}
+
+async function testSoloDeviceTransfer() {
+  const firstDevice = client();
+  await signIn(firstDevice, 'solo-device-transfer@example.invalid');
+  const secondDevice = firstDevice.anotherDevice();
+  let run = await firstDevice.request('solo/start', { mode: 'chara-voice', timeLimit: 2 });
+  const answered = await listen(firstDevice, run);
+  tick();
+  run = await soloAnswer(firstDevice, run, answered);
+  await listen(firstDevice, run);
+  const startedAt = run.question.issuedAt;
+  tick(31 * 60_000);
+  battle.hasSessions();
+  const disk = new DatabaseSync(dbPath, { readOnly: true });
+  const parked = disk.prepare('SELECT count(*) AS n FROM battle_paused WHERE run_id=?');
+  assert.equal(parked.get(run.runId).n, 1);
+  assert.equal((await firstDevice.request('solo/state?check=1&runId=' + run.runId)).status, 'running');
+  await secondDevice.request('solo/start', { mode: 'chara-voice', timeLimit: 2 }, 409);
+
+  const firstSnapshot = await secondDevice.request('solo/state?recover=1');
+  assert.equal(firstSnapshot.recovery.runId, run.runId);
+  assert.equal(firstSnapshot.recovery.otherDevice, true);
+  assert.equal(firstSnapshot.recovery.question.issuedAt, startedAt);
+  assert.equal(Number.isInteger(firstSnapshot.recovery.handoffs), true);
+  const oldSnapshot = firstSnapshot.recovery;
+  const oldQuestion = oldSnapshot.question;
+  const taken = await secondDevice.request('solo/state', {
+    runId: run.runId, takeOver: true, played: oldSnapshot.played, handoffs: oldSnapshot.handoffs,
+    questionId: oldQuestion.questionId, roundNonce: oldQuestion.roundNonce, issuedAt: oldQuestion.issuedAt,
+  });
+  assert.equal(taken.runId, run.runId);
+  assert.equal(taken.history.length, 1);
+  assert.equal(taken.lastQuestion.questionId, taken.lastResult.questionId);
+  assert.equal(taken.question.issuedAt, startedAt);
+  assert.equal(parked.get(run.runId).n, 0);
+  disk.close();
+  assert.equal(taken.ranked, true);
+  assert.equal(taken.question.questionId, run.question.questionId);
+
+  await firstDevice.request('solo/state?check=1&runId=' + run.runId, undefined, 409);
+  await firstDevice.request('solo/ready', {
+    runId: run.runId, questionId: run.question.questionId, roundNonce: run.question.roundNonce,
+  }, 409);
+  const latest = await firstDevice.request('solo/state?recover=1');
+  assert.equal(latest.recovery.runId, run.runId);
+  assert.ok(latest.recovery.handoffs > oldSnapshot.handoffs);
+  const latestQuestion = latest.recovery.question;
+  await firstDevice.request('solo/finish', {
+    runId: run.runId, abandon: true, discard: true, played: oldSnapshot.played,
+    handoffs: oldSnapshot.handoffs, questionId: oldQuestion.questionId,
+    roundNonce: oldQuestion.roundNonce, issuedAt: oldQuestion.issuedAt,
+  }, 409);
+  const discarded = await firstDevice.request('solo/finish', {
+    runId: run.runId, abandon: true, discard: true, played: latest.recovery.played,
+    handoffs: latest.recovery.handoffs, questionId: latestQuestion.questionId,
+    roundNonce: latestQuestion.roundNonce, issuedAt: latestQuestion.issuedAt,
+  });
+  assert.equal(discarded.discarded, true);
+  await secondDevice.request('solo/state?check=1&runId=' + run.runId, undefined, 410);
+
+  const fresh = await secondDevice.request('solo/start', { mode: 'chara-voice', timeLimit: 2 });
+  assert.equal(fresh.ranked, true);
+  await secondDevice.request('solo/finish', { runId: fresh.runId, abandon: true });
+  // A completed run remains readable/finishable after transfer machinery is used elsewhere.
+  let completed = await firstDevice.request('solo/start', {
+    mode: 'chara-voice', play: 'challenge', lives: 1, timeLimit: 2, answerMode: 'blind',
+  });
+  for (let round = 0; round <= 1; round++) {
+    const answers = await listen(firstDevice, completed);
+    tick();
+    completed = await soloAnswer(firstDevice, completed, round ? [opposite(answers[0])] : answers);
+  }
+  assert.equal(completed.status, 'finished');
+  assert.equal((await firstDevice.request('solo/finish', { runId: completed.runId })).recorded, true);
 }
 
 function testSharedReadyAnchor() {
@@ -1603,6 +1773,8 @@ function testNativeStorage() {
   await testPrefetch();
   await testSlicing();
   await testAccount();
+  await testSoloRecovery();
+  await testSoloDeviceTransfer();
   await testAlgorithms();
   await testNativeAudioEngine();
   testNativeStorage();
