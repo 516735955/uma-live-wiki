@@ -11,7 +11,6 @@
 
 .racing-muted { color: var(--ink-3); }
 .racing-alt-gap { margin-left: 12px; }
-.racing-chevron { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-3); transition: transform var(--dur-fast) var(--spring-pop), color var(--dur-fast) var(--ease-uma); }
 .racing-catalog-row:hover .racing-chevron { color: var(--accent-primary); transform: translateX(3px); }
 
 /* --- 1. Magazine Racing Hub (/database/racing) --- */
@@ -774,9 +773,6 @@ a.racing-ped-node:focus-visible, button.racing-ped-node:focus-visible {
 .other-books-grid a > span, .video-library a > span { margin-top: auto; }
 .other-roommate-frame { border-radius: var(--radius-card); overflow: hidden; background: var(--surface-subtle); }
 .other-roommate-frame .roommate-image { margin-top: 0; border-radius: 0; cursor: zoom-in; }
-
-.anime-hero-relations { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
-.char-proto-entry { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
 
 /* --- 10. Night Theme Native Polish --- */
 body.ui-theme-dark .racing-action-btn { color: #0c142a; }

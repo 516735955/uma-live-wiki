@@ -365,3 +365,65 @@ body.audio-dock-active .home-layout { height: calc(100vh - var(--audio-dock-heig
     isolation: isolate;
     animation: audioDockIn 240ms cubic-bezier(.19,1,.22,1) both;
 }
+
+/* Shared controls must render on direct entry, before any page-specific styles load. */
+.entity-detail > .entity-hero.entity-hero-text { grid-template-columns: minmax(0, 1fr); }
+.entity-hero-text .entity-intro { padding-left: 24px; }
+.entity-section-actions { display: flex; align-items: center; gap: 10px; }
+.anime-action-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
+.racing-chevron { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-3); transition: transform var(--dur-fast) var(--spring-pop), color var(--dur-fast) var(--ease-uma); }
+
+.horse-expand-btn {
+    display: block;
+    margin: 12px auto 0;
+    padding: 8px 22px;
+    border: 1.5px solid color-mix(in srgb, var(--entity-accent) 55%, #dfe3ee);
+    border-radius: 999px;
+    background: #fff;
+    color: color-mix(in srgb, var(--entity-accent) 78%, #1c2b4a);
+    font-size: .82rem;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.horse-expand-btn:hover {
+    background: var(--entity-accent);
+    color: #fff;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--entity-accent) 38%, transparent);
+    transform: translateY(-1px);
+}
+.horse-link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
+    margin-left: 12px;
+    padding: 7px 14px;
+    border: none;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--entity-accent) 12%, #fff);
+    color: color-mix(in srgb, var(--entity-accent) 78%, #1c2b4a);
+    font-size: .82rem;
+    font-weight: 750;
+    letter-spacing: normal;
+    text-decoration: none;
+    vertical-align: middle;
+    transition: transform .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.horse-link-chip em { font-style: normal; }
+.horse-link-chip:hover {
+    background: var(--entity-accent);
+    color: #fff;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--entity-accent) 38%, transparent);
+    transform: translateY(-1px);
+}
+.hero-chip-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 16px;
+}
+.hero-chip-row .performer-chip,
+.hero-chip-row .horse-link-chip { margin: 0; }
+.char-proto-entry { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }

@@ -5,12 +5,12 @@
 .anime-catalog-grid .album-card { align-self: stretch; display: flex; flex-direction: column; aspect-ratio: auto; }
 .anime-catalog-grid .album-info { flex: 1; }
 .anime-catalog-grid a, .anime-episode-list a, .archive-surface a.music-card-main { text-decoration: none; color: inherit; }
-.anime-action-icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
 .platform-mark { width: 22px; height: 22px; flex: 0 0 auto; }
 .anime-cover-detail img { object-fit: contain; }
 .anime-entity-detail .entity-hero { align-items: start; }
 .anime-entity-detail .entity-intro { min-width: 0; }
 .anime-entity-detail .anime-summary { margin: 12px 0; line-height: 1.65; white-space: pre-line; font-weight: 400; }
+.anime-hero-relations { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
 .anime-watch-links, .anime-episode-nav, .anime-context-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
 .anime-watch-links a, .anime-episode-nav a, .anime-context-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; text-decoration: none; color: var(--ui-navy); }
 .anime-context-links { margin: 0; }
@@ -93,8 +93,6 @@
 .anime-staff-participation { display: grid; gap: 8px; }
 .anime-staff-participation > div { display: grid; grid-template-columns: minmax(120px,180px) minmax(0,1fr); gap: 12px; align-items: start; }
 .anime-staff-participation > div > div { display: flex; flex-wrap: wrap; gap: 6px; }
-.entity-hero-text { grid-template-columns: 1fr; }
-.entity-hero-text .entity-intro { padding-left: 24px; }
 .staff-portrait { overflow: hidden; background: transparent; }
 .staff-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .staff-entity-detail .entity-cover { aspect-ratio: 1; }

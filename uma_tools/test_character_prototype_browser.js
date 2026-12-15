@@ -1,17 +1,39 @@
-/* Cold entry and delayed SPA prototype links must not depend on another page. */
+/* Shared hero controls must render without a prior visit to another page. */
 const assert = require('assert');
 const {chromium} = require('playwright');
 const base = process.env.UMA_TEST_URL || 'http://localhost:18107';
 
+async function checkHeroIcons(links) {
+  const icons = links.locator('svg');
+  await icons.first().waitFor();
+  for (const icon of await icons.all()) {
+    const {width, height} = await icon.boundingBox();
+    assert(width > 0 && height > 0 && width <= 24 && height <= 24, 'hero icon fits its link');
+    assert(await icon.evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.fill === 'none' && style.stroke !== 'none' &&
+        getComputedStyle(el.closest('a')).display.includes('flex');
+    }), 'hero link uses the shared chip layout and an outlined icon');
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({headless:true, ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {})});
   try {
+    const venue = await browser.newPage({viewport:{width:393,height:852}});
+    await venue.goto(base + '/zh-Hans/database/venues/venue-アニメイト新宿-旧店舗-移転済');
+    const venueLinks = venue.locator('.venue-hero-links a');
+    await checkHeroIcons(venueLinks);
+    await venue.setViewportSize({width:1440,height:900});
+    await checkHeroIcons(venueLinks);
+    await venue.close();
     for (const id of ['winmarilyn','azuma','grasswonder']) {
       const page = await browser.newPage();
       await page.goto(base + '/zh-Hans/database/characters/' + id);
       const link = page.locator('.horse-link-chip').filter({hasText: /^原型马/});
       await link.waitFor();
       assert((await link.getAttribute('href')).endsWith('/' + id));
+      await checkHeroIcons(link);
       await page.close();
     }
     const page = await browser.newPage();
