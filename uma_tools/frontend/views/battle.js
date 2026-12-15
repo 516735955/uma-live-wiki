@@ -4,7 +4,23 @@ import { playerPanels } from '/uma_tools/frontend/battle/player-view.js';
 import { useBattleController } from '/uma_tools/frontend/battle/battle-controller.js';
 import { BattleRelations, gameText } from '/uma_tools/frontend/battle/relations.js';
 
+// Panels owned by child components participate in the same Back gesture.
+function backPanel(field, closed = false) {
+  return {
+    inject: ['battleBackPanels'],
+    created() {
+      const close = () => { this[field] = closed; };
+      this.$watch(field, (value, previous, cleanup) => {
+        if (value === closed) return;
+        this.battleBackPanels.add(close);
+        cleanup(() => this.battleBackPanels.delete(close));
+      }, { flush: 'sync' });
+    },
+  };
+}
+
 const BattleAwards = {
+  mixins: [backPanel('open')],
   props: { ids:Array, list:Array },
   data:()=>({ open:false }),
   computed: { earned() { return this.list.filter(a => this.ids?.includes(a.id)); } },
@@ -46,6 +62,7 @@ const BlindResult = {
 };
 
 const AbilityChart = {
+  mixins: [backPanel('selected', -1)],
   props:{ ability:Object, compact:Boolean, coach:Boolean },
   emits:['train'],
   data:()=>({selected:-1}),
@@ -138,6 +155,7 @@ const Medal = {
 };
 
 const CareerGain = {
+  mixins: [backPanel('full')],
   components:{AbilityChart},
   props:{change:Object,ability:Object,icon:Function},
   data:()=>({t:0,full:false}),

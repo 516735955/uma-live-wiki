@@ -261,9 +261,14 @@ async function checkRoom(browser) {
     const parts = await detail.locator('.axis-source b').allTextContents();
     assert.equal(parts.reduce((sum, n) => sum + Number(n), 0), Number(await detail.locator('.axis-breakdown-rank strong').innerText()));
     assert.ok(await detail.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1));
-    await detail.locator('.axis-breakdown-close').click();
+    if (i === 0) await page.goBack();
+    else await detail.locator('.axis-breakdown-close').click();
   }
-  await page.locator('.ability-detail header button').click();
+  await page.goBack();
+  await detail.waitFor({state:'hidden'});
+  await page.goBack();
+  await button('取消').click();
+  assert.ok(new URL(page.url()).searchParams.has('room'));
   await button('出闸开跑').click();
   for (let n = 0; n < 10; n++) {
     const choice = page.locator('.bg-room-shell:not(:has(.has-verdict)) .bg-choice:enabled').first();

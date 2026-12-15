@@ -53,7 +53,6 @@ export function createRoomController({
     finalReveal.value = false;
     roomState.value = null;
     screen.value = 'lobby';
-    roomUrl('');
     syncPetMount();
     void loadPublicRooms();
   }
@@ -116,15 +115,6 @@ export function createRoomController({
     const players = room?.lanes.filter(p => p.role === 'player') || [];
     return !botActionPending.value && players.length >= 2 && players.every(p => p.id === room.hostId || p.ready);
   });
-  const roomUrl = code => {
-    const url = new URL(location.href);
-    if (code) {
-      url.searchParams.set('room', code);
-      url.searchParams.delete('tab');
-    }
-    else url.searchParams.delete('room');
-    history.replaceState(history.state, '', url);
-  };
   // A room round is not live merely because its question has arrived.  Keep
   // the client-side media handshake separate from the server snapshot so a
   // reconnect cannot restart audio or the clock by accident.
@@ -441,7 +431,6 @@ export function createRoomController({
     roomState.value = room;
     recovery.value = null;
     recordVisits(room);
-    roomUrl(room.code);
     roomPending.value = false;
     audio.setOkeVolume(0);
     screen.value = 'room';
@@ -512,7 +501,6 @@ export function createRoomController({
       if (ticket !== roomRequest) return false;
       if ([403, 404, 410].includes(error.status)) {
         if (recovery.value?.code === clean) recovery.value = null;
-        roomUrl('');
       }
       else showToast('房间暂时无法连接，请刷新重试');
       return false;

@@ -334,6 +334,95 @@ export function useBattleController(root) {
     if (await exitSoloGame() && action === 'restart') await startSoloGame();
   }
   watch([screen, locked, () => roomState.value?.status], () => { confirmAction.value = ''; });
+
+  // Tabs are navigable destinations. Keep just one temporary entry above the
+  // current tab for gameplay and nested panels, never one per question.
+  const battlePath = location.pathname;
+  const tabs = ['solo', 'multi', 'rank', 'achievements'];
+  const localPanels = Vue.shallowReactive(new Set());
+  Vue.provide('battleBackPanels', localPanels);
+  const joinPanel = computed(() => screen.value === 'lobby' && tab.value === 'multi' &&
+    multiPanel.value === 'join' && matchMedia('(max-width:820px)').matches);
+  const hasPanel = computed(() => Boolean(localPanels.size || player.panel || player.picture ||
+    seatDetail.value != null || showFormula.value || chartOpen.value || expandedReviewIndex.value ||
+    infoDetail.value || nicknamePrompt.value || joinPanel.value ||
+    (tab.value === 'achievements' && collectionOpen.value) ||
+    (tab.value === 'rank' && rankQuery.mode !== 'overall' && rankFiltersOpen.value)));
+  const needsLayer = computed(() => screen.value !== 'lobby' || hasPanel.value);
+  let historyReady = false;
+  let returning = false;
+  function writeEntry(kind, currentTab, replace = false) {
+    const url = new URL(location.href);
+    url.searchParams.delete('room');
+    url.searchParams.delete('tab');
+    if (kind === 'layer' && roomState.value) url.searchParams.set('room', roomState.value.code);
+    else if (currentTab !== 'solo') url.searchParams.set('tab', currentTab);
+    const state = { ...history.state, umaBattle: kind, battleTab: currentTab };
+    if (replace) history.replaceState(state, '', url);
+    else history.pushState(state, '', url);
+  }
+  function seedLobbyHistory(initialTab) {
+    if (historyReady) return;
+    historyReady = true;
+    if (history.state?.umaBattle) return;
+    writeEntry('lobby', 'solo', true);
+    if (initialTab !== 'solo') writeEntry('lobby', initialTab);
+  }
+  function syncBattleHistory() {
+    if (!historyReady || returning || location.pathname !== battlePath) return;
+    const layered = history.state?.umaBattle === 'layer';
+    if (needsLayer.value) {
+      writeEntry('layer', tab.value, layered);
+    } else if (layered && tab.value !== history.state.battleTab) {
+      writeEntry('lobby', tab.value, true);
+    } else if (layered) {
+      returning = true;
+      history.back();
+    } else if (tab.value !== history.state?.battleTab) {
+      writeEntry('lobby', tab.value);
+    }
+  }
+  function closeBattleOverlay() {
+    if (confirmAction.value) confirmAction.value = '';
+    else if (player.picture) player.closePreview();
+    else if (localPanels.size) [...localPanels].at(-1)();
+    else if (infoDetail.value) infoDetail.value = null;
+    else if (expandedReviewIndex.value) expandedReviewIndex.value = null;
+    else if (seatDetail.value != null) seatDetail.value = null;
+    else if (showFormula.value) showFormula.value = false;
+    else if (chartOpen.value) chartOpen.value = false;
+    else if (player.panel === 'match') player.backHistory();
+    else if (player.panel === 'card' && player.contacts.length) void player.credits();
+    else if (player.panel) player.close();
+    else if (nicknamePrompt.value) closeNicknameModal();
+    else if (joinPanel.value) multiPanel.value = 'create';
+    else if (tab.value === 'achievements') collectionOpen.value = false;
+    else if (tab.value === 'rank') rankFiltersOpen.value = false;
+  }
+  function onBattlePopState(event) {
+    const state = event.state;
+    if (!historyReady || location.pathname !== battlePath || !state?.umaBattle || !tabs.includes(state.battleTab)) return;
+    // Keep the site's route loader out of in-game navigation.
+    event.stopImmediatePropagation();
+    if (returning) {
+      returning = false;
+      syncBattleHistory();
+      return;
+    }
+    if (!needsLayer.value) {
+      tab.value = state.battleTab;
+      // Forward navigation cannot reactivate a submitted result or a departed room.
+      if (state.umaBattle === 'layer') writeEntry('lobby', tab.value, true);
+      return;
+    }
+    if (confirmAction.value || hasPanel.value) closeBattleOverlay();
+    else if (roomFinishIntro.value) skipRoomFinish();
+    else if (screen.value === 'arena' && phase.value === 'finish') showFinishedResult();
+    else if (locked.value) showToast('请等待本局结算完成');
+    else if (screen.value === 'room' && roomState.value?.status === 'finished') void sendRoomAction('leave');
+    else requestAction('leave');
+    syncBattleHistory();
+  }
   watch([displayQuestion, () => roomState.value?.round], () => { choiceCursor.value = -1; });
   function stopReview() {
     speechTrack.value = null;
@@ -983,15 +1072,15 @@ export function useBattleController(root) {
         track.value = 'song';
       }
       const params = new URLSearchParams(location.search);
+      const target = params.get('room') ? 'multi' : params.get('tab');
+      if (tabs.includes(target)) tab.value = target;
       if (params.get('room')) {
-        tab.value = 'multi';
         roomJoinCode.value = params.get('room');
         multiPanel.value = 'join';
         await roomCtrl.restoreRoomFromUrl(params.get('room'));
-      } else if (params.get('tab') === 'multi') tab.value = 'multi';
-      else if (params.get('tab') === 'rank') tab.value = 'rank';
-      else if (params.get('tab') === 'achievements') tab.value = 'achievements';
-      else await discoverSolo(boot);
+      } else if (tab.value === 'solo') await discoverSolo(boot);
+      seedLobbyHistory(tab.value);
+      syncBattleHistory();
     } catch (e) {
       if (request === metadataRequest) errorMsg.value = e.message || '托雷纳听音挑战资料加载失败';
     } finally {
@@ -2157,7 +2246,10 @@ export function useBattleController(root) {
   watch(tab, (nextTab, previous) => {
     startTicket++;
     if (previous === 'achievements') trophyRequest++;
-    if (previous === 'multi') roomCtrl.cancelJoin();
+    if (previous === 'multi') {
+      roomCtrl.cancelJoin();
+      multiPanel.value = 'create';
+    }
     clearTimeout(warmTimer);
     if (screen.value === 'lobby') busy.value = false;
     modes[previous] = [track.value, charaSource.value];
@@ -2198,6 +2290,7 @@ export function useBattleController(root) {
     }, 8500);
     window.addEventListener('keydown', onKeydown);
     window.addEventListener('pointerdown', onGlobalPointerDown);
+    window.addEventListener('popstate', onBattlePopState, true);
     document.addEventListener('visibilitychange', keepPractice);
     document.addEventListener('visibilitychange', checkActiveSolo);
     window.addEventListener('pageshow', checkActiveSolo);
@@ -2225,6 +2318,7 @@ export function useBattleController(root) {
     clearTimers();
     window.removeEventListener('keydown', onKeydown);
     window.removeEventListener('pointerdown', onGlobalPointerDown);
+    window.removeEventListener('popstate', onBattlePopState, true);
     roomCtrl.dispose();
     petStage?.dispose();
     visualizer?.dispose();
@@ -2241,6 +2335,7 @@ export function useBattleController(root) {
     nicknamePrompt, rankIconFor, roomState, busy, roomBusy, replayLoading, roomReveal, audioLoading, needsPlaybackGesture,
     stageProgress, unlockedAchievements}, api);
   watch(() => player.panel, stopReview);
+  watch([tab, needsLayer, () => roomState.value?.code], syncBattleHistory, { flush:'post' });
   return {
     choose, fallbackPortrait, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
