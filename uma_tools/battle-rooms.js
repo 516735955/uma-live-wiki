@@ -13,7 +13,40 @@ const speedBudget = 69;
 const streakBudget = 30;
 const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_000;
 
-const {publicAbility,distanceFor}=require('./frontend/battle/rating-and-achievements.js');
+const { publicAbility, distanceFor, careerValue } = require('./frontend/battle/rating-and-achievements.js');
+// First 3★ cards in https://github.com/mee1080/umasim/blob/master/data/chara.txt
+const initialStats = require('./battle-coach-stats.json');
+const practiceDefaults = { foreveryoung: [94,95,97,83,81], marchelorraine: [82,90,92,98,88] };
+const botLabels = ['速度', '耐力', '力量', '根性', '智力'];
+
+function botAbility(id) {
+  const stats = initialStats[id] ?? practiceDefaults[id] ?? [90,90,90,90,90];
+  // Keep the relative strengths of each card inside the career C band [240,360).
+  const spread = Math.max(25, ...stats.map(n => Math.abs(n - 90)));
+  const scores = stats.map(n => 300 + Math.round((n - 90) * 55 / spread));
+  const mean = Math.round(scores.reduce((sum, n) => sum + n, 0) / scores.length);
+  return { level: 'C', points: careerValue(mean, 'evaluation'), dimensions: scores.map((n,i) => ({
+    label: botLabels[i], tested: true, value: careerValue(n), level: 'C',
+  })) };
+}
+
+function planBotAnswer(bot, question, config, index, roll = sample) {
+  // Read the full recording credits, independent of which two performers appear on stage.
+  const own = config.mode === 'song'
+    ? question.picked.some(row => row.detail?.character_ids?.includes(bot.characterId))
+    : question.correct.some(answer => answer.id === bot.characterId);
+  const [speed, stamina, power, guts, wisdom] = bot.ability.dimensions.map(d => (d.value - 500) / 100);
+  const specialty = config.mode === 'chara-voice' ? wisdom : config.mode === 'song' ? power : (power + wisdom) / 2;
+  const fatigue = (index - 1) / (config.count - 1) * (1 - stamina);
+  const recovery = index > 1 && !bot.streak ? guts * .05 : 0;
+  const accuracy = .60 + .11 * specialty - .05 * fatigue + recovery;
+  const correct = own || roll(0, 1) < accuracy;
+  // Leave enough time for the room's 250 ms update interval even on a self-recognition.
+  const ratio = roll(.76, .84) - .07 * speed + .01 * fatigue;
+  const elapsedMs = Math.round(own ? roll(420, 700) : answerLimit(config) * 1000 * ratio);
+  return { correct, elapsedMs, rejection: null, timedOut: false,
+    answers: correct ? question.correct.map(answer => answer.id) : [] };
+}
 
 function nickname(value) {
   const clean = typeof value === 'string' ? value.trim() : '';
@@ -219,7 +252,8 @@ function createRooms({ store, guard, now }) {
     const botId = excludeId ?? botEntry(room)?.[1].characterId;
     const member = {
       id: randomId(), seenAt: now(), owner, name: character?.name ?? nickname(owner.account?.nickname || name), role, ready: bot,
-      ability: !bot && role==='player' && owner.accountId ? publicAbility(store.ability(owner.accountId)) : null,
+      ability: bot ? botAbility(character.id) :
+        (!bot && role==='player' && owner.accountId ? publicAbility(store.ability(owner.accountId)) : null),
       avatarUrl: character?.avatar ?? avatarUrl, favoriteCharacterId,
       characterId: character?.id ?? favoriteCharacterId ?? store.randomCharacter(botId),
       meters: 0, deltaMeters: 0, spurt: false, streak: 0, ranked: !room.practice,
@@ -309,8 +343,6 @@ function createRooms({ store, guard, now }) {
       person.ledEvery = true;
       if (person.owner.accountId) person.beforeAwards = require('./battle-records').honors(store.profile(person.owner.accountId));
     }
-    const bot = lineup.find(person => person.bot);
-    if (bot) bot.accuracy = sample(0.50, 0.65);
     for (const member of room.members.values()) {
       if (member.role === 'spectator') recordSpectator(room, member.owner);
     }
@@ -353,6 +385,8 @@ function createRooms({ store, guard, now }) {
       if (person.role === 'spectator' && person.round) guard.activate(person.round, at);
     }
     room.phase = 'playing';
+    const bot = botEntry(room)?.[1];
+    room.botAnswer = bot ? planBotAnswer(bot, room.question, room.config, room.index) : null;
     room.deadline = racers[0].round.public.deadlineAt;
     publish(room);
   }
@@ -413,11 +447,10 @@ function createRooms({ store, guard, now }) {
     }
     const limit = answerLimit(room.config);
     const bot = lineup.find(person => person.bot);
-    if (bot) {
-      const correct = sample(0, 1) < bot.accuracy;
-      const elapsedMs = Math.round(limit * 1000 * sample(0.70, 0.92));
-      bot.result = { correct, elapsedMs, rejection: null,
-        answers: correct ? room.question.correct.map(answer => answer.id) : [], timedOut: false };
+    if (bot && room.botAnswer) {
+      bot.result = room.botAnswer;
+      bot.answerOrder = 1 + Math.max(0, ...lineup.map(p => p.answerOrder || 0));
+      room.botAnswer = null;
     }
     room.previousWork = room.question.work;
     room.redraws = 0;
@@ -478,6 +511,15 @@ function createRooms({ store, guard, now }) {
         startPrepared(room);
       }
     } else if (room.deadline !== null && now() > room.deadline) settle(room);
+    else if (room.botAnswer && now() >= room.startAt + room.botAnswer.elapsedMs) {
+      const bot = botEntry(room)?.[1];
+      if (bot) {
+        bot.result = room.botAnswer;
+        bot.answerOrder = 1;
+        publish(room);
+      }
+      room.botAnswer = null;
+    }
   }
 
   function action(input, owner) {
@@ -680,4 +722,4 @@ function createRooms({ store, guard, now }) {
   };
 }
 
-module.exports = { createRooms, distanceFor, formatMarginLabel, nickname };
+module.exports = { createRooms, distanceFor, formatMarginLabel, nickname, botAbility, planBotAnswer };

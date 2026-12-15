@@ -1209,6 +1209,8 @@ async function testInvitedBot() {
   room = simultaneous[0];
   const bot = room.lanes.find(lane => lane.isBot);
   assert.equal(bot.botTag, '陪练');
+  assert.equal(bot.ability.level, 'C');
+  assert.equal(bot.ability.dimensions.length, 5);
   assert.equal(bot.characterId, bot.companionId);
   assert.equal(bot.name, charactersById.get(bot.characterId).zh);
   assert.equal(bot.avatar, charactersById.get(bot.characterId).av);
@@ -1227,8 +1229,17 @@ async function testInvitedBot() {
   tick(live.startAt - live.serverTime + 800);
   const settled = await action(host, room.code, 'submit', payload(room.question, hostAnswer));
   assert.equal(settled.lastRound.outcomes.length, 2);
-  const botResult = settled.lastRound.outcomes.find(item => item.id === settled.lanes.find(lane => lane.isBot).id);
-  assert.ok(botResult.elapsedMs >= 6800 && botResult.elapsedMs <= 9200);
+  const coach = settled.lanes.find(lane => lane.isBot);
+  const botResult = settled.lastRound.outcomes.find(item => item.id === coach.id);
+  const selfVoice = settled.lastRound.expected.some(answer => answer.id === coach.characterId);
+  if (selfVoice) {
+    assert.equal(botResult.correct, true);
+    assert.ok(botResult.elapsedMs < 1000);
+    assert.equal(botResult.answerOrder, 1);
+  } else {
+    assert.ok(botResult.elapsedMs >= 6800 && botResult.elapsedMs <= 9200);
+    assert.equal(botResult.answerOrder, 2);
+  }
   await identify(host, settled.question);
   const next = await action(host, room.code, 'media-ready', payload(settled.question, []));
   tick(next.startAt - next.serverTime + 11_000);
