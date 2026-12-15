@@ -8,8 +8,22 @@
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in LONDON",
       "source_urls": ["https://prtimes.jp/main/html/rd/p/000001323.000005593.html/"],
       "members": [
+        {"event_id": "live-numbered-7th-event-3", "role": "overview", "label": "公演概览（官方主记录）"},
         {"event_id": "eventernote-2027-01-20", "label": "DAY1"},
         {"event_id": "eventernote-2027-01-21", "label": "DAY2"}
+      ]
+    },
+    {
+      "id": "live-numbered-7th-event-2027-03-13",
+      "kind": "onsite_group",
+      "title": "7th EVENT THE STAGE 首尔公演",
+      "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL",
+      "summary": "首尔公演于2027年3月13日、14日在高丽大学化汀体育馆举行，两日由同一阵容出演。",
+      "source_urls": ["https://prtimes.jp/main/html/rd/p/000001342.000005593.html", "https://ts7th.umamusume.jp/ja/seoul/"],
+      "members": [
+        {"event_id": "live-numbered-7th-event-4", "role": "overview", "label": "公演概览（官方主记录）"},
+        {"event_id": "eventernote-2027-03-13", "role": "child", "label": "DAY1"},
+        {"event_id": "eventernote-2027-03-14", "role": "child", "label": "DAY2"}
       ]
     },
     {

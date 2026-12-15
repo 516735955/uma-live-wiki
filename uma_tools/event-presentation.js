@@ -36,7 +36,7 @@ function projectEvents(events, groups = []) {
         start_time: session.start_time || child.start_time || '',
         end_time: session.end_time || child.end_time || '',
         broadcast_time: session.broadcast_time || child.broadcast_time || '',
-        cast: Array.isArray(session.cast) ? session.cast : source.length === 1 ? child.cast || [] : [],
+        cast: session.cast?.length ? session.cast : source.length === 1 ? child.cast || [] : [],
         image: session.image || child.image,
         image_preview: session.image_preview || child.image_preview || child.image,
         image_original: session.image_original || child.image_original,
@@ -48,6 +48,13 @@ function projectEvents(events, groups = []) {
         status_source_url: session.status_source_url || child.status_source_url || '',
       }));
     });
+    const overview = members.find(member => member.role === 'overview')?.event;
+    if (overview?.series_id === 'numbered-live') {
+      for (const session of sessions) {
+        const old = overview.sessions?.find(item => unitLabel(item.label) === session.label);
+        if (old) session.id_aliases = [...new Set([...(session.id_aliases || []), old.id, ...(old.id_aliases || [])])];
+      }
+    }
     const cancelled = sessions.filter(session => session.schedule_status === 'cancelled').length;
     if (group.session_days?.length) {
       for (const session of sessions) {
@@ -75,6 +82,9 @@ function projectEvents(events, groups = []) {
       unit_kind: group.kind === 'competition' ? '赛程' : ['series_arc', 'online_series'].includes(group.kind) ? '分集' : '场次',
       sessions,
       cast: unique(children.flatMap(member => member.event.cast || []), cast => cast.voice_actor_id || cast.character_id || cast.name || JSON.stringify(cast)),
+      cast_status: children.every(member => member.event.cast?.length) ? 'verified'
+        : children.some(member => member.event.cast?.length) ? 'partial' : first.cast_status,
+      setlist_status: sessions.some(session => session.setlist_source || session.performances?.length) ? 'verified' : 'none',
       character_ids: [...new Set(children.flatMap(member => member.event.character_ids || []))],
       sources: unique(members.flatMap(member => member.event.sources || []), source => source.url || JSON.stringify(source)),
       schedule_status: cancelled === sessions.length ? 'cancelled' : cancelled ? 'partially_cancelled' : '',

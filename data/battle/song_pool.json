@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T12:16:43+00:00",
+  "generated_at": "2026-12-15T14:57:18+00:00",
   "count": 253,
   "songs": [
     {
@@ -37139,7 +37139,7 @@
         "game"
       ],
       "tier": "ensemble",
-      "performance_count": 2,
+      "performance_count": 3,
       "character_ids": [
         "almondeye",
         "espoircity",
@@ -37179,6 +37179,11 @@
         }
       ],
       "live_events": [
+        {
+          "id": "eventernote-2026-12-12",
+          "title": "WINNING LIVE 36 发售纪念活动",
+          "date": "2026-12-12"
+        },
         {
           "id": "live-numbered-7th-event-2026-06-20",
           "title": "7th EVENT THE STAGE 东京公演",
@@ -38403,7 +38408,7 @@
         "game"
       ],
       "tier": "unit",
-      "performance_count": 161,
+      "performance_count": 162,
       "character_ids": [
         "silencesuzuka",
         "specialweek",
@@ -38436,6 +38441,11 @@
       ],
       "live_events": [
         {
+          "id": "eventernote-2026-12-12",
+          "title": "WINNING LIVE 36 发售纪念活动",
+          "date": "2026-12-12"
+        },
+        {
           "id": "eventernote-2026-11-21",
           "title": "东武铁道 presents ANIMAX MUSIX 2026 supported by Lemino【DAY2】",
           "date": "2026-11-21"
@@ -38449,11 +38459,6 @@
           "id": "live-other-2026-09-19-2026",
           "title": "长野 Aniera Festa 2026",
           "date": "2026-09-19"
-        },
-        {
-          "id": "live-cd-2026-09-13-winning-live-34",
-          "title": "WINNING LIVE 34 发售纪念活动",
-          "date": "2026-09-13"
         }
       ],
       "track_id": "444548578",
@@ -54368,7 +54373,7 @@
         "game"
       ],
       "tier": "ensemble",
-      "performance_count": 0,
+      "performance_count": 1,
       "character_ids": [
         "believe",
         "calstonelighto",
@@ -54405,7 +54410,13 @@
           "role": "arranger"
         }
       ],
-      "live_events": [],
+      "live_events": [
+        {
+          "id": "eventernote-2026-12-12",
+          "title": "WINNING LIVE 36 发售纪念活动",
+          "date": "2026-12-12"
+        }
+      ],
       "track_id": "3449096956",
       "audio_url": "https://api.injahow.cn/meting/?server=netease&type=url&id=3449096956",
       "first_audible_sec": 0.0,
@@ -74468,7 +74479,7 @@
         "game"
       ],
       "tier": "solo",
-      "performance_count": 0,
+      "performance_count": 1,
       "character_ids": [
         "phalaenopsis"
       ],
@@ -74501,7 +74512,13 @@
           "role": "strings_arranger"
         }
       ],
-      "live_events": [],
+      "live_events": [
+        {
+          "id": "eventernote-2026-12-12",
+          "title": "WINNING LIVE 36 发售纪念活动",
+          "date": "2026-12-12"
+        }
+      ],
       "track_id": "3449097870",
       "audio_url": "https://api.injahow.cn/meting/?server=netease&type=url&id=3449097870",
       "first_audible_sec": 0.0,

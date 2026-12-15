@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T08:40:32+00:00",
+  "generated_at": "2026-12-15T15:14:09+00:00",
   "voice_actors": [
     {
       "id": "va-0001",
@@ -501,7 +501,7 @@
       ],
       "stats": {
         "events": 68,
-        "concerts": 18,
+        "concerts": 20,
         "programs": 19,
         "songs": 35
       }
@@ -1626,7 +1626,7 @@
       ],
       "stats": {
         "events": 19,
-        "concerts": 5,
+        "concerts": 7,
         "programs": 4,
         "songs": 10
       }
@@ -1738,7 +1738,7 @@
       ],
       "stats": {
         "events": 17,
-        "concerts": 3,
+        "concerts": 5,
         "programs": 5,
         "songs": 5
       }
@@ -2078,7 +2078,7 @@
       ],
       "stats": {
         "events": 17,
-        "concerts": 4,
+        "concerts": 6,
         "programs": 4,
         "songs": 7
       }
@@ -2647,7 +2647,7 @@
       ],
       "stats": {
         "events": 12,
-        "concerts": 4,
+        "concerts": 6,
         "programs": 3,
         "songs": 6
       }
@@ -3154,7 +3154,7 @@
       ],
       "stats": {
         "events": 29,
-        "concerts": 4,
+        "concerts": 6,
         "programs": 10,
         "songs": 7
       }
@@ -3268,7 +3268,7 @@
       ],
       "stats": {
         "events": 39,
-        "concerts": 5,
+        "concerts": 7,
         "programs": 12,
         "songs": 9
       }
@@ -3437,7 +3437,7 @@
       ],
       "stats": {
         "events": 11,
-        "concerts": 5,
+        "concerts": 7,
         "programs": 3,
         "songs": 4
       }
@@ -3932,7 +3932,7 @@
       ],
       "stats": {
         "events": 14,
-        "concerts": 4,
+        "concerts": 6,
         "programs": 5,
         "songs": 5
       }
@@ -4390,7 +4390,7 @@
       ],
       "stats": {
         "events": 8,
-        "concerts": 3,
+        "concerts": 5,
         "programs": 3,
         "songs": 5
       }
@@ -4897,7 +4897,7 @@
       ],
       "stats": {
         "events": 12,
-        "concerts": 4,
+        "concerts": 6,
         "programs": 4,
         "songs": 12
       }
@@ -5506,7 +5506,7 @@
       ],
       "stats": {
         "events": 16,
-        "concerts": 3,
+        "concerts": 5,
         "programs": 4,
         "songs": 4
       }
@@ -6857,7 +6857,7 @@
       ],
       "stats": {
         "events": 16,
-        "concerts": 6,
+        "concerts": 8,
         "programs": 4,
         "songs": 8
       }
@@ -7026,7 +7026,7 @@
       ],
       "stats": {
         "events": 20,
-        "concerts": 7,
+        "concerts": 9,
         "programs": 6,
         "songs": 9
       }
@@ -7532,7 +7532,7 @@
       ],
       "stats": {
         "events": 6,
-        "concerts": 1,
+        "concerts": 3,
         "programs": 2,
         "songs": 3
       }
@@ -9057,7 +9057,7 @@
       ],
       "stats": {
         "events": 15,
-        "concerts": 2,
+        "concerts": 4,
         "programs": 5,
         "songs": 7
       }
@@ -9227,7 +9227,7 @@
       ],
       "stats": {
         "events": 9,
-        "concerts": 3,
+        "concerts": 5,
         "programs": 3,
         "songs": 3
       }
@@ -11091,5 +11091,5 @@
       }
     }
   ],
-  "build_id": "563a75ab995cec32ba68"
+  "build_id": "a5eb2bb7ec86547fc87b"
 }

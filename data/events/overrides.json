@@ -345,6 +345,48 @@
     "/zh-Hans/live/other/64": "live-other-2025-05-25-6th-event-the-new-frontier-day2"
   },
   "event_patches": {
+    "eventernote-2027-03-13": {
+      "kind": "concert",
+      "series_id": "numbered-live",
+      "image": "/uma_tools/img/event-covers/numbered/7th.png",
+      "sources_add": [
+        {"kind": "official_announcement", "label": "Cygames 首尔公演公告", "url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html"}
+      ],
+      "session_patches": {
+        "eventernote-2027-03-13-session-1": {
+          "id_aliases": ["live-numbered-7th-event-4-session-1"],
+          "label": "DAY1",
+          "timezone": "Asia/Seoul",
+          "doors_time": "17:00",
+          "start_time": "18:00",
+          "time_source": "official_announcement",
+          "time_source_url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html",
+          "end_time_source_url": "https://www.eventernote.com/events/504010",
+          "schedule_note": "首尔当地时间（KST）"
+        }
+      }
+    },
+    "eventernote-2027-03-14": {
+      "kind": "concert",
+      "series_id": "numbered-live",
+      "image": "/uma_tools/img/event-covers/numbered/7th.png",
+      "sources_add": [
+        {"kind": "official_announcement", "label": "Cygames 首尔公演公告", "url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html"}
+      ],
+      "session_patches": {
+        "eventernote-2027-03-14-session-1": {
+          "id_aliases": ["live-numbered-7th-event-4-session-2"],
+          "label": "DAY2",
+          "timezone": "Asia/Seoul",
+          "doors_time": "17:00",
+          "start_time": "18:00",
+          "time_source": "official_announcement",
+          "time_source_url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html",
+          "end_time_source_url": "https://www.eventernote.com/events/504012",
+          "schedule_note": "首尔当地时间（KST）"
+        }
+      }
+    },
     "eventernote-2027-01-20": {
       "kind": "concert",
       "series_id": "numbered-live",
@@ -358,6 +400,7 @@
       ],
       "session_patches": {
         "eventernote-2027-01-20-session-1": {
+          "id_aliases": ["live-numbered-7th-event-3-session-1"],
           "date": "2027-01-19",
           "timezone": "Europe/London",
           "label": "DAY1",
@@ -386,6 +429,7 @@
       ],
       "session_patches": {
         "eventernote-2027-01-21-session-1": {
+          "id_aliases": ["live-numbered-7th-event-3-session-2"],
           "date": "2027-01-20",
           "timezone": "Europe/London",
           "label": "DAY2",
@@ -711,6 +755,7 @@
       }
     },
     "eventernote-2026-12-12": {
+      "title_aliases": ["WINNING LIVE 36 発売記念イベント"],
       "image": "https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/discography/LACA-25304_JK.jpg",
       "image_source": {
         "kind": "associated_release_cover",
@@ -1807,10 +1852,8 @@
       }
     },
     "live-numbered-7th-event-3": {
-      "cast_status": "announced_tba",
       "schedule_status": "announced_tba",
       "metadata_status": "complete",
-      "summary": "伦敦站已由官方宣布，日期、场馆与出演阵容尚未公布。",
       "sources_add": [
         {
           "kind": "official_event_site",
@@ -1820,10 +1863,8 @@
       ]
     },
     "live-numbered-7th-event-4": {
-      "cast_status": "announced_tba",
       "schedule_status": "announced_tba",
       "metadata_status": "complete",
-      "summary": "首尔站已由官方宣布，日期、场馆与出演阵容尚未公布。",
       "sources_add": [
         {
           "kind": "official_event_site",
@@ -3035,6 +3076,9 @@
     "live-other-2025-04-27-tv-vol-52": "paka-live-tv-052"
   },
   "event_source_ids": {
+    "https://www.eventernote.com/events/494410": "eventernote-2026-12-12",
+    "https://www.eventernote.com/events/504010": "eventernote-2027-03-13",
+    "https://www.eventernote.com/events/504012": "eventernote-2027-03-14",
     "https://www.eventernote.com/events/499847": "eventernote-2027-01-20",
     "https://www.eventernote.com/events/499848": "eventernote-2027-01-21"
   },

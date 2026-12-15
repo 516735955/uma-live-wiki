@@ -6044,10 +6044,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -6057,10 +6057,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -12647,7 +12647,8 @@
           "session_id": "eventernote-2026-12-12-session-1",
           "session_label": "本场",
           "evidence": [
-            "eventernote"
+            "eventernote",
+            "setlist_performer"
           ]
         },
         {
@@ -12901,6 +12902,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20",
             "live-numbered-6th-event-2025-05-24",
@@ -12912,7 +12914,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 7
+          "performances": 8
         },
         {
           "song_id": "song-blow-my-gale-0d9e0c78df",
@@ -12977,6 +12979,18 @@
           ],
           "version_ids": [
             "song-uma-in-america-b359c2cb83-v-b359c2cb83"
+          ],
+          "performances": 2
+        },
+        {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -13092,13 +13106,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
           "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
+            "eventernote-2026-12-12"
           ],
           "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -16639,10 +16653,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -16652,10 +16666,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -17326,10 +17340,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -17339,10 +17353,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -21983,10 +21997,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -21996,10 +22010,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -29286,10 +29300,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -29299,10 +29313,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -36823,10 +36837,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -36836,10 +36850,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -38497,10 +38511,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -38510,10 +38524,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -39632,10 +39646,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -39645,10 +39659,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -42289,10 +42303,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -42302,10 +42316,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -46489,10 +46503,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -46502,10 +46516,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -47919,7 +47933,8 @@
           "session_id": "eventernote-2026-12-12-session-1",
           "session_label": "本场",
           "evidence": [
-            "eventernote"
+            "eventernote",
+            "setlist_performer"
           ]
         },
         {
@@ -48073,6 +48088,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-cd-2026-08-15-winning-live-31",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20"
@@ -48080,7 +48096,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 3
+          "performances": 4
         },
         {
           "song_id": "song-voltage-cb8dbfb97b",
@@ -48091,6 +48107,18 @@
           ],
           "version_ids": [
             "song-voltage-cb8dbfb97b-v-cb8dbfb97b"
+          ],
+          "performances": 2
+        },
+        {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -48183,17 +48211,6 @@
           "performances": 1
         },
         {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
-          ],
-          "performances": 1
-        },
-        {
           "song_id": "song-winning-the-soul-7eddcf2b7f",
           "name": "winning the soul",
           "event_ids": [
@@ -48201,6 +48218,17 @@
           ],
           "version_ids": [
             "song-winning-the-soul-7eddcf2b7f-v-7eddcf2b7f"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         }
@@ -49257,7 +49285,8 @@
           "session_id": "eventernote-2026-12-12-session-1",
           "session_label": "本场",
           "evidence": [
-            "eventernote"
+            "eventernote",
+            "setlist_performer"
           ]
         },
         {
@@ -49844,6 +49873,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-numbered-7th-event-2026-06-20",
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
@@ -49865,7 +49895,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 19
+          "performances": 20
         },
         {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
@@ -50062,6 +50092,18 @@
           "performances": 2
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 2
+        },
+        {
           "song_id": "song-79f332ebdb",
           "name": "どどっと優勝！大感謝祭！！！",
           "event_ids": [
@@ -50195,17 +50237,6 @@
           "performances": 1
         },
         {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
-          ],
-          "performances": 1
-        },
-        {
           "song_id": "song-winning-the-soul-7eddcf2b7f",
           "name": "winning the soul",
           "event_ids": [
@@ -50257,6 +50288,17 @@
           ],
           "version_ids": [
             "song-a6384dba1c-v-a6384dba1c"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -51108,10 +51150,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -51121,10 +51163,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -55948,10 +55990,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -55961,10 +56003,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -58496,7 +58538,8 @@
           "session_id": "eventernote-2026-12-12-session-1",
           "session_label": "本场",
           "evidence": [
-            "eventernote"
+            "eventernote",
+            "setlist_performer"
           ]
         },
         {
@@ -58595,6 +58638,18 @@
       ],
       "performed_songs": [
         {
+          "song_id": "song-228f943b49",
+          "name": "うまぴょい伝説",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "eventernote-2026-11-07"
+          ],
+          "version_ids": [
+            "song-228f943b49-v-228f943b49"
+          ],
+          "performances": 2
+        },
+        {
           "song_id": "song-beyond-754159999d",
           "name": "Beyond",
           "event_ids": [
@@ -58606,13 +58661,35 @@
           "performances": 1
         },
         {
-          "song_id": "song-228f943b49",
-          "name": "うまぴょい伝説",
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
           "event_ids": [
-            "eventernote-2026-11-07"
+            "eventernote-2026-12-12"
           ],
           "version_ids": [
-            "song-228f943b49-v-228f943b49"
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-d375262b50",
+          "name": "胡蝶蘭は結ぶ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-d375262b50-v-d375262b50"
           ],
           "performances": 1
         }
@@ -58630,7 +58707,8 @@
           "session_id": "eventernote-2026-12-12-session-1",
           "session_label": "本场",
           "evidence": [
-            "eventernote"
+            "eventernote",
+            "setlist_performer"
           ]
         },
         {
@@ -58843,6 +58921,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-cd-2026-08-15-winning-live-31",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20"
@@ -58850,7 +58929,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 4
+          "performances": 5
         },
         {
           "song_id": "song-uma-in-america-b359c2cb83",
@@ -58877,6 +58956,18 @@
           "performances": 3
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 3
+        },
+        {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
           "name": "U.M.A. NEW WORLD!!",
           "event_ids": [
@@ -58884,17 +58975,6 @@
           ],
           "version_ids": [
             "song-u-m-a-new-world-ca9ae685ae-v-ca9ae685ae"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -58961,6 +59041,17 @@
           ],
           "version_ids": [
             "song-we-are-dreamers-77f071fc29-v-77f071fc29"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -63938,10 +64029,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -63951,10 +64042,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -66797,10 +66888,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -66810,10 +66901,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -66828,7 +66919,8 @@
           "session_id": "eventernote-2026-12-12-session-1",
           "session_label": "本场",
           "evidence": [
-            "eventernote"
+            "eventernote",
+            "setlist_performer"
           ]
         },
         {
@@ -67190,6 +67282,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-other-2026-08-02-tokyo-idol-festival-2026-day3",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20",
@@ -67200,7 +67293,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 8
+          "performances": 9
         },
         {
           "song_id": "song-legend-changer-fcb0cca1c5",
@@ -67255,6 +67348,18 @@
           "performances": 3
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 3
+        },
+        {
           "song_id": "song-shake-the-world-6a204b97d3",
           "name": "Shake The World!!",
           "event_ids": [
@@ -67273,17 +67378,6 @@
           ],
           "version_ids": [
             "song-u-m-a-new-world-ca9ae685ae-v-ca9ae685ae"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -67429,6 +67523,17 @@
           ],
           "version_ids": [
             "song-voltage-cb8dbfb97b-v-cb8dbfb97b"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -71125,10 +71230,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -71138,10 +71243,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -84598,10 +84703,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -84611,10 +84716,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -84629,7 +84734,8 @@
           "session_id": "eventernote-2026-12-12-session-1",
           "session_label": "本场",
           "evidence": [
-            "eventernote"
+            "eventernote",
+            "setlist_performer"
           ]
         },
         {
@@ -84881,6 +84987,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-numbered-6th-event-2025-10-18",
             "live-numbered-6th-event-2025-05-24",
             "live-twinkle-2024-09-01-twinkle-circle-day2",
@@ -84889,7 +84996,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 4
+          "performances": 5
         },
         {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
@@ -84976,6 +85083,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-e05b91c506",
           "name": "めにしゅき♡ラッシュっしゅ！",
           "event_ids": [
@@ -84983,6 +85101,17 @@
           ],
           "version_ids": [
             "song-e05b91c506-v-e05b91c506"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -85973,10 +86102,10 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场",
+          "session_label": "DAY2",
           "evidence": [
             "eventernote"
           ]
@@ -85986,10 +86115,10 @@
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场",
+          "session_label": "DAY1",
           "evidence": [
             "eventernote"
           ]
@@ -108538,20 +108667,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "official-special-20261017-re-dive",
@@ -160063,6 +160192,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20",
             "live-numbered-6th-event-2025-05-24",
@@ -160074,7 +160204,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 7
+          "performances": 8
         },
         {
           "song_id": "song-blow-my-gale-0d9e0c78df",
@@ -160139,6 +160269,18 @@
           ],
           "version_ids": [
             "song-uma-in-america-b359c2cb83-v-b359c2cb83"
+          ],
+          "performances": 2
+        },
+        {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -160254,13 +160396,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
           "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
+            "eventernote-2026-12-12"
           ],
           "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -160989,6 +161131,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-numbered-7th-event-2026-06-20",
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
@@ -161010,7 +161153,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 19
+          "performances": 20
         },
         {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
@@ -161207,6 +161350,18 @@
           "performances": 2
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 2
+        },
+        {
           "song_id": "song-79f332ebdb",
           "name": "どどっと優勝！大感謝祭！！！",
           "event_ids": [
@@ -161340,17 +161495,6 @@
           "performances": 1
         },
         {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
-          ],
-          "performances": 1
-        },
-        {
           "song_id": "song-winning-the-soul-7eddcf2b7f",
           "name": "winning the soul",
           "event_ids": [
@@ -161402,6 +161546,17 @@
           ],
           "version_ids": [
             "song-a6384dba1c-v-a6384dba1c"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -167993,20 +168148,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "paka-live-tv-prime-009",
@@ -168360,20 +168515,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "paka-live-tv-061",
@@ -173849,20 +174004,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "eventernote-2026-09-20-2",
@@ -174818,20 +174973,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "official-special-20260820-title-fdde93df2901",
@@ -175465,20 +175620,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "paka-live-tv-prime-009",
@@ -175927,20 +176082,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "paka-live-tv-prime-001",
@@ -176348,20 +176503,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "eventernote-2026-12-05",
@@ -178304,20 +178459,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "paka-live-tv-prime-007",
@@ -178609,20 +178764,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "pakatube-20261128-super-bunny-man",
@@ -179093,20 +179248,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "paka-live-tv-prime-009",
@@ -179625,20 +179780,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "eventernote-2026-12-12",
@@ -179888,6 +180043,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-numbered-6th-event-2025-10-18",
             "live-numbered-6th-event-2025-05-24",
             "live-twinkle-2024-09-01-twinkle-circle-day2",
@@ -179896,7 +180052,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 4
+          "performances": 5
         },
         {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
@@ -179983,6 +180139,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-e05b91c506",
           "name": "めにしゅき♡ラッシュっしゅ！",
           "event_ids": [
@@ -179990,6 +180157,17 @@
           ],
           "version_ids": [
             "song-e05b91c506-v-e05b91c506"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -180296,20 +180474,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "eventernote-2026-11-21",
@@ -181031,20 +181209,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "eventernote-2026-12-12",
@@ -181365,6 +181543,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-other-2026-08-02-tokyo-idol-festival-2026-day3",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20",
@@ -181375,7 +181554,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 8
+          "performances": 9
         },
         {
           "song_id": "song-legend-changer-fcb0cca1c5",
@@ -181430,6 +181609,18 @@
           "performances": 3
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 3
+        },
+        {
           "song_id": "song-shake-the-world-6a204b97d3",
           "name": "Shake The World!!",
           "event_ids": [
@@ -181448,17 +181639,6 @@
           ],
           "version_ids": [
             "song-u-m-a-new-world-ca9ae685ae-v-ca9ae685ae"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -181593,6 +181773,17 @@
           ],
           "version_ids": [
             "song-voltage-cb8dbfb97b-v-cb8dbfb97b"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -182036,20 +182227,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "live-other-2026-08-02-tokyo-idol-festival-2026-day3",
@@ -183058,20 +183249,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "eventernote-2026-12-05",
@@ -183541,20 +183732,20 @@
           "date": "2027-03-14",
           "end_date": "2027-03-14",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-14-session-1",
-          "session_label": "本场"
+          "session_label": "DAY2"
         },
         {
           "event_id": "eventernote-2027-03-13",
           "date": "2027-03-13",
           "end_date": "2027-03-13",
           "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
-          "kind": "onsite",
-          "series_id": "",
+          "kind": "concert",
+          "series_id": "numbered-live",
           "session_id": "eventernote-2027-03-13-session-1",
-          "session_label": "本场"
+          "session_label": "DAY1"
         },
         {
           "event_id": "paka-live-tv-prime-009",
@@ -184806,6 +184997,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-cd-2026-08-15-winning-live-31",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20"
@@ -184813,7 +185005,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 3
+          "performances": 4
         },
         {
           "song_id": "song-voltage-cb8dbfb97b",
@@ -184824,6 +185016,18 @@
           ],
           "version_ids": [
             "song-voltage-cb8dbfb97b-v-cb8dbfb97b"
+          ],
+          "performances": 2
+        },
+        {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -184916,17 +185120,6 @@
           "performances": 1
         },
         {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
-          ],
-          "performances": 1
-        },
-        {
           "song_id": "song-winning-the-soul-7eddcf2b7f",
           "name": "winning the soul",
           "event_ids": [
@@ -184934,6 +185127,17 @@
           ],
           "version_ids": [
             "song-winning-the-soul-7eddcf2b7f-v-7eddcf2b7f"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         }
@@ -185157,6 +185361,7 @@
           "song_id": "song-228f943b49",
           "name": "うまぴょい伝説",
           "event_ids": [
+            "eventernote-2026-12-12",
             "live-cd-2026-08-15-winning-live-31",
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
             "live-numbered-7th-event-2026-06-20"
@@ -185164,7 +185369,7 @@
           "version_ids": [
             "song-228f943b49-v-228f943b49"
           ],
-          "performances": 4
+          "performances": 5
         },
         {
           "song_id": "song-uma-in-america-b359c2cb83",
@@ -185191,6 +185396,18 @@
           "performances": 3
         },
         {
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "live-numbered-7th-event-2026-06-20"
+          ],
+          "version_ids": [
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 3
+        },
+        {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
           "name": "U.M.A. NEW WORLD!!",
           "event_ids": [
@@ -185198,17 +185415,6 @@
           ],
           "version_ids": [
             "song-u-m-a-new-world-ca9ae685ae-v-ca9ae685ae"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-you-aim-a-5686752029",
-          "name": "You! Aim! A!!",
-          "event_ids": [
-            "live-numbered-7th-event-2026-06-20"
-          ],
-          "version_ids": [
-            "song-you-aim-a-5686752029-v-5686752029"
           ],
           "performances": 2
         },
@@ -185275,6 +185481,17 @@
           ],
           "version_ids": [
             "song-we-are-dreamers-77f071fc29-v-77f071fc29"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
           ],
           "performances": 1
         },
@@ -187094,6 +187311,18 @@
       ],
       "performed_songs": [
         {
+          "song_id": "song-228f943b49",
+          "name": "うまぴょい伝説",
+          "event_ids": [
+            "eventernote-2026-12-12",
+            "eventernote-2026-11-07"
+          ],
+          "version_ids": [
+            "song-228f943b49-v-228f943b49"
+          ],
+          "performances": 2
+        },
+        {
           "song_id": "song-beyond-754159999d",
           "name": "Beyond",
           "event_ids": [
@@ -187105,13 +187334,35 @@
           "performances": 1
         },
         {
-          "song_id": "song-228f943b49",
-          "name": "うまぴょい伝説",
+          "song_id": "song-you-aim-a-5686752029",
+          "name": "You! Aim! A!!",
           "event_ids": [
-            "eventernote-2026-11-07"
+            "eventernote-2026-12-12"
           ],
           "version_ids": [
-            "song-228f943b49-v-228f943b49"
+            "song-you-aim-a-5686752029-v-5686752029"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-e74bdc4483",
+          "name": "ホメメテオ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-e74bdc4483-v-e74bdc4483"
+          ],
+          "performances": 1
+        },
+        {
+          "song_id": "song-d375262b50",
+          "name": "胡蝶蘭は結ぶ",
+          "event_ids": [
+            "eventernote-2026-12-12"
+          ],
+          "version_ids": [
+            "song-d375262b50-v-d375262b50"
           ],
           "performances": 1
         }
@@ -189648,6 +189899,6 @@
     }
   },
   "unresolved_cast": [],
-  "generated_at": "2026-12-14T08:40:32+00:00",
-  "build_id": "563a75ab995cec32ba68"
+  "generated_at": "2026-12-15T15:14:09+00:00",
+  "build_id": "a5eb2bb7ec86547fc87b"
 }

@@ -38,6 +38,16 @@ async function main() {
   assert(snapshot.creatorRows.length > 100, 'creator catalog is unexpectedly small');
   assert(snapshot.albumRows.length > 100, 'album catalog is unexpectedly small');
 
+  const release = (await store.event('eventernote-2026-12-12')).event;
+  assert(release.sessions.some(session => session.performances.some(row => row.song === 'You! Aim! A!!')));
+  const seoul = (await store.event('live-numbered-7th-event-4')).event;
+  const day2 = (await store.event('eventernote-2027-03-14')).event;
+  assert.strictEqual(day2.id, seoul.id);
+  assert.strictEqual(day2.requested_session_id, seoul.sessions[1].id);
+  assert(seoul.sessions[1].id_aliases.includes('live-numbered-7th-event-4-session-2'));
+  assert(seoul.sessions.every(day => day.cast.length && day.venue_id === seoul.venue_id));
+  assert((await store.venue(seoul.venue_id)).events.some(row => row.id === seoul.id));
+
   const eventList = await store.events(new URLSearchParams('page_size=5000'));
   assert.strictEqual(eventList.total, snapshot.eventRows.length);
   assert(eventList.items.every((event) => !event.cast && !event.sessions), 'event list leaked detail payloads');

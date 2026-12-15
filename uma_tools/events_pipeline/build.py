@@ -231,6 +231,9 @@ def home_statistics(catalog, songs, appearances, profiles):
     concerts = [event for event in events if event.get('kind') == 'concert' and event.get('schedule_status') != 'cancelled']
     event_ids = {event['id'] for event in events}
     grouped = set()
+    concert_ids = {event['id'] for event in concerts}
+    overviews = set()
+    performance_count = len(concerts)
     parent_count = 0
     for group in catalog.get('event_groups', []):
         if group.get('kind') not in {'competition', 'series_arc', 'onsite_group', 'release_event',
@@ -240,11 +243,15 @@ def home_statistics(catalog, songs, appearances, profiles):
                    for row in (group.get('members') or group.get('children') or [])]
         children = [key for key, role in members if key in event_ids and role != 'overview']
         if len(children) >= 2 and grouped.isdisjoint(children):
-            grouped.update(key for key, role in members if key in event_ids)
+            members_present = {key for key, role in members if key in event_ids}
+            grouped.update(members_present)
+            overviews.update(members_present.difference(children))
+            performance_count += int(bool(concert_ids.intersection(children))) - len(concert_ids & members_present)
             parent_count += 1
     return {
         'songs': songs['coverage']['songs'], 'albums': songs['coverage']['albums'],
-        'live': sum(max(1, sum(session.get('schedule_status') != 'cancelled' for session in event.get('sessions') or [])) for event in concerts),
-        'performances': len(concerts), 'characters': len(appearances.get('characters') or {}),
+        'live': sum(sum(session.get('schedule_status') != 'cancelled' for session in event.get('sessions') or [{}])
+                    for event in concerts if event['id'] not in overviews),
+        'performances': performance_count, 'characters': len(appearances.get('characters') or {}),
         'voiceActors': len(profiles.get('voice_actors') or []), 'events': len(events) - len(grouped) + parent_count,
     }

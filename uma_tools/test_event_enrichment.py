@@ -4,6 +4,19 @@ from events_pipeline.event_enrichment import apply_groupings, apply_news_images,
 
 
 class EventEnrichmentTests(unittest.TestCase):
+    def test_unassigned_numbered_tour_stop_requires_unique_days_and_same_city(self):
+        stop = {'id': 'stop', 'title': '首尔公演', 'title_ja': '7th EVENT WORLD TOUR「THE STAGE」-SEOUL',
+                'series_id': 'numbered-live', 'sessions': [{'label': 'DAY1'}, {'label': 'DAY2'}]}
+        days = [{'id': str(i), 'date': f'2027-03-{12+i}', 'sources': [{'kind': 'eventernote'}],
+                 'title': f'7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY{i}'} for i in [1, 2]]
+        rows, groups = apply_groupings([stop, *days], {})
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(rows[0]['group_role'], 'overview')
+        self.assertEqual([row['series_id'] for row in rows], ['numbered-live'] * 3)
+        for invalid in [dict(days[1], title=days[1]['title'].replace('SEOUL', 'LONDON')),
+                        dict(days[1], title=days[0]['title'])]:
+            self.assertFalse(apply_groupings([stop, days[0], invalid], {})[1])
+
     def test_known_publication_clocks_survive_an_empty_metadata_cache_rebuild(self):
         import tempfile
         from pathlib import Path
@@ -80,6 +93,29 @@ class EventEnrichmentTests(unittest.TestCase):
         self.assertEqual(enriched[0]["venue_raw"], "横浜アリーナ")
         self.assertEqual(enriched[0]["venue_id"], "yokohama")
         self.assertEqual(apply_venues(enriched, {"venues": [{"id": "yokohama", "raw": "横浜アリーナ", "display": "横滨体育馆", "aliases": ["横滨体育馆"]}]})[0]['venue_raw'], '横浜アリーナ')
+
+    def test_unregistered_eventernote_place_gets_stable_clickable_identity(self):
+        enriched = apply_venues([{
+            'id': 'e',
+            'venue': 'A newly announced hall',
+            'venue_link': 'https://www.eventernote.com/places/123456',
+        }], {'venues': []})
+        row = enriched[0]
+        self.assertEqual(row['venue_id'], 'venue-eventernote-123456')
+        self.assertEqual(row['venue'], 'A newly announced hall')
+        self.assertEqual(row['venue_aliases'], ['A newly announced hall'])
+        self.assertEqual(row['venue_sources'][0]['url'], 'https://www.eventernote.com/places/123456')
+
+    def test_eventernote_place_id_wins_over_same_named_curated_venue(self):
+        enriched = apply_venues([{
+            'id': 'e',
+            'venue': 'Shared Hall',
+            'venue_link': 'https://www.eventernote.com/places/222',
+        }], {'venues': [{
+            'id': 'curated-shared-hall', 'raw': 'Shared Hall', 'display': 'Shared Hall',
+            'sources': [{'kind': 'venue_directory', 'url': 'https://www.eventernote.com/places/111'}],
+        }]})
+        self.assertEqual(enriched[0]['venue_id'], 'venue-eventernote-222')
 
     def test_channels_and_regions_are_not_physical_venues(self):
         for status in ('channel', 'region_placeholder'):

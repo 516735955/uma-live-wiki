@@ -1473,6 +1473,24 @@
     }
    ],
    "updated": "2026-11-09"
+  },
+  "venue-korea-university-hwajeong-tiger-dome": {
+   "address": "02841 서울특별시 성북구 개운사2길 48 고려대학교 화정체육관",
+   "address_source": "official",
+   "official_url": "https://kuhj.korea.ac.kr/kuhj/about/intro.do",
+   "access": "首尔特别市城北区开运寺 2 街 48 号，高丽大学校内。",
+   "description_en": "Hwajeong Gymnasium (Hwajeong Tiger Dome) is a multi-purpose indoor arena at Korea University's Seoul campus.",
+   "sources": [
+    {
+     "kind": "official",
+     "url": "https://kuhj.korea.ac.kr/kuhj/about/intro.do"
+    },
+    {
+     "kind": "eventernote_place",
+     "url": "https://www.eventernote.com/places/10842"
+    }
+   ],
+   "updated": "2026-12-15"
   }
  }
 }

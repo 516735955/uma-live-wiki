@@ -261,11 +261,11 @@ def attach_eventernote(events: list[dict[str, pipeline_common.Any]], eventernote
         if linked:
             eventernote_source = {"kind": "eventernote", "label": "Eventernote", "url": source.get("link") or ""}
             has_curated = any(s.get("kind") == "curated_live" for s in linked.get("sources") or [])
-            if has_curated:
-                linked["cast_status"] = "verified" if linked["cast"] else linked["cast_status"]
-            else:
+            curated_cast = has_curated and bool(linked["cast"])
+            if not curated_cast:
                 linked["cast"] = pipeline_identities.merge_cast_records([*linked["cast"], *cast])
-                linked["cast_status"] = "verified" if linked["cast"] else linked["cast_status"]
+            if linked["cast"]:
+                linked["cast_status"] = "verified"
             if not any(item.get('kind') == 'eventernote' and item.get('url') == source.get('link') for item in linked['sources']):
                 linked["sources"].append(eventernote_source)
             # Preserve the source-to-session relationship when a parent
@@ -284,12 +284,17 @@ def attach_eventernote(events: list[dict[str, pipeline_common.Any]], eventernote
                     session_sources.append(dict(eventernote_source))
                 if source.get("times") and not session.get("source_time_text"):
                     session["source_time_text"] = source["times"]
+                if not session.get('cast') and not curated_cast and cast:
+                    session['cast'] = cast
             current_image = str(linked.get("image") or "")
             source_image = str(source.get("img") or "")
             if not current_image or ("/event-covers/" in current_image and current_image.endswith(".svg")):
                 if source_image and "no_image" not in source_image:
                     linked["image"] = source_image
             linked["venue"] = linked.get("venue") or source.get("venue") or ""
+            if source.get("venue_link") and linked["venue"] == source.get("venue"):
+                linked["venue_link"] = source["venue_link"]
+                linked["_listed_venue"] = source["venue"]
             continue
         date = pipeline_text.first_date(source.get("date"))
         event_id = pipeline_text.unique_id(f"eventernote-{eventernote_id or date or 'undated'}", used)
@@ -298,6 +303,7 @@ def attach_eventernote(events: list[dict[str, pipeline_common.Any]], eventernote
             "kind": "onsite", "mode": "onsite",
             "series_id": title_series_id(source.get("title") or ""),
             "venue": source.get("venue") or "",
+            "venue_link": source.get("venue_link") or "", "_listed_venue": source.get("venue") or "",
             "cast_status": "verified" if cast else "pending", "cast": cast, "character_ids": [], "sessions": [], "media": [],
             "sources": [{"kind": "eventernote", "label": "Eventernote", "url": source.get("link") or ""}],
             # Eventernote's ``times`` is source evidence for the structured

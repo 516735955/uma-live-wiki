@@ -20,6 +20,7 @@ import unicodedata
 import urllib.request
 import urllib.error
 import zipfile
+from urllib.parse import quote
 from xml.etree.ElementTree import ParseError
 
 
@@ -30,6 +31,8 @@ SHEET_URL = (
     "https://docs.google.com/spreadsheets/d/"
     "1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/export?format=xlsx"
 )
+EXPORT = ROOT / "data/events/赛马娘LIVE歌单导出.csv"
+MIRROR = 'https://raw.githubusercontent.com/516735955/uma-live-wiki/main/data/events/' + quote(EXPORT.name)
 PUBLISHED_URLS = (
     'https://raw.githubusercontent.com/516735955/uma-live-wiki/main/data/live_cat_data.json',
     'https://cdn.jsdelivr.net/gh/516735955/uma-live-wiki@main/data/live_cat_data.json',
@@ -48,6 +51,10 @@ def normalized_title(value):
                           and not re.search(r'昼|夜|公演|DAY|部|限定', match.group(0), re.I) else match.group(0), title).strip()
     title = unicodedata.normalize('NFKC', title)
     title = re.sub(r'[【\[(]\s*(DAY\s*\d+)\s*[】\])]', r'\1', title, flags=re.I)
+    # Release listings include the franchise prefix. Retain the complete
+    # release number(s), event type and part when comparing the remaining title.
+    title = re.sub(r'^[『「]?\s*(?:ウマ娘\s*プリティーダービー|赛马娘\s*Pretty Derby)\s*[』」]?\s*'
+                   r'(?=(?:WINNING LIVE|STARTING GATE)\s*\d)', '', title, flags=re.I)
     return re.sub(r"\s+", "", title).casefold()
 
 
@@ -103,9 +110,9 @@ def canonical_match(block, events):
     volume = re.search(r'ぱかライブTV\s*Vol\.?\s*(\d+)', block['title'], re.I)
     if not volume or re.search(r'そこそこ|Prime|プライム', block['title'], re.I):
         matches = [event for event in events
-                   if any(normalized_title(title) == normalized_title(block['title'])
-                          for title in [event.get('title'), event.get('title_ja'), *event.get('title_aliases', [])] if title)
-                   and block['date'] in {event.get('date'), *(session.get('date') for session in event.get('sessions', []))}
+                   if block['date'] in {event.get('date'), *(session.get('date') for session in event.get('sessions', []))}
+                   and any(normalized_title(title) == normalized_title(block['title'])
+                           for title in [event.get('title'), event.get('title_ja'), *event.get('title_aliases', [])] if title)
                    and (not event.get('sessions') or any(
                        (session.get('date') or event.get('date')) == block['date']
                        and part_key(event.get('title_ja') or event.get('title'), session.get('label')) == part_key(block['title'])
@@ -150,6 +157,62 @@ def parse_sheet(data):
         return [block for block in blocks if block["songs"]]
     finally:
         workbook.close()
+
+
+def export_text(blocks):
+    output = io.StringIO(newline='')
+    writer = csv.writer(output, lineterminator='\n')
+    for block in blocks:
+        writer.writerow([block['date'], block['title'], '', ''])
+        for song in block['songs']:
+            prefix = 'M' + song['no'] + '. ' if song['no'] else ''
+            writer.writerow(['', '', prefix + song['name'], '、'.join(song['performers'])])
+    return output.getvalue()
+
+
+def checked_export(blocks, existing, *, mirror=False):
+    """Never replace a complete export with an empty tab or partial download."""
+    def key(block):
+        return block['date'], normalized_title(block['title'])
+
+    if not blocks or any(not row['date'] or not row['songs'] for row in blocks):
+        raise ValueError('empty or unrecognized setlist export')
+    incoming = {key(row): {**row, 'songs': list(row['songs'])} for row in blocks}
+    if len(incoming) != len(blocks):
+        raise ValueError('duplicate setlist identity')
+    if not mirror and len(blocks) < len(existing):
+        raise ValueError('sheet has fewer sessions than the accepted export')
+    for row in existing:
+        identity = key(row)
+        update = incoming.get(identity)
+        if not update:
+            if mirror:
+                incoming[identity] = row
+            continue
+        old, new = row['songs'], update['songs']
+        # A cached mirror may add credits or append songs but cannot retract
+        # a direct Google observation. A cut-off final row keeps its last cast.
+        if len(new) < len(old) and (mirror or new == old[:len(new)]):
+            incoming[identity] = row
+            continue
+        for index, (before, after) in enumerate(zip(old, new)):
+            if (before['no'], before['name']) != (after['no'], after['name']):
+                if mirror:
+                    incoming[identity] = row
+                    break
+                continue
+            if before['performers'] and (mirror or not after['performers']):
+                new[index] = before
+    if mirror:
+        return [incoming.pop(key(row)) for row in existing] + list(incoming.values())
+    return list(incoming.values())
+
+
+def download(url, timeout):
+    from knowledge_io import bounded_read
+    request = urllib.request.Request(url, headers={"User-Agent": "uma-live-wiki sheet-sync"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return bounded_read(response)
 
 
 def parse_worksheet(sheet):
@@ -434,38 +497,42 @@ def main():
     parser.add_argument("--live-cat", type=Path, default=LIVE_CAT)
     parser.add_argument("--report", type=Path, default=REPORT)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--recent", action="store_true", help="refresh the runtime CSV, using main when Google is unavailable")
+    parser.add_argument("--export-only", action="store_true", help="check the workbook against the CSV before loading other catalogs")
     parser.add_argument('--status', action='store_true', help='summarize actual catalog application without fetching sources')
     args = parser.parse_args()
     if args.status:
         print_status()
         return 0
-    catalog = json.loads(args.live_cat.read_text(encoding="utf-8"))
+    from knowledge_io import write_text
+    existing = parse_rows(csv.reader(io.StringIO(EXPORT.read_text(encoding='utf-8-sig')))) if EXPORT.exists() else []
     primary_available = True
     try:
-        if args.sheet_xlsx:
-            data = args.sheet_xlsx.read_bytes()
-        else:
-            request = urllib.request.Request(SHEET_URL, headers={"User-Agent": "uma-live-wiki sheet-sync"})
-            with urllib.request.urlopen(request, timeout=45) as response:
-                data = response.read()
+        data = args.sheet_xlsx.read_bytes() if args.sheet_xlsx else download(SHEET_URL, 8 if args.recent else 45)
         if not data.startswith(b"PK"):
             raise ValueError("Google sheet response is not an xlsx workbook")
-        blocks = parse_sheet(data)
-        if not blocks:
-            raise ValueError("Google sheet has no setlists; refusing to update curated data")
-        if args.save_workbook and not args.dry_run:
+        blocks = checked_export(parse_sheet(data), existing)
+    except (OSError, ValueError, zipfile.BadZipFile, ParseError, EOFError, KeyError) as error:
+        if args.sheet_xlsx or args.export_only:
+            raise
+        primary_available = False
+        if args.recent:
+            print('Google sheet unavailable:', type(error).__name__, flush=True)
+            text = download(MIRROR, 15).decode('utf-8-sig')
+            blocks = checked_export(parse_rows(csv.reader(io.StringIO(text), strict=True)), existing, mirror=True)
+    if args.recent or args.export_only:
+        if not args.dry_run and blocks != existing:
+            write_text(EXPORT, export_text(blocks))
+        if args.save_workbook and primary_available and not args.dry_run:
             args.save_workbook.write_bytes(data)
+        print('sheet-sync:', 'Google' if primary_available else 'github-main', len(blocks), 'sessions')
+        return 0
+    catalog = json.loads(args.live_cat.read_text(encoding="utf-8"))
+    if primary_available:
         if not args.dry_run:
-            import csv
-            # The checked-in Google export is the primary, portable setlist source.
-            output = io.StringIO(newline='')
-            writer = csv.writer(output, lineterminator='\n')
-            for block in blocks:
-                writer.writerow([block['date'], block['title'], '', ''])
-                for song in block['songs']:
-                    writer.writerow(['', '', 'M' + (song['no'] or '') + '. ' + song['name'], '、'.join(song['performers'])])
-            from knowledge_io import write_text
-            write_text(ROOT / 'data/events/赛马娘LIVE歌单导出.csv', output.getvalue())
+            if args.save_workbook:
+                args.save_workbook.write_bytes(data)
+            write_text(EXPORT, export_text(blocks))
         events_file = ROOT / 'data/events_data.json'
         events = json.loads(events_file.read_text(encoding='utf-8')).get('events', []) if events_file.exists() else []
         published_file = ROOT / 'data/events_catalog.json'
@@ -473,11 +540,8 @@ def main():
         added = attach_discovered_sessions(blocks, catalog, events, published)
         report = compare(blocks, catalog)
         report['filled'].extend(added)
-    except (OSError, ValueError, zipfile.BadZipFile, ParseError, EOFError):
-        if args.sheet_xlsx:
-            raise
+    else:
         report = fill_from_published_catalog(published_catalog(), catalog)
-        primary_available = False
         print('sheet-sync: using the existing GitHub published setlists', flush=True)
     if report["filled"] and not args.dry_run:
         write_json(args.live_cat, catalog)

@@ -2681,6 +2681,47 @@
         "height": 768,
         "path": "/uma_tools/img/venues/meitetsu-gifu.webp"
       }
+    },
+    "venue-korea-university-hwajeong-tiger-dome": {
+      "google_maps": {
+        "url": "https://www.google.com/maps/search/?api=1&query=37.59255%2C127.02490",
+        "place_name": "고려대학교 화정체육관",
+        "source_url": "https://mapcarta.com/W172672467",
+        "scope": "building"
+      },
+      "name_zh": "高丽大学化汀体育馆",
+      "name_original": "고려대학교 화정체육관",
+      "name_en": "Korea University Hwajeong Gymnasium",
+      "venue_type": "体育馆",
+      "description_zh": "化汀体育馆位于高丽大学首尔校区，2006 年 7 月竣工，又称 Hwajeong Tiger Dome。主馆可承办体育比赛和演唱会，另设副馆、健身中心及攀岩设施。",
+      "capacity_zh": ["看台 3,500 席，内场可设 1,500 席或容纳 3,000 人站立。实际容量依舞台布置而定。"],
+      "location": {
+        "lat": 37.59255,
+        "lng": 127.0249,
+        "source_url": "https://mapcarta.com/W172672467",
+        "scope": "building"
+      },
+      "access_zh": "首尔地铁 6 号线安岩站 1 号出口步行约 800 米，约需 12 分钟。",
+      "facts": {
+        "official_url": "https://kuhj.korea.ac.kr/kuhj/about/intro.do",
+        "access_url": "https://kuhj.korea.ac.kr/kuhj/about/location.do",
+        "capacity_source": "https://kuhj.korea.ac.kr/kuhj/facility/main.do",
+        "address": "02841 서울특별시 성북구 개운사2길 48 고려대학교 화정체육관"
+      },
+      "photo": {
+        "path": "/uma_tools/img/venues/hwajeong-tiger-dome.webp",
+        "source_url": "https://kuhj.korea.ac.kr/kuhj/facility/out.do",
+        "original_url": "https://kuhj.korea.ac.kr/_res/kuhj/img/facility/img_faci_out01.jpg",
+        "width": 1280,
+        "height": 753
+      },
+      "search_aliases": [
+        "Hwajeong Tiger Dome",
+        "Korea University Tiger Dome",
+        "고려대학교 화정체육관",
+        "화정체육관",
+        "高丽大学化汀体育馆"
+      ]
     }
   }
 }

@@ -3,7 +3,7 @@
 import copy
 import unittest
 
-from auto_setlists import compare, fill_from_published_catalog, song_table, attach_discovered_sessions, parse_sheet
+from auto_setlists import canonical_match, checked_export, compare, fill_from_published_catalog, song_table, attach_discovered_sessions, parse_sheet
 
 
 CAST = '<div class="cast-line">Machico（东海帝王）、大橋彩香（伏特加）</div>'
@@ -95,6 +95,40 @@ class SheetPublicationTests(unittest.TestCase):
         self.assertIn('guest-performer', table)
         self.assertNotIn('东海帝王', table)
         self.assertEqual(attach_discovered_sessions([block], {}, [event, dict(event)]), [])
+
+    def test_release_event_prefix_and_sheet_short_title_match(self):
+        block = {
+            'title': 'WINNING LIVE 36 発売記念イベント@新宿住友ホール(東京・新宿区)',
+            'date': '2026-12-12',
+            'songs': [{'name': 'You! Aim! A!!', 'no': '1', 'performers': ['Machico']}],
+        }
+        event = {
+            'title': '『ウマ娘 プリティーダービー』WINNING LIVE 36発売記念イベント',
+            'date': '2026-12-12',
+            'link': 'https://www.eventernote.com/events/494410',
+            'actors': [{'name': 'Machico'}],
+        }
+        self.assertIs(canonical_match(block, [event]), event)
+        self.assertIsNone(canonical_match(block, [event, dict(event)]))
+        self.assertIsNone(canonical_match(block, [{**event, 'title': event['title'].replace('36', '37')}]))
+        self.assertIsNone(canonical_match(block, [{**event, 'date': '2026-12-13'}]))
+        source = {}
+        self.assertEqual(len(attach_discovered_sessions([block], source, [event])), 1)
+        self.assertEqual(source['other']['groups'][0]['subs'][0]['days'][0]['table'].count('You! Aim! A!!'), 1)
+
+    def test_mirror_cannot_remove_local_sessions_or_revert_cast(self):
+        local = sheet()[0]
+        stale = copy.deepcopy(local)
+        stale['songs'][0]['performers'] = ['old']
+        other = dict(local, date='2026-12-24')
+        self.assertEqual(checked_export([stale, other], [local], mirror=True), [local, other])
+        incomplete = copy.deepcopy(local)
+        incomplete['songs'][0]['performers'] = []
+        self.assertEqual(checked_export([incomplete], [local]), [local])
+        self.assertEqual(checked_export([local], [incomplete], mirror=True), [local])
+        for invalid in [[], [stale, stale], [dict(local, songs=[])]]:
+            with self.assertRaises(ValueError):
+                checked_export(invalid, [local])
 
     def test_all_data_tabs_are_parsed(self):
         import io

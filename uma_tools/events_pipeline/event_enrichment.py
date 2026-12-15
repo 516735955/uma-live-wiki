@@ -67,13 +67,44 @@ def _read(path):
     return common.read_json(path)
 
 
+def tour_groups(events, groups):
+    """Match announced stops to dated DAY listings of the same numbered tour."""
+    assigned = {member.get('event_id') for group in groups for member in group.get('members', [])}
+    stops = common.defaultdict(list)
+    days = common.defaultdict(list)
+    for event in events:
+        if event['id'] in assigned:
+            continue
+        title = common.unicodedata.normalize('NFKC', event.get('title_ja') or event.get('title') or '').strip()
+        match = common.re.search(r'(\d+(?:st|nd|rd|th)\s+EVENT\s+WORLD TOUR\s*'
+                                 r'[「“"]([^」”"]+)[」”"])\s*(?:[-–—]|in\s+)\s*'
+                                 r'([a-z ]+?)(?:\s+DAY\s*(\d+))?$', title, common.re.I)
+        if not match:
+            continue
+        key = (match[1].split()[0].lower(), match[2].strip().lower(), match[3].strip().lower())
+        if not match[4] and event.get('series_id') == 'numbered-live' and not event.get('date'):
+            stops[key].append(event)
+        elif match[4] and event.get('date') and any(s.get('kind') == 'eventernote' for s in event.get('sources', [])):
+            days[key].append((int(match[4]), event))
+    for key, rows in days.items():
+        if len(stops[key]) != 1 or len(rows) < 2 or len({n for n, _ in rows}) != len(rows):
+            continue
+        stop = stops[key][0]
+        if stop.get('cast') or any(session.get('setlist_source') or session.get('cast') or session.get('performances')
+                                   for session in stop.get('sessions', [])):
+            continue
+        yield {'id': stop['id'] + '-tour', 'title': stop['title'], 'title_ja': stop['title'],
+               'kind': 'onsite_group', 'members': [{'event_id': stop['id'], 'role': 'overview'},
+                   *[{'event_id': row['id'], 'label': f'DAY{day}'} for day, row in sorted(rows)]]}
+
+
 def apply_groupings(events: list[dict], document: dict | None = None) -> tuple[list[dict], list[dict]]:
     """Attach validated editorial group metadata without changing event IDs."""
     document = document if document is not None else _read(GROUPINGS_FILE)
     groups = document.get("groups") or []
     by_event: dict[str, list[tuple[dict, dict]]] = {}
     output_groups: list[dict] = []
-    for group in groups:
+    for group in [*groups, *tour_groups(events, groups)]:
         group_id = str(group.get("id") or "").strip()
         members = group.get("members") or []
         if not group_id or not members:
@@ -151,6 +182,12 @@ def apply_groupings(events: list[dict], document: dict | None = None) -> tuple[l
         memberships = by_event.get(str(event.get("id") or ""), [])
         if memberships:
             group, member = memberships[0]
+            overview = next((known_by_id.get(m['event_id']) for m in group['members']
+                             if m.get('role') == 'overview'), None)
+            if group.get('kind') == 'onsite_group' and overview and overview.get('series_id') == 'numbered-live':
+                row.update(series_id='numbered-live', kind='concert')
+                if overview.get('image') and 'eventernote.s3.amazonaws.com/' in str(row.get('image')):
+                    row['image'] = overview['image']
             row["group_id"] = group["id"]
             row["group_ids"] = [item[0]["id"] for item in memberships]
             row["group_role"] = member["role"]
@@ -200,16 +237,38 @@ def apply_groupings(events: list[dict], document: dict | None = None) -> tuple[l
 
 
 def apply_venues(events: list[dict], document: dict | None = None) -> list[dict]:
-    """Add a stable venue key and display aliases; preserve raw venue text."""
+    """Keep reviewed locations and use the directory ID for new physical venues."""
     document = document if document is not None else _read(VENUES_FILE)
-    by_raw = {str(alias): item for item in document.get("venues") or []
-              for alias in [item.get("raw"), *(item.get("aliases") or [])] if alias}
-    by_raw.update({item['raw']: item for item in document.get('venues') or [] if item.get('raw')})
+    venues = document.get('venues') or []
+    by_raw = {alias: item for item in venues for alias in item.get('aliases', []) if alias}
+    by_raw.update({item['raw']: item for item in venues if item.get('raw')})
+    def place_url(link):
+        match = common.re.fullmatch(r'https?://(?:www\.)?eventernote\.com/places/(\d+)/?', link or '')
+        return 'https://www.eventernote.com/places/' + match[1] if match else ''
+
+    by_link = {link: item for item in venues for source in item.get('sources', [])
+               if isinstance(source, dict) and (link := place_url(source.get('url')))}
+    def resolve(raw, link):
+        known = by_raw.get(raw)
+        link = place_url(link)
+        if not link or not raw or raw.startswith('!_') or raw in {'未定', '未詳', '不明', 'オンライン', 'オンライン配信'}:
+            return known
+        if known and (known.get('normalization_status') in {'channel', 'region_placeholder'}
+                      or not any(isinstance(source, dict) and place_url(source.get('url'))
+                                 for source in known.get('sources', []))):
+            return known
+        return by_link.get(link) or {
+            'id': 'venue-eventernote-' + link.rsplit('/', 1)[1], 'display': raw,
+            'name_ja': raw, 'sources': [{'kind': 'venue_directory', 'url': link}],
+        }
+
     output = []
     for event in events:
         row = dict(event)
-        raw = str(event.get("venue_raw") or event.get("venue") or "")
-        item = by_raw.get(raw)
+        raw = str(event.get('venue_raw') or event.get('venue') or '')
+        link = row.pop('venue_link', '')
+        # A manual correction may identify a specific hall inside the listed complex.
+        item = resolve(raw, link if row.pop('_listed_venue', raw) == raw else '')
         if item:
             row["venue_raw"] = raw
             row["venue_id"] = "" if item.get("normalization_status") in {"channel", "region_placeholder"} else str(item.get("id") or "")
@@ -229,7 +288,8 @@ def apply_venues(events: list[dict], document: dict | None = None) -> list[dict]
                     break
         sessions = []
         for session in row.get("sessions") or []:
-            place = by_raw.get(str(session.get("venue_raw") or session.get("venue") or ""))
+            session_raw = str(session.get("venue_raw") or session.get("venue") or "")
+            place = item if session_raw == raw and not session.get('venue_link') else resolve(session_raw, session.get('venue_link'))
             if not place or "venue_id" in session:
                 sessions.append(session)
                 continue

@@ -768,17 +768,18 @@ class CatalogStore {
       return value;
     }
     const store = await this.get();
-    const events = store.eventsDoc.events || [];
+    const events = store.eventRows.map(row => row.data);
     const liveEvents = events.filter((event) => event.kind === 'concert' && event.schedule_status !== 'cancelled');
     const today = businessDate.today();
-    const nextEvent = nextUpcomingEvent(store.eventRows.map(row => row.data), today);
+    const nextEvent = nextUpcomingEvent(events, today);
     return {
       build_id: store.buildId,
       business_date: today,
       stats: {
         songs: store.songsDoc.coverage.songs,
         albums: store.songsDoc.coverage.albums,
-        live: liveEvents.reduce((total, event) => total + Math.max(1, (event.sessions || []).length), 0),
+        live: liveEvents.reduce((total, event) => total + (event.sessions?.length
+          ? event.sessions.filter(session => session.schedule_status !== 'cancelled').length : 1), 0),
         performances: liveEvents.length,
         characters: Object.keys(store.appearancesDoc.characters || {}).length,
         voiceActors: (store.voicesDoc.voice_actors || []).length,
@@ -886,7 +887,13 @@ class CatalogStore {
     if (!event) return null;
     const aliasedSession = event.event_session_aliases?.[String(id)];
     const requested = store.parentForChild.get(event.id);
-    if (requested) event = { ...requested.parent, requested_session_id: requested.session_id };
+    if (requested) {
+      const legacyIndex = legacy && event.series_id === 'numbered-live' && event.group_role === 'overview'
+        ? Number(legacy.match(/\/(\d+)$/)?.[1]) : -1;
+      const oldId = event.sessions?.[legacyIndex]?.id;
+      const unit = oldId && requested.parent.sessions.find(session => session.id_aliases?.includes(oldId));
+      event = { ...requested.parent, requested_session_id: unit?.id || requested.session_id };
+    }
     if (aliasedSession) event = { ...event, requested_session_id: aliasedSession };
     const versionsBySong = new Map();
     (event.sessions || []).forEach((session) => (session.performances || []).forEach((performance) => {

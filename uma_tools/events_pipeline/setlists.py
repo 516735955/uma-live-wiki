@@ -193,8 +193,8 @@ def apply_sheet(events, blocks, identities, eventernote=None, report=None):
         names = list(dict.fromkeys(name for song in block['songs'] if clean_song(song['name']) for name in song['performers'] if not ALL_CAST.fullmatch(name)))
         known_cast = session.get('cast') or (event.get('cast') if len(event.get('sessions', [])) == 1 else []) or []
         full_names = list(names)
-        source_urls = {source.get('url') for source in event.get('sources', [])}
-        legacy_urls = {event.get('legacy_url'), *event.get('legacy_aliases', [])}
+        source_urls = {source['url'] for source in event.get('sources', []) if source.get('url')}
+        legacy_urls = {url for url in [event.get('legacy_url'), *event.get('legacy_aliases', [])] if url}
         for row in (eventernote or {}).get('events', []):
             if str(row.get('date', ''))[:10] != block['date'] or not (
                     row.get('link') in source_urls or row.get('live') in legacy_urls):

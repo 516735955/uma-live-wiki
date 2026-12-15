@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T08:40:32+00:00",
+  "generated_at": "2026-12-15T15:14:09+00:00",
   "source_integrity": {
     "live_data.json": {
       "sha256": "c64b4e4dc1a06a8fd32088f18912ee0cd828b0c737e1fdfcab18dd7fdfb6e559",
@@ -14,9 +14,9 @@
   "coverage": {
     "events": 526,
     "by_kind": {
-      "concert": 49,
+      "concert": 51,
       "official_program": 274,
-      "onsite": 203
+      "onsite": 201
     },
     "by_mode": {
       "online": 275,
@@ -26,15 +26,8 @@
     "unresolved_cast_names": 0,
     "google_setlists": {
       "blocks": 159,
-      "applied": 158,
-      "review": [
-        {
-          "title": "WINNING LIVE 36 発売記念イベント@新宿住友ホール(東京・新宿区)",
-          "date": "2026-12-12",
-          "reason": "event_not_found",
-          "matches": 0
-        }
-      ]
+      "applied": 159,
+      "review": []
     }
   },
   "series": [
@@ -513,6 +506,12 @@
       "source_identity": {},
       "members": [
         {
+          "event_id": "live-numbered-7th-event-3",
+          "role": "overview",
+          "label": "公演概览（官方主记录）",
+          "source_urls": []
+        },
+        {
           "event_id": "eventernote-2027-01-20",
           "role": "child",
           "label": "DAY1",
@@ -527,6 +526,13 @@
       ],
       "missing_event_ids": [],
       "children": [
+        {
+          "event_id": "live-numbered-7th-event-3",
+          "label": "公演概览（官方主记录）",
+          "date": "",
+          "date_end": "",
+          "image": "/uma_tools/img/event-covers/numbered/7th.png"
+        },
         {
           "event_id": "eventernote-2027-01-20",
           "label": "DAY1",
@@ -544,6 +550,66 @@
       ],
       "date_start": "2027-01-19",
       "date_end": "2027-01-20",
+      "image": "/uma_tools/img/event-covers/numbered/7th.png",
+      "image_strategy": "default_session"
+    },
+    {
+      "id": "live-numbered-7th-event-2027-03-13",
+      "kind": "onsite_group",
+      "title": "7th EVENT THE STAGE 首尔公演",
+      "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL",
+      "summary": "首尔公演于2027年3月13日、14日在高丽大学化汀体育馆举行，两日由同一阵容出演。",
+      "source_urls": [
+        "https://prtimes.jp/main/html/rd/p/000001342.000005593.html",
+        "https://ts7th.umamusume.jp/ja/seoul/"
+      ],
+      "source_identity": {},
+      "members": [
+        {
+          "event_id": "live-numbered-7th-event-4",
+          "role": "overview",
+          "label": "公演概览（官方主记录）",
+          "source_urls": []
+        },
+        {
+          "event_id": "eventernote-2027-03-13",
+          "role": "child",
+          "label": "DAY1",
+          "source_urls": []
+        },
+        {
+          "event_id": "eventernote-2027-03-14",
+          "role": "child",
+          "label": "DAY2",
+          "source_urls": []
+        }
+      ],
+      "missing_event_ids": [],
+      "children": [
+        {
+          "event_id": "live-numbered-7th-event-4",
+          "label": "公演概览（官方主记录）",
+          "date": "",
+          "date_end": "",
+          "image": "/uma_tools/img/event-covers/numbered/7th.png"
+        },
+        {
+          "event_id": "eventernote-2027-03-13",
+          "label": "DAY1",
+          "date": "2027-03-13",
+          "date_end": "2027-03-13",
+          "image": "/uma_tools/img/event-covers/numbered/7th.png"
+        },
+        {
+          "event_id": "eventernote-2027-03-14",
+          "label": "DAY2",
+          "date": "2027-03-14",
+          "date_end": "2027-03-14",
+          "image": "/uma_tools/img/event-covers/numbered/7th.png"
+        }
+      ],
+      "date_start": "2027-03-13",
+      "date_end": "2027-03-14",
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "image_strategy": "default_session"
     },
@@ -2839,10 +2905,10 @@
       "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
       "date": "2027-03-14",
       "end_date": "2027-03-14",
-      "kind": "onsite",
+      "kind": "concert",
       "mode": "onsite",
-      "series_id": "",
-      "venue": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+      "series_id": "numbered-live",
+      "venue": "高丽大学化汀体育馆",
       "cast_status": "verified",
       "cast": [
         {
@@ -3122,7 +3188,7 @@
       "sessions": [
         {
           "id": "eventernote-2027-03-14-session-1",
-          "label": "本场",
+          "label": "DAY2",
           "date": "2027-03-14",
           "songs": [],
           "character_ids": [],
@@ -3401,14 +3467,20 @@
             }
           ],
           "setlist_status": "none",
+          "id_aliases": [
+            "live-numbered-7th-event-4-session-2"
+          ],
+          "timezone": "Asia/Seoul",
           "doors_time": "17:00",
           "start_time": "18:00",
+          "time_source": "official_announcement",
+          "time_source_url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html",
+          "end_time_source_url": "https://www.eventernote.com/events/504012",
+          "schedule_note": "首尔当地时间（KST）",
           "end_time": "21:00",
           "end_time_estimated": true,
-          "time_source": "eventernote",
           "time_precision": "minute",
-          "source_time_text": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2    開場 17:00 開演 18:00 終演 21:00 開場 17:00 開演 18:00 終演 21:00",
-          "time_source_url": "https://www.eventernote.com/events/504012"
+          "source_time_text": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2    開場 17:00 開演 18:00 終演 21:00 開場 17:00 開演 18:00 終演 21:00"
         }
       ],
       "media": [],
@@ -3417,10 +3489,15 @@
           "kind": "eventernote",
           "label": "Eventernote",
           "url": "https://www.eventernote.com/events/504012"
+        },
+        {
+          "kind": "official_announcement",
+          "label": "Cygames 首尔公演公告",
+          "url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html"
         }
       ],
       "legacy_url": "",
-      "image": "https://eventernote.s3.amazonaws.com/images/events/504012_s.jpg",
+      "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
       "source_time_text": "開場 17:00 開演 18:00 終演 21:00",
       "title_aliases": [
@@ -3429,7 +3506,42 @@
       "id_aliases": [],
       "legacy_aliases": [],
       "setlist_status": "none",
-      "time_source": "eventernote",
+      "group_id": "live-numbered-7th-event-2027-03-13",
+      "group_ids": [
+        "live-numbered-7th-event-2027-03-13"
+      ],
+      "group_role": "child",
+      "group_label": "DAY2",
+      "group_date_start": "",
+      "group_date_end": "",
+      "venue_raw": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+      "venue_id": "venue-korea-university-hwajeong-tiger-dome",
+      "venue_zh": "高丽大学化汀体育馆",
+      "venue_ja": "高麗大学校 化汀(ファジョン)体育館",
+      "venue_city": "首尔",
+      "venue_country": "韩国",
+      "venue_aliases": [
+        "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+        "高麗大学校 化汀(ファジョン)体育館",
+        "高麗大学校 化汀体育館",
+        "KOREA UNIVERSITY, HWA-JEONG TIGER DOME",
+        "Korea University Hwajeong Gymnasium",
+        "Korea University Tiger Dome",
+        "고려대학교 화정체육관",
+        "화정체육관",
+        "高丽大学化汀体育馆"
+      ],
+      "venue_sources": [
+        {
+          "kind": "venue_directory",
+          "url": "https://www.eventernote.com/places/10842"
+        },
+        {
+          "kind": "official",
+          "url": "https://kuhj.korea.ac.kr/kuhj/about/intro.do"
+        }
+      ],
+      "time_source": "official_announcement",
       "time_precision": "minute",
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY2",
       "summary_ja": "",
@@ -3441,10 +3553,10 @@
       "title": "7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
       "date": "2027-03-13",
       "end_date": "2027-03-13",
-      "kind": "onsite",
+      "kind": "concert",
       "mode": "onsite",
-      "series_id": "",
-      "venue": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+      "series_id": "numbered-live",
+      "venue": "高丽大学化汀体育馆",
       "cast_status": "verified",
       "cast": [
         {
@@ -3724,7 +3836,7 @@
       "sessions": [
         {
           "id": "eventernote-2027-03-13-session-1",
-          "label": "本场",
+          "label": "DAY1",
           "date": "2027-03-13",
           "songs": [],
           "character_ids": [],
@@ -4003,14 +4115,20 @@
             }
           ],
           "setlist_status": "none",
+          "id_aliases": [
+            "live-numbered-7th-event-4-session-1"
+          ],
+          "timezone": "Asia/Seoul",
           "doors_time": "17:00",
           "start_time": "18:00",
+          "time_source": "official_announcement",
+          "time_source_url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html",
+          "end_time_source_url": "https://www.eventernote.com/events/504010",
+          "schedule_note": "首尔当地时间（KST）",
           "end_time": "21:00",
           "end_time_estimated": true,
-          "time_source": "eventernote",
           "time_precision": "minute",
-          "source_time_text": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1    開場 17:00 開演 18:00 終演 21:00 開場 17:00 開演 18:00 終演 21:00",
-          "time_source_url": "https://www.eventernote.com/events/504010"
+          "source_time_text": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1    開場 17:00 開演 18:00 終演 21:00 開場 17:00 開演 18:00 終演 21:00"
         }
       ],
       "media": [],
@@ -4019,10 +4137,15 @@
           "kind": "eventernote",
           "label": "Eventernote",
           "url": "https://www.eventernote.com/events/504010"
+        },
+        {
+          "kind": "official_announcement",
+          "label": "Cygames 首尔公演公告",
+          "url": "https://prtimes.jp/main/html/rd/p/000001342.000005593.html"
         }
       ],
       "legacy_url": "",
-      "image": "https://eventernote.s3.amazonaws.com/images/events/504010_s.jpg",
+      "image": "/uma_tools/img/event-covers/numbered/7th.png",
       "summary": "",
       "source_time_text": "開場 17:00 開演 18:00 終演 21:00",
       "title_aliases": [
@@ -4031,7 +4154,42 @@
       "id_aliases": [],
       "legacy_aliases": [],
       "setlist_status": "none",
-      "time_source": "eventernote",
+      "group_id": "live-numbered-7th-event-2027-03-13",
+      "group_ids": [
+        "live-numbered-7th-event-2027-03-13"
+      ],
+      "group_role": "child",
+      "group_label": "DAY1",
+      "group_date_start": "",
+      "group_date_end": "",
+      "venue_raw": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+      "venue_id": "venue-korea-university-hwajeong-tiger-dome",
+      "venue_zh": "高丽大学化汀体育馆",
+      "venue_ja": "高麗大学校 化汀(ファジョン)体育館",
+      "venue_city": "首尔",
+      "venue_country": "韩国",
+      "venue_aliases": [
+        "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+        "高麗大学校 化汀(ファジョン)体育館",
+        "高麗大学校 化汀体育館",
+        "KOREA UNIVERSITY, HWA-JEONG TIGER DOME",
+        "Korea University Hwajeong Gymnasium",
+        "Korea University Tiger Dome",
+        "고려대학교 화정체육관",
+        "화정체육관",
+        "高丽大学化汀体育馆"
+      ],
+      "venue_sources": [
+        {
+          "kind": "venue_directory",
+          "url": "https://www.eventernote.com/places/10842"
+        },
+        {
+          "kind": "official",
+          "url": "https://kuhj.korea.ac.kr/kuhj/about/intro.do"
+        }
+      ],
+      "time_source": "official_announcement",
       "time_precision": "minute",
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR “THE STAGE” in SEOUL DAY1",
       "summary_ja": "",
@@ -4789,6 +4947,9 @@
             }
           ],
           "setlist_status": "none",
+          "id_aliases": [
+            "live-numbered-7th-event-3-session-2"
+          ],
           "timezone": "Europe/London",
           "doors_time": "18:00",
           "start_time": "19:00",
@@ -5340,6 +5501,9 @@
             }
           ],
           "setlist_status": "none",
+          "id_aliases": [
+            "live-numbered-7th-event-3-session-1"
+          ],
           "timezone": "Europe/London",
           "doors_time": "18:00",
           "start_time": "19:00",
@@ -5859,6 +6023,10 @@
             {
               "kind": "eventernote",
               "url": "https://www.eventernote.com/events/494410"
+            },
+            {
+              "kind": "google_sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
             }
           ]
         },
@@ -5875,6 +6043,10 @@
             {
               "kind": "eventernote",
               "url": "https://www.eventernote.com/events/494410"
+            },
+            {
+              "kind": "google_sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
             }
           ]
         },
@@ -5891,6 +6063,10 @@
             {
               "kind": "eventernote",
               "url": "https://www.eventernote.com/events/494410"
+            },
+            {
+              "kind": "google_sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
             }
           ]
         },
@@ -5907,6 +6083,10 @@
             {
               "kind": "eventernote",
               "url": "https://www.eventernote.com/events/494410"
+            },
+            {
+              "kind": "google_sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
             }
           ]
         },
@@ -5923,6 +6103,10 @@
             {
               "kind": "eventernote",
               "url": "https://www.eventernote.com/events/494410"
+            },
+            {
+              "kind": "google_sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
             }
           ]
         },
@@ -5939,6 +6123,10 @@
             {
               "kind": "eventernote",
               "url": "https://www.eventernote.com/events/494410"
+            },
+            {
+              "kind": "google_sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
             }
           ]
         },
@@ -5955,6 +6143,10 @@
             {
               "kind": "eventernote",
               "url": "https://www.eventernote.com/events/494410"
+            },
+            {
+              "kind": "google_sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
             }
           ]
         }
@@ -5965,8 +6157,21 @@
           "id": "eventernote-2026-12-12-session-1",
           "label": "本场",
           "date": "2026-12-12",
-          "songs": [],
-          "character_ids": [],
+          "songs": [
+            "You! Aim! A!!",
+            "胡蝶蘭は結ぶ",
+            "ホメメテオ",
+            "うまぴょい伝説"
+          ],
+          "character_ids": [
+            "espoircity",
+            "symbolikriss",
+            "durandal",
+            "almondeye",
+            "kiseki",
+            "foreveryoung",
+            "phalaenopsis"
+          ],
           "cast": [
             {
               "voice_actor_id": "va-0020",
@@ -5981,6 +6186,10 @@
                 {
                   "kind": "eventernote",
                   "url": "https://www.eventernote.com/events/494410"
+                },
+                {
+                  "kind": "google_sheet",
+                  "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
                 }
               ]
             },
@@ -5997,6 +6206,10 @@
                 {
                   "kind": "eventernote",
                   "url": "https://www.eventernote.com/events/494410"
+                },
+                {
+                  "kind": "google_sheet",
+                  "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
                 }
               ]
             },
@@ -6013,6 +6226,10 @@
                 {
                   "kind": "eventernote",
                   "url": "https://www.eventernote.com/events/494410"
+                },
+                {
+                  "kind": "google_sheet",
+                  "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
                 }
               ]
             },
@@ -6029,6 +6246,10 @@
                 {
                   "kind": "eventernote",
                   "url": "https://www.eventernote.com/events/494410"
+                },
+                {
+                  "kind": "google_sheet",
+                  "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
                 }
               ]
             },
@@ -6045,6 +6266,10 @@
                 {
                   "kind": "eventernote",
                   "url": "https://www.eventernote.com/events/494410"
+                },
+                {
+                  "kind": "google_sheet",
+                  "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
                 }
               ]
             },
@@ -6061,6 +6286,10 @@
                 {
                   "kind": "eventernote",
                   "url": "https://www.eventernote.com/events/494410"
+                },
+                {
+                  "kind": "google_sheet",
+                  "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
                 }
               ]
             },
@@ -6077,11 +6306,123 @@
                 {
                   "kind": "eventernote",
                   "url": "https://www.eventernote.com/events/494410"
+                },
+                {
+                  "kind": "google_sheet",
+                  "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
                 }
               ]
             }
           ],
-          "setlist_status": "none",
+          "setlist_status": "verified",
+          "performances": [
+            {
+              "song": "You! Aim! A!!",
+              "setlist_no": "1",
+              "voice_actor_ids": [
+                "va-0020",
+                "va-0084",
+                "va-0086",
+                "va-0110",
+                "va-0111",
+                "va-0127",
+                "va-0163"
+              ],
+              "character_ids": [
+                "espoircity",
+                "symbolikriss",
+                "durandal",
+                "almondeye",
+                "kiseki",
+                "foreveryoung",
+                "phalaenopsis"
+              ],
+              "guest_performers": [],
+              "full_cast": false,
+              "song_id": "song-you-aim-a-5686752029",
+              "version_id": "song-you-aim-a-5686752029-v-5686752029",
+              "song_title": "You! Aim! A!!",
+              "id": "eventernote-2026-12-12-session-1:song-you-aim-a-5686752029-v-5686752029"
+            },
+            {
+              "song": "胡蝶蘭は結ぶ",
+              "setlist_no": "2",
+              "voice_actor_ids": [
+                "va-0110"
+              ],
+              "character_ids": [
+                "phalaenopsis"
+              ],
+              "guest_performers": [],
+              "full_cast": false,
+              "song_id": "song-d375262b50",
+              "version_id": "song-d375262b50-v-d375262b50",
+              "song_title": "胡蝶蘭は結ぶ",
+              "id": "eventernote-2026-12-12-session-1:song-d375262b50-v-d375262b50"
+            },
+            {
+              "song": "ホメメテオ",
+              "setlist_no": "3",
+              "voice_actor_ids": [
+                "va-0020",
+                "va-0084",
+                "va-0086",
+                "va-0110",
+                "va-0111",
+                "va-0127",
+                "va-0163"
+              ],
+              "character_ids": [
+                "espoircity",
+                "symbolikriss",
+                "durandal",
+                "almondeye",
+                "kiseki",
+                "foreveryoung",
+                "phalaenopsis"
+              ],
+              "guest_performers": [],
+              "full_cast": false,
+              "song_id": "song-e74bdc4483",
+              "version_id": "song-e74bdc4483-v-e74bdc4483",
+              "song_title": "ホメメテオ",
+              "id": "eventernote-2026-12-12-session-1:song-e74bdc4483-v-e74bdc4483"
+            },
+            {
+              "song": "うまぴょい伝説",
+              "setlist_no": "4",
+              "voice_actor_ids": [
+                "va-0020",
+                "va-0084",
+                "va-0086",
+                "va-0110",
+                "va-0111",
+                "va-0127",
+                "va-0163"
+              ],
+              "character_ids": [
+                "espoircity",
+                "symbolikriss",
+                "durandal",
+                "almondeye",
+                "kiseki",
+                "foreveryoung",
+                "phalaenopsis"
+              ],
+              "guest_performers": [],
+              "full_cast": false,
+              "song_id": "song-228f943b49",
+              "version_id": "song-228f943b49-v-228f943b49",
+              "song_title": "うまぴょい伝説",
+              "id": "eventernote-2026-12-12-session-1:song-228f943b49-v-228f943b49"
+            }
+          ],
+          "setlist_html": "<table class=\"setlist-table\">\n<thead><tr><th>#</th><th>曲名</th><th>出演者</th></tr></thead>\n<tbody>\n<tr><td class=\"setlist-no\">1</td><td class=\"setlist-song\">You! Aim! A!!</td><td class=\"setlist-perf\"><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/EspoirCity.png\" alt=\"希望之城\"><span class=\"perf-name\">希望之城</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/SymboliKrisS.png\" alt=\"吉兆\"><span class=\"perf-name\">吉兆</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/Durandal.png\" alt=\"多旺达\"><span class=\"perf-name\">多旺达</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/AlmondEye.png\" alt=\"杏目\"><span class=\"perf-name\">杏目</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/神业.png\" alt=\"神业\"><span class=\"perf-name\">神业</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/青春永驻.png\" alt=\"青春永驻\"><span class=\"perf-name\">青春永驻</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/phalaenopsis.png\" alt=\"蝴蝶兰\"><span class=\"perf-name\">蝴蝶兰</span></span></td></tr>\n<tr><td class=\"setlist-no\">2</td><td class=\"setlist-song\">胡蝶蘭は結ぶ</td><td class=\"setlist-perf\"><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/phalaenopsis.png\" alt=\"蝴蝶兰\"><span class=\"perf-name\">蝴蝶兰</span></span></td></tr>\n<tr><td class=\"setlist-no\">3</td><td class=\"setlist-song\">ホメメテオ</td><td class=\"setlist-perf\"><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/EspoirCity.png\" alt=\"希望之城\"><span class=\"perf-name\">希望之城</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/SymboliKrisS.png\" alt=\"吉兆\"><span class=\"perf-name\">吉兆</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/Durandal.png\" alt=\"多旺达\"><span class=\"perf-name\">多旺达</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/AlmondEye.png\" alt=\"杏目\"><span class=\"perf-name\">杏目</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/神业.png\" alt=\"神业\"><span class=\"perf-name\">神业</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/青春永驻.png\" alt=\"青春永驻\"><span class=\"perf-name\">青春永驻</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/phalaenopsis.png\" alt=\"蝴蝶兰\"><span class=\"perf-name\">蝴蝶兰</span></span></td></tr>\n<tr><td class=\"setlist-no\">4</td><td class=\"setlist-song\">うまぴょい伝説</td><td class=\"setlist-perf\"><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/EspoirCity.png\" alt=\"希望之城\"><span class=\"perf-name\">希望之城</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/SymboliKrisS.png\" alt=\"吉兆\"><span class=\"perf-name\">吉兆</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/Durandal.png\" alt=\"多旺达\"><span class=\"perf-name\">多旺达</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/AlmondEye.png\" alt=\"杏目\"><span class=\"perf-name\">杏目</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/神业.png\" alt=\"神业\"><span class=\"perf-name\">神业</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/青春永驻.png\" alt=\"青春永驻\"><span class=\"perf-name\">青春永驻</span></span><span class=\"perf-item\"><img class=\"char-avatar\" src=\"/uma_avatars/phalaenopsis.png\" alt=\"蝴蝶兰\"><span class=\"perf-name\">蝴蝶兰</span></span></td></tr>\n</tbody>\n</table>",
+          "setlist_source": {
+            "file": "data/events/赛马娘LIVE歌单导出.csv",
+            "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit",
+            "sheet_title": "WINNING LIVE 36 発売記念イベント@新宿住友ホール(東京・新宿区)"
+          },
           "doors_time": "16:30",
           "start_time": "17:30",
           "end_time": "18:45",
@@ -6098,23 +6439,29 @@
           "kind": "eventernote",
           "label": "Eventernote",
           "url": "https://www.eventernote.com/events/494410"
+        },
+        {
+          "kind": "google_sheet",
+          "label": "Google 歌单",
+          "url": "https://docs.google.com/spreadsheets/d/1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/edit"
         }
       ],
       "legacy_url": "",
       "image": "https://umamusume.lantis.jp/7uTXon4C/wp-content/uploads/discography/LACA-25304_JK.jpg",
       "summary": "对应 WINNING LIVE 唱片的发售纪念活动，内容包括出演声优谈话与迷你演唱会。现场观览通过唱片附带的申请凭证报名抽选。",
       "source_time_text": "開場 16:30 開演 17:30 終演 18:45",
+      "title_aliases": [
+        "WINNING LIVE 36 発売記念イベント",
+        "『赛马娘 Pretty Derby』WINNING LIVE 36发售纪念活动"
+      ],
       "image_source": {
         "kind": "associated_release_cover",
         "url": "https://umamusume.lantis.jp/live/1413/",
         "reviewed_at": "2026-10-25"
       },
-      "title_aliases": [
-        "『赛马娘 Pretty Derby』WINNING LIVE 36发售纪念活动"
-      ],
       "id_aliases": [],
       "legacy_aliases": [],
-      "setlist_status": "none",
+      "setlist_status": "verified",
       "venue_raw": "新宿住友ホール",
       "venue_id": "venue-新宿住友ホ-ル",
       "venue_zh": "新宿住友礼堂",
@@ -194029,7 +194376,7 @@
         "/zh-Hans/live/number_series_event/7th_EVENT/3/1"
       ],
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
-      "summary": "首尔站已由官方宣布，日期、场馆与出演阵容尚未公布。",
+      "summary": "",
       "schedule_status": "announced_tba",
       "metadata_status": "complete",
       "title_aliases": [
@@ -194037,13 +194384,20 @@
       ],
       "id_aliases": [],
       "setlist_status": "none",
+      "group_id": "live-numbered-7th-event-2027-03-13",
+      "group_ids": [
+        "live-numbered-7th-event-2027-03-13"
+      ],
+      "group_role": "overview",
+      "group_label": "公演概览（官方主记录）",
+      "group_date_start": "",
+      "group_date_end": "",
       "time_source": null,
       "time_precision": null,
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR「THE STAGE」-SEOUL",
       "summary_ja": "",
       "title_zh": "7th EVENT THE STAGE 首尔公演",
-      "summary_zh": "首尔站已由官方宣布，日期、场馆与出演阵容尚未公布。",
-      "localization_state": "zh_only"
+      "localization_state": "complete"
     },
     {
       "id": "live-numbered-7th-event-5",
@@ -194171,7 +194525,7 @@
         "/zh-Hans/live/number_series_event/7th_EVENT/2/1"
       ],
       "image": "/uma_tools/img/event-covers/numbered/7th.png",
-      "summary": "伦敦站已由官方宣布，日期、场馆与出演阵容尚未公布。",
+      "summary": "",
       "schedule_status": "announced_tba",
       "metadata_status": "complete",
       "title_aliases": [
@@ -194179,14 +194533,21 @@
       ],
       "id_aliases": [],
       "setlist_status": "none",
+      "group_id": "live-numbered-7th-event-2027-01-19",
+      "group_ids": [
+        "live-numbered-7th-event-2027-01-19"
+      ],
+      "group_role": "overview",
+      "group_label": "公演概览（官方主记录）",
+      "group_date_start": "",
+      "group_date_end": "",
       "time_source": null,
       "time_precision": null,
       "title_ja": "ウマ娘 プリティーダービー 7th EVENT WORLD TOUR「THE STAGE」-LONDON",
       "summary_ja": "",
       "title_zh": "7th EVENT THE STAGE 伦敦公演",
-      "summary_zh": "伦敦站已由官方宣布，日期、场馆与出演阵容尚未公布。",
-      "localization_state": "zh_only"
+      "localization_state": "complete"
     }
   ],
-  "build_id": "563a75ab995cec32ba68"
+  "build_id": "a5eb2bb7ec86547fc87b"
 }

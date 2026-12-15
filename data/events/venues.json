@@ -1795,6 +1795,39 @@
           "url": "https://www.eventernote.com/places/5019"
         }
       ]
+    },
+    {
+      "id": "venue-korea-university-hwajeong-tiger-dome",
+      "raw": "高麗大学校 化汀(ファジョン)体育館 (KOREA UNIVERSITY, HWA-JEONG TIGER DOME)",
+      "display": "高丽大学化汀体育馆",
+      "name_zh": "高丽大学化汀体育馆",
+      "name_ja": "高麗大学校 化汀(ファジョン)体育館",
+      "city": "首尔",
+      "country": "韩国",
+      "normalization_status": "reviewed_display",
+      "kind": "venue",
+      "aliases": [
+        "高麗大学校 化汀体育館",
+        "高麗大学校 化汀(ファジョン)体育館",
+        "KOREA UNIVERSITY, HWA-JEONG TIGER DOME",
+        "Korea University Hwajeong Gymnasium",
+        "Korea University Tiger Dome",
+        "고려대학교 화정체육관",
+        "화정체육관",
+        "高丽大学化汀体育馆"
+      ],
+      "address_ko": "02841 서울특별시 성북구 개운사2길 48 고려대학교 화정체육관",
+      "address_en": "48 Gaehunsa 2-gil, Seongbuk-gu, Seoul 02841, South Korea",
+      "sources": [
+        {
+          "kind": "venue_directory",
+          "url": "https://www.eventernote.com/places/10842"
+        },
+        {
+          "kind": "official",
+          "url": "https://kuhj.korea.ac.kr/kuhj/about/intro.do"
+        }
+      ]
     }
   ]
 }

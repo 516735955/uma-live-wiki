@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T08:40:32+00:00",
+  "generated_at": "2026-12-15T15:14:09+00:00",
   "coverage": {
     "songs": 1045,
     "versions": 2178,
     "albums": 118,
     "release_tracks": 2259,
-    "live_performances": 1275,
+    "live_performances": 1279,
     "credited_songs": 594,
     "lyric_songs": 257,
     "credited_versions": 1697,
@@ -116829,6 +116829,7 @@
         "daringtact",
         "dreamjourney",
         "duramente",
+        "durandal",
         "eishinflash",
         "epiphaneia",
         "espoircity",
@@ -116849,6 +116850,7 @@
         "nakayamafesta",
         "naritatoproad",
         "oguricap",
+        "phalaenopsis",
         "reddesire",
         "rosekingdom",
         "rulership",
@@ -116887,6 +116889,7 @@
         "va-0098",
         "va-0102",
         "va-0109",
+        "va-0110",
         "va-0111",
         "va-0112",
         "va-0126",
@@ -116899,6 +116902,7 @@
         "va-0154",
         "va-0159",
         "va-0162",
+        "va-0163",
         "va-0165",
         "va-0166",
         "va-0167",
@@ -116935,6 +116939,7 @@
         "daringtact",
         "dreamjourney",
         "duramente",
+        "durandal",
         "eishinflash",
         "epiphaneia",
         "espoircity",
@@ -116955,6 +116960,7 @@
         "nakayamafesta",
         "naritatoproad",
         "oguricap",
+        "phalaenopsis",
         "reddesire",
         "rosekingdom",
         "rulership",
@@ -116993,6 +116999,7 @@
         "va-0098",
         "va-0102",
         "va-0109",
+        "va-0110",
         "va-0111",
         "va-0112",
         "va-0126",
@@ -117005,6 +117012,7 @@
         "va-0154",
         "va-0159",
         "va-0162",
+        "va-0163",
         "va-0165",
         "va-0166",
         "va-0167",
@@ -117140,6 +117148,37 @@
             }
           ],
           "performances": [
+            {
+              "event_id": "eventernote-2026-12-12",
+              "event_title": "WINNING LIVE 36 发售纪念活动",
+              "event_date": "2026-12-12",
+              "kind": "onsite",
+              "series_id": "winning-live-release",
+              "session_id": "eventernote-2026-12-12-session-1",
+              "session_label": "本场",
+              "session_date": "2026-12-12",
+              "performance_index": 1,
+              "setlist_no": "1",
+              "character_ids": [
+                "espoircity",
+                "symbolikriss",
+                "durandal",
+                "almondeye",
+                "kiseki",
+                "foreveryoung",
+                "phalaenopsis"
+              ],
+              "voice_actor_ids": [
+                "va-0020",
+                "va-0084",
+                "va-0086",
+                "va-0110",
+                "va-0111",
+                "va-0127",
+                "va-0163"
+              ],
+              "event_url": "/zh-Hans/events/eventernote-2026-12-12?session=eventernote-2026-12-12-session-1"
+            },
             {
               "event_id": "live-numbered-7th-event-2026-06-20",
               "event_title": "7th EVENT THE STAGE 东京公演",
@@ -117278,7 +117317,7 @@
             }
           ],
           "release_count": 1,
-          "performance_count": 2,
+          "performance_count": 3,
           "instrumental": false,
           "credits": [
             {
@@ -117310,7 +117349,7 @@
       ],
       "version_count": 1,
       "release_count": 1,
-      "performance_count": 2,
+      "performance_count": 3,
       "original_version_id": "song-you-aim-a-5686752029-v-5686752029",
       "creator_ids": [
         "creator-6d35eb906e"
@@ -121793,6 +121832,37 @@
             }
           ],
           "performances": [
+            {
+              "event_id": "eventernote-2026-12-12",
+              "event_title": "WINNING LIVE 36 发售纪念活动",
+              "event_date": "2026-12-12",
+              "kind": "onsite",
+              "series_id": "winning-live-release",
+              "session_id": "eventernote-2026-12-12-session-1",
+              "session_label": "本场",
+              "session_date": "2026-12-12",
+              "performance_index": 4,
+              "setlist_no": "4",
+              "character_ids": [
+                "espoircity",
+                "symbolikriss",
+                "durandal",
+                "almondeye",
+                "kiseki",
+                "foreveryoung",
+                "phalaenopsis"
+              ],
+              "voice_actor_ids": [
+                "va-0020",
+                "va-0084",
+                "va-0086",
+                "va-0110",
+                "va-0111",
+                "va-0127",
+                "va-0163"
+              ],
+              "event_url": "/zh-Hans/events/eventernote-2026-12-12?session=eventernote-2026-12-12-session-1"
+            },
             {
               "event_id": "eventernote-2026-11-21",
               "event_title": "东武铁道 presents ANIMAX MUSIX 2026 supported by Lemino【DAY2】",
@@ -127931,7 +128001,7 @@
             }
           ],
           "release_count": 1,
-          "performance_count": 161,
+          "performance_count": 162,
           "instrumental": false,
           "credits": [
             {
@@ -156616,7 +156686,7 @@
       ],
       "version_count": 120,
       "release_count": 129,
-      "performance_count": 161,
+      "performance_count": 162,
       "original_version_id": "song-228f943b49-v-228f943b49",
       "creator_ids": [
         "creator-eaf94340d3",
@@ -201878,17 +201948,29 @@
         "ファインモーション (CV. 橋本ちなみ)、ダンツフレーム (CV. 福嶋晴菜)、ビリーヴ (CV. 秋山実咲)、ラインクラフト (CV. 小島菜々恵)、カルストンライトオ (CV. 望月ゆみこ)、デュランダル (CV. 野木奏)"
       ],
       "character_ids": [
+        "almondeye",
         "believe",
         "calstonelighto",
         "dantsuflame",
         "durandal",
+        "espoircity",
         "finemotion",
-        "rheinkraft"
+        "foreveryoung",
+        "kiseki",
+        "phalaenopsis",
+        "rheinkraft",
+        "symbolikriss"
       ],
       "voice_actor_ids": [
+        "va-0020",
         "va-0059",
+        "va-0084",
+        "va-0086",
         "va-0089",
         "va-0102",
+        "va-0110",
+        "va-0111",
+        "va-0127",
         "va-0134",
         "va-0136",
         "va-0163"
@@ -201909,8 +201991,24 @@
         "va-0136",
         "va-0163"
       ],
-      "performed_character_ids": [],
-      "performed_voice_actor_ids": [],
+      "performed_character_ids": [
+        "almondeye",
+        "durandal",
+        "espoircity",
+        "foreveryoung",
+        "kiseki",
+        "phalaenopsis",
+        "symbolikriss"
+      ],
+      "performed_voice_actor_ids": [
+        "va-0020",
+        "va-0084",
+        "va-0086",
+        "va-0110",
+        "va-0111",
+        "va-0127",
+        "va-0163"
+      ],
       "cover": "/album_covers/album-laca-25304.webp",
       "release_date": "2026-10-21",
       "versions": [
@@ -202024,9 +202122,41 @@
               ]
             }
           ],
-          "performances": [],
+          "performances": [
+            {
+              "event_id": "eventernote-2026-12-12",
+              "event_title": "WINNING LIVE 36 发售纪念活动",
+              "event_date": "2026-12-12",
+              "kind": "onsite",
+              "series_id": "winning-live-release",
+              "session_id": "eventernote-2026-12-12-session-1",
+              "session_label": "本场",
+              "session_date": "2026-12-12",
+              "performance_index": 3,
+              "setlist_no": "3",
+              "character_ids": [
+                "espoircity",
+                "symbolikriss",
+                "durandal",
+                "almondeye",
+                "kiseki",
+                "foreveryoung",
+                "phalaenopsis"
+              ],
+              "voice_actor_ids": [
+                "va-0020",
+                "va-0084",
+                "va-0086",
+                "va-0110",
+                "va-0111",
+                "va-0127",
+                "va-0163"
+              ],
+              "event_url": "/zh-Hans/events/eventernote-2026-12-12?session=eventernote-2026-12-12-session-1"
+            }
+          ],
           "release_count": 1,
-          "performance_count": 0,
+          "performance_count": 1,
           "instrumental": false,
           "credits": [
             {
@@ -202112,7 +202242,7 @@
       ],
       "version_count": 2,
       "release_count": 2,
-      "performance_count": 0,
+      "performance_count": 1,
       "original_version_id": "song-e74bdc4483-v-e74bdc4483",
       "creator_ids": [
         "creator-c436f537bf"
@@ -252950,8 +253080,12 @@
       "released_voice_actor_ids": [
         "va-0110"
       ],
-      "performed_character_ids": [],
-      "performed_voice_actor_ids": [],
+      "performed_character_ids": [
+        "phalaenopsis"
+      ],
+      "performed_voice_actor_ids": [
+        "va-0110"
+      ],
       "cover": "/album_covers/album-laca-25304.webp",
       "release_date": "2026-10-21",
       "versions": [
@@ -252995,9 +253129,29 @@
               ]
             }
           ],
-          "performances": [],
+          "performances": [
+            {
+              "event_id": "eventernote-2026-12-12",
+              "event_title": "WINNING LIVE 36 发售纪念活动",
+              "event_date": "2026-12-12",
+              "kind": "onsite",
+              "series_id": "winning-live-release",
+              "session_id": "eventernote-2026-12-12-session-1",
+              "session_label": "本场",
+              "session_date": "2026-12-12",
+              "performance_index": 2,
+              "setlist_no": "2",
+              "character_ids": [
+                "phalaenopsis"
+              ],
+              "voice_actor_ids": [
+                "va-0110"
+              ],
+              "event_url": "/zh-Hans/events/eventernote-2026-12-12?session=eventernote-2026-12-12-session-1"
+            }
+          ],
           "release_count": 1,
-          "performance_count": 0,
+          "performance_count": 1,
           "instrumental": false,
           "credits": [
             {
@@ -253036,7 +253190,7 @@
       ],
       "version_count": 1,
       "release_count": 1,
-      "performance_count": 0,
+      "performance_count": 1,
       "original_version_id": "song-d375262b50-v-d375262b50",
       "creator_ids": [
         "creator-6d35eb906e",
@@ -263737,5 +263891,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "563a75ab995cec32ba68"
+  "build_id": "a5eb2bb7ec86547fc87b"
 }
