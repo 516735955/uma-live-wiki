@@ -3,18 +3,32 @@ exports.createService = function (deps) {
   const { execFile } = require("child_process");
 
   const KNOWLEDGE_SCRIPT = deps.path.join(__dirname, "sync_knowledge.py");
+  const manifest = deps.path.join(__dirname, '..', 'data', 'catalog_manifest.json');
+  const publishedAt = () => require('fs').statSync(manifest, { throwIfNoEntry: false })?.mtimeMs;
 
   let catalogRefreshRunning = false;
+  let fullRefreshPending = false;
 
   function runCatalogRefresh(reason) {
-    if (catalogRefreshRunning || deps.NO_AUTO_CRAWL) return;
+    if (deps.NO_AUTO_CRAWL) return;
+    if (catalogRefreshRunning) {
+      if (reason !== 'recent') fullRefreshPending = true;
+      return;
+    }
     catalogRefreshRunning = true;
+    const previous = publishedAt();
     execFile(
       deps.PYTHON_BIN,
-      [KNOWLEDGE_SCRIPT],
+      reason === 'recent' ? [KNOWLEDGE_SCRIPT, '--recent'] : [KNOWLEDGE_SCRIPT],
       { windowsHide: true, timeout: 6 * 60 * 60 * 1000, env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' } },
       (err, stdout, stderr) => {
         catalogRefreshRunning = false;
+        if (fullRefreshPending) {
+          fullRefreshPending = false;
+          runCatalogRefresh('scheduled');
+        }
+        if (!deps.NO_AUTO_CRAWL && publishedAt() !== previous)
+          deps.updateNewsTopics().catch(error => console.error('[news:topic-update]', error.message));
         if (stdout.trim())
           console.log("[knowledge " + reason + "]\n" + stdout.trim());
         if (err)

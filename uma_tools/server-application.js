@@ -273,29 +273,29 @@ exports.createService = function (deps) {
         });
       };
       refreshNews();
-      // During a rolling release the previous process keeps serving matches for 30 minutes.
-      const startupMinutes = process.env.UMA_ACTIVE_FILE ? 31 : 1;
-      setTimeout(() => deps.runCatalogRefresh("startup"), startupMinutes * 60 * 1000);
+      // The active-release check runs on every tick, including after a slot switch.
+      setTimeout(() => deps.runCatalogRefresh("recent"), 15 * 1000);
+      setInterval(() => deps.runCatalogRefresh("recent"), 60 * 1000);
       setTimeout(() => deps.ensureLantisFresh(), 5 * 1000);
       if (deps.runNewsSourceRefresh) {
         setTimeout(deps.runNewsSourceRefresh, 10000);
         setInterval(deps.runNewsSourceRefresh, 15 * 60 * 1000);
       }
-      // The persistent runner selects daily jobs and retries only failed sources.
-      setInterval(() => deps.runCatalogRefresh("scheduled"), 60 * 60 * 1000);
-      // 定时自愈：访客触发之外每 30 分钟主动刷一次新闻/CD相关，挂死/失败也能自行恢复
+      setTimeout(() => deps.runCatalogRefresh("startup"), 60 * 1000);
+      setInterval(() => deps.runCatalogRefresh("scheduled"), 30 * 60 * 1000);
+      let newsTicks = 0;
       setInterval(
         () => {
           if (deps.NO_AUTO_CRAWL) return;
           deps.ensureLantisFresh();
-          deps.refreshNewsIndex().catch((error) => {
+          deps.refreshNewsIndex({ recent: ++newsTicks % 6 !== 0 }).catch((error) => {
             console.error(
               "[news] scheduled refresh failed:",
               (error && error.message) || error,
             );
           });
         },
-        30 * 60 * 1000,
+        5 * 60 * 1000,
       );
     });
   }

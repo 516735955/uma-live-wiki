@@ -13,6 +13,12 @@ Generated files live one directory above and must not be edited by hand.
 
 ## Update workflow
 
+Run `python3 uma_tools/sync_knowledge.py --recent` to check due event,
+program and setlist sources and publish changed catalogs. Add `--force` to
+check immediately. New physical locations with Eventernote place IDs get
+a venue page. Use `venues.json`, `venue_profiles.json` and
+`venue_localizations.json` for reviewed names, location and access details.
+
 Run `python3 uma_tools/update_events.py`. The command reads all existing event,
 live, character, and voice sources, then atomically writes:
 
@@ -79,7 +85,7 @@ a hand-curated setlist record, `overrides.json` aliases the announcement to that
 record so the official source is added without duplicating or replacing the
 setlist.
 
-`live_data.json` and `live_cat_data.json` are the only source of performance
-rows. Their curated HTML, ordering, labels, and source notes are preserved
-verbatim. An event absent from those setlists has no songs by default; the
-builder never infers a song from cast, media, or event metadata.
+`赛马娘LIVE歌单导出.csv` supplies song and performer credits for uniquely
+matched sessions. `live_data.json` and `live_cat_data.json` supply curated
+tables, roles and annotations. Unmatched or ambiguous sessions are recorded in
+`sheet_apply_report.json`. The builder never infers a song from cast or media.

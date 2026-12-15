@@ -560,14 +560,14 @@ def existing_metadata_is_due(existing: dict, listing: dict) -> bool:
                 or existing.get('metadata_status') == 'pending' or existing.get('cast_status') in {'pending', 'partial'})
 
 
-def official_news_programs() -> list[dict[str, pipeline_common.Any]]:
+def official_news_programs(*, recent=False) -> list[dict[str, pipeline_common.Any]]:
     errors = []
     index_rows = []
     first = fetch_json_url("https://umamusume.jp/api/ajax/pr_info_index?format=json&page=1")
     if first.get('response_code') != 1:
         raise ValueError('Official announcement index unavailable')
     index_rows.extend(first.get("information_list") or [])
-    total_pages = int(first.get("total_page_count") or 1)
+    total_pages = 1 if recent else int(first.get("total_page_count") or 1)
 
     def fetch_page(page: int) -> list[dict[str, pipeline_common.Any]]:
         try:
@@ -682,7 +682,7 @@ def character_program_media(metadata: dict, names: dict[str, str]) -> dict:
     }
 
 
-def refresh_programs() -> dict[str, pipeline_common.Any]:
+def refresh_programs(*, recent=False) -> dict[str, pipeline_common.Any]:
     existing_doc = pipeline_common.read_json(pipeline_common.EVENTS_DIR / "official_programs.json") if (pipeline_common.EVENTS_DIR / "official_programs.json").exists() else {"programs": []}
     existing_programs = list(existing_doc.get("programs") or [])
     character_file = pipeline_common.DATA_DIR / 'character_index_data.js'
@@ -693,7 +693,7 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
     aliases = pipeline_common.read_json(aliases_file).get('character_aliases', {}) if aliases_file.exists() else {}
     character_names.update({alias: names_by_id[identity] for alias, identity in aliases.items() if identity in names_by_id})
     youtube_available = bool(pipeline_common.shutil_which("yt-dlp"))
-    channel_entries = discover_official_channel() if youtube_available else []
+    channel_entries = (recent_channel_feed('videos') if recent else discover_official_channel()) if youtube_available else []
     source_errors = list(getattr(channel_entries, 'errors', []))
     metadata_rechecks = []
     if not youtube_available:
@@ -721,6 +721,8 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
         for row in programs
         for video_id in _video_ids(row)
     }
+    if recent:
+        programs = []
 
     candidates = {
         str(row["id"]): row
@@ -745,7 +747,7 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
             network_rows.append(row)
     # Persist attempts so unreachable records cannot occupy the same network
     # slots forever. New releases precede historical TTL revalidation.
-    batch_size = min(12, len(network_rows))
+    batch_size = min(3 if recent else 12, len(network_rows))
     # New and pending records have priority; older TTL refreshes use the
     # remaining network slots. Fresh cache rows are unlimited and local.
     attempts_file = PROGRAM_METADATA_CACHE.parent / 'metadata-attempts.json'
@@ -761,7 +763,7 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
     deferred_video_ids = []
     due_rows = []
     for row in network_rows:
-        interval = 86400 if row['id'] in existing_video_ids else 3600
+        interval = min(86400, _metadata_ttl(existing_by_video[row['id']])) if row['id'] in existing_video_ids else 3600
         next_attempt = max(attempts.get(row['id'], 0) + interval, rechecks.get(row['id'], {}).get('next_attempt_at', 0))
         if row['id'] in attempts and pipeline_common.time.time() < next_attempt:
             deferred_video_ids.append(row['id'])
@@ -779,7 +781,8 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
     network_rows.sort(key=priority)
     for row in network_rows[:batch_size]:
         attempts[row['id']] = pipeline_common.time.time()
-    pipeline_common.atomic_json(attempts_file, attempts)
+    if network_rows or not recent:
+        pipeline_common.atomic_json(attempts_file, attempts)
     candidate_rows = [*fresh_rows, *network_rows[:batch_size]]
     fetched_video_ids: set[str] = set()
     with pipeline_common.concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
@@ -854,22 +857,21 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
                 }],
             })
     try:
-        news_programs = official_news_programs()
+        news_programs = official_news_programs(recent=True) if recent else official_news_programs()
     except Exception as error:
         news_programs = []
         source_errors.append('official announcement discovery: ' + type(error).__name__)
     programs.extend(news_programs)
     source_errors.extend(getattr(news_programs, 'errors', []))
-    try:
-        programs.extend(pipeline_archives.historical_programs())
-    except Exception as error:
-        # The committed snapshot remains authoritative when the supplementary
-        # archive is temporarily unavailable.
-        source_errors.append('supplementary program archive: ' + type(error).__name__)
-    try:
-        programs.extend(pipeline_archives.official_radio_programs(existing_programs))
-    except (OSError, ValueError) as error:
-        source_errors.append('broadcaster news index: ' + type(error).__name__)
+    if not recent:
+        try:
+            programs.extend(pipeline_archives.historical_programs())
+        except Exception as error:
+            source_errors.append('supplementary program archive: ' + type(error).__name__)
+        try:
+            programs.extend(pipeline_archives.official_radio_programs(existing_programs))
+        except (OSError, ValueError) as error:
+            source_errors.append('broadcaster news index: ' + type(error).__name__)
     character_metadata = [metadata for metadata in fetched_metadata if is_pakatube_character_program(metadata.get("title") or "")]
     character_groups: dict[str, list[dict[str, pipeline_common.Any]]] = pipeline_common.defaultdict(list)
     for metadata in character_metadata:
@@ -986,6 +988,12 @@ def refresh_programs() -> dict[str, pipeline_common.Any]:
         target["sessions"] = list(sessions_by_key.values())
         if target.get("cast"):
             target["cast_status"] = "verified"
+    if recent:
+        # Resolve duplicate announcement/video identities before merging into
+        # the accepted archive. Historical coverage belongs to full discovery.
+        return {"programs": list(by_id.values()), "errors": source_errors + metadata_rechecks,
+                "channel_available": bool(channel_entries)}
+
     # Keep all known episode identities visible even when a retired archive and
     # expired announcement leave metadata incomplete. These records never create
     # cast relationships and are explicitly marked pending.

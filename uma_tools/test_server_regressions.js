@@ -56,7 +56,7 @@ async function main() {
     sendJson(res, status, body, options) { res.body = body; res.options = options; }
   });
   vm.runInContext(section('function articleKey(', 'function archiveSignature('), context);
-  vm.runInContext(section('function refreshNewsIndex()', 'function handleNewsDetail('), context);
+  vm.runInContext(section('function refreshNewsIndex(options = {})', 'function handleNewsDetail('), context);
   const abandoned = context.refreshNewsIndex();
   const failed = abandoned.catch(() => {});
   timers[0]();
@@ -73,6 +73,14 @@ async function main() {
   assert.strictEqual(context.newsIndexCache.data.information_list[0].announce_id, 2, 'timed-out refresh cannot publish later');
   assert.strictEqual(context.newsIndexCache.data.information_list[0].image, 'manual.webp', 'refresh preserves an enriched image');
   assert.strictEqual(context.newsIndexCache.data.information_list[0].title_zh, '人工译文', 'unchanged titles preserve translations');
+  context.newsRetryAfter = 0;
+  const recent = context.refreshNewsIndex({ recent: true });
+  assert.strictEqual(pages.length, 3, 'recent refresh requests only the newest official page');
+  pages[2](null, { total_page_count: 9, information_list: [{ announce_id: 3, title: 'latest', post_at: '2026-10-09' }] });
+  await recent;
+  assert(context.newsIndexCache.data.information_list.some(item => item.announce_id === 3), 'recent refresh publishes a new headline');
+  assert(context.newsIndexCache.data.information_list.some(item => item.announce_id === 2), 'recent refresh preserves the previous full snapshot');
+  assert.strictEqual(context.newsIndexCache.data.total_page_count, 1, 'recent refresh retains the full snapshot page count');
   context.newsIndexCache.data = { generated_at: 'same', information_list: [
     { announce_id: 2, title: 'new' }, { announce_id: 'lantis-new', title: 'new CD' }
   ] };

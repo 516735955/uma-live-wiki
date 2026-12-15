@@ -1,6 +1,7 @@
-"""Run daily incremental knowledge updates using the existing source builders."""
+"""Refresh published sources and rebuild affected catalogs under the release lock."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 import datetime as dt
 import re
@@ -14,6 +15,9 @@ from knowledge_io import ROOT, read_json, write_json
 STATE = ROOT / 'data/auto_update/runner.json'
 DAY = 24 * 60 * 60
 RETRY = 60 * 60
+RECENT_INTERVAL = 5 * 60
+RECENT_SOURCES = {'events', 'programs', 'setlists'}
+RECENT_STEPS = RECENT_SOURCES | {'catalogs', 'event-localization', 'event-images', 'song-pool'}
 
 
 def next_daily_run(finished, github_owner):
@@ -54,6 +58,7 @@ STEPS = [
     ('music-metadata', ['sync_music_metadata.py', '--workers', '3', '--limit', '40', '--utaten']),
     ('voice-profiles', ['update_events.py', '--refresh-profiles']),
     ('music-build', ['update_events.py', '--music-only']),
+    ('song-pool', ['battle_assets/build_song_pool.py']),
     ('anime', ['sync_anime_sources.py']),
     ('anime-watch', ['sync_anime_watch.py']),
     ('anime-credits', ['sync_anime_credits.py']),
@@ -93,6 +98,7 @@ STEP_OUTPUTS = {
     'music-metadata': ['music/credits.json', 'music/creators.json', 'music/lyrics.json', 'music/lyric_timings.json'],
     'voice-profiles': ['events/voice_actor_details.json'],
     'music-build': ['song_catalog.json', 'creator_catalog.json', 'appearance_index.json'],
+    'song-pool': ['battle/song_pool.json'],
     'anime': ['anime/*.json'], 'anime-build': ['anime_catalog.json'],
     'anime-watch': ['anime/watch_resources.json'],
     'anime-credits': ['anime/ending_credits.json', 'anime/staff.json', 'anime/people.json', 'anime/relations.json'],
@@ -116,6 +122,9 @@ def output_contents(name, cache=None):
             if path.suffix == '.json':
                 try:
                     value = json.loads(raw)
+                    if name in ('programs', 'events'):
+                        from publish_event_sources import source_content
+                        value = source_content(value)
                     if isinstance(value, dict):
                         value = {key: item for key, item in value.items() if key not in ('generated_at', 'refreshed_at', 'observed_at', 'build_id')}
                     raw = value
@@ -154,33 +163,78 @@ def update_lock(name='.lock'):
             release()
 
 
-def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
+def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clock=time.time):
     state = read_json(STATE, {'schema_version': 1, 'steps': {}})
     pending_dependencies = set(state.get('pending_dependencies', []))
     results = []
     ran, skipped = [], []
     executed = set()
     github_owner = os.environ.get('GITHUB_ACTIONS') == 'true'
+    production = not github_owner and (ROOT/'release.json').exists()
+    incremental = recent or (production and not only)
+    if state.pop('collecting', None) or (STATE.parent / 'catalog_pending.json').exists():
+        # A previous worker could have been interrupted after an atomic source
+        # write and before it recorded the dependent catalog rebuild.
+        pending_dependencies.add('catalogs')
+    state['pending_dependencies'] = sorted(pending_dependencies)
+
+    def deadline(previous, probe):
+        due = float(previous.get('next_at', 0))
+        if probe:
+            if previous.get('status') == 'published':
+                return 0
+            due = min(due, float(previous.get('started_at', 0)) + RECENT_INTERVAL)
+        return due
+
+    def execute(name, arguments, probe):
+        started = clock()
+        output_cache = {}
+        before = output_contents(name, output_cache)
+        try:
+            # Activity translation belongs to Actions. News and entity
+            # descriptions share the production archive/cache owner.
+            read_archive_only = (name == 'event-localization' and not github_owner) or (name == 'entity-localization' and github_owner)
+            step_arguments = [*arguments, *(['--no-api'] if read_archive_only else [])]
+            if probe:
+                step_arguments.append('--recent')
+            elif recent and name == 'event-images':
+                step_arguments.extend(['--limit', '4'])
+            executable = 'node' if arguments[0].endswith('.js') else sys.executable
+            completed = run([executable, str(ROOT / 'uma_tools' / step_arguments[0]), *step_arguments[1:]],
+                            cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
+                            errors='replace', timeout=180 if probe else STEP_TIMEOUTS.get(name, 20 * 60),
+                            env={**os.environ, 'PYTHON_BIN': sys.executable})
+            ok = completed.returncode == 0
+            lines = (completed.stdout if ok else completed.stderr or completed.stdout).strip().splitlines()
+            message = lines[-1][:500] if lines else ('complete' if ok else 'source update failed')
+            if name == 'setlists' and not ok and 'sheet-sync:' in message:
+                report = read_json(ROOT/'data/events/sheet_apply_report.json',{})
+                if report.get('source')=='github-main' and report.get('primary_source_available') is False:
+                    message = 'Google source unavailable; existing GitHub setlists retained: ' + message
+        except (OSError, subprocess.TimeoutExpired) as error:
+            ok, message = False, type(error).__name__
+        finished = clock()
+        changed = output_contents(name, output_cache) != before
+        return started, finished, ok, message, changed
+
+    # Listing, program and sheet collectors own disjoint source files. All
+    # finish under the same release lock before the first catalog is built.
+    batch = {}
+    if recent:
+        due_sources = [(name, args) for name, args in STEPS if name in RECENT_SOURCES
+                       and (force or name in pending_dependencies or
+                            deadline(state['steps'].get(name, {}), True) <= clock())]
+        if due_sources:
+            state['collecting'] = [name for name, _ in due_sources]
+            write_json(STATE, state)
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                batch = {name: pool.submit(execute, name, args, True) for name, args in due_sources}
+
     for name, arguments in STEPS:
-        if only and name not in only:
+        if (only and name not in only) or (recent and name not in RECENT_STEPS):
             continue
         previous = state['steps'].get(name, {})
-        if name in {'events', 'programs'} and not github_owner and not only and (ROOT/'release.json').exists():
-            state['steps'][name] = {**previous, 'status': 'published', 'changed': False,
-                                    'message': 'Published event sources reused; collection belongs to GitHub event-sync.'}
-            pending_dependencies.discard(name)
-            state['pending_dependencies'] = sorted(pending_dependencies)
-            write_json(STATE, state)
-            continue
-        if name == 'setlists' and not github_owner and not only and (ROOT/'release.json').exists():
-            export = ROOT/'data/events/赛马娘LIVE歌单导出.csv'
-            if export.is_file() and export.stat().st_size > 0:
-                state['steps'][name] = {'status':'ok', 'changed':False,
-                                        'message':'Published Google sheet export reused; upstream refresh runs in GitHub sheet-sync.'}
-                pending_dependencies.discard(name)
-                state['pending_dependencies'] = sorted(pending_dependencies)
-                write_json(STATE,state)
-                continue
+        probe = incremental and name in RECENT_SOURCES
         if name.startswith('racing-') and not github_owner and (ROOT/'release.json').exists() and not only:
             state['steps'][name] = {**previous, 'status': 'ok', 'changed': False,
                                     'message': 'Published racing archive reused from the release.'}
@@ -218,44 +272,42 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
             'event-images': {'catalogs'},
             'entity-localization': {'characters', 'horse-profiles', 'anime', 'anime-build'},
             'music-build': {'catalogs', 'music-metadata', 'voice-profiles'},
+            'song-pool': {'catalogs', 'music-build'},
             'anime-watch': {'anime'}, 'anime-credits': {'anime', 'anime-watch'},
             'anime-build': {'anime', 'anime-watch', 'anime-credits', 'music-build'},
             'search-pronunciations': {'catalogs', 'event-localization', 'entity-localization', 'music-build', 'anime-build'},
         }
         dependency_changed = name in pending_dependencies or bool(dependencies.get(name, set()) & executed)
-        if not force and not dependency_changed and float(previous.get('next_at', 0)) > clock():
-            skipped.append(name)
+        if recent and not probe and not dependency_changed:
             continue
-        started = clock()
+        if recent and probe:
+            if name not in batch:
+                skipped.append(name)
+                continue
+            started, finished, ok, message, changed = batch.pop(name).result()
+        else:
+            if not force and not dependency_changed and deadline(previous, probe) > clock():
+                skipped.append(name)
+                continue
+            if probe:
+                state['collecting'] = name
+                write_json(STATE, state)
+            started, finished, ok, message, changed = execute(name, arguments, probe)
         ran.append(name)
-        output_cache = {}
-        before = output_contents(name, output_cache)
-        try:
-            # Activity translation belongs to Actions. News and entity
-            # descriptions share the production archive/cache owner.
-            read_archive_only = (name == 'event-localization' and not github_owner) or (name == 'entity-localization' and github_owner)
-            step_arguments = [*arguments, *(['--no-api'] if read_archive_only else [])]
-            executable = 'node' if arguments[0].endswith('.js') else sys.executable
-            completed = run([executable, str(ROOT / 'uma_tools' / step_arguments[0]), *step_arguments[1:]],
-                            cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
-                            errors='replace', timeout=STEP_TIMEOUTS.get(name, 20 * 60),
-                            env={**os.environ, 'PYTHON_BIN': sys.executable})
-            ok = completed.returncode == 0
-            lines = (completed.stdout if ok else completed.stderr or completed.stdout).strip().splitlines()
-            message = lines[-1][:500] if lines else ('complete' if ok else 'source update failed')
-            if name == 'setlists' and not ok and 'sheet-sync:' in message:
-                report = read_json(ROOT/'data/events/sheet_apply_report.json',{})
-                if report.get('source')=='github-main' and report.get('primary_source_available') is False:
-                    message = 'Google source unavailable; existing GitHub setlists retained: ' + message
-        except (OSError, subprocess.TimeoutExpired) as error:
-            ok, message = False, type(error).__name__
-        finished = clock()
-        changed = output_contents(name, output_cache) != before
         entry = {'status': 'ok' if ok else 'failed', 'started_at': started,
                  'finished_at': finished, 'next_at': next_daily_run(finished, github_owner) if ok else finished + RETRY,
                  'last_success_at': finished if ok else previous.get('last_success_at'), 'message': message,
                  'changed': changed}
-        if ok and name == 'programs':
+        if probe:
+            if not batch:
+                state.pop('collecting', None)
+            entry['next_at'] = started + RECENT_INTERVAL
+            if ok and (message.startswith('partial:') or (name == 'setlists' and 'github-main' in message)):
+                entry['status'] = 'partial'
+                entry['last_success_at'] = previous.get('last_success_at')
+        elif production and name == 'albums':
+            entry['next_at'] = finished + (30 * 60 if ok else 10 * 60)
+        if ok and name == 'programs' and not probe:
             coverage = read_json(ROOT/'data/events/official_programs.json', {}).get('coverage', {})
             messages = coverage.get('metadata_recheck_pending', [])
             video_ids = {match.group(1) for row in messages if (match := re.search(r': ([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])', row))}
@@ -266,14 +318,14 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
                 entry['status'] = 'partial'
                 entry['next_at'] = min(entry['next_at'], finished + RETRY)
         state['steps'][name] = entry
-        if ok:
+        if ok or (recent and name in {'event-images', 'event-localization'}):
             pending_dependencies.discard(name)
-            if changed:
-                pending_dependencies.update(
-                    dependent for dependent, required in dependencies.items() if name in required
-                )
-        elif changed:
+        elif name in {'catalogs', 'song-pool'} or (changed and not probe):
             pending_dependencies.add(name)
+        if changed:
+            pending_dependencies.update(
+                dependent for dependent, required in dependencies.items() if name in required
+            )
         state['pending_dependencies'] = sorted(pending_dependencies)
         state['updated_at'] = dt.datetime.now(dt.timezone.utc).isoformat()
         write_json(STATE, state)
@@ -283,6 +335,8 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
         if changed:
             executed.add(name)
         print(f'[knowledge:{name}] {entry["status"]} {int(finished-started)}s | {message}', flush=True)
+    if recent and not ran:
+        return 0
     state['last_run'] = {'executed': ran, 'skipped_until_due': skipped, 'changed': sorted(executed),
                          'failed': [name for name in ran if state['steps'][name]['status'] == 'failed']}
     write_json(STATE, state)
@@ -292,7 +346,9 @@ def run_updates(*, force=False, only=None, run=subprocess.run, clock=time.time):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--force', action='store_true', help='run selected steps without waiting for their daily deadline')
-    parser.add_argument('--only', nargs='+', choices=[name for name, _ in STEPS])
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--only', nargs='+', choices=[name for name, _ in STEPS])
+    selection.add_argument('--recent', action='store_true', help='check current listings and publish changed catalogs')
     parser.add_argument('--status', action='store_true', help='print the latest state without starting network requests')
     parser.add_argument('--resume-translation', action='store_true', help='clear the saved quota pause once after the API balance is restored')
     args = parser.parse_args()
@@ -321,7 +377,7 @@ def main():
             return 0
         if args.resume_translation:
             (STATE.parent / 'translation_status.json').unlink(missing_ok=True)
-        return bool(run_updates(force=args.force, only=args.only))
+        return bool(run_updates(force=args.force, only=args.only, recent=args.recent))
 
 
 if __name__ == '__main__':

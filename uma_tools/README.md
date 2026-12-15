@@ -65,7 +65,8 @@ node uma_tools/server.js --no-crawl
 | 音乐署名、歌词增量维护 | `python3 uma_tools/sync_music_metadata.py` |
 | 血统生成与核验 | `python3 uma_tools/build_pedigree.py`、`python3 uma_tools/check_pedigree.py` |
 | 专辑自动补全 | `python3 uma_tools/auto_albums.py` |
-| 每日知识增量与失败重试 | `python3 uma_tools/sync_knowledge.py` |
+| 近期活动、节目、歌单与关联目录 | `python3 uma_tools/sync_knowledge.py --recent` |
+| 常规知识增量与失败重试 | `python3 uma_tools/sync_knowledge.py` |
 | 最近一次自动更新状态 | `python3 uma_tools/sync_knowledge.py --status` |
 | 动画官方资料增量 | `python3 uma_tools/sync_anime_sources.py` |
 | 观看入口复检 | `python3 uma_tools/sync_anime_watch.py` |

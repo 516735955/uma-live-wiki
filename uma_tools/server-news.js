@@ -116,12 +116,12 @@ exports.createService = function (deps) {
     }
   }
 
-  async function refreshArchivedNews() {
+  async function refreshArchivedNews(recentRows) {
     if (archiveRefreshRunning || deps.NO_AUTO_CRAWL) return;
     archiveRefreshRunning = true;
     try {
       await deps.updateNewsTopics().catch(error => console.error('[news:topic-update]', error.message));
-      const rows = (newsIndexCache.data?.information_list || []).filter(item => !deps.newsContent.isRemoved(articleKey(item)));
+      const rows = (recentRows || newsIndexCache.data?.information_list || []).filter(item => !deps.newsContent.isRemoved(articleKey(item)));
       for (let index = 0; index < rows.length; index += 3) {
         await Promise.all(rows.slice(index, index + 3).map(async item => {
           const key = articleKey(item);
@@ -421,7 +421,8 @@ exports.createService = function (deps) {
     }
   }
 
-  function refreshNewsIndex() {
+  function refreshNewsIndex(options = {}) {
+    const recent = options && options.recent === true;
     if (newsRefreshPromise) return newsRefreshPromise;
     if (Date.now() < newsRetryAfter) return Promise.reject(new Error('upstream news refresh in backoff'));
     const revision = ++newsRefreshRevision;
@@ -431,7 +432,7 @@ exports.createService = function (deps) {
       const fail = (err) => {
         if (revision !== newsRefreshRevision) return;
         newsRefreshRevision += 1;
-        newsRetryAfter = Date.now() + NEWS_TTL;
+        newsRetryAfter = Date.now() + (recent ? 5 * 60 * 1000 : NEWS_TTL);
         controller.abort();
         reject(err);
       };
@@ -442,7 +443,7 @@ exports.createService = function (deps) {
           fail(err);
           return;
         }
-        const total = parseInt(first.total_page_count, 10) || 1;
+        const total = recent ? 1 : parseInt(first.total_page_count, 10) || 1;
         const slots = new Array(total);
         slots[0] = first.information_list || [];
         let done = 1;
@@ -506,10 +507,10 @@ exports.createService = function (deps) {
           const data = {
             response_code: 1,
             information_list: list,
-            total_page_count: total,
+            total_page_count: recent ? newsIndexCache.data?.total_page_count || first.total_page_count || 1 : total,
             generated_at: new Date().toISOString(),
           };
-          data.official_generated_at = data.generated_at;
+          data.official_generated_at = recent ? newsIndexCache.data?.official_generated_at || data.generated_at : data.generated_at;
           newsIndexCache = { at: Date.now(), data };
           persistNewsSnapshot(data);
           console.log(
@@ -519,11 +520,12 @@ exports.createService = function (deps) {
             data.generated_at,
           );
           resolve(data);
-          if (typeof refreshArchivedNews === 'function') refreshArchivedNews();
+          if (typeof refreshArchivedNews === 'function') refreshArchivedNews(recent ? slots[0] : undefined);
 
           // Image discovery and translation improve the next response but never
           // delay the list currently being read by a visitor.
-          const imageRows = list.map((item) => Object.assign({}, item));
+          const imageRows = (recent ? list.filter(item => seen.has(String(item.announce_id))) : list)
+            .map((item) => Object.assign({}, item));
           backfillNewsImages(imageRows, () => {
             const current = newsIndexCache.data;
             if (!current) return;

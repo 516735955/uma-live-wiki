@@ -35,24 +35,35 @@ class KnowledgeTests(unittest.TestCase):
         self.assertEqual(datetime.fromtimestamp(runner.next_daily_run(finished, True), zone).isoformat(), '2026-11-26T03:17:00+08:00')
         self.assertEqual(runner.next_daily_run(finished, False), finished + 86400)
 
-    def test_published_server_leaves_event_collection_to_actions(self):
+    def test_recent_publication_retries_catalog_even_if_next_probe_is_unchanged(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder); (root/'release.json').write_text('{}')
-            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', root/'state.json'), \
-                 patch.object(runner, 'STEPS', [('events', ['crawl_events.py']), ('programs', ['crawl_official_programs.py'])]), \
-                 patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
-                self.assertEqual(runner.run_updates(force=True, run=lambda *a, **kw: self.fail('Actions owns event collection')), 0)
-                self.assertTrue(all(row['status'] == 'published' for row in json.loads(runner.STATE.read_text())['steps'].values()))
-
-    def test_published_site_uses_the_sheet_snapshot_without_requesting_google(self):
-        with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder); (root/'data/events').mkdir(parents=True); (root/'release.json').write_text('{}')
-            (root/'data/events/赛马娘LIVE歌单导出.csv').write_text('2026-11-07,Concert,,\n,,M1. Song,Cast\n', encoding='utf-8')
-            with patch.object(runner,'ROOT',root),patch.object(runner,'STATE',root/'state.json'), \
-                 patch.object(runner,'STEPS',[('setlists',['auto_setlists.py'])]), \
-                 patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}):
-                self.assertEqual(runner.run_updates(run=lambda *a,**kw:self.fail('published site must reuse sheet-sync export')),0)
-                self.assertIn('sheet-sync',json.loads(runner.STATE.read_text())['steps']['setlists']['message'])
+            root = Path(folder)
+            (root / 'release.json').write_text('{}')
+            (root / 'data/events').mkdir(parents=True)
+            calls = []
+            def execute(command, **kwargs):
+                name = Path(command[1]).name
+                calls.append(name)
+                if name == 'update_events.py':
+                    return subprocess.CompletedProcess(command, int(calls.count(name) == 1), 'built', 'failed')
+                self.assertIn('--recent', command)
+                if name == 'auto_setlists.py':
+                    (root / 'data/events/赛马娘LIVE歌单导出.csv').write_text('2026-12-12,Concert,,\n,,M1. Song,Cast\n')
+                return subprocess.CompletedProcess(command, 0, 'partial: archive' if name == 'auto_setlists.py' else 'ok', '')
+            steps = [row for row in runner.STEPS if row[0] in runner.RECENT_SOURCES | {'catalogs'}]
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', root / 'state.json'), \
+                 patch.object(runner, 'STEPS', steps), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
+                runner.STATE.write_text(json.dumps({'steps': {'events': {'status':'published', 'next_at':99000}}}))
+                self.assertEqual(runner.run_updates(recent=True, run=execute, clock=lambda:100), 1)
+                self.assertCountEqual(calls[:3], ['crawl_events.py', 'crawl_official_programs.py', 'auto_setlists.py'])
+                self.assertEqual(calls[3:], ['update_events.py'])
+                self.assertEqual(json.loads(runner.STATE.read_text())['steps']['setlists']['status'], 'partial')
+                self.assertEqual(runner.run_updates(recent=True, run=execute, clock=lambda:160), 0)
+                self.assertEqual(calls[4:], ['update_events.py'])
+                runner.run_updates(recent=True, run=execute, clock=lambda:399)
+                self.assertEqual(len(calls), 5)
+                runner.run_updates(recent=True, run=execute, clock=lambda:400)
+                self.assertCountEqual(calls[5:], calls[:3])
 
     def test_published_server_reuses_the_built_dictionary_without_runtime_dependencies(self):
         with tempfile.TemporaryDirectory() as folder:

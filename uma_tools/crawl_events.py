@@ -56,6 +56,11 @@ def parse_event_detail(markup, previous):
     venue = fields.get('開催場所')
     if venue:
         incoming['venue'] = venue.get_text(' ', strip=True)
+        place = venue.select_one('a[href^="/places/"]')
+        if place:
+            incoming['venue_link'] = 'https://www.eventernote.com' + place['href']
+        elif incoming['venue'] and incoming['venue'] != previous.get('venue'):
+            previous = {**previous, 'venue_link': ''}
     cast = fields.get('出演者')
     if cast:
         incoming['actors'] = [{'name': anchor.get_text(' ', strip=True), 'url': 'https://www.eventernote.com' + anchor['href']}
@@ -67,6 +72,8 @@ def parse_event_detail(markup, previous):
 def merge_listing(previous, incoming):
     """A listing may truncate its cast; only detail pages replace a full roster."""
     merged = {**previous, **{key:value for key,value in incoming.items() if value not in ('', None, [], {}) and key != 'live'}}
+    if merged.get('venue') != previous.get('venue') and not incoming.get('venue_link'):
+        merged['venue_link'] = ''
     actors = {}
     for actor in [*previous.get('actors', []), *incoming.get('actors', [])]:
         key = actor_identity(actor)
@@ -448,15 +455,19 @@ def load_existing():
 
 
 def main():
+    recent = '--recent' in sys.argv[1:]
     from knowledge_io import read_json, write_json
+    from publish_event_sources import source_content
     state_file = os.path.join(DATA_DIR, 'auto_update', 'event_sources.json')
     state = read_json(state_file, {'attempted_at': {}})
     history_page = max(2, int(state.get('history_page') or 2))
     fetched_pages = set()
     all_events = load_existing()
+    previous_events = {key: dict(value) for key, value in all_events.items()}
     base_n = len(all_events)
     print('base events: %d' % base_n, flush=True)
     fresh = []
+    listed = set()
     failures = []
     page = 1
     import datetime
@@ -485,6 +496,7 @@ def main():
             if not ev:
                 continue
             key = ev['link'] or (ev['date'] + ev['title'])
+            listed.add(key)
             if key in all_events:
                 all_events[key] = merge_listing(all_events[key], ev)
                 continue
@@ -492,6 +504,11 @@ def main():
             fresh.append(ev)
             new_cnt += 1
         print('  blocks=%d new=%d total=%d' % (len(blocks), new_cnt, len(all_events)), flush=True)
+        if recent:
+            # The fast path deliberately revalidates only the first, newest
+            # listing page. Historical pages and performer listings belong to
+            # the complete sync and must not delay a near-real-time refresh.
+            break
         if len(blocks) < LIMIT:
             state['history_page'] = 2
             break
@@ -502,23 +519,29 @@ def main():
         page = next_page
         time.sleep(1.2)
     print('crawl done: +%d new' % (len(all_events) - base_n), flush=True)
-    # Registered performers' own listings can expose related events absent from the group listing.
+    # Registered performers' own listings can expose related events absent from
+    # the group listing. This is intentionally omitted by --recent.
     profiles = read_json(os.path.join(DATA_DIR, 'voice_actor_profiles.json'), {'voice_actors': []})
     names = {row.get('identity', {}).get('ja') for row in profiles.get('voice_actors', [])}
     pages = sorted({actor.get('url') for event in all_events.values() for actor in event.get('actors', [])
                     if actor.get('name') in names and re.match(r'https://www\.eventernote\.com/actors/.+/\d+$', actor.get('url', ''))})
     attempts = state.setdefault('attempted_at', {})
+    fresh_links = {event.get('link') for event in fresh}
     candidates = [event for event in all_events.values() if event.get('link', '').startswith('https://www.eventernote.com/events/')
                   and (not event.get('actors') or event.get('date', '') >= today
                        or all('ウマ娘' in actor.get('name', '') for actor in event.get('actors', [])))]
-    for event in sorted(candidates, key=lambda item: attempts.get(item['link'], 0))[:12]:
+    if recent:
+        candidates = [event for event in candidates if event['link'] in listed]
+    detail_batch = 3 if recent else 12
+    for event in sorted(candidates, key=lambda item: (0 if item.get('link') in fresh_links else 1,
+                                                      attempts.get(item['link'], 0)))[:detail_batch]:
         attempts[event['link']] = time.time()
         try:
             all_events[event['link']] = parse_event_detail(fetch(event['link']), event)
         except Exception as error:
             failures.append(event['link'])
             print('event detail failed:', event['link'], type(error).__name__, flush=True)
-    for actor_page in sorted(pages, key=lambda item: attempts.get(item, 0))[:12]:
+    for actor_page in ([] if recent else sorted(pages, key=lambda item: attempts.get(item, 0))[:12]):
         attempts[actor_page] = time.time()
         try:
             cursors = state.setdefault('actor_history_pages', {})
@@ -591,12 +614,20 @@ def main():
         },
         'events': events,
     }
+    if recent:
+        if source_content(all_events) == source_content(previous_events):
+            print('recent crawl unchanged; %d source failures' % len(failures), flush=True)
+            return 1 if failures else 0
     tmp = OUT + '.tmp'
     with io.open(tmp, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     os.replace(tmp, OUT)
-    export_events_xlsx(events)
+    if not recent:
+        export_events_xlsx(events)
     print('WROTE %s events=%d linked=%d scraped_at=%s' % (OUT, len(events), linked_total, today), flush=True)
+    if recent and failures:
+        print('partial: applied available event data; %d source failures' % len(failures), flush=True)
+        return 0
     return 1 if failures else 0
 
 
