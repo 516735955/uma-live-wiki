@@ -80,7 +80,7 @@ export class BattleApiClient {
       data.clockOffset = data.serverTime - (sent + received) / 2;
       data.roundTripMs = received - sent;
     }
-    if (begin || path === 'history/replay' || path === 'room' || path === 'solo/state' || path === 'bootstrap') {
+    if (begin || path === 'history/replay' || path === 'room' || path === 'rooms' || path === 'solo/state' || path === 'bootstrap') {
       const serving = response.headers?.get('X-Uma-Battle-Release');
       const version = /^[a-f0-9]{40}$/.test(serving || '') ? serving : undefined;
       data.mediaRelease = version;

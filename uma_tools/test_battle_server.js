@@ -959,10 +959,13 @@ async function testRace() {
   const spectatorStream = await openSse(fan, room.code, spectator.clientId, 'room/stream');
   try {
     assert.equal((await sse.next()).status, 'waiting');
+    assert.equal((await host.request('rooms/create', { listed: false }, 409)).error, 'already_in_room');
+    assert.equal((await host.request('rooms')).recovery.code, room.code);
     assert.equal((await spectatorStream.next()).question, null);
     await action(guest, room.code, 'ready', { ready: true });
     assert.equal((await sse.next()).lanes.find(lane => lane.id === peer.clientId).ready, true);
     let state = await action(host, room.code, 'start', {});
+    assert.equal((await host.request('rooms/create', {}, 409)).error, 'already_in_room');
     const streamed = await sse.next();
     assert.equal(streamed.question.questionId, state.question.questionId);
     const listening = await poll(fan, room.code);
@@ -1008,6 +1011,21 @@ async function testRace() {
     assert.equal((await poll(guest, room.code)).clientId, peer.clientId);
     await action(host, room.code, 'kick', { clientId: peer.clientId });
     assert.equal((await guest.request('room?room=' + room.code, undefined, 403)).error, 'room_membership_required');
+    const lobby = await host.request('rooms');
+    assert.equal(lobby.recovery, null);
+    assert.ok(!lobby.rooms.some(r => r.code === room.code));
+    await host.request('rooms/create', { capacity: 5 }, 400);
+    assert.equal((await poll(host, room.code)).status, 'finished');
+    const other = await guest.request('rooms/create', { listed: false });
+    await fan.request('rooms/join', { room: other.code });
+    assert.equal((await fan.request('rooms')).recovery.code, other.code);
+    const next = await host.request('rooms/create', { listed: false });
+    assert.equal((await host.request('rooms')).recovery.code, next.code);
+    await action(host, room.code, 'leave', { clientId: room.clientId }, 404);
+    assert.equal((await poll(host, next.code)).status, 'waiting');
+    assert.equal((await fan.request('rooms')).recovery.code, other.code);
+    await action(guest, other.code, 'leave', {});
+    await action(host, next.code, 'leave', {});
   } finally { sse.close(); spectatorStream.close(); }
 }
 

@@ -223,8 +223,25 @@ function createRooms({ store, guard, now }) {
     return store.stageFavorite(owner.account || owner.accountId ? owner.account?.favoriteCharacterId : input.guestFavorite);
   }
 
+  function currentRoom(owner) {
+    const room = rooms.get(membership.get(owner.key));
+    return room?.members.has(owner.key) ? room : null;
+  }
+
+  function priorResults(owner) {
+    const previous = currentRoom(owner);
+    if (previous && previous.status !== 'finished') fail(409, 'already_in_room');
+    return previous;
+  }
+
+  // Keep rematch and review available until the new seat has actually been secured.
+  function moveSeat(owner, previous, room) {
+    if (previous) remove(previous, owner.key);
+    membership.set(owner.key, room.code);
+  }
+
   function create(input, owner, legacyPractice = false) {
-    if (membership.has(owner.key)) fail(409, 'already_in_room');
+    const previous = priorResults(owner);
     if (rooms.size >= 500 || guard.limited('room-create:' + owner.ip, 20, 60_000)) fail(429, 'rate_limited');
     const settings = roomSettings(input, { legacyPractice });
     let code;
@@ -235,18 +252,14 @@ function createRooms({ store, guard, now }) {
       viewers: new Set(), redraws: 0, version: 0, index: 0, history: [], touchedAt: now() };
     const favorite = favoriteFor(owner, input);
     const bot = legacyPractice ? pickBot(room, [favorite]) : null;
-    try {
-      addMember(room, owner, input.nickname, 'player', null, favorite, bot?.id);
-      if (bot) addBot(room, bot);
-      if (owner.accountId && !legacyPractice) store.syncProfile(owner.accountId, profile => {
-        profile.stats.roomsHosted = (profile.stats.roomsHosted || 0) + 1;
-        return profile;
-      });
-      rooms.set(code, room);
-    } catch (error) {
-      for (const member of room.members.values()) membership.delete(member.owner.key);
-      throw error;
-    }
+    addMember(room, owner, input.nickname, 'player', null, favorite, bot?.id);
+    if (bot) addBot(room, bot);
+    if (owner.accountId && !legacyPractice) store.syncProfile(owner.accountId, profile => {
+      profile.stats.roomsHosted = (profile.stats.roomsHosted || 0) + 1;
+      return profile;
+    });
+    rooms.set(code, room);
+    moveSeat(owner, previous, room);
     return room;
   }
 
@@ -281,7 +294,6 @@ function createRooms({ store, guard, now }) {
     if (role === 'spectator' && room.status === 'running') recordSpectator(room, owner);
     room.members.set(owner.key, member);
     publicRooms = null;
-    if (!bot) membership.set(owner.key, room.code);
     publish(room);
   }
 
@@ -304,12 +316,13 @@ function createRooms({ store, guard, now }) {
     if (!room) fail(404, 'room_not_found');
     if (room.members.has(owner.key)) return get(room.code,owner);
     if (room.status === 'finished') fail(409, 'room_closed_or_full');
-    if (membership.has(owner.key)) fail(409, 'already_in_room');
+    const previous = priorResults(owner);
     const role = input.spectator === true ? 'spectator' : 'player';
     if (!room.open || room.members.size >= 4 ||
         (role === 'player' && (room.status !== 'waiting' || players(room).length >= room.capacity || botEntry(room))))
       fail(409, 'room_closed_or_full');
     addMember(room, owner, input.nickname, role, null, favoriteFor(owner, input));
+    moveSeat(owner, previous, room);
     room.touchedAt = now();
     return room;
   }
@@ -718,7 +731,7 @@ function createRooms({ store, guard, now }) {
       return guard.renew(round, input);
     },
     recovery: owner => {
-      const room = rooms.get(membership.get(owner.key));
+      const room = currentRoom(owner);
       return room && room.status !== 'finished' ? summary(room) : null;
     },
     hasRooms: () => rooms.size > 0,

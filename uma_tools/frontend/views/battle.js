@@ -412,7 +412,7 @@ export const component = {
       <battle-relations :detail="infoDetail" @open="openEntity"/>
     </section>
   </div>
-  <button class="bg-chip resume-seat" v-if="screen==='lobby' && resumable" @click="restoreRoomFromUrl(resumable.code)">重连房间 {{resumable.code}}</button>
+  <button class="bg-chip resume-seat" v-if="screen==='lobby' && resumable" :disabled="roomBusy" @click="restoreRoomFromUrl(resumable.code,resumable.mediaRelease)">重连房间 {{resumable.code}}</button>
 
   <div v-if="stageProgress < 100" class="bg-stage-loading" role="status">
     <div class="shoe-loader" :style="{'--fill':stageProgress+'%'}"><img src="/uma_tools/img/battle/mark.svg" alt=""></div>

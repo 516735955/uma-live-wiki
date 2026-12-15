@@ -144,12 +144,13 @@ export function createRoomController({
     const request = listAbort = new AbortController();
     roomListLoading.value = true;
     try {
-      const { rooms, recovery: resumable } = await api.listRooms(request.signal);
+      const { rooms, recovery: resumable, mediaRelease } = await api.listRooms(request.signal);
       if (request.signal.aborted) return;
       if (!Array.isArray(rooms)) throw new Error('房间列表异常');
-      recovery.value = resumable ?? null;
+      recovery.value = resumable ? { ...resumable, mediaRelease } : null;
       publicRooms.value = rooms;
       roomListError.value = false;
+      return recovery.value;
     } catch { if (!request.signal.aborted) roomListError.value = true; }
     finally { if (request === listAbort) roomListLoading.value = false; }
   }
@@ -498,18 +499,21 @@ export function createRoomController({
     finally { resumeBusy = false; }
   }
 
-  async function restoreRoomFromUrl(code) {
+  async function restoreRoomFromUrl(code, release = null) {
     const clean = String(code || '').trim().toUpperCase();
     if (!clean || roomState.value) return false;
     const ticket = ++roomRequest;
     try {
-      const data = await api.getRoom(clean, undefined, null);
+      const data = await api.getRoom(clean, undefined, release);
       if (ticket !== roomRequest || roomState.value || screen.value !== 'lobby') return false;
       attachRoom(data);
       return true;
     } catch (error) {
       if (ticket !== roomRequest) return false;
-      if ([403, 404, 410].includes(error.status)) roomUrl('');
+      if ([403, 404, 410].includes(error.status)) {
+        if (recovery.value?.code === clean) recovery.value = null;
+        roomUrl('');
+      }
       else showToast('房间暂时无法连接，请刷新重试');
       return false;
     }
@@ -545,6 +549,24 @@ export function createRoomController({
     return true;
   }
 
+  // A lost POST response can leave a real seat behind. Reconcile via reads only.
+  async function roomEntryError(ticket, error, retry, fallback) {
+    if (ticket !== roomRequest || nameConflict(error, retry)) return;
+    const conflict = error.code === 'already_in_room';
+    if (conflict || !error.status || error.status >= 500 || error.code === 'invalid_response') {
+      const seat = await loadPublicRooms();
+      if (ticket !== roomRequest || roomState.value || screen.value !== 'lobby') return;
+      if (seat) {
+        if (await restoreRoomFromUrl(seat.code, seat.mediaRelease)) {
+          showToast(conflict ? '已返回原房间，退出后即可换房' : '已恢复房间连接');
+        }
+        return;
+      }
+      if (conflict) return showToast(roomListError.value ? '无法确认原房间，请刷新房间列表' : '原房间状态已更新，请重试');
+    }
+    showToast(error.message || fallback);
+  }
+
   function createRaceRoom() {
     ensureIdentityThen(async () => {
       if (roomBusy.value || roomState.value) return;
@@ -565,7 +587,7 @@ export function createRoomController({
         });
         if (staleJoin(ticket, data)) return;
         attachRoom(data);
-      } catch (e) { if (ticket === roomRequest && !nameConflict(e, createRaceRoom)) showToast(e.message || '创建赛局失败'); }
+      } catch (e) { await roomEntryError(ticket, e, createRaceRoom, '创建赛局失败'); }
       finally { roomBusy.value = false; }
     });
   }
@@ -587,7 +609,7 @@ export function createRoomController({
         });
         if (staleJoin(ticket, data)) return;
         attachRoom(data);
-      } catch (e) { if (ticket === roomRequest && !nameConflict(e, () => joinRoomByCode(clean,spectate))) showToast(e.message || '加入赛局失败'); }
+      } catch (e) { await roomEntryError(ticket, e, () => joinRoomByCode(clean,spectate), '加入赛局失败'); }
       finally { roomBusy.value = false; }
     });
   }
