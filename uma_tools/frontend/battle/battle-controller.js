@@ -995,7 +995,8 @@ export function useBattleController(root) {
         roomJoinCode.value = params.get('room');
         multiPanel.value = 'join';
         await roomCtrl.restoreRoomFromUrl(params.get('room'));
-      } else if (params.get('tab') === 'rank') tab.value = 'rank';
+      } else if (params.get('tab') === 'multi') tab.value = 'multi';
+      else if (params.get('tab') === 'rank') tab.value = 'rank';
       else if (params.get('tab') === 'achievements') tab.value = 'achievements';
       else await discoverSolo(boot);
     } catch (e) {

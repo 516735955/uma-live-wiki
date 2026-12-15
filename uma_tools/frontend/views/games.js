@@ -2,7 +2,6 @@ export const bindings = ['routes'];
 
 export const template = `
   <section class="games-hall" aria-labelledby="games-heading">
-    <h1 id="games-heading">游戏大厅</h1>
     <a class="games-feature" :href="routes.battle()" aria-label="进入托雷纳听音挑战">
       <div class="games-sound" aria-hidden="true">
         <svg viewBox="0 0 400 180" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
@@ -12,16 +11,24 @@ export const template = `
         <span><img src="/uma_tools/img/battle/mark.svg" alt=""></span>
       </div>
       <div class="games-copy">
-        <h2>托雷纳听音挑战</h2>
+        <h1 id="games-heading">托雷纳<span>听音挑战</span></h1>
         <p>听片段猜歌名，凭声线认出马娘。<br>独自冲榜，或邀请好友同场竞速。</p>
-        <span class="games-enter">进入游戏</span>
+        <span class="games-enter">进入游戏<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
       </div>
     </a>
-    <div class="games-reserved" v-for="slot in 2" :key="slot">
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="16" cy="16" r="14" stroke-dasharray="4 4"/><path d="M10 16h12m-6-6v12"/>
-      </svg>
-      敬请期待
-    </div>
+    <nav class="games-shortcuts" aria-label="听音挑战快捷入口">
+      <a :href="routes.battle() + '?tab=multi'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 2a7 7 0 0 1 4 6v1"/></svg>
+        <strong>联机对战</strong><span>开房间，邀好友或陪练</span>
+      </a>
+      <a :href="routes.battle() + '?tab=rank'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10h6v11m0 0V4h6v17m0 0v-7h6v7M2 21h20"/></svg>
+        <strong>排行榜</strong><span>查看各赛道的最佳成绩</span>
+      </a>
+      <a :href="routes.battle() + '?tab=achievements'">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="7"/><path d="m7 14-2 8 7-3 7 3-2-8M9 9l2 2 4-4"/></svg>
+        <strong>荣誉展台</strong><span>查看徽章和解锁条件</span>
+      </a>
+    </nav>
   </section>
 `;
