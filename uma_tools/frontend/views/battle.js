@@ -1035,7 +1035,7 @@ export const component = {
         <div class="bg-panel bg-room-top" :class="{ 'has-lineup': roomHasModels }">
           <div class="bg-room-meta-row">
             <span class="bg-gate-pill num">{{ roomState.status === 'waiting' ? '等待出闸 ' + roomState.players + '/' + roomState.capacity : ('第' + (roomReveal?.round || roomState.round) + '/' + roomState.roundCount + '题') }}</span>
-            <span class="bg-rule-pill">{{ roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} {{ roomState.config.answerMode === 'blind' ? '盲选' : '四选一' }} {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span>
+            <span class="bg-rule-pill">{{ roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} {{ roomState.config.answerMode === 'blind' ? '盲选' : '四选一' }}<span class="room-rule-extra"> {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span></span>
             <span v-if="roomLive && roomState.phase === 'playing'" class="bg-room-clock num">{{ splitClock ? (splitClock.listening ? '听音 ' : '作答 ') : '' }}{{ clockText(splitClock?.seconds ?? roomRemainingSec) }}s</span>
             <strong v-if="roomState.phase === 'preparing' && roomState.reconnectUntil">等待选手重连</strong>
             <strong v-else-if="roomReveal" class="bg-room-verdict">本题揭晓</strong>
