@@ -754,8 +754,56 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .bg-app .race-row .bg-turf-bar {display:block;position:static;height:100%;border-radius:0;background:var(--lane);transition:width .35s}
 .bg-app .bg-viewport .room-end-actions,.bg-app .leave-dialog .bg-modal-actions {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:stretch}
 .bg-app .bg-viewport .room-end-actions>button,.bg-app .leave-dialog .bg-modal-actions button {width:100%;height:48px;min-width:0;padding:0 6px;font-size:16px;font-weight:700;border-radius:13px;box-sizing:border-box}
-.bg-app .bg-viewport .room-end-actions>button {background:var(--bg-card-2);color:var(--ink-1);border:1px solid var(--edge-strong);box-shadow:none}
-.bg-app .bg-viewport .room-end-actions>button:hover {color:var(--accent-ink);border-color:currentColor}
+.bg-app .bg-viewport .room-end-actions>.bg-btn-soft {background:var(--bg-card-2);color:var(--ink-1);border:1px solid var(--edge-strong);box-shadow:none}
+.bg-app .bg-viewport .room-end-actions>.bg-btn-soft:hover {color:var(--accent-ink);border-color:currentColor}
+.bg-room-rv-row .room-review-time,.podium-record {display:none}
+.bg-room-rv-row .bg-rv-av.album {border-radius:6px}
+.bg-app .bg-viewport .is-finished-review {max-width:clamp(1180px,88vw,1500px)}
+.bg-app .bg-viewport .is-finished-review .bg-result-left {overflow-y:auto;min-width:0}
+@media (min-width:1000px) {
+ .bg-app .bg-viewport .bg-result-grid {
+   grid-template-columns:minmax(420px,42%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+   gap:clamp(18px,1.8vw,32px)
+ }
+ .bg-app .bg-viewport .bg-result-grid .bg-result-left {overflow-y:auto;min-width:0}
+ .bg-app .bg-viewport .bg-result-grid.bg-solo-result .bg-share-card {padding:clamp(18px,2vw,30px);gap:14px}
+ .bg-app .bg-viewport .bg-result-grid.bg-solo-result .bg-big-score {font-size:clamp(36px,5cqh,54px)}
+ .bg-app .bg-viewport .bg-result-grid .bg-share-card {gap:clamp(14px,2cqh,24px)}
+ .bg-app .bg-viewport .bg-result-grid :is(.bg-share-head h2,.bg-review-head h3) {font-size:clamp(20px,1.6vw,26px)}
+ .bg-app .bg-viewport .bg-result-grid :is(.bg-rule-pill,.bg-review-head span,.bg-ai-tag,.bg-podium-dist span) {font-size:15px}
+ .bg-app .bg-viewport .bg-podium-list {gap:12px}
+ .bg-app .bg-viewport .bg-podium-row {padding:clamp(10px,1.9cqh,19px) 14px;gap:clamp(8px,1vw,16px);border-radius:16px}
+ .bg-app .bg-viewport :is(.bg-podium-av,.bg-podium-dot) {width:clamp(40px,3.5vw,60px);height:auto;aspect-ratio:1}
+ .bg-app .bg-viewport .bg-podium-who strong,.bg-app .bg-viewport .bg-podium-dist strong {font-size:clamp(16px,1.26vw,21px)}
+ .bg-app .bg-viewport .bg-place-badge {font-size:16px}
+ .bg-app .bg-viewport .bg-result-grid .bg-result-actions button {height:clamp(46px,7cqh,58px);font-size:17px}
+ .bg-app .bg-viewport .bg-review-list .bg-rv-top-line {gap:clamp(10px,1vw,18px);min-height:clamp(46px,6.5cqh,64px)}
+ .bg-app .bg-viewport .bg-review-list :is(.bg-rv-av,.bg-rv-thumb) {width:clamp(38px,3.1vw,50px);height:auto;aspect-ratio:1}
+ .bg-app .bg-viewport .bg-review-list .bg-rv-title {font-size:clamp(16px,1.2vw,20px)}
+ .bg-app .bg-viewport .bg-review-list :is(.bg-rv-no,.bg-verdict-pill,.bg-chip,.bg-rv-time) {font-size:15px}
+ .bg-app .bg-viewport .bg-review-list .bg-chip {min-height:38px;padding-inline:14px}
+ .bg-room-rv-row .room-review-time {display:inline;color:var(--ink-2);font-size:16px}
+ .bg-app .bg-tabs button {font-size:clamp(16px,1.15vw,19px)}
+ .bg-app .bg-viewport :is(.bg-multi-grid,.bg-lobby-grid,.bg-rank-panel,.exhibition) .bg-seg button {font-size:clamp(15px,1.13vw,18px)}
+ .bg-app .bg-viewport .bg-multi-grid .bg-panel-head h2 {font-size:clamp(20px,1.6vw,26px)}
+ .bg-app .bg-viewport .bg-multi-grid .bg-launch-cta {height:clamp(42px,7cqh,58px);font-size:17px}
+ .bg-app .bg-viewport .bg-multi-grid>.bg-panel:first-of-type {overflow-y:auto}
+ .bg-app .bg-viewport .is-gate .bg-room-btns button {min-height:36px;font-size:15px;padding-inline:13px}
+ .bg-app .bg-viewport .is-gate .bg-room-action .bg-btn-primary {width:clamp(200px,20vw,300px);font-size:18px}
+}
+@media (min-width:1000px) and (min-height:700px) {
+ .bg-app .bg-viewport .bg-multi-grid .bg-seg button {height:clamp(38px,5cqh,46px)}
+ .bg-app .bg-viewport .bg-multi-grid .bg-join-bar :is(input,button) {font-size:16px;min-height:42px}
+ .bg-app .bg-viewport .exhibition .bg-ach-top strong {font-size:clamp(16px,1.2vw,20px)}
+ .bg-app .bg-viewport .is-finished-review .bg-podium-list:not(:has(>:nth-child(4))) .podium-record {
+   grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:10px;
+   padding-top:12px;border-top:1px solid var(--edge);font-size:15px;color:var(--ink-2)
+ }
+ .podium-record b {color:var(--ink-1);font-size:16px}
+ .podium-steps {display:flex;gap:4px;grid-column:1/-1}
+ .podium-steps i {flex:1;background:var(--edge-strong);height:8px;border-radius:3px}
+ .podium-steps i.hit {background:var(--accent-ink)}
+}
 .bg-app .room-podium-head {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .room-podium-head h2,.room-podium-head .bg-rule-pill,.bg-podium-dist strong {white-space:nowrap}
 .bg-app .leave-dialog {width:min(390px,92vw);text-align:center;padding:28px;box-sizing:border-box;border-radius:24px}
@@ -891,7 +939,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
  .bg-app .bg-review-list .bg-rv-top-line .bg-rv-title {font-size:15px}
  .bg-app .bg-review-list .bg-rv-top-line .song-zh {font-size:14px}
 }
-@media(orientation:landscape) and (max-height:540px) {
+@media(orientation:landscape) and (max-height:540px) and (max-width:999px) {
  .bg-app .bg-honor-header .bg-trophy-rank {width:39px;height:39px}
  .bg-app .bg-honor-header .bg-honor-name {font-size:16px}
  .bg-app .bg-viewport .bg-result-left {gap:6px}
@@ -907,7 +955,7 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .bg-app .bg-room-shell .race-row .bg-turf-track {background:var(--edge);height:5px}
 .bg-app .bg-viewport .bg-deck-reveal button {display:flex;align-items:center;justify-content:center}
 .bg-app .bg-viewport .bg-room-action {position:relative}
-@media(orientation:landscape) and (max-height:540px) {
+@media(orientation:landscape) and (max-height:540px) and (max-width:999px) {
  .bg-app .bg-viewport .bg-rank-panel {padding:8px 14px;gap:6px}
  .bg-app .bg-viewport .bg-rank-head {gap:8px;flex-wrap:nowrap;align-items:center;padding-bottom:6px}
  .bg-app .bg-viewport .bg-rank-head h2 {font-size:17px;white-space:nowrap}
@@ -1201,7 +1249,7 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .bg-app .bg-viewport .exhibition .bg-honor-scene:has(.star-chart){grid-template-columns:42% 58%}
  .exhibition .star-chart {grid-area:1/2}
 }
-@media(max-width:999px),(max-height:540px){
+@media(max-width:999px){
  .bg-app .bg-viewport .exhibition {grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}
  .bg-app .exhibition .exhibit-nav {display:flex;justify-self:center;min-width:260px}
  .bg-app .exhibit-nav button {flex:1}
@@ -1209,7 +1257,7 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .bg-app .bg-viewport .exhibition.wall-open .bg-honor-stage-card {display:none}
  .bg-app .exhibition .collection .listen-medal {width:28px}
 }
-@media(orientation:landscape) and (max-height:540px){
+@media(orientation:landscape) and (max-height:540px) and (max-width:999px){
  .bg-app .bg-viewport .exhibition .bg-honor-stage-card {display:grid;grid-template-columns:28% 32% 1fr;grid-template-rows:1fr auto;gap:5px;padding:6px 12px}
  .bg-app .bg-viewport .exhibition .bg-honor-scene {display:contents}
  .bg-app .exhibition .stage-actor {grid-area:1/2}
@@ -1293,46 +1341,86 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
 .is-gate .room-lineup .bg-pet-canvas {inset:0}
 .lineup-cards {grid-area:3/1;display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));gap:10px;min-height:0}
 .lineup-cards[data-count="1"]:has(.is-invite) {grid-template-columns:repeat(2,minmax(0,1fr))}
-.lineup-cards .lane-entry {--lane:#66c9be;display:flex;align-items:center;min-width:0;min-height:0;padding:6px 10px;border-radius:15px;border-top:3px solid var(--lane);background:var(--bg-card-2)}
+.lineup-cards .lane-entry {
+ --lane:#66c9be;display:flex;align-items:center;gap:8px;min-width:0;min-height:0;
+ padding:6px clamp(8px,1.2vw,20px);border-radius:16px;border-top:3px solid var(--lane);
+ background:var(--bg-card-2);container:seat / inline-size
+}
 .lane-entry[data-seat="1"] {--lane:#f39e5b}
 .lane-entry[data-seat="2"] {--lane:#999bf7}
 .lane-entry[data-seat="3"] {--lane:#ef83a7}
 .lane-entry.mine {background:color-mix(in srgb,var(--lane) 11%,var(--bg-card-2))}
-.lane-entry>button:first-child {flex:1;display:grid;grid-template-columns:1fr 43%;grid-template-rows:1fr auto 1fr;align-items:center;text-align:left;background:none;border:none;padding:0;font:inherit;color:var(--ink-1);height:100%;min-width:0;cursor:pointer}
-.lane-entry>button:disabled {opacity:1;cursor:default}
-.lane-entry>button>span {font-size:15px;font-weight:700;min-width:0;overflow-wrap:anywhere}
-.lane-entry>button>span:nth-child(2) {color:var(--ink-2);font-size:14px;font-weight:550}
-.lane-entry>button>span b {color:var(--accent-ink);padding-right:6px}
-.lane-entry .compact,.lane-face {grid-area:1/2/4/3;align-self:center;justify-self:center;max-height:128px}
-.lane-face {width:min(100%,80px);border-radius:50%}
-.lane-entry strong {display:flex;align-items:center;gap:4px;font-size:17px}
-.lane-entry strong img {width:36px}
+.lane-entry .lane-profile {
+ flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) 30%;grid-template-rows:auto auto auto;
+ align-content:center;align-items:center;gap:clamp(3px,1cqw,9px) clamp(9px,4cqw,25px);
+ text-align:left;background:none;border:0;padding:0;font:inherit;color:var(--ink-1);height:100%;min-width:0;cursor:pointer
+}
+.lane-entry .lane-profile:disabled {opacity:1;cursor:default}
+.lane-entry .lane-profile:enabled:is(:hover,:focus-visible) .lane-name {color:var(--accent-ink)}
+.lane-profile .lane-face {position:relative;grid-area:1/1/4/2;width:clamp(40px,17cqw,86px);aspect-ratio:1}
+.lane-face img {width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--turf-soft)}
+.lane-face b {position:absolute;left:0;bottom:0;display:grid;place-items:center;background:var(--lane);color:#102136;border-radius:50%;width:clamp(18px,6cqw,28px);aspect-ratio:1;font-size:clamp(12px,4cqw,16px);font-weight:850}
+.lane-name,.lane-role {grid-column:2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lane-name {font-size:clamp(16px,5cqw,22px);font-weight:800}
+.lane-role,.lane-profile .lane-unrated {color:var(--ink-2);font-size:clamp(14px,4cqw,16px);font-weight:550}
+.lane-profile .compact {grid-area:1/3/4/4;align-self:center;justify-self:center;max-height:146px;color:color-mix(in srgb,var(--lane) 60%,var(--ink-1))}
+.lane-profile:disabled .compact {color:var(--ink-3)}
+.lane-profile strong {grid-column:2;display:flex;align-items:center;gap:5px;font-size:clamp(17px,5cqw,22px);font-variant-numeric:tabular-nums;min-height:clamp(27px,10cqw,40px)}
+.lane-profile strong img {width:clamp(27px,10cqw,40px)}
+.lineup-cards:has(.lane-entry>.bg-btn-soft) .lane-entry:not(:has(>.bg-btn-soft))::after {content:"";flex:none;width:52px}
+.bg-app .is-gate .lane-entry>.bg-btn-soft {flex:none;min-height:38px;width:52px;padding:0}
+@container seat (max-width:299px) {
+ .lane-entry .lane-profile {gap:3px 7px;grid-template-columns:auto minmax(0,1fr) 25%}
+ .lane-profile .lane-name {font-size:15px}
+}
+@container seat (max-width:225px) {
+ .lane-entry .lane-profile {grid-template-columns:auto minmax(0,1fr)}
+ .lane-profile .compact {display:none}
+ .lane-profile .lane-face {width:34px}
+ .lane-profile strong {font-size:15px;gap:2px}
+ .lane-profile .lane-role {font-size:13px}
+}
+.axis-breakdown:has(.coach-axis) {grid-template-rows:auto auto repeat(5,minmax(30px,1fr)) auto}
+.axis-source.coach-axis {grid-template-columns:2.4em minmax(0,1fr) 2.65em;padding-inline:6px}
+.coach-axis[aria-pressed=true] {color:var(--accent-ink);background:var(--turf-soft)}
 .bg-app .career-overlay {z-index:220;grid-template-columns:minmax(0,1fr);box-sizing:border-box}
 .bg-app .career-overlay>.bg-modal {box-sizing:border-box;max-width:100%}
 .bg-app .ability-detail {display:grid;grid-template-rows:auto minmax(0,1fr);height:min(85dvh,458px);width:min(420px,100%);padding:16px}
 .ability-detail header {display:flex;align-items:center;justify-content:space-between}
 .ability-detail h2 {font-size:19px;margin:0}
+@media (min-width:1000px) and (min-height:680px) {
+ .bg-app .ability-detail {width:clamp(480px,37vw,600px);height:min(78dvh,570px);padding:22px;gap:12px}
+ .ability-detail h2 {font-size:23px}
+ .ability-detail .axis-breakdown-note,.ability-detail .axis-total {font-size:16px}
+}
 @media(max-width:760px){
  .bg-app .bg-viewport .is-grid-room.is-gate .bg-room-top {grid-template-rows:auto minmax(0,1fr) minmax(260px,54%);gap:6px;padding:10px}
  .lineup-cards {grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:6px}
  .lineup-cards[data-count="4"] {grid-template-columns:repeat(2,minmax(0,1fr))}
  .lineup-cards[data-count="1"]:has(.is-invite) {grid-template-columns:1fr}
  .lineup-cards .lane-entry {padding:4px 7px}
- .lane-entry>button:first-child {grid-template-rows:auto auto auto;align-content:space-evenly;grid-template-columns:1fr 48%}
- .lane-entry>button>span:first-child {grid-column:1/-1;align-self:center;font-size:14px}
- .lane-entry .compact,.lane-face {grid-row:2/4}
- .lane-entry strong img {width:30px}
+ .lineup-cards[data-count="3"] .lane-profile {gap:2px 10px}
+ .lineup-cards[data-count="3"] .lane-name {font-size:15px}
+ .lineup-cards[data-count="3"] .lane-profile strong {min-height:24px;font-size:15px}
+ .lineup-cards[data-count="3"] .lane-profile strong img {width:24px}
  .bg-app .is-gate .bg-room-meta-row {display:flex;gap:4px;flex-wrap:wrap;justify-content:space-between}
  .bg-app .is-gate .bg-room-meta-row .bg-rule-pill {order:4;text-align:center;flex:1 0 100%;font-size:14px}
 }
 @media(max-height:540px) and (orientation:landscape){
  .bg-app .bg-viewport .is-grid-room.is-gate .bg-room-top {grid-template-rows:auto minmax(0,1fr);grid-template-columns:1fr;gap:5px}
  .bg-app .bg-viewport .is-grid-room.is-gate .room-lineup {display:none}
- .lineup-cards {grid-area:2/1;gap:6px}
+ .lineup-cards {grid-area:2/1;gap:6px;grid-template-columns:repeat(var(--seats),minmax(0,1fr))}
+ .lineup-cards[data-count="1"]:has(.is-invite),.lineup-cards[data-count="4"] {grid-template-columns:repeat(2,minmax(0,1fr))}
  .lineup-cards .lane-entry {padding:4px 8px}
- .lane-entry>button:first-child {grid-template-rows:auto auto auto;align-content:space-evenly}
- .lane-entry>button>span:first-child {grid-column:1/-1}
- .lane-entry .compact,.lane-face {grid-row:2/4}
+ .bg-app .is-gate .bg-room-meta-row .bg-rule-pill {order:0;flex:1 1 auto}
+}
+@media (min-width:620px) and (max-height:620px) {
+ .bg-app .is-gate .bg-room-meta-row .bg-rule-pill {display:inline-flex;justify-content:center}
+}
+@media (max-height:500px) and (orientation:portrait) {
+ .bg-app .bg-viewport .is-grid-room.is-gate .bg-room-top {grid-template-rows:auto minmax(0,1fr)}
+ .bg-app .bg-viewport .is-grid-room.is-gate .room-lineup {display:none}
+ .lineup-cards {grid-area:2/1;overflow-y:auto;grid-auto-rows:minmax(88px,1fr)}
 }
 
 .bg-app .growth {position:relative;isolation:isolate;overflow:hidden;display:grid;gap:9px;width:100%;padding:13px 17px;border:1px solid var(--edge);border-radius:18px;background:var(--bg-card);color:var(--ink-1);font:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
@@ -1478,13 +1566,6 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .bg-app .bg-viewport .bg-room-shell.is-grid-room:not(.is-gate):has(.bg-choices) {
    grid-template-rows:0 minmax(0,1fr) min(47cqh,372px);gap:6px
  }
- .bg-app .is-gate .lineup-cards:not([data-count="4"]) .lane-entry:has(.lane-face) > button:first-child {
-   grid-template-columns:clamp(54px,10cqh,76px) minmax(0,1fr);grid-template-rows:auto auto auto;
-   align-content:center;gap:4px 14px;padding-inline:6px
- }
- .bg-app .is-gate .lineup-cards:not([data-count="4"]) .lane-entry:has(.lane-face) span {grid-column:2}
- .bg-app .is-gate .lineup-cards:not([data-count="4"]) .lane-face {grid-area:1/1/4/2}
- .bg-app .is-gate .lane-entry .bg-btn-soft {min-height:40px}
  .bg-app .race-board .race-row {min-width:0;align-items:center}
  .bg-app .bg-viewport .bg-solo-result .bg-share-card {padding:12px 14px;gap:8px}
 }

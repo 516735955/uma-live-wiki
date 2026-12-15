@@ -44,7 +44,7 @@ const BlindResult = {
 };
 
 const AbilityChart = {
-  props:{ ability:Object, compact:Boolean },
+  props:{ ability:Object, compact:Boolean, coach:Boolean },
   emits:['train'],
   data:()=>({selected:-1}),
   computed:{
@@ -53,7 +53,13 @@ const AbilityChart = {
     focus(){ return this.axes[this.selected]; },
     solid(){ return this.axes.every(d=>d.tested); },
     sourceMax(){ return Math.max(1,...(this.focus?.parts||[]).map(Number)); },
-    explanation(){ return [
+    explanation(){ return this.coach ? [
+      '速度越高，听出答案后交卷越快。',
+      '耐力越高，后半程的正确率和速度越稳定。',
+      '力量影响歌曲和 Solo 题的识别能力。',
+      '根性越高，答错后越容易在下一题找回状态。',
+      '智力影响语音和 Solo 题的识别能力。',
+    ][this.selected] : [
       '作答速度占 75%，短试听表现占 25%。',
       '后半程表现占 65%，30 题后半程占 35%。',
       '根据答对率计算，扣除随机猜中的影响。',
@@ -92,9 +98,18 @@ const AbilityChart = {
         <div v-if="focus" class="axis-breakdown">
           <div class="axis-breakdown-head">
             <div class="axis-breakdown-rank"><img v-if="focus.level" :src="'/uma_tools/img/battle/ranks/'+focus.level.toLowerCase()+'.png'" :alt="focus.level" width="36"><span>{{focus.label}}</span><strong>{{focus.tested?focus.value:'未测'}}</strong></div>
-            <button class="axis-breakdown-close" aria-label="返回五维能力" @click="selected=-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            <button class="axis-breakdown-close" aria-label="返回五维能力" @click="selected=-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></button>
           </div>
           <p class="axis-breakdown-note">{{explanation}}</p>
+          <template v-if="coach">
+            <button v-for="(d,i) in axes" class="axis-source coach-axis" :key="d.label" :aria-pressed="i===selected" @click="toggle(i)">
+              <span>{{d.label}}</span>
+              <span class="axis-source-bar"><i :style="{width:d.value/6+'%'}"></i></span>
+              <b>{{d.value}}</b>
+            </button>
+            <p class="axis-total">听到自己的语音或演唱时，陪练会在 1 秒内答对。</p>
+          </template>
+          <template v-else>
           <button v-for="(label,i) in ['歌曲','Solo','语音','合唱']" type="button" class="axis-source" :key="label" @click="$emit('train',i+1)">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path v-if="i===0" d="M9 17V6l11-3v11M9 10l11-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/>
@@ -107,6 +122,7 @@ const AbilityChart = {
             <b>{{focus.parts?.[i]??0}}</b>
           </button>
           <p class="axis-total">五维原始分取平均，四舍五入后换算为综合分。</p>
+          </template>
         </div>
       </template>
     </div>`
@@ -267,7 +283,17 @@ export const component = {
       if (row.rejection) return '未计分';
       return row.correct ? '答对' : row.timedOut ? '超时' : '答错';
     }
-    return { ...ctrl, gameText, verdict };
+    const podium = Vue.computed(() => {
+      const state = ctrl.roomState.value;
+      if (!state || state.status !== 'finished') return [];
+      return ctrl.finalists.value.map(lane => {
+        const rounds = (state.roundHistory || []).map(r => r.outcomes.find(o => o.id === lane.id));
+        const hits = rounds.filter(o => o?.correct);
+        const average = hits.length ? (hits.reduce((sum,o) => sum + o.elapsedMs, 0) / hits.length / 1000).toFixed(2) + ' 秒' : '—';
+        return { ...lane, rounds, hits:hits.length, average };
+      });
+    });
+    return { ...ctrl, gameText, verdict, podium };
   },
   template: `
 <div class="bg-app" :style="{ ...player.colors, '--game-height': (screen === 'arena' || screen === 'room') ? viewportHeight : null }" :class="{ 'is-arena': screen === 'arena', 'is-finish': phase === 'finish' || roomFinishIntro }">
@@ -918,25 +944,32 @@ export const component = {
                 <span class="bg-rule-pill num">{{ roomState.roundHistory?.length || 0 }}题 {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span>
               </div>
               <div v-if="!roomState.finishReason" class="bg-podium-list">
-                <div v-for="lane in roomState.lanes.filter(l => l.role === 'player').sort((a,b)=>a.place-b.place)" :key="'fin-'+lane.id" class="bg-podium-row" :class="{ 'is-self': lane.id === roomState.clientId, 'is-winner': lane.place === 1 }">
+                <div v-for="lane in podium" :key="'fin-'+lane.id" class="bg-podium-row" :class="{ 'is-self': lane.id === roomState.clientId, 'is-winner': lane.place === 1 }">
                   <span class="bg-place-badge num" :class="'p-' + lane.place">{{ lane.tied?'并列':'' }}{{ lane.place }}着</span>
-                  <img v-if="lane.avatarUrl" class="bg-podium-av" :src="lane.avatarUrl" :alt="lane.name">
+                  <img v-if="roomAvatar(lane.id)" class="bg-podium-av" :src="roomAvatar(lane.id)" alt="">
                   <span v-else class="bg-podium-dot">{{ (lane.name || '选')[0] }}</span>
                   <div class="bg-podium-who">
-                    <strong class="bg-ellipsis">{{ lane.name }}</strong>
-                    <span v-if="lane.isBot" class="bg-ai-tag">{{ lane.botTag || '陪练' }}</span>
+                    <strong class="bg-ellipsis">{{ gameText(lane.name) }}</strong>
+                    <span class="bg-ai-tag">{{lane.isBot?'陪练':lane.id===roomState.clientId?'我':lane.id===roomState.hostId?'房主':'选手'}}</span>
                   </div>
                   <div class="bg-podium-dist num">
                     <strong>{{lane.meters.toFixed(2)}} m</strong>
                     <span v-if="lane.tied">同着</span>
                     <span v-else-if="lane.behindLabel">{{ lane.behindLabel }}</span>
                   </div>
+                  <div class="podium-record num">
+                    <span>答对 <b>{{lane.hits}} / {{lane.rounds.length}}</b></span>
+                    <span>答对均耗时 <b>{{lane.average}}</b></span>
+                    <div class="podium-steps" aria-hidden="true">
+                      <i v-for="(row,i) in lane.rounds" :key="i" :class="{hit:row?.correct}" :title="'第'+(i+1)+'题 '+(row?verdict(row):'未作答')"></i>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
             <battle-awards :ids="roomState.awards" :list="achievementList"/>
             <div class="bg-result-actions room-end-actions">
-              <button v-if="!roomState.finishReason && roomState.clientId===roomState.hostId" class="bg-btn-soft" @click="sendRoomAction('rematch')">原房再战</button>
+              <button v-if="!roomState.finishReason && roomState.clientId===roomState.hostId" class="bg-btn-primary" @click="sendRoomAction('rematch')">原房再战</button>
               <button v-if="!roomState.finishReason" class="bg-btn-soft" @click="player.share('match',player.roomMatch())">分享</button>
               <button type="button" class="bg-btn-soft" @click="sendRoomAction('leave')">返回大厅</button>
             </div>
@@ -956,11 +989,14 @@ export const component = {
                     @click="toggleReviewRow('r-' + round.round)">
                     <div class="bg-rv-top-line">
                       <span class="bg-rv-no num">#{{ round.round }}</span>
-                      <img v-if="round.detail?.cover || charInfo(round.expected?.[0]?.id)?.av" class="bg-rv-av" :src="round.detail.cover_preview || round.detail.cover || charInfo(round.expected[0].id).av" alt="">
+                      <img v-if="round.detail?.cover_preview || round.detail?.cover || charInfo(round.expected?.[0]?.id)?.av" class="bg-rv-av" :class="{album:roomState.config.mode==='song'}" :src="round.detail?.cover_preview || round.detail?.cover || charInfo(round.expected[0].id).av" alt="">
                       <div class="bg-rv-info">
                         <div class="bg-rv-title bg-ellipsis">{{ gameText((round.expected || []).map(e => e.label).join(' & ')) }}<span v-if="roomState.config.mode==='song'" class="song-zh">{{gameText(songInfo(round.expected?.[0]?.id)?.zh)}}</span></div>
                       </div>
-                      <span class="bg-verdict-pill" v-if="round.outcomes.some(o=>o.id===roomState.clientId)" :class="round.outcomes.find(o=>o.id===roomState.clientId)?.correct?'ok':'bad'">{{verdict(round.outcomes.find(o=>o.id===roomState.clientId))}}</span>
+                      <template v-for="outcome in round.outcomes.filter(o=>o.id===roomState.clientId)" :key="outcome.id">
+                        <span class="room-review-time num">{{outcome.rejection || outcome.timedOut ? '—' : (outcome.elapsedMs/1000).toFixed(2)+' 秒'}}</span>
+                        <span class="bg-verdict-pill" :class="outcome.correct?'ok':'bad'">{{verdict(outcome)}}</span>
+                      </template>
                       <button class="bg-chip is-play" @click.stop="replayRoom(round.round)">{{playingCompareId==='room-'+round.round?'播放中':'重听'}}</button>
                     </div>
                   </div>
@@ -1001,19 +1037,22 @@ export const component = {
           </div>
           <div v-if="roomState.status === 'waiting'" class="lineup-cards" :data-count="roomSeats.length" :style="{'--seats':roomSeats.length}">
             <div v-for="lane in roomSeats" :key="lane.id" class="lane-entry" :data-seat="lane.seat" :class="{mine:lane.id===roomState.clientId}">
-              <button @click="seatDetail=lane.id" :disabled="!lane.ability">
-                <span><b>{{lane.seat+1}}</b>{{gameText(lane.name)}}</span>
-                <span>{{lane.id===roomState.clientId?'我　':''}}{{lane.offline?'离线':lane.isBot?'陪练':lane.id===roomState.hostId?'房主':lane.ready?'已就绪':'等待准备'}}</span>
-                <ability-chart v-if="lane.ability" compact :ability="lane.ability"/>
-                <img v-else-if="roomAvatar(lane.id)" class="lane-face" :src="roomAvatar(lane.id)" alt="">
+              <button type="button" class="lane-profile" @click="seatDetail=lane.id" :disabled="!lane.ability" :title="gameText(lane.name)">
+                <span class="lane-face">
+                  <img v-if="roomAvatar(lane.id)" :src="roomAvatar(lane.id)" alt="">
+                  <b>{{lane.seat+1}}</b>
+                </span>
+                <span class="lane-name">{{gameText(lane.name)}}</span>
+                <span class="lane-role">{{lane.id===roomState.clientId?'我　':''}}{{lane.offline?'离线':lane.isBot?'陪练':lane.id===roomState.hostId?'房主':lane.ready?'已就绪':'等待准备'}}</span>
+                <ability-chart compact :ability="lane.ability"/>
                 <strong v-if="lane.ability"><img :src="rankIconFor(lane.ability.level)" :alt="lane.ability.level">{{lane.ability.points}}</strong>
-                <strong v-else-if="!lane.isBot">{{lane.guest?'游客':'未定级'}}</strong>
+                <strong v-else class="lane-unrated">{{lane.guest?'游客':'未定级'}}</strong>
               </button>
               <button v-if="lane.isBot && canRemoveBot" type="button" class="bg-btn-soft is-xs" :disabled="botActionPending" @click="removeBot">移出</button>
               <teleport v-if="seatDetail===lane.id && lane.ability" to=".bg-app"><div class="bg-modal-mask career-overlay" @click.self="seatDetail=null">
                 <section class="bg-modal ability-detail" role="dialog"><header><h2>{{gameText(lane.name)}}</h2>
                   <button class="bg-icon-btn" @click="seatDetail=null" aria-label="关闭">×</button></header>
-                  <ability-chart :ability="lane.ability" @train="seatDetail=null"/>
+                  <ability-chart :ability="lane.ability" :coach="lane.isBot" @train="seatDetail=null"/>
                 </section>
               </div></teleport>
             </div>

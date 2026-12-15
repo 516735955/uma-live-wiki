@@ -405,6 +405,7 @@
 .bg-blind-opt span { font-size: 13px; color: var(--ink-3); margin-left: auto; }
 
 .bg-room-shell {
+  width: 100%;
   max-width: 1180px;
   height: 100%;
   margin: 0 auto;
@@ -626,6 +627,7 @@
 
 
 .bg-result-grid {
+  width: 100%;
   max-width: clamp(1190px, 88vw, 1500px);
   height: 100%;
   margin: 0 auto;

@@ -44,7 +44,7 @@ async function checkLayouts(browser) {
     if (problems.length) errors.push([label, problems]);
   }
   const sizes = [[320,568],[390,440],[360,640],[393,852],[412,915],[568,320],[640,360],[852,393],[915,412],[834,1194],[1194,834],
-    [1366,768],[1440,900],[1920,1080]];
+    [1024,640],[1366,500],[1366,768],[1440,900],[1920,1080]];
   for (const [width, height] of sizes) {
     await page.setViewportSize({width, height});
     await button('单人').click();
@@ -248,6 +248,15 @@ async function checkRoom(browser) {
   await page.locator('.bg-launch-cta').click();
   await stream;
   await button('邀请陪练').click();
+  await button('移出').waitFor();
+  assert.equal(await page.locator('.lane-profile .lane-face').count(), 2);
+  assert.equal(await page.locator('.lane-profile .star-chart').count(), 2);
+  const coach = page.locator('.lane-profile:enabled').last();
+  assert.equal(await coach.locator('strong img').getAttribute('alt'), 'C');
+  await coach.click();
+  await page.locator('.ability-detail .axis').first().click();
+  assert.equal(await page.locator('.coach-axis').count(), 5);
+  await page.locator('.ability-detail header button').click();
   await button('出闸开跑').click();
   for (let n = 0; n < 10; n++) {
     const choice = page.locator('.bg-room-shell:not(:has(.has-verdict)) .bg-choice:enabled').first();
@@ -262,6 +271,11 @@ async function checkRoom(browser) {
     assert.equal(await outcomes.count(), 2);
   }
   await checkReview(page,10);
+  await page.setViewportSize({width:1440,height:900});
+  const panel = await page.locator('.is-finished-review .bg-result-grid').boundingBox();
+  assert.ok(panel.width >= 1150, 'desktop review should fill the room, independent of name length');
+  assert.equal(await page.locator('.podium-record:visible').count(), 2);
+  await page.setViewportSize({width:390,height:844});
   await button('退出').click();
   await button('确认退出').click();
   assert.deepEqual(errors, []);
