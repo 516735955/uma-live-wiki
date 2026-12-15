@@ -48,7 +48,8 @@
     const settings = options || {};
     const pathKey = requestKey(path);
     const cacheKey = settings.cacheKey || pathKey;
-    const maxAge = Number.isFinite(settings.maxAge) ? settings.maxAge : 5 * 60 * 1000;
+    const maxAge = Number.isFinite(settings.maxAge) ? settings.maxAge :
+      (musicCatalog(path) || path === '/api/home-summary' ? 60 * 1000 : 5 * 60 * 1000);
     const now = Date.now();
     if (settings.signal && settings.signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
     resolved.forEach(function (entry, key) {
@@ -118,6 +119,7 @@
         if (catalogBuild && musicBuild !== catalogBuild) {
           const current = pending.get(cacheKey) === entry;
           invalidate('/api/catalog/');
+          invalidate('/api/home-summary');
           if (current) pending.set(cacheKey, entry);
           catalogGeneration += 1;
           if (window.dispatchEvent && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('uma-catalog-change'));

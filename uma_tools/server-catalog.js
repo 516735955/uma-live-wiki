@@ -45,7 +45,7 @@ exports.createService = function (deps) {
         const edit = listEdit('event', state);
         const nextEvent = edit && deps.catalogStore.editedNextEvent ? await deps.catalogStore.editedNextEvent(edit) : data.nextEvent;
         deps.sendJson(res, 200, { ...data, nextEvent }, {
-          cacheControl: editorial ? 'public, no-cache' : "public, max-age=60, stale-while-revalidate=600",
+          cacheControl: 'public, no-cache',
           etag: catalogEtag(data.build_id, "home:" + (data.business_date || require('./business-date').today()) + (state?.revision || '')),
         });
       })
@@ -69,7 +69,7 @@ exports.createService = function (deps) {
       return;
     }
     deps.sendJson(res, 200, result, {
-      cacheControl: editorial ? 'public, no-cache' : "public, max-age=300, stale-while-revalidate=300",
+      cacheControl: 'public, no-cache',
       etag: catalogEtag(
         result.build_id || [result.anime_build_id, result.music_build_id].filter(Boolean).join(':'),
         scope + ':' + editorialRevision +
@@ -84,6 +84,10 @@ exports.createService = function (deps) {
     try {
       const state = editorial?.snapshot();
       let result;
+      if (urlPath === '/api/catalog/revision') {
+        const { buildId } = await deps.catalogStore.get();
+        return deps.sendJson(res, 200, { build_id: buildId, revision: state?.revision || '' }, { cacheControl: 'no-store' });
+      }
       if (urlPath === "/api/catalog/character" && deps.characterDetail) {
         return deps.sendJson(res, 200, await deps.characterDetail(params.get('id')), { cacheControl: 'no-cache' });
       }
@@ -205,6 +209,8 @@ exports.createService = function (deps) {
         deps.sendJson(res, 404, { error: "unknown catalog endpoint" });
         return;
       }
+      if (result && (urlPath === '/api/catalog/events' || urlPath === '/api/catalog/event'))
+        result = { ...result, revision: state?.revision || '' };
       const listed = Object.hasOwn(listKinds, urlPath.split('/').at(-1));
       sendCatalogResult(req, res, listed ? result : applyEditorial(urlPath, result, state), req.url, state?.revision);
     } catch (error) {

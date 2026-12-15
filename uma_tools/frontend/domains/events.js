@@ -68,6 +68,70 @@ export function createEvents(deps) {
   const eventsPerPage = catalogPageSize('events');
   const eventList = createCatalogList(deps, { name: 'events', loading: eventsLoading, error: eventsError, message: '活动资料暂时无法载入，请重试。' });
 
+  let catalogVersion = '';
+  let catalogPollTimer = null;
+  let catalogPollRequest = null;
+  let viewRequest = 0;
+
+  function eventsRouteActive() {
+    return typeof window !== 'undefined' && /\/events(?:\/|$)/.test(window.location.pathname || '') &&
+      ['eventHub', 'eventDetail'].includes(liveView.value) && (!deps.activeTab.value || deps.activeTab.value === 'live');
+  }
+
+  function editorialEditing() {
+    return !!document.body?.classList?.contains('editorial-editing-active');
+  }
+
+  function eventListParams() {
+    return {q: eventsQuery.value, time: evTime.value, kind: evKind.value, mode: evMode.value,
+      year: evYear.value, series: evSeries.value, page: eventsPage.value};
+  }
+
+  async function refreshChangedCatalog() {
+    if (document.hidden || editorialEditing() || !eventsRouteActive() || catalogPollRequest) return;
+    const requestToken = viewRequest;
+    catalogPollRequest = deps.api.request('/api/catalog/revision', { fresh: true, maxAge: 0 })
+      .then(async function (revision) {
+        const version = String(revision && revision.build_id || '') + ':' + String(revision && revision.revision || '');
+        if (!revision?.build_id || !catalogVersion || version === catalogVersion || requestToken !== viewRequest ||
+            !eventsRouteActive() || document.hidden || editorialEditing() || eventsLoading.value) return;
+        deps.api.invalidate('/api/catalog/');
+        deps.api.invalidate('/api/home-summary');
+        const current = liveView.value === 'eventDetail' && eventDetail.value;
+        if (current && current.id) {
+          const data = await deps.api.request(catalogPath('event', { id: current.id }), { fresh: true });
+          if (requestToken !== viewRequest || !eventsRouteActive() || document.hidden || editorialEditing() || eventDetail.value !== current) return;
+          if (data && data.event) {
+            const selected = selectedEventSessionId.value;
+            const sessions = data.event.sessions || [];
+            const match = sessions.find(s => s.id === selected || s.id_aliases?.includes(selected));
+            eventDetail.value = data.event;
+            eventSongs.value = data.catalog_songs || [];
+            selectedEventSessionId.value = match?.id || data.event.requested_session_id || sessions[0]?.id || '';
+            catalogVersion = data.build_id + ':' + (data.revision || '');
+          }
+        } else if (liveView.value === 'eventHub') {
+          const path = catalogPath('events', eventListParams());
+          const data = await deps.api.request(path, { fresh: true });
+          if (requestToken !== viewRequest || !eventsRouteActive() || document.hidden || editorialEditing() ||
+              path !== catalogPath('events', eventListParams()) || !Array.isArray(data?.items)) return;
+          acceptEvents(data);
+        }
+      })
+      .catch(function () {})
+      .finally(function () { catalogPollRequest = null; });
+    return catalogPollRequest;
+  }
+
+  function startCatalogPolling() {
+    if (catalogPollTimer) return;
+    const onVisibility = function () { if (!document.hidden) refreshChangedCatalog(); };
+    document.addEventListener?.('visibilitychange', onVisibility);
+    window.addEventListener?.('uma-catalog-change', refreshChangedCatalog);
+    if (typeof setInterval === 'function') catalogPollTimer = setInterval(refreshChangedCatalog, 60 * 1000);
+    refreshChangedCatalog();
+  }
+
   const charHistoryEvents = deps.computed(function () {
     const query = String(deps.charHistoryQuery.value || "").trim();
     const matches = (values) => window.UmaSearch && typeof window.UmaSearch.includes === "function"
@@ -345,7 +409,7 @@ export function createEvents(deps) {
     const event = eventDetail.value;
     const all = (event && event.cast) || [];
     const session = selectedEventSession.value;
-    if (session && Array.isArray(session.cast))
+    if (session?.cast?.length)
       return session.cast;
     const allowed = new Set((session && session.character_ids) || []);
     if (((event && event.sessions) || []).length > 1 && allowed.size) {
@@ -553,6 +617,7 @@ export function createEvents(deps) {
   }
 
   function openEvent(eventOrId, requestedSessionId, section) {
+    viewRequest++;
     const isCurrent = deps.beginEntityNavigation();
     const id =
       typeof eventOrId === "string" ? eventOrId : eventOrId && eventOrId.id;
@@ -572,6 +637,7 @@ export function createEvents(deps) {
         return;
       }
       if (data.series) eventSeries.value = [...eventSeries.value.filter(series => series.id !== data.series.id), data.series];
+      catalogVersion = data.build_id + ':' + (data.revision || '');
       deps.clearEntityDetails("event");
       eventDetail.value = found;
       eventSongs.value = data.catalog_songs || [];
@@ -612,16 +678,21 @@ export function createEvents(deps) {
     }
   }
 
+  function acceptEvents(data) {
+    catalogVersion = data.build_id + ':' + (data.revision || '');
+    eventsAll.value = data.items;
+    eventSeries.value = data.series || [];
+    eventYearValues.value = data.years || [];
+    eventsTotal.value = data.total || 0;
+    eventsPage.value = data.page || 1;
+  }
+
   function loadEvents(params) {
-    return eventList.load(params || {q:eventsQuery.value,time:evTime.value,kind:evKind.value,mode:evMode.value,year:evYear.value,series:evSeries.value,page:eventsPage.value}, data => {
-      eventsAll.value = data.items;
-      eventSeries.value = data.series || [];
-      eventYearValues.value = data.years || [];
-      eventsTotal.value = data.total || 0;
-      eventsPage.value = data.page || 1;
-    });
+    viewRequest++;
+    return eventList.load(params || eventListParams(), acceptEvents);
   }
   function start() {
+    startCatalogPolling();
     deps.watch(
       [eventsQuery, evTime, evKind, evMode, evYear, evSeries],
       function () {
