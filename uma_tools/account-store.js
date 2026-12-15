@@ -142,9 +142,20 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       .some(row => nameKey(row.nickname) === key || nameKey(row.game_nickname) === key);
   }
   function defaultNickname(id) {
-    let name = '用户' + String(id).slice(-6);
-    while (nameTaken(name, id)) name = '用户' + randomInt(100000, 1000000);
-    return name;
+    const taken = new Set();
+    for (const row of sql('SELECT nickname,game_nickname FROM users WHERE id<>?').iterate(id)) {
+      taken.add(nameKey(row.nickname));
+      if (row.game_nickname) taken.add(nameKey(row.game_nickname));
+    }
+    // Choose a random start and a stride coprime to 90,000 so a busy range always terminates.
+    const start = randomInt(90000);
+    for (const prefix of ['用户', '训练员']) {
+      for (let i = 0; i < 90000; i++) {
+        const name = prefix + (10000 + (start + i * 7919) % 90000);
+        if (!taken.has(name)) return name;
+      }
+    }
+    throw new Error('昵称已用尽');
   }
   function battlePlayers(ids) {
     return sql('SELECT id,nickname,game_nickname,oshi_character FROM users WHERE id IN (SELECT value FROM json_each(?))')

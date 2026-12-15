@@ -208,6 +208,21 @@ async function signIn(server, email) {
   return { ...session, otp: code };
 }
 
+async function testGeneratedNickname(server) {
+  const first = await signIn(server, 'random-name-one@example.invalid');
+  const second = await signIn(server, 'random-name-two@example.invalid');
+  for (const session of [first, second]) {
+    assert.match(session.data.user.nickname, /^用户[1-9]\d{4}$/);
+  }
+  assert.notEqual(first.data.user.nickname, second.data.user.nickname);
+  const chosen = await server.request('/profile', {
+    cookie: first.cookie, method: 'PUT', body: { nickname: '自定义训练员' },
+  });
+  assert.equal(chosen.data.user.nickname, '自定义训练员');
+  const again = await server.request('/session', { cookie: first.cookie });
+  assert.equal(again.data.user.nickname, '自定义训练员');
+}
+
 async function profileTest(first, other, fan, secondDevice, dir) {
   const defaults = { avatar: '', avatarKind: '', avatarValue: '', oshi: null };
   const identity = ({ avatar, avatarKind, avatarValue, oshi }) => ({ avatar, avatarKind, avatarValue, oshi });
@@ -305,6 +320,7 @@ async function apiTest(dir) {
   try {
     const first = await start(db);
     const other = await start(db);
+    await testGeneratedNickname(first);
     const off = await start(path.join(dir, 'disabled.sqlite'), { disabled: true });
     assert.deepEqual((await off.request('/session')).data, { enabled: false, emailLogin: false, user: null, turnstileSiteKey: '' });
     assert.equal((await off.requestPublic(characterPath)).status, 200);
