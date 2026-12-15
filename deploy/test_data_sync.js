@@ -137,5 +137,16 @@ try {
   const runtimeSheet = path.join(root, 'sheet-runtime');
   data.stage(path.join(incomingRoot,'data'),path.join(previousRoot,'data'),path.join(liveRoot,'data'),runtimeSheet);
   assert.strictEqual(fs.readFileSync(path.join(runtimeSheet,sheet),'utf8'), 'Google,newer runtime song\n', 'an unchanged Git export retains the live Google refresh');
+  const previousSetlists = '2026-01-01,Show,,\n,,M1. Song,Original Cast\n';
+  const incomingSetlists = '2026-01-01,Show,,\n,,M1. Song,Original Cast\n,,M2. New Song,Sheet Cast\n';
+  const liveSetlists = '2026-01-01,Show,,\n,,M1. Song,Production Cast\n,,M9. Production Song,Production Cast\n2026-02-02,Production-only Show,,\n,,M1. Runtime Song,Production Cast\n';
+  write(previousRoot, 'data/' + sheet, previousSetlists);
+  write(incomingRoot, 'data/' + sheet, incomingSetlists);
+  write(liveRoot, 'data/' + sheet, liveSetlists);
+  const mergedSheetRoot = path.join(root, 'sheet-merged');
+  data.stage(path.join(incomingRoot,'data'),path.join(previousRoot,'data'),path.join(liveRoot,'data'),mergedSheetRoot);
+  assert.strictEqual(fs.readFileSync(path.join(mergedSheetRoot,sheet),'utf8'),
+    '2026-01-01,Show,,\n,,M1. Song,Production Cast\n,,M2. New Song,Sheet Cast\n,,M9. Production Song,Production Cast\n2026-02-02,Production-only Show,,\n,,M1. Runtime Song,Production Cast\n',
+    'a production CSV refresh keeps live performer edits, additions and newly captured sessions');
   console.log('field publication, independent runtime facts, media replacement, idempotency and rollback passed');
 } finally {fs.rmSync(root,{recursive:true,force:true});}

@@ -131,6 +131,44 @@ function merge(previous, incoming, live) {
   return incoming;
 }
 
+// The canonical export contains one dated title row followed by M-numbered
+// songs. Keep raw CSV records (including quoted line breaks) for publication.
+function setlistBlocks(text) {
+  const blocks = [];
+  let quoted = false, start = 0;
+  const csv = text.replace(/^\uFEFF/, '').trimEnd() + '\n';
+  for (let i = 0; i < csv.length; i++) {
+    if (csv[i] === '"') quoted = !quoted;
+    if (csv[i] !== '\n' || quoted) continue;
+    const row = csv.slice(start, i).replace(/\r$/, '');
+    start = i + 1;
+    if (!row) continue;
+    if (!row.startsWith(',,')) {
+      blocks.push({id: row, songs: []});
+    } else {
+      const track = row.match(/^,,("?M\d+\.)/i);
+      const title = row.match(/^,,("(?:[^"]|"")*"|[^,]*),/);
+      if (!title || !blocks.length) throw new Error('Invalid setlist record');
+      blocks.at(-1).songs.push({id: track ? track[1].replace('"', '') : title[1], row});
+    }
+  }
+  if (quoted) throw new Error('Incomplete setlist CSV');
+  return blocks;
+}
+
+function mergeSetlistCsv(previous, incoming, live) {
+  if (incoming === previous || incoming === live) return live;
+  if (live === previous) return incoming;
+  const before = setlistBlocks(previous), after = setlistBlocks(incoming), current = setlistBlocks(live);
+  const known = new Set(before.map(block => block.id));
+  const captured = new Set(current.map(block => block.id));
+  for (const {id} of after) {
+    if (!known.has(id) && captured.has(id)) before.push({id, songs: []});
+  }
+  const blocks = merge(before, after, current);
+  return blocks.flatMap(block => [block.id, ...block.songs.map(song => song.row)]).join('\n') + '\n';
+}
+
 function horseParagraphRows(horse, field) {
   const visible = horse?.[field];
   if (!Array.isArray(visible)) return [];
@@ -250,7 +288,9 @@ function stage(incomingRoot, previousRoot, liveRoot, candidateRoot) {
     }
     const reconcile = name === 'horses_details.js' ? mergeHorseDetails :
       name === 'battle/solo_manifest.json' ? mergeSoloManifest : merge;
-    const value = live ? reconcile(previous?.value, incoming.value, live.value) : incoming.value;
+    const value = name === 'events/赛马娘LIVE歌单导出.csv' && live
+      ? mergeSetlistCsv(previous?.value || '', incoming.value, live.value)
+      : live ? reconcile(previous?.value, incoming.value, live.value) : incoming.value;
     if (value !== undefined && (!live || !equal(value, live.value))) write(path.join(candidateRoot, name), { ...incoming, value });
   }
   fs.writeFileSync(candidateRoot + '.deleted.json', JSON.stringify(removed));
