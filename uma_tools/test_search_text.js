@@ -66,4 +66,7 @@ const songs = createSelectionSearch([{ label:'Make debut!', zh:'闪耀出道！'
   cast:['特别周'], lyrics:'隐藏歌词', album_name:'隐藏专辑' }], { song:true });
 for (const q of ['shanycd', 'sycd', 'ＭＤ', 'makedebut', '出道吧']) assert.equal(songs(q).length, 1, q);
 for (const q of ['特别周','隐藏','tbz']) assert.equal(songs(q).length, 0, q);
+const symbolic = createSelectionSearch([{ label:'∞', zh:'无限' }, { label:'Make debut!' }], { song:true });
+assert.deepEqual(symbolic('∞').map(hit => hit.row.label), ['∞']);
+assert.equal(symbolic('　').length, 0);
 console.log('search text checks passed');

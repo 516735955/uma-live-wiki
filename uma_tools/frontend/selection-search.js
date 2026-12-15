@@ -104,8 +104,10 @@ function compare(a, b) {
 export function createSelectionSearch(rows, { song = false } = {}) {
   const index = rows.map((row, i) => indexRow(row, song, i));
   return input => {
-    const raw = normalize(input), q = compact(raw);
-    if (!q) return [];
+    const raw = normalize(input);
+    if (!raw) return [];
+    // A title can consist entirely of symbols, for example 「∞」.
+    const q = compact(raw) || raw;
     const allowMixed = /^[a-z]{3,}$/.test(q);
     const matches = [];
     for (const { row, keys, mixed, order } of index) {
