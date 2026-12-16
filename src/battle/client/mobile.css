@@ -37,6 +37,26 @@ html[data-client] .bg-app .hall-return span { display:inline; font-weight:700 }
   html[data-client] .is-auth .account-actions { margin-top:0 }
 }
 @media (orientation:landscape) and (max-height:252px) {
+  /* With the keyboard open, use the answer column's full height for suggestions. */
+  html[data-client] .bg-app .bg-viewport .is-blind .bg-stage-deck:not(.is-reveal) {
+    height:100%; min-height:0; padding:5px 8px; box-sizing:border-box;
+  }
+  html[data-client] .bg-app .bg-viewport .is-blind .bg-stage-deck .bg-deck-listen {
+    grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); gap:6px; min-height:0;
+  }
+  html[data-client] .bg-app .bg-viewport .is-blind .bg-listen-tools { grid-area:1/3 }
+  html[data-client] .bg-app .bg-viewport .bg-blind:focus-within:has(.bg-blind-menu) {
+    grid-template-columns:minmax(0, 41%) minmax(0, 1fr); grid-template-rows:minmax(0,1fr);
+    gap:6px; min-width:0; align-items:start;
+  }
+  html[data-client] .bg-app .bg-viewport .bg-blind-field { min-width:0; padding:2px 8px; gap:2px; min-height:40px }
+  html[data-client] .bg-app .bg-viewport .bg-blind .bg-blind-input { width:100%; flex-basis:100%; height:34px }
+  html[data-client] .bg-app .bg-viewport .bg-blind .bg-blind-menu { padding:2px }
+  html[data-client] .bg-app .bg-viewport .bg-blind .bg-blind-opt {
+    grid-template-columns:32px minmax(0,1fr); gap:0 6px; padding:3px 6px; min-height:40px;
+  }
+  html[data-client] .bg-app .bg-viewport .bg-blind-opt img { grid-row:1/3; width:32px; height:32px }
+  html[data-client] .bg-app .bg-viewport .bg-blind-opt span { grid-column:2; text-align:left; margin:0; font-size:14px }
   html[data-client] .is-auth .auth-head { gap:4px; padding:6px 12px }
   html[data-client] .is-auth .auth-foot { padding:4px }
   html[data-client] .is-auth .auth-body { padding:8px 14px }
