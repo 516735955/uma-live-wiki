@@ -18,6 +18,22 @@
 html[data-client] .bg-app .hall-return { display:inline-flex; align-items:center; gap:6px; min-height:40px }
 html[data-client] .bg-app .hall-return img { display:block; flex:none }
 html[data-client] .bg-app .hall-return span { display:inline; font-weight:700 }
+@media (max-width:480px) {
+  html[data-client] .bg-app.is-arena .bg-stage-badge:has(.bg-practice-pill) {
+    display:grid; grid-template-columns:auto max-content; align-items:center;
+    gap:1px 6px; line-height:1.25; text-align:center;
+  }
+  html[data-client] .bg-stage-badge:has(.bg-practice-pill) .bg-gate-pill { grid-area:1/1/3/2; padding-inline:6px }
+  html[data-client] .bg-stage-badge .bg-practice-pill {
+    grid-area:2/2; border:0; padding:0; background:none; color:var(--gold);
+  }
+  html[data-client] .bg-stage-badge:has(.bg-practice-pill) .bg-chorus-tag { grid-area:1/3/3/4; padding-inline:5px }
+  html[data-client] .bg-app .bg-life-meter { padding-inline:5px }
+  html[data-client] .bg-app .bg-hearts { margin:0 }
+}
+@media (max-width:389px) {
+  html[data-client] .bg-app .bg-life-meter > :not(.bg-hearts) { display:none }
+}
 @media (orientation:landscape) and (max-height:540px) {
   html[data-client] .account-modal-dialog.is-auth {
     display:grid; grid-template-columns: minmax(156px,33%) minmax(0,1fr);
