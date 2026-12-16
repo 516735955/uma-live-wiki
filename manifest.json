@@ -20,21 +20,22 @@
       "updated_at": 1797407110
     },
     "images": {
-      "bytes": 57,
-      "checked_at": 1797407246,
+      "bytes": 48870,
+      "checked_at": 1797408036,
       "error": "",
       "file": "images.json",
-      "sha256": "988b13c19eb169ad692a7c8623d3a29c77bbec9f010fd13b5e24c76bd97123e2",
-      "success_at": 1797407246,
-      "updated_at": 1797406561
+      "sha256": "520d96bdaec5c67f04d3a8017d957e526e3aa76a3e3e9d363f2b631d399b70e1",
+      "success_at": 1797408036,
+      "updated_at": 1797408036
     },
     "programs": {
-      "bytes": 12148,
-      "checked_at": 1797407246,
-      "error": "partial source response",
+      "bytes": 18920,
+      "checked_at": 1797408036,
+      "error": "",
       "file": "programs.json",
-      "sha256": "8a205437ab29c211f9a50419be15306f3549b76c2114b32acefc8eac93a92d0d",
-      "updated_at": 1797407246
+      "sha256": "bace08110e31572fe1efbf6258b9a512c93a075dcef566478c2f13d03b705fcc",
+      "success_at": 1797408036,
+      "updated_at": 1797408036
     },
     "setlists": {
       "bytes": 175527,
