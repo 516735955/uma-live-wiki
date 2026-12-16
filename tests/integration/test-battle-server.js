@@ -381,6 +381,17 @@ async function testRoutesAndPools(recordedSongs) {
   const { history } = await who.request('solo/state?runId=' + timed.runId);
   assert.ok(history[0].expected[0].label && history[0].detail.cover && history[0].replayTokens.length);
   await who.audio((await who.request('solo/replay', round)).audioToken);
+  const answer = await listen(who, fast);
+  const packet = { runId: fast.runId, ...payload(fast.question, answer), answerMs: 1999 };
+  tick(22_000);
+  const delayed = await who.request('solo/answer', packet);
+  assert.equal(delayed.lastResult.correct, true);
+  assert.equal(delayed.lastResult.timedOut, false);
+  assert.equal(delayed.lastResult.elapsedMs, 2000);
+  const duplicate = await who.request('solo/answer', packet);
+  assert.equal(duplicate.replayed, true);
+  assert.equal(duplicate.played, delayed.played);
+  assert.equal(duplicate.score, delayed.score);
   await who.request('solo/finish', { runId: timed.runId, abandon: true });
 }
 
@@ -1041,7 +1052,7 @@ async function testRaceConfigs() {
   await host.request('duel/match', {}, 404);
   await host.request('rooms/create', { count: 50 }, 400);
   await host.request('rooms/create', { capacity: 5 }, 400);
-  for (const [mode, timeLimit] of [['chara-solo', 5], ['song', 2]]) {
+  for (const [mode, timeLimit] of [['chara-solo', 5], ['song', 5]]) {
     const room = await host.request('rooms/create', { mode, timeLimit, capacity: 4, count: 30, answerMode: 'blind' });
     const peer = client();
     await peer.request('rooms/join', { room: room.code });
@@ -1214,6 +1225,7 @@ async function testInvitedBot() {
   tick(130_000);
   const host = client(), peer = client(), outsider = client();
   assert.equal((await host.request('rooms/create', { timeLimit: 0 }, 400)).error, 'invalid_room_config');
+  assert.equal((await host.request('rooms/create', { timeLimit: 2 }, 400)).error, 'invalid_room_config');
   let room = await host.request('rooms/create', { mode: 'chara-voice', capacity: 3 });
   await action(host, room.code, 'configure', { timeLimit: 0 }, 400);
   await peer.request('rooms/join', { room: room.code });

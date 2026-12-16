@@ -55,8 +55,11 @@ export class BattleApiClient {
     if (signal?.aborted) cancel();
     else signal?.addEventListener('abort', cancel, { once: true });
     const urgent = ['rooms/action','solo/answer','solo/ready','solo/state'].includes(path);
+    const roomPress = path === 'rooms/action' && body?.action === 'submit';
+    const quickState = path === 'solo/state' && !query?.resume && !body?.takeOver;
+    const timeoutMs = roomPress ? 550 : path === 'solo/answer' ? 2200 : quickState ? 4000 : 15_000;
     const timeout = setTimeout(() => request.abort(new DOMException('Request timeout', 'TimeoutError')),
-      path === 'solo/answer' || (path === 'solo/state' && !query?.resume && !body?.takeOver) ? 4000 : 15_000);
+      timeoutMs);
     const sent = performance.now();
     let response, received, data;
     try {

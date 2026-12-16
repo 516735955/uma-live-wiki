@@ -81,7 +81,10 @@ function records(store, options) {
       cards.clear();
       lastRevision = revision;
     }
-    const identity = { nickname: user.nickname, oshi: user.oshi };
+    const avatarUrl = user.avatarUrl || (user.avatarKind === 'upload' && /^[a-f0-9]{32}\.webp$/i.test(user.avatarValue || '')
+      ? '/api/account/avatar/' + user.avatarValue : '');
+    const identity = { nickname: user.nickname, oshi: user.oshi, avatarUrl,
+      avatarKind: user.avatarKind || '', avatarValue: user.avatarValue || '' };
     if (revision != null && cards.has(id)) return { ...identity, ...cards.get(id) };
     const profile = store.profile(id);
     const item = profile.stats.card || {};
@@ -110,7 +113,8 @@ function records(store, options) {
     return { rows: rows.slice(0,20).map(rated), more: rows.length > 20 };
   }
   function mine(owner) {
-    return card(requireId(owner), { nickname: owner.account.nickname, oshi: owner.account.favoriteCharacterId });
+    return card(requireId(owner), { nickname: owner.account.nickname, oshi: owner.account.favoriteCharacterId,
+      avatarUrl: owner.account.avatarUrl, avatarKind: owner.account.avatarKind, avatarValue: owner.account.avatarValue });
   }
   function save(input, owner) {
     const id = requireId(owner);

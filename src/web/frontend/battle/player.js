@@ -1,4 +1,6 @@
 import { poster, preparePoster } from './poster-export.js';
+import { device } from '/src/battle/client/device.js';
+import { mobileBrowser } from '/src/shared/tracen-install.js';
 import { rateListening } from './rating-and-achievements.js';
 
 const { ref, reactive, computed, watch, onBeforeUnmount } = Vue;
@@ -19,9 +21,15 @@ export function usePlayer(c, api) {
   function credits() {
     return load('credits',async()=>{
       const {cards}=await api.request('credits');
-      return ()=>{contacts.value=cards.map((card,i)=>({
-        card, email:['alaemiryoung@163.com','516735955@qq.com'][i]
-      }));};
+      return () => {
+        contacts.value = cards.map((card,i) => {
+          const qq = ['944476004','516735955'][i];
+          const qqURL = !qq ? '' : device.android ? 'https://wpa.qq.com/msgrd?v=3&uin='+qq+'&site=qq&menu=yes'
+            : mobileBrowser() ? 'mqqwpa://im/chat?chat_type=wpa&uin='+qq+'&version=1&src_type=web'
+            : 'tencent://message/?uin='+qq+'&Site=qq&Menu=yes';
+          return {card, email:['alaemiryoung@163.com','516735955@qq.com'][i], qq, qqURL};
+        });
+      };
     });
   }
   const result = ref(null);
@@ -92,6 +100,9 @@ export function usePlayer(c, api) {
   function art(id) {
     const role = c.charInfo(id) || c.charInfo('daringtact');
     return role?.stand || role?.av || '';
+  }
+  function avatar(card) {
+    return card?.avatarUrl || (card?.avatarKind === 'character' && c.charInfo(card.avatarValue)?.av) || '';
   }
   watch(() => c.stageProgress.value === 100 && art(oshi.value), src => {
     if (src !== false) preparePoster(src);
@@ -186,7 +197,8 @@ export function usePlayer(c, api) {
     picture.value='wait';
     const id=type==='card' ? row.oshi : oshi.value;
     const role = c.charInfo(id);
-    const base={art:art(id), color:role?.main, role:role?.zh, name:name.value, type};
+    const base={art:art(id), color:role?.main, role:role?.zh, name:name.value, type,
+      avatar: avatar(type === 'card' ? row : c.userIdentity.value) || role?.av};
     if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, ability:row.ability, rank:row.level && c.rankIconFor(row.level),
       headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
       badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score});
@@ -207,6 +219,6 @@ export function usePlayer(c, api) {
     } catch { if(turn===sharing) picture.value='error'; }
   }
   return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, picture, badge,
-    own, name, featured, roster, showWait, close, backHistory, closePreview, art, badgeName, card, save, recent, detail,
+    own, name, featured, roster, showWait, close, backHistory, closePreview, art, avatar, badgeName, card, save, recent, detail,
     place, titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
 }

@@ -485,9 +485,9 @@ export class BattleAudioEngine {
 
   // Scheduling a source is not playback. Keep the answer panel closed until
   // the audio clock crosses the scheduled start, even after a reconnect.
-  async playPrepared(clip, delaySec) {
+  async playPrepared(clip, delaySec, catchUp = false) {
     const context = this.ensureContext();
-    const pending = this.play({ ...clip, prepared: true, startAt: context.currentTime + delaySec });
+    const pending = this.play({ ...clip, prepared: true, startAt: context.currentTime + delaySec, catchUp });
     const revision = this.revision;
     const playback = await pending;
     if (!playback) return null;
@@ -498,7 +498,7 @@ export class BattleAudioEngine {
     return revision === this.revision ? playback : null;
   }
 
-  async play({ tempo, tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false,
+  async play({ tempo, tracks, oke, seconds = 5, segment = 'intro', random, onEnded, elapsedSec = 0, startAt, prepared = false, catchUp = false,
     playToEnd = false, speech = false, startSec = 0, expectedDuration, onProgress, onError } = {}) {
     if (!Array.isArray(tracks) || ![1, 2].includes(tracks.length)) throw new Error('请选择1或2条音轨');
     if (playToEnd && !speech) return this.playStream({ tempo, tracks, oke, startSec, elapsedSec, expectedDuration, onEnded, onProgress, onError });
@@ -519,8 +519,6 @@ export class BattleAudioEngine {
       throw error;
     }
     if (revision !== this.revision) return null;
-    const when = Math.max(context.currentTime + 0.02, startAt ?? 0);
-    if (startAt != null) elapsedSec = Math.max(0, when - startAt);
     const buffers = audio.map(track => track.buffer);
     const primary = audio[0];
     const primaryOrigin = playToEnd ? startSec : primary.signedStart ?? 0;
@@ -533,6 +531,10 @@ export class BattleAudioEngine {
     if (playToEnd) seconds = primary.buffer.duration - signedStart;
     const exam = !playToEnd && segment === 'window' && primary.buffer.sampleRate >= 8000
       ? this.windowFor(timelineBuffers, mixedTimeline ? 0 : signedStart, seconds) : null;
+    // A slow ready acknowledgement must never seek into a fresh clip.
+    // Only a player returning to an already started round needs to seek.
+    const when = Math.max(context.currentTime + (prepared ? 0.06 : 0.02), startAt ?? 0);
+    if (catchUp && startAt != null) elapsedSec = Math.max(0, when - startAt);
     const { offset, duration: selectedDuration } = segment === 'window'
       ? { offset: (exam?.offset ?? (mixedTimeline ? 0 : signedStart)) + elapsedSec,
           duration: Math.min(seconds, ...(mixedTimeline ? timelineBuffers.map(buffer => buffer.duration) : buffers.map(buffer => buffer.duration - signedStart))) - elapsedSec }

@@ -96,7 +96,7 @@ function createRooms({ store, guard, now }) {
       if (input[key] !== undefined && typeof input[key] !== 'boolean') fail(400, 'invalid_room_config');
     }
     const config = configFrom({ ...input, play: 'race' }, base.config);
-    if (config.timeLimit === 0 || ![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
+    if (config.timeLimit === 0 || config.timeLimit === 2 || ![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
     return { kind, capacity, config, goalMeters: config.count * baseRoundMeters + speedBudget + streakBudget,
       listed: base.legacyPractice ? false : (input.listed ?? base.listed ?? true),
       open: base.legacyPractice ? false : (input.open ?? base.open ?? true) };
@@ -414,7 +414,9 @@ function createRooms({ store, guard, now }) {
     room.phase = 'playing';
     const bot = botEntry(room)?.[1];
     room.botAnswer = bot ? planBotAnswer(bot, room.question, room.config, room.index) : null;
-    room.deadline = racers[0].round.public.deadlineAt;
+    // Allow the last press one second in transit. The input clock itself
+    // stays fixed, and a fully answered room still settles immediately.
+    room.deadline = at + answerLimit(room.config) * 1000 + 1000;
     publish(room);
   }
 
@@ -537,7 +539,7 @@ function createRooms({ store, guard, now }) {
       if (lineup.length && lineup.every(person => person.mediaReady || person.mediaFailed) || now() >= room.prepareDeadline) {
         startPrepared(room);
       }
-    } else if (room.deadline !== null && now() > room.deadline) settle(room);
+    } else if (room.deadline !== null && now() >= room.deadline) settle(room);
     else if (room.botAnswer && now() >= room.startAt + room.botAnswer.elapsedMs) {
       const bot = botEntry(room)?.[1];
       if (bot) {

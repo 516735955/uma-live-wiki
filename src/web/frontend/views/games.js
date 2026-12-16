@@ -1,24 +1,35 @@
 import { games } from '/src/shared/game-catalog.js';
+import { androidDownload, iosInstall, appleMobile } from '/src/shared/tracen-install.js';
 
 const moreGames = games.filter(game => game.id !== 'battle').map(game =>
   `<a class="games-extra" href="${game.path}"><img src="${game.mark}" alt=""><strong>${game.name}</strong><span>${game.description}</span></a>`
 ).join('');
+
 export const bindings = ['routes'];
 
 export const template = `
   <section class="games-hall" aria-labelledby="games-heading">
+    <header class="games-install">
+      <i aria-hidden="true"></i>
+      <h2>特雷森游戏大厅</h2>
+      <a class="games-install-main" ${appleMobile?'':'download'} href="${appleMobile?iosInstall:androidDownload}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        ${appleMobile?'添加到主屏幕':'下载 APP'}
+      </a>
+      <a class="games-install-alt" ${appleMobile?'download':''} href="${appleMobile?androidDownload:iosInstall}">${appleMobile?'Android':'iPhone'}</a>
+    </header>
     <a class="games-feature" :href="routes.battle()" aria-label="进入托雷纳听音挑战">
       <div class="games-sound" aria-hidden="true">
         <svg viewBox="0 0 400 180" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
           <path id="games-wave" d="M5 88v4m10-11v18m10-32v46m10-37v28m10-20v12m10-33v54m10-80v106m10-93v80m10-64v48m10-36v24m10-46v68m10-83v98m10-78v58m10-39v20"/>
           <use href="#games-wave" transform="translate(400 0) scale(-1 1)"/>
         </svg>
-        <span><img src="/media/battle/mark.svg" alt=""></span>
+        <span></span>
       </div>
       <div class="games-copy">
         <h1 id="games-heading">托雷纳<span>听音挑战</span></h1>
         <p>听片段猜歌名，凭声线认出马娘。<br>独自冲榜，或邀请好友同场竞速。</p>
-        <span class="games-enter">进入游戏<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span>
+        <span class="games-enter">进入游戏</span>
       </div>
     </a>
     <nav class="games-shortcuts" aria-label="听音挑战快捷入口">
@@ -36,11 +47,6 @@ export const template = `
       </a>
     </nav>
     ${moreGames}
-    <section class="games-install">
-      <img src="/media/battle/hall.svg" alt="">
-      <h2>特雷森游戏大厅</h2>
-      <a download href="/downloads/Tracen-1.0.0.apk">下载安卓版</a>
-      <a href="/src/battle/client/hall.html">iPhone 添加到主屏幕</a>
-    </section>
+
   </section>
 `;

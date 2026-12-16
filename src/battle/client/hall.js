@@ -8,7 +8,7 @@ const shortcuts = document.getElementById('shortcuts');
 for (const game of games) {
   const tile = document.getElementById('tile').content.firstElementChild.cloneNode(true);
   tile.href = game.path;
-  tile.querySelector('img').src = game.mark;
+  tile.querySelector('.record i').style.setProperty('--game-mark', 'url("' + game.mark + '")');
   tile.querySelector('h2').textContent = game.name;
   tile.querySelector('p').textContent = game.description;
   shelf.append(tile);

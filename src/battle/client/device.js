@@ -51,6 +51,7 @@ export const device = {
 if (installed) {
   document.addEventListener('click', event => {
     const a = event.target.closest('a[href]');
+    if (!android && a?.protocol === 'mqqwpa:') return;
     if (event.defaultPrevented || !a || a.hasAttribute('download') || a.getAttribute('href').startsWith('#')) return;
     if (a.origin === location.origin && [hallPath, '/zh-Hans/music/battle', '/battle'].includes(a.pathname)) return;
     if (a.origin === location.origin && /^\/zh-Hans\/games\/[a-z0-9-]+$/.test(a.pathname)) return;

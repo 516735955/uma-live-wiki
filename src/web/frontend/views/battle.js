@@ -289,9 +289,6 @@ export const component = {
       instance?.proxy?.$nextTick(() => window.dispatchEvent(new CustomEvent('uma-page-rendered')));
     });
     function verdict(row) {
-      if (row.rejection === 'answer_too_fast') return '提交过快';
-      if (row.rejection === 'answer_late') return '超时提交';
-      if (row.rejection) return '未计分';
       return row.correct ? '答对' : row.timedOut ? '超时' : '答错';
     }
     const podium = Vue.computed(() => {
@@ -313,7 +310,7 @@ export const component = {
   <header class="bg-topbar">
     <div class="bg-top-left">
       <a v-if="device.installed && screen === 'lobby'" class="bg-ghost-btn hall-return" :href="device.hallPath" aria-label="游戏大厅">
-        <img src="/media/battle/hall.svg" alt="" width="26" height="26"><span>大厅</span>
+        <i class="hall-symbol" aria-hidden="true"></i><span>大厅</span>
       </a>
       <a v-else-if="screen === 'lobby'" class="bg-ghost-btn" href="/zh-Hans/" aria-label="返回赛马娘演出综合站">
         <span>返回主站</span>
@@ -369,6 +366,9 @@ export const component = {
       </button>
 
       <strong v-if="screen === 'room'" class="network-quality num">{{ network }}</strong>
+      <button v-if="phoneWeb && screen === 'lobby'" type="button" class="bg-icon-btn get-app" aria-label="下载特雷森游戏大厅 APP" @click="showInstall=true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
       <button v-if="screen === 'lobby'" type="button" class="bg-icon-btn" aria-label="关于托雷纳听音挑战" @click="player.credits">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.2"/></svg>
       </button>
@@ -378,6 +378,19 @@ export const component = {
       </button>
     </div>
   </header>
+
+  <div v-if="showInstall" class="bg-modal-mask install-mask" @click.self="showInstall=false">
+    <section class="install-invite" role="dialog" aria-modal="true" aria-labelledby="install-heading">
+      <button class="bg-icon-btn" aria-label="关闭下载公告" @click="showInstall=false">×</button>
+      <div class="install-emblem" aria-hidden="true"><i class="hall-symbol"></i></div>
+      <div class="install-message">
+        <h2 id="install-heading">特雷森游戏大厅</h2>
+        <p>{{ appleMobile ? '用 Safari 添加到主屏幕，全屏畅玩听音挑战。' : '全屏听音，横竖屏自由切换。' }}</p>
+        <a :href="installURL" :download="appleMobile ? null : ''">{{ appleMobile ? '添加到主屏幕' : '下载 Android 版' }}</a>
+        <button @click="showInstall=false">继续网页版</button>
+      </div>
+    </section>
+  </div>
 
   <div v-if="confirmAction" class="bg-modal-mask" @click.self="confirmAction=''">
     <div class="bg-modal leave-dialog" role="dialog" aria-modal="true" aria-label="确认操作">
@@ -436,7 +449,7 @@ export const component = {
   <button class="bg-chip resume-seat" v-if="screen==='lobby' && resumable" :disabled="roomBusy" @click="restoreRoomFromUrl(resumable.code,resumable.mediaRelease)">重连房间 {{resumable.code}}</button>
 
   <div v-if="stageProgress < 100" class="bg-stage-loading" role="status">
-    <div class="shoe-loader" :style="{'--fill':stageProgress+'%'}"><img src="/media/battle/mark.svg" alt=""></div>
+    <div class="shoe-loader" :style="{'--fill':stageProgress+'%'}"><i class="beat-symbol" aria-hidden="true"></i></div>
     <strong>托雷纳听音挑战</strong>
     <strong class="num">{{ stageProgress }}%</strong>
   </div>
@@ -476,7 +489,7 @@ export const component = {
 
     <section v-else-if="screen === 'lobby' && tab === 'solo'" class="bg-lobby-grid" :class="{ 'no-stage': !hasStage }">
       <div class="bg-title-lockup">
-        <img class="bg-beat-mark" src="/media/battle/mark.svg" alt="">
+        <i class="bg-beat-mark beat-symbol" aria-hidden="true"></i>
         <h1 class="bg-lobby-title">托雷纳<span>听音挑战</span></h1>
       </div>
       <div class="bg-console-card">
@@ -671,7 +684,13 @@ export const component = {
             </div>
             <button v-for="(row,i) in rankRows" :key="i" class="league-row num" :class="{mine:row.mine}" :disabled="!row.card" @click="player.card(row.card)">
               <b :class="'rank-top-'+row.rank">#{{row.rank}}</b>
-              <span class="league-person"><img v-if="row.portrait" :src="row.portrait" loading="lazy" @error="fallbackPortrait($event, charInfo(row.card.oshi)?.av)" alt=""><strong>{{gameText(row.nickname)}}</strong></span>
+              <span class="league-person">
+                <span class="league-avatar-wrap">
+                  <img v-if="row.portrait" :src="row.portrait" loading="lazy" @error="fallbackPortrait($event, row.oshiPortrait || charInfo(row.card.oshi)?.av)" alt="">
+                  <img v-if="row.oshiPortrait && player.avatar(row.card)" class="league-oshi" :src="row.oshiPortrait" :alt="charName(row.card.oshi)">
+                </span>
+                <strong>{{gameText(row.nickname)}}</strong>
+              </span>
               <span v-if="rankQuery.mode==='overall'" class="league-skills">
                 <span v-for="d in row.card?.ability?.dimensions" :key="d.label">{{d.tested?d.value:'未测'}}<i :style="{width:d.value/15+'%'}"></i></span>
               </span>
@@ -927,7 +946,7 @@ export const component = {
               </span>
               <input ref="blindInputEl" class="bg-blind-input" v-model="blindQuery"
                 :disabled="busy"
-                :placeholder="run.config.mode === 'song' ? '输入曲名或拼音首字母，回车提交' : '输入马娘中文/日文/拼音/声优，回车提交'"
+                :placeholder="run.config.mode === 'song' ? '搜索曲名或拼音首字母' : '搜索马娘、拼音或声优'"
                 autocomplete="off" autocapitalize="off" spellcheck="false"
                 @focus="blindOpen = true" @input="!$event.isComposing && (blindOpen = true)" @keydown="onBlindKeydown">
             </div>
@@ -942,6 +961,14 @@ export const component = {
                 <span v-if="c.sub" class="bg-ellipsis"><search-label :text="gameText(c.sub)" :range="c.subRange"/></span>
               </button>
             </div>
+            <button v-else-if="!busy && !blindQuery" type="button" class="blind-focus" aria-label="输入答案" @click="blindInputEl?.focus()">
+              <svg viewBox="0 0 280 88" aria-hidden="true">
+                <g id="listen-line"><path d="M5 42v4m10-12v20m10-29v38m10-30v22m10-14v6m10-22v38m10-45v52m10-36v20m10-14v8m10-16v24"/></g>
+                <use href="#listen-line" transform="translate(280 0) scale(-1 1)"/>
+                <circle cx="140" cy="44" r="32"/><circle cx="137" cy="41" r="11"/><path d="m145 49 9 9"/>
+              </svg>
+            </button>
+            <strong v-else-if="!busy && !blindCandidates.length" class="blind-none">没有匹配的结果</strong>
           </div>
         </div>
       </template>

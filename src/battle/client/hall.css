@@ -14,7 +14,11 @@ button { border:0; padding:0; background:#ffffff10; border-radius:50%; width:46p
 a:active,button:active { filter:brightness(1.16); transform:scale(.987) }
 header,form { display:flex; align-items:center; gap:12px }
 #install { color:#bdeadd; font-size:16px; text-wrap:balance }
-header img { width:44px; filter:brightness(1.4) }
+header .hall-mark {
+  flex:none; width:44px; aspect-ratio:1; background:var(--hall-ink,#89f2da);
+  -webkit-mask:url('/media/battle/hall.svg') center/contain no-repeat;
+  mask:url('/media/battle/hall.svg') center/contain no-repeat;
+}
 h1,h2,p { margin:0 }
 h1 { flex:1; font-size:clamp(21px,5.6vmin,30px); letter-spacing:.04em }
 svg { width:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
@@ -39,7 +43,9 @@ main { flex:1; min-height:0; display:grid; gap:var(--gap) }
   clip-path:polygon(50% 0,63% 35%,100% 50%,63% 65%,50% 100%,37% 65%,0 50%,37% 35%);
   background:#ffdb90; right:15%; top:14% }
 .record::after { background:#a1fff0; width:4%; right:84%; top:70% }
-.record img { width:54%; padding:7%; border-radius:50%; background:linear-gradient(135deg,#eafffc,#c1fff7); box-shadow:0 0 0 5px #43cfb538 }
+.record i { width:54%; aspect-ratio:1; display:grid; place-items:center; border-radius:50%; background:linear-gradient(135deg,#eafffc,#c1fff7); box-shadow:0 0 0 5px #43cfb538 }
+.record i::after { content:""; width:74%; aspect-ratio:1; background:#0b4352;
+  -webkit-mask:var(--game-mark) center/contain no-repeat; mask:var(--game-mark) center/contain no-repeat }
 .title { padding:0 7% clamp(24px,6vh,74px); display:flex; flex-direction:column; gap:12px }
 .title h2 { font-size:clamp(26px,7.7vmin,47px); line-height:1.16; font-weight:820; letter-spacing:-.025em }
 .title p { font-size:clamp(15px,3.85vmin,20px); color:#cae1f1; text-wrap:balance }
@@ -67,7 +73,7 @@ fieldset button { flex:1; border-radius:12px }
   .title strong { width:75%; padding:11px; margin-top:9px }
   .record { width:min(76cqh,68cqw,380px) }
   nav a { flex-direction:row; height:clamp(47px,14vh,80px); border-radius:16px }
-  header img { width:38px }
+  header .hall-mark { width:38px }
 }
 @media (max-height:355px) { dialog { padding:14px 20px } fieldset { margin-top:9px } .title { gap:5px } }
 .many { grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); overflow-y:auto; scrollbar-width:none; grid-auto-rows:minmax(225px,1fr) }

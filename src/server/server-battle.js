@@ -596,7 +596,7 @@ function createService(options) {
     const run = soloRun(input, owner, true);
     if (input.questionId !== run.round.question.id || input.roundNonce !== run.round.nonce) fail(409, 'stale_round');
     // Leave time for the ready acknowledgement and Web Audio scheduling.
-    if (!run.practice && run.round.issuedAt === null) guard.activatePrepared(run.round, now() + 150);
+    if (!run.practice && run.round.issuedAt === null) guard.activatePrepared(run.round, now() + 250);
     return { ...runView(run), serverTime: now() };
   }
 

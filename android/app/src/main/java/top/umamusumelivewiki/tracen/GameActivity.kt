@@ -100,6 +100,19 @@ class GameActivity : ComponentActivity() {
     }
 
     private fun openOutside(uri: Uri) {
+        if (uri.scheme == "https" && uri.host == "wpa.qq.com" && uri.path == "/msgrd") {
+            val qq = uri.getQueryParameter("uin")
+            if (qq != null && qq.matches(Regex("[1-9][0-9]{4,11}"))) {
+                val target = Uri.parse("mqqwpa://im/chat?chat_type=wpa&uin=$qq&version=1&src_type=web")
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, target).setPackage("com.tencent.mobileqq"))
+                } catch (_: ActivityNotFoundException) {
+                    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("QQ", qq))
+                    notifyUser("未找到 QQ，已复制 QQ 号")
+                }
+                return
+            }
+        }
         if (allowed(uri) || uri.scheme !in setOf("https", "http", "mailto")) return
         val action = if (uri.scheme == "mailto") Intent.ACTION_SENDTO else Intent.ACTION_VIEW
         try { startActivity(Intent(action, uri).addCategory(Intent.CATEGORY_BROWSABLE)) }
@@ -203,6 +216,7 @@ class GameActivity : ComponentActivity() {
                     view.postWebMessage(WebMessage("tracen", arrayOf(ports[1])), Uri.parse(origin))
                 }
                 override fun onPageStarted(view: WebView, url: String, icon: android.graphics.Bitmap?) {
+                    if (view !== game) return
                     port?.close()
                     port = null
                     stage.setBackgroundColor(getColor(R.color.jade))
@@ -211,10 +225,10 @@ class GameActivity : ComponentActivity() {
                     sound(false)
                 }
                 override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
-                    if (req.isForMainFrame) offline()
+                    if (view === game && req.isForMainFrame) offline()
                 }
                 override fun onReceivedHttpError(view: WebView, req: WebResourceRequest, res: WebResourceResponse) {
-                    if (req.isForMainFrame) offline()
+                    if (view === game && req.isForMainFrame) offline()
                 }
                 override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                     if (view === game) { stage.removeView(view); offline() }
@@ -238,19 +252,11 @@ class GameActivity : ComponentActivity() {
         playing = false
         sound(false)
         stage.keepScreenOn = false
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(getColor(R.color.jade))
-            addView(TextView(context).apply {
-                text = "暂时无法连接游戏"
-                textSize = 20f
-                setTextColor(Color.WHITE)
-                setPadding(0, 0, 0, 36)
-            })
-            addView(Button(context).apply { text = "重新连接"; setOnClickListener { startGame() } })
-        }
-        stage.addView(panel, FrameLayout.LayoutParams(-1, -1))
+        port?.close()
+        port = null
+        stage.setBackgroundColor(getColor(R.color.jade))
+        game.visibility = View.GONE
+        stage.addView(ReconnectView(this, ::startGame), FrameLayout.LayoutParams(-1, -1))
     }
 
     private var picking: ValueCallback<Array<Uri>>? = null

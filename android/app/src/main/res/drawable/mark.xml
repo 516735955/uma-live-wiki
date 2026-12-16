@@ -2,6 +2,6 @@
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <group android:translateX="22" android:translateY="21">
         <path android:fillType="evenOdd" android:fillColor="#78F4D0" android:pathData="M10 6h12l-2 10-4 1c-7 22 5 32 16 32s23-10 16-32l-4-1-2-10h12c14 27 4 54-22 54S-4 33 10 6Zm0 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0Zm40 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0ZM14 43a2 2 0 1 0 4 0 2 2 0 1 0-4 0Zm32 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0Z"/>
-        <path android:fillColor="#FFE0A0" android:pathData="M22 21h3v-3a2 2 0 0 1 4 0v3h3a2 2 0 0 1 0 4h-3v3a2 2 0 0 1-4 0v-3h-3a2 2 0 0 1 0-4ZM38 19a2.8 2.8 0 1 1 5.6 0 2.8 2.8 0 1 1-5.6 0ZM35 28a2.8 2.8 0 1 1 5.6 0 2.8 2.8 0 1 1-5.6 0Z"/>
+        <path android:fillColor="#78F4D0" android:pathData="M22 21h3v-3a2 2 0 0 1 4 0v3h3a2 2 0 0 1 0 4h-3v3a2 2 0 0 1-4 0v-3h-3a2 2 0 0 1 0-4ZM38 19a2.8 2.8 0 1 1 5.6 0 2.8 2.8 0 1 1-5.6 0ZM35 28a2.8 2.8 0 1 1 5.6 0 2.8 2.8 0 1 1-5.6 0Z"/>
     </group>
 </vector>

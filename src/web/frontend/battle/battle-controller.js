@@ -1,3 +1,4 @@
+import { androidDownload, iosInstall, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
 import { device, external } from '/src/battle/client/device.js';
 import { accountModal, closeAccountModal } from '../account-state.js';
 import { createSelectionSearch } from '../selection-search.js';
@@ -342,10 +343,12 @@ export function useBattleController(root) {
   const battlePath = location.pathname;
   const tabs = ['solo', 'multi', 'rank', 'achievements'];
   const localPanels = Vue.shallowReactive(new Set());
+  const showInstall = ref(false);
+  const phoneWeb = !device.installed && mobileBrowser();
   Vue.provide('battleBackPanels', localPanels);
   const joinPanel = computed(() => screen.value === 'lobby' && tab.value === 'multi' &&
     multiPanel.value === 'join' && matchMedia('(max-width:820px)').matches);
-  const hasPanel = computed(() => Boolean(localPanels.size || player.panel || player.picture ||
+  const hasPanel = computed(() => Boolean(showInstall.value || localPanels.size || player.panel || player.picture ||
     seatDetail.value != null || showFormula.value || chartOpen.value || expandedReviewIndex.value ||
     infoDetail.value || nicknamePrompt.value || joinPanel.value ||
     (tab.value === 'achievements' && collectionOpen.value) ||
@@ -385,7 +388,8 @@ export function useBattleController(root) {
     }
   }
   function closeBattleOverlay() {
-    if (confirmAction.value) confirmAction.value = '';
+    if (showInstall.value) showInstall.value = false;
+    else if (confirmAction.value) confirmAction.value = '';
     else if (player.picture) player.closePreview();
     else if (localPanels.size) [...localPanels].at(-1)();
     else if (infoDetail.value) infoDetail.value = null;
@@ -646,7 +650,13 @@ export function useBattleController(root) {
         }
       }
     });
-    await Promise.all(pictures);
+    // A stalled cover request must not hold the audio handshake indefinitely.
+    let timeout;
+    try {
+      await Promise.race([Promise.allSettled(pictures), new Promise(resolve => { timeout = setTimeout(resolve, 2500); })]);
+    } finally {
+      clearTimeout(timeout);
+    }
   }
   function charName(id) { const c = charMetaMap.get(id); return c ? (c.zh || c.ja || id) : id; }
   function songInfo(id) { return songMetaMap.get(id) || null; }
@@ -1418,6 +1428,8 @@ export function useBattleController(root) {
     const runId = run.value.runId;
     const round = { runId, questionId: question.questionId, roundNonce: question.roundNonce };
     let resumedAt = restoredStart;
+    const returning = restoredStart != null;
+    let playbackStartedAt = null;
     pendingSubmission = null;
     clearTimers();
     const signal = recovery.signal;
@@ -1448,8 +1460,7 @@ export function useBattleController(root) {
     const answerSec = question.answerLimitSec || config.timeLimit;
     const answerMs = answerSec * 1000;
     totalAnswerSec.value = answerSec;
-    remainingSec.value = question.deadlineAt
-      ? Math.max(0, (question.deadlineAt - Date.now()) / 1000) : answerSec;
+    remainingSec.value = answerSec;
     listenProgress.value = 0;
 
     visualizer?.resetEnvelope();
@@ -1472,9 +1483,6 @@ export function useBattleController(root) {
             run.value = state;
             return playCurrentQuestion(state.question, config, replacements + 1);
           }
-          if (!question.playToEnd && resumedAt == null && question.issuedAt != null) {
-            resumedAt = performance.now() - Math.max(0, (state?.serverTime ?? Date.now()) - question.issuedAt);
-          }
         }
         if (resumedAt != null && performance.now() - resumedAt >= answerMs) {
           audioLoading.value = false;
@@ -1483,23 +1491,24 @@ export function useBattleController(root) {
         }
         preparingMedia = true;
         const clip = questionAudio(question, config);
-        void prepareChoiceImages(question, config).catch(() => {});
+        const pictures = prepareChoiceImages(question, config);
         if (clip.playToEnd) {
+          await pictures;
           if (!active()) return;
           const playback = await playPracticeAudio(clip, active);
           if (playback) break;
           continue;
         }
-        await audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; });
+        await Promise.all([pictures, audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; })]);
         if (!active()) return;
         preparingMedia = false;
         if (audio.context.state !== 'running') throw new DOMException('需要恢复播放', 'NotAllowedError');
         const ready = await api.readySolo(round);
         if (!active()) return;
         Object.assign(question, ready.question);
-        resumedAt = Number.isFinite(ready.clockOffset) ? question.issuedAt - ready.clockOffset : resumedAt ?? performance.now();
-        const elapsedSec = (performance.now() - resumedAt) / 1000;
-        if (elapsedSec >= config.timeLimit) {
+        const scheduled = Number.isFinite(ready.clockOffset) ? question.issuedAt - ready.clockOffset : resumedAt ?? performance.now();
+        const delaySec = (scheduled - performance.now()) / 1000;
+        if (returning && -delaySec >= config.timeLimit) {
           audioEnded.value = true;
           break;
         }
@@ -1511,8 +1520,11 @@ export function useBattleController(root) {
             if (phase.value === 'listen') phase.value = 'answer';
             visualizer?.updateState({ active: false, phase: 'answer' });
           },
-        }, -elapsedSec);
-        if (playback) break;
+        }, delaySec, returning);
+        if (playback) {
+          playbackStartedAt = performance.now() - Math.max(0, audio.context.currentTime - playback.startsAt) * 1000;
+          break;
+        }
       } catch (error) {
         if (!active()) return;
         if (endStaleSolo(error, runId)) return;
@@ -1561,7 +1573,8 @@ export function useBattleController(root) {
       return;
     }
 
-    roundStartedAt = resumedAt ?? performance.now();
+    roundStartedAt = resumedAt ?? playbackStartedAt ?? performance.now();
+    remainingSec.value = Math.max(0, answerSec - Math.max(0, performance.now() - roundStartedAt) / 1000);
     const submitAtMs = answerMs;
     const next = run.value.nextPrefetch;
     if (next) audio.prefetch([...next.audioTokens, next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
@@ -1806,6 +1819,9 @@ export function useBattleController(root) {
       if (signal.aborted) return;
       phase.value = 'submitting';
       if (!await retryDelay(attempt, signal)) return;
+      // Retry a lost timed press directly on the same nonce. The server
+      // returns the original receipt if the response was lost on its way back.
+      if (!attempt && body.answers.length && body.answerMs > 0) continue;
       try {
         const state = await api.soloState(body.runId);
         if (sameRound(body, state.lastResult)) return state;
@@ -1818,7 +1834,7 @@ export function useBattleController(root) {
   }
 
   function soloElapsedMs() {
-    return run.value?.practice ? 0 : Math.max(0, Math.round(performance.now() - roundStartedAt));
+    return run.value?.practice ? 0 : Math.min(totalAnswerSec.value * 1000, Math.max(0, Math.round(performance.now() - roundStartedAt)));
   }
   async function submitSoloAnswer(answers, pressedMs, partialOverride) {
     if (!run.value || phase.value === 'reveal' || busy.value) return;
@@ -2150,7 +2166,8 @@ export function useBattleController(root) {
       const entries = (page.rows||[]).slice(0,30);
       if (page.mine?.mine && !entries.some(r=>r.mine)) entries.push(page.mine);
       rankRows.value = entries.map(row => ({
-        ...row, portrait: row.card && player.art(row.card.oshi), badge: rankIconFor(row.level),
+        ...row, portrait: player.avatar(row.card) || (row.card && player.art(row.card.oshi)),
+        oshiPortrait: row.card && charInfo(row.card.oshi)?.av, badge: rankIconFor(row.level),
       }));
     } catch (e) {
       if (request !== rankRequest) return;
@@ -2177,6 +2194,10 @@ export function useBattleController(root) {
   }
 
   function onKeydown(e) {
+    if (showInstall.value) {
+      if (e.key === 'Escape') showInstall.value = false;
+      return;
+    }
     if (soloRecovery.value || soloNotice.value) return;
     if (e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
     if (seatDetail.value!=null) {
@@ -2383,12 +2404,23 @@ export function useBattleController(root) {
     nicknamePrompt, rankIconFor, roomState, busy, roomBusy, replayLoading, roomReveal, audioLoading, needsPlaybackGesture,
     stageProgress, unlockedAchievements}, api);
   watch(() => player.panel, stopReview);
+  // Never cover a room invite, a live game or a recovery decision.
+  if (phoneWeb && !new URLSearchParams(location.search).has('room')) {
+    const stop = watch([loading,stageProgress], () => {
+      if (loading.value || stageProgress.value !== 100 || stageError.value || errorMsg.value) return;
+      stop();
+      if (screen.value === 'lobby' && !soloRecovery.value && !soloNotice.value &&
+          !hasPanel.value && !accountModal.open && !roomCtrl.recovery.value) {
+        showInstall.value = claimInstallNotice();
+      }
+    }, {flush:'post'});
+  }
   watch([tab, needsLayer, () => roomState.value?.code], syncBattleHistory, { flush:'post' });
   return {
     choose, fallbackPortrait, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
-    device, player, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
+    device, player, phoneWeb, showInstall, appleMobile, installURL:appleMobile ? iosInstall : androidDownload, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
     hasStage: computed(() => !stageError.value && (screen.value === 'lobby' ? outfits(lobbyCompanion.value).length > 0 : modelCatalog.value.length > 0)),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
     splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,

@@ -9,6 +9,7 @@ async function checkLayouts(browser) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('tracen.install.2027', 'seen'));
   await page.goto(base + '/zh-Hans/music/battle', { waitUntil: 'domcontentloaded' });
   await page.locator('.bg-launch-cta').waitFor();
   await page.locator('.bg-stage-loading').waitFor({ state: 'hidden' });
@@ -109,6 +110,7 @@ async function checkSongLibrary(browser, width, height, limit) {
       if (!limit && res.headers()['x-battle-sliced']) errors.push('Expected full recording');
       transfers++;
     });
+    await page.addInitScript(() => localStorage.setItem('tracen.install.2027', 'seen'));
     await page.goto(origin + '/zh-Hans/music/battle', { waitUntil:'domcontentloaded' });
     await page.locator('.bg-launch-cta').waitFor();
     await page.locator('.bg-stage-loading').waitFor({ state:'hidden' });
@@ -151,6 +153,7 @@ async function checkReview(page,count) {
 
 async function check(browser, width, height, count = 1) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
+  await page.addInitScript(() => localStorage.setItem('tracen.install.2027', 'seen'));
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function (...args) {
@@ -238,12 +241,16 @@ async function checkRoom(browser) {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.setDefaultTimeout(20000);
-  await page.addInitScript(() => localStorage.setItem('uma.battle.profile.v1', JSON.stringify({ nickname: '训练员' })));
+  await page.addInitScript(() => {
+    localStorage.setItem('tracen.install.2027', 'seen');
+    localStorage.setItem('uma.battle.profile.v1', JSON.stringify({ nickname: '训练员' }));
+  });
   const button = name => page.getByRole('button', { name, exact: true });
   await page.goto('http://localhost:' + (process.argv[2] || '49262') + '/battle');
   await button('联机').click();
   await button('歌曲').click();
-  await button('2秒').click();
+  assert.equal(await button('2秒').count(), 0, '联机模式不应提供2秒答题时限');
+  await button('10秒').click();
   const stream = page.waitForResponse(r => r.url().includes('/rooms/stream') && r.ok());
   await page.locator('.bg-launch-cta').click();
   await stream;
@@ -300,6 +307,7 @@ async function checkRoom(browser) {
 async function checkRecovery(browser, width, height) {
   const base = process.env.UMA_LAYOUT_BASE || 'http://localhost:' + (process.argv[2] || '49262');
   const context = await browser.newContext({ viewport: { width, height } });
+  await context.addInitScript(() => localStorage.setItem('tracen.install.2027', 'seen'));
   const errors = [];
   const open = async () => {
     const page = await context.newPage();
@@ -368,6 +376,34 @@ async function checkRecovery(browser, width, height) {
   } finally { await context.close(); }
 }
 
+// The mobile install announcement is intentionally tested in isolation. All
+// other checks mark it as seen above so it never obscures their controls.
+async function checkInstallNotice(browser) {
+  const context = await browser.newContext({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  await page.addInitScript(() => {
+    // Keep this assertion deterministic after the campaign expires in 2027.
+    const beforeExpiry = Date.parse('2026-12-20T12:00:00+08:00');
+    Date.now = () => beforeExpiry;
+  });
+  try {
+    await page.goto('http://localhost:' + (process.argv[2] || '49262') + '/battle', { waitUntil: 'domcontentloaded' });
+    await page.locator('.bg-launch-cta').waitFor();
+    await page.locator('.bg-stage-loading').waitFor({ state: 'hidden' });
+    const notice = page.locator('.install-invite');
+    await notice.waitFor();
+    assert.equal(await notice.getByRole('heading', { name: '特雷森游戏大厅' }).isVisible(), true);
+    await notice.getByRole('button', { name: '关闭下载公告' }).click();
+    await notice.waitFor({ state: 'hidden' });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('.bg-launch-cta').waitFor();
+    await page.locator('.bg-stage-loading').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.install-invite').count(), 0, '安装公告关闭后不应再次自动出现');
+    console.log('mobile install announcement display, close and one-time persistence passed');
+  } finally { await context.close(); }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true, channel: process.env.BROWSER_CHANNEL || undefined, args: ['--mute-audio'] });
   try {
@@ -388,6 +424,7 @@ async function checkRecovery(browser, width, height) {
       finally { await mobile.close(); }
       return;
     }
+    await checkInstallNotice(browser);
     await check(browser, 1440, 900);
     await check(browser, 393, 852);
     if (process.argv.includes('--room')) await checkRoom(browser);

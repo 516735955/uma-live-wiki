@@ -40,9 +40,9 @@ export function preparePoster(art) {
 // before typesetting the score and drawing the QR code on an opaque quiet zone.
 export async function poster(data) {
   const optionalImage = src => image(src).catch(() => null);
-  const [{default:qr}, mark, portrait, grade, stadium] = await Promise.all([
+  const [{default:qr}, mark, portrait, grade, stadium, avatar] = await Promise.all([
     import('/src/web/vendor/battle-qr.js'), optionalImage(logo), optionalImage(data.art), optionalImage(data.rank),
-    optionalImage(background)
+    optionalImage(background), optionalImage(data.avatar)
   ]);
   const canvas = document.createElement('canvas');
   canvas.width = 1440;
@@ -80,6 +80,18 @@ export async function poster(data) {
     else ctx.rect(x,y,w,h);
     ctx.fillStyle=paint;
     ctx.fill();
+  }
+  // The brand mark is a monochrome currentColor SVG. Rasterize it into a
+  // temporary layer before tinting so exported posters stay legible in both
+  // light and dark themes (canvas does not inherit CSS currentColor).
+  function drawMark(source,x,y,w,h,color=accent) {
+    const layer=document.createElement('canvas');
+    layer.width=Math.max(1,Math.round(w)); layer.height=Math.max(1,Math.round(h));
+    const layerCtx=layer.getContext('2d');
+    layerCtx.drawImage(source,0,0,layer.width,layer.height);
+    layerCtx.globalCompositeOperation='source-in';
+    layerCtx.fillStyle=color; layerCtx.fillRect(0,0,layer.width,layer.height);
+    ctx.drawImage(layer,x,y,w,h);
   }
   function glow(x,y,r,color) {
     const brush=ctx.createRadialGradient(x,y,0,x,y,r);
@@ -141,7 +153,7 @@ export async function poster(data) {
     ctx.lineWidth=3;
     ctx.strokeStyle='#fff5dc';
     ctx.stroke();
-    ctx.drawImage(mark,-101,-101,202,202);
+    drawMark(mark,-101,-101,202,202,accent);
     ctx.restore();
   }
   rect(0,0,720,900,0,gradient([305,375,387,712],[0,tint(paper,0)],[.48,tint(paper,.34)],[.9,paper],[1,paper]));
@@ -154,11 +166,19 @@ export async function poster(data) {
   for (const point of [[618,112,19],[669,88,8],[370,181,10],[639,524,16],[409,596,11]]) {
     glow(point[0],point[1],point[2]*3,'#ffedbb91');spark(...point);
   }
-  if(mark) ctx.drawImage(mark,40,39,48,48);
+  if(mark) drawMark(mark,40,39,48,48,accent);
   text('托雷纳听音挑战',99,76,30,ink,870,264,true);
   rect(46,147,45,6,3,accent);
   text(data.title,45,200,30,accent,760,325);
-  text(data.name,41,265,52,ink,860,331);
+  if (avatar) {
+    ctx.save();
+    ctx.beginPath();ctx.arc(77,250,32,0,Math.PI*2);
+    ctx.fillStyle=paper;ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=accent;ctx.stroke();ctx.clip();
+    const size = Math.min(avatar.width,avatar.height);
+    ctx.drawImage(avatar,(avatar.width-size)/2,(avatar.height-size)/2,size,size,45,218,64,64);
+    ctx.restore();
+  }
+  text(data.name,avatar?124:41,265,avatar?44:52,ink,860,avatar?250:331);
   if (grade) {
     ctx.save();
     ctx.shadowColor='#ce9d505c';ctx.shadowBlur=24;

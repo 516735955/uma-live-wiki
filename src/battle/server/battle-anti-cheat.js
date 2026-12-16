@@ -512,13 +512,17 @@ function createGuard({ now, audit }) {
     // window itself has elapsed, accept it immediately and record the exact
     // configured duration; transport grace applies only to answer packets.
     const timed = round.answerLimitMs > 0;
+    const press = timed && anchored && picked.length && Number.isFinite(input.answerMs) &&
+      input.answerMs >= minimumAnswerMs && input.answerMs <= round.answerLimitMs;
+    const late = timed && at > hardDeadline(round);
+    // The active nonce still identifies the answer after a network outage.
+    // A client timestamp alone cannot extend the competitive scoring window.
     const expired = timed && (!picked.length
       ? (anchored ? measuredMs >= round.answerLimitMs : at >= round.issuedAt + round.answerLimitMs)
-      : (anchored ? measuredMs > round.answerLimitMs + networkGrace : at > hardDeadline(round)));
-    // A press can arrive after the last frame. Bound transport compensation by the server's receipt window.
-    const press = Number.isFinite(input.answerMs) && input.answerMs >= 0 && timed && anchored && picked.length && !expired;
-    const elapsedMs = !picked.length && expired ? round.answerLimitMs :
-      press ? Math.max(Math.min(minimumAnswerMs,measuredMs), measuredMs-networkGrace, Math.min(measuredMs,Math.round(input.answerMs))) : measuredMs;
+      : late && !press);
+    const elapsedMs = press
+      ? Math.min(round.answerLimitMs, Math.max(measuredMs - networkGrace, Math.round(input.answerMs)))
+      : !picked.length && expired ? round.answerLimitMs : measuredMs;
     const partial = expired && !picked.length && round.question.correct.length === 2 &&
       typeof input.partial === 'string' && (round.config.answerMode === 'choice'
         ? round.question.options.some(o => o.id === input.partial) : /^[a-z0-9_-]{1,64}$/i.test(input.partial));
@@ -529,6 +533,7 @@ function createGuard({ now, audit }) {
       elapsedMs, rejection, answers: expired ? (partial ? [input.partial] : []) : picked, timedOut: expired };
     if (persist) {
       round.pendingResult = result;
+      if (late && press && run) run.ranked = false;
       persist(result);
       delete round.pendingResult;
     }

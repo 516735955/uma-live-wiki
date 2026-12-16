@@ -1,7 +1,7 @@
 /* Installed clients only. Android already consumes cutout and keyboard insets. */
 /* Android WebView before Chromium 120 only supports prefixed masks. */
 @supports not (mask-image: linear-gradient(black, transparent)) {
-  html[data-client] .bg-multi-grid .bg-empty::before { background:url('/media/battle/mark.svg') center/contain no-repeat; opacity:.7 }
+  html[data-client] .bg-multi-grid .bg-empty::before { background:var(--accent-ink); -webkit-mask:url('/media/battle/mark.svg') center/contain no-repeat; opacity:.7 }
   html[data-client] .bg-stage-loading::before,html[data-client] .bg-stage-loading::after { -webkit-mask-image:radial-gradient(#000,transparent 63%) }
   html[data-client] .shoe-loader::after { -webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)) }
   html[data-client] .bg-arena-pet::after { -webkit-mask-image:radial-gradient(closest-side,transparent 91%,black 92% 98%,transparent 99%) }
@@ -16,7 +16,10 @@
   @media(max-width:700px) and (orientation:portrait) { html[data-client] .career-art.portrait { -webkit-mask-image:linear-gradient(black 60%,transparent) } }
 }
 html[data-client] .bg-app .hall-return { display:inline-flex; align-items:center; gap:6px; min-height:40px }
-html[data-client] .bg-app .hall-return img { display:block; flex:none }
+html[data-client] .bg-app .hall-return .hall-symbol { display:block; flex:none; width:26px; aspect-ratio:1; background:var(--accent-ink);
+  -webkit-mask:url('/media/battle/hall.svg') center/contain no-repeat;
+  mask:url('/media/battle/hall.svg') center/contain no-repeat;
+}
 html[data-client] .bg-app .hall-return span { display:inline; font-weight:700 }
 @media (max-width:480px) {
   html[data-client] .bg-app.is-arena .bg-stage-badge:has(.bg-practice-pill) {
@@ -91,7 +94,6 @@ html[data-client] .bg-app .bg-oshi-stage::after {
 }
 html[data-client] .bg-app .bg-multi-grid .bg-set-row .bg-seg { display:flex; flex:1; min-width:0; width:100% }
 html[data-client] .bg-app .bg-multi-grid .bg-set-row .bg-seg button { flex:1; min-width:0; padding-inline:3px }
-html[data-client] .bg-app .bg-multi-grid .bg-set-row:first-child .bg-seg button:last-child { flex:2 }
 html[data-client] .poster-actions { display:flex; gap:14px; width:min(92%,420px) }
 html[data-client] .poster-actions button { flex:1; height:46px; font-size:16px }
 html[data-client] .poster-preview:has(.poster-actions) img { max-height:calc(100dvh - 132px); object-fit:contain }

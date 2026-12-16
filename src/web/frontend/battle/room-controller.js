@@ -95,7 +95,7 @@ export function createRoomController({
   const roomNeedsGesture = ref(false);
   const spectatorMuted = ref(false);
   const botActionPending = ref(false);
-  const roomTimeLimits = [10, 5, 2];
+  const roomTimeLimits = [10, 5];
   const roomCreate = reactive({ capacity: 4, listed: true, count: 10, answerMode: 'choice', timeLimit: 10 });
   const nicknameDraft = ref(profile.nickname || '');
   const guestFavoriteDraft = ref('');
@@ -203,9 +203,11 @@ export function createRoomController({
     clearTimeout(roomTimer);
     const start = next.startAt ?? next.question?.issuedAt;
     if (start == null) return;
+    // Later heartbeat samples refine the next round, never the running clock.
+    const localStart = roomAudio.localStart ?? performance.now() + start - serverNow();
     const limitSec = next.answerLimitSec ?? next.question?.answerLimitSec ?? (next.config.timeLimit + (next.config.answerMode === 'blind' ? 10 : 0));
     const update = () => {
-      const elapsedMs = serverNow() - start;
+      const elapsedMs = performance.now() - localStart;
       roomLive.value = elapsedMs >= 0;
       if (elapsedMs >= limitSec * 1000) finishBlindPress();
       roomRemainingSec.value = Math.max(0, limitSec - Math.max(0, elapsedMs) / 1000);
@@ -213,7 +215,7 @@ export function createRoomController({
     };
     const schedule = () => {
       update();
-      const elapsed = serverNow() - start;
+      const elapsed = performance.now() - localStart;
       const threshold = (next.question?.minimumAnswerMs || 0) - elapsed;
       if (roomRemainingSec.value > 0) roomTimer = window.setTimeout(schedule,
         Math.max(1, Math.min(50, threshold > 0 ? threshold : 50, limitSec * 1000 - elapsed)));
@@ -305,9 +307,12 @@ export function createRoomController({
     roomAudio.status = 'playing';
     try {
       const offsetSec = (state.question.issuedAt - serverNow()) / 1000;
-      const played = await audio.playPrepared(questionAudio(state.question, state.config), offsetSec);
+      const played = await audio.playPrepared(questionAudio(state.question, state.config), offsetSec, current.rejoining);
       if (current !== roomAudio || !sameRoomQuestion(state)) return;
       if (played === null && -offsetSec + 0.05 < state.config.timeLimit) throw new Error('播放中断');
+      if (played && !current.rejoining) {
+        current.localStart = performance.now() - Math.max(0, audio.context.currentTime - played.startsAt) * 1000;
+      }
       roomAudio.status = 'ready';
       if (state.question.deadlineAt) startRoomCountdown(state);
     } catch (error) {
@@ -324,8 +329,7 @@ export function createRoomController({
   }
 
   async function prepareMedia(state, payload, current) {
-    void Promise.resolve(prepareChoiceImages(state.question, state.config)).catch(() => {});
-    await audio.prepare(payload);
+    await Promise.all([audio.prepare(payload), prepareChoiceImages(state.question, state.config)]);
     if (current !== roomAudio || !sameRoomQuestion(state)) return;
     if (audio.context.state !== 'running') {
       roomNeedsGesture.value = true;
@@ -342,7 +346,8 @@ export function createRoomController({
     const questionId = next.question.questionId;
     if (sameRoomQuestion(next) && roomAudio.status !== 'idle') return;
     resetRound();
-    roomAudio = { round: next.round, questionId, status: 'preparing', attempts: 0, readySent: false, recovering: false };
+    roomAudio = { round: next.round, questionId, status: 'preparing', attempts: 0, readySent: false,
+      recovering: false, rejoining: next.phase === 'playing' && serverNow() > next.startAt };
     const current = roomAudio;
     const payload = questionAudio(next.question, next.config);
     try {
@@ -603,7 +608,9 @@ export function createRoomController({
   }
 
   function elapsedMs() {
-    return Math.max(0, Math.round(serverNow() - (roomState.value.startAt ?? roomState.value.question.issuedAt)));
+    const elapsed = roomAudio.localStart != null ? performance.now() - roomAudio.localStart :
+      serverNow() - (roomState.value.startAt ?? roomState.value.question.issuedAt);
+    return Math.min(roomState.value.answerLimitSec * 1000, Math.max(0, Math.round(elapsed)));
   }
   async function submitRoomAnswer(answers, pressedMs) {
     if (!roomCanAnswer.value) return;
@@ -671,12 +678,17 @@ export function createRoomController({
         }
         if (error.code === 'media_not_ready' || [400, 403, 404, 410].includes(error.status)) return false;
         if (!await retryDelay(attempt, signal) || !current()) return false;
+        if (!attempt && type === 'submit' && !roomConfirmed.value && error.status !== 409) continue;
         const snapshot = await api.getRoom(room.code, signal).catch(() => null);
         if (!current()) return false;
         if (snapshot) applyRoomSnapshot(snapshot);
         if (!current()) return true;
         if (type === 'media-ready' ? myLane.value?.mediaReady : roomConfirmed.value) return true;
-        if (error.status === 409 || (type === 'submit' && serverNow() >= roomState.value.question.deadlineAt)) return false;
+        // Retry only the original press while the same question is open.
+        const answerWasInWindow = type === 'submit' && Number.isFinite(body.answerMs) &&
+          body.answerMs >= 0 && body.answerMs <= (roomState.value.answerLimitSec || 0) * 1000;
+        if (error.status === 409 && !answerWasInWindow) return false;
+        if (type === 'submit' && serverNow() >= roomState.value.question.deadlineAt && !answerWasInWindow) return false;
       }
     }
     return false;

@@ -4,7 +4,7 @@ export const playerPanels = `
     <header>
       <button v-if="player.panel==='match'" @click="player.backHistory" class="history-back" aria-label="返回历史战绩">返回</button>
       <button v-if="player.panel==='card' && player.contacts.length" @click="player.credits" class="history-back">返回</button>
-      <img v-if="player.panel==='credits'" class="about-mark" src="/media/battle/mark.svg" alt="">
+      <i v-if="player.panel==='credits'" class="about-mark beat-symbol" aria-hidden="true"></i>
       <h2>{{ ({credits:'托雷纳听音挑战',card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
@@ -14,14 +14,17 @@ export const playerPanels = `
       <p>听旋律猜歌名，凭歌声或台词认出马娘。合唱赛里，两位歌手都选对才算命中。</p>
       <p>在单人正式赛中提升五维能力，或邀请好友参加冲线赛，比比谁听得准、答得快。</p>
       <dl>
-        <template v-for="(indices,role) in {作者:[0],联系:[0,1],致谢:[2]}" :key="role">
+        <template v-for="(indices,role) in {作者:[0,2],联系:[0,1]}" :key="role">
           <dt>{{role}}</dt>
           <dd>
             <div v-for="i in indices" :key="i" class="profile-tag">
               <button v-if="player.contacts[i].card" @click="player.card(player.contacts[i].card)" :aria-label="player.contacts[i].card.nickname+'的训练员名片'">
-                <img :src="charInfo(player.contacts[i].card.oshi)?.av || player.art(player.contacts[i].card.oshi)" alt="">
-                {{player.contacts[i].card.nickname}}
+                <img :src="player.avatar(player.contacts[i].card) || charInfo(player.contacts[i].card.oshi)?.av || player.art(player.contacts[i].card.oshi)" alt="">
+                <span>{{player.contacts[i].card.nickname}}</span>
               </button>
+              <a v-if="role==='联系'" class="qq-contact" :href="player.contacts[i].qqURL"
+                :title="'QQ '+player.contacts[i].qq"
+                :aria-label="'用 QQ 联系 '+(player.contacts[i].card?.nickname || player.contacts[i].qq)+' '+player.contacts[i].qq">QQ</a>
               <a v-if="role==='联系'" :href="'mailto:'+player.contacts[i].email" :title="player.contacts[i].email" :aria-label="'发邮件至 '+player.contacts[i].email">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                   <rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/>
@@ -63,8 +66,9 @@ export const playerPanels = `
         <img class="career-art" :class="{portrait:charInfo(player.openCard.oshi)?.stand}" :src="player.art(player.openCard.oshi)" alt="">
         <div class="career-who">
           <img v-if="player.openCard.level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
-          <h2>{{gameText(player.openCard.nickname)}}</h2>
+          <h2><img v-if="player.avatar(player.openCard)" class="career-avatar" :src="player.avatar(player.openCard)" alt="头像"><span>{{gameText(player.openCard.nickname)}}</span></h2>
           <strong>{{player.openCard.ability?.level?'综合 '+player.openCard.ability.points:'未定级'}}</strong>
+          <span v-if="charInfo(player.openCard.oshi)" class="career-oshi">本命马娘 {{gameText(charName(player.openCard.oshi))}}</span>
         </div>
         <ability-chart :ability="player.openCard.ability" @train="player.close();trainMode($event)"/>
         <div class="career-best" v-if="player.openCard.result">
@@ -131,5 +135,5 @@ export const playerPanels = `
     <template v-else><span class="on-touch">长按图片保存或分享</span><span class="on-pointer">右键图片保存</span></template>
   </template>
 </div>
-<div v-if="player.showWait" class="slow-pulse" role="status"><img src="/media/battle/mark.svg" alt="">加载中...</div>
+<div v-if="player.showWait" class="slow-pulse" role="status"><i class="beat-symbol" aria-hidden="true"></i>加载中...</div>
 `;
